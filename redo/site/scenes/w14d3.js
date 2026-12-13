@@ -25,7 +25,7 @@
     { t: 'Three real systems', short: '', sec: 5 }
   ];
   var NB = [3, 3, 3, 3, 3, 3];  // beats per step, as in the tour script
-  var UP = { user: 1, fixed: 1, pay: 1 };  // the top row: names go above
+  var UP = { user: 1, fixed: 1 };  // the top row: names go above (the tall server's name goes under it)
 
   function enterG(on, svg) { return '<g class="' + (on ? 'ido-enter' : '') + '">' + svg + '</g>'; }
   function list(x, y0, items, on, from) {

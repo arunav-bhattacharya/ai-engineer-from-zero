@@ -392,7 +392,7 @@
     var pop = svg.querySelectorAll('.ido-enter'); pop.forEach(function (e) { e.style.animation = 'none'; });
     var toSvg = svg.getScreenCTM().inverse(), shapes = [];
     ents.querySelectorAll('path,polygon,rect,ellipse,circle').forEach(function (e) {
-      var f = e.getAttribute('fill'), sk = e.getAttribute('stroke'), nofill = f === 'none' || e.getAttribute('fill-opacity') === '0';
+      var cs = getComputedStyle(e), f = cs.fill, sk = cs.stroke, nofill = f === 'none' || +cs.fillOpacity === 0;   // computed: outlines set in CSS count too
       if (nofill && (!sk || sk === 'none')) return;   // an outline with no fill still counts: a head must not cross it
       if (e.hasAttribute('data-cn') || e.getAttribute('marker-end') || e.getAttribute('marker-start') || e.closest('.ido-link')) return;   // a link drawn in this layer is not an object
       if (e.getAttribute('stroke') === '#9fca7f' && e.getAttribute('fill-opacity') === '.85') return;   // a highlight ring
