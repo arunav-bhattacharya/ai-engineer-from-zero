@@ -6,10 +6,10 @@
  "guess": {
   "q": "One layer of Llama 3 8B has attention and a feed-forward network. Where do most of the parameters of that layer sit?",
   "options": [
-   "In attention",
+   "In the attention projections",
    "In the feed-forward network",
-   "In the layer norms",
-   "In the position encoding"
+   "In the layer norms and biases",
+   "In the RoPE position encoding"
   ],
   "answer": 1,
   "why": "The feed-forward network has about 176 million parameters per layer, and attention about 42 million. The norms hold only 8,192 numbers, and RoPE has no parameters."
@@ -259,10 +259,10 @@
   {
    "q": "With RoPE, why is the score the same for positions (5, 3) and (105, 103)?",
    "options": [
-    "The model clips positions above 100",
-    "The cache keeps only the last 100 tokens",
-    "RoPE adds the same vector to every token",
-    "Each rotation adds an angle, and a dot product depends only on the difference of the angles"
+    "The model clips every position above 100 back to the start",
+    "The cache keeps only the last 100 tokens, so 105 becomes 5",
+    "RoPE adds the same position vector to every token in the prompt",
+    "The score depends only on the difference of the two angles"
    ],
    "answer": 3,
    "why": "Both pairs are 2 tokens apart, so the angle difference is the same in every pair of numbers."
