@@ -266,15 +266,15 @@ class VersionTrap(Scene):
         a1, a2 = arr(oc, md), arr(nr, md)
         l1 = T("sends a temperature", 20, RED).next_to(oc, DOWN, buff=0.1)
         l2 = T("sends none", 20, GREEN).next_to(nr, DOWN, buff=0.1)
-        e4 = node("error 400", RED, w=2.2, size=24).move_to([LX, -2.1, 0])
-        rl = T("GPT-6: temperature only with effort none", 22, GOLD).move_to([LX, -1.2, 0])
+        e4 = node("no docs", RED, w=2.2, size=24).move_to([LX, -2.1, 0])
+        rl = T("GPT-6 pages: no temperature", 22, GOLD).move_to([LX, -1.2, 0])
         cues = [(0, .2, [FadeIn(md), FadeIn(oc), GrowArrow(a1), FadeIn(l1)]), (0, .75, [FadeIn(nr), GrowArrow(a2), FadeIn(l2)]), (1, .3, [FadeIn(rl)]), (1, .8, [FadeIn(e4)])]
         self.run(s, cues, col=[
             (0, "older class: a temperature", "danger", 0, .3),
             (1, "OpenAIResponses: none sent", "mint", 0, .8),
-            (3, "GPT-6: no temperature", "sand", 1, .2),
-            (4, "unless reasoning effort: none", "plain", 1, .45),
-            (5, "a real call: error 400", "danger", 1, .85),
+            (3, "GPT-6 pages: no temperature", "sand", 1, .2),
+            (4, "older class: sends it anyway", "plain", 1, .45),
+            (5, "a setting with no docs", "danger", 1, .85),
         ])
         self.close(s)
 
