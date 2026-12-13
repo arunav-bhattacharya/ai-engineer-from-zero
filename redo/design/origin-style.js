@@ -63,7 +63,7 @@
   var PAPERS = [['plain', 'Plain'], ['grain', 'Grain'], ['fibre', 'Fibre'], ['speckle', 'Speckle'], ['linen', 'Linen'], ['laid', 'Laid'], ['grid', 'Grid'], ['iso', 'Iso']];
   var TONES = [['warm', 'Warm white'], ['white', 'Pure white']];
   // two sliders: [least, most, step]. Size is a percent of the normal size. Weight is a font weight.
-  var SIZE = [85, 130, 5], WEIGHT = [300, 600, 10];
+  var SIZE = [85, 130, 5], WEIGHT = [200, 600, 10];
   var WEIGHT_NAMES = { light: 300, regular: 400, medium: 500, bold: 600 };   // the names of draft 0.4 still work
   // which font groups each job offers, best first
   // "Text" is one choice for titles and running text. The default is a pair: Mali titles with Atkinson text.

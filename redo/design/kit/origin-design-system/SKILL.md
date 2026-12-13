@@ -72,7 +72,7 @@ The user chose these defaults. Change them only when the user asks.
 | Paper colour | warm white | `<html data-tone="white">` for pure white |
 | Paper texture | plain | `<html data-paper="grain">`, `fibre`, `speckle`, `linen`, `laid`, `grid`, `iso` |
 | Text size | 1 (18 px) | `<html style="--fs: 1.1">`, from 0.85 to 1.3 |
-| Text weight | 400 | `<html style="--tw: 450">`, from 300 to 600 |
+| Text weight | 400 | `<html style="--tw: 450">`, from 200 to 600 |
 | "On this page" | shown | `<html data-toc="off">` |
 | Text font | Atkinson Hyperlegible Next, with Mali for titles | `--font-text` and `--font-display`. One choice: another text font is also the title font. |
 | Diagram font | Atkinson Hyperlegible Next | `--font-diagram` |

@@ -72,7 +72,7 @@ text-size:                    # <html style="--fs: 1.1">. A factor: 1 is 18 px (
   normal: 1                   # default
   most: 1.3
 text-weight:                  # <html style="--tw: 450">. Bold text is 300 more.
-  least: 300
+  least: 200
   normal: 400                 # default
   most: 600
 fonts:                        # three jobs. One choice sets titles and text together.
@@ -190,7 +190,7 @@ The Style menu offers the full font list of the main site (106 faces) for text a
 
 **Text size** is a slider from 85% to 130%, in steps of 5%. It sets `--fs` on `<html>` (1 is 18 px). Everything in the reading column follows: titles, text, labels, captions and code. Drawings, the top bar and the Style menu do not change. The column is measured in `ch`, so a larger size gives a wider column with the same number of characters in a line.
 
-**Text weight** is a slider from 300 to 600, in steps of 10. It sets `--tw` on `<html>` (400 is the default). It changes running text only. Bold words are 300 heavier than the text. A font with a weight axis shows every step. A font with fixed weights shows its nearest one, and many fonts have nothing under 400.
+**Text weight** is a slider from 200 to 600, in steps of 10. It sets `--tw` on `<html>` (400 is the default). It changes running text only. Bold words are 300 heavier than the text. A font with a weight axis shows every step. A font with fixed weights shows its nearest one, and many fonts have nothing under 400.
 
 Rules:
 
@@ -244,7 +244,7 @@ Inside an isometric diagram, depth comes from three flat tones and one soft cont
 
 **Lesson head.** Eyebrow crumb, display title, a one-sentence lead ("By the end, you can …"), then a meta row (time, level, parts).
 
-**Key idea** (`block-key`). Marigold wash, origin dot, one sentence in the title face. One per section at most.
+**Key idea** (`block-key`). Marigold wash, origin dot, one sentence in the title face at the size of the text. Its weight is the text weight plus 100, so it follows the weight slider. One per section at most.
 
 **Try it** (`block-try`). Sheet tint, no border, play icon, time on the right, a title in the title face, numbered steps, then a mint "You should see" inset.
 
