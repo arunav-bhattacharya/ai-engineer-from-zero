@@ -6,10 +6,10 @@
  "guess": {
   "q": "A blog post says: keep chunks with a cosine similarity above 0.8. You use the `text-embedding-3-small` model from OpenAI. What is most likely to happen?",
   "options": [
-   "Many good matches are dropped, because the scores of this model sit lower",
-   "It works well, because 0.8 is a standard cut-off",
-   "Nothing is dropped, because cosine is always above 0.8",
-   "The threshold works only with Euclidean distance"
+   "Many good matches drop out, because this model scores lower",
+   "It works well, because 0.8 is the standard cut-off for cosine",
+   "Nothing is dropped, because cosine scores sit above 0.8",
+   "Too much passes, because this model scores everything high"
   ],
   "answer": 0,
   "why": "Each model has its own score range. One test found that the older ada-002 model averaged about 0.85 on a word set, where the newer v3 models averaged about 0.43."
@@ -312,9 +312,9 @@
    "q": "An off-topic question gets an answer built from unrelated chunks. Your LangChain4j retriever uses the default `minScore`. Why?",
    "options": [
     "The default threshold is 0, so every top-k chunk passes",
-    "The default top-k is too small",
-    "LangChain4j cannot embed questions",
-    "The chat model ignored the chunks"
+    "The default top-k is too small to find a good chunk",
+    "LangChain4j embeds the question with a different model",
+    "The chat model ignored the chunks and answered from memory"
    ],
    "answer": 0,
    "why": "With a threshold of 0, the retriever always returns k chunks, even for questions that your docs do not cover."
