@@ -29,12 +29,12 @@
     var HI = [[['gate'], ['alice', 'bob'], ['state'], ['rules']], [['gate'], ['gate'], ['gate'], ['gate']], [['ids'], ['ids'], ['ids'], ['bob']],
       [['rules'], ['bob', 'rules'], ['rules'], ['alice', 'rules']], [['state'], ['state'], ['audit'], ['notes']]][s][b];
     var hi = {}; HI.forEach(function (k) { hi[k] = true; });
-    var HOT = [[['ag', 'bg'], ['ag', 'bg'], ['ag', 'bg', 'gr', 'rs'], ['bg', 'gr', 'rs']], [['ag'], ['ag'], ['ag', 'ga'], ['ag', 'ga']],
+    var HOT = [[['ag', 'bg'], ['ag', 'bg'], ['bg', 'gi', 'ir', 'rs'], ['bg', 'gi', 'ir', 'rs']], [['ag'], ['ag'], ['ag', 'ga'], ['ag', 'ga']],
       [['ag', 'gi'], ['ag', 'gi'], ['gi', 'ga'], ['bg', 'gi']], [['gi', 'ir'], ['bg', 'gi', 'ir', 'ra'], ['ir', 'ra'], ['ag', 'gi', 'ir', 'ra']],
       [['rs'], ['ag', 'gi', 'ir', 'rs'], ['ga', 'ra'], []]][s][b];
     var hot = {}; HOT.forEach(function (k) { hot[k] = true; });
     var v = function (id) {
-      if (open && (id === 'gi' || id === 'ir' || id === 'ga' || id === 'ra')) return 'off';
+      if (open && (id === 'ga' || id === 'ra')) return 'off';
       return hot[id] ? 'solid' : 'dashed';
     };
     var L = {
@@ -46,7 +46,6 @@
       ra: D.Connect(O.rules, O.audit, { id: 'ra', variant: v('ra') }),
       rs: D.Connect(O.rules, O.state, { id: 'rs', variant: v('rs') })
     };
-    if (open) L.gr = D.Connect(O.gate, O.rules, { id: 'gr', variant: v('gr') });
     var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
     var formRows = s === 0 ? [{ label: 'passcode', mark: 'ok' }] :
       s === 1 ? [{ label: 'alg, signature', mark: at(1) ? 'ok' : null }, { label: 'iss, aud', mark: at(2) ? 'ok' : null }, { label: 'exp', mark: at(3) ? 'ok' : null }] :
@@ -62,11 +61,11 @@
       D.Ledger({ x: O.audit.x, y: O.audit.y, rows: s === 4 && at(2) ? 4 : s >= 1 ? 2 : 0, highlight: hi.audit, dim: open }) +
       D.Ledger({ x: O.state.x, y: O.state.y, rows: payRows, highlight: hi.state });
     var NAMES = {
-      alice: 'Alice', bob: 'Bob', gate: open ? 'Passcode only' : 'Verify the token', ids: s === 2 && at(1) ? 'iss + sub: u-100' : 'Identities',
+      alice: 'Alice', bob: 'Bob', gate: open ? 'Passcode only' : 'Verify the token', ids: open ? 'No identity check' : s === 2 && at(1) ? 'iss + sub: u-100' : 'Identities',
       audit: 'Audit: refusals', rules: s === 1 ? 'Claims, in order' : s === 0 ? 'One demo user' : 'Rule per action',
       state: s === 4 ? 'State file: kept' : 'Requests, payments', notes: 'Hosting notes'
     };
-    var TONE = { gate: open ? 'danger' : 'plain', state: s === 0 && at(2) ? 'danger' : null, bob: s === 0 && at(2) ? 'danger' : null };
+    var TONE = { gate: open ? 'danger' : 'plain', ids: open ? 'sand' : null, state: s === 0 && at(2) ? 'danger' : null, bob: s === 0 && at(2) ? 'danger' : null };
     var over = Object.keys(NAMES).map(function (k) {
       var o = O[k], tone = TONE[k] || (hi[k] ? 'mint' : 'plain');
       return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
@@ -78,7 +77,7 @@
       if (at(1)) over += note(b, 1, ROW[1], 'Alice and Bob: same passcode', 'sand');
       if (at(2)) over += note(b, 2, ROW[3], 'Bob approves Alice\'s payment', 'danger');
       if (at(3)) over += note(b, 3, ROW[4], 'Owner check: passes', 'danger');
-      if (now(2)) { go('bg', 'q', 'poison', { duration: 900 }); go('gr', 'r', 'poison', { delay: 900, duration: 900 }); go('rs', 'w', 'poison', { delay: 1800, duration: 900 }); }
+      if (now(2)) { go('bg', 'q', 'poison', { duration: 900 }); go('gi', 'r', 'poison', { delay: 900, duration: 700 }); go('ir', 's', 'poison', { delay: 1600, duration: 700 }); go('rs', 'w', 'poison', { delay: 2300, duration: 900 }); }
     }
     if (s === 1) {
       over += note(b, 0, ROW[0], 'header . claims . signature', 'violet');
@@ -114,7 +113,7 @@
       if (now(1)) { go('ir', 'a', 'msg', { duration: 800 }); go('rs', 'w', 'write', { delay: 800, duration: 900 }); }
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
-      label: 'An isometric floor. Alice and Bob reach a token gate. The gate leads to an identities table, then to a form of rules for each action, which writes to the state file. Refusals from the gate and the rules go to an audit table. Hosting notes sit in the upper right corner.' };
+      label: 'An isometric floor. Alice and Bob reach a token gate. The gate leads to an identities table (skipped in the first step, where one passcode lets everyone through), then to a form of rules for each action, which writes to the state file. Refusals from the gate and the rules go to an audit table. Hosting notes sit in the upper right corner.' };
   }
 
   function scene(s, b) {
