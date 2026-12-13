@@ -53,7 +53,7 @@
       : [{ n: 8, label: 'weights, fp32', mat: 'blue' }, { n: 8, label: 'gradients', mat: 'orange' }, { n: 16, label: 'Adam state', mat: 'purple' }]
         .concat(at(2) ? [{ n: 6, label: 'activations', mat: 'green' }] : []);
     var ents = D.Model({ x: T1.model.x, y: T1.model.y, mat: 'blue', highlight: now(0) }) + tray(parts, at(1));
-    var over = pill(T1.model, '2B model') + P({ x: -84, y: -112, text: 'the GPU share: about 21 GB', tone: 'plain' });
+    var over = pill(T1.model, '2B model') + P({ x: -84, y: -120, text: 'the GPU share: about 21 GB', tone: 'plain' });
     if (now(0)) over += up([['serving: 2 bytes per weight', 'mint']], true) + low([['2 billion × 2 bytes = 4 GB', 'mint']], true);
     if (at(1)) over += up([['weight 4 + gradient 4 + Adam 8', 'violet']], now(1)) + low([['about 16 bytes per weight: 32 GB', 'danger']], now(1));
     if (at(2)) over += low([['activations: batch and length', 'danger']], now(2), 1);
@@ -150,7 +150,7 @@
       : [{ n: 5, label: 'base, 4-bit', mat: 'blue' }, { n: 1, mat: 'purple' }, { n: 4, label: 'activ.', mat: 'green' }];
     var ents = D.Model({ x: T1.model.x, y: T1.model.y, mat: 'blue', highlight: now(0) }) + tray(parts, now(1)) +
       (at(2) ? enterG(true, D.Stopwatch({ x: -280, y: -42, highlight: true })) : '');
-    var over = pill(T1.model, '8B model') + P({ x: -84, y: -112, text: 'the GPU share: about 21 GB', tone: 'plain' });
+    var over = pill(T1.model, '8B model') + P({ x: -84, y: -120, text: 'the GPU share: about 21 GB', tone: 'plain' });
     if (now(0)) over += up([['LoRA, bf16 base: about 17 GB', 'sand']], true) + low([['plus activations: tight', 'danger']], true);
     if (at(1)) over += up([['QLoRA, 4-bit base: about 6 GB', 'mint']], now(1)) + low([['room for the activations', 'mint']], now(1));
     if (at(2)) over += enterG(true, P({ x: -280, y: 14, text: 'one 7B test', tone: 'plain' })) +

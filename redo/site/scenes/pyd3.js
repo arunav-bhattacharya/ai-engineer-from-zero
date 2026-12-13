@@ -68,7 +68,7 @@
       (show.unk ? '<g opacity="' + (at(3) ? 1 : .45) + '">' + D.Receipt({ x: O.unk.x, y: O.unk.y, lines: 2, total: 'UNKNOWN', highlight: hi.unk }) + '</g>' : '') +
       (show.td ? D.Form({ x: O.td.x, y: O.td.y, title: 'TypedDict', rows: [{ label: 'id' }, { label: 'oops', mark: 'ok' }], highlight: hi.td, enter: now(1) }) : '') +
       (show.dc ? D.Form({ x: O.dc.x, y: O.dc.y, title: 'dataclass', rows: [{ label: 'id' }, { label: 'oops', mark: 'ok' }], highlight: hi.dc, enter: now(2) }) : '') +
-      (show.gate ? D.Gate({ x: O.gate.x, y: O.gate.y, state: shut ? 'closed' : 'open', highlight: hi.gate, enter: s === 3 && now(3) }) : '') +
+      (show.gate ? D.Gate({ x: O.gate.x, y: O.gate.y, arm: '-V', state: shut ? 'closed' : 'open', highlight: hi.gate, enter: s === 3 && now(3) }) : '') +
       (show.pm ? D.Form({ x: O.pm.x, y: O.pm.y, title: 'Payment', rows: pmRows, highlight: hi.pm }) : '') +
       (show.errs ? D.Receipt({ x: O.errs.x, y: O.errs.y, lines: 4, total: '4 errors', highlight: hi.errs, enter: now(1) }) : '');
     var NAMES = { py: 'Your code (Python)', you: 'You', file: 'payments.json · a partner', fn: 'add_fee()', sum: 'the total, as text',

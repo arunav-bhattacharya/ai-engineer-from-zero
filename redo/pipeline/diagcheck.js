@@ -14,7 +14,7 @@ const WALK = async (GAP) => {
   const steps = [...document.querySelectorAll('button[aria-label^="Step "]')];
   const M = window.AFZ && AFZ.shot ? [].concat(...Array.from({ length: AFZ.steps() }, (_, s) => Array.from({ length: AFZ.beats(s) }, (_, b) => [s, b]))) : steps.map((_, i) => [i, -1]);
   for (const [s, b] of M) {
-    if (b < 0) { steps[s].click(); await sleep(6500); } else { AFZ.shot(s, b); await sleep(1100); }
+    if (b < 0) { steps[s].click(); await sleep(6500); } else { AFZ.shot(s, b); await sleep(250); }
     const r = window.diagCheck(document.querySelector('svg.ido-stage-svg'), GAP);
     if (r.length) out['step ' + (s + 1) + (b >= 0 ? '.' + (b + 1) : '')] = r;
   }
@@ -24,6 +24,7 @@ const WALK = async (GAP) => {
   let n = 0;
   await require('./pagepool')(pptr, process.argv.slice(2), async p => {
     await p.setViewport({ width: 1400, height: 900 });
+    await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);   // no pop-in, no auto-play: each beat is at rest at once
     await p.evaluateOnNewDocument(LIB);
     if (PAIRS.length) { await p.setRequestInterception(true); p.on('request', async r => {
       if (r.resourceType() !== 'document') return r.continue();

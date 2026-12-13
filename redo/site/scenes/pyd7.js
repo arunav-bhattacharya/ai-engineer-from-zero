@@ -15,7 +15,7 @@
     gate: G.gate(14, 35), seT: G.tool(112, 84), seR: G.receipt(84, 70),
     or: G.signpost(0, 28), up: G.receipt(112, -28), dn: G.receipt(112, 84)
   };
-  var CX = -84, LX = CX - 280, RX = CX + 280, TOP = [-142, -114], LOW = 176, MID = [-40, -10];
+  var CX = -84, LX = CX - 280, RX = CX + 280, TOP = [-142, -114], LOW = 184, MID = [-40, -10];
   var STEPS = [
     { t: 'Four files, one job each', short: 'uv', sec: 0 },
     { t: 'uv init, add, run', short: 'Rows', sec: 1 },

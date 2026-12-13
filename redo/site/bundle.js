@@ -259,7 +259,7 @@
       defs() + (scene.grid === false ? '' : grid(cx, cy, Math.max(vb[2], vb[3]) * 0.56)) +
       '<g class="layer-floor">' + (scene.floor || '') + '</g><g class="layer-links">' + (scene.links || '') + '</g>' +
       '<g class="layer-ents">' + (scene.ents || '') + '</g><g class="layer-packets">' + (scene.packets || '') + '</g><g class="layer-over">' + (scene.over || '') + '</g></svg>';
-    if (el) { el.innerHTML = svg; var root = el.querySelector('svg'); if (root) { ringsDown(root); if (scene.snap !== false) snapEnds(root); } }
+    if (el) { el.innerHTML = svg; var root = el.querySelector('svg'); if (root) { ringsDown(root); armsOffLinks(root); if (scene.snap !== false) snapEnds(root); if (scene.place !== false) placeLabels(root, (scene.links || '') + (scene.ents || '') + (scene.over || '')); } }
     return svg;
   }
 
@@ -450,7 +450,106 @@
       });
     });
   }
-  g.route = route; g.hull = hull; g.pathAt = pathAt; g.snapEnds = snapEnds;
+  // A closed gate's arm must lie across the road, never along a link (it would hide the link's arrowhead). A gate that
+  // does not name its axis gets the first of U, -V, V, -U whose arm stays 8 units clear of every link.
+  function armsOffLinks(svg) {
+    var arms = svg.querySelectorAll('path.ido-arm[data-gx]'); if (!arms.length) return;
+    var segs = [];
+    svg.querySelectorAll('.layer-links path, path[data-cn], path.ido-link').forEach(function (p) {
+      if (p.closest('.ido-seq') || !p.getTotalLength) return; var L = p.getTotalLength();
+      for (var l = 0; l <= L; l += 3) { var a = p.getPointAtLength(l); segs.push([a.x, a.y]); }
+    });
+    var byGate = {};
+    arms.forEach(function (e) { var k = e.getAttribute('data-gx') + ',' + e.getAttribute('data-gy'); (byGate[k] = byGate[k] || []).push(e); });
+    Object.keys(byGate).forEach(function (k) {
+      var x = +k.split(',')[0], y = +k.split(',')[1];
+      var dirs = [[1, .5], [-1, .5], [1, -.5], [-1, -.5]], pick = null;
+      for (var i = 0; i < dirs.length && !pick; i++) {
+        var dx = dirs[i][0], dy = dirs[i][1], clear = true;
+        for (var t = 8; t <= 46 && clear; t += 4) { var px = x + dx * t, py = y + dy * t;
+          for (var j = 0; j < segs.length; j++) if (Math.abs(segs[j][0] - px) < 8 && Math.abs(segs[j][1] - py) < 8) { clear = false; break; } }
+        if (clear) pick = dirs[i];
+      }
+      if (!pick || pick === dirs[0]) return;
+      var d = 'M' + n(x + pick[0] * 6) + ' ' + n(y + pick[1] * 6) + ' L' + n(x + pick[0] * 46) + ' ' + n(y + pick[1] * 46);
+      byGate[k].forEach(function (e) { e.setAttribute('d', d); });
+    });
+  }
+  // Label cards keep clear of 3D objects, of lines and of each other (owner rule): a card that touches one moves up or
+  // down by the least step that clears it (at most 40 units), checked against the drawing at rest. The result is kept
+  // per drawing, so a video that draws the same scene 30 times a second measures it once.
+  var placed = {};
+  function placeLabels(svg, key) {
+    var over = svg.querySelector('.layer-over'), ents = svg.querySelector('.layer-ents'); if (!over || !svg.getScreenCTM || !svg.getScreenCTM()) return;
+    var pills = [].slice.call(over.querySelectorAll('.ido-pill:not(.ido-cap)')); if (!pills.length) return;
+    var h = 0; for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0; h = key.length + ':' + h;
+    var apply = function (m) { pills.forEach(function (p, i) { if (m[0][i] || m[1][i]) p.setAttribute('transform', 'translate(' + n(m[0][i]) + ' ' + n(m[1][i]) + ')'); }); };
+    if (placed[h]) return apply(placed[h]);
+    var pop = svg.querySelectorAll('.ido-enter'); pop.forEach(function (e) { e.style.animation = 'none'; });
+    var toSvg = svg.getScreenCTM().inverse(), vb = svg.viewBox.baseVal;
+    var faded = function (e, top) { for (var a = e; a && a !== top; a = a.parentNode) { var o = a.getAttribute && a.getAttribute('opacity'); if (o != null && +o < 0.5) return true; } return false; };
+    var shapes = [];
+    if (ents) ents.querySelectorAll('path,polygon,rect,ellipse,circle').forEach(function (e) {
+      var f = e.getAttribute('fill'), arm = e.classList.contains('ido-arm'); if (!arm && (!f || f === 'none' || e.getAttribute('fill-opacity') === '0')) return;
+      if (e.hasAttribute('data-cn') || e.getAttribute('marker-end') || e.closest('.ido-link') || e.closest('.ido-seq')) return;
+      if (e.getAttribute('stroke') === '#9fca7f' && e.getAttribute('fill-opacity') === '.85') return;
+      for (var a = e; a && a !== ents; a = a.parentNode) if (a.getAttribute('filter')) return;
+      if (faded(e, ents)) return;
+      var m = e.getScreenCTM(); if (!m) return; m = toSvg.multiply(m); var bb; try { bb = e.getBBox(); } catch (x) { return; }
+      var c = [[bb.x, bb.y], [bb.x + bb.width, bb.y + bb.height], [bb.x, bb.y + bb.height], [bb.x + bb.width, bb.y]].map(function (q) { return new DOMPoint(q[0], q[1]).matrixTransform(m); });
+      shapes.push({ e: e, arm: arm, inv: m.inverse(), x0: Math.min.apply(0, c.map(function (q) { return q.x; })), x1: Math.max.apply(0, c.map(function (q) { return q.x; })), y0: Math.min.apply(0, c.map(function (q) { return q.y; })), y1: Math.max.apply(0, c.map(function (q) { return q.y; })) });
+    });
+    var pts = [];
+    svg.querySelectorAll('path.ido-link, path[data-cn], path[marker-end], path[marker-start]').forEach(function (p) {
+      if (p.getAttribute('stroke') === 'none' || faded(p, svg) || !p.getTotalLength) return;
+      if (p.closest('.ido-seq') && !p.getAttribute('marker-end') && !p.getAttribute('marker-start')) return;   // a lifeline: labels may cross it
+      var m = p.getScreenCTM(); if (!m) return; m = toSvg.multiply(m); var L = p.getTotalLength();
+      for (var l = 0; l <= L; l += 3) { var a = p.getPointAtLength(l); pts.push(new DOMPoint(a.x, a.y).matrixTransform(m)); }
+    });
+    var boxes = pills.map(function (p) {
+      var r = p.querySelector('rect'); if (!r || faded(p, svg)) return null; var m = toSvg.multiply(r.getScreenCTM()), bb = r.getBBox();
+      var a = new DOMPoint(bb.x, bb.y).matrixTransform(m), b = new DOMPoint(bb.x + bb.width, bb.y + bb.height).matrixTransform(m);
+      return { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) };
+    });
+    var GAP = 6, dxs = pills.map(function () { return 0; }), dys = pills.map(function () { return 0; });
+    // a list of cards (aligned on one edge or the centre, a step apart) opens up to the gap, about its middle
+    var spread = function (ax) {
+      var lo = ax ? 'x0' : 'y0', hi = ax ? 'x1' : 'y1', clo = ax ? 'y0' : 'x0', chi = ax ? 'y1' : 'x1', D = ax ? dxs : dys, used = {};
+      var same = function (a, b) { return ax ? Math.abs((a.y0 + a.y1) - (b.y0 + b.y1)) < 3 : (Math.abs(a.x0 - b.x0) < 2 || Math.abs(a.x1 - b.x1) < 2 || Math.abs((a.x0 + a.x1) - (b.x0 + b.x1)) < 3); };
+      boxes.forEach(function (B, i) {
+        if (!B || used[i]) return; var run = [i]; used[i] = 1;
+        for (var grew = true; grew;) { grew = false;
+          boxes.forEach(function (C, k) { if (!C || used[k]) return;
+            for (var r = 0; r < run.length; r++) { var A = boxes[run[r]], g = C[lo] > A[lo] ? C[lo] - A[hi] : A[lo] - C[hi];
+              if (same(A, C) && g > -3 && g < GAP && A[clo] < C[chi] && C[clo] < A[chi]) { run.push(k); used[k] = 1; grew = true; return; } } });
+        }
+        if (run.length < 2) return; run.sort(function (a, b) { return boxes[a][lo] - boxes[b][lo]; });
+        var sh = [0]; for (var r = 1; r < run.length; r++) { var g = boxes[run[r]][lo] - boxes[run[r - 1]][hi]; sh.push(sh[r - 1] + Math.max(0, GAP + .5 - g)); }
+        var mid = sh[sh.length - 1] / 2; run.forEach(function (k, r) { D[k] += sh[r] - mid; });
+      });
+    };
+    spread(0); spread(1);
+    var clash = function (i, dx, dy) {
+      var B = boxes[i], x0 = B.x0 + dx + 2, x1 = B.x1 + dx - 2, y0 = B.y0 + dy + 2, y1 = B.y1 + dy - 2, k, x, y, G2 = GAP - .25;
+      if (vb && vb.height && (B.y0 + dy < vb.y || B.y1 + dy > vb.y + vb.height || B.x0 + dx < vb.x || B.x1 + dx > vb.x + vb.width)) return true;
+      for (k = 0; k < boxes.length; k++) { var o = boxes[k]; if (k === i || !o) continue; var ox = dxs[k], oy = dys[k];
+        if (B.x0 + dx < o.x1 + ox + G2 && o.x0 + ox < B.x1 + dx + G2 && B.y0 + dy < o.y1 + oy + G2 && o.y0 + oy < B.y1 + dy + G2) return true; }
+      for (k = 0; k < pts.length; k++) { var q = pts[k]; if (q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1) return true; }
+      for (k = 0; k < shapes.length; k++) { var S = shapes[k]; if (S.x1 < x0 || S.x0 > x1 || S.y1 < y0 || S.y0 > y1) continue;
+        for (x = x0; x <= x1; x += 4) for (y = y0; y <= y1; y += 4) { try { var q2 = new DOMPoint(x, y).matrixTransform(S.inv); if (S.arm ? S.e.isPointInStroke(q2) : S.e.isPointInFill(q2)) return true; } catch (er) {} } }
+      return false;
+    };
+    boxes.forEach(function (B, i) {
+      if (!B) return; var bx = dxs[i], by = dys[i]; if (!clash(i, bx, by)) return;
+      for (var d = 2; d <= 40; d += 2) {
+        if (!clash(i, bx, by + d)) { dys[i] = by + d; return; } if (!clash(i, bx, by - d)) { dys[i] = by - d; return; }
+        if (!clash(i, bx + d, by)) { dxs[i] = bx + d; return; } if (!clash(i, bx - d, by)) { dxs[i] = bx - d; return; }
+      }
+    });
+    pop.forEach(function (e) { e.style.animation = ''; });
+    placed[h] = [dxs, dys]; apply(placed[h]);
+  }
+  g.route = route; g.hull = hull; g.pathAt = pathAt; g.snapEnds = snapEnds; g.placeLabels = placeLabels;
   g.pathMid = function (p) { return pathAt(p, .5); };
   g.under = function (o, extra) { return (o.r != null ? o.y + LH + o.r + 18 : o.y + o.a / 2 + o.t + 20) + (extra || 0); };  // y of a label pill under an object
 

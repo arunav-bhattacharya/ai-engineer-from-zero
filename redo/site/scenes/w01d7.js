@@ -11,7 +11,7 @@
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
     cust: G.person(56, -84), app: G.app(-84, -14), docs: G.docs(-224, -84), llm: G.model(126, 91),
-    gate: G.gate(28, 42), log: { x: -168, y: 28, a: 34, t: 30 }, evil: G.server(196, -14, 40)
+    gate: G.gate(28, 42), log: { x: -210, y: 49, a: 34, t: 30 }, evil: G.server(196, -14, 40)
   };
   var CUST_SAY = { x: 188, y: -162 }, BOT_SAY = { x: 206, y: -114 };
   var NX = 270;

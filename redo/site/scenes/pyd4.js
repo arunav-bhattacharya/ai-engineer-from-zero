@@ -121,7 +121,7 @@
       app('fees.py', true, 'violet');
       put(O.nwP, D.Person({ x: O.nwP.x, y: O.nwP.y, role: 'engineer', face: 'right', highlight: direct })); name(O.nwP, 'You: a direct run', direct ? 'mint' : 'plain');
       put(O.neF, D.Form({ x: O.neF.x, y: O.neF.y, title: 'test', rows: [{ label: 'import' }, { label: 'fees' }], highlight: !direct })); name(O.neF, 'a test imports fees', !direct ? 'mint' : 'plain');
-      put(O.gate, D.Gate({ x: O.gate.x, y: O.gate.y, state: open ? 'open' : 'closed', highlight: at(2) }));
+      put(O.gate, D.Gate({ x: O.gate.x, y: O.gate.y, arm: '-V', state: open ? 'open' : 'closed', highlight: at(2) }));
       over += P({ x: O.gate.x - 46, y: O.gate.y + 67, text: 'the main guard', tone: at(2) ? 'mint' : 'plain' });
       put(O.seR, D.Receipt({ x: O.seR.x, y: O.seR.y, lines: 2, total: '6.0', highlight: open }), !open); name(O.seR, open ? 'quick check: 6.0' : 'quick check: silent', open ? 'mint' : 'plain');
       // the direct run (over You) faces the import (over the test)

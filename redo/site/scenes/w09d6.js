@@ -260,7 +260,7 @@
     var why = ['Audit trail on every step', 'Fits injection, config, tests', 'Brings Claude Code tools', 'Handoffs, built-in tracing', 'Graph, checkpoints, interrupts'];
     var shown = [1, 3, 5, 5][b], over = '';
     for (var i = 0; i < shown; i++) over += note(b, i < 1 ? 0 : i < 3 ? 1 : 2, { x: NX, y: Y[i] }, why[i], 'violet');
-    if (b === 3) over += note(b, 3, { x: -376, y: Y[4] - 40 }, 'See every message', 'mint');
+    if (b === 3) over += note(b, 3, { x: -376, y: Y[4] - 46 }, 'See every message', 'mint');
     var k = kit();
     var edge = [[0], [2, 4], [6, 8], [9]][b];
     edge.forEach(function (e, j) { k.go('fc' + e, 'p' + j, 'mine', { delay: j * 1300, duration: 1000 }); });
