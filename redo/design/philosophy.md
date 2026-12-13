@@ -1,0 +1,13 @@
+# Quiet Drafting
+
+*The design philosophy behind the Origin specimen sheet (`samples/origin-specimen-sheet.png`).*
+
+**One sheet, two views.** A drafting office draws the same building twice: once from above as a plan, once at an angle as an axonometric. Nobody doubts that the two drawings belong together, because the same hand made them. The line has one weight. The lettering has one voice. The paper is the same paper. Quiet Drafting takes that discipline as its whole idea. Form may turn in space or lie flat, and it stays one family, because the pen never changes. Every mark must look like the work of someone who has drawn ten thousand sheets and still rules each line with care.
+
+**Space is measured, and it starts at zero.** Every form sits on a node of one grid. Distances repeat. Margins are generous and exact, so the eye rests before it reads. The origin point, where the axes meet, is the only place the sheet raises its voice. Empty paper is a material here, used on purpose, never left over. The spacing should feel as if it took hours to settle, because it did: a master moves an object by one unit, looks again, and moves it back.
+
+**Colour is rationed like ink in a field kit.** One deep Prussian ink draws every outline and sets every word. Warm paper holds it. A small set of pale tints, each tied to one meaning, fills the forms the way a wash fills a drawing: lightly, inside the line, never on its own. Then one saturated marigold, used once per view, marks the single place to look. It always touches ink. If two things on a sheet are marigold, one of them is wrong. This restraint is the craft. It is painstaking, and it shows.
+
+**Depth is earned.** A form rises off the grid only when place matters: when things stand somewhere and send something to each other. Then it takes three flat tones from one light, upper left, and a soft contact with the ground. No gradients, no gloss, no drop shadows. When the subject is a sequence, a structure or a comparison, the drawing lies flat, and it loses nothing, because the outline, the tint and the label are already the object. The same object is always recognisable in both views, down to the corner radius.
+
+**Words are lettering.** Text is sparse and small, set the way a draughtsman letters a sheet: a name under an object, a number on a step, a caption that makes one claim. Labels stay parallel to the page, even when the floor tilts. A characterful grotesque speaks only in titles. A plain, highly legible face does every other job. Nothing is decorated. Nothing is explained twice. The finished sheet should read as an artifact from a careful discipline: calm at a glance, exact under a loupe, and plainly the product of deep expertise and patient revision.
