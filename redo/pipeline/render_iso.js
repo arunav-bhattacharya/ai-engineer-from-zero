@@ -47,7 +47,7 @@ html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:var(--pa
 .beat i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.6px solid var(--ink);background:${ORIGIN ? 'var(--accent)' : 'var(--green)'};font-size:13px}
 .big{position:absolute;left:0;right:0;text-align:center;font-weight:700;color:var(--ink);letter-spacing:-.3px}
 .brand{position:absolute;right:30px;bottom:22px;font-size:12px;font-weight:700;color:var(--muted)}
-.brand .z{font-style:normal;color:var(--ink);padding:0 2px;background:linear-gradient(transparent 56%,var(--accent,#F5B400) 56%,var(--accent,#F5B400) 94%,transparent 94%)}
+.brand .z{font-style:normal;color:var(--ink);padding:0 2px;background:linear-gradient(transparent 56%,color-mix(in srgb,var(--accent,#F5B400) 45%,var(--paper)) 56%,color-mix(in srgb,var(--accent,#F5B400) 45%,var(--paper)) 94%,transparent 94%)}
 </style></head><body><div id="f"><div id="c"></div><div class="beat" id="beat"></div><div id="big"></div><div class="brand">AI Engineer, <i class="z">from zero</i></div></div>
 <script>${fs.readFileSync(path.join(SITE, 'bundle.js'), 'utf8')}</script>
 <script>${fs.readFileSync(path.join(SITE, 'library.js'), 'utf8')}</script>

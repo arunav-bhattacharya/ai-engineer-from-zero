@@ -188,6 +188,25 @@ html[data-toc="off"] { --measure: calc(700px * min(1, var(--fs))); }
 /* "from zero" in "AI Engineer, from zero" (owner): a marigold highlighter stroke behind ink text, in the top bar, the landing
    title and the footer. The accent is a fill in Origin, never text on paper (1.7:1); on dark paper the accent itself is the text. */
 .o-brand i, .hero h1 mark, .afz-zero { font-style: normal; font-weight: inherit; color: var(--ink); padding: 0 .12em; border-radius: 2px;
-  background: linear-gradient(transparent 56%, var(--accent) 56%, var(--accent) 94%, transparent 94%);
+  --zero-hl: color-mix(in srgb, var(--accent) 45%, var(--paper));
+  background: linear-gradient(transparent 56%, var(--zero-hl) 56%, var(--zero-hl) 94%, transparent 94%);
   -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 html[data-theme="dark"] .o-brand i, html[data-theme="dark"] .hero h1 mark, html[data-theme="dark"] .afz-zero { background: none; color: var(--accent); }
+
+/* Code theme (Style card, owner fix): the site's code blocks are .code and pre.cx, not Origin's .o-code, so data-code needs its own rules.
+   The token map is declared again on each block: --ij-* set on :root resolve once there and would not follow a block's own --c-* values. */
+:is(.code, pre.cx) {
+  --ij-fg: var(--c-fg); --ij-kw: var(--c-kw); --ij-str: var(--c-str); --ij-num: var(--c-num); --ij-com: var(--c-com); --ij-doc: var(--c-com);
+  --ij-fn: var(--c-fn); --ij-field: var(--c-const); --ij-meta: var(--c-ann); --ij-esc: var(--c-kw);
+}
+html[data-code="light"] :is(.code, pre.cx) {
+  --c-frame: #E9EAEE; --c-bg: #FFFFFF; --c-fg: #080808; --c-dim: #5A5D6B; --c-line: #F5F8FE;
+  --c-com: #8C8C8C; --c-kw: #0033B3; --c-str: #067D17; --c-num: #1750EB; --c-fn: #00627A; --c-const: #871094; --c-ann: #9E880D;
+  --ij-muted: #5f6269; --ij-tab: #e3ebfe; --ij-tab-line: #a7c5ff; --ij-builtin: #000080; --ij-self: #94558d; --ij-magic: #b200b2; --ij-bytes: #8a822d; --ij-del: #c7222d;
+}
+html[data-code="dark"] :is(.code, pre.cx) {
+  --c-frame: #26282C; --c-bg: #191A1C; --c-fg: #BCBEC4; --c-dim: #9DA0A8; --c-line: #1F2024;
+  --c-com: #7A7E85; --c-kw: #CF8E6D; --c-str: #6AAB73; --c-num: #2AACB8; --c-fn: #56A8F5; --c-const: #C77DBB; --c-ann: #B3AE60;
+  --ij-muted: #9fa2a8; --ij-tab: #233558; --ij-tab-line: #2e4d89; --ij-builtin: #8888c6; --ij-self: #94558d; --ij-magic: #b200b2; --ij-bytes: #a5c261; --ij-del: #f75464;
+}
+html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
