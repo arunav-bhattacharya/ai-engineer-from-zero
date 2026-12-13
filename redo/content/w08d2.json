@@ -6,10 +6,10 @@
  "guess": {
   "q": "Your agent picks the wrong tool again and again. Which change usually helps the most?",
   "options": [
-   "More tools, so the model has more choices",
+   "More tools, so that the model has more choices and a closer fit for each task",
    "A longer, clearer description of what each tool does and when to use it",
-   "A schema in XML instead of JSON Schema",
-   "Temperature set to 0"
+   "A schema in XML instead of JSON Schema for each tool",
+   "Temperature set to 0, so that the model picks the same tool every time"
   ],
   "answer": 1,
   "why": "The Claude docs say that detailed descriptions matter more than anything else for tool performance. More tools often make the choice harder."
@@ -280,10 +280,10 @@
   {
    "q": "Your `get_statement` tool requires `account_id`, but the user is already signed in. Now and then the model sends ACC-0000. What is the best fix?",
    "options": [
-    "Add an example account ID to the description",
+    "Add an example account ID to the description of the tool",
     "Remove account_id from the schema and pass it from the session in your code",
-    "Turn on strict mode",
-    "Retry the call when the ID looks wrong"
+    "Turn on strict mode, so that the model must always send a valid account ID",
+    "Retry the call when the ID looks wrong, until the model sends a real account ID"
    ],
    "answer": 1,
    "why": "The model makes up a required value that it cannot know. Values that your code knows are never model arguments."
@@ -292,9 +292,9 @@
    "q": "Your Claude agent has 45 tools from five services, and it picks the wrong one more often each month. Which first step fits the guidance best?",
    "options": [
     "Merge and namespace related tools, and load the rest on demand with tool search",
-    "Add five more tools to cover the gaps",
-    "Switch to a smaller model",
-    "Shorten every description to one line to save tokens"
+    "Add five more tools to cover the gaps that users report each month",
+    "Switch to a smaller model that is faster to pick tools",
+    "Shorten every description to one line, so that the full tool list costs fewer tokens on each call"
    ],
    "answer": 0,
    "why": "The tool choice of Claude gets worse past 30 to 50 tools, and tool search loads definitions only when they are needed."
@@ -302,8 +302,8 @@
   {
    "q": "A payment tool returns \"Error: failed\" when the date is in the past. What must it return instead?",
    "options": [
-    "A stack trace, so the model sees the real cause",
-    "Nothing, and let the model try again",
+    "A full stack trace, so that the model sees the real cause of the error and can fix it",
+    "Nothing, and let the model try the call again with other arguments",
     "\"Error: pay_date is in the past. Ask the user for a date from today on.\"",
     "A success message, so that the user is not confused"
    ],
