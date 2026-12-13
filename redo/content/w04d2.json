@@ -325,10 +325,10 @@
   {
    "q": "OpenAI says that reasoning models often need no examples, and Anthropic suggests 3 to 5. You use a local reasoning model. What do you do?",
    "options": [
-    "Use 3 to 5, because it is the middle answer",
-    "Use none, because it is a reasoning model",
-    "Run zero-shot and few-shot on the same test set, and keep the better one",
-    "Use a dozen to be safe"
+    "Use 3 to 5, because Anthropic tested more models",
+    "Use none, because reasoning models work out the pattern alone",
+    "Test zero-shot and few-shot on your set, and keep the winner",
+    "Use one example, so the cost stays low and the format is clear"
    ],
    "answer": 2,
    "why": "The sources tested different models, so only a test on your model and your task settles it."
@@ -337,9 +337,9 @@
    "q": "Your few-shot builder ends the message list with an assistant turn that holds '{\"label\": ' so the model finishes the JSON. What happens on a current Claude model?",
    "options": [
     "The API rejects it with a 400 error",
-    "The model finishes the JSON",
-    "The model ignores that turn",
-    "The call becomes zero-shot"
+    "The model finishes the JSON label",
+    "The model skips that turn quietly",
+    "The call becomes zero-shot without a warning"
    ],
    "answer": 0,
    "why": "A fake assistant turn at the very end is prefill, and Claude 4.6 and later reject it."
