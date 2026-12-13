@@ -13,7 +13,8 @@ from helper import fakedata, guard, main, payments, trace
 from rag.retrieve import CHUNKS, META                # the index that the policy path searches
 
 DEMO_USER = os.getenv("HELPER_DEMO_USER", "u-100")   # a real app takes this from login, never from the request
-DEMO_KEY = os.getenv("HELPER_DEMO_KEY", "")          # a shared passcode, so strangers cannot spend your budget
+DEMO_KEY = os.getenv("HELPER_DEMO_KEY", "")          # a shared passcode, so strangers cannot spend your budget;
+                                                     # not a login: everyone with it acts as DEMO_USER
 app = FastAPI(title="Bill-pay helper (fake data)")
 
 
@@ -27,7 +28,10 @@ class Decision(BaseModel):
 
 
 def check_key(key):
-    if DEMO_KEY and not secrets.compare_digest(key or "", DEMO_KEY):
+    """Fail closed: no passcode set means no chat and no approval, never an open door."""
+    if not DEMO_KEY:
+        raise HTTPException(503, "The demo passcode is not set. The owner must set HELPER_DEMO_KEY.")
+    if not secrets.compare_digest(key or "", DEMO_KEY):
         raise HTTPException(401, "Ask the owner for the demo passcode.")
 
 
