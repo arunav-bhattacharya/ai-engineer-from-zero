@@ -299,10 +299,10 @@
   {
    "q": "Your AutoGen chat uses `TextMentionTermination(\"DONE\")`. It keeps ending early when the research agent writes \"I am not DONE yet\". What is the best fix?",
    "options": [
-    "Make the phrase longer, such as ALL DONE NOW",
+    "Make the phrase longer, such as ALL DONE NOW, so that normal replies never contain it",
     "Pass `sources=[\"Writer\"]`, so only the final agent can end the chat, and keep a message cap",
-    "Switch every agent to a bigger model",
-    "Remove the termination condition, and trust the prompt"
+    "Switch every agent to a bigger model that understands when the chat is really done",
+    "Remove the termination condition, and trust the system prompt of each agent to end the chat at the right time"
    ],
    "answer": 1,
    "why": "When only the agent that must finish can end the chat, a stray mention does nothing. A message cap still limits the cost."
@@ -310,9 +310,9 @@
   {
    "q": "A CrewAI agent with `max_iter=3` keeps calling a search tool. What happens on its last step?",
    "options": [
-    "CrewAI raises an error, and the crew stops",
-    "The agent keeps going until the request times out",
-    "CrewAI asks a person in the terminal to step in",
+    "CrewAI raises an error on the last step, and the whole crew stops",
+    "The agent keeps calling the search tool past the limit, until the request times out",
+    "CrewAI asks a person in the terminal to step in and give the answer",
     "CrewAI asks the model for a final answer with no tools, and the crew goes on"
    ],
    "answer": 3,
@@ -322,9 +322,9 @@
    "q": "Which job is the best fit for a multi-agent framework?",
    "options": [
     "Summarize the statements of 30 payees in parallel, check each summary in code, then combine them",
-    "Find a bill, confirm the amount and schedule the payment",
-    "Answer one FAQ question from the policy docs",
-    "Check the status of one payment by its ID"
+    "Find a bill, confirm the amount and schedule the payment, with a separate agent for each of the three steps",
+    "Answer one FAQ question from the policy docs, with a researcher and a writer agent",
+    "Check the status of one payment by its ID, with a planner and a checker agent"
    ],
    "answer": 0,
    "why": "Parallel, separable parts with a checker are where several agents pay off. Dependent steps suit one agent."
