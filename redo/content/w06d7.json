@@ -6,10 +6,10 @@
  "guess": {
   "q": "An interviewer asks how you know that hybrid search helped your bot. Which answer is strongest?",
   "options": [
-   "Hit rate at 4 on a fixed question set rose, and I can show the misses it fixed",
-   "The answers felt better when I tried it",
-   "BM25 is a well-known algorithm",
-   "Most teams use hybrid search"
+   "Hit rate at 4 rose on a fixed set, and I can show fixed misses",
+   "The answers felt better when I tried it on a few of my own questions",
+   "BM25 is a well-known algorithm that search engines use",
+   "Most teams in production use hybrid search, so it must help"
   ],
   "answer": 0,
   "why": "A number before and after, on a fixed set, is evidence. The misses show that you understand why it helped."
@@ -236,10 +236,10 @@
   {
    "q": "w04d6 taught you to give the model one exact refusal sentence, such as \"I do not know\". How does the upgraded bot use it?",
    "options": [
-    "It makes the model refuse more often",
-    "It replaces the similarity gate",
-    "It goes only to staff users",
-    "Code can detect a refusal with a simple string check, and the gates return the same sentence"
+    "It makes the model refuse more often on hard questions",
+    "It replaces the similarity gate, so the bot needs only one refusal check",
+    "It goes only to staff users, who see the raw refusals",
+    "Code detects it with a string check, and the gates return it too"
    ],
    "answer": 3,
    "why": "A fixed sentence turns refusal detection into a reliable substring test, for the model and for both gates."
@@ -247,10 +247,10 @@
   {
    "q": "Your bot answers \"What is R01?\" with the meaning of R02. The R01 chunk is at vector rank 7, and nowhere in the BM25 list. What is the most likely cause?",
    "options": [
-    "The tokenizer splits `R01` differently in chunks and questions, so BM25 never matches it",
-    "The temperature is too high",
-    "HyDE is turned off",
-    "The bot has no reranker"
+    "The tokenizer splits `R01` two ways, so BM25 never matches it",
+    "The temperature is too high, so the model mixes up the two codes",
+    "HyDE is off, so the question has too few words to match",
+    "The bot has no reranker to move R01 above the R02 chunk"
    ],
    "answer": 0,
    "why": "BM25 ranks an exact rare code first. If it misses the code entirely, check that chunks and questions use the same tokenizer."
@@ -258,10 +258,10 @@
   {
    "q": "A user asks \"How many bills are overdue this month?\" Your RAG bot answers from the top 5 chunks. What is wrong?",
    "options": [
-    "Nothing, if the chunks are relevant",
-    "Top k is too small, so raise it to 50",
-    "A count needs every matching row, so the question needs guarded SQL over the data",
-    "The reranker must run first"
+    "Nothing is wrong, if the top 5 chunks are all relevant and recent",
+    "Top k is too small, so raise it to 50 chunks",
+    "A count needs every matching row, so it needs guarded SQL",
+    "The reranker must run first, so the right rows come up"
    ],
    "answer": 2,
    "why": "Similarity search returns a sample of rows. Totals, counts and statuses need a query over all rows, with walls around the SQL that the model writes."
