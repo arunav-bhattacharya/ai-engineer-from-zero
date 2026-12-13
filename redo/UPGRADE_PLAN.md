@@ -95,8 +95,8 @@ The Mac 2 session wrote "Course upgrade plan: hand-off fixes, Applied AI gaps an
 | Go-live | The owner runs every go-live | Replaced by D1: finished lessons go live through `golive-checked.sh`. |
 | Tracker | RETROFIT section 9 | Section 9 is the geometry pass. Use section 10. |
 
-Owner decisions still open:
+Owner decisions on section 6:
 
-- **D5:** Make all 14 new lessons core (Mac 2 plan), or 5 core and 9 optional (this plan).
-- **D6:** Show no "facts checked" dates on the site (recommended, it follows the no-dates rule), or show month and year.
-- **D7:** Licences: MIT for code and CC BY-NC-SA 4.0 for lesson text, audio and video all rights reserved (recommended), or another choice.
+- **D5:** split into core and optional, as this plan has it: 5 core lessons (w13d8, w13d10, w06d10, w08d10, w09d14) and 9 optional ones (Phase 7).
+- **D6:** show "Facts checked: Month Year" for each lesson, with month and year only. Put it at the end of the page, outside the reading area (for example in the end card next to "Report a problem", and the site-wide value in the footer). The lesson text itself still shows no dates; dated API facts stay.
+- **D7:** MIT licence for the code. Lesson text, audio and video stay all rights reserved until the owner chooses a content licence.
