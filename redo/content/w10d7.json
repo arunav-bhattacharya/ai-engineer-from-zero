@@ -248,10 +248,10 @@
   {
    "q": "Tools and agents recap: after a timeout, your agent sometimes calls `billpay_schedule_payment` twice for the same bill. Which fix belongs in the tool itself?",
    "options": [
-    "A longer system prompt about not repeating calls",
+    "A rule in the system prompt that forbids a repeated call",
     "An idempotency key, so a repeated call cannot pay twice",
-    "A bigger model",
-    "Turning off streaming"
+    "A bigger model that keeps better track of its calls",
+    "A longer timeout, so that the first call has time to finish"
    ],
    "answer": 1,
    "why": "Retries happen whatever the prompt says, so the write itself must be safe to repeat."
@@ -270,10 +270,10 @@
   {
    "q": "Your thumbs-up rate drops after a deploy, but the eval gate passed. What do you do first?",
    "options": [
-    "Roll back at once and retrain",
-    "Change the prompt until the thumbs rate recovers",
-    "Open the traces behind the thumbs-down votes, find the failure, and add it to the eval set",
-    "Remove the feedback buttons"
+    "Roll back at once, because the eval gate missed a real failure",
+    "Tune the prompt in production until the thumbs-up rate comes back",
+    "Read the thumbs-down traces, and add a confirmed failure to the evals",
+    "Raise the pass bar of the eval gate, so that it blocks the next deploy"
    ],
    "answer": 2,
    "why": "Feedback picks the traces to read. The eval set judges a fix, so a confirmed failure becomes a new test case."
