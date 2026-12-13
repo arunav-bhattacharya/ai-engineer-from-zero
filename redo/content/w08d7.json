@@ -6,10 +6,10 @@
  "guess": {
   "q": "The model calls billpay_schedule_payment twice in one turn with the same bill, amount and date, and you approve both. How many payments are created?",
   "options": [
-   "Two, one per call",
-   "One, because the idempotency key comes from the request and the key column is unique",
-   "None, because parallel writes are blocked",
-   "It depends on the model"
+   "Two, because each tool call is its own approved request",
+   "One, because both calls make the same idempotency key",
+   "None, because the database blocks parallel writes",
+   "One or two, depending on which call commits first"
   ],
   "answer": 1,
   "why": "The key is a hash of user, bill, amount and date, so the second insert hits the unique key and returns the first payment."
@@ -268,10 +268,10 @@
   {
    "q": "Your agent's system prompt says \"always ask before paying\", but there is no approval check in code. What is the risk?",
    "options": [
-    "None, since models follow system prompts",
-    "The payment runs twice",
-    "A single time the model skips the rule, money moves with no approval",
-    "The model refuses to pay at all"
+    "None, because models follow their system prompt every time",
+    "Small, because the user can cancel the payment from the reply",
+    "If the model skips the rule once, money moves with no approval",
+    "The model refuses every payment, because the rule is too strict"
    ],
    "answer": 2,
    "why": "Prompt rules hold most of the time, not every time, so the approval must be a check in code."
@@ -279,10 +279,10 @@
   {
    "q": "A test asks the agent to pay a bill, and the final reply says \"Done, your payment is scheduled.\" What must the test assert on?",
    "options": [
-    "The payments table: one SCHEDULED row with the right bill and amount",
-    "That the reply contains the word scheduled",
-    "That the model called three tools",
-    "That the reply is polite"
+    "The payments table: one SCHEDULED row for that bill and amount",
+    "That the reply contains the word scheduled and the bill name",
+    "That the trace shows one call to the payment tool with valid arguments",
+    "That a judge model rates the reply as correct and polite"
    ],
    "answer": 0,
    "why": "Grade on the final state of the data, as τ-bench does. A confident reply can still be wrong."
@@ -290,10 +290,10 @@
   {
    "q": "The local model sends billpay_schedule_payment with bill_id BILL-2001, a bill that belongs to another user. What happens in billpay_tools.py?",
    "options": [
-    "The payment is scheduled, because the ID exists",
-    "The model is blocked from calling tools",
-    "The database raises an integrity error",
-    "The query filters on the logged-in user, so the tool returns an instructive error"
+    "The payment is scheduled, because the bill ID exists in the table",
+    "The model loses tool access for the rest of the conversation",
+    "The database raises an integrity error, and the turn crashes",
+    "The tool finds no such bill for this user and returns an error"
    ],
    "answer": 3,
    "why": "Every query includes the user ID from login, so other users' bills cannot be found or paid."
