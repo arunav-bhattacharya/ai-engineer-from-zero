@@ -104,7 +104,8 @@
     },
     rebuild: function (lt, L) {
       var R = { docs: G.docs(-140, -70), mid: G.hourglass(0, 0), vdb: G.vdb(140, -70) }, LOG = G.ledger(0, 0);
-      var Lk = { dm: D.Connect(R.docs, R.mid, {}), mv: D.Connect(R.mid, R.vdb, {}) };
+      var mid = lt >= L[3] ? LOG : R.mid;                                       // the links meet the ledger's wider footprint after the swap
+      var Lk = { dm: D.Connect(R.docs, mid, {}), mv: D.Connect(mid, R.vdb, {}) };
       var swap = inA(lt, L[3]);
       var ents = D.Docs({ x: R.docs.x, y: R.docs.y, count: 3 }) +
         fade(D.Hourglass({ x: R.mid.x, y: R.mid.y, highlight: lt < L[1] }), 1 - swap) +
@@ -131,8 +132,8 @@
         fade(D.Docs({ x: E.del.x, y: E.del.y, highlight: during(lt, t1, L[2]) }), inA(lt, t1) * (lt >= t1 + 1.5 ? .45 : 1)) +
         fade(D.Key({ x: E.grant.x, y: E.grant.y, highlight: during(lt, L[2], t2) }), inA(lt, L[2])) +
         fade(D.Key({ x: E.rev.x, y: E.rev.y, mat: '#cfc5b8', highlight: during(lt, t2, L[3]) }), inA(lt, t2));
-      var over = name(E.log, 'Event log', 'sand') + fade(name(E.put, 'put: add or replace', 'mint'), inA(lt, L[1] + .3)) +
-        fade(name(E.del, 'delete: chunks and vectors', 'danger'), inA(lt, t1 + .3)) +
+      var over = name(E.log, 'Event log', 'sand') + fade(P({ x: E.put.x, y: E.put.y - 44, text: 'put: add or replace', tone: 'mint' }), inA(lt, L[1] + .3)) +
+        fade(P({ x: E.del.x, y: E.del.y - 44, text: 'delete: chunks and vectors', tone: 'danger' }), inA(lt, t1 + .3)) +
         fade(name(E.grant, 'grant: add a reader', 'mint'), inA(lt, L[2] + .3)) + fade(name(E.rev, 'revoke: remove a reader', 'danger'), inA(lt, t2 + .3));
       over += rail('Four kinds of event', 'sand', inA(lt, L[0] + .2));
       over += rail('One script applies them in order', 'mint', inA(lt, L[3] + .3), 1);
@@ -176,7 +177,8 @@
       var ents = fade(D.Docs({ x: C.docs.x, y: C.docs.y, highlight: during(lt, L[1], L[2]) }), lt >= L[1] + 2 ? .45 : 1) +
         D.Key({ x: C.key.x, y: C.key.y, highlight: lt >= L[2] }) +
         D.VectorDB({ x: C.vdb.x, y: C.vdb.y, highlight: lt >= L[1] });
-      var over = name(C.docs, 'delete: the vectors go too', lt >= L[1] ? 'danger' : 'plain') + name(C.key, 'access: 0 embedded', lt >= L[2] ? 'mint' : 'plain') +
+      var over = P({ x: C.docs.x - 44, y: G.under(C.docs), text: 'delete: the vectors go too', tone: lt >= L[1] ? 'danger' : 'plain' }) +
+        P({ x: C.key.x + 44, y: G.under(C.key), text: 'access: 0 embedded', tone: lt >= L[2] ? 'mint' : 'plain' }) +
         name(C.vdb, 'Index', 'plain', 10);
       over += rail('Two changes need care', 'sand', inA(lt, L[0] + .2));
       over += note(-1, 1, 'a vector is the text', 'danger', inA(lt, L[1] + 2));
