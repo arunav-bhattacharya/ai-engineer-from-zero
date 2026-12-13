@@ -7,9 +7,9 @@
   "q": "With a good embedding model, which pair of sentences scores as the most similar?",
   "options": [
    "\"My payment went through\" and \"My payment did not go through\"",
-   "\"Pay my bill\" and \"Reset my password\"",
-   "\"Pay my bill\" and \"Banana bread recipe\"",
-   "\"Card declined\" and \"Login failed\""
+   "\"Pay my electricity bill\" and \"Reset my online banking password\"",
+   "\"Pay my bill\" and \"A recipe for banana bread with walnuts\"",
+   "\"Card declined at checkout\" and \"Login failed after three tries\""
   ],
   "answer": 0,
   "why": "Embeddings mostly capture topic and how people use words. So a negated sentence stays very close to the original. You measure this trap yourself in the hands-on."
@@ -295,10 +295,10 @@
   {
    "q": "A user searches for 'card got rejected', and your docs say 'payment declined'. Why can embedding search still find the doc?",
    "options": [
-    "The words are spelled alike",
-    "Embedding search adds synonyms from a dictionary",
-    "People use the two phrases in similar ways, so their vectors point in similar directions",
-    "The chat model rewrites the query first"
+    "The words share some letters, so their tokens overlap in the vectors",
+    "Embedding search adds synonyms from a built-in dictionary",
+    "People use both phrases in similar ways, so their vectors sit close",
+    "The chat model rewrites the query into the words of the docs"
    ],
    "answer": 2,
    "why": "Embeddings place text by meaning and usage. So phrases with no shared words can still sit close together."
@@ -306,8 +306,8 @@
   {
    "q": "You switch to a new embedding model, but you keep the stored vectors from last month. What happens?",
    "options": [
-    "Search quality improves at once",
-    "Query vectors and stored vectors come from different spaces, so the scores stop meaning anything",
+    "Search quality improves at once, because the new model is stronger",
+    "The vectors come from different spaces, so scores mean nothing",
     "Nothing, because all vectors of the same length are compatible",
     "Scores drop a little, but the rankings stay the same"
    ],
@@ -317,10 +317,10 @@
   {
    "q": "In Oracle, `VECTOR_DISTANCE` with COSINE returns 0.05 for doc A and 0.40 for doc B against one query. Which is the better match?",
    "options": [
-    "Doc A, because this is a distance, so smaller means closer",
+    "Doc A, because a smaller distance means closer",
     "Doc B, because a higher score means more similar",
     "Neither, because values below 0.5 mean unrelated",
-    "You cannot tell without the vector lengths"
+    "You cannot tell without the lengths of the vectors"
    ],
    "answer": 0,
    "why": "Cosine distance is 1 minus the similarity. So 0.05 means a similarity of about 0.95."
