@@ -6,6 +6,7 @@ usage: python3 redo/pipeline/lesson.py LID STAGE [STAGE ...] [--voices=algieba] 
                    so a lesson that gets a new video does not render its live videos again
   --styles=iso     render House 3D only, no Manim (default: iso,manim)
   --styles=manim   render Manim only; the House 3D video and poster stay as they are
+  --theme=origin   stills and render pass it to render_iso.js (origin, clean or house; default: the scene's font decides)
 
 Sources (written by hand, per the isometric-lesson-diagrams skill):
   redo/content/LID.json             the lesson (content/v2 schema plus an "iso" block)
@@ -116,6 +117,7 @@ if opt.get("only"):
     if bad: sys.exit(f"--only: {LID} has no video {', '.join(sorted(bad))} (it has: {', '.join(v.stem for v in videos())})")
     print(f"  only: {', '.join(sorted(ONLY))}", flush=True)
 STYLES = set(opt.get("styles", "iso,manim").split(","))
+THEME = [f"--theme={opt['theme']}"] if opt.get("theme") else []   # House 3D frame theme for render_iso.js
 if STYLES - {"iso", "manim"} or not STYLES: sys.exit("--styles: iso, manim or iso,manim")
 
 
@@ -207,7 +209,7 @@ def stills():
     for v in picked():
         slug = v.stem
         run(["node", HERE / "render_iso.js", REPO / f"redo/videos/{slug}.iso.js", OUT / f"video/{slug}.timeline.json", WORK / f"{slug}-iso.mp4",
-             f"--stills={WORK / 'stills' / slug}"], env=env)
+             f"--stills={WORK / 'stills' / slug}", *THEME], env=env)
 
 
 def render():
@@ -218,7 +220,7 @@ def render():
         # House 3D: parts render in .work, the joined file and its poster go to the page
         part = WORK / f"{slug}-iso.mp4"
         if "iso" in STYLES:
-            run(["node", HERE / "render_iso.js", REPO / f"redo/videos/{slug}.iso.js", tl, part, f"--jobs={opt.get('jobs', 4)}"], env=env)
+            run(["node", HERE / "render_iso.js", REPO / f"redo/videos/{slug}.iso.js", tl, part, f"--jobs={opt.get('jobs', 4)}", *THEME], env=env)
             shutil.copy(part, OUT / f"video/{slug}-iso.mp4"); shutil.copy(part.with_suffix(".jpg"), OUT / f"video/{slug}-iso.jpg")
         else: print(f"  {slug}: --styles=manim, the House 3D video stays as it is")
         # Manim: 2560 x 1440, 30 fps, scenes wait for their lines by start time. Optional: House 3D first, Manim later.
