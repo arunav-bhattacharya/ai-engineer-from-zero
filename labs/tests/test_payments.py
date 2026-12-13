@@ -181,6 +181,23 @@ def test_a_bill_paid_after_approval_runs_no_payment(conn):
     assert conn.execute("SELECT COUNT(*) FROM payments").fetchone()[0] == before
 
 
+@pytest.mark.parametrize("lowered_to, runs", [(5000, False), (8000, True)], ids=["below the approved", "to the approved"])
+def test_a_bill_lowered_after_approval_runs_no_bigger_payment(conn, lowered_to, runs):
+    bill_id = add_bill(conn, "BILL-2001", 10000)
+    request_id = approve(conn, bill_id, 80.0, TOMORROW)
+    conn.execute("UPDATE bills SET amount_due_cents = ? WHERE bill_id = ?", (lowered_to, bill_id))   # a credit came in
+    conn.commit()
+    if runs:                                                   # exactly the balance is still fine
+        assert payments.execute(conn, request_id)["status"] == "SCHEDULED"
+        assert payments_for(conn, bill_id) == [(8000, f"{bill_id}:{TOMORROW}")]
+        return
+    with pytest.raises(payments.Refused, match="less due than its approved payments"):
+        payments.execute(conn, request_id)
+    assert payments_for(conn, bill_id) == []                   # no money moved
+    status = conn.execute("SELECT status FROM payment_requests WHERE request_id = ?", (request_id,)).fetchone()[0]
+    assert status == "APPROVED"                                # the user is asked again, nothing is marked paid
+
+
 # Two workers at the same moment (task 2.2): independent connections, a barrier, no sleeps.
 
 def test_concurrent_requests_never_hold_more_than_the_bill(db, conn):
