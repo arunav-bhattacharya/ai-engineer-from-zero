@@ -247,10 +247,10 @@
   {
    "q": "Your agent's input guardrail flagged a request, but the payment tool had already run. You use the OpenAI Agents SDK with default settings. Why did the tool run?",
    "options": [
-    "The guardrail's regex had a bug",
-    "Tool calls always skip guardrails",
-    "Input guardrails run in parallel with the agent by default, so tools can run first",
-    "The model chose to ignore the guardrail"
+    "The guardrail ran after the agent finished, as all guardrails do",
+    "Tool calls never pass through input guardrails in the SDK",
+    "By default, input guardrails run in parallel with the agent",
+    "The model saw the flag and chose to call the tool anyway"
    ],
    "answer": 2,
    "why": "With `run_in_parallel=True`, the agent starts at the same time as the check, so side effects can happen before the tripwire."
@@ -258,10 +258,10 @@
   {
    "q": "Right after a release, the card-number guardrail's trigger rate jumps from 0.1% to 4% of requests. What do you suspect first?",
    "options": [
-    "A changed rule now blocks fair inputs, such as order numbers",
-    "The model now leaks card numbers",
-    "Customers suddenly started pasting card numbers",
-    "The guard log file is corrupt"
+    "A changed rule now blocks fair inputs, like order numbers",
+    "The new model version now leaks card numbers in its replies",
+    "Customers started to paste card numbers on the same day",
+    "The guard log now counts each trigger more than once"
    ],
    "answer": 0,
    "why": "A jump that lines up with a release points at what you shipped. So check which rule version fired, and read a sample of the triggers."
