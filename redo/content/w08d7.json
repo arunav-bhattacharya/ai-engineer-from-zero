@@ -173,6 +173,11 @@
     ],
     "expect": "The first run creates a payment. Later runs show `\"repeat\": true` with the same payment ID, or stop at a question the script does not answer. The count is never above `1`. You checked the data, not the chat, and the task's test does the same in code."
    }
+  },
+  {
+   "h": "Before you ship the agent, write down why",
+   "refs": [],
+   "body": "In w08d4, the workflow beat the agent on eight waiver emails. It was right on all eight, and the agent was talked into one wrong waiver. So why build an agent here?\n\nBecause this helper does a different job. A user asks \"What do I owe, and can you pay the electric bill?\" The steps depend on the answers: look up the bills, find the right one, then prepare one payment that a person approves. A fixed path cannot know these steps before the request arrives. That is where an agent earns its place.\n\nThe agent in this lesson keeps the guardrails that the workflow had for free. The tools see one user only. The payment waits for approval. The idempotency key stops a repeat. And the approval rule lives in code, so no customer can talk the model out of it.\n\nAdd one paragraph to `w08/CHOICE.md` for the capstone. Name the design for each job of the helper, and give the numbers that decided it. A reviewer reads this file before the code."
   }
  ],
  "analogy": "Think of a new cashier at the returns desk of a big store. The cashier is the model: fast, polite and new to the job. The till shows only the receipts on the card that the customer taps, so other receipts stay hidden. That card is the user ID from login. A look at a receipt is a read tool, and the cashier can look as often as they like. The refund drawer opens only when the manager turns a key. That key is the approval stop, and a sign on the wall that says \"ask the manager\" opens nothing. Each refunded receipt gets a stamp, so a receipt handed in twice shows the first refund. The stamp is the idempotency key. The analogy breaks on judgment. A new cashier who sees something odd stops on their own. The model prepares a wrong refund in fluent English, so the key check never goes away.",

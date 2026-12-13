@@ -175,6 +175,11 @@
     ],
     "expect": "With no worker, the run still shows Running and waits for its approval. The restarted worker logs no `call_llm` line, because replay takes the earlier model replies from history. After `y`, the log shows one `run_tool` and one `call_llm`, and only one new SCHEDULED row exists."
    }
+  },
+  {
+   "h": "What a crash costs each design",
+   "refs": [],
+   "body": "The three designs of w08d4 lose different things when the process dies in the middle of a request.\n\n- Rules lose nothing. They make no model call, so a restart runs the code again in a few milliseconds.\n- A workflow repeats the step that the crash stopped. On the eight emails, a crash halfway through each one repeats 8 model calls in all.\n- An agent repeats its turns, and it can repeat an action. The same crash repeats 12 model calls. Worse, an approval that ran just before the crash can run again.\n\nDurability changes the last two rows. Temporal records each activity that finished, so a restart repeats none of them. The idempotency key of w08d7 stops a repeated payment even when a step runs twice. A workflow that is already simple may need only the key. An agent that acts on money needs both."
   }
  ],
  "analogy": "A durable agent works like a flight recorder with a resume button. Each model call and tool call goes on the tape as it happens. After a crash, you play the tape back to rebuild where you were. Then you carry on from the next step, and nothing on the tape runs again. Map it part by part. The tape is the history, each entry is an activity result, and the playback is replay. The picture breaks at one point. Temporal does more than play a record back. It runs your workflow code again against the tape, so that code must make the same decisions every time.",
