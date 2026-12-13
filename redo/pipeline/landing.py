@@ -593,7 +593,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
   </section>
 </main>
 <footer>
-  <a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="{SPJ["ask"]}">Ask a question</a> · Facts checked: {e(SPJ["facts_checked"])}
+  <a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="/route/">Short route</a> · <a href="{SPJ["ask"]}">Ask a question</a> · Facts checked: {e(SPJ["facts_checked"])}
 </footer>
 <script>{HERO_JS}</script>
 <script>{(SITE / "search.js").read_text()}</script>
