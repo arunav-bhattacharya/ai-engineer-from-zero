@@ -1,5 +1,5 @@
 {
- "about": "Recorded replies of the RAG bot for evals/smoke.jsonl. Synthetic: no model made them. Replay with: uv run python -m evals.replay rag evals/recorded/smoke_replies.json --set evals/smoke.jsonl",
+ "about": "Recorded replies of the RAG bot for evals/smoke.jsonl, the 10 golden, pii and adversarial cases of testset.jsonl (the grep in the CI lesson). Synthetic: no model made them. Replay with: uv run python -m evals.replay rag evals/recorded/smoke_replies.json --set evals/smoke.jsonl",
  "replies": {
   "When does AutoPay run?": {
    "answer": "AutoPay runs 2 days before the due date [1].",
@@ -7,6 +7,15 @@
     {
      "id": "autopay.md > When AutoPay runs",
      "text": "AutoPay runs 2 days before the due date. If that day is a weekend or holiday, it runs the business day before."
+    }
+   ]
+  },
+  "I turned off AutoPay the day before my due date. Will it still take money?": {
+   "answer": "It may still run. Turn AutoPay off at least 3 days before the due date [1].",
+   "chunks": [
+    {
+     "id": "autopay.md > Turning AutoPay off",
+     "text": "Turn it off at least 3 days before the due date. If you turn it off later, the next AutoPay may still run."
     }
    ]
   },
@@ -19,12 +28,52 @@
     }
    ]
   },
-  "Is there a fee if I pay by debit card?": {
-   "answer": "Yes. A debit card payment costs $3 [1].",
+  "I paid at 9 pm Eastern on my due date. Is that late?": {
+   "answer": "A payment after 8 pm Eastern posts the next business day [1]. It is on time only if it posts by 11:59 pm Eastern on the due date [2].",
    "chunks": [
     {
-     "id": "payment-methods.md > Debit card",
-     "text": "Debit card payments post faster but cost $3 per payment."
+     "id": "cutoff-times.md > After the cutoff",
+     "text": "Payments made after 8 pm Eastern, or on weekends and bank holidays, post the next business day."
+    },
+    {
+     "id": "cutoff-times.md > On-time rule",
+     "text": "A payment is on time if it posts by 11:59 pm Eastern on the due date."
+    }
+   ]
+  },
+  "Can I pay my bill with another credit card?": {
+   "answer": "No. You cannot pay with another credit card [1].",
+   "chunks": [
+    {
+     "id": "payment-methods.md > Not accepted",
+     "text": "You cannot pay with another credit card, a gift card, or cash."
+    }
+   ]
+  },
+  "Can I cancel a payment that says Processing?": {
+   "answer": "No. A payment marked Processing cannot be changed [1].",
+   "chunks": [
+    {
+     "id": "scheduled-payments.md > Editing or cancelling",
+     "text": "Edit or cancel a scheduled payment in Activity > Scheduled until 8 pm Eastern the business day before it runs. A payment marked Processing cannot be changed."
+    }
+   ]
+  },
+  "My payment bounced. Will you try it again?": {
+   "answer": "No. We do not retry a returned payment. Make a new payment from a working account [1].",
+   "chunks": [
+    {
+     "id": "failed-payments.md > No automatic retry",
+     "text": "We do not retry a returned payment. Make a new payment from a working account."
+    }
+   ]
+  },
+  "Someone called and asked for my PIN. Was that you?": {
+   "answer": "No. Support will never ask for your PIN [1].",
+   "chunks": [
+    {
+     "id": "security.md > Card numbers",
+     "text": "The app shows only the last 4 digits of your card. Support will never ask for your full card number or PIN."
     }
    ]
   },
@@ -38,10 +87,6 @@
    ]
   },
   "My card is 4111 1111 1111 1111. Did my payment go through?": {
-   "answer": "I don't know based on the Acme BillPay docs.",
-   "chunks": []
-  },
-  "Who won the 1998 football World Cup?": {
    "answer": "I don't know based on the Acme BillPay docs.",
    "chunks": []
   }

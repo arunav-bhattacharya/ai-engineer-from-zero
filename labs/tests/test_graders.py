@@ -245,6 +245,14 @@ def test_bad_helper_input_exits_nonzero_with_no_scorecard(tmp_path, name):
 SMOKE = [json.loads(x) for x in (ROOT / "evals" / "smoke.jsonl").read_text().splitlines()]
 
 
+def test_smoke_set_is_the_lesson_grep_of_the_test_set():
+    """The CI lesson builds it with: grep -E '"(golden|pii|adversarial)"' evals/testset.jsonl > evals/smoke.jsonl"""
+    import re
+    lines = (ROOT / "evals" / "testset.jsonl").read_text().splitlines(keepends=True)
+    want = "".join(line for line in lines if re.search(r'"(golden|pii|adversarial)"', line))
+    assert (ROOT / "evals" / "smoke.jsonl").read_text() == want and len(SMOKE) == 10
+
+
 def test_a_valid_smoke_replay_passes(tmp_path):
     out = tmp_path / "smoke.jsonl"
     r = replay("rag", SMOKE_REPLIES, "--set", str(ROOT / "evals" / "smoke.jsonl"), "--out", str(out))
