@@ -16,7 +16,8 @@ const CODE = async () => {
     const svg = document.querySelector('svg.ido-stage-svg'), ents = svg && svg.querySelector('.layer-ents'); if (!ents) continue;
     const shapes = [...ents.querySelectorAll('path,polygon,rect,ellipse,circle')].filter(e => {
       const c = getComputedStyle(e); if (c.fill === 'none' && c.stroke === 'none') return false;
-      if (e.closest('.ido-seq')) return false;   // a sequence diagram: its arrows end on the lifelines by design
+      if (e.closest('.ido-seq')) return false;
+      if (e.hasAttribute('data-cn') || e.getAttribute('marker-end') || e.getAttribute('marker-start') || e.closest('.ido-link')) return false;   // a link, not an object   // a sequence diagram: its arrows end on the lifelines by design
       if (e.getAttribute('stroke') === '#9fca7f' && e.getAttribute('fill-opacity') === '.85') return false;   // a highlight ring
       for (let a = e; a && a !== ents; a = a.parentElement) { if (a.getAttribute('filter')) return false; if (+getComputedStyle(a).opacity < .5) return false; }
       return true;

@@ -1,7 +1,7 @@
 /* pyd7 · Build: a bill-summary CLI: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   The hub: cli.py (an App). The payments file (Docs), or uv (a Tool), sits 10 cells up U. models.py (a Form), or an
-   output (a Receipt), sits 10 cells up V. summary.py, or another output (a Receipt), sits 10 cells down -V. client.py
-   (a Gate) sits 5 cells down U, and the fake API (a Tool) 5 cells more. The rows step puts a Signpost 6 cells down U, with
+   The hub: cli.py (an App). The payments file (Docs), or uv (a Tool), sits 12 cells up U. models.py (a Form), or an
+   output (a Receipt), sits 12 cells up V (clear of the gate's arm). summary.py, or another output (a Receipt), sits 12 cells down -V (all four spokes 12 cells). client.py
+   (a Gate) sits 7 cells down U, and the fake API (a Tool) 7 cells more (5 left no room for an arrowhead). The rows step puts a Signpost 6 cells down U, with
    routes of 8 cells to the skipped rows (V) and the valid rows (U), as Receipts.
    The stage centre is the hub (x -84): the files stand in a diamond round it. Notes stand in two columns 280 px either
    side of the hub, at the corner of the spoke they belong to (TOP, LOW) or as pairs on one row; a step's odd note stands
@@ -10,9 +10,9 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = {
-    app: G.app(-84, -14), nwD: G.docs(-224, -84), nwT: G.tool(-224, -84),
-    neF: G.form(56, -84), neR: G.receipt(56, -84), swR: G.receipt(-224, 56),
-    gate: G.gate(-14, 21), seT: G.tool(56, 56), seR: G.receipt(56, 56),
+    app: G.app(-84, -14), nwD: G.docs(-252, -98), nwT: G.tool(-252, -98),
+    neF: G.form(84, -98), neR: G.receipt(84, -98), swR: G.receipt(-252, 70),
+    gate: G.gate(14, 35), seT: G.tool(112, 84), seR: G.receipt(84, 70),
     or: G.signpost(0, 28), up: G.receipt(112, -28), dn: G.receipt(112, 84)
   };
   var CX = -84, LX = CX - 280, RX = CX + 280, TOP = [-142, -114], LOW = 176, MID = [-40, -10];

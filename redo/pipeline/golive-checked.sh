@@ -51,6 +51,9 @@ echo "$P" | grep -q OVERFLOW && stop "phone overflow"
 echo "== bounds"
 B=$(node redo/pipeline/bounds.js "${CHK[@]}" 2>&1 | tail -n 400); echo "$B"
 [ "$(echo "$B" | grep -c ' all inside$')" = ${#CHK[@]} ] || stop "bounds"
+echo "== arrowheads (no head under a 3D object, on every step)"
+H=$(node redo/pipeline/headcheck.js "${CHK[@]}" 2>&1 | tail -n 400); echo "$H"
+[ "$(echo "$H" | grep -c ' all heads clear$')" = ${#CHK[@]} ] || stop "arrowheads"
 
 echo "== dashes in the new lessons' text"
 # count real en and em dashes (U+2013, U+2014); a byte grep in this locale also matches other characters that start with byte e2

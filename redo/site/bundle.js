@@ -390,6 +390,7 @@
     ents.querySelectorAll('path,polygon,rect,ellipse,circle').forEach(function (e) {
       var f = e.getAttribute('fill'), sk = e.getAttribute('stroke'), nofill = f === 'none' || e.getAttribute('fill-opacity') === '0';
       if (nofill && (!sk || sk === 'none')) return;   // an outline with no fill still counts: a head must not cross it
+      if (e.hasAttribute('data-cn') || e.getAttribute('marker-end') || e.getAttribute('marker-start') || e.closest('.ido-link')) return;   // a link drawn in this layer is not an object
       if (e.getAttribute('stroke') === '#9fca7f' && e.getAttribute('fill-opacity') === '.85') return;   // a highlight ring
       for (var a = e; a && a !== ents; a = a.parentNode) { if (a.getAttribute('filter')) return; var op = a.getAttribute('opacity'); if (op != null && +op < 0.5 && a === e) return; }
       var m = e.getScreenCTM(); if (!m) return; m = toSvg.multiply(m);
