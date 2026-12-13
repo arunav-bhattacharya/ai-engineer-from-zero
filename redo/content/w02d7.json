@@ -238,10 +238,10 @@
   {
    "q": "A user pastes a 50-page statement into your local chatbot. The answer ignores parts of it, and `prompt_tokens` is far below your estimate. Which ideas explain it best?",
    "options": [
-    "Temperature and embeddings",
-    "Tokenization and model choice",
-    "The context window limit and silent truncation by the server",
-    "Attention heads and cosine similarity"
+    "Temperature and the sampling of the next token",
+    "Tokenization and the choice of a small local model",
+    "The context window and silent truncation by the server",
+    "Attention that loses the facts in the middle of a long text"
    ],
    "answer": 2,
    "why": "The prompt was longer than the local context length, so the server cut text to fit. The low token count shows it."
@@ -249,9 +249,9 @@
   {
    "q": "Which step of the path uses temperature?",
    "options": [
-    "Splitting text into tokens",
-    "Computing attention weights",
-    "Embedding the query",
+    "Splitting the input text into tokens",
+    "Computing the attention weights per head",
+    "Embedding the query into one vector",
     "Choosing the next token from the scores"
    ],
    "answer": 3,
@@ -271,10 +271,10 @@
   {
    "q": "A 117B mixture-of-experts model uses about 5B parameters for each token. What does that mean when you run it?",
    "options": [
-    "It needs memory for about 5B parameters, and it runs like a 117B model",
-    "It needs memory for all 117B parameters, and it runs at about the speed of a 5B model",
-    "It needs memory and compute for all 117B parameters",
-    "It needs neither, because the router compresses the experts"
+    "Memory for about 5B parameters, and about the speed of a 117B model",
+    "Memory for all 117B parameters, and about the speed of a 5B model",
+    "Memory and compute for all 117B parameters on every token",
+    "Memory for 5B only, because the router compresses the experts"
    ],
    "answer": 1,
    "why": "All experts must sit in memory, but the router runs only a few of them for each token. Memory follows the total, and speed follows the active count."
@@ -282,10 +282,10 @@
   {
    "q": "A base model answers a question with more questions. Which stage of training fixes this?",
    "options": [
-    "More pre-training on a bigger data mix",
-    "Post-training, starting with supervised fine-tuning on example answers",
-    "A higher temperature",
-    "A bigger context window"
+    "More pre-training on a bigger and cleaner data mix",
+    "Post-training, starting with supervised fine-tuning",
+    "A system prompt that tells it to answer, not ask",
+    "Distillation from a bigger base model of the same family"
    ],
    "answer": 1,
    "why": "A base model only continues text. Supervised fine-tuning teaches it the shape of a helpful reply. Preference tuning and RL then refine it."
@@ -293,10 +293,10 @@
   {
    "q": "In your attention code, every shape is right after the split into heads, but the loss never falls. What is the most likely bug?",
    "options": [
-    "A temperature that is too high",
-    "A direct reshape to (heads, T, head size), with no swap of axes",
-    "A missing softmax at the output head",
-    "A context window that is too small"
+    "A softmax that runs over the wrong axis of the attention scores",
+    "A direct reshape to (heads, T, head size) with no axis swap",
+    "A causal mask that hides the current token from itself",
+    "A missing scale by the square root of the head size"
    ],
    "answer": 1,
    "why": "A reshape reads the numbers in their stored order, so one head row mixes numbers from two tokens. Reshape to (T, heads, head size) first, then swap the first two axes."
