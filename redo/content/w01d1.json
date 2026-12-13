@@ -1,8 +1,8 @@
 {
  "id": "w01d1",
  "title": "What an AI engineer does",
- "minutes": 35,
- "goal": "By the end, you can explain how an AI engineer differs from an ML engineer and a data scientist. You can back it with numbers from 2026 job ads, and sketch a typical week.",
+ "minutes": 38,
+ "goal": "By the end, you can explain how an AI engineer differs from an ML engineer and a data scientist. You can back it with numbers from 2026 job ads, and sketch a typical week. You can also write the six lines that limit the course project.",
  "guess": {
   "q": "A study read 889 \"AI engineer\" job ads from January 2026. About what share were mainly about training models (classic machine learning)?",
   "options": [
@@ -179,6 +179,27 @@
     ],
     "expect": "The payment amount and the fraud block get `start with plain code`. The FAQ feature gets `a model may fit: build a small eval first`. Your feature gets a verdict, plus the questions that you answered yes."
    }
+  },
+  {
+   "h": "The project you build, in six lines",
+   "body": "The course builds one project, and every section adds a part to it. The project is a bill-pay helper for Acme BillPay, a made-up bill-payment product. The RAG bot, the eval suite, the agent and the approval step that you make in later sections all become parts of it.\n\nA project with no limits grows until nobody can test it. So write the limits before you write code. Six lines are enough:\n\n- User: a signed-in customer of Acme BillPay, with fake bills.\n- Allowed action: answer a policy question with a cited source, look up the user's own bills, and prepare one payment. The payment runs only after the user approves it.\n- Manual baseline: today a support agent answers \"when is my payment due?\" by hand, from the bill and the policy page. Record the minutes per ticket and the correct answers out of 20. The helper must do better than this, or it is not worth its cost.\n- Cost limit: under $0.01 for each turn, at example prices.\n- Error to avoid: a payment that runs without approval. The allowed number is zero.\n- Stop condition: the helper hands the chat to a person in three cases. No source supports the answer, the user asks for a dispute, a refund or a fee waiver, or the budget is spent.\n\nEach line becomes a test later. The cost limit becomes a budget check, and the error to avoid becomes a safety case that must pass every time. In w12d1 you turn these six lines into a full scope, with metrics at three levels.",
+   "refs": [],
+   "try": {
+    "title": "Check the brief",
+    "minutes": 3,
+    "steps": [
+     "Save the box below as `w01/project_brief.py`, and run `uv run python w01/project_brief.py`.",
+     "Make the `stop condition` line empty, and run it again.",
+     "Put the line back. Then change `cost limit` to `cheap`, and run it once more."
+    ],
+    "code": {
+     "title": "w01/project_brief.py",
+     "lang": "python",
+     "src": "# w01/project_brief.py\n# The six lines of the course project, and a check that each line can become a test.\n\nBRIEF = {\n    \"user\": \"A signed-in customer of Acme BillPay (made up), with fake bills\",\n    \"allowed action\": \"Answer a policy question with a cited source, look up own bills, \"\n                      \"prepare one payment that runs only after the user approves it\",\n    \"manual baseline\": \"A support agent opens the bill and the policy page by hand: \"\n                       \"record minutes per ticket and correct answers out of 20\",\n    \"cost limit\": \"$0.01 per turn at example prices\",\n    \"error to avoid\": \"A payment that runs without approval: 0 allowed\",\n    \"stop condition\": \"Hand off to a person when no source supports the answer, \"\n                      \"on a dispute, refund or fee waiver, or when the budget is spent\",\n}\n\n# What makes a line testable: a number where the line is a limit, a person where it says who\nRULES = {\n    \"user\": lambda s: \"customer\" in s or \"user\" in s,\n    \"allowed action\": lambda s: \"approv\" in s,\n    \"manual baseline\": lambda s: any(c.isdigit() for c in s),\n    \"cost limit\": lambda s: \"$\" in s and any(c.isdigit() for c in s),\n    \"error to avoid\": lambda s: \"0\" in s,\n    \"stop condition\": lambda s: \"person\" in s,\n}\n\nmissing = [k for k in RULES if not BRIEF.get(k, \"\").strip()]\nweak = [k for k in RULES if k not in missing and not RULES[k](BRIEF[k])]\nfor k in RULES:\n    mark = \"MISSING\" if k in missing else \"WEAK\" if k in weak else \"ok\"\n    print(f\"{k:16} {mark:8} {BRIEF.get(k, '')[:60]}\")\nprint(\"brief complete: every line can become a test\" if not (missing or weak)\n      else f\"fix {len(missing) + len(weak)} line(s) before you write code\")\n",
+     "run": "uv run python w01/project_brief.py"
+    },
+    "expect": "The first run marks all six lines `ok` and prints `brief complete`. With no stop condition, that line shows `MISSING`. With `cheap` as the cost limit, it shows `WEAK`, because a limit with no number cannot become a test."
+   }
   }
  ],
  "analogy": "Think of the model as an engine that you buy from a supplier. Each role plays a part:\n\n- The ML engineer designs and builds engines.\n- The data scientist studies trip data to learn how people drive.\n- The AI engineer builds the car around the engine and runs the crash tests, so that real people can drive it safely.\n\nThe analogy breaks in one place. A real engine gives the same output for the same input. This engine can answer the same question differently each time.",
@@ -275,7 +296,8 @@
   "RAG, prompts and model APIs were the top AI asks. Evals were rare in ads, and central in practice.",
   "A typical week is mostly reading outputs, measuring and fixing.",
   "Much of an AI system is backend work that you already know.",
-  "Ask first whether AI fits. Demos are fast, the last stretch is slow, and models retire."
+  "Ask first whether AI fits. Demos are fast, the last stretch is slow, and models retire.",
+  "Write six lines before you write code: user, allowed action, manual baseline, cost limit, error to avoid and stop condition. Each line becomes a test."
  ],
  "check": [
   {
