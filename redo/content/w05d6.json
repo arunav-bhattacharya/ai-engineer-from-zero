@@ -6,10 +6,10 @@
  "guess": {
   "q": "You build the index with Ollama embeddings. Later, you set `LLM_PROVIDER=openai` to try a GPT model for chat. Suppose that search embeds questions with the provider that `LLM_PROVIDER` names. What happens?",
   "options": [
-   "Nothing, because a vector is a vector",
-   "An error, or quietly useless results, because questions and chunks come from different models",
-   "Better results, because the hosted model is stronger",
-   "Ollama converts the vectors to match"
+   "Nothing, because a vector is a vector, whatever the model",
+   "An error or useless results, because two models made the vectors",
+   "Better results, because the hosted embedding model is much stronger",
+   "Ollama converts the old vectors to match the new model"
   ],
   "answer": 1,
   "why": "Here the sizes differ (1,536 against 768), so you get an error. With equal sizes, you get silent nonsense. That is why ingest saves the model in `meta.json`, and search reads it from there."
@@ -271,10 +271,10 @@
   {
    "q": "Why does `ingest.py` save the embedding model and the prefixes in `meta.json`?",
    "options": [
-    "So the chat model can read them",
-    "To make numpy faster",
-    "So search embeds questions with the same model and prefix that built the index",
-    "Because Ollama requires it"
+    "So the chat model can read them and name its sources correctly",
+    "So numpy loads the vectors faster on the next run",
+    "So search embeds questions the same way that built the index",
+    "Because Ollama reads it to pick the default model"
    ],
    "answer": 2,
    "why": "Questions and chunks must share one model and matching prefixes, and `meta.json` is the record of both."
