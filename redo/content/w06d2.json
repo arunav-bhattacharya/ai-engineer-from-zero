@@ -275,10 +275,10 @@
   {
    "q": "Why can you embed 50,000 chunks ahead of time, but not cross-encode them ahead of time?",
    "options": [
-    "Cross-encoders cannot handle more than 20 chunks",
-    "Cross-encoder scores can be negative",
-    "Cross-encoders only work after BM25",
-    "A cross-encoder needs the question as part of its input, so every pair waits for a question"
+    "Cross-encoders cannot score more than 20 chunks at a time",
+    "Cross-encoder scores change each time the model reloads",
+    "Cross-encoder scores are too large to store for 50,000 chunks ahead",
+    "A cross-encoder needs the question in its input, so it must wait"
    ],
    "answer": 3,
    "why": "Chunk vectors depend only on the chunk. A cross-encoder score depends on the question and the chunk together."
@@ -297,10 +297,10 @@
   {
    "q": "Your LLM reranker returns scores for only 3 of 5 passages. What does the code do?",
    "options": [
-    "Give the missing passages a score of 10",
+    "Give the two missing passages the top score of 10",
     "Fall back to the first-stage order for this question",
-    "Drop the two missing passages",
-    "Raise an error and stop the chat"
+    "Drop the two missing passages, and keep the other three",
+    "Raise an error, and stop the chat for this user"
    ],
    "answer": 1,
    "why": "The hybrid order is a safe default. Guessed scores or a crash make the answers worse."
