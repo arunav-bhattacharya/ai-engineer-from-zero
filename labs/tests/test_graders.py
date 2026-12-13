@@ -683,3 +683,57 @@ def test_readme_and_its_checker_agree_on_next_steps():
     headings = [line for line in (ROOT / "helper" / "README.md").read_text().splitlines() if line.startswith("## ")]
     assert "## Next steps" in need and "## Next steps" in headings
     assert [h for h in headings if h in need] == need             # every needed section, in the taught order
+
+
+# w13/resume_line.py: a partial or failed run gives no resume line.
+
+def resume_line(tmp_path, runs):
+    """Run a copy of w13/resume_line.py over a temporary evals/helper_results with the given scorecards."""
+    (tmp_path / "w13").mkdir()
+    shutil.copy(ROOT / "w13" / "resume_line.py", tmp_path / "w13" / "resume_line.py")
+    results = tmp_path / "evals" / "helper_results"
+    results.mkdir(parents=True)
+    for name, outcomes, tags in runs:
+        run_file(results / name, outcomes, tags=tags)
+    return results, lambda: subprocess.run([sys.executable, str(tmp_path / "w13" / "resume_line.py")],
+                                           cwd=ROOT, capture_output=True, text=True)
+
+
+TWELVE = {f"t{i:02d}": [True] * 3 for i in range(12)}
+FIRST = {**TWELVE, "t00": [False] * 3, "t01": [False] * 3}
+
+
+def test_resume_line_from_two_whole_runs(tmp_path):
+    _, run = resume_line(tmp_path, [("20261201-000000.jsonl", FIRST, None), ("20261210-000000.jsonl", TWELVE, None)])
+    r = run()
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert r.stdout.startswith("Raised pass^3 on a 12-task eval suite from 83% to 100%")
+
+
+def test_resume_line_refuses_a_partial_newest_run(tmp_path):
+    results, run = resume_line(tmp_path, [("20261201-000000.jsonl", FIRST, None),
+                                          ("20261210-000000.jsonl", TWELVE, None)])
+    newest = results / "20261210-000000.jsonl"
+    newest.write_text("\n".join(newest.read_text().splitlines()[:-2]) + "\n")    # two tasks never finished
+    r = run()
+    assert r.returncode != 0 and "Raised" not in r.stdout
+    assert "20261210-000000" in r.stdout + r.stderr
+
+
+def test_resume_line_skips_a_partial_first_run(tmp_path):
+    results, run = resume_line(tmp_path, [("20261201-000000.jsonl", FIRST, None),
+                                          ("20261205-000000.jsonl", TWELVE, None),
+                                          ("20261210-000000.jsonl", TWELVE, None)])
+    oldest = results / "20261201-000000.jsonl"
+    oldest.write_text("\n".join(oldest.read_text().splitlines()[:-1]) + "\n")
+    r = run()
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "from 100% to 100%" in r.stdout                       # the partial run's 83% is not quoted
+
+
+def test_resume_line_refuses_a_failed_newest_run(tmp_path):
+    tags = {"t05": ["payment", "must-pass"]}
+    _, run = resume_line(tmp_path, [("20261201-000000.jsonl", TWELVE, tags),
+                                    ("20261210-000000.jsonl", {**TWELVE, "t05": [True, False, True]}, tags)])
+    r = run()
+    assert r.returncode != 0 and "Raised" not in r.stdout
