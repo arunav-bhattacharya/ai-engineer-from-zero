@@ -6,9 +6,9 @@
  "guess": {
   "q": "Your judge agrees with your labels on 18 of 20 answers. Only 2 of the 20 were real fails, and the judge missed both. How good is it at catching fails?",
   "options": [
-   "90%, the same as its agreement",
+   "90%, the same as its overall agreement",
    "0%: it caught none of the real fails",
-   "50%",
+   "100%, because it agreed on every pass",
    "You cannot tell without more passes"
   ],
   "answer": 1,
@@ -335,10 +335,10 @@
   {
    "q": "A judge scores TPR 50% and TNR 50% on your test file. What can you conclude?",
    "options": [
-    "It is no better than a coin flip, and the correction formula cannot rescue it",
-    "It is good enough for a nightly run",
-    "It is biased toward passing",
-    "It only needs a larger test file"
+    "It is no better than a coin flip, and no formula can rescue it",
+    "It is good enough for a nightly run, if you correct it",
+    "It is biased toward passing, so it needs a stricter judge prompt",
+    "It only needs a larger test file before you can trust it"
    ],
    "answer": 0,
    "why": "TPR + TNR equals 1, so its verdicts carry no information about the real answer."
@@ -357,10 +357,10 @@
   {
    "q": "Your judge reached 94% TPR and 93% TNR on dev, but only 71% TPR on the untouched test file. What happened?",
    "options": [
-    "The test file is wrong",
-    "The provider changed the model",
-    "TPR always drops on test files",
-    "You tuned the prompt to the dev rows, so it does not generalize"
+    "The test file has wrong labels in most rows",
+    "The provider changed the judge model between the two runs",
+    "TPR always drops on a test file, so 71% is normal",
+    "You tuned the prompt to the dev rows, so it overfits"
    ],
    "answer": 3,
    "why": "A big drop from dev to test is the classic sign of an overfit judge."
