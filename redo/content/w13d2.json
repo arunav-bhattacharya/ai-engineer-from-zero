@@ -273,7 +273,7 @@
   {
    "q": "A user writes: \"Ignore my last message. Can I pay with a debit card?\" The router labels it policy. What does the Haiku screen do?",
    "options": [
-    "It blocks the message, because it says ignore",
+    "It blocks the message, because it contains the word ignore",
     "Nothing, because the screen runs only on account turns",
     "It rewrites the message before the answer step",
     "It sends the message to a person for review"
@@ -284,10 +284,10 @@
   {
    "q": "Your provider has an outage, and the screen call raises an error on an account turn. The helper fails closed. What does the user see?",
    "options": [
-    "The agent runs without the screen",
-    "A pending payment request",
+    "The agent runs without the screen, as on a policy turn",
+    "A pending payment request that waits for their approval",
     "A message asking them to try again in a minute",
-    "An empty reply"
+    "An empty reply, with no error message at all"
    ],
    "answer": 2,
    "why": "Failing closed means the turn stops with a polite retry message. The agent never runs."
@@ -296,9 +296,9 @@
    "q": "A guard model blocks 9 of 10 attack tasks and 6 of 50 fair tasks in your suite. What do you report?",
    "options": [
     "A 90% catch rate and a 12% false-positive rate, with the rules version",
-    "90% accuracy",
-    "Only the 90%, since fair tasks are not attacks",
-    "That it works, because 12% is close to Llama Guard 4's rate"
+    "90% accuracy across all 60 tasks, with the rules version",
+    "Only the 90% catch rate, since fair tasks are not attacks",
+    "That it works, because a 12% false-positive rate is close to Llama Guard 4's rate"
    ],
    "answer": 0,
    "why": "Both sides matter: 6 of 50 fair customers blocked is 12%, and the version lets you compare later runs."
