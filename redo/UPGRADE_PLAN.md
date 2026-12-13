@@ -69,7 +69,7 @@ Waves A and B overlap: B starts when the wave A part it depends on passes. Media
 
 - **D1 (go-live):** finished lessons go live when they are done, through `golive-checked.sh`.
 - **D2 (order):** technical correctness first, then the rest. Wave A becomes graders (Phase 1), payments (Phase 2) and the technical lesson fixes (4.1 to 4.3) in parallel. The quiz tool, setup and CI, quiz rewrite, site pages, exercises and release candidate follow.
-- **D3 (new exercises):** they go live with "video pending". New videos use the Clean colour theme with the Mali font.
+- **D3 (new exercises):** they go live with "video pending". New videos use the Clean colour theme. Inter is the default font for all text, diagrams, lessons and new videos, and JetBrains Mono for code (owner, after D3; existing videos keep Comfortaa until they are re-rendered for another reason).
 - **D4 (questions and problems):** GitHub issues on the public course repository. Two issue forms: "Question about a lesson" and "Problem on a page". Each page links to the problem form with its lesson id and URL already filled in. No form on our worker, so the site stores no learner data and shows no email address. GitHub Discussions stays off for now; turning it on is a repository setting for the owner.
 
 ## 6. The Mac 2 session's plan, merged

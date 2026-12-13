@@ -9,6 +9,9 @@ const [sceneJs, timelineJson, outMp4] = process.argv.slice(2);
 const opt = Object.fromEntries(process.argv.slice(5).filter(a => a.startsWith('--')).map(a => a.slice(2).split('=')));
 const SITE = path.join(__dirname, '..', 'site'), FPS = 30;
 const TL = JSON.parse(fs.readFileSync(timelineJson, 'utf8'));
+// The video's own setupMeasure names its face: new videos measure and draw in Inter (owner, 2026-12-12); a video
+// written for Comfortaa keeps Comfortaa, so its labels still fit the boxes it was laid out for.
+const FONT = /setupMeasure[^\n]*\bInter\b/.test(fs.readFileSync(sceneJs, 'utf8')) ? 'Inter' : 'Comfortaa';
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 function framePage() {
@@ -16,11 +19,11 @@ function framePage() {
   // (6ac0dfd9), not from redo/site/ds.css: a site restyle must not change how new renders look next to the live videos.
   const css = fs.readFileSync(path.join(__dirname, 'frame-ds.css'), 'utf8');
   return `<!doctype html><html data-theme="light"><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT}:wght@400..700&display=swap">
 <style>${css}
 html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:var(--paper)}
-#f{position:relative;width:1280px;height:720px;font-family:Comfortaa,system-ui,sans-serif}
-#f .ido-stage-svg, #f .ido-stage-svg text{font-family:Comfortaa,system-ui,sans-serif}
+#f{position:relative;width:1280px;height:720px;font-family:${FONT},system-ui,sans-serif}
+#f .ido-stage-svg, #f .ido-stage-svg text{font-family:${FONT},system-ui,sans-serif}
 #c{position:absolute;inset:0}
 #c svg{width:1280px;height:720px;display:block}
 .beat{position:absolute;left:34px;top:28px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;color:var(--ink)}
@@ -39,7 +42,7 @@ async function renderScene(browser, html, sc, idx, file) {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 2 });
   await page.goto('file://' + html, { waitUntil: 'networkidle0' });
-  await page.evaluate(async () => { for (const w of [400, 500, 600, 700]) await document.fonts.load(w + ' 16px Comfortaa'); await document.fonts.ready; window.setupMeasure(); });
+  await page.evaluate(async (F) => { for (const w of [400, 500, 600, 700]) await document.fonts.load(w + ' 16px ' + F); await document.fonts.ready; window.setupMeasure(); }, FONT);
   // round the scene's start and end frame, not its length: per-scene rounding lost up to half a frame per scene, so an
   // 8-scene video came out about 0.08 s shorter than its voice (found on w06d4)
   const n = Math.round(sc.end * FPS) - Math.round(sc.start * FPS);
@@ -61,7 +64,7 @@ async function renderScene(browser, html, sc, idx, file) {
     const page = await browser.newPage(); await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 2 });
     const html = path.join(os.tmpdir(), `iso-still-${process.pid}.html`); fs.writeFileSync(html, framePage());
     await page.goto('file://' + html, { waitUntil: 'networkidle0' });
-    await page.evaluate(async () => { for (const w of [400, 500, 600, 700]) await document.fonts.load(w + ' 16px Comfortaa'); window.setupMeasure(); });
+    await page.evaluate(async (F) => { for (const w of [400, 500, 600, 700]) await document.fonts.load(w + ' 16px ' + F); window.setupMeasure(); }, FONT);
     for (const [i, sc] of TL.scenes.entries()) {
       const t = await page.evaluate((id) => window.busiest(id), sc.id);
       await page.evaluate((t) => window.draw(t), t);

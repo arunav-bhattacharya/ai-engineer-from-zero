@@ -61,8 +61,11 @@
     'Instrument Sans', 'Atkinson Hyperlegible Next', 'Inter', 'Source Sans 3', 'IBM Plex Sans', 'Public Sans', 'Lato', 'Open Sans', 'Nunito Sans', 'Readex Pro', 'Lexend', 'Noto Sans', 'Andika', 'Fira Sans', 'PT Sans', 'Google Sans Flex', 'Roboto', 'SF Pro'];
   var FALLBACK = { Mono: 'ui-monospace, monospace', Sans: 'system-ui, sans-serif', Rounded: 'system-ui, sans-serif', Serif: 'Georgia, serif', Hand: 'cursive' };
   var okF = function (n) { return FONTS.some(function (f) { return f[0] === n; }); };
-  var fs = { cat: 'All', target: 'diagram', diagram: 'Comfortaa', text: 'Instrument Sans' }, loaded = { 'JetBrains Mono': true, Comfortaa: true, 'Instrument Sans': true };
-  var sf = store.get('afz-font2', null); if (sf) { if (okF(sf.diagram)) fs.diagram = sf.diagram; if (okF(sf.text)) fs.text = sf.text; }
+  var fs = { cat: 'All', target: 'diagram', diagram: 'Inter', text: 'Inter' }, loaded = { 'JetBrains Mono': true, Inter: true };
+  var sf = store.get('afz-font2', null);
+  // applyFont saves on every page load, so the old defaults (Comfortaa, Instrument Sans) are not a choice: let Inter replace them
+  if (sf && sf.diagram === 'Comfortaa' && sf.text === 'Instrument Sans') sf = null;
+  if (sf) { if (okF(sf.diagram)) fs.diagram = sf.diagram; if (okF(sf.text)) fs.text = sf.text; }
   var info = function (name) { return FONTS.filter(function (f) { return f[0] === name; })[0]; };
   var stack = function (name) { var f = info(name); return f[3] || '"' + name + '", ' + FALLBACK[f[1]]; };
   var addLink = function (href) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); return l; };
@@ -409,7 +412,7 @@
       $('palList').onclick = function (e) { var b = e.target.closest('[data-pal]'); if (!b) return; pal[curMode()] = b.dataset.pal; store.set('afz-palette', pal); palCSS(); palUI(); emit('palette'); };
       $('palSwap').onclick = function () { $('theme').click(); };
       $('styleReset').onclick = function () {
-        fs.diagram = 'Comfortaa'; fs.text = 'Instrument Sans'; fs.cat = 'All'; pal = { light: 'clean', dark: 'clean' }; tsz = TS.def;
+        fs.diagram = 'Inter'; fs.text = 'Inter'; fs.cat = 'All'; pal = { light: 'clean', dark: 'clean' }; tsz = TS.def;
         bold = { text: 0, diagram: 0 };
         store.set('afz-palette', pal); store.set('afz-tsize', tsz); store.set('afz-bold', bold);
         tsUI(); setBoldVars(); boldUI(); palCSS(); palUI(); applyFont(); emit('reset');
