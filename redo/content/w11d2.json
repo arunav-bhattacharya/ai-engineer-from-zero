@@ -6,10 +6,10 @@
  "guess": {
   "q": "A model file is 5 GB on disk. You run it in Ollama with a context of 32k tokens. How much memory does it need?",
   "options": [
-   "About 5 GB, the same as the file",
-   "Less than 5 GB, because Ollama compresses it in memory",
+   "About 5 GB, the same as the file, whatever the context length",
+   "Less than 5 GB, because Ollama compresses the weights again when it loads them",
    "More than 5 GB, because each request also needs a cache that grows with the context",
-   "Exactly 32 GB, one GB per thousand tokens"
+   "Exactly 32 GB, because Ollama reserves one GB of memory for each thousand tokens of context"
   ],
   "answer": 2,
   "why": "The file holds the weights. Each request adds a KV cache that grows with the context, so a long context can need several more GB."
@@ -287,8 +287,8 @@
    "q": "You raise `num_ctx` from 4k to 64k, and you set `OLLAMA_NUM_PARALLEL=4`. What happens to the cache memory?",
    "options": [
     "Nothing, because context is free until a request uses it",
-    "The weights grow 16 times",
-    "It halves, because the requests share one cache",
+    "The weights grow 16 times, and the cache stays the same size",
+    "It halves, because the four requests share one cache between them",
     "It grows about 64 times: 16 times the context, times 4 requests"
    ],
    "answer": 3,
@@ -298,9 +298,9 @@
    "q": "`ollama ps` shows \"35%/65% CPU/GPU\". What does it tell you, and what do you try first?",
    "options": [
     "Part of the model spilled into system RAM, so lower the context or use a smaller quantization",
-    "The model is fully on the GPU and healthy",
-    "Ollama downloads the model",
-    "You must restart Ollama"
+    "The model is fully on the GPU and healthy, and the CPU part only runs the tokenizer and the sampler",
+    "Ollama downloads the model, and the numbers show how much of it is on disk",
+    "You must restart Ollama, because the GPU driver lost part of the model in memory"
    ],
    "answer": 0,
    "why": "A split means that the model did not fit on the GPU. A smaller cache or smaller weights bring it back."
@@ -308,10 +308,10 @@
   {
    "q": "A teammate says that 4-bit ruins quality, so you must always use F16 locally. What is the best reply?",
    "options": [
-    "Agreed, 4-bit always fails",
+    "Agreed: 4-bit always fails on numbers, so F16 is the only safe choice for amounts",
     "Studies found 4-bit weights close to 8-bit, so we test 4-bit on our own cases before we decide",
-    "Use 2-bit instead, because it is faster",
-    "Quality does not depend on precision at all"
+    "Use 2-bit instead, because it is faster, and studies found its quality loss about the same as 4-bit",
+    "Quality does not depend on precision at all, so pick whatever fits in memory first"
    ],
    "answer": 1,
    "why": "A large study found 4-bit models with only quantized weights competitive with 8-bit, but your own eval decides."
