@@ -40,10 +40,11 @@ const CODE = `
   const steps = [...document.querySelectorAll('button[aria-label^="Step "]')];
   const res = {};
   const pause = document.querySelector('button[aria-label*="ause"]'); 
-  for (let i = 0; i < steps.length; i++) {
-    steps[i].click(); await sleep(2200);
+  const M = window.AFZ && AFZ.shot ? [].concat(...Array.from({ length: AFZ.steps() }, (_, s) => Array.from({ length: AFZ.beats(s) }, (_, b) => [s, b]))) : steps.map((_, i) => [i, -1]), K = i => 'step ' + (M[i][0] + 1) + (M[i][1] >= 0 ? '.' + (M[i][1] + 1) : '');   // every beat of every step, drawn at rest
+  for (let i = 0; i < M.length; i++) {
+    if (M[i][1] < 0) { steps[i].click(); await sleep(2200); } else { AFZ.shot(M[i][0], M[i][1]); await sleep(1100); }
     const stage = document.querySelector('.ido-stage') || document;
-    const b = check(stage); if (b.length) res['step ' + (i + 1)] = [...new Set(b)];
+    const b = check(stage); if (b.length) res[K(i)] = [...new Set(b)];
   }
   return { steps: steps.length, seen: SEEN, problems: res };
 })()

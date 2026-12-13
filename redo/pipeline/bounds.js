@@ -7,8 +7,9 @@ const pptr = require(process.env.PPTR);
     const r = await p.evaluate(async () => {
       const sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};
       const steps = [...document.querySelectorAll('button[aria-label^="Step "]')];
-      for (let i = 0; i < steps.length; i++) {
-        steps[i].click(); await sleep(6500);
+      const M = window.AFZ && AFZ.shot ? [].concat(...Array.from({ length: AFZ.steps() }, (_, s) => Array.from({ length: AFZ.beats(s) }, (_, b) => [s, b]))) : steps.map((_, i) => [i, -1]), K = i => 'step ' + (M[i][0] + 1) + (M[i][1] >= 0 ? '.' + (M[i][1] + 1) : '');   // every beat of every step, drawn at rest
+      for (let i = 0; i < M.length; i++) {
+        if (M[i][1] < 0) { steps[i].click(); await sleep(6500); } else { AFZ.shot(M[i][0], M[i][1]); await sleep(1100); }
         const svg = document.querySelector('svg.ido-stage-svg'); if (!svg) continue;
         const vb = svg.viewBox.baseVal, bad = [];
         svg.querySelectorAll('g[class*=ido-]').forEach(g => {
@@ -18,7 +19,7 @@ const pptr = require(process.env.PPTR);
           const x0 = Math.min(...pts.map(q => q.x)), x1 = Math.max(...pts.map(q => q.x)), y0 = Math.min(...pts.map(q => q.y)), y1 = Math.max(...pts.map(q => q.y));
           if (x0 < vb.x + 3 || y0 < vb.y + 3 || x1 > vb.x + vb.width - 3 || y1 > vb.y + vb.height - 3) bad.push((g.getAttribute('class') || '').split(' ').filter(c => c.startsWith('ido-')).slice(0, 2).join(',') + ' ' + [x0, y0, x1, y1].map(Math.round).join(','));
         });
-        if (bad.length) out['step ' + (i + 1)] = bad.slice(0, 4).concat(['vb ' + [vb.x, vb.y, vb.width, vb.height].join(',')]);
+        if (bad.length) out[K(i)] = bad.slice(0, 4).concat(['vb ' + [vb.x, vb.y, vb.width, vb.height].join(',')]);
       }
       return out;
     });

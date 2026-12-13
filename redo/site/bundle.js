@@ -26,7 +26,7 @@
     empty: { fill: '#fbf6ef', stroke: INK, w: 1.5 }
   };
   var TONES = {
-    plain: { fill: '#fbf6ef', text: INK },
+    plain: { fill: '#fffdf9', text: INK },
     violet: { fill: '#e7ddf5', text: INK },
     danger: { fill: '#f8d5cf', text: '#8f2a22' },
     sand: { fill: '#f6e6c9', text: INK },
@@ -183,12 +183,15 @@
   // A label pill centred at (x, y).
   function Pill(o) {
     o = o || {}; var tone = TONES[o.tone || 'plain'] || TONES.plain;
-    var txt = String(o.text || ''); var tw = window.IsoDiagram && window.IsoDiagram.measure ? window.IsoDiagram.measure(txt) : txt.length * 6.3; var iw = o.icon ? 15 : 0;
-    var w = n(tw + iw + 18), h = 21, x0 = n(o.x - w / 2), y0 = n(o.y - h / 2);
-    var s = '<rect x="' + x0 + '" y="' + n(y0 + 2) + '" width="' + w + '" height="' + h + '" rx="10.5" fill="#1c1a17"/>' +
-      '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" rx="10.5" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.3"/>';
-    if (o.icon) s += icon(o.icon, x0 + 9, y0 + 4.5, 12, tone.text, 2.2);
-    s += '<text x="' + n(x0 + 9 + iw + tw / 2) + '" y="' + n(y0 + 14.3) + '" class="ido-t-pill" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + tone.text + '">' + esc(txt) + '</text>';
+    // the owner's reference (2026-12-13): a flat card, text 11.5 px semi-bold, height about 1.85 x the text, side padding
+    // about 0.7 x the text, small corners, a thin ink outline and no drop edge. measure() works at 10.5 px, so scale it.
+    var FS = 11.5, txt = String(o.text || ''); var tw = (window.IsoDiagram && window.IsoDiagram.measure ? window.IsoDiagram.measure(txt) : txt.length * 6.3) * FS / 10.5; var iw = o.icon ? 15 : 0;
+    var w = n(tw + iw + 16), h = 21, x0 = n(o.x - w / 2), y0 = n(o.y - h / 2), base = n(y0 + h / 2 + FS * 0.36);
+    // a link caption (bare: true) is plain muted text with no box, like a note written beside the line
+    if (o.bare) return '<g class="ido-pill ido-cap"><text x="' + n(o.x) + '" y="' + base + '" class="ido-t-pill" text-anchor="middle" font-size="' + FS + '" font-weight="600" fill="' + (o.tone && o.tone !== 'plain' ? tone.text : '#6f665c') + '">' + esc(txt) + '</text></g>';
+    var s = '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" rx="4.5" fill="' + tone.fill + '" stroke="' + INK + '" stroke-width="1.3"/>';
+    if (o.icon) s += icon(o.icon, x0 + 8, y0 + 4.5, 12, tone.text, 2.2);
+    s += '<text x="' + n(x0 + 8 + iw + tw / 2) + '" y="' + base + '" class="ido-t-pill" text-anchor="middle" font-size="' + FS + '" font-weight="600" fill="' + tone.text + '">' + esc(txt) + '</text>';
     return '<g class="ido-pill">' + s + '</g>';
   }
 

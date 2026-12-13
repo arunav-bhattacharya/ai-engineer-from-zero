@@ -8,11 +8,15 @@ const BASE = process.env.CHECK_BASE || 'http://localhost:8767';
 const NEWB = process.env.BUNDLE && fs.readFileSync(process.env.BUNDLE, 'utf8');
 const OLDB = NEWB && (process.env.OLD_BUNDLE ? fs.readFileSync(process.env.OLD_BUNDLE, 'utf8')
   : execSync('git show HEAD:redo/site/bundle.js', { cwd: path.join(__dirname, '../..'), maxBuffer: 1 << 26 }).toString());
+// SWAP=file,file (and SWAP_TEXT=old=>new||...): swap this tree's copies of site files in, as labelcheck.js does (their copies at SWAP_REF)
+const PAIRS = (process.env.SWAP || '').split(',').filter(Boolean).map(f => [execSync(`git show ${process.env.SWAP_REF || 'HEAD'}:${f}`, { cwd: path.join(__dirname, '../..'), maxBuffer: 1 << 26 }).toString(), fs.readFileSync(path.join(__dirname, '../..', f), 'utf8')]).filter(([a, b]) => a !== b);
+if (process.env.SWAP_TEXT) process.env.SWAP_TEXT.split('||').forEach(x => PAIRS.push(x.split('=>')));
 const CODE = async () => {
   const sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};
   const steps = [...document.querySelectorAll('button[aria-label^="Step "]')];
-  for (let i = 0; i < steps.length; i++) {
-    steps[i].click(); await sleep(6500);
+  const M = window.AFZ && AFZ.shot ? [].concat(...Array.from({ length: AFZ.steps() }, (_, s) => Array.from({ length: AFZ.beats(s) }, (_, b) => [s, b]))) : steps.map((_, i) => [i, -1]), K = i => 'step ' + (M[i][0] + 1) + (M[i][1] >= 0 ? '.' + (M[i][1] + 1) : '');   // every beat of every step, drawn at rest
+  for (let i = 0; i < M.length; i++) {
+    if (M[i][1] < 0) { steps[i].click(); await sleep(6500); } else { AFZ.shot(M[i][0], M[i][1]); await sleep(1100); }
     const svg = document.querySelector('svg.ido-stage-svg'), ents = svg && svg.querySelector('.layer-ents'); if (!ents) continue;
     const shapes = [...ents.querySelectorAll('path,polygon,rect,ellipse,circle')].filter(e => {
       const c = getComputedStyle(e); if (c.fill === 'none' && c.stroke === 'none') return false;
@@ -37,7 +41,7 @@ const CODE = async () => {
         if (s) { const g = s.closest('g[class*="ido-"]'); bad.push(((g && g.getAttribute('class')) || '').split(' ').filter(c => c.startsWith('ido-') && c !== 'ido-ent').slice(0, 2).join(',') + ' ' + (g ? '"' + g.textContent.trim().slice(0, 18) + '"' : '')); }
       });
     });
-    if (bad.length) out['step ' + (i + 1)] = bad;
+    if (bad.length) out[K(i)] = bad;
   }
   return out;
 };
@@ -45,7 +49,11 @@ const CODE = async () => {
   let n = 0;
   await require('./pagepool')(pptr, process.argv.slice(2), async p => {
     await p.setViewport({ width: 1400, height: 900 });
-    if (NEWB) { await p.setRequestInterception(true); p.on('request', async r => {
+    if (PAIRS.length) { await p.setRequestInterception(true); p.on('request', async r => {
+      if (r.resourceType() !== 'document') return r.continue();
+      try { const res = await fetch(r.url()); let t = await res.text(); PAIRS.forEach(([a, b]) => { t = t.split(a).join(b); });
+        r.respond({ status: res.status, contentType: 'text/html; charset=utf-8', body: t }); } catch (e) { r.continue(); } }); }
+    else if (NEWB) { await p.setRequestInterception(true); p.on('request', async r => {
       if (r.resourceType() !== 'document') return r.continue();
       try { const res = await fetch(r.url()); let t = await res.text(); if (t.includes(OLDB)) t = t.split(OLDB).join(NEWB); else t = t.replace('<head>', '<head><!--BUNDLE NOT SWAPPED-->');
         r.respond({ status: res.status, contentType: 'text/html; charset=utf-8', body: t }); } catch (e) { r.continue(); } }); }

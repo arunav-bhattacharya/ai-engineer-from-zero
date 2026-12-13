@@ -26,7 +26,7 @@
   }
   var mctx = document.createElement('canvas').getContext('2d');
   function measure(t) {
-    var c = cur(); mctx.font = Math.max(100, Math.min(900, 500 + (c.dweight - 400))) + ' 10.5px ' + stack(c.diagram);
+    var c = cur(); mctx.font = Math.max(100, Math.min(900, 600 + (c.dweight - 400))) + ' 10.5px ' + stack(c.diagram);   // labels draw at 600 (ds.css)
     return mctx.measureText(t).width;
   }
   // The plain slab of the stage objects: Origin's stone (ground, neutral), lightest first

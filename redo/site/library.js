@@ -1275,11 +1275,10 @@
   }
   function badge(cx, cy, k, o) {
     o = o || {}; var r = o.r || 8.5;
-    return '<circle cx="' + n(cx) + '" cy="' + n(cy + 1.8) + '" r="' + r + '" fill="#1c1a17"/>' +
-      '<circle cx="' + n(cx) + '" cy="' + n(cy) + '" r="' + r + '" fill="' + (o.fill || '#fbf6ef') + '" stroke="' + INK + '" stroke-width="1.3"/>' +
+    return '<circle cx="' + n(cx) + '" cy="' + n(cy) + '" r="' + r + '" fill="' + (o.fill || '#fbf6ef') + '" stroke="' + INK + '" stroke-width="1.3"/>' +
       '<text x="' + n(cx) + '" y="' + n(cy + r * 0.4) + '" class="ido-t-count" text-anchor="middle" font-size="' + n(r * 1.12) + '" font-weight="700" fill="' + (o.ink || INK) + '">' + esc(k) + '</text>';
   }
-  var pillW = function (t) { return textW(t) + 18; };
+  var pillW = function (t) { return textW(t) * 11.5 / 10.5 + 16; };   // as Pill: 11.5 px text, 8 px each side
 
   // ---- Sequence: who says what, and when ----
   // o = { x (centre), y (top), w, row, actors: [{ id, name, mat }], msgs: [{ from, to, text, reply }],

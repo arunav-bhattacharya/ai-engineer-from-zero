@@ -832,5 +832,7 @@
     if (op === 'videos' && !$('plBtn').hidden) thOpen(); else if (op === 'audio' && !$('aplBtn').hidden) apOpen();
     if (op) { q.delete('open'); history.replaceState(history.state, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); }
   } catch (e) {}
-  window.AFZ ={ hush: hush, hushers: hushers, state: st, go: go, seen: seen, seenWatch: seenWatch };
+  // the checks (headcheck, labelcheck, bounds) draw every step and beat at rest: shot(s, b) pauses and draws that moment
+  var shot = function (s, b) { pause(); setStep(s); st.t = 0; draw(s, Math.max(0, Math.min(NB(s) - 1, b)), false); };
+  window.AFZ ={ hush: hush, hushers: hushers, state: st, go: go, seen: seen, seenWatch: seenWatch, shot: shot, steps: function () { return N; }, beats: function (s) { return NB(s); } };
 })();
