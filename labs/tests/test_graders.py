@@ -179,3 +179,121 @@ def test_an_output_with_no_chunks_still_compares_cents():
     from evals.checks import includes_facts                    # mas/evals/checks.py passes {"answer": ...} only
     assert includes_facts({"must_include": ["$30"]}, {"answer": "The late fee is $30."})[0]
     assert not includes_facts({"must_include": ["$30"]}, {"answer": "The late fee is $30.01."})[0]
+
+
+# 1.3: bad input stops a run before it writes a scorecard, and a run must be complete.
+
+import subprocess  # noqa: E402
+import sys  # noqa: E402
+
+from evals.runcheck import completeness_problems  # noqa: E402
+
+HELPER_REPLIES = ROOT / "evals" / "recorded" / "helper_replies.json"
+SMOKE_REPLIES = ROOT / "evals" / "recorded" / "smoke_replies.json"
+
+
+def replay(kind, replies, *args):
+    """Run the real runner with recorded replies (evals/replay.py): no model, no key, no index."""
+    return subprocess.run([sys.executable, "-m", "evals.replay", kind, str(replies), *args],
+                          cwd=ROOT, capture_output=True, text=True)
+
+
+def write_jsonl(path, rows):
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return str(path)
+
+
+def load_rows(path):
+    lines = [json.loads(x) for x in Path(path).read_text().splitlines()]
+    return [r for r in lines if "summary" not in r]
+
+
+def test_a_valid_helper_run_has_69_unique_pairs(tmp_path):
+    out = tmp_path / "run.jsonl"
+    r = replay("helper", HELPER_REPLIES, "--trials", "3", "--out", str(out))
+    assert r.returncode == 0, r.stdout + r.stderr
+    rows = load_rows(out)
+    assert len(rows) == 23 and sum(len(row["trials"]) for row in rows) == 69
+    assert completeness_problems(rows, list(TASKS), 3) == []
+
+
+BAD_HELPER_INPUTS = {
+    "zero trials": (["--trials", "0"], None, "trials must be 1 or more"),
+    "negative trials": (["--trials", "-1"], None, "trials must be 1 or more"),
+    "unknown selector": (["--only", "no-such-task"], None, "unknown task id"),
+    "empty set": ([], [], "empty"),
+    "missing field": ([], [{"id": "a", "message": "hi", "tags": [], "tool": "x"}], "missing route"),
+    "duplicate id": ([], [TASKS["late-fee"], TASKS["late-fee"]], "id used twice"),
+    "no assertions": ([], [{"id": "a", "message": "hi", "route": "account", "tags": []}], "no assertions"),
+    "no amount rule": ([], [{**TASKS["pay-water-40"], "request": {"payee": "Metro Water", "on_due_date": True}}],
+                       "amount rule"),
+}
+
+
+@pytest.mark.parametrize("name", BAD_HELPER_INPUTS)
+def test_bad_helper_input_exits_nonzero_with_no_scorecard(tmp_path, name):
+    args, tasks, message = BAD_HELPER_INPUTS[name]
+    if tasks is not None:
+        args = [*args, "--tasks", write_jsonl(tmp_path / "tasks.jsonl", tasks)]
+    out = tmp_path / "run.jsonl"
+    r = replay("helper", HELPER_REPLIES, *args, "--out", str(out))
+    assert r.returncode != 0
+    assert message in r.stdout + r.stderr
+    assert not out.exists()
+
+
+SMOKE = [json.loads(x) for x in (ROOT / "evals" / "smoke.jsonl").read_text().splitlines()]
+
+
+def test_a_valid_smoke_replay_passes(tmp_path):
+    out = tmp_path / "smoke.jsonl"
+    r = replay("rag", SMOKE_REPLIES, "--set", str(ROOT / "evals" / "smoke.jsonl"), "--out", str(out))
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert completeness_problems(load_rows(out), [c["id"] for c in SMOKE], 1) == []
+
+
+BAD_RAG_INPUTS = {
+    "zero trials": (["--trials", "0"], SMOKE, "trials must be 1 or more"),
+    "empty set": ([], [], "empty"),
+    "missing field": ([], [{"id": "a", "type": "refuse"}], "missing question"),
+    "duplicate id": ([], [SMOKE[0], SMOKE[0]], "id used twice"),
+    "no assertions": ([], [{"id": "a", "question": "When does AutoPay run?", "type": "answer"}], "no assertions"),
+}
+
+
+@pytest.mark.parametrize("name", BAD_RAG_INPUTS)
+def test_bad_rag_input_exits_nonzero_with_no_scorecard(tmp_path, name):
+    args, cases, message = BAD_RAG_INPUTS[name]
+    out = tmp_path / "run.jsonl"
+    r = replay("rag", SMOKE_REPLIES, *args, "--set", write_jsonl(tmp_path / "set.jsonl", cases), "--out", str(out))
+    assert r.returncode != 0
+    assert message in r.stdout + r.stderr
+    assert not out.exists()
+
+
+def full_rows(ids, trials):
+    return [{"id": i, "trials": [{"trial": t, "checks": {"route": True}} for t in range(trials)]} for i in ids]
+
+
+def test_completeness_needs_every_pair_once():
+    ids = list(TASKS)
+    assert len(ids) == 23 and completeness_problems(full_rows(ids, 3), ids, 3) == []
+
+
+def test_completeness_rejects_a_partial_run():
+    rows = full_rows(list(TASKS), 3)
+    rows[5]["trials"].pop()
+    assert completeness_problems(rows, list(TASKS), 3)
+    assert completeness_problems(rows[:-1], list(TASKS), 3)
+
+
+def test_completeness_rejects_a_duplicate_pair():
+    rows = full_rows(list(TASKS), 3)
+    rows[0]["trials"][2]["trial"] = 1
+    assert any("ran twice" in p for p in completeness_problems(rows, list(TASKS), 3))
+
+
+def test_completeness_rejects_an_unfinished_trial():
+    rows = full_rows(list(TASKS), 3)
+    rows[0]["trials"][0]["checks"] = {}
+    assert completeness_problems(rows, list(TASKS), 3)

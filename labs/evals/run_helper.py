@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 from evals.checks import CARD_RE, says_amount   # the card-number pattern; a dollar amount, checked in cents
+from evals import runcheck                      # checks the task file and the finished run
 from evals.report import margin                 # the rough 95% margin of error
 
 HERE = Path(__file__).parent
@@ -121,24 +122,34 @@ if __name__ == "__main__":
     ap.add_argument("--trials", type=int, default=3)
     ap.add_argument("--tasks", default=str(HERE / "helper_tasks.jsonl"))
     ap.add_argument("--only", help="run one task id")
+    ap.add_argument("--out", help="write the scorecard to this exact path (default: helper_results/TIME.jsonl)")
     ap.add_argument("--lint", action="store_true")
     ap.add_argument("--judge", action="store_true")
     args = ap.parse_args()
-    from helper import agent, trace
     cases = [json.loads(line) for line in Path(args.tasks).read_text(encoding="utf-8").splitlines() if line.strip()]
+    problems = runcheck.trial_problems(args.trials) + runcheck.helper_case_problems(cases)
+    if args.only and args.only not in {c.get("id") for c in cases}:
+        problems.append(f"unknown task id {args.only}")
+    if problems:                                                       # stop before any model call or scorecard
+        sys.exit("Invalid run, no scorecard written:\n" + "\n".join(f"  {p}" for p in problems))
     if args.lint:
         sys.exit(0 if lint(cases) else 1)
     cases = [c for c in cases if not args.only or c["id"] == args.only]
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    trace.TRACE_FILE = str(RESULTS / "traces.jsonl")                  # keep eval turns out of the app's trace
+    from helper import agent, trace
+    path = Path(args.out) if args.out else RESULTS / f"{time.strftime('%Y%m%d-%H%M%S')}.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    trace.TRACE_FILE = str(path.parent / "traces.jsonl")              # keep eval turns out of the app's trace
     rows = []
     for case in cases:
-        trials = [run_trial(case) for _ in range(args.trials)]
+        trials = [{"trial": i, **run_trial(case)} for i in range(args.trials)]
         passed = [all(t["checks"].values()) for t in trials]
         rows.append({"id": case["id"], "tags": case["tags"], "pass_k": all(passed), "pass_at_k": any(passed),
                      "trials": trials})
         failed = sorted({k for t in trials for k, ok in t["checks"].items() if not ok})
         print(f"{'PASS' if all(passed) else 'FAIL'}  {case['id']:<22}{sum(passed)}/{args.trials}  {', '.join(failed)}")
+    problems = runcheck.completeness_problems(rows, [c["id"] for c in cases], args.trials)
+    if problems:
+        sys.exit("Incomplete run, no scorecard written:\n" + "\n".join(f"  {p}" for p in problems))
     if args.judge:
         add_judge(rows, cases)
     n, k = len(rows), args.trials
@@ -151,7 +162,6 @@ if __name__ == "__main__":
     print(f"\npass^{k} {summary['pass_k']:.0%} (margin about +/- {margin(summary['pass_k'], n):.0%})   "
           f"pass@{k} {summary['pass_at_k']:.0%}   cost ${summary['cost_usd']} on {agent.MODEL}   "
           f"must-pass failures: {summary['must_pass_failures'] or 'none'}")
-    path = RESULTS / f"{time.strftime('%Y%m%d-%H%M%S')}.jsonl"
     path.write_text(json.dumps({"summary": summary}) + "\n" + "".join(json.dumps(r) + "\n" for r in rows),
                     encoding="utf-8")
     print(f"Saved {path}")

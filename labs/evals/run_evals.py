@@ -12,7 +12,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from evals.bot import ask
+from evals import runcheck
 from evals.checks import ANSWER_CHECKS, REFUSE_CHECKS
 from evals.report import print_scorecard
 
@@ -25,17 +25,23 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--set", default=str(HERE / "testset.jsonl"))
 parser.add_argument("--trials", type=int, default=1)
 parser.add_argument("--judge", action="store_true")
+parser.add_argument("--out", help="write the results to this exact path (default: results/TIME.jsonl)")
 args = parser.parse_args()
+cases = [json.loads(line) for line in open(args.set, encoding="utf-8") if line.strip()]
+problems = runcheck.trial_problems(args.trials) + runcheck.rag_case_problems(cases)
+if problems:                                       # stop before the bot loads, so no results file is written
+    sys.exit("Invalid run, no results written:\n" + "\n".join(f"  {p}" for p in problems))
+from evals.bot import ask                          # noqa: E402  (loads the bot and its search index)
 
 
 def run_case(case):
     """Run one case `trials` times. Every check runs on every trial, even after one fails."""
     checks = ANSWER_CHECKS if case["type"] == "answer" else REFUSE_CHECKS
     trials = []
-    for _ in range(args.trials):
+    for i in range(args.trials):
         out = ask(case["question"])
         results = {fn.__name__: fn(case, out) for fn in checks}
-        trials.append({**out, "results": results, "passed": all(ok for ok, _ in results.values())})
+        trials.append({"trial": i, **out, "results": results, "passed": all(ok for ok, _ in results.values())})
     return {"id": case["id"], "type": case["type"], "question": case["question"], "tags": case.get("tags", []),
             "trials": trials, "passed": all(t["passed"] for t in trials)}   # pass^k: every trial must pass
 
@@ -51,7 +57,6 @@ def add_judge(rows):
             row["judge"] = {"passed": v.passed, "critique": v.critique}
 
 
-cases = [json.loads(line) for line in open(args.set, encoding="utf-8") if line.strip()]
 rows = []
 for case in cases:
     row = run_case(case)
@@ -61,12 +66,15 @@ for case in cases:
                     for name, (passed, detail) in t["results"].items() if not passed)
     print(f"{'PASS' if row['passed'] else 'FAIL'}  {case['id']:<18} {ok}/{args.trials}  {why[:90]}")
 
+problems = runcheck.completeness_problems(rows, [c["id"] for c in cases], args.trials)
+if problems:
+    sys.exit("Incomplete run, no results written:\n" + "\n".join(f"  {p}" for p in problems))
 if args.judge:
     add_judge(rows)
-RESULTS.mkdir(exist_ok=True)
-previous = sorted(RESULTS.glob("*.jsonl"))
+path = Path(args.out) if args.out else RESULTS / f"{datetime.now():%Y%m%d-%H%M%S}.jsonl"
+path.parent.mkdir(parents=True, exist_ok=True)
+previous = sorted(path.parent.glob("*.jsonl"))
 rate = print_scorecard(rows, args.trials, previous[-1] if previous else None)
-path = RESULTS / f"{datetime.now():%Y%m%d-%H%M%S}.jsonl"
 path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
 print(f"Saved {path}")
 
