@@ -22,7 +22,7 @@ for _lid in sorted(set(CF["lessons"]) - _listed, key=lambda l: CF["lessons"][l].
 CORE = [w for w in SECS if w.get("phase") != "appendix"]
 APPX = [w for w in SECS if w.get("phase") == "appendix"]
 NUM = ({lid: str(i + 1) for i, lid in enumerate(l for w in CORE for l in w["lessons"])}
-       | {lid: f"A{i + 1}" for i, lid in enumerate(l for w in APPX for l in w["lessons"])})
+       | {lid: f'{w.get("letter", "A")}{i + 1}' for w in APPX for i, lid in enumerate(w["lessons"])})   # A1.. for the Python appendix, E1.. for the optional extras
 LIVE = {p.parent.name for p in (WEB / "redo").glob("*/index.html")}
 
 def lesson_link(lid):

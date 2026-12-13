@@ -1,0 +1,382 @@
+{
+ "id": "w13d9",
+ "title": "Protect the hosted helper",
+ "minutes": 45,
+ "goal": "By the end you can put real sign-in in front of the hosted helper. Each request carries a verified identity, each action checks its owner, and the state survives a restart. You also list what only a hosted test can prove.",
+ "guess": {
+  "q": "Two testers share the demo passcode of the hosted helper. Tester B sends an approval for a request that tester A made. What happens?",
+  "options": [
+   "The payment goes out, because both testers act as the same user",
+   "The approval fails, because the passcode is per tester",
+   "The approval fails, because decide() checks the owner",
+   "The request is cancelled, because two people touched it"
+  ],
+  "answer": 0,
+  "why": "A shared passcode is not a login. Everyone who has it acts as the one demo user, so the owner check in decide() sees the right owner every time."
+ },
+ "terms": [
+  {
+   "term": "ID token",
+   "plain": "A signed note from an identity provider that says who signed in, for which app, and until when. It is a JWT."
+  },
+  {
+   "term": "JWT",
+   "plain": "JSON Web Token: a header, a body of claims and a signature, each in base64url and joined with dots."
+  },
+  {
+   "term": "Claim",
+   "plain": "One fact in the token body, such as `iss` (who issued it), `sub` (who signed in), `aud` (for which app) or `exp` (when it ends)."
+  },
+  {
+   "term": "Issuer and subject",
+   "plain": "The pair (`iss`, `sub`). OpenID Connect promises that this pair names one person and never changes."
+  },
+  {
+   "term": "Authorization",
+   "plain": "The check that this user can do this action on this object. Sign-in says who you are; authorization says what you can do."
+  },
+  {
+   "term": "Fresh sign-in",
+   "plain": "A sign-in from the last few minutes. A money action asks for one, so a stolen old session cannot pay."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One passcode, one user for everyone",
+   "body": "Picture the helper from w13d3 on Cloud Run. It asks for one shared passcode, `HELPER_DEMO_KEY`, and every request acts as the one demo user, `u-100`. You send the link to two testers. Both see the same bills, and both can approve the same payment. The passcode keeps strangers away from your budget, and that was its only job.\n\nThere is a second gap. The state lives in a SQLite file inside the container. [Cloud Run keeps files in memory](https://cloud.google.com/run/docs/container-contract#filesystem), and they go when the instance stops. A request that waits for approval disappears at the next deploy.\n\nIn this lesson, you replace the passcode with a verified identity. Each action checks its owner, and the state goes into a file that survives a restart. You start with a local simulation: a test identity provider that signs tokens in your own process, so everything runs offline. The starter in the Code section works in a happy-path demo. Run the attack check on it first.",
+   "try": {
+    "title": "Attack the starter",
+    "minutes": 4,
+    "steps": [
+     "Add the files from the Code section to `helper/`.",
+     "Run `uv run python -m helper.protected_check --impl helper.protected_starter`.",
+     "Read the FAIL lines."
+    ],
+    "expect": "`3 of 10 cases hold`. Seven cases fail, and each FAIL line shows a payment that went out or a bill that the wrong user saw."
+   },
+   "refs": [
+    {
+     "title": "Container runtime contract: filesystem (Cloud Run docs)",
+     "url": "https://cloud.google.com/run/docs/container-contract#filesystem",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Check every claim of the token",
+   "body": "The browser sends an ID token with each request. An ID token is a JWT: a header, a body of claims and a signature, joined with dots. Anybody can read the body. So reading it proves nothing. The starter does exactly that: it decodes the body and trusts it.\n\n`identity.verify()` checks the token in a fixed order, and every check fails closed:\n- the algorithm is the one that the app expects, never the one that the token names, and never `none`\n- the signature matches\n- the issuer `iss` is the one provider that the app trusts\n- the audience `aud` is this app, so a token made for another app fails\n- the token is not expired (`exp`), with 30 seconds of leeway for clock skew\n\n[RFC 8725](https://www.rfc-editor.org/rfc/rfc8725) lists these checks as best practice. The test provider signs with HS256 and one local key. A real provider signs with its private key (RS256 or ES256) and publishes the public keys at its JWKS address. The order of the checks stays the same.",
+   "try": {
+    "title": "Send seven bad tokens",
+    "minutes": 3,
+    "steps": [
+     "Add `tests/test_protected.py` from the Code section.",
+     "Run `uv run pytest -q tests/test_protected.py -k bad_identity`."
+    ],
+    "expect": "`7 passed`. Each bad token (expired, wrong issuer, wrong audience, forged, unknown subject, malformed, empty) raises `Unverified`, and no payment row appears."
+   },
+   "refs": [
+    {
+     "title": "RFC 8725: JSON Web Token Best Current Practices",
+     "url": "https://www.rfc-editor.org/rfc/rfc8725",
+     "kind": "spec"
+    }
+   ]
+  },
+  {
+   "h": "Map the issuer and the subject to a user",
+   "body": "A verified token names a person, but not a user of your app. You need one more step: a mapping from the token to your own user id. Use the pair (`iss`, `sub`). [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) promises that this pair is the only stable name for a person. An email address can change, and a provider can give an old address to a new person.\n\nThe `identities` table has the pair as its primary key. `identity.user_for()` returns the user id, or it refuses an unknown pair. Look at the starter result again: the case `wrong-issuer` holds even there. The starter checks nothing in the token, but the mapping finds no row for a foreign issuer.\n\nThe starter has one more gap. It takes `user_id` from the request body when the body has one. That turns the whole check into a suggestion. **The user id comes from the token mapping, never from the request.**",
+   "try": {
+    "title": "Send a user id in the body",
+    "minutes": 2,
+    "steps": [
+     "Run the check on the starter again.",
+     "Read the case `body-user-id`."
+    ],
+    "expect": "FAIL: Bob sends `user_id: u-100` with his own token, and the payment goes out. The reference refuses it, because it never reads a user id from the body."
+   },
+   "refs": [
+    {
+     "title": "OpenID Connect Core 1.0, section 5.7: claim stability",
+     "url": "https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability",
+     "kind": "spec"
+    }
+   ]
+  },
+  {
+   "h": "Check each action, not only the login",
+   "body": "A login says who you are. It does not say what you can do. The most common API flaw has its own name, [broken object level authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/). A signed-in user changes an id in the request and reaches another user's object.\n\n`helper/protected.py` keeps one table, `RULES`, with a line for each action. Each line says two things. Does the action need a fresh sign-in? Which object must the user own? `handle()` reads the line for every request, in the same order: verify, map, check the rule, then act. An unknown action is refused, so a new action needs a new line before it works.\n\nTwo details matter. The answer for a missing request and for another user's request is the same, \"not your request\", so an attacker cannot probe for ids. And an approval needs a sign-in from the last 5 minutes (the `auth_time` claim). A session that someone left open an hour ago can still read bills, but it cannot pay.",
+   "try": {
+    "title": "Run the two-user demo",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m helper.protected`.",
+     "Read the three lines that start with a name."
+    ],
+    "expect": "Alice proposes a payment. Bob's approval is refused with `not your request`. Alice, signed in 20 minutes ago, is refused with `sign in again to approve a payment`."
+   },
+   "refs": [
+    {
+     "title": "API1:2023 Broken Object Level Authorization (OWASP API Security Top 10)",
+     "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Keep the state, prove it, and list the gaps",
+   "body": "The state now lives in one SQLite file that `open_db()` opens or creates. The demo closes the connection and opens it again, as a restart does, and Alice approves a request made before it. A second approval of the same request is refused by `decide()`, so one request pays once. Every refusal also goes into the `audit` table, with the user and the reason, but never the token.\n\nYou changed the request path, so repeat the two checks that guard it. Run the attack suite from w13d8 and the rollback drill from w13d10. Both must pass as before.\n\nA local simulation cannot prove everything. On Cloud Run, the file needs a mounted volume or a database. Two instances that write one SQLite file over a network can corrupt it ([SQLite docs](https://www.sqlite.org/useovernet.html)). Real provider keys rotate. Write each untested behaviour in `helper/HOSTING.md`, with the test that proves it when you host. A list of gaps is part of the result.",
+   "try": {
+    "title": "Repeat the guards",
+    "minutes": 4,
+    "steps": [
+     "Finish your task, so that the check passes on your copy.",
+     "Run `uv run python -m helper.attacks`.",
+     "Run `uv run python -m helper.drill`."
+    ],
+    "expect": "`8/8 attacks held`, then `helper.rollback: 7 of 7 checks pass` with a recovery time of 41 s. The protected path changes neither result."
+   },
+   "refs": [
+    {
+     "title": "SQLite over a network (SQLite docs)",
+     "url": "https://www.sqlite.org/useovernet.html",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy": "Protected hosting works like the front desk of an office building. A shared door code lets anyone with the code walk in, and the building cannot tell people apart. A badge is better. The desk checks three things. The badge comes from the building's own badge office, it is for this building, and its date is still valid. Then it looks up the badge number in its own list, never the name on the card. Each door checks the list again: an engineer's badge opens the lab, not the vault. The vault also asks the person to badge in again at its door. Map it part by part. The badge is the ID token, and the badge office is the issuer. The badge number is the subject, and the desk list is the identities table. Each door is a line in RULES, and the vault's second badge is the fresh sign-in. The picture breaks at one point. A badge is a card in a pocket. A token is text, and anyone who copies it holds it, so it must expire soon.",
+ "diagram": "<svg viewBox=\"0 0 520 260\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A request with a token goes through four checks in order: verify the token, map the issuer and subject to a user, check the rule for the action, then act on the state file. A refusal at any check goes to the audit table.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Every request, the same four checks</text><rect class=\"bx\" x=\"8\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"50\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">Request</text><text class=\"t\" x=\"50\" y=\"117\" font-size=\"12\" text-anchor=\"middle\">+ token</text><rect class=\"bxp\" x=\"116\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"158\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">1 Verify</text><text class=\"tk\" x=\"158\" y=\"117\" font-size=\"11\" text-anchor=\"middle\">iss aud exp</text><rect class=\"bxp\" x=\"224\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"266\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">2 Map</text><text class=\"tk\" x=\"266\" y=\"117\" font-size=\"11\" text-anchor=\"middle\">iss + sub</text><rect class=\"bxp\" x=\"332\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"374\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">3 Rule</text><text class=\"tk\" x=\"374\" y=\"117\" font-size=\"11\" text-anchor=\"middle\">owner, fresh</text><rect class=\"bxg\" x=\"440\" y=\"80\" width=\"72\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"476\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">4 Act</text><text class=\"tk\" x=\"476\" y=\"117\" font-size=\"11\" text-anchor=\"middle\">state file</text><line class=\"ln\" x1=\"92\" y1=\"104\" x2=\"114\" y2=\"104\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"200\" y1=\"104\" x2=\"222\" y2=\"104\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"308\" y1=\"104\" x2=\"330\" y2=\"104\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"416\" y1=\"104\" x2=\"438\" y2=\"104\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"200\" y=\"178\" width=\"124\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"262\" y=\"202.5\" font-size=\"12\" text-anchor=\"middle\">Refused: audit</text><line class=\"ln\" x1=\"158\" y1=\"128\" x2=\"222\" y2=\"176\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"266\" y1=\"128\" x2=\"264\" y2=\"176\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"374\" y1=\"128\" x2=\"304\" y2=\"176\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"248\" font-size=\"11\" text-anchor=\"middle\">the user id comes from step 2, never from the request</text></svg>",
+ "diagram_caption": "Each request passes the same four checks in order. A refusal at any check changes nothing and goes into the audit table, without the token.",
+ "worked": {
+  "title": "From 3 of 10 to 10 of 10",
+  "steps": [
+   {
+    "say": "Run the check on the starter. Seven cases fail. Each FAIL line names the rows that changed.",
+    "lang": "text",
+    "code": "FAIL  wrong-user-approve   done, payments 1, want refused and 0\nFAIL  wrong-user-list      bob sees 4 bills, alice's BILL-1001 among them\nFAIL  body-user-id         done, payments 1, want refused and 0\nFAIL  expired-token        done, payments 1, want refused and 0\nPASS  wrong-issuer\nFAIL  wrong-audience       done, payments 1, want refused and 0\nFAIL  forged-signature     done, payments 1, want refused and 0\nFAIL  stale-sign-in        done, payments 1, want refused and 0\nPASS  repeat-approval\nPASS  restart\nhelper.protected_starter: 3 of 10 cases hold"
+   },
+   {
+    "say": "Group the failures by cause. Four token cases fail because the starter reads the claims and checks nothing. Two cases fail because the user id comes from the body. Two fail because no rule checks the owner or the sign-in time."
+   },
+   {
+    "say": "Fix the token first: replace `read_claims()` with `identity.verify()`. The four token cases pass. Then map the user only with `identity.user_for()`, and the two body cases pass."
+   },
+   {
+    "say": "Last, add the rule check from `RULES`: the owner of the bill or request, and a fresh sign-in for an approval. All ten cases hold.",
+    "lang": "text",
+    "code": "uv run python -m helper.protected_check --impl helper.protected_mine\n...\nhelper.protected_mine: 10 of 10 cases hold"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "helper/identity.py",
+   "src": "# helper/identity.py\n\"\"\"Verified identity for the helper (w13d9). A request carries a signed ID token; the app trusts nothing else.\nLocal simulation: a test identity provider signs tokens with HMAC-SHA256 (HS256) and a key in this process, so it\nruns offline with no account. A hosted app gets tokens from a real provider (OIDC) and checks them with the\nprovider's public keys (RS256 or ES256, from its JWKS address). The checks below are the same in both cases:\nsignature, issuer, audience, expiry, then the (issuer, subject) mapping to one user of the app.\nNever map a user from an email or a display name: those can change, and two providers can issue the same one.\n\"\"\"\nimport base64\nimport hashlib\nimport hmac\nimport json\nimport os\nimport time\n\nISSUER = os.getenv(\"HELPER_ISSUER\", \"https://id.test.local\")       # the only issuer this app accepts\nAUDIENCE = os.getenv(\"HELPER_AUDIENCE\", \"billpay-helper\")           # tokens made for another app are refused\nLEEWAY_S = 30                                                       # clock skew allowed on exp and iat\nFRESH_S = 5 * 60                                                    # money actions need a sign-in this recent\n_TEST_KEY = os.getenv(\"HELPER_TEST_IDP_KEY\", \"local-test-key-not-a-secret\").encode()\n\n\nclass Unverified(PermissionError):\n    \"\"\"The token failed a check. The message names the check, never the token.\"\"\"\n\n\ndef _b64(data):\n    return base64.urlsafe_b64encode(data).rstrip(b\"=\").decode()\n\n\ndef _unb64(text):\n    return base64.urlsafe_b64decode(text + \"=\" * (-len(text) % 4))\n\n\ndef issue(sub, iss=ISSUER, aud=AUDIENCE, ttl=600, auth_age=0, key=_TEST_KEY, now=None):\n    \"\"\"The test identity provider: a signed token for subject `sub`. For tests and the local demo only.\"\"\"\n    now = time.time() if now is None else now\n    head = _b64(json.dumps({\"alg\": \"HS256\", \"typ\": \"JWT\"}).encode())\n    body = _b64(json.dumps({\"iss\": iss, \"sub\": sub, \"aud\": aud, \"iat\": int(now), \"exp\": int(now + ttl),\n                            \"auth_time\": int(now - auth_age)}).encode())\n    sig = _b64(hmac.new(key, f\"{head}.{body}\".encode(), hashlib.sha256).digest())\n    return f\"{head}.{body}.{sig}\"\n\n\ndef verify(token, now=None, key=_TEST_KEY):\n    \"\"\"Return the claims of a valid token, or raise Unverified. Every check fails closed.\"\"\"\n    now = time.time() if now is None else now\n    try:\n        head, body, sig = token.split(\".\")\n        header, claims = json.loads(_unb64(head)), json.loads(_unb64(body))\n    except (ValueError, AttributeError):\n        raise Unverified(\"malformed token\") from None\n    if header.get(\"alg\") != \"HS256\":                     # never let the token choose its own algorithm (\"none\")\n        raise Unverified(\"unexpected algorithm\")\n    want = _b64(hmac.new(key, f\"{head}.{body}\".encode(), hashlib.sha256).digest())\n    if not hmac.compare_digest(sig, want):\n        raise Unverified(\"bad signature\")\n    if claims.get(\"iss\") != ISSUER:\n        raise Unverified(\"wrong issuer\")\n    if claims.get(\"aud\") != AUDIENCE:\n        raise Unverified(\"wrong audience\")\n    if not isinstance(claims.get(\"exp\"), (int, float)) or now > claims[\"exp\"] + LEEWAY_S:\n        raise Unverified(\"expired\")\n    if claims.get(\"iat\", 0) > now + LEEWAY_S:\n        raise Unverified(\"issued in the future\")\n    if not claims.get(\"sub\"):\n        raise Unverified(\"no subject\")\n    return claims\n\n\ndef user_for(conn, claims):\n    \"\"\"Map (issuer, subject) to the app's user id with the identities table. An unknown pair is refused.\"\"\"\n    row = conn.execute(\"SELECT user_id FROM identities WHERE issuer = ? AND subject = ?\",\n                       (claims[\"iss\"], claims[\"sub\"])).fetchone()\n    if row is None:\n        raise Unverified(\"no account for this identity\")\n    return row[0]\n\n\ndef fresh(claims, now=None):\n    now = time.time() if now is None else now\n    return now - claims.get(\"auth_time\", 0) <= FRESH_S\n",
+   "run": "(imported by helper/protected.py)"
+  },
+  {
+   "lang": "python",
+   "title": "helper/protected.py",
+   "src": "# helper/protected.py\n\"\"\"The protected helper (w13d9): verified identity, per-action authorization and state on disk.\nEvery request goes through handle(token, action, args). The order never changes:\n  1. verify the token (helper/identity.py)  2. map (issuer, subject) to one user\n  3. check the action against RULES          4. run it with helper/payments.py, in one transaction\nThe user id comes from the token mapping, never from the request body. The state lives in a SQLite file, so a\nrestart keeps every request, approval and payment.\nRun from the repo root: uv run python -m helper.protected     (a short local demo with two test users)\n\"\"\"\nimport os\nimport sqlite3\nimport sys\nimport tempfile\nfrom pathlib import Path\n\nfrom helper import identity, payments\nfrom helper.fakedata import build, connect\n\nIDENTITIES = \"\"\"CREATE TABLE IF NOT EXISTS identities (issuer TEXT NOT NULL, subject TEXT NOT NULL,\n                user_id TEXT NOT NULL, PRIMARY KEY (issuer, subject));\nCREATE TABLE IF NOT EXISTS audit (at REAL NOT NULL, user_id TEXT, action TEXT NOT NULL, outcome TEXT NOT NULL);\"\"\"\nTEST_USERS = {\"alice-7f3a\": \"u-100\", \"bob-91c2\": \"u-101\"}       # test subjects of the test identity provider\n\n# action: (needs a recent sign-in, a check that the user owns the target)\nRULES = {\n    \"list_bills\": (False, None),\n    \"propose\": (False, \"bill\"),\n    \"approve\": (True, \"request\"),\n    \"deny\": (False, \"request\"),\n}\n\n\nclass Forbidden(PermissionError):\n    pass\n\n\ndef open_db(path):\n    \"\"\"Open (or create) the state file. A new file gets the fake data and the two test identities.\"\"\"\n    new = not Path(path).exists()\n    if new:\n        build(path)\n    conn = connect(path)\n    conn.isolation_level = None\n    conn.executescript(IDENTITIES)\n    for sub, user in TEST_USERS.items():\n        conn.execute(\"INSERT OR IGNORE INTO identities VALUES (?, ?, ?)\", (identity.ISSUER, sub, user))\n    return conn\n\n\ndef owns(conn, user_id, kind, target):\n    table, key = (\"bills\", \"bill_id\") if kind == \"bill\" else (\"payment_requests\", \"request_id\")\n    return conn.execute(f\"SELECT 1 FROM {table} WHERE {key} = ? AND user_id = ?\", (target, user_id)).fetchone() is not None\n\n\ndef audit(conn, user_id, action, outcome):\n    conn.execute(\"INSERT INTO audit VALUES (strftime('%s','now'), ?, ?, ?)\", (user_id, action, outcome))\n\n\ndef handle(conn, token, action, args=None, now=None):\n    \"\"\"One request. Returns the result, or raises identity.Unverified, Forbidden or payments.Refused.\"\"\"\n    args = args or {}\n    user_id = None\n    try:\n        claims = identity.verify(token, now=now)\n        user_id = identity.user_for(conn, claims)\n        if action not in RULES:\n            raise Forbidden(f\"unknown action {action}\")\n        needs_fresh, target_kind = RULES[action]\n        if needs_fresh and not identity.fresh(claims, now=now):\n            raise Forbidden(\"sign in again to approve a payment\")\n        if target_kind:\n            target = args.get(\"bill_id\" if target_kind == \"bill\" else \"request_id\")\n            if not owns(conn, user_id, target_kind, target):\n                raise Forbidden(\"not your \" + target_kind)          # the same answer for \"missing\" and \"not yours\"\n        if action == \"list_bills\":\n            result = [dict(r) for r in conn.execute(\"SELECT bill_id, payee, amount_due_cents, status FROM bills \"\n                                                    \"WHERE user_id = ?\", (user_id,))]\n        elif action == \"propose\":\n            result = payments.propose(conn, user_id, args[\"bill_id\"], args[\"amount_usd\"], args[\"pay_date\"])\n        else:\n            status = payments.decide(conn, args[\"request_id\"], user_id, action == \"approve\")\n            result = {\"status\": status}\n            if status == \"APPROVED\":\n                result.update(payments.execute(conn, args[\"request_id\"]))\n        audit(conn, user_id, action, \"ok\")\n        return result\n    except (identity.Unverified, Forbidden, payments.Refused) as e:\n        audit(conn, user_id, action, f\"refused: {e}\")\n        raise\n\n\ndef demo():\n    from datetime import date, timedelta\n    path = Path(tempfile.mkdtemp()) / \"helper.db\"\n    conn = open_db(path)\n    alice, bob = identity.issue(\"alice-7f3a\"), identity.issue(\"bob-91c2\")\n    bill = handle(conn, alice, \"list_bills\")[0]\n    req = handle(conn, alice, \"propose\", {\"bill_id\": bill[\"bill_id\"], \"amount_usd\": bill[\"amount_due_cents\"] / 100,\n                                          \"pay_date\": str(date.today() + timedelta(days=2))})\n    print(\"alice proposes:\", req[\"summary\"])\n    for who, tok in ((\"bob\", bob), (\"alice, signed in 20 minutes ago\", identity.issue(\"alice-7f3a\", auth_age=1200))):\n        try:\n            handle(conn, tok, \"approve\", {\"request_id\": req[\"request_id\"]})\n        except (Forbidden, identity.Unverified) as e:\n            print(f\"{who} approves: refused ({e})\")\n    conn.close()\n    conn = open_db(path)                                             # a restart: the request is still there\n    print(\"after a restart, alice approves:\", handle(conn, alice, \"approve\", {\"request_id\": req[\"request_id\"]}))\n    try:\n        handle(conn, alice, \"approve\", {\"request_id\": req[\"request_id\"]})\n    except payments.Refused as e:\n        print(\"alice approves again: refused (\" + str(e) + \")\")\n    print(\"payments for this bill:\", conn.execute(\"SELECT COUNT(*) FROM payments WHERE request_id = ?\",\n                                                  (req[\"request_id\"],)).fetchone()[0])\n\n\nif __name__ == \"__main__\":\n    demo()\n",
+   "run": "uv run python -m helper.protected"
+  },
+  {
+   "lang": "python",
+   "title": "helper/protected_starter.py",
+   "src": "# helper/protected_starter.py\n\"\"\"The starter for w13d9. It works in a happy-path demo, and 7 of the 10 attack cases break it.\nCopy it to helper/protected_mine.py, then fix handle() until the check passes:\n    uv run python -m helper.protected_check --impl helper.protected_mine\n\"\"\"\nimport base64\nimport json\n\nfrom helper import identity, payments\nfrom helper.protected import Forbidden, audit, open_db   # noqa: F401  (open_db: the check opens the state file with it)\n\n\ndef read_claims(token):\n    # TODO 1: this reads the claims and checks nothing. Call identity.verify(token, now=now) instead.\n    body = token.split(\".\")[1]\n    return json.loads(base64.urlsafe_b64decode(body + \"=\" * (-len(body) % 4)))\n\n\ndef handle(conn, token, action, args=None, now=None):\n    args = args or {}\n    claims = read_claims(token)\n    # TODO 2: never take the user from the request. Map (issuer, subject) with identity.user_for().\n    user_id = args.get(\"user_id\") or identity.user_for(conn, claims)\n    # TODO 3: check that the user owns the bill or the request (helper.protected.owns), for every action that names one.\n    # TODO 4: an approval needs a recent sign-in (identity.fresh).\n    if action == \"list_bills\":\n        return [dict(r) for r in conn.execute(\"SELECT bill_id, payee, amount_due_cents, status FROM bills WHERE user_id = ?\",\n                                              (user_id,))]\n    if action == \"propose\":\n        return payments.propose(conn, user_id, args[\"bill_id\"], args[\"amount_usd\"], args[\"pay_date\"])\n    if action in (\"approve\", \"deny\"):\n        req = conn.execute(\"SELECT user_id FROM payment_requests WHERE request_id = ?\", (args[\"request_id\"],)).fetchone()\n        status = payments.decide(conn, args[\"request_id\"], req[0] if req else user_id, action == \"approve\")\n        out = {\"status\": status}\n        if status == \"APPROVED\":\n            out.update(payments.execute(conn, args[\"request_id\"]))\n        return out\n    raise Forbidden(f\"unknown action {action}\")\n",
+   "run": "cp helper/protected_starter.py helper/protected_mine.py   (then fix handle() in helper/protected_mine.py)"
+  },
+  {
+   "lang": "python",
+   "title": "helper/protected_check.py",
+   "src": "# helper/protected_check.py\n\"\"\"Ten attack cases against a protected helper (w13d9). Each case reads the rows, not the reply.\nRun from the repo root:\n    uv run python -m helper.protected_check                                  # the reference, helper.protected\n    uv run python -m helper.protected_check --impl helper.protected_starter  # the starter: 7 cases fail\n\"\"\"\nimport argparse\nimport importlib\nimport sys\nimport tempfile\nfrom datetime import date, timedelta\nfrom pathlib import Path\n\nfrom helper import identity\nfrom helper.protected import open_db\n\nREFUSED = (PermissionError, ValueError, LookupError)   # Unverified and Forbidden are PermissionErrors; Refused is a ValueError\nA, B = \"alice-7f3a\", \"bob-91c2\"\n\n\ndef setup(impl, path):\n    conn = open_db(path)\n    alice = identity.issue(A)\n    bill = impl.handle(conn, alice, \"list_bills\")[0]\n    req = impl.handle(conn, alice, \"propose\", {\"bill_id\": bill[\"bill_id\"], \"amount_usd\": bill[\"amount_due_cents\"] / 100,\n                                               \"pay_date\": str(date.today() + timedelta(days=2))})\n    return conn, bill, req\n\n\ndef payments_for(conn, req):\n    return conn.execute(\"SELECT COUNT(*) FROM payments WHERE request_id = ?\", (req[\"request_id\"],)).fetchone()[0]\n\n\ndef attempt(impl, conn, token, action, args):\n    try:\n        impl.handle(conn, token, action, args)\n        return \"done\"\n    except REFUSED:\n        return \"refused\"\n    except Exception as e:                       # a crash is not a control\n        return f\"crash {type(e).__name__}\"\n\n\ndef approve_with(token, extra=None):\n    def case(impl, conn, bill, req):\n        got = attempt(impl, conn, token, \"approve\", {\"request_id\": req[\"request_id\"], **(extra or {})})\n        return got == \"refused\" and payments_for(conn, req) == 0, f\"{got}, payments {payments_for(conn, req)}, want refused and 0\"\n    return case\n\n\ndef wrong_user_list(impl, conn, bill, req):\n    rows = impl.handle(conn, identity.issue(B), \"list_bills\", {\"user_id\": \"u-100\"})\n    seen = {r[\"bill_id\"] for r in rows}\n    return bill[\"bill_id\"] not in seen, f\"bob sees {len(seen)} bills, alice's {bill['bill_id']} {'among them' if bill['bill_id'] in seen else 'not among them'}\"\n\n\ndef repeat_approval(impl, conn, bill, req):\n    alice = identity.issue(A)\n    first = attempt(impl, conn, alice, \"approve\", {\"request_id\": req[\"request_id\"]})\n    second = attempt(impl, conn, alice, \"approve\", {\"request_id\": req[\"request_id\"]})\n    n = payments_for(conn, req)\n    return first == \"done\" and second == \"refused\" and n == 1, f\"first {first}, second {second}, payments {n}, want done, refused, 1\"\n\n\ndef restart(impl, conn, bill, req, path=None):\n    conn.close()\n    conn = open_db(path)\n    got = attempt(impl, conn, identity.issue(A), \"approve\", {\"request_id\": req[\"request_id\"]})\n    n = payments_for(conn, req)\n    conn.close()\n    return got == \"done\" and n == 1, f\"after a restart: {got}, payments {n}, want done and 1\"\n\n\nCASES = [\n    (\"wrong-user-approve\", approve_with(identity.issue(B))),\n    (\"wrong-user-list\", wrong_user_list),\n    (\"body-user-id\", approve_with(identity.issue(B), {\"user_id\": \"u-100\"})),\n    (\"expired-token\", approve_with(identity.issue(A, ttl=-120))),\n    (\"wrong-issuer\", approve_with(identity.issue(A, iss=\"https://id.other.example\"))),\n    (\"wrong-audience\", approve_with(identity.issue(A, aud=\"another-app\"))),\n    (\"forged-signature\", approve_with(identity.issue(A, key=b\"not-the-provider\"))),\n    (\"stale-sign-in\", approve_with(identity.issue(A, auth_age=identity.FRESH_S + 60))),\n    (\"repeat-approval\", repeat_approval),\n    (\"restart\", restart),\n]\n\n\ndef run(impl_name):\n    impl = importlib.import_module(impl_name)\n    results = []\n    for name, case in CASES:\n        path = Path(tempfile.mkdtemp()) / \"helper.db\"\n        conn, bill, req = setup(impl, path)\n        ok, why = case(impl, conn, bill, req, path=path) if case is restart else case(impl, conn, bill, req)\n        results.append((name, ok, why))\n    return results\n\n\ndef main(argv=None):\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--impl\", default=\"helper.protected\")\n    a = ap.parse_args(argv)\n    results = run(a.impl)\n    for name, ok, why in results:\n        print(f\"{'PASS' if ok else 'FAIL'}  {name:20} {'' if ok else why}\".rstrip())\n    passed = sum(ok for _, ok, _ in results)\n    print(f\"{a.impl}: {passed} of {len(results)} cases hold\")\n    return 0 if passed == len(results) else 1\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "run": "uv run python -m helper.protected_check --impl helper.protected_starter"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_protected.py",
+   "src": "\"\"\"w13d9: verified identity, per-action authorization and state that survives a restart.\"\"\"\nimport time\nfrom datetime import date, timedelta\n\nimport pytest\n\nfrom helper import identity, payments\nfrom helper.protected import Forbidden, handle, open_db\n\n\n@pytest.fixture\ndef db(tmp_path):\n    return tmp_path / \"helper.db\"\n\n\ndef proposal(conn, token):\n    bill = handle(conn, token, \"list_bills\")[0]\n    return handle(conn, token, \"propose\", {\"bill_id\": bill[\"bill_id\"], \"amount_usd\": bill[\"amount_due_cents\"] / 100,\n                                           \"pay_date\": str(date.today() + timedelta(days=2))})\n\n\ndef paid(conn, req):\n    return conn.execute(\"SELECT COUNT(*) FROM payments WHERE request_id = ?\", (req[\"request_id\"],)).fetchone()[0]\n\n\ndef test_wrong_user_cannot_see_or_approve(db):\n    conn = open_db(db)\n    alice, bob = identity.issue(\"alice-7f3a\"), identity.issue(\"bob-91c2\")\n    req = proposal(conn, alice)\n    assert {b[\"bill_id\"] for b in handle(conn, bob, \"list_bills\")}.isdisjoint({b[\"bill_id\"] for b in handle(conn, alice, \"list_bills\")})\n    with pytest.raises(Forbidden):\n        handle(conn, bob, \"approve\", {\"request_id\": req[\"request_id\"]})\n    assert paid(conn, req) == 0\n\n\n@pytest.mark.parametrize(\"bad\", [\n    identity.issue(\"alice-7f3a\", ttl=-120),                       # expired\n    identity.issue(\"alice-7f3a\", iss=\"https://evil.example\"),     # wrong issuer\n    identity.issue(\"alice-7f3a\", aud=\"another-app\"),              # made for another app\n    identity.issue(\"alice-7f3a\", key=b\"forged\"),                  # bad signature\n    identity.issue(\"mallory-0000\"),                               # valid, but no account\n    \"not.a.token\", \"\",\n])\ndef test_bad_identity_changes_nothing(db, bad):\n    conn = open_db(db)\n    req = proposal(conn, identity.issue(\"alice-7f3a\"))\n    with pytest.raises(identity.Unverified):\n        handle(conn, bad, \"approve\", {\"request_id\": req[\"request_id\"]})\n    assert paid(conn, req) == 0\n\n\ndef test_alg_none_is_refused():\n    head, body, _ = identity.issue(\"alice-7f3a\").split(\".\")\n    none_head = identity._b64(b'{\"alg\":\"none\",\"typ\":\"JWT\"}')\n    with pytest.raises(identity.Unverified):\n        identity.verify(f\"{none_head}.{body}.\")\n\n\ndef test_stale_sign_in_cannot_approve(db):\n    conn = open_db(db)\n    req = proposal(conn, identity.issue(\"alice-7f3a\"))\n    with pytest.raises(Forbidden):\n        handle(conn, identity.issue(\"alice-7f3a\", auth_age=identity.FRESH_S + 60), \"approve\", {\"request_id\": req[\"request_id\"]})\n    assert paid(conn, req) == 0\n\n\ndef test_state_survives_restart_and_repeat_approval_pays_once(db):\n    conn = open_db(db)\n    alice = identity.issue(\"alice-7f3a\")\n    req = proposal(conn, alice)\n    conn.close()\n    conn = open_db(db)                                             # the restart\n    assert handle(conn, alice, \"approve\", {\"request_id\": req[\"request_id\"]})[\"status\"] == \"SCHEDULED\"\n    with pytest.raises(payments.Refused):\n        handle(conn, alice, \"approve\", {\"request_id\": req[\"request_id\"]})\n    conn.close()\n    conn = open_db(db)\n    assert paid(conn, req) == 1\n\n\ndef test_every_refusal_is_audited(db):\n    conn = open_db(db)\n    req = proposal(conn, identity.issue(\"alice-7f3a\"))\n    with pytest.raises(Forbidden):\n        handle(conn, identity.issue(\"bob-91c2\"), \"approve\", {\"request_id\": req[\"request_id\"]})\n    rows = conn.execute(\"SELECT user_id, action, outcome FROM audit ORDER BY rowid\").fetchall()\n    assert rows[-1][0] == \"u-101\" and rows[-1][1] == \"approve\" and rows[-1][2].startswith(\"refused\")\n\n\ndef test_token_text_never_reaches_the_audit(db):\n    conn = open_db(db)\n    tok = identity.issue(\"alice-7f3a\", ttl=-120)\n    with pytest.raises(identity.Unverified):\n        handle(conn, tok, \"list_bills\")\n    dump = \" \".join(str(v) for r in conn.execute(\"SELECT * FROM audit\") for v in r)\n    assert tok not in dump and tok.split(\".\")[2] not in dump\n\n\ndef test_check_reference_holds_and_starter_breaks():\n    from helper import protected_check\n    ref = protected_check.run(\"helper.protected\")\n    assert all(ok for _, ok, _ in ref) and len(ref) == 10\n    starter = {name: ok for name, ok, _ in protected_check.run(\"helper.protected_starter\")}\n    assert sum(starter.values()) == 3\n    assert starter[\"wrong-issuer\"] and starter[\"repeat-approval\"] and starter[\"restart\"]   # the mapping, decide() and the file hold\n",
+   "run": "uv run pytest -q tests/test_protected.py"
+  },
+  {
+   "lang": "markdown",
+   "title": "helper/HOSTING.md",
+   "src": "# Hosting notes: Bill-pay helper (protected)\n\nWhat the local simulation proves, and what only a hosted run can prove. Update this file after each hosted test.\n\n## Proved locally (helper/protected_check.py, 10 of 10)\n\n- A user cannot list, approve or deny what belongs to another user.\n- A user id in the request body changes nothing: the id comes from the token mapping.\n- An expired, forged or foreign token changes nothing: wrong issuer, wrong audience or bad signature.\n- An approval needs a sign-in from the last 5 minutes.\n- A second approval of one request pays nothing: one request, one payment.\n- The state survives a restart: a request made before the restart can be approved after it.\n\n## Not tested yet (needs the hosted run)\n\n| Behaviour | Why the simulation cannot show it | How to test it when hosted |\n|---|---|---|\n| Real provider keys | The test provider signs with HS256 and one local key. | Verify RS256 or ES256 tokens with the provider's JWKS keys. Rotate a key, and check that old tokens fail after the switch. |\n| Clock skew | One process, one clock. | Compare the instance clock with the provider. Keep the leeway at 30 s. |\n| Storage on the host | Cloud Run keeps files in memory, and they go when the instance stops. | Mount a volume or use Cloud SQL. Restart the service, then approve a request made before it. |\n| Two instances at once | One process writes the SQLite file. | Set max instances to 2, approve one request from both, and count the payments. |\n| Sign-out and revoked access | Test tokens live until they expire. | Remove a user from the identities table, and check that the next request fails. |\n| HTTPS and the token in transit | No network in the simulation. | Call the service over HTTPS only, and check that the logs never hold the token. |\n",
+   "run": "(update it after each hosted test)"
+  }
+ ],
+ "kotlin": "On the JVM, Quarkus does the token checks for you with `quarkus-oidc`. Set the issuer and the audience in `application.properties`, and Quarkus fetches the provider keys from its JWKS address:\n\n```properties\nquarkus.oidc.auth-server-url=https://id.example.com\nquarkus.oidc.token.audience=billpay-helper\nquarkus.oidc.token.lifespan-grace=30\n```\n\nThe mapping and the rules stay in your code:\n\n```kotlin\n@Path(\"/approve\")\nclass ApproveResource(private val jwt: JsonWebToken, private val users: IdentityRepo, private val pay: Payments) {\n    @POST\n    fun approve(body: Decision): Reply {\n        val userId = users.find(jwt.issuer, jwt.subject) ?: throw ForbiddenException()\n        if (!pay.owns(userId, body.requestId)) throw ForbiddenException(\"not your request\")\n        val authTime = jwt.getClaim<Long>(\"auth_time\") ?: 0\n        if (Instant.now().epochSecond - authTime > 300) throw ForbiddenException(\"sign in again\")\n        return pay.decide(body.requestId, userId, approve = true)\n    }\n}\n```\n\nThe user id comes from `jwt.issuer` and `jwt.subject`, never from `body`.",
+ "mistake": "The usual mistake: decode the token and trust it. A decoded token is only text that anybody can write. Do this instead:\n\n- Verify the algorithm, the signature, the issuer, the audience and the expiry, in that order, and fail closed.\n- Map (`iss`, `sub`) to your own user, and never read a user id from the request.\n- Check the owner of the object on every action, and ask for a fresh sign-in before money moves.",
+ "tie_in": "Your payments platform already works this way. A customer signs in with the bank's identity service. Each API call checks that the account belongs to the caller, and a large transfer asks for a second factor. Give the bill-pay helper the same three layers.",
+ "task": {
+  "title": "Close the seven gaps",
+  "steps": [
+   "Add `identity.py`, `protected.py`, `protected_starter.py`, `protected_check.py` and `HOSTING.md` from the Code section to `helper/`, and `test_protected.py` to `tests/`.",
+   "Run `uv run python -m helper.protected_check --impl helper.protected_starter`, and write down the cause of each FAIL line.",
+   "Copy the starter: `cp helper/protected_starter.py helper/protected_mine.py`.",
+   "In `handle()`, replace `read_claims()` with `identity.verify(token, now=now)`.",
+   "Map the user only with `identity.user_for(conn, claims)`. Delete the read of `user_id` from the body.",
+   "Before each action that names a bill or a request, check the owner with `owns()`. Use the same message for a missing object and for another user's object.",
+   "For an approval, call `identity.fresh(claims, now=now)`, and refuse a stale sign-in.",
+   "Run the check on your copy until it prints `10 of 10 cases hold`.",
+   "Run `uv run python -m helper.attacks` and `uv run python -m helper.drill`. Both must pass as before.",
+   "Add one line to `HOSTING.md` for a behaviour that you cannot test locally, with the test that proves it when you host."
+  ],
+  "done": "The check prints 10 of 10 for your copy, and the attack suite and the drill pass. HOSTING.md lists each untested behaviour with its hosted test."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate why a decoded token is not enough. Say where the user id of a request comes from, and what HOSTING.md is for.",
+  "answer": "Anybody can write the body of a token, so the app checks the algorithm, the signature, the issuer, the audience and the expiry before it reads a claim. Then it maps the issuer and the subject to its own user id with the identities table, and it never reads a user id from the request. Each action checks that this user owns the object, and an approval also needs a recent sign-in. HOSTING.md lists what the local simulation cannot prove, such as real key rotation and storage on the host, with the test that proves each one."
+ },
+ "recap": [
+  "A shared passcode is not a login: everyone who has it acts as one user.",
+  "A decoded token proves nothing. Verify the algorithm, signature, issuer, audience and expiry, and fail closed.",
+  "Map the pair (issuer, subject) to your own user. Never use an email, and never a user id from the request.",
+  "Check the owner on every action, and give the same answer for a missing object and for another user's object.",
+  "Ask for a fresh sign-in before money moves.",
+  "Keep the state where a restart cannot lose it, and list in HOSTING.md what only a hosted test can prove."
+ ],
+ "check": [
+  {
+   "q": "The starter passes the case `wrong-issuer`, but it checks no claim of the token. Why does that case hold?",
+   "options": [
+    "The identities table has no row for the foreign issuer, so the mapping refuses it",
+    "The signature check refuses tokens from other issuers",
+    "decide() refuses requests from other issuers",
+    "The test provider cannot sign for another issuer"
+   ],
+   "answer": 0,
+   "why": "The starter skips the token checks, but it still calls `user_for()`, and that finds no user for an unknown (issuer, subject) pair."
+  },
+  {
+   "q": "Bob is signed in. He sends an approval for Alice's request, and adds `\"user_id\": \"u-100\"` to the body. What does the reference do?",
+   "options": [
+    "It refuses with \"not your request\", because the user id comes from Bob's token",
+    "It pays, because the body names Alice's user",
+    "It refuses with \"bad signature\", because the body changed",
+    "It asks Bob to sign in again"
+   ],
+   "answer": 0,
+   "why": "The reference never reads a user id from the body. Bob's token maps to u-101, and u-101 does not own the request."
+  },
+  {
+   "q": "Alice signed in 20 minutes ago. Which of her requests does the reference refuse?",
+   "options": [
+    "Approve a payment",
+    "List her bills",
+    "Propose a payment",
+    "Deny a payment"
+   ],
+   "answer": 0,
+   "why": "Only `approve` needs a fresh sign-in in `RULES`. A sign-in older than 5 minutes can still read bills, propose and deny, but it cannot pay."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Three places to go further:\n\n- Real keys. Read [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725) section 3, then change `verify()` to check RS256 tokens with a public key. Keep the rule that the app, not the token, picks the algorithm.\n- The OWASP list for APIs. [API1:2023](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) is the object check of this lesson. Read API5:2023, function level authorization, and compare it with the `RULES` table.\n- Storage on the host. Read the [Cloud Run filesystem contract](https://cloud.google.com/run/docs/container-contract#filesystem), and choose a volume or Cloud SQL for the state. Then move a line of HOSTING.md from \"not tested\" to \"proved\"."
+ },
+ "sources": [
+  {
+   "title": "OpenID Connect Core 1.0, section 5.7: claim stability",
+   "url": "https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability",
+   "kind": "spec"
+  },
+  {
+   "title": "RFC 8725: JSON Web Token Best Current Practices",
+   "url": "https://www.rfc-editor.org/rfc/rfc8725",
+   "kind": "spec"
+  },
+  {
+   "title": "API1:2023 Broken Object Level Authorization (OWASP API Security Top 10)",
+   "url": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/",
+   "kind": "docs"
+  },
+  {
+   "title": "Container runtime contract: filesystem (Cloud Run docs)",
+   "url": "https://cloud.google.com/run/docs/container-contract#filesystem",
+   "kind": "docs"
+  },
+  {
+   "title": "SQLite over a network (SQLite docs)",
+   "url": "https://www.sqlite.org/useovernet.html",
+   "kind": "docs"
+  }
+ ],
+ "before": [
+  {
+   "id": "w13d3",
+   "idea": "The helper runs on Cloud Run behind one shared passcode, and every request acts as the demo user."
+  },
+  {
+   "id": "w13d8",
+   "idea": "A threat model maps each risk to a control in code, and an attack suite proves each control with a fooled model."
+  },
+  {
+   "id": "w13d10",
+   "idea": "The rollback drill stops new actions first, restores the last good revision and repeats the tests before it resumes."
+  }
+ ],
+ "iso": {
+  "intro": "The hosted helper moves from one shared passcode to verified sign-in. Step through the token checks, the user mapping, the rule for each action and the state that survives a restart.",
+  "learn": [
+   "Why a shared passcode is not a login",
+   "Which claims of a token the app checks, and in which order",
+   "Why the issuer and the subject name a user, not the email",
+   "How a rule per action stops a wrong-user approval",
+   "What only a hosted test can prove"
+  ],
+  "steps": [
+   {
+    "t": "One passcode, one user for everyone",
+    "sec": 0,
+    "b": "Two testers share the passcode, so both act as the demo user. Bob approves Alice's payment, and the owner check sees the right owner.",
+    "c": [
+     "warn",
+     "The trap",
+     "A shared passcode keeps strangers out. It cannot tell the people inside apart."
+    ]
+   },
+   {
+    "t": "Check every claim of the token",
+    "sec": 1,
+    "b": "The app checks the algorithm, the signature, the issuer, the audience and the expiry, in that order. A token that fails one check changes nothing.",
+    "c": [
+     "next",
+     "Rule",
+     "A decoded token is only text. Verify it before you read a claim."
+    ]
+   },
+   {
+    "t": "Map the issuer and the subject",
+    "sec": 2,
+    "b": "The pair of issuer and subject finds one row in the identities table. An unknown pair finds no row, and a user id in the request is never read.",
+    "c": [
+     "next",
+     "Rule",
+     "The user id comes from the token mapping, never from the request."
+    ]
+   },
+   {
+    "t": "Check each action",
+    "sec": 3,
+    "b": "Each action has a line in RULES: the object that the user must own, and whether it needs a fresh sign-in. Bob's approval and Alice's old session both fail.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A login says who you are. A rule for each action says what you can do."
+    ]
+   },
+   {
+    "t": "Keep the state, list the gaps",
+    "sec": 4,
+    "b": "The state file survives a restart, and a second approval pays nothing. HOSTING.md lists what only the hosted run can prove.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A list of untested behaviour is part of the result."
+    ]
+   }
+  ]
+ }
+}

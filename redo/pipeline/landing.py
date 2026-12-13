@@ -28,7 +28,7 @@ LIVE = {p.name for p in (WEB / "redo").iterdir() if (p / "index.html").exists()}
 STAGES = [
     ("Start", "#e2f2d7", (0, 1)), ("How models work", "#cde0f5", (2, 3, 4)), ("Retrieval", "#e6dbf4", (5, 6)),
     ("Evals and agents", "#fcd4ad", (7, 8, 9)), ("Ship it", "#fee7b8", (10, 11)), ("Capstone and career", "#dff0de", (12, 13, 14)),
-    ("Appendix", "#f6e6c9", (15,)),
+    ("Appendix", "#f6e6c9", (15,)), ("Optional", "#e9e4f2", (16,)),
 ]
 STAGE_OF = {w: (name, col) for name, col, ws in STAGES for w in ws}
 e = html.escape
@@ -102,7 +102,7 @@ if abs(_sum - hours) > 1:
     print(f"landing: WARNING the section times add up to {_sum:g} hours, the stat says {hours}")
 
 # lesson numbers: 1 to N in course order for the daily lessons, A1 to A7 for the appendix
-NUM = {lid: str(i + 1) for i, lid in enumerate(core_lids)} | {lid: f"A{i + 1}" for i, lid in enumerate(appx_lids)}
+NUM = {lid: str(i + 1) for i, lid in enumerate(core_lids)} | {lid: f'{w.get("letter", "A")}{i + 1}' for w in APPX for i, lid in enumerate(w["lessons"])}
 if core_lids != [l for l in C["order"] if l in set(core_lids)]:
     print("landing: WARNING the map order differs from the course order")
 
@@ -123,7 +123,7 @@ def week_rows():
                          f'<span class="li-min">{f"{MIN[lid]} min" if lid in LIVE else "coming soon"}</span></a></li>')
         mins = sum(MIN[l] for l in lids)
         rows.append(f'''<details class="wk" style="--stg:{col}" data-part="{"appendix" if appx else "core"}">
-  <summary><span class="wk-stage">{e(stage)}</span><span class="wk-t"><span class="wk-no">{"A" if appx else sec}</span>{e(w["title"])}</span>
+  <summary><span class="wk-stage">{e(stage)}</span><span class="wk-t"><span class="wk-no">{w.get("letter", "A") if appx else sec}</span>{e(w["title"])}</span>
     <span class="wk-n">{len(lids)} lesson{"" if len(lids) == 1 else "s"}</span><span class="wk-time">{hours_txt(mins)} · {days_txt(len(lids))}</span>
     <span class="wk-prog"><span class="wk-bar"><i></i></span><span class="wk-done">0 of {len(lids)} done</span></span>
     <svg class="wk-chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
@@ -135,7 +135,7 @@ def week_rows():
 n_sections, n_lessons = len(CORE), len(core_lids)
 # The progress panel: one entry per section, the daily sections first, then the appendix. wk = the section's row in the map.
 SECS = [{"n": str(i + 1), "t": w["title"], "l": w["lessons"], "a": 0, "wk": WEEKS.index(w)} for i, w in enumerate(CORE)] + \
-       [{"n": "A", "t": w["title"], "l": w["lessons"], "a": 1, "wk": WEEKS.index(w)} for w in APPX]
+       [{"n": w.get("letter", "A"), "t": w["title"], "l": w["lessons"], "a": 1, "wk": WEEKS.index(w), "lab": w.get("label", "Python appendix")} for w in APPX]
 CK = ('<svg class="pp__ck" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.4"/>'
       '<path d="m4.7 8.3 2.2 2.2 4.4-4.7" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 # the arrow after each count that is a link (the lessons go to the course map, the videos and the audio to their playlists)
@@ -243,8 +243,8 @@ PANEL_JS = r"""
       if (last && s.l.indexOf(last.lid) >= 0) here = i;
       a.firstChild.style.setProperty('--p', p + '%');
       a.classList.toggle('is-part', p > 0 && p < 100); a.classList.toggle('is-full', n > 0 && d === n);
-      a.setAttribute('aria-label', (s.a ? 'Python appendix' : 'Section ' + s.n) + ', ' + s.t + ': ' + d + ' of ' + n + ' lessons done');
-      a.title = (s.a ? 'Appendix' : 'Section ' + s.n) + ': ' + s.t + ' · ' + d + ' of ' + n + ' done';
+      a.setAttribute('aria-label', (s.a ? s.lab : 'Section ' + s.n) + ', ' + s.t + ': ' + d + ' of ' + n + ' lessons done');
+      a.title = (s.a ? s.lab : 'Section ' + s.n) + ': ' + s.t + ' · ' + d + ' of ' + n + ' done';
     });
     [].forEach.call(segs, function (a, i) {
       a.classList.toggle('is-here', i === here);
@@ -510,7 +510,7 @@ page = f"""<!doctype html>
 {(SITE / "origin-site.css").read_text()}</style>
 <script>{(SITE / "track.js").read_text()}</script>
 <script>window.AFZ_LESSONS = {js_data(LESSONS)};
-window.AFZ_SECTIONS = {js_data([dict(n=s["n"], t=s["t"], l=s["l"], a=s["a"]) for s in SECS])};
+window.AFZ_SECTIONS = {js_data([dict(n=s["n"], t=s["t"], l=s["l"], a=s["a"], lab=s.get("lab", "")) for s in SECS])};
 window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
 </head>
 <body>

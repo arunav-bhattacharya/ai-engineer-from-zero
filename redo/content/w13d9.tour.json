@@ -1,0 +1,114 @@
+{
+ "lesson": "w13d9",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w13d9.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "The helper runs on Cloud Run behind one shared passcode. Every request acts as one demo user."
+    },
+    {
+     "text": "Two testers, Alice and Bob, get the passcode. Both see the same bills."
+    },
+    {
+     "text": "Alice asks for a payment. Bob sends the approval, and the payment goes out."
+    },
+    {
+     "text": "The owner check passes, because both testers are the same user to the helper."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A shared passcode keeps strangers out. It cannot tell the people inside apart."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now each request carries an ID token. The first gate checks it before the helper reads a single claim."
+    },
+    {
+     "text": "It checks the algorithm and the signature. A token that somebody wrote by hand fails here."
+    },
+    {
+     "text": "Then it checks the issuer and the audience. A token from another provider, or for another app, fails here."
+    },
+    {
+     "text": "Last, it checks the expiry, with 30 seconds of leeway. An old token fails, and nothing changes.",
+     "say": "Last, it checks the expiry, with thirty seconds of leeway. An old token fails, and nothing changes."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A decoded token is only text. Verify it before you read a claim."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A valid token names a person. The helper still needs its own user id."
+    },
+    {
+     "text": "The pair of issuer and subject finds one row in the identities table. Alice maps to u-100.",
+     "say": "The pair of issuer and subject finds one row in the identities table. Alice maps to user one hundred."
+    },
+    {
+     "text": "An email can change, so the table never uses it. An unknown pair finds no row, and the request fails."
+    },
+    {
+     "text": "Bob puts Alice's user id in the request body. The helper never reads it, so it changes nothing."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The user id comes from the token mapping, never from the request."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Each action has one line in the rules table. The line names the object that the user must own."
+    },
+    {
+     "text": "Bob tries to approve Alice's request. He does not own it, so the answer is: not your request."
+    },
+    {
+     "text": "A request that does not exist gets the same answer. So nobody can probe for request ids."
+    },
+    {
+     "text": "Alice signed in 20 minutes ago. She can read her bills, but an approval asks her to sign in again.",
+     "say": "Alice signed in twenty minutes ago. She can read her bills, but an approval asks her to sign in again."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A login says who you are. A rule for each action says what you can do."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The requests live in a state file. A restart closes it and opens it again, and Alice's request is still there."
+    },
+    {
+     "text": "Alice approves, and one payment goes out. A second approval of the same request pays nothing."
+    },
+    {
+     "text": "Each refusal goes into the audit table, with the user and the reason, but never the token."
+    },
+    {
+     "text": "Some behaviour needs the real host, such as key rotation and storage. The hosting notes list each one with its test."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A list of untested behaviour is part of the result."
+   ]
+  }
+ ]
+}
