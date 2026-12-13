@@ -110,7 +110,7 @@ class RecapMixed(Scene):
         self.go(s, 0, FadeIn(rp), FadeIn(cl), FadeIn(pl), rt=0.6)
         fm = VGroup(T("Laszlo Bock:", 26, DIM), T("what you achieve, how you measure it, what you do", 26, GOLD)).arrange(DOWN, buff=0.15).shift(RIGHT * 3.0 + UP * 1.2)
         self.go(s, 1, FadeIn(fm), rt=0.5)
-        ex = VGroup(T("pass^3 on a 15 task eval, from 80% to 93%,", 28, INK), T("through a router rule and a citation repair", 28, INK), T("only numbers from your own runs", 24, GREEN)).arrange(DOWN, buff=0.2).shift(DOWN * 1.6)
+        ex = VGroup(T("pass^3 on a 23 task eval, from 87% to 91%,", 28, INK), T("through a router rule and a citation repair", 28, INK), T("only numbers from your own runs", 24, GREEN)).arrange(DOWN, buff=0.2).shift(DOWN * 1.6)
         self.go(s, 2, FadeIn(ex[:2]), rt=0.5)
         self.mid(s, 2, 0.65, FadeIn(ex[2]), rt=0.4)
         self.close(s)
