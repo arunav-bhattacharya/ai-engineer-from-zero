@@ -1,7 +1,7 @@
 """3Blue1Brown-style twin of "Where temperature went in 2026" (w02d2-knobs), Manim CE with LaTeX.
 Each scene waits for its narration lines by their start times in the timeline, and is padded to its exact length.
-Facts (as of October 2026): Claude 5.5 rejects temperature, top_p, top_k with a 400 (use effort); GPT-6 rejects temperature
-and top_p unless reasoning effort is none; the newest Gemini ignores sampling values (thinking level). anthropic SDK 2.x has no
+Facts (as of October 2026): API version 2026-10-21 rejects temperature, top_p, top_k with a 400; no setting replaces them (tone in the prompt; effort sets only how hard the model works); GPT-6 rejects temperature
+and top_p unless reasoning effort is none; the newest Gemini ignores sampling values (its thinking level is a separate setting). anthropic SDK 2.x has no
 temperature argument. April 2026: Cursor sent temperature to Claude Opus 4.7 on Amazon Bedrock, 400, fixed the same day.
 render: TIMELINE=.../w02d2-knobs.timeline.json manim -r 2560,1440 --fps 30 w02d2-knobs.manim.py TemperatureKnobs"""
 import json, os
@@ -131,12 +131,12 @@ class TemperatureKnobs(Scene):
 
         # 2 · The big three
         s = "three"; self.title(2, "The big three")
-        h = T("The vendors fixed sampling, and gave you a different dial", 30, INK).shift(UP * 2.4)
+        h = T("The vendors fixed sampling. On Claude, nothing takes its place", 30, INK).shift(UP * 2.4)
         self.go(s, 0, Write(h), rt=1.0)
         asof = T("As of October 2026", 24, DIM).next_to(h, DOWN, buff=0.2)
-        c1 = card("Claude 5.5", ["temperature, top_p, top_k: 400", "instead: effort"], GOLD, w=4.1, size=24)
+        c1 = card("Claude 5.5", ["temperature, top_p, top_k: 400", "no setting changes randomness"], GOLD, w=4.1, size=24)
         c2 = card("GPT-6", ["temperature, top_p: 400", "unless reasoning effort is none", "only some models allow none"], GREEN, w=4.1, size=24)
-        c3 = card("Newest Gemini", ["sampling values: ignored", "instead: a thinking level"], BLUE, w=4.1, size=24)
+        c3 = card("Newest Gemini", ["sampling values: ignored", "thinking level: a separate setting"], BLUE, w=4.1, size=24)
         cs = VGroup(c1, c2, c3).arrange(RIGHT, buff=0.25, aligned_edge=UP).shift(DOWN * 0.6)
         self.go(s, 1, FadeIn(asof), FadeIn(c1, shift=UP * 0.2), rt=0.7)
         self.go(s, 2, FadeIn(c2, shift=UP * 0.2), rt=0.7)
@@ -156,7 +156,7 @@ class TemperatureKnobs(Scene):
         self.mid(s, 0, 0.35, Write(n1), rt=0.8)
         self.mid(s, 0, 0.7, FadeIn(n2), Create(x), rt=0.6)
         ef = VGroup(*[node(l, GREEN, w=1.6, h=0.6, size=22) for l in ["low", "medium", "high", "max"]]).arrange(RIGHT, buff=0.2)
-        eff = VGroup(T("Effort:", 28, GREEN), ef).arrange(RIGHT, buff=0.3).shift(DOWN * 1.6)
+        eff = VGroup(T("Effort, how hard it works:", 28, GREEN), ef).arrange(RIGHT, buff=0.3).shift(DOWN * 1.6)
         self.go(s, 1, FadeIn(eff, shift=UP * 0.2), rt=0.7)
         note = T("Anthropic: temperature 0 never guaranteed identical outputs", 28, GOLD).to_edge(DOWN, buff=0.45)
         self.go(s, 2, Write(note), rt=1.0)
@@ -216,7 +216,7 @@ class TemperatureKnobs(Scene):
         l1 = Arrow(rq.get_right(), lo.get_left(), buff=0.1, color=DIM, stroke_width=3)
         l2 = Arrow(rq.get_right(), ho.get_left(), buff=0.1, color=DIM, stroke_width=3)
         t1 = T("sampling dials", 22, GREEN).next_to(lo, RIGHT, buff=0.2)
-        t2 = T("the prompt and effort", 22, VIOLET).next_to(ho, RIGHT, buff=0.2)
+        t2 = T("the tone in the prompt", 22, VIOLET).next_to(ho, RIGHT, buff=0.2)
         self.go(s, 2, FadeIn(rq), FadeIn(lo), GrowArrow(l1), FadeIn(t1), rt=0.8)
         self.go(s, 3, FadeIn(ho), GrowArrow(l2), FadeIn(t2), rt=0.7)
         pf = T("a dial in the SDK is no proof the model accepts it", 28, GOLD).to_edge(DOWN, buff=0.45)

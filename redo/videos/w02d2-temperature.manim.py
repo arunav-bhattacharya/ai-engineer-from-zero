@@ -236,7 +236,7 @@ class TemperatureByHand(Scene):
         err = T("400 error: temperature rejected", 28, RED).next_to(hosted, DOWN, buff=0.25).align_to(hosted, LEFT)
         self.go(s, 3, a2.animate.set_color(RED), Write(err))
         ok = T("all the dials work", 28, GREEN).next_to(local, RIGHT, buff=0.3)
-        eff = T("hosted: steer with the prompt and effort", 28, GREEN).to_edge(DOWN, buff=0.4)
+        eff = T("hosted: the tone goes in the prompt", 28, GREEN).to_edge(DOWN, buff=0.4)
         self.go(s, 4, a1.animate.set_color(GREEN), FadeIn(ok), FadeIn(eff))
         self.close(s)
 

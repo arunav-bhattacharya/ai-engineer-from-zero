@@ -53,15 +53,15 @@
       var ents = D.App({ x: T3.app.x, y: T3.app.y }) + fade(D.Model({ x: T3.cl.x, y: T3.cl.y, highlight: on(1) && !on(2) }), inA(lt, L[1])) +
         fade(D.Model({ x: T3.gpt.x, y: T3.gpt.y, highlight: on(2) && !on(3) }), inA(lt, L[2])) + fade(D.Model({ x: T3.gem.x, y: T3.gem.y, highlight: on(3) }), inA(lt, L[3]));
       var over = name(T3.app, 'Your client', 'server') + fade(name(T3.cl, 'Claude 5.5', 'zap'), inA(lt, L[1])) + fade(name(T3.gpt, 'GPT-6', 'zap'), inA(lt, L[2])) + fade(name(T3.gem, 'Newest Gemini', 'zap'), inA(lt, L[3]));
-      over += rail('The vendors fixed sampling, and gave you a different dial', 'ink', inA(lt, L[0] + .4));
+      over += rail('The vendors fixed sampling. On Claude, nothing takes its place', 'ink', inA(lt, L[0] + .4));
       over += rail('As of October 2026', 'plain', inA(lt, L[1]), 1);
       over += pill(-250, -120, 'temperature, top_p, top_k: 400', 'danger', inA(lt, L[1] + 3), 'x');
-      over += pill(-250, 30, 'instead: effort', 'mint', inA(lt, L[1] + 7));
+      over += pill(-250, 30, 'no setting changes randomness', 'mint', inA(lt, L[1] + 7));
       over += pill(240, -120, 'temperature, top_p: 400', 'danger', inA(lt, L[2] + 2), 'x');
       over += pill(240, -86, 'unless reasoning effort is none', 'sand', inA(lt, L[2] + 3.6));
       over += pill(240, -52, 'only some models allow none', 'plain', inA(lt, L[2] + 6));
       over += pill(240, 150, 'sampling values: ignored', 'sand', inA(lt, L[3] + 1.6));
-      over += pill(240, 184, 'instead: a thinking level', 'mint', inA(lt, L[3] + 3.4));
+      over += pill(240, 184, 'thinking level: a separate setting', 'mint', inA(lt, L[3] + 3.4));
       var pk = (on(1) ? bounce(a.pts, lt, L[1] + 2) : '') + (on(2) ? bounce(b.pts, lt, L[2] + 1) : '') + (on(3) ? ride(c.pts, lt, L[3] + .6, 1, 'req') : '');
       return { links: (on(1) ? a.svg : '') + (on(2) ? b.svg : '') + (on(3) ? c.svg : ''), ents: ents, packets: pk, over: over };
     },
@@ -71,7 +71,7 @@
       var a = D.Connect(Sd.app, Sd.gate, {}), b = D.Connect(Sd.gate, Sd.llm, { variant: on(1) ? 'solid' : 'dashed' }), c = D.Connect(Sd.dial, Sd.llm, {});
       var ents = D.App({ x: Sd.app.x, y: Sd.app.y }) + D.Gate({ x: Sd.gate.x, y: Sd.gate.y, state: on(1) ? 'open' : 'closed', highlight: on(0) && !on(1) }) + D.Model({ x: Sd.llm.x, y: Sd.llm.y }) +
         fade(D.Gauge({ x: Sd.dial.x, y: Sd.dial.y, value: .25 + .6 * cl((lt - L[1] - 1) / 3), highlight: on(1) && !on(2) }), inA(lt, L[1]));
-      var over = name(Sd.app, 'Old code', 'server') + P({ x: Sd.gate.x, y: Sd.gate.y - 50, text: 'anthropic Python SDK 2.x' }) + name(Sd.llm, 'Claude', 'zap') + fade(P({ x: Sd.dial.x, y: Sd.dial.y - 50, text: 'Effort: low up to max', icon: 'chart', tone: 'mint' }), inA(lt, L[1]));
+      var over = name(Sd.app, 'Old code', 'server') + P({ x: Sd.gate.x, y: Sd.gate.y - 50, text: 'anthropic Python SDK 2.x' }) + name(Sd.llm, 'Claude', 'zap') + fade(P({ x: Sd.dial.x, y: Sd.dial.y - 50, text: 'Effort: how hard it works', icon: 'chart', tone: 'mint' }), inA(lt, L[1]));
       over += rail('No temperature argument at all', 'ink', inA(lt, L[0] + 2));
       over += pill(-200, 140, 'fails before it sends anything', 'danger', inA(lt, L[0] + 5), 'x');
       over += pill(200, 120, 'Anthropic: temperature 0 never', 'sand', inA(lt, L[2] + 1.6));
@@ -119,7 +119,7 @@
       var over = name(A.app, per ? 'A request per provider' : 'One shared client', 'server', per ? 'mint' : 'plain') + name(A.local, 'Ollama, local', 'zap') + P({ x: A.hosted.x, y: A.hosted.y - 44, text: 'Hosted model', icon: 'zap' });
       over += pill(-252, -70, per ? 'temperature: only where accepted' : 'temperature, even as a default', per ? 'mint' : 'danger', inA(lt, L[0] + 1.4));
       over += pill(80, 140, per ? 'sampling dials: local only' : 'works for months', 'mint', inA(lt, L[1] + .3));
-      over += pill(80, -160, per ? 'the prompt and effort' : 'an upgrade: every call a 400', per ? 'mint' : 'danger', inA(lt, L[1] + 2.4));
+      over += pill(80, -160, per ? 'the tone in the prompt' : 'an upgrade: every call a 400', per ? 'mint' : 'danger', inA(lt, L[1] + 2.4));
       over += pill(-200, 170, 'a dial in the SDK is no proof the model accepts it', 'sand', inA(lt, L[3] + 3.6));
       var pk = loop(a.pts, lt, L[0] + 1, 99, 1.2, 'req') + (per ? loop(b.pts, lt, L[2] + 1, 99, 1.2, 'req') : (on(1) ? bounce(b.pts, lt, L[1] + 2.6) : ''));
       return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };
