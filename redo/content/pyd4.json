@@ -6,10 +6,10 @@
  "guess": {
   "q": "In the course repo, you run `uv add httpx`. Where does httpx go?",
   "options": [
-   "Into the system Python of macOS, for every project",
+   "Into the system Python of macOS, so every project can import it",
    "Into a shared cache only, like `~/.m2`, and nowhere else",
-   "Into your home folder, for your user",
-   "Into the `.venv` of this project, with the version in `pyproject.toml` and `uv.lock`"
+   "Into your home folder, so every project of yours can use it",
+   "Into the `.venv` of this project, recorded in `pyproject.toml`"
   ],
   "answer": 3,
   "why": "uv installs into the virtual environment of the project. It writes the dependency to `pyproject.toml`, and the exact version to `uv.lock`. Other projects stay as they were."
@@ -308,10 +308,10 @@
   {
    "q": "A teammate clones your repo, and `uv run python app.py` gives `ModuleNotFoundError: No module named 'httpx'`. On your machine, httpx works. What is the most likely cause?",
    "options": [
-    "They must activate the virtual environment first",
-    "You installed it with pip, so `pyproject.toml` and `uv.lock` do not list it",
-    "httpx does not support their Mac",
-    "They ran a different build of Python 3.13"
+    "They must activate the virtual environment before `uv run`",
+    "You installed it with pip, so `uv.lock` does not list it",
+    "httpx does not support their Mac or their chip",
+    "They ran a different build of Python 3.13 than you"
    ],
    "answer": 1,
    "why": "Only `uv add` records a dependency. A library that you install another way exists on one machine only."
@@ -319,10 +319,10 @@
   {
    "q": "When a test imports `report.py`, the module prints a table and calls an API. What do you change in `report.py`?",
    "options": [
-    "Rename it to `test_report.py`",
-    "Move the print and the API call under `if __name__ == \"__main__\":`",
-    "Import it inside the test function",
-    "Add an empty `__init__.py`"
+    "Rename it to `test_report.py`, so pytest skips it",
+    "Put the script part under `if __name__ == \"__main__\":`",
+    "Import it inside the test function, not at the top of the file",
+    "Add an empty `__init__.py` next to `report.py`"
    ],
    "answer": 1,
    "why": "Top-level code runs on import. The guard keeps the script part out of every import."
