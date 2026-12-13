@@ -20,7 +20,7 @@
   var above = function (o, text, tone, dy) { return P({ x: o.x, y: o.y - (dy || 60), text: text, tone: tone || 'plain' }); };
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-390, -226, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var FLAT = {};
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
@@ -141,10 +141,10 @@
       var ents = D.Form({ x: Q.scope.x, y: Q.scope.y, title: 'SCOPE.md', rows: [{ label: 'jobs' }, { label: 'targets' }, { label: 'guardrails' }], highlight: lt < L[1] }) +
         D.Table({ x: Q.gap.x, y: Q.gap.y, rows: 4, cols: 2, status: lt >= L[2] ? ['ok', 'bad', null, null] : (lt >= L[1] ? ['ok', null, null, null] : null) }) +
         fade(D.Gate({ x: Q.safe.x, y: Q.safe.y, state: 'open', highlight: lt >= L[1] && lt < L[2] }), inA(lt, L[1])) +
-        fade(D.Gauge({ x: Q.pol.x, y: Q.pol.y, value: .25, highlight: lt >= L[2] && lt < L[3] }), inA(lt, L[2])) +
+        fade(D.Gauge({ x: Q.pol.x, y: Q.pol.y, value: 6 / 9, highlight: lt >= L[2] && lt < L[3] }), inA(lt, L[2])) +
         fade(D.Form({ x: Q.next.x, y: Q.next.y, title: 'Next', rows: [{ label: 'fix 1' }, { label: 'fix 2' }, { label: 'fix 3' }], highlight: lt >= L[3] }), inA(lt, L[3]));
       var over = name(Q.scope, 'SCOPE.md: targets') + name(Q.gap, 'Now and next') +
-        fade(above(Q.safe, 'Payment safety: met', 'mint', 74), inA(lt, L[1] + .3)) + fade(name(Q.pol, 'Policy: 1 of 4, target 90%', null, 'danger'), inA(lt, L[2] + .3)) +
+        fade(above(Q.safe, 'Payment safety: met', 'mint', 74), inA(lt, L[1] + .3)) + fade(name(Q.pol, 'Policy: 6 of 9, target 90%', null, 'danger'), inA(lt, L[2] + .3)) +
         fade(name(Q.next, 'At most three fixes', null, 'sand'), inA(lt, L[3] + .3));
       over += note('Every gap: a known cause', 'mint', inA(lt, L[2] + 3.6), 0);
       over += note('Each fix: the number it moves', 'violet', inA(lt, L[3] + 2), 1);
