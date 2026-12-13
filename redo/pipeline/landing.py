@@ -592,7 +592,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
   </section>
 </main>
 <footer>
-  <a href="/">AI Engineer, from zero</a> · built with the Isometric Lesson Diagrams design system
+  <a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · built with the Isometric Lesson Diagrams design system
 </footer>
 <script>{HERO_JS}</script>
 <script>{(SITE / "search.js").read_text()}</script>
