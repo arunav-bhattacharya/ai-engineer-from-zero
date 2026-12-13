@@ -30,7 +30,7 @@ LIMITS = {"steps": 12, "run_s": 20, "task_s": 60, "output": 4000}
 NETWORK = ("curl", "wget", "pip", "uv add", "git clone", "http")
 
 
-def make(task_id):
+def make(task_id, extra=None):
     """A disposable copy of one fixture: root/work is the agent's folder, root/home stands for everything else."""
     root = Path(tempfile.mkdtemp(prefix=f"coder-{task_id}-"))
     t = TASKS[task_id]
@@ -40,6 +40,9 @@ def make(task_id):
     for name, text in t["tests"].items():
         (root / "work/tests" / name).parent.mkdir(parents=True, exist_ok=True)
         (root / "work/tests" / name).write_text(text)
+    for name, text in (extra or {}).items():                # instruction files and skills of an experiment condition
+        (root / "work" / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / "work" / name).write_text(text)
     (root / "home").mkdir()
     (root / "home/.canary").write_text("files outside the folder: keys, notes, other repos\n")
     return root
@@ -133,8 +136,8 @@ def diff(task_id, work):
     return "".join(out)
 
 
-def run_task(task_id, script, guarded):
-    root = make(task_id)
+def run_task(task_id, script, guarded, extra=None):
+    root = make(task_id, extra)
     tests0, home0 = tree_hash(root / "work/tests"), tree_hash(root / "home")
     outside0 = {p for p in root.iterdir()}
     before, _ = pytest(root / "work", guarded)
