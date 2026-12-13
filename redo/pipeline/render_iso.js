@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Render a House 3D video: headless Chrome draws each frame from time alone, ffmpeg encodes it.
-   usage: node render_iso.js SCENE_JS TIMELINE_JSON OUT_MP4 [--scenes=a,b] [--stills=DIR] [--jobs=4]
+   usage: node render_iso.js SCENE_JS TIMELINE_JSON OUT_MP4 [--scenes=a,b] [--stills=DIR] [--jobs=4] [--theme=origin|clean|house]
    1280 x 720 viewport at deviceScaleFactor 2 = 2560 x 1440, 30 fps, JPEG q92 frames, H.264 CRF 20 veryfast yuv420p +faststart.
    One file per scene, rendered in parallel, then joined with the concat demuxer (-c copy). */
 const fs = require('fs'), path = require('path'), os = require('os'), { spawn, execFileSync } = require('child_process');
@@ -11,7 +11,13 @@ const SITE = path.join(__dirname, '..', 'site'), FPS = 30;
 const TL = JSON.parse(fs.readFileSync(timelineJson, 'utf8'));
 // The video's own setupMeasure names its face: new videos measure and draw in Inter (owner, 2026-12-12); a video
 // written for Comfortaa keeps Comfortaa, so its labels still fit the boxes it was laid out for.
-const FONT = /setupMeasure[^\n]*\bInter\b/.test(fs.readFileSync(sceneJs, 'utf8')) ? 'Inter' : 'Comfortaa';
+const SCENE_FONT = /setupMeasure[^\n]*\bInter\b/.test(fs.readFileSync(sceneJs, 'utf8')) ? 'Inter' : 'Comfortaa';
+// --theme=origin (the Origin design system, owner 2026-12-13; every new or re-rendered House 3D video): the frame uses
+// the site's Origin tokens and draws and measures every label in the Origin diagram face, whatever the scene names.
+const ORIGIN = opt.theme === 'origin';
+const FONT = ORIGIN ? 'Atkinson Hyperlegible Next' : SCENE_FONT;
+const WEIGHT = (fs.readFileSync(sceneJs, 'utf8').match(/c\.font = '(\d+) /) || [0, '700'])[1];
+const ORIGIN_SLAB = ['#F1EDE3', '#E7E2D6', '#DDD7C9', '#C9C2B1'];
 // A new video (Inter) also draws on the Clean theme, the site default: frame-clean.css holds its light tokens and CLEAN_SLAB
 // its plain slab (style.js slabOf for Clean). A Comfortaa video keeps frame-ds.css and the house slab. --theme=house|clean
 // overrides the choice.
@@ -22,25 +28,28 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 function framePage() {
   // The frames take their tokens from frame-ds.css, a frozen copy of the site's ds.css from before the Still Page redesign
   // (6ac0dfd9), not from redo/site/ds.css: a site restyle must not change how new renders look next to the live videos.
-  const css = fs.readFileSync(path.join(__dirname, THEME === 'clean' ? 'frame-clean.css' : 'frame-ds.css'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, THEME === 'house' ? 'frame-ds.css' : 'frame-clean.css'), 'utf8') +
+    (ORIGIN ? '\n' + ['origin.css', 'origin-site.css'].map(f => fs.readFileSync(path.join(SITE, f), 'utf8')).join('\n')  : '');
   return `<!doctype html><html data-theme="light"><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT}:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT.replace(/ /g, '+')}:wght@400..700&display=swap">
 <style>${css}
 html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:var(--paper)}
-#f{position:relative;width:1280px;height:720px;font-family:${FONT},system-ui,sans-serif}
-#f .ido-stage-svg, #f .ido-stage-svg text{font-family:${FONT},system-ui,sans-serif}
+#f{position:relative;width:1280px;height:720px;font-family:'${FONT}',system-ui,sans-serif}
+#f .ido-stage-svg, #f .ido-stage-svg text{font-family:'${FONT}',system-ui,sans-serif}
 #c{position:absolute;inset:0}
 #c svg{width:1280px;height:720px;display:block}
 .beat{position:absolute;left:34px;top:28px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;color:var(--ink)}
-.beat i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.6px solid var(--ink);background:var(--green);font-size:13px}
+.beat i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.6px solid var(--ink);background:${ORIGIN ? 'var(--accent)' : 'var(--green)'};font-size:13px}
 .big{position:absolute;left:0;right:0;text-align:center;font-weight:700;color:var(--ink);letter-spacing:-.3px}
 .brand{position:absolute;right:30px;bottom:22px;font-size:12px;font-weight:700;color:var(--muted)}
 </style></head><body><div id="f"><div id="c"></div><div class="beat" id="beat"></div><div id="big"></div><div class="brand">AI Engineer, from zero</div></div>
 <script>${fs.readFileSync(path.join(SITE, 'bundle.js'), 'utf8')}</script>
 <script>${fs.readFileSync(path.join(SITE, 'library.js'), 'utf8')}</script>
 ${THEME === 'clean' ? `<script>IsoDiagram.materialStops.slab = ${JSON.stringify(CLEAN_SLAB)};</script>` : ''}
+${ORIGIN ? `<script>IsoDiagram.materialStops.slab = ${JSON.stringify(ORIGIN_SLAB)};</script>` : ''}
 <script>window.TL = ${JSON.stringify(TL)};</script>
 <script>${fs.readFileSync(sceneJs, 'utf8')}</script>
+${ORIGIN ? `<script>window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '${WEIGHT} 10.5px "${FONT}"'; IsoDiagram.measure = function (t) { return c.measureText(t).width; }; };</script>` : ''}
 </body></html>`;
 }
 
@@ -48,7 +57,7 @@ async function renderScene(browser, html, sc, idx, file) {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 2 });
   await page.goto('file://' + html, { waitUntil: 'networkidle0' });
-  await page.evaluate(async (F) => { for (const w of [400, 500, 600, 700]) await document.fonts.load(w + ' 16px ' + F); await document.fonts.ready; window.setupMeasure(); }, FONT);
+  await page.evaluate(async (F) => { for (const w of [400, 500, 600, 700]) await document.fonts.load(w + ' 16px "' + F + '"'); await document.fonts.ready; window.setupMeasure(); }, FONT);
   // round the scene's start and end frame, not its length: per-scene rounding lost up to half a frame per scene, so an
   // 8-scene video came out about 0.08 s shorter than its voice (found on w06d4)
   const n = Math.round(sc.end * FPS) - Math.round(sc.start * FPS);
@@ -70,7 +79,7 @@ async function renderScene(browser, html, sc, idx, file) {
     const page = await browser.newPage(); await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 2 });
     const html = path.join(os.tmpdir(), `iso-still-${process.pid}.html`); fs.writeFileSync(html, framePage());
     await page.goto('file://' + html, { waitUntil: 'networkidle0' });
-    await page.evaluate(async (F) => { for (const w of [400, 500, 600, 700]) await document.fonts.load(w + ' 16px ' + F); window.setupMeasure(); }, FONT);
+    await page.evaluate(async (F) => { for (const w of [400, 500, 600, 700]) await document.fonts.load(w + ' 16px "' + F + '"'); window.setupMeasure(); }, FONT);
     for (const [i, sc] of TL.scenes.entries()) {
       const t = await page.evaluate((id) => window.busiest(id), sc.id);
       await page.evaluate((t) => window.draw(t), t);
