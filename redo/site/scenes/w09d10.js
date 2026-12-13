@@ -177,7 +177,7 @@
       dc: D.Connect(J.dbx, J.checks, { id: 'dc', variant: v('dc') }),
       cc: D.Connect(J.checks, J.card, { id: 'cc', variant: v('cc') }),
       jc: D.Connect(J.judge, J.card, { id: 'jc', variant: v('jc') }),
-      nj: D.Connect(J.notes, J.judge, { id: 'nj', variant: v('nj') })
+      nj: D.Connect(J.notes, J.judge, { id: 'nj', variant: v('nj'), g2: 16 })   // clear of the right pan, which hangs past the outline
     };
     var rows = [{ label: 'route', mark: 'ok' }, { label: 'tools', mark: 'ok' }, { label: 'end', mark: at(1) ? 'ok' : null }];
     var card = [{ label: 'paths', mark: at(3) ? 'ok' : null }, { label: 'end', mark: at(3) ? 'ok' : null }, { label: 'words', mark: at(3) ? 'ok' : null }];
