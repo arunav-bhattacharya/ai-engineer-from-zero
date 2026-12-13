@@ -104,7 +104,7 @@
       if (leak) ents += D.Docs({ x: OLD.x, y: OLD.y, count: 3 });
       over += name(EX, 'The same exam, every year');
       over += rail('An exam that never changes', 'ink', inA(lt, L[0] + .3));
-      if (top) [0, 1, 2].forEach(function (i) { over += pill(ST[i].x, ST[i].y - 32, 'top marks', 'mint', inA(lt, f(1, .1) + .25 * i)); });
+      if (top) [0, 1, 2].forEach(function (i) { over += pill(ST[i].x, ST[i].y - 44, 'top marks', 'mint', inA(lt, f(1, .1) + .25 * i)); });
       over += col(1, 'cannot tell the best apart', 'sand', inA(lt, f(1, .6)));
       if (leak) over += name(OLD, 'Old papers leak', null, 'danger');
       over += col(2, 'a top mark: memory, or skill?', 'danger', inA(lt, f(2, .6)));
