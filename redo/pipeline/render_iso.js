@@ -12,12 +12,17 @@ const TL = JSON.parse(fs.readFileSync(timelineJson, 'utf8'));
 // The video's own setupMeasure names its face: new videos measure and draw in Inter (owner, 2026-12-12); a video
 // written for Comfortaa keeps Comfortaa, so its labels still fit the boxes it was laid out for.
 const FONT = /setupMeasure[^\n]*\bInter\b/.test(fs.readFileSync(sceneJs, 'utf8')) ? 'Inter' : 'Comfortaa';
+// A new video (Inter) also draws on the Clean theme, the site default: frame-clean.css holds its light tokens and CLEAN_SLAB
+// its plain slab (style.js slabOf for Clean). A Comfortaa video keeps frame-ds.css and the house slab. --theme=house|clean
+// overrides the choice.
+const THEME = opt.theme || (FONT === 'Inter' ? 'clean' : 'house');
+const CLEAN_SLAB = ['#eff1f3', '#e8e8e8', '#e4e3e1', '#dcd8d4'];
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 function framePage() {
   // The frames take their tokens from frame-ds.css, a frozen copy of the site's ds.css from before the Still Page redesign
   // (6ac0dfd9), not from redo/site/ds.css: a site restyle must not change how new renders look next to the live videos.
-  const css = fs.readFileSync(path.join(__dirname, 'frame-ds.css'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, THEME === 'clean' ? 'frame-clean.css' : 'frame-ds.css'), 'utf8');
   return `<!doctype html><html data-theme="light"><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT}:wght@400..700&display=swap">
 <style>${css}
@@ -33,6 +38,7 @@ html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:var(--pa
 </style></head><body><div id="f"><div id="c"></div><div class="beat" id="beat"></div><div id="big"></div><div class="brand">AI Engineer, from zero</div></div>
 <script>${fs.readFileSync(path.join(SITE, 'bundle.js'), 'utf8')}</script>
 <script>${fs.readFileSync(path.join(SITE, 'library.js'), 'utf8')}</script>
+${THEME === 'clean' ? `<script>IsoDiagram.materialStops.slab = ${JSON.stringify(CLEAN_SLAB)};</script>` : ''}
 <script>window.TL = ${JSON.stringify(TL)};</script>
 <script>${fs.readFileSync(sceneJs, 'utf8')}</script>
 </body></html>`;
