@@ -232,10 +232,10 @@
   {
    "q": "Mistral 7B uses a window of 4,096 tokens in all 32 layers. In theory, how far back can information reach at the last layer?",
    "options": [
-    "4,096 tokens",
+    "Only 4,096 tokens, one window",
     "About 131,000 tokens",
-    "32 tokens",
-    "Without limit"
+    "About 32 tokens, one per layer",
+    "Without any limit in theory"
    ],
    "answer": 1,
    "why": "Each layer reaches back one window, and the layers stack: 4,096 × 32 = 131,072 tokens. In practice, detail fades over many hops."
@@ -244,9 +244,9 @@
    "q": "Gemma 3 has 5 local layers for each global layer. Which layers grow their KV cache with the context length?",
    "options": [
     "Only the global layers",
-    "Only the local layers",
-    "All layers equally",
-    "No layers"
+    "Only the local, windowed layers",
+    "All layers equally, local and global",
+    "No layers, since the cache is fixed"
    ],
    "answer": 0,
    "why": "A local layer keeps only its window of 1,024 tokens. A global layer keeps every token."
@@ -254,9 +254,9 @@
   {
    "q": "A chat server keeps only the last 1,024 tokens in its cache, and the quality collapses in a long chat. What does StreamingLLM add?",
    "options": [
-    "A larger window",
-    "A new training run",
-    "A second model",
+    "A larger window, so that more of the recent tokens stay in the cache",
+    "A short fine-tune on long chats, so the model works with a small cache",
+    "A second, smaller model that summarizes the tokens that leave the cache",
     "The keys and values of the first 4 tokens, kept as attention sinks"
    ],
    "answer": 3,
