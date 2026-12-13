@@ -301,10 +301,10 @@
   {
    "q": "Your team embeds each 40-page card agreement as one vector. Questions about the late-payment clause rarely find the right agreement. Why?",
    "options": [
-    "One vector averages every topic in the document, so it matches a narrow question weakly",
-    "Embedding models cannot read legal text",
-    "The vectors are too short to hold 40 pages",
-    "The agreement needs a higher temperature"
+    "One vector blends all topics, so a narrow question matches weakly",
+    "Embedding models cannot read the legal terms in contracts",
+    "The vector is too short to hold all 40 pages of text",
+    "Legal text needs its own embedding model, or nothing matches at all"
    ],
    "answer": 0,
    "why": "A single vector stands for every topic in the agreement, so it matches none of them sharply."
@@ -312,10 +312,10 @@
   {
    "q": "A chunk says only: \"It is waived once every 12 months.\" Which change helps retrieval most?",
    "options": [
-    "Make the chunk even smaller",
-    "Remove the numbers from it",
+    "Make the chunk even smaller, so it is precise",
+    "Remove the numbers, so the vector stays clean",
     "Put its doc title and heading in front of it",
-    "Raise top-k to 20"
+    "Raise top-k to 20, so the chunk gets in"
    ],
    "answer": 2,
    "why": "A header such as \"Late fees > Courtesy waiver\" tells the embedding, and the model, what \"it\" is."
