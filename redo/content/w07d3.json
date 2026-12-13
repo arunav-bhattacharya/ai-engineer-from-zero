@@ -6,10 +6,10 @@
  "guess": {
   "q": "You run 200 cases and 6 fail, so the failure rate is 3%. Your target is under 5% failures. Did you show it?",
   "options": [
-   "Yes, because 3% is below 5%",
-   "No, because with 200 cases the true rate can be as high as about 5.4%",
-   "Yes, if you run it twice",
-   "No, because you need at least 10,000 cases for any claim"
+   "Yes, because 3% is below 5% by a clear margin",
+   "No, because with 200 cases the true rate can reach about 5.4%",
+   "Yes, if a second run of 200 cases also shows 3%",
+   "No, because you need at least 10,000 cases before any claim holds"
   ],
   "answer": 1,
   "why": "With 200 samples, a 3% observed rate has a 95% interval of about 0.6% to 5.4%. That range crosses 5%, so the data cannot prove the claim yet."
@@ -310,10 +310,10 @@
   {
    "q": "A case expects `$5000`, but the doc says `$5,000`, and the bot quotes the doc exactly. What happens, and what fixes it?",
    "options": [
-    "The case passes, because the numbers match",
-    "The bot is wrong and must be fixed",
-    "The case fails a right answer, so write the fact as `$5,000|$5000`",
-    "The judge sorts it out later"
+    "The case passes, because the numbers are the same",
+    "The bot is wrong, because it must match the format of the case",
+    "The case fails a right answer, so accept `$5,000|$5000`",
+    "The judge fixes it later, because it reads meaning"
    ],
    "answer": 2,
    "why": "A wrong expected fact fails a right answer. Copy the form in the doc, and add known variants."
@@ -332,10 +332,10 @@
   {
    "q": "Your main set passes 95%, but the holdout set passes 70%. What is the most likely cause?",
    "options": [
-    "Your fixes fit the cases that you studied, not the problem in general",
-    "The holdout set is too small to matter",
-    "The model got worse overnight",
-    "The holdout cases are all wrong"
+    "Your fixes fit the cases you studied, not the problem",
+    "The holdout set is too small for its score to mean much",
+    "The model got worse overnight, after a provider update",
+    "The holdout cases have wrong expected facts in them"
    ],
    "answer": 0,
    "why": "A big gap between the two sets is the classic sign of a prompt tuned to the cases that you looked at."
