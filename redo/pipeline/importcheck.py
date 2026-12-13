@@ -19,7 +19,8 @@ _listed = {l for w in weeks for l in w["lessons"]}
 for _lid in sorted(set(CF["lessons"]) - _listed, key=lambda l: CF["lessons"][l].get("k", 0)):
     next(w for w in weeks if w["week"] == CF["lessons"][_lid]["week"])["lessons"].append(_lid)
 # The Python appendix comes first for a learner who needs it, but no core lesson depends on it.
-ORDER = [l for w in weeks if w.get("phase") != "appendix" for l in w["lessons"]]
+ORDER = ([l for w in weeks if w.get("phase") != "appendix" for l in w["lessons"]]
+         + [l for w in weeks if w.get("phase") == "appendix" and w.get("letter", "A") != "A" for l in w["lessons"]])   # optional extras last
 LOCAL = {p.name for p in LABS.iterdir() if p.is_dir() and not p.name.startswith(".")} | {
     p.stem for p in LABS.glob("*.py")}
 STARTER = {(l.split() + [""])[-1] if len(l.split()) > 1 else l.strip()

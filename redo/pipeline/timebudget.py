@@ -59,7 +59,8 @@ def total(ws):
 
 def readme_counts():
     core_n = sum(len(w["lessons"]) for w in CORE)
-    return (f"{core_n} lessons in {len(CORE)} sections, plus a Python appendix ({sum(len(w['lessons']) for w in APPX)} lessons)")
+    extra = [f"{w.get('label', 'a Python appendix').lower() if w.get('letter', 'A') != 'A' else 'a Python appendix'} ({len(w['lessons'])} lessons)" for w in APPX]
+    return f"{core_n} lessons in {len(CORE)} sections, plus " + " and ".join(extra)
 
 
 if __name__ == "__main__":
@@ -71,7 +72,7 @@ if __name__ == "__main__":
     h = lambda m: f"{m / 60:,.1f} h"
     print(f"Reading rate {READ_WPM} words per minute (placeholder until the pilot). Listen is counted once, as reading.\n")
     print(f"{'part':10} {'lessons':>7} {'listed':>9} {'reading':>9} {'practice':>9} {'videos':>9} {'deeper':>9}")
-    for name, ws in (("core", CORE), ("appendix", APPX)):
+    for name, ws in [("core", CORE)] + [(w.get("label", "appendix").split()[0].lower(), [w]) for w in APPX]:
         rows, t = total(ws)
         print(f"{name:10} {len(rows):>7} {h(t['listed']):>9} {h(t['read']):>9} {h(t['practice']):>9} {h(t['video']):>9} {h(t['deeper']):>9}")
         if "--lessons" in sys.argv:

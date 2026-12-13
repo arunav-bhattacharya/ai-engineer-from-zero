@@ -31,11 +31,12 @@ for _lid in sorted(set(CF0["lessons"]) - _listed, key=lambda l: CF0["lessons"][l
     next(w for w in SECS if w["week"] == CF0["lessons"][_lid]["week"])["lessons"].append(_lid)
 CORE = [w for w in SECS if w.get("phase") != "appendix"]
 APPX = [w for w in SECS if w.get("phase") == "appendix"]
-SEC = {w["week"]: str(i + 1) for i, w in enumerate(CORE)} | {w["week"]: "A" for w in APPX}
+SEC = {w["week"]: str(i + 1) for i, w in enumerate(CORE)} | {w["week"]: w.get("letter", "A") for w in APPX}
+LABEL = {w["week"]: w.get("label", "Python appendix") for w in APPX}   # an appendix-like section is named, not numbered
 NUM = ({lid: str(i + 1) for i, lid in enumerate(l for w in CORE for l in w["lessons"])}
-       | {lid: f"A{i + 1}" for i, lid in enumerate(l for w in APPX for l in w["lessons"])})
+       | {lid: f'{w.get("letter", "A")}{i + 1}' for w in APPX for i, lid in enumerate(w["lessons"])})   # A1.. for the Python appendix, E1.. for the optional extras
 SEC_OF = {lid: w["week"] for w in SECS for lid in w["lessons"]}
-def sec_name(week): return "Python appendix" if SEC.get(week) == "A" else f"Section {SEC.get(week, week)}"
+def sec_name(week): return LABEL[week] if week in LABEL else f"Section {SEC.get(week, week)}"
 def ltitle(lid): return CF0["lessons"].get(lid, {}).get("title") or lid
 
 # A lesson id in the text (w01d2, w00s) becomes a small link that reads "Lesson N: title". The whole body passes through
@@ -258,7 +259,7 @@ for w in CORE + ([w for w in APPX if X["id"] in w["lessons"]]):  # the appendix 
     navh.append(f'<details{op}><summary>{SEC[w["week"]]} · {esc(w["title"])}<small>{len(w["lessons"])}</small></summary>{"".join(items)}</details>')
 
 _w = SEC_OF.get(X["id"], X["week"]); WT = next(w["title"] for w in SECS if w["week"] == _w)
-CRUMB = (f"Python appendix  /  Lesson {NUM[X['id']]}" if SEC.get(_w) == "A" else f"Section {SEC[_w]} · {WT}  /  Lesson {NUM[X['id']]}")
+CRUMB = (f"{LABEL[_w]}  /  Lesson {NUM[X['id']]}" if _w in LABEL else f"Section {SEC[_w]} · {WT}  /  Lesson {NUM[X['id']]}")
 META = {"id": X["id"], "title": X["title"], "goal": L["goal"], "minutes": X["minutes"], "crumb": CRUMB}
 iso = L["iso"]
 
@@ -362,7 +363,7 @@ CHEV_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 
 def neighbours(lid):
     """The lessons before and after this one: course order for lessons 1 to 121, appendix order for A1 to A7 (None at an end)."""
-    seq = [l for w in (APPX if NUM[lid].startswith("A") else CORE) for l in w["lessons"]]
+    seq = [l for w in ([w for w in APPX if lid in w["lessons"]] or CORE) for l in w["lessons"]]   # an appendix section has its own order
     i = seq.index(lid)
     return (seq[i - 1] if i > 0 else None), (seq[i + 1] if i + 1 < len(seq) else None)
 
@@ -411,7 +412,7 @@ ex = (SITE.parent.parent / "redo/site/shell.html").read_text()
 STYLE_AV = '  <div class="o-av" id="styleAV" hidden><div id="vOpts"></div></div>'
 # "Lesson 28 of 126" at the right of the top bar (the appendix lessons count apart)
 _NCORE = sum(len(w["lessons"]) for w in CORE)
-LESSON_OF = (f"Appendix lesson {NUM[X['id']]}" if NUM[X['id']].startswith("A") else f"Lesson {NUM[X['id']]} of {_NCORE}")
+LESSON_OF = ((("Optional lesson " if SEC.get(_w) != "A" else "Appendix lesson ") + NUM[X['id']]) if _w in LABEL else f"Lesson {NUM[X['id']]} of {_NCORE}")
 # The Origin Style menu runs in the head. A reader who chose the dark theme in the old menu keeps it.
 ORIGIN_BOOT = ("try{if(!localStorage.getItem('origin-style-2')&&localStorage.getItem('afz-theme')==='dark')"
                "localStorage.setItem('origin-style-2',JSON.stringify({theme:'dark'}))}catch(e){}\n")
