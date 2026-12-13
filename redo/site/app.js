@@ -200,17 +200,19 @@
   else if (sv && SLEVELS_OLD[sv.slevel] != null) vopt.sdb = SLEVELS_OLD[sv.slevel];
   delete vopt.slevel;
   var sdbName = function (d) { return d === 0 ? 'As mixed' : Math.abs(d) + ' dB ' + (d < 0 ? 'softer' : 'louder'); };
-  var SPK = '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>', SPK_LO = SPK + '<path d="M15.5 10a3 3 0 0 1 0 4"/></svg>',
-    SPK_HI = SPK + '<path d="M15.5 10a3 3 0 0 1 0 4M18.5 7.5a7 7 0 0 1 0 9"/></svg>';
   if (sv && (sv.caps === 'on' || sv.caps === 'off')) vopt.caps = sv.caps;
+  // The Audio and video block of the Style card, in the Origin parts: segmented switches and an Origin slider
+  // (ink track filled up to the knob, the accent dot as the knob). The label column is wider than the card's own rows.
+  function sdbFill(r) { var f = (Number(r.value) - SDB.min) / (SDB.max - SDB.min); r.style.setProperty('--p', 'calc(9px + (100% - 18px) * ' + f.toFixed(4) + ')'); }
   function voptUI() {
     var off = vopt.score !== 'on';
     $('vOpts').innerHTML = VOPT_ROWS.map(function (r) {
-      return '<div class="dopt"><span>' + r[1] + '</span><div class="seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button data-vk="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (vopt[r[0]] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
-    }).join('') + '<div class="dopt"><span>Background score level</span><div class="sld sld--score">' +
-      '<span class="sld__end" aria-hidden="true">' + SPK_LO + '</span>' +
+      return '<div class="o-av__row"><span>' + r[1] + '</span><div class="o-style__seg" role="group" aria-label="' + r[1] + '">' + r[2].map(function (o) { return '<button type="button" data-vk="' + r[0] + '" data-v="' + o[0] + '" aria-pressed="' + (vopt[r[0]] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    }).join('') + '<label class="o-style__row o-av__lvl' + (off ? ' is-off' : '') + '"><span>Score level</span>' +
       '<input type="range" data-sdb min="' + SDB.min + '" max="' + SDB.max + '" step="' + SDB.step + '" value="' + vopt.sdb + '" aria-label="Background score level" aria-valuetext="' + sdbName(vopt.sdb) + '"' + (off ? ' disabled' : '') + '>' +
-      '<span class="sld__end" aria-hidden="true">' + SPK_HI + '</span><output aria-live="polite">' + sdbName(vopt.sdb) + '</output></div></div>';
+      '<output aria-live="polite">' + sdbName(vopt.sdb) + '</output></label>' +
+      '<p class="o-style__note">Captions: the CC button under each video, or the C key.</p>';
+    var r = $('vOpts').querySelector('[data-sdb]'); if (r) sdbFill(r);
   }
   // Narration plays sentence by sentence through Web Audio, never time-stretched: each sentence starts when the
   // video reaches it (later if the one before is still speaking), so a faster video only shortens the pauses.
@@ -403,7 +405,7 @@
   $('vOpts').oninput = function (e) {
     var r = e.target.closest('[data-sdb]'); if (!r) return;
     vopt.sdb = Math.round(Number(r.value)); var w = sdbName(vopt.sdb);
-    r.setAttribute('aria-valuetext', w); r.parentNode.querySelector('output').textContent = w; refreshAll();
+    r.setAttribute('aria-valuetext', w); r.parentNode.querySelector('output').textContent = w; sdbFill(r); refreshAll();
   };
   $('vOpts').onchange = function (e) { if (e.target.closest('[data-sdb]')) store.set('afz-vopts', vopt); };
   function resetVideoOpts() { vopt = Object.assign({}, VOPT_DEFAULT, { caps: vopt.caps }); store.set('afz-vopts', vopt); voptUI(); refreshAll(); }

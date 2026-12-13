@@ -2,7 +2,7 @@
 
 It reads the course plan (redo/course.json: sections, lesson titles and minutes) and the lessons that have a
 page in web/redo (their time and their videos). Public page: titles only, never lesson content. Same look as the
-lesson pages: ds.css tokens, Inter (text and diagrams), ink outlines, the object library, and the shared Style menu (style.js), so a
+lesson pages: the Origin design system (origin.css, origin-site.css), the object library, and the shared Origin Style menu (origin-style.js), so a
 learner's fonts, colours and text size show here too.
 The course map numbers the sections 1 to 15 and the lessons 1 to 121 in course order; the Python appendix is section A
 with lessons A1 to A7 (it is not part of the daily order). Each section shows its time: the minutes of its lessons
@@ -153,47 +153,61 @@ LESSONS = {lid: [C["lessons"].get(lid, {}).get("title", lid), href(lid)] for w i
 
 HERO_JS = r"""
 (function () {
-  var D = IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
-  // your code in the middle: the user on its -V line, the model on its V line, your data on its U line
-  var O = { app: G.app(0, 0), user: G.person(-112, 56), llm: G.model(112, -56), vdb: G.vdb(112, 56) };
-  var NAMES = { app: 'Your code', user: 'A user', llm: 'LLM', vdb: 'Your data' };
-  var el = document.getElementById('hero'), stops = [], k = 0, cur = 0;
-  var PLAN = [['ua', 'q', 'req', false, 'user'], ['av', 'f', 'req', false, 'vdb'], ['av', 'c', 'back', true, 'vdb'], ['al', 'p', 'msg', false, 'llm'], ['al', 'r', 'back', true, 'llm'], ['ua', 'a', 'back', true, 'user']];
-  function draw(i) {
-    var hot = PLAN[i], L = {
-      ua: D.Connect(O.user, O.app, { id: 'ua', heads: 'both', variant: hot[0] === 'ua' ? 'solid' : 'dashed' }),
-      al: D.Connect(O.app, O.llm, { id: 'al', heads: 'both', variant: hot[0] === 'al' ? 'solid' : 'dashed' }),
-      av: D.Connect(O.app, O.vdb, { id: 'av', heads: 'both', variant: hot[0] === 'av' ? 'solid' : 'dashed' })
+  // System view (isometric: each part has a place). Your code is on the centre line, and the four arms have the same
+  // length, so the scene is a mirror image. The figure steps through one request; only the current step has the accent.
+  var O = window.Origin;
+  var STEPS = ['question', 'prompt', 'search', 'facts', 'prompt + facts', 'answer', 'answer'];
+  var TELL = 'System view. 1: a user asks your code a question. 2: your code loads its prompt. 3: it searches your data. ' +
+    '4: your data returns the facts. 5: your code sends the prompt and the facts to the LLM. 6: the LLM returns an answer. 7: your code sends the answer to the user.';
+  var REPLY = { 4: 1, 6: 1, 7: 1 }, now = 1;
+  function draw(phone) {
+    var kids = [], W, H, ox, oy, n;
+    if (phone) { W = 360; H = 320; ox = 180; oy = 186; n = 10; } else { W = 700; H = 400; ox = 350; oy = 224; n = 14; }
+    var app = O.node(ox, oy, 0, 0), user = O.node(ox, oy, -n, 0), data = O.node(ox, oy, 0, n), llm = O.node(ox, oy, n, 0), doc = O.node(ox, oy, 0, -n);
+    var t = phone ? { u: 28, a: 55, d: 30, c: 32, l: 40, ap: 32, v: 36 } : { u: 28, a: 72, d: 34, c: 40, l: 48, ap: 40, v: 44 };
+    // out-and-back pairs sit 7 px either side of their arm
+    var seg = {
+      1: O.shift(O.trim(user, app, t.u, t.a), 7), 7: O.shift(O.trim(app, user, t.a, t.u), 7),
+      2: O.trim(doc, app, t.d, t.c),
+      3: O.shift(O.trim(app, data, t.ap, t.v), -7), 4: O.shift(O.trim(data, app, t.v, t.ap), -7),
+      5: O.shift(O.trim(app, llm, t.ap, t.l), -7), 6: O.shift(O.trim(llm, app, t.l, t.ap), -7)
     };
-    var ents = D.VectorDB({ x: O.vdb.x, y: O.vdb.y, highlight: hot[4] === 'vdb', hit: i === 2 ? ['#f3b47f'] : null }) +
-      D.Model({ x: O.llm.x, y: O.llm.y, highlight: hot[4] === 'llm' }) + D.App({ x: O.app.x, y: O.app.y, highlight: true }) +
-      D.Person({ x: O.user.x, y: O.user.y, role: 'customer', face: 'right', highlight: hot[4] === 'user' });
-    var over = Object.keys(NAMES).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: NAMES[k], tone: k === 'app' ? 'mint' : 'plain' }); }).join('');
-    stops.forEach(function (s) { s(); }); stops = [];
-    D.Stage(el, { viewBox: [-214, -122, 428, 268], links: Object.keys(L).map(function (k) { return L[k].svg; }).join(''), ents: ents, over: over, packets: K({ id: hot[1], kind: hot[2] }) });
-    stops.push(D.animate(el, hot[0], hot[1], { duration: 1250, back: hot[3] }));
+    kids.push(O.floor(W, H, ox, oy));
+    for (var i = 1; i <= 7; i++) if (i !== now) kids.push(O.link(seg[i], REPLY[i] ? 'reply' : 'call', true));
+    kids.push(O.link(seg[now], REPLY[now] ? 'reply' : 'call'));
+    var k = phone ? 1.3 : 1.25;
+    kids.push(O.character(user[0], user[1], 'customer', k));
+    if (phone) kids.push(O.cyl(data[0], data[1], 20, 26, 'lilac'), O.box(app[0], app[1], 3, 32, 'sky', O.glyphs.code), O.doc(doc[0], doc[1], 'butter', 3, 2.1), O.chip(llm[0], llm[1], 2.5));
+    else kids.push(O.cyl(data[0], data[1], 26, 34, 'lilac'), O.box(app[0], app[1], 4, 42, 'sky', O.glyphs.code), O.doc(doc[0], doc[1], 'butter', 3, 2.7), O.chip(llm[0], llm[1], 3.3));
+    // tags in mirror pairs: the user and your data at one height, the prompt and the LLM at one height
+    if (phone) {
+      kids.push(O.tag(8, 22, 'A user', { anchor: 'start' }), O.tag(W - 8, 22, 'Your data', { anchor: 'end' }));
+      kids.push(O.tag(app[0], app[1] + 38, 'Your code'), O.tag(8, doc[1] + 38, 'Prompt', { anchor: 'start' }), O.tag(W - 8, llm[1] + 38, 'LLM', { anchor: 'end' }));
+    } else {
+      kids.push(O.tag(user[0], user[1] - 100, 'A user'), O.tag(data[0], data[1] - 100, 'Your data'));
+      kids.push(O.tag(app[0], app[1] + 50, 'Your code'), O.tag(doc[0], doc[1] + 46, 'Prompt'), O.tag(llm[0], llm[1] + 46, 'LLM'));
+    }
+    function mark(i, f, dx, dy, anchor) {
+      var p = O.mid(seg[i], f), on = i === now;
+      kids.push(O.step(p[0], p[1], i, !on));
+      if (!phone && on) kids.push(O.note(p[0] + dx, p[1] + dy, STEPS[i - 1], { anchor: anchor, strong: true }));
+    }
+    mark(1, 0.32, -15, -8, 'end'); mark(7, 0.32, 15, 18, 'start'); mark(2, 0.5, -15, -8, 'end');
+    mark(3, 0.32, 15, -8, 'start'); mark(4, 0.32, 15, 18, 'start'); mark(5, 0.32, 16, -8, 'start'); mark(6, 0.32, -15, 18, 'end');
+    return { svg: O.svg(W, H, TELL, kids), legend: phone ? [{ n: now, text: STEPS[now - 1], on: true }] : null };
   }
-  function next() { cur = k; draw(k); k = (k + 1) % PLAN.length; }
-  window.heroStart = function () { next(); if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(next, 1900); };
-  // a new font, palette or theme: draw the same moment again
-  window.heroRedraw = function () { draw(cur); };
+  window.heroStart = function () {
+    O.mount(document.getElementById('hero'), draw);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(function () { now = now % STEPS.length + 1; O.redraw(); }, 2200);
+  };
+  window.heroRedraw = function () { O.redraw(); };
 })();
 """
 
-TILES_JS = r"""
-(function () {
-  var D = IsoDiagram;
-  var steps = [{ title: 'Read', text: 'Short parts, each with a Try it box', mat: 'paper' },
-    { title: 'Tour', text: 'The diagram plays step by step', mat: 'blue' },
-    { title: 'Listen', text: 'The whole lesson as audio', mat: 'purple' },
-    { title: 'Watch', text: 'One video in two styles', mat: 'yellow' },
-    { title: 'Practice', text: 'A task, three checks and a recap', mat: 'green' }];
-  window.tilesDraw = function () {
-    D.Stage(document.getElementById('tilesWide'), { viewBox: [-440, -64, 880, 150], grid: false, ents: D.Tiles({ x: 0, y: -50, w: 140, h: 104, gap: 34, steps: steps }) });
-    D.Stage(document.getElementById('tilesTall'), { viewBox: [-170, -14, 340, 430], grid: false, ents: D.Tiles({ x: 0, y: 0, w: 132, h: 100, gap: 30, gapY: 40, cols: 2, steps: steps }) });
-  };
-})();
-"""
+HOW = [("Read", "Short parts, each with a Try it box"), ("Tour", "The diagram plays step by step"), ("Listen", "The whole lesson as audio"),
+       ("Watch", "One video in two styles"), ("Practice", "A task, three checks and a recap")]
+HOW_LIST = "".join(f'<li><span class="how__n">{i + 1}</span><b>{t}</b><span>{d}</span></li>' for i, (t, d) in enumerate(HOW))
 
 # The first button: "Continue: <title>" when this browser knows the last lesson opened, else the first lesson.
 # It runs right after the button (track.js is in <head>), so the right words show from the first paint.
@@ -293,9 +307,9 @@ PAGE_JS = r"""
 
   // The pictures: drawn once the fonts are in, and again after each change in the Style menu
   var drawn = false;
-  afzStyle.on(function () { if (drawn) { window.heroRedraw(); window.tilesDraw(); } });
-  Promise.all([400, 500, 700].map(function (w) { return document.fonts.load(w + ' 16px Inter'); })).catch(function () {}).then(function () {
-    drawn = true; window.heroStart(); window.tilesDraw();
+  afzStyle.on(function () { if (drawn) window.heroRedraw(); });
+  OriginStyle.ready.catch(function () {}).then(function () {
+    drawn = true; window.heroStart();
   });
 })();
 """
@@ -459,8 +473,13 @@ footer a { color: var(--ink-2); }
 BRAND = ('<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 25 8.5 14 14 3 8.5Z" fill="#cfe3b2" stroke="#211e1b" stroke-width="1.4" stroke-linejoin="round"/>'
          '<path d="M3 8.5V19.5L14 25V14Z" fill="#cbbae6" stroke="#211e1b" stroke-width="1.4" stroke-linejoin="round"/>'
          '<path d="M25 8.5V19.5L14 25V14Z" fill="#a9c5e8" stroke="#211e1b" stroke-width="1.4" stroke-linejoin="round"/></svg>')
-SEARCH_BTN = ('<button class="stylebtn srch-btn" id="srchBtn" aria-label="Search the course" title="Search (/)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-              '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button>')
+SEARCH_BTN = ('<button class="o-btn o-btn--icon" id="srchBtn" type="button" aria-label="Search the course" title="Search (/)"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">'
+              '<circle cx="7.8" cy="7.8" r="5"/><path d="M11.6 11.6 L15.4 15.4"/></svg></button>')
+# the Origin mark (three isometric axes that meet in an accent dot) and the Origin Style menu, run in the head before the first paint
+ORIGIN_MARK = ('<svg width="24" height="24" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 0 V-10 M0 0 L8.7 5 M0 0 L-8.7 5" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round"/>'
+               '<circle r="3.6" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.5"/></svg>')
+ORIGIN_HEAD = ("try{if(!localStorage.getItem('origin-style-2')&&localStorage.getItem('afz-theme')==='dark')"
+               "localStorage.setItem('origin-style-2',JSON.stringify({theme:'dark'}))}catch(e){}\n" + (SITE / "origin-style.js").read_text())
 # the Style menu of the lesson pages, without its Audio and video section
 STYLEPOP = (SITE / "stylepop.html").read_text().rstrip("\n").replace("{{STYLE_AV}}\n", "").replace("{{STYLE_AV}}", "")
 
@@ -470,39 +489,44 @@ video_stat = (f'<div class="ido-card stat"><b>{n_videos}</b><span>short videos, 
               f'<div class="ido-card stat"><b>{len(LIVE & set(LESSONS))}</b><span>lessons with a diagram tour, audio and video</span></div>')
 
 page = f"""<!doctype html>
-<html lang="en" data-theme="light" data-dfont="Inter" data-tfont="Inter">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <script>(function(){{var h=location.hash.slice(1),i=h.split(/[^a-z0-9]/)[0];if(/^(w\\d{{2}}d\\d{{1,2}}|w00s?)$/.test(i)||{json.dumps(sorted(l for l in LIVE if l.startswith('pyd')))}.indexOf(i)>=0)location.replace('/redo/'+i+'/');
-try{{if(localStorage.getItem('afz-theme')==='dark')document.documentElement.dataset.theme='dark'}}catch(e){{}}}})();</script>
+}})();</script>
+<script>{ORIGIN_HEAD}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Engineer, from zero</title>
 <meta name="description" content="A course for backend engineers: one short lesson a day on models, RAG, evals, agents and shipping, with diagrams, audio and video.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M16 3 28 10v12L16 29 4 22V10z%22 fill=%22%23cbbae6%22 stroke=%22%23222%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-12 -12 24 24%22%3E%3Cpath d=%22M0 0V-10M0 0 8.7 5M0 0-8.7 5%22 stroke=%22%2317233F%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Ccircle r=%224.2%22 fill=%22%23F5B400%22 stroke=%22%2317233F%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200..800&family=Inter:wght@100..900&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&family=Mali:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400..800;1,400&display=swap">
 <style>{(SITE / "ds.css").read_text()}
 {(SITE / "style.css").read_text()}
-{CSS}</style>
+{CSS}
+{(SITE / "origin.css").read_text()}
+{(SITE / "origin-site.css").read_text()}</style>
 <script>{(SITE / "track.js").read_text()}</script>
 <script>window.AFZ_LESSONS = {js_data(LESSONS)};
 window.AFZ_SECTIONS = {js_data([dict(n=s["n"], t=s["t"], l=s["l"], a=s["a"]) for s in SECS])};
 window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
 </head>
 <body>
-<header class="top" id="top">
-  <a class="brand" href="/">{BRAND}<span>AI Engineer, <mark>from zero</mark></span></a>
+<header class="top o-top" id="top">
+  <a class="o-brand" href="/">{ORIGIN_MARK}<span>AI Engineer, <i>from zero</i></span></a>
+  <span class="o-top__sp"></span>
   <nav class="nav" aria-label="Main">
     <a class="hide-s" href="#how">How a lesson works</a>
     <a class="hide-s" href="#map">Course map</a>
-    <div class="style-wrap">
-    {SEARCH_BTN}
-{STYLEPOP}
-    </div>
   </nav>
+  {SEARCH_BTN}
+{STYLEPOP}
 </header>
 <script>{(SITE / "bundle.js").read_text()}</script>
 <script>{(SITE / "library.js").read_text()}</script>
+<script>{(SITE / "characters.js").read_text()}</script>
+<script>{(SITE / "origin.js").read_text()}</script>
 <script>{(SITE / "style.js").read_text()}</script>
 <script>afzStyle.init();</script>
 <main>
@@ -554,10 +578,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
   <section id="how" aria-labelledby="how-h">
     <h2 id="how-h">How a lesson works</h2>
     <p class="sub">Every lesson has the same five parts, so you always know where you are. The Male voice reads the tour, the Listen track and the video.</p>
-    <div class="ido-card tiles">
-      <div id="tilesWide" role="img" aria-label="Five parts: read, tour, listen, watch, practice."></div>
-      <div id="tilesTall" role="img" aria-label="Five parts: read, tour, listen, watch, practice."></div>
-    </div>
+    <ol class="how">{HOW_LIST}</ol>
   </section>
 
   <section id="map" aria-labelledby="map-h">
@@ -574,7 +595,6 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
   <a href="/">AI Engineer, from zero</a> · built with the Isometric Lesson Diagrams design system
 </footer>
 <script>{HERO_JS}</script>
-<script>{TILES_JS}</script>
 <script>{(SITE / "search.js").read_text()}</script>
 <script>{PAGE_JS}</script>
 </body>
