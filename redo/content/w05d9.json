@@ -7,9 +7,9 @@
   "q": "You delete 30% of the points in a vector collection. What happens right away?",
   "options": [
    "The vectors leave RAM at once, and the index gets smaller",
-   "The points get a deleted mark, and a background job removes them later",
+   "The points get a deleted mark, and a later job removes them",
    "The database rebuilds the whole index before the delete returns",
-   "The delete waits until all queries stop"
+   "The delete waits until all running queries stop"
   ],
   "answer": 1,
   "why": "Qdrant marks a deleted point and keeps it for a while, so that queries do not wait for slow disk work. Later, a background job rebuilds the segment without the deleted points."
@@ -248,10 +248,10 @@
   {
    "q": "You delete 5% of the points in each segment. The vacuum threshold is 20%. What happens to memory?",
    "options": [
-    "It falls by 5% at once",
-    "It falls after the next query",
-    "It stays the same, because the points only get a mark, and no segment passes the threshold",
-    "It grows by 5%, because of the tombstones"
+    "It falls by 5% at once, because the deleted points are gone",
+    "It falls after the next query reads the segments",
+    "It stays the same, because no segment passes the threshold",
+    "It grows by 5%, because each tombstone takes extra space"
    ],
    "answer": 2,
    "why": "A delete marks the point. Compaction starts only when the dead share of a segment passes the threshold, so the dead rows stay."
@@ -259,10 +259,10 @@
   {
    "q": "Why does a vector database write each change to the WAL before it changes a segment?",
    "options": [
-    "So that a crash or a power loss does not lose a change that the database accepted",
-    "So that searches are faster",
-    "So that the index is smaller",
-    "So that a delete frees memory at once"
+    "So a crash does not lose a change that the database accepted",
+    "So searches read the newest changes from the log, which is faster",
+    "So the index stays smaller after each change",
+    "So a delete can free its memory before the segment changes"
    ],
    "answer": 0,
    "why": "The WAL is an ordered log on disk. After a crash, the database replays the WAL entries after the last flush, and nothing is lost."
