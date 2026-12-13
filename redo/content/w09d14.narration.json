@@ -1,0 +1,32 @@
+{
+ "chapters": [
+  {
+   "title": "A plan that fails late",
+   "text": "A question to keep in mind for this whole lesson. A model writes a plan with four steps, and the fourth step is wrong. When do you want to find out? ...\n\nPicture the bill-pay helper on a busy morning. A user asks it to pay the City Power bill. A planner model writes a plan. Find the bill. Read the balance. Propose the payment. Tell the user.\n\nYour runner starts at the top. But the last step reads a request id from a step called approve, and the plan has no such step. So the run fails at step four. By then, step three already wrote a payment request. And the user hears nothing.\n\nIn this lesson, we check the whole plan before the first step runs. First, we read the plan as a graph. Then we stop four kinds of bad plan. Then we put a clock on each handover. And last, we save a good plan, and we run it again with no model call."
+  },
+  {
+   "title": "A flight plan on the ground",
+   "text": "Think of a flight plan. The pilot files it before takeoff. On the ground, the controller checks it. Does each waypoint exist? Does the route loop? Does the fuel cover the trip? Nobody checks the fuel over the ocean.\n\nA plan from a model is the same. Each step names a worker and its arguments. Some arguments read a value from another step. The propose step reads the bill from find, and the balance from balance. The notify step reads the request id from propose.\n\nEach of those references is an arrow, and the arrows make a graph. So the order comes from the graph. Find and balance run first, then propose, then notify.\n\nNow, the model wrote notify at the top of the file. Is that plan broken? ... No. A step can read from a step that comes later in the file. The checker puts each step after the steps that it reads from. The written order does not count.\n\nYou know a real system that works this way. In GitHub Actions, a job lists the jobs that it needs. It runs only after those jobs succeed, and you can write the jobs in any order."
+  },
+  {
+   "title": "Four plans that never start",
+   "text": "Some plans have no good order at all, and some must never start. The checker stops four of them.\n\nFirst, a cycle. Balance waits for notify, notify waits for propose, and propose waits for balance. No order can work. A good checker names the whole circle, so the planner knows what to fix.\n\nSecond, an unknown step or worker. The plan names something that does not exist.\n\nThird, an unbound input. A step reads a value that nobody gives it. Perhaps the plan has no phone number. Or the balance worker returns dollars, and the step asks for cents.\n\nFourth, excess cost. Each worker has a top cost for one call. The billing agent can cost four cents, and the notify agent two. Six cents is over a budget of five.\n\nThe checker collects every problem into one rejection. No worker runs. And the planner gets the whole list, so it can fix everything in one try."
+  },
+  {
+   "title": "A clock on each handover",
+   "text": "A plan can pass every check and still hang. So picture the balance service on a bad day. The run hands it the user id, and no answer comes. The user sees a spinner. And your logs show nothing, because nothing failed.\n\nA handover is the moment that the runner gives a step its inputs and waits. Each handover gets its own time limit. In the lab, the limit is half a second. When it runs out, the runner cancels the call, and the error names balance as the step that stalled.\n\nNotice what the order gives you here. Balance stalls before propose, so no payment request exists. The run stops in a clean state.\n\nWhy one limit per handover, and not one for the whole run? ... With one limit for the run, you learn only that the run was slow. With a limit per handover, you learn which worker to fix.\n\nLast, a plan is data, so you can keep it. The runner saves a plan only after it passes the checker. The next time, the same question loads the file, and the model gets no call. But the checker still checks it, because a worker can change after the save."
+  },
+  {
+   "title": "Seven cases, one table",
+   "text": "The lab has a self check with seven cases. Run it on the starter first.\n\nThe starter trusts the written order, and it checks nothing. So it fails five cases. In two of them, the failure comes after propose already wrote a payment request. In the cost case, nothing fails at all, and the run simply spends more than its budget.\n\nTwo cases pass even for the starter: the stalled handover and the replay. The runner does that work, so those two pass with any checker.\n\nThe reference passes all seven. Every rejection comes with an empty list of worker calls. That empty list is the whole point of the lesson."
+  },
+  {
+   "title": "Your turn",
+   "text": "Now you finish the checker. Copy the starter into your own check file. Then add the four checks, and build the order from the references.\n\nRun the self check after each piece, and watch the count go up. You are done at seven of seven.\n\nThen stall the balance worker in a replay, and read the error. And write two lines. Which starter case wrote a payment request before it failed? And how does your checker stop it?"
+  },
+  {
+   "title": "Wrap up",
+   "text": "So, back to the question from the start. A model writes a plan, and the fourth step is wrong. When do you want to find out? ... Before the first step runs. A problem found at step four comes after step three changed data.\n\nThe pictures to keep: the plan is a graph, and its arrows set the order. A good checker rejects the whole plan at once. Each handover has its own clock. And a saved plan replays with no model call, after one more check.\n\nThanks for your time on this one. Next, we tour the agent frameworks, and you can look for this check in each of them."
+  }
+ ]
+}

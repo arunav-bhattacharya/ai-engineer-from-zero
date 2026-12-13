@@ -1,0 +1,111 @@
+{
+ "lesson": "w09d14",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d14.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A planner model writes a plan for the bill-pay helper. Find the bill, read the balance, propose the payment, and tell the user."
+    },
+    {
+     "text": "The starter check trusts the plan. It runs the steps in the order that the model wrote them."
+    },
+    {
+     "text": "But in this plan, the notify step reads from a step called approve. No such step exists."
+    },
+    {
+     "text": "So the run fails at notify. By then, propose already wrote a payment request, and the user hears nothing."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A problem found at the last step comes after the earlier steps change data."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Each argument that starts with a dollar sign reads a value. It reads from the plan inputs, or from another step."
+    },
+    {
+     "text": "Propose reads the bill from find and the balance from balance. So find and balance run first."
+    },
+    {
+     "text": "Notify reads the request id from propose. The model wrote notify first, and the plan is still valid."
+    },
+    {
+     "text": "The checker puts each step after the steps that it reads from. Find, balance, propose, notify."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Order the steps by what each one reads. The written order does not count."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A cycle. Balance waits for notify, notify waits for propose, and propose waits for balance. No order can work."
+    },
+    {
+     "text": "An unknown step or worker. The plan names a step or a worker that does not exist."
+    },
+    {
+     "text": "An unbound input, which nobody gives. And excess cost: six cents of top cost against a budget of five."
+    },
+    {
+     "text": "The checker collects every problem and rejects the plan. No worker runs, and the planner gets the whole list."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Reject the whole plan before the first worker runs."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Find answers. Then the run hands the user id to balance, and balance gives no answer."
+    },
+    {
+     "text": "With no time limit, the run waits with no end. The logs show nothing, because nothing failed."
+    },
+    {
+     "text": "So the runner gives each handover a time limit. At half a second, it cancels the call to balance."
+    },
+    {
+     "text": "Propose and notify never run, so no payment request exists. The error names the step that stalled."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Give each handover its own time limit, so the error names the stalled step."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The plan passes the checker, so the runner saves it as a file."
+    },
+    {
+     "text": "The next time, the same question loads the saved plan. The model gets no call."
+    },
+    {
+     "text": "The checker still checks the saved plan, because a worker can change after the save."
+    },
+    {
+     "text": "Then the run takes the same order as before. Same plan, same result, and a test can use it."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A saved plan is data. Replay it with no model call, and check it each time."
+   ]
+  }
+ ]
+}
