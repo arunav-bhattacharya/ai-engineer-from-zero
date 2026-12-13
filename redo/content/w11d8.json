@@ -6,10 +6,10 @@
  "guess": {
   "q": "One user gets a long reply from a self-hosted model on a big GPU. What mostly limits how fast the words appear?",
   "options": [
-   "How many math operations per second the GPU can do",
+   "How many math operations per second the GPU can run at full load",
    "How fast the GPU can read the weights of the model from its memory",
-   "The network link between the user and the server",
-   "How fast the tokenizer turns text into tokens"
+   "The network link between the user and the server, since tokens stream",
+   "How fast the tokenizer turns text into tokens and back into words"
   ],
   "answer": 1,
   "why": "Each new token needs a full pass that reads every weight once and does very little math with it. So the speed of the memory sets the pace, and the math units mostly wait."
@@ -349,8 +349,8 @@
    "q": "A self-hosted model rewrites a Kotlin file of 300 lines, where only two lines change. Which trick helps most?",
    "options": [
     "Speculative decoding with n-grams, because most output tokens copy text from the prompt",
-    "Pipeline parallelism across two machines",
-    "Static batching with a large batch size",
+    "Pipeline parallelism across two machines, so that each machine holds and runs half the layers",
+    "Static batching with a large batch size, so that the GPU stays busy on every step",
     "A split of prefill and decode onto separate machines"
    ],
    "answer": 0,
@@ -359,9 +359,9 @@
   {
    "q": "Your vLLM server goes from 20 to 40 users. Tokens per second rises 5%, but p95 TTFT triples and many requests miss the target. What does this tell you?",
    "options": [
-    "The model needs a bigger context window",
-    "The GPU has spare compute, so add speculative decoding",
-    "Throughput is up, so the capacity doubled",
+    "The model needs a bigger context window, so that long requests do not wait",
+    "The GPU has spare compute, so add speculative decoding to use it",
+    "Throughput is up, so the capacity doubled, and the server can take all 40 users",
     "You are past the knee: goodput fell, so add a replica or cap the users near 20"
    ],
    "answer": 3,
