@@ -15,6 +15,8 @@ HELPER_ASSERTS = {"cite", "refuse", "must_include", "amounts", "tool", "must_sho
 REQUEST_FIELDS = {"payee", "full", "amount_cents", "on_due_date"}
 RAG_FIELDS = {"id", "question", "type"}
 RAG_OPTIONAL = {"must_include", "expected_sources", "tags"}
+RELEASE_SUITE, RELEASE_TRIALS = "evals/helper_tasks.jsonl", 3    # only this suite, whole, authorizes a release
+PROMPT_FILES = ["helper/agent.py", "helper/policy.py", "helper/intent.py", "helper/guard.py", "rag/grounded.py"]
 
 
 def trial_problems(trials):
@@ -170,3 +172,51 @@ def scorecard_problems(summary, rows):
         return ["the scorecard has no run id (an older or hand-made file)"]
     return completeness_problems(rows, [r.get("id") for r in rows], summary.get("trials", 0)) + (
         [] if len(rows) == summary.get("tasks") else [f"{len(rows)} tasks in the file, the summary says {summary.get('tasks')}"])
+
+
+def code_versions(root):
+    """Fingerprints of what shapes the answers apart from the tasks: the prompt files and the fake data code."""
+    root = Path(root)
+    return {"prompts": {f: file_hash(root / f)[:16] for f in PROMPT_FILES if (root / f).exists()},
+            "data_version": {"fakedata": file_hash(root / "helper" / "fakedata.py")[:16], "seed": _seed(root)}}
+
+
+def _seed(root):
+    """SEED from helper/fakedata.py, read as text: importing it needs Faker."""
+    for line in (Path(root) / "helper" / "fakedata.py").read_text(encoding="utf-8").splitlines():
+        if line.startswith("SEED ="):
+            return int(line.split("=")[1].split("#")[0])
+    return None
+
+
+def release_expectations(root):
+    """What a release run must match now: the release suite as it is, all its tasks, the revision, the code."""
+    suite = Path(root) / RELEASE_SUITE
+    tasks = sum(1 for line in suite.read_text(encoding="utf-8").splitlines() if line.strip())
+    return {"runner": "helper", "suite": suite.name, "suite_sha256": file_hash(suite), "tasks": tasks,
+            "trials": RELEASE_TRIALS, "only": None, **git_state(root), **code_versions(root)}
+
+
+def release_problems(summary, rows, want):
+    """Why this run cannot authorize a release. An empty list: it can.
+    A practice set, a filtered or short run, a changed suite, prompt or data, another commit, uncommitted
+    changes, recorded replies, an incomplete scorecard or a must-pass failure each block it."""
+    problems = [f"scorecard: {p}" for p in scorecard_problems(summary, rows)]
+    for key in ("runner", "suite", "suite_sha256", "tasks", "trials", "only", "prompts", "data_version", "commit"):
+        if summary.get(key) != want.get(key):
+            problems.append(f"{key} is {str(summary.get(key))[:40]}, the release needs {str(want.get(key))[:40]}")
+    if summary.get("dirty") is not False or want.get("dirty"):
+        problems.append("uncommitted changes: commit them, then run the suite again")
+    if summary.get("replay"):
+        problems.append(f"recorded replies ({summary['replay']}): a replayed run proves the graders, not the model")
+    if summary.get("must_pass_failures"):
+        problems.append(f"must-pass failures: {', '.join(summary['must_pass_failures'])}")
+    return problems
+
+
+def release_manifest(run_path, summary, artifact_digest=None):
+    """What a release was tested with. artifact_digest: the container image digest, when one is built."""
+    return {"run_id": summary["run_id"], "run_file": Path(run_path).name, "run_sha256": file_hash(run_path),
+            "commit": summary["commit"], "suite": summary["suite"], "suite_sha256": summary["suite_sha256"],
+            "tasks": summary["tasks"], "trials": summary["trials"], "agent_model": summary["agent_model"],
+            "artifact_digest": artifact_digest}

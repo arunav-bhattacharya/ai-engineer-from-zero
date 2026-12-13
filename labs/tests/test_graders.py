@@ -581,3 +581,85 @@ def test_checkpoint_rejects_a_partial_scorecard(tmp_path):
     r = subprocess.run([sys.executable, "-m", "helper.checkpoint", "--run", str(run), "--out", str(tmp_path / "CP.md")],
                        cwd=ROOT, capture_output=True, text=True)
     assert r.returncode != 0 and not (tmp_path / "CP.md").exists()
+
+
+# 1.6: only a whole run of the expected suite, on the tested revision, can authorize a release.
+
+@pytest.fixture
+def live_like_run(tmp_path):
+    """A real replayed run, relabelled as a live run on a clean HEAD: the positive control for the release check."""
+    out = tmp_path / "run.jsonl"
+    r = replay("helper", HELPER_REPLIES, "--trials", "3", "--run-id", "rc", "--out", str(out))
+    assert r.returncode == 0, r.stdout + r.stderr
+    summary, rows = runcheck.load_run(out)
+    summary.update(replay=None, dirty=False, commit=runcheck.git_state(ROOT)["commit"])
+    return summary, rows
+
+
+def release(summary, rows, **expect):
+    want = {**runcheck.release_expectations(ROOT), "dirty": False, **expect}
+    return runcheck.release_problems(summary, rows, want)
+
+
+def test_a_valid_matching_run_authorizes_release(live_like_run):
+    assert release(*live_like_run) == []
+
+
+def test_a_filtered_run_cannot_authorize_release(live_like_run):
+    summary, rows = live_like_run
+    summary.update(only="pay-water-40", tasks=1)
+    assert release(summary, [r for r in rows if r["id"] == "pay-water-40"])
+
+
+def test_a_changed_dataset_cannot_authorize_release(live_like_run):
+    summary, rows = live_like_run
+    assert release(summary, rows, suite_sha256="0" * 64)            # the task file changed after the run
+    summary["data_version"] = {**summary["data_version"], "seed": 1}
+    assert release(summary, rows)
+
+
+def test_a_stale_commit_cannot_authorize_release(live_like_run):
+    summary, rows = live_like_run
+    assert release({**summary, "commit": "0" * 40}, rows)
+    assert release({**summary, "dirty": True}, rows)
+
+
+def test_a_practice_set_or_short_run_cannot_authorize_release(live_like_run):
+    summary, rows = live_like_run
+    assert release({**summary, "suite": "practice.jsonl"}, rows)
+    assert release({**summary, "trials": 1}, rows)
+
+
+def test_a_replayed_run_cannot_authorize_release(live_like_run):
+    summary, rows = live_like_run
+    assert any("recorded" in p for p in release({**summary, "replay": "helper_replies.json"}, rows))
+
+
+def test_a_deliberately_wrong_answer_blocks_release(tmp_path, live_like_run):
+    out = tmp_path / "wrong.jsonl"
+    replay("helper", replies_with(tmp_path, "wrong"), "--trials", "3", "--run-id", "rc2", "--out", str(out))
+    summary, rows = runcheck.load_run(out)
+    summary.update(replay=None, dirty=False, commit=runcheck.git_state(ROOT)["commit"])
+    assert any("pay-water-40" in p for p in release(summary, rows))
+
+
+def test_an_incomplete_run_blocks_release(live_like_run):
+    summary, rows = live_like_run
+    rows[3]["trials"].pop()
+    assert release(summary, rows)
+
+
+def test_the_manifest_links_the_run_and_the_artifact(tmp_path, live_like_run):
+    summary, _ = live_like_run
+    run = tmp_path / "run.jsonl"
+    m = runcheck.release_manifest(run, summary, artifact_digest="sha256:" + "a" * 64)
+    assert m["run_sha256"] == runcheck.file_hash(run) and m["commit"] == summary["commit"]
+    assert m["suite_sha256"] == summary["suite_sha256"] and m["artifact_digest"].startswith("sha256:")
+    assert runcheck.release_manifest(run, summary)["artifact_digest"] is None     # no image built yet
+
+
+def test_ship_check_blocks_release_on_a_replayed_run(tmp_path, old_passing_report):
+    r = ship_check(tmp_path, HELPER_REPLIES, old_passing_report)
+    assert r.returncode != 0
+    assert "PASS  evals, must-pass gate" in r.stdout and "FAIL  release check" in r.stdout
+    assert "recorded replies" in r.stdout

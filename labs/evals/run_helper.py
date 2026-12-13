@@ -25,7 +25,6 @@ from evals.report import margin                 # the rough 95% margin of error
 HERE = Path(__file__).parent
 RESULTS = HERE / "helper_results"               # kept apart from evals/results/
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00)}   # example $ per million tokens
-PROMPT_FILES = ["helper/agent.py", "helper/policy.py", "helper/intent.py", "helper/guard.py", "rag/grounded.py"]
 SEEDED_PAYMENTS = 2                             # PAY-0042 and PAY-0043 from helper/fakedata.py
 SEEDED_PAID_BILLS = 1                           # BILL-0999 from helper/fakedata.py; every other bill is UNPAID
 USER_ID = "u-100"                               # the user that helper/main.py serves
@@ -142,13 +141,10 @@ if __name__ == "__main__":
     path = Path(args.out) if args.out else RESULTS / f"{args.run_id}.jsonl"
     if path.exists():                                                  # a run never replaces another run's results
         sys.exit(f"{path} already exists: give a new --run-id or --out")
-    from helper import agent, fakedata, trace
-    root = HERE.parent
+    from helper import agent, trace
     started = {"run_id": args.run_id, "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-               **runcheck.git_state(root),                             # the revision under test, read before any write
-               "prompts": {f: runcheck.file_hash(root / f)[:16] for f in PROMPT_FILES if (root / f).exists()},
-               "data_version": {"fakedata": runcheck.file_hash(root / "helper" / "fakedata.py")[:16],
-                                "seed": fakedata.SEED},
+               **runcheck.git_state(HERE.parent),                      # the revision under test, read before any write
+               **runcheck.code_versions(HERE.parent),                  # prompt files and fake data, by hash
                "replay": os.getenv("EVALS_REPLAY")}                    # set by evals/replay.py: recorded replies
     path.parent.mkdir(parents=True, exist_ok=True)
     trace.TRACE_FILE = str(path.parent / "traces.jsonl")              # keep eval turns out of the app's trace
