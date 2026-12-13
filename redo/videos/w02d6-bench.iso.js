@@ -7,9 +7,9 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { ask: 'Fifty-eight against fifty', what: 'A fixed public test', top: 'The top score', exam: 'An exam that never changes', sat: 'Saturation',
+  var BEAT = { ask: 'Sixty-five against fifty-nine', what: 'A fixed public test', top: 'The top score', exam: 'An exam that never changes', sat: 'Saturation',
     leak: 'Contamination', follow: 'Tests for instructions', guard: 'A shortlist, not a pick', moral: 'The moral' };
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -45,7 +45,7 @@
     ask: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var OD = { x: -154, y: 63 }, FM = G.form(70, 35);
-      var ents = D.Odds({ x: OD.x, y: OD.y, bars: [{ label: 'model 1', p: .58, t: '58' }, { label: 'model 2', p: .5, t: '50' }], gap: 4, max: 160, pct: true, mat: 'blue' });
+      var ents = D.Odds({ x: OD.x, y: OD.y, bars: [{ label: 'model 1', p: .65, t: '65' }, { label: 'model 2', p: .59, t: '59' }], gap: 4, max: 160, pct: true, mat: 'blue' });
       ents += fade(D.Form({ x: FM.x, y: FM.y, title: 'ticket', rows: TICKET, highlight: lt >= L[1] }), inA(lt, L[1] + .2));
       var over = pill(OD.x, 140, 'Leaderboard scores', 'plain', 1) + fade(name(FM, 'Your support tickets'), inA(lt, L[1] + .2));
       over += pill(-28, -28, 'better on your tickets?', 'sand', inA(lt, f(1, .3)));
@@ -57,34 +57,32 @@
     what: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var T = G.budget(-56, 28, 20), PO = G.podium(-266, -35), on = lt >= L[1];
-      var parts = [{ n: 6, label: 'agents', mat: 'orange' }, { n: 4, label: 'coding', mat: 'blue' }, { n: 6, label: 'general', mat: 'green' }, { n: 4, label: 'science', mat: 'purple' }];
-      var k = lt < L[2] ? 0 : (lt < L[3] ? 2 : 4);
+      var parts = [{ n: 5, label: 'knowledge work', mat: 'orange' }, { n: 5, label: 'coding', mat: 'blue' }, { n: 5, label: 'science', mat: 'purple' }, { n: 5, label: 'general', mat: 'green' }];
+      var k = lt < L[2] ? 0 : Math.min(4, 1 + Math.floor((lt - L[2]) / ((E[2] - L[2]) / 4)));
       var ents = D.Podium({ x: PO.x, y: PO.y, highlight: !on }) + fade(D.Budget({ x: T.x, y: T.y, cap: 20, parts: parts.slice(0, k) }), inA(lt, L[1] + .2));
       var over = name(PO, 'Leaderboard');
       over += rail('A benchmark: a fixed public test, with a score', 'ink', inA(lt, L[0] + .3) * (on ? 0 : 1));
-      over += rail('Artificial Analysis Intelligence Index: 10 evals', 'ink', inA(lt, L[1] + .2));
+      over += rail('Artificial Analysis Intelligence Index: 9 evals', 'ink', inA(lt, L[1] + .2));
       over += pill(-140, 140, 'one cell = 5%', 'plain', inA(lt, f(1, .6)));
-      over += cp(0, 'agents: 30%, multi-step work tasks', 'plain', inA(lt, L[2] + .2));
-      over += cp(1, 'coding: 20%', 'plain', inA(lt, f(2, .6)));
-      over += cp(2, 'general: knowledge, long documents: 30%', 'plain', inA(lt, L[3] + .2));
-      over += cp(3, 'scientific reasoning: 20%', 'plain', inA(lt, f(3, .6)));
-      over += cp(5, 'mostly English text', 'sand', inA(lt, L[4] + .3));
+      over += cp(0, 'knowledge work: 25%', 'plain', inA(lt, L[2] + .2));
+      over += cp(1, 'coding: 25%', 'plain', inA(lt, f(2, .25)));
+      over += cp(2, 'science: 25%', 'plain', inA(lt, f(2, .5)));
+      over += cp(3, 'general questions: 25%', 'plain', inA(lt, f(2, .75)));
+      over += cp(5, 'mostly English text', 'sand', inA(lt, L[3] + .3));
       return { links: '', ents: ents, packets: '', over: over };
     },
 
     top: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var b = board(lt, lt < L[2], lt >= f(2, .4), inA(lt, f(2, .2)));
+      var b = board(lt, lt < L[1], lt >= f(1, .4), inA(lt, f(1, .2)));
       var over = b.over;
-      over += cp(0, '1st: Claude Opus 5.5, max effort', 'mint', inA(lt, L[0] + .5));
-      over += cp(1, 'score: 58', 'mint', inA(lt, f(0, .7)));
-      over += cp(2, 'GPT-6.1 Sol, high effort: 50', 'plain', inA(lt, L[1] + .3));
-      over += cp(3, 'only $0.32 per task', 'sand', inA(lt, f(1, .7)));
-      over += rail('Late October 2026', 'ink', inA(lt, L[0] + .3) * (lt < L[2] ? 1 : 0));
-      over += pill(-56, 56, 'ship the top score?', 'sand', inA(lt, f(2, .2)));
-      over += rail('A general test knows nothing about your tickets', 'danger', inA(lt, f(2, .45)));
-      over += rail('And every test gets old', 'sand', inA(lt, f(2, .8)), 1);
-      var pk = loop(b.pts, lt, f(2, .2), 99, 1.4, 'req');
+      over += cp(1, '1st: Claude Fable 5.2, max effort', 'mint', inA(lt, L[0] + .5));
+      over += cp(2, 'score: 65', 'mint', inA(lt, f(0, .7)));
+      over += rail('December 2026', 'ink', inA(lt, L[0] + .3) * (lt < L[1] ? 1 : 0));
+      over += pill(-56, 56, 'ship the top score?', 'sand', inA(lt, f(1, .2)));
+      over += rail('A general test knows nothing about your tickets', 'danger', inA(lt, f(1, .45)));
+      over += rail('And every test gets old', 'sand', inA(lt, f(1, .8)), 1);
+      var pk = loop(b.pts, lt, f(1, .2), 99, 1.4, 'req');
       return { links: b.links, ents: b.ents, packets: pk, over: over };
     },
 
@@ -179,7 +177,7 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var b = board(lt, false, lt < L[1], 1), over = b.over;
       over += pill(14, 49, 'the score cannot tell you', 'danger', inA(lt, f(0, .6)));
-      over += rail('Fifty-eight against fifty, on your tickets?', 'ink', inA(lt, L[0] + .3));
+      over += rail('Sixty-five against fifty-nine, on your tickets?', 'ink', inA(lt, L[0] + .3));
       over += cp(0, 'a general test that gets old', 'plain', inA(lt, L[1] + .2));
       over += cp(1, 'use it for a shortlist', 'mint', inA(lt, f(1, .35)), 'check');
       over += cp(3, 'saturation: all near the top', 'sand', inA(lt, f(1, .6)));

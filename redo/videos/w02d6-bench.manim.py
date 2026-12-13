@@ -1,8 +1,7 @@
 """3Blue1Brown-style twin of "Reading benchmarks, and their limits" (w02d6-bench), Manim CE with LaTeX.
 Each scene waits for its narration lines by their start times in the timeline, and is padded to its exact length.
-Facts: Artificial Analysis Intelligence Index, 10 evals: agents 30%, coding 20%, knowledge and long documents 30%,
-scientific reasoning 20%; mostly English. Late October 2026: Claude Opus 5.5 (max effort) 58; GPT-6.1 Sol (high effort) 50 at
-$0.32 per task. MMLU: 57 subjects, top models over 90%. GSM1k: drops up to 8 points. IFEval: about 500 prompts, 25 instruction kinds.
+Facts: Artificial Analysis Intelligence Index v5, 9 evals: knowledge work, coding, science and general at 25% each;
+mostly English. December 2026: Claude Fable 5.2 (max effort) 65; Claude Opus 5.5 (max effort) 59. MMLU: 57 subjects, top models over 90%. GSM1k: drops up to 8 points. IFEval: about 500 prompts, 25 instruction kinds.
 render: TIMELINE=.../w02d6-bench.timeline.json manim -r 2560,1440 --fps 30 w02d6-bench.manim.py ReadingBenchmarks"""
 import json, os
 from manim import *
@@ -111,9 +110,9 @@ class ReadingBenchmarks(Scene):
         self.add(T(f"<b>{n}</b>    {text}", 28, DIM).to_corner(UL, buff=0.45))
 
     def construct(self):
-        # 1 · Fifty-eight against fifty
-        s = "ask"; self.title(1, "Fifty-eight against fifty")
-        bars, labs = barchart([0.58, 0.50], ["model 1: 58", "model 2: 50"], [BLUE, VIOLET], unit=5.0, w=1.2, buff=1.0, size=26)
+        # 1 · Sixty-five against fifty-nine
+        s = "ask"; self.title(1, "Sixty-five against fifty-nine")
+        bars, labs = barchart([0.65, 0.59], ["model 1: 65", "model 2: 59"], [BLUE, VIOLET], unit=5.0, w=1.2, buff=1.0, size=26)
         VGroup(bars, labs).shift(LEFT * 3.0 + DOWN * 0.6)
         lb = T("Leaderboard scores", 24, DIM).next_to(bars, UP, buff=0.3)
         self.go(s, 0, FadeIn(lb), GrowFromEdge(bars[0], DOWN), GrowFromEdge(bars[1], DOWN), FadeIn(labs), rt=0.8)
@@ -128,35 +127,31 @@ class ReadingBenchmarks(Scene):
         s = "what"; self.title(2, "A fixed public test")
         h = T("A benchmark: a fixed public test, with a score", 32, INK).shift(UP * 2.4)
         self.go(s, 0, Write(h), rt=0.8)
-        ix = T("Artificial Analysis Intelligence Index: 10 evals, 4 areas", 26, GOLD).shift(UP * 1.5)
+        ix = T("Artificial Analysis Intelligence Index: 9 evals, 4 areas", 26, GOLD).shift(UP * 1.5)
         self.go(s, 1, FadeIn(ix), rt=0.5)
-        parts = [(30, "agents 30%", BLUE), (20, "coding 20%", GREEN), (30, "knowledge, long documents 30%", GOLD), (20, "science 20%", VIOLET)]
+        parts = [(25, "knowledge work 25%", GOLD), (25, "coding 25%", GREEN), (25, "science 25%", VIOLET), (25, "general 25%", BLUE)]
         segs = VGroup(*[Rectangle(width=11.0 * p / 100, height=0.8, stroke_color=BG, stroke_width=2, fill_color=c, fill_opacity=0.75) for p, _, c in parts]).arrange(RIGHT, buff=0).shift(UP * 0.3)
         sl = VGroup(*[T(n, 22, c).next_to(sg, DOWN, buff=0.2) for (_, n, c), sg in zip(parts, segs)])
-        self.go(s, 2, GrowFromEdge(segs[0], LEFT), FadeIn(sl[0]), rt=0.5)
-        self.mid(s, 2, 0.5, GrowFromEdge(segs[1], LEFT), FadeIn(sl[1]), rt=0.5)
-        self.go(s, 3, GrowFromEdge(segs[2], LEFT), FadeIn(sl[2]), rt=0.5)
-        self.mid(s, 3, 0.55, GrowFromEdge(segs[3], LEFT), FadeIn(sl[3]), rt=0.5)
+        self.go(s, 2, GrowFromEdge(segs[0], LEFT), FadeIn(sl[0]), rt=0.4)
+        self.mid(s, 2, 0.25, GrowFromEdge(segs[1], LEFT), FadeIn(sl[1]), rt=0.4)
+        self.mid(s, 2, 0.5, GrowFromEdge(segs[2], LEFT), FadeIn(sl[2]), rt=0.4)
+        self.mid(s, 2, 0.75, GrowFromEdge(segs[3], LEFT), FadeIn(sl[3]), rt=0.4)
         en = T("mostly English text", 28, RED).shift(DOWN * 1.6)
-        self.go(s, 4, FadeIn(en), rt=0.5)
+        self.go(s, 3, FadeIn(en), rt=0.5)
         self.close(s)
 
         # 3 · The top score
         s = "top"; self.title(3, "The top score")
-        h = T("Late October 2026", 28, DIM).shift(UP * 2.4)
-        r1 = VGroup(T("Claude Opus 5.5, max effort", 28, INK), T("score: 58", 28, GREEN)).arrange(RIGHT, buff=0.5)
-        r2 = VGroup(T("GPT-6.1 Sol, high effort: 50", 28, INK), T("only $0.32 per task", 28, GOLD)).arrange(RIGHT, buff=0.5)
-        VGroup(r1, r2).arrange(DOWN, buff=0.4, aligned_edge=LEFT).shift(UP * 1.0)
+        h = T("December 2026", 28, DIM).shift(UP * 2.4)
+        r1 = VGroup(T("Claude Fable 5.2, max effort", 28, INK), T("score: 65", 28, GREEN)).arrange(RIGHT, buff=0.5).shift(UP * 1.2)
         self.go(s, 0, FadeIn(h), FadeIn(r1[0]), rt=0.5)
         self.mid(s, 0, 0.6, FadeIn(r1[1]), rt=0.4)
-        self.go(s, 1, FadeIn(r2[0]), rt=0.5)
-        self.mid(s, 1, 0.6, FadeIn(r2[1]), rt=0.4)
         sh = T("ship the top score?", 30, VIOLET).shift(DOWN * 0.6)
         a = T("A general test knows nothing about your tickets", 28, RED).next_to(sh, DOWN, buff=0.35)
         b = T("And every test gets old", 28, RED).next_to(a, DOWN, buff=0.2)
-        self.go(s, 2, FadeIn(sh), rt=0.4)
-        self.mid(s, 2, 0.35, FadeIn(a), rt=0.5)
-        self.mid(s, 2, 0.7, FadeIn(b), rt=0.4)
+        self.go(s, 1, FadeIn(sh), rt=0.4)
+        self.mid(s, 1, 0.35, FadeIn(a), rt=0.5)
+        self.mid(s, 1, 0.7, FadeIn(b), rt=0.4)
         self.close(s)
 
         # 4 · An exam that never changes
@@ -237,7 +232,7 @@ class ReadingBenchmarks(Scene):
 
         # 9 · The moral
         s = "moral"; self.title(9, "The moral")
-        q = T("Fifty-eight against fifty, on your tickets? The score cannot tell you.", 30, INK).shift(UP * 2.3)
+        q = T("Sixty-five against fifty-nine, on your tickets? The score cannot tell you.", 30, INK).shift(UP * 2.3)
         self.go(s, 0, Write(q), rt=0.9)
         rows = numbered([("a general test that gets old", INK), ("good for a shortlist", GREEN), ("saturation and leaks limit it", RED)], size=30).shift(UP * 0.1)
         self.go(s, 1, LaggedStart(*[FadeIn(x, shift=RIGHT * 0.2) for x in rows], lag_ratio=0.5), rt=1.4)

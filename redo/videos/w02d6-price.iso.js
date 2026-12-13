@@ -7,7 +7,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'Long prompts, short answers', job: 'The job', bill: 'Three bills', split: 'The split', think: 'Hidden thinking',
     effort: 'Effort, the second dial', decide: 'Quality first, then price', steps: 'One repeatable process', trap: 'Cost alone is a trap', moral: 'The moral' };
@@ -123,11 +123,11 @@
       ents += fade(D.Gauge({ x: -28, y: -35, value: .96, highlight: lt >= L[2] && lt < L[3] }) + D.Stopwatch({ x: 42, y: 0, value: Math.min(.99, .2 + run / 6) }), xOn);
       var over = rail('Effort: the second dial', 'ink', inA(lt, L[0] + .3));
       over += rail('Claude Opus 5.5, measured by Artificial Analysis', 'violet', inA(lt, f(0, .5)), 1);
-      over += fade(P({ x: -217, y: 128, text: 'medium effort: score 51', tone: 'mint' }) + P({ x: -217, y: 160, text: '$1.34 per task, first output ~10 s', tone: 'plain' }), mOn);
-      over += fade(P({ x: 7, y: 58, text: 'max effort: score 58', tone: 'mint' }) + P({ x: 7, y: 90, text: '$5.98 per task, first output ~589 s', tone: 'danger' }), xOn);
-      over += cp(5, 'about 4.5 times the cost', 'danger', inA(lt, L[3] + .3));
-      over += cp(6, 'and far slower to start', 'sand', inA(lt, f(3, .3)));
-      over += cp(7, 'times can include thinking', 'plain', inA(lt, f(3, .7)));
+      over += fade(P({ x: -217, y: 128, text: 'medium effort: score 48', tone: 'mint' }) + P({ x: -217, y: 160, text: 'first answer token: ~13 s', tone: 'plain' }), mOn);
+      over += fade(P({ x: 7, y: 58, text: 'max effort: score 59', tone: 'mint' }) + P({ x: 7, y: 90, text: '$10.04 per task, first token ~332 s', tone: 'danger' }), xOn);
+      over += cp(5, 'max effort: 11 more points', 'mint', inA(lt, L[3] + .3));
+      over += cp(6, 'first token: about 25 times later', 'danger', inA(lt, f(3, .3)));
+      over += cp(7, 'the times include thinking', 'plain', inA(lt, f(3, .7)));
       return { links: '', ents: ents, packets: '', over: over };
     },
 
