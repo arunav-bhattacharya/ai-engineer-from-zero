@@ -144,7 +144,7 @@ class HonestPage(Scene):
 
         # 5 · Rule 3: show refusals
         s = "refuse"; self.title(5, "Rule 3: show refusals")
-        q = T("The docs do not cover a question. How should the page show it? Make a guess.", 28, VIOLET).shift(UP * 2.3)
+        q = T("The docs do not cover a question. How does the page show it? Make a guess.", 28, VIOLET).shift(UP * 2.3)
         self.go(s, 0, FadeIn(q), rt=0.5)
         ok = node("The docs do not cover this.", GREEN, w=5.0).shift(UP * 0.6)
         no = VGroup(VGroup(node("Error 500", RED, w=2.6), T("never", 24, RED)).arrange(DOWN, buff=0.2), VGroup(RoundedRectangle(corner_radius=0.15, width=2.6, height=0.9, color=RED), T("never: an empty bubble", 24, RED)).arrange(DOWN, buff=0.2)).arrange(RIGHT, buff=1.2).shift(DOWN * 1.2)
