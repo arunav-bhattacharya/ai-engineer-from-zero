@@ -58,10 +58,10 @@ done
 python3 redo/pipeline/live_index.py   # live.json: which lesson pages are live
 python3 redo/pipeline/landing.py      # the landing page at /: its course map marks the live lessons
 python3 redo/pipeline/search_index.py # the site search: web/redo/search.json
-python3 redo/pipeline/sitepages.py    # About, the corrections log and the 404 page (web/about, web/corrections, web/404.html)
+python3 redo/pipeline/sitepages.py    # About, the corrections log and the 404 page (web/about, web/corrections, web/route, web/404.html)
 
 [ $DRY = 1 ] && { echo "dry run: nothing committed"; exit 0; }
-git add redo/content redo/videos redo/site redo/sample web/redo web/home web/about web/corrections web/404.html
+git add redo/content redo/videos redo/site redo/sample web/redo web/home web/about web/corrections web/route web/404.html
 MSG="Go live: ${LIDS[*]+${LIDS[*]}}"; [ $REBUILD = 1 ] && MSG="Rebuild every live page: $WHY"
 git commit -q -m "$MSG
 
