@@ -51,9 +51,18 @@ echo "$P" | grep -q OVERFLOW && stop "phone overflow"
 echo "== bounds"
 B=$(node redo/pipeline/bounds.js "${CHK[@]}" 2>&1 | tail -n 400); echo "$B"
 [ "$(echo "$B" | grep -c ' all inside$')" = ${#CHK[@]} ] || stop "bounds"
-echo "== arrowheads (no head under a 3D object, on every step)"
-H=$(node redo/pipeline/headcheck.js "${CHK[@]}" 2>&1 | tail -n 400); echo "$H"
-[ "$(echo "$H" | grep -c ' all heads clear$')" = ${#CHK[@]} ] || stop "arrowheads"
+# The diagram check (owner rule): only diagrams that were created or changed. A lesson's diagram changed when its scene
+# or its tour (the beats the scene draws) changed, or it was never live; when the drawing code (bundle.js, library.js)
+# changed, every diagram changed with it.
+if [ -z "$LASTGL" ] || ! git diff --quiet "$LASTGL" HEAD -- redo/site/bundle.js redo/site/library.js; then DCHK=("${NEW[@]}")
+else DCHK=(); for L in "${NEW[@]}"; do
+  if ! git cat-file -e "HEAD:web/redo/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/site/scenes/$L.js" "redo/content/$L.tour.json"; then DCHK+=("$L"); fi
+done; fi
+if [ ${#DCHK[@]} -gt 0 ]; then
+  echo "== diagrams created or changed (${#DCHK[@]}): arrowheads, lines, label spacing on every beat"
+  H=$(node redo/pipeline/diagcheck.js "${DCHK[@]}" 2>&1 | tail -n 400); echo "$H"
+  [ "$(echo "$H" | grep -c ' diagrams clean$')" = ${#DCHK[@]} ] || stop "diagram check"
+else echo "== no diagram was created or changed: diagram check skipped"; fi
 
 echo "== dashes in the new lessons' text"
 # count real en and em dashes (U+2013, U+2014); a byte grep in this locale also matches other characters that start with byte e2

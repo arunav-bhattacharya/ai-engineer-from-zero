@@ -266,7 +266,8 @@
   // Move a packet along a link path. Returns stop(). opts: { duration, back, loop, pause, onArrive }
   function animate(root, linkId, pktId, opts) {
     opts = opts || {};
-    var path = root.querySelector('#' + linkId), pkt = root.querySelector('#' + pktId);
+    var esc = function (id) { return '#' + (window.CSS && CSS.escape ? CSS.escape(id) : id); };   // ids such as 1v start with a digit
+    var path = root.querySelector(esc(linkId)), pkt = root.querySelector(esc(pktId));
     if (!path || !pkt || !path.getTotalLength) return function () {};
     var len = path.getTotalLength(), dur = opts.duration || 1300, pause = opts.pause == null ? 450 : opts.pause;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

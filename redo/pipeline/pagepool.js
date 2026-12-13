@@ -12,7 +12,7 @@ module.exports = async function pool(pptr, ids, setup, run) {
       let p = await b.newPage(); await setup(p);
       while (next < ids.length) {
         const id = ids[next++], limit = +process.env.CHECK_TIMEOUT || 240;
-        let t; const line = await Promise.race([run(p, id), new Promise(r => { t = setTimeout(() => r(id + ' TIMEOUT after ' + limit + ' s'), limit * 1000); })]);
+        let t; const line = await Promise.race([run(p, id).catch(e => id + ' ERROR ' + String(e && e.message || e).split('\n')[0]), new Promise(r => { t = setTimeout(() => r(id + ' TIMEOUT after ' + limit + ' s'), limit * 1000); })]);
         clearTimeout(t); console.log(line);
         if (/ TIMEOUT /.test(line)) { await p.close().catch(() => {}); p = await b.newPage(); await setup(p); }   // a stuck page: start a fresh one
       }
