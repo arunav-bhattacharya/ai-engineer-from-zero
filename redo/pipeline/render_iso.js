@@ -13,9 +13,11 @@ const TL = JSON.parse(fs.readFileSync(timelineJson, 'utf8'));
 // written for Comfortaa keeps Comfortaa, so its labels still fit the boxes it was laid out for.
 const SCENE_FONT = /setupMeasure[^\n]*\bInter\b/.test(fs.readFileSync(sceneJs, 'utf8')) ? 'Inter' : 'Comfortaa';
 // --theme=origin (the Origin design system, owner 2026-12-13; every new or re-rendered House 3D video): the frame uses
-// the site's Origin tokens and draws and measures every label in the Origin diagram face, whatever the scene names.
+// the site's Origin tokens, on a slightly warmer paper than the page (VIDEO_PAPER, owner), and draws and measures every
+// label in Inter, whatever the scene names: the owner keeps Inter for House 3D videos (Manim keeps its own font).
 const ORIGIN = opt.theme === 'origin';
-const FONT = ORIGIN ? 'Atkinson Hyperlegible Next' : SCENE_FONT;
+const FONT = ORIGIN ? 'Inter' : SCENE_FONT;
+const VIDEO_PAPER = process.env.VIDEO_PAPER || '#FAF5EA';
 const WEIGHT = (fs.readFileSync(sceneJs, 'utf8').match(/c\.font = '(\d+) /) || [0, '700'])[1];
 const ORIGIN_SLAB = ['#F1EDE3', '#E7E2D6', '#DDD7C9', '#C9C2B1'];
 // A new video (Inter) also draws on the Clean theme, the site default: frame-clean.css holds its light tokens and CLEAN_SLAB
@@ -33,6 +35,7 @@ function framePage() {
   return `<!doctype html><html data-theme="light"><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${FONT.replace(/ /g, '+')}:wght@400..700&display=swap">
 <style>${css}
+${ORIGIN ? `:root{--paper:${VIDEO_PAPER}}` : ''}
 html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:var(--paper)}
 #f{position:relative;width:1280px;height:720px;font-family:'${FONT}',system-ui,sans-serif}
 #f .ido-stage-svg, #f .ido-stage-svg text{font-family:'${FONT}',system-ui,sans-serif}

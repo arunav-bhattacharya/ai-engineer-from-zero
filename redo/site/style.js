@@ -2,7 +2,7 @@
    origin-style.js owns every choice: theme, accent, paper, the fonts, sizes and weights of text, diagrams and code. It keeps
    them in this browser (origin-style-2) and sets them on <html> before the first paint.
    This file keeps the small API that the lesson pages and the landing page use:
-     afzStyle.init()   starts the Style card (the button #styleBtn, the "On this page" button #tocBtn) and sets
+     afzStyle.init()   starts the Style card (the button #styleBtn) and sets
                        IsoDiagram.measure, so the stage measures its labels in the chosen diagram font and weight.
                        A lesson page has #styleAV (its Audio and video block): init() moves it into the card, before Reset.
      afzStyle.on(fn)   calls fn(what) after each change: 'font' (a font, a diagram size or weight: labels must be measured
@@ -41,7 +41,7 @@
     if (O) {
       var av = document.getElementById('styleAV'), sections = [];
       if (av) { av.hidden = false; sections.push({ title: 'Audio and video', node: av }); }
-      O.init({ button: document.getElementById('styleBtn'), tocButton: document.getElementById('tocBtn'), bar: false, sections: sections });
+      O.init({ button: document.getElementById('styleBtn'), bar: false, sections: sections });
       O.on(function (what) { vars(); emit(MAP[what] || what); });
       O.ready.then(function () { emit('font'); });
     }
