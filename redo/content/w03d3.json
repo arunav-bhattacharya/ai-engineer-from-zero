@@ -6,10 +6,10 @@
  "guess": {
   "q": "A streamed call and a normal call both ask for the same 400-token answer. Which statement is true?",
   "options": [
-   "The streamed call finishes much sooner overall",
-   "The streamed call costs fewer tokens",
-   "Both take about the same total time, but the streamed one shows its first words much sooner",
-   "A stream cannot fail once text starts to arrive"
+   "The streamed call finishes much sooner, because it starts at once",
+   "The streamed call costs fewer tokens, because it sends pieces",
+   "Both take about the same time, but the stream shows words sooner",
+   "A stream cannot fail once the first words start to arrive"
   ],
   "answer": 2,
   "why": "The model writes tokens at the same speed either way, and you pay for the same tokens. Streaming changes when you see them, so the wait feels short."
@@ -284,10 +284,10 @@
   {
    "q": "Users say that the chat freezes for six seconds, then the full answer appears at once. Your server logs show that streaming is on. What is the most likely cause?",
    "options": [
-    "The model is too large for streaming",
-    "The provider does not support streaming",
-    "Token usage reports are turned off",
-    "A proxy, or a print call without flush, holds the stream in a buffer"
+    "The model is too large, so the provider streams in one piece",
+    "The provider does not support streaming for this model",
+    "The server sends usage reports first, and they take the six seconds",
+    "A proxy, or a print without flush, holds the stream in a buffer"
    ],
    "answer": 3,
    "why": "When streaming is on and the text still arrives all at once, something between the model and the user holds the pieces."
@@ -295,10 +295,10 @@
   {
    "q": "A Claude stream sends two text pieces, then an `overloaded_error` event. The HTTP status was 200. What do the automatic retries of the SDK do?",
    "options": [
-    "Nothing, because the request already succeeded at the HTTP level",
-    "They retry the stream twice",
-    "They resume the stream from the last piece",
-    "They switch to a non-streaming call"
+    "Nothing, because the HTTP request already succeeded",
+    "They retry the whole stream up to two times",
+    "They resume the stream from the last piece that arrived",
+    "They switch to a non-streaming call and retry"
    ],
    "answer": 0,
    "why": "SDK retries act on HTTP errors before the response starts. So a mid-stream error is the job of your code."
@@ -306,10 +306,10 @@
   {
    "q": "You stream a tool call whose JSON input arrives as `input_json_delta` pieces. When do you parse the JSON?",
    "options": [
-    "On each piece as it arrives",
-    "After `content_block_stop`, once all the pieces are joined",
-    "At `message_start`",
-    "Never, because tool input cannot be streamed"
+    "On each piece as it arrives, so that errors show up early",
+    "After `content_block_stop`, once all pieces are joined",
+    "At `message_start`, before the first piece arrives",
+    "Never, because tool input cannot be streamed as JSON"
    ],
    "answer": 1,
    "why": "Each piece is a fragment, so the JSON parses only once the block is complete."
