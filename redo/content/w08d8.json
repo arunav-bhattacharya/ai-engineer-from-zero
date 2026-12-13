@@ -6,10 +6,10 @@
  "guess": {
   "q": "A 2026 study compared a GPT-4o agent that decides when and how to search with a well-tuned fixed RAG pipeline. What did it find?",
   "options": [
-   "The agent won on every dataset",
+   "The agent won on every dataset, at about the same cost",
    "Neither won everywhere, and the agent cost up to 3.6 times more",
-   "The fixed pipeline won on every dataset",
-   "They scored the same at the same cost"
+   "The fixed pipeline won on every dataset, and it cost less than the agent",
+   "They scored the same, and the agent cost about the same as well"
   ],
   "answer": 1,
   "why": "The agent wrote better queries, but the fixed pipeline picked better final documents and was much cheaper. So you measure on your own questions before you switch."
@@ -299,9 +299,9 @@
   {
    "q": "The first docs_search_policies call for \"Can I pay with PayPal?\" returns a WEAK note. What does this agent do next?",
    "options": [
-    "Answer from the model's own knowledge",
-    "Search the FAQ again and again until something matches",
-    "Refuse at once, as the improved RAG bot did",
+    "Answer from the model's own knowledge, and add a short warning",
+    "Search the FAQ again and again with the same words until something matches",
+    "Refuse at once, as the improved RAG bot did on a weak note",
     "Search once more with other words, and refuse if that is weak too"
    ],
    "answer": 3,
@@ -311,9 +311,9 @@
    "q": "On your test set the agent and the pipeline pass the same single-doc cases, but the agent makes about 4 model calls a question. It wins only on multi-hop cases. What is the best next step?",
    "options": [
     "Route single-doc questions to the pipeline and multi-hop ones to the agent",
-    "Ship the agent everywhere, since it never loses",
-    "Drop the agent, since it costs more",
-    "Raise MAX_STEPS so the agent wins more"
+    "Ship the agent everywhere, since it never loses on any case in the test set",
+    "Drop the agent, since it costs more and wins only on a few cases",
+    "Raise MAX_STEPS so that the agent wins more of the single-doc cases too"
    ],
    "answer": 0,
    "why": "Use each path where it wins: the cheap one for simple questions, the agent where extra calls buy better answers."
