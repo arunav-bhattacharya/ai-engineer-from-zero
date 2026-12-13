@@ -327,10 +327,10 @@
   {
    "q": "One Temporal Activity asks a model whether to refund, then calls the refund API. The refund call succeeds, but its response times out. What happens on the Activity retry?",
    "options": [
-    "Nothing, because Temporal skips lines that already ran",
-    "The model runs again, and the refund can go out twice unless the refund call has an idempotency key",
-    "The SDK rolls the refund back",
-    "Temporal treats the timeout as non-retryable"
+    "Nothing runs twice, because Temporal skips the lines that already succeeded",
+    "The whole Activity runs again, so a refund without a key can go out twice",
+    "The SDK rolls the first refund back, and then the Activity runs again",
+    "Temporal treats the timeout as final and does not retry the Activity"
    ],
    "answer": 1,
    "why": "An Activity retries as a whole, so the side effect needs an idempotency key or an Activity of its own."
