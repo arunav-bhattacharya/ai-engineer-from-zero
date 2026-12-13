@@ -6,10 +6,10 @@
  "guess": {
   "q": "Your Claude calls start to fail with 429. The error says `enforced_spend_limit_reached`, and there is no `retry-after` header. What happens if you keep up retries with backoff?",
   "options": [
-   "It clears within a minute",
-   "It succeeds once the token bucket refills",
-   "It keeps failing until access resumes, so the retries only add noise",
-   "The SDK switches you to a cheaper model"
+   "It clears within a minute, once the rate window resets",
+   "It succeeds after a few tries, once the token bucket refills",
+   "It fails until access resumes, so retries add only noise",
+   "The SDK switches you to a cheaper model after 3 tries"
   ],
   "answer": 2,
   "why": "A spend-cap 429 is like a card at its credit limit. It stays blocked until access resumes, and for a tier cap that is the start of next month. So stop and alert. Do not retry."
@@ -316,10 +316,10 @@
   {
    "q": "Your app gets 429s while its request count is only 40% of the limit per minute. What is a likely cause?",
    "options": [
-    "Traffic arrives in bursts, and the token bucket empties in each burst",
-    "The API key is wrong",
-    "Streaming is on",
-    "The model is retired"
+    "Traffic comes in bursts, and each burst empties the bucket",
+    "Streaming calls count twice against the request limit",
+    "The model is retired, so the API returns 429 instead of 404",
+    "Each 429 adds a penalty that lowers your limit for one hour"
    ],
    "answer": 0,
    "why": "Limits refill all the time, so a burst can trip them even when the average per minute is low."
