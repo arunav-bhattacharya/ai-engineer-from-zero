@@ -5,7 +5,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'An older tutorial', persona: 'The expert line', errors: 'Two tricks that fail', noise: 'Three tricks that add noise', oven: 'An old recipe, a new oven',
     code: 'A prompt is code', samples: 'A small sample set', runs: 'Run it more than once', limits: 'Where this stops', moral: 'The moral' };
@@ -91,7 +91,7 @@
       over += pill(COL(2).x, COL(2).y, 'use structured output', 'mint', inA(lt, f(1, .6)), 'check');
       over += pill(COL(4).x, COL(4).y, 'temperature: 0', 'sand', inA(lt, L[2] + .2));
       over += pill(COL(5).x, COL(5).y, 'Claude: rejected', 'danger', inA(lt, f(2, .45)));
-      over += pill(COL(6).x, COL(6).y, 'GPT-6: reasoning off only', 'danger', inA(lt, f(2, .75)));
+      over += pill(COL(6).x, COL(6).y, 'GPT-6 docs: effort, not temperature', 'sand', inA(lt, f(2, .75)));
       over += pill(COL(7).x, COL(7).y, 'close the gaps instead', 'mint', inA(lt, L[3] + .2), 'check');
       var bad = shut ? 'poison' : 'req';
       var pk = loop(a.pts, lt, .3, 99, 1.2, lt < L[3] ? bad : 'req') + (shut ? '' : loop(m.pts, lt, .9, 99, 1.2, 'msg', false, 'rect'));
