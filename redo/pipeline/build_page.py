@@ -380,14 +380,20 @@ def lnav_end(lid, built):
 
 ex = (SITE.parent.parent / "redo/site/shell.html").read_text()
 # The Style menu's markup is shared with the landing page (stylepop.html); a lesson page adds its Audio and video section.
-STYLE_AV = ('      <section class="sp-sec" aria-label="Audio and video">\n        <div class="sp-row"><span class="ido-eyebrow">Audio and video</span></div>\n'
-            '        <div class="sp-opts" id="vOpts"></div>\n      </section>')
+STYLE_AV = '  <div class="o-av" id="styleAV" hidden><div id="vOpts"></div></div>'
+# "Lesson 28 of 126" at the right of the top bar (the appendix lessons count apart)
+_NCORE = sum(len(w["lessons"]) for w in CORE)
+LESSON_OF = (f"Appendix lesson {NUM[X['id']]}" if NUM[X['id']].startswith("A") else f"Lesson {NUM[X['id']]} of {_NCORE}")
+# The Origin Style menu runs in the head. A reader who chose the dark theme in the old menu keeps it.
+ORIGIN_BOOT = ("try{if(!localStorage.getItem('origin-style-2')&&localStorage.getItem('afz-theme')==='dark')"
+               "localStorage.setItem('origin-style-2',JSON.stringify({theme:'dark'}))}catch(e){}\n")
 _p, _n = neighbours(X["id"])
 RELS = "".join(f'<link rel="{r}" href="{nav_href(o, built)}">\n' for r, o in (("prev", _p), ("next", _n)) if o)
 page = (ex.replace("</head>", RELS + "</head>", 1).replace("{{TITLE}}", esc(X["title"]) + " · AI Engineer, from zero")
           .replace("{{CORE_IDS}}", " ".join(l for w in CORE for l in w["lessons"]))
           .replace("{{STYLEPOP}}", (SITE / "stylepop.html").read_text().rstrip("\n").replace("{{STYLE_AV}}", STYLE_AV))
-          .replace("{{CSS}}", (SITE / "ds.css").read_text() + "\n" + (SITE / "style.css").read_text() + "\n" + (SITE / "lesson.css").read_text())
+          .replace("{{CSS}}", "\n".join((SITE / f).read_text() for f in ("ds.css", "style.css", "lesson.css", "origin.css", "origin-site.css")))
+          .replace("{{ORIGIN_STYLE}}", ORIGIN_BOOT + (SITE / "origin-style.js").read_text()).replace("{{LESSON_OF}}", LESSON_OF)
           .replace("{{NAV}}", "".join(navh)).replace("{{LNAV_TOP}}", lnav_top(X["id"], built)).replace("{{LNAV_END}}", lnav_end(X["id"], built)).replace("{{BODY}}", lids("\n".join(body))).replace("{{LISTEN}}", listen).replace("{{TOC}}", tocs)
           .replace("{{BUNDLE}}", (SITE / "bundle.js").read_text() + "\n" + (SITE / "library.js").read_text())
           .replace("{{SCENE}}", (SITE / f"scenes/{X['id']}.js").read_text())

@@ -5,7 +5,7 @@ const pptr = require(process.env.PPTR);
   const b = await pptr.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new' });
   const p = await b.newPage(); await p.setViewport({ width: 1400, height: 900 });
   for (const l of process.argv.slice(2)) {
-    await p.goto(`http://localhost:8767/redo/${l}/?t=${Date.now()}`, { waitUntil: 'networkidle2' });
+    await p.goto(`${process.env.CHECK_BASE || "http://localhost:8767"}/redo/${l}/?t=${Date.now()}`, { waitUntil: 'networkidle2' });
     const r = await p.evaluate(async () => {
       const sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};
       const steps = [...document.querySelectorAll('button[aria-label^="Step "]')];
