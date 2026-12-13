@@ -55,7 +55,7 @@
       D.Docs({ x: O.pages.x, y: O.pages.y, highlight: hi.pages }) +
       D.Person({ x: O.rev.x, y: O.rev.y, role: 'engineer', face: 'left', highlight: hi.rev });
     var NAMES = {
-      bot: 'Research agent', pages: '30 pages, versions', ledger: s === 0 ? '12 answers' : 'Evidence ledger', gate: checking ? 'check_row(): 4 checks' : 'No checks yet',
+      bot: 'Research agent', pages: '30 pages, versions', ledger: s === 0 ? '12 answers' : 'Evidence ledger', gate: checking ? '4 checks' : 'No checks yet',
       scales: s >= 3 ? 'Verdict per claim' : 'Verdicts', rev: 'Reviewer', pile: 'Rejected rows'
     };
     var TONE = { gate: checking ? 'plain' : 'danger', ledger: s === 0 && at(1) ? 'danger' : null, pile: rejected ? 'sand' : null };
