@@ -6,9 +6,9 @@
  "guess": {
   "q": "Your adapter scores 100% on the 192 training messages. What does that tell you about real use?",
   "options": [
-   "The learning rate was too low",
-   "It underfits",
-   "It will score about 100% on real messages too",
+   "The learning rate was too low, so the adapter only memorized the training set",
+   "It underfits, so it needs more epochs before it can handle real messages",
+   "It will score about 100% on real messages too, since they come from the same bank",
    "Very little: only held-out messages with new wording show how it generalizes"
   ],
   "answer": 3,
@@ -292,9 +292,9 @@
    "q": "After training, `eval_adapter.py` gives 0%, and the validation loss fell nicely. Every reply starts with `</think>`. What is the likely cause?",
    "options": [
     "The eval built its prompt with thinking on, so the format differs from training",
-    "The learning rate was too high",
-    "The adapter is too small",
-    "The test set is too big"
+    "The learning rate was too high, so the adapter forgot how replies must start",
+    "The adapter is too small, so it cannot hold the reply format of the training set",
+    "The test set is too big, so the eval script runs out of tokens on each reply"
    ],
    "answer": 0,
    "why": "With thinking on, the prompt ends with an open think tag. So the model closes the tag first, and the reply no longer equals the label."
@@ -302,10 +302,10 @@
   {
    "q": "Training a 9B model on your 32 GB Mac runs out of memory. What do you try first?",
    "options": [
-    "Raise the learning rate",
-    "Switch to full fine-tuning",
+    "Raise the learning rate, so that the model needs fewer steps and less memory",
+    "Switch to full fine-tuning, which needs less memory than a LoRA adapter",
     "A 4-bit base, a smaller batch and fewer layers, then `--grad-checkpoint`",
-    "A longer `max_seq_length`"
+    "A longer `max_seq_length`, so that each batch packs more text in fewer steps"
    ],
    "answer": 2,
    "why": "The memory tips of mlx-lm are a quantized base (QLoRA), a smaller batch, fewer layers and gradient checkpointing."
@@ -313,10 +313,10 @@
   {
    "q": "Your adapter scores 46 of 48, and the prompted baseline scores 44 of 48, on the same rows. What is the honest conclusion?",
    "options": [
-    "The adapter is clearly better, so ship it",
+    "The adapter is clearly better by 2 rows, so ship it and fuse it into the base",
     "Too close to call on 48 rows. Add more varied held-out data before you decide",
-    "The baseline is broken",
-    "Fuse it and delete the prompt"
+    "The baseline is broken, because a prompted model must score lower than a fine-tune",
+    "Fuse it and delete the prompt, since the adapter already beats the baseline"
    ],
    "answer": 1,
    "why": "Two rows out of 48 is within the noise for a small test set built from templates."
