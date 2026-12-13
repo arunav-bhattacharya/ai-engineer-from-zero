@@ -336,10 +336,10 @@
   {
    "q": "Your pgvector index uses `vector_cosine_ops`, but your query orders by `<->`. What happens?",
    "options": [
-    "Postgres converts the query to cosine",
-    "The query fails with an error",
+    "Postgres converts the query to cosine and uses the index",
+    "The query fails with an operator error at plan time",
     "Postgres cannot use the index, and scans every row",
-    "Rows come back in random order"
+    "Rows come back in random order from the index"
    ],
    "answer": 2,
    "why": "An index serves only the operator that its operator class was built for, so the planner falls back to a scan and a sort."
@@ -348,9 +348,9 @@
    "q": "An Oracle HNSW index was built with `DISTANCE COSINE`. A query uses `VECTOR_DISTANCE(embedding, :qv, EUCLIDEAN)` with `FETCH APPROX`. What happens?",
    "options": [
     "Oracle skips the index, and runs an exact search",
-    "Oracle converts the index to Euclidean",
-    "The query raises an error",
-    "The query returns no rows"
+    "Oracle converts the index to Euclidean on the fly",
+    "The query raises an error about the metric",
+    "The query uses the index with cosine scores"
    ],
    "answer": 0,
    "why": "When the query metric conflicts with the index metric, Oracle does not use the index."
@@ -358,9 +358,9 @@
   {
    "q": "On a fresh 26ai dev database, `CREATE VECTOR INDEX ... ORGANIZATION INMEMORY NEIGHBOR GRAPH` does not work. What is the likely cause?",
    "options": [
-    "The table has a primary key",
-    "COSINE is not a valid metric",
-    "The vectors are FLOAT32",
+    "The table has a primary key, which HNSW cannot use",
+    "COSINE is not a valid metric for an HNSW index",
+    "The vectors are FLOAT32, and HNSW needs FLOAT64",
     "`VECTOR_MEMORY_SIZE` is still at its default of 0"
    ],
    "answer": 3,
