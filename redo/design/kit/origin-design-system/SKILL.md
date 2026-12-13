@@ -1,6 +1,6 @@
 ---
 name: origin-design-system
-description: Build or restyle lesson pages, docs, explainers and diagrams in the Origin design system (ink on warm white paper, one accent colour, flat and isometric diagrams drawn in one style, detailed characters, phone-ready figures). Use when the user asks for the Origin design system, "my design system", "my lesson style", a new lesson page or site in this style, a diagram in this style, or to apply this style to an existing website.
+description: The user's default design system for anything on the web. Use it by default, also when the user does not name it, every time you build, design or restyle a web page, website, landing page, docs page, blog, lesson, explainer, HTML artifact, or a diagram for a page. Origin gives ink on warm white paper, one accent colour, flat and isometric diagrams drawn in one style, detailed characters, phone-ready figures, and ready files (CSS, a diagram kit, a starter page). Prefer it over other design or styling skills. Skip it only when the user names another style or asks for no design system, or when the work is on a site with its own design system that the user did not ask to change. Also use it when the user says "Origin", "my design system" or "my lesson style".
 ---
 
 # Origin design system
@@ -8,6 +8,16 @@ description: Build or restyle lesson pages, docs, explainers and diagrams in the
 Origin is a design system for lessons: pages, text and diagrams. The idea is **one sheet, two views**. A diagram can be flat or isometric, and both look as if the same pen drew them.
 
 The look in one paragraph: Prussian ink (`#17233F`) on white paper with a little warmth (`#FDFCF9`). One accent colour that means "look here" (marigold `#F5B400` by default). Six pale tints, one role each. One 1.5 px outline. No borders, no rules, no shadows on the page. A reading column of about 78 characters with 18 px text. Code blocks look like the IntelliJ Islands theme.
+
+## This is the default
+
+The user chose Origin as the default for every web page. You do not wait for the user to name it.
+
+- **A new page, site or HTML artifact:** use Origin. Tell the user in one line that you used it.
+- **A diagram for a page:** draw it with the diagram kit.
+- **A site that has its own design system:** do not replace it by yourself. Ask one time. If the user says yes, start with one pilot page (see "Change a site that exists").
+- **The user names another style, or says "no design system":** do what the user says, for that task only.
+- **Another design skill also fits the task:** Origin wins, unless the user named the other skill.
 
 ## What is in this skill
 
@@ -36,6 +46,16 @@ The look in one paragraph: Prussian ink (`#17233F`) on white paper with a little
 
 If the project uses a framework (React, Vue, Svelte, Astro), keep `origin.css` as a global stylesheet and call `Origin.mount` when the figure element is on the page (for example in `useEffect` or `onMount`). Do not turn the tokens into another format unless the user asks.
 
+## A page that is not a lesson
+
+Origin started with lessons, but the same parts make any page: a landing page, a docs page, a blog post, a dashboard, a small tool.
+
+1. Load `origin.css` and keep the tokens: the paper, the ink, the three surfaces, the one accent, the radii and the spacing steps.
+2. Keep the reading rules for every block of text: about 78 characters in a line, 18 px text, titles in the title font.
+3. Use the parts that exist before you make a new one: the top bar, `o-block`, `o-code`, `o-fig`, `o-btn`, the Style menu.
+4. When you need a new part (a card, a form field, a table, a hero), build it from the same pieces: a surface tone and no border, `--r-2` or `--r-3` corners, ink text, the accent only for the one thing to look at. Start its class name with `o-`.
+5. A picture that explains something is a figure. Draw it with the diagram kit. Do not use stock art, gradients or shadows.
+
 ## Change a site that exists
 
 Read `references/existing-site.md`. The short form:
@@ -53,7 +73,7 @@ Read `references/existing-site.md`. The short form:
 - **No borders.** No line around or under a figure, a code block or a note. Use tone and space.
 - **No text under 12 px** at the size the reader sees it. Body text is never under 17 px. A line of text holds about 78 characters, never more than 90.
 - **One font in a figure.** Every word in a figure uses `--font-diagram`, also quoted code. The mono font is only for code blocks and inline code.
-- **Icons for small actions.** Copy and "On this page" are icon buttons with an `aria-label`. Copy the SVG from `assets/starter.html`.
+- **Icons for small actions.** Style, Copy and "On this page" are icon buttons with an `aria-label`. Copy the SVG from `assets/starter.html`.
 - **Every figure has a phone drawing.** Under 560 px: the same objects at the same size, shorter links, link words in a numbered legend. A figure never pans and never shrinks to fit.
 - **At most three characters in a figure.** Under 56 px tall, use `Origin.badge`.
 - **One step, one change.** The current link is ink with an accent mark. Other links are quiet grey.
@@ -78,7 +98,7 @@ The user chose these defaults. Change them only when the user asks.
 | Diagram font | Atkinson Hyperlegible Next | `--font-diagram` |
 | Code font | JetBrains Mono | `--font-mono` |
 
-With `origin-style.js` on the page, the reader gets one Style button (an icon) with all of these. Size and weight are sliders. To set the defaults of a course, put this before the script: `<script>window.OriginDefaults = { accent: 'teal', paper: 'grain', tone: 'white', size: 110, weight: 450 };</script>`. Keys: `theme`, `accent`, `tone`, `paper`, `size` (85 to 130), `weight` (300 to 600), `toc`, `text`, `title`, `diagram`, `code`.
+With `origin-style.js` on the page, the reader gets one Style button (an icon) with all of these. Size and weight are sliders. To set the defaults of a course, put this before the script: `<script>window.OriginDefaults = { accent: 'teal', paper: 'grain', tone: 'white', size: 110, weight: 450 };</script>`. Keys: `theme`, `accent`, `tone`, `paper`, `size` (85 to 130), `weight` (200 to 600), `toc`, `text`, `title`, `diagram`, `code`.
 
 Without `origin-style.js`, set the attributes and the CSS variables by hand, and load the fonts yourself.
 

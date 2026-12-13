@@ -23,3 +23,6 @@ sed -e 's|`@figures.js`, `@sample.html`|`@example-figures.js`, `@example-lesson.
 rm -f kit/origin-design-system.zip
 (cd kit && zip -qr -X origin-design-system.zip origin-design-system -x '*.DS_Store')
 echo "built: $(du -sh "$K" | cut -f1) folder, $(du -h kit/origin-design-system.zip | cut -f1) zip"
+
+# The same zip with the ending .skill. In the Claude app, a .skill file has a button that saves it to the profile.
+cp kit/origin-design-system.zip kit/origin-design-system.skill

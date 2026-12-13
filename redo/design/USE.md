@@ -4,14 +4,23 @@ The folder `kit/origin-design-system/` is a **skill**: instructions for Claude, 
 
 ## Set it up once
 
-1. Download `kit/origin-design-system.zip` from this repo.
-2. Open claude.ai > **Customize > Skills** (https://claude.ai/customize/skills/yours).
-3. Choose **Add > Upload skill** and pick the zip.
-4. Start a new session. A session that is already open does not get the skill.
+1. Get `kit/origin-design-system.skill` (Claude sends it in the chat, or download it from this repo).
+2. In the Claude app, the file card has a button to save it as a skill. Click it.
+   If you do not see the button: open claude.ai > **Customize > Skills** (https://claude.ai/customize/skills/yours), choose **Add > Upload skill**, and pick the file. The `.zip` in the same folder is the same thing.
+3. Start a new session. A session that is already open does not get the skill.
 
 After that, the skill is in every new chat and every new cloud session of Claude Code.
 
-For Claude Code on your computer, also copy the folder to `~/.claude/skills/origin-design-system/`. Cloud sessions do not see that folder, so do both.
+For Claude Code on your computer, also unzip the file to `~/.claude/skills/origin-design-system/`. Cloud sessions do not see that folder, so do both.
+
+## It is the default
+
+The skill tells Claude to use Origin for every web page, also when you do not name it. You do not need to say "use Origin".
+
+- To use another style one time, say so: "no design system" or "use the style of this site".
+- A site that has its own design system is not changed by itself. Claude asks first.
+- To be extra sure, add this line in claude.ai > Settings > Profile, in your preferences: "For every web page, use my origin-design-system skill."
+- The old skill `isometric-lesson-diagrams` is still on. Origin is told to win, but if the old one still gets picked, turn it off in Customize > Skills.
 
 ## In a session of this repo
 
@@ -44,5 +53,5 @@ Give the session three things: `DESIGN.md`, `origin.css` and `origin.js` (with `
 ## When the system changes
 
 1. Change the files in `redo/design/` (`origin.css`, `origin.js`, `DESIGN.md`, …).
-2. Run `bash tools/build-kit.sh` in `redo/design/`. It builds the folder and the zip again.
-3. Upload the new zip in the same place. It replaces the old skill.
+2. Run `bash tools/build-kit.sh` in `redo/design/`. It builds the folder, the zip and the `.skill` file again.
+3. Save or upload the new file in the same place. It replaces the old skill.
