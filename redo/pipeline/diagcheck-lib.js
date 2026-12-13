@@ -40,8 +40,11 @@ window.diagCheck = function (svg, gap) {
       if (s) { var key = 'HEAD ' + name(s); if (!seen[key + p.getAttribute('d')]) { seen[key + p.getAttribute('d')] = 1; out.push('HEAD under ' + name(s) + lid(p)); } }
     });
     // the middle of the line: 14 units clear of each end, a sample every 3 units, fills only (a line may graze an outline)
-    for (var l = 14; l < L - 14; l += 3) { var q = pt(l), s2 = hit(q.x, q.y, true); if (s2 && !s2.closest('.ido-signpost')) {   // a route starts under its signpost's board, by design
-      out.push('LINE under ' + name(s2) + lid(p)); break; } }
+    // a hidden stretch counts only between two visible ones: a line that starts or ends under an object looks the same
+    // as one that starts at its edge (the arrowhead itself is the HEAD check)
+    var hid = []; for (var l = 0; l <= L; l += 3) { var q = pt(l), s2 = hit(q.x, q.y, true); hid.push(s2 && !s2.closest('.ido-signpost') ? s2 : null); }
+    var first = hid.findIndex(function (h) { return !h; }), last = hid.length - 1 - hid.slice().reverse().findIndex(function (h) { return !h; });
+    for (var m = first + 1; first >= 0 && m < last; m++) if (hid[m]) { out.push('LINE under ' + name(hid[m]) + lid(p)); break; }
   });
   var box = function (e) { var r = e.getBoundingClientRect(); return { x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }; };
   var near = function (a, b, d) { return a.x0 < b.x1 + d && b.x0 < a.x1 + d && a.y0 < b.y1 + d && b.y0 < a.y1 + d; };
