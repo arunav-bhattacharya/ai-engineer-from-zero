@@ -8,7 +8,7 @@
   "options": [
    "The model reads all 20,000 tokens, because 32 GB is plenty",
    "Ollama stops with an out-of-memory error",
-   "Ollama quietly keeps only a few thousand tokens, with no error",
+   "Ollama quietly keeps only a few thousand tokens",
    "macOS moves the model to the CPU and reads it all, slowly"
   ],
   "answer": 2,
@@ -432,10 +432,10 @@
   {
    "q": "On a teammate's M2 Mac, `brew --prefix` prints `/usr/local`. What is the most likely cause?",
    "options": [
-    "Their Homebrew version is too old",
-    "Homebrew was installed in Intel mode, under Rosetta or copied from an Intel Mac",
-    "The Mac has no Command Line Tools",
-    "Their shell is bash instead of zsh"
+    "Their Homebrew version is too old to know Apple Silicon",
+    "Homebrew was installed in Intel mode, under Rosetta",
+    "The Mac has no Command Line Tools installed yet",
+    "Their shell is bash, which reports another prefix"
    ],
    "answer": 1,
    "why": "Homebrew on Apple Silicon always lives in /opt/homebrew. /usr/local is the Intel location, which means emulated, slower packages."
@@ -443,10 +443,10 @@
   {
    "q": "You run `uv add crewai` in the main project and get \"No solution found\". What do you do?",
    "options": [
-    "Install it with `pip install` instead",
-    "Remove the `openai>=3.37` line from `pyproject.toml`",
-    "Create a separate project in `envs/crewai` and run that code with `uv run --project envs/crewai`",
-    "Switch the whole project to Python 3.12"
+    "Install it with `pip install` instead of uv",
+    "Remove the `openai>=3.37` line from `pyproject.toml`, then retry",
+    "Make a separate project in `envs/crewai`, and run it from there",
+    "Switch the whole project to Python 3.12, and try again"
    ],
    "answer": 2,
    "why": "The package needs an older openai library than your main project. So it gets its own environment, and your main project stays intact."
