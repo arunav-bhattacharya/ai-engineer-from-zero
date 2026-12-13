@@ -7,9 +7,9 @@
   "q": "A teammate says: a higher LoRA rank always gives better quality, so use the biggest rank that fits. What does recent research say?",
   "options": [
    "Rank is mostly a capacity limit. Past what the data needs, a higher rank adds little",
-   "True: quality rises steadily with rank",
-   "Rank 1 always fails",
-   "Rank must equal the number of layers"
+   "True: quality rises steadily with rank, so the biggest rank that fits is best",
+   "Rank 1 always fails, so use at least rank 64 for any real task",
+   "Rank must equal the number of transformer layers in the model, or the trainer refuses the config"
   ],
   "answer": 0,
   "why": "Recent tests found that LoRA matches full fine-tuning until the data outgrows the adapter. The best learning rate also barely depends on the rank."
@@ -247,7 +247,7 @@
   }
  ],
  "analogy": "LoRA is like a database migration on top of a frozen base schema:\n\n- The base stays the same, and the migration file is small.\n- You can roll it back, or bake it in.\n- Many migrations can target the same base.\n\nThe analogy breaks in one place. A migration is exact and readable. An adapter is a learned blur of numbers, and it works only on its exact base.",
- "diagram": "<svg viewBox=\"0 0 520 236\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"LoRA: the input goes through the frozen weight W and through two thin trained matrices A and B, and the results are added\"><rect class=\"bx\" x=\"12\" y=\"92\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"52.0\" y=\"118.0\" font-size=\"13\" text-anchor=\"middle\">Input x</text><rect class=\"bx\" x=\"118\" y=\"28\" width=\"160\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"198.0\" y=\"54.0\" font-size=\"13\" text-anchor=\"middle\">W (frozen)</text><text class=\"t\" x=\"198.0\" y=\"70.0\" font-size=\"11\" text-anchor=\"middle\">d x d, millions</text><rect class=\"bxt\" x=\"118\" y=\"146\" width=\"64\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"150.0\" y=\"169.0\" font-size=\"13\" text-anchor=\"middle\">A</text><text class=\"tk\" x=\"150.0\" y=\"185.0\" font-size=\"11\" text-anchor=\"middle\">r x d</text><rect class=\"bxt\" x=\"214\" y=\"146\" width=\"64\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"246.0\" y=\"169.0\" font-size=\"13\" text-anchor=\"middle\">B</text><text class=\"tk\" x=\"246.0\" y=\"185.0\" font-size=\"11\" text-anchor=\"middle\">d x r</text><rect class=\"bxg\" x=\"310\" y=\"92\" width=\"64\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"342.0\" y=\"118.0\" font-size=\"13\" text-anchor=\"middle\">Add</text><rect class=\"bx\" x=\"404\" y=\"92\" width=\"104\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"456.0\" y=\"112.0\" font-size=\"13\" text-anchor=\"middle\">Output</text><text class=\"t\" x=\"456.0\" y=\"128.0\" font-size=\"11\" text-anchor=\"middle\">W\u00b7x + B\u00b7A\u00b7x</text><line class=\"ln\" x1=\"92\" y1=\"106\" x2=\"115\" y2=\"64\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"92\" y1=\"122\" x2=\"115\" y2=\"166\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"182\" y1=\"171\" x2=\"211\" y2=\"171\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"278\" y1=\"56\" x2=\"307\" y2=\"102\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"278\" y1=\"171\" x2=\"307\" y2=\"128\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"374\" y1=\"114\" x2=\"401\" y2=\"114\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"198\" y=\"216\" font-size=\"11\" text-anchor=\"middle\">Only A and B train. B starts at zero.</text></svg>",
+ "diagram": "<svg viewBox=\"0 0 520 236\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"LoRA: the input goes through the frozen weight W and through two thin trained matrices A and B, and the results are added\"><rect class=\"bx\" x=\"12\" y=\"92\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"52.0\" y=\"118.0\" font-size=\"13\" text-anchor=\"middle\">Input x</text><rect class=\"bx\" x=\"118\" y=\"28\" width=\"160\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"198.0\" y=\"54.0\" font-size=\"13\" text-anchor=\"middle\">W (frozen)</text><text class=\"t\" x=\"198.0\" y=\"70.0\" font-size=\"11\" text-anchor=\"middle\">d x d, millions</text><rect class=\"bxt\" x=\"118\" y=\"146\" width=\"64\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"150.0\" y=\"169.0\" font-size=\"13\" text-anchor=\"middle\">A</text><text class=\"tk\" x=\"150.0\" y=\"185.0\" font-size=\"11\" text-anchor=\"middle\">r x d</text><rect class=\"bxt\" x=\"214\" y=\"146\" width=\"64\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"246.0\" y=\"169.0\" font-size=\"13\" text-anchor=\"middle\">B</text><text class=\"tk\" x=\"246.0\" y=\"185.0\" font-size=\"11\" text-anchor=\"middle\">d x r</text><rect class=\"bxg\" x=\"310\" y=\"92\" width=\"64\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"342.0\" y=\"118.0\" font-size=\"13\" text-anchor=\"middle\">Add</text><rect class=\"bx\" x=\"404\" y=\"92\" width=\"104\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"456.0\" y=\"112.0\" font-size=\"13\" text-anchor=\"middle\">Output</text><text class=\"t\" x=\"456.0\" y=\"128.0\" font-size=\"11\" text-anchor=\"middle\">W·x + B·A·x</text><line class=\"ln\" x1=\"92\" y1=\"106\" x2=\"115\" y2=\"64\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"92\" y1=\"122\" x2=\"115\" y2=\"166\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"182\" y1=\"171\" x2=\"211\" y2=\"171\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"278\" y1=\"56\" x2=\"307\" y2=\"102\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"278\" y1=\"171\" x2=\"307\" y2=\"128\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"374\" y1=\"114\" x2=\"401\" y2=\"114\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"198\" y=\"216\" font-size=\"11\" text-anchor=\"middle\">Only A and B train. B starts at zero.</text></svg>",
  "diagram_caption": "The input goes through the frozen W, and also through the thin A and B. The layer adds the two results.",
  "worked": {
   "title": "How big is a rank-16 adapter on all layers?",
@@ -320,10 +320,10 @@
   {
    "q": "Your rank-8 adapter on attention layers learned little after one epoch at a learning rate of 2e-5. What do you change first?",
    "options": [
-    "Raise the rank to 256",
+    "Raise the rank to 256, so that the adapter has room to learn more",
     "Raise the learning rate toward 2e-4, and adapt all linear layers",
-    "Train for 10 more epochs",
-    "Switch to full fine-tuning"
+    "Train for 10 more epochs, and keep the rate at 2e-5",
+    "Switch to full fine-tuning, because LoRA cannot learn this task"
    ],
    "answer": 1,
    "why": "2e-5 is a rate for full fine-tuning. LoRA wants about 10 times more, and all layers work better."
@@ -332,8 +332,8 @@
    "q": "You serve 30 fine-tunes of one base model, one for each customer. Which setup fits best?",
    "options": [
     "30 merged models, one per GPU",
-    "One model trained on all 30 customers together",
-    "QLoRA at serving time",
+    "One model trained on the data of all 30 customers together",
+    "QLoRA at serving time, to quantize each customer model",
     "One base model with 30 adapters, picked per request"
    ],
    "answer": 3,
@@ -342,10 +342,10 @@
   {
    "q": "A teammate loads your adapter for a Qwen model onto a Llama model of the same size. What happens?",
    "options": [
-    "It works, because the sizes match",
-    "It runs slower, and it gives the same answers",
+    "It works, because the sizes match and both models are transformers",
+    "It runs slower, and it gives the same answers as on the Qwen model it came from",
     "It fails or behaves erratically, because an adapter fits only its exact base",
-    "Ollama converts it automatically"
+    "Ollama converts it automatically to fit the Llama model at load time"
    ],
    "answer": 2,
    "why": "The adapter is a change to specific weights. On another model, those weights do not exist, or they mean something else."
