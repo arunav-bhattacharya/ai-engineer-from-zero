@@ -30,10 +30,13 @@ What already works well: simple writing, a story at the start of each part, "try
 
 Idea: **one sheet, two views.** An architect draws a flat plan and an angled view of the same building, and they belong together because the pen is the same. So a lesson diagram can be flat or isometric, and the style stays the same.
 
-- **Colour:** Prussian ink (`#17233F`) on white paper with a little warmth (`#FDFCF9`). One marigold accent (`#F5B400`) that means "look here". Six pale tints, one role each.
-- **Type:** Mali for titles. Atkinson Hyperlegible Next for text and every diagram label. JetBrains Mono for code.
+- **Colour:** Prussian ink (`#17233F`) on white paper with a little warmth (`#FDFCF9`). One accent that means "look here": marigold (`#F5B400`) by default, five other options. Six pale tints, one role each.
+- **Paper:** plain by default. Five textures as options: grain, fibre, cotton, dots, grid.
+- **Type:** four jobs. Mali for titles. Atkinson Hyperlegible Next for text and for diagram labels. JetBrains Mono for code. Each job can change on its own, from the main site's font list.
 - **Reading:** 66 characters per line, 18 px text, 1.62 line height.
+- **Clean page:** no borders, no rules, no frames. One "Style" button holds every option.
 - **Diagrams:** one 1.5 px outline, four kinds of line, one step mark, one tag. Every object has a flat drawing and an isometric drawing.
+- **Phones:** every figure has a second drawing for phones. Objects keep their size, links get shorter, link words move to a numbered legend.
 - **Mark:** three isometric axes that meet in a marigold dot. Every drawing starts at zero.
 
 It is original. I read the awesome-design-md files for their format and their level of detail, and copied no brand.
@@ -64,12 +67,13 @@ For `w04d1` that gives: sequence (Part 1), anatomy (Part 2), system scene (Part 
 7. **Flat tones, no gradients.** Three tones per material, light from the upper left.
 8. **Make objects bigger.** 14 to 16 grid nodes between linked objects, so the scene fills the sheet.
 9. **Tags never sit on links.** If a link runs under an object, the tag moves to the free side.
-10. **Every figure gets a frame:** FIG. n, a claim title, the kind, a caption, and an `aria-label` that tells the story.
+10. **Every figure gets a head and a caption, and no border:** FIG. n, a claim title, a caption, and an `aria-label` that tells the story.
 11. **No auto-play by default.** Keep Play, Pause, arrows, R and Space.
 12. **Videos use the same sheet, tints and text face** as the page figures.
-13. **Style menu gets smaller.** About 60 fonts and 12 palettes make every lesson look different. Keep theme, text size, motion and captions.
-14. **Phone rule.** A figure pans or switches to a stacked drawing before its labels go under 12 px.
-15. **Add to the check step:** look at each figure at phone width, in dark theme and in greyscale.
+13. **Style menu gets clearer.** One button. Theme, accent (six), paper (six), and four font lists: titles, text, diagrams, code. The font lists keep all the fonts of the main site. The 12 palettes go, because each one changes what a colour means.
+14. **Phone rule.** Every figure has a phone drawing. Objects keep their size, link words move to a legend. Nothing pans, nothing shrinks under 12 px.
+15. **Characters come from one baked file** (`characters.js`), with a badge form for small places.
+16. **Add to the check step:** look at each figure in its wide and its phone drawing, in dark theme and in greyscale.
 
 The geometry rules (grid nodes, axis-only links, Connect, geocheck) stay. They are good.
 
@@ -83,14 +87,21 @@ The geometry rules (grid nodes, axis-only links, Connect, geocheck) stay. They a
 6. **Update the skill** with section 3.
 7. **Roll out** section by section. Videos last, because a re-render is the slowest step.
 
-## 5. Open choices for you
+## 5. Choices
 
-Decided in draft 0.2:
+Decided:
 
-- **Title face:** Mali. Other options are in `options.html` and can be tried live in the sample.
-- **People:** the detailed characters, re-inked. Limits: at most three per figure, never under 40 px tall.
-- **Paper:** white with a little warmth (`#FDFCF9`).
+- **Accent:** marigold is the default. Coral, teal, cobalt, violet and pink are options.
+- **Fonts:** Mali for titles. Text, diagram and code fonts have their own defaults and their own lists.
+- **People:** the detailed characters, re-inked. At most three per figure. A phone drawing keeps them large. Small places use the badge.
+- **Paper:** white with a little warmth (`#FDFCF9`), plain by default, five textures as options.
+- **Frames:** no border on or under a diagram. The page has no rules.
 
 Still open:
 
-- **Accent:** the one bright colour that means "look here". Marigold is the working choice. Six options are in `options.html` (`samples/options-accent.png`).
+- **Paper texture:** do you want one of the textures as the default, or plain?
+- **Next figure kinds to draw:** compare, flow, chart, map.
+
+## 6. Use Origin in another session
+
+See `USE.md`. In short: the folder `kit/origin-design-system/` is a skill. Upload `kit/origin-design-system.zip` once at claude.ai > Customize > Skills, and every new session can use it.

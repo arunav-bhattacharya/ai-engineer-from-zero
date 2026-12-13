@@ -160,28 +160,46 @@
   }
 
   /* ---------- characters: the detailed people of the lesson library, re-inked for Origin ----------
-     Needs the site's bundle.js and library.js (IsoDiagram.Person). Without them it falls back to the simple figure.
+     The sprites live in characters.js (window.OriginSprites), so the kit needs no other library.
      role: customer | engineer | agent | student | librarian | teacher | bot | person. (cx, cy) is the floor point under the feet.
-     opts.flat = plan view: the same character without the floor disc. */
-  var TINT = { blue: 'sky', orange: 'peach', purple: 'lilac', green: 'mint', yellow: 'butter', slab: 'stone' };
-  function character(cx, cy, role, k, opts) {
-    var D = root.IsoDiagram; opts = opts || {}; k = k || 1;
-    if (!D || !D.Person) return opts.flat ? fPerson(cx, cy - 16, 'peach') : person(cx, cy, 'peach', k);
-    var s = D.Person({ x: cx, y: cy - 40, role: role, face: opts.face });
-    s = s.replace(/<ellipse[^>]*filter="url\(#ido-blur-md\)"[^>]*\/>/, '');                 // the blurred shadow goes
-    if (opts.flat) s = s.replace(D.cyl(cx, cy - 4, 16, 4, 'slab', { sw: 1.3 }), '');          // plan view: no floor disc
-    s = s.replace(/url\(#ido-([a-z]+)-(top|side|round)\)/g, function (_, m, f) {             // gradients become flat tones
-      return 'var(--m-' + (TINT[m] || 'stone') + '-' + (f === 'top' ? 1 : f === 'round' ? 2 : 3) + ')';
-    });
-    s = s.replace(/url\(#ido-skin-(light|mid|deep)\)/g, function (_, t) {                    // skin: three flat tones, same in both themes
-      return { light: '#FBE5D3', mid: '#EBC29E', deep: '#B07E58' }[t];
-    });
-    s = s.replace(/#211e1b/gi, 'var(--d-ink)');                                               // one ink
+     k is the size: 1 = 64 px tall. Line weight does not grow with k.
+     opts.flat = plan view: the same character without the floor disc. opts.face = 'left' turns the character. */
+  function sprite(role, face, k) {
+    var S = root.OriginSprites, r = S && (S.roles[role] || S.roles.person);
+    if (!r) return null;
     var inner = g({});
-    inner.innerHTML = s;
-    inner.querySelectorAll('[stroke-width]').forEach(function (n) { n.setAttribute('stroke-width', parseFloat(n.getAttribute('stroke-width')) / k); });   // line weight does not scale
-    inner.setAttribute('transform', 'translate(' + cx + ' ' + cy + ') scale(' + k + ') translate(' + (-cx) + ' ' + (-cy) + ')');
-    return g({ class: 'o-obj' }, [opts.flat ? null : contact(cx, cy + 3, 19 * k), inner]);
+    inner.innerHTML = r[face === 'left' ? 'left' : 'right'];
+    inner.querySelectorAll('[stroke-width]').forEach(function (n) { n.setAttribute('stroke-width', parseFloat(n.getAttribute('stroke-width')) / k); });
+    return inner;
+  }
+  function character(cx, cy, role, k, opts) {
+    opts = opts || {}; k = k || 1;
+    var inner = sprite(role, opts.face, k);
+    if (!inner) return opts.flat ? fPerson(cx, cy - 16, 'peach') : person(cx, cy, 'peach', k);
+    var kids = [];
+    if (!opts.flat) {
+      var disc = g({}); disc.innerHTML = root.OriginSprites.disc;
+      disc.querySelectorAll('[stroke-width]').forEach(function (n) { n.setAttribute('stroke-width', parseFloat(n.getAttribute('stroke-width')) / k); });
+      kids.push(disc);
+    }
+    kids.push(inner);
+    var body = g({ transform: 'translate(' + cx + ' ' + cy + ') scale(' + k + ')' }, kids);
+    return g({ class: 'o-obj' }, [opts.flat ? null : contact(cx, cy + 3, 19 * k), body]);
+  }
+  // A badge: the head and shoulders of a character in a circle of radius r. Use it where a full character
+  // would be under 40 px tall: in a list, a legend, a table cell or the head of a lifeline. (cx, cy) is the centre.
+  function badge(cx, cy, role, r, opts) {
+    opts = opts || {}; r = r || 18;
+    var k = r / 15.5, inner = sprite(role, opts.face, k);
+    var id = 'ob' + Math.random().toString(36).slice(2, 8);
+    var kids = [el('circle', { cx: cx, cy: cy, r: r, fill: opts.fill || 'var(--d-face)' })];
+    if (inner) {
+      inner.setAttribute('transform', 'translate(' + cx + ' ' + (cy + 50.5 * k) + ') scale(' + k + ')');
+      kids.unshift(el('defs', {}, [el('clipPath', { id: id }, [el('circle', { cx: cx, cy: cy, r: r })])]));
+      kids.push(g({ 'clip-path': 'url(#' + id + ')' }, [inner]));
+    }
+    kids.push(el('circle', { cx: cx, cy: cy, r: r, fill: 'none', stroke: INK, 'stroke-width': SW }));
+    return g({ class: 'o-obj' }, kids);
   }
 
   /* ---------- glyphs: drawn once, used on a top face (axon) or a front face (plan) ---------- */
@@ -194,16 +212,19 @@
   /* ---------- labels, links, step marks ---------- */
   var ctx = null;
   function textW(s, font) { if (!ctx) ctx = document.createElement('canvas').getContext('2d'); ctx.font = font; return ctx.measureText(s).width; }
-  var LABEL = '600 12.5px "Atkinson Hyperlegible Next", system-ui, sans-serif';
+  function cssVar(n, d) { var v = getComputedStyle(document.documentElement).getPropertyValue(n); return (v && v.trim()) || d; }
+  // Labels are measured in the fonts that the page sets, so after a font change a figure only needs a new drawing.
+  function labelFont() { return '600 12.5px ' + cssVar('--font-diagram', '"Atkinson Hyperlegible Next", system-ui, sans-serif'); }
+  function monoFont() { return '500 12px ' + cssVar('--font-mono', '"JetBrains Mono", ui-monospace, monospace'); }
 
   // A name tag: paper fill, ink hairline, square-ish corners. tone: plain | accent | quiet | bad | good
   function tag(x, y, s, opts) {
     opts = opts || {};
-    var tone = opts.tone || 'plain', mono = opts.mono, f = mono ? '500 12px "JetBrains Mono", ui-monospace, monospace' : LABEL;
+    var tone = opts.tone || 'plain', mono = opts.mono, f = mono ? monoFont() : labelFont();
     var w = Math.ceil(textW(s, f)) + 16, h = 22, ax = opts.anchor === 'start' ? x : opts.anchor === 'end' ? x - w : x - w / 2;
     return g({ class: 'o-tag o-tag--' + tone }, [
       el('rect', { x: ax, y: y - h / 2, width: w, height: h, rx: 5 }),
-      el('text', { x: ax + w / 2, y: y + 4.3, 'text-anchor': 'middle', style: 'font:' + f }, [s])
+      el('text', { x: ax + w / 2, y: y + 4.3, 'text-anchor': 'middle', class: mono ? 'o-tag__mono' : null }, [s])
     ]);
   }
   // Plain text on the sheet: for notes that do not name an object.
@@ -212,8 +233,8 @@
     return el('text', { x: x, y: y, 'text-anchor': opts.anchor || 'start', class: 'o-note' + (opts.strong ? ' o-note--strong' : '') + (opts.mono ? ' o-note--mono' : '') }, [s]);
   }
   // A step mark: the one saturated colour on the sheet.
-  function step(x, y, n) {
-    return g({ class: 'o-step' }, [el('circle', { cx: x, cy: y, r: 10 }), el('text', { x: x, y: y + 4.3, 'text-anchor': 'middle' }, [String(n)])]);
+  function step(x, y, n, quiet) {
+    return g({ class: 'o-step' + (quiet ? ' o-step--quiet' : '') }, [el('circle', { cx: x, cy: y, r: 10 }), el('text', { x: x, y: y + 4.3, 'text-anchor': 'middle' }, [String(n)])]);
   }
   function arrowDefs() {
     return el('defs', {}, [
@@ -244,6 +265,34 @@
     return el('svg', { viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': title, class: 'o-svg' }, [el('title', {}, [title]), arrowDefs()].concat(kids));
   }
 
-  root.Origin = { el: el, g: g, svg: svg, node: node, floor: floor, box: box, cyl: cyl, person: person, doc: doc, chip: chip,
-    character: character, fBox: fBox, fCyl: fCyl, fPerson: fPerson, fDoc: fDoc, fChip: fChip, glyphs: glyphs, tag: tag, note: note, step: step, link: link, trim: trim, shift: shift, mid: mid, textW: textW, mat: mat, INK: INK, SW: SW };
+  /* ---------- put a figure on the page ----------
+     mount(host, draw): host is the .o-sheet element. draw(phone) returns { svg, legend }.
+     phone is true when the sheet is narrower than PHONE px. legend is null, or a list of { n, text, on }:
+     it becomes a numbered list under the drawing. The figure is drawn again when the sheet crosses PHONE. */
+  var PHONE = 560, mounted = [];
+  function drawItem(item) {
+    var host = item.host, phone = host.clientWidth > 0 && host.clientWidth < PHONE, r = item.draw(phone);
+    item.phone = phone;
+    host.textContent = ''; host.appendChild(r.svg || r);
+    var next = host.nextElementSibling, old = next && next.classList.contains('o-legend') ? next : null;
+    if (old) old.parentNode.removeChild(old);
+    if (r.legend) {
+      var ol = document.createElement('ol'); ol.className = 'o-legend';
+      r.legend.forEach(function (it) {
+        var li = document.createElement('li'), i = document.createElement('i');
+        if (it.on) li.className = 'is-on';
+        i.textContent = it.n; li.appendChild(i); li.appendChild(document.createTextNode(it.text)); ol.appendChild(li);
+      });
+      host.parentNode.insertBefore(ol, host.nextSibling);
+    }
+  }
+  function mount(host, draw) {
+    var item = { host: host, draw: draw, phone: null };
+    mounted.push(item); drawItem(item);
+    if (root.ResizeObserver) new ResizeObserver(function () { var p = host.clientWidth < PHONE; if (p !== item.phone) drawItem(item); }).observe(host);
+  }
+  function redraw() { mounted.forEach(drawItem); }   // call it after a font change
+
+  root.Origin = { mount: mount, redraw: redraw, PHONE: PHONE, el: el, g: g, svg: svg, node: node, floor: floor, box: box, cyl: cyl, person: person, doc: doc, chip: chip,
+    character: character, badge: badge, fBox: fBox, fCyl: fCyl, fPerson: fPerson, fDoc: fDoc, fChip: fChip, glyphs: glyphs, tag: tag, note: note, step: step, link: link, trim: trim, shift: shift, mid: mid, textW: textW, mat: mat, cssVar: cssVar, INK: INK, SW: SW };
 })(window);

@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Origin sample: Anatomy of a good prompt</title>
-<meta name="claude:search" content="A sample lesson page that shows the Origin design system draft. It has a reading column, a key idea block, a try-it exercise, a code block, and three diagrams in one style: a flat sequence, a flat anatomy figure and an isometric system scene. A button switches between light and dark themes, and a small bar at the bottom lets the viewer try other title fonts and accent colours. It is a design mock-up for a technical course lesson.">
+<meta name="claude:search" content="A sample lesson page that shows the Origin design system draft. It has a reading column, a key idea block, a try-it exercise, a code block, and three diagrams in one style: a flat sequence, a flat anatomy figure and an isometric system scene. A Style menu lets the viewer change the theme, the accent colour, the paper texture and the fonts of titles, text, diagrams and code. On a phone each diagram changes to a taller drawing with a numbered legend. It is a design mock-up for a technical course lesson.">
 <!-- This is a design sample. It is not built by the lesson pipeline. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Mali:wght@500;600;700&family=Playpen+Sans:wght@500..800&family=Shantell+Sans:wght@500..800&family=Grandstander:wght@500..800&family=Baloo+2:wght@500..800&family=Fredoka:wght@500..700&family=Nunito:wght@600..900&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Fraunces:opsz,wght@9..144,500..800&family=JetBrains+Mono:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Mali:wght@500;600;700&family=JetBrains+Mono:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="origin.css">
+<script src="origin-style.js"></script>
 </head>
 <body>
 <header class="o-top">
@@ -19,7 +20,7 @@
   </div>
   <span class="o-top__sp"></span>
   <span class="o-top__meta">Lesson 28 of 121</span>
-  <button class="o-btn" id="themeBtn" type="button">Dark</button>
+  <button class="o-btn" id="styleBtn" type="button">Style</button>
 </header>
 <div class="o-progress" aria-hidden="true"><b></b></div>
 
@@ -35,9 +36,9 @@
   <p>You test it on one ticket, and the summary looks fine. Then you run it again on the same ticket. Now it is a friendly paragraph for the customer, with no amount in it.</p>
 
   <figure class="o-fig o-wide">
-    <div class="o-fig__head"><span class="o-fig__n">Fig. 1</span><h3 class="o-fig__t">Same prompt, two runs, two different replies</h3><span class="o-fig__kind">sequence</span></div>
+    <span class="o-fig__n">Fig. 1</span><h3 class="o-fig__t">Same prompt, two runs, two different replies</h3>
     <div class="o-sheet" id="fig-seq"></div>
-    <figcaption><b>Read it top to bottom.</b> A solid arrow is a call. A dashed arrow is a reply. The marigold reply is the one that changed.</figcaption>
+    <figcaption><b>Read it top to bottom.</b> A solid arrow is a call. A dashed arrow is a reply. The coloured reply is the one that changed.</figcaption>
   </figure>
 
   <p>This trap catches smart people, because the prompt is complete <em>in your head</em>. You know the reader, the length and the facts that matter. The model knows none of that. So when your prompt leaves a gap, <mark>the model fills it with a likely guess</mark>, and the guess can change on the next run.</p>
@@ -52,9 +53,9 @@
   <p><a class="o-link" href="#">Anthropic</a> and <a class="o-link" href="#">OpenAI</a> describe the same basic shape. Here are the parts, in the order that they usually appear.</p>
 
   <figure class="o-fig o-wide">
-    <div class="o-fig__head"><span class="o-fig__n">Fig. 2</span><h3 class="o-fig__t">Seven parts, and what goes wrong without each one</h3><span class="o-fig__kind">anatomy</span></div>
+    <span class="o-fig__n">Fig. 2</span><h3 class="o-fig__t">Seven parts, and what goes wrong without each one</h3>
     <div class="o-sheet" id="fig-anatomy"></div>
-    <figcaption><b>The marigold line is the one to remember.</b> Rules stay above it, in the system prompt. Data goes below it, in the user message.</figcaption>
+    <figcaption><b>The coloured line is the one to remember.</b> Rules stay above it, in the system prompt. Data goes below it, in the user message.</figcaption>
   </figure>
 
   <p>Perhaps you think, “So every prompt needs all seven parts.” It does not. Simple tasks can skip parts. Leave a part out on purpose, never by accident.</p>
@@ -84,9 +85,9 @@
   <p>Now look at the whole trip. Your app joins the stable prompt with the new ticket, and sends both to the model. The reply goes back through your app to the engineer.</p>
 
   <figure class="o-fig o-wide">
-    <div class="o-fig__head"><span class="o-fig__n">Fig. 3</span><h3 class="o-fig__t">Your app joins the prompt and the ticket, then calls the model</h3><span class="o-fig__kind">system · step 3 of 5</span></div>
-    <div class="o-sheet" id="fig-axon"></div>
-    <figcaption><b>Step 3.</b> The app sends one request: the system prompt first, the tagged ticket last. Only the current step is marigold.</figcaption>
+    <span class="o-fig__n">Fig. 3</span><h3 class="o-fig__t">Your app joins the prompt and the ticket, then calls the model</h3>
+    <div class="o-sheet" id="fig-system"></div>
+    <figcaption><b>Step 3 of 5.</b> The app sends one request: the system prompt first, the tagged ticket last. Only the current step has the accent colour.</figcaption>
   </figure>
 
   <p>The same five objects appear in every lesson of this section. A blue block is always your code. A lilac sheet is always stored text. So after two lessons, you read a new figure without a legend.</p>
@@ -103,20 +104,17 @@
 </nav>
 </div>
 
-<script src="lib/bundle.js"></script>
-<script src="lib/library.js"></script>
+<script src="characters.js"></script>
 <script src="origin.js"></script>
 <script src="figures.js"></script>
-<script src="try.js"></script>
 <script>
 (function () {
-  var b = document.getElementById('themeBtn'), h = document.documentElement;
-  if (/[?&]theme=dark/.test(location.search)) h.setAttribute('data-theme', 'dark');
-  function sync() { b.textContent = h.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark'; }
-  b.addEventListener('click', function () { h.setAttribute('data-theme', h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); sync(); });
-  sync();
-  window.OriginTry.mount();
-  document.fonts.ready.then(function () { window.OriginFigures.sequence('fig-seq'); window.OriginFigures.anatomy('fig-anatomy'); window.OriginFigures.axon('fig-axon'); });
+  var S = window.OriginStyle, F = window.OriginFigures;
+  S.init({ button: document.getElementById('styleBtn') });
+  S.ready.then(function () {
+    F.show('fig-seq', 'sequence'); F.show('fig-anatomy', 'anatomy'); F.show('fig-system', 'system');
+    S.on(function (what) { if (what === 'font' || what === 'reset') F.redraw(); });   // labels are measured in the diagram font
+  });
 })();
 </script>
 </body>

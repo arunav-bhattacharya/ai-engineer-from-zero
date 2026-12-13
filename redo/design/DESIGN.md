@@ -3,14 +3,21 @@ version: alpha
 name: Origin
 description: >
   The design system for "AI Engineer, from zero": lesson pages, diagrams, video frames and text.
-  One sheet, two views. Prussian ink on warm paper, one marigold accent, and a diagram language
-  in which every object has a flat drawing and an isometric drawing that look like the same thing.
-  Draft 0.2, December 2026. Not yet applied to the live site.
+  One sheet, two views. Prussian ink on white paper with a little warmth, one accent (marigold),
+  and a diagram language in which every object has a flat drawing and an isometric drawing that
+  look like the same thing. Draft 0.3, December 2026. Not yet applied to the live site.
 colors:
   primary: "#17233F"          # Prussian ink: text, outlines, primary buttons
   accent: "#F5B400"           # marigold: the one place to look. A fill only. Always touches ink.
   accent-ink: "#7A5400"       # marigold as text or underline on paper (6.4:1)
   accent-wash: "#FFF0BF"      # highlighter, key idea block
+  accent-options:             # the reader or the author may pick one: <html data-accent="teal">
+    marigold: "#F5B400"       # default
+    coral: "#FF7A59"
+    teal: "#2CC5A0"
+    cobalt: "#5B95FF"
+    violet: "#9C82F5"
+    pink: "#FF7FB0"
   good: "#187045"
   good-wash: "#E0F1E3"
   warn: "#8F5600"
@@ -20,7 +27,7 @@ colors:
   on-tint: "#17233F"          # text on a material tint, the same in both themes
   light:
     surface: "#FDFCF9"        # paper: white with a little warmth
-    surface-sheet: "#F5F3EE"  # a drawing sheet: figures, code blocks
+    surface-sheet: "#7866420F" # a drawing sheet: figures, code blocks. See-through, so a paper texture shows (about #F5F3EE on plain paper)
     surface-raised: "#FFFFFF" # a card on the page
     on-surface: "#17233F"     # headings (14.8:1)
     on-surface-body: "#2B3654"  # body text (11.4:1)
@@ -31,7 +38,7 @@ colors:
     diagram-quiet: "#7E8598"  # links and marks outside the current step (3.2:1 on sheet)
   dark:
     surface: "#0F1420"
-    surface-sheet: "#161D2C"
+    surface-sheet: "#84AAE80F" # about #161D2C on plain paper
     surface-raised: "#1B2335"
     on-surface: "#EFEBE2"
     on-surface-body: "#D5D3CE"
@@ -48,6 +55,18 @@ colors:
     lilac: ["#EBE4FA", "#D5C8F1", "#BEADE5"]   # stored text, data
     butter: ["#FCF2CF", "#F3E0A1", "#E6CC7B"]  # cache, memory
     stone: ["#F1EDE3", "#DDD7C9", "#C9C2B1"]   # ground, neutral
+paper:                        # <html data-paper="grain">. A texture is a small tile on the page background.
+  plain: "no texture (default)"
+  grain: "fine specks, like uncoated paper"
+  fibre: "specks and a few short hairs, like recycled paper"
+  cotton: "soft relief, like watercolour paper"
+  dots: "a dot every 24 px, like a dot-grid notebook"
+  grid: "a faint 24 px grid, like drafting paper"
+fonts:                        # four jobs, four CSS variables. Each can change on its own.
+  title: { variable: "--font-display", default: "Mali" }
+  text: { variable: "--font-text", default: "Atkinson Hyperlegible Next" }
+  diagram: { variable: "--font-diagram", default: "Atkinson Hyperlegible Next" }
+  code: { variable: "--font-mono", default: "JetBrains Mono" }
 typography:
   headline-display: { fontFamily: "Mali", fontSize: 43px, fontWeight: 700, lineHeight: 1.2, letterSpacing: 0 }
   headline-lg: { fontFamily: "Mali", fontSize: 28px, fontWeight: 700, lineHeight: 1.3, letterSpacing: 0 }
@@ -88,7 +107,8 @@ components:
   block-mistake: { backgroundColor: "{colors.error-wash}", textColor: "{colors.light.on-surface-body}", typography: "{typography.body-md}", rounded: "{rounded.md}", padding: 16px 24px }
   block-see: { backgroundColor: "{colors.good-wash}", textColor: "{colors.light.on-surface-body}", typography: "{typography.body-md}", rounded: "{rounded.sm}", padding: 12px 16px }
   code-block: { backgroundColor: "{colors.light.surface-sheet}", textColor: "{colors.light.on-surface}", typography: "{typography.code-block}", rounded: "{rounded.md}" }
-  figure-sheet: { backgroundColor: "{colors.light.surface-sheet}", rounded: "{rounded.lg}" }
+  figure-sheet: { backgroundColor: "{colors.light.surface-sheet}", rounded: "{rounded.lg}", border: none }
+  figure-legend: { textColor: "{colors.light.on-surface-muted}", typography: "{typography.body-sm}" }
   diagram-tag: { backgroundColor: "{colors.light.surface-raised}", textColor: "{colors.light.on-surface}", typography: "{typography.label-diagram}", rounded: "{rounded.sm}", height: 22px, padding: 0 8px }
   diagram-step: { backgroundColor: "{colors.accent}", textColor: "{colors.on-tint}", typography: "{typography.label-diagram}", rounded: "{rounded.full}", size: 20px }
   button: { backgroundColor: "{colors.light.surface-raised}", textColor: "{colors.light.on-surface}", rounded: "{rounded.md}", height: 32px, padding: 0 12px }
@@ -96,19 +116,32 @@ components:
 
 # Origin
 
-Working code for everything below: `@origin.css` (tokens and page), `@origin.js` (diagram kit), `@figures.js` and `@sample.html` (three figures in a lesson), `@specimen.html` (the specimen sheet). Rendered samples are in `@samples/`.
+Working code for everything below:
+
+| File | What it is |
+|---|---|
+| `@origin.css` | tokens, page, blocks, figures, the Style menu |
+| `@origin.js` | the diagram kit (`window.Origin`) |
+| `@characters.js` | the people, drawn once and stored as ready SVG |
+| `@origin-style.js` | the Style menu: theme, accent, paper, four fonts |
+| `@figures.js`, `@sample.html` | three figures in a lesson, each with a wide and a phone drawing |
+| `@options.html` | the options side by side |
+| `@specimen.html` | the specimen sheet |
+
+Rendered samples are in `@samples/`.
 
 ## Overview
 
 Origin looks like a careful engineer's drawing set. A drafting office draws one building as a flat plan and as an angled axonometric, and the two belong together because the same pen made them. Origin does the same for lessons: **one sheet, two views**. A diagram may be flat or isometric. The outline, the tint, the label and the arrow never change.
 
-The page is warm paper with Prussian ink. It is calm, because a lesson is long and the reader is new. One marigold accent marks the single place to look. Everything else stays quiet.
+The page is white paper with a little warmth, and Prussian ink. It is calm, because a lesson is long and the reader is new. One accent marks the single place to look. Everything else stays quiet. There are no frames and no rules: space and tone separate things.
 
 Key characteristics:
 
 - **Reading first.** A 66-character column, 18 px text, generous line height. Figures sit next to the words that explain them.
 - **One pen.** One ink colour and one 1.5 px outline for every object, in every kind of diagram.
-- **One accent.** Marigold means "look here now". It appears once per view.
+- **One accent.** It means "look here now" and appears once per view. Marigold is the default.
+- **No frames.** A figure, a code block and a note are areas of tone, not boxes with borders.
 - **One hue, one role.** Six pale material tints. Sky is always your code. Lilac is always stored text.
 - **Depth is earned.** Isometric only when place matters. Flat for sequence, structure, comparison and numbers.
 - **The origin mark.** Three isometric axes that meet in a marigold dot. Every drawing starts at zero.
@@ -116,9 +149,11 @@ Key characteristics:
 ## Colors
 
 - **Ink (`{colors.primary}`, #17233F)** draws every outline and sets every heading. Body text is one step softer (`on-surface-body`).
-- **Paper, sheet, raised.** The page is paper. A figure or a code block is a sheet, one tone deeper, so it reads as a drawing placed on the page. A card is raised to white. There are only these three surfaces.
+- **Paper, sheet, raised.** The page is paper. A figure or a code block is a sheet, one tone deeper, so it reads as a drawing placed on the page. The sheet is a see-through tint, so a paper texture runs under it. A menu is raised to white. There are only these three surfaces.
 - **Marigold (`{colors.accent}`)** is a fill, never a text colour. On paper it has only 1.8:1 contrast, so it must always touch ink: an ink outline, ink text on top, or an ink line through it. Use `accent-ink` when the accent must be text or an underline.
 - **Scope of the accent:** the current step mark, the one thing that changed in a figure, the highlighted code line, a `<mark>` in prose, the key idea block. Nothing else.
+- **Accent options.** Marigold is the default. Coral, teal, cobalt, violet and pink are options: `<html data-accent="teal">`. Each has its own `accent-ink` and `accent-wash`, in both themes. Text on the accent is always ink. Pick one accent for a whole course, not one per lesson. Coral is close to the error red and teal is close to the "correct" green, so take extra care with those two.
+- **Paper options.** `<html data-paper="grain">` adds a texture to the page: `plain` (default), `grain`, `fibre`, `cotton`, `dots`, `grid`. A texture is very faint. Text must stay as easy to read as on plain paper. The tiles are made by `tools/textures.py`.
 - **Status colours** (good, warn, error) always come with a word or an icon. Colour is never the only signal.
 - **Materials** are for diagrams only. Each has three flat tones (top, left, right). Flat drawings use the first tone. Never use a material as a text colour or a page background.
 - **Dark theme** is a second mapping of the same roles, not an inversion. Objects keep their light tints and dark outlines. Links, labels and the floor grid turn light. Text that sits on a tint uses `on-tint` in both themes.
@@ -126,20 +161,23 @@ Key characteristics:
 
 ## Typography
 
-Three faces, three jobs.
+Four jobs. Each job is one CSS variable, so each can change on its own.
 
-| Job | Face | Where |
-|---|---|---|
-| Titles | Mali 600–700 | lesson title, section heads, figure titles, the key idea |
-| Text and labels | Atkinson Hyperlegible Next 400, 600, 700 | body, lists, captions, every diagram label, UI |
-| Code | JetBrains Mono 400–600, no ligatures | code, file names, commands, eyebrows |
+| Job | Variable | Default | Where |
+|---|---|---|---|
+| Titles | `--font-display` | Mali 600–700 | lesson title, section heads, figure titles, the key idea |
+| Text | `--font-text` | Atkinson Hyperlegible Next 400, 600, 700 | body, lists, captions, UI |
+| Diagrams | `--font-diagram` | Atkinson Hyperlegible Next 600 | every label inside a figure |
+| Code | `--font-mono` | JetBrains Mono 400–600, no ligatures | code, file names, commands, eyebrows |
+
+The Style menu offers the full font list of the main site (106 faces) for titles, text and diagrams, and the 15 mono faces for code. `@options.html` shows six good picks for each job. When the title face changes, four small numbers change with it (`--dw` weight, `--dt` tracking, `--dlh` line height, `--ds` size), so every face sits well. `OriginStyle.fit` holds them.
 
 Rules:
 
 - Mali is a hand-written face. Use it only at 19 px and up, and never for body text, labels or code. It has no tight tracking, and it needs more line height than a normal title face.
 - Body is 18 px with 1.62 line height. Never go under 17 px for running text, or under 12 px for anything.
 - The measure is 66ch. Headings use `text-wrap: balance`, paragraphs use `text-wrap: pretty`.
-- Diagram labels use the text face, never a display face. Regular and semibold only. Sentence case. Tabular figures.
+- Diagram labels default to the text face. Regular and semibold only. Sentence case. Tabular figures. A reader may pick another diagram face in the Style menu; an author should not set a display face as the default.
 - Titles state a claim ("Same prompt, two runs, two different replies"), not a topic ("Prompt runs").
 - Eyebrows (PART 1 OF 6, FIG. 2, TRY IT) are mono capitals, 12 px, tracked 0.09em, muted.
 - Bold means "a term you must know". Italic is for stress. A `<mark>` is for the one sentence a section turns on. One mark per section at most.
@@ -154,7 +192,7 @@ Rules:
 
 ## Elevation & Depth
 
-There are no shadows on the page. Depth comes from the three surfaces and from hairlines.
+There are no shadows and no borders on the page. Depth comes from the three surfaces. The Style menu is the only thing that floats, and it has one soft shadow.
 
 Inside an isometric diagram, depth comes from three flat tones and one soft contact ellipse under each object. The light is always upper left. No gradients, no gloss, no blur.
 
@@ -187,21 +225,25 @@ Inside an isometric diagram, depth comes from three flat tones and one soft cont
 
 **Key idea** (`block-key`). Marigold wash, origin dot, one sentence in the title face. One per section at most.
 
-**Try it** (`block-try`). White card with a 1.5 px ink border, play icon, time on the right, a title in the title face, numbered steps, then a mint "You should see" inset.
+**Try it** (`block-try`). Sheet tint, no border, play icon, time on the right, a title in the title face, numbered steps, then a mint "You should see" inset.
 
 **Common mistake** (`block-mistake`). Error wash, warning triangle, plain text. Use for the trap a beginner really falls into, not for general notes.
 
-**Note.** Raised card with a hairline. Use rarely. If the text is needed to follow the lesson, it is prose, not a note.
+**Note.** Sheet tint, no border. Use rarely. If the text is needed to follow the lesson, it is prose, not a note.
 
 **Code block** (`code-block`). Sheet surface. A bar with the file name on the left, the run command on the right and a Copy button. 14 px mono, 1.65 line height. The line to look at takes a marigold wash and a 3 px marigold left edge. Long lines scroll sideways inside the block; the page never scrolls sideways. Keep a block to about 25 lines.
 
-**Figure.** A head (FIG. n, a claim title, the diagram kind on the right), a sheet, a caption. See Diagrams.
+**Figure.** `FIG. n` on its own line, a claim title, a sheet with no border, a legend on phones, a caption. See Diagrams.
 
 **Links.** Ink text with a 1.5 px `accent-ink` underline. Hover adds the marigold wash.
 
-**Progress.** A 3 px ink bar under the header with a marigold tip.
+**Top bar.** The mark, the course name and one quiet "Style" button. No border under it.
 
-**On this page.** Mono numbers, muted text. The current part is ink, semibold, with an ink left edge and a marigold wash.
+**Progress.** A 2 px ink bar under the top bar with an accent tip.
+
+**On this page.** Mono numbers, muted text, no rules. The current part is ink, semibold, and its number becomes an accent dot.
+
+**Style menu.** One button opens it. Theme (light, dark), accent (six dots), paper (six tiles), four font lists, and "Reset to the Origin defaults". On a phone it opens from the bottom of the screen. The choice is saved on the reader's device. An author sets the course default with `window.OriginDefaults = { accent: 'teal', paper: 'grain' }` before `origin-style.js` loads.
 
 ## Do's and Don'ts
 
@@ -210,7 +252,7 @@ Do:
 - Put each figure next to the words that explain it.
 - Use marigold once per view, and always against ink.
 - Use the same tint for the same role in every lesson.
-- Label objects directly. A legend is a last resort.
+- Label objects directly. Use a legend only for link words on a phone.
 - Keep every label parallel to the page, also in isometric scenes.
 - Write titles and figure titles as claims.
 
@@ -221,6 +263,7 @@ Don't:
 - Don't draw an isometric scene when nothing in the idea has a place.
 - Don't use colour alone to carry a meaning.
 - Don't use gradients, drop shadows, glows or glass.
+- Don't draw a border or a rule around or under a figure, a code block or a note.
 - Don't use double-headed arrows. Draw two arrows.
 - Don't put a tag on top of a link.
 - Don't stack two blocks without prose between them.
@@ -261,7 +304,9 @@ People are the detailed characters from the lesson library (customer, engineer, 
 
 - **Re-ink.** The outline is `diagram-ink`. Gradients become the flat tones of the role tint. Skin has three flat tones. No blurred shadow.
 - **At most three per figure.** A character pulls the eye. More than three, and the idea loses.
-- **Never smaller than 40 px tall.** Below that the face and the prop blur. On a phone, the figure pans sideways before a character shrinks.
+- **Never smaller than 56 px tall on the screen.** Below that the face and the prop blur. On a phone the drawing changes, not the character: see Responsive Behavior.
+- **Small places use the badge.** A badge is the head and shoulders of the same character in a circle (`Origin.badge`). Use it in a legend, a table, a chat bubble, or any place under 56 px.
+- **Drawn once.** `@characters.js` holds every character as ready SVG, facing right and left. `tools/bake-characters.js` makes that file from the lesson library.
 - **A new role needs a drawing.** If a lesson needs a role that does not exist, use the nearest one and name it with the tag. Add a new character only when the role comes back in many lessons.
 
 The simple figure (a body and a head, one tint) stays in the kit as a fallback for crowds and very small sizes.
@@ -292,6 +337,7 @@ All lines are 1.5 px. One filled triangular arrowhead. An out-and-back pair is t
 - **Note:** plain 13 px text on the sheet, muted. Semibold ink for the current step.
 - **Accent tag:** marigold fill. Only for the one thing that changed.
 - No legends when direct labels fit. No text under 12 px at the size the reader sees it.
+- **Legend (phones).** Link words move out of the drawing into a numbered list under it. The numbers are the step marks. The current step is bold with an accent mark.
 
 ### Focus
 
@@ -299,7 +345,7 @@ One step shows one change. The current link is ink and its mark is marigold. Oth
 
 ### Figure frame
 
-Above: `FIG. n`, a claim title, the kind on the right. Below: a caption that starts with a bold instruction ("Read it top to bottom."). Every SVG has `role="img"` and an `aria-label` that tells the whole story in words.
+Above: `FIG. n`, then a claim title. Below: a caption that starts with a bold instruction ("Read it top to bottom."). The sheet has no border and never shows a scroll bar. Every SVG has `role="img"` and an `aria-label` that tells the whole story in words.
 
 ## Code & Media
 
@@ -311,22 +357,30 @@ Above: `FIG. n`, a claim title, the kind on the right. Below: a caption that sta
 ## Responsive Behavior
 
 - Under 900 px the side columns fold away. Body text is 17 px. The lesson comes first; the course list is behind a button.
-- A figure never shrinks until its labels are under 12 px. Under about 600 px of width it keeps its size and pans sideways inside its sheet, or it switches to a stacked phone drawing.
+- **Every figure has two drawings: wide and phone.** The page shows the phone drawing when the sheet is narrower than 560 px (`OriginFigures.PHONE`). A figure never pans sideways and never shrinks to fit.
+- **In the phone drawing, objects keep their size and the space between them shrinks.** Characters stay about 70 px tall. Links are shorter. Flat figures stack top to bottom.
+- **Words leave the drawing.** Name tags stay. Link words move to the legend under the drawing. No label is under 12 px.
+- **Figures and code blocks use the full width of the phone screen** (no side margin, no round corners).
+- A phone drawing shows the same step, the same objects and the same accent as the wide drawing. Only the layout differs.
 - Tap targets are at least 44 px.
-- Code scrolls inside its block.
+- Code scrolls inside its block. On a phone the run command sits under the file name.
 
 ## Iteration Guide
 
 1. Change tokens in the front matter first, then in `@origin.css`. Keep both in step.
 2. To add a diagram object, draw the plan and the axon form together, and add a row to "One object, two drawings".
 3. To add a colour, name its one role. If it has no single role, do not add it.
-4. Check every new figure at phone width, in dark theme, and in greyscale.
-5. Example prompt: "Draw a Sequence figure in the Origin system: Your app and LLM, two calls, the second reply is the one that changed."
+4. Draw every new figure twice: wide and phone. Check both in dark theme and in greyscale.
+5. To change a default (accent, paper, a font), change it for one course with `window.OriginDefaults`. To change it for the whole system, change the front matter here, the token in `@origin.css`, and `BASE` in `@origin-style.js`.
+6. To use Origin in another project, see `@USE.md`.
+7. Example prompt: "Draw a Sequence figure in the Origin system: Your app and LLM, two calls, the second reply is the one that changed."
 
 ## Known Gaps
 
-- Draft 0.2. The accent colour is not final (marigold is the working choice). Only three figure kinds are drawn so far (sequence, anatomy, system). Compare, flow, chart and map follow the same parts and are not drawn yet.
-- The phone drawing for figures is not designed. The sample pans sideways.
+- Draft 0.3. Only three figure kinds are drawn so far (sequence, anatomy, system). Compare, flow, chart and map follow the same parts and are not drawn yet.
+- A phone drawing is made by hand for each figure. There is no automatic layout yet.
+- The paper textures are tuned by eye on two screens. They are not tested on a low-contrast or e-ink screen.
+- Not every one of the 106 fonts has been checked in every job. The six picks per job in `@options.html` have been.
 - The step-through stage (controls, caption, narration highlight) is not redrawn yet.
 - Chart colours for more than six series are not defined.
 - The type choices rest on legibility guidance and on our own side-by-side test, not on a reader study. No study has compared isometric and flat versions of the same software diagram.
