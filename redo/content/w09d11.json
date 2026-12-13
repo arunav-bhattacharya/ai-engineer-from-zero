@@ -6,10 +6,10 @@
  "guess": {
   "q": "A partner company runs a bill-dispute agent. It asks follow-up questions and can take two days to finish. Your agent must hand cases to it. Which fits best?",
   "options": [
-   "Wrap their agent as one MCP tool, and wait for the call to return",
+   "Wrap their agent as one MCP tool, and wait for the call to return the result",
    "Read their Agent Card, send a message over A2A, and follow the task that it returns",
-   "Share one database table that both agents poll for new rows",
-   "Copy their system prompt into your agent, so you need no call at all"
+   "Share one database table that both agents poll for new rows and status changes",
+   "Copy their system prompt into your agent, so that your agent needs no call to them at all"
   ],
   "answer": 1,
   "why": "An MCP tool call suits a quick function that returns a result. A2A suits the long-running agent of another team, which keeps state. So you follow a task, in place of one call that stays open for two days."
@@ -320,10 +320,10 @@
   {
    "q": "Your coordinator calls a remote dispute agent that files a case with a card network. The call times out after 20 seconds, and your code retries. What can go wrong?",
    "options": [
-    "Nothing, because A2A cancels the first task when the client times out",
-    "The first task can still finish, so two cases get filed, unless the agent spots the repeat or you check with GetTask first",
-    "The retry fails, because A2A forbids the same message id twice",
-    "The Agent Card blocks a second call from the same client"
+    "Nothing, because A2A cancels the first task on the remote server as soon as the client times out, so only the retry runs",
+    "The first task can still finish, so two cases get filed unless the agent spots the repeat or you check GetTask first",
+    "The retry fails, because A2A forbids a second message with the same id, so the card network sees only one case",
+    "The Agent Card limits each client to one open task, so the second call waits until the first case is filed"
    ],
    "answer": 1,
    "why": "A timeout only ends your wait, and the spec lets agents skip duplicate detection. So a retry can run the work twice."
@@ -331,10 +331,10 @@
   {
    "q": "You pass `security_schemes` to `to_a2a`, and the card now shows a bearer scheme. A request arrives with no token. What happens?",
    "options": [
-    "ADK rejects it with a 401",
-    "The A2A client library refuses to send it",
-    "It runs, because the scheme is only written on the card, so your own middleware must check the token",
-    "The task moves to AUTH_REQUIRED on its own"
+    "ADK rejects it with a 401, because the card now asks for a bearer token",
+    "The A2A client library refuses to send it, because the card lists a scheme",
+    "It runs: the scheme is only written on the card, so your own middleware must check the token",
+    "The task moves to the AUTH_REQUIRED state on its own, and it waits there until a valid token arrives"
    ],
    "answer": 2,
    "why": "The docstring of ADK says that these settings populate the card only and are not enforced at runtime."
@@ -342,9 +342,9 @@
   {
    "q": "Which job is the best fit for A2A?",
    "options": [
-    "The coordinator calls its billing worker in the same Python process",
-    "A retry of a payment step inside one Temporal workflow",
-    "A list of bills from your own Postgres database",
+    "The coordinator calls its billing worker in the same Python process, so that each call is typed and fast",
+    "A retry of a payment step inside one Temporal workflow, after a short network error",
+    "A list of bills from your own Postgres database, read by your own billing agent",
     "A fraud review by an agent that another company runs, which can take hours and ask for more documents"
    ],
    "answer": 3,
