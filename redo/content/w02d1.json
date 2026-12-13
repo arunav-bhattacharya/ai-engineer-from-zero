@@ -6,10 +6,10 @@
  "guess": {
   "q": "You send the same short sentence in English and in Bengali to the same model. What happens to the token count?",
   "options": [
-   "It stays the same, because the meaning is the same",
+   "It stays the same, because both sentences mean the same",
    "Bengali uses fewer tokens, because the sentence has fewer words",
-   "Bengali often needs several times more tokens, so it costs more and fills the window faster",
-   "It depends only on the number of characters, never on the language"
+   "Bengali often needs many times more tokens, so it costs more",
+   "It depends only on the number of characters, not the language"
   ],
   "answer": 2,
   "why": "Tokenizers learn their pieces mostly from English text, so other scripts split into many small pieces. A 2026 preprint found that Indian languages averaged 8 times the tokens of English on an older OpenAI tokenizer."
@@ -313,10 +313,10 @@
   {
    "q": "A team moves a summarizer to a newer Claude model with the same list price per token. The monthly bill goes up by about a quarter. What is the most likely cause?",
    "options": [
-    "The new model writes longer summaries on purpose",
-    "Anthropic added a hidden fee for new models",
-    "The newer tokenizer splits the same text into more tokens",
-    "Prompt caching stopped after the upgrade"
+    "The new model writes longer summaries by default",
+    "Prompt caching stopped working after the model change",
+    "The newer tokenizer makes more tokens from the same text",
+    "Anthropic added a separate fee per request for new models"
    ],
    "answer": 2,
    "why": "Claude models from Opus 4.7 on use a tokenizer that makes about 30% more tokens for the same text. So the same price per token gives a bigger bill."
@@ -335,10 +335,10 @@
   {
    "q": "A product manager says: \"Card numbers go to the model as tokens, so they are tokenized and safe.\" What is the best reply?",
    "options": [
-    "Right, because LLM tokens are encrypted",
-    "Right, if the number splits into small pieces",
-    "True only for local models",
-    "Wrong: LLM tokens are plain text pieces, so mask the number before the call"
+    "Right, because the provider encrypts all tokens in transit and at rest",
+    "Right, if the number splits into many small tokens",
+    "Right, because the provider never stores the prompt text",
+    "Wrong: LLM tokens are plain text, so mask the number first"
    ],
    "answer": 3,
    "why": "Payment tokenization swaps a card number for a vault reference. LLM tokenization only splits text, so the number reaches the provider as it is."
