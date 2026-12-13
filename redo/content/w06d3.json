@@ -7,9 +7,9 @@
   "q": "Your bot uses a strong embedding model. You add multi-query expansion, which searches 4 phrasings of every question. What does research suggest?",
   "options": [
    "It always helps, because more phrasings find more chunks",
-   "It never matters, because RRF cancels it out",
-   "It only helps on questions with exact codes",
-   "It can hurt, because expansion tends to help weak retrievers and hurt strong ones"
+   "It never matters, because RRF cancels the extra phrasings out",
+   "It only helps on questions that contain exact codes",
+   "It can hurt, because expansion mostly helps weak retrievers"
   ],
   "answer": 3,
   "why": "A 2024 study of 24 retrievers found that the gains from expansion shrink as the retriever gets stronger, and they often turn negative. Measure it on your own data."
@@ -288,9 +288,9 @@
    "q": "A user asks \"When does AutoPay run?\" and then \"what if it is a holiday?\". Why does the second search fail without a rewrite?",
    "options": [
     "Holidays are not in the vocabulary of the embedding model",
-    "The follow-up never mentions AutoPay, so search cannot tell what it is about",
-    "BM25 ignores short questions",
-    "The app sends the chat history to search, and it confuses search"
+    "The follow-up never names AutoPay, so search has no subject",
+    "BM25 ignores questions that are shorter than five words",
+    "The app sends the whole chat history to search, which confuses it"
    ],
    "answer": 1,
    "why": "Search sees only the text that it gets, and the follow-up has no subject."
@@ -309,10 +309,10 @@
   {
    "q": "Your bill-pay bot answers questions about a fake product that the LLM never saw. Why can HyDE work worse here than in the HyDE paper?",
    "options": [
-    "HyDE only works in English",
-    "HyDE needs a reranker first",
-    "The guessed answer of the LLM can use words and facts that are nothing like your docs",
-    "Fake answers are too short to embed"
+    "HyDE only works on English questions and documents",
+    "HyDE needs a reranker first, or the guessed answer adds nothing",
+    "The guess of the LLM can use words and facts unlike your docs",
+    "Fake answers are too short to give a useful embedding"
    ],
    "answer": 2,
    "why": "Expansion gets worse when the LLM does not know the topic, so its guesses can land far from the real chunks."
