@@ -6,10 +6,10 @@
  "guess": {
   "q": "Your agent runs as a Temporal workflow. The worker crashes after the model picks a tool, and before the tool runs. On restart, what happens to that model call?",
   "options": [
-   "It runs again, and the model can choose differently",
+   "It runs again, and on the second try the model can pick another tool to call",
    "Temporal replays the recorded reply, so the model is not asked again",
    "The whole run starts over from the first message",
-   "Temporal asks a person to resume it"
+   "Temporal asks a person to resume it from the last saved step"
   ],
   "answer": 1,
   "why": "Temporal writes each activity result to the history of the run. Replay reads it back, so the agent continues with the same decision."
@@ -276,10 +276,10 @@
   {
    "q": "A teammate calls `anthropic.Anthropic().messages.create(...)` straight inside `run()` of the workflow. What is wrong?",
    "options": [
-    "Nothing, because Temporal caches HTTP calls",
-    "On replay, the call runs again and can answer differently, so the run can diverge. It must be an activity",
-    "Only streaming breaks",
-    "It makes the workflow faster"
+    "Nothing, because Temporal records every HTTP call that the workflow makes, and it replays the saved reply",
+    "On replay, the call runs again and can answer differently, so the run diverges. It must be an activity",
+    "Only streaming breaks, because a workflow cannot hold an open connection for long",
+    "It makes the workflow faster, because there is no activity overhead, so nothing is wrong"
    ],
    "answer": 1,
    "why": "Temporal runs workflow code again on replay. Anything that is not deterministic belongs in an activity, whose result Temporal records."
@@ -287,10 +287,10 @@
   {
    "q": "Your LLM activity gets a 401 from the API. With the code of this lesson, what does Temporal do?",
    "options": [
-    "It retries forever with backoff",
-    "It retries 3 times",
+    "It retries forever with backoff, as for every activity error",
+    "It retries 3 times, and then it fails the whole workflow",
     "It fails the activity at once, because 401 is non-retryable",
-    "It switches to another model"
+    "It switches to another model that does not need the key"
    ],
    "answer": 2,
    "why": "A bad key does not fix itself, so `call_llm` raises a non-retryable `ApplicationError`."
@@ -298,10 +298,10 @@
   {
    "q": "You want the Approve button to tell the user at once when the run rejects an old approval. Which Temporal feature fits?",
    "options": [
-    "An Update with a validator, because it returns a result and can reject before Temporal records anything",
-    "A Signal, because it is faster",
-    "A Query, because it reads state",
-    "A new workflow for each click"
+    "An Update with a validator: it returns a result and can reject before Temporal records anything",
+    "A Signal, because it is faster than an Update, and the run can answer the button with a second signal",
+    "A Query, because it reads the state of the run and returns it to the button right away",
+    "A new workflow for each click, so that each approval gets its own result and its own history"
    ],
    "answer": 0,
    "why": "A Signal returns nothing. The validator of an Update can refuse an old request id and send the reason straight back."
