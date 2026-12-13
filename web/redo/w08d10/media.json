@@ -2,10 +2,850 @@
  "voices": [
   "algieba"
  ],
- "videos": [],
- "cues": {},
- "sent": {},
- "vlen": {},
+ "videos": [
+  {
+   "slug": "w08d10-cases",
+   "title": "Which value is current, and whose",
+   "after": 4,
+   "duration": 203.64
+  },
+  {
+   "slug": "w08d10-copies",
+   "title": "One fact, four copies, one forget",
+   "after": 2,
+   "duration": 186.02
+  }
+ ],
+ "cues": {
+  "w08d10-cases": [
+   [
+    0.4,
+    5.641,
+    "The user sets the pay day to the first. A week later, the user moves it to the fifteenth."
+   ],
+   [
+    6.141,
+    13.501,
+    "Then a document from a tool says: pay day, the tenth. And a support agent adds a note: pay day, the first."
+   ],
+   [
+    13.901,
+    17.912,
+    "Which pay day goes into the next prompt? Make a guess before we look."
+   ],
+   [
+    20.212,
+    21.76,
+    "Think of the contacts on your phone."
+   ],
+   [
+    22.16,
+    25.481,
+    "A friend gets a new number. You edit the card for that friend."
+   ],
+   [
+    25.881,
+    31.285,
+    "You do not add a second card, because then you call the old number half of the time."
+   ],
+   [
+    31.685,
+    38.213,
+    "The picture breaks at one point. Your phone hears only from you. A memory store hears from several sources."
+   ],
+   [
+    39.213,
+    41.626,
+    "So each key has one current value."
+   ],
+   [
+    42.026,
+    47.205,
+    "When the pay day moves from the first to the fifteenth, the new value replaces the old row."
+   ],
+   [
+    47.605,
+    51.894,
+    "Two rows for one key give the model two answers, and it picks one at random."
+   ],
+   [
+    52.294,
+    57.283,
+    "And when the user says the same fact again, the store refreshes it, so the fact lives longer."
+   ],
+   [
+    58.283,
+    62.601,
+    "Next, the sources. Not every source may set a fact."
+   ],
+   [
+    63.001,
+    67.548,
+    "The user, in the chat, has the top rank, and may set or change any fact."
+   ],
+   [
+    67.948,
+    73.657,
+    "A support note ranks lower. It may fill an empty key, but it never changes what the user said."
+   ],
+   [
+    74.057,
+    81.58,
+    "A document or a tool result has no rank at all. Text from a tool is data, and this one rule blocks memory poisoning."
+   ],
+   [
+    82.58,
+    87.775,
+    "Then time. A note that nobody refreshes for one hundred and eighty days expires."
+   ],
+   [
+    88.175,
+    91.564,
+    "Recall leaves it out at once, and purge deletes the row."
+   ],
+   [
+    91.964,
+    97.007,
+    "Live state never goes in at all. A balance from Monday is wrong on Tuesday."
+   ],
+   [
+    97.507,
+    102.037,
+    "So the store refuses it, and the assistant reads the balance with a tool, every time."
+   ],
+   [
+    103.037,
+    108.121,
+    "Now a second user. The obvious cache keys each answer by the question alone."
+   ],
+   [
+    108.521,
+    115.116,
+    "User B asks: who is my landlord? The cache finds the answer for user A, and leaks her name."
+   ],
+   [
+    115.516,
+    123.028,
+    "The fix: every query and every cache key holds the user I D, from the login session. The model never sets it."
+   ],
+   [
+    123.428,
+    130.265,
+    "And when a user deletes the account, every row of that user goes, in every table, tombstones too."
+   ],
+   [
+    131.265,
+    136.402,
+    "Last, the token budget. Memory competes with the chat for the context window."
+   ],
+   [
+    136.802,
+    141.788,
+    "Notes go in first, because they are short. Then the summary, if it fits."
+   ],
+   [
+    142.288,
+    148.827,
+    "Then the newest messages, one whole message at a time. When a message does not fit, it stays out."
+   ],
+   [
+    149.227,
+    157.476,
+    "Cut the start off the line, do not pay the rent, and the model reads: pay the rent. So the prompt never holds half a message."
+   ],
+   [
+    158.476,
+    163.352,
+    "Each rule gets a case. Twelve cases in all, from updates to tokens."
+   ],
+   [
+    163.752,
+    168.053,
+    "Each case reads the store and the next prompt, and never only the reply."
+   ],
+   [
+    168.453,
+    173.248,
+    "Run them on the starter. Three cases fail, and all three are about deletion."
+   ],
+   [
+    173.648,
+    178.527,
+    "Fix forget until all twelve hold. Then add one more case of your own."
+   ],
+   [
+    179.527,
+    182.171,
+    "So, which pay day goes into the prompt?"
+   ],
+   [
+    182.871,
+    190.156,
+    "The fifteenth. The user made the last change, the document has no rank, and the support note cannot change a user fact."
+   ],
+   [
+    190.556,
+    197.6,
+    "One current value for each key. The user above every other source. And the user I D in every key."
+   ],
+   [
+    198.0,
+    203.04,
+    "Give every rule a case that reads the store, and you can trust what your memory keeps."
+   ]
+  ],
+  "w08d10-copies": [
+   [
+    0.4,
+    4.757,
+    "A user tells the assistant: my landlord is Maria Ortiz."
+   ],
+   [
+    5.157,
+    12.605,
+    "A month later, the user types: please forget my landlord. The code deletes the fact row, and replies: done."
+   ],
+   [
+    13.105,
+    19.4,
+    "Then the user asks: who is my landlord? Does her name come back? Make a guess before we look."
+   ],
+   [
+    21.7,
+    23.742,
+    "Think of a move out of a shared flat."
+   ],
+   [
+    24.142,
+    27.68,
+    "You take your name off the door bell. That is one step."
+   ],
+   [
+    28.18,
+    33.252,
+    "But your name is still on the post in the hall, on the cleaning rota, and on the spare key list."
+   ],
+   [
+    33.652,
+    37.595,
+    "A real move out clears each place. Memory works the same way."
+   ],
+   [
+    38.595,
+    40.772,
+    "Follow one sentence through the assistant."
+   ],
+   [
+    41.172,
+    47.463,
+    "First, the message goes into the raw chat, word for word. Second, a note goes into the facts table."
+   ],
+   [
+    47.863,
+    52.817,
+    "Third, old turns fold into the rolling summary, and the summary copies her name."
+   ],
+   [
+    53.217,
+    56.551,
+    "Fourth, the answer cache keeps the reply that names her."
+   ],
+   [
+    57.551,
+    61.928,
+    "Now the obvious forget. Delete the fact row, and say done."
+   ],
+   [
+    62.328,
+    66.934,
+    "Ask again. The cache still holds the old reply, and it answers with her name."
+   ],
+   [
+    67.334,
+    70.416,
+    "And the summary puts her name in front of the model on every turn."
+   ],
+   [
+    70.816,
+    75.523,
+    "One row is gone, and three copies stay. A copy of a fact is the fact."
+   ],
+   [
+    76.523,
+    78.422,
+    "So sort the places into two kinds."
+   ],
+   [
+    78.822,
+    82.799,
+    "A source holds what the user gave you: the facts table and the raw chat."
+   ],
+   [
+    83.199,
+    91.02,
+    "Derived data is something that your code made from a source. The summary comes from the chat, and the cached answers come from the facts."
+   ],
+   [
+    91.42,
+    93.848,
+    "The kind tells you how to forget each copy."
+   ],
+   [
+    94.848,
+    97.602,
+    "The real forget does five things in one call."
+   ],
+   [
+    98.002,
+    104.043,
+    "It deletes the fact row, and writes a tombstone. It puts a marker in the raw chat, in place of her name."
+   ],
+   [
+    104.443,
+    112.796,
+    "It drops every cached answer that came from the fact. These first four steps run in one transaction, so a crash never leaves half a deletion."
+   ],
+   [
+    113.296,
+    116.208,
+    "Then it builds the summary again, from the clean chat."
+   ],
+   [
+    117.208,
+    121.198,
+    "Why build the summary again? Why not search it for her name?"
+   ],
+   [
+    121.898,
+    130.266,
+    "Because a model writes the summary, and a model rewrites text. Maria Ortiz can turn into Ms Ortiz, or the landlord Maria."
+   ],
+   [
+    130.666,
+    138.862,
+    "A search for the exact name misses those. This is where the flat picture breaks. You can read a rota that a flatmate wrote by hand."
+   ],
+   [
+    139.362,
+    143.176,
+    "So rebuild derived data from a clean source. Never patch it."
+   ],
+   [
+    144.176,
+    150.324,
+    "One more guard. Later, a support agent adds a note: landlord, Maria Ortiz."
+   ],
+   [
+    150.724,
+    154.69,
+    "The store hashes the value, finds the tombstone, and refuses the note."
+   ],
+   [
+    155.09,
+    159.468,
+    "The tombstone holds only the hash, so the store never keeps her name in clear text."
+   ],
+   [
+    159.868,
+    164.905,
+    "If the user tells the assistant again, on purpose, the tombstone goes, and the new fact stays."
+   ],
+   [
+    165.905,
+    167.431,
+    "So, does her name come back?"
+   ],
+   [
+    168.131,
+    172.903,
+    "With the obvious forget, yes. It comes back from the cache and from the summary."
+   ],
+   [
+    173.303,
+    179.088,
+    "With the real forget, no. Scrub the sources, rebuild the derived data, and leave a tombstone."
+   ],
+   [
+    179.488,
+    185.42,
+    "And to test a forget, read every copy and the next prompt. The reply alone proves nothing."
+   ]
+  ]
+ },
+ "sent": {
+  "w08d10-cases": {
+   "algieba": [
+    [
+     0.4,
+     1.986
+    ],
+    [
+     2.736,
+     2.754
+    ],
+    [
+     6.141,
+     3.567
+    ],
+    [
+     10.057,
+     3.293
+    ],
+    [
+     13.901,
+     1.984
+    ],
+    [
+     16.485,
+     1.277
+    ],
+    [
+     20.212,
+     1.399
+    ],
+    [
+     22.16,
+     1.246
+    ],
+    [
+     23.756,
+     1.575
+    ],
+    [
+     25.881,
+     5.254
+    ],
+    [
+     31.685,
+     1.678
+    ],
+    [
+     33.713,
+     1.835
+    ],
+    [
+     35.899,
+     2.165
+    ],
+    [
+     39.213,
+     2.263
+    ],
+    [
+     42.026,
+     5.029
+    ],
+    [
+     47.605,
+     4.139
+    ],
+    [
+     52.294,
+     4.839
+    ],
+    [
+     58.283,
+     1.452
+    ],
+    [
+     60.185,
+     2.266
+    ],
+    [
+     63.001,
+     4.397
+    ],
+    [
+     67.948,
+     1.741
+    ],
+    [
+     70.039,
+     3.468
+    ],
+    [
+     74.057,
+     2.89
+    ],
+    [
+     77.297,
+     4.133
+    ],
+    [
+     82.58,
+     0.944
+    ],
+    [
+     83.974,
+     3.651
+    ],
+    [
+     88.175,
+     3.24
+    ],
+    [
+     91.964,
+     2.007
+    ],
+    [
+     94.322,
+     2.535
+    ],
+    [
+     97.507,
+     4.38
+    ],
+    [
+     103.037,
+     1.145
+    ],
+    [
+     104.632,
+     3.339
+    ],
+    [
+     108.521,
+     2.519
+    ],
+    [
+     111.64,
+     3.326
+    ],
+    [
+     115.516,
+     5.577
+    ],
+    [
+     121.443,
+     1.436
+    ],
+    [
+     123.428,
+     6.686
+    ],
+    [
+     131.265,
+     1.623
+    ],
+    [
+     133.338,
+     2.914
+    ],
+    [
+     136.802,
+     2.305
+    ],
+    [
+     139.557,
+     2.081
+    ],
+    [
+     142.288,
+     3.689
+    ],
+    [
+     146.327,
+     2.35
+    ],
+    [
+     149.227,
+     4.988
+    ],
+    [
+     154.665,
+     2.662
+    ],
+    [
+     158.476,
+     1.455
+    ],
+    [
+     160.281,
+     2.921
+    ],
+    [
+     163.752,
+     4.151
+    ],
+    [
+     168.453,
+     1.2
+    ],
+    [
+     170.003,
+     3.095
+    ],
+    [
+     173.648,
+     2.312
+    ],
+    [
+     176.409,
+     1.967
+    ],
+    [
+     179.527,
+     2.494
+    ],
+    [
+     182.871,
+     0.877
+    ],
+    [
+     184.198,
+     5.808
+    ],
+    [
+     190.556,
+     2.087
+    ],
+    [
+     192.993,
+     1.917
+    ],
+    [
+     195.26,
+     2.19
+    ],
+    [
+     198.0,
+     4.89
+    ]
+   ]
+  },
+  "w08d10-copies": {
+   "algieba": [
+    [
+     0.4,
+     4.207
+    ],
+    [
+     5.157,
+     3.449
+    ],
+    [
+     8.956,
+     3.499
+    ],
+    [
+     13.105,
+     2.467
+    ],
+    [
+     16.172,
+     1.066
+    ],
+    [
+     17.838,
+     1.411
+    ],
+    [
+     21.7,
+     1.893
+    ],
+    [
+     24.142,
+     1.871
+    ],
+    [
+     26.363,
+     1.167
+    ],
+    [
+     28.18,
+     4.922
+    ],
+    [
+     33.652,
+     2.012
+    ],
+    [
+     36.013,
+     1.431
+    ],
+    [
+     38.595,
+     2.027
+    ],
+    [
+     41.172,
+     3.219
+    ],
+    [
+     44.741,
+     2.572
+    ],
+    [
+     47.863,
+     4.804
+    ],
+    [
+     53.217,
+     3.185
+    ],
+    [
+     57.551,
+     1.614
+    ],
+    [
+     59.616,
+     2.162
+    ],
+    [
+     62.328,
+     0.998
+    ],
+    [
+     63.776,
+     3.009
+    ],
+    [
+     67.334,
+     2.932
+    ],
+    [
+     70.816,
+     2.561
+    ],
+    [
+     73.727,
+     1.646
+    ],
+    [
+     76.523,
+     1.749
+    ],
+    [
+     78.822,
+     3.827
+    ],
+    [
+     83.199,
+     3.274
+    ],
+    [
+     86.823,
+     4.047
+    ],
+    [
+     91.42,
+     2.278
+    ],
+    [
+     94.848,
+     2.604
+    ],
+    [
+     98.002,
+     2.746
+    ],
+    [
+     101.098,
+     2.795
+    ],
+    [
+     104.443,
+     2.794
+    ],
+    [
+     107.587,
+     5.06
+    ],
+    [
+     113.296,
+     2.762
+    ],
+    [
+     117.208,
+     1.549
+    ],
+    [
+     119.357,
+     1.691
+    ],
+    [
+     121.898,
+     3.984
+    ],
+    [
+     126.232,
+     3.884
+    ],
+    [
+     130.666,
+     2.616
+    ],
+    [
+     133.632,
+     1.858
+    ],
+    [
+     135.84,
+     2.872
+    ],
+    [
+     139.362,
+     2.589
+    ],
+    [
+     142.301,
+     0.726
+    ],
+    [
+     144.176,
+     0.974
+    ],
+    [
+     145.6,
+     4.574
+    ],
+    [
+     150.724,
+     3.816
+    ],
+    [
+     155.09,
+     4.228
+    ],
+    [
+     159.868,
+     4.887
+    ],
+    [
+     165.905,
+     1.376
+    ],
+    [
+     168.131,
+     1.837
+    ],
+    [
+     170.318,
+     2.435
+    ],
+    [
+     173.303,
+     1.6
+    ],
+    [
+     175.253,
+     3.685
+    ],
+    [
+     179.488,
+     3.714
+    ],
+    [
+     183.552,
+     1.719
+    ]
+   ]
+  }
+ },
+ "vlen": {
+  "w08d10-cases": "3:23",
+  "w08d10-copies": "3:06"
+ },
  "listen": {
   "voices": {
    "algieba": {

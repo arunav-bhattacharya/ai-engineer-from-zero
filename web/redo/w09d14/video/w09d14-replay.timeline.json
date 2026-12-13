@@ -1,0 +1,254 @@
+{
+ "slug": "w09d14-replay",
+ "title": "A clock on each handover, and a plan you can replay",
+ "duration": 185.569,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 17.428,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 5.141,
+     "text": "A plan passes every check. The run starts, and then nothing happens."
+    },
+    {
+     "start": 5.541,
+     "end": 9.968,
+     "text": "No error. No answer. Only a spinner on the screen of the user."
+    },
+    {
+     "start": 10.368,
+     "end": 15.528,
+     "text": "Where is the run stuck, and what must your code do about it? Make a guess before we look."
+    }
+   ]
+  },
+  {
+   "id": "stall",
+   "beat": "FAMILIAR + PAIN",
+   "start": 17.428,
+   "end": 32.601,
+   "lines": [
+    {
+     "start": 17.828,
+     "end": 20.151,
+     "text": "Picture the balance service on a bad day."
+    },
+    {
+     "start": 20.551,
+     "end": 25.192,
+     "text": "Find answers in time. Then the runner hands the user to balance, and waits."
+    },
+    {
+     "start": 25.592,
+     "end": 28.528,
+     "text": "No answer comes. The user sees a spinner."
+    },
+    {
+     "start": 28.928,
+     "end": 32.001,
+     "text": "And your logs show nothing, because nothing failed."
+    }
+   ]
+  },
+  {
+   "id": "obvious",
+   "beat": "OBVIOUS FIX + BREAK",
+   "start": 32.601,
+   "end": 56.815,
+   "lines": [
+    {
+     "start": 33.001,
+     "end": 38.069,
+     "text": "So the obvious fix is one time limit around the whole run. Say, sixty seconds."
+    },
+    {
+     "start": 38.469,
+     "end": 44.372,
+     "text": "The run stops after a minute. Good. But the error says only that the run was too slow."
+    },
+    {
+     "start": 44.772,
+     "end": 51.434,
+     "text": "Which worker stalled? Find, balance, propose, or notify? The error does not say."
+    },
+    {
+     "start": 51.934,
+     "end": 56.215,
+     "text": "So you read the logs for an hour. One good error gives you the answer in a second."
+    }
+   ]
+  },
+  {
+   "id": "sector",
+   "beat": "ANALOGY + MAP",
+   "start": 56.815,
+   "end": 80.063,
+   "lines": [
+    {
+     "start": 57.215,
+     "end": 61.953,
+     "text": "Back to the flight. In the air, each sector hands the flight to the next sector."
+    },
+    {
+     "start": 62.353,
+     "end": 68.08,
+     "text": "When a handover gets no answer, a fixed procedure starts, and everyone knows which sector lost contact."
+    },
+    {
+     "start": 68.48,
+     "end": 74.953,
+     "text": "Map it. The sector handover is the moment that your runner gives a step its inputs, and waits for the worker."
+    },
+    {
+     "start": 75.353,
+     "end": 79.463,
+     "text": "We call that moment a handover. And each handover gets its own clock."
+    }
+   ]
+  },
+  {
+   "id": "clock",
+   "beat": "SHOW",
+   "start": 80.063,
+   "end": 98.355,
+   "lines": [
+    {
+     "start": 80.463,
+     "end": 83.577,
+     "text": "In the lab, the limit is half a second for each handover."
+    },
+    {
+     "start": 83.977,
+     "end": 87.116,
+     "text": "Find answers in time. Balance does not."
+    },
+    {
+     "start": 87.516,
+     "end": 91.554,
+     "text": "At half a second, the runner cancels the call, and raises a handover timeout."
+    },
+    {
+     "start": 91.954,
+     "end": 97.755,
+     "text": "The error names balance as the step that stalled, and it lists the steps that did not run: propose and notify."
+    }
+   ]
+  },
+  {
+   "id": "clean",
+   "beat": "NAME",
+   "start": 98.355,
+   "end": 118.797,
+   "lines": [
+    {
+     "start": 98.755,
+     "end": 100.555,
+     "text": "Notice what the order gives you here."
+    },
+    {
+     "start": 100.955,
+     "end": 105.817,
+     "text": "Balance stalls before propose runs. So no payment request exists."
+    },
+    {
+     "start": 106.217,
+     "end": 109.463,
+     "text": "The run stops in a clean state, with nothing to undo."
+    },
+    {
+     "start": 109.863,
+     "end": 118.197,
+     "text": "How long a limit? GitHub Actions gives a job six hours by default. A user in a chat waits for seconds, so pick seconds."
+    }
+   ]
+  },
+  {
+   "id": "save",
+   "beat": "SHOW",
+   "start": 118.797,
+   "end": 138.178,
+   "lines": [
+    {
+     "start": 119.197,
+     "end": 122.05,
+     "text": "Last, a plan is data, so you can keep it."
+    },
+    {
+     "start": 122.45,
+     "end": 126.55,
+     "text": "The runner saves a plan only after the plan passes the checker."
+    },
+    {
+     "start": 126.95,
+     "end": 131.222,
+     "text": "The next time, the same question loads the file, and the model gets no call."
+    },
+    {
+     "start": 131.622,
+     "end": 137.578,
+     "text": "You get the same plan, no planning cost, no planning wait, and a file that a reviewer can read."
+    }
+   ]
+  },
+  {
+   "id": "recheck",
+   "beat": "PREDICT + GUARDRAIL",
+   "start": 138.178,
+   "end": 165.246,
+   "lines": [
+    {
+     "start": 138.578,
+     "end": 144.186,
+     "text": "But a week later, the balance worker changes. It returns cents now, and no dollars."
+    },
+    {
+     "start": 144.586,
+     "end": 150.673,
+     "text": "The saved plan still reads dollars from balance. What happens on the replay? Make a guess."
+    },
+    {
+     "start": 152.973,
+     "end": 160.959,
+     "text": "The checker rejects the plan before any worker runs. Every run calls the checker first, for a new plan and for a saved one too."
+    },
+    {
+     "start": 161.459,
+     "end": 164.646,
+     "text": "So check a saved plan again, each time that it runs."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 165.246,
+   "end": 185.569,
+   "lines": [
+    {
+     "start": 165.646,
+     "end": 170.755,
+     "text": "So, where is the run stuck? A clock on each handover tells you: at balance."
+    },
+    {
+     "start": 171.155,
+     "end": 175.274,
+     "text": "Each handover gets its own limit, and the error names the stalled step."
+    },
+    {
+     "start": 175.674,
+     "end": 180.813,
+     "text": "A plan that passes is saved, and it replays with no model call, after one more check."
+    },
+    {
+     "start": 181.213,
+     "end": 184.969,
+     "text": "Next, in the frameworks tour, look for this check in each framework."
+    }
+   ]
+  }
+ ]
+}

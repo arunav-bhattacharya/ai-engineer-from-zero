@@ -2,10 +2,988 @@
  "voices": [
   "algieba"
  ],
- "videos": [],
- "cues": {},
- "sent": {},
- "vlen": {},
+ "videos": [
+  {
+   "slug": "w06d10-checks",
+   "title": "Three checks before a cached answer goes out",
+   "after": 5,
+   "duration": 266.927
+  },
+  {
+   "slug": "w06d10-events",
+   "title": "Keep the index in step: events, fingerprints and a live filter",
+   "after": 2,
+   "duration": 250.025
+  }
+ ],
+ "cues": {
+  "w06d10-checks": [
+   [
+    0.4,
+    5.396,
+    "The index is fresh now. Every edit, delete and revoke reaches it at once."
+   ],
+   [
+    5.896,
+    10.72,
+    "So the cache must be safe too. Right? Make a guess before we look."
+   ],
+   [
+    13.02,
+    19.603,
+    "Take the starter cache. It matches on the question only, and on a quiet index it works well."
+   ],
+   [
+    20.003,
+    23.58,
+    "Run the session through it, and it serves four kinds of bad answer."
+   ],
+   [
+    23.98,
+    29.463,
+    "After the edit, the old fee. After the revoke, the staff rule, to the agent who lost access."
+   ],
+   [
+    29.863,
+    38.003,
+    "To the customer, the staff rule, because the agent asked the same question first. And after the delete, the promo price from a page that is gone."
+   ],
+   [
+    39.003,
+    43.271,
+    "The obvious fix: give every entry a time to live, say one hour."
+   ],
+   [
+    43.671,
+    49.85,
+    "A time to live limits how long a stale answer lives. It does not stop the first wrong answer after a change."
+   ],
+   [
+    50.25,
+    58.094,
+    "The customer who asks one minute after the edit still gets the old fee. A time to live is a smoke alarm that rings an hour after the fire."
+   ],
+   [
+    58.594,
+    60.777,
+    "So keep it as a backstop, and check the facts."
+   ],
+   [
+    61.777,
+    68.117,
+    "Back to the help desk. Each photocopy in the drawer now gets a stamp: the page number and its revision."
+   ],
+   [
+    68.517,
+    74.106,
+    "Before the clerk hands one out, the clerk checks the binder. A newer revision sends the copy to the bin."
+   ],
+   [
+    74.507,
+    79.08,
+    "The stamp is the citation, with its chunk version. The binder is the index."
+   ],
+   [
+    80.08,
+    84.162,
+    "So the reference cache serves an entry only when three checks pass."
+   ],
+   [
+    84.562,
+    89.375,
+    "One: the new question is close enough. Its similarity reaches the threshold."
+   ],
+   [
+    89.775,
+    94.739,
+    "Two: the entry belongs to the same reader scope, the same user and the same roles."
+   ],
+   [
+    95.139,
+    100.646,
+    "Three: every cited chunk is still live, at the same version, and readable by this user."
+   ],
+   [
+    101.646,
+    110.503,
+    "Watch check three on the late fee. The entry cites late fees, chunk zero, version one. The index now holds version two."
+   ],
+   [
+    110.903,
+    118.796,
+    "One lookup per cited chunk finds the gap. The cache removes the entry, and the question goes to search, which gives thirty dollars."
+   ],
+   [
+    119.196,
+    125.344,
+    "And one more rule: never cache a refusal. A new page can answer that question later."
+   ],
+   [
+    126.344,
+    133.74,
+    "The checks stop stale and denied answers. They do not stop an answer to a different question. The threshold decides that part."
+   ],
+   [
+    134.14,
+    139.926,
+    "At zero point nine, the session gets one hit, no wrong hits, and three needless misses."
+   ],
+   [
+    140.326,
+    149.121,
+    "At zero point seven five, it gets four hits, and one of them is wrong. A customer asks how to turn AutoPay on, and gets the steps to turn it off."
+   ],
+   [
+    150.121,
+    157.487,
+    "Now look at two pairs of questions. What is the late fee amount, next to, what is the late fee. The same answer."
+   ],
+   [
+    157.887,
+    163.424,
+    "How do I turn AutoPay on, next to, how do I turn AutoPay off. The opposite answer."
+   ],
+   [
+    163.824,
+    171.62,
+    "Both pairs score zero point seven seven. The same score gives opposite verdicts, so no single threshold can separate them."
+   ],
+   [
+    172.02,
+    179.667,
+    "And the help desk picture breaks right here. A clerk reads the copy and sees that it does not fit. The cache sees only a score."
+   ],
+   [
+    180.667,
+    187.992,
+    "So start strict. A needless miss costs a search and a model call. A wrong hit costs trust."
+   ],
+   [
+    188.392,
+    197.254,
+    "Measure with your own questions and your own embedding model. The toy embedding in this lab matches words only, so a real model moves every number."
+   ],
+   [
+    197.654,
+    205.486,
+    "And cache only questions with one stable answer, such as policy questions. A question about a balance goes to search every time."
+   ],
+   [
+    206.486,
+    212.326,
+    "Wrong hits and misses are a trade-off that you tune. Leaks are different. They must be zero."
+   ],
+   [
+    212.826,
+    222.461,
+    "So the probe audits every reply: the results, the citations, the prompt and the answer. No sentence from a stale or denied chunk may appear."
+   ],
+   [
+    222.861,
+    231.454,
+    "The starter leaks eight times at the strict threshold, and twelve times at the loose one. The reference cache leaks zero times at both."
+   ],
+   [
+    231.854,
+    240.544,
+    "On any leak, the probe exits with one. The tests run the same session, so the build fails on the day that one stale answer slips through."
+   ],
+   [
+    241.544,
+    251.183,
+    "So, is the cache safe once the index is fresh? No. A cache hit skips the index, so the cache must check the index itself."
+   ],
+   [
+    251.583,
+    258.154,
+    "Stamp every answer with its reader and its chunk versions. Check all three things before it goes out."
+   ],
+   [
+    258.554,
+    266.327,
+    "Start strict, measure both kinds of error, and keep leaks at zero. A photocopy is only as good as its last look at the binder."
+   ]
+  ],
+  "w06d10-events": [
+   [
+    0.4,
+    10.296,
+    "A customer asks your bot about the late fee. The help page says twenty-five dollars, so the bot answers twenty-five dollars, and the answer goes into a cache."
+   ],
+   [
+    10.696,
+    16.429,
+    "An hour later, an editor changes the fee to thirty dollars, and the index embeds the new text."
+   ],
+   [
+    16.929,
+    22.891,
+    "Then the next customer asks the same question. Pause, and make a guess. Which fee do they get?"
+   ],
+   [
+    25.191,
+    30.445,
+    "They get twenty-five dollars. The cache finds the question, and it serves the stored answer."
+   ],
+   [
+    30.845,
+    35.518,
+    "A cache hit skips the search, so the fresh index never gets a chance."
+   ],
+   [
+    35.918,
+    43.639,
+    "The page is right. The index is right. And the answer is wrong, with a citation to text that no longer exists."
+   ],
+   [
+    44.639,
+    49.72,
+    "Picture a help desk with a policy binder, and a drawer full of photocopies of its pages."
+   ],
+   [
+    50.12,
+    54.385,
+    "The binder is your index. Each photocopy is a cached answer."
+   ],
+   [
+    54.785,
+    60.045,
+    "When someone replaces a page in the binder, the photocopy in the drawer still shows the old fee."
+   ],
+   [
+    60.545,
+    67.197,
+    "So two copies must follow every change. This video keeps the binder fresh, and the next video takes care of the drawer."
+   ],
+   [
+    68.197,
+    71.644,
+    "The obvious fix for the binder: rebuild the whole index every night."
+   ],
+   [
+    72.044,
+    79.558,
+    "Simple, yes. But it leaves a gap. A page that you delete at nine in the morning stays searchable until the next night."
+   ],
+   [
+    79.958,
+    83.561,
+    "A nightly delete is less a delete and more a polite request."
+   ],
+   [
+    84.061,
+    89.185,
+    "So the index follows events instead. Each change arrives as one small record in a log."
+   ],
+   [
+    90.185,
+    92.845,
+    "Four kinds of event cover every change."
+   ],
+   [
+    93.245,
+    99.822,
+    "Put adds a page, or replaces its text. Delete removes the page, its chunks and its vectors."
+   ],
+   [
+    100.222,
+    103.534,
+    "Grant and revoke add or remove a reader."
+   ],
+   [
+    103.934,
+    106.64,
+    "One script applies the events in order, as they arrive."
+   ],
+   [
+    107.64,
+    112.731,
+    "But an embedding call costs time and money, so we reuse every vector that we can."
+   ],
+   [
+    113.131,
+    120.202,
+    "The trick is a fingerprint of the chunk text, called a content hash. The same text always gives the same fingerprint."
+   ],
+   [
+    120.602,
+    125.233,
+    "The index stores each vector under its fingerprint, never under the page name."
+   ],
+   [
+    125.733,
+    134.413,
+    "Now predict the cost. The editor changes one section of the late fee page. One chunk gets a new embedding, and the other chunk keeps its vector."
+   ],
+   [
+    134.913,
+    140.783,
+    "Then someone copies the AutoPay page under a new name. Three chunks, and zero embedding calls."
+   ],
+   [
+    141.783,
+    147.465,
+    "Each chunk also gets a version. The version goes up only when the text of that chunk changes."
+   ],
+   [
+    147.865,
+    153.275,
+    "A citation names the chunk and its version, such as late fees, chunk zero, version two."
+   ],
+   [
+    153.675,
+    156.36,
+    "Hold on to that version. The drawer needs it later."
+   ],
+   [
+    157.36,
+    159.196,
+    "Two changes need care."
+   ],
+   [
+    159.596,
+    170.751,
+    "A delete must remove the vectors too, because a vector is the text in another form. Researchers rebuilt ninety-two percent of short test texts, word for word, from their embeddings alone."
+   ],
+   [
+    171.151,
+    178.356,
+    "And an access change embeds nothing at all. Access is data about the page, so the next search reads the new list."
+   ],
+   [
+    179.356,
+    185.872,
+    "Now the search. You met this rule in the lesson on where RAG breaks: filter by user before ranking."
+   ],
+   [
+    186.272,
+    192.355,
+    "The access list of each page names users and roles. The staff page on fee waivers names agent seven."
+   ],
+   [
+    192.755,
+    202.627,
+    "The filter drops every chunk that this user cannot read, before any chunk gets a score. So a denied chunk never reaches the results, the prompt or the citations."
+   ],
+   [
+    203.027,
+    212.469,
+    "And the filter reads the live list. Revoke the agent at noon, and the next search leaves the staff page out. No rebuild, and no delay."
+   ],
+   [
+    213.469,
+    218.005,
+    "One small extra. The copy of the AutoPay page has the same text as the original."
+   ],
+   [
+    218.405,
+    222.578,
+    "Two equal chunks would take two of the top slots and say the same thing twice."
+   ],
+   [
+    223.078,
+    227.6,
+    "So the search keeps one chunk per content hash, and the free slot goes to new information."
+   ],
+   [
+    228.6,
+    233.869,
+    "So, which fee did that customer get? The old one, because the drawer never looked at the binder."
+   ],
+   [
+    234.269,
+    242.963,
+    "The binder now follows every change: events in a log, vectors stored by fingerprint, a version on every chunk, and a filter that reads the live list."
+   ],
+   [
+    243.363,
+    249.425,
+    "The drawer still lags behind. In the next video, every photocopy gets a check against the binder before it goes out."
+   ]
+  ]
+ },
+ "sent": {
+  "w06d10-checks": {
+   "algieba": [
+    [
+     0.4,
+     1.544
+    ],
+    [
+     2.294,
+     2.953
+    ],
+    [
+     5.896,
+     2.145
+    ],
+    [
+     8.392,
+     0.306
+    ],
+    [
+     9.298,
+     1.272
+    ],
+    [
+     13.02,
+     1.084
+    ],
+    [
+     14.554,
+     4.899
+    ],
+    [
+     20.003,
+     3.428
+    ],
+    [
+     23.98,
+     1.706
+    ],
+    [
+     26.036,
+     3.277
+    ],
+    [
+     29.863,
+     4.1
+    ],
+    [
+     34.313,
+     3.54
+    ],
+    [
+     39.003,
+     4.118
+    ],
+    [
+     43.671,
+     2.934
+    ],
+    [
+     46.955,
+     2.745
+    ],
+    [
+     50.25,
+     4.153
+    ],
+    [
+     54.753,
+     3.191
+    ],
+    [
+     58.594,
+     2.033
+    ],
+    [
+     61.777,
+     1.214
+    ],
+    [
+     63.341,
+     4.626
+    ],
+    [
+     68.517,
+     2.897
+    ],
+    [
+     71.764,
+     2.193
+    ],
+    [
+     74.507,
+     2.761
+    ],
+    [
+     77.617,
+     1.313
+    ],
+    [
+     80.08,
+     3.932
+    ],
+    [
+     84.562,
+     2.216
+    ],
+    [
+     87.128,
+     2.098
+    ],
+    [
+     89.775,
+     4.814
+    ],
+    [
+     95.139,
+     5.356
+    ],
+    [
+     101.646,
+     2.068
+    ],
+    [
+     104.063,
+     3.708
+    ],
+    [
+     108.122,
+     2.231
+    ],
+    [
+     110.903,
+     2.697
+    ],
+    [
+     113.95,
+     4.695
+    ],
+    [
+     119.196,
+     3.19
+    ],
+    [
+     122.735,
+     2.459
+    ],
+    [
+     126.344,
+     2.353
+    ],
+    [
+     129.047,
+     2.286
+    ],
+    [
+     131.684,
+     1.906
+    ],
+    [
+     134.14,
+     5.637
+    ],
+    [
+     140.326,
+     4.131
+    ],
+    [
+     144.807,
+     4.164
+    ],
+    [
+     150.121,
+     2.027
+    ],
+    [
+     152.498,
+     3.605
+    ],
+    [
+     156.452,
+     0.885
+    ],
+    [
+     157.887,
+     3.832
+    ],
+    [
+     162.07,
+     1.205
+    ],
+    [
+     163.824,
+     2.662
+    ],
+    [
+     166.836,
+     4.634
+    ],
+    [
+     172.02,
+     1.93
+    ],
+    [
+     174.3,
+     2.956
+    ],
+    [
+     177.605,
+     1.912
+    ],
+    [
+     180.667,
+     1.278
+    ],
+    [
+     182.395,
+     2.998
+    ],
+    [
+     185.744,
+     2.099
+    ],
+    [
+     188.392,
+     2.845
+    ],
+    [
+     191.587,
+     5.517
+    ],
+    [
+     197.654,
+     4.642
+    ],
+    [
+     202.646,
+     2.69
+    ],
+    [
+     206.486,
+     2.791
+    ],
+    [
+     209.626,
+     0.989
+    ],
+    [
+     211.066,
+     1.11
+    ],
+    [
+     212.826,
+     5.99
+    ],
+    [
+     219.166,
+     3.144
+    ],
+    [
+     222.861,
+     5.12
+    ],
+    [
+     228.33,
+     2.974
+    ],
+    [
+     231.854,
+     2.49
+    ],
+    [
+     234.694,
+     5.7
+    ],
+    [
+     241.544,
+     3.359
+    ],
+    [
+     245.503,
+     0.449
+    ],
+    [
+     246.403,
+     4.63
+    ],
+    [
+     251.583,
+     3.742
+    ],
+    [
+     255.674,
+     2.33
+    ],
+    [
+     258.554,
+     4.033
+    ],
+    [
+     262.938,
+     3.239
+    ]
+   ]
+  },
+  "w06d10-events": {
+   "algieba": [
+    [
+     0.4,
+     2.642
+    ],
+    [
+     3.392,
+     6.754
+    ],
+    [
+     10.696,
+     5.583
+    ],
+    [
+     16.929,
+     2.522
+    ],
+    [
+     19.801,
+     1.525
+    ],
+    [
+     21.676,
+     1.066
+    ],
+    [
+     25.191,
+     1.504
+    ],
+    [
+     27.045,
+     3.249
+    ],
+    [
+     30.845,
+     4.524
+    ],
+    [
+     35.918,
+     1.155
+    ],
+    [
+     37.523,
+     1.076
+    ],
+    [
+     39.049,
+     4.44
+    ],
+    [
+     44.639,
+     4.931
+    ],
+    [
+     50.12,
+     1.592
+    ],
+    [
+     52.062,
+     2.174
+    ],
+    [
+     54.785,
+     5.109
+    ],
+    [
+     60.545,
+     2.615
+    ],
+    [
+     63.51,
+     3.538
+    ],
+    [
+     68.197,
+     3.297
+    ],
+    [
+     72.044,
+     1.001
+    ],
+    [
+     73.596,
+     1.0
+    ],
+    [
+     74.946,
+     4.462
+    ],
+    [
+     79.958,
+     3.453
+    ],
+    [
+     84.061,
+     1.944
+    ],
+    [
+     86.355,
+     2.68
+    ],
+    [
+     90.185,
+     2.509
+    ],
+    [
+     93.245,
+     2.472
+    ],
+    [
+     96.067,
+     3.605
+    ],
+    [
+     100.222,
+     3.162
+    ],
+    [
+     103.934,
+     2.556
+    ],
+    [
+     107.64,
+     4.941
+    ],
+    [
+     113.131,
+     4.017
+    ],
+    [
+     117.498,
+     2.555
+    ],
+    [
+     120.602,
+     4.481
+    ],
+    [
+     125.733,
+     1.45
+    ],
+    [
+     127.633,
+     2.799
+    ],
+    [
+     130.782,
+     3.481
+    ],
+    [
+     134.913,
+     2.864
+    ],
+    [
+     138.127,
+     2.507
+    ],
+    [
+     141.783,
+     1.869
+    ],
+    [
+     144.003,
+     3.312
+    ],
+    [
+     147.865,
+     5.26
+    ],
+    [
+     153.675,
+     1.188
+    ],
+    [
+     155.213,
+     0.997
+    ],
+    [
+     157.36,
+     1.686
+    ],
+    [
+     159.596,
+     4.267
+    ],
+    [
+     164.213,
+     6.388
+    ],
+    [
+     171.151,
+     2.36
+    ],
+    [
+     173.861,
+     4.345
+    ],
+    [
+     179.356,
+     0.988
+    ],
+    [
+     180.794,
+     4.928
+    ],
+    [
+     186.272,
+     3.135
+    ],
+    [
+     189.757,
+     2.448
+    ],
+    [
+     192.755,
+     4.359
+    ],
+    [
+     197.564,
+     4.914
+    ],
+    [
+     203.027,
+     2.149
+    ],
+    [
+     205.527,
+     4.223
+    ],
+    [
+     210.099,
+     2.22
+    ],
+    [
+     213.469,
+     0.987
+    ],
+    [
+     214.907,
+     2.948
+    ],
+    [
+     218.405,
+     4.023
+    ],
+    [
+     223.078,
+     4.372
+    ],
+    [
+     228.6,
+     1.988
+    ],
+    [
+     231.187,
+     2.531
+    ],
+    [
+     234.269,
+     8.544
+    ],
+    [
+     243.363,
+     1.474
+    ],
+    [
+     245.187,
+     4.088
+    ]
+   ]
+  }
+ },
+ "vlen": {
+  "w06d10-checks": "4:26",
+  "w06d10-events": "4:10"
+ },
  "listen": {
   "voices": {
    "algieba": {
