@@ -34,6 +34,6 @@ for label, chosen, rejected in steps:
     loss = -math.log(sigmoid(reward_c - reward_r))
     print(f"   {label:15} implicit rewards {reward_c:+.2f} and {reward_r:+.2f}: loss {loss:.3f}")
 
-print(f"\n3. RLHF with a KL penalty: reward model score - beta x (log p_model - log p_reference)")
+print("\n3. RLHF with a KL penalty: reward model score - beta x (log p_model - log p_reference)")
 for label, score, drift in [("normal answer", 2.0, 2.0), ("reward hack", 3.0, 25.0)]:
     print(f"   {label:13} score {score:.1f}, drift {drift:4.1f}: training reward {score - BETA * drift:+.2f}")
