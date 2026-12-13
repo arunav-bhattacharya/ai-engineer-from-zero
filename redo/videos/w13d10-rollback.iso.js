@@ -237,7 +237,7 @@
         D.Gate({ x: GT.x, y: GT.y, state: off ? 'open' : 'closed', mat: off ? 'blue' : 'orange', highlight: lt >= L[1] && lt < L[2] }) +
         D.Ledger({ x: RQ.x, y: RQ.y, rows: off ? 4 : 3 }) +
         fade(D.Stopwatch({ x: SW.x, y: SW.y, value: .7, highlight: lt >= L[2] }), inA(lt, L[2]));
-      var over = name(TS, 'Repeat tests: write nothing') + above(GT, off ? 'Kill switch: off' : 'Kill switch: on', off ? 'mint' : 'danger', 36) +
+      var over = name(TS, 'Repeat tests: write nothing') + above(GT, off ? 'Kill switch: off' : 'Kill switch: on', off ? 'mint' : 'danger', 52) +
         name(RQ, off ? 'Payments: on again' : 'Payments: paused', off ? 'mint' : 'plain') + fade(name(SW, 'Recovery: 41 s', 'mint'), inA(lt, L[2] + .3));
       over += rail('Test the restored version', 'ink', span(lt, .3, L[1]));
       over += rail('A test fails? Stop. Payments stay paused.', 'sand', span(lt, L[1] + .3, L[2]));
