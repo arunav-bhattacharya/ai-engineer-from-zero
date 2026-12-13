@@ -6,10 +6,10 @@
  "guess": {
   "q": "You store 768-number embeddings as 1 bit per number instead of 4 bytes. The index is 32 times smaller. What happens to search if you add no other step?",
   "options": [
-   "Nothing changes, because the ranking stays the same",
-   "Some true matches drop out of the top results, and a rescore with the full vectors gets most of them back",
-   "Every search fails with an error",
-   "Results improve, because the bits remove noise"
+   "Nothing changes, because the ranking of the neighbors stays the same",
+   "Some true matches drop out, and a full-vector rescore fixes most",
+   "Every search fails, because cosine needs float numbers",
+   "Results improve, because the single bits remove the noise"
   ],
   "answer": 1,
   "why": "One bit cannot keep small differences, so close neighbors change places. Hugging Face measured about 92.5% of retrieval performance without a rescore, and about 96% with one."
@@ -259,10 +259,10 @@
   {
    "q": "Your index uses binary codes with a rescore. You add 10 times more rows, and recall falls. What do you change first?",
    "options": [
-    "Switch the distance to Euclidean",
+    "Switch the distance to Euclidean for the binary codes",
     "Raise the oversample factor, so the short list is longer",
-    "Delete the full vectors to save disk",
-    "Cut the vectors to fewer numbers"
+    "Delete the full vectors to free disk for the new rows",
+    "Cut the vectors to fewer numbers, so the codes are denser"
    ],
    "answer": 1,
    "why": "More rows put more close neighbors in competition, so the rescore needs a longer short list to find the true top k."
@@ -270,10 +270,10 @@
   {
    "q": "A team needs one billion vectors of 768 numbers with an HNSW index at M = 32, in about 350 GB of RAM. Which plan fits?",
    "options": [
-    "float32 vectors with links",
-    "int8 vectors with links",
-    "Binary codes and links in RAM, and full vectors on SSD for the rescore",
-    "`halfvec` vectors with links"
+    "float32 vectors and links, all in RAM",
+    "int8 vectors and links in RAM, with no rescore at all",
+    "Binary codes and links in RAM, full vectors on SSD",
+    "`halfvec` vectors and links, both in RAM"
    ],
    "answer": 2,
    "why": "Binary codes take 96 bytes and the links 256 bytes, about 352 GB for a billion vectors. Every other plan needs 1 TB or more."
