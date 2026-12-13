@@ -5,7 +5,7 @@ description: >
   The design system for "AI Engineer, from zero": lesson pages, diagrams, video frames and text.
   One sheet, two views. Prussian ink on white paper with a little warmth, one accent (marigold),
   and a diagram language in which every object has a flat drawing and an isometric drawing that
-  look like the same thing. Draft 0.3, December 2026. Not yet applied to the live site.
+  look like the same thing. Draft 0.4, December 2026. Not yet applied to the live site.
 colors:
   primary: "#17233F"          # Prussian ink: text, outlines, primary buttons
   accent: "#F5B400"           # marigold: the one place to look. A fill only. Always touches ink.
@@ -59,12 +59,22 @@ paper:                        # <html data-paper="grain">. A texture is a small 
   plain: "no texture (default)"
   grain: "fine specks, like uncoated paper"
   fibre: "specks and a few short hairs, like recycled paper"
-  cotton: "soft relief, like watercolour paper"
-  dots: "a dot every 24 px, like a dot-grid notebook"
+  speckle: "a few darker flecks, like egg-shell paper"
+  linen: "fine threads in two directions, like a book cover"
+  laid: "fine lines, like letter paper"
   grid: "a faint 24 px grid, like drafting paper"
-fonts:                        # four jobs, four CSS variables. Each can change on its own.
-  title: { variable: "--font-display", default: "Mali" }
+  iso: "the 2:1 floor grid of the isometric diagrams"
+paper-color:                  # <html data-tone="white">
+  warm: "#FDFCF9"             # default: white with a little warmth
+  white: "#FFFFFF"            # pure white
+text-weight:                  # <html data-weight="medium">. Bold text is 300 more.
+  light: 300
+  regular: 400                # default
+  medium: 500
+  bold: 600
+fonts:                        # three jobs. One choice sets titles and text together.
   text: { variable: "--font-text", default: "Atkinson Hyperlegible Next" }
+  title: { variable: "--font-display", default: "Mali", note: "follows the text font when the text font is not the default" }
   diagram: { variable: "--font-diagram", default: "Atkinson Hyperlegible Next" }
   code: { variable: "--font-mono", default: "JetBrains Mono" }
 typography:
@@ -76,7 +86,7 @@ typography:
   body-lg: { fontFamily: "Atkinson Hyperlegible Next", fontSize: 18px, fontWeight: 400, lineHeight: 1.62 }
   body-md: { fontFamily: "Atkinson Hyperlegible Next", fontSize: 17px, fontWeight: 400, lineHeight: 1.55 }
   body-sm: { fontFamily: "Atkinson Hyperlegible Next", fontSize: 15px, fontWeight: 400, lineHeight: 1.5 }
-  label-eyebrow: { fontFamily: "JetBrains Mono", fontSize: 12px, fontWeight: 600, lineHeight: 1.3, letterSpacing: 0.09em }
+  label-eyebrow: { fontFamily: "Atkinson Hyperlegible Next", fontSize: 12px, fontWeight: 600, lineHeight: 1.3, letterSpacing: 0.08em }
   label-diagram: { fontFamily: "Atkinson Hyperlegible Next", fontSize: 12.5px, fontWeight: 600, lineHeight: 1 }
   label-diagram-note: { fontFamily: "Atkinson Hyperlegible Next", fontSize: 13px, fontWeight: 400, lineHeight: 1 }
   code-block: { fontFamily: "JetBrains Mono", fontSize: 14px, fontWeight: 400, lineHeight: 1.65 }
@@ -95,7 +105,7 @@ spacing:
   xl: 32px
   xxl: 48px
   section: 72px
-  measure: 66ch       # the reading column
+  measure: 55ch       # the reading column: about 78 characters in a line (63ch, about 90, when "On this page" is hidden)
   wide: 820px         # figures and code blocks
 motion:
   state-change: { duration: 200ms, timingFunction: ease-out }
@@ -106,7 +116,8 @@ components:
   block-try: { backgroundColor: "{colors.light.surface-raised}", textColor: "{colors.light.on-surface-body}", typography: "{typography.body-md}", rounded: "{rounded.md}", padding: 16px 24px }
   block-mistake: { backgroundColor: "{colors.error-wash}", textColor: "{colors.light.on-surface-body}", typography: "{typography.body-md}", rounded: "{rounded.md}", padding: 16px 24px }
   block-see: { backgroundColor: "{colors.good-wash}", textColor: "{colors.light.on-surface-body}", typography: "{typography.body-md}", rounded: "{rounded.sm}", padding: 12px 16px }
-  code-block: { backgroundColor: "{colors.light.surface-sheet}", textColor: "{colors.light.on-surface}", typography: "{typography.code-block}", rounded: "{rounded.md}" }
+  code-block: { frameColor: "#E9EAEE", backgroundColor: "#FFFFFF", textColor: "#080808", typography: "{typography.code-block}", rounded: 10px, frameRounded: "{rounded.lg}", frameGap: 6px }
+  code-block-dark: { frameColor: "#26282C", backgroundColor: "#191A1C", textColor: "#BCBEC4" }
   figure-sheet: { backgroundColor: "{colors.light.surface-sheet}", rounded: "{rounded.lg}", border: none }
   figure-legend: { textColor: "{colors.light.on-surface-muted}", typography: "{typography.body-sm}" }
   diagram-tag: { backgroundColor: "{colors.light.surface-raised}", textColor: "{colors.light.on-surface}", typography: "{typography.label-diagram}", rounded: "{rounded.sm}", height: 22px, padding: 0 8px }
@@ -123,7 +134,7 @@ Working code for everything below:
 | `@origin.css` | tokens, page, blocks, figures, the Style menu |
 | `@origin.js` | the diagram kit (`window.Origin`) |
 | `@characters.js` | the people, drawn once and stored as ready SVG |
-| `@origin-style.js` | the Style menu: theme, accent, paper, four fonts |
+| `@origin-style.js` | the page controls: the Style menu, the "On this page" button, the copy buttons |
 | `@figures.js`, `@sample.html` | three figures in a lesson, each with a wide and a phone drawing |
 | `@options.html` | the options side by side |
 | `@specimen.html` | the specimen sheet |
@@ -138,7 +149,7 @@ The page is white paper with a little warmth, and Prussian ink. It is calm, beca
 
 Key characteristics:
 
-- **Reading first.** A 66-character column, 18 px text, generous line height. Figures sit next to the words that explain them.
+- **Reading first.** About 78 characters in a line, 18 px text, generous line height. Figures sit next to the words that explain them.
 - **One pen.** One ink colour and one 1.5 px outline for every object, in every kind of diagram.
 - **One accent.** It means "look here now" and appears once per view. Marigold is the default.
 - **No frames.** A figure, a code block and a note are areas of tone, not boxes with borders.
@@ -153,7 +164,7 @@ Key characteristics:
 - **Marigold (`{colors.accent}`)** is a fill, never a text colour. On paper it has only 1.8:1 contrast, so it must always touch ink: an ink outline, ink text on top, or an ink line through it. Use `accent-ink` when the accent must be text or an underline.
 - **Scope of the accent:** the current step mark, the one thing that changed in a figure, the highlighted code line, a `<mark>` in prose, the key idea block. Nothing else.
 - **Accent options.** Marigold is the default. Coral, teal, cobalt, violet and pink are options: `<html data-accent="teal">`. Each has its own `accent-ink` and `accent-wash`, in both themes. Text on the accent is always ink. Pick one accent for a whole course, not one per lesson. Coral is close to the error red and teal is close to the "correct" green, so take extra care with those two.
-- **Paper options.** `<html data-paper="grain">` adds a texture to the page: `plain` (default), `grain`, `fibre`, `cotton`, `dots`, `grid`. A texture is very faint. Text must stay as easy to read as on plain paper. The tiles are made by `tools/textures.py`.
+- **Paper options.** `<html data-paper="grain">` adds a texture to the page: `plain` (default), `grain`, `fibre`, `speckle`, `linen`, `laid`, `grid`, `iso`. The paper colour is a second choice: white with a little warmth (default) or pure white, `<html data-tone="white">`. A texture is very faint. Text must stay as easy to read as on plain paper. The tiles are made by `tools/textures.py`.
 - **Status colours** (good, warn, error) always come with a word or an icon. Colour is never the only signal.
 - **Materials** are for diagrams only. Each has three flat tones (top, left, right). Flat drawings use the first tone. Never use a material as a text colour or a page background.
 - **Dark theme** is a second mapping of the same roles, not an inversion. Objects keep their light tints and dark outlines. Links, labels and the floor grid turn light. Text that sits on a tint uses `on-tint` in both themes.
@@ -161,30 +172,35 @@ Key characteristics:
 
 ## Typography
 
-Four jobs. Each job is one CSS variable, so each can change on its own.
+Three jobs, three choices.
 
 | Job | Variable | Default | Where |
 |---|---|---|---|
-| Titles | `--font-display` | Mali 600–700 | lesson title, section heads, figure titles, the key idea |
-| Text | `--font-text` | Atkinson Hyperlegible Next 400, 600, 700 | body, lists, captions, UI |
-| Diagrams | `--font-diagram` | Atkinson Hyperlegible Next 600 | every label inside a figure |
-| Code | `--font-mono` | JetBrains Mono 400–600, no ligatures | code, file names, commands, eyebrows |
+| Text | `--font-text` | Atkinson Hyperlegible Next 400, 600, 700 | body, lists, captions, small labels ("Part 1 of 6", "On this page", "Fig. 2"), UI |
+| Titles (part of Text) | `--font-display` | Mali 600–700 | lesson title, section heads, figure titles, the key idea |
+| Diagrams | `--font-diagram` | Atkinson Hyperlegible Next 600 | every word inside a figure, also quoted code |
+| Code | `--font-mono` | JetBrains Mono 400–600, no ligatures | code blocks, inline code, file names, commands |
 
-The Style menu offers the full font list of the main site (106 faces) for titles, text and diagrams, and the 15 mono faces for code. `@options.html` shows six good picks for each job. When the title face changes, four small numbers change with it (`--dw` weight, `--dt` tracking, `--dlh` line height, `--ds` size), so every face sits well. `OriginStyle.fit` holds them.
+**Titles and text are one choice.** The default is a pair: Mali titles with Atkinson text. When a reader picks another text font, the titles use that font too. So the Style menu has three font lists, not four. An author can still set the two apart with `window.OriginDefaults = { text: 'Inter', title: 'Fraunces' }`.
+
+The Style menu offers the full font list of the main site (106 faces) for text and diagrams, and the 15 mono faces for code. `@options.html` shows six good picks for each job. When the title face changes, four small numbers change with it (`--dw` weight, `--dt` tracking, `--dlh` line height, `--ds` size), so every face sits well. `OriginStyle.fit` holds them.
+
+**Text weight** is a fourth choice: light (300), regular (400, default), medium (500) or bold (600): `<html data-weight="medium">`. It changes running text only. Bold words are 300 heavier than the text. A font that has no such weight shows its nearest one.
 
 Rules:
 
 - Mali is a hand-written face. Use it only at 19 px and up, and never for body text, labels or code. It has no tight tracking, and it needs more line height than a normal title face.
 - Body is 18 px with 1.62 line height. Never go under 17 px for running text, or under 12 px for anything.
-- The measure is 66ch. Headings use `text-wrap: balance`, paragraphs use `text-wrap: pretty`.
-- Diagram labels default to the text face. Regular and semibold only. Sentence case. Tabular figures. A reader may pick another diagram face in the Style menu; an author should not set a display face as the default.
+- A line holds about 78 characters (`--measure: 55ch`; one `ch` is the width of "0", which is wider than an average letter, so 55ch is not 55 characters). With "On this page" hidden, a line holds about 90. Never more. Headings use `text-wrap: balance`, paragraphs use `text-wrap: pretty`.
+- The lead under the lesson title ("By the end, you can …") is muted grey, so the title stays the darkest thing in the head.
+- **One font in a figure.** Every word in a figure uses the diagram font: names, link words, notes, and also quoted prompts and code. Never mix in the mono font. Regular and semibold only. Sentence case. Tabular figures. A reader may pick another diagram face in the Style menu; an author should not set a display face as the default.
 - Titles state a claim ("Same prompt, two runs, two different replies"), not a topic ("Prompt runs").
-- Eyebrows (PART 1 OF 6, FIG. 2, TRY IT) are mono capitals, 12 px, tracked 0.09em, muted.
+- Small labels (SECTION 5, PART 1 OF 6, FIG. 2, TRY IT, ON THIS PAGE) use the text font: capitals, 12 px, semibold, tracked 0.08em, muted. The mono font is only for code.
 - Bold means "a term you must know". Italic is for stress. A `<mark>` is for the one sentence a section turns on. One mark per section at most.
 
 ## Layout
 
-- **Three columns on wide screens:** course list (248 px, can fold), lesson, "on this page" (216 px). The lesson column holds a 66ch text measure. Figures and code may grow to 820 px.
+- **Three columns on wide screens:** course list (248 px, can fold), lesson, "on this page" (216 px). The lesson column holds a 55ch text measure. Figures and code may grow to 820 px. "On this page" can be hidden with a button: then the text measure is 63ch and figures may grow to 960 px.
 - **Spacing scale:** 4, 8, 12, 16, 24, 32, 48, 72. Sections are 72 px apart. A figure has 32 px above and below.
 - **A figure sits inside the section that explains it,** directly after the paragraph that introduces it. No figure is more than one screen away from its words.
 - **Section rhythm:** a question or a small story, the figure, the explanation, one key idea, then a "try it". Not every section needs every part, and the order does not change.
@@ -231,19 +247,21 @@ Inside an isometric diagram, depth comes from three flat tones and one soft cont
 
 **Note.** Sheet tint, no border. Use rarely. If the text is needed to follow the lesson, it is prose, not a note.
 
-**Code block** (`code-block`). Sheet surface. A bar with the file name on the left, the run command on the right and a Copy button. 14 px mono, 1.65 line height. The line to look at takes a marigold wash and a 3 px marigold left edge. Long lines scroll sideways inside the block; the page never scrolls sideways. Keep a block to about 25 lines.
+**Code block** (`code-block`). The look of the IntelliJ Islands theme, light and dark. A frame (`#E9EAEE`, dark `#26282C`) holds a bar and one island (`#FFFFFF`, dark `#191A1C`, radius 10 px, 6 px from the frame). The bar has the file name on the left, the run command on the right and a copy button: an icon, which turns into a check mark for a moment after a click. 14 px mono, 1.65 line height. The line to look at takes the accent wash and a 3 px accent left edge. Long lines scroll sideways inside the block; the page never scrolls sideways. Keep a block to about 25 lines.
 
 **Figure.** `FIG. n` on its own line, a claim title, a sheet with no border, a legend on phones, a caption. See Diagrams.
 
 **Links.** Ink text with a 1.5 px `accent-ink` underline. Hover adds the marigold wash.
 
-**Top bar.** The mark, the course name and one quiet "Style" button. No border under it.
+**Top bar.** The mark, the course name, an icon button for "On this page" and one quiet "Style" button. No border under it.
 
 **Progress.** A 2 px ink bar under the top bar with an accent tip.
 
-**On this page.** Mono numbers, muted text, no rules. The current part is ink, semibold, and its number becomes an accent dot.
+**On this page.** Numbers and muted text in the text font, no rules. The current part is ink, semibold, and its number becomes an accent dot. An icon button in the top bar hides and shows it (`<html data-toc="off">`), and the text column takes a part of the free space. On a screen under 900 px the same button opens the list as a panel under the top bar.
 
-**Style menu.** One button opens it. Theme (light, dark), accent (six dots), paper (six tiles), four font lists, and "Reset to the Origin defaults". On a phone it opens from the bottom of the screen. The choice is saved on the reader's device. An author sets the course default with `window.OriginDefaults = { accent: 'teal', paper: 'grain' }` before `origin-style.js` loads.
+**Icon buttons.** Copy and "On this page" are icons, 16–18 px, 1.5 px line, with an `aria-label` and a `title`. A button with a word ("Style") stays a word.
+
+**Style menu.** One button opens it. Theme (light, dark), accent (six dots), paper colour (warm white, pure white), paper texture (eight tiles), text weight (four steps), three font lists (text, diagrams, code), and "Reset to the Origin defaults". On a phone it opens from the bottom of the screen. The choice is saved on the reader's device. An author sets the course default with `window.OriginDefaults = { accent: 'teal', paper: 'grain' }` before `origin-style.js` loads.
 
 ## Do's and Don'ts
 
@@ -349,7 +367,8 @@ Above: `FIG. n`, then a claim title. Below: a caption that starts with a bold in
 
 ## Code & Media
 
-- **Syntax colours (light):** comment #5F6779 italic, keyword #2F55C8, string #187045, number #A2520B, function #7A3FB0. All are 4.6:1 or better on the sheet.
+- **Syntax colours** are those of IntelliJ Islands. Light: text #080808, comment #8C8C8C italic, keyword #0033B3, string #067D17, number #1750EB, function name #00627A, constant #871094, annotation #9E880D. Dark: text #BCBEC4, comment #7A7E85, keyword #CF8E6D, string #6AAB73, number #2AACB8, function name #56A8F5, constant #C77DBB, annotation #B3AE60. Classes: `t-com`, `t-kw`, `t-str`, `t-num`, `t-fn`, `t-const`, `t-ann`.
+- The dark values and the frame colours were read from the theme files of JetBrains. The light syntax values are those of the IDE's "Light" scheme, which Islands Light uses; they were not read from a file.
 - **Video frames** use this system unchanged: sheet background, the same objects, the text face for every label. A video frame and a page figure of the same scene must look the same.
 - **Video poster:** the first frame with the figure title. No autoplay.
 - **Narration** is one sentence per clip at natural speed. Speed controls change the pauses, never the voice.
@@ -377,8 +396,10 @@ Above: `FIG. n`, then a claim title. Below: a caption that starts with a bold in
 
 ## Known Gaps
 
-- Draft 0.3. Only three figure kinds are drawn so far (sequence, anatomy, system). Compare, flow, chart and map follow the same parts and are not drawn yet.
+- Draft 0.4. Only three figure kinds are drawn so far (sequence, anatomy, system). Compare, flow, chart and map follow the same parts and are not drawn yet.
 - A phone drawing is made by hand for each figure. There is no automatic layout yet.
+- The comment colour of the light code theme (#8C8C8C) has 3.4:1 on white. It is the colour of the theme. A comment that the reader must read belongs in the prose.
+- The Light text weight needs a font that has a 300 weight. Many fonts in the list start at 400.
 - The paper textures are tuned by eye on two screens. They are not tested on a low-contrast or e-ink screen.
 - Not every one of the 106 fonts has been checked in every job. The six picks per job in `@options.html` have been.
 - The step-through stage (controls, caption, narration highlight) is not redrawn yet.

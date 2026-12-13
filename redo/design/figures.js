@@ -24,7 +24,7 @@
       kids.push(line(A, 96, A, 306, QUIET), line(B, 96, B, 306, QUIET));
       var prun = function (y, n, reply, tone) {
         kids.push(O.note(M, y + 4, 'Run ' + n, { strong: true, anchor: 'middle' }));
-        kids.push(O.tag(M, y + 24, 'Summarize this ticket.', { mono: true }), O.link([[A + 6, y + 42], [B - 8, y + 42]], 'call'));
+        kids.push(O.tag(M, y + 24, 'Summarize this ticket.'), O.link([[A + 6, y + 42], [B - 8, y + 42]], 'call'));
         kids.push(O.tag(M, y + 66, reply, { tone: tone }), O.link([[B - 6, y + 84], [A + 8, y + 84]], 'reply'));
       };
       prun(104, 1, 'Three bullets for the engineer');
@@ -39,7 +39,7 @@
     var run = function (y, n, reply, tone) {
       kids.push(O.note(40, y + 4, 'Run ' + n, { strong: true }));
       kids.push(line(92, y, A2 - 12, y, { stroke: 'var(--d-quiet)', 'stroke-width': 1 }));
-      kids.push(O.link([[A2 + 6, y], [B2 - 8, y]], 'call'), O.tag((A2 + B2) / 2, y, 'Summarize this ticket.', { mono: true }));
+      kids.push(O.link([[A2 + 6, y], [B2 - 8, y]], 'call'), O.tag((A2 + B2) / 2, y, 'Summarize this ticket.'));
       kids.push(O.link([[B2 - 6, y + 46], [A2 + 8, y + 46]], 'reply'), O.tag((A2 + B2) / 2, y + 46, reply, { tone: tone }));
     };
     run(128, 1, 'Three bullets for the engineer');
@@ -76,7 +76,7 @@
           kids.push(quietStep(X + 22, t + 21, first + i));
           // Text that sits on a material tint keeps the light-theme ink in both themes.
           kids.push(styled(O.note(X + 42, t + 22, r[0], { strong: true }), 'fill:var(--on-tint)'));
-          kids.push(styled(O.note(X + 42, t + 38, r[1], { mono: true }), 'font-weight:400;fill:var(--on-tint-2)'));
+          kids.push(styled(O.note(X + 42, t + 38, r[1], { code: true }), 'fill:var(--on-tint-2)'));
           kids.push(styled(O.note(X + 42, t + 53, 'Without it: ' + r[2]), 'fill:var(--on-tint-2);font-size:12.5px'));
         });
       };
@@ -92,13 +92,13 @@
       el('rect', { x: X2, y: Y2, width: CW2, height: RH2 * 5, fill: O.mat('lilac', 1) }),
       el('rect', { x: X2, y: Y2 + RH2 * 5, width: CW2, height: RH2 * 2, fill: O.mat('peach', 1) })
     ]));
-    var caps = O.note(X2 + CW2 + 34, Y2 - 16, 'WITHOUT IT, THE MODEL…'); caps.setAttribute('class', 'o-note o-note--caps'); kids.push(caps);
+    kids.push(O.note(X2 + CW2 + 34, Y2 - 16, 'WITHOUT IT, THE MODEL…', { caps: true }));
     ROWS.forEach(function (r, i) {
       var y = Y2 + RH2 * i, m = y + RH2 / 2;
       if (i > 0 && i !== 5) kids.push(line(X2, y, X2 + CW2, y, { stroke: 'var(--d-ink)', 'stroke-width': 1, opacity: 0.16 }));
       kids.push(quietStep(X2 + 24, m, i + 1));
       kids.push(styled(O.note(X2 + 44, m - 4, r[0], { strong: true }), 'fill:var(--on-tint)'));
-      kids.push(styled(O.note(X2 + 44, m + 13, r[1], { mono: true }), 'font-weight:400;fill:var(--on-tint-2)'));
+      kids.push(styled(O.note(X2 + 44, m + 13, r[1], { code: true }), 'fill:var(--on-tint-2)'));
       kids.push(line(X2 + CW2 + 6, m, X2 + CW2 + 26, m, { stroke: 'var(--d-quiet)', 'stroke-dasharray': '1 4.5' }));
       kids.push(styled(O.note(X2 + CW2 + 34, m + 4.5, r[2]), 'fill:var(--ink-2)'));
     });

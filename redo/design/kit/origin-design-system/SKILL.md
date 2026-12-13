@@ -7,7 +7,7 @@ description: Build or restyle lesson pages, docs, explainers and diagrams in the
 
 Origin is a design system for lessons: pages, text and diagrams. The idea is **one sheet, two views**. A diagram can be flat or isometric, and both look as if the same pen drew them.
 
-The look in one paragraph: Prussian ink (`#17233F`) on white paper with a little warmth (`#FDFCF9`). One accent colour that means "look here" (marigold `#F5B400` by default). Six pale tints, one role each. One 1.5 px outline. No borders, no rules, no shadows on the page. A 66-character reading column with 18 px text.
+The look in one paragraph: Prussian ink (`#17233F`) on white paper with a little warmth (`#FDFCF9`). One accent colour that means "look here" (marigold `#F5B400` by default). Six pale tints, one role each. One 1.5 px outline. No borders, no rules, no shadows on the page. A reading column of about 78 characters with 18 px text. Code blocks look like the IntelliJ Islands theme.
 
 ## What is in this skill
 
@@ -19,7 +19,7 @@ The look in one paragraph: Prussian ink (`#17233F`) on white paper with a little
 | `assets/origin.css` | Tokens, page, blocks, code, figures, the Style menu. |
 | `assets/origin.js` | The diagram kit (`window.Origin`). Plain JavaScript, no build step. |
 | `assets/characters.js` | The people (customer, engineer, agent, student, librarian, teacher, bot, person). |
-| `assets/origin-style.js` | The Style menu: theme, accent, paper texture, four fonts. Optional. |
+| `assets/origin-style.js` | The page controls: the Style menu (theme, accent, paper, text weight, fonts), the "On this page" button and the copy buttons. Optional. |
 | `assets/starter.html` | A short page with every block and one figure. Start here. |
 | `assets/example-lesson.html`, `assets/example-figures.js` | A full lesson with three figures (sequence, anatomy, isometric system), each with a wide and a phone drawing. |
 | `assets/options.html`, `assets/specimen.html` | The options side by side, and the specimen sheet. Open them to see the system. |
@@ -51,7 +51,9 @@ Read `references/existing-site.md`. The short form:
 - **One accent.** It marks the current step, the one thing that changed, one sentence in a section, and the key idea. Nothing else. It is a fill that always touches ink, never a text colour.
 - **One hue, one role.** Sky is your code. Mint is a worker or the good path. Peach is input. Lilac is stored text and data. Butter is cache and memory. Stone is ground.
 - **No borders.** No line around or under a figure, a code block or a note. Use tone and space.
-- **No text under 12 px** at the size the reader sees it. Body text is never under 17 px.
+- **No text under 12 px** at the size the reader sees it. Body text is never under 17 px. A line of text holds about 78 characters, never more than 90.
+- **One font in a figure.** Every word in a figure uses `--font-diagram`, also quoted code. The mono font is only for code blocks and inline code.
+- **Icons for small actions.** Copy and "On this page" are icon buttons with an `aria-label`. Copy the SVG from `assets/starter.html`.
 - **Every figure has a phone drawing.** Under 560 px: the same objects at the same size, shorter links, link words in a numbered legend. A figure never pans and never shrinks to fit.
 - **At most three characters in a figure.** Under 56 px tall, use `Origin.badge`.
 - **One step, one change.** The current link is ink with an accent mark. Other links are quiet grey.
@@ -67,13 +69,15 @@ The user chose these defaults. Change them only when the user asks.
 |---|---|---|
 | Theme | light | `<html data-theme="dark">` |
 | Accent | marigold | `<html data-accent="coral">`, `teal`, `cobalt`, `violet`, `pink` |
-| Paper | plain | `<html data-paper="grain">`, `fibre`, `cotton`, `dots`, `grid` |
-| Title font | Mali | `--font-display` |
-| Text font | Atkinson Hyperlegible Next | `--font-text` |
+| Paper colour | warm white | `<html data-tone="white">` for pure white |
+| Paper texture | plain | `<html data-paper="grain">`, `fibre`, `speckle`, `linen`, `laid`, `grid`, `iso` |
+| Text weight | regular | `<html data-weight="light">`, `medium`, `bold` |
+| "On this page" | shown | `<html data-toc="off">` |
+| Text font | Atkinson Hyperlegible Next, with Mali for titles | `--font-text` and `--font-display`. One choice: another text font is also the title font. |
 | Diagram font | Atkinson Hyperlegible Next | `--font-diagram` |
 | Code font | JetBrains Mono | `--font-mono` |
 
-With `origin-style.js` on the page, the reader gets one "Style" button with all of these. To set the defaults of a course, put this before the script: `<script>window.OriginDefaults = { accent: 'teal', paper: 'grain' };</script>`.
+With `origin-style.js` on the page, the reader gets one "Style" button with all of these. To set the defaults of a course, put this before the script: `<script>window.OriginDefaults = { accent: 'teal', paper: 'grain', tone: 'white', weight: 'medium' };</script>`. Keys: `theme`, `accent`, `tone`, `paper`, `weight`, `toc`, `text`, `title`, `diagram`, `code`.
 
 Without `origin-style.js`, set the attributes and the CSS variables by hand, and load the fonts yourself.
 

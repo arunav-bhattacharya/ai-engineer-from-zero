@@ -1,7 +1,8 @@
-/* The Origin Style menu: theme, accent, paper texture and four fonts (titles, text, diagrams, code).
-   It sets three attributes on <html> (data-theme, data-accent, data-paper) and four CSS variables (--font-display,
-   --font-text, --font-diagram, --font-mono). The choices are kept in this browser under "origin-style".
-   Use:  OriginStyle.init({ button: element })  then  OriginStyle.ready.then(draw)  and  OriginStyle.on(draw).
+/* The Origin page controls: the Style menu, the "On this page" button and the copy buttons.
+   The Style menu sets attributes on <html>: data-theme, data-accent, data-tone (paper colour), data-paper (texture),
+   data-weight (text weight), data-toc. It sets the font variables: --font-text with --font-display (one choice for
+   titles and text), --font-diagram and --font-mono. The choices are kept in this browser.
+   Use:  OriginStyle.init({ button: element, tocButton: element })  then  OriginStyle.ready.then(draw)  and  OriginStyle.on(draw).
    A page can also set a choice in its address, for example ?theme=dark&paper=grain&accent=teal. */
 (function (root) {
   'use strict';
@@ -57,10 +58,12 @@
   var fit = function (name) { return FIT[name] || FIT_GROUP[info(name)[1]]; };
 
   var ACCENTS = [['marigold', 'Marigold', '#F5B400'], ['coral', 'Coral', '#FF7A59'], ['teal', 'Teal', '#2CC5A0'], ['cobalt', 'Cobalt', '#5B95FF'], ['violet', 'Violet', '#9C82F5'], ['pink', 'Pink', '#FF7FB0']];
-  var PAPERS = [['plain', 'Plain'], ['grain', 'Grain'], ['fibre', 'Fibre'], ['cotton', 'Cotton'], ['dots', 'Dots'], ['grid', 'Grid']];
+  var PAPERS = [['plain', 'Plain'], ['grain', 'Grain'], ['fibre', 'Fibre'], ['speckle', 'Speckle'], ['linen', 'Linen'], ['laid', 'Laid'], ['grid', 'Grid'], ['iso', 'Iso']];
+  var TONES = [['warm', 'Warm white'], ['white', 'Pure white']];
+  var WEIGHTS = [['light', 'Light'], ['regular', 'Regular'], ['medium', 'Medium'], ['bold', 'Bold']];
   // which font groups each job offers, best first
+  // "Text" is one choice for titles and running text. The default is a pair: Mali titles with Atkinson text.
   var JOBS = [
-    ['title', 'Titles', ['Hand', 'Rounded', 'Sans', 'Serif', 'Mono']],
     ['text', 'Text', ['Sans', 'Serif', 'Rounded', 'Hand', 'Mono']],
     ['diagram', 'Diagrams', ['Sans', 'Rounded', 'Hand', 'Serif', 'Mono']],
     ['code', 'Code', ['Mono']]
@@ -68,11 +71,11 @@
   var VARS = { title: '--font-display', text: '--font-text', diagram: '--font-diagram', code: '--font-mono' };
   // BASE is what origin.css gives with no attribute. DEF is the default of this course:
   // BASE, or what the page sets in window.OriginDefaults before this script loads.
-  var BASE = { theme: 'light', accent: 'marigold', paper: 'plain', title: 'Mali', text: 'Atkinson Hyperlegible Next', diagram: 'Atkinson Hyperlegible Next', code: 'JetBrains Mono' };
+  var BASE = { theme: 'light', accent: 'marigold', tone: 'warm', paper: 'plain', weight: 'regular', toc: 'on', title: 'Mali', text: 'Atkinson Hyperlegible Next', diagram: 'Atkinson Hyperlegible Next', code: 'JetBrains Mono' };
   var DEF = {};
 
   /* ---------- state ---------- */
-  var KEY = 'origin-style', st = {}, fns = [], k;
+  var KEY = 'origin-style-2', st = {}, fns = [], k;
   for (k in BASE) DEF[k] = BASE[k];
   var own = root.OriginDefaults || {};
   for (k in BASE) if (valid(k, own[k])) DEF[k] = own[k];
@@ -84,6 +87,9 @@
     if (key === 'theme') return v === 'light' || v === 'dark';
     if (key === 'accent') return ACCENTS.some(function (a) { return a[0] === v; });
     if (key === 'paper') return PAPERS.some(function (p) { return p[0] === v; });
+    if (key === 'tone') return v === 'warm' || v === 'white';
+    if (key === 'weight') return WEIGHTS.some(function (w) { return w[0] === v; });
+    if (key === 'toc') return v === 'on' || v === 'off';
     var f = info(v); return !!f && (key !== 'code' || f[1] === 'Mono');
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage is optional */ } }
@@ -111,6 +117,9 @@
     html.setAttribute('data-theme', st.theme);
     if (st.accent === BASE.accent) html.removeAttribute('data-accent'); else html.setAttribute('data-accent', st.accent);
     if (st.paper === BASE.paper) html.removeAttribute('data-paper'); else html.setAttribute('data-paper', st.paper);
+    if (st.tone === BASE.tone) html.removeAttribute('data-tone'); else html.setAttribute('data-tone', st.tone);
+    if (st.weight === BASE.weight) html.removeAttribute('data-weight'); else html.setAttribute('data-weight', st.weight);
+    if (st.toc === BASE.toc) html.removeAttribute('data-toc'); else html.setAttribute('data-toc', st.toc);
     for (var job in VARS) {
       if (st[job] === BASE[job]) html.style.removeProperty(VARS[job]);
       else html.style.setProperty(VARS[job], stack(st[job]) + (job === 'title' ? ', "Atkinson Hyperlegible Next", system-ui, sans-serif' : ''));
@@ -121,9 +130,11 @@
   }
   function set(key, v) {
     if (!valid(key, v)) return Promise.resolve();
-    st[key] = v; save();
+    st[key] = v;
+    if (key === 'text') st.title = v === DEF.text ? DEF.title : v;   // titles follow the text font; the default text font brings the default title font back
+    save();
     var isFont = key in VARS;
-    return (isFont ? loadFont(v) : Promise.resolve()).then(function () { apply(); emit(isFont ? 'font' : key); });
+    return (isFont ? Promise.all([loadFont(v), loadFont(st.title)]) : Promise.resolve()).then(function () { apply(); emit(isFont ? 'font' : key); });
   }
   function reset() { for (var key in DEF) st[key] = DEF[key]; save(); apply(); emit('reset'); }
 
@@ -143,9 +154,15 @@
     kids.push(h('h3', { text: 'Accent' }));
     parts.accent = ACCENTS.map(function (a) { var b = h('button', { type: 'button', title: a[1], 'aria-label': 'Accent: ' + a[1], style: 'background:' + a[2] }); b.addEventListener('click', function () { set('accent', a[0]); }); return [a[0], b]; });
     kids.push(h('div', { class: 'o-style__sw' }, parts.accent.map(function (p) { return p[1]; })));
-    kids.push(h('h3', { text: 'Paper' }));
+    var seg = function (key, list) {
+      parts[key] = list.map(function (t) { var b = h('button', { type: 'button', text: t[1] }); b.addEventListener('click', function () { set(key, t[0]); }); return [t[0], b]; });
+      return h('div', { class: 'o-style__seg' }, parts[key].map(function (p) { return p[1]; }));
+    };
+    kids.push(h('h3', { text: 'Paper colour' }), seg('tone', TONES));
+    kids.push(h('h3', { text: 'Paper texture' }));
     parts.paper = PAPERS.map(function (p) { var b = h('button', { type: 'button' }, [h('b', { class: 'o-paper--' + p[0] }), document.createTextNode(p[1])]); b.addEventListener('click', function () { set('paper', p[0]); }); return [p[0], b]; });
     kids.push(h('div', { class: 'o-style__paper' }, parts.paper.map(function (p) { return p[1]; })));
+    kids.push(h('h3', { text: 'Text weight' }), seg('weight', WEIGHTS));
     kids.push(h('h3', { text: 'Fonts' }));
     parts.fonts = {};
     JOBS.forEach(function (j) {
@@ -167,7 +184,7 @@
   }
   function sync() {
     if (!panel) return;
-    ['theme', 'accent', 'paper'].forEach(function (key) { parts[key].forEach(function (p) { p[1].setAttribute('aria-pressed', String(p[0] === st[key])); }); });
+    ['theme', 'accent', 'tone', 'paper', 'weight'].forEach(function (key) { parts[key].forEach(function (p) { p[1].setAttribute('aria-pressed', String(p[0] === st[key])); }); });
     for (var job in parts.fonts) parts.fonts[job].value = st[job];
   }
   function init(o) {
@@ -180,11 +197,35 @@
       document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target)) open(false); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { open(false); btn.focus(); } });
     }
+    // The "On this page" button. On a wide screen it shows or hides the column. On a small screen it opens the list as a panel.
+    var tb = o && o.tocButton;
+    if (tb) {
+      var small = function () { return !!root.matchMedia && root.matchMedia('(max-width: 900px)').matches; };
+      var show = function () { tb.setAttribute('aria-pressed', String(small() ? html.hasAttribute('data-toc-open') : st.toc === 'on')); };
+      tb.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (small()) { html.toggleAttribute('data-toc-open'); show(); } else set('toc', st.toc === 'on' ? 'off' : 'on');
+      });
+      document.addEventListener('click', function () { if (html.hasAttribute('data-toc-open')) { html.removeAttribute('data-toc-open'); show(); } });
+      fns.push(show); root.addEventListener('resize', show); show();
+    }
+    // Copy buttons: every button in the bar of a code block copies the code under it.
+    Array.prototype.forEach.call(document.querySelectorAll('.o-code__bar button'), function (btn) {
+      btn.addEventListener('click', function () {
+        var pre = btn.closest('.o-code').querySelector('pre'), lines = pre.querySelectorAll('span.l');
+        var text = lines.length ? Array.prototype.map.call(lines, function (l) { return l.textContent.replace(/^ $/, ''); }).join('\n') : pre.textContent;
+        var done = function () {
+          btn.classList.add('is-done'); btn.setAttribute('aria-label', 'Copied');
+          setTimeout(function () { btn.classList.remove('is-done'); btn.setAttribute('aria-label', 'Copy code'); }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { /* no clipboard here */ });
+      });
+    });
     apply();
   }
 
   apply();   // before the first paint, so the page does not flash the defaults
   var ready = Promise.all([st.title, st.text, st.diagram, st.code].map(loadFont)).then(function () { return document.fonts ? document.fonts.ready : null; });
   root.OriginStyle = { init: init, on: function (f) { fns.push(f); }, set: set, reset: reset, get: function () { var c = {}; for (var key in st) c[key] = st[key]; return c; },
-    ready: ready, load: loadFont, stack: stack, fit: fit, FONTS: FONTS, ACCENTS: ACCENTS, PAPERS: PAPERS, DEFAULTS: DEF };
+    ready: ready, load: loadFont, stack: stack, fit: fit, FONTS: FONTS, ACCENTS: ACCENTS, PAPERS: PAPERS, TONES: TONES, WEIGHTS: WEIGHTS, DEFAULTS: DEF };
 })(window);

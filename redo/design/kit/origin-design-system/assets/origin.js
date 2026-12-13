@@ -215,22 +215,23 @@
   function cssVar(n, d) { var v = getComputedStyle(document.documentElement).getPropertyValue(n); return (v && v.trim()) || d; }
   // Labels are measured in the fonts that the page sets, so after a font change a figure only needs a new drawing.
   function labelFont() { return '600 12.5px ' + cssVar('--font-diagram', '"Atkinson Hyperlegible Next", system-ui, sans-serif'); }
-  function monoFont() { return '500 12px ' + cssVar('--font-mono', '"JetBrains Mono", ui-monospace, monospace'); }
 
+  // Every text in a figure uses one font: --font-diagram. Also quoted code and prompts.
   // A name tag: paper fill, ink hairline, square-ish corners. tone: plain | accent | quiet | bad | good
   function tag(x, y, s, opts) {
     opts = opts || {};
-    var tone = opts.tone || 'plain', mono = opts.mono, f = mono ? monoFont() : labelFont();
+    var tone = opts.tone || 'plain', f = labelFont();
     var w = Math.ceil(textW(s, f)) + 16, h = 22, ax = opts.anchor === 'start' ? x : opts.anchor === 'end' ? x - w : x - w / 2;
     return g({ class: 'o-tag o-tag--' + tone }, [
       el('rect', { x: ax, y: y - h / 2, width: w, height: h, rx: 5 }),
-      el('text', { x: ax + w / 2, y: y + 4.3, 'text-anchor': 'middle', class: mono ? 'o-tag__mono' : null }, [s])
+      el('text', { x: ax + w / 2, y: y + 4.3, 'text-anchor': 'middle' }, [s])
     ]);
   }
-  // Plain text on the sheet: for notes that do not name an object.
+  // Plain text on the sheet: for notes that do not name an object. opts: anchor, strong (the current step),
+  // code (a quoted line of code or of a prompt: ink colour), caps (a small heading).
   function note(x, y, s, opts) {
     opts = opts || {};
-    return el('text', { x: x, y: y, 'text-anchor': opts.anchor || 'start', class: 'o-note' + (opts.strong ? ' o-note--strong' : '') + (opts.mono ? ' o-note--mono' : '') }, [s]);
+    return el('text', { x: x, y: y, 'text-anchor': opts.anchor || 'start', class: 'o-note' + (opts.strong ? ' o-note--strong' : '') + (opts.code ? ' o-note--code' : '') + (opts.caps ? ' o-note--caps' : '') }, [s]);
   }
   // A step mark: the one saturated colour on the sheet.
   function step(x, y, n, quiet) {

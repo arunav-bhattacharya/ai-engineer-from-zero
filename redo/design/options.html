@@ -6,7 +6,7 @@
 <title>Origin: the options</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Mali:wght@500;600;700&family=JetBrains+Mono:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,300..800;1,300..800&family=Mali:wght@500;600;700&family=JetBrains+Mono:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="origin.css">
 <script src="origin-style.js"></script>
 <style>
@@ -48,8 +48,10 @@
   .faces h3 { font-size: 12.5px; color: var(--muted); font-weight: 600; }
   .faces h3 em { font-size: 10.5px; padding: 3px 5px; }
   .faces .t { margin: 10px 0 0; color: var(--ink); }
-  .faces.title .t { font-size: 23px; line-height: 1.25; }
-  .faces.text .t { font-size: 15.5px; line-height: 1.5; color: var(--ink-2); }
+  .faces.text .h { margin: 10px 0 0; font-size: 21px; line-height: 1.25; color: var(--ink); }
+  .faces.text .t { margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  .faces.weight { grid-template-columns: repeat(4, 1fr); }
+  .faces.weight .t { font-size: 16px; line-height: 1.55; color: var(--ink-2); }
   .faces.code .t { font-size: 12.5px; line-height: 1.6; white-space: pre; overflow: hidden; }
   .faces.diagram .t { margin-top: 12px; }
 
@@ -65,11 +67,18 @@
   .badges { margin-top: 14px; }
 
   /* paper */
-  .papers { grid-template-columns: repeat(3, 1fr); }
-  .paper { height: 250px; padding: 20px 22px; border-radius: 14px; background-color: var(--paper); box-shadow: 0 0 0 1px var(--hair-2); }
+  .papers { grid-template-columns: repeat(4, 1fr); }
+  .tones { grid-template-columns: repeat(2, 1fr); margin-bottom: 16px; }
+  .tones .paper { height: auto; }
+  .paper { height: 236px; padding: 20px 22px; border-radius: 14px; background-color: var(--paper); box-shadow: 0 0 0 1px var(--hair-2); }
   .paper h3 { margin: 0 0 6px; font: 700 22px/1.3 var(--font-display); color: var(--ink); display: flex; align-items: baseline; gap: 10px; }
-  .paper h3 em { margin-left: auto; font: 600 12px/1 var(--font-mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; padding: 4px 7px; border-radius: 4px; background: var(--ink); color: var(--paper); }
-  .paper p { margin: 0 0 10px; font-size: 16px; line-height: 1.55; }
+  .paper h3 em { margin-left: auto; font: 600 12px/1 var(--font-text); font-style: normal; letter-spacing: .08em; text-transform: uppercase; padding: 4px 7px; border-radius: 4px; background: var(--ink); color: var(--paper); }
+  .paper p { margin: 0 0 10px; font-size: 15.5px; line-height: 1.5; }
+  /* code theme */
+  .codes { grid-template-columns: 1fr 1fr; }
+  .codes > div { padding: 22px 24px; border-radius: 16px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair-2); }
+  .codes h3 { margin: 0 0 4px; font: 700 20px/1.3 var(--font-text); color: var(--ink); }
+  .codes .o-code { margin: 12px 0 0; }
   .paper div { padding: 10px 12px; border-radius: 10px; background: var(--sheet); font-size: 14.5px; color: var(--muted); }
 </style>
 </head>
@@ -90,8 +99,8 @@
 
 <section class="opt" id="fonts">
   <div class="o-eyebrow">Option 2</div>
-  <h1>Four fonts, four jobs</h1>
-  <p class="sub">Each job has a default and can change on its own. The Style menu offers all 106 fonts of the main site for titles, text and diagrams, and its 15 mono fonts for code. These are six good picks for each job.</p>
+  <h1>Three fonts, three jobs</h1>
+  <p class="sub">One choice sets titles and text together. Diagrams and code have their own choice. The Style menu offers all 106 fonts of the main site for text and diagrams, and its 15 mono fonts for code. These are six good picks for each job. Small labels (“Part 1 of 6”, “On this page”) use the text font.</p>
   <div id="faceRows"></div>
 </section>
 
@@ -132,8 +141,19 @@
 <section class="opt" id="paper">
   <div class="o-eyebrow">Option 4</div>
   <h1>The paper</h1>
-  <p class="sub">The colour stays the same white with a little warmth. A texture is one attribute: <code>data-paper="grain"</code>. Every texture is quiet, so text keeps its contrast. Figures and code sit on a see-through tint, so the texture runs under them.</p>
+  <p class="sub">Two colours: white with a little warmth, or pure white (<code>data-tone="white"</code>). Eight textures: <code>data-paper="grain"</code>. Every texture is quiet, so text keeps its contrast. Figures sit on a see-through tint, so the texture runs under them.</p>
+  <div class="grid tones" id="toneGrid"></div>
   <div class="grid papers" id="paperGrid"></div>
+</section>
+
+<section class="opt" id="code">
+  <div class="o-eyebrow">Option 5</div>
+  <h1>The code theme</h1>
+  <p class="sub">Code blocks use the colours of the IntelliJ Islands theme, light and dark: a quiet frame, and one rounded island that holds the code. The copy button is an icon.</p>
+  <div class="grid codes">
+    <div data-theme="light"><h3>Islands Light</h3><div class="o-code" id="codeL"></div></div>
+    <div data-theme="dark"><h3>Islands Dark</h3><div class="o-code" id="codeD"></div></div>
+  </div>
 </section>
 
 <script src="characters.js"></script>
@@ -143,12 +163,12 @@
 (function () {
   var O = Origin, S = OriginStyle, F = OriginFigures;
   var JOBS = [
-    ['title', 'Titles', 'the lesson title, section titles, figure titles, the key idea', ['Mali', 'Playpen Sans', 'Shantell Sans', 'Baloo 2', 'Fredoka', 'Fraunces']],
-    ['text', 'Text', 'everything you read in a paragraph', ['Atkinson Hyperlegible Next', 'Instrument Sans', 'Inter', 'Lexend', 'Source Serif 4', 'Literata']],
+    ['text', 'Text', 'titles and everything you read in a paragraph', ['Atkinson Hyperlegible Next', 'Inter', 'Lexend', 'Nunito', 'Source Serif 4', 'Mali']],
+    ['weight', 'Text weight', 'how bold the running text is', ['light', 'regular', 'medium', 'bold']],
     ['diagram', 'Diagrams', 'every label inside a figure', ['Atkinson Hyperlegible Next', 'Comfortaa', 'Nunito', 'Inter', 'Kalam', 'Patrick Hand']],
     ['code', 'Code', 'code blocks, file names, commands', ['JetBrains Mono', 'Fira Code', 'IBM Plex Mono', 'Source Code Pro', 'Geist Mono', 'Victor Mono']]
   ];
-  var all = []; JOBS.forEach(function (j) { j[3].forEach(function (n) { if (all.indexOf(n) < 0) all.push(n); }); });
+  var all = []; JOBS.forEach(function (j) { if (j[0] !== 'weight') j[3].forEach(function (n) { if (all.indexOf(n) < 0) all.push(n); }); });
 
   S.ready.then(function () { return Promise.all(all.map(S.load)); }).then(function () {
     /* ---- accent cards ---- */
@@ -187,10 +207,17 @@
       var grid = document.createElement('div'); grid.className = 'grid faces ' + j[0]; host.appendChild(grid);
       j[3].forEach(function (n, i) {
         var c = document.createElement('div'); c.className = 'card';
-        c.innerHTML = '<h3>' + n.replace('Atkinson Hyperlegible Next', 'Atkinson Hyperlegible') + (i === 0 ? '<em>default</em>' : '') + '</h3>';
+        var isDef = j[0] === 'weight' ? n === 'regular' : i === 0;
+        var name = j[0] === 'weight' ? n.charAt(0).toUpperCase() + n.slice(1) : n.replace('Atkinson Hyperlegible Next', i === 0 && j[0] === 'text' ? 'Mali + Atkinson' : 'Atkinson Hyperlegible');
+        c.innerHTML = '<h3>' + name + (isDef ? '<em>default</em>' : '') + '</h3>';
         var t = document.createElement('div'); t.className = 't';
-        if (j[0] === 'title') { var ft = S.fit(n); t.style.cssText = 'font-family:' + S.stack(n) + ';font-weight:' + ft[0] + ';font-size:' + (23 * ft[3]) + 'px;letter-spacing:' + (-0.02 * ft[1]) + 'em'; t.textContent = 'Anatomy of a good prompt'; }
-        if (j[0] === 'text') { t.style.fontFamily = S.stack(n); t.textContent = 'The model knows none of that. So when your prompt leaves a gap, the model fills it with a likely guess.'; }
+        if (j[0] === 'text') {
+          var tn = i === 0 ? 'Mali' : n, ft = S.fit(tn), hd = document.createElement('div'); hd.className = 'h';
+          hd.style.cssText = 'font-family:' + S.stack(tn) + ';font-weight:' + ft[0] + ';font-size:' + (21 * ft[3]) + 'px;letter-spacing:' + (-0.02 * ft[1]) + 'em'; hd.textContent = 'A prompt with gaps';
+          c.appendChild(hd);
+          t.style.fontFamily = S.stack(n); t.textContent = 'The model knows none of that. So when your prompt leaves a gap, the model fills it with a likely guess.';
+        }
+        if (j[0] === 'weight') { t.style.fontWeight = { light: 300, regular: 400, medium: 500, bold: 600 }[n]; t.innerHTML = 'The model knows none of that. So when your prompt leaves a gap, the model fills it with <b style="font-weight:' + ({ light: 600, regular: 700, medium: 800, bold: 800 }[n]) + '">a likely guess</b>.'; }
         if (j[0] === 'code') { t.style.fontFamily = S.stack(n); t.textContent = 'reply = chat(\n  messages,\n  system=SYS)\n# 0O 1lI {}[]'; }
         if (j[0] === 'diagram') {
           c.style.setProperty('--font-diagram', S.stack(n));
@@ -221,12 +248,23 @@
     document.getElementById('badges').appendChild(O.svg(340, 288, 'Badges of the eight characters', K));
 
     /* ---- paper ---- */
-    var note = { plain: 'Clean. The best for long reading.', grain: 'Fine speckle, like drawing paper.', fibre: 'Small hairs, like recycled paper.', cotton: 'Soft bumps, like water-colour paper.', dots: 'A dot grid, like a notebook.', grid: 'Graph paper, like an engineer’s pad.' };
+    [['warm', 'Warm white', '#FDFCF9', 'White with a little warmth. Soft on the eyes in a long lesson.'], ['white', 'Pure white', '#FFFFFF', 'Completely white. The cleanest, and the brightest.']].forEach(function (t, i) {
+      var d = document.createElement('div'); d.className = 'paper'; d.style.backgroundColor = t[2];
+      d.innerHTML = '<h3>' + t[1] + (i === 0 ? '<em>default</em>' : '') + '</h3><p>' + t[3] + '</p><div>' + t[2] + '</div>';
+      document.getElementById('toneGrid').appendChild(d);
+    });
+    var note = { plain: 'Clean. The best for long reading.', grain: 'Fine specks, like drawing paper.', fibre: 'A few small hairs, like recycled paper.', speckle: 'Darker flecks, like egg-shell paper.',
+      linen: 'Fine threads, like a book cover.', laid: 'Fine lines, like letter paper.', grid: 'Graph paper, like an engineer’s pad.', iso: 'The floor grid of the isometric diagrams.' };
     S.PAPERS.forEach(function (p, i) {
       var d = document.createElement('div'); d.className = 'paper o-paper--' + p[0];
-      d.innerHTML = '<h3>' + p[1] + (i === 0 ? '<em>default</em>' : '') + '</h3><p>Every gap in a prompt is a guess that the model makes for you. Close the gaps that matter.</p><div>' + note[p[0]] + '</div>';
+      d.innerHTML = '<h3>' + p[1] + (i === 0 ? '<em>default</em>' : '') + '</h3><p>Every gap in a prompt is a guess that the model makes for you.</p><div>' + note[p[0]] + '</div>';
       document.getElementById('paperGrid').appendChild(d);
     });
+
+    /* ---- code theme ---- */
+    var CODE = '<div class="o-code__bar"><b>app.py</b><span>python app.py</span><button type="button" aria-label="Copy code"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g class="a"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M3.5 10.5 H3.3 A0.8 0.8 0 0 1 2.5 9.7 V3.3 A0.8 0.8 0 0 1 3.3 2.5 H9.7 A0.8 0.8 0 0 1 10.5 3.3 V3.5"/></g><path class="b" d="M3.5 8.5 L6.5 11.5 L12.5 4.5"/></svg></button></div>' +
+      '<pre><span class="l"><span class="t-com"># Keep the rules in the system prompt.</span></span><span class="l"><span class="t-ann">@retry</span>(times=<span class="t-num">3</span>)</span><span class="l"><span class="t-kw">def</span> <span class="t-fn">summarize</span>(ticket: <span class="t-kw">str</span>) -> <span class="t-kw">str</span>:</span><span class="l hl">    reply = chat(messages(ticket), system=<span class="t-const">SYSTEM</span>)</span><span class="l">    <span class="t-kw">return</span> reply[:<span class="t-const">MAX_CHARS</span>] <span class="t-kw">or</span> <span class="t-str">"unknown"</span></span></pre>';
+    document.getElementById('codeL').innerHTML = CODE; document.getElementById('codeD').innerHTML = CODE;
     document.documentElement.setAttribute('data-ready', '1');
   });
 })();

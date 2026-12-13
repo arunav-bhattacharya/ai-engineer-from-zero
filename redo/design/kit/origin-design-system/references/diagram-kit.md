@@ -50,7 +50,7 @@ function fig1(phone) {                       // phone is true when the sheet is 
 O.mount(document.getElementById('fig-1'), fig1);
 ```
 
-`mount` draws the figure, adds the legend under the sheet, and draws again when the sheet crosses 560 px. Call `O.redraw()` after a font change, because tags are measured in the diagram font. With the Style menu: `OriginStyle.ready.then(...)` before the first `mount`, and `OriginStyle.on(function (what) { if (what === 'font' || what === 'reset') O.redraw(); })`.
+`mount` draws the figure, adds the legend under the sheet, and draws again when the sheet crosses 560 px. Call `O.redraw()` after a font change, because tags are measured in the diagram font. With the page controls: `OriginStyle.init({ button: styleButton, tocButton: tocButton })`, then `OriginStyle.ready.then(...)` before the first `mount`, and `OriginStyle.on(function (what) { if (what === 'font' || what === 'reset') O.redraw(); })`.
 
 Units are SVG user units. The wide drawing is usually 640 to 780 wide. The phone drawing is 340 to 360 wide, so one unit is about one CSS pixel on a phone.
 
@@ -113,8 +113,10 @@ The floor is a diamond grid. `node(ox, oy, u, v)` gives the pixel point of a gri
 
 | Function | What it does |
 |---|---|
-| `tag(x, y, text, opts)` | A name tag. `opts.anchor`: `'middle'` (default), `'start'`, `'end'`. `opts.tone`: `'plain'`, `'accent'` (the one thing that changed), `'quiet'`, `'good'`, `'bad'`. `opts.mono` for code words. Height 22. |
-| `note(x, y, text, opts)` | Plain text on the sheet. `opts.anchor`, `opts.strong` (the current step), `opts.mono`. |
+| `tag(x, y, text, opts)` | A name tag. `opts.anchor`: `'middle'` (default), `'start'`, `'end'`. `opts.tone`: `'plain'`, `'accent'` (the one thing that changed), `'quiet'`, `'good'`, `'bad'`. Height 22. |
+| `note(x, y, text, opts)` | Plain text on the sheet. `opts.anchor`, `opts.strong` (the current step), `opts.code` (a quoted line of code or of a prompt), `opts.caps` (a small heading). |
+
+Every word in a figure uses one font, `--font-diagram`. There is no mono text in a figure.
 | `step(x, y, n, quiet)` | A step mark, radius 10. Without `quiet` it has the accent colour: use that once per figure. |
 
 ## The order of work for one figure

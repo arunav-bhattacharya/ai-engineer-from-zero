@@ -31,10 +31,11 @@ What already works well: simple writing, a story at the start of each part, "try
 Idea: **one sheet, two views.** An architect draws a flat plan and an angled view of the same building, and they belong together because the pen is the same. So a lesson diagram can be flat or isometric, and the style stays the same.
 
 - **Colour:** Prussian ink (`#17233F`) on white paper with a little warmth (`#FDFCF9`). One accent that means "look here": marigold (`#F5B400`) by default, five other options. Six pale tints, one role each.
-- **Paper:** plain by default. Five textures as options: grain, fibre, cotton, dots, grid.
-- **Type:** four jobs. Mali for titles. Atkinson Hyperlegible Next for text and for diagram labels. JetBrains Mono for code. Each job can change on its own, from the main site's font list.
-- **Reading:** 66 characters per line, 18 px text, 1.62 line height.
-- **Clean page:** no borders, no rules, no frames. One "Style" button holds every option.
+- **Paper:** warm white or pure white. Plain by default. Seven textures as options: grain, fibre, speckle, linen, laid, grid, iso.
+- **Type:** three choices. Text (with titles), diagrams, code. The default is Mali titles with Atkinson Hyperlegible Next text, Atkinson in diagrams and JetBrains Mono for code. Small labels use the text font. Text weight has four steps.
+- **Reading:** about 78 characters per line, 18 px text, 1.62 line height. The list "On this page" can be hidden; then a line holds about 90.
+- **Code:** the IntelliJ Islands theme, light and dark.
+- **Clean page:** no borders, no rules, no frames. One "Style" button holds every option. Copy and "On this page" are icon buttons.
 - **Diagrams:** one 1.5 px outline, four kinds of line, one step mark, one tag. Every object has a flat drawing and an isometric drawing.
 - **Phones:** every figure has a second drawing for phones. Objects keep their size, links get shorter, link words move to a numbered legend.
 - **Mark:** three isometric axes that meet in a marigold dot. Every drawing starts at zero.
@@ -70,7 +71,7 @@ For `w04d1` that gives: sequence (Part 1), anatomy (Part 2), system scene (Part 
 10. **Every figure gets a head and a caption, and no border:** FIG. n, a claim title, a caption, and an `aria-label` that tells the story.
 11. **No auto-play by default.** Keep Play, Pause, arrows, R and Space.
 12. **Videos use the same sheet, tints and text face** as the page figures.
-13. **Style menu gets clearer.** One button. Theme, accent (six), paper (six), and four font lists: titles, text, diagrams, code. The font lists keep all the fonts of the main site. The 12 palettes go, because each one changes what a colour means.
+13. **Style menu gets clearer.** One button. Theme, accent (six), paper colour (two), paper texture (eight), text weight (four), and three font lists: text, diagrams, code. The font lists keep all the fonts of the main site. The 12 palettes go, because each one changes what a colour means.
 14. **Phone rule.** Every figure has a phone drawing. Objects keep their size, link words move to a legend. Nothing pans, nothing shrinks under 12 px.
 15. **Characters come from one baked file** (`characters.js`), with a badge form for small places.
 16. **Add to the check step:** look at each figure in its wide and its phone drawing, in dark theme and in greyscale.
@@ -92,9 +93,12 @@ The geometry rules (grid nodes, axis-only links, Connect, geocheck) stay. They a
 Decided:
 
 - **Accent:** marigold is the default. Coral, teal, cobalt, violet and pink are options.
-- **Fonts:** Mali for titles. Text, diagram and code fonts have their own defaults and their own lists.
+- **Fonts:** one choice for titles and text (default: Mali titles, Atkinson text), one for diagrams, one for code. Small labels use the text font. A figure uses one font for all its words.
+- **Code theme:** IntelliJ Islands, light and dark.
+- **Table of contents:** can be hidden with an icon button. The text column then gets wider.
+- **Lead:** the summary line under the title is muted grey.
 - **People:** the detailed characters, re-inked. At most three per figure. A phone drawing keeps them large. Small places use the badge.
-- **Paper:** white with a little warmth (`#FDFCF9`), plain by default, five textures as options.
+- **Paper:** white with a little warmth (`#FDFCF9`) or pure white, plain by default, seven textures as options (cotton and dots are gone).
 - **Frames:** no border on or under a diagram. The page has no rules.
 
 Still open:

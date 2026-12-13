@@ -34,9 +34,9 @@ Keep the site's own class names. Origin classes all start with `o-`, so the two 
 
 This step helps every page at once. It is CSS only.
 
-- Text column: `max-width: 66ch`. Figures and code may be 820 px.
+- Text column: `max-width: 55ch` in the Origin text font, which is about 78 characters in a line. With another font, count the characters of a real line and aim at 70 to 80. Figures and code may be 820 px.
 - Body text 18 px, line height 1.62. On a phone 17 px.
-- Headings in `--font-display`, text in `--font-text`, code in `--font-mono`.
+- Headings in `--font-display`, text and small labels in `--font-text`, code in `--font-mono`.
 - `text-wrap: balance` on headings, `text-wrap: pretty` on paragraphs.
 - Links: ink text, a 1.5 px underline in `--accent-ink`.
 - Remove borders, rules and shadows around content areas. Use the sheet tint (`--sheet`) and space.
@@ -51,7 +51,7 @@ Map each block of the site to an Origin block. Do not add new kinds.
 | an exercise | `o-block o-block--try` with an `o-see` inset |
 | a warning, a pitfall | `o-block o-block--bad` |
 | a note, a tip, an aside | `o-block`, or plain prose when the reader needs it |
-| a code block | `o-code` with `o-code__bar` |
+| a code block | `o-code` with `o-code__bar` (the IntelliJ Islands look; if the site has its own highlighter, map its token colours to `--c-kw`, `--c-str`, `--c-num`, `--c-com`, `--c-fn`) |
 
 Either change the markup to the Origin classes, or style the site's own classes with the same rules. Copy the rules from `origin.css`; do not write new ones.
 

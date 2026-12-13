@@ -8,7 +8,7 @@
 <!-- This is a design sample. It is not built by the lesson pipeline. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..800;1,400..800&family=Mali:wght@500;600;700&family=JetBrains+Mono:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,300..800;1,300..800&family=Mali:wght@500;600;700&family=JetBrains+Mono:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="origin.css">
 <script src="origin-style.js"></script>
 </head>
@@ -20,6 +20,7 @@
   </div>
   <span class="o-top__sp"></span>
   <span class="o-top__meta">Lesson 28 of 121</span>
+  <button class="o-btn o-btn--icon" id="tocBtn" type="button" aria-label="Show or hide the list of parts" title="On this page" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path class="on" d="M11.5 3.5 H13 A2 2 0 0 1 15 5.5 V12.5 A2 2 0 0 1 13 14.5 H11.5 Z" fill="currentColor" fill-opacity=".28" stroke="none"/><rect x="3" y="3.5" width="12" height="11" rx="2"/><path d="M11.5 3.5 V14.5"/></svg></button>
   <button class="o-btn" id="styleBtn" type="button">Style</button>
 </header>
 <div class="o-progress" aria-hidden="true"><b></b></div>
@@ -72,7 +73,7 @@
   </div>
 
   <div class="o-code o-wide">
-    <div class="o-code__bar"><b>w04/prompt_anatomy.py</b><span>uv run python w04/prompt_anatomy.py</span><button type="button">Copy</button></div>
+    <div class="o-code__bar"><b>w04/prompt_anatomy.py</b><span>uv run python w04/prompt_anatomy.py</span><button type="button" aria-label="Copy code" title="Copy"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="a"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M3.5 10.5 H3.3 A0.8 0.8 0 0 1 2.5 9.7 V3.3 A0.8 0.8 0 0 1 3.3 2.5 H9.7 A0.8 0.8 0 0 1 10.5 3.3 V3.5"/></g><path class="b" d="M3.5 8.5 L6.5 11.5 L12.5 4.5"/></svg></button></div>
 <pre><span class="l"><span class="t-com"># The stable parts live in the system prompt.</span></span><span class="l">SYSTEM = <span class="t-str">"""You are a support analyst for a bill-payment app.</span></span><span class="l"><span class="t-str">Summarize each ticket for the on-call engineer.</span></span><span class="l"> </span><span class="l"><span class="t-str">Rules:</span></span><span class="l hl"><span class="t-str">- Use only facts in the ticket. If a fact is missing, write "unknown".</span></span><span class="l"><span class="t-str">- Keep the summary under 60 words, because a pager shows it.</span></span><span class="l"><span class="t-str">"""</span></span><span class="l"> </span><span class="l">reply = <span class="t-fn">chat</span>([{<span class="t-str">"role"</span>: <span class="t-str">"user"</span>, <span class="t-str">"content"</span>: <span class="t-kw">f</span><span class="t-str">"&lt;ticket&gt;{TICKET}&lt;/ticket&gt;"</span>}], system=SYSTEM)</span></pre>
   </div>
 
@@ -110,7 +111,7 @@
 <script>
 (function () {
   var S = window.OriginStyle, F = window.OriginFigures;
-  S.init({ button: document.getElementById('styleBtn') });
+  S.init({ button: document.getElementById('styleBtn'), tocButton: document.getElementById('tocBtn') });
   S.ready.then(function () {
     F.show('fig-seq', 'sequence'); F.show('fig-anatomy', 'anatomy'); F.show('fig-system', 'system');
     S.on(function (what) { if (what === 'font' || what === 'reset') F.redraw(); });   // labels are measured in the diagram font
