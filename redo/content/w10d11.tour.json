@@ -1,0 +1,111 @@
+{
+ "lesson": "w10d11",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w10d11.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A research agent checks twelve claims about the bills. It returns tidy answers, each with a link and a quote."
+    },
+    {
+     "text": "One quote is not on its page. The agent paraphrased, then added quotation marks."
+    },
+    {
+     "text": "One quote is real, but it says nothing about the claim. Another comes from an old version of the page."
+    },
+    {
+     "text": "And two pages disagree with each other. The report still looks finished."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A citation looks like proof. Check each quote before you trust it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The ledger keeps one row for each piece of evidence."
+    },
+    {
+     "text": "A row names the claim, the page and the page version."
+    },
+    {
+     "text": "Then it holds the exact quote, copied and never retyped, and its stance: supports or refutes."
+    },
+    {
+     "text": "A person can write a row in an editor. An agent can write one too. The checker treats them the same."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Store the page version with the quote. Pages change."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The checker runs four checks on every row. First: the page and the version exist."
+    },
+    {
+     "text": "Second: the quote appears word for word on that version. A made-up quote fails here."
+    },
+    {
+     "text": "Third: that version is the current one. A quote from an old version fails here."
+    },
+    {
+     "text": "Fourth: the quote carries the words of the claim. A real but empty quote fails here."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A real quote is necessary, not enough."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The accepted rows give each claim one verdict."
+    },
+    {
+     "text": "Supported: an accepted support, and no accepted refute. Refuted: the reverse."
+    },
+    {
+     "text": "A blog says Aqua Water waives the first late fee. Aqua Water's own page says it offers no waivers."
+    },
+    {
+     "text": "Both rows pass, so the claim stays unresolved. A person weighs the two sources."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The checker never picks a side in a conflict."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Now every verdict points to rows, and every row points to one page version."
+    },
+    {
+     "text": "Every rejected row carries its reason, so a reviewer checks the report in minutes."
+    },
+    {
+     "text": "An unresolved claim is a result. Saying that nothing was found beats a guess."
+    },
+    {
+     "text": "Five claims are supported, four are refuted, and three stay unresolved."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Copy quotes; never retype them."
+   ]
+  }
+ ]
+}

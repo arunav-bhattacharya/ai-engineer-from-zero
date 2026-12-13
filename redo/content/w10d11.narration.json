@@ -1,0 +1,24 @@
+{
+ "chapters": [
+  {
+   "title": "An answer with links",
+   "text": "Keep this question in mind for the whole lesson. An agent hands you an answer with a link and a quote. What do you check before you believe it? ...\n\nPicture a research agent with twelve questions about the bills in the helper. Does City Power charge one and a half percent after ten days? Does Aqua Water waive the first late fee? The agent returns twelve tidy answers. Each one has a link, and each link has a quote. The report looks finished.\n\nNow check four rows by hand. One quote is not on its page at all. The agent paraphrased, and then it put quotation marks around its own words. One quote is real, but it says nothing about the claim. One comes from a version of the page that changed last month. And two pages disagree with each other.\n\nSo in this lesson, we check claims with an evidence ledger. Thirty local pages stand in for the web: made-up billers, a made-up regulator, and two blogs. You can read them with any tool, even a plain editor. The only code you need is the checker."
+  },
+  {
+   "title": "One row per piece of evidence",
+   "text": "The ledger is a table, with one row for each piece of evidence.\n\nA row has five fields. The claim id, such as C four. The page, and the page version. The quote: copied, never retyped. And the stance: supports, or refutes.\n\nWhy the claim id? It ties every quote to exactly one sentence. So a reviewer can follow any verdict back to its rows.\n\nWhy the version? Because pages change. The page says, is only true for one version of the page. Provenance standards record the same idea: what was used, which version, and by whom.\n\nThe file is plain JSON lines. A person can write a row in an editor. An agent can write one too. And the checker treats every row the same way, no matter who wrote it."
+  },
+  {
+   "title": "Four checks for every row",
+   "text": "The checker runs four checks on every row, always in the same order.\n\nOne: the page and the version exist. Two: the quote appears word for word in that version. Three: that version is the current one. And four: the quote carries the words that the claim needs.\n\nThe fourth check is the one that people skip. Each claim lists the words that a supporting quote must contain. For the late fee limit, the quote must say: may not exceed five percent. A real quote without those words is still rejected.\n\nSo watch the three kinds of failure. A made-up quote fails check two. A stale quote fails check three. A real but empty quote fails check four.\n\nWord lists are a blunt tool, and the bluntness is on purpose. The rule is visible. A reviewer can read it, and argue with it."
+  },
+  {
+   "title": "Supported, refuted, unresolved",
+   "text": "After the checks, each claim gets one verdict, from its accepted rows only.\n\nSupported: at least one accepted support, and no accepted refute. Refuted: the reverse. And unresolved: no accepted row at all, or accepted rows on both sides.\n\nLook at the late fee waiver. A blog says that Aqua Water waives the first late fee, if you ask. Aqua Water's own page says it offers no waivers. Both quotes are real. Both are current. So both rows pass.\n\nThe checker does not pick a side. It marks the claim unresolved, and a person weighs an official page against a blog. And if your team wants a rule, such as official pages win, fine. Write it down as a rule. Do not leave it as a habit of the model."
+  },
+  {
+   "title": "A ledger a reviewer can trust",
+   "text": "Now the report changes character. Every verdict points to rows. Every row points to one page version. And every rejected row carries its reason. A reviewer can check the whole thing in minutes.\n\nIn our run, five claims are supported, four are refuted, and three stay unresolved.\n\nTwo habits keep a ledger honest. First, an unresolved claim is a result, not a failure. We found nothing about weekend payments, is useful. It beats a confident guess. Second, copy quotes. Never retype them. Most made-up quotes start life as a paraphrase in quotation marks.\n\nThe moral of the story: a link and a quote are a claim about evidence. The ledger turns that claim into something you can check. Real words, from the current page, that carry the claim. Anything less waits for a person."
+  }
+ ]
+}
