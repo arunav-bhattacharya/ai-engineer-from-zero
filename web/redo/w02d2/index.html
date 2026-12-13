@@ -2666,7 +2666,7 @@ gaps: 1.0 and 2.0, the same as 3.0 - 2.0 and 2.0 - 0.0
     spread(0); spread(1);
     var clash = function (i, dx, dy) {
       var B = boxes[i], x0 = B.x0 + dx + 2, x1 = B.x1 + dx - 2, y0 = B.y0 + dy + 2, y1 = B.y1 + dy - 2, k, x, y, G2 = GAP - .25;
-      if (vb && vb.height && (B.y0 + dy < vb.y || B.y1 + dy > vb.y + vb.height || B.x0 + dx < vb.x || B.x1 + dx > vb.x + vb.width)) return true;
+      if (vb && vb.height && (B.y0 + dy < vb.y + 4 || B.y1 + dy > vb.y + vb.height - 4 || B.x0 + dx < vb.x + 4 || B.x1 + dx > vb.x + vb.width - 4)) return true;   // 4 units inside the stage edge
       for (k = 0; k < boxes.length; k++) { var o = boxes[k]; if (k === i || !o) continue; var ox = dxs[k], oy = dys[k];
         if (B.x0 + dx < o.x1 + ox + G2 && o.x0 + ox < B.x1 + dx + G2 && B.y0 + dy < o.y1 + oy + G2 && o.y0 + oy < B.y1 + dy + G2) return true; }
       for (k = 0; k < pts.length; k++) { var q = pts[k]; if (q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1) return true; }
@@ -4280,14 +4280,14 @@ gaps: 1.0 and 2.0, the same as 3.0 - 2.0 and 2.0 - 0.0
 <script>/* w02d2 · Next-token prediction and temperature: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The loop runs along U: Your app -(U, 14 cells)-> LLM. The odds chart stands 16 cells along V from the LLM, and its
    link reaches the front end of the chart (Odds outlines take links along V only).
-   Layout (top-face centres): customer (-378, 7), app (-308, -28), LLM (-112, 70), check (-224, -70), agent (-140, -112).
+   Layout (top-face centres): customer (-364, 0), app (-308, -28), LLM (-112, 70), check (-224, -70), agent (-140, -112).
    Step 3 (logprobs) adds a customer -(V, 5)-> app, and app -(V, 6)-> 80% check -(V, 6)-> support agent; the chart hides then.
    Each step is a run of beats (content/w02d2.tour.json): scene(step, beat) draws the moment a beat is spoken.
    Notes sit top left while the chart shows, and in a right column otherwise. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
-    cust: G.person(-378, 7), app: G.app(-308, -28), llm: G.model(-112, 70),
+    cust: G.person(-364, 0), app: G.app(-308, -28), llm: G.model(-112, 70),
     gate: G.gate(-224, -70), agent: G.person(-140, -112), odds: G.odds(112, -42, 5, 4), tie: G.odds(28, 0, 2, 4)
   };
   var LEFT = [{ x: -236, y: -172 }, { x: -236, y: -136 }, { x: -236, y: -100 }];

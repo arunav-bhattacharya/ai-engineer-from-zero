@@ -2579,7 +2579,7 @@ window.afzCprog = function (n, N, show) {
     spread(0); spread(1);
     var clash = function (i, dx, dy) {
       var B = boxes[i], x0 = B.x0 + dx + 2, x1 = B.x1 + dx - 2, y0 = B.y0 + dy + 2, y1 = B.y1 + dy - 2, k, x, y, G2 = GAP - .25;
-      if (vb && vb.height && (B.y0 + dy < vb.y || B.y1 + dy > vb.y + vb.height || B.x0 + dx < vb.x || B.x1 + dx > vb.x + vb.width)) return true;
+      if (vb && vb.height && (B.y0 + dy < vb.y + 4 || B.y1 + dy > vb.y + vb.height - 4 || B.x0 + dx < vb.x + 4 || B.x1 + dx > vb.x + vb.width - 4)) return true;   // 4 units inside the stage edge
       for (k = 0; k < boxes.length; k++) { var o = boxes[k]; if (k === i || !o) continue; var ox = dxs[k], oy = dys[k];
         if (B.x0 + dx < o.x1 + ox + G2 && o.x0 + ox < B.x1 + dx + G2 && B.y0 + dy < o.y1 + oy + G2 && o.y0 + oy < B.y1 + dy + G2) return true; }
       for (k = 0; k < pts.length; k++) { var q = pts[k]; if (q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1) return true; }

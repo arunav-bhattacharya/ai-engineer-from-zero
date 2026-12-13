@@ -2675,7 +2675,7 @@ window.afzCprog = function (n, N, show) {
     spread(0); spread(1);
     var clash = function (i, dx, dy) {
       var B = boxes[i], x0 = B.x0 + dx + 2, x1 = B.x1 + dx - 2, y0 = B.y0 + dy + 2, y1 = B.y1 + dy - 2, k, x, y, G2 = GAP - .25;
-      if (vb && vb.height && (B.y0 + dy < vb.y || B.y1 + dy > vb.y + vb.height || B.x0 + dx < vb.x || B.x1 + dx > vb.x + vb.width)) return true;
+      if (vb && vb.height && (B.y0 + dy < vb.y + 4 || B.y1 + dy > vb.y + vb.height - 4 || B.x0 + dx < vb.x + 4 || B.x1 + dx > vb.x + vb.width - 4)) return true;   // 4 units inside the stage edge
       for (k = 0; k < boxes.length; k++) { var o = boxes[k]; if (k === i || !o) continue; var ox = dxs[k], oy = dys[k];
         if (B.x0 + dx < o.x1 + ox + G2 && o.x0 + ox < B.x1 + dx + G2 && B.y0 + dy < o.y1 + oy + G2 && o.y0 + oy < B.y1 + dy + G2) return true; }
       for (k = 0; k < pts.length; k++) { var q = pts[k]; if (q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1) return true; }
@@ -4340,7 +4340,7 @@ window.afzCprog = function (n, N, show) {
     var hi = { ids: s === 0 && b === 0, emb: s === 0 && b === 1, blk: (s === 0 && b === 2) || (s === 1) || (s === 2 && b < 2) || (s === 4 && b === 1),
       head: s === 0 && b === 3, odds: (s === 0 && b === 3) || (s === 3 && b >= 1) };
     var bars = BARS;
-    ents += D.Odds({ x: OD.x, y: OD.y, gap: 3, max: 60, pct: true, bars: bars, pick: s === 3 && b === 3 ? 0 : null, highlight: hi.odds });
+    ents += D.Odds({ x: OD.x, y: OD.y, gap: 3, max: 56, pct: true, bars: bars, pick: s === 3 && b === 3 ? 0 : null, highlight: hi.odds });
     if (s === 4 && at(1)) {
       var lr = D.Connect(O.rope, O.blk, { id: 'rp', variant: 'solid' });
       links += lr.svg;
