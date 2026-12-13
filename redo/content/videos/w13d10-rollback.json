@@ -1,0 +1,118 @@
+{
+ "slug": "w13d10-rollback",
+ "title": "Roll back: stop the harm first, then prove it is clean",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Picture the bill-pay helper on Cloud Run. Version one point oh serves all the users.",
+    "Now version one point one goes out, with a new billing client, to a quarter of the traffic.",
+    "Ten seconds later, an alert comes in. The new version proposes a payment with the wrong amount.",
+    "So what do you do first? Make a guess before we look."
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "SHOW",
+   "lines": [
+    "First, look at the fault. The new client reads the bill in cents as if it were dollars.",
+    "So a bill of eighty-four dollars and twenty cents becomes eight thousand four hundred and twenty dollars.",
+    "The money rules allow up to ten thousand dollars. So the wrong amount passes every limit.",
+    "Only a check of the result itself sees it. The amount must equal the amount due.",
+    "And why only a quarter of the traffic? That is a canary. A fault reaches a few users, and not all of them."
+   ]
+  },
+  {
+   "id": "kitchen",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a kitchen with a bad batch of sauce.",
+    "The cook stops the orders for that dish at once.",
+    "Then the kitchen goes back to the old recipe, and checks the plates that went out.",
+    "It tastes the old sauce again, and opens the dish for orders.",
+    "The picture breaks at one point. A guest eats a plate. But a payment request waits for approval, so you can still cancel it."
+   ]
+  },
+  {
+   "id": "obvious",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Most people say: roll back. Move all the traffic to the old version.",
+    "That is correct, but slow. The traffic change takes thirty seconds to reach every instance.",
+    "And the requests do not wait for you. A quarter of them still reach the bad version.",
+    "In the drill, three more wrong payment requests arrive in those thirty seconds."
+   ]
+  },
+  {
+   "id": "switch",
+   "beat": "NAME",
+   "lines": [
+    "So the runbook starts with the kill switch.",
+    "It is one setting, and every version reads it on each request.",
+    "When it is on, the helper proposes no payment. It still answers questions, so nobody sees an error page.",
+    "One second later, the harm stops, on every version at once."
+   ]
+  },
+  {
+   "id": "where",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Where does the switch live? In a settings store that every revision reads.",
+    "Not in an environment variable. On Cloud Run, a change to the configuration makes a new revision.",
+    "That is a deploy, and a deploy is the slow step that you wanted to avoid."
+   ]
+  },
+  {
+   "id": "restore",
+   "beat": "SHOW",
+   "lines": [
+    "Now restore the last good version. Each deploy makes a revision, and a revision never changes after that.",
+    "So that version is still there, exactly as it was. Send all the traffic to it.",
+    "Keep the bad revision with no traffic. It does no harm, and you can debug it tomorrow.",
+    "One detail catches teams here. The traffic stays pinned to the old revision, so the next release must move it on purpose."
+   ]
+  },
+  {
+   "id": "clean",
+   "beat": "SHOW",
+   "lines": [
+    "The traffic is back. Are we done? Not yet.",
+    "The release also added a tag called canary, and a scheduled job that calls the new code. Both of them go.",
+    "Then the data. The bad version proposed one payment before the alert.",
+    "It waits for approval, so no money moved. Cancel it, and leave the good requests alone."
+   ]
+  },
+  {
+   "id": "inventory",
+   "beat": "NAME",
+   "lines": [
+    "How do you know that you got everything? Compare inventories.",
+    "Before every release, save a list of the revisions, the traffic, the tags, the settings and the jobs.",
+    "After the recovery, compare the two lists. Every difference needs a reason.",
+    "Here, exactly one difference has a reason: the bad revision, kept with no traffic."
+   ]
+  },
+  {
+   "id": "record",
+   "beat": "SHOW",
+   "lines": [
+    "Now test the restored version, with the same two cases as every deploy. They write nothing, so they work while the switch is on.",
+    "If a test fails, stop, and payments stay paused. If both tests pass, turn the switch off.",
+    "Then write the number down. From the alert to the resume, the drill takes forty-one seconds.",
+    "Thirty of them are the traffic change. That is the slow step that the kill switch protects you from."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, what do you do first?",
+    "Not the traffic change. The kill switch, because it works in one second, and everything else takes longer.",
+    "Then restore the old revision, clean up, cancel the bad request, test, resume, and write the time down.",
+    "Stop the harm first. Then go back at the speed that the platform allows."
+   ]
+  }
+ ]
+}
