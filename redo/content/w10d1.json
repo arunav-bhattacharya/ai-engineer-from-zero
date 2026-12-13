@@ -6,10 +6,10 @@
  "guess": {
   "q": "Your bill-pay bot gave a customer a wrong answer. The HTTP log says 200 OK in 2 seconds. What will help you most to find out why?",
   "options": [
-   "The average latency for that hour",
+   "The average latency and error rate for that hour, to see if the system was slow",
    "The trace of that request, with its chunks, tool calls and model calls",
    "Asking the same question again with a higher temperature",
-   "The model's confidence score for that answer"
+   "The confidence score of the model for that answer, from its logprobs"
   ],
   "answer": 1,
   "why": "A wrong answer looks like a success in HTTP logs. Only a step-by-step record shows which step went wrong first, such as a stale chunk or a failed tool."
@@ -312,10 +312,10 @@
   {
    "q": "Your agent called a tool that timed out, and then the model answered from memory. Which part of a good trace shows this?",
    "options": [
-    "The root span's total duration",
+    "The total duration of the root span, which shows the slow step",
     "An execute_tool span with error status, followed by a chat span",
-    "The gen_ai.request.model attribute",
-    "The average latency metric for the hour"
+    "The gen_ai.request.model attribute on the chat span",
+    "The average latency metric for the hour, which rises with timeouts"
    ],
    "answer": 1,
    "why": "The error status of the tool span, and the model span after it, show the order of events. A single number cannot show that."
@@ -323,9 +323,9 @@
   {
    "q": "After a provider update, latency and errors look normal. But the judge pass rate on sampled traffic falls from 91% to 78%, and answers get longer. What do you do first?",
    "options": [
-    "Wait a week, because daily numbers are noisy",
-    "Add caching, because longer answers cost more",
-    "Turn on prompt capture for all traffic",
+    "Wait a week, because daily pass rates are noisy, and a judge model can be wrong as well",
+    "Add caching, because longer answers cost more and take more time",
+    "Turn on prompt capture for all traffic, and wait for new user complaints",
     "Treat it as output drift: read traces from the new day and rerun your eval suite"
    ],
    "answer": 3,
@@ -335,8 +335,8 @@
    "q": "A Quarkus service sends spans to Langfuse with an OTLP gRPC exporter, and no traces appear. What is the most likely fix?",
    "options": [
     "Switch the exporter to OTLP over HTTP",
-    "Turn on prompt capture",
-    "Use a bigger model",
+    "Turn on prompt capture in the exporter",
+    "Use a bigger model for the traced calls",
     "Add more spans to each request"
    ],
    "answer": 0,
