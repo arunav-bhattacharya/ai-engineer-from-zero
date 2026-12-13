@@ -6,10 +6,10 @@
  "guess": {
   "q": "You rebuild your first RAG bot in a framework, and you keep its defaults wherever you can. What changes most?",
   "options": [
-   "Answers get more accurate, because the prompts of the framework are tuned",
-   "Retrieval gets faster, because the framework uses a better index",
-   "You write less glue code, but chunking, top k and the prompt still decide quality",
-   "Citations become automatic, so you can drop your citation checks"
+   "More accurate answers, because the prompts of the framework are tuned",
+   "Faster retrieval, because the framework uses a better index",
+   "Less glue code, but chunking, top k and the prompt still decide",
+   "Automatic citations, so you can drop your citation checks"
   ],
   "answer": 2,
   "why": "A framework saves glue code. Answer quality still comes from the same choices that you made by hand, and some defaults are worse than yours."
@@ -332,10 +332,10 @@
   {
    "q": "You run `uv add langchain-anthropic==1.7.6` in the course project, and uv says \"No solution found\". What is the safest fix?",
    "options": [
-    "Add `--frozen`, as the hint of uv suggests, so it skips the check",
-    "Call Claude with raw HTTP from now on",
+    "Add `--frozen`, as the hint of uv suggests, so that it skips the check",
+    "Call Claude with raw HTTP, and drop LangChain from the plan",
     "Lower the `anthropic` pin of the project to below 2",
-    "Give LangChain its own uv project in `envs/`, and leave the pins of the main project alone"
+    "Give LangChain its own project in `envs/`, and keep the main pins"
    ],
    "answer": 3,
    "why": "The integration package needs an older SDK than `llm.py` does, so isolate it. A skipped check or a lower pin breaks the code that needs anthropic 2.x."
@@ -343,7 +343,7 @@
   {
    "q": "Which project gains the most from a framework?",
    "options": [
-    "A prototype that must search PDFs, a wiki and a ticket system by the end of the week",
+    "A prototype that must search PDFs, a wiki and tickets this week",
     "A fixed two-step FAQ bot whose prompts compliance reviews line by line",
     "A batch job that sends one prompt per row and needs exact retry control",
     "An endpoint with strict latency limits and a single model call"
