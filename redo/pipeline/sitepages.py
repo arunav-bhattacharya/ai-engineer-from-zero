@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Build the site pages that are not lessons: web/about/index.html (/about/), web/corrections/index.html (/corrections/)
+"""Build the site pages that are not lessons: web/about/index.html (/about/), web/corrections/index.html (/corrections/),
+web/route/index.html (/route/, the short route for experienced backend engineers, task 5.10)
 and web/404.html (the worker answers every missing address with it and the status 404; wrangler.jsonc not_found_handling).
 The words and links come from redo/site/sitepages.json. The pages use the same Origin shell as the landing page: top bar,
 Style menu, search. usage: python3 redo/pipeline/sitepages.py"""
-import ast, html, json, pathlib
+import ast, html, json, os, pathlib, re
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-WEB, SITE = REPO / "web", REPO / "redo/site"
+WEB, SITE = pathlib.Path(os.environ.get("AFZ_WEB", REPO / "web")), REPO / "redo/site"
+OUT = pathlib.Path(os.environ.get("AFZ_OUT", WEB))   # a test build can write elsewhere and still read the live lessons from WEB
 D = json.load(open(SITE / "sitepages.json"))
+CONTENT = pathlib.Path(os.environ.get("AFZ_CONTENT", REPO / "redo/content"))   # lesson goals for the short route
 esc = html.escape
 
 # Lesson numbers, the same as the lesson pages (build_page.py): a learner sees "Lesson N: title", never an id.
@@ -50,13 +53,23 @@ CSS = """
 .fix b { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--ink); margin-bottom: 4px; line-height: 1.5; }
 .fix b a { color: inherit; }
 .fix p { margin: 0; font-size: calc(15px * var(--tz, 1)); }
+.rt-block { padding: 18px 20px; margin: 22px 0; }
+.rt-block h2 { margin-top: 4px; }
+.rt-block h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
+.rt-l, .rt-sum { margin: 0; }
+.rt-sum li span { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); }
+.rt-pys { list-style: none; padding: 0; display: grid; gap: 10px; }
+.rt-py label { display: flex; gap: 8px; align-items: baseline; font-size: calc(15px * var(--tz, 1)); color: var(--ink); cursor: pointer; }
+.rt-py pre { margin: 6px 0 0 24px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font-size: 13px; }
+.rt-cps li span { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); }
+.rt-out { font-weight: 600; color: var(--ink); }
 .sp-foot { border-top: 1px solid var(--line); padding: 22px; text-align: center; font-size: 12.5px; color: var(--muted); }
 .sp-foot a { color: var(--ink-2); }
 """
 
 def footer():
     return (f'<footer class="sp-foot"><a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/about/">About</a> · '
-            f'<a href="/corrections/">Corrections</a> · <a href="{D["ask"]}">Ask a question</a> · Facts checked: {esc(D["facts_checked"])}</footer>')
+            f'<a href="/corrections/">Corrections</a> · <a href="/route/">Short route</a> · <a href="{D["ask"]}">Ask a question</a> · Facts checked: {esc(D["facts_checked"])}</footer>')
 
 def shell(title, body, desc, extra_js=""):
     return f"""<!doctype html>
@@ -146,6 +159,60 @@ corrections = f"""<span class="ido-eyebrow">Corrections</span>
 </ul>
 """
 
+
+def inline(t):
+    """Escape, then `code` and lesson ids (w01d1, pyd3) become <code> and lesson links."""
+    t = re.sub(r"`([^`]+)`", lambda m: f"<code>{m.group(1)}</code>", esc(t))
+    return re.sub(r"\b(w\d{2}(?:d\d{1,2}|s)?|pyd\d)\b(?![^<]*</code>)", lambda m: lesson_link(m.group(1)) if m.group(1) in NUM else m.group(1), t)
+
+def goal(lid):
+    try:
+        return json.loads((CONTENT / f"{lid}.json").read_text())["goal"]
+    except (OSError, KeyError, ValueError):
+        return ""
+
+R = D["route"]
+_route_lids = [l for b in R["blocks"] for l in b["lids"]]
+_route_min = sum(CF["lessons"][l].get("minutes") or 0 for l in _route_lids)
+
+def block(i, b):
+    lessons = "".join(f"<li>{lesson_link(l)}</li>" for l in b["lids"])
+    extra = ("<h3>Read these summaries first</h3><ul class=\"rt-sum\">" + "".join(
+        f"<li>{lesson_link(l)}<span>{esc(goal(l))}</span></li>" for l in b["extra"]) + "</ul>") if b["extra"] else ""
+    return (f'<section class="rt-block ido-card" id="block-{i + 1}"><span class="ido-eyebrow">Block {i + 1} of {len(R["blocks"])}</span>'
+            f'<h2>{esc(b["name"])}</h2><h3>Lessons</h3><ol class="rt-l">{lessons}</ol>{extra}'
+            f'<h3>Start state</h3><p>{inline(b["start"])}</p></section>')
+
+def pyq(q):
+    return (f'<li class="rt-py"><label><input type="checkbox" data-pyd="{q["lid"]}"> I need help with {esc(q["q"])}</label>'
+            f'<pre><code>{esc(q["code"])}</code></pre></li>')
+
+PYD_LINKS = {l: lesson_link(l) for l in ("pyd1", "pyd2", "pyd3", "pyd4", "pyd5", "pyd6", "pyd7")}
+route = f"""<span class="ido-eyebrow">Short route</span>
+<h1>The short route for backend engineers</h1>
+<p class="lead">You already build and run backend services. This route takes {len(_route_lids)} of the core lessons in six blocks: foundations, the API, retrieval, evaluation, an agent and operations. Each block starts on its own, from the start state that it names.</p>
+<p>Each block lists the lessons that it skips and gives their goal in one line. Read those lines first. If one is new to you, open that lesson too. The full course map stays on the <a href="/">home page</a>, and your progress counts the same on both.</p>
+<p>The {len(_route_lids)} lessons list {_route_min:,} minutes of reading in all (about {round(_route_min / 60)} hours), before setup and labs. That is the sum of the listed times. Nobody has timed the whole route yet.</p>
+
+<h2>Setup in four checkpoints</h2>
+<p>The setup lesson, {lesson_link("w00s")}, installs everything at once. You can stop at a checkpoint and come back later. Each block below names the checkpoint that it needs.</p>
+<ol class="rt-cps">{"".join(f'<li>{esc(c["name"])}: {esc(c["covers"])}.<span>Check: {inline(c["check"])}</span></li>' for c in R["checkpoints"])}</ol>
+
+<h2>First: a Python check</h2>
+<p>The labs use Python. Tick each snippet that you cannot read without help. The check stays on this page and saves nothing.</p>
+<ol class="rt-pys">{"".join(pyq(q) for q in R["python"])}</ol>
+<p class="rt-out" id="pyOut" aria-live="polite">Nothing ticked: start with block 1.</p>
+
+{"".join(block(i, b) for i, b in enumerate(R["blocks"]))}
+"""
+PY_JS = ("<script>(function(){var L=" + json.dumps(PYD_LINKS) + ",o=document.getElementById('pyOut'),bs=[].slice.call(document.querySelectorAll('[data-pyd]'));"
+         "function up(){var n=bs.filter(function(b){return b.checked}).map(function(b){return b.dataset.pyd});"
+         "if(!n.length){o.innerHTML='Nothing ticked: start with block 1.';return}"
+         "var t='Read first: '+n.map(function(l){return L[l]}).join(', ')+'.';"
+         "if(n.length>=2)t+=' Then do '+L.pyd6+'.';"
+         "t+=' To practise on one small project, do '+L.pyd7+'.';o.innerHTML=t}"
+         "bs.forEach(function(b){b.addEventListener('change',up)})})();</script>")
+
 notfound = f"""<span class="ido-eyebrow">Page not found</span>
 <h1>This page does not exist</h1>
 <p class="lead">The address <code id="nfPath"></code> is not a page on this site. The page may have moved, or the link may have a typing error.</p>
@@ -160,9 +227,10 @@ NF_JS = ("<script>(function(){var p=location.pathname,c=document.getElementById(
          "var r=document.getElementById('nfReport');if(r)r.href=r.href+'&title='+encodeURIComponent('Broken link: '+p)"
          "+'&lesson='+encodeURIComponent(location.href)+(document.referrer?encodeURIComponent(' (from '+document.referrer+')'):'');})();</script>")
 
-for path, page in ((WEB / "about/index.html", shell("About", about, "What the course is, how your progress stays in your browser, and where to ask a question or report a problem.")),
-                   (WEB / "corrections/index.html", shell("Corrections", corrections, "The lessons that had a wrong fact or an old example, and what changed.")),
-                   (WEB / "404.html", shell("Page not found", notfound, "This page does not exist.", NF_JS))):
+for path, page in ((OUT / "about/index.html", shell("About", about, "What the course is, how your progress stays in your browser, and where to ask a question or report a problem.")),
+                   (OUT / "corrections/index.html", shell("Corrections", corrections, "The lessons that had a wrong fact or an old example, and what changed.")),
+                   (OUT / "route/index.html", shell("Short route", route, f"{len(_route_lids)} core lessons in six blocks for experienced backend engineers, with a Python check.", PY_JS)),
+                   (OUT / "404.html", shell("Page not found", notfound, "This page does not exist.", NF_JS))):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(page)
     print("sitepages:", path, len(page) // 1024, "KB")

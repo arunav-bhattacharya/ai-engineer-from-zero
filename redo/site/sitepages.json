@@ -7,13 +7,210 @@
   "ask": "https://github.com/arunav-bhattacharya/ai-from-zero-labs/discussions",
   "report": "https://github.com/arunav-bhattacharya/ai-from-zero-labs/issues/new?template=lesson.yml",
   "corrections": [
-    {"lids": ["w11d1"], "what": "The open and closed model scores now come from version 5 of the Artificial Analysis index. The old forecast about open weights is gone, because the weights are out. A new line tells you to compare scores only inside one version of an index."},
-    {"lids": ["w11d7"], "what": "The memory example now has a model with a hybrid cache (Gemma 3 4B) next to the dense Llama 3.1 8B example. The lesson now shows how a checkpoint is different from a heartbeat, and which steps run again after a crash."},
-    {"lids": ["w03d1", "w02d2", "w14d4"], "what": "The current Claude API rejects temperature, top_p and top_k, and no other setting replaces them. Tone goes in the prompt. Effort is a separate setting: it controls how hard the model works. Some recaps, quiz answers and flash cards said that effort replaces temperature. They are correct now."},
-    {"lids": ["w01d2", "w04d1", "w04d3", "w06d8", "w08d1"], "what": "The current OpenAI model pages document reasoning effort, and not temperature. The lessons now say this, and statements that no current OpenAI page supports are removed."},
-    {"lids": ["w00", "w03d6", "w10d5"], "what": "Model names and prices now use only the models that OpenAI lists today. The list prices did not change."},
-    {"lids": ["w07d3", "w10d9"], "what": "Two eval runs are compared only when they use the same case set, runner and number of trials. A must-pass case that starts to fail blocks a release, even when other cases get better. The sample output comes from real runs of the lab code."},
-    {"lids": ["w07d4", "w07d7"], "what": "The code listings now match the lab. Money amounts are compared in cents, an incomplete eval run saves no file, and the scorecard compares only runs of the same set. One exercise said that a test fails without the guards. That test passes, so the exercise now shows the real check."},
-    {"lids": ["w12d7", "w13d4", "w13d7"], "what": "The checkpoint and release scripts now match the lab code. The sample results come from real runs on the main branch, where the 22 money-rule tests pass."}
-  ]
+    {
+      "lids": [
+        "w11d1"
+      ],
+      "what": "The open and closed model scores now come from version 5 of the Artificial Analysis index. The old forecast about open weights is gone, because the weights are out. A new line tells you to compare scores only inside one version of an index."
+    },
+    {
+      "lids": [
+        "w11d7"
+      ],
+      "what": "The memory example now has a model with a hybrid cache (Gemma 3 4B) next to the dense Llama 3.1 8B example. The lesson now shows how a checkpoint is different from a heartbeat, and which steps run again after a crash."
+    },
+    {
+      "lids": [
+        "w03d1",
+        "w02d2",
+        "w14d4"
+      ],
+      "what": "The current Claude API rejects temperature, top_p and top_k, and no other setting replaces them. Tone goes in the prompt. Effort is a separate setting: it controls how hard the model works. Some recaps, quiz answers and flash cards said that effort replaces temperature. They are correct now."
+    },
+    {
+      "lids": [
+        "w01d2",
+        "w04d1",
+        "w04d3",
+        "w06d8",
+        "w08d1"
+      ],
+      "what": "The current OpenAI model pages document reasoning effort, and not temperature. The lessons now say this, and statements that no current OpenAI page supports are removed."
+    },
+    {
+      "lids": [
+        "w00",
+        "w03d6",
+        "w10d5"
+      ],
+      "what": "Model names and prices now use only the models that OpenAI lists today. The list prices did not change."
+    },
+    {
+      "lids": [
+        "w07d3",
+        "w10d9"
+      ],
+      "what": "Two eval runs are compared only when they use the same case set, runner and number of trials. A must-pass case that starts to fail blocks a release, even when other cases get better. The sample output comes from real runs of the lab code."
+    },
+    {
+      "lids": [
+        "w07d4",
+        "w07d7"
+      ],
+      "what": "The code listings now match the lab. Money amounts are compared in cents, an incomplete eval run saves no file, and the scorecard compares only runs of the same set. One exercise said that a test fails without the guards. That test passes, so the exercise now shows the real check."
+    },
+    {
+      "lids": [
+        "w12d7",
+        "w13d4",
+        "w13d7"
+      ],
+      "what": "The checkpoint and release scripts now match the lab code. The sample results come from real runs on the main branch, where the 22 money-rule tests pass."
+    }
+  ],
+  "route": {
+    "blocks": [
+      {
+        "name": "Foundations",
+        "lids": [
+          "w00s",
+          "w01d2",
+          "w01d3",
+          "w02d1",
+          "w02d2",
+          "w02d4"
+        ],
+        "extra": [],
+        "start": "Setup checkpoint 2: the repo, its first test and the local models. Then write the six-line brief of w01d1, because every later block builds that project."
+      },
+      {
+        "name": "API",
+        "lids": [
+          "w03d1",
+          "w03d2",
+          "w03d4",
+          "w03d5",
+          "w03d6"
+        ],
+        "extra": [
+          "w02d3",
+          "w02d5",
+          "w03d3"
+        ],
+        "start": "Setup checkpoint 2 is enough, because the local models answer for free. Add a key (checkpoint 4) only for the paid calls."
+      },
+      {
+        "name": "Retrieval",
+        "lids": [
+          "w05d1",
+          "w05d6",
+          "w05d7",
+          "w06d4",
+          "w06d5"
+        ],
+        "extra": [
+          "w04d6",
+          "w05d2",
+          "w05d3",
+          "w05d5",
+          "w06d1"
+        ],
+        "start": "Setup checkpoint 3, so Postgres runs. The block makes its own index: `uv run python -m rag.make_docs`, then `uv run python -m rag.ingest`, from the first try of w05d6."
+      },
+      {
+        "name": "Evaluation",
+        "lids": [
+          "w07d1",
+          "w07d2",
+          "w07d3",
+          "w07d4"
+        ],
+        "extra": [
+          "w06d1"
+        ],
+        "start": "The bot of the Retrieval block. w07d1 runs it on many questions with `uv run python evals/collect.py`, and saves the answers that you grade in w07d2."
+      },
+      {
+        "name": "Agent",
+        "lids": [
+          "w08d1",
+          "w08d3",
+          "w08d4",
+          "w08d7"
+        ],
+        "extra": [
+          "w01d5",
+          "w08d2"
+        ],
+        "start": "No model is needed to start. The first try of w08d7 makes the fake database and tests the tools on their own: `uv run python w08/billpay_db.py`, then `uv run python w08/billpay_tools.py`."
+      },
+      {
+        "name": "Operations",
+        "lids": [
+          "w09d4",
+          "w09d5",
+          "w10d1",
+          "w10d3",
+          "w10d5"
+        ],
+        "extra": [
+          "w01d7",
+          "w04d1",
+          "w07d5",
+          "w08d9",
+          "w09d1"
+        ],
+        "start": "The agent of the Agent block, and a Temporal dev server for w09d5: `temporal server start-dev --db-filename temporal.db`. Reset the fake data first with `uv run python w08/billpay_db.py`."
+      }
+    ],
+    "python": [
+      {
+        "lid": "pyd1",
+        "code": "def pay(amount, *, fee=0):\n    return f\"${amount + fee:.2f}\"",
+        "q": "a keyword-only argument and an f-string with a format"
+      },
+      {
+        "lid": "pyd2",
+        "code": "due = {b.id: b.amount for b in bills if not b.paid}\nfirst = sorted(bills, key=lambda b: b.due)[0]",
+        "q": "a dict comprehension and a sort with a key"
+      },
+      {
+        "lid": "pyd3",
+        "code": "class Bill(BaseModel):\n    amount: Decimal\n    paid_on: date | None = None",
+        "q": "type hints and a Pydantic model"
+      },
+      {
+        "lid": "pyd4",
+        "code": "uv run pytest tests -q\n\nif __name__ == \"__main__\":\n    main()",
+        "q": "uv, pytest and the main guard"
+      },
+      {
+        "lid": "pyd5",
+        "code": "async with httpx.AsyncClient(timeout=5) as c:\n    r = await c.get(url)\n    r.raise_for_status()",
+        "q": "a context manager, async and await, and an HTTP error"
+      }
+    ],
+    "checkpoints": [
+      {
+        "name": "Tools and the repo",
+        "covers": "Homebrew, uv and your course repo",
+        "check": "`uv run pytest tests -q` passes. It needs no network and no key."
+      },
+      {
+        "name": "Local models",
+        "covers": "Ollama and the two course models",
+        "check": "`make models`, then `ollama list` shows `qwen3.5:4b` and `nomic-embed-text`."
+      },
+      {
+        "name": "Databases",
+        "covers": "Postgres with pgvector, and Phoenix, in containers",
+        "check": "`make up` ends, and both containers are healthy."
+      },
+      {
+        "name": "Keys and the doctor",
+        "covers": "API keys in the Keychain, editors and the JDK",
+        "check": "`make doctor` shows no FAIL line."
+      }
+    ]
+  }
 }
