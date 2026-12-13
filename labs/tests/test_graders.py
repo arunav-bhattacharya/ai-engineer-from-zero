@@ -663,3 +663,15 @@ def test_ship_check_blocks_release_on_a_replayed_run(tmp_path, old_passing_repor
     assert r.returncode != 0
     assert "PASS  evals, must-pass gate" in r.stdout and "FAIL  release check" in r.stdout
     assert "recorded replies" in r.stdout
+
+
+# R7: helper/README.md and its checker agree on the sections that w13d4 teaches, "## Next steps" included.
+
+def test_readme_and_its_checker_agree_on_next_steps():
+    import ast
+    tree = ast.parse((ROOT / "helper" / "readme_check.py").read_text())
+    need = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                and getattr(n.targets[0], "id", "") == "NEED")
+    headings = [line for line in (ROOT / "helper" / "README.md").read_text().splitlines() if line.startswith("## ")]
+    assert "## Next steps" in need and "## Next steps" in headings
+    assert [h for h in headings if h in need] == need             # every needed section, in the taught order
