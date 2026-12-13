@@ -1,6 +1,6 @@
 """3Blue1Brown-style twin of "Numbers that hold up, honest limits, a clean clone" (w13d4-numbers), Manim CE with LaTeX.
 Each scene waits for its narration lines by their start times in the timeline, and is padded to its exact length.
-Facts: pass^3 80% on 15 tasks (mock run), must pass 7 of 7, policy 1 of 4; a car ad names its scratch; model card
+Facts: pass^3 96% on 23 tasks (recorded replies), must pass 8 of 8, policy 8 of 9; a car ad names its scratch; model card
 fields; name a limit by an input; the Air Canada tribunal case; a fresh clone needs the example envrc and direnv allow.
 render: TIMELINE=.../w13d4-numbers.timeline.json manim -r 2560,1440 --fps 30 w13d4-numbers.manim.py HonestNumbers"""
 import json, os
@@ -104,12 +104,12 @@ class HonestNumbers(Scene):
 
         # 2 · Read the block
         s = "read"; self.title(2, "Read the block")
-        hd = T("start from a run, never from memory (mock models)", 26, DIM).shift(UP * 2.5)
-        p3 = VGroup(T("pass^3", 30, INK), T("80% on 15 tasks", 36, GOLD)).arrange(RIGHT, buff=0.4).shift(UP * 1.5)
-        th = T("three tasks fail at least one trial", 26, RED).next_to(p3, DOWN, buff=0.25)
+        hd = T("start from a run, never from memory (recorded replies)", 26, DIM).shift(UP * 2.5)
+        p3 = VGroup(T("pass^3", 30, INK), T("96% on 23 tasks", 36, GOLD)).arrange(RIGHT, buff=0.4).shift(UP * 1.5)
+        th = T("one task fails at least one trial", 26, RED).next_to(p3, DOWN, buff=0.25)
         self.go(s, 0, FadeIn(hd), FadeIn(p3), rt=0.5)
         self.mid(s, 0, 0.7, FadeIn(th), rt=0.4)
-        b, ls, tp = bars([100, 25], ["must pass", "policy"], [GREEN, RED], unit=0.018, w=1.2, buff=2.0, tops=["7 of 7", "1 of 4"])
+        b, ls, tp = bars([100, 89], ["must pass", "policy"], [GREEN, RED], unit=0.018, w=1.2, buff=2.0, tops=["8 of 8", "8 of 9"])
         g = VGroup(b, ls, tp).shift(LEFT * 3.2 + DOWN * 1.6)
         self.go(s, 1, LaggedStart(*[GrowFromEdge(x, DOWN) for x in b], lag_ratio=0.3), FadeIn(ls), FadeIn(tp), rt=0.8)
         ld = T("lead with the safe part, then name the gap", 26, GOLD).shift(RIGHT * 2.8 + DOWN * 0.6)

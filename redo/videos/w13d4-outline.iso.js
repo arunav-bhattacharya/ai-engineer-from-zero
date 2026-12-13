@@ -4,7 +4,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var VB = [-400, -214, 800, 450];
-  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
+  window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
   var BEAT = { ask: 'The question', notes: 'Release notes', order: 'Question order', predict: 'Make a guess',
     break: 'Type it by hand?', script: 'A script owns the numbers', guard: 'The limits', moral: 'The moral' };
@@ -132,8 +132,8 @@
     },
     guard: function (lt, L) {
       var F = floor(lt, { table: true, tool: true, marks: ['ok', 'ok', '', lt >= L[1] + 3 ? 'ok' : ''], hi: { table: lt < L[1], page: lt >= L[1] } });
-      var over = pill(R(0), 'small suite: 15 tasks', 'sand', inA(lt, L[0] + 1.0));
-      over += pill(R(1), '1 task: almost 7 points of pass^3', 'sand', inA(lt, L[0] + 3.4));
+      var over = pill(R(0), 'small suite: 23 tasks', 'sand', inA(lt, L[0] + 1.0));
+      over += pill(R(1), '1 task: about 4 points of pass^3', 'sand', inA(lt, L[0] + 3.4));
       over += pill(R(2), 'say so on the page', 'mint', inA(lt, L[0] + 7.0));
       over += pill(R(3), 'evals measure only what they test', 'violet', inA(lt, L[1] + .6));
       over += pill(R(4), 'name each limit by an input', 'mint', inA(lt, L[1] + 3.6));
