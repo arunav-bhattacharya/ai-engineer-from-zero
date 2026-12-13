@@ -5,7 +5,7 @@ description: >
   The design system for "AI Engineer, from zero": lesson pages, diagrams, video frames and text.
   One sheet, two views. Prussian ink on white paper with a little warmth, one accent (marigold),
   and a diagram language in which every object has a flat drawing and an isometric drawing that
-  look like the same thing. Draft 0.4, December 2026. Not yet applied to the live site.
+  look like the same thing. Draft 0.5, December 2026. Not yet applied to the live site.
 colors:
   primary: "#17233F"          # Prussian ink: text, outlines, primary buttons
   accent: "#F5B400"           # marigold: the one place to look. A fill only. Always touches ink.
@@ -67,11 +67,14 @@ paper:                        # <html data-paper="grain">. A texture is a small 
 paper-color:                  # <html data-tone="white">
   warm: "#FDFCF9"             # default: white with a little warmth
   white: "#FFFFFF"            # pure white
-text-weight:                  # <html data-weight="medium">. Bold text is 300 more.
-  light: 300
-  regular: 400                # default
-  medium: 500
-  bold: 600
+text-size:                    # <html style="--fs: 1.1">. A factor: 1 is 18 px (17 px on a small screen).
+  least: 0.85
+  normal: 1                   # default
+  most: 1.3
+text-weight:                  # <html style="--tw: 450">. Bold text is 300 more.
+  least: 300
+  normal: 400                 # default
+  most: 600
 fonts:                        # three jobs. One choice sets titles and text together.
   text: { variable: "--font-text", default: "Atkinson Hyperlegible Next" }
   title: { variable: "--font-display", default: "Mali", note: "follows the text font when the text font is not the default" }
@@ -185,7 +188,9 @@ Three jobs, three choices.
 
 The Style menu offers the full font list of the main site (106 faces) for text and diagrams, and the 15 mono faces for code. `@options.html` shows six good picks for each job. When the title face changes, four small numbers change with it (`--dw` weight, `--dt` tracking, `--dlh` line height, `--ds` size), so every face sits well. `OriginStyle.fit` holds them.
 
-**Text weight** is a fourth choice: light (300), regular (400, default), medium (500) or bold (600): `<html data-weight="medium">`. It changes running text only. Bold words are 300 heavier than the text. A font that has no such weight shows its nearest one.
+**Text size** is a slider from 85% to 130%, in steps of 5%. It sets `--fs` on `<html>` (1 is 18 px). Everything in the reading column follows: titles, text, labels, captions and code. Drawings, the top bar and the Style menu do not change. The column is measured in `ch`, so a larger size gives a wider column with the same number of characters in a line.
+
+**Text weight** is a slider from 300 to 600, in steps of 10. It sets `--tw` on `<html>` (400 is the default). It changes running text only. Bold words are 300 heavier than the text. A font with a weight axis shows every step. A font with fixed weights shows its nearest one, and many fonts have nothing under 400.
 
 Rules:
 
@@ -253,15 +258,17 @@ Inside an isometric diagram, depth comes from three flat tones and one soft cont
 
 **Links.** Ink text with a 1.5 px `accent-ink` underline. Hover adds the marigold wash.
 
-**Top bar.** The mark, the course name, an icon button for "On this page" and one quiet "Style" button. No border under it.
+**Top bar.** The mark, the course name, and two icon buttons: "On this page" and "Style". No border under it. The bar stays at the top of the window. It moves away when the reader scrolls down. It comes back when the reader scrolls up, when the pointer touches the top edge of the window, or when a key press puts the focus in it. It stays while a menu is open. While it lies over the text it has one hairline under it, and this is the only rule on the page. `origin-style.js` does this with `data-nav` on `<html>` (`hide`, `float`). `OriginStyle.init({ bar: false })` keeps the bar in place.
 
 **Progress.** A 2 px ink bar under the top bar with an accent tip.
 
 **On this page.** Numbers and muted text in the text font, no rules. The current part is ink, semibold, and its number becomes an accent dot. An icon button in the top bar hides and shows it (`<html data-toc="off">`), and the text column takes a part of the free space. On a screen under 900 px the same button opens the list as a panel under the top bar.
 
-**Icon buttons.** Copy and "On this page" are icons, 16–18 px, 1.5 px line, with an `aria-label` and a `title`. A button with a word ("Style") stays a word.
+**Icon buttons.** Copy, "On this page" and Style are icons, 16–18 px, 1.5 px line, with an `aria-label` and a `title`. The Style icon is two sliders.
 
-**Style menu.** One button opens it. Theme (light, dark), accent (six dots), paper colour (warm white, pure white), paper texture (eight tiles), text weight (four steps), three font lists (text, diagrams, code), and "Reset to the Origin defaults". On a phone it opens from the bottom of the screen. The choice is saved on the reader's device. An author sets the course default with `window.OriginDefaults = { accent: 'teal', paper: 'grain' }` before `origin-style.js` loads.
+**Sliders.** A 4 px track, ink up to the knob. The knob is the Origin dot: an 18 px accent circle with a 1.5 px ink outline. The value is on the right of the heading.
+
+**Style menu.** One button opens it. Theme (light, dark), accent (six dots), paper colour (warm white, pure white), paper texture (eight tiles), text size and text weight (two sliders), three font lists (text, diagrams, code), and "Reset to the Origin defaults". On a phone it opens from the bottom of the screen. The choice is saved on the reader's device. An author sets the course default with `window.OriginDefaults = { accent: 'teal', paper: 'grain', size: 110, weight: 450 }` before `origin-style.js` loads.
 
 ## Do's and Don'ts
 
@@ -396,7 +403,7 @@ Above: `FIG. n`, then a claim title. Below: a caption that starts with a bold in
 
 ## Known Gaps
 
-- Draft 0.4. Only three figure kinds are drawn so far (sequence, anatomy, system). Compare, flow, chart and map follow the same parts and are not drawn yet.
+- Draft 0.5. Only three figure kinds are drawn so far (sequence, anatomy, system). Compare, flow, chart and map follow the same parts and are not drawn yet.
 - A phone drawing is made by hand for each figure. There is no automatic layout yet.
 - The comment colour of the light code theme (#8C8C8C) has 3.4:1 on white. It is the colour of the theme. A comment that the reader must read belongs in the prose.
 - The Light text weight needs a font that has a 300 weight. Many fonts in the list start at 400.

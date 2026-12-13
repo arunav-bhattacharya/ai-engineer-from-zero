@@ -1,9 +1,11 @@
-/* The Origin page controls: the Style menu, the "On this page" button and the copy buttons.
+/* The Origin page controls: the Style menu, the "On this page" button, the copy buttons and the top bar.
    The Style menu sets attributes on <html>: data-theme, data-accent, data-tone (paper colour), data-paper (texture),
-   data-weight (text weight), data-toc. It sets the font variables: --font-text with --font-display (one choice for
-   titles and text), --font-diagram and --font-mono. The choices are kept in this browser.
+   data-toc. It sets two numbers as variables: --fs (text size, 1 is 100%) and --tw (text weight). It sets the font
+   variables: --font-text with --font-display (one choice for titles and text), --font-diagram and --font-mono.
+   The choices are kept in this browser.
+   The top bar moves away when the reader scrolls down. It comes back on a scroll up, or when the pointer touches the top edge.
    Use:  OriginStyle.init({ button: element, tocButton: element })  then  OriginStyle.ready.then(draw)  and  OriginStyle.on(draw).
-   A page can also set a choice in its address, for example ?theme=dark&paper=grain&accent=teal. */
+   A page can also set a choice in its address, for example ?theme=dark&paper=grain&accent=teal&size=110&weight=450. */
 (function (root) {
   'use strict';
   var html = document.documentElement;
@@ -60,7 +62,9 @@
   var ACCENTS = [['marigold', 'Marigold', '#F5B400'], ['coral', 'Coral', '#FF7A59'], ['teal', 'Teal', '#2CC5A0'], ['cobalt', 'Cobalt', '#5B95FF'], ['violet', 'Violet', '#9C82F5'], ['pink', 'Pink', '#FF7FB0']];
   var PAPERS = [['plain', 'Plain'], ['grain', 'Grain'], ['fibre', 'Fibre'], ['speckle', 'Speckle'], ['linen', 'Linen'], ['laid', 'Laid'], ['grid', 'Grid'], ['iso', 'Iso']];
   var TONES = [['warm', 'Warm white'], ['white', 'Pure white']];
-  var WEIGHTS = [['light', 'Light'], ['regular', 'Regular'], ['medium', 'Medium'], ['bold', 'Bold']];
+  // two sliders: [least, most, step]. Size is a percent of the normal size. Weight is a font weight.
+  var SIZE = [85, 130, 5], WEIGHT = [300, 600, 10];
+  var WEIGHT_NAMES = { light: 300, regular: 400, medium: 500, bold: 600 };   // the names of draft 0.4 still work
   // which font groups each job offers, best first
   // "Text" is one choice for titles and running text. The default is a pair: Mali titles with Atkinson text.
   var JOBS = [
@@ -71,27 +75,29 @@
   var VARS = { title: '--font-display', text: '--font-text', diagram: '--font-diagram', code: '--font-mono' };
   // BASE is what origin.css gives with no attribute. DEF is the default of this course:
   // BASE, or what the page sets in window.OriginDefaults before this script loads.
-  var BASE = { theme: 'light', accent: 'marigold', tone: 'warm', paper: 'plain', weight: 'regular', toc: 'on', title: 'Mali', text: 'Atkinson Hyperlegible Next', diagram: 'Atkinson Hyperlegible Next', code: 'JetBrains Mono' };
+  var BASE = { theme: 'light', accent: 'marigold', tone: 'warm', paper: 'plain', size: 100, weight: 400, toc: 'on', title: 'Mali', text: 'Atkinson Hyperlegible Next', diagram: 'Atkinson Hyperlegible Next', code: 'JetBrains Mono' };
   var DEF = {};
 
   /* ---------- state ---------- */
   var KEY = 'origin-style-2', st = {}, fns = [], k;
   for (k in BASE) DEF[k] = BASE[k];
   var own = root.OriginDefaults || {};
-  for (k in BASE) if (valid(k, own[k])) DEF[k] = own[k];
+  for (k in BASE) if (valid(k, own[k])) DEF[k] = clean(k, own[k]);
   for (k in DEF) st[k] = DEF[k];
-  try { var saved = JSON.parse(localStorage.getItem(KEY)) || {}; for (k in DEF) if (valid(k, saved[k])) st[k] = saved[k]; } catch (e) { /* storage is optional */ }
-  location.search.replace(/[?&]([a-z]+)=([^&]+)/g, function (_, key, v) { v = decodeURIComponent(v.replace(/\+/g, ' ')); if (valid(key, v)) st[key] = v; });
+  try { var saved = JSON.parse(localStorage.getItem(KEY)) || {}; for (k in DEF) if (valid(k, saved[k])) st[k] = clean(k, saved[k]); } catch (e) { /* storage is optional */ }
+  location.search.replace(/[?&]([a-z]+)=([^&]+)/g, function (_, key, v) { v = decodeURIComponent(v.replace(/\+/g, ' ')); if (valid(key, v)) st[key] = clean(key, v); });
   function valid(key, v) {
     if (v == null || !(key in BASE)) return false;
     if (key === 'theme') return v === 'light' || v === 'dark';
     if (key === 'accent') return ACCENTS.some(function (a) { return a[0] === v; });
     if (key === 'paper') return PAPERS.some(function (p) { return p[0] === v; });
     if (key === 'tone') return v === 'warm' || v === 'white';
-    if (key === 'weight') return WEIGHTS.some(function (w) { return w[0] === v; });
+    if (key === 'size' || key === 'weight') { var lim = key === 'size' ? SIZE : WEIGHT, n = clean(key, v); return n === n && n >= lim[0] && n <= lim[1]; }
     if (key === 'toc') return v === 'on' || v === 'off';
     var f = info(v); return !!f && (key !== 'code' || f[1] === 'Mono');
   }
+  // a slider value is a number: it can come as text from the address or from a slider
+  function clean(key, v) { return key === 'size' ? Number(v) : key === 'weight' ? (v in WEIGHT_NAMES ? WEIGHT_NAMES[v] : Number(v)) : v; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage is optional */ } }
   function emit(what) { fns.forEach(function (f) { try { f(what); } catch (e) { if (root.console) console.error(e); } }); }
 
@@ -118,7 +124,8 @@
     if (st.accent === BASE.accent) html.removeAttribute('data-accent'); else html.setAttribute('data-accent', st.accent);
     if (st.paper === BASE.paper) html.removeAttribute('data-paper'); else html.setAttribute('data-paper', st.paper);
     if (st.tone === BASE.tone) html.removeAttribute('data-tone'); else html.setAttribute('data-tone', st.tone);
-    if (st.weight === BASE.weight) html.removeAttribute('data-weight'); else html.setAttribute('data-weight', st.weight);
+    if (st.size === BASE.size) html.style.removeProperty('--fs'); else html.style.setProperty('--fs', st.size / 100);
+    if (st.weight === BASE.weight) html.style.removeProperty('--tw'); else html.style.setProperty('--tw', st.weight);
     if (st.toc === BASE.toc) html.removeAttribute('data-toc'); else html.setAttribute('data-toc', st.toc);
     for (var job in VARS) {
       if (st[job] === BASE[job]) html.style.removeProperty(VARS[job]);
@@ -130,7 +137,7 @@
   }
   function set(key, v) {
     if (!valid(key, v)) return Promise.resolve();
-    st[key] = v;
+    st[key] = clean(key, v);
     if (key === 'text') st.title = v === DEF.text ? DEF.title : v;   // titles follow the text font; the default text font brings the default title font back
     save();
     var isFont = key in VARS;
@@ -162,7 +169,15 @@
     kids.push(h('h3', { text: 'Paper texture' }));
     parts.paper = PAPERS.map(function (p) { var b = h('button', { type: 'button' }, [h('b', { class: 'o-paper--' + p[0] }), document.createTextNode(p[1])]); b.addEventListener('click', function () { set('paper', p[0]); }); return [p[0], b]; });
     kids.push(h('div', { class: 'o-style__paper' }, parts.paper.map(function (p) { return p[1]; })));
-    kids.push(h('h3', { text: 'Text weight' }), seg('weight', WEIGHTS));
+    var range = function (key, lim, label, a, b) {
+      var out = h('output'), head = h('h3', { text: label }, [out]);
+      var inp = h('input', { type: 'range', min: lim[0], max: lim[1], step: lim[2], 'aria-label': label });
+      inp.addEventListener('input', function () { set(key, inp.value); });
+      parts[key] = { input: inp, out: out, lim: lim };
+      kids.push(head, h('div', { class: 'o-style__range' }, [h('span', { text: 'A', style: a, 'aria-hidden': 'true' }), inp, h('span', { text: 'A', style: b, 'aria-hidden': 'true' })]));
+    };
+    range('size', SIZE, 'Text size', 'font-size:12px;font-weight:600', 'font-size:19px;font-weight:600');
+    range('weight', WEIGHT, 'Text weight', 'font-size:16px;font-weight:300', 'font-size:16px;font-weight:800');
     kids.push(h('h3', { text: 'Fonts' }));
     parts.fonts = {};
     JOBS.forEach(function (j) {
@@ -184,7 +199,12 @@
   }
   function sync() {
     if (!panel) return;
-    ['theme', 'accent', 'tone', 'paper', 'weight'].forEach(function (key) { parts[key].forEach(function (p) { p[1].setAttribute('aria-pressed', String(p[0] === st[key])); }); });
+    ['theme', 'accent', 'tone', 'paper'].forEach(function (key) { parts[key].forEach(function (p) { p[1].setAttribute('aria-pressed', String(p[0] === st[key])); }); });
+    ['size', 'weight'].forEach(function (key) {
+      var p = parts[key], f = (st[key] - p.lim[0]) / (p.lim[1] - p.lim[0]);
+      p.input.value = st[key]; p.out.textContent = key === 'size' ? st.size + '%' : String(st.weight);
+      p.input.style.setProperty('--p', 'calc(9px + (100% - 18px) * ' + f.toFixed(4) + ')');   // the track is filled up to the middle of the knob
+    });
     for (var job in parts.fonts) parts.fonts[job].value = st[job];
   }
   function init(o) {
@@ -209,6 +229,29 @@
       document.addEventListener('click', function () { if (html.hasAttribute('data-toc-open')) { html.removeAttribute('data-toc-open'); show(); } });
       fns.push(show); root.addEventListener('resize', show); show();
     }
+    // The top bar. It moves away on a scroll down. It comes back on a scroll up, when the pointer touches the top edge,
+    // or when a key press puts the focus in it. It stays while a menu is open. Pass bar: false to keep it in place.
+    var bar = o && 'bar' in o ? o.bar : document.querySelector('.o-top');
+    if (bar) {
+      var nav = '', lastY = root.pageYOffset, waiting = false;
+      var navSet = function (v) { if (v === nav) return; nav = v; if (v) html.setAttribute('data-nav', v); else html.removeAttribute('data-nav'); };
+      var keys = false;   // true while the reader uses the keyboard: then a focused button in the bar keeps the bar in view
+      document.addEventListener('keydown', function () { keys = true; });
+      ['wheel', 'touchstart', 'mousedown'].forEach(function (ev) { root.addEventListener(ev, function () { keys = false; }, { passive: true }); });
+      var held = function () { return (panel && !panel.hidden) || html.hasAttribute('data-toc-open') || (keys && bar.contains(document.activeElement)); };
+      var onScroll = function () {
+        waiting = false;
+        var y = Math.max(0, root.pageYOffset), d = y - lastY;
+        if (y < 72) { navSet(''); lastY = y; return; }   // near the top of the page the bar is in its own place
+        if (Math.abs(d) < 6) return;
+        if (d < 0) navSet('float'); else if (!held()) navSet('hide');
+        lastY = y;
+      };
+      root.addEventListener('scroll', function () { if (!waiting) { waiting = true; root.requestAnimationFrame(onScroll); } }, { passive: true });
+      document.addEventListener('mousemove', function (e) { if (nav === 'hide' && e.clientY <= 10) navSet('float'); });
+      html.addEventListener('mouseleave', function (e) { if (nav === 'hide' && e.clientY <= 0) navSet('float'); });
+      bar.addEventListener('focusin', function () { if (nav === 'hide') navSet('float'); });
+    }
     // Copy buttons: every button in the bar of a code block copies the code under it.
     Array.prototype.forEach.call(document.querySelectorAll('.o-code__bar button'), function (btn) {
       btn.addEventListener('click', function () {
@@ -227,5 +270,5 @@
   apply();   // before the first paint, so the page does not flash the defaults
   var ready = Promise.all([st.title, st.text, st.diagram, st.code].map(loadFont)).then(function () { return document.fonts ? document.fonts.ready : null; });
   root.OriginStyle = { init: init, on: function (f) { fns.push(f); }, set: set, reset: reset, get: function () { var c = {}; for (var key in st) c[key] = st[key]; return c; },
-    ready: ready, load: loadFont, stack: stack, fit: fit, FONTS: FONTS, ACCENTS: ACCENTS, PAPERS: PAPERS, TONES: TONES, WEIGHTS: WEIGHTS, DEFAULTS: DEF };
+    ready: ready, load: loadFont, stack: stack, fit: fit, FONTS: FONTS, ACCENTS: ACCENTS, PAPERS: PAPERS, TONES: TONES, SIZE: SIZE, WEIGHT: WEIGHT, DEFAULTS: DEF };
 })(window);

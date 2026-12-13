@@ -50,8 +50,8 @@
   .faces .t { margin: 10px 0 0; color: var(--ink); }
   .faces.text .h { margin: 10px 0 0; font-size: 21px; line-height: 1.25; color: var(--ink); }
   .faces.text .t { margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
-  .faces.weight { grid-template-columns: repeat(4, 1fr); }
-  .faces.weight .t { font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+  .faces.weight, .faces.size { grid-template-columns: repeat(4, 1fr); }
+  .faces.weight .t, .faces.size .t { font-size: 16px; line-height: 1.55; color: var(--ink-2); }
   .faces.code .t { font-size: 12.5px; line-height: 1.6; white-space: pre; overflow: hidden; }
   .faces.diagram .t { margin-top: 12px; }
 
@@ -164,11 +164,12 @@
   var O = Origin, S = OriginStyle, F = OriginFigures;
   var JOBS = [
     ['text', 'Text', 'titles and everything you read in a paragraph', ['Atkinson Hyperlegible Next', 'Inter', 'Lexend', 'Nunito', 'Source Serif 4', 'Mali']],
-    ['weight', 'Text weight', 'how bold the running text is', ['light', 'regular', 'medium', 'bold']],
+    ['size', 'Text size', 'a slider from 85% to 130%. Drawings stay the same.', ['85', '100', '115', '130']],
+    ['weight', 'Text weight', 'a slider from 300 to 600. Bold words are 300 heavier.', ['300', '400', '500', '600']],
     ['diagram', 'Diagrams', 'every label inside a figure', ['Atkinson Hyperlegible Next', 'Comfortaa', 'Nunito', 'Inter', 'Kalam', 'Patrick Hand']],
     ['code', 'Code', 'code blocks, file names, commands', ['JetBrains Mono', 'Fira Code', 'IBM Plex Mono', 'Source Code Pro', 'Geist Mono', 'Victor Mono']]
   ];
-  var all = []; JOBS.forEach(function (j) { if (j[0] !== 'weight') j[3].forEach(function (n) { if (all.indexOf(n) < 0) all.push(n); }); });
+  var all = []; JOBS.forEach(function (j) { if (j[0] !== 'weight' && j[0] !== 'size') j[3].forEach(function (n) { if (all.indexOf(n) < 0) all.push(n); }); });
 
   S.ready.then(function () { return Promise.all(all.map(S.load)); }).then(function () {
     /* ---- accent cards ---- */
@@ -207,8 +208,8 @@
       var grid = document.createElement('div'); grid.className = 'grid faces ' + j[0]; host.appendChild(grid);
       j[3].forEach(function (n, i) {
         var c = document.createElement('div'); c.className = 'card';
-        var isDef = j[0] === 'weight' ? n === 'regular' : i === 0;
-        var name = j[0] === 'weight' ? n.charAt(0).toUpperCase() + n.slice(1) : n.replace('Atkinson Hyperlegible Next', i === 0 && j[0] === 'text' ? 'Mali + Atkinson' : 'Atkinson Hyperlegible');
+        var isDef = j[0] === 'weight' ? n === '400' : j[0] === 'size' ? n === '100' : i === 0;
+        var name = j[0] === 'weight' ? n : j[0] === 'size' ? n + '%' : n.replace('Atkinson Hyperlegible Next', i === 0 && j[0] === 'text' ? 'Mali + Atkinson' : 'Atkinson Hyperlegible');
         c.innerHTML = '<h3>' + name + (isDef ? '<em>default</em>' : '') + '</h3>';
         var t = document.createElement('div'); t.className = 't';
         if (j[0] === 'text') {
@@ -217,7 +218,8 @@
           c.appendChild(hd);
           t.style.fontFamily = S.stack(n); t.textContent = 'The model knows none of that. So when your prompt leaves a gap, the model fills it with a likely guess.';
         }
-        if (j[0] === 'weight') { t.style.fontWeight = { light: 300, regular: 400, medium: 500, bold: 600 }[n]; t.innerHTML = 'The model knows none of that. So when your prompt leaves a gap, the model fills it with <b style="font-weight:' + ({ light: 600, regular: 700, medium: 800, bold: 800 }[n]) + '">a likely guess</b>.'; }
+        if (j[0] === 'weight') { t.style.fontWeight = n; t.innerHTML = 'The model knows none of that. So when your prompt leaves a gap, the model fills it with <b style="font-weight:' + Math.min(800, Number(n) + 300) + '">a likely guess</b>.'; }
+        if (j[0] === 'size') { t.style.fontSize = (16 * Number(n) / 100) + 'px'; t.textContent = 'The model knows none of that. So when your prompt leaves a gap, the model fills it with a likely guess.'; }
         if (j[0] === 'code') { t.style.fontFamily = S.stack(n); t.textContent = 'reply = chat(\n  messages,\n  system=SYS)\n# 0O 1lI {}[]'; }
         if (j[0] === 'diagram') {
           c.style.setProperty('--font-diagram', S.stack(n));

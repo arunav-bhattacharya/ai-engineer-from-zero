@@ -19,7 +19,7 @@ The look in one paragraph: Prussian ink (`#17233F`) on white paper with a little
 | `assets/origin.css` | Tokens, page, blocks, code, figures, the Style menu. |
 | `assets/origin.js` | The diagram kit (`window.Origin`). Plain JavaScript, no build step. |
 | `assets/characters.js` | The people (customer, engineer, agent, student, librarian, teacher, bot, person). |
-| `assets/origin-style.js` | The page controls: the Style menu (theme, accent, paper, text weight, fonts), the "On this page" button and the copy buttons. Optional. |
+| `assets/origin-style.js` | The page controls: the Style menu (theme, accent, paper, text size, text weight, fonts), the "On this page" button, the copy buttons, and the top bar that hides on a scroll down. Optional. |
 | `assets/starter.html` | A short page with every block and one figure. Start here. |
 | `assets/example-lesson.html`, `assets/example-figures.js` | A full lesson with three figures (sequence, anatomy, isometric system), each with a wide and a phone drawing. |
 | `assets/options.html`, `assets/specimen.html` | The options side by side, and the specimen sheet. Open them to see the system. |
@@ -71,13 +71,14 @@ The user chose these defaults. Change them only when the user asks.
 | Accent | marigold | `<html data-accent="coral">`, `teal`, `cobalt`, `violet`, `pink` |
 | Paper colour | warm white | `<html data-tone="white">` for pure white |
 | Paper texture | plain | `<html data-paper="grain">`, `fibre`, `speckle`, `linen`, `laid`, `grid`, `iso` |
-| Text weight | regular | `<html data-weight="light">`, `medium`, `bold` |
+| Text size | 1 (18 px) | `<html style="--fs: 1.1">`, from 0.85 to 1.3 |
+| Text weight | 400 | `<html style="--tw: 450">`, from 300 to 600 |
 | "On this page" | shown | `<html data-toc="off">` |
 | Text font | Atkinson Hyperlegible Next, with Mali for titles | `--font-text` and `--font-display`. One choice: another text font is also the title font. |
 | Diagram font | Atkinson Hyperlegible Next | `--font-diagram` |
 | Code font | JetBrains Mono | `--font-mono` |
 
-With `origin-style.js` on the page, the reader gets one "Style" button with all of these. To set the defaults of a course, put this before the script: `<script>window.OriginDefaults = { accent: 'teal', paper: 'grain', tone: 'white', weight: 'medium' };</script>`. Keys: `theme`, `accent`, `tone`, `paper`, `weight`, `toc`, `text`, `title`, `diagram`, `code`.
+With `origin-style.js` on the page, the reader gets one Style button (an icon) with all of these. Size and weight are sliders. To set the defaults of a course, put this before the script: `<script>window.OriginDefaults = { accent: 'teal', paper: 'grain', tone: 'white', size: 110, weight: 450 };</script>`. Keys: `theme`, `accent`, `tone`, `paper`, `size` (85 to 130), `weight` (300 to 600), `toc`, `text`, `title`, `diagram`, `code`.
 
 Without `origin-style.js`, set the attributes and the CSS variables by hand, and load the fonts yourself.
 
