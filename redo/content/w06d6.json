@@ -7,9 +7,9 @@
   "q": "You turn on hybrid search, reranking and multi-query all at once, and the answers get worse. What can you conclude?",
   "options": [
    "Hybrid search is the cause, because it changed the most",
-   "Reranking always hurts small sets of docs",
-   "The chat model is too small",
-   "Very little, because three changes at once hide which one did it"
+   "Reranking is the cause, because it hurts small sets of docs",
+   "The chat model is too small to use the extra chunks",
+   "Very little, because three changes at once hide the cause"
   ],
   "answer": 3,
   "why": "Change one thing at a time, and measure after each change. Otherwise, you cannot tell which step helped or hurt."
@@ -209,10 +209,10 @@
   {
    "q": "`compare.py` shows the same hit rate for v1 and v2. What is the most useful next step?",
    "options": [
-    "Remove BM25, because it adds nothing",
-    "Raise MIN_SCORE",
-    "Read the misses, and add questions with exact codes and the words of users",
-    "Switch to a bigger chat model"
+    "Remove BM25, because it adds nothing to the hit rate",
+    "Raise MIN_SCORE, so that weak matches stop counting",
+    "Read the misses, and add questions with codes and user wording",
+    "Switch to a bigger chat model, so that v2 can show its strength"
    ],
    "answer": 2,
    "why": "Your question set can miss the cases that hybrid search fixes. So test those cases before you judge."
@@ -221,9 +221,9 @@
    "q": "Why does `ask.py` retrieve 20 chunks only when `RERANK=1`?",
    "options": [
     "Without a reranker, all 20 reach the model and add noise",
-    "The cross-encoder needs exactly 20 inputs",
-    "BM25 cannot return more than 4 chunks",
-    "Gate 1 needs 20 chunks to compute similarity"
+    "The cross-encoder needs exactly 20 inputs per call",
+    "BM25 cannot return more than 4 chunks without it",
+    "Gate 1 needs all 20 chunks to compute a stable similarity score"
    ],
    "answer": 0,
    "why": "A wide pool helps only when something narrows it down before the model sees it."
