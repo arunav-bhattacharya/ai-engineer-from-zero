@@ -60,7 +60,7 @@
   function floorNames(o) {
     var t = o.text || {}, tn = o.tone || {};
     var s = o.inputs ? name(F.inp, t.inp || 'Plan inputs', tn.inp) : name(F.gate, t.gate || 'Runner', tn.gate);
-    s += above(F.find, t.find || 'find', tn.find, 30) + above(F.reqs, t.reqs || 'Payment requests', tn.reqs, 30) +
+    s += above(F.find, t.find || 'find', tn.find, 48) + above(F.reqs, t.reqs || 'Payment requests', tn.reqs, 30) +
       name(F.prop, t.prop || 'propose', tn.prop) + name(F.bal, t.bal || 'balance', tn.bal) + name(F.note, t.note || 'notify', tn.note) +
       name(F.user, t.user || 'User', tn.user);
     return s;
