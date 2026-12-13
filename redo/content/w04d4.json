@@ -309,10 +309,10 @@
   {
    "q": "Your agent has 60 tools and often picks the wrong one. What is the most likely fix?",
    "options": [
-    "Raise max_tokens",
+    "Raise max_tokens, so it can think about each tool",
     "Give it only the tools that fit the current task",
-    "Add \"choose carefully\" to the prompt",
-    "Move to a model with a bigger window"
+    "Add a line that tells it to choose tools carefully",
+    "Move to a model with a bigger context window"
    ],
    "answer": 1,
    "why": "Too many tools confuse the model, and a smaller, relevant tool set improves selection."
@@ -320,10 +320,10 @@
   {
    "q": "You put the date of today and the name of the user at the top of the system prompt, and rebuild it on every call. What do you lose?",
    "options": [
-    "Prompt cache hits, because the start of the prompt changes every time",
-    "Nothing, since the model needs the date",
-    "Tool calls",
-    "Streaming"
+    "Cache hits, because the start of the prompt changes each call",
+    "Nothing, because the model needs the date on every call",
+    "Tool calls, because the tool list must come before any user data",
+    "Streaming, because a changed system prompt cannot stream"
    ],
    "answer": 0,
    "why": "A cache hit needs an identical prefix, so facts that change belong later in the context."
@@ -331,10 +331,10 @@
   {
    "q": "A long support chat must keep the exact refund amount from turn 3 of 80. Which approach is safest?",
    "options": [
-    "Summarize all 80 turns into one paragraph",
-    "Trust the model to remember it",
-    "Switch to a model with a bigger window",
-    "Keep the full history in your database and fetch the exact turn when needed"
+    "Summarize the 80 turns into one paragraph after each reply",
+    "Trust the model to remember it, since it is in the history",
+    "Switch to a model with a bigger window, so no turn is ever cut",
+    "Store every turn, and fetch the exact turn when you need it"
    ],
    "answer": 3,
    "why": "Summaries blur exact early details, so fetch them from the record instead."
