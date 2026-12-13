@@ -6,10 +6,10 @@
  "guess": {
   "q": "Your agent calls three internal REST APIs. You wrap them in an MCP server. What changes?",
   "options": [
-   "The tools become safe, because MCP checks every call",
+   "The tools become safe, because MCP checks every call against a permission list",
    "Any MCP host, such as Claude Code or an IDE, can find and call them with no custom glue code",
-   "The model now talks to your APIs directly, with no app between them",
-   "Your REST APIs are no longer necessary"
+   "The model now calls your REST APIs directly over the network, with no app or host in between them",
+   "Your REST APIs are no longer necessary, because the MCP server replaces them"
   ],
   "answer": 1,
   "why": "MCP is a standard plug between AI apps and tools. It wraps your APIs and keeps them. The spec says that MCP cannot enforce security by itself."
@@ -309,10 +309,10 @@
   {
    "q": "A server offers a `refund_policy` document that Claude Desktop attaches when a user opens a refunds chat. Which MCP feature is it?",
    "options": [
-    "A tool, because the model reads it",
-    "A prompt, because it is text",
+    "A tool, because the model reads it and decides when to use it",
+    "A prompt, because it is text that the user picks",
     "A resource, because the app decides when to attach it",
-    "Elicitation, because it informs the user"
+    "Elicitation, because it informs the user about refunds"
    ],
    "answer": 2,
    "why": "Resources are data that the app chooses to attach. Tools are actions that the model chooses to call."
@@ -321,9 +321,9 @@
    "q": "You run three copies of an HTTP MCP server behind a round-robin load balancer. Under the July 2026 spec, what must each server avoid?",
    "options": [
     "State between calls that only one instance knows about",
-    "Answers to `server/discover`",
-    "A read of `_meta` on each request",
-    "JSON-RPC errors"
+    "Any answer to `server/discover`, since only one copy may answer it",
+    "A read of `_meta` on each request, which slows the balancer",
+    "JSON-RPC errors that one copy cannot recover from"
    ],
    "answer": 0,
    "why": "Any request can reach any instance. State must travel in handles that the model passes as tool arguments, or live in shared storage."
@@ -331,9 +331,9 @@
   {
    "q": "The stdio server of a teammate works in a unit test, but every host shows a parse error. What do you check first?",
    "options": [
-    "The OAuth scopes",
-    "The tool annotations",
-    "The protocol version in the config",
+    "The OAuth scopes that the host asks for",
+    "The tool annotations, such as readOnlyHint",
+    "The protocol version in the config of the host",
     "Whether the server prints anything to stdout"
    ],
    "answer": 3,
