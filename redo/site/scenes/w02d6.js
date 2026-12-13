@@ -88,7 +88,7 @@
       if (at(1)) over += pill(RIGHT[1], 'list prices, October 2026', 'sand', 1);
       if (at(2)) {
         ents += D.Hourglass({ x: SAND.x, y: SAND.y, enter: now(2) });
-        over += P({ x: SAND.x + 30, y: G.under(G.hourglass(SAND.x, SAND.y)), text: 'max effort: about 589 s to start', tone: 'danger' });
+        over += P({ x: SAND.x + 30, y: G.under(G.hourglass(SAND.x, SAND.y)), text: 'max effort: about 332 s to start', tone: 'danger' });
         over += pill(RIGHT[2], 'thinking tokens bill as output', 'violet', 2);
       }
       if (at(3)) over += pill(RIGHT[3], 'pick: Haiku 5.5, if it passes', 'mint', 3);
