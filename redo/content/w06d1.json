@@ -6,8 +6,8 @@
  "guess": {
   "q": "A customer asks your RAG bot \"What does R03 mean?\". The bot uses embeddings only. What is most likely?",
   "options": [
-   "It ranks the R03 chunk first, because embeddings understand codes",
-   "It can rank the R01 or R02 chunk above R03, because those chunks mean almost the same thing",
+   "It ranks the R03 chunk first, because embeddings understand short codes",
+   "It can rank the R01 or R02 chunk first, as their meaning is close",
    "It returns no chunks, because codes are not words",
    "It refuses, because questions with numbers always fail"
   ],
@@ -273,10 +273,10 @@
   {
    "q": "A user asks \"Is MCC 5411 eligible for cash back?\", and one chunk lists MCC codes. Which search most likely ranks that chunk first?",
    "options": [
-    "Vector search, because embeddings learn every code",
-    "Neither, because codes need a fine-tuned model",
-    "BM25, because 5411 is a rare exact token that it matches directly",
-    "Both equally, because the chunk is short"
+    "Vector search, because embeddings learn every number they see",
+    "Neither, because codes need a fine-tuned model to match",
+    "BM25, because 5411 is a rare token that it matches exactly",
+    "Both equally, because the chunk is short and on topic"
    ],
    "answer": 2,
    "why": "BM25 gives rare exact tokens a high weight, and one short code barely changes an embedding."
@@ -285,9 +285,9 @@
    "q": "With k = 60, chunk A is 1st in BM25 and 10th in the vector list. Chunk B is 3rd in both. Which ranks higher after RRF?",
    "options": [
     "Chunk B, because 2/63 is larger than 1/61 + 1/70",
-    "Chunk A, because a first place always wins",
-    "They tie",
-    "You need the raw scores to decide"
+    "Chunk A, because 1/61 + 1/70 is larger than 2/63",
+    "They tie, because RRF ignores the raw scores",
+    "You need the raw scores of both lists before you decide"
    ],
    "answer": 0,
    "why": "A scores 1/61 + 1/70, about 0.0307. B scores 2/63, about 0.0317. So steady agreement wins."
