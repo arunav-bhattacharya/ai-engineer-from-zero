@@ -1,0 +1,122 @@
+{
+ "slug": "w14d9-five",
+ "title": "Design cases: five parts in twenty minutes, then say the numbers",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "An interviewer reads a prompt and starts a timer for twenty minutes.",
+    "Design an assistant that reviews pull requests in the payments repo. A human approves each comment.",
+    "You know the topic well. Which part do most candidates leave out?",
+    "The model name, the drawing, the tests, or the cost? Make your guess."
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "PAIN",
+   "lines": [
+    "Most first designs draw boxes and arrows for fifteen minutes.",
+    "The flow looks fine. Then the timer ends, and nobody said how to test it or what it costs.",
+    "The answer to the question: tests and cost. They show judgment, and a reviewer looks for them first."
+   ]
+  },
+  {
+   "id": "recital",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a pianist who plays five short pieces before a recital.",
+    "Each piece trains one hard passage, and the teacher marks the same five things every time.",
+    "Map it. A piece is a design case, and its length is twenty minutes. The recital is a ten minute talk.",
+    "The picture breaks at one point. A pianist plays fixed notes. You choose your own numbers, so say them before you design."
+   ]
+  },
+  {
+   "id": "parts",
+   "beat": "NAME",
+   "lines": [
+    "So every design gets the same five headings, in the same order.",
+    "Assumptions are the numbers you choose. Flow is the steps in order. Tests show that it works.",
+    "Failures say what breaks and what happens then. Cost is a number per unit, such as dollars per review."
+   ]
+  },
+  {
+   "id": "score",
+   "beat": "SHOW",
+   "lines": [
+    "The checker scores each part zero, one or two.",
+    "A part gets one for the general signal, such as a number or a test.",
+    "It gets two when it also makes the point that this case needs. For code review, that point is a seeded bug in the tests.",
+    "A design passes at seven of ten, with no part at zero."
+   ]
+  },
+  {
+   "id": "weak",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now predict a score. A first attempt says: the assistant reads the code, writes comments, and uses a strong model.",
+    "If it fails, we retry. Two headings, and nothing else.",
+    "The checker gives it two of ten. Assumptions zero, tests zero, cost zero.",
+    "Flow and failures get one each, because they say only general things."
+   ]
+  },
+  {
+   "id": "strong",
+   "beat": "FIX",
+   "lines": [
+    "The strong design starts with numbers: sixty pull requests per day, and a median diff of one hundred eighty lines.",
+    "Linters and tests run first. The model drafts at most five comments, and a reviewer approves each one.",
+    "The test uses twenty old pull requests with a known bug seeded back in. The assistant must find fifteen.",
+    "The cost: about three cents per review, and one dollar eighty per day. Ten of ten."
+   ]
+  },
+  {
+   "id": "zero",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "One more guess. Delete the cost section from that strong design. Does it still pass?",
+    "The score is eight of ten, above seven. But cost is at zero, so the design fails.",
+    "One part at zero fails the whole design."
+   ]
+  },
+  {
+   "id": "split",
+   "beat": "SHOW",
+   "lines": [
+    "The three new cases share one point.",
+    "In the fee check, code compares each claim to the fee table. No row means unresolved, never a guessed fee.",
+    "In the statement workflow, code checks the totals, and the model only writes the summary. An idempotency key stops a second send.",
+    "The model does the part that needs language. Code does the part that needs to be exact. Say that split first."
+   ]
+  },
+  {
+   "id": "credit",
+   "beat": "SHOW",
+   "lines": [
+    "Two cases come from earlier lessons: the incident in Roll back a bad release, and the docs bot in Write the README.",
+    "A design that passed there counts once here. The checker scores it again before it gives the credit.",
+    "With no credit, the practice takes one hundred ten minutes. With both credits, it takes seventy."
+   ]
+  },
+  {
+   "id": "talk",
+   "beat": "SHOW",
+   "lines": [
+    "Last comes the talk, in three timed parts.",
+    "Two minutes for the problem and its numbers, such as one hundred twenty thousand statements per month.",
+    "Five minutes for the flow and the one failure that matters most. Three minutes for tests, cost, and the next step.",
+    "The checker reads the minute marks and fails a talk over ten minutes."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL",
+   "lines": [
+    "So write the numbers first, and keep five minutes for failures and cost.",
+    "Give every design the same five parts, and score each one before you look at the example.",
+    "And in the talk, say the numbers out loud. A design without a number sounds like an opinion."
+   ]
+  }
+ ]
+}
