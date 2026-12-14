@@ -51,6 +51,8 @@ def chunk_markdown(path):
 
 def main():
     chunks = [c for path in sorted(DOCS_DIR.glob("*.md")) for c in chunk_markdown(path)]
+    if not chunks:   # a clean clone has no rag/docs: the docs are written by a script, not stored in git
+        raise SystemExit(f"No docs in {DOCS_DIR}. Run: uv run python -m rag.make_docs && uv run python -m rag.more_docs")
     texts = [DOC_PREFIX + c["text"] for c in chunks]
     vectors = []
     for i in range(0, len(texts), BATCH):

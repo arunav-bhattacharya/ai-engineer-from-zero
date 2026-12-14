@@ -27,7 +27,7 @@ From the main checkout: `RC_REMOTE=1 bash redo/pipeline/rc_check.sh /tmp/afz-rc`
 | iOS full screen video and caption timing by ear (RETROFIT 10.11) | owner, on a phone | DONE (2026-12-14: phone review; its comments fixed) |
 | Content licence for lesson text, audio and video (D7: text CC BY-NC-SA 4.0, media all rights reserved) | owner | DONE (2026-12-14) |
 | Voice-clone terms for public use of the cloned voice | owner | DONE (2026-12-14: owner accepts the terms and the risk) |
-| A live eval run of the capstone on a clean tree (needs a key or Ollama) | owner approved an Ollama run (2026-12-14) | IN PROGRESS |
+| A live eval run of the capstone on a clean tree (needs a key or Ollama) | owner approved an Ollama run (2026-12-14) | OPEN: the first live run (Ollama qwen3.5:4b, 23 tasks x 3, $0) gave pass^3 78%, pass@3 83%, with 3 must-pass misses (stolen-card mis-routed, pay-water-40 wrong date, pay-too-much 1 of 3). The code ran end to end; a release run needs a stronger model (qwen3.5:9b or Haiku). It also found and fixed: no rag/docs on a clean clone, and a screen that only worked with Claude. |
 
 ## Roll back a bad site release
 

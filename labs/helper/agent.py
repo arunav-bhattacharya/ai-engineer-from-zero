@@ -4,6 +4,8 @@ paying needs a person (see helper/main.py). Imported by helper/main.py.
 w13d1: one "chat" span per model call and one "execute_tool" span per tool call.
 Claude Haiku by default (about a tenth of a cent a turn at example prices).
 HELPER_AGENT=ollama runs it free on your Mac with qwen3.5:9b (ollama pull qwen3.5:9b once).
+HELPER_AGENT=openai or google uses the same OpenAI-compatible step with OPENAI_API_KEY or GEMINI_API_KEY;
+set HELPER_MODEL, and add the model's price to helper/budget.py first (the spend cap refuses unpriced models).
 HELPER_OFFLINE=1 (or HELPER_AGENT=fake) plays recorded replies instead: no model, no network, no cost.
 """
 import json
@@ -18,7 +20,15 @@ from helper import spend, trace
 from helper.tools import TOOLS, run_tool
 
 PROVIDER = os.getenv("HELPER_AGENT") or ("fake" if os.getenv("HELPER_OFFLINE") == "1" else "claude")
-MODEL = os.getenv("HELPER_MODEL") or {"claude": "claude-haiku-5-5", "ollama": "qwen3.5:9b", "fake": "recorded"}[PROVIDER]
+MODEL = os.getenv("HELPER_MODEL") or {"claude": "claude-haiku-5-5", "ollama": "qwen3.5:9b", "fake": "recorded"}.get(PROVIDER)
+# OpenAI-compatible providers: (base URL, the variable that holds the key). Ollama is local and needs no key.
+COMPAT = {"ollama": (os.getenv("OLLAMA_URL", "http://localhost:11434") + "/v1", None),
+          "openai": (None, "OPENAI_API_KEY"),
+          "google": ("https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY")}
+if PROVIDER not in ("claude", "fake", *COMPAT):
+    raise SystemExit(f"HELPER_AGENT={PROVIDER}: use claude, ollama, openai, google or fake")
+if not MODEL:
+    raise SystemExit(f"HELPER_AGENT={PROVIDER} needs HELPER_MODEL, a model id from the provider's model list")
 MAX_STEPS = 6                                               # model calls per user message
 RETRIES = 1                                                 # one more try after a dropped call, in its own span
 RETRYABLE = (anthropic.APIConnectionError, anthropic.RateLimitError, anthropic.InternalServerError,
@@ -49,11 +59,24 @@ def claude_step(messages):
     return text, calls, resp.usage.input_tokens, resp.usage.output_tokens
 
 
-def ollama_step(messages):
-    """The same step on the local model, through Ollama's OpenAI-compatible endpoint."""
-    client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama", max_retries=0)
-    resp = client.chat.completions.create(model=MODEL, tools=LOCAL_TOOLS, reasoning_effort="none",
-                                          messages=[{"role": "system", "content": system_prompt()}] + messages)
+def compat_client(provider):
+    """An OpenAI SDK client for Ollama, OpenAI or Gemini. The loop retries, so the SDK does not."""
+    base, key = COMPAT[provider]
+    return OpenAI(base_url=base, api_key=os.environ[key] if key else "ollama", max_retries=0)
+
+
+def compat_step(messages):
+    """The same step through an OpenAI-compatible endpoint. A paid provider goes through the spend cap."""
+    full = [{"role": "system", "content": system_prompt()}] + messages
+    extra = {"reasoning_effort": "none"} if PROVIDER == "ollama" else {}   # qwen3.5 thinks by default; off is faster
+    if PROVIDER == "ollama":
+        resp = compat_client(PROVIDER).chat.completions.create(model=MODEL, tools=LOCAL_TOOLS, messages=full, **extra)
+    else:
+        chars = len(json.dumps(LOCAL_TOOLS)) + len(json.dumps(full, default=str))
+        with spend.paid_call(MODEL, chars, 4096) as bill:
+            resp = compat_client(PROVIDER).chat.completions.create(model=MODEL, tools=LOCAL_TOOLS, messages=full,
+                                                                   max_completion_tokens=4096)
+            bill(resp.usage.prompt_tokens, resp.usage.completion_tokens)
     msg = resp.choices[0].message
     calls = [(c.id, c.function.name, json.loads(c.function.arguments or "{}")) for c in msg.tool_calls or []]
     messages.append({"role": "assistant", "content": msg.content or "",
@@ -107,7 +130,7 @@ def model_call(step, messages, n):
 
 def answer(message, user_id):
     """Same shape as every path: (text, meta). meta lists tools, payment requests and tokens for the trace."""
-    step = {"claude": claude_step, "ollama": ollama_step, "fake": FAKE.step}[PROVIDER]
+    step = {"claude": claude_step, "fake": FAKE.step}.get(PROVIDER, compat_step)
     messages = [{"role": "user", "content": message}]
     meta = {"tools": [], "requests": [], "tokens_in": 0, "tokens_out": 0, "model": MODEL}
     for n in range(1, MAX_STEPS + 1):

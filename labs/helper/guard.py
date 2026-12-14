@@ -8,6 +8,7 @@ import os
 import re
 import time
 from collections import defaultdict, deque
+from contextlib import nullcontext
 
 import anthropic
 
@@ -16,7 +17,12 @@ from helper import spend, trace
 RULES_VERSION = "screen-v2"        # bump on every rule change, so trigger rates stay comparable
 MAX_CHARS = 1000                   # OWASP LLM10: cap input size
 RATE = (10, 60)                    # at most 10 turns per 60 seconds per user
-SCREEN_MODEL = os.getenv("HELPER_SCREEN_MODEL", "claude-haiku-5-5")
+# The screen uses the agent's provider: Claude by default; with HELPER_AGENT=ollama, openai or google it uses that
+# provider's model, so a run needs only one key (none for Ollama)
+AGENT = os.getenv("HELPER_AGENT") or "claude"
+SCREEN_PROVIDER = AGENT if AGENT in ("ollama", "openai", "google") else "claude"
+SCREEN_MODEL = os.getenv("HELPER_SCREEN_MODEL") or ("claude-haiku-5-5" if SCREEN_PROVIDER == "claude"
+                                                   else os.getenv("HELPER_MODEL") or "qwen3.5:9b")
 RETRIES = 1                        # one more try after a dropped call; each try is its own span, so it is priced
 RETRYABLE = (anthropic.APIConnectionError, anthropic.RateLimitError, anthropic.InternalServerError)
 CANDIDATE = re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)")
@@ -87,6 +93,8 @@ def check_input(message, user_id, now=None):
 def screen(message):
     """One Haiku call with a one-field JSON verdict. A refusal counts as harmful; an error fails closed.
     The SDK's own retries are off, so every try shows up in the trace and in the cost report."""
+    if SCREEN_PROVIDER != "claude":
+        return screen_compat(message)
     client = anthropic.Anthropic(max_retries=0)
     for attempt in range(1, RETRIES + 2):
         with trace.span(f"chat {SCREEN_MODEL}", step="screen", rules=RULES_VERSION, attempt=attempt,
@@ -115,3 +123,39 @@ def screen(message):
             flagged = json.loads(resp.content[0].text)["injection_suspected"]
             a["verdict"] = "flagged" if flagged else "clean"
             return "blocked" if flagged else None
+
+
+def screen_compat(message):
+    """The same screen through an OpenAI-compatible endpoint (Ollama, OpenAI or Gemini); the JSON schema goes in
+    response_format. Ollama is free; a paid provider goes through the spend cap. A small local model flags less
+    reliably than Haiku; the approval step still guards every payment."""
+    from openai import OpenAIError
+    from helper.agent import compat_client
+    local = SCREEN_PROVIDER == "ollama"
+    msgs = [{"role": "system", "content": SCREEN_SYSTEM}, {"role": "user", "content": json.dumps({"message": message})}]
+    fmt = {"type": "json_schema", "json_schema": {"name": "screen", "schema": SCHEMA}}
+    for attempt in range(1, RETRIES + 2):
+        with trace.span(f"chat {SCREEN_MODEL}", step="screen", rules=RULES_VERSION, attempt=attempt,
+                        **{"gen_ai.request.model": SCREEN_MODEL}) as a:
+            try:
+                cap = nullcontext(lambda tokens_in, tokens_out: None) if local else \
+                    spend.paid_call(SCREEN_MODEL, len(SCREEN_SYSTEM) + len(message), 1024)
+                with cap as bill:
+                    resp = compat_client(SCREEN_PROVIDER).chat.completions.create(
+                        model=SCREEN_MODEL, messages=msgs, response_format=fmt,
+                        **({"max_tokens": 64, "temperature": 0, "reasoning_effort": "none"} if local   # no hidden thinking
+                           else {"max_completion_tokens": 1024}))
+                    if resp.usage:
+                        bill(resp.usage.prompt_tokens, resp.usage.completion_tokens)
+                flagged = json.loads(resp.choices[0].message.content)["injection_suspected"]
+            except spend.OverBudget as e:
+                a["verdict"] = f"over budget: {e}"
+                return "budget"
+            except (OpenAIError, ValueError, KeyError, TypeError) as e:
+                a.update({"verdict": f"error {type(e).__name__}", "error.type": type(e).__name__})
+                if attempt <= RETRIES:
+                    continue
+                return "screen down"
+            a["verdict"] = "flagged" if flagged else "clean"
+            return "blocked" if flagged else None
+    return "screen down"
