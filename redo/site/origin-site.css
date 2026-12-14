@@ -185,15 +185,27 @@ html[data-toc="off"] { --measure: calc(700px * min(1, var(--fs))); }
 /* Text size: the site's 100% is the skill's 90% (owner). origin-style.js multiplies every chosen size by the same 0.9 (TEXT_BASE). */
 :root { --fs: .9; }
 
-/* "from zero" in "AI Engineer, from zero" (owner): the words keep the title's own font; only the highlight is a signature,
-   one light pen swash under them (a mask, so it takes the Style menu's accent). Top bar, landing title and footers. */
-.o-brand i, .hero h1 mark, .afz-zero { position: relative; display: inline-block; white-space: nowrap; background: none;
-  font-style: normal; font-weight: inherit; color: var(--ink); padding: 0 .06em .08em; }
-.o-brand i::after, .hero h1 mark::after, .afz-zero::after { content: ""; position: absolute; left: -.02em; right: -.1em; bottom: -.2em;
-  height: .34em; background: color-mix(in srgb, var(--accent) 55%, var(--paper)); pointer-events: none;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 26 5, 64 4, 116 6 C 84 8, 44 10, 18 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 26 5, 64 4, 116 6 C 84 8, 44 10, 18 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
-html[data-theme="dark"] .o-brand i::after, html[data-theme="dark"] .hero h1 mark::after, html[data-theme="dark"] .afz-zero::after { background: color-mix(in srgb, var(--accent) 60%, var(--paper)); }
+/* "from zero" in "AI Engineer, from zero" (owner): the words keep the title's own font; the highlight is a crayon scribble,
+   two loose zigzag passes behind the words, a little tilted and wider than them, like a child colouring in. It is a mask,
+   so it takes the Style menu's accent. Top bar, landing title and footers. */
+.o-brand i, .hero h1 mark, .afz-zero { position: relative; display: inline-block; white-space: nowrap; background: none; isolation: isolate;
+  font-style: normal; font-weight: inherit; color: var(--ink); padding: 0 .08em; }
+.o-brand i::after, .hero h1 mark::after, .afz-zero::after { content: ""; position: absolute; z-index: -1; left: -.16em; right: -.24em; top: .04em; bottom: -.03em; height: auto;
+  background: color-mix(in srgb, var(--accent) 58%, var(--paper)); transform: rotate(-2.5deg); pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M1.6 5.8 L10.3 35.1 L20.5 7.3 L30.0 30.9 L38.7 3.8 L46.4 31.0 L58.3 6.5 L64.9 31.4 L76.8 7.9 L83.6 34.5 L91.2 10.3 L101.2 36.5 L109.5 4.5 L121.3 32.7 L129.3 4.8 L137.5 35.0 L145.3 7.3 L154.8 30.9 L164.7 8.3 L174.3 32.7 L182.2 6.7 L192.8 36.1' fill='none' stroke='black' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M195.3 9.0 L181.5 31.2 L164.2 12.8 L148.5 34.8 L136.0 10.3 L120.0 28.2 L105.7 7.3 L90.3 33.1 L74.3 14.0 L60.4 32.6 L44.8 11.6 L31.8 33.7 L15.7 10.8' fill='none' stroke='black' stroke-opacity='.7' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M1.6 5.8 L10.3 35.1 L20.5 7.3 L30.0 30.9 L38.7 3.8 L46.4 31.0 L58.3 6.5 L64.9 31.4 L76.8 7.9 L83.6 34.5 L91.2 10.3 L101.2 36.5 L109.5 4.5 L121.3 32.7 L129.3 4.8 L137.5 35.0 L145.3 7.3 L154.8 30.9 L164.7 8.3 L174.3 32.7 L182.2 6.7 L192.8 36.1' fill='none' stroke='black' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M195.3 9.0 L181.5 31.2 L164.2 12.8 L148.5 34.8 L136.0 10.3 L120.0 28.2 L105.7 7.3 L90.3 33.1 L74.3 14.0 L60.4 32.6 L44.8 11.6 L31.8 33.7 L15.7 10.8' fill='none' stroke='black' stroke-opacity='.7' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+html[data-theme="dark"] .o-brand i::after, html[data-theme="dark"] .hero h1 mark::after, html[data-theme="dark"] .afz-zero::after { background: color-mix(in srgb, var(--accent) 45%, var(--paper)); }
+
+/* The font lists in the Style card (owner): a calm blue of their own, so they stand apart from the other controls. */
+.o-pick { --pick: color-mix(in srgb, #3f6fc4 9%, var(--paper)); --pick-hi: color-mix(in srgb, #3f6fc4 17%, var(--paper)); --pick-ink: #2f5aa8; }
+html[data-theme="dark"] .o-pick { --pick: color-mix(in srgb, #6f9be8 14%, var(--paper)); --pick-hi: color-mix(in srgb, #6f9be8 26%, var(--paper)); --pick-ink: #9dbcf2; }
+.o-pick__btn { background: var(--pick); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pick-ink) 28%, transparent); }
+.o-pick__btn i { color: var(--pick-ink); }
+.o-pick__box { background: var(--pick); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pick-ink) 28%, transparent); }
+.o-pick__box input { border-bottom-color: color-mix(in srgb, var(--pick-ink) 22%, transparent); }
+.o-pick__box input:focus { box-shadow: inset 0 -2px 0 var(--pick-ink); }
+.o-pick__box li:hover, .o-pick__box li.is-active { background: var(--pick-hi); }
+.o-pick__box li[aria-selected="true"]::before { border-color: var(--pick-ink); }
 
 /* Code theme (Style card, owner fix): the site's code blocks are .code and pre.cx, not Origin's .o-code, so data-code needs its own rules.
    The token map is declared again on each block: --ij-* set on :root resolve once there and would not follow a block's own --c-* values. */
