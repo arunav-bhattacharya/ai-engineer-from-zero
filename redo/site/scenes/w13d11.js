@@ -3,7 +3,7 @@
    - The left pair: your repo (docs, top) and the project picker (form, bottom). Both feed the manifest (form) on the
      left vertex: the repo gives files, the picker gives the chosen projects.
    - The manifest sends only the listed files on V to the clean folder (container), the folder runs the five checks
-     (form) on U, and a pass reaches the reviewer (person) on U in the lower right.
+     (form; four rows, the last one is docs and keys) on U, and a pass reaches the reviewer (person) on U in the lower right.
    - A first draft (receipt, bottom middle) goes on V straight to the checks in the last step. A key (top right) marks
      the secrets check.
    Each step is a run of beats (content/w13d11.tour.json): scene(step, beat) draws the moment a beat is spoken. */
@@ -45,10 +45,11 @@
       cr: D.Connect(O.checks, O.rev, { id: 'cr', variant: v('cr') }),
       dc: D.Connect(O.draft, O.checks, { id: 'dc', variant: v('dc') })
     };
+    if (s !== 4) delete L.dc;   // the draft exists only in the last step
     var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
     var draftMode = s === 4;
     var ok = s === 3 && at(3);
-    var checkRows = ['deps', 'results', 'tests', 'docs', 'secrets'].map(function (n, i) {
+    var checkRows = ['deps', 'results', 'tests', 'docs, keys'].map(function (n, i) {
       var mark = null;
       if (draftMode && at(1)) mark = i === 0 || (at(2) && true) || at(3) ? 'bad' : null;
       else if (s === 2 && at(2)) mark = i === 2 ? 'bad' : 'ok';
