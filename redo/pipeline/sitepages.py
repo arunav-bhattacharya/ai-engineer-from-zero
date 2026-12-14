@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the site pages that are not lessons: web/about/index.html (/about/), web/corrections/index.html (/corrections/),
+"""Build the site pages that are not lessons:
 web/route/index.html (/route/, the short route for experienced backend engineers, task 5.10),
 web/glossary/index.html (/glossary/, every term of the lesson records in A to Z order)
 and web/404.html (the worker answers every missing address with it and the status 404; wrangler.jsonc not_found_handling).
@@ -49,11 +49,6 @@ CSS = """
 .sp a { color: var(--link, var(--ink)); }
 .sp .lead { font-size: calc(20px * var(--tz, 1)); color: var(--ink); }
 .sp .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 6px; }
-.fix { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 12px; }
-.fix li { margin: 0; padding: 14px 16px; }
-.fix b { display: block; font-size: calc(15px * var(--tz, 1)); color: var(--ink); margin-bottom: 4px; line-height: 1.5; }
-.fix b a { color: inherit; }
-.fix p { margin: 0; font-size: calc(17px * var(--tz, 1)); }
 .rt-block { padding: 18px 20px; margin: 22px 0; }
 .rt-block h2 { margin-top: 4px; }
 .rt-block h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
@@ -82,8 +77,8 @@ CSS = """
 """
 
 def footer():
-    return (f'<footer class="sp-foot"><a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/about/">About</a> · '
-            f'<a href="/corrections/">Corrections</a> · <a href="/route/">Short route</a> · <a href="/glossary/">Glossary</a> · <a href="{D["ask"]}">Ask a question</a> · Facts checked: {esc(D["facts_checked"])}</footer>')
+    return (f'<footer class="sp-foot"><a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/#about">About</a> · '
+            f'<a href="/route/">Short route</a> · <a href="/glossary/">Glossary</a> · <a href="{D["ask"]}">Ask a question</a> · Facts checked: {esc(D["facts_checked"])}</footer>')
 
 def shell(title, body, desc, extra_js=""):
     return f"""<!doctype html>
@@ -126,55 +121,6 @@ def shell(title, body, desc, extra_js=""):
 </body>
 </html>
 """
-
-about = f"""<span class="ido-eyebrow">About</span>
-<h1>About this course</h1>
-<p class="lead">AI Engineer, from zero is a free course for backend engineers. It teaches the AI part of the job: how models work, how to call them from code, how to give them your data, how to test them and how to ship them.</p>
-<p>You do not need an account. Every lesson, tour, audio track and video is open to all.</p>
-
-<h2>How a lesson is made</h2>
-<ul>
-<li>Every lesson has the same five parts. The landing page shows them under <a href="/#how">How a lesson works</a>.</li>
-<li>The voice in the tours, the Listen tracks and the videos is a synthetic voice.</li>
-<li>The code for the labs is in a <a href="{D["repo"]}">public repository</a>.</li>
-</ul>
-
-<h2>Your progress stays in your browser</h2>
-<p>The site does not keep any data about you. When you mark a lesson as done, watch a video, listen to a track, highlight text or change the style, this browser keeps the record in its local storage. No server gets it.</p>
-<ul>
-<li>Your progress shows only in the browser where you made it. Another browser or device starts from zero.</li>
-<li>If you clear the site data in your browser, your progress and highlights are deleted.</li>
-<li>The pages load their fonts from Google Fonts, so your browser asks Google for the font files.</li>
-</ul>
-
-<h2>Questions and problems</h2>
-<ul>
-<li><a href="{D["ask"]}">Ask a question</a> in the course discussions, so other learners can find the answer too.</li>
-<li><a href="{D["report"]}">Report a problem</a>: a step that does not work, a wrong fact or a broken link. The end of each lesson has a link that fills in the lesson for you.</li>
-<li>Do not paste API keys, passwords or personal data in a question or a report.</li>
-</ul>
-
-<h2>Corrections</h2>
-<p>When a lesson had a wrong fact or an old example, the fix is listed in the <a href="/corrections/">corrections log</a>. Each lesson shows at its end the month when its facts were last checked. Facts about products and prices change, so check the provider's own page before you depend on a number.</p>
-
-<h2>Licence</h2>
-<p>The code in the <a href="{D["repo"]}">course labs</a> and in the lessons uses the MIT licence.</p>
-<p>The lesson text uses <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: you can share and adapt it for non-commercial use, if you name this course, link to it, and share your version under the same licence.</p>
-<p>The audio, the videos and the diagrams are not open for reuse: all rights are reserved.</p>
-"""
-
-def fix_item(e):
-    return (f'<li class="ido-card"><b>{" · ".join(lesson_link(l) for l in e["lids"])}</b><p>{esc(e["what"])}</p></li>')
-
-corrections = f"""<span class="ido-eyebrow">Corrections</span>
-<h1>Corrections log</h1>
-<p class="lead">This page lists the lessons that had a wrong fact, an old example or code that did not match the lab, and what changed. The newest fixes are at the top.</p>
-<p>If you find a problem, <a href="{D["report"]}">report it</a>. Small fixes of wording and layout are not listed.</p>
-<ul class="fix">
-{chr(10).join(fix_item(e) for e in D["corrections"])}
-</ul>
-"""
-
 
 def inline(t):
     """Escape, then `code` and lesson ids (w01d1, pyd3) become <code> and lesson links."""
@@ -295,9 +241,7 @@ NF_JS = ("<script>(function(){var p=location.pathname,c=document.getElementById(
          "var r=document.getElementById('nfReport');if(r)r.href=r.href+'&title='+encodeURIComponent('Broken link: '+p)"
          "+'&lesson='+encodeURIComponent(location.href)+(document.referrer?encodeURIComponent(' (from '+document.referrer+')'):'');})();</script>")
 
-for path, page in ((OUT / "about/index.html", shell("About", about, "What the course is, how your progress stays in your browser, and where to ask a question or report a problem.")),
-                   (OUT / "corrections/index.html", shell("Corrections", corrections, "The lessons that had a wrong fact or an old example, and what changed.")),
-                   (OUT / "route/index.html", shell("Short route", route, f"{len(_route_lids)} core lessons in six blocks for experienced backend engineers, with a Python check.", PY_JS)),
+for path, page in ((OUT / "route/index.html", shell("Short route", route, f"{len(_route_lids)} core lessons in six blocks for experienced backend engineers, with a Python check.", PY_JS)),
                    (OUT / "glossary/index.html", shell("Glossary", glossary, f"{len(GL)} terms from the lessons, each with its meaning and the lesson that explains it.", GL_JS)),
                    (OUT / "404.html", shell("Page not found", notfound, "This page does not exist.", NF_JS))):
     path.parent.mkdir(parents=True, exist_ok=True)

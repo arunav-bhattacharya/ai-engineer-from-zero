@@ -314,6 +314,7 @@ Wave 1, quick (no voice, no render):
    - Both models fail `pay-water-40` in 0 of 3 runs. This is the first thing to fix in item 6.
    - The result files are on Mac 2 in `~/afz-mirror/wave1/eval/labs/evals/helper_results/`.
 6a. Done (live f010c9c6c, f000670f3): the site pages (About, Corrections, Short route, Glossary) have the Origin text size: 18 px, and 17 px on a phone. The glossary title is "Every term in the course". The Python check on the short route no longer makes a phone page too wide.
+6b. Done (owner's request): the /corrections/ page and the /about/ page are gone. The site is new and has no learners yet, so a log of fixes has no reader. The About text is a section of the home page (/#about). The footers link to it. `corrections` is no longer in redo/site/sitepages.json. A later fix to a lesson changes the lesson and is not listed anywhere.
 
 Wave 2, release proof:
 6. Open: capstone gate. Run 4 (qwen3.5:9b) left `pay-water-40` and `card-in-message` as must-pass misses, and `max-payment` as a retrieval miss. Move each decision from the prompt into a code check. Done when two models lose no must-pass case in three runs of 23 tasks. Mac 1 edits and tests; Mac 2 runs the eval matrix.

@@ -401,7 +401,7 @@ def lnav_end(lid, built):
 
 # The end of the lesson (decisions D4, D6): when its facts were last checked (month and year only, never in the lesson text),
 # a link to the problem form on the public labs repository with this lesson filled in, and the question forum. Under the
-# page: About and the corrections log. The words and links come from redo/site/sitepages.json (also used by sitepages.py).
+# page: the glossary, and About on the home page. The words and links come from redo/site/sitepages.json (also used by sitepages.py).
 SP = json.load(open(SITE / "sitepages.json"))
 def end_meta(lid):
     from urllib.parse import quote
@@ -409,7 +409,7 @@ def end_meta(lid):
     rep = SP["report"] + "&title=" + quote(name) + "&lesson=" + quote(f"{name} ({SP['site']}/lessons/{lid}/)")
     return (f'<p class="endcard__meta">Facts checked: {esc(SP["lessons_checked"].get(lid, SP["facts_checked"]))}'
             f' · <a href="{esc(rep)}" rel="noopener">Report a problem</a> · <a href="{esc(SP["ask"])}" rel="noopener">Ask a question</a></p>')
-LFOOT = ('<footer class="lfoot"><a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="/glossary/">Glossary</a> · '
+LFOOT = ('<footer class="lfoot"><a href="/#about">About</a> · <a href="/glossary/">Glossary</a> · '
          '<a href="/">AI Engineer, <span class="afz-zero">from zero</span></a></footer>')
 
 ex = (SITE.parent.parent / "redo/site/shell.html").read_text()
