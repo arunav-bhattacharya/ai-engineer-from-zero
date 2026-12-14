@@ -1281,6 +1281,19 @@ html[data-code="dark"] :is(.code, pre.cx) {
 }
 html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
 
+/* Page to page: the browser cross-fades from one page to the next (Chrome, Edge, Safari 18.2+). The top bar and the two side
+   panels switch in one frame, so only the lesson column fades: out in 80 ms, in over 120 ms. Reduced motion: no fade. */
+@view-transition { navigation: auto; }
+#top { view-transition-name: afz-top; } #nav { view-transition-name: afz-nav; } #toc { view-transition-name: afz-toc; }
+::view-transition-group(afz-top), ::view-transition-group(afz-nav), ::view-transition-group(afz-toc),
+::view-transition-new(afz-top), ::view-transition-new(afz-nav), ::view-transition-new(afz-toc) { animation: none; }
+::view-transition-old(afz-top), ::view-transition-old(afz-nav), ::view-transition-old(afz-toc) { display: none; }
+::view-transition-old(root) { animation: afz-vt-out .08s ease-out both; }
+::view-transition-new(root) { animation: afz-vt-in .12s ease-in .04s both; }
+@keyframes afz-vt-out { to { opacity: 0; } }
+@keyframes afz-vt-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
 
 .sp { max-width: 44rem; margin: 0 auto; padding: 40px 22px 64px; }
 .sp h1 { font-size: 34px; line-height: 1.2; margin: 6px 0 14px; letter-spacing: -.3px; }
@@ -3889,6 +3902,8 @@ window.OriginSprites = {"disc":"<path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fi
    Open: the search button (#srchBtn), "/" or Ctrl/Cmd+K. Each word of the query must start a word in the part.
    A result links to /redo/LID/?q=QUERY&at=ANCHOR#ANCHOR; on arrival this file opens a folded part, scrolls to it and marks the words. */
 (function () {
+  // the lessons answer at /lessons/ on the site; a local check server shows them at /redo/, the build's folder
+  var PFX = /^\/redo\//.test(location.pathname) ? '/redo/' : '/lessons/';
   var CSS = [
     '.srch-btn{width:36px;height:32px;display:grid;place-items:center;padding:0;border:1.2px solid var(--ink-2);border-radius:8px;background:var(--next-tile);box-shadow:var(--shadow-ghost);color:var(--ink);cursor:pointer}',
     '.srch-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
@@ -3952,7 +3967,7 @@ window.OriginSprites = {"disc":"<path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fi
     if (idx) return Promise.resolve(idx);
     if (loading) return loading;
     var get = function (u) { return fetch(u, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); };
-    loading = get('/redo/search.json').then(function (rows) {
+    loading = get(PFX + 'search.json').then(function (rows) {
       rows.forEach(function (L, i) {
         L.o = i; L.n = norm(L.id + ' ' + (L.num ? 'lesson ' + L.num + ' ' : '') + L.t);
         L.p.forEach(function (p) { p.nh = norm(p.h); p.n = norm(p.h + ' ' + p.x); });
@@ -4007,7 +4022,7 @@ window.OriginSprites = {"disc":"<path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fi
     if (!res.length) { list.innerHTML = '<div class="srch__empty">No lesson mentions <b>' + esc(q) + '</b>. Try fewer words, or the start of a word.</div>'; return; }
     var qs = '?q=' + encodeURIComponent(q.trim()), h = [];
     res.slice(0, MAX_LES).forEach(function (r) {
-      var L = r.L, base = '/redo/' + L.id + '/';
+      var L = r.L, base = PFX + L.id + '/';
       h.push('<a class="srch__les" role="option" href="' + base + '">' + (L.num ? '<code>' + esc(L.num) + '</code>' : '') + '<b>' + marked(L.t, ts) + '</b><small>' + esc(L.w) +
         (r.hits.length ? ' · ' + r.hits.length + (r.hits.length === 1 ? ' part' : ' parts') : '') + '</small></a>');
       r.hits.slice(0, MAX_HITS).forEach(function (x) {

@@ -1281,6 +1281,19 @@ html[data-code="dark"] :is(.code, pre.cx) {
 }
 html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
 
+/* Page to page: the browser cross-fades from one page to the next (Chrome, Edge, Safari 18.2+). The top bar and the two side
+   panels switch in one frame, so only the lesson column fades: out in 80 ms, in over 120 ms. Reduced motion: no fade. */
+@view-transition { navigation: auto; }
+#top { view-transition-name: afz-top; } #nav { view-transition-name: afz-nav; } #toc { view-transition-name: afz-toc; }
+::view-transition-group(afz-top), ::view-transition-group(afz-nav), ::view-transition-group(afz-toc),
+::view-transition-new(afz-top), ::view-transition-new(afz-nav), ::view-transition-new(afz-toc) { animation: none; }
+::view-transition-old(afz-top), ::view-transition-old(afz-nav), ::view-transition-old(afz-toc) { display: none; }
+::view-transition-old(root) { animation: afz-vt-out .08s ease-out both; }
+::view-transition-new(root) { animation: afz-vt-in .12s ease-in .04s both; }
+@keyframes afz-vt-out { to { opacity: 0; } }
+@keyframes afz-vt-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
 
 .sp { max-width: 44rem; margin: 0 auto; padding: 40px 22px 64px; }
 .sp h1 { font-size: 34px; line-height: 1.2; margin: 6px 0 14px; letter-spacing: -.3px; }
@@ -3853,14 +3866,14 @@ window.OriginSprites = {"disc":"<path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fi
 <p class="lead">This page lists the lessons that had a wrong fact, an old example or code that did not match the lab, and what changed. The newest fixes are at the top.</p>
 <p>If you find a problem, <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs/issues/new?template=lesson.yml">report it</a>. Small fixes of wording and layout are not listed.</p>
 <ul class="fix">
-<li class="ido-card"><b><a href="/redo/w11d1/">Lesson 93: Open vs closed models</a></b><p>The open and closed model scores now come from version 5 of the Artificial Analysis index. The old forecast about open weights is gone, because the weights are out. A new line tells you to compare scores only inside one version of an index.</p></li>
-<li class="ido-card"><b><a href="/redo/w11d7/">Lesson 103: Review</a></b><p>The memory example now has a model with a hybrid cache (Gemma 3 4B) next to the dense Llama 3.1 8B example. The lesson now shows how a checkpoint is different from a heartbeat, and which steps run again after a crash.</p></li>
-<li class="ido-card"><b><a href="/redo/w03d1/">Lesson 21: Setup and first API call</a> · <a href="/redo/w02d2/">Lesson 13: Next-token prediction and temperature</a> · <a href="/redo/w14d4/">Lesson 123: Concept drill</a></b><p>The current Claude API rejects temperature, top_p and top_k, and no other setting replaces them. Tone goes in the prompt. Effort is a separate setting: it controls how hard the model works. Some recaps, quiz answers and flash cards said that effort replaces temperature. They are correct now.</p></li>
-<li class="ido-card"><b><a href="/redo/w01d2/">Lesson 4: How an LLM writes text</a> · <a href="/redo/w04d1/">Lesson 28: Anatomy of a good prompt</a> · <a href="/redo/w04d3/">Lesson 30: Reasoning and chain of thought</a> · <a href="/redo/w06d8/">Lesson 50: Frameworks: LangChain and LlamaIndex</a> · <a href="/redo/w08d1/">Lesson 61: Tool calling</a></b><p>The current OpenAI model pages document reasoning effort, and not temperature. The lessons now say this, and statements that no current OpenAI page supports are removed.</p></li>
-<li class="ido-card"><b><a href="/redo/w00/">Lesson 2: The whole map, in one sitting</a> · <a href="/redo/w03d6/">Lesson 26: Cost, latency, caching</a> · <a href="/redo/w10d5/">Lesson 87: Cost control and model routing</a></b><p>Model names and prices now use only the models that OpenAI lists today. The list prices did not change.</p></li>
-<li class="ido-card"><b><a href="/redo/w07d3/">Lesson 56: Building a test set</a> · <a href="/redo/w10d9/">Lesson 90: CI/CD: eval gates and deploy</a></b><p>Two eval runs are compared only when they use the same case set, runner and number of trials. A must-pass case that starts to fail blocks a release, even when other cases get better. The sample output comes from real runs of the lab code.</p></li>
-<li class="ido-card"><b><a href="/redo/w07d4/">Lesson 57: Code checks</a> · <a href="/redo/w07d7/">Lesson 60: Build: eval suite for your bot</a></b><p>The code listings now match the lab. Money amounts are compared in cents, an incomplete eval run saves no file, and the scorecard compares only runs of the same set. One exercise said that a test fails without the guards. That test passes, so the exercise now shows the real check.</p></li>
-<li class="ido-card"><b><a href="/redo/w12d7/">Lesson 110: Checkpoint</a> · <a href="/redo/w13d4/">Lesson 116: Write the README</a> · <a href="/redo/w13d7/">Lesson 119: Ship it</a></b><p>The checkpoint and release scripts now match the lab code. The sample results come from real runs on the main branch, where the 22 money-rule tests pass.</p></li>
+<li class="ido-card"><b><a href="/lessons/w11d1/">Lesson 93: Open vs closed models</a></b><p>The open and closed model scores now come from version 5 of the Artificial Analysis index. The old forecast about open weights is gone, because the weights are out. A new line tells you to compare scores only inside one version of an index.</p></li>
+<li class="ido-card"><b><a href="/lessons/w11d7/">Lesson 103: Review</a></b><p>The memory example now has a model with a hybrid cache (Gemma 3 4B) next to the dense Llama 3.1 8B example. The lesson now shows how a checkpoint is different from a heartbeat, and which steps run again after a crash.</p></li>
+<li class="ido-card"><b><a href="/lessons/w03d1/">Lesson 21: Setup and first API call</a> · <a href="/lessons/w02d2/">Lesson 13: Next-token prediction and temperature</a> · <a href="/lessons/w14d4/">Lesson 123: Concept drill</a></b><p>The current Claude API rejects temperature, top_p and top_k, and no other setting replaces them. Tone goes in the prompt. Effort is a separate setting: it controls how hard the model works. Some recaps, quiz answers and flash cards said that effort replaces temperature. They are correct now.</p></li>
+<li class="ido-card"><b><a href="/lessons/w01d2/">Lesson 4: How an LLM writes text</a> · <a href="/lessons/w04d1/">Lesson 28: Anatomy of a good prompt</a> · <a href="/lessons/w04d3/">Lesson 30: Reasoning and chain of thought</a> · <a href="/lessons/w06d8/">Lesson 50: Frameworks: LangChain and LlamaIndex</a> · <a href="/lessons/w08d1/">Lesson 61: Tool calling</a></b><p>The current OpenAI model pages document reasoning effort, and not temperature. The lessons now say this, and statements that no current OpenAI page supports are removed.</p></li>
+<li class="ido-card"><b><a href="/lessons/w00/">Lesson 2: The whole map, in one sitting</a> · <a href="/lessons/w03d6/">Lesson 26: Cost, latency, caching</a> · <a href="/lessons/w10d5/">Lesson 87: Cost control and model routing</a></b><p>Model names and prices now use only the models that OpenAI lists today. The list prices did not change.</p></li>
+<li class="ido-card"><b><a href="/lessons/w07d3/">Lesson 56: Building a test set</a> · <a href="/lessons/w10d9/">Lesson 90: CI/CD: eval gates and deploy</a></b><p>Two eval runs are compared only when they use the same case set, runner and number of trials. A must-pass case that starts to fail blocks a release, even when other cases get better. The sample output comes from real runs of the lab code.</p></li>
+<li class="ido-card"><b><a href="/lessons/w07d4/">Lesson 57: Code checks</a> · <a href="/lessons/w07d7/">Lesson 60: Build: eval suite for your bot</a></b><p>The code listings now match the lab. Money amounts are compared in cents, an incomplete eval run saves no file, and the scorecard compares only runs of the same set. One exercise said that a test fails without the guards. That test passes, so the exercise now shows the real check.</p></li>
+<li class="ido-card"><b><a href="/lessons/w12d7/">Lesson 110: Checkpoint</a> · <a href="/lessons/w13d4/">Lesson 116: Write the README</a> · <a href="/lessons/w13d7/">Lesson 119: Ship it</a></b><p>The checkpoint and release scripts now match the lab code. The sample results come from real runs on the main branch, where the 22 money-rule tests pass.</p></li>
 </ul>
 
 </main>
@@ -3871,6 +3884,8 @@ window.OriginSprites = {"disc":"<path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fi
    Open: the search button (#srchBtn), "/" or Ctrl/Cmd+K. Each word of the query must start a word in the part.
    A result links to /redo/LID/?q=QUERY&at=ANCHOR#ANCHOR; on arrival this file opens a folded part, scrolls to it and marks the words. */
 (function () {
+  // the lessons answer at /lessons/ on the site; a local check server shows them at /redo/, the build's folder
+  var PFX = /^\/redo\//.test(location.pathname) ? '/redo/' : '/lessons/';
   var CSS = [
     '.srch-btn{width:36px;height:32px;display:grid;place-items:center;padding:0;border:1.2px solid var(--ink-2);border-radius:8px;background:var(--next-tile);box-shadow:var(--shadow-ghost);color:var(--ink);cursor:pointer}',
     '.srch-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
@@ -3934,7 +3949,7 @@ window.OriginSprites = {"disc":"<path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fi
     if (idx) return Promise.resolve(idx);
     if (loading) return loading;
     var get = function (u) { return fetch(u, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); };
-    loading = get('/redo/search.json').then(function (rows) {
+    loading = get(PFX + 'search.json').then(function (rows) {
       rows.forEach(function (L, i) {
         L.o = i; L.n = norm(L.id + ' ' + (L.num ? 'lesson ' + L.num + ' ' : '') + L.t);
         L.p.forEach(function (p) { p.nh = norm(p.h); p.n = norm(p.h + ' ' + p.x); });
@@ -3989,7 +4004,7 @@ window.OriginSprites = {"disc":"<path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fi
     if (!res.length) { list.innerHTML = '<div class="srch__empty">No lesson mentions <b>' + esc(q) + '</b>. Try fewer words, or the start of a word.</div>'; return; }
     var qs = '?q=' + encodeURIComponent(q.trim()), h = [];
     res.slice(0, MAX_LES).forEach(function (r) {
-      var L = r.L, base = '/redo/' + L.id + '/';
+      var L = r.L, base = PFX + L.id + '/';
       h.push('<a class="srch__les" role="option" href="' + base + '">' + (L.num ? '<code>' + esc(L.num) + '</code>' : '') + '<b>' + marked(L.t, ts) + '</b><small>' + esc(L.w) +
         (r.hits.length ? ' · ' + r.hits.length + (r.hits.length === 1 ? ' part' : ' parts') : '') + '</small></a>');
       r.hits.slice(0, MAX_HITS).forEach(function (x) {

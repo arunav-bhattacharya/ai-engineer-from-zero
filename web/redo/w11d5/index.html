@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- No half-built first paint: the browser waits to show the page until the end marker, after the scripts that build it.
+     Next and previous, and a hovered lesson link, are built ahead in the background, so a click shows a finished page. -->
+<link rel="expect" href="#afz-ready" blocking="render">
+<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.lnav__btn, .pager a"},"eagerness":"moderate"},{"where":{"selector_matches":"#nav a[href]"},"eagerness":"conservative"}]}</script>
 <title>Build: small fine-tune · AI Engineer, from zero</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-12 -12 24 24%22%3E%3Cpath d=%22M0 0V-10M0 0 8.7 5M0 0-8.7 5%22 stroke=%22%2317233F%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Ccircle r=%224.2%22 fill=%22%23F5B400%22 stroke=%22%2317233F%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -809,6 +813,25 @@ a.lnav__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
 .vidcard__txb { max-height: 22em; overflow: auto; margin-top: var(--s2); padding-right: 6px; }
 .vidcard__txb p { margin: 0 0 .7em; font-size: calc(13.6px * var(--text-scale)); line-height: 1.65; color: var(--ink-2); }
 
+/* The video playlist page (/videos/, videospage.py): the playlist is the middle column's content, open, with no backdrop.
+   The right column (On this page) has nothing to list here, so the player takes its width. */
+html[data-page="videos"] .layout { --tocw: 0px; column-gap: 28px; }
+html[data-page="videos"] .rail--toc, html[data-page="videos"] .main > :not(.theater):not(.vp-head):not(.lfoot) { display: none; }
+.vp-head { margin: 0 0 14px; }
+.vp-head h1 { margin: 0; }
+.vp-head p { margin: 4px 0 0; color: var(--muted); }
+.theater.is-page { position: static; inset: auto; z-index: auto; display: block; padding: 0; background: none; backdrop-filter: none; }
+.theater.is-page .theater__box:not(.is-fs) { width: 100%; max-height: none; height: calc(100vh - var(--hdr, 54px) - 150px); min-height: 420px; grid-template-rows: minmax(0, 1fr); box-shadow: none; }
+.theater.is-page .theater__box:not(.is-fs) .ido-pl { max-height: none; }
+.theater.is-page .theater__main { overflow: auto; scrollbar-width: thin; }
+.theater.is-page #thClose { display: none; }
+html[data-page="videos"] .main > .theater.is-page, html[data-page="videos"] .main > .vp-head { max-width: none; width: 100%; margin-inline: 0; }
+@media (max-width: 980px) {
+  html[data-page="videos"] .rail--nav { order: 2; }
+  .theater.is-page .theater__box:not(.is-fs) { height: auto; min-height: 0; }
+  .theater.is-page .theater__box:not(.is-fs) .ido-pl { max-height: 60vh; }
+}
+
 /* Origin design system. Tokens first, then options (accent, paper), then the reading page, then figures.
    Options are attributes on <html>: data-theme, data-accent, data-tone, data-paper, data-code, data-toc.
    Four numbers are variables on <html>: --fs and --tw (text size and weight), --dfs and --dtw (the same for the labels in figures).
@@ -1376,6 +1399,19 @@ html[data-code="dark"] :is(.code, pre.cx) {
   --ij-muted: #9fa2a8; --ij-tab: #233558; --ij-tab-line: #2e4d89; --ij-builtin: #8888c6; --ij-self: #94558d; --ij-magic: #b200b2; --ij-bytes: #a5c261; --ij-del: #f75464;
 }
 html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
+
+/* Page to page: the browser cross-fades from one page to the next (Chrome, Edge, Safari 18.2+). The top bar and the two side
+   panels switch in one frame, so only the lesson column fades: out in 80 ms, in over 120 ms. Reduced motion: no fade. */
+@view-transition { navigation: auto; }
+#top { view-transition-name: afz-top; } #nav { view-transition-name: afz-nav; } #toc { view-transition-name: afz-toc; }
+::view-transition-group(afz-top), ::view-transition-group(afz-nav), ::view-transition-group(afz-toc),
+::view-transition-new(afz-top), ::view-transition-new(afz-nav), ::view-transition-new(afz-toc) { animation: none; }
+::view-transition-old(afz-top), ::view-transition-old(afz-nav), ::view-transition-old(afz-toc) { display: none; }
+::view-transition-old(root) { animation: afz-vt-out .08s ease-out both; }
+::view-transition-new(root) { animation: afz-vt-in .12s ease-in .04s both; }
+@keyframes afz-vt-out { to { opacity: 0; } }
+@keyframes afz-vt-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
 </style>
 <script>try{if(!localStorage.getItem('origin-style-2')&&localStorage.getItem('afz-theme')==='dark')localStorage.setItem('origin-style-2',JSON.stringify({theme:'dark'}))}catch(e){}
@@ -2007,7 +2043,7 @@ ollama<span class="w"> </span>run<span class="w"> </span>intent-bot<span class="
 <section class="extra ido-card" id="deeper"><details class="fold"><summary class="khead"><span class="khead__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44"/><path d="m13.56 11.747 4.332-.924"/><path d="m16 21-3.105-6.21"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z"/><path d="m6.158 8.633 1.114 4.456"/><path d="m8 21 3.105-6.21"/><circle cx="12" cy="13" r="2"/></svg></span><span class="khead__title">Go deeper</span><small>15 min</small></summary><div class="prose"><p>Sometimes the Mac is not enough, or you want to compare. Then use the cloud fallback.</p><p>A free Google Colab notebook gives you an NVIDIA GPU some of the time. <a href="https://research.google.com/colaboratory/faq.html" target="_blank" rel="noopener">The FAQ of Colab</a> says that free GPU access is "heavily restricted", and that GPU types "vary over time". A session lasts at most 12 hours. A rented cloud GPU costs money, but it stays available. There, you use TRL and PEFT instead of mlx-lm. The course repo has <code>w11/colab/train_lora.py</code>, written against TRL 1.16:</p><ol><li>Upload <code>ft_data/train.jsonl</code> and <code>ft_data/test.jsonl</code>.</li><li>Run <code>pip install trl peft datasets transformers torch</code> in the notebook.</li><li>Run <code>python train_lora.py</code>.</li></ol><p>The script uses the same settings under the names of Hugging Face:</p><ul><li><code>LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, target_modules="all-linear")</code></li><li>a learning rate of 2e-4, two epochs, a batch of 4 and <code>max_length=256</code></li><li>prompt-completion rows, so <a href="https://huggingface.co/docs/trl/sft_trainer" target="_blank" rel="noopener">TRL</a> puts the loss on the label only</li><li>a bf16 check, because older free GPUs lack bf16, with fp16 as the fallback</li></ul><p>For QLoRA there, <a href="https://huggingface.co/docs/trl/peft_integration" target="_blank" rel="noopener">the PEFT page of TRL</a> adds a <code>BitsAndBytesConfig</code> with <code>load_in_4bit=True</code> and <code>bnb_4bit_quant_type="nf4"</code>. <a href="https://unsloth.ai/docs/get-started/unsloth-notebooks" target="_blank" rel="noopener">The notebooks of Unsloth</a> are a faster option, also on free Colab.</p><p>mlx-lm has more options. All are in <a href="https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md" target="_blank" rel="noopener">its LoRA guide</a> or in its <code>--help</code>:</p><ul><li><code>--fine-tune-type dora</code> trains DoRA, a LoRA variant, and <code>full</code> trains whole layers.</li><li>An <code>lr_schedule</code> block in the YAML adds warmup and decay to the learning rate.</li><li><code>--grad-checkpoint</code> trades speed for memory.</li><li><code>mlx_lm.fuse --export-gguf</code> writes a GGUF file, but only for Llama, Mistral and Mixtral models in fp16.</li></ul><p>Use real data. Banking77, from PolyAI, has about 13,000 banking questions in 77 intents, all written by people. Hold out about 20% for tests, as <a href="https://unsloth.ai/docs/get-started/fine-tuning-llms-guide" target="_blank" rel="noopener">the guide of Unsloth</a> suggests. The clean set of <a class="lid" href="../w11d9/" data-lid="w11d9">Lesson 97: Dataset engineering for fine-tuning</a> comes from your own logs, and steps 9 and 10 of the task train on it.</p><p>On Linux or Windows, the TRL path is the main path, because mlx-lm is built for Apple silicon.</p></div></details><div class="ksub"><span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>Sources</span></div><ul class="prose"><li><a href="https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md" target="_blank" rel="noopener">Fine-tuning with LoRA or QLoRA (mlx-lm LORA.md)</a></li><li><a href="https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/SERVER.md" target="_blank" rel="noopener">HTTP model server (mlx-lm SERVER.md)</a></li><li><a href="https://docs.ollama.com/import" target="_blank" rel="noopener">Importing a model (Ollama docs)</a></li><li><a href="https://huggingface.co/docs/trl/sft_trainer" target="_blank" rel="noopener">SFT Trainer (Hugging Face TRL docs)</a></li></ul></section>
 </div></details>
     <section class="endcard ido-card" aria-labelledby="endH">
-      <div><h2 class="endcard__h" id="endH">End of the lesson</h2><p class="endcard__p">When you finish this lesson, mark it as done. The course contents then show a check mark next to it.</p><p class="endcard__meta">Facts checked: December 2026 · <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs/issues/new?template=lesson.yml&amp;title=Lesson%2098%3A%20Build%3A%20small%20fine-tune&amp;lesson=Lesson%2098%3A%20Build%3A%20small%20fine-tune%20%28https%3A//ai-engineer-from-zero.ai-arunav.workers.dev/redo/w11d5/%29" rel="noopener">Report a problem</a> · <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs/discussions" rel="noopener">Ask a question</a></p></div>
+      <div><h2 class="endcard__h" id="endH">End of the lesson</h2><p class="endcard__p">When you finish this lesson, mark it as done. The course contents then show a check mark next to it.</p><p class="endcard__meta">Facts checked: December 2026 · <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs/issues/new?template=lesson.yml&amp;title=Lesson%2098%3A%20Build%3A%20small%20fine-tune&amp;lesson=Lesson%2098%3A%20Build%3A%20small%20fine-tune%20%28https%3A//ai-engineer-from-zero.ai-arunav.workers.dev/lessons/w11d5/%29" rel="noopener">Report a problem</a> · <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs/discussions" rel="noopener">Ask a question</a></p></div>
       <button class="donebtn" data-done aria-pressed="false" aria-label="Mark as done" title="Mark this lesson as done"><span class="donebtn__box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="donebtn__t">Mark as done</span></button>
     </section>
 <nav class="pager" aria-label="Previous and next lesson"><a class="pager__card pager__card--prev" href="../w11d9/" rel="prev" data-lid="w11d9"><span class="pager__dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Previous lesson</span><span class="pager__title"><span class="pager__num">97</span><span>Dataset engineering for fine-tuning</span></span></a><a class="pager__card pager__card--next" href="../w11d6/" rel="next" data-lid="w11d6"><span class="pager__dir">Next lesson<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pager__title"><span class="pager__num">99</span><span>Images and audio as input</span></span></a></nav>
@@ -4590,6 +4626,11 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
   // ?v=<version of that lesson's media>: a lesson voiced or rendered again gets new links, so no browser keeps old files
   var vq = function (base) { var v = (MEDIA.ver || {})[base || '']; return v ? '?v=' + v : ''; };
   var $ = function (id) { return document.getElementById(id); };
+  // A page that the browser builds ahead (prerender, for Next and Previous) waits to be shown before it plays the tour
+  // or counts as the last lesson opened.
+  // The video playlist page (/videos/, videospage.py) is a lesson page with META.page 'videos': the playlist fills its middle column.
+  var VPAGE = META.page === 'videos';
+  var whenShown = function (fn) { if (document.prerendering) document.addEventListener('prerenderingchange', fn, { once: true }); else fn(); };
   var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var store = {
     get: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -4671,7 +4712,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
       return '<button class="' + (i < s ? 'is-done' : i === s ? 'is-now' : '') + '" data-s="' + i + '" aria-label="Step ' + (i + 1) + ': ' + esc(x.t) + '"' + (i === s ? ' aria-current="step"' : '') + '>' + (i === s ? '<i id="prog"></i>' : '') + '</button>';
     }).join('');
     $('back').disabled = s === 0; $('next').disabled = s === N - 1;
-    try { history.replaceState(null, '', '#' + L.id + '-' + s); } catch (e) {}
+    if (!VPAGE) try { history.replaceState(null, '', '#' + L.id + '-' + s); } catch (e) {}
   }
   function prog(f) { var p = $('prog'); if (p) p.style.width = Math.max(0, Math.min(100, 100 * f)) + '%'; }
   function icons() {
@@ -4750,9 +4791,9 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
   $('canvas').style.aspectRatio = L.viewBox[2] + ' / ' + L.viewBox[3];
   $('legend').innerHTML = (L.legend || []).map(function (g) { return '<span><i class="ido-dot' + (g[2] ? ' ido-dot--sq' : '') + '" style="background:' + g[1] + '"></i>' + g[0] + '</span>'; }).join('');
   // Auto-play starts the first time the stage comes into view; silent play holds while the stage is off screen.
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+  if ('IntersectionObserver' in window) whenShown(function () { new IntersectionObserver(function (es) {
     es.forEach(function (en) { st.vis = en.isIntersecting; if (st.vis && !st.started && !reduceMo) play(); });
-  }, { threshold: 0.35 }).observe($('stage'));
+  }, { threshold: 0.35 }).observe($('stage')); });
   else st.vis = true;
   function redraw() { if (st.b >= 0) draw(st.s, st.b, st.playing); }
 
@@ -5088,7 +5129,8 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
     var b = $('thList').querySelector('[data-i="' + thI + '"]'); if (!b) return;
     b.classList.add('is-now'); b.setAttribute('aria-current', 'true');
     var d = b.closest('details'); d.classList.add('has-now'); d.open = true;
-    b.scrollIntoView({ block: 'center' });
+    // scroll the list only, never the page under it
+    var L = $('thList'), lr = L.getBoundingClientRect(), br = b.getBoundingClientRect(); L.scrollTop += br.top - lr.top - (lr.height - br.height) / 2;
   }
   function avail(from, dir) { for (var i = from; i >= 0 && i < PL.length; i += dir) if (PL[i].has) return i; return -1; }
   function thPlay(i, t0, autoplay) {
@@ -5113,7 +5155,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
       if (FS_OK) { thP.v.setAttribute('controlslist', 'nofullscreen'); thP.v.addEventListener('dblclick', function (e) { e.preventDefault(); fsToggle(); }); }
       nativeFs(thP.v, null);
     }
-    $('theater').hidden = false; document.body.style.overflow = 'hidden';
+    $('theater').hidden = false; if (!VPAGE) document.body.style.overflow = 'hidden';
     if (i != null) return thPlay(i, t0, autoplay);
     var saved = store.get('afz-pl', null), k = -1;
     if (saved) PL.forEach(function (it, j) { if (it.slug === saved.slug && it.has) k = j; });
@@ -5123,10 +5165,12 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
   // quiet: leaving a lesson card's full screen; the focus goes back to the card, not to the header button
   function thClose(quiet) {
     if (fsOn()) fsLeave();
+    if (VPAGE) return;   // the playlist page has no closed state
     $('theater').hidden = true; document.body.style.overflow = ''; if (thP) thP.v.pause();
     if (quiet !== true) $('plBtn').focus();
   }
-  $('plBtn').onclick = function () { thOpen(); };
+  // The header's playlist button goes to the playlist page; on that page it goes back to the top
+  $('plBtn').onclick = function () { if (VPAGE) window.scrollTo({ top: 0, behavior: 'smooth' }); else location.href = '/videos/'; };
   $('thClose').onclick = thClose;
   $('theater').addEventListener('click', function (e) {
     if (e.target === $('theater')) return thClose();
@@ -5136,6 +5180,11 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
   $('thPrev').onclick = $('fsPrev').onclick = function () { thPlay(avail(thI - 1, -1), 0, true); };
   $('thNext').onclick = $('fsNext').onclick = function () { thPlay(avail(thI + 1, 1), 0, true); };
   if (!PL.some(function (it) { return it.has; })) $('plBtn').hidden = true;
+  if (VPAGE) {   // the playlist moves into the middle column, open, as the page's content
+    var th = $('theater'), mn = document.querySelector('main.main');
+    th.removeAttribute('role'); th.removeAttribute('aria-modal'); th.removeAttribute('aria-label'); th.classList.add('is-page');
+    var slot = $('vpSlot'); if (slot) slot.parentNode.replaceChild(th, slot); else mn.insertBefore(th, mn.firstChild); $('plBtn').setAttribute('aria-current', 'page'); thOpen();
+  }
 
   /* ---------------- Full screen: the playlist player's box, with a title bar and the playlist over the video ----------------
      The page asks for full screen on the box (#thBox), not on the <video>: only then can the title bar and the playlist
@@ -5415,7 +5464,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
   if (TR) {
     [].forEach.call(document.querySelectorAll('[data-done]'), function (b) { b.onclick = function () { TR.setLesson(META.id, !TR.lessonDone(META.id)); }; });
     TR.on(progressUI);   // also when another tab changes the marks
-    TR.visit(META.id);   // the landing page sends the learner back to the last lesson opened
+    if (!VPAGE) whenShown(function () { TR.visit(META.id); });   // the landing page sends the learner back to the last lesson opened
     progressUI();
     // the line and the bar in the chip move smoothly from now on; the first draw had no motion
     requestAnimationFrame(function () { requestAnimationFrame(function () { $('top').classList.add('cp-ready'); }); });
@@ -5428,7 +5477,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
   // out of the address, so a reload or a copied link shows the lesson itself.
   try {
     var q = new URLSearchParams(location.search), op = q.get('open');
-    if (op === 'videos' && !$('plBtn').hidden) thOpen(); else if (op === 'audio' && !$('aplBtn').hidden) apOpen();
+    if (op === 'videos' && !$('plBtn').hidden) return location.replace('/videos/'); else if (op === 'audio' && !$('aplBtn').hidden) apOpen();
     if (op) { q.delete('open'); history.replaceState(history.state, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); }
   } catch (e) {}
   // the checks (headcheck, labelcheck, bounds) draw every step and beat at rest: shot(s, b) pauses and draws that moment
@@ -5583,6 +5632,8 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
    Open: the search button (#srchBtn), "/" or Ctrl/Cmd+K. Each word of the query must start a word in the part.
    A result links to /redo/LID/?q=QUERY&at=ANCHOR#ANCHOR; on arrival this file opens a folded part, scrolls to it and marks the words. */
 (function () {
+  // the lessons answer at /lessons/ on the site; a local check server shows them at /redo/, the build's folder
+  var PFX = /^\/redo\//.test(location.pathname) ? '/redo/' : '/lessons/';
   var CSS = [
     '.srch-btn{width:36px;height:32px;display:grid;place-items:center;padding:0;border:1.2px solid var(--ink-2);border-radius:8px;background:var(--next-tile);box-shadow:var(--shadow-ghost);color:var(--ink);cursor:pointer}',
     '.srch-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
@@ -5646,7 +5697,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
     if (idx) return Promise.resolve(idx);
     if (loading) return loading;
     var get = function (u) { return fetch(u, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); };
-    loading = get('/redo/search.json').then(function (rows) {
+    loading = get(PFX + 'search.json').then(function (rows) {
       rows.forEach(function (L, i) {
         L.o = i; L.n = norm(L.id + ' ' + (L.num ? 'lesson ' + L.num + ' ' : '') + L.t);
         L.p.forEach(function (p) { p.nh = norm(p.h); p.n = norm(p.h + ' ' + p.x); });
@@ -5701,7 +5752,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
     if (!res.length) { list.innerHTML = '<div class="srch__empty">No lesson mentions <b>' + esc(q) + '</b>. Try fewer words, or the start of a word.</div>'; return; }
     var qs = '?q=' + encodeURIComponent(q.trim()), h = [];
     res.slice(0, MAX_LES).forEach(function (r) {
-      var L = r.L, base = '/redo/' + L.id + '/';
+      var L = r.L, base = PFX + L.id + '/';
       h.push('<a class="srch__les" role="option" href="' + base + '">' + (L.num ? '<code>' + esc(L.num) + '</code>' : '') + '<b>' + marked(L.t, ts) + '</b><small>' + esc(L.w) +
         (r.hits.length ? ' · ' + r.hits.length + (r.hits.length === 1 ? ' part' : ' parts') : '') + '</small></a>');
       r.hits.slice(0, MAX_HITS).forEach(function (x) {
@@ -5784,7 +5835,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
    A highlight is stored as its text plus 40 characters on each side, not as positions, so it finds its place again
    after small edits to the lesson. One that no longer fits anywhere is kept, not shown. */
 (function () {
-  var theory = document.getElementById('theory'), LID = (location.pathname.match(/\/redo\/([a-z0-9]+)\//) || [])[1];
+  var theory = document.getElementById('theory'), LID = (location.pathname.match(/\/(?:lessons|redo)\/([a-z0-9]+)\//) || [])[1];
   if (!theory || !LID) return;
   var PART = /^(sec-\d+|picture)$/, SKIP = 'script,style,svg,video,audio,canvas,button,input,textarea,select,.eyebrow-row,.ido-eyebrow,.refs,.vid';
   var CTX = 40, items = [], lkey = 'afz-hl:' + LID;
@@ -5940,5 +5991,6 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w11d5-score",
   window.afzHighlights = { list: function () { return items.slice(); } };
 })();
 </script>
+<i id="afz-ready" hidden></i>
 </body>
 </html>

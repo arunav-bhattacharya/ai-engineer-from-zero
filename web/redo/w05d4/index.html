@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- No half-built first paint: the browser waits to show the page until the end marker, after the scripts that build it.
+     Next and previous, and a hovered lesson link, are built ahead in the background, so a click shows a finished page. -->
+<link rel="expect" href="#afz-ready" blocking="render">
+<script type="speculationrules">{"prerender":[{"where":{"selector_matches":"a.lnav__btn, .pager a"},"eagerness":"moderate"},{"where":{"selector_matches":"#nav a[href]"},"eagerness":"conservative"}]}</script>
 <title>Vector databases (pgvector, Oracle) · AI Engineer, from zero</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-12 -12 24 24%22%3E%3Cpath d=%22M0 0V-10M0 0 8.7 5M0 0-8.7 5%22 stroke=%22%2317233F%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Ccircle r=%224.2%22 fill=%22%23F5B400%22 stroke=%22%2317233F%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -809,6 +813,25 @@ a.lnav__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
 .vidcard__txb { max-height: 22em; overflow: auto; margin-top: var(--s2); padding-right: 6px; }
 .vidcard__txb p { margin: 0 0 .7em; font-size: calc(13.6px * var(--text-scale)); line-height: 1.65; color: var(--ink-2); }
 
+/* The video playlist page (/videos/, videospage.py): the playlist is the middle column's content, open, with no backdrop.
+   The right column (On this page) has nothing to list here, so the player takes its width. */
+html[data-page="videos"] .layout { --tocw: 0px; column-gap: 28px; }
+html[data-page="videos"] .rail--toc, html[data-page="videos"] .main > :not(.theater):not(.vp-head):not(.lfoot) { display: none; }
+.vp-head { margin: 0 0 14px; }
+.vp-head h1 { margin: 0; }
+.vp-head p { margin: 4px 0 0; color: var(--muted); }
+.theater.is-page { position: static; inset: auto; z-index: auto; display: block; padding: 0; background: none; backdrop-filter: none; }
+.theater.is-page .theater__box:not(.is-fs) { width: 100%; max-height: none; height: calc(100vh - var(--hdr, 54px) - 150px); min-height: 420px; grid-template-rows: minmax(0, 1fr); box-shadow: none; }
+.theater.is-page .theater__box:not(.is-fs) .ido-pl { max-height: none; }
+.theater.is-page .theater__main { overflow: auto; scrollbar-width: thin; }
+.theater.is-page #thClose { display: none; }
+html[data-page="videos"] .main > .theater.is-page, html[data-page="videos"] .main > .vp-head { max-width: none; width: 100%; margin-inline: 0; }
+@media (max-width: 980px) {
+  html[data-page="videos"] .rail--nav { order: 2; }
+  .theater.is-page .theater__box:not(.is-fs) { height: auto; min-height: 0; }
+  .theater.is-page .theater__box:not(.is-fs) .ido-pl { max-height: 60vh; }
+}
+
 /* Origin design system. Tokens first, then options (accent, paper), then the reading page, then figures.
    Options are attributes on <html>: data-theme, data-accent, data-tone, data-paper, data-code, data-toc.
    Four numbers are variables on <html>: --fs and --tw (text size and weight), --dfs and --dtw (the same for the labels in figures).
@@ -1376,6 +1399,19 @@ html[data-code="dark"] :is(.code, pre.cx) {
   --ij-muted: #9fa2a8; --ij-tab: #233558; --ij-tab-line: #2e4d89; --ij-builtin: #8888c6; --ij-self: #94558d; --ij-magic: #b200b2; --ij-bytes: #a5c261; --ij-del: #f75464;
 }
 html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
+
+/* Page to page: the browser cross-fades from one page to the next (Chrome, Edge, Safari 18.2+). The top bar and the two side
+   panels switch in one frame, so only the lesson column fades: out in 80 ms, in over 120 ms. Reduced motion: no fade. */
+@view-transition { navigation: auto; }
+#top { view-transition-name: afz-top; } #nav { view-transition-name: afz-nav; } #toc { view-transition-name: afz-toc; }
+::view-transition-group(afz-top), ::view-transition-group(afz-nav), ::view-transition-group(afz-toc),
+::view-transition-new(afz-top), ::view-transition-new(afz-nav), ::view-transition-new(afz-toc) { animation: none; }
+::view-transition-old(afz-top), ::view-transition-old(afz-nav), ::view-transition-old(afz-toc) { display: none; }
+::view-transition-old(root) { animation: afz-vt-out .08s ease-out both; }
+::view-transition-new(root) { animation: afz-vt-in .12s ease-in .04s both; }
+@keyframes afz-vt-out { to { opacity: 0; } }
+@keyframes afz-vt-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
 </style>
 <script>try{if(!localStorage.getItem('origin-style-2')&&localStorage.getItem('afz-theme')==='dark')localStorage.setItem('origin-style-2',JSON.stringify({theme:'dark'}))}catch(e){}
@@ -2140,7 +2176,7 @@ window.afzCprog = function (n, N, show) {
 <section class="extra ido-card" id="deeper"><details class="fold"><summary class="khead"><span class="khead__icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44"/><path d="m13.56 11.747 4.332-.924"/><path d="m16 21-3.105-6.21"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z"/><path d="m6.158 8.633 1.114 4.456"/><path d="m8 21 3.105-6.21"/><circle cx="12" cy="13" r="2"/></svg></span><span class="khead__title">Go deeper</span><small>15 min</small></summary><div class="prose"><p>Two interview questions come up often, and now you can give good answers to both.</p><p>"pgvector or a dedicated vector database?" For a Postgres or Oracle shop with up to about 10 million vectors, keep the vectors next to the data. You keep transactions and joins, and there is one backup story. Move to a dedicated store when you hit one of these:</p><ul><li>billions of vectors</li><li>heavy filtering across many tenants, where one shared index hurts the recall of every tenant</li><li>index rebuilds that take too long for your release cycle</li></ul><p>The dedicated options fall into two groups:</p><ul><li>Engines that you run yourself. <a href="https://qdrant.tech/blog/qdrant-1.19.x/" target="_blank" rel="noopener">Qdrant 1.19</a> (August 2026) added 4-bit vector storage and memory tiers. <a href="https://github.com/milvus-io/milvus/releases" target="_blank" rel="noopener">Milvus 3.0</a> came out in July 2026.</li><li>Managed services. <a href="https://docs.pinecone.io/guides/get-started/overview" target="_blank" rel="noopener">Pinecone</a> gives each tenant a namespace, and offers hybrid search and reranking. <a href="https://qdrant.tech/documentation/cloud/" target="_blank" rel="noopener">Qdrant Cloud</a> runs Qdrant for you on AWS, GCP or Azure. <a href="https://aws.amazon.com/about-aws/whats-new/2025/12/amazon-s3-vectors-generally-available/" target="_blank" rel="noopener">Amazon S3 Vectors</a> holds up to 2 billion vectors per index at low cost, and frequent queries take about 100 milliseconds.</li></ul><p>Filtering across many tenants is where engines differ most. <a href="https://qdrant.tech/documentation/guides/multiple-partitions/" target="_blank" rel="noopener">The Qdrant guide</a> keeps all tenants in one collection with a tenant index, and moves big tenants to their own shards.</p><p>Name the workload before you name a product. <a class="lid" href="../w05d9/" data-lid="w05d9">Lesson 43: Inside a vector database</a> maps each workload to a store, and does the memory math behind each choice.</p><p>A dedicated store adds a second system, so count the cost before you switch:</p><ul><li>Every insert, update and delete must reach both stores, like a dual write.</li><li>Access rules and retention rules must be copied over and kept in step.</li><li>It needs its own backups, monitoring and security review.</li><li>A managed service removes the servers, and it does not remove this sync work.</li></ul><p>"HNSW or IVF?" Give the trade-off, then decide:</p><ul><li>HNSW has a better balance of speed and recall, and it can start on an empty table. It builds slower, and it uses more memory. In Oracle, that memory is the vector pool.</li><li>IVF builds faster, and it uses less memory. It needs data before you build it, and you must tune probes, because the default of 1 is too low.</li></ul><p>Scale changes the numbers, so do the storage math out loud. One million chunks at 768 dimensions is about 3.1 GB as a pgvector <code>vector</code>, or about 1.5 GB as <code>halfvec</code>. The 1 millisecond of Woolf for 32,000 vectors grows about in step with size, to about 33 milliseconds for a million by brute force. That is still fine for an internal bot, so exact search is a sound first step.</p><p>pgvector has two more tricks for size:</p><ul><li>Binary quantization stores each number as one bit. You take the top 20 by Hamming distance, then rerank those with <code>&lt;=&gt;</code> on the full vectors.</li><li>An expression index on a <code>halfvec</code> cast keeps full vectors in the table, and a copy of half the size in the index.</li></ul><p>Oracle has its own options:</p><ul><li><code>QUANTIZATION SCALAR COMPRESSION RATIO</code> shrinks an HNSW index.</li><li>An <code>OFFLOAD_URL</code> clause can push index builds to a GPU.</li><li>After a restart, HNSW indexes reload from checkpoints.</li><li>Size the vector pool with the advisor, and watch <code>V$VECTOR_MEMORY_POOL</code> as data grows.</li></ul><p>One honest gap. The Oracle store of LangChain4j documents IVF indexes only, and Spring AI documents its Oracle store against 23ai. If you build on 26ai from the JVM, expect to write some index SQL yourself.</p></div></details><div class="ksub"><span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span>Sources</span></div><ul class="prose"><li><a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener">pgvector README (GitHub)</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/vector_distance.html" target="_blank" rel="noopener">VECTOR_DISTANCE (Oracle SQL reference, 26ai)</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/understand-approximate-similarity-search-using-vector-indexes.html" target="_blank" rel="noopener">Approximate similarity search using vector indexes (Oracle 26ai)</a></li><li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/26/refrn/VECTOR_MEMORY_SIZE.html" target="_blank" rel="noopener">VECTOR_MEMORY_SIZE (Oracle reference, 26ai)</a></li></ul></section>
 </div></details>
     <section class="endcard ido-card" aria-labelledby="endH">
-      <div><h2 class="endcard__h" id="endH">End of the lesson</h2><p class="endcard__p">When you finish this lesson, mark it as done. The course contents then show a check mark next to it.</p><p class="endcard__meta">Facts checked: December 2026 · <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs/issues/new?template=lesson.yml&amp;title=Lesson%2038%3A%20Vector%20databases%20%28pgvector%2C%20Oracle%29&amp;lesson=Lesson%2038%3A%20Vector%20databases%20%28pgvector%2C%20Oracle%29%20%28https%3A//ai-engineer-from-zero.ai-arunav.workers.dev/redo/w05d4/%29" rel="noopener">Report a problem</a> · <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs/discussions" rel="noopener">Ask a question</a></p></div>
+      <div><h2 class="endcard__h" id="endH">End of the lesson</h2><p class="endcard__p">When you finish this lesson, mark it as done. The course contents then show a check mark next to it.</p><p class="endcard__meta">Facts checked: December 2026 · <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs/issues/new?template=lesson.yml&amp;title=Lesson%2038%3A%20Vector%20databases%20%28pgvector%2C%20Oracle%29&amp;lesson=Lesson%2038%3A%20Vector%20databases%20%28pgvector%2C%20Oracle%29%20%28https%3A//ai-engineer-from-zero.ai-arunav.workers.dev/lessons/w05d4/%29" rel="noopener">Report a problem</a> · <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs/discussions" rel="noopener">Ask a question</a></p></div>
       <button class="donebtn" data-done aria-pressed="false" aria-label="Mark as done" title="Mark this lesson as done"><span class="donebtn__box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="donebtn__t">Mark as done</span></button>
     </section>
 <nav class="pager" aria-label="Previous and next lesson"><a class="pager__card pager__card--prev" href="../w05d3/" rel="prev" data-lid="w05d3"><span class="pager__dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Previous lesson</span><span class="pager__title"><span class="pager__num">37</span><span>Embedding models</span></span></a><a class="pager__card pager__card--next" href="../w05d5/" rel="next" data-lid="w05d5"><span class="pager__dir">Next lesson<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span><span class="pager__title"><span class="pager__num">39</span><span>Similarity search</span></span></a></nav>
@@ -4669,6 +4705,11 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
   // ?v=<version of that lesson's media>: a lesson voiced or rendered again gets new links, so no browser keeps old files
   var vq = function (base) { var v = (MEDIA.ver || {})[base || '']; return v ? '?v=' + v : ''; };
   var $ = function (id) { return document.getElementById(id); };
+  // A page that the browser builds ahead (prerender, for Next and Previous) waits to be shown before it plays the tour
+  // or counts as the last lesson opened.
+  // The video playlist page (/videos/, videospage.py) is a lesson page with META.page 'videos': the playlist fills its middle column.
+  var VPAGE = META.page === 'videos';
+  var whenShown = function (fn) { if (document.prerendering) document.addEventListener('prerenderingchange', fn, { once: true }); else fn(); };
   var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var store = {
     get: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -4750,7 +4791,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
       return '<button class="' + (i < s ? 'is-done' : i === s ? 'is-now' : '') + '" data-s="' + i + '" aria-label="Step ' + (i + 1) + ': ' + esc(x.t) + '"' + (i === s ? ' aria-current="step"' : '') + '>' + (i === s ? '<i id="prog"></i>' : '') + '</button>';
     }).join('');
     $('back').disabled = s === 0; $('next').disabled = s === N - 1;
-    try { history.replaceState(null, '', '#' + L.id + '-' + s); } catch (e) {}
+    if (!VPAGE) try { history.replaceState(null, '', '#' + L.id + '-' + s); } catch (e) {}
   }
   function prog(f) { var p = $('prog'); if (p) p.style.width = Math.max(0, Math.min(100, 100 * f)) + '%'; }
   function icons() {
@@ -4829,9 +4870,9 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
   $('canvas').style.aspectRatio = L.viewBox[2] + ' / ' + L.viewBox[3];
   $('legend').innerHTML = (L.legend || []).map(function (g) { return '<span><i class="ido-dot' + (g[2] ? ' ido-dot--sq' : '') + '" style="background:' + g[1] + '"></i>' + g[0] + '</span>'; }).join('');
   // Auto-play starts the first time the stage comes into view; silent play holds while the stage is off screen.
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+  if ('IntersectionObserver' in window) whenShown(function () { new IntersectionObserver(function (es) {
     es.forEach(function (en) { st.vis = en.isIntersecting; if (st.vis && !st.started && !reduceMo) play(); });
-  }, { threshold: 0.35 }).observe($('stage'));
+  }, { threshold: 0.35 }).observe($('stage')); });
   else st.vis = true;
   function redraw() { if (st.b >= 0) draw(st.s, st.b, st.playing); }
 
@@ -5167,7 +5208,8 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
     var b = $('thList').querySelector('[data-i="' + thI + '"]'); if (!b) return;
     b.classList.add('is-now'); b.setAttribute('aria-current', 'true');
     var d = b.closest('details'); d.classList.add('has-now'); d.open = true;
-    b.scrollIntoView({ block: 'center' });
+    // scroll the list only, never the page under it
+    var L = $('thList'), lr = L.getBoundingClientRect(), br = b.getBoundingClientRect(); L.scrollTop += br.top - lr.top - (lr.height - br.height) / 2;
   }
   function avail(from, dir) { for (var i = from; i >= 0 && i < PL.length; i += dir) if (PL[i].has) return i; return -1; }
   function thPlay(i, t0, autoplay) {
@@ -5192,7 +5234,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
       if (FS_OK) { thP.v.setAttribute('controlslist', 'nofullscreen'); thP.v.addEventListener('dblclick', function (e) { e.preventDefault(); fsToggle(); }); }
       nativeFs(thP.v, null);
     }
-    $('theater').hidden = false; document.body.style.overflow = 'hidden';
+    $('theater').hidden = false; if (!VPAGE) document.body.style.overflow = 'hidden';
     if (i != null) return thPlay(i, t0, autoplay);
     var saved = store.get('afz-pl', null), k = -1;
     if (saved) PL.forEach(function (it, j) { if (it.slug === saved.slug && it.has) k = j; });
@@ -5202,10 +5244,12 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
   // quiet: leaving a lesson card's full screen; the focus goes back to the card, not to the header button
   function thClose(quiet) {
     if (fsOn()) fsLeave();
+    if (VPAGE) return;   // the playlist page has no closed state
     $('theater').hidden = true; document.body.style.overflow = ''; if (thP) thP.v.pause();
     if (quiet !== true) $('plBtn').focus();
   }
-  $('plBtn').onclick = function () { thOpen(); };
+  // The header's playlist button goes to the playlist page; on that page it goes back to the top
+  $('plBtn').onclick = function () { if (VPAGE) window.scrollTo({ top: 0, behavior: 'smooth' }); else location.href = '/videos/'; };
   $('thClose').onclick = thClose;
   $('theater').addEventListener('click', function (e) {
     if (e.target === $('theater')) return thClose();
@@ -5215,6 +5259,11 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
   $('thPrev').onclick = $('fsPrev').onclick = function () { thPlay(avail(thI - 1, -1), 0, true); };
   $('thNext').onclick = $('fsNext').onclick = function () { thPlay(avail(thI + 1, 1), 0, true); };
   if (!PL.some(function (it) { return it.has; })) $('plBtn').hidden = true;
+  if (VPAGE) {   // the playlist moves into the middle column, open, as the page's content
+    var th = $('theater'), mn = document.querySelector('main.main');
+    th.removeAttribute('role'); th.removeAttribute('aria-modal'); th.removeAttribute('aria-label'); th.classList.add('is-page');
+    var slot = $('vpSlot'); if (slot) slot.parentNode.replaceChild(th, slot); else mn.insertBefore(th, mn.firstChild); $('plBtn').setAttribute('aria-current', 'page'); thOpen();
+  }
 
   /* ---------------- Full screen: the playlist player's box, with a title bar and the playlist over the video ----------------
      The page asks for full screen on the box (#thBox), not on the <video>: only then can the title bar and the playlist
@@ -5494,7 +5543,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
   if (TR) {
     [].forEach.call(document.querySelectorAll('[data-done]'), function (b) { b.onclick = function () { TR.setLesson(META.id, !TR.lessonDone(META.id)); }; });
     TR.on(progressUI);   // also when another tab changes the marks
-    TR.visit(META.id);   // the landing page sends the learner back to the last lesson opened
+    if (!VPAGE) whenShown(function () { TR.visit(META.id); });   // the landing page sends the learner back to the last lesson opened
     progressUI();
     // the line and the bar in the chip move smoothly from now on; the first draw had no motion
     requestAnimationFrame(function () { requestAnimationFrame(function () { $('top').classList.add('cp-ready'); }); });
@@ -5507,7 +5556,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
   // out of the address, so a reload or a copied link shows the lesson itself.
   try {
     var q = new URLSearchParams(location.search), op = q.get('open');
-    if (op === 'videos' && !$('plBtn').hidden) thOpen(); else if (op === 'audio' && !$('aplBtn').hidden) apOpen();
+    if (op === 'videos' && !$('plBtn').hidden) return location.replace('/videos/'); else if (op === 'audio' && !$('aplBtn').hidden) apOpen();
     if (op) { q.delete('open'); history.replaceState(history.state, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); }
   } catch (e) {}
   // the checks (headcheck, labelcheck, bounds) draw every step and beat at rest: shot(s, b) pauses and draws that moment
@@ -5662,6 +5711,8 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
    Open: the search button (#srchBtn), "/" or Ctrl/Cmd+K. Each word of the query must start a word in the part.
    A result links to /redo/LID/?q=QUERY&at=ANCHOR#ANCHOR; on arrival this file opens a folded part, scrolls to it and marks the words. */
 (function () {
+  // the lessons answer at /lessons/ on the site; a local check server shows them at /redo/, the build's folder
+  var PFX = /^\/redo\//.test(location.pathname) ? '/redo/' : '/lessons/';
   var CSS = [
     '.srch-btn{width:36px;height:32px;display:grid;place-items:center;padding:0;border:1.2px solid var(--ink-2);border-radius:8px;background:var(--next-tile);box-shadow:var(--shadow-ghost);color:var(--ink);cursor:pointer}',
     '.srch-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
@@ -5725,7 +5776,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
     if (idx) return Promise.resolve(idx);
     if (loading) return loading;
     var get = function (u) { return fetch(u, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); };
-    loading = get('/redo/search.json').then(function (rows) {
+    loading = get(PFX + 'search.json').then(function (rows) {
       rows.forEach(function (L, i) {
         L.o = i; L.n = norm(L.id + ' ' + (L.num ? 'lesson ' + L.num + ' ' : '') + L.t);
         L.p.forEach(function (p) { p.nh = norm(p.h); p.n = norm(p.h + ' ' + p.x); });
@@ -5780,7 +5831,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
     if (!res.length) { list.innerHTML = '<div class="srch__empty">No lesson mentions <b>' + esc(q) + '</b>. Try fewer words, or the start of a word.</div>'; return; }
     var qs = '?q=' + encodeURIComponent(q.trim()), h = [];
     res.slice(0, MAX_LES).forEach(function (r) {
-      var L = r.L, base = '/redo/' + L.id + '/';
+      var L = r.L, base = PFX + L.id + '/';
       h.push('<a class="srch__les" role="option" href="' + base + '">' + (L.num ? '<code>' + esc(L.num) + '</code>' : '') + '<b>' + marked(L.t, ts) + '</b><small>' + esc(L.w) +
         (r.hits.length ? ' · ' + r.hits.length + (r.hits.length === 1 ? ' part' : ' parts') : '') + '</small></a>');
       r.hits.slice(0, MAX_HITS).forEach(function (x) {
@@ -5863,7 +5914,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
    A highlight is stored as its text plus 40 characters on each side, not as positions, so it finds its place again
    after small edits to the lesson. One that no longer fits anywhere is kept, not shown. */
 (function () {
-  var theory = document.getElementById('theory'), LID = (location.pathname.match(/\/redo\/([a-z0-9]+)\//) || [])[1];
+  var theory = document.getElementById('theory'), LID = (location.pathname.match(/\/(?:lessons|redo)\/([a-z0-9]+)\//) || [])[1];
   if (!theory || !LID) return;
   var PART = /^(sec-\d+|picture)$/, SKIP = 'script,style,svg,video,audio,canvas,button,input,textarea,select,.eyebrow-row,.ido-eyebrow,.refs,.vid';
   var CTX = 40, items = [], lkey = 'afz-hl:' + LID;
@@ -6019,5 +6070,6 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w05d4-filter"
   window.afzHighlights = { list: function () { return items.slice(); } };
 })();
 </script>
+<i id="afz-ready" hidden></i>
 </body>
 </html>
