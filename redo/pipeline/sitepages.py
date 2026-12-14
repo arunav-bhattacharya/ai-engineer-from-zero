@@ -268,7 +268,7 @@ _gl_groups = {}
 for _e in GL:
     _gl_groups.setdefault(_letter(_e), []).append(_e)
 glossary = f"""<span class="ido-eyebrow">Glossary</span>
-<h1>Every term in plain words</h1>
+<h1>Every term in the course</h1>
 <p class="lead">The lessons explain {len(GL)} terms. Each term has the meaning from the first lesson that uses it, and a link to that lesson.</p>
 <p class="gl-find"><label for="glq">Find a term</label><input id="glq" type="search" autocomplete="off" spellcheck="false" placeholder="token, RAG, eval"></p>
 <nav class="gl-az" aria-label="Jump to a letter">{"".join(f'<a href="#gl-{k.lower()}">{k}</a>' for k in _gl_groups)}</nav>
@@ -298,7 +298,7 @@ NF_JS = ("<script>(function(){var p=location.pathname,c=document.getElementById(
 for path, page in ((OUT / "about/index.html", shell("About", about, "What the course is, how your progress stays in your browser, and where to ask a question or report a problem.")),
                    (OUT / "corrections/index.html", shell("Corrections", corrections, "The lessons that had a wrong fact or an old example, and what changed.")),
                    (OUT / "route/index.html", shell("Short route", route, f"{len(_route_lids)} core lessons in six blocks for experienced backend engineers, with a Python check.", PY_JS)),
-                   (OUT / "glossary/index.html", shell("Glossary", glossary, f"{len(GL)} terms from the lessons, each in plain words, with the lesson that explains it.", GL_JS)),
+                   (OUT / "glossary/index.html", shell("Glossary", glossary, f"{len(GL)} terms from the lessons, each with its meaning and the lesson that explains it.", GL_JS)),
                    (OUT / "404.html", shell("Page not found", notfound, "This page does not exist.", NF_JS))):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(page)
