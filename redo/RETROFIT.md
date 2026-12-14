@@ -346,6 +346,12 @@ Wave 2, release proof:
    - Need one, because the text describes a path or a structure: the reviews w06d7, w09d7, w10d7, w11d7; the final project w12d1 to w12d6; the interview lessons w14d1, w14d2, w14d3. w10d7 and w12d5 get the figure in their redo (item 22).
    - Need none, because the lesson is a list of drills or a checklist: pyd6, w12d7, w13d7, w14d4, w14d5, w14d6, w14d7.
    - Each figure follows Origin and passes diagcheck. A figure changes the page only, not the video.
+24. Open (owner's rule): each concept in a new, redone or weak lesson has a clear explanation and a figure with a reason.
+   - A figure has a reason when it answers one question that the text asks, and the caption says the answer. A figure that only repeats a title has no reason; do not draw it.
+   - Choose the kind of figure from the idea (the table "Choose the kind" of Origin): a path is a flow, parts with a place are an isometric scene, numbers are bars, a change in time is a sequence.
+   - Draw lesson figures with the Origin diagram kit. Use visual-explainer figures (flows, bars, tables) where they explain a step or a comparison. Each one passes diagcheck.
+   - This rule applies to the 32 redone lessons (item 22), the 13 lessons of item 23 and the six optional lessons (item 17).
+   - Check the other 100 lessons too. A lesson is weak when a section gives a new concept with no figure, no example and no analogy, or when its figure does not answer a question of the text. Read each lesson for this check; a count of words is not enough. Add each weak lesson to this item with the reason, then fix it.
 
 Wave 3, structure (only when no go-live runs):
 11. Open: one build folder. `web/redo` and `redo/sample` hold the same 5,160 files (9.6 GB each).
@@ -361,12 +367,12 @@ Wave 4, six optional lessons (section Optional extras; each one has a lab with t
 
 Proposals from the coverage check (the owner has not approved them; do not build them yet):
 Another session compared the course with the document "Applied AI - Pre-reads" (six sessions of pre-reads and exercises), topic by topic. It did not read the linked articles. A search of the lesson records confirms the counts: no lesson names a dead-letter queue, backpressure, SQS, DynamoDB or Graphify; 3 lessons name a webhook; 1 names OpenAPI; 1 names Kafka; 1 names MinHash (w11d9). The course is for a backend engineer, so a plain primer on Kafka, S3 or Redis repeats known material. The gap is the place where these tools meet AI work.
-- P1. Three of the proposed lessons are already in item 17. The check adds detail to them:
+- Proposal A, more detail for three lessons that item 17 already has. No new lesson. The check adds these parts:
    - Ingestion with events and queues: upload event, queue, worker, embed; retries, a dead-letter queue, idempotent upserts, MinHash dedup at ingest (the code of w11d9). The lab runs on a Postgres queue. A table maps each part to S3, SQS, Lambda and Kafka.
    - Code-review agent on a webhook: check the signature, acknowledge fast, handle a second delivery of the same event, start a Temporal workflow, run `git diff` through subprocess, read the hunks and the `@@` headers.
    - Graph memory in Postgres: entities and links, a question that needs two hops. The Airbnb knowledge graph is the case, and Graphify is the example of a code graph.
-- P2. One open choice: tools from an OpenAPI file (with modules loaded by name through importlib). Item 17 has this inside the code-review lesson. The check proposes its own lesson in week 8, which makes seven optional lessons.
-- P3. Four text changes with no new lesson:
+- Proposal B, one more lesson: tools from an OpenAPI file (with modules loaded by name through importlib). Item 17 has this inside the code-review lesson. The check proposes its own lesson in week 8, which makes seven optional lessons.
+- Proposal C, four small additions to lessons that exist. No new lesson:
    - w08d6 Memory: a short comparison of Postgres, Redis and DynamoDB as stores.
    - w14d2 and w14d3: name Kafka, SQS and S3 in the two system designs. Do this with their new figures (item 23).
    - pyd6: drills for subprocess and importlib.
