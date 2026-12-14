@@ -1,0 +1,116 @@
+{
+ "slug": "w10d13-sealed",
+ "title": "Prompt experiments: tune on one set, choose on another, judge on a sealed one",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Picture a teammate who tunes the triage prompt of the helper on a Friday afternoon.",
+    "Each time a message lands in the wrong queue, they add a line to the prompt.",
+    "By five o'clock, the new prompt scores twenty of twenty on those twenty messages. The old prompt scores thirteen.",
+    "What does that score tell you about the new prompt? Make your guess."
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "SHOW",
+   "lines": [
+    "Monday morning, the queues look no better.",
+    "One change pasted exact phrases from the failures into the prompt. Those phrases never come back.",
+    "The prompt learned the twenty messages, and not the job.",
+    "In the lab, that prompt is version three. Twenty of twenty on its own cases, and thirteen of twenty on new ones."
+   ]
+  },
+  {
+   "id": "kitchen",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a cooking contest with a practice kitchen.",
+    "In practice, the cooks taste their own dishes as often as they like. In the heats, judges give scores, but no comments.",
+    "The final dish goes to a fresh judge, who tastes it once. And the head chef signs before it goes on the menu.",
+    "Map it. Practice is the tuning set, and the heats are the selection set. The fresh judge is the sealed final set, and the head chef is the approval.",
+    "The picture breaks at one point. A cook cannot memorise a judge's palate. A prompt can memorise a test case word for word."
+   ]
+  },
+  {
+   "id": "splits",
+   "beat": "NAME",
+   "lines": [
+    "So split the sixty cases into three sets of twenty, and give each set one job.",
+    "Tuning: read every failure, change the prompt, and run again.",
+    "Selection: compare the finalists once per round, and see the scores only. Once you read a failing message, it shapes your next edit.",
+    "Final: sealed, and opened once per release decision. A second opening in the same round raises an error."
+   ]
+  },
+  {
+   "id": "round",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now run round one. The current prompt, version one, scores thirteen. Two candidates try to beat it.",
+    "Version three scores twenty of twenty on tuning. But on selection, it scores thirteen, a tie with version one. So the round rejects it.",
+    "Version two scores nineteen on tuning, and nineteen on selection. Six more than version one, so it becomes the finalist.",
+    "Only then does the seal open, and version two scores nineteen against thirteen on the final set."
+   ]
+  },
+  {
+   "id": "limits",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Three limits keep the experiment honest and cheap.",
+    "A finalist must win by two cases. With twenty cases, one flip is noise.",
+    "At most three rounds, and at most one dollar. Each round reads more failures, and slowly the selection set tunes the prompt too.",
+    "The budget check runs before each scoring call. Round one costs thirty-two cents."
+   ]
+  },
+  {
+   "id": "none",
+   "beat": "SHOW",
+   "lines": [
+    "Round two tries two ideas. Version four rewords version two in a friendlier tone. Version five drops the line about other.",
+    "Version four ties at nineteen. Version five falls to sixteen. Neither wins by the margin.",
+    "So the run records no improvement, and keeps version two. The final set stays closed.",
+    "Write that result down with the same care as a win. Tone does not matter here, and the line about other earns its place."
+   ]
+  },
+  {
+   "id": "approve",
+   "beat": "NAME",
+   "lines": [
+    "A winner on the sealed set does not ship itself.",
+    "Without an approver, the run stops at awaiting approval, and version one stays live.",
+    "A person reads the scores, the changes and the cost, and puts their name on the release."
+   ]
+  },
+  {
+   "id": "canary",
+   "beat": "SHOW",
+   "lines": [
+    "After the release, a canary check runs both versions on six newer messages.",
+    "Customers now write: please refund my late fee. Version two learned refund as a sign of a dispute.",
+    "It sends five of the six to the wrong queue. Version one gets four right.",
+    "The drop is three, more than the margin. So the run rolls back to version one."
+   ]
+  },
+  {
+   "id": "fix",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The rollback is the safe first move, and not the fix.",
+    "The fix comes next round. The canary messages join the tuning set, and a new candidate goes through the same three splits.",
+    "Your payments platform already releases risk rules this way: a holdout, a sign-off, and a watch after release."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, what do you know about a prompt that scores twenty of twenty on its own cases?",
+    "Very little. Cases that shaped a prompt cannot judge it.",
+    "Tune on one set, choose on another, and open the sealed set once. Then a person signs, and a canary watches.",
+    "Keep the judge out of the practice kitchen."
+   ]
+  }
+ ]
+}

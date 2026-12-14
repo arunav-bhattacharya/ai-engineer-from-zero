@@ -1,0 +1,174 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.959
+Picture a teammate who tunes the triage prompt of the helper on a Friday afternoon.
+
+2
+00:00:05.359 --> 00:00:09.783
+Each time a message lands in the wrong queue, they add a line to the prompt.
+
+3
+00:00:10.183 --> 00:00:17.410
+By five o'clock, the new prompt scores twenty of twenty on those twenty messages. The old prompt scores thirteen.
+
+4
+00:00:17.810 --> 00:00:21.906
+What does that score tell you about the new prompt? Make your guess.
+
+5
+00:00:22.906 --> 00:00:24.913
+Monday morning, the queues look no better.
+
+6
+00:00:25.313 --> 00:00:31.327
+One change pasted exact phrases from the failures into the prompt. Those phrases never come back.
+
+7
+00:00:31.727 --> 00:00:34.633
+The prompt learned the twenty messages, and not the job.
+
+8
+00:00:35.033 --> 00:00:41.725
+In the lab, that prompt is version three. Twenty of twenty on its own cases, and thirteen of twenty on new ones.
+
+9
+00:00:42.725 --> 00:00:45.432
+Think of a cooking contest with a practice kitchen.
+
+10
+00:00:45.832 --> 00:00:53.302
+In practice, the cooks taste their own dishes as often as they like. In the heats, judges give scores, but no comments.
+
+11
+00:00:53.702 --> 00:00:59.879
+The final dish goes to a fresh judge, who tastes it once. And the head chef signs before it goes on the menu.
+
+12
+00:01:00.279 --> 00:01:09.148
+Map it. Practice is the tuning set, and the heats are the selection set. The fresh judge is the sealed final set, and the head chef is the approval.
+
+13
+00:01:09.548 --> 00:01:16.479
+The picture breaks at one point. A cook cannot memorise a judge's palate. A prompt can memorise a test case word for word.
+
+14
+00:01:17.479 --> 00:01:23.101
+So split the sixty cases into three sets of twenty, and give each set one job.
+
+15
+00:01:23.501 --> 00:01:27.300
+Tuning: read every failure, change the prompt, and run again.
+
+16
+00:01:27.700 --> 00:01:35.841
+Selection: compare the finalists once per round, and see the scores only. Once you read a failing message, it shapes your next edit.
+
+17
+00:01:36.241 --> 00:01:42.967
+Final: sealed, and opened once per release decision. A second opening in the same round raises an error.
+
+18
+00:01:43.967 --> 00:01:50.099
+Now run round one. The current prompt, version one, scores thirteen. Two candidates try to beat it.
+
+19
+00:01:50.499 --> 00:01:59.805
+Version three scores twenty of twenty on tuning. But on selection, it scores thirteen, a tie with version one. So the round rejects it.
+
+20
+00:02:00.205 --> 00:02:07.270
+Version two scores nineteen on tuning, and nineteen on selection. Six more than version one, so it becomes the finalist.
+
+21
+00:02:07.670 --> 00:02:12.825
+Only then does the seal open, and version two scores nineteen against thirteen on the final set.
+
+22
+00:02:13.825 --> 00:02:16.721
+Three limits keep the experiment honest and cheap.
+
+23
+00:02:17.121 --> 00:02:21.851
+A finalist must win by two cases. With twenty cases, one flip is noise.
+
+24
+00:02:22.251 --> 00:02:29.938
+At most three rounds, and at most one dollar. Each round reads more failures, and slowly the selection set tunes the prompt too.
+
+25
+00:02:30.338 --> 00:02:35.113
+The budget check runs before each scoring call. Round one costs thirty-two cents.
+
+26
+00:02:36.113 --> 00:02:44.758
+Round two tries two ideas. Version four rewords version two in a friendlier tone. Version five drops the line about other.
+
+27
+00:02:45.158 --> 00:02:50.827
+Version four ties at nineteen. Version five falls to sixteen. Neither wins by the margin.
+
+28
+00:02:51.327 --> 00:02:56.448
+So the run records no improvement, and keeps version two. The final set stays closed.
+
+29
+00:02:56.848 --> 00:03:03.518
+Write that result down with the same care as a win. Tone does not matter here, and the line about other earns its place.
+
+30
+00:03:04.518 --> 00:03:07.285
+A winner on the sealed set does not ship itself.
+
+31
+00:03:07.685 --> 00:03:12.192
+Without an approver, the run stops at awaiting approval, and version one stays live.
+
+32
+00:03:12.592 --> 00:03:17.814
+A person reads the scores, the changes and the cost, and puts their name on the release.
+
+33
+00:03:18.814 --> 00:03:23.229
+After the release, a canary check runs both versions on six newer messages.
+
+34
+00:03:23.629 --> 00:03:30.254
+Customers now write: please refund my late fee. Version two learned refund as a sign of a dispute.
+
+35
+00:03:30.654 --> 00:03:34.987
+It sends five of the six to the wrong queue. Version one gets four right.
+
+36
+00:03:35.387 --> 00:03:39.889
+The drop is three, more than the margin. So the run rolls back to version one.
+
+37
+00:03:40.889 --> 00:03:44.496
+The rollback is the safe first move, and not the fix.
+
+38
+00:03:44.896 --> 00:03:51.832
+The fix comes next round. The canary messages join the tuning set, and a new candidate goes through the same three splits.
+
+39
+00:03:52.232 --> 00:03:59.035
+Your payments platform already releases risk rules this way: a holdout, a sign-off, and a watch after release.
+
+40
+00:04:00.035 --> 00:04:04.912
+So, what do you know about a prompt that scores twenty of twenty on its own cases?
+
+41
+00:04:05.612 --> 00:04:09.368
+Very little. Cases that shaped a prompt cannot judge it.
+
+42
+00:04:09.768 --> 00:04:17.791
+Tune on one set, choose on another, and open the sealed set once. Then a person signs, and a canary watches.
+
+43
+00:04:18.191 --> 00:04:20.452
+Keep the judge out of the practice kitchen.
+
