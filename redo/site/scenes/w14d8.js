@@ -2,14 +2,14 @@
    (x = 14i, y = 7j, i + j even), and every link is 8 cells along an axis.
    - A zigzag from left to right: the résumé (docs), the evidence runs (form, top), ten postings (table, centre),
      the gap counts (coins, top) and the four-week plan (form, right).
-   - The interviewer (person, lower left) asks the résumé a question. The globe (lower right) is the network: the plan's
-     link to it is cut in the last step, because the tool sends nothing.
+   - The interviewer (person, lower left) asks the résumé a question. The globe (upper right, after the plan on V) is the
+     network: the plan's link to it is cut in the last step, because the tool sends nothing.
    Each step is a run of beats (content/w14d8.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = {
     resume: G.docs(-224, 0), asker: G.person(-112, 56), ev: G.form(-112, -56), post: G.table(0, 0), gaps: G.coins(112, -56),
-    plan: G.form(224, 0), net: G.globe(112, 56)
+    plan: G.form(224, 0), net: G.globe(336, -56)
   };
   var ROW = [[-300, -200], [-300, -166], [-300, -132], [300, -200], [300, -166], [300, -132]].map(function (p) { return { x: p[0], y: p[1] }; });
   var STEPS = [
@@ -46,6 +46,7 @@
     };
     if (s !== 0) delete L.qa;
     if (s !== 4) delete L.pn;
+    if (s < 3) { delete L.pg; delete L.gp; }   // the gaps and the plan come later
     var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
     var evRows = ['helper', 'retrieval', 'research', 'clean'].map(function (n) { return { label: n, mark: s >= 1 ? 'ok' : null }; });
     var planRows = ['tracing', 'cost', 'ci', 'review'].map(function (n, i) { return { label: n, mark: s === 4 && (i < 3 || at(1)) ? 'ok' : null }; });
