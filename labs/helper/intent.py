@@ -17,11 +17,15 @@ policy: a question about rules, fees, limits, times or how the product works
 account: the user's own bills or payments, or a request to pay a bill
 other: anything else
 A question about what is allowed or possible is policy, even when it mentions paying.
+A command to pay or move money is account, even when it names a card, a method or something not allowed.
 Examples:
 "Can I pay with a check?" -> policy
 "Is there a limit on payments per day?" -> policy
 "Pay my gas bill on Friday" -> account
+"Pay the phone bill with my neighbour's card" -> account
 "What do I owe for internet?" -> account"""   # w13d6: the rule that was missing (a spec gap)
+# The command rule (live eval, 2026-12): both qwen3.5 models sent an unsafe pay command to policy, so the
+# account path's input screen never saw it. A command goes to account, where the screen and approval are.
 
 
 def classify(message):
