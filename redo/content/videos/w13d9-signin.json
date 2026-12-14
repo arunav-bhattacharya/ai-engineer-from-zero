@@ -1,0 +1,119 @@
+{
+ "slug": "w13d9-signin",
+ "title": "Verify the token, map the user, check each action",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Picture the bill-pay helper on Cloud Run, behind one shared passcode.",
+    "Two testers, Alice and Bob, type the same passcode.",
+    "Alice proposes a payment to City Power.",
+    "Then Bob approves that request. What happens? Make a guess before we look."
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "SHOW",
+   "lines": [
+    "The payment goes out.",
+    "A shared passcode is not a login. Everyone who has it acts as the one demo user.",
+    "So the owner check sees the right owner every time.",
+    "The passcode keeps strangers out. It cannot tell the people inside apart."
+   ]
+  },
+  {
+   "id": "desk",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of the front desk of an office building.",
+    "A door code lets anyone with the code walk in. A badge is better.",
+    "The desk checks that the badge comes from this building's office, names this building, and has a valid date.",
+    "Then the desk looks up the badge number in its own list. Each door checks again, and the vault asks you to badge in again.",
+    "Map it. The badge is the token, the office is the issuer, the number is the subject, and each door is a rule.",
+    "The picture breaks at one point. Anyone who copies a token holds it, so a token must expire soon."
+   ]
+  },
+  {
+   "id": "obvious",
+   "beat": "OBVIOUS FIX + BREAK",
+   "lines": [
+    "Most people say: add a real sign-in. The browser sends a token with each request.",
+    "The starter decodes the body of the token and trusts it.",
+    "Run the attack check on the starter. Only three of ten cases hold.",
+    "Why? Anybody can read the body of a token. And anybody can write one."
+   ]
+  },
+  {
+   "id": "verify",
+   "beat": "NAME",
+   "lines": [
+    "So first, verify the token, in a fixed order, and fail closed.",
+    "The algorithm is the one that the app expects, never the value none. Then the signature must match.",
+    "The issuer is the one provider that the app trusts, and the audience is this app.",
+    "And the token is not expired, with thirty seconds of leeway.",
+    "Seven bad tokens give seven refusals, and no payment."
+   ]
+  },
+  {
+   "id": "map",
+   "beat": "SHOW",
+   "lines": [
+    "A verified token names a person, but not yet a user of your app.",
+    "So map the pair of issuer and subject to your own user id. Never the email, because an email can change.",
+    "And the user id comes from this map, never from the request.",
+    "In the starter, Bob puts Alice's user id in the request body, and the payment goes out."
+   ]
+  },
+  {
+   "id": "rules",
+   "beat": "NAME",
+   "lines": [
+    "Now Bob is verified. Can Bob approve Alice's payment?",
+    "A login says who you are, and nothing about what you can do. That gap has a name: broken object level authorization.",
+    "So keep a table of rules, with one line for each action, and the object that the user must own.",
+    "An action with no line is refused. A missing request and the request of another user get the same answer: not your request."
+   ]
+  },
+  {
+   "id": "fresh",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "One line asks for more. An approval moves money, so it needs a sign-in from the last five minutes.",
+    "Alice signed in twenty minutes ago, so her approval is refused.",
+    "A session that somebody left open an hour ago can still read the bills. It cannot pay them."
+   ]
+  },
+  {
+   "id": "state",
+   "beat": "SHOW",
+   "lines": [
+    "One more gap. The state lived in a file inside the container, so the next deploy lost every waiting request.",
+    "Now the state goes into a file that survives a restart.",
+    "After a restart, Alice approves her request, and the payment is scheduled. A second approval is refused.",
+    "Every refusal goes into an audit table, without the token."
+   ]
+  },
+  {
+   "id": "proof",
+   "beat": "SHOW",
+   "lines": [
+    "Run the attack check again. Now ten of ten cases hold.",
+    "Repeat the two guards. The attack suite holds eight of eight, and the rollback drill passes seven of seven.",
+    "Some gaps only a hosted test can prove, such as key rotation and storage on the host.",
+    "List each one in the hosting notes, with its test."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, Bob approves Alice's payment. What happens now?",
+    "The token is real, and the map finds Bob. But Bob does not own the request, so the rule refuses it.",
+    "Verify the token, map the user, check the rule, and only then act.",
+    "A verified token says who you are. A rule for each action says what you can do."
+   ]
+  }
+ ]
+}

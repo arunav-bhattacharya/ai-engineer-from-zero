@@ -1,0 +1,186 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.375
+Picture the bill-pay helper on Cloud Run, behind one shared passcode.
+
+2
+00:00:04.776 --> 00:00:07.907
+Two testers, Alice and Bob, type the same passcode.
+
+3
+00:00:08.307 --> 00:00:11.239
+Alice proposes a payment to City Power.
+
+4
+00:00:11.739 --> 00:00:16.237
+Then Bob approves that request. What happens? Make a guess before we look.
+
+5
+00:00:18.537 --> 00:00:19.596
+The payment goes out.
+
+6
+00:00:19.996 --> 00:00:25.969
+A shared passcode is not a login. Everyone who has it acts as the one demo user.
+
+7
+00:00:26.469 --> 00:00:29.401
+So the owner check sees the right owner every time.
+
+8
+00:00:29.801 --> 00:00:34.426
+The passcode keeps strangers out. It cannot tell the people inside apart.
+
+9
+00:00:35.426 --> 00:00:37.930
+Think of the front desk of an office building.
+
+10
+00:00:38.330 --> 00:00:44.057
+A door code lets anyone with the code walk in. A badge is better.
+
+11
+00:00:44.457 --> 00:00:50.940
+The desk checks that the badge comes from this building's office, names this building, and has a valid date.
+
+12
+00:00:51.440 --> 00:00:58.569
+Then the desk looks up the badge number in its own list. Each door checks again, and the vault asks you to badge in again.
+
+13
+00:00:58.969 --> 00:01:05.896
+Map it. The badge is the token, the office is the issuer, the number is the subject, and each door is a rule.
+
+14
+00:01:06.296 --> 00:01:11.883
+The picture breaks at one point. Anyone who copies a token holds it, so a token must expire soon.
+
+15
+00:01:12.883 --> 00:01:18.170
+Most people say: add a real sign-in. The browser sends a token with each request.
+
+16
+00:01:18.570 --> 00:01:21.387
+The starter decodes the body of the token and trusts it.
+
+17
+00:01:21.787 --> 00:01:25.988
+Run the attack check on the starter. Only three of ten cases hold.
+
+18
+00:01:26.388 --> 00:01:31.103
+Why? Anybody can read the body of a token. And anybody can write one.
+
+19
+00:01:32.103 --> 00:01:36.574
+So first, verify the token, in a fixed order, and fail closed.
+
+20
+00:01:36.974 --> 00:01:43.154
+The algorithm is the one that the app expects, never the value none. Then the signature must match.
+
+21
+00:01:43.554 --> 00:01:48.318
+The issuer is the one provider that the app trusts, and the audience is this app.
+
+22
+00:01:48.718 --> 00:01:51.879
+And the token is not expired, with thirty seconds of leeway.
+
+23
+00:01:52.279 --> 00:01:55.539
+Seven bad tokens give seven refusals, and no payment.
+
+24
+00:01:56.539 --> 00:02:00.614
+A verified token names a person, but not yet a user of your app.
+
+25
+00:02:01.114 --> 00:02:08.093
+So map the pair of issuer and subject to your own user id. Never the email, because an email can change.
+
+26
+00:02:08.493 --> 00:02:12.487
+And the user id comes from this map, never from the request.
+
+27
+00:02:12.887 --> 00:02:18.147
+In the starter, Bob puts Alice's user id in the request body, and the payment goes out.
+
+28
+00:02:19.147 --> 00:02:23.014
+Now Bob is verified. Can Bob approve Alice's payment?
+
+29
+00:02:23.714 --> 00:02:32.385
+A login says who you are, and nothing about what you can do. That gap has a name: broken object level authorization.
+
+30
+00:02:32.885 --> 00:02:38.500
+So keep a table of rules, with one line for each action, and the object that the user must own.
+
+31
+00:02:38.900 --> 00:02:46.953
+An action with no line is refused. A missing request and the request of another user get the same answer: not your request.
+
+32
+00:02:47.953 --> 00:02:53.758
+One line asks for more. An approval moves money, so it needs a sign-in from the last five minutes.
+
+33
+00:02:54.158 --> 00:02:58.598
+Alice signed in twenty minutes ago, so her approval is refused.
+
+34
+00:02:58.998 --> 00:03:03.541
+A session that somebody left open an hour ago can still read the bills. It cannot pay them.
+
+35
+00:03:04.541 --> 00:03:11.333
+One more gap. The state lived in a file inside the container, so the next deploy lost every waiting request.
+
+36
+00:03:11.833 --> 00:03:14.990
+Now the state goes into a file that survives a restart.
+
+37
+00:03:15.390 --> 00:03:21.336
+After a restart, Alice approves her request, and the payment is scheduled. A second approval is refused.
+
+38
+00:03:21.736 --> 00:03:24.847
+Every refusal goes into an audit table, without the token.
+
+39
+00:03:25.847 --> 00:03:29.943
+Run the attack check again. Now ten of ten cases hold.
+
+40
+00:03:30.343 --> 00:03:36.592
+Repeat the two guards. The attack suite holds eight of eight, and the rollback drill passes seven of seven.
+
+41
+00:03:36.992 --> 00:03:42.544
+Some gaps only a hosted test can prove, such as key rotation and storage on the host.
+
+42
+00:03:42.944 --> 00:03:45.654
+List each one in the hosting notes, with its test.
+
+43
+00:03:46.654 --> 00:03:50.658
+So, Bob approves Alice's payment. What happens now?
+
+44
+00:03:51.358 --> 00:03:58.610
+The token is real, and the map finds Bob. But Bob does not own the request, so the rule refuses it.
+
+45
+00:03:59.010 --> 00:04:03.293
+Verify the token, map the user, check the rule, and only then act.
+
+46
+00:04:03.693 --> 00:04:08.713
+A verified token says who you are. A rule for each action says what you can do.
+
