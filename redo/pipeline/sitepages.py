@@ -40,26 +40,26 @@ ORIGIN_HEAD = ("try{if(!localStorage.getItem('origin-style-2')&&localStorage.get
 STYLEPOP = (SITE / "stylepop.html").read_text().rstrip("\n").replace("{{STYLE_AV}}\n", "").replace("{{STYLE_AV}}", "")
 
 CSS = """
-.sp { max-width: 44rem; margin: 0 auto; padding: 40px 22px 64px; }
+.sp { max-width: calc(700px + 44px); margin: 0 auto; padding: 40px 22px 64px; }
 .sp h1 { font-size: 34px; line-height: 1.2; margin: 6px 0 14px; letter-spacing: -.3px; }
 .sp h2 { font-size: 21px; margin: 34px 0 8px; }
-.sp p, .sp li { font-size: calc(16px * var(--tz, 1)); line-height: 1.65; color: var(--ink-2); }
+.sp p, .sp li { font-size: calc(18px * var(--tz, 1)); line-height: 1.6; color: var(--ink-2); }
 .sp ul { padding-left: 1.2em; }
 .sp li + li { margin-top: 6px; }
 .sp a { color: var(--link, var(--ink)); }
-.sp .lead { font-size: calc(18px * var(--tz, 1)); color: var(--ink); }
+.sp .lead { font-size: calc(20px * var(--tz, 1)); color: var(--ink); }
 .sp .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 6px; }
 .fix { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 12px; }
 .fix li { margin: 0; padding: 14px 16px; }
-.fix b { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--ink); margin-bottom: 4px; line-height: 1.5; }
+.fix b { display: block; font-size: calc(15px * var(--tz, 1)); color: var(--ink); margin-bottom: 4px; line-height: 1.5; }
 .fix b a { color: inherit; }
-.fix p { margin: 0; font-size: calc(15px * var(--tz, 1)); }
+.fix p { margin: 0; font-size: calc(17px * var(--tz, 1)); }
 .rt-block { padding: 18px 20px; margin: 22px 0; }
 .rt-block h2 { margin-top: 4px; }
 .rt-block h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
 .rt-l, .rt-sum { margin: 0; }
 .rt-sum li span { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); }
-.rt-pys { list-style: none; padding: 0; display: grid; gap: 10px; }
+.rt-pys { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .rt-py label { display: flex; gap: 8px; align-items: baseline; font-size: calc(15px * var(--tz, 1)); color: var(--ink); cursor: pointer; }
 .rt-py pre { margin: 6px 0 0 24px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font-size: 13px; }
 .rt-cps li span { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); }
@@ -73,9 +73,10 @@ CSS = """
 .gl-s[hidden], .gl-i[hidden], .gl-az[hidden] { display: none; }
 .gl { margin: 0; }
 .gl-i { padding: 10px 0; scroll-margin-top: 72px; }
-.gl dt { font-weight: 600; color: var(--ink); font-size: calc(16px * var(--tz, 1)); }
-.gl dd { margin: 2px 0 0; font-size: calc(16px * var(--tz, 1)); line-height: 1.6; color: var(--ink-2); }
-.gl-in { display: block; font-size: calc(13.5px * var(--tz, 1)); color: var(--muted); margin-top: 2px; }
+.gl dt { font-weight: 600; color: var(--ink); font-size: calc(18px * var(--tz, 1)); }
+.gl dd { margin: 2px 0 0; font-size: calc(18px * var(--tz, 1)); line-height: 1.6; color: var(--ink-2); }
+.gl-in { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); margin-top: 2px; }
+@media (max-width: 560px) { .sp p, .sp li, .gl dt, .gl dd { font-size: calc(17px * var(--tz, 1)); } .sp .lead { font-size: calc(18px * var(--tz, 1)); } }
 .sp-foot { border-top: 1px solid var(--line); padding: 22px; text-align: center; font-size: 12.5px; color: var(--muted); }
 .sp-foot a { color: var(--ink-2); }
 """
@@ -267,11 +268,11 @@ _gl_groups = {}
 for _e in GL:
     _gl_groups.setdefault(_letter(_e), []).append(_e)
 glossary = f"""<span class="ido-eyebrow">Glossary</span>
-<h1>{len(GL)} terms, each in plain words</h1>
-<p class="lead">This page lists every term that a lesson explains. Each term shows the meaning from the first lesson that uses it, with a link to that lesson.</p>
+<h1>Every term in plain words</h1>
+<p class="lead">The lessons explain {len(GL)} terms. Each term has the meaning from the first lesson that uses it, and a link to that lesson.</p>
 <p class="gl-find"><label for="glq">Find a term</label><input id="glq" type="search" autocomplete="off" spellcheck="false" placeholder="token, RAG, eval"></p>
 <nav class="gl-az" aria-label="Jump to a letter">{"".join(f'<a href="#gl-{k.lower()}">{k}</a>' for k in _gl_groups)}</nav>
-<p id="glNone" hidden>No term starts with these letters. Try the search button at the top right: it searches the lesson text.</p>
+<p id="glNone" hidden>No term starts with these letters. The search button at the top right searches the lesson text.</p>
 {chr(10).join(f'<section class="gl-s" id="gl-{k.lower()}" aria-labelledby="gl-h-{k.lower()}"><h2 id="gl-h-{k.lower()}">{k}</h2><dl class="gl">' + "".join(gl_item(e) for e in v) + "</dl></section>" for k, v in _gl_groups.items())}
 """
 GL_JS = ("<script>(function(){var q=document.getElementById('glq'),it=[].slice.call(document.querySelectorAll('.gl-i')),"
