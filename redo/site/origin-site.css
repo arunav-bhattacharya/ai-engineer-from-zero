@@ -185,18 +185,15 @@ html[data-toc="off"] { --measure: calc(700px * min(1, var(--fs))); }
 /* Text size: the site's 100% is the skill's 90% (owner). origin-style.js multiplies every chosen size by the same 0.9 (TEXT_BASE). */
 :root { --fs: .9; }
 
-/* "from zero" in "AI Engineer, from zero" (owner): a signature, not a highlight. The words are in a script face
-   (Great Vibes), with one light pen swash under them in the accent. Top bar, landing title and footers.
-   The swash is a mask, so it takes the accent of the Style menu; on dark paper the words take the accent too. */
+/* "from zero" in "AI Engineer, from zero" (owner): the words keep the title's own font; only the highlight is a signature,
+   one light pen swash under them (a mask, so it takes the Style menu's accent). Top bar, landing title and footers. */
 .o-brand i, .hero h1 mark, .afz-zero { position: relative; display: inline-block; white-space: nowrap; background: none;
-  font: 400 1.45em/.8 "Great Vibes", "Segoe Script", cursive; letter-spacing: 0; color: var(--ink-2, var(--ink));
-  padding: 0 .1em .1em .04em; margin-left: .04em; vertical-align: -.04em; }
-.o-brand i::after, .hero h1 mark::after, .afz-zero::after { content: ""; position: absolute; left: -.04em; right: -.12em; bottom: -.14em;
-  height: .36em; background: color-mix(in srgb, var(--accent) 62%, var(--paper)); pointer-events: none;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M2 10 C 30 4, 70 3, 118 6 C 90 7, 50 9, 24 12' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M2 10 C 30 4, 70 3, 118 6 C 90 7, 50 9, 24 12' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
-html[data-theme="dark"] .o-brand i, html[data-theme="dark"] .hero h1 mark, html[data-theme="dark"] .afz-zero { color: var(--accent); }
-html[data-theme="dark"] .o-brand i::after, html[data-theme="dark"] .hero h1 mark::after, html[data-theme="dark"] .afz-zero::after { background: color-mix(in srgb, var(--accent) 55%, var(--paper)); }
+  font-style: normal; font-weight: inherit; color: var(--ink); padding: 0 .06em .08em; }
+.o-brand i::after, .hero h1 mark::after, .afz-zero::after { content: ""; position: absolute; left: -.02em; right: -.1em; bottom: -.2em;
+  height: .34em; background: color-mix(in srgb, var(--accent) 55%, var(--paper)); pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 26 5, 64 4, 116 6 C 84 8, 44 10, 18 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16' preserveAspectRatio='none'%3E%3Cpath d='M3 9 C 26 5, 64 4, 116 6 C 84 8, 44 10, 18 14' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+html[data-theme="dark"] .o-brand i::after, html[data-theme="dark"] .hero h1 mark::after, html[data-theme="dark"] .afz-zero::after { background: color-mix(in srgb, var(--accent) 60%, var(--paper)); }
 
 /* Code theme (Style card, owner fix): the site's code blocks are .code and pre.cx, not Origin's .o-code, so data-code needs its own rules.
    The token map is declared again on each block: --ij-* set on :root resolve once there and would not follow a block's own --c-* values. */
