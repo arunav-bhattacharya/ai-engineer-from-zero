@@ -46,18 +46,18 @@ Not on a Mac? Skip the direnv line and set `ANTHROPIC_API_KEY` in your shell's e
 
 ### Run the eval on one provider
 
-The agent and its input screen use the same provider, so a run needs one key, or none with Ollama. Run every command from the repo root, after the setup above. Keep each key in the macOS Keychain (`security add-generic-password -a "$USER" -s NAME -U -w`) and read it into the shell for the run. Never write a key in a file in the repo.
+Two settings pick the models. `HELPER_AGENT` and `HELPER_MODEL` pick the account agent and its input screen. `LLM_MODEL` picks the local model for the router and the policy answers (`llm.py`, Ollama by default). The search index always uses Ollama's `nomic-embed-text`, so every run needs Ollama, and a run with no key is free. Run every command from the repo root, after the setup above. Keep each key in the macOS Keychain (`security add-generic-password -a "$USER" -s NAME -U -w`) and read it into the shell for the run. Never write a key in a file in the repo.
 
 | Provider | What you need | The run |
 |---|---|---|
-| Ollama (free, local) | the Ollama app and `ollama pull qwen3.5:4b` | `HELPER_AGENT=ollama HELPER_MODEL=qwen3.5:4b uv run python -m evals.run_helper --trials 3` |
+| Ollama (free, local) | the Ollama app and `ollama pull qwen3.5:9b` | `HELPER_AGENT=ollama LLM_MODEL=qwen3.5:9b uv run python -m evals.run_helper --trials 3` |
 | Claude (default) | `ANTHROPIC_API_KEY`, from console.anthropic.com | `uv run python -m evals.run_helper --trials 3` |
 | OpenAI | `OPENAI_API_KEY`, from platform.openai.com | `HELPER_AGENT=openai HELPER_MODEL=MODEL uv run python -m evals.run_helper --trials 3` |
 | Google Gemini | `GEMINI_API_KEY`, from aistudio.google.com | `HELPER_AGENT=google HELPER_MODEL=MODEL uv run python -m evals.run_helper --trials 3` |
 
 - For OpenAI and Gemini, replace `MODEL` with a model id from the provider's own model list. Then add the model and its price per million tokens to `PRICES` in `helper/budget.py`. The spend cap refuses a paid model with no price, and the run shows "budget" for every turn until you add it.
 - Gemini runs through Google's OpenAI-compatible endpoint (`https://generativelanguage.googleapis.com/v1beta/openai/`). Google calls that support beta, so check a failed call against their compatibility page first.
-- Ollama is free and needs no key. A small local model can pass fewer tasks than Haiku; compare your own runs. Without `HELPER_MODEL`, Ollama runs use `qwen3.5:9b` (pull it first).
+- Without `HELPER_MODEL`, an Ollama agent uses `qwen3.5:9b`. Without `LLM_MODEL`, the router and the policy answers use `qwen3.5:4b`. Set both models when you compare runs, or the router stays on the small model.
 - The result goes to `evals/helper_results/`. A run counts for a release only when it is whole, on a clean tree, with no must-pass failure (`evals/runcheck.py`).
 
 Tested from a clean clone on TODO add the date.
