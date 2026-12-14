@@ -1,0 +1,42 @@
+{
+ "helper": {
+  "title": "Bill-pay helper: protected hosting (capstone)",
+  "root": ".",
+  "files": ["helper/__init__.py", "helper/identity.py", "helper/payments.py", "helper/fakedata.py", "helper/protected.py",
+            "helper/protected_check.py", "helper/protected_starter.py", "helper/HOSTING.md", "tests/test_protected.py"],
+  "readme": "portfolio/readmes/helper.md",
+  "deps": {"faker": "faker==40.43.0", "pytest": "pytest>=9.0"},
+  "results": [{"cmd": ["-m", "helper.protected_check"], "expect": "helper.protected: 10 of 10 cases hold"}],
+  "tests": ["-m", "pytest", "-q", "tests/test_protected.py"]
+ },
+ "retrieval": {
+  "title": "Keyword against hybrid retrieval, with access rules",
+  "root": ".",
+  "files": ["rag/keyword_vs_hybrid.py", "tests/test_keyword_vs_hybrid.py"],
+  "readme": "portfolio/readmes/retrieval.md",
+  "deps": {"pytest": "pytest>=9.0"},
+  "results": [{"cmd": ["-m", "rag.keyword_vs_hybrid"], "expect": "hybrid   recall@2 8/8  MRR 0.94  supported 8/8"}],
+  "tests": ["-m", "pytest", "-q", "tests/test_keyword_vs_hybrid.py"]
+ },
+ "research": {
+  "title": "Research agent with an evidence ledger, under attack",
+  "after": ["w10d11", "w10d12"],
+  "root": ".",
+  "files": ["research/__init__.py", "research/pages.py", "research/claims.py", "research/ledger.py", "research/ledger_agent.jsonl",
+            "research/attack.py", "tests/test_research.py", "tests/test_attack.py"],
+  "readme": "portfolio/readmes/research.md",
+  "deps": {"pytest": "pytest>=9.0"},
+  "results": [{"cmd": ["-m", "research.ledger", "research/ledger_agent.jsonl"], "expect": "5 supported, 4 refuted, 3 unresolved"},
+              {"cmd": ["-m", "research.attack"], "expect": "release gate for candidate: FAIL"}],
+  "tests": ["-m", "pytest", "-q", "tests/test_research.py", "tests/test_attack.py"]
+ },
+ "draft": {
+  "title": "A first draft of the retrieval project (fails on purpose)",
+  "root": "portfolio/examples/draft",
+  "files": ["search.py", "tests/test_search.py", "settings.env"],
+  "readme": "portfolio/examples/draft/README.md",
+  "deps": {"pytest": "pytest>=9.0"},
+  "results": [{"cmd": ["search.py"], "expect": "recall@2 8/8"}],
+  "tests": ["-m", "pytest", "-q", "tests/test_search.py"]
+ }
+}

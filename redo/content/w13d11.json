@@ -1,0 +1,340 @@
+{
+ "id": "w13d11",
+ "title": "Portfolio workshop: check each project in a clean folder",
+ "minutes": 45,
+ "goal": "By the end you can choose your portfolio projects and prove that each one runs from a clean folder. You check dependencies, results, documentation and secrets with one script, and you fix every failure before a reviewer sees it.",
+ "guess": {
+  "q": "Your project passes all its tests on your laptop. A reviewer copies only the files in your repo and runs the same tests. What fails most often?",
+  "options": [
+   "A file or package that your laptop has, but the repo does not list",
+   "The reviewer's Python is too fast",
+   "The tests are random",
+   "Nothing: tests that pass prove the repo is complete"
+  ],
+  "answer": 0,
+  "why": "Your laptop has years of installed packages and an editable install of the whole course folder. A reviewer has only what your repo lists."
+ },
+ "terms": [
+  {
+   "term": "Portfolio project",
+   "plain": "A small, finished project that a reviewer can run and judge on its own, with its own README and results."
+  },
+  {
+   "term": "Manifest",
+   "plain": "The list of what belongs to a project: its files, its dependencies, its result commands and its README."
+  },
+  {
+   "term": "Clean folder",
+   "plain": "A new, empty folder that receives only the files in the manifest, so nothing else on your machine can help."
+  },
+  {
+   "term": "Editable install",
+   "plain": "An install that puts your source folder on the import path. Useful while you work, and it hides missing files."
+  },
+  {
+   "term": "Result line",
+   "plain": "The exact line that a command prints, such as `10 of 10 cases hold`, and that the README quotes word for word."
+  },
+  {
+   "term": "Secret",
+   "plain": "A key, token or password. It never goes in a repo; it comes from the environment at run time."
+  }
+ ],
+ "sections": [
+  {
+   "h": "\"It works on my machine\" is not a portfolio",
+   "body": "Picture a reviewer who opens your repo on a Friday. They copy it, run the command in your README, and get `ModuleNotFoundError`. They close the tab. Your project works; it simply works on your machine only.\n\nIn w13d7 you shipped the helper with a scorecard. A portfolio usually holds two or three projects, and each must stand on its own. The trap is your own laptop. The course folder has an editable install, so every file in it is importable from anywhere. A project that forgets a file still passes on your machine.\n\nIn this lesson, you choose your projects and check each one the way a reviewer meets it. The check runs in a clean folder that sees only what the project lists.",
+   "try": {
+    "title": "List the projects",
+    "minutes": 2,
+    "steps": [
+     "Add the files from the Code section to `portfolio/`.",
+     "Run `uv run python -m portfolio.check --list`."
+    ],
+    "expect": "Four lines. `research` shows `[locked: finish Research with an evidence ledger and Research when pages lie]`."
+   },
+   "refs": []
+  },
+  {
+   "h": "Choose two or three projects",
+   "body": "Three projects come from this course:\n- `helper`: the protected bill-pay helper, your capstone\n- `retrieval`: keyword against hybrid search, with access rules and six numbers\n- `research`: the research agent with its evidence ledger, under attack\n\nThe capstone is always in. Add the retrieval project for a second, smaller piece that a reviewer reads in ten minutes. The research project unlocks only after the two optional research lessons, because its README quotes their results.\n\nEach project has an entry in `portfolio/projects.json`. The entry lists the files, the dependencies with their pins, the result commands with the line that each must print, the tests and the README. The manifest is the contract: what it lists is the project, and nothing else is.",
+   "try": {
+    "title": "Unlock the third project",
+    "minutes": 2,
+    "steps": [
+     "Run `uv run python -m portfolio.check research`.",
+     "Run it again with `--done w10d11,w10d12`."
+    ],
+    "expect": "The first run says `research: locked until you finish ...`. The second run checks it and ends with `1 of 1 selected project(s) pass in a clean folder`."
+   },
+   "refs": []
+  },
+  {
+   "h": "A clean folder that cannot see your repo",
+   "body": "The checker copies the files in the manifest into a new temporary folder, and nothing else. Then it runs Python with [`-S`](https://docs.python.org/3/using/cmdline.html#cmdoption-S), with only two entries on `PYTHONPATH`: the clean folder, and the folder of installed packages. The `-S` flag skips the site setup, so the editable install of the course folder never loads. A file that the manifest forgets fails here, as it fails for a reviewer.\n\nThe dependency check reads every `import` and asks three questions. Is it the standard library? Is it a file of the project? Is it declared, with a pin? A static scan has limits, though. The first run of the helper passed the scan and failed a test: `protected_check.py` loads the starter file through `importlib`, which a scan cannot see. Only the clean run caught it.",
+   "try": {
+    "title": "Find the hidden file",
+    "minutes": 4,
+    "steps": [
+     "Remove `\"helper/protected_starter.py\"` from the helper entry in `portfolio/projects.json`.",
+     "Run `uv run python -m portfolio.check helper`, then put the line back."
+    ],
+    "expect": "`deps ok`, but `tests FAIL: 1 failed, 13 passed`. With the line back, the helper passes."
+   },
+   "refs": [
+    {
+     "title": "Python command line: the -S option and PYTHONPATH (Python docs)",
+     "url": "https://docs.python.org/3/using/cmdline.html#cmdoption-S",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Results, documentation and secrets",
+   "body": "Three more checks finish the job:\n- results: each result command runs in the clean folder and must print its result line\n- docs: the README has Problem, Run it, Results and Limits, and quotes every result line word for word\n- secrets: no key-like literal, no private key block, no provider key format, no `.env` file\n\nThe docs check ties the README to the code. If the README says `recall@2 9/8` and the code prints `8/8`, the check fails. A number in a README is a claim, and the clean run is its evidence.\n\nThe secrets check is a net, not a guarantee. Keep keys out of the code from the start: read them from the environment, as [the twelve-factor config rule](https://12factor.net/config) says. Turn on [secret scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning) for the public repo as a second net.",
+   "try": {
+    "title": "Check all three",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m portfolio.check helper retrieval research --done w10d11,w10d12`."
+    ],
+    "expect": "Each project shows `ok` on all five checks, and the last line reads `3 of 3 selected project(s) pass in a clean folder`."
+   },
+   "refs": [
+    {
+     "title": "The Twelve-Factor App: III. Config",
+     "url": "https://12factor.net/config",
+     "kind": "article"
+    },
+    {
+     "title": "About secret scanning (GitHub Docs)",
+     "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "A first draft that fails five checks",
+   "body": "The `draft` entry is a first draft of the retrieval project. It fails on purpose, in the ways that first drafts usually fail. It imports a package that it never declares, and a helper file that it never includes. It keeps a key in the code and a `.env` file in the folder. Its README skips Run it and Limits.\n\nRead the report from top to bottom and fix in that order: dependencies first, because the results and the tests cannot pass without them. Each fix is small. Together, they decide whether a reviewer gets past the first command.\n\nRun the checker before every push to the public repo, not once at the end. Then a reviewer always meets the project in the state that the report shows.",
+   "try": {
+    "title": "Read the draft report",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m portfolio.check draft`.",
+     "Write down each FAIL line and the fix for it."
+    ],
+    "expect": "Five checks fail: deps, results, tests, docs and secrets. Only the clean copy passes."
+   },
+   "refs": []
+  }
+ ],
+ "analogy": "Checking a project in a clean folder works like a cooking show that sends a recipe to a viewer. In the studio kitchen, the dish always works: the salt is in the drawer, and a helper has the oven warm. The viewer has only the recipe card. So before the card goes out, the show cooks the dish in an empty test kitchen with only the items on the card. Map it part by part. The studio kitchen is your laptop, and the recipe card is the manifest. The empty test kitchen is the clean folder. The photo on the card is the result line in the README. The picture breaks at one point. A missing pinch of salt only changes the taste. A missing file stops the program at once.",
+ "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The manifest lists the files. Only those files go into a clean folder, where Python runs with -S and cannot see the repo. Five checks run there: deps, results, tests, docs and secrets. A project passes only if all five pass.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Only what the manifest lists reaches the clean folder</text><rect class=\"bx\" x=\"8\" y=\"86\" width=\"96\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"56\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Your repo</text><text class=\"ts\" x=\"56\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">everything</text><rect class=\"bxp\" x=\"132\" y=\"86\" width=\"96\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"180\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Manifest</text><text class=\"tk\" x=\"180\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">listed files</text><rect class=\"bxo\" x=\"256\" y=\"86\" width=\"104\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"308\" y=\"106\" font-size=\"12\" text-anchor=\"middle\">Clean folder</text><text class=\"tk\" x=\"308\" y=\"123\" font-size=\"10\" text-anchor=\"middle\">python -S</text><rect class=\"bxg\" x=\"388\" y=\"52\" width=\"124\" height=\"116\" rx=\"10\"/><text class=\"tk\" x=\"450\" y=\"74\" font-size=\"12\" text-anchor=\"middle\">Five checks</text><text class=\"tk\" x=\"450\" y=\"94\" font-size=\"11\" text-anchor=\"middle\">deps</text><text class=\"tk\" x=\"450\" y=\"110\" font-size=\"11\" text-anchor=\"middle\">results</text><text class=\"tk\" x=\"450\" y=\"126\" font-size=\"11\" text-anchor=\"middle\">tests</text><text class=\"tk\" x=\"450\" y=\"142\" font-size=\"11\" text-anchor=\"middle\">docs</text><text class=\"tk\" x=\"450\" y=\"158\" font-size=\"11\" text-anchor=\"middle\">secrets</text><line class=\"ln\" x1=\"104\" y1=\"110\" x2=\"130\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"228\" y1=\"110\" x2=\"254\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"360\" y1=\"110\" x2=\"386\" y2=\"110\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"180\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">a forgotten file never arrives</text><text class=\"ts\" x=\"308\" y=\"170\" font-size=\"11\" text-anchor=\"middle\">the repo is not</text><text class=\"ts\" x=\"308\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">importable here</text><text class=\"ts\" x=\"260\" y=\"232\" font-size=\"11\" text-anchor=\"middle\">a project passes only when all five checks pass</text></svg>",
+ "diagram_caption": "Only the files in the manifest reach the clean folder, where Python cannot see the repo. Five checks run there, and a project passes only when all five pass.",
+ "worked": {
+  "title": "Check the portfolio",
+  "steps": [
+   {
+    "say": "List the projects. The research project stays locked until you finish the two research lessons.",
+    "lang": "text",
+    "code": "helper     Bill-pay helper: protected hosting (capstone)\nretrieval  Keyword against hybrid retrieval, with access rules\nresearch   Research agent with an evidence ledger, under attack  [locked: finish Research with an evidence ledger and Research when pages lie]\ndraft      A first draft of the retrieval project (fails on purpose)"
+   },
+   {
+    "say": "The first run of the helper. The dependency scan is happy, but one test fails in the clean folder: the manifest forgot a file that `importlib` loads.",
+    "lang": "text",
+    "code": "helper: FAIL  (Bill-pay helper: protected hosting (capstone))\n  deps     ok\n  results  ok\n  tests    FAIL\n           tests fail: 1 failed, 13 passed in 0.19s\n  docs     ok\n  secrets  ok\n0 of 1 selected project(s) pass in a clean folder"
+   },
+   {
+    "say": "After the fix, all three projects pass every check in a clean folder.",
+    "lang": "text",
+    "code": "helper: PASS  (Bill-pay helper: protected hosting (capstone))\n  deps     ok\n  results  ok\n  tests    ok\n  docs     ok\n  secrets  ok\nretrieval: PASS  (Keyword against hybrid retrieval, with access rules)\n  deps     ok\n  results  ok\n  tests    ok\n  docs     ok\n  secrets  ok\nresearch: PASS  (Research agent with an evidence ledger, under attack)\n  deps     ok\n  results  ok\n  tests    ok\n  docs     ok\n  secrets  ok\n3 of 3 selected project(s) pass in a clean folder"
+   },
+   {
+    "say": "The first draft of the retrieval project fails five checks. Fix the dependencies first, then the rest.",
+    "lang": "text",
+    "code": "draft: FAIL  (A first draft of the retrieval project (fails on purpose))\n  deps     FAIL\n           rag.utils (in search.py) is not declared and not a file of the project\n           rank_bm25 (in search.py) is not declared and not a file of the project\n  results  FAIL\n           `search.py` exits 1: ModuleNotFoundError: No module named 'rank_bm25'\n  tests    FAIL\n           tests fail: 1 failed in 0.05s\n  docs     FAIL\n           README has no '## Run it' section\n           README has no '## Limits' section\n  secrets  FAIL\n           search.py:5: key-like literal\n           settings.env: an env file in the project\n0 of 1 selected project(s) pass in a clean folder"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "portfolio/check.py",
+   "src": "# portfolio/check.py\n\"\"\"Check portfolio projects in a clean folder (w13d11). For each selected project:\n  1. clean copy   copy only the files that the manifest lists into a new temporary folder\n  2. deps         every import is the standard library, a file of the project, or a declared dependency\n  3. results      each result command runs in the clean folder and prints the line that the README quotes\n  4. tests        the project's tests pass in the clean folder\n  5. docs         the README has Problem, Run it, Results and Limits, and quotes every expected result line\n  6. secrets      no key-like literal, private key block or .env file in the copy\nThe clean run uses `python -S` with only the clean folder and the venv's site-packages on the path: the repo itself\nis NOT importable, so a file that the manifest forgets fails here as it fails on a reviewer's machine.\nThe research project unlocks only after w10d11 and w10d12 (pass them with --done).\nRun from the repo root:\n    uv run python -m portfolio.check --list\n    uv run python -m portfolio.check helper retrieval\n    uv run python -m portfolio.check research --done w10d11,w10d12\n    uv run python -m portfolio.check draft          # a first draft that fails on purpose\n\"\"\"\nimport argparse\nimport ast\nimport json\nimport os\nimport re\nimport shutil\nimport subprocess\nimport sys\nimport sysconfig\nimport tempfile\nfrom pathlib import Path\n\nLABS = Path(__file__).resolve().parents[1]\nPROJECTS = json.loads((Path(__file__).parent / \"projects.json\").read_text())\nSECTIONS = [\"Problem\", \"Run it\", \"Results\", \"Limits\"]\nSECRET = [\n    (re.compile(r\"(?i)\\b\\w*(api_key|apikey|token|secret|password)\\w*\\s*=\\s*[\\\"'][^\\\"']{12,}[\\\"']\"), \"key-like literal\"),\n    (re.compile(r\"-----BEGIN [A-Z ]*PRIVATE KEY-----\"), \"private key block\"),\n    (re.compile(r\"\\bsk-[A-Za-z0-9_-]{24,}\"), \"provider key format\"),\n    (re.compile(r\"\\bAKIA[0-9A-Z]{16}\\b\"), \"cloud access key format\"),\n]\nLABELS = {\"w10d11\": \"Research with an evidence ledger\", \"w10d12\": \"Research when pages lie\"}\n\n\ndef locked(p, done):\n    return [LABELS.get(x, x) for x in p.get(\"after\", []) if x not in done]\n\n\ndef clean_copy(name, p, dest):\n    root = LABS / p[\"root\"]\n    for f in p[\"files\"]:\n        src = root / f\n        if not src.exists():\n            return f\"manifest lists a missing file: {f}\"\n        (dest / f).parent.mkdir(parents=True, exist_ok=True)\n        shutil.copy2(src, dest / f)\n    shutil.copy2(LABS / p[\"readme\"], dest / \"README.md\")\n    return None\n\n\ndef run(dest, args, timeout=120):\n    env = {\"PATH\": os.environ.get(\"PATH\", \"\"), \"HOME\": os.environ.get(\"HOME\", \"\"), \"LANG\": \"C.UTF-8\",\n           \"PYTHONPATH\": os.pathsep.join([str(dest), sysconfig.get_paths()[\"purelib\"]]), \"PYTHONDONTWRITEBYTECODE\": \"1\"}\n    r = subprocess.run([sys.executable, \"-S\", *args], cwd=dest, env=env, capture_output=True, text=True, timeout=timeout)\n    return r.returncode, r.stdout + r.stderr\n\n\ndef imports(dest):\n    found = {}\n    for f in dest.rglob(\"*.py\"):\n        for node in ast.walk(ast.parse(f.read_text())):\n            if isinstance(node, ast.Import):\n                names = [a.name for a in node.names]\n            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:\n                names = [node.module]\n            else:\n                continue\n            for n in names:\n                found.setdefault(n, str(f.relative_to(dest)))\n    return found\n\n\ndef check_deps(dest, p):\n    bad = []\n    for mod, where in sorted(imports(dest).items()):\n        top = mod.split(\".\")[0]\n        if top in sys.stdlib_module_names or top in p[\"deps\"]:\n            continue\n        parts = mod.split(\".\")\n        local = any((dest.joinpath(*parts[:i]).with_suffix(\".py\")).exists() or dest.joinpath(*parts[:i]).is_dir()\n                    for i in range(len(parts), 0, -1))\n        if not local:\n            bad.append(f\"{mod} (in {where}) is not declared and not a file of the project\")\n        elif not ((dest.joinpath(*parts).with_suffix(\".py\")).exists() or dest.joinpath(*parts).is_dir()\n                  or (dest.joinpath(*parts[:-1]).with_suffix(\".py\")).exists()):\n            bad.append(f\"{mod} (in {where}) is missing from the project\")\n    return bad\n\n\ndef check_docs(dest, p):\n    text = (dest / \"README.md\").read_text()\n    bad = [f\"README has no '## {s}' section\" for s in SECTIONS if not re.search(rf\"^## {re.escape(s)}\\s*$\", text, re.M)]\n    bad += [f\"README does not quote the result line: {r['expect']}\" for r in p[\"results\"] if r[\"expect\"] not in text]\n    return bad\n\n\ndef check_secrets(dest):\n    bad = []\n    for f in sorted(x for x in dest.rglob(\"*\") if x.is_file()):\n        rel = str(f.relative_to(dest))\n        if f.name == \".env\" or f.suffix == \".env\" or f.name.startswith(\".env.\"):\n            bad.append(f\"{rel}: an env file in the project\")\n        for line_no, line in enumerate(f.read_text(errors=\"ignore\").splitlines(), 1):\n            for pat, what in SECRET:\n                if pat.search(line):\n                    bad.append(f\"{rel}:{line_no}: {what}\")\n    return bad\n\n\ndef check(name, done=frozenset(), out=print):\n    p = PROJECTS[name]\n    lock = locked(p, done)\n    if lock:\n        out(f\"{name}: locked until you finish {' and '.join(lock)}\")\n        return {\"project\": name, \"locked\": True, \"ok\": False, \"fails\": {}}\n    fails = {}\n    with tempfile.TemporaryDirectory(prefix=f\"clean-{name}-\") as tmp:\n        dest = Path(tmp)\n        miss = clean_copy(name, p, dest)\n        if miss:\n            fails[\"clean copy\"] = [miss]\n        else:\n            fails[\"deps\"] = check_deps(dest, p)\n            res = []\n            for r in p[\"results\"]:\n                code, text = run(dest, r[\"cmd\"])\n                if code != 0:\n                    res.append(f\"`{' '.join(r['cmd'])}` exits {code}: {text.strip().splitlines()[-1] if text.strip() else ''}\")\n                elif r[\"expect\"] not in text:\n                    res.append(f\"`{' '.join(r['cmd'])}` does not print: {r['expect']}\")\n            fails[\"results\"] = res\n            code, text = run(dest, p[\"tests\"])\n            fails[\"tests\"] = [] if code == 0 else [f\"tests fail: {text.strip().splitlines()[-1] if text.strip() else code}\"]\n            fails[\"docs\"] = check_docs(dest, p)\n            fails[\"secrets\"] = check_secrets(dest)\n    bad = {k: v for k, v in fails.items() if v}\n    out(f\"{name}: {'PASS' if not bad else 'FAIL'}  ({p['title']})\")\n    for k in [\"clean copy\", \"deps\", \"results\", \"tests\", \"docs\", \"secrets\"]:\n        if k in fails:\n            out(f\"  {k:8} {'ok' if not fails[k] else 'FAIL'}\")\n            for msg in fails[k]:\n                out(f\"           {msg}\")\n    return {\"project\": name, \"locked\": False, \"ok\": not bad, \"fails\": bad}\n\n\ndef main(argv=None):\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"projects\", nargs=\"*\")\n    ap.add_argument(\"--list\", action=\"store_true\")\n    ap.add_argument(\"--done\", default=\"\", help=\"finished lessons, comma separated, e.g. w10d11,w10d12\")\n    a = ap.parse_args(argv)\n    done = frozenset(x for x in a.done.split(\",\") if x)\n    if a.list or not a.projects:\n        for name, p in PROJECTS.items():\n            lock = locked(p, done)\n            print(f\"{name:10} {p['title']}\" + (f\"  [locked: finish {' and '.join(lock)}]\" if lock else \"\"))\n        return 0\n    results = [check(n, done) for n in a.projects]\n    print(f\"{sum(r['ok'] for r in results)} of {len(results)} selected project(s) pass in a clean folder\")\n    return 0 if all(r[\"ok\"] for r in results) else 1\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "run": "uv run python -m portfolio.check helper retrieval research --done w10d11,w10d12"
+  },
+  {
+   "lang": "json",
+   "title": "portfolio/projects.json",
+   "src": "{\n \"helper\": {\n  \"title\": \"Bill-pay helper: protected hosting (capstone)\",\n  \"root\": \".\",\n  \"files\": [\"helper/__init__.py\", \"helper/identity.py\", \"helper/payments.py\", \"helper/fakedata.py\", \"helper/protected.py\",\n            \"helper/protected_check.py\", \"helper/protected_starter.py\", \"helper/HOSTING.md\", \"tests/test_protected.py\"],\n  \"readme\": \"portfolio/readmes/helper.md\",\n  \"deps\": {\"faker\": \"faker==40.43.0\", \"pytest\": \"pytest>=9.0\"},\n  \"results\": [{\"cmd\": [\"-m\", \"helper.protected_check\"], \"expect\": \"helper.protected: 10 of 10 cases hold\"}],\n  \"tests\": [\"-m\", \"pytest\", \"-q\", \"tests/test_protected.py\"]\n },\n \"retrieval\": {\n  \"title\": \"Keyword against hybrid retrieval, with access rules\",\n  \"root\": \".\",\n  \"files\": [\"rag/keyword_vs_hybrid.py\", \"tests/test_keyword_vs_hybrid.py\"],\n  \"readme\": \"portfolio/readmes/retrieval.md\",\n  \"deps\": {\"pytest\": \"pytest>=9.0\"},\n  \"results\": [{\"cmd\": [\"-m\", \"rag.keyword_vs_hybrid\"], \"expect\": \"hybrid   recall@2 8/8  MRR 0.94  supported 8/8\"}],\n  \"tests\": [\"-m\", \"pytest\", \"-q\", \"tests/test_keyword_vs_hybrid.py\"]\n },\n \"research\": {\n  \"title\": \"Research agent with an evidence ledger, under attack\",\n  \"after\": [\"w10d11\", \"w10d12\"],\n  \"root\": \".\",\n  \"files\": [\"research/__init__.py\", \"research/pages.py\", \"research/claims.py\", \"research/ledger.py\", \"research/ledger_agent.jsonl\",\n            \"research/attack.py\", \"tests/test_research.py\", \"tests/test_attack.py\"],\n  \"readme\": \"portfolio/readmes/research.md\",\n  \"deps\": {\"pytest\": \"pytest>=9.0\"},\n  \"results\": [{\"cmd\": [\"-m\", \"research.ledger\", \"research/ledger_agent.jsonl\"], \"expect\": \"5 supported, 4 refuted, 3 unresolved\"},\n              {\"cmd\": [\"-m\", \"research.attack\"], \"expect\": \"release gate for candidate: FAIL\"}],\n  \"tests\": [\"-m\", \"pytest\", \"-q\", \"tests/test_research.py\", \"tests/test_attack.py\"]\n },\n \"draft\": {\n  \"title\": \"A first draft of the retrieval project (fails on purpose)\",\n  \"root\": \"portfolio/examples/draft\",\n  \"files\": [\"search.py\", \"tests/test_search.py\", \"settings.env\"],\n  \"readme\": \"portfolio/examples/draft/README.md\",\n  \"deps\": {\"pytest\": \"pytest>=9.0\"},\n  \"results\": [{\"cmd\": [\"search.py\"], \"expect\": \"recall@2 8/8\"}],\n  \"tests\": [\"-m\", \"pytest\", \"-q\", \"tests/test_search.py\"]\n }\n}\n",
+   "run": "(the manifest: one entry per project)"
+  },
+  {
+   "lang": "markdown",
+   "title": "portfolio/readmes/retrieval.md",
+   "src": "# Keyword against hybrid retrieval\n\n## Problem\nHelp-desk questions use other words than the docs. Keyword search misses them; hybrid search adds a meaning signal. Both searches apply the same access rules before ranking.\n\n## Run it\n    uv run python -m rag.keyword_vs_hybrid\n    uv run pytest -q tests/test_keyword_vs_hybrid.py\n\n## Results\n`hybrid   recall@2 8/8  MRR 0.94  supported 8/8`, against `keyword  recall@2 5/8` on the same 9 questions, with 0 leaks for both.\n\n## Limits\nThe meaning signal is a hand-made stand-in for an embedding model, on five fake docs. Real recall needs a real model and a larger test set.\n",
+   "run": "(one README per project; helper.md and research.md follow the same four sections)"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_portfolio.py",
+   "src": "\"\"\"w13d11: every selected portfolio project passes in a clean folder; the third project unlocks after E4 and E5.\"\"\"\nimport copy\n\nfrom portfolio import check as C\n\n\ndef quiet(_):\n    pass\n\n\ndef test_research_is_locked_until_e4_and_e5():\n    assert C.locked(C.PROJECTS[\"research\"], frozenset()) == [\"Research with an evidence ledger\", \"Research when pages lie\"]\n    assert C.check(\"research\", frozenset({\"w10d11\"}), quiet)[\"locked\"]\n    assert C.locked(C.PROJECTS[\"research\"], frozenset({\"w10d11\", \"w10d12\"})) == []\n\n\ndef test_three_projects_pass_in_a_clean_folder():\n    done = frozenset({\"w10d11\", \"w10d12\"})\n    assert [C.check(n, done, quiet)[\"ok\"] for n in (\"helper\", \"retrieval\", \"research\")] == [True, True, True]\n\n\ndef test_draft_fails_every_check_but_the_copy():\n    r = C.check(\"draft\", out=quiet)\n    assert not r[\"ok\"] and sorted(r[\"fails\"]) == [\"deps\", \"docs\", \"results\", \"secrets\", \"tests\"]\n    assert any(\"settings.env\" in m for m in r[\"fails\"][\"secrets\"]) and any(\"key-like\" in m for m in r[\"fails\"][\"secrets\"])\n\n\ndef test_repo_is_not_importable_in_the_clean_run(monkeypatch):\n    \"\"\"A file left out of the manifest fails, even though it exists in the repo.\"\"\"\n    p = copy.deepcopy(C.PROJECTS[\"helper\"])\n    p[\"files\"].remove(\"helper/protected_starter.py\")\n    monkeypatch.setitem(C.PROJECTS, \"helper\", p)\n    r = C.check(\"helper\", out=quiet)\n    assert r[\"fails\"][\"tests\"] and \"deps\" not in r[\"fails\"]   # importlib hides it from the scan; the clean run finds it\n\n\ndef test_readme_must_quote_the_result_line(monkeypatch, tmp_path):\n    p = copy.deepcopy(C.PROJECTS[\"retrieval\"])\n    readme = tmp_path / \"r.md\"\n    readme.write_text((C.LABS / p[\"readme\"]).read_text().replace(\"8/8  MRR 0.94\", \"9/8  MRR 0.94\"))\n    p[\"readme\"] = str(readme)\n    monkeypatch.setitem(C.PROJECTS, \"retrieval\", p)\n    r = C.check(\"retrieval\", out=quiet)\n    assert list(r[\"fails\"]) == [\"docs\"]\n",
+   "run": "uv run pytest -q tests/test_portfolio.py"
+  }
+ ],
+ "kotlin": "On the JVM, the clean folder is a fresh clone and an offline build, and the secrets check is the same regex scan:\n\n```kotlin\nimport java.io.File\n\nval secretPatterns = listOf(\n    Regex(\"(?i)\\\\b\\\\w*(api_key|apikey|token|secret|password)\\\\w*\\\\s*=\\\\s*[\\\"'][^\\\"']{12,}[\\\"']\") to \"key-like literal\",\n    Regex(\"-----BEGIN [A-Z ]*PRIVATE KEY-----\") to \"private key block\",\n)\n\nfun scanSecrets(root: File): List<String> = root.walkTopDown().filter { it.isFile }.flatMap { f ->\n    val rel = f.relativeTo(root).path\n    val envFile = if (f.name == \".env\" || f.extension == \"env\") listOf(\"$rel: an env file\") else emptyList()\n    envFile + f.readLines().withIndex().flatMap { (i, line) ->\n        secretPatterns.filter { it.first.containsMatchIn(line) }.map { \"$rel:${i + 1}: ${it.second}\" }\n    }\n}.toList()\n```\n\nFor the build, run `git clone` into a temporary folder and then `./gradlew build --offline` there, so only the declared dependencies count.",
+ "mistake": "The usual mistake: trust a project because its tests pass on your laptop. Do this instead:\n\n- List every file, dependency and result line in a manifest.\n- Run the project in a clean folder where the rest of your repo is not importable.\n- Make the README quote the exact result lines, and scan the copy for secrets before every push.",
+ "tie_in": "Your payments platform already releases this way. A build server starts from a clean checkout, installs only the pinned dependencies and fails on a secret in the code. Give your portfolio the same release path.",
+ "task": {
+  "title": "Check your own portfolio",
+  "steps": [
+   "Add the files from the Code section to `portfolio/`.",
+   "Pick two or three projects. Edit their entries in `portfolio/projects.json` so that each lists your own files and result lines.",
+   "Write one README per project with Problem, Run it, Results and Limits. Quote each result line word for word.",
+   "Run `uv run python -m portfolio.check` with your projects, and fix every FAIL line.",
+   "Fix the draft: declare or remove each import, add the missing sections, and move the key into an environment variable.",
+   "Add the checker to the pre-push step of each project repo."
+  ],
+  "done": "Every project that you picked shows PASS on all five checks, and the draft passes too after your fixes."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate why a project must pass in a clean folder, not only on your laptop. Name the five checks, and say what the static dependency scan misses.",
+  "answer": "A laptop has an editable install and years of packages, so a project that forgets a file or a dependency still passes there. The clean folder receives only the files in the manifest and runs Python with -S, so the rest of the repo is not importable. The checks are deps, results, tests, docs and secrets. A static scan of imports misses modules that load by name at run time, such as through importlib, and only the clean run catches those."
+ },
+ "recap": [
+  "A reviewer meets your project with only what the repo lists.",
+  "A manifest lists the files, pinned dependencies, result lines, tests and README.",
+  "The clean folder runs Python with -S, so the rest of your repo is not importable.",
+  "Five checks: deps, results, tests, docs and secrets.",
+  "The README quotes each result line word for word.",
+  "A static scan misses imports by name. The clean run catches them."
+ ],
+ "check": [
+  {
+   "q": "The helper's first run shows `deps ok` but `tests FAIL`. Why did the scan miss the problem?",
+   "options": [
+    "The missing module loads through importlib, which a static scan cannot see",
+    "The test is flaky",
+    "The scan ignores the helper folder",
+    "Faker is not pinned"
+   ],
+   "answer": 0,
+   "why": "`protected_check.py` imports the starter by name at run time. Only a run of the code in a clean folder finds it."
+  },
+  {
+   "q": "Why does the checker run Python with `-S`?",
+   "options": [
+    "To skip the site setup, so the editable install of the course folder never loads",
+    "To make Python start faster",
+    "To turn off the standard library",
+    "To run the tests in parallel"
+   ],
+   "answer": 0,
+   "why": "With `-S`, only the clean folder and the installed packages are on the path. Your other repo files cannot fill a gap in the manifest."
+  },
+  {
+   "q": "The README says `recall@2 9/8`, and the code prints `recall@2 8/8`. Which check fails?",
+   "options": [
+    "docs: the README must quote the printed result line",
+    "results",
+    "secrets",
+    "deps"
+   ],
+   "answer": 0,
+   "why": "The result command still prints its line, so results pass. The README no longer quotes that line, so the docs check fails."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Three places to go further:\n\n- The path. Read about [`-S` and `PYTHONPATH`](https://docs.python.org/3/using/cmdline.html#cmdoption-S), then print `sys.path` inside a clean run and on your laptop.\n- Config. Read [the twelve-factor config rule](https://12factor.net/config), and list every value in your projects that belongs in the environment.\n- Scanning. Read [About secret scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning), and turn it on for each public project repo."
+ },
+ "sources": [
+  {
+   "title": "Python command line: the -S option and PYTHONPATH (Python docs)",
+   "url": "https://docs.python.org/3/using/cmdline.html#cmdoption-S",
+   "kind": "docs"
+  },
+  {
+   "title": "The Twelve-Factor App: III. Config",
+   "url": "https://12factor.net/config",
+   "kind": "article"
+  },
+  {
+   "title": "About secret scanning (GitHub Docs)",
+   "url": "https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning",
+   "kind": "docs"
+  }
+ ],
+ "before": [
+  {
+   "id": "w13d7",
+   "idea": "A ship check, a tagged release with its scorecard, and one honest number describe the capstone."
+  },
+  {
+   "id": "w10d12",
+   "idea": "The research agent keeps access limits in code, and a release gate catches a planted regression."
+  }
+ ],
+ "iso": {
+  "intro": "A reviewer copies your project and runs one command. Step through the projects, the manifest, the clean folder, the five checks and a first draft that fails.",
+  "learn": [
+   "Why a laptop hides missing files",
+   "How to choose two or three projects",
+   "Why the clean folder runs Python with -S",
+   "What the five checks prove",
+   "How to read and fix a report that fails"
+  ],
+  "steps": [
+   {
+    "t": "\"It works on my machine\" is not a portfolio",
+    "sec": 0,
+    "b": "A reviewer runs the first command and gets ModuleNotFoundError. Your laptop has an editable install that hides the gap.",
+    "c": [
+     "warn",
+     "The trap",
+     "Your laptop can import files that your repo does not list."
+    ]
+   },
+   {
+    "t": "Choose two or three projects",
+    "sec": 1,
+    "b": "The capstone, the retrieval project, and the research project after the two research lessons. Each has a manifest.",
+    "c": [
+     "next",
+     "Rule",
+     "The manifest is the project; nothing else is."
+    ]
+   },
+   {
+    "t": "A clean folder that cannot see your repo",
+    "sec": 2,
+    "b": "Only the listed files arrive, and Python runs with -S. A file that loads through importlib fails here.",
+    "c": [
+     "next",
+     "Rule",
+     "Run the project where the rest of the repo is not importable."
+    ]
+   },
+   {
+    "t": "Results, documentation and secrets",
+    "sec": 3,
+    "b": "Each result line prints in the clean folder, the README quotes it, and no key or env file is in the copy.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A number in a README is a claim; the clean run is its evidence."
+    ]
+   },
+   {
+    "t": "A first draft that fails five checks",
+    "sec": 4,
+    "b": "An undeclared package, a missing file, a key in the code, an env file and two missing sections.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Fix the dependencies first, then the rest."
+    ]
+   }
+  ]
+ }
+}
