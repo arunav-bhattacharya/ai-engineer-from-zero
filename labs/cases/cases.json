@@ -1,0 +1,82 @@
+{
+ "note": "Five design cases. Two of them come earlier in the course: the incident in Roll back a bad release, the docs bot in Write the README. A case done there is credited once.",
+ "minutes": {
+  "case": 20,
+  "talk": 10
+ },
+ "pass": 7,
+ "generic": {
+  "assumptions": "assum|per (day|week|month|hour)|\\b\\d[\\d,]*\\s+(requests|calls|prs|pull requests|statements|pages|questions|changes|users)",
+  "flow": "->|\u2192|\\bstep \\d|\\bthen\\b",
+  "tests": "\\btest|\\beval|golden|fixture|replay",
+  "failures": "fail|timeout|fallback|roll ?back|retry|kill switch|human",
+  "cost": "\\$\\s*\\d|cents|tokens|cost"
+ },
+ "cases": [
+  {
+   "id": "fact-check",
+   "title": "Fact check the fee answers",
+   "earlier": null,
+   "prompt": "A support assistant answers questions about bill-pay fees. Design a step that checks each answer against the fee table before the user sees it.",
+   "specific": {
+    "assumptions": "fee table|price list",
+    "flow": "claim|extract",
+    "tests": "wrong fee|planted|false",
+    "failures": "unresolved|no source|cannot (check|verify)",
+    "cost": "per answer|per check"
+   }
+  },
+  {
+   "id": "incident",
+   "title": "Respond to an incident",
+   "earlier": "w13d10",
+   "prompt": "A model update doubles the refund approvals overnight. Design the response: detect, stop the harm, restore, and review.",
+   "specific": {
+    "assumptions": "baseline|normal rate",
+    "flow": "kill switch|stop",
+    "tests": "smoke|drill",
+    "failures": "pending|in flight|partial",
+    "cost": "refund|per hour of"
+   }
+  },
+  {
+   "id": "code-review",
+   "title": "Review code with an assistant",
+   "earlier": null,
+   "prompt": "Design an assistant that reviews pull requests in the payments repo and leaves comments that a human approves.",
+   "specific": {
+    "assumptions": "pull requests? per|prs? per|diff size|lines",
+    "flow": "diff|comment",
+    "tests": "seeded bug|known bug|planted",
+    "failures": "false positive|noise|human",
+    "cost": "per (pr|pull request|review)"
+   }
+  },
+  {
+   "id": "workflow",
+   "title": "Design a workflow with model steps",
+   "earlier": null,
+   "prompt": "Design the monthly statement workflow: extract the charges, check the totals, get an approval and send. Some steps use a model.",
+   "specific": {
+    "assumptions": "statements? per|per month",
+    "flow": "approv",
+    "tests": "total|sum|reconcil",
+    "failures": "retry|resume|durable|idempot",
+    "cost": "per statement"
+   }
+  },
+  {
+   "id": "docs",
+   "title": "Keep documentation current",
+   "earlier": "w13d4",
+   "prompt": "Design a bot that opens a pull request to update the API docs when the code changes, and never publishes on its own.",
+   "specific": {
+    "assumptions": "changes? per|per week|endpoints?",
+    "flow": "pull request|\\bpr\\b|diff",
+    "tests": "run the example|doc ?test|clean clone|example runs",
+    "failures": "stale|wrong|human|review",
+    "cost": "per (change|update|pr|pull request)"
+   }
+  }
+ ]
+}
