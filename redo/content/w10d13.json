@@ -1,0 +1,342 @@
+{
+ "id": "w10d13",
+ "title": "Prompt experiments with a sealed test",
+ "minutes": 45,
+ "goal": "By the end you can run a prompt experiment that a reviewer can trust. You split cases into tuning, selection and a sealed final set, and you limit rounds and cost. A release needs a person's approval, and a canary check can roll it back.",
+ "guess": {
+  "q": "A new prompt scores 20 of 20 on the cases that you used to write it. The old prompt scores 13. What do you know about the new prompt?",
+  "options": [
+   "Little: it can simply repeat phrases from those cases",
+   "It is about 50% better",
+   "It is ready to release",
+   "It is worse, because 20 of 20 is too good"
+  ],
+  "answer": 0,
+  "why": "Cases that shaped a prompt cannot judge it. Only cases that the prompt never saw tell you how it does on new messages."
+ },
+ "terms": [
+  {
+   "term": "Tuning set",
+   "plain": "The cases that you read, fail and fix while you write the prompt. Their score flatters every change."
+  },
+  {
+   "term": "Selection set",
+   "plain": "Cases that pick between finalists. You see the scores, not the failing messages."
+  },
+  {
+   "term": "Sealed final set",
+   "plain": "Cases that you open once per release decision, to confirm the winner on data that no step of the tuning touched."
+  },
+  {
+   "term": "Margin",
+   "plain": "The smallest gain that counts as an improvement. Below it, call the result \"no improvement\"."
+  },
+  {
+   "term": "Canary check",
+   "plain": "A small set of newer messages that you run after a release, to catch a drop on traffic that the tests did not cover."
+  },
+  {
+   "term": "Rollback",
+   "plain": "A switch back to the previous prompt version, from a registry that keeps every version."
+  }
+ ],
+ "sections": [
+  {
+   "h": "The cases that shaped the prompt cannot judge it",
+   "body": "Picture a teammate who tunes the triage prompt of the helper on a Friday afternoon. Each time a message lands in the wrong queue, they add a line to the prompt. By five o'clock, the prompt scores 20 of 20 on the twenty messages in front of them. Monday morning, the queues look no better.\n\nThe prompt learned the twenty messages, not the job. One of the changes pasted exact phrases from the failures into the prompt. Those phrases never come back.\n\nIn this lesson, you run prompt experiments that resist this trap. You keep three splits apart, cap rounds and cost, and need a person's approval to release. The lab uses a stand-in model: real code that follows a prompt config literally, so every result repeats and every failure has a reason.",
+   "try": {
+    "title": "Run the experiment",
+    "minutes": 3,
+    "steps": [
+     "Add the files from the Code section to `promptlab/`.",
+     "Run `uv run python -m promptlab.experiment`."
+    ],
+    "expect": "Round 1 ends with `v2 awaiting approval; v1 stays`. The memorised prompt v3 scores 20 of 20 on tuning, then 13 of 20 on selection, and the round rejects it."
+   },
+   "refs": [
+    {
+     "title": "Goodhart's law (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Goodhart%27s_law",
+     "kind": "article"
+    }
+   ]
+  },
+  {
+   "h": "Three splits, three jobs",
+   "body": "The sixty cases split into three sets of twenty, and each set has one job:\n- tuning: read every failure, change the prompt, run again\n- selection: compare the finalists once per round, and see scores only\n- final: sealed, and opened once per release decision\n\nThe line between tuning and selection is about knowledge. Once you read a failing message, it shapes your next edit. So selection shows numbers, never messages.\n\nThe final set guards against a quieter leak: many rounds of selection also tune the prompt, one choice at a time. So the final set stays closed until a winner exists. `open_final()` refuses a second opening in the same round. The run also prints a hash of the set, so a reviewer can see that nobody changed it.",
+   "try": {
+    "title": "Try to peek twice",
+    "minutes": 3,
+    "steps": [
+     "In a Python shell, run `from promptlab.experiment import Lab; lab = Lab(); lab.round = 1`.",
+     "Call `lab.open_final()` twice."
+    ],
+    "expect": "The second call raises `SealBroken: final set already opened in round 1`."
+   },
+   "refs": [
+    {
+     "title": "The Elements of Statistical Learning, section 7.2: training, validation and test sets (Hastie, Tibshirani, Friedman)",
+     "url": "https://hastie.su.domains/ElemStatLearn/",
+     "kind": "book"
+    }
+   ]
+  },
+  {
+   "h": "A margin, a round limit and a budget",
+   "body": "Three limits keep an experiment honest and cheap:\n- margin: a finalist must beat the current prompt by 2 cases on selection\n- rounds: at most 3 per experiment\n- budget: at most $1.00, at an illustrative $0.002 per case\n\nThe margin stops a one-case wobble from shipping. With twenty cases, one flip is noise.\n\nThe round limit and the budget stop a slow drift. Each round reads more tuning failures and makes more choices on selection. After enough rounds, the selection set tunes the prompt too. The budget check runs before each scoring call and refuses to start a call that it cannot pay for. Round 1 costs $0.32: three prompts on tuning and selection, and two on the final set.",
+   "try": {
+    "title": "Hit the budget",
+    "minutes": 2,
+    "steps": [
+     "Set `BUDGET` to `0.50` in `promptlab/experiment.py`.",
+     "Run `uv run python -m promptlab.experiment --approved-by \"Test Reviewer\"`."
+    ],
+    "expect": "Round 2 stops with `Budget: needs $0.52, budget $0.50`. Set `BUDGET` back to `1.00`."
+   },
+   "refs": []
+  },
+  {
+   "h": "No improvement is a result",
+   "body": "Round 2 tries two ideas. v4 rewords v2 in a friendlier tone. v5 drops the line \"answer other when unsure\". Neither beats v2 on selection: v4 ties at 19, and v5 falls to 16.\n\nThe run records `no_improvement` and keeps v2. Write that result down with the same care as a win. It says that tone does not matter for this task, and that the \"other\" line earns its place. The next person does not spend an afternoon on the same ideas.\n\nNotice what the round did not do. It did not open the final set. Without a finalist, there is no decision, so the seal stays intact for a later round.",
+   "try": {
+    "title": "Read round 2",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m promptlab.experiment --approved-by \"Test Reviewer\"`.",
+     "Read the lines for round 2."
+    ],
+    "expect": "`selection v4 19/20 vs 19/20 (+0): rejected`, `selection v5 16/20 vs 19/20 (-3): rejected`, then `result: no improvement, v2 stays`. No `final` line appears."
+   },
+   "refs": []
+  },
+  {
+   "h": "Approval, release and rollback",
+   "body": "A winner on the sealed set does not ship itself. Without `--approved-by`, the run stops at \"awaiting approval\", and the live prompt stays at v1. A person reads the scores, the changes and the cost, and puts their name on the release.\n\nAfter the release, a canary check runs v2 and v1 on six newer messages. Customers now write \"please refund my late fee\". v2 learned \"refund\" as a sign of a dispute, so it sends five of the six to the wrong queue. v1 gets four right. The drop is 3, more than the margin, so the run rolls back to v1.\n\nThe rollback is the safe first move, not the fix. The fix comes next round: the canary messages join the tuning set, and a new candidate goes through the same three splits.",
+   "try": {
+    "title": "Release, then roll back",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python -m promptlab.experiment --approved-by \"Test Reviewer\"`.",
+     "Read the canary lines and the last line."
+    ],
+    "expect": "`canary after release: v2 1/6 vs v1 4/6`, then `roll back to v1`. The last line lists `released(v2)`, `no_improvement(v2)` and `rollback(v1)`."
+   },
+   "refs": [
+    {
+     "title": "Define success criteria and build evaluations (Claude docs)",
+     "url": "https://docs.claude.com/en/docs/test-and-evaluate/develop-tests",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy": "A prompt experiment works like a cooking contest with a practice kitchen. In practice, the cooks taste their own dishes as often as they like. In the heats, judges taste and give scores, but no comments. The final dish goes to a fresh judge, who tastes it once. The winner still needs the head chef's signature before it goes on the menu. If diners send it back the next week, the old dish returns. Map it part by part. The practice kitchen is the tuning set, and the heats are the selection set. The fresh judge is the sealed final set, and the head chef is the approval. The diners are the canary. The picture breaks at one point. A cook cannot memorise a judge's palate. A prompt can memorise a test case word for word.",
+ "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Candidates pass through tuning, then selection with a margin, then a sealed final set, then a person's approval, then release. A canary check after release can roll back to the previous version.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Three splits, one approval, one way back</text><rect class=\"bx\" x=\"8\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"50\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">Tuning</text><text class=\"ts\" x=\"50\" y=\"117\" font-size=\"10\" text-anchor=\"middle\">read failures</text><rect class=\"bx\" x=\"112\" y=\"80\" width=\"88\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"156\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">Selection</text><text class=\"ts\" x=\"156\" y=\"117\" font-size=\"10\" text-anchor=\"middle\">scores, +2</text><rect class=\"bxp\" x=\"220\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"262\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">Final</text><text class=\"tk\" x=\"262\" y=\"117\" font-size=\"10\" text-anchor=\"middle\">sealed, once</text><rect class=\"bxo\" x=\"324\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"366\" y=\"100\" font-size=\"12\" text-anchor=\"middle\">Approval</text><text class=\"tk\" x=\"366\" y=\"117\" font-size=\"10\" text-anchor=\"middle\">a person</text><rect class=\"bxg\" x=\"428\" y=\"80\" width=\"84\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"470\" y=\"108\" font-size=\"12\" text-anchor=\"middle\">Release</text><line class=\"ln\" x1=\"92\" y1=\"104\" x2=\"110\" y2=\"104\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"200\" y1=\"104\" x2=\"218\" y2=\"104\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"304\" y1=\"104\" x2=\"322\" y2=\"104\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"408\" y1=\"104\" x2=\"426\" y2=\"104\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"428\" y=\"164\" width=\"84\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"470\" y=\"188\" font-size=\"12\" text-anchor=\"middle\">Canary</text><line class=\"ln\" x1=\"470\" y1=\"128\" x2=\"470\" y2=\"162\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"330\" y=\"180\" font-size=\"11\" text-anchor=\"middle\">drop of 2 or more:</text><text class=\"ts\" x=\"330\" y=\"196\" font-size=\"11\" text-anchor=\"middle\">roll back</text><text class=\"ts\" x=\"156\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">no finalist: no improvement,</text><text class=\"ts\" x=\"156\" y=\"176\" font-size=\"11\" text-anchor=\"middle\">the seal stays closed</text><text class=\"ts\" x=\"260\" y=\"236\" font-size=\"11\" text-anchor=\"middle\">at most 3 rounds and $1.00 per experiment</text></svg>",
+ "diagram_caption": "A candidate passes tuning, selection with a margin, the sealed final set and a person's approval. After release, a canary check can roll it back.",
+ "worked": {
+  "title": "Run the three rounds",
+  "steps": [
+   {
+    "say": "Round 1 with an approver. v3 wins tuning and loses selection. v2 wins selection, holds on the sealed set and ships.",
+    "lang": "text",
+    "code": "round 1: current v1, candidates v2, v3\n  tuning     v2 19/20 (current 13/20)  misses: T07\n  tuning     v3 20/20 (current 13/20)  no misses\n  selection  v2 19/20 vs 13/20 (+6): finalist\n  selection  v3 13/20 vs 13/20 (+0): rejected\n  final      v2 19/20 vs v1 13/20 (sealed, opened once)\n  result: v2 released, approved by Test Reviewer\nround 2: current v2, candidates v4, v5"
+   },
+   {
+    "say": "Round 2. Neither idea beats v2 by the margin, so the round records no improvement. The final set stays closed.",
+    "lang": "text",
+    "code": "  tuning     v4 19/20 (current 19/20)  misses: T07\n  tuning     v5 16/20 (current 19/20)  misses: T17, T18, T19, T20\n  selection  v4 19/20 vs 19/20 (+0): rejected\n  selection  v5 16/20 vs 19/20 (-3): rejected\n  result: no improvement, v2 stays\ncanary after release: v2 1/6 vs v1 4/6 on newer traffic"
+   },
+   {
+    "say": "The canary check. Newer messages about refunds break v2, and the run rolls back to v1.",
+    "lang": "text",
+    "code": "  result: roll back to v1; add the canary cases to TUNING for the next round\nspent $0.584 of $1.00 in 2 round(s); live prompt: v1\nevents: rejected(v3), released(v2), rejected(v4), rejected(v5), no_improvement(v2), rollback(v1)"
+   },
+   {
+    "say": "Without an approver, the same run stops after round 1, and v1 stays live.",
+    "lang": "text",
+    "code": "sealed final set: 20 cases, sha256 569f37016c55; margin 2; at most 3 rounds, $1.00\nround 1: current v1, candidates v2, v3\n  tuning     v2 19/20 (current 13/20)  misses: T07\n  tuning     v3 20/20 (current 13/20)  no misses\n  selection  v2 19/20 vs 13/20 (+6): finalist\n  selection  v3 13/20 vs 13/20 (+0): rejected\n  final      v2 19/20 vs v1 13/20 (sealed, opened once)\n  result: v2 awaiting approval; v1 stays\nspent $0.320 of $1.00 in 1 round(s); live prompt: v1\nevents: rejected(v3), awaiting_approval(v2)"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "promptlab/cases.py",
+   "src": "# promptlab/cases.py\n\"\"\"Labelled support messages for the prompt experiments (w10d13). Fake data only.\nThree splits that never mix:\n  TUNING     20 cases: look at every failure, change the prompt, run again\n  SELECTION  20 cases: compare the finalists once per round; no failure details\n  FINAL      20 cases: sealed; opened once per release decision, through seal.open_final()\nCANARY holds 6 messages of a newer kind, from traffic after a release (see experiment.py).\"\"\"\n\nLABELS = [\"dispute\", \"late_fee\", \"autopay\", \"moving\", \"other\"]\n\n\ndef _split(prefix, rows):\n    return [{\"id\": f\"{prefix}{i + 1:02d}\", \"text\": t, \"label\": y} for i, (t, y) in enumerate(rows)]\n\n\nTUNING = _split(\"T\", [\n    (\"Why is there a late fee on my water bill?\", \"late_fee\"),\n    (\"I got a penalty for paying two days after the due date.\", \"late_fee\"),\n    (\"My bill is overdue, what extra charge applies?\", \"late_fee\"),\n    (\"Can you remove the late charge this once?\", \"late_fee\"),\n    (\"I want to dispute this month's gas bill.\", \"dispute\"),\n    (\"I was overcharged on the internet bill.\", \"dispute\"),\n    (\"The bill doubled and I used the same power.\", \"dispute\"),\n    (\"There is a charge I never made on my account.\", \"dispute\"),\n    (\"I was charged twice for the same bill.\", \"dispute\"),\n    (\"How do I turn on autopay?\", \"autopay\"),\n    (\"Please stop the automatic payment for City Power.\", \"autopay\"),\n    (\"Can I pay by direct debit every month?\", \"autopay\"),\n    (\"Autopay took money from the wrong account.\", \"autopay\"),\n    (\"I am moving next month. What do I do?\", \"moving\"),\n    (\"Please send bills to my new address.\", \"moving\"),\n    (\"I relocated and need the service in my new flat.\", \"moving\"),\n    (\"What are your opening hours?\", \"other\"),\n    (\"Do you have a mobile app?\", \"other\"),\n    (\"Who do I call about a street light?\", \"other\"),\n    (\"Thank you for the quick help yesterday.\", \"other\"),\n])\n\nSELECTION = _split(\"S\", [\n    (\"The late fee on my bill looks high.\", \"late_fee\"),\n    (\"Is there a penalty if I pay on Monday?\", \"late_fee\"),\n    (\"My account is overdue by a week.\", \"late_fee\"),\n    (\"What is the late charge for NetFast?\", \"late_fee\"),\n    (\"I dispute the amount on my last bill.\", \"dispute\"),\n    (\"I think I was overcharged for water.\", \"dispute\"),\n    (\"This total is far too high for one month.\", \"dispute\"),\n    (\"I was charged twice in May.\", \"dispute\"),\n    (\"A fee I do not recognise appeared on the bill.\", \"dispute\"),\n    (\"How can I cancel autopay?\", \"autopay\"),\n    (\"Set up direct debit for Metro Gas, please.\", \"autopay\"),\n    (\"Does the automatic payment run on the due date?\", \"autopay\"),\n    (\"Autopay failed this month.\", \"autopay\"),\n    (\"We are moving house on the 3rd.\", \"moving\"),\n    (\"Update my new address for the gas bill.\", \"moving\"),\n    (\"I am relocating to another city.\", \"moving\"),\n    (\"Where is your nearest office?\", \"other\"),\n    (\"Can I get bills in large print?\", \"other\"),\n    (\"Is the outage map working?\", \"other\"),\n    (\"Great service, thanks.\", \"other\"),\n])\n\nFINAL = _split(\"F\", [\n    (\"Please explain the late fee on invoice 22.\", \"late_fee\"),\n    (\"Why did I get a penalty on a paid bill?\", \"late_fee\"),\n    (\"The bill went overdue while I was away.\", \"late_fee\"),\n    (\"Can the late charge be waived?\", \"late_fee\"),\n    (\"I want to dispute a charge from April.\", \"dispute\"),\n    (\"I was overcharged after the meter change.\", \"dispute\"),\n    (\"This bill is three times my usual amount.\", \"dispute\"),\n    (\"You charged twice for one payment.\", \"dispute\"),\n    (\"There is an extra line on my bill that I never ordered.\", \"dispute\"),\n    (\"Turn off autopay for my internet.\", \"autopay\"),\n    (\"Switch me to direct debit.\", \"autopay\"),\n    (\"When does the automatic payment come out?\", \"autopay\"),\n    (\"Autopay used my old card.\", \"autopay\"),\n    (\"I am moving out on Friday.\", \"moving\"),\n    (\"New address from next week: 4 Elm Road.\", \"moving\"),\n    (\"We relocated last month.\", \"moving\"),\n    (\"Are you open on public holidays?\", \"other\"),\n    (\"How do I read my meter?\", \"other\"),\n    (\"Can I talk to someone in Spanish?\", \"other\"),\n    (\"No question, just a thank you.\", \"other\"),\n])\n\nCANARY = _split(\"C\", [\n    (\"Please refund the late fee from March.\", \"late_fee\"),\n    (\"Can I get a refund of the penalty? I paid on time.\", \"late_fee\"),\n    (\"Refund my late charge, the bank was closed.\", \"late_fee\"),\n    (\"I want a refund for the overdue fee.\", \"late_fee\"),\n    (\"Refund the late fee you added in error.\", \"late_fee\"),\n    (\"I want to dispute a charge, I was overcharged.\", \"dispute\"),\n])\n",
+   "run": "(read by promptlab/experiment.py)"
+  },
+  {
+   "lang": "python",
+   "title": "promptlab/standin.py",
+   "src": "# promptlab/standin.py\n\"\"\"A stand-in model for the prompt experiments (w10d13). Real code, no API: the 'prompt' is a config, and the model\nfollows it literally. That makes every result reproducible and every failure explainable.\n  base rules       a few keywords per label, checked in a fixed order (dispute first)\n  examples         few-shot examples for some labels: the model learns their synonyms\n  memorised        exact phrases pasted into the prompt from tuning failures (the over-fit move)\n  unsure_other     with no match, answer 'other' (else the model guesses 'dispute')\n\"\"\"\nORDER = [\"dispute\", \"late_fee\", \"autopay\", \"moving\"]\nBASE = {\n    \"dispute\": [\"dispute\", \"charged twice\"],\n    \"late_fee\": [\"late fee\", \"late charge\"],\n    \"autopay\": [\"autopay\", \"automatic payment\"],\n    \"moving\": [\"moving\", \"new address\"],\n}\nEXAMPLES = {\n    \"dispute\": [\"overcharged\", \"refund\", \"never made\", \"never ordered\", \"do not recognise\"],\n    \"late_fee\": [\"penalty\", \"overdue\"],\n    \"autopay\": [\"direct debit\"],\n    \"moving\": [\"relocat\"],\n}\n\n\ndef classify(prompt, text):\n    t = text.lower()\n    for phrase, label in prompt.get(\"memorised\", {}).items():\n        if phrase.lower() in t:\n            return label\n    for label in ORDER:\n        words = BASE[label] + (EXAMPLES[label] if label in prompt.get(\"examples\", []) else [])\n        if any(w in t for w in words):\n            return label\n    return \"other\" if prompt.get(\"unsure_other\") else \"dispute\"\n",
+   "run": "(the stand-in model; swap in a real call for a live run)"
+  },
+  {
+   "lang": "python",
+   "title": "promptlab/experiment.py",
+   "src": "# promptlab/experiment.py\n\"\"\"Prompt experiments with a sealed final test (w10d13). Three fixed rounds show acceptance, rejection, a genuine\nno-improvement result and a rollback. Recorded mode: the stand-in model in standin.py, illustrative prices.\nRules:\n  - TUNING: look at failures freely. SELECTION: scores only. FINAL: sealed, opened once per release decision.\n  - A finalist must beat the current prompt by MARGIN cases on SELECTION, then not lose on FINAL.\n  - At most MAX_ROUNDS rounds and BUDGET dollars per experiment.\n  - A release needs a named person's approval. Without it, the winner waits and nothing changes.\n  - After a release, CANARY checks newer traffic. A drop of MARGIN or more rolls back to the previous version.\nRun from the repo root:\n    uv run python -m promptlab.experiment                          # stops at 'awaiting approval'\n    uv run python -m promptlab.experiment --approved-by \"Test Reviewer\"   # the full story, with the rollback\n\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport sys\n\nfrom promptlab.cases import CANARY, FINAL, SELECTION, TUNING\nfrom promptlab.standin import classify\n\nMARGIN, MAX_ROUNDS, BUDGET, PRICE_PER_CASE = 2, 3, 1.00, 0.002   # price: illustrative\n\nALL4 = [\"dispute\", \"late_fee\", \"autopay\", \"moving\"]\nVERSIONS = {\n    \"v1\": {\"note\": \"baseline: keywords, answer other when unsure\", \"prompt\": {\"unsure_other\": True}},\n    \"v2\": {\"note\": \"add one example per label\", \"prompt\": {\"unsure_other\": True, \"examples\": ALL4}},\n    \"v3\": {\"note\": \"paste phrases from the tuning failures\", \"prompt\": {\"unsure_other\": True, \"memorised\": {\n        \"The bill doubled\": \"dispute\", \"penalty for paying\": \"late_fee\", \"overdue, what\": \"late_fee\",\n        \"overcharged on the internet\": \"dispute\", \"charge I never made\": \"dispute\", \"direct debit every\": \"autopay\",\n        \"relocated and need\": \"moving\"}}},\n    \"v4\": {\"note\": \"v2, reworded in a friendlier tone\", \"prompt\": {\"unsure_other\": True, \"examples\": ALL4}},\n    \"v5\": {\"note\": \"v2 without the 'other when unsure' line\", \"prompt\": {\"examples\": ALL4}},\n}\nROUNDS = [[\"v2\", \"v3\"], [\"v4\", \"v5\"]]\n\n\nclass SealBroken(Exception):\n    pass\n\n\nclass Budget(Exception):\n    pass\n\n\nclass Lab:\n    def __init__(self, approved_by=None):\n        self.current, self.previous, self.spent, self.round = \"v1\", None, 0.0, 0\n        self.approved_by, self.log, self.final_opened = approved_by, [], set()\n\n    def score(self, version, cases):\n        cost = len(cases) * PRICE_PER_CASE\n        if self.spent + cost > BUDGET + 1e-9:\n            raise Budget(f\"needs ${self.spent + cost:.2f}, budget ${BUDGET:.2f}\")\n        self.spent += cost\n        p = VERSIONS[version][\"prompt\"]\n        misses = [c for c in cases if classify(p, c[\"text\"]) != c[\"label\"]]\n        return len(cases) - len(misses), misses\n\n    def open_final(self):\n        \"\"\"The sealed split: once per round, and only for a decision.\"\"\"\n        if self.round in self.final_opened:\n            raise SealBroken(f\"final set already opened in round {self.round}\")\n        self.final_opened.add(self.round)\n        return FINAL\n\n    def event(self, kind, **kw):\n        self.log.append(dict(event=kind, round=self.round, **kw))\n        return kw\n\n    def run_round(self, candidates, out):\n        self.round += 1\n        if self.round > MAX_ROUNDS:\n            raise Budget(f\"round limit {MAX_ROUNDS}\")\n        out(f\"round {self.round}: current {self.current}, candidates {', '.join(candidates)}\")\n        base_t, _ = self.score(self.current, TUNING)\n        for v in candidates:\n            t, misses = self.score(v, TUNING)\n            out(f\"  tuning     {v} {t}/20 (current {base_t}/20)  \" + (f\"misses: {', '.join(m['id'] for m in misses)}\" if misses else \"no misses\"))\n        base_s, _ = self.score(self.current, SELECTION)\n        sel = {v: self.score(v, SELECTION)[0] for v in candidates}\n        for v in candidates:\n            gain = sel[v] - base_s\n            verdict = \"finalist\" if gain >= MARGIN else \"rejected\"\n            out(f\"  selection  {v} {sel[v]}/20 vs {base_s}/20 ({gain:+d}): {verdict}\")\n            if verdict == \"rejected\":\n                self.event(\"rejected\", version=v, stage=\"selection\", gain=gain)\n        finalists = sorted((v for v in candidates if sel[v] - base_s >= MARGIN), key=lambda v: (-sel[v], v))\n        if not finalists:\n            out(f\"  result: no improvement, {self.current} stays\")\n            return self.event(\"no_improvement\", kept=self.current)\n        win = finalists[0]\n        final = self.open_final()\n        fw, fb = self.score(win, final)[0], self.score(self.current, final)[0]\n        out(f\"  final      {win} {fw}/20 vs {self.current} {fb}/20 (sealed, opened once)\")\n        if fw < fb:\n            out(f\"  result: {win} rejected on the final set\")\n            return self.event(\"rejected\", version=win, stage=\"final\")\n        if not self.approved_by:\n            out(f\"  result: {win} awaiting approval; {self.current} stays\")\n            return self.event(\"awaiting_approval\", version=win)\n        self.previous, self.current = self.current, win\n        out(f\"  result: {win} released, approved by {self.approved_by}\")\n        return self.event(\"released\", version=win, approved_by=self.approved_by)\n\n    def canary(self, out):\n        if not self.previous:\n            return None\n        now, _ = self.score(self.current, CANARY)\n        before, _ = self.score(self.previous, CANARY)\n        out(f\"canary after release: {self.current} {now}/6 vs {self.previous} {before}/6 on newer traffic\")\n        if before - now >= MARGIN:\n            out(f\"  result: roll back to {self.previous}; add the canary cases to TUNING for the next round\")\n            back, self.current = self.current, self.previous\n            return self.event(\"rollback\", from_version=back, to=self.current)\n        return self.event(\"canary_ok\", version=self.current)\n\n\ndef final_hash():\n    return hashlib.sha256(json.dumps(FINAL, sort_keys=True).encode()).hexdigest()[:12]\n\n\ndef main(argv=None):\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--approved-by\", default=None)\n    a = ap.parse_args(argv)\n    lab = Lab(a.approved_by)\n    print(f\"sealed final set: 20 cases, sha256 {final_hash()}; margin {MARGIN}; at most {MAX_ROUNDS} rounds, ${BUDGET:.2f}\")\n    for cands in ROUNDS:\n        lab.run_round(cands, print)\n        if lab.log[-1][\"event\"] == \"awaiting_approval\":\n            break\n    lab.canary(print)\n    print(f\"spent ${lab.spent:.3f} of ${BUDGET:.2f} in {lab.round} round(s); live prompt: {lab.current}\")\n    print(\"events: \" + \", \".join(f\"{e['event']}({e.get('version') or e.get('kept') or e.get('to')})\" for e in lab.log))\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n",
+   "run": "uv run python -m promptlab.experiment --approved-by \"Test Reviewer\""
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_promptlab.py",
+   "src": "\"\"\"w10d13: prompt experiments with tuning, selection and a sealed final set.\"\"\"\nimport pytest\n\nfrom promptlab import experiment as E\nfrom promptlab.cases import FINAL, SELECTION, TUNING\n\n\ndef quiet(_):\n    pass\n\n\ndef test_splits_do_not_overlap():\n    texts = [c[\"text\"] for c in TUNING + SELECTION + FINAL]\n    assert len(texts) == len(set(texts)) == 60\n\n\ndef test_memorised_prompt_overfits_tuning():\n    lab = E.Lab()\n    assert lab.score(\"v3\", TUNING)[0] == 20 and lab.score(\"v3\", SELECTION)[0] == lab.score(\"v1\", SELECTION)[0]\n\n\ndef test_without_approval_nothing_is_released():\n    lab = E.Lab()\n    r = lab.run_round([\"v2\", \"v3\"], quiet)\n    assert lab.log[-1][\"event\"] == \"awaiting_approval\" and lab.current == \"v1\" and r[\"version\"] == \"v2\"\n\n\ndef test_acceptance_rejection_no_improvement_and_rollback():\n    lab = E.Lab(approved_by=\"Test Reviewer\")\n    for cands in E.ROUNDS:\n        lab.run_round(cands, quiet)\n    lab.canary(quiet)\n    assert [(e[\"event\"], e.get(\"version\") or e.get(\"kept\") or e.get(\"to\")) for e in lab.log] == [\n        (\"rejected\", \"v3\"), (\"released\", \"v2\"), (\"rejected\", \"v4\"), (\"rejected\", \"v5\"), (\"no_improvement\", \"v2\"), (\"rollback\", \"v1\")]\n    assert lab.current == \"v1\" and round(lab.spent, 3) == 0.584\n\n\ndef test_final_set_opens_once_per_round():\n    lab = E.Lab()\n    lab.round = 1\n    lab.open_final()\n    with pytest.raises(E.SealBroken):\n        lab.open_final()\n\n\ndef test_round_and_budget_limits():\n    lab = E.Lab(approved_by=\"Test Reviewer\")\n    lab.round = E.MAX_ROUNDS\n    with pytest.raises(E.Budget):\n        lab.run_round([\"v2\"], quiet)\n    lab = E.Lab()\n    lab.spent = E.BUDGET - 0.01\n    with pytest.raises(E.Budget):\n        lab.score(\"v2\", TUNING)\n",
+   "run": "uv run pytest -q tests/test_promptlab.py"
+  }
+ ],
+ "kotlin": "On the JVM, make the seal and the approval part of the types, so that a release without them does not compile:\n\n```kotlin\nclass SealBroken(msg: String) : Exception(msg)\n\nclass FinalSet(private val cases: List<Case>) {\n    private val opened = mutableSetOf<Int>()\n    fun open(round: Int): List<Case> {\n        if (!opened.add(round)) throw SealBroken(\"final set already opened in round $round\")\n        return cases\n    }\n}\n\ndata class Approval(val version: String, val by: String)\n\nfun release(winner: String, approval: Approval?): String =\n    if (approval?.version == winner) winner else error(\"$winner awaiting approval\")\n```\n\nKeep every released version in a registry, so a rollback is one pointer change.",
+ "mistake": "The usual mistake: tune a prompt until it scores well on the cases in front of you, then ship it. Do this instead:\n\n- Keep tuning, selection and a sealed final set apart, and open the final set once per decision.\n- Set a margin, a round limit and a budget before the first run.\n- Release only with a person's approval, and keep the old version ready for a rollback.",
+ "tie_in": "Your payments platform already releases risk rules this way. A rule is tuned on old cases, tested on a holdout, signed off by a person and watched after release. Give a prompt change the same path.",
+ "task": {
+  "title": "Fix the refund problem the right way",
+  "steps": [
+   "Add the files from the Code section to `promptlab/`, and run the full experiment with an approver.",
+   "Move the six canary cases into `TUNING`, and write six new canary messages of your own.",
+   "Write a candidate v6: v2 without \"refund\" in its dispute examples.",
+   "Run a new round with v6 against the current prompt. Record each split's score.",
+   "Check that the final set opens only if v6 passes selection.",
+   "Write a short release note: the scores, the cost, and the name of the approver."
+  ],
+  "done": "v6 passes selection by the margin, holds on the final set, and your note names the approver. Your new canary messages show no drop."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate why a prompt experiment needs three splits. Say what the margin and the budget prevent, and what happens after a release.",
+  "answer": "The tuning set shapes the prompt, so its score flatters every change, and the selection set picks between finalists by score only. The sealed final set opens once per decision, so it judges the winner on cases that nothing tuned. The margin stops a one-case wobble from shipping, and the round and cost limits stop the selection set from slowly tuning the prompt. After a release, a canary check on newer messages can roll back to the previous version."
+ },
+ "recap": [
+  "Cases that shaped a prompt cannot judge it.",
+  "Three splits: tuning shows failures, selection shows scores, the final set opens once per decision.",
+  "A margin, a round limit and a budget, all set before the first run.",
+  "No improvement is a result. Record it, and keep the seal closed.",
+  "A release needs a person's approval.",
+  "A canary check after release can roll back. Then fix through the same three splits."
+ ],
+ "check": [
+  {
+   "q": "v3 scores 20 of 20 on tuning and 13 of 20 on selection, the same as v1. Why?",
+   "options": [
+    "It pasted exact phrases from the tuning failures, and they do not come back",
+    "Selection cases are harder on purpose",
+    "The stand-in model is random",
+    "The margin is too high"
+   ],
+   "answer": 0,
+   "why": "Memorised phrases fix exactly the messages that you read. New messages use other words, so the gain disappears."
+  },
+  {
+   "q": "In round 2, no candidate beats v2 by the margin. What happens to the final set?",
+   "options": [
+    "It stays closed: there is no decision to make",
+    "It opens for both candidates",
+    "It opens for v4, the closest one",
+    "It is replaced with new cases"
+   ],
+   "answer": 0,
+   "why": "The final set opens once per release decision. Without a finalist, there is nothing to confirm."
+  },
+  {
+   "q": "v2 scores 1 of 6 on the canary messages, and v1 scores 4 of 6. What does the run do?",
+   "options": [
+    "It rolls back to v1, and the canary cases join tuning next round",
+    "It keeps v2, because v2 won the final set",
+    "It asks for a new approval",
+    "It deletes v2"
+   ],
+   "answer": 0,
+   "why": "A drop of 3 is more than the margin of 2. The rollback is the safe first move, and the fix goes through the three splits again."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Three places to go further:\n\n- Why splits matter. Read the section on training, validation and test sets in [The Elements of Statistical Learning](https://hastie.su.domains/ElemStatLearn/), and map each set to a split in `promptlab`.\n- Why scores drift. Read about [Goodhart's law](https://en.wikipedia.org/wiki/Goodhart%27s_law), and name the measure that v3 gamed.\n- Live runs. Read [Define success criteria and build evaluations](https://docs.claude.com/en/docs/test-and-evaluate/develop-tests), and plan a live version: which split gets a real model first, and what it costs."
+ },
+ "sources": [
+  {
+   "title": "The Elements of Statistical Learning, section 7.2: training, validation and test sets (Hastie, Tibshirani, Friedman)",
+   "url": "https://hastie.su.domains/ElemStatLearn/",
+   "kind": "book"
+  },
+  {
+   "title": "Goodhart's law (Wikipedia)",
+   "url": "https://en.wikipedia.org/wiki/Goodhart%27s_law",
+   "kind": "article"
+  },
+  {
+   "title": "Define success criteria and build evaluations (Claude docs)",
+   "url": "https://docs.claude.com/en/docs/test-and-evaluate/develop-tests",
+   "kind": "docs"
+  }
+ ],
+ "before": [
+  {
+   "id": "w10d10",
+   "idea": "Feedback and implicit signals become traces to review and new test cases, one trace at a time."
+  },
+  {
+   "id": "w10d9",
+   "idea": "An eval gate compares a run with main's last run, task by task, and blocks a merge on a must-pass failure."
+  }
+ ],
+ "iso": {
+  "intro": "A prompt that scores 20 of 20 on its own cases. Step through the three splits, the limits, a genuine no-improvement round, the approval and a rollback.",
+  "learn": [
+   "Why the cases that shaped a prompt cannot judge it",
+   "What tuning, selection and the sealed final set each do",
+   "What the margin, round limit and budget prevent",
+   "Why no improvement is a result",
+   "How approval, canary and rollback close the loop"
+  ],
+  "steps": [
+   {
+    "t": "The cases that shaped the prompt cannot judge it",
+    "sec": 0,
+    "b": "A prompt tuned on twenty messages scores 20 of 20 on them. On new messages, it scores the same as the old prompt.",
+    "c": [
+     "warn",
+     "The trap",
+     "A score on the tuning set flatters every change."
+    ]
+   },
+   {
+    "t": "Three splits, three jobs",
+    "sec": 1,
+    "b": "Tuning shows failures. Selection shows scores only. The final set stays sealed until a winner exists, and opens once.",
+    "c": [
+     "next",
+     "Rule",
+     "Once you read a failing case, it tunes the prompt."
+    ]
+   },
+   {
+    "t": "A margin, a round limit and a budget",
+    "sec": 2,
+    "b": "A finalist must win by 2 cases. At most 3 rounds and $1.00, checked before each call.",
+    "c": [
+     "next",
+     "Rule",
+     "Set the limits before the first run."
+    ]
+   },
+   {
+    "t": "No improvement is a result",
+    "sec": 3,
+    "b": "A friendlier tone ties, and dropping the other line loses. The round keeps v2, and the seal stays closed.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Record a no-improvement result as carefully as a win."
+    ]
+   },
+   {
+    "t": "Approval, release and rollback",
+    "sec": 4,
+    "b": "A person approves v2. Newer refund messages break it, and the canary check rolls back to v1.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Roll back first; fix through the three splits next."
+    ]
+   }
+  ]
+ }
+}
