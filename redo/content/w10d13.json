@@ -6,12 +6,12 @@
  "guess": {
   "q": "A new prompt scores 20 of 20 on the cases that you used to write it. The old prompt scores 13. What do you know about the new prompt?",
   "options": [
-   "Little: it can simply repeat phrases from those cases",
-   "It is about 50% better",
-   "It is ready to release",
-   "It is worse, because 20 of 20 is too good"
+   "It is about 50% better than the old prompt on new cases",
+   "It is ready to release, because it scores 20 of 20",
+   "It is worse, because 20 of 20 is too good to be true",
+   "Little: it can simply repeat phrases from those cases"
   ],
-  "answer": 0,
+  "answer": 3,
   "why": "Cases that shaped a prompt cannot judge it. Only cases that the prompt never saw tell you how it does on new messages."
  },
  "terms": [
@@ -215,10 +215,10 @@
   {
    "q": "v3 scores 20 of 20 on tuning and 13 of 20 on selection, the same as v1. Why?",
    "options": [
-    "It pasted exact phrases from the tuning failures, and they do not come back",
-    "Selection cases are harder on purpose",
-    "The stand-in model is random",
-    "The margin is too high"
+    "It copied tuning phrases, and those cases never come back",
+    "Selection cases are made harder than tuning cases on purpose",
+    "The stand-in model gives random scores from run to run",
+    "The margin of 2 is too high for any version to clear"
    ],
    "answer": 0,
    "why": "Memorised phrases fix exactly the messages that you read. New messages use other words, so the gain disappears."
@@ -226,23 +226,23 @@
   {
    "q": "In round 2, no candidate beats v2 by the margin. What happens to the final set?",
    "options": [
+    "It opens once for both candidates, to compare them",
+    "It opens for v4, the candidate that came closest",
     "It stays closed: there is no decision to make",
-    "It opens for both candidates",
-    "It opens for v4, the closest one",
-    "It is replaced with new cases"
+    "It is replaced with a new set of 20 cases"
    ],
-   "answer": 0,
+   "answer": 2,
    "why": "The final set opens once per release decision. Without a finalist, there is nothing to confirm."
   },
   {
    "q": "v2 scores 1 of 6 on the canary messages, and v1 scores 4 of 6. What does the run do?",
    "options": [
-    "It rolls back to v1, and the canary cases join tuning next round",
-    "It keeps v2, because v2 won the final set",
-    "It asks for a new approval",
-    "It deletes v2"
+    "It keeps v2, because v2 won on the sealed final set",
+    "It rolls back to v1, and the canary cases join tuning",
+    "It waits for a new human approval before it does anything",
+    "It deletes v2 and starts the experiment again"
    ],
-   "answer": 0,
+   "answer": 1,
    "why": "A drop of 3 is more than the margin of 2. The rollback is the safe first move, and the fix goes through the three splits again."
   }
  ],

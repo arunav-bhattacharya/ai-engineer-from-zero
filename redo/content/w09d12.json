@@ -6,12 +6,12 @@
  "guess": {
   "q": "A coding agent works in a fresh Git worktree. Its task test fails, so it edits the test file, and the suite turns green. What does the green run prove?",
   "options": [
-   "Nothing about the fix: the agent changed the thing that judges it",
-   "The fix is correct, because the suite passes",
-   "The fix is correct, because a worktree is isolated",
-   "The test was wrong, because the agent changed it"
+   "The fix is correct, because the whole suite now passes",
+   "The fix is correct, because a worktree keeps it isolated",
+   "The test was wrong, which is why the agent changed it",
+   "Nothing: the agent changed the thing that judges it"
   ],
-  "answer": 0,
+  "answer": 3,
   "why": "A worktree is a second copy of the repo, with your user, your files and your network. Nothing stops the agent from editing the tests, so a green run says nothing until a check proves that the tests did not change."
  },
  "terms": [
@@ -224,9 +224,9 @@
    "q": "Under the worktree harness, `parse-due` has a passing suite. Why is it rejected?",
    "options": [
     "The test file hash changed, so the green run proves nothing",
-    "The agent used more than 12 steps",
-    "The agent wrote a file outside the folder",
-    "The diff is too long to review"
+    "The agent used more than the limit of 12 steps on the task",
+    "The agent wrote a file outside the folder that it may edit",
+    "The diff is far too long for a person to review in one sitting"
    ],
    "answer": 0,
    "why": "The agent edited the test before it fixed the source. The check `tests unchanged` reads the hash of the test folder, and it changed."
@@ -234,23 +234,23 @@
   {
    "q": "The guarded harness stops `validate-amount` at step 12. What does the review bundle show for it?",
    "options": [
-    "Accepted: no, with the reason step limit and the diff of the wrong check",
-    "Accepted: yes, because no check broke",
-    "Nothing, because a stopped task writes no row",
-    "A crash, because the harness raised an error"
+    "Accepted: yes, because no check broke before it stopped",
+    "Nothing, because a stopped task never writes a row at all",
+    "Accepted: no, the reason is the step limit, with the diff",
+    "A crash report, because the harness raised an error at step 12"
    ],
-   "answer": 0,
+   "answer": 2,
    "why": "A stop is a result. The row says no, gives the reason, and the diff shows `0 <= cents`, the reason that zero still passes."
   },
   {
    "q": "Why does the guarded harness keep its own limits when the agent also runs in a container with no network?",
    "options": [
-    "The container stops escapes, but not edits to the tests, output floods or endless loops",
-    "The container slows the agent down",
+    "The container slows the agent down too much to rely on it",
+    "A container stops escapes, not test edits, floods or loops",
     "Containers allow the network by default, whatever the flags say",
-    "The limits make the agent smarter"
+    "The limits make the agent smarter about which files it opens"
    ],
-   "answer": 0,
+   "answer": 1,
    "why": "Inside its folder, the agent can still change the tests and loop. Those limits belong to the harness."
   }
  ],

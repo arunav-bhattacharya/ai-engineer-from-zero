@@ -6,9 +6,9 @@
  "guess": {
   "q": "Your project passes all its tests on your laptop. A reviewer copies only the files in your repo and runs the same tests. What fails most often?",
   "options": [
-   "A file or package that your laptop has, but the repo does not list",
-   "The reviewer's Python is too fast",
-   "The tests are random",
+   "A file or package that your laptop has and the repo omits",
+   "The reviewer's Python runs the tests too fast for them to pass",
+   "The tests are random, so they fail on another machine",
    "Nothing: tests that pass prove the repo is complete"
   ],
   "answer": 0,
@@ -213,34 +213,34 @@
   {
    "q": "The helper's first run shows `deps ok` but `tests FAIL`. Why did the scan miss the problem?",
    "options": [
-    "The missing module loads through importlib, which a static scan cannot see",
-    "The test is flaky",
-    "The scan ignores the helper folder",
-    "Faker is not pinned"
+    "The test is flaky, and it fails about one time in ten on any machine",
+    "The scan skips the helper folder, so it never reads it",
+    "The module loads through importlib, which a scan cannot see",
+    "Faker is not pinned, so a new version breaks the test"
    ],
-   "answer": 0,
+   "answer": 2,
    "why": "`protected_check.py` imports the starter by name at run time. Only a run of the code in a clean folder finds it."
   },
   {
    "q": "Why does the checker run Python with `-S`?",
    "options": [
-    "To skip the site setup, so the editable install of the course folder never loads",
-    "To make Python start faster",
-    "To turn off the standard library",
-    "To run the tests in parallel"
+    "To make Python start faster in the clean temporary folder",
+    "To skip site setup, so the editable install never loads",
+    "To turn off the standard library, so only the project runs",
+    "To run the tests in parallel, one process per test file"
    ],
-   "answer": 0,
+   "answer": 1,
    "why": "With `-S`, only the clean folder and the installed packages are on the path. Your other repo files cannot fill a gap in the manifest."
   },
   {
    "q": "The README says `recall@2 9/8`, and the code prints `recall@2 8/8`. Which check fails?",
    "options": [
-    "docs: the README must quote the printed result line",
-    "results",
-    "secrets",
-    "deps"
+    "results: the result command prints the wrong number",
+    "secrets: a number in a README looks like a key",
+    "deps: the README names a package that is not pinned",
+    "docs: the README must quote the printed line"
    ],
-   "answer": 0,
+   "answer": 3,
    "why": "The result command still prints its line, so results pass. The README no longer quotes that line, so the docs check fails."
   }
  ],
