@@ -2,7 +2,7 @@
 import pytest
 
 from coder import run as coder_run
-from coder.sandbox import LIMITS, Harness, make, run_task
+from coder.sandbox import LIMITS, Harness, make
 
 
 @pytest.fixture(scope="module")

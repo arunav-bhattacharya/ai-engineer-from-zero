@@ -1,5 +1,4 @@
 """w14d9: five designs scored on assumptions, flow, tests, failures and cost; earlier cases credited once; a 10-minute talk."""
-import json
 import shutil
 
 from cases import score as C

@@ -1,5 +1,4 @@
 """w13d9: verified identity, per-action authorization and state that survives a restart."""
-import time
 from datetime import date, timedelta
 
 import pytest

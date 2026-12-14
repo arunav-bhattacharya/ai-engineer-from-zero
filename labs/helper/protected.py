@@ -7,9 +7,6 @@ The user id comes from the token mapping, never from the request body. The state
 restart keeps every request, approval and payment.
 Run from the repo root: uv run python -m helper.protected     (a short local demo with two test users)
 """
-import os
-import sqlite3
-import sys
 import tempfile
 from pathlib import Path
 
