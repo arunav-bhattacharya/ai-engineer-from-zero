@@ -152,6 +152,11 @@ GROUP = None  # (id, label, colour class) while cards belong to a group: they ne
 def card(tid, label, html, mark="•"):
     toc.append((tid, mark, label, GROUP)); body.append(html)
 videos = MEDIA.get("videos", [])
+# Two videos after the same part play in the plan's order (redo/course.json), and a video that the plan does not list comes
+# after them, as on the /videos/ playlist (lesson_videos below). media.json lists them by file name, so w07d7-adapter played
+# before w07d7-suite, whose close leads into it.
+_plan = [v["slug"] for v in CF0["lessons"].get(X["id"], {}).get("videos", [])]
+def plan_order(v): return _plan.index(v["slug"]) if v["slug"] in _plan else len(_plan)
 _made = {v["slug"] for v in videos}
 _rest = [v for v in CF0["lessons"].get(X["id"], {}).get("videos", []) if v["slug"] not in _made]
 LATER = ("Coming next: this lesson gets " + ("one more video" if len(_rest) == 1 else f"{len(_rest)} more videos") + ", "
@@ -178,7 +183,7 @@ for i, s in enumerate(X["sections"]):
     refs = "".join(f'<a href="{esc(r["url"])}" target="_blank" rel="noopener">{r["title"]}</a>' for r in s["refs"])
     card(f"sec-{i + 1}", s["h"], f'<article class="sec ido-card" id="sec-{i + 1}" data-sec="{i}"><div class="eyebrow-row"><span class="ido-eyebrow">Part {i + 1} of {n}</span></div>'
          f'<h3>{esc(s["h"])}</h3><div class="prose">{lids(s["html"])}</div>{tryit(s["try"])}<div class="refs">{refs}</div></article>', str(i + 1))
-    for v in [v for v in videos if v["after"] == i]:
+    for v in sorted([v for v in videos if v["after"] == i], key=plan_order):
         card(f'v-{v["slug"]}', "Video: " + v["title"], video_block(v), "▶")
     if i == 0 and LATER:
         body.append('<div class="soon">' + LATER + '</div>')
