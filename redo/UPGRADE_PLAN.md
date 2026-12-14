@@ -99,4 +99,4 @@ Owner decisions on section 6:
 
 - **D5:** split into core and optional, as this plan has it: 5 core lessons (w13d8, w13d10, w06d10, w08d10, w09d14) and 9 optional ones (Phase 7).
 - **D6:** show "Facts checked: Month Year" for each lesson, with month and year only. Put it at the end of the page, outside the reading area (for example in the end card next to "Report a problem", and the site-wide value in the footer). The lesson text itself still shows no dates; dated API facts stay.
-- **D7:** MIT licence for the code. Lesson text, audio and video stay all rights reserved until the owner chooses a content licence.
+- **D7:** MIT licence for the code. Lesson text: CC BY-NC-SA 4.0 (owner, 2026-12-14: "go with your recommendation"). Audio, video and diagrams: all rights reserved.

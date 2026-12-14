@@ -1,6 +1,6 @@
 # Release checklist (Phase 6)
 
-Status: LOCAL_CHECKS_PASS / RELEASE_PENDING. The automated checks pass. The pilot, the media wave and the content licence are still open.
+Status: LOCAL_CHECKS_PASS / RELEASE_PENDING. The automated checks pass. The pilot (the owner is the first learner) and the live eval run are still open.
 
 ## Automated (run before each release)
 
@@ -21,13 +21,13 @@ From the main checkout: `RC_REMOTE=1 bash redo/pipeline/rc_check.sh /tmp/afz-rc`
 
 | Check | Owner | Status |
 |---|---|---|
-| Pilot with 3 to 5 learners (`redo/PILOT.md`) | owner names the learners | PENDING |
-| Short route timed by a learner before it is advertised | pilot | PENDING |
-| Media wave: 12 lessons and the videos of the five new lessons (RETROFIT 10.10) | Mac 2 render | PENDING |
-| iOS full screen video and caption timing by ear (RETROFIT 10.11) | owner, on a phone | PENDING |
-| Content licence for lesson text, audio and video (D7: all rights reserved for now) | owner | PENDING |
-| Voice-clone terms for public use of the cloned voice | owner | PENDING |
-| A live eval run of the capstone on a clean tree (needs a key or Ollama) | owner or a reviewer | PENDING |
+| Pilot with 3 to 5 learners (`redo/PILOT.md`) | the owner is the first pilot learner (2026-12-14); more learners later | IN PROGRESS |
+| Short route timed by a learner before it is advertised | owner, as the pilot learner | IN PROGRESS |
+| Media wave: 12 lessons and the videos of the five new lessons (RETROFIT 10.10) | Mac 2 render | DONE |
+| iOS full screen video and caption timing by ear (RETROFIT 10.11) | owner, on a phone | DONE (2026-12-14: phone review; its comments fixed) |
+| Content licence for lesson text, audio and video (D7: text CC BY-NC-SA 4.0, media all rights reserved) | owner | DONE (2026-12-14) |
+| Voice-clone terms for public use of the cloned voice | owner | DONE (2026-12-14: owner accepts the terms and the risk) |
+| A live eval run of the capstone on a clean tree (needs a key or Ollama) | owner approved an Ollama run (2026-12-14) | IN PROGRESS |
 
 ## Roll back a bad site release
 

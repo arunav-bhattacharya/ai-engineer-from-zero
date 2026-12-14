@@ -144,7 +144,9 @@ about = f"""<span class="ido-eyebrow">About</span>
 <p>When a lesson had a wrong fact or an old example, the fix is listed in the <a href="/corrections/">corrections log</a>. Each lesson shows at its end the month when its facts were last checked. Facts about products and prices change, so check the provider's own page before you depend on a number.</p>
 
 <h2>Licence</h2>
-<p>The code in the <a href="{D["repo"]}">course labs</a> uses the MIT licence. The lesson text, the audio and the videos are not open for reuse: all rights are reserved.</p>
+<p>The code in the <a href="{D["repo"]}">course labs</a> and in the lessons uses the MIT licence.</p>
+<p>The lesson text uses <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: you can share and adapt it for non-commercial use, if you name this course, link to it, and share your version under the same licence.</p>
+<p>The audio, the videos and the diagrams are not open for reuse: all rights are reserved.</p>
 """
 
 def fix_item(e):
