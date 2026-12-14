@@ -21,21 +21,21 @@ and the refusal sentence in `rag/grounded.py`. Nothing is copied.
 
 ## Run it
 
-Needs JDK 25, Maven 3.10 and Docker (Quarkus starts `pgvector/pgvector:pg18`, the image of `labs/compose.yaml`).
+Needs JDK 25, Gradle 9.8 (no wrapper) and Docker (Quarkus starts `pgvector/pgvector:pg18`, the image of `labs/compose.yaml`).
 
 ```bash
 cd labs/kotlin
-mvn -q test
+gradle test
 ```
 
 The tests: all 23 recorded tasks with the graded checks, the money rules, the workflow (approve, deny, another user,
 silence) on Temporal's in-memory test server, spans, the REST endpoint, the guard and the drill: 43 tests, one of them
-skipped (`ParityRunTest` runs only inside the parity check).
+skipped (`ParityRunTest` runs only inside the parity check). Gradle prints one line for each test class, then the total.
 
 To run the service by hand (Dev Services starts the database; no workflow runs, so decide calls the rules directly):
 
 ```bash
-TESTCONTAINERS_RYUK_DISABLED=true mvn quarkus:dev -Dhelper.seed=src/test/resources/seed.json
+gradle quarkusDev -Dhelper.seed=src/test/resources/seed.json
 curl -s localhost:8080/helper/ask -H 'Content-Type: application/json' -d '{"message": "how much is the late fee"}'
 ```
 

@@ -10,7 +10,7 @@ import java.nio.file.Path
 object Fixtures {
     val json = ObjectMapper()
 
-    /** The labs folder. Maven runs in labs/kotlin, so the default is the parent folder. */
+    /** The labs folder. Gradle runs the tests in labs/kotlin, so the default is the parent folder. */
     val labs: Path = Path.of(System.getProperty("helper.labs") ?: System.getenv("HELPER_LABS") ?: "..").toAbsolutePath().normalize()
 
     fun tasks(file: Path = labs.resolve("evals/helper_tasks.jsonl")): List<JsonNode> =

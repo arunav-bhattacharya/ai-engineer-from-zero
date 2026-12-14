@@ -7,10 +7,10 @@ Then it compares the rollback drills: the operations log, the seven checks and t
 
   1. clean copies  copy only the files that each path needs into two new temporary folders
   2. Python        replay the recordings through helper/ on SQLite (evals/replay.py), grade, approve, drill
-  3. Kotlin        mvn test in the copy: the JUnit suite, then ParityRunTest on Postgres with pgvector and Temporal
+  3. Kotlin        gradle test in the copy: the JUnit suite, then ParityRunTest on Postgres with pgvector and Temporal
   4. compare       field by field; any difference fails the run
 
-Needs Docker (Quarkus starts pgvector/pgvector:pg18) and Maven. If a Temporal dev server listens on 127.0.0.1:7233
+Needs Docker (Quarkus starts pgvector/pgvector:pg18) and Gradle. If a Temporal dev server listens on 127.0.0.1:7233
 (temporal server start-dev), the workflows run there; if not, on Temporal's in-memory test server.
 Run from the repo root:  uv run python kotlin/parity.py            (writes kotlin/parity_results.json)
 """
@@ -43,10 +43,11 @@ def copy(files, dest):
 
 
 def kotlin_files():
-    """The Maven project as it is in the repo: sources, tests, pom.xml. Never target/ or an old result."""
+    """The Gradle project as it is in the repo: sources, tests, the two .gradle.kts files. Never build output or an old result."""
     root = LABS / "kotlin"
     return [str(p.relative_to(LABS)) for p in sorted(root.rglob("*"))
-            if p.is_file() and "target" not in p.relative_to(root).parts and p.name != "parity_results.json"]
+            if p.is_file() and not {"build", ".gradle", ".kotlin"} & set(p.relative_to(root).parts)
+            and p.name != "parity_results.json"]
 
 
 # --- the Python side: runs inside the clean copy, with only that folder and the venv's packages on the path ---------
@@ -131,12 +132,12 @@ def temporal_up(host="127.0.0.1", port=7233):
 
 
 def run_kotlin(dest, out, seed, temporal):
-    args = ["mvn", "-q", "-B", "test", f"-Dparity.out={out}", f"-Dparity.seed={seed}"]
+    args = ["gradle", "test", "--console=plain", f"-Pparity.out={out}", f"-Pparity.seed={seed}"]
     if temporal:
-        args.append(f"-Dparity.temporal={temporal}")
+        args.append(f"-Pparity.temporal={temporal}")
     r = subprocess.run(args, cwd=dest / "kotlin", capture_output=True, text=True, timeout=900)
     tests = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
-    for report in (dest / "kotlin/target/surefire-reports").glob("TEST-*.xml"):
+    for report in (dest / "kotlin/build/test-results/test").glob("TEST-*.xml"):
         root = ET.parse(report).getroot()
         for k in tests:
             tests[k] += int(root.get(k, 0))
