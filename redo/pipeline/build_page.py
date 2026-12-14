@@ -409,7 +409,7 @@ def end_meta(lid):
     rep = SP["report"] + "&title=" + quote(name) + "&lesson=" + quote(f"{name} ({SP['site']}/lessons/{lid}/)")
     return (f'<p class="endcard__meta">Facts checked: {esc(SP["lessons_checked"].get(lid, SP["facts_checked"]))}'
             f' · <a href="{esc(rep)}" rel="noopener">Report a problem</a> · <a href="{esc(SP["ask"])}" rel="noopener">Ask a question</a></p>')
-LFOOT = ('<footer class="lfoot"><a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · '
+LFOOT = ('<footer class="lfoot"><a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="/glossary/">Glossary</a> · '
          '<a href="/">AI Engineer, <span class="afz-zero">from zero</span></a></footer>')
 
 ex = (SITE.parent.parent / "redo/site/shell.html").read_text()

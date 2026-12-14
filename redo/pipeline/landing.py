@@ -541,7 +541,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
         <a class="ido-btn ido-btn--ghost" href="#map">See the course map</a>
       </div>
 <script>{RESUME_JS}</script>
-      <p class="fine">Every lesson is free to all. You do not need an account.</p>
+      <p class="fine">Every lesson is free to all. You do not need an account. The labs need a Mac with Apple Silicon. If Python is new to you, start with the <a href="/lessons/pyd1/">Python appendix</a>.</p>
     </div>
     <figure class="ido-card stagecard" style="margin:0">
       <div id="hero" role="img" aria-label="A user asks your code. Your code gets facts from your data, asks the LLM, and sends the answer back."></div>
@@ -593,7 +593,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
   </section>
 </main>
 <footer>
-  <a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="/route/">Short route</a> · <a href="{SPJ["ask"]}">Ask a question</a> · Facts checked: {e(SPJ["facts_checked"])}
+  <a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="/route/">Short route</a> · <a href="/glossary/">Glossary</a> · <a href="{SPJ["ask"]}">Ask a question</a> · Facts checked: {e(SPJ["facts_checked"])}
 </footer>
 <script>{HERO_JS}</script>
 <script>{(SITE / "search.js").read_text()}</script>

@@ -1,6 +1,6 @@
 # Pilot script (Phase 6, task 6.7)
 
-Status: PENDING. No learner has used this script yet. Nobody is contacted until the owner names the learners, and no result is written down before it happens.
+Status: IN PROGRESS. The owner is the first pilot learner (L1). No timed session is written down yet. Nobody else is contacted until the owner names the learners, and no result is written down before it happens.
 
 ## Who and what
 

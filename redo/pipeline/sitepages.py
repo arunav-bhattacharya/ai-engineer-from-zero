@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the site pages that are not lessons: web/about/index.html (/about/), web/corrections/index.html (/corrections/),
-web/route/index.html (/route/, the short route for experienced backend engineers, task 5.10)
+web/route/index.html (/route/, the short route for experienced backend engineers, task 5.10),
+web/glossary/index.html (/glossary/, every term of the lesson records in A to Z order)
 and web/404.html (the worker answers every missing address with it and the status 404; wrangler.jsonc not_found_handling).
 The words and links come from redo/site/sitepages.json. The pages use the same Origin shell as the landing page: top bar,
 Style menu, search. usage: python3 redo/pipeline/sitepages.py"""
@@ -63,13 +64,25 @@ CSS = """
 .rt-py pre { margin: 6px 0 0 24px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font-size: 13px; }
 .rt-cps li span { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); }
 .rt-out { font-weight: 600; color: var(--ink); }
+.gl-find { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 22px 0 10px; }
+.gl-find label { font-size: calc(14px * var(--tz, 1)); color: var(--ink); font-weight: 600; }
+.gl-find input { flex: 1 1 14rem; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: var(--sheet, rgba(23,35,63,.05)); border: 0; border-radius: 10px; padding: 10px 14px; }
+.gl-find input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.gl-az { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
+.gl-az a { min-width: 34px; padding: 7px 0; text-align: center; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; color: var(--ink); background: var(--sheet, rgba(23,35,63,.05)); }
+.gl-s[hidden], .gl-i[hidden], .gl-az[hidden] { display: none; }
+.gl { margin: 0; }
+.gl-i { padding: 10px 0; scroll-margin-top: 72px; }
+.gl dt { font-weight: 600; color: var(--ink); font-size: calc(16px * var(--tz, 1)); }
+.gl dd { margin: 2px 0 0; font-size: calc(16px * var(--tz, 1)); line-height: 1.6; color: var(--ink-2); }
+.gl-in { display: block; font-size: calc(13.5px * var(--tz, 1)); color: var(--muted); margin-top: 2px; }
 .sp-foot { border-top: 1px solid var(--line); padding: 22px; text-align: center; font-size: 12.5px; color: var(--muted); }
 .sp-foot a { color: var(--ink-2); }
 """
 
 def footer():
     return (f'<footer class="sp-foot"><a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/about/">About</a> · '
-            f'<a href="/corrections/">Corrections</a> · <a href="/route/">Short route</a> · <a href="{D["ask"]}">Ask a question</a> · Facts checked: {esc(D["facts_checked"])}</footer>')
+            f'<a href="/corrections/">Corrections</a> · <a href="/route/">Short route</a> · <a href="/glossary/">Glossary</a> · <a href="{D["ask"]}">Ask a question</a> · Facts checked: {esc(D["facts_checked"])}</footer>')
 
 def shell(title, body, desc, extra_js=""):
     return f"""<!doctype html>
@@ -215,6 +228,58 @@ PY_JS = ("<script>(function(){var L=" + json.dumps(PYD_LINKS) + ",o=document.get
          "t+=' To practise on one small project, do '+L.pyd7+'.';o.innerHTML=t}"
          "bs.forEach(function(b){b.addEventListener('change',up)})})();</script>")
 
+# The glossary (/glossary/): every term from the `terms` of the lesson records, in A to Z order. A term that several
+# lessons explain shows the meaning from the first of them in course order, and links to the others by number.
+def _glossary():
+    seen = {}
+    for lid in [l for w in CORE + APPX for l in w["lessons"] if l in LIVE]:
+        try:
+            rec = json.loads((CONTENT / f"{lid}.json").read_text())
+        except (OSError, ValueError):
+            continue
+        for t in rec.get("terms") or []:
+            e = seen.setdefault(re.sub(r"\s+", " ", t["term"]).strip().lower(), {"term": t["term"].strip(), "plain": t["plain"].strip(), "lids": []})
+            if lid not in e["lids"]:
+                e["lids"].append(lid)
+    key = lambda e: re.sub(r"[^a-z0-9]+", " ", e["term"].lower()).strip()
+    return sorted(seen.values(), key=key), key
+
+GL, _glkey = _glossary()
+
+_gl_ids = set()
+def gl_item(e):
+    also = ""
+    if len(e["lids"]) > 1:
+        also = " Also in " + ("lesson " if len(e["lids"]) == 2 else "lessons ") + ", ".join(f'<a href="/lessons/{l}/">{NUM[l]}</a>' for l in e["lids"][1:]) + "."
+    slug = base = re.sub(r"[^a-z0-9]+", "-", e["term"].lower()).strip("-") or "term"
+    n = 1
+    while slug in _gl_ids:   # two terms can differ only in marks ("C++" and "C")
+        n += 1; slug = f"{base}-{n}"
+    _gl_ids.add(slug)
+    return (f'<div class="gl-i" id="t-{slug}" data-t="{esc(_glkey(e))}"><dt>{inline(e["term"])}</dt>'
+            f'<dd>{inline(e["plain"])}<span class="gl-in">First in {lesson_link(e["lids"][0])}.{also}</span></dd></div>')
+
+def _letter(e):
+    c = (_glkey(e) or "#")[0].upper()
+    return c if c.isalpha() else "0-9"
+
+_gl_groups = {}
+for _e in GL:
+    _gl_groups.setdefault(_letter(_e), []).append(_e)
+glossary = f"""<span class="ido-eyebrow">Glossary</span>
+<h1>{len(GL)} terms, each in plain words</h1>
+<p class="lead">This page lists every term that a lesson explains. Each term shows the meaning from the first lesson that uses it, with a link to that lesson.</p>
+<p class="gl-find"><label for="glq">Find a term</label><input id="glq" type="search" autocomplete="off" spellcheck="false" placeholder="token, RAG, eval"></p>
+<nav class="gl-az" aria-label="Jump to a letter">{"".join(f'<a href="#gl-{k.lower()}">{k}</a>' for k in _gl_groups)}</nav>
+<p id="glNone" hidden>No term starts with these letters. Try the search button at the top right: it searches the lesson text.</p>
+{chr(10).join(f'<section class="gl-s" id="gl-{k.lower()}" aria-labelledby="gl-h-{k.lower()}"><h2 id="gl-h-{k.lower()}">{k}</h2><dl class="gl">' + "".join(gl_item(e) for e in v) + "</dl></section>" for k, v in _gl_groups.items())}
+"""
+GL_JS = ("<script>(function(){var q=document.getElementById('glq'),it=[].slice.call(document.querySelectorAll('.gl-i')),"
+         "se=[].slice.call(document.querySelectorAll('.gl-s')),no=document.getElementById('glNone'),az=document.querySelector('.gl-az');"
+         "function run(){var v=q.value.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),n=0;it.forEach(function(e){var ok=!v||(' '+e.getAttribute('data-t')).indexOf(' '+v)>=0;e.hidden=!ok;if(ok)n++;});"
+         "se.forEach(function(s){s.hidden=!s.querySelector('.gl-i:not([hidden])');});no.hidden=n>0;az.hidden=!!v;}"
+         "q.addEventListener('input',run);run();})();</script>")
+
 notfound = f"""<span class="ido-eyebrow">Page not found</span>
 <h1>This page does not exist</h1>
 <p class="lead">The address <code id="nfPath"></code> is not a page on this site. The page may have moved, or the link may have a typing error.</p>
@@ -232,6 +297,7 @@ NF_JS = ("<script>(function(){var p=location.pathname,c=document.getElementById(
 for path, page in ((OUT / "about/index.html", shell("About", about, "What the course is, how your progress stays in your browser, and where to ask a question or report a problem.")),
                    (OUT / "corrections/index.html", shell("Corrections", corrections, "The lessons that had a wrong fact or an old example, and what changed.")),
                    (OUT / "route/index.html", shell("Short route", route, f"{len(_route_lids)} core lessons in six blocks for experienced backend engineers, with a Python check.", PY_JS)),
+                   (OUT / "glossary/index.html", shell("Glossary", glossary, f"{len(GL)} terms from the lessons, each in plain words, with the lesson that explains it.", GL_JS)),
                    (OUT / "404.html", shell("Page not found", notfound, "This page does not exist.", NF_JS))):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(page)

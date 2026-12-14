@@ -282,3 +282,38 @@ The plan is redo/UPGRADE_PLAN.md (owner decisions D1 to D7). Task ids (1.1, 2.4,
     - Done: 7.11 maintenance, in redo/MAINTENANCE.md: quiz key positions balanced (guess keys moved in 25 lessons, E1 to E8 quizzes rewritten with plausible distractors), mediacheck.py measures the media of every live lesson, bounds and measured costs recorded. The storage pilot (videos in R2) is proposed; owner: not now.
     - Done (2026-12-14): old video versions purged from git history (531 blobs, 5.29 GB). main is now 7de77db10 and later. .git is 12 GB on Mac 1 and 13 GB on Mac 2. A backup of the old history is on Mac 2 (~/afz-history-backup.git, 17 GB); the owner deletes it when ready. 37 stale branches were deleted. gc.auto stays 0.
     - Also 2026-12-13 (owner): titles always use the text font (Inter default, Mali no longer preloaded); "from zero" is a light Great Vibes signature with an accent swash. Live at the --rebuild after 41f73016.
+
+## 12. Course review plan (owner's request, open)
+
+Source: the review of 2026-12-14 (four outside courses, the ChatGPT plan, a fact check, a design check). The report is in `.work/course-review/` (not in git). Order: quick work first, then the release proof, then the structure, then six optional lessons. Owner decisions that stay: the owner is the pilot learner, videos in R2 are "not now", the Mac 2 history backup stays.
+
+Machines. Mac 1 (M2 Max, 32 GB, Ollama, Docker, the main checkout): text, code, tests, go-lives. Keep to one parent session and two writer sessions, because the disk has about 57 GB free. Mac 2 (M5 Pro, 48 GB, 681 GB free, reached by `ssh mac2`): voice and renders through remote.sh, and long eval runs. Mac 2 has no Ollama, no Docker and no Claude CLI; Ollama there needs the owner's OK.
+
+Wave 1, quick (no voice, no render):
+1. Open: correct seven sentences on the page. w01d2 and w02d1 ("about 30% more tokens": the reference gives 1.0 to 1.35 times). w02d1 (`usage` is the OpenAI-compatible endpoint of Ollama; the native one gives `prompt_eval_count` and `eval_count`). w04d3 (thinking is also always on for Sonnet 5.5; Haiku 5.5 accepts "disabled" only at effort high or lower). w05d1 (the 200,000-token rule against the Haiku 5.5 price step at 100,000 tokens in w02d3 and w03d6). w11d8 (131 KB against 128 KiB in w02d5 and w11d10; 4,000 against 4,096 tokens). w10d4 (cite the PCI DSS standard, not a vendor blog). w00 (cite the MCP blog, as w09d1 does). Add each one to /corrections/. A corrected line that is also spoken goes to item 19.
+2. Open: records. Run baseline.py again (BASELINE.md says 133 lessons, course.json has 143). Set the status of w01d8 and w01d9. PILOT.md and RELEASE_CHECKLIST.md must agree that the owner is the first learner. Remove course.json fields that no script reads (`start`, `date`, `dow`), after a search.
+3. Open: home page says who the course is for and what the learner needs (the list from the setup lesson).
+4. Open: a glossary page made from the `terms` of each lesson.
+5. Open (Mac 2, needs the owner's OK): install Ollama, pull qwen3.5:4b and qwen3.5:9b, run the capstone eval there as the baseline.
+
+Wave 2, release proof:
+6. Open: capstone gate. Run 4 (qwen3.5:9b) left `pay-water-40` and `card-in-message` as must-pass misses, and `max-payment` as a retrieval miss. Move each decision from the prompt into a code check. Done when two models lose no must-pass case in three runs of 23 tasks. Mac 1 edits and tests; Mac 2 runs the eval matrix.
+7. Open (owner): one release run on Haiku, the course default agent. It needs a key and a spend limit.
+8. Open: publish the result table (model, pass in all three runs, must-pass misses, cost) and link it from w13d7.
+9. Open (owner): time the 29-lesson route with the PILOT.md sheet. Then replace the 200 wpm placeholder in timebudget.py and show the route on the home page.
+10. Open: reader features with no media: a "clear or not clear" control per lesson (no cookie), progress export and import, a mark on a video that is older than its text, a result page from review.sh and the rubric.
+
+Wave 3, structure (only when no go-live runs):
+11. Open: one build folder. `web/redo` and `redo/sample` hold the same 5,160 files (9.6 GB each).
+12. Open: Worker. Run it only for the paths that need it, and answer a Range request without a read of the full file.
+13. Open: short-life facts (model ids, prices, version numbers) in one data file with a source and a check date; pages and labs read it.
+14. Open: Linux path. A Dev Container with Ollama, the lab tests in it (Docker on Mac 1), and a fine-tune path that does not need MLX.
+15. Open: two more routes (retrieval, agents) on /route/, after item 9.
+16. Not now (owner): media out of git. Ask again only after item 11.
+
+Wave 4, six optional lessons (section Optional extras; each one has a lab with tests, a page, a tour and Listen; the video is "pending" first):
+17. Open, easiest first: two design cases in w14d9 (search over 10 million documents; a paper-to-code agent). Guardrail products and audit rules (a guard model against hand-written checks; GDPR erase with w08d10; HIPAA; SOC 2). Ingestion with events and queues into pgvector. A code-review agent started by a webhook, with tools from an OpenAPI file. Graph retrieval and graph memory in Postgres. A voice agent loop (speech in, tools, speech out) on w11d6.
+18. Open: two writer sessions on Mac 1, each in its own worktree and lab folder. The parent goes live from their LID@SHA.
+19. Open: one media batch on Mac 2 through remote.sh: the six new videos, the spoken lines from item 1, and the two lint errors in the w06d10-events script.
+
+Not planned: a 13-section rewrite of every lesson, a no-code track, a certificate, invite-only access.
