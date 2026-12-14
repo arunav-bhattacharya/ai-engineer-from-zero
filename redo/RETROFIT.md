@@ -290,11 +290,25 @@ Source: the review of 2026-12-14 (four outside courses, the ChatGPT plan, a fact
 Machines. Mac 1 (M2 Max, 32 GB, Ollama, Docker, the main checkout): text, code, tests, go-lives. Keep to one parent session and two writer sessions, because the disk has about 57 GB free. Mac 2 (M5 Pro, 48 GB, 681 GB free, reached by `ssh mac2`): voice and renders through remote.sh, and long eval runs. Mac 2 has no Ollama, no Docker and no Claude CLI; Ollama there needs the owner's OK.
 
 Wave 1, quick (no voice, no render):
-1. Open: correct seven sentences on the page. w01d2 and w02d1 ("about 30% more tokens": the reference gives 1.0 to 1.35 times). w02d1 (`usage` is the OpenAI-compatible endpoint of Ollama; the native one gives `prompt_eval_count` and `eval_count`). w04d3 (thinking is also always on for Sonnet 5.5; Haiku 5.5 accepts "disabled" only at effort high or lower). w05d1 (the 200,000-token rule against the Haiku 5.5 price step at 100,000 tokens in w02d3 and w03d6). w11d8 (131 KB against 128 KiB in w02d5 and w11d10; 4,000 against 4,096 tokens). w10d4 (cite the PCI DSS standard, not a vendor blog). w00 (cite the MCP blog, as w09d1 does). Add each one to /corrections/. A corrected line that is also spoken goes to item 19.
-2. Open: records. Run baseline.py again (BASELINE.md says 133 lessons, course.json has 143). Set the status of w01d8 and w01d9. PILOT.md and RELEASE_CHECKLIST.md must agree that the owner is the first learner. Remove course.json fields that no script reads (`start`, `date`, `dow`), after a search.
-3. Open: home page says who the course is for and what the learner needs (the list from the setup lesson).
-4. Open: a glossary page made from the `terms` of each lesson.
-5. Open (Mac 2, needs the owner's OK): install Ollama, pull qwen3.5:4b and qwen3.5:9b, run the capstone eval there as the baseline.
+1. Done (live be19dc19b): six sentences corrected on the page, with two entries on /corrections/. No spoken line changed, so item 19 gets nothing from this item.
+   - w02d1: `usage` is the name in the OpenAI library; the API of Ollama uses `prompt_eval_count` and `eval_count`.
+   - w04d3: Sonnet 5.5 rejects "disabled" and uses "between_tools"; Haiku 5.5 accepts "disabled" only at effort high or lower.
+   - w05d1: a prompt above 100,000 tokens costs five times as much per token on Haiku 5.5.
+   - w11d8: 4,096 tokens in the text and in the sum; 131 KB (128 KiB).
+   - w10d4: the display rule names PCI DSS 3.4.1 and links to the PCI SSC document library.
+   - w00: the Agentic AI Foundation fact links to the MCP blog.
+   - Not changed: "about 30% more tokens" in w01d2 and w02d1. The API reference also says about 30% (Sonnet 5, Haiku 5.5), so the review finding was wrong.
+2. Records.
+   - Done: w14d10 is in the lesson list of Optional extras. The CI order check failed on main without it.
+   - Done: the `pending` flag is gone from w01d8 and w01d9 (no script reads it, and both lessons are live).
+   - Done: PILOT.md says that the owner is the first learner.
+   - Stays: `start`, `date` and `dow` in course.json. lesson.py and build_page.py read them.
+   - Open: run baseline.py again (BASELINE.md says 133 lessons, course.json has 143).
+   - Open: quizcheck warns about 5 items in w14d10 where the answer is the longest choice.
+3. Done (live be19dc19b): the home page says that the labs need a Mac with Apple Silicon, and points to the Python appendix. The page already said who the course is for.
+4. Done (live be19dc19b): /glossary/ lists 645 terms from the `terms` of the lesson records, with a filter. Every footer links to it.
+5. Open (Mac 2): Ollama 0.40.21 is installed. The model downloads were slow, so the three models are copied from Mac 1. Then run the capstone eval there as the baseline (`~/afz-mirror/wave1/eval.sh`).
+6a. Open: the site pages (About, Corrections, Short route, Glossary) get the Origin text size: 18 px, and 17 px on a phone.
 
 Wave 2, release proof:
 6. Open: capstone gate. Run 4 (qwen3.5:9b) left `pay-water-40` and `card-in-message` as must-pass misses, and `max-payment` as a retrieval miss. Move each decision from the prompt into a code check. Done when two models lose no must-pass case in three runs of 23 tasks. Mac 1 edits and tests; Mac 2 runs the eval matrix.
