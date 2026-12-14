@@ -53,7 +53,7 @@
       D.Shelf({ x: O.reg.x, y: O.reg.y, highlight: hi.reg, dim: s < 4 }) +
       D.Gauge({ x: O.can.x, y: O.can.y, value: s === 4 && at(2) ? 0.17 : 0.67, highlight: hi.can, dim: s < 4 });
     var NAMES = {
-      tune: s === 0 ? 'Tuned on 20 messages' : 'Tuning: read failures', sel: s === 0 ? 'New messages' : 'Selection: scores only',
+      tune: s === 0 ? 'Tuned: 20 cases' : 'Tuning set', sel: s === 0 ? 'New messages' : 'Selection set',
       fin: s === 3 && at(3) ? 'Final: still sealed' : 'Final: sealed, once', appr: 'Approver', reg: 'Registry: v1 to v5',
       can: s === 4 && at(2) ? 'Canary: 1 of 6' : 'Canary: newer traffic', coins: '3 rounds, $1.00'
     };
