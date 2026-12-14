@@ -2,6 +2,7 @@
 # Go live with checks: LID@SHA arguments (golive.sh rebuilds every page). usage: redo/pipeline/golive-checked.sh LID@SHA [LID@SHA...]
 # Owner (2026-12-13): deploy first, then run every check and report; a failed check never holds the deploy, fixes go
 # out in a later go-live. CHECK_FIRST=1 is the old order: dry run and checks first, stop before the go-live on a failure.
+# CHECKS_ONLY=1 FULL=1 reruns the checks for live lessons without a go-live.
 set -u
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 export PPTR=$REPO/.tools/node_modules/puppeteer-core
@@ -31,12 +32,14 @@ if [ "${FULL:-0}" = 1 ] || [ -z "$LASTGL" ] || ! git diff --quiet "$LASTGL" HEAD
   CHK=("${NEW[@]}"); echo "== diagram checks: every given lesson (${#CHK[@]})"
 else
   CHK=(); for L in "${NEW[@]}"; do
-    git diff --quiet "$LASTGL" HEAD -- "redo/content/$L.json" "redo/content/$L.tour.json" "redo/content/$L.narration.json" "redo/site/scenes/$L.js" $(ls redo/content/videos/$L-*.json redo/videos/$L-* 2>/dev/null) || CHK+=("$L")
+    # a lesson that was not live at the last go-live is new, even when its files merged before that go-live
+    if ! git cat-file -e "$LASTGL:web/redo/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/content/$L.json" "redo/content/$L.tour.json" "redo/content/$L.narration.json" "redo/site/scenes/$L.js" $(ls redo/content/videos/$L-*.json redo/videos/$L-* 2>/dev/null); then CHK+=("$L"); fi
   done
   for L in w00 w00s w03d1 w07d1 w11d1 w14d7; do [[ " ${NEW[*]} " == *" $L "* && " ${CHK[*]} " != *" $L "* ]] && CHK+=("$L"); done
   echo "== diagram checks: ${#CHK[@]} lessons (changed since ${LASTGL:0:8}, plus samples): ${CHK[*]}"
 fi
 
+[ ${#CHK[@]} -gt 0 ] || CHK=(w00)   # bash 3.2 and set -u: an empty array is an error, so keep one sample
 echo "== text check"
 T=$(node redo/pipeline/textcheck.js "${CHK[@]}" 2>&1 | tail -n 400); echo "$T"
 [ "$(echo "$T" | grep -c 'all text inside$')" = ${#CHK[@]} ] || fail "text check"
@@ -57,9 +60,9 @@ B=$(node redo/pipeline/bounds.js "${CHK[@]}" 2>&1 | tail -n 400); echo "$B"
 # The diagram check (owner rule): only diagrams that were created or changed. A lesson's diagram changed when its scene
 # or its tour (the beats the scene draws) changed, or it was never live; when the drawing code (bundle.js, library.js)
 # changed, every diagram changed with it.
-if [ -z "$LASTGL" ] || ! git diff --quiet "$LASTGL" HEAD -- redo/site/bundle.js redo/site/library.js; then DCHK=("${NEW[@]}")
+if [ "${FULL:-0}" = 1 ] || [ -z "$LASTGL" ] || ! git diff --quiet "$LASTGL" HEAD -- redo/site/bundle.js redo/site/library.js; then DCHK=("${NEW[@]}")
 else DCHK=(); for L in "${NEW[@]}"; do
-  if ! git cat-file -e "HEAD:web/redo/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/site/scenes/$L.js" "redo/content/$L.tour.json"; then DCHK+=("$L"); fi
+  if ! git cat-file -e "$LASTGL:web/redo/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/site/scenes/$L.js" "redo/content/$L.tour.json"; then DCHK+=("$L"); fi
 done; fi
 if [ ${#DCHK[@]} -gt 0 ]; then
   echo "== diagrams created or changed (${#DCHK[@]}): arrowheads, lines, label spacing on every beat"
@@ -109,7 +112,11 @@ ssh mac2 'cd ~/workspace/claude-code/ai-engineer-from-zero 2>/dev/null || cd ~/a
 echo "== done"
 }
 
-if [ "${CHECK_FIRST:-0}" = 1 ]; then
+if [ "${CHECKS_ONLY:-0}" = 1 ]; then
+  echo "== checks only (no go-live)"
+  run_checks
+  echo "== checks done: $FAILS failed"
+elif [ "${CHECK_FIRST:-0}" = 1 ]; then
   echo "== dry run"
   bash redo/pipeline/golive.sh --dry "${ARGS[@]}" 2>&1 | grep -v '@\|ALLOWED' | grep -vE '^built and published' | tail -12
   [ "${PIPESTATUS[0]}" = 0 ] || stop "dry run failed"
