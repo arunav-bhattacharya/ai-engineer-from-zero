@@ -1,0 +1,115 @@
+{
+ "slug": "w13d11-clean",
+ "title": "Portfolio check: run each project the way a reviewer meets it",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Picture a reviewer who opens your repo on a Friday.",
+    "They copy it and run the command in your README. The result is a module not found error. They close the tab.",
+    "Your project passes all its tests on your laptop. So what failed? Make your guess."
+   ]
+  },
+  {
+   "id": "laptop",
+   "beat": "SHOW",
+   "lines": [
+    "The trap is your own laptop. It holds years of installed packages.",
+    "And the course folder has an editable install, so every file in it imports from anywhere.",
+    "A project that forgets a file still passes on your machine. The reviewer has only what the repo lists."
+   ]
+  },
+  {
+   "id": "show",
+   "beat": "ANALOGY + MAP",
+   "lines": [
+    "Think of a cooking show that sends a recipe card to its viewers.",
+    "In the studio, the dish always works. The salt is in the drawer, and a helper keeps the oven warm.",
+    "So before the card goes out, the show cooks the dish in an empty test kitchen, with only the items on the card.",
+    "Map it. The studio is your laptop, and the recipe card is the manifest. The test kitchen is the clean folder, and the photo on the card is the result line.",
+    "The picture breaks at one point. A missing pinch of salt changes the taste. A missing file stops the program at once."
+   ]
+  },
+  {
+   "id": "manifest",
+   "beat": "NAME",
+   "lines": [
+    "So write the contract first. Each project gets one entry in the manifest file.",
+    "The entry lists the files, the pinned dependencies, the result commands, the tests and the README.",
+    "What the manifest lists is the project, and nothing else is.",
+    "Choose two or three projects. The capstone helper is always in, and the retrieval project adds a smaller piece."
+   ]
+  },
+  {
+   "id": "clean",
+   "beat": "NAME",
+   "lines": [
+    "The checker copies only the listed files into a new temporary folder.",
+    "Then it runs Python with a flag that skips the site setup, so the editable install of the course folder never loads.",
+    "Only two folders are on the path: the clean folder, and the installed packages.",
+    "A file that the manifest forgets fails here, the same way it fails for a reviewer."
+   ]
+  },
+  {
+   "id": "helper",
+   "beat": "PREDICT + BREAK",
+   "lines": [
+    "Now predict. The helper passes a dependency scan that reads every import. Does it pass in the clean folder?",
+    "No. One test fails, and thirteen pass.",
+    "A check file loads the starter file with a dynamic import, and a scan of the imports cannot see that.",
+    "Only the clean run caught it. Add the file to the manifest, and the helper passes."
+   ]
+  },
+  {
+   "id": "checks",
+   "beat": "SHOW",
+   "lines": [
+    "Three more checks finish the job.",
+    "Results: each result command runs in the clean folder, and must print its result line.",
+    "Docs: the README has four sections, Problem, Run it, Results and Limits. And it quotes every result line word for word.",
+    "If the README says nine of eight, and the code prints eight of eight, the check fails. A number in a README is a claim, and the clean run is its evidence."
+   ]
+  },
+  {
+   "id": "secrets",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The last check looks for secrets: a key in the code, a private key block, or an env file.",
+    "This check is a net, and not a guarantee. Read keys from the environment from the start.",
+    "And turn on secret scanning for the public repo, as a second net."
+   ]
+  },
+  {
+   "id": "draft",
+   "beat": "SHOW",
+   "lines": [
+    "Now a first draft of the retrieval project. It fails on purpose, the way first drafts often fail.",
+    "It imports a package that it never declares, and a helper file that it never includes.",
+    "It keeps a key in the code and an env file in the folder. Its README skips two sections.",
+    "Five checks fail: dependencies, results, tests, docs and secrets."
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Fix the report in order, and start with the dependencies, because the results and the tests cannot pass without them.",
+    "Each fix is small. Together, they decide whether a reviewer gets past the first command.",
+    "Run the checker before every push, and not once at the end.",
+    "Your payments platform already releases this way. A build server starts from a clean checkout, with only the pinned dependencies."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So, what failed for the reviewer?",
+    "Something that your laptop has, and your repo does not list.",
+    "Check each project in a clean folder: dependencies, results, tests, docs and secrets.",
+    "Three of three projects pass. Now a reviewer meets the project that the report shows."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,305 @@
+{
+ "slug": "w13d11-clean",
+ "title": "Portfolio check: run each project the way a reviewer meets it",
+ "duration": 249.504,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 17.823,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 3.464,
+     "text": "Picture a reviewer who opens your repo on a Friday."
+    },
+    {
+     "start": 3.864,
+     "end": 11.351,
+     "text": "They copy it and run the command in your README. The result is a module not found error. They close the tab."
+    },
+    {
+     "start": 11.751,
+     "end": 17.223,
+     "text": "Your project passes all its tests on your laptop. So what failed? Make your guess."
+    }
+   ]
+  },
+  {
+   "id": "laptop",
+   "beat": "SHOW",
+   "start": 17.823,
+   "end": 34.548,
+   "lines": [
+    {
+     "start": 18.223,
+     "end": 22.357,
+     "text": "The trap is your own laptop. It holds years of installed packages."
+    },
+    {
+     "start": 22.757,
+     "end": 27.922,
+     "text": "And the course folder has an editable install, so every file in it imports from anywhere."
+    },
+    {
+     "start": 28.322,
+     "end": 33.948,
+     "text": "A project that forgets a file still passes on your machine. The reviewer has only what the repo lists."
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "beat": "ANALOGY + MAP",
+   "start": 34.548,
+   "end": 69.916,
+   "lines": [
+    {
+     "start": 34.948,
+     "end": 38.231,
+     "text": "Think of a cooking show that sends a recipe card to its viewers."
+    },
+    {
+     "start": 38.631,
+     "end": 44.394,
+     "text": "In the studio, the dish always works. The salt is in the drawer, and a helper keeps the oven warm."
+    },
+    {
+     "start": 44.894,
+     "end": 50.7,
+     "text": "So before the card goes out, the show cooks the dish in an empty test kitchen, with only the items on the card."
+    },
+    {
+     "start": 51.1,
+     "end": 61.903,
+     "text": "Map it. The studio is your laptop, and the recipe card is the manifest. The test kitchen is the clean folder, and the photo on the card is the result line."
+    },
+    {
+     "start": 62.303,
+     "end": 69.316,
+     "text": "The picture breaks at one point. A missing pinch of salt changes the taste. A missing file stops the program at once."
+    }
+   ]
+  },
+  {
+   "id": "manifest",
+   "beat": "NAME",
+   "start": 69.916,
+   "end": 92.781,
+   "lines": [
+    {
+     "start": 70.316,
+     "end": 74.91,
+     "text": "So write the contract first. Each project gets one entry in the manifest file."
+    },
+    {
+     "start": 75.31,
+     "end": 81.348,
+     "text": "The entry lists the files, the pinned dependencies, the result commands, the tests and the README."
+    },
+    {
+     "start": 81.748,
+     "end": 85.08,
+     "text": "What the manifest lists is the project, and nothing else is."
+    },
+    {
+     "start": 85.48,
+     "end": 92.181,
+     "text": "Choose two or three projects. The capstone helper is always in, and the retrieval project adds a smaller piece."
+    }
+   ]
+  },
+  {
+   "id": "clean",
+   "beat": "NAME",
+   "start": 92.781,
+   "end": 115.328,
+   "lines": [
+    {
+     "start": 93.181,
+     "end": 97.18,
+     "text": "The checker copies only the listed files into a new temporary folder."
+    },
+    {
+     "start": 97.68,
+     "end": 104.612,
+     "text": "Then it runs Python with a flag that skips the site setup, so the editable install of the course folder never loads."
+    },
+    {
+     "start": 105.012,
+     "end": 109.478,
+     "text": "Only two folders are on the path: the clean folder, and the installed packages."
+    },
+    {
+     "start": 109.878,
+     "end": 114.728,
+     "text": "A file that the manifest forgets fails here, the same way it fails for a reviewer."
+    }
+   ]
+  },
+  {
+   "id": "helper",
+   "beat": "PREDICT + BREAK",
+   "start": 115.328,
+   "end": 140.121,
+   "lines": [
+    {
+     "start": 115.728,
+     "end": 123.296,
+     "text": "Now predict. The helper passes a dependency scan that reads every import. Does it pass in the clean folder?"
+    },
+    {
+     "start": 123.996,
+     "end": 127.679,
+     "text": "No. One test fails, and thirteen pass."
+    },
+    {
+     "start": 128.079,
+     "end": 134.178,
+     "text": "A check file loads the starter file with a dynamic import, and a scan of the imports cannot see that."
+    },
+    {
+     "start": 134.578,
+     "end": 139.521,
+     "text": "Only the clean run caught it. Add the file to the manifest, and the helper passes."
+    }
+   ]
+  },
+  {
+   "id": "checks",
+   "beat": "SHOW",
+   "start": 140.121,
+   "end": 167.028,
+   "lines": [
+    {
+     "start": 140.521,
+     "end": 142.445,
+     "text": "Three more checks finish the job."
+    },
+    {
+     "start": 142.845,
+     "end": 148.104,
+     "text": "Results: each result command runs in the clean folder, and must print its result line."
+    },
+    {
+     "start": 148.504,
+     "end": 156.656,
+     "text": "Docs: the README has four sections, Problem, Run it, Results and Limits. And it quotes every result line word for word."
+    },
+    {
+     "start": 157.056,
+     "end": 166.428,
+     "text": "If the README says nine of eight, and the code prints eight of eight, the check fails. A number in a README is a claim, and the clean run is its evidence."
+    }
+   ]
+  },
+  {
+   "id": "secrets",
+   "beat": "GUARDRAIL",
+   "start": 167.028,
+   "end": 183.339,
+   "lines": [
+    {
+     "start": 167.428,
+     "end": 172.784,
+     "text": "The last check looks for secrets: a key in the code, a private key block, or an env file."
+    },
+    {
+     "start": 173.184,
+     "end": 178.412,
+     "text": "This check is a net, and not a guarantee. Read keys from the environment from the start."
+    },
+    {
+     "start": 178.812,
+     "end": 182.739,
+     "text": "And turn on secret scanning for the public repo, as a second net."
+    }
+   ]
+  },
+  {
+   "id": "draft",
+   "beat": "SHOW",
+   "start": 183.339,
+   "end": 206.153,
+   "lines": [
+    {
+     "start": 183.739,
+     "end": 190.096,
+     "text": "Now a first draft of the retrieval project. It fails on purpose, the way first drafts often fail."
+    },
+    {
+     "start": 190.496,
+     "end": 195.189,
+     "text": "It imports a package that it never declares, and a helper file that it never includes."
+    },
+    {
+     "start": 195.589,
+     "end": 200.983,
+     "text": "It keeps a key in the code and an env file in the folder. Its README skips two sections."
+    },
+    {
+     "start": 201.383,
+     "end": 205.553,
+     "text": "Five checks fail: dependencies, results, tests, docs and secrets."
+    }
+   ]
+  },
+  {
+   "id": "order",
+   "beat": "GUARDRAIL",
+   "start": 206.153,
+   "end": 231.56,
+   "lines": [
+    {
+     "start": 206.553,
+     "end": 212.917,
+     "text": "Fix the report in order, and start with the dependencies, because the results and the tests cannot pass without them."
+    },
+    {
+     "start": 213.317,
+     "end": 218.722,
+     "text": "Each fix is small. Together, they decide whether a reviewer gets past the first command."
+    },
+    {
+     "start": 219.122,
+     "end": 222.855,
+     "text": "Run the checker before every push, and not once at the end."
+    },
+    {
+     "start": 223.255,
+     "end": 230.96,
+     "text": "Your payments platform already releases this way. A build server starts from a clean checkout, with only the pinned dependencies."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 231.56,
+   "end": 249.504,
+   "lines": [
+    {
+     "start": 231.96,
+     "end": 234.063,
+     "text": "So, what failed for the reviewer?"
+    },
+    {
+     "start": 234.763,
+     "end": 238.153,
+     "text": "Something that your laptop has, and your repo does not list."
+    },
+    {
+     "start": 238.553,
+     "end": 243.75,
+     "text": "Check each project in a clean folder: dependencies, results, tests, docs and secrets."
+    },
+    {
+     "start": 244.15,
+     "end": 248.904,
+     "text": "Three of three projects pass. Now a reviewer meets the project that the report shows."
+    }
+   ]
+  }
+ ]
+}
