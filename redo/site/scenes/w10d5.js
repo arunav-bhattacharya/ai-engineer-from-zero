@@ -7,7 +7,7 @@
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // the drawing, centred on the stage (rule 4: a chain into the routing diamond)
   var O = { user: G.person(-196, 0), app: G.app(-112, 42), post: G.signpost(-28, 0), small: G.model(56, -42), large: G.model(56, 42),
-    side: G.table(140, 0, 4, 3), coins: G.coins(140, 0, 3), gauge: G.gauge(140, 0), log: G.ledger(0, 98), cache: { x: -224, y: 98, a: 34, t: 30 } };
+    side: G.table(140, 0, 4, 3), coins: G.coins(140, 0, [1, 5, 10]), gauge: G.gauge(140, 0), log: G.ledger(0, 98), cache: { x: -224, y: 98, a: 34, t: 30 } };
   var USER_SAY = { x: -160, y: -84 }, MODEL_SAY = { x: 120, y: -118 };
   // notes in two columns 290 px either side of the stage centre, from y -142: the first NL[s] on the left. An odd note goes
   // to the side with fewer objects (the right in steps 2 and 6; with equal sides, the left). Step 4 alternates sides, so

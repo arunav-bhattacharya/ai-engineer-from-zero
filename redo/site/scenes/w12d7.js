@@ -68,7 +68,7 @@
   }
 
   // ---- Step 2: the numbers you defend ----
-  var B = { rep: G.receipt(0, 0), score: G.gauge(-140, -70), gate: G.gate(-140, 70), time: G.stopwatch(140, -70), cost: G.coins(140, 70, 2) };
+  var B = { rep: G.receipt(0, 0), score: G.gauge(-140, -70), gate: G.gate(-140, 70), time: G.stopwatch(140, -70), cost: G.coins(140, 70, [2, 3]) };
   function numbers(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { rs: D.Connect(B.rep, B.score, { id: 'rs' }) };

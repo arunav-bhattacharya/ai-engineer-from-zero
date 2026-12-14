@@ -297,7 +297,8 @@
     LH: LH, step: [14, 7],
     box: function (x, y, a, t) { return { x: x, y: y, a: a, t: t }; },
     device: function (x, y) { return { x: x, y: y, a: 84, t: 16 }; },            // matches Device()
-    server: function (x, y, a) { return { x: x, y: y, a: a || 40, t: 13 }; },    // bottom unit of Server()
+    // Server(): the bottom unit is the footprint; parts add the units above it (units, default 3, 17 px apart)
+    server: function (x, y, a, units) { a = a || 40; var p = []; for (var i = 0; i < (units || 3); i++) p.push({ z: -17 * i, hu: a / 2, hv: a / 2, t: 13 }); return { x: x, y: y, a: a, t: 13, parts: p }; },
     dot: function (x, y, r) { return { x: x, y: y, r: r || 10 }; },
     onGrid: function (x, y) { var i = x / 14, j = y / 7; return Math.abs(i - Math.round(i)) < 1e-6 && Math.abs(j - Math.round(j)) < 1e-6 && (Math.round(i) + Math.round(j)) % 2 === 0; },
     snap: function (x, y) { var i = Math.round(x / 14), j = Math.round(y / 7); if ((i + j) % 2) j += (y / 7 > j ? 1 : -1); return [i * 14, j * 7]; },
@@ -305,7 +306,14 @@
     move: function (x, y, axis, k) { var d = { U: [14, 7], V: [14, -7], '-U': [-14, -7], '-V': [-14, 7] }[axis]; return [x + d[0] * k, y + d[1] * k]; }
   };
   // An outline is {x, y, a, t}: a square prism with half-width a. A long thing also gives hu and hv (half-lengths along
-  // U and V, with a = hu + hv), so links stop at its real sides.
+  // U and V, with a = hu + hv), so links stop at its real sides. A thing that is not one prism (a post on a base, coin
+  // stacks, a balance) also lists parts: [{u, v, z, hu, hv, t}], each a prism whose top-face centre is u along U and v
+  // along V from (x, y) and z px lower; links then stop at the first part they meet. a and t stay the whole thing's
+  // footprint and height (geo.under places the name with them).
+  function hulls(o) {
+    if (!o.parts) return [hull(o)];
+    return o.parts.map(function (q) { var u = q.u || 0, v = q.v || 0; return hull({ x: o.x + u + v, y: o.y + (q.z || 0) + (u - v) / 2, t: q.t, hu: q.hu, hv: q.hv }); });
+  }
   function hull(o) {
     if (o.hu != null && o.hv != null) {
       var u = o.hu, v = o.hv, x = o.x, y = o.y, t = o.t, T = [x - u + v, y - (u + v) / 2], R = [x + u + v, y + (u - v) / 2], B = [x + u - v, y + (u + v) / 2], L = [x - u - v, y + (v - u) / 2];
@@ -331,7 +339,7 @@
     if (Math.abs(u) < 1 || Math.abs(v) < 1) p = [c1, c2];
     else if (prefer === 'V') p = [c1, [o1.x + v, o1.y - v / 2 + LH], c2];
     else p = [c1, [o1.x + u, o1.y + u / 2 + LH], c2];
-    var clip = function (o, from, to) { if (o.r != null) { var w = unit([to[0] - from[0], to[1] - from[1]]); return [to[0] - w[0] * o.r, to[1] - w[1] * o.r]; } return hitPoly(from, to, hull(o)) || to; };
+    var clip = function (o, from, to) { if (o.r != null) { var w = unit([to[0] - from[0], to[1] - from[1]]); return [to[0] - w[0] * o.r, to[1] - w[1] * o.r]; } var best = null; hulls(o).forEach(function (H) { var q = hitPoly(from, to, H); if (q && (!best || Math.hypot(q[0] - from[0], q[1] - from[1]) < Math.hypot(best[0] - from[0], best[1] - from[1]))) best = q; }); return best || to; };
     var n = p.length; p[n - 1] = clip(o2, p[n - 2], p[n - 1]); p[0] = clip(o1, p[1], p[0]);
     return p;
   }
@@ -549,7 +557,7 @@
     pop.forEach(function (e) { e.style.animation = ''; });
     placed[h] = [dxs, dys]; apply(placed[h]);
   }
-  g.route = route; g.hull = hull; g.pathAt = pathAt; g.snapEnds = snapEnds; g.placeLabels = placeLabels;
+  g.route = route; g.hull = hull; g.hulls = hulls; g.pathAt = pathAt; g.snapEnds = snapEnds; g.placeLabels = placeLabels;
   g.pathMid = function (p) { return pathAt(p, .5); };
   g.under = function (o, extra) { return (o.r != null ? o.y + LH + o.r + 18 : o.y + o.a / 2 + o.t + 20) + (extra || 0); };  // y of a label pill under an object
 

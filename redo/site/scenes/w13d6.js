@@ -8,7 +8,7 @@
    Each step is a run of beats (content/w13d6.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
-  var O = { you: G.person(-280, -70), cmp: G.scales(-56, -70), cost: G.coins(56, -14, 3), log: G.ledger(56, -14),
+  var O = { you: G.person(-280, -70), cmp: G.scales(-56, -70), cost: G.coins(56, -14, [6, 6, 2]), log: G.ledger(56, -14),
     model: G.model(-56, 42), prompt: G.docs(-168, 98), gate: G.gate(56, 98) };
   var suite = function (rows) { return G.table(-168, -14, rows, 3); };
   var CX = -112, TOPS = [-150, -124], LOWS = [90, 116];   // the stage centre line; the note rows above the front group and below the chain

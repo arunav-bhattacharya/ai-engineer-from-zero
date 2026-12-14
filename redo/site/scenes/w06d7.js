@@ -65,7 +65,7 @@
       if ((k === 'tbl' || k === 'kit' || k === 'db') && k !== spot) return '';
       var o = O[k], tone = hi[k] ? 'mint' : 'plain';
       // the VectorDB drawing reaches about 10 px lower than geo.under allows for: its name goes 10 px lower, clear of it
-      return P({ x: o.x, y: G.under(o, k === 'vdb' ? 10 : 0), text: NAMES[k], tone: tone });
+      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };

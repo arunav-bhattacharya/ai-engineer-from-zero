@@ -75,7 +75,7 @@
         D.Container({ x: O.li.x, y: O.li.y, mat: 'purple', highlight: hi.li, enter: b === 2, dim: b < 2 }) : '');
     // the VectorDB drawing reaches about 10 px lower than geo.under allows for: the Search name and the pill under it go
     // 10 px lower; the pills under the two end stages stand 10 px outward, clear of the chunker and the search
-    var nameY = function (k) { return G.under(O[k], k === 'vdb' ? 10 : 0); }, partX = function (k) { return O[k].x + (k === 'docs' ? -10 : k === 'llm' ? 10 : 0); };
+    var nameY = function (k) { return G.under(O[k]); }, partX = function (k) { return O[k].x + (k === 'docs' ? -10 : k === 'llm' ? 10 : 0); };
     var over = STAGE.map(function (k) { var o = O[k]; return P({ x: o.x, y: nameY(k), text: NAMES[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
     if (hasEnvs) over += ['main', 'lc', 'li'].map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: NAMES[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };

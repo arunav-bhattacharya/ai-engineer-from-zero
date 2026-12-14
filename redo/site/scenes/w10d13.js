@@ -10,7 +10,7 @@
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = {
     tune: G.table(-224, -70), sel: G.table(-112, -14), fin: G.vault(0, -70), appr: G.person(112, -14), reg: G.shelf(224, 42),
-    can: G.gauge(112, 98), coins: G.coins(-224, 42)
+    can: G.gauge(112, 98), coins: G.coins(-224, 42, [3, 2])
   };
   var ROW = [[-300, -200], [-300, -166], [-300, -132], [300, -200], [300, -166], [300, -132]].map(function (p) { return { x: p[0], y: p[1] }; });
   var STEPS = [

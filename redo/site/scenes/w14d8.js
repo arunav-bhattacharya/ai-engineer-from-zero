@@ -8,7 +8,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = {
-    resume: G.docs(-224, 0), asker: G.person(-112, 56), ev: G.form(-112, -56), post: G.table(0, 0), gaps: G.coins(112, -56),
+    resume: G.docs(-224, 0), asker: G.person(-112, 56), ev: G.form(-112, -56), post: G.table(0, 0), gaps: G.coins(112, -56, [6, 5, 4]),
     plan: G.form(224, 0), net: G.globe(336, -56)
   };
   var ROW = [[-300, -200], [-300, -166], [-300, -132], [300, -200], [300, -166], [300, -132]].map(function (p) { return { x: p[0], y: p[1] }; });

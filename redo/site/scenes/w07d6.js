@@ -102,7 +102,7 @@
     var pill = function (o, text, key, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || (hi[key] ? 'mint' : 'plain') }); };
     var over = (syn ? P({ x: O.wr.x + 88, y: O.wr.y - 36, text: 'LLM: writes questions', tone: 'violet' }) + pill(O.docs, 'your chunks', 'docs') : pill(O.cust, 'Customer', 'cust')) +
       // the VectorDB drawing reaches about 10 px lower than geo.under allows for: its name goes 10 px lower
-      P({ x: O.vdb.x, y: G.under(O.vdb, 10), text: 'search', tone: hi.vdb ? 'mint' : 'plain' }) + pill(O.model, dimAns ? 'not needed here' : 'LLM', 'model', dimAns ? 'plain' : null) + pill(O.form, claims ? 'claims in the answer' : 'answer', 'form');
+      P({ x: O.vdb.x, y: G.under(O.vdb), text: 'search', tone: hi.vdb ? 'mint' : 'plain' }) + pill(O.model, dimAns ? 'not needed here' : 'LLM', 'model', dimAns ? 'plain' : null) + pill(O.form, claims ? 'claims in the answer' : 'answer', 'form');
     if (hasScores) {
       over += pill(O.tab, syn ? 'recall@4 on your set' : 'retrieval: top 4 chunks', 'tab');
       over += pill(O.scal, 'answer: faithfulness', 'scal');

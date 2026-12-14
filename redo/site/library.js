@@ -64,6 +64,10 @@
   function ring(x, fy, hu, hv) {
     return '<path d="' + poly([Q(x, fy, -hu, -hv), Q(x, fy, -hu, hv), Q(x, fy, hu, hv), Q(x, fy, hu, -hv)]) + '" fill="#e2f2d7" fill-opacity=".85" stroke="#9fca7f" stroke-width="1.6" stroke-linejoin="round"/>';
   }
+  // An outline part for an upright drum (a cyl() or a Cylinder) of radius r whose top ellipse centre is z px under the
+  // outline top, h high, u and v off the centre: the prism whose silhouette touches the drum's ellipses along the slope
+  // of the links, so a link along U or V meets the part exactly where it meets the drawn drum, or a little before.
+  function drum(u, v, z, r, h) { var e = r * (Math.SQRT1_2 - .5); return { u: u, v: v, z: z - e, hu: r / 2, hv: r / 2, t: h + 2 * e }; }
   function wrapG(cls, s, o) { return '<g class="ido-ent ' + cls + (o && o.enter ? ' ido-enter' : '') + '"' + (o && o.id ? ' id="' + o.id + '"' : '') + (o && o.dim ? ' opacity=".35"' : '') + '>' + s + '</g>'; }
 
   /* ---------- People ---------- */
@@ -230,7 +234,7 @@
     H.forEach(function (h, i) { var u = -11 + i * 4.4, c = Q(x, y, u, -u * 0.18); s += prism(c[0], c[1] - h, 1.7, 1.7, h, { top: COL[i % 6], side: '#a98bd8' }, { shadow: false, sw: 0.9 }); });
     return wrapG('ido-embedder', s, o);
   }
-  // VectorDB: a store whose top shows chunks as points; close points are close in meaning. Outline geo.dot(x, y, 34).
+  // VectorDB: a store whose top shows chunks as points; close points are close in meaning. Outline geo.vdb(x, y): the drum.
   function VectorDB(o) {
     o = o || {}; var x = o.x, y = o.y, s = '';
     if (o.highlight) s += '<ellipse cx="' + n(x) + '" cy="' + n(y + 46) + '" rx="56" ry="26" fill="#e2f2d7" fill-opacity=".85" stroke="#9fca7f" stroke-width="1.6"/>';
@@ -382,7 +386,7 @@
     }
     return wrapG('ido-brick', s, o);
   }
-  G.brick = function (x, y, k) { return { x: x, y: y, a: 14 * (k || 1) + 9, t: 15 }; };
+  G.brick = function (x, y, k) { k = Math.max(1, Math.min(6, k || 1)); return { x: x, y: y, a: 14 * k + 9, t: 15, hu: 11, hv: 14 * k - 2 }; };
   D.Brick = Brick;
 
   /* ---------- Odds (added for w02d2, next-token odds) ---------- */
@@ -657,7 +661,8 @@
     s += '<g transform="' + planeU(x, ty) + '">' + g + '</g>';
     return wrapG('ido-receipt', s, o);
   }
-  G.receipt = function (x, y) { return { x: x, y: y, a: 26, t: 50 }; };
+  // the slip (a sheet along U, 2 px under y, down to the till) and the till (top face at y + 38, 12 high)
+  G.receipt = function (x, y) { return { x: x, y: y, a: 26, t: 50, parts: [{ z: 2, hu: 10.5, hv: 0, t: 36 }, { z: 38, hu: 13, hv: 13, t: 12 }] }; };
   D.Receipt = Receipt;
 
   // Ledger: an open log book; each line is one entry, written in order and never changed: a trace log, an event
@@ -870,7 +875,17 @@
     s += pan(ends[1], o.left);
     return wrapG('ido-scales', s, o);
   }
-  G.scales = function (x, y) { return { x: x, y: y, a: 40, t: 48 }; };
+  // the base, the post, the beam along V and the two pans with their hangers (tilt and the pan items as drawn)
+  G.scales = function (x, y, tilt, left, right) {
+    var tl = tilt || 0, p = [{ z: 44, hu: 13, hv: 8, t: 4 }, { z: 4, hu: 2.2, hv: 2.2, t: 40 }];
+    var bz = function (v) { return 6 - tl * 6 * v / 26; };   // the beam's centre line, 4.6 px thick, in four pieces
+    for (var k = 0; k < 4; k++) { var v0 = -28.3 + 14.15 * k, v1 = v0 + 14.15; p.push({ v: v0 + 7.075, z: Math.min(bz(v0), bz(v1)) - 2.3, hu: 1.2, hv: 7.075, t: Math.abs(bz(v1) - bz(v0)) + 4.6 }); }
+    [[26, bz(26), right], [-26, bz(-26), left]].forEach(function (e) {   // hangers (narrow at the top), pan, item
+      p.push({ v: e[0], z: e[1], hu: 2.25, hv: 2.25, t: 8 }, { v: e[0], z: e[1] + 8, hu: 4.5, hv: 4.5, t: 8 }, drum(0, e[0], e[1] + 16, 11, 2.4));
+      if (e[2]) p.push({ v: e[0], z: e[1] + 8, hu: 4.5, hv: 4.5, t: 7.4 });
+    });
+    return { x: x, y: y, a: 40, t: 48, parts: p };
+  };
   D.Scales = Scales;
 
   // Gauge: a dial with a needle over green, yellow and red zones: a metric against a limit, a budget cap, an error
@@ -933,7 +948,15 @@
     }
     return wrapG('ido-coins', s, o);
   }
-  G.coins = function (x, y, k) { return { x: x, y: y, a: 10 + 14 * ((k || 2) - 1), t: 30 }; };
+  // one drum per stack (radius 9, 2.6 px a coin, floor at y + 30). Give the stacks as drawn, G.coins(x, y, [3, 6]) (the
+  // taller of each stack when a step changes them): a link then stops at a tall stack and ends over a short one, which
+  // lies under the plane links run on. With only a count k each stack is taken as 10 coins high, so a link never runs
+  // past a stack (Stage moves its head on to the stack as drawn); with nothing, the stacks Coins() draws by default.
+  G.coins = function (x, y, k) {
+    var st = Array.isArray(k) ? k : null, n = st ? st.length : (k || 2), p = [];
+    for (var i = 0; i < n; i++) { var m = Math.max(1, Math.min(10, st ? st[i] : (k ? 10 : [3, 6][i]))); p.push(drum(0, (i - (n - 1) / 2) * 28, 30 - 2.6 * m, 9, 2.6 * m)); }
+    return { x: x, y: y, a: 10 + 14 * (n - 1), t: 30, parts: p };
+  };
   D.Coins = Coins;
 
   // Dice: chance: sampling above temperature 0, a run that can come out different, trials for pass@k.
@@ -1514,11 +1537,14 @@
   G.app = function (x, y) { return { x: x, y: y, a: 40, t: 30 }; };
   G.chunker = function (x, y) { return { x: x, y: y, a: 36, t: 26 }; };
   G.embedder = function (x, y) { return { x: x, y: y, a: 38, t: 28 }; };
-  G.vdb = function (x, y) { return { x: x, y: y, r: 34 }; };
+  // the drum as drawn (Cylinder: radius 39.6, 42 high), so links stop at its side and geo.under clears its lower rim
+  G.vdb = function (x, y) { return { x: x, y: y, a: 39.6, t: 42, parts: [drum(0, 0, 0, 39.6, 42)] }; };
   G.globe = function (x, y) { return { x: x, y: y, r: 24 }; };
-  G.hourglass = function (x, y) { return { x: x, y: y, a: 16, t: 40 }; };
+  // the frame is a drum of radius 14 from the top disc (4 px over y) to the bottom disc (floor at y + 38)
+  G.hourglass = function (x, y) { return { x: x, y: y, a: 16, t: 40, parts: [drum(0, 0, -4, 14, 42)] }; };
   G.tool = function (x, y) { return { x: x, y: y, a: 30, t: 18 }; };
-  G.gate = function (x, y) { return { x: x, y: y, a: 24, t: 30 }; };
+  // the post and its base plate; the arm is left out (Stage turns a closed arm off the links, an open arm points up)
+  G.gate = function (x, y) { return { x: x, y: y, a: 24, t: 30, parts: [{ hu: 5, hv: 5, t: 26 }, { z: 26, hu: 12, hv: 12, t: 4 }] }; };
 
   var CATALOG = [
     { name: 'Person', geo: 'person', what: 'a user, customer, student, librarian, engineer, support agent, teacher, or an AI agent (role bot)', roles: Object.keys(ROLES) },

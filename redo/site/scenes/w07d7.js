@@ -14,7 +14,7 @@
   var O = {
     set: G.table(-168, -28, 6, 3), run: G.app(-56, 28), ad: G.socket(56, -28, 2), bot: G.person(140, -70),
     form: G.form(56, 84), gate: G.gate(168, 28), log: G.ledger(-168, 84), dice: G.dice(-280, 28),
-    grid: G.table(56, 84, 6, 4), pod: G.podium(168, 28), judge: G.scales(-56, -70), watch: G.stopwatch(-280, 28), coins: G.coins(-168, 84, 2)
+    grid: G.table(56, 84, 6, 4), pod: G.podium(168, 28), judge: G.scales(-56, -70), watch: G.stopwatch(-280, 28), coins: G.coins(-168, 84, [2, 4])
   };
   // free cells for notes (checked against every object's outline and name pill)
   // three rows: a left and a right column at the same distance from the runner (x -56 ± 240), and the centre above it

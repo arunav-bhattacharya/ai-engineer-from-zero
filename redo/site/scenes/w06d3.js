@@ -62,7 +62,7 @@
     var over = Object.keys(NAMES).map(function (k) {
       if ((k === 'rw' && !hasRw) || (k === 'plan' && !(hasPlan && b >= 1))) return '';
       var o = O[k], tone = hi[k] ? 'mint' : 'plain';
-      return P({ x: o.x, y: G.under(o) + (k === 'vdb' ? 8 : 0), text: s === 5 && k === 'vdb' && b >= 2 ? 'Bills, filtered first' : NAMES[k], tone: tone });
+      return P({ x: o.x, y: G.under(o), text: s === 5 && k === 'vdb' && b >= 2 ? 'Bills, filtered first' : NAMES[k], tone: tone });
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: where.tail || 'bl', max: 190, enter: now(k) }); };

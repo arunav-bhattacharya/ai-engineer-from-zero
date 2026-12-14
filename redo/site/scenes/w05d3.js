@@ -13,7 +13,7 @@
   var BLUE = '#a9c5e8', ORANGE = '#f3b47f', GREEN = '#b3d79f', VIOLET = '#cbbae6', RED = '#f2a7a0', YEL = '#f6cd82';
   var O0 = {
     docs: G.docs(-210, -77), you: G.person(-210, 35), emb: G.embedder(-98, -21),
-    map: G.meaningMap(98, 77, 60), coins: G.coins(14, 35, 1), gate: G.gate(14, 35), vdb: G.vdb(98, 77),
+    map: G.meaningMap(98, 77, 60), coins: G.coins(14, 35, [1]), gate: G.gate(14, 35), vdb: G.vdb(98, 77),
     table: G.table(28, 42, 5, 3), form: G.form(28, -84), vault: G.vault(-294, -21), podium: G.podium(210, -77),
     glass: G.hourglass(-98, 91)
   };
@@ -102,7 +102,7 @@
     if (useMap) over_ += P({ x: O.map.x + 84, y: O.map.y + 78, text: s === 4 ? 'Lengths, not to scale' : 'Meaning map', tone: 'plain' });
     if (useCoins) over_ += P({ x: O.coins.x, y: O.coins.y + 50, text: 'about $0.16', tone: at(2) ? 'mint' : 'plain' });
     if (s === 2 && at(3)) over_ += P({ x: O.glass.x, y: G.under(O.glass), text: 'Re-embed it all', tone: 'sand' });
-    if (useVdb) over_ += P({ x: O.vdb.x, y: G.under(O.vdb) + 8, text: 'pgvector', tone: 'plain' });
+    if (useVdb) over_ += P({ x: O.vdb.x, y: G.under(O.vdb), text: 'pgvector', tone: 'plain' });
     if (useGate) over_ += P({ x: O.gate.x + 44, y: O.gate.y - 34, text: 'HNSW index', tone: at(3) ? 'mint' : 'danger' });
     if (useTable) over_ += P({ x: O.table.x, y: G.under(O.table), text: 'Your 20 to 50 questions', tone: 'plain' });
     if (useForm) over_ += P({ x: O.form.x + 62, y: O.form.y + 6, text: 'one config', tone: 'mint' });

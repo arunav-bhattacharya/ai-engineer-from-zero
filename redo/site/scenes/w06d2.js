@@ -87,7 +87,7 @@
     var over = Object.keys(NAMES).map(function (k) {
       if ((k === 'rr' && !hasRr) || ((k === 'api' || k === 'judge') && side !== k)) return '';
       var o = O[k], tone = hi[k] ? 'mint' : 'plain';
-      return P({ x: o.x, y: G.under(o) + (k === 'vdb' ? 8 : 0), text: NAMES[k], tone: tone });  // the drum's name clears its side
+      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: where.tail || 'bl', max: where.max || 190, enter: now(k) }); };

@@ -56,7 +56,7 @@
     var TONE = { parity: same ? 'mint' : s === 0 && now(3) ? 'danger' : null };
     var over = Object.keys(NAMES).filter(function (k) { return show[k]; }).map(function (k) {
       var o = O[k], tone = TONE[k] || (hi[k] ? 'mint' : 'plain');
-      return P({ x: o.x, y: G.under(o) + (k === 'pg' ? 16 : 0), text: NAMES[k], tone: tone });   // the vector store stands taller than its outline
+      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
     }).join('');
     var pk = '', anims = [];
     var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };

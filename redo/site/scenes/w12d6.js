@@ -163,7 +163,7 @@
   }
 
   // ---- Step 6: what evals miss, and the cost ----
-  var M = { log: G.ledger(-140, -84), lens: G.lens(0, -14), tbl: G.table(140, -84, 6, 3), coins: G.coins(0, 84, 2) };
+  var M = { log: G.ledger(-140, -84), lens: G.lens(0, -14), tbl: G.table(140, -84, 6, 3), coins: G.coins(0, 84, [2, 3]) };
   function misses(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { ll: D.Connect(M.log, M.lens, { id: 'll' }) };

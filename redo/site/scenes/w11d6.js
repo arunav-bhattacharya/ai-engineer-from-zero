@@ -12,7 +12,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var T1 = { photo: G.photo(-140, -28), enc: G.embedder(-28, 28), model: G.model(84, -28), cust: G.person(-28, -84) };
-  var T2 = { full: G.photo(-70, -7), big: G.coins(42, 49, 2), crop: G.photo(42, -63), small: G.coins(154, -7, 1) };
+  var T2 = { full: G.photo(-70, -7), big: G.coins(42, 49, [8, 10]), crop: G.photo(42, -63), small: G.coins(154, -7, [2]) };
   var T3 = { photo: G.photo(-182, -49), model: G.model(-70, 7), json: G.form(42, -49), sc: G.scales(154, 7), rec: G.table(42, 63, 2, 3) };
   var T4 = { mic: G.mic(-126, -7), enc: G.embedder(-14, 49), dec: G.model(98, -7), txt: G.docs(210, 49) };
   var T5 = { caller: G.person(-126, 7), stt: G.mic(-14, -49), model: G.model(98, 7), tts: G.person(210, -49), sw: G.stopwatch(42, 91) };

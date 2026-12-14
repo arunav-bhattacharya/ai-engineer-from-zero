@@ -11,8 +11,8 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var A = { app: G.app(-196, 0), srv: G.server(-56, -70), dev: G.device(-28, 84), hub: G.globe(112, 14),
-    coA: G.coins(56, -14, 3), coB: G.coins(112, 14, 3) };
-  var L3 = { model: G.model(-140, -28), gate: G.gate(-42, 21), prod: G.app(56, -28), coins: G.coins(154, -77, 2), lic: G.form(-140, 70) };   // the chain, centred
+    coA: G.coins(56, -14, [2, 5, 9]), coB: G.coins(112, 14, [5, 5, 5]) };
+  var L3 = { model: G.model(-140, -28), gate: G.gate(-42, 21), prod: G.app(56, -28), coins: G.coins(154, -77, [4, 7]), lic: G.form(-140, 70) };   // the chain, centred
   var GP = { pod: G.podium(-56, 42), tab: G.table(42, 91, 4, 2), hour: G.hourglass(182, -7) };   // centred, under the notes
   var CH = { tab: G.table(-112, 14, 4, 2), mo: G.model(0, -42), mc: G.model(0, 70), scal: G.scales(112, 14), form: G.form(224, 70) };   // centred, under the notes
   var COL = 300, LCOL = -250;   // the two note columns, 275 px either side of the stage centre (x 25)

@@ -45,7 +45,7 @@
 
   // ---- Step 1: what the capstone has to prove ----
   var A = { boss: G.person(-308, -42), readme: G.docs(-196, 14), evals: G.table(-84, -42, 4, 3), watch: G.stopwatch(-84, 70),
-    log: G.ledger(-308, 70), coins: G.coins(0, 14, 2), app: G.app(140, 42), llm: G.model(252, -14) };
+    log: G.ledger(-308, 70), coins: G.coins(0, 14, [1, 2]), app: G.app(140, 42), llm: G.model(252, -14) };
   function prove(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { rb: D.Connect(A.readme, A.boss, { id: 'rb' }) };

@@ -117,7 +117,7 @@
     if (useEmb) over_ += P({ x: O.emb.x - (useMap ? 40 : 0), y: G.under(O.emb),  // left of the meaning map's corner
       text: 'Embedder', tone: 'plain' });
     if (useMap) over_ += P({ x: O.map.x + 70, y: O.map.y + 76, text: 'Meaning map', tone: 'plain' });
-    if (useVdb) over_ += P({ x: O.vdb.x, y: G.under(O.vdb) + 8,  // clear of the drum
+    if (useVdb) over_ += P({ x: O.vdb.x, y: G.under(O.vdb),  // clear of the drum
       text: 'Vector DB', tone: 'plain' });
     var pk = '', anims = [];
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };

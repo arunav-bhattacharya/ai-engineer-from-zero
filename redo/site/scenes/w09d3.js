@@ -127,7 +127,7 @@
   }
 
   // ---- Step 2: the research system ----
-  var A = { lead: G.person(-112, -14), s1: G.person(0, -70), s2: G.person(0, 42), web: G.globe(112, -14), coins: G.coins(-224, -70, 3) };
+  var A = { lead: G.person(-112, -14), s1: G.person(0, -70), s2: G.person(0, 42), web: G.globe(112, -14), coins: G.coins(-224, -70, [1, 4, 10]) };
   function research(b) {
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var hi = [{ s1: 1, s2: 1 }, { lead: 1 }, { coins: 1 }, { lead: 1 }][b];

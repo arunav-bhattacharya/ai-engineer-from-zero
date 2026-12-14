@@ -135,7 +135,7 @@
   }
 
   // ---- Step 3: numbers worth remembering ----
-  var N = { lead: G.person(-308, -14), w1: G.person(-196, -70), w2: G.person(-196, 42), check: G.scales(-84, -14), coins: G.coins(-308, 98, 3),
+  var N = { lead: G.person(-308, -14), w1: G.person(-196, -70), w2: G.person(-196, 42), check: G.scales(-84, -14), coins: G.coins(-308, 98, [3, 6, 9]),
     watch: G.stopwatch(56, -70), code: G.tool(56, 56) };
   function numbers(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };

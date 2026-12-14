@@ -67,7 +67,7 @@
       srv: 'MCP server', chat: 'Chat app', check: 'Your check', w1: 'Worker agent', w2: 'Worker agent' };
     var over = Object.keys(names).map(function (k) {
       if (!show[k]) return '';
-      var q = O[k]; return P({ x: q.x, y: G.under(q) + (k === 'vdb' ? 11 : 0), text: names[k], tone: hi[k] ? 'mint' : 'plain' });  // the drawn cylinder ends below its outline
+      var q = O[k]; return P({ x: q.x, y: G.under(q), text: names[k], tone: hi[k] ? 'mint' : 'plain' });
     }).join('');
     var pk = '', anims = [];
     var note = function (x, y, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>'; };

@@ -89,7 +89,7 @@
     var over = Object.keys(NAMES).map(function (k) {
       if ((k === 'vdb' && !rag) || ((k === 'train' || k === 'ex') && !tune)) return '';
       var o = O[k], tone = hi[k] ? 'mint' : 'plain';
-      return P({ x: o.x, y: G.under(o) + (k === 'vdb' ? 8 : 0), text: NAMES[k], tone: tone });  // the retriever's name clears its drum
+      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
     }).join('') + P({ x: BUD_NAME.x, y: BUD_NAME.y, text: 'Context window', tone: parts ? 'plain' : 'plain' });
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var say = function (where, text, tone, tail, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: tail, max: 300, enter: now(k) }); };

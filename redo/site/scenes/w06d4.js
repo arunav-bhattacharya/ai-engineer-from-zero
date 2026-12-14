@@ -62,7 +62,7 @@
       if (k === 'llm' && claude) text = 'Claude';
       if (k === 'g2' && claude) text = 'Gate 2: the API';
       if ((k === 'g1' && shut1) || (k === 'g2' && shut2)) tone = 'danger';
-      return P({ x: o.x, y: G.under(o) + (k === 'vdb' ? 8 : 0), text: text, tone: tone });  // the drum's name clears its side
+      return P({ x: o.x, y: G.under(o), text: text, tone: tone });
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var say = function (where, text, tone, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: where.tail || 'bl', max: 190, enter: now(k) }); };

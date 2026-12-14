@@ -55,7 +55,7 @@
       D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', face: 'left', highlight: hi.cust });
     var over = Object.keys(NAMES).map(function (k) {
       var o = O[k], tone = hi[k] ? 'mint' : 'plain';
-      return P({ x: o.x, y: G.under(o) + (k === 'vdb' ? 11 : 0), text: NAMES[k], tone: tone });  // the drawn cylinder ends 7 px below its outline
+      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
     }).join('');
     var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var say = function (where, text, tone, tail, k) { return S({ x: where.x, y: where.y, text: text, tone: tone, tail: tail, enter: now(k) }); };

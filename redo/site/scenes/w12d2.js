@@ -120,7 +120,7 @@
   }
 
   // ---- Step 4: least privilege ----
-  var T = { agent: G.person(-140, -42), key: G.key(0, 28), pay: dbAt(140, -42), scope: G.form(-140, 70), watch: G.stopwatch(140, 70), coins: G.coins(0, -112, 2) };
+  var T = { agent: G.person(-140, -42), key: G.key(0, 28), pay: dbAt(140, -42), scope: G.form(-140, 70), watch: G.stopwatch(140, 70), coins: G.coins(0, -112, [2, 4]) };
   function token(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { ak: D.Connect(T.agent, T.key, { id: 'ak' }), kp: D.Connect(T.key, T.pay, { id: 'kp', variant: at(3) ? 'cut' : 'solid' }) };
@@ -166,7 +166,7 @@
   }
 
   // ---- Step 6: budget before you build ----
-  var F = { bud: G.app(-210, -7), hk: G.coins(-70, 63, 2), sn: G.coins(-70, -77, 2), rc: G.receipt(70, -7), rd: G.docs(210, 63) };
+  var F = { bud: G.app(-210, -7), hk: G.coins(-70, 63, [1]), sn: G.coins(-70, -77, [9, 10]), rc: G.receipt(70, -7), rd: G.docs(210, 63) };
   function budget(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = {};

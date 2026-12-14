@@ -11,7 +11,7 @@
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = {
     py: G.app(-84, -14), you: G.person(56, -84), file: G.docs(-224, -84),
-    fn: G.tool(112, 84), bill: G.receipt(56, 56), or: G.signpost(28, 42), keep: G.receipt(140, -14), dflt: G.coins(140, 98, 1),
+    fn: G.tool(112, 84), bill: G.receipt(56, 56), or: G.signpost(28, 42), keep: G.receipt(140, -14), dflt: G.coins(140, 98, [5]),
     loop: G.conveyor(56, 56, 6, 'U'), gate: G.gate(28, 42)
   };
   var CX = -20, LX = CX - 270, RX = CX + 270, MID = [-40, -10, 20], HIGH = [-140, -112, -84], ROWS = [-160, -132, 112, 140];
