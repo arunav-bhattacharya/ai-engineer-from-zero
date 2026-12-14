@@ -436,6 +436,13 @@ a.li-soon { cursor: default; opacity: .6; }
 a.li-soon:hover { background: none; }
 .li-min { font-size: calc(12px * var(--tz)); color: var(--muted); min-width: 56px; text-align: right; white-space: nowrap; }
 .map-total { margin: 14px 0 0; font-size: calc(13px * var(--tz)); color: var(--ink-2); }
+/* About: a name at the left, its text at the right; one column on a phone. No card and no rule (Origin). */
+#about { margin-top: 56px; }
+.about { display: grid; grid-template-columns: 210px minmax(0, 46em); gap: 18px 28px; margin: 18px 0 0; }
+.about dt { font-weight: calc(var(--w-head, 600) + 50); font-size: calc(15px * var(--tz)); }
+.about dd { margin: 0; color: var(--ink-2); font-size: calc(15px * var(--tz)); line-height: 1.6; }
+.about dd p { margin: 0 0 8px; } .about dd p:last-child { margin: 0; }
+@media (max-width: 760px) { .about { grid-template-columns: minmax(0, 1fr); gap: 4px; } .about dd { margin-bottom: 16px; } }
 footer { border-top: 1px solid var(--line); padding: 22px; text-align: center; font-size: 12.5px; color: var(--muted); }
 footer a { color: var(--ink-2); }
 @media (max-width: 900px) {
@@ -520,6 +527,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
   <nav class="nav" aria-label="Main">
     <a class="hide-s" href="#how">How a lesson works</a>
     <a class="hide-s" href="#map">Course map</a>
+    <a class="hide-s" href="#about">About</a>
   </nav>
   {SEARCH_BTN}
 {STYLEPOP}
@@ -591,9 +599,28 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
     </div>
     <p class="map-total">In all: about {hours} hours over {days_txt(n_lessons)}. The Python appendix adds {hours_txt(appx_min)}.</p>
   </section>
+
+  <section id="about" aria-labelledby="about-h">
+    <h2 id="about-h">About this course</h2>
+    <dl class="about">
+      <dt>Your data</dt>
+      <dd><p>The site keeps no data about you. This browser keeps your progress, your highlights and your style in its local storage, so another browser or device starts from zero.</p>
+        <p>If you clear the site data, that record is deleted. The pages load their fonts from Google Fonts, so your browser asks Google for the font files.</p></dd>
+      <dt>The voice and the code</dt>
+      <dd>A synthetic voice reads the tours, the Listen tracks and the videos. The code for the labs is in a <a href="{SPJ["repo"]}">public repository</a>.</dd>
+      <dt>Questions and problems</dt>
+      <dd><p><a href="{SPJ["ask"]}">Ask a question</a> in the course discussions, so other learners can find the answer too. <a href="{SPJ["report"]}">Report a problem</a> when a step does not work, a fact is wrong or a link is broken.</p>
+        <p>Do not paste API keys, passwords or personal data in a question or a report.</p></dd>
+      <dt>Facts</dt>
+      <dd>Each lesson shows at its end the month when its facts were last checked. Products and prices change, so check the provider's own page before you depend on a number.</dd>
+      <dt>Licence</dt>
+      <dd><p>The code in the labs and in the lessons uses the MIT licence. The lesson text uses <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: you can share and adapt it for non-commercial use, if you name this course, link to it, and share your version under the same licence.</p>
+        <p>The audio, the videos and the diagrams are not open for reuse. All rights are reserved.</p></dd>
+    </dl>
+  </section>
 </main>
 <footer>
-  <a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="/route/">Short route</a> · <a href="/glossary/">Glossary</a> · <a href="{SPJ["ask"]}">Ask a question</a> · Facts checked: {e(SPJ["facts_checked"])}
+  <a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/route/">Short route</a> · <a href="/glossary/">Glossary</a> · <a href="{SPJ["ask"]}">Ask a question</a> · Facts checked: {e(SPJ["facts_checked"])}
 </footer>
 <script>{HERO_JS}</script>
 <script>{(SITE / "search.js").read_text()}</script>
