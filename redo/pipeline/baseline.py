@@ -113,7 +113,7 @@ for f in html_files:
         if h.startswith("//") or (h == "/" and (WEB / "home/index.html").exists()):
             continue
         checked += 1
-        t = WEB / h.lstrip("/")
+        t = WEB / ("redo/" + h[len("/lessons/"):] if h.startswith("/lessons/") else h.lstrip("/"))   # the worker serves web/redo/ at /lessons/
         if not (t / "index.html" if h.endswith("/") else t).exists() and not (t.with_suffix(".html")).exists():
             broken.setdefault(h, set()).add(f.parent.name or "/")
 say(f"- Internal links: {checked} distinct links checked in {len(html_files)} pages. Broken: {len(broken)}"
