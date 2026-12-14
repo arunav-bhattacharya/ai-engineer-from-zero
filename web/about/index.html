@@ -1294,6 +1294,11 @@ html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
 @keyframes afz-vt-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
+/* Playlist lists (videos and audio): the section row stays at the top of the list while it scrolls. Origin's --card-2 is
+   a see-through tint, so the row gets the paper under its tint; rows scrolling beneath no longer show through it */
+.ido-pl__week > summary { background: linear-gradient(var(--card-2), var(--card-2)), var(--paper); }
+.ido-pl__week > summary:hover { background: linear-gradient(var(--card), var(--card)), var(--paper); }
+
 
 .sp { max-width: 44rem; margin: 0 auto; padding: 40px 22px 64px; }
 .sp h1 { font-size: 34px; line-height: 1.2; margin: 6px 0 14px; letter-spacing: -.3px; }
@@ -3892,7 +3897,9 @@ window.OriginSprites = {"disc":"<path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fi
 <p>When a lesson had a wrong fact or an old example, the fix is listed in the <a href="/corrections/">corrections log</a>. Each lesson shows at its end the month when its facts were last checked. Facts about products and prices change, so check the provider's own page before you depend on a number.</p>
 
 <h2>Licence</h2>
-<p>The code in the <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs">course labs</a> uses the MIT licence. The lesson text, the audio and the videos are not open for reuse: all rights are reserved.</p>
+<p>The code in the <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs">course labs</a> and in the lessons uses the MIT licence.</p>
+<p>The lesson text uses <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: you can share and adapt it for non-commercial use, if you name this course, link to it, and share your version under the same licence.</p>
+<p>The audio, the videos and the diagrams are not open for reuse: all rights are reserved.</p>
 
 </main>
 <footer class="sp-foot"><a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · <a href="/route/">Short route</a> · <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs/discussions">Ask a question</a> · Facts checked: December 2026</footer>
