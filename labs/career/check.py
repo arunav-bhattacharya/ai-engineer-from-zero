@@ -52,7 +52,7 @@ def check_statement(s, ev):
 def coverage(postings, ev):
     have = {k: sorted(i for i, e in ev.items() if k in e["skills"]) for p in postings for k in p["must"]}
     return [{"id": p["id"], "role": p["role"], "covered": [k for k in p["must"] if have[k]],
-             "missing": [k for k in p["must"] if not have[k]]} for p in postings], have
+             "missing": [k for k in p["must"] if not have[k]]} for p in postings]
 
 
 def gaps(postings, rows, n=3):
@@ -93,14 +93,15 @@ def run_all(resume="resume.json", done=frozenset({"w10d11", "w10d12"}), run=Fals
         out("Finish one reviewed project first (labs/portfolio): the career check needs evidence.")
         return {"ok": False, "reviewed": reviewed}
     ev = usable(load("evidence.json")["evidence"], reviewed)
-    stm = load(resume)["statements"] if "/" not in resume else json.loads(Path(resume).read_text())["statements"]
+    path = Path(resume) if Path(resume).exists() else HERE / resume  # career/resume.json or resume.json
+    stm = json.loads(path.read_text())["statements"]
     fails = [(s["text"], check_statement(s, ev)) for s in stm]
     bad = [f for f in fails if f[1]]
     out(f"résumé: {len(stm) - len(bad)} of {len(stm)} statements link to a run")
     for t, why in bad:
         out(f"  FAIL  {t[:60]}  ({why})")
     postings = load("postings.json")["postings"]
-    rows, _ = coverage(postings, ev)
+    rows = coverage(postings, ev)
     out(f"map: {len(postings)} postings, reviewed projects: {', '.join(sorted(reviewed))}")
     for r in rows:
         out(f"  {r['id']}  {len(r['covered'])}/{len(r['covered']) + len(r['missing'])}  missing: {', '.join(r['missing']) or '-'}")
