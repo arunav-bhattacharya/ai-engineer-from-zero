@@ -7,11 +7,11 @@
   "q": "You delete 30% of the points in a vector collection. What happens right away?",
   "options": [
    "The vectors leave RAM at once, and the index gets smaller",
-   "The points get a deleted mark, and a later job removes them",
+   "The delete waits until all running queries stop",
    "The database rebuilds the whole index before the delete returns",
-   "The delete waits until all running queries stop"
+   "The points get a deleted mark, and a later job removes them"
   ],
-  "answer": 1,
+  "answer": 3,
   "why": "Qdrant marks a deleted point and keeps it for a while, so that queries do not wait for slow disk work. Later, a background job rebuilds the segment without the deleted points."
  },
  "terms": [
