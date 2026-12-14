@@ -316,10 +316,18 @@ Wave 1, quick (no voice, no render):
 6a. Done (live f010c9c6c, f000670f3): the site pages (About, Corrections, Short route, Glossary) have the Origin text size: 18 px, and 17 px on a phone. The glossary title is "Every term in the course". The Python check on the short route no longer makes a phone page too wide.
 6b. Done (owner's request): the /corrections/ page and the /about/ page are gone. The site is new and has no learners yet, so a log of fixes has no reader. The About text is a section of the home page (/#about). The footers link to it. `corrections` is no longer in redo/site/sitepages.json. A later fix to a lesson changes the lesson and is not listed anywhere.
 
+Owner's rule (after Wave 1): the course uses no paid API. A learner needs no key and pays nothing. Every lab, test and lesson step runs on a local model through Ollama. A lesson can still explain a paid model and its price as a fact. Items 7, 8 and 17 changed for this rule. The voice pipeline is already local (MLX), so it does not change.
+
 Wave 2, release proof:
-6. Open: capstone gate. Run 4 (qwen3.5:9b) left `pay-water-40` and `card-in-message` as must-pass misses, and `max-payment` as a retrieval miss. Move each decision from the prompt into a code check. Done when two models lose no must-pass case in three runs of 23 tasks. Mac 1 edits and tests; Mac 2 runs the eval matrix.
-7. Open (owner): one release run on Haiku, the course default agent. It needs a key and a spend limit.
-8. Open: publish the result table (model, pass in all three runs, must-pass misses, cost) and link it from w13d7.
+6. Open: capstone gate. Run 4 (qwen3.5:9b) left `pay-water-40` and `card-in-message` as must-pass misses, and `max-payment` as a retrieval miss. Move each decision from the prompt into a code check. Done when two local models lose no must-pass case in three runs of 23 tasks. This is the release proof, because no paid run follows it. Mac 1 edits and tests; Mac 2 runs the eval matrix.
+7. Open: no paid API in the course (replaces the release run on Haiku, which is dropped).
+   - Today: 38 lab files import the Claude SDK (11 of them in w03) and 9 name the OpenAI key. 27 lesson records name a key variable, and 41 name a Claude model id. The setup lesson has a checkpoint for keys.
+   - List each lab file and each lesson step that needs a key. For each one, choose: run it on a local model, or show a recorded reply (as labs/evals/recorded does).
+   - First check: can the Claude SDK talk to Ollama through its Anthropic-style endpoint? If it can, the w03 labs keep their code and change only the address and the model name.
+   - The default model of every lab is a local model. The setup lesson and `make doctor` ask for no key.
+   - Done when the lab tests and the smoke run pass with no key set, and no lesson step tells the learner to pay.
+   - Page text changes are a go-live. A changed spoken line goes into the media batch of item 19.
+8. Open: publish the result table for the local models (model, pass in all three runs, must-pass misses) and link it from w13d7. No cost column, because no run costs money.
 9. Open (owner): time the 29-lesson route with the PILOT.md sheet. Then replace the 200 wpm placeholder in timebudget.py and show the route on the home page.
 10. Open: reader features with no media: a "clear or not clear" control per lesson (no cookie), progress export and import, a mark on a video that is older than its text, a result page from review.sh and the rubric.
 
@@ -332,8 +340,8 @@ Wave 3, structure (only when no go-live runs):
 16. Not now (owner): media out of git. Ask again only after item 11.
 
 Wave 4, six optional lessons (section Optional extras; each one has a lab with tests, a page, a tour and Listen; the video is "pending" first):
-17. Open, easiest first: two design cases in w14d9 (search over 10 million documents; a paper-to-code agent). Guardrail products and audit rules (a guard model against hand-written checks; GDPR erase with w08d10; HIPAA; SOC 2). Ingestion with events and queues into pgvector. A code-review agent started by a webhook, with tools from an OpenAPI file. Graph retrieval and graph memory in Postgres. A voice agent loop (speech in, tools, speech out) on w11d6.
+17. Open, easiest first: two design cases in w14d9 (search over 10 million documents; a paper-to-code agent). Guardrail products and audit rules (a guard model against hand-written checks; GDPR erase with w08d10; HIPAA; SOC 2). Ingestion with events and queues into pgvector. A code-review agent started by a webhook, with tools from an OpenAPI file. Graph retrieval and graph memory in Postgres. A voice agent loop (speech in, tools, speech out) on w11d6. Every lab runs on local models: the guard model, the review agent, and the speech models of the voice loop.
 18. Open: two writer sessions on Mac 1, each in its own worktree and lab folder. The parent goes live from their LID@SHA.
-19. Open: one media batch on Mac 2 through remote.sh: the six new videos, the spoken lines from item 1, and the two lint errors in the w06d10-events script.
+19. Open: one media batch on Mac 2 through remote.sh: the six new videos, the spoken lines that item 7 changes, and the two lint errors in the w06d10-events script.
 
-Not planned: a 13-section rewrite of every lesson, a no-code track, a certificate, invite-only access.
+Not planned: a 13-section rewrite of every lesson, a no-code track, a certificate, invite-only access, a run on a paid API.
