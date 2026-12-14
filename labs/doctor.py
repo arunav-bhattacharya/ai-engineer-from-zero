@@ -27,7 +27,7 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 PG_HOST, PG_PORT = "localhost", 5432
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://course:course@localhost:5432/course")
 PHOENIX_URL = os.getenv("PHOENIX_URL", "http://localhost:6006")
-KEYS = [("ANTHROPIC_API_KEY", "anthropic-api-key", "sk-ant-"), ("OPENAI_API_KEY", "openai-api-key", "sk-")]
+KEYS = [("ANTHROPIC_API_KEY", "sk-ant-"), ("OPENAI_API_KEY", "sk-")]
 IS_MAC = platform.system() == "Darwin"
 
 COLOR = sys.stdout.isatty() and not os.getenv("NO_COLOR")
@@ -223,26 +223,17 @@ def check_optional_services():
         show("SKIP", "Oracle Free", "not running (optional: make oracle)")
 
 
-def keychain_has(service):
-    """True if the login Keychain has this item. The secret itself is never read."""
-    if not IS_MAC:
-        return False
-    code, _ = run(["security", "find-generic-password", "-a", os.getenv("USER", ""), "-s", service])
-    return code == 0
-
-
 def check_keys():
-    for env, service, prefix in KEYS:
+    """A key is optional: the labs run on the local model. This check prints no part of a key."""
+    for env, prefix in KEYS:
         value = os.getenv(env, "")
         if value and not value.startswith(prefix):
-            show("WARN", env, "set, but it does not look like this provider's key", f"re-add it to the Keychain as {service}")
+            show("WARN", env, "set, but it does not look like this provider's key",
+                 f"unset {env}, then set it again in this shell: read -s {env} && export {env}")
         elif value:
-            show("PASS", env, f"loaded in this shell ({len(value)} characters, not shown)")
-        elif keychain_has(service):
-            show("WARN", env, "in the Keychain but not loaded here", "cd into the repo and run: direnv allow")
+            show("PASS", env, "set in this shell (not shown)")
         else:
-            show("WARN", env, "not set (needed from w02d1)",
-                 f'security add-generic-password -a "$USER" -s {service} -U -w')
+            show("SKIP", env, "not set (optional: only a paid API lab uses it)")
 
 
 def check_jdk():

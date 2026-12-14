@@ -1,11 +1,27 @@
 # llm.py
+import getpass
 import os
+import sys
 import anthropic
 from openai import OpenAI
 
 PROVIDER = os.getenv("LLM_PROVIDER", "ollama")   # "ollama" | "claude" | "openai"
 MODELS = {"ollama": "qwen3.5:4b", "claude": "claude-haiku-5-5", "openai": "gpt-6-luna"}
 _CLIENTS = {}   # one client for each provider and address, made at the first call
+KEY_ENV = {"claude": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}
+_KEYS = {}      # a key that you typed at the prompt: it stays in memory and goes away with the process
+
+def api_key(provider):
+    """Return the key of a paid provider. No code here writes it to a file or prints it."""
+    env = KEY_ENV[provider]
+    key = os.getenv(env) or _KEYS.get(provider)
+    if key:
+        return key
+    if not sys.stdin.isatty():
+        raise SystemExit(f"{provider} needs a key: set {env} in this shell. LLM_PROVIDER=ollama needs no key.")
+    # getpass hides the input, so the key is not on the screen and not in the shell history.
+    _KEYS[provider] = getpass.getpass(f"{env} (hidden, not saved): ").strip()
+    return _KEYS[provider]
 
 def _base_url(provider):
     if provider == "ollama":
@@ -14,16 +30,37 @@ def _base_url(provider):
 
 def _new_client(provider):
     if provider == "claude":
-        return anthropic.Anthropic()
+        return anthropic.Anthropic(api_key=api_key("claude"))
     if provider == "ollama":
         return OpenAI(base_url=_base_url(provider), api_key="ollama")
-    return OpenAI()
+    return OpenAI(api_key=api_key("openai"))
 
 def _client(provider):
     key = (provider, _base_url(provider))
     if key not in _CLIENTS:
         _CLIENTS[key] = _new_client(provider)
     return _CLIENTS[key]
+
+def claude_client():
+    """A Claude SDK client. With LLM_PROVIDER=claude it calls the paid API; if not, it calls the local model."""
+    if PROVIDER == "claude":
+        return _client("claude")
+    key = ("claude-sdk", os.getenv("OLLAMA_URL", "http://localhost:11434"))
+    if key not in _CLIENTS:
+        # Ollama answers the Messages API at its root address. It ignores the key, so a fixed word is enough.
+        _CLIENTS[key] = anthropic.Anthropic(base_url=key[1], api_key="ollama")
+    return _CLIENTS[key]
+
+def claude_model():
+    """The model name that goes with claude_client()."""
+    if PROVIDER == "claude":
+        return os.getenv("LLM_MODEL") or MODELS["claude"]
+    return (os.getenv("LLM_MODEL") if PROVIDER == "ollama" else None) or MODELS["ollama"]
+
+def claude_extras():
+    """Extra arguments for messages.create() that go with claude_client()."""
+    # Measured with qwen3.5:4b: with thinking on, the local model used 4096 tokens and gave no answer.
+    return {} if PROVIDER == "claude" else {"thinking": {"type": "disabled"}}
 
 def takes_temperature(provider, model):
     """True if this provider and model accept a temperature setting."""

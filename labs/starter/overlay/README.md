@@ -5,7 +5,7 @@ The starter folder for the course "AI Engineer, from zero". It holds the locked 
 ## Platforms
 
 - macOS 14 or newer on Apple Silicon (M1 or newer), with zsh: the course platform. All the steps below are for it.
-- Linux: only `uv sync --locked` and `uv run pytest tests -q` are tested (the CI file runs them on Ubuntu). The services, the Keychain steps and the local models are for macOS.
+- Linux: only `uv sync --locked` and `uv run pytest tests -q` are tested (the CI file runs them on Ubuntu). The services and the local models are for macOS.
 
 ## Start
 
@@ -29,11 +29,11 @@ The starter folder for the course "AI Engineer, from zero". It holds the locked 
    make models                      # qwen3.5:4b and nomic-embed-text
    ```
 
-4. Optional: put your API keys in the Keychain. The command asks for the key, so the key never goes in a file.
+4. Optional: a paid API. The labs run on the local model and need no key. For a lab on a paid API, give the key to this shell session only. `read -s` hides the input, so the key never goes in a file.
 
    ```zsh
-   security add-generic-password -a "$USER" -s anthropic-api-key -U -w
-   direnv reload
+   read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY
+   export LLM_PROVIDER=claude
    ```
 
 5. Check everything with `make doctor`. Fix each FAIL line from the top.
@@ -51,7 +51,7 @@ The starter folder for the course "AI Engineer, from zero". It holds the locked 
 
 ## Keys and data
 
-- API keys live only in the macOS Keychain. `.env` and `.envrc` are git-ignored.
+- No file holds an API key. A key lives in your shell session and goes away when you close the shell. `.env` and `.envrc` are git-ignored.
 - `data/bills.json` holds made-up bills. Use only fake data in this repo.
 
 ## Licence

@@ -33,12 +33,11 @@ Your hands-on code for the course "AI Engineer, from zero". It is set up for a M
    make models                   # qwen3.5:4b and nomic-embed-text
    ```
 
-4. Store your API keys in the Keychain (it prompts for the key; nothing goes in a file):
+4. Optional: a paid API. The labs run on the local model and need no key. For a lab on a paid API, give the key to this shell session only (`read -s` hides the input; nothing goes in a file):
 
    ```zsh
-   security add-generic-password -a "$USER" -s anthropic-api-key -U -w
-   security add-generic-password -a "$USER" -s openai-api-key -U -w
-   direnv reload
+   read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY
+   export LLM_PROVIDER=claude
    ```
 
 5. Check everything:
@@ -106,7 +105,9 @@ If `uv add` in the main project fails with "No solution found", that is the sign
 
 ## Keys and safety
 
-- API keys live only in the macOS Keychain. `.envrc` reads them when you `cd` into the repo.
+- The labs run on the local model. They need no API key.
+- A paid API is your choice. Set `LLM_PROVIDER=claude` (or `openai`) and give the key to the shell session: `read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY`. If the key is not set, the lab asks for it with hidden input.
+- No lab writes a key to a file, a log or a trace, and no lab prints it. The key goes away when you close the shell.
 - `.env` and `.envrc` are git-ignored. Never commit a key. If one leaks, revoke it in the provider's console.
-- Set a monthly spend limit in the Claude Console (Billing) and the OpenAI dashboard (Limits).
+- If you use a paid API, set a monthly spend limit in the Claude Console (Billing) and the OpenAI dashboard (Limits).
 - Use only fake data in this repo.
