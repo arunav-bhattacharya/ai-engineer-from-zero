@@ -7,11 +7,11 @@
   "q": "`fetch` is an `async def` function. Inside another async function, you write `fetch(client, 1)`, and you forget `await`. What happens?",
   "options": [
    "The call runs as usual, only a little slower",
-   "Nothing runs. You get a coroutine object and a warning",
+   "The call runs in a background thread, and returns later",
    "Python refuses to start, as Kotlin does for a suspend call",
-   "The call runs in a background thread, and returns later"
+   "Nothing runs. You get a coroutine object and a warning"
   ],
-  "answer": 1,
+  "answer": 3,
   "why": "A call to an async function only creates a coroutine object. Its body runs when something awaits it. Without `await`, the request never goes out, and you get a `RuntimeWarning`."
  },
  "terms": [

@@ -6,12 +6,12 @@
  "guess": {
   "q": "You build the index with Ollama embeddings. Later, you set `LLM_PROVIDER=openai` to try a GPT model for chat. Suppose that search embeds questions with the provider that `LLM_PROVIDER` names. What happens?",
   "options": [
-   "Nothing, because a vector is a vector, whatever the model",
    "An error or useless results, because two models made the vectors",
+   "Nothing, because a vector is a vector, whatever the model",
    "Better results, because the hosted embedding model is much stronger",
    "Ollama converts the old vectors to match the new model"
   ],
-  "answer": 1,
+  "answer": 0,
   "why": "Here the sizes differ (1,536 against 768), so you get an error. With equal sizes, you get silent nonsense. That is why ingest saves the model in `meta.json`, and search reads it from there."
  },
  "terms": [
