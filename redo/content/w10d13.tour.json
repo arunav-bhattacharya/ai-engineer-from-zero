@@ -1,0 +1,114 @@
+{
+ "lesson": "w10d13",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w10d13.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A teammate tunes the triage prompt on twenty messages, one failure at a time."
+    },
+    {
+     "text": "By the end of the day, the prompt scores 20 of 20 on those messages.",
+     "say": "By the end of the day, the prompt scores twenty of twenty on those messages."
+    },
+    {
+     "text": "One change pasted exact phrases from the failures into the prompt."
+    },
+    {
+     "text": "On new messages, the tuned prompt scores 13, the same as the old one.",
+     "say": "On new messages, the tuned prompt scores thirteen, the same as the old one."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A score on the tuning set flatters every change."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "So the cases split into three sets of twenty, each with one job."
+    },
+    {
+     "text": "Tuning: read every failure, change the prompt, and run again."
+    },
+    {
+     "text": "Selection: compare the finalists by score only. No failing messages."
+    },
+    {
+     "text": "Final: sealed until a winner exists, and opened once per decision."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Once you read a failing case, it tunes the prompt."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Three limits come before the first run."
+    },
+    {
+     "text": "A margin: a finalist must win by two cases. One flip on twenty cases is noise."
+    },
+    {
+     "text": "A round limit: three rounds at most. More rounds slowly tune the selection set too."
+    },
+    {
+     "text": "A budget: one dollar, checked before every scoring call."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Set the limits before the first run."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Round two tries a friendlier tone, and a prompt without the other line."
+    },
+    {
+     "text": "The friendlier tone ties at 19. The other change drops to 16.",
+     "say": "The friendlier tone ties at nineteen. The other change drops to sixteen."
+    },
+    {
+     "text": "So the round records no improvement, and the current prompt stays."
+    },
+    {
+     "text": "No finalist means no decision, so the final set stays sealed."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Record a no-improvement result as carefully as a win."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The winner waits until a person reads the scores and approves the release."
+    },
+    {
+     "text": "After the release, a canary check runs six newer messages about refunds."
+    },
+    {
+     "text": "The new prompt reads refund as a dispute. It gets one of six; the old one gets four."
+    },
+    {
+     "text": "The drop beats the margin, so the run rolls back. The fix goes through the three sets again."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Roll back first; fix through the three splits next."
+   ]
+  }
+ ]
+}
