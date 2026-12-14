@@ -6,12 +6,12 @@
  "guess": {
   "q": "One user gets a long reply from a self-hosted model on a big GPU. What mostly limits how fast the words appear?",
   "options": [
-   "How many math operations per second the GPU can run at full load",
    "How fast the GPU can read the weights of the model from its memory",
+   "How many math operations per second the GPU can run at full load",
    "The network link between the user and the server, since tokens stream",
    "How fast the tokenizer turns text into tokens and back into words"
   ],
-  "answer": 1,
+  "answer": 0,
   "why": "Each new token needs a full pass that reads every weight once and does very little math with it. So the speed of the memory sets the pace, and the math units mostly wait."
  },
  "terms": [
