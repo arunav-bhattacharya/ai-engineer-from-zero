@@ -328,6 +328,10 @@ Wave 2, release proof:
    - The key: the lab reads it from the shell session, or asks for it with hidden input. The key stays in memory. No lab writes it to a file, a log or a trace, and no lab prints it. `labs/README.md` no longer tells the learner to copy `.env.example` for a key. `make doctor` gives no warning when no key is set.
    - Done when the lab tests and the smoke run pass with no key set, and a test finds no key text in the repo, the logs and the traces. The paid path has a test with a fake server, so no test costs money.
    - Page text changes are a go-live. A changed spoken line goes into the media batch of item 19.
+   - Done, the shared part: `llm.api_key()` reads the key from the shell or asks with hidden input (getpass), and keeps it in memory. `llm.claude_client()`, `llm.claude_model()` and `llm.claude_extras()` give a lab the Claude SDK on the local model by default. `make doctor` shows "skip" when no key is set and shows no part of a key. `.envrc.example` and the two READMEs (labs, starter) no longer use the macOS Keychain. `tests/test_keys.py` has 6 tests; 333 lab tests pass.
+   - Correction: `.env.example` never held a key. The keys were in the macOS Keychain, and `.envrc` exported them at each `cd`. That path is gone.
+   - Measured on Mac 1 (qwen3.5:4b through the Claude SDK): with `thinking` disabled, a reply takes 0.7 s and a stream gives text. With thinking on, the model used 4096 tokens in 81 s and gave no answer. So each lab on the local model sends `**llm.claude_extras()`. A tool call works.
+   - Still open: the 38 lab files (each one changes in the redo of its lesson, item 22). The README files of w02, w03, w04, w07, w08, w09, w12, w13 and helper still name the Keychain; so do rag/claude_cite.py, helper/gcp_setup.sh and helper/demo/demo.tape. The listing of llm.py in w03d1 is older than the file until the redo of w03d1. A test of the paid path with a fake server. A test that logs and traces hold no key.
 8. Open: publish the result table for the local models (model, pass in all three runs, must-pass misses) and link it from w13d7. No cost column, because no run costs money.
 9. Open: lesson times by estimate. The owner does not time the route. Today the records say 35 to 45 minutes for almost every lesson, and timebudget.py reads at 200 wpm. Replace both with one model: read time at 130 words a minute (the owner agreed to this study speed), minutes for each lab step and each task step, the check, and the video length. Compare the totals with the hours that similar courses publish. Each page shows a range. The PILOT.md sheet stays for a later check.
 10. Open: reader features with no media: a "clear or not clear" control per lesson (no cookie), progress export and import, a mark on a video that is older than its text, a result page from review.sh and the rubric.
@@ -351,6 +355,7 @@ Wave 2, release proof:
    - Choose the kind of figure from the idea (the table "Choose the kind" of Origin): a path is a flow, parts with a place are an isometric scene, numbers are bars, a change in time is a sequence.
    - Draw lesson figures with the Origin diagram kit. Use visual-explainer figures (flows, bars, tables) where they explain a step or a comparison. Each one passes diagcheck.
    - This rule applies to the 32 redone lessons (item 22), the 13 lessons of item 23 and the six optional lessons (item 17).
+   - Text rule (owner): write with asd-ste100, for a reader with ADHD, with no filler. Start a section with the thing the learner does or the answer. Number each step, one action in a step. Keep a list to five items or fewer. Give a time in minutes, not "a short time". Show the result of each step, so the learner sees progress. End a section with one next action. Keep the articles and the verbs (STE rule).
    - Check the other 100 lessons too. A lesson is weak when a section gives a new concept with no figure, no example and no analogy, or when its figure does not answer a question of the text. Read each lesson for this check; a count of words is not enough. Add each weak lesson to this item with the reason, then fix it.
 
 Wave 3, structure (only when no go-live runs):
@@ -360,18 +365,18 @@ Wave 3, structure (only when no go-live runs):
 15. Open: two more routes (retrieval, agents) on /route/, after item 20.
 16. Not now (owner): media out of git. Ask again only after item 11.
 
-Wave 4, six optional lessons (section Optional extras; each one has a lab with tests, a page, a tour and Listen; the video is "pending" first):
+Wave 4, seven optional lessons (section Optional extras; each one has a lab with tests, a page, a tour and Listen; the video is "pending" first):
 17. Open, easiest first: two design cases in w14d9 (search over 10 million documents; a paper-to-code agent). Guardrail products and audit rules (a guard model against hand-written checks; GDPR erase with w08d10; HIPAA; SOC 2). Ingestion with events and queues into pgvector. A code-review agent started by a webhook, with tools from an OpenAPI file. Graph retrieval and graph memory in Postgres. A voice agent loop (speech in, tools, speech out) on w11d6. Every lab runs on local models: the guard model, the review agent, and the speech models of the voice loop.
 18. Open: two writer sessions on Mac 1, each in its own worktree and lab folder. The parent goes live from their LID@SHA.
-19. Open: one media batch on Mac 2 through remote.sh: the six new videos, the videos of the 32 redone lessons (item 22), the spoken lines that item 7 changes, and the two lint errors in the w06d10-events script.
+19. Open: one media batch on Mac 2 through remote.sh: the seven new videos, the videos of the 32 redone lessons (item 22), the spoken lines that item 7 changes, and the two lint errors in the w06d10-events script.
 
-Proposals from the coverage check (the owner has not approved them; do not build them yet):
+From the coverage check (the owner approved all three proposals):
 Another session compared the course with the document "Applied AI - Pre-reads" (six sessions of pre-reads and exercises), topic by topic. It did not read the linked articles. A search of the lesson records confirms the counts: no lesson names a dead-letter queue, backpressure, SQS, DynamoDB or Graphify; 3 lessons name a webhook; 1 names OpenAPI; 1 names Kafka; 1 names MinHash (w11d9). The course is for a backend engineer, so a plain primer on Kafka, S3 or Redis repeats known material. The gap is the place where these tools meet AI work.
 - Proposal A, more detail for three lessons that item 17 already has. No new lesson. The check adds these parts:
    - Ingestion with events and queues: upload event, queue, worker, embed; retries, a dead-letter queue, idempotent upserts, MinHash dedup at ingest (the code of w11d9). The lab runs on a Postgres queue. A table maps each part to S3, SQS, Lambda and Kafka.
    - Code-review agent on a webhook: check the signature, acknowledge fast, handle a second delivery of the same event, start a Temporal workflow, run `git diff` through subprocess, read the hunks and the `@@` headers.
    - Graph memory in Postgres: entities and links, a question that needs two hops. The Airbnb knowledge graph is the case, and Graphify is the example of a code graph.
-- Proposal B, one more lesson: tools from an OpenAPI file (with modules loaded by name through importlib). Item 17 has this inside the code-review lesson. The check proposes its own lesson in week 8, which makes seven optional lessons.
+- Proposal B, one more lesson (approved): tools from an OpenAPI file (with modules loaded by name through importlib). Item 17 had this inside the code-review lesson. It is now its own lesson in week 8, so there are seven optional lessons.
 - Proposal C, four small additions to lessons that exist. No new lesson:
    - w08d6 Memory: a short comparison of Postgres, Redis and DynamoDB as stores.
    - w14d2 and w14d3: name Kafka, SQS and S3 in the two system designs. Do this with their new figures (item 23).
