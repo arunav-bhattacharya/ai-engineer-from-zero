@@ -6,12 +6,12 @@
  "guess": {
   "q": "Your résumé says \"Improved retrieval accuracy by 40%\". An interviewer asks how you measured it. Which answer holds up best?",
   "options": [
-   "A command that prints the number, and the name of the data set that it ran on",
-   "A screenshot of a chart",
-   "A teammate who remembers the result",
-   "Nothing: a round number sounds safe"
+   "A screenshot of the chart that showed the number at the time",
+   "A teammate who remembers the result and can confirm it",
+   "A command that prints the number, and the data set it ran on",
+   "Nothing: a round number sounds safe enough to keep"
   ],
-  "answer": 0,
+  "answer": 2,
   "why": "A number that a command prints again, on a data set that you can name, is evidence. A screenshot or a memory is only a story about the number."
  },
  "terms": [
@@ -210,32 +210,32 @@
   {
    "q": "The draft statement \"Improved retrieval accuracy by 40% with hybrid search\" fails. Why?",
    "options": [
-    "No run prints 40: the retrieval run prints recall@2 8/8 and MRR 0.94",
-    "Hybrid search is not a skill in the postings",
-    "The statement is too short",
-    "Percent signs are not allowed"
+    "Hybrid search is not one of the skills in the ten postings",
+    "No run prints 40: the run prints recall@2 8/8 and MRR 0.94",
+    "The statement is too short to name the project and the data",
+    "Percent signs are not allowed in a statement that names a run"
    ],
-   "answer": 0,
+   "answer": 1,
    "why": "The checker removes the run's numbers from the statement's numbers. `40` is left over, so no run supports it."
   },
   {
    "q": "Why must the helper statement say \"on synthetic users\"?",
    "options": [
-    "The run uses fake users from Faker, and a reader otherwise pictures real users",
-    "The checker needs a keyword to find the run",
-    "Synthetic data gives better numbers",
-    "Every statement needs the word"
+    "The checker needs the keyword to find the matching run",
+    "Synthetic data gives better numbers, so readers discount them",
+    "Every statement needs the word, whatever data it uses",
+    "The run uses fake users, and a reader pictures real ones"
    ],
-   "answer": 0,
+   "answer": 3,
    "why": "The evidence item marks the run as synthetic. The portfolio check is marked own, so its statement needs no label."
   },
   {
    "q": "The retrieval project fails its clean-folder check. What happens in the career check?",
    "options": [
-    "Its run stops counting: the retrieval statement fails, and rag becomes a gap",
-    "Nothing: the run is still in evidence.json",
-    "The whole check stops with an error",
-    "The retrieval postings are removed"
+    "Its run stops counting: the statement fails, and rag is a gap",
+    "Nothing: the run is still listed in evidence.json, so it counts",
+    "The whole career check stops with an error at that point",
+    "The postings that ask for retrieval are removed from the map"
    ],
    "answer": 0,
    "why": "Only runs from reviewed projects count as evidence. Without the retrieval run, no evidence shows rag."

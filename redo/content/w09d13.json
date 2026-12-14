@@ -6,10 +6,10 @@
  "guess": {
   "q": "A team adds an AGENTS.md file and a money skill to its repo. The agent's success goes from 16 of 18 tasks to 18 of 18. What can the team claim?",
   "options": [
-   "The two files together helped on these tasks, and not which one",
-   "The skill helped, because it is about money",
-   "The instructions helped, because they came first",
-   "Nothing, because 18 tasks is always too few"
+   "The two files together helped here, not which one",
+   "The skill helped, because the tasks are about money",
+   "The instructions helped, because they load first",
+   "Nothing, because 18 tasks are always too few to count"
   ],
   "answer": 0,
   "why": "With two conditions, the only comparison is \"both files\" against \"none\". To say which file helped, you need the conditions with each file alone as well."
@@ -209,34 +209,34 @@
   {
    "q": "In the rehearsal, `instructions` scores 12 of 18 and `none` scores 16 of 18. What does the report support?",
    "options": [
-    "No clear difference: the intervals overlap a lot",
-    "The instructions file makes the agent worse",
+    "The instructions file makes the agent worse on the tasks",
     "The instructions file helps, because it cuts detours",
-    "Nothing, because the odds are illustrative"
+    "No clear difference: the intervals overlap a lot",
+    "Nothing, because the odds in the table are illustrative"
    ],
-   "answer": 0,
+   "answer": 2,
    "why": "12 of 18 fits 44% to 84%, and 16 of 18 fits 67% to 97%. With that much overlap, the honest wording is no clear difference."
   },
   {
    "q": "A teammate edits `AGENTS.md` halfway through the runs. How does the trial table show it?",
    "options": [
-    "The hash in `loaded` changes from one row to the next",
-    "The condition name changes",
-    "The tool version changes",
-    "It does not show it"
+    "The condition name changes in the middle of the table",
+    "The hash in `loaded` changes between rows",
+    "The tool version column changes for the later rows",
+    "It does not show it, because the file name stays the same"
    ],
-   "answer": 0,
+   "answer": 1,
    "why": "Each row keeps a short sha256 hash of each loaded file, so a changed file gives a new hash under the same name."
   },
   {
    "q": "What must be true before `--live` runs a single trial?",
    "options": [
-    "SPEND_APPROVED=1 and a tool command in CODER_TOOL_CMD",
-    "The recorded run passes 72 of 72",
-    "The intervals stop overlapping",
-    "The tests in tests/test_experiment.py pass"
+    "The recorded run passes 72 of 72 trials first",
+    "The intervals of the recorded run stop overlapping",
+    "The tests in tests/test_experiment.py all pass",
+    "SPEND_APPROVED=1 and a command in CODER_TOOL_CMD"
    ],
-   "answer": 0,
+   "answer": 3,
    "why": "A live run spends money. The script refuses unless the owner's approval flag and the tool command are both set."
   }
  ],

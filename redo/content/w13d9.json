@@ -6,12 +6,12 @@
  "guess": {
   "q": "Two testers share the demo passcode of the hosted helper. Tester B sends an approval for a request that tester A made. What happens?",
   "options": [
-   "The payment goes out, because both testers act as the same user",
    "The approval fails, because the passcode is per tester",
+   "The payment goes out: both testers act as one user",
    "The approval fails, because decide() checks the owner",
    "The request is cancelled, because two people touched it"
   ],
-  "answer": 0,
+  "answer": 1,
   "why": "A shared passcode is not a login. Everyone who has it acts as the one demo user, so the owner check in decide() sees the right owner every time."
  },
  "terms": [
@@ -241,21 +241,21 @@
   {
    "q": "The starter passes the case `wrong-issuer`, but it checks no claim of the token. Why does that case hold?",
    "options": [
-    "The identities table has no row for the foreign issuer, so the mapping refuses it",
-    "The signature check refuses tokens from other issuers",
-    "decide() refuses requests from other issuers",
-    "The test provider cannot sign for another issuer"
+    "The signature check refuses every token from another issuer",
+    "decide() refuses each request that comes from another issuer",
+    "The test provider cannot sign a token for another issuer",
+    "No identities row maps the foreign issuer, so it is refused"
    ],
-   "answer": 0,
+   "answer": 3,
    "why": "The starter skips the token checks, but it still calls `user_for()`, and that finds no user for an unknown (issuer, subject) pair."
   },
   {
    "q": "Bob is signed in. He sends an approval for Alice's request, and adds `\"user_id\": \"u-100\"` to the body. What does the reference do?",
    "options": [
-    "It refuses with \"not your request\", because the user id comes from Bob's token",
-    "It pays, because the body names Alice's user",
-    "It refuses with \"bad signature\", because the body changed",
-    "It asks Bob to sign in again"
+    "It refuses: the user id comes from Bob's token, not the body",
+    "It pays, because the request body names Alice's user id",
+    "It refuses with \"bad signature\", because the request body changed",
+    "It asks Bob to sign in again before it decides anything"
    ],
    "answer": 0,
    "why": "The reference never reads a user id from the body. Bob's token maps to u-101, and u-101 does not own the request."
@@ -263,12 +263,12 @@
   {
    "q": "Alice signed in 20 minutes ago. Which of her requests does the reference refuse?",
    "options": [
-    "Approve a payment",
     "List her bills",
     "Propose a payment",
+    "Approve a payment",
     "Deny a payment"
    ],
-   "answer": 0,
+   "answer": 2,
    "why": "Only `approve` needs a fresh sign-in in `RULES`. A sign-in older than 5 minutes can still read bills, propose and deny, but it cannot pay."
   }
  ],
