@@ -303,12 +303,15 @@ Wave 1, quick (no voice, no render):
    - Done: the `pending` flag is gone from w01d8 and w01d9 (no script reads it, and both lessons are live).
    - Done: PILOT.md says that the owner is the first learner.
    - Stays: `start`, `date` and `dow` in course.json. lesson.py and build_page.py read them.
-   - Open: run baseline.py again (BASELINE.md says 133 lessons, course.json has 143).
+   - Done: baseline.py ran again. BASELINE.md (at e4beb0c52) shows 143 lessons, 505 prerequisite links, 939 internal links with 0 broken, 384 videos and 315 lab tests. The link check in baseline.py now knows that /lessons/ is web/redo/; before the fix it reported 143 broken links that were not broken.
+   - Done (581873bb8): six unused imports removed from the labs, with the w13d9 listing. The CI lint step failed on them. CI on main is green again.
    - Open: quizcheck warns about 5 items in w14d10 where the answer is the longest choice.
 3. Done (live be19dc19b): the home page says that the labs need a Mac with Apple Silicon, and points to the Python appendix. The page already said who the course is for.
 4. Done (live be19dc19b): /glossary/ lists 645 terms from the `terms` of the lesson records, with a filter. Every footer links to it.
-5. Open (Mac 2): Ollama 0.40.21 is installed. The model downloads were slow, so the three models are copied from Mac 1. Then run the capstone eval there as the baseline (`~/afz-mirror/wave1/eval.sh`).
-6a. Open: the site pages (About, Corrections, Short route, Glossary) get the Origin text size: 18 px, and 17 px on a phone.
+5. Mac 2 has Ollama 0.40.21 and the three models (copied from Mac 1, because the downloads there stopped again and again). `~/afz-mirror/wave1/eval.sh` runs the capstone eval in a sparse worktree of `labs`.
+   - Done: all qwen3.5:9b, 23 tasks x 3, at f010c9c6c: pass^3 87%, pass@3 96%, one must-pass miss (`pay-water-40`). This agrees with run 3 on Mac 1.
+   - Open: the all qwen3.5:4b run is in progress.
+6a. Done (live f010c9c6c, f000670f3): the site pages (About, Corrections, Short route, Glossary) have the Origin text size: 18 px, and 17 px on a phone. The glossary title is "Every term in the course". The Python check on the short route no longer makes a phone page too wide.
 
 Wave 2, release proof:
 6. Open: capstone gate. Run 4 (qwen3.5:9b) left `pay-water-40` and `card-in-message` as must-pass misses, and `max-payment` as a retrieval miss. Move each decision from the prompt into a code check. Done when two models lose no must-pass case in three runs of 23 tasks. Mac 1 edits and tests; Mac 2 runs the eval matrix.
