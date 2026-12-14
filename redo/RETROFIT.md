@@ -316,32 +316,42 @@ Wave 1, quick (no voice, no render):
 6a. Done (live f010c9c6c, f000670f3): the site pages (About, Corrections, Short route, Glossary) have the Origin text size: 18 px, and 17 px on a phone. The glossary title is "Every term in the course". The Python check on the short route no longer makes a phone page too wide.
 6b. Done (owner's request): the /corrections/ page and the /about/ page are gone. The site is new and has no learners yet, so a log of fixes has no reader. The About text is a section of the home page (/#about). The footers link to it. `corrections` is no longer in redo/site/sitepages.json. A later fix to a lesson changes the lesson and is not listed anywhere.
 
-Owner's rule (after Wave 1): the course uses no paid API. A learner needs no key and pays nothing. Every lab, test and lesson step runs on a local model through Ollama. A lesson can still explain a paid model and its price as a fact. Items 7, 8 and 17 changed for this rule. The voice pipeline is already local (MLX), so it does not change.
+Owner's rule (second version): a learner can do the full course on a local model through Ollama, with no key and no cost. A paid API is a choice of the learner. A lab that shows a paid API has a place for the key, and the learner gives the key. No course file contains a key. The labs do not store a key and do not show it. The voice pipeline is already local (MLX), so it does not change.
 
 Wave 2, release proof:
 6. Open: capstone gate. Run 4 (qwen3.5:9b) left `pay-water-40` and `card-in-message` as must-pass misses, and `max-payment` as a retrieval miss. Move each decision from the prompt into a code check. Done when two local models lose no must-pass case in three runs of 23 tasks. This is the release proof, because no paid run follows it. Mac 1 edits and tests; Mac 2 runs the eval matrix.
-7. Open: no paid API in the course (replaces the release run on Haiku, which is dropped).
-   - Today: 38 lab files import the Claude SDK (11 of them in w03) and 9 name the OpenAI key. 27 lesson records name a key variable, and 41 name a Claude model id. The setup lesson has a checkpoint for keys.
-   - List each lab file and each lesson step that needs a key. For each one, choose: run it on a local model, or show a recorded reply (as labs/evals/recorded does).
-   - First check: can the Claude SDK talk to Ollama through its Anthropic-style endpoint? If it can, the w03 labs keep their code and change only the address and the model name.
-   - The default model of every lab is a local model. The setup lesson and `make doctor` ask for no key.
-   - Done when the lab tests and the smoke run pass with no key set, and no lesson step tells the learner to pay.
+7. Open: local model first, paid API by choice (replaces the release run on Haiku, which is dropped).
+   - Today: `labs/llm.py` has the switch `LLM_PROVIDER` (default `ollama`), and 77 lab files use it. 38 lab files import the Claude SDK directly, and 9 name the OpenAI key. 27 lesson records name a key variable.
+   - Checked on Mac 1: the Claude SDK talks to Ollama 0.40.22 when `ANTHROPIC_BASE_URL` is `http://localhost:11434`. One call with a tool definition gave an answer in 4.3 s. A short stream test gave no text, so streaming is not proved yet.
+   - Each of the 38 files gets the same switch: the local model by default, and the paid API when the learner sets the provider and gives a key.
+   - A step that only a paid API can do (prompt cache, batch, provider citations) is an optional step. The lesson shows a recorded reply for the learner who has no key.
+   - The key: the lab reads it from the shell session, or asks for it with hidden input. The key stays in memory. No lab writes it to a file, a log or a trace, and no lab prints it. `labs/README.md` no longer tells the learner to copy `.env.example` for a key. `make doctor` gives no warning when no key is set.
+   - Done when the lab tests and the smoke run pass with no key set, and a test finds no key text in the repo, the logs and the traces. The paid path has a test with a fake server, so no test costs money.
    - Page text changes are a go-live. A changed spoken line goes into the media batch of item 19.
 8. Open: publish the result table for the local models (model, pass in all three runs, must-pass misses) and link it from w13d7. No cost column, because no run costs money.
-9. Open (owner): time the 29-lesson route with the PILOT.md sheet. Then replace the 200 wpm placeholder in timebudget.py and show the route on the home page.
+9. Open: lesson times by estimate. The owner does not time the route. Today the records say 35 to 45 minutes for almost every lesson, and timebudget.py reads at 200 wpm. Replace both with one model: read time at a study speed, minutes for each lab step and each task step, the check, and the video length. Compare the totals with the hours that similar courses publish. Each page shows a range. The PILOT.md sheet stays for a later check.
 10. Open: reader features with no media: a "clear or not clear" control per lesson (no cookie), progress export and import, a mark on a video that is older than its text, a result page from review.sh and the rubric.
+20. Open: the short route is a feature of the site. Today it is one link in the footer of the home page. It gets a link in the top bar, a section on the home page with its lessons and its hours, and a route mode in the lessons: the next button follows the route, and the page shows the place in the route ("lesson 7 of 29").
+21. Open: the home page and the About section do not say that the learner needs a Mac with Apple Silicon. They say what the labs need: a computer that can run a local model, with the memory and the disk space as numbers. This is true only after item 14, so item 14 moves into this wave.
+14. Open (moved from Wave 3): Linux path. A Dev Container with Ollama, the lab tests in it (Docker on Mac 1), and a fine-tune path that does not need MLX. The setup lesson has steps for Mac, Linux and Windows with WSL.
+22. Open: lessons to redo. A check of the 143 lesson records gave this result.
+   - The text needs no redo. No lesson has a contraction. In the middle lesson, 4% of the sentences have more than 25 words; in the worst lesson, 9%.
+   - Full redo, 4 lessons: w00s (Set up your Mac: 70 Mac mentions and a key checkpoint), w03d1 (Setup and first API call: 21 key mentions), w03d6 (Cost, latency, caching: the code runs only on Claude), w06d4 (Citations and grounding: the code uses a feature that only Claude has).
+   - Lab rework, 28 lessons: the lesson stays, and its code gets the switch of item 7.
+   - A redone lesson replaces the old one. Delete the old record, tour, narration, audio and video. Keep the lesson id, so links stay good.
+   - Write the new text with asd-ste100. Draw the figures with Origin, and use visual-explainer figures (flows, bars) where they explain a step.
+   - The new videos go into the media batch of item 19.
 
 Wave 3, structure (only when no go-live runs):
 11. Open: one build folder. `web/redo` and `redo/sample` hold the same 5,160 files (9.6 GB each).
 12. Open: Worker. Run it only for the paths that need it, and answer a Range request without a read of the full file.
 13. Open: short-life facts (model ids, prices, version numbers) in one data file with a source and a check date; pages and labs read it.
-14. Open: Linux path. A Dev Container with Ollama, the lab tests in it (Docker on Mac 1), and a fine-tune path that does not need MLX.
-15. Open: two more routes (retrieval, agents) on /route/, after item 9.
+15. Open: two more routes (retrieval, agents) on /route/, after item 20.
 16. Not now (owner): media out of git. Ask again only after item 11.
 
 Wave 4, six optional lessons (section Optional extras; each one has a lab with tests, a page, a tour and Listen; the video is "pending" first):
 17. Open, easiest first: two design cases in w14d9 (search over 10 million documents; a paper-to-code agent). Guardrail products and audit rules (a guard model against hand-written checks; GDPR erase with w08d10; HIPAA; SOC 2). Ingestion with events and queues into pgvector. A code-review agent started by a webhook, with tools from an OpenAPI file. Graph retrieval and graph memory in Postgres. A voice agent loop (speech in, tools, speech out) on w11d6. Every lab runs on local models: the guard model, the review agent, and the speech models of the voice loop.
 18. Open: two writer sessions on Mac 1, each in its own worktree and lab folder. The parent goes live from their LID@SHA.
-19. Open: one media batch on Mac 2 through remote.sh: the six new videos, the spoken lines that item 7 changes, and the two lint errors in the w06d10-events script.
+19. Open: one media batch on Mac 2 through remote.sh: the six new videos, the videos of the four redone lessons (item 22), the spoken lines that item 7 changes, and the two lint errors in the w06d10-events script.
 
-Not planned: a 13-section rewrite of every lesson, a no-code track, a certificate, invite-only access, a run on a paid API.
+Not planned: a 13-section rewrite of every lesson, a no-code track, a certificate, invite-only access, a release run on a paid API.
