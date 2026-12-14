@@ -401,7 +401,7 @@ SP = json.load(open(SITE / "sitepages.json"))
 def end_meta(lid):
     from urllib.parse import quote
     name = f"Lesson {NUM[lid]}: {ltitle(lid)}"
-    rep = SP["report"] + "&title=" + quote(name) + "&lesson=" + quote(f"{name} ({SP['site']}/redo/{lid}/)")
+    rep = SP["report"] + "&title=" + quote(name) + "&lesson=" + quote(f"{name} ({SP['site']}/lessons/{lid}/)")
     return (f'<p class="endcard__meta">Facts checked: {esc(SP["lessons_checked"].get(lid, SP["facts_checked"]))}'
             f' · <a href="{esc(rep)}" rel="noopener">Report a problem</a> · <a href="{esc(SP["ask"])}" rel="noopener">Ask a question</a></p>')
 LFOOT = ('<footer class="lfoot"><a href="/about/">About</a> · <a href="/corrections/">Corrections</a> · '

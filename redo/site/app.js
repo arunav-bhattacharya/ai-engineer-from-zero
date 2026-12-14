@@ -7,6 +7,11 @@
   // ?v=<version of that lesson's media>: a lesson voiced or rendered again gets new links, so no browser keeps old files
   var vq = function (base) { var v = (MEDIA.ver || {})[base || '']; return v ? '?v=' + v : ''; };
   var $ = function (id) { return document.getElementById(id); };
+  // A page that the browser builds ahead (prerender, for Next and Previous) waits to be shown before it plays the tour
+  // or counts as the last lesson opened.
+  // The video playlist page (/videos/, videospage.py) is a lesson page with META.page 'videos': the playlist fills its middle column.
+  var VPAGE = META.page === 'videos';
+  var whenShown = function (fn) { if (document.prerendering) document.addEventListener('prerenderingchange', fn, { once: true }); else fn(); };
   var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var store = {
     get: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -88,7 +93,7 @@
       return '<button class="' + (i < s ? 'is-done' : i === s ? 'is-now' : '') + '" data-s="' + i + '" aria-label="Step ' + (i + 1) + ': ' + esc(x.t) + '"' + (i === s ? ' aria-current="step"' : '') + '>' + (i === s ? '<i id="prog"></i>' : '') + '</button>';
     }).join('');
     $('back').disabled = s === 0; $('next').disabled = s === N - 1;
-    try { history.replaceState(null, '', '#' + L.id + '-' + s); } catch (e) {}
+    if (!VPAGE) try { history.replaceState(null, '', '#' + L.id + '-' + s); } catch (e) {}
   }
   function prog(f) { var p = $('prog'); if (p) p.style.width = Math.max(0, Math.min(100, 100 * f)) + '%'; }
   function icons() {
@@ -167,9 +172,9 @@
   $('canvas').style.aspectRatio = L.viewBox[2] + ' / ' + L.viewBox[3];
   $('legend').innerHTML = (L.legend || []).map(function (g) { return '<span><i class="ido-dot' + (g[2] ? ' ido-dot--sq' : '') + '" style="background:' + g[1] + '"></i>' + g[0] + '</span>'; }).join('');
   // Auto-play starts the first time the stage comes into view; silent play holds while the stage is off screen.
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+  if ('IntersectionObserver' in window) whenShown(function () { new IntersectionObserver(function (es) {
     es.forEach(function (en) { st.vis = en.isIntersecting; if (st.vis && !st.started && !reduceMo) play(); });
-  }, { threshold: 0.35 }).observe($('stage'));
+  }, { threshold: 0.35 }).observe($('stage')); });
   else st.vis = true;
   function redraw() { if (st.b >= 0) draw(st.s, st.b, st.playing); }
 
@@ -505,7 +510,8 @@
     var b = $('thList').querySelector('[data-i="' + thI + '"]'); if (!b) return;
     b.classList.add('is-now'); b.setAttribute('aria-current', 'true');
     var d = b.closest('details'); d.classList.add('has-now'); d.open = true;
-    b.scrollIntoView({ block: 'center' });
+    // scroll the list only, never the page under it
+    var L = $('thList'), lr = L.getBoundingClientRect(), br = b.getBoundingClientRect(); L.scrollTop += br.top - lr.top - (lr.height - br.height) / 2;
   }
   function avail(from, dir) { for (var i = from; i >= 0 && i < PL.length; i += dir) if (PL[i].has) return i; return -1; }
   function thPlay(i, t0, autoplay) {
@@ -530,7 +536,7 @@
       if (FS_OK) { thP.v.setAttribute('controlslist', 'nofullscreen'); thP.v.addEventListener('dblclick', function (e) { e.preventDefault(); fsToggle(); }); }
       nativeFs(thP.v, null);
     }
-    $('theater').hidden = false; document.body.style.overflow = 'hidden';
+    $('theater').hidden = false; if (!VPAGE) document.body.style.overflow = 'hidden';
     if (i != null) return thPlay(i, t0, autoplay);
     var saved = store.get('afz-pl', null), k = -1;
     if (saved) PL.forEach(function (it, j) { if (it.slug === saved.slug && it.has) k = j; });
@@ -540,10 +546,12 @@
   // quiet: leaving a lesson card's full screen; the focus goes back to the card, not to the header button
   function thClose(quiet) {
     if (fsOn()) fsLeave();
+    if (VPAGE) return;   // the playlist page has no closed state
     $('theater').hidden = true; document.body.style.overflow = ''; if (thP) thP.v.pause();
     if (quiet !== true) $('plBtn').focus();
   }
-  $('plBtn').onclick = function () { thOpen(); };
+  // The header's playlist button goes to the playlist page; on that page it goes back to the top
+  $('plBtn').onclick = function () { if (VPAGE) window.scrollTo({ top: 0, behavior: 'smooth' }); else location.href = '/videos/'; };
   $('thClose').onclick = thClose;
   $('theater').addEventListener('click', function (e) {
     if (e.target === $('theater')) return thClose();
@@ -553,6 +561,11 @@
   $('thPrev').onclick = $('fsPrev').onclick = function () { thPlay(avail(thI - 1, -1), 0, true); };
   $('thNext').onclick = $('fsNext').onclick = function () { thPlay(avail(thI + 1, 1), 0, true); };
   if (!PL.some(function (it) { return it.has; })) $('plBtn').hidden = true;
+  if (VPAGE) {   // the playlist moves into the middle column, open, as the page's content
+    var th = $('theater'), mn = document.querySelector('main.main');
+    th.removeAttribute('role'); th.removeAttribute('aria-modal'); th.removeAttribute('aria-label'); th.classList.add('is-page');
+    var slot = $('vpSlot'); if (slot) slot.parentNode.replaceChild(th, slot); else mn.insertBefore(th, mn.firstChild); $('plBtn').setAttribute('aria-current', 'page'); thOpen();
+  }
 
   /* ---------------- Full screen: the playlist player's box, with a title bar and the playlist over the video ----------------
      The page asks for full screen on the box (#thBox), not on the <video>: only then can the title bar and the playlist
@@ -832,7 +845,7 @@
   if (TR) {
     [].forEach.call(document.querySelectorAll('[data-done]'), function (b) { b.onclick = function () { TR.setLesson(META.id, !TR.lessonDone(META.id)); }; });
     TR.on(progressUI);   // also when another tab changes the marks
-    TR.visit(META.id);   // the landing page sends the learner back to the last lesson opened
+    if (!VPAGE) whenShown(function () { TR.visit(META.id); });   // the landing page sends the learner back to the last lesson opened
     progressUI();
     // the line and the bar in the chip move smoothly from now on; the first draw had no motion
     requestAnimationFrame(function () { requestAnimationFrame(function () { $('top').classList.add('cp-ready'); }); });
@@ -845,7 +858,7 @@
   // out of the address, so a reload or a copied link shows the lesson itself.
   try {
     var q = new URLSearchParams(location.search), op = q.get('open');
-    if (op === 'videos' && !$('plBtn').hidden) thOpen(); else if (op === 'audio' && !$('aplBtn').hidden) apOpen();
+    if (op === 'videos' && !$('plBtn').hidden) return location.replace('/videos/'); else if (op === 'audio' && !$('aplBtn').hidden) apOpen();
     if (op) { q.delete('open'); history.replaceState(history.state, '', location.pathname + (String(q) ? '?' + q : '') + location.hash); }
   } catch (e) {}
   // the checks (headcheck, labelcheck, bounds) draw every step and beat at rest: shot(s, b) pauses and draws that moment

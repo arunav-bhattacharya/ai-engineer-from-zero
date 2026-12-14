@@ -224,3 +224,16 @@ html[data-code="dark"] :is(.code, pre.cx) {
   --ij-muted: #9fa2a8; --ij-tab: #233558; --ij-tab-line: #2e4d89; --ij-builtin: #8888c6; --ij-self: #94558d; --ij-magic: #b200b2; --ij-bytes: #a5c261; --ij-del: #f75464;
 }
 html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
+
+/* Page to page: the browser cross-fades from one page to the next (Chrome, Edge, Safari 18.2+). The top bar and the two side
+   panels switch in one frame, so only the lesson column fades: out in 80 ms, in over 120 ms. Reduced motion: no fade. */
+@view-transition { navigation: auto; }
+#top { view-transition-name: afz-top; } #nav { view-transition-name: afz-nav; } #toc { view-transition-name: afz-toc; }
+::view-transition-group(afz-top), ::view-transition-group(afz-nav), ::view-transition-group(afz-toc),
+::view-transition-new(afz-top), ::view-transition-new(afz-nav), ::view-transition-new(afz-toc) { animation: none; }
+::view-transition-old(afz-top), ::view-transition-old(afz-nav), ::view-transition-old(afz-toc) { display: none; }
+::view-transition-old(root) { animation: afz-vt-out .08s ease-out both; }
+::view-transition-new(root) { animation: afz-vt-in .12s ease-in .04s both; }
+@keyframes afz-vt-out { to { opacity: 0; } }
+@keyframes afz-vt-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

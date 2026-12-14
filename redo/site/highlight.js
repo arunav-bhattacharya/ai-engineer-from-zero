@@ -5,7 +5,7 @@
    A highlight is stored as its text plus 40 characters on each side, not as positions, so it finds its place again
    after small edits to the lesson. One that no longer fits anywhere is kept, not shown. */
 (function () {
-  var theory = document.getElementById('theory'), LID = (location.pathname.match(/\/redo\/([a-z0-9]+)\//) || [])[1];
+  var theory = document.getElementById('theory'), LID = (location.pathname.match(/\/(?:lessons|redo)\/([a-z0-9]+)\//) || [])[1];
   if (!theory || !LID) return;
   var PART = /^(sec-\d+|picture)$/, SKIP = 'script,style,svg,video,audio,canvas,button,input,textarea,select,.eyebrow-row,.ido-eyebrow,.refs,.vid';
   var CTX = 40, items = [], lkey = 'afz-hl:' + LID;

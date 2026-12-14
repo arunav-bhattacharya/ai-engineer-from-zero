@@ -4,6 +4,8 @@
    Open: the search button (#srchBtn), "/" or Ctrl/Cmd+K. Each word of the query must start a word in the part.
    A result links to /redo/LID/?q=QUERY&at=ANCHOR#ANCHOR; on arrival this file opens a folded part, scrolls to it and marks the words. */
 (function () {
+  // the lessons answer at /lessons/ on the site; a local check server shows them at /redo/, the build's folder
+  var PFX = /^\/redo\//.test(location.pathname) ? '/redo/' : '/lessons/';
   var CSS = [
     '.srch-btn{width:36px;height:32px;display:grid;place-items:center;padding:0;border:1.2px solid var(--ink-2);border-radius:8px;background:var(--next-tile);box-shadow:var(--shadow-ghost);color:var(--ink);cursor:pointer}',
     '.srch-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
@@ -67,7 +69,7 @@
     if (idx) return Promise.resolve(idx);
     if (loading) return loading;
     var get = function (u) { return fetch(u, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); };
-    loading = get('/redo/search.json').then(function (rows) {
+    loading = get(PFX + 'search.json').then(function (rows) {
       rows.forEach(function (L, i) {
         L.o = i; L.n = norm(L.id + ' ' + (L.num ? 'lesson ' + L.num + ' ' : '') + L.t);
         L.p.forEach(function (p) { p.nh = norm(p.h); p.n = norm(p.h + ' ' + p.x); });
@@ -122,7 +124,7 @@
     if (!res.length) { list.innerHTML = '<div class="srch__empty">No lesson mentions <b>' + esc(q) + '</b>. Try fewer words, or the start of a word.</div>'; return; }
     var qs = '?q=' + encodeURIComponent(q.trim()), h = [];
     res.slice(0, MAX_LES).forEach(function (r) {
-      var L = r.L, base = '/redo/' + L.id + '/';
+      var L = r.L, base = PFX + L.id + '/';
       h.push('<a class="srch__les" role="option" href="' + base + '">' + (L.num ? '<code>' + esc(L.num) + '</code>' : '') + '<b>' + marked(L.t, ts) + '</b><small>' + esc(L.w) +
         (r.hits.length ? ' · ' + r.hits.length + (r.hits.length === 1 ? ' part' : ' parts') : '') + '</small></a>');
       r.hits.slice(0, MAX_HITS).forEach(function (x) {

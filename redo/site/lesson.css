@@ -490,3 +490,22 @@ a.lnav__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
 .vidcard__tx summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 .vidcard__txb { max-height: 22em; overflow: auto; margin-top: var(--s2); padding-right: 6px; }
 .vidcard__txb p { margin: 0 0 .7em; font-size: calc(13.6px * var(--text-scale)); line-height: 1.65; color: var(--ink-2); }
+
+/* The video playlist page (/videos/, videospage.py): the playlist is the middle column's content, open, with no backdrop.
+   The right column (On this page) has nothing to list here, so the player takes its width. */
+html[data-page="videos"] .layout { --tocw: 0px; column-gap: 28px; }
+html[data-page="videos"] .rail--toc, html[data-page="videos"] .main > :not(.theater):not(.vp-head):not(.lfoot) { display: none; }
+.vp-head { margin: 0 0 14px; }
+.vp-head h1 { margin: 0; }
+.vp-head p { margin: 4px 0 0; color: var(--muted); }
+.theater.is-page { position: static; inset: auto; z-index: auto; display: block; padding: 0; background: none; backdrop-filter: none; }
+.theater.is-page .theater__box:not(.is-fs) { width: 100%; max-height: none; height: calc(100vh - var(--hdr, 54px) - 150px); min-height: 420px; grid-template-rows: minmax(0, 1fr); box-shadow: none; }
+.theater.is-page .theater__box:not(.is-fs) .ido-pl { max-height: none; }
+.theater.is-page .theater__main { overflow: auto; scrollbar-width: thin; }
+.theater.is-page #thClose { display: none; }
+html[data-page="videos"] .main > .theater.is-page, html[data-page="videos"] .main > .vp-head { max-width: none; width: 100%; margin-inline: 0; }
+@media (max-width: 980px) {
+  html[data-page="videos"] .rail--nav { order: 2; }
+  .theater.is-page .theater__box:not(.is-fs) { height: auto; min-height: 0; }
+  .theater.is-page .theater__box:not(.is-fs) .ido-pl { max-height: 60vh; }
+}

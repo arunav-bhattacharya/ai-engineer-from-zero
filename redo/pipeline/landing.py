@@ -43,7 +43,7 @@ for lid in sorted(set(C["lessons"]) - set(_listed), key=lambda l: C["lessons"][l
 
 
 def href(lid):  # every lesson has a new page; one not built yet shows in the map without a link (see below)
-    return f"/redo/{lid}/"
+    return f"/lessons/{lid}/"
 
 
 def page_meta(lid):
@@ -218,7 +218,7 @@ RESUME_JS = r"""
   window.afzResume = function () {
     var last = window.afzTrack && afzTrack.last(), x = last && L[last.lid];
     if (x) { b.textContent = 'Continue: ' + x[0]; b.href = x[1]; b.classList.add('is-resume'); }
-    else { b.textContent = 'Start with section 1'; b.href = '/redo/w00s/'; b.classList.remove('is-resume'); }
+    else { b.textContent = 'Start with section 1'; b.href = '/lessons/w00s/'; b.classList.remove('is-resume'); }
   };
   window.afzResume();
 })();
@@ -261,7 +261,7 @@ PANEL_JS = r"""
     $('ppA').textContent = au + ' of ' + M.a.length; bar($('ppABar'), au, M.a.length); $('ppARow').hidden = !M.a.length;
     // the playlists live on the lesson pages: open them on the last lesson the learner opened, so that the first
     // button still continues there (a lesson page that is opened becomes the last lesson); with none, on section 1
-    var x = last && (window.AFZ_LESSONS || {})[last.lid], pg = x && /^\/redo\/[a-z0-9]+\/$/.test(x[1]) ? x[1] : '/redo/w00s/';
+    var x = last && (window.AFZ_LESSONS || {})[last.lid], pg = x && /^\/(?:lessons|redo)\/[a-z0-9]+\/$/.test(x[1]) ? x[1].replace(/^\/redo\//, '/lessons/') : '/lessons/w00s/';
     $('ppVRow').href = pg + '?open=videos'; $('ppARow').href = pg + '?open=audio';
     var A = panel.querySelector('.pp__a'); if (A) A.hidden = !(appx[1] > 0 || (here >= 0 && S[here].a));
     $('ppHere').textContent = here < 0 ? '' : 'You are here: ' + (S[here].a ? 'the Python appendix' : 'section ' + S[here].n + ', ' + S[here].t);
@@ -493,7 +493,7 @@ page = f"""<!doctype html>
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<script>(function(){{var h=location.hash.slice(1),i=h.split(/[^a-z0-9]/)[0];if(/^(w\\d{{2}}d\\d{{1,2}}|w00s?)$/.test(i)||{json.dumps(sorted(l for l in LIVE if l.startswith('pyd')))}.indexOf(i)>=0)location.replace('/redo/'+i+'/');
+<script>(function(){{var h=location.hash.slice(1),i=h.split(/[^a-z0-9]/)[0];if(/^(w\\d{{2}}d\\d{{1,2}}|w00s?)$/.test(i)||{json.dumps(sorted(l for l in LIVE if l.startswith('pyd')))}.indexOf(i)>=0)location.replace('/lessons/'+i+'/');
 }})();</script>
 <script>{ORIGIN_HEAD}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -537,7 +537,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
       <h1>AI Engineer, <mark>from zero</mark></h1>
       <p class="lead">You already build backends. This course teaches the AI part, one short lesson a day. You learn how models work, how to call them from code, how to give them your data, how to test them and how to ship them.</p>
       <div class="cta">
-        <a class="ido-btn ido-btn--pop" id="resume" href="/redo/w00s/">Start with section 1</a>
+        <a class="ido-btn ido-btn--pop" id="resume" href="/lessons/w00s/">Start with section 1</a>
         <a class="ido-btn ido-btn--ghost" href="#map">See the course map</a>
       </div>
 <script>{RESUME_JS}</script>
@@ -557,9 +557,9 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
         <div class="pp__bar pp__bar--big" role="progressbar" aria-label="Lessons done" aria-valuemin="0" aria-valuemax="{n_lessons}" aria-valuenow="0"><i id="ppBar"></i></div>
       </div>
       <div class="pp__more">
-        <a class="pp__row pp__go" id="ppVRow" href="/redo/w00s/?open=videos"><span class="pp__lbl">Videos <span class="pp__nw">watched{CHEV}</span></span> <span class="pp__val" id="ppV">0 of {len(VIDEO_SLUGS)}</span><span class="vh">, open the video playlist</span>
+        <a class="pp__row pp__go" id="ppVRow" href="/videos/"><span class="pp__lbl">Videos <span class="pp__nw">watched{CHEV}</span></span> <span class="pp__val" id="ppV">0 of {len(VIDEO_SLUGS)}</span><span class="vh">, open the video playlist</span>
           <div class="pp__bar" aria-hidden="true"><i id="ppVBar"></i></div></a>
-        <a class="pp__row pp__go" id="ppARow" href="/redo/w00s/?open=audio"><span class="pp__lbl">Audio lessons listened <span class="pp__nw">to{CHEV}</span></span> <span class="pp__val" id="ppA">0 of {len(AUDIO_LIDS)}</span><span class="vh">, open the audio playlist</span>
+        <a class="pp__row pp__go" id="ppARow" href="/lessons/w00s/?open=audio"><span class="pp__lbl">Audio lessons listened <span class="pp__nw">to{CHEV}</span></span> <span class="pp__val" id="ppA">0 of {len(AUDIO_LIDS)}</span><span class="vh">, open the audio playlist</span>
           <div class="pp__bar" aria-hidden="true"><i id="ppABar"></i></div></a>
       </div>
     </div>

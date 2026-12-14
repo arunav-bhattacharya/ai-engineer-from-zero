@@ -1,8 +1,8 @@
 // Course site worker. Every page is public, with no sign-in: the landing page (/, from web/home/) and every lesson page
-// under /redo/ (web/redo/LID/), with their media and the site search (web/redo/search.json). A learner's progress and
+// at /lessons/LID/ (files in web/redo/LID/), with their media and the site search (web/redo/search.json). A learner's progress and
 // highlights stay in their own browser (redo/site/track.js and highlight.js).
 // Old links still work: the retired course app (/app, /index.html, /#LID) and /home go to / (the landing page sends a
-// lesson id in the hash on to /redo/LID/), and the old sign-in page (/login?next=PATH) goes on to PATH.
+// lesson id in the hash on to /lessons/LID/), and the old sign-in page (/login?next=PATH) goes on to PATH.
 // The worker runs first for every request (wrangler.jsonc), so that it can answer Range requests for the media.
 // A missing address gets web/404.html with the status 404 (wrangler.jsonc not_found_handling "404-page"); the site pages
 // /about/ and /corrections/ are plain assets, built by redo/pipeline/sitepages.py.
@@ -25,12 +25,12 @@ async function ranged(request, res) {
 const asset = async (env, request) => ranged(request, await env.ASSETS.fetch(request));
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env) {   // request is reassigned below for /lessons/
     const url = new URL(request.url), path = url.pathname;
-    // the landing page lives in web/home/ and answers at /; its script sends old links such as /#w03d2 on to /redo/w03d2/
+    // the landing page lives in web/home/ and answers at /; its script sends old links such as /#w03d2 on to /lessons/w03d2/
     if (path === "/") return withCache(await env.ASSETS.fetch(new Request(url.origin + "/home/", request)), "no-cache");
     if (path === "/home" || path === "/home/" || path === "/home/index.html") return Response.redirect(url.origin + "/", 301);
-    // the retired course app: the browser keeps the hash over the redirect, so /app#w03d2 still reaches /redo/w03d2/
+    // the retired course app: the browser keeps the hash over the redirect, so /app#w03d2 still reaches /lessons/w03d2/
     if (path === "/app" || path === "/app/" || path === "/index.html") return Response.redirect(url.origin + "/", 301);
     // the sign-in is gone: an old link to it (a bookmark, or a page built before) goes on to the page it was for
     if (path === "/login" || path.startsWith("/login/")) {
@@ -40,6 +40,13 @@ export default {
     }
     // the account API (sign-in, progress, highlights) is gone too: a page built before falls back to this browser's copy
     if (path.startsWith("/api/")) return new Response(JSON.stringify({ error: "not found" }), { status: 404, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    // Lessons answer at /lessons/LID/. Their files stay in web/redo/ (the build's folder name, never shown). An old /redo/ link
+    // (a bookmark, a shared link, the search engines) moves to /lessons/ for good; the browser keeps the #step over the move.
+    if (path === "/redo" || path.startsWith("/redo/"))
+      return new Response(null, { status: 301, headers: { location: url.origin + "/lessons" + path.slice(5) + url.search, "cache-control": "public, max-age=86400" } });
+    if (path === "/lessons" || path === "/lessons/") return Response.redirect(url.origin + "/", 302);
+    if (/^\/lessons\/[a-z0-9]+$/.test(path)) return Response.redirect(url.origin + path + "/" + url.search, 301);
+    if (path.startsWith("/lessons/")) request = new Request(url.origin + "/redo/" + path.slice(9) + url.search, request);
     // pages and their small JSON files change at each go-live, so the browser asks again; the media keeps for a week
     // (a miss or a redirect is not kept: the file can come later)
     const out = await asset(env, request), media = (out.status === 200 || out.status === 206) && !/(\/|\.html|\.json)$/.test(path);

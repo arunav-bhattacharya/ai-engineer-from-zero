@@ -27,7 +27,7 @@ LIVE = {p.parent.name for p in (WEB / "redo").glob("*/index.html")}
 
 def lesson_link(lid):
     t = f"Lesson {NUM[lid]}: {CF['lessons'][lid]['title']}"
-    return f'<a href="/redo/{lid}/">{esc(t)}</a>' if lid in LIVE else esc(t)
+    return f'<a href="/lessons/{lid}/">{esc(t)}</a>' if lid in LIVE else esc(t)
 
 # The landing page's top bar pieces, read from landing.py so that the two stay the same.
 _src = (REPO / "redo/pipeline/landing.py").read_text()
@@ -218,7 +218,7 @@ notfound = f"""<span class="ido-eyebrow">Page not found</span>
 <p class="lead">The address <code id="nfPath"></code> is not a page on this site. The page may have moved, or the link may have a typing error.</p>
 <div class="cta">
   <a class="ido-btn ido-btn--pop" href="/">Open the course map</a>
-  <a class="ido-btn ido-btn--ghost" href="/redo/w00s/">Start with section 1</a>
+  <a class="ido-btn ido-btn--ghost" href="/lessons/w00s/">Start with section 1</a>
 </div>
 <p>To find a lesson by its words, use the search button at the top right.</p>
 <p>If a link on this site sent you here, <a id="nfReport" href="{D["report"]}">report the broken link</a>.</p>
