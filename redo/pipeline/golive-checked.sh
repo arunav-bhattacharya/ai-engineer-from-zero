@@ -35,8 +35,8 @@ else
     # a lesson that was not live at the last go-live is new, even when its files merged before that go-live
     if ! git cat-file -e "$LASTGL:web/redo/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/content/$L.json" "redo/content/$L.tour.json" "redo/content/$L.narration.json" "redo/site/scenes/$L.js" $(ls redo/content/videos/$L-*.json redo/videos/$L-* 2>/dev/null); then CHK+=("$L"); fi
   done
-  for L in w00 w00s w03d1 w07d1 w11d1 w14d7; do [[ " ${NEW[*]} " == *" $L "* && " ${CHK[*]} " != *" $L "* ]] && CHK+=("$L"); done
-  echo "== diagram checks: ${#CHK[@]} lessons (changed since ${LASTGL:0:8}, plus samples): ${CHK[*]}"
+  for L in w00 w00s w03d1 w07d1 w11d1 w14d7; do [[ " ${NEW[*]} " == *" $L "* && " ${CHK[*]:-} " != *" $L "* ]] && CHK+=("$L"); done
+  echo "== diagram checks: ${#CHK[@]} lessons (changed since ${LASTGL:0:8}, plus samples): ${CHK[*]:-}"
 fi
 
 [ ${#CHK[@]} -gt 0 ] || CHK=(w00)   # bash 3.2 and set -u: an empty array is an error, so keep one sample
