@@ -1,6 +1,6 @@
 # AI Engineer, from zero
 
-A course that takes a backend engineer to AI engineer: 126 lessons in 15 sections, plus a Python appendix (7 lessons) and optional extras (8 lessons).
+A course that takes a backend engineer to AI engineer: 126 lessons in 15 sections, plus a Python appendix (7 lessons) and optional extras (9 lessons).
 The core lessons list about 89 hours: about 26 hours of reading, 45 hours of practice and 18 hours of video.
 `python3 redo/pipeline/timebudget.py` computes these from the lesson data (the reading rate is a placeholder until a pilot measures it).
 The labs run on macOS 14 or newer on Apple Silicon. On Linux, only the locked setup and the first test are tested.
