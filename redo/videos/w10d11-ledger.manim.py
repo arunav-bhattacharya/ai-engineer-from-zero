@@ -209,8 +209,8 @@ class EvidenceLedger(Scene):
         s = "moral"; self.title(11, "The moral")
         q = T("``The Board reviews fee rules each year.'' Support for the 5% limit? No.", 28).to_edge(UP, buff=1.1)
         self.go(s, 0, FadeIn(q))
-        st = VGroup(*[node(x, c, w=w, size=24) for x, c, w in [("on the page", BLUE, 2.6), ("the current version", BLUE, 3.6), ("carries the claim", GREEN, 3.4)]]).arrange(RIGHT, buff=0.5).shift(UP * 0.3)
-        sa = [link(st[i], st[i + 1], buff=0.05) for i in range(2)]
+        st = VGroup(*[node(x, c, w=w, size=24) for x, c, w in [("on the page", BLUE, 2.6), ("the current version", BLUE, 3.6), ("carries the claim", GREEN, 3.4)]]).arrange(RIGHT, buff=0.9).shift(UP * 0.3)
+        sa = [Arrow(st[i].get_right(), st[i + 1].get_left(), buff=0.06, stroke_width=4, color=INK, tip_length=0.18, max_tip_length_to_length_ratio=0.5) for i in range(2)]
         self.go(s, 1, FadeIn(st[0]), rt=0.4)
         for i in range(2):
             self.at(s, 1, 0.8 + 0.9 * i, GrowArrow(sa[i]), FadeIn(st[i + 1]), rt=0.4)
