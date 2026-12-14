@@ -329,18 +329,23 @@ Wave 2, release proof:
    - Done when the lab tests and the smoke run pass with no key set, and a test finds no key text in the repo, the logs and the traces. The paid path has a test with a fake server, so no test costs money.
    - Page text changes are a go-live. A changed spoken line goes into the media batch of item 19.
 8. Open: publish the result table for the local models (model, pass in all three runs, must-pass misses) and link it from w13d7. No cost column, because no run costs money.
-9. Open: lesson times by estimate. The owner does not time the route. Today the records say 35 to 45 minutes for almost every lesson, and timebudget.py reads at 200 wpm. Replace both with one model: read time at a study speed, minutes for each lab step and each task step, the check, and the video length. Compare the totals with the hours that similar courses publish. Each page shows a range. The PILOT.md sheet stays for a later check.
+9. Open: lesson times by estimate. The owner does not time the route. Today the records say 35 to 45 minutes for almost every lesson, and timebudget.py reads at 200 wpm. Replace both with one model: read time at 130 words a minute (the owner agreed to this study speed), minutes for each lab step and each task step, the check, and the video length. Compare the totals with the hours that similar courses publish. Each page shows a range. The PILOT.md sheet stays for a later check.
 10. Open: reader features with no media: a "clear or not clear" control per lesson (no cookie), progress export and import, a mark on a video that is older than its text, a result page from review.sh and the rubric.
 20. Open: the short route is a feature of the site. Today it is one link in the footer of the home page. It gets a link in the top bar, a section on the home page with its lessons and its hours, and a route mode in the lessons: the next button follows the route, and the page shows the place in the route ("lesson 7 of 29").
-21. Open: the home page and the About section do not say that the learner needs a Mac with Apple Silicon. They say what the labs need: a computer that can run a local model, with the memory and the disk space as numbers. This is true only after item 14, so item 14 moves into this wave.
+21. Open: the home page and the About section do not say that the learner needs a Mac with Apple Silicon. They say what the labs need: a computer that can run a local model, with the memory and the disk space as measured numbers. Owner's choice: change the text now, and say that a Mac is the tested path. When item 14 is done, the text names Linux and Windows with WSL too. Item 14 is in this wave for that reason.
 14. Open (moved from Wave 3): Linux path. A Dev Container with Ollama, the lab tests in it (Docker on Mac 1), and a fine-tune path that does not need MLX. The setup lesson has steps for Mac, Linux and Windows with WSL.
 22. Open: lessons to redo. A check of the 143 lesson records gave this result.
-   - The text needs no redo. No lesson has a contraction. In the middle lesson, 4% of the sentences have more than 25 words; in the worst lesson, 9%.
-   - Full redo, 4 lessons: w00s (Set up your Mac: 70 Mac mentions and a key checkpoint), w03d1 (Setup and first API call: 21 key mentions), w03d6 (Cost, latency, caching: the code runs only on Claude), w06d4 (Citations and grounding: the code uses a feature that only Claude has).
-   - Lab rework, 28 lessons: the lesson stays, and its code gets the switch of item 7.
-   - A redone lesson replaces the old one. Delete the old record, tour, narration, audio and video. Keep the lesson id, so links stay good.
+   - The text style needs no redo. No lesson has a contraction. In the middle lesson, 4% of the sentences have more than 25 words; in the worst lesson, 9%.
+   - Owner's choice: a full redo of all 32 lessons that call a paid API in their code (about 128,000 words). w00s; w02d1, w02d2, w02d6; w03d1 to w03d7; w04d1, w04d3; w06d4, w06d8; w07d5; w08d1, w08d2, w08d3, w08d7, w08d8, w08d9; w09d5, w09d9; w10d6, w10d7, w10d8; w11d6; w12d5; w13d1, w13d2; w14d5.
+   - The four with the largest change: w00s (Set up your Mac: 70 Mac mentions and a key checkpoint), w03d1 (Setup and first API call: 21 key mentions), w03d6 (Cost, latency, caching: the code runs only on Claude), w06d4 (Citations and grounding: the code uses a feature that only Claude has).
+   - Order: w00s and w03d1 first, because each later lab uses their setup. Then week by week. Item 7 (the switch and the key rule) comes before the first redo.
+   - A redone lesson replaces the old one. Delete the old record, tour, narration, audio and video. Keep the lesson id, so links stay good. The page shows the video as "pending" until the media batch.
    - Write the new text with asd-ste100. Draw the figures with Origin, and use visual-explainer figures (flows, bars) where they explain a step.
-   - The new videos go into the media batch of item 19.
+   - The 32 new videos go into the media batch of item 19.
+23. Open: a flat figure for 13 lessons that have none. 20 lessons have no flat figure, but lessons of the same kind have one (w02d7 Review, every Build lesson, w14d9).
+   - Need one, because the text describes a path or a structure: the reviews w06d7, w09d7, w10d7, w11d7; the final project w12d1 to w12d6; the interview lessons w14d1, w14d2, w14d3. w10d7 and w12d5 get the figure in their redo (item 22).
+   - Need none, because the lesson is a list of drills or a checklist: pyd6, w12d7, w13d7, w14d4, w14d5, w14d6, w14d7.
+   - Each figure follows Origin and passes diagcheck. A figure changes the page only, not the video.
 
 Wave 3, structure (only when no go-live runs):
 11. Open: one build folder. `web/redo` and `redo/sample` hold the same 5,160 files (9.6 GB each).
@@ -352,6 +357,6 @@ Wave 3, structure (only when no go-live runs):
 Wave 4, six optional lessons (section Optional extras; each one has a lab with tests, a page, a tour and Listen; the video is "pending" first):
 17. Open, easiest first: two design cases in w14d9 (search over 10 million documents; a paper-to-code agent). Guardrail products and audit rules (a guard model against hand-written checks; GDPR erase with w08d10; HIPAA; SOC 2). Ingestion with events and queues into pgvector. A code-review agent started by a webhook, with tools from an OpenAPI file. Graph retrieval and graph memory in Postgres. A voice agent loop (speech in, tools, speech out) on w11d6. Every lab runs on local models: the guard model, the review agent, and the speech models of the voice loop.
 18. Open: two writer sessions on Mac 1, each in its own worktree and lab folder. The parent goes live from their LID@SHA.
-19. Open: one media batch on Mac 2 through remote.sh: the six new videos, the videos of the four redone lessons (item 22), the spoken lines that item 7 changes, and the two lint errors in the w06d10-events script.
+19. Open: one media batch on Mac 2 through remote.sh: the six new videos, the videos of the 32 redone lessons (item 22), the spoken lines that item 7 changes, and the two lint errors in the w06d10-events script.
 
 Not planned: a 13-section rewrite of every lesson, a no-code track, a certificate, invite-only access, a release run on a paid API.
