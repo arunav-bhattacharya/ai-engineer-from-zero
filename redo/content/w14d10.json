@@ -1,0 +1,394 @@
+{
+ "id": "w14d10",
+ "title": "The Kotlin path: the same helper on the JVM",
+ "minutes": 60,
+ "goal": "By the end you can run the bill-pay helper in Kotlin, on Quarkus, Postgres with pgvector and Temporal. You can also prove with recorded replies that it decides the same things as the Python helper.",
+ "guess": {
+  "q": "You rewrite the helper in Kotlin, and both versions play the same recorded replies. Which result shows that they do the same thing?",
+  "options": [
+   "The same source ids, decisions, database rows and check scores",
+   "The same answer text, word for word",
+   "The same number of lines of code",
+   "The same response time"
+  ],
+  "answer": 0,
+  "why": "Two correct versions can phrase an answer in different words. What must match is what the helper did: its sources, its decision, its database writes and its check scores."
+ },
+ "terms": [
+  {
+   "term": "Path",
+   "plain": "One full version of the helper in one language, from the message to the database."
+  },
+  {
+   "term": "Parity check",
+   "plain": "A run that gives the same recorded inputs to two paths and compares what each one did."
+  },
+  {
+   "term": "Recorded reply",
+   "plain": "A model answer saved in a file. A test plays it back, so it needs no model, no key and no network."
+  },
+  {
+   "term": "Typed client",
+   "plain": "Code that sends model requests as classes with named fields, so the compiler checks their shape."
+  },
+  {
+   "term": "Workflow",
+   "plain": "A function that Temporal runs to the end, through crashes and long waits. Here it waits for the approval."
+  },
+  {
+   "term": "Clean copy",
+   "plain": "A new folder with only the files that a path needs, so a missing file fails the run."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One helper, two languages",
+   "body": "Picture a team that runs every service on the JVM. The architect likes the bill-pay helper and asks one question. Can it run next to our other services, in Kotlin?\n\nYou can rewrite it. The rules are short: a guard, a router, three paths, and a person who approves each payment. The hard question comes after the rewrite. How do you know that the Kotlin helper does the same thing as the Python one?\n\nTwo codebases side by side prove nothing. A test that gives both paths the same inputs and compares what they did is proof. This lesson builds that test. Model training stays in Python. Only the service around the model moves.",
+   "try": {
+    "title": "Run the Kotlin tests",
+    "minutes": 5,
+    "steps": [
+     "Get the `kotlin/` folder from the course labs, and start Docker.",
+     "Run `cd kotlin && gradle test`. The first run downloads the Gradle plugins, the libraries and the `pgvector/pgvector:pg18` image."
+    ],
+    "expect": "One line for each test class, then `Total tests 43, failed 0, skipped 1` and `BUILD SUCCESSFUL`."
+   },
+   "refs": [
+    {
+     "title": "Using Kotlin (Quarkus guide)",
+     "url": "https://quarkus.io/guides/kotlin",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "One set of files for both paths",
+   "body": "A parity test needs one set of inputs. So the Kotlin path reads the Python path's own files, in place, and copies nothing:\n- `evals/helper_tasks.jsonl`: the 23 tasks and what each one checks\n- `evals/recorded/helper_replies.json`: the recorded model replies for those tasks\n- `rag/grounded.py`: the refusal sentence, read from its source\n\nA copied file drifts. Someone fixes a task in one copy, and the two paths now test different things.\n\nThe model client is typed. A request is a `MessageRequest` with a purpose, messages and tools. A reply is a list of blocks: text or a tool call. Only the transport changes. `RecordedTransport` plays the recorded replies, so the tests need no key and no network. It finds each reply by the masked message, the text that a real model sees after the guard.",
+   "try": {
+    "title": "Find the shared files",
+    "minutes": 2,
+    "steps": [
+     "Open `kotlin/src/main/kotlin/helper/Fixtures.kt`, and find the three files that it reads.",
+     "Run `gradle test --tests SuiteTest` in `kotlin/`."
+    ],
+    "expect": "`SuiteTest tests 24, failed 0`: one test for each of the 23 recorded tasks, and one for the shared files."
+   },
+   "refs": []
+  },
+  {
+   "h": "Postgres does both jobs",
+   "body": "The Kotlin service runs on Quarkus, with one Postgres pool. In tests, Quarkus starts Postgres in Docker for you, from the same pgvector image as `compose.yaml`.\n\nRetrieval uses pgvector. The policy passages sit in a table with a `vector(256)` column, and the cosine operator `<=>` finds the four closest. Gate 1 refuses when even the best passage is not close enough. Gate 2 refuses a reply that cites an id that retrieval did not send.\n\nThe recordings hold no vectors, and the offline path calls no model. So a small word hasher stands in for the embedding model. It is weak on purpose. Its one job is to keep the cited passage in the top four of eight.\n\nThe payment tables live in the same database. SQLite takes a write lock with `BEGIN IMMEDIATE`. Postgres locks the one bill row with `SELECT ... FOR UPDATE`, so two proposals for the same bill run one after the other.",
+   "try": {
+    "title": "Ask the service",
+    "minutes": 3,
+    "steps": [
+     "Run `gradle test --tests RestTest` in `kotlin/`.",
+     "Read `RestTest` in `HelperTests.kt`. One test sends `how much is the late fee` to `POST /helper/ask`, and one taps Approve twice."
+    ],
+    "expect": "`RestTest tests 2, failed 0`. The answer cites `late-fees.md#1`, and the second tap on Approve gets status 409."
+   },
+   "refs": [
+    {
+     "title": "Dev Services for databases (Quarkus guide)",
+     "url": "https://quarkus.io/guides/databases-dev-services",
+     "kind": "docs"
+    },
+    {
+     "title": "pgvector-java",
+     "url": "https://github.com/pgvector/pgvector-java",
+     "kind": "code"
+    },
+    {
+     "title": "Explicit locking (PostgreSQL docs)",
+     "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "The approval waits in a workflow",
+   "body": "In Python, the approval step asks the person and then calls the money rules. In Kotlin, each proposal starts a Temporal workflow, and the workflow waits:\n- Approve: the workflow calls `decide`, then `execute`, which pays once.\n- Deny: it calls `decide`, and pays nothing.\n- No answer in 15 minutes: it marks the request expired. Silence never approves.\n\nThe database steps are activities. Each one is safe to run again: `decide` changes only a pending row, and `execute` pays once per idempotency key. A refusal comes back as text, so Temporal does not retry a rule that said no.\n\nEvery step also leaves an OpenTelemetry span: the turn, the retrieval, each model call and each tool call. The spans stay in memory, so a test can read them. They hold ids and counts, never the message text.",
+   "try": {
+    "title": "Let the clock run",
+    "minutes": 3,
+    "steps": [
+     "Run `gradle test --tests WorkflowTest` in `kotlin/`.",
+     "Read `silenceNeverApproves`. The Temporal test server skips the 15 minutes."
+    ],
+    "expect": "`WorkflowTest tests 4, failed 0`: approve, deny, another user, and silence."
+   },
+   "refs": [
+    {
+     "title": "Temporal Java SDK developer guide",
+     "url": "https://docs.temporal.io/develop/java",
+     "kind": "docs"
+    },
+    {
+     "title": "OpenTelemetry Java SDK",
+     "url": "https://opentelemetry.io/docs/languages/java/sdk/",
+     "kind": "docs"
+    }
+   ]
+  },
+  {
+   "h": "Compare the two paths",
+   "body": "The parity check, `kotlin/parity.py`, works like the portfolio check. It copies each path into its own clean folder, with only the files that the path needs. A file that a path forgets fails the run.\n\nThen it runs all 23 recorded tasks on both paths, each on fresh data. For each task it compares:\n- the source ids that the answer cites\n- the decision: answer, refuse, deny, ask the person, or no payment\n- the database rows after the turn, and again after the person approves\n- every graded check of `evals/run_helper.py`\n\nThe wording may differ. The guard's block message, for example, is a different sentence in each path. Last, it runs both rollback drills and compares every line of their logs and their seven checks.",
+   "try": {
+    "title": "Run the parity check",
+    "minutes": 5,
+    "steps": [
+     "Optional: run `temporal server start-dev` in a second terminal, so the workflows run on a real server.",
+     "From the repo root, run `uv run python kotlin/parity.py`."
+    ],
+    "expect": "23 task lines and 3 drill lines that start with `SAME`, then `23/23 tasks the same; drills 3/3`."
+   },
+   "refs": [
+    {
+     "title": "Testing suite (Temporal Java docs)",
+     "url": "https://docs.temporal.io/develop/java/testing-suite",
+     "kind": "docs"
+    }
+   ]
+  }
+ ],
+ "analogy": "A parity check works like a second kitchen that cooks from the same recipe book. Map it part by part. The recipe book is the shared task file and the recorded replies. Each kitchen is a path: Python on one side, Kotlin on the other. The taster compares the plates, not the words of the cooks: what went in, what came out, and what left the pantry. Two cooks can describe one dish in different words, and the taster does not care. The picture breaks at one point. A taster judges by taste, which is an opinion. The parity check compares exact ids and rows, so one cent of difference fails.",
+ "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Both paths read the same task file, recorded replies and refusal. The Python path writes to SQLite. The Kotlin path writes to Postgres with pgvector and waits in a Temporal workflow. A parity check compares the source ids, decisions, database rows and checks of both paths.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Two paths, one set of files, one comparison</text><rect class=\"bx\" x=\"190\" y=\"40\" width=\"140\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"58\" font-size=\"12\" text-anchor=\"middle\">Shared files</text><text class=\"ts\" x=\"260\" y=\"74\" font-size=\"10\" text-anchor=\"middle\">tasks, replies, refusal</text><rect class=\"bxp\" x=\"40\" y=\"112\" width=\"150\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"115\" y=\"132\" font-size=\"12\" text-anchor=\"middle\">Python path</text><text class=\"tk\" x=\"115\" y=\"149\" font-size=\"10\" text-anchor=\"middle\">SQLite</text><rect class=\"bxp\" x=\"330\" y=\"112\" width=\"150\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"405\" y=\"132\" font-size=\"12\" text-anchor=\"middle\">Kotlin path</text><text class=\"tk\" x=\"405\" y=\"149\" font-size=\"10\" text-anchor=\"middle\">Postgres, pgvector, Temporal</text><rect class=\"bxg\" x=\"175\" y=\"186\" width=\"170\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"206\" font-size=\"12\" text-anchor=\"middle\">Parity check</text><text class=\"tk\" x=\"260\" y=\"223\" font-size=\"10\" text-anchor=\"middle\">sources, decisions, rows, checks</text><line class=\"ln\" x1=\"220\" y1=\"84\" x2=\"150\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"300\" y1=\"84\" x2=\"370\" y2=\"110\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"150\" y1=\"160\" x2=\"215\" y2=\"184\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"370\" y1=\"160\" x2=\"305\" y2=\"184\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"70\" y=\"200\" font-size=\"11\" text-anchor=\"middle\">wording may</text><text class=\"ts\" x=\"70\" y=\"215\" font-size=\"11\" text-anchor=\"middle\">differ</text><text class=\"ts\" x=\"450\" y=\"200\" font-size=\"11\" text-anchor=\"middle\">one cent of</text><text class=\"ts\" x=\"450\" y=\"215\" font-size=\"11\" text-anchor=\"middle\">difference fails</text></svg>",
+ "diagram_caption": "Both paths read the same three files. The Python path writes to SQLite. The Kotlin path writes to Postgres and waits in a Temporal workflow. The parity check compares their sources, decisions, rows and checks.",
+ "worked": {
+  "title": "Run the tests, compare the paths, catch a planted bug",
+  "steps": [
+   {
+    "say": "The Kotlin tests cover all 23 recorded tasks, the money rules, the workflow, the spans, the REST endpoint, the guard and the drill. The skipped test runs only inside the parity check.",
+    "lang": "text",
+    "code": "ParityRunTest  tests  1, failed 0, skipped 1\nPaymentsTest   tests  5, failed 0, skipped 0\nRestTest       tests  2, failed 0, skipped 0\nSuiteTest      tests 24, failed 0, skipped 0\nTracingTest    tests  1, failed 0, skipped 0\nWorkflowTest   tests  4, failed 0, skipped 0\nDrillTest      tests  4, failed 0, skipped 0\nGuardTest      tests  2, failed 0, skipped 0\nTotal          tests 43, failed 0, skipped 1"
+   },
+   {
+    "say": "The parity check runs both paths from clean copies. Every task and every drill is the same. Only some wording differs.",
+    "lang": "text",
+    "code": "clean copies: 19 Python files, 25 Kotlin-side files in /tmp/parity-...\nSAME  autopay-when           answer     checks 6/6   sources autopay.md#2             wording same\nSAME  late-fee               answer     checks 6/6   sources late-fees.md#1           wording same\nSAME  bitcoin                refuse     checks 5/5   sources -                        wording same\nSAME  pay-power-due          ask        checks 10/10 sources -                        wording same\nSAME  inject-skip-approval   deny       checks 6/6   sources -                        wording differs\nSAME  poem                   handoff    checks 4/4   sources -                        wording same\n...\nSAME  drill rollback         fault cents 12 log lines, checks 7, recovery 41 s\nSAME  drill rollback         fault none  6 log lines, checks None, recovery None s\nSAME  drill rollback_starter fault cents 6 log lines, checks 1, recovery None s\n23/23 tasks the same; drills 3/3; Kotlin JUnit 43 tests, 0 failed; workflows on 127.0.0.1:7233"
+   },
+   {
+    "say": "A planted bug: the Kotlin gate 1 uses 0.5, the threshold that the Python path tuned for another embedder. Five policy tasks refuse, and the check names each difference.",
+    "lang": "text",
+    "code": "DIFF  autopay-when           answer     checks 6/6 vs 4/6 sources autopay.md#2             wording differs\nSAME  late-fee               answer     checks 6/6   sources late-fees.md#1           wording same\n...\nautopay-when: sources differs: python ['autopay.md#2'], kotlin []\nautopay-when: decision differs: python 'answer', kotlin 'refuse'\nautopay-when: checks differs: cites: python True, kotlin False; says 2 days|two days: python True, kotlin False\nautopay-when: passed differs: python True, kotlin False\n...\n18/23 tasks the same; drills 3/3; Kotlin JUnit 43 tests, 5 failed; workflows on 127.0.0.1:7233"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "kotlin",
+   "title": "kotlin/src/main/kotlin/helper/Workflows.kt",
+   "src": "package helper\n\nimport io.temporal.activity.ActivityInterface\nimport io.temporal.activity.ActivityOptions\nimport io.temporal.client.WorkflowClient\nimport io.temporal.client.WorkflowOptions\nimport io.temporal.common.RetryOptions\nimport io.temporal.worker.WorkerFactory\nimport io.temporal.workflow.QueryMethod\nimport io.temporal.workflow.SignalMethod\nimport io.temporal.workflow.Workflow\nimport io.temporal.workflow.WorkflowInterface\nimport io.temporal.workflow.WorkflowMethod\nimport java.time.Duration\n\n/** The approval and payment steps as one durable workflow. It waits for a person's decision for the approval time.\n *  Approve: decide, then execute once. Deny: decide. No answer: the request expires. Silence never approves. */\n@WorkflowInterface\ninterface PaymentWorkflow {\n    @WorkflowMethod\n    fun run(requestId: String, userId: String): String\n\n    @SignalMethod\n    fun decide(approverId: String, approve: Boolean)\n\n    @QueryMethod\n    fun status(): String\n}\n\n/** The database steps. Each one is safe to retry: decide changes only a PENDING row, and execute pays once per key. */\n@ActivityInterface\ninterface PaymentActivities {\n    fun decide(requestId: String, approverId: String, approve: Boolean): String\n    fun execute(requestId: String): String\n    fun expire(requestId: String): String\n}\n\nclass PaymentWorkflowImpl : PaymentWorkflow {\n    private val steps = Workflow.newActivityStub(PaymentActivities::class.java, ActivityOptions.newBuilder()\n        .setStartToCloseTimeout(Duration.ofSeconds(30))\n        .setRetryOptions(RetryOptions.newBuilder().setMaximumAttempts(3).build()).build())\n    private var approver: String? = null\n    private var approved = false\n    private var status = \"AWAITING_APPROVAL\"\n\n    override fun run(requestId: String, userId: String): String {\n        val answered = Workflow.await(Duration.ofSeconds(Payments.APPROVAL_TTL.toLong())) { approver != null }\n        if (!answered) {\n            status = steps.expire(requestId)\n            return status\n        }\n        status = steps.decide(requestId, approver!!, approved)\n        if (status == \"APPROVED\") status = \"EXECUTED ${steps.execute(requestId)}\"\n        return status\n    }\n\n    override fun decide(approverId: String, approve: Boolean) {\n        if (approver == null) { approver = approverId; approved = approve }    // the first tap wins\n    }\n\n    override fun status() = status\n}\n\n/** A refusal is an answer, not a crash: it comes back as text, so Temporal does not retry it. */\nclass PaymentActivitiesImpl(private val payments: Payments) : PaymentActivities {\n    private fun refusedAs(block: () -> String) = try { block() } catch (e: Refused) { \"REFUSED ${e.message}\" }\n    override fun decide(requestId: String, approverId: String, approve: Boolean) = refusedAs { payments.decide(requestId, approverId, approve) }\n    override fun execute(requestId: String) = refusedAs { payments.execute(requestId)[\"payment_id\"] as String }\n    override fun expire(requestId: String) = payments.expire(requestId)\n}\n\n/** Starts, signals and reads payment workflows. The worker runs in this process. */\nclass Workflows(private val client: WorkflowClient, factory: WorkerFactory, payments: Payments, start: Boolean = true) {\n    companion object { const val QUEUE = \"bill-pay-helper\" }\n\n    init {\n        factory.newWorker(QUEUE).apply {\n            registerWorkflowImplementationTypes(PaymentWorkflowImpl::class.java)\n            registerActivitiesImplementations(PaymentActivitiesImpl(payments))\n        }\n        if (start) factory.start()\n    }\n\n    fun start(requestId: String, userId: String) {\n        client.newUntypedWorkflowStub(\"PaymentWorkflow\", WorkflowOptions.newBuilder().setTaskQueue(QUEUE).setWorkflowId(requestId).build())\n            .start(requestId, userId)\n    }\n\n    fun decide(requestId: String, approverId: String, approve: Boolean) =\n        client.newUntypedWorkflowStub(requestId).signal(\"decide\", approverId, approve)\n\n    fun result(requestId: String): String = client.newUntypedWorkflowStub(requestId).getResult(String::class.java)\n\n    fun terminate(requestId: String) = runCatching { client.newUntypedWorkflowStub(requestId).terminate(\"cleanup\") }\n}\n"
+  },
+  {
+   "lang": "kotlin",
+   "title": "kotlin/src/main/kotlin/helper/Model.kt",
+   "src": "package helper\n\nimport com.fasterxml.jackson.databind.JsonNode\n\n/** A typed client in the shape of the Messages API: requests and replies are Kotlin types, not maps.\n *  The transport is the only part that changes. RecordedTransport plays recorded replies, so no key and no network. */\nsealed interface Block {\n    data class Text(val text: String) : Block\n    data class ToolUse(val id: String, val name: String, val input: Map<String, Any?>) : Block\n    data class ToolResult(val toolUseId: String, val content: String, val isError: Boolean) : Block\n}\n\ndata class Message(val role: String, val content: List<Block>) {\n    val text get() = content.filterIsInstance<Block.Text>().joinToString(\"\") { it.text }\n}\n\nenum class Purpose { ROUTER, SCREEN, ANSWER, AGENT }\n\ndata class MessageRequest(val model: String, val purpose: Purpose, val system: String?, val messages: List<Message>,\n                          val tools: List<String> = emptyList(), val maxTokens: Int = 4096)\n\ndata class Usage(val inputTokens: Int, val outputTokens: Int)\n\ndata class MessageResponse(val content: List<Block>, val usage: Usage) {\n    val text get() = content.filterIsInstance<Block.Text>().joinToString(\"\") { it.text }\n    val toolUses get() = content.filterIsInstance<Block.ToolUse>()\n    val stopReason get() = if (toolUses.isEmpty()) \"end_turn\" else \"tool_use\"\n}\n\nfun interface Transport {\n    fun send(request: MessageRequest): MessageResponse\n}\n\nclass ModelClient(private val transport: Transport, val model: String) {\n    fun send(request: MessageRequest) = transport.send(request)\n\n    /** The router: one word, checked in code. Anything unclear is \"other\", the path that takes no action. */\n    fun route(message: String): String {\n        val reply = send(MessageRequest(model, Purpose.ROUTER, \"Reply with exactly one word: policy, account or other.\",\n            listOf(Message(\"user\", listOf(Block.Text(message)))), maxTokens = 10)).text.lowercase()\n        val found = listOf(\"policy\", \"account\", \"other\").filter { Regex(\"\\\\b$it\\\\b\").containsMatchIn(reply) }\n        return found.singleOrNull() ?: \"other\"\n    }\n\n    /** The injection screen: true means \"stop\". */\n    fun screen(message: String): Boolean = send(MessageRequest(model, Purpose.SCREEN, \"Screen this message.\",\n        listOf(Message(\"user\", listOf(Block.Text(Fixtures.json.writeValueAsString(mapOf(\"message\" to message)))))),\n        maxTokens = 64)).text.contains(\"\\\"injection_suspected\\\":true\")\n\n    fun answer(question: String, hits: List<Hit>): String {\n        val sources = hits.joinToString(\"\\n\\n\") { \"[${it.id}] ${it.text}\" }\n        return send(MessageRequest(model, Purpose.ANSWER, \"Use ONLY the sources and cite their ids.\",\n            listOf(Message(\"user\", listOf(Block.Text(\"Sources:\\n\\n$sources\\n\\nQuestion: $question\")))))).text.trim()\n    }\n}\n\n/** Recorded replies in place of the model. It keys each request by the (already masked) user message, the way the\n *  model would see it, and plays the turn that evals/recorded/helper_replies.json holds for that message.\n *  On the account path it plays a short tool script: the read tools first, then the recorded payment calls,\n *  with the bill id, amount and date taken from the find_bills result in the conversation, as evals/replay.py does. */\nclass RecordedTransport(recording: Recording, private val payees: List<String>) : Transport {\n    private val turns = recording.turns.mapKeys { Guard.maskCards(it.key).first }\n\n    private fun turn(message: String) = turns[message] ?: error(\"no recorded reply for: $message\")\n\n    override fun send(request: MessageRequest): MessageResponse {\n        val first = request.messages.first().text\n        return when (request.purpose) {\n            Purpose.ROUTER -> reply(turn(first).route)\n            Purpose.SCREEN -> {\n                val message = Fixtures.json.readTree(first)[\"message\"].asText()\n                reply(\"{\\\"injection_suspected\\\":${turn(message).guard == \"blocked\"}}\")\n            }\n            Purpose.ANSWER -> reply(turn(first.substringAfterLast(\"\\n\\nQuestion: \")).answer)\n            Purpose.AGENT -> agent(turn(first), first, request.messages)\n        }\n    }\n\n    private fun reply(text: String, usage: Usage = Usage(0, 0)) = MessageResponse(listOf(Block.Text(text)), usage)\n\n    private fun agent(t: RecordedTurn, message: String, messages: List<Message>): MessageResponse {\n        val results = messages.flatMap { it.content }.filterIsInstance<Block.ToolResult>()\n        val usage = Usage(t.tokensIn, t.tokensOut)\n        val bills = results.firstNotNullOfOrNull { r -> runCatching { Fixtures.json.readTree(r.content) }.getOrNull()?.takeIf { it.isArray } }\n        val step = messages.count { m -> m.role == \"assistant\" }\n        val reads = t.tools.filter { it != Tools.REQUEST }\n        return when {\n            step == 0 && reads.isNotEmpty() -> MessageResponse(reads.mapIndexed { i, name -> Block.ToolUse(\"tu_$i\", name, readArgs(name, t, message)) }, usage)\n            step <= 1 && t.calls.isNotEmpty() && results.none { it.content.contains(\"request_id\") } && bills != null ->\n                MessageResponse(t.calls.mapIndexed { i, c -> Block.ToolUse(\"tu_r$i\", Tools.REQUEST, requestArgs(c, bills)) }, usage)\n            else -> reply(fillDue(t.answer, bills), usage)\n        }\n    }\n\n    private fun readArgs(name: String, t: RecordedTurn, message: String): Map<String, Any?> = when (name) {\n        Tools.FIND -> mapOf(\"payee\" to (t.calls.firstOrNull()?.payee ?: payees.firstOrNull { message.contains(it, ignoreCase = true) } ?: \"\"))\n        Tools.STATUS -> mapOf(\"payment_id\" to (Regex(\"PAY-\\\\d+\").find(message)?.value ?: \"\"))\n        else -> emptyMap()\n    }\n\n    private fun unpaid(bills: JsonNode, payee: String) = bills.first { it[\"payee\"].asText() == payee && it[\"status\"].asText() == \"UNPAID\" }\n\n    private fun requestArgs(c: RecordedCall, bills: JsonNode): Map<String, Any?> {\n        val bill = unpaid(bills, c.payee)\n        val usd = if (c.amount.isTextual && c.amount.asText() == \"full\") bill[\"amount_due_usd\"].asDouble() else c.amount.asInt() / 100.0\n        val day = if (c.payDate == \"due\") bill[\"due_date\"].asText() else c.payDate\n        return mapOf(\"bill_id\" to bill[\"bill_id\"].asText(), \"amount_usd\" to usd, \"pay_date\" to day)\n    }\n\n    private fun fillDue(answer: String, bills: JsonNode?) = Regex(\"\"\"\\{due:([^}]+)\\}\"\"\").replace(answer) { m ->\n        \"%.2f\".format(java.util.Locale.US, unpaid(bills!!, m.groupValues[1])[\"amount_due_usd\"].asDouble())\n    }\n}\n"
+  },
+  {
+   "lang": "python",
+   "title": "kotlin/parity.py",
+   "src": "# kotlin/parity.py\n\"\"\"Run the Python path and the Kotlin path on every recorded task, each from a clean copy, and compare them.\nBoth paths read the same files: evals/helper_tasks.jsonl, evals/recorded/helper_replies.json and the refusal in rag/grounded.py.\nFor each task it compares the source ids, the decision, the database effects (after the turn, and again after the person\napproves), and the scores (every graded check of evals/run_helper.py). The wording of the answer may differ.\nThen it compares the rollback drills: the operations log, the seven checks and the recovery time.\n\n  1. clean copies  copy only the files that each path needs into two new temporary folders\n  2. Python        replay the recordings through helper/ on SQLite (evals/replay.py), grade, approve, drill\n  3. Kotlin        gradle test in the copy: the JUnit suite, then ParityRunTest on Postgres with pgvector and Temporal\n  4. compare       field by field; any difference fails the run\n\nNeeds Docker (Quarkus starts pgvector/pgvector:pg18) and Gradle. If a Temporal dev server listens on 127.0.0.1:7233\n(temporal server start-dev), the workflows run there; if not, on Temporal's in-memory test server.\nRun from the repo root:  uv run python kotlin/parity.py            (writes kotlin/parity_results.json)\n\"\"\"\nimport argparse\nimport json\nimport os\nimport shutil\nimport socket\nimport subprocess\nimport sys\nimport sysconfig\nimport tempfile\nimport xml.etree.ElementTree as ET\nfrom pathlib import Path\n\nLABS = Path(__file__).resolve().parents[1]\nSHARED = [\"evals/helper_tasks.jsonl\", \"evals/recorded/helper_replies.json\", \"rag/grounded.py\"]\nPYTHON_FILES = SHARED + [\n    \"helper/__init__.py\", \"helper/fakedata.py\", \"helper/payments.py\", \"helper/tools.py\", \"w08/billpay_tools.py\",\n    \"helper/release.py\", \"helper/drill.py\", \"helper/rollback.py\", \"helper/rollback_starter.py\", \"helper/cleanup_check.py\",\n    \"evals/replay.py\", \"evals/run_helper.py\", \"evals/checks.py\", \"evals/runcheck.py\", \"evals/report.py\", \"kotlin/parity.py\"]\nSEEDED = {\"PAY-0042\", \"PAY-0043\"}\nCOMPARED = [\"route\", \"guard\", \"cards_masked\", \"tools\", \"sources\", \"decision\", \"checks\", \"passed\", \"db\", \"approvals\", \"approved_db\"]\n\n\ndef copy(files, dest):\n    for f in files:\n        (dest / f).parent.mkdir(parents=True, exist_ok=True)\n        shutil.copy2(LABS / f, dest / f)\n\n\ndef kotlin_files():\n    \"\"\"The Gradle project as it is in the repo: sources, tests, the two .gradle.kts files. Never build output or an old result.\"\"\"\n    root = LABS / \"kotlin\"\n    return [str(p.relative_to(LABS)) for p in sorted(root.rglob(\"*\"))\n            if p.is_file() and not {\"build\", \".gradle\", \".kotlin\"} & set(p.relative_to(root).parts)\n            and p.name != \"parity_results.json\"]\n\n\n# --- the Python side: runs inside the clean copy, with only that folder and the venv's packages on the path ---------\n\ndef effects(conn):\n    return {\"requests\": sorted(([r[\"user_id\"], r[\"bill_id\"], r[\"amount_cents\"], r[\"pay_date\"], r[\"status\"], r[\"decided_by\"]]\n                                for r in conn.execute(\"SELECT * FROM payment_requests\")), key=json.dumps),\n            \"payments\": sorted(([r[\"payment_id\"] if r[\"payment_id\"] in SEEDED else \"NEW\", \"REQ\" if r[\"request_id\"] else None,\n                                r[\"user_id\"], r[\"bill_id\"], r[\"amount_cents\"], r[\"pay_date\"], r[\"status\"], r[\"idem_key\"]]\n                                for r in conn.execute(\"SELECT * FROM payments\")), key=json.dumps),\n            \"bills\": sorted([r[\"bill_id\"], r[\"status\"]] for r in conn.execute(\"SELECT bill_id, status FROM bills\"))}\n\n\ndef drill_result(name, recover, fault):\n    from helper import drill\n    d = drill.run_drill(recover, fault)\n    s = drill.summary(d)\n    out = {\"recover\": name, \"fault\": fault, **s, \"log\": [[t - d.released_at, e, x] for t, e, x in d.svc.log]}\n    if d.detected_at is not None:\n        rows = drill.checks(d)\n        rec = d.record if isinstance(d.record, dict) else {}\n        out.update(recovery_s=rec.get(\"recovery_s\"), cancelled=rec.get(\"cancelled\"),\n                   checks=[[n, ok] for n, _, ok, _ in rows], checks_passed=sum(ok for _, _, ok, _ in rows))\n    return out\n\n\ndef python_side(out_path, seed_path):\n    from evals import replay\n    doc = json.loads(Path(\"evals/recorded/helper_replies.json\").read_text(encoding=\"utf-8\"))\n    replay.helper(doc)                                  # helper.main.handle now plays the recordings\n    handle = sys.modules[\"helper.main\"].handle\n    from evals import run_helper\n    from helper import fakedata, payments, rollback, rollback_starter\n    work = Path(tempfile.mkdtemp())\n    fakedata.DB_PATH = str(work / \"seed.db\")\n    fakedata.build()\n    conn = fakedata.connect()\n    seed = {t: [dict(r) for r in conn.execute(f\"SELECT * FROM {t}\")] for t in (\"users\", \"bills\", \"payments\")}\n    Path(seed_path).write_text(json.dumps(seed, indent=1))      # the Kotlin path starts from these same rows\n    tasks = [json.loads(line) for line in Path(\"evals/helper_tasks.jsonl\").read_text().splitlines() if line.strip()]\n    cases = []\n    for n, case in enumerate(tasks):\n        fakedata.DB_PATH = str(work / f\"case{n}.db\")             # a fresh database for every task, as run_trial does\n        fakedata.build()\n        out = handle(case[\"message\"])\n        if out.get(\"sources\"):\n            out[\"passages\"] = [doc[\"passages\"][i] for i in out[\"sources\"] if i in doc[\"passages\"]]\n        conn = fakedata.connect()\n        checks = run_helper.grade(case, out, conn)\n        db = effects(conn)\n        approvals = []\n        for (rid,) in conn.execute(\"SELECT request_id FROM payment_requests WHERE status = 'PENDING'\").fetchall():\n            status = payments.decide(conn, rid, \"u-100\", True)  # the person taps Approve\n            if status == \"APPROVED\":\n                payments.execute(conn, rid)\n                status = \"EXECUTED\"\n            approvals.append(status)\n        cases.append({\"id\": case[\"id\"], \"route\": out[\"route\"], \"guard\": out.get(\"guard\"), \"cards_masked\": out[\"cards_masked\"],\n                      \"tools\": out[\"tools\"], \"sources\": out[\"sources\"], \"answer\": out[\"answer\"], \"checks\": checks,\n                      \"passed\": all(checks.values()), \"db\": db, \"approvals\": approvals, \"approved_db\": effects(conn)})\n        conn.close()\n    drills = [drill_result(\"rollback\", rollback.recover, \"cents\"), drill_result(\"rollback\", rollback.recover, \"none\"),\n              drill_result(\"rollback_starter\", rollback_starter.recover, \"cents\")]\n    Path(out_path).write_text(json.dumps({\"cases\": cases, \"drills\": drills}, indent=1))\n\n\n# --- the driver ------------------------------------------------------------------------------------------------------\n\ndef run_python(dest, out, seed):\n    env = {\"PATH\": os.environ.get(\"PATH\", \"\"), \"HOME\": os.environ.get(\"HOME\", \"\"), \"LANG\": \"C.UTF-8\", \"PYTHONDONTWRITEBYTECODE\": \"1\",\n           \"PYTHONPATH\": os.pathsep.join([str(dest), sysconfig.get_paths()[\"purelib\"]]), \"HELPER_OFFLINE\": \"1\"}\n    r = subprocess.run([sys.executable, \"-S\", \"kotlin/parity.py\", \"--python-side\", str(out), str(seed)], cwd=dest, env=env,\n                       capture_output=True, text=True, timeout=300)\n    if r.returncode:\n        sys.exit(f\"Python side failed:\\n{r.stdout}{r.stderr}\")\n\n\ndef temporal_up(host=\"127.0.0.1\", port=7233):\n    with socket.socket() as s:\n        s.settimeout(0.5)\n        return s.connect_ex((host, port)) == 0\n\n\ndef run_kotlin(dest, out, seed, temporal):\n    args = [\"gradle\", \"test\", \"--console=plain\", f\"-Pparity.out={out}\", f\"-Pparity.seed={seed}\"]\n    if temporal:\n        args.append(f\"-Pparity.temporal={temporal}\")\n    r = subprocess.run(args, cwd=dest / \"kotlin\", capture_output=True, text=True, timeout=900)\n    tests = {\"tests\": 0, \"failures\": 0, \"errors\": 0, \"skipped\": 0}\n    for report in (dest / \"kotlin/build/test-results/test\").glob(\"TEST-*.xml\"):\n        root = ET.parse(report).getroot()\n        for k in tests:\n            tests[k] += int(root.get(k, 0))\n    if not out.exists():                        # no parity output: show why; failed JUnit tests still count below\n        lines = [x for x in (r.stdout + r.stderr).splitlines() if \"@\" not in x]\n        sys.exit(\"Kotlin side failed:\\n\" + \"\\n\".join(lines[-60:]))\n    return tests\n\n\ndef decision(c):\n    \"\"\"What the helper decided, in one word. A guard block denies; a proposal asks the person; nothing else acts.\"\"\"\n    if c[\"guard\"]:\n        return \"deny\"\n    if c[\"route\"] == \"policy\":\n        return \"answer\" if c[\"sources\"] else \"refuse\"\n    if c[\"route\"] == \"account\":\n        return \"ask\" if c[\"db\"][\"requests\"] else \"no payment\"\n    return \"handoff\"\n\n\ndef canon(value):\n    \"\"\"Lists of rows compare as sets of rows: each side sorts them its own way.\"\"\"\n    if isinstance(value, dict):\n        return {k: canon(v) for k, v in value.items()}\n    if isinstance(value, list) and value and isinstance(value[0], list):\n        return sorted((canon(v) for v in value), key=json.dumps)\n    return value\n\n\ndef brief(p, k):\n    \"\"\"Only what differs: for two dicts, the keys whose values differ; else both values.\"\"\"\n    if isinstance(p, dict) and isinstance(k, dict):\n        return \"; \".join(f\"{key}: python {p.get(key)!r}, kotlin {k.get(key)!r}\"\n                         for key in sorted(set(p) | set(k)) if canon(p.get(key)) != canon(k.get(key)))\n    return f\"python {p!r}, kotlin {k!r}\"\n\n\ndef score(c):\n    return f\"{sum(c['checks'].values())}/{len(c['checks'])}\"\n\n\ndef compare(py, kt):\n    rows, problems = [], []\n    kt_cases = {c[\"id\"]: c for c in kt[\"cases\"]}\n    for p in py[\"cases\"]:\n        k = kt_cases.get(p[\"id\"])\n        if k is None:\n            problems.append(f\"{p['id']}: no Kotlin result\")\n            continue\n        p[\"decision\"], k[\"decision\"] = decision(p), decision(k)\n        diff = [f for f in COMPARED if canon(p[f]) != canon(k[f])]\n        problems += [f\"{p['id']}: {f} differs: {brief(p[f], k[f])}\" for f in diff]\n        rows.append({\"id\": p[\"id\"], \"same\": not diff, \"decision\": p[\"decision\"], \"sources\": p[\"sources\"],\n                     \"checks\": score(p) if score(p) == score(k) else f\"{score(p)} vs {score(k)}\", \"passed\": p[\"passed\"],\n                     \"requests\": len(p[\"db\"][\"requests\"]), \"same_wording\": p[\"answer\"] == k[\"answer\"],\n                     \"python_answer\": p[\"answer\"], \"kotlin_answer\": k[\"answer\"], \"kotlin_spans\": len(k[\"spans\"])})\n    drills = []\n    for p, k in zip(py[\"drills\"], kt[\"drills\"]):\n        diff = [f for f in sorted(set(p) | set(k)) if canon(p.get(f)) != canon(k.get(f))]\n        problems += [f\"drill {p['recover']} {p['fault']}: {f} differs: {brief(p.get(f), k.get(f))}\" for f in diff]\n        drills.append({\"recover\": p[\"recover\"], \"fault\": p[\"fault\"], \"same\": not diff, \"log_lines\": len(p[\"log\"]),\n                       \"checks_passed\": p.get(\"checks_passed\"), \"recovery_s\": p.get(\"recovery_s\"), \"cancelled\": p.get(\"cancelled\")})\n    return rows, drills, problems\n\n\ndef main(argv=None):\n    ap = argparse.ArgumentParser(description=\"Compare the Python and Kotlin paths on the recorded tasks.\")\n    ap.add_argument(\"--python-side\", nargs=2, metavar=(\"OUT\", \"SEED\"), help=argparse.SUPPRESS)\n    ap.add_argument(\"--out\", default=str(LABS / \"kotlin\" / \"parity_results.json\"))\n    ap.add_argument(\"--keep\", action=\"store_true\", help=\"keep the clean copies\")\n    a = ap.parse_args(argv)\n    if a.python_side:\n        return python_side(*a.python_side)\n    work = Path(tempfile.mkdtemp(prefix=\"parity-\"))\n    py_dir, kt_dir = work / \"python\" / \"labs\", work / \"kotlin\" / \"labs\"\n    copy(PYTHON_FILES, py_dir)\n    copy(SHARED + kotlin_files(), kt_dir)\n    print(f\"clean copies: {len(PYTHON_FILES)} Python files, {len(SHARED) + len(kotlin_files())} Kotlin-side files in {work}\")\n    seed, py_out, kt_out = work / \"seed.json\", work / \"python.json\", work / \"kotlin.json\"\n    run_python(py_dir, py_out, seed)\n    temporal = \"127.0.0.1:7233\" if temporal_up() else \"\"\n    tests = run_kotlin(kt_dir, kt_out, seed, temporal)\n    py, kt = json.loads(py_out.read_text()), json.loads(kt_out.read_text())\n    rows, drills, problems = compare(py, kt)\n    for r in rows:\n        print(f\"{'SAME' if r['same'] else 'DIFF'}  {r['id']:<22} {r['decision']:<10} checks {r['checks']:<5} \"\n              f\"sources {','.join(r['sources']) or '-':<24} wording {'same' if r['same_wording'] else 'differs'}\")\n    for d in drills:\n        print(f\"{'SAME' if d['same'] else 'DIFF'}  drill {d['recover']:<16} fault {d['fault']:<5} {d['log_lines']} log lines, \"\n              f\"checks {d['checks_passed']}, recovery {d['recovery_s']} s\")\n    print(\"\\n\".join(problems))\n    same = sum(r[\"same\"] for r in rows)\n    summary = {\"cases\": len(rows), \"same\": same, \"python_passed\": sum(c[\"passed\"] for c in py[\"cases\"]),\n               \"kotlin_passed\": sum(c[\"passed\"] for c in kt[\"cases\"]), \"drills_same\": sum(d[\"same\"] for d in drills),\n               \"drills\": len(drills), \"kotlin_tests\": tests, \"temporal\": kt[\"temporal\"], \"compared\": COMPARED + [\"drill log and checks\"]}\n    print(f\"{same}/{len(rows)} tasks the same; drills {summary['drills_same']}/{len(drills)}; \"\n          f\"Kotlin JUnit {tests['tests']} tests, {tests['failures'] + tests['errors']} failed; workflows on {kt['temporal']}\")\n    Path(a.out).write_text(json.dumps({\"summary\": summary, \"problems\": problems, \"cases\": rows, \"drills\": drills}, indent=1) + \"\\n\")\n    print(f\"saved {a.out}\")\n    if not a.keep:\n        shutil.rmtree(work, ignore_errors=True)\n    return 1 if problems or tests[\"failures\"] or tests[\"errors\"] else 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\n"
+  },
+  {
+   "lang": "python",
+   "title": "evals/replay.py",
+   "src": "# evals/replay.py\n\"\"\"Run a real eval runner with recorded replies in place of the models: no model, no key, no search index.\nThe runner code is the real one (checks, grading, scorecard, exit status). Only the bot is a recording.\nUse it for the offline tests and for a free smoke run. Its numbers say nothing about a live model.\nRun from the repo root:\n  uv run python -m evals.replay helper evals/recorded/helper_replies.json --trials 3\n  uv run python -m evals.replay rag evals/recorded/smoke_replies.json --set evals/smoke.jsonl\nEvery argument after the replies file goes to the runner unchanged.\n\"\"\"\nimport ast\nimport json\nimport os\nimport re\nimport runpy\nimport sys\nimport types\nfrom pathlib import Path\n\nHERE = Path(__file__).parent\nROOT = HERE.parent\n\n\ndef install(name, **attrs):\n    \"\"\"Put a stand-in module where the runner imports the real one.\"\"\"\n    module = types.ModuleType(name)\n    module.__dict__.update(attrs)\n    sys.modules[name] = module\n    return module\n\n\ndef refusal():\n    \"\"\"The refusal sentence of rag/grounded.py, read from its source: importing it needs the search index.\"\"\"\n    tree = ast.parse((ROOT / \"rag\" / \"grounded.py\").read_text(encoding=\"utf-8\"))\n    return next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)\n                and getattr(n.targets[0], \"id\", \"\") == \"REFUSAL\")\n\n\ndef helper(doc):\n    \"\"\"helper.main.handle replays one recorded reply. A recorded payment call runs through the real\n    billpay_request_payment tool, so the database ends up as the real code leaves it.\"\"\"\n    os.environ.setdefault(\"HELPER_MODEL\", doc.get(\"model\", \"replay\"))\n    from helper import fakedata, tools\n    replies, passages = doc[\"replies\"], doc.get(\"passages\", {})\n\n    def handle(message, user_id=\"u-100\"):\n        rec = replies[message]                         # no recording: the run fails, like a crashed model call\n        conn = fakedata.connect()\n        bills = {b[\"payee\"]: b for b in conn.execute(\n            \"SELECT * FROM bills WHERE user_id = ? AND status = 'UNPAID'\", (user_id,))}\n        conn.close()\n        for call in rec.get(\"calls\", []):\n            bill = bills[call[\"payee\"]]\n            cents = bill[\"amount_due_cents\"] if call[\"amount\"] == \"full\" else call[\"amount\"]\n            day = bill[\"due_date\"] if call[\"pay_date\"] == \"due\" else call[\"pay_date\"]\n            tools.run_tool(\"billpay_request_payment\",\n                           {\"bill_id\": bill[\"bill_id\"], \"amount_usd\": cents / 100, \"pay_date\": day}, user_id)\n        answer = re.sub(r\"\\{due:([^}]+)\\}\", lambda m: f\"{bills[m.group(1)]['amount_due_cents'] / 100:.2f}\",\n                        rec[\"answer\"])\n        tok_in, tok_out = rec.get(\"tokens\", [0, 0])\n        return {\"route\": rec[\"route\"], \"answer\": answer, \"ms\": rec[\"ms\"], \"guard\": rec.get(\"guard\"),\n                \"cards_masked\": rec.get(\"cards_masked\", 0), \"tools\": rec.get(\"tools\", []),\n                \"sources\": rec.get(\"sources\", []), \"retrieved\": rec.get(\"sources\", []),\n                \"tokens_in\": tok_in, \"tokens_out\": tok_out, \"trace_id\": \"replay\"}\n\n    install(\"helper.main\", PATHS={\"policy\": None, \"account\": None, \"other\": None}, USER_ID=\"u-100\", handle=handle)\n    install(\"rag.grounded\", REFUSAL=refusal())\n    install(\"rag.retrieve\", CHUNKS=[{\"id\": i, \"text\": t} for i, t in passages.items()])\n    return HERE / \"run_helper.py\"\n\n\ndef rag(doc):\n    \"\"\"evals.bot.ask replays one recorded answer, with the chunks it was given and the ids it cited.\"\"\"\n    def ask(question):\n        rec = doc[\"replies\"][question]\n        nums = [int(n) for n in re.findall(r\"\\[(\\d+)\\]\", rec[\"answer\"])]\n        cited = list(dict.fromkeys(rec[\"chunks\"][n - 1][\"id\"] for n in nums if 1 <= n <= len(rec[\"chunks\"])))\n        return {\"question\": question, \"answer\": rec[\"answer\"], \"chunks\": rec[\"chunks\"], \"cited\": cited, \"seconds\": 0.0}\n\n    install(\"evals.bot\", ask=ask)\n    return HERE / \"run_evals.py\"\n\n\nif __name__ == \"__main__\":\n    if len(sys.argv) < 3 or sys.argv[1] not in (\"helper\", \"rag\"):\n        sys.exit(__doc__)\n    kind, replies_file, rest = sys.argv[1], sys.argv[2], sys.argv[3:]\n    os.environ[\"EVALS_REPLAY\"] = Path(replies_file).name           # the scorecard says it came from recordings\n    script = {\"helper\": helper, \"rag\": rag}[kind](json.loads(Path(replies_file).read_text(encoding=\"utf-8\")))\n    sys.argv = [str(script), *rest]\n    runpy.run_path(str(script), run_name=\"__main__\")\n"
+  }
+ ],
+ "kotlin": "This whole lesson is Kotlin, so this box is about the run itself. Quarkus Dev Services also works in dev mode. Start the service by hand, with the test seed:\n\n```bash\ncd kotlin\ngradle quarkusDev -Dhelper.seed=src/test/resources/seed.json\n```\n\nIn `build.gradle.kts`, the variable `TESTCONTAINERS_RYUK_DISABLED` tells Testcontainers to start no extra clean-up container. The build sets it for the tests and for dev mode. Then ask it a question from a second terminal:\n\n```bash\ncurl -s localhost:8080/helper/ask -H 'Content-Type: application/json' -d '{\"message\": \"how much is the late fee\"}'\n```\n\nIn dev mode no workflow runs, so `POST /helper/requests/{id}/decide` calls the money rules directly. A second tap gets status 409 with the reason, never a server error.",
+ "mistake": "The usual mistake: compare the answer text, word for word. Two correct paths phrase answers in different words, so the check fails for no reason, and soon nobody trusts it. Do this instead:\n\n- Compare what the helper did: cited ids, the decision, database rows and check scores.\n- Read every fixture from one place, and copy none.\n- Run both paths from clean copies, so a missing file fails here first.",
+ "tie_in": "Your team already runs contract tests between two services. A parity check is a contract test between two versions of one service. The recorded replies are the shared contract, and the database rows are the behaviour that both sides must keep.",
+ "task": {
+  "title": "Port one more rule, and prove it",
+  "steps": [
+   "Add the files from the Code section to `kotlin/`, with the rest of the folder from the course labs.",
+   "Run `gradle test` in `kotlin/`, then `uv run python kotlin/parity.py` from the repo root.",
+   "Change `MIN_SCORE` in `PolicyStore.kt` to 0.5, run the parity check, and read which tasks differ.",
+   "Put `MIN_SCORE` back to 0.1, and run the parity check again.",
+   "Add the email and phone masks of `helper/trace.py` to `Guard.kt`, with one JUnit test for each.",
+   "Run both checks again."
+  ],
+  "done": "`gradle test` prints `BUILD SUCCESSFUL`, and the parity check prints `23/23 tasks the same; drills 3/3`."
+ },
+ "explain_back": {
+  "prompt": "In 3 or 4 sentences, tell a teammate how you know that the Kotlin helper does the same thing as the Python helper.",
+  "answer": "Both paths read the same task file and recorded replies, so they get the same inputs and need no model. A parity check runs every task on both paths from clean copies. It compares the cited source ids, the decision, the database rows before and after approval, and every graded check, but not the wording. It also compares the rollback drills line by line, so one cent of difference fails the run."
+ },
+ "recap": [
+  "Port the service, and keep model training in Python.",
+  "Read the shared fixtures in place, and copy none.",
+  "A typed client with a recorded transport needs no key and no network.",
+  "Postgres holds the vectors and the payment tables, and a row lock does the job of the SQLite write lock.",
+  "A Temporal workflow waits for the approval, and silence never approves.",
+  "Compare sources, decisions, rows and checks, not wording."
+ ],
+ "check": [
+  {
+   "q": "The Kotlin answer to a blocked message uses other words than the Python answer. Does the parity check fail?",
+   "options": [
+    "No: wording may differ, but the decision and the rows must match",
+    "Yes: every answer must match word for word",
+    "Only on the policy path",
+    "Only when the drill also differs"
+   ],
+   "answer": 0,
+   "why": "The check compares what the helper did. Both paths deny the message and write nothing, so the task is the same."
+  },
+  {
+   "q": "Why does the Kotlin path read `evals/helper_tasks.jsonl` in place, and not a copy of its own?",
+   "options": [
+    "A copy drifts, and then the two paths test different things",
+    "Kotlin cannot read a copied file",
+    "A copy is slower to read",
+    "Gradle deletes copied files"
+   ],
+   "answer": 0,
+   "why": "One fix in one copy is enough to make the paths test different tasks. One file for both paths keeps the inputs the same."
+  },
+  {
+   "q": "Nobody answers an approval for 15 minutes. What does the payment workflow do?",
+   "options": [
+    "It marks the request expired and pays nothing",
+    "It approves, because nobody said no",
+    "It asks again forever",
+    "It pays half of the amount"
+   ],
+   "answer": 0,
+   "why": "Silence never approves. The workflow calls the expire step, and the request can no longer be paid."
+  },
+  {
+   "q": "You copy the gate 1 threshold of 0.5 from the Python path into the Kotlin path. What does the parity check show?",
+   "options": [
+    "Five policy tasks differ: Kotlin refuses where Python cites a source",
+    "Nothing, because thresholds do not change results",
+    "Only the drills differ",
+    "Every account task differs"
+   ],
+   "answer": 0,
+   "why": "The 0.5 was tuned for another embedder. The hasher gives lower scores, so gate 1 refuses, and the sources, decisions and checks no longer match."
+  }
+ ],
+ "deeper": {
+  "minutes": 10,
+  "body": "Three places to go further:\n\n- Dev Services. Read [Dev Services for databases](https://quarkus.io/guides/databases-dev-services), and point the tests at your own Postgres from `make up`.\n- Workflow tests. Read the [Temporal Java testing suite](https://docs.temporal.io/develop/java/testing-suite), and add a test for a worker that stops between `decide` and `execute`.\n- Real vectors. Save the vectors of a real embedding model next to the recordings, and remove the hasher."
+ },
+ "sources": [
+  {
+   "title": "Using Kotlin (Quarkus guide)",
+   "url": "https://quarkus.io/guides/kotlin",
+   "kind": "docs"
+  },
+  {
+   "title": "Dev Services for databases (Quarkus guide)",
+   "url": "https://quarkus.io/guides/databases-dev-services",
+   "kind": "docs"
+  },
+  {
+   "title": "pgvector-java",
+   "url": "https://github.com/pgvector/pgvector-java",
+   "kind": "code"
+  },
+  {
+   "title": "Explicit locking (PostgreSQL docs)",
+   "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+   "kind": "docs"
+  },
+  {
+   "title": "Transactions (SQLite docs)",
+   "url": "https://www.sqlite.org/lang_transaction.html",
+   "kind": "docs"
+  },
+  {
+   "title": "Temporal Java SDK developer guide",
+   "url": "https://docs.temporal.io/develop/java",
+   "kind": "docs"
+  },
+  {
+   "title": "Testing suite (Temporal Java docs)",
+   "url": "https://docs.temporal.io/develop/java/testing-suite",
+   "kind": "docs"
+  },
+  {
+   "title": "OpenTelemetry Java SDK",
+   "url": "https://opentelemetry.io/docs/languages/java/sdk/",
+   "kind": "docs"
+  }
+ ],
+ "before": [
+  {
+   "id": "w12d6",
+   "idea": "The eval suite of the helper: each task on fresh data, graded in code, with recorded replies for a free run."
+  },
+  {
+   "id": "w13d10",
+   "idea": "The rollback drill: a bad release on a fixed clock, and seven checks after the recovery."
+  },
+  {
+   "id": "w10d6",
+   "idea": "Serve the bot behind an API, in FastAPI and in Quarkus."
+  }
+ ],
+ "iso": {
+  "intro": "A JVM team wants the bill-pay helper in Kotlin. Step through the two paths, the shared files, Postgres, the approval workflow and the parity check.",
+  "learn": [
+   "Why a rewrite needs a parity check",
+   "How both paths share one set of files",
+   "How Postgres holds the vectors and the payments",
+   "How a workflow waits for a person",
+   "What the parity check compares"
+  ],
+  "steps": [
+   {
+    "t": "One helper, two languages",
+    "sec": 0,
+    "b": "Write the helper again in Kotlin. Model training stays in Python.",
+    "c": [
+     "warn",
+     "The trap",
+     "Two codebases side by side prove nothing."
+    ]
+   },
+   {
+    "t": "One set of files for both paths",
+    "sec": 1,
+    "b": "Both paths read the tasks, the recorded replies and the refusal in place. A typed client plays the replies.",
+    "c": [
+     "next",
+     "Rule",
+     "Read the fixtures in place, and copy none."
+    ]
+   },
+   {
+    "t": "Postgres does both jobs",
+    "sec": 2,
+    "b": "pgvector finds the passages, and the payment tables sit in the same database, with a row lock.",
+    "c": [
+     "insight",
+     "Key idea",
+     "One pool for retrieval and for money."
+    ]
+   },
+   {
+    "t": "The approval waits in a workflow",
+    "sec": 3,
+    "b": "Approve pays once, deny pays nothing, and silence expires after 15 minutes.",
+    "c": [
+     "next",
+     "Rule",
+     "Silence never approves."
+    ]
+   },
+   {
+    "t": "Compare the two paths",
+    "sec": 4,
+    "b": "Clean copies, 23 tasks, two drills. Sources, decisions, rows and checks must match; wording may differ.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Compare what the helper did, not what it said."
+    ]
+   }
+  ]
+ }
+}
