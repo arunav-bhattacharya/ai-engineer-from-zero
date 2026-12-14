@@ -197,6 +197,22 @@ class RestTest {
         assertEquals("policy", turn["route"].asText())
         assertEquals("late-fees.md#1", turn["sources"][0].asText())
     }
+
+    @Test
+    fun aSecondApprovalIsAConflict() {
+        svc.use(null)
+        svc.reset(TEST_SEED)
+        val id = svc.helper().handle("Pay my City Power bill in full on its due date").requests.single()
+        val url = URI.create(ask.toString().replace("/helper/ask", "/helper/requests/$id/decide"))
+        fun tap() = HttpClient.newHttpClient().send(HttpRequest.newBuilder(url).header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString("""{"approverId": "u-100", "approve": true}""")).build(), HttpResponse.BodyHandlers.ofString())
+        val first = tap()
+        assertEquals(200, first.statusCode())
+        assertTrue(first.body().contains("APPROVED PAY-"), first.body())
+        val second = tap()
+        assertEquals(409, second.statusCode())
+        assertTrue(second.body().contains("no pending request"), second.body())
+    }
 }
 
 /** The free guardrails. */

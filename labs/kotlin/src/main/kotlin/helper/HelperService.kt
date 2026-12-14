@@ -11,6 +11,8 @@ import jakarta.ws.rs.PathParam
 import jakarta.ws.rs.Produces
 import jakarta.ws.rs.core.MediaType
 import org.eclipse.microprofile.config.inject.ConfigProperty
+import org.jboss.resteasy.reactive.RestResponse
+import org.jboss.resteasy.reactive.server.ServerExceptionMapper
 import java.util.Optional
 
 /** The Quarkus service: one Postgres pool (pgvector inside) shared by retrieval, the payment tables and the workflow steps. */
@@ -71,4 +73,8 @@ class HelperResource(private val svc: HelperService) {
         val paid = if (status == "APPROVED") " " + svc.payments.execute(id)["payment_id"] else ""
         return mapOf("request_id" to id, "status" to status + paid)
     }
+
+    /** A rule that says no is an answer for the app, not a server error: 409 with the reason. */
+    @ServerExceptionMapper
+    fun refused(e: Refused): RestResponse<Map<String, String>> = RestResponse.status(RestResponse.Status.CONFLICT, mapOf("error" to (e.message ?: "refused")))
 }

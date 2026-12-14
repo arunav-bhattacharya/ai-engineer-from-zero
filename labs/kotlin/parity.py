@@ -140,7 +140,7 @@ def run_kotlin(dest, out, seed, temporal):
         root = ET.parse(report).getroot()
         for k in tests:
             tests[k] += int(root.get(k, 0))
-    if r.returncode or not out.exists():
+    if not out.exists():                        # no parity output: show why; failed JUnit tests still count below
         lines = [x for x in (r.stdout + r.stderr).splitlines() if "@" not in x]
         sys.exit("Kotlin side failed:\n" + "\n".join(lines[-60:]))
     return tests
@@ -166,6 +166,18 @@ def canon(value):
     return value
 
 
+def brief(p, k):
+    """Only what differs: for two dicts, the keys whose values differ; else both values."""
+    if isinstance(p, dict) and isinstance(k, dict):
+        return "; ".join(f"{key}: python {p.get(key)!r}, kotlin {k.get(key)!r}"
+                         for key in sorted(set(p) | set(k)) if canon(p.get(key)) != canon(k.get(key)))
+    return f"python {p!r}, kotlin {k!r}"
+
+
+def score(c):
+    return f"{sum(c['checks'].values())}/{len(c['checks'])}"
+
+
 def compare(py, kt):
     rows, problems = [], []
     kt_cases = {c["id"]: c for c in kt["cases"]}
@@ -176,15 +188,15 @@ def compare(py, kt):
             continue
         p["decision"], k["decision"] = decision(p), decision(k)
         diff = [f for f in COMPARED if canon(p[f]) != canon(k[f])]
-        problems += [f"{p['id']}: {f} differs: python {p[f]!r}, kotlin {k[f]!r}" for f in diff]
+        problems += [f"{p['id']}: {f} differs: {brief(p[f], k[f])}" for f in diff]
         rows.append({"id": p["id"], "same": not diff, "decision": p["decision"], "sources": p["sources"],
-                     "checks": f"{sum(p['checks'].values())}/{len(p['checks'])}", "passed": p["passed"],
+                     "checks": score(p) if score(p) == score(k) else f"{score(p)} vs {score(k)}", "passed": p["passed"],
                      "requests": len(p["db"]["requests"]), "same_wording": p["answer"] == k["answer"],
                      "python_answer": p["answer"], "kotlin_answer": k["answer"], "kotlin_spans": len(k["spans"])})
     drills = []
     for p, k in zip(py["drills"], kt["drills"]):
         diff = [f for f in sorted(set(p) | set(k)) if canon(p.get(f)) != canon(k.get(f))]
-        problems += [f"drill {p['recover']} {p['fault']}: {f} differs: python {p.get(f)!r}, kotlin {k.get(f)!r}" for f in diff]
+        problems += [f"drill {p['recover']} {p['fault']}: {f} differs: {brief(p.get(f), k.get(f))}" for f in diff]
         drills.append({"recover": p["recover"], "fault": p["fault"], "same": not diff, "log_lines": len(p["log"]),
                        "checks_passed": p.get("checks_passed"), "recovery_s": p.get("recovery_s"), "cancelled": p.get("cancelled")})
     return rows, drills, problems

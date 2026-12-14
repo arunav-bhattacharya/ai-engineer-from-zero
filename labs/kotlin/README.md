@@ -29,7 +29,15 @@ mvn -q test
 ```
 
 The tests: all 23 recorded tasks with the graded checks, the money rules, the workflow (approve, deny, another user,
-silence) on Temporal's in-memory test server, spans, the REST endpoint, the guard and the drill.
+silence) on Temporal's in-memory test server, spans, the REST endpoint, the guard and the drill: 43 tests, one of them
+skipped (`ParityRunTest` runs only inside the parity check).
+
+To run the service by hand (Dev Services starts the database; no workflow runs, so decide calls the rules directly):
+
+```bash
+TESTCONTAINERS_RYUK_DISABLED=true mvn quarkus:dev -Dhelper.seed=src/test/resources/seed.json
+curl -s localhost:8080/helper/ask -H 'Content-Type: application/json' -d '{"message": "how much is the late fee"}'
+```
 
 Then compare both paths, each from a clean copy (start `temporal server start-dev` first to use the real dev server):
 
@@ -41,7 +49,7 @@ uv run python kotlin/parity.py
 ## Results
 
 ```
-23/23 tasks the same; drills 3/3; Kotlin JUnit 42 tests, 0 failed; workflows on 127.0.0.1:7233
+23/23 tasks the same; drills 3/3; Kotlin JUnit 43 tests, 0 failed; workflows on 127.0.0.1:7233
 ```
 
 For every task, parity compares the source ids, the decision, the database effects after the turn and after the person
