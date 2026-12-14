@@ -27,9 +27,12 @@
 
   // Side rails fold to a slim tab; the lesson takes the freed width. The choice is remembered.
   var lay = $('layout'), folds = store.get('afz-folds', null) || { nav: false, toc: window.innerWidth < 1240 };
+  var NARROW = window.matchMedia('(max-width: 980px)');
   function applyFolds() { lay.classList.toggle('nav-folded', !!folds.nav); lay.classList.toggle('toc-folded', !!folds.toc); }
   lay.addEventListener('click', function (e) {
     var f = e.target.closest('[data-fold],[data-unfold]'); if (!f) return;
+    // a phone or narrow window: the course list is one row that opens and shuts in place; the wide fold is not touched
+    if (f.dataset.unfold === 'nav' && NARROW.matches) { var o = lay.classList.toggle('nav-open'); f.setAttribute('aria-expanded', o); return; }
     var k = f.dataset.fold || f.dataset.unfold; folds[k] = !!f.dataset.fold; store.set('afz-folds', folds); applyFolds();
   });
   applyFolds();

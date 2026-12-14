@@ -410,7 +410,8 @@
     P.open = function (item, t0, autoplay) { P.item = item; P.refresh(t0 || 0, !!autoplay); };
     return P;
   }
-  var players = [].map.call(document.querySelectorAll('.vidcard .vid[data-topic]'), function (box) {
+  // the videos page keeps the first lesson's own players hidden: they load nothing there
+  var players = VPAGE ? [] : [].map.call(document.querySelectorAll('.vidcard .vid[data-topic]'), function (box) {
     var slug = box.dataset.topic, P = Player(box);
     P.item = { slug: slug, base: '', cues: (MEDIA.cues || {})[slug], sent: (MEDIA.sent || {})[slug], vlen: (MEDIA.vlen || {})[slug], styles: (MEDIA.styles || {})[slug], score: !!(MEDIA.score || {})[slug] };
     return P;

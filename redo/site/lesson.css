@@ -48,6 +48,8 @@ a.brand { color: inherit; text-decoration: none; }
 .ido-fold:hover { color: var(--ink); background: var(--card-2); }
 .rail__tab { display: none; width: 100%; padding: 14px 0; border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 .rail__tab span { writing-mode: vertical-rl; display: inline-block; }
+.rail__more { display: none; font-style: normal; }
+@media (max-width: 980px) { .rail__more { display: inline; } }
 .rail__tab:hover { color: var(--ink); }
 .nav-folded .rail--nav .rail__body, .toc-folded .rail--toc .rail__body { display: none; }
 .nav-folded .rail--nav .rail__tab, .toc-folded .rail--toc .rail__tab { display: block; }
@@ -436,8 +438,18 @@ ul.prose { padding-left: 1.3em; margin: 0; }
 @media (max-width: 980px) {
   .layout, .layout.nav-folded { grid-template-columns: minmax(0, 1fr); gap: var(--s5); padding: var(--s5) 20px var(--s7); }
   .rail { position: static; max-height: none; }
-  .rail--nav { padding-bottom: var(--s3); border-bottom: 1px solid var(--hair); }
-  .rail--nav .rail__body { max-height: 280px; }
+  /* The course list is one row, "Course contents" with a chevron, that opens the list in place; the head inside the
+     list keeps Expand all and Collapse all, and the wide-screen Hide button goes */
+  .rail--nav { border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+  .rail--nav .rail__tab, .nav-folded .rail--nav .rail__tab { display: flex; align-items: center; justify-content: space-between; padding: 12px 2px; text-align: left; }
+  .rail--nav .rail__tab span { writing-mode: horizontal-tb; }
+  .rail--nav .rail__tab::after { content: ""; width: 7px; height: 7px; margin-right: 6px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+  .nav-open .rail--nav .rail__tab::after { transform: translateY(2px) rotate(-135deg); }
+  #layout .rail--nav .rail__body { display: none; }
+  #layout.nav-open .rail--nav .rail__body { display: block; max-height: 60vh; padding-bottom: var(--s3); }
+  .rail--nav [data-fold="nav"], .rail--nav .rail__title b { display: none; }
+  .rail--nav .rail__head { margin-bottom: 6px; }
+  #layout { padding: 12px 20px 56px; row-gap: 28px; }
   .rail--toc { display: none; }
   .theater__box { grid-template-columns: minmax(0, 1fr); }
   .ido-pl { max-height: 42vh; }
@@ -445,6 +457,8 @@ ul.prose { padding-left: 1.3em; margin: 0; }
   .ido-stage__top { flex-direction: column; }
 }
 @media (max-width: 600px) {
+  .head__top { flex-wrap: wrap; row-gap: 6px; }
+  .head__top .crumb { flex: 1 1 100%; }
   .ido-chip { min-width: 0; flex: 1 1 40%; padding: 5px 9px 6px 11px; }
   .ido-chip__value { white-space: normal; font-size: 12.5px; }
   .ido-stage__canvas { margin: 2px 0; }

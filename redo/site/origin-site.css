@@ -237,3 +237,8 @@ html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
 @keyframes afz-vt-out { to { opacity: 0; } }
 @keyframes afz-vt-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* Playlist lists (videos and audio): the section row stays at the top of the list while it scrolls. Origin's --card-2 is
+   a see-through tint, so the row gets the paper under its tint; rows scrolling beneath no longer show through it */
+.ido-pl__week > summary { background: linear-gradient(var(--card-2), var(--card-2)), var(--paper); }
+.ido-pl__week > summary:hover { background: linear-gradient(var(--card), var(--card)), var(--paper); }

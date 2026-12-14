@@ -51,6 +51,8 @@ j0 = s.index("window.LESSON_MEDIA = ", i1) + len("window.LESSON_MEDIA = "); medi
 meta["page"] = "videos"; meta["title"] = "Video playlist"   # app.js sets the tab title from it
 for k in ("playlist", "aplaylist"):
     for it in media.get(k, []): it["base"] = rebase(it["base"])
+for v in (media.get("listen") or {}).get("voices", {}).values():   # the hidden Listen bar of the first lesson
+    if v.get("src") and not v["src"].startswith("/"): v["src"] = rebase("") + v["src"]
 if isinstance(media.get("ver"), dict):
     media["ver"] = {rebase(b): v for b, v in media["ver"].items()}
 s = (s[:i0] + json.dumps(meta, ensure_ascii=False) + s[i1:j0]
