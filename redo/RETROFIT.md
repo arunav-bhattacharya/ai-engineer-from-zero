@@ -359,4 +359,17 @@ Wave 4, six optional lessons (section Optional extras; each one has a lab with t
 18. Open: two writer sessions on Mac 1, each in its own worktree and lab folder. The parent goes live from their LID@SHA.
 19. Open: one media batch on Mac 2 through remote.sh: the six new videos, the videos of the 32 redone lessons (item 22), the spoken lines that item 7 changes, and the two lint errors in the w06d10-events script.
 
+Proposals from the coverage check (the owner has not approved them; do not build them yet):
+Another session compared the course with the document "Applied AI - Pre-reads" (six sessions of pre-reads and exercises), topic by topic. It did not read the linked articles. A search of the lesson records confirms the counts: no lesson names a dead-letter queue, backpressure, SQS, DynamoDB or Graphify; 3 lessons name a webhook; 1 names OpenAPI; 1 names Kafka; 1 names MinHash (w11d9). The course is for a backend engineer, so a plain primer on Kafka, S3 or Redis repeats known material. The gap is the place where these tools meet AI work.
+- P1. Three of the proposed lessons are already in item 17. The check adds detail to them:
+   - Ingestion with events and queues: upload event, queue, worker, embed; retries, a dead-letter queue, idempotent upserts, MinHash dedup at ingest (the code of w11d9). The lab runs on a Postgres queue. A table maps each part to S3, SQS, Lambda and Kafka.
+   - Code-review agent on a webhook: check the signature, acknowledge fast, handle a second delivery of the same event, start a Temporal workflow, run `git diff` through subprocess, read the hunks and the `@@` headers.
+   - Graph memory in Postgres: entities and links, a question that needs two hops. The Airbnb knowledge graph is the case, and Graphify is the example of a code graph.
+- P2. One open choice: tools from an OpenAPI file (with modules loaded by name through importlib). Item 17 has this inside the code-review lesson. The check proposes its own lesson in week 8, which makes seven optional lessons.
+- P3. Four text changes with no new lesson:
+   - w08d6 Memory: a short comparison of Postgres, Redis and DynamoDB as stores.
+   - w14d2 and w14d3: name Kafka, SQS and S3 in the two system designs. Do this with their new figures (item 23).
+   - pyd6: drills for subprocess and importlib.
+   - More practice like the exercises of the document: a summary of a file, the nested schema of a travel plan, the weather tool, the Temporal order workflow where the first payment fails. Each one runs on a local model. w03d4, w08d1 and w09d5 are in the redo of item 22, so the practice goes into their redo.
+
 Not planned: a 13-section rewrite of every lesson, a no-code track, a certificate, invite-only access, a release run on a paid API.
