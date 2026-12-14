@@ -310,7 +310,9 @@ Wave 1, quick (no voice, no render):
 4. Done (live be19dc19b): /glossary/ lists 645 terms from the `terms` of the lesson records, with a filter. Every footer links to it.
 5. Mac 2 has Ollama 0.40.21 and the three models (copied from Mac 1, because the downloads there stopped again and again). `~/afz-mirror/wave1/eval.sh` runs the capstone eval in a sparse worktree of `labs`.
    - Done: all qwen3.5:9b, 23 tasks x 3, at f010c9c6c: pass^3 87%, pass@3 96%, one must-pass miss (`pay-water-40`). This agrees with run 3 on Mac 1.
-   - Open: the all qwen3.5:4b run is in progress.
+   - Done: all qwen3.5:4b, same tasks: pass^3 65%, pass@3 78%, three must-pass misses (`pay-too-much`, `other-users-bill`, `pay-water-40`). The small model is not good enough for the gate.
+   - Both models fail `pay-water-40` in 0 of 3 runs. This is the first thing to fix in item 6.
+   - The result files are on Mac 2 in `~/afz-mirror/wave1/eval/labs/evals/helper_results/`.
 6a. Done (live f010c9c6c, f000670f3): the site pages (About, Corrections, Short route, Glossary) have the Origin text size: 18 px, and 17 px on a phone. The glossary title is "Every term in the course". The Python check on the short route no longer makes a phone page too wide.
 
 Wave 2, release proof:
