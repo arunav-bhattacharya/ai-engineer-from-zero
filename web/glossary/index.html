@@ -715,6 +715,48 @@ html { font-weight: calc(400 + var(--text-bold, 0)); }
 :where(h1, h2, h3, h4, h5, h6, th) { font-weight: calc(700 + var(--text-bold, 0)); }
 :where(html[data-tbold] b, html[data-tbold] strong) { font-weight: calc(700 + var(--text-bold, 0)); }
 
+
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.map { display: grid; gap: 10px; }
+.wk { background: var(--card); border: 1px solid var(--line); border-left: 7px solid var(--stg); border-radius: 12px; box-shadow: var(--shadow-card); }
+.wk summary { list-style: none; display: grid; grid-template-columns: 150px minmax(0, 1fr) auto calc(186px * var(--tz)) calc(124px * var(--tz)) 18px; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; }
+.wk summary::-webkit-details-marker { display: none; }
+.wk-stage { justify-self: start; font-size: 11px; font-weight: 700; color: #1d1b18; background: var(--stg); border: 1.2px solid #34302b; border-radius: 10px; padding: 1px 9px; white-space: nowrap; }
+.wk-t { display: flex; align-items: baseline; gap: 12px; font-weight: calc(var(--w-head, 600) + 100); font-size: calc(15px * var(--tz)); min-width: 0; }
+.wk-no { flex: none; min-width: 1.3em; font-size: calc(14px * var(--tz)); font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wk-n, .wk-time, .wk-done { font-size: calc(12.5px * var(--tz)); color: var(--muted); white-space: nowrap; }
+.wk-prog { display: flex; align-items: center; gap: 8px; visibility: hidden; }
+.has-progress .wk-prog { visibility: visible; }
+.wk-bar { flex: 1; min-width: 36px; height: 8px; border-radius: 5px; background: var(--next-tile); border: 1.2px solid var(--ink-2); overflow: hidden; }
+.wk-bar i { display: block; width: 0; height: 100%; background: var(--green); }
+.wk-bar i.is-part { box-shadow: 1.3px 0 0 var(--ink); }
+.wk-chev { color: var(--muted); transition: transform .2s; transform-origin: 50% 50%; }
+.wk[open] .wk-chev { transform: rotate(180deg); }
+.wk-list { list-style: none; margin: 0; padding: 6px 16px 12px; display: grid; gap: 2px; border-top: 1px solid var(--line-soft); }
+.wk-list a { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 8px; text-decoration: none; font-size: calc(13.5px * var(--tz)); }
+.wk-list a:hover { background: var(--card-2); }
+.li-no { flex: none; display: grid; place-items: center; min-width: 30px; height: 21px; padding: 0 5px; border-radius: 11px; border: 1.2px solid var(--line-strong); font-size: 10.5px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.is-done .li-no { font-size: 0; background: var(--green); border-color: var(--ink); }
+.is-done .li-no::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid var(--ink); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
+.li-t { flex: 1; min-width: 0; }
+a.li-soon { cursor: default; opacity: .6; }
+a.li-soon:hover { background: none; }
+.li-min { font-size: calc(12px * var(--tz)); color: var(--muted); min-width: 56px; text-align: right; white-space: nowrap; }
+.map-total { margin: 14px 0 0; font-size: calc(13px * var(--tz)); color: var(--ink-2); }
+@media (max-width: 900px) {
+  /* the stage chip, then the title, then the time and the progress (when there is any) */
+  .wk summary { grid-template-columns: minmax(0, 1fr) auto 18px; grid-template-areas: "stage stage chev" "title title title" "time prog prog"; row-gap: 4px; }
+  .wk-stage { grid-area: stage; } .wk-chev { grid-area: chev; } .wk-t { grid-area: title; } .wk-n { display: none; }
+  .wk-time { grid-area: time; white-space: normal; }
+  .wk-prog { grid-area: prog; display: none; } .has-progress .wk-prog { display: flex; } .wk-bar { flex: none; width: 120px; }
+}
+@media (max-width: 640px) {
+  .li-min { display: none; }
+  .wk-list { padding: 6px 8px 10px; } .wk-list a { gap: 10px; padding: 7px 6px; }
+  /* a phone: the time and the progress each take a line */
+  .wk summary { grid-template-columns: minmax(0, 1fr) 18px; grid-template-areas: "stage chev" "title title" "time time" "prog prog"; }
+}
+
 /* Origin design system. Tokens first, then options (accent, paper), then the reading page, then figures.
    Options are attributes on <html>: data-theme, data-accent, data-tone, data-paper, data-code, data-toc.
    Four numbers are variables on <html>: --fs and --tw (text size and weight), --dfs and --dtw (the same for the labels in figures).
@@ -1312,10 +1354,20 @@ html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
 .sp a { color: var(--link, var(--ink)); }
 .sp .lead { font-size: calc(20px * var(--tz, 1)); color: var(--ink); }
 .sp .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 6px; }
-.rt-block { padding: 18px 20px; margin: 22px 0; }
-.rt-block h2 { margin-top: 4px; }
-.rt-block h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
-.rt-l, .rt-sum { margin: 0; }
+/* the short course: the map rows of the home page (MAP_CSS), in the 700 px column */
+.sp .map { --tz: 1; margin: 16px 0 6px; }
+@media (min-width: 901px) { .sp .wk summary { grid-template-columns: 78px minmax(0, 1fr) auto 150px 112px 18px; } }
+.sp .wk-list { padding-left: 16px; }
+.sp .wk-list li { margin: 0; }
+.sp .wk-list a { color: var(--ink); }
+.wk-pre { padding: 2px 24px 10px; }
+.wk-pre h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; }
+.sp .wk-pre p, .sp .wk-pre li { font-size: calc(15.5px * var(--tz, 1)); margin: 0; }
+.sp .wk-pre li + li { margin-top: 6px; }
+.rt-sum { margin: 0; }
+.rt-steps { margin: 0; }
+.sp .map-total { font-size: calc(15px * var(--tz, 1)); }
+@media (max-width: 640px) { .wk-pre { padding: 2px 14px 8px; } }
 .rt-sum li span { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); }
 .rt-pys { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .rt-py label { display: flex; gap: 8px; align-items: baseline; font-size: calc(15px * var(--tz, 1)); color: var(--ink); cursor: pointer; }
@@ -3944,7 +3996,7 @@ window.OriginSprites = {"disc":"<path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fi
 <section class="gl-s" id="gl-z" aria-labelledby="gl-h-z"><h2 id="gl-h-z">Z</h2><dl class="gl"><div class="gl-i" id="t-zero-data-retention" data-t="zero data retention"><dt>Zero data retention</dt><dd>A vendor agreement that the vendor keeps no copy of your API data after the request. The vendor must approve it.<span class="gl-in">First in <a href="/lessons/w02d6/">Lesson 17: Picking a model</a>.</span></dd></div><div class="gl-i" id="t-zero-data-retention-zdr" data-t="zero data retention zdr"><dt>Zero data retention (ZDR)</dt><dd>A provider agreement not to store your prompts and replies, with listed exceptions.<span class="gl-in">First in <a href="/lessons/w10d4/">Lesson 86: PII and privacy</a>.</span></dd></div><div class="gl-i" id="t-zero-shot" data-t="zero shot"><dt>Zero-shot</dt><dd>Instructions only, with no solved examples in the prompt.<span class="gl-in">First in <a href="/lessons/w04d2/">Lesson 29: Few-shot examples</a>.</span></dd></div></dl></section>
 
 </main>
-<footer class="sp-foot"><a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/#about">About</a> · <a href="/route/">Short route</a> · <a href="/glossary/">Glossary</a> · <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs/discussions">Ask a question</a> · Facts checked: December 2026</footer>
+<footer class="sp-foot"><a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/#about">About</a> · <a href="/route/">Short course</a> · <a href="/glossary/">Glossary</a> · <a href="https://github.com/arunav-bhattacharya/ai-from-zero-labs/discussions">Ask a question</a> · Facts checked: December 2026</footer>
 <script>/* Course search: the lesson pages and the landing page share this file (build_page.py and landing.py inline it).
    The index is web/redo/search.json, written by redo/pipeline/search_index.py from the live pages: per lesson its id,
    number, title, section label and parts (anchor, heading, text). It covers every live lesson; all of them are public.
