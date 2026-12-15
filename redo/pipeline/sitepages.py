@@ -61,6 +61,7 @@ CSS = """
 .sp .wk-pre li + li { margin-top: 6px; }
 .rt-sum { margin: 0; }
 .rt-steps { margin: 0; }
+.rt-go { margin: var(--s-4, 20px) 0 0; }
 .sp .map-total { font-size: calc(15px * var(--tz, 1)); }
 @media (max-width: 640px) { .wk-pre { padding: 2px 14px 8px; } }
 .rt-sum li span { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); }
@@ -172,8 +173,9 @@ def block(i, b):
     lids = b["lids"]
     rows = []
     for l in lids:
-        link = f'href="/lessons/{l}/"' if l in LIVE else 'aria-disabled="true" class="li-soon"'
-        rows.append(f'<li data-lid="{l}"><a {link}><span class="li-no">{NUM[l]}</span>'
+        # ?course=short: the lesson opens as a part of the short course (site/short.js); the number is its place in the short course
+        link = f'href="/lessons/{l}/?course=short"' if l in LIVE else 'aria-disabled="true" class="li-soon"'
+        rows.append(f'<li data-lid="{l}"><a {link}><span class="li-no">{_route_lids.index(l) + 1}</span>'
                     f'<span class="li-t">{esc(CF["lessons"][l]["title"])}<span class="vh li-sr"></span></span>'
                     f'<span class="li-min">{f"{minutes(l)} min" if l in LIVE else "coming soon"}</span></a></li>')
     extra = ("<h3>Read these summaries first</h3><ul class=\"rt-sum\">" + "".join(
@@ -203,6 +205,8 @@ route = f"""<span class="ido-eyebrow">Short course</span>
 <li>Do the <a href="#setup">setup</a> to the checkpoint that your block names.</li>
 <li>Open a block in the map. Read its start state, then do its lessons in order.</li>
 </ol>
+<p>A lesson that you open from this page shows the short course only. Its list has the six blocks, and its Next button follows their order.</p>
+<p class="rt-go"><a class="ido-btn ido-btn--pop" id="rtGo" href="/lessons/{_route_lids[0]}/?course=short">Start the short course</a></p>
 
 <h2 id="blocks">The six blocks</h2>
 <p>Open a block to see its lessons. Each block shows the time of its lessons, at one lesson a day. A check shows a lesson that you marked as done.</p>
@@ -226,7 +230,11 @@ MAP_JS = ("<script>" + (SITE / "track.js").read_text() + "</script><script>(func
           "[].forEach.call(wk.querySelectorAll('li[data-lid]'),function(li){var done=T.lessonDone(li.dataset.lid);n++;if(done)d++;"
           "li.classList.toggle('is-done',done);li.querySelector('.li-sr').textContent=done?' (done)':''});"
           "if(d)any=true;var bi=wk.querySelector('.wk-bar i');bi.style.width=(n?Math.round(100*d/n):0)+'%';bi.classList.toggle('is-part',d>0&&d<n);"
-          "wk.querySelector('.wk-done').textContent=d+' of '+n+' done'});M.classList.toggle('has-progress',any)}"
+          "wk.querySelector('.wk-done').textContent=d+' of '+n+' done'});M.classList.toggle('has-progress',any);"
+          # the button of the short course goes to the first lesson that is not done
+          "var go=document.getElementById('rtGo');if(go&&any){var f=null;[].forEach.call(M.querySelectorAll('li[data-lid]'),function(li){"
+          "if(!f&&!T.lessonDone(li.dataset.lid)&&li.querySelector('a[href]'))f=li});"
+          "if(f){go.href=f.querySelector('a').getAttribute('href');go.textContent='Continue: lesson '+f.querySelector('.li-no').textContent}}}"
           "paint();T.on(paint);T.ready.then(paint)})();</script>")
 PY_JS = ("<script>(function(){var L=" + json.dumps(PYD_LINKS) + ",o=document.getElementById('pyOut'),bs=[].slice.call(document.querySelectorAll('[data-pyd]'));"
          "function up(){var n=bs.filter(function(b){return b.checked}).map(function(b){return b.dataset.pyd});"

@@ -406,6 +406,49 @@ def lnav_end(lid, built):
                    f'<span class="pager__title"><span class="pager__num">{NUM[o]}</span><span>{esc(ltitle(o))}</span></span></a>')
     return f'<nav class="pager" aria-label="Previous and next lesson">{"".join(out)}</nav>'
 
+# The short course (/route/): a lesson of the short course can show as a part of it. Its address then has ?course=short.
+# The page holds a second course list (the blocks and the lessons of the short course only), the previous and the next
+# lesson in the order of the short course, and the place of the lesson. site/short.js puts them in before app.js runs.
+# The lessons are numbered 1 to 29 there: the place in the short course, not the number in the full course.
+ROUTE = json.load(open(SITE / "sitepages.json"))["route"]["blocks"]
+R_LIDS = [l for b in ROUTE for l in b["lids"]]
+def short_data(lid, built):
+    if lid not in R_LIDS: return None
+    i, n = R_LIDS.index(lid), len(R_LIDS)
+    pos = {l: str(k + 1) for k, l in enumerate(R_LIDS)}
+    def href(o): return f"../{o}/?course=short" if built(o) else f"../../#{o}"
+    nav = []
+    for bi, b in enumerate(ROUTE):
+        items = [f'<a class="nav__pre" href="/route/#block-{bi + 1}"><span class="num"></span><span>Start state</span></a>']
+        for l in b["lids"]:
+            cur = l == lid
+            items.append(f'<a href="{"#top" if cur else href(l)}" data-lid="{l}"' + (' aria-current="page"' if cur else ('' if built(l) else ' data-old="1"'))
+                         + f'><span class="num">{pos[l]}</span><span><b>{esc(ltitle(l))}</b></span></a>')
+        if lid in b["lids"]: here = (bi + 1, b["name"])
+        nav.append(f'<details{" open" if lid in b["lids"] else ""}><summary>{bi + 1} · {esc(b["name"])}<small>{len(b["lids"])}</small></summary>{"".join(items)}</details>')
+    nav.append('<p class="nav__switch"><a href="/route/">Short course map</a><a href="./">Full course</a></p>')
+    p, nx = (R_LIDS[i - 1] if i else None), (R_LIDS[i + 1] if i + 1 < n else None)
+    top, end = [], []
+    for d, o, word in (("prev", p, "Previous"), ("next", nx, "Next")):
+        chev = CHEV_L if d == "prev" else CHEV_R
+        if o is None:   # at an end of the short course, the arrow and the card go to its map
+            top.append(f'<a class="lnav__btn lnav__btn--{d}" href="/route/" title="Short course map" aria-label="Short course map">{chev}</a>')
+            head = (chev + "Short course map") if d == "prev" else ("Short course map" + chev)
+            end.append(f'<a class="pager__card pager__card--{d}" href="/route/"><span class="pager__dir">{head}</span>'
+                       f'<span class="pager__title"><span>{"The six blocks" if d == "prev" else "You are at the end. See your progress."}</span></span></a>')
+            continue
+        t = esc(f"{word} lesson: {pos[o]} · {ltitle(o)}")
+        top.append(f'<a class="lnav__btn lnav__btn--{d}" href="{href(o)}" rel="{d}" title="{t}" aria-label="{t}">{chev}</a>')
+        head = (chev + word + " lesson") if d == "prev" else (word + " lesson" + chev)
+        end.append(f'<a class="pager__card pager__card--{d}" href="{href(o)}" rel="{d}" data-lid="{o}"><span class="pager__dir">{head}</span>'
+                   f'<span class="pager__title"><span class="pager__num">{pos[o]}</span><span>{esc(ltitle(o))}</span></span></a>')
+    return {"lids": R_LIDS, "nav": "".join(nav),
+            "lnav": f'<nav class="lnav" aria-label="Previous and next lesson of the short course">{"".join(top)}</nav>',
+            "pager": f'<nav class="pager" aria-label="Previous and next lesson of the short course">{"".join(end)}</nav>',
+            "prev": href(p) if p else None, "next": href(nx) if nx else None,
+            "of": f"Short course · lesson {i + 1} of {n}",
+            "crumb": f"Short course · {here[1]}  /  Lesson {i + 1} of {n}"}
+
 # The end of the lesson (decisions D4, D6): when its facts were last checked (month and year only, never in the lesson text),
 # a link to the problem form on the public labs repository with this lesson filled in, and the question forum. Under the
 # page: the glossary, and About on the home page. The words and links come from redo/site/sitepages.json (also used by sitepages.py).
@@ -429,6 +472,7 @@ LESSON_OF = ((("Optional lesson " if SEC.get(_w) != "A" else "Appendix lesson ")
 ORIGIN_BOOT = ("try{if(!localStorage.getItem('origin-style-2')&&localStorage.getItem('afz-theme')==='dark')"
                "localStorage.setItem('origin-style-2',JSON.stringify({theme:'dark'}))}catch(e){}\n")
 _p, _n = neighbours(X["id"])
+_short = short_data(X["id"], built)
 RELS = "".join(f'<link rel="{r}" href="{nav_href(o, built)}">\n' for r, o in (("prev", _p), ("next", _n)) if o)
 page = (ex.replace("</head>", RELS + "</head>", 1).replace("{{TITLE}}", esc(X["title"]) + " · AI Engineer, from zero")
           .replace("{{CORE_IDS}}", " ".join(l for w in CORE for l in w["lessons"]))
@@ -441,7 +485,8 @@ page = (ex.replace("</head>", RELS + "</head>", 1).replace("{{TITLE}}", esc(X["t
               # a lesson with flat figures also gets the Origin diagram kit, its figure file and the code that mounts each sheet
               "</script>\n<script>" + (SITE / "characters.js").read_text() + "</script>\n<script>" + (SITE / "origin.js").read_text()
               + "</script>\n<script>" + FIGS.read_text() + "\n" + (SITE / "figs/mount.js").read_text() if FIGS.exists() else ""))
-          .replace("{{DATA}}", "window.LESSON_META = " + json.dumps(META, ensure_ascii=False) + ";\nwindow.LESSON_MEDIA = " + json.dumps(MEDIA, ensure_ascii=False).replace("</", "<\\/") + ";")
+          .replace("{{DATA}}", "window.LESSON_META = " + json.dumps(META, ensure_ascii=False) + ";\nwindow.LESSON_MEDIA = " + json.dumps(MEDIA, ensure_ascii=False).replace("</", "<\\/") + ";"
+                   + ("\nwindow.AFZ_SHORT = " + json.dumps(_short, ensure_ascii=False).replace("</", "<\\/") + ";\n" + (SITE / "short.js").read_text() if _short else ""))
           .replace("{{TRACK}}", (SITE / "track.js").read_text()).replace("{{STYLE_JS}}", (SITE / "style.js").read_text())
           .replace("{{APP}}", (SITE / "app.js").read_text()).replace("{{LESSON_JS}}", (SITE / "lesson.js").read_text())
           .replace("{{SEARCH}}", (SITE / "search.js").read_text())
