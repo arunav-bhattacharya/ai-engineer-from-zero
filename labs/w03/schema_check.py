@@ -1,4 +1,5 @@
-# w03/schema_check.py: Pydantic is the clerk that checks every box (no model call)
+# w03/schema_check.py: Pydantic checks each field of a reply
+#   uv run python w03/schema_check.py    # no model call
 from pydantic import ValidationError
 from w03.payment_schema import PaymentRequest
 
