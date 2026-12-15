@@ -4,7 +4,7 @@
    its centre line, with one accent. The token counts of `threecalls` come from the test Mac of the course
    (see redo/RETROFIT.md, section 12, item 22). The other numbers are the examples of the lesson text. */
 (function () {
-  var O = window.Origin;
+  var O = window.Origin, K = window.OriginKinds;
   function bar(x, y, w, h, m) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: O.mat(m, 1), stroke: O.INK, 'stroke-width': O.SW }); }
   function accentBar(x, y, w, h) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: 'var(--accent)', stroke: O.INK, 'stroke-width': O.SW }); }
   function dash(x1, y1, x2, y2) { return O.el('path', { d: 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2, fill: 'none', stroke: 'var(--d-quiet)', 'stroke-width': O.SW, 'stroke-dasharray': '3 4', 'stroke-linecap': 'round' }); }
@@ -118,18 +118,29 @@
       legend: phone ? [{ n: 2, text: 'tool request' }, { n: 3, text: 'your code runs the function', on: true }, { n: 4, text: 'result' }] : [{ n: 4, text: 'the result goes back to the model' }] };
   }
 
-  /* glue: the code that connects two apps to three tools. The accent is the one MCP server. */
+  /* glue · compare: one line is one piece of glue. The accent is the one MCP server. */
   function glue(phone) {
-    return rows(phone, 'TWO APPS · THREE TOOLS', [
-      ['Glue for each app and each tool', '6 pieces', 1], ['One MCP server', '1 piece', 1 / 6, true]
-    ], 'Two apps and three tools need six pieces of glue code. With MCP, one server offers the three tools to the two apps.');
+    function one(cap, mcp, res) { return { cap: cap, h: 178, draw: function (cx, top, w, kids) {
+      var ax = [cx - 62, cx + 62], tx = [cx - 92, cx, cx + 92], y1 = top + 16, y2 = top + 118;
+      if (mcp) {
+        ax.forEach(function (x, i) { kids.push(O.link([[x, y1 + 20], [cx + (i ? 34 : -34), top + 48]], 'call', true)); });
+        tx.forEach(function (x, i) { kids.push(O.link([[cx + (i - 1) * 50, top + 86], [x, y2 - 20]], 'call', true)); });
+        kids.push(K.cell(cx, top + 68, 160, 30, 'accent', 'one MCP server', { strong: true }));
+      } else ax.forEach(function (x, i) { tx.forEach(function (t, k) { kids.push(O.link([[x + (k - 1) * 22, y1 + 20], [t + (i ? 12 : -12), y2 - 20]], 'ref', true)); }); });
+      ax.forEach(function (x, i) { kids.push(K.cell(x, y1, 96, 30, 'sky', 'app ' + (i + 1), { r: 7 })); });
+      tx.forEach(function (x, i) { kids.push(K.cell(x, y2, 78, 30, 'lilac', 'tool ' + (i + 1), { r: 7 })); });
+      kids.push(O.tag(cx, top + 160, res, { tone: mcp ? 'good' : 'bad' }));
+    } }; }
+    return K.panels(phone, [one('GLUE FOR EACH PAIR', false, '6 pieces of glue'), one('ONE MCP SERVER', true, '1 server')],
+      'Two apps and three tools, in two versions. With glue for each pair, each of the two apps has a line to each of the three tools: six pieces of glue. With one MCP server, the two apps connect to the server, and the server offers the three tools.');
   }
 
   /* costbars: the cost of the same traffic on two models. The accent is the large model. */
   function costbars(phone) {
-    return rows(phone, 'COST OF ONE DAY', [
-      [phone ? 'Large model' : 'Large model · $2 in, $10 out', '$700', 1, true], [phone ? 'Small model' : 'Small model · $0.10 in, $0.50 out', '$35', 0.05]
-    ], 'One hundred thousand calls a day cost 700 dollars on a large model and 35 dollars on a small model, at example prices.');
+    return K.split(phone, 'COST OF ONE DAY', [
+      { t: phone ? 'Large model' : 'Large model · $2 in, $10 out', v: '$700', parts: [[400, 'peach', 'input · $400'], [300, 'lilac', 'output · $300']] },
+      { t: phone ? 'Small model' : 'Small model · $0.10 in, $0.50 out', v: '$35', len: 0.05, parts: [[35, 'accent', 'input $20, output $15']] }
+    ], 'The cost of one day with 100,000 calls, at example prices. On the large model, the input costs 400 dollars and the output costs 300 dollars, 700 dollars in total. On the small model, the total is 35 dollars.');
   }
 
   /* ladder: prompt, RAG, tools, fine-tune, in that order. The accent is the first step. */

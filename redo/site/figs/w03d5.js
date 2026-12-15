@@ -1,26 +1,7 @@
-/* w03d5 · Errors, retries, rate limits: the flat figures of the lesson page (Origin diagram kit).
-   One figure for each of the six parts. Each function gets `phone` and returns { svg, legend }; figs/mount.js puts each one
-   in its sheet (.o-sheet[data-fig]). A wide drawing is 700 units, a phone drawing 340. Each drawing has equal left and
-   right margins and one accent. The numbers come from the test Mac of the course (see redo/RETROFIT.md, section 12, item 22). */
+/* w03d5 · Errors, retries, rate limits: the flat figures of the lesson page. One figure for each part; the kind comes from the text (figs/kinds.js).
+   The numbers come from the labs of the lesson, on the test Mac (see redo/RETROFIT.md, section 12, item 22). */
 (function () {
-  var O = window.Origin;
-  function bar(x, y, w, h, m) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: O.mat(m, 1), stroke: O.INK, 'stroke-width': O.SW }); }
-  function accentBar(x, y, w, h) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: 'var(--accent)', stroke: O.INK, 'stroke-width': O.SW }); }
-
-  /* Rows of bars on one scale. rws: [label, value text, part of the full width (0 to 1), accent, material]. */
-  function rows(phone, capText, rws, aria) {
-    var W = phone ? 340 : 700, C = W / 2, BW = phone ? 300 : 440, x0 = Math.round(C - BW / 2), x1 = x0 + BW, kids = [];
-    var dy = 58, y0 = capText ? 50 : 24;
-    if (capText) kids.push(O.note(C, 18, capText, { anchor: 'middle', caps: true }));
-    rws.forEach(function (r, i) {
-      var y = y0 + i * dy, w = Math.max(4, Math.round(r[2] * BW));
-      kids.push(O.note(x0, y, r[0], { strong: !!r[3] }));
-      kids.push(O.note(x1, y, r[1], { anchor: 'end', strong: !!r[3] }));
-      kids.push(bar(x0, y + 8, BW, 16, 'stone'));
-      kids.push(r[3] ? accentBar(x0, y + 8, w, 16) : bar(x0, y + 8, w, 16, r[4] || 'mint'));
-    });
-    return { svg: O.svg(W, y0 + (rws.length - 1) * dy + 38, aria, kids), legend: null };
-  }
+  var O = window.Origin, K = window.OriginKinds;
 
   /* groups: the status codes in three groups, by who acts. The accent is the status 429, which is in two groups. */
   function groups(phone) {
@@ -39,38 +20,47 @@
 
   /* sdk: the requests that the SDK sent for one call, with its default settings. The accent is the spend-cap 429. */
   function sdk(phone) {
-    return rows(phone, phone ? 'REQUESTS FOR ONE CALL' : 'REQUESTS THAT THE SDK SENT FOR ONE CALL', [
+    return K.rows(phone, phone ? 'REQUESTS FOR ONE CALL' : 'REQUESTS THAT THE SDK SENT FOR ONE CALL', [
       ['400 · you fix the request', '1', 1 / 3], ['529 · overloaded', '3', 1], ['429 · spend cap', '3', 1, true]
     ], 'With a fake server on the test Mac, the SDK sent 1 request for a status 400. It sent 3 requests for a status 529, and 3 requests for a 429 with a spend cap, which no retry clears.');
   }
 
-  /* bucket: 30 requests in one simulated minute, as a burst and at a steady rate. The accent is the burst. */
+  /* bucket · compare: the same bucket with steady requests and with a burst. The accent is the tokens that are left. */
   function bucket(phone) {
-    return rows(phone, 'REQUESTS ALLOWED, OF 30', [
-      ['Steady · 1 each 2 seconds', '30', 1], ['Burst · 30 in 2 seconds', '6', 6 / 30, true]
-    ], 'A simulation of a token bucket that holds 5 requests and gets 1 back each second. Of 30 requests at a steady rate, 30 got through. Of 30 requests in a burst of 2 seconds, 6 got through.');
+    function one(cap, full, out, ok) { return { cap: cap, h: 174, draw: function (cx, top, w, kids) {
+      kids.push(K.mid(cx, top + 8, '+1 each second'), O.link([[cx, top + 15], [cx, top + 34]], 'call', true), K.rect(cx - 112, top + 42, 224, 44, 'butter', 9));
+      for (var i = 0; i < 5; i++) kids.push(K.rect(cx - 92 + i * 38, top + 52, 32, 24, i < full ? 'accent' : 'gone', 12));
+      kids.push(O.link([[cx, top + 92], [cx, top + 112]], 'call', false), K.mid(cx, top + 130, 'each request takes 1'), O.tag(cx, top + 156, out, { tone: ok ? 'good' : 'bad' }));
+    } }; }
+    return K.panels(phone, [one('1 REQUEST EACH 2 SECONDS', 4, '30 of 30 get through', true), one('30 REQUESTS IN 2 SECONDS', 0, '6 of 30 get through', false)],
+      'A bucket that holds 5 tokens and gets 1 back each second. Each request takes 1. With 1 request each 2 seconds, the bucket stays almost full, and 30 of 30 requests get through. With 30 requests in 2 seconds, the bucket is empty, and 6 of 30 get through.');
   }
 
-  /* twice: ten pairs of tries of one request. The accent is the pairs with different text. */
+  /* twice · sequence: a retry with the same key. The accent is the saved result. */
   function twice(phone) {
-    return rows(phone, 'PAIRS OF TRIES, OF 10', [
-      ['Different text', '10', 1, true], ['Same text', '0', 0]
-    ], 'On the test Mac, two tries of one request gave different text in 10 of 10 pairs. No pair had the same text.');
+    return K.seq(phone, ['your code', 'receiver'], [
+      { from: 0, t: phone ? 'open case, key wf-8812' : 'open the case, with the key wf-8812' }, { from: 1, t: 'the result does not arrive', lost: true },
+      { from: 0, t: phone ? 'retry, same key' : 'retry: open the case, with the same key' }, { from: 1, t: phone ? 'the saved result' : 'the saved result, and no second case', on: true }
+    ], 'Your code asks the receiver to open a case and sends the key wf-8812. The receiver opens the case, but the result does not arrive. Your code sends the same action again with the same key. The receiver sends the saved result and opens no second case.');
   }
 
-  /* stack: the requests that one user request caused, with one layer of retries and with three. The accent is the three layers. */
+  /* stack · flow: one user request gets larger at each layer that makes 3 tries. The accent is the count at the server. */
   function stack(phone) {
-    return rows(phone, phone ? 'REQUESTS FOR ONE USER REQUEST' : 'REQUESTS TO THE SERVER FOR ONE USER REQUEST', [
-      ['One layer retries', '3', 3 / 27], ['Three layers retry', '27', 1, true]
-    ], 'With an overloaded fake server on the test Mac, one user request caused 3 requests when only the SDK retried. It caused 27 requests when three layers each made 3 tries.');
+    return K.flow(phone, [{ t: '1 request', s: 'of the user', m: 'peach' }, { t: '3 tries', s: 'outer loop', m: 'sky' }, { t: '9 tries', s: 'inner loop', m: 'sky' }, { t: '27 requests', s: 'sent by the SDK', m: 'accent' }], ['× 3', '× 3', '× 3'],
+      'One request of the user goes through three layers, and each layer makes 3 tries. The outer loop makes 3 tries, the inner loop makes 9, and the SDK sends 27 requests to the server.');
   }
 
-  /* loop: the requests that the loop of retry.py sent, by the kind of error. The accent is the spend cap. */
+  /* loop · flow, four small ones: the tries of the loop for each kind of error. The accent is the spend cap, which gets no retry. */
   function loop(phone) {
-    return rows(phone, 'REQUESTS THAT THE LOOP SENT', [
-      ['Overload each time · then the fallback', '4', 1], ['Overload 2 times · then a reply', '3', 3 / 4],
-      ['Status 401', '1', 1 / 4], ['Spend cap', '1', 1 / 4, true]
-    ], 'With a fake server on the test Mac, the loop of retry.py sent 4 requests for an overload that did not clear, and then used the fallback. It sent 3 requests when the overload cleared after 2 tries. It sent 1 request for a status 401 and 1 request for a spend cap.');
+    var s = K.size(phone), tw = phone ? 44 : 62, g = phone ? 6 : 10, kids = [], y = 12;
+    [['Overload that clears', ['529', '529', 'ok'], 'the reply', 'good'], ['Overload that does not clear', ['529', '529', '529', '529'], phone ? 'fallback' : 'the fallback model', 'plain'], ['Wrong key', ['401'], 'stop', 'bad'], ['Spend cap', ['429'], 'stop', 'bad']].forEach(function (r, i) {
+      var tag = O.textW(r[2], '600 12.5px Inter') + 18, n = r[1].length, total = n * (tw + g) - g + 34 + tag, x = s.C - total / 2;
+      kids.push(K.mid(s.C, y + 10, r[0], { strong: i === 3 }));
+      r[1].forEach(function (t, k) { kids.push(K.cell(x + tw / 2 + k * (tw + g), y + 34, tw, 26, i === 3 ? 'accent' : t === 'ok' ? 'mint' : 'stone', t)); });
+      x += n * (tw + g) - g;
+      kids.push(O.link([[x + 5, y + 34], [x + 25, y + 34]], 'call', i !== 3), O.tag(x + 34, y + 34, r[2], { anchor: 'start', tone: r[3] })); y += 66;
+    });
+    return { svg: O.svg(s.W, y - 2, 'The tries of the loop for four errors. An overload that clears: two 529 answers, then the reply. An overload that does not clear: four 529 answers, then the fallback model. A wrong key: one 401, then stop. A spend cap: one 429, then stop.', kids), legend: null };
   }
 
   window.LESSON_FIGS = { groups: groups, sdk: sdk, bucket: bucket, twice: twice, stack: stack, loop: loop };

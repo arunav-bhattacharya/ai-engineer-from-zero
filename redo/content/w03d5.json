@@ -126,8 +126,8 @@
    "body": "Send traffic at a steady rate. A rate limit counts each moment, not only the full minute.\n\n[Claude measures](https://platform.claude.com/docs/en/api/rate-limits) three values for each model class:\n\n- Requests for each minute (RPM).\n- Input tokens for each minute (ITPM).\n- Output tokens for each minute (OTPM).\n\n[OpenAI measures](https://developers.openai.com/api/docs/guides/rate-limits) requests and tokens for each minute and for each day.\n\nClaude uses a token bucket. Your allowance fills at a steady rate, up to a maximum. Each request takes one unit. An empty bucket gives a `429`. The docs give an example: a limit of 60 requests for each minute can mean 1 request for each second.\n\nThe figure shows a simulation with example numbers. The bucket holds 5 requests and gets 1 back each second. Thirty requests at a steady rate all got through. Thirty requests in a burst of 2 seconds got 6 through. The total for the minute was the same.\n\nThe two providers treat `max_tokens` differently:\n\n- Claude counts only the output tokens that the model writes. The docs say that `max_tokens` is not part of the OTPM calculation.\n- For OpenAI, the docs say that an output limit that is too high can cause rate limit errors.\n\nFour more rules help:\n\n- On Claude, input tokens that the model reads from the cache do not count for ITPM (w03d6).\n- A sharp increase of usage can also cause a `429` on Claude. On OpenAI, the code `slow_down` has the same cause.\n- On OpenAI, a failed request can count for your limit for each minute.\n- Headers such as `anthropic-ratelimit-requests-remaining` tell you the allowance that is left.\n\nFor a large job, put the requests in a queue with a fixed number of workers. Increase the rate slowly.\n\nUntil now, a retry used only tokens. In the next part, a retry can cost money two times.\n\nNext action: run the box below, and then change the capacity.",
    "fig": {
     "id": "bucket",
-    "title": "A burst of 30 requests got 6 through",
-    "lead": "Thirty requests in one minute against a simulated token bucket, as a steady stream and as a burst.",
+    "title": "A burst empties the bucket, and 24 of 30 requests fail",
+    "lead": "One token bucket and 30 requests, at a steady rate and in a burst.",
     "caption": "A simulation with example numbers: the bucket holds 5 requests and gets 1 back each second. It is not a measure of a provider. Real limits depend on your tier."
    },
    "try": {
@@ -160,12 +160,12 @@
   },
   {
    "h": "Retries and idempotency, the payments way",
-   "body": "Give each side effect an idempotency key. Then a retry cannot do the action two times.\n\nYou know this rule from payments. A retry is safe only if a second run of the action does no harm. A model call changes text into text, so a retry of it costs only tokens. The risk starts when the call is in a step with a side effect, such as a card charge or an email.\n\nAn idempotency key is a unique id that you send with the action, such as `wf-8812:open_case`. The receiver stores it. [The Stripe article](https://stripe.com/blog/idempotency) says what occurs on a retry: the server replies with the saved result of the first operation.\n\nTwo facts make the rule important for a model:\n\n- A timeout does not tell you that the request failed. The model can complete the reply, and you can get the bill.\n- Two tries give two different answers. The figure shows it: on the test Mac, 10 of 10 pairs of tries had different text.\n\nSo store a reply when you accept it. Do not generate it again when the step runs again.\n\nA long job often runs on Temporal, a workflow engine. You write the workflow as code. Each step that talks to an external system runs as an Activity. Temporal saves the result of each Activity, and it retries an Activity that failed.\n\nIn a Temporal app, use four rules:\n\n1. Run the model call as its own Activity. It has no side effect, so a retry is safe.\n2. Put each side effect in a different Activity, with an idempotency key.\n3. Raise a non-retryable error for `400`, `401`, `403` and the spend-cap `429`.\n4. Set `max_retries` of the SDK to 0 in the Activity, so that Temporal is the one layer that retries.\n\nRule 3 is necessary. [The Temporal docs](https://docs.temporal.io/encyclopedia/retry-policies) say that the default retry policy has no maximum number of attempts.\n\n**Retry the model call. Give each side effect a key.**\n\nNext action: run the box below two times, and compare the text.",
+   "body": "Give each side effect an idempotency key. Then a retry cannot do the action two times.\n\nYou know this rule from payments. A retry is safe only if a second run of the action does no harm. A model call changes text into text, so a retry of it costs only tokens. The risk starts when the call is in a step with a side effect, such as a card charge or an email.\n\nAn idempotency key is a unique id that you send with the action, such as `wf-8812:open_case`. The receiver stores it. [The Stripe article](https://stripe.com/blog/idempotency) says what occurs on a retry: the server replies with the saved result of the first operation. The figure shows the order.\n\nTwo facts make the rule important for a model:\n\n- A timeout does not tell you that the request failed. The model can complete the reply, and you can get the bill.\n- Two tries give two different answers. On the test Mac, 10 of 10 pairs of tries had different text.\n\nSo store a reply when you accept it. Do not generate it again when the step runs again.\n\nA long job often runs on Temporal, a workflow engine. You write the workflow as code. Each step that talks to an external system runs as an Activity. Temporal saves the result of each Activity, and it retries an Activity that failed.\n\nIn a Temporal app, use four rules:\n\n1. Run the model call as its own Activity. It has no side effect, so a retry is safe.\n2. Put each side effect in a different Activity, with an idempotency key.\n3. Raise a non-retryable error for `400`, `401`, `403` and the spend-cap `429`.\n4. Set `max_retries` of the SDK to 0 in the Activity, so that Temporal is the one layer that retries.\n\nRule 3 is necessary. [The Temporal docs](https://docs.temporal.io/encyclopedia/retry-policies) say that the default retry policy has no maximum number of attempts.\n\n**Retry the model call. Give each side effect a key.**\n\nNext action: run the box below two times, and compare the text.",
    "fig": {
     "id": "twice",
-    "title": "Two tries of one request gave different text in 10 of 10 pairs",
-    "lead": "Ten pairs of tries of the same request for a summary of one sentence, on the test Mac.",
-    "caption": "The 20 replies were 20 different texts. With a key and a stored reply, the second call returned the first text."
+    "title": "With the same key, the retry gets the saved result",
+    "lead": "Your code and the receiver of a side effect, when the first result is lost.",
+    "caption": "An example of the rule in the Stripe article. The key is the same in the two requests, so the receiver opens one case."
    },
    "try": {
     "title": "Two tries, two answers",
@@ -202,8 +202,8 @@
    "fig": {
     "id": "stack",
     "title": "Three layers of 3 tries sent 27 requests for one user request",
-    "lead": "The requests that one user request caused on an overloaded fake server, on the test Mac.",
-    "caption": "Layer 1 is the Claude SDK with its default of two retries. Layers 2 and 3 are loops of 3 tries. The 27 requests took 11.7 seconds, and the 3 requests took 1.3 seconds."
+    "lead": "One user request on its way to an overloaded fake server, on the test Mac.",
+    "caption": "The SDK has its default of two retries, so it makes 3 tries. The 27 requests took 11.7 seconds. With only the SDK, 3 requests took 1.3 seconds."
    },
    "try": {
     "title": "Count stacked retries",
@@ -238,9 +238,9 @@
    "body": "Read `retry.py` as five decisions. The script turns the SDK retries off, so its loop is the one layer that retries.\n\n- `RETRYABLE` lists the error classes that can clear later. `OverloadedError` has its own line.\n- `is_spend_cap()` looks in the error body for `enforced_spend_limit_reached`. Then the loop stops at once.\n- `wait_time()` uses `retry-after` when the server sends it. With no header, it uses full jitter.\n- Each other `APIStatusError`, such as a 400 or a 401, prints its request id and stops.\n- After the last try, the script falls back to the local model through `llm.chat()`.\n\nA word after the file name selects one path. The fake server of this lesson gives the error, so each path runs with no key.\n\nThe figure shows the requests that the loop sent on the test Mac:\n\n- An overload that cleared after 2 tries: 3 requests, then the reply.\n- An overload that did not clear: 4 requests, then the fallback answer from the local model.\n- A status 401: 1 request.\n- A spend cap: 1 request. The SDK sent 3 for the same error in the second part.\n\nWith a rate limit and `retry-after: 2`, each wait was 2.0 seconds. With no server, the waits were 1.0, 0.8 and 1.5 seconds. The jitter makes them different in each run.\n\nIn real code, keep one layer. That is usually the SDK or the workflow engine, and not a loop that you write.\n\nNow the night batch job has an answer for each line of its log. Each error has a group. One layer retries. Each side effect has a key.\n\nIn your own code, look for `except Exception` around a model call. Each one hides an error that needs a group.\n\nNext action: run the box below. Then do the task. After that comes w03d6.",
    "fig": {
     "id": "loop",
-    "title": "The loop sent a spend-cap 429 one time",
-    "lead": "The requests that the loop of `retry.py` sent for one call, by the kind of error, on the test Mac.",
-    "caption": "The loop makes 4 tries at most. For the same spend-cap error, the SDK with its default settings sent 3 requests."
+    "title": "The loop stops at once for a spend cap",
+    "lead": "The answers that the loop of `retry.py` got for one call, by the kind of error, on the test Mac.",
+    "caption": "Each box is one request. The loop makes 4 tries at most. For the same spend cap, the SDK with its default settings sent 3 requests."
    },
    "try": {
     "title": "Run each path of retry.py",

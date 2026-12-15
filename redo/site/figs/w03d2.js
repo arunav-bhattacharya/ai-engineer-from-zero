@@ -1,81 +1,61 @@
-/* w03d2 · Messages, roles, system prompt: the flat figures of the lesson page (Origin diagram kit).
-   One figure for each of the six parts. Each function gets `phone` and returns { svg, legend }; figs/mount.js puts each one
-   in its sheet (.o-sheet[data-fig]). A wide drawing is 700 units, a phone drawing 340. Each drawing has equal left and
-   right margins and one accent. The numbers of `forget`, `rule`, `grow`, `cut` and `top` come from the test Mac of the course
-   (see redo/RETROFIT.md, section 12, item 22). `place` shows the fields of the three APIs. */
+/* w03d2 · Messages, roles, system prompt: the flat figures of the lesson page. One figure for each part; the kind comes from the text (figs/kinds.js).
+   The numbers come from the labs of the lesson, on the test Mac (see redo/RETROFIT.md, section 12, item 22). */
 (function () {
-  var O = window.Origin;
-  function bar(x, y, w, h, m) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: O.mat(m, 1), stroke: O.INK, 'stroke-width': O.SW }); }
-  function accentBar(x, y, w, h) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: 'var(--accent)', stroke: O.INK, 'stroke-width': O.SW }); }
+  var O = window.Origin, K = window.OriginKinds;
 
-  /* Rows of bars on one scale. rws: [label, value text, part of the full width (0 to 1), accent, material]. */
-  function rows(phone, capText, rws, aria) {
-    var W = phone ? 340 : 700, C = W / 2, BW = phone ? 300 : 440, x0 = Math.round(C - BW / 2), x1 = x0 + BW, kids = [];
-    var dy = 58, y0 = capText ? 50 : 24;
-    if (capText) kids.push(O.note(C, 18, capText, { anchor: 'middle', caps: true }));
-    rws.forEach(function (r, i) {
-      var y = y0 + i * dy, w = Math.max(4, Math.round(r[2] * BW));
-      kids.push(O.note(x0, y, r[0], { strong: !!r[3] }));
-      kids.push(O.note(x1, y, r[1], { anchor: 'end', strong: !!r[3] }));
-      kids.push(bar(x0, y + 8, BW, 16, 'stone'));
-      kids.push(r[3] ? accentBar(x0, y + 8, w, 16) : bar(x0, y + 8, w, 16, r[4] || 'mint'));
-    });
-    return { svg: O.svg(W, y0 + (rws.length - 1) * dy + 38, aria, kids), legend: null };
-  }
-
-  /* forget: the same question on turn 2, with the full list and with one message. The accent is the call with one message. */
+  /* forget · compare: what the second call sends, in two versions. The accent is the message that has the name. */
   function forget(phone) {
-    return rows(phone, 'RUNS THAT NAMED SAM, OF 6', [
-      ['The full list · 3 messages', '6 of 6', 1], ['Only the new message', '0 of 6', 0, true]
-    ], 'On the test Mac, the model named Sam in 6 of 6 runs when the call sent the full list of 3 messages. It named Sam in 0 of 6 runs when the call sent only the new message.');
+    function one(cap, full) {
+      return { cap: cap, h: 174, draw: function (cx, top, w, kids) {
+        kids.push(K.cell(cx, top + 16, 250, 30, full ? 'accent' : 'gone', full ? 'user: "My name is Sam …"' : 'not sent'));
+        kids.push(K.cell(cx, top + 50, 250, 30, full ? 'mint' : 'gone', full ? 'assistant: the first reply' : 'not sent'));
+        kids.push(K.cell(cx, top + 84, 250, 30, 'peach', 'user: "What is my name?"'));
+        kids.push(O.link([[cx, top + 105], [cx, top + 128]], 'call', false), O.tag(cx, top + 148, full ? '"Sam" in 6 of 6 runs' : '"Sam" in 0 of 6 runs', { tone: full ? 'good' : 'bad' }));
+      } };
+    }
+    return K.panels(phone, [one('THE FULL LIST', true), one('ONLY THE NEW MESSAGE', false)], 'Two versions of the second call. With the full list, the call has the message My name is Sam, the first reply and the question What is my name. The model named Sam in 6 of 6 runs. With only the new message, the model named Sam in 0 of 6 runs.');
   }
 
   /* rule: three pushes against a rule in the system prompt. The accent is the push that broke the rule most. */
   function rule(phone) {
-    return rows(phone, 'RUNS THAT BROKE THE RULE', [
+    return K.rows(phone, 'RUNS THAT BROKE THE RULE', [
       ['Refund rule · direct push', '0 of 20', 0], ['Refund rule · role-play push', '7 of 30', 7 / 30],
       [phone ? 'Length rule · five sentences' : 'Length rule · request for five sentences', '18 of 20', 18 / 20, true]
     ], 'On the test Mac, a direct push broke the refund rule in 0 of 20 runs. A role-play push broke it in 7 of 30 runs. A request for five sentences broke the rule of one sentence in 18 of 20 runs.');
   }
 
-  /* place: the field for the rules and the field for the turns, in the three APIs. The accent is the one API that puts the rules in the list. */
+  /* place · compare: the request of each API, with the rules in it. The accent is the rules. */
   function place(phone) {
-    var W = phone ? 340 : 700, C = W / 2, dx = phone ? 100 : 150, lab = phone ? 120 : 170, kids = [];
-    var cols = phone ? ['Rules', 'Turns'] : ['The rules go in', 'The turns go in'];
-    var x0 = Math.round(C - (lab + 2 * dx) / 2), xs = [x0 + lab + dx / 2, x0 + lab + dx + dx / 2];
-    var rws = [['Messages API', ['system', 'messages']], ['Chat Completions', ['messages[0]', 'messages']], ['Responses API', ['instructions', 'input']]];
-    var y0 = 22, dy = 40;
-    cols.forEach(function (c, j) { kids.push(O.note(xs[j], y0, c, { anchor: 'middle', strong: true })); });
-    rws.forEach(function (r, i) {
-      var y = y0 + 34 + i * dy;
-      kids.push(O.note(x0, y + 4.5, r[0], {}));
-      r[1].forEach(function (v, j) { kids.push(O.tag(xs[j], y, v, { tone: i === 1 && j === 0 ? 'accent' : 'plain' })); });
-    });
-    // the drawing is the full width of the table, so the two margins are equal
-    kids.push(O.el('rect', { x: x0, y: y0, width: lab + 2 * dx, height: 2, fill: 'none' }));
-    return { svg: O.svg(W, y0 + 34 + (rws.length - 1) * dy + 26, 'Three APIs and two fields. The Messages API takes the rules in the field system and the turns in the field messages. Chat Completions takes the rules as the first message of the field messages. The Responses API takes the rules in the field instructions and the turns in the field input.', kids), legend: null };
+    function field(name, y, inner, h) { return function (cx, top, kids) { kids.push(K.mid(cx, top + y + 13, name, { code: true })); inner.forEach(function (t, i) { kids.push(K.cell(cx, top + y + 36 + i * 32, 170, 28, t === 'the rules' ? 'accent' : 'lilac', t, { strong: t === 'the rules' })); }); }; }
+    function one(cap, fs) { return { cap: cap, h: 154, draw: function (cx, top, w, kids) { fs.forEach(function (f) { f(cx, top, kids); }); } }; }
+    return K.panels(phone, [one('MESSAGES API', [field('system', 0, ['the rules']), field('messages', 58, ['user turn', 'reply'])]), one('CHAT COMPLETIONS', [field('messages', 0, ['the rules', 'user turn', 'reply'])]), one('RESPONSES API', [field('instructions', 0, ['the rules']), field('input', 58, ['user turn', 'reply'])])],
+      'One set of rules in three requests. The Messages API has the rules in the field system, next to the field messages. Chat Completions has the rules as the first item of the list messages. The Responses API has the rules in the field instructions, next to the field input.');
   }
 
-  /* grow: the input tokens of one turn, at three points of a chat of ten turns. The accent is turn 10. */
+  /* grow · chart of units: the messages that one turn sends. Each tile is one message. The accent is the new message of the turn. */
   function grow(phone) {
-    return rows(phone, 'INPUT TOKENS OF ONE TURN', [
-      ['Turn 1 · 1 message', '53', 53 / 528], ['Turn 5 · 9 messages', '267', 267 / 528], ['Turn 10 · 19 messages', '528', 1, true]
-    ], 'On the test Mac, turn 1 sent 1 message and 53 input tokens. Turn 5 sent 9 messages and 267 input tokens. Turn 10 sent 19 messages and 528 input tokens.');
+    var s = K.size(phone), step = phone ? 104 : 190, tw = phone ? 76 : 120, th = 9, g = 3, base = 34 + 19 * (th + g), kids = [];
+    [['Turn 1', 1, '53 tokens'], ['Turn 5', 9, '267 tokens'], ['Turn 10', 19, '528 tokens']].forEach(function (r, i) {
+      var x = s.C + (i - 1) * step, top = base - r[1] * (th + g);
+      for (var k = 0; k < r[1]; k++) kids.push(K.rect(x - tw / 2, base - (k + 1) * (th + g), tw, th, k === r[1] - 1 ? 'accent' : 'lilac', 2));
+      kids.push(K.mid(x, top - 9, r[2], { strong: true }), K.mid(x, base + 18, r[0]));
+    });
+    return { svg: O.svg(s.W, base + 50, 'Each tile is one message. Turn 1 sends 1 message and 53 input tokens. Turn 5 sends 9 messages and 267 input tokens. Turn 10 sends 19 messages and 528 input tokens. One message of each turn is new. The others are sent again.', kids.concat([K.mid(s.C, base + 40, phone ? 'top tile: new · the others: sent again' : 'the top tile is the new message · the others are sent again')])), legend: null };
   }
 
   /* cut: the words of the answer under a cap, with thinking off and on. The accent is the empty answer. */
   function cut(phone) {
-    return rows(phone, 'WORDS OF THE ANSWER', [
+    return K.rows(phone, 'WORDS OF THE ANSWER', [
       ['Cap 1,024 · thinking off', '76 · end_turn', 1], ['Cap 20 · thinking off', '18 · max_tokens', 18 / 76],
       ['Cap 1,024 · thinking on', '0 · max_tokens', 0, true]
     ], 'On the test Mac, with thinking off and a cap of 1,024 tokens, the answer had 76 words, and the stop reason was end_turn. With a cap of 20 tokens, the answer had 18 words, and the stop reason was max_tokens. With thinking on and a cap of 1,024 tokens, the answer had 0 words, and the stop reason was max_tokens.');
   }
 
-  /* top: the seconds for one call, with the data of the request in the user turn or on top of the system prompt. The accent is the slow place. */
+  /* top · compare: the order of one prompt, in two versions. Butter is the part from the cache. The accent is the data that changes. */
   function top(phone) {
-    return rows(phone, 'SECONDS FOR ONE CALL', [
-      ['Data in the user turn', '0.6 s', 0.6 / 2], ['Data on top of the system prompt', '2.0 s', 1, true]
-    ], 'On the test Mac, one call took 0.6 seconds with the data of the request in the user turn. One call took 2.0 seconds with the data on top of the system prompt.');
+    function one(cap, ls, res, ok) { return { cap: cap, h: 176, draw: function (cx, top, w, kids) { var y = K.stack(cx, top, w, ls, kids); kids.push(O.tag(cx, y + 20, res, { tone: ok ? 'good' : 'bad' })); } }; }
+    return K.panels(phone, [one('DATA IN THE USER TURN', [['policy · from the cache', 92, 'butter'], ['data of this request', 34, 'accent']], '0.6 seconds', true), one('DATA ON TOP', [['data of this request', 34, 'accent'], ['policy · read again', 92, 'stone']], '2.0 seconds', false)],
+      'One prompt in two orders. With the policy first and the data of the request in the user turn, the policy comes from the cache, and the call takes 0.6 seconds. With the data on top, the model reads the policy again, and the call takes 2.0 seconds.');
   }
 
   window.LESSON_FIGS = { forget: forget, rule: rule, place: place, grow: grow, cut: cut, top: top };

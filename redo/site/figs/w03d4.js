@@ -1,61 +1,44 @@
-/* w03d4 · Structured JSON output: the flat figures of the lesson page (Origin diagram kit).
-   One figure for each of the five parts. Each function gets `phone` and returns { svg, legend }; figs/mount.js puts each one
-   in its sheet (.o-sheet[data-fig]). A wide drawing is 700 units, a phone drawing 340. Each drawing has equal left and
-   right margins and one accent. The numbers come from the test Mac of the course (see redo/RETROFIT.md, section 12, item 22). */
+/* w03d4 · Structured JSON output: the flat figures of the lesson page. One figure for each part; the kind comes from the text (figs/kinds.js).
+   The numbers come from the labs of the lesson, on the test Mac (see redo/RETROFIT.md, section 12, item 22). */
 (function () {
-  var O = window.Origin;
-  function bar(x, y, w, h, m) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: O.mat(m, 1), stroke: O.INK, 'stroke-width': O.SW }); }
-  function accentBar(x, y, w, h) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: 'var(--accent)', stroke: O.INK, 'stroke-width': O.SW }); }
+  var O = window.Origin, K = window.OriginKinds;
 
-  /* Rows of bars on one scale. rws: [label, value text, part of the full width (0 to 1), accent, material]. */
-  function rows(phone, capText, rws, aria) {
-    var W = phone ? 340 : 700, C = W / 2, BW = phone ? 300 : 440, x0 = Math.round(C - BW / 2), x1 = x0 + BW, kids = [];
-    var dy = 58, y0 = capText ? 50 : 24;
-    if (capText) kids.push(O.note(C, 18, capText, { anchor: 'middle', caps: true }));
-    rws.forEach(function (r, i) {
-      var y = y0 + i * dy, w = Math.max(4, Math.round(r[2] * BW));
-      kids.push(O.note(x0, y, r[0], { strong: !!r[3] }));
-      kids.push(O.note(x1, y, r[1], { anchor: 'end', strong: !!r[3] }));
-      kids.push(bar(x0, y + 8, BW, 16, 'stone'));
-      kids.push(r[3] ? accentBar(x0, y + 8, w, 16) : bar(x0, y + 8, w, 16, r[4] || 'mint'));
-    });
-    return { svg: O.svg(W, y0 + (rws.length - 1) * dy + 38, aria, kids), legend: null };
-  }
-
-  /* hand: 20 replies to "reply in JSON" with no schema. The accent is the replies that json.loads rejected. */
+  /* hand · compare: two replies to one request. The accent is the code fence that breaks the parser. */
   function hand(phone) {
-    return rows(phone, 'REPLIES OF 20, WITH NO SCHEMA', [
-      ['Parsed with json.loads', '16', 16 / 20], ['In a code fence · did not parse', '4', 4 / 20, true]
-    ], 'On the test Mac, 16 of 20 replies to "reply in JSON" parsed with json.loads. The other 4 had a code fence around the JSON and did not parse.');
+    function one(cap, ls, res, ok) { return { cap: cap, h: 158, draw: function (cx, top, w, kids) {
+      kids.push(K.mid(cx, top + 8, 'the reply starts with')); K.stack(cx, top + 18, w, ls, kids);
+      kids.push(O.link([[cx, top + 91], [cx, top + 112]], 'call', false), O.tag(cx, top + 132, res, { tone: ok ? 'good' : 'bad' })); } }; }
+    return K.panels(phone, [one('16 OF 20 REPLIES', [['{ "amount": 120.5, …', 66, 'lilac']], 'json.loads gives a dict', true), one('4 OF 20 REPLIES', [['```json', 28, 'accent'], ['{ "amount": 120.5, …', 34, 'lilac']], 'json.loads raises an error', false)],
+      'Two replies to the same request, with no schema. In 16 of 20 replies, the text starts with the JSON object, and json.loads gives a dict. In 4 of 20 replies, a code fence comes first, and json.loads raises an error.');
   }
 
-  /* shapes: the replies that used the field name of the request, with a schema and with JSON mode. The accent is JSON mode. */
-  function shapes(phone) {
-    return rows(phone, phone ? 'REPLIES WITH pay_date, OF 20' : 'REPLIES WITH THE FIELD NAME pay_date, OF 20', [
-      ['JSON schema', '20', 1], ['JSON mode', '16', 16 / 20, true]
-    ], 'On the test Mac, all 20 replies parsed in the two modes. With a JSON schema, 20 of 20 replies had the field pay_date. With JSON mode, 16 of 20 had pay_date, and 4 had payDate.');
+  /* mask · flow: the schema is a gate in front of the next token. The accent is the gate. */
+  function mask(phone) {
+    return K.fan(phone, { t: 'the reply so far: { "amount":', m: 'lilac' }, { t: 'the schema: a number comes next', m: 'accent' }, [
+      { t: '42', m: 'mint', tag: 'can come', tone: 'good' }, { t: '120', m: 'mint', tag: 'can come', tone: 'good' }, { t: 'about', tag: 'blocked', tone: 'bad', stop: true }, { t: '{', tag: 'blocked', tone: 'bad', stop: true }
+    ], 'The reply so far is an open brace and the key amount. The schema says that a number comes next. So the tokens 42 and 120 can come. The server blocks the tokens about and open brace.');
   }
 
-  /* enforce: the replies that matched the schema, for the three API shapes of the local server. The accent is the API that ignored the schema. */
+  /* enforce · flow: one class goes to three APIs of the local server. The accent is the API that ignored the schema. */
   function enforce(phone) {
-    return rows(phone, phone ? 'REPLIES THAT MATCHED, OF 10' : 'REPLIES THAT MATCHED THE SCHEMA, OF 10', [
-      ['Chat Completions', '10', 1], ['Responses API', '10', 1], ['Messages API', '0', 0, true]
-    ], 'On the local server of the test Mac, 10 of 10 replies matched the schema with Chat Completions and with the Responses API. With the Messages API, 0 of 10 matched: each reply was text with no JSON.');
+    return K.fan(phone, { t: 'the PaymentRequest class', m: 'sky' }, null, [
+      { t: phone ? 'Chat' : 'Chat Completions', m: 'mint', tag: '10 of 10', tone: 'good' }, { t: phone ? 'Responses' : 'Responses API', m: 'mint', tag: '10 of 10', tone: 'good' }, { t: phone ? 'Messages' : 'Messages API', m: 'accent', tag: '0 of 10', tone: 'bad', stop: true }
+    ], 'One Pydantic class, sent as a schema to three APIs of the local server. With Chat Completions and with the Responses API, 10 of 10 replies matched. With the Messages API, 0 of 10 matched, because the server ignored the schema.');
   }
 
-  /* retry: the model calls until the reply was a valid object, with and without the schema in the system prompt. The accent is the prompt with no schema. */
+  /* retry · flow: one reply gets better with each error text. The accent is the valid reply. */
   function retry(phone) {
-    return rows(phone, 'MODEL CALLS UNTIL A VALID OBJECT', [
-      ['Schema in the prompt', '1', 1 / 3], ['No schema in the prompt', '3', 1, true]
-    ], 'On the test Mac, with the schema in the system prompt, the first reply was a valid object. With no schema in the prompt, the third reply was valid, after two rounds with the error text.');
+    return K.flow(phone, [{ t: 'Reply 1', s: '3 errors', m: 'stone' }, { t: 'Reply 2', s: '1 error', m: 'stone' }, { t: 'Reply 3', s: 'valid object', m: 'accent' }], ['error text', 'error text'],
+      'With no schema in the prompt, the first reply has 3 errors. The error text goes back to the model. The second reply has 1 error, and the error text goes back again. The third reply is a valid object.');
   }
 
-  /* values: 10 schema-forced replies to a question that is not about a payment. The accent is the replies with the correct content. */
+  /* values · anatomy: one real reply to the question about the capital of Australia. Each field has a valid shape. The accent is the invented amount. */
   function values(phone) {
-    return rows(phone, phone ? 'REPLIES OF 10, QUESTION OFF TOPIC' : 'REPLIES OF 10, FOR A QUESTION ABOUT A CAPITAL CITY', [
-      ['Valid shape', '10', 1], [phone ? 'Correct content' : 'Correct content · intent other, no amount, no date', '2', 0.2, true]
-    ], 'On the test Mac, the question "What is the capital of Australia?" got 10 replies with a valid shape. Only 2 of the 10 had the correct content: the intent other, with no amount and no date.');
+    return K.anatomy(phone, [
+      { t: '"intent": "pay_bill"', s: 'valid word, but it is no payment', m: 'lilac' }, { t: '"amount": 50.0', s: 'valid number, invented', m: 'accent' },
+      { t: '"pay_date": "2024-10-10"', s: 'valid text, invented', m: 'lilac' }, { t: '"summary": "customer pays …"', s: 'valid text, not true', m: 'lilac' }
+    ], 'One reply to the question What is the capital of Australia. The intent pay_bill is a valid word, but the question is no payment. The amount 50.0 is a valid number, but the model invented it. The pay date 2024-10-10 and the summary are valid text, and they are not true.');
   }
 
-  window.LESSON_FIGS = { hand: hand, shapes: shapes, enforce: enforce, retry: retry, values: values };
+  window.LESSON_FIGS = { hand: hand, mask: mask, enforce: enforce, retry: retry, values: values };
 })();

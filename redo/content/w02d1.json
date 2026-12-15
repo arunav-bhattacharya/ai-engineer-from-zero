@@ -43,8 +43,8 @@
    "fig": {
     "id": "pieces",
     "title": "A common word is one token, and a rare word is three",
-    "lead": "Four texts and their token counts.",
-    "caption": "Counted with the tokenizer o200k_base of OpenAI. Each tokenizer has its own pieces and its own IDs."
+    "lead": "Four texts, cut into their tokens.",
+    "caption": "Cut with the tokenizer o200k_base of OpenAI. Each tokenizer has its own pieces and its own IDs."
    },
    "refs": [
     {
@@ -81,7 +81,7 @@
    "fig": {
     "id": "merges",
     "title": "Three merges make 11 tokens into 5",
-    "lead": "The string aaabdaaabac, one byte for each letter.",
+    "lead": "The string aaabdaaabac after each merge. At the start, each letter is one token.",
     "caption": "Each merge joins the most frequent pair of neighbors into one new token."
    },
    "refs": [
@@ -151,12 +151,12 @@
   },
   {
    "h": "Count with the tokenizer you ship",
-   "body": "For a budget or a limit, count with the model that you ship. A rule of thumb gives only a rough size.\n\nEach provider gives you a count:\n\n- A local model: Ollama gives the token counts in the `usage` part of each response. That is the name in the OpenAI library, which the labs use. The API of Ollama names them `prompt_eval_count` and `eval_count`.\n- Claude: the `count_tokens` endpoint counts with the tokenizer of the model that you name. (An endpoint is a URL in an API.) The count costs nothing, but the endpoint needs a key.\n- Older OpenAI models: the `tiktoken` package counts on your Mac. It is the open-source tokenizer library of OpenAI.\n- GPT-6 has no public tokenizer, so read its counts from `usage` after each call.\n\nTo count before you ask the local model for a full answer, use `w02/claude_count.py` from the Code section:\n\n1. Ollama has no count endpoint. It answers 404.\n2. So the file asks for an answer of 1 token.\n3. Then the file reads the input count of that call.\n\nThis is the output on the test Mac:\n\n```text\nmodel: qwen3.5:4b\nEnglish   44 chars   23 input tokens\nHindi     55 chars   38 input tokens\nBengali   39 chars   32 input tokens\n```\n\nA paid API is your choice, with your own key (w03d1). With `LLM_PROVIDER=claude`, the same file calls the count endpoint of Claude.\n\nThe count of a prompt is higher than the count of its text. A chat format puts markers around each message for its role: the system, the user or the assistant. Qwen puts `<|im_start|>user` before each user message. The figure shows the result: a prompt of one word, \"Hi\", is 13 tokens on the local model.\n\nTwo tools give two counts for the same text, as two different rulers do. Compare only numbers from the same tool.\n\nNext action: do the box below, and compare two counters.",
+   "body": "For a budget or a limit, count with the model that you ship. A rule of thumb gives only a rough size.\n\nEach provider gives you a count:\n\n- A local model: Ollama gives the token counts in the `usage` part of each response. That is the name in the OpenAI library, which the labs use. The API of Ollama names them `prompt_eval_count` and `eval_count`.\n- Claude: the `count_tokens` endpoint counts with the tokenizer of the model that you name. (An endpoint is a URL in an API.) The count costs nothing, but the endpoint needs a key.\n- Older OpenAI models: the `tiktoken` package counts on your Mac. It is the open-source tokenizer library of OpenAI.\n- GPT-6 has no public tokenizer, so read its counts from `usage` after each call.\n\nTo count before you ask the local model for a full answer, use `w02/claude_count.py` from the Code section:\n\n1. Ollama has no count endpoint. It answers 404.\n2. So the file asks for an answer of 1 token.\n3. Then the file reads the input count of that call.\n\nThis is the output on the test Mac:\n\n```text\nmodel: qwen3.5:4b\nEnglish   44 chars   23 input tokens\nHindi     55 chars   38 input tokens\nBengali   39 chars   32 input tokens\n```\n\nA paid API is your choice, with your own key (w03d1). With `LLM_PROVIDER=claude`, the same file calls the count endpoint of Claude.\n\nThe count of a prompt is higher than the count of its text. A chat format puts markers around each message for its role: the system, the user or the assistant. Qwen puts `<|im_start|>user` before each user message. The figure shows all the tokens of a prompt of one word, \"Hi\". On the local model, there are 13, and only one is your text.\n\nTwo tools give two counts for the same text, as two different rulers do. Compare only numbers from the same tool.\n\nNext action: do the box below, and compare two counters.",
    "fig": {
     "id": "wrapper",
     "title": "A prompt of one word is 13 tokens, because the chat format adds markers",
-    "lead": "Input tokens of two prompts on the local model.",
-    "caption": "Measured on the test Mac with qwen3.5:4b. The markers are in each prompt, short or long."
+    "lead": "The 13 tokens that the local model reads for the prompt \"Hi\".",
+    "caption": "From the chat format of qwen3.5:4b, with the thinking step off. The sign \\n is a line break."
    },
    "refs": [
     {
@@ -183,11 +183,11 @@
   },
   {
    "h": "Tokens are the meter",
-   "body": "Find the cost of a request: tokens times price. Tokens are the meter of each limit and each bill.\n\nTokens set four things:\n\n- Price: a paid API has one price for each million input tokens, and one for each million output tokens. Output costs about 5 times as much as input.\n- The context window (w02d3): a token limit on the input and the output together.\n- `max_tokens`: a setting of each request. It is the cap on the tokens that the model can write. The count includes hidden thinking: the reasoning that some models write before the answer.\n- Speed: the model writes one token at a time, so a long reply takes more time.\n\nA local model costs no money for each token. But its limits and its speed still use tokens. When you move a feature to a paid API, the token counts become the bill.\n\nDo the math for one request. The example prices are $1 for each million input tokens and $5 for each million output tokens:\n\n1. Input: 2,000 tokens cost $0.0020.\n2. Output: 300 tokens cost $0.0015.\n3. Total: $0.0035 for one request.\n4. At 100,000 requests a day: $350 a day.\n\nThe figure shows the two parts. The 300 output tokens cost almost as much as the 2,000 input tokens.\n\nLook at the input side too. A long system prompt goes out again on each call, so you pay for it again on each call. w02d6 uses real prices.\n\nNext action: run the box below, and change the length of the reply.",
+   "body": "Find the cost of a request: tokens times price. Tokens are the meter of each limit and each bill.\n\nTokens set four things:\n\n- Price: a paid API has one price for each million input tokens, and one for each million output tokens. Output costs about 5 times as much as input.\n- The context window (w02d3): a token limit on the input and the output together.\n- `max_tokens`: a setting of each request. It is the cap on the tokens that the model can write. The count includes hidden thinking: the reasoning that some models write before the answer.\n- Speed: the model writes one token at a time, so a long reply takes more time.\n\nA local model costs no money for each token. But its limits and its speed still use tokens. When you move a feature to a paid API, the token counts become the bill.\n\nDo the math for one request. The example prices are $1 for each million input tokens and $5 for each million output tokens:\n\n1. Input: 2,000 tokens cost $0.0020.\n2. Output: 300 tokens cost $0.0015.\n3. Total: $0.0035 for one request.\n4. At 100,000 requests a day: $350 a day.\n\nThe figure shows the share of each side. The 300 output tokens cost almost as much as the 2,000 input tokens.\n\nLook at the input side too. A long system prompt goes out again on each call, so you pay for it again on each call. w02d6 uses real prices.\n\nNext action: run the box below, and change the length of the reply.",
    "fig": {
     "id": "meter",
-    "title": "300 output tokens cost almost as much as 2,000 input tokens",
-    "lead": "The cost of one request at the example prices.",
+    "title": "The output is 13% of the tokens and 43% of the cost",
+    "lead": "One request, as tokens and as dollars.",
     "caption": "Example prices: $1 for each million input tokens and $5 for each million output tokens."
    },
    "refs": [

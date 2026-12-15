@@ -43,7 +43,7 @@
    "fig": {
     "id": "first",
     "title": "The stream showed its first text after 0.05 seconds, and the blocking call after 3",
-    "lead": "The same request for about 150 words, sent in two ways, on the test Mac.",
+    "lead": "What the user sees during one call, on the test Mac. The time goes from left to right.",
     "caption": "The middle of four runs. The blocking call took 2.2 to 4.3 seconds. The stream ended after 2.7 to 4.5 seconds, so the total time was about the same."
    },
    "try": {
@@ -77,11 +77,11 @@
   },
   {
    "h": "What comes over the wire",
-   "body": "Read a stream as a list of small events in a fixed order. Claude, OpenAI and Ollama send them as server-sent events (SSE): the server keeps one HTTP response open and writes many events to it.\n\nOn the wire, one event is some lines of text and then an empty line. One event of the Messages API has the line `event: content_block_delta`, and then the line `data: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Hello\"}}`. An SSE endpoint in Quarkus uses the same protocol.\n\nAn SDK reads the events for you, but you must know their order. A stream of the [Messages API](https://platform.claude.com/docs/en/build-with-claude/streaming) has this order:\n\n1. `message_start` opens a message with no content.\n2. Each content block sends `content_block_start`, then `content_block_delta` events, then `content_block_stop`.\n3. One or more `message_delta` events give the stop reason and the usage.\n4. `message_stop` closes the stream.\n\nThe figure counts the events of one short reply from the local server. Ten of the 15 events were `content_block_delta`, one for each token of the answer.\n\nEach `content_block_delta` has a delta, and the delta has a type:\n\n- `text_delta`: a piece of the visible answer.\n- `input_json_delta`: a piece of the JSON input of a tool call (w08d1). Join the pieces, and parse them at `content_block_stop`.\n- `thinking_delta` and `signature_delta`: pieces of a thinking block.\n\nA `ping` event can come at any point. The docs say that new event types can come later, so your code must ignore a type that it does not know. The usage in `message_delta` is cumulative, so keep the last one.\n\nNext action: run the box below, and find the six event names in the output.",
+   "body": "Read a stream as a list of small events in a fixed order. Claude, OpenAI and Ollama send them as server-sent events (SSE): the server keeps one HTTP response open and writes many events to it.\n\nOn the wire, one event is some lines of text and then an empty line. One event of the Messages API has the line `event: content_block_delta`, and then the line `data: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Hello\"}}`. An SSE endpoint in Quarkus uses the same protocol.\n\nAn SDK reads the events for you, but you must know their order. A stream of the [Messages API](https://platform.claude.com/docs/en/build-with-claude/streaming) has this order:\n\n1. `message_start` opens a message with no content.\n2. Each content block sends `content_block_start`, then `content_block_delta` events, then `content_block_stop`.\n3. One or more `message_delta` events give the stop reason and the usage.\n4. `message_stop` closes the stream.\n\nThe figure shows the events of one short reply from the local server. Ten of the 15 events were `content_block_delta`, one for each token of the answer.\n\nEach `content_block_delta` has a delta, and the delta has a type:\n\n- `text_delta`: a piece of the visible answer.\n- `input_json_delta`: a piece of the JSON input of a tool call (w08d1). Join the pieces, and parse them at `content_block_stop`.\n- `thinking_delta` and `signature_delta`: pieces of a thinking block.\n\nA `ping` event can come at any point. The docs say that new event types can come later, so your code must ignore a type that it does not know. The usage in `message_delta` is cumulative, so keep the last one.\n\nNext action: run the box below, and find the six event names in the output.",
    "fig": {
     "id": "wire",
     "title": "Ten of the 15 events carried the text",
-    "lead": "The events of one short reply of the Messages API, in their order on the wire.",
+    "lead": "The events of one short reply of the Messages API, from the first to the last.",
     "caption": "One run on the local server, for the request \"Say hi in five words\". The reply had 10 tokens."
    },
    "try": {
@@ -117,9 +117,9 @@
    "body": "Write one loop for each API. The idea is the same in all three: print each piece when it comes, and read the usage at the end.\n\n- Claude SDK: `with client.messages.stream(...) as s:`, then a loop over `s.text_stream`. It gives only strings of text. After the loop, `s.get_final_message()` returns the full message with `usage` and `stop_reason`.\n- Responses API of OpenAI: pass `stream=True`, and branch on `event.type`. Print `event.delta` for `response.output_text.delta`. The event `response.completed` has the full response and its usage.\n- Chat Completions: each chunk has `chunk.choices[0].delta.content`, which can be empty. Ask for the counts with `stream_options={\"include_usage\": True}`. They come in a last chunk with no choices.\n\nThe local server speaks all three, so each script runs with no key. On the test Mac, a text stream of the Responses API had nine event types, from `response.created` to `response.completed`. Each event had a `sequence_number`. [The OpenAI guide](https://developers.openai.com/api/docs/guides/streaming-responses) says to handle three bad ends separately: `response.incomplete`, `response.failed` and `error`.\n\nPrint each piece with `print(text, end=\"\", flush=True)`. The figure shows the reason. With `flush`, the first text was on the screen after 0.7 seconds, in about 170 small writes. Without `flush`, Python kept the text in a buffer. All of it came in one write after 3.5 seconds, when the reply was complete.\n\nSo a stream on the wire is not always a stream on the screen. Each layer between the model and the user must pass each piece on at once.\n\nThe `with` block closes the connection, also when your loop stops early.\n\nNext action: run the box below, and see the text come in pieces.",
    "fig": {
     "id": "flush",
-    "title": "Without flush, all the text came in one write at the end",
-    "lead": "The seconds until the first text was on the screen, for one stream in a terminal on the test Mac.",
-    "caption": "Two runs for each row. The times include the start of Python, about 0.6 seconds. Without flush, the full reply came in 1 or 2 writes."
+    "title": "Without flush, a buffer holds the text until the end",
+    "lead": "The way of the text from print to the screen, with the time of the first text on the test Mac.",
+    "caption": "Two runs for each version. The times include the start of Python, about 0.6 seconds."
    },
    "try": {
     "title": "Stream with three APIs",
@@ -149,8 +149,8 @@
    "body": "Handle an error that comes after HTTP 200. A blocking call succeeds or fails with an HTTP status. A stream sends HTTP 200 first, and then it sends events. [The Claude docs](https://platform.claude.com/docs/en/api/errors) say that an error can occur after the API returns a 200 response.\n\nOn Claude, the usual one is `overloaded_error`. In a blocking call, the same overload is HTTP 529.\n\nThe figure shows the difference, with a fake server on the test Mac:\n\n- The server answered HTTP 529 before the stream. The SDK sent the request 3 times, and then it raised `OverloadedError`. Two retries are its default.\n- The server sent HTTP 200, two pieces of text and then an error event. The SDK sent the request one time, and it raised `APIStatusError` with a `status_code` of 200.\n\nSo a branch `except anthropic.OverloadedError` does not catch the second case. The real type of the error is in `e.body`. And the user already saw 33 characters of an answer.\n\n**A stream can fail after HTTP 200. Save the reply only after the final event.**\n\nDecide the next step from the text that the user saw:\n\n- No text: send the full call again.\n- Some text: remove it and start again, or keep it with a mark that it is cut off.\n- Some text that you want to keep: [the docs](https://platform.claude.com/docs/en/build-with-claude/streaming) give a way for Claude 4.6 and later models. Send a new user message that starts with \"Your previous response was interrupted\", give the text so far, and ask the model to continue.\n\nTwo limits apply. Claude 4.6 and later models reject a prefill (w03d2), so you cannot continue from the start of an assistant turn. You cannot recover a part of a tool use block or of a thinking block, so start those again.\n\nNext action: run the box below, and count the requests in each mode.",
    "fig": {
     "id": "retry",
-    "title": "The SDK sent the request 3 times for HTTP 529, and one time for an error after HTTP 200",
-    "lead": "The requests that the Claude SDK sent for one call to a fake server, on the test Mac.",
+    "title": "The SDK retries an error before the stream, and not an error in the stream",
+    "lead": "The messages between the Claude SDK and a fake server, on the test Mac.",
     "caption": "The fake server gave the same overload error in the two cases. With HTTP 529, the SDK raised the error after about 1.5 seconds."
    },
    "try": {
@@ -187,8 +187,8 @@
    "body": "Check five more points before a stream goes to real users:\n\n- Thinking is silent. On the test Mac, with thinking on, the first text came after 26 to 61 seconds. Show that the model is active, and set an idle limit between events.\n- A proxy or a gateway that buffers a response makes a stream into a wait. Check that your web layer passes each SSE event on at once.\n- Half a JSON object does not parse. Stream text for people, and parse JSON at the end.\n- If the user closes the tab, stop the read and close the stream. Then your server does not wait for output that nobody reads.\n- Moderation is harder. [The OpenAI guide](https://developers.openai.com/api/docs/guides/streaming-responses) says that moderation scores are not in the partial output. So a stream can show text before a check runs.\n\nThe figure shows the first point. A stream of a model that thinks has pieces from the first moment: the first thinking piece came after 0.1 seconds. But a thinking piece is not text for the user.\n\nTest a stream in a simple way: collect the pieces in one string, and assert on that string. The box below does this.\n\nLog two numbers for each streamed call: the TTFT and the total time. Users feel the first number. Timeouts and cost come from the second.\n\nNow the blank screen of the demo has a fix. A stream fills the wait with words, for the same price. It also has one new failure: an error after HTTP 200.\n\nNext action: run the box below. Then do the task. After that comes w03d4.",
    "fig": {
     "id": "silent",
-    "title": "With thinking on, the first text came after 46 seconds",
-    "lead": "The seconds until the first piece of a stream, by the kind of piece, on the test Mac.",
+    "title": "With thinking on, the server sends pieces, and the user sees nothing for 46 seconds",
+    "lead": "One stream from two sides, on the test Mac. The time goes from left to right.",
     "caption": "The middle of five runs, for a question with an answer of two sentences. The first text came after 26 to 61 seconds."
    },
    "try": {
