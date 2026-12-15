@@ -362,7 +362,17 @@ a.brand { color: inherit; text-decoration: none; }
 /* The rails are lists of words on the paper: no panel, no fill */
 .rail { position: sticky; top: calc(var(--hdr, 54px) + 32px); align-self: start; max-height: calc(100vh - var(--hdr, 54px) - 48px); display: flex; flex-direction: column; transition: top .28s ease, max-height .28s ease; }
 .rail.ido-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
-.rail__body { min-height: 0; overflow: auto; scrollbar-width: thin; padding: 0 6px 12px 2px; }
+.rail__body { min-height: 0; overflow: auto; padding: 0 6px 12px 2px; }
+/* The scroll bar of a rail: slim, and on screen only while the rail scrolls (lesson.js sets .is-scrolling).
+   Its width stays reserved, so no text moves. scrollbar-width would switch the ::-webkit-scrollbar rules off. */
+.rail__body::-webkit-scrollbar { width: 5px; height: 5px; }
+.rail__body::-webkit-scrollbar-track, .rail__body::-webkit-scrollbar-corner { background: transparent; }
+.rail__body::-webkit-scrollbar-thumb { border-radius: 3px; background: transparent; }
+.rail__body.is-scrolling::-webkit-scrollbar-thumb { background: var(--hair-2); }
+@supports not selector(::-webkit-scrollbar) {
+  .rail__body { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .rail__body.is-scrolling { scrollbar-color: var(--hair-2) transparent; }
+}
 .rail__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
 .rail__head b { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .rail__btns { display: flex; gap: 2px; flex: none; }
@@ -1459,6 +1469,15 @@ html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
 /* an output block (plain text) wraps, so a long answer line stays in the column; code keeps its lines */
 pre.cx[data-lang="text"] { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media print { .cpy { display: none; } }
+/* Scroll bars, on every page: slim, in the hairline colour, with no track, light and dark. The side rails of a lesson
+   hide theirs at rest (lesson.css). scrollbar-width must be auto, or the browser ignores the ::-webkit-scrollbar rules. */
+@supports selector(::-webkit-scrollbar) { * { scrollbar-width: auto !important; } }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: 4px; background: var(--hair-2); }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+html { scrollbar-color: var(--hair-2) transparent; }
+@supports selector(::-webkit-scrollbar) { html { scrollbar-color: auto; } }
 
 </style>
 <script>try{if(!localStorage.getItem('origin-style-2')&&localStorage.getItem('afz-theme')==='dark')localStorage.setItem('origin-style-2',JSON.stringify({theme:'dark'}))}catch(e){}
@@ -5830,6 +5849,15 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w09d9-limits"
     var k = f.dataset.fold || f.dataset.unfold; folds[k] = !!f.dataset.fold; store.set('afz-folds', folds); applyFolds();
   });
   applyFolds();
+
+  // The scroll bar of a side rail is on screen only while that rail scrolls
+  [].forEach.call(document.querySelectorAll('.rail__body'), function (el) {
+    var t = 0;
+    el.addEventListener('scroll', function () {
+      el.classList.add('is-scrolling'); clearTimeout(t);
+      t = setTimeout(function () { el.classList.remove('is-scrolling'); }, 900);
+    }, { passive: true });
+  });
 
   // Course contents: expand or collapse all sections
   lay.addEventListener('click', function (e) {
