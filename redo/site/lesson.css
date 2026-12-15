@@ -40,7 +40,17 @@ a.brand { color: inherit; text-decoration: none; }
 /* The rails are lists of words on the paper: no panel, no fill */
 .rail { position: sticky; top: calc(var(--hdr, 54px) + 32px); align-self: start; max-height: calc(100vh - var(--hdr, 54px) - 48px); display: flex; flex-direction: column; transition: top .28s ease, max-height .28s ease; }
 .rail.ido-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
-.rail__body { min-height: 0; overflow: auto; scrollbar-width: thin; padding: 0 6px 12px 2px; }
+.rail__body { min-height: 0; overflow: auto; padding: 0 6px 12px 2px; }
+/* The scroll bar of a rail: slim, and on screen only while the rail scrolls (lesson.js sets .is-scrolling).
+   Its width stays reserved, so no text moves. scrollbar-width would switch the ::-webkit-scrollbar rules off. */
+.rail__body::-webkit-scrollbar { width: 5px; height: 5px; }
+.rail__body::-webkit-scrollbar-track, .rail__body::-webkit-scrollbar-corner { background: transparent; }
+.rail__body::-webkit-scrollbar-thumb { border-radius: 3px; background: transparent; }
+.rail__body.is-scrolling::-webkit-scrollbar-thumb { background: var(--hair-2); }
+@supports not selector(::-webkit-scrollbar) {
+  .rail__body { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .rail__body.is-scrolling { scrollbar-color: var(--hair-2) transparent; }
+}
 .rail__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
 .rail__head b { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .rail__btns { display: flex; gap: 2px; flex: none; }

@@ -37,6 +37,15 @@
   });
   applyFolds();
 
+  // The scroll bar of a side rail is on screen only while that rail scrolls
+  [].forEach.call(document.querySelectorAll('.rail__body'), function (el) {
+    var t = 0;
+    el.addEventListener('scroll', function () {
+      el.classList.add('is-scrolling'); clearTimeout(t);
+      t = setTimeout(function () { el.classList.remove('is-scrolling'); }, 900);
+    }, { passive: true });
+  });
+
   // Course contents: expand or collapse all sections
   lay.addEventListener('click', function (e) {
     var b = e.target.closest('[data-all]'); if (!b) return;

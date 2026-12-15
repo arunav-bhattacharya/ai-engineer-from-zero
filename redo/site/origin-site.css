@@ -264,3 +264,12 @@ html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
 /* an output block (plain text) wraps, so a long answer line stays in the column; code keeps its lines */
 pre.cx[data-lang="text"] { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media print { .cpy { display: none; } }
+/* Scroll bars, on every page: slim, in the hairline colour, with no track, light and dark. The side rails of a lesson
+   hide theirs at rest (lesson.css). scrollbar-width must be auto, or the browser ignores the ::-webkit-scrollbar rules. */
+@supports selector(::-webkit-scrollbar) { * { scrollbar-width: auto !important; } }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: 4px; background: var(--hair-2); }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+html { scrollbar-color: var(--hair-2) transparent; }
+@supports selector(::-webkit-scrollbar) { html { scrollbar-color: auto; } }
