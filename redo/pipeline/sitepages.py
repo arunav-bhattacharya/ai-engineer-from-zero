@@ -6,6 +6,7 @@ and web/404.html (the worker answers every missing address with it and the statu
 The words and links come from redo/site/sitepages.json. The pages use the same Origin shell as the landing page: top bar,
 Style menu, search. usage: python3 redo/pipeline/sitepages.py"""
 import ast, html, json, os, pathlib, re
+import roadmap   # the roadmap drawing, the same one as on the home page (landing.py)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB, SITE = pathlib.Path(os.environ.get("AFZ_WEB", REPO / "web")), REPO / "redo/site"
@@ -109,7 +110,7 @@ def shell(title, body, desc, extra_js=""):
 {PIECES["MAP_CSS"]}
 {(SITE / "origin.css").read_text()}
 {(SITE / "origin-site.css").read_text()}
-{CSS}</style>
+{CSS}{roadmap.CSS}</style>
 </head>
 <body>
 <header class="top o-top" id="top">
@@ -134,10 +135,20 @@ def shell(title, body, desc, extra_js=""):
 </html>
 """
 
-def inline(t):
+def short_link(lid):
+    """A lesson link on the short course page. A lesson of the short course opens in its short course mode. Another lesson is
+    not a part of the short course, so its link says where it goes."""
+    t = esc(CF["lessons"][lid]["title"])
+    if lid not in LIVE:
+        return t
+    if lid in _route_lids:
+        return f'<a href="/lessons/{lid}/?course=short">{t}</a>'
+    return f'<a href="/lessons/{lid}/">{t}</a> (full course)'
+
+def inline(t, link=lesson_link):
     """Escape, then `code` and lesson ids (w01d1, pyd3) become <code> and lesson links."""
     t = re.sub(r"`([^`]+)`", lambda m: f"<code>{m.group(1)}</code>", esc(t))
-    return re.sub(r"\b(w\d{2}(?:d\d{1,2}|s)?|pyd\d)\b(?![^<]*</code>)", lambda m: lesson_link(m.group(1)) if m.group(1) in NUM else m.group(1), t)
+    return re.sub(r"\b(w\d{2}(?:d\d{1,2}|s)?|pyd\d)\b(?![^<]*</code>)", lambda m: link(m.group(1)) if m.group(1) in NUM else m.group(1), t)
 
 def goal(lid):
     try:
@@ -179,19 +190,30 @@ def block(i, b):
                     f'<span class="li-t">{esc(CF["lessons"][l]["title"])}<span class="vh li-sr"></span></span>'
                     f'<span class="li-min">{f"{minutes(l)} min" if l in LIVE else "coming soon"}</span></a></li>')
     extra = ("<h3>Read these summaries first</h3><ul class=\"rt-sum\">" + "".join(
-        f"<li>{lesson_link(l)}<span>{esc(goal(l))}</span></li>" for l in b["extra"]) + "</ul>") if b["extra"] else ""
+        f"<li>{esc(CF['lessons'][l]['title'])}<span>{esc(goal(l))}</span></li>" for l in b["extra"]) + "</ul>") if b["extra"] else ""
     n = len(lids)
     return (f'<details class="wk" id="block-{i + 1}" style="--stg:{BLOCK_COL[i % len(BLOCK_COL)]}"{" open" if i == 0 else ""}>'
             f'<summary><span class="wk-stage">Block {i + 1}</span><span class="wk-t">{esc(b["name"])}</span>'
             f'<span class="wk-n">{n} lesson{"" if n == 1 else "s"}</span>'
             f'<span class="wk-time">{hours_txt(sum(minutes(l) for l in lids))} · {n} day{"" if n == 1 else "s"}</span>'
             f'<span class="wk-prog"><span class="wk-bar"><i></i></span><span class="wk-done">0 of {n} done</span></span>{CHEV}</summary>'
-            f'<div class="wk-pre"><h3>Start state</h3><p>{inline(b["start"])}</p>{extra}</div>'
+            f'<div class="wk-pre"><h3>Start state</h3><p>{inline(b["start"], short_link)}</p>{extra}</div>'
             f'<ol class="wk-list">{"".join(rows)}</ol></details>')
 
 def pyq(q):
     return (f'<li class="rt-py"><label><input type="checkbox" data-pyd="{q["lid"]}"> I need help with {esc(q["q"])}</label>'
             f'<pre><code>{esc(q["code"])}</code></pre></li>')
+
+def road_items():
+    """The short course for the roadmap (roadmap.py): the six blocks in order. Each link opens a lesson in its short course mode."""
+    items = [("pill", "Backend engineer")]
+    for i, b in enumerate(R["blocks"]):
+        n = len(b["lids"])
+        items.append({"k": f"Block {i + 1}", "t": b["name"], "col": BLOCK_COL[i % len(BLOCK_COL)], "opt": False, "href": f"#block-{i + 1}",
+                      "sub": f'{n} lesson{"" if n == 1 else "s"} · {hours_txt(sum(minutes(l) for l in b["lids"]))}',
+                      "lessons": [{"lid": l, "no": str(_route_lids.index(l) + 1), "t": CF["lessons"][l]["title"],
+                                   "href": f"/lessons/{l}/?course=short" if l in LIVE else None} for l in b["lids"]]})
+    return items + [("pill", "AI engineer")]
 
 PYD_LINKS = {l: lesson_link(l) for l in ("pyd1", "pyd2", "pyd3", "pyd4", "pyd5", "pyd6", "pyd7")}
 route = f"""<span class="ido-eyebrow">Short course</span>
@@ -203,21 +225,21 @@ route = f"""<span class="ido-eyebrow">Short course</span>
 <ol class="rt-steps">
 <li>Do the <a href="#python">Python check</a>. It takes about 2 minutes.</li>
 <li>Do the <a href="#setup">setup</a> to the checkpoint that your block names.</li>
-<li>Open a block in the map. Read its start state, then do its lessons in order.</li>
+<li>Select a block in the roadmap. Read its start state, then do its lessons in order.</li>
 </ol>
 <p>A lesson that you open from this page shows the short course only. Its list has the six blocks, and its Next button follows their order.</p>
 <p class="rt-go"><a class="ido-btn ido-btn--pop" id="rtGo" href="/lessons/{_route_lids[0]}/?course=short">Start the short course</a></p>
 
 <h2 id="blocks">The six blocks</h2>
-<p>Open a block to see its lessons. Each block shows the time of its lessons, at one lesson a day. A check shows a lesson that you marked as done.</p>
-<div class="map" id="map">
+<p>The roadmap shows the blocks in order. The lessons of a block are on its two sides. Select a lesson to open it in the short course. Select a block to read its start state.</p>
+{roadmap.view(roadmap.roadmap(road_items(), "Roadmap of the short course"), f'''<div class="map" id="map">
 {"".join(block(i, b) for i, b in enumerate(R["blocks"]))}
-</div>
+</div>''', '<a class="mv-other" href="/#map">Full course roadmap</a>')}
 <p class="map-total">In all: {len(_route_lids)} lessons and {_route_min:,} minutes of reading, before setup and labs. That is the sum of the lesson times. No learner timed the whole short course yet.</p>
 
 <h2 id="setup">Setup in four checkpoints</h2>
-<p>The setup lesson, {lesson_link("w00s")}, installs all parts in one sitting. You can stop at a checkpoint and continue later. Each block names the checkpoint that it needs.</p>
-<ol class="rt-cps">{"".join(f'<li>{esc(c["name"])}: {esc(c["covers"])}.<span>Check: {inline(c["check"])}</span></li>' for c in R["checkpoints"])}</ol>
+<p>The setup lesson, <a href="/lessons/w00s/?course=short">{esc(CF["lessons"]["w00s"]["title"])}</a>, installs all parts in one sitting. You can stop at a checkpoint and continue later. Each block names the checkpoint that it needs.</p>
+<ol class="rt-cps">{"".join(f'<li>{esc(c["name"])}: {esc(c["covers"])}.<span>Check: {inline(c["check"], short_link)}</span></li>' for c in R["checkpoints"])}</ol>
 
 <h2 id="python">A Python check</h2>
 <p>The labs use Python. Tick each snippet that you cannot read without help. The check stays on this page and saves nothing.</p>
@@ -235,7 +257,7 @@ MAP_JS = ("<script>" + (SITE / "track.js").read_text() + "</script><script>(func
           "var go=document.getElementById('rtGo');if(go&&any){var f=null;[].forEach.call(M.querySelectorAll('li[data-lid]'),function(li){"
           "if(!f&&!T.lessonDone(li.dataset.lid)&&li.querySelector('a[href]'))f=li});"
           "if(f){go.href=f.querySelector('a').getAttribute('href');go.textContent='Continue: lesson '+f.querySelector('.li-no').textContent}}}"
-          "paint();T.on(paint);T.ready.then(paint)})();</script>")
+          "paint();T.on(paint);T.ready.then(paint)})();</script><script>" + roadmap.JS + "</script>")
 PY_JS = ("<script>(function(){var L=" + json.dumps(PYD_LINKS) + ",o=document.getElementById('pyOut'),bs=[].slice.call(document.querySelectorAll('[data-pyd]'));"
          "function up(){var n=bs.filter(function(b){return b.checked}).map(function(b){return b.dataset.pyd});"
          "if(!n.length){o.innerHTML='Nothing ticked: start with block 1.';return}"

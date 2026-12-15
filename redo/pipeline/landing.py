@@ -17,6 +17,7 @@ Old links such as /#w03d2 go on to /redo/w03d2/. Run it after live_index.py (gol
 usage: python3 redo/pipeline/landing.py
 """
 import os, html, json, pathlib
+import roadmap   # the roadmap drawing, the same one as on the short course page (sitepages.py)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB, SITE = pathlib.Path(os.environ.get("AFZ_WEB", REPO / "web")), REPO / "redo/site"   # AFZ_WEB, AFZ_OUT: a test build
@@ -122,7 +123,7 @@ def week_rows():
                          f'<span class="li-t">{e(L.get("title", lid))}<span class="vh li-sr"></span></span>'
                          f'<span class="li-min">{f"{MIN[lid]} min" if lid in LIVE else "coming soon"}</span></a></li>')
         mins = sum(MIN[l] for l in lids)
-        rows.append(f'''<details class="wk" style="--stg:{col}" data-part="{"appendix" if appx else "core"}">
+        rows.append(f'''<details class="wk" id="sec-{w.get("letter", "A") if appx else sec}" style="--stg:{col}" data-part="{"appendix" if appx else "core"}">
   <summary><span class="wk-stage">{e(stage)}</span><span class="wk-t"><span class="wk-no">{w.get("letter", "A") if appx else sec}</span>{e(w["title"])}</span>
     <span class="wk-n">{len(lids)} lesson{"" if len(lids) == 1 else "s"}</span><span class="wk-time">{hours_txt(mins)} · {days_txt(len(lids))}</span>
     <span class="wk-prog"><span class="wk-bar"><i></i></span><span class="wk-done">0 of {len(lids)} done</span></span>
@@ -130,6 +131,17 @@ def week_rows():
   <ol class="wk-list">{"".join(items)}</ol>
 </details>''')
     return "\n".join(rows)
+
+
+def road_items():
+    """The full course for the roadmap (roadmap.py): the daily sections from start to end, then the appendix sections as optional."""
+    def sec(w, k, key, opt):
+        ls = w["lessons"]
+        return {"k": k, "t": w["title"], "col": STAGE_OF[w["week"]][1], "opt": opt, "href": f"#sec-{key}",
+                "sub": f'{len(ls)} lesson{"" if len(ls) == 1 else "s"} · {hours_txt(sum(MIN[l] for l in ls))}',
+                "lessons": [{"lid": l, "no": NUM[l], "t": C["lessons"].get(l, {}).get("title", l), "href": href(l) if l in LIVE else None} for l in ls]}
+    return ([("pill", "From zero")] + [sec(w, f"Section {i + 1}", i + 1, False) for i, w in enumerate(CORE)] + [("pill", "AI engineer")]
+            + [sec(w, w.get("label", "Python appendix"), w.get("letter", "A"), True) for w in APPX])
 
 
 n_sections, n_lessons = len(CORE), len(core_lids)
@@ -272,7 +284,7 @@ PANEL_JS = r"""
   panel.querySelector('.pp__strip').addEventListener('click', function (e) {
     var a = e.target.closest('.pp__seg'), wk = a && document.querySelectorAll('.wk')[+a.dataset.wk];
     if (!wk) return;
-    e.preventDefault(); wk.open = true;
+    e.preventDefault(); if (window.afzMapView) afzMapView('list'); wk.open = true;
     wk.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     try { history.replaceState(null, '', '#map'); } catch (x) {}
     var s = wk.querySelector('summary'); if (s) s.focus({ preventScroll: true });
@@ -524,7 +536,8 @@ page = f"""<!doctype html>
 {(SITE / "style.css").read_text()}
 {CSS}{MAP_CSS}
 {(SITE / "origin.css").read_text()}
-{(SITE / "origin-site.css").read_text()}</style>
+{(SITE / "origin-site.css").read_text()}
+{roadmap.CSS}</style>
 <script>{(SITE / "track.js").read_text()}</script>
 <script>window.AFZ_LESSONS = {js_data(LESSONS)};
 window.AFZ_SECTIONS = {js_data([dict(n=s["n"], t=s["t"], l=s["l"], a=s["a"], lab=s.get("lab", "")) for s in SECS])};
@@ -604,11 +617,11 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
 
   <section id="map" aria-labelledby="map-h">
     <h2 id="map-h">The course map</h2>
-    <p class="sub">Open a section to see its lessons. Each section shows about how long it takes, at one lesson a day. A check shows a lesson that you marked as done.</p>
+    <p class="sub">The roadmap shows the sections in course order. The lessons of a section are on its two sides. Select a lesson to open it. The list shows the time of each section.</p>
     <div class="legend" aria-label="Stages">{legend}</div>
-    <div class="map">
+    {roadmap.view(roadmap.roadmap(road_items(), "Roadmap of the full course"), f'''<div class="map">
 {week_rows()}
-    </div>
+    </div>''', '<a class="mv-other" href="/route/">Short course roadmap</a>')}
     <p class="map-total">In all: about {hours} hours over {days_txt(n_lessons)}. The Python appendix adds {hours_txt(appx_min)}.</p>
   </section>
 
@@ -637,6 +650,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
 <script>{HERO_JS}</script>
 <script>{(SITE / "search.js").read_text()}</script>
 <script>{PAGE_JS}</script>
+<script>{roadmap.JS}</script>
 </body>
 </html>
 """
