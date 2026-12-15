@@ -16,6 +16,18 @@ module.exports = async function pool(pptr, ids, setup, run) {
         clearTimeout(t); console.log(line);
         if (/ TIMEOUT /.test(line)) { await p.close().catch(() => {}); p = await b.newPage(); await setup(p); }   // a stuck page: start a fresh one
       }
-    } finally { await b.close(); }
+    } finally {
+      // The check stayed alive after its last line (seen in go-lives): a helper process of Chrome lived on and held the
+      // output pipe of the browser open, so the close call did not end and node did not exit. Wait 5 s for the close
+      // call, then stop the process group of the browser and let go of its pipes.
+      let t; await Promise.race([b.close().catch(() => {}), new Promise(r => { t = setTimeout(r, 5000); })]); clearTimeout(t);
+      const pr = b.process();
+      if (pr) {
+        try { process.kill(-pr.pid, 'SIGKILL'); } catch (e) {}   // puppeteer starts Chrome in its own group; no group left is not an error
+        if (pr.exitCode === null && pr.signalCode === null) pr.kill('SIGKILL');
+        for (const s of [pr.stdin, pr.stdout, pr.stderr]) if (s) s.destroy();
+        pr.unref();
+      }
+    }
   }));
 };
