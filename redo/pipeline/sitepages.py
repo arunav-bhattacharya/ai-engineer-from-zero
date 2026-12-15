@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build the site pages that are not lessons:
-web/route/index.html (/route/, the short route for experienced backend engineers, task 5.10),
+web/route/index.html (/route/, the short course for experienced backend engineers, task 5.10; its blocks use the map rows of the home page),
 web/glossary/index.html (/glossary/, every term of the lesson records in A to Z order)
 and web/404.html (the worker answers every missing address with it and the status 404; wrangler.jsonc not_found_handling).
 The words and links come from redo/site/sitepages.json. The pages use the same Origin shell as the landing page: top bar,
@@ -32,7 +32,7 @@ def lesson_link(lid):
 
 # The landing page's top bar pieces, read from landing.py so that the two stay the same.
 _src = (REPO / "redo/pipeline/landing.py").read_text()
-_names = {"SEARCH_BTN", "ORIGIN_MARK"}
+_names = {"SEARCH_BTN", "ORIGIN_MARK", "MAP_CSS"}
 PIECES = {n.targets[0].id: ast.literal_eval("(" + ast.get_source_segment(_src, n.value) + ")") for n in ast.parse(_src).body
           if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and n.targets[0].id in _names}
 ORIGIN_HEAD = ("try{if(!localStorage.getItem('origin-style-2')&&localStorage.getItem('afz-theme')==='dark')"
@@ -49,10 +49,20 @@ CSS = """
 .sp a { color: var(--link, var(--ink)); }
 .sp .lead { font-size: calc(20px * var(--tz, 1)); color: var(--ink); }
 .sp .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 6px; }
-.rt-block { padding: 18px 20px; margin: 22px 0; }
-.rt-block h2 { margin-top: 4px; }
-.rt-block h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
-.rt-l, .rt-sum { margin: 0; }
+/* the short course: the map rows of the home page (MAP_CSS), in the 700 px column */
+.sp .map { --tz: 1; margin: 16px 0 6px; }
+@media (min-width: 901px) { .sp .wk summary { grid-template-columns: 78px minmax(0, 1fr) auto 150px 112px 18px; } }
+.sp .wk-list { padding-left: 16px; }
+.sp .wk-list li { margin: 0; }
+.sp .wk-list a { color: var(--ink); }
+.wk-pre { padding: 2px 24px 10px; }
+.wk-pre h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; }
+.sp .wk-pre p, .sp .wk-pre li { font-size: calc(15.5px * var(--tz, 1)); margin: 0; }
+.sp .wk-pre li + li { margin-top: 6px; }
+.rt-sum { margin: 0; }
+.rt-steps { margin: 0; }
+.sp .map-total { font-size: calc(15px * var(--tz, 1)); }
+@media (max-width: 640px) { .wk-pre { padding: 2px 14px 8px; } }
 .rt-sum li span { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); }
 .rt-pys { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .rt-py label { display: flex; gap: 8px; align-items: baseline; font-size: calc(15px * var(--tz, 1)); color: var(--ink); cursor: pointer; }
@@ -78,7 +88,7 @@ CSS = """
 
 def footer():
     return (f'<footer class="sp-foot"><a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/#about">About</a> · '
-            f'<a href="/route/">Short route</a> · <a href="/glossary/">Glossary</a> · <a href="{D["ask"]}">Ask a question</a> · Facts checked: {esc(D["facts_checked"])}</footer>')
+            f'<a href="/route/">Short course</a> · <a href="/glossary/">Glossary</a> · <a href="{D["ask"]}">Ask a question</a> · Facts checked: {esc(D["facts_checked"])}</footer>')
 
 def shell(title, body, desc, extra_js=""):
     return f"""<!doctype html>
@@ -95,6 +105,7 @@ def shell(title, body, desc, extra_js=""):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,400..800;1,400&display=swap">
 <style>{(SITE / "ds.css").read_text()}
 {(SITE / "style.css").read_text()}
+{PIECES["MAP_CSS"]}
 {(SITE / "origin.css").read_text()}
 {(SITE / "origin-site.css").read_text()}
 {CSS}</style>
@@ -137,36 +148,86 @@ R = D["route"]
 _route_lids = [l for b in R["blocks"] for l in b["lids"]]
 _route_min = sum(CF["lessons"][l].get("minutes") or 0 for l in _route_lids)
 
+def minutes(lid):   # the time that the lesson page shows, as on the home page; the plan's estimate for a lesson with no page
+    f = WEB / "redo" / lid / "index.html"
+    if f.exists():
+        t = f.read_text(); i = t.find("window.LESSON_META = ")
+        if i >= 0:
+            m = json.JSONDecoder().raw_decode(t, i + len("window.LESSON_META = "))[0].get("minutes")
+            if m:
+                return m
+    return CF["lessons"][lid].get("minutes") or 0
+
+def hours_txt(m):   # the same words as the map of the home page (landing.py)
+    h = round(m / 30) / 2
+    return f"about {h:g} hour{'' if h == 1 else 's'}"
+
+# One colour for each block: the stage colours of the home page map (landing.py, STAGES)
+BLOCK_COL = ["#e2f2d7", "#cde0f5", "#e6dbf4", "#fcd4ad", "#fcd4ad", "#fee7b8"]
+CHEV = ('<svg class="wk-chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" '
+        'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
 def block(i, b):
-    lessons = "".join(f"<li>{lesson_link(l)}</li>" for l in b["lids"])
+    """A block is one row of the map, as a section is on the home page: the block, its time, the progress, then its lessons."""
+    lids = b["lids"]
+    rows = []
+    for l in lids:
+        link = f'href="/lessons/{l}/"' if l in LIVE else 'aria-disabled="true" class="li-soon"'
+        rows.append(f'<li data-lid="{l}"><a {link}><span class="li-no">{NUM[l]}</span>'
+                    f'<span class="li-t">{esc(CF["lessons"][l]["title"])}<span class="vh li-sr"></span></span>'
+                    f'<span class="li-min">{f"{minutes(l)} min" if l in LIVE else "coming soon"}</span></a></li>')
     extra = ("<h3>Read these summaries first</h3><ul class=\"rt-sum\">" + "".join(
         f"<li>{lesson_link(l)}<span>{esc(goal(l))}</span></li>" for l in b["extra"]) + "</ul>") if b["extra"] else ""
-    return (f'<section class="rt-block ido-card" id="block-{i + 1}"><span class="ido-eyebrow">Block {i + 1} of {len(R["blocks"])}</span>'
-            f'<h2>{esc(b["name"])}</h2><h3>Lessons</h3><ol class="rt-l">{lessons}</ol>{extra}'
-            f'<h3>Start state</h3><p>{inline(b["start"])}</p></section>')
+    n = len(lids)
+    return (f'<details class="wk" id="block-{i + 1}" style="--stg:{BLOCK_COL[i % len(BLOCK_COL)]}"{" open" if i == 0 else ""}>'
+            f'<summary><span class="wk-stage">Block {i + 1}</span><span class="wk-t">{esc(b["name"])}</span>'
+            f'<span class="wk-n">{n} lesson{"" if n == 1 else "s"}</span>'
+            f'<span class="wk-time">{hours_txt(sum(minutes(l) for l in lids))} · {n} day{"" if n == 1 else "s"}</span>'
+            f'<span class="wk-prog"><span class="wk-bar"><i></i></span><span class="wk-done">0 of {n} done</span></span>{CHEV}</summary>'
+            f'<div class="wk-pre"><h3>Start state</h3><p>{inline(b["start"])}</p>{extra}</div>'
+            f'<ol class="wk-list">{"".join(rows)}</ol></details>')
 
 def pyq(q):
     return (f'<li class="rt-py"><label><input type="checkbox" data-pyd="{q["lid"]}"> I need help with {esc(q["q"])}</label>'
             f'<pre><code>{esc(q["code"])}</code></pre></li>')
 
 PYD_LINKS = {l: lesson_link(l) for l in ("pyd1", "pyd2", "pyd3", "pyd4", "pyd5", "pyd6", "pyd7")}
-route = f"""<span class="ido-eyebrow">Short route</span>
-<h1>The short route for backend engineers</h1>
-<p class="lead">You already build and run backend services. This route takes {len(_route_lids)} of the core lessons in six blocks: foundations, the API, retrieval, evaluation, an agent and operations. Each block starts on its own, from the start state that it names.</p>
-<p>Each block lists the lessons that it skips and gives their goal in one line. Read those lines first. If one is new to you, open that lesson too. The full course map stays on the <a href="/">home page</a>, and your progress counts the same on both.</p>
-<p>The {len(_route_lids)} lessons list {_route_min:,} minutes of reading in all (about {round(_route_min / 60)} hours), before setup and labs. That is the sum of the listed times. Nobody has timed the whole route yet.</p>
+route = f"""<span class="ido-eyebrow">Short course</span>
+<h1>The short course for backend engineers</h1>
+<p class="lead">Do {len(_route_lids)} of the core lessons in six blocks: foundations, the API, retrieval, evaluation, an agent and operations. The lessons list about {round(_route_min / 60)} hours of reading.</p>
+<p>You already build and run backend services, so this course skips the lessons that you can read as one line. Your progress counts the same here and on the <a href="/">full course map</a>.</p>
 
-<h2>Setup in four checkpoints</h2>
-<p>The setup lesson, {lesson_link("w00s")}, installs everything at once. You can stop at a checkpoint and come back later. Each block below names the checkpoint that it needs.</p>
+<h2>Do these three steps</h2>
+<ol class="rt-steps">
+<li>Do the <a href="#python">Python check</a>. It takes about 2 minutes.</li>
+<li>Do the <a href="#setup">setup</a> to the checkpoint that your block names.</li>
+<li>Open a block in the map. Read its start state, then do its lessons in order.</li>
+</ol>
+
+<h2 id="blocks">The six blocks</h2>
+<p>Open a block to see its lessons. Each block shows the time of its lessons, at one lesson a day. A check shows a lesson that you marked as done.</p>
+<div class="map" id="map">
+{"".join(block(i, b) for i, b in enumerate(R["blocks"]))}
+</div>
+<p class="map-total">In all: {len(_route_lids)} lessons and {_route_min:,} minutes of reading, before setup and labs. That is the sum of the lesson times. No learner timed the whole short course yet.</p>
+
+<h2 id="setup">Setup in four checkpoints</h2>
+<p>The setup lesson, {lesson_link("w00s")}, installs all parts in one sitting. You can stop at a checkpoint and continue later. Each block names the checkpoint that it needs.</p>
 <ol class="rt-cps">{"".join(f'<li>{esc(c["name"])}: {esc(c["covers"])}.<span>Check: {inline(c["check"])}</span></li>' for c in R["checkpoints"])}</ol>
 
-<h2>First: a Python check</h2>
+<h2 id="python">A Python check</h2>
 <p>The labs use Python. Tick each snippet that you cannot read without help. The check stays on this page and saves nothing.</p>
 <ol class="rt-pys">{"".join(pyq(q) for q in R["python"])}</ol>
 <p class="rt-out" id="pyOut" aria-live="polite">Nothing ticked: start with block 1.</p>
-
-{"".join(block(i, b) for i, b in enumerate(R["blocks"]))}
 """
+# The progress of the learner, as on the home page: a check on each lesson marked done, and a bar for each block.
+MAP_JS = ("<script>" + (SITE / "track.js").read_text() + "</script><script>(function(){var T=window.afzTrack,M=document.getElementById('map');if(!T||!M)return;"
+          "function paint(){var any=false;[].forEach.call(M.querySelectorAll('.wk'),function(wk){var n=0,d=0;"
+          "[].forEach.call(wk.querySelectorAll('li[data-lid]'),function(li){var done=T.lessonDone(li.dataset.lid);n++;if(done)d++;"
+          "li.classList.toggle('is-done',done);li.querySelector('.li-sr').textContent=done?' (done)':''});"
+          "if(d)any=true;var bi=wk.querySelector('.wk-bar i');bi.style.width=(n?Math.round(100*d/n):0)+'%';bi.classList.toggle('is-part',d>0&&d<n);"
+          "wk.querySelector('.wk-done').textContent=d+' of '+n+' done'});M.classList.toggle('has-progress',any)}"
+          "paint();T.on(paint);T.ready.then(paint)})();</script>")
 PY_JS = ("<script>(function(){var L=" + json.dumps(PYD_LINKS) + ",o=document.getElementById('pyOut'),bs=[].slice.call(document.querySelectorAll('[data-pyd]'));"
          "function up(){var n=bs.filter(function(b){return b.checked}).map(function(b){return b.dataset.pyd});"
          "if(!n.length){o.innerHTML='Nothing ticked: start with block 1.';return}"
@@ -241,7 +302,7 @@ NF_JS = ("<script>(function(){var p=location.pathname,c=document.getElementById(
          "var r=document.getElementById('nfReport');if(r)r.href=r.href+'&title='+encodeURIComponent('Broken link: '+p)"
          "+'&lesson='+encodeURIComponent(location.href)+(document.referrer?encodeURIComponent(' (from '+document.referrer+')'):'');})();</script>")
 
-for path, page in ((OUT / "route/index.html", shell("Short route", route, f"{len(_route_lids)} core lessons in six blocks for experienced backend engineers, with a Python check.", PY_JS)),
+for path, page in ((OUT / "route/index.html", shell("Short course", route, f"{len(_route_lids)} core lessons in six blocks for experienced backend engineers, with a Python check.", PY_JS + MAP_JS)),
                    (OUT / "glossary/index.html", shell("Glossary", glossary, f"{len(GL)} terms from the lessons, each with its meaning and the lesson that explains it.", GL_JS)),
                    (OUT / "404.html", shell("Page not found", notfound, "This page does not exist.", NF_JS))):
     path.parent.mkdir(parents=True, exist_ok=True)

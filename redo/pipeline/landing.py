@@ -315,6 +315,51 @@ PAGE_JS = r"""
 })();
 """
 
+# The course map: a row for each section, its lessons, their times and the progress. The short course page uses the same
+# rows (sitepages.py reads this text), so the two maps look the same.
+MAP_CSS = r"""
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.map { display: grid; gap: 10px; }
+.wk { background: var(--card); border: 1px solid var(--line); border-left: 7px solid var(--stg); border-radius: 12px; box-shadow: var(--shadow-card); }
+.wk summary { list-style: none; display: grid; grid-template-columns: 150px minmax(0, 1fr) auto calc(186px * var(--tz)) calc(124px * var(--tz)) 18px; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; }
+.wk summary::-webkit-details-marker { display: none; }
+.wk-stage { justify-self: start; font-size: 11px; font-weight: 700; color: #1d1b18; background: var(--stg); border: 1.2px solid #34302b; border-radius: 10px; padding: 1px 9px; white-space: nowrap; }
+.wk-t { display: flex; align-items: baseline; gap: 12px; font-weight: calc(var(--w-head, 600) + 100); font-size: calc(15px * var(--tz)); min-width: 0; }
+.wk-no { flex: none; min-width: 1.3em; font-size: calc(14px * var(--tz)); font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wk-n, .wk-time, .wk-done { font-size: calc(12.5px * var(--tz)); color: var(--muted); white-space: nowrap; }
+.wk-prog { display: flex; align-items: center; gap: 8px; visibility: hidden; }
+.has-progress .wk-prog { visibility: visible; }
+.wk-bar { flex: 1; min-width: 36px; height: 8px; border-radius: 5px; background: var(--next-tile); border: 1.2px solid var(--ink-2); overflow: hidden; }
+.wk-bar i { display: block; width: 0; height: 100%; background: var(--green); }
+.wk-bar i.is-part { box-shadow: 1.3px 0 0 var(--ink); }
+.wk-chev { color: var(--muted); transition: transform .2s; transform-origin: 50% 50%; }
+.wk[open] .wk-chev { transform: rotate(180deg); }
+.wk-list { list-style: none; margin: 0; padding: 6px 16px 12px; display: grid; gap: 2px; border-top: 1px solid var(--line-soft); }
+.wk-list a { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 8px; text-decoration: none; font-size: calc(13.5px * var(--tz)); }
+.wk-list a:hover { background: var(--card-2); }
+.li-no { flex: none; display: grid; place-items: center; min-width: 30px; height: 21px; padding: 0 5px; border-radius: 11px; border: 1.2px solid var(--line-strong); font-size: 10.5px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.is-done .li-no { font-size: 0; background: var(--green); border-color: var(--ink); }
+.is-done .li-no::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid var(--ink); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
+.li-t { flex: 1; min-width: 0; }
+a.li-soon { cursor: default; opacity: .6; }
+a.li-soon:hover { background: none; }
+.li-min { font-size: calc(12px * var(--tz)); color: var(--muted); min-width: 56px; text-align: right; white-space: nowrap; }
+.map-total { margin: 14px 0 0; font-size: calc(13px * var(--tz)); color: var(--ink-2); }
+@media (max-width: 900px) {
+  /* the stage chip, then the title, then the time and the progress (when there is any) */
+  .wk summary { grid-template-columns: minmax(0, 1fr) auto 18px; grid-template-areas: "stage stage chev" "title title title" "time prog prog"; row-gap: 4px; }
+  .wk-stage { grid-area: stage; } .wk-chev { grid-area: chev; } .wk-t { grid-area: title; } .wk-n { display: none; }
+  .wk-time { grid-area: time; white-space: normal; }
+  .wk-prog { grid-area: prog; display: none; } .has-progress .wk-prog { display: flex; } .wk-bar { flex: none; width: 120px; }
+}
+@media (max-width: 640px) {
+  .li-min { display: none; }
+  .wk-list { padding: 6px 8px 10px; } .wk-list a { gap: 10px; padding: 7px 6px; }
+  /* a phone: the time and the progress each take a line */
+  .wk summary { grid-template-columns: minmax(0, 1fr) 18px; grid-template-areas: "stage chev" "title title" "time time" "prog prog"; }
+}
+"""
+
 CSS = r"""
 :root { --text-scale: 1.1; --tz: calc(var(--text-scale) / 1.1); }  /* Medium before style.js reads the saved size; --tz is 1 at Medium */
 html, body { margin: 0; background: var(--paper); color: var(--ink); }
@@ -410,32 +455,6 @@ h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.2px; font-weight: calc(
 #tilesTall { display: none; max-width: 360px; margin: 0 auto; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .chip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border: 1.2px solid #34302b; border-radius: 12px; font-size: 11.5px; font-weight: 600; color: #1d1b18; background: var(--stg); box-shadow: 0 1.5px 0 #34302b; }
-.map { display: grid; gap: 10px; }
-.wk { background: var(--card); border: 1px solid var(--line); border-left: 7px solid var(--stg); border-radius: 12px; box-shadow: var(--shadow-card); }
-.wk summary { list-style: none; display: grid; grid-template-columns: 150px minmax(0, 1fr) auto calc(186px * var(--tz)) calc(124px * var(--tz)) 18px; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; }
-.wk summary::-webkit-details-marker { display: none; }
-.wk-stage { justify-self: start; font-size: 11px; font-weight: 700; color: #1d1b18; background: var(--stg); border: 1.2px solid #34302b; border-radius: 10px; padding: 1px 9px; white-space: nowrap; }
-.wk-t { display: flex; align-items: baseline; gap: 12px; font-weight: calc(var(--w-head, 600) + 100); font-size: calc(15px * var(--tz)); min-width: 0; }
-.wk-no { flex: none; min-width: 1.3em; font-size: calc(14px * var(--tz)); font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-.wk-n, .wk-time, .wk-done { font-size: calc(12.5px * var(--tz)); color: var(--muted); white-space: nowrap; }
-.wk-prog { display: flex; align-items: center; gap: 8px; visibility: hidden; }
-.has-progress .wk-prog { visibility: visible; }
-.wk-bar { flex: 1; min-width: 36px; height: 8px; border-radius: 5px; background: var(--next-tile); border: 1.2px solid var(--ink-2); overflow: hidden; }
-.wk-bar i { display: block; width: 0; height: 100%; background: var(--green); }
-.wk-bar i.is-part { box-shadow: 1.3px 0 0 var(--ink); }
-.wk-chev { color: var(--muted); transition: transform .2s; transform-origin: 50% 50%; }
-.wk[open] .wk-chev { transform: rotate(180deg); }
-.wk-list { list-style: none; margin: 0; padding: 6px 16px 12px; display: grid; gap: 2px; border-top: 1px solid var(--line-soft); }
-.wk-list a { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 8px; text-decoration: none; font-size: calc(13.5px * var(--tz)); }
-.wk-list a:hover { background: var(--card-2); }
-.li-no { flex: none; display: grid; place-items: center; min-width: 30px; height: 21px; padding: 0 5px; border-radius: 11px; border: 1.2px solid var(--line-strong); font-size: 10.5px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.is-done .li-no { font-size: 0; background: var(--green); border-color: var(--ink); }
-.is-done .li-no::after { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid var(--ink); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
-.li-t { flex: 1; min-width: 0; }
-a.li-soon { cursor: default; opacity: .6; }
-a.li-soon:hover { background: none; }
-.li-min { font-size: calc(12px * var(--tz)); color: var(--muted); min-width: 56px; text-align: right; white-space: nowrap; }
-.map-total { margin: 14px 0 0; font-size: calc(13px * var(--tz)); color: var(--ink-2); }
 /* About: a name at the left, its text at the right; one column on a phone. No card and no rule (Origin). */
 #about { margin-top: 56px; }
 .about { display: grid; grid-template-columns: 210px minmax(0, 46em); gap: 18px 28px; margin: 18px 0 0; }
@@ -448,13 +467,8 @@ footer a { color: var(--ink-2); }
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; padding-top: 30px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
-  /* the stage chip, then the title, then the time and the progress (when there is any) */
-  .wk summary { grid-template-columns: minmax(0, 1fr) auto 18px; grid-template-areas: "stage stage chev" "title title title" "time prog prog"; row-gap: 4px; }
-  .wk-stage { grid-area: stage; } .wk-chev { grid-area: chev; } .wk-t { grid-area: title; } .wk-n { display: none; }
-  .wk-time { grid-area: time; white-space: normal; }
-  .wk-prog { grid-area: prog; display: none; } .has-progress .wk-prog { display: flex; } .wk-bar { flex: none; width: 120px; }
 }
-/* the two page links need about 900 px beside the brand and the buttons; below that, the hero buttons lead there */
+/* the page links need about 900 px beside the brand and the buttons; below that, the hero buttons lead there */
 @media (max-width: 900px) { .nav a.hide-s { display: none; } }
 @media (max-width: 640px) {
   /* the progress panel on a phone: one column, and the strip in two rows of 8 */
@@ -466,10 +480,6 @@ footer a { color: var(--ink-2); }
   .pp__cell { height: 16px; }
   .top { padding: 0 12px; } .nav { gap: 10px; } .brand { font-size: 13.5px; gap: 8px; }
   #tilesWide { display: none; } #tilesTall { display: block; }
-  .li-min { display: none; }
-  .wk-list { padding: 6px 8px 10px; } .wk-list a { gap: 10px; padding: 7px 6px; }
-  /* a phone: the time and the progress each take a line */
-  .wk summary { grid-template-columns: minmax(0, 1fr) 18px; grid-template-areas: "stage chev" "title title" "time time" "prog prog"; }
 }
 @media (max-width: 420px) {
   /* phone: the search, Style and theme buttons share the bar, so the name may take two lines */
@@ -512,7 +522,7 @@ page = f"""<!doctype html>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,400..800;1,400&display=swap">
 <style>{(SITE / "ds.css").read_text()}
 {(SITE / "style.css").read_text()}
-{CSS}
+{CSS}{MAP_CSS}
 {(SITE / "origin.css").read_text()}
 {(SITE / "origin-site.css").read_text()}</style>
 <script>{(SITE / "track.js").read_text()}</script>
@@ -527,6 +537,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
   <nav class="nav" aria-label="Main">
     <a class="hide-s" href="#how">How a lesson works</a>
     <a class="hide-s" href="#map">Course map</a>
+    <a class="hide-s" href="/route/">Short course</a>
     <a class="hide-s" href="#about">About</a>
   </nav>
   {SEARCH_BTN}
@@ -547,6 +558,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
       <div class="cta">
         <a class="ido-btn ido-btn--pop" id="resume" href="/lessons/w00s/">Start with section 1</a>
         <a class="ido-btn ido-btn--ghost" href="#map">See the course map</a>
+        <a class="ido-btn ido-btn--ghost" href="/route/">Short course</a>
       </div>
 <script>{RESUME_JS}</script>
       <p class="fine">Every lesson is free to all. You do not need an account. The labs need a Mac with Apple Silicon. If Python is new to you, start with the <a href="/lessons/pyd1/">Python appendix</a>.</p>
@@ -620,7 +632,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
   </section>
 </main>
 <footer>
-  <a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/route/">Short route</a> · <a href="/glossary/">Glossary</a> · <a href="{SPJ["ask"]}">Ask a question</a> · Facts checked: {e(SPJ["facts_checked"])}
+  <a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/route/">Short course</a> · <a href="/glossary/">Glossary</a> · <a href="{SPJ["ask"]}">Ask a question</a> · Facts checked: {e(SPJ["facts_checked"])}
 </footer>
 <script>{HERO_JS}</script>
 <script>{(SITE / "search.js").read_text()}</script>
