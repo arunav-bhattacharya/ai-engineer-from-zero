@@ -1314,12 +1314,12 @@ html[data-theme="dark"] .o-pick { --pick: color-mix(in srgb, #6f9be8 14%, var(--
   --ij-fg: var(--c-fg); --ij-kw: var(--c-kw); --ij-str: var(--c-str); --ij-num: var(--c-num); --ij-com: var(--c-com); --ij-doc: var(--c-com);
   --ij-fn: var(--c-fn); --ij-field: var(--c-const); --ij-meta: var(--c-ann); --ij-esc: var(--c-kw);
 }
-html[data-code="light"] :is(.code, pre.cx) {
+html[data-code="light"] :is(.code, pre.cx, .cxw) {
   --c-frame: #E9EAEE; --c-bg: #FFFFFF; --c-fg: #080808; --c-dim: #5A5D6B; --c-line: #F5F8FE;
   --c-com: #8C8C8C; --c-kw: #0033B3; --c-str: #067D17; --c-num: #1750EB; --c-fn: #00627A; --c-const: #871094; --c-ann: #9E880D;
   --ij-muted: #5f6269; --ij-tab: #e3ebfe; --ij-tab-line: #a7c5ff; --ij-builtin: #000080; --ij-self: #94558d; --ij-magic: #b200b2; --ij-bytes: #8a822d; --ij-del: #c7222d;
 }
-html[data-code="dark"] :is(.code, pre.cx) {
+html[data-code="dark"] :is(.code, pre.cx, .cxw) {
   --c-frame: #26282C; --c-bg: #191A1C; --c-fg: #BCBEC4; --c-dim: #9DA0A8; --c-line: #1F2024;
   --c-com: #7A7E85; --c-kw: #CF8E6D; --c-str: #6AAB73; --c-num: #2AACB8; --c-fn: #56A8F5; --c-const: #C77DBB; --c-ann: #B3AE60;
   --ij-muted: #9fa2a8; --ij-tab: #233558; --ij-tab-line: #2e4d89; --ij-builtin: #8888c6; --ij-self: #94558d; --ij-magic: #b200b2; --ij-bytes: #a5c261; --ij-del: #f75464;
@@ -1343,6 +1343,27 @@ html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
    a see-through tint, so the row gets the paper under its tint; rows scrolling beneath no longer show through it */
 .ido-pl__week > summary { background: linear-gradient(var(--card-2), var(--card-2)), var(--paper); }
 .ido-pl__week > summary:hover { background: linear-gradient(var(--card), var(--card)), var(--paper); }
+
+/* Copy: one icon button for each code block (lesson.js adds it). In the bar of a block with a bar; in the top right corner of a
+   block with no bar. The bar keeps a fixed place for it, so a long run command wraps beside the button and not under it. */
+.cpy { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--c-dim); cursor: pointer; }
+.cpy:hover { background: var(--c-bg); color: var(--c-fg); }
+.cpy:focus-visible { outline: 2px solid var(--c-fg); outline-offset: 1px; }
+.cpy svg { display: block; }
+.cpy .b { display: none; }
+.cpy.is-done .a { display: none; }
+.cpy.is-done .b { display: block; stroke: var(--c-str); }
+.code__bar { position: relative; padding-right: 40px; }
+.code__bar .cpy { position: absolute; top: 5px; right: 3px; }
+.has-cpy { position: relative; }
+.has-cpy > .cpy { position: absolute; top: 6px; right: 6px; background: var(--c-bg); }
+.has-cpy > .cpy:hover { background: var(--c-frame); }
+.has-cpy > pre, .has-cpy > pre.cx { padding-right: 44px; }
+.cxw { margin: var(--s4) 0; }
+.cxw > pre.cx { margin: 0; }
+/* an output block (plain text) wraps, so a long answer line stays in the column; code keeps its lines */
+pre.cx[data-lang="text"] { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media print { .cpy { display: none; } }
 
 
 .sp { max-width: calc(700px + 44px); margin: 0 auto; padding: 40px 22px 64px; }

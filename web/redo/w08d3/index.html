@@ -1403,12 +1403,12 @@ html[data-theme="dark"] .o-pick { --pick: color-mix(in srgb, #6f9be8 14%, var(--
   --ij-fg: var(--c-fg); --ij-kw: var(--c-kw); --ij-str: var(--c-str); --ij-num: var(--c-num); --ij-com: var(--c-com); --ij-doc: var(--c-com);
   --ij-fn: var(--c-fn); --ij-field: var(--c-const); --ij-meta: var(--c-ann); --ij-esc: var(--c-kw);
 }
-html[data-code="light"] :is(.code, pre.cx) {
+html[data-code="light"] :is(.code, pre.cx, .cxw) {
   --c-frame: #E9EAEE; --c-bg: #FFFFFF; --c-fg: #080808; --c-dim: #5A5D6B; --c-line: #F5F8FE;
   --c-com: #8C8C8C; --c-kw: #0033B3; --c-str: #067D17; --c-num: #1750EB; --c-fn: #00627A; --c-const: #871094; --c-ann: #9E880D;
   --ij-muted: #5f6269; --ij-tab: #e3ebfe; --ij-tab-line: #a7c5ff; --ij-builtin: #000080; --ij-self: #94558d; --ij-magic: #b200b2; --ij-bytes: #8a822d; --ij-del: #c7222d;
 }
-html[data-code="dark"] :is(.code, pre.cx) {
+html[data-code="dark"] :is(.code, pre.cx, .cxw) {
   --c-frame: #26282C; --c-bg: #191A1C; --c-fg: #BCBEC4; --c-dim: #9DA0A8; --c-line: #1F2024;
   --c-com: #7A7E85; --c-kw: #CF8E6D; --c-str: #6AAB73; --c-num: #2AACB8; --c-fn: #56A8F5; --c-const: #C77DBB; --c-ann: #B3AE60;
   --ij-muted: #9fa2a8; --ij-tab: #233558; --ij-tab-line: #2e4d89; --ij-builtin: #8888c6; --ij-self: #94558d; --ij-magic: #b200b2; --ij-bytes: #a5c261; --ij-del: #f75464;
@@ -1432,6 +1432,27 @@ html[data-code] pre.cx { background: var(--c-bg); color: var(--c-fg); }
    a see-through tint, so the row gets the paper under its tint; rows scrolling beneath no longer show through it */
 .ido-pl__week > summary { background: linear-gradient(var(--card-2), var(--card-2)), var(--paper); }
 .ido-pl__week > summary:hover { background: linear-gradient(var(--card), var(--card)), var(--paper); }
+
+/* Copy: one icon button for each code block (lesson.js adds it). In the bar of a block with a bar; in the top right corner of a
+   block with no bar. The bar keeps a fixed place for it, so a long run command wraps beside the button and not under it. */
+.cpy { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--c-dim); cursor: pointer; }
+.cpy:hover { background: var(--c-bg); color: var(--c-fg); }
+.cpy:focus-visible { outline: 2px solid var(--c-fg); outline-offset: 1px; }
+.cpy svg { display: block; }
+.cpy .b { display: none; }
+.cpy.is-done .a { display: none; }
+.cpy.is-done .b { display: block; stroke: var(--c-str); }
+.code__bar { position: relative; padding-right: 40px; }
+.code__bar .cpy { position: absolute; top: 5px; right: 3px; }
+.has-cpy { position: relative; }
+.has-cpy > .cpy { position: absolute; top: 6px; right: 6px; background: var(--c-bg); }
+.has-cpy > .cpy:hover { background: var(--c-frame); }
+.has-cpy > pre, .has-cpy > pre.cx { padding-right: 44px; }
+.cxw { margin: var(--s4) 0; }
+.cxw > pre.cx { margin: 0; }
+/* an output block (plain text) wraps, so a long answer line stays in the column; code keeps its lines */
+pre.cx[data-lang="text"] { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media print { .cpy { display: none; } }
 
 </style>
 <script>try{if(!localStorage.getItem('origin-style-2')&&localStorage.getItem('afz-theme')==='dark')localStorage.setItem('origin-style-2',JSON.stringify({theme:'dark'}))}catch(e){}
@@ -5588,6 +5609,34 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w08d3-guards"
     [].forEach.call(box.querySelectorAll('[data-pane]'), function (x) { x.hidden = x.dataset.pane !== t.dataset.tab; });
   });
 
+  // Copy: each code block gets one icon button that copies its text. A block with a bar gets the button in the bar. A block
+  // with no bar gets it in its top right corner; a pre.cx scrolls sideways, so it first gets a box that does not scroll.
+  var COPY = '<svg class="a" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>' +
+    '<svg class="b" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { /* no clipboard here */ }); return; }
+    var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(t); t.select();
+    try { if (document.execCommand('copy')) done(); } catch (err) { /* no clipboard here */ }
+    document.body.removeChild(t);
+  }
+  [].forEach.call(document.querySelectorAll('.code, pre.cx'), function (el) {
+    var pre = el.tagName === 'PRE' ? el : el.querySelector('pre'); if (!pre) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'cpy'; b.title = 'Copy'; b.setAttribute('aria-label', 'Copy code'); b.innerHTML = COPY;
+    var bar = el.querySelector('.code__bar'), box = el;
+    if (bar) bar.appendChild(b);
+    else {
+      if (el === pre) { box = document.createElement('div'); box.className = 'cxw'; pre.parentNode.insertBefore(box, pre); box.appendChild(pre); }
+      box.classList.add('has-cpy'); box.appendChild(b);
+    }
+    b.addEventListener('click', function () {
+      copyText(pre.textContent.replace(/\n+$/, ''), function () {
+        b.classList.add('is-done'); b.setAttribute('aria-label', 'Copied'); b.title = 'Copied';
+        setTimeout(function () { b.classList.remove('is-done'); b.setAttribute('aria-label', 'Copy code'); b.title = 'Copy'; }, 1600);
+      });
+    });
+  });
+
   // Listen: the whole lesson as one narrated track, in the male voice (Algieba).
   var Lt = M.listen; if (!Lt || !$('listen')) return;
   var a = new Audio(); a.preload = 'metadata';
@@ -5824,8 +5873,9 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w08d3-guards"
 })();
 </script>
 <script>/* Highlights in the Theory section of a lesson page (build_page.py inlines this file).
-   Select text in a Theory part (#sec-N or #picture inside #theory) and press "Highlight". To remove one, click it, or select
-   text inside it (a highlight that is all link opens the link on a click).
+   Select text in a Theory part (#sec-N or #picture inside #theory) and press a colour. To change the colour of a highlight
+   or to remove it, click it, or select text inside it (a highlight that is all link opens the link on a click).
+   The colour that the reader used last is the first choice the next time (localStorage, afz-hl-colour).
    The highlights are kept in this browser (localStorage, one key per lesson): the site has no accounts.
    A highlight is stored as its text plus 40 characters on each side, not as positions, so it finds its place again
    after small edits to the lesson. One that no longer fits anywhere is kept, not shown. */
@@ -5833,7 +5883,13 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w08d3-guards"
   var theory = document.getElementById('theory'), LID = (location.pathname.match(/\/(?:lessons|redo)\/([a-z0-9]+)\//) || [])[1];
   if (!theory || !LID) return;
   var PART = /^(sec-\d+|picture)$/, SKIP = 'script,style,svg,video,audio,canvas,button,input,textarea,select,.eyebrow-row,.ido-eyebrow,.refs,.vid';
-  var CTX = 40, items = [], lkey = 'afz-hl:' + LID;
+  var CTX = 40, items = [], lkey = 'afz-hl:' + LID, ckey = 'afz-hl-colour';
+  // The colours: a name, the fill on light paper, the fill on dark paper. A highlight with no colour is yellow.
+  var COLS = [['yellow', '#ffe27a', 'rgba(250,204,21,.32)'], ['green', '#c5eab0', 'rgba(110,200,110,.32)'], ['blue', '#c2dcf9', 'rgba(96,165,250,.36)'],
+    ['pink', '#fbcbd9', 'rgba(244,114,152,.36)'], ['purple', '#ddd0f6', 'rgba(167,139,250,.38)']];
+  var NAMES = COLS.map(function (c) { return c[0]; });
+  function lastCol() { var c; try { c = localStorage.getItem(ckey); } catch (e) {} return NAMES.indexOf(c) >= 0 ? c : 'yellow'; }
+  function keepCol(c) { try { localStorage.setItem(ckey, c); } catch (e) {} }
 
   var css = document.createElement('style');
   css.textContent = [
@@ -5844,8 +5900,15 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w08d3-guards"
     '.uhl-pop[hidden]{display:none}',
     '.uhl-pop button{font:inherit;height:30px;padding:0 12px;border-radius:7px;border:1.2px solid var(--ink-2,#555);background:var(--next-tile,#fff);color:var(--ink,#222);cursor:pointer;white-space:nowrap}',
     '.uhl-pop button:focus-visible{outline:2px solid var(--ink,#222);outline-offset:2px}',
-    '.uhl-pop .uhl-sw{width:12px;height:12px;border-radius:3px;background:#ffe27a;display:inline-block;margin-right:6px;vertical-align:-1px}'
-  ].join('');
+    '.uhl-pop{padding:6px;gap:8px}',
+    '.uhl-pop button.uhl-c{width:30px;padding:0;border-radius:50%;background:var(--c)}',
+    '.uhl-pop button.uhl-c[aria-pressed="true"]{box-shadow:0 0 0 2px var(--paper,#fff),0 0 0 4px var(--ink,#222)}',
+    '.uhl-pop button.uhl-x{width:30px;padding:0;display:grid;place-items:center;margin-left:4px}',
+    '.uhl-pop .uhl-sep{width:1px;height:20px;background:var(--line-strong,#bbb);margin-left:4px}'
+  ].concat(COLS.map(function (c) {
+    return 'mark.uhl[data-c="' + c[0] + '"]{background:' + c[1] + '}[data-theme="dark"] mark.uhl[data-c="' + c[0] + '"]{background:' + c[2] + '}' +
+      '.uhl-c[data-c="' + c[0] + '"]{--c:' + c[1] + '}';
+  })).join('');
   document.head.appendChild(css);
 
   // ---- text of a part: its text nodes in order, with their start offsets ----
@@ -5870,7 +5933,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w08d3-guards"
   }
 
   // ---- draw and remove ----
-  function wrap(part, s, e, id) {
+  function wrap(part, s, e, id, col) {
     var map = nodes(part);
     map.list.forEach(function (x) {
       var a = Math.max(s, x.s), b = Math.min(e, x.s + x.n.data.length);
@@ -5878,7 +5941,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w08d3-guards"
       var t = x.n;
       if (b - x.s < t.data.length) t.splitText(b - x.s);
       if (a > x.s) t = t.splitText(a - x.s);
-      var m = document.createElement('mark'); m.className = 'uhl'; m.dataset.h = id;
+      var m = document.createElement('mark'); m.className = 'uhl'; m.dataset.h = id; if (col) m.dataset.c = col;
       t.parentNode.replaceChild(m, t); m.appendChild(t);
     });
   }
@@ -5901,7 +5964,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w08d3-guards"
   }
   function drawAll() {
     [].slice.call(theory.querySelectorAll('mark.uhl')).forEach(function (m) { unwrap(m.dataset.h); });
-    items.forEach(function (h) { var at = place(h); if (at) wrap(at.part, at.s, at.e, h.id); });
+    items.forEach(function (h) { var at = place(h); if (at) wrap(at.part, at.s, at.e, h.id, h.c); });
   }
 
   // ---- storage: this browser ----
@@ -5923,6 +5986,17 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w08d3-guards"
     pop.style.left = Math.max(8 + scrollX, Math.min(x, scrollX + document.documentElement.clientWidth - w - 8)) + 'px';
     pop.style.top = y + 'px';
   }
+  // The menu: one round button for each colour. For a highlight that exists, its colour is pressed, and a bin removes it.
+  var BIN = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5h11M6.5 4.5V3h3v1.5M4 4.5l.6 8.5h6.8l.6-8.5M6.7 7v3.8M9.3 7v3.8"/></svg>';
+  function menu(h) {
+    var now = h ? (h.c || 'yellow') : null, first = lastCol();
+    var order = h ? NAMES : [first].concat(NAMES.filter(function (c) { return c !== first; }));
+    return order.map(function (c) {
+      return '<button type="button" class="uhl-c" data-a="' + (h ? 'col' : 'add') + '" data-c="' + c + '" title="' + c.charAt(0).toUpperCase() + c.slice(1) + '" aria-label="' +
+        (h ? 'Change the highlight to ' : 'Highlight in ') + c + '"' + (h ? ' aria-pressed="' + (c === now) + '"' : '') + '></button>';
+    }).join('') + (h ? '<span class="uhl-sep"></span><button type="button" class="uhl-x" data-a="del" title="Remove highlight" aria-label="Remove highlight">' + BIN + '</button>' : '');
+  }
+  function byId(id) { return items.filter(function (h) { return h.id === id; })[0]; }
   function hide() {
     pop.hidden = true; pending = null;
     if (onMark) { [].slice.call(theory.querySelectorAll('mark.uhl.is-on')).forEach(function (m) { m.classList.remove('is-on'); }); onMark = null; }
@@ -5942,13 +6016,13 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w08d3-guards"
     var cover = items.filter(function (h) { if (h.p !== part.id) return false; var at = place(h); return at && at.s <= s && at.e >= e; })[0];
     if (cover) {
       pending = { part: part, s: s, e: e }; onMark = cover.id;
-      show(r.getBoundingClientRect(), '<button type="button" data-a="del">Remove highlight</button>', touch);
+      show(r.getBoundingClientRect(), menu(cover), touch);
       return;
     }
     pending = { part: part, s: s, e: e }; onMark = null;
-    show(r.getBoundingClientRect(), '<button type="button" data-a="add"><span class="uhl-sw"></span>Highlight</button>', touch);
+    show(r.getBoundingClientRect(), menu(null), touch);
   }
-  function add() {
+  function add(col) {
     var p = pending; if (!p) return;
     var T = nodes(p.part).text, s = p.s, e = p.e;
     // a new highlight that touches old ones in the same part takes them in
@@ -5959,15 +6033,25 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w08d3-guards"
     });
     var h = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), p: p.part.id, q: T.slice(s, e),
               pre: T.slice(Math.max(0, s - CTX), s), suf: T.slice(e, e + CTX), t: Date.now() };
-    items.push(h); wrap(p.part, s, e, h.id);
+    if (col && col !== 'yellow') h.c = col;
+    keepCol(col || 'yellow');
+    items.push(h); wrap(p.part, s, e, h.id, h.c);
     getSelection().removeAllRanges(); hide(); save();
+  }
+  function recolour(id, col) {   // a highlight that exists gets another colour; the menu stays open and shows the new one
+    var h = byId(id); if (!h) return;
+    if (col === 'yellow') delete h.c; else h.c = col;
+    keepCol(col);
+    [].slice.call(theory.querySelectorAll('mark.uhl[data-h="' + id + '"]')).forEach(function (m) { if (h.c) m.dataset.c = h.c; else delete m.dataset.c; });
+    [].slice.call(pop.querySelectorAll('.uhl-c')).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === col)); });
+    save();
   }
   function remove(id) { items = items.filter(function (h) { return h.id !== id; }); unwrap(id); getSelection().removeAllRanges(); hide(); save(); }
 
   pop.addEventListener('mousedown', function (e) { e.preventDefault(); });   // keep the selection while the button is pressed
   pop.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.a === 'add') add(); else if (b.dataset.a === 'del' && onMark) remove(onMark);
+    if (b.dataset.a === 'add') add(b.dataset.c); else if (b.dataset.a === 'col' && onMark) recolour(onMark, b.dataset.c); else if (b.dataset.a === 'del' && onMark) remove(onMark);
   });
   var tm = null;
   document.addEventListener('selectionchange', function () { clearTimeout(tm); tm = setTimeout(check, touch ? 450 : 200); });
@@ -5976,7 +6060,7 @@ window.LESSON_MEDIA = {"voices": ["algieba"], "videos": [{"slug": "w08d3-guards"
     if (!m || e.target.closest('a') || !getSelection().isCollapsed) return;   // a highlighted link still opens
     e.preventDefault(); hide(); onMark = m.dataset.h;
     [].slice.call(theory.querySelectorAll('mark.uhl[data-h="' + onMark + '"]')).forEach(function (x) { x.classList.add('is-on'); });
-    show(m.getBoundingClientRect(), '<button type="button" data-a="del">Remove highlight</button>', false);
+    show(m.getBoundingClientRect(), menu(byId(onMark)), false);
   });
   document.addEventListener('mousedown', function (e) { if (!pop.hidden && !pop.contains(e.target) && !(e.target.closest && e.target.closest('mark.uhl'))) hide(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) hide(); });
