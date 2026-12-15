@@ -70,7 +70,7 @@
   var CODE_THEMES = [['page', 'As the page'], ['light', 'Light'], ['dark', 'Dark']];
   // sliders: [least, most, step]. Size is a percent of the normal size. Weight is a font weight.
   // Text and diagrams have their own size and weight. A drawing has less spare room than a page, so its size stops at 115%.
-  var TEXT_BASE = 0.9;
+  var TEXT_BASE = 0.94444;   // 17 px: the same number as --fs in origin-site.css
   var SIZE = [85, 130, 5], WEIGHT = [200, 600, 10], DSIZE = [85, 115, 5];
   var LIMITS = { size: SIZE, weight: WEIGHT, dsize: DSIZE, dweight: WEIGHT };
   var WEIGHT_NAMES = { light: 300, regular: 400, medium: 500, bold: 600 };   // the names of draft 0.4 still work
@@ -139,7 +139,7 @@
     if (st.accent === BASE.accent) html.removeAttribute('data-accent'); else html.setAttribute('data-accent', st.accent);
     if (st.paper === BASE.paper) html.removeAttribute('data-paper'); else html.setAttribute('data-paper', st.paper);
     if (st.tone === BASE.tone) html.removeAttribute('data-tone'); else html.setAttribute('data-tone', st.tone);
-    // TEXT_BASE: the site's 100% is the size the skill calls 90% (owner); origin-site.css sets the same default --fs
+    // TEXT_BASE: the site's 100% is 17 px (owner); origin-site.css sets the same default --fs
     if (st.size === BASE.size) html.style.removeProperty('--fs'); else html.style.setProperty('--fs', st.size / 100 * TEXT_BASE);
     if (st.weight === BASE.weight) html.style.removeProperty('--tw'); else html.style.setProperty('--tw', st.weight);
     if (st.dsize === BASE.dsize) html.style.removeProperty('--dfs'); else html.style.setProperty('--dfs', st.dsize / 100);
