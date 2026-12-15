@@ -14,6 +14,7 @@ const html = (LID, theme, w) => `<!doctype html><html data-theme="${theme}"><hea
 html{--font-text:"Inter",sans-serif;--font-diagram:"Inter",sans-serif;--font-display:"Inter",sans-serif} body{margin:16px;background:var(--paper)} .o-fig{width:${w}px;margin:0 0 18px}</style></head><body>
 <div id="figs"></div>
 <script>${fs.readFileSync(SITE + '/characters.js', 'utf8')}</script><script>${fs.readFileSync(SITE + '/origin.js', 'utf8')}</script>
+<script>${fs.readFileSync(SITE + '/figs/kinds.js', 'utf8')}</script>
 <script>${fs.readFileSync(SITE + '/figs/' + LID + '.js', 'utf8')}</script>
 <script>document.fonts.ready.then(function(){ Object.keys(LESSON_FIGS).forEach(function(k){ var f=document.createElement('figure'); f.className='o-fig'; f.innerHTML='<h4 class="o-fig__t">'+k+'</h4><div class="o-sheet" data-fig="'+k+'"></div>'; document.getElementById('figs').appendChild(f); Origin.mount(f.querySelector('.o-sheet'), LESSON_FIGS[k]); }); window.DONE=1; });</script></body></html>`;
 const CHECK = () => { // boxes of tags, notes, steps and objects must not overlap each other (in drawing units), and stay inside the sheet

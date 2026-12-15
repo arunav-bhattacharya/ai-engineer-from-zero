@@ -484,7 +484,7 @@ page = (ex.replace("</head>", RELS + "</head>", 1).replace("{{TITLE}}", esc(X["t
           .replace("{{SCENE}}", (SITE / f"scenes/{X['id']}.js").read_text() + (
               # a lesson with flat figures also gets the Origin diagram kit, its figure file and the code that mounts each sheet
               "</script>\n<script>" + (SITE / "characters.js").read_text() + "</script>\n<script>" + (SITE / "origin.js").read_text()
-              + "</script>\n<script>" + FIGS.read_text() + "\n" + (SITE / "figs/mount.js").read_text() if FIGS.exists() else ""))
+              + "</script>\n<script>" + (SITE / "figs/kinds.js").read_text() + "\n" + FIGS.read_text() + "\n" + (SITE / "figs/mount.js").read_text() if FIGS.exists() else ""))
           .replace("{{DATA}}", "window.LESSON_META = " + json.dumps(META, ensure_ascii=False) + ";\nwindow.LESSON_MEDIA = " + json.dumps(MEDIA, ensure_ascii=False).replace("</", "<\\/") + ";"
                    + ("\nwindow.AFZ_SHORT = " + json.dumps(_short, ensure_ascii=False).replace("</", "<\\/") + ";\n" + (SITE / "short.js").read_text() if _short else ""))
           .replace("{{TRACK}}", (SITE / "track.js").read_text()).replace("{{STYLE_JS}}", (SITE / "style.js").read_text())
