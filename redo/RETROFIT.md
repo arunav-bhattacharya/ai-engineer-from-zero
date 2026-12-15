@@ -435,6 +435,23 @@ Wave 2, release proof:
    - Each figure follows Origin and passes diagcheck. A figure changes the page only, not the video.
    - Correction: the lesson page did not draw the `diagram` field of a record at all. The page showed only the 3D stage, so "no flat figure" was a count of a field that no reader saw. The page builder now has a figure slot (see item 24), and the 13 lessons get their figure through it. The 123 old `diagram` drawings stay unused: they are not in the Origin style.
 24. Open (owner's rule): each concept in a new, redone or weak lesson has a clear explanation and a figure with a reason.
+   - Rule for the kind (owner, 2026-12-15): each figure starts from the text, with the method in `references/choose-a-figure.md` of the Origin skill. Write the claim, mark the things, actions and numbers, then ask the seven questions in order: numbers to compare (chart, three numbers or more), one text and its parts (anatomy), two versions (compare), parties in turns (sequence), stages (flow), things with a place (isometric system), terms (map or table). The first yes gives the kind. Two numbers alone are a sentence, not a chart. Write claim, kind and reason in the comment above the drawing. This holds for the redone lessons and for each later one.
+   - Done 2026-12-15: all 76 flat figures of w00, w00s and the 11 other redone lessons were read again with this method. 41 have a new drawing, because most were two or three bars and the text explained a mechanism. The measured numbers stay in the text or the caption. The shared kinds are in `redo/site/figs/kinds.js` (`rows, split, strip, panels, flow, fan, seq, anatomy, stack`); the page builder puts that file before the figures of each lesson.
+
+     | Lesson | New drawing (kind) | Kept |
+     |---|---|---|
+     | w00 | glue (compare), costbars (shares) | the other 9 |
+     | w00s, w03d1 | none | all |
+     | w02d1 | pieces, wrapper (anatomy), merges (flow), meter (shares) | langs, letters |
+     | w02d2 | loop (flow), temps (three charts) | odds, sydney, repeat, dials |
+     | w02d6 | limits (flow through gates), same (compare) | wait, gap, price, runs |
+     | w03d2 | forget, place, top (compare), grow (unit chart) | rule, cut |
+     | w03d3 | first, silent (time lanes), wire (anatomy), flush (compare), retry (two sequences) | none |
+     | w03d4 | hand (compare), mask, enforce, retry (flow), values (anatomy) | none |
+     | w03d5 | bucket (compare), twice (sequence), stack, loop (flow) | groups, sdk |
+     | w03d6 | think, tokentime (shares), first (compare) | models, calls, order |
+     | w03d7 | cached (shares), files (sequence of two pairs), trim, moment (flow) | none |
+     | w04d1 | gaps (ranges), parts (anatomy), where, rules, tricks (compare), test (flow) | none |
 25. Done (owner's request, live c9217bfd0): a highlight can have one of five colours (yellow, green, blue, pink, purple). Select text and choose a colour. Click a highlight to change its colour or to remove it. The browser keeps the last colour, and an old highlight stays yellow.
 26. Done (owner's request, live c9217bfd0): each code block has a copy button. An output block wraps its long lines.
 27. Done (ddf4654b8): the page checks (bounds, textcheck, diagcheck, phonecheck) stayed alive after their last line in two go-lives. A helper process of Chrome held the output pipe of the browser open. `pagepool.js` now waits 5 s for the close call, stops the process group of the browser and lets go of its pipes. Three runs of three ended in 30 s.
