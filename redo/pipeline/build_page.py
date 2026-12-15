@@ -146,6 +146,13 @@ def video_block(v):
             f'<div class="vid__meta"><div></div><div class="vid__tools">{CC_BTN}<div class="vid__rate" data-for="{sid}"><div class="seg" role="group" aria-label="Playback speed">{rate}</div></div>{FS_BTN}</div></div></div>'
             f'{transcript(MEDIA.get("cues", {}).get(v["slug"], []))}</section>')
 
+# A flat figure of a section (RETROFIT 12, item 24): the Origin diagram kit draws it into the sheet from redo/site/figs/LID.js.
+# The title is the claim of the figure. The caption gives the answer to the question that the text asks: "lead" is its first, bold sentence.
+FIGS = REPO / f"redo/site/figs/{X['id']}.js"
+def figure(f):
+    if not f: return ""
+    return (f'<figure class="o-fig secfig" id="fig-{esc(f["id"])}"><h4 class="o-fig__t">{f["title"]}</h4><div class="o-sheet" data-fig="{esc(f["id"])}"></div>'
+            f'<figcaption>{"<b>" + f["lead"] + "</b> " if f.get("lead") else ""}{f["caption"]}</figcaption></figure>')
 n = len(X["sections"])
 body, toc = [], [("stage", "•", "Lesson diagram", None)]
 GROUP = None  # (id, label, colour class) while cards belong to a group: they nest under it in "On this page"
@@ -182,7 +189,7 @@ group_open("theory", "Lesson", plural(n, "part") + (" · " + plural(nv, "video")
 for i, s in enumerate(X["sections"]):
     refs = "".join(f'<a href="{esc(r["url"])}" target="_blank" rel="noopener">{r["title"]}</a>' for r in s["refs"])
     card(f"sec-{i + 1}", s["h"], f'<article class="sec ido-card" id="sec-{i + 1}" data-sec="{i}"><div class="eyebrow-row"><span class="ido-eyebrow">Part {i + 1} of {n}</span></div>'
-         f'<h3>{esc(s["h"])}</h3><div class="prose">{lids(s["html"])}</div>{tryit(s["try"])}<div class="refs">{refs}</div></article>', str(i + 1))
+         f'<h3>{esc(s["h"])}</h3><div class="prose">{lids(s["html"])}</div>{figure(s.get("fig"))}{tryit(s["try"])}<div class="refs">{refs}</div></article>', str(i + 1))
     for v in sorted([v for v in videos if v["after"] == i], key=plan_order):
         card(f'v-{v["slug"]}', "Video: " + v["title"], video_block(v), "▶")
     if i == 0 and LATER:
@@ -430,7 +437,10 @@ page = (ex.replace("</head>", RELS + "</head>", 1).replace("{{TITLE}}", esc(X["t
           .replace("{{ORIGIN_STYLE}}", ORIGIN_BOOT + (SITE / "origin-style.js").read_text()).replace("{{LESSON_OF}}", LESSON_OF)
           .replace("{{NAV}}", "".join(navh)).replace("{{LNAV_TOP}}", lnav_top(X["id"], built)).replace("{{LNAV_END}}", lnav_end(X["id"], built)).replace("{{ENDMETA}}", end_meta(X["id"])).replace("{{LFOOT}}", LFOOT).replace("{{BODY}}", lids("\n".join(body))).replace("{{LISTEN}}", listen).replace("{{TOC}}", tocs)
           .replace("{{BUNDLE}}", (SITE / "bundle.js").read_text() + "\n" + (SITE / "library.js").read_text())
-          .replace("{{SCENE}}", (SITE / f"scenes/{X['id']}.js").read_text())
+          .replace("{{SCENE}}", (SITE / f"scenes/{X['id']}.js").read_text() + (
+              # a lesson with flat figures also gets the Origin diagram kit, its figure file and the code that mounts each sheet
+              "</script>\n<script>" + (SITE / "characters.js").read_text() + "</script>\n<script>" + (SITE / "origin.js").read_text()
+              + "</script>\n<script>" + FIGS.read_text() + "\n" + (SITE / "figs/mount.js").read_text() if FIGS.exists() else ""))
           .replace("{{DATA}}", "window.LESSON_META = " + json.dumps(META, ensure_ascii=False) + ";\nwindow.LESSON_MEDIA = " + json.dumps(MEDIA, ensure_ascii=False).replace("</", "<\\/") + ";")
           .replace("{{TRACK}}", (SITE / "track.js").read_text()).replace("{{STYLE_JS}}", (SITE / "style.js").read_text())
           .replace("{{APP}}", (SITE / "app.js").read_text()).replace("{{LESSON_JS}}", (SITE / "lesson.js").read_text())

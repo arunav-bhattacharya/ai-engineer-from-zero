@@ -125,7 +125,10 @@ def lesson(L, R, week, day, old):
     secs = [{"h": s["h"], "html": md(s["body"]),
              "refs": [{"title": inline(r["title"]), "url": r["url"], "kind": r.get("kind") if r.get("kind") in KINDS else "read"}
                       for r in s.get("refs", []) if str(r.get("url", "")).startswith("http")][:3],
-             "try": tryit(s.get("try"))} for s in L["sections"]]
+             "try": tryit(s.get("try")),
+             # a flat figure of the section (redo/site/figs/LID.js draws it): {"id", "title", "caption"}
+             **({"fig": dict(s["fig"], title=inline(s["fig"].get("title", "")), lead=inline(s["fig"].get("lead", "")), caption=inline(s["fig"].get("caption", "")))} if s.get("fig") else {})}
+            for s in L["sections"]]
     last = max(0, len(secs) - 1)
     anims = [dict(a, after=min(a["after"], last)) for a in old.get("anims", [])]
     videos = [dict(v, after=min(v["after"], last)) for v in old.get("videos", [])]

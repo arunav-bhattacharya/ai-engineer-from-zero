@@ -33,7 +33,7 @@ if [ "${FULL:-0}" = 1 ] || [ -z "$LASTGL" ] || ! git diff --quiet "$LASTGL" HEAD
 else
   CHK=(); for L in "${NEW[@]}"; do
     # a lesson that was not live at the last go-live is new, even when its files merged before that go-live
-    if ! git cat-file -e "$LASTGL:web/redo/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/content/$L.json" "redo/content/$L.tour.json" "redo/content/$L.narration.json" "redo/site/scenes/$L.js" $(ls redo/content/videos/$L-*.json redo/videos/$L-* 2>/dev/null); then CHK+=("$L"); fi
+    if ! git cat-file -e "$LASTGL:web/redo/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/content/$L.json" "redo/content/$L.tour.json" "redo/content/$L.narration.json" "redo/site/scenes/$L.js" "redo/site/figs/$L.js" $(ls redo/content/videos/$L-*.json redo/videos/$L-* 2>/dev/null); then CHK+=("$L"); fi
   done
   for L in w00 w00s w03d1 w07d1 w11d1 w14d7; do [[ " ${NEW[*]} " == *" $L "* && " ${CHK[*]:-} " != *" $L "* ]] && CHK+=("$L"); done
   echo "== diagram checks: ${#CHK[@]} lessons (changed since ${LASTGL:0:8}, plus samples): ${CHK[*]:-}"
@@ -43,6 +43,9 @@ fi
 echo "== text check"
 T=$(node redo/pipeline/textcheck.js "${CHK[@]}" 2>&1 | tail -n 400); echo "$T"
 [ "$(echo "$T" | grep -c 'all text inside$')" = ${#CHK[@]} ] || fail "text check"
+echo "== figure check (flat figures, redo/site/figs)"
+F=$(node redo/pipeline/figcheck.js "${CHK[@]}" 2>&1); FRC=$?; echo "$F" | tail -n 60
+[ $FRC = 0 ] || fail "figure check"
 
 # every live page only when the frame or the page builder changed since the last go-live (or FULL=1)
 if [ "${FULL:-0}" = 1 ] || [ -z "$LASTGL" ] || ! git diff --quiet "$LASTGL" HEAD -- redo/site redo/pipeline/golive.sh redo/pipeline/lesson.py redo/pipeline/landing.py; then

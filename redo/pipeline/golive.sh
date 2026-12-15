@@ -22,8 +22,8 @@ for a in "$@"; do case "$a" in *@*) LIDS+=("${a%@*}"); SHAS+=("${a#*@}");; *) LI
 if [ $REBUILD = 0 ]; then
 for i in "${!LIDS[@]}"; do
   L=${LIDS[$i]}; S=${SHAS[$i]}; BASE=$(git merge-base HEAD "$S")
-  paths=$(git diff --name-only --diff-filter=AMR "$BASE" "$S" | grep -E "^redo/(content/$L[.]|content/videos/$L-|videos/$L-|site/scenes/$L[.]js$|sample/$L/)" || true)
-  ONMAIN=0; if [ -z "$paths" ] && git merge-base --is-ancestor "$S" HEAD; then ONMAIN=1; paths=$(git diff --name-only --diff-filter=AMR "$S^" "$S" | grep -E "^redo/(content/$L[.]|content/videos/$L-|videos/$L-|site/scenes/$L[.]js$|sample/$L/)" || true); fi
+  paths=$(git diff --name-only --diff-filter=AMR "$BASE" "$S" | grep -E "^redo/(content/$L[.]|content/videos/$L-|videos/$L-|site/scenes/$L[.]js$|site/figs/$L[.]js$|sample/$L/)" || true)
+  ONMAIN=0; if [ -z "$paths" ] && git merge-base --is-ancestor "$S" HEAD; then ONMAIN=1; paths=$(git diff --name-only --diff-filter=AMR "$S^" "$S" | grep -E "^redo/(content/$L[.]|content/videos/$L-|videos/$L-|site/scenes/$L[.]js$|site/figs/$L[.]js$|sample/$L/)" || true); fi
   [ -n "$paths" ] || { echo "no files for $L in $S"; exit 1; }
   git show "$S:redo/sample/$L/media.json" >/dev/null 2>&1 || { echo "$L has no media.json in $S: not ready"; exit 1; }
   [ $ONMAIN = 1 ] || echo "$paths" | xargs git checkout "$S" --
