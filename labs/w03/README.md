@@ -8,7 +8,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Lesson w03d1 cre
 | w03d2 Messages, roles, system prompt | `w03/roles_demo.py`, `w03/history_cost.py`, `w03/stop_reasons.py`; tries: `rule_test.py`, `system_place.py`, `fake_turns.py`, `system_split.py` | `uv run python w03/roles_demo.py` |
 | w03d3 Streaming | `w03/stream_ollama.py`, `w03/stream_claude.py`, `w03/stream_openai.py`, `w03/fake_overload.py`; tries: `ttft_compare.py`, `test_stream.py` | `uv run python w03/stream_ollama.py` |
 | w03d4 Structured JSON output | `w03/payment_schema.py`, `w03/extract_local.py`, `w03/extract_claude.py`, `w03/extract_openai.py`; tries: `json_by_hand.py`, `ollama_format.py`, `schema_check.py`, `business_rules.py` (test: `tests/test_business_rules.py`) | `uv run python w03/extract_openai.py` |
-| w03d5 Errors, retries, rate limits | `w03/retry.py`; tries: `error_zoo.py`, `token_bucket.py`, `two_tries.py`, `stacked_retries.py` | `ANTHROPIC_BASE_URL=http://localhost:9 uv run python w03/retry.py` |
+| w03d5 Errors, retries, rate limits | `w03/retry.py` (test: `tests/test_retry_loop.py`), `w03/fake_errors.py`; tries: `error_zoo.py`, `sdk_retries.py`, `token_bucket.py`, `two_tries.py`, `stacked_retries.py` | `uv run python w03/retry.py flaky` |
 | w03d6 Cost, latency, caching | `w03/cost.py`, `w03/cache_demo.py` (Claude), `w03/batch_demo.py` (Claude); tries: `count_both.py`, `length_vs_time.py` | `uv run python w03/cost.py` |
 | w03d7 Build: CLI chat app | `w03/chat/` (`providers.py`, `chat_cli.py`); try: `peek.py` | `uv run python w03/chat/chat_cli.py` |
 
