@@ -1,20 +1,21 @@
-# w02/repeat_check.py
-# Run one prompt many times at temperature 0 and count the distinct answers.
-# Local by default. Set PROVIDER=openai (and OPENAI_API_KEY) to try a hosted model.
-import os
-
+# w02/repeat_check.py: run one prompt many times at temperature 0, and count the different answers
+#   uv run python w02/repeat_check.py                       # the local model: no key, no cost
+#   LLM_PROVIDER=openai uv run python w02/repeat_check.py   # a paid API: your choice (10 short calls, less than 1 cent)
 from openai import OpenAI
 
-PROVIDER = os.getenv("PROVIDER", "ollama")   # "ollama" or "openai"
+import llm
+
 PROMPT = "In about 150 words, explain how a credit card grace period works."
 RUNS = 10
 
-if PROVIDER == "openai":
+if llm.PROVIDER == "openai":
     # GPT-6 Luna accepts reasoning effort "none". Check its model page before you rely on temperature.
-    client, model, extra = OpenAI(), "gpt-6-luna", {"reasoning_effort": "none"}
+    client, model = OpenAI(api_key=llm.api_key("openai")), "gpt-6-luna"
+elif llm.PROVIDER == "ollama":
+    client, model = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama"), "qwen3.5:4b"
 else:
-    client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
-    model, extra = "qwen3.5:4b", {"reasoning_effort": "none"}
+    raise SystemExit("Claude takes no temperature. Use the local model, or LLM_PROVIDER=openai.")
+extra = {"reasoning_effort": "none"}
 
 replies = []
 for run in range(RUNS):
@@ -27,7 +28,7 @@ for run in range(RUNS):
     replies.append(resp.choices[0].message.content or "")
 
 first = replies[0]
-print(f"{PROVIDER} / {model}: {len(set(replies))} distinct replies out of {RUNS}")
+print(f"{llm.PROVIDER} / {model}: {len(set(replies))} distinct replies out of {RUNS}")
 for i, text in enumerate(replies[1:], start=2):
     if text != first:
         # Find the first character where this reply splits from reply 1.

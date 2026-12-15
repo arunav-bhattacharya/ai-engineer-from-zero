@@ -12,7 +12,7 @@ Most scripts call the local Ollama app at `localhost:11434`. Scripts that call C
 | Lesson | Files in `w02/` | Main commands |
 |---|---|---|
 | w02d1 Tokens | `count_tokens.py`, `tiny_bpe.py`, `ollama_usage.py`, `claude_count.py`, `peek_tokens.py`, `cost_per_request.py` | `uv run python w02/count_tokens.py` and `uv run python w02/count_tokens.py cl100k_base` |
-| w02d2 Next-token prediction and temperature | `toy_sampler.py`, `first_logprobs.py`, `logprobs_confidence.py`, `temperature_test.py`, `repeat_check.py`, `claude_no_temperature.py`, `sdk_knobs.py` | `uv run python w02/first_logprobs.py`, then `PROVIDER=openai uv run python w02/repeat_check.py` for the hosted check |
+| w02d2 Next-token prediction and temperature | `toy_sampler.py`, `first_logprobs.py`, `logprobs_confidence.py`, `temperature_test.py`, `repeat_check.py`, `claude_no_temperature.py`, `sdk_knobs.py` | `uv run python w02/first_logprobs.py`, then `LLM_PROVIDER=openai uv run python w02/repeat_check.py` for the hosted check (your choice, with your own key) |
 | w02d3 Context window | `history_growth.py`, `context_limit.py`, `context_cut.py`, `budget.py` | `uv run python w02/context_cut.py`, then `grep "truncating input prompt" ~/.ollama/logs/server.log` |
 | w02d4 Embeddings | `similarity.py`, `pair_check.py`, `embed_one.py`, `bank_check.py`, `cosine_numpy.py`, `dupes.py` | `uv run python w02/similarity.py` |
 | w02d5 Attention | `toy_attention.py`, `attention_numpy.py` | `uv run python w02/attention_numpy.py --time` |
