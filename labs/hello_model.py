@@ -18,6 +18,7 @@ def ask(messages):
     resp = client.chat.completions.create(
         model=MODEL,
         messages=[{"role": "system", "content": SYSTEM}] + messages,
+        reasoning_effort="none",  # no thinking step: each answer comes in about 1 second
     )
     print(f"[tokens in: {resp.usage.prompt_tokens}, out: {resp.usage.completion_tokens}]")
     return resp.choices[0].message.content
