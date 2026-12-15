@@ -109,6 +109,34 @@
     [].forEach.call(box.querySelectorAll('[data-pane]'), function (x) { x.hidden = x.dataset.pane !== t.dataset.tab; });
   });
 
+  // Copy: each code block gets one icon button that copies its text. A block with a bar gets the button in the bar. A block
+  // with no bar gets it in its top right corner; a pre.cx scrolls sideways, so it first gets a box that does not scroll.
+  var COPY = '<svg class="a" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>' +
+    '<svg class="b" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function copyText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function () { /* no clipboard here */ }); return; }
+    var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(t); t.select();
+    try { if (document.execCommand('copy')) done(); } catch (err) { /* no clipboard here */ }
+    document.body.removeChild(t);
+  }
+  [].forEach.call(document.querySelectorAll('.code, pre.cx'), function (el) {
+    var pre = el.tagName === 'PRE' ? el : el.querySelector('pre'); if (!pre) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'cpy'; b.title = 'Copy'; b.setAttribute('aria-label', 'Copy code'); b.innerHTML = COPY;
+    var bar = el.querySelector('.code__bar'), box = el;
+    if (bar) bar.appendChild(b);
+    else {
+      if (el === pre) { box = document.createElement('div'); box.className = 'cxw'; pre.parentNode.insertBefore(box, pre); box.appendChild(pre); }
+      box.classList.add('has-cpy'); box.appendChild(b);
+    }
+    b.addEventListener('click', function () {
+      copyText(pre.textContent.replace(/\n+$/, ''), function () {
+        b.classList.add('is-done'); b.setAttribute('aria-label', 'Copied'); b.title = 'Copied';
+        setTimeout(function () { b.classList.remove('is-done'); b.setAttribute('aria-label', 'Copy code'); b.title = 'Copy'; }, 1600);
+      });
+    });
+  });
+
   // Listen: the whole lesson as one narrated track, in the male voice (Algieba).
   var Lt = M.listen; if (!Lt || !$('listen')) return;
   var a = new Audio(); a.preload = 'metadata';
