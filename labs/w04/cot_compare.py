@@ -1,5 +1,6 @@
 # w04/cot_compare.py
-# Direct answer vs step by step on a multi-step bill question, using your default model.
+# One bill question with two prompts: the answer only, and the answer after written steps.
+# It uses the local model. chat() turns the thinking of that model off, so only the prompt is different.
 import re
 import time
 from llm import chat

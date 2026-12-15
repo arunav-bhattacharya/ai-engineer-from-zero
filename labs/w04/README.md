@@ -6,7 +6,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Every script use
 |---|---|---|
 | w04d1 Anatomy of a good prompt | `w04/prompt_anatomy.py`; tries: `tags_test.py`, `rule_compare.py`, `samples.py`, `prefill.py`; test: `tests/test_prompt_shape.py` | `uv run python w04/prompt_anatomy.py` |
 | w04d2 Few-shot examples | `w04/few_shot_billers.py`, `w04/ten_tickets.py`; try: `example_cost.py` | `uv run python w04/few_shot_billers.py` |
-| w04d3 Reasoning and chain of thought | `w04/cot_compare.py`, `w04/effort_compare.py` (Claude key), `w04/test_time_compute.py`, `w04/tot_cost.py` (no model needed); tries: `show_thinking.py`, `think_dial.py`, `planted_hint.py` | `uv run python w04/cot_compare.py` |
+| w04d3 Reasoning and chain of thought | `w04/cot_compare.py`, `w04/effort_compare.py`, `w04/test_time_compute.py`, `w04/tot_cost.py` (no model needed); tries: `show_thinking.py`, `planted_hint.py`; test: `tests/test_votes.py` | `uv run python w04/cot_compare.py` |
 | w04d4 Context engineering | `w04/context_builder.py`; tries: `distractors.py`, `cache_breaker.py`, `notes_demo.py`, `ctx_cut.py` | `uv run python w04/context_builder.py` |
 | w04d5 Prompt templates and versions | `prompts/ticket_summary.py` (repo root), `w04/summarize.py`, `w04/golden_check.py`; tries: `try_builder.py`, `fill_template.py` | `uv run python w04/golden_check.py` |
 | w04d6 Cutting hallucination | `w04/grounded_answer.py`; tries: `catch_hallucination.py`, `wrong_answer_cost.py`, `try_verify.py`, `enum_guard.py` | `uv run python w04/grounded_answer.py` |
@@ -17,6 +17,6 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Every script use
 - Switch provider for one run: `LLM_PROVIDER=claude uv run python w04/classifier/classify.py`. A paid API is your choice: `llm.py` reads a key from your shell session, or asks for it with hidden input. No file holds a key, and no script prints one.
 - Paid calls in this section are optional and tiny: a few Claude Haiku 5.5 calls, a few cents at most at example prices.
 - `w04/ctx_cut.py` shows Ollama's 4,096-token default cutting a long prompt. If it is not cut, you already raised the context length in the Ollama app.
-- `w04/think_dial.py` sets `reasoning_effort` (`none`, `low`, `high`) on Ollama's OpenAI endpoint. `none` turns thinking off.
+- `w04/effort_compare.py` sends `thinking` and `output_config.effort` to the Messages API of the local model, with no key. `LLM_PROVIDER=claude` sends the same requests to the paid API.
 - Logs (`w04/calls.jsonl`, `w04/classifier/results_*.jsonl`, `w04/notes.md`) are written next to the scripts. They hold fake data only.
 - Commit at the end of each lesson: `git add -A && git commit -m "w04d1"`.
