@@ -2,22 +2,22 @@
  "id": "w06d4",
  "title": "Citations and grounding",
  "minutes": 40,
- "goal": "By the end, you can make the bot cite chunk ids, check them in code, and refuse when the docs do not support an answer.",
+ "goal": "By the end, you can make the bot cite chunk ids, check ids and quotes in code, and refuse when the docs have no answer.",
  "guess": {
-  "q": "The answer of your bot cites `[autopay.md#2]`, and that chunk really was in the prompt. What do you know now?",
+  "q": "The answer of your bot cites `[autopay.md#2]`, and that chunk was in the prompt. What do you know for certain?",
   "options": [
-   "The answer is correct, because the cited chunk is real",
-   "The chunk supports every sentence that comes before the citation",
-   "The model used no outside knowledge for the answer",
-   "The chunk exists, but not yet that it supports the sentence"
+   "The answer is right, because the cited chunk is real",
+   "The chunk supports each sentence before the citation",
+   "The chunk exists, and no more than that",
+   "The model used no knowledge from outside the sources"
   ],
-  "answer": 3,
-  "why": "A valid id proves only that the pointer is real. A separate check must show that the chunk supports the claim. w07d6 adds that check."
+  "answer": 2,
+  "why": "A valid id proves only that the pointer is real. A different check must show that the chunk supports the sentence."
  },
  "terms": [
   {
    "term": "Grounded answer",
-   "plain": "An answer whose every claim comes from the sources that you gave the model."
+   "plain": "An answer whose claims all come from the sources that you gave the model."
   },
   {
    "term": "Citation",
@@ -29,17 +29,17 @@
   },
   {
    "term": "Gate",
-   "plain": "A check in code that can stop an answer before or after the model call."
+   "plain": "A check in code that can stop an answer, before or after the model call."
   },
   {
    "term": "Citation laundering",
-   "plain": "Citations that point to real chunks, when those chunks do not support the claim."
+   "plain": "Citations that point to real chunks that do not support the claim."
   }
  ],
  "sections": [
   {
    "h": "Where does it say that?",
-   "body": "Your bot tells a customer that the late fee is $30. The customer asks: \"Where does it say that?\" Can your bot point to the exact place? Without a pointer, the customer cannot check the answer. Your reviewer cannot check it either, and you cannot debug it.\n\nThis trap is easy to miss, because the answer sounds right. In w05d1, you put chunks in the prompt. From w06d1 to w06d3, search found better chunks. The model can still answer from its own memory, and nothing on the screen shows it.\n\nIn this lesson, we make the bot show its receipts. First, chunk ids go into the prompt. Then two gates in code check the answer, one before the model call and one after it. Last, Claude cites for us.\n\nAn answer is grounded when every claim in it comes from the sources that you gave the model. A citation is the pointer: it names the exact chunk that a claim came from. Without citations, you trust the memory of the model. RAG (retrieval-augmented generation: search your docs, then answer from the chunks that search found) exists to avoid exactly that.\n\nCitations earn their place in four ways:\n\n- Users can click through and check. That matters when the topic is their money.\n- Reviewers can audit an answer, and they read only the cited chunks.\n- You can debug. A wrong answer with a citation shows which chunk misled the model.\n- Hallucinations hide in sentences with no citation. Citations make those sentences visible.\n\nA refusal is a grounded answer too. When the docs are silent, `I don't know based on the docs` is a true answer. A confident wrong answer about a fee or a due date costs a customer far more.\n\nThe model can cite only what it can see. So first, we give every chunk a name.",
+   "body": "Give each answer a pointer to its source. Then a person can check it, and your code can too.\n\nYour bot tells a customer that the late fee is $30. The customer asks: \"Where does it say that?\" With no pointer, nobody can answer. The figure shows the same answer with one.\n\nAn answer is grounded when each claim in it comes from the sources that you gave the model. A citation is the pointer: it names the chunk that a claim came from.\n\nCitations help four people:\n\n- The customer opens the source and reads it. This is important when the topic is their money.\n- The reviewer reads only the cited chunks, not all the docs.\n- You find the cause of a wrong answer. The citation shows which chunk the model used.\n- Your team sees the risk. A sentence with no citation is the first place to look for a hallucination (w04d6).\n\nA refusal is a grounded answer too. When the docs say nothing, a refusal is the true answer. A wrong answer about a fee costs a customer more.\n\nYou build this in four steps:\n\n1. Put an id on each chunk in the prompt.\n2. Gate 1: refuse before the model call when search found nothing near.\n3. Gate 2: check the ids after the model call.\n4. Check a quote, or let the Claude API return one.\n\nNext action: run the box below, and read the three answers.",
    "refs": [
     {
      "title": "Claude docs: citations",
@@ -56,16 +56,22 @@
     "title": "Read three grounded answers",
     "minutes": 3,
     "steps": [
-     "Save `rag/grounded.py`, and run `uv run python -m rag.grounded`.",
-     "In the AutoPay answer, check that every sentence ends with an id.",
-     "For the other two answers, read the note. It tells you which gate refused."
+     "Make `rag/grounded.py` from the Code section, and run `uv run python -m rag.grounded`.",
+     "Read the note below each answer. It says which check let it pass or stopped it.",
+     "In the Bitcoin answer, look for the sentence with no id."
     ],
-    "expect": "Three blocks, each with Q, A and a note, and the best cosine next to each question. The AutoPay answer cites an id such as `[autopay.md#2]`, with the note `ok`. Bitcoin and France print the exact refusal, most likely with `gate 1: nothing similar enough`."
+    "expect": "Three answers. On the test Mac, the AutoPay answer had an id in each sentence, and the note was `ok`. The Bitcoin answer was `ok` too, with the line `sentences with no id: ['No, you cannot pay with Bitcoin.']`. France got the refusal from gate 1, with a best cosine of 0.46."
+   },
+   "fig": {
+    "id": "pointer",
+    "title": "With an id, the customer can open the source",
+    "lead": "The same answer, without and with a citation.",
+    "caption": "The chunk is from the sample docs of the course: `late-fees.md`, part 1."
    }
   },
   {
    "h": "Give every chunk a name the model can copy",
-   "body": "Your bot from w05d7 numbered the chunks `[1]`, `[2]` and `[3]`. Those numbers change with every question, and they mean nothing in a log. The chunk ids from w05d6, like `autopay.md#2`, are stable. So `rag/grounded.py` puts those ids in the prompt instead:\n\n- Format each source as `[autopay.md#2] AutoPay > When AutoPay runs ...`.\n- Put the sources first and the question last, as w04d1 taught. A question after long material gets better answers.\n- Avoid long random ids like UUIDs (universally unique ids, such as `3f9c2a7e-51b0-4d8e-9a4f-0c2e7b1d6a35`). Small models copy them wrong.\n- One id leads you back to the file, the heading and the full text.\n\nThe system prompt then sets the rules. Each rule closes one gap:\n\n- Use only the sources, and never outside knowledge.\n- End every sentence with its source id, and show the format by example: `[autopay.md#2]`. The words \"cite your sources\" alone often give one citation at the end.\n- Use only ids that appear in the sources.\n- If the sources do not answer, reply with one exact sentence. Then code can detect a refusal with a simple `in` check.\n\nSmall local models still break these rules sometimes. The prompt asks, and only code can check. So the next two sections add checks in code.",
+   "body": "Put a stable id in front of each chunk, and show the model one example of the format.\n\nThe figure shows the prompt that `rag/grounded.py` sends. The rules are in the system prompt. Then the sources come, and the question is last.\n\nThe example in the rules does most of the work. On the test Mac, ten questions went to the local model, three times each:\n\n- With only \"Cite your sources\", 28 of 117 sentences had an id. In 14 of 30 replies, there was no id at all.\n- With \"End every sentence with the id of its source, like [autopay.md#2]\", 96 of 106 sentences had one.\n\nWhy use `autopay.md#2` and not `[1]`? A number changes its meaning with each question. The chunk id from w05d6 always points to the same text, so you can find it in a log one month later.\n\nA long id has a price, and 100 replies for each format show it:\n\n- With ids such as `failed-payments.md#2`, 8 replies had an id that was not in the sources. Four had a wrong letter, such as `failed-paypayments.md#2`. The other four copied the example from the rules.\n- With the numbers 1 to 4, no reply had an unknown id.\n\nIf these errors occur too often in your app, use the two together. Send the numbers, and change each number to its chunk id in code, before the log and the customer see it. In both cases, compare each id with the ids that you sent. Gate 2 does this.\n\nTwo more rules are in the prompt:\n\n- \"Use only the sources.\" This asks the model not to use its own knowledge.\n- One exact sentence for a refusal. Your code can then find it with a simple `in` check.\n\nThe prompt asks. Only code can check.\n\nNext action: run the box below, and find the three parts of the prompt.",
    "refs": [
     {
      "title": "Claude docs: citations",
@@ -82,22 +88,28 @@
     "title": "Print the exact prompt",
     "minutes": 3,
     "steps": [
-     "Save this snippet as `w06/show_prompt.py`, and run `uv run python w06/show_prompt.py`.",
+     "Make the file `w06/show_prompt.py` with the code of the box, and run it.",
      "Find the rules, the sources with their ids, and the question at the end.",
-     "Run it again with a question of your own, in quotes."
+     "Run it again with your own question in quotes."
     ],
-    "expect": "The SYSTEM rules, then `Sources:` with blocks that start like `[autopay.md#2] AutoPay > When AutoPay runs`, then `Question:` last, and a line with the best cosine. The script calls no chat model.",
+    "expect": "The rules, then four sources that start with an id, such as `[autopay.md#3] AutoPay > Turning AutoPay off`. The question is last. The script calls no chat model.",
     "code": {
-     "lang": "python",
      "title": "w06/show_prompt.py",
+     "lang": "python",
      "src": "# w06/show_prompt.py\n\"\"\"Print the exact prompt grounded.py sends: rules, then sources with stable ids, then the question.\nRun: uv run python w06/show_prompt.py \"Can I turn AutoPay off the day before it runs?\"   (no chat call)\n\"\"\"\nimport sys\n\nfrom rag.grounded import SYSTEM, gate1\n\nquestion = \" \".join(sys.argv[1:]) or \"Can I turn AutoPay off the day before it runs?\"\nhits, best = gate1(question)\nsources = \"\\n\\n\".join(f\"[{h['id']}] {h['text']}\" for h in hits)   # the same format generate() uses\nprint(\"SYSTEM:\\n\" + SYSTEM + \"\\n\\nUSER:\\nSources:\\n\\n\" + sources + f\"\\n\\nQuestion: {question}\")\nprint(f\"\\n(best cosine {best:.2f}; {len(hits)} sources)\")\n",
      "run": "uv run python w06/show_prompt.py"
     }
+   },
+   "fig": {
+    "id": "prompt",
+    "title": "One example in the rules gives an id to almost each sentence",
+    "lead": "The prompt of `rag/grounded.py`, from top to bottom.",
+    "caption": "With the example, 96 of 106 sentences had an id. With only \"Cite your sources\", 28 of 117 had one."
    }
   },
   {
    "h": "Gate 1: refuse before the model call",
-   "body": "Search always returns something. Ask \"What is the capital of France?\", and hybrid search still hands back 4 chunks, because one chunk is always the closest. The model then gets 4 unrelated chunks, and it can answer from its own knowledge. That is the worst case: a fluent answer with nothing behind it.\n\nGate 1 is the fix. A gate is a check in code that can stop the answer. Before the LLM call, take the best cosine similarity among the chunks that search found. If it is below a threshold, refuse at once. You also save an LLM call.\n\n`gate1()` reuses `MIN_SCORE` from `retrieve.py` (w05d6). You tuned that threshold on your own questions. Each hit from `hybrid()`, the search from w06d1, carries a `cos` field, so the check is one line. To tune the threshold, do these steps:\n\n1. Print the best cosine for 10 questions in scope and 10 questions out of scope.\n2. Pick a value in the gap between the two groups.\n\nIf the threshold is too high, the bot refuses real questions. If it is too low, junk gets through.\n\n**Search always returns something. Refuse in code when even the best match is too weak.**\n\nFrameworks differ here, so check yours:\n\n- In [LangChain4j](https://docs.langchain4j.dev/tutorials/rag), `EmbeddingStoreContentRetriever` has a `minScore` of 0 by default, so it always returns chunks.\n- In [Spring AI](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html), `ContextualQueryAugmenter` tells the model not to answer when search finds nothing. It does this by default.\n\nWith the reranker from w06d2, its calibrated score can be the gate instead.\n\nGate 1 stops the question before the model sees it. Next, gate 2 checks what the model wrote.",
+   "body": "Refuse before the model call when the best chunk is not near the question. Search always returns something, also for \"What is the capital of France?\".\n\nGate 1 looks at the best cosine similarity of the chunks. If it is below `MIN_SCORE`, the code returns the refusal, and no model call occurs. In `gate1()`, this is one line.\n\nHow do you find the threshold? Print the best score of questions with an answer in your docs, and of questions with none. The figure shows 20 questions on the test Mac:\n\n- In scope, the lowest score is 0.62. That is \"What does R03 mean?\".\n- Out of scope, the highest score is 0.71. That is \"What is the phone number of support?\".\n\nThe two groups overlap, so no threshold can divide them. Choose a value below all in-scope scores. With `MIN_SCORE = 0.5`, gate 1 stopped 2 of the 10 out-of-scope questions, and no real question.\n\nGate 1 is thus a cheap first filter, and not the full answer. It stops the clear cases, with no tokens and no wait.\n\nWhat did the model do with the other cases? With gate 1 off, the 10 out-of-scope questions went to the local model five times each. It refused in 42 of 50 replies. The other 8 were almost all about Bitcoin and Apple Pay.\n\nFrameworks have their own default, so read it:\n\n- In [LangChain4j](https://docs.langchain4j.dev/tutorials/rag), `minScore` is 0. The retriever then always returns chunks.\n- In [Spring AI](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html), the model gets an instruction not to answer when the context is empty.\n\n**Search always returns something. Refuse in code when the best match is too weak.**\n\nNext action: run the box below, and look for the overlap in your scores.",
    "refs": [
     {
      "title": "Spring AI: retrieval augmented generation",
@@ -111,25 +123,31 @@
     }
    ],
    "try": {
-    "title": "Find your threshold",
+    "title": "Look for your threshold",
     "minutes": 4,
     "steps": [
-     "Save this snippet as `w06/gate_scan.py`, and run `uv run python w06/gate_scan.py`.",
-     "Look for a value between the lowest `in` score and the highest `out` score.",
-     "Compare it with `MIN_SCORE` in `rag/retrieve.py`."
+     "Make the file `w06/gate_scan.py` with the code of the box, and run it.",
+     "Find the lowest `in` score and the highest `out` score.",
+     "Compare the two with `MIN_SCORE` in `rag/retrieve.py`."
     ],
-    "expect": "Ten lines, sorted by best cosine, each marked `in` or `out`. In the best case, every `in` line sits above every `out` line. If a question with an exact code such as R03 scores low, note it. Gate 1 looks only at cosine, so it can refuse a chunk that BM25 found.",
+    "expect": "Ten lines, with the highest score first. On the test Mac, the phone number question (`out`, 0.71) and the Bitcoin question (`out`, 0.67) are above \"What does R03 mean?\" (`in`, 0.62). So the groups overlap.",
     "code": {
-     "lang": "python",
      "title": "w06/gate_scan.py",
-     "src": "# w06/gate_scan.py\n\"\"\"Find a MIN_SCORE: print the best cosine for in-scope and out-of-scope questions, sorted.\nRun: uv run python w06/gate_scan.py   (search only, no chat call)\n\"\"\"\nfrom rag.hybrid import hybrid\n\nIN_SCOPE = [\"When does AutoPay run?\", \"How much is the late fee?\", \"Can I pay with a debit card?\",\n            \"What does R03 mean?\", \"Can I cancel a scheduled payment?\"]\nOUT_OF_SCOPE = [\"What is the capital of France?\", \"Can I pay my bill with Bitcoin?\", \"Who won the 1998 World Cup?\",\n                \"How do I bake bread?\", \"What is your refund policy for flights?\"]\n\nrows = [(max(h[\"cos\"] for h in hybrid(q)), \"in \" if q in IN_SCOPE else \"out\", q) for q in IN_SCOPE + OUT_OF_SCOPE]\nfor best, group, q in sorted(rows, reverse=True):\n    print(f\"  {best:.2f}  {group}  {q}\")\n",
+     "lang": "python",
+     "src": "# w06/gate_scan.py\n\"\"\"Find a MIN_SCORE: print the best cosine for in-scope and out-of-scope questions, sorted.\nRun: uv run python w06/gate_scan.py   (search only, no chat call)\n\"\"\"\nfrom rag.hybrid import hybrid\n\nIN_SCOPE = [\"When does AutoPay run?\", \"How much is the late fee?\", \"Can I pay with a debit card?\",\n            \"What does R03 mean?\", \"Can I cancel a scheduled payment?\"]\nOUT_OF_SCOPE = [\"What is the capital of France?\", \"Can I pay my bill with Bitcoin?\", \"How do I bake bread?\",\n                \"What is the phone number of support?\", \"What is your refund policy for flights?\"]\n\nrows = [(max(h[\"cos\"] for h in hybrid(q)), \"in \" if q in IN_SCOPE else \"out\", q) for q in IN_SCOPE + OUT_OF_SCOPE]\nfor best, group, q in sorted(rows, reverse=True):\n    print(f\"  {best:.2f}  {group}  {q}\")\n",
      "run": "uv run python w06/gate_scan.py"
     }
+   },
+   "fig": {
+    "id": "scores",
+    "title": "No threshold divides these two groups",
+    "lead": "The best cosine of 20 questions. Each dot is one question.",
+    "caption": "Hybrid search with `nomic-embed-text` on the sample docs. The line is `MIN_SCORE = 0.5`: it stops two questions, and no real one."
    }
   },
   {
    "h": "Gate 2: check every id in code",
-   "body": "After the model replies, pull the ids out of the brackets, and compare them with the ids that you sent. `cited_ids()` handles `[a.md#1, b.md#2]`, because it splits on commas. Then `generate()` applies three rules:\n\n- The reply contains the refusal sentence: return the refusal.\n- The reply has no citations at all: treat the answer as unsupported, and refuse.\n- The reply cites an id that you never sent: the model invented a source, so refuse.\n\nReturn a short note with every answer, like `gate 2: unknown ids`. Log the raw reply before you replace it with a refusal. If you do not, you never see what went wrong.\n\nThis part trips up most people. Gate 2 proves that the cited chunks exist. It does not prove that they support the claim. Interviewers call that gap [citation laundering](https://www.analyticsvidhya.com/blog/2026/02/rag-interview-questions-and-answers/): citations that exist, and do not back up the sentence. Say the answer reads \"Debit card payments are free [fees.md#1]\". The chunk `fees.md#1` is real, and it lists a $3 debit card fee. Gate 2 passes it. w07d6 checks support with evals, automated tests that grade answers.\n\n**A valid id proves only that the chunk exists. Check support with an eval.**\n\nShow citations with care:\n\n- List only the chunks that the answer cites, never every chunk that search found.\n- On a refusal, show no sources at all.\n- Count refusals per day. A sudden jump can mean that a doc went missing, or that the index is stale.\n\nGate 2 is plain code that you write and keep. Next, Claude does part of that job for you.",
+   "body": "Compare each id in the reply with the ids that you sent. If there is no id, or an unknown one, refuse.\n\n`cited_ids()` takes the ids out of the brackets. Then `generate()` applies three rules:\n\n1. The reply has the refusal sentence: return the refusal.\n2. The reply has no id: refuse.\n3. The reply has an id that you did not send: refuse.\n\nWrite the raw reply to your log before you replace it. If not, you cannot see what went wrong.\n\nThe figure shows what gate 2 stops, and what it lets through. Two problems pass:\n\n- One sentence has no id, but a different sentence has one. On the test Mac, this occurred in 12 of 46 replies that passed.\n- The id is real, and the chunk does not support the claim. This has a name: [citation laundering](https://www.analyticsvidhya.com/blog/2026/02/rag-interview-questions-and-answers/).\n\nThe Bitcoin question shows the first one. The reply starts with \"No, you cannot pay with Bitcoin.\" and that sentence has no id. The docs do not name Bitcoin, so the model made that step itself. `uncited()` finds such sentences, and you decide: show them, mark them, or refuse.\n\nFor the second problem, an example: \"Debit card payments are free [payment-methods.md#1]\". The chunk is real, and it says that a debit card costs $3. Gate 2 says `ok`.\n\nIn your app, do these three things too:\n\n- Show only the chunks that the answer cites, not all the chunks that search found.\n- Show no sources with a refusal.\n- Count the refusals of each day. A sudden rise can mean that a doc is not in the index.\n\n**A valid id proves only that the chunk exists.**\n\nNext action: run the box below. It needs no model.",
    "refs": [
     {
      "title": "Analytics Vidhya: RAG interview questions and answers (2026)",
@@ -146,22 +164,28 @@
     "title": "Check citations with no model",
     "minutes": 3,
     "steps": [
-     "Save this snippet as `w06/cite_check.py`, and run `uv run python w06/cite_check.py`.",
-     "Add a fifth reply that cites two ids in one bracket, like `[autopay.md#2, autopay.md#3]`.",
-     "Run it again."
+     "Make the file `w06/cite_check.py` with the code of the box, and run it.",
+     "Find the two replies that pass and have a problem.",
+     "Add a reply with two ids in one bracket: `[autopay.md#2, autopay.md#3]`. Run it again."
     ],
-    "expect": "Four lines: `ok cited=['autopay.md#2']`, then `gate 2: unknown ids ['autopay.md#4']`, then `gate 2: no citations in ...`, then `model refused`. Your fifth reply passes, with both ids in the list.",
+    "expect": "Five lines. Two replies stop: one has an unknown id, and one has no id. Three pass with `ok`. The fourth reply has a sentence with no id, and the fifth has a real id with a wrong claim. Your own reply passes, with both ids.",
     "code": {
-     "lang": "python",
      "title": "w06/cite_check.py",
-     "src": "# w06/cite_check.py\n\"\"\"Gate 2 without a model: feed four made-up replies to generate() and read each note.\nRun: uv run python w06/cite_check.py\n\"\"\"\nimport rag.grounded as g\n\nHITS = [{\"id\": \"autopay.md#2\", \"text\": \"AutoPay > When AutoPay runs\\nAutoPay runs 2 days before the due date.\"},\n        {\"id\": \"autopay.md#3\", \"text\": \"AutoPay > Turning AutoPay off\\nTurn it off at least 3 days before the due date.\"}]\nREPLIES = [\"AutoPay runs 2 days before the due date [autopay.md#2].\",                # good\n           \"AutoPay runs 2 days before [autopay.md#2]. You can pause it any time [autopay.md#4].\",   # invented id\n           \"AutoPay runs 2 days before the due date.\",                               # no citation\n           g.REFUSAL]                                                                # model refused\n\nfor reply in REPLIES:\n    g.chat = lambda *args, reply=reply, **kwargs: reply   # fake the model: return this reply\n    text, cited, note = g.generate(\"When does AutoPay run?\", HITS)\n    print(f\"{note[:40]:40} cited={cited}\")\n",
+     "lang": "python",
+     "src": "# w06/cite_check.py\n\"\"\"Gate 2 without a model: feed five made-up replies to generate() and read each note.\nRun: uv run python w06/cite_check.py\n\"\"\"\nimport rag.grounded as g\n\nHITS = [{\"id\": \"autopay.md#2\", \"text\": \"AutoPay > When AutoPay runs\\nAutoPay runs 2 days before the due date.\"},\n        {\"id\": \"autopay.md#3\", \"text\": \"AutoPay > Turning AutoPay off\\nTurn it off at least 3 days before the due date.\"}]\nREPLIES = [\"AutoPay runs 2 days before the due date [autopay.md#2].\",                # good\n           \"AutoPay runs 2 days before [autopay.md#2]. You can pause it any time [autopay.md#4].\",   # invented id\n           \"AutoPay runs 2 days before the due date.\",                               # no id at all\n           \"You can pause it any time. AutoPay runs 2 days before [autopay.md#2].\",  # one sentence with no id\n           \"You can turn AutoPay off at any time [autopay.md#3].\"]                   # real id, wrong claim\n\nfor reply in REPLIES:\n    g.chat = lambda *args, reply=reply, **kwargs: reply   # fake the model: return this reply\n    text, cited, note = g.generate(\"When does AutoPay run?\", HITS)\n    print(f\"{note}; cited {cited}; no id: {g.uncited(reply)}\")\n",
      "run": "uv run python w06/cite_check.py"
     }
+   },
+   "fig": {
+    "id": "gate2",
+    "title": "Gate 2 stops a wrong id, and lets a wrong claim through",
+    "lead": "Four replies with a problem, and what gate 2 does with each one.",
+    "caption": "The replies are the test data of `w06/cite_check.py`."
    }
   },
   {
    "h": "Let Claude cite for you",
-   "body": "Claude can cite for you. Its API takes each message as a list of content blocks. Each block is a typed piece, such as text or an image. Send each chunk as a [`search_result` content block](https://platform.claude.com/docs/en/build-with-claude/search-results), and Claude returns citations that point back to it. `rag/claude_cite.py` shows the whole flow:\n\n1. Set `source` to your chunk id. The docs say that it can be any stable string.\n2. Put the chunk text in `content` as a text block, with `citations` enabled.\n3. Read the `citations` of each text block in the reply. Each citation of type `search_result_location` carries the `source` and the quoted `cited_text`.\n\nThe quoted text does not count as output tokens, so you do not pay for it as output. Know the limits before you build on it:\n\n- Citations work on text only. Claude cannot cite images in documents.\n- Citations are all or nothing for the results in one request.\n- You cannot combine citations with structured output (`output_config.format`), the feature that forces the reply into a JSON shape. That returns a 400 error.\n- Claude cites whole text blocks. So split a long chunk into several blocks for finer citations.\n\n[The citations docs](https://platform.claude.com/docs/en/build-with-claude/citations) promise that citations \"are guaranteed to contain valid pointers to the provided documents\". That is your gate 2, done by the API. Support is still not guaranteed, so the support checks of w07d6 still apply. Gate 1 stays in your code too.\n\nWe started with a customer who asked where the bot found a $30 fee. Now every sentence carries a chunk id, and code checks each id. In your own bot, pick one answer, and open the chunk that it cites. Next, w06d5 looks at where RAG breaks, and how to tell which stage caused a bad answer.",
+   "body": "Ask for the exact words together with the id. Then code can check the words, and a person can compare them with the claim.\n\nYou can do this with no key. `rag/quote_check.py` asks the local model for lines in the form of the figure: a sentence, an id and a quote. The code then checks two things:\n\n- Did we send this id?\n- Are these words in that chunk?\n\nOn the test Mac, ten questions went to the model five times each. In 46 of 50 replies, each line passed. The others had a changed quote, a wrong id or a wrong format. Your code can drop such a line, or ask again.\n\nThe Claude API can do this job for you. Send each chunk as a [`search_result` block](https://platform.claude.com/docs/en/build-with-claude/search-results), with your chunk id as `source`. Each citation in the reply then has that `source` and the quoted `cited_text`. [The docs](https://platform.claude.com/docs/en/build-with-claude/citations) say that the citations are \"guaranteed to contain valid pointers to the provided documents\".\n\nKnow the limits before you use it:\n\n- All search results in one request have citations on, or all have them off.\n- Citations and structured output do not go together. The API returns a 400 error.\n- Claude cites text, and not images.\n- The local server does not accept these blocks. It returned a 400 error in our test.\n\nThe quoted text does not count as output tokens, so it adds no output cost.\n\nA quote is still not a proof of support. \"A debit card is free\", with the real quote \"Debit card payments post faster\", passes the check. But the two texts are now side by side, so a person or a second model can judge them. w07d6 builds that test.\n\nNext action: run the box below. Then do the task. After that, w06d5 shows how to find the stage that caused a bad answer.",
    "refs": [
     {
      "title": "Claude docs: search results",
@@ -175,49 +199,61 @@
     }
    ],
    "try": {
-    "title": "See the blocks for free, then call Claude",
-    "minutes": 4,
+    "title": "Check the words, not only the id",
+    "minutes": 5,
     "steps": [
-     "Save this snippet as `w06/peek_search_results.py`, and run `uv run python w06/peek_search_results.py`. It calls no API.",
-     "Optional, with your Anthropic key loaded by direnv: run `uv run python -m rag.claude_cite \"When does AutoPay run?\"`. At the example Haiku prices from w02d6, one call with four short chunks costs far less than one cent.",
-     "Compare the quoted text with the chunk text in the JSON."
+     "Make `rag/quote_check.py` from the Code section, and run `uv run python -m rag.quote_check`.",
+     "For each line with `ok`, compare the sentence with its quote.",
+     "Optional: make `w06/peek_search_results.py` with the code of the box. It prints the blocks for Claude, and it calls no API.",
+     "Optional, with your own key: run `LLM_PROVIDER=claude uv run python -m rag.claude_cite`. This sends one small request to the paid API."
     ],
-    "expect": "A JSON block with `\"type\": \"search_result\"`, a chunk id as `source` and `\"citations\": {\"enabled\": true}`, then `... 4 blocks in total`. The paid run prints the answer from Claude, then lines like `[autopay.md#2] \"AutoPay runs 2 days before...\"`.",
+    "expect": "One to three lines for each question, with a note in front. Most notes are `ok`. Run it two or three times, and you can see a line with `the quote is not in the source`. The Bitcoin question gives a short answer with a quote about cards and cash, or the refusal.",
     "code": {
-     "lang": "python",
      "title": "w06/peek_search_results.py",
+     "lang": "python",
      "src": "# w06/peek_search_results.py\n\"\"\"See the search_result blocks claude_cite.py would send, without calling the API (free).\nRun: uv run python w06/peek_search_results.py\n\"\"\"\nimport json\n\nfrom rag.claude_cite import search_results\nfrom rag.grounded import gate1\n\nhits, _ = gate1(\"When does AutoPay run?\")\nprint(json.dumps(search_results(hits)[:1], indent=1))   # the first block; source is your chunk id\nprint(f\"... {len(hits)} blocks in total\")\n",
      "run": "uv run python w06/peek_search_results.py"
     }
+   },
+   "fig": {
+    "id": "quote",
+    "title": "A quote puts the evidence next to the claim",
+    "lead": "One line of `rag/quote_check.py`, and what checks each part.",
+    "caption": "Code can check the id and the quote. The last step, support, needs a person or an eval."
    }
   }
  ],
- "analogy": "Think of an expense report. Every line needs a receipt. Finance checks that each receipt is real and attached, before it pays out. Without a receipt, finance pays nothing. Map it part by part: the chunk ids are the receipts, and your two gates are finance. The picture breaks at one point. Finance also checks that the receipt matches the amount. Gate 2 checks only that the receipt exists.",
+ "analogy": "Think of an expense report:\n\n- Each line needs a receipt. The chunk ids are the receipts.\n- Finance looks at the report before it pays. Your gates are finance.\n- A line with no receipt gets no money. A reply with no id gets a refusal.\n\nThe picture fails at one point. Finance also reads the amount on the receipt. Gate 2 checks only that the receipt exists. The quote check reads the words on it.",
  "diagram": "<svg viewBox=\"0 0 520 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Retrieval, gate 1, LLM, gate 2, answer; either gate can send the question to a refusal\"><rect x=\"8\" y=\"30\" width=\"88\" height=\"44\" rx=\"10\" class=\"bx\"/><text x=\"52\" y=\"56.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Retrieve</text><rect x=\"130\" y=\"30\" width=\"72\" height=\"44\" rx=\"10\" class=\"bxg\"/><text x=\"166\" y=\"56.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Gate 1</text><rect x=\"236\" y=\"30\" width=\"64\" height=\"44\" rx=\"10\" class=\"bx\"/><text x=\"268\" y=\"56.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">LLM</text><rect x=\"334\" y=\"30\" width=\"72\" height=\"44\" rx=\"10\" class=\"bxg\"/><text x=\"370\" y=\"56.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Gate 2</text><rect x=\"440\" y=\"30\" width=\"72\" height=\"44\" rx=\"10\" class=\"bxt\"/><text x=\"476\" y=\"56.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Answer</text><text x=\"166\" y=\"20\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">similar enough?</text><text x=\"268\" y=\"20\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">cites ids</text><text x=\"370\" y=\"20\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">ids valid?</text><line x1=\"96\" y1=\"52\" x2=\"128\" y2=\"52\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"202\" y1=\"52\" x2=\"234\" y2=\"52\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"300\" y1=\"52\" x2=\"332\" y2=\"52\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"406\" y1=\"52\" x2=\"438\" y2=\"52\" class=\"ln\" marker-end=\"url(#ar)\"/><rect x=\"200\" y=\"150\" width=\"136\" height=\"40\" rx=\"10\" class=\"bxo\"/><text x=\"268\" y=\"174.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Refuse</text><line x1=\"166\" y1=\"74\" x2=\"236\" y2=\"148\" class=\"lnd\" marker-end=\"url(#ar)\"/><line x1=\"370\" y1=\"74\" x2=\"300\" y2=\"148\" class=\"lnd\" marker-end=\"url(#ar)\"/><text x=\"190\" y=\"116\" class=\"ts\" font-size=\"11\" text-anchor=\"end\">no</text><text x=\"346\" y=\"116\" class=\"ts\" font-size=\"11\" text-anchor=\"start\">no</text><text x=\"268\" y=\"208\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">I don&#x27;t know based on the docs.</text></svg>",
  "diagram_caption": "One gate before the model and one after it. Either gate can refuse.",
  "worked": {
   "title": "Check one reply by hand",
   "steps": [
    {
-    "say": "The question is \"Can I turn AutoPay off the day before it runs?\". Search sent three chunks, so the model can cite only these ids.",
-    "code": "sent = {'autopay.md#2', 'autopay.md#3', 'cutoff-times.md#1'}\n",
-    "lang": "python"
+    "say": "The question is \"Can I turn AutoPay off the day before it runs?\". Search sent three chunks in this example, so only these ids are valid.",
+    "lang": "python",
+    "code": "sent = {'autopay.md#2', 'autopay.md#3', 'cutoff-times.md#1'}\n"
    },
    {
-    "say": "The model replies with three sentences. Each one ends with an id, so the model followed the format rule.",
-    "code": "AutoPay runs 2 days before the due date [autopay.md#2].\nTurn it off at least 3 days before the due date [autopay.md#3].\nYou can also pause it in the app at any time [autopay.md#4].\n",
-    "lang": "text"
+    "say": "The model replies with three sentences. Each one has an id, so the format is right.",
+    "lang": "text",
+    "code": "AutoPay runs 2 days before the due date [autopay.md#2].\nTurn it off at least 3 days before the due date [autopay.md#3].\nYou can also pause it in the app at any time [autopay.md#4].\n"
    },
    {
-    "say": "Run `cited_ids()` on the reply. It finds every bracket, and it splits on commas.",
-    "code": ">>> cited_ids(reply)\n{'autopay.md#2', 'autopay.md#3', 'autopay.md#4'}\n",
-    "lang": "python"
+    "say": "`cited_ids()` finds the ids.",
+    "lang": "python",
+    "code": ">>> cited_ids(reply)\n{'autopay.md#2', 'autopay.md#3', 'autopay.md#4'}\n"
    },
    {
-    "say": "Compare the result with what you sent. `autopay.md#4` was never in the prompt, and it does not even exist in the index. The model invented a source. So gate 2 returns the refusal, with the note `gate 2: unknown ids ['autopay.md#4']`."
+    "say": "Compare them with `sent`. The id `autopay.md#4` was not in the prompt. Gate 2 refuses, with the note `gate 2: unknown ids ['autopay.md#4']`."
    },
    {
-    "say": "Now imagine that the third sentence cites `autopay.md#3` instead. Gate 2 passes it. That chunk says to turn AutoPay off at least 3 days ahead, and never \"at any time\". That is citation laundering, and only a support check catches it. w07d6 builds that check."
+    "say": "Now change the last id to `autopay.md#3`. Gate 2 passes the reply, and the claim is still wrong. That chunk says \"at least 3 days before the due date\", and not \"at any time\"."
+   },
+   {
+    "say": "Ask for a quote, and the problem is easy to see. The claim and the words of the source do not agree.",
+    "lang": "text",
+    "code": "You can pause it at any time [autopay.md#3] \"Turn it off at least 3 days before the due date.\"\n"
    }
   ]
  },
@@ -225,98 +261,112 @@
   {
    "lang": "python",
    "title": "rag/grounded.py",
-   "src": "# rag/grounded.py\n\"\"\"Answer only from retrieved chunks, cite chunk ids, refuse when the docs do not support an answer.\nRun from the repo root: uv run python -m rag.grounded   or   uv run python -m rag.grounded \"question one\" \"question two\"\n\"\"\"\nimport re\nimport sys\n\nfrom llm import chat\nfrom rag.hybrid import hybrid\nfrom rag.retrieve import MIN_SCORE   # the cosine threshold from rag/retrieve.py\n\nTOP_K = 4\nREFUSAL = \"I don't know based on the Acme BillPay docs.\"   # the same refusal as the first RAG bot\nSYSTEM = f\"\"\"You answer customer questions about Acme BillPay, a bill-payment product.\nRules:\n- Use ONLY the sources. Never use outside knowledge.\n- End every sentence with the id of its source in square brackets, like [autopay.md#2].\n- Use only ids that appear in the sources.\n- If the sources do not answer the question, reply exactly: {REFUSAL}\n- Keep the answer under 80 words.\"\"\"\n\n\ndef gate1(question, k=TOP_K, keep=None):\n    \"\"\"Hybrid search, then refuse early if even the closest chunk is not similar enough.\"\"\"\n    hits = hybrid(question, k=k, keep=keep)\n    best = max((h[\"cos\"] for h in hits), default=0.0)\n    return (hits if best >= MIN_SCORE else []), best\n\n\ndef cited_ids(reply):\n    \"\"\"Every id inside [brackets]. Handles [a.md#1, b.md#2] too.\"\"\"\n    groups = re.findall(r\"\\[([^\\[\\]]+)\\]\", reply)\n    return {part.strip() for g in groups for part in g.split(\",\") if part.strip()}\n\n\ndef generate(question, hits):\n    \"\"\"Return (answer, cited ids, note). Gate 2 rejects answers with no ids or with ids we never sent.\"\"\"\n    if not hits:\n        return REFUSAL, [], \"gate 1: nothing similar enough\"\n    sources = \"\\n\\n\".join(f\"[{h['id']}] {h['text']}\" for h in hits)    # sources first, question last\n    reply = chat([{\"role\": \"user\", \"content\": f\"Sources:\\n\\n{sources}\\n\\nQuestion: {question}\"}],\n                 system=SYSTEM, temperature=0).strip()\n    if REFUSAL in reply:\n        return REFUSAL, [], \"model refused\"\n    cited, sent = cited_ids(reply), {h[\"id\"] for h in hits}\n    if not cited:\n        return REFUSAL, [], f\"gate 2: no citations in {reply[:60]!r}\"\n    if not cited <= sent:\n        return REFUSAL, [], f\"gate 2: unknown ids {sorted(cited - sent)}\"\n    return reply, sorted(cited), \"ok\"\n\n\nif __name__ == \"__main__\":\n    questions = sys.argv[1:] or [\"When does AutoPay run?\", \"Can I pay my bill with Bitcoin?\",\n                                 \"What is the capital of France?\"]\n    for q in questions:\n        hits, best = gate1(q)\n        text, cited, note = generate(q, hits)\n        print(f\"\\nQ: {q}   (best cosine {best:.2f})\\nA: {text}\\n   {note}; cited {cited}\")\n",
+   "src": "# rag/grounded.py\n\"\"\"Answer only from retrieved chunks, cite chunk ids, refuse when the docs do not support an answer.\nRun from the repo root: uv run python -m rag.grounded   or   uv run python -m rag.grounded \"question one\" \"question two\"\n\"\"\"\nimport re\nimport sys\n\nfrom llm import chat\nfrom rag.hybrid import hybrid\nfrom rag.retrieve import MIN_SCORE   # the cosine threshold from rag/retrieve.py\n\nTOP_K = 4\nREFUSAL = \"I don't know based on the Acme BillPay docs.\"   # the same refusal as the first RAG bot\nSYSTEM = f\"\"\"You answer customer questions about Acme BillPay, a bill-payment product.\nRules:\n- Use ONLY the sources. Never use outside knowledge.\n- End every sentence with the id of its source in square brackets, like [autopay.md#2].\n- Use only ids that appear in the sources.\n- If the sources do not answer the question, reply exactly: {REFUSAL}\n- Keep the answer under 80 words.\"\"\"\n\n\ndef gate1(question, k=TOP_K, keep=None):\n    \"\"\"Hybrid search, then refuse early if even the closest chunk is not similar enough.\"\"\"\n    hits = hybrid(question, k=k, keep=keep)\n    best = max((h[\"cos\"] for h in hits), default=0.0)\n    return (hits if best >= MIN_SCORE else []), best\n\n\ndef cited_ids(reply):\n    \"\"\"Every id inside [brackets]. Handles [a.md#1, b.md#2] too.\"\"\"\n    groups = re.findall(r\"\\[([^\\[\\]]+)\\]\", reply)\n    return {part.strip() for g in groups for part in g.split(\",\") if part.strip()}\n\n\ndef uncited(reply):\n    \"\"\"The sentences that have no id. A reply can pass gate 2 and still have some.\"\"\"\n    parts = re.split(r\"(?<=[.!?\\]])\\s+(?=[A-Z])\", reply.strip())\n    return [p for p in parts if p and not re.search(r\"\\[[^\\[\\]]+\\]\", p)]\n\n\ndef generate(question, hits):\n    \"\"\"Return (answer, cited ids, note). Gate 2 rejects answers with no ids or with ids we never sent.\"\"\"\n    if not hits:\n        return REFUSAL, [], \"gate 1: nothing similar enough\"\n    sources = \"\\n\\n\".join(f\"[{h['id']}] {h['text']}\" for h in hits)    # sources first, question last\n    reply = chat([{\"role\": \"user\", \"content\": f\"Sources:\\n\\n{sources}\\n\\nQuestion: {question}\"}],\n                 system=SYSTEM, temperature=0).strip()\n    if REFUSAL in reply:\n        return REFUSAL, [], \"model refused\"\n    cited, sent = cited_ids(reply), {h[\"id\"] for h in hits}\n    if not cited:\n        return REFUSAL, [], f\"gate 2: no citations in {reply[:60]!r}\"\n    if not cited <= sent:\n        return REFUSAL, [], f\"gate 2: unknown ids {sorted(cited - sent)}\"\n    return reply, sorted(cited), \"ok\"\n\n\nif __name__ == \"__main__\":\n    questions = sys.argv[1:] or [\"When does AutoPay run?\", \"Can I pay my bill with Bitcoin?\",\n                                 \"What is the capital of France?\"]\n    for q in questions:\n        hits, best = gate1(q)\n        text, cited, note = generate(q, hits)\n        print(f\"\\nQ: {q}   (best cosine {best:.2f})\\nA: {text}\\n   {note}; cited {cited}\")\n        if note == \"ok\" and uncited(text):\n            print(f\"   sentences with no id: {uncited(text)}\")\n",
    "run": "uv run python -m rag.grounded"
   },
   {
    "lang": "python",
+   "title": "rag/quote_check.py",
+   "src": "# rag/quote_check.py\n\"\"\"Ask for an exact quote with each sentence, and check the quote in code. It uses the local model: no key, no cost.\nRun from the repo root: uv run python -m rag.quote_check   or   uv run python -m rag.quote_check \"your question\"\n\"\"\"\nimport re\nimport sys\n\nfrom llm import chat\nfrom rag.grounded import REFUSAL, gate1\n\nSYSTEM = f\"\"\"You answer customer questions about Acme BillPay. Use ONLY the sources.\nWrite one line for each sentence of the answer, in this form:\nsentence [source id] \"words copied exactly from that source\"\nExample: A bank payment is free. [payment-methods.md#0] \"Bank payments are free.\"\nWrite at most 3 lines, and no other text.\nIf the sources do not answer the question, reply exactly: {REFUSAL}\"\"\"\nLINE = re.compile(r'^(?P<sentence>.+?)\\s*\\[(?P<id>[^\\[\\]]+)\\]\\s*\"(?P<quote>[^\"]+)\"[.\\s]*$')\n\n\ndef squash(text):\n    \"\"\"Make all spaces the same, so that a line break does not break a match.\"\"\"\n    return \" \".join(text.split())\n\n\ndef check_line(line, texts):\n    \"\"\"Return a note for one line. texts maps each id that we sent to its chunk text.\"\"\"\n    m = LINE.match(line.strip())\n    if not m:\n        return \"no id or no quote\"\n    if m[\"id\"] not in texts:\n        return f\"unknown id {m['id']}\"\n    if squash(m[\"quote\"]) not in squash(texts[m[\"id\"]]):\n        return \"the quote is not in the source\"\n    return \"ok\"\n\n\ndef ask(question):\n    \"\"\"Return [(line, note), ...]. An empty list means: gate 1 or the model refused.\"\"\"\n    hits, _ = gate1(question)\n    if not hits:\n        return []\n    sources = \"\\n\\n\".join(f\"[{h['id']}] {h['text']}\" for h in hits)\n    reply = chat([{\"role\": \"user\", \"content\": f\"Sources:\\n\\n{sources}\\n\\nQuestion: {question}\"}], system=SYSTEM)\n    if REFUSAL in reply:\n        return []\n    texts = {h[\"id\"]: h[\"text\"] for h in hits}\n    return [(line, check_line(line, texts)) for line in reply.strip().splitlines() if line.strip()]\n\n\nif __name__ == \"__main__\":\n    for q in sys.argv[1:] or [\"When does AutoPay run?\", \"Can I pay with a debit card?\", \"Can I pay my bill with Bitcoin?\"]:\n        print(f\"\\nQ: {q}\")\n        for line, note in ask(q) or [(REFUSAL, \"refused\")]:\n            print(f\"  {note:32} {line}\")\n",
+   "run": "uv run python -m rag.quote_check"
+  },
+  {
+   "lang": "python",
    "title": "rag/claude_cite.py",
-   "src": "# rag/claude_cite.py\n\"\"\"Let Claude do the citing: send chunks as search_result blocks, get citations back with your chunk ids.\nNeeds ANTHROPIC_API_KEY, which direnv loads from the Keychain (see the setup lesson).\nRun from the repo root: uv run python -m rag.claude_cite \"When does AutoPay run?\"\n\"\"\"\nimport sys\n\nimport anthropic\n\nfrom rag.grounded import REFUSAL, gate1\n\nMODEL = \"claude-haiku-5-5\"\n\n\ndef search_results(hits):\n    \"\"\"One search_result block per chunk. 'source' may be any stable string, so it is the chunk id.\"\"\"\n    return [{\"type\": \"search_result\", \"source\": h[\"id\"], \"title\": f\"{h['source']} > {h['heading']}\",\n             \"content\": [{\"type\": \"text\", \"text\": h[\"text\"]}], \"citations\": {\"enabled\": True}}\n            for h in hits]\n\n\ndef ask_claude(question):\n    \"\"\"Return (text, [(chunk id, quoted text), ...]).\"\"\"\n    hits, _ = gate1(question)\n    if not hits:                                   # gate 1 still runs in your code\n        return REFUSAL, []\n    resp = anthropic.Anthropic().messages.create(\n        model=MODEL, max_tokens=1024,\n        system=f\"Answer only from the search results. If they do not answer the question, reply exactly: {REFUSAL}\",\n        messages=[{\"role\": \"user\", \"content\": search_results(hits) + [{\"type\": \"text\", \"text\": question}]}])\n    text, cites = \"\", []\n    for block in resp.content:\n        if block.type == \"text\":\n            text += block.text\n            for c in block.citations or []:\n                if c.type == \"search_result_location\":\n                    cites.append((c.source, c.cited_text))\n    return text, cites\n\n\nif __name__ == \"__main__\":\n    text, cites = ask_claude(\" \".join(sys.argv[1:]) or \"When does AutoPay run?\")\n    print(text)\n    for source, quote in cites:\n        print(f\"  [{source}] \\\"{quote[:70]}\\\"\")\n",
-   "run": "uv run python -m rag.claude_cite \"When does AutoPay run?\""
+   "src": "# rag/claude_cite.py\n\"\"\"Let the Claude API do the citing: send chunks as search_result blocks, and read the citations in the reply.\nOptional, with your own key: LLM_PROVIDER=claude uv run python -m rag.claude_cite \"When does AutoPay run?\"\nThe local server does not accept these blocks. For the same idea with no key, use rag/quote_check.py.\n\"\"\"\nimport sys\n\nfrom llm import PROVIDER, claude_client, claude_model\nfrom rag.grounded import REFUSAL, gate1\n\n\ndef search_results(hits):\n    \"\"\"One search_result block per chunk. 'source' can be any stable string, so it is the chunk id.\"\"\"\n    return [{\"type\": \"search_result\", \"source\": h[\"id\"], \"title\": f\"{h['source']} > {h['heading']}\",\n             \"content\": [{\"type\": \"text\", \"text\": h[\"text\"]}], \"citations\": {\"enabled\": True}}\n            for h in hits]\n\n\ndef ask_claude(question):\n    \"\"\"Return (text, [(chunk id, quoted text), ...]).\"\"\"\n    hits, _ = gate1(question)\n    if not hits:                                   # gate 1 still runs in your code\n        return REFUSAL, []\n    resp = claude_client().messages.create(\n        model=claude_model(), max_tokens=1024,\n        system=f\"Answer only from the search results. If they do not answer the question, reply exactly: {REFUSAL}\",\n        messages=[{\"role\": \"user\", \"content\": search_results(hits) + [{\"type\": \"text\", \"text\": question}]}])\n    text, cites = \"\", []\n    for block in resp.content:\n        if block.type == \"text\":\n            text += block.text\n            for c in block.citations or []:\n                if c.type == \"search_result_location\":\n                    cites.append((c.source, c.cited_text))\n    return text, cites\n\n\nif __name__ == \"__main__\":\n    if PROVIDER != \"claude\":\n        sys.exit(\"This script needs the Claude API. With no key, run: uv run python -m rag.quote_check\")\n    text, cites = ask_claude(\" \".join(sys.argv[1:]) or \"When does AutoPay run?\")\n    print(text)\n    for source, quote in cites:\n        print(f\"  [{source}] \\\"{quote[:70]}\\\"\")\n",
+   "run": "LLM_PROVIDER=claude uv run python -m rag.claude_cite"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_citations.py",
+   "src": "# tests/test_citations.py\n\"\"\"The checks of citations: ids, sentences with no id, and quotes. No model call.\"\"\"\nfrom rag.grounded import cited_ids, uncited\nfrom rag.quote_check import check_line\n\nTEXTS = {\"payment-methods.md#1\": \"Payment methods > Debit card\\nDebit card payments post faster but cost $3 per payment.\"}\n\n\ndef test_ids_in_one_bracket():\n    assert cited_ids(\"Yes [a.md#1, b.md#2].\") == {\"a.md#1\", \"b.md#2\"}\n\n\ndef test_a_sentence_with_no_id_is_found():\n    assert uncited(\"No, you cannot. We take bank accounts [payment-methods.md#0].\") == [\"No, you cannot.\"]\n    assert uncited(\"AutoPay runs 2 days before [autopay.md#2]. It can stop [autopay.md#3].\") == []\n\n\ndef test_a_quote_must_be_in_the_chunk():\n    line = 'A debit card costs $3 [payment-methods.md#1] \"Debit card payments post faster but cost $3 per payment.\"'\n    assert check_line(line, TEXTS) == \"ok\"\n    assert check_line(line.replace(\"cost $3\", \"cost $0\"), TEXTS) == \"the quote is not in the source\"\n    assert check_line(line.replace(\"#1\", \"#9\"), TEXTS) == \"unknown id payment-methods.md#9\"\n    assert check_line(\"A debit card is free [payment-methods.md#1].\", TEXTS) == \"no id or no quote\"\n\n\ndef test_a_real_quote_does_not_prove_the_claim():\n    assert check_line('A debit card is free [payment-methods.md#1] \"Debit card payments post faster\"', TEXTS) == \"ok\"\n",
+   "run": "uv run pytest tests/test_citations.py -q"
   }
  ],
- "kotlin": "In Quarkus LangChain4j, the rules go in `@SystemMessage` (see the [LangChain4j RAG tutorial](https://docs.langchain4j.dev/tutorials/rag)). Three settings matter:\n\n- Store the chunk id in the metadata of each `TextSegment`.\n- Set `metadataKeysToInclude` of the content injector to that key, so the prompt shows ids next to the text.\n- Set `minScore` on the retriever, because the default of 0 never refuses.\n\nGate 2 is plain Kotlin after the call. The `search_result` blocks of Claude are part of the Messages API, so any SDK that sends raw content blocks can use them. Check the current docs for the exact names.\n\n```kotlin\nconst val REFUSAL = \"I don't know based on the Acme BillPay docs.\"\nval citeRegex = Regex(\"\"\"\\[([^\\[\\]]+)]\"\"\")\n\nfun citedIds(reply: String): Set<String> =\n    citeRegex.findAll(reply)\n        .flatMap { it.groupValues[1].split(\",\") }\n        .map { it.trim() }\n        .filter { it.isNotEmpty() }\n        .toSet()\n\nfun checkAnswer(reply: String, sent: Set<String>): String {\n    if (REFUSAL in reply) return REFUSAL\n    val cited = citedIds(reply)\n    return if (cited.isEmpty() || !sent.containsAll(cited)) REFUSAL else reply\n}\n```",
- "mistake": "The usual mistake: you trust the prompt alone to make the model refuse. Small models often answer from general knowledge, even when you tell them not to. Sometimes they also invent ids. Add a check in code before the call (the similarity gate) and after it (the citation check). Refuse when either check fails.",
- "tie_in": "An answer with no citation is like a ledger entry with no transaction id. It can be right, and nobody can reconcile it. A citation is the foreign key. Like a foreign key, it proves that the row exists. It does not prove that the row says what you claim.",
+ "kotlin": "In Quarkus LangChain4j, the rules go in `@SystemMessage` (see the [LangChain4j RAG tutorial](https://docs.langchain4j.dev/tutorials/rag)). Three settings are important:\n\n- Store the chunk id in the metadata of each `TextSegment`.\n- Set `metadataKeysToInclude` of the content injector to that key, so the prompt shows ids next to the text.\n- Set `minScore` on the retriever, because the default of 0 never refuses.\n\nGate 2 is plain Kotlin after the call. For the `search_result` blocks of Claude, read the page of your SDK. The names can be different.\n\n```kotlin\nconst val REFUSAL = \"I don't know based on the Acme BillPay docs.\"\nval citeRegex = Regex(\"\"\"\\[([^\\[\\]]+)]\"\"\")\n\nfun citedIds(reply: String): Set<String> =\n    citeRegex.findAll(reply)\n        .flatMap { it.groupValues[1].split(\",\") }\n        .map { it.trim() }\n        .filter { it.isNotEmpty() }\n        .toSet()\n\nfun checkAnswer(reply: String, sent: Set<String>): String {\n    if (REFUSAL in reply) return REFUSAL\n    val cited = citedIds(reply)\n    return if (cited.isEmpty() || !sent.containsAll(cited)) REFUSAL else reply\n}\n```",
+ "mistake": "The usual mistake: you trust the prompt to keep the answer inside the docs. The prompt asks, and it cannot check.\n\n- The model leaves out an id in some sentences.\n- It copies an id wrong.\n- It cites a real chunk that says something different.\n\nPut a check in code before the call and after it. Then read some answers next to their sources.",
+ "tie_in": "An answer with no citation is like a ledger entry with no transaction id. It can be right, but nobody can reconcile it. A citation is the foreign key: it proves that the row exists, and not that the row says what you claim.",
  "task": {
-  "title": "Make the bot show its receipts",
+  "title": "Make the bot show its sources",
   "steps": [
-   "Save `rag/grounded.py` next to `rag/hybrid.py`.",
-   "Run `uv run python -m rag.grounded`, and read the three answers and their notes.",
-   "Write 5 questions in scope and 5 out of scope. Run them with `uv run python -m rag.grounded \"q1\" \"q2\"`.",
-   "Write down the best cosine for each question. Look for a value that splits the two groups.",
-   "If necessary, change `MIN_SCORE` in `rag/retrieve.py`, and run again.",
-   "Pick one answer, and open the cited chunk in `rag/index/chunks.json`. Check by eye that it supports the sentence.",
-   "Optional, with an Anthropic key: run `uv run python -m rag.claude_cite` on the same questions. Compare the quoted text."
+   "Write 5 questions with an answer in the docs and 5 with none. Run them with `uv run python -m rag.grounded \"question 1\" \"question 2\"`.",
+   "Write down the best cosine and the note of each question. Change `MIN_SCORE` in `rag/retrieve.py` if it stops a real question.",
+   "Choose one answer with the note `ok`. Open its chunk in `rag/index/chunks.json`, and compare each sentence with it.",
+   "Run the same question with `uv run python -m rag.quote_check`. Find a quote that does not support its sentence, or write that you found none.",
+   "Make `tests/test_citations.py` from the Code section, and run it. Then commit: `git add -A && git commit -m \"w06d4\"`."
   ],
   "hints": [
-   "If the two groups overlap, one threshold cannot split them. Note the overlap. A reranker score can separate them better.",
-   "A change to `MIN_SCORE` also changes `retrieve()` from w05d6. That is fine, because both use the same embedding model."
+   "If the two groups overlap, keep the threshold below all real questions. Gate 2 and the refusal rule catch the rest.",
+   "`MIN_SCORE` also changes `retrieve()` from w05d6. That is correct, because both use the same embedding model.",
+   "`uv run pytest tests/test_citations.py -q` prints `4 passed`. It needs no chat model."
   ],
-  "done_when": "Every answer in scope cites real ids, and every question out of scope gets the exact refusal."
+  "done_when": "You have ten scores with their notes, and you compared one answer with its source. The four tests pass."
  },
  "explain_back": {
-  "prompt": "Explain to a teammate in 3 or 4 sentences how our bot stops unsupported answers. Mention both gates, and what they cannot prove.",
-  "answer": "Gate 1 runs before the model. If even the closest chunk is not similar enough, we refuse, and we skip the call. The prompt labels each chunk with a stable id, and it asks for an id after every sentence. Gate 2 runs after the model: no ids, or ids that we never sent, means that we refuse. Neither gate proves that a cited chunk supports its sentence, so that needs an eval."
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how the bot stops answers that the docs do not support. Name both gates, and what they cannot prove.",
+  "answer": "Gate 1 runs before the model: if the best chunk is not near the question, we refuse with no call. The prompt gives each chunk a stable id and asks for an id after each sentence. Gate 2 runs after the model: no id, or an id that we did not send, gives a refusal. The gates do not prove that a chunk supports its sentence, so we also check quotes and run an eval."
  },
  "recap": [
-  "Grounded means that every claim comes from the given sources, and cites a chunk id.",
-  "Use stable chunk ids, sources first, the question last, and one exact refusal sentence.",
-  "Gate 1 refuses before the LLM call when the best similarity is too low.",
-  "Gate 2 refuses when the answer has no ids, or cites ids that you never sent.",
-  "The `search_result` blocks of Claude return citations with your chunk id as the source.",
-  "Valid pointers do not prove support. w07d6 measures support."
+  "Grounded means: each claim comes from the given sources, with a pointer to its chunk.",
+  "Give each chunk a stable id, and show one example of the format in the rules.",
+  "Gate 1 refuses before the call when the best score is too low. The two groups can overlap.",
+  "Gate 2 refuses when the reply has no id, or an id that you did not send.",
+  "A quote lets code check the words. Support still needs a person or an eval."
  ],
  "check": [
   {
-   "q": "A user asks your bill-pay bot \"Who won the 1998 World Cup?\", and hybrid search returns 4 chunks. What stops a confident answer?",
+   "q": "A user asks the bill-pay bot \"What is the capital of France?\", and search returns 4 chunks. What stops the question before a model call?",
    "options": [
-    "BM25 returns nothing for sports words, so the bot refuses",
-    "A low best similarity triggers gate 1, and the bot refuses",
-    "The model always refuses questions that are off the topic",
-    "Gate 2 removes all 4 chunks, because none of them has a citation id"
+    "Search returns nothing for a question that is not about bills",
+    "The best score is below the threshold, so gate 1 refuses",
+    "The system prompt tells the model to refuse",
+    "Gate 2 removes the chunks that have no citation"
    ],
    "answer": 1,
-   "why": "Search always returns something. So a similarity threshold is what detects that nothing is relevant."
+   "why": "Search always returns something. Only the score shows that the best chunk is not near the question."
   },
   {
-   "q": "You want citations from Claude and a JSON schema for the reply, in the same call. What happens?",
+   "q": "You want citations from Claude and a JSON schema for the reply in the same call. What occurs?",
    "options": [
-    "The request fails with a 400, so use two calls",
-    "The citations appear as extra fields inside the JSON",
-    "Claude ignores the schema and returns cited text",
-    "It works, but only on claude-opus-5-5"
+    "The API returns a 400 error, so use two calls",
+    "The citations come as extra fields in the JSON",
+    "Claude ignores the schema and returns text",
+    "It works only on the largest model"
    ],
    "answer": 0,
-   "why": "The Claude docs say that you cannot combine citations with structured output. The API returns a 400."
+   "why": "The Claude docs say that citations do not go together with structured output."
   },
   {
-   "q": "Why use `autopay.md#2` as the citation id, and not `[1]`, `[2]` and `[3]`?",
+   "q": "A reply says \"Debit card payments are free [payment-methods.md#1]\". The chunk is real, and it says \"$3 per payment\". What does gate 2 do?",
    "options": [
-    "Models refuse to cite plain numbers in square brackets",
-    "Numbers cost more tokens than a short file name and anchor",
-    "A stable id names the same chunk in every log and query",
-    "Claude requires a file name in each citation"
+    "It refuses, because the amount in the chunk is different",
+    "It asks the model for a better source",
+    "It removes the sentence from the reply",
+    "It passes the reply, because the id is valid"
    ],
-   "answer": 2,
-   "why": "Position numbers change with each question. A chunk id always points to the same text."
+   "answer": 3,
+   "why": "Gate 2 compares ids only. A check of the quote or an eval must look at the meaning."
   }
  ],
  "deeper": {
-  "minutes": 12,
-  "body": "Claude offers two shapes of citation ([citations docs](https://platform.claude.com/docs/en/build-with-claude/citations), [search results docs](https://platform.claude.com/docs/en/build-with-claude/search-results)). A good choice saves code.\n\nDocument blocks are for whole documents. They come in three kinds:\n\n- Plain text: Claude splits it into sentences, and citations point to ranges of characters.\n- PDFs: citations give page numbers.\n- Custom content documents: Claude keeps your own blocks as they are, so you control how fine the citations get.\n\nA document can also carry `context`, which the model reads and cannot cite. That is a good place for metadata like an effective date.\n\nSearch result blocks are for RAG, so they fit your bot better. They can go in two places:\n\n- In the user message, when your code already has the chunks. `claude_cite.py` does this.\n- Inside a `tool_result`, when Claude calls your search tool. w08d1 builds tools, and this shape returns there.\n\nWhen a search tool finds nothing, the docs advise a text block like \"No results found.\" in place of an error. Then Claude can explain the empty result. That is gate 1 in the form of a tool.\n\nThe docs also give some practical details:\n\n- `cited_text` does not count as output tokens. It also does not count as input when you pass it back later.\n- Put `cache_control` on long content that you use again. You cannot cache the citation blocks themselves.\n- When you stream, citations arrive as `citations_delta` events, one citation per event.\n- Search result citations work on all active models except Claude Haiku 3, on the Claude API, Amazon Bedrock and Google Cloud.\n\n[Anthropic says](https://platform.claude.com/docs/en/build-with-claude/citations) that its evals found built-in citations \"significantly more likely to cite the most relevant quotes\" than prompts alone. It published no numbers for that, so test it on your own questions.\n\nMap each citation back to your UI with a lookup. Because `source` is your chunk id, a citation becomes a link to the doc section, with no string matches. In an interview, describe the full chain:\n\n1. Stable chunk ids at ingest.\n2. Ids in the prompt, or in search result blocks.\n3. A code check that every cited id was sent.\n4. An eval that checks support."
+  "minutes": 7,
+  "body": "In an interview, describe the full chain and say what each step proves:\n\n1. A stable id for each chunk, made at ingest. It proves nothing yet.\n2. The id in the prompt, with one example of the format. Most sentences then get an id.\n3. A check in code that each id was sent. It proves that the pointer is real.\n4. A check in code that the quote is in the chunk. It proves that the words are real.\n5. An eval that compares the claim with the chunk. Only this step tests support.\n\nClaude has two shapes of citation ([citations docs](https://platform.claude.com/docs/en/build-with-claude/citations), [search results docs](https://platform.claude.com/docs/en/build-with-claude/search-results)):\n\n- A `document` block is for a full document. Claude divides plain text into sentences. With custom content, it uses your own blocks as they are.\n- A `search_result` block is for RAG. You can put it in the user message, as `claude_cite.py` does, or in the result of a search tool (w08d1).\n\nSome details help when you build it:\n\n- `cited_text` does not count as output tokens. It also does not count as input when you send it back in a later turn.\n- A scanned PDF with no text cannot be cited.\n- To get a finer pointer, divide a long chunk into more than one text block.\n\nHow do you choose between the two ways? With the Claude API, use its citations: the pointers are always valid, and you write less code. With a local model, or with JSON output, ask for a quote and check it. In both cases, keep gate 1, and keep the eval.\n\nA last point is the user interface. `source` is your chunk id, so each citation can become a link to the part of the doc. Show the quote near the link. Then a customer can compare the two."
  },
  "sources": [
   {
-   "title": "Claude docs: search results",
+   "title": "Search results (Claude docs)",
    "url": "https://platform.claude.com/docs/en/build-with-claude/search-results"
   },
   {
-   "title": "Claude docs: citations",
+   "title": "Citations (Claude docs)",
    "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
   },
   {
-   "title": "Spring AI: retrieval augmented generation",
+   "title": "RAG tutorial (LangChain4j)",
+   "url": "https://docs.langchain4j.dev/tutorials/rag"
+  },
+  {
+   "title": "Retrieval augmented generation (Spring AI)",
    "url": "https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html"
   }
  ],

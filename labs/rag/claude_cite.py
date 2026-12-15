@@ -1,19 +1,16 @@
 # rag/claude_cite.py
-"""Let Claude do the citing: send chunks as search_result blocks, get citations back with your chunk ids.
-Needs ANTHROPIC_API_KEY, which direnv loads from the Keychain (see the setup lesson).
-Run from the repo root: uv run python -m rag.claude_cite "When does AutoPay run?"
+"""Let the Claude API do the citing: send chunks as search_result blocks, and read the citations in the reply.
+Optional, with your own key: LLM_PROVIDER=claude uv run python -m rag.claude_cite "When does AutoPay run?"
+The local server does not accept these blocks. For the same idea with no key, use rag/quote_check.py.
 """
 import sys
 
-import anthropic
-
+from llm import PROVIDER, claude_client, claude_model
 from rag.grounded import REFUSAL, gate1
-
-MODEL = "claude-haiku-5-5"
 
 
 def search_results(hits):
-    """One search_result block per chunk. 'source' may be any stable string, so it is the chunk id."""
+    """One search_result block per chunk. 'source' can be any stable string, so it is the chunk id."""
     return [{"type": "search_result", "source": h["id"], "title": f"{h['source']} > {h['heading']}",
              "content": [{"type": "text", "text": h["text"]}], "citations": {"enabled": True}}
             for h in hits]
@@ -24,8 +21,8 @@ def ask_claude(question):
     hits, _ = gate1(question)
     if not hits:                                   # gate 1 still runs in your code
         return REFUSAL, []
-    resp = anthropic.Anthropic().messages.create(
-        model=MODEL, max_tokens=1024,
+    resp = claude_client().messages.create(
+        model=claude_model(), max_tokens=1024,
         system=f"Answer only from the search results. If they do not answer the question, reply exactly: {REFUSAL}",
         messages=[{"role": "user", "content": search_results(hits) + [{"type": "text", "text": question}]}])
     text, cites = "", []
@@ -39,6 +36,8 @@ def ask_claude(question):
 
 
 if __name__ == "__main__":
+    if PROVIDER != "claude":
+        sys.exit("This script needs the Claude API. With no key, run: uv run python -m rag.quote_check")
     text, cites = ask_claude(" ".join(sys.argv[1:]) or "When does AutoPay run?")
     print(text)
     for source, quote in cites:

@@ -33,6 +33,12 @@ def cited_ids(reply):
     return {part.strip() for g in groups for part in g.split(",") if part.strip()}
 
 
+def uncited(reply):
+    """The sentences that have no id. A reply can pass gate 2 and still have some."""
+    parts = re.split(r"(?<=[.!?\]])\s+(?=[A-Z])", reply.strip())
+    return [p for p in parts if p and not re.search(r"\[[^\[\]]+\]", p)]
+
+
 def generate(question, hits):
     """Return (answer, cited ids, note). Gate 2 rejects answers with no ids or with ids we never sent."""
     if not hits:
@@ -57,3 +63,5 @@ if __name__ == "__main__":
         hits, best = gate1(q)
         text, cited, note = generate(q, hits)
         print(f"\nQ: {q}   (best cosine {best:.2f})\nA: {text}\n   {note}; cited {cited}")
+        if note == "ok" and uncited(text):
+            print(f"   sentences with no id: {uncited(text)}")

@@ -6,8 +6,8 @@ from rag.hybrid import hybrid
 
 IN_SCOPE = ["When does AutoPay run?", "How much is the late fee?", "Can I pay with a debit card?",
             "What does R03 mean?", "Can I cancel a scheduled payment?"]
-OUT_OF_SCOPE = ["What is the capital of France?", "Can I pay my bill with Bitcoin?", "Who won the 1998 World Cup?",
-                "How do I bake bread?", "What is your refund policy for flights?"]
+OUT_OF_SCOPE = ["What is the capital of France?", "Can I pay my bill with Bitcoin?", "How do I bake bread?",
+                "What is the phone number of support?", "What is your refund policy for flights?"]
 
 rows = [(max(h["cos"] for h in hybrid(q)), "in " if q in IN_SCOPE else "out", q) for q in IN_SCOPE + OUT_OF_SCOPE]
 for best, group, q in sorted(rows, reverse=True):
