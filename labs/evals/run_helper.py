@@ -6,7 +6,7 @@ Run from the repo root:
   uv run python -m evals.run_helper --trials 3          the whole suite
   uv run python -m evals.run_helper --only late-fee     one task (add --trials 5 to see if it is flaky)
   uv run python -m evals.run_helper --lint              check the task file, no model calls
-  uv run python -m evals.run_helper --judge             also the faithfulness judge (local gemma4:26b)
+  uv run python -m evals.run_helper --judge             also the faithfulness judge (local qwen3.5:9b)
 """
 import argparse
 import json

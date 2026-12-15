@@ -1,6 +1,6 @@
 # evals/pairwise.py
 """Pairwise judge: which of two answers is better? Asks twice with the order swapped.
-Uses the same judge as judge.py: local by default, JUDGE_PROVIDER=claude for Claude (paid, 2 calls per pair).
+Uses the same judge as judge.py: local by default. It makes 2 calls for each pair.
 Self-test from the repo root: uv run python evals/pairwise.py
 """
 from typing import Literal

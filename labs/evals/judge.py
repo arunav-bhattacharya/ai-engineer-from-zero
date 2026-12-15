@@ -1,16 +1,15 @@
 # evals/judge.py
 """LLM judge for ONE failure type: facts the context does not support. Binary verdict, critique first.
-Local and free by default (Ollama). JUDGE_PROVIDER=claude uses Claude Sonnet 5.5 instead (paid, about
-a quarter of a cent per call at October 2026 list prices).
+It uses a local model, with no key. Optional, with your own key: JUDGE_PROVIDER=claude uses Claude Sonnet 5.5.
 Self-test from the repo root: uv run python evals/judge.py
 """
 import os
 
 from pydantic import BaseModel
 
-JUDGE_PROVIDER = os.getenv("JUDGE_PROVIDER", "ollama")   # "ollama" (free, on your Mac) or "claude" (paid)
-# A different, stronger model than the bot (qwen3.5:4b). Names change: check ollama.com and the Claude models page.
-JUDGE_MODEL = os.getenv("JUDGE_MODEL") or {"ollama": "gemma4:26b", "claude": "claude-sonnet-5-5"}[JUDGE_PROVIDER]
+JUDGE_PROVIDER = os.getenv("JUDGE_PROVIDER", "ollama")   # "ollama" (local) or "claude" (paid)
+# A larger model than the bot (qwen3.5:4b). JUDGE_MODEL=<name> selects a different one.
+JUDGE_MODEL = os.getenv("JUDGE_MODEL") or {"ollama": "qwen3.5:9b", "claude": "claude-sonnet-5-5"}[JUDGE_PROVIDER]
 PROMPT_VERSION = "grounded-v1"      # bump this whenever you edit PROMPT, then recalibrate
 
 PROMPT = """You review answers from the help bot of Acme BillPay, a bill-payment app.
@@ -44,7 +43,9 @@ def ask_judge(prompt, schema):
     messages = [{"role": "user", "content": prompt}]
     if JUDGE_PROVIDER == "claude":
         import anthropic
-        resp = anthropic.Anthropic().messages.parse(
+
+        from llm import api_key
+        resp = anthropic.Anthropic(api_key=api_key("claude")).messages.parse(
             model=JUDGE_MODEL,
             max_tokens=1500,   # room for the critique, and for any thinking the model does
             messages=messages,
@@ -58,7 +59,8 @@ def ask_judge(prompt, schema):
         messages=messages,
         response_format=schema,     # Ollama only lets the model write JSON that fits the schema
         temperature=0,
-        reasoning_effort="none",    # answer directly; the critique is the reasoning
+        max_tokens=1500,            # a limit, so that a bad reply cannot run for minutes
+        reasoning_effort="none",    # no hidden thinking; the critique is the reasoning
     )
     return resp.choices[0].message.parsed
 

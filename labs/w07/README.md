@@ -15,8 +15,9 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). The eval kit liv
 ## Notes
 
 - `evals/bot.py` needs the upgraded bot's modules in `rag/` (`ask.py`, `hybrid.py`, `acl.py`, `grounded.py`, `rerank.py`, `rewrite.py`) and a built index (`uv run python rag/ingest.py`).
-- The judge is local and free by default: `ollama pull gemma4:26b` (16 to 19 GB, fits in 32 GB). If memory is short, use `qwen3.5:9b` with `JUDGE_MODEL=qwen3.5:9b` in front of the command.
-- Paid judge, optional: `JUDGE_PROVIDER=claude uv run python evals/judge.py` uses Claude Sonnet 5.5. At October 2026 list prices ($2 per million input tokens, $10 per million output) a call usually costs about a quarter of a cent: 30 calibration rows cost under 10 cents. The key comes from the Keychain through direnv (lesson w00s).
+- The judge is local by default, with no key: `ollama pull qwen3.5:9b` (about 8 GB). If memory is short, put `JUDGE_MODEL=qwen3.5:4b` in front of the command.
+- `evals/judge_sample.jsonl` has 40 labeled answers (20 good, 20 with one fault), written for the course. Use it to measure a judge.
+- Optional, with your own key: `JUDGE_PROVIDER=claude uv run python evals/judge.py` uses Claude Sonnet 5.5. The key comes from the Keychain through direnv (lesson w00s).
 - `uv run python evals/run_evals.py --judge` judges after every case is answered, so Ollama does not swap the bot and the judge on each case.
 - CI: run `zsh evals/ci_local.sh` on your Mac first. It runs the pull-request steps of `.github/workflows/evals.yml` in the same order and stops at the first failure. The nightly CI run uses the Claude judge, because a standard GitHub runner has no GPU.
 - `evals/grid.py` rerank rows need `sentence-transformers` (lesson w06d2).

@@ -32,7 +32,7 @@ Before you start, check four things:
 - Run the helper as a package, with `-m` (`uv run python -m helper.main`), from the repo root.
 - The policy file is `helper/policy.py`, not `helper/rag.py`. A `rag.py` inside `helper/` would hide the `rag/` package whenever you run a file in `helper/` as a script.
 - The account agent uses Claude Haiku by default. Each turn costs about a tenth of a cent at example prices. For free runs, put `HELPER_AGENT=ollama` in front of a command; it uses `qwen3.5:9b`, so run `ollama pull qwen3.5:9b` once. The router and the policy path always run locally.
-- The judge (`--judge`) comes from `evals/judge.py`: local `gemma4:26b` by default (16 to 19 GB), or `JUDGE_PROVIDER=claude` for the paid one.
+- The judge (`--judge`) comes from `evals/judge.py`: local `qwen3.5:9b` by default (about 8 GB), or `JUDGE_PROVIDER=claude` for the paid one.
 - `sqlite3` comes with macOS: `sqlite3 helper/data/helper.db "SELECT * FROM payment_requests"`.
 - Running the lessons makes some files, all with fake data only:
   - `helper/data/` (the database and the trace file) is git-ignored, since `helper.fakedata` rebuilds it.

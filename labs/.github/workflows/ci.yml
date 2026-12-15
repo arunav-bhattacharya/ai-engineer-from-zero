@@ -94,7 +94,7 @@ jobs:
       - name: Full suite with 3 trials and the paid Claude judge (nightly)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
-          JUDGE_PROVIDER: claude     # the local judge, gemma4:26b, needs 16 to 19 GB: more than a runner's disk
+          JUDGE_PROVIDER: claude     # the local judge, qwen3.5:9b, is slow on a runner with no GPU
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_CI }}   # a CI workspace key with a spend limit
         run: uv run python evals/run_evals.py --trials 3 --judge
       - uses: actions/upload-artifact@v7

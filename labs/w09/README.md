@@ -34,7 +34,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Setup (uv, Ollam
 
 - Free on Ollama (`qwen3.5:4b`, thinking turned off as in `llm.py`): d3, the d4 prompt gate, d8 and the d11 ADK agent. Try `qwen3.5:9b` if the small model will not call a tool.
 - Paid, small: d5 uses Claude Sonnet (about three calls per run; `BILLPAY_MODEL=claude-haiku-5-5` costs less). `mas/` uses Claude Haiku for the coordinator and billing, and the help agent of rag_agent/ uses Sonnet unless you set `RAG_AGENT_MODEL=claude-haiku-5-5`. The d10 routing gate is 36 Haiku calls with `--trials 3`.
-- The d10 `--judge` flag uses the judge of evals/judge.py: local `gemma4:26b` by default (`ollama pull gemma4:26b`), or `JUDGE_PROVIDER=claude` for the paid one.
+- The d10 `--judge` flag uses the judge of evals/judge.py: local `qwen3.5:9b` by default (`ollama pull qwen3.5:9b`), or `JUDGE_PROVIDER=claude` for the paid one.
 
 ## Notes
 

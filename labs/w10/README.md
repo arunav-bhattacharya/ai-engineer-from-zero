@@ -35,7 +35,7 @@ brew install actionlint hadolint
   a plain build on Apple Silicon makes `arm64`, so add `--platform linux/amd64` for anything you deploy.
 - The `ci.yml` from w10d9 replaces the `.github/workflows/evals.yml` from w07d7 (this repo keeps the old one at `w07/evals.yml`): delete that file when you add `ci.yml`, or
   the suite runs twice. The nightly job uses the paid Claude judge (`JUDGE_PROVIDER=claude`), because the local
-  `gemma4:26b` judge does not fit a GitHub runner.
+  `qwen3.5:9b` judge is slow on a GitHub runner with no GPU.
 - `w10/kotlin/TickResource.kt` belongs in `~/code/hello-kotlin/src/main/kotlin/org/acme/` (the Quarkus app from
   the "Set up your Mac" lesson), not in this Python repo.
 - Commit at the end of each lesson: `git add -A && git commit -m "w10d1"`.

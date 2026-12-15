@@ -2,6 +2,7 @@
 """Measure the judge against YOUR labels before you trust it. Here "fail" is the positive class.
 Input: rows copied from outputs.jsonl, each with your label added: "human": "pass" or "fail".
 Run from the repo root:
+  uv run python evals/calibrate.py evals/judge_sample.jsonl        40 labeled answers of the course, to see it work
   uv run python evals/calibrate.py evals/judge_dev.jsonl           tune the prompt against this file
   uv run python evals/calibrate.py evals/judge_test.jsonl --save   measure once at the end, and save the rates
 """

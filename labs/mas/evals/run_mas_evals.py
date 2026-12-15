@@ -3,7 +3,7 @@ Run from the repo root:
   uv run python -m mas.evals.run_mas_evals                  end to end, 1 trial per case
   uv run python -m mas.evals.run_mas_evals --trials 3       pass^3: a case passes only if all 3 trials pass
   uv run python -m mas.evals.run_mas_evals --only routing   only the coordinator's first decision (cheap)
-  uv run python -m mas.evals.run_mas_evals --judge          add the grounded judge of evals/ (local gemma4:26b;
+  uv run python -m mas.evals.run_mas_evals --judge          add the grounded judge of evals/ (local qwen3.5:9b;
                                                             JUDGE_PROVIDER=claude for the paid one)
 """
 import argparse

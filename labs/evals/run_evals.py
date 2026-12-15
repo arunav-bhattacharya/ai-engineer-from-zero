@@ -3,7 +3,7 @@
 Run from the repo root:
   uv run python evals/run_evals.py                  code checks, 1 trial (free with Ollama)
   uv run python evals/run_evals.py --trials 3       every case 3 times; a case passes only if all 3 pass
-  uv run python evals/run_evals.py --judge          also the LLM judge (local gemma4:26b; JUDGE_PROVIDER=claude is paid)
+  uv run python evals/run_evals.py --judge          also the LLM judge (local qwen3.5:9b; JUDGE_PROVIDER=claude is paid)
   uv run python evals/run_evals.py --set evals/holdout.jsonl
 """
 import argparse
