@@ -1,6 +1,13 @@
-# w03/fake_overload.py: a fake Claude server that fails AFTER sending HTTP 200 (local, free)
+# w03/fake_overload.py: a fake Messages API server on your Mac that is overloaded. No model, no key, no cost.
+#   uv run python w03/fake_overload.py          # sends HTTP 200, two pieces of text, then an error event
+#   uv run python w03/fake_overload.py before   # answers HTTP 529 at once, before a stream starts
 import json
+import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
+
+BEFORE = "before" in sys.argv
+OVERLOAD = {"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}}
+count = 0
 
 
 def event(name, data):
@@ -8,9 +15,23 @@ def event(name, data):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):  # no access log: the line below is enough
+        pass
+
     def do_POST(self):
+        global count
         self.rfile.read(int(self.headers["Content-Length"]))
-        self.send_response(200)  # success, so far
+        count += 1
+        print(f"request {count}: answer with HTTP {529 if BEFORE else 200}", flush=True)
+        if BEFORE:
+            body = json.dumps(OVERLOAD).encode()
+            self.send_response(529)  # the failure comes as an HTTP status
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        self.send_response(200)  # a success, at this moment
         self.send_header("Content-Type", "text/event-stream")
         self.end_headers()
         msg = {"id": "msg_fake", "type": "message", "role": "assistant", "model": "fake", "content": [],
@@ -24,9 +45,8 @@ class Handler(BaseHTTPRequestHandler):
             delta = {"type": "content_block_delta", "index": 0,
                      "delta": {"type": "text_delta", "text": piece}}
             self.wfile.write(event("content_block_delta", delta))
-        overload = {"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}}
-        self.wfile.write(event("error", overload))  # the failure arrives after HTTP 200
+        self.wfile.write(event("error", OVERLOAD))  # the failure comes after HTTP 200
 
 
-print("fake Claude at http://127.0.0.1:8099 (Ctrl+C to stop)")
+print(f"fake server at http://127.0.0.1:8099, error {'before' if BEFORE else 'after'} HTTP 200 (Ctrl+C to stop)")
 HTTPServer(("127.0.0.1", 8099), Handler).serve_forever()

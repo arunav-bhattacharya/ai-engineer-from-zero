@@ -1,4 +1,5 @@
-# w03/test_stream.py: collect the streamed pieces, then assert on the whole string
+# w03/test_stream.py: collect the pieces of a stream, then assert on the full string
+#   uv run pytest -q w03/test_stream.py    # needs the local model; no key, no cost
 from openai import OpenAI
 
 local = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
