@@ -65,12 +65,12 @@
   var ACCENTS = [['marigold', 'Marigold', '#F5B400'], ['coral', 'Coral', '#FF7A59'], ['mint', 'Mint', '#2CC5A0'], ['cobalt', 'Cobalt', '#5B95FF'], ['violet', 'Violet', '#9C82F5'], ['pink', 'Pink', '#FF7FB0'],
     ['teal', 'Teal', '#0F766E'], ['navy', 'Navy', '#27458F'], ['graphite', 'Graphite', '#4A5160']];
   var PAPERS = [['plain', 'Plain'], ['grain', 'Grain'], ['fibre', 'Fibre'], ['speckle', 'Speckle'], ['grid', 'Grid']];
-  var TONES = [['warm', 'Warm white'], ['white', 'Pure white']];
+  var TONES = [['white', 'Pure white'], ['warm', 'Warm white']];
   // Code blocks follow the theme of the page, or stay light or dark.
   var CODE_THEMES = [['page', 'As the page'], ['light', 'Light'], ['dark', 'Dark']];
   // sliders: [least, most, step]. Size is a percent of the normal size. Weight is a font weight.
   // Text and diagrams have their own size and weight. A drawing has less spare room than a page, so its size stops at 115%.
-  var TEXT_BASE = 0.94444;   // 17 px: the same number as --fs in origin-site.css
+  var TEXT_BASE = 0.9;   // 16.2 px: the same number as --fs in origin-site.css
   var SIZE = [85, 130, 5], WEIGHT = [200, 600, 10], DSIZE = [85, 115, 5];
   var LIMITS = { size: SIZE, weight: WEIGHT, dsize: DSIZE, dweight: WEIGHT };
   var WEIGHT_NAMES = { light: 300, regular: 400, medium: 500, bold: 600 };   // the names of draft 0.4 still work
@@ -85,7 +85,7 @@
   var VARS = { title: '--font-display', text: '--font-text', diagram: '--font-diagram', code: '--font-mono' };
   // BASE is what origin.css gives with no attribute. DEF is the default of this course:
   // BASE, or what the page sets in window.OriginDefaults before this script loads.
-  var BASE = { theme: 'light', accent: 'marigold', tone: 'warm', paper: 'plain', size: 100, weight: 400, dsize: 100, dweight: 400, codetheme: 'page', toc: 'on', title: 'Inter', text: 'Inter', diagram: 'Inter', code: 'JetBrains Mono' };
+  var BASE = { theme: 'light', accent: 'marigold', tone: 'white', paper: 'plain', size: 100, weight: 400, dsize: 100, dweight: 400, codetheme: 'page', toc: 'on', title: 'Inter', text: 'Inter', diagram: 'Inter', code: 'JetBrains Mono' };
   var DEF = {};
 
   /* ---------- state ---------- */
@@ -95,6 +95,8 @@
   for (k in BASE) if (valid(k, own[k])) DEF[k] = clean(k, own[k]);
   for (k in DEF) st[k] = DEF[k];
   try { var saved = JSON.parse(localStorage.getItem(KEY)) || {};
+    // Pure white became the default paper (owner): a saved warm white from before was the old default, not a choice, so drop it once
+    if (!localStorage.getItem('origin-tone-2')) { if (saved.tone === 'warm') delete saved.tone; localStorage.setItem('origin-tone-2', '1'); }
     // Inter became the default (owner): a saved Atkinson from before was the old default, not a choice, so drop it once
     if (!localStorage.getItem('origin-font-2')) { ['text', 'diagram'].forEach(function (j) { if (saved[j] === 'Atkinson Hyperlegible Next') delete saved[j]; }); localStorage.setItem('origin-font-2', '1'); } for (k in DEF) if (valid(k, saved[k])) st[k] = clean(k, saved[k]); } catch (e) { /* storage is optional */ }
   st.title = st.text;   // titles follow the text font; a saved title from the old Mali default is dropped
@@ -139,7 +141,7 @@
     if (st.accent === BASE.accent) html.removeAttribute('data-accent'); else html.setAttribute('data-accent', st.accent);
     if (st.paper === BASE.paper) html.removeAttribute('data-paper'); else html.setAttribute('data-paper', st.paper);
     if (st.tone === BASE.tone) html.removeAttribute('data-tone'); else html.setAttribute('data-tone', st.tone);
-    // TEXT_BASE: the site's 100% is 17 px (owner); origin-site.css sets the same default --fs
+    // TEXT_BASE: the site's 100% is the size the skill calls 90% (owner); origin-site.css sets the same default --fs
     if (st.size === BASE.size) html.style.removeProperty('--fs'); else html.style.setProperty('--fs', st.size / 100 * TEXT_BASE);
     if (st.weight === BASE.weight) html.style.removeProperty('--tw'); else html.style.setProperty('--tw', st.weight);
     if (st.dsize === BASE.dsize) html.style.removeProperty('--dfs'); else html.style.setProperty('--dfs', st.dsize / 100);
