@@ -122,7 +122,8 @@ def lesson(L, R, week, day, old):
                 "steps": [md(x) for x in t["steps"]], "expect": md(t.get("expect", "")) if t.get("expect") else "",
                 "code": ({"title": c.get("title", ""), "lang": c.get("lang", "text"), "html": hl(c.get("lang") or "text", c.get("src", "")),
                           "run": c.get("run", ""), "lines": len(c.get("src", "").splitlines())} if c and c.get("src") else None)}
-    secs = [{"h": s["h"], "html": md(s["body"]),
+    # a section with a fenced block (the output of a command) goes through md_code; every other section is the same as before
+    secs = [{"h": s["h"], "html": (md_code if "```" in s["body"] else md)(s["body"]),
              "refs": [{"title": inline(r["title"]), "url": r["url"], "kind": r.get("kind") if r.get("kind") in KINDS else "read"}
                       for r in s.get("refs", []) if str(r.get("url", "")).startswith("http")][:3],
              "try": tryit(s.get("try")),
