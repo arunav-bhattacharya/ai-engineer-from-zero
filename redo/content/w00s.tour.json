@@ -5,50 +5,50 @@
   {
    "beats": [
     {
-     "text": "Everything in this course runs on one machine: your Mac. It has three layers."
+     "text": "Your whole course runs on one computer: yours. The setup has four parts."
     },
     {
-     "text": "Tools run straight on macOS: Homebrew, git, uv with Python, and the Ollama app.",
-     "say": "Tools run straight on mac O S: Homebrew, git, u v with Python, and the Ollama app."
+     "text": "Tools run on your system: Homebrew, git, uv with Python, and the Ollama app.",
+     "say": "Tools run on your system: Homebrew, git, u v with Python, and the Ollama app."
     },
     {
-     "text": "Services run in containers: Postgres with pgvector, and Phoenix for tracing.",
-     "say": "Services run in containers: Postgres with P G vector, and Phoenix for tracing."
+     "text": "Services run in containers: Postgres with pgvector, and Phoenix for traces.",
+     "say": "Services run in containers: Postgres with P G vector, and Phoenix for traces."
     },
     {
-     "text": "Secrets stay in the macOS Keychain. Your API keys never sit in a file.",
-     "say": "Secrets stay in the mac O S Keychain. Your A P I keys never sit in a file."
+     "text": "You need no API key. Each lab runs on the local model, at no cost.",
+     "say": "You need no A P I key. Each lab runs on the local model, at no cost."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Models stay outside containers, so they can use the Apple GPU."
+    "The model stays outside the containers, so it can use the GPU."
    ]
   },
   {
    "beats": [
     {
      "text": "Homebrew is a package manager for macOS. One command installs or updates a tool.",
-     "say": "Homebrew is a package manager for mac O S. One command installs or updates a tool."
+     "say": "Homebrew is a package manager for the Mac. One command installs or updates a tool."
     },
     {
-     "text": "On Apple Silicon, Homebrew lives in /opt/homebrew.",
-     "say": "On Apple Silicon, Homebrew lives in the opt homebrew folder."
+     "text": "On Apple Silicon, Homebrew is in /opt/homebrew.",
+     "say": "Homebrew is in the opt homebrew folder on Apple Silicon."
     },
     {
      "text": "It installs git, uv, direnv and the Temporal CLI, plus VS Code as an app.",
      "say": "It installs git, u v, dir env and the Temporal command-line tool, plus V S Code as an app."
     },
     {
-     "text": "If brew --prefix prints /usr/local, you have an Intel-mode Homebrew. Every package after it runs emulated and slow.",
-     "say": "If Homebrew reports the user local folder, you have an Intel-mode Homebrew. Every package after it runs emulated and slow."
+     "text": "If brew --prefix prints /usr/local, your Homebrew runs in Intel mode. Each package from it is slow.",
+     "say": "If Homebrew reports the user local folder, your Homebrew runs in Intel mode. Each package from it is slow."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "If brew --prefix prints /usr/local, you have an Intel-mode Homebrew. Fix that first."
+    "If brew --prefix prints /usr/local, your Homebrew runs in Intel mode. Fix that first."
    ]
   },
   {
@@ -58,97 +58,96 @@
      "say": "u v installs Python three point thirteen for the project."
     },
     {
-     "text": "It builds .venv, the private library folder, and pins exact versions in uv.lock.",
-     "say": "It builds the private library folder of the project, and pins exact versions in a lock file."
+     "text": "It builds .venv, the private library folder, and writes exact versions to uv.lock.",
+     "say": "It builds the private library folder of the project, and writes exact versions to a lock file."
     },
     {
-     "text": "Three commands cover the course: uv sync, uv add and uv run python.",
-     "say": "Three commands cover the course: u v sync, u v add, and u v run python."
+     "text": "Three commands are enough for the course: uv sync, uv add and uv run python.",
+     "say": "Three commands are enough for the course: u v sync, u v add, and u v run python."
     },
     {
-     "text": "Every lesson runs from the repo root. Frameworks that clash get their own small project in envs/.",
-     "say": "Every lesson runs from the repo root. Frameworks that clash get their own small project in the envs folder."
+     "text": "Before each run, uv checks .venv against the lock file. So your code does not run on old libraries.",
+     "say": "Before each run, u v checks the library folder against the lock file. So your code does not run on old libraries."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Let uv own Python. Never use pip install on your Mac."
+    "Let uv own Python. Do not use pip install on your computer."
    ]
   },
   {
    "beats": [
     {
-     "text": "Ollama runs as a normal Mac app, so it can use the Apple GPU through Metal.",
-     "say": "Ollama runs as a normal Mac app, so it can use the Apple G P U through Metal."
+     "text": "The Ollama app runs as a normal app, so the model can use the GPU.",
+     "say": "The Ollama app runs as a normal app, so the model can use the graphics processor."
     },
     {
-     "text": "It serves models at localhost port 11434, in the request format of the OpenAI API.",
-     "say": "It serves models at localhost, port one one four three four, in the request format of the Open A I A P I."
+     "text": "It serves the model at localhost port 11434. No data leaves your computer.",
+     "say": "It serves the model at localhost, port one one four three four. No data leaves your computer."
     },
     {
-     "text": "The 32 GB of unified memory is one pool. A loaded model competes with your browser and containers.",
-     "say": "The thirty-two gigabytes of unified memory is one pool. A loaded model competes with your browser and containers."
+     "text": "On the test Mac, the chat model uses 4.1 GB of memory.",
+     "say": "On the test Mac, the chat model uses four point one gigabytes of memory."
     },
     {
-     "text": "On a Mac like this one, the default context is 4,096 tokens, about six pages. Ollama cuts longer input with no error.",
-     "say": "On a Mac like this one, the default context is four thousand and ninety-six tokens, about six pages. Ollama cuts longer input with no error."
-    }
-   ],
-   "rule": [
-    "warn",
-    "The trap",
-    "The default context here is 4,096 tokens, and Ollama cuts longer input with no error."
-   ]
-  },
-  {
-   "beats": [
-    {
-     "text": "Containers on a Mac run in a small Linux virtual machine, and that machine does not get the GPU.",
-     "say": "Containers on a Mac run in a small Linux virtual machine, and that machine does not get the G P U."
-    },
-    {
-     "text": "So the databases go inside: Postgres with pgvector, Phoenix, and Oracle when you ask. make up starts them.",
-     "say": "So the databases go inside: Postgres with P G vector, Phoenix, and Oracle when you ask. Make up starts them."
-    },
-    {
-     "text": "Every port binds to 127.0.0.1, so nothing is open to your Wi-Fi.",
-     "say": "Every port binds to your own machine only, so nothing is open to your Wi-Fi."
-    },
-    {
-     "text": "Inside a container, localhost means that container. It reaches Ollama at host.docker.internal.",
-     "say": "Inside a container, localhost means that container. It reaches Ollama at host dot docker dot internal."
+     "text": "A long input costs more: 53,000 tokens took 100 seconds and 2 GB more memory.",
+     "say": "A long input is slow: fifty-three thousand tokens took one hundred seconds, and two gigabytes more memory."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Inside a container, localhost is the container. Use host.docker.internal to reach your Mac."
+    "Run ollama ps to see the memory and the context window of a loaded model."
    ]
   },
   {
    "beats": [
     {
-     "text": "The Keychain stores each API key, encrypted.",
-     "say": "The Keychain stores each A P I key, encrypted."
+     "text": "On a Mac, a container runs in a small Linux virtual machine, and that machine does not get the GPU.",
+     "say": "On a Mac, a container runs in a small Linux virtual machine, and that machine does not get the graphics processor."
     },
     {
-     "text": "When you cd into the repo, direnv runs .envrc, which reads the key.",
-     "say": "When you enter the repo folder, dir env runs a script there, which reads the key."
+     "text": "So the databases go in containers: Postgres with pgvector, and Phoenix. make up starts them.",
+     "say": "So the databases go in containers: Postgres with P G vector, and Phoenix. Make up starts them."
     },
     {
-     "text": "direnv sets an environment variable such as ANTHROPIC_API_KEY, and the SDK reads it.",
-     "say": "Dir env sets an environment variable, such as the Anthropic A P I key, and the library of Claude or Open A I reads it."
+     "text": "Each port binds to 127.0.0.1, so no service is open to your Wi-Fi.",
+     "say": "Each port binds to your own machine only, so no service is open to your Wi-Fi."
     },
     {
-     "text": "make doctor checks every part. Fix each red FAIL line before the Quick tour. Yellow warn lines can wait.",
-     "say": "Make doctor checks every part. Fix each red fail line before the quick tour. Yellow warn lines can wait."
+     "text": "Inside a container, localhost means that container. It gets to Ollama at host.docker.internal.",
+     "say": "Inside a container, localhost means that container. It gets to Ollama at host dot docker dot internal."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Inside a container, localhost is the container. Use host.docker.internal for your Mac."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "You need no API key. Your code calls the local model.",
+     "say": "You need no A P I key. Your code calls the local model."
+    },
+    {
+     "text": "A paid API is your choice. You type the key with hidden input, into one shell session.",
+     "say": "A paid A P I is your choice. You type the key with hidden input, into one shell session."
+    },
+    {
+     "text": "The key stays in memory. Your code reads it and calls the paid API.",
+     "say": "The key stays in memory. Your code reads it and calls the paid service."
+    },
+    {
+     "text": "Close the window, and the key is gone. No file, no log and no screen holds it."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "No key ever sits in a file in the repo. make doctor checks the whole setup."
+    "No file holds a key. make doctor checks the whole setup."
    ]
   }
  ]
