@@ -1,45 +1,67 @@
 {
  "id": "w03d6",
  "title": "Cost, latency, caching",
- "minutes": 45,
- "goal": "By the end, you can price a model call from its token counts, and cut repeat cost with prompt caching and batch.",
+ "minutes": 50,
+ "goal": "By the end, you can price a model call from its token counts, and cut repeated cost with a cache and a batch.",
  "guess": {
-  "q": "You turn on prompt caching for a support bot. What does the provider cache?",
+  "q": "You turn on prompt caching for a support bot. What does the provider keep in the cache?",
   "options": [
-   "The processed start of the prompt, so repeats read it cheaply",
-   "The answers of the model, so repeat questions become free",
-   "Your whole conversation, so you no longer need to send it again",
-   "The output tokens, so the next replies come back faster"
+   "The processed start of the prompt",
+   "The answers of the model, so a repeated question is free",
+   "The full conversation, so your code sends only the new turn",
+   "The output tokens, so the next replies come faster"
   ],
   "answer": 0,
-  "why": "Only the start of the prompt is cached. The model still writes a fresh answer, and you pay full price for the output."
+  "why": "Only the start of the prompt is in the cache. The model writes a new answer each time, at the full output price. On the test Mac, a call with a cached start computed about 20 of 3,930 input tokens."
  },
  "terms": [
   {
    "term": "Input tokens",
-   "plain": "Everything that you send in one call, from the system prompt to the new question."
+   "plain": "All the tokens that your code sends in one call: the system prompt, the history, the documents and the question."
   },
   {
    "term": "Output tokens",
-   "plain": "Everything that the model writes, hidden thinking included on models that think."
+   "plain": "All the tokens that the model writes in one call. Hidden thinking counts too."
   },
   {
    "term": "Prompt caching",
-   "plain": "The provider keeps the processed start of a prompt for a few minutes, so a repeat call that starts the same way costs less."
+   "plain": "The provider keeps the processed start of a prompt for some minutes. A call with the same start reuses it."
   },
   {
    "term": "Cache write and cache read",
-   "plain": "A write stores a prefix, and costs a bit more than normal input. A read reuses it, and costs a small fraction."
+   "plain": "A write stores a prefix and costs a little more than normal input. A read reuses it and costs a small part of the input price."
   },
   {
    "term": "Batch API",
-   "plain": "A way to send many requests as one job that finishes within 24 hours, at half the price."
+   "plain": "An API for work that can wait. You submit many requests as one job, and you get the results later at half the price."
   }
  ],
  "sections": [
   {
    "h": "You pay per token, in and out",
-   "body": "Picture the first invoice after your support bot goes live. It is four times the estimate. The model is the same, and the traffic is the same. The chats got longer.\n\nThat surprise is easy to fall into, because a chat looks small on screen. The bill counts something else. In w03d2, your code learned to send the whole history on every turn. Now we see what that costs.\n\nIn this lesson, we price a call by hand, and see where the time goes. Then we cut repeat cost with prompt caching, order a prompt so the cache hits, and move work that can wait to batch.\n\nPaid APIs bill by tokens. Input tokens are everything that you send, and output tokens are everything that the model writes. Each side has its own price, quoted per million tokens, and output costs more.\n\nOn the Claude 5.5 models, an output token costs 5 times as much as an input token. Why? The model reads your input tokens together, in parallel. It writes output one token at a time, and each one needs a full pass through the model.\n\nEvery response reports its counts:\n\n- `usage.input_tokens` and `usage.output_tokens` on Claude and on OpenAI Responses\n- `prompt_tokens` and `completion_tokens` on Chat Completions, Ollama included\n- cache counts, which you meet below\n\nInput is more than the question of the user. It holds everything that you send, history and documents included.\n\nTwo hidden costs land on the output side:\n\n- Thinking is billed as output, even though you never see it. In one [OpenAI example](https://developers.openai.com/api/docs/guides/reasoning), 1,024 of 1,186 output tokens (about 86%) were hidden reasoning.\n- Tokenizers, the programs that split text into tokens, differ. Claude 4.7 and later produce about 30% more tokens for the same text. So compare models by their token counts on your own prompts, as well as by price.\n\nLocal models cost no money per token. They cost laptop time, and they are usually less capable.\n\nNow that you can count tokens, the next step is to turn the counts into dollars.",
+   "body": "Read `usage` after each call. It holds the two counts that a paid API bills.\n\nThe problem shows on the first invoice after your support bot goes live. The invoice is four times the estimate. The model is the same, and the traffic is the same. The chats are longer.\n\nA chat looks small on the screen. The bill counts tokens. In w03d2, your code sent the full history on each turn, so the count grows faster than the chat.\n\nA paid API has two prices, each for one million tokens:\n\n- Input tokens are all the tokens that you send: the system prompt, the history, the documents and the question.\n- Output tokens are all the tokens that the model writes.\n\nOn the Claude 5.5 models, one output token costs 5 times the price of one input token. The model reads the input tokens together. It writes the output one token at a time.\n\nEach response reports its counts:\n\n- `usage.input_tokens` and `usage.output_tokens` on Claude and on the Responses API of OpenAI.\n- `prompt_tokens` and `completion_tokens` on Chat Completions. Ollama uses these names too.\n\nOn the test Mac, the message \"Pay my bill\" was 15 input tokens. Three tokens were the text. The other 12 were the wrapper that the model puts around a message.\n\nTwo costs hide on the output side:\n\n- Thinking counts as output, and you do not see it. The figure shows a local run: the answer \"40\" was 2 output tokens with thinking off. With thinking on, four runs used 234 to 608 output tokens.\n- Tokenizers differ. [The Claude pricing page](https://platform.claude.com/docs/en/about-claude/pricing) says that the tokenizer of Claude 4.7 and later makes about 30% more tokens for the same text.\n\n[One OpenAI example](https://developers.openai.com/api/docs/guides/reasoning) shows the same effect: 1,024 of its 1,186 output tokens were hidden reasoning.\n\nA local model costs no money for a token. It costs time on your Mac, and the counts are the same kind of counts.\n\nNext action: run the box below, and read the two thinking lines.",
+   "fig": {
+    "id": "think",
+    "title": "With thinking on, an answer of 2 tokens used 234 output tokens",
+    "lead": "The output tokens that the local model reported for the same short answer, with the thinking step off and on.",
+    "caption": "Measured on the test Mac. Three more runs with thinking on used 274, 285 and 608 output tokens. A paid API bills each of them at the output price."
+   },
+   "try": {
+    "title": "Read the counts of a call",
+    "minutes": 3,
+    "steps": [
+     "Make the file `w03/count_tokens.py` with the code of the box, and run it. It uses the local model.",
+     "Compare the counts of the first line and the fourth line. The fourth text is the first text 100 times.",
+     "Compare the two `thinking` lines."
+    ],
+    "expect": "On the test Mac: `15 tokens` for `Pay my bill`, and `32 tokens` for the sentence of 47 characters. Then `18 tokens` for the Hindi text of 14 characters, and `312 tokens` for the text of 1,200 characters. Then `thinking off     2 output tokens  answer: 40` and a `thinking on` line with some hundreds of output tokens and the same answer. Your count for `thinking on` differs in each run.",
+    "code": {
+     "lang": "python",
+     "title": "w03/count_tokens.py",
+     "src": "# w03/count_tokens.py: read the token counts of a call from `usage` (the local model: no key, no cost)\n#   uv run python w03/count_tokens.py\nfrom openai import OpenAI\n\nlocal = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")  # the local server ignores the key\nMODEL = \"qwen3.5:4b\"\nTEXTS = [\"Pay my bill\", \"Please pay my card bill of $120.50 by the 20th.\", \"मेरा बिल भर दो\", \"Pay my bill \" * 100]\n\nprint(\"input tokens of four texts\")\nfor text in TEXTS:\n    reply = local.chat.completions.create(\n        model=MODEL, messages=[{\"role\": \"user\", \"content\": text}], max_tokens=1, reasoning_effort=\"none\")\n    print(f\"  {reply.usage.prompt_tokens:4} tokens  {len(text):5} characters  {text[:47]}\")\n\nprint(\"output tokens of one answer, with the thinking step off and on\")\nQUESTION = [{\"role\": \"user\", \"content\": \"A card bill of 120 dollars is paid in 3 equal parts. \"\n                                         \"How much is one part? Answer with the number only.\"}]\nfor label, extra in ((\"off\", {\"reasoning_effort\": \"none\"}), (\"on\", {})):  # with no reasoning_effort, qwen3.5 thinks\n    reply = local.chat.completions.create(model=MODEL, messages=QUESTION, **extra)\n    answer = reply.choices[0].message.content.strip()\n    print(f\"  thinking {label:3} {reply.usage.completion_tokens:5} output tokens  answer: {answer}\")\n",
+     "run": "uv run python w03/count_tokens.py"
+    }
+   },
    "refs": [
     {
      "title": "Pricing (Claude docs)",
@@ -51,26 +73,32 @@
      "url": "https://developers.openai.com/api/docs/guides/reasoning",
      "kind": "docs"
     }
-   ],
-   "try": {
-    "title": "Count tokens before you pay",
-    "minutes": 3,
-    "steps": [
-     "Save the file below as `w03/count_both.py`, and run it.",
-     "Both counts are free. Ollama runs on your Mac, and the `count_tokens` call of Claude runs no model and is not billed."
-    ],
-    "expect": "Three lines with two counts each. The counts differ, because each model has its own tokenizer, and adds its own wrapper around a message. Compare the Hindi line with the short English one: about the same meaning, more tokens.",
-    "code": {
-     "lang": "python",
-     "title": "w03/count_both.py",
-     "src": "# w03/count_both.py: the same text, counted by two tokenizers (both counts are free)\nimport anthropic\nfrom openai import OpenAI\n\nTEXTS = [\"Pay my bill\", \"Please pay my card bill of $120.50 by the 20th.\", \"मेरा बिल भर दो\"]\nlocal = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nclaude = anthropic.Anthropic()  # count_tokens runs no model and is not billed\n\nfor text in TEXTS:\n    msgs = [{\"role\": \"user\", \"content\": text}]\n    reply = local.chat.completions.create(\n        model=\"qwen3.5:4b\", messages=msgs, max_tokens=1, reasoning_effort=\"none\")\n    q = reply.usage.prompt_tokens\n    c = claude.messages.count_tokens(model=\"claude-haiku-5-5\", messages=msgs).input_tokens\n    print(f\"qwen3.5 {q:3}   claude {c:3}   {text}\")\n",
-     "run": "uv run python w03/count_both.py"
-    }
-   }
+   ]
   },
   {
    "h": "Cost math with October 2026 prices",
-   "body": "These prices come from the pricing pages of the providers ([Claude](https://platform.claude.com/docs/en/about-claude/pricing), [OpenAI](https://developers.openai.com/api/docs/pricing)) in October 2026, in dollars per million tokens. Treat them as example prices, because they change:\n\n- Claude Haiku 5.5: $0.10 input, $0.50 output. For prompts over 100,000 tokens, it rises to $0.50 and $2.50.\n- Claude Sonnet 5.5: $2 input, $10 output.\n- Claude Opus 5.5: $4 input, $20 output.\n- OpenAI `gpt-6-luna`: $0.10 input, $0.50 output.\n- OpenAI `gpt-6.2-sol`: $2 input, $10 output.\n\nThe formula never changes:\n\n1. Multiply the input tokens by the input price.\n2. Multiply the output tokens by the output price.\n3. Add the two, and divide by one million.\n\nTake one support answer with 2,000 input tokens and 500 output tokens:\n\n- On Sonnet 5.5: 2,000 × $2 / 1M = $0.004, plus 500 × $10 / 1M = $0.005. The total is $0.009.\n- On Haiku 5.5: $0.0002 plus $0.00025, which is $0.00045.\n- At one million turns a month, that is about $9,000 against about $450.\n\nModel choice changes this bill about 20 times. So when you send easy requests to a small model, you can save more than with any other single change. Work that can wait gets a further 50% off through batch, as the last section shows.\n\nMoney is one cost. The other cost is the time that a person waits. Next, where that time goes.",
+   "body": "Multiply the two counts by the two prices. That is the full formula.\n\nThese prices are from the pricing pages of [Claude](https://platform.claude.com/docs/en/about-claude/pricing) and [OpenAI](https://developers.openai.com/api/docs/pricing), in dollars for one million tokens. They are example prices, because prices change:\n\n- Claude Haiku 5.5: $0.10 input, $0.50 output.\n- Claude Sonnet 5.5: $2 input, $10 output.\n- Claude Opus 5.5: $4 input, $20 output.\n- OpenAI `gpt-6-luna`: $0.10 input, $0.50 output.\n- OpenAI `gpt-6.2-sol`: $2 input, $10 output.\n\nHaiku 5.5 has a second price. A request with a prompt of more than 100,000 tokens pays $0.50 input and $2.50 output.\n\nThe formula does not change:\n\n1. Multiply the input tokens by the input price.\n2. Multiply the output tokens by the output price.\n3. Add the two results, and divide by one million.\n\nExample: one support answer has 2,000 input tokens and 500 output tokens.\n\n- On Sonnet 5.5: 2,000 × $2 / 1M = $0.004. Then 500 × $10 / 1M = $0.005. The total is $0.009.\n- On Haiku 5.5: $0.0002 plus $0.00025. The total is $0.00045.\n- For one million answers in a month, that is $9,000 or $450.\n\nThe figure shows the three Claude models. The model changes this bill 20 times from Haiku 5.5 to Sonnet 5.5. So the first question for each request is: can a small model do it?\n\nThe price is one cost. The second cost is the time that a person waits.\n\nNext action: run the box below, and put the counts of one of your calls in the second line.",
+   "fig": {
+    "id": "models",
+    "title": "One answer costs 20 times less on Haiku 5.5 than on Sonnet 5.5",
+    "lead": "The price of one answer with 2,000 input tokens and 500 output tokens, on three Claude models.",
+    "caption": "Example prices from the Claude pricing page. The token counts are the same on each line. Only the model changes."
+   },
+   "try": {
+    "title": "Price a call from its counts",
+    "minutes": 3,
+    "steps": [
+     "Make `w03/cost.py` from the Code section, and run it. It is math only, with no model call.",
+     "Run the second line of the box. It prices one call of 18 input tokens and 74 output tokens.",
+     "Change the two counts to the counts of one of your calls, and run the line again."
+    ],
+    "expect": "`claude-haiku-5-5: $0.00045 per turn, about $450 per million turns`, then `$0.00900` and `$9,000` for Sonnet 5.5, and `$0.01800` and `$18,000` for Opus 5.5. Then the chat of 20 turns: `$0.340` with `cached=False` and `$0.104` with `cached=True`. The second line prints `0.000039 dollars`.",
+    "code": {
+     "lang": "bash",
+     "title": "price a call",
+     "src": "uv run python w03/cost.py\nuv run python -c 'from w03.cost import cost; c = cost(\"claude-haiku-5-5\", tokens_in=18, tokens_out=74); print(f\"{c:.6f} dollars\")'\n"
+    }
+   },
    "refs": [
     {
      "title": "Pricing (Claude docs)",
@@ -82,56 +110,65 @@
      "url": "https://developers.openai.com/api/docs/pricing",
      "kind": "docs"
     }
-   ],
-   "try": {
-    "title": "Price a call from its usage",
-    "minutes": 3,
-    "steps": [
-     "Create `w03/cost.py` from The code, and run it. It only does math.",
-     "Price your first call from w03d1: put your own token counts in the second line."
-    ],
-    "expect": "Haiku at `$0.00045 per turn, about $450 per million turns`, Sonnet at `$0.00900` and about `$9,000`. Then the plain and cached 20-turn chats at `$0.340` and `$0.104`. The one-liner prints `0.000039 dollars`, about four thousandths of a cent.",
-    "code": {
-     "lang": "bash",
-     "title": "price a call",
-     "src": "uv run python w03/cost.py\nuv run python -c 'from w03.cost import cost; c = cost(\"claude-haiku-5-5\", tokens_in=18, tokens_out=74); print(f\"{c:.6f} dollars\")'\n"
-    }
-   }
+   ]
   },
   {
    "h": "Where the time goes",
-   "body": "Latency has two parts. First, the provider reads your input and starts to write, which sets the time to first token. Then it writes the output tokens one after another, and that part usually takes most of the time.\n\n[The latency guide of OpenAI](https://developers.openai.com/api/docs/guides/latency-optimization) puts numbers on it. Half the output tokens can cut latency by about half. Half the input gains only 1 to 5%.\n\n**Cut the output first. It drives most of the wait.**\n\nSo the levers work roughly in this order:\n\n1. Ask for shorter output. Ask for a number of sentences instead of a number of words, because models count tokens.\n2. Use a faster model for easy work, such as Haiku 5.5 with `effort: \"low\"`, which asks for less thinking.\n3. Stream, so the user reads while the model writes the rest (w03d3).\n4. Run independent calls in parallel, and make fewer calls overall.\n5. Ask whether the step needs a model at all. A regex or a SQL query is faster.\n\n`max_tokens` is a blunt cap that cuts text in the middle of a word. Use it as a guard against runaway output, and set the length that you want in the prompt.\n\nThis course found no TTFT numbers for each model from either provider. Measure with your own prompts, and log both TTFT and total time.\n\nOutput drives the wait. In a long chat, though, input drives the bill, because the history goes out again on every turn. Next, how to stop paying full price for that repeat.",
+   "body": "Cut the output first. One output token takes much more time than one input token.\n\nThe time of a call has two parts:\n\n- The model reads your input. This sets the time to first token (TTFT): the wait before the first token of the reply.\n- The model writes the output tokens, one after the other.\n\nThe figure shows the two rates on the test Mac, with the local model:\n\n- An answer of 46 output tokens took 0.7 seconds.\n- An answer of 249 output tokens took 3.5 seconds. That is about 14 milliseconds for each output token.\n- A prompt of 3,996 input tokens with 1 output token took 4.6 seconds. That is about 1.2 milliseconds for each input token.\n\nSo one output token took the time of about 12 input tokens. A long prompt still adds a wait before the first token. On the hardware of a provider, the numbers are different. Measure them with your own prompts.\n\n**Cut the output first. Then look at the input.**\n\nThe guides of [Claude](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency) and [OpenAI](https://developers.openai.com/api/docs/guides/latency-optimization) give the same list of controls:\n\n1. Ask for a shorter output. Ask for a number of sentences, not a number of words.\n2. Use a faster model for easy work, such as Haiku 5.5 with low effort.\n3. Stream, so that the user reads while the model writes (w03d3).\n4. Make fewer requests, and run independent calls in parallel.\n5. Ask if the step needs a model. A regex or an SQL query is faster.\n\n`max_tokens` is not a length control. The Claude guide says that the API cuts the response at the limit, possibly in the middle of a word. Use it as a guard, and set the length in the prompt.\n\nThe output controls the wait. In a long chat, the input controls the bill, because the history goes out again on each turn.\n\nNext action: run the box below, and compare the three times.",
+   "fig": {
+    "id": "tokentime",
+    "title": "One output token took the time of 12 input tokens",
+    "lead": "The time that the local model took for one input token and for one output token, on the test Mac.",
+    "caption": "From two calls: 3,996 input tokens in 4.6 seconds, and 249 output tokens in 3.5 seconds. The numbers of a paid API are different, but the output is the slow side there too."
+   },
+   "try": {
+    "title": "Time the input and the output",
+    "minutes": 3,
+    "steps": [
+     "Make the file `w03/length_vs_time.py` with the code of the box, and run it. It uses the local model.",
+     "Divide the seconds of line 2 by its output tokens.",
+     "Divide the seconds of line 3 by its input tokens. Compare the two results."
+    ],
+    "expect": "Three lines. On the test Mac: `short in, 1 sentence out      21 in   46 out   0.7s`, `short in, 200 words out       25 in  249 out   3.5s` and `long in, 1 token out        3996 in    1 out   4.6s`. Your times depend on your Mac. The time for one output token is about ten times the time for one input token.",
+    "code": {
+     "lang": "python",
+     "title": "w03/length_vs_time.py",
+     "src": "# w03/length_vs_time.py: the time of a call, by its tokens in and its tokens out (the local model: no key, no cost)\n#   uv run python w03/length_vs_time.py\nimport time\n\nfrom openai import OpenAI\n\nlocal = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")  # the local server ignores the key\nMODEL = \"qwen3.5:4b\"\nRULE = \"Rule: a payment that you schedule after 8 pm posts on the next business day. \"\n# The time in the first line makes this prompt new, so the server cannot use an earlier copy of it.\nLONG = f\"Request {time.time()}. \" + RULE * 220 + \"Reply with OK.\"\nCASES = [\n    (\"short in, 1 sentence out\", \"Explain a payment hold in one sentence.\", {}),\n    (\"short in, 200 words out\", \"Explain a payment hold in about 200 words.\", {}),\n    (\"long in, 1 token out\", LONG, {\"max_tokens\": 1}),\n]\n\nlocal.chat.completions.create(model=MODEL, reasoning_effort=\"none\", max_tokens=1,\n                              messages=[{\"role\": \"user\", \"content\": \"Hello\"}])  # this call loads the model\nfor label, prompt, limit in CASES:\n    start = time.perf_counter()\n    resp = local.chat.completions.create(\n        model=MODEL, reasoning_effort=\"none\",  # no thinking step, so the time is the time of the answer\n        messages=[{\"role\": \"user\", \"content\": prompt}], **limit)\n    secs = time.perf_counter() - start\n    print(f\"{label:26} {resp.usage.prompt_tokens:5} in {resp.usage.completion_tokens:4} out {secs:5.1f}s\")\n",
+     "run": "uv run python w03/length_vs_time.py"
+    }
+   },
    "refs": [
-    {
-     "title": "Latency optimization (OpenAI API docs)",
-     "url": "https://developers.openai.com/api/docs/guides/latency-optimization",
-     "kind": "docs"
-    },
     {
      "title": "Reducing latency (Claude docs)",
      "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency",
      "kind": "docs"
+    },
+    {
+     "title": "Latency optimization (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/latency-optimization",
+     "kind": "docs"
     }
-   ],
-   "try": {
-    "title": "Short answers are faster",
-    "minutes": 3,
-    "steps": [
-     "Save the file below as `w03/length_vs_time.py`.",
-     "Run it twice, and trust the second run, after the model loads."
-    ],
-    "expect": "The 200-word answer has several times as many output tokens as the one-sentence answer, and it takes about that many times longer. The input was almost the same.",
-    "code": {
-     "lang": "python",
-     "title": "w03/length_vs_time.py",
-     "src": "# w03/length_vs_time.py: output length drives latency (free, local)\nimport time\nfrom openai import OpenAI\n\nlocal = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\nfor length in (\"in one sentence\", \"in about 200 words\"):\n    start = time.perf_counter()\n    resp = local.chat.completions.create(\n        model=\"qwen3.5:4b\", reasoning_effort=\"none\",  # no hidden thinking, so we time the answer only\n        messages=[{\"role\": \"user\", \"content\": f\"Explain a payment hold {length}.\"}])\n    secs = time.perf_counter() - start\n    print(f\"{length:20} {resp.usage.completion_tokens:5} tokens out {secs:6.1f}s\")\n",
-     "run": "uv run python w03/length_vs_time.py"
-    }
-   }
+   ]
   },
   {
    "h": "Prompt caching",
-   "body": "Many calls start with the same long prefix, such as a system prompt that holds a policy document. Before it writes a word, the model does real work on every input token. It computes the numbers that later tokens look back at: the KV cache from w02d5.\n\nPrompt caching lets the provider keep that processed prefix for a few minutes. A repeat call that starts the same way skips that work, so it is cheaper and faster. Only the prompt is cached. The model still writes a fresh answer, and the output costs the same.\n\nOn Claude, you choose what to cache:\n\n- Automatic mode: one top-level `cache_control={\"type\": \"ephemeral\"}`. The cache point moves forward as the conversation grows, which suits chats.\n- Explicit breakpoints: add `\"cache_control\"` to up to 4 blocks, such as the end of a long system block.\n\nThe rules and prices, in plain terms:\n\n- The cache lives 5 minutes, and each read refreshes it. A write costs 1.25 times the input price. A 1-hour cache costs 2 times.\n- A read costs 0.1 times the input price, and only 0.05 times on Opus and Sonnet 5.5.\n- On the 5.5 models, prompts under 512 tokens are not cached, and older models need more. No error tells you.\n- `usage.input_tokens` counts only the uncached part. The total input is that, plus `cache_creation_input_tokens`, plus `cache_read_input_tokens`.\n\nFor example, a 5,000-token policy costs $0.01 to send on Sonnet 5.5. The cache write costs $0.0125, once. Each read after that costs $0.0005.\n\n[OpenAI caches long prompts automatically](https://developers.openai.com/api/docs/guides/prompt-caching), from 1,024 tokens on its newer models. Its usage reports `usage.input_tokens_details.cached_tokens`. Its newest models now charge for cache writes too. Older articles that call OpenAI caching a free 50% discount are out of date.\n\nA cache only helps when it hits. Next, how to shape a prompt so that it does.",
+   "body": "Keep the start of your prompt the same on each call. Then the server can reuse its work.\n\nA model does real work on each input token before it writes. It computes the numbers that later tokens look back at: the KV cache from w02d5. Many calls start with the same long text, such as a policy document. A prompt cache keeps the processed start for some minutes.\n\nOllama does this on your Mac, with no setting. The figure shows five calls with the same policy of about 3,900 tokens:\n\n- Calls 1 and 2 computed the full prompt. Each took 4.5 to 4.9 seconds.\n- Calls 3, 4 and 5 computed about 20 tokens. Each took less than 1 second.\n- In a second run of the script, each of the five calls read from the cache.\n\nThe usage of Ollama reports the cached part as `cache_read_input_tokens`.\n\nA paid API gives the same effect, and a lower price. Only the prompt is in the cache. The model writes a new answer, at the full output price.\n\nOn Claude, you set what to cache:\n\n- Automatic: one `cache_control={\"type\": \"ephemeral\"}` at the top level of the request. The cache point moves forward as the chat grows.\n- Explicit: a `cache_control` mark on a block. You can set 4 marks at most.\n\n[The rules of Claude](https://platform.claude.com/docs/en/build-with-claude/prompt-caching):\n\n- The cache lives 5 minutes, and each read starts the 5 minutes again. A cache of 1 hour is an option.\n- A write costs 1.25 times the input price. A write for 1 hour costs 2 times.\n- A read costs 0.1 times the input price, and 0.05 times on Opus 5.5 and Sonnet 5.5.\n- On the 5.5 models, a prompt below 512 tokens gets no cache, and no error tells you.\n- The total input is `input_tokens` plus `cache_creation_input_tokens` plus `cache_read_input_tokens`.\n\nExample: a policy of 5,000 tokens costs $0.01 to send on Sonnet 5.5. The write costs $0.0125, one time. Each read costs $0.0005.\n\n[OpenAI caches automatically](https://developers.openai.com/api/docs/guides/prompt-caching), from 1,024 tokens on GPT-5.6 and later. Its usage reports `usage.input_tokens_details.cached_tokens`. On those models, a cache write costs 1.25 times the input price too.\n\nNext action: run the box below two times, and read `cache_read` on each line.",
+   "fig": {
+    "id": "calls",
+    "title": "From call 3, the server computed about 20 of 3,930 input tokens",
+    "lead": "Five calls to the local model that start with the same policy text, with a different question each time.",
+    "caption": "Measured on the test Mac with Ollama 0.40.22. In 5 of 6 first runs, calls 1 and 2 computed the full prompt, and call 3 read the cache."
+   },
+   "try": {
+    "title": "Find the cache read",
+    "minutes": 4,
+    "steps": [
+     "Make `w03/cache_demo.py` from the Code section, and run it. It uses the local model.",
+     "Read `not_cached` and `cache_read` on each of the five lines.",
+     "Run it again immediately. Read the same two values."
+    ],
+    "expect": "First run on the test Mac: calls 1 and 2 take about 4.5 seconds, with `not_cached` near 3,930 and `cache_read` below 5. Calls 3 to 5 take less than 1 second, with `not_cached` near 20 and `cache_read=3912`. Second run: each line has `cache_read` near 3,930 and takes about 0.5 seconds. `cache_write` is 0 on each line, because Ollama does not report a write."
+   },
    "refs": [
     {
      "title": "Prompt caching (Claude docs)",
@@ -143,21 +180,32 @@
      "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
      "kind": "docs"
     }
-   ],
-   "try": {
-    "title": "See a cache write, then a read",
-    "minutes": 4,
-    "steps": [
-     "Free first: in the output of `cost.py`, compare the plain and cached 20-turn totals.",
-     "Create `w03/cache_demo.py` from The code, and run it. Its two Haiku calls carry a policy of a few thousand tokens. Together they cost about $0.0006, mostly for the cache write.",
-     "Read the two usage lines."
-    ],
-    "expect": "The first line shows a large `cache_write` and `cache_read=0`. The second shows `cache_write=0`, and the same number as `cache_read`. `uncached` stays small on both, because only the question comes after the breakpoint."
-   }
+   ]
   },
   {
    "h": "Order your prompt for the cache",
-   "body": "A cache matches only an exact prefix, byte for byte. Change one character early in the prompt, and everything after it misses.\n\nClaude builds the prefix in a fixed order: tools first, then the system prompt, then the messages. Tools are functions that the model can ask your code to run (w08d1). So the design rules are simple:\n\n- Put stable content first: tools, the system prompt, long documents.\n- Put changing content last: the history, then the new question.\n- Keep tools and documents in the same order on every call.\n- Never put a timestamp or a request id at the top of the system prompt.\n\n**Stable content first, changing content last. Nothing that changes goes at the top.**\n\nSome changes break the cache without any warning:\n\n- a new output format or schema on Claude (w03d4)\n- edited tools, schemas or reasoning effort on OpenAI models\n- old history that you compact (shorten with a summary) or rewrite\n\nWatch `cache_read_input_tokens` in the usage. If it stays at zero, your prefix changes, or it is too short.\n\nTwo more details matter under load. Parallel requests do not share a cache until the first response starts. And a request with `max_tokens: 0` can warm the cache, which means fill it, before the traffic arrives.\n\nCaching cuts the cost of a repeat. Some work has no person waiting at all. Next, how to pay half for it.",
+   "body": "Put the text that does not change first, and the text that changes last. A cache matches only an exact start of the prompt.\n\nOne changed character near the top makes all the text after it a miss. The figure shows this on the test Mac. With the same first line, a call took about 0.5 seconds. With a time in the first line, each call computed the full prompt and took about 5 seconds.\n\n[Claude builds the prefix](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) in a fixed order: `tools`, then `system`, then `messages`. Tools are functions that the model can ask your code to run (w08d1). So the design rules are short:\n\n- Put stable content first: tools, the system prompt, long documents.\n- Put content that changes last: the history, then the new question.\n- Keep tools and documents in the same order on each call.\n- Do not put a time or a request id at the top of the system prompt.\n\n**Stable content first. Content that changes goes last.**\n\nSome changes break the cache with no warning:\n\n- On Claude, a change of the tool definitions makes the full prefix a miss.\n- On Claude, a change of the thinking settings or of an image makes the messages a miss.\n- On OpenAI, a change of the tools, the output schema or the reasoning effort has this effect.\n- On each provider, old history that your code rewrites or shortens.\n\nMonitor `cache_read_input_tokens` in the usage. If it stays at zero, your prefix changes, or it is too short.\n\nTwo more facts are important under load. The Claude docs say that a cache entry is available only after the first response starts. So parallel requests can each pay for a write. A request with `max_tokens: 0` fills the cache before the traffic comes.\n\nA cache cuts the cost of repeated text. Some work has no person who waits. That work has one more price.\n\nNext action: run the box below, and compare its times with the times of the last box.",
+   "fig": {
+    "id": "first",
+    "title": "A time in the first line made each call compute the full prompt",
+    "lead": "The time of one call to the local model with a prompt of about 3,930 tokens, on the test Mac.",
+    "caption": "With the same first line, the server read the prompt from its cache. With a time in the first line, five of five calls computed 3,936 to 3,956 input tokens."
+   },
+   "try": {
+    "title": "Break the cache on purpose",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w03/cache_demo.py time`. The word `time` puts the clock time in the first line of the prompt.",
+     "Read `not_cached` and the seconds on each of the five lines.",
+     "Run `uv run python w03/cache_demo.py` with no word, and compare."
+    ],
+    "expect": "With `time`, on the test Mac: each of the five lines takes 4.5 to 5.4 seconds. Each has `not_cached` near 3,940 and `cache_read` of 15 or less. With no word, each line reads from the cache again and takes less than 1 second.",
+    "code": {
+     "lang": "bash",
+     "title": "a time in the first line",
+     "src": "uv run python w03/cache_demo.py time\nuv run python w03/cache_demo.py\n"
+    }
+   },
    "refs": [
     {
      "title": "Prompt caching (Claude docs)",
@@ -165,25 +213,31 @@
      "kind": "docs"
     },
     {
-     "title": "Rate limits (Claude docs)",
-     "url": "https://platform.claude.com/docs/en/api/rate-limits",
+     "title": "Prompt caching (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
      "kind": "docs"
     }
-   ],
-   "try": {
-    "title": "Break the cache on purpose",
-    "minutes": 4,
-    "steps": [
-     "In `ask()` in `w03/cache_demo.py`, change the first system text to `f\"Time: {time.time()}. You answer questions about a fake bill-payment app.\"`. Add `import time` at the top.",
-     "Run it. Two cache writes cost about a tenth of a cent together.",
-     "Undo the change."
-    ],
-    "expect": "Both lines now show a `cache_write` of a few thousand, and `cache_read=0`. The first line changed, so it broke the prefix, and the second call paid for a full write again."
-   }
+   ]
   },
   {
    "h": "Batch for work that can wait",
-   "body": "Some work has no person waiting, such as the labels for the dispute notes of the day, made overnight. Both providers offer a batch API for it, and it works like a settlement file:\n\n1. You submit many requests as one job, each with your own `custom_id`.\n2. The provider runs them within 24 hours, at half the normal price.\n3. You collect the results, and match them back by `custom_id`, because they come back in any order.\n\nThe details differ by provider:\n\n- [Claude Message Batches](https://platform.claude.com/docs/en/build-with-claude/batch-processing): up to 100,000 requests or 256 MB per batch, and most finish in under an hour. You pay nothing for requests that errored, were canceled, or expired.\n- [OpenAI Batch](https://developers.openai.com/api/docs/guides/batch): a JSONL file (one JSON request per line) of up to 50,000 requests or 200 MB, with its own pool of rate limits.\n- On Claude, caching stacks with the batch discount. Cache hits in a batch are best effort, from 30% to 98%.\n\nA batch cannot stream. That is fine, because nobody watches it.\n\nWe started with an invoice four times the estimate. Now you can price a call by hand, and cut the wait with shorter output. You can cut repeat input with a cache, and halve offline work with batch.\n\nIn your own code, find the system prompt of your bot, and look at its first line. If anything there changes per call, your cache never hits. Next, in w03d7, we put the whole section together in a chat app for the terminal.",
+   "body": "Send work that can wait as a batch. It costs half the price.\n\nSome work has no person who waits. An example is the set of labels for the dispute notes of the day, made in the night. Claude and OpenAI each have a batch API for it. It works like a settlement file:\n\n1. You submit many requests as one job. Each request has your own `custom_id`.\n2. The provider runs them in 24 hours or less, at 50% of the normal price.\n3. You get the results, and you match each one to its request by `custom_id`.\n\nStep 3 is necessary. The Claude docs say that batch results can come back in any order.\n\nOllama has no batch API. So the lab of this part sends six requests with six workers on your Mac. It shows the same shape. The figure shows one run: the results came back in a different order. That was the case in 3 of 3 runs.\n\nThe details by provider:\n\n- [Claude Message Batches](https://platform.claude.com/docs/en/build-with-claude/batch-processing): 100,000 requests or 256 MB for each batch at most. Most batches end in less than 1 hour.\n- Claude sends no bill for a request that had an error, was canceled, or expired.\n- [OpenAI Batch](https://developers.openai.com/api/docs/guides/batch): a JSONL file with one request on each line. The limit is 50,000 requests or 200 MB.\n- OpenAI batch jobs do not count for your standard rate limits.\n- On Claude, the cache discount and the batch discount stack. Cache hits in a batch are best effort.\n\nA batch cannot stream. That is not a problem, because nobody watches it.\n\nNow the invoice of the first part has an answer. You can price a call from its counts. A shorter output cuts the wait. A cache cuts the repeated input, and a batch cuts the night work to half.\n\nIn your own code, look at the first line of the system prompt of your bot. If a value there changes on each call, your cache does not hit.\n\nNext action: run the box below. Then do the task. After that comes w03d7.",
+   "fig": {
+    "id": "order",
+    "title": "The results came back in a different order",
+    "lead": "Six requests to the local model, by number: the order of the send and the order of the return in one run.",
+    "caption": "Measured on the test Mac with six workers. The order was different from the order of the send in 3 of 3 runs. The `custom_id` connects each result to its request."
+   },
+   "try": {
+    "title": "Match results by custom_id",
+    "minutes": 3,
+    "steps": [
+     "Make `w03/batch_demo.py` from the Code section, and run it. It uses the local model.",
+     "Compare the lines `sent:` and `returned:`.",
+     "Read the six label lines. The script matches each label to its note by `custom_id`."
+    ],
+    "expect": "`sent:     note-1 note-2 note-3 note-4 note-5 note-6`, then a `returned:` line in a different order, such as `note-5 note-2 note-6 note-1 note-4 note-3`. Then six lines such as `note-1: Billing Error          Charged twice for my November bill.` Your order and your labels differ in each run."
+   },
    "refs": [
     {
      "title": "Batch processing (Claude docs)",
@@ -195,52 +249,42 @@
      "url": "https://developers.openai.com/api/docs/guides/batch",
      "kind": "docs"
     }
-   ],
-   "try": {
-    "title": "Send a tiny batch",
-    "minutes": 5,
-    "steps": [
-     "Create `w03/batch_demo.py` from The code. Ollama has no batch API, so this one is paid: three short Haiku requests at half price, at most about $0.0002 together.",
-     "Run `uv run python w03/batch_demo.py` to submit. Copy the batch id that it prints.",
-     "Run it again with the id, such as `uv run python w03/batch_demo.py msgbatch_...`. Repeat every few minutes until the status is `ended`."
-    ],
-    "expect": "First `submitted msgbatch_..., status in_progress`. Later `status: ended` with `succeeded=3`, then one label for each `custom_id`. The results can come back in a different order than you sent them."
-   }
+   ]
   }
  ],
- "analogy": "Prompt caching works like the prep station of a cook. The first dish of the evening is slow, because the cook chops the onions and makes the stock. Every dish after that takes from the prepared bowls. Change the base recipe, and the prep is useless, so the cook starts over. The analogy breaks on time. Prep keeps all evening, and a cache entry expires after minutes unless another call reads it.",
+ "analogy": "A prompt cache works like the prep station of a cook:\n\n- The first dish of the evening is slow. The cook cuts the onions and makes the stock.\n- Each dish after that takes from the prepared bowls.\n- A change of the base recipe makes the prepared bowls useless.\n\nThe analogy fails on time. Prepared food stays good all evening. A cache entry expires after minutes, unless a call reads it.",
  "diagram": "<svg viewBox=\"0 0 520 180\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Stable prompt parts come first and get cached; history and the new question come last\"><text class=\"ts\" x=\"138\" y=\"24\" font-size=\"11\" text-anchor=\"middle\">stable prefix: cache it</text><line class=\"ln\" x1=\"12\" y1=\"36\" x2=\"264\" y2=\"36\"/><text class=\"ts\" x=\"392\" y=\"24\" font-size=\"11\" text-anchor=\"middle\">changes every call</text><line class=\"lnd\" x1=\"276\" y1=\"36\" x2=\"508\" y2=\"36\"/><rect class=\"bxg\" x=\"12\" y=\"50\" width=\"110\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"67\" y=\"79\" font-size=\"13\" text-anchor=\"middle\">System</text><rect class=\"bxg\" x=\"134\" y=\"50\" width=\"130\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"199\" y=\"79\" font-size=\"13\" text-anchor=\"middle\">Policy docs</text><rect class=\"bxt\" x=\"276\" y=\"50\" width=\"100\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"326\" y=\"79\" font-size=\"13\" text-anchor=\"middle\">History</text><rect class=\"bxo\" x=\"388\" y=\"50\" width=\"120\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"448\" y=\"79\" font-size=\"13\" text-anchor=\"middle\">New question</text><text class=\"ts\" x=\"260\" y=\"132\" font-size=\"11\" text-anchor=\"middle\">First call: writes the cache</text><text class=\"ts\" x=\"260\" y=\"156\" font-size=\"11\" text-anchor=\"middle\">Repeat calls: read it, cheaper and faster</text></svg>",
  "diagram_caption": "Stable parts go first, so the cache can match them. The new question goes last.",
  "worked": {
-  "title": "Price a 20-turn support chat, then cache it",
+  "title": "Price a chat of 20 turns, then cache it",
   "steps": [
    {
-    "say": "Price one support chat on Sonnet 5.5. The system prompt is 1,000 tokens, and each turn adds a 300-token question and a 300-token answer. These are the example prices, per million tokens.",
+    "say": "Price one support chat on Sonnet 5.5. The system prompt is 1,000 tokens. Each turn adds a question of 300 tokens and an answer of 300 tokens. These are the example prices, for one million tokens.",
     "code": "input        $2.00\noutput       $10.00\ncache write  $2.50  (5-minute cache)\ncache read   $0.10\n",
     "lang": "text"
    },
    {
-    "say": "Every turn sends everything before it again. Turn k sends 1,000 + 600 × (k - 1) + 300 input tokens. Watch the input grow.",
+    "say": "Each turn sends all the earlier turns again. Turn k sends 1,000 + 600 × (k - 1) + 300 input tokens. The input grows on each turn.",
     "code": "turn 1:   1,000 + 0      + 300 =  1,300 input tokens\nturn 2:   1,000 + 600    + 300 =  1,900\nturn 3:   1,000 + 1,200  + 300 =  2,500\nturn 20:  1,000 + 11,400 + 300 = 12,700\n",
     "lang": "text"
    },
    {
-    "say": "Add up all 20 turns. Input is most of the bill, even though each output token costs 5 times more. That is the price of the history that goes out again on every turn.",
-    "code": "input  = 20 x 1,300 + 600 x (0 + 1 + ... + 19)\n       = 26,000 + 114,000 = 140,000 tokens  -> $0.28\noutput = 20 x 300 = 6,000 tokens             -> $0.06\ntotal  = about $0.34 per chat\n",
+    "say": "Add the 20 turns. The input is most of the bill, although one output token costs 5 times more. That is the price of the history that goes out again on each turn.",
+    "code": "input  = 20 x 1,300 + 600 x (0 + 1 + ... + 19)\n       = 26,000 + 114,000 = 140,000 tokens  -> $0.28\noutput = 20 x 300 = 6,000 tokens             -> $0.06\ntotal  = $0.34 for one chat\n",
     "lang": "text"
    },
    {
-    "say": "Turn on automatic caching. Each turn now reads what the turn before it stored, and writes only the new 600 tokens. Turn 1 writes its whole 1,300-token prompt.",
-    "code": "writes = 1,300 + 19 x 600 = 12,700 tokens x $2.50/1M = $0.032\nreads  = 140,000 - 12,700 = 127,300 tokens x $0.10/1M = $0.013\ninput  = about $0.045, down from $0.28 (about 84% less)\n",
+    "say": "Set automatic caching. Now each turn reads the tokens that the turn before it stored, and writes only the new 600 tokens. Turn 1 writes its full prompt of 1,300 tokens.",
+    "code": "writes = 1,300 + 19 x 600 = 12,700 tokens x $2.50/1M = $0.032\nreads  = 140,000 - 12,700 = 127,300 tokens x $0.10/1M = $0.013\ninput  = $0.045, down from $0.28 (84% less)\ntotal  = $0.104 for one chat\n",
     "lang": "text"
    },
    {
-    "say": "Check the conditions before you promise that saving to anyone. If one fails, the cache misses, and that turn pays full price.",
-    "code": "prefix identical every turn?   yes, nothing dynamic at the top\nprompt over 512 tokens?        yes, from turn 1\nnext turn within 5 minutes?    usually; a 10-minute pause pays the write again\n",
+    "say": "Check the conditions before you promise that saving. If one condition fails, the cache misses, and that turn pays the full price.",
+    "code": "same prefix on each turn?      yes, no value that changes at the top\nprompt above 512 tokens?       yes, from turn 1\nnext turn in 5 minutes?        usually; after a longer stop, the turn pays the write again\n",
     "lang": "text"
    },
    {
-    "say": "Scale it up. At 10,000 chats a day, the plain version costs about $3,400 a day. With caching, it is about $1,050: about $450 of input and $600 of output. Output is now the biggest part, so shorter answers are the next lever. Run `cost.py` to check these numbers."
+    "say": "Multiply by the traffic. For 10,000 chats each day, the chat with no cache costs $3,400 each day. With the cache, it costs about $1,045: $445 for the input and $600 for the output. Now the output is the largest part, so a shorter answer is the next control. Run `cost.py` to check these numbers."
    }
   ]
  },
@@ -248,57 +292,56 @@
   {
    "lang": "python",
    "title": "w03/cost.py",
-   "src": "# w03/cost.py: turn token counts into dollars\n# EXAMPLE prices in dollars per million tokens (Claude pricing page, October 2026).\n# \"write\" is a 5-minute cache write, \"read\" is a cache read. Check the page for current prices.\nPRICES = {\n    \"claude-haiku-5-5\": {\"in\": 0.10, \"out\": 0.50, \"write\": 0.125, \"read\": 0.01},\n    \"claude-sonnet-5-5\": {\"in\": 2.00, \"out\": 10.00, \"write\": 2.50, \"read\": 0.10},\n}\n\n\ndef cost(model, tokens_in=0, tokens_out=0, cache_write=0, cache_read=0):\n    \"\"\"Dollars for one call. tokens_in counts only the input that was not cached.\"\"\"\n    p = PRICES[model]\n    return (tokens_in * p[\"in\"] + tokens_out * p[\"out\"]\n            + cache_write * p[\"write\"] + cache_read * p[\"read\"]) / 1_000_000\n\n\ndef chat_cost(model, turns=20, system=1_000, user=300, reply=300, cached=False):\n    \"\"\"Total cost of one chat, where every turn resends the whole history.\"\"\"\n    total, last_prompt = 0.0, 0\n    for k in range(1, turns + 1):\n        prompt = system + (user + reply) * (k - 1) + user  # the history grows every turn\n        if cached:  # automatic caching: read what the last turn stored, write only the new part\n            total += cost(model, cache_read=last_prompt, cache_write=prompt - last_prompt, tokens_out=reply)\n        else:\n            total += cost(model, tokens_in=prompt, tokens_out=reply)\n        last_prompt = prompt\n    return total\n\n\nif __name__ == \"__main__\":\n    for model in PRICES:\n        one = cost(model, tokens_in=2_000, tokens_out=500)\n        print(f\"{model}: ${one:.5f} per turn, about ${one * 1_000_000:,.0f} per million turns\")\n    for cached in (False, True):\n        print(f\"20-turn chat on Sonnet 5.5, cached={cached}: ${chat_cost('claude-sonnet-5-5', cached=cached):.3f}\")\n",
+   "src": "# w03/cost.py: turn token counts into dollars (math only: no model, no key)\n#   uv run python w03/cost.py\n# EXAMPLE prices in dollars per million tokens (Claude pricing page, October 2026).\n# \"write\" is a 5-minute cache write, \"read\" is a cache read. Read the page for the prices of today.\nPRICES = {\n    \"claude-haiku-5-5\": {\"in\": 0.10, \"out\": 0.50, \"write\": 0.125, \"read\": 0.01},  # for prompts up to 100,000 tokens\n    \"claude-sonnet-5-5\": {\"in\": 2.00, \"out\": 10.00, \"write\": 2.50, \"read\": 0.10},\n    \"claude-opus-5-5\": {\"in\": 4.00, \"out\": 20.00, \"write\": 5.00, \"read\": 0.20},\n}\n\n\ndef cost(model, tokens_in=0, tokens_out=0, cache_write=0, cache_read=0, batch=False):\n    \"\"\"Dollars for one call. tokens_in counts only the input that was not cached. A batch call costs half.\"\"\"\n    p = PRICES[model]\n    dollars = (tokens_in * p[\"in\"] + tokens_out * p[\"out\"]\n               + cache_write * p[\"write\"] + cache_read * p[\"read\"]) / 1_000_000\n    return dollars / 2 if batch else dollars\n\n\ndef chat_cost(model, turns=20, system=1_000, user=300, reply=300, cached=False):\n    \"\"\"Total cost of one chat, where every turn resends the whole history.\"\"\"\n    total, last_prompt = 0.0, 0\n    for k in range(1, turns + 1):\n        prompt = system + (user + reply) * (k - 1) + user  # the history grows every turn\n        if cached:  # automatic caching: read what the last turn stored, write only the new part\n            total += cost(model, cache_read=last_prompt, cache_write=prompt - last_prompt, tokens_out=reply)\n        else:\n            total += cost(model, tokens_in=prompt, tokens_out=reply)\n        last_prompt = prompt\n    return total\n\n\nif __name__ == \"__main__\":\n    for model in PRICES:\n        one = cost(model, tokens_in=2_000, tokens_out=500)\n        print(f\"{model}: ${one:.5f} per turn, about ${one * 1_000_000:,.0f} per million turns\")\n    for cached in (False, True):\n        print(f\"20-turn chat on Sonnet 5.5, cached={cached}: ${chat_cost('claude-sonnet-5-5', cached=cached):.3f}\")\n",
    "run": "uv run python w03/cost.py"
   },
   {
    "lang": "python",
    "title": "w03/cache_demo.py",
-   "src": "# w03/cache_demo.py: call Claude twice with the same long system prompt and compare usage\nimport anthropic\n\nMODEL = \"claude-haiku-5-5\"\n# A long, stable block. Real apps put policy docs or tool lists here.\n# (Repeated lines, only to pass the 512-token minimum for caching.)\nPOLICY = \"\\n\".join(\n    f\"Rule {i}: payments scheduled after 8 pm post on the next business day.\" for i in range(1, 201)\n)\n\nclient = anthropic.Anthropic()\n\n\ndef ask(question):\n    resp = client.messages.create(\n        model=MODEL,\n        max_tokens=1024,\n        system=[\n            {\"type\": \"text\", \"text\": \"You answer questions about a fake bill-payment app.\"},\n            {\"type\": \"text\", \"text\": POLICY, \"cache_control\": {\"type\": \"ephemeral\"}},  # cache up to here\n        ],\n        messages=[{\"role\": \"user\", \"content\": question}],  # changing part goes after the breakpoint\n    )\n    u = resp.usage\n    write, read = u.cache_creation_input_tokens or 0, u.cache_read_input_tokens or 0\n    print(f\"total input={u.input_tokens + write + read}: cache_write={write} \"\n          f\"cache_read={read} uncached={u.input_tokens} | out={u.output_tokens}\")\n\n\nask(\"When does a payment scheduled at 9 pm post?\")\nask(\"Can I schedule a payment at 10 pm on a Friday?\")  # same prefix: expect a cache read\n",
+   "src": "# w03/cache_demo.py: five calls that start with the same long text; read the cache counts in `usage`\n#   uv run python w03/cache_demo.py                       # the local model: no key, no cost\n#   uv run python w03/cache_demo.py time                  # a time in the first line of the prompt\n#   LLM_PROVIDER=claude uv run python w03/cache_demo.py   # the paid API: your choice\nimport sys\nimport time\n\nimport llm\n\n# A long block that does not change. A real app puts a policy document or a list of tools here.\nPOLICY = \"\\n\".join(\n    f\"Rule {i}: payments scheduled after 8 pm post on the next business day.\" for i in range(1, 201)\n)\nQUESTIONS = [\n    \"When does a payment scheduled at 9 pm post?\",\n    \"Can I schedule a payment at 10 pm on a Friday?\",\n    \"Does a payment at 7 pm post the same day?\",\n    \"What does rule 12 say?\",\n    \"Is 8 pm the limit for the same day?\",\n]\nclient = llm.claude_client()  # the Claude SDK, on the local model or on the paid API\n\n\ndef ask(question):\n    top = \"You answer questions about a bill-payment app. Reply in one sentence.\"\n    if \"time\" in sys.argv:\n        top = f\"Time: {time.time()}. \" + top  # the first line is different on each call\n    start = time.perf_counter()\n    resp = client.messages.create(\n        model=llm.claude_model(),\n        max_tokens=200,\n        system=[\n            {\"type\": \"text\", \"text\": top},\n            # The Claude API caches the prompt up to this mark. Ollama ignores the mark and keeps its own cache.\n            {\"type\": \"text\", \"text\": POLICY, \"cache_control\": {\"type\": \"ephemeral\"}},\n        ],\n        messages=[{\"role\": \"user\", \"content\": question}],  # the part that changes goes last\n        **llm.claude_extras(),  # on the local model: no thinking step\n    )\n    u = resp.usage\n    return time.perf_counter() - start, u.input_tokens, u.cache_creation_input_tokens or 0, u.cache_read_input_tokens or 0\n\n\nfor n, question in enumerate(QUESTIONS, 1):\n    secs, new, write, read = ask(question)\n    print(f\"call {n}: {secs:4.1f}s  input={new + write + read}  not_cached={new}  cache_write={write}  cache_read={read}\")\n",
    "run": "uv run python w03/cache_demo.py"
   },
   {
    "lang": "python",
    "title": "w03/batch_demo.py",
-   "src": "# w03/batch_demo.py: three fake dispute notes as one batch, at half price\n#   submit:  uv run python w03/batch_demo.py\n#   check:   uv run python w03/batch_demo.py <batch_id>\nimport sys\nimport anthropic\n\nNOTES = {\n    \"note-1\": \"Charged twice for my November bill.\",\n    \"note-2\": \"Autopay took the wrong amount.\",\n    \"note-3\": \"A payment I did not make shows on my card.\",\n}\nclient = anthropic.Anthropic()\n\nif len(sys.argv) == 1:\n    batch = client.messages.batches.create(requests=[\n        {\"custom_id\": cid, \"params\": {\"model\": \"claude-haiku-5-5\", \"max_tokens\": 300, \"messages\": [\n            {\"role\": \"user\", \"content\": f\"Label this fake dispute note in one or two words: {note}\"}]}}\n        for cid, note in NOTES.items()\n    ])\n    print(f\"submitted {batch.id}, status {batch.processing_status}\")\nelse:\n    batch = client.messages.batches.retrieve(sys.argv[1])\n    print(\"status:\", batch.processing_status, batch.request_counts)\n    if batch.processing_status == \"ended\":\n        for r in client.messages.batches.results(batch.id):  # any order, so match by custom_id\n            if r.result.type == \"succeeded\":\n                text = \"\".join(b.text for b in r.result.message.content if b.type == \"text\")\n            else:\n                text = r.result.type  # errored, canceled or expired: not billed\n            print(f\"{r.custom_id}: {text}\")\n",
+   "src": "# w03/batch_demo.py: six dispute notes (test data) as one batch of requests, each with its own custom_id\n#   uv run python w03/batch_demo.py                                  # the local model: no key, no cost\n#   LLM_PROVIDER=claude uv run python w03/batch_demo.py              # the paid API: submit a real batch\n#   LLM_PROVIDER=claude uv run python w03/batch_demo.py <batch_id>   # the paid API: read its results\n# Ollama has no batch API. So the local run sends the same requests with 6 workers, to show the shape of a batch.\nimport sys\nfrom concurrent.futures import ThreadPoolExecutor, as_completed\n\nimport llm\n\nNOTES = {\n    \"note-1\": \"Charged twice for my November bill.\",\n    \"note-2\": \"Autopay took the wrong amount.\",\n    \"note-3\": \"A payment I did not make shows on my card.\",\n    \"note-4\": \"The late fee is wrong.\",\n    \"note-5\": \"My refund did not arrive.\",\n    \"note-6\": \"The due date changed without a message.\",\n}\nclient = llm.claude_client()  # the Claude SDK, on the local model or on the paid API\nREQUESTS = [\n    {\"custom_id\": cid, \"params\": {\"model\": llm.claude_model(), \"max_tokens\": 300, \"messages\": [\n        {\"role\": \"user\", \"content\": f\"Label this customer note in one or two words: {note}\"}]}}\n    for cid, note in NOTES.items()\n]\n\n\ndef text_of(message):\n    return \"\".join(b.text for b in message.content if b.type == \"text\").strip()\n\n\nif llm.PROVIDER != \"claude\":\n    def run(request):\n        return request[\"custom_id\"], text_of(client.messages.create(**request[\"params\"], **llm.claude_extras()))\n\n    with ThreadPoolExecutor(max_workers=6) as pool:\n        results = [done.result() for done in as_completed([pool.submit(run, r) for r in REQUESTS])]\n    print(\"sent:    \", \" \".join(r[\"custom_id\"] for r in REQUESTS))\n    print(\"returned:\", \" \".join(cid for cid, _ in results))\n    labels = dict(results)  # match each result to its request by custom_id, not by its position\n    for cid, note in NOTES.items():\n        print(f\"{cid}: {labels[cid]:22} {note}\")\nelif len(sys.argv) == 1:\n    batch = client.messages.batches.create(requests=REQUESTS)\n    print(f\"submitted {batch.id}, status {batch.processing_status}\")\nelse:\n    batch = client.messages.batches.retrieve(sys.argv[1])\n    print(\"status:\", batch.processing_status, batch.request_counts)\n    if batch.processing_status == \"ended\":\n        for r in client.messages.batches.results(batch.id):  # any order, so match by custom_id\n            # errored, canceled or expired: the provider sends no bill for the request\n            print(f\"{r.custom_id}: {text_of(r.result.message) if r.result.type == 'succeeded' else r.result.type}\")\n",
    "run": "uv run python w03/batch_demo.py"
   }
  ],
- "kotlin": "In LangChain4j, every chat response carries a `TokenUsage` with input and output counts, so the same cost function is a few lines of Kotlin.\n\n```kotlin\nconst val PRICE_IN = 0.10   // example dollars per million input tokens\nconst val PRICE_OUT = 0.50  // example dollars per million output tokens\n\nfun costOf(usage: TokenUsage): Double =\n    (usage.inputTokenCount() * PRICE_IN + usage.outputTokenCount() * PRICE_OUT) / 1_000_000\n\nval response = model.chat(UserMessage.from(\"When does a 9 pm payment post?\"))\nprintln(\"cost: %.6f dollars\".format(costOf(response.tokenUsage())))\n```\n\nThe LangChain4j Anthropic model builder also has caching options:\n\n- `cacheSystemMessages` and `cacheTools`\n- `cacheAutomatically`\n- `cacheTtl`, set to \"5m\" or \"1h\"\n\nIts usage then reports the counts for cache creation and cache reads. Check the current LangChain4j docs for the exact names.",
- "mistake": "The usual mistake: you put something that changes on every call at the top of the system prompt. A clock time or a request id is enough. The prefix never matches, so you pay full price, and you believe that caching is on. Keep changing data at the end, and check that `cache_read_input_tokens` rises above zero.",
- "tie_in": "A cached stable prefix is like the shared pool of Oracle, where the database reuses a parsed statement. If the SQL text is identical byte for byte, the database skips the hard parse. Bind variables keep the SQL text stable, the same way a changing question at the end keeps your prompt prefix stable.",
+ "kotlin": "In LangChain4j, the metadata of each chat response contains a `TokenUsage` with the input count and the output count. The cost function is the same math in Kotlin.\n\n```kotlin\nconst val PRICE_IN = 0.10   // example dollars for one million input tokens\nconst val PRICE_OUT = 0.50  // example dollars for one million output tokens\n\nfun costOf(tokensIn: Int, tokensOut: Int): Double =\n    (tokensIn * PRICE_IN + tokensOut * PRICE_OUT) / 1_000_000\n\nprintln(\"cost: %.6f dollars\".format(costOf(tokensIn = 2_000, tokensOut = 500)))\n```\n\nThe builder of the LangChain4j Anthropic model has four caching options:\n\n- `cacheSystemMessages` marks the last system message.\n- `cacheTools` marks the last tool.\n- `cacheAutomatically` lets Anthropic set the cache point on the last block of each request.\n- `cacheTtl` is \"5m\" by default, and \"1h\" is the second value.\n\nThe model then returns an `AnthropicTokenUsage`, which has `cacheCreationInputTokens` and `cacheReadInputTokens`. Read the LangChain4j docs for the exact method names.",
+ "mistake": "The usual mistake: a value that changes on each call is at the top of the system prompt. A clock time or a request id is sufficient. Two things go wrong:\n\n- The prefix does not match, so each call pays the full price, or the price of a new write.\n- The setting is on, so the team thinks that the cache works.\n\nKeep the data that changes at the end. Make sure that `cache_read_input_tokens` is above zero.",
+ "tie_in": "A cached prefix is like the shared pool of Oracle, where the database reuses a parsed statement. If the SQL text is the same, the database skips the hard parse. Bind variables keep the SQL text stable. A question at the end of the prompt keeps the prefix stable in the same way.",
  "task": {
   "title": "Price your calls, then make the cache hit and miss",
   "steps": [
-   "Run `uv run python w03/cost.py`, and check its numbers against the worked example.",
-   "Call `chat_cost` for Haiku 5.5, and compare the plain and cached totals with the ones for Sonnet.",
-   "Run `uv run python w03/cache_demo.py`, and confirm that the second call shows a cache read.",
-   "Wait six minutes, run it again, and watch the cache write happen again.",
-   "Put a timestamp at the start of the first system block, and confirm that the cache stops hitting.",
-   "Cut `POLICY` to 20 lines. Check its size with `count_tokens`, and confirm that nothing is cached and no error appears.",
-   "Estimate the monthly cost of a bot that you plan. Use the calls per day, the input and output tokens, and the share of input that you expect to cache."
+   "Run `uv run python w03/cost.py`. Compare its numbers with the worked example.",
+   "Call `chat_cost` for `claude-haiku-5-5`, with `cached=False` and with `cached=True`. Compare the two totals with the totals for Sonnet 5.5.",
+   "Run `uv run python w03/cache_demo.py` two times. Then run it with `time` at the end. Write down `cache_read` of call 5 in each run.",
+   "In `cache_demo.py`, move the question into the first system block, before the policy. Run it, and read `cache_read`.",
+   "Estimate the cost of one month for a bot that you plan, with `cost()`. Then commit: `git add -A && git commit -m \"w03d6\"`."
   ],
   "hints": [
-   "If `cache_read_input_tokens` stays at 0, print the first 80 characters of the system prompt on each call, and compare them.",
-   "`client.messages.count_tokens(model=..., system=..., messages=...)` returns `.input_tokens` without a run of the model."
+   "For step 2: `uv run python -c 'from w03.cost import chat_cost; print(chat_cost(\"claude-haiku-5-5\", cached=True))'`.",
+   "For step 5, you need four numbers. They are the calls for each day, the input tokens, the output tokens, and the part that the cache reads.",
+   "Your choice, with your own key: `LLM_PROVIDER=claude uv run python w03/cache_demo.py` shows a real `cache_write` and then real cache reads on the Claude API."
   ],
-  "done_when": "You can explain, from the printed usage numbers, why the second call was cheaper than the first. You also saw two ways to make the cache miss."
+  "done_when": "You can explain, from the printed usage numbers, why a call with a cache read was faster. You also saw two changes that make the cache miss: a time at the top, and a question at the top."
  },
  "explain_back": {
-  "prompt": "Explain to a teammate, in 3 or 4 sentences, why a long chat costs more than its last message suggests, and how prompt caching helps. Mention cache writes and reads, and one thing that breaks the cache.",
-  "answer": "Every turn sends the whole history again as input, so the input bill grows faster than the chat does. Prompt caching lets the provider keep the processed start of the prompt for a few minutes. The first call writes the cache at a little over the input price, and later calls read it at a small fraction of that price. It works only if the prefix is identical, so a timestamp at the top of the system prompt breaks it on every call."
+  "prompt": "Explain to a teammate, in 3 to 4 sentences, why a long chat costs more than its last message shows. Say how a prompt cache helps. Name the cache write, the cache read, and one change that breaks the cache.",
+  "answer": "Each turn sends the full history again as input, so the input bill grows faster than the chat. A prompt cache lets the provider keep the processed start of the prompt for some minutes. The first call writes the cache at 1.25 times the input price, and later calls read it at a tenth of the input price or less. The start must be the same on each call, so a time at the top of the system prompt breaks the cache."
  },
  "recap": [
-  "Cost is input tokens times the input price, plus output tokens times the output price, per million.",
-  "Output costs more per token, but the history that goes out again often makes input the bigger bill.",
-  "Output length drives latency. Shorter answers and smaller models cut both cost and time.",
-  "Caching reuses an identical prompt prefix. Writes cost a bit more, and reads cost a small fraction.",
-  "Stable content first, changing content last, and nothing that changes at the top.",
-  "Batch halves the price for work that can wait up to 24 hours."
+  "The cost is the input tokens times the input price, plus the output tokens times the output price, divided by one million.",
+  "One output token costs more, but the history that goes out again often makes the input the larger bill.",
+  "The output controls the wait. On the test Mac, one output token took the time of 12 input tokens.",
+  "A cache reuses the same start of a prompt. A write costs a little more than input, and a read costs a small part.",
+  "Stable content first, content that changes last, and no value that changes at the top.",
+  "A batch costs half the price for work that can wait 24 hours. Match its results by `custom_id`."
  ],
  "check": [
   {
-   "q": "Haiku 5.5 costs $0.10 input and $0.50 output per million tokens. What do 1,000 calls of 4,000 input and 400 output tokens cost?",
+   "q": "Haiku 5.5 costs $0.10 for input and $0.50 for output, for one million tokens. What do 1,000 calls of 4,000 input tokens and 400 output tokens cost?",
    "options": [
     "$0.06",
     "$0.24",
@@ -306,51 +349,55 @@
     "$6.00"
    ],
    "answer": 2,
-   "why": "Each call is $0.0004 of input plus $0.0002 of output, so 1,000 calls cost $0.60."
+   "why": "Each call is $0.0004 of input plus $0.0002 of output. So 1,000 calls cost $0.60."
   },
   {
-   "q": "You cache a 6,000-token system prompt, but `cache_read_input_tokens` is always 0. The prompt starts with \"Current time: 14:03:22\". Why?",
+   "q": "You cache a system prompt of 6,000 tokens, but `cache_read_input_tokens` is always 0. The prompt starts with \"Current time: 14:03:22\". Why?",
    "options": [
-    "The prompt is below the minimum length that prompt caching will accept",
-    "Caching works only when the call streams its reply",
-    "Caching needs the batch API, and these are normal calls",
-    "The first line changes on every call, so the prefix never matches"
+    "The prompt is below the minimum length for a cache",
+    "The cache works only when the call streams its reply",
+    "The cache needs the batch API, and these are normal calls",
+    "The first line changes on each call"
    ],
    "answer": 3,
-   "why": "A cache hit needs an identical prefix, and a first line that changes breaks it every time."
+   "why": "A cache read needs the same start of the prompt. A first line that changes makes all the text after it a miss."
   },
   {
-   "q": "A nightly job labels 50,000 dispute notes with the same instructions. Nobody waits for it. What is the cheapest sensible setup?",
+   "q": "A night job labels 50,000 dispute notes with the same instructions. Nobody waits for the result. Which setup costs the least?",
    "options": [
-    "The batch API, with the shared instructions cached",
-    "A stream for each call, so the job finishes sooner",
+    "The batch API, with a cache for the instructions",
+    "A stream for each call, so that the job ends earlier",
     "The largest model, so that no note needs a second pass",
-    "All notes in parallel calls, as fast as the limits allow"
+    "All the notes in parallel calls, as fast as the limits permit"
    ],
    "answer": 0,
-   "why": "Batch halves the price for work that can wait, and a cache for the shared prefix stacks on top."
+   "why": "A batch costs half the price for work that can wait. On Claude, the cache discount for the shared instructions stacks with it."
   }
  ],
  "deeper": {
   "minutes": 15,
-  "body": "Caching also changes your rate limits, and this is easy to miss. On Claude, cache reads do not count toward the limit on input tokens per minute. [The Anthropic example](https://platform.claude.com/docs/en/api/rate-limits): with a 2,000,000 ITPM limit and an 80% cache hit rate, you can process about 10,000,000 input tokens per minute. So caching raises your ceiling on throughput, as well as cutting your bill.\n\nCaching under load has two quirks:\n\n- Parallel requests do not share a cache until the first response starts. If you fan out 50 calls at once, all 50 can pay for the write. Send one request with `max_tokens: 0` first to warm the cache, then fan out. (`max_tokens: 0` is not allowed inside a batch.)\n- On OpenAI, [`prompt_cache_key`](https://developers.openai.com/api/docs/guides/prompt-caching) helps route related requests to the same cache, at about 15 requests per minute for each key. A 12-hour cache is available through `prompt_cache_options.ttl`, with writes at 2.5 times the input price.\n\nSpeed costs extra too. Opus 5.5 has a fast mode at $8 input and $40 output per million tokens, twice its normal price.\n\nInterview angle: \"Costs tripled last month. What do you check?\" A strong answer works through likely causes before it proposes fixes:\n\n- Token usage by feature, to find which feature grew.\n- History growth, because chat cost grows faster than the number of turns.\n- The cache hit rate in the usage fields, and anything that changed the cached prefix.\n- Thinking or reasoning tokens, which are billed as output and hidden.\n- A model upgrade with a new tokenizer, which can mean about 30% more tokens.\n- Retry storms, where one outage turned into many billed calls (w03d5).\n\nThen the fixes:\n\n- route easy requests to a smaller model\n- move offline work to batch\n- reorder prompts so the cache hits\n- cap history with trims or summaries\n- ask for shorter answers\n\nA second common question: \"Estimate the monthly cost of feature X.\" The interviewer wants to hear the token math out loud:\n\n- requests per month\n- input and output tokens per request\n- the price per token for each side, with output about 5 times input on the Claude 5.5 models\n- the cache share and its multipliers\n- the batch discount for anything offline\n\nSay the assumptions first, then the arithmetic, then the biggest lever."
+  "body": "A cache also changes your rate limits. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) say that cache hits are not deducted against your rate limit. So a cache increases your throughput, and it cuts your bill.\n\nA cache under load has two special cases:\n\n- Parallel requests do not share a cache until the first response starts. If you start 50 calls at the same moment, the 50 calls can each pay for a write. Send one request with `max_tokens: 0` first, and then start the others. A batch does not permit `max_tokens: 0`.\n- On OpenAI, [`prompt_cache_key`](https://developers.openai.com/api/docs/guides/prompt-caching) helps to send related requests to the same cache. The docs name about 15 requests for each minute for one key.\n\nThe lifetime has a price too. On GPT-5.6 and later, the cache lives 30 minutes by default. A lifetime of 12 hours is an option through `prompt_cache_options.ttl`, and its write costs 2.5 times the input price.\n\nSpeed can cost more. Opus 5.5 has a fast mode at $8 input and $40 output for one million tokens. That is two times its normal price.\n\nThe local cache has a lifetime too. [The Ollama docs](https://docs.ollama.com/faq) say that a model stays in memory for 5 minutes by default, and `keep_alive` changes that. On the test Mac, the model was not in memory after 340 seconds with no call. The next call computed the full prompt again, and took 7.3 seconds.\n\nInterview question: \"The costs were three times higher last month. What do you check?\" A strong answer goes through the possible causes first:\n\n- The token usage by feature, to find the feature that grew.\n- The growth of the history, because the cost of a chat grows faster than its number of turns.\n- The cache read counts in the usage, and each change to the cached prefix.\n- Thinking tokens, which are output tokens that you do not see.\n- A new model with a new tokenizer, which can make about 30% more tokens.\n\nAdd retry storms if there is time: one outage can become many calls with a bill (w03d5).\n\nThen give the corrections:\n\n- Send easy requests to a small model.\n- Move work that can wait to a batch.\n- Order the prompts so that the cache hits.\n- Limit the history with a cut or a summary.\n- Ask for shorter answers.\n\nA second usual question: \"Estimate the cost of feature X for one month.\" Say the token math aloud:\n\n- The requests for each month.\n- The input tokens and the output tokens for each request.\n- The two prices.\n- The part of the input that the cache reads, and its price.\n- The batch discount for work that can wait.\n\nSay the assumptions first, then the math, then the largest control."
  },
  "sources": [
   {
-   "title": "Pricing (Anthropic)",
+   "title": "Pricing (Claude docs)",
    "url": "https://platform.claude.com/docs/en/about-claude/pricing"
   },
   {
-   "title": "Prompt caching (Anthropic)",
+   "title": "Prompt caching (Claude docs)",
    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
   },
   {
-   "title": "Prompt caching (OpenAI)",
+   "title": "Prompt caching (OpenAI API docs)",
    "url": "https://developers.openai.com/api/docs/guides/prompt-caching"
   },
   {
-   "title": "Batch processing (Anthropic)",
+   "title": "Batch processing (Claude docs)",
    "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+  },
+  {
+   "title": "Anthropic compatibility (Ollama docs)",
+   "url": "https://docs.ollama.com/api/anthropic-compatibility"
   }
  ],
  "before": [
