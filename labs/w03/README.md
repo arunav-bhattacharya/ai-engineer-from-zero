@@ -9,14 +9,14 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Lesson w03d1 cre
 | w03d3 Streaming | `w03/stream_ollama.py`, `w03/stream_claude.py`, `w03/stream_openai.py`, `w03/fake_overload.py`; tries: `ttft_compare.py`, `test_stream.py` | `uv run python w03/stream_ollama.py` |
 | w03d4 Structured JSON output | `w03/payment_schema.py`, `w03/extract_local.py`, `w03/extract_claude.py`, `w03/extract_openai.py`; tries: `json_by_hand.py`, `ollama_format.py`, `schema_check.py`, `business_rules.py` (test: `tests/test_business_rules.py`) | `uv run python w03/extract_openai.py` |
 | w03d5 Errors, retries, rate limits | `w03/retry.py` (test: `tests/test_retry_loop.py`), `w03/fake_errors.py`; tries: `error_zoo.py`, `sdk_retries.py`, `token_bucket.py`, `two_tries.py`, `stacked_retries.py` | `uv run python w03/retry.py flaky` |
-| w03d6 Cost, latency, caching | `w03/cost.py`, `w03/cache_demo.py` (Claude), `w03/batch_demo.py` (Claude); tries: `count_both.py`, `length_vs_time.py` | `uv run python w03/cost.py` |
+| w03d6 Cost, latency, caching | `w03/cost.py` (test: `tests/test_cost.py`), `w03/cache_demo.py`, `w03/batch_demo.py`; tries: `count_tokens.py`, `length_vs_time.py` | `uv run python w03/cost.py` |
 | w03d7 Build: CLI chat app | `w03/chat/` (`providers.py`, `chat_cli.py`); try: `peek.py` | `uv run python w03/chat/chat_cli.py` |
 
 ## Notes
 
 - Local first: every script runs on Ollama unless its name or the lesson says Claude or OpenAI. `first_call.py` uses the Claude SDK on the local model. `hello_all.py` skips a paid provider if its key is not in the shell. Switch `llm.py` for one run with `LLM_PROVIDER=claude uv run python w03/roles_demo.py`.
 - A paid API is your choice. Set a spend limit in the Claude Console and the OpenAI dashboard before the first paid call. `llm.py` reads a key from your shell session, or asks for it with hidden input. No file holds a key, and no script prints one.
-- Paid calls are tiny: Claude Haiku 5.5 and `gpt-6-luna` at $0.10 input and $0.50 output per million tokens (example prices, Oct 2026). One call with `max_tokens=1024` costs at most about $0.0005. The whole section costs a few cents at most.
+- A paid call is small: Claude Haiku 5.5 and `gpt-6-luna` cost $0.10 for input and $0.50 for output, for one million tokens (example prices from the pricing pages). So 1,024 output tokens cost about $0.0005. `w03/cost.py` does this math for your own counts.
 - `llm.py` sends `reasoning_effort="none"` to Ollama, because `qwen3.5:4b` thinks before it answers by default. Pass `think=True` to `chat()` to let it think. `w03/stop_reasons.py` turns thinking on for its last call, on purpose.
 - Free failure drills: `fake_overload.py` is a fake Messages API server on 127.0.0.1:8099 that breaks a stream after HTTP 200 (`OLLAMA_URL=http://127.0.0.1:8099 uv run python w03/stream_claude.py`). Start it with `before` at the end, and it answers HTTP 529 before the stream. `ANTHROPIC_BASE_URL=http://127.0.0.1:9` gives connection errors; `ANTHROPIC_API_KEY=bad` gives a 401. None of these reach a model.
 - `w03/test_stream.py` runs with `uv run pytest -q w03/test_stream.py` and needs Ollama.

@@ -1,17 +1,20 @@
-# w03/cost.py: turn token counts into dollars
+# w03/cost.py: turn token counts into dollars (math only: no model, no key)
+#   uv run python w03/cost.py
 # EXAMPLE prices in dollars per million tokens (Claude pricing page, October 2026).
-# "write" is a 5-minute cache write, "read" is a cache read. Check the page for current prices.
+# "write" is a 5-minute cache write, "read" is a cache read. Read the page for the prices of today.
 PRICES = {
-    "claude-haiku-5-5": {"in": 0.10, "out": 0.50, "write": 0.125, "read": 0.01},
+    "claude-haiku-5-5": {"in": 0.10, "out": 0.50, "write": 0.125, "read": 0.01},  # for prompts up to 100,000 tokens
     "claude-sonnet-5-5": {"in": 2.00, "out": 10.00, "write": 2.50, "read": 0.10},
+    "claude-opus-5-5": {"in": 4.00, "out": 20.00, "write": 5.00, "read": 0.20},
 }
 
 
-def cost(model, tokens_in=0, tokens_out=0, cache_write=0, cache_read=0):
-    """Dollars for one call. tokens_in counts only the input that was not cached."""
+def cost(model, tokens_in=0, tokens_out=0, cache_write=0, cache_read=0, batch=False):
+    """Dollars for one call. tokens_in counts only the input that was not cached. A batch call costs half."""
     p = PRICES[model]
-    return (tokens_in * p["in"] + tokens_out * p["out"]
-            + cache_write * p["write"] + cache_read * p["read"]) / 1_000_000
+    dollars = (tokens_in * p["in"] + tokens_out * p["out"]
+               + cache_write * p["write"] + cache_read * p["read"]) / 1_000_000
+    return dollars / 2 if batch else dollars
 
 
 def chat_cost(model, turns=20, system=1_000, user=300, reply=300, cached=False):
