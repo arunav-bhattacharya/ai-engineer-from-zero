@@ -1,53 +1,75 @@
 {
  "id": "w03d5",
  "title": "Errors, retries, rate limits",
- "minutes": 45,
- "goal": "By the end, you can sort model API errors into retry and never-retry, and retry without a repeat of side effects.",
+ "minutes": 50,
+ "goal": "By the end, you can sort the errors of a model API into retry and no retry, and retry with no second side effect.",
  "guess": {
-  "q": "Your Claude calls start to fail with 429. The error says `enforced_spend_limit_reached`, and there is no `retry-after` header. What happens if you keep up retries with backoff?",
+  "q": "Your Claude calls start to fail with status 429. The error has the code `enforced_spend_limit_reached` and no `retry-after` header. What do retries with backoff do?",
   "options": [
-   "It clears within a minute, once the rate window resets",
-   "It succeeds after a few tries, once the token bucket refills",
-   "It fails until access resumes, so retries add only noise",
-   "The SDK switches you to a cheaper model after 3 tries"
+   "They succeed in less than a minute, when the rate window starts again",
+   "They succeed after some tries, when the token bucket fills again",
+   "They fail until access comes back, so they add only load",
+   "They make the SDK change to a cheaper model after 3 tries"
   ],
   "answer": 2,
-  "why": "A spend-cap 429 is like a card at its credit limit. It stays blocked until access resumes, and for a tier cap that is the start of next month. So stop and alert. Do not retry."
+  "why": "This 429 is a spend cap, like a card at its credit limit. The Claude docs say that usage stops until the first day of the month after. So stop, and tell a person. On the test Mac, the SDK sent such an error 3 times."
  },
  "terms": [
   {
    "term": "Rate limit",
-   "plain": "A cap on how much you can send per minute, counted in requests and in tokens."
+   "plain": "The most traffic that a provider accepts from you in a period, such as requests for each minute."
   },
   {
    "term": "Token bucket",
-   "plain": "A limit that refills at a steady rate. A burst can empty it, even when your average per minute is fine."
+   "plain": "A method for a rate limit: your allowance fills at a steady rate, and each request takes some of it."
   },
   {
    "term": "Retry-after",
-   "plain": "A response header that tells you how many seconds to wait before you try again."
+   "plain": "A response header that gives the number of seconds to wait before the next try."
   },
   {
    "term": "Backoff with jitter",
-   "plain": "A longer wait after each failure, plus a random amount, so many clients do not retry at the same moment."
+   "plain": "A longer wait after each failed try, with a random part, so that many clients do not retry at the same moment."
   },
   {
    "term": "Idempotency key",
-   "plain": "A unique id sent with an action, so a second run of the action has the same effect as one run."
+   "plain": "A unique id that you send with an action. The receiver does the action one time for each key."
   },
   {
    "term": "Non-retryable error",
-   "plain": "An error that fails the same way every time, such as a bad request or a spend cap."
+   "plain": "An error that fails each time until a person changes something."
   },
   {
    "term": "Activity",
-   "plain": "In Temporal, one step that talks to the outside world. Temporal saves its result, and retries it when it fails."
+   "plain": "In Temporal, one step of a workflow that talks to an external system. Temporal saves its result and retries it."
   }
  ],
  "sections": [
   {
    "h": "Sort errors by who has to act",
-   "body": "Picture a night batch job. It labels two thousand dispute notes with Claude. At 2 a.m., the log turns red: a 529, then a 429, then a 400. Your loop treats them all the same, and retries each one five times.\n\nSome of those errors clear in a minute. Some never clear. And one of them clears only when the month ends. Smart teams fall into this, because every error looks like \"the call failed\".\n\nIn w03d1, you saw that each SDK raises a named error class. In this lesson, we sort those errors, and see what the SDKs already retry. Then we look at rate limits, make retries safe with idempotency keys, keep them in one layer, and read a retry loop line by line.\n\nA model call is a network call to a busy shared service. It fails in the same ways as your processor calls, plus a few of its own. For each error, ask one question: who has to act before a retry can work? The answer sorts errors into three groups.\n\nYou fix the request. A retry sends the same broken request again:\n\n- `400` invalid request: a wrong field, a bad schema, or a stale setting such as `temperature`.\n- `401` or `403`: a bad key, or no permission.\n- `404`: usually a wrong or retired model name.\n- `413`: the request is too large. The limit on the Messages API, the main endpoint of Claude, is 32 MB.\n\nYou wait, then retry. These errors clear with time:\n\n- `429` rate limit: you sent too much, too fast. Honor the `retry-after` header, which says how many seconds to wait.\n- `500`, `504` and the `529` overloaded error of Claude: the provider has trouble.\n- `408`, `409`, timeouts and connection errors.\n\nA human must act. No retry ever works:\n\n- A spend-cap `429` on Claude, when your account reached a monthly spend cap. Then `error.details.error_code` says `enforced_spend_limit_reached`.\n- A `400` that says that you reached a spend limit that you set yourself.\n- [The `429` codes of OpenAI](https://developers.openai.com/api/docs/guides/error-codes) for billing and quotas, such as `credit_balance_exhausted`.\n- The `402` billing error of Claude.\n\nNotice that `429` and `400` show up in two groups. The status code alone does not tell you who acts, so read the details.\n\nEvery Claude error body has the same shape: `{\"type\": \"error\", \"error\": {\"type\": ..., \"message\": ...}, \"request_id\": ...}`. Match on the error class or the error `type`. Never match on the message text.\n\n**Ask who has to act. Retry only the errors that clear with time.**\n\nBefore you write a retry loop, look at the one that the SDK already runs.",
+   "body": "Sort each error by one question: who must act before a retry can work?\n\nThe problem shows in a night batch job. The job labels two thousand dispute notes with a model. The log shows a 529, then a 429, then a 400. Your loop retries each of them five times.\n\nOne of those errors clears in a minute. One does not clear until you change the request. One clears only on the first day of a new month. In the log, all three are \"the call failed\".\n\nThe question gives three groups.\n\nYou fix the request. A retry sends the same wrong request again:\n\n- `400`: a wrong field or a bad schema.\n- `401` or `403`: a bad key, or no permission.\n- `404`: usually a wrong model name.\n- `413`: the request is too large. [The Claude docs](https://platform.claude.com/docs/en/api/errors) give 128 MB for the Messages API.\n\nYou wait, then retry. These errors clear with time:\n\n- `429` rate limit: too much traffic, too fast. Wait for the seconds in the `retry-after` header.\n- `500`, `504` and the `529` overload of Claude: the provider has trouble.\n- A timeout or a connection error.\n\nA person must act. No retry works:\n\n- A `429` with a spend cap. On Claude, `error.details.error_code` is `enforced_spend_limit_reached`, and no `retry-after` header comes.\n- The `402` billing error of Claude.\n- On OpenAI, a `429` with a code such as `credit_balance_exhausted`.\n\nThe status `429` is in two groups, as the figure shows. A `400` can also come for a spend limit that you set. So the status code is not enough. Read the details.\n\nA Claude error body always has the same shape: `{\"type\": \"error\", \"error\": {\"type\": ..., \"message\": ...}, \"request_id\": ...}`. Match on the error class or on `error.type`.\n\n**Ask who must act. Retry only an error that clears with time.**\n\nNext action: run the box below, and read the group of each line.",
+   "fig": {
+    "id": "groups",
+    "title": "The status 429 is in two groups",
+    "lead": "The status codes of the Claude API, sorted by who must act before a retry can work.",
+    "caption": "A 429 with a spend cap has the same status and the same error class as a 429 that clears in seconds. Only the details of the error body differ."
+   },
+   "try": {
+    "title": "Get each error class with no paid call",
+    "minutes": 4,
+    "steps": [
+     "Make `w03/fake_errors.py` from the Code section. It is a fake server for your Mac.",
+     "Make the file `w03/error_zoo.py` with the code of the box, and run it.",
+     "Find the two lines that have the class `RateLimitError`. Compare their groups."
+    ],
+    "expect": "Thirteen lines. For example: `401 AuthenticationError authentication_error you fix the request` and `529 OverloadedError overloaded_error wait, then retry`. The lines `429` and `spend-cap` have the same class, `RateLimitError`, and different groups. The status 402 gives the plain class `APIStatusError`. The last two lines are real: `NotFoundError` with status 404 from Ollama, and `APIConnectionError` with no status.",
+    "code": {
+     "lang": "python",
+     "title": "w03/error_zoo.py",
+     "src": "# w03/error_zoo.py: get each error class of the SDK from a fake server, and one real error from Ollama\n#   uv run python w03/error_zoo.py    # no key, no cost; no call gets to a paid API\nimport anthropic\nfrom openai import OpenAI\n\nfrom w03 import fake_errors\n\nASK = [{\"role\": \"user\", \"content\": \"hi\"}]\nGROUP = {400: \"you fix the request\", 401: \"you fix the request\", 403: \"you fix the request\",\n         404: \"you fix the request\", 413: \"you fix the request\", 402: \"a person acts\",\n         429: \"wait, then retry\", 500: \"wait, then retry\", 504: \"wait, then retry\", 529: \"wait, then retry\"}\n\nserver = fake_errors.start()\nclient = anthropic.Anthropic(base_url=server.url, api_key=\"fake\", max_retries=0)  # no SDK retries here\n\nfor mode in (\"400\", \"401\", \"402\", \"403\", \"404\", \"413\", \"429\", \"spend-cap\", \"500\", \"504\", \"529\"):\n    try:\n        client.messages.create(model=f\"fake-{mode}\", max_tokens=20, messages=ASK)\n    except anthropic.APIStatusError as e:\n        details = (e.body.get(\"error\") or {}).get(\"details\") or {}\n        group = \"a person acts\" if details.get(\"error_code\") else GROUP[e.status_code]\n        print(f\"{mode:10} {type(e).__name__:22} {e.body['error']['type']:22} {group}\")\n\n# Two real failures on your Mac: a model name that Ollama does not have, and a port with no server.\nlocal = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\", max_retries=0)\ndead = anthropic.Anthropic(base_url=\"http://127.0.0.1:9\", api_key=\"fake\", max_retries=0)\nfor name, call in {\n    \"no model\": lambda: local.chat.completions.create(model=\"qwen9:404b\", messages=ASK),\n    \"no server\": lambda: dead.messages.create(model=\"x\", max_tokens=20, messages=ASK),\n}.items():\n    try:\n        call()\n    except Exception as e:  # on purpose: the script shows each class\n        print(f\"{name:10} {type(e).__name__:22} status={getattr(e, 'status_code', None)}\")\n",
+     "run": "uv run python w03/error_zoo.py"
+    }
+   },
    "refs": [
     {
      "title": "Errors (Claude docs)",
@@ -59,26 +81,33 @@
      "url": "https://developers.openai.com/api/docs/guides/error-codes",
      "kind": "docs"
     }
-   ],
-   "try": {
-    "title": "Collect three error classes for free",
-    "minutes": 3,
-    "steps": [
-     "Save the file below as `w03/error_zoo.py`, and run it. None of the three calls reaches a model, so it costs nothing.",
-     "Put each line into one of the three groups above."
-    ],
-    "expect": "`AuthenticationError` with status 401, `NotFoundError` with 404, and `APIConnectionError` with no status. The first two mean that you fix the request. The connection error means that you wait, then retry.",
-    "code": {
-     "lang": "python",
-     "title": "w03/error_zoo.py",
-     "src": "# w03/error_zoo.py: trigger three kinds of failure and read their classes (none reaches a model)\nimport anthropic\nfrom openai import OpenAI\n\nASK = [{\"role\": \"user\", \"content\": \"hi\"}]\nlocal = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\", max_retries=0)\n\n\ndef claude(client):\n    return client.messages.create(model=\"claude-haiku-5-5\", max_tokens=20, messages=ASK)\n\n\ncases = {\n    \"bad key (Claude)\": lambda: claude(anthropic.Anthropic(api_key=\"bad-key\", max_retries=0)),\n    \"wrong model (Ollama)\": lambda: local.chat.completions.create(model=\"qwen9:404b\", messages=ASK),\n    \"nothing listening\": lambda: claude(\n        anthropic.Anthropic(base_url=\"http://127.0.0.1:9\", api_key=\"x\", max_retries=0)),\n}\n\nfor name, call in cases.items():\n    try:\n        call()\n    except Exception as e:  # on purpose: we want to see every class\n        print(f\"{name:22} {type(e).__name__:22} status={getattr(e, 'status_code', None)}\")\n",
-     "run": "uv run python w03/error_zoo.py"
-    }
-   }
+   ]
   },
   {
    "h": "What the SDKs already do",
-   "body": "Both Python SDKs retry for you before you write a line of code. Know their defaults, so you do not stack retries on top of retries:\n\n- They retry twice by default, on connection errors, `408`, `409`, `429` and every `5xx`.\n- They honor `retry-after` when the server sends it.\n- Without that header, they back off from about half a second, and double the wait up to 8 seconds. They add some jitter, a small random extra wait.\n- The default timeout is 10 minutes, which is far too long for a chat request.\n\nYou set both knobs when you build the client, for example `anthropic.Anthropic(timeout=20.0, max_retries=0)`. `OpenAI()` takes the same two options. For a single call, use `client.with_options(max_retries=5)`.\n\nErrors are typed, so catch classes, with the most specific first. One detail in the `anthropic` package surprises people. `OverloadedError` (529) is a class of its own. It is not a subclass of `InternalServerError`, so `except InternalServerError` alone misses overloads. On OpenAI, a 503 overload arrives as `InternalServerError`. Every status error also carries `e.request_id`, so log it.\n\nThere is one more catch. The SDK retries a 429 on its own, twice by default, unless the API tells it not to. A spend-cap 429 can fail both times. Your code must spot that case and stop.\n\nThe SDK retries a 429 the same way every time. But a 429 can arrive while you are far below your limit. Next, the reason.",
+   "body": "Know the retries of the SDK before you write your own. The Python SDKs of Claude and OpenAI retry with no code from you.\n\n[The Claude docs](https://platform.claude.com/docs/en/api/sdks/python) give the defaults:\n\n- The SDK retries two times, so it makes three attempts in all.\n- It retries connection errors, timeouts, `408`, `409`, `429` and each `5xx` error.\n- It waits for the time in `retry-after`. With no header, it uses a short exponential backoff.\n- A request that is not a stream has a timeout of 10 minutes. That is too long for a chat.\n\nThe figure shows the count on the test Mac, with a fake server. For a `400`, the SDK sent 1 request. For a `529`, it sent 3 requests, with waits of about 0.5 and 0.9 seconds. For a `429` with `retry-after: 2`, it waited 2.0 seconds each time.\n\nThe SDK also sent the spend-cap `429` 3 times. It cannot know that this error does not clear. Your code must find that case and stop.\n\nSet the two values when you make the client: `anthropic.Anthropic(timeout=20.0, max_retries=0)`. `OpenAI()` takes the same two options. For one call, use `client.with_options(max_retries=5)`.\n\nCatch error classes, the most specific class first. One detail of the `anthropic` package is a trap. `OverloadedError` (529) is not a subclass of `InternalServerError`. So `except InternalServerError` does not catch an overload. On the test Mac, the statuses 500 and 504 gave `InternalServerError`, and 529 gave `OverloadedError`.\n\nEach status error has `e.request_id`. Put it in your log. The support team of a provider asks for it.\n\nThe SDK handles each `429` in the same way. But a `429` can come when you are far below your limit.\n\nNext action: run the box below, and compare the request counts.",
+   "fig": {
+    "id": "sdk",
+    "title": "The SDK sent a spend-cap 429 three times",
+    "lead": "The requests that the Claude SDK sent for one call, with its default settings, to a fake server on the test Mac.",
+    "caption": "The defaults are two retries and a timeout of 600 seconds. The waits before the retries were about 0.5 and 0.9 seconds when no `retry-after` header came."
+   },
+   "try": {
+    "title": "Count the retries of the SDK",
+    "minutes": 3,
+    "steps": [
+     "Make the file `w03/sdk_retries.py` with the code of the box, and run it. It takes about 15 seconds.",
+     "Compare the `requests=` values of the lines `400`, `529` and `spend-cap`.",
+     "Read the `waits=` values of the line `429`."
+    ],
+    "expect": "First `default max_retries=2, default read timeout=600s`. Then one line for each case. On the test Mac: `400 requests=1`, `429 requests=3 waits=['2.0s', '2.0s']`, `spend-cap requests=3`, `529 requests=3 waits=['0.5s', '0.8s']`, and `flaky requests=3 ... -> a reply`. Your waits differ a little, because the SDK adds a random part.",
+    "code": {
+     "lang": "python",
+     "title": "w03/sdk_retries.py",
+     "src": "# w03/sdk_retries.py: count the requests that the SDK sends for one call, with its default settings\n#   uv run python w03/sdk_retries.py    # a fake server on your Mac: no model, no key, no cost (about 15 seconds)\nimport time\n\nimport anthropic\n\nfrom w03 import fake_errors\n\nASK = [{\"role\": \"user\", \"content\": \"hi\"}]\nserver = fake_errors.start()\nclient = anthropic.Anthropic(base_url=server.url, api_key=\"fake\")  # default: max_retries=2\nprint(f\"default max_retries={client.max_retries}, default read timeout={client.timeout.read:.0f}s\")\n\nfor mode in (\"400\", \"401\", \"429\", \"spend-cap\", \"500\", \"529\", \"flaky\"):\n    server.count, server.times = 0, []\n    start, result = time.perf_counter(), \"a reply\"\n    try:\n        client.messages.create(model=f\"fake-{mode}\", max_tokens=20, messages=ASK)\n    except anthropic.APIStatusError as e:\n        result = type(e).__name__\n    waits = [f\"{b - a:.1f}s\" for a, b in zip(server.times, server.times[1:])]\n    print(f\"{mode:10} requests={server.count}  waits={waits}  total={time.perf_counter() - start:.1f}s  -> {result}\")\n",
+     "run": "uv run python w03/sdk_retries.py"
+    }
+   },
    "refs": [
     {
      "title": "Python SDK (Claude docs)",
@@ -86,29 +115,36 @@
      "kind": "docs"
     },
     {
-     "title": "openai (PyPI)",
-     "url": "https://pypi.org/project/openai/",
+     "title": "Errors (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/api/errors",
      "kind": "docs"
     }
-   ],
-   "try": {
-    "title": "Watch the SDK retry by itself",
-    "minutes": 3,
-    "steps": [
-     "Run the line below. It points the Claude SDK at a port where nothing listens, so it is free.",
-     "Count the `Retrying request` lines, and compare the two waits."
-    ],
-    "expect": "Two lines like `Retrying request to /v1/messages in 0.40 seconds`. The second wait is about twice the first. Then `anthropic.APIConnectionError: Connection error.` The SDK made 3 tries in all before it stopped.",
-    "code": {
-     "lang": "bash",
-     "title": "SDK retries, logged",
-     "src": "ANTHROPIC_LOG=info ANTHROPIC_BASE_URL=http://127.0.0.1:9 uv run python w03/first_call.py\n"
-    }
-   }
+   ]
   },
   {
    "h": "Rate limits are a token bucket",
-   "body": "Providers cap how much you can send per minute. [Claude measures](https://platform.claude.com/docs/en/api/rate-limits) three things for each model:\n\n- requests per minute (RPM)\n- input tokens per minute (ITPM)\n- output tokens per minute (OTPM)\n\n[OpenAI measures](https://developers.openai.com/api/docs/guides/rate-limits) requests and tokens per minute (RPM and TPM), and per day.\n\nClaude enforces its limits with a token bucket. Your allowance refills at a steady rate, a little every moment. The \"token\" in that name means one unit of allowance: one request for the request limit, and one text token for the token limits.\n\nPicture a small bucket of request slots that refills about one slot per second. Each request takes a slot, and an empty bucket means a 429. So 60 requests per minute can really mean one request per second. A burst of 30 requests in two seconds can empty the bucket, even when your total for the minute looks fine.\n\nThe two providers count `max_tokens` differently, and this catches people:\n\n- Claude counts toward OTPM only the output tokens that the model actually writes. A large `max_tokens` costs nothing against the limit.\n- OpenAI estimates each request from the larger of `max_tokens` and the expected tokens. An oversized `max_tokens` can throttle you early.\n\nA few more rules help:\n\n- On Claude, cached input tokens that the model reads do not count toward ITPM (w03d6).\n- Sharp spikes can trigger a 429 below your limits. Claude calls these acceleration limits, and the code of OpenAI is `slow_down`.\n- On OpenAI, failed requests still count toward your limits per minute.\n- Headers such as `anthropic-ratelimit-requests-remaining` let you slow down before you hit the limit.\n\nFor big jobs, put the requests on a queue with a fixed number of workers, and ramp up slowly.\n\nSo far, a retry cost only tokens. Next, the case where a retry can cost money twice.",
+   "body": "Send traffic at a steady rate. A rate limit counts each moment, not only the full minute.\n\n[Claude measures](https://platform.claude.com/docs/en/api/rate-limits) three values for each model class:\n\n- Requests for each minute (RPM).\n- Input tokens for each minute (ITPM).\n- Output tokens for each minute (OTPM).\n\n[OpenAI measures](https://developers.openai.com/api/docs/guides/rate-limits) requests and tokens for each minute and for each day.\n\nClaude uses a token bucket. Your allowance fills at a steady rate, up to a maximum. Each request takes one unit. An empty bucket gives a `429`. The docs give an example: a limit of 60 requests for each minute can mean 1 request for each second.\n\nThe figure shows a simulation with example numbers. The bucket holds 5 requests and gets 1 back each second. Thirty requests at a steady rate all got through. Thirty requests in a burst of 2 seconds got 6 through. The total for the minute was the same.\n\nThe two providers treat `max_tokens` differently:\n\n- Claude counts only the output tokens that the model writes. The docs say that `max_tokens` is not part of the OTPM calculation.\n- For OpenAI, the docs say that an output limit that is too high can cause rate limit errors.\n\nFour more rules help:\n\n- On Claude, input tokens that the model reads from the cache do not count for ITPM (w03d6).\n- A sharp increase of usage can also cause a `429` on Claude. On OpenAI, the code `slow_down` has the same cause.\n- On OpenAI, a failed request can count for your limit for each minute.\n- Headers such as `anthropic-ratelimit-requests-remaining` tell you the allowance that is left.\n\nFor a large job, put the requests in a queue with a fixed number of workers. Increase the rate slowly.\n\nUntil now, a retry used only tokens. In the next part, a retry can cost money two times.\n\nNext action: run the box below, and then change the capacity.",
+   "fig": {
+    "id": "bucket",
+    "title": "A burst of 30 requests got 6 through",
+    "lead": "Thirty requests in one minute against a simulated token bucket, as a steady stream and as a burst.",
+    "caption": "A simulation with example numbers: the bucket holds 5 requests and gets 1 back each second. It is not a measure of a provider. Real limits depend on your tier."
+   },
+   "try": {
+    "title": "A burst and a steady stream",
+    "minutes": 3,
+    "steps": [
+     "Make the file `w03/token_bucket.py` with the code of the box, and run it. It calls no model.",
+     "Change `CAPACITY` to 30, and run it again."
+    ],
+    "expect": "`burst:  6 of 30 allowed` and `steady: 30 of 30 allowed`. With `CAPACITY = 30`, the burst gets through too: `burst:  30 of 30 allowed`.",
+    "code": {
+     "lang": "python",
+     "title": "w03/token_bucket.py",
+     "src": "# w03/token_bucket.py: a burst gets a 429 where the same number of requests at a steady rate does not\n#   uv run python w03/token_bucket.py    # no model call\nRATE, CAPACITY = 1.0, 5  # example numbers: the bucket gets 1 request back each second and holds 5 at most\n\n\ndef allowed(arrivals):\n    tokens, last, ok = CAPACITY, 0.0, 0\n    for t in arrivals:\n        tokens = min(CAPACITY, tokens + (t - last) * RATE)  # refill for the time after the last request\n        last = t\n        if tokens >= 1:\n            tokens -= 1\n            ok += 1\n    return ok\n\n\nburst = [i * 2 / 30 for i in range(30)]  # 30 requests in 2 seconds\nsteady = [i * 2.0 for i in range(30)]    # 30 requests in 60 seconds\nprint(f\"burst:  {allowed(burst)} of 30 allowed\")\nprint(f\"steady: {allowed(steady)} of 30 allowed\")\n",
+     "run": "uv run python w03/token_bucket.py"
+    }
+   },
    "refs": [
     {
      "title": "Rate limits (Claude docs)",
@@ -120,26 +156,33 @@
      "url": "https://developers.openai.com/api/docs/guides/rate-limits",
      "kind": "docs"
     }
-   ],
-   "try": {
-    "title": "A burst against a steady stream",
-    "minutes": 3,
-    "steps": [
-     "Save the file below as `w03/token_bucket.py`, and run it. No model is called.",
-     "Change `CAPACITY` to 30, and run it again."
-    ],
-    "expect": "`burst:  6 of 30 allowed` and `steady: 30 of 30 allowed`. Both send 30 requests in one minute. With `CAPACITY = 30`, the burst passes too. The numbers are examples, and real limits depend on your tier.",
-    "code": {
-     "lang": "python",
-     "title": "w03/token_bucket.py",
-     "src": "# w03/token_bucket.py: why a burst trips a limit that the same average never would (no model call)\nRATE, CAPACITY = 1.0, 5  # example numbers: refills 1 request per second, holds at most 5\n\n\ndef allowed(arrivals):\n    tokens, last, ok = CAPACITY, 0.0, 0\n    for t in arrivals:\n        tokens = min(CAPACITY, tokens + (t - last) * RATE)  # refill for the time since the last request\n        last = t\n        if tokens >= 1:\n            tokens -= 1\n            ok += 1\n    return ok\n\n\nburst = [i * 2 / 30 for i in range(30)]  # 30 requests inside 2 seconds\nsteady = [i * 2.0 for i in range(30)]    # 30 requests spread over 60 seconds\nprint(f\"burst:  {allowed(burst)} of 30 allowed\")\nprint(f\"steady: {allowed(steady)} of 30 allowed\")\n",
-     "run": "uv run python w03/token_bucket.py"
-    }
-   }
+   ]
   },
   {
    "h": "Retries and idempotency, the payments way",
-   "body": "You already know the hard part from payments: a retry is safe only if a second run of the action is harmless. A plain model call only turns text into text, so a retry of it costs tokens and nothing else. The danger starts when the call sits inside a step with a side effect, such as a card charge or an email.\n\nThe payments fix is an idempotency key: a unique id sent with the action, such as `wf-8812:open_case`. The receiver stores it. If the same key arrives again, the receiver returns the first result, and does not act twice.\n\nThree facts make this sharp:\n\n- A timeout does not mean that the request failed. The model can finish anyway, and you can still get the bill.\n- Two tries give two different answers. Once you accept a reply, store it. Never generate it again when the step runs again.\n- This course found no idempotency-key header in the docs for the Messages API of Claude or the Responses API of OpenAI. So the key belongs on your own side effect.\n\nLong jobs like these often run on Temporal, a workflow engine. You write the workflow as ordinary code. Each step that talks to the outside world runs as an Activity.\n\nTemporal saves the result of each Activity, and retries a failed Activity for you, as its retry policy says. After a crash, it replays the code against the saved results, so finished steps do not run again.\n\nIn a Temporal app, the pattern has four parts:\n\n1. Run the model call as its own Activity. It has no side effects, so Temporal can retry it freely.\n2. Put each side effect, such as a new case or a scheduled payment, in a separate Activity with an idempotency key.\n3. Mark the errors that never recover as non-retryable: 400, 401, 403 and the spend-cap 429.\n4. Set `max_retries` of the SDK to 0 inside the Activity, so Temporal owns the retries.\n\nPart 3 matters more than it looks. The default retry policy of Temporal retries with no limit. A spend-cap 429 inside it retries until access resumes at the start of next month.\n\n**Retry the model call freely. Give every side effect an idempotency key.**\n\nOne layer of retries is safe. Next, what happens when three layers each retry.",
+   "body": "Give each side effect an idempotency key. Then a retry cannot do the action two times.\n\nYou know this rule from payments. A retry is safe only if a second run of the action does no harm. A model call changes text into text, so a retry of it costs only tokens. The risk starts when the call is in a step with a side effect, such as a card charge or an email.\n\nAn idempotency key is a unique id that you send with the action, such as `wf-8812:open_case`. The receiver stores it. [The Stripe article](https://stripe.com/blog/idempotency) says what occurs on a retry: the server replies with the saved result of the first operation.\n\nTwo facts make the rule important for a model:\n\n- A timeout does not tell you that the request failed. The model can complete the reply, and you can get the bill.\n- Two tries give two different answers. The figure shows it: on the test Mac, 10 of 10 pairs of tries had different text.\n\nSo store a reply when you accept it. Do not generate it again when the step runs again.\n\nA long job often runs on Temporal, a workflow engine. You write the workflow as code. Each step that talks to an external system runs as an Activity. Temporal saves the result of each Activity, and it retries an Activity that failed.\n\nIn a Temporal app, use four rules:\n\n1. Run the model call as its own Activity. It has no side effect, so a retry is safe.\n2. Put each side effect in a different Activity, with an idempotency key.\n3. Raise a non-retryable error for `400`, `401`, `403` and the spend-cap `429`.\n4. Set `max_retries` of the SDK to 0 in the Activity, so that Temporal is the one layer that retries.\n\nRule 3 is necessary. [The Temporal docs](https://docs.temporal.io/encyclopedia/retry-policies) say that the default retry policy has no maximum number of attempts.\n\n**Retry the model call. Give each side effect a key.**\n\nNext action: run the box below two times, and compare the text.",
+   "fig": {
+    "id": "twice",
+    "title": "Two tries of one request gave different text in 10 of 10 pairs",
+    "lead": "Ten pairs of tries of the same request for a summary of one sentence, on the test Mac.",
+    "caption": "The 20 replies were 20 different texts. With a key and a stored reply, the second call returned the first text."
+   },
+   "try": {
+    "title": "Two tries, two answers",
+    "minutes": 3,
+    "steps": [
+     "Make the file `w03/two_tries.py` with the code of the box, and run it.",
+     "Compare the words of the lines `try 1` and `try 2`.",
+     "Read the last line. It compares two calls that have the same key."
+    ],
+    "expect": "Two summaries with different words. On the test Mac: `I was incorrectly billed twice for my November credit card payment.` and `My November card bill was incorrectly charged twice, causing a billing error.` Then `with a key, the same text the two times: True`. The function with the key called the model one time.",
+    "code": {
+     "lang": "python",
+     "title": "w03/two_tries.py",
+     "src": "# w03/two_tries.py: a retry gives a new answer, so store the answer that you accept\n#   uv run python w03/two_tries.py    # the local model: no key, no cost\nfrom llm import chat\n\nNOTE = \"Dispute note (test data): I was charged twice for my November card bill.\"\nASK = [{\"role\": \"user\", \"content\": f\"Summarize this note in one short sentence. {NOTE}\"}]\n\nprint(\"try 1:\", chat(ASK))\nprint(\"try 2:\", chat(ASK))\n\naccepted = {}  # idempotency key -> the reply that you accepted\n\n\ndef summarize_once(key):\n    if key not in accepted:  # only the first call with this key gets to the model\n        accepted[key] = chat(ASK)\n    return accepted[key]\n\n\na, b = summarize_once(\"note-1001\"), summarize_once(\"note-1001\")\nprint(\"with a key, the same text the two times:\", a == b)\n",
+     "run": "uv run python w03/two_tries.py"
+    }
+   },
    "refs": [
     {
      "title": "Designing robust and predictable APIs with idempotency (Stripe)",
@@ -151,26 +194,32 @@
      "url": "https://docs.temporal.io/develop/python/integrations/openai-agents",
      "kind": "docs"
     }
-   ],
-   "try": {
-    "title": "Two tries, two answers",
-    "minutes": 3,
-    "steps": [
-     "Save the file below as `w03/two_tries.py`, and run it on Ollama.",
-     "Run it again, and compare the words of the first two lines."
-    ],
-    "expect": "Two summaries that usually differ in their words. Then `with a key, the same text both times: True`. The keyed version called the model once, and returned the stored reply the second time.",
-    "code": {
-     "lang": "python",
-     "title": "w03/two_tries.py",
-     "src": "# w03/two_tries.py: a retry gives a new answer, so store the one you accept (free, local)\nfrom llm import chat\n\nNOTE = \"Fake dispute note: I was charged twice for my November card bill.\"\nASK = [{\"role\": \"user\", \"content\": f\"Summarize this note in one short sentence. {NOTE}\"}]\n\nprint(\"try 1:\", chat(ASK))\nprint(\"try 2:\", chat(ASK))\n\naccepted = {}  # idempotency key -> the reply you accepted\n\n\ndef summarize_once(key):\n    if key not in accepted:  # only the first call with this key reaches the model\n        accepted[key] = chat(ASK)\n    return accepted[key]\n\n\na, b = summarize_once(\"note-1001\"), summarize_once(\"note-1001\")\nprint(\"with a key, the same text both times:\", a == b)\n",
-     "run": "uv run python w03/two_tries.py"
-    }
-   }
+   ]
   },
   {
    "h": "Retry at one layer, with a budget",
-   "body": "Retries multiply when you stack them. Say that three layers each try 3 times:\n\n- the SDK\n- your own retry loop\n- a Temporal retry policy\n\nOne outage then turns a single user request into up to 27 calls. With five layers of 3 tries, it is 243. [OpenAI warns](https://developers.openai.com/api/docs/guides/rate-limits) about exactly this overlap, and failed calls still count against your limits.\n\nKeep the plan simple:\n\n- Retry at one layer only, and turn the others off.\n- Honor `retry-after` when it is present.\n- Otherwise, back off exponentially: double the backoff after each failure. Add full jitter, a random wait between zero and the backoff.\n- Cap the attempts, and cap the total time that a person waits.\n- Keep a retry budget. One [practitioner guide](https://tianpan.co/blog/2026/03/11/llm-api-resilience-production) suggests that retries add at most about 10% extra traffic.\n- Fall back to a second model or provider with the same prompt and schema, or fail fast with a clear message.\n\nRemember the case from w03d3 too. A stream that fails after HTTP 200 never reaches the retry logic of the SDK. Your own code decides, from what the user already saw.\n\nAll of these rules fit in one short script. Next, we read it.",
+   "body": "Let one layer retry, and turn the retries of the other layers off. Tries multiply when layers are stacked.\n\nThree layers can each make 3 tries:\n\n- The SDK.\n- Your own retry loop.\n- The retry policy of a workflow engine.\n\nThe figure shows the result on the test Mac, with an overloaded fake server. One user request caused 27 requests to the server, in about 12 seconds. With only the SDK retries, the same user request caused 3.\n\n[The OpenAI docs](https://developers.openai.com/api/docs/guides/rate-limits) warn about this. Their example: three attempts in a worker, with two SDK retries each, can send nine requests. A failed request can also count for your limit.\n\nUse this plan:\n\n- Retry at one layer only.\n- Wait for the time in `retry-after` when the header is there.\n- With no header, double the backoff after each failure. Add full jitter: a random wait from zero to the backoff.\n- Set a maximum for the attempts, and a maximum for the total time that a person waits.\n- Keep a retry budget. [One guide](https://tianpan.co/blog/2026/03/11/llm-api-resilience-production) says that retries must not be more than 10% of all requests.\n\nAfter the last try, fall back to a second model with the same prompt. Or fail with a clear message.\n\nRemember the case of w03d3. A stream that fails after HTTP 200 does not get to the retry logic of the SDK. Your code decides, from the text that the user already saw.\n\nAll these rules are in one short script. The next part reads it.\n\nNext action: run the box below in its two modes, and compare the counts.",
+   "fig": {
+    "id": "stack",
+    "title": "Three layers of 3 tries sent 27 requests for one user request",
+    "lead": "The requests that one user request caused on an overloaded fake server, on the test Mac.",
+    "caption": "Layer 1 is the Claude SDK with its default of two retries. Layers 2 and 3 are loops of 3 tries. The 27 requests took 11.7 seconds, and the 3 requests took 1.3 seconds."
+   },
+   "try": {
+    "title": "Count stacked retries",
+    "minutes": 3,
+    "steps": [
+     "Make the file `w03/stacked_retries.py` with the code of the box, and run it. It takes about 12 seconds.",
+     "Run it again with `one` at the end. Then only the SDK retries."
+    ],
+    "expect": "`one user request -> 27 requests to the server, in 11.7s` on the test Mac. With `one`: `one user request -> 3 requests to the server, in 1.3s`. Your times differ a little.",
+    "code": {
+     "lang": "python",
+     "title": "w03/stacked_retries.py",
+     "src": "# w03/stacked_retries.py: tries multiply when more than one layer retries\n#   uv run python w03/stacked_retries.py        # three layers of 3 tries (about 12 seconds)\n#   uv run python w03/stacked_retries.py one    # only the SDK retries\n# A fake server on your Mac that is overloaded: no model, no key, no cost.\nimport sys\nimport time\n\nimport anthropic\n\nfrom w03 import fake_errors\n\nLOOP_TRIES, WORKFLOW_TRIES = (1, 1) if \"one\" in sys.argv else (3, 3)\nserver = fake_errors.start()\nclient = anthropic.Anthropic(base_url=server.url, api_key=\"fake\")  # layer 1, the SDK: 1 request and 2 retries\n\n\ndef sdk_call():\n    return client.messages.create(model=\"fake-529\", max_tokens=20, messages=[{\"role\": \"user\", \"content\": \"hi\"}])\n\n\ndef with_retries(fn, tries):\n    def wrapped():\n        for attempt in range(1, tries + 1):\n            try:\n                return fn()\n            except anthropic.APIStatusError:\n                if attempt == tries:\n                    raise\n    return wrapped\n\n\nloop = with_retries(sdk_call, LOOP_TRIES)       # layer 2: your own retry loop\nworkflow = with_retries(loop, WORKFLOW_TRIES)   # layer 3: the retry policy of a workflow engine\nstart = time.perf_counter()\ntry:\n    workflow()\nexcept anthropic.APIStatusError:\n    print(f\"one user request -> {server.count} requests to the server, in {time.perf_counter() - start:.1f}s\")\n",
+     "run": "uv run python w03/stacked_retries.py"
+    }
+   },
    "refs": [
     {
      "title": "LLM API Resilience in Production (Tian Pan)",
@@ -182,26 +231,33 @@
      "url": "https://docs.temporal.io/encyclopedia/retry-policies",
      "kind": "docs"
     }
-   ],
-   "try": {
-    "title": "Count stacked retries",
-    "minutes": 3,
-    "steps": [
-     "Save the file below as `w03/stacked_retries.py`, and run it. No model is called.",
-     "Keep one layer that retries. Change the last two layers to `with_retries(sdk, 1)` and `with_retries(loop, 1)`. Run it again."
-    ],
-    "expect": "`one user request -> 27 calls to the provider`. With one layer that retries, it is `3 calls`.",
-    "code": {
-     "lang": "python",
-     "title": "w03/stacked_retries.py",
-     "src": "# w03/stacked_retries.py: tries multiply when several layers retry (no model call)\ncalls = 0\n\n\ndef provider():  # a provider in the middle of an outage: every call fails\n    global calls\n    calls += 1\n    raise ConnectionError(\"provider is down\")\n\n\ndef with_retries(fn, tries):\n    def wrapped():\n        for attempt in range(1, tries + 1):\n            try:\n                return fn()\n            except ConnectionError:\n                if attempt == tries:\n                    raise\n    return wrapped\n\n\nsdk = with_retries(provider, 3)     # the SDK: 1 call plus 2 retries\nloop = with_retries(sdk, 3)         # your own retry loop\ntemporal = with_retries(loop, 3)    # a Temporal retry policy\ntry:\n    temporal()\nexcept ConnectionError:\n    print(f\"one user request -> {calls} calls to the provider\")\n",
-     "run": "uv run python w03/stacked_retries.py"
-    }
-   }
+   ]
   },
   {
    "h": "Reading retry.py",
-   "body": "The script below turns the SDK retries off, so you can watch a loop that you wrote do the work. In real code, keep one layer, usually the SDK or Temporal. The loop has five parts:\n\n- `RETRYABLE` lists the error classes that can succeed later, with `OverloadedError` on its own line.\n- `is_spend_cap()` looks inside the error body for `enforced_spend_limit_reached`, and the loop stops at once.\n- `wait_time()` uses `retry-after` when the server sends it, and full jitter when it does not.\n- Any other `APIStatusError`, such as a 400 or a 401, prints its request id and fails fast.\n- After the last try, the script falls back to the local model through `llm.chat()`.\n\nYou can force each path from the terminal, and the task walks you through them.\n\nWe started with a red log at 2 a.m., and one loop that retried everything. Now each error has a group, retries live in one layer, and every side effect carries a key.\n\nIn your own code, search for `except Exception` around a model call. Each one hides an error that needs a group. Next, in w03d6, we put a price on each call, and make calls cheaper and faster with caching.",
+   "body": "Read `retry.py` as five decisions. The script turns the SDK retries off, so its loop is the one layer that retries.\n\n- `RETRYABLE` lists the error classes that can clear later. `OverloadedError` has its own line.\n- `is_spend_cap()` looks in the error body for `enforced_spend_limit_reached`. Then the loop stops at once.\n- `wait_time()` uses `retry-after` when the server sends it. With no header, it uses full jitter.\n- Each other `APIStatusError`, such as a 400 or a 401, prints its request id and stops.\n- After the last try, the script falls back to the local model through `llm.chat()`.\n\nA word after the file name selects one path. The fake server of this lesson gives the error, so each path runs with no key.\n\nThe figure shows the requests that the loop sent on the test Mac:\n\n- An overload that cleared after 2 tries: 3 requests, then the reply.\n- An overload that did not clear: 4 requests, then the fallback answer from the local model.\n- A status 401: 1 request.\n- A spend cap: 1 request. The SDK sent 3 for the same error in the second part.\n\nWith a rate limit and `retry-after: 2`, each wait was 2.0 seconds. With no server, the waits were 1.0, 0.8 and 1.5 seconds. The jitter makes them different in each run.\n\nIn real code, keep one layer. That is usually the SDK or the workflow engine, and not a loop that you write.\n\nNow the night batch job has an answer for each line of its log. Each error has a group. One layer retries. Each side effect has a key.\n\nIn your own code, look for `except Exception` around a model call. Each one hides an error that needs a group.\n\nNext action: run the box below. Then do the task. After that comes w03d6.",
+   "fig": {
+    "id": "loop",
+    "title": "The loop sent a spend-cap 429 one time",
+    "lead": "The requests that the loop of `retry.py` sent for one call, by the kind of error, on the test Mac.",
+    "caption": "The loop makes 4 tries at most. For the same spend-cap error, the SDK with its default settings sent 3 requests."
+   },
+   "try": {
+    "title": "Run each path of retry.py",
+    "minutes": 5,
+    "steps": [
+     "Make `w03/retry.py` from the Code section. Run `uv run python w03/retry.py flaky`.",
+     "Run `uv run python w03/retry.py spend-cap`. Then run it with `401`.",
+     "Run `uv run python w03/retry.py down`. No server is at that address.",
+     "Run `uv run python w03/retry.py` with no word. The local model answers at the first try."
+    ],
+    "expect": "`flaky`: two lines such as `attempt 1: OverloadedError, wait 0.4s`, then `A fixed reply of the fake server.` `spend-cap`: `spend cap, no retry (request_id=req_fake_1)` and a traceback, at once. `401`: `not retryable: 401 request_id=req_fake_1`. `down`: three lines with `APIConnectionError` and different waits, then `Fallback to the local model` and one tip from the local model. With no word: one tip, and no `attempt` line.",
+    "code": {
+     "lang": "bash",
+     "title": "each path of the loop",
+     "src": "uv run python w03/retry.py flaky\nuv run python w03/retry.py spend-cap\nuv run python w03/retry.py 401\nuv run python w03/retry.py down\nuv run python w03/retry.py\n"
+    }
+   },
    "refs": [
     {
      "title": "Exponential Backoff And Jitter (AWS Architecture Blog)",
@@ -213,49 +269,38 @@
      "url": "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues",
      "kind": "read"
     }
-   ],
-   "try": {
-    "title": "Force each path of retry.py",
-    "minutes": 5,
-    "steps": [
-     "Create `w03/retry.py` from The code.",
-     "Run it against a dead port: `ANTHROPIC_BASE_URL=http://localhost:9 uv run python w03/retry.py`. It is free, and the fallback answer comes from Ollama.",
-     "Run it with a bad key: `ANTHROPIC_API_KEY=bad uv run python w03/retry.py`. This is free too.",
-     "Run `uv run python w03/retry.py` with your real key. That is one Haiku call, at most about $0.0005."
-    ],
-    "expect": "Dead port: three lines like `attempt 1: APIConnectionError, waiting 0.9s` with uneven waits. Then `Claude kept failing, falling back to the local model`, and a tip. Bad key: `not retryable: 401 request_id=req_...` and a traceback, at once. Real key: one tip on the first try."
-   }
+   ]
   }
  ],
- "analogy": "A retry of a model call is like a second call to a busy helpline:\n\n- A second call after a busy signal is fine.\n- A second call after \"wrong number\" is pointless.\n- Say that the line drops right after you ask them to cancel an order. Get an order number before you call back, or you can cancel twice.\n\nThe analogy breaks on time. A busy signal clears in minutes, and a spend-cap 429 can last until next month.",
+ "analogy": "A retry of a model call is like a second call to a busy helpline:\n\n- A second call after a busy signal is correct.\n- A second call after \"wrong number\" does not help.\n- The line drops after you tell them to cancel an order. Get an order number before you call again, or you can cancel two times.\n\nThe analogy fails on time. A busy signal clears in minutes. A spend cap stays until the first day of a new month.",
  "diagram": "<svg viewBox=\"0 0 520 280\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Sort each error: fail fast, stop and alert, or back off and retry, then fall back\"><rect class=\"bx\" x=\"12\" y=\"128\" width=\"116\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"70\" y=\"155\" font-size=\"13\" text-anchor=\"middle\">Call model</text><line class=\"ln\" x1=\"132\" y1=\"150\" x2=\"166\" y2=\"150\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"172\" y=\"128\" width=\"124\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"234\" y=\"155\" font-size=\"13\" text-anchor=\"middle\">Which error?</text><line class=\"ln\" x1=\"300\" y1=\"142\" x2=\"350\" y2=\"40\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"300\" y1=\"150\" x2=\"350\" y2=\"118\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"300\" y1=\"158\" x2=\"350\" y2=\"194\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"356\" y=\"16\" width=\"152\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"432\" y=\"41\" font-size=\"13\" text-anchor=\"middle\">Fail fast</text><text class=\"ts\" x=\"432\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">400, 401, 403, 404</text><rect class=\"bx\" x=\"356\" y=\"96\" width=\"152\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"432\" y=\"121\" font-size=\"13\" text-anchor=\"middle\">Stop + alert</text><text class=\"ts\" x=\"432\" y=\"154\" font-size=\"11\" text-anchor=\"middle\">spend cap, billing</text><rect class=\"bxt\" x=\"356\" y=\"176\" width=\"152\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"432\" y=\"201\" font-size=\"13\" text-anchor=\"middle\">Back off + retry</text><text class=\"ts\" x=\"432\" y=\"234\" font-size=\"11\" text-anchor=\"middle\">429, 5xx, 529, network</text><path class=\"lnd\" d=\"M432 240 V252 H70 V176\" fill=\"none\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"214\" y=\"270\" font-size=\"11\" text-anchor=\"middle\">retry with jitter, then fall back</text></svg>",
  "diagram_caption": "Sort first: fix, stop or retry. Only the last group loops back.",
  "worked": {
-  "title": "Make an LLM step in a Temporal workflow safe to retry",
+  "title": "One night of errors through retry.py",
   "steps": [
    {
-    "say": "A nightly workflow reads each new dispute note (fake data), and asks a model to label it. Then it opens a case in the case system. The first version does both in one Activity, and that is the trap. If the case call times out, Temporal retries the whole Activity, and the model runs again.",
-    "code": "@activity.defn\nasync def label_and_open_case(note: str) -> str:\n    label = await call_model(note)       # no side effect, but billed\n    return await open_case(note, label)  # side effect\n",
-    "lang": "python"
+    "say": "The night job gets an overload. The provider is busy, so the loop waits and tries again. This is the output on the test Mac, with a fake server that gives 529 two times.",
+    "code": "$ uv run python w03/retry.py flaky\nattempt 1: OverloadedError, wait 0.4s\nattempt 2: OverloadedError, wait 1.0s\nA fixed reply of the fake server.\n",
+    "lang": "text"
    },
    {
-    "say": "Split it into two Activities. The model call changes nothing, so a retry of it is safe. The case call is the only step that changes the world. The workflow records each result once, so a replay never calls the model again.",
-    "code": "label = await workflow.execute_activity(\n    label_note, note, start_to_close_timeout=timedelta(seconds=60))\ncase_id = await workflow.execute_activity(\n    open_case, args=[key, label], start_to_close_timeout=timedelta(seconds=30))\n",
-    "lang": "python"
+    "say": "Next comes a rate limit with the header `retry-after: 2`. The loop does not guess a wait. It waits for the 2 seconds of the header, each time. After 4 tries, it uses the fallback.",
+    "code": "$ uv run python w03/retry.py 429\nattempt 1: RateLimitError, wait 2.0s\nattempt 2: RateLimitError, wait 2.0s\nattempt 3: RateLimitError, wait 2.0s\nattempt 4: RateLimitError. Fallback to the local model\nImplement exponential backoff with jitter when you receive rate limit errors ...\n",
+    "lang": "text"
    },
    {
-    "say": "Give the side effect an idempotency key that stays the same across retries. The workflow id plus the step name works, because it is fixed for this run. The case system stores the key, and returns the first case on a repeat.",
-    "code": "key = f\"{workflow.info().workflow_id}-open-case\"\n",
-    "lang": "python"
+    "say": "Then a 429 that looks the same and is not the same. It has no `retry-after`, and its details have the spend-cap code. One request, then the loop stops and raises the error. A person must act.",
+    "code": "$ uv run python w03/retry.py spend-cap\nspend cap, no retry (request_id=req_fake_1)\nanthropic.RateLimitError: Error code: 429 - {... 'details': {'error_code': 'enforced_spend_limit_reached'}}\n",
+    "lang": "text"
    },
    {
-    "say": "Inside the model Activity, turn the SDK retries off, and sort the errors. A bad request or a spend cap can never succeed, so you raise a non-retryable error. Everything else goes to the retry policy of Temporal. Check the current Temporal docs for exact names.",
-    "code": "client = anthropic.AsyncAnthropic(max_retries=0)  # Temporal owns retries\n\n@activity.defn\nasync def label_note(note: str) -> str:\n    try:\n        return await classify(client, note)\n    except anthropic.BadRequestError as e:\n        raise ApplicationError(str(e), non_retryable=True)\n    except anthropic.RateLimitError as e:\n        if is_spend_cap(e):\n            raise ApplicationError(\"spend cap reached\", non_retryable=True)\n        raise\n",
-    "lang": "python"
+    "say": "A 401 is a wrong key. A retry sends the same wrong key again. So the loop prints the request id and stops after one request.",
+    "code": "$ uv run python w03/retry.py 401\nnot retryable: 401 request_id=req_fake_1\nanthropic.AuthenticationError: Error code: 401 - {... 'type': 'authentication_error' ...}\n",
+    "lang": "text"
    },
    {
-    "say": "Now walk a bad night through it. The model answers, and then the case call times out after the system created the case. Temporal retries only `open_case` with the same key, and the case system returns the case that it already made. The log below is an example.",
-    "code": "label_note   attempt 1  ok       label=duplicate_charge\nopen_case    attempt 1  timeout  (case was created anyway)\nopen_case    attempt 2  ok       same key, returns case C-1042\nresult       one label, one case, one model bill\n",
+    "say": "Last, no server at the address. No header comes, so the loop uses full jitter: a random wait below 1, 2 and 4 seconds. Then the local model gives the answer.",
+    "code": "$ uv run python w03/retry.py down\nattempt 1: APIConnectionError, wait 1.0s\nattempt 2: APIConnectionError, wait 0.8s\nattempt 3: APIConnectionError, wait 1.5s\nattempt 4: APIConnectionError. Fallback to the local model\nImplement exponential backoff and respect the specified retry-after headers ...\n",
     "lang": "text"
    }
   ]
@@ -264,94 +309,102 @@
   {
    "lang": "python",
    "title": "w03/retry.py",
-   "src": "# w03/retry.py: classify errors, honor retry-after, back off with jitter, then fall back\nimport random\nimport time\nimport anthropic\nfrom llm import chat\n\nMODEL = \"claude-haiku-5-5\"\nMAX_TRIES = 4\nBASE_DELAY = 1.0   # seconds; doubles on each try\nMAX_DELAY = 30.0\n# SDK retries are off so you can watch your own loop. In real code, keep ONE retry layer.\nclient = anthropic.Anthropic(timeout=20.0, max_retries=0)\n\nRETRYABLE = (\n    anthropic.RateLimitError,       # 429 (except the spend cap, checked below)\n    anthropic.OverloadedError,      # 529: its own class, NOT a kind of InternalServerError\n    anthropic.InternalServerError,  # 500, 503 and other 5xx\n    anthropic.APIConnectionError,   # network trouble; APITimeoutError is a subclass\n)\n\n\ndef is_spend_cap(err):\n    \"\"\"A spend-cap 429 has no retry-after and keeps failing until access resumes.\"\"\"\n    body = err.body if isinstance(err.body, dict) else {}\n    details = body.get(\"error\", {}).get(\"details\") or {}\n    return details.get(\"error_code\") == \"enforced_spend_limit_reached\"\n\n\ndef wait_time(attempt, err):\n    try:  # the server may say exactly how long to wait\n        return float(err.response.headers[\"retry-after\"])\n    except (AttributeError, KeyError, TypeError, ValueError):\n        backoff = min(MAX_DELAY, BASE_DELAY * 2 ** (attempt - 1))\n        return random.uniform(0, backoff)  # \"full jitter\": anywhere from 0 to the backoff\n\n\ndef ask(messages):\n    for attempt in range(1, MAX_TRIES + 1):\n        try:\n            resp = client.messages.create(model=MODEL, max_tokens=1024, messages=messages)\n            return \"\".join(b.text for b in resp.content if b.type == \"text\")\n        except anthropic.RateLimitError as e:\n            if is_spend_cap(e):  # like a card at its credit limit: stop and alert a human\n                print(f\"spend cap reached, not retrying (request_id={e.request_id})\")\n                raise\n            last = e\n        except RETRYABLE as e:\n            last = e\n        except anthropic.APIStatusError as e:  # 400, 401, 403, 404, 413: fix the request instead\n            print(f\"not retryable: {e.status_code} request_id={e.request_id}\")\n            raise\n        if attempt < MAX_TRIES:\n            delay = wait_time(attempt, last)\n            print(f\"attempt {attempt}: {type(last).__name__}, waiting {delay:.1f}s\")\n            time.sleep(delay)\n    print(\"Claude kept failing, falling back to the local model\")\n    return chat(messages, provider=\"ollama\")\n\n\nprint(ask([{\"role\": \"user\", \"content\": \"Give one tip for handling API rate limits.\"}]))\n",
-   "run": "ANTHROPIC_BASE_URL=http://localhost:9 uv run python w03/retry.py"
+   "src": "# w03/retry.py: sort the error, use retry-after, back off with jitter, then fall back\n#   uv run python w03/retry.py              # the local model: the first try gives the answer\n#   uv run python w03/retry.py flaky        # a fake server: 529 two times, then a reply\n#   uv run python w03/retry.py 429          # a rate limit with retry-after: 2\n#   uv run python w03/retry.py spend-cap    # a 429 that does not clear\n#   uv run python w03/retry.py 401          # an error that you fix\n#   uv run python w03/retry.py down         # no server: retries, then the fallback\n# No key, no cost. With LLM_PROVIDER=claude and no mode, the loop calls the paid API: your choice.\nimport random\nimport sys\nimport time\n\nimport anthropic\n\nimport llm\nfrom llm import chat\n\nMAX_TRIES = 4\nBASE_DELAY = 1.0   # seconds; the backoff doubles after each try\nMAX_DELAY = 30.0\n\nRETRYABLE = (\n    anthropic.RateLimitError,       # 429 (but not the spend cap: see below)\n    anthropic.OverloadedError,      # 529: its own class, NOT a kind of InternalServerError\n    anthropic.InternalServerError,  # 500 and each other 5xx\n    anthropic.APIConnectionError,   # network trouble; APITimeoutError is a subclass\n)\n\n\ndef is_spend_cap(err):\n    \"\"\"A spend-cap 429 has no retry-after, and it fails until access comes back.\"\"\"\n    body = err.body if isinstance(err.body, dict) else {}\n    details = body.get(\"error\", {}).get(\"details\") or {}\n    return details.get(\"error_code\") == \"enforced_spend_limit_reached\"\n\n\ndef wait_time(attempt, err):\n    try:  # the server can say exactly how long to wait\n        return float(err.response.headers[\"retry-after\"])\n    except (AttributeError, KeyError, TypeError, ValueError):\n        backoff = min(MAX_DELAY, BASE_DELAY * 2 ** (attempt - 1))\n        return random.uniform(0, backoff)  # full jitter: a random time from 0 to the backoff\n\n\ndef ask(messages, client, model, **extras):\n    for attempt in range(1, MAX_TRIES + 1):\n        try:\n            resp = client.messages.create(model=model, max_tokens=1024, messages=messages, **extras)\n            return \"\".join(b.text for b in resp.content if b.type == \"text\")\n        except anthropic.RateLimitError as e:\n            if is_spend_cap(e):  # like a card at its credit limit: stop, and tell a person\n                print(f\"spend cap, no retry (request_id={e.request_id})\")\n                raise\n            last = e\n        except RETRYABLE as e:\n            last = e\n        except anthropic.APIStatusError as e:  # 400, 401, 403, 404, 413: correct the request\n            print(f\"not retryable: {e.status_code} request_id={e.request_id}\")\n            raise\n        if attempt < MAX_TRIES:\n            delay = wait_time(attempt, last)\n            print(f\"attempt {attempt}: {type(last).__name__}, wait {delay:.1f}s\")\n            time.sleep(delay)\n    print(f\"attempt {MAX_TRIES}: {type(last).__name__}. Fallback to the local model\")\n    return chat(messages, provider=\"ollama\")\n\n\nif __name__ == \"__main__\":\n    mode = sys.argv[1] if len(sys.argv) > 1 else \"model\"\n    # The SDK retries are off (max_retries=0), so that this loop is the one layer that retries.\n    if mode == \"model\":\n        client = llm.claude_client().with_options(timeout=20.0, max_retries=0)\n        model, extras = llm.claude_model(), llm.claude_extras()\n    else:\n        from w03 import fake_errors\n        url = \"http://127.0.0.1:9\" if mode == \"down\" else fake_errors.start().url\n        client = anthropic.Anthropic(base_url=url, api_key=\"fake\", timeout=20.0, max_retries=0)\n        model, extras = f\"fake-{mode}\", {}\n    print(ask([{\"role\": \"user\", \"content\": \"Give one tip for API rate limits, in one sentence.\"}], client, model, **extras))\n",
+   "run": "uv run python w03/retry.py flaky"
+  },
+  {
+   "lang": "python",
+   "title": "w03/fake_errors.py",
+   "src": "# w03/fake_errors.py: a fake Messages API server on your Mac that answers with the error you ask for\n#   uv run python w03/fake_errors.py    # serves at http://127.0.0.1:8099 until Ctrl+C\n# The other scripts of this lesson start it in a thread. No model, no key, no cost.\n# The model name of a request selects the answer: fake-ok, fake-429, fake-529, fake-spend-cap, fake-flaky, fake-slow.\nimport json\nimport threading\nimport time\nfrom http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n\nTYPES = {400: \"invalid_request_error\", 401: \"authentication_error\", 402: \"billing_error\", 403: \"permission_error\",\n         404: \"not_found_error\", 413: \"request_too_large\", 429: \"rate_limit_error\", 500: \"api_error\",\n         504: \"timeout_error\", 529: \"overloaded_error\"}  # the error types of the Claude docs\nOK = {\"id\": \"msg_fake\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"fake\", \"stop_reason\": \"end_turn\",\n      \"stop_sequence\": None, \"usage\": {\"input_tokens\": 5, \"output_tokens\": 8},\n      \"content\": [{\"type\": \"text\", \"text\": \"A fixed reply of the fake server.\"}]}\n\n\nclass Handler(BaseHTTPRequestHandler):\n    def log_message(self, *args):  # no access log\n        pass\n\n    def do_POST(self):\n        server = self.server\n        body = json.loads(self.rfile.read(int(self.headers[\"Content-Length\"])))\n        server.count += 1  # the scripts read this count\n        server.times.append(time.perf_counter())\n        mode = str(body.get(\"model\", \"\")).removeprefix(\"fake-\")\n        headers = {}\n        if mode == \"slow\":\n            time.sleep(3)  # longer than a short client timeout\n        if mode == \"flaky\":\n            mode = \"529\" if server.count <= 2 else \"ok\"  # two overloads, then a reply\n        if mode in (\"ok\", \"slow\"):\n            status, out = 200, OK\n        elif mode == \"spend-cap\":  # a 429 that does not clear: no retry-after, and a code in the details\n            details = {\"error_code\": \"enforced_spend_limit_reached\"}\n            status, out = 429, {\"type\": \"error\", \"error\": {\"type\": \"rate_limit_error\", \"message\": \"spend cap\", \"details\": details}}\n        else:\n            status = int(mode)\n            out = {\"type\": \"error\", \"error\": {\"type\": TYPES.get(status, \"api_error\"), \"message\": f\"fake {status}\"}}\n            if status == 429:\n                headers[\"retry-after\"] = \"2\"  # seconds\n        if status != 200:\n            out[\"request_id\"] = f\"req_fake_{server.count}\"\n        data = json.dumps(out).encode()\n        try:\n            self.send_response(status)\n            self.send_header(\"Content-Type\", \"application/json\")\n            self.send_header(\"Content-Length\", str(len(data)))\n            self.send_header(\"request-id\", f\"req_fake_{server.count}\")\n            for name, value in headers.items():\n                self.send_header(name, value)\n            self.end_headers()\n            self.wfile.write(data)\n        except (BrokenPipeError, ConnectionResetError):  # the client went away (a timeout)\n            pass\n\n\ndef start(port=8099):\n    \"\"\"Start the fake server in a thread. Return it; `server.count` is the number of requests so far.\"\"\"\n    server = ThreadingHTTPServer((\"127.0.0.1\", port), Handler)\n    server.count, server.times = 0, []\n    server.url = f\"http://127.0.0.1:{server.server_address[1]}\"\n    threading.Thread(target=server.serve_forever, daemon=True).start()\n    return server\n\n\nif __name__ == \"__main__\":\n    print(f\"fake server at {start().url} (Ctrl+C to stop)\")\n    threading.Event().wait()\n",
+   "run": "uv run python w03/fake_errors.py"
   }
  ],
- "kotlin": "On Quarkus, wrap the AI service call with SmallRye Fault Tolerance annotations, in place of a loop that you write by hand. The `@Retry` annotation of MicroProfile also takes `abortOn`. There, you list the exception types that must never get a retry, such as the bad-request and auth errors of your client.\n\nThe official Java SDK also gives you typed exceptions:\n\n- `RateLimitException` for 429\n- `InternalServerException` for 5xx\n- `BadRequestException` and `UnauthorizedException` for errors that you must fix\n- `SseException` for errors in the middle of a stream\n\nIt retries twice by default, and `.maxRetries(...)` on the client builder changes that. Keep one retry layer: turn the SDK retries down if Fault Tolerance or a Temporal Activity owns retries. Check the current Quarkus and SDK docs for exact names.\n\n```kotlin\n@ApplicationScoped\nclass SafeBot(private val cloud: CloudBot, private val local: LocalBot) {\n\n    @Timeout(20_000)\n    @Retry(maxRetries = 3, delay = 1000, jitter = 500)\n    @Fallback(fallbackMethod = \"useLocal\")\n    fun ask(question: String): String = cloud.chat(question)\n\n    fun useLocal(question: String): String = local.chat(question)\n}\n```",
- "mistake": "The usual mistake: you retry every error the same way. Three things go wrong:\n\n- A retry of a 400 or a 401 only repeats a broken request.\n- A retry of a spend-cap 429 keeps failing until the cap resets, and it adds load and noise.\n- A retry of a step with a side effect can do the action twice.\n\nSort the error first, and put an idempotency key on anything that changes state.",
- "tie_in": "This is your payments playbook, applied to a new upstream. In Temporal, the model call becomes an Activity with a retry policy. Errors such as a bad request or a spend cap go on its non-retryable list.",
+ "kotlin": "On Quarkus, put SmallRye Fault Tolerance annotations on the AI service call, and do not write a loop. The `@Retry` annotation has `maxRetries`, `delay`, `jitter` and `abortOn`. In `abortOn`, you list the exception types that stop the retries, such as the bad-request and auth errors of your client.\n\nThe Java SDK of Claude also gives you one exception type for each kind of error. The Claude docs list these:\n\n- `RateLimitException` for 429.\n- `InternalServerException` for each 5xx.\n- `BadRequestException` and `UnauthorizedException` for errors that you fix.\n- `SseException` for an error event in a stream.\n\nThe SDK retries two times by default, and `.maxRetries(...)` on the client builder changes that. Keep one retry layer: set the SDK retries to 0 if Fault Tolerance or a Temporal Activity retries. Read the Quarkus and SDK docs for the exact names.\n\n```kotlin\n@ApplicationScoped\nclass SafeBot(private val cloud: CloudBot, private val local: LocalBot) {\n\n    @Timeout(20_000)\n    @Retry(maxRetries = 3, delay = 1000, jitter = 500)\n    @Fallback(fallbackMethod = \"useLocal\")\n    fun ask(question: String): String = cloud.chat(question)\n\n    fun useLocal(question: String): String = local.chat(question)\n}\n```",
+ "mistake": "The usual mistake: you retry each error in the same way. Three things go wrong:\n\n- A retry of a 400 or a 401 sends the same wrong request again.\n- A retry of a spend-cap 429 fails until the cap ends, and it adds load.\n- A retry of a step with a side effect can do the action two times.\n\nSort the error first. Put an idempotency key on each action that changes state.",
+ "tie_in": "This is your payments method, with a new source system. In Temporal, the model call is an Activity with a retry policy. A bad request and a spend cap are non-retryable errors of that Activity.",
  "task": {
-  "title": "Make a call that survives failure",
+  "title": "Make a call that survives a failure",
   "steps": [
-   "Run `uv run python w03/retry.py` with your real key, and confirm that it answers on the first try.",
-   "Run it with `ANTHROPIC_API_KEY=bad` in front, and confirm that it fails fast with a request id.",
-   "Run it with `ANTHROPIC_BASE_URL=http://localhost:9` in front. Watch the waits and the fallback to Ollama.",
-   "Change `timeout` to 0.5 seconds. Note which error class you get, and which `except` branch catches it.",
-   "Add a total time budget: stop the retries once 20 seconds pass, even if attempts remain.",
-   "Print one log line for each attempt, with the attempt number, the error class, the wait and the request id when there is one.",
-   "Write down every retry layer that a Temporal version of this call has, and the single layer that you keep."
+   "Run `uv run python w03/retry.py`, then `uv run python w03/retry.py 401`. Compare the two results.",
+   "Run `uv run python w03/retry.py 429`. Compare each wait with the `retry-after` value of the fake server.",
+   "Add a time budget to `ask()`: stop the retries when 5 seconds are gone. Run the `429` mode again.",
+   "Add the request id to each `attempt` line, when the error has one. Run the `flaky` mode.",
+   "Write the retry layers of a Temporal version of this call, and the one layer that you keep. Then commit: `git add -A && git commit -m \"w03d5\"`."
   ],
   "hints": [
-   "In the `anthropic` package, a timeout error is a kind of connection error. Look at the class list in `RETRYABLE`.",
-   "For the time budget, record `time.monotonic()` before the loop, and check it before each sleep.",
-   "Connection errors carry no response, so they have no request id to log."
+   "For the time budget, keep `time.monotonic()` from before the loop, and compare before each sleep.",
+   "A connection error has no response, so it has no request id. Use `getattr(last, \"request_id\", None)`.",
+   "Your choice, with your own key: `LLM_PROVIDER=claude uv run python w03/retry.py` sends one request to the Claude API through the same loop."
   ],
-  "done_when": "You saw an error that fails fast, retries with jittered waits, and a fallback answer from Ollama. Your loop also stops on a total time budget."
+  "done_when": "You saw an error that stops at once, retries with different waits, and a fallback answer from the local model. Your loop also stops when its time budget is gone."
  },
  "explain_back": {
-  "prompt": "Explain to a teammate, in 3 or 4 sentences, how you decide whether to retry a failed model call. Mention one error that never recovers, why retries live in one layer, and how idempotency fits in.",
-  "answer": "First, I sort the error by who has to act. Overloads and rate limits clear with time, so only those get a retry, with `retry-after` or jittered backoff. A spend cap never clears with retries, so we stop and alert a human. Retries live in one layer, because stacked layers multiply into dozens of calls in an outage. The model call has no side effect, so the risk sits in the step around it, and that step gets its own idempotency key."
+  "prompt": "Explain to a teammate, in 3 to 4 sentences, how you decide to retry a failed model call. Name one error that does not clear, say why one layer retries, and say where the idempotency key goes.",
+  "answer": "First, I sort the error by who must act. An overload or a rate limit clears with time, so it gets a retry, with `retry-after` or a backoff with jitter. A spend cap does not clear with retries, so we stop and tell a person. One layer retries, because stacked layers multiply: three layers of 3 tries sent 27 requests in our test. The model call has no side effect, so the key goes on the step that has one."
  },
  "recap": [
-  "Sort errors: fix the request (400, 401, 403, 404), wait and retry (429, 5xx, 529), or stop and alert (spend cap, billing).",
-  "The SDKs retry twice and honor `retry-after`. Set `timeout` and `max_retries` yourself.",
+  "Sort errors: fix the request (400, 401, 403, 404, 413), wait and retry (429, 5xx, 529), or stop and tell a person (spend cap, billing).",
+  "The SDKs retry two times and use `retry-after`. Set `timeout` and `max_retries` in your code.",
   "In the `anthropic` package, `OverloadedError` (529) is not an `InternalServerError`.",
-  "Rate limits are token buckets, so bursts trip them. OpenAI counts `max_tokens` against TPM.",
-  "Retry at one layer, with full jitter and a cap on attempts and time.",
-  "The model call has no side effect. Give the side effect an idempotency key."
+  "A rate limit is a token bucket, so a burst gets a 429 where a steady stream does not.",
+  "Retry at one layer. Three layers of 3 tries sent 27 requests for one user request.",
+  "The model call has no side effect. Give the side effect an idempotency key, and store the reply that you accept."
  ],
  "check": [
   {
-   "q": "Your batch job sees these four errors. Which one is worth a retry?",
+   "q": "Your batch job gets these four errors. Which one can a retry clear?",
    "options": [
     "401 `authentication_error`",
-    "400 `invalid_request_error` about a bad schema",
+    "400 `invalid_request_error` for a bad schema",
     "429 with `enforced_spend_limit_reached`",
     "529 `overloaded_error`"
    ],
    "answer": 3,
-   "why": "An overload clears with time. The other three fail the same way until someone fixes something."
+   "why": "An overload clears with time. The other three fail in the same way until a person changes something."
   },
   {
-   "q": "Your app gets 429s while its request count is only 40% of the limit per minute. What is a likely cause?",
+   "q": "Your app gets a 429 when its request count is only 40% of the limit for each minute. What is a likely cause?",
    "options": [
-    "Traffic comes in bursts, and each burst empties the bucket",
-    "Streaming calls count twice against the request limit",
-    "The model is retired, so the API returns 429 instead of 404",
-    "Each 429 adds a penalty that lowers your limit for one hour"
+    "The traffic comes in bursts that empty the bucket",
+    "A stream counts as two requests for the request limit",
+    "The model is retired, so the API gives 429 and not 404",
+    "Each 429 makes your limit lower for the next hour"
    ],
    "answer": 0,
-   "why": "Limits refill all the time, so a burst can trip them even when the average per minute is low."
+   "why": "The allowance fills at a steady rate. In the simulation, a burst of 30 requests got 6 through."
   },
   {
-   "q": "One Temporal Activity asks a model whether to refund, then calls the refund API. The refund call succeeds, but its response times out. What happens on the Activity retry?",
+   "q": "One Temporal Activity asks a model if a refund is correct, then calls the refund API. The refund succeeds, but its response has a timeout. What occurs on the retry of the Activity?",
    "options": [
-    "Nothing runs twice, because Temporal skips the lines that already succeeded",
-    "The whole Activity runs again, so a refund without a key can go out twice",
-    "The SDK rolls the first refund back, and then the Activity runs again",
-    "Temporal treats the timeout as final and does not retry the Activity"
+    "No line runs again, because Temporal skips the lines that succeeded",
+    "The full Activity runs again, so the refund can go out two times",
+    "The SDK cancels the first refund, and then the Activity runs again",
+    "Temporal takes the timeout as final and does not retry the Activity"
    ],
    "answer": 1,
-   "why": "An Activity retries as a whole, so the side effect needs an idempotency key or an Activity of its own."
+   "why": "Temporal retries an Activity as one unit. So the side effect needs an idempotency key, or its own Activity."
   }
  ],
  "deeper": {
   "minutes": 15,
-  "body": "Not every failure comes with a status code. In August and September 2025, Anthropic had [three infrastructure bugs at the same time](https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues). They lowered answer quality, while every request still returned a normal response. The public postmortem lists them:\n\n- Some requests went to servers set up for a different context window. This started at 0.8% of Sonnet 4 requests, and peaked at 16% in the worst hour.\n- Some outputs were corrupted, such as Thai or Chinese characters inside English answers.\n- A compiler bug on one type of chip changed how the next token was picked.\n\nThe routing was \"sticky\", so retries in the same session often hit the same bad server. Standard evals missed the problems at first. The lesson for you: watch output quality as well as HTTP codes. The Evals and Production sections build the tools for that.\n\nTwo more patterns from backend work carry over:\n\n- A circuit breaker stops calls to a provider after repeated failures in a short window, then tries again later. It protects you and the provider in an outage.\n- Failover sends the request to a second provider after the first one fails. Hedging sends it to both at once, and takes the first answer. Hedging cuts the wait, but roughly doubles the token cost.\n\n[The integration of Temporal with the OpenAI Agents SDK](https://docs.temporal.io/develop/python/integrations/openai-agents) already runs each model call as an Activity. It uses a 60-second start-to-close timeout by default, and you can set its retry policy.\n\nInterview angle: \"How do you make an LLM call reliable in a payment flow?\" A strong answer covers these points:\n\n- a timeout for each use case, and streaming for long outputs\n- error classes sorted into retry and never-retry, with spend caps on the never side\n- `retry-after` honored, then exponential backoff with full jitter and a cap\n- one retry layer, with the SDK retries turned down if Temporal owns retries\n- side effects kept out of the retried unit, or protected by idempotency keys\n- a circuit breaker, and a fallback model or provider\n- the request id in the log for every call\n- quality monitoring, because some outages return HTTP 200\n\nA follow-up that you can get: \"You see 429s at 40% of your request limit. Why?\" Name the likely causes:\n\n- bursts that empty the token bucket\n- a token limit that binds before the request limit\n- `max_tokens` that counts against the TPM of OpenAI\n- spike limits such as `slow_down`\n\nThen name the fixes:\n\n- a queue that smooths the traffic\n- a slow ramp\n- caching, which frees input-token budget on Claude"
+  "body": "Some failures have no status code. In August and September 2025, Anthropic had [three infrastructure bugs](https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues) at the same time. The quality of the answers went down, and each request still got a normal response. The public postmortem lists them:\n\n- Some requests went to servers that were set up for a different context window. This started at about 0.8% of Sonnet 4 requests. In the worst hour, it was 16%.\n- Some outputs were corrupted by a wrong setting on one type of chip.\n- A compiler bug on that type of chip changed the choice of the next token.\n\nThe postmortem says that the routing was \"sticky\". So a retry in the same session often went to the same bad server. The rule for you: monitor the quality of the output, and not only the HTTP codes. The lessons on evals and on production give you the tools.\n\nTwo more patterns from backend work apply here:\n\n- A circuit breaker stops the calls to a provider after repeated failures in a short period. It tries again later. It protects you and the provider in an outage.\n- Failover sends the request to a second provider after the first one fails. Hedging sends it to the two at the same time, and takes the first answer. Hedging cuts the wait, but it costs about two times the tokens.\n\n[The Temporal integration for the OpenAI Agents SDK](https://docs.temporal.io/develop/python/integrations/openai-agents) runs each model call as an Activity. Its docs give a default `start_to_close_timeout` of 60 seconds.\n\nInterview question: \"How do you make an LLM call reliable in a payment flow?\" A strong answer has these points:\n\n- A timeout for each use case, and a stream for a long output.\n- Error classes sorted into retry and no retry, with the spend cap on the no-retry side.\n- `retry-after` first, then exponential backoff with full jitter and a maximum.\n- One retry layer, with the SDK retries at 0 when Temporal retries.\n- Each side effect out of the retried unit, or with an idempotency key.\n\nAdd three more points if there is time: a circuit breaker with a fallback model, the request id in each log line, and quality monitoring.\n\nA possible second question: \"You get a 429 at 40% of your request limit. Why?\" Give the likely causes:\n\n- Bursts that empty the token bucket.\n- A token limit that you reach before the request limit.\n- An output limit that is too high, on OpenAI.\n- A sharp increase of usage.\n\nThen give the corrections:\n\n- A queue that makes the traffic steady.\n- A slow increase of the rate.\n- Caching, which frees input tokens of the limit on Claude."
  },
  "sources": [
   {
-   "title": "Errors (Anthropic)",
+   "title": "Errors (Claude docs)",
    "url": "https://platform.claude.com/docs/en/api/errors"
   },
   {
-   "title": "Rate limits (Anthropic)",
+   "title": "Rate limits (Claude docs)",
    "url": "https://platform.claude.com/docs/en/api/rate-limits"
   },
   {
-   "title": "Rate limits (OpenAI)",
+   "title": "Rate limits (OpenAI API docs)",
    "url": "https://developers.openai.com/api/docs/guides/rate-limits"
+  },
+  {
+   "title": "What is a Temporal Retry Policy? (Temporal docs)",
+   "url": "https://docs.temporal.io/encyclopedia/retry-policies"
   },
   {
    "title": "A postmortem of three recent issues (Anthropic)",
