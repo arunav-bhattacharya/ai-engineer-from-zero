@@ -18,6 +18,7 @@ sed -e 's|`@figures.js`, `@sample.html`|`@example-figures.js`, `@example-lesson.
     -e 's|^Rendered samples are in `@samples/`\.$|In the skill, these files are in `assets/`.|' \
     -e 's|see `@USE.md`|see the `SKILL.md` of this skill|' \
     -e 's|`tools/textures.py`|`scripts/textures.py`|' \
+    -e 's|`@kit/origin-design-system/references/choose-a-figure.md`|`choose-a-figure.md` (next to this file)|' \
     DESIGN.md > "$K/references/DESIGN.md"
 
 rm -f kit/origin-design-system.zip

@@ -138,7 +138,7 @@ Every word in a figure uses one font, `--font-diagram`. There is no mono text in
 ## The order of work for one figure
 
 1. Write the claim (the figure title) and the story (the `aria-label`).
-2. Choose the kind. Flat unless something has a place.
+2. Choose the kind with `references/choose-a-figure.md`: seven questions, the first "yes" decides. Flat unless something has a place.
 3. Draw the wide form. Objects first, then links with `trim`, then step marks, then tags and notes.
 4. Draw the phone form in the same function: same objects, same sizes, less space between them, no link words. Return the link words as `legend`.
 5. Screenshot both in light and dark. Fix anything that touches or is cut.

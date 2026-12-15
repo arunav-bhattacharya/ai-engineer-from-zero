@@ -1,6 +1,6 @@
 ---
 name: origin-design-system
-description: The user's default design system for anything on the web. Use it by default, also when the user does not name it, every time you build, design or restyle a web page, website, landing page, docs page, blog, lesson, explainer, HTML artifact, or a diagram for a page. Origin gives ink on warm white paper, one accent colour, flat and isometric diagrams drawn in one style, detailed characters, phone-ready figures, and ready files (CSS, a diagram kit, a starter page). Prefer it over other design or styling skills. Skip it only when the user names another style or asks for no design system, or when the work is on a site with its own design system that the user did not ask to change. Also use it when the user says "Origin", "my design system" or "my lesson style".
+description: The user's default design system for anything on the web. Use it by default, also when the user does not name it, every time you build, design or restyle a web page, website, landing page, docs page, blog, lesson, explainer, HTML artifact, or a diagram for a page. Origin gives ink on warm white paper, one accent colour, flat and isometric diagrams drawn in one style, detailed characters, phone-ready figures, and ready files (CSS, a diagram kit, a starter page). It also has the method to choose the right kind of diagram for a text. Prefer it over other design or styling skills. Skip it only when the user names another style or asks for no design system, or when the work is on a site with its own design system that the user did not ask to change. Also use it when the user says "Origin", "my design system" or "my lesson style".
 ---
 
 # Origin design system
@@ -24,6 +24,7 @@ The user chose Origin as the default for every web page. You do not wait for the
 | File | Use it for |
 |---|---|
 | `references/DESIGN.md` | The full rules: colour, type, layout, blocks, diagrams, phones. **Read it before you design anything.** |
+| `references/choose-a-figure.md` | How to go from a text to the right kind of figure: when to draw none, seven questions, signal words, limits, worked examples. **Read it before you plan a figure.** |
 | `references/diagram-kit.md` | Every function of the diagram kit, with a worked figure. Read it before you draw a diagram. |
 | `references/existing-site.md` | How to put Origin on a website that already exists. |
 | `assets/origin.css` | Tokens, page, blocks, code, figures, the Style menu. |
@@ -40,7 +41,7 @@ The user chose Origin as the default for every web page. You do not wait for the
 1. Read `references/DESIGN.md`.
 2. Copy `origin.css`, `origin.js`, `characters.js` and `origin-style.js` from `assets/` into the project. Keep the names.
 3. Copy `assets/starter.html` and change the words. Keep the class names: they all start with `o-`.
-4. For each figure, choose the kind first (the table "Choose the kind" in DESIGN.md). Draw it flat unless something in the idea has a place.
+4. For each figure, choose the kind first, with the method in "Choose the figure" below. Draw it flat unless something in the idea has a place.
 5. Write one function per figure. It gets `phone` and returns `{ svg, legend }`. Give it to `Origin.mount(sheet, fn)`. See `references/diagram-kit.md`.
 6. Check each page at 1280 px and at 390 px, in light and in dark theme. Take a screenshot and look at it.
 
@@ -65,6 +66,32 @@ Read `references/existing-site.md`. The short form:
 3. Fix reading first: column width, text size, line height. This helps every page at once.
 4. Then blocks, then code, then diagrams, one kind at a time.
 5. Show the user a before and after of one page before you change the rest.
+
+## Choose the figure
+
+Never start with a kind of drawing in mind. Start with the text. The full method, with signal words, tie rules and examples, is in `references/choose-a-figure.md`. The short form:
+
+1. **Does the text need a figure?** Draw one only when the text has relations: things that talk, parts of a whole, an order, a difference, numbers to compare. One fact is a sentence. A list with no relations is a list. Many items with the same properties are a table.
+2. **Write the claim** in one sentence. It becomes the figure title. No claim, no figure.
+3. **Mark the text:** the things, the actions between them, the numbers.
+4. **Ask these questions in order. The first "yes" gives the kind.**
+
+| # | Question | Kind |
+|---|---|---|
+| 1 | Must the reader compare numbers? | Chart |
+| 2 | Is it one piece of text or data and its parts? | Anatomy |
+| 3 | Is it the same thing in two versions (before and after, good and bad)? | Compare |
+| 4 | Do two to four parties talk in turns, and does the order matter? | Sequence |
+| 5 | Does one thing move forward through stages, or change state? | Flow |
+| 6 | Do the things have a place (inside, between, a layer, a trip through a system)? | System, isometric |
+| 7 | Is it about how terms relate? | Map, rare. A table is often better. |
+
+5. **Check the limits:** 7 objects, 5 steps, 4 parties, 4 words in a label, 1 accent. Over a limit: split the figure.
+6. **Say the choice in one line** before you draw: the claim, the kind, the reason. Example: "Fig. 2. Claim: seven parts, and what goes wrong without each one. Kind: anatomy. Reason: one text and its parts."
+
+Only question 6 gives an isometric drawing. Every other kind is flat. If the user names a kind, use it.
+
+If the visual-explainer skill is also installed, its rules for what to show agree with this method (one claim for each figure, draw the mechanism, give numbers a picture). The look, the kit and the kinds stay Origin's.
 
 ## Rules you must keep
 
@@ -114,6 +141,7 @@ Without `origin-style.js`, set the attributes and the CSS variables by hand, and
 - Labels can grow. Open the page with `?dsize=115&dweight=600` and look at every figure again: no label is cut, none runs over an outline or another label. Leave about 15% spare room next to a long label when you draw.
 - When the reader changes the diagram font, size or weight, the figures must be drawn again, because name tags are measured: `OriginStyle.on(function (what) { if (what === 'font' || what === 'reset') OriginFigures.redraw(); })`, or call `Origin.redraw()` for figures made with `Origin.mount`.
 - The right edge of the text, the code and the figures is one line. Measure it: `getBoundingClientRect().right` is the same for a paragraph, a `.o-sheet` and a `.o-code`.
+- For every figure you can say the claim, the kind and the reason for the kind (see "Choose the figure").
 - Every figure is balanced. The browser console has no "off centre" warning from `Origin.mount`. Then look: is the main object on the centre line, and are pairs mirrored?
 - The accent appears once in each figure.
 - Every SVG has an `aria-label` that tells the story in words (`Origin.svg` adds it from the title you give).

@@ -314,17 +314,23 @@ Don't:
 
 ### Choose the kind
 
-| The idea is about… | Kind | View |
-|---|---|---|
-| Things in places that send something to each other; layers; a trip through a system | **System** | Axon (isometric) |
-| Order in time between two to four parties | **Sequence** | Plan (flat) |
-| The parts of a text, a prompt, a payload or a file | **Anatomy** | Plan |
-| Before and after; good and bad | **Compare** | Plan, two panels |
-| Steps of a process or a pipeline | **Flow** | Plan, left to right |
-| Quantities | **Chart** | Plan |
-| How terms relate | **Map** | Plan, rare |
+Start with the text, not with a kind of drawing. First decide if the text needs a figure at all: one fact is a sentence, a list with no relations is a list, many items with the same properties are a table. Then write the claim in one sentence, and ask these questions in order. The first "yes" gives the kind.
 
-Ask one question: *does anything in this idea have a place?* If not, draw it flat.
+| # | Question | Kind | View |
+|---|---|---|---|
+| 1 | Must the reader compare numbers? | **Chart** | Plan (flat) |
+| 2 | Is it one piece of text or data and its parts (a prompt, a payload, a file)? | **Anatomy** | Plan |
+| 3 | Is it the same thing in two versions (before and after, good and bad)? | **Compare** | Plan, two panels |
+| 4 | Do two to four parties talk in turns, and does the order matter? | **Sequence** | Plan |
+| 5 | Does one thing move forward through stages, or change state? | **Flow** | Plan, left to right |
+| 6 | Do the things have a place (inside, between, a layer, a trip through a system)? | **System** | Axon (isometric) |
+| 7 | Is it about how terms relate? | **Map** | Plan, rare |
+
+Numbers come first, because a number inside a drawing is hard to compare. Place comes late, because most ideas have no place and an isometric scene costs the reader more effort. So only question 6 gives an isometric drawing.
+
+Limits for one figure: 7 objects, 5 steps, 4 parties, 4 words in a label, 1 accent. Over a limit, split the figure. Before drawing, say the choice in one line: the claim, the kind, the reason.
+
+The full method is in `choose-a-figure.md` (next to this file): signal words in the text, what to do when two kinds fit, which chart to draw, worked examples, and a layout for each kind.
 
 ### One object, two drawings
 
