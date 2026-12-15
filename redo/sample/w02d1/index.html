@@ -1946,7 +1946,7 @@ window.afzCprog = function (n, N, show) {
       <div class="ido-stage__foot"><div class="ido-dots" id="dots" role="group" aria-label="Steps"></div><div class="ido-stage__legend" id="legend"></div></div>
     </section>
 <section class="group g-theory" id="theory" aria-labelledby="theory-h"><div class="group__head"><h2 class="group__title" id="theory-h">Lesson</h2><span class="group__meta">6 parts · 3 videos</span></div>
-<article class="sec ido-card" id="sec-1" data-sec="0"><div class="eyebrow-row"><span class="ido-eyebrow">Part 1 of 6</span></div><h3>What the model really reads</h3><div class="prose"><p>Count tokens, never words. A model reads and writes tokens, and each bill and each limit uses tokens.</p><p>A model is one large math formula, and math works only on numbers. So a model never sees letters or words. Each call makes a round trip:</p><ol><li>A tokenizer divides your text into pieces. Each piece is a token.</li><li>The tokenizer replaces each token with its ID number.</li><li>The model reads the list of numbers. It writes new numbers, one at a time.</li><li>The tokenizer changes those numbers back into text.</li></ol><p>Recall from <a class="lid" href="../w01d2/" data-lid="w01d2">Lesson 4: How an LLM writes text</a> that a model writes text one small piece at a time. That piece is a token.</p><p>The figure shows four texts and their tokens. Most tokenizers have these patterns:</p><ul><li>A common word, such as <code> bill</code>, is one token. The space before the word is a part of the token.</li><li>A rare word, such as <code>idempotency</code>, divides into two or more pieces.</li><li><code> Payment</code> and <code> payment</code> get different IDs, because the case changes the token.</li><li>The full list of the tokens of a tokenizer is its vocabulary. A vocabulary has tens of thousands of entries or more.</li></ul><p>Why does the unit matter? Think of a cost estimate for a support bot in English, Hindi and Bengali:</p><ol><li>You count the words of a typical chat.</li><li>You multiply by the price on the pricing page.</li><li>The price is in dollars for each million tokens. So the estimate is wrong.</li></ol><p>In English, 100 words are about 130 tokens. So the real cost is about 30% higher than the estimate. Code, numbers and other languages make the gap larger.</p><p><strong>A token is a different unit from a word. Count tokens, never words.</strong></p><p>Next action: do the box below. It shows the pieces of four texts.</p></div><figure class="o-fig secfig" id="fig-pieces"><h4 class="o-fig__t">A common word is one token, and a rare word is three</h4><div class="o-sheet" data-fig="pieces"></div><figcaption><b>Four texts and their token counts.</b> Counted with the tokenizer o200k_base of OpenAI. Each tokenizer has its own pieces and its own IDs.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 4 min</span>See the pieces</div><ol><li>In the course repo (<code>~/code/ai-from-zero-labs</code>), run <code>uv add tiktoken</code> one time. The package costs nothing, and it runs on your Mac.</li><li>Make the file <code>w02/peek_tokens.py</code> with the code of the box, and run it. The first run downloads the tokenizer file.</li><li>Run it with your own words: <code>uv run python w02/peek_tokens.py " Quarkus" " Temporal" " chargeback"</code>.</li></ol><div class="code"><div class="code__bar"><b class="code__tab">w02/peek_tokens.py</b><span>uv run python w02/peek_tokens.py</span></div><pre><span class="c1"># w02/peek_tokens.py</span>
+<article class="sec ido-card" id="sec-1" data-sec="0"><div class="eyebrow-row"><span class="ido-eyebrow">Part 1 of 6</span></div><h3>What the model really reads</h3><div class="prose"><p>Count tokens, never words. A model reads and writes tokens, and each bill and each limit uses tokens.</p><p>A model is one large math formula, and math works only on numbers. So a model never sees letters or words. Each call makes a round trip:</p><ol><li>A tokenizer divides your text into pieces. Each piece is a token.</li><li>The tokenizer replaces each token with its ID number.</li><li>The model reads the list of numbers. It writes new numbers, one at a time.</li><li>The tokenizer changes those numbers back into text.</li></ol><p>Recall from <a class="lid" href="../w01d2/" data-lid="w01d2">Lesson 4: How an LLM writes text</a> that a model writes text one small piece at a time. That piece is a token.</p><p>The figure shows four texts and their tokens. Most tokenizers have these patterns:</p><ul><li>A common word, such as <code> bill</code>, is one token. The space before the word is a part of the token.</li><li>A rare word, such as <code>idempotency</code>, divides into two or more pieces.</li><li><code> Payment</code> and <code> payment</code> get different IDs, because the case changes the token.</li><li>The full list of the tokens of a tokenizer is its vocabulary. A vocabulary has tens of thousands of entries or more.</li></ul><p>Why does the unit matter? Think of a cost estimate for a support bot in English, Hindi and Bengali:</p><ol><li>You count the words of a typical chat.</li><li>You multiply by the price on the pricing page.</li><li>The price is in dollars for each million tokens. So the estimate is wrong.</li></ol><p>In English, 100 words are about 130 tokens. So the real cost is about 30% higher than the estimate. Code, numbers and other languages make the gap larger.</p><p><strong>A token is a different unit from a word. Count tokens, never words.</strong></p><p>Next action: do the box below. It shows the pieces of four texts.</p></div><figure class="o-fig secfig" id="fig-pieces"><h4 class="o-fig__t">A common word is one token, and a rare word is three</h4><div class="o-sheet" data-fig="pieces"></div><figcaption><b>Four texts, cut into their tokens.</b> Cut with the tokenizer o200k_base of OpenAI. Each tokenizer has its own pieces and its own IDs.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 4 min</span>See the pieces</div><ol><li>In the course repo (<code>~/code/ai-from-zero-labs</code>), run <code>uv add tiktoken</code> one time. The package costs nothing, and it runs on your Mac.</li><li>Make the file <code>w02/peek_tokens.py</code> with the code of the box, and run it. The first run downloads the tokenizer file.</li><li>Run it with your own words: <code>uv run python w02/peek_tokens.py " Quarkus" " Temporal" " chargeback"</code>.</li></ol><div class="code"><div class="code__bar"><b class="code__tab">w02/peek_tokens.py</b><span>uv run python w02/peek_tokens.py</span></div><pre><span class="c1"># w02/peek_tokens.py</span>
 <span class="c1"># Print the token IDs and pieces for a few texts, using an OpenAI tokenizer (o200k_base).</span>
 <span class="c1"># Pass your own texts:  uv run python w02/peek_tokens.py "Quarkus" " Temporal"</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
@@ -1961,15 +1961,15 @@ window.afzCprog = function (n, N, show) {
     <span class="n">pieces</span> <span class="o">=</span> <span class="p">[</span><span class="n">enc</span><span class="o">.</span><span class="n">decode</span><span class="p">([</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">ids</span><span class="p">]</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">text</span><span class="si">!r:</span><span class="s2">24</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2"> tokens  ids=</span><span class="si">{</span><span class="n">ids</span><span class="si">}</span><span class="s2">  pieces=</span><span class="si">{</span><span class="n">pieces</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div><div class="tryit__expect"><b>You should see:</b> <code> bill</code>, <code> Payment</code> and <code> payment</code> are one token each, with three different IDs (6713, 26873 and 9277). <code> idempotency</code> splits into three pieces: <code>' id'</code>, <code>'empot'</code> and <code>'ency'</code>.</div></div><div class="refs"><a href="https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them" target="_blank" rel="noopener">What are tokens?</a><a href="https://www.3blue1brown.com/lessons/gpt" target="_blank" rel="noopener">Transformers, the tech behind LLMs (3Blue1Brown)</a></div></article>
-<article class="sec ido-card" id="sec-2" data-sec="1"><div class="eyebrow-row"><span class="ido-eyebrow">Part 2 of 6</span></div><h3>How a tokenizer learns its pieces</h3><div class="prose"><p>A tokenizer learns its pieces from text, before the model trains. The most common method is byte pair encoding (BPE).</p><p>Why pieces of words? Each size of piece has a cost:</p><ul><li>Single letters keep the vocabulary small, but each text becomes long. The model works one token at a time, so a long text is slow and expensive.</li><li>Full words keep a text short, but the vocabulary becomes very large. A new word, such as a product name, has no entry.</li><li>Pieces of words are between the two.</li></ul><p>BPE works on bytes. A computer stores all text as bytes: small numbers from 0 to 255. In the UTF-8 format, an English letter is one byte, and a Hindi or Bengali letter is three bytes.</p><p>BPE learns in a loop:</p><ol><li>Start with the 256 byte values as the first vocabulary.</li><li>Count each pair of neighbors in the training text.</li><li>Join the most frequent pair into one new token, and add it to the vocabulary.</li><li>Do steps 2 and 3 again, tens of thousands of times.</li></ol><p>The figure shows three merges on a string of 11 bytes: 11 tokens become 5. After many merges, a frequent word is one token, and a rare word stays as some pieces. The base is bytes, so a tokenizer can encode each text. No word is "unknown".</p><p>GPT-2, an early OpenAI model, has 50,257 tokens: 256 bytes, 50,000 merges and one special token for the end of the text.</p><p>Can you add your product name as one token? No, for two reasons:</p><ul><li>Each model family trains its own tokenizer. Open model families, such as Qwen and Llama, use BPE too. (An open model is a model that anyone can download.)</li><li>The tokenizer is fixed before the model trains. The model learns the meaning of each ID in training, so a new ID means nothing to it.</li></ul><p>The training text is mostly English. The next part shows the cost of that in Hindi and Bengali.</p><p>Next action: run the box below, and watch three merges.</p></div><figure class="o-fig secfig" id="fig-merges"><h4 class="o-fig__t">Three merges make 11 tokens into 5</h4><div class="o-sheet" data-fig="merges"></div><figcaption><b>The string aaabdaaabac, one byte for each letter.</b> Each merge joins the most frequent pair of neighbors into one new token.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 4 min</span>Watch the merges</div><ol><li>Make the file <code>w02/tiny_bpe.py</code> from the Code section of this lesson. Then run <code>uv run python w02/tiny_bpe.py</code>.</li><li>Set <code>MERGES = 1</code>, and run the file again. Then set <code>MERGES = 4</code>.</li><li>Before each run, write the list that you expect on the last <code>now</code> line.</li></ol><div class="tryit__expect"><b>You should see:</b> With 3 merges, 11 bytes become 5 tokens, <code>[258, 100, 258, 97, 99]</code>, and the last line ends with <code>round trip ok: True</code>. With 4 merges, token 259 is <code>b'aaabd'</code>. The trainer joined a pair that it saw only one time, because no other pair was left.</div></div><div class="refs"><a href="https://www.youtube.com/watch?v=zduSFxRajkE" target="_blank" rel="noopener">Build the GPT Tokenizer, a video lecture (Andrej Karpathy)</a><a href="https://huggingface.co/docs/transformers/tokenizer_summary" target="_blank" rel="noopener">Summary of the tokenizers (Hugging Face)</a><a href="https://github.com/karpathy/minbpe" target="_blank" rel="noopener">minbpe (Andrej Karpathy)</a></div></article>
+<article class="sec ido-card" id="sec-2" data-sec="1"><div class="eyebrow-row"><span class="ido-eyebrow">Part 2 of 6</span></div><h3>How a tokenizer learns its pieces</h3><div class="prose"><p>A tokenizer learns its pieces from text, before the model trains. The most common method is byte pair encoding (BPE).</p><p>Why pieces of words? Each size of piece has a cost:</p><ul><li>Single letters keep the vocabulary small, but each text becomes long. The model works one token at a time, so a long text is slow and expensive.</li><li>Full words keep a text short, but the vocabulary becomes very large. A new word, such as a product name, has no entry.</li><li>Pieces of words are between the two.</li></ul><p>BPE works on bytes. A computer stores all text as bytes: small numbers from 0 to 255. In the UTF-8 format, an English letter is one byte, and a Hindi or Bengali letter is three bytes.</p><p>BPE learns in a loop:</p><ol><li>Start with the 256 byte values as the first vocabulary.</li><li>Count each pair of neighbors in the training text.</li><li>Join the most frequent pair into one new token, and add it to the vocabulary.</li><li>Do steps 2 and 3 again, tens of thousands of times.</li></ol><p>The figure shows three merges on a string of 11 bytes: 11 tokens become 5. After many merges, a frequent word is one token, and a rare word stays as some pieces. The base is bytes, so a tokenizer can encode each text. No word is "unknown".</p><p>GPT-2, an early OpenAI model, has 50,257 tokens: 256 bytes, 50,000 merges and one special token for the end of the text.</p><p>Can you add your product name as one token? No, for two reasons:</p><ul><li>Each model family trains its own tokenizer. Open model families, such as Qwen and Llama, use BPE too. (An open model is a model that anyone can download.)</li><li>The tokenizer is fixed before the model trains. The model learns the meaning of each ID in training, so a new ID means nothing to it.</li></ul><p>The training text is mostly English. The next part shows the cost of that in Hindi and Bengali.</p><p>Next action: run the box below, and watch three merges.</p></div><figure class="o-fig secfig" id="fig-merges"><h4 class="o-fig__t">Three merges make 11 tokens into 5</h4><div class="o-sheet" data-fig="merges"></div><figcaption><b>The string aaabdaaabac after each merge. At the start, each letter is one token.</b> Each merge joins the most frequent pair of neighbors into one new token.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 4 min</span>Watch the merges</div><ol><li>Make the file <code>w02/tiny_bpe.py</code> from the Code section of this lesson. Then run <code>uv run python w02/tiny_bpe.py</code>.</li><li>Set <code>MERGES = 1</code>, and run the file again. Then set <code>MERGES = 4</code>.</li><li>Before each run, write the list that you expect on the last <code>now</code> line.</li></ol><div class="tryit__expect"><b>You should see:</b> With 3 merges, 11 bytes become 5 tokens, <code>[258, 100, 258, 97, 99]</code>, and the last line ends with <code>round trip ok: True</code>. With 4 merges, token 259 is <code>b'aaabd'</code>. The trainer joined a pair that it saw only one time, because no other pair was left.</div></div><div class="refs"><a href="https://www.youtube.com/watch?v=zduSFxRajkE" target="_blank" rel="noopener">Build the GPT Tokenizer, a video lecture (Andrej Karpathy)</a><a href="https://huggingface.co/docs/transformers/tokenizer_summary" target="_blank" rel="noopener">Summary of the tokenizers (Hugging Face)</a><a href="https://github.com/karpathy/minbpe" target="_blank" rel="noopener">minbpe (Andrej Karpathy)</a></div></article>
 <section class="vidcard ido-card" id="v-w02d1-bpe"><div class="vidcard__head"><b>How a tokenizer learns its pieces</b><div class="vidcard__tags"><span class="ido-tag ido-tag--mint vidcard__done" hidden><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Watched</span><span class="ido-tag ido-tag--violet">Video · 3:26</span></div></div><div class="vid" data-topic="w02d1-bpe"><div class="vid__frame"><video id="vid-w02d1-bpe" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio><div class="vid__meta"><div></div><div class="vid__tools"><button class="ido-ctl vid__cc" data-cc aria-pressed="true" aria-label="Captions" title="Captions (C)">CC</button><div class="vid__rate" data-for="vid-w02d1-bpe"><div class="seg" role="group" aria-label="Playback speed"><button data-rate="0.85" aria-pressed="false">Slow</button><button data-rate="1" aria-pressed="true">Medium</button><button data-rate="1.2" aria-pressed="false">Fast</button></div></div><button class="ido-ctl vid__fs" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div></div><details class="vidcard__tx"><summary>Transcript</summary><div class="vidcard__txb"><p>Your bot sends the words pay your bill to a model. The model sees three pieces, and three numbers. The word bill is one piece. The word idempotency is three. So who decided that? And why those pieces?</p><p>Start with a choice that you already know from data design. How big is one unit? Make it one letter, and the list of units is tiny. But every text gets very long. The model writes one unit at a time, so long text is slow and expensive. Here is the wish. Short text, and a short list. Can we have both?</p><p>Perhaps you think: easy. Make every whole word one unit. Now watch what happens. The list gets huge, and the model must score every entry at every step. Rare words show up too seldom to learn well. And a new product name has no entry at all. Well. A dictionary that cannot spell a new word is not much of a dictionary.</p><p>Think of a box of toy bricks. The designers studied thousands of finished models first. Shapes that show up together all the time get molded as one big brick. Rare shapes are built from small basic bricks. Now map it, part by part. The finished models are the training text. The small basic bricks are the two hundred fifty-six byte values. A big molded brick is a merged token. And the whole box is the vocabulary.</p><p>Let us train one by hand, on a toy string of eleven letters. Each letter is one byte, so we start with eleven tokens. Pause, and make a guess. Which pair of neighbors shows up most often?</p><p>The pair a, a. Four times. It becomes the new token two hundred fifty-six. Count again. Now a, a, plus a wins, and becomes token two hundred fifty-seven. One more round, and a, a, a, b becomes token two hundred fifty-eight. Eleven bytes are now five tokens. And when we decode, we get the exact string back.</p><p>This method has a name. Byte pair encoding. Start from the bytes, so no text is ever unknown. Count every pair of neighbors, and merge the most common one. Repeat, tens of thousands of times. G P T two ended with about fifty thousand tokens. Common words became one token, and rare words stay in pieces.</p><p>Now, where does the box of bricks break? Each model family molds its own box. So the same sentence gets a different count on each family. The box is fixed before the model trains. You cannot add your own word to a hosted model. Real tokenizers also split the text by a pattern first, so a merge never crosses from a word into the space after it. And the bricks came from mostly English text. So other languages pay for more, smaller pieces.</p><p>So, back to our question. Who decided that bill is one piece? Nobody did. A counter did, on a big pile of text. The common pair joins first. Then the next. Then the next. Common things become one piece. Rare things stay in parts. Next, we see what those pieces cost, in each language.</p></div></details></section>
 <article class="sec ido-card" id="sec-3" data-sec="2"><div class="eyebrow-row"><span class="ido-eyebrow">Part 3 of 6</span></div><h3>The same sentence, a different bill</h3><div class="prose"><p>Measure the token count of each language that you serve. The same sentence can cost very different amounts.</p><p>Your bot sends one reply in three languages: "Your bill is due on Friday." The meaning is the same. The token count is different:</p><ul><li>A tokenizer learns from text that is mostly English.</li><li>BPE merges the most frequent pairs, and most pairs come from English.</li><li>So English gets long pieces, and other scripts get short pieces.</li></ul><p>The figure shows the counts on an older OpenAI tokenizer: 7 tokens in English, 29 in Hindi and 35 in Bengali. A newer OpenAI tokenizer gives 7, 9 and 7.</p><p>Research shows the same pattern:</p><ul><li><a href="https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them" target="_blank" rel="noopener">The rule of thumb of OpenAI</a> for English is about 4 characters for each token, or three quarters of a word.</li><li>A <a href="https://arxiv.org/abs/2607.24276" target="_blank" rel="noopener">2026 preprint</a>, not peer reviewed, measured Indian languages on an older OpenAI tokenizer. On average, they had 8 times the tokens of English.</li><li>The same study found that newer multilingual tokenizers removed about three quarters of that extra cost.</li><li>Claude models from Opus 4.7 on use a newer tokenizer that makes about 30% more tokens, <a href="https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide" target="_blank" rel="noopener">says Anthropic</a>.</li><li><a href="https://simonwillison.net/2026/apr/20/claude-token-counts/" target="_blank" rel="noopener">Simon Willison measured</a> one long text at 1.46 times the old count, at the same list price.</li></ul><p>More tokens have two costs:</p><ol><li>A paid API costs more for the same reply.</li><li>The text fills the context window faster. The context window is the maximum number of tokens that a model can read and write in one call (<a class="lid" href="../w02d3/" data-lid="w02d3">Lesson 14: Context window</a>).</li></ol><p>Does the newest tokenizer solve the problem? It helps, as the study shows. But trust only the number that you measure, on your text, with your model.</p><p>Next action: run the box below, and compare two tokenizers.</p></div><figure class="o-fig secfig" id="fig-langs"><h4 class="o-fig__t">The same sentence takes 5 times the tokens in Bengali</h4><div class="o-sheet" data-fig="langs"></div><figcaption><b>"Your bill is due on Friday." on the older tokenizer cl100k_base.</b> On the newer tokenizer o200k_base, the counts are 7, 9 and 7.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 3 min</span>Compare two tokenizers</div><ol><li>Make the file <code>w02/count_tokens.py</code> from the Code section. Then run <code>uv run python w02/count_tokens.py</code>.</li><li>Run it with an older GPT-4 tokenizer: <code>uv run python w02/count_tokens.py cl100k_base</code>.</li><li>Compare the Hindi line and the Bengali line of the two runs.</li></ol><div class="tryit__expect"><b>You should see:</b> On <code>o200k_base</code>, the Hindi sentence takes 9 tokens and the Bengali one 7, about 1.3 and 1.0 times English. On <code>cl100k_base</code>, they take 29 and 35, about 4.1 and 5.0 times English. For this sentence, the newer tokenizer removed most of the extra cost.</div></div><div class="refs"><a href="https://simonwillison.net/2026/apr/20/claude-token-counts/" target="_blank" rel="noopener">Claude Token Counter, now with model comparisons (Simon Willison)</a><a href="https://arxiv.org/abs/2607.24276" target="_blank" rel="noopener">The Tokenizer Tax: cross-lingual cost of subword tokenization for Indian languages</a><a href="https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide" target="_blank" rel="noopener">Claude Sonnet 5.5 migration guide</a></div></article>
 <article class="sec ido-card" id="sec-4" data-sec="3"><div class="eyebrow-row"><span class="ido-eyebrow">Part 4 of 6</span></div><h3>Count with the tokenizer you ship</h3><div class="prose"><p>For a budget or a limit, count with the model that you ship. A rule of thumb gives only a rough size.</p><p>Each provider gives you a count:</p><ul><li>A local model: Ollama gives the token counts in the <code>usage</code> part of each response. That is the name in the OpenAI library, which the labs use. The API of Ollama names them <code>prompt_eval_count</code> and <code>eval_count</code>.</li><li>Claude: the <code>count_tokens</code> endpoint counts with the tokenizer of the model that you name. (An endpoint is a URL in an API.) The count costs nothing, but the endpoint needs a key.</li><li>Older OpenAI models: the <code>tiktoken</code> package counts on your Mac. It is the open-source tokenizer library of OpenAI.</li><li>GPT-6 has no public tokenizer, so read its counts from <code>usage</code> after each call.</li></ul><p>To count before you ask the local model for a full answer, use <code>w02/claude_count.py</code> from the Code section:</p><ol><li>Ollama has no count endpoint. It answers 404.</li><li>So the file asks for an answer of 1 token.</li><li>Then the file reads the input count of that call.</li></ol><p>This is the output on the test Mac:</p><pre class="cx" data-lang="text"><code>model: qwen3.5:4b
 English   44 chars   23 input tokens
 Hindi     55 chars   38 input tokens
 Bengali   39 chars   32 input tokens
-</code></pre><p>A paid API is your choice, with your own key (<a class="lid" href="../w03d1/" data-lid="w03d1">Lesson 21: Setup and first API call</a>). With <code>LLM_PROVIDER=claude</code>, the same file calls the count endpoint of Claude.</p><p>The count of a prompt is higher than the count of its text. A chat format puts markers around each message for its role: the system, the user or the assistant. Qwen puts <code>&lt;|im_start|&gt;user</code> before each user message. The figure shows the result: a prompt of one word, "Hi", is 13 tokens on the local model.</p><p>Two tools give two counts for the same text, as two different rulers do. Compare only numbers from the same tool.</p><p>Next action: do the box below, and compare two counters.</p></div><figure class="o-fig secfig" id="fig-wrapper"><h4 class="o-fig__t">A prompt of one word is 13 tokens, because the chat format adds markers</h4><div class="o-sheet" data-fig="wrapper"></div><figcaption><b>Input tokens of two prompts on the local model.</b> Measured on the test Mac with qwen3.5:4b. The markers are in each prompt, short or long.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 4 min</span>Two counters, one sentence</div><ol><li>Count one sentence with tiktoken: <code>uv run python w02/peek_tokens.py "In one sentence, what is a payment due date?"</code>.</li><li>Start the Ollama app. Make <code>w02/ollama_usage.py</code> from the Code section, and run <code>uv run python w02/ollama_usage.py</code>.</li><li>Compare the English <code>prompt</code> count from Ollama with the tiktoken count.</li></ol><div class="tryit__expect"><b>You should see:</b> tiktoken counts 11 tokens. On the test Mac, Ollama counts 23 for the English prompt, 38 for Hindi and 32 for Bengali. Qwen has its own tokenizer, and the chat format adds markers around the message. Compare counts only when they come from the same tool.</div></div><div class="refs"><a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" target="_blank" rel="noopener">Token counting (Claude docs)</a><a href="https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them" target="_blank" rel="noopener">What are tokens?</a></div></article>
-<article class="sec ido-card" id="sec-5" data-sec="4"><div class="eyebrow-row"><span class="ido-eyebrow">Part 5 of 6</span></div><h3>Tokens are the meter</h3><div class="prose"><p>Find the cost of a request: tokens times price. Tokens are the meter of each limit and each bill.</p><p>Tokens set four things:</p><ul><li>Price: a paid API has one price for each million input tokens, and one for each million output tokens. Output costs about 5 times as much as input.</li><li>The context window (<a class="lid" href="../w02d3/" data-lid="w02d3">Lesson 14: Context window</a>): a token limit on the input and the output together.</li><li><code>max_tokens</code>: a setting of each request. It is the cap on the tokens that the model can write. The count includes hidden thinking: the reasoning that some models write before the answer.</li><li>Speed: the model writes one token at a time, so a long reply takes more time.</li></ul><p>A local model costs no money for each token. But its limits and its speed still use tokens. When you move a feature to a paid API, the token counts become the bill.</p><p>Do the math for one request. The example prices are $1 for each million input tokens and $5 for each million output tokens:</p><ol><li>Input: 2,000 tokens cost $0.0020.</li><li>Output: 300 tokens cost $0.0015.</li><li>Total: $0.0035 for one request.</li><li>At 100,000 requests a day: $350 a day.</li></ol><p>The figure shows the two parts. The 300 output tokens cost almost as much as the 2,000 input tokens.</p><p>Look at the input side too. A long system prompt goes out again on each call, so you pay for it again on each call. <a class="lid" href="../w02d6/" data-lid="w02d6">Lesson 17: Picking a model</a> uses real prices.</p><p>Next action: run the box below, and change the length of the reply.</p></div><figure class="o-fig secfig" id="fig-meter"><h4 class="o-fig__t">300 output tokens cost almost as much as 2,000 input tokens</h4><div class="o-sheet" data-fig="meter"></div><figcaption><b>The cost of one request at the example prices.</b> Example prices: $1 for each million input tokens and $5 for each million output tokens.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 3 min</span>Put a price on a request</div><ol><li>Make the file <code>w02/cost_per_request.py</code> with the code of the box, and run it.</li><li>Set <code>TOKENS_OUT</code> to <code>1_200</code>, a long reply, and run the file again.</li></ol><div class="code"><div class="code__bar"><b class="code__tab">w02/cost_per_request.py</b><span>uv run python w02/cost_per_request.py</span></div><pre><span class="c1"># w02/cost_per_request.py</span>
+</code></pre><p>A paid API is your choice, with your own key (<a class="lid" href="../w03d1/" data-lid="w03d1">Lesson 21: Setup and first API call</a>). With <code>LLM_PROVIDER=claude</code>, the same file calls the count endpoint of Claude.</p><p>The count of a prompt is higher than the count of its text. A chat format puts markers around each message for its role: the system, the user or the assistant. Qwen puts <code>&lt;|im_start|&gt;user</code> before each user message. The figure shows all the tokens of a prompt of one word, "Hi". On the local model, there are 13, and only one is your text.</p><p>Two tools give two counts for the same text, as two different rulers do. Compare only numbers from the same tool.</p><p>Next action: do the box below, and compare two counters.</p></div><figure class="o-fig secfig" id="fig-wrapper"><h4 class="o-fig__t">A prompt of one word is 13 tokens, because the chat format adds markers</h4><div class="o-sheet" data-fig="wrapper"></div><figcaption><b>The 13 tokens that the local model reads for the prompt "Hi".</b> From the chat format of qwen3.5:4b, with the thinking step off. The sign \n is a line break.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 4 min</span>Two counters, one sentence</div><ol><li>Count one sentence with tiktoken: <code>uv run python w02/peek_tokens.py "In one sentence, what is a payment due date?"</code>.</li><li>Start the Ollama app. Make <code>w02/ollama_usage.py</code> from the Code section, and run <code>uv run python w02/ollama_usage.py</code>.</li><li>Compare the English <code>prompt</code> count from Ollama with the tiktoken count.</li></ol><div class="tryit__expect"><b>You should see:</b> tiktoken counts 11 tokens. On the test Mac, Ollama counts 23 for the English prompt, 38 for Hindi and 32 for Bengali. Qwen has its own tokenizer, and the chat format adds markers around the message. Compare counts only when they come from the same tool.</div></div><div class="refs"><a href="https://platform.claude.com/docs/en/build-with-claude/token-counting" target="_blank" rel="noopener">Token counting (Claude docs)</a><a href="https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them" target="_blank" rel="noopener">What are tokens?</a></div></article>
+<article class="sec ido-card" id="sec-5" data-sec="4"><div class="eyebrow-row"><span class="ido-eyebrow">Part 5 of 6</span></div><h3>Tokens are the meter</h3><div class="prose"><p>Find the cost of a request: tokens times price. Tokens are the meter of each limit and each bill.</p><p>Tokens set four things:</p><ul><li>Price: a paid API has one price for each million input tokens, and one for each million output tokens. Output costs about 5 times as much as input.</li><li>The context window (<a class="lid" href="../w02d3/" data-lid="w02d3">Lesson 14: Context window</a>): a token limit on the input and the output together.</li><li><code>max_tokens</code>: a setting of each request. It is the cap on the tokens that the model can write. The count includes hidden thinking: the reasoning that some models write before the answer.</li><li>Speed: the model writes one token at a time, so a long reply takes more time.</li></ul><p>A local model costs no money for each token. But its limits and its speed still use tokens. When you move a feature to a paid API, the token counts become the bill.</p><p>Do the math for one request. The example prices are $1 for each million input tokens and $5 for each million output tokens:</p><ol><li>Input: 2,000 tokens cost $0.0020.</li><li>Output: 300 tokens cost $0.0015.</li><li>Total: $0.0035 for one request.</li><li>At 100,000 requests a day: $350 a day.</li></ol><p>The figure shows the share of each side. The 300 output tokens cost almost as much as the 2,000 input tokens.</p><p>Look at the input side too. A long system prompt goes out again on each call, so you pay for it again on each call. <a class="lid" href="../w02d6/" data-lid="w02d6">Lesson 17: Picking a model</a> uses real prices.</p><p>Next action: run the box below, and change the length of the reply.</p></div><figure class="o-fig secfig" id="fig-meter"><h4 class="o-fig__t">The output is 13% of the tokens and 43% of the cost</h4><div class="o-sheet" data-fig="meter"></div><figcaption><b>One request, as tokens and as dollars.</b> Example prices: $1 for each million input tokens and $5 for each million output tokens.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 3 min</span>Put a price on a request</div><ol><li>Make the file <code>w02/cost_per_request.py</code> with the code of the box, and run it.</li><li>Set <code>TOKENS_OUT</code> to <code>1_200</code>, a long reply, and run the file again.</li></ol><div class="code"><div class="code__bar"><b class="code__tab">w02/cost_per_request.py</b><span>uv run python w02/cost_per_request.py</span></div><pre><span class="c1"># w02/cost_per_request.py</span>
 <span class="c1"># Cost is tokens times price. Example prices only: check the real pricing page before you budget.</span>
 <span class="n">PRICE_IN</span> <span class="o">=</span> <span class="mf">1.00</span>      <span class="c1"># example dollars per 1M input tokens</span>
 <span class="n">PRICE_OUT</span> <span class="o">=</span> <span class="mf">5.00</span>     <span class="c1"># example dollars per 1M output tokens</span>
@@ -4859,88 +4859,250 @@ window.OriginSprites = {"disc":"<path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fi
     character: character, badge: badge, fBox: fBox, fCyl: fCyl, fPerson: fPerson, fDoc: fDoc, fChip: fChip, glyphs: glyphs, tag: tag, note: note, step: step, link: link, trim: trim, shift: shift, mid: mid, textW: textW, mat: mat, cssVar: cssVar, INK: INK, SW: SW };
 })(window);
 </script>
-<script>/* w02d1 · Tokens: the flat figures of the lesson page (Origin diagram kit).
-   One figure for each of the six parts. Each function gets `phone` and returns { svg, legend }; figs/mount.js puts each one
-   in its sheet (.o-sheet[data-fig]). A wide drawing is 700 units, a phone drawing 340. Each drawing has equal left and
-   right margins and one accent. The counts of `wrapper` come from the test Mac of the course; the counts of `pieces`,
-   `langs` and `letters` come from the OpenAI tokenizers o200k_base and cl100k_base (see redo/RETROFIT.md, section 12, item 22). */
-(function () {
-  var O = window.Origin;
-  function bar(x, y, w, h, m) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: O.mat(m, 1), stroke: O.INK, 'stroke-width': O.SW }); }
-  function accentBar(x, y, w, h) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: 'var(--accent)', stroke: O.INK, 'stroke-width': O.SW }); }
+<script>/* The kinds of flat figure for a lesson page, built from the Origin diagram kit (window.Origin). The page builder and figcheck.js
+   load this file before figs/LID.js, so a lesson file holds only its content. Choose the kind first, from the text, with
+   references/choose-a-figure.md of the origin-design-system skill: numbers to compare (3 or more) -> rows, split, lanes; one text
+   and its parts -> strip, anatomy; one thing in two versions -> panels; parties that talk in turns -> seq; one thing that moves
+   through stages -> flow, fan.
+   Each function that draws a full figure returns { svg, legend }. Wide is 700 units, phone is 340. A drawing is a mirror image
+   about its centre line and has one accent. A text that is too wide for its box writes an "Origin:" warning, which figcheck reports. */
+window.OriginKinds = (function () {
+  var O = window.Origin, DARK = '#17233F';                       // text on a pale tile stays dark in the dark theme
+  function num(n, d) { var v = parseFloat(O.cssVar(n, '')); return v === v ? v : d; }
+  function noteW(s, strong) { return O.textW(s, Math.min(900, num('--dtw', 400) + (strong ? 300 : 0)) + ' ' + (13 * num('--dfs', 1)) + 'px ' + O.cssVar('--font-diagram', '"Inter", system-ui, sans-serif')); }
+  function size(phone) { return { W: phone ? 340 : 700, C: phone ? 170 : 350 }; }
+  function mid(x, y, s, o) { o = o || {}; o.anchor = 'middle'; return O.note(x, y, s, o); }
+  function caps(x, y, s) { return mid(x, y, s, { caps: true }); }
+  function ink(t, accent) { t.setAttribute('style', 'fill:' + (accent ? 'var(--on-accent)' : DARK)); return t; }
 
-  /* Rows of bars on one scale. rws: [label, value text, part of the full width (0 to 1), accent, material]. */
+  /* A box. m: a material name, 'accent', or 'gone' (a dashed outline with no fill: something that is not there). */
+  function rect(x, y, w, h, m, r) {
+    var a = { x: x, y: y, width: Math.max(2, w), height: h, rx: r == null ? 4 : r, fill: m === 'accent' ? 'var(--accent)' : m === 'gone' ? 'none' : O.mat(m, 1), stroke: m === 'gone' ? 'var(--d-quiet)' : O.INK, 'stroke-width': O.SW };
+    if (m === 'gone') a['stroke-dasharray'] = '4 4';
+    return O.el('rect', a);
+  }
+  /* A box with one or two centred lines of text. */
+  function cell(cx, cy, w, h, m, t, o) {
+    o = o || {};
+    var kids = [rect(cx - w / 2, cy - h / 2, w, h, m, o.r), null, null], acc = m === 'accent', two = !!o.s;
+    [[t, o.strong !== false && two || !!o.strong, two ? cy - 5 : cy + 4.5], two ? [o.s, false, cy + 14] : null].forEach(function (l, i) {
+      if (!l || !l[0]) return;
+      if (noteW(l[0], l[1]) * 1.1 > w - 6) console.warn('Origin: text wider than its box: ' + l[0]);
+      var n = mid(cx, l[2], l[0], { strong: l[1], code: !!o.code });
+      if (m === 'gone') n.setAttribute('style', 'fill:var(--muted)'); else ink(n, acc);
+      kids[i + 1] = n;
+    });
+    return O.g({}, kids);
+  }
+
+  /* rows: bars on one scale. rws: [label, value text, part of the full width (0 to 1), accent, material]. */
   function rows(phone, capText, rws, aria) {
-    var W = phone ? 340 : 700, C = W / 2, BW = phone ? 300 : 440, x0 = Math.round(C - BW / 2), x1 = x0 + BW, kids = [];
-    var dy = 58, y0 = capText ? 50 : 24;
-    if (capText) kids.push(O.note(C, 18, capText, { anchor: 'middle', caps: true }));
+    var s = size(phone), BW = phone ? 300 : 440, x0 = Math.round(s.C - BW / 2), dy = 58, y0 = capText ? 50 : 24, kids = [];
+    if (capText) kids.push(caps(s.C, 18, capText));
     rws.forEach(function (r, i) {
       var y = y0 + i * dy, w = Math.max(4, Math.round(r[2] * BW));
-      kids.push(O.note(x0, y, r[0], { strong: !!r[3] }));
-      kids.push(O.note(x1, y, r[1], { anchor: 'end', strong: !!r[3] }));
-      kids.push(bar(x0, y + 8, BW, 16, 'stone'));
-      kids.push(r[3] ? accentBar(x0, y + 8, w, 16) : bar(x0, y + 8, w, 16, r[4] || 'mint'));
+      kids.push(O.note(x0, y, r[0], { strong: !!r[3] }), O.note(x0 + BW, y, r[1], { anchor: 'end', strong: !!r[3] }));
+      kids.push(rect(x0, y + 8, BW, 16, 'stone'), rect(x0, y + 8, w, 16, r[3] ? 'accent' : r[4] || 'mint'));
     });
-    return { svg: O.svg(W, y0 + (rws.length - 1) * dy + 38, aria, kids), legend: null };
+    return { svg: O.svg(s.W, y0 + (rws.length - 1) * dy + 38, aria, kids), legend: null };
   }
 
-  /* pieces: three common words are one token each; the rare word is three. The accent is the rare word. */
+  /* split: bars that are divided into parts. rws: { t, v, len (0 to 1, default 1), parts: [[share, material, label]] }. The first
+     label sits at the left end under its bar, the last one at the right end. */
+  function split(phone, capText, rws, aria) {
+    var s = size(phone), BW = phone ? 300 : 440, x0 = Math.round(s.C - BW / 2), y = capText ? 50 : 24, kids = [];
+    if (capText) kids.push(caps(s.C, 18, capText));
+    rws.forEach(function (r) {
+      var full = BW * (r.len == null ? 1 : r.len), x = x0, sum = r.parts.reduce(function (a, p) { return a + p[0]; }, 0), labels = false;
+      kids.push(O.note(x0, y, r.t, { strong: true }));
+      if (r.v) kids.push(O.note(x0 + BW, y, r.v, { anchor: 'end' }));
+      if (full < BW - 1) kids.push(rect(x0, y + 8, BW, 18, 'gone'));
+      r.parts.forEach(function (p, i) {
+        var w = Math.max(5, full * p[0] / sum); kids.push(rect(x, y + 8, w, 18, p[1])); x += w;
+        if (p[2]) { labels = true; kids.push(O.note(i ? x0 + BW : x0, y + 43, p[2], { anchor: i ? 'end' : 'start', strong: p[1] === 'accent' })); }
+      });
+      y += labels ? 78 : 60;
+    });
+    return { svg: O.svg(s.W, y - 18, aria, kids), legend: null };
+  }
+
+  /* strip: one line of tiles about the centre. items: { t, w, m }. Returns the boxes, so a caller can point at one. */
+  function strip(cx, y, items, o) {
+    o = o || {};
+    var h = o.h || 28, gap = o.gap == null ? 4 : o.gap, ws = items.map(function (i) { return i.w || Math.max(o.min || 26, Math.ceil(noteW(i.t || '', i.m === 'accent') * 1.1) + 14); });
+    var W = ws.reduce(function (a, b) { return a + b; }, 0) + gap * (items.length - 1), x = cx - W / 2, kids = [], at = [];
+    items.forEach(function (it, i) { kids.push(cell(x + ws[i] / 2, y + h / 2, ws[i], h, it.m || 'lilac', it.t || '', { strong: it.m === 'accent', code: true })); at.push(x + ws[i] / 2); x += ws[i] + gap; });
+    return { kids: kids, at: at, w: W };
+  }
+
+  /* panels: the same drawing in two or three versions. list: { cap, h, draw(cx, top, w, kids) }. Wide: side by side. Phone: in a column. */
+  function panels(phone, list, aria) {
+    var s = size(phone), n = list.length, gap = 16, m = phone ? 10 : 14, w = phone ? s.W - 2 * m : (s.W - 2 * m - gap * (n - 1)) / n, kids = [], y = m;
+    var hh = Math.max.apply(null, list.map(function (p) { return p.h; })) + 40;
+    list.forEach(function (p, i) {
+      var x = phone ? m : m + i * (w + gap), top = phone ? y : m, h = phone ? p.h + 40 : hh;
+      kids.push(O.el('rect', { x: x, y: top, width: w, height: h, rx: 10, fill: 'var(--sheet)' }), caps(x + w / 2, top + 22, p.cap));
+      p.draw(x + w / 2, top + 38, w, kids);
+      y += h + gap;
+    });
+    return { svg: O.svg(s.W, phone ? y - gap + m : hh + 2 * m, aria, kids), legend: null };
+  }
+
+  /* flow: one thing that moves through stages. boxes: { t, s, m, under }. links: the words on the arrow after each box. Wide: left to
+     right. Phone: top to bottom. back: the words on a link from the last box to the first one. */
+  function flow(phone, boxes, links, aria, back) {
+    var s = size(phone), n = boxes.length, kids = [], bh = 56, i;
+    links = links || [];
+    if (!phone) {
+      var gap = n > 3 ? 30 : 64, bw = Math.min(190, (s.W - 48 - gap * (n - 1)) / n), total = n * bw + gap * (n - 1), x0 = s.C - total / 2, y = links.some(Boolean) ? 58 : 44, xs = [];
+      var low = boxes.some(function (b) { return b.under; }) ? 24 : 0;
+      for (i = 0; i < n; i++) {
+        var cx = x0 + bw / 2 + i * (bw + gap); xs.push(cx);
+        kids.push(cell(cx, y, bw, bh, boxes[i].m || 'stone', boxes[i].t, { s: boxes[i].s, r: 7 }));
+        if (boxes[i].under) kids.push(mid(cx, y + bh / 2 + 20, boxes[i].under, { strong: boxes[i].m === 'accent' }));
+        if (i) kids.push(O.link([[cx - bw / 2 - gap + 5, y], [cx - bw / 2 - 8, y]], 'call', false));
+        if (i && links[i - 1]) kids.push(mid(cx - bw / 2 - gap / 2, y - bh / 2 - 8, links[i - 1]));
+      }
+      var H = y + bh / 2 + 16 + low;
+      if (back) { var yb = y + bh / 2 + 34; kids.push(O.link([[xs[n - 1], y + bh / 2 + 6], [xs[n - 1], yb], [xs[0], yb], [xs[0], y + bh / 2 + 8]], 'call', false), mid(s.C, yb - 9, back)); H = yb + 16; }
+      return { svg: O.svg(s.W, H, aria, kids), legend: null };
+    }
+    var w = back ? 210 : 230, g = 36, yy = 12 + bh / 2, first = yy;
+    for (i = 0; i < n; i++) {
+      kids.push(cell(s.C, yy, w, bh, boxes[i].m || 'stone', boxes[i].t, { s: boxes[i].s, r: 7 }));
+      var below = boxes[i].under ? 20 : 0;
+      if (below) kids.push(mid(s.C, yy + bh / 2 + 17, boxes[i].under, { strong: boxes[i].m === 'accent' }));
+      if (i < n - 1) {
+        kids.push(O.link([[s.C, yy + bh / 2 + below + 5], [s.C, yy + bh / 2 + below + g - 8]], 'call', false));
+        if (links[i]) kids.push(O.note(s.C + 14, yy + bh / 2 + below + g / 2 + 4, links[i]));
+      }
+      yy += bh + g + below;
+    }
+    var last = yy - bh - g, end = yy - g - bh / 2;
+    if (back) { var xr = s.C + w / 2 + 30; kids.push(O.link([[s.C + w / 2 + 5, last], [xr, last], [xr, first], [s.C + w / 2 + 8, first]], 'call', false), O.el('rect', { x: s.C - w / 2 - 30, y: first, width: 2, height: 2, fill: 'none' }), mid(s.C, end + 22, back)); end += 24; }
+    return { svg: O.svg(s.W, end + 12, aria, kids), legend: null };
+  }
+
+  /* fan: one thing on top, some things under it. items: { t, w, m, tag, tone, stop (the link is dotted: nothing passes) }. mid2: a second box in the trunk. */
+  function fan(phone, top, gate, items, aria) {
+    var s = size(phone), n = items.length, kids = [], y = 34, step = (s.W - (phone ? 16 : 60)) / n, bw = Math.min(step - (phone ? 8 : 24), 170);
+    kids.push(cell(s.C, y, phone ? 290 : 300, 40, top.m || 'sky', top.t, { s: top.s, r: 7, strong: true }));
+    if (gate) { kids.push(O.link([[s.C, y + 25], [s.C, y + 48]], 'call', true)); y += 76; kids.push(cell(s.C, y, phone ? 300 : 340, 40, gate.m || 'mint', gate.t, { r: 7, strong: true })); }
+    var yb = y + 92;
+    items.forEach(function (it, i) {
+      var x = s.C + (i - (n - 1) / 2) * step;
+      kids.push(O.link([[s.C + (i - (n - 1) / 2) * (phone ? 40 : 60), y + 26], [x, yb - 28]], it.stop ? 'ref' : 'call', true));
+      kids.push(cell(x, yb, bw, 38, it.m || 'stone', it.t, { r: 7 }));
+      if (it.tag) kids.push(O.tag(x, yb + 38, it.tag, { tone: it.tone || 'plain' }));
+    });
+    return { svg: O.svg(s.W, yb + (items.some(function (i) { return i.tag; }) ? 60 : 32), aria, kids), legend: null };
+  }
+
+  /* seqIn: two parties that talk in turns, inside a panel or on a sheet. msgs: { from (0 or 1), t, kind, on, lost }. Returns the height. */
+  function seqH(msgs) { return 52 + msgs.length * 34; }
+  function seqIn(cx, top, w, names, msgs, kids) {
+    var d = Math.min(w / 2 - 46, 190), xs = [cx - d, cx + d], y0 = top + 14, yb = y0 + 18 + msgs.length * 34 + 8;
+    xs.forEach(function (x, i) {
+      kids.push(O.el('path', { d: 'M' + x + ' ' + (y0 + 12) + 'V' + yb, stroke: 'var(--d-quiet)', 'stroke-width': O.SW, 'stroke-dasharray': '2 4', fill: 'none' }), O.tag(x, y0, names[i]));
+    });
+    msgs.forEach(function (m, i) {
+      var y = y0 + 44 + i * 34, a = xs[m.from], b = xs[1 - m.from], k = b > a ? 1 : -1;
+      if (m.lost) b = cx + k * d * 0.45;
+      kids.push(O.link([[a + k * 5, y], [b - k * 8, y]], m.lost ? 'ref' : m.kind || (m.from ? 'reply' : 'call'), !m.on), mid(m.lost ? (a + b) / 2 : cx, y - 7, m.t, { strong: !!m.on }));
+      if (noteW(m.t, !!m.on) * 1.1 > 2 * d - 16) console.warn('Origin: text wider than its arrow: ' + m.t);
+    });
+  }
+  function seq(phone, names, msgs, aria) {
+    var s = size(phone), kids = []; seqIn(s.C, 8, s.W - 16, names, msgs, kids);
+    return { svg: O.svg(s.W, seqH(msgs) + 4, aria, kids), legend: null };
+  }
+
+  /* anatomy: one text and its parts. list: { t, s, m, in (an inner part), g (a small caps line above) }. Wide: the note is at the right of the part. Phone: under it. */
+  function anatomy(phone, list, aria) {
+    var s = size(phone), PW = phone ? 312 : 320, NW = phone ? 0 : 270, gap = phone ? 0 : 16, x0 = s.C - (PW + gap + NW) / 2, y = 14, kids = [];
+    list.forEach(function (p) {
+      if (p.g) { kids.push(O.note(x0, y + 12, p.g, { caps: true })); y += 22; }
+      var ind = p['in'] ? 24 : 0, h = phone && p.s ? 46 : 32;
+      if (phone && p.s) kids.push(cell(x0 + ind + (PW - ind) / 2, y + h / 2, PW - ind, h, p.m || 'lilac', p.t, { s: p.s, r: 5 }));
+      else kids.push(cell(x0 + ind + (PW - ind) / 2, y + h / 2, PW - ind, h, p.m || 'lilac', p.t, { r: 5, strong: p.m === 'accent' }));
+      if (!phone && p.s) kids.push(O.note(x0 + PW + gap, y + h / 2 + 4.5, p.s, { strong: p.m === 'accent' }));
+      y += h + 6;
+    });
+    if (!phone) kids.push(O.el('rect', { x: x0 + PW + gap + NW - 2, y: 14, width: 2, height: 2, fill: 'none' }));
+    return { svg: O.svg(s.W, y + 8, aria, kids), legend: null };
+  }
+
+  /* stack: the layers of one prompt, in a panel. layers: [text, height, material]. */
+  function stack(cx, top, w, layers, kids) {
+    var y = top, bw = Math.min(w - 40, 250);
+    layers.forEach(function (l) { kids.push(cell(cx, y + l[1] / 2, bw, l[1], l[2], l[0], { r: 4, strong: l[2] === 'accent' })); y += l[1] + 4; });
+    return y;
+  }
+
+  return { noteW: noteW, size: size, mid: mid, caps: caps, ink: ink, rect: rect, cell: cell, rows: rows, split: split, strip: strip, panels: panels, flow: flow, fan: fan, seq: seq, seqIn: seqIn, seqH: seqH, anatomy: anatomy, stack: stack };
+})();
+
+/* w02d1 · Tokens: the flat figures of the lesson page. One figure for each part; the kind comes from the text (figs/kinds.js).
+   The numbers come from the labs of the lesson, on the test Mac (see redo/RETROFIT.md, section 12, item 22). */
+(function () {
+  var O = window.Origin, K = window.OriginKinds;
+
+  /* pieces · anatomy: four texts, cut into their tokens. The accent is the rare word in three pieces. */
   function pieces(phone) {
-    return rows(phone, 'TOKENS OF FOUR TEXTS', [
-      ['" bill"', phone ? '1 token' : '1 token · ID 6713', 1 / 3], ['" Payment"', phone ? '1 token' : '1 token · ID 26873', 1 / 3],
-      ['" payment"', phone ? '1 token' : '1 token · ID 9277', 1 / 3], ['" idempotency"', '3 tokens', 1, true]
-    ], 'The texts bill, Payment and payment are one token each, with three different IDs. The rare word idempotency is three tokens.');
+    var s = K.size(phone), kids = [], y = 12;
+    [[['" bill"'], 'one token · ID 6713'], [['" Payment"'], 'one token · ID 26873'], [['" payment"'], 'one token · ID 9277'], [['" id"', '"empot"', '"ency"'], 'one rare word, three tokens']].forEach(function (r, i) {
+      var st = K.strip(s.C, y, r[0].map(function (t) { return { t: t, m: i === 3 ? 'accent' : 'lilac' }; }), { h: 30, min: 70 });
+      kids = kids.concat(st.kids); kids.push(K.mid(s.C, y + 47, r[1], { strong: i === 3 })); y += 64;
+    });
+    return { svg: O.svg(s.W, y - 2, 'Four texts cut into tokens. The texts bill, Payment and payment are one token each, with the IDs 6713, 26873 and 9277. The rare word idempotency is three tokens: id, empot and ency.', kids), legend: null };
   }
 
-  /* merges: the token count of one string after each merge. The accent is the count after merge 3. */
+  /* merges · flow: one string after each merge. The accent is the token of the last merge. */
   function merges(phone) {
-    return rows(phone, 'TOKENS OF THE STRING', [
-      ['Start · one token for each byte', '11 tokens', 1], ['After merge 1 · aa', '9 tokens', 9 / 11], ['After merge 2 · aaa', '7 tokens', 7 / 11], ['After merge 3 · aaab', '5 tokens', 5 / 11, true]
-    ], 'The string of 11 bytes starts as 11 tokens. After merge 1 it has 9 tokens, after merge 2 it has 7, and after merge 3 it has 5.');
+    var s = K.size(phone), kids = [], y = 12;
+    [['Start · 11 tokens', 'a a a b d a a a b a c', ''], ['Merge 1 joins a and a · 9 tokens', 'aa a b d aa a b a c', 'aa'], ['Merge 2 joins aa and a · 7 tokens', 'aaa b d aaa b a c', 'aaa'], ['Merge 3 joins aaa and b · 5 tokens', 'aaab d aaab a c', 'aaab']].forEach(function (r, i) {
+      kids.push(K.mid(s.C, y + 12, r[0], { strong: i === 3 }));
+      var st = K.strip(s.C, y + 20, r[1].split(' ').map(function (t) { return { t: t, m: t === r[2] ? (i === 3 ? 'accent' : 'mint') : 'lilac' }; }), { h: 28, min: 24 });
+      kids = kids.concat(st.kids); y += 74;
+      if (i < 3) kids.push(O.link([[s.C, y - 21], [s.C, y - 6]], 'call', true));
+    });
+    return { svg: O.svg(s.W, y - 12, 'The string aaabdaaabac starts as 11 tokens. Merge 1 joins a and a, and 9 tokens stay. Merge 2 joins aa and a, and 7 stay. Merge 3 joins aaa and b, and 5 stay: aaab, d, aaab, a, c.', kids), legend: null };
   }
 
-  /* langs: one sentence in three languages on the older tokenizer. The accent is Bengali. */
+  /* langs · chart: one sentence in three languages on the older tokenizer. The accent is Bengali. */
   function langs(phone) {
-    return rows(phone, 'TOKENS OF ONE SENTENCE', [
+    return K.rows(phone, 'TOKENS OF ONE SENTENCE', [
       ['English', '7 tokens', 7 / 35], ['Hindi', '29 tokens', 29 / 35], ['Bengali', '35 tokens', 1, true]
     ], 'On the older tokenizer, the same sentence is 7 tokens in English, 29 tokens in Hindi and 35 tokens in Bengali.');
   }
 
-  /* wrapper: the input tokens of a one-word prompt and of a nine-word prompt. The accent is the one-word prompt. */
+  /* wrapper · anatomy: the 13 tokens that the local model gets for the prompt "Hi". The accent is the one token of the text. */
   function wrapper(phone) {
-    return rows(phone, 'INPUT TOKENS OF A PROMPT', [
-      ['One word: "Hi"', '13 tokens', 13 / 23, true], ['Nine words', '23 tokens', 1]
-    ], 'On the local model, a prompt of one word is 13 input tokens, and a prompt of nine words is 23 input tokens. The chat format adds markers to each prompt.');
-  }
-
-  /* meter: the cost of the input and of the output of one request. The accent is the output. */
-  function meter(phone) {
-    return rows(phone, 'COST OF ONE REQUEST', [
-      ['Input · 2,000 tokens', '$0.0020', 1], ['Output · 300 tokens', '$0.0015', 0.75, true]
-    ], 'At the example prices, the 2,000 input tokens of one request cost 0.0020 dollars, and the 300 output tokens cost 0.0015 dollars.');
-  }
-
-  /* letters: the 11 letters of one word over its 3 tokens. The accent is the row of tokens. */
-  function letters(phone) {
-    var W = phone ? 340 : 700, C = W / 2, cw = phone ? 27 : 40, n = 11, x0 = C - n * cw / 2, kids = [], word = 'idempotency', h = 30;
-    var y1 = 50, y2 = y1 + h + 52;
-    kids.push(O.note(C, 18, 'YOU SEE 11 LETTERS', { anchor: 'middle', caps: true }));
-    for (var i = 0; i < n; i++) {
-      kids.push(bar(x0 + i * cw + 2, y1, cw - 4, h, 'stone'));
-      var t = O.note(x0 + i * cw + cw / 2, y1 + h / 2 + 4.5, word[i], { anchor: 'middle', code: true });
-      t.setAttribute('style', 'fill:#17233F');   // the cell stays pale in the dark theme, so its letter stays dark
-      kids.push(t);
-    }
-    kids.push(O.note(C, y2 - 14, 'THE MODEL SEES 3 TOKENS', { anchor: 'middle', caps: true }));
-    var at = 0;
-    [['id', 2], ['empot', 5], ['ency', 4]].forEach(function (p) {
-      kids.push(accentBar(x0 + at * cw + 2, y2, p[1] * cw - 4, h));
-      var t = O.note(x0 + (at + p[1] / 2) * cw, y2 + h / 2 + 4.5, p[0], { anchor: 'middle', strong: true });
-      t.setAttribute('style', 'fill:var(--on-accent)');
-      kids.push(t);
-      at += p[1];
+    var s = K.size(phone), kids = [K.caps(s.C, 18, '13 TOKENS FOR THE PROMPT "HI"')], y = 34;
+    [[['<|im_start|>', 'user', '\\n'], 'a message of the user starts'], [['Hi'], 'your text'], [['<|im_end|>', '\\n'], 'the message ends'], [['<|im_start|>', 'assistant', '\\n'], 'the reply starts'], [['<think>', '\\n\\n', '</think>', '\\n\\n'], 'the thinking step is empty']].forEach(function (r) {
+      var on = r[0][0] === 'Hi', st = K.strip(s.C, y, r[0].map(function (t) { return { t: t, m: on ? 'accent' : 'stone' }; }), { h: 28, min: 34 });
+      kids = kids.concat(st.kids); kids.push(K.mid(s.C, y + 44, r[1], { strong: on })); y += 60;
     });
-    return { svg: O.svg(W, y2 + h + 12, 'The word idempotency has 11 letters. The model gets 3 tokens: id, empot and ency. One letter e is in the second token, and one is in the third.', kids), legend: null };
+    return { svg: O.svg(s.W, y - 4, 'The prompt Hi is 13 tokens on the local model. One token is the text. The 12 others are markers: 3 open the user message, 2 close it, 3 open the reply, and 4 are an empty thinking step.', kids), legend: null };
+  }
+
+  /* meter · chart, two shares: the tokens and the cost of one request. The accent is the output. */
+  function meter(phone) {
+    return K.split(phone, 'ONE REQUEST', [
+      { t: 'Tokens', v: '2,300', parts: [[2000, 'peach', 'input · 2,000'], [300, 'accent', 'output · 300']] },
+      { t: 'Cost', v: '$0.0035', parts: [[20, 'peach', 'input · $0.0020'], [15, 'accent', 'output · $0.0015']] }
+    ], 'One request has 2,000 input tokens and 300 output tokens. The output is 13 percent of the tokens. The input costs 0.0020 dollars and the output costs 0.0015 dollars, so the output is 43 percent of the cost.');
+  }
+
+  /* letters · anatomy: the 11 letters of one word over its 3 tokens. The accent is the row of tokens. */
+  function letters(phone) {
+    var s = K.size(phone), C = s.C, cw = phone ? 27 : 40, n = 11, x0 = C - n * cw / 2, word = 'idempotency', h = 30, y1 = 50, y2 = y1 + h + 52, kids = [K.caps(C, 18, 'YOU SEE 11 LETTERS')], at = 0;
+    for (var i = 0; i < n; i++) kids.push(K.cell(x0 + i * cw + cw / 2, y1 + h / 2, cw - 4, h, 'stone', word[i], { code: true }));
+    kids.push(K.caps(C, y2 - 14, 'THE MODEL SEES 3 TOKENS'));
+    [['id', 2], ['empot', 5], ['ency', 4]].forEach(function (p) {
+      kids.push(K.cell(x0 + (at + p[1] / 2) * cw, y2 + h / 2, p[1] * cw - 4, h, 'accent', p[0], { strong: true })); at += p[1];
+    });
+    return { svg: O.svg(s.W, y2 + h + 12, 'The word idempotency has 11 letters. The model gets 3 tokens: id, empot and ency. One letter e is in the second token, and one is in the third.', kids), legend: null };
   }
 
   window.LESSON_FIGS = { pieces: pieces, merges: merges, langs: langs, wrapper: wrapper, meter: meter, letters: letters };

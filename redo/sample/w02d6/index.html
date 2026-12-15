@@ -1947,9 +1947,9 @@ window.afzCprog = function (n, N, show) {
     </section>
 <section class="group g-theory" id="theory" aria-labelledby="theory-h"><div class="group__head"><h2 class="group__title" id="theory-h">Lesson</h2><span class="group__meta">6 parts · 4 videos</span></div>
 <article class="sec ido-card" id="sec-1" data-sec="0"><div class="eyebrow-row"><span class="ido-eyebrow">Part 1 of 6</span></div><h3>Two price tags for the same bot</h3><div class="prose"><p>One support bot costs $3.50 a month on one model and $140 on a second model. The work is the same: 10,000 replies. Your job is to find the cheapest model that is good enough.</p><p>A model that all your colleagues talk about feels like a safe pick. That feeling is not a reason. In <a class="lid" href="../w02d5/" data-lid="w02d5">Lesson 16: Attention (intuition only)</a>, you saw how a model reads a prompt. This lesson gives you a method for the pick: hard limits, public scores, your own test, then the price.</p><p>No model wins on each point. For each task, write down these five:</p><ul><li>Quality: does the model get your task right often enough, on your own examples?</li><li>Cost: what does one request cost, multiplied by your volume?</li><li>Latency: how long does the user wait for the first token, and for the full reply?</li><li>Context: does your largest prompt, with the reply, fit in the window?</li><li>Privacy: can this data leave your machine or your network?</li></ul><p>A sixth point is a dial: effort. Many models think before they answer, and a setting controls how much. More thinking can give a better answer. It always gives a longer wait.</p><p>The figure shows that dial on the test Mac, for one question of one line. With thinking off, the small model answered in about 1 second. With thinking on, the same model first wrote about 1,800 hidden tokens, and the wait was about 29 seconds. The larger model thought less, so its answer came sooner. You pick two things: a model and an effort level.</p><p>The answer changes with the task. A ticket classifier needs speed and a low price. A contract review needs quality and a long window.</p><p>Next action: run the box below, and compare the wait with thinking off and on.</p></div><figure class="o-fig secfig" id="fig-wait"><h4 class="o-fig__t">With thinking on, the small model made you wait about 30 times as long</h4><div class="o-sheet" data-fig="wait"></div><figcaption><b>The wait for one answer of two sentences, on the test Mac.</b> The middle of three runs for each row. With thinking on, the small model wrote 1,196 to 2,056 tokens, and the larger model wrote 566 to 760.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 5 min</span>Feel size and effort as wait time</div><ol><li>Run <code>ollama run qwen3.5:4b --verbose --think=false "Why might a card payment show as pending? Two sentences."</code>. Write down <code>eval count</code> and <code>total duration</code>.</li><li>Run the same line with <code>--think=true</code>.</li><li>Optional: run <code>ollama pull qwen3.5:9b</code> (7.6 GB). Then run the two lines with <code>qwen3.5:9b</code>.</li></ol><div class="tryit__expect"><b>You should see:</b> On the test Mac, thinking off gave an <code>eval count</code> of 47 to 55 and a total of about 1 second. Thinking on gave 1,196 to 2,056 tokens and 19 to 31 seconds, at about the same <code>eval rate</code> (62 to 75 tokens for each second). The 9B model wrote at about 40 tokens for each second. With thinking on, it took 14 to 21 seconds. Your numbers can be different.</div></div><div class="refs"><a href="https://artificialanalysis.ai/models" target="_blank" rel="noopener">Comparison of AI Models across Intelligence, Performance, and Price (Artificial Analysis)</a><a href="https://platform.claude.com/docs/en/about-claude/models/overview" target="_blank" rel="noopener">Models overview (Claude docs)</a></div></article>
-<article class="sec ido-card" id="sec-2" data-sec="1"><div class="eyebrow-row"><span class="ido-eyebrow">Part 2 of 6</span></div><h3>Hard limits come first</h3><div class="prose"><p>Remove each model that fails a hard limit before you test quality. A hard limit is a check with two results: pass or fail. No score can pay for a fail, and you save the time of a test.</p><p>Check these limits for each candidate:</p><ol><li>Data. Card numbers and personal details can go only to an approved setup: a local model, or a vendor that your security team cleared.</li><li>Window. Your largest prompt, with the reply, must fit.</li><li>Features. If the task needs tool calling, the model must have it. In tool calling, the model asks your code to run a function.</li></ol><p>Read the data terms of each vendor before you send real data. These three facts are from the vendor pages:</p><ul><li><a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener">OpenAI does not use API data for training</a> unless you opt in. It keeps logs for abuse checks for up to 30 days.</li><li>OpenAI gives zero data retention only after it approves your request.</li><li>Google uses the content of the free tier of the <a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noopener">Gemini API</a> to improve its products. It does not use the content of the paid tier.</li></ul><p>Terms change, so read the page again before each launch.</p><p>The figure applies two limits to four candidates. The data cannot leave the Mac, and the task needs tools. The hosted model fails the first limit. <code>nomic-embed-text</code> fails the second limit: it makes embeddings, and it cannot chat. Two models are left.</p><p><strong>Apply hard limits before you compare quality. A model that fails one is out.</strong></p><p>The models that are left are your shortlist. Two to four candidates are enough. If you mask the sensitive fields before the call, more models can pass (<a class="lid" href="../w10d4/" data-lid="w10d4">Lesson 86: PII and privacy</a>).</p><p>Next action: run the box below, and read what each local model can do.</p></div><figure class="o-fig secfig" id="fig-limits"><h4 class="o-fig__t">Two hard limits leave two of four models</h4><div class="o-sheet" data-fig="limits"></div><figcaption><b>The data stays on the Mac, and the task needs tool calling.</b> The rows of the local models are from the command ollama show on the test Mac. A model with one "no" is out.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 2 min</span>Check what a model can do</div><ol><li>Run <code>ollama show qwen3.5:4b</code>. Read the list under Capabilities.</li><li>Run <code>ollama show nomic-embed-text</code>. Compare the two lists.</li></ol><div class="tryit__expect"><b>You should see:</b> <code>qwen3.5:4b</code> lists <code>completion</code>, <code>vision</code>, <code>thinking</code> and <code>tools</code>, with a context length of 262144. <code>nomic-embed-text</code> lists only <code>embedding</code>, with a context length of 2048. So it fails the hard limit for a chat task or a tool task. Its quality at search does not change that.</div></div><div class="refs"><a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener">Data controls in the OpenAI platform (OpenAI docs)</a></div></article>
+<article class="sec ido-card" id="sec-2" data-sec="1"><div class="eyebrow-row"><span class="ido-eyebrow">Part 2 of 6</span></div><h3>Hard limits come first</h3><div class="prose"><p>Remove each model that fails a hard limit before you test quality. A hard limit is a check with two results: pass or fail. No score can pay for a fail, and you save the time of a test.</p><p>Check these limits for each candidate:</p><ol><li>Data. Card numbers and personal details can go only to an approved setup: a local model, or a vendor that your security team cleared.</li><li>Window. Your largest prompt, with the reply, must fit.</li><li>Features. If the task needs tool calling, the model must have it. In tool calling, the model asks your code to run a function.</li></ol><p>Read the data terms of each vendor before you send real data. These three facts are from the vendor pages:</p><ul><li><a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener">OpenAI does not use API data for training</a> unless you opt in. It keeps logs for abuse checks for up to 30 days.</li><li>OpenAI gives zero data retention only after it approves your request.</li><li>Google uses the content of the free tier of the <a href="https://aistudio.google.com/docs/pricing" target="_blank" rel="noopener">Gemini API</a> to improve its products. It does not use the content of the paid tier.</li></ul><p>Terms change, so read the page again before each launch.</p><p>The figure applies two limits to four candidates. The data cannot leave the Mac, and the task needs tools. The hosted model fails the first limit. <code>nomic-embed-text</code> fails the second limit: it makes embeddings, and it cannot chat. Two models are left.</p><p><strong>Apply hard limits before you compare quality. A model that fails one is out.</strong></p><p>The models that are left are your shortlist. Two to four candidates are enough. If you mask the sensitive fields before the call, more models can pass (<a class="lid" href="../w10d4/" data-lid="w10d4">Lesson 86: PII and privacy</a>).</p><p>Next action: run the box below, and read what each local model can do.</p></div><figure class="o-fig secfig" id="fig-limits"><h4 class="o-fig__t">Two hard limits leave two of four models</h4><div class="o-sheet" data-fig="limits"></div><figcaption><b>Four candidates go through two limits. A model that fails one limit goes no further.</b> The facts about the local models are from the command ollama show on the test Mac.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 2 min</span>Check what a model can do</div><ol><li>Run <code>ollama show qwen3.5:4b</code>. Read the list under Capabilities.</li><li>Run <code>ollama show nomic-embed-text</code>. Compare the two lists.</li></ol><div class="tryit__expect"><b>You should see:</b> <code>qwen3.5:4b</code> lists <code>completion</code>, <code>vision</code>, <code>thinking</code> and <code>tools</code>, with a context length of 262144. <code>nomic-embed-text</code> lists only <code>embedding</code>, with a context length of 2048. So it fails the hard limit for a chat task or a tool task. Its quality at search does not change that.</div></div><div class="refs"><a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener">Data controls in the OpenAI platform (OpenAI docs)</a></div></article>
 <section class="vidcard ido-card" id="v-w02d6-shortlist"><div class="vidcard__head"><b>Five trade-offs, then the hard limits</b><div class="vidcard__tags"><span class="ido-tag ido-tag--mint vidcard__done" hidden><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Watched</span><span class="ido-tag ido-tag--violet">Video · 3:12</span></div></div><div class="vid" data-topic="w02d6-shortlist"><div class="vid__frame"><video id="vid-w02d6-shortlist" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio><div class="vid__meta"><div></div><div class="vid__tools"><button class="ido-ctl vid__cc" data-cc aria-pressed="true" aria-label="Captions" title="Captions (C)">CC</button><div class="vid__rate" data-for="vid-w02d6-shortlist"><div class="seg" role="group" aria-label="Playback speed"><button data-rate="0.85" aria-pressed="false">Slow</button><button data-rate="1" aria-pressed="true">Medium</button><button data-rate="1.2" aria-pressed="false">Fast</button></div></div><button class="ido-ctl vid__fs" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div></div><details class="vidcard__tx"><summary>Transcript</summary><div class="vidcard__txb"><p>Here is one support bot for a bill-pay app. On one model, it costs three dollars fifty a month. On another model, the same bot costs one hundred forty dollars a month. The cheap one may be good enough, or it may fail your users. So which one do you ship?</p><p>The obvious answer: take the model at the top of the leaderboard. It scores best, so it must be the safe pick. For this job, that top model costs forty times more than the small one. And the bot reads card numbers. If the top model runs on a setup that your security team did not clear, you cannot ship it at all. Well, so much for the safe pick. A leaderboard knows nothing about your job.</p><p>So think of it as a hire for a role. First, you screen out anyone who fails a hard requirement, such as a security clearance. Then you give the rest the same short work sample from the real job. And you hire the least expensive person who does it well. Map it. The candidates are models. The clearance is a hard limit. The work sample is your own test set. The analogy breaks in one place. You can swap a model in an afternoon. So run the hire again whenever a new model ships.</p><p>Before the screen, write down what you weigh. There are five things, every time. Quality: does it get your task right often enough? Cost: what does a request cost, times your volume? Latency: how long until the first token, and the full reply? Context: does your largest prompt plus reply fit? Privacy: may this data leave your machine or your network? And hosted models add a sixth dial, effort. Pause and guess. A ticket classifier and a contract-review assistant. Which one needs what?</p><p>The classifier needs speed and a low price. The reviewer needs quality and a long window.</p><p>Some of those checks are pass or fail. They have a name: hard limits. With card numbers or personal details, only approved setups qualify: a local model, or a vendor that your security team cleared. Read the data terms. OpenAI does not train on API data unless you opt in, and keeps abuse logs for up to thirty days. Zero data retention exists, but only after the vendor approves it. Google can use free-tier Gemini data to improve its products. If your prompt plus reply does not fit the window, the model is out. If it handles a feature that you need poorly, it is out too.</p><p>What is left is your shortlist. Two to four candidates is plenty. Masking sensitive fields before the call can widen it. That comes in the lesson called P I I and privacy. But a hard limit only removes models. It never picks the winner. Quality still needs your own test. And vendor terms change, so read the current data page before you trust any of this.</p><p>So, back to the bot. Write down the five trade-offs, plus effort. Apply the hard limits first, and test only what is left. A model that breaks a hard limit is out, however well it scores. Next, we read benchmarks, and see where they stop helping.</p></div></details></section>
-<article class="sec ido-card" id="sec-3" data-sec="2"><div class="eyebrow-row"><span class="ido-eyebrow">Part 3 of 6</span></div><h3>What public scores can tell you</h3><div class="prose"><p>Use a public score to build a shortlist. Do not use it for the last pick. A benchmark is a fixed public test with a score.</p><p>A leaderboard ranks models on general tests. One example is the <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking" target="_blank" rel="noopener">Artificial Analysis Intelligence Index</a>, version 5.0.2. It has nine evals in four areas, and each area counts for 25%: knowledge work, coding, science and general questions. Its method page says that the index is mostly English text. In December 2026, Claude Fable 5.2 at max effort was first with a score of 65. Claude Opus 5.5 at max effort had 59.</p><p>Two problems make each benchmark old:</p><ul><li>Saturation. The best models get almost the full score, so the test cannot rank them. The <a href="https://arxiv.org/abs/2501.14249" target="_blank" rel="noopener">authors of Humanity's Last Exam</a> say that the best models get more than 90% on MMLU, a test of 57 subjects. The index now lists MMLU-Pro as a legacy eval.</li><li>Contamination. The questions of a test get into the training data, so a score can show memory and not skill. On <a href="https://arxiv.org/abs/2405.00332" target="_blank" rel="noopener">GSM1k</a>, a set of new math questions of the same kind as an old test, some models lost up to 8 points.</li></ul><p>You can see saturation on your Mac. The box below runs four instructions that code can check, in the style of <a href="https://arxiv.org/abs/2311.07911" target="_blank" rel="noopener">IFEval</a>. IFEval has about 500 prompts with 25 kinds of instruction, such as "write more than 400 words". On the test Mac, the small model and the larger model each passed 4 of 4 in each run. The figure shows the result: this test cannot rank the two models.</p><p>A later test, <a href="https://arxiv.org/abs/2507.02833" target="_blank" rel="noopener">IFBench</a>, found that most models do well on the common instructions and worse on new ones. So write checks that match your task. A check that code can do is a good start for your own tests (<a class="lid" href="../w07d4/" data-lid="w07d4">Lesson 57: Code checks</a>).</p><p>Next action: run the box below, and see if your model passes each check.</p></div><figure class="o-fig secfig" id="fig-same"><h4 class="o-fig__t">Each model passed the 4 checks, so this test cannot rank them</h4><div class="o-sheet" data-fig="same"></div><figcaption><b>Checks passed in the small instruction test, on the test Mac.</b> Three runs for each model, with the same result in each run. A test that each model passes is saturated.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 4 min</span>Run a small instruction test</div><ol><li>Make the file <code>w02/ifeval_mini.py</code> with the code of the box, and run it.</li><li>Read each line: <code>pass</code> or <code>FAIL</code>, the instruction and the start of the reply.</li><li>Optional, with a second model: run <code>uv run python w02/ifeval_mini.py qwen3.5:9b</code>.</li></ol><div class="code"><div class="code__bar"><b class="code__tab">w02/ifeval_mini.py</b><span>uv run python w02/ifeval_mini.py</span></div><pre><span class="c1"># w02/ifeval_mini.py: a small test of instructions in the style of IFEval. Code checks each rule.</span>
+<article class="sec ido-card" id="sec-3" data-sec="2"><div class="eyebrow-row"><span class="ido-eyebrow">Part 3 of 6</span></div><h3>What public scores can tell you</h3><div class="prose"><p>Use a public score to build a shortlist. Do not use it for the last pick. A benchmark is a fixed public test with a score.</p><p>A leaderboard ranks models on general tests. One example is the <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking" target="_blank" rel="noopener">Artificial Analysis Intelligence Index</a>, version 5.0.2. It has nine evals in four areas, and each area counts for 25%: knowledge work, coding, science and general questions. Its method page says that the index is mostly English text. In December 2026, Claude Fable 5.2 at max effort was first with a score of 65. Claude Opus 5.5 at max effort had 59.</p><p>Two problems make each benchmark old:</p><ul><li>Saturation. The best models get almost the full score, so the test cannot rank them. The <a href="https://arxiv.org/abs/2501.14249" target="_blank" rel="noopener">authors of Humanity's Last Exam</a> say that the best models get more than 90% on MMLU, a test of 57 subjects. The index now lists MMLU-Pro as a legacy eval.</li><li>Contamination. The questions of a test get into the training data, so a score can show memory and not skill. On <a href="https://arxiv.org/abs/2405.00332" target="_blank" rel="noopener">GSM1k</a>, a set of new math questions of the same kind as an old test, some models lost up to 8 points.</li></ul><p>You can see saturation on your Mac. The box below runs four instructions that code can check, in the style of <a href="https://arxiv.org/abs/2311.07911" target="_blank" rel="noopener">IFEval</a>. IFEval has about 500 prompts with 25 kinds of instruction, such as "write more than 400 words". On the test Mac, the small model and the larger model each passed 4 of 4 in each run. The figure shows the result: this test cannot rank the two models.</p><p>A later test, <a href="https://arxiv.org/abs/2507.02833" target="_blank" rel="noopener">IFBench</a>, found that most models do well on the common instructions and worse on new ones. So write checks that match your task. A check that code can do is a good start for your own tests (<a class="lid" href="../w07d4/" data-lid="w07d4">Lesson 57: Code checks</a>).</p><p>Next action: run the box below, and see if your model passes each check.</p></div><figure class="o-fig secfig" id="fig-same"><h4 class="o-fig__t">Each model passed the 4 checks, so this test cannot rank them</h4><div class="o-sheet" data-fig="same"></div><figcaption><b>The four checks of the small instruction test, for each model on the test Mac.</b> Three runs for each model, with the same result in each run. A test that each model passes is saturated.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 4 min</span>Run a small instruction test</div><ol><li>Make the file <code>w02/ifeval_mini.py</code> with the code of the box, and run it.</li><li>Read each line: <code>pass</code> or <code>FAIL</code>, the instruction and the start of the reply.</li><li>Optional, with a second model: run <code>uv run python w02/ifeval_mini.py qwen3.5:9b</code>.</li></ol><div class="code"><div class="code__bar"><b class="code__tab">w02/ifeval_mini.py</b><span>uv run python w02/ifeval_mini.py</span></div><pre><span class="c1"># w02/ifeval_mini.py: a small test of instructions in the style of IFEval. Code checks each rule.</span>
 <span class="c1">#   uv run python w02/ifeval_mini.py              # the local model: no key, no cost</span>
 <span class="c1">#   uv run python w02/ifeval_mini.py qwen3.5:9b   # a second local model, if you pulled it</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
@@ -4863,81 +4863,245 @@ window.OriginSprites = {"disc":"<path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fi
     character: character, badge: badge, fBox: fBox, fCyl: fCyl, fPerson: fPerson, fDoc: fDoc, fChip: fChip, glyphs: glyphs, tag: tag, note: note, step: step, link: link, trim: trim, shift: shift, mid: mid, textW: textW, mat: mat, cssVar: cssVar, INK: INK, SW: SW };
 })(window);
 </script>
-<script>/* w02d6 · Picking a model: the flat figures of the lesson page (Origin diagram kit).
-   One figure for each of the six parts. Each function gets `phone` and returns { svg, legend }; figs/mount.js puts each one
-   in its sheet (.o-sheet[data-fig]). A wide drawing is 700 units, a phone drawing 340. Each drawing has equal left and
-   right margins and one accent. The numbers of `wait`, `limits`, `same` and `runs` come from the test Mac of the course
-   (see redo/RETROFIT.md, section 12, item 22). `gap` is the rating formula. `price` is list prices read in December 2026. */
-(function () {
-  var O = window.Origin;
-  function bar(x, y, w, h, m) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: O.mat(m, 1), stroke: O.INK, 'stroke-width': O.SW }); }
-  function accentBar(x, y, w, h) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: 'var(--accent)', stroke: O.INK, 'stroke-width': O.SW }); }
+<script>/* The kinds of flat figure for a lesson page, built from the Origin diagram kit (window.Origin). The page builder and figcheck.js
+   load this file before figs/LID.js, so a lesson file holds only its content. Choose the kind first, from the text, with
+   references/choose-a-figure.md of the origin-design-system skill: numbers to compare (3 or more) -> rows, split, lanes; one text
+   and its parts -> strip, anatomy; one thing in two versions -> panels; parties that talk in turns -> seq; one thing that moves
+   through stages -> flow, fan.
+   Each function that draws a full figure returns { svg, legend }. Wide is 700 units, phone is 340. A drawing is a mirror image
+   about its centre line and has one accent. A text that is too wide for its box writes an "Origin:" warning, which figcheck reports. */
+window.OriginKinds = (function () {
+  var O = window.Origin, DARK = '#17233F';                       // text on a pale tile stays dark in the dark theme
+  function num(n, d) { var v = parseFloat(O.cssVar(n, '')); return v === v ? v : d; }
+  function noteW(s, strong) { return O.textW(s, Math.min(900, num('--dtw', 400) + (strong ? 300 : 0)) + ' ' + (13 * num('--dfs', 1)) + 'px ' + O.cssVar('--font-diagram', '"Inter", system-ui, sans-serif')); }
+  function size(phone) { return { W: phone ? 340 : 700, C: phone ? 170 : 350 }; }
+  function mid(x, y, s, o) { o = o || {}; o.anchor = 'middle'; return O.note(x, y, s, o); }
+  function caps(x, y, s) { return mid(x, y, s, { caps: true }); }
+  function ink(t, accent) { t.setAttribute('style', 'fill:' + (accent ? 'var(--on-accent)' : DARK)); return t; }
 
-  /* Rows of bars on one scale. rws: [label, value text, part of the full width (0 to 1), accent, material]. */
+  /* A box. m: a material name, 'accent', or 'gone' (a dashed outline with no fill: something that is not there). */
+  function rect(x, y, w, h, m, r) {
+    var a = { x: x, y: y, width: Math.max(2, w), height: h, rx: r == null ? 4 : r, fill: m === 'accent' ? 'var(--accent)' : m === 'gone' ? 'none' : O.mat(m, 1), stroke: m === 'gone' ? 'var(--d-quiet)' : O.INK, 'stroke-width': O.SW };
+    if (m === 'gone') a['stroke-dasharray'] = '4 4';
+    return O.el('rect', a);
+  }
+  /* A box with one or two centred lines of text. */
+  function cell(cx, cy, w, h, m, t, o) {
+    o = o || {};
+    var kids = [rect(cx - w / 2, cy - h / 2, w, h, m, o.r), null, null], acc = m === 'accent', two = !!o.s;
+    [[t, o.strong !== false && two || !!o.strong, two ? cy - 5 : cy + 4.5], two ? [o.s, false, cy + 14] : null].forEach(function (l, i) {
+      if (!l || !l[0]) return;
+      if (noteW(l[0], l[1]) * 1.1 > w - 6) console.warn('Origin: text wider than its box: ' + l[0]);
+      var n = mid(cx, l[2], l[0], { strong: l[1], code: !!o.code });
+      if (m === 'gone') n.setAttribute('style', 'fill:var(--muted)'); else ink(n, acc);
+      kids[i + 1] = n;
+    });
+    return O.g({}, kids);
+  }
+
+  /* rows: bars on one scale. rws: [label, value text, part of the full width (0 to 1), accent, material]. */
   function rows(phone, capText, rws, aria) {
-    var W = phone ? 340 : 700, C = W / 2, BW = phone ? 300 : 440, x0 = Math.round(C - BW / 2), x1 = x0 + BW, kids = [];
-    var dy = 58, y0 = capText ? 50 : 24;
-    if (capText) kids.push(O.note(C, 18, capText, { anchor: 'middle', caps: true }));
+    var s = size(phone), BW = phone ? 300 : 440, x0 = Math.round(s.C - BW / 2), dy = 58, y0 = capText ? 50 : 24, kids = [];
+    if (capText) kids.push(caps(s.C, 18, capText));
     rws.forEach(function (r, i) {
       var y = y0 + i * dy, w = Math.max(4, Math.round(r[2] * BW));
-      kids.push(O.note(x0, y, r[0], { strong: !!r[3] }));
-      kids.push(O.note(x1, y, r[1], { anchor: 'end', strong: !!r[3] }));
-      kids.push(bar(x0, y + 8, BW, 16, 'stone'));
-      kids.push(r[3] ? accentBar(x0, y + 8, w, 16) : bar(x0, y + 8, w, 16, r[4] || 'mint'));
+      kids.push(O.note(x0, y, r[0], { strong: !!r[3] }), O.note(x0 + BW, y, r[1], { anchor: 'end', strong: !!r[3] }));
+      kids.push(rect(x0, y + 8, BW, 16, 'stone'), rect(x0, y + 8, w, 16, r[3] ? 'accent' : r[4] || 'mint'));
     });
-    return { svg: O.svg(W, y0 + (rws.length - 1) * dy + 38, aria, kids), legend: null };
+    return { svg: O.svg(s.W, y0 + (rws.length - 1) * dy + 38, aria, kids), legend: null };
   }
+
+  /* split: bars that are divided into parts. rws: { t, v, len (0 to 1, default 1), parts: [[share, material, label]] }. The first
+     label sits at the left end under its bar, the last one at the right end. */
+  function split(phone, capText, rws, aria) {
+    var s = size(phone), BW = phone ? 300 : 440, x0 = Math.round(s.C - BW / 2), y = capText ? 50 : 24, kids = [];
+    if (capText) kids.push(caps(s.C, 18, capText));
+    rws.forEach(function (r) {
+      var full = BW * (r.len == null ? 1 : r.len), x = x0, sum = r.parts.reduce(function (a, p) { return a + p[0]; }, 0), labels = false;
+      kids.push(O.note(x0, y, r.t, { strong: true }));
+      if (r.v) kids.push(O.note(x0 + BW, y, r.v, { anchor: 'end' }));
+      if (full < BW - 1) kids.push(rect(x0, y + 8, BW, 18, 'gone'));
+      r.parts.forEach(function (p, i) {
+        var w = Math.max(5, full * p[0] / sum); kids.push(rect(x, y + 8, w, 18, p[1])); x += w;
+        if (p[2]) { labels = true; kids.push(O.note(i ? x0 + BW : x0, y + 43, p[2], { anchor: i ? 'end' : 'start', strong: p[1] === 'accent' })); }
+      });
+      y += labels ? 78 : 60;
+    });
+    return { svg: O.svg(s.W, y - 18, aria, kids), legend: null };
+  }
+
+  /* strip: one line of tiles about the centre. items: { t, w, m }. Returns the boxes, so a caller can point at one. */
+  function strip(cx, y, items, o) {
+    o = o || {};
+    var h = o.h || 28, gap = o.gap == null ? 4 : o.gap, ws = items.map(function (i) { return i.w || Math.max(o.min || 26, Math.ceil(noteW(i.t || '', i.m === 'accent') * 1.1) + 14); });
+    var W = ws.reduce(function (a, b) { return a + b; }, 0) + gap * (items.length - 1), x = cx - W / 2, kids = [], at = [];
+    items.forEach(function (it, i) { kids.push(cell(x + ws[i] / 2, y + h / 2, ws[i], h, it.m || 'lilac', it.t || '', { strong: it.m === 'accent', code: true })); at.push(x + ws[i] / 2); x += ws[i] + gap; });
+    return { kids: kids, at: at, w: W };
+  }
+
+  /* panels: the same drawing in two or three versions. list: { cap, h, draw(cx, top, w, kids) }. Wide: side by side. Phone: in a column. */
+  function panels(phone, list, aria) {
+    var s = size(phone), n = list.length, gap = 16, m = phone ? 10 : 14, w = phone ? s.W - 2 * m : (s.W - 2 * m - gap * (n - 1)) / n, kids = [], y = m;
+    var hh = Math.max.apply(null, list.map(function (p) { return p.h; })) + 40;
+    list.forEach(function (p, i) {
+      var x = phone ? m : m + i * (w + gap), top = phone ? y : m, h = phone ? p.h + 40 : hh;
+      kids.push(O.el('rect', { x: x, y: top, width: w, height: h, rx: 10, fill: 'var(--sheet)' }), caps(x + w / 2, top + 22, p.cap));
+      p.draw(x + w / 2, top + 38, w, kids);
+      y += h + gap;
+    });
+    return { svg: O.svg(s.W, phone ? y - gap + m : hh + 2 * m, aria, kids), legend: null };
+  }
+
+  /* flow: one thing that moves through stages. boxes: { t, s, m, under }. links: the words on the arrow after each box. Wide: left to
+     right. Phone: top to bottom. back: the words on a link from the last box to the first one. */
+  function flow(phone, boxes, links, aria, back) {
+    var s = size(phone), n = boxes.length, kids = [], bh = 56, i;
+    links = links || [];
+    if (!phone) {
+      var gap = n > 3 ? 30 : 64, bw = Math.min(190, (s.W - 48 - gap * (n - 1)) / n), total = n * bw + gap * (n - 1), x0 = s.C - total / 2, y = links.some(Boolean) ? 58 : 44, xs = [];
+      var low = boxes.some(function (b) { return b.under; }) ? 24 : 0;
+      for (i = 0; i < n; i++) {
+        var cx = x0 + bw / 2 + i * (bw + gap); xs.push(cx);
+        kids.push(cell(cx, y, bw, bh, boxes[i].m || 'stone', boxes[i].t, { s: boxes[i].s, r: 7 }));
+        if (boxes[i].under) kids.push(mid(cx, y + bh / 2 + 20, boxes[i].under, { strong: boxes[i].m === 'accent' }));
+        if (i) kids.push(O.link([[cx - bw / 2 - gap + 5, y], [cx - bw / 2 - 8, y]], 'call', false));
+        if (i && links[i - 1]) kids.push(mid(cx - bw / 2 - gap / 2, y - bh / 2 - 8, links[i - 1]));
+      }
+      var H = y + bh / 2 + 16 + low;
+      if (back) { var yb = y + bh / 2 + 34; kids.push(O.link([[xs[n - 1], y + bh / 2 + 6], [xs[n - 1], yb], [xs[0], yb], [xs[0], y + bh / 2 + 8]], 'call', false), mid(s.C, yb - 9, back)); H = yb + 16; }
+      return { svg: O.svg(s.W, H, aria, kids), legend: null };
+    }
+    var w = back ? 210 : 230, g = 36, yy = 12 + bh / 2, first = yy;
+    for (i = 0; i < n; i++) {
+      kids.push(cell(s.C, yy, w, bh, boxes[i].m || 'stone', boxes[i].t, { s: boxes[i].s, r: 7 }));
+      var below = boxes[i].under ? 20 : 0;
+      if (below) kids.push(mid(s.C, yy + bh / 2 + 17, boxes[i].under, { strong: boxes[i].m === 'accent' }));
+      if (i < n - 1) {
+        kids.push(O.link([[s.C, yy + bh / 2 + below + 5], [s.C, yy + bh / 2 + below + g - 8]], 'call', false));
+        if (links[i]) kids.push(O.note(s.C + 14, yy + bh / 2 + below + g / 2 + 4, links[i]));
+      }
+      yy += bh + g + below;
+    }
+    var last = yy - bh - g, end = yy - g - bh / 2;
+    if (back) { var xr = s.C + w / 2 + 30; kids.push(O.link([[s.C + w / 2 + 5, last], [xr, last], [xr, first], [s.C + w / 2 + 8, first]], 'call', false), O.el('rect', { x: s.C - w / 2 - 30, y: first, width: 2, height: 2, fill: 'none' }), mid(s.C, end + 22, back)); end += 24; }
+    return { svg: O.svg(s.W, end + 12, aria, kids), legend: null };
+  }
+
+  /* fan: one thing on top, some things under it. items: { t, w, m, tag, tone, stop (the link is dotted: nothing passes) }. mid2: a second box in the trunk. */
+  function fan(phone, top, gate, items, aria) {
+    var s = size(phone), n = items.length, kids = [], y = 34, step = (s.W - (phone ? 16 : 60)) / n, bw = Math.min(step - (phone ? 8 : 24), 170);
+    kids.push(cell(s.C, y, phone ? 290 : 300, 40, top.m || 'sky', top.t, { s: top.s, r: 7, strong: true }));
+    if (gate) { kids.push(O.link([[s.C, y + 25], [s.C, y + 48]], 'call', true)); y += 76; kids.push(cell(s.C, y, phone ? 300 : 340, 40, gate.m || 'mint', gate.t, { r: 7, strong: true })); }
+    var yb = y + 92;
+    items.forEach(function (it, i) {
+      var x = s.C + (i - (n - 1) / 2) * step;
+      kids.push(O.link([[s.C + (i - (n - 1) / 2) * (phone ? 40 : 60), y + 26], [x, yb - 28]], it.stop ? 'ref' : 'call', true));
+      kids.push(cell(x, yb, bw, 38, it.m || 'stone', it.t, { r: 7 }));
+      if (it.tag) kids.push(O.tag(x, yb + 38, it.tag, { tone: it.tone || 'plain' }));
+    });
+    return { svg: O.svg(s.W, yb + (items.some(function (i) { return i.tag; }) ? 60 : 32), aria, kids), legend: null };
+  }
+
+  /* seqIn: two parties that talk in turns, inside a panel or on a sheet. msgs: { from (0 or 1), t, kind, on, lost }. Returns the height. */
+  function seqH(msgs) { return 52 + msgs.length * 34; }
+  function seqIn(cx, top, w, names, msgs, kids) {
+    var d = Math.min(w / 2 - 46, 190), xs = [cx - d, cx + d], y0 = top + 14, yb = y0 + 18 + msgs.length * 34 + 8;
+    xs.forEach(function (x, i) {
+      kids.push(O.el('path', { d: 'M' + x + ' ' + (y0 + 12) + 'V' + yb, stroke: 'var(--d-quiet)', 'stroke-width': O.SW, 'stroke-dasharray': '2 4', fill: 'none' }), O.tag(x, y0, names[i]));
+    });
+    msgs.forEach(function (m, i) {
+      var y = y0 + 44 + i * 34, a = xs[m.from], b = xs[1 - m.from], k = b > a ? 1 : -1;
+      if (m.lost) b = cx + k * d * 0.45;
+      kids.push(O.link([[a + k * 5, y], [b - k * 8, y]], m.lost ? 'ref' : m.kind || (m.from ? 'reply' : 'call'), !m.on), mid(m.lost ? (a + b) / 2 : cx, y - 7, m.t, { strong: !!m.on }));
+      if (noteW(m.t, !!m.on) * 1.1 > 2 * d - 16) console.warn('Origin: text wider than its arrow: ' + m.t);
+    });
+  }
+  function seq(phone, names, msgs, aria) {
+    var s = size(phone), kids = []; seqIn(s.C, 8, s.W - 16, names, msgs, kids);
+    return { svg: O.svg(s.W, seqH(msgs) + 4, aria, kids), legend: null };
+  }
+
+  /* anatomy: one text and its parts. list: { t, s, m, in (an inner part), g (a small caps line above) }. Wide: the note is at the right of the part. Phone: under it. */
+  function anatomy(phone, list, aria) {
+    var s = size(phone), PW = phone ? 312 : 320, NW = phone ? 0 : 270, gap = phone ? 0 : 16, x0 = s.C - (PW + gap + NW) / 2, y = 14, kids = [];
+    list.forEach(function (p) {
+      if (p.g) { kids.push(O.note(x0, y + 12, p.g, { caps: true })); y += 22; }
+      var ind = p['in'] ? 24 : 0, h = phone && p.s ? 46 : 32;
+      if (phone && p.s) kids.push(cell(x0 + ind + (PW - ind) / 2, y + h / 2, PW - ind, h, p.m || 'lilac', p.t, { s: p.s, r: 5 }));
+      else kids.push(cell(x0 + ind + (PW - ind) / 2, y + h / 2, PW - ind, h, p.m || 'lilac', p.t, { r: 5, strong: p.m === 'accent' }));
+      if (!phone && p.s) kids.push(O.note(x0 + PW + gap, y + h / 2 + 4.5, p.s, { strong: p.m === 'accent' }));
+      y += h + 6;
+    });
+    if (!phone) kids.push(O.el('rect', { x: x0 + PW + gap + NW - 2, y: 14, width: 2, height: 2, fill: 'none' }));
+    return { svg: O.svg(s.W, y + 8, aria, kids), legend: null };
+  }
+
+  /* stack: the layers of one prompt, in a panel. layers: [text, height, material]. */
+  function stack(cx, top, w, layers, kids) {
+    var y = top, bw = Math.min(w - 40, 250);
+    layers.forEach(function (l) { kids.push(cell(cx, y + l[1] / 2, bw, l[1], l[2], l[0], { r: 4, strong: l[2] === 'accent' })); y += l[1] + 4; });
+    return y;
+  }
+
+  return { noteW: noteW, size: size, mid: mid, caps: caps, ink: ink, rect: rect, cell: cell, rows: rows, split: split, strip: strip, panels: panels, flow: flow, fan: fan, seq: seq, seqIn: seqIn, seqH: seqH, anatomy: anatomy, stack: stack };
+})();
+
+/* w02d6 · Picking a model: the flat figures of the lesson page. One figure for each part; the kind comes from the text (figs/kinds.js).
+   The numbers come from the labs of the lesson, on the test Mac (see redo/RETROFIT.md, section 12, item 22). */
+(function () {
+  var O = window.Origin, K = window.OriginKinds;
 
   /* wait: the wait for one answer, by model size and thinking. The accent is the longest wait: the small model with thinking on. */
   function wait(phone) {
-    return rows(phone, 'SECONDS FOR ONE ANSWER', [
+    return K.rows(phone, 'SECONDS FOR ONE ANSWER', [
       ['Small model · thinking off', '0.9 s', 0.9 / 29], ['Larger model · thinking off', '1.7 s', 1.7 / 29],
       ['Larger model · thinking on', '14 s', 14 / 29], ['Small model · thinking on', '29 s', 1, true]
     ], 'On the test Mac, the small model answered in 0.9 seconds with thinking off and in 29 seconds with thinking on. The larger model answered in 1.7 seconds with thinking off and in 14 seconds with thinking on.');
   }
 
-  /* limits: two hard limits on four candidates. The accent is the no that removes the hosted model. */
+  /* limits · flow: four candidates go through two hard limits. A line that stops is a model that is out. The accent is the first stop. */
   function limits(phone) {
-    var W = phone ? 340 : 700, C = W / 2, dx = phone ? 92 : 150, lab = phone ? 116 : 150, kids = [];
-    var cols = phone ? ['On the Mac', 'Tools'] : ['Data stays on the Mac', 'Tool calling'];
-    var x0 = Math.round(C - (lab + 2 * dx) / 2), xs = [x0 + lab + dx / 2, x0 + lab + dx + dx / 2];
-    var rws = [['qwen3.5:4b', ['yes', 'yes']], ['qwen3.5:9b', ['yes', 'yes']], ['nomic-embed-text', ['yes', 'no']], [phone ? 'Hosted model' : 'A hosted model', ['no', 'yes']]];
-    var y0 = 22, dy = 40;
-    cols.forEach(function (c, j) { kids.push(O.note(xs[j], y0, c, { anchor: 'middle', strong: true })); });
-    rws.forEach(function (r, i) {
-      var y = y0 + 34 + i * dy;
-      kids.push(O.note(x0, y + 4.5, r[0], {}));
-      r[1].forEach(function (v, j) { kids.push(O.tag(xs[j], y, v, { tone: i === 3 && j === 0 ? 'accent' : (v === 'no' ? 'quiet' : 'plain') })); });
+    var s = K.size(phone), step = phone ? 80 : 160, kids = [], names = phone ? ['qwen 4b', 'qwen 9b', 'nomic', 'hosted'] : ['qwen3.5:4b', 'qwen3.5:9b', 'nomic-embed-text', 'a hosted model'], stop = [3, 3, 2, 1];
+    var gw = phone ? 324 : 640, g1 = 80, g2 = 168, yb = 244;
+    names.forEach(function (n, i) {
+      var x = s.C + (i - 1.5) * step, go = stop[i];
+      kids.push(O.tag(x, 18, n));
+      kids.push(O.link([[x, 34], [x, g1 - 24]], 'call', go < 3));
+      if (go > 1) kids.push(O.link([[x, g1 + 22], [x, g2 - 24]], 'call', go < 3)); else kids.push(O.tag(x, g1 + 36, 'out', { tone: 'accent' }));
+      if (go > 2) kids.push(O.link([[x, g2 + 22], [x, yb - 20]], 'call', false), O.tag(x, yb, 'shortlist', { tone: 'good' })); else if (go === 2) kids.push(O.tag(x, g2 + 36, 'out', { tone: 'bad' }));
     });
-    // the drawing is the full width of the table, so the two margins are equal
-    kids.push(O.el('rect', { x: x0, y: y0, width: lab + 2 * dx, height: 2, fill: 'none' }));
-    return { svg: O.svg(W, y0 + 34 + (rws.length - 1) * dy + 26, 'Four candidates and two hard limits. The two qwen models keep the data on the Mac and can call tools. The model nomic-embed-text keeps the data on the Mac, and it cannot call tools. A hosted model can call tools, and it does not keep the data on the Mac. Two models are left.', kids), legend: null };
+    kids.push(K.cell(s.C, g1, gw, 34, 'mint', '1 · The data stays on the Mac', { r: 7, strong: true }), K.cell(s.C, g2, gw, 34, 'mint', '2 · The model can call tools', { r: 7, strong: true }));
+    return { svg: O.svg(s.W, yb + 20, 'Four models go through two hard limits. The hosted model stops at the first limit: the data stays on the Mac. The model nomic-embed-text stops at the second limit: it cannot call tools. The models qwen3.5:4b and qwen3.5:9b are the shortlist.', kids), legend: null };
   }
 
-  /* same: the two local models on the small instruction test. The accent is the larger model: no lead. */
+  /* same · compare: the same four checks on two models. The accent is the result, which is the same. */
   function same(phone) {
-    return rows(phone, 'CHECKS PASSED OF 4', [
-      ['Small model · qwen3.5:4b', '4 of 4', 1], ['Larger model · qwen3.5:9b', '4 of 4', 1, true]
-    ], 'On the small instruction test, the small model passed 4 of 4 checks, and the larger model passed 4 of 4 checks.');
+    function one(m) {
+      return { cap: m, h: 172, draw: function (cx, top, w, kids) {
+        ['at most 12 words', 'all in lowercase', 'uses "due date"', 'only JSON, two keys'].forEach(function (t, i) { kids.push(K.cell(cx - 24, top + 14 + i * 33, 190, 28, 'stone', t), O.tag(cx + 102, top + 14 + i * 33, 'pass', { tone: 'good' })); });
+        kids.push(O.tag(cx, top + 152, '4 of 4', { tone: 'accent' }));
+      } };
+    }
+    return K.panels(phone, [one('SMALL MODEL · 4B'), one('LARGER MODEL · 9B')], 'Four checks on two models: at most 12 words, all in lowercase, uses the words due date, and only JSON with two keys. The small model passed 4 of 4. The larger model passed 4 of 4 too, so the test cannot rank them.');
   }
 
   /* gap: the votes that a lead in points wins. The accent is the lead of 7 points, the gap at the top of the board. */
   function gap(phone) {
-    return rows(phone, 'VOTES WON OF 100', [
+    return K.rows(phone, 'VOTES WON OF 100', [
       ['Lead of 7 points', '51', 0.51, true], ['Lead of 100 points', '64', 0.64], ['Lead of 400 points', '91', 0.91]
     ], 'A lead of 7 points wins 51 votes of 100. A lead of 100 points wins 64 votes of 100. A lead of 400 points wins 91 votes of 100.');
   }
 
   /* price: one job on three models. The accent is the largest model. */
   function price(phone) {
-    return rows(phone, 'COST OF 10,000 REPLIES', [
+    return K.rows(phone, 'COST OF 10,000 REPLIES', [
       ['Claude Haiku 5.5', '$3.50', 3.5 / 140], ['Claude Sonnet 5.5', '$70', 0.5], ['Claude Opus 5.5', '$140', 1, true]
     ], 'A job of 10,000 replies costs 3 dollars 50 on Claude Haiku 5.5, 70 dollars on Claude Sonnet 5.5 and 140 dollars on Claude Opus 5.5.');
   }
 
   /* runs: right labels of 8 tickets, with two prompts. The accent is the small model with the clear prompt: the pick. */
   function runs(phone) {
-    return rows(phone, 'RIGHT LABELS OF 8', [
+    return K.rows(phone, 'RIGHT LABELS OF 8', [
       ['First prompt · larger model', '7 of 8', 7 / 8], ['First prompt · small model', '6 of 8', 6 / 8],
       ['Clear labels · larger model', '8 of 8', 1], ['Clear labels · small model', '8 of 8', 1, true]
     ], 'With the first prompt, the larger model got 7 of 8 labels right, and the small model got 6 of 8. With clear labels in the prompt, each model got 8 of 8.');
