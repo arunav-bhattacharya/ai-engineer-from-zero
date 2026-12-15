@@ -75,7 +75,7 @@
   var CODE_THEMES = [['page', 'As the page'], ['light', 'Light'], ['dark', 'Dark']];
   // sliders: [least, most, step]. Size is a percent of the normal size. Weight is a font weight.
   // Text and diagrams have their own size and weight. A drawing has less spare room than a page, so its size stops at 115%.
-  var TEXT_BASE = 0.9;
+  var TEXT_BASE = 0.94444;   // 17 px: the same number as --fs in origin-site.css
   var SIZE = [85, 130, 5], WEIGHT = [200, 600, 10], DSIZE = [85, 115, 5];
   var LIMITS = { size: SIZE, weight: WEIGHT, dsize: DSIZE, dweight: WEIGHT };
   var WEIGHT_NAMES = { light: 300, regular: 400, medium: 500, bold: 600 };   // the names of draft 0.4 still work
@@ -144,7 +144,7 @@
     if (st.accent === BASE.accent) html.removeAttribute('data-accent'); else html.setAttribute('data-accent', st.accent);
     if (st.paper === BASE.paper) html.removeAttribute('data-paper'); else html.setAttribute('data-paper', st.paper);
     if (st.tone === BASE.tone) html.removeAttribute('data-tone'); else html.setAttribute('data-tone', st.tone);
-    // TEXT_BASE: the site's 100% is the size the skill calls 90% (owner); origin-site.css sets the same default --fs
+    // TEXT_BASE: the site's 100% is 17 px (owner); origin-site.css sets the same default --fs
     if (st.size === BASE.size) html.style.removeProperty('--fs'); else html.style.setProperty('--fs', st.size / 100 * TEXT_BASE);
     if (st.weight === BASE.weight) html.style.removeProperty('--tw'); else html.style.setProperty('--tw', st.weight);
     if (st.dsize === BASE.dsize) html.style.removeProperty('--dfs'); else html.style.setProperty('--dfs', st.dsize / 100);
@@ -1238,8 +1238,9 @@ footer { border-top: 0; }
 /* The site has no "On this page" switch in the top bar: a reader who turned it off before keeps the normal column width. */
 html[data-toc="off"] { --measure: calc(700px * min(1, var(--fs))); }
 
-/* Text size: the site's 100% is the skill's 90% (owner). origin-style.js multiplies every chosen size by the same 0.9 (TEXT_BASE). */
-:root { --fs: .9; }
+/* Text size: the site's 100% is 17 px, weight 400 (owner, 2026-12-14: the text of the visual explainer pages). It was 16.2 px.
+   17 px is 17/18 of the skill's 18 px. origin-style.js multiplies every chosen size by the same number (TEXT_BASE). */
+:root { --fs: .94444; }
 
 /* "from zero" in "AI Engineer, from zero" (owner): the words keep the title's own font; the highlight is one quick
    highlighter swipe behind them: rough edges, a blunt start, a thin end, a slight rise and two dry streaks. It is a mask,
