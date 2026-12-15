@@ -1,10 +1,12 @@
-# w02/ifeval_mini.py
-# A tiny instruction-following test in the style of IFEval: every rule can be checked by code.
+# w02/ifeval_mini.py: a small test of instructions in the style of IFEval. Code checks each rule.
+#   uv run python w02/ifeval_mini.py              # the local model: no key, no cost
+#   uv run python w02/ifeval_mini.py qwen3.5:9b   # a second local model, if you pulled it
 import json
+import sys
 
 from openai import OpenAI
 
-MODEL = "qwen3.5:4b"
+MODEL = sys.argv[1] if len(sys.argv) > 1 else "qwen3.5:4b"
 TESTS = [
     ("Describe a credit card grace period in at most 12 words.", lambda r: len(r.split()) <= 12),
     ("Write one sentence about autopay, all in lowercase letters.", lambda r: r == r.lower()),
@@ -26,4 +28,4 @@ for prompt, check in TESTS:
         ok = False
     passed += ok
     print(f"{'pass' if ok else 'FAIL'}  {prompt[:48]:48}  -> {reply[:60]!r}")
-print(f"\n{passed} of {len(TESTS)} passed")
+print(f"\n{MODEL}: {passed} of {len(TESTS)} passed")

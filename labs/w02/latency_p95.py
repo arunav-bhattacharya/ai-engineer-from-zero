@@ -1,11 +1,13 @@
-# w02/latency_p95.py
-# Time to first token and full reply time over several runs, as p50 and p95, like any service.
+# w02/latency_p95.py: the wait for the first token and for the full reply over 10 calls, as p50 and p95
+#   uv run python w02/latency_p95.py              # the local model: no key, no cost
+#   uv run python w02/latency_p95.py qwen3.5:9b   # a second local model, if you pulled it
 import statistics
+import sys
 import time
 
 from openai import OpenAI
 
-MODEL = "qwen3.5:4b"
+MODEL = sys.argv[1] if len(sys.argv) > 1 else "qwen3.5:4b"
 RUNS = 10
 client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 
@@ -22,7 +24,7 @@ for _ in range(RUNS):
     first.append(ttft or 0.0)
     full.append(time.perf_counter() - start)
 
-
+print(MODEL)
 for name, values in (("first token", first), ("full reply", full)):
     q = statistics.quantiles(values, n=100, method="inclusive")   # q[49] is p50, q[94] is p95
     print(f"{name:11}: p50 {q[49]:.2f}s  p95 {q[94]:.2f}s  slowest {max(values):.2f}s")

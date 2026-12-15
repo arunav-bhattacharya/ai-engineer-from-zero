@@ -7,7 +7,7 @@ uv add tiktoken                 # tokenizer for w02d1 and w02d7 (downloads its f
 ollama list                     # should show qwen3.5:4b and nomic-embed-text (from the setup lesson)
 ```
 
-Most scripts call the local Ollama app at `localhost:11434`. Scripts that call Claude or OpenAI run only when direnv has loaded your keys, and each one costs well under one cent.
+Each script runs on the local Ollama app at `localhost:11434`, with no key and no cost. A paid API is your choice: put `LLM_PROVIDER=claude` or `LLM_PROVIDER=openai` before one command. If the shell has no key, the script asks for it with hidden input and does not save it.
 
 | Lesson | Files in `w02/` | Main commands |
 |---|---|---|
@@ -16,7 +16,7 @@ Most scripts call the local Ollama app at `localhost:11434`. Scripts that call C
 | w02d3 Context window | `history_growth.py`, `context_limit.py`, `context_cut.py`, `budget.py` | `uv run python w02/context_cut.py`, then `grep "truncating input prompt" ~/.ollama/logs/server.log` |
 | w02d4 Embeddings | `similarity.py`, `pair_check.py`, `embed_one.py`, `bank_check.py`, `cosine_numpy.py`, `dupes.py` | `uv run python w02/similarity.py` |
 | w02d5 Attention | `toy_attention.py`, `attention_numpy.py` | `uv run python w02/attention_numpy.py --time` |
-| w02d6 Picking a model | `compare_models.py`, `pick_model.py`, `ifeval_mini.py`, `blind_vote.py`, `latency_p95.py` | `uv run python w02/compare_models.py` |
+| w02d6 Picking a model | `compare_models.py`, `pick_model.py`, `ifeval_mini.py`, `blind_vote.py`, `latency_p95.py` | `uv run python w02/compare_models.py`, then `uv run python w02/pick_model.py`. For a second local model: `ollama pull qwen3.5:9b` (7.6 GB) |
 | w02d7 Review | `rebuild.py` (you fill it in), `check_rebuild.py`, `rebuild_reference.py` | `uv run python w02/check_rebuild.py` (add `--reference` to check the answer file) |
 | w02d8 How models are trained | `model_math.py`, `raw_vs_chat.py`, `pushback.py` | `uv run python w02/model_math.py w02/gpt-oss-20b.json 21e9 3.6e9` after downloading the config |
 | w02d9 One decoder block, with shapes | `decoder_block.py`, `shape_bugs.py` (you fix it), `rope_check.py` | `uv run python w02/decoder_block.py --tokens 5 --heads 4`<br>`uv run python w02/shape_bugs.py`<br>`uv run python w02/rope_check.py --base 500000` |
