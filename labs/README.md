@@ -11,7 +11,8 @@ Your hands-on code for the course "AI Engineer, from zero". It is set up for a M
    echo 'eval "$(/opt/homebrew/bin/brew shellenv zsh)"' >> ~/.zprofile
    eval "$(/opt/homebrew/bin/brew shellenv zsh)"
    brew install git uv direnv
-   brew install --cask ollama-app orbstack visual-studio-code temurin@21
+   brew install --cask ollama-app orbstack visual-studio-code
+   brew install --cask temurin@21   # optional: only the Kotlin notes use a JDK
    echo 'eval "$(direnv hook zsh)"' >> ~/.zshrc
    ```
 

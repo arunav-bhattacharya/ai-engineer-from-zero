@@ -240,7 +240,7 @@ def check_jdk():
     if IS_MAC:
         code, _ = run(["/usr/libexec/java_home", "-v", "21+"])
         if code != 0:
-            show("WARN", "JDK 21+", "not found (only for the Kotlin notes)", "brew install --cask temurin@21")
+            show("SKIP", "JDK 21+", "not found (optional: only the Kotlin notes use it)")
             return
     code, out = run(["java", "-version"])
     line = next((x for x in out.splitlines() if 'version "' in x), "")
@@ -248,7 +248,7 @@ def check_jdk():
     if code == 0 and m and int(m.group(1)) >= 21:
         show("PASS", "JDK 21+", line.strip())
     else:
-        show("WARN", "JDK 21+", "java 21+ not on PATH (only for the Kotlin notes)", "brew install --cask temurin@21")
+        show("SKIP", "JDK 21+", "java 21+ not on PATH (optional: only the Kotlin notes use it)")
 
 
 def main():
