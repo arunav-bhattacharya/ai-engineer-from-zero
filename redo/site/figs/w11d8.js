@@ -47,5 +47,21 @@
     return { svg: O.svg(s.W, t2 + CH + 52, 'A load test of a pretend GPU with 8 batch slots, at 1, 2, 4, 8, 16 and 32 users. Tokens per second climb from 33 to 180 at 8 users, then stay flat: 182 and 184. The p95 wait for the first token stays near 0.2 s up to 8 users, then jumps to 3.06 s at 16 and 8.63 s at 32. The knee sits at 8 users.', kids), legend: null };
   }
 
-  window.LESSON_FIGS = { slots: slots, knee: knee };
+  /* draft · anatomy. Claim: one pass of the big model keeps four draft tokens and adds its own. Reason: one short reply and its
+     tokens, drafted and checked (question 2). The tokens are the example of part 3. The accent is "Monday", the token of the big model. */
+  function draft(phone) {
+    var s = K.size(phone), kids = [], tw = phone ? [52, 48, 36, 48, 84] : [70, 64, 48, 64, 100], g = phone ? 4 : 8;
+    var a = ['your', 'bill', 'is', 'due', 'Friday'], b = ['your', 'bill', 'is', 'due', 'Monday'];
+    kids.push(K.mid(s.C, 20, '1. guesser drafts 5 tokens'));
+    kids = kids.concat(K.strip(s.C, 32, a.map(function (t, i) { return { t: t, w: tw[i], m: 'lilac' }; }), { gap: g }).kids);
+    kids.push(K.mid(s.C, 104, '2. big model, one pass', { strong: true }));
+    var st = K.strip(s.C, 116, b.map(function (t, i) { return { t: t, w: tw[i], m: i < 4 ? 'mint' : 'accent' }; }), { gap: g });
+    kids = kids.concat(st.kids);
+    var xk = (st.at[0] + st.at[3]) / 2;
+    kids.push(K.mid(xk, 166, '4 drafts kept'), K.mid(st.at[4], 166, 'its own', { strong: true }));
+    kids.push(K.mid(s.C, 196, '5 tokens from one pass'));
+    return { svg: O.svg(s.W, 208, 'Speculative decoding on one reply. A cheap guesser drafts five tokens: your bill is due Friday. The big model checks all five in one pass. It agrees up to due, so it keeps four draft tokens, and it writes Monday in place of Friday. One pass gives five tokens.', kids), legend: null };
+  }
+
+  window.LESSON_FIGS = { slots: slots, knee: knee, draft: draft };
 })();
