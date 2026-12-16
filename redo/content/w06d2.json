@@ -62,6 +62,12 @@
      "src": "# w06/pool_peek.py\n\"\"\"Where does the right chunk sit in a wide pool? Print hybrid's top 20 and mark the expected doc.\nRun: uv run python w06/pool_peek.py \"Can I get my money back if a payment fails?\" failed-payments.md\n\"\"\"\nimport sys\n\nfrom rag.hybrid import hybrid\n\nquestion = sys.argv[1] if len(sys.argv) > 1 else \"Can I get my money back if a payment fails?\"\ndoc = sys.argv[2] if len(sys.argv) > 2 else \"failed-payments.md\"\nfor rank, h in enumerate(hybrid(question, k=20), 1):\n    mark = \"<-- right doc\" if h[\"source\"] == doc else \"\"\n    cut = \"   ---- the model sees only the 4 above this line\" if rank == 4 else \"\"\n    print(f\"{rank:2}  {h['id']:26} {mark}{cut}\")\n",
      "run": "uv run python w06/pool_peek.py"
     }
+   },
+   "fig": {
+    "id": "cut",
+    "title": "The cut at 4 hides rank 6, and a pool of 20 keeps it",
+    "lead": "The same ranked list, with two cuts.",
+    "caption": "The ranks are the story of this part. `w06/pool_peek.py` prints the real pool for your model."
    }
   },
   {
