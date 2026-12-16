@@ -124,6 +124,12 @@
      "Run `uv run python helper/design_check.py`."
     ],
     "expect": "Lines such as `10:MAX_PAYMENT_CENTS = 200_000`, the owner check `WHERE bill_id = ? AND user_id = ?` and `76:    if when < date.today():`. The 3-tool agent of w08d7 capped a payment at $2,000. The capstone follows the policy doc instead: $1 to $10,000, up to 60 days ahead, and an approval window of 15 minutes. After your edit, the four `Implementation: says where the ... rule lives in code` lines pass."
+   },
+   "fig": {
+    "id": "paths",
+    "title": "Only one path reaches the money, and code guards it",
+    "lead": "One message moves through the helper, from the router to one of three paths.",
+    "caption": "The executor checks the amount, the date, the owner and the approval. All four checks are in code, so the model cannot skip them."
    }
   },
   {
