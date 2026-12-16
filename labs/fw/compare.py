@@ -10,8 +10,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-from rag.ask_v1 import answer as hand_answer    # the main project runs the hand-built bot directly
-
 ROOT = Path(__file__).parent.parent
 QUESTIONS = ["When does AutoPay run?", "How much is the late fee?",
              "Who won the 1998 football World Cup?"]   # the last one should get no sources
@@ -37,17 +35,23 @@ def run_in_env(env, path):
     return {r["question"]: r for r in map(json.loads, (x for x in done.stdout.splitlines() if x.startswith("{")))}
 
 
-results = {}
-for name, (env, files) in BOTS.items():
-    print(f"{name:11} {sum(code_lines(f) for f in files):4} lines   {', '.join(files)}")
-    if env is None:
-        results[name] = {q: {"text": t, "ids": [h["id"] for h in hits]} for q in QUESTIONS for t, hits in [hand_answer(q)]}
-    else:
-        results[name] = run_in_env(env, files[0])
+def main():
+    from rag.ask_v1 import answer as hand_answer   # the main project runs the hand-built bot directly
+    results = {}
+    for name, (env, files) in BOTS.items():
+        print(f"{name:11} {sum(code_lines(f) for f in files):4} lines   {', '.join(files)}")
+        if env is None:
+            results[name] = {q: {"text": t, "ids": [h["id"] for h in hits]} for q in QUESTIONS for t, hits in [hand_answer(q)]}
+        else:
+            results[name] = run_in_env(env, files[0])
 
-for q in QUESTIONS:
-    print(f"\n{q}")
-    for name in BOTS:
-        r = results[name][q]
-        print(f"  {name:11} ids={r['ids']}")
-        print(f"  {'':11} {r['text'][:100]!r}")
+    for q in QUESTIONS:
+        print(f"\n{q}")
+        for name in BOTS:
+            r = results[name][q]
+            print(f"  {name:11} ids={r['ids']}")
+            print(f"  {'':11} {r['text'][:100]!r}")
+
+
+if __name__ == "__main__":
+    main()

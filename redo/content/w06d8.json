@@ -2,22 +2,22 @@
  "id": "w06d8",
  "title": "Frameworks: LangChain and LlamaIndex",
  "minutes": 45,
- "goal": "By the end, you can rebuild your RAG bot in LangChain and in LlamaIndex. You can also name what each one hides, and decide when a framework is worth it.",
+ "goal": "You can rebuild your RAG bot in LangChain and in LlamaIndex, on your own computer. You can find what each framework decides for you, and say when a framework is worth it.",
  "guess": {
-  "q": "You rebuild your first RAG bot in a framework, and you keep its defaults wherever you can. What changes most?",
+  "q": "You rebuild your first RAG bot in a framework, with the same model and the same docs. What changes most?",
   "options": [
-   "More accurate answers, because the prompts of the framework are tuned",
-   "Faster retrieval, because the framework uses a better index",
-   "Less glue code, but chunking, top k and the prompt still decide",
-   "Automatic citations, so you can drop your citation checks"
+   "The answers are better, because experts wrote the prompts",
+   "The search is faster, because the index is better",
+   "You write less code, and the score stays the same",
+   "The citations come for free, so you can drop your checks"
   ],
   "answer": 2,
-  "why": "A framework saves glue code. Answer quality still comes from the same choices that you made by hand, and some defaults are worse than yours."
+  "why": "In our test, the code was about half as long. The four bots had 15 to 17 correct answers of 18."
  },
  "terms": [
   {
    "term": "Framework",
-   "plain": "A library of ready-made parts, like loaders and vector stores, that you plug together."
+   "plain": "A library of ready parts, such as loaders and vector stores, that you connect."
   },
   {
    "term": "Integration package",
@@ -25,25 +25,25 @@
   },
   {
    "term": "Node",
-   "plain": "The LlamaIndex word for a chunk: a piece of a document, plus its metadata."
+   "plain": "The LlamaIndex word for a chunk: a piece of a document, with its metadata."
   },
   {
    "term": "Query engine",
-   "plain": "A LlamaIndex object that takes a question and returns an answer with its source nodes."
+   "plain": "A LlamaIndex object that takes a question, finds nodes and returns an answer."
   },
   {
    "term": "Default",
-   "plain": "A setting that the framework picks for you when you do not pass one."
+   "plain": "A setting that the framework chooses when you do not."
   },
   {
-   "term": "LangSmith",
-   "plain": "The hosted platform of LangChain for tracing, debugging and evaluation of LLM apps."
+   "term": "Lock file",
+   "plain": "A file with the exact version of each package, so each computer gets the same ones."
   }
  ],
  "sections": [
   {
    "h": "Five stages you already wrote",
-   "body": "Picture a teammate who reads your `rag/` folder and asks: why did we write all this by hand? A framework does it in a few lines. The question is fair. And after all that glue code, the short demo looks very good.\n\nYou built RAG by hand, so you know every moving part. That puts you in a good place to judge. Two lessons come before the review: frameworks in w06d8, and RAG beyond text in w06d9. In this lesson, we rebuild the core of the bot twice: once in LangChain, and once in LlamaIndex. These are the two big Python frameworks for LLM (large language model) apps. Then we compare the three bots.\n\nA framework is a library of ready-made parts for the steps that you wrote yourself. Each stage of your bot has a matching part in both frameworks:\n\n- Load: your `glob` loop. LangChain has document loaders, and LlamaIndex has readers.\n- Chunk: your `chunk_markdown()`. LangChain has text splitters, and LlamaIndex has node parsers.\n- Embed: your `embed()`. Both wrap Ollama (which runs models on your Mac), OpenAI and many other embedding models.\n- Search: your numpy dot product (numpy is the Python library for fast array math). Both ship vector stores and retrievers.\n- Answer: your `build_prompt()` and `chat()`. LangChain has chat models, and LlamaIndex has query engines.\n\nA framework saves glue code. Quality still comes from your choices. Those are the choices that you made by hand: chunk size, top k, the prompt and the refusal gate. A framework also makes those choices for you if you let it. That is where the surprises of this lesson are.\n\nFirst, each framework gets its own place to live.",
+   "body": "Use a framework to write less code, not to get better answers. You wrote the five stages of RAG by hand, so you can judge what it gives you.\n\nA framework is a library of ready parts. LangChain and LlamaIndex are two frameworks in Python for apps that use a language model. Each one has a part for each stage of your bot.\n\nThe figure shows your five stages and the names of the parts. Read it as a dictionary: the work is the same, and only the words are new.\n\nWhat stays your work? Four choices decide the quality of the answers:\n\n- the size of a chunk\n- how many chunks go into the prompt (top k)\n- the prompt\n- the rule that refuses when the docs have no answer\n\nA framework also makes these choices, if you do not. The next parts show where.\n\nIn this lesson, you run the same bot in three forms: your own code, LangChain and LlamaIndex. All three use the same docs and the same local model. You need no key.\n\nNext action: run the box below. It downloads the two frameworks, about 300 MB together.",
    "refs": [
     {
      "title": "LangChain docs: retrieval",
@@ -57,19 +57,25 @@
     }
    ],
    "try": {
-    "title": "Create both framework envs now",
+    "title": "Make the two projects",
     "minutes": 5,
     "steps": [
-     "Save `fw/setup_envs.sh` from this page, and run `zsh fw/setup_envs.sh`. It downloads a lot, so let it run while you read.",
-     "Run `ls envs/*/` to see the `pyproject.toml` and `uv.lock` of each env.",
-     "Run `git status`, and check that no `.venv` folder under `envs/` shows up."
+     "Make `fw/setup_envs.sh` from the Code section.",
+     "Run `zsh fw/setup_envs.sh`.",
+     "Run `ls envs/*/`, and find `pyproject.toml` and `uv.lock` in each folder."
     ],
-    "expect": "`Initialized project` and `Resolved ... packages` for `env-langchain`, then the same for `env-llamaindex`. Each folder holds a `pyproject.toml` and a `uv.lock`. Git sees the new files and skips the `.venv` folders, because `.gitignore` lists them."
+    "expect": "Two folders, `envs/langchain` and `envs/llamaindex`. On the test Mac, they hold 52 and 94 packages, and they use 91 MB and 203 MB. The time depends on your network. Git does not see the `.venv` folders, because `.gitignore` lists them."
+   },
+   "fig": {
+    "id": "parts",
+    "title": "Each stage that you wrote has a ready part",
+    "lead": "Your five stages, and the name of each part.",
+    "caption": "The four choices at the bottom decide the quality. A framework does not make them well for you."
    }
   },
   {
    "h": "LangChain after version 1.0",
-   "body": "LangChain got a rewrite for version 1.0, and `langchain` 1.4.7 is current (October 2026). The [v1 release notes](https://docs.langchain.com/oss/python/releases/langchain-v1) call `create_agent` \"the new standard for building agents\". An agent is a model that calls tools in a loop until a task is done. w08d3 builds one. The notes call middleware \"the defining feature\": hooks that run around each model call or tool call. The code now lives in several packages:\n\n- `langchain`: `create_agent`, `init_chat_model`, messages and tools.\n- `langchain-core`: base types such as `Document` and `InMemoryVectorStore`.\n- `langchain-text-splitters`: the splitters, with one that splits markdown by heading.\n- Integration packages, one per provider: `langchain-ollama`, `langchain-anthropic` and `langchain-openai`.\n- `langchain-classic`: old chains and retrievers, moved out in 1.0 ([migration guide](https://docs.langchain.com/oss/python/migrate/langchain-v1)).\n\nMany older tutorials join steps with a pipe, like `prompt | model`. That style is LCEL (LangChain Expression Language). It still ships in `langchain-core`. The v1 docs build around `create_agent`, so treat tutorials with many pipes as older.\n\nTwo sibling products share the name. The [overview](https://docs.langchain.com/oss/python/langchain/overview) calls LangGraph the \"low-level orchestration framework\", and `create_agent` runs on it. LangSmith is the hosted platform for traces and evals. For RAG, the docs call your design \"2-step RAG\": retrieval always comes before generation. Agentic RAG, where an agent decides when to search, comes in w08d8.\n\nLangChain gives you parts to wire. LlamaIndex starts from your data.",
+   "body": "Take only the LangChain parts that your bot needs. Our bot uses four packages and no agent.\n\nThe figure shows them. LangChain is not one library. It is a set of packages, and each one does one job.\n\nMost new pages about LangChain start with `create_agent`. An agent is a model that calls tools in a loop until the task is done. [The notes of version 1](https://docs.langchain.com/oss/python/releases/langchain-v1) call middleware \"the defining feature\" of it. Middleware is code that runs around each call of the model or of a tool. A later lesson, w08d3, builds an agent.\n\nYour bot is not an agent. It always searches first, and then it answers. [The LangChain docs](https://docs.langchain.com/oss/python/langchain/retrieval) call this \"2-Step RAG\".\n\nTwo other products have similar names:\n\n- LangGraph is the lower layer. The agents of LangChain run on it.\n- LangSmith records each step of an app, so that you can look for errors.\n\nIs a tutorial old? Look at its imports. Old chains now live in the package `langchain-classic`.\n\nOne part needs your help. The embedding model `nomic-embed-text` wants a short prefix before each text. `OllamaEmbeddings` has no setting for it, so `fw/lc_rag.py` adds the prefix in a small subclass.\n\nBe careful there. In this class, `embed_query` calls `embed_documents`. If you add a prefix in both, each question gets two.\n\nNext action: run the box below, and read the ids in the answer.",
    "refs": [
     {
      "title": "LangChain v1 release notes",
@@ -88,18 +94,25 @@
     }
    ],
    "try": {
-    "title": "Check the LangChain env, then ask",
+    "title": "Ask the LangChain bot",
     "minutes": 3,
     "steps": [
-     "Run `uv run --project envs/langchain python -c \"import anthropic, langchain; print(langchain.__version__, anthropic.__version__)\"`.",
-     "Save `fw/lc_rag.py`, and run `uv run --project envs/langchain python -m fw.lc_rag \"When does AutoPay run?\"`."
+     "Make `fw/lc_rag.py` from the Code section.",
+     "Run `uv run --project envs/langchain python -m fw.lc_rag \"When does AutoPay run?\"`.",
+     "Find the score of each source."
     ],
-    "expect": "`1.4.7 1.17.0`. LangChain is current, and the Claude SDK in this env is the old 1.x line. That is why this env lives apart from `llm.py`. Then an answer that cites ids like `[autopay.md#2]`, and a `Sources:` list with scores."
+    "expect": "The answer says \"2 days before the due date\" and cites `[autopay.md#2]`. Then you see four sources with scores from 0.82 to 0.68. The words can be a little different on your computer."
+   },
+   "fig": {
+    "id": "packages",
+    "title": "Your bot needs four packages, and no agent",
+    "lead": "What `fw/lc_rag.py` takes from LangChain.",
+    "caption": "The names are from the imports of `fw/lc_rag.py`. LangGraph comes with the install, but the bot does not use it."
    }
   },
   {
    "h": "LlamaIndex: documents become nodes",
-   "body": "LlamaIndex puts its focus on getting your data into an LLM app. `llama-index-core` 0.14.25 is current (September 2026), so it is still before 1.0. Its [RAG guide](https://developers.llamaindex.ai/python/framework/understanding/rag/) uses these words:\n\n- Document: a \"container around any data source\". Here, one markdown file.\n- Node: a chunk of a Document, \"the atomic unit of data in LlamaIndex\".\n- Index: `VectorStoreIndex` embeds the nodes and stores the vectors.\n- Retriever: finds the closest nodes for a question.\n- Response synthesizer: builds the prompt from the nodes and calls the LLM.\n- Query engine: a retriever plus a synthesizer, \"an end-to-end flow\" for questions ([concepts](https://developers.llamaindex.ai/python/framework/getting_started/concepts/)).\n\nA global `Settings` object holds the defaults: which LLM and which embedding model every part uses. For apps with many steps and for agents, [Workflows](https://developers.llamaindex.ai/python/llamaagents/workflows/) give you steps that react to events, marked with `@step`.\n\nThe hosted product of the company sits beside the framework. In February 2026, [LlamaCloud got the new name LlamaParse](https://www.llamaindex.ai/blog/llamaindex-newsletter-2026-02-24). It is a hosted service that parses documents such as PDFs and extracts data from them. You do not need it for markdown files.\n\nYou now know the words of both frameworks. Next, we put all three bots side by side.",
+   "body": "Set the splitter and the top k yourself. If you do not, LlamaIndex sets them for you.\n\nLlamaIndex starts from your data. It has its own words, and [its guide](https://developers.llamaindex.ai/python/framework/understanding/rag/) explains them:\n\n- A Document is one source. Here it is one markdown file.\n- A Node is a chunk of a Document.\n- An index stores the vectors of the nodes.\n- A query engine finds nodes and asks the model for an answer.\n\nWhat happens with no settings at all? The figure compares the two cases. By default, the splitter makes chunks of up to 1,024 tokens. Our files are short, so each file stays in one piece. The 9 files give 9 nodes. The query engine then keeps 2 of them.\n\nYour own bot cuts at each heading. The same 9 files give 34 nodes, and it keeps 4. Each prompt is then half as long: 83 words of sources, not 163.\n\nIs the default bad? Not for these short docs, as the next part shows. The problem is different: nobody chose it. With long files or with an answer in three places, two nodes are not enough.\n\nThe settings are in three places of `fw/li_rag.py`:\n\n- `MarkdownNodeParser` cuts at each heading.\n- `similarity_top_k=4` keeps four nodes.\n- `excluded_llm_metadata_keys` removes the metadata that the model does not need.\n\nNext action: run the box below. It runs a bot with the defaults.",
    "refs": [
     {
      "title": "LlamaIndex: introduction to RAG",
@@ -118,25 +131,31 @@
     }
    ],
    "try": {
-    "title": "Print the LlamaIndex defaults",
-    "minutes": 3,
+    "title": "Run a bot with only defaults",
+    "minutes": 4,
     "steps": [
-     "Save this snippet as `w06/li_defaults.py`.",
-     "Run `uv run --project envs/llamaindex python w06/li_defaults.py`.",
-     "Find where `fw/li_rag.py` overrides each of these."
+     "Make `w06/li_defaults.py` with the code of the box, and run it.",
+     "Compare the nodes and the sources with the 34 and the 4 of your own bot.",
+     "Read the first rule of the system message."
     ],
-    "expect": "`chunk size 1024 overlap 200 top k 2`. `li_rag.py` replaces the splitter with `MarkdownNodeParser`, and it sets `similarity_top_k=4`.",
+    "expect": "`chunk size 1024 overlap 200 top k 2`, then `nodes 9 | sources in the prompt 2`. The answer is correct: \"The late fee is $30.\" It has no source, because rule 1 forbids it.",
     "code": {
      "lang": "python",
      "title": "w06/li_defaults.py",
-     "src": "# w06/li_defaults.py\n\"\"\"Print three LlamaIndex defaults that decide what your bot retrieves.\nRun: uv run --project envs/llamaindex python w06/li_defaults.py\n\"\"\"\nfrom llama_index.core import Settings\nfrom llama_index.core.constants import DEFAULT_SIMILARITY_TOP_K\n\nparser = Settings.node_parser   # what from_documents() uses when you pass no splitter\nprint(\"chunk size\", parser.chunk_size, \"overlap\", parser.chunk_overlap, \"top k\", DEFAULT_SIMILARITY_TOP_K)\n",
+     "src": "# w06/li_defaults.py\n\"\"\"Ask a LlamaIndex bot that keeps the defaults, and print what they decide for you.\nRun: uv run --project envs/llamaindex python w06/li_defaults.py\n\"\"\"\nfrom llama_index.core import Settings, SimpleDirectoryReader, VectorStoreIndex\nfrom llama_index.core.constants import DEFAULT_SIMILARITY_TOP_K\nfrom llama_index.embeddings.ollama import OllamaEmbedding\nfrom llama_index.llms.ollama import Ollama\n\nSettings.embed_model = OllamaEmbedding(model_name=\"nomic-embed-text\")\nSettings.llm = Ollama(model=\"qwen3.5:4b\", temperature=0, context_window=8192, request_timeout=120.0, thinking=False)\n\nparser = Settings.node_parser   # what from_documents() uses when you pass no splitter\nprint(\"chunk size\", parser.chunk_size, \"overlap\", parser.chunk_overlap, \"top k\", DEFAULT_SIMILARITY_TOP_K)\n\nindex = VectorStoreIndex.from_documents(SimpleDirectoryReader(\"rag/docs\", required_exts=[\".md\"]).load_data())\nengine = index.as_query_engine()\nreply = engine.query(\"How much is the late fee?\")\nprint(\"nodes\", len(index.docstore.docs), \"| sources in the prompt\", len(reply.source_nodes))\nprint(\"answer:\", reply)\n\nprompt = engine.get_prompts()[\"response_synthesizer:text_qa_template\"]\nprint(\"\\nThe system message that you did not write:\")\nprint(prompt.format_messages(llm=Settings.llm, context_str=\"\", query_str=\"\")[0].content)\n",
      "run": "uv run --project envs/llamaindex python w06/li_defaults.py"
     }
+   },
+   "fig": {
+    "id": "nodes",
+    "title": "The defaults read 2 whole files. Your settings read 4 sections",
+    "lead": "The same 9 files, with the defaults and with your settings.",
+    "caption": "Measured on the docs of the course. The words are the average over 18 questions."
    }
   },
   {
    "h": "Same bot, three ways",
-   "body": "`fw/compare.py` counts code lines and asks all three bots the same questions. Each framework lives in its own uv project. So the script starts each bot as a separate process, and it reads the answers back as JSON. In the test of this lesson, the counts were:\n\n- 127 lines for your three files\n- 70 for LangChain\n- 71 for LlamaIndex\n\nThat is a little over half. The framework versions also do less. They build the index again in memory on every start, with no saved index and no dimension check.\n\nThe rebuild showed what each framework hides:\n\n- `OllamaEmbeddings` in LangChain has no option for the task prefixes of nomic. So `lc_rag.py` adds them in a tiny subclass. Its `embed_query` calls `embed_documents`, so a careless subclass puts both prefixes on every question: `search_document: search_query: what is the late fee?`.\n- The query engine of LlamaIndex returns only 2 nodes unless you set `similarity_top_k`.\n- LlamaIndex puts the metadata of each node, with the full file path, into the prompt and the embedding.\n- Neither adds your refusal gate. LangChain returns scores, so `lc_rag.py` filters on `MIN_SCORE`.\n\nTracing differs too. Your bot prints and logs what you choose. In LangChain, `set_debug(True)` prints every model call. [LangSmith](https://docs.langchain.com/langsmith/observability-quickstart) records traces when you set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY`. In LlamaIndex, `set_global_handler(\"simple\")` prints each prompt. [Many tools plug in](https://developers.llamaindex.ai/python/framework/module_guides/observability/), such as OpenTelemetry, the open standard for traces, and Langfuse, an open-source tool for traces.\n\nThe code is shorter. The next surprise is in the packages under it.",
+   "body": "Compare the bots on the same questions before you choose one. Less code does not mean better answers.\n\nWe asked each bot 18 questions with a known answer. All of them used `qwen3.5:4b` on the test Mac. The figure shows the correct answers.\n\nThe scores are almost the same. The bot with only defaults has the highest one, but one or two answers are no proof. The same model read the same docs, so this is the result to expect.\n\nThe table shows what did change:\n\n| Bot | Lines of code | Answers with a source |\n|---|---|---|\n| Your own code | 129 | a number, such as [1] |\n| LangChain | 70 | the id of the chunk |\n| LlamaIndex, your settings | 72 | 18 of 18 |\n| LlamaIndex, defaults | about 10 | 0 of 18 |\n\nSo the default bot answers well, and it never says where the answer comes from. For a payment app, that is a fault.\n\nThe short versions also do less:\n\n- They make the index again at each start, and they save nothing.\n- They do not check that the index and the model agree.\n\nThere is one more difference. We asked all three bots: \"Who won the 1998 football World Cup?\" Your bot and the LangChain bot refuse before they call the model, because no chunk has a score of 0.5. The LlamaIndex bot has no such limit. It sends four useless chunks to the model, and the model must refuse. You repair this in the task.\n\nNext action: run the box below, and compare the ids for the World Cup question.",
    "refs": [
     {
      "title": "LangSmith observability quickstart",
@@ -155,19 +174,25 @@
     }
    ],
    "try": {
-    "title": "Run all three bots on the same questions",
+    "title": "Ask all three bots",
     "minutes": 4,
     "steps": [
-     "Save `fw/li_rag.py` and `fw/compare.py`. Then run `uv run python -m fw.compare` from the root of the repo.",
-     "Read the World Cup block: which bot answers with ids?",
-     "Run it again after the fixes of your task, and compare the line counts."
+     "Make `fw/li_rag.py` and `fw/compare.py` from the Code section.",
+     "Run `uv run python -m fw.compare`.",
+     "Find the ids of each bot for the World Cup question."
     ],
-    "expect": "Three line counts (about 127, 70 and 71). Then each question, with the ids of every bot and the start of its answer. The hand-built bot and the LangChain bot refuse the World Cup question with no ids. The LlamaIndex bot still returns 4 ids, because it has no cutoff yet."
+    "expect": "The line counts 129, 70 and 72. Then three questions with the ids of each bot. For the World Cup, two bots have `ids=[]`, and the LlamaIndex bot has four ids. The run took 28 seconds on the test Mac."
+   },
+   "fig": {
+    "id": "scores",
+    "title": "Same model, same docs, almost the same score",
+    "lead": "Correct answers to 18 questions with a known answer.",
+    "caption": "`qwen3.5:4b` on the test Mac, one run for each bot. A difference of one or two answers is no proof."
    }
   },
   {
    "h": "Swap the model, pin the versions",
-   "body": "A swap of the chat model is short in both. In LangChain, `init_chat_model(name, model_provider=...)` takes \"ollama\", \"anthropic\" or \"openai\". In LlamaIndex, each provider is its own class from its own package. Both files read `LLM_PROVIDER`, as `llm.py` does.\n\nThe trap is versions. Integration packages trail the provider SDKs, the client libraries of the providers, such as `anthropic`. A project can hold only one version of each library. So when a framework package needs an older SDK, its install can change the SDK under your other code. Tests of this lesson in October 2026 found three real cases:\n\n- [`langchain-anthropic` 1.7.6](https://pypi.org/project/langchain-anthropic/) requires `anthropic` below 2.0. Plain pip downgraded the Claude SDK. In the course project, `uv add langchain-anthropic==1.7.6` fails with \"No solution found\", because `pyproject.toml` asks for `anthropic>=2.3`. Version 1.7.7, from October 2026, dropped that cap.\n- [`llama-index-llms-openai` 0.8.3](https://pypi.org/project/llama-index-llms-openai/) requires `openai` below 3. Here, uv does not fail. With no version given, it quietly picks 0.1.26 from July 2024, the newest one that fits.\n- The older `OpenAI` class of LlamaIndex sent a `temperature` to `gpt-6-luna`. `OpenAIResponses` did not.\n\nNo GPT-6 model page mentions `temperature`. So that last case sends a setting that OpenAI does not document for the model. The fix is plain, and it works:\n\n- Give each framework its own uv project in `envs/`, as w00s showed. `fw/setup_envs.sh` creates both.\n- Pin the versions that you tested, and let each `uv.lock` record the rest.\n- Give a new library a lower bound, such as `>=0.8`, so uv fails loudly. Without it, uv can pick an old release.\n- Check the current docs before you upgrade.\n\nWith pins in place, the last question is the big one: do you need a framework at all?",
+   "body": "Give each framework its own project, and write down the exact versions. Then an update cannot break your other code.\n\nA project can hold only one version of each library. The figure shows the conflict. `langchain-anthropic` 1.7.6 needs the Claude SDK below version 2. Your `llm.py` needs 2.3 or newer. No version fits both, so uv stops.\n\nNewer releases do not have this limit. `langchain-anthropic` 1.9.1 installs next to `llm.py` with no conflict. So the conflict is not permanent. It comes back each time that an SDK moves faster than the framework.\n\n`fw/setup_envs.sh` uses two rules:\n\n- One uv project for each framework, in `envs/`.\n- Exact versions for the packages that we tested. The file `uv.lock` records the rest.\n\nA change of the model is short. In LangChain, you give `init_chat_model` a different name and provider. In LlamaIndex, you use a different class. But a model also has its own defaults.\n\nWe found this with `qwen3.5:4b`. This model thinks before it answers, if you do not turn it off. For the World Cup question, it thought until the limit of 120 seconds, and the LlamaIndex bot stopped with `ReadTimeout`. This happened in 5 of 5 runs. With the same prompt and no thinking, the model answered in 1.3 seconds.\n\nThe fix is one setting, and each framework has its own name for it:\n\n- LlamaIndex: `thinking=False`\n- LangChain: `reasoning=False`\n\n**After each change of model or version, ask your test questions again.**\n\nNext action: run the box below. It makes the conflict, and it changes nothing in your project.",
    "refs": [
     {
      "title": "PyPI: langchain-anthropic",
@@ -181,20 +206,25 @@
     }
    ],
    "try": {
-    "title": "Hit the version trap on purpose",
-    "minutes": 4,
+    "title": "Make the version conflict",
+    "minutes": 3,
     "steps": [
-     "In the main project, run `uv add langchain-anthropic==1.7.6`, the version that this lesson tested.",
-     "Read the end of the error. Then run `git diff pyproject.toml` to check that nothing changed.",
-     "Run `uv add llama-index-llms-openai`, and look at the line that it adds to `pyproject.toml`.",
-     "Undo it: `git checkout pyproject.toml uv.lock && uv sync`."
+     "In the main project, run `uv add langchain-anthropic==1.7.6`.",
+     "Read the cause in the error.",
+     "Run `git diff pyproject.toml`, and see that nothing changed."
     ],
-    "expect": "`No solution found when resolving dependencies`, with this end: `because your project depends on anthropic>=2.3 and langchain-anthropic==1.7.6, we can conclude that your project's requirements are unsatisfiable.` `git diff` shows nothing. The second command succeeds and adds `llama-index-llms-openai>=0.1.26`, a release from July 2024. The undo puts everything back."
+    "expect": "The error says that `langchain-anthropic==1.7.6` depends on `anthropic>=0.120.0,<2.0.0` and that your project depends on `anthropic>=2.3`. The end is: `your project's requirements are unsatisfiable`. The diff is empty."
+   },
+   "fig": {
+    "id": "versions",
+    "title": "Two needs, and no version that fits both",
+    "lead": "One project for all code, and one project for each side.",
+    "caption": "Tested with `langchain-anthropic` 1.7.6. Version 1.9.1 does not have this limit."
    }
   },
   {
    "h": "When a framework pays off",
-   "body": "A framework pays off when it saves real work:\n\n- You need many loaders or stores fast, such as PDFs, a wiki and a ticket system.\n- A team wants one shared shape that new people already know.\n- You want ready agent features, such as middleware for human approval, or hosted tracing.\n- You make a prototype, and you check the defaults before you ship.\n\nPlain SDK code wins in other cases:\n\n- The flow is small and fixed, like your two-step RAG.\n- Someone must review every prompt, as in payments or audits.\n- You need exact control of retries, timeouts and idempotency (a repeated call does no extra harm).\n- You cannot afford pins that fight the SDKs of your other code.\n\nThe [agents post of Anthropic](https://www.anthropic.com/engineering/building-effective-agents) suggests that you \"start by using LLM APIs directly\". It adds: \"If you do use a framework, ensure you understand the underlying code.\" [Octomind](https://octomind.dev/blog/why-we-no-longer-use-langchain-for-building-our-ai-agents) removed LangChain in 2024 for that reason. [Thoughtworks put it on Hold](https://www.thoughtworks.com/en-ca/radar/languages-and-frameworks/langchain) in the same year. Hold is the ring of their Technology Radar that says to proceed with caution. Both came before 1.0.\n\nOn the other side, [LangChain reports](https://www.langchain.com/blog/series-b) 90 million monthly downloads for `langchain` and `langgraph` together. That is a figure from the company itself. Many teams use frameworks, and some teams leave them. A middle path also works: use one part, such as a splitter, inside your own code.\n\n**Before you ship, print one real prompt and the retrieved chunks. Then set the chunking, the top k and the prompt yourself.**\n\nWe started with a fair question from a teammate: why write all this by hand? Now you have an answer with numbers. A framework halves the glue code, and it hides a few choices. Look in your own bot for one default that you never set on purpose. Next, w06d9 takes RAG beyond text.",
+   "body": "Use a framework when it saves real work. Write plain code when the flow is small and fixed.\n\nA framework helps in these cases:\n\n- You must read many kinds of sources: PDFs, a wiki, a ticket system.\n- A team wants one structure that new people already know.\n- You need a ready agent, with approval by a person or with traces.\n\nPlain code is better in these cases:\n\n- The flow has two steps, as your bot has.\n- A person must review each prompt.\n- You need exact control of retries and timeouts.\n\n[Anthropic gives the same advice](https://www.anthropic.com/engineering/building-effective-agents): start with the API of the model. It adds: \"If you do use a framework, ensure you understand the underlying code.\"\n\nHow do you understand it? Print one real prompt. The figure shows what the default LlamaIndex bot sends. You wrote only the question and the docs. The framework added a role, a rule and a file path.\n\nLook at the rule: \"Never directly reference the given context in your answer.\" That is why no answer had a source. The path is the full path on your computer. It goes to the model with each question, and it also goes into the embedding.\n\nYou can also use one part only. A splitter from LangChain works well inside your own code.\n\nFind one default in your own project that you did not choose. Write down its value.\n\nNext action: run the box below, and read the two prompts. Then do the task. After that, w06d9 goes past plain text.",
    "refs": [
     {
      "title": "Anthropic: building effective agents",
@@ -213,47 +243,48 @@
     }
    ],
    "try": {
-    "title": "Read the prompts that each framework sends",
+    "title": "Read the prompts",
     "minutes": 4,
     "steps": [
      "Run `uv run --project envs/langchain python -c \"from langchain_core.globals import set_debug; set_debug(True); from fw.lc_rag import answer; answer('How much is the late fee?')\"`.",
      "Run `uv run --project envs/llamaindex python -c \"from llama_index.core import set_global_handler; set_global_handler('simple'); from fw.li_rag import answer; answer('How much is the late fee?')\"`.",
-     "Compare: which one adds metadata to the sources that you did not write yourself?"
+     "Find the lines that you did not write."
     ],
-    "expect": "LangChain prints `[llm/start]` with your system rules and the sources, then `[llm/end]` with the reply. LlamaIndex prints `** Messages: **` with your template, and each source starts with `header_path` and `id` lines before its text. This is like a read of the SQL that an ORM writes."
+    "expect": "LangChain prints `[llm/start]` with the prompt and `[llm/end]` with the answer. LlamaIndex prints `** Messages: **`, and each source starts with the lines `header_path:` and `id:`. Those two lines are metadata that `fw/li_rag.py` lets through."
+   },
+   "fig": {
+    "id": "prompt",
+    "title": "The framework writes a part of your prompt",
+    "lead": "One prompt of the LlamaIndex bot with its defaults.",
+    "caption": "From the run of the box below part 3. The path is shorter here."
    }
   }
  ],
- "analogy": "A framework is like a meal kit. The ingredients come chopped and measured, with a recipe card, so dinner is faster. You already cooked this meal from scratch. So you can tell when the recipe of the kit skips a step, or adds too much salt. The picture breaks here: a meal kit prints its recipe on the box. The defaults of a framework stay hidden until you look for them.",
+ "analogy": "A framework is like a meal kit. Each ingredient is cut and measured, so dinner is faster.\n\n- You cooked this meal before with no kit. So you know each step.\n- You can see when the kit leaves out a step, or adds too much salt.\n\nThe picture fails at one point. A meal kit has its recipe on the box. A framework shows its defaults only when you look for them.",
  "diagram": "<svg viewBox=\"0 0 520 262\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Five RAG stages and the name each framework gives them\"><text x=\"58\" y=\"24\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Stage</text><text x=\"222\" y=\"24\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">LangChain</text><text x=\"422\" y=\"24\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">LlamaIndex</text><rect x=\"8\" y=\"38\" width=\"100\" height=\"32\" rx=\"10\" class=\"bx\"/><text x=\"58\" y=\"58.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Load</text><rect x=\"132\" y=\"38\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxt\"/><text x=\"222\" y=\"58.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Loader</text><rect x=\"332\" y=\"38\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxg\"/><text x=\"422\" y=\"58.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Reader</text><rect x=\"8\" y=\"84\" width=\"100\" height=\"32\" rx=\"10\" class=\"bx\"/><text x=\"58\" y=\"104.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Chunk</text><rect x=\"132\" y=\"84\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxt\"/><text x=\"222\" y=\"104.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Text splitter</text><rect x=\"332\" y=\"84\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxg\"/><text x=\"422\" y=\"104.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Node parser</text><rect x=\"8\" y=\"130\" width=\"100\" height=\"32\" rx=\"10\" class=\"bx\"/><text x=\"58\" y=\"150.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Embed</text><rect x=\"132\" y=\"130\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxt\"/><text x=\"222\" y=\"150.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Embeddings</text><rect x=\"332\" y=\"130\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxg\"/><text x=\"422\" y=\"150.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Embed model</text><rect x=\"8\" y=\"176\" width=\"100\" height=\"32\" rx=\"10\" class=\"bx\"/><text x=\"58\" y=\"196.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Search</text><rect x=\"132\" y=\"176\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxt\"/><text x=\"222\" y=\"196.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Vector store</text><rect x=\"332\" y=\"176\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxg\"/><text x=\"422\" y=\"196.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Index + retriever</text><rect x=\"8\" y=\"222\" width=\"100\" height=\"32\" rx=\"10\" class=\"bx\"/><text x=\"58\" y=\"242.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Answer</text><rect x=\"132\" y=\"222\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxt\"/><text x=\"222\" y=\"242.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Chat model</text><rect x=\"332\" y=\"222\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxg\"/><text x=\"422\" y=\"242.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Query engine</text></svg>",
  "diagram_caption": "The same five stages. Each framework gives every stage its own name.",
  "worked": {
-  "title": "Find what the LlamaIndex defaults hide",
+  "title": "Find out why a bot never cites",
   "steps": [
    {
-    "say": "Start as the [LlamaIndex starter](https://developers.llamaindex.ai/python/framework/getting_started/starter_example_local/) does. Read the folder, build an index with `from_documents`, and ask, with no settings at all.",
-    "code": "docs = SimpleDirectoryReader(\"rag/docs\").load_data()\nindex = VectorStoreIndex.from_documents(docs)\nresp = index.as_query_engine().query(\"How much is the late fee?\")\nprint(len(resp.source_nodes), len(index.docstore.docs))\n# 2 9\n",
-    "lang": "python"
+    "say": "The default bot gives a correct answer with no source. Your users want to see the source, so you look for the reason.",
+    "lang": "text",
+    "code": "answer: The late fee is $30.\n"
    },
    {
-    "say": "Only 2 sources came back, out of 9 nodes: one node per file. Your own index has 34 chunks. Two defaults explain it. The splitter makes chunks of 1,024 tokens, so each short doc became one node. And the query engine keeps the top 2.",
-    "code": ">>> Settings.node_parser.chunk_size, Settings.node_parser.chunk_overlap\n(1024, 200)\n",
-    "lang": "python"
+    "say": "Print the prompt that the framework uses. The first rule forbids a reference to the docs.",
+    "lang": "python",
+    "code": "prompt = engine.get_prompts()[\"response_synthesizer:text_qa_template\"]\n# 1. Never directly reference the given context in your answer.\n"
    },
    {
-    "say": "Now look at the prompt that it sent. Add `set_global_handler(\"simple\")`, and ask again. With a chat model, LlamaIndex adds a system message of its own, and its first rule fights your citation rule.",
-    "code": "You are an expert Q&A system that is trusted around the world.\nAlways answer the query using the provided context information, and not prior knowledge.\nSome rules to follow:\n1. Never directly reference the given context in your answer.\n",
-    "lang": "text"
+    "say": "Look at one node as the model sees it. The metadata is first, with the full path on your computer.",
+    "lang": "python",
+    "code": "from llama_index.core.schema import MetadataMode\nnode = reply.source_nodes[0].node\nprint(node.get_content(metadata_mode=MetadataMode.LLM).splitlines()[0])\n# file_path: /Users/you/code/ai-from-zero-labs/rag/docs/late-fees.md\n"
    },
    {
-    "say": "Look at one node as the LLM sees it. The metadata comes first, and it holds the full path on your laptop. That path also goes into the embedding.",
-    "code": ">>> from llama_index.core.schema import MetadataMode\n>>> print(resp.source_nodes[0].node.get_content(metadata_mode=MetadataMode.LLM).splitlines()[0])\nfile_path: /Users/you/code/ai-from-zero-labs/rag/docs/late-fees.md\n",
-    "lang": "python"
-   },
-   {
-    "say": "Each finding becomes one setting in `fw/li_rag.py`. You choose the parser, the top k, the prompt and the metadata that the model sees.",
-    "code": "nodes = MarkdownNodeParser().get_nodes_from_documents(docs)   # one node per heading\nnode.excluded_llm_metadata_keys = [k for k in node.metadata if k not in (\"id\", \"header_path\")]\nENGINE = INDEX.as_query_engine(similarity_top_k=4, text_qa_template=QA_PROMPT)\n",
-    "lang": "python"
+    "say": "Repair the two faults in `fw/li_rag.py`: keep only the useful metadata, and give your own prompt. Then 18 of 18 answers had a source.",
+    "lang": "python",
+    "code": "node.excluded_llm_metadata_keys = [k for k in node.metadata if k not in (\"id\", \"header_path\")]\nENGINE = INDEX.as_query_engine(similarity_top_k=4, text_qa_template=QA_PROMPT)\n"
    }
   ]
  },
@@ -261,105 +292,104 @@
   {
    "lang": "bash",
    "title": "fw/setup_envs.sh",
-   "src": "# fw/setup_envs.sh\n# Two separate uv projects for the frameworks. Their integration packages pin older SDKs than llm.py uses:\n# langchain-anthropic 1.7.6 needs anthropic<2, and llama-index-llms-openai 0.8.3 needs openai<3.\n# Run once from the repo root: zsh fw/setup_envs.sh   (safe to run again; versions tested in October 2026)\nset -e\n[ -f envs/langchain/pyproject.toml ] || uv init --bare --no-workspace --name env-langchain envs/langchain\nuv add --project envs/langchain \"langchain==1.4.7\" \"langchain-text-splitters==1.1.3\" \"langchain-ollama==1.1.0\" \\\n  \"langchain-anthropic==1.7.6\" \"langchain-openai==1.7.2\" \"numpy>=2.3\"\n[ -f envs/llamaindex/pyproject.toml ] || uv init --bare --no-workspace --name env-llamaindex envs/llamaindex\nuv add --project envs/llamaindex \"llama-index-core==0.14.25\" \"llama-index-embeddings-ollama==0.10.0\" \\\n  \"llama-index-llms-ollama==0.11.0\" \"llama-index-llms-anthropic==0.12.3\" \"llama-index-llms-openai==0.8.3\"\n",
+   "src": "# fw/setup_envs.sh\n# Two separate uv projects for the frameworks, with the versions that the lesson tested.\n# langchain-anthropic 1.7.6 needs anthropic<2, and llama-index-llms-openai 0.8.3 needs openai<3.\n# llm.py needs newer SDKs, so these versions cannot live in the main project.\n# Run once from the repo root: zsh fw/setup_envs.sh   (safe to run again; about 300 MB on disk)\nset -e\n[ -f envs/langchain/pyproject.toml ] || uv init --bare --no-workspace --name env-langchain envs/langchain\nuv add --project envs/langchain \"langchain==1.4.7\" \"langchain-text-splitters==1.1.3\" \"langchain-ollama==1.1.0\" \\\n  \"langchain-anthropic==1.7.6\" \"langchain-openai==1.7.2\" \"numpy>=2.3\"\n[ -f envs/llamaindex/pyproject.toml ] || uv init --bare --no-workspace --name env-llamaindex envs/llamaindex\nuv add --project envs/llamaindex \"llama-index-core==0.14.25\" \"llama-index-embeddings-ollama==0.10.0\" \\\n  \"llama-index-llms-ollama==0.11.0\" \"llama-index-llms-anthropic==0.12.3\" \"llama-index-llms-openai==0.8.3\"\n",
    "run": "zsh fw/setup_envs.sh"
   },
   {
    "lang": "python",
    "title": "fw/lc_rag.py",
-   "src": "# fw/lc_rag.py\n\"\"\"The first RAG bot rebuilt with LangChain: load, chunk, embed, retrieve, answer with chunk ids.\nLives in its own uv project, envs/langchain (langchain-anthropic 1.7.6 needs anthropic<2, llm.py needs 2.x).\nRun from the repo root: uv run --project envs/langchain python -m fw.lc_rag \"When does AutoPay run?\"\nSwitch the chat model with LLM_PROVIDER=claude or LLM_PROVIDER=openai. Embeddings stay on Ollama.\n\"\"\"\nimport json\nimport os\nimport sys\nfrom pathlib import Path\n\nfrom langchain.chat_models import init_chat_model\nfrom langchain_core.vectorstores import InMemoryVectorStore\nfrom langchain_ollama import OllamaEmbeddings\nfrom langchain_text_splitters import MarkdownHeaderTextSplitter\n\nDOCS_DIR = Path(__file__).parent.parent / \"rag\" / \"docs\"\nOLLAMA_URL = os.getenv(\"OLLAMA_HOST\", \"http://localhost:11434\")\nPROVIDER = os.getenv(\"LLM_PROVIDER\", \"ollama\")   # \"ollama\" | \"claude\" | \"openai\", same as llm.py\nMODELS = {\"ollama\": (\"qwen3.5:4b\", \"ollama\"), \"claude\": (\"claude-haiku-5-5\", \"anthropic\"),\n          \"openai\": (\"gpt-6-luna\", \"openai\")}\nTOP_K, MIN_SCORE = 4, 0.5   # same values as rag/retrieve.py\nREFUSAL = \"I don't know based on the Acme BillPay docs.\"\nSYSTEM = f\"\"\"You answer customer questions about Acme BillPay, a bill-payment product.\nRules:\n- Use ONLY the sources. Never use outside knowledge.\n- End every sentence with the id of its source in square brackets, like [autopay.md#2].\n- If the sources do not answer the question, reply exactly: {REFUSAL}\n- Keep the answer under 80 words.\"\"\"\n\n\nclass NomicEmbeddings(OllamaEmbeddings):\n    \"\"\"nomic-embed-text wants task prefixes. LangChain does not add them, so we do.\n    Trap: OllamaEmbeddings.embed_query calls embed_documents, so call the parent's version directly,\n    or every question gets both prefixes.\"\"\"\n    def embed_documents(self, texts):\n        return super().embed_documents([\"search_document: \" + t for t in texts])\n\n    def embed_query(self, text):\n        return OllamaEmbeddings.embed_documents(self, [\"search_query: \" + text])[0]\n\n\ndef load_chunks():\n    \"\"\"One chunk per '## ' section, with the same ids and 'Title > Heading' prefix as rag/ingest.py.\"\"\"\n    splitter = MarkdownHeaderTextSplitter([(\"#\", \"title\"), (\"##\", \"heading\")])\n    chunks = []\n    for path in sorted(DOCS_DIR.glob(\"*.md\")):\n        for n, doc in enumerate(splitter.split_text(path.read_text(encoding=\"utf-8\"))):\n            m = doc.metadata\n            m.update(id=f\"{path.name}#{n}\", source=path.name)\n            doc.page_content = f\"{m.get('title')} > {m.get('heading')}\\n{doc.page_content}\"\n            chunks.append(doc)\n    return chunks\n\n\nSTORE = InMemoryVectorStore(NomicEmbeddings(model=\"nomic-embed-text\", base_url=OLLAMA_URL))\nSTORE.add_documents(load_chunks())   # embeds every chunk now, on each start (no saved index)\nname, provider = MODELS[PROVIDER]\nextra = {\"temperature\": 0, \"base_url\": OLLAMA_URL} if provider == \"ollama\" else {\"max_tokens\": 1024}\nMODEL = init_chat_model(name, model_provider=provider, **extra)   # temperature only for the local model\n\n\ndef answer(question):\n    \"\"\"Return (answer_text, hits), the same shape as rag/ask.py.\"\"\"\n    pairs = STORE.similarity_search_with_score(question, k=TOP_K)   # (Document, cosine) pairs\n    hits = [{**d.metadata, \"text\": d.page_content, \"score\": s} for d, s in pairs if s >= MIN_SCORE]\n    if not hits:\n        return REFUSAL, []\n    sources = \"\\n\\n\".join(f\"[{h['id']}] {h['text']}\" for h in hits)\n    reply = MODEL.invoke([(\"system\", SYSTEM), (\"human\", f\"Sources:\\n\\n{sources}\\n\\nQuestion: {question}\")])\n    return reply.text, hits\n\n\nif __name__ == \"__main__\":\n    if sys.argv[1:2] == [\"--json\"]:            # fw/compare.py reads one JSON line per question\n        for q in sys.argv[2:]:\n            text, hits = answer(q)\n            print(json.dumps({\"question\": q, \"text\": text, \"ids\": [h[\"id\"] for h in hits]}))\n        sys.exit()\n    question = \" \".join(sys.argv[1:]) or \"When does AutoPay run?\"\n    text, hits = answer(question)\n    print(text, \"\\n\\nSources:\")\n    for h in hits:\n        print(f\"  [{h['id']}] {h['heading']}  (score {h['score']:.2f})\")\n",
+   "src": "# fw/lc_rag.py\n\"\"\"The first RAG bot rebuilt with LangChain: load, chunk, embed, retrieve, answer with chunk ids.\nLives in its own uv project, envs/langchain (langchain-anthropic 1.7.6 needs anthropic<2, llm.py needs 2.x).\nRun from the repo root: uv run --project envs/langchain python -m fw.lc_rag \"When does AutoPay run?\"\nSwitch the chat model with LLM_PROVIDER=claude or LLM_PROVIDER=openai. Embeddings stay on Ollama.\n\"\"\"\nimport json\nimport os\nimport sys\nfrom pathlib import Path\n\nfrom langchain.chat_models import init_chat_model\nfrom langchain_core.vectorstores import InMemoryVectorStore\nfrom langchain_ollama import OllamaEmbeddings\nfrom langchain_text_splitters import MarkdownHeaderTextSplitter\n\nDOCS_DIR = Path(__file__).parent.parent / \"rag\" / \"docs\"\nOLLAMA_URL = os.getenv(\"OLLAMA_HOST\", \"http://localhost:11434\")\nPROVIDER = os.getenv(\"LLM_PROVIDER\", \"ollama\")   # \"ollama\" | \"claude\" | \"openai\", same as llm.py\nMODELS = {\"ollama\": (\"qwen3.5:4b\", \"ollama\"), \"claude\": (\"claude-haiku-5-5\", \"anthropic\"),\n          \"openai\": (\"gpt-6-luna\", \"openai\")}\nTOP_K, MIN_SCORE = 4, 0.5   # same values as rag/retrieve.py\nREFUSAL = \"I don't know based on the Acme BillPay docs.\"\nSYSTEM = f\"\"\"You answer customer questions about Acme BillPay, a bill-payment product.\nRules:\n- Use ONLY the sources. Never use outside knowledge.\n- End every sentence with the id of its source in square brackets, like [autopay.md#2].\n- If the sources do not answer the question, reply exactly: {REFUSAL}\n- Keep the answer under 80 words.\"\"\"\n\n\nclass NomicEmbeddings(OllamaEmbeddings):\n    \"\"\"nomic-embed-text wants task prefixes. LangChain does not add them, so we do.\n    Trap: OllamaEmbeddings.embed_query calls embed_documents, so call the parent's version directly,\n    or every question gets both prefixes.\"\"\"\n    def embed_documents(self, texts):\n        return super().embed_documents([\"search_document: \" + t for t in texts])\n\n    def embed_query(self, text):\n        return OllamaEmbeddings.embed_documents(self, [\"search_query: \" + text])[0]\n\n\ndef load_chunks():\n    \"\"\"One chunk per '## ' section, with the same ids and 'Title > Heading' prefix as rag/ingest.py.\"\"\"\n    splitter = MarkdownHeaderTextSplitter([(\"#\", \"title\"), (\"##\", \"heading\")])\n    chunks = []\n    for path in sorted(DOCS_DIR.glob(\"*.md\")):\n        for n, doc in enumerate(splitter.split_text(path.read_text(encoding=\"utf-8\"))):\n            m = doc.metadata\n            m.update(id=f\"{path.name}#{n}\", source=path.name)\n            doc.page_content = f\"{m.get('title')} > {m.get('heading')}\\n{doc.page_content}\"\n            chunks.append(doc)\n    return chunks\n\n\nSTORE = InMemoryVectorStore(NomicEmbeddings(model=\"nomic-embed-text\", base_url=OLLAMA_URL))\nSTORE.add_documents(load_chunks())   # embeds every chunk now, on each start (no saved index)\nname, provider = MODELS[PROVIDER]\n# reasoning=False: qwen3.5 thinks by default, and that can take minutes\nextra = {\"temperature\": 0, \"base_url\": OLLAMA_URL, \"reasoning\": False} if provider == \"ollama\" else {\"max_tokens\": 1024}\nMODEL = init_chat_model(name, model_provider=provider, **extra)   # temperature only for the local model\n\n\ndef answer(question):\n    \"\"\"Return (answer_text, hits), the same shape as rag/ask.py.\"\"\"\n    pairs = STORE.similarity_search_with_score(question, k=TOP_K)   # (Document, cosine) pairs\n    hits = [{**d.metadata, \"text\": d.page_content, \"score\": s} for d, s in pairs if s >= MIN_SCORE]\n    if not hits:\n        return REFUSAL, []\n    sources = \"\\n\\n\".join(f\"[{h['id']}] {h['text']}\" for h in hits)\n    reply = MODEL.invoke([(\"system\", SYSTEM), (\"human\", f\"Sources:\\n\\n{sources}\\n\\nQuestion: {question}\")])\n    return reply.text, hits\n\n\nif __name__ == \"__main__\":\n    if sys.argv[1:2] == [\"--json\"]:            # fw/compare.py reads one JSON line per question\n        for q in sys.argv[2:]:\n            text, hits = answer(q)\n            print(json.dumps({\"question\": q, \"text\": text, \"ids\": [h[\"id\"] for h in hits]}))\n        sys.exit()\n    question = \" \".join(sys.argv[1:]) or \"When does AutoPay run?\"\n    text, hits = answer(question)\n    print(text, \"\\n\\nSources:\")\n    for h in hits:\n        print(f\"  [{h['id']}] {h['heading']}  (score {h['score']:.2f})\")\n",
    "run": "uv run --project envs/langchain python -m fw.lc_rag \"When does AutoPay run?\""
   },
   {
    "lang": "python",
    "title": "fw/li_rag.py",
-   "src": "# fw/li_rag.py\n\"\"\"The first RAG bot rebuilt with LlamaIndex: load, chunk, embed, retrieve, answer with chunk ids.\nLives in its own uv project, envs/llamaindex (llama-index-llms-openai needs openai<3, llm.py needs 3.x).\nRun from the repo root: uv run --project envs/llamaindex python -m fw.li_rag \"When does AutoPay run?\"\nSwitch the chat model with LLM_PROVIDER=claude or LLM_PROVIDER=openai. Embeddings stay on Ollama.\n\"\"\"\nimport json\nimport os\nimport sys\nfrom pathlib import Path\n\nfrom llama_index.core import PromptTemplate, Settings, SimpleDirectoryReader, VectorStoreIndex\nfrom llama_index.core.node_parser import MarkdownNodeParser\nfrom llama_index.embeddings.ollama import OllamaEmbedding\n\nDOCS_DIR = Path(__file__).parent.parent / \"rag\" / \"docs\"\nOLLAMA_URL = os.getenv(\"OLLAMA_HOST\", \"http://localhost:11434\")\nPROVIDER = os.getenv(\"LLM_PROVIDER\", \"ollama\")   # \"ollama\" | \"claude\" | \"openai\"\nTOP_K = 4   # LlamaIndex's default is 2\nQA_PROMPT = PromptTemplate(\"\"\"You answer customer questions about Acme BillPay, a bill-payment product.\nRules:\n- Use ONLY the sources. Never use outside knowledge.\n- End every sentence with the id of its source in square brackets, like [autopay.md#2].\n- If the sources do not answer the question, reply exactly: I don't know based on the Acme BillPay docs.\n- Keep the answer under 80 words.\n\nSources:\n{context_str}\n\nQuestion: {query_str}\nAnswer: \"\"\")\n\n\ndef make_llm(provider):\n    \"\"\"One class per provider, each from its own package.\"\"\"\n    if provider == \"claude\":\n        from llama_index.llms.anthropic import Anthropic\n        # 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).\n        return Anthropic(model=\"claude-haiku-5-5\", max_tokens=4096)\n    if provider == \"openai\":\n        from llama_index.llms.openai import OpenAIResponses   # the older OpenAI class sends a temperature\n        return OpenAIResponses(model=\"gpt-6-luna\")\n    from llama_index.llms.ollama import Ollama\n    return Ollama(model=\"qwen3.5:4b\", base_url=OLLAMA_URL, temperature=0,\n                  request_timeout=120.0, context_window=8192)\n\n\nSettings.llm = make_llm(PROVIDER)\nSettings.embed_model = OllamaEmbedding(\n    model_name=\"nomic-embed-text\", base_url=OLLAMA_URL,\n    text_instruction=\"search_document: \", query_instruction=\"search_query: \")   # nomic task prefixes\n\ndocs = SimpleDirectoryReader(DOCS_DIR, required_exts=[\".md\"]).load_data()\nnodes = [n for n in MarkdownNodeParser().get_nodes_from_documents(docs)\n         if \"\\n\" in n.text.strip()]   # one node per heading; drop title-only nodes like \"# AutoPay\"\ncount = {}\nfor node in nodes:\n    name = node.metadata[\"file_name\"]\n    node.metadata[\"id\"] = f\"{name}#{count.setdefault(name, 0)}\"   # same ids as rag/ingest.py\n    count[name] += 1\n    # Hide file_path, dates and sizes: by default they go into every prompt and every embedding.\n    node.excluded_llm_metadata_keys = [k for k in node.metadata if k not in (\"id\", \"header_path\")]\n    node.excluded_embed_metadata_keys = [k for k in node.metadata if k != \"header_path\"]\nINDEX = VectorStoreIndex(nodes)   # embeds every node now, on each start\nENGINE = INDEX.as_query_engine(similarity_top_k=TOP_K, text_qa_template=QA_PROMPT)\n\n\ndef answer(question):\n    \"\"\"Return (answer_text, hits), the same shape as rag/ask.py.\"\"\"\n    resp = ENGINE.query(question)\n    hits = [{\"id\": s.node.metadata[\"id\"], \"source\": s.node.metadata[\"file_name\"],\n             \"heading\": s.node.text.splitlines()[0].lstrip(\"# \"), \"text\": s.node.text, \"score\": s.score}\n            for s in resp.source_nodes]\n    return str(resp), hits\n\n\nif __name__ == \"__main__\":\n    if sys.argv[1:2] == [\"--json\"]:            # fw/compare.py reads one JSON line per question\n        for q in sys.argv[2:]:\n            text, hits = answer(q)\n            print(json.dumps({\"question\": q, \"text\": text, \"ids\": [h[\"id\"] for h in hits]}))\n        sys.exit()\n    question = \" \".join(sys.argv[1:]) or \"When does AutoPay run?\"\n    text, hits = answer(question)\n    print(text, \"\\n\\nSources:\")\n    for h in hits:\n        print(f\"  [{h['id']}] {h['heading']}  (score {h['score']:.2f})\")\n",
+   "src": "# fw/li_rag.py\n\"\"\"The first RAG bot rebuilt with LlamaIndex: load, chunk, embed, retrieve, answer with chunk ids.\nLives in its own uv project, envs/llamaindex (llama-index-llms-openai needs openai<3, llm.py needs 3.x).\nRun from the repo root: uv run --project envs/llamaindex python -m fw.li_rag \"When does AutoPay run?\"\nSwitch the chat model with LLM_PROVIDER=claude or LLM_PROVIDER=openai. Embeddings stay on Ollama.\n\"\"\"\nimport json\nimport os\nimport sys\nfrom pathlib import Path\n\nfrom llama_index.core import PromptTemplate, Settings, SimpleDirectoryReader, VectorStoreIndex\nfrom llama_index.core.node_parser import MarkdownNodeParser\nfrom llama_index.embeddings.ollama import OllamaEmbedding\n\nDOCS_DIR = Path(__file__).parent.parent / \"rag\" / \"docs\"\nOLLAMA_URL = os.getenv(\"OLLAMA_HOST\", \"http://localhost:11434\")\nPROVIDER = os.getenv(\"LLM_PROVIDER\", \"ollama\")   # \"ollama\" | \"claude\" | \"openai\"\nTOP_K = 4   # LlamaIndex's default is 2\nQA_PROMPT = PromptTemplate(\"\"\"You answer customer questions about Acme BillPay, a bill-payment product.\nRules:\n- Use ONLY the sources. Never use outside knowledge.\n- End every sentence with the id of its source in square brackets, like [autopay.md#2].\n- If the sources do not answer the question, reply exactly: I don't know based on the Acme BillPay docs.\n- Keep the answer under 80 words.\n\nSources:\n{context_str}\n\nQuestion: {query_str}\nAnswer: \"\"\")\n\n\ndef make_llm(provider):\n    \"\"\"One class per provider, each from its own package.\"\"\"\n    if provider == \"claude\":\n        from llama_index.llms.anthropic import Anthropic\n        # 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).\n        return Anthropic(model=\"claude-haiku-5-5\", max_tokens=4096)\n    if provider == \"openai\":\n        from llama_index.llms.openai import OpenAIResponses   # the older OpenAI class sends a temperature\n        return OpenAIResponses(model=\"gpt-6-luna\")\n    from llama_index.llms.ollama import Ollama\n    return Ollama(model=\"qwen3.5:4b\", base_url=OLLAMA_URL, temperature=0,\n                  request_timeout=120.0, context_window=8192,\n                  thinking=False)   # qwen3.5 thinks by default: one question used the full 120 s\n\n\nSettings.llm = make_llm(PROVIDER)\nSettings.embed_model = OllamaEmbedding(\n    model_name=\"nomic-embed-text\", base_url=OLLAMA_URL,\n    text_instruction=\"search_document: \", query_instruction=\"search_query: \")   # nomic task prefixes\n\ndocs = SimpleDirectoryReader(DOCS_DIR, required_exts=[\".md\"]).load_data()\nnodes = [n for n in MarkdownNodeParser().get_nodes_from_documents(docs)\n         if \"\\n\" in n.text.strip()]   # one node per heading; drop title-only nodes like \"# AutoPay\"\ncount = {}\nfor node in nodes:\n    name = node.metadata[\"file_name\"]\n    node.metadata[\"id\"] = f\"{name}#{count.setdefault(name, 0)}\"   # same ids as rag/ingest.py\n    count[name] += 1\n    # Hide file_path, dates and sizes: by default they go into every prompt and every embedding.\n    node.excluded_llm_metadata_keys = [k for k in node.metadata if k not in (\"id\", \"header_path\")]\n    node.excluded_embed_metadata_keys = [k for k in node.metadata if k != \"header_path\"]\nINDEX = VectorStoreIndex(nodes)   # embeds every node now, on each start\nENGINE = INDEX.as_query_engine(similarity_top_k=TOP_K, text_qa_template=QA_PROMPT)\n\n\ndef answer(question):\n    \"\"\"Return (answer_text, hits), the same shape as rag/ask.py.\"\"\"\n    resp = ENGINE.query(question)\n    hits = [{\"id\": s.node.metadata[\"id\"], \"source\": s.node.metadata[\"file_name\"],\n             \"heading\": s.node.text.splitlines()[0].lstrip(\"# \"), \"text\": s.node.text, \"score\": s.score}\n            for s in resp.source_nodes]\n    return str(resp), hits\n\n\nif __name__ == \"__main__\":\n    if sys.argv[1:2] == [\"--json\"]:            # fw/compare.py reads one JSON line per question\n        for q in sys.argv[2:]:\n            text, hits = answer(q)\n            print(json.dumps({\"question\": q, \"text\": text, \"ids\": [h[\"id\"] for h in hits]}))\n        sys.exit()\n    question = \" \".join(sys.argv[1:]) or \"When does AutoPay run?\"\n    text, hits = answer(question)\n    print(text, \"\\n\\nSources:\")\n    for h in hits:\n        print(f\"  [{h['id']}] {h['heading']}  (score {h['score']:.2f})\")\n",
    "run": "uv run --project envs/llamaindex python -m fw.li_rag \"When does AutoPay run?\""
   },
   {
    "lang": "python",
    "title": "fw/compare.py",
-   "src": "# fw/compare.py\n\"\"\"Compare your hand-built bot with the LangChain and LlamaIndex versions on the same questions.\nEach framework lives in its own uv project (envs/), so this script runs them as subprocesses and reads JSON.\nRun from the repo root: uv run python -m fw.compare\nNeeds the saved index (uv run python -m rag.ingest), rag/ask_v1.py, and both envs from this lesson.\n\"\"\"\nimport json\nimport os\nimport subprocess\nimport sys\nfrom pathlib import Path\n\nfrom rag.ask_v1 import answer as hand_answer    # the main project runs the hand-built bot directly\n\nROOT = Path(__file__).parent.parent\nQUESTIONS = [\"When does AutoPay run?\", \"How much is the late fee?\",\n             \"Who won the 1998 football World Cup?\"]   # the last one should get no sources\nBOTS = {\"hand-built\": (None, [\"rag/ingest.py\", \"rag/retrieve.py\", \"rag/ask_v1.py\"]),\n        \"langchain\": (\"envs/langchain\", [\"fw/lc_rag.py\"]),\n        \"llamaindex\": (\"envs/llamaindex\", [\"fw/li_rag.py\"])}\n\n\ndef code_lines(path):\n    \"\"\"Lines that are not blank and not only a comment. A rough size measure.\"\"\"\n    lines = (ROOT / path).read_text(encoding=\"utf-8\").splitlines()\n    return sum(1 for line in lines if line.strip() and not line.strip().startswith(\"#\"))\n\n\ndef run_in_env(env, path):\n    \"\"\"Run one framework bot inside its own uv project. Returns {question: {\"text\", \"ids\"}}.\"\"\"\n    module = path.removesuffix(\".py\").replace(\"/\", \".\")\n    cmd = [\"uv\", \"run\", \"--project\", env, \"python\", \"-m\", module, \"--json\", *QUESTIONS]\n    clean = {k: v for k, v in os.environ.items() if k != \"VIRTUAL_ENV\"}   # do not hand over this project's venv\n    done = subprocess.run(cmd, cwd=ROOT, env=clean, capture_output=True, text=True)\n    if done.returncode:\n        sys.exit(f\"{env} failed. Did you create it (see the setup block)?\\n{done.stderr[-600:]}\")\n    return {r[\"question\"]: r for r in map(json.loads, (x for x in done.stdout.splitlines() if x.startswith(\"{\")))}\n\n\nresults = {}\nfor name, (env, files) in BOTS.items():\n    print(f\"{name:11} {sum(code_lines(f) for f in files):4} lines   {', '.join(files)}\")\n    if env is None:\n        results[name] = {q: {\"text\": t, \"ids\": [h[\"id\"] for h in hits]} for q in QUESTIONS for t, hits in [hand_answer(q)]}\n    else:\n        results[name] = run_in_env(env, files[0])\n\nfor q in QUESTIONS:\n    print(f\"\\n{q}\")\n    for name in BOTS:\n        r = results[name][q]\n        print(f\"  {name:11} ids={r['ids']}\")\n        print(f\"  {'':11} {r['text'][:100]!r}\")\n",
+   "src": "# fw/compare.py\n\"\"\"Compare your hand-built bot with the LangChain and LlamaIndex versions on the same questions.\nEach framework lives in its own uv project (envs/), so this script runs them as subprocesses and reads JSON.\nRun from the repo root: uv run python -m fw.compare\nNeeds the saved index (uv run python -m rag.ingest), rag/ask_v1.py, and both envs from this lesson.\n\"\"\"\nimport json\nimport os\nimport subprocess\nimport sys\nfrom pathlib import Path\n\nROOT = Path(__file__).parent.parent\nQUESTIONS = [\"When does AutoPay run?\", \"How much is the late fee?\",\n             \"Who won the 1998 football World Cup?\"]   # the last one should get no sources\nBOTS = {\"hand-built\": (None, [\"rag/ingest.py\", \"rag/retrieve.py\", \"rag/ask_v1.py\"]),\n        \"langchain\": (\"envs/langchain\", [\"fw/lc_rag.py\"]),\n        \"llamaindex\": (\"envs/llamaindex\", [\"fw/li_rag.py\"])}\n\n\ndef code_lines(path):\n    \"\"\"Lines that are not blank and not only a comment. A rough size measure.\"\"\"\n    lines = (ROOT / path).read_text(encoding=\"utf-8\").splitlines()\n    return sum(1 for line in lines if line.strip() and not line.strip().startswith(\"#\"))\n\n\ndef run_in_env(env, path):\n    \"\"\"Run one framework bot inside its own uv project. Returns {question: {\"text\", \"ids\"}}.\"\"\"\n    module = path.removesuffix(\".py\").replace(\"/\", \".\")\n    cmd = [\"uv\", \"run\", \"--project\", env, \"python\", \"-m\", module, \"--json\", *QUESTIONS]\n    clean = {k: v for k, v in os.environ.items() if k != \"VIRTUAL_ENV\"}   # do not hand over this project's venv\n    done = subprocess.run(cmd, cwd=ROOT, env=clean, capture_output=True, text=True)\n    if done.returncode:\n        sys.exit(f\"{env} failed. Did you create it (see the setup block)?\\n{done.stderr[-600:]}\")\n    return {r[\"question\"]: r for r in map(json.loads, (x for x in done.stdout.splitlines() if x.startswith(\"{\")))}\n\n\ndef main():\n    from rag.ask_v1 import answer as hand_answer   # the main project runs the hand-built bot directly\n    results = {}\n    for name, (env, files) in BOTS.items():\n        print(f\"{name:11} {sum(code_lines(f) for f in files):4} lines   {', '.join(files)}\")\n        if env is None:\n            results[name] = {q: {\"text\": t, \"ids\": [h[\"id\"] for h in hits]} for q in QUESTIONS for t, hits in [hand_answer(q)]}\n        else:\n            results[name] = run_in_env(env, files[0])\n\n    for q in QUESTIONS:\n        print(f\"\\n{q}\")\n        for name in BOTS:\n            r = results[name][q]\n            print(f\"  {name:11} ids={r['ids']}\")\n            print(f\"  {'':11} {r['text'][:100]!r}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
    "run": "uv run python -m fw.compare"
   }
  ],
- "kotlin": "On the JVM, you already use LangChain4j. Its docs say that it \"is not a Java port of LangChain (Python)\". Its API and releases are independent ([LangChain4j intro](https://docs.langchain4j.dev/intro)). The stages still map one to one:\n\n- Load and chunk: `FileSystemDocumentLoader` and `DocumentSplitters.recursive(...)`.\n- Embed and store: `OllamaEmbeddingModel` with `InMemoryEmbeddingStore` or `PgVectorEmbeddingStore`.\n- Search: `EmbeddingStoreContentRetriever`, with `maxResults` and `minScore`.\n- Answer: an AI Service interface with that retriever attached.\n\nQuarkus goes further. The [Easy RAG extension](https://docs.quarkiverse.io/quarkus-langchain4j/dev/easy-rag.html) reads the folder in `quarkus.langchain4j.easy-rag.path` at startup. It splits, embeds into a store in memory, and wires retrieval for you. Its defaults are segments of 300 tokens, an overlap of 30 tokens and 5 results. So check them, as you checked the LlamaIndex defaults. LlamaIndex has no JVM framework. Its [Java SDK](https://developers.llamaindex.ai/reference/java/) is a REST client for the hosted LlamaParse and index APIs. Check the current LangChain4j docs for the exact names.\n\n```kotlin\n// pom: quarkus-langchain4j-ollama + quarkus-langchain4j-easy-rag\n// application.properties:\n//   quarkus.langchain4j.easy-rag.path=src/main/resources/docs\n//   quarkus.langchain4j.easy-rag.max-results=4\n@RegisterAiService   // Easy RAG attaches its retriever to this service\ninterface BillPayBot {\n    @SystemMessage(\"\"\"Answer only from the sources.\n        If they do not answer, reply exactly: I don't know based on the Acme BillPay docs.\"\"\")\n    fun answer(@UserMessage question: String): String\n}\n```",
- "mistake": "The usual mistake: you trust the defaults of a framework, because the demo worked. In the test of this lesson, the LlamaIndex defaults retrieved 2 chunks of a whole file each. They also told the model never to reference its context, and that breaks citations. Before you ship, print one real prompt and the retrieved chunks. Then set the chunking, the top k and the prompt yourself.",
- "tie_in": "To adopt a framework is like to add an ORM to your payments platform. You pin its version, and you read the SQL that it generates. With an LLM framework, you pin it, and you read the prompts that it sends.",
+ "kotlin": "On the JVM, you already use LangChain4j. Its [docs](https://docs.langchain4j.dev/intro) say that it \"is not a Java port of LangChain (Python)\". The stages still map one to one:\n\n- Load and chunk: `FileSystemDocumentLoader` and `DocumentSplitters.recursive(...)`.\n- Embed and store: `OllamaEmbeddingModel` with `InMemoryEmbeddingStore` or `PgVectorEmbeddingStore`.\n- Search: `EmbeddingStoreContentRetriever`, with `maxResults` and `minScore`.\n- Answer: an AI Service interface with that retriever attached.\n\nQuarkus goes further. The [Easy RAG extension](https://docs.quarkiverse.io/quarkus-langchain4j/dev/easy-rag.html) reads the folder in `quarkus.langchain4j.easy-rag.path` at startup. It splits, embeds into a store in memory, and wires retrieval for you. Its defaults are segments of 300 tokens, an overlap of 30 tokens and 5 results. So read them, as you did for LlamaIndex.\n\nLlamaIndex has no JVM framework. Its [Java SDK](https://developers.llamaindex.ai/reference/java/) is a REST client for the hosted LlamaParse and index APIs. Read the current LangChain4j docs for the exact names.\n\n```kotlin\n// pom: quarkus-langchain4j-ollama + quarkus-langchain4j-easy-rag\n// application.properties:\n//   quarkus.langchain4j.easy-rag.path=src/main/resources/docs\n//   quarkus.langchain4j.easy-rag.max-results=4\n@RegisterAiService   // Easy RAG attaches its retriever to this service\ninterface BillPayBot {\n    @SystemMessage(\"\"\"Answer only from the sources.\n        If they do not answer, reply exactly: I don't know based on the Acme BillPay docs.\"\"\")\n    fun answer(@UserMessage question: String): String\n}\n```",
+ "mistake": "The usual mistake: the demo works, so nobody reads the defaults.\n\n- The default bot answered 17 of 18 questions correctly, and it gave a source for none.\n- A model that thinks by default stopped the bot for two minutes.\n\nPrint one real prompt and its chunks before you ship. Then set the chunk size, the top k, the prompt and the thinking yourself.",
+ "tie_in": "A framework is like an ORM in your payments platform. You keep its version fixed, and you read the SQL that it makes. Here, you read the prompts that it sends.",
  "task": {
-  "title": "Close the gaps in the framework bots",
+  "title": "Give the LlamaIndex bot a refusal rule",
   "steps": [
-   "Run `zsh fw/setup_envs.sh` once to create `envs/langchain` and `envs/llamaindex`, if the first try box did not do it.",
-   "Save `fw/lc_rag.py`, `fw/li_rag.py` and `fw/compare.py` in a new `fw/` folder next to `rag/`.",
-   "Ask each bot one question of your own with `uv run --project envs/langchain python -m fw.lc_rag \"...\"` and `uv run --project envs/llamaindex python -m fw.li_rag \"...\"`.",
-   "Run `uv run python -m fw.compare`. Write down the line counts and the ids that each bot cites.",
-   "Look at the World Cup question: the LlamaIndex bot answers it. Give it the same similarity cutoff of 0.5 that the other two use.",
-   "Make `answer()` in `li_rag.py` return your refusal sentence and no hits when nothing passes the cutoff. Run the compare again.",
-   "Turn on tracing in each: `set_debug(True)` for LangChain, and `set_global_handler(\"simple\")` for LlamaIndex. Compare the prompts that they send.",
-   "Optional, with an API key: run `LLM_PROVIDER=claude uv run python -m fw.compare`. Check that no code line had to change.",
-   "Commit, with both `envs/*/pyproject.toml` and `envs/*/uv.lock`: `git add -A && git commit -m \"w06d8\"`."
+   "Run `uv run python -m fw.compare`. Write down the ids of the LlamaIndex bot for the World Cup question.",
+   "In `fw/li_rag.py`, add a filter that removes each node with a score below 0.5. Give it to `as_query_engine`.",
+   "Change `answer()`: with no nodes left, return the refusal sentence and an empty list.",
+   "Run the compare again. Then ask each bot one question of your own.",
+   "Commit the code and the lock files: `git add -A && git commit -m \"w06d8\"`."
   ],
   "hints": [
-   "LlamaIndex calls a filter on retrieved nodes a node postprocessor. Look in `llama_index.core.postprocessor`.",
-   "When the filter removes every node, the query engine returns the text `Empty Response` and an empty `source_nodes` list."
+   "LlamaIndex calls this filter a node postprocessor. Look at `SimilarityPostprocessor` in `llama_index.core.postprocessor`.",
+   "When no node is left, the engine returns the text `Empty Response` and an empty `source_nodes` list."
   ],
-  "done_when": "All three bots refuse the World Cup question, and you can name one default from each framework that you overrode."
+  "done_when": "All three bots refuse the World Cup question with no ids, and the late fee answer still has its sources."
  },
  "explain_back": {
-  "prompt": "Tell a teammate in 3 or 4 sentences if our bill-pay FAQ bot must move to LangChain or LlamaIndex. Say what we gain, what gets hidden, and how we keep control.",
-  "answer": "Either framework cuts our glue code roughly in half, and it gives us ready loaders, vector stores and model swaps. But defaults hide choices that we made on purpose, like chunk size, top k and the prompt. The default prompt of LlamaIndex even tells the model not to reference its sources. If we adopt one, we pin versions in their own environment, set those choices ourselves, and trace every prompt. For a small, fixed two-step flow like ours, plain SDK code is also a fine answer."
+  "prompt": "Tell a teammate, in 3 or 4 sentences, if your FAQ bot must move to a framework. Say what you gain, what is hidden, and how you keep control.",
+  "answer": "A framework cuts our own code to about half, and it gives us ready loaders and stores. It does not improve the answers: our four bots had almost the same score. It also makes choices that we do not see, such as two sources for each question and a rule against citations. For our small flow, plain code is enough. If we use a framework, we fix the versions, set these choices and read the prompts."
  },
  "recap": [
-  "LangChain 1.x centers on create_agent and middleware. The old chains live in langchain-classic.",
-  "LlamaIndex turns Documents into Nodes, indexes them, and answers through a query engine.",
-  "Both rebuilt the bot in about half the lines, and both did less than yours.",
-  "Defaults hide choices: LlamaIndex used top k 2, chunks of 1,024 tokens and its own prompt.",
-  "Swap models in one place. Give each framework its own uv project in `envs/`, with pinned versions.",
-  "Use a framework for many integrations or a team standard. Use plain code for small, reviewed flows."
+  "A framework saves code. The model, the chunks and the prompt decide the quality.",
+  "LlamaIndex keeps 2 nodes by default, and its prompt forbids a reference to the docs.",
+  "Give each framework its own project with exact versions.",
+  "A new model has its own defaults. One of them used 120 seconds for one question.",
+  "Print one real prompt before you ship."
  ],
  "check": [
   {
-   "q": "The LlamaIndex bot of a teammate, over 40 short policy pages, often misses the second relevant page. Nothing in the code sets retrieval options. What do you check first?",
+   "q": "A LlamaIndex bot searches 40 long policy pages. It often misses the second page that it needs. The code sets no search options. What do you check first?",
    "options": [
     "The vector size of the embedding model",
-    "similarity_top_k, which defaults to 2",
-    "If LlamaParse is installed",
-    "The temperature of the LLM"
+    "How many nodes the query engine keeps",
+    "If the app uses the hosted parser of the company",
+    "The temperature of the language model"
    ],
    "answer": 1,
-   "why": "With a default top k of 2, a second relevant page often misses the cut."
+   "why": "The default is 2 nodes. Two nodes of the same page leave no place for the second page."
   },
   {
-   "q": "You run `uv add langchain-anthropic==1.7.6` in the course project, and uv says \"No solution found\". What is the safest fix?",
+   "q": "`uv add` says that a framework package needs an older SDK than your project. What is the safest fix?",
    "options": [
-    "Add `--frozen`, as the hint of uv suggests, so that it skips the check",
-    "Call Claude with raw HTTP, and drop LangChain from the plan",
-    "Lower the `anthropic` pin of the project to below 2",
-    "Give LangChain its own project in `envs/`, and keep the main pins"
+    "Use `--frozen`, so that uv does not check the versions",
+    "Lower the limit of the SDK in your main project",
+    "Copy the code of the package into your project",
+    "Give the framework its own project in `envs/`"
    ],
    "answer": 3,
-   "why": "The integration package needs an older SDK than `llm.py` does, so isolate it. A skipped check or a lower pin breaks the code that needs anthropic 2.x."
+   "why": "Your own code keeps its SDK, and the framework gets the version that it needs. The other ways hide the conflict or break your code."
   },
   {
-   "q": "Which project gains the most from a framework?",
+   "q": "You change the local model behind a framework bot. Now one question ends with a timeout. What do you look at first?",
    "options": [
-    "A prototype that must search PDFs, a wiki and tickets this week",
-    "A fixed two-step FAQ bot whose prompts compliance reviews line by line",
-    "A batch job that sends one prompt per row and needs exact retry control",
-    "An endpoint with strict latency limits and a single model call"
+    "If the new model thinks by default",
+    "If the index needs more nodes",
+    "If the splitter cuts at the headings",
+    "If the prompt has the refusal sentence"
    ],
    "answer": 0,
-   "why": "Many sources and a deadline: there, ready-made loaders and stores save the most work."
+   "why": "A model that thinks can use all the time before the first word of the answer. Turn it off, and ask again."
   }
  ],
  "deeper": {
-  "minutes": 12,
-  "body": "Interview angle: \"LangChain or LlamaIndex: which one do you use?\" The interviewer wants to know if you understand what a framework hides. A strong answer has four parts:\n\n- Say what you built by hand first, and what each stage does.\n- Name what the framework gives you: loaders, stores, model swaps, tracing and agent features.\n- Name what it costs: hidden prompts and defaults, pins of dependencies, and changes between versions.\n- Say how you decide, and how you keep control if you adopt it.\n\nHere is a sample answer, to put in your own words later: \"For a small, fixed RAG flow, I start with the SDK. The whole pipeline is about 125 lines, and every prompt is visible. When we need many sources or a team standard, I use LlamaIndex for ingestion and retrieval, or LangChain for agents. I pin versions, set chunking, top k and the prompt explicitly, and trace every call.\"\n\nExpect follow-ups like these:\n\n- How do LangChain, LangGraph and LangSmith relate? LangChain gives high-level parts and `create_agent`. LangGraph is the lower-level runtime under it. LangSmith traces and evaluates, and [it works without LangChain](https://docs.langchain.com/langsmith/observability-quickstart) through a `@traceable` decorator.\n- What is middleware? Hooks around the agent loop, like `before_model` and `wrap_tool_call`, plus prebuilt ones for PII redaction, summaries and human approval ([release notes](https://docs.langchain.com/oss/python/releases/langchain-v1)).\n- What is LlamaIndex best at? It gets documents in, and it retrieves them well. The company now centers on parsing with LlamaParse ([newsletter](https://www.llamaindex.ai/blog/llamaindex-newsletter-2026-02-24)).\n- Why do some teams drop frameworks? [Octomind](https://octomind.dev/blog/why-we-no-longer-use-langchain-for-building-our-ai-agents) said that the abstractions of LangChain made its code \"more difficult to understand and frustrating to maintain\". Add that this was in 2024, before 1.0.\n\nBe careful with numbers. The [Series B post](https://www.langchain.com/blog/series-b) claims 90 million monthly downloads, and use at 35 percent of the Fortune 500. Those are figures from the company itself, from October 2025, so say so if you quote them.\n\nOne trap: never claim that a framework improves answer quality. In this lesson, you saw the opposite risk. Quality comes from chunking, retrieval and the prompt, and you control those either way."
+  "minutes": 6,
+  "body": "An interviewer asks: \"LangChain or LlamaIndex: which one do you use?\" The question tests if you know what a framework hides.\n\nGive the answer in this order:\n\n1. Say what you built by hand, and what each stage does.\n2. Say what the framework gives you: loaders, stores, a change of model, agents.\n3. Say what it costs: hidden prompts, hidden defaults and version conflicts.\n4. Say how you decide, with a number from your own test.\n\nA short example: \"I built the same bot three times. The framework version had 70 lines, and my own had 129. The score was almost the same. So for a small flow I use plain code. For many sources, I use a framework, and I read its prompts.\"\n\nTwo more questions are common:\n\n- How do LangChain and LangGraph relate? [The overview](https://docs.langchain.com/oss/python/langchain/overview) says that the agents of LangChain are built on LangGraph. Use LangGraph directly when you need to control each step.\n- What is middleware? It is code around each call of the model or of a tool. You can use it to hide private data, or to ask a person for approval.\n\nDo not say that a framework gives better answers. In our test, the tuned LlamaIndex bot had 15 correct answers, and the default one had 17. With so few questions, this difference proves nothing. This is why you need a larger test set. The Evals section builds one.\n\nOne question is worth a look: \"My AutoPay payment got returned. Is AutoPay still on?\" The docs say that AutoPay is paused. All three bots with your prompt said yes. The fault is in the model or in the prompt, so a different framework does not repair it."
  },
  "sources": [
   {
    "title": "LangChain v1 release notes",
    "url": "https://docs.langchain.com/oss/python/releases/langchain-v1"
+  },
+  {
+   "title": "LangChain: retrieval",
+   "url": "https://docs.langchain.com/oss/python/langchain/retrieval"
   },
   {
    "title": "LlamaIndex: introduction to RAG",

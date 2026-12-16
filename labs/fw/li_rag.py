@@ -42,7 +42,8 @@ def make_llm(provider):
         return OpenAIResponses(model="gpt-6-luna")
     from llama_index.llms.ollama import Ollama
     return Ollama(model="qwen3.5:4b", base_url=OLLAMA_URL, temperature=0,
-                  request_timeout=120.0, context_window=8192)
+                  request_timeout=120.0, context_window=8192,
+                  thinking=False)   # qwen3.5 thinks by default: one question used the full 120 s
 
 
 Settings.llm = make_llm(PROVIDER)

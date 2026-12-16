@@ -21,6 +21,6 @@ Notes:
 
 - Paid calls are optional. Everything runs on local Ollama models (`qwen3.5:4b`, `nomic-embed-text`). `LLM_PROVIDER=claude` switches the chat model where a lesson offers it.
 - Text with `$` or `!` goes in single quotes in zsh, as in the `self_query.py` line above.
-- `fw/` code never runs in the main project: LangChain and LlamaIndex pin older Claude and OpenAI SDKs than `llm.py` uses, so each has its own uv project in `envs/`.
+- `fw/` code never runs in the main project. The tested LangChain and LlamaIndex packages need older Claude and OpenAI SDKs than `llm.py` uses, so each framework has its own uv project in `envs/`.
 - `rag/log.jsonl` (written by `rag/ask.py`) and `rag_sql/billpay_report.db` (written by `make_db.py`) are made when you run the lessons. All data is fake.
 - Commit at the end of each lesson: `git add -A && git commit -m "w06d6"`.
