@@ -97,6 +97,12 @@
      "src": "from memory.store import MemoryStore\n\ns = MemoryStore()\nfor t in [\"My landlord is Maria Ortiz.\", \"I pay rent through the app.\", \"Can I split the rent?\", \"Thanks.\", \"One more thing.\", \"Bye.\"]:\n    s.say(\"u-100\", t)\ns.fold(\"u-100\")\nprint(s.recall(\"u-100\"))\nprint(s.summary(\"u-100\"))\nprint(s.answer(\"u-100\", \"Who is my landlord?\"))\n"
     },
     "expect": "`{'landlord': 'Maria Ortiz'}`, then `My landlord is Maria Ortiz. I pay rent through the app.`, then `From your notes: landlord: Maria Ortiz.` The fold saved the fact without a tool call. The last list shows her name in all four places: the fact, the chat, the summary and the cached answer."
+   },
+   "fig": {
+    "id": "copies",
+    "title": "The chat is a source, and the summary and the cached answers are built from it",
+    "lead": "The four tables of `memory/store.py` that can hold one fact.",
+    "caption": "The tables come from the table of this part. Logs, the vector index, backups and the provider are not in the lab."
    }
   },
   {
