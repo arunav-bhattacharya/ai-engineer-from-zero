@@ -89,7 +89,13 @@
      "url": "https://jalammar.github.io/illustrated-transformer/",
      "kind": "read"
     }
-   ]
+   ],
+   "fig": {
+    "id": "soft",
+    "title": "HashMap.get returns one value, and attention returns a blend of all values",
+    "lead": "The same lookup in two versions.",
+    "caption": "The keys are four tokens of the sentence in `w02/toy_attention.py`. In attention, every key gets a weight between 0 and 1."
+   }
   },
   {
    "h": "The lookup, one step at a time",
@@ -115,6 +121,12 @@
      "Change the key of `was` to `[1.0, 0.0, 0.0]`, the same as `card`, and run the script again."
     ],
     "expect": "3.0 divided by 1.73 is 1.73, the score printed for `card`. After the change, `card` and `was` both score 1.73 and get 34.2% each. The update for `it` drops to `[0.41, 0.18]`, because half the top weight now goes to a value with no thing-ness."
+   },
+   "fig": {
+    "id": "weights",
+    "title": "\"it\" puts most of its weight on \"card\"",
+    "lead": "The weights after step 4, for the query of `it`.",
+    "caption": "The output of `w02/toy_attention.py`. The five weights add up to 100%."
    }
   },
   {
