@@ -4,6 +4,7 @@
 #   uv run --with faster-whisper==1.2.1 python w11/voice_loop.py --voice   a synthetic caller speaks (no sound is played)
 #   uv run --with faster-whisper==1.2.1 python w11/voice_loop.py --times   the time of each stage, 5 runs
 import json
+import re
 import statistics
 import sys
 import time
@@ -17,7 +18,8 @@ ASK_YES = "If so, say: yes, that is right."       # this long yes was heard best
 SYSTEM = ("You are a voice agent for bill payments. Your words are spoken, so answer in one or two short sentences with no "
           "symbols and no lists. Bills of this caller: "
           + "; ".join(f"bill {n} is {b['payee']}" for n, b in BILLS.items())
-          + ". To pay, call request_payment. For an amount due, call get_bill. The text comes from speech to text.")
+          + ". If the caller wants to pay, call request_payment at once, also when a value looks wrong. Do not ask for a "
+          "confirmation: code does that. For an amount due, call get_bill. The text comes from speech to text.")
 BILL = {"type": "string", "description": "Four digits, for example 1001"}
 TOOLS = [
     {"name": "get_bill", "description": "Get the payee and the amount due of one bill. Read only.",
@@ -57,15 +59,22 @@ class VoiceAgent:
         messages = list(self.history)
         for _ in range(3):                       # the agent loop, with a limit
             reply = self.model(messages)
-            call = next((b for b in reply.content if b.type == "tool_use"), None)
-            if call is None:
-                return ["".join(b.text for b in reply.content if b.type == "text")]
-            if call.name == "request_payment":
-                return self.request(heard, call.input)
-            found = BILLS.get(str(call.input.get("bill")))
-            result = {"payee": found["payee"], "due": say_amount(found["due"])} if found else {"error": "No such bill."}
-            messages += [{"role": "assistant", "content": reply.content},
-                         {"role": "user", "content": [{"type": "tool_result", "tool_use_id": call.id, "content": json.dumps(result)}]}]
+            calls = [b for b in reply.content if b.type == "tool_use"]
+            payment = next((c for c in calls if c.name == "request_payment"), None)
+            if payment:                          # the model can also ask for a read in the same reply
+                return self.request(heard, payment.input)
+            if not calls and re.search(r"\bpay\b", heard, re.I) and "?" not in heard and amount(heard) and bill(heard):
+                return self.request(heard, {})   # a clear command, but the model only talked about it
+            if not calls:
+                text = "".join(b.text for b in reply.content if b.type == "text")
+                known = {None, amount(heard), *(b["due"] for b in BILLS.values()), *(c for _, c in self.paid)}
+                return [text] if amount(text) in known else ["I do not know that amount. Which bill do you mean?"]
+            results = []
+            for c in calls:
+                found = BILLS.get(str(c.input.get("bill")))
+                out = {"payee": found["payee"], "due": say_amount(found["due"])} if found else {"error": "No such bill."}
+                results.append({"type": "tool_result", "tool_use_id": c.id, "content": json.dumps(out)})
+            messages += [{"role": "assistant", "content": reply.content}, {"role": "user", "content": results}]
         return ["I cannot answer that. I will connect you to a person."]
 
     def request(self, heard, args):

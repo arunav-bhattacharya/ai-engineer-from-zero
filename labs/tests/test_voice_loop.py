@@ -84,6 +84,24 @@ def test_an_unclear_reply_pays_nothing_and_gets_the_prompt_again():
     assert agent.paid == [("1002", 4175)]
 
 
+def test_a_request_is_found_behind_a_read_and_behind_plain_talk():
+    read = NS(type="tool_use", id="t0", name="get_bill", input={"bill": "1002"})
+    pay = NS(type="tool_use", id="t1", name="request_payment", input={"bill": "1002", "amount_usd": 41.75})
+    talk = NS(type="text", text="I started your payment.")           # a real reply of the small model, and it was false
+    for content in ([read, pay], [talk]):
+        agent = VoiceAgent(lambda messages, content=content: NS(content=content))
+        assert say(agent, "I want to pay $41.75 on bill 1002.").startswith("You want to pay forty-one")
+    agent = VoiceAgent(lambda messages: NS(content=[talk]))
+    say(agent, "Did I pay $41.75 on bill 1002?")
+    assert agent.pending is None
+
+
+def test_an_invented_amount_is_not_spoken():
+    for text, good in (("The amount due is $342.85.", False), ("Forty-one dollars and seventy-five cents is due.", True)):
+        agent = VoiceAgent(lambda messages, text=text: NS(content=[NS(type="text", text=text)]))
+        assert (say(agent, "How much is due on bill 1002?") == text) is good
+
+
 def test_a_value_that_only_the_model_has_is_not_used():
     agent = VoiceAgent(wants("1002", 20.00))
     assert "How much" in say(agent, "I want to pay on bill 1002")     # nobody said 20 dollars
