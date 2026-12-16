@@ -43,6 +43,25 @@ def _spans(s):
     return s
 
 
+TABLE_RULE = re.compile(r"\s*\|[ :|-]*-[ :|-]*\|\s*$")
+
+
+def cells(line):
+    """The cells of one table row. A | inside backticks does not split a cell."""
+    return [c.replace("\x01", "|").strip() for c in
+            re.sub(r"`[^`]*`", lambda m: m[0].replace("|", "\x01"), line.strip().strip("|")).split("|")]
+
+
+def table(lines):
+    """A Markdown table: a head row, a rule row, then the body. A column of numbers is set to the right, but not the first column."""
+    head, rows = cells(lines[0]), [cells(l) for l in lines[2:]]
+    num = [i > 0 and all(re.match(r"\W{0,3}\d", r[i]) for r in rows if i < len(r)) for i in range(len(head))]
+    row = lambda tag, r: "<tr>" + "".join(
+        f"<{tag}{' scope=col' if tag == 'th' else ''}{' class=num' if i < len(num) and num[i] else ''}>{inline(c)}</{tag}>" for i, c in enumerate(r)) + "</tr>"
+    return ('<div class="tbl" tabindex="0" role="region" aria-label="Table: ' + html.escape(plain(", ".join(c for c in head if c)).rstrip("."), quote=True)
+            + '"><table><thead>' + row("th", head) + "</thead><tbody>" + "".join(row("td", r) for r in rows) + "</tbody></table></div>")
+
+
 def md(text):
     blocks = re.split(r"\n\s*\n", (text or "").strip())
     out = []
@@ -50,7 +69,11 @@ def md(text):
         if not b.strip():
             continue
         lines = b.split("\n")
-        if all(re.match(r"\s*- ", l) for l in lines):
+        at = next((i for i in range(1, len(lines)) if TABLE_RULE.match(lines[i]) and lines[i - 1].strip().startswith("|")), 0)
+        if at:   # text can stand directly before or after the table
+            end = next((i for i in range(at, len(lines)) if not lines[i].strip().startswith("|")), len(lines))
+            out += [md("\n".join(lines[:at - 1])), table(lines[at - 1:end]), md("\n".join(lines[end:]))]
+        elif all(re.match(r"\s*- ", l) for l in lines):
             out.append("<ul>" + "".join("<li>" + inline(re.sub(r"^\s*- ", "", l)) + "</li>" for l in lines) + "</ul>")
         elif all(re.match(r"\s*\d+\. ", l) for l in lines):
             out.append("<ol>" + "".join("<li>" + inline(re.sub(r"^\s*\d+\. ", "", l)) + "</li>" for l in lines) + "</ol>")
@@ -66,6 +89,10 @@ def plain(s):
     s = s.replace("**", "").replace("`", "")
     parts = []
     for line in s.split("\n"):
+        if TABLE_RULE.match(line):
+            continue
+        if line.strip().startswith("|"):
+            line = ", ".join(c for c in (x.strip() for x in line.strip().strip("|").split("|")) if c)
         line = re.sub(r"^\s*(- |\d+\. )", "", line).strip()
         if line:
             parts.append(line if line[-1] in ".!?:" else line + ".")
