@@ -127,6 +127,12 @@
      "Test 100,000 random 16-digit numbers: `uv run python -c 'import random; from w10.pii import luhn_ok; n = 100_000; print(sum(luhn_ok(str(random.randrange(10**15, 10**16))) for _ in range(n)) / n)'`."
     ],
     "expect": "`True False True`, then a share close to `0.1`. About one random order number in ten passes Luhn. So regex plus Luhn masks about a tenth of the innocent numbers that the regex alone blocks."
+   },
+   "fig": {
+    "id": "luhn",
+    "title": "Every second digit from the right is doubled, and the sum must end in 0",
+    "lead": "The five steps on one number.",
+    "caption": "The number 79927398713 comes from the try box. `luhn_ok` returns True for it."
    }
   },
   {
