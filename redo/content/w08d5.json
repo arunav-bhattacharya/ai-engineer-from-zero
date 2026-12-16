@@ -187,6 +187,12 @@
      "src": "# w08/check_by_hand.py: feed check_plan some bad plans by hand, the way a confused planner might. No model.\nfrom plan_check import check_plan\n\nPAY = {\"account_id\": \"ACC-1001\", \"amount\": 120.0, \"pay_date\": \"2030-01-15\"}\nPLANS = {\n    \"good\": [{\"tool\": \"get_balance\", \"args\": {\"account_id\": \"ACC-1001\"}}],\n    \"made-up tool\": [{\"tool\": \"refund_everything\", \"args\": {}}],\n    \"missing arg\": [{\"tool\": \"propose_payment\", \"args\": {\"account_id\": \"ACC-1001\", \"amount\": 120.0}}],\n    \"wrong type\": [{\"tool\": \"propose_payment\", \"args\": {**PAY, \"amount\": \"120\"}}],\n    \"over limit\": [{\"tool\": \"propose_payment\", \"args\": {**PAY, \"amount\": 900}}],\n    \"repeat\": [{\"tool\": \"get_balance\", \"args\": {\"account_id\": \"ACC-1001\"}}] * 2,\n}\nfor name, steps in PLANS.items():\n    print(f\"{name:13} {check_plan(steps) or 'OK'}\")\n",
      "run": "uv run python w08/check_by_hand.py"
     }
+   },
+   "fig": {
+    "id": "replan",
+    "title": "A bad plan goes back to the planner before any tool runs",
+    "lead": "One plan, the check in code, and the run.",
+    "caption": "The stages come from `run()` and `check_plan()` in `plan_check.py`. After three plans, a person takes the task."
    }
   },
   {

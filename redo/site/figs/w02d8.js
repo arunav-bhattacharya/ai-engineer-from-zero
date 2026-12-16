@@ -34,5 +34,13 @@
     ], ['', ''], 'Three stages of post-training. Supervised fine-tuning learns from answers that people write. Preference tuning learns from pairs of answers, where people pick the better one. RL with verifiable rewards learns from a checker that says right or wrong, with no person in the loop.');
   }
 
-  window.LESSON_FIGS = { experts: experts, signal: signal };
+  /* mix · chart. Claim: half of the Llama 3 mix is general text. Reason: four shares of one whole (question 1). The shares come
+     from part 1. The accent is general knowledge. */
+  function mix(phone) {
+    var rws = [['general knowledge', 50], ['math and reasoning', 25], ['code', 17], ['multilingual text', 8]];
+    return K.rows(phone, 'THE PRE-TRAINING MIX OF LLAMA 3', rws.map(function (r) { return [r[0], 'about ' + r[1] + '%', r[1] / 100, r[1] === 50]; }),
+      'Four bars on one scale from 0 to 100%: the data mix of Llama 3. About 50% is general knowledge, 25% math and reasoning, 17% code and 8% multilingual text.');
+  }
+
+  window.LESSON_FIGS = { experts: experts, signal: signal, mix: mix };
 })();

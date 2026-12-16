@@ -35,5 +35,29 @@
       'One card number in a chat message, without and with a mask. Without a mask, the full number reaches the model provider, the app log, the traces, the eval set and the reply: five copies to clean. With a mask at the edge, where the text first enters your code, every later copy holds only CARD ending 1111.');
   }
 
-  window.LESSON_FIGS = { edge: edge, copies: copies };
+  /* luhn · anatomy. Claim: every second digit from the right is doubled, and the sum must end in 0. Reason: one number and its
+     digits, step by step (question 2). The number is the test number 79927398713 of the try box in part 3; luhn_ok() returns True
+     for it. Sum after the steps: 70. The accent is the sum. */
+  function luhn(phone) {
+    var s = K.size(phone), p = phone ? 28 : 36, w = phone ? 26 : 31, D = '79927398713'.split('').map(Number), n = D.length, x0 = s.C - ((n - 1) * p + w) / 2, kids = [];
+    function dbl(i) { return (n - 1 - i) % 2 === 1; }
+    var rows = [
+      ['the number', function (i) { return D[i]; }],
+      ['double every second digit', function (i) { return dbl(i) ? 2 * D[i] : D[i]; }],
+      ['over 9: subtract 9', function (i) { var v = dbl(i) ? 2 * D[i] : D[i]; return v > 9 ? v - 9 : v; }]
+    ];
+    rows.forEach(function (r, j) {
+      var y = 22 + j * 68;
+      kids.push(O.note(x0, y, (j + 1) + '. ' + r[0], { strong: j === 1 }));
+      for (var i = 0; i < n; i++) {
+        var v = r[1](i), m = j === 0 ? 'lilac' : dbl(i) ? 'peach' : 'lilac';
+        kids.push(K.cell(x0 + i * p + w / 2, y + 26, w, phone ? 26 : 30, m, String(v), { r: 4 }));
+      }
+    });
+    var sum = D.reduce(function (a, d, i) { var v = dbl(i) ? 2 * d : d; return a + (v > 9 ? v - 9 : v); }, 0);
+    kids.push(O.note(x0, 22 + 3 * 68, '4. add the digits'), O.tag(s.C, 22 + 3 * 68 + 26, 'sum ' + sum + ': ends in 0, passes', { tone: 'accent' }));
+    return { svg: O.svg(s.W, 22 + 3 * 68 + 46, 'The Luhn check on 79927398713. From the right, every second digit is doubled: 1, 8, 3, 2 and 9 become 2, 16, 6, 4 and 18. A doubled digit over 9 loses 9, so 16 becomes 7 and 18 becomes 9. The digits then add up to 70, a multiple of 10, so the number passes.', kids), legend: null };
+  }
+
+  window.LESSON_FIGS = { edge: edge, copies: copies, luhn: luhn };
 })();

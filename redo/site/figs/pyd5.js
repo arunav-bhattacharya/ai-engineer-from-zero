@@ -21,5 +21,25 @@
     return { svg: O.svg(s.W, ya + 30, 'Three status calls of about 1 second each. One by one, each call waits for the last, and the three take about 3 seconds. With asyncio.gather, the three waits run at the same time, and they take about 1 second.', kids), legend: null };
   }
 
-  window.LESSON_FIGS = { waits: waits };
+  /* branches · flow. Claim: else runs only when try raised nothing, and finally runs on both paths. Reason: one run of the code goes
+     through stages on one of two paths (question 5). The four branches and their rules come from part 1. The accent is else, the
+     branch that Kotlin does not have. */
+  function branches(phone) {
+    var s = K.size(phone), C = s.C, kids = [], bh = 50;
+    var B = { t: ['try:', 'the risky line', 'stone'], e: ['except:', 'ValueError only', 'peach'], l: ['else:', 'the follow-up', 'accent'], f: ['finally:', 'runs every time', 'mint'] };
+    var P = phone ? { t: [C, 37], e: [C - 80, 137], l: [C + 80, 137], f: [C, 237] } : { t: [C - 240, 92], e: [C, 37], l: [C, 147], f: [C + 240, 92] };
+    var bw = phone ? 148 : 160;
+    Object.keys(B).forEach(function (k) { kids.push(K.cell(P[k][0], P[k][1], bw, bh, B[k][2], B[k][0], { s: B[k][1], r: 7, code: false })); });
+    function edge(a, b, word, under) {
+      var A = P[a], Z = P[b], pts;
+      if (phone) pts = [[A[0] + (Z[0] - A[0]) * 0.2, A[1] + bh / 2 + 5], [Z[0] - (Z[0] - A[0]) * 0.2, Z[1] - bh / 2 - 8]];
+      else pts = [[A[0] + bw / 2 + 5, A[1] + (Z[1] - A[1]) * 0.25], [Z[0] - bw / 2 - 8, Z[1] - (Z[1] - A[1]) * 0.25]];
+      kids.push(O.link(pts, 'call', false));
+      if (word) { var m = O.mid(pts, 0.5); kids.push(phone ? O.note(m[0] + (Z[0] > A[0] ? 10 : -10), m[1] - 4, word, { anchor: Z[0] > A[0] ? 'start' : 'end', strong: b === 'l' }) : O.note(m[0] - 10, m[1] + (under ? 18 : -10), word, { anchor: 'end', strong: b === 'l' })); }
+    }
+    edge('t', 'e', 'an error', false); edge('t', 'l', 'no error', true); edge('e', 'f'); edge('l', 'f');
+    return { svg: O.svg(s.W, phone ? 274 : 184, 'The two paths through try, except, else and finally. The try block holds the risky line. If it raises a ValueError, except handles it. If it raises nothing, else runs the follow-up work. On both paths, finally runs at the end.', kids), legend: null };
+  }
+
+  window.LESSON_FIGS = { waits: waits, branches: branches };
 })();
