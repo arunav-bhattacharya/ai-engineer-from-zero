@@ -132,6 +132,12 @@
      "title": "SendMessage, GetTask, and a 0.3 call",
      "src": "curl -s localhost:8001/ -H 'A2A-Version: 1.0' -H 'Content-Type: application/json' -d '{\"jsonrpc\": \"2.0\", \"id\": \"1\",\n  \"method\": \"SendMessage\", \"params\": {\"message\": {\"messageId\": \"m-1\", \"role\": \"ROLE_USER\",\n  \"parts\": [{\"text\": \"Paid 4 days late. Fee?\"}]}}}'\n\ncurl -s localhost:8001/ -H 'A2A-Version: 1.0' -H 'Content-Type: application/json' -d '{\"jsonrpc\": \"2.0\", \"id\": \"2\",\n  \"method\": \"GetTask\", \"params\": {\"id\": \"PASTE-THE-TASK-ID\"}}'\n\ncurl -s localhost:8001/ -H 'Content-Type: application/json' -d '{\"jsonrpc\": \"2.0\", \"id\": \"3\",\n  \"method\": \"message/send\", \"params\": {\"message\": {\"messageId\": \"m-3\", \"role\": \"user\", \"kind\": \"message\",\n  \"parts\": [{\"kind\": \"text\", \"text\": \"Paid 4 days late. Fee?\"}]}}}'\n"
     }
+   },
+   "fig": {
+    "id": "states",
+    "title": "A task can wait for you, or stop in one of four end states",
+    "lead": "The states of one A2A task.",
+    "caption": "The states of A2A 1.0. On the wire, each state has the prefix `TASK_STATE_`."
    }
   },
   {
