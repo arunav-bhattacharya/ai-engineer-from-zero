@@ -42,5 +42,26 @@
     return { svg: O.svg(s.W, 34 + 2 * 66 + 46, 'The comprehension in reading order. 1: for b in bills, the loop. 2: if b["status"] == "due", the filter. 3: b["id"], what each item becomes. It is the same as bills.filter { it.status == "due" }.map { it.id } in Kotlin.', kids), legend: null };
   }
 
-  window.LESSON_FIGS = { slice: slice, middle: middle };
+  /* sorts · compare. Claim: sorted() returns a new list, and sort() changes the list and returns None. Reason: the same list sorted
+     in two ways (question 3). The amounts are the REPL session of part 5: [91.1, 41.75, 84.2]. The accent is None. */
+  function sorts(phone) {
+    function side(inPlace) {
+      return function (cx, top, w, kids) {
+        var y = top + 8, nums = ['91.1', '41.75', '84.2'], srt = ['41.75', '84.2', '91.1'];
+        function row(label, items, m, yy, strong) {
+          kids.push(K.mid(cx, yy, label, { strong: !!strong }));
+          return K.strip(cx, yy + 10, items.map(function (t) { return { t: t, w: 62, m: m }; }), { gap: 4 }).kids;
+        }
+        kids.push.apply(kids, row('amounts before', nums, 'lilac', y + 6));
+        kids.push.apply(kids, row('amounts after', inPlace ? srt : nums, inPlace ? 'mint' : 'lilac', y + 66));
+        kids.push(K.mid(cx, y + 126, 'returns'));
+        if (inPlace) kids.push(K.cell(cx, y + 150, 90, 28, 'accent', 'None', { r: 4, strong: true, code: true }));
+        else kids.push.apply(kids, K.strip(cx, y + 136, srt.map(function (t) { return { t: t, w: 62, m: 'mint' }; }), { gap: 4 }).kids);
+      };
+    }
+    return K.panels(phone, [{ cap: 'NEW LIST: SORTED()', h: 172, draw: side(false) }, { cap: 'IN PLACE: SORT()', h: 172, draw: side(true) }],
+      'The list [91.1, 41.75, 84.2], sorted in two ways. sorted(amounts) leaves amounts as it was, and returns a new sorted list: [41.75, 84.2, 91.1]. amounts.sort() sorts amounts in place, and returns None. So bills = bills.sort() keeps only None.');
+  }
+
+  window.LESSON_FIGS = { slice: slice, middle: middle, sorts: sorts };
 })();
