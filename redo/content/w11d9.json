@@ -214,6 +214,12 @@
      "src": "# w11/show_dupes.py\n# Read pairs near the near-duplicate threshold, so you can pick it by eye instead of by guess.\n# Run ft_data/make_logs.py first.   uv run python w11/show_dupes.py   or   LOW=0.7 HIGH=0.9 ...\nimport json\nimport os\nfrom pathlib import Path\n\nfrom ft_data.near_dupes import candidate_pairs, minhash, similarity\nfrom ft_data.scrub import scrub\n\nLOW, HIGH = float(os.getenv(\"LOW\", \"0.6\")), float(os.getenv(\"HIGH\", \"0.7\"))   # just under NEAR\nRAW = Path(__file__).resolve().parent.parent / \"ft_data\" / \"raw_logs.jsonl\"\n\nrows = [json.loads(line) for line in RAW.open()][:400]                 # a slice keeps it quick\ntexts = [scrub(r[\"message\"], r[\"customer_name\"]) for r in rows]\nsigs = [minhash(t) for t in texts]\npairs = sorted(((similarity(sigs[a], sigs[b]), a, b) for a, b in candidate_pairs(sigs)), reverse=True)\nshown, seen = [], set()\nfor s, a, b in pairs:\n    key = frozenset((texts[a], texts[b]))\n    if LOW <= s < HIGH and len(key) == 2 and key not in seen:\n        seen.add(key)\n        shown.append((s, a, b))\nfor s, a, b in shown[:4]:\n    print(f\"{s:.2f}  {texts[a][:72]!r}\\n      {texts[b][:72]!r}\")\nprint(f\"{sum(s >= 0.7 for s, _, _ in pairs)} pairs at 0.7 or above in the first {len(rows)} tickets\")\n",
      "run": "uv run python w11/show_dupes.py"
     }
+   },
+   "fig": {
+    "id": "runs",
+    "title": "One more word adds one run, so the two texts share 4 of 5 runs",
+    "lead": "Runs of 3 words that overlap.",
+    "caption": "The words come from the example of this part. 4 of 5 runs is an overlap of 80%."
    }
   }
  ],
