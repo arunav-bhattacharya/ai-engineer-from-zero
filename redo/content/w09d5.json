@@ -2,44 +2,48 @@
  "id": "w09d5",
  "title": "Durable agents with Temporal",
  "minutes": 45,
- "goal": "By the end, you can run the loop of your three-tool agent as a Temporal workflow. Model calls and tool calls run as activities, with one retry layer, and a person approves through an Update.",
+ "goal": "You can run the bill-pay agent as a Temporal workflow on a local model. You can kill its worker while a payment waits, start a new one, and show that no model call and no payment runs twice.",
  "guess": {
-  "q": "Your agent runs as a Temporal workflow. The worker crashes after the model picks a tool, and before the tool runs. On restart, what happens to that model call?",
+  "q": "Your agent runs as a Temporal workflow and waits for a yes. You kill the worker and start a new one. What happens to the model calls that finished before the kill?",
   "options": [
-   "It runs again, and on the second try the model can pick another tool to call",
-   "Temporal replays the recorded reply, so the model is not asked again",
-   "The whole run starts over from the first message",
-   "Temporal asks a person to resume it from the last saved step"
+   "They run again, and on the second try the model can pick another tool to call",
+   "Temporal gives back the recorded replies, so the model is not asked again",
+   "The whole run starts again from the first message that the user sent",
+   "The run fails at once, and a person must start a new run by hand from the app"
   ],
   "answer": 1,
-  "why": "Temporal writes each activity result to the history of the run. Replay reads it back, so the agent continues with the same decision."
+  "why": "Temporal writes each activity result to the history of the run. In 28 crash tries on our test Mac, the new worker asked the model 0 times before the decision."
  },
  "terms": [
   {
    "term": "Durable execution",
-   "plain": "A way to run code that saves its progress step by step, so it continues after a crash and does not start over."
+   "plain": "A way to run code that records its progress step by step, so it continues after a crash and does not start again."
   },
   {
    "term": "Workflow",
-   "plain": "Temporal code that decides what happens next. It must make the same decisions every time, and Temporal records each step."
+   "plain": "Temporal code that decides what happens next. It must make the same decisions each time, because Temporal runs it again on replay."
   },
   {
    "term": "Activity",
-   "plain": "A normal function that talks to the outside world, such as a model call or a database write. Temporal retries it when it fails."
+   "plain": "A normal function that talks to the outside world, such as a model call or a database write. Temporal records its result and retries it when it fails."
   },
   {
    "term": "Replay",
-   "plain": "Temporal runs the workflow code again against the saved history, to rebuild the state of a run after a restart."
+   "plain": "A new worker runs the workflow code again against the saved history, and each activity gets its recorded result back."
   },
   {
    "term": "Update",
-   "plain": "A message to a running workflow. Temporal checks it, records it and sends back an answer."
+   "plain": "A message to a running workflow. A validator can reject it first; if not, Temporal records it and sends back an answer."
+  },
+  {
+   "term": "Worker",
+   "plain": "Your own process that runs the workflow code and the activities, and reports each step to the Temporal server."
   }
  ],
  "sections": [
   {
    "h": "Why agents need durability",
-   "body": "Picture the three-tool agent (w08d7) in the middle of a run. The model found the bill, and the agent waits for the user to approve the payment. Then a deploy restarts the process. The loop, the messages and the pending payment are gone.\n\nA fresh start is worse than it sounds. The model can choose a different path the second time, and a write can happen twice. In w09d4, the pending approval sat in a SQLite table, and that table survives a restart. The loop itself does not.\n\nIn this lesson, we run its loop on Temporal. We split the code into a workflow that decides and activities that act. Then we keep one retry layer, send the approval as an Update, and kill the worker on purpose.\n\nTemporal is an open-source engine for durable execution: code that saves its progress step by step, so it continues after a crash. It has two parts:\n\n- The Temporal server keeps an event history for each run. The history lists every step of the run and every result that it got.\n- Workers are your own processes. They run your code and report each step to the server.\n\nIf you know Temporal from payments work, this lesson points it at the agent loop. An agent run is a long and fragile process:\n\n- It makes several model calls, and any of them can be slow or fail with an overload.\n- It calls tools that change real data.\n- It can wait a day for a person to approve a payment.\n\nThe blog of Temporal puts the goal well. An agent can be \"Deterministic in execution\" and still \"NOT predetermined\" ([Temporal blog](https://temporal.io/blog/of-course-you-can-build-dynamic-ai-agents-with-temporal)). The model still picks each next step at run time. Temporal records each pick, so after a crash the run continues with the same choices.\n\nTeams that build agents on Temporal name three gains ([talk write-up](https://www.zenml.io/llmops-database/building-reliable-production-ai-agents-with-durable-execution-infrastructure), vendor material with no numbers):\n\n- A pause for a person costs no compute, because the server holds the timer and no process waits.\n- After a bug fix, a failed run resumes from the step where it stopped.\n- New code ships while old runs are still in flight, through versioned workers.\n\nSo a run can outlive a crash. Next, we see which code Temporal runs again, and which code it must never run twice.",
+   "body": "Start a Temporal server, run the agent once, and kill its worker while a payment waits. Then look at what stays.\n\nThe bill-pay agent of Build: 3-tool agent runs its loop in one Python process. The model finds the bill, and the loop waits for the yes of the user. A deploy stops the process, and the messages and the waiting payment go with it. In Human approval steps the request sat in a SQLite table, and the table survives. The loop does not, so nothing continues the run.\n\nTemporal is an open-source engine for durable execution: code that records its progress step by step, so it continues after a crash. It has two parts:\n- The Temporal server keeps an event history for each run, with each step and each result.\n- Workers are your own processes. They run your code and report each step to the server.\n\nThe figure shows the same request in both versions. We killed the process while the payment waited. The plain loop lost the run. On Temporal, the run still showed Running with no worker, and its 3 model replies stayed in the history.\n\nThe labs project has `temporalio` 1.38.0, and Homebrew gave the Temporal CLI 1.10.0 (Server 1.32.2). The model is `qwen3.5:4b` on Ollama, through `llm.py`, so a run is free and needs no key. Claude is your choice: set `LLM_PROVIDER=claude` and your own key in the shell of the worker. We did not run that path for this lesson.\n\nThe model still picks each next step at run time. The [Temporal blog](https://temporal.io/blog/of-course-you-can-build-dynamic-ai-agents-with-temporal) calls such an agent \"Deterministic in execution\": with the same context and the same model replies, it takes the same path. Temporal records each reply, so a run after a crash continues with the same choices.\n\nNext action: start the server with the box below, and open the Web UI.",
    "refs": [
     {
      "title": "Of course you can build dynamic AI agents with Temporal (Temporal blog)",
@@ -47,57 +51,64 @@
      "kind": "read"
     },
     {
-     "title": "From stateless nightmares to durable agents (Samuel Colvin, AI Engineer)",
-     "url": "https://www.ai.engineer/talks/flf_IKnFYnE-from-stateless-nightmares-durable-agents",
-     "kind": "watch"
-    },
-    {
-     "title": "Reliable production agents with durable execution (ZenML LLMOps database)",
-     "url": "https://www.zenml.io/llmops-database/building-reliable-production-ai-agents-with-durable-execution-infrastructure",
-     "kind": "read"
+     "title": "temporalio (PyPI)",
+     "url": "https://pypi.org/project/temporalio/",
+     "kind": "docs"
     }
    ],
    "try": {
     "title": "Start Temporal on your Mac",
     "minutes": 4,
     "steps": [
-     "In the repo, run `uv add \"temporalio>=1.34\"`.",
-     "In a new terminal tab, run `temporal server start-dev --db-filename temporal.db`. Leave it open.",
-     "Open `http://localhost:8233`. Then run `temporal workflow list` in another tab."
+     "In the labs folder, open a new terminal tab, and run `temporal server start-dev --db-filename temporal.db`. Leave it open.",
+     "Open `http://localhost:8233` in your browser.",
+     "In another tab, run `temporal workflow list`."
     ],
-    "expect": "The server prints its addresses: the service on `localhost:7233` and the UI on `http://localhost:8233`. The Workflows page of the UI is empty, and `temporal workflow list` prints no runs. No container runs here. The server is one program from Homebrew."
+    "expect": "The server prints `Temporal Server: localhost:7233` and `Temporal UI: http://localhost:8233`. The Workflows page is empty, and `temporal workflow list` prints no runs. No container runs here: the server is one program. The file `temporal.db` keeps your runs when the server restarts."
+   },
+   "fig": {
+    "id": "restart",
+    "title": "A kill ends the plain loop, and the Temporal run waits on the server",
+    "lead": "One payment request, two versions of the agent, one kill.",
+    "caption": "Source: `w09/crash_check.py` on our test Mac. In 28 of 28 tries that reached the stop, the run showed Running with no worker."
    }
   },
   {
    "h": "The workflow decides, activities act",
-   "body": "Picture a replay before you read the code. After a crash, a new worker picks up the run. It runs the workflow code again from the top, against the saved history. That works only if the code makes the same decisions every time.\n\nSo the code splits in two, and this is the one rule that matters.\n\n**Workflow code decides. Everything that touches the outside world goes in an activity.**\n\nDeterministic means that, with the same history, the code makes the same decisions every time. So workflow code may not read the clock, pick random numbers or call the network. For an agent, the split looks like this ([Temporal blog](https://temporal.io/blog/of-course-you-can-build-dynamic-ai-agents-with-temporal)):\n\n- The model call is an activity, `call_llm`.\n- Each tool call is an activity, `run_tool`. It calls the bill-pay tools unchanged.\n- The loop, the step cap and the approval wait live in the workflow, `BillPayAgent`.\n\nNow a small example. The history holds two results: `call_llm` returned \"call billpay_find_bills\", and `run_tool` returned two bills. On replay, the code calls `call_llm`, and Temporal hands back the recorded reply at once. It does not ask the model again. The code picks the same tool, `run_tool` returns the same two bills from history, and the run is back where it was.\n\nNow break it on purpose. Suppose the code reads the clock and takes a different branch on replay. Its steps no longer match the history, and Temporal stops the run with a non-determinism error. That is why `workflow.py` uses `workflow.uuid4()` and never plain `uuid.uuid4()`.\n\nThe same rule explains why the activities return plain dicts. Temporal stores every result in history, so `call_llm` turns the response objects of the SDK into JSON data. Watch the size too. The message list grows each step, and each `call_llm` input carries all of it. For long runs, use continue-as-new. It starts a fresh run that carries forward only the state that you need.\n\nThe split is clear now. Next, we decide who retries a failed model call, because two layers want the job.",
+   "body": "Put each call to the outside world in an activity, and keep the decisions in the workflow. The rest of the lesson follows from this rule.\n\n**Workflow code decides. Everything that touches the outside world goes in an activity.**\n\nAfter a crash, a new worker runs the workflow code again from the top, against the saved history. That is replay. It works only when the code makes the same decisions each time. For the agent, the split is:\n- `call_llm` is an activity. It asks the model for the next step.\n- `run_tool` is an activity. It calls the bill-pay tools of Build: 3-tool agent, with no change.\n- The loop, the cap of 8 model calls and the wait for a yes stay in the workflow, `BillPayAgent`.\n\nThe figure shows the history of one normal run on our test Mac: 42 events. The model replies and the tool results are in it as plain JSON. On replay, `execute_activity` finds the recorded result and returns it at once, with no model call.\n\nThe Python SDK guards the rule with a sandbox. We put a plain `uuid.uuid4()` in `ask_human`, and the worker refused it: \"Cannot access uuid.uuid4.__call__ from inside a workflow\". So `workflow.py` uses `workflow.uuid4()` and `workflow.now()`. Both give the same value on replay.\n\nThen we broke the rule on purpose. While a run waited, we added a new first activity to the code and started a new worker. It stopped with `[TMPRL1100] Nondeterminism error`, because the history held `call_llm` where the code asked for `run_tool`. The run stayed open. We put the old code back, and the run continued with the same request id.\n\nThe activities return plain dicts, because Temporal stores each result. The message list grows with each step, and each `call_llm` input carries all of it. For a long run, continue-as-new starts a fresh run with only the state that you pass on.\n\nNext action: run one agent and read its history with the box below.",
    "refs": [
-    {
-     "title": "Of course you can build dynamic AI agents with Temporal (Temporal blog)",
-     "url": "https://temporal.io/blog/of-course-you-can-build-dynamic-ai-agents-with-temporal",
-     "kind": "read"
-    },
     {
      "title": "Agentic loop with Claude tool calls (Temporal AI cookbook)",
      "url": "https://docs.temporal.io/ai-cookbook/agentic-loop-tool-call-claude-python",
      "kind": "docs"
+    },
+    {
+     "title": "Of course you can build dynamic AI agents with Temporal (Temporal blog)",
+     "url": "https://temporal.io/blog/of-course-you-can-build-dynamic-ai-agents-with-temporal",
+     "kind": "read"
     }
    ],
    "try": {
     "title": "Run one agent and read its history",
     "minutes": 6,
     "steps": [
-     "Reset the fake data with `uv run python w08/billpay_db.py`. Save the four files of this lesson in `w09/`.",
+     "Run `uv run python w08/billpay_db.py` to reset the fake bills.",
      "In a second tab, run `uv run python w09/worker.py`.",
-     "In a third tab, run `uv run python w09/start.py`, and answer `y`.",
+     "In a third tab, run `uv run python w09/start.py`, and type `y` at the stop.",
      "Run `temporal workflow show --workflow-id <id>`, with the id that `start.py` printed."
     ],
-    "expect": "`start.py` prints `started billpay-agent-...`, the pending payment, `workflow says: approved` and a result such as `Scheduled PAY-... for BILL-1001`. The worker logs `call_llm` three times and `run_tool` twice. The history has an activity for every model call and every tool call. A run makes about three Sonnet calls: a few cents at most at example prices."
+    "expect": "`start.py` prints `started billpay-agent-...`, then `approval needed: billpay_schedule_payment {'amount_usd': 84.2, 'bill_id': 'BILL-1001', ...}`, `workflow says: approved` and a result with a payment id. The worker logs `call_llm` 3 times and `run_tool` 2 times. The history has 42 events. On our test Mac a run took about 5 seconds. If the model asks a question and makes no payment, run `start.py` again."
+   },
+   "fig": {
+    "id": "history",
+    "title": "The history of one run holds each model reply and each tool result",
+    "lead": "The 42 events of one normal run, in groups.",
+    "caption": "Source: `temporal workflow show` for one run of `w09/start.py` on our test Mac, with a yes at the stop."
    }
   },
   {
    "h": "One retry layer, and the right errors",
-   "body": "Picture one bad minute at the model provider, with overload errors. The Anthropic SDK retries on its own, and Temporal retries the activity too. The two layers multiply. As an example, if the SDK makes 3 attempts and Temporal makes 10, one bad minute becomes 30 calls. Each layer also waits longer between its own tries, and neither layer knows about the other.\n\nThis trap catches most people who wrap an LLM SDK in an activity. [The Claude loop recipe of Temporal](https://docs.temporal.io/ai-cookbook/agentic-loop-tool-call-claude-python) fixes it with two rules:\n\n- Create the client with `max_retries=0`, because \"retries belong to Temporal\".\n- Turn 400, 401, 403, 404 and 422 into `ApplicationError(non_retryable=True)`. These codes mean that the request itself is wrong, such as a bad key or a bad argument. A retry cannot fix them.\n\nLet 429 (rate limited) and the 5xx errors (a failure on the side of the provider) go up to Temporal. Overloads are in this group. Temporal retries them with backoff, a wait that grows after each try.\n\n**Keep one retry layer, and give it to Temporal.**\n\nThen set the timeouts on purpose. The default retry policy of an activity starts at 1 second, doubles each time up to 100 seconds, and never stops ([retry policies](https://docs.temporal.io/encyclopedia/retry-policies)). In `workflow.py`:\n\n- `start_to_close_timeout` limits one attempt, here 60 seconds.\n- `schedule_to_close_timeout` limits all attempts together, here 10 minutes. So an outage cannot hold a run forever.\n\nRetries mean that an activity can run more than once. So it must be idempotent: two runs have the same effect as one. `billpay_schedule_payment` already is, thanks to its key from w08d7. A key built from the workflow id and the request id of the approval also works.\n\nRetries now live in one place. Next, the person: how does a yes reach a run that waits inside Temporal?",
+   "body": "Turn off the retries of the model client, and let Temporal retry. Two retry layers multiply.\n\nThe Anthropic SDK retries 2 times by default (version 2.3.0). Temporal retries each activity too. With both layers on, each Temporal try can make 3 HTTP calls, and neither layer knows about the other. The [Claude loop recipe of Temporal](https://docs.temporal.io/ai-cookbook/agentic-loop-tool-call-claude-python) sets `max_retries=0` on the client, \"so that Temporal can handle retries\". `activities.py` does the same.\n\n**Keep one retry layer, and give it to Temporal.**\n\nThen sort the errors in `call_llm`:\n- A wrong request does not fix itself. 400, 401, 403, 404 and 422 become `ApplicationError(non_retryable=True)`, the five error classes of the recipe.\n- 429 and the 5xx errors go up to Temporal, which retries them.\n- No connection, for example a stopped model server, becomes a short `ApplicationError` that Temporal retries.\n\nWe tested both groups. With a model name that does not exist, Ollama answered 404, and the workflow failed in 2.3 seconds with `model call rejected (404)`.\n\nWith the model address on a closed port, Temporal retried. The figure shows the waits between the tries. `LLM_RETRY` starts at 2 seconds and stops the growth at 30. We started a normal worker at 70 seconds. Try 7 reached the model, and the same run asked for approval.\n\nThe default retry policy of an activity starts at 1 second and doubles each time. It stops the growth at 100 times the first wait, and it has no limit on tries ([retry policies](https://docs.temporal.io/encyclopedia/retry-policies)). So set two timeouts:\n- `start_to_close_timeout` limits one try: 60 seconds for a model call.\n- `schedule_to_close_timeout` limits all tries together: 10 minutes.\n\nA retry runs an activity again, so each activity that writes must be idempotent: two runs have the same effect as one. The payment tool of Build: 3-tool agent is, because of its key.\n\nNext action: stop the model on purpose with the box below.",
    "refs": [
     {
      "title": "Agentic loop with Claude tool calls (Temporal AI cookbook)",
@@ -112,19 +123,24 @@
    ],
    "try": {
     "title": "Watch Temporal own the retries",
-    "minutes": 6,
+    "minutes": 5,
     "steps": [
-     "Stop the worker. Start it with a model address where nothing listens: `ANTHROPIC_BASE_URL=http://127.0.0.1:9 uv run python w09/worker.py`.",
-     "Run `uv run python w09/start.py`, and watch the log of the worker.",
-     "In the UI, open the run, and look at its pending activity.",
-     "Stop the worker. Start it again with `uv run python w09/worker.py`."
+     "Stop the worker. Start it with a closed model port: `OLLAMA_URL=http://127.0.0.1:9 uv run python w09/worker.py`.",
+     "Run `uv run python w09/start.py`, and watch the log of the worker for 1 minute.",
+     "Stop the worker, and start it again with `uv run python w09/worker.py`."
     ],
-    "expect": "The worker logs `call_llm: asking the model (attempt 1)`, then attempts 2, 3 and 4, with gaps of 2, 4 and 8 seconds, up to 30. The UI shows the attempt count and the connection error. After the normal restart, the same run carries on and asks for approval. You fixed the problem under a live workflow."
+    "expect": "The worker logs `call_llm: asking the model (attempt 1)`, then attempts 2 to 6, 2, 4, 8, 16 and 30 seconds apart. In the Web UI the run shows a pending activity with `cannot reach the model server`. After the normal restart, the next try reaches the model within 30 seconds, and `start.py` asks for approval. You fixed the problem under a live run."
+   },
+   "fig": {
+    "id": "retries",
+    "title": "Temporal doubles the wait after each failed try, up to the cap of 30 seconds",
+    "lead": "The model server is down. The wait before each try of `call_llm`.",
+    "caption": "Source: the worker log on our test Mac, with `OLLAMA_URL=http://127.0.0.1:9` and `LLM_RETRY` of `workflow.py`."
    }
   },
   {
    "h": "Approval as an Update",
-   "body": "Picture the user at lunch when the payment request arrives. The run must wait, maybe for a day, and the app must show what waits. Then the yes must reach the run, and the app must learn at once if the run refused it.\n\nIn w09d4, pause, decide and resume were three steps. In `workflow.py`, they become three Temporal features:\n\n- `ask_human` stores the pending payment and calls `workflow.wait_condition(..., timeout=24 hours)`. The wait \"consumes no compute\" ([approval recipe](https://docs.temporal.io/ai-cookbook/human-in-the-loop-python)), even for a day. In Python, a timeout raises `asyncio.TimeoutError`, and the code turns it into \"declined\".\n- `pending_payment` is a Query: a read-only question to a running workflow. The app uses it to read what waits.\n- `decide` is an Update: a message to a running workflow that Temporal checks, records and answers. `start.py` sends it with `execute_update` and gets the reply back. The Web UI of Temporal and `temporal workflow update execute` can send the same Update.\n\nWhy an Update, and why not a Signal? A Signal is fire and forget, and it returns nothing. An Update returns a value. Its validator can also reject a request \"before anything is written to history\" ([message passing docs](https://docs.temporal.io/develop/python/message-passing)).\n\nHere the validator rejects two things:\n\n- An unknown or old `request_id`.\n- Any approver other than the account holder.\n\nThe handler then clears `pending`, so a second click is refused too. Before the workflow returns, it waits for `workflow.all_handlers_finished`. So an Update that still runs is not cut off.\n\nThe yes now arrives as a checked message. Next, we kill the worker during the wait, and we see what survives.",
+   "body": "Send the yes as an Update with a validator. The person gets an answer back, and a wrong request never reaches the history.\n\nIn Human approval steps, pause, decide and resume were three steps. In `workflow.py` they are three Temporal features:\n- `ask_human` stores the pending payment and calls `workflow.wait_condition(..., timeout=...)`. The default wait is 24 hours. A timeout raises `TimeoutError`, and the code treats it as a no.\n- `pending_payment` is a Query: a read-only question to a running workflow. The app reads what waits.\n- `decide` is an Update: a message that Temporal checks, records and answers. `start.py` sends it with `execute_update`.\n\nWhy not a Signal? The [message passing docs](https://docs.temporal.io/develop/python/message-passing) say that a Signal handler returns no value. The server answers the sender before the workflow reads the Signal. An Update returns the answer of the workflow. Its validator can \"reject an Update before it is written to History\". The [human-in-the-loop recipe](https://docs.temporal.io/ai-cookbook/human-in-the-loop-python) uses a Signal, so its approver gets no answer.\n\nThe validator of `decide` rejects two things: an unknown or old `request_id`, and an approver other than the account holder. We sent both from the CLI, and the figure shows the turns. Each rejection came back at once, and the history still ended at event 23, `TimerStarted`. The right Update returned `approved`. A second click with the same id got `no pending payment with that request_id`, because the handler clears `pending`.\n\nSilence means no. With `--wait 30` and no answer, the run ended about 31 seconds after the stop, with no payment. The model got the text \"Not executed: the user did not answer in time.\"\n\nBefore the workflow returns, it waits for `workflow.all_handlers_finished`. So an Update that still runs is not cut off.\n\nNext action: send a wrong Update and a right one with the box below.",
    "refs": [
     {
      "title": "Workflow message passing in Python (Temporal docs)",
@@ -138,20 +154,26 @@
     }
    ],
    "try": {
-    "title": "Approve a step in the Temporal UI",
-    "minutes": 6,
+    "title": "Approve from the terminal",
+    "minutes": 5,
     "steps": [
-     "Run `uv run python w09/start.py --ui \"Pay my water bill in full on its due date\"`. It prints the pending payment and a line of JSON.",
-     "Open the run at `http://localhost:8233`. In its Queries tab, run `pending_payment`.",
-     "In Workflow Actions, send an Update named `decide`. Paste the JSON with one letter of `request_id` changed.",
-     "Send the Update again, with the JSON exactly as printed."
+     "Run `uv run python w09/start.py --ui`. It prints the pending payment and a line of JSON.",
+     "Read the wait: `temporal workflow query --workflow-id <id> --name pending_payment`.",
+     "Send `temporal workflow update execute --workflow-id <id> --name decide --input '<json>'` with one letter of `request_id` changed.",
+     "Send the same command with the JSON exactly as printed."
     ],
-    "expect": "The query shows the payment that waits. The changed id gets `no pending payment with that request_id`, and no Update appears in the history, because the validator runs first. The right one returns `approved`, the run schedules BILL-1002, and `start.py` prints the result. `temporal workflow update execute --workflow-id <id> --name decide --input '<json>'` does the same from the terminal."
+    "expect": "The query prints the payment that waits. The changed id gets `unable to update workflow: no pending payment with that request_id`, and `temporal workflow show` lists no Update event. The right one prints `Result approved`, and `start.py` prints the result. The run page of the Web UI shows the same history."
+   },
+   "fig": {
+    "id": "update",
+    "title": "The validator refuses an old request id before the history records it",
+    "lead": "`start.py` and the workflow, in turns.",
+    "caption": "Source: `temporal workflow update execute` against one waiting run on our test Mac. The request id is cut."
    }
   },
   {
    "h": "What survives a crash",
-   "body": "Now the test that matters. To run it:\n\n- Start the local dev server: `temporal server start-dev --db-filename temporal.db`. The Temporal CLI came with your w00s setup. The file keeps your runs when the server restarts. The Web UI is at `http://localhost:8233`.\n- Run `uv run python w09/worker.py` in a second terminal.\n- Run `uv run python w09/start.py` in a third.\n\nThen stop the worker while the run waits for your approval, and start it again. Here is what survives, and why:\n\n- The pending payment lives in the state of the workflow, and replay rebuilds it.\n- The earlier choices of the model come back from history, with no new model call.\n- The Temporal server holds the 24-hour timer. Your process does not.\n- A tool call in flight runs again, and the idempotency key stops a double payment.\n\nOne more rule. Temporal stores workflow inputs and activity results in history, so never pass API keys through them. The Temporal integration for the OpenAI Agents SDK warns about exactly this for its `factory_argument` ([integration docs](https://docs.temporal.io/develop/python/integrations/openai-agents)). Activities read keys from the environment, as `activities.py` does.\n\nWe started with a loop that lost everything on a deploy. Now the workflow decides, activities act, one layer retries, and a checked Update carries the yes. In your own agent, find every model call, and ask what happens if it runs twice. Next, in w09d6, we tour the agent frameworks, and we choose between a framework and your own loop.",
+   "body": "Kill the worker in the middle of a run, start a new one, and count. `w09/crash_check.py` does it for you. Each try resets the bills, asks to pay the power bill and kills the worker at the stop with SIGKILL. Then it starts a new worker, sends the decision and reads the payments table and the history.\n\nWe ran 30 tries on our test Mac: 20 with `qwen3.5:4b` and 10 with `qwen3.5:9b`, with yes and no in turn. The figure follows one try. In 28 tries the run reached the stop:\n- With no worker, the run still showed Running. The server holds the history and the timer.\n- The new worker asked the model 0 times before the decision. Replay took the earlier replies from the history.\n- No try paid twice. Each yes made one payment, and each no made none.\n\nThree results surprised us. First, each Update took 10.0 seconds after the restart. The server first gave the task to the sticky queue of the dead worker. The Python worker gives up on that queue after 10 seconds by default.\n\nSecond, in 2 tries the model answered with a question and called no tool, so no stop came. Third, `qwen3.5:9b` once asked to pay on the current date, not on the due date. Temporal kept that wrong choice across the crash, as it keeps each choice. The person at the stop must read the date.\n\nA call in flight is different. We killed the worker during the first `call_llm`, and the new worker ran attempt 2 after 62.1 seconds. That is when the 60-second `start_to_close_timeout` ran out. A write in flight also runs again. With `FAIL_FIRST_PAYMENT=1`, the first payment try writes and then loses its reply. Temporal ran it again 1 second later, the key of the tool returned the same payment, and the table had one row.\n\nTemporal stores workflow inputs and activity results in the history, so never pass an API key through them. The [OpenAI Agents integration docs](https://docs.temporal.io/develop/python/integrations/openai-agents) give the same warning for their factory argument. `activities.py` reads a key only from the environment of the worker.\n\nNext action: kill a worker during a wait with the box below.",
    "refs": [
     {
      "title": "OpenAI Agents SDK integration (Temporal docs)",
@@ -159,58 +181,80 @@
      "kind": "docs"
     },
     {
-     "title": "Durable, production-ready agents with the OpenAI SDK and Temporal (Cornelia Davis, AI Engineer)",
-     "url": "https://www.ai.engineer/talks/k8cnVCMYmNc-building-durable-production-ready-agents-openai",
-     "kind": "watch"
+     "title": "Workflow message passing in Python (Temporal docs)",
+     "url": "https://docs.temporal.io/develop/python/message-passing",
+     "kind": "docs"
     }
    ],
    "try": {
     "title": "Kill the worker in the middle of a run",
     "minutes": 6,
     "steps": [
-     "Start the worker. Then run `uv run python w09/start.py`.",
-     "When `approve? [y/N]` appears, stop the worker with Ctrl+C. Wait 30 seconds, and look at the run in the UI.",
-     "Start the worker again, and watch its log.",
-     "Type `y` in the terminal of `start.py`. Then run `sqlite3 w08/billpay.db \"SELECT payment_id, bill_id, status FROM payments\"`."
+     "Stop the worker of the box before. Then run `uv run python w09/crash_check.py --tries 4`.",
+     "Read the last three lines.",
+     "Run `sqlite3 w08/billpay.db \"SELECT bill_id, amount_cents FROM payments WHERE status = 'SCHEDULED'\"`."
     ],
-    "expect": "With no worker, the run still shows Running and waits for its approval. The restarted worker logs no `call_llm` line, because replay takes the earlier model replies from history. After `y`, the log shows one `run_tool` and one `call_llm`, and only one new SCHEDULED row exists."
+    "expect": "Four lines such as `try 1: yes -> approved rows [('BILL-1001', 8420, '...')]  without a worker: RUNNING  model calls in history 3, asked 3  update 10.0 s  right: yes`. Then `4 tries: right 4, double payment 0, no stop 0, ...`. On our test Mac each try took about 17 seconds. The last try is a no, so the table shows no row. Your model can skip the stop in some tries."
+   },
+   "fig": {
+    "id": "crash",
+    "title": "After a kill, the new worker replays the run and asks the model nothing again",
+    "lead": "One try of `crash_check.py`, from the stop to the payment.",
+    "caption": "Source: `w09/crash_check.py`, 30 tries on our test Mac. The 10.0 seconds is the default sticky queue timeout of the Python worker."
    }
   },
   {
    "h": "What a crash costs each design",
    "refs": [],
-   "body": "The three designs of w08d4 lose different things when the process dies in the middle of a request.\n\n- Rules lose nothing. They make no model call, so a restart runs the code again in a few milliseconds.\n- A workflow repeats the step that the crash stopped. On the eight emails, a crash halfway through each one repeats 8 model calls in all.\n- An agent repeats its turns, and it can repeat an action. The same crash repeats 12 model calls. Worse, an approval that ran just before the crash can run again.\n\nDurability changes the last two rows. Temporal records each activity that finished, so a restart repeats none of them. The idempotency key of w08d7 stops a repeated payment even when a step runs twice. A workflow that is already simple may need only the key. An agent that acts on money needs both."
+   "body": "Count the work that a crash repeats before you choose a design. Workflow or agent? gave three designs the same 8 emails. Its script `w08/three_designs.py` counts the model calls that run again when each email crashes halfway. The figure shows the counts:\n- Rules make no model call, so a restart repeats nothing.\n- A workflow repeats the step that the crash stopped: 8 model calls in all.\n- An agent repeats its turns: 12 model calls. It can also repeat an action that ran just before the crash.\n\nThese counts come from a scripted model, so they are examples. Temporal changes the last two rows. In our 28 crash tries, a restart repeated 0 finished model calls. Only a call in flight ran again, after its timeout. The idempotency key stops a second payment when a write runs twice.\n\nSo match the protection to the design. A short workflow with no wait can need only the key. An agent that waits for a person and moves money needs both: Temporal for the run, and the key for each write.\n\nLook at your own agent now. Find each model call and each write, and ask what happens when it runs twice.\n\nNext action: run the box below, and add the crash cost to your choice.",
+   "fig": {
+    "id": "designs",
+    "title": "With no durable run, a crash repeats the most work in the agent",
+    "lead": "Model calls that run again when each of 8 emails crashes halfway.",
+    "caption": "Source: `w08/three_designs.py`, a scripted model, so the counts are examples. On Temporal, finished calls do not run again."
+   },
+   "try": {
+    "title": "Add the crash cost to your choice",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w08/three_designs.py`, and read the last column.",
+     "Add one line to `w08/CHOICE.md`: what a crash repeats in the design that you chose."
+    ],
+    "expect": "The table ends with the column `calls again if each crashes halfway`: 0 for rules, 8 for the workflow and 12 for the agent. Without `w08/CHOICE.md`, the script asks you to write it first."
+   }
   }
  ],
- "analogy": "A durable agent works like a flight recorder with a resume button. Each model call and tool call goes on the tape as it happens. After a crash, you play the tape back to rebuild where you were. Then you carry on from the next step, and nothing on the tape runs again. Map it part by part. The tape is the history, each entry is an activity result, and the playback is replay. The picture breaks at one point. Temporal does more than play a record back. It runs your workflow code again against the tape, so that code must make the same decisions every time.",
+ "analogy": "A durable agent works like a flight recorder with a resume button. Each model call and tool call goes on the tape as it happens. After a crash, you play the tape back to rebuild where you were, and you continue from the next step. The tape is the history, each entry is an activity result, and the playback is replay. The picture breaks at one point: Temporal does more than play a record back. It runs your workflow code again against the tape, so that code must make the same decisions each time.",
  "diagram": "<svg viewBox=\"0 0 520 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The workflow decides. It calls call_llm and run_tool as activities. A person sends an Update. History lets a restarted worker replay to the same point.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Durable agent loop</text><rect class=\"bx\" x=\"8\" y=\"112\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"68\" y=\"138.5\" font-size=\"13\" text-anchor=\"middle\">Person</text><rect class=\"bxp\" x=\"176\" y=\"112\" width=\"150\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"251\" y=\"138.5\" font-size=\"13\" text-anchor=\"middle\">Workflow</text><line class=\"ln\" x1=\"128\" y1=\"134\" x2=\"174\" y2=\"134\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"151\" y=\"126\" font-size=\"11\" text-anchor=\"middle\">Update</text><rect class=\"bxo\" x=\"372\" y=\"50\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"440\" y=\"74.5\" font-size=\"13\" text-anchor=\"middle\">call_llm</text><rect class=\"bxo\" x=\"372\" y=\"176\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"440\" y=\"200.5\" font-size=\"13\" text-anchor=\"middle\">run_tool</text><line class=\"ln\" x1=\"326\" y1=\"124\" x2=\"370\" y2=\"72\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"326\" y1=\"144\" x2=\"370\" y2=\"194\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"440\" y=\"236\" font-size=\"11\" text-anchor=\"middle\">Temporal retries</text><rect class=\"bxg\" x=\"176\" y=\"240\" width=\"150\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"251\" y=\"266.5\" font-size=\"13\" text-anchor=\"middle\">History</text><line class=\"lnd\" x1=\"251\" y1=\"156\" x2=\"251\" y2=\"238\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"290\" y=\"200\" font-size=\"11\" text-anchor=\"start\">replay</text><text class=\"ts\" x=\"68\" y=\"176\" font-size=\"11\" text-anchor=\"middle\">Query: pending</text></svg>",
- "diagram_caption": "The workflow only decides. Model and tool calls run as activities, a person answers with an Update, and the history lets a new worker replay to the same point.",
+ "diagram_caption": "The workflow only decides. Model and tool calls run as activities, and Temporal retries them. A person answers with an Update, and the history lets a new worker replay to the same point.",
  "worked": {
   "title": "Trace one crash through the history",
   "steps": [
    {
-    "say": "The user asks to pay the power bill. The history of the run starts with its input. This event list is simplified.",
-    "code": "1  WorkflowExecutionStarted   {user_id: u-100, question: 'Pay my power bill...'}\n",
+    "say": "Start a try of `crash_check.py`. The history starts with the input of the run. These lines come from `temporal workflow show` on our test Mac, with the dates cut.",
+    "code": "  1  14:58:24  WorkflowExecutionStarted\n  5  14:58:26  ActivityTaskScheduled      call_llm\n  7  14:58:27  ActivityTaskCompleted      the model asks for billpay_find_bills\n",
     "lang": "text"
    },
    {
-    "say": "The workflow schedules `call_llm`. The model asks for `billpay_find_bills`, which runs as `run_tool`. Every request and reply is now in history.",
-    "code": "2  ActivityTaskCompleted   call_llm -> tool_use billpay_find_bills\n3  ActivityTaskCompleted   run_tool -> [BILL-1001, City Power, 84.20, ...]\n",
+    "say": "`run_tool` returns the bills, and a second `call_llm` asks for the payment. That tool needs a yes, so `ask_human` stores the pending payment and starts the timer.",
+    "code": " 13  14:58:27  ActivityTaskCompleted      run_tool: BILL-1001, City Power, 84.20\n 19  14:58:29  ActivityTaskCompleted      the model asks for billpay_schedule_payment\n 23  14:58:29  TimerStarted               the wait for a yes\n",
     "lang": "text"
    },
    {
-    "say": "A second `call_llm` asks for `billpay_schedule_payment`. That tool needs approval, so `ask_human` stores the pending payment and starts a 24-hour timer.",
-    "code": "4  ActivityTaskCompleted   call_llm -> tool_use billpay_schedule_payment\n5  TimerStarted            24h (approval wait)\n",
+    "say": "Now `crash_check.py` kills the worker with SIGKILL. Nothing is lost, because the history and the timer live on the server. `temporal workflow describe` shows the run as Running."
+   },
+   {
+    "say": "A new worker starts, and the Update arrives. The server first gives the task to the sticky queue of the dead worker. After 10 seconds it times out, and the new worker takes it.",
+    "code": " 24  14:58:30  WorkflowTaskScheduled\n 25  14:58:40  WorkflowTaskTimedOut       10 s: the sticky queue of the dead worker\n 27  14:58:40  WorkflowTaskStarted        the new worker replays\n",
     "lang": "text"
    },
    {
-    "say": "Now the worker crashes. Nothing is lost, because the history and the timer live on the Temporal server. A new worker picks up the run and replays. Each `execute_activity` finds its result in history and returns at once, with no model call."
+    "say": "Replay runs the workflow code from the top. Each `execute_activity` finds its result in the history, so no model call runs. The code reaches `wait_condition` with the same request id, because `workflow.uuid4()` gives the same value on replay."
    },
    {
-    "say": "The replay reaches `wait_condition`, and the run is back in the same wait, with the same request id. That works because the code uses `workflow.uuid4()`, which gives the same value on replay. Plain `uuid.uuid4()` gives a new id and breaks the match."
-   },
-   {
-    "say": "The user approves. The validator checks the request id and the approver, Temporal records the Update, and `run_tool` schedules the payment. Suppose that the crash hits during `run_tool` instead. Temporal retries it, and the idempotency key returns the same payment id."
+    "say": "The validator passes the yes. Temporal records the Update, cancels the timer and runs the payment. A last `call_llm` writes the reply. The run has 44 events, and the table has one payment.",
+    "code": " 29  14:58:40  WorkflowExecutionUpdateAccepted\n 31  14:58:40  TimerCanceled\n 34  14:58:40  ActivityTaskCompleted      run_tool: PAY-7F860F, SCHEDULED\n 44  14:58:41  WorkflowExecutionCompleted\n",
+    "lang": "text"
    }
   ]
  },
@@ -218,103 +262,102 @@
   {
    "lang": "python",
    "title": "w09/activities.py",
-   "src": "# w09/activities.py: everything that touches the outside world. Temporal records each result\n# and retries failures; the workflow itself never does I/O. Used by w09/worker.py.\nimport os\nfrom dataclasses import dataclass\n\nimport anthropic\nfrom temporalio import activity\nfrom temporalio.exceptions import ApplicationError\n\nfrom w08 import billpay_tools as bp   # the w08/ tools, unchanged\n\nMODEL = os.getenv(\"BILLPAY_MODEL\", \"claude-sonnet-5-5\")\nNON_RETRYABLE = {400, 401, 403, 404, 422}      # our request is wrong, so a retry cannot help\nclient = anthropic.Anthropic(max_retries=0)   # retries belong to Temporal; two retry layers multiply\n\n\n@dataclass\nclass LlmRequest:\n    system: str\n    messages: list\n    tools: list\n\n\n@dataclass\nclass ToolRequest:\n    name: str\n    args: dict\n    user_id: str\n\n\n@activity.defn\ndef call_llm(req: LlmRequest) -> dict:\n    \"\"\"Ask the model for its next step. Returns plain dicts, because Temporal stores the result.\"\"\"\n    activity.logger.info(\"call_llm: asking the model (attempt %d)\", activity.info().attempt)\n    try:\n        resp = client.messages.create(model=MODEL, max_tokens=2048, system=req.system,\n                                      tools=req.tools, messages=req.messages)\n    except anthropic.APIStatusError as e:\n        if e.status_code in NON_RETRYABLE:\n            raise ApplicationError(f\"model call rejected ({e.status_code})\", non_retryable=True) from e\n        raise   # 429, 5xx and overloaded: Temporal retries with backoff\n    return {\"stop_reason\": resp.stop_reason,\n            \"content\": [b.model_dump(exclude_none=True) for b in resp.content]}\n\n\n@activity.defn\ndef run_tool(req: ToolRequest) -> dict:\n    \"\"\"Run one w08/ tool. schedule_payment is idempotent, so a retry never pays twice.\"\"\"\n    activity.logger.info(\"run_tool: %s %s\", req.name, req.args)\n    text, is_error = bp.run_tool(req.name, req.args, req.user_id)\n    return {\"text\": text, \"is_error\": is_error}\n",
+   "src": "# w09/activities.py: everything that touches the outside world. Temporal records each result\n# and retries failures; the workflow itself never does I/O. Used by w09/worker.py.\n# The model is local (Ollama, through llm.py), so a run is free and needs no key.\n# Claude is your choice: LLM_PROVIDER=claude with your own ANTHROPIC_API_KEY in the shell of the worker.\nimport os\nfrom dataclasses import dataclass\n\nimport anthropic\nfrom temporalio import activity\nfrom temporalio.exceptions import ApplicationError\n\nimport llm\nfrom w08 import billpay_tools as bp  # the w08/ tools, unchanged\n\nNON_RETRYABLE = {400, 401, 403, 404, 422}      # our request is wrong, so a retry cannot help\n\n\ndef model_client():\n    # Retries belong to Temporal. The SDK retries 2 times by default, and two retry layers multiply.\n    return llm.claude_client().with_options(max_retries=0)\n\n\n@dataclass\nclass LlmRequest:\n    system: str\n    messages: list\n    tools: list\n\n\n@dataclass\nclass ToolRequest:\n    name: str\n    args: dict\n    user_id: str\n\n\n@activity.defn\ndef call_llm(req: LlmRequest) -> dict:\n    \"\"\"Ask the model for its next step. Returns plain dicts, because Temporal stores the result.\"\"\"\n    activity.logger.info(\"call_llm: asking the model (attempt %d)\", activity.info().attempt)\n    try:\n        resp = model_client().messages.create(model=llm.claude_model(), max_tokens=2048, system=req.system,\n                                              tools=req.tools, messages=req.messages, **llm.claude_extras())\n    except anthropic.APIStatusError as e:\n        if e.status_code in NON_RETRYABLE:\n            raise ApplicationError(f\"model call rejected ({e.status_code})\", non_retryable=True) from e\n        raise   # 429, 5xx and overloaded: Temporal retries with backoff\n    except anthropic.APIConnectionError:\n        # The model server is down. Temporal retries; a short error keeps the history and the log small.\n        raise ApplicationError(\"cannot reach the model server\", type=\"ModelUnreachable\") from None\n    return {\"stop_reason\": resp.stop_reason,\n            \"content\": [b.model_dump(exclude_none=True) for b in resp.content]}\n\n\n@activity.defn\ndef run_tool(req: ToolRequest) -> dict:\n    \"\"\"Run one w08/ tool. schedule_payment is idempotent, so a retry never pays twice.\"\"\"\n    activity.logger.info(\"run_tool: %s %s (attempt %d)\", req.name, req.args, activity.info().attempt)\n    text, is_error = bp.run_tool(req.name, req.args, req.user_id)\n    # A practice fault: FAIL_FIRST_PAYMENT=1 loses the reply of the first payment attempt, after the write.\n    if os.getenv(\"FAIL_FIRST_PAYMENT\") == \"1\" and req.name in bp.NEEDS_APPROVAL and activity.info().attempt == 1:\n        raise RuntimeError(f\"the reply was lost after the write: {text}\")\n    return {\"text\": text, \"is_error\": is_error}\n",
    "run": "(used by w09/worker.py)"
   },
   {
    "lang": "python",
    "title": "w09/workflow.py",
-   "src": "# w09/workflow.py: the agent loop from w08/ as a durable Temporal workflow. It only decides;\n# activities do the work. After a crash, replay reuses recorded results instead of asking again.\nimport asyncio\nfrom dataclasses import dataclass\nfrom datetime import timedelta\n\nfrom temporalio import workflow\nfrom temporalio.common import RetryPolicy\n\nwith workflow.unsafe.imports_passed_through():\n    from activities import LlmRequest, ToolRequest, call_llm, run_tool\n    from w08.billpay_tools import NEEDS_APPROVAL, TOOLS\n\nMAX_STEPS = 8\nAPPROVAL_WAIT = timedelta(hours=24)\nLLM_RETRY = RetryPolicy(initial_interval=timedelta(seconds=2), maximum_interval=timedelta(seconds=30))\nSYSTEM = (\"You are the assistant in a FAKE bill-payment app. Use the tools for every bill, amount and date. \"\n          \"To pay a bill, find it first, then call billpay_schedule_payment once. The user approves every payment.\")\n\n\n@dataclass\nclass AgentInput:\n    user_id: str\n    question: str\n\n\n@dataclass\nclass Decision:\n    request_id: str\n    approver_id: str\n    approve: bool\n\n\n@workflow.defn\nclass BillPayAgent:\n    def __init__(self) -> None:\n        self.user_id = \"\"\n        self.pending: dict | None = None      # the payment waiting for a person, if any\n        self.decision: Decision | None = None\n\n    @workflow.query\n    def pending_payment(self) -> dict | None:\n        return self.pending\n\n    @workflow.update\n    def decide(self, d: Decision) -> str:\n        self.decision, self.pending = d, None   # one decision per request\n        return \"approved\" if d.approve else \"denied\"\n\n    @decide.validator\n    def check_decision(self, d: Decision) -> None:\n        # Runs before anything is written to history. Raising here rejects the update.\n        if self.pending is None or d.request_id != self.pending[\"request_id\"]:\n            raise ValueError(\"no pending payment with that request_id\")\n        if d.approver_id != self.user_id:\n            raise ValueError(\"only the account holder can approve\")\n\n    async def ask_human(self, name: str, args: dict) -> bool:\n        self.decision = None\n        self.pending = {\"request_id\": str(workflow.uuid4()), \"tool\": name, \"args\": args}\n        workflow.logger.info(\"waiting for approval of %s\", self.pending[\"request_id\"])   # silent on replay\n        try:   # waiting costs no compute, even for a day\n            await workflow.wait_condition(lambda: self.decision is not None, timeout=APPROVAL_WAIT)\n        except asyncio.TimeoutError:\n            self.pending = None\n            return False                       # silence never approves\n        return self.decision.approve\n\n    @workflow.run\n    async def run(self, inp: AgentInput) -> str:\n        self.user_id = inp.user_id\n        messages = [{\"role\": \"user\", \"content\": inp.question}]\n        for _ in range(MAX_STEPS):\n            reply = await workflow.execute_activity(\n                call_llm, LlmRequest(SYSTEM, messages, TOOLS), retry_policy=LLM_RETRY,\n                start_to_close_timeout=timedelta(seconds=60),      # one attempt\n                schedule_to_close_timeout=timedelta(minutes=10))   # all attempts together\n            messages.append({\"role\": \"assistant\", \"content\": reply[\"content\"]})\n            if reply[\"stop_reason\"] != \"tool_use\":\n                await workflow.wait_condition(workflow.all_handlers_finished)\n                return \"\".join(b[\"text\"] for b in reply[\"content\"] if b[\"type\"] == \"text\")\n            results = []\n            for b in (b for b in reply[\"content\"] if b[\"type\"] == \"tool_use\"):\n                if b[\"name\"] in NEEDS_APPROVAL and not await self.ask_human(b[\"name\"], b[\"input\"]):\n                    out = {\"text\": \"Not executed: the user declined or did not answer in time.\", \"is_error\": True}\n                else:\n                    out = await workflow.execute_activity(run_tool, ToolRequest(b[\"name\"], b[\"input\"], self.user_id),\n                                                          start_to_close_timeout=timedelta(seconds=30))\n                results.append({\"type\": \"tool_result\", \"tool_use_id\": b[\"id\"],\n                                \"content\": out[\"text\"], \"is_error\": out[\"is_error\"]})\n            messages.append({\"role\": \"user\", \"content\": results})\n        return \"Sorry, I could not finish that. A person from support can help.\"\n",
-   "run": "(used by w09/worker.py and w09/start.py)"
+   "src": "# w09/workflow.py: the agent loop from w08/ as a durable Temporal workflow. It only decides;\n# activities do the work. After a crash, replay reuses recorded results instead of asking again.\nfrom dataclasses import dataclass\nfrom datetime import timedelta\n\nfrom temporalio import workflow\nfrom temporalio.common import RetryPolicy\n\nwith workflow.unsafe.imports_passed_through():\n    from activities import LlmRequest, ToolRequest, call_llm, run_tool\n\n    from w08.billpay_tools import NEEDS_APPROVAL, TOOLS\n\nMAX_STEPS = 8                      # model calls allowed for one request\nAPPROVAL_WAIT = timedelta(hours=24)   # the default wait for a person; start.py --wait changes it for one run\nLLM_RETRY = RetryPolicy(initial_interval=timedelta(seconds=2), maximum_interval=timedelta(seconds=30))\nTOOL_RETRY = RetryPolicy(maximum_attempts=3)\nDECLINED = \"Not executed: the user declined this payment. Ask what they want instead.\"\nNO_ANSWER = \"Not executed: the user did not answer in time. Tell the user that nothing was paid.\"\nSYSTEM = \"\"\"You are the assistant in a bill-payment app. Today is {today}.\nUse the tools for every bill, amount, date and status. Never guess numbers.\nTo pay a bill, find it first, then call billpay_schedule_payment once with the exact values.\nThe app asks the user to approve every payment, so do not ask for a yes in the chat. If a tool returns an error, explain it plainly.\"\"\"\n\n\n@dataclass\nclass AgentInput:\n    user_id: str\n    question: str\n    wait_seconds: int = int(APPROVAL_WAIT.total_seconds())   # no answer in this time means no\n\n\n@dataclass\nclass Decision:\n    request_id: str\n    approver_id: str\n    approve: bool\n\n\n@workflow.defn\nclass BillPayAgent:\n    def __init__(self) -> None:\n        self.user_id = \"\"\n        self.pending: dict | None = None      # the payment waiting for a person, if any\n        self.decision: Decision | None = None\n\n    @workflow.query\n    def pending_payment(self) -> dict | None:\n        return self.pending\n\n    @workflow.update\n    def decide(self, d: Decision) -> str:\n        self.decision, self.pending = d, None   # one decision per request\n        return \"approved\" if d.approve else \"declined\"\n\n    @decide.validator\n    def check_decision(self, d: Decision) -> None:\n        # Runs before anything is written to history. Raising here rejects the update.\n        if self.pending is None or d.request_id != self.pending[\"request_id\"]:\n            raise ValueError(\"no pending payment with that request_id\")\n        if d.approver_id != self.user_id:\n            raise ValueError(\"only the account holder can approve\")\n\n    async def ask_human(self, name: str, args: dict, wait: timedelta) -> bool | None:\n        \"\"\"True for yes, False for no, None when nobody answered in time.\"\"\"\n        self.decision = None\n        self.pending = {\"request_id\": str(workflow.uuid4()), \"tool\": name, \"args\": args}   # same id on replay\n        workflow.logger.info(\"waiting for approval of %s\", self.pending[\"request_id\"])   # silent on replay\n        try:   # the server keeps the timer, so no process waits\n            await workflow.wait_condition(lambda: self.decision is not None, timeout=wait)\n        except TimeoutError:\n            self.pending = None\n            return None                        # silence never approves\n        return self.decision.approve\n\n    @workflow.run\n    async def run(self, inp: AgentInput) -> str:\n        self.user_id = inp.user_id\n        system = SYSTEM.format(today=workflow.now().date())   # workflow time: the same value on replay\n        messages = [{\"role\": \"user\", \"content\": inp.question}]\n        for _ in range(MAX_STEPS):\n            reply = await workflow.execute_activity(\n                call_llm, LlmRequest(system, messages, TOOLS), retry_policy=LLM_RETRY,\n                start_to_close_timeout=timedelta(seconds=60),      # one attempt\n                schedule_to_close_timeout=timedelta(minutes=10))   # all attempts together\n            messages.append({\"role\": \"assistant\", \"content\": reply[\"content\"]})\n            if reply[\"stop_reason\"] != \"tool_use\":\n                await workflow.wait_condition(workflow.all_handlers_finished)\n                return \"\".join(b[\"text\"] for b in reply[\"content\"] if b[\"type\"] == \"text\")\n            results = []\n            for b in (b for b in reply[\"content\"] if b[\"type\"] == \"tool_use\"):\n                answer = True\n                if b[\"name\"] in NEEDS_APPROVAL:\n                    answer = await self.ask_human(b[\"name\"], b[\"input\"], timedelta(seconds=inp.wait_seconds))\n                if answer:\n                    out = await workflow.execute_activity(\n                        run_tool, ToolRequest(b[\"name\"], b[\"input\"], self.user_id), retry_policy=TOOL_RETRY,\n                        start_to_close_timeout=timedelta(seconds=30))\n                else:\n                    out = {\"text\": DECLINED if answer is False else NO_ANSWER, \"is_error\": True}\n                results.append({\"type\": \"tool_result\", \"tool_use_id\": b[\"id\"],\n                                \"content\": out[\"text\"], \"is_error\": out[\"is_error\"]})\n            messages.append({\"role\": \"user\", \"content\": results})   # all results, one message\n        return \"Sorry, I could not finish that. A person from support can help.\"\n",
+   "run": "(used by w09/worker.py)"
   },
   {
    "lang": "python",
    "title": "w09/worker.py",
-   "src": "# w09/worker.py: runs the workflow and activities.\n# First, in another terminal: temporal server start-dev   (UI at http://localhost:8233)\n# Run: uv run python w09/worker.py\nimport asyncio\nimport logging\nfrom concurrent.futures import ThreadPoolExecutor\n\nfrom temporalio.client import Client\nfrom temporalio.worker import Worker\n\nfrom activities import call_llm, run_tool\nfrom workflow import BillPayAgent\n\nTASK_QUEUE = \"billpay-agent\"\n\n\nasync def main():\n    logging.basicConfig(level=logging.INFO, format=\"%(asctime)s %(message)s\", datefmt=\"%H:%M:%S\")\n    logging.getLogger(\"httpx\").setLevel(logging.WARNING)   # keep the screen for our own lines\n    client = await Client.connect(\"localhost:7233\")\n    worker = Worker(client, task_queue=TASK_QUEUE, workflows=[BillPayAgent], activities=[call_llm, run_tool],\n                    activity_executor=ThreadPoolExecutor(8))   # the activities are plain (sync) functions\n    print(\"worker running; stop it with Ctrl+C and start it again to see a run survive\")\n    await worker.run()\n\n\nif __name__ == \"__main__\":\n    asyncio.run(main())\n",
-   "run": "temporal server start-dev --db-filename temporal.db   then   uv run python w09/worker.py"
+   "src": "# w09/worker.py: runs the workflow and activities.\n# First, in another terminal: temporal server start-dev --db-filename temporal.db   (UI at http://localhost:8233)\n# Run: uv run python w09/worker.py\nimport asyncio\nimport logging\nfrom concurrent.futures import ThreadPoolExecutor\n\nfrom activities import call_llm, run_tool\nfrom temporalio import activity, workflow\nfrom temporalio.client import Client\nfrom temporalio.worker import Worker\nfrom workflow import BillPayAgent\n\nTASK_QUEUE = \"billpay-agent\"\n\n\nasync def main():\n    logging.basicConfig(format=\"%(asctime)s %(message)s\", datefmt=\"%H:%M:%S\")\n    activity.logger.base_logger.setLevel(logging.INFO)   # only our own lines, with no extra fields\n    activity.logger.activity_info_on_message = False\n    workflow.logger.base_logger.setLevel(logging.INFO)   # the approval line; replay keeps it silent\n    workflow.logger.workflow_info_on_message = False\n    client = await Client.connect(\"localhost:7233\")\n    worker = Worker(client, task_queue=TASK_QUEUE, workflows=[BillPayAgent], activities=[call_llm, run_tool],\n                    activity_executor=ThreadPoolExecutor(8))   # the activities are plain (sync) functions\n    print(\"worker running; stop it with Ctrl+C and start it again to see a run survive\")\n    await worker.run()\n\n\nif __name__ == \"__main__\":\n    asyncio.run(main())\n",
+   "run": "uv run python w09/worker.py"
   },
   {
    "lang": "python",
    "title": "w09/start.py",
-   "src": "# w09/start.py: start one agent run, show its approval request, and send your decision as an Update.\n# Run: uv run python w09/start.py \"Pay my power bill in full on its due date\"\n#      uv run python w09/start.py --ui \"Pay my power bill...\"   (decide in the Temporal UI instead)\nimport asyncio\nimport json\nimport sys\nimport uuid\n\nfrom temporalio.client import Client, WorkflowExecutionStatus\n\nfrom workflow import AgentInput, BillPayAgent, Decision\n\nUSER_ID = \"u-100\"   # from login in a real app\n\n\nasync def main(question, in_ui):\n    client = await Client.connect(\"localhost:7233\")\n    handle = await client.start_workflow(BillPayAgent.run, AgentInput(USER_ID, question),\n                                         id=f\"billpay-agent-{uuid.uuid4().hex[:8]}\", task_queue=\"billpay-agent\")\n    print(\"started\", handle.id, \"| UI: http://localhost:8233\")\n    shown = None\n    while (await handle.describe()).status == WorkflowExecutionStatus.RUNNING:\n        pending = await handle.query(BillPayAgent.pending_payment)\n        if pending and in_ui and pending[\"request_id\"] != shown:\n            shown = pending[\"request_id\"]\n            print(\"approval needed:\", pending[\"tool\"], pending[\"args\"])\n            print(\"In the UI, send Update 'decide' with:\",\n                  json.dumps({\"request_id\": shown, \"approver_id\": USER_ID, \"approve\": True}))\n        elif pending and not in_ui:\n            print(\"approval needed:\", pending[\"tool\"], pending[\"args\"])\n            yes = input(\"approve? [y/N] \").strip().lower() == \"y\"\n            # An Update waits for the workflow's answer. The validator can reject it first.\n            print(\"workflow says:\", await handle.execute_update(\n                BillPayAgent.decide, Decision(pending[\"request_id\"], USER_ID, yes)))\n        await asyncio.sleep(1)\n    print(\"result:\", await handle.result())\n\n\nif __name__ == \"__main__\":\n    args = sys.argv[1:]\n    ui = \"--ui\" in args\n    words = [a for a in args if a != \"--ui\"]\n    asyncio.run(main(\" \".join(words) or \"Pay my power bill in full on its due date\", ui))\n",
-   "run": "uv run python w09/start.py \"Pay my power bill in full on its due date\"   (add --ui to approve in the Web UI)"
+   "src": "# w09/start.py: start one agent run, show its approval request, and send your decision as an Update.\n# Run: uv run python w09/start.py \"Pay my power bill in full on its due date\"\n#      uv run python w09/start.py --ui \"Pay my water bill in full today\"   (decide in the Temporal UI instead)\n#      uv run python w09/start.py --wait 30 --ui                            (send nothing: no answer means no)\nimport argparse\nimport asyncio\nimport json\nimport uuid\n\nfrom temporalio.client import Client, WorkflowExecutionStatus\nfrom workflow import APPROVAL_WAIT, AgentInput, BillPayAgent, Decision\n\nUSER_ID = \"u-100\"   # from login in a real app\n\n\ndef ask(prompt):\n    \"\"\"input() that treats the end of input (Ctrl+D, or the end of a piped script) as an empty answer.\"\"\"\n    try:\n        return input(prompt).strip()\n    except EOFError:\n        return \"\"\n\n\nasync def main(question, in_ui, wait):\n    client = await Client.connect(\"localhost:7233\")\n    handle = await client.start_workflow(BillPayAgent.run, AgentInput(USER_ID, question, wait),\n                                         id=f\"billpay-agent-{uuid.uuid4().hex[:8]}\", task_queue=\"billpay-agent\")\n    print(\"started\", handle.id, \"| UI: http://localhost:8233\")\n    shown = None\n    while (await handle.describe()).status == WorkflowExecutionStatus.RUNNING:\n        pending = await handle.query(BillPayAgent.pending_payment)\n        if pending and pending[\"request_id\"] != shown:\n            shown = pending[\"request_id\"]\n            print(\"approval needed:\", pending[\"tool\"], pending[\"args\"])\n            if in_ui:\n                print(\"In the UI, send Update 'decide' with:\",\n                      json.dumps({\"request_id\": shown, \"approver_id\": USER_ID, \"approve\": True}))\n            else:\n                yes = ask(\"approve? [y/N] \").lower() == \"y\"\n                # An Update waits for the answer of the workflow. The validator can reject it first.\n                print(\"workflow says:\", await handle.execute_update(\n                    BillPayAgent.decide, Decision(shown, USER_ID, yes)))\n        await asyncio.sleep(1)\n    print(\"result:\", await handle.result())\n\n\nif __name__ == \"__main__\":\n    p = argparse.ArgumentParser()\n    p.add_argument(\"question\", nargs=\"*\")\n    p.add_argument(\"--ui\", action=\"store_true\", help=\"print the Update for the Web UI, and do not ask here\")\n    p.add_argument(\"--wait\", type=int, default=int(APPROVAL_WAIT.total_seconds()), help=\"seconds a payment waits for a person (default 1 day)\")\n    a = p.parse_args()\n    asyncio.run(main(\" \".join(a.question) or \"Pay my power bill in full on its due date\", a.ui, a.wait))\n",
+   "run": "uv run python w09/start.py"
+  },
+  {
+   "lang": "python",
+   "title": "w09/crash_check.py",
+   "src": "# w09/crash_check.py: kill the worker while a payment waits for a person, start a new one, decide,\n# and check the payments table. It starts and stops its own workers, so stop w09/worker.py first.\n# First, in another terminal: temporal server start-dev --db-filename temporal.db\n# Run: uv run python w09/crash_check.py --tries 5             (yes and no in turn, a kill in each try)\n#      uv run python w09/crash_check.py --tries 1 --no-kill   (one normal run, with its history)\nimport argparse\nimport asyncio\nimport contextlib\nimport io\nimport runpy\nimport sqlite3\nimport subprocess\nimport sys\nimport time\nimport uuid\nfrom collections import Counter\nfrom datetime import date, timedelta\nfrom pathlib import Path\n\nfrom temporalio.client import Client, WorkflowExecutionStatus\nfrom workflow import AgentInput, BillPayAgent, Decision\n\nfrom w08 import billpay_tools\n\nHERE = Path(__file__).parent\nLOGS = HERE / \"crash_logs\"\nQUESTION = \"Pay my power bill in full on its due date.\"\nRIGHT = [(\"BILL-1001\", 8420, (date.today() + timedelta(days=9)).isoformat())]   # the due date in billpay_db.py\n\n\ndef reset_bills():\n    with contextlib.redirect_stdout(io.StringIO()):\n        runpy.run_path(str(HERE.parent / \"w08\" / \"billpay_db.py\"))\n\n\ndef new_rows():\n    with contextlib.closing(sqlite3.connect(billpay_tools.DB_PATH)) as conn:\n        return conn.execute(\"SELECT bill_id, amount_cents, pay_date FROM payments WHERE status = 'SCHEDULED'\").fetchall()\n\n\ndef start_worker(log):\n    return subprocess.Popen([sys.executable, str(HERE / \"worker.py\")], stdout=log, stderr=subprocess.STDOUT)\n\n\nasync def history(handle):\n    \"\"\"Counts of event types, and of scheduled activities by name.\"\"\"\n    events, acts = Counter(), Counter()\n    async for e in handle.fetch_history_events():\n        name = e.WhichOneof(\"attributes\").removesuffix(\"_event_attributes\")\n        events[name] += 1\n        if name == \"activity_task_scheduled\":\n            acts[e.activity_task_scheduled_event_attributes.activity_type.name] += 1\n    return events, acts\n\n\nasync def one_try(client, n, yes, kill):\n    reset_bills()\n    logs = [LOGS / f\"try{n}-a.log\", LOGS / f\"try{n}-b.log\"]\n    with logs[0].open(\"w\") as log:\n        worker = start_worker(log)\n        handle = await client.start_workflow(BillPayAgent.run, AgentInput(\"u-100\", QUESTION), task_queue=\"billpay-agent\",\n                                             id=f\"crash-check-{uuid.uuid4().hex[:8]}\")\n        pending = None\n        while pending is None and (await handle.describe()).status == WorkflowExecutionStatus.RUNNING:\n            pending = await handle.query(BillPayAgent.pending_payment)\n            await asyncio.sleep(0.5)\n        if kill and pending:\n            worker.kill()                       # SIGKILL: no clean stop, as in a crash\n            worker.wait()\n    status_without_worker = (await handle.describe()).status.name if kill and pending else \"-\"\n    with logs[1].open(\"w\") as log:\n        if kill and pending:\n            worker = start_worker(log)\n        t0 = time.monotonic()\n        said = \"no stop\"\n        if pending:\n            said = await handle.execute_update(BillPayAgent.decide, Decision(pending[\"request_id\"], \"u-100\", yes))\n        update_s = time.monotonic() - t0\n        reply = await handle.result()\n        worker.terminate()\n        worker.wait()\n    events, acts = await history(handle)\n    asked = sum(p.read_text().count(\"call_llm: asking\") for p in logs if p.exists())\n    rows = new_rows()\n    right = rows == (RIGHT if yes else []) and pending is not None\n    return {\"id\": handle.id, \"answer\": \"yes\" if yes else \"no\", \"said\": said, \"rows\": rows, \"right\": right,\n            \"no_worker\": status_without_worker, \"update_s\": update_s, \"llm_history\": acts[\"call_llm\"],\n            \"llm_asked\": asked, \"events\": events, \"acts\": acts, \"reply\": reply}\n\n\nasync def main(tries, answer, kill):\n    LOGS.mkdir(exist_ok=True)\n    client = await Client.connect(\"localhost:7233\")\n    totals = Counter()\n    for n in range(1, tries + 1):\n        yes = {\"yes\": True, \"no\": False}.get(answer, n % 2 == 1)\n        r = await one_try(client, n, yes, kill)\n        totals[\"right\"] += r[\"right\"]\n        totals[\"double\"] += len(r[\"rows\"]) > 1\n        totals[\"no stop\"] += r[\"said\"] == \"no stop\"\n        totals[\"asked again\"] += r[\"llm_asked\"] > r[\"llm_history\"]\n        print(f\"try {n}: {r['answer']:3} -> {r['said']:8} rows {r['rows']}  without a worker: {r['no_worker']}  \"\n              f\"model calls in history {r['llm_history']}, asked {r['llm_asked']}  update {r['update_s']:.1f} s  \"\n              f\"right: {'yes' if r['right'] else 'no'}\", flush=True)\n    print(f\"\\n{tries} tries: right {totals['right']}, double payment {totals['double']}, no stop {totals['no stop']}, \"\n          f\"a model call asked again after the restart {totals['asked again']}\")\n    print(\"last run:\", r[\"id\"], \"| events\", sum(r[\"events\"].values()), dict(r[\"events\"]), \"| activities\", dict(r[\"acts\"]))\n    print(\"last reply:\", r[\"reply\"][:200])\n\n\nif __name__ == \"__main__\":\n    p = argparse.ArgumentParser()\n    p.add_argument(\"--tries\", type=int, default=5)\n    p.add_argument(\"--answer\", choices=[\"yes\", \"no\", \"both\"], default=\"both\")\n    p.add_argument(\"--no-kill\", action=\"store_true\", help=\"do not kill the worker\")\n    a = p.parse_args()\n    asyncio.run(main(a.tries, a.answer, not a.no_kill))\n",
+   "run": "uv run python w09/crash_check.py --tries 4"
   }
  ],
- "kotlin": "Your Temporal Java experience pays off here. The workflow rules are the ones that you already follow ([Java workflow basics](https://docs.temporal.io/develop/java/workflows/basics)):\n\n- `Workflow.currentTimeMillis()` in place of `System.currentTimeMillis()`.\n- `Workflow.sleep` in place of `Thread.sleep`, and `Workflow.randomUUID()` in place of `UUID.randomUUID()`.\n- `Promise` and `Async.function` in place of threads and `CompletableFuture`.\n- LLM calls, database access and other I/O in activities.\n\nThe approval handlers look like this in Kotlin. It is a sketch, so check the current Temporal Java docs:\n\n```kotlin\n@WorkflowInterface\ninterface BillPayAgent {\n    @WorkflowMethod fun run(input: AgentInput): String\n    @UpdateMethod fun decide(d: Decision): String\n    @UpdateValidatorMethod(updateName = \"decide\") fun checkDecision(d: Decision)\n    @QueryMethod fun pendingPayment(): Pending?\n}\n\n// Inside the implementation:\noverride fun checkDecision(d: Decision) {\n    require(pending?.requestId == d.requestId) { \"no pending payment with that request_id\" }\n    require(d.approverId == userId) { \"only the account holder can approve\" }\n}\n// In run(): Workflow.await returns false on timeout, so silence means no.\nval answered = Workflow.await(Duration.ofHours(24)) { decision != null }\n```\n\nFor the model call, wrap the Anthropic Java SDK or a LangChain4j `ChatModel` in an activity. Turn off the retries of the client, and map 4xx errors to failures that Temporal does not retry.\n\nTemporal has official Java AI integrations for Spring AI and Google ADK, both in public preview. With Spring AI, `ActivityChatModel.forDefault()` makes each chat call an activity. Its new package, `io.temporal:spring-ai`, targets Spring AI 2 and Spring Boot 4. Spring AI 1 apps stay on the older `temporal-spring-ai` package. There is no official integration for Quarkus LangChain4j, so on Quarkus you write the loop by hand, as above.",
- "mistake": "The usual mistake: a call to the model or the database straight from workflow code. It can work on the first run and then break on replay, because the call runs again and can return something different. Do this instead:\n\n- Put every model call and tool call in an activity.\n- Use `workflow.now()` and `workflow.uuid4()` of Temporal for time and ids.\n- Keep only the decisions in the workflow.",
- "tie_in": "This is the same Temporal that you already run for payment schedules. The new parts are small: an LLM activity with one retry layer, and an Update validator in front of the money step.",
+ "kotlin": "Your Temporal Java experience pays off here. The workflow rules are the ones that you already follow ([Java workflow basics](https://docs.temporal.io/develop/java/workflows/basics)):\n\n- `Workflow.currentTimeMillis()` in place of `System.currentTimeMillis()`.\n- `Workflow.sleep` in place of `Thread.sleep`, and `Workflow.randomUUID()` in place of `UUID.randomUUID()`.\n- `Promise` and `Async.function` in place of `CompletableFuture` and threads.\n- Model calls, database access and other I/O in activities.\n\nThe approval handlers look like this in Kotlin. It is a sketch, and we did not run it, so check the current Temporal Java docs:\n\n```kotlin\n@WorkflowInterface\ninterface BillPayAgent {\n    @WorkflowMethod fun run(input: AgentInput): String\n    @UpdateMethod fun decide(d: Decision): String\n    @UpdateValidatorMethod(updateName = \"decide\") fun checkDecision(d: Decision)\n    @QueryMethod fun pendingPayment(): Pending?\n}\n\n// Inside the implementation:\noverride fun checkDecision(d: Decision) {\n    require(pending?.requestId == d.requestId) { \"no pending payment with that request_id\" }\n    require(d.approverId == userId) { \"only the account holder can approve\" }\n}\n// In run(): wait up to 24 hours; no answer means no.\nval answered = Workflow.await(Duration.ofHours(24)) { decision != null }\n```\n\nFor the model call, wrap a LangChain4j `ChatModel` or the Anthropic Java SDK in an activity. Turn off the retries of the client, and map the request errors to failures that Temporal does not retry. The [integrations page](https://docs.temporal.io/develop/integrations) lists Spring AI as the Java integration for AI.",
+ "mistake": "The usual mistake: a call to the model or the database straight from workflow code. In Python the sandbox refuses some calls, such as `uuid.uuid4()`. A call that it lets through can return something new on replay, and the run stops with a nondeterminism error. Do this instead:\n\n- Put each model call and each tool call in an activity.\n- Use `workflow.now()` and `workflow.uuid4()` for time and ids.\n- Keep only the decisions in the workflow.",
+ "tie_in": "This is the same Temporal that you run for payment schedules. The new parts are small: a model activity with one retry layer, and an Update validator in front of the money step.",
  "task": {
   "title": "Make the agent survive a crash",
   "steps": [
-   "Add the SDK with `uv add \"temporalio>=1.34\"`. This course used 1.34.0.",
-   "Start the server with `temporal server start-dev --db-filename temporal.db`. The Temporal CLI came with w00s.",
-   "Save the four files in `w09/`. `ANTHROPIC_API_KEY` comes from the Keychain through direnv, as in w00s.",
-   "Run `uv run python w09/worker.py`. In a second terminal, run `uv run python w09/start.py`, and approve the payment.",
-   "Run `start.py` again. While it waits for approval, stop the worker with Ctrl+C.",
-   "Wait a minute. Start the worker again, and approve.",
-   "Open the run at `http://localhost:8233`. Find both `call_llm` results and the Update in the event history.",
-   "Send `decide` with a wrong request id, from the UI or with `temporal workflow update execute`.",
-   "Check that the validator rejects it.",
-   "Set `APPROVAL_WAIT` to 30 seconds, and restart the worker. Run `start.py --ui`, and send nothing.",
-   "Check that the run ends with no payment.",
-   "Commit your work: `git add -A && git commit -m \"w09d5\"`."
+   "Start the server, the worker and `uv run python w09/start.py`. Approve the payment, and read its history.",
+   "Stop the worker, and run `uv run python w09/crash_check.py --tries 6`. Write down the last three lines.",
+   "Start a worker with `FAIL_FIRST_PAYMENT=1`, run `start.py`, and approve. Count the SCHEDULED rows.",
+   "Run `start.py --ui --wait 30`, and send nothing. Check that the run ends with no payment.",
+   "Run `uv run pytest tests/test_billpay_temporal.py -q`, then commit: `git add -A && git commit -m \"durable agent\"`."
   ],
   "hints": [
-   "To reach a run from another script, use `client.get_workflow_handle(workflow_id)` with the id that `start.py` prints. In the terminal, `temporal workflow describe --workflow-id <id>` shows its state.",
-   "If the worker reports a sandbox or determinism error, look for I/O, `datetime.now()` or `random` in `workflow.py`. Move it into an activity."
+   "To reach a run from another script, use `client.get_workflow_handle(workflow_id)` with the id that `start.py` prints. `temporal workflow describe --workflow-id <id>` shows its state.",
+   "A sandbox or nondeterminism error points to `workflow.py`. Look for I/O, `datetime.now()` or `random`, or for a code change under a waiting run."
   ],
-  "done_when": "You are done when one run survives a worker restart during its approval wait and schedules exactly one payment. A run that times out schedules none."
+  "done_when": "You are done when the kill test shows 0 double payments and the practice fault leaves one row. A run with no answer makes no payment."
  },
  "explain_back": {
-  "prompt": "In 3 or 4 sentences, explain to a teammate how Temporal lets the agent loop survive a crash. Say what happens to model calls on replay, and why the retries of the SDK are off.",
-  "answer": "The workflow holds only the loop and the decisions. Every model call and tool call is an activity, and Temporal writes its result to history. After a crash, a new worker replays the workflow code against that history, so earlier model calls return their recorded replies, and the model is not asked again. Retries happen in one place, the retry policy of Temporal, so the Anthropic client uses `max_retries=0`, and 4xx errors are not retried. Approvals arrive as a checked Update, and the 24-hour wait costs nothing while the run pauses."
+  "prompt": "In 3 or 4 sentences, explain to a teammate how Temporal lets the agent loop survive a crash. Say what happens to model calls on replay, and why the retries of the client are off.",
+  "answer": "The workflow holds only the loop and the decisions. Each model call and each tool call is an activity, and Temporal writes its result to the history. After a crash, a new worker replays the workflow code against that history, so finished model calls return their recorded replies and the model is not asked again. Retries happen in one place, the retry policy of Temporal, so the client uses `max_retries=0` and request errors are not retried. The yes arrives as an Update that a validator checks, and no answer in time means no."
  },
  "recap": [
   "Workflow code decides and must be deterministic. Model calls and tool calls are activities.",
-  "Replay reuses recorded activity results, so the model is not asked again.",
-  "One retry layer: `max_retries=0` on the client, 4xx not retried, 429 and 5xx retried.",
-  "Cap the total retry time with schedule-to-close, and keep activities idempotent.",
-  "Approval is a Query plus an Update with a validator, and a timeout means no.",
-  "Never put secrets in workflow inputs or results, because they live in history."
+  "Replay gives back recorded results: after a kill, the new worker asked the model 0 times.",
+  "One retry layer: `max_retries=0` on the client, request errors not retried, the rest retried with a cap.",
+  "A call in flight runs again after its timeout, so each write needs an idempotency key.",
+  "Approval is a Query and an Update with a validator. No answer in time means no.",
+  "Never put a key in workflow inputs or results, because they stay in the history."
  ],
  "check": [
   {
-   "q": "A teammate calls `anthropic.Anthropic().messages.create(...)` straight inside `run()` of the workflow. What is wrong?",
+   "q": "A teammate calls the model client straight inside `run()` of the workflow. What is wrong?",
    "options": [
-    "Nothing, because Temporal records every HTTP call that the workflow makes, and it replays the saved reply",
-    "On replay, the call runs again and can answer differently, so the run diverges. It must be an activity",
-    "Only streaming breaks, because a workflow cannot hold an open connection for long",
-    "It makes the workflow faster, because there is no activity overhead, so nothing is wrong"
+    "Nothing, because Temporal records each HTTP call that the workflow makes and replays the saved reply",
+    "On replay the call runs again and can answer differently, so it belongs in an activity",
+    "Only streaming breaks, because a workflow cannot hold an open connection for many minutes",
+    "It makes the workflow faster with no activity overhead, so it is a good change to keep"
    ],
    "answer": 1,
-   "why": "Temporal runs workflow code again on replay. Anything that is not deterministic belongs in an activity, whose result Temporal records."
+   "why": "Temporal runs workflow code again on replay. Each call to the outside world belongs in an activity, whose result Temporal records."
   },
   {
-   "q": "Your LLM activity gets a 401 from the API. With the code of this lesson, what does Temporal do?",
+   "q": "Your model activity gets a 404, because the model name is wrong. With the code of this lesson, what does Temporal do?",
    "options": [
-    "It retries forever with backoff, as for every activity error",
+    "It retries without a limit, with a longer wait each time",
     "It retries 3 times, and then it fails the whole workflow",
-    "It fails the activity at once, because 401 is non-retryable",
-    "It switches to another model that does not need the key"
+    "It fails the activity at once, and the workflow fails",
+    "It switches to another model that the server keeps on its disk"
    ],
    "answer": 2,
-   "why": "A bad key does not fix itself, so `call_llm` raises a non-retryable `ApplicationError`."
+   "why": "A wrong model name does not fix itself, so `call_llm` raises a non-retryable `ApplicationError`. On our test Mac the workflow failed in 2.3 seconds."
   },
   {
-   "q": "You want the Approve button to tell the user at once when the run rejects an old approval. Which Temporal feature fits?",
+   "q": "The worker dies while `call_llm` runs. A new worker starts at once. When does the model call run again?",
    "options": [
-    "An Update with a validator: it returns a result and can reject before Temporal records anything",
-    "A Signal, because it is faster than an Update, and the run can answer the button with a second signal",
-    "A Query, because it reads the state of the run and returns it to the button right away",
-    "A new workflow for each click, so that each approval gets its own result and its own history"
+    "At once, because the new worker reads the old call in the history of the run",
+    "Never, because Temporal gives back the result from the history of the run",
+    "When the start-to-close timeout of that try runs out, about 60 seconds here",
+    "Only when a person resets the run by hand in the Web UI of Temporal"
    ],
-   "answer": 0,
-   "why": "A Signal returns nothing. The validator of an Update can refuse an old request id and send the reason straight back."
+   "answer": 2,
+   "why": "The server does not know that the worker died until the timeout of the try runs out. On our test Mac attempt 2 ran 62.1 seconds after the restart."
   }
  ],
  "deeper": {
-  "minutes": 14,
-  "body": "Temporal ships official integrations for agent frameworks ([integrations](https://docs.temporal.io/develop/integrations)):\n\n- Python: the OpenAI Agents SDK, Pydantic AI, Google ADK, LangGraph and others.\n- TypeScript: the Vercel AI SDK, Mastra, OpenAI Agents and Google ADK.\n- Java: Spring AI.\n- Go: Google ADK.\n\nThe OpenAI Agents SDK integration is its own package, `temporalio-openai-agents`, at version 1.1.0 since October 2026 ([integration docs](https://docs.temporal.io/develop/python/integrations/openai-agents)). It needs the Python SDK of Temporal at 1.33.0 or later. Its parts:\n\n- `OpenAIAgentsPlugin` on the client turns each model call into an activity, with a default timeout of 60 seconds.\n- `activity_as_tool()` runs an I/O tool as an activity.\n- A plain `@function_tool` runs inside the workflow, so it must be deterministic.\n- Each MCP call becomes an activity, and `on_approval_request` can wait on a Signal or an Update.\n- `LocalShellTool`, `ComputerTool` and `SQLiteSession` are not supported.\n\nTemporal announced it as a public preview in July 2025. The docs no longer call it a preview. Our research found no announcement of general availability, so check its status before you depend on it.\n\nThe Claude recipe adds one neat trick ([Claude loop recipe](https://docs.temporal.io/ai-cookbook/agentic-loop-tool-call-claude-python)). Tools run through a dynamic activity, `@activity.defn(dynamic=True)`, which uses the name of the tool as its activity type. Every tool call then shows up by name in the Temporal UI, with no extra code for each tool.\n\nCode changes while runs are in flight need care. A run that waits five days for approval meets a new deploy. Temporal answers with versioning. `Workflow.getVersion` in the Java SDK, or worker versioning, keeps old runs on old logic. The multi-agent research system of Anthropic used rainbow deployments for the same reason.\n\nAn interview angle: \"How do you make an agent survive crashes and deploys?\" A strong answer covers five points:\n\n- Durable execution: model calls and tool calls as activities, with retries and timeouts.\n- One retry layer: the retries of the SDK off, and 4xx errors non-retryable.\n- Deterministic workflow code, versioning for runs in flight, and continue-as-new for long histories.\n- Idempotent tools, so a retried write never pays twice.\n- A contrast with LangGraph. LangGraph saves a checkpoint after each graph step and runs the interrupted node again. Temporal records every activity result."
+  "minutes": 10,
+  "body": "Temporal lists official integrations for agent frameworks on its [integrations page](https://docs.temporal.io/develop/integrations):\n\n- Python: the OpenAI Agents SDK, Pydantic AI, LangGraph, Google ADK, the Claude Agent SDK and others.\n- TypeScript: the AI SDK by Vercel, Mastra, the OpenAI Agents SDK and others.\n- Java: Spring AI. Go: Google ADK.\n\nThe OpenAI Agents SDK integration is its own package, `temporalio-openai-agents` ([integration docs](https://docs.temporal.io/develop/python/integrations/openai-agents)). It needs the Python SDK of Temporal at 1.36.0 or later. Its parts:\n\n- `OpenAIAgentsPlugin` on the client and the worker turns each model call into an activity, with a default `start_to_close_timeout` of 60 seconds.\n- `activity_as_tool()` runs an I/O tool as an activity.\n- `LocalShellTool`, `ComputerTool` and `SQLiteSession` are not supported.\n\nWe did not run the integration for this lesson.\n\nThe [Claude loop recipe](https://docs.temporal.io/ai-cookbook/agentic-loop-tool-call-claude-python) adds one trick. Tools run through a dynamic activity, `@activity.defn(dynamic=True)`, so the agent is not tied to a fixed list of tools.\n\nCode changes while runs wait need care. Part 2 showed the error that a changed order of activities gives. Temporal answers with versioning: `workflow.patched()` in Python, or worker versioning, keeps old runs on old logic.\n\nAn interview angle: \"How do you make an agent survive crashes and deploys?\" A strong answer covers four points:\n\n- Model calls and tool calls as activities, with retries and timeouts, and the retries of the client off.\n- Deterministic workflow code, versioning for runs that wait, and continue-as-new for long histories.\n- Idempotent tools, because a call in flight runs again after its timeout.\n- A contrast with LangGraph: it saves a checkpoint after each node and runs the stopped node again from its first line. Temporal records each activity result."
  },
  "sources": [
   {
@@ -330,73 +373,71 @@
    "url": "https://docs.temporal.io/develop/python/message-passing"
   },
   {
+   "title": "Human in the loop (Temporal AI cookbook)",
+   "url": "https://docs.temporal.io/ai-cookbook/human-in-the-loop-python"
+  },
+  {
    "title": "Retry policies (Temporal docs)",
    "url": "https://docs.temporal.io/encyclopedia/retry-policies"
+  },
+  {
+   "title": "OpenAI Agents SDK integration (Temporal docs)",
+   "url": "https://docs.temporal.io/develop/python/integrations/openai-agents"
   }
  ],
  "before": [
   {
    "id": "w03d5",
-   "idea": "Some API errors are worth a retry, such as rate limits and server errors, and others are not. A retry waits a little longer each time, and only an idempotent call is safe to repeat."
+   "idea": "Some API errors are worth a retry, such as rate limits and server errors, and others are not. Only an idempotent call is safe to repeat."
   },
   {
    "id": "w08d3",
-   "idea": "An agent loop is your code. It calls the model, runs the tools that the model asks for, and feeds the results back. It repeats until the model answers or a cap stops it."
+   "idea": "An agent loop is your code. It calls the model, runs the tools that the model asks for, and repeats until the model answers or a cap stops it."
   },
   {
    "id": "w08d7",
-   "idea": "The payment tool of w08d7 sends an idempotency key. A second run finds the first payment and makes no second one."
+   "idea": "The payment tool builds an idempotency key from the request. A repeated call finds the first payment and makes no second one."
   },
   {
    "id": "w09d4",
-   "idea": "A safe approval pauses the run and records the yes or no of a person against one request id and one approver. Then the run resumes. No answer in time means no."
+   "idea": "A safe approval pauses the run and records the yes or no of one person against one request id. No answer in time means no."
   }
  ],
  "iso": {
-  "intro": "A durable agent loop on Temporal. Step through the crash, the split between workflow and activities, one retry layer, the approval as an Update, and a worker that dies on purpose.",
+  "intro": "Ana asks the bill-pay agent to pay her power bill, and Raj deploys while the payment waits. Step through the same agent as a Temporal workflow that keeps the run.",
   "learn": [
-   "Why a restart loses the run",
-   "What the history records",
-   "Where each line of code goes",
-   "Who retries a failed call",
+   "Why a restart loses a plain agent loop",
+   "What the history records, and what replay does",
+   "Who retries a failed model call",
    "How a yes reaches a waiting run",
-   "What survives a crash"
+   "What survives a killed worker, and what runs again",
+   "What a crash costs each design"
   ],
   "steps": [
    {
-    "t": "A restart forgets the run",
+    "t": "A deploy ends the loop while the payment waits",
     "sec": 0,
-    "b": "The plain agent loop keeps its messages and the pending payment in memory. A deploy wipes them, and a fresh start can pay twice. Temporal keeps an event history on its server.",
+    "b": "Ana asks to pay BILL-1001, $84.20, and the loop waits for her yes. Raj deploys, and the loop is gone. On Temporal the run waits on the server.",
     "c": [
-     "insight",
-     "Key idea",
-     "Durable execution saves progress step by step, so a run continues after a crash."
+     "warn",
+     "Problem",
+     "A loop in one process dies with the process."
     ]
    },
    {
-    "t": "Activities act, history remembers",
+    "t": "Activities act, and the history keeps each reply",
     "sec": 1,
-    "b": "<code>call_llm</code> and <code>run_tool</code> run as activities, and the server writes each result into the history. On replay, each activity gets its result back from history.",
+    "b": "<code>call_llm</code> and <code>run_tool</code> are activities. One run has 42 events. A new first activity under a waiting run gives a nondeterminism error.",
     "c": [
-     "next",
-     "Rule",
+     "insight",
+     "Key idea",
      "Workflow code decides. Everything that touches the outside world goes in an activity."
     ]
    },
    {
-    "t": "Where each line goes",
-    "sec": 1,
-    "b": "A line that touches the outside world goes in an activity. A decision stays in the workflow. For time and ids, the workflow uses <code>workflow.now()</code> and <code>workflow.uuid4()</code>.",
-    "c": [
-     "warn",
-     "The trap",
-     "A model call in workflow code works on the first run, and it breaks on replay."
-    ]
-   },
-   {
-    "t": "One retry layer",
+    "t": "The model server stops, and Temporal waits longer each try",
     "sec": 2,
-    "b": "The SDK and Temporal both retry, so the tries multiply. The client gets <code>max_retries=0</code>, a 4xx error is non-retryable, and Temporal backs off on 429 and 5xx errors.",
+    "b": "The client has <code>max_retries=0</code>. Temporal waits 2, 4, 8, 16 and 30 seconds. A 404 fails at once.",
     "c": [
      "next",
      "Rule",
@@ -404,9 +445,9 @@
     ]
    },
    {
-    "t": "The yes arrives as an Update",
+    "t": "The validator refuses an old id, and the yes gets an answer",
     "sec": 3,
-    "b": "<code>ask_human</code> waits up to 24 hours. The app reads the wait with the <code>pending_payment</code> Query and sends <code>decide</code> as an Update. The validator rejects a wrong id first.",
+    "b": "The app reads the wait with a Query. An Update with an old id is refused before the history. The right one returns <code>approved</code>.",
     "c": [
      "tip",
      "Tip",
@@ -414,13 +455,23 @@
     ]
    },
    {
-    "t": "Kill the worker",
+    "t": "A killed worker loses nothing, and no model call runs again",
     "sec": 4,
-    "b": "With no worker, the run still waits on the server. A new worker replays the model replies from history. After the yes, one tool call runs, and the key stops a double payment.",
+    "b": "The run shows Running with no worker. After 10.0 seconds a new worker replays it, and asks the model 0 times. No try paid twice.",
     "c": [
      "warn",
      "Watch out",
-     "History stores inputs and results. Never pass an API key through them."
+     "A call in flight runs again after its timeout."
+    ]
+   },
+   {
+    "t": "The next deploy keeps the run, and the key guards each write",
+    "sec": 5,
+    "b": "With no durable run, a crash repeats 12 model calls in the agent. On Temporal it repeats none that finished.",
+    "c": [
+     "next",
+     "Key idea",
+     "Temporal for the run, the key for each write."
     ]
    }
   ]
