@@ -1,122 +1,125 @@
 {
  "lesson": "w11d6",
- "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w11d6.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w11d6.js reads the beat index). 'say' is what the voice reads when it differs from the caption. These steps play silent until they are voiced.",
  "steps": [
   {
    "beats": [
     {
-     "text": "A customer sends a photo of a paper bill. The model reads only tokens, so the photo must become tokens first."
+     "text": "Mia pays her power bill in the app. She sends a phone photo of the paper bill, 4032 by 3024 pixels.",
+     "say": "Mia pays her power bill in the app. She sends a full-size phone photo of the paper bill."
     },
     {
-     "text": "A vision encoder cuts the photo into squares of 28 by 28 pixels, and turns each square into a vector.",
-     "say": "A vision encoder cuts the photo into squares of twenty eight by twenty eight pixels, and turns each square into a vector."
+     "text": "The model reads only tokens. A vision encoder cuts the photo into patches, and each patch becomes one token."
     },
     {
-     "text": "Each vector is one token. The vectors go to the language model next to the text of your question."
+     "text": "On a Claude 5.5 model, the photo shrinks to 2212 by 1659 first. Its 79 by 60 patches cost 4,740 tokens.",
+     "say": "On a Claude five point five model, the photo shrinks to fit first. Its patches cost four thousand seven hundred and forty tokens."
+    },
+    {
+     "text": "Leo runs the intake on a local model. It counts its own patches: 11,846 tokens for the same photo. What does that cost him?",
+     "say": "Leo runs the intake on a local model. It counts its own patches: almost twelve thousand tokens for the same photo. What does that cost him?"
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "One 28×28 patch is one token."
+    "Each model counts its own patches. Count the tokens before you send."
    ]
   },
   {
    "beats": [
     {
-     "text": "Claude multiplies the squares across by the squares down. A 1000×1000 image costs 1,296 tokens.",
-     "say": "Claude multiplies the squares across by the squares down. An image of one thousand by one thousand pixels costs one thousand two hundred ninety six tokens."
+     "text": "Leo builds one user message. The image block comes first, with the photo as base64 text.",
+     "say": "Leo builds one user message. The image block comes first, with the photo as base sixty-four text."
     },
     {
-     "text": "A full phone photo first shrinks to fit the limit. On a Claude 5.5 model, it still costs about 4,740 tokens.",
-     "say": "A full phone photo first shrinks to fit the limit. On a Claude five point five model, the photo still costs about four thousand seven hundred forty tokens."
+     "text": "The question comes second: give the biller, the due date and the amount as JSON.",
+     "say": "The question comes second: give the biller, the due date and the amount as J S O N."
     },
     {
-     "text": "A crop of the amount box costs 645 tokens, about 86% less. The card number also stays out of the request.",
-     "say": "A crop of the amount box costs six hundred forty five tokens, about eighty six percent less. The card number also stays out of the request."
+     "text": "The same request goes to the local model, or to Claude with a key. Leo keeps it local."
+    },
+    {
+     "text": "On the fake bill, the local model answers City Power, the due date and $84.20. But the full photo is another story.",
+     "say": "On the fake bill, the local model answers City Power, the due date and eighty-four dollars and twenty cents. But the full photo is another story."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Crop and shrink an image before you send it: you pay for every patch."
+    "The same request goes to the local model, and to Claude with your key."
    ]
   },
   {
    "beats": [
     {
-     "text": "The model returns JSON with three fields: the biller, the due date and the amount due.",
-     "say": "The model returns three fields: the biller, the due date and the amount due."
+     "text": "Leo sends the full photo, and the wait grows. At full size, the local runner failed in 4 of 5 tries.",
+     "say": "Leo sends the full photo, and the wait grows. At full size, the local runner failed in four of five tries."
     },
     {
-     "text": "Shrink the image too far, and a field comes back empty or wrong."
+     "text": "So Leo shrinks the bill hard, to save tokens. At 100 pixels, the model still answers, with no null.",
+     "say": "So Leo shrinks the bill hard, to save tokens. At one hundred pixels, the model still answers, with no null."
     },
     {
-     "text": "An empty field goes to a person. The amount must also match the record of the biller before any money moves."
+     "text": "The amount is right in 1 of 10 runs. It says 84.29 in the right shape, and the check says nothing.",
+     "say": "The amount is right in one of ten runs. It says eighty-four twenty-nine in the right shape, and the check says nothing."
+    },
+    {
+     "text": "Leo sends 1000 pixels, 765 tokens, and compares each amount with the record of the biller. Then Mia calls.",
+     "say": "Leo sends a thousand pixels, and compares each amount with the record of the biller. Then Mia calls."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Compare each value from an image with a trusted record before any money moves."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Mia calls to stop autopay. Whisper runs on the Mac of Leo, so the audio stays there."
+    },
+    {
+     "text": "Mia reads her card number digit by digit. Whisper writes \"for 111-1111-1111-1111\".",
+     "say": "Mia reads her card number digit by digit. Whisper writes her first four as the word for."
+    },
+    {
+     "text": "The old mask needs 16 digits, so 15 digits reach the log. Of 32 card calls, 23 kept digits.",
+     "say": "The old mask needs sixteen digits, so fifteen digits reach the log. Of thirty-two card calls, twenty-three kept digits."
+    },
+    {
+     "text": "The new mask counts any run of 12 or more digits, and none kept digits. Now Mia waits for a reply.",
+     "say": "The new mask counts any run of twelve or more digits, and none kept digits. Now Mia waits for a reply."
     }
    ],
    "rule": [
     "warn",
     "Watch out",
-    "Treat a value from an image as unverified until it matches a trusted record."
+    "Mask with a count of digits. A spoken number does not keep its shape."
    ]
   },
   {
    "beats": [
     {
-     "text": "A caller leaves a voice note. Whisper turns the sound into a spectrogram, a picture of the pitches at each moment."
+     "text": "One turn runs three stages in a row: hear, think and speak. With the models loaded, it took 2.7 s.",
+     "say": "One turn runs three stages in a row: hear, think and speak. With the models loaded, it took under three seconds."
     },
     {
-     "text": "An encoder turns that picture into vectors. A decoder writes the text, one token at a time."
+     "text": "One reply said that her bill was paid. The turn has no payment tool, so nothing was paid."
     },
     {
-     "text": "Whisper runs on your Mac with mlx-whisper, so the recording stays there. In the cloud, OpenAI now recommends gpt-transcribe.",
-     "say": "Whisper runs on your Mac with M L X Whisper, so the recording stays there. In the cloud, Open A I now recommends G P T transcribe."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Tip",
-    "Use gpt-transcribe, or Whisper on your Mac. whisper-1 shuts down in February 2027."
-   ]
-  },
-  {
-   "beats": [
-    {
-     "text": "A voice agent chains three parts: speech to text, the language model, and text to speech."
+     "text": "Back to the bill of Mia: the amount matches the record, and the log shows ****1111.",
+     "say": "Back to the bill of Mia: the amount matches the record, and the log shows only the last four digits."
     },
     {
-     "text": "When the parts run one after another, a turn often takes 2 to 4 seconds.",
-     "say": "When the parts run one after another, a turn often takes two to four seconds."
-    },
-    {
-     "text": "When each stage streams into the next, a turn can get under 1 second. A speech-to-speech model goes lower still.",
-     "say": "When each stage streams into the next, a turn can get under one second. A model that hears speech and answers in speech goes lower still."
-    }
-   ],
-   "rule": [
-    "insight",
-    "Key idea",
-    "Stream each stage into the next to cut the delay."
-   ]
-  },
-  {
-   "beats": [
-    {
-     "text": "Card numbers arrive in both ways. A caller reads one aloud, and a photo of a statement shows one."
-    },
-    {
-     "text": "Mask the number in the image before it leaves your system. Keep only the last 4 digits in the transcript.",
-     "say": "Mask the number in the image before it leaves your system. Keep only the last four digits in the transcript."
-    },
-    {
-     "text": "Then the provider, the log and the trace never see the full number."
+     "text": "Now open your own code. Where does an image or a transcript reach a model or a log before a mask?"
     }
    ],
    "rule": [
     "next",
     "Next",
-    "w11d8 makes a model server fast and cheap."
+    "A voice agent loop adds tools, a read-back and a spoken yes."
    ]
   }
  ]
