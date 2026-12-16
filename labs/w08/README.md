@@ -14,6 +14,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Start the Ollama
 | w08d7 Build: 3-tool agent | `w08/billpay_db.py`, `billpay_tools.py`, `billpay_agent.py` (Claude), `billpay_agent_local.py` (Ollama) | `uv run python w08/billpay_db.py && uv run python w08/billpay_agent_local.py` |
 | w08d8 Agentic RAG | `rag_agent/tools.py`, `agent.py`, `compare.py`; tries: `w08/router_check.py`, `w08/gate_check.py` | `RAG_AGENT_MODEL=claude-haiku-5-5 uv run python -m rag_agent.agent "My payment PAY-0043 failed. Will you retry it?"` |
 | w08d9 LangGraph hands-on | `lg/graph.py`, `lg/run.py`; try: `w08/stream_state.py` | `uv run python -m lg.run --sqlite --thread t1` |
+| w08d11 Tools from an OpenAPI file (optional) | `w08/billpay_api.json`, `openapi_tools.py`, `load_handlers.py`, `handlers/`, `tool_notes.py`, `openapi_agent.py`; measure: `openapi_choice.py`; test: `tests/test_openapi_tools.py`. All run on the local model | `uv run python w08/openapi_tools.py` |
 
 ## Notes
 

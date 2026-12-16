@@ -1,6 +1,8 @@
-# pya/solutions/drills.py: model answers for the 30 drills (pyd6)
+# pya/solutions/drills.py: model answers for the 30 drills and the 4 extra ones (pyd6)
 import asyncio
+import importlib
 import json
+import subprocess
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
@@ -193,3 +195,27 @@ async def double(x):
 
 async def double_all(nums):
     return await asyncio.gather(*(double(n) for n in nums))
+
+
+# Extra ---------------------------------------------------------------------------------------
+
+def run_text(args):
+    return subprocess.run(args, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def run_or_none(args, seconds):
+    try:
+        return subprocess.run(args, capture_output=True, text=True, check=True, timeout=seconds).stdout.strip()
+    except subprocess.TimeoutExpired:
+        return None
+
+
+def load_function(name):
+    module, _, function = name.partition(":")
+    return getattr(importlib.import_module(module), function)
+
+
+def load_allowed(name, allowed):
+    if name.partition(":")[0] not in allowed:
+        raise ValueError(f"not allowed: {name}")
+    return load_function(name)
