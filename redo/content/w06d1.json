@@ -99,6 +99,12 @@
      "src": "# w06/idf_peek.py\n\"\"\"How much is each word worth to BM25? Print IDF weights from your own index.\nRun: uv run python w06/idf_peek.py\n\"\"\"\nfrom rag.hybrid import INDEX, tokenize\n\nprint(\"question tokens:\", tokenize(\"What does return code R03 mean?\"))\nfor word in [\"r03\", \"returned\", \"autopay\", \"payment\", \"bounced\"]:\n    weight = INDEX.idf.get(word)            # None: the word is in no chunk at all\n    print(f\"  {word:9} {'not in any chunk' if weight is None else f'{weight:.2f}'}\")\n",
      "run": "uv run python w06/idf_peek.py"
     }
+   },
+   "fig": {
+    "id": "idf",
+    "title": "A rare word weighs more than a common one",
+    "lead": "The BM25 weight (IDF) of four words in the course docs.",
+    "caption": "The output of `w06/idf_peek.py`. BM25 needs no model, so these weights are the same on every machine."
    }
   },
   {
