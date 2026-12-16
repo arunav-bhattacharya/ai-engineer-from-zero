@@ -48,7 +48,7 @@ if __name__ == "__main__":
     if a.history or not a.drill:
         for row in map(json.loads, LOG.read_text().splitlines() if LOG.exists() else []):
             print(f"{row['date']}  {row['drill']:<6} {row['used']:>5} of {row['limit']:g} min  "
-                  f"{'pass' if row['passed'] else 'FAIL'}")
+                  f"{'pass' if row['passed'] else 'FAIL'}{'  over time' if row['used'] > row['limit'] else ''}")
         raise SystemExit(0 if LOG.exists() else "No drills logged yet. Start with: uv run python w14/coding_drill.py retry")
     file, minutes = DRILLS[a.drill]
     minutes = a.minutes or minutes
@@ -65,5 +65,6 @@ if __name__ == "__main__":
     with LOG.open("a") as f:
         f.write(json.dumps({"date": str(date.today()), "drill": a.drill, "used": used, "limit": minutes,
                             "passed": passed}) + "\n")
-    print(f"\n{a.drill}: {'tests pass' if passed else 'tests FAIL'} after {used:g} of {minutes:g} minutes.")
+    over = " Over the time box: try it again." if used > minutes else ""
+    print(f"\n{a.drill}: {'tests pass' if passed else 'tests FAIL'} after {used:g} of {minutes:g} minutes.{over}")
     print(f"Now compare with w14/solutions/{file}, and say out loud why each line is there.")
