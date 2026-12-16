@@ -96,7 +96,7 @@
   },
   {
    "h": "Save chat threads in a database",
-   "body": "`memory.py` keeps the chat in a Python list, so a restart forgets it. A real app saves each conversation as a thread: one ID, with its messages stored in order. `threads.py` uses two tables. The `threads` table holds the owner, the summary and the last update. The `messages` table holds one row per message. The same two tables work in Postgres.\n\nEach turn follows four steps:\n1. Load the summary and the messages after it. This is the smaller view from the first section.\n2. Call the model.\n3. Save the question and the reply in one transaction, so that a crash never leaves half a turn.\n4. When more than 10 messages wait, fold the oldest into the summary and keep the newest 6.\n\nThree rules carry over from your payment services:\n- Check the owner. Take the user ID from the login session, and refuse a thread that belongs to someone else.\n- Set a retention rule, such as \"delete threads idle for 90 days\", and run it on a schedule.\n- Make \"delete this chat\" complete: the thread, its summary and every message. Logs and saved facts count too. [Article 17 of the GDPR](https://gdpr-info.eu/art-17-gdpr/), the data protection law of the EU, asks for erasure \"without undue delay\".\n\nFrameworks do this for you. [Sessions in the OpenAI Agents SDK](https://openai.github.io/openai-agents-python/sessions/) store history by session ID, in SQLite or Postgres. w08d9 shows LangGraph checkpointers, which save state by `thread_id`.",
+   "body": "`memory.py` keeps the chat in a Python list, so a restart forgets it. A real app saves each conversation as a thread: one ID, with its messages stored in order. `threads.py` uses two tables. The `threads` table holds the owner, the summary and the last update. The `messages` table holds one row per message. The same two tables work in Postgres.\n\nEach turn follows four steps:\n1. Load the summary and the messages after it. This is the smaller view from the first section.\n2. Call the model.\n3. Save the question and the reply in one transaction, so that a crash never leaves half a turn.\n4. When more than 10 messages wait, fold the oldest into the summary and keep the newest 6.\n\nThree rules carry over from your payment services:\n- Check the owner. Take the user ID from the login session, and refuse a thread that belongs to someone else.\n- Set a retention rule, such as \"delete threads idle for 90 days\", and run it on a schedule.\n- Make \"delete this chat\" complete: the thread, its summary and every message. Logs and saved facts count too. [Article 17 of the GDPR](https://gdpr-info.eu/art-17-gdpr/), the data protection law of the EU, asks for erasure \"without undue delay\".\n\nWhich store do you choose? Start with Postgres. Redis and DynamoDB fit other loads:\n\n| | Postgres | Redis | DynamoDB |\n|---|---|---|---|\n| Good for | chats and facts in one transaction | the live chat window | very many threads |\n| Limit | one server takes the writes | a crash can lose one second | 400 KB for one item |\n| Old data | a scheduled delete | `EXPIRE` deletes the key | TTL deletes within a few days |\n| Search by meaning | pgvector | vector sets, from version 8 | another service, such as OpenSearch |\n\nWith Redis, the lost second is for the `everysec` setting.\n\nDynamoDB has two traps. [A read in DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html) can be a little old by default. So the next turn can miss the message that you just saved. Ask for a consistent read when you load a thread. And save one item for each message, so that a long chat stays under the limit.\n\nKeep one store as the record. If you put Redis in front of it, the copy in Redis is a cache, and \"delete this chat\" must clear both. These facts come from the docs of each store. We ran only Postgres and SQLite.\n\nFrameworks do this for you. [Sessions in the OpenAI Agents SDK](https://openai.github.io/openai-agents-python/sessions/) store history by session ID, in SQLite or Postgres. w08d9 shows LangGraph checkpointers, which save state by `thread_id`.",
    "refs": [
     {
      "title": "Sessions (OpenAI Agents SDK docs)",
@@ -106,6 +106,21 @@
     {
      "title": "Persistence (LangGraph docs)",
      "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+     "kind": "docs"
+    },
+    {
+     "title": "Persistence (Redis docs)",
+     "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/",
+     "kind": "docs"
+    },
+    {
+     "title": "Read consistency (Amazon DynamoDB docs)",
+     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Time to live (Amazon DynamoDB docs)",
+     "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html",
      "kind": "docs"
     }
    ],

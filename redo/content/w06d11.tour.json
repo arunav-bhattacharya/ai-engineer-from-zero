@@ -1,0 +1,158 @@
+{
+ "lesson": "w06d11",
+ "note": "One story for the full page. One beat is one caption and the diagram state while it is spoken (scenes/w06d11.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "You run the mail room of a help office. A writer brings a page about late fees."
+    },
+    {
+     "text": "A customer waits for it at the shelf. But Ines must cut it into cards, and a slow model turns each card into numbers."
+    },
+    {
+     "text": "So the writer stands at the door until the last card is ready."
+    },
+    {
+     "text": "Now you keep the page, hang a ticket on the rail, and let the writer go."
+    },
+    {
+     "text": "In your code, the page and its ticket go into one transaction. The rail fills, and Omar comes to help."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The user waits for the save, not for the model."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Ines and Omar look at the rail at the same moment, and both take ticket 1.",
+     "say": "Ines and Omar look at the rail at the same moment, and both take ticket one."
+    },
+    {
+     "text": "You expect 200 runs for 200 tickets. In our test, 169 tickets ran more than one time.",
+     "say": "You expect two hundred runs for two hundred tickets. In our test, one hundred and sixty-nine tickets ran more than one time."
+    },
+    {
+     "text": "So a clerk now locks a ticket first. The other clerk skips it."
+    },
+    {
+     "text": "In your code, this is SKIP LOCKED. In the same test, each ticket ran one time.",
+     "say": "In your code, this is skip locked. In the same test, each ticket ran one time."
+    },
+    {
+     "text": "A ticket also has a clock. After 30 seconds, it is free again. But what if Ines goes home in the middle?",
+     "say": "A ticket also has a clock. After thirty seconds, it is free again. But what if Ines goes home in the middle?"
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "Two clerks at one rail of tickets. Each one takes the next free ticket."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Ines puts three cards on the shelf, and goes home sick. The ticket still hangs on the rail."
+    },
+    {
+     "text": "After 30 seconds, Omar does the same work again. Now the shelf has six cards.",
+     "say": "After thirty seconds, Omar does the same work again. Now the shelf has six cards."
+    },
+    {
+     "text": "The customer asks for the late fee, and gets the same card two times. No alarm rings."
+    },
+    {
+     "text": "So each card gets a fixed place. Omar's card now replaces the card of Ines."
+    },
+    {
+     "text": "In your code, this is an upsert: three cards stay three cards. The next morning, a page comes that nobody can read."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Accept that a job runs two times, and make the second run harmless."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The page is from a café, and one letter in it is broken. Omar hangs the ticket back."
+    },
+    {
+     "text": "You hope that the next try helps. But a broken page stays broken."
+    },
+    {
+     "text": "So Omar waits longer after each try. In that time, another page goes in."
+    },
+    {
+     "text": "After three tries, the ticket comes to your desk, with its error. In your code, this desk is the dead-letter queue."
+    },
+    {
+     "text": "You repair the cause, and the café page goes in too. Now the shelf fills with copies."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "With no limit, a broken file runs again without end."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Four brands send almost the same page. The customer asks one question, and gets three copies of one card."
+    },
+    {
+     "text": "A useful card does not get in."
+    },
+    {
+     "text": "So a near copy now gets only a link to the first card. In your code, MinHash finds it with no model call."
+    },
+    {
+     "text": "But one brand has a fee of $25, not $30. MinHash calls this card a copy too.",
+     "say": "But one brand has a fee of twenty-five dollars, not thirty. MinHash calls this card a copy too."
+    },
+    {
+     "text": "So Omar also checks the numbers and the word \"not\". Both fees stay, and the office moves to a larger house.",
+     "say": "So Omar also checks the numbers and the word not. Both fees stay, and the office moves to a larger house."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "\"You can\" and \"you cannot\" are almost the same text."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "In the cloud, the front door is S3, the rail is SQS, and each clerk is Lambda.",
+     "say": "In the cloud, the front door is S three, the rail is S Q S, and each clerk is Lambda."
+    },
+    {
+     "text": "Kafka has a row of pages and one bookmark. The bookmark cannot jump over a bad page."
+    },
+    {
+     "text": "So your code copies the bad page to a second row, and the bookmark moves on."
+    },
+    {
+     "text": "The customer comes back for the late fee. Each card is there one time."
+    },
+    {
+     "text": "In your own code, stop a worker in the middle of a job. What is on the shelf after the second run?"
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A queue takes out one job. A partition moves one position."
+   ]
+  }
+ ]
+}
