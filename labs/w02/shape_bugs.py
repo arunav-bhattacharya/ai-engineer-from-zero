@@ -18,7 +18,7 @@ def softmax(s, axis):
 
 
 def split_heads(m):
-    return m.reshape(H, T, DH)                         # BUG 1: one head now holds numbers of two tokens
+    return m.reshape(H, T, DH)                         # BUG 1: head 0 gets all of token 0 and half of token 1
 
 
 def scores_of(q, k):
@@ -44,7 +44,7 @@ def check(name, test):
 def heads_hold_one_token():
     q, flat = split_heads(x @ Wq), x @ Wq
     ok = all(np.allclose(q[h, t], flat[t, h * DH:(h + 1) * DH]) for h in range(H) for t in range(T))
-    return ok, f"shape {q.shape}; each row of each head comes from one token: {ok}"
+    return ok, f"shape {q.shape}; row t of head h is part h of token t: {ok}"
 
 
 def scores_shape():

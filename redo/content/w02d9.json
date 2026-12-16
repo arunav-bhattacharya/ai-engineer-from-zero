@@ -71,7 +71,7 @@
   },
   {
    "h": "Attention, one head at a time",
-   "body": "The attention half of a block does five things. Each step names its shape for 3 tokens and 2 heads of 4 numbers:\n\n1. Project. Multiply the token vectors by three learned matrices to get q, k and v. Each is (3, 8).\n2. Split into heads. Reshape (3, 8) to (3, 2, 4), then swap the first two axes: (2, 3, 4). Each head now holds 4 numbers for each token.\n3. Score. For each head, multiply q by the transpose of k, and divide by the square root of 4. The scores are (2, 3, 3): one 3 × 3 table per head.\n4. Mask and weigh. Set the scores of later tokens to minus infinity. Then a softmax over each row gives weights that add up to 1.\n5. Mix and join. Multiply the weights by v to get (2, 3, 4). Join the heads back to (3, 8), and multiply by an output matrix.\n\nStep 2 is where the bug of the teammate lives. A direct reshape to (2, 3, 4) also gives the right shape. But a reshape reads the numbers in their stored order, so one head row now holds numbers from two tokens. Nothing crashes, and the model learns nothing useful. The fix is the order of step 2: first reshape to (3, 2, 4), then swap the axes.\n\n**A right shape does not prove right data. Test the values too.**\n\nLlama 3 8B adds one change. It has 32 query heads, and only 8 key and value heads. Each group of 4 query heads shares one key head and one value head. So k and v are (T, 1024) instead of (T, 4096), and the KV cache is 4 times smaller.\n\nAttention mixes the tokens. Next, we see what keeps 32 of these blocks stable, and where most of the numbers live.",
+   "body": "The attention half of a block does five things. Each step names its shape for 3 tokens and 2 heads of 4 numbers:\n\n1. Project. Multiply the token vectors by three learned matrices to get q, k and v. Each is (3, 8).\n2. Split into heads. Reshape (3, 8) to (3, 2, 4), then swap the first two axes: (2, 3, 4). Each head now holds 4 numbers for each token.\n3. Score. For each head, multiply q by the transpose of k, and divide by the square root of 4. The scores are (2, 3, 3): one 3 × 3 table per head.\n4. Mask and weigh. Set the scores of later tokens to minus infinity. Then a softmax over each row gives weights that add up to 1.\n5. Mix and join. Multiply the weights by v to get (2, 3, 4). Join the heads back to (3, 8), and multiply by an output matrix.\n\nStep 2 is where the bug of the teammate lives. A direct reshape to (2, 3, 4) also gives the right shape. But a reshape reads the numbers in their stored order. So head 1 gets both halves of token 1 and the first half of token 2. Head 2 gets the second half of token 2 and both halves of token 3.\n\nNothing crashes, and the model learns nothing useful. The fix is the order of step 2: first reshape to (3, 2, 4), then swap the axes.\n\n**A right shape does not prove right data. Test the values too.**\n\nLlama 3 8B adds one change. It has 32 query heads, and only 8 key and value heads. Each group of 4 query heads shares one key head and one value head. So k and v are (T, 1024) instead of (T, 4096), and the KV cache is 4 times smaller.\n\nAttention mixes the tokens. Next, we see what keeps 32 of these blocks stable, and where most of the numbers live.",
    "try": {
     "title": "Change the heads",
     "minutes": 4,
@@ -88,7 +88,13 @@
      "url": "https://huggingface.co/NousResearch/Meta-Llama-3-8B/raw/main/config.json",
      "kind": "docs"
     }
-   ]
+   ],
+   "fig": {
+    "id": "split",
+    "title": "A direct reshape keeps the shape and gives each head the wrong numbers",
+    "lead": "Three tokens of 8 numbers, split into 2 heads. 1a is the first half of token 1.",
+    "caption": "Checked with numpy on a (3, 8) array. `w02/shape_bugs.py` fails its BUG 1 check for the same reason."
+   }
   },
   {
    "h": "Add, normalize, then widen",
@@ -113,7 +119,13 @@
      "url": "https://arxiv.org/abs/2002.05202",
      "kind": "read"
     }
-   ]
+   ],
+   "fig": {
+    "id": "residual",
+    "title": "Each half adds its change to x, and x itself goes past the change",
+    "lead": "One half of a block: x = x + f(norm(x)).",
+    "caption": "The shape (3, 8) comes from `w02/decoder_block.py`. In a block, f is attention in the first half and the feed-forward network in the second."
+   }
   },
   {
    "h": "Two softmaxes and the output head",
@@ -156,7 +168,13 @@
      "url": "https://arxiv.org/abs/2104.09864",
      "kind": "read"
     }
-   ]
+   ],
+   "fig": {
+    "id": "turn",
+    "title": "The score depends only on the distance, so 5 and 3 score like 105 and 103",
+    "lead": "The fastest pair of RoPE turns 1 radian for each position.",
+    "caption": "Pair 0 of `w02/rope_check.py` has the frequency 1. The score 2.8867 is its output for both pairs, and also for 5005 and 5003."
+   }
   }
  ],
  "analogy": "Think of a shared document that 32 reviewers edit in turn. Each reviewer adds comments and small edits, and nobody deletes the text to start again. In model terms, each reviewer is a layer, and each edit is the change that the layer adds to the residual. The analogy breaks at one point. A reviewer reads the whole document, but in attention each token reads only the tokens before it.",
@@ -197,7 +215,7 @@
   {
    "lang": "python",
    "title": "w02/shape_bugs.py",
-   "src": "# w02/shape_bugs.py\n\"\"\"A worksheet: four attention bugs. One crashes. Three run and give wrong numbers, which is worse.\nFix one BUG at a time, then run again until every check passes.\nRun: uv run python w02/shape_bugs.py\n\"\"\"\nimport numpy as np\n\nT, D, H = 3, 8, 2                # tokens, numbers per token, heads\nDH = D // H\nrng = np.random.default_rng(0)\nx = rng.normal(size=(T, D))\nWq = rng.normal(size=(D, D)) / np.sqrt(D)\n\n\ndef softmax(s, axis):\n    e = np.exp(s - s.max(axis=axis, keepdims=True))\n    return e / e.sum(axis=axis, keepdims=True)\n\n\ndef split_heads(m):\n    return m.reshape(H, T, DH)                         # BUG 1: one head now holds numbers of two tokens\n\n\ndef scores_of(q, k):\n    return q @ k / np.sqrt(DH)                         # BUG 2: the keys need a transpose\n\n\ndef weights_of(scores):\n    return softmax(scores, axis=1)                     # BUG 3: softmax must run over the keys, the last axis\n\n\ndef masked(scores):\n    return scores                                      # BUG 4: no causal mask, so token 0 sees token 2\n\n\ndef check(name, test):\n    try:\n        ok, detail = test()\n    except Exception as e:                             # a crash counts as a failure\n        ok, detail = False, f\"{type(e).__name__}: {str(e)[:60]}\"\n    print(f\"{'PASS' if ok else 'FAIL'}  {name}: {detail}\")\n\n\ndef heads_hold_one_token():\n    q, flat = split_heads(x @ Wq), x @ Wq\n    ok = all(np.allclose(q[h, t], flat[t, h * DH:(h + 1) * DH]) for h in range(H) for t in range(T))\n    return ok, f\"shape {q.shape}; each row of each head comes from one token: {ok}\"\n\n\ndef scores_shape():\n    s = scores_of(np.ones((H, T, DH)), np.ones((H, T, DH)))\n    return s.shape == (H, T, T), f\"scores shape {s.shape}, want {(H, T, T)}\"\n\n\ndef rows_sum_to_one():\n    sums = weights_of(np.arange(H * T * T, dtype=float).reshape(H, T, T) / 2).sum(axis=-1).round(3)\n    return np.allclose(sums, 1), f\"row sums of head 0: {sums[0].tolist()}\"\n\n\ndef no_peeking():\n    s = rng.normal(size=(H, T, T))\n    w = softmax(masked(s), axis=-1)\n    later = float(w[:, 0, 1:].sum())                   # weight that token 0 gives to tokens 1 and 2\n    return later == 0, f\"weight from token 0 to later tokens: {later:.3f}\"\n\n\ncheck(\"BUG 1, split heads\", heads_hold_one_token)\ncheck(\"BUG 2, scores shape\", scores_shape)\ncheck(\"BUG 3, softmax axis\", rows_sum_to_one)\ncheck(\"BUG 4, causal mask\", no_peeking)\n",
+   "src": "# w02/shape_bugs.py\n\"\"\"A worksheet: four attention bugs. One crashes. Three run and give wrong numbers, which is worse.\nFix one BUG at a time, then run again until every check passes.\nRun: uv run python w02/shape_bugs.py\n\"\"\"\nimport numpy as np\n\nT, D, H = 3, 8, 2                # tokens, numbers per token, heads\nDH = D // H\nrng = np.random.default_rng(0)\nx = rng.normal(size=(T, D))\nWq = rng.normal(size=(D, D)) / np.sqrt(D)\n\n\ndef softmax(s, axis):\n    e = np.exp(s - s.max(axis=axis, keepdims=True))\n    return e / e.sum(axis=axis, keepdims=True)\n\n\ndef split_heads(m):\n    return m.reshape(H, T, DH)                         # BUG 1: head 0 gets all of token 0 and half of token 1\n\n\ndef scores_of(q, k):\n    return q @ k / np.sqrt(DH)                         # BUG 2: the keys need a transpose\n\n\ndef weights_of(scores):\n    return softmax(scores, axis=1)                     # BUG 3: softmax must run over the keys, the last axis\n\n\ndef masked(scores):\n    return scores                                      # BUG 4: no causal mask, so token 0 sees token 2\n\n\ndef check(name, test):\n    try:\n        ok, detail = test()\n    except Exception as e:                             # a crash counts as a failure\n        ok, detail = False, f\"{type(e).__name__}: {str(e)[:60]}\"\n    print(f\"{'PASS' if ok else 'FAIL'}  {name}: {detail}\")\n\n\ndef heads_hold_one_token():\n    q, flat = split_heads(x @ Wq), x @ Wq\n    ok = all(np.allclose(q[h, t], flat[t, h * DH:(h + 1) * DH]) for h in range(H) for t in range(T))\n    return ok, f\"shape {q.shape}; row t of head h is part h of token t: {ok}\"\n\n\ndef scores_shape():\n    s = scores_of(np.ones((H, T, DH)), np.ones((H, T, DH)))\n    return s.shape == (H, T, T), f\"scores shape {s.shape}, want {(H, T, T)}\"\n\n\ndef rows_sum_to_one():\n    sums = weights_of(np.arange(H * T * T, dtype=float).reshape(H, T, T) / 2).sum(axis=-1).round(3)\n    return np.allclose(sums, 1), f\"row sums of head 0: {sums[0].tolist()}\"\n\n\ndef no_peeking():\n    s = rng.normal(size=(H, T, T))\n    w = softmax(masked(s), axis=-1)\n    later = float(w[:, 0, 1:].sum())                   # weight that token 0 gives to tokens 1 and 2\n    return later == 0, f\"weight from token 0 to later tokens: {later:.3f}\"\n\n\ncheck(\"BUG 1, split heads\", heads_hold_one_token)\ncheck(\"BUG 2, scores shape\", scores_shape)\ncheck(\"BUG 3, softmax axis\", rows_sum_to_one)\ncheck(\"BUG 4, causal mask\", no_peeking)\n",
    "run": "uv run python w02/shape_bugs.py"
   },
   {
@@ -208,7 +226,7 @@
   }
  ],
  "kotlin": "On the JVM, you rarely run a transformer by hand, but you do load models. ONNX Runtime for Java shows the input and output shapes of a model file. A shape of -1 means a size that can change, such as the batch size or the token count.\n\n```kotlin\nimport ai.onnxruntime.OrtEnvironment\nimport ai.onnxruntime.OrtSession\nimport ai.onnxruntime.TensorInfo\n\nfun printShapes(path: String) {\n    val env = OrtEnvironment.getEnvironment()\n    env.createSession(path, OrtSession.SessionOptions()).use { session ->\n        session.inputInfo.forEach { (name, node) ->\n            println(\"in  $name ${(node.info as TensorInfo).shape.contentToString()}\")\n        }\n        session.outputInfo.forEach { (name, node) ->\n            println(\"out $name ${(node.info as TensorInfo).shape.contentToString()}\")\n        }\n    }\n}\n```\n\nFor a decoder, expect `input_ids` as [-1, -1] and `logits` as [-1, -1, vocabulary size]. The last axis of the logits is the vocabulary, the same as the (3, 10) in this lesson.",
- "mistake": "A developer splits (T, d) into heads with `reshape(H, T, d // H)`. The shapes look right, and nothing crashes. But each head now holds numbers from two tokens, so the model learns nothing useful. Reshape to (T, H, d // H), then swap the first two axes. Add a test that checks one row of one head against the token that it comes from.",
+ "mistake": "A developer splits (T, d) into heads with `reshape(H, T, d // H)`. The shapes look right, and nothing crashes. But head 1 now gets both halves of token 1 and the first half of token 2, and head 2 gets the rest. So the model learns nothing useful. Reshape to (T, H, d // H), then swap the first two axes. Add a test that checks one row of one head against the token that it comes from.",
  "tie_in": "A block is like a Kotlin function of type `(Matrix) -> Matrix` with the same input and output shape. Because the types match, you can chain 32 of them, as you chain steps in a stream pipeline.",
  "task": {
   "title": "Trace a block and fix its bugs",
