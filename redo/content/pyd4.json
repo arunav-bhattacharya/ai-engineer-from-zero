@@ -162,7 +162,7 @@
   },
   {
    "h": ".env files and os.environ",
-   "body": "Settings that change from machine to machine come from environment variables, as in a twelve-factor Quarkus service. `os.environ`, from the standard `os` module, is a dict of them, and every value is text:\n\n- `os.environ[\"REGION\"]` raises `KeyError` when the variable is not set. Use it for a required setting.\n- `os.getenv(\"PAYMENTS_TIMEOUT\", \"5\")` returns a default instead. Use it for an optional setting.\n- Convert the text yourself: `float(...)`, `int(...)`, or a check such as `.lower() in (\"1\", \"true\", \"yes\")`.\n\nWhy fail on a missing required setting? A service that starts with a guessed value fails later, far from the cause. A `KeyError` at start-up names the variable.\n\nA `.env` file is a list of `NAME=value` lines. Programs do not read it by themselves, so something must load it. In this course, direnv, a small shell tool, loads the `.env` file of the repo when you `cd` into the repo. `uv run --env-file pya/demo.env` loads a file for one command. Other projects use the python-dotenv library, and call `load_dotenv()`.\n\nOne rule never bends. API keys never go in `.env` files in this course. They stay in the macOS Keychain, and direnv exports them, as you set up in the lesson Set up your Mac. A `.env` file holds only settings that are safe to read aloud, such as a URL or a timeout. Git ignores it all the same.",
+   "body": "Settings that change from machine to machine come from environment variables, as in a twelve-factor Quarkus service. `os.environ`, from the standard `os` module, is a dict of them, and every value is text:\n\n- `os.environ[\"REGION\"]` raises `KeyError` when the variable is not set. Use it for a required setting.\n- `os.getenv(\"PAYMENTS_TIMEOUT\", \"5\")` returns a default instead. Use it for an optional setting.\n- Convert the text yourself: `float(...)`, `int(...)`, or a check such as `.lower() in (\"1\", \"true\", \"yes\")`.\n\nWhy fail on a missing required setting? A service that starts with a guessed value fails later, far from the cause. A `KeyError` at start-up names the variable.\n\nA `.env` file is a list of `NAME=value` lines. Programs do not read it by themselves, so something must load it. In this course, direnv, a small shell tool, loads the `.env` file of the repo when you `cd` into the repo. `uv run --env-file pya/demo.env` loads a file for one command. Other projects use the python-dotenv library, and call `load_dotenv()`.\n\nOne rule never bends. API keys never go in `.env` files in this course. A key stays in one shell session, typed with hidden input, as you set up in the lesson Set up your Mac. A `.env` file holds only settings that are safe to read aloud, such as a URL or a timeout. Git ignores it all the same.",
    "refs": [
     {
      "title": "os: environment and files (Python docs)",
@@ -307,7 +307,7 @@
   "Commit `pyproject.toml` and `uv.lock`. Never commit `.venv`.",
   "A file is a module, and a folder is a package. Never give a file the name of a library.",
   "`if __name__ == \"__main__\":` runs only when you start the file directly.",
-  "Use `os.environ[\"X\"]` for a required setting and `os.getenv(\"X\", default)` for an optional one. Keys stay in the Keychain.",
+  "Use `os.environ[\"X\"]` for a required setting and `os.getenv(\"X\", default)` for an optional one. A key stays in one shell session.",
   "pytest: `test_` functions, a plain `assert`, `pytest.raises`, `parametrize`, and `-k`, `-x` and `-v`."
  ],
  "check": [
@@ -445,7 +445,7 @@
     "c": [
      "warn",
      "Rule",
-     "API keys stay in the Keychain, never in a .env file."
+     "API keys stay in one shell session, never in a .env file."
     ]
    },
    {
