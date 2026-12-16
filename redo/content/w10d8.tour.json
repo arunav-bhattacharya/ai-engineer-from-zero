@@ -1,22 +1,23 @@
 {
  "lesson": "w10d8",
- "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w10d8.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w10d8.js reads the beat index). 'say' is what the voice reads when it differs from the caption. These steps play silent until they are voiced.",
  "steps": [
   {
    "beats": [
     {
-     "text": "A customer asks: when does AutoPay run? The page posts the question to the stream endpoint, with a thread id.",
-     "say": "A customer asks: when does AutoPay run? The page posts the question to the stream endpoint, with a thread I D."
+     "text": "Mia opens the Acme BillPay help chat and asks: when does AutoPay run?",
+     "say": "Mia opens the Acme BillPay help chat and asks: when does AutoPay run?"
     },
     {
-     "text": "The first event is start. It carries the trace id, the name of this request's record in the logs. A status event follows: Searching the help docs.",
-     "say": "The first event is start. It carries the trace I D, the name of this request's record in the logs. A status event follows: searching the help docs."
+     "text": "A start event brings the trace id. A status event and four numbered sources follow.",
+     "say": "A start event brings the trace I D. A status event and four numbered sources follow."
     },
     {
-     "text": "The app searches the help docs and sends the numbered chunks as a sources event. Then the model writes, and each piece arrives as a token event."
+     "text": "On our test Mac, 30 token events follow, and a done event ends the stream after 0.47 to 0.73 s.",
+     "say": "On our test Mac, thirty token events follow, and a done event ends the stream after about half a second."
     },
     {
-     "text": "The last event is done. It says whether the bot refused, which sources it cited, and whether the answer is weak."
+     "text": "Mia asks: and on weekends? The thread holds her first turn, so the rewrite makes an AutoPay question. Then she asks for everything about AutoPay."
     }
    ],
    "rule": [
@@ -28,63 +29,17 @@
   {
    "beats": [
     {
-     "text": "The customer asks a follow-up: and on weekends? The page sends the same thread id, t-demo-1.",
-     "say": "The customer asks a follow-up: and on weekends? The page sends the same thread I D."
+     "text": "The page is a Streamlit script. Each message or click runs it again from the top, so the turns live in session state."
     },
     {
-     "text": "The server keeps the last six messages of each thread. A thread id is a name for one conversation.",
-     "say": "The server keeps the last six messages of each thread. A thread I D is a name for one conversation."
+     "text": "A long answer streams in. Mia has what she needs, and she presses stop."
     },
     {
-     "text": "Search cannot use \"and on weekends?\" alone. So a small model call reads the earlier turns and rewrites it into a full question.",
-     "say": "Search cannot use the follow-up alone. So a small model call reads the earlier turns and rewrites it into a full question."
+     "text": "The stop ends the script run, and the words stay. The server sees the closed stream and writes the turn as stopped after 1.2 s.",
+     "say": "The stop ends the script run, and the words stay. The server sees the closed stream and writes the turn as stopped after one point two seconds."
     },
     {
-     "text": "Then search runs on the full question, and the answer streams back as before."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Rule",
-    "Keep the thread on the server."
-   ]
-  },
-  {
-   "beats": [
-    {
-     "text": "Streamlit turns a Python script into a page. Every click or message reruns the whole script, from the top."
-    },
-    {
-     "text": "So the turns live in st.session_state, a dictionary that lasts as long as the browser tab.",
-     "say": "So the turns live in session state, a dictionary that lasts as long as the browser tab."
-    },
-    {
-     "text": "st.write_stream only wants text. The text_only() generator yields the tokens and keeps the status, sources and done events aside.",
-     "say": "The write stream function only wants text. A small generator yields the tokens, and keeps the status, sources and done events aside."
-    },
-    {
-     "text": "The page saves each turn before the answer streams, with the state running. The stop button needs that."
-    }
-   ],
-   "rule": [
-    "warn",
-    "Trap",
-    "A value outside session state is gone on the next click."
-   ]
-  },
-  {
-   "beats": [
-    {
-     "text": "The customer presses stop. In Streamlit, stop ends the script run, so the code after the stream never runs."
-    },
-    {
-     "text": "The stream closes too. The server sees the closed connection and stops the model, so the model writes no more tokens."
-    },
-    {
-     "text": "The server writes the turn to the trace with the status stopped."
-    },
-    {
-     "text": "On the next rerun, the page finds a turn still marked running. It keeps the text and shows: Stopped. The answer above is incomplete."
+     "text": "On her next message, the page finds the turn still marked as running, and it shows the stopped note. Then Mia asks about football."
     }
    ],
    "rule": [
@@ -96,72 +51,72 @@
   {
    "beats": [
     {
-     "text": "A question outside the help docs gets a refusal. The page shows it as a calm note, never as an error or an empty bubble."
+     "text": "In the same chat, Mia asks who won the 1998 football World Cup. The docs say nothing about football.",
+     "say": "In the same chat, Mia asks who won the nineteen ninety eight football World Cup. The docs say nothing about football."
     },
     {
-     "text": "A failure halfway arrives as an error event. The page keeps the partial text and shows the request id, so support can find the trace.",
-     "say": "A failure halfway arrives as an error event. The page keeps the partial text and shows the request I D, so support can find the trace."
+     "text": "The rewrite reads her AutoPay turns and makes an AutoPay question. The page shows an AutoPay answer with a source chip."
     },
     {
-     "text": "A weak answer gets a warning in words. A number like 82% reads as a promise, so the page shows no score.",
-     "say": "A weak answer gets a warning in words. A number like eighty-two percent reads as a promise, so the page shows no score."
+     "text": "Now a check reads the rewrite. The words football and World Cup are not in it, so the server searches her own words."
     },
     {
-     "text": "A cited answer shows numbered chips, only for the chunks that it cites. So [1] in the text opens the first chunk.",
-     "say": "A cited answer shows numbered chips, only for the chunks that it cites. So the one in brackets opens the first chunk."
+     "text": "The best match scores 0.434, under the gate of 0.5. Mia gets a calm note: the help docs do not cover this. But another answer still goes wrong.",
+     "say": "The best match scores zero point four three, under the gate of zero point five. Mia gets a calm note: the help docs do not cover this. But another answer still goes wrong."
     }
    ],
    "rule": [
-    "insight",
-    "Key idea",
-    "Each ending gets its own look."
+    "warn",
+    "Trap",
+    "Show what the bot searched for."
    ]
   },
   {
    "beats": [
     {
-     "text": "The customer clicks thumbs down. st.feedback returns 0, and the page posts the vote to /feedback.",
-     "say": "The customer clicks thumbs down. The feedback widget returns zero, and the page posts the vote to the feedback endpoint."
+     "text": "Mia asks how to add a crypto wallet. The answer says that a credit card is fine. She clicks thumbs down."
     },
     {
-     "text": "The server writes one line to feedback.jsonl: the score, the trace id and the thread id.",
-     "say": "The server writes one line to the feedback log: the score, the trace I D and the thread I D."
+     "text": "The vote goes to feedback.jsonl, with the trace id from the start event.",
+     "say": "The vote goes to the feedback log, with the trace I D from the start event."
     },
     {
-     "text": "The trace id leads to the trace: the masked question, the chunk names and the answer.",
-     "say": "The trace I D leads to the trace: the masked question, the chunk names and the answer."
+     "text": "The trace shows the right chunk: no other credit card, no gift card, no cash. The model turned it around, in 1 run of 31.",
+     "say": "The trace shows the right chunk: no other credit card, no gift card, no cash. The model turned it around, in one run of thirty one."
     },
     {
-     "text": "A bad answer becomes a test case: the saved question, plus the fact that a right answer must contain."
+     "text": "The question becomes an eval case that expects a refusal. It passed 5 of 5 at temperature 0. Then the team asks for a second page.",
+     "say": "The question becomes an eval case that expects a refusal. It passed five of five at temperature zero. Then the team asks for a second page."
     }
    ],
    "rule": [
     "tip",
     "Rule",
-    "A vote without a trace id teaches you nothing."
+    "A vote with no trace id teaches you nothing."
    ]
   },
   {
    "beats": [
     {
-     "text": "The same API serves other pages. Streamlit gives one Python file, and AppTest runs the page with no browser.",
-     "say": "The same A P I serves other pages. Streamlit gives one Python file, and its test tool runs the page with no browser."
+     "text": "Other clients read the same events. The old command-line client prints the answer and exits with 0.",
+     "say": "Other clients read the same events. The old command line client prints the answer and exits with zero."
     },
     {
-     "text": "A plain HTML page reads the stream with fetch, and stops it with an AbortController.",
-     "say": "A plain H T M L page reads the stream with fetch, and stops it with an abort controller."
+     "text": "A plain HTML page reads the stream with fetch, because EventSource cannot send a POST body.",
+     "say": "A plain H T M L page reads the stream with fetch, because EventSource cannot send a post body."
     },
     {
-     "text": "Gradio's chat interface shows a stop button by default, and flagging adds thumbs to each answer."
+     "text": "Gradio shows a stop button by default. That comes from its docs, and we did not run it."
     },
     {
-     "text": "The earlier command-line client still works. It ignores the new status and sources events. The event contract is the interface."
+     "text": "Back to Mia: her football question gets a calm refusal, and each vote carries a trace id. In your code, find where the page shows what the bot searched for.",
+     "say": "Back to Mia: her football question gets a calm refusal, and each vote carries a trace I D. In your code, find where the page shows what the bot searched for."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "The page is a replaceable client."
+    "The page is a client of the event contract."
    ]
   }
  ]

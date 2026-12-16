@@ -1,5 +1,5 @@
 # w10/app.py (w10d8 version): your upgraded RAG bot behind HTTP, now with sources, threads and feedback.
-# Needs FastAPI 0.135.0 or newer and the rag/ index (uv run python rag/ingest.py).
+# Needs FastAPI 0.135.0 or newer and the rag/ index (uv run python -m rag.ingest).
 # Run from the repo root: uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000
 import asyncio
 import json
@@ -18,11 +18,14 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 
+import llm  # the course switch: LLM_PROVIDER, LLM_MODEL and the key prompt live there
 from w10.pii import mask_pii
 
-PROVIDER = os.getenv("LLM_PROVIDER", "ollama")       # "ollama" or "claude"
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/v1")
-MODELS = {"ollama": "qwen3.5:4b", "claude": "claude-haiku-5-5"}
+PROVIDER = llm.PROVIDER                             # "ollama" (the default, no key) or "claude" (your own key)
+if PROVIDER not in ("ollama", "claude"):
+    raise SystemExit("w10/app.py serves LLM_PROVIDER=ollama or claude.")
+MODEL = os.getenv("LLM_MODEL") or llm.MODELS[PROVIDER]       # qwen3.5:4b on Ollama
+OLLAMA_URL = llm._ollama_root() + "/v1"   # OLLAMA_URL with or without /v1; search uses the same address
 REFUSAL = "I don't know based on the Acme BillPay docs."     # the same sentence as rag/grounded.py
 SYSTEM = ("You answer questions about Acme BillPay, a fake bill-payment product, using ONLY the numbered "
           f"sources. End each sentence with its source number, like [1]. If the sources do not answer "
@@ -37,7 +40,9 @@ EVENTS_FILE = "events.jsonl"         # quiet UI signals (stop, regenerate, copy)
 
 log = logging.getLogger("uvicorn.error")
 ollama = AsyncOpenAI(base_url=OLLAMA_URL, api_key="ollama", timeout=TIMEOUT, max_retries=1)
-claude = anthropic.AsyncAnthropic(timeout=TIMEOUT, max_retries=2) if PROVIDER == "claude" else None
+# llm.api_key reads ANTHROPIC_API_KEY or asks for it, hidden. No line here prints or saves it.
+claude = anthropic.AsyncAnthropic(api_key=llm.api_key("claude"), timeout=TIMEOUT,
+                                  max_retries=2) if PROVIDER == "claude" else None
 THREADS: dict[str, list] = {}        # thread id -> recent messages. In memory: lost on restart.
 app = FastAPI()
 
@@ -63,13 +68,13 @@ class UiEvent(BaseModel):
 async def tokens(messages):
     """Yield the reply piece by piece (the same code as w10d6, now taking messages)."""
     if PROVIDER == "claude":
-        async with claude.messages.stream(model=MODELS["claude"], max_tokens=512,
+        async with claude.messages.stream(model=MODEL, max_tokens=512,
                                           system=SYSTEM, messages=messages) as stream:
             async for text in stream.text_stream:
                 yield text
         return
     stream = await ollama.chat.completions.create(       # reasoning_effort="none": no thinking, as in llm.py
-        model=MODELS["ollama"], messages=[{"role": "system", "content": SYSTEM}] + messages, stream=True,
+        model=MODEL, messages=[{"role": "system", "content": SYSTEM}] + messages, stream=True,
         reasoning_effort="none")
     try:
         async for chunk in stream:
@@ -79,6 +84,18 @@ async def tokens(messages):
         await stream.close()     # done, or the caller left: stop generating (and paying)
 
 
+STOP_WORDS = {"what", "when", "where", "which", "does", "with", "that", "this", "have", "your", "from", "about"}
+
+
+def keeps_words(question, rewrite):
+    """True if the rewrite still holds each content word of the question (4 letters or more; 5-letter prefixes, so
+    "weekends" matches "weekend"). On our test Mac, qwen3.5:4b rewrote "Who won the 1998 football World Cup?" after
+    two AutoPay turns into an AutoPay question, 3 times of 3. This check keeps the question of the user."""
+    def words(text):
+        return {w[:5] for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) >= 4 and w not in STOP_WORDS}
+    return words(question) <= words(rewrite)
+
+
 def search(question, history):
     """Search of the upgraded RAG bot: follow-up rewrite, permission filter, gate 1. Imported here, so tests can load
     this file without an index (w10d9)."""
@@ -86,6 +103,8 @@ def search(question, history):
     from rag.grounded import gate1
     from rag.rewrite import standalone
     search_q = standalone(history, question)
+    if not keeps_words(question, search_q):       # the rewrite dropped a word of the user: search the question itself
+        search_q = question
     hits, best = gate1(search_q, keep=allowed_for(CUSTOMER))
     return search_q, hits, best
 
@@ -97,12 +116,12 @@ async def find_sources(question, history):
     return search_q, sources, best
 
 
-def write_span(trace_id, thread_id, question, answer, sources, status, started):
+def write_span(trace_id, thread_id, question, answer, sources, status, started, search_q=None):
     """One root span per turn, shaped like tracer.py's, so trace_view.py reads it and feedback joins on it."""
     span = {"trace_id": trace_id, "span_id": uuid.uuid4().hex[:8], "parent_id": None,
             "name": "invoke_agent ask_stream", "start": started, "status": status,
             "attributes": {"gen_ai.operation.name": "invoke_agent", "thread_id": thread_id,
-                           "retrieved": [s["title"] for s in sources]},
+                           "search_query": (search_q or question)[:300], "retrieved": [s["title"] for s in sources]},
             "input": question[:300], "output": answer[:300], "ms": round((time.time() - started) * 1000, 1)}
     with open(LOG_DIR / TRACE_FILE, "a", encoding="utf-8") as f:
         f.write(json.dumps(span) + "\n")
@@ -110,7 +129,7 @@ def write_span(trace_id, thread_id, question, answer, sources, status, started):
 
 @app.get("/health")
 async def health():
-    return {"ok": True, "provider": PROVIDER}
+    return {"ok": True, "provider": PROVIDER, "model": MODEL}
 
 
 @app.post("/ask/stream", response_class=EventSourceResponse)
@@ -119,11 +138,14 @@ async def ask_stream(body: Ask) -> AsyncIterable[ServerSentEvent]:
     thread_id = body.thread_id or uuid.uuid4().hex[:12]
     history = THREADS.setdefault(thread_id, [])
     question, answer, sources, status, started = mask_pii(body.question)[0], "", [], "stopped", time.time()
+    search_q = question
     yield ServerSentEvent(data={"request_id": trace_id, "trace_id": trace_id, "thread_id": thread_id},
                           event="start")
     try:
         yield ServerSentEvent(data={"text": "Searching the help docs"}, event="status")
         search_q, sources, best = await find_sources(question, history)
+        if search_q != question:                      # show what the bot searched for, so a wrong rewrite is visible
+            yield ServerSentEvent(data={"text": f"Searched for: {search_q}"}, event="status")
         yield ServerSentEvent(data=sources, event="sources")
         if sources:
             yield ServerSentEvent(data={"text": f"Writing from {len(sources)} sources"}, event="status")
@@ -148,7 +170,7 @@ async def ask_stream(body: Ask) -> AsyncIterable[ServerSentEvent]:
     finally:                    # runs on success, on error, and when the user presses stop
         history += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
         del history[:-HISTORY_TURNS]
-        write_span(trace_id, thread_id, question, answer, sources, status, started)
+        write_span(trace_id, thread_id, question, answer, sources, status, started, search_q)
 
 
 @app.post("/ask")

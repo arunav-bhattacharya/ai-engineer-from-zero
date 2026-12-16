@@ -1,45 +1,45 @@
 {
  "id": "w10d8",
  "title": "A chat UI with sources and streaming",
- "minutes": 40,
- "goal": "By the end, you can put a chat page in front of your bot. It streams answers, shows numbered sources, keeps a thread and lets users stop. It also logs thumbs up or down with the trace id.",
+ "minutes": 45,
+ "goal": "By the end, you can put a chat page in front of your bot. It streams answers, shows the cited sources, keeps a thread, lets the user stop, and logs each thumbs click with the trace id.",
  "guess": {
   "q": "A user presses stop in the middle of a streamed answer. What must the page do with the words already on screen?",
   "options": [
-   "Delete them, because an incomplete answer can mislead the user more than no answer",
-   "Keep them, mark the answer as stopped, and close the stream so the server stops the model",
-   "Keep streaming in the background, so the full answer is ready the next time the user looks",
-   "Replace them with a general error message, and offer a button to ask again"
+   "Delete them, because a part of an answer can mislead the user",
+   "Keep them, mark the answer as stopped, and close the stream",
+   "Keep the stream open in the background, so the full answer is ready later",
+   "Replace them with an error message and a button to ask again"
   ],
   "answer": 1,
-  "why": "Partial text can still help, but it must be labelled as incomplete. Closing the connection lets the server stop the model, so you stop paying for words nobody reads."
+  "why": "A part of an answer can still help, but it needs a label. On our test Mac the closed stream made the server write the turn as stopped after 1.2 s. The model stopped with it, as Serving behind an API measured."
  },
  "terms": [
   {
    "term": "Thread id",
-   "plain": "A name for one conversation, sent with every message so the server can find the earlier turns."
+   "plain": "A name for one conversation. The page sends it with each question, so the server finds the earlier turns."
   },
   {
    "term": "Trace id",
-   "plain": "The id of one request; here it also labels the feedback, so a thumbs down leads to the full record."
+   "plain": "The id of one request. It also labels each vote, so a thumbs down leads to the full record."
+  },
+  {
+   "term": "Follow-up rewrite",
+   "plain": "A small model call that turns a short follow-up, such as \"and on weekends?\", into a full question for search."
   },
   {
    "term": "Session state",
-   "plain": "Streamlit's memory for one browser tab, kept while the script reruns."
+   "plain": "The memory of Streamlit for one browser tab. It stays when the script runs again."
   },
   {
    "term": "Source chip",
-   "plain": "A numbered item under an answer that opens the exact chunk the answer used."
-  },
-  {
-   "term": "Implicit feedback",
-   "plain": "Signals users give without meaning to, such as pressing stop or asking again."
+   "plain": "A numbered item under an answer. It opens the exact chunk that the answer cites."
   }
  ],
  "sections": [
   {
    "h": "What the page needs from the server",
-   "body": "Your bot already streams over HTTP as Server-Sent Events, small named messages on one open response, and ends with `done` or `error` (w10d6). A person needs more than a stream of words, though. They need to see what the answer stands on, what the bot does at each step, and whether it finished. So `app.py` grows, and a small page, `ui/app.py`, sits in front of it.\n\nThe server now sends named events, in this order:\n1. `start`: the trace id, which names this request's full record in the logs, and the thread id.\n2. `status`: a short step, such as \"Searching the help docs\". An agent sends one per tool call.\n3. `sources`: the numbered chunks, short passages of the help docs, that search found.\n4. `token`: one piece of the answer, many times over.\n5. `done` or `error`: how it ended.\n\nThe `done` event carries what the page needs to judge the answer:\n- `refused`: the bot said the docs do not cover this.\n- `cited`: the source numbers the answer really uses.\n- `weak`: no source supports the answer well.\n\nTwo more changes make multi-turn chat work. Each request carries a thread id, a name for one conversation. The server keeps the last six messages per thread. So the follow-up rewrite from w06d3, a small model call that reads the earlier turns, can turn \"and on weekends?\" into a full question. And `app.py` now runs the search from the Better RAG section before the model call, so it has sources to send.",
+   "body": "Send the page named events, and keep a thread on the server. `w10/app.py` grows from the server of w10d6. It searches the help docs, sends the sources, and keeps the last six messages of each thread.\n\nOn our test Mac, one stream for \"When does AutoPay run?\" had these events:\n\n```text\nevent: start     {\"request_id\": \"8e0ff1602382\", \"trace_id\": \"8e0ff1602382\", \"thread_id\": \"t-demo-1\"}\nevent: status    {\"text\": \"Searching the help docs\"}\nevent: sources   [4 numbered chunks, each with a title and its text]\nevent: status    {\"text\": \"Writing from 4 sources\"}\nevent: token     \"Auto\"        (30 token events in all)\nevent: done      {\"refused\": false, \"cited\": [2], \"best_score\": 0.824, \"weak\": false}\n```\n\nThe trace id names the full record of the request in the logs (w10d1). The `done` event tells the page how the answer ended:\n- `refused`: the answer holds the refusal sentence.\n- `cited`: the source numbers that the answer uses.\n- `weak`: the best match is under 0.6, or the answer cites no source.\n\nIn three runs, the first word came after 59 to 143 ms, and `done` after 0.47 to 0.73 s.\n\nA follow-up needs the thread. The rewrite of w06d3, a small model call, reads the earlier turns. It turned \"and on weekends?\" into an AutoPay question in three runs of three, and each answer cited `autopay.md > When AutoPay runs`. The rewrite added about 0.3 s before the sources. In a new thread, the same words found the cutoff docs, and the answer told when payments post.\n\nWhen the rewrite changes the question, the server sends one more status: `Searched for:` and the new question. Four rules for an honest AI page shows why.\n\nNext action: watch the events and the thread with curl in the box below.",
    "refs": [
     {
      "title": "Server-Sent Events (FastAPI docs)",
@@ -51,16 +51,23 @@
     "title": "Watch the named events with curl",
     "minutes": 5,
     "steps": [
-     "Save the w10d8 `w10/app.py` over the w10d6 version, check that your index exists (`uv run python rag/ingest.py`), and start it: `uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000`.",
+     "Open the Ollama app. Start the server: `uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000`. It uses the index from `uv run python -m rag.ingest`.",
      "In a second tab, run `curl -sN localhost:8000/ask/stream -H 'Content-Type: application/json' -d '{\"question\": \"When does AutoPay run?\", \"thread_id\": \"t-demo-1\"}'`.",
-     "Ask a follow-up in the same thread: `curl -sN localhost:8000/ask/stream -H 'Content-Type: application/json' -d '{\"question\": \"and on weekends?\", \"thread_id\": \"t-demo-1\"}'`."
+     "Run the same command with the question `and on weekends?`. Keep the thread id `t-demo-1`.",
+     "Run it once more with `and on weekends?` and the thread id `t-demo-2`."
     ],
-    "expect": "The events come in order. First `start` with the trace id and `t-demo-1`, then `status`, then `sources` with numbered chunks. A second `status` (\"Writing from 4 sources\") and many `token` events follow, then `done` with `refused`, `cited` and `weak`. The follow-up is answered too, because the server rewrote it with the thread's history."
+    "expect": "On our test Mac: `start`, `status`, `sources`, a second `status`, 30 `token` events and `done` with `\"cited\": [2]`. In `t-demo-1` the follow-up gets a `Searched for:` status with an AutoPay question, and the answer says that AutoPay runs the business day before. In `t-demo-2` it gets no rewrite, and the answer tells when payments post."
+   },
+   "fig": {
+    "id": "thread",
+    "title": "The same follow-up finds the AutoPay doc only inside its thread",
+    "lead": "\"and on weekends?\", sent twice to the same server.",
+    "caption": "Real runs on our test Mac, qwen3.5:4b. The rewrite text changed from run to run, and the found doc did not."
    }
   },
   {
    "h": "How Streamlit runs a chat page",
-   "body": "[Streamlit](https://docs.streamlit.io/develop/api-reference/chat) turns a Python script into a web page. Its one big idea trips up most people at first. Every click or message reruns the whole script from the top. Anything you want to keep between runs goes in `st.session_state`, a dictionary that lives as long as the browser tab.\n\nFour chat pieces do most of the work:\n- `st.chat_message` draws one bubble, for the user or the assistant.\n- `st.chat_input` is the message box. With `submit_mode=\"stop\"`, its send button becomes a stop button while an answer streams.\n- `st.write_stream` takes a generator, a Python function that hands back values one at a time with `yield`, and shows each piece as it arrives.\n- `st.status` is a small box with a label you can update, such as \"Searching the help docs\".\n\n`st.write_stream` only wants text, but the server sends six kinds of event. So `text_only()` is a generator that reads every event. It yields the tokens to the page and handles every other event on the side. For example, a `status` event updates the label in `st.status`. The page keeps the `sources` and `done` events, so it can show the cited chunks and the right footer once the text ends.\n\nThe page saves each turn in session state before streaming starts. That matters for the stop button. Stopping ends the script run, so the code after the stream never runs. On the next rerun, the page finds a turn still marked \"running\" and knows the user stopped it. Closing the stream also tells the server, which stops the model and records the turn as \"stopped\".",
+   "body": "Keep each turn in `st.session_state`, because Streamlit runs the full script again after each click. [Streamlit](https://docs.streamlit.io/develop/api-reference/chat) turns a Python script into a web page. A message, a thumbs click or a button click runs `ui/app.py` again from the top. `st.session_state` is a dictionary that lives as long as the browser tab, so the turns stay.\n\nFour chat pieces do most of the work:\n- `st.chat_message` draws one bubble.\n- `st.chat_input` is the message box. With `submit_mode=\"stop\"`, its send button becomes a stop button while an answer streams.\n- `st.write_stream` shows the pieces of a generator as they arrive.\n- `st.status` is a box with a label that the code can change.\n\n`st.write_stream` takes only text, and the server sends six kinds of event. So the generator `text_only()` reads each event. It gives each token to `st.write_stream`, puts each status text in the status box, and keeps the sources and the `done` data in the turn.\n\nThe stop button needs one more step. A stop ends the script run, so no code after the stream runs. On our test Mac, the stopped answer kept its words, and the status box still said \"Writing from 4 sources\". The server saw the closed stream and wrote the turn as `stopped` after 1.2 s.\n\nThe note comes on the next run of the script. After one more message, the page found the turn still marked `running`. It showed \"Stopped. The answer above is incomplete.\" and sent a `stop` event to the server. That works only because the page saves each turn before the stream starts.\n\nNext action: make the reruns visible in the box below.",
    "refs": [
     {
      "title": "st.chat_input (Streamlit docs)",
@@ -79,20 +86,26 @@
     }
    ],
    "try": {
-    "title": "Watch the script rerun",
+    "title": "Watch the script run again",
     "minutes": 4,
     "steps": [
-     "Add Streamlit: `uv add \"streamlit>=1.66\"`. Save `ui/app.py` from the Code section.",
+     "Streamlit is in the lab project, so `uv sync` installs it. The labs use version 1.68.0.",
      "Add one last line to `ui/app.py`: `st.caption(\"script ran at \" + __import__(\"time\").strftime(\"%X\"))`.",
-     "With the API still running, start the page: `uv run streamlit run ui/app.py --server.address 127.0.0.1`.",
-     "Ask a question, then click thumbs up on the answer. Watch the time."
+     "With the API on, start the page: `uv run streamlit run ui/app.py --server.address 127.0.0.1`.",
+     "Ask a question. Wait 5 seconds, click thumbs up, and read the time."
     ],
-    "expect": "The time changes after every click, not only after a new message. The whole script ran again from the top, and the old answer is still there because it lives in `st.session_state`."
+    "expect": "On our test Mac the time changed after the thumbs click, 7 s after the answer. The full script ran again from the top, and the old answer stayed, because it lives in `st.session_state`."
+   },
+   "fig": {
+    "id": "stop",
+    "title": "The stop note comes on the next run, because the stop ends the script",
+    "lead": "One stopped answer, as the page showed it at two times.",
+    "caption": "From the page on our test Mac, driven by a headless browser. The server wrote the turn as stopped after 1.2 s."
    }
   },
   {
    "h": "Four rules for an honest AI page",
-   "body": "A chat page decides whether people trust the bot too much, too little or about right. Four simple rules carry most of the weight:\n1. Show uncertainty. When no source supports the answer well, say so in words. [Google's People + AI Guidebook](https://pair.withgoogle.com/chapter/explainability-trust/) warns that \"numeric confidence indicators are risky\". People read a number like 82% as a promise that the score cannot keep. So the page shows a plain warning and no raw score.\n2. Let users stop. A long wrong answer wastes their time and your money. The stop button also closes the connection, so the server stops the model (w10d6).\n3. Do not hide refusals. \"The docs do not cover this\" is a good answer. Show it as a calm note, never as an error and never as an empty bubble.\n4. Make sources clickable. Each cited chunk is a numbered expander that opens the exact text. Show only the chunks the answer cites, so the numbers match the [1] and [2] in the text. In w06d4, answers cited chunk ids instead, because a bare number means nothing in a log. Here the numbers only label the chips on the page. The trace keeps the chunk names in the same order, so [1] is the first name.\n\nThe page also says, in a caption under its title, that the user chats with an AI. Article 50 of the EU AI Act, the European Union's AI law, asks for this notice (w10d4). `show_footer()` gives each way that an answer can end its own look. For example, a refusal gets a calm note, and a weak answer gets a warning. Users learn what each one means, and so do you when you read feedback later.\n\nStreaming has a catch. In w06d4, gate 2, a check in code after the model call, replaced an answer with no citations by a refusal. A streamed answer is on screen before you can check it. So the server checks the citations at the end and sets `weak` in the `done` event, and the page adds a warning under the answer. If an answer must never be shown unchecked, call the JSON endpoint and check `weak` and `cited` before you display anything.",
+   "body": "Show what the answer stands on, and give each ending its own look. Four rules carry most of the weight:\n1. Show what the bot searched for and the sources that it cites. The page shows only the cited chunks, so [2] in the text matches the chip [2].\n2. Let users stop. The stop closes the stream, and the server stops the model (w10d6).\n3. Show a refusal as a calm note, and an error with its request id. Never show an empty bubble.\n4. Warn in words, with no score. The [People + AI Guidebook](https://pair.withgoogle.com/chapter/explainability-trust/) says that \"numeric confidence indicators are risky\".\n\nRule 1 comes from a real failure. On our test Mac, Mia asked two AutoPay questions in one thread. Then she asked \"Who won the 1998 football World Cup?\" The rewrite turned it into \"When does AutoPay run if the scheduled date is a weekend or holiday?\", three times of three. The page showed an AutoPay answer with a source chip, for a question that she did not ask.\n\nSo `keeps_words()` in `w10/app.py` checks the rewrite. Each word of the question with four letters or more must still be in it. If the rewrite lacks one, the server searches the question itself. The football question then scored 0.434, under the gate of 0.5, and got the refusal, three times of three.\n\nThe check has a limit. \"How much is the late fee?\" kept its words, and its search still got AutoPay words added. The `Searched for:` status shows that, and the trace keeps it as `search_query`.\n\nThe other endings on our test Mac: a refusal came after 23 to 26 ms, with no model call. A stream that `w10/cut_proxy.py` cut after 8 tokens kept \"AutoPay runs 2 days before the due\" and showed the request id. It got no thumbs. No answer in our runs came back weak, so only the page test shows that warning.\n\nThe caption under the title says that the user chats with an AI. Article 50 of the [EU AI Act](https://artificialintelligenceact.eu/article/50/) asks for this notice (w10d4).\n\nNext action: make each ending appear in the box below.",
    "refs": [
     {
      "title": "Explainability + Trust (People + AI Guidebook)",
@@ -100,9 +113,9 @@
      "kind": "read"
     },
     {
-     "title": "Citations (Claude docs)",
-     "url": "https://platform.claude.com/docs/en/build-with-claude/citations",
-     "kind": "docs"
+     "title": "Article 50: Transparency obligations (EU AI Act)",
+     "url": "https://artificialintelligenceact.eu/article/50/",
+     "kind": "read"
     }
    ],
    "try": {
@@ -110,16 +123,22 @@
     "minutes": 5,
     "steps": [
      "Run the page tests, with no server and no model: `uv run pytest ui -q`.",
-     "In the browser, ask \"Who won the 1998 football World Cup?\" and read the note under the answer.",
-     "Ask a long question, and press the stop button while the answer streams.",
-     "Send one more message and look at the stopped answer again."
+     "On the page, ask \"When does AutoPay run?\", then \"Who won the 1998 football World Cup?\" in the same chat.",
+     "Ask for a long answer, such as everything about AutoPay. Press the stop button while it streams.",
+     "Send one more message, and look at the stopped answer."
     ],
-    "expect": "`5 passed`. The football question gets a calm blue note that the help docs do not cover it, with no source chips. The stopped answer keeps its partial text with \"Stopped. The answer above is incomplete.\" under it."
+    "expect": "`5 passed`. The football question gets a calm blue note: the help docs do not cover it, and no source chip. The stopped answer keeps its words, and after the next message it shows \"Stopped. The answer above is incomplete.\""
+   },
+   "fig": {
+    "id": "rewrite",
+    "title": "With no check, the rewrite answered an AutoPay question that Mia did not ask",
+    "lead": "\"Who won the 1998 football World Cup?\", after two AutoPay turns in one thread.",
+    "caption": "Three runs each on our test Mac, qwen3.5:4b. Each run of a version gave the same result."
    }
   },
   {
    "h": "Feedback that leads back to a trace",
-   "body": "Thumbs up and down are cheap for users and useful for you, but only if each vote leads back to the full record. [`st.feedback(\"thumbs\")`](https://docs.streamlit.io/develop/api-reference/widgets/st.feedback) returns 1 for thumbs up and 0 for thumbs down. Its `on_change` callback posts the vote to `/feedback`.\n\nThe key is the trace id. The server makes one id per request, sends it in the `start` event, and uses it in three files. Each is JSONL, which means one JSON record per line:\n- `traces.jsonl`: one root span per turn, the top record that covers the whole request, in the shape from w10d1. It holds the thread id, the retrieved chunk names, and a status of \"ok\", \"error\" or \"stopped\".\n- `feedback.jsonl`: one line per vote, with `trace_id`, `thread_id`, `score` (0 or 1) and an optional `comment`.\n- `events.jsonl`: quiet signals, with `trace_id`, `thread_id` and `event`. For now, the page sends `stop` and `regenerate`.\n\nBefore anything is logged, `mask_pii` from w10d4 hides the card numbers in the question. So a thumbs down takes you straight to the question, the chunks and the answer, with no card numbers. From there it becomes an eval test case, a saved question plus the fact a right answer must contain, as the worked example shows. [The same guidebook](https://pair.withgoogle.com/chapter/feedback-controls/) adds a design point: tell people what their feedback changes. The lesson w10d10 goes deeper on which signals to trust.\n\nA copy button is the one event Streamlit cannot see. Copying happens inside the browser, so logging it needs a little JavaScript, which a plain HTML page gives you anyway.",
+   "body": "Send each thumbs click with the trace id, so that a vote leads to the full record. [`st.feedback(\"thumbs\")`](https://docs.streamlit.io/develop/api-reference/widgets/st.feedback) returns 1 for thumbs up and 0 for thumbs down. Its `on_change` callback posts the vote to `/feedback`. The thumbs show only after an answer ends with `done`.\n\nThe server makes one trace id for each request and sends it in the `start` event. Three files use it. Each file is JSONL, one JSON record on each line:\n- `traces.jsonl`: one span for each turn, with the thread id, the search query, the chunk names, and the status `ok`, `error` or `stopped`.\n- `feedback.jsonl`: one line for each vote, with `trace_id`, `thread_id`, `score` and `comment`.\n- `events.jsonl`: quiet signals from the page, such as `stop` and `regenerate`.\n\nBefore a question goes to the model or to a log, `mask_pii` from w10d4 hides card numbers. On our test Mac, \"My card 4111 1111 1111 1111 ...\" went into the trace as \"My card [CARD ending 1111] ...\".\n\nSo a thumbs down takes you to the question, the chunks and the answer. From there it becomes an eval case, as the worked example shows. The [Feedback + Control chapter](https://pair.withgoogle.com/chapter/feedback-controls/) adds a design point: tell people how their feedback helps them. w10d10 goes deeper on which signals to trust.\n\nThe page of this lesson sends no copy event. A copy happens in the browser, so a plain HTML page with a small script can log it.\n\nNext action: give one answer a thumbs down and find its trace in the box below.",
    "refs": [
     {
      "title": "Collect user feedback about LLM responses (Streamlit tutorial)",
@@ -133,19 +152,25 @@
     }
    ],
    "try": {
-    "title": "Click thumbs up or down and see the log line",
+    "title": "Click thumbs down and find the trace",
     "minutes": 4,
     "steps": [
-     "On the page, click thumbs down under any finished answer.",
+     "On the page, click thumbs down under a finished answer.",
      "Read the vote: `tail -1 w10/feedback.jsonl`.",
-     "Find its turn: `grep YOUR_TRACE_ID w10/traces.jsonl | uv run python -m json.tool`, using the trace id from the vote."
+     "Find its turn: `grep YOUR_TRACE_ID w10/traces.jsonl | uv run python -m json.tool`. Use the trace id from the vote."
     ],
-    "expect": "A line like `{\"ts\": ..., \"trace_id\": \"fe002381846d\", \"thread_id\": \"...\", \"score\": 0, \"comment\": \"\"}`. The span with the same trace id holds the masked question, the retrieved chunk names and the answer."
+    "expect": "A line such as `{\"ts\": ..., \"trace_id\": \"f226a6cf2c0c\", \"thread_id\": \"83200f34b6cb\", \"score\": 0, \"comment\": \"\"}`. The span with the same trace id holds the masked question, the search query, the chunk names and the answer."
+   },
+   "fig": {
+    "id": "vote",
+    "title": "One trace id leads from a thumbs down to the chunks, the answer and a new eval case",
+    "lead": "The real vote of the worked example, file by file.",
+    "caption": "Trace 0ea6f2864189 on our test Mac. The question was \"How do I add a crypto wallet?\"."
    }
   },
   {
    "h": "Streamlit, plain HTML, Gradio or Chainlit",
-   "body": "Streamlit is the default here because you stay in Python and get a working page in about a hundred lines. It is not the only choice:\n- Plain HTML and JavaScript: full control and no extra server. The browser's `EventSource` only takes a URL, so it cannot send the POST body this API needs ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/EventSource)). You read the stream with `fetch` and stop it with an `AbortController`, the browser's way to cancel a request. Stop, sources and feedback are yours to write.\n- Gradio, a Python library for model web pages: `gr.ChatInterface` shows a stop button by default. `flagging_mode=\"manual\"` adds thumbs up and down to each answer ([Gradio docs](https://www.gradio.app/docs/gradio/chatinterface)). A message's metadata can show a tool step as a \"thought\". It suits quick demos.\n- Chainlit: a Python framework built for chat, with steps for tool calls. But its original team stepped back in May 2025, and [its GitHub repository](https://github.com/Chainlit/chainlit) was archived in October 2026. Do not start new work on it.\n- Streamlit: one Python file, chat elements, a stop mode, and `AppTest` for tests without a browser. Every click reruns the script, so a busy page needs care with state.\n\nFor an internal tool or a demo, pick Streamlit or Gradio. For a page your customers use, a plain web front end over the same SSE API gives you full control of design and accessibility.\n\nNotice that the API stays the same in every case. The event contract is the real interface, and the page is a replaceable client of it.",
+   "body": "Keep the event stream as the interface, and choose the page by its users. The API stays the same for each client. On our test Mac, `w10/client.py` of w10d6 read the new stream with no change. It printed the request id and the answer, and it exited with 0. It skips the `status` and `sources` events.\n\nThe choices:\n- Streamlit: one Python file, chat elements, a stop mode, and `AppTest` for tests with no browser. Each click runs the script again.\n- Plain HTML and JavaScript: full control of the design and of accessibility. `EventSource` takes only a URL and a credentials option ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/EventSource/EventSource)), so it cannot send the POST body of this API. Read the stream with `fetch`, and stop it with an `AbortController`.\n- Gradio: `gr.ChatInterface` shows a stop button by default. With `flagging_mode=\"manual\"`, its Like and Dislike options show as thumbs ([Gradio docs](https://www.gradio.app/docs/gradio/chatinterface)).\n- Chainlit: a Python framework for chat. The original team stepped back on May 1, 2025, and [its repository](https://github.com/Chainlit/chainlit) was archived on Oct 15, 2026. Do not start new work on it.\n\nFor an internal tool or a demo, use Streamlit or Gradio. For a page that customers use, put a plain web front end over the same SSE API.\n\nWe did not run Gradio or a plain HTML page for this lesson. Their names come from the docs above.\n\nNext action: point the client of w10d6 at the new server in the box below.",
    "refs": [
     {
      "title": "ChatInterface (Gradio docs)",
@@ -153,50 +178,56 @@
      "kind": "docs"
     },
     {
-     "title": "EventSource (MDN)",
-     "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventSource",
+     "title": "EventSource() constructor (MDN)",
+     "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventSource/EventSource",
      "kind": "docs"
     }
    ],
    "try": {
-    "title": "Point the w10d6 client at the new server",
+    "title": "Point the old client at the new server",
     "minutes": 2,
     "steps": [
-     "Run `uv run python w10/client.py \"When does AutoPay run?\"` against the w10d8 server."
+     "Run `uv run python w10/client.py \"When does AutoPay run?\"; echo \"exit $?\"` against the new server."
     ],
-    "expect": "It still prints the request id and the answer, then exits with 0. It ignores the new `status` and `sources` events. The event contract is the interface, so old and new clients can both use one server."
+    "expect": "On our test Mac it printed `[request 3de44c47d947]`, the AutoPay answer with [2], and `exit 0`. The event contract is the interface, so an old client and a new page can use one server."
+   },
+   "fig": {
+    "id": "clients",
+    "title": "Three clients read one event stream, and the old client still exits with 0",
+    "lead": "One SSE API, with a page, a browser script and a program in front of it.",
+    "caption": "Streamlit and client.py ran on our test Mac. The plain HTML page comes from the MDN docs, not run."
    }
   }
  ],
- "analogy": "The chat page is like the counter at a pharmacy. The pharmacist hands over the medicine with a printed label that says what it is and where it came from, which is the source chip. She says \"still checking\" while she works, which is the status line. She tells you plainly when she cannot fill a prescription, which is the refusal. And she gives you a ticket number, so a complaint can be traced, which is the trace id. The analogy breaks at one point. A pharmacist checks before she hands anything over. A streaming bot shows words before its checks finish, so the page must flag problems after the fact.",
+ "analogy": "The chat page is like the counter at a pharmacy. The pharmacist hands over the medicine with a label that says what it is and where it came from: the source chip. She says \"still checking\" while she works: the status line. She says it when she cannot fill a prescription: the refusal. She gives you a ticket number, so a complaint leads back to the order: the trace id. The analogy breaks in one place: a pharmacist checks before she hands anything over, and a streaming bot shows words before its checks end.",
  "diagram": "<svg viewBox=\"0 0 520 244\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The chat page sends a question to app.py, gets named events back in order, and sends thumbs up or down to a feedback log keyed by trace id\">\n<text class=\"ts\" x=\"150\" y=\"26\" font-size=\"11\" text-anchor=\"middle\">question</text>\n<text class=\"ts\" x=\"322\" y=\"26\" font-size=\"11\" text-anchor=\"middle\">search</text>\n<rect class=\"bxt\" x=\"8\" y=\"36\" width=\"96\" height=\"40\" rx=\"10\"/>\n<text class=\"tk\" x=\"56\" y=\"61\" font-size=\"13\" text-anchor=\"middle\">ui/app.py</text>\n<line class=\"ln\" x1=\"104\" y1=\"56\" x2=\"196\" y2=\"56\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"198\" y=\"36\" width=\"80\" height=\"40\" rx=\"10\"/>\n<text class=\"t\" x=\"238\" y=\"61\" font-size=\"13\" text-anchor=\"middle\">app.py</text>\n<line class=\"ln\" x1=\"278\" y1=\"56\" x2=\"366\" y2=\"56\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"368\" y=\"36\" width=\"144\" height=\"40\" rx=\"10\"/>\n<text class=\"t\" x=\"440\" y=\"61\" font-size=\"13\" text-anchor=\"middle\">docs + model</text>\n<text class=\"ts\" x=\"260\" y=\"102\" font-size=\"11\" text-anchor=\"middle\">events back to the page, in order</text>\n<rect class=\"bx\" x=\"28\" y=\"112\" width=\"80\" height=\"32\" rx=\"10\"/>\n<text class=\"t\" x=\"68\" y=\"133\" font-size=\"13\" text-anchor=\"middle\">start</text>\n<line class=\"ln\" x1=\"108\" y1=\"128\" x2=\"122\" y2=\"128\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"124\" y=\"112\" width=\"80\" height=\"32\" rx=\"10\"/>\n<text class=\"t\" x=\"164\" y=\"133\" font-size=\"13\" text-anchor=\"middle\">status</text>\n<line class=\"ln\" x1=\"204\" y1=\"128\" x2=\"218\" y2=\"128\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxt\" x=\"220\" y=\"112\" width=\"80\" height=\"32\" rx=\"10\"/>\n<text class=\"tk\" x=\"260\" y=\"133\" font-size=\"13\" text-anchor=\"middle\">sources</text>\n<line class=\"ln\" x1=\"300\" y1=\"128\" x2=\"314\" y2=\"128\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"316\" y=\"112\" width=\"80\" height=\"32\" rx=\"10\"/>\n<text class=\"t\" x=\"356\" y=\"133\" font-size=\"13\" text-anchor=\"middle\">token</text>\n<line class=\"ln\" x1=\"396\" y1=\"128\" x2=\"410\" y2=\"128\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxg\" x=\"412\" y=\"112\" width=\"80\" height=\"32\" rx=\"10\"/>\n<text class=\"tk\" x=\"452\" y=\"133\" font-size=\"13\" text-anchor=\"middle\">done</text>\n<rect class=\"bxg\" x=\"8\" y=\"176\" width=\"80\" height=\"36\" rx=\"10\"/>\n<text class=\"tk\" x=\"48\" y=\"199\" font-size=\"13\" text-anchor=\"middle\">thumbs</text>\n<line class=\"ln\" x1=\"88\" y1=\"194\" x2=\"150\" y2=\"194\" marker-end=\"url(#ar)\"/>\n<rect class=\"bx\" x=\"152\" y=\"176\" width=\"96\" height=\"36\" rx=\"10\"/>\n<text class=\"t\" x=\"200\" y=\"199\" font-size=\"13\" text-anchor=\"middle\">/feedback</text>\n<line class=\"ln\" x1=\"248\" y1=\"194\" x2=\"310\" y2=\"194\" marker-end=\"url(#ar)\"/>\n<rect class=\"bxo\" x=\"312\" y=\"176\" width=\"144\" height=\"36\" rx=\"10\"/>\n<text class=\"tk\" x=\"384\" y=\"199\" font-size=\"13\" text-anchor=\"middle\">feedback.jsonl</text>\n<text class=\"ts\" x=\"384\" y=\"232\" font-size=\"11\" text-anchor=\"middle\">keyed by trace id</text>\n</svg>",
  "diagram_caption": "One question goes out with a thread id, and named events come back in order. A thumbs up or down goes to a log keyed by the trace id.",
  "worked": {
   "title": "Follow one thumbs down to a new eval case",
   "steps": [
    {
-    "say": "A user asks \"how much is the late fee\". The answer streams in, cites [1], and says the fee is $25. The user clicks thumbs down. The page posts the vote with the trace id it got in the `start` event.",
-    "code": "{\"ts\": 1792959335, \"trace_id\": \"7e4a6de04754\", \"thread_id\": \"2431a7de91ce\", \"score\": 0, \"comment\": \"\"}\n",
+    "say": "Mia asks \"How do I add a crypto wallet?\". The answer streams in and cites [4]. It says that she can pay with a credit card or a gift card. She clicks thumbs down, and the page posts the vote with the trace id from the `start` event.",
+    "code": "{\"ts\": 1797419826, \"trace_id\": \"0ea6f2864189\", \"thread_id\": \"t-eabcd1\", \"score\": 0, \"comment\": \"\"}\n",
     "lang": "json"
    },
    {
-    "say": "Find the turn. One search for the trace id pulls its root span out of `w10/traces.jsonl`. It shows what search returned and what the bot said.",
-    "code": "$ grep 7e4a6de04754 w10/traces.jsonl\n{\"trace_id\": \"7e4a6de04754\", \"status\": \"ok\",\n \"attributes\": {\"thread_id\": \"2431a7de91ce\",\n   \"retrieved\": [\"late-fees.md &gt; Fee amount\", \"late-fees.md &gt; When a late fee applies\"]},\n \"input\": \"how much is the late fee\", \"output\": \"The late fee is $25. [1]\"}\n",
+    "say": "Find the turn. One search for the trace id pulls its span out of `w10/traces.jsonl`. It shows the chunks that search found and the answer.",
+    "code": "$ grep 0ea6f2864189 w10/traces.jsonl\n{\"trace_id\": \"0ea6f2864189\", \"status\": \"ok\",\n \"attributes\": {\"thread_id\": \"t-eabcd1\", \"retrieved\": [\"return-codes.md > R01 Insufficient funds\",\n   \"return-codes.md > R02 Account closed\", \"payment-methods.md > Adding a bank account\",\n   \"payment-methods.md > Not accepted\"]},\n \"input\": \"How do I add a crypto wallet?\",\n \"output\": \"You cannot use a crypto wallet because you can only pay with a bank account, credit card, or gift card; ... [4].\"}\n",
     "lang": "text"
    },
    {
-    "say": "Read it as in w10d1: which step went wrong first? Search found `late-fees.md > Fee amount`, the right chunk, and that chunk says $30. So retrieval worked and the model misread a good chunk. The Evals section told you what that means: fix the prompt or the model, and leave search alone.",
+    "say": "Read it as in w10d1: which step went wrong first? Chunk [4] is `payment-methods.md > Not accepted`: \"You cannot pay with another credit card, a gift card, or cash.\" Search found the right chunk, and the model turned it around. The docs do not name crypto, so the right answer is the refusal. In 31 runs of this question, 1 answer made this error.",
     "code": "",
     "lang": ""
    },
    {
-    "say": "Turn the vote into a regression case, so this bug cannot come back quietly. Keep the question exactly as the user typed it, and tag where it came from.",
-    "code": "{\"id\": \"late-fee-feedback\", \"question\": \"how much is the late fee\", \"type\": \"answer\", \"must_include\": [\"$30\"], \"expected_sources\": [\"late-fees.md > Fee amount\"], \"tags\": [\"fees\", \"from-feedback\"]}\n",
+    "say": "Turn the vote into a test case, so that the error cannot come back unseen. Keep the question as the user typed it, and tag where it came from.",
+    "code": "{\"id\": \"crypto-wallet-feedback\", \"question\": \"How do I add a crypto wallet?\", \"type\": \"refuse\", \"tags\": [\"methods\", \"from-feedback\"]}\n",
     "lang": "json"
    },
    {
-    "say": "Run the suite and watch the new case fail before you change anything. Then fix the prompt, rerun, and see it pass. The pipeline in w10d9 runs this case on every pull request that touches a prompt.",
-    "code": "$ uv run python evals/run_evals.py\nFAIL  late-fee-feedback  0/1  includes_facts: missing ['$30']\n",
+    "say": "Run it five times. It passed 5 of 5, because the suite calls `rag/ask.py` with temperature 0, and the page streams with the default temperature. So make the eval call the path that users get, or give `tokens()` the same temperature. CI/CD: eval gates and deploy runs such cases on each pull request.",
+    "code": "$ uv run python evals/run_evals.py --set evals/feedback_cases.jsonl --trials 5\nPASS  crypto-wallet-feedback 5/5\n",
     "lang": "text"
    }
   ]
@@ -204,9 +235,9 @@
  "code": [
   {
    "lang": "python",
-   "title": "w10/app.py (w10d8 version)",
-   "src": "# w10/app.py (w10d8 version): your upgraded RAG bot behind HTTP, now with sources, threads and feedback.\n# Needs FastAPI 0.135.0 or newer and the rag/ index (uv run python rag/ingest.py).\n# Run from the repo root: uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000\nimport asyncio\nimport json\nimport logging\nimport os\nimport re\nimport time\nimport uuid\nfrom collections.abc import AsyncIterable\nfrom pathlib import Path\nfrom typing import Literal\n\nimport anthropic\nfrom fastapi import FastAPI, HTTPException\nfrom fastapi.sse import EventSourceResponse, ServerSentEvent\nfrom openai import AsyncOpenAI\nfrom pydantic import BaseModel, Field\n\nfrom w10.pii import mask_pii\n\nPROVIDER = os.getenv(\"LLM_PROVIDER\", \"ollama\")       # \"ollama\" or \"claude\"\nOLLAMA_URL = os.getenv(\"OLLAMA_URL\", \"http://localhost:11434/v1\")\nMODELS = {\"ollama\": \"qwen3.5:4b\", \"claude\": \"claude-haiku-5-5\"}\nREFUSAL = \"I don't know based on the Acme BillPay docs.\"     # the same sentence as rag/grounded.py\nSYSTEM = (\"You answer questions about Acme BillPay, a fake bill-payment product, using ONLY the numbered \"\n          f\"sources. End each sentence with its source number, like [1]. If the sources do not answer \"\n          f\"the question, reply exactly: {REFUSAL}\")\nLOW_SCORE = 0.6          # best match under this: the UI warns that the answer may be weak. Tune it.\nHISTORY_TURNS = 6        # messages kept per thread\nTIMEOUT = 30.0\nLOG_DIR = Path(os.getenv(\"BOT_LOG_DIR\", Path(__file__).parent))     # w10/ on your Mac; tests use a temp folder\nTRACE_FILE = \"traces.jsonl\"          # same file and span shape as tracer.py (w10d1)\nFEEDBACK_FILE = \"feedback.jsonl\"     # one line per thumbs up or down, keyed by trace_id\nEVENTS_FILE = \"events.jsonl\"         # quiet UI signals (stop, regenerate, copy), keyed by trace_id\n\nlog = logging.getLogger(\"uvicorn.error\")\nollama = AsyncOpenAI(base_url=OLLAMA_URL, api_key=\"ollama\", timeout=TIMEOUT, max_retries=1)\nclaude = anthropic.AsyncAnthropic(timeout=TIMEOUT, max_retries=2) if PROVIDER == \"claude\" else None\nTHREADS: dict[str, list] = {}        # thread id -> recent messages. In memory: lost on restart.\napp = FastAPI()\n\n\nclass Ask(BaseModel):\n    question: str = Field(min_length=1, max_length=2000)\n    thread_id: str | None = Field(default=None, max_length=40)\n\n\nclass Feedback(BaseModel):\n    trace_id: str = Field(min_length=1, max_length=40)\n    thread_id: str | None = Field(default=None, max_length=40)\n    score: int = Field(ge=0, le=1)                        # st.feedback(\"thumbs\"): 0 = down, 1 = up\n    comment: str = Field(default=\"\", max_length=500)\n\n\nclass UiEvent(BaseModel):\n    trace_id: str = Field(min_length=1, max_length=40)\n    thread_id: str | None = Field(default=None, max_length=40)\n    event: Literal[\"stop\", \"regenerate\", \"copy\"]\n\n\nasync def tokens(messages):\n    \"\"\"Yield the reply piece by piece (the same code as w10d6, now taking messages).\"\"\"\n    if PROVIDER == \"claude\":\n        async with claude.messages.stream(model=MODELS[\"claude\"], max_tokens=512,\n                                          system=SYSTEM, messages=messages) as stream:\n            async for text in stream.text_stream:\n                yield text\n        return\n    stream = await ollama.chat.completions.create(       # reasoning_effort=\"none\": no thinking, as in llm.py\n        model=MODELS[\"ollama\"], messages=[{\"role\": \"system\", \"content\": SYSTEM}] + messages, stream=True,\n        reasoning_effort=\"none\")\n    try:\n        async for chunk in stream:\n            if chunk.choices and chunk.choices[0].delta.content:\n                yield chunk.choices[0].delta.content\n    finally:\n        await stream.close()     # done, or the caller left: stop generating (and paying)\n\n\ndef search(question, history):\n    \"\"\"Search of the upgraded RAG bot: follow-up rewrite, permission filter, gate 1. Imported here, so tests can load\n    this file without an index (w10d9).\"\"\"\n    from rag.acl import CUSTOMER, allowed_for\n    from rag.grounded import gate1\n    from rag.rewrite import standalone\n    search_q = standalone(history, question)\n    hits, best = gate1(search_q, keep=allowed_for(CUSTOMER))\n    return search_q, hits, best\n\n\nasync def find_sources(question, history):\n    search_q, hits, best = await asyncio.to_thread(search, question, history)   # blocking code: use a thread\n    sources = [{\"n\": n, \"title\": f\"{h['source']} > {h['heading']}\", \"text\": h[\"text\"]}\n               for n, h in enumerate(hits, 1)]\n    return search_q, sources, best\n\n\ndef write_span(trace_id, thread_id, question, answer, sources, status, started):\n    \"\"\"One root span per turn, shaped like tracer.py's, so trace_view.py reads it and feedback joins on it.\"\"\"\n    span = {\"trace_id\": trace_id, \"span_id\": uuid.uuid4().hex[:8], \"parent_id\": None,\n            \"name\": \"invoke_agent ask_stream\", \"start\": started, \"status\": status,\n            \"attributes\": {\"gen_ai.operation.name\": \"invoke_agent\", \"thread_id\": thread_id,\n                           \"retrieved\": [s[\"title\"] for s in sources]},\n            \"input\": question[:300], \"output\": answer[:300], \"ms\": round((time.time() - started) * 1000, 1)}\n    with open(LOG_DIR / TRACE_FILE, \"a\", encoding=\"utf-8\") as f:\n        f.write(json.dumps(span) + \"\\n\")\n\n\n@app.get(\"/health\")\nasync def health():\n    return {\"ok\": True, \"provider\": PROVIDER}\n\n\n@app.post(\"/ask/stream\", response_class=EventSourceResponse)\nasync def ask_stream(body: Ask) -> AsyncIterable[ServerSentEvent]:\n    trace_id = uuid.uuid4().hex[:12]                  # also the request id: one id to find everything\n    thread_id = body.thread_id or uuid.uuid4().hex[:12]\n    history = THREADS.setdefault(thread_id, [])\n    question, answer, sources, status, started = mask_pii(body.question)[0], \"\", [], \"stopped\", time.time()\n    yield ServerSentEvent(data={\"request_id\": trace_id, \"trace_id\": trace_id, \"thread_id\": thread_id},\n                          event=\"start\")\n    try:\n        yield ServerSentEvent(data={\"text\": \"Searching the help docs\"}, event=\"status\")\n        search_q, sources, best = await find_sources(question, history)\n        yield ServerSentEvent(data=sources, event=\"sources\")\n        if sources:\n            yield ServerSentEvent(data={\"text\": f\"Writing from {len(sources)} sources\"}, event=\"status\")\n            numbered = \"\\n\\n\".join(f\"[{s['n']}] {s['text']}\" for s in sources)\n            msgs = [{\"role\": \"user\", \"content\": f\"Sources:\\n\\n{numbered}\\n\\nQuestion: {search_q}\"}]\n            async for piece in tokens(msgs):\n                answer += piece\n                yield ServerSentEvent(data=piece, event=\"token\")\n        else:                                         # gate 1 refused: say so plainly, no model call\n            answer = REFUSAL\n            yield ServerSentEvent(data=answer, event=\"token\")\n        cited = sorted({int(n) for n in re.findall(r\"\\[(\\d+)\\]\", answer)} & {s[\"n\"] for s in sources})\n        refused = REFUSAL in answer\n        status = \"ok\"\n        yield ServerSentEvent(data={\"refused\": refused, \"cited\": cited, \"best_score\": round(best, 3),\n                                    \"weak\": not refused and (best < LOW_SCORE or not cited)}, event=\"done\")\n    except Exception as e:      # the status was already 200, so the error must travel as an event\n        status = \"error\"\n        log.error(\"request %s failed mid-stream: %r\", trace_id, e)\n        yield ServerSentEvent(data={\"message\": \"The answer stopped early. Please retry.\",\n                                    \"request_id\": trace_id}, event=\"error\")\n    finally:                    # runs on success, on error, and when the user presses stop\n        history += [{\"role\": \"user\", \"content\": question}, {\"role\": \"assistant\", \"content\": answer}]\n        del history[:-HISTORY_TURNS]\n        write_span(trace_id, thread_id, question, answer, sources, status, started)\n\n\n@app.post(\"/ask\")\nasync def ask(body: Ask):\n    \"\"\"The JSON endpoint from w10d6, now built on the same event stream.\"\"\"\n    out = {\"answer\": \"\", \"sources\": []}\n    async for ev in ask_stream(body):\n        if ev.event == \"error\":\n            raise HTTPException(status_code=502, detail=f\"The model failed. Please retry. ({ev.data['request_id']})\")\n        if ev.event == \"token\":\n            out[\"answer\"] += ev.data\n        elif ev.event in (\"start\", \"done\"):\n            out.update(ev.data)\n        elif ev.event == \"sources\":\n            out[\"sources\"] = ev.data\n    return out\n\n\ndef append_line(name, record):\n    with open(LOG_DIR / name, \"a\", encoding=\"utf-8\") as f:\n        f.write(json.dumps({\"ts\": round(time.time()), **record.model_dump()}) + \"\\n\")\n    return {\"ok\": True}\n\n\n@app.post(\"/feedback\")\nasync def feedback(body: Feedback):\n    \"\"\"Thumbs up or down. The trace id links it to the trace and, later, to an eval case.\"\"\"\n    return append_line(FEEDBACK_FILE, body)\n\n\n@app.post(\"/events\")\nasync def ui_event(body: UiEvent):\n    \"\"\"Signals users give without meaning to, such as pressing stop. w10d10 reads them.\"\"\"\n    return append_line(EVENTS_FILE, body)\n",
-   "run": "uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000   (Ollama running, index built with uv run python rag/ingest.py)"
+   "title": "w10/app.py",
+   "src": "# w10/app.py (w10d8 version): your upgraded RAG bot behind HTTP, now with sources, threads and feedback.\n# Needs FastAPI 0.135.0 or newer and the rag/ index (uv run python -m rag.ingest).\n# Run from the repo root: uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000\nimport asyncio\nimport json\nimport logging\nimport os\nimport re\nimport time\nimport uuid\nfrom collections.abc import AsyncIterable\nfrom pathlib import Path\nfrom typing import Literal\n\nimport anthropic\nfrom fastapi import FastAPI, HTTPException\nfrom fastapi.sse import EventSourceResponse, ServerSentEvent\nfrom openai import AsyncOpenAI\nfrom pydantic import BaseModel, Field\n\nimport llm  # the course switch: LLM_PROVIDER, LLM_MODEL and the key prompt live there\nfrom w10.pii import mask_pii\n\nPROVIDER = llm.PROVIDER                             # \"ollama\" (the default, no key) or \"claude\" (your own key)\nif PROVIDER not in (\"ollama\", \"claude\"):\n    raise SystemExit(\"w10/app.py serves LLM_PROVIDER=ollama or claude.\")\nMODEL = os.getenv(\"LLM_MODEL\") or llm.MODELS[PROVIDER]       # qwen3.5:4b on Ollama\nOLLAMA_URL = llm._ollama_root() + \"/v1\"   # OLLAMA_URL with or without /v1; search uses the same address\nREFUSAL = \"I don't know based on the Acme BillPay docs.\"     # the same sentence as rag/grounded.py\nSYSTEM = (\"You answer questions about Acme BillPay, a fake bill-payment product, using ONLY the numbered \"\n          f\"sources. End each sentence with its source number, like [1]. If the sources do not answer \"\n          f\"the question, reply exactly: {REFUSAL}\")\nLOW_SCORE = 0.6          # best match under this: the UI warns that the answer may be weak. Tune it.\nHISTORY_TURNS = 6        # messages kept per thread\nTIMEOUT = 30.0\nLOG_DIR = Path(os.getenv(\"BOT_LOG_DIR\", Path(__file__).parent))     # w10/ on your Mac; tests use a temp folder\nTRACE_FILE = \"traces.jsonl\"          # same file and span shape as tracer.py (w10d1)\nFEEDBACK_FILE = \"feedback.jsonl\"     # one line per thumbs up or down, keyed by trace_id\nEVENTS_FILE = \"events.jsonl\"         # quiet UI signals (stop, regenerate, copy), keyed by trace_id\n\nlog = logging.getLogger(\"uvicorn.error\")\nollama = AsyncOpenAI(base_url=OLLAMA_URL, api_key=\"ollama\", timeout=TIMEOUT, max_retries=1)\n# llm.api_key reads ANTHROPIC_API_KEY or asks for it, hidden. No line here prints or saves it.\nclaude = anthropic.AsyncAnthropic(api_key=llm.api_key(\"claude\"), timeout=TIMEOUT,\n                                  max_retries=2) if PROVIDER == \"claude\" else None\nTHREADS: dict[str, list] = {}        # thread id -> recent messages. In memory: lost on restart.\napp = FastAPI()\n\n\nclass Ask(BaseModel):\n    question: str = Field(min_length=1, max_length=2000)\n    thread_id: str | None = Field(default=None, max_length=40)\n\n\nclass Feedback(BaseModel):\n    trace_id: str = Field(min_length=1, max_length=40)\n    thread_id: str | None = Field(default=None, max_length=40)\n    score: int = Field(ge=0, le=1)                        # st.feedback(\"thumbs\"): 0 = down, 1 = up\n    comment: str = Field(default=\"\", max_length=500)\n\n\nclass UiEvent(BaseModel):\n    trace_id: str = Field(min_length=1, max_length=40)\n    thread_id: str | None = Field(default=None, max_length=40)\n    event: Literal[\"stop\", \"regenerate\", \"copy\"]\n\n\nasync def tokens(messages):\n    \"\"\"Yield the reply piece by piece (the same code as w10d6, now taking messages).\"\"\"\n    if PROVIDER == \"claude\":\n        async with claude.messages.stream(model=MODEL, max_tokens=512,\n                                          system=SYSTEM, messages=messages) as stream:\n            async for text in stream.text_stream:\n                yield text\n        return\n    stream = await ollama.chat.completions.create(       # reasoning_effort=\"none\": no thinking, as in llm.py\n        model=MODEL, messages=[{\"role\": \"system\", \"content\": SYSTEM}] + messages, stream=True,\n        reasoning_effort=\"none\")\n    try:\n        async for chunk in stream:\n            if chunk.choices and chunk.choices[0].delta.content:\n                yield chunk.choices[0].delta.content\n    finally:\n        await stream.close()     # done, or the caller left: stop generating (and paying)\n\n\nSTOP_WORDS = {\"what\", \"when\", \"where\", \"which\", \"does\", \"with\", \"that\", \"this\", \"have\", \"your\", \"from\", \"about\"}\n\n\ndef keeps_words(question, rewrite):\n    \"\"\"True if the rewrite still holds each content word of the question (4 letters or more; 5-letter prefixes, so\n    \"weekends\" matches \"weekend\"). On our test Mac, qwen3.5:4b rewrote \"Who won the 1998 football World Cup?\" after\n    two AutoPay turns into an AutoPay question, 3 times of 3. This check keeps the question of the user.\"\"\"\n    def words(text):\n        return {w[:5] for w in re.findall(r\"[a-z0-9]+\", text.lower()) if len(w) >= 4 and w not in STOP_WORDS}\n    return words(question) <= words(rewrite)\n\n\ndef search(question, history):\n    \"\"\"Search of the upgraded RAG bot: follow-up rewrite, permission filter, gate 1. Imported here, so tests can load\n    this file without an index (w10d9).\"\"\"\n    from rag.acl import CUSTOMER, allowed_for\n    from rag.grounded import gate1\n    from rag.rewrite import standalone\n    search_q = standalone(history, question)\n    if not keeps_words(question, search_q):       # the rewrite dropped a word of the user: search the question itself\n        search_q = question\n    hits, best = gate1(search_q, keep=allowed_for(CUSTOMER))\n    return search_q, hits, best\n\n\nasync def find_sources(question, history):\n    search_q, hits, best = await asyncio.to_thread(search, question, history)   # blocking code: use a thread\n    sources = [{\"n\": n, \"title\": f\"{h['source']} > {h['heading']}\", \"text\": h[\"text\"]}\n               for n, h in enumerate(hits, 1)]\n    return search_q, sources, best\n\n\ndef write_span(trace_id, thread_id, question, answer, sources, status, started, search_q=None):\n    \"\"\"One root span per turn, shaped like tracer.py's, so trace_view.py reads it and feedback joins on it.\"\"\"\n    span = {\"trace_id\": trace_id, \"span_id\": uuid.uuid4().hex[:8], \"parent_id\": None,\n            \"name\": \"invoke_agent ask_stream\", \"start\": started, \"status\": status,\n            \"attributes\": {\"gen_ai.operation.name\": \"invoke_agent\", \"thread_id\": thread_id,\n                           \"search_query\": (search_q or question)[:300], \"retrieved\": [s[\"title\"] for s in sources]},\n            \"input\": question[:300], \"output\": answer[:300], \"ms\": round((time.time() - started) * 1000, 1)}\n    with open(LOG_DIR / TRACE_FILE, \"a\", encoding=\"utf-8\") as f:\n        f.write(json.dumps(span) + \"\\n\")\n\n\n@app.get(\"/health\")\nasync def health():\n    return {\"ok\": True, \"provider\": PROVIDER, \"model\": MODEL}\n\n\n@app.post(\"/ask/stream\", response_class=EventSourceResponse)\nasync def ask_stream(body: Ask) -> AsyncIterable[ServerSentEvent]:\n    trace_id = uuid.uuid4().hex[:12]                  # also the request id: one id to find everything\n    thread_id = body.thread_id or uuid.uuid4().hex[:12]\n    history = THREADS.setdefault(thread_id, [])\n    question, answer, sources, status, started = mask_pii(body.question)[0], \"\", [], \"stopped\", time.time()\n    search_q = question\n    yield ServerSentEvent(data={\"request_id\": trace_id, \"trace_id\": trace_id, \"thread_id\": thread_id},\n                          event=\"start\")\n    try:\n        yield ServerSentEvent(data={\"text\": \"Searching the help docs\"}, event=\"status\")\n        search_q, sources, best = await find_sources(question, history)\n        if search_q != question:                      # show what the bot searched for, so a wrong rewrite is visible\n            yield ServerSentEvent(data={\"text\": f\"Searched for: {search_q}\"}, event=\"status\")\n        yield ServerSentEvent(data=sources, event=\"sources\")\n        if sources:\n            yield ServerSentEvent(data={\"text\": f\"Writing from {len(sources)} sources\"}, event=\"status\")\n            numbered = \"\\n\\n\".join(f\"[{s['n']}] {s['text']}\" for s in sources)\n            msgs = [{\"role\": \"user\", \"content\": f\"Sources:\\n\\n{numbered}\\n\\nQuestion: {search_q}\"}]\n            async for piece in tokens(msgs):\n                answer += piece\n                yield ServerSentEvent(data=piece, event=\"token\")\n        else:                                         # gate 1 refused: say so plainly, no model call\n            answer = REFUSAL\n            yield ServerSentEvent(data=answer, event=\"token\")\n        cited = sorted({int(n) for n in re.findall(r\"\\[(\\d+)\\]\", answer)} & {s[\"n\"] for s in sources})\n        refused = REFUSAL in answer\n        status = \"ok\"\n        yield ServerSentEvent(data={\"refused\": refused, \"cited\": cited, \"best_score\": round(best, 3),\n                                    \"weak\": not refused and (best < LOW_SCORE or not cited)}, event=\"done\")\n    except Exception as e:      # the status was already 200, so the error must travel as an event\n        status = \"error\"\n        log.error(\"request %s failed mid-stream: %r\", trace_id, e)\n        yield ServerSentEvent(data={\"message\": \"The answer stopped early. Please retry.\",\n                                    \"request_id\": trace_id}, event=\"error\")\n    finally:                    # runs on success, on error, and when the user presses stop\n        history += [{\"role\": \"user\", \"content\": question}, {\"role\": \"assistant\", \"content\": answer}]\n        del history[:-HISTORY_TURNS]\n        write_span(trace_id, thread_id, question, answer, sources, status, started, search_q)\n\n\n@app.post(\"/ask\")\nasync def ask(body: Ask):\n    \"\"\"The JSON endpoint from w10d6, now built on the same event stream.\"\"\"\n    out = {\"answer\": \"\", \"sources\": []}\n    async for ev in ask_stream(body):\n        if ev.event == \"error\":\n            raise HTTPException(status_code=502, detail=f\"The model failed. Please retry. ({ev.data['request_id']})\")\n        if ev.event == \"token\":\n            out[\"answer\"] += ev.data\n        elif ev.event in (\"start\", \"done\"):\n            out.update(ev.data)\n        elif ev.event == \"sources\":\n            out[\"sources\"] = ev.data\n    return out\n\n\ndef append_line(name, record):\n    with open(LOG_DIR / name, \"a\", encoding=\"utf-8\") as f:\n        f.write(json.dumps({\"ts\": round(time.time()), **record.model_dump()}) + \"\\n\")\n    return {\"ok\": True}\n\n\n@app.post(\"/feedback\")\nasync def feedback(body: Feedback):\n    \"\"\"Thumbs up or down. The trace id links it to the trace and, later, to an eval case.\"\"\"\n    return append_line(FEEDBACK_FILE, body)\n\n\n@app.post(\"/events\")\nasync def ui_event(body: UiEvent):\n    \"\"\"Signals users give without meaning to, such as pressing stop. w10d10 reads them.\"\"\"\n    return append_line(EVENTS_FILE, body)\n",
+   "run": "uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000   (Ollama on, index from uv run python -m rag.ingest; LLM_PROVIDER=claude uses your own key)"
   },
   {
    "lang": "python",
@@ -221,77 +252,74 @@
    "run": "uv run pytest ui -q"
   }
  ],
- "kotlin": "On the JVM, the simplest front end is a static page that Quarkus serves itself. Put `index.html` and a small script in `src/main/resources/META-INF/resources` ([Quarkus HTTP guide](https://quarkus.io/guides/http-reference)). The script calls the Quarkus SSE endpoint from w10d6 with `fetch`, reads the body as a stream, and stops it with an `AbortController`. `EventSource` will not do, because it cannot send a POST body.\n\nIf your team prefers Kotlin end to end, Vaadin Flow runs on Quarkus through `vaadin-quarkus-extension` ([Vaadin docs](https://vaadin.com/docs/v25/flow/integrations/quarkus)). Its `MessageList` (with `setMarkdown(true)`) and `MessageInput` components give you a chat view, and server push carries tokens to the browser. [Vaadin's AI quickstart](https://vaadin.com/docs/v25/building-apps/ai/quickstart-guide) builds a streaming chat with Spring AI; on Quarkus, call your LangChain4j AI service instead. The feedback endpoint is plain Quarkus REST. Check the current docs for exact names.\n\n```kotlin\ndata class Feedback(val traceId: String, val threadId: String?, val score: Int, val comment: String = \"\")\n\n@Path(\"/feedback\")\nclass FeedbackResource {\n    @POST\n    fun save(body: Feedback): Map<String, Boolean> {\n        if (body.score !in 0..1) throw BadRequestException(\"score must be 0 or 1\")\n        // In production, insert (trace_id, thread_id, score, comment) into a Postgres table.\n        Log.infof(\"feedback trace=%s score=%d\", body.traceId, body.score)\n        return mapOf(\"ok\" to true)\n    }\n}\n\n```",
- "mistake": "The usual mistake: you hide what the bot did not do. Teams show a refusal as an error, drop the partial text after a stop, or show a confident answer with no sources. Each of these teaches users to distrust the bot, or worse, to trust it blindly. Give refused, failed, stopped and weak answers their own clear looks, and keep the cited sources one click away.",
- "tie_in": "Your payments screens already tell \"declined\", \"failed\" and \"pending\" apart; a chat page needs the same care for refused, errored, stopped and weak answers. The trace id plays the role of the payment reference a support agent asks for.",
+ "kotlin": "On the JVM, the simplest front end is a static page that Quarkus serves itself. The [Quarkus HTTP guide](https://quarkus.io/guides/http-reference) says to put static files in the `META-INF/resources` directory, so `src/main/resources/META-INF/resources/index.html` works. A small script calls the Quarkus SSE endpoint of w10d6 with `fetch`, reads the body as a stream, and stops it with an `AbortController`.\n\nThe feedback endpoint is plain Quarkus REST. We did not run this code; it follows the resource style of w10d6.\n\n```kotlin\ndata class Feedback(val traceId: String, val threadId: String?, val score: Int, val comment: String = \"\")\n\n@Path(\"/feedback\")\nclass FeedbackResource {\n    @POST\n    fun save(body: Feedback): Map<String, Boolean> {\n        if (body.score !in 0..1) throw BadRequestException(\"score must be 0 or 1\")\n        // In production, insert (trace_id, thread_id, score, comment) into a Postgres table.\n        Log.infof(\"feedback trace=%s score=%d\", body.traceId, body.score)\n        return mapOf(\"ok\" to true)\n    }\n}\n```",
+ "mistake": "The usual mistake: the page hides what the bot did. It shows a refusal as an error or drops the words after a stop. Or it answers a rewritten question as if the user asked it. On our test Mac, a football question got an AutoPay answer with a source chip. Give refused, failed, stopped and weak answers their own looks, and show what the bot searched for.",
+ "tie_in": "Your payment screens already tell \"declined\", \"failed\" and \"pending\" apart. A chat page needs the same care for refused, failed, stopped and weak answers. The trace id plays the part of the payment reference that a support agent asks for.",
  "task": {
-  "title": "Add comments and keep the steps",
+  "title": "Add comments, and check the thread",
   "steps": [
-   "Open the Ollama app, then run `uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000` and `uv run streamlit run ui/app.py --server.address 127.0.0.1`.",
-   "Ask a covered question, then a follow-up such as \"and on weekends?\", then an off-topic one. Check that the follow-up used the thread.",
-   "Press stop halfway through an answer. Check `w10/traces.jsonl` for a span with status \"stopped\", and send one more message so `w10/events.jsonl` gets the stop event.",
-   "Quit the Ollama app halfway through an answer, and check that the page keeps the partial text and shows the request id.",
-   "After a thumbs down, show a short text box, and send what the user types as `comment` with the same trace id.",
-   "Save each status label in the turn, and show the steps in a collapsed status box when the history is drawn again.",
-   "Add an `AppTest` case for the comment, using the fake stream in `ui/test_ui.py`.",
-   "Give one answer a thumbs down, then find its span in `w10/traces.jsonl` by trace id.",
-   "Commit your work: `git add -A && git commit -m \"w10d8\"`."
+   "Start the API and the page. In one chat, ask a covered question, \"and on weekends?\" and the football question.",
+   "Read the three spans in `w10/traces.jsonl`. Check the `search_query` of each one.",
+   "Press stop halfway through a long answer, then send one more message. Find `stopped` in the traces and `stop` in `w10/events.jsonl`.",
+   "After a thumbs down, show a text box. Send its text as `comment` with the same trace id, and add an `AppTest` case.",
+   "Commit your work: `git add -A && git commit -m \"Chat UI with sources\"`."
   ],
   "hints": [
-   "Streamlit reruns on every click, so read the thumbs value from `st.session_state`, not from a variable set in the last run.",
-   "`st.status(label, state=\"complete\", expanded=False)` draws a finished, collapsed box."
+   "Streamlit runs the script again on each click, so read the thumbs value from `st.session_state`, not from a variable of the last run.",
+   "`st.text_input` with a key keeps its text in session state between runs."
   ],
-  "done_when": "You are done when two things hold. A thumbs down with a comment lands in `w10/feedback.jsonl` next to its trace id. A stopped answer shows as stopped after the next message."
+  "done_when": "You are done when three things hold. A thumbs down with a comment lands in `w10/feedback.jsonl` next to its trace id. The football question gets the refusal in a thread. A stopped answer shows as stopped after the next message."
  },
  "explain_back": {
-  "prompt": "Explain to a teammate in 3 to 4 sentences how your chat page turns one SSE stream into a streamed answer, numbered sources and feedback. Mention the trace id.",
-  "answer": "The server sends named events: start, status, sources, tokens, then done or error. The page feeds only the tokens to `st.write_stream` and handles the other events on the side, so it can update the status, keep the sources and see how the answer ended. The start event carries a trace id, and the page sends it back with every thumbs up or down. That id finds the span with the question, the chunks and the answer, so a bad answer can become an eval case."
+  "prompt": "Explain to a teammate in 3 to 4 sentences how your page turns one SSE stream into a streamed answer, cited sources and feedback. Mention the trace id and the thread.",
+  "answer": "The server sends named events: start, status, sources, tokens, then done or error. The page gives only the tokens to `st.write_stream` and keeps the other events in the turn, so it can show the cited chunks and how the answer ended. The thread id lets a follow-up use the earlier turns, and the page shows the search query when the rewrite changes it. The start event carries a trace id, and each vote goes back with it, so a bad answer leads to its span and becomes an eval case."
  },
  "recap": [
   "The page reads named events: start, status, sources, token, then done or error.",
-  "Streamlit reruns the script on every click; keep turns in session state and save a turn before it streams.",
-  "Refused, failed, stopped and weak answers each get their own clear look.",
-  "Show only cited chunks, numbered to match the text, one click away.",
-  "Thumbs go to `feedback.jsonl` and stops to `events.jsonl`, both keyed by the trace id."
+  "A thread id and the last six messages make follow-ups work, and a check keeps the words of the user in the rewrite.",
+  "Streamlit runs the script again on each click; keep the turns in session state, and save a turn before it streams.",
+  "Refused, failed, stopped and weak answers each get their own look.",
+  "Show only the cited chunks, numbered to match the text, and show what the bot searched for.",
+  "Votes go to `feedback.jsonl` and stops to `events.jsonl`, both keyed by the trace id."
  ],
  "check": [
   {
-   "q": "A teammate builds the page with the browser's `EventSource`, pointed at `POST /ask/stream`. No answer ever arrives. What is wrong?",
+   "q": "A teammate builds the page with the browser's `EventSource`, pointed at `POST /ask/stream`. No answer arrives. What is wrong?",
    "options": [
-    "The server must send JSON instead of SSE, because EventSource reads only JSON",
-    "`EventSource` only opens a URL, so it cannot send the question in a POST body",
-    "SSE does not work across different ports, so the page and the API must share one",
-    "The browser needs a WebSocket to receive a stream, because SSE is one-way"
+    "The server must send JSON, because EventSource reads only JSON",
+    "`EventSource` takes only a URL, so it cannot send the POST body",
+    "SSE does not work across two ports, so the page and the API need one port",
+    "The browser needs a WebSocket for any stream from a server"
    ],
    "answer": 1,
-   "why": "Read the stream with `fetch` instead, which can send a POST body and be stopped with an `AbortController`."
+   "why": "The constructor takes a URL and a credentials option. Read the stream with `fetch`, which can send a POST body and stop with an `AbortController`."
   },
   {
    "q": "On the Streamlit page, no answer streams. A user clicks thumbs up on an old answer. What runs?",
    "options": [
     "Only the `send_feedback` callback, and the page stays as it is",
-    "Nothing, until the user sends a new message in the chat",
-    "Only the part of the script that draws the feedback widget",
-    "The callback first, then the whole script again from the top"
+    "Nothing, until the user sends a new message",
+    "Only the part of the script that draws the thumbs",
+    "The callback first, then the full script from the top"
    ],
    "answer": 3,
-   "why": "Streamlit reruns the script after every interaction, and an `on_change` callback runs before the rest of the app."
+   "why": "Streamlit runs the script again after each interaction, and an `on_change` callback runs before the rest of the app. On our test Mac the caption time changed after a thumbs click."
   },
   {
-   "q": "An answer finishes streaming. The `done` event says it cites no source, and its best match scored 0.55 against a warning level of 0.6. What does the page show?",
+   "q": "After two AutoPay turns, Mia asks \"Who won the 1998 football World Cup?\" in the same thread. With no check on the rewrite, what did the server do on our test Mac?",
    "options": [
-    "The answer, with a plain low-confidence warning and no source chips",
-    "An error, with the answer removed, because the score is below the warning level",
-    "A refusal in place of the answer, because it cites no source",
-    "The answer as normal, with the raw score 0.55 shown under it"
+    "It refused at gate 1, because the question is off topic",
+    "It answered an AutoPay question, with a source chip",
+    "It sent an error event, because the rewrite failed",
+    "It started a new thread for the new topic"
    ],
-   "answer": 0,
-   "why": "Keep the answer but warn in words; the People + AI Guidebook notes that raw confidence numbers are hard for users to read."
+   "answer": 1,
+   "why": "The rewrite turned the question into an AutoPay question, three times of three. `keeps_words()` now sends the question itself to search, and it gets the refusal."
   }
  ],
  "deeper": {
   "minutes": 12,
-  "body": "The page you built is a good demo. Taking it to real users changes a few things.\n\nWhere the logs live. `w10/feedback.jsonl`, `w10/events.jsonl` and `w10/traces.jsonl` are fine on a laptop. A container's local disk is gone after a restart, and each instance has its own copy. Before real users arrive, write feedback and events to a Postgres table keyed by `trace_id`, and send spans to your trace backend (w10d1).\n\nWhere threads live. `THREADS` is a dictionary in one process. It is lost on restart and is not shared between instances, so a follow-up can land on an instance that never saw the first question. Three fixes, from simple to sturdy:\n- Store recent messages in Postgres or Redis, keyed by thread id.\n- Send a signed history from the client, and check the signature on the server.\n- Run each conversation as a Temporal workflow and use its workflow id as the thread id (w09d5).\n\nWho owns a thread. A thread id is a name, not a key. If you serve history by id, anyone who learns the id can read that thread. Tie threads to the logged-in user on the server. Never trust a history that the client sends unchecked, because a user can write fake assistant turns into it.\n\nAccessibility. Screen readers must announce new messages. Vaadin's `MessageList` has `setAnnounceMessages`, which uses ARIA live regions ([MessageList API](https://origin.vaadin.com/api/platform/24.8.0/com/vaadin/flow/component/messages/MessageList.html)). In a plain HTML page, put the message list in an `aria-live` region yourself.\n\nAgent steps. The server of this lesson sends two status events. An agent loop (w08d3) can send one per tool call, such as \"Checking payment PAY-0042\". Streamlit 1.63 added `type=\"step\"` for `st.status`, which draws steps as a connected timeline ([release notes](https://docs.streamlit.io/develop/quick-reference/release-notes/2026)). Keep the labels short, and never show raw tool arguments that may hold personal data.\n\nInterview angle: \"Design the chat front end for a payments assistant.\" A strong answer covers six points:\n1. Stream over SSE with named events, ending in done or error.\n2. Show numbered sources that open the cited text.\n3. Give refusals, errors, stops and weak answers their own looks.\n4. Let users stop, and stop the model on the server too.\n5. Log feedback and quiet signals with the trace id, then turn bad answers into eval cases.\n6. Keep threads per user on the server, and mask personal data before logging."
+  "body": "The page is a good demo. Real users change a few things.\n\nWhere the logs live. `w10/feedback.jsonl`, `w10/events.jsonl` and `w10/traces.jsonl` are fine on a laptop. A container loses its local disk on a restart, and each instance has its own copy. Before real users arrive, write feedback and events to a Postgres table keyed by `trace_id`, and send spans to your trace backend (w10d1).\n\nWhere threads live. `THREADS` is a dictionary in one process. A restart loses it, and two instances do not share it. So a follow-up can land on an instance that never saw the first question. Three fixes, from simple to strong:\n- Keep recent messages in Postgres or Redis, keyed by thread id.\n- Send a signed history from the client, and check the signature on the server.\n- Run each conversation as a Temporal workflow, and use its workflow id as the thread id (w09d5).\n\nWho owns a thread. A thread id is a name, not a key. If you serve history by id, anyone who learns the id can read that thread. Tie threads to the user who signed in. Never trust a history from the client with no check, because a user can write fake assistant turns into it.\n\nThe rewrite. `keeps_words()` is a cheap check, and it has gaps: a follow-up with a new word of its own loses its rewrite. A second way searches with both questions and keeps the better match. Measure each way on your own follow-ups before you choose.\n\nAccessibility. A screen reader must announce each new message. In a plain HTML page, put the message list in an `aria-live` region.\n\nAgent steps. The server of this lesson sends two or three status events. An agent loop (w08d3) can send one for each tool call. Streamlit 1.63.0 added `type=\"step\"` for `st.status`, which draws steps as a connected timeline ([release notes](https://docs.streamlit.io/develop/quick-reference/release-notes/2026)). Keep the labels short, and never show raw tool arguments that can hold personal data.\n\nInterview question: \"Design the chat front end for a payments assistant.\" A strong answer has five points:\n1. Stream over SSE with named events, and end each stream with done or error.\n2. Show the cited sources and the search query.\n3. Give refusals, errors, stops and weak answers their own looks.\n4. Let users stop, and stop the model on the server too.\n5. Log votes and quiet signals with the trace id, mask personal data first, and turn bad answers into eval cases."
  },
  "sources": [
   {
@@ -309,6 +337,10 @@
   {
    "title": "ChatInterface (Gradio docs)",
    "url": "https://www.gradio.app/docs/gradio/chatinterface"
+  },
+  {
+   "title": "EventSource() constructor (MDN)",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventSource/EventSource"
   }
  ],
  "before": [
@@ -330,20 +362,19 @@
   }
  ],
  "iso": {
-  "intro": "A chat page in front of the bill-pay bot. Step through named events, threads, reruns, the stop button, four endings, feedback and other clients.",
+  "intro": "Mia asks the bill-pay bot through a chat page. Step through the named events and the thread, the stop button, an honest page, a vote with a trace id, and other clients.",
   "learn": [
-   "Which named events a chat page needs, and in which order",
-   "How a thread id and six saved messages make follow-ups work",
-   "Why Streamlit reruns the whole script, and where state lives",
-   "How the stop button ends the run and the model call",
+   "Which named events a chat page needs, and how a thread makes follow-ups work",
+   "Why Streamlit runs the full script again, and where the turns live",
+   "How a rewrite can answer a question that the user did not ask",
    "How refused, failed, stopped and weak answers each look",
-   "How a thumbs down leads back to its trace"
+   "How a thumbs down leads back to its trace and to an eval case"
   ],
   "steps": [
    {
-    "t": "Named events, in order",
+    "t": "Mia gets 30 tokens and a done, and her follow-up finds the AutoPay doc",
     "sec": 0,
-    "b": "The page posts the question with a thread id. Events come back in order: <code>start</code>, <code>status</code>, <code>sources</code>, many <code>token</code> events, then <code>done</code> or <code>error</code>.",
+    "b": "One stream: start, status, sources, 30 tokens and done in 0.47 to 0.73 s. The thread id lets the rewrite turn <code>and on weekends?</code> into an AutoPay question.",
     "c": [
      "insight",
      "Key idea",
@@ -351,29 +382,9 @@
     ]
    },
    {
-    "t": "One thread, six messages",
-    "sec": 0,
-    "b": "A follow-up such as \"and on weekends?\" carries the same thread id. The server keeps the last six messages, and a small model call rewrites the follow-up into a full question before search.",
-    "c": [
-     "tip",
-     "Rule",
-     "Keep the thread on the server."
-    ]
-   },
-   {
-    "t": "Streamlit reruns the whole script",
+    "t": "Mia presses stop, and the note comes on the next run",
     "sec": 1,
-    "b": "Every click reruns <code>ui/app.py</code> from the top. Turns live in <code>st.session_state</code>. The <code>text_only()</code> generator yields tokens to <code>st.write_stream</code> and keeps the other events aside.",
-    "c": [
-     "warn",
-     "Trap",
-     "A value outside session state is gone on the next click."
-    ]
-   },
-   {
-    "t": "Stop ends the run, and the model",
-    "sec": 1,
-    "b": "The stop button ends the script run, so the code after the stream never runs. The stream closes, the server stops the model, and the trace says \"stopped\". The next rerun marks the turn as stopped.",
+    "b": "Each click runs the script again, so the turns live in session state. The stop ends the run, and the server writes the turn as stopped after 1.2 s.",
     "c": [
      "tip",
      "Rule",
@@ -381,33 +392,33 @@
     ]
    },
    {
-    "t": "Four honest endings",
+    "t": "A football question gets an AutoPay answer with a source chip",
     "sec": 2,
-    "b": "A refusal is a calm note. An error keeps the text and shows the request id. A weak answer gets a warning in words, with no score. A cited answer shows numbered chips for the chunks it uses.",
+    "b": "The rewrite turned it into an AutoPay question three times of three. <code>keeps_words()</code> searches her own words, and she gets a calm refusal.",
     "c": [
-     "insight",
-     "Key idea",
-     "Each ending gets its own look."
+     "warn",
+     "Trap",
+     "Show what the bot searched for."
     ]
    },
    {
-    "t": "Feedback keyed to the trace id",
+    "t": "Mia's thumbs down leads to the chunk and a new eval case",
     "sec": 3,
-    "b": "<code>st.feedback</code> sends 0 or 1 to <code>/feedback</code>, and the server writes it to <code>feedback.jsonl</code> with the trace id. The trace holds the masked question, the chunks and the answer.",
+    "b": "The vote carries the trace id. The span shows the right chunk and an answer that turned it around, 1 run of 31. It becomes a test case.",
     "c": [
      "tip",
      "Rule",
-     "A vote without a trace id teaches you nothing."
+     "A vote with no trace id teaches you nothing."
     ]
    },
    {
-    "t": "The event contract is the interface",
+    "t": "The same events reach every client, and Mia's chat is honest",
     "sec": 4,
-    "b": "Streamlit, a plain HTML page and Gradio all read the same events. The command-line client from w10d6 still works, because it ignores the events it does not know.",
+    "b": "The old client exits with 0. A plain HTML page reads the stream with fetch, and Gradio has a stop button by default.",
     "c": [
      "next",
      "Rule",
-     "The page is a replaceable client."
+     "The page is a client of the event contract."
     ]
    }
   ]
