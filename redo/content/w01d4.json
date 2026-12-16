@@ -84,7 +84,7 @@
   },
   {
    "h": "On every question: search, then answer",
-   "body": "Now the bot gets a real question: \"I was charged twice. When do I get my money back?\" It searches first, and only then calls the model:\n\n1. Embed the question with the same model that you used for the chunks.\n2. Find the closest chunks. Closeness is usually cosine similarity, which compares the direction of two vectors.\n3. Keep the top few. This number is called top-k, and 3 to 5 is a common start.\n4. Put the chunks and the question into one prompt, below your instructions.\n5. Tell the model to answer only from the chunks, or to say `I don't know`.\n\nTry cosine with two numbers per vector. The question `[0.9, 0.1]` and a refund chunk `[0.8, 0.2]` point almost the same way. They score about 0.99. A fee chunk at `[0.1, 0.9]` scores about 0.22.\n\nBefore you read on, make a guess. The refund doc never says \"charged twice\". Does it still win? It does. In the worked example below, it scores 0.71 and comes first.\n\n`w01/rag_mini.py` does all of this in about 70 lines. It prints the score of each chunk that it picks, and the prompt size in tokens.\n\nTwo small rules save hours. First, never mix embedding models. Vectors from two models do not line up, so search returns junk. Second, remember the 4,096-token default from w01d3. Five long chunks can overflow it, and Ollama cuts the overflow without a warning.\n\nThe bot now answers \"within 5 business days\", and the number is in the chunk. Next, we break it.",
+   "body": "Now the bot gets a real question: \"I was charged twice. When do I get my money back?\" It searches first, and only then calls the model:\n\n1. Embed the question with the same model that you used for the chunks.\n2. Find the closest chunks. Closeness is usually cosine similarity, which compares the direction of two vectors.\n3. Keep the top few. This number is called top-k, and 3 to 5 is a common start.\n4. Put the chunks and the question into one prompt, below your instructions.\n5. Tell the model to answer only from the chunks, or to say `I don't know`.\n\nTry cosine with two numbers per vector. The question `[0.9, 0.1]` and a refund chunk `[0.8, 0.2]` point almost the same way. They score about 0.99. A fee chunk at `[0.1, 0.9]` scores about 0.22.\n\nBefore you read on, make a guess. The refund doc never says \"charged twice\". Does it still win? It does. In the worked example below, it scores 0.71 and comes first.\n\n`w01/rag_mini.py` does all of this in about 70 lines. It prints the score of each chunk that it picks, and the prompt size in tokens.\n\nTwo small rules save hours. First, never mix embedding models. Vectors from two models do not line up, so search returns junk. Second, remember the context limit from w01d3. Under 24 GiB of GPU memory, the default is 4,096 tokens. Five long chunks can overflow it, and the `llamacpp` runner cuts the overflow without a warning.\n\nThe bot now answers \"within 5 business days\", and the number is in the chunk. Next, we break it.",
    "refs": [
     {
      "title": "Patterns for Building LLM-based Systems & Products",
@@ -273,7 +273,7 @@
   },
   {
    "id": "w01d3",
-   "idea": "By default, Ollama on your Mac reads only 4,096 tokens per call (a token is about 4 characters). It drops the rest without a warning."
+   "idea": "Under 24 GiB of GPU memory, Ollama reads only 4,096 tokens per call by default (a token is about 4 characters). On the `llamacpp` runner, it drops the rest without a warning."
   },
   {
    "id": "w01d8",
