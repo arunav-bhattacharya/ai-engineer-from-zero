@@ -2,8 +2,9 @@
 """The account path: a small tool loop over helper/tools.py. It can only REQUEST a payment;
 paying needs a person (see helper/main.py). Imported by helper/main.py.
 w13d1: one "chat" span per model call and one "execute_tool" span per tool call.
-Claude Haiku by default (about a tenth of a cent a turn at example prices).
-HELPER_AGENT=ollama runs it free on your Mac with qwen3.5:9b (ollama pull qwen3.5:9b once).
+Local by default: qwen3.5:9b on Ollama, free and with no key (ollama pull qwen3.5:9b once).
+The default follows LLM_PROVIDER of llm.py. LLM_PROVIDER=claude (or HELPER_AGENT=claude) uses Claude Haiku
+with your own key, which llm.py asks for and never saves or prints.
 HELPER_AGENT=openai or google uses the same OpenAI-compatible step with OPENAI_API_KEY or GEMINI_API_KEY;
 set HELPER_MODEL, and add the model's price to helper/budget.py first (the spend cap refuses unpriced models).
 HELPER_OFFLINE=1 (or HELPER_AGENT=fake) plays recorded replies instead: no model, no network, no cost.
@@ -16,10 +17,12 @@ import anthropic
 import openai
 from openai import OpenAI
 
+import llm
 from helper import command, spend, trace
 from helper.tools import TOOLS, run_tool
 
-PROVIDER = os.getenv("HELPER_AGENT") or ("fake" if os.getenv("HELPER_OFFLINE") == "1" else "claude")
+DEFAULT = {"claude": "claude", "openai": "openai"}.get(llm.PROVIDER, "ollama")   # follows llm.py: local first
+PROVIDER = os.getenv("HELPER_AGENT") or ("fake" if os.getenv("HELPER_OFFLINE") == "1" else DEFAULT)
 MODEL = os.getenv("HELPER_MODEL") or {"claude": "claude-haiku-5-5", "ollama": "qwen3.5:9b", "fake": "recorded"}.get(PROVIDER)
 # OpenAI-compatible providers: (base URL, the variable that holds the key). Ollama is local and needs no key.
 COMPAT = {"ollama": (os.getenv("OLLAMA_URL", "http://localhost:11434") + "/v1", None),
@@ -50,7 +53,7 @@ def claude_step(messages):
     # max_retries=0: the loop in answer() retries, so each try is a span that the cost report can see.
     chars = len(system_prompt()) + len(json.dumps(TOOLS)) + len(json.dumps(messages, default=str))
     with spend.paid_call(MODEL, chars, 4096) as bill:            # no room left in the app cap: no call
-        resp = anthropic.Anthropic(max_retries=0).messages.create(model=MODEL, max_tokens=4096,
+        resp = anthropic.Anthropic(api_key=llm.api_key("claude"), max_retries=0).messages.create(model=MODEL, max_tokens=4096,
                                                                   system=system_prompt(), tools=TOOLS, messages=messages)
         bill(resp.usage.input_tokens, resp.usage.output_tokens)
     messages.append({"role": "assistant", "content": resp.content})

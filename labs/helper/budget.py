@@ -6,6 +6,7 @@ Run from the repo root: uv run python helper/budget.py
 """
 PRICES = {
     "qwen3.5:4b (local)": (0.00, 0.00),
+    "qwen3.5:9b (local)": (0.00, 0.00),   # the local agent and screen: a local turn costs $0, not "unknown"
     "claude-haiku-5-5": (0.10, 0.50),     # prompts up to 100k tokens
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-opus-5-5": (4.00, 20.00),

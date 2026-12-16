@@ -467,7 +467,7 @@ def test_helper_runner_reports_an_unknown_price(tmp_path):
     out = tmp_path / "run.jsonl"
     r = subprocess.run([sys.executable, "-m", "evals.replay", "helper", str(HELPER_REPLIES), "--trials", "1",
                         "--out", str(out)], cwd=ROOT, capture_output=True, text=True,
-                       env={**__import__("os").environ, "HELPER_MODEL": "claude-new-model"})
+                       env={**__import__("os").environ, "HELPER_AGENT": "claude", "HELPER_MODEL": "claude-new-model"})
     assert r.returncode == 0, r.stdout + r.stderr
     assert runcheck.load_run(out)[0]["cost_usd"] is None
     assert "cost unknown" in r.stdout
