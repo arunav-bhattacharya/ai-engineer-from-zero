@@ -289,6 +289,45 @@ Source: the review of 2026-12-14 (four outside courses, the ChatGPT plan, a fact
 
 Machines. Mac 1 (M2 Max, 32 GB, Ollama, Docker, the main checkout): text, code, tests, go-lives. Keep to one parent session and two writer sessions, because the disk has about 57 GB free. Mac 2 (M5 Pro, 48 GB, 681 GB free, reached by `ssh mac2`): voice and renders through remote.sh, and long eval runs. Mac 2 has no Ollama, no Docker and no Claude CLI; Ollama there needs the owner's OK.
 
+Order of the remaining work (owner, 2026-12-16). Three phases, one after the other. A phase starts only when the phase before it is done.
+
+Phase 1, redo lessons (item 22). One lesson at a time, because each one measures on Mac 1.
+- 29 of 32 are live. In progress: w09d9 (multi-agent). Then w11d6 (images and audio; Whisper is installed), then w12d5 (add tools).
+- Each lesson: a subagent redoes it on its own branch; the parent checks the cited sources, merges, runs the lab tests, goes live and writes "Done, N of 32" here.
+- Done when: all 32 are live with 0 checks failed. Estimate: 2 to 3 hours.
+
+Phase 2, small items, in parallel. Two writer subagents on Mac 1 (each in its own worktree, no shared files) and one job on Mac 2. The parent goes live from their LID@SHA, one kind of change per go-live.
+- Writer A, text and figures:
+  1. w10d9: one label too wide at 115% (a change in `kinds.flow`).
+  2. w11d8: the try box says 215 tokens per second; the measure gave 180.
+  3. w13d7 and w06d8: the open text items from wave 1.
+  4. w14d10: 5 quiz items where the answer is the longest choice.
+  5. Claim comments (claim, kind, question, accent) in the 13 early figure files.
+- Writer B, facts and pipeline:
+  1. The 30 lesson records that name a 4,096-token default: check each one against a run on Mac 1, then fix the text.
+  2. The drill starters of w14d5 name `claude-haiku-5-5`: use the local model name.
+  3. `golive.sh` prints "golive failed" when it has nothing new to commit: print that there is nothing new.
+  4. `figcheck.js` checks labels at the normal size only: add a pass at `?dsize=115`. The stage labels do not follow that setting: fix or record why.
+  5. The geocheck BEND warning in the w08d9 stage (approve to tools).
+- Mac 2: the training run for the w11d5 part 2 loss chart (2B model). Then Writer A puts the real chart in w11d5.
+- Last, alone, on a quiet Mac 1: the 18 run times of w11d12. Then add w11d12 to `course.json` and go live.
+- Done when: each item is live or written here as not possible, with the reason. Estimate: 3 to 5 hours.
+
+Phase 3, sound and video (item 19). Voice and render on Mac 2 through remote.sh, under the render lock. Algieba voice only.
+- 3a, wrong sound first, in course order. A lesson is here when its sound says a fact that the text no longer says.
+  - The 32 redo lessons: a new Listen track, new tour audio and their 95 videos. The RETROFIT entry of each lesson lists the wrong lines.
+  - The tours that play fully silent now: 9 redo lessons (w08d8, w08d9, w09d5, w10d6, w10d7, w10d8, w13d1, w13d2, w14d5).
+  - The tours with some silent steps: 17 lessons (w01d3, w02d3, w02d6, w02d9, w03d2, w03d6, w04d3, w04d4, w05d1, w06d8, w07d5, w08d2, w08d3, w08d7, w09d3, w13d7, w14d9).
+  - Narration of other lessons that names the Haiku screen or a removed number (found in the redo reports).
+- 3b, then every other lesson in course order:
+  - The six new optional lessons (w06d11, w06d12, w08d11, w09d15, w10d14, w11d12): first Listen track, tour audio and the seven new videos.
+  - The rest of the 380 videos for the Manim restart, then the playlist style switch.
+  - The two lint errors in the w06d10-events script.
+- Owner checks: the first new Listen track and the first new video wait for the owner. After the first lesson, measure its machine time and give a new total.
+- Done when: no tour step plays silent, and no Listen track or video says a fact that its lesson text does not say. Estimate: 3 to 5 days of mostly unattended Mac time.
+
+Not in these three phases: items 11, 12, 13, 14, 20 and 28 (LM Studio, after item 22 by the owner's decision). They stay open in their waves.
+
 Wave 1, quick (no voice, no render):
 1. Done (live be19dc19b): six sentences corrected on the page, with two entries on /corrections/. No spoken line changed, so item 19 gets nothing from this item.
    - w02d1: `usage` is the name in the OpenAI library; the API of Ollama uses `prompt_eval_count` and `eval_count`.
