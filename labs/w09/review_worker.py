@@ -5,6 +5,7 @@ import asyncio
 import logging
 from concurrent.futures import ThreadPoolExecutor
 
+from temporalio import activity
 from temporalio.client import Client
 from temporalio.worker import Worker
 
@@ -13,8 +14,9 @@ from review_flow import ReviewPullRequest
 
 
 async def main():
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.basicConfig(format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
+    activity.logger.base_logger.setLevel(logging.INFO)   # only our own lines, with no extra fields
+    activity.logger.activity_info_on_message = False
     client = await Client.connect("localhost:7233")
     # Two activities at one time: the local model answers one request after the other.
     worker = Worker(client, task_queue="review", workflows=[ReviewPullRequest], max_concurrent_activities=2,

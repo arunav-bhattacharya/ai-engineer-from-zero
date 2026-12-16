@@ -1,7 +1,7 @@
 # w09/review_eval.py: how many known faults does the reviewer find, and how many false alarms does it give? (Ollama, free)
 #   uv run python w09/review_eval.py                    # the model copies the faulty line, 1 run
 #   uv run python w09/review_eval.py --where raw        # the model gives the line number (also: numbers)
-#   uv run python w09/review_eval.py --verify           # each finding gets a second look
+#   uv run python w09/review_eval.py --open --verify    # report more, and then check each finding a second time
 import argparse
 import subprocess
 import tempfile
@@ -42,6 +42,7 @@ def fault_lines(hunk, fault):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--where", choices=("raw", "numbers", "quote"), default="quote")
+    p.add_argument("--open", action="store_true", help="an open prompt, in place of the strict rules")
     p.add_argument("--verify", action="store_true")
     p.add_argument("--runs", type=int, default=1)
     p.add_argument("--model", default=MODEL)
@@ -50,7 +51,7 @@ def main():
     for name, before, after, fault in CASES:
         hunk = case_hunk(before, after)
         for _ in range(a.runs):
-            findings, dropped = review(hunk, a.model, a.where, a.verify)
+            findings, dropped = review(hunk, a.model, a.where, not a.open, a.verify)
             nowhere += len(dropped)
             hits = [f for f in findings if fault and f["line"] in fault_lines(hunk, fault)]
             extra = [f for f in findings if f not in hits]
@@ -61,7 +62,7 @@ def main():
             note = "found" if hits else "MISSED" if fault else "FALSE ALARM" if extra else "ok"
             shown = (hits or extra or dropped or [{"line": "", "problem": ""}])[0]
             print(f"  {name:13} {note:11} {shown['line']} {shown['problem'][:90]}")
-    print(f"{a.model}, {a.where}{' + verify' if a.verify else ''}: {found} of {faults} faults found, {alarms} of {good} good changes "
+    print(f"{a.model}, {a.where}{', open' if a.open else ''}{', verify' if a.verify else ''}: {found} of {faults} faults found, {alarms} of {good} good changes "
           f"with a false alarm, {other} extra findings on faulty changes, {nowhere} findings that point at no new line")
 
 

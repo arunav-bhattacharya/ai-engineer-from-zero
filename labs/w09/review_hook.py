@@ -77,5 +77,9 @@ async def hook(request: Request):
         wanted = review_request(event)
     except (KeyError, TypeError, ValueError) as e:
         return JSONResponse({"error": f"cannot use this event: {e}"}, 422)
-    started = await app.state.start(wanted)                     # only a start, so the reply is fast
+    try:
+        started = await app.state.start(wanted)                 # only a start, so the reply is fast
+    except Exception as e:                                      # never say 2xx for an event that we lost
+        print(f"could not start {review_id(wanted)}: {type(e).__name__}")
+        return JSONResponse({"error": "cannot start a review now"}, 503)
     return JSONResponse({"status": "started" if started else "already known", "review": review_id(wanted)}, 202 if started else 200)

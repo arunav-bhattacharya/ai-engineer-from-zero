@@ -58,6 +58,13 @@ def test_a_second_delivery_starts_no_second_review(send):
     assert send(review_sender.event(BASE, "c" * 40, "synchronize")).json()["status"] == "started"   # new commits: a new review
 
 
+def test_a_lost_start_is_not_a_success(send, monkeypatch):
+    async def down(request):
+        raise RuntimeError("no server")
+    monkeypatch.setattr(review_hook.app.state, "start", down)
+    assert send(review_sender.event(BASE, HEAD)).status_code == 503   # the sender shows it as a failed delivery
+
+
 def test_other_events_are_ignored(send):
     assert send({"zen": "hello"}, kind="ping").json() == {"status": "ignored"}
     assert send(review_sender.event(BASE, HEAD, "labeled")).json() == {"status": "ignored"}

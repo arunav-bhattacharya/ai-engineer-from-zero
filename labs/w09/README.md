@@ -15,6 +15,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Setup (uv, Ollam
 | w09d9 Build a multi-agent system | `mas/__init__.py`, `state.py`, `coordinator.py`, `agents.py`, `graph.py`, `run.py`; try: `w09/peek_state.py` | `uv run python -m mas.run` |
 | w09d10 Evaluating multi-agent systems | `mas/evals/` (`cases.jsonl`, `checks.py`, `test_checks.py`, `run_mas_evals.py`), `.github/workflows/mas-evals.yml`; tries: `w09/cases_table.py`, `blame_try.py` | `uv run pytest mas/evals -q`, then `uv run python -m mas.evals.run_mas_evals --only routing --trials 3` |
 | w09d11 A2A with Google ADK | `w09/late_fee_agent.py` (`envs/adk`), `a2a_call.py`, `mas/help_a2a_server.py`, `mas/remote_help.py` | `uv run --project envs/adk uvicorn --app-dir w09 late_fee_agent:a2a_app --host 127.0.0.1 --port 8001` |
+| w09d15 A code-review agent on a webhook (optional) | `w09/review_hook.py`, `review_hunks.py`, `review_model.py`, `review_activities.py`, `review_flow.py`, `review_worker.py`; false sender: `review_sender.py`; measure: `review_cases.py`, `review_eval.py`; tests: `tests/test_review_agent.py`, `tests/test_review_flow.py` (with `--with temporalio`). All run on the local model | `uv run python w09/review_eval.py` |
 
 ## Libraries and environments
 
@@ -38,6 +39,6 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Setup (uv, Ollam
 
 ## Notes
 
-- Local data is git-ignored: `w09/approvals.db`, `w09/audit.jsonl`, `w09/pending.log`, `mas/mas_checkpoints.db`, `mas/evals/results/`, and `temporal.db`.
-- Ports: MCP over HTTP 8000, ADK agent 8001, help agent 8002, Inspector 6274, Temporal 7233 and 8233. All bind to 127.0.0.1.
+- Local data is git-ignored: `w09/approvals.db`, `w09/audit.jsonl`, `w09/pending.log`, `mas/mas_checkpoints.db`, `mas/evals/results/`, `w09/reviews/`, `w09/review_repo/`, and `temporal.db`.
+- Ports: MCP over HTTP 8000, ADK agent 8001, help agent 8002, Inspector 6274, Temporal 7233 and 8233, the review hook 8020. All bind to 127.0.0.1.
 - Commit at the end of each lesson: `git add -A && git commit -m "w09d1"`.

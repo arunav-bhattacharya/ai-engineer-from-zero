@@ -55,6 +55,12 @@ def test_path_query_and_body_go_into_one_schema():
     assert schema["required"] == ["billId", "amountUsd"] and "$ref" not in json.dumps(schema)
 
 
+def test_parameters_of_the_path_belong_to_each_operation():
+    shared = {"name": "billId", "in": "path", "required": True, "schema": {"type": "string"}}
+    op, = ot.operations({"paths": {"/x/{billId}": {"parameters": [shared], "get": {"operationId": "x", "summary": "X"}}}})
+    assert ot.to_tool(op)["input_schema"]["required"] == ["billId"]
+
+
 def test_each_tool_has_a_function_and_a_note():
     assert set(load_handlers.registry(ot.load())) == REVIEWED == set(NOTES)
 

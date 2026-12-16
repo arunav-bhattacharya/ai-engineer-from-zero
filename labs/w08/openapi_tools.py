@@ -24,9 +24,12 @@ def resolve(spec, node):
 
 
 def operations(spec):
-    for path, methods in spec["paths"].items():
-        for method, op in methods.items():
-            yield {**resolve(spec, op), "method": method.upper(), "path": path}
+    for path, item in resolve(spec, spec["paths"]).items():
+        for method in ("get", "post", "put", "patch", "delete"):
+            if method in item:   # a path can also hold parameters that all its operations share
+                shared = item.get("parameters", [])
+                yield {**item[method], "parameters": shared + item[method].get("parameters", []),
+                       "method": method.upper(), "path": path}
 
 
 def field_names(node):

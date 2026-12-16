@@ -11,7 +11,7 @@ from pathlib import Path
 import httpx
 
 from review_cases import CASES
-from review_eval import commit, git
+from review_eval import git
 from review_hook import REPOS, signature
 
 URL = "http://127.0.0.1:8020/hooks/github"
