@@ -1,20 +1,24 @@
 {
  "lesson": "w11d12",
- "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w11d12.js reads the beat index; the scene comes with the media batch). 'say' is what the voice reads when it differs from the caption.",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w11d12.js reads the beat index). 'say' is what the voice reads when it differs from the caption. One story in five steps: the seven lines are at the top of scenes/w11d12.js.",
  "steps": [
   {
    "beats": [
     {
-     "text": "A caller says: I want to pay a bill. The sound goes into speech to text."
+     "text": "You run the phone line of a bill service. Nora calls from a loud street, to pay her water bill of $80.33.",
+     "say": "You run the phone line of a bill service. Nora calls from a loud street, to pay her water bill of eighty dollars and thirty-three cents."
     },
     {
-     "text": "The model reads the text, and it picks a tool: request a payment."
+     "text": "Speech to text writes her words down. After this point, nothing in your program hears Nora."
     },
     {
-     "text": "Your code checks the values. This is the only stage that can pay."
+     "text": "The model reads the text and picks a tool: request a payment. It does not decide the amount."
     },
     {
-     "text": "Text to speech changes the reply into sound, and the caller hears it."
+     "text": "Your code reads the amount and the bill from the text. Only your code can move money."
+    },
+    {
+     "text": "Text to speech says the reply, and Nora hears a voice. But before that, her phone is silent."
     }
    ],
    "rule": [
@@ -26,13 +30,20 @@
   {
    "beats": [
     {
-     "text": "The caller stops. Your code waits for a pause, to know that the turn is over."
+     "text": "Nora stops. Your code waits for 0.8 seconds of silence, to know that she is done.",
+     "say": "Nora stops. Your code waits for zero point eight seconds of silence, to know that she is done."
     },
     {
-     "text": "Speech to text reads the sound. Then the model writes."
+     "text": "Speech to text reads the sound. Then the model writes, and text to speech makes the voice."
     },
     {
-     "text": "The first sentence is ready. The agent speaks it now, while the model writes the next one."
+     "text": "The plain way writes the full answer first. Nora hears nothing, and she thinks that the call is dead."
+    },
+    {
+     "text": "So the agent speaks the first sentence at once, while the model writes the next one."
+    },
+    {
+     "text": "Now Nora hears a voice earlier. But a fast reply does not help if the text has the wrong amount."
     }
    ],
    "rule": [
@@ -44,15 +55,23 @@
   {
    "beats": [
     {
-     "text": "The caller says eighty thirty-three, for a bill of $80.33.",
-     "say": "The caller says eighty thirty-three, for a bill of eighty dollars and thirty-three cents."
+     "text": "Nora said: eighty thirty-three. The text says $8033, and the sentence looks perfect.",
+     "say": "Nora said: eighty thirty-three. The text says eight thousand and thirty-three dollars, and the sentence looks perfect."
     },
     {
-     "text": "The transcript says $8033. The sentence looks perfect.",
-     "say": "The transcript says eight thousand and thirty-three dollars. The sentence looks perfect."
+     "text": "This is not rare. In our test, the short form failed in 29 of 48 requests.",
+     "say": "This is not rare. In our test, the short form failed in twenty-nine of forty-eight requests."
     },
     {
-     "text": "Your code compares it with the record. It is more than the amount due, so the code asks again."
+     "text": "With the words dollars and cents, the amount was right in each of 96 tests.",
+     "say": "With the words dollars and cents, the amount was right in each of ninety-six tests."
+    },
+    {
+     "text": "So your code opens the record of the bill. Nora owes $80.33, so the wrong amount stops here, and the agent asks again.",
+     "say": "So your code opens the record of the bill. Nora owes eighty dollars and thirty-three cents, so the wrong amount stops here, and the agent asks again."
+    },
+    {
+     "text": "The check of the records looks like a full answer. Then Sam calls."
     }
    ],
    "rule": [
@@ -64,16 +83,20 @@
   {
    "beats": [
     {
-     "text": "The agent reads the amount and the bill back, one digit at a time."
+     "text": "Sam owes $40.97, and says: forty ninety-seven. The text says $14.97.",
+     "say": "Sam owes forty dollars and ninety-seven cents, and says: forty ninety-seven. The text says fourteen dollars and ninety-seven cents."
     },
     {
-     "text": "The caller corrects the amount. So the old read-back is gone, and a new one starts."
+     "text": "This is less than the amount due, so the check lets it pass. No record shows the error."
     },
     {
-     "text": "Yes, that is right. Only now does your code pay."
+     "text": "So your code says the amount and the bill back. Sam hears fourteen dollars, and says: no."
     },
     {
-     "text": "A second yes finds no payment to make."
+     "text": "The old values are gone. Sam gives the amount again, and your code reads the new one back."
+    },
+    {
+     "text": "Sam says: yes, that is right. Only now does your code pay. But what if a caller does not hear the full read-back?"
     }
    ],
    "rule": [
@@ -85,14 +108,21 @@
   {
    "beats": [
     {
-     "text": "The agent speaks, and the caller says: wait. After 200 milliseconds of voice, the agent stops.",
-     "say": "The agent speaks, and the caller says: wait. After two hundred milliseconds of voice, the agent stops."
+     "text": "Nora is still in her loud street. The agent reads her bill back, and she says: no, wait!"
     },
     {
-     "text": "The history keeps the first phrase only. The caller did not hear the bill number."
+     "text": "After 200 milliseconds of her voice, the agent stops. A cough of 160 milliseconds does not stop it.",
+     "say": "After two hundred milliseconds of her voice, the agent stops. A cough of one hundred and sixty milliseconds does not stop it."
     },
     {
-     "text": "So a yes at this point does not pay. The agent reads the values again."
+     "text": "Nora heard the amount, but not the bill number. So the history keeps only the first phrase."
+    },
+    {
+     "text": "She says yes too early, and your code does not pay. It reads all the values again."
+    },
+    {
+     "text": "Now Nora hears the end, and she says yes. Her bill of $80.33 is paid. In your code, which yes can move money?",
+     "say": "Now Nora hears the end, and she says yes. Her bill of eighty dollars and thirty-three cents is paid. In your code, which yes can move money?"
     }
    ],
    "rule": [
