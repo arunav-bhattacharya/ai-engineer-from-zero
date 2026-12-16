@@ -292,8 +292,19 @@ if MEDIA.get("listen"):
 
 # Guided tour: beat timings from tour.py, the rule lines from the tour script
 TJ = REPO / f"redo/content/{X['id']}.tour.json"
-if OPT.get("tour") and TJ.exists():
-    TM, TS = json.load(open(OPT["tour"])), json.load(open(TJ))
+def silent_step(step):
+    """A step with no voice clip: even beats timed by their words, so the captions can be read at the tour pace."""
+    beats, t = [], 0.5
+    for bt in step.get("beats", []):
+        d = max(2.6, len(bt.get("text", "").split()) / 2.6); beats.append({"t": round(t, 3), "d": round(d, 3), "text": bt.get("text", "")}); t += d + 0.25
+    return {"dur": round(t + 0.4, 3), "beats": beats, "silent": True}
+if TJ.exists():
+    TS = json.load(open(TJ))
+    # No sound yet (a new lesson): the tour plays silent with its captions. Sound made from an older text: each step whose
+    # beat text changed plays silent with the new text, until its voice is made again (owner: text first, audio separately).
+    TM = json.load(open(OPT["tour"])) if OPT.get("tour") and pathlib.Path(OPT["tour"]).exists() else {"voices": [], "steps": []}
+    TM["steps"] = [TM["steps"][i] if i < len(TM["steps"]) and [b.get("text") for b in TM["steps"][i]["beats"]] == [b.get("text") for b in st["beats"]]
+                   else silent_step(st) for i, st in enumerate(TS["steps"])]
     for i, st in enumerate(TM["steps"]):
         st["rule"] = TS["steps"][i].get("rule")
         # app.js puts the beat text and the rule on the page as they are, so a lesson id there would show raw

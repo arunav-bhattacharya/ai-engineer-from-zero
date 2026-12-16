@@ -237,7 +237,12 @@ def render():
 
 
 def build():
-    run([MPY, HERE / "build_page.py", SRC["lesson"], old_meta(), OUT / "media.json", OUT, f"--tour={OUT / 'tour/media.json'}"])
+    # a lesson with no sound yet builds with an empty media file and a silent tour (owner: text first, audio separately)
+    media = OUT / "media.json"
+    if not media.exists():
+        media = WORK / "media.stub.json"; WORK.mkdir(parents=True, exist_ok=True); media.write_text("{}")
+    tour = OUT / "tour/media.json"
+    run([MPY, HERE / "build_page.py", SRC["lesson"], old_meta(), media, OUT] + ([f"--tour={tour}"] if tour.exists() else []))
 
 
 def preview():

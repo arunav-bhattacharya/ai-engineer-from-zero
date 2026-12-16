@@ -25,7 +25,7 @@ for i in "${!LIDS[@]}"; do
   paths=$(git diff --name-only --diff-filter=AMR "$BASE" "$S" | grep -E "^redo/(content/$L[.]|content/videos/$L-|videos/$L-|site/scenes/$L[.]js$|site/figs/$L[.]js$|sample/$L/)" || true)
   ONMAIN=0; if [ -z "$paths" ] && git merge-base --is-ancestor "$S" HEAD; then ONMAIN=1; paths=$(git diff --name-only --diff-filter=AMR "$S^" "$S" | grep -E "^redo/(content/$L[.]|content/videos/$L-|videos/$L-|site/scenes/$L[.]js$|site/figs/$L[.]js$|sample/$L/)" || true); fi
   [ -n "$paths" ] || { echo "no files for $L in $S"; exit 1; }
-  git show "$S:redo/sample/$L/media.json" >/dev/null 2>&1 || { echo "$L has no media.json in $S: not ready"; exit 1; }
+  git show "$S:redo/sample/$L/media.json" >/dev/null 2>&1 || echo "$L has no sound in $S: it goes live with a silent tour"
   [ $ONMAIN = 1 ] || echo "$paths" | xargs git checkout "$S" --
   echo "took $L from $S: $(echo "$paths" | wc -l | tr -d ' ') files"
 done
