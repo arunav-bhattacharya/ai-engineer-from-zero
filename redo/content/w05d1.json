@@ -106,7 +106,7 @@
   },
   {
    "h": "Small docs: put everything in the prompt",
-   "body": "Picture the help center of Acme BillPay in its first year: 40 pages. Why build a search system for 40 pages? Modern models accept very long prompts. So you can paste every page into every call. This is long context, and it is often the simplest choice.\n\n[Anthropic gives a size line](https://www.anthropic.com/engineering/contextual-retrieval) for it. Under about 200,000 tokens, roughly 500 pages, you can put the whole knowledge base in the prompt. In their tests, prompt caching (w03d6) then cut latency by more than half, and cost by up to 90%. The article is from 2024, and it is still on their site.\n\nThe costs show up as the docs grow:\n\n- You pay for every input token on every call. Caching makes repeats cheaper, and the provider still bills them.\n- A long prompt can cost more per token. With Claude Haiku 5.5, a prompt above 100,000 tokens costs five times as much per token (w02d3).\n- Models use long prompts less well as they grow. w02d3 called this context rot.\n- Past the context window of the model, the most tokens that it can read in one call, the docs do not fit at all.\n\nWatch for one local trap. On machines with less than 24 GB of GPU memory, [the default context of Ollama](https://docs.ollama.com/faq) is only about 4,000 tokens. GPU memory is the memory that the graphics chip uses to run the model. Your 32 GB Mac is below that line, because macOS lets the GPU use only part of its memory. Ollama cuts a longer prompt, and it gives no warning. Raise the limit with the context length slider in the Settings of the Ollama app, as in the setup lesson (w00s).\n\nSo the prompt that you send and the prompt that the model reads can differ. Next, we look at the option that changes the model itself.",
+   "body": "Picture the help center of Acme BillPay in its first year: 40 pages. Why build a search system for 40 pages? Modern models accept very long prompts. So you can paste every page into every call. This is long context, and it is often the simplest choice.\n\n[Anthropic gives a size line](https://www.anthropic.com/engineering/contextual-retrieval) for it. Under about 200,000 tokens, roughly 500 pages, you can put the whole knowledge base in the prompt. In their tests, prompt caching (w03d6) then cut latency by more than half, and cost by up to 90%. The article is from 2024, and it is still on their site.\n\nThe costs show up as the docs grow:\n\n- You pay for every input token on every call. Caching makes repeats cheaper, and the provider still bills them.\n- A long prompt can cost more per token. With Claude Haiku 5.5, a prompt above 100,000 tokens costs five times as much per token (w02d3).\n- Models use long prompts less well as they grow. w02d3 called this context rot.\n- Past the context window of the model, the most tokens that it can read in one call, the docs do not fit at all.\n\nWatch for one local trap: a window that is smaller than your text. [The default context of Ollama](https://docs.ollama.com/context-length) depends on the GPU memory, the memory that the graphics chip uses to run the model. Under 24 GiB, it is 4,096 tokens. The 32 GB test Mac gets 32,768. Raise the limit with the context length slider in the Settings of the Ollama app, as in the setup lesson (w00s).\n\nThe embedding model has a window too. `nomic-embed-text` reads 2,048 tokens at most. With a model on the runner `llamacpp`, such as this one, Ollama cuts a longer text and gives no warning. On the runner `mlx` of the test Mac, the chat model read each prompt in full. The column RUNNER of `ollama ps` shows the runner.\n\nSo the prompt that you send and the prompt that the model reads can differ. Next, we look at the option that changes the model itself.",
    "refs": [
     {
      "title": "Contextual Retrieval in AI Systems, Anthropic",
@@ -114,24 +114,24 @@
      "kind": "read"
     },
     {
-     "title": "FAQ, Ollama docs",
-     "url": "https://docs.ollama.com/faq",
+     "title": "Context length, Ollama docs",
+     "url": "https://docs.ollama.com/context-length",
      "kind": "docs"
     }
    ],
    "try": {
-    "title": "Watch the 4,000-token cut",
+    "title": "Watch the 2,048-token cut",
     "minutes": 6,
     "steps": [
      "Create `w05/context_limit.py` from the code below, and run `uv run python w05/context_limit.py`.",
-     "Compare the two columns. Find the row where the second column stops its growth.",
-     "In the Ollama app, open Settings, and move the context length slider up, for example to 32k. Run the script again."
+     "Compare the three columns. Find the row where the last column stops its growth.",
+     "Run `ollama ps`. Read CONTEXT and RUNNER for the two models."
     ],
-    "expect": "The second column follows the first, then it stops at about 4,000 (the default limit is 4,096), while the first column grows on. Ollama dropped the rest of the prompt, with no error. After the change, the two columns stay close. It all runs on your Mac, so it is free.",
+    "expect": "On the test Mac, the chat model read 581, 2,231, 6,632 and 13,232 tokens, so it read each text in full. The embedding model read 569 tokens, and then 2,048 in each other row. Ollama dropped the rest of the text, with no error. So cut the docs into chunks before you embed them. It all runs on your Mac, so it is free.",
     "code": {
      "lang": "python",
      "title": "w05/context_limit.py",
-     "src": "# w05/context_limit.py\n\"\"\"Send longer and longer prompts to Ollama and see how many tokens it really read.\nRun: uv run python w05/context_limit.py\n\"\"\"\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nPAGE = \"AutoPay runs 2 days before the due date. \" * 50   # about 500 tokens of filler\n\nfor pages in (1, 4, 12, 24):\n    # A different first line each time, so Ollama cannot reuse the last prompt from its cache.\n    text = f\"Test {pages}.\\n\" + PAGE * pages + \"\\nQuestion: When does AutoPay run? Answer in five words.\"\n    resp = client.chat.completions.create(\n        model=\"qwen3.5:4b\", messages=[{\"role\": \"user\", \"content\": text}], max_tokens=20\n    )\n    print(f\"sent about {len(text) // 4:>6,} tokens   model read {resp.usage.prompt_tokens:>6,}\")\n",
+     "src": "# w05/context_limit.py\n\"\"\"Send longer and longer texts to two local models and see how many tokens each one really read.\nRun: uv run python w05/context_limit.py\n\"\"\"\nimport httpx\n\nURL = \"http://localhost:11434/api\"\nPAGE = \"AutoPay runs 2 days before the due date. \" * 50   # about 500 tokens of filler\n\nfor pages in (1, 4, 12, 24):\n    # A different first line each time, so Ollama cannot reuse the last prompt from its cache.\n    text = f\"Test {pages}.\\n\" + PAGE * pages + \"\\nQuestion: When does AutoPay run? Answer in five words.\"\n    chat = httpx.post(f\"{URL}/chat\", timeout=300, json={\n        \"model\": \"qwen3.5:4b\", \"stream\": False, \"think\": False, \"options\": {\"num_predict\": 20},\n        \"messages\": [{\"role\": \"user\", \"content\": text}]}).json()\n    embed = httpx.post(f\"{URL}/embed\", timeout=300, json={\"model\": \"nomic-embed-text\", \"input\": text}).json()\n    print(f\"sent about {len(text) // 4:>6,} tokens   chat model read {chat['prompt_eval_count']:>6,}   \"\n          f\"embedding model read {embed['prompt_eval_count']:>6,}\")\n",
      "run": "uv run python w05/context_limit.py"
     }
    }
