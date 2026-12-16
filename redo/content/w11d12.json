@@ -1,0 +1,432 @@
+{
+ "id": "w11d12",
+ "title": "A voice agent loop",
+ "minutes": 45,
+ "goal": "You can build a voice agent that hears a caller, uses tools and speaks, all on your computer. You can also stop a payment with a wrong amount, with a read-back and a spoken yes.",
+ "guess": {
+  "q": "A synthetic caller says \"eighty thirty-three\" and means $80.33. The room is quiet. What did a small Whisper model write?",
+  "options": [
+   "`$80.33`, because the room has no noise",
+   "`$83.30`, because it changed the order",
+   "`$8033`, with no decimal point",
+   "`$18.33`, because eighty is like eighteen"
+  ],
+  "answer": 2,
+  "why": "The model `base.en` wrote `$8033` in our run. That is 100 times the amount. Nothing in the sound says where the decimal point is."
+ },
+ "terms": [
+  {
+   "term": "Voice agent",
+   "plain": "An agent with speech at its two ends: it hears a caller and it speaks the reply."
+  },
+  {
+   "term": "End of turn",
+   "plain": "The moment when your code decides that the caller is done. The usual sign is a pause."
+  },
+  {
+   "term": "Read-back",
+   "plain": "The agent says the values that it heard, so that the caller can correct them."
+  },
+  {
+   "term": "Interruption",
+   "plain": "The caller speaks while the agent speaks. Another name is barge-in."
+  },
+  {
+   "term": "Time to first sound",
+   "plain": "The time from the last word of the caller to the first sound of the agent."
+  }
+ ],
+ "before": [
+  {
+   "id": "w11d6",
+   "idea": "Speech to text writes down the words of a recording. A voice turn goes through speech to text, the model and text to speech."
+  },
+  {
+   "id": "w08d3",
+   "idea": "An agent loop calls the model, runs the tool that it asks for, and repeats with a limit."
+  },
+  {
+   "id": "w09d4",
+   "idea": "An approval belongs to one exact request. If a value changes, the old approval is not valid."
+  }
+ ],
+ "sections": [
+  {
+   "h": "One turn is a pipeline with text in the middle",
+   "body": "Keep the agent that you have, and put speech at its two ends. One turn of a voice agent has four stages:\n\n1. Speech to text changes the sound into text.\n2. The model reads the text and picks a tool.\n3. Your code checks the values and runs the tool.\n4. Text to speech changes the reply into sound.\n\nYour tools and your checks see only text. So you can test them with a keyboard, with no sound at all. `w11/voice_loop.py` does that by default: you type the words of the caller.\n\nFor real sound, the lab uses two programs on your computer. The mouth is `say`, a command of macOS. The ears are Whisper, the open speech model, in [faster-whisper](https://github.com/SYSTRAN/faster-whisper). It runs on the processor, and it needs no key.\n\nWhat is the job of the model here? It decides what the caller wants. It does not decide the numbers. Your code reads the amount and the bill from the transcript. A value that only the model has does not go into a payment.\n\nWe gave 96 of our recorded transcripts to this loop, with `qwen3.5:4b`. In 67 of them, the payment that waited for a yes had the right values. In the other 29, the agent asked again. No payment had a wrong value.\n\nThe check in code is necessary. The model changed the bill `911` to `9111`, which is a guess. In one reply, it invented an amount due of $342.85. So the code also checks an amount before the agent speaks it.\n\nOur caller is also a program: six synthetic voices of macOS speak the test sentences. The lab reads sound from memory and not from a microphone.\n\nNext action: run the box below, and type one payment.",
+   "refs": [
+    {
+     "title": "faster-whisper (GitHub, MIT license)",
+     "url": "https://github.com/SYSTRAN/faster-whisper",
+     "kind": "docs"
+    },
+    {
+     "title": "Voice agent architecture: STT, LLM and TTS pipelines explained (LiveKit, vendor)",
+     "url": "https://livekit.com/blog/voice-agent-architecture-stt-llm-tts-pipelines-explained",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Be the caller, with a keyboard",
+    "minutes": 5,
+    "steps": [
+     "Open the Ollama app. Make `w11/voice_values.py` and `w11/voice_loop.py` from the Code section.",
+     "Run `uv run python w11/voice_loop.py`.",
+     "Type `How much is due on my water bill?`, then `I want to pay $41 on bill 1002.`",
+     "Type `No. The amount is $41.75.`, then `Yes, that is right.` End with an empty line."
+    ],
+    "expect": "The agent reads the values back: `You want to pay forty-one dollars, on bill one, zero, zero, two, to Metro Water.` After the yes, it says `Done. I paid forty-one dollars and seventy-five cents to Metro Water.` The last line is `paid: [('1002', 4175)]`. The answer to your question can have other words."
+   },
+   "fig": {
+    "id": "path",
+    "title": "The checks see only text, so a keyboard can test them",
+    "lead": "The four stages of one turn.",
+    "caption": "Sound is only at the two ends. The stage with the accent can move money."
+   }
+  },
+  {
+   "h": "Where the wait comes from",
+   "body": "Start to speak after the first sentence. The caller does not need the full answer before the first sound.\n\nA caller notices a late reply fast. [A study of ten languages](https://pmc.ncbi.nlm.nih.gov/articles/PMC2705608) measured the gap between a question and its answer. The mean was about 208 milliseconds (ms).\n\nA voice agent needs more time, because four waits add up:\n\n1. The pause: your code waits for silence, to know that the caller is done.\n2. Speech to text reads the sound.\n3. The model writes, and possibly calls a tool.\n4. Text to speech makes the sound.\n\nThe table shows the seconds on the test Mac, with `base.en` and `qwen3.5:4b`. The pause is a setting of 0.8 seconds, and it is part of the wait. The other numbers are measured.\n\n| Turn | Hear | Model | Speak | Wait |\n|---|---|---|---|---|\n| A question about a bill | TIME_TBD | TIME_TBD | TIME_TBD | TIME_TBD |\n| A payment request | TIME_TBD | TIME_TBD | TIME_TBD | TIME_TBD |\n| A long answer, all of it first | TIME_TBD | TIME_TBD | TIME_TBD | TIME_TBD |\n| A long answer, sentence by sentence | TIME_TBD | TIME_TBD | TIME_TBD | TIME_TBD |\n\nCompare the last two lines. The questions are the same. The second one starts to speak when the model ends its first sentence.\n\n[LiveKit](https://livekit.com/blog/voice-agent-architecture-stt-llm-tts-pipelines-explained), a vendor, gives 2 to 4 seconds for stages that run one after another. With a stream through all stages, it says that less than 1 second is possible.\n\nIs a short pause better? Not always. In our test the caller stops for 700 ms to think. With a wait of 500 ms, the agent hears only \"I want to pay\".\n\nNext action: run the box below, and find the longest stage on your computer.",
+   "refs": [
+    {
+     "title": "Universals and cultural variation in turn-taking in conversation (Stivers and others, PNAS)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2705608",
+     "kind": "read"
+    },
+    {
+     "title": "Voice agent architecture: STT, LLM and TTS pipelines explained (LiveKit, vendor)",
+     "url": "https://livekit.com/blog/voice-agent-architecture-stt-llm-tts-pipelines-explained",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Time each stage",
+    "minutes": 6,
+    "steps": [
+     "Make `w11/voice_speech.py` from the Code section.",
+     "Run `uv run --with faster-whisper==1.2.1 python w11/voice_loop.py --times`. The first run downloads the package and a model of 148 MB.",
+     "Find the largest number in each line, without the pause.",
+     "Subtract the last `wait` from the one above it. This is the time that the first sentence saves."
+    ],
+    "expect": "A table with four turns, and the seconds for each stage. On the test Mac, the long answer started after TIME_TBD seconds in full, and after TIME_TBD seconds sentence by sentence. Your times can be different."
+   },
+   "fig": {
+    "id": "wait",
+    "title": "The caller waits for the first sentence, and not for the last one",
+    "lead": "The same turn in two versions, from left to right in time.",
+    "caption": "The widths show the order and not a measure. The table has the seconds."
+   }
+  },
+  {
+   "h": "Numbers and ids that the model hears wrong",
+   "body": "Do not trust a number because the sentence looks good. Whisper writes a clean sentence also when the number is wrong.\n\nWe tested 48 payment requests, such as \"I want to pay ninety dollars on bill four six five seven\". Each one went through three lines: a quiet room, a phone line with some noise, and a loud street. The model was `base.en`. This is how many of the 48 were good:\n\n| Line | Amount right | Bill right | Both right |\n|---|---|---|---|\n| Quiet room | 39 | 46 | 37 |\n| Phone line | 37 | 40 | 30 |\n| Loud street | 39 | 30 | 24 |\n\nThe two values fail for different reasons.\n\nThe bill number fails from noise. Bill 9111 became `911`, and bill 1861 became `1A61`. A digit is a short word, and no other word helps the model to guess it.\n\nThe amount fails from its form. \"Forty-one dollars and seventy-five cents\" was right in each of 96 tests, also on the street. The short form, \"eighty thirty-three\", failed in 29 of 48. One of them became `$8033`.\n\nA failure is one of two kinds:\n\n- No value: the text has `1A61`, and a bill has four digits. Your code sees that, and it asks again. This is safe.\n- A wrong value that looks good: `$8033`. This one can move money.\n\nSo make the rule for a good value strict. With our rule of four digits, no wrong bill number came through in 288 transcripts. But 12 wrong amounts did.\n\nThe larger model, `small.en`, had both values right in 39, 41 and 33 requests. It is better with noise, and it has the same problem with the short form.\n\nThese voices are synthetic and clear. Real callers, with other accents and real noise, can give other numbers.\n\nNext action: run the box below, and read the wrong values.",
+   "refs": [
+    {
+     "title": "faster-whisper (GitHub, MIT license)",
+     "url": "https://github.com/SYSTRAN/faster-whisper",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Read the errors",
+    "minutes": 5,
+    "steps": [
+     "Make `w11/voice_errors.py` with the code of the box. It reads `w11/voice_heard.jsonl` from the course folder.",
+     "Run `uv run python w11/voice_errors.py --show`. It needs no speech model.",
+     "Find a wrong amount that is 100 times too large.",
+     "Find one that is too small. No limit on the amount stops that one."
+    ],
+    "expect": "A line for each model and each kind of line, such as `base.en   loud street     48              3     6            0    18           24`. Under it are the wrong values, such as `said 80.33 on 4999, heard: I want to pay $8033 on bill 4999.`",
+    "code": {
+     "title": "w11/voice_errors.py",
+     "lang": "python",
+     "src": "# w11/voice_errors.py: how often is an amount or a bill number wrong after speech to text, and what does a read-back change?\n# It replays w11/voice_heard.jsonl, the recorded transcripts, so it needs no speech model and takes a second.\n#   uv run python w11/voice_errors.py                 the table\n#   uv run python w11/voice_errors.py --show          also each wrong value\n#   uv run --with faster-whisper==1.2.1 python w11/voice_errors.py --record     make the transcripts again\nimport json\nimport random\nimport sys\nfrom pathlib import Path\n\nfrom w11.voice_values import ONES, amount, bill, in_words, is_yes, say_amount\n\nFILE = Path(__file__).with_name(\"voice_heard.jsonl\")\nVOICES = [\"Samantha\", \"Daniel\", \"Karen\", \"Rishi\", \"Moira\", \"Tessa\"]      # six synthetic voices of macOS\nLINES = [\"quiet room\", \"phone line\", \"loud street\"]\nPOLICIES = [\"pay what you heard\", \"check the records\", \"check and read back\"]\nYESES = [\"Yes.\", \"Yes, that is right.\", \"Correct.\", \"Yes, please.\", \"Go ahead.\"]\n\n\ndef commands(n=48, seed=7):\n    \"\"\"What the callers say. Half of the dollar amounts are easy to confuse: 13 and 30, 14 and 40, to 19 and 90.\"\"\"\n    rnd = random.Random(seed)\n    for i in range(n):\n        dollars = rnd.choice([*range(13, 20), *range(30, 100, 10)]) if i % 2 else rnd.randint(20, 250)\n        cents = dollars * 100 + (rnd.randint(10, 99) if i % 3 else 0)\n        number = str(rnd.randint(1000, 9999))\n        short = cents % 100 and i % 4 > 1                                # \"forty-one seventy-five\"\n        money = f\"{in_words(dollars)} {in_words(cents % 100)}\" if short else say_amount(cents)\n        yield {\"n\": i, \"cents\": cents, \"bill\": number, \"voice\": VOICES[i % 6], \"short\": bool(short),\n               \"due\": cents if i % 2 else cents + rnd.randint(100, 9000),\n               \"others\": [str(rnd.randint(1000, 9999)) for _ in range(2)],\n               \"say\": {\"ask\": f\"I want to pay {money} on bill {' '.join(ONES[int(d)] for d in number)}.\",\n                       \"fix_amount\": f\"No. The amount is {say_amount(cents)}.\",\n                       \"fix_bill\": f\"No. The bill is {' '.join(ONES[int(d)] for d in number)}.\",\n                       \"yes\": YESES[i % 5], \"again\": \"Yes, that is right.\", \"no\": \"No, that is wrong.\"}}\n\n\ndef record():\n    from w11.voice_speech import add_noise, hear, phone_line, speak\n    with FILE.open(\"w\") as out:\n        for c in commands():\n            sounds = {k: speak(t, c[\"voice\"]) for k, t in c[\"say\"].items()}\n            for line in LINES:\n                for model in (\"base.en\", \"small.en\"):\n                    heard = {}\n                    for k, s in sounds.items():\n                        if model == \"base.en\" or k == \"ask\":\n                            if line != \"quiet room\":\n                                seed = c[\"n\"] + (100 if k == \"again\" else 0)        # new noise for the second try\n                                s = add_noise(phone_line(s), 10 if line == \"phone line\" else 0, seed)\n                            heard[k] = hear(s, model)\n                    out.write(json.dumps({**c, \"line\": line, \"model\": model, \"heard\": heard}) + \"\\n\")\n                    out.flush()\n            print(c[\"n\"], end=\" \", flush=True)\n\n\ndef outcome(got, true):\n    return \"right\" if got == true else \"none\" if got is None else \"wrong\"\n\n\ndef run(row, policy):\n    \"\"\"One call. Returns ('right' | 'wrong' | 'person', the turns of the caller).\"\"\"\n    heard, true = row[\"heard\"], (row[\"cents\"], row[\"bill\"])\n    got = [amount(heard[\"ask\"]), bill(heard[\"ask\"])]\n\n    def bad():                                                           # which values code can refuse with the records\n        out = [0] if got[0] is None or not 0 < got[0] <= row[\"due\"] else []\n        return out + ([1] if got[1] not in (row[\"bill\"], *row[\"others\"]) else [])\n\n    def paid(turns):\n        return (\"right\" if tuple(got) == true else \"wrong\"), turns\n\n    if policy == \"pay what you heard\":\n        return paid(1) if None not in got else (\"person\", 1)\n    if policy == \"check the records\":\n        return paid(1) if not bad() else (\"person\", 1)\n    turns = 1\n    for _ in range(2):                                                   # one correction, then a person\n        if not bad():                                                    # read back. The caller knows the true values.\n            turns += 1\n            if tuple(got) == true:\n                if is_yes(heard[\"yes\"]):\n                    return paid(turns)                                   # if not: \"Please say: yes, that is right.\"\n                return paid(turns + 1) if is_yes(heard[\"again\"]) else (\"person\", turns + 1)\n            if is_yes(heard[\"no\"]):\n                return paid(turns)\n        again = [i for i in (0, 1) if i in bad() or got[i] != true[i]]   # the caller says these values again\n        asked = 1 in bad()\n        for i in again:\n            turns += 1\n            got[i] = bill(heard[\"fix_bill\"], asked) if i else amount(heard[\"fix_amount\"])\n    return \"person\", turns\n\n\nif __name__ == \"__main__\":\n    if \"--record\" in sys.argv:\n        record()\n    rows = [json.loads(line) for line in FILE.read_text().splitlines()]\n    print(f\"{'model':10}{'line':13}{'calls':>5}   amount wrong, none   bill wrong, none   both right\")\n    for model in (\"base.en\", \"small.en\"):\n        for line in LINES:\n            part = [r for r in rows if r[\"model\"] == model and r[\"line\"] == line]\n            a = [outcome(amount(r[\"heard\"][\"ask\"]), r[\"cents\"]) for r in part]\n            b = [outcome(bill(r[\"heard\"][\"ask\"]), r[\"bill\"]) for r in part]\n            both = sum(x == y == \"right\" for x, y in zip(a, b))\n            print(f\"{model:10}{line:13}{len(part):5}{a.count('wrong'):15}{a.count('none'):6}{b.count('wrong'):13}{b.count('none'):6}{both:13}\")\n            if \"--show\" in sys.argv:\n                for r, x, y in zip(part, a, b):\n                    if \"wrong\" in (x, y):\n                        print(f\"    said {r['cents'] / 100:.2f} on {r['bill']}, heard: {r['heard']['ask']}\")\n    print(\"\\na yes that code can read (base.en)\" + \"\".join(f\"{line:>13}\" for line in LINES))\n    for yes in YESES:\n        part = [r for r in rows if r[\"model\"] == \"base.en\" and r[\"say\"][\"yes\"] == yes]\n        ok = [sum(is_yes(r[\"heard\"][\"yes\"]) for r in part if r[\"line\"] == line) for line in LINES]\n        print(f\"  {yes:33}\" + \"\".join(f\"{f'{n} of {sum(r[\"line\"] == line for r in part)}':>13}\" for n, line in zip(ok, LINES)))\n    false = sum(is_yes(r[\"heard\"][\"no\"]) for r in rows if r[\"model\"] == \"base.en\")\n    print(f\"  a no that code reads as a yes: {false}\")\n    long = [r for r in rows if not r[\"short\"]]\n    for name, part in ((\"with the words dollars and cents\", long), (\"short: forty-one seventy-five\", [r for r in rows if r[\"short\"]])):\n        print(f\"  amounts {name}: {sum(amount(r['heard']['ask']) == r['cents'] for r in part)} of {len(part)} right (both models)\")\n    print(f\"\\n{'':22}{'policy':22}paid right  paid wrong  to a person  turns for each call\")\n    for model, line in ((m, x) for m in (\"base.en\", \"small.en\") for x in LINES):\n        part = [r for r in rows if r[\"model\"] == model and r[\"line\"] == line]\n        for policy in POLICIES[:3 if model == \"base.en\" else 2]:                # the other replies have no small.en transcript\n            ends = [run(r, policy) for r in part]\n            count = [sum(e == k for e, _ in ends) for k in (\"right\", \"wrong\", \"person\")]\n            print(f\"{model:9}{line:13}{policy:22}{count[0]:10}{count[1]:12}{count[2]:13}{sum(t for _, t in ends) / len(ends):21.1f}\")\n",
+     "run": "uv run python w11/voice_errors.py --show"
+    }
+   },
+   "fig": {
+    "id": "errors",
+    "title": "Noise breaks the bill number, and the short form breaks the amount",
+    "lead": "Values that were wrong or not readable after speech to text.",
+    "caption": "`base.en` with six synthetic voices. The three lines are together in the two bars for the amount."
+   }
+  },
+  {
+   "h": "Read the values back, and wait for a yes",
+   "body": "Say the amount and the bill back to the caller. Pay only after a clear yes.\n\nWe ran the 144 recorded requests of `base.en` through three rules:\n\n| Rule | Paid right | Paid wrong | To a person | Turns |\n|---|---|---|---|---|\n| Pay what you heard | 91 | 6 | 47 | 1.0 |\n| Check the records first | 91 | 0 | 53 | 1.0 |\n| Check, ask again, read back | 126 | 0 | 18 | 2.6 |\n\nThe check of the records costs the caller no time. It refuses a bill that is not a bill of the caller, and an amount above the amount due. Here it stopped all six.\n\nIs the read-back necessary then? Yes. With `small.en`, two wrong amounts passed the check of the records. In one, the caller said $40.97 and the text had `$14.97`. That is less than the amount due, so no record shows the error. Only the caller knows it.\n\nThe third rule also saves calls, because the agent asks again: 126 payments are complete, and not 91. The price is more turns, 2.6 and not 1.0.\n\nUse four rules for the read-back:\n\n- Your code writes it from the values that it will pay. The model does not write it.\n- It says each digit of the bill alone, and the full amount with \"dollars\" and \"cents\".\n- A new value needs a new read-back and a new yes.\n- A second yes finds no payment to make.\n\nWhich yes do you ask for? The short ones get lost. On the three lines, `base.en` gave a clear yes for \"Correct\" in 14 of 30 tests. \"Yes, that is right\" was clear in 28 of 30. So the agent says: \"If so, say: yes, that is right.\"\n\n**A reply that is not a clear yes is a no.**\n\nOur test caller finds each error in a read-back. A real caller can miss one. So keep the check of the records too.\n\nNext action: run the box below, and try to pay with a reply that is not clear.",
+   "refs": [
+    {
+     "title": "faster-whisper (GitHub, MIT license)",
+     "url": "https://github.com/SYSTRAN/faster-whisper",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Try to pay without a clear yes",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run python w11/voice_loop.py`, and type `I want to pay $41.75 on bill 1002.`",
+     "Type `Yes, but make it twenty dollars.` Read the new values.",
+     "Type `Direct.` The speech model wrote this word for \"Correct.\"",
+     "Type `Yes, that is right.` two times, then an empty line."
+    ],
+    "expect": "After the second step, the agent reads back twenty dollars and pays nothing. After `Direct.`, it asks `Is the payment correct?` The last line shows one payment: `paid: [('1002', 2000)]`."
+   },
+   "fig": {
+    "id": "yes",
+    "title": "A new value needs a new yes",
+    "lead": "One payment, with one correction.",
+    "caption": "Only the last message pays. A correction removes the first read-back."
+   }
+  },
+  {
+   "h": "When the caller interrupts",
+   "body": "Stop the voice of the agent when the caller speaks. Then remove the words that the caller did not hear.\n\nTwo questions need a rule with a number.\n\nWhen is a sound an interruption? A cough is a sound too. `w11/voice_interrupt.py` tests a cough of 160 ms and the words \"No, wait\":\n\n| Sound that stops the agent | On the cough | On \"No, wait\" |\n|---|---|---|\n| 40 ms | stops | stops after 40 ms |\n| 200 ms | goes on | stops after 200 ms |\n| 600 ms | goes on | goes on |\n\nSo 200 ms is a good first value here. These times come from the sound, so a slow computer gives the same table.\n\nWhat did the caller hear? The model wrote the full reply, but the caller heard a part of it. Speak the reply in phrases, and count the phrases that played to the end. Put only these in the history. If not, the model thinks that the caller knows the rest.\n\nThe [Realtime API of OpenAI](https://developers.openai.com/api/docs/guides/realtime-conversations) has the same rule. Its docs say that a truncation removes the part of the last response that did not play. With a WebSocket, your code must send the time that the caller heard.\n\nIn a payment, this rule also protects the money. The caller says \"yes\" in the middle of the read-back, before the bill number. That yes is for something that the caller did not hear. So our loop does not pay. It reads the values again.\n\nA limit of this lab: the rule looks only at how loud the sound is. Without headphones, a microphone also hears the agent, and the agent can interrupt itself. A product needs echo cancellation, and a better detector of speech.\n\nNext action: run the box below. Then do the task.",
+   "refs": [
+    {
+     "title": "Realtime conversations: interruption and truncation (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/realtime-conversations",
+     "kind": "docs"
+    },
+    {
+     "title": "Voice agent architecture: STT, LLM and TTS pipelines explained (LiveKit, vendor)",
+     "url": "https://livekit.com/blog/voice-agent-architecture-stt-llm-tts-pipelines-explained",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Interrupt the agent",
+    "minutes": 6,
+    "steps": [
+     "Make `w11/voice_interrupt.py` with the code of the box, and run it.",
+     "Run `uv run python w11/voice_loop.py`, and type `I want to pay $41.75 on bill 1002.!` The `!` cuts the reply off after one phrase.",
+     "Type `Yes, that is right.` Look: is the bill paid?",
+     "Type `Yes, that is right.` again."
+    ],
+    "expect": "The first file prints the two tables: with a wait of 300 or 500 ms, the command is `cut off after 'I want to pay'`. In the loop, the first reply ends with `[cut off]`. The first yes gets the read-back again. The second yes pays.",
+    "code": {
+     "title": "w11/voice_interrupt.py",
+     "lang": "python",
+     "src": "# w11/voice_interrupt.py: when did the caller stop, and when did the caller interrupt? Two rules on 20 ms pieces of sound.\n# The times come from the sound and not from your computer, so a slow computer gives the same table.\n#   uv run python w11/voice_interrupt.py\nimport numpy as np\n\nfrom w11.voice_speech import FRAME, speak\n\nLOUD = 0.01          # the sound level of a frame with a voice. Set it above the noise of the room.\n\n\ndef loud_frames(sound, level=LOUD):\n    \"\"\"One True or False for each 20 ms.\"\"\"\n    frames = sound[:len(sound) // FRAME * FRAME].reshape(-1, FRAME)\n    return np.sqrt(np.mean(frames ** 2, axis=1)) > level\n\n\ndef end_of_turn(loud, pause_ms):\n    \"\"\"The time in ms when the agent decides that the caller is done: the first pause of this length after speech.\"\"\"\n    quiet = started = 0\n    for i, voice in enumerate(loud):\n        started, quiet = started or voice, 0 if voice else quiet + 20\n        if started and quiet >= pause_ms:\n            return (i + 1) * 20\n    return None\n\n\ndef interruption(loud, min_ms):\n    \"\"\"The time in ms when the agent stops its own voice: a sound that goes on for min_ms. A short cough does not stop it.\"\"\"\n    run = 0\n    for i, voice in enumerate(loud):\n        run = run + 20 if voice else 0\n        if run >= min_ms:\n            return (i + 1) * 20\n    return None\n\n\ndef played(phrases, stop_ms):\n    \"\"\"How many phrases the caller heard to the end. The history keeps these, and no other.\"\"\"\n    end, count = 0, 0\n    for sound in phrases:\n        end += len(sound) / FRAME * 20\n        if stop_ms is not None and end > stop_ms:\n            break\n        count += 1\n    return count\n\n\ndef silence(ms):\n    return np.zeros(FRAME * ms // 20, np.float32)\n\n\ndef trim(sound):\n    loud = np.flatnonzero(loud_frames(sound))\n    return sound[loud[0] * FRAME:(loud[-1] + 1) * FRAME]\n\n\nif __name__ == \"__main__\":\n    start = trim(speak(\"I want to pay\"))\n    rest = trim(speak(\"forty-one dollars on bill one zero zero two.\"))\n    said = np.concatenate([start, silence(700), rest, silence(1500)])\n    full = len(said) / FRAME * 20 - 1500\n    print(\"The caller stops for 700 ms to think, in the middle of the command.\")\n    for pause in (300, 500, 800, 1200):\n        end = end_of_turn(loud_frames(said), pause)\n        print(f\"  wait {pause:4} ms: \" + (\"cut off after 'I want to pay'\" if end < full else f\"full command, answer starts {end - full:.0f} ms after the last word\"))\n\n    cough = (np.random.default_rng(1).standard_normal(FRAME * 8) * 0.1).astype(np.float32)        # 160 ms of noise\n    word = trim(speak(\"No, wait.\"))\n    print(\"\\nThe agent speaks. The caller makes a sound after 1000 ms.\")\n    for least in (40, 200, 600):\n        stops = [interruption(loud_frames(np.concatenate([silence(1000), s, silence(500)])), least) for s in (cough, word)]\n        text = [\"goes on\" if s is None else f\"stops after {s - 1000} ms\" for s in stops]\n        print(f\"  needs {least:3} ms of sound: on a cough it {text[0]}, on 'No, wait' it {text[1]}\")\n\n    reply = [\"You want to pay forty-one dollars and seventy-five cents,\", \"on bill one, zero, zero, two, to Metro Water.\", \"If so, say: yes, that is right.\"]\n    sounds = [speak(p) for p in reply]\n    stop = 1000 + len(sounds[0]) // FRAME * 20\n    print(f\"\\nThe reply has {len(reply)} phrases and the caller stops it after {stop} ms. History: {reply[:played(sounds, stop)]}\")\n",
+     "run": "uv run python w11/voice_interrupt.py"
+    }
+   },
+   "fig": {
+    "id": "cut",
+    "title": "The history keeps only what the caller heard",
+    "lead": "One reply in three phrases.",
+    "caption": "A yes after this reply does not pay, because the caller did not hear the bill."
+   }
+  }
+ ],
+ "analogy": "A voice agent works like a person who takes orders by phone in a loud kitchen.\n\n- The person writes the order down: speech to text.\n- The person reads it back: \"Two soups, table nine. Correct?\"\n- The kitchen starts only after the yes.\n\nThe picture fails at one point. A person hears doubt in a voice and asks again without a rule. Your agent has only the text, so your code needs a rule for each of these steps.",
+ "worked": {
+  "title": "From $8033 to the correct payment",
+  "steps": [
+   {
+    "say": "The caller wants to pay $80.33 on bill 4999, and says \"eighty thirty-three\". The room is quiet. This is the transcript of `base.en`.",
+    "lang": "text",
+    "code": "I want to pay $8033 on bill 4999.\n"
+   },
+   {
+    "say": "Your code reads the two values. The amount is in cents.",
+    "lang": "python",
+    "code": "amount(heard)   # 803300\nbill(heard)     # '4999'\n"
+   },
+   {
+    "say": "The record of bill 4999 has an amount due of $80.33. The heard amount is larger, so the code does not read it back. It asks.",
+    "lang": "text",
+    "code": "How much do you want to pay on bill four, nine, nine, nine?\n"
+   },
+   {
+    "say": "The caller now uses the long form. The transcript is right, and the code reads the new value back.",
+    "lang": "text",
+    "code": "heard:  No, the amount is $80.33.\nspeaks: You want to pay eighty dollars and thirty-three cents, ...\n"
+   },
+   {
+    "say": "The caller says yes. The code clears the waiting payment first, and then it pays. A second yes finds nothing.",
+    "lang": "python",
+    "code": "self.pending = None\nself.paid.append((p[\"bill\"], p[\"cents\"]))\n"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w11/voice_values.py",
+   "src": "# w11/voice_values.py: read an amount, a bill number and a yes from a transcript. Plain code, no model.\n# A value that code cannot read for sure is None. Then the agent asks again: a guess here moves money.\n#   uv run python w11/voice_values.py \"I want to pay $41.75 on bill 1-0-0-2.\"\nimport re\nimport sys\n\nONES = (\"zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen \"\n        \"seventeen eighteen nineteen\").split()\nTENS = \"_ _ twenty thirty forty fifty sixty seventy eighty ninety\".split()\nWORDS = {w: n for n, w in enumerate(ONES)} | {w: n * 10 for n, w in enumerate(TENS) if n > 1} | {\"oh\": 0}\nYES = re.compile(r\"\\b(yes|yeah|yep|correct|right|go ahead)\\b\", re.I)\nPOLITE = re.compile(r\"\\b(that is|that s|please|thank you|thanks|pay it|do it)\\b\", re.I)\n\n\ndef in_words(n):\n    \"\"\"41 -> forty-one. Works to 999, which is more than one bill in this lab.\"\"\"\n    if n < 20:\n        return ONES[n]\n    if n < 100:\n        return TENS[n // 10] + (f\"-{ONES[n % 10]}\" if n % 10 else \"\")\n    return f\"{ONES[n // 100]} hundred\" + (f\" {in_words(n % 100)}\" if n % 100 else \"\")\n\n\ndef say_amount(cents):\n    dollars, rest = divmod(cents, 100)\n    return f\"{in_words(dollars) if dollars < 1000 else dollars} dollars\" + (f\" and {in_words(rest)} cents\" if rest else \"\")\n\n\ndef say_digits(number):\n    return \", \".join(ONES[int(d)] for d in str(number))      # one digit at a time, with a short pause after each\n\n\ndef to_digits(text):\n    \"\"\"Number words become digits: 'forty-one dollars' -> '41 dollars', 'one zero zero two' -> '1 0 0 2'.\"\"\"\n    def one(m):\n        tens, unit = m.group(1), m.group(2)\n        return str(WORDS[tens.lower()] + (WORDS[unit.lower()] if unit else 0))\n    tens, units = \"|\".join(TENS[2:]), \"|\".join(ONES[1:10])\n    text = re.sub(rf\"\\b({tens})(?:[- ]({units}))?\\b\", one, text, flags=re.I)\n    text = re.sub(rf\"\\b({'|'.join(ONES)}|oh)\\b\", lambda m: str(WORDS[m[1].lower()]), text, flags=re.I)\n    return re.sub(r\"\\b(\\d) hundred(?: and)?(?: (\\d{1,2})\\b)?\", lambda m: str(int(m[1]) * 100 + int(m[2] or 0)), text)\n\n\ndef amount(text):\n    \"\"\"Cents, or None. Reads '$41.75', '41.75' and '41 dollars and 75 cents'.\"\"\"\n    text = to_digits(text)\n    m = re.search(r\"\\b(\\d+) dollars?(?:(?: and)? (\\d{1,2}) cents?)?\", text) \\\n        or re.search(r\"\\$ ?(\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.(\\d\\d))?(?![\\d.]*\\d)\", text) \\\n        or re.search(r\"(?:pay|amount is) (\\d+)\\.(\\d\\d)(?![\\d.]*\\d)\", text)\n    return int(m[1].replace(\",\", \"\")) * 100 + int(m[2] or 0) if m else None\n\n\ndef bill(text, asked=False):\n    \"\"\"The four digits after the word 'bill', or None. '1-0-0-2' and '1.002' are good, '691' and '9A58' are not.\n    asked=True: the agent asked for the bill, so four digits are enough without the word.\"\"\"\n    text = to_digits(text)\n    m = re.search(r\"\\bbill(?: number)?(?: is)?[\\s:,#]*([\\w.,-]+(?:[ -]+\\d[\\d.,-]*)*)\", text, re.I)\n    found = [m[1]] if m else re.findall(r\"(?<![$\\d])\\d(?:[\\s.,-]*\\d)*\", text) if asked else []\n    digits = re.sub(r\"[\\s.,-]\", \"\", found[0]) if len(found) == 1 else \"\"\n    return digits if re.fullmatch(r\"\\d{4}\", digits) else None\n\n\ndef is_yes(text):\n    \"\"\"True only when each word of the reply belongs to a yes. 'Yes, but make it forty' is not a yes.\"\"\"\n    words = re.sub(r\"[^\\w\\s]\", \" \", text)\n    return bool(YES.search(words)) and not POLITE.sub(\"\", YES.sub(\"\", words)).strip()\n\n\nif __name__ == \"__main__\":\n    heard = \" \".join(sys.argv[1:]) or \"I want to pay $41.75 on bill 1-0-0-2.\"\n    print(f\"amount {amount(heard)}  bill {bill(heard)}  yes {is_yes(heard)}\")\n",
+   "run": "uv run python w11/voice_values.py \"I want to pay $41.75 on bill 1-0-0-2.\""
+  },
+  {
+   "lang": "python",
+   "title": "w11/voice_loop.py",
+   "src": "# w11/voice_loop.py: a voice agent for bills. Speech in, tools, speech out. All on this computer (Ollama, free).\n# The model decides what the caller wants. Code checks the values, reads them back, and pays only after a yes.\n#   uv run python w11/voice_loop.py                                        you type what the caller says\n#   uv run --with faster-whisper==1.2.1 python w11/voice_loop.py --voice   a synthetic caller speaks (no sound is played)\n#   uv run --with faster-whisper==1.2.1 python w11/voice_loop.py --times   the time of each stage, 5 runs\nimport json\nimport re\nimport statistics\nimport sys\nimport time\n\nimport llm\nfrom w11.voice_values import amount, bill, is_yes, say_amount, say_digits\n\nBILLS = {\"1001\": {\"payee\": \"City Power\", \"due\": 8420}, \"1002\": {\"payee\": \"Metro Water\", \"due\": 4175},\n         \"1003\": {\"payee\": \"Acme Phone\", \"due\": 6000}}                      # invented data, amounts in cents\nASK_YES = \"If so, say: yes, that is right.\"       # this long yes was heard best in voice_errors.py\nSYSTEM = (\"You are a voice agent for bill payments. Your words are spoken, so answer in one or two short sentences with no \"\n          \"symbols and no lists. Bills of this caller: \"\n          + \"; \".join(f\"bill {n} is {b['payee']}\" for n, b in BILLS.items())\n          + \". If the caller wants to pay, call request_payment at once, also when a value looks wrong. Do not ask for a \"\n          \"confirmation: code does that. For an amount due, call get_bill. The text comes from speech to text.\")\nBILL = {\"type\": \"string\", \"description\": \"Four digits, for example 1001\"}\nTOOLS = [\n    {\"name\": \"get_bill\", \"description\": \"Get the payee and the amount due of one bill. Read only.\",\n     \"input_schema\": {\"type\": \"object\", \"required\": [\"bill\"], \"properties\": {\"bill\": BILL}}},\n    {\"name\": \"request_payment\", \"description\": \"Start a payment. Code asks the caller for a yes before it pays.\",\n     \"input_schema\": {\"type\": \"object\", \"required\": [\"bill\", \"amount_usd\"],\n                      \"properties\": {\"bill\": BILL, \"amount_usd\": {\"type\": \"number\"}}}},\n]\n\n\ndef ask_model(messages):\n    return llm.claude_client().messages.create(model=llm.claude_model(), max_tokens=300, system=SYSTEM, tools=TOOLS,\n                                               messages=messages, **llm.claude_extras())\n\n\nclass VoiceAgent:\n    \"\"\"turn() takes the transcript and returns phrases to speak. Then spoken() says how many the caller heard.\"\"\"\n\n    def __init__(self, model=ask_model):\n        self.model, self.history, self.paid = model, [], []\n        self.phrases, self.values = [], None     # the last reply, and the last read-back\n        self.pending, self.tries = None, 0       # the payment that waits for a yes, and the corrections so far\n\n    def turn(self, heard):\n        self.history.append({\"role\": \"user\", \"content\": heard})\n        self.phrases = self.confirm(heard) if self.pending else self.think(heard)\n        return self.phrases\n\n    def spoken(self, count):\n        \"\"\"Keep only the phrases that the caller heard. A read-back that was cut off cannot get a yes.\"\"\"\n        text = \" \".join(self.phrases[:count]) or \"(The caller interrupted before the first phrase.)\"\n        self.history.append({\"role\": \"assistant\", \"content\": text})\n        if self.pending and self.phrases is self.values:\n            self.pending[\"heard\"] = count == len(self.phrases)\n\n    def think(self, heard):\n        messages = list(self.history)\n        for _ in range(3):                       # the agent loop, with a limit\n            reply = self.model(messages)\n            calls = [b for b in reply.content if b.type == \"tool_use\"]\n            payment = next((c for c in calls if c.name == \"request_payment\"), None)\n            if payment:                          # the model can also ask for a read in the same reply\n                return self.request(heard, payment.input)\n            if not calls and re.search(r\"\\bpay\\b\", heard, re.I) and \"?\" not in heard and amount(heard) and bill(heard):\n                return self.request(heard, {})   # a clear command, but the model only talked about it\n            if not calls:\n                text = \"\".join(b.text for b in reply.content if b.type == \"text\")\n                known = {None, amount(heard), *(b[\"due\"] for b in BILLS.values()), *(c for _, c in self.paid)}\n                return [text] if amount(text) in known else [\"I do not know that amount. Which bill do you mean?\"]\n            results = []\n            for c in calls:\n                found = BILLS.get(str(c.input.get(\"bill\")))\n                out = {\"payee\": found[\"payee\"], \"due\": say_amount(found[\"due\"])} if found else {\"error\": \"No such bill.\"}\n                results.append({\"type\": \"tool_result\", \"tool_use_id\": c.id, \"content\": json.dumps(out)})\n            messages += [{\"role\": \"assistant\", \"content\": reply.content}, {\"role\": \"user\", \"content\": results}]\n        return [\"I cannot answer that. I will connect you to a person.\"]\n\n    def request(self, heard, args):\n        \"\"\"Take a value only if the caller said it, or if it is the amount due or the payee of a record.\"\"\"\n        number, cents = bill(heard), amount(heard)\n        guess = str(args.get(\"bill\"))\n        if number is None and guess in BILLS and BILLS[guess][\"payee\"].split()[-1].lower() in heard.lower():\n            number = guess                       # \"my water bill\"\n        if cents is None and number in BILLS and round(args.get(\"amount_usd\", 0) * 100) == BILLS[number][\"due\"]:\n            cents = BILLS[number][\"due\"]         # \"pay it in full\"\n        self.pending, self.tries = {\"bill\": number, \"cents\": cents, \"heard\": False}, 0\n        return self.read_back()\n\n    def read_back(self):\n        p = self.pending\n        if p[\"bill\"] not in BILLS:\n            return [\"Which bill do you want to pay?\", \"Please say bill, and then the four digits.\"]\n        if p[\"cents\"] is None or not 0 < p[\"cents\"] <= BILLS[p[\"bill\"]][\"due\"]:\n            return [f\"How much do you want to pay on bill {say_digits(p['bill'])}?\"]\n        self.values = [f\"You want to pay {say_amount(p['cents'])},\",\n                       f\"on bill {say_digits(p['bill'])}, to {BILLS[p['bill']]['payee']}.\", ASK_YES]\n        return self.values\n\n    def confirm(self, heard):\n        p, cents = self.pending, amount(heard)\n        number = bill(heard, asked=p[\"bill\"] not in BILLS)\n        ready = p[\"bill\"] in BILLS and p[\"cents\"] and 0 < p[\"cents\"] <= BILLS[p[\"bill\"]][\"due\"]\n        if is_yes(heard) and ready and p[\"heard\"]:\n            self.pending = None                  # first this, then pay: a second yes finds nothing to pay\n            self.paid.append((p[\"bill\"], p[\"cents\"]))\n            return [f\"Done. I paid {say_amount(p['cents'])} to {BILLS[p['bill']]['payee']}.\"]\n        if \"cancel\" in heard.lower() or \"stop\" in heard.lower():\n            self.pending = None\n            return [\"I stopped the payment. Nothing was paid.\"]\n        if number or cents:\n            p.update(bill=number or p[\"bill\"], cents=cents or p[\"cents\"], heard=False)\n        self.tries += 1\n        if self.tries > 3:\n            self.pending = None\n            return [\"I do not hear you well. Nothing was paid. I will connect you to a person.\"]\n        if p[\"heard\"]:                           # the caller heard the values, but the reply was not clear\n            return [\"Is the payment correct?\", ASK_YES]\n        return self.read_back()\n\n\n# What the synthetic caller says in --voice and --times.\nCALL = [\"How much is due on my water bill?\", \"I want to pay forty-one dollars on bill one zero zero two.\",\n        \"No. The amount is forty-one dollars and seventy-five cents.\", \"Yes, that is right.\"]\n\n\ndef voice_call():\n    from w11.voice_speech import add_noise, hear, phone_line, speak\n    agent = VoiceAgent()\n    for said in CALL:\n        heard = hear(add_noise(phone_line(speak(said, \"Daniel\")), 10, 1))\n        phrases = agent.turn(heard)\n        agent.spoken(len(phrases))\n        print(f\"heard:  {heard}\\nspeaks: {' '.join(phrases)}\")\n    print(\"paid:\", agent.paid)\n\n\ndef times(runs=5):\n    \"\"\"The stages of three turns. The pause is a setting (see voice_interrupt.py). The other numbers are measured.\"\"\"\n    from w11.voice_speech import STT_MODEL, hear, speak\n    pause, rows = 0.8, {}\n\n    def clock(turn, stage, fn, *args):\n        start = time.perf_counter()\n        out = fn(*args)\n        rows.setdefault(turn, {}).setdefault(stage, []).append(time.perf_counter() - start)\n        return out\n\n    def explain(heard, first_only):\n        \"\"\"The model as a stream. With first_only, stop at the end of the first sentence.\"\"\"\n        text, messages = \"\", [{\"role\": \"user\", \"content\": heard}]\n        with llm.claude_client().messages.stream(model=llm.claude_model(), max_tokens=300, messages=messages,\n                                                 system=SYSTEM.replace(\"one or two short\", \"five\"), **llm.claude_extras()) as stream:\n            for piece in stream.text_stream:\n                text += piece\n                if first_only and \". \" in text:\n                    return text.split(\". \")[0] + \".\"\n        return text\n\n    long = \"Why is a power bill higher in winter?\"\n    sounds = {\"question\": speak(CALL[0]), \"payment\": speak(CALL[1]), \"long answer\": speak(long)}\n    hear(sounds[\"question\"]), VoiceAgent().turn(CALL[0])                      # load both models first\n    for _ in range(runs):\n        for turn in (\"question\", \"payment\"):\n            heard = clock(turn, \"speech to text\", hear, sounds[turn])\n            phrases = clock(turn, \"model and tools\", VoiceAgent().turn, heard)\n            clock(turn, \"text to speech\", speak, \" \".join(phrases))\n        for turn, first in ((\"long answer, all of it first\", False), (\"long answer, sentence by sentence\", True)):\n            heard = clock(turn, \"speech to text\", hear, sounds[\"long answer\"])\n            clock(turn, \"text to speech\", speak, clock(turn, \"model and tools\", explain, heard, first))\n    print(f\"seconds, median of {runs} runs ({STT_MODEL}, {llm.claude_model()})\\n{'turn':36}pause  speech to text  model  text to speech   wait\")\n    for turn, stages in rows.items():\n        a, b, c = (statistics.median(v) for v in stages.values())\n        print(f\"{turn:36}{pause:5.2f}{a:16.2f}{b:7.2f}{c:16.2f}{pause + a + b + c:7.2f}\")\n\n\nif __name__ == \"__main__\":\n    if \"--times\" in sys.argv:\n        times()\n    elif \"--voice\" in sys.argv:\n        voice_call()\n    else:\n        agent = VoiceAgent()\n        print(\"Type what the caller says. End with an empty line. Put ! at the end to interrupt the next reply.\")\n        while said := input(\"caller: \").strip():\n            phrases = agent.turn(said.rstrip(\"!\"))\n            count = 1 if said.endswith(\"!\") else len(phrases)\n            agent.spoken(count)\n            print(\"agent: \", \" \".join(phrases[:count]) + (\" [cut off]\" if count < len(phrases) else \"\"))\n        print(\"paid:\", agent.paid)\n",
+   "run": "uv run python w11/voice_loop.py"
+  },
+  {
+   "lang": "python",
+   "title": "w11/voice_speech.py",
+   "src": "# w11/voice_speech.py: the ears and the mouth of the voice agent, all on this computer.\n# Mouth: the macOS command `say`. Ears: Whisper through faster-whisper, on the CPU. The package is not in\n# pyproject.toml. `uv run --with` gives it to one command and changes no project file:\n#   uv run --with faster-whisper==1.2.1 python w11/voice_speech.py \"I want to pay forty-one dollars on bill one zero zero two.\"\nimport functools\nimport os\nimport subprocess\nimport sys\nimport tempfile\nimport wave\n\nimport numpy as np\n\nRATE = 16_000                                      # samples in one second: what Whisper reads\nFRAME = RATE // 50                                 # 20 ms of sound\nSTT_MODEL = os.getenv(\"STT_MODEL\", \"base.en\")      # small.en hears better and is slower\n\n\ndef speak(text, voice=\"Samantha\"):\n    \"\"\"Text to sound: an array of samples between -1 and 1.\"\"\"\n    with tempfile.TemporaryDirectory() as folder:\n        path = os.path.join(folder, \"say.wav\")\n        subprocess.run([\"say\", \"-v\", voice, \"-o\", path, f\"--data-format=LEI16@{RATE}\", text], check=True)\n        with wave.open(path) as f:\n            return np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(np.float32) / 32768\n\n\n@functools.lru_cache\ndef whisper(name):\n    from faster_whisper import WhisperModel        # here, so that the tests and the text mode need no speech package\n    return WhisperModel(name, device=\"cpu\", compute_type=\"int8\", cpu_threads=4)\n\n\ndef hear(sound, name=STT_MODEL):\n    \"\"\"Sound to text. We give it samples, not a file name: faster-whisper 1.2.1 cannot open a file with PyAV 19.\"\"\"\n    parts, _ = whisper(name).transcribe(sound, language=\"en\", beam_size=1)\n    return \" \".join(p.text.strip() for p in parts)\n\n\ndef phone_line(sound):\n    \"\"\"Keep 300 to 3400 Hz, the band of an old telephone line.\"\"\"\n    spectrum, hz = np.fft.rfft(sound), np.fft.rfftfreq(len(sound), 1 / RATE)\n    spectrum[(hz < 300) | (hz > 3400)] = 0\n    return np.fft.irfft(spectrum, len(sound)).astype(np.float32)\n\n\ndef add_noise(sound, snr_db, seed):\n    \"\"\"Pink noise. At 10 dB the voice has 10 times the power of the noise. At 0 dB the two are equal.\"\"\"\n    spectrum = np.fft.rfft(np.random.default_rng(seed).standard_normal(len(sound)))\n    noise = np.fft.irfft(spectrum / np.sqrt(np.maximum(np.arange(len(spectrum)), 1)), len(sound))\n    noise *= np.sqrt(np.mean(sound ** 2) / np.mean(noise ** 2) / 10 ** (snr_db / 10))\n    return (sound + noise).astype(np.float32)\n\n\nif __name__ == \"__main__\":\n    said = \" \".join(sys.argv[1:]) or \"I want to pay forty-one dollars on bill one zero zero two.\"\n    sound = speak(said)\n    for line, heard in ((\"quiet room\", sound), (\"loud street\", add_noise(phone_line(sound), 0, 1))):\n        print(f\"{line:12}{hear(heard)}\")\n",
+   "run": "uv run --with faster-whisper==1.2.1 python w11/voice_speech.py"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_voice_loop.py",
+   "src": "# tests/test_voice_loop.py\n\"\"\"The voice agent pays only what the caller said and confirmed. No speech model, no language model, no sound.\"\"\"\nimport json\nfrom types import SimpleNamespace as NS\n\nimport numpy as np\nimport pytest\n\nfrom w11 import voice_errors\nfrom w11.voice_interrupt import FRAME, end_of_turn, interruption, played\nfrom w11.voice_loop import VoiceAgent\nfrom w11.voice_values import amount, bill, is_yes, say_amount, say_digits\n\n\ndef wants(bill_id, usd):\n    \"\"\"A model that always asks for the same payment, also when the caller said something else.\"\"\"\n    call = NS(type=\"tool_use\", id=\"t1\", name=\"request_payment\", input={\"bill\": bill_id, \"amount_usd\": usd})\n    return lambda messages: NS(content=[call], stop_reason=\"tool_use\")\n\n\ndef say(agent, text, heard_to_the_end=True):\n    phrases = agent.turn(text)\n    agent.spoken(len(phrases) if heard_to_the_end else 1)\n    return \" \".join(phrases)\n\n\n@pytest.mark.parametrize(\"text, cents\", [\n    (\"I want to pay $41.75 on bill 1002.\", 4175), (\"pay 41 dollars and 75 cents\", 4175), (\"The amount is 41.75.\", 4175),\n    (\"pay one hundred two dollars and twenty cents\", 10220), (\"pay $1,456 now\", 145600),\n    (\"I want to pay $14.01976.\", None), (\"I want to pay for the E56\", None)])\ndef test_an_amount_is_read_or_refused(text, cents):\n    assert amount(text) == cents\n\n\n@pytest.mark.parametrize(\"text, number\", [\n    (\"on bill 1002.\", \"1002\"), (\"on bill 1-0-0-2.\", \"1002\"), (\"on bill 2.144\", \"2144\"), (\"on Bill 9 8 5 8.\", \"9858\"),\n    (\"the bill is one zero zero two\", \"1002\"), (\"on bill 691.\", None), (\"on bill 9A58.\", None), (\"on bill 985 aid.\", None)])\ndef test_a_bill_number_has_four_digits_or_is_refused(text, number):\n    assert bill(text) == number\n\n\ndef test_four_digits_are_enough_only_when_the_agent_asked():\n    assert bill(\"No, the pin is 7405.\") is None\n    assert bill(\"No, the pin is 7-4-0-5.\", asked=True) == \"7405\"\n    assert bill(\"The amount is $7405.\", asked=True) is None\n\n\ndef test_only_a_plain_yes_is_a_yes():\n    assert all(is_yes(t) for t in (\"Yes.\", \"Yes, that is right.\", \"Correct.\", \"Yes, please.\", \"Go ahead.\"))\n    assert not any(is_yes(t) for t in (\"No.\", \"Yes, but make it forty.\", \"That is not right.\", \"Please wait.\", \"\", \"Yes, bill 1003.\"))\n\n\ndef test_the_spoken_form_reads_back_to_the_same_value():\n    for cents in (1300, 3000, 4175, 10220, 99999):\n        assert amount(\"The amount is \" + say_amount(cents)) == cents\n    assert bill(\"bill \" + say_digits(\"1002\")) == \"1002\"\n\n\ndef test_no_payment_before_a_yes_and_one_payment_after_two():\n    agent = VoiceAgent(wants(\"1002\", 41.75))\n    assert \"forty-one dollars and seventy-five cents\" in say(agent, \"pay $41.75 on bill 1002\")\n    assert agent.paid == []\n    assert say(agent, \"Yes.\").startswith(\"Done\")\n    say(agent, \"Yes.\")\n    assert agent.paid == [(\"1002\", 4175)]\n\n\ndef test_a_yes_to_a_read_back_that_was_cut_off_does_not_pay():\n    agent = VoiceAgent(wants(\"1002\", 41.75))\n    say(agent, \"pay $41.75 on bill 1002\", heard_to_the_end=False)\n    say(agent, \"Yes.\")\n    assert agent.paid == []\n    assert \"Metro Water\" not in agent.history[1][\"content\"]          # the caller did not hear it, so it is not in the history\n    say(agent, \"Yes.\")\n    assert agent.paid == [(\"1002\", 4175)]\n\n\ndef test_an_unclear_reply_pays_nothing_and_gets_the_prompt_again():\n    agent = VoiceAgent(wants(\"1002\", 41.75))\n    say(agent, \"pay $41.75 on bill 1002\")\n    assert \"yes, that is right\" in say(agent, \"Direct.\")              # the transcript of \"Correct.\" on a loud street\n    assert agent.paid == []\n    say(agent, \"Yes, that is right.\")\n    assert agent.paid == [(\"1002\", 4175)]\n\n\ndef test_a_request_is_found_behind_a_read_and_behind_plain_talk():\n    read = NS(type=\"tool_use\", id=\"t0\", name=\"get_bill\", input={\"bill\": \"1002\"})\n    pay = NS(type=\"tool_use\", id=\"t1\", name=\"request_payment\", input={\"bill\": \"1002\", \"amount_usd\": 41.75})\n    talk = NS(type=\"text\", text=\"I started your payment.\")           # a real reply of the small model, and it was false\n    for content in ([read, pay], [talk]):\n        agent = VoiceAgent(lambda messages, content=content: NS(content=content))\n        assert say(agent, \"I want to pay $41.75 on bill 1002.\").startswith(\"You want to pay forty-one\")\n    agent = VoiceAgent(lambda messages: NS(content=[talk]))\n    say(agent, \"Did I pay $41.75 on bill 1002?\")\n    assert agent.pending is None\n\n\ndef test_an_invented_amount_is_not_spoken():\n    for text, good in ((\"The amount due is $342.85.\", False), (\"Forty-one dollars and seventy-five cents is due.\", True)):\n        agent = VoiceAgent(lambda messages, text=text: NS(content=[NS(type=\"text\", text=text)]))\n        assert (say(agent, \"How much is due on bill 1002?\") == text) is good\n\n\ndef test_a_value_that_only_the_model_has_is_not_used():\n    agent = VoiceAgent(wants(\"1002\", 20.00))\n    assert \"How much\" in say(agent, \"I want to pay on bill 1002\")     # nobody said 20 dollars\n    assert \"Which bill\" in say(VoiceAgent(wants(\"1002\", 41.75)), \"pay $41.75 on bill 9A58\")\n\n\ndef test_a_correction_changes_the_value_and_needs_a_new_yes():\n    agent = VoiceAgent(wants(\"1002\", 14.0))\n    say(agent, \"pay $14 on bill 1002\")\n    assert \"forty dollars\" in say(agent, \"No. The amount is $40.\")\n    assert agent.paid == []\n    say(agent, \"Yes.\")\n    assert agent.paid == [(\"1002\", 4000)]\n\n\ndef test_more_than_the_amount_due_is_never_read_back_and_the_call_ends_with_a_person():\n    agent = VoiceAgent(wants(\"1002\", 1456.0))\n    assert \"How much\" in say(agent, \"pay $1456 on bill 1002\")\n    for _ in range(3):\n        assert \"person\" not in say(agent, \"the amount is $1456\")\n    assert \"person\" in say(agent, \"the amount is $1456\")\n    assert agent.paid == [] and agent.pending is None\n\n\ndef test_pause_and_interruption_rules():\n    speech, gap = [True] * 10, [False] * 35                           # 200 ms of voice, 700 ms of silence\n    assert end_of_turn(speech + gap + speech + [False] * 60, 500) == 700\n    assert end_of_turn(speech + gap + speech + [False] * 60, 800) == 1900\n    assert interruption([False] * 50 + [True] * 8 + [False] * 20, 200) is None      # a cough of 160 ms\n    assert interruption([False] * 50 + speech, 200) == 1200\n    second = np.zeros(FRAME * 50)\n    assert [played([second, second], ms) for ms in (900, 1000, 1500, None)] == [0, 1, 1, 2]\n\n\ndef test_a_read_back_stops_each_wrong_payment_in_the_recorded_calls():\n    rows = [json.loads(x) for x in voice_errors.FILE.read_text().splitlines()]\n    rows = [r for r in rows if r[\"model\"] == \"base.en\"]\n    wrong = {p: sum(voice_errors.run(r, p)[0] == \"wrong\" for r in rows)\n             for p in (\"pay what you heard\", \"check the records\", \"check and read back\")}\n    assert wrong[\"pay what you heard\"] > wrong[\"check the records\"] >= wrong[\"check and read back\"] == 0\n",
+   "run": "uv run pytest tests/test_voice_loop.py -q"
+  }
+ ],
+ "kotlin": "On the JVM, keep the same border: speech at the two ends, text in the middle. The part to copy is the payment that waits for a yes.\n\nGive it a type, so that the compiler helps you. A payment needs a `Confirmed`, and only one function makes it. We did not run this code.\n\n```kotlin\ndata class Pending(val bill: String, val cents: Long, val heardToTheEnd: Boolean)\nclass Confirmed internal constructor(val bill: String, val cents: Long)\n\nfun confirm(p: Pending, reply: String): Confirmed? =\n    if (p.heardToTheEnd && isYes(reply)) Confirmed(p.bill, p.cents) else null\n```\n\nEach call has its own state, and calls can last for minutes. Keep the state by the id of the call, and end it when the call ends.",
+ "mistake": "The usual mistake: the model writes the read-back. The sentence sounds good, but the model can say one amount and send another one to the tool.\n\nWrite the read-back in code, from the same two values that the payment uses. Then the caller confirms the real request.",
+ "tie_in": "You know this rule from a payment API: validate the input, then show a summary, then confirm. A voice agent has one more source of wrong input, the speech model. So the summary is not a courtesy. It is a check.",
+ "task": {
+  "title": "Add a limit for a second check",
+  "steps": [
+   "Run `uv run python w11/voice_errors.py`. Write down the three `check and read back` lines of `base.en`.",
+   "In `w11/voice_loop.py`, add a limit of $100. Above it, the agent also asks for the last two digits of the bill.",
+   "Let code compare these two digits with the bill. If they are different, nothing is paid.",
+   "Add two tests to `tests/test_voice_loop.py`: one payment above the limit, and one below it. Run them.",
+   "Run the synthetic caller: `uv run --with faster-whisper==1.2.1 python w11/voice_loop.py --voice`. Then commit: `git add -A && git commit -m \"w11d12\"`."
+  ],
+  "hints": [
+   "City Power owes $84.20, so no bill in the lab is above $100. Add a bill of $240 to `BILLS`.",
+   "Add a field to `self.pending`, such as `\"digits_ok\": False`. The rule for the payment reads it.",
+   "No Mac? `say` is a command of macOS. The keyboard mode, `voice_errors.py` and the tests need no sound."
+  ],
+  "done_when": "The tests pass, a payment above $100 needs the two digits, and the synthetic caller still pays $41.75 with one correction."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, how your voice agent keeps a wrong amount out of a payment.",
+  "answer": "The speech model can write a clean sentence with a wrong number, so our code does not trust the transcript. First, code refuses a value that has a bad form or does not agree with the records. Then it reads the amount and the bill back, and it pays only after a clear yes. If the caller interrupts the read-back or changes a value, the old yes does not count, and the agent reads the values again."
+ },
+ "recap": [
+  "Speech is at the two ends, and text is in the middle. Test the tools and the checks with a keyboard.",
+  "The wait is the pause, plus speech to text, plus the model, plus text to speech. Speak the first sentence at once.",
+  "Noise breaks bill numbers, and the short form breaks amounts. A strict form turns a wrong value into a question.",
+  "Check the records, read the values back, and wait for a clear yes.",
+  "Stop when the caller speaks, and keep only the phrases that the caller heard."
+ ],
+ "check": [
+  {
+   "q": "A caller owes $90 and wants to pay $60. The transcript says $16. The bill number is correct. Which step stops the wrong payment?",
+   "options": [
+    "The check of the records, because $16 is not the amount due",
+    "The read-back, because only the caller knows it",
+    "The strict form, because $16 is not a good amount",
+    "The model, because it remembers what the caller owes"
+   ],
+   "answer": 1,
+   "why": "$16 has a good form, and it is less than the amount due. So code has no reason to refuse it. The caller hears it and says no."
+  },
+  {
+   "q": "The agent reads the values back. The caller says \"yes\" before the agent says the bill number. What must the code do?",
+   "options": [
+    "Pay now, because the caller said a clear yes to the agent",
+    "Pay now, and then say the bill number in the receipt",
+    "End the call, because an interruption is a sign of a problem",
+    "Read it again, because the caller did not hear the bill"
+   ],
+   "answer": 3,
+   "why": "A yes belongs to the values that the caller heard. Here the caller did not hear the bill, so the yes does not cover it."
+  },
+  {
+   "q": "Callers say that the agent cuts them off when they look for a bill number. What do you change first?",
+   "options": [
+    "The pause that ends a turn: make it longer",
+    "The speech model: take a larger and slower one",
+    "The voice of the agent: make it speak more slowly",
+    "The sound that stops the agent: make it shorter"
+   ],
+   "answer": 0,
+   "why": "The agent takes a pause to think as the end of the turn. A longer pause repairs this, and it adds the same time to each reply."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "In an interview, you can get this question: \"Design a voice agent that takes payments by phone.\" Answer in this order:\n\n1. Draw the pipeline, and say what each stage costs in time.\n2. Say what goes wrong: digits in noise, a pause to think, an interruption.\n3. Give the rules in code: strict values, the check of the records, the read-back, one payment for one yes.\n4. Give the exit: after three tries, a person takes the call.\n\nWhen is a speech-to-speech model better? It hears sound and answers with sound, so it can be faster. But then your code has no text between the two, and the rules of this lesson need text. If you use one, send each payment through a tool, and keep the read-back in your code.\n\nA keypad is also an answer. For a long number, such as a card number, let the caller press the keys. Then no speech model hears it, and no transcript stores it. The lesson w10d4 shows how to mask card numbers in logs.\n\nOne detail cost us a run. `faster-whisper` 1.2.1 opens a sound file with the package PyAV, and it accepts each PyAV version from 11 up. With PyAV 19, the call fails: `open() got an unexpected keyword argument 'metadata_errors'`. So `hear()` gives it samples from memory, and this part of the package does not run."
+ },
+ "sources": [
+  {
+   "title": "Voice agent architecture: STT, LLM and TTS pipelines explained (LiveKit, vendor)",
+   "url": "https://livekit.com/blog/voice-agent-architecture-stt-llm-tts-pipelines-explained"
+  },
+  {
+   "title": "faster-whisper (GitHub, MIT license)",
+   "url": "https://github.com/SYSTRAN/faster-whisper"
+  },
+  {
+   "title": "Universals and cultural variation in turn-taking in conversation (Stivers and others, PNAS)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2705608"
+  },
+  {
+   "title": "Realtime conversations: interruption and truncation (OpenAI API docs)",
+   "url": "https://developers.openai.com/api/docs/guides/realtime-conversations"
+  },
+  {
+   "title": "Systran/faster-whisper-base.en (model files, Hugging Face)",
+   "url": "https://huggingface.co/Systran/faster-whisper-base.en/tree/main"
+  }
+ ],
+ "iso": {
+  "intro": "Nora calls from a loud street to pay a bill by voice. Step through her call: one turn, the wait, a wrong amount, the read-back and an interruption.",
+  "learn": [
+   "Why only text reaches the money",
+   "Which four waits the caller feels",
+   "How a clean sentence can have a wrong amount",
+   "Why the payment waits for a clear yes",
+   "Which yes does not count"
+  ],
+  "steps": [
+   {
+    "t": "Only text reaches the money",
+    "sec": 0,
+    "b": "Nora speaks, and text goes through your program. The model picks a tool, and your code checks the values.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The tools and the checks see only text."
+    ]
+   },
+   {
+    "t": "Four waits come before the first word",
+    "sec": 1,
+    "b": "The pause, speech to text, the model and text to speech add up. The agent speaks after the first sentence.",
+    "c": [
+     "tip",
+     "Tip",
+     "The caller waits for the first sentence, and not for the last one."
+    ]
+   },
+   {
+    "t": "A clean sentence has a wrong amount",
+    "sec": 2,
+    "b": "Nora says eighty thirty-three, and the text says <code>$8033</code>. The record of the bill stops it.",
+    "c": [
+     "warn",
+     "Watch out",
+     "A value that looks good can be 100 times too large."
+    ]
+   },
+   {
+    "t": "Only Sam knows that $14.97 is wrong",
+    "sec": 3,
+    "b": "The text says <code>$14.97</code>, which is less than Sam owes. The record check lets it pass, and the read-back finds it.",
+    "c": [
+     "next",
+     "Rule",
+     "A new value needs a new yes."
+    ]
+   },
+   {
+    "t": "A yes counts only for what Nora heard",
+    "sec": 4,
+    "b": "Nora interrupts before the bill number. Her first yes does not pay. The agent reads the values again.",
+    "c": [
+     "next",
+     "Rule",
+     "A yes belongs to the values that the caller heard."
+    ]
+   }
+  ]
+ }
+}
