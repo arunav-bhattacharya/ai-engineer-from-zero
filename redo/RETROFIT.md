@@ -312,6 +312,7 @@ Phase 2, small items, in parallel. Two writer subagents on Mac 1 (each in its ow
   6. w09d10 and w09d11: two sentences that the w09d9 measures contradict (the payment tool, model_calls 0).
   7. w12d6 and `labs/w12/collect.py`: Haiku, `HELPER_AGENT=ollama` and "two cents" (found by the w12d5 redo).
 - Mac 2: the training run for the w11d5 part 2 loss chart (2B model). Then Writer A puts the real chart in w11d5.
+  - Blocked (checked 2026-12-16): neither Mac has `mlx-lm` or `mlx-community/Qwen3.5-2B-4bit`. Needs the owner's OK for two downloads: `mlx-lm[train]` (PyPI, into the labs-redo venv on Mac 2) and the model (Hugging Face, about 1.7 GB). Then `mlx_lm.lora -c w11/intent_lora.yaml --train` in `~/afz-mirror/labs-redo` (100 steps, batch 4, rank 16, seed 7). Part 2 has no chart yet; its try box claims (loss falls fast over 20 to 30 steps, a few minutes) wait for this run.
 - Last, alone, on a quiet Mac 1: the 18 run times of w11d12. Then add w11d12 to `course.json` and go live.
 - Done when: each item is live or written here as not possible, with the reason. Estimate: 3 to 5 hours.
 
