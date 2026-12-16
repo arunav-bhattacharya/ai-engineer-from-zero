@@ -116,8 +116,8 @@ def test_offline_mode_makes_zero_external_calls(sink, monkeypatch):
     monkeypatch.setattr(main, "OFFLINE", True)
     monkeypatch.setattr(agent, "PROVIDER", "fake")
     monkeypatch.setattr(agent, "MODEL", "recorded")
-    bill = fakedata.connect().execute("SELECT * FROM bills WHERE bill_id = 'BILL-1001'").fetchone()
-    pay = {"bill_id": "BILL-1001", "amount_usd": 10.0, "pay_date": bill["due_date"]}
+    bill = fakedata.connect().execute("SELECT * FROM bills WHERE bill_id = 'BILL-1002'").fetchone()   # Metro Water
+    pay = {"bill_id": "BILL-1002", "amount_usd": 10.0, "pay_date": bill["due_date"]}
     monkeypatch.setattr(agent, "FAKE", agent.FakeProvider([("", [("t1", "billpay_request_payment", pay)]),
                                                          ("Please approve the payment in the app.", [])]))
     routes = {m: main.handle(m, "u-100") for m in ("When does AutoPay run?", f"Pay my water bill, {EMAIL}",
