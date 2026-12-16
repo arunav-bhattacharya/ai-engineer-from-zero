@@ -429,7 +429,7 @@
   }
  ],
  "iso": {
-  "intro": "A file goes from an upload to the search index. Step through the queue, two workers, a lost worker, a bad file, a near copy, and the same parts in the cloud.",
+  "intro": "You run the mail room of a help office. Step through one page about late fees: its ticket, two clerks, a clerk who goes home, a broken page, four copies and a new house.",
   "learn": [
    "Why the upload does not wait for the model",
    "How two workers share one queue",
@@ -440,7 +440,7 @@
   ],
   "steps": [
    {
-    "t": "The upload ends before the slow work starts",
+    "t": "The writer gets a ticket, and does not wait",
     "sec": 0,
     "b": "The file and its job are saved in one transaction. A worker embeds the file later.",
     "c": [
@@ -450,7 +450,7 @@
     ]
    },
    {
-    "t": "Each worker takes a different job",
+    "t": "Both clerks take the same ticket",
     "sec": 1,
     "b": "<code>SKIP LOCKED</code> sends the second worker to the next row. A lease hides the job for 30 seconds.",
     "c": [
@@ -460,7 +460,7 @@
     ]
    },
    {
-    "t": "A lost worker brings the job back",
+    "t": "Ines goes home, and the shelf has each card two times",
     "sec": 2,
     "b": "The second run writes the same IDs, so three chunks stay three chunks.",
     "c": [
@@ -470,7 +470,7 @@
     ]
    },
    {
-    "t": "A bad file leaves the queue after three tries",
+    "t": "After three tries, the bad page leaves the rail",
     "sec": 3,
     "b": "It goes to the dead-letter queue with its error. The other files go in.",
     "c": [
@@ -480,7 +480,7 @@
     ]
    },
    {
-    "t": "A near copy gets a link and no vector",
+    "t": "Three copies push a useful card off the list",
     "sec": 4,
     "b": "MinHash finds the copy. A check of the facts keeps a $25 page and a $30 page apart.",
     "c": [
@@ -490,7 +490,7 @@
     ]
    },
    {
-    "t": "The same rules hold in S3, SQS and Kafka",
+    "t": "The names change in the cloud, and the rules stay",
     "sec": 5,
     "b": "The services change, and the rules stay: a lease, a limit, a fixed ID and a version.",
     "c": [

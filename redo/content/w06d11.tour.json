@@ -1,17 +1,23 @@
 {
  "lesson": "w06d11",
- "note": "Guided tour of the lesson. One beat is one narration line. 'say' is what the voice reads when it differs from the caption. The stage scene and the audio come with the media batch.",
+ "note": "One story for the full page. One beat is one caption and the diagram state while it is spoken (scenes/w06d11.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
    "beats": [
     {
-     "text": "A user uploads a help page. Your service saves the file and one job, and it answers at once."
+     "text": "You run the mail room of a help office. A writer brings a page about late fees."
     },
     {
-     "text": "The job holds a name and a version. The file stays in its place."
+     "text": "A customer waits for it at the shelf. But Ines must cut it into cards, and a slow model turns each card into numbers."
     },
     {
-     "text": "Later, a worker takes the job, cuts the page into chunks, and asks the model for vectors."
+     "text": "So the writer stands at the door until the last card is ready."
+    },
+    {
+     "text": "Now you keep the page, hang a ticket on the rail, and let the writer go."
+    },
+    {
+     "text": "In your code, the page and its ticket go into one transaction. The rail fills, and Omar comes to help."
     }
    ],
    "rule": [
@@ -23,17 +29,23 @@
   {
    "beats": [
     {
-     "text": "Two workers ask for a job at the same moment."
+     "text": "Ines and Omar look at the rail at the same moment, and both take ticket 1.",
+     "say": "Ines and Omar look at the rail at the same moment, and both take ticket one."
     },
     {
-     "text": "The first one locks a row. The second one skips that row and takes the next."
+     "text": "You expect 200 runs for 200 tickets. In our test, 169 tickets ran more than one time.",
+     "say": "You expect two hundred runs for two hundred tickets. In our test, one hundred and sixty-nine tickets ran more than one time."
     },
     {
-     "text": "In our test with four workers, two hundred jobs made two hundred runs."
+     "text": "So a clerk now locks a ticket first. The other clerk skips it."
     },
     {
-     "text": "A lease hides each job for 30 seconds.",
-     "say": "A lease hides each job for thirty seconds."
+     "text": "In your code, this is SKIP LOCKED. In the same test, each ticket ran one time.",
+     "say": "In your code, this is skip locked. In the same test, each ticket ran one time."
+    },
+    {
+     "text": "A ticket also has a clock. After 30 seconds, it is free again. But what if Ines goes home in the middle?",
+     "say": "A ticket also has a clock. After thirty seconds, it is free again. But what if Ines goes home in the middle?"
     }
    ],
    "rule": [
@@ -45,16 +57,20 @@
   {
    "beats": [
     {
-     "text": "A worker saves three chunks and stops. The job is still in the queue."
+     "text": "Ines puts three cards on the shelf, and goes home sick. The ticket still hangs on the rail."
     },
     {
-     "text": "After the lease, another worker does the same work again."
+     "text": "After 30 seconds, Omar does the same work again. Now the shelf has six cards.",
+     "say": "After thirty seconds, Omar does the same work again. Now the shelf has six cards."
     },
     {
-     "text": "With a plain insert, the search shows the same chunk two times."
+     "text": "The customer asks for the late fee, and gets the same card two times. No alarm rings."
     },
     {
-     "text": "With a fixed ID and an upsert, three chunks stay three chunks."
+     "text": "So each card gets a fixed place. Omar's card now replaces the card of Ines."
+    },
+    {
+     "text": "In your code, this is an upsert: three cards stay three cards. The next morning, a page comes that nobody can read."
     }
    ],
    "rule": [
@@ -66,13 +82,19 @@
   {
    "beats": [
     {
-     "text": "One file has broken text. The first try fails, and so do the second and the third."
+     "text": "The page is from a café, and one letter in it is broken. Omar hangs the ticket back."
     },
     {
-     "text": "Between the tries, the other files go in."
+     "text": "You hope that the next try helps. But a broken page stays broken."
     },
     {
-     "text": "After three tries, the job goes to the dead-letter queue, with its error."
+     "text": "So Omar waits longer after each try. In that time, another page goes in."
+    },
+    {
+     "text": "After three tries, the ticket comes to your desk, with its error. In your code, this desk is the dead-letter queue."
+    },
+    {
+     "text": "You repair the cause, and the café page goes in too. Now the shelf fills with copies."
     }
    ],
    "rule": [
@@ -84,14 +106,21 @@
   {
    "beats": [
     {
-     "text": "The same page exists for three brands. Three copies fill the top three results."
+     "text": "Four brands send almost the same page. The customer asks one question, and gets three copies of one card."
     },
     {
-     "text": "MinHash finds the copies with no model call. A copy gets a link and no vector."
+     "text": "A useful card does not get in."
     },
     {
-     "text": "A page with a $25 fee looks almost the same as the $30 page. The check of the facts keeps both.",
-     "say": "A page with a twenty-five dollar fee looks almost the same as the thirty dollar page. The check of the facts keeps both."
+     "text": "So a near copy now gets only a link to the first card. In your code, MinHash finds it with no model call."
+    },
+    {
+     "text": "But one brand has a fee of $25, not $30. MinHash calls this card a copy too.",
+     "say": "But one brand has a fee of twenty-five dollars, not thirty. MinHash calls this card a copy too."
+    },
+    {
+     "text": "So Omar also checks the numbers and the word \"not\". Both fees stay, and the office moves to a larger house.",
+     "say": "So Omar also checks the numbers and the word not. Both fees stay, and the office moves to a larger house."
     }
    ],
    "rule": [
@@ -103,14 +132,20 @@
   {
    "beats": [
     {
-     "text": "In the cloud, the bucket is S3, the queue is SQS, and the worker is Lambda.",
-     "say": "In the cloud, the bucket is S three, the queue is S Q S, and the worker is Lambda."
+     "text": "In the cloud, the front door is S3, the rail is SQS, and each clerk is Lambda.",
+     "say": "In the cloud, the front door is S three, the rail is S Q S, and each clerk is Lambda."
     },
     {
-     "text": "A Kafka partition has one position for each group. It cannot leave one bad record open."
+     "text": "Kafka has a row of pages and one bookmark. The bookmark cannot jump over a bad page."
     },
     {
-     "text": "So your code moves the bad record to another topic, and then it goes on."
+     "text": "So your code copies the bad page to a second row, and the bookmark moves on."
+    },
+    {
+     "text": "The customer comes back for the late fee. Each card is there one time."
+    },
+    {
+     "text": "In your own code, stop a worker in the middle of a job. What is on the shelf after the second run?"
     }
    ],
    "rule": [
