@@ -65,10 +65,9 @@ def get_payment_status(conn, user_id, payment_id):
 
 
 def schedule_payment(conn, user_id, bill_id, amount_usd, pay_date):
+    conn.execute("BEGIN IMMEDIATE")          # one writer at a time: two calls cannot both see the same amount left
     bill = _bill(conn, user_id, bill_id)
     cents = round(amount_usd * 100)          # store integer cents, never floats
-    if not 0 < cents <= min(bill["amount_due_cents"], MAX_PAYMENT_CENTS):
-        raise ValueError(f"amount_usd must be above 0 and at most {bill['amount_due_cents'] / 100:.2f}.")
     try:
         when = date.fromisoformat(pay_date)
     except ValueError:
@@ -77,12 +76,22 @@ def schedule_payment(conn, user_id, bill_id, amount_usd, pay_date):
         raise ValueError(f"pay_date {pay_date} is in the past. Today is {date.today()}.")
     # Our code builds the idempotency key from the request, so a repeated call finds the first payment.
     key = hashlib.sha256(f"{user_id}|{bill_id}|{cents}|{when}".encode()).hexdigest()
+    old = conn.execute("SELECT payment_id, status FROM payments WHERE idem_key = ?", (key,)).fetchone()
+    if old:
+        return {"payment_id": old["payment_id"], "status": old["status"], "repeat": True}
+    # The key stops the same request. This sum stops a second payment of the same bill on another date.
+    paid = conn.execute("SELECT COALESCE(SUM(amount_cents), 0) FROM payments WHERE bill_id = ? "
+                        "AND status IN ('SCHEDULED', 'POSTED')", (bill_id,)).fetchone()[0]
+    left = 0 if bill["status"] == "PAID" else bill["amount_due_cents"] - paid
+    if left <= 0:
+        raise ValueError(f"{bill_id} has nothing left to pay. Tell the user. Do not schedule a payment.")
+    top = min(left, MAX_PAYMENT_CENTS)
+    if not 0 < cents <= top:
+        raise ValueError(f"amount_usd must be above 0 and at most {top / 100:.2f}.")
     new_id = "PAY-" + uuid.uuid4().hex[:6].upper()
-    conn.execute("INSERT INTO payments VALUES (?, ?, ?, ?, 'SCHEDULED', ?) ON CONFLICT (idem_key) DO NOTHING",
-                 (new_id, bill_id, cents, str(when), key))
+    conn.execute("INSERT INTO payments VALUES (?, ?, ?, ?, 'SCHEDULED', ?)", (new_id, bill_id, cents, str(when), key))
     conn.commit()
-    r = conn.execute("SELECT payment_id, status FROM payments WHERE idem_key = ?", (key,)).fetchone()
-    return {"payment_id": r["payment_id"], "status": r["status"], "repeat": r["payment_id"] != new_id}
+    return {"payment_id": new_id, "status": "SCHEDULED", "repeat": False}
 
 
 FUNCTIONS = {"billpay_find_bills": find_bills, "billpay_get_payment_status": get_payment_status,
