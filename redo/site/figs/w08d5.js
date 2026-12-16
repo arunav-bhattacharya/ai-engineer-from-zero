@@ -41,5 +41,37 @@
     return { svg: O.svg(s.W, phone ? y : 2 * (H + 46) + gap + 24, 'Five patterns from the same model calls. Prompt chaining: three calls in a row. Routing: one call labels the input, and only one of three calls runs. Parallelization: your code starts three calls at the same time and combines them. Orchestrator-workers: a lead call decides the parts, some calls do them, and the lead merges. Evaluator-optimizer: one call writes a draft, another grades it, and the loop repeats.', kids), legend: null };
   }
 
-  window.LESSON_FIGS = { five: five };
+  /* replan · flow. Claim: a bad plan goes back to the planner before any tool runs. Reason: one plan moves through stages and can go
+     back (question 5). The stages come from part 5: the planner call, check_plan() in code, the run of the steps, three plans at most.
+     The accent is check_plan(). */
+  function replan(phone) {
+    var s = K.size(phone), C = s.C, kids = [], bh = 56;
+    var boxes = [['planner', 'writes the plan', 'sky'], ['check_plan()', 'plain code', 'accent'], ['run the steps', 'tools act', 'mint']];
+    if (!phone) {
+      var bw = 160, d = 220, y = 58, xs = [C - d, C, C + d];
+      boxes.forEach(function (b, i) {
+        kids.push(K.cell(xs[i], y, bw, bh, b[2], b[0], { s: b[1], r: 7 }));
+        if (i) kids.push(O.link([[xs[i - 1] + bw / 2 + 5, y], [xs[i] - bw / 2 - 8, y]], 'call', false));
+      });
+      kids.push(K.mid((xs[0] + xs[1]) / 2, y - bh / 2 - 8, 'plan'), K.mid((xs[1] + xs[2]) / 2, y - bh / 2 - 8, 'checked plan'));
+      var yb = y + bh / 2 + 34;
+      kids.push(O.link([[xs[1], y + bh / 2 + 6], [xs[1], yb], [xs[0], yb], [xs[0], y + bh / 2 + 8]], 'call', false));
+      kids.push(K.mid((xs[0] + xs[1]) / 2, yb - 9, 'bad plan: nothing runs', { strong: true }));
+      kids.push(K.mid(xs[2], y + bh / 2 + 22, 'error: new plan'), K.mid(xs[2], y + bh / 2 + 42, 'at most 3 plans'));
+      return { svg: O.svg(s.W, yb + 16, aria, kids), legend: null };
+    }
+    var w = 200, g = 40, x = C - 20, ys = [12 + bh / 2, 12 + bh * 1.5 + g, 12 + bh * 2.5 + 2 * g];
+    boxes.forEach(function (b, i) {
+      kids.push(K.cell(x, ys[i], w, bh, b[2], b[0], { s: b[1], r: 7 }));
+      if (i) kids.push(O.link([[x, ys[i - 1] + bh / 2 + 5], [x, ys[i] - bh / 2 - 8]], 'call', false));
+    });
+    var xr = x + w / 2 + 28;
+    kids.push(O.link([[x + w / 2 + 5, ys[1]], [xr, ys[1]], [xr, ys[0]], [x + w / 2 + 8, ys[0]]], 'call', false));
+    var yn = ys[2] + bh / 2;
+    kids.push(K.mid(C, yn + 22, 'bad plan: nothing runs', { strong: true }), K.mid(C, yn + 44, 'error: new plan'), K.mid(C, yn + 66, 'at most 3 plans'), O.el('rect', { x: 2 * C - xr, y: ys[0], width: 2, height: 2, fill: 'none' }));
+    return { svg: O.svg(s.W, yn + 78, aria, kids), legend: null };
+  }
+  var aria = 'A plan in three stages. The planner writes the whole plan. check_plan() in plain code checks it. Only a checked plan reaches the run of the steps, where the tools act. A bad plan goes back to the planner, and nothing runs. If a step fails, the error goes back for a new plan, and after three plans a person takes the task.';
+
+  window.LESSON_FIGS = { five: five, replan: replan };
 })();
