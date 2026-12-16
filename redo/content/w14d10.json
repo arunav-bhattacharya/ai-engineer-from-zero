@@ -7,9 +7,9 @@
   "q": "You rewrite the helper in Kotlin, and both versions play the same recorded replies. Which result shows that they do the same thing?",
   "options": [
    "The same source ids, decisions, database rows and check scores",
-   "The same answer text, word for word",
-   "The same number of lines of code",
-   "The same response time"
+   "The same answer text, word for word, on every task in the suite",
+   "The same number of lines of code in the two versions",
+   "The same response time for each task, within a few milliseconds"
   ],
   "answer": 0,
   "why": "Two correct versions can phrase an answer in different words. What must match is what the helper did: its sources, its decision, its database writes and its check scores."
@@ -234,9 +234,9 @@
    "q": "The Kotlin answer to a blocked message uses other words than the Python answer. Does the parity check fail?",
    "options": [
     "No: wording may differ, but the decision and the rows must match",
-    "Yes: every answer must match word for word",
-    "Only on the policy path",
-    "Only when the drill also differs"
+    "Yes: the check compares each answer with the Python answer, word for word",
+    "Only on the policy path, where each answer must cite a source",
+    "Only when the drill results of the two paths also differ"
    ],
    "answer": 0,
    "why": "The check compares what the helper did. Both paths deny the message and write nothing, so the task is the same."
@@ -245,9 +245,9 @@
    "q": "Why does the Kotlin path read `evals/helper_tasks.jsonl` in place, and not a copy of its own?",
    "options": [
     "A copy drifts, and then the two paths test different things",
-    "Kotlin cannot read a copied file",
-    "A copy is slower to read",
-    "Gradle deletes copied files"
+    "Kotlin cannot read a file outside the folder of its own project",
+    "A copy is slower to read, so the parity run takes much longer",
+    "Gradle deletes copied files at each clean build of the project"
    ],
    "answer": 0,
    "why": "One fix in one copy is enough to make the paths test different tasks. One file for both paths keeps the inputs the same."
@@ -256,9 +256,9 @@
    "q": "Nobody answers an approval for 15 minutes. What does the payment workflow do?",
    "options": [
     "It marks the request expired and pays nothing",
-    "It approves, because nobody said no",
-    "It asks again forever",
-    "It pays half of the amount"
+    "It approves the payment, because nobody said no in time",
+    "It asks the account holder again and again, with no end",
+    "It pays half of the amount and waits for the rest"
    ],
    "answer": 0,
    "why": "Silence never approves. The workflow calls the expire step, and the request can no longer be paid."
@@ -267,9 +267,9 @@
    "q": "You copy the gate 1 threshold of 0.5 from the Python path into the Kotlin path. What does the parity check show?",
    "options": [
     "Five policy tasks differ: Kotlin refuses where Python cites a source",
-    "Nothing, because thresholds do not change results",
-    "Only the drills differ",
-    "Every account task differs"
+    "Nothing, because the same threshold gives the same result in both paths",
+    "Only the drills differ, because the drills do not use gate 1",
+    "Every account task differs, and the policy tasks all still match"
    ],
    "answer": 0,
    "why": "The 0.5 was tuned for another embedder. The hasher gives lower scores, so gate 1 refuses, and the sources, decisions and checks no longer match."

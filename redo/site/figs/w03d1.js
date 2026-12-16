@@ -11,7 +11,7 @@
   function bar(x, y, w, h, m) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: O.mat(m, 1), stroke: O.INK, 'stroke-width': O.SW }); }
   function accentBar(x, y, w, h) { return O.el('rect', { x: x, y: y, width: w, height: h, rx: 4, fill: 'var(--accent)', stroke: O.INK, 'stroke-width': O.SW }); }
 
-  /* onecall: your code and the model, with the request over the reply. The accent is step 2, the reply. */
+  /* onecall · system. Claim: one call is one request and one reply. Reason: question 6, your code and the model are two different things with a place, and the request and the reply are numbered steps. Your code and the model, with the request over the reply. The accent is step 2, the reply. */
   function onecall(phone) {
     var W = phone ? 340 : 700, C = W / 2, d = phone ? 100 : 170, y = phone ? 44 : 64, bw = phone ? 46 : 60, bh = phone ? 38 : 46, kids = [];
     kids.push(O.fBox(C - d, y, bw, bh, 'sky', O.glyphs.code), O.tag(C - d, y + 52, 'your code'));
@@ -28,7 +28,7 @@
       legend: phone ? [{ n: 1, text: 'request: model, messages' }, { n: 2, text: 'reply: text, stop reason, tokens', on: true }] : null };
   }
 
-  /* paths: chat() at the top, three providers under it. Ollama and OpenAI share one format. The accent is the default path. */
+  /* paths · system. Claim: one function calls three providers in two formats. Reason: question 6, one function sits over three providers, and its links show the two formats. chat() at the top, three providers under it. Ollama and OpenAI share one format. The accent is the default path. */
   function paths(phone) {
     var W = phone ? 340 : 700, C = W / 2, d = phone ? 110 : 200, yt = 60, yb = 158, bw = 60, bh = 46, kids = [];
     kids.push(O.tag(C, 16, 'chat() in llm.py'), O.fBox(C, yt, bw, bh, 'sky', O.glyphs.code));
@@ -46,7 +46,7 @@
       legend: [{ n: 1, text: 'the default path: the local model, no key', on: true }] };
   }
 
-  /* cap: one cap of 60 tokens, two runs. With thinking on, the thinking fills the cap. The accent is that bar. */
+  /* cap · chart. Claim: the thinking used all 60 tokens, so no answer came. Reason: question 1, the reader compares the parts of one cap in two runs. One cap of 60 tokens, two runs. With thinking on, the thinking fills the cap. The accent is that bar. */
   function cap(phone) {
     var W = phone ? 340 : 700, C = W / 2, BW = phone ? 300 : 420, x0 = Math.round(C - BW / 2), x1 = x0 + BW, kids = [];
     var wa = Math.round(36 / 60 * BW);
@@ -64,7 +64,7 @@
     return { svg: O.svg(W, H, 'Two bars for one cap of 60 tokens. With thinking on, the thinking used all 60 tokens, and no answer came. With thinking off, the answer used 36 tokens, and 24 tokens were not used.', kids), legend: null };
   }
 
-  /* sdkstop: your code -> the SDK -> the Claude API. The call stops in the SDK, so the second link is dotted. The accent is step 1. */
+  /* sdkstop · system. Claim: the SDK stops the call before a request leaves. Reason: question 6, your code, the SDK and the API are different kinds of things with a place, and numbered steps on the links. Your code -> the SDK -> the Claude API. The call stops in the SDK, so the second link is dotted. The accent is step 1. */
   function sdkstop(phone) {
     var W = phone ? 340 : 700, C = W / 2, d = phone ? 112 : 210, y = phone ? 46 : 64, bw = phone ? 46 : 60, bh = phone ? 38 : 46, kids = [];
     kids.push(O.fBox(C - d, y, bw, bh, 'sky', O.glyphs.code), O.tag(C - d, y + 50, 'your code'));
