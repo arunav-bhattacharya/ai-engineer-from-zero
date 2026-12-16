@@ -1,15 +1,23 @@
-# w08/force_tool.py: force a tool call on two Claude models and see which one refuses. Costs well under a cent.
+# w08/force_tool.py: does the model obey tool_choice?
+#   uv run python w08/force_tool.py                       # the local model: no key, no cost
+#   LLM_PROVIDER=claude uv run python w08/force_tool.py   # the paid API, two models: your choice
 import anthropic
+
+import llm
 from bills import DESCRIPTION, NAME, PARAMETERS, QUESTION
 
-client = anthropic.Anthropic()
 TOOLS = [{"name": NAME, "description": DESCRIPTION, "input_schema": PARAMETERS}]
-CHOICE = {"type": "any"}   # "must call some tool". Change it to {"type": "auto"} and run again.
+TESTS = [("any", "Hello, how are you?"),   # any: the model must call a tool, also here
+         ("none", QUESTION)]               # none: the model must not call a tool, also here
+models = ["claude-haiku-5-5", "claude-sonnet-5-5"] if llm.PROVIDER == "claude" else [llm.claude_model()]
 
-for model in ("claude-haiku-5-5", "claude-sonnet-5-5"):
-    try:
-        resp = client.messages.create(model=model, max_tokens=300, tools=TOOLS, tool_choice=CHOICE,
-                                      messages=[{"role": "user", "content": QUESTION}])
-        print(f"{model}: stop_reason={resp.stop_reason}")
-    except anthropic.BadRequestError as e:
-        print(f"{model}: HTTP {e.status_code}: {e.body['error']['message'][:90]}")
+for model in models:
+    for choice, question in TESTS:
+        try:
+            resp = llm.claude_client().messages.create(
+                model=model, max_tokens=300, tools=TOOLS, tool_choice={"type": choice},
+                messages=[{"role": "user", "content": question}], **llm.claude_extras())
+            called = any(b.type == "tool_use" for b in resp.content)
+            print(f"{model}  tool_choice={choice:4}  {'a tool call' if called else 'no tool call'}")
+        except anthropic.BadRequestError as e:
+            print(f"{model}  tool_choice={choice:4}  HTTP {e.status_code}")

@@ -2,7 +2,7 @@
  "id": "w08d1",
  "title": "Tool calling",
  "minutes": 40,
- "goal": "By the end, you can explain who runs a tool, and you can make one full tool round trip on Claude, OpenAI and Ollama.",
+ "goal": "You can explain who runs a tool. You can make one full round trip in the formats of Claude, OpenAI and Ollama, on your own computer.",
  "guess": {
   "q": "You give Claude a tool called `get_bill`, and a user asks about a bill. What runs the `get_bill` function?",
   "options": [
@@ -17,11 +17,11 @@
  "terms": [
   {
    "term": "Tool",
-   "plain": "A function that your app describes to the model, so that the model can ask for it to run."
+   "plain": "A function that your app describes to the model, so that the model can ask for it."
   },
   {
    "term": "Tool call",
-   "plain": "The structured request of the model to run one tool with certain arguments."
+   "plain": "The request of the model: the name of one tool and its arguments."
   },
   {
    "term": "Input schema",
@@ -29,25 +29,25 @@
   },
   {
    "term": "Tool result",
-   "plain": "The output that your code sends back to the model after it runs a tool."
+   "plain": "The text that your code sends back after it runs the tool."
   },
   {
    "term": "tool_choice",
-   "plain": "A request setting that says if the model may, must or must not call tools."
+   "plain": "A setting of the request: the model may, must or must not call a tool."
   },
   {
    "term": "Strict mode",
-   "plain": "A tool setting that makes the arguments of the model always match the shape of the schema."
+   "plain": "A setting of a tool: the arguments always match the schema."
   },
   {
    "term": "Content block",
-   "plain": "One piece of the content list of a Claude reply, such as a text block or a `tool_use` request."
+   "plain": "One piece of a reply in the Claude format, such as a text or a tool call."
   }
  ],
  "sections": [
   {
    "h": "A model that cannot look up a bill",
-   "body": "Picture a Wednesday morning. A user types into your bill helper: \"How much is bill BILL-1001?\" The model has never seen your bill data. So it can only guess, or say that it does not know.\n\nPerhaps you think of a shortcut. Tell the model to write a line such as `LOOKUP BILL-1001`, and pull that line out with a regex. It works on the first try. Then the model adds a word, changes the format or puts the line inside a sentence, and the regex finds nothing.\n\nYou met the real fix in w01d5: a tool. In this lesson, we make that fix work for real. We send one tool to three providers, read every message on the wire, and learn the rules that cause most errors.\n\nA tool is a function that your app offers to the model. You describe each tool in three parts:\n\n- A name, such as `get_bill`.\n- A description of what it does and when to use it.\n- An input schema: a JSON Schema that lists the arguments and their types. You met JSON Schema in w03d4.\n\nFor `get_bill`, the description says: \"Look up one bill by its ID. Returns the payee, amount due, due date and status.\" The schema says that the tool takes one argument, `bill_id`. It must be a string, such as `\"BILL-1001\"`.\n\nThe model never runs anything itself. [Anthropic's tool docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) say it plainly: \"The model never runs anything on its own.\" The model writes a structured request, and your code decides what happens next. The same page adds: \"Claude never receives your implementation; it only receives the schema you provided and the result you returned.\"\n\nSo think of the model as a planner that writes typed requests. Your service is the executor. Every control that you care about lives in the executor, and you already know how to build it:\n\n- Check who the user is, and what the user may touch.\n- Check the arguments and the limits.\n- Ask a person to approve risky actions.\n- Make writes safe to repeat.\n- Log what ran, and why.\n\nThe same docs offer a test. If you parse model text with a regex to pull out a decision, that decision belongs in a tool call. Tools have a price too. Every tool call costs at least one extra round trip to the model.\n\nA tool call is a request, and nothing more. Next, we follow one request all the way there and back.",
+   "body": "Give the model a tool when the answer is in your data. Without one, it can only guess or say that it does not know.\n\nA customer asks: \"How much is bill BILL-1001?\" The bill is in your database. The model did not see it.\n\nA tool is a function that your app offers to the model. You describe it in three parts:\n\n- A name: `get_bill`.\n- A description: what it does, and when to use it.\n- An input schema: the arguments and their types. Here it is one string, `bill_id`.\n\nThe figure shows what the model gets, and what it does not get. It does not see your code or your data.\n\nWho runs the function? Your code does. The model writes a request: \"run `get_bill` with BILL-1001\". [The Claude docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) say it in one line: \"The model never runs anything on its own.\"\n\nSo the model plans, and your code decides. Each control is in your code:\n\n- Can this user see this bill?\n- Are the arguments correct?\n- Must a person approve the action first?\n- Is there a log of each call?\n\nDo you search in the text of the model with a regex to find a decision? The same page says that such a decision must be a tool call.\n\nNext action: run the box below. You play the model, and no model runs.",
    "refs": [
     {
      "title": "How tool use works (Claude docs)",
@@ -61,26 +61,31 @@
     }
    ],
    "try": {
-    "title": "Play the model and call one tool by hand",
+    "title": "Play the model",
     "minutes": 3,
     "steps": [
-     "Save the file below as `w08/call_by_hand.py`, next to `w08/bills.py` from the code section. Run it. It calls no model.",
-     "Read the two JSON blocks: what the model sees, and what your code sends back.",
+     "Make `w08/bills.py` from the Code section, and `w08/call_by_hand.py` with the code of the box. Run it.",
      "Change the ID to `BILL-9999`, and run it again.",
-     "Change the name to `pay_bill`, and run it once more."
+     "Change the name to `pay_bill`, and run it again."
     ],
-    "expect": "First the tool definition, then a `tool_result`. Its content holds BILL-1001, City Power, 84.2 and the due date. With BILL-9999, the content becomes `No bill 'BILL-9999'. Bill IDs look like BILL-1001.` With `pay_bill`, you get a `KeyError`. Your code offers only `get_bill`, so nothing else can run.",
+    "expect": "First the description of the tool, then a `tool_result` with City Power and 84.2. With BILL-9999, the content is `No bill 'BILL-9999'. Bill IDs look like BILL-1001.` With `pay_bill`, it is `ERROR: the tool did not run. No tool 'pay_bill'. The tools are: get_bill.` A model cannot run a function that you do not offer.",
     "code": {
-     "lang": "python",
      "title": "w08/call_by_hand.py",
-     "src": "# w08/call_by_hand.py: play the model yourself. A tool call is only data, and your code runs it. No model.\nimport json\n\nfrom bills import DESCRIPTION, NAME, PARAMETERS, get_bill\n\nprint(\"The model sees only this:\")\nprint(json.dumps({\"name\": NAME, \"description\": DESCRIPTION, \"input_schema\": PARAMETERS}, indent=1))\n\n# This is what a model sends back. Edit the name or the ID, then run the file again.\ncall = {\"type\": \"tool_use\", \"id\": \"toolu_by_hand\", \"name\": \"get_bill\", \"input\": {\"bill_id\": \"BILL-1001\"}}\n\nTOOLS = {\"get_bill\": get_bill}   # your code decides which names can run\nresult = TOOLS[call[\"name\"]](**call[\"input\"])\nprint(\"\\nYour code ran it. This goes back to the model:\")\nprint(json.dumps({\"type\": \"tool_result\", \"tool_use_id\": call[\"id\"], \"content\": result}, indent=1))\n",
+     "lang": "python",
+     "src": "# w08/call_by_hand.py: you play the model. A tool call is only data, and your code runs it. No model.\nimport json\n\nfrom bills import DESCRIPTION, NAME, PARAMETERS, run_tool\n\nprint(\"The model sees only this:\")\nprint(json.dumps({\"name\": NAME, \"description\": DESCRIPTION, \"input_schema\": PARAMETERS}, indent=1))\n\n# A model sends back something like this. Change the name or the ID, then run the file again.\ncall = {\"type\": \"tool_use\", \"id\": \"toolu_by_hand\", \"name\": \"get_bill\", \"input\": {\"bill_id\": \"BILL-1001\"}}\n\ntext, is_error = run_tool(call[\"name\"], call[\"input\"])\nprint(\"\\nYour code ran it. This goes back to the model:\")\nprint(json.dumps({\"type\": \"tool_result\", \"tool_use_id\": call[\"id\"], \"content\": text, \"is_error\": is_error}, indent=1))\n",
      "run": "uv run python w08/call_by_hand.py"
     }
+   },
+   "fig": {
+    "id": "sees",
+    "title": "The model sees a description, not your code",
+    "lead": "What goes to the model, and what stays in your app.",
+    "caption": "The text is from `w08/bills.py`. The description is shorter here."
    }
   },
   {
    "h": "One round trip, step by step",
-   "body": "Now the user asks again. This time, your app sends the tool with the question. What goes over the wire, and in which order?\n\nA tool call is the structured request of the model: run this tool with these arguments. Here is one full round trip on Claude, the way that `tool_claude.py` does it:\n\n1. You send the question of the user and a `tools` list. Each tool carries its three parts.\n2. The model replies with `stop_reason: \"tool_use\"`. It stopped to wait for a tool.\n3. Your code runs each call that the model asked for.\n4. You append the assistant turn exactly as it came back. Then you add one user message with a `tool_result` block for each call.\n5. You call the model again. It reads the results. Then it answers with `stop_reason: \"end_turn\"`, or it asks for more tools.\n\nTwo of those steps need a closer look. In step 2, the `content` of a Claude reply is a list of blocks: small pieces such as text or a tool request. Here it holds one or more `tool_use` blocks, such as `{\"type\": \"tool_use\", \"id\": \"toolu_01\", \"name\": \"get_bill\", \"input\": {\"bill_id\": \"BILL-1001\"}}`. In step 4, each `tool_result` carries the matching `tool_use_id`, here `\"toolu_01\"`. Its `content` is the text that your function returned.\n\nWhy send the reply of the model back to it? Recall from w03d2 that the model keeps nothing between calls. So the second call must carry the whole conversation, and the model sees its request right next to the result. The matching ID tells the model which result answers which request, when there are several.\n\n[Claude's docs on handling tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) list the order rules that cause most 400 errors (bad request):\n\n- The `tool_result` blocks must come in the very next user message. Nothing may sit between them.\n- Inside that message, the results come first. Any text that you add goes after them.\n- If you break a rule, the error says \"tool_use ids were found without tool_result blocks immediately after\".\n\n**Send every result in the very next user message, results first.**\n\nWhen a tool fails, still send a result. Set `\"is_error\": true`, and write a message that the model can act on.\n\nTools also cost tokens that you do not see. On the 5.5 models, tool use adds a hidden system prompt of 286 tokens. That is text that the provider adds for you, on top of your tool definitions. All of it counts as input on your bill.\n\nOne question, one call, one result. Next, a user asks about two bills at once.",
+   "body": "Follow one question from start to end. It needs two requests to the model, and your code runs between them.\n\nThe figure shows the four messages:\n\n1. Your app sends the question and the list of tools.\n2. The model stops with `stop_reason: \"tool_use\"`. Its reply has a block with an `id`, the name and the input.\n3. Your code runs the tool. Then it sends the result back, with the same id.\n4. The model reads the result and answers. The reason is now `end_turn`.\n\nWhy do you send the reply of the model back to it? The model keeps nothing between two calls. So the second request has the full conversation: the question, the request of the model and the result.\n\nWhy does the result need an id? One reply can have more than one call. The id says which result belongs to which call.\n\n[The Claude docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) have two rules for the order. If you break one, the API returns a 400 error:\n\n- The results come in the next user message, with nothing between.\n- In that message, the results come first. Your own text comes after them.\n\nA tool also costs tokens, because its description goes with each request. On the test Mac, the question alone was 27 tokens. With one tool, it was 354. [The Claude API](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) also adds 286 hidden tokens on the 5.5 models.\n\nNext action: run the box below, and find the two stop reasons.",
    "refs": [
     {
      "title": "Handle tool calls (Claude docs)",
@@ -94,20 +99,25 @@
     }
    ],
    "try": {
-    "title": "Watch one round trip, free first",
+    "title": "See one round trip",
     "minutes": 4,
     "steps": [
-     "Start the Ollama app. Then run `uv run python w08/tool_ollama.py`.",
-     "Find the line where the model asks for the tool. Then find the answer that came after your code replied.",
-     "If you have a Claude key, run `uv run python w08/tool_claude.py`. It makes two small Haiku calls, well under a cent at example prices.",
-     "Compare the two `stop_reason` lines that Claude prints."
+     "Start Ollama. Make `w08/tool_claude.py` from the Code section, and run `uv run python w08/tool_claude.py`.",
+     "Find the two `stop_reason` lines.",
+     "Optional, with your own key: put `LLM_PROVIDER=claude` in front of the command."
     ],
-    "expect": "Ollama prints `model asks: get_bill {'bill_id': 'BILL-1001'}`, then an answer with $84.20 and the due date. Claude prints `stop_reason: tool_use` with a `tool_use` block that holds the same input. Then it prints `stop_reason: end_turn` and the answer. The words change from run to run."
+    "expect": "`stop_reason: tool_use` with a `tool_use` block for BILL-1001. Then `stop_reason: end_turn` and an answer with $84.20 and December 28, 2026. The words change. Sometimes the last line says that the model asks for a tool again. Then run it again."
+   },
+   "fig": {
+    "id": "trip",
+    "title": "The model asks, and your code runs the tool",
+    "lead": "One question, two requests to the model.",
+    "caption": "The names are from the Claude format. Your code runs `get_bill` between message 2 and message 3."
    }
   },
   {
    "h": "Two bills in one question",
-   "body": "A user writes: \"What do I owe on BILL-1001 and BILL-1002?\" The two lookups do not depend on each other. So why wait for one answer before you ask for the other?\n\nClaude does not wait. One reply can ask for several tools at once. \"Claude 4 and later models make parallel tool calls by default,\" says [the parallel tool use page](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use). So you can get two `tool_use` blocks in one reply.\n\nThree rules keep parallel calls working:\n\n- Return every result in one user message. The model copies the patterns that it sees earlier in the conversation. So separate messages teach Claude to stop its parallel calls.\n- If you skip a call, still return a `tool_result` for it, with `is_error: true` and a reason, such as \"Not executed: the preceding call failed.\"\n- Run tools with side effects one at a time, in order. A side effect changes something, such as a scheduled payment. If the first write fails, you must know before the second one runs. Parallel calls are for reads that do not depend on each other.\n\nThe providers differ in the details:\n\n- To turn parallel calls off on Claude, put `disable_parallel_tool_use: true` inside `tool_choice`. The top level of the request is the wrong place for it.\n- [OpenAI's function calling guide](https://developers.openai.com/api/docs/guides/function-calling) says to \"assume there are several\" calls in every response. It offers `parallel_tool_calls: false` to allow zero calls or one.\n- Ollama supports parallel calls too.\n\nThe model chose to make two calls here. Next, we look at the setting that controls what it may choose.",
+   "body": "Send one result for each call, and send them all in one message.\n\nA customer asks about two bills. The two lookups do not need each other, so the model can ask for both in one reply. `qwen3.5:4b` did this in 48 of 50 runs. Claude also does it by default, as [the docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) say.\n\nWhat if a result does not come back? The figure shows our test. We sent the two calls back to the model with no result. The Claude API stops this with a 400 error. The local server accepts it. In 8 of 20 runs, the model then invented an amount, such as \"$254.50\".\n\nSo a lost result is dangerous, because the answer looks normal. Use these rules:\n\n- Return one result for each call, also when you did not run it.\n- If the tool fails, send the result with `\"is_error\": true` and say what to do next.\n- Run actions that change something one at a time. Parallel calls are for reads.\n\nThe text of the error is important. We gave the local model an error result for a wrong argument name, 20 times for each case:\n\n| Error text | System rule | Invented an amount |\n|---|---|---|\n| \"Wrong arguments\" | no | 6 of 20 |\n| \"The tool did not run. Call get_bill again with bill_id.\" | no | 4 of 20 |\n| the same text | \"If you have no result, say so.\" | 0 of 20 |\n\n**Say what happened, say what to do next, and forbid an answer with no result.**\n\n`run_tool()` and `SYSTEM` in `w08/bills.py` do this.\n\nNext action: run the box below, and compare the two answers.",
    "refs": [
     {
      "title": "Parallel tool use (Claude docs)",
@@ -121,19 +131,31 @@
     }
    ],
    "try": {
-    "title": "Ask about two bills in one question",
-    "minutes": 3,
+    "title": "Lose a result",
+    "minutes": 4,
     "steps": [
-     "Run `uv run python w08/tool_ollama.py \"What do I owe on BILL-1001 and BILL-1002?\"`. Count the `model asks` lines.",
-     "If you have a Claude key, ask the same question through `w08/tool_claude.py`. Count the `tool_use` blocks in its first reply.",
-     "In `tool_claude.py`, find the loop that puts both results into one user message."
+     "Make the file `w08/lost_result.py` with the code of the box, and run it.",
+     "Compare the amounts under `each result` and `no result`.",
+     "Run it four more times, and count the invented amounts."
     ],
-    "expect": "Claude usually prints two `block: tool_use` lines under one `stop_reason: tool_use`: two calls in one reply. The local model often makes both calls too. But a 4B model sometimes makes only one call, or answers about one bill."
+    "expect": "Two calls in one reply. With each result, the amounts are $84.20 and $41.75. With no result, the model invents amounts in some runs. On the test Mac, one answer said $54.29 and $120.00, with a due date and a status.",
+    "code": {
+     "title": "w08/lost_result.py",
+     "lang": "python",
+     "src": "# w08/lost_result.py: send the results back, or forget them, and compare the two answers\n#   uv run python w08/lost_result.py   # the local model: no key, no cost\nimport llm\nfrom bills import DESCRIPTION, NAME, PARAMETERS, run_tool\n\nif llm.PROVIDER == \"claude\":\n    raise SystemExit(\"The Claude API returns a 400 error for a lost result. Run this file on the local model.\")\n\nTOOLS = [{\"name\": NAME, \"description\": DESCRIPTION, \"input_schema\": PARAMETERS}]\nquestion = {\"role\": \"user\", \"content\": \"What do I owe on BILL-1001 and BILL-1002?\"}\n\n\ndef ask(messages):\n    return llm.claude_client().messages.create(model=llm.claude_model(), max_tokens=600, tools=TOOLS,\n                                               messages=messages, **llm.claude_extras())\n\n\nfirst = ask([question])\ncalls = [b for b in first.content if b.type == \"tool_use\"]\nprint(\"calls in one reply:\", [(b.name, b.input) for b in calls])\nturn = {\"role\": \"assistant\", \"content\": first.content}\nresults = [{\"type\": \"tool_result\", \"tool_use_id\": b.id, \"content\": run_tool(b.name, b.input)[0]} for b in calls]\n\nfor label, content in [(\"each result\", results), (\"no result\", \"And?\")]:\n    reply = ask([question, turn, {\"role\": \"user\", \"content\": content}])\n    print(f\"\\n--- {label} ---\")\n    print(\"\".join(b.text for b in reply.content if b.type == \"text\"))\n",
+     "run": "uv run python w08/lost_result.py"
+    }
+   },
+   "fig": {
+    "id": "lost",
+    "title": "With no result, the model can invent a bill",
+    "lead": "Two bills in one question, with the results and without them.",
+    "caption": "`qwen3.5:4b` on the test Mac, 20 runs with no result and no system rule. The local server accepts the request. The Claude API returns a 400 error."
    }
   },
   {
    "h": "tool_choice and strict mode on the newest models",
-   "body": "Picture a teammate who copies a tool example from a popular tutorial. The code sets `tool_choice` to `any`, so the model must call a tool. It runs well for months. Then the team moves to Claude Sonnet 5.5, and every request fails with a 400.\n\n`tool_choice` tells the model if it may call tools. On Claude, the options are:\n\n- `auto`: the model decides. This is the default when you pass tools.\n- `any`: the model must call some tool.\n- `tool`: the model must call one named tool.\n- `none`: the model may not call tools.\n\nHere is the trap. [Claude's define tools page](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) names the models that \"return a 400 error\" for `any` and `tool`:\n\n- Claude Fable 5.2\n- Claude Mythos 5.2\n- Claude Opus 5.5\n- Claude Sonnet 5.5\n- Claude Fable 5.1\n- Claude Mythos 5.1\n\nCode from 2024 and 2025 tutorials often forces a call, so it breaks on every current flagship model. Haiku 5.5 and Opus 5 still accept a forced call. But then the model skips its thinking, the hidden reasoning that it writes before it answers. The same page suggests that you pair `any` with strict mode \"on models that support forced tool use\". The models in that list do not support it.\n\nSo use `auto`, and steer with the prompt. The docs suggest lines such as \"Always call a tool first before responding\". They also warn that with `auto`, \"the model can then answer without calling the tool\". So your code must handle a reply with no tool call.\n\nStrict mode (`\"strict\": true` on the tool) makes the arguments always match your schema. It uses grammar-constrained sampling. The model writes one token at a time, and at each step, strict mode removes every token that breaks the schema. So the model can only write arguments that fit. You get `2`, never `\"two\"`.\n\nStrict mode guarantees the shape, and it says nothing about the truth. A perfectly valid `{\"bill_id\": \"BILL-1002\"}` can still be the wrong bill.\n\n**Strict mode fixes the shape of the arguments. Your code still checks their meaning.**\n\nSo far, we spoke only to Claude. Next, the same round trip on OpenAI and on a local model.",
+   "body": "Check each argument in your code. The model can send a correct shape with a wrong meaning.\n\nWe asked `qwen3.5:4b`: \"How much is my water bill?\" There is no ID in this question. The figure shows 20 runs. In 9 runs, the model asked for the ID. In 11 runs, it guessed one, and only 3 guesses were the water bill. The larger `qwen3.5:9b` asked for the ID in 20 of 20 runs.\n\nTwo settings help, but they do not solve this:\n\n- Strict mode (`\"strict\": true`) makes the arguments match the schema. You get the key `bill_id` and a string. In strict mode, `BILL-1001` is still valid for the water bill.\n- `tool_choice` says if the model may call a tool.\n\n`tool_choice` has four values: `auto` (the model decides), `any` (it must call a tool), `tool` (it must call this one) and `none`. Use `auto`. [The Claude docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) say that six models return a 400 error for `any` and `tool`:\n\n- Claude Opus 5.5 and Claude Sonnet 5.5\n- Claude Fable 5.1 and 5.2\n- Claude Mythos 5.1 and 5.2\n\nClaude Haiku 5.5 accepts a forced call, but then it does not think first.\n\nThe local server is different again. It does not support `tool_choice`, and [its docs](https://docs.ollama.com/api/anthropic-compatibility) say so. It gives no error. With `none`, the local model called the tool.\n\nSo do not trust a setting before you test it on your model. With `auto`, the model can also answer with no call. Your code must accept both.\n\n**Strict mode checks the shape. Your code checks the meaning.**\n\nNext action: run the box below, and see if your model obeys.",
    "refs": [
     {
      "title": "Define tools (Claude docs)",
@@ -147,25 +169,31 @@
     }
    ],
    "try": {
-    "title": "Force a tool and read the 400",
+    "title": "Test tool_choice",
     "minutes": 3,
     "steps": [
-     "Save the file below as `w08/force_tool.py`, and run it. It needs your Claude key. The Haiku call costs well under a cent.",
-     "Read which model accepted the forced call, and which model refused it.",
-     "Change `CHOICE` to `{\"type\": \"auto\"}`, and run it again."
+     "Make the file `w08/force_tool.py` with the code of the box, and run it.",
+     "Read the two lines. Did the model obey?",
+     "Optional, with your own key: put `LLM_PROVIDER=claude` in front of the command."
     ],
-    "expect": "`claude-haiku-5-5: stop_reason=tool_use`, then a `claude-sonnet-5-5` line that starts with `HTTP 400` and an error about the forced tool choice. With `auto`, both models answer, and both usually choose the tool on their own.",
+    "expect": "The local model does not obey: `tool_choice=any   no tool call` and `tool_choice=none  a tool call`. The docs say that the Claude API obeys on Haiku 5.5, and returns HTTP 400 for `any` on Sonnet 5.5. We did not run the paid API.",
     "code": {
-     "lang": "python",
      "title": "w08/force_tool.py",
-     "src": "# w08/force_tool.py: force a tool call on two Claude models and see which one refuses. Costs well under a cent.\nimport anthropic\nfrom bills import DESCRIPTION, NAME, PARAMETERS, QUESTION\n\nclient = anthropic.Anthropic()\nTOOLS = [{\"name\": NAME, \"description\": DESCRIPTION, \"input_schema\": PARAMETERS}]\nCHOICE = {\"type\": \"any\"}   # \"must call some tool\". Change it to {\"type\": \"auto\"} and run again.\n\nfor model in (\"claude-haiku-5-5\", \"claude-sonnet-5-5\"):\n    try:\n        resp = client.messages.create(model=model, max_tokens=300, tools=TOOLS, tool_choice=CHOICE,\n                                      messages=[{\"role\": \"user\", \"content\": QUESTION}])\n        print(f\"{model}: stop_reason={resp.stop_reason}\")\n    except anthropic.BadRequestError as e:\n        print(f\"{model}: HTTP {e.status_code}: {e.body['error']['message'][:90]}\")\n",
+     "lang": "python",
+     "src": "# w08/force_tool.py: does the model obey tool_choice?\n#   uv run python w08/force_tool.py                       # the local model: no key, no cost\n#   LLM_PROVIDER=claude uv run python w08/force_tool.py   # the paid API, two models: your choice\nimport anthropic\n\nimport llm\nfrom bills import DESCRIPTION, NAME, PARAMETERS, QUESTION\n\nTOOLS = [{\"name\": NAME, \"description\": DESCRIPTION, \"input_schema\": PARAMETERS}]\nTESTS = [(\"any\", \"Hello, how are you?\"),   # any: the model must call a tool, also here\n         (\"none\", QUESTION)]               # none: the model must not call a tool, also here\nmodels = [\"claude-haiku-5-5\", \"claude-sonnet-5-5\"] if llm.PROVIDER == \"claude\" else [llm.claude_model()]\n\nfor model in models:\n    for choice, question in TESTS:\n        try:\n            resp = llm.claude_client().messages.create(\n                model=model, max_tokens=300, tools=TOOLS, tool_choice={\"type\": choice},\n                messages=[{\"role\": \"user\", \"content\": question}], **llm.claude_extras())\n            called = any(b.type == \"tool_use\" for b in resp.content)\n            print(f\"{model}  tool_choice={choice:4}  {'a tool call' if called else 'no tool call'}\")\n        except anthropic.BadRequestError as e:\n            print(f\"{model}  tool_choice={choice:4}  HTTP {e.status_code}\")\n",
      "run": "uv run python w08/force_tool.py"
     }
+   },
+   "fig": {
+    "id": "guess",
+    "title": "The shape is correct, but the model guessed the ID",
+    "lead": "\"How much is my water bill?\", asked 20 times. Each tile is one run.",
+    "caption": "`qwen3.5:4b` on the test Mac. The question has no ID, so the right action is to ask for it."
    }
   },
   {
    "h": "Same idea, three wire formats",
-   "body": "Your team wants a free local model for tests, and OpenAI as a backup. The idea is the same on all three providers. The wire format is different: the exact JSON shape that goes over the network. And those differences cause real bugs. Here is where each piece lives:\n\n- Claude puts the schema in `input_schema`, the call in a `tool_use` block, and the result in a `tool_result` with its `tool_use_id`.\n- OpenAI uses its Responses API, its current request format. The schema goes in `parameters`, the call in a `function_call` item, and the result in a `function_call_output` with its `call_id`.\n- Ollama has its own native API. The schema goes under `function.parameters`, the call in `message.tool_calls`, and the result in a `role: \"tool\"` message.\n\nFour details catch people:\n\n- OpenAI sends `arguments` as a JSON string, so you must parse it with `json.loads`. In [the native API of Ollama](https://docs.ollama.com/capabilities/tool-calling), `arguments` is already an object.\n- GPT-6.1 Terra needs the Responses API for tool calls, says [its model page](https://developers.openai.com/api/docs/models/gpt-6.1-terra). GPT-6 Luna takes tool calls on Chat Completions only at reasoning effort `none`.\n- OpenAI reasoning models (models that think before they answer) return reasoning items, the records of that thinking, with their calls. Send them back with your outputs. The line `items += resp.output` does that.\n- Ollama wants one `role: \"tool\"` message for each result, with `tool_name` set.\n\nLocal models are less reliable at tool calls. Run `ollama show qwen3.5:4b`, and check that `tools` shows under Capabilities. [One practitioner's test](https://webscraft.org/blog/yaku-model-ollama-obrati-dlya-agenta-z-tool-calling-porivnyannya-i-benchmarki?lang=en) ran 20 requests per model on a 16 GB laptop in May 2026. The better 7B to 8B models made a valid call about 80 to 90% of the time. (7B means 7 billion parameters, the numbers inside the model. That size fits on a laptop.) One model managed only about 30%. The author calls these numbers approximate. The common failures were:\n\n- JSON written inside the text, instead of a real call.\n- Keys with new names.\n- Wrong values, such as the wrong city.\n\nKeep small models to 3 to 5 tools, and always check what comes back.\n\nWe started with a model that only guessed the amount of BILL-1001. Now it asks, your code runs `get_bill`, and the result goes back with its ID, on three providers. In your own code, find each place where you parse model text to pull out a decision. Each one belongs in a tool call. Next, in w08d2, we design tools that a model can use well.",
+   "body": "Learn one round trip, and you know three formats. The steps are the same. Only the names are different.\n\nThe figure shows the names. The local server speaks all three formats, so you can run each file with no key:\n\n- `w08/tool_claude.py`: the Messages API of Claude.\n- `w08/tool_openai.py`: [the Responses API of OpenAI](https://developers.openai.com/api/docs/guides/function-calling).\n- `w08/tool_ollama.py`: [the own API of Ollama](https://docs.ollama.com/capabilities/tool-calling).\n\nThree differences cause errors:\n\n- OpenAI sends the arguments as a text. You must read it with `json.loads`. The other two send an object.\n- Claude wants all the results in one message. OpenAI and Ollama want one item for each result.\n- Ollama has no id for a call in this API. You send the name of the tool with each result.\n\nHow good is a small local model at this? We counted correct calls on the Mac:\n\n| Model | One bill | Two bills |\n|---|---|---|\n| `qwen3.5:4b` | 49 of 50 | 48 of 50 |\n| `qwen3.5:9b` | 50 of 50 | 50 of 50 |\n\nThe one bad call had the key `Bill_id` in place of `bill_id`. A different run gave `.bill_id`. That is why `run_tool()` catches a wrong name, and does not stop your program. We then ran the three files 90 times: 88 answers had the correct amount, and the other 2 gave no amount.\n\nIn your own code, find a place where you search in the text of a model for a decision. Make it a tool call.\n\nNext action: run the box below. Then do the task. After that, w08d2 shows how to write a tool that a model uses well.",
    "refs": [
     {
      "title": "Function calling (OpenAI docs)",
@@ -184,43 +212,46 @@
     }
    ],
    "try": {
-    "title": "Check the local model, then compare argument types",
+    "title": "Compare the three formats",
     "minutes": 4,
     "steps": [
-     "Run `ollama show qwen3.5:4b`. Find `tools` under Capabilities.",
-     "In `w08/tool_ollama.py`, add `print(type(fn[\"arguments\"]))` inside the loop, and run it.",
-     "If you have an OpenAI key, run `uv run python w08/tool_openai.py` (well under a cent). Read its `raw arguments` line.",
-     "Run `tool_ollama.py` five times. Count the runs that make no tool call."
+     "Make `w08/tool_openai.py` and `w08/tool_ollama.py` from the Code section.",
+     "Run each one with the question \"What do I owe on BILL-1001 and BILL-1002?\" after the file name.",
+     "Find the line where the arguments are a text."
     ],
-    "expect": "`ollama show` lists `tools` among the capabilities of the model, next to others such as `completion` and `thinking`. The Ollama print says `<class 'dict'>`. OpenAI prints `raw arguments: '{\"bill_id\":\"BILL-1001\"}'`, a string that you must parse. Most local runs make the call. A miss prints `No tool call. The model said: ...`."
+    "expect": "Each file shows two calls and the amounts $84.20 and $41.75. `tool_openai.py` prints `raw arguments: '{\"bill_id\":\"BILL-1001\"}'`. The outer quotes show that it is a text. `tool_ollama.py` prints `model asks: get_bill {'bill_id': 'BILL-1001'}`, which is an object."
+   },
+   "fig": {
+    "id": "formats",
+    "title": "Three formats, the same three pieces",
+    "lead": "Where each piece is in the request or in the reply.",
+    "caption": "The local server speaks all three. The accent shows the one that sends the arguments as a text."
    }
   }
  ],
- "analogy": "A tool call is like a payment instruction that a client sends to your API. The client names the operation and fills in the fields. Your service checks the instruction and runs it. Then it replies with a result that carries the same request ID. A `tool_result` carries the `tool_use_id` in the same way. Map it part by part. The client is the model. The name of the operation is the name of the tool, and the fields are the arguments. The request ID is the `tool_use_id`, and your service is your code. The picture breaks on trust. A normal client is code that you tested. The model can send a perfectly formed request for the wrong thing.",
+ "analogy": "A tool call is like a payment instruction from a client to your API.\n\n- The client is the model. It names the operation and gives the fields.\n- Your service checks the instruction, and then runs it.\n- The reply has the same request ID, so the client knows which answer this is.\n\nThe picture fails at one point. A person tested the code of a normal client. A model can send a correct request for the wrong bill.",
  "diagram": "<svg viewBox=\"0 0 520 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"One tool round trip between your app, the model and your tool code\"><rect class=\"bx\" x=\"8\" y=\"20\" width=\"150\" height=\"46\" rx=\"10\"/><text class=\"t\" x=\"83.0\" y=\"41.0\" font-size=\"13\" text-anchor=\"middle\">Your app</text><text class=\"t\" x=\"83.0\" y=\"57.0\" font-size=\"11\" text-anchor=\"middle\">question + tools</text><rect class=\"bxt\" x=\"185\" y=\"20\" width=\"150\" height=\"46\" rx=\"10\"/><text class=\"tk\" x=\"260.0\" y=\"41.0\" font-size=\"13\" text-anchor=\"middle\">Model</text><text class=\"tk\" x=\"260.0\" y=\"57.0\" font-size=\"11\" text-anchor=\"middle\">picks a tool</text><rect class=\"bxo\" x=\"362\" y=\"20\" width=\"150\" height=\"46\" rx=\"10\"/><text class=\"tk\" x=\"437.0\" y=\"41.0\" font-size=\"13\" text-anchor=\"middle\">tool_use</text><text class=\"tk\" x=\"437.0\" y=\"57.0\" font-size=\"11\" text-anchor=\"middle\">name + input</text><rect class=\"bxg\" x=\"362\" y=\"140\" width=\"150\" height=\"46\" rx=\"10\"/><text class=\"tk\" x=\"437.0\" y=\"161.0\" font-size=\"13\" text-anchor=\"middle\">Your code</text><text class=\"tk\" x=\"437.0\" y=\"177.0\" font-size=\"11\" text-anchor=\"middle\">runs the tool</text><rect class=\"bxo\" x=\"185\" y=\"140\" width=\"150\" height=\"46\" rx=\"10\"/><text class=\"tk\" x=\"260.0\" y=\"161.0\" font-size=\"13\" text-anchor=\"middle\">tool_result</text><text class=\"tk\" x=\"260.0\" y=\"177.0\" font-size=\"11\" text-anchor=\"middle\">same id</text><rect class=\"bxt\" x=\"8\" y=\"140\" width=\"150\" height=\"46\" rx=\"10\"/><text class=\"tk\" x=\"83.0\" y=\"161.0\" font-size=\"13\" text-anchor=\"middle\">Answer</text><text class=\"tk\" x=\"83.0\" y=\"177.0\" font-size=\"11\" text-anchor=\"middle\">end_turn</text><line class=\"ln\" x1=\"158\" y1=\"43\" x2=\"182\" y2=\"43\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"335\" y1=\"43\" x2=\"359\" y2=\"43\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"437\" y1=\"66\" x2=\"437\" y2=\"137\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"362\" y1=\"163\" x2=\"338\" y2=\"163\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"290\" y1=\"140\" x2=\"290\" y2=\"69\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"200\" y1=\"66\" x2=\"140\" y2=\"137\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"298\" y=\"108\" font-size=\"11\" text-anchor=\"start\">second call</text></svg>",
  "diagram_caption": "One round trip. The model asks with tool_use, your code runs the tool and replies with tool_result, and a second call gets the answer.",
  "worked": {
-  "title": "Two bills, one reply",
+  "title": "Two bills, and one does not exist",
   "steps": [
    {
-    "say": "The user asks \"What do I owe on BILL-1001 and BILL-1009?\" The two lookups do not depend on each other, so Claude asks for both in one reply.",
-    "code": "stop_reason: \"tool_use\"\n{\"type\": \"tool_use\", \"id\": \"toolu_01\", \"name\": \"get_bill\", \"input\": {\"bill_id\": \"BILL-1001\"}}\n{\"type\": \"tool_use\", \"id\": \"toolu_02\", \"name\": \"get_bill\", \"input\": {\"bill_id\": \"BILL-1009\"}}\n",
-    "lang": "text"
+    "say": "The customer asks about BILL-1001 and BILL-1009. The model asks for both in one reply.",
+    "lang": "text",
+    "code": "stop_reason: \"tool_use\"\n{\"type\": \"tool_use\", \"id\": \"toolu_01\", \"name\": \"get_bill\", \"input\": {\"bill_id\": \"BILL-1001\"}}\n{\"type\": \"tool_use\", \"id\": \"toolu_02\", \"name\": \"get_bill\", \"input\": {\"bill_id\": \"BILL-1009\"}}\n"
    },
    {
-    "say": "Your code runs both calls. BILL-1009 does not exist, so that result is an error. You still return it, with `is_error` set and a message that says what to try next.",
-    "code": "results = [\n    {\"type\": \"tool_result\", \"tool_use_id\": \"toolu_01\", \"content\": get_bill(\"BILL-1001\")},\n    {\"type\": \"tool_result\", \"tool_use_id\": \"toolu_02\", \"is_error\": True,\n     \"content\": \"No bill 'BILL-1009'. Bill IDs look like BILL-1001.\"},\n]\n",
-    "lang": "python"
+    "say": "Your code runs both. BILL-1009 does not exist, so its text says what an ID looks like. You send this result too.",
+    "lang": "python",
+    "code": "results = [\n    {\"type\": \"tool_result\", \"tool_use_id\": \"toolu_01\", \"content\": get_bill(\"BILL-1001\")},\n    {\"type\": \"tool_result\", \"tool_use_id\": \"toolu_02\",\n     \"content\": \"No bill 'BILL-1009'. Bill IDs look like BILL-1001.\"},\n]\n"
    },
    {
-    "say": "Both results go into one user message, right after the assistant turn. Two separate user messages teach Claude to stop its parallel calls. A text block before the results gets a 400.",
-    "code": "messages.append({\"role\": \"assistant\", \"content\": resp.content})\nmessages.append({\"role\": \"user\", \"content\": results})   # results first, nothing in between\n",
-    "lang": "python"
+    "say": "Both results go into one user message, after the reply of the model.",
+    "lang": "python",
+    "code": "messages.append({\"role\": \"assistant\", \"content\": resp.content})\nmessages.append({\"role\": \"user\", \"content\": results})   # results first, and nothing between\n"
    },
    {
-    "say": "The second call reads both results. The model gives the amount for BILL-1001, and it asks the user to check the other ID. It does not invent a bill, because the error told it what happened.",
-    "code": "stop_reason: \"end_turn\"\nanswer: BILL-1001 (City Power) is $84.20, due 2026-12-28. I could not find BILL-1009.\n        Could you check the ID? Bill IDs look like BILL-1001.\n",
-    "lang": "text"
+    "say": "The model gives the amount for BILL-1001, and says that it did not find the other one. With an unknown bill, our local model invented no amount in 20 runs."
    }
   ]
  },
@@ -228,99 +259,101 @@
   {
    "lang": "python",
    "title": "w08/bills.py",
-   "src": "# w08/bills.py: fake bill data and one tool function. No model code in this file.\nimport json\n\n# Fake data. The model never sees this dict, only what get_bill returns.\nBILLS = {\n    \"BILL-1001\": {\"payee\": \"City Power\", \"amount_due_usd\": 84.20, \"due_date\": \"2026-12-28\", \"status\": \"UNPAID\"},\n    \"BILL-1002\": {\"payee\": \"Metro Water\", \"amount_due_usd\": 41.75, \"due_date\": \"2027-01-03\", \"status\": \"UNPAID\"},\n}\n\n\ndef get_bill(bill_id: str) -> str:\n    \"\"\"Run the tool. Returns JSON text for the model to read.\"\"\"\n    bill = BILLS.get(bill_id)\n    if bill is None:\n        return f\"No bill '{bill_id}'. Bill IDs look like BILL-1001.\"\n    return json.dumps({\"bill_id\": bill_id, **bill})\n\n\n# One description shared by all three providers. Each provider file wraps it in its own shape.\nNAME = \"get_bill\"\nDESCRIPTION = (\"Look up one bill by its ID. Returns the payee, amount due, due date and status as JSON. \"\n               \"Use it when the user asks about a specific bill, such as BILL-1001. \"\n               \"It only reads data and never pays anything.\")\nPARAMETERS = {\n    \"type\": \"object\",\n    \"properties\": {\"bill_id\": {\"type\": \"string\", \"description\": \"Bill ID, for example BILL-1001\"}},\n    \"required\": [\"bill_id\"],\n    \"additionalProperties\": False,\n}\nQUESTION = \"How much is bill BILL-1001 and when is it due?\"   # each tool_*.py file takes another one as an argument\n",
-   "run": "uv run python w08/bills.py   # prints nothing: the tool_*.py files import it"
+   "src": "# w08/bills.py: fake bill data and one tool function. No model code in this file.\nimport json\n\n# Fake data. The model never sees this dict, only what get_bill returns.\nBILLS = {\n    \"BILL-1001\": {\"payee\": \"City Power\", \"amount_due_usd\": 84.20, \"due_date\": \"2026-12-28\", \"status\": \"UNPAID\"},\n    \"BILL-1002\": {\"payee\": \"Metro Water\", \"amount_due_usd\": 41.75, \"due_date\": \"2027-01-03\", \"status\": \"UNPAID\"},\n}\n\n\ndef get_bill(bill_id: str) -> str:\n    \"\"\"Run the tool. Returns JSON text for the model to read.\"\"\"\n    bill = BILLS.get(bill_id)\n    if bill is None:\n        return f\"No bill '{bill_id}'. Bill IDs look like BILL-1001.\"\n    return json.dumps({\"bill_id\": bill_id, **bill})\n\n\nTOOLS = {\"get_bill\": get_bill}   # the names that a model can ask for. Nothing else can run.\n\n\ndef run_tool(name, args):\n    \"\"\"Run one call that a model asked for. Returns (text, is_error). The text goes back to the model.\"\"\"\n    if name not in TOOLS:\n        return f\"ERROR: the tool did not run. No tool '{name}'. The tools are: {', '.join(TOOLS)}.\", True\n    try:\n        return TOOLS[name](**args), False\n    except TypeError:   # a wrong name of an argument, or a missing one\n        return (f\"ERROR: the tool did not run. Wrong arguments {json.dumps(args)}. \"\n                f\"Call {name} again with the argument {', '.join(PARAMETERS['required'])}.\"), True\n\n\n# One description shared by all three providers. Each provider file wraps it in its own shape.\nNAME = \"get_bill\"\nDESCRIPTION = (\"Look up one bill by its ID. Returns the payee, amount due, due date and status as JSON. \"\n               \"Use it when the user asks about a specific bill, such as BILL-1001. \"\n               \"It only reads data and never pays anything.\")\nPARAMETERS = {\n    \"type\": \"object\",\n    \"properties\": {\"bill_id\": {\"type\": \"string\", \"description\": \"Bill ID, for example BILL-1001\"}},\n    \"required\": [\"bill_id\"],\n    \"additionalProperties\": False,\n}\nSYSTEM = (\"You answer questions about bills. Take each number from a tool result. \"\n          \"If you have no result, say that you could not look up the bill.\")\nQUESTION = \"How much is bill BILL-1001 and when is it due?\"   # each tool_*.py file takes another one as an argument\n",
+   "run": "uv run python w08/bills.py   # prints nothing: the other files import it"
   },
   {
    "lang": "python",
    "title": "w08/tool_claude.py",
-   "src": "# w08/tool_claude.py: one tool, one full round trip on Claude, printed step by step.\nimport sys\n\nimport anthropic\nfrom bills import NAME, DESCRIPTION, PARAMETERS, QUESTION, get_bill\n\nMODEL = \"claude-haiku-5-5\"       # cheap and fast; use claude-sonnet-5-5 for harder agents\nclient = anthropic.Anthropic()   # reads ANTHROPIC_API_KEY\nquestion = \" \".join(sys.argv[1:]) or QUESTION\n\n# strict=True: the arguments always match the schema. tool_choice stays at its default, \"auto\".\nTOOLS = [{\"name\": NAME, \"description\": DESCRIPTION, \"input_schema\": PARAMETERS, \"strict\": True}]\nmessages = [{\"role\": \"user\", \"content\": question}]\n\n# Request 1: the model decides whether it needs the tool.\nresp = client.messages.create(model=MODEL, max_tokens=1024, tools=TOOLS, messages=messages)\nprint(\"stop_reason:\", resp.stop_reason)\nfor block in resp.content:\n    print(\"  block:\", block.type, getattr(block, \"input\", None) or getattr(block, \"text\", \"\"))\nif resp.stop_reason != \"tool_use\":\n    raise SystemExit(\"The model answered without the tool.\")\n\n# Your code runs every requested call. The model only asked.\nresults = []\nfor block in resp.content:\n    if block.type == \"tool_use\":\n        results.append({\"type\": \"tool_result\", \"tool_use_id\": block.id,\n                        \"content\": get_bill(**block.input)})\n\n# Request 2: the assistant turn exactly as it came back, then ONE user turn holding every result.\nmessages.append({\"role\": \"assistant\", \"content\": resp.content})\nmessages.append({\"role\": \"user\", \"content\": results})\nresp = client.messages.create(model=MODEL, max_tokens=1024, tools=TOOLS, messages=messages)\nprint(\"stop_reason:\", resp.stop_reason)\nprint(\"answer:\", \"\".join(b.text for b in resp.content if b.type == \"text\"))\n",
+   "src": "# w08/tool_claude.py: one tool and one full round trip in the format of Claude (the Messages API)\n#   uv run python w08/tool_claude.py                       # the local model: no key, no cost\n#   LLM_PROVIDER=claude uv run python w08/tool_claude.py   # the paid API: your choice\nimport sys\n\nimport llm\nfrom bills import DESCRIPTION, NAME, PARAMETERS, QUESTION, SYSTEM, run_tool\n\nclient, model = llm.claude_client(), llm.claude_model()\nquestion = \" \".join(sys.argv[1:]) or QUESTION\n\n# strict: the Claude API makes the arguments match the schema. The local server does not promise this.\nTOOLS = [{\"name\": NAME, \"description\": DESCRIPTION, \"input_schema\": PARAMETERS, \"strict\": True}]\nmessages = [{\"role\": \"user\", \"content\": question}]\n\n\ndef ask():\n    return client.messages.create(model=model, max_tokens=1024, system=SYSTEM, tools=TOOLS, messages=messages,\n                                  **llm.claude_extras())\n\n\n# Request 1: the model decides if it needs the tool.\nresp = ask()\nprint(\"stop_reason:\", resp.stop_reason)\nfor block in resp.content:\n    print(\"  block:\", block.type, getattr(block, \"input\", None) or getattr(block, \"text\", \"\"))\nif resp.stop_reason != \"tool_use\":\n    raise SystemExit(\"The model answered without the tool.\")\n\n# Your code runs each call. The model only asked.\nresults = []\nfor block in resp.content:\n    if block.type == \"tool_use\":\n        text, is_error = run_tool(block.name, block.input)\n        results.append({\"type\": \"tool_result\", \"tool_use_id\": block.id, \"content\": text, \"is_error\": is_error})\n\n# Request 2: the reply of the model as it came, then ONE user message with each result.\nmessages.append({\"role\": \"assistant\", \"content\": resp.content})\nmessages.append({\"role\": \"user\", \"content\": results})\nresp = ask()\nprint(\"stop_reason:\", resp.stop_reason)\nprint(\"answer:\", \"\".join(b.text for b in resp.content if b.type == \"text\") or \"none, the model asks for a tool again\")\n",
    "run": "uv run python w08/tool_claude.py"
   },
   {
    "lang": "python",
    "title": "w08/tool_openai.py",
-   "src": "# w08/tool_openai.py: the same round trip on OpenAI's Responses API.\nimport json\nimport sys\n\nfrom openai import OpenAI\nfrom bills import NAME, DESCRIPTION, PARAMETERS, QUESTION, get_bill\n\nMODEL = \"gpt-6-luna\"   # check the model page; Luna takes tools on Chat Completions only at effort \"none\"\nclient = OpenAI()      # reads OPENAI_API_KEY\nquestion = \" \".join(sys.argv[1:]) or QUESTION\n\n# Responses API shape: fields sit at the top level (Chat Completions nests them under \"function\").\nTOOLS = [{\"type\": \"function\", \"name\": NAME, \"description\": DESCRIPTION,\n          \"parameters\": PARAMETERS, \"strict\": True}]\nitems = [{\"role\": \"user\", \"content\": question}]\n\nresp = client.responses.create(model=MODEL, input=items, tools=TOOLS)\ncalls = [item for item in resp.output if item.type == \"function_call\"]\nif not calls:\n    raise SystemExit(f\"No tool call. The model said: {resp.output_text}\")\n\nitems += resp.output   # send back everything it returned, reasoning items included\nfor call in calls:\n    print(\"raw arguments:\", repr(call.arguments))   # a JSON string, not an object\n    args = json.loads(call.arguments)\n    print(\"model asks:\", call.name, args)\n    items.append({\"type\": \"function_call_output\", \"call_id\": call.call_id,\n                  \"output\": get_bill(**args)})\n\nresp = client.responses.create(model=MODEL, input=items, tools=TOOLS)\nprint(\"answer:\", resp.output_text)\n",
+   "src": "# w08/tool_openai.py: the same round trip in the format of OpenAI (the Responses API)\n#   uv run python w08/tool_openai.py                       # the local model: no key, no cost\n#   LLM_PROVIDER=openai uv run python w08/tool_openai.py   # the paid API: your choice\nimport json\nimport sys\n\nfrom openai import OpenAI\n\nimport llm\nfrom bills import DESCRIPTION, NAME, PARAMETERS, QUESTION, SYSTEM, run_tool\n\nif llm.PROVIDER == \"openai\":\n    client, model, extras = OpenAI(api_key=llm.api_key(\"openai\")), llm.MODELS[\"openai\"], {}\nelse:   # the local server speaks this format too; it ignores the key\n    client = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n    model, extras = llm.MODELS[\"ollama\"], {\"reasoning\": {\"effort\": \"none\"}}   # no thinking step\nquestion = \" \".join(sys.argv[1:]) or QUESTION\n\nTOOLS = [{\"type\": \"function\", \"name\": NAME, \"description\": DESCRIPTION, \"parameters\": PARAMETERS, \"strict\": True}]\nitems = [{\"role\": \"user\", \"content\": question}]\n\nresp = client.responses.create(model=model, instructions=SYSTEM, input=items, tools=TOOLS, **extras)\ncalls = [item for item in resp.output if item.type == \"function_call\"]\nif not calls:\n    raise SystemExit(f\"No tool call. The model said: {resp.output_text}\")\n\nitems += resp.output   # send back each item that came, also the reasoning items\nfor call in calls:\n    print(\"raw arguments:\", repr(call.arguments))   # a JSON string, not an object\n    args = json.loads(call.arguments)\n    print(\"model asks:\", call.name, args)\n    text, _ = run_tool(call.name, args)\n    items.append({\"type\": \"function_call_output\", \"call_id\": call.call_id, \"output\": text})\n\nresp = client.responses.create(model=model, instructions=SYSTEM, input=items, tools=TOOLS, **extras)\nprint(\"answer:\", resp.output_text or \"none, the model asks for a tool again\")\n",
    "run": "uv run python w08/tool_openai.py"
   },
   {
    "lang": "python",
    "title": "w08/tool_ollama.py",
-   "src": "# w08/tool_ollama.py: the same round trip on a local model, through Ollama's native /api/chat. Free.\nimport sys\n\nimport httpx\nfrom bills import NAME, DESCRIPTION, PARAMETERS, QUESTION, get_bill\n\nURL = \"http://localhost:11434/api/chat\"\nMODEL = \"qwen3.5:4b\"   # check that `ollama show qwen3.5:4b` lists \"tools\"; qwen3.5:9b misses fewer calls\nquestion = \" \".join(sys.argv[1:]) or QUESTION\n\nTOOLS = [{\"type\": \"function\",\n          \"function\": {\"name\": NAME, \"description\": DESCRIPTION, \"parameters\": PARAMETERS}}]\nmessages = [{\"role\": \"user\", \"content\": question}]\n\n\ndef chat(messages):\n    # \"think\": False asks qwen3.5 to answer without its hidden thinking step, so the call stays fast.\n    body = {\"model\": MODEL, \"messages\": messages, \"tools\": TOOLS, \"stream\": False, \"think\": False}\n    return httpx.post(URL, json=body, timeout=120).json()[\"message\"]\n\n\nmsg = chat(messages)\ncalls = msg.get(\"tool_calls\") or []\nif not calls:\n    raise SystemExit(f\"No tool call. The model said: {msg.get('content')}\")\n\nmessages.append(msg)   # the assistant turn with its tool_calls\nfor call in calls:\n    fn = call[\"function\"]\n    print(\"model asks:\", fn[\"name\"], fn[\"arguments\"])   # arguments arrive as an object here\n    messages.append({\"role\": \"tool\", \"tool_name\": fn[\"name\"], \"content\": get_bill(**fn[\"arguments\"])})\n\nprint(\"answer:\", chat(messages)[\"content\"])\n",
+   "src": "# w08/tool_ollama.py: the same round trip in the format of Ollama (/api/chat), on the local model\nimport sys\n\nimport httpx\nfrom bills import DESCRIPTION, NAME, PARAMETERS, QUESTION, SYSTEM, run_tool\n\nURL = \"http://localhost:11434/api/chat\"\nMODEL = \"qwen3.5:4b\"   # `ollama show qwen3.5:4b` must list \"tools\"\nquestion = \" \".join(sys.argv[1:]) or QUESTION\n\nTOOLS = [{\"type\": \"function\",\n          \"function\": {\"name\": NAME, \"description\": DESCRIPTION, \"parameters\": PARAMETERS}}]\nmessages = [{\"role\": \"system\", \"content\": SYSTEM}, {\"role\": \"user\", \"content\": question}]\n\n\ndef chat(messages):\n    # \"think\": False: no hidden thinking step, so the call is fast\n    body = {\"model\": MODEL, \"messages\": messages, \"tools\": TOOLS, \"stream\": False, \"think\": False}\n    return httpx.post(URL, json=body, timeout=120).json()[\"message\"]\n\n\nmsg = chat(messages)\ncalls = msg.get(\"tool_calls\") or []\nif not calls:\n    raise SystemExit(f\"No tool call. The model said: {msg.get('content')}\")\n\nmessages.append(msg)   # the assistant turn with its tool_calls\nfor call in calls:\n    fn = call[\"function\"]\n    print(\"model asks:\", fn[\"name\"], fn[\"arguments\"])   # arguments arrive as an object here\n    text, _ = run_tool(fn[\"name\"], fn[\"arguments\"])\n    messages.append({\"role\": \"tool\", \"tool_name\": fn[\"name\"], \"content\": text})\n\nprint(\"answer:\", chat(messages)[\"content\"] or \"none, the model asks for a tool again\")\n",
    "run": "uv run python w08/tool_ollama.py"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_tool_calls.py",
+   "src": "# tests/test_tool_calls.py\n\"\"\"What your code does with a tool call, good or bad. No model call.\"\"\"\nimport sys\nfrom pathlib import Path\n\nsys.path.insert(0, str(Path(__file__).parent.parent / \"w08\"))\nfrom bills import run_tool  # noqa: E402\n\n\ndef test_a_good_call_gives_the_bill():\n    text, is_error = run_tool(\"get_bill\", {\"bill_id\": \"BILL-1001\"})\n    assert \"City Power\" in text and not is_error\n\n\ndef test_an_unknown_bill_says_what_an_id_looks_like():\n    text, _ = run_tool(\"get_bill\", {\"bill_id\": \"BILL-9999\"})\n    assert \"BILL-1001\" in text\n\n\ndef test_an_unknown_tool_does_not_run():\n    text, is_error = run_tool(\"pay_bill\", {\"bill_id\": \"BILL-1001\"})\n    assert is_error and \"get_bill\" in text\n\n\ndef test_a_wrong_argument_name_gives_an_error_text():\n    # qwen3.5:4b sent this one time in 50 calls\n    text, is_error = run_tool(\"get_bill\", {\"Bill_id\": \"BILL-1001\"})\n    assert is_error and \"bill_id\" in text\n",
+   "run": "uv run pytest tests/test_tool_calls.py -q"
   }
  ],
- "kotlin": "In LangChain4j, you mark a method with `@Tool` and each parameter with `@P`. An AI service then runs the whole round trip for you. It sends the schema, runs your method and returns the result to the model. In Quarkus LangChain4j, tools must live in a CDI bean. No tool is available until you list it in `@RegisterAiService(tools = ...)`. The Quarkus docs ask for snake_case parameter names. For full control, the low-level API takes a `ToolSpecification` and gives you the requests. You reply with a `ToolExecutionResultMessage`. Check the current LangChain4j docs for the exact names.\n\n```kotlin\n@ApplicationScoped\nclass BillTools {\n    @Tool(\"Look up one bill by its ID. Returns payee, amount due, due date and status as JSON. Read only.\")\n    fun get_bill(@P(\"Bill ID, for example BILL-1001\") bill_id: String): String =\n        FAKE_BILLS[bill_id]?.let { Json.encode(it) }\n            ?: \"No bill '$bill_id'. Bill IDs look like BILL-1001.\"\n}\n\n@RegisterAiService(tools = [BillTools::class])\ninterface BillHelper {\n    @SystemMessage(\"You answer questions about the user's bills. Use the tools for every number.\")\n    fun chat(@UserMessage question: String): String\n}\n\n```",
- "mistake": "The usual mistake: you send the tool results back the wrong way. These are the common slips:\n\n- You send the results as plain text.\n- You send one user message for each result.\n- You put a text block before the results.\n\nClaude answers with a 400, or it stops its parallel calls without a word. Append the assistant turn exactly as it came back. Then send one user message whose content starts with every `tool_result`.",
- "tie_in": "This is the request and response contract that you already run between services. The model is a new client of your payments platform. The executor is where your auth checks and audit logs already live.",
+ "kotlin": "In LangChain4j, you mark a method with `@Tool` and each parameter with `@P`. An AI service then runs the whole round trip for you. It sends the schema, runs your method and returns the result to the model.\n\n\n\nIn Quarkus LangChain4j, tools must live in a CDI bean. No tool is available until you list it in `@RegisterAiService(tools = ...)`. The Quarkus docs ask for snake_case parameter names.\n\n\n\nFor full control, the low-level API takes a `ToolSpecification` and gives you the requests. You reply with a `ToolExecutionResultMessage`. Read the current LangChain4j docs for the exact names.\n\n```kotlin\n@ApplicationScoped\nclass BillTools {\n    @Tool(\"Look up one bill by its ID. Returns payee, amount due, due date and status as JSON. Read only.\")\n    fun get_bill(@P(\"Bill ID, for example BILL-1001\") bill_id: String): String =\n        FAKE_BILLS[bill_id]?.let { Json.encode(it) }\n            ?: \"No bill '$bill_id'. Bill IDs look like BILL-1001.\"\n}\n\n@RegisterAiService(tools = [BillTools::class])\ninterface BillHelper {\n    @SystemMessage(\"You answer questions about the user's bills. Use the tools for every number.\")\n    fun chat(@UserMessage question: String): String\n}\n\n```",
+ "mistake": "The usual mistake: a result goes back in the wrong form, or it does not go back.\n\n- A text comes before the results.\n- A failed tool gives no result.\n- The error says \"failed\", and does not say what to do next.\n\nThe Claude API returns a 400 error for the first two. A local server accepts them, and the model can invent the answer. So send one result for each call, and write the error for the model.",
+ "tie_in": "This is a contract between two services, as in a payments platform. The model is a new client with no test history. Keep the checks and the audit log on your side.",
  "task": {
-  "title": "Two tools, three providers",
+  "title": "Add a second tool",
   "steps": [
-   "Open `w08/bills.py` and `w08/tool_claude.py` in VS Code. Run `uv run python w08/tool_claude.py`, and read every printed block.",
-   "Add fake payments and a second tool, `get_payment(payment_id)`, to `bills.py`. Give it a description of at least three sentences.",
-   "In `tool_claude.py`, register both tools. Run each call through a dict from tool name to function.",
-   "Run `uv run python w08/tool_claude.py \"Did payment PAY-0042 clear, and what is left on BILL-1002?\"`. Count the `tool_use` blocks in one reply.",
-   "Break the order rule on purpose: put a text block before the results. Read the 400 error.",
-   "Port the change to `tool_openai.py`. Check the type on its `raw arguments` line.",
-   "Port it to `tool_ollama.py`. Run the same question five times on `qwen3.5:4b`, and count the runs with a missing or broken call.",
-   "Commit your work: `git add -A && git commit -m \"w08d1\"`."
+   "In `w08/bills.py`, add three fake payments and a function `get_payment(payment_id)`. Add it to `TOOLS`.",
+   "Give it a description and a schema. In `w08/tool_ollama.py`, send both tools to the model.",
+   "Change `run_tool()`, so that a wrong argument names the key of the correct tool. Add a test for this.",
+   "Ask: `uv run python w08/tool_ollama.py \"Did payment PAY-0042 clear, and what is left on BILL-1002?\"`. Run it five times, and count the runs with both calls.",
+   "Make the same change in `w08/tool_claude.py`, and run it. Then commit: `git add -A && git commit -m \"w08d1\"`."
   ],
   "hints": [
-   "A dict such as `{\"get_bill\": get_bill, \"get_payment\": get_payment}` lets one loop run any call.",
-   "If OpenAI answers with no call, print `resp.output` to see every item that came back."
+   "The error text uses `PARAMETERS`, which belongs to `get_bill`. Keep one schema for each tool in a dict.",
+   "Print `msg` in `tool_ollama.py` to see the full reply of the model."
   ],
-  "done_when": "One question makes two tool calls on Claude, and the same question works on OpenAI and on Ollama."
+  "done_when": "One question makes two different tool calls, and both results are in the answer. Your new test passes."
  },
  "explain_back": {
-  "prompt": "Explain to a teammate, in 3 or 4 sentences, what happens during a tool call. Say who runs the code, and what the `tool_use_id` is for.",
-  "answer": "The model never runs our code. It replies with a structured request that names a tool and its arguments. Our service checks that request, runs the tool and sends back a `tool_result`. The `tool_use_id` ties each result to its request, like a correlation ID. All results go back in one message, and then the model answers or asks for more tools."
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, what happens in a tool call. Say who runs the code, and what the id is for.",
+  "answer": "The model does not run our code. It sends a request with the name of a tool and its arguments. Our service checks the request, runs the tool and sends the result back with the same id, so the model knows which call it belongs to. If the tool fails, we still send a result that says what to do next."
  },
  "recap": [
-  "The model writes a typed request. Your code checks it, runs it and replies.",
-  "Return every `tool_result` in the very next user message, results first.",
-  "Parallel calls are on by default. All results go back in one message.",
-  "On Opus 5.5, Sonnet 5.5 and every Fable and Mythos model from 5.1 on, a forced `tool_choice` gives a 400. Use `auto` with strict tools.",
-  "Strict mode fixes the shape of the arguments. Your code still checks their meaning.",
-  "OpenAI sends arguments as a JSON string. Ollama sends an object, and its results go back with the role `tool`."
+  "The model asks for a tool. Your code checks the request, runs it and sends the result.",
+  "Send one result for each call, all in the next message. With a lost result, a model can invent the answer.",
+  "An error text says what happened and what to do next.",
+  "Strict mode checks the shape. Your code checks the meaning.",
+  "Claude, OpenAI and Ollama use the same steps with different names. Test each setting on your own model."
  ],
  "check": [
   {
-   "q": "You copy a 2024 tutorial that sets `tool_choice` to `{\"type\": \"any\"}`, and you run it on `claude-sonnet-5-5`. What happens?",
+   "q": "You copy an old example with `tool_choice` set to `any`, and you send it to `claude-sonnet-5-5`. What happens?",
    "options": [
-    "The model must call a tool, as the tutorial says",
+    "The model must call a tool, as in the example",
     "The request fails with a 400 error",
-    "The API ignores the setting and uses auto",
-    "It works, but the model skips its thinking"
+    "The API ignores the setting and uses `auto`",
+    "The model calls a tool, but it does not think first"
    ],
    "answer": 1,
-   "why": "The newest Claude models, Sonnet 5.5 among them, return a 400 for `any` and `tool`. Use `auto` with strict tools."
+   "why": "Sonnet 5.5 is one of the six models that return a 400 error for `any` and `tool`. Use `auto`."
   },
   {
-   "q": "Claude returns three `tool_use` blocks. One of the tools times out. What do you send back?",
+   "q": "The model asks for three tools, and one of them times out. What do you send back?",
    "options": [
-    "Only the two results that worked, because the model can ask again for the third one later",
-    "Three separate user messages, one for each result, in the same order as the tool_use blocks",
-    "A text message that says that a tool timed out, and no tool_result blocks, so the model can try again",
-    "One user message with three `tool_result` blocks, the failed one marked `is_error` with a reason"
+    "The two results that worked, because the model can ask for the third one again",
+    "Three user messages, one for each result, in the order of the calls",
+    "A text that says that one tool timed out, with no result blocks at all",
+    "One message with three results, and the failed one is marked as an error"
    ],
    "answer": 3,
-   "why": "Every `tool_use` needs a matching `tool_result` in the next message. You report a failure with `is_error`."
+   "why": "Each call needs a result in the next message. A failed call gets a result with `is_error`."
   },
   {
-   "q": "Your OpenAI code reads `call.arguments[\"bill_id\"]` and stops with a `TypeError`. Why?",
+   "q": "A customer asks about \"my water bill\". The model calls `get_bill` with `BILL-1001`, in strict mode. What is true?",
    "options": [
-    "`arguments` is a JSON string, so you must parse it with `json.loads` first",
-    "OpenAI calls the field `input`, not `arguments`, in the Responses API",
-    "Calls from the Responses API never include arguments, only the name of the tool",
-    "The model forgot to send `bill_id`, so the dict has no such key"
+    "The shape is correct, and the ID can be wrong",
+    "The ID is correct, because strict mode checked it",
+    "The call fails, because the question has no ID",
+    "The server of the model looks for the correct ID first"
    ],
    "answer": 0,
-   "why": "OpenAI sends the arguments as a JSON string. The native API of Ollama sends an object."
+   "why": "Strict mode checks the key and the type. It does not know which bill is the water bill."
   }
  ],
  "deeper": {
-  "minutes": 12,
-  "body": "Claude has three kinds of tools, and they act differently. [The tool use overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) puts them in these groups:\n\n- Your own client tools, such as `get_bill`. You define them, and you run them.\n- Client tools with a schema from Anthropic, such as `memory` and `bash`. Your app still runs them. But the model learned their schemas in training, so it calls them more reliably.\n- Server tools that Anthropic runs, such as `web_search` and `code_execution`. You never build a `tool_result` for these.\n\nServer tools have their own loop on the side of Anthropic. One request can start several web searches or code executions before a response comes back. When that inner loop reaches its cap, you get `stop_reason: \"pause_turn\"`. Then you send the conversation back, with the paused reply in it, so that the model can continue.\n\nServer tools also fail in a surprising way. [The web search page](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool) says that errors come back with HTTP 200 and an error object inside, such as `max_uses_exceeded`. So a check of the status code alone is not enough. Web search costs $10 per 1,000 searches, plus tokens (a list price that can change).\n\nThe SDKs also include a tool runner. It is in beta, in all seven SDKs, Java included. In Python, you mark functions with `@beta_tool` and call `client.beta.messages.tool_runner(...)`. It loops until the model stops its requests for tools, or until `max_iterations` if you set it. [The tool runner page](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner) gives no default, so set it yourself. The docs suggest the manual loop when you need one of these:\n\n- Approval from a person in the loop.\n- Your own logging.\n- Calls that run only under a condition.\n\nThat is why the Tools and agents lessons write the loop by hand.\n\nAn interview angle: \"Walk me through how tool calling works.\" A strong answer has five parts:\n\n1. The model returns a structured request (`tool_use` or `function_call`). It never runs code.\n2. The app checks the arguments and the permissions. Then it runs the tool.\n3. The app returns each result with the matching ID, all in one message. Failures carry `is_error`.\n4. The loop repeats until the model answers in text.\n5. Strict schemas fix the shape, and the app still checks the meaning and the limits."
+  "minutes": 6,
+  "body": "There are three kinds of tools in the Claude API. [The docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) divide them by who runs them:\n\n- Your own tools, such as `get_bill`. You write the schema, and your code runs them.\n- Tools with a schema from Anthropic, such as `bash` and `memory`. Your code runs them too.\n- Server tools, such as `web_search`. Anthropic runs them, and you send no result.\n\nTwo settings of Claude are easy to put in the wrong place:\n\n- `disable_parallel_tool_use` goes inside `tool_choice`, and not at the top of the request. With `auto`, it allows one call at most.\n- `strict` goes on the tool, and not on the request.\n\nHow many tools can you offer? [The OpenAI guide](https://developers.openai.com/api/docs/guides/function-calling) suggests fewer than 20 functions at the start of a turn. Each description costs tokens in each request, so offer only the tools that this question can need.\n\nWhat do you do after a call with a wrong argument name? You have two ways:\n\n1. Send the error back to the model. This is the normal way. In our test with the good error text and the system rule, the model called again with the correct key in 15 of 20 runs. It repeated the wrong key in 4 runs.\n2. Remove the bad reply, and send the same request again. The model then does not see its own mistake, and it cannot copy it.\n\nThe second way is good for a small local model, where a bad call is rare and the next try is normally correct. Put a limit on both ways, as in w08d3.\n\nIn an interview, explain a tool call in this order:\n\n1. The model returns a structured request. It runs no code.\n2. The app checks the arguments and the rights of the user, and runs the tool.\n3. The app sends each result with its id. A failed call gets a result too.\n4. The steps repeat until the model answers with text.\n5. The schema checks the shape. The app checks the meaning."
  },
  "sources": [
   {
