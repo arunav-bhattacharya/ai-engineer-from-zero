@@ -1,0 +1,137 @@
+{
+ "lesson": "w06d12",
+ "note": "Guided tour of the lesson. One beat is one narration line. 'say' is what the voice reads when it differs from the caption. The stage scene and the audio come with the media batch.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A customer asks which bank settles the payments to Metro Water."
+    },
+    {
+     "text": "One note says that Metro Water uses RiverPay."
+    },
+    {
+     "text": "Another note says that RiverPay settles at Harbor Bank. It does not name Metro Water."
+    },
+    {
+     "text": "So vector search found both notes for only 10 of 24 questions.",
+     "say": "So vector search found both notes for only ten of twenty-four questions."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Vector search finds texts near the question. The second fact is not near."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The first table holds the names: payees, networks and banks."
+    },
+    {
+     "text": "The second table holds the links between them, each with a type."
+    },
+    {
+     "text": "Each link also keeps its source note and its dates."
+    },
+    {
+     "text": "A model can write the links, and code refuses a name that is not in the note."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "No link without a source."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "This question has no name: the water company of Northfield."
+    },
+    {
+     "text": "Vector search finds the note that names the company. That is the start."
+    },
+    {
+     "text": "Then the query follows two links, to the network and to the bank."
+    },
+    {
+     "text": "Together, the two methods completed 22 of 24 questions. Each one alone completed none.",
+     "say": "Together, the two methods completed twenty-two of twenty-four questions. Each one alone completed none."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "A card from the box, and then the strings on the board."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Each person links to three others. A walk with three hops follows 35 paths.",
+     "say": "Each person links to three others. A walk with three hops follows thirty-five paths."
+    },
+    {
+     "text": "Now one shared device links to everybody."
+    },
+    {
+     "text": "The same walk follows more than 14,000 paths.",
+     "say": "The same walk follows more than fourteen thousand paths."
+    },
+    {
+     "text": "A limit of ten links for each step brings it down to 117.",
+     "say": "A limit of ten links for each step brings it down to one hundred and seventeen."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A result with everybody in it says nothing."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Metro Water moves from RiverPay to TrustWire."
+    },
+    {
+     "text": "The old link gets an end date. The new link starts on the same day."
+    },
+    {
+     "text": "A question about today gets TrustWire."
+    },
+    {
+     "text": "A question about an October payment gets RiverPay. Both answers are right."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Close the old fact. Do not delete it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A parser reads your code and writes a link for each call. No model reads it."
+    },
+    {
+     "text": "The graph then finds the callers of a function, hop by hop."
+    },
+    {
+     "text": "Some links are guesses, so each link has a tag: extracted or inferred."
+    },
+    {
+     "text": "An agent must check a guess in the file before it trusts the path."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One guessed link makes the full path a guess."
+   ]
+  }
+ ]
+}

@@ -42,6 +42,11 @@ def test_the_check_refuses_a_link_that_the_note_does_not_hold():
     assert graph_extract.parse("no links here", note) == ([], 1)
 
 
+def test_a_known_name_repairs_or_refuses_a_link():
+    assert graph_extract.to_known(("Payments to Metro Water", "PAID_THROUGH", "RiverPay")) == ("Metro Water", "PAID_THROUGH", "RiverPay")
+    assert graph_extract.to_known(("Metro Aqua", "PAID_THROUGH", "RiverPay")) is None
+
+
 def test_the_grade_needs_exactly_the_right_bank():
     assert two_hop_answers.grade("Harbor Bank.", {"Harbor Bank"}) == "right"
     assert two_hop_answers.grade("Harbor Bank or Cedar Bank", {"Harbor Bank"}) == "wrong bank"

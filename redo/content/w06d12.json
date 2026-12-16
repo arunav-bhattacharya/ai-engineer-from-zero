@@ -1,0 +1,466 @@
+{
+ "id": "w06d12",
+ "title": "Graph search and graph memory in Postgres",
+ "minutes": 50,
+ "goal": "You can save entities and links in Postgres, and answer a question that needs two hops. You can also measure when a graph is better than vector search, and when it is not.",
+ "guess": {
+  "q": "No note names both a payee and its bank. Vector search gives the five nearest of 106 notes. For how many of 24 questions (\"Which bank settles the payments to Metro Water?\") did it find both notes?",
+  "options": [
+   "All 24, because the words of the question are in the notes",
+   "10, because the second note does not name the payee",
+   "0, because a vector search can return only one fact",
+   "23, because five notes are enough for two facts"
+  ],
+  "answer": 1,
+  "why": "The second note names only the network and the bank. In our run it was in the top five for 10 of 24 questions. With a graph in two tables, all 24 questions got both notes."
+ },
+ "terms": [
+  {
+   "term": "Entity",
+   "plain": "A thing with a name, such as a payee, a bank or a function. A graph also calls it a node."
+  },
+  {
+   "term": "Link",
+   "plain": "A typed connection from one entity to another. A graph also calls it an edge."
+  },
+  {
+   "term": "Hop",
+   "plain": "One step along a link. A question with two hops needs two links."
+  },
+  {
+   "term": "Knowledge graph",
+   "plain": "Facts saved as entities and links, so that a query can follow them."
+  },
+  {
+   "term": "Recursive query",
+   "plain": "A SQL query that uses its own result again, step by step. It can follow links."
+  },
+  {
+   "term": "Hub",
+   "plain": "An entity with very many links. A walk through a hub reaches almost everything."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A question with two hops",
+   "body": "Use a graph when the answer needs two facts, and no text holds both.\n\nA customer of Acme BillPay asks: \"Which bank settles the payments to Metro Water?\" Two notes have the answer:\n\n- Payments to Metro Water go through RiverPay.\n- RiverPay settles its payments at Harbor Bank.\n\nEach note is one link, and the question needs two. This is a question with two hops. The second note does not name Metro Water. So a vector search has no strong reason to find it.\n\nWe tested this with 106 short notes about 24 payees, 8 networks and 5 banks. All are invented. Plain vector search gave the five nearest notes for each question:\n\n- One hop (\"Which network carries ...\"): all 24 questions got the one that they need.\n- Two hops: only 10 of 24 got both notes.\n\nThen `qwen3.5:4b` answered 24 questions about banks from these notes. With vector search, 10 answers were right, 2 named a wrong bank, and 12 said \"not known\". With the notes from a graph, all 24 were right. The model was the same. Only the notes changed.\n\nCan you send more notes? Yes, and in a small world it works. With 20 notes for each question, all 24 questions with a name got both notes. But the prompt is then four times as long, and a real company has more than 8 networks.\n\nNext action: run the box below, and read the notes that each method finds.",
+   "refs": [],
+   "fig": {
+    "id": "hops",
+    "title": "The second fact does not name the payee",
+    "lead": "The two notes behind one answer.",
+    "caption": "Vector search finds the first note, because it has the words of the question. RiverPay is the link to the second one."
+   },
+   "try": {
+    "title": "Compare the notes of two methods",
+    "minutes": 6,
+    "steps": [
+     "Start Postgres with `make up`, and open the Ollama app.",
+     "Make `rag/graph_facts.py`, `rag/graph_store.py` and `rag/graph_search.py` from the Code section.",
+     "Run `uv run python -m rag.graph_search \"Which bank settles the payments to Copper Gas?\"`."
+    ],
+    "expect": "Plain vector search finds `Payments to Copper Gas go through OpenLane.`, and two notes about other networks and their banks. It does not find the bank of OpenLane. The graph prints two notes, and the second one is `OpenLane settles its payments at Cedar Bank.`"
+   }
+  },
+  {
+   "h": "Two tables make a graph",
+   "body": "Save names in one table and links in another. You need no graph database for this.\n\nA graph has two kinds of thing. An entity is a thing with a name, such as Metro Water. A link goes from one entity to another, and it has a type, such as `PAID_THROUGH`. In the lab, `links` has five important columns:\n\n- `src`, `rel` and `dst`: from where, what kind, and to where.\n- `note_id`: the source of the link. A link with no source cannot go in.\n- `from_day` and `to_day`: the time in which the link is true.\n\nWho writes the links? For text, a model can do it. `rag/graph_extract.py` sends each note to the local model, with a closed list of two relations. Then code checks the reply: the relation must be on the list, and both names must be in the note. In our runs, it refused nothing, and four to six of the 32 links were still wrong. The model wrote \"Payments to Pioneer Water\" as the name.\n\nWhy is one wrong name so bad? \"Payments to Pioneer Water\" and \"Pioneer Water\" become two entities, and the path ends between them. So `to_known()` compares each name with the names in your own tables. With it, all 32 links were right. A name that is in no table is refused, and a person looks at it.\n\nOne limit stays. No check proves that the note says what the link says. So keep the source, and test a sample by hand.\n\nIf the facts are already in tables, do not ask a model. A foreign key is a link, and it is always right.\n\nNext action: run the box below, and read one wrong name.",
+   "refs": [],
+   "fig": {
+    "id": "link",
+    "title": "Each link keeps its source and its dates",
+    "lead": "One row of the table `links`, with its parts.",
+    "caption": "With the source, an answer can cite the note. With the dates, a question about the past gets the old link."
+   },
+   "try": {
+    "title": "Let the model write the links",
+    "minutes": 6,
+    "steps": [
+     "Make `rag/graph_extract.py` with the code of the box, and run it.",
+     "Compare the two lines with the number of right links.",
+     "Remove one bank from `NAMES`, and run it again. Count the links that you lose."
+    ],
+    "expect": "The last lines compare two checks. With the names as the model wrote them, our runs had 26 to 28 right links and 4 to 6 wrong ones. With the names from the tables, all 32 were right. Your numbers can be different.",
+    "code": {
+     "title": "rag/graph_extract.py",
+     "lang": "python",
+     "src": "# rag/graph_extract.py\n\"\"\"Let a local model write the links, and let code check each one. Then compare them with the true links.\nRun from the repo root: uv run python -m rag.graph_extract             (Ollama only, no Postgres; 106 short calls)\n\"\"\"\nimport json\nimport re\nfrom collections import Counter\n\nfrom llm import chat\nfrom rag.graph_facts import BANKS, NETWORKS, PAYEES, notes\n\nRELATIONS = {\"PAID_THROUGH\": \"payments to a payee go through a network\",\n             \"SETTLES_AT\": \"a network settles its payments at a bank\"}\nNAMES = [p[\"name\"] for p in PAYEES] + NETWORKS + BANKS      # the names from your own tables\nPROMPT = \"\"\"Find the links in the note. Use only these relations:\n{relations}\n\nReply with JSON only: a list of objects with the keys \"src\", \"rel\" and \"dst\".\nCopy the names exactly from the note. If the note has no such link, reply with [].\n\nNote: {note}\"\"\"\n\n\ndef ask(note):\n    relations = \"\\n\".join(f\"- {name}: {what}\" for name, what in RELATIONS.items())\n    return chat([{\"role\": \"user\", \"content\": PROMPT.format(relations=relations, note=note)}], temperature=0)\n\n\ndef parse(reply, note):\n    \"\"\"Keep a link only if its relation is on the list and both names are in the note. Returns (links, number refused).\"\"\"\n    try:\n        rows = json.loads(re.search(r\"\\[.*\\]\", reply, re.DOTALL).group(0))\n    except (AttributeError, ValueError):\n        return [], 1\n    links = [(r.get(\"src\"), r.get(\"rel\"), r.get(\"dst\")) for r in rows if isinstance(r, dict)]\n    good = [(s, r, d) for s, r, d in links if r in RELATIONS and s and d and s != d and str(s) in note and str(d) in note]\n    return good, len(rows) - len(good)\n\n\ndef to_known(link, names=NAMES):\n    \"\"\"Replace \"Payments to Metro Water\" with the known name in it. None if a side has no known name, or more than one.\"\"\"\n    src, rel, dst = link\n    ends = [[n for n in names if n in text] for text in (src, dst)]\n    return (ends[0][0], rel, ends[1][0]) if len(ends[0]) == len(ends[1]) == 1 else None\n\n\nif __name__ == \"__main__\":\n    rows = [(note, set(true), *parse(ask(note), note)) for _, note, true in notes()]\n    total = sum(len(true) for _, true, _, _ in rows)\n    print(f\"{total} true links. Links refused, because the note does not hold them: {sum(r[3] for r in rows)}\")\n    for label, fix in ((\"names as the model wrote them\", lambda x: x), (\"names from your tables\", to_known)):\n        count, wrong = Counter(), []\n        for _, true, links, _ in rows:\n            found = {fix(link) for link in links} - {None}\n            count.update(right=len(found & true), wrong=len(found - true))\n            wrong += found - true\n        print(f\"{label:30} {count['right']} right, {count['wrong']} wrong\", *(f\"   {w}\" for w in wrong[:2]), sep=\"\\n\")\n",
+     "run": "uv run python -m rag.graph_extract"
+    }
+   }
+  },
+  {
+   "h": "Find the start, then follow the links",
+   "body": "Let vector search find the start, and let SQL follow the links. The two together answer more than each one alone.\n\nThe walk is one SQL query. [A recursive query](https://www.postgresql.org/docs/18/queries-with.html) starts with some entities, joins `links`, and repeats with the new entities. `WALK` in `rag/graph_store.py` has three guards: a limit of hops, no circles, and only links that are true on the given day.\n\nWhere does the walk start? The lab has two ways. `named_in()` looks for the exact names in the question. If it finds none, vector search gives the nearest note, and the names in that note are the start.\n\nThe figure shows the second kind of question: \"Which bank settles the payments to the water company of Northfield?\" The question has no name that the graph knows. The graph alone found nothing in all 24 cases. Vector search alone also completed none. Together, they completed 22 of 24.\n\n| Questions with all the needed notes | Vector, 5 notes | Graph | Both |\n|---|---|---|---|\n| One hop | 24 of 24 | 24 of 24 | 24 of 24 |\n| Two hops | 10 of 24 | 24 of 24 | 24 of 24 |\n| Two hops, no name | 0 of 24 | 0 of 24 | 22 of 24 |\n| All payees of one bank | 0 of 5 | 5 of 5 | 5 of 5 |\n\nThe last row is a different kind of question: \"Harbor Bank is closed today. Which payees does this stop?\" It needs each matching link, and not the best five. The walk goes against the arrows, and it finds all.\n\nFor a question with one hop, the graph gives nothing more. If most of your questions are like that, do not build one.\n\nNext action: run the box below, and compare your table with this one.",
+   "refs": [
+    {
+     "title": "WITH queries and recursion (PostgreSQL docs)",
+     "url": "https://www.postgresql.org/docs/18/queries-with.html",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "both",
+    "title": "Vector search finds the start, and the links give the rest",
+    "lead": "One question with no name, from the words to the bank.",
+    "caption": "For 24 questions of this kind, the two methods together found all notes for 22. Each method alone completed none."
+   },
+   "try": {
+    "title": "Measure the three methods",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run python -m rag.graph_search` with no question.",
+     "Run it with more notes: `K=20 uv run python -m rag.graph_search`.",
+     "Make `w06/two_hop_answers.py` with the code of the box, and run it."
+    ],
+    "expect": "The first run gives the table of this part. With `K=20`, vector search gets 24 of 24 for two hops and 14 of 24 with no name. For a full list, it still gets 0 of 5. The last command shows 10 right answers with vector search, and 24 with both.",
+    "code": {
+     "title": "w06/two_hop_answers.py",
+     "lang": "python",
+     "src": "# w06/two_hop_answers.py: the same model, with notes from vector search and with notes from the graph. Who names the right bank?\n# Run: uv run python w06/two_hop_answers.py      (needs: make up, Ollama; 48 short calls)\nfrom collections import Counter\n\nfrom llm import chat\nfrom rag import graph_search, graph_store\nfrom rag.graph_facts import BANKS, questions\n\nPROMPT = \"\"\"Answer from the notes only. If the notes do not connect the payee to a bank, reply: not known.\nReply with the name of the bank, or with: not known.\n\nNotes:\n{notes}\n\nQuestion: {q}\"\"\"\n\n\ndef grade(reply, answer):\n    named = {b for b in BANKS if b.lower() in reply.lower()}\n    return \"right\" if named == answer else \"not known\" if not named else \"wrong bank\"\n\n\nif __name__ == \"__main__\":\n    asked = [(q, a) for kind, q, a in questions() if kind.startswith(\"two hops\")][::2]\n    with graph_store.connect() as conn:\n        graph_search.load(conn)\n        for name in (\"vector\", \"vector, then graph\"):\n            result = Counter()\n            for q, answer in asked:\n                notes = \"\\n\".join(graph_search.METHODS[name](conn, q))\n                result[grade(chat([{\"role\": \"user\", \"content\": PROMPT.format(notes=notes, q=q)}], temperature=0), answer)] += 1\n            print(f\"{name:20} {len(asked)} questions: \" + \", \".join(f\"{result[k]} {k}\" for k in (\"right\", \"wrong bank\", \"not known\")))\n",
+     "run": "uv run python w06/two_hop_answers.py"
+    }
+   }
+  },
+  {
+   "h": "What a hop costs",
+   "body": "Limit the hops, and limit the links that the walk follows at each step. One entity with many links makes the rest slow.\n\nSuch an entity is a hub. A shared device, a large bank and the country \"US\" are hubs. Each path that touches a hub continues to all its neighbors.\n\nThe lab makes 2,000 people, and each one links to 3 others. Then it adds one shared device that links to all.\n\nThe figure shows the paths of a walk with 3 hops. Without the device, the walk follows 35 paths. With it, 14,030. With 4 hops, it is 65,977, and the walk reaches all 2,000 people. A result with everybody in it says nothing.\n\nA limit of 10 links for each step brings the 14,030 paths down to 117. The price is clear: the walk now misses links. So choose which ones to keep, for example the newest. Or do not follow hubs at all.\n\n[Airbnb has this problem](https://airbnb.tech/infrastructure/scaling-airbnbs-identity-graph-with-a-unified-knowledge-graph-infrastructure/) at a large scale. Its identity graph links users, to find connected accounts. It has 7 billion nodes and 11 billion links, and about 5 million new links come each day. Most queries have 4 to 8 hops. The team names entities with many links as a cause of its slowest queries.\n\nThe storage changed with the size. Airbnb first had a relational database and a key-value store. A hosted graph service came next. Now it runs JanusGraph with DynamoDB for the storage. An earlier graph, for categories of travel, [used a relational database](https://www.infoq.com/news/2019/03/wei-airbnb-knowledge-graph).\n\nSo start in Postgres. Move when you measure a reason, such as long paths over billions of links.\n\nNext action: run the box below, and watch the paths grow.",
+   "refs": [
+    {
+     "title": "Scaling the identity graph with a unified knowledge graph infrastructure (Airbnb)",
+     "url": "https://airbnb.tech/infrastructure/scaling-airbnbs-identity-graph-with-a-unified-knowledge-graph-infrastructure/",
+     "kind": "read"
+    },
+    {
+     "title": "The knowledge graph of Airbnb: an interview (InfoQ)",
+     "url": "https://www.infoq.com/news/2019/03/wei-airbnb-knowledge-graph",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "hub",
+    "title": "One hub turns 35 paths into 14,030",
+    "lead": "The paths of a walk with 3 hops, from one person.",
+    "caption": "2,000 people with 3 links each. The hub is one shared device. The bars have one scale, so 35 and 117 are almost too short to see."
+   },
+   "try": {
+    "title": "Add one hub",
+    "minutes": 4,
+    "steps": [
+     "Make `w06/hub_cost.py` with the code of the box, and run it.",
+     "Compare the second and the fourth number in the rows with a hub.",
+     "Set the limit to 3 links a step, and run it again."
+    ],
+    "expect": "`no hub` shows 3, 11, 35 and 107 paths. `one hub` shows 4, 2,014, 14,030 and 65,977. With at most 10 links a step: 4, 25, 117 and 473. The random numbers have a fixed start, so you get the same counts.",
+    "code": {
+     "title": "w06/hub_cost.py",
+     "lang": "python",
+     "src": "# w06/hub_cost.py: how many paths does a walk follow, with and without one entity that links to all others? (Postgres only)\n# Run: uv run python w06/hub_cost.py      (needs: make up)\nimport random\n\nfrom rag import graph_store\n\nPEOPLE, LINKS = 2000, 3        # each person has links to 3 other people\nWALK = \"\"\"WITH RECURSIVE walk AS (\n  SELECT 1::bigint AS id, 0 AS depth, ARRAY[1::bigint] AS path\n  UNION ALL\n  SELECT n.id, w.depth + 1, w.path || n.id FROM walk w\n  CROSS JOIN LATERAL (SELECT dst AS id FROM pairs WHERE src = w.id AND NOT dst = ANY(w.path) ORDER BY dst LIMIT %(fan)s) n\n  WHERE w.depth < %(hops)s)\nSELECT count(*), count(DISTINCT id) FROM walk WHERE depth > 0\"\"\"\n\n\ndef build(conn, hub):\n    rnd = random.Random(7)\n    conn.execute(\"DROP TABLE IF EXISTS pairs; CREATE TEMP TABLE pairs (src bigint, dst bigint, PRIMARY KEY (src, dst))\")\n    pairs = {(a, b) for a in range(1, PEOPLE + 1) for b in rnd.sample(range(1, PEOPLE + 1), LINKS) if a != b}\n    if hub:                    # one shared device: every person links to it, and it links back to every person\n        pairs |= {(a, 0) for a in range(1, PEOPLE + 1)} | {(0, a) for a in range(1, PEOPLE + 1)}\n    with conn.cursor().copy(\"COPY pairs FROM STDIN\") as copy:\n        for p in sorted(pairs):\n            copy.write_row(p)\n\n\nif __name__ == \"__main__\":\n    with graph_store.connect() as db:\n        for label, hub, fan in ((\"no hub\", False, None), (\"one hub\", True, None), (\"one hub, at most 10 links a step\", True, 10)):\n            build(db, hub)\n            cells = [db.execute(WALK, {\"hops\": h, \"fan\": fan}).fetchone() for h in (1, 2, 3, 4)]\n            print(f\"{label:34}\" + \"\".join(f\"{paths:>9,}\" for paths, _ in cells) + \"   paths at 1, 2, 3, 4 hops\")\n            print(f\"{'':34}\" + \"\".join(f\"{seen:>9,}\" for _, seen in cells) + \"   different entities\")\n",
+     "run": "uv run python w06/hub_cost.py"
+    }
+   }
+  },
+  {
+   "h": "Memory that can change its mind",
+   "body": "When a fact changes, close the old link and add the new one. Then memory knows what is true now, and what was true before.\n\nAn agent that keeps notes as vectors has a problem with changes. Metro Water moved from RiverPay to TrustWire. Now two notes are in the store, and they say different things. In our test, the top result for \"Which network carries the payments to Metro Water?\" was the old note. The new note was second. The model must guess which one is current.\n\nWhy does the old note win? Vector search compares the words. It does not know that one sentence ends the other.\n\n`replace_link()` does two things in one transaction. It writes an end date on the old link, and it adds the new link with a start date. A walk for today then gives TrustWire and its bank. A walk for an old payment gives RiverPay and Harbor Bank. Both answers are right for their day.\n\nYou know this from an account history: you do not change the old row, you close it.\n\nThe rules of the lesson on memory hold here too:\n\n- Save a fact only if the user or a trusted system stated it. Text from a document can plant a false link.\n- Keep the links of each user apart, with a user ID in each row and in each query.\n- When a user asks you to delete a note, delete its links too. `note_id` finds them.\n\nOne question stays open in code: which relations can have only one open link? A payee has one network. A user can have three phones. Write that rule for each relation.\n\nNext action: run the box below, and ask about two different days.",
+   "refs": [],
+   "fig": {
+    "id": "dates",
+    "title": "The old link ends on the day that the new one starts",
+    "lead": "The network of Metro Water, as two links in time.",
+    "caption": "The same question gets RiverPay for a payment in October, and TrustWire for a payment today."
+   },
+   "try": {
+    "title": "Change one fact",
+    "minutes": 4,
+    "steps": [
+     "Make `w06/fact_change.py` with the code of the box, and run it.",
+     "Compare the first vector result with the graph for 2026-12-01.",
+     "Add a third day, 2026-11-15, and find out which link is true on that day."
+    ],
+    "expect": "Vector search shows the RiverPay note first. The graph for 2026-12-01 shows `Metro Water -> TrustWire -> Union Crest Bank`. The graph for 2026-10-01 shows `Metro Water -> RiverPay -> Harbor Bank`. On the day of the change, the new link is true.",
+    "code": {
+     "title": "w06/fact_change.py",
+     "lang": "python",
+     "src": "# w06/fact_change.py: a payee moves to another network. What do the two memories say, today and for an old payment?\n# Run: uv run python w06/fact_change.py      (needs: make up, Ollama with nomic-embed-text)\nfrom rag import graph_search, graph_store, ingest_events\n\nQUESTION = \"Which network carries the payments to Metro Water?\"\nNEW = (500, \"Since 15 November 2026, payments to Metro Water go through TrustWire.\")\n\nif __name__ == \"__main__\":\n    with graph_store.connect() as conn:\n        graph_search.load(conn)\n        vector = graph_search.vec(ingest_events.embed_texts([NEW[1]])[0])\n        conn.execute(\"INSERT INTO notes VALUES (%s, %s, %s::vector)\", (*NEW, vector))\n        graph_store.replace_link(conn, \"Metro Water\", \"PAID_THROUGH\", \"TrustWire\", NEW[0], \"2026-11-15\")\n\n        print(\"vector search, top 2:\")\n        for note in graph_search.vector_notes(conn, QUESTION, 2):\n            print(\"  \", note)\n        start = graph_store.named_in(conn, QUESTION)\n        for day in (\"2026-12-01\", \"2026-10-01\"):\n            print(f\"graph on {day}:\")\n            for name, depth, notes, path in graph_store.walk(conn, start, hops=2, day=day):\n                if depth:\n                    print(f\"   {' -> '.join(path)}   (note {notes[-1]})\")\n",
+     "run": "uv run python w06/fact_change.py"
+    }
+   }
+  },
+  {
+   "h": "A graph of code needs no model",
+   "body": "Build the graph of a code base with a parser. The links are exact, and the cost is zero tokens.\n\n\"What breaks if I change `chat()` in `llm.py`?\" is a question with many hops. A function calls `chat()`, a second one calls the first, and a test calls the second. A text search finds only the first hop.\n\n`w06/code_graph.py` reads the lab files with [the `ast` module of Python](https://docs.python.org/3/library/ast.html). Each function is an entity, and each call is a link. In our copy of the labs, it read 661 files and made 4,880 links. `llm.chat` has 83 direct callers, 58 at the second hop, and 40 at the third.\n\n[Graphify](https://github.com/Graphify-Labs/graphify) is a tool that does this for coding agents. It reads code with a parser, tree-sitter, and no model. A model reads only the documents and pictures. It uses no embeddings: the agent follows the links. Each link has a tag:\n\n- `EXTRACTED`: the source says it.\n- `INFERRED`: the tool worked it out.\n\nOur lab has the same two tags, and the test shows why they matter. For `box.seal()`, the parser does not know the type of `box`. If only one class has a method `seal`, the lab guesses that class. In our copy, 487 links are such guesses. 207 of them say that `list.append` is the method of one of our classes. They are all wrong.\n\nSo show the tag to the agent, and let it check an inferred link in the file. The same is true for links that a model writes from text.\n\nNext action: run the box below on a function that you want to change. Then do the task.",
+   "refs": [
+    {
+     "title": "Graphify (GitHub)",
+     "url": "https://github.com/Graphify-Labs/graphify",
+     "kind": "code"
+    },
+    {
+     "title": "ast, abstract syntax trees (Python docs)",
+     "url": "https://docs.python.org/3/library/ast.html",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "callers",
+    "title": "A change reaches 98 more callers than a text search shows",
+    "lead": "Who is hit when you change `llm.chat`.",
+    "caption": "Hop 2 and hop 3 have 58 and 40 callers. Counted in our copy of the labs, so your counts change when you add files."
+   },
+   "try": {
+    "title": "Find what a change breaks",
+    "minutes": 5,
+    "steps": [
+     "Make `w06/code_graph.py` with the code of the box, and run it.",
+     "Run it with a function of your own code, such as `uv run python w06/code_graph.py rag.ingest.main`.",
+     "Open one file of hop 2, and find the path to the function."
+    ],
+    "expect": "The first line shows the number of files and links, with the two tags. Then one line for each hop. In our copy, `llm.chat` has 83, 58 and 40 callers.",
+    "code": {
+     "title": "w06/code_graph.py",
+     "lang": "python",
+     "src": "# w06/code_graph.py: a graph of your own code, made with no model. What breaks if you change one function? (Python only)\n# Run: uv run python w06/code_graph.py llm.chat      (add a number for the hops)\nimport ast\nimport sys\nfrom collections import Counter, defaultdict\nfrom pathlib import Path\n\nROOT = Path(__file__).resolve().parent.parent\nSKIP = {\".venv\", \"envs\", \"node_modules\", \"adapters\"}\n\n\ndef methods(trees):\n    \"\"\"Method name -> the classes that have it, in all files.\"\"\"\n    out = defaultdict(set)\n    for module, tree in trees.items():\n        for c in (n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)):\n            for f in c.body:\n                if isinstance(f, ast.FunctionDef):\n                    out[f.name].add(f\"{module}.{c.name}\")\n    return out\n\n\ndef read(module, tree, owners):\n    \"\"\"Yield (caller, callee, tag). EXTRACTED: the file names the callee. INFERRED: only one class has this method.\"\"\"\n    known = {n.name: f\"{module}.{n.name}\" for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}\n    for node in ast.walk(tree):\n        if isinstance(node, ast.ImportFrom) and node.module and not node.level:\n            known.update({a.asname or a.name: f\"{node.module}.{a.name}\" for a in node.names})\n        elif isinstance(node, ast.Import):\n            known.update({a.asname or a.name: a.name for a in node.names})\n    for top in tree.body:\n        caller = f\"{module}.{top.name}\" if isinstance(top, (ast.FunctionDef, ast.ClassDef)) else module\n        for f in (n.func for n in ast.walk(top) if isinstance(n, ast.Call)):\n            if isinstance(f, ast.Name) and f.id in known:\n                yield caller, known[f.id], \"EXTRACTED\"\n            elif isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id in known:\n                yield caller, f\"{known[f.value.id]}.{f.attr}\", \"EXTRACTED\"\n            elif isinstance(f, ast.Attribute) and len(owners[f.attr]) == 1:\n                yield caller, f\"{min(owners[f.attr])}.{f.attr}\", \"INFERRED\"\n\n\ndef callers(links, target, hops):\n    \"\"\"Walk against the arrows: {caller: number of hops}.\"\"\"\n    into = defaultdict(set)\n    for a, b, _ in links:\n        into[b].add(a)\n    found, edge = {}, {target}\n    for hop in range(1, hops + 1):\n        edge = {c for t in edge for c in into[t]} - found.keys() - {target}\n        found |= dict.fromkeys(edge, hop)\n    return found\n\n\ndef graph(root=ROOT):\n    trees = {\".\".join(p.relative_to(root).with_suffix(\"\").parts): ast.parse(p.read_text(encoding=\"utf-8\"))\n             for p in sorted(root.rglob(\"*.py\")) if not SKIP & set(p.relative_to(root).parts)}\n    owners = methods(trees)\n    return len(trees), {link for module, tree in trees.items() for link in read(module, tree, owners)}\n\n\nif __name__ == \"__main__\":\n    target = sys.argv[1] if sys.argv[1:] else \"llm.chat\"\n    hops = int(sys.argv[2]) if sys.argv[2:] else 3\n    files, links = graph()\n    print(f\"{files} files, {len(links)} links: {dict(Counter(tag for _, _, tag in links))}\")\n    found = callers(links, target, hops)\n    for hop in range(1, hops + 1):\n        names = sorted(n for n, h in found.items() if h == hop)\n        print(f\"hop {hop}: {len(names):3} callers of {target}, for example {', '.join(names[:3])}\")\n",
+     "run": "uv run python w06/code_graph.py llm.chat"
+    }
+   }
+  }
+ ],
+ "analogy": "Think of a detective with a box of cards and a board.\n\n- Vector search looks through the box for the cards that sound like the question.\n- The graph is the board: pins for the names, and strings between them.\n- The detective takes one card, finds its pin, and follows the string.\n\nThe picture fails at one point. A detective sees when a string is wrong. Your code follows each link that is in the table, so each link needs a source.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "From a question with no name to the right bank",
+  "steps": [
+   {
+    "say": "The question has no name that the graph knows. So the exact search finds no start.",
+    "lang": "python",
+    "code": "q = \"Which bank settles the payments to the water company of Northfield?\"\ngraph_store.named_in(conn, q)   # []\n"
+   },
+   {
+    "say": "Vector search gives the nearest note. The name in this note is the start.",
+    "lang": "text",
+    "code": "Metro Water is the water company of Northfield.\n"
+   },
+   {
+    "say": "The first hop follows the link from Metro Water.",
+    "lang": "text",
+    "code": "Metro Water -PAID_THROUGH-> RiverPay      (note 2)\n"
+   },
+   {
+    "say": "The second hop follows the link from RiverPay. The limit is two hops, so the walk stops.",
+    "lang": "text",
+    "code": "RiverPay -SETTLES_AT-> Harbor Bank         (note 73)\n"
+   },
+   {
+    "say": "The prompt gets three notes: the first one, and the source of each link. The local model answers with the name of the bank.",
+    "lang": "text",
+    "code": "Harbor Bank\n"
+   }
+  ]
+ },
+ "code": [
+  {
+   "title": "rag/graph_facts.py",
+   "lang": "python",
+   "src": "# rag/graph_facts.py\n\"\"\"A FAKE payment world for the graph lesson: 24 payees, 8 networks, 5 banks, and 106 short notes about them.\nA payee is paid through a network, and a network settles at a bank. No note names a payee and its bank together.\n\"\"\"\nTOWNS = [\"Northfield\", \"Eastport\", \"Westbrook\", \"Southgate\", \"Lakeview\", \"Hillcrest\"]\nKINDS = [(\"Water\", \"water company\"), (\"Power\", \"power company\"), (\"Gas\", \"gas company\"), (\"Fiber\", \"internet company\")]\nFIRST = [\"Metro\", \"Blue\", \"Summit\", \"Coral\", \"Pioneer\", \"Juniper\", \"Falcon\", \"Harvest\", \"Crescent\", \"Maple\", \"Anchor\", \"Granite\",\n         \"Beacon\", \"Willow\", \"Copper\", \"Meadow\", \"Orchard\", \"Canyon\", \"Ember\", \"Prairie\", \"Silver\", \"Tundra\", \"Violet\", \"Zephyr\"]\nNETWORKS = [\"RiverPay\", \"QuickRail\", \"ClearPath\", \"NovaSend\", \"TrustWire\", \"PayLoop\", \"BrightLink\", \"OpenLane\"]\nBANKS = [\"Harbor Bank\", \"Cedar Bank\", \"Union Crest Bank\", \"First Plains Bank\", \"Lantern Bank\"]\n\nPAYEES = [{\"name\": f\"{FIRST[i]} {KINDS[i % 4][0]}\", \"what\": f\"the {KINDS[i % 4][1]} of {TOWNS[i // 4]}\",\n           \"network\": NETWORKS[(i * 5 + i // 8) % 8]} for i in range(24)]\nBANK_OF = {n: BANKS[(i * 3) % 5] for i, n in enumerate(NETWORKS)}\n\n\ndef notes():\n    \"\"\"All the notes, as (id, text, links). links are the true links of the note, for the test of the extraction.\"\"\"\n    out = []\n    for p in PAYEES:\n        out.append((f\"{p['name']} is {p['what']}.\", []))\n        out.append((f\"Payments to {p['name']} go through {p['network']}.\", [(p[\"name\"], \"PAID_THROUGH\", p[\"network\"])]))\n        out.append((f\"{p['name']} sends its bills on paper and by email.\", []))\n    for n in NETWORKS:\n        out.append((f\"{n} settles its payments at {BANK_OF[n]}.\", [(n, \"SETTLES_AT\", BANK_OF[n])]))\n        out.append((f\"{n} sends a status file each hour.\", []))\n        out.append((f\"The support desk of {n} answers by phone and by chat.\", []))\n    for b in BANKS:\n        out.append((f\"{b} publishes a list of its closing days.\", []))\n        out.append((f\"{b} sends its reports at 6 pm Eastern.\", []))\n    return [(i + 1, text, links) for i, (text, links) in enumerate(out)]\n\n\ndef questions():\n    \"\"\"(kind, question, the true answer as a set of names).\"\"\"\n    out = []\n    for p in PAYEES:\n        out.append((\"one hop\", f\"Which network carries the payments to {p['name']}?\", {p[\"network\"]}))\n        out.append((\"two hops\", f\"Which bank settles the payments to {p['name']}?\", {BANK_OF[p[\"network\"]]}))\n        out.append((\"two hops, no name\", f\"Which bank settles the payments to {p['what']}?\", {BANK_OF[p[\"network\"]]}))\n    for b in BANKS:\n        out.append((\"all payees of a bank\", f\"{b} is closed today. Which payees does this stop?\",\n                    {p[\"name\"] for p in PAYEES if BANK_OF[p[\"network\"]] == b}))\n    return out\n",
+   "run": "uv run pytest tests/test_graph.py -q"
+  },
+  {
+   "title": "rag/graph_store.py",
+   "lang": "python",
+   "src": "# rag/graph_store.py\n\"\"\"A small knowledge graph in Postgres: entities, links, and the note that each link comes from.\nAll tables live in the schema graph_lab. Needs: make up\n\"\"\"\nimport os\n\nimport psycopg\n\nDSN = os.getenv(\"DATABASE_URL\", \"postgresql://course:course@localhost:5432/course\")\n\nSCHEMA = \"\"\"\nCREATE EXTENSION IF NOT EXISTS vector;\nCREATE SCHEMA IF NOT EXISTS graph_lab;\nSET search_path TO graph_lab, public;\nCREATE TABLE IF NOT EXISTS notes (id bigint PRIMARY KEY, body text NOT NULL, embedding vector);\nCREATE TABLE IF NOT EXISTS entities (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, name text UNIQUE NOT NULL);\nCREATE TABLE IF NOT EXISTS links (\n  src bigint NOT NULL REFERENCES entities, rel text NOT NULL, dst bigint NOT NULL REFERENCES entities,\n  note_id bigint NOT NULL REFERENCES notes,        -- the source: no link without a note\n  from_day date NOT NULL DEFAULT '2026-01-01', to_day date,       -- to_day is empty while the link is true\n  PRIMARY KEY (src, rel, dst, from_day));\nCREATE INDEX IF NOT EXISTS links_dst ON links (dst, rel);          -- for a walk against the arrows\n\"\"\"\n\n# One row for each entity that the walk reaches: its depth, and the path from the start.\nWALK = \"\"\"\nWITH RECURSIVE walk AS (\n  SELECT id, 0 AS depth, ARRAY[id] AS path, ARRAY[]::bigint[] AS notes FROM entities WHERE id = ANY(%(start)s)\n  UNION ALL\n  SELECT l.{there}, w.depth + 1, w.path || l.{there}, w.notes || l.note_id\n  FROM walk w JOIN links l ON l.{here} = w.id\n  WHERE w.depth < %(hops)s AND NOT l.{there} = ANY(w.path)         -- stop at the limit, and never go in a circle\n    AND l.from_day <= %(day)s AND (l.to_day IS NULL OR l.to_day > %(day)s)\n)\nSELECT e.name, w.depth, w.notes, (SELECT array_agg(p.name ORDER BY x.n) FROM unnest(w.path) WITH ORDINALITY x(id, n)\n                                  JOIN entities p ON p.id = x.id) AS path\nFROM walk w JOIN entities e ON e.id = w.id ORDER BY w.depth, e.name\n\"\"\"\n\n\ndef connect():\n    conn = psycopg.connect(DSN, autocommit=True)\n    conn.execute(\"SET client_min_messages TO warning\")\n    conn.execute(SCHEMA)\n    return conn\n\n\ndef reset(conn):\n    conn.execute(\"TRUNCATE links, entities, notes\")\n\n\ndef entity(conn, name):\n    return conn.execute(\"\"\"INSERT INTO entities (name) VALUES (%s)\n                           ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name RETURNING id\"\"\", (name,)).fetchone()[0]\n\n\ndef add_link(conn, src, rel, dst, note_id, day=\"2026-01-01\"):\n    conn.execute(\"INSERT INTO links VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING\",\n                 (entity(conn, src), rel, entity(conn, dst), note_id, day))\n\n\ndef replace_link(conn, src, rel, dst, note_id, day):\n    \"\"\"A fact changed: close the old link and add the new one. The old link stays for questions about the past.\"\"\"\n    with conn.transaction():\n        conn.execute(\"UPDATE links SET to_day = %s WHERE src = %s AND rel = %s AND to_day IS NULL\", (day, entity(conn, src), rel))\n        add_link(conn, src, rel, dst, note_id, day)\n\n\ndef walk(conn, start, hops=2, back=False, day=\"2026-12-01\"):\n    \"\"\"Rows of (name, depth, note ids, path). back=True goes against the arrows: from a bank to its payees.\"\"\"\n    here, there = (\"dst\", \"src\") if back else (\"src\", \"dst\")\n    return conn.execute(WALK.format(here=here, there=there), {\"start\": start, \"hops\": hops, \"day\": day}).fetchall()\n\n\ndef named_in(conn, text):\n    \"\"\"The entities whose names are in the text. This is exact: it finds no synonym.\"\"\"\n    return [r[0] for r in conn.execute(\"SELECT id FROM entities WHERE strpos(lower(%s), lower(name)) > 0\", (text,)).fetchall()]\n",
+   "run": "uv run pytest tests/test_graph.py -q"
+  },
+  {
+   "title": "rag/graph_search.py",
+   "lang": "python",
+   "src": "# rag/graph_search.py\n\"\"\"Plain vector search, graph search, and the two together, on the same 106 notes.\nRun from the repo root: uv run python -m rag.graph_search              (needs: make up, Ollama with nomic-embed-text)\n                        uv run python -m rag.graph_search \"Which bank settles the payments to Metro Water?\"\n\"\"\"\nimport os\nimport sys\nfrom collections import Counter\n\nfrom rag import graph_facts, graph_store, ingest_events\n\ningest_events.EMBED = os.getenv(\"EMBED\", \"ollama\")\nK = int(os.getenv(\"K\", \"5\"))         # notes in the prompt for plain vector search\n\n\ndef vec(v):\n    return \"[\" + \",\".join(f\"{x:.6f}\" for x in v) + \"]\"\n\n\ndef load(conn):\n    \"\"\"Save the notes with their vectors, and the true links. rag/graph_extract.py gets the links from a model.\"\"\"\n    graph_store.reset(conn)\n    rows = graph_facts.notes()\n    for (nid, text, _), v in zip(rows, ingest_events.embed_texts([text for _, text, _ in rows])):\n        conn.execute(\"INSERT INTO notes VALUES (%s, %s, %s::vector)\", (nid, text, vec(v)))\n    for nid, _, links in rows:\n        for src, rel, dst in links:\n            graph_store.add_link(conn, src, rel, dst, nid)\n\n\ndef vector_notes(conn, question, k=K):\n    q = vec(ingest_events.embed_texts([question], kind=\"query\")[0])\n    return [r[0] for r in conn.execute(\"SELECT body FROM notes ORDER BY embedding <=> %s::vector, id LIMIT %s\", (q, k)).fetchall()]\n\n\ndef graph_notes(conn, question, vector_start=False, hops=2):\n    \"\"\"The notes behind each link of the walk. With vector_start, the nearest note gives the start when no name matches.\"\"\"\n    start, first = graph_store.named_in(conn, question), []\n    if not start and vector_start:\n        first = vector_notes(conn, question, 1)\n        start = graph_store.named_in(conn, first[0])\n    back = \"which payees\" in question.lower()        # a real system lets the model choose the direction, from two tools\n    ids = {n for _, _, notes, _ in graph_store.walk(conn, start, hops, back) for n in notes}\n    return first + [r[0] for r in conn.execute(\"SELECT body FROM notes WHERE id = ANY(%s) ORDER BY id\", (list(ids),)).fetchall()]\n\n\nMETHODS = {\"vector\": vector_notes, \"graph\": graph_notes,\n           \"vector, then graph\": lambda conn, q: graph_notes(conn, q, vector_start=True)}\n\n\ndef complete(notes, question_kind, question, answer):\n    \"\"\"True if the notes hold each link that the answer needs. A bank with no path from the payee does not count.\"\"\"\n    text = \" \".join(notes)\n    payees = answer if question_kind.startswith(\"all\") else [p[\"name\"] for p in graph_facts.PAYEES if p[\"name\"] in question or p[\"what\"] in question]\n    for p in (p for p in graph_facts.PAYEES if p[\"name\"] in payees):\n        need = [f\"{p['name']} go through {p['network']}\"]\n        if question_kind != \"one hop\":\n            need.append(f\"{p['network']} settles its payments at {graph_facts.BANK_OF[p['network']]}\")\n        if not all(n in text for n in need):\n            return False\n    return True\n\n\nif __name__ == \"__main__\":\n    with graph_store.connect() as conn:\n        load(conn)\n        if sys.argv[1:]:\n            for name, method in METHODS.items():\n                print(name, *(f\"   {n}\" for n in method(conn, \" \".join(sys.argv[1:]))), sep=\"\\n\")\n            raise SystemExit\n        print(f\"Questions with all the needed notes. Plain vector search gets {K} notes.\")\n        total = Counter(kind for kind, _, _ in graph_facts.questions())\n        print(f\"{'':22}\" + \"\".join(f\"{m:>20}\" for m in METHODS))\n        good, size = Counter(), Counter()\n        for kind, q, answer in graph_facts.questions():\n            for name, method in METHODS.items():\n                found = method(conn, q)\n                good[kind, name] += complete(found, kind, q, answer)\n                size[name] += len(found)\n        for kind, n in total.items():\n            print(f\"{kind:22}\" + \"\".join(f\"{good[kind, m]:>13} of {n:>3}\" for m in METHODS))\n        print(f\"{'notes for a question':22}\" + \"\".join(f\"{size[m] / total.total():>20.1f}\" for m in METHODS))\n",
+   "run": "uv run python -m rag.graph_search"
+  },
+  {
+   "title": "tests/test_graph.py",
+   "lang": "python",
+   "src": "# tests/test_graph.py\n\"\"\"The graph lesson: the facts, the extraction check, the code graph, and the walk in Postgres.\nThe tests with a database use their own schema, graph_test, and drop it at the end. With no Postgres they are skipped.\nNo model and no key. Run from the repo root: uv run pytest tests/test_graph.py -q\n\"\"\"\nimport ast\n\nimport psycopg\nimport pytest\n\nfrom rag import graph_extract, graph_facts, graph_search, graph_store, ingest_events\nfrom w06 import code_graph, hub_cost, two_hop_answers\n\n\n@pytest.fixture\ndef conn(monkeypatch):\n    monkeypatch.setattr(ingest_events, \"EMBED\", \"toy\")\n    try:\n        psycopg.connect(graph_store.DSN, connect_timeout=2).close()\n    except psycopg.OperationalError:\n        pytest.skip(\"no Postgres: run make up\")\n    monkeypatch.setattr(graph_store, \"SCHEMA\", graph_store.SCHEMA.replace(\"graph_lab\", \"graph_test\"))\n    with graph_store.connect() as c:\n        graph_search.load(c)\n        yield c\n        c.execute(\"DROP SCHEMA graph_test CASCADE\")\n\n\ndef test_no_note_names_a_payee_and_its_bank():\n    rows = graph_facts.notes()\n    assert len(rows) == 106\n    assert not [t for _, t, _ in rows if any(p[\"name\"] in t for p in graph_facts.PAYEES) and any(b in t for b in graph_facts.BANKS)]\n    assert {n[\"network\"] for n in graph_facts.PAYEES} == set(graph_facts.NETWORKS)\n\n\ndef test_the_check_refuses_a_link_that_the_note_does_not_hold():\n    note = \"Payments to Metro Water go through RiverPay.\"\n    good = '[{\"src\": \"Metro Water\", \"rel\": \"PAID_THROUGH\", \"dst\": \"RiverPay\"}]'\n    assert graph_extract.parse(good, note) == ([(\"Metro Water\", \"PAID_THROUGH\", \"RiverPay\")], 0)\n    assert graph_extract.parse(good.replace(\"RiverPay\", \"Harbor Bank\"), note) == ([], 1)\n    assert graph_extract.parse(good.replace(\"PAID_THROUGH\", \"OWNS\"), note) == ([], 1)\n    assert graph_extract.parse(\"no links here\", note) == ([], 1)\n\n\ndef test_a_known_name_repairs_or_refuses_a_link():\n    assert graph_extract.to_known((\"Payments to Metro Water\", \"PAID_THROUGH\", \"RiverPay\")) == (\"Metro Water\", \"PAID_THROUGH\", \"RiverPay\")\n    assert graph_extract.to_known((\"Metro Aqua\", \"PAID_THROUGH\", \"RiverPay\")) is None\n\n\ndef test_the_grade_needs_exactly_the_right_bank():\n    assert two_hop_answers.grade(\"Harbor Bank.\", {\"Harbor Bank\"}) == \"right\"\n    assert two_hop_answers.grade(\"Harbor Bank or Cedar Bank\", {\"Harbor Bank\"}) == \"wrong bank\"\n    assert two_hop_answers.grade(\"not known\", {\"Harbor Bank\"}) == \"not known\"\n\n\ndef test_code_graph_tags_each_link():\n    trees = {\"a\": ast.parse(\"def load(): pass\\nclass Box:\\n    def seal(self): pass\\n\"),\n             \"b\": ast.parse(\"from a import load\\ndef run(box):\\n    load()\\n    box.seal()\\n\"),\n             \"c\": ast.parse(\"import b\\ndef main():\\n    b.run(1)\\n\")}\n    owners = code_graph.methods(trees)\n    links = {link for m, t in trees.items() for link in code_graph.read(m, t, owners)}\n    assert links == {(\"b.run\", \"a.load\", \"EXTRACTED\"), (\"b.run\", \"a.Box.seal\", \"INFERRED\"), (\"c.main\", \"b.run\", \"EXTRACTED\")}\n    assert code_graph.callers(links, \"a.load\", 3) == {\"b.run\": 1, \"c.main\": 2}\n\n\ndef test_the_graph_finds_every_answer_that_needs_two_links(conn):\n    for kind, q, answer in graph_facts.questions():\n        if kind != \"two hops, no name\":\n            assert graph_search.complete(graph_search.graph_notes(conn, q), kind, q, answer), q\n\n\ndef test_the_walk_keeps_the_path_and_stops_at_the_limit(conn):\n    start = graph_store.named_in(conn, \"payments to metro water\")\n    assert [r[3] for r in graph_store.walk(conn, start, hops=1)] == [[\"Metro Water\"], [\"Metro Water\", \"RiverPay\"]]\n    assert graph_store.walk(conn, start, hops=2)[-1][0] == \"Harbor Bank\"\n    graph_store.add_link(conn, \"Harbor Bank\", \"SETTLES_AT\", \"Metro Water\", 1)       # a circle\n    assert len(graph_store.walk(conn, start, hops=9)) == 3\n\n\ndef test_a_changed_fact_closes_the_old_link(conn):\n    start = graph_store.named_in(conn, \"Metro Water\")\n    graph_store.replace_link(conn, \"Metro Water\", \"PAID_THROUGH\", \"TrustWire\", 1, \"2026-11-15\")\n    assert graph_store.walk(conn, start, 1, day=\"2026-12-01\")[-1][0] == \"TrustWire\"\n    assert graph_store.walk(conn, start, 1, day=\"2026-10-01\")[-1][0] == \"RiverPay\"\n\n\ndef test_a_link_needs_its_note(conn):\n    with pytest.raises(psycopg.errors.ForeignKeyViolation):\n        graph_store.add_link(conn, \"Metro Water\", \"PAID_THROUGH\", \"QuickRail\", 9999)\n\n\ndef test_one_hub_makes_the_walk_grow(conn):\n    paths = []\n    for hub, fan in ((False, None), (True, None), (True, 10)):\n        hub_cost.build(conn, hub)\n        paths.append(conn.execute(hub_cost.WALK, {\"hops\": 3, \"fan\": fan}).fetchone()[0])\n    assert paths == [35, 14030, 117]\n",
+   "run": "uv run pytest tests/test_graph.py -q"
+  }
+ ],
+ "kotlin": "On the JVM, the walk is the same SQL. Give it to the model as a tool with a small result. We did not run this code.\n\n```kotlin\n@Tool(\"Follow the links from a payee to its network and its bank. Returns the path and the source notes.\")\nfun pathOf(payee: String): List<Step> =\n    jdbc.query(WALK, mapOf(\"start\" to payee, \"hops\" to 2, \"day\" to LocalDate.now()), stepMapper)\n```\n\nKeep the limit of hops in your code, and not in the arguments of the tool. If not, the model can ask for ten hops through a hub.",
+ "mistake": "The usual mistake: a team builds the graph first, and then looks for questions. The extraction costs one model call for each chunk, names do not match, and most questions need one hop.\n\nStart with the questions. Take 30 real ones, and count how many need two facts from two texts. If there are few, better chunks or hybrid search give you more. If there are many, build the graph for those relations only.",
+ "tie_in": "You already follow links each day: a payment, its batch, its settlement file, its bank. That is a join of three tables. Where the links are in tables, give the agent a query as a tool. Use a model only for links that exist in text.",
+ "task": {
+  "title": "Make a graph of your own texts",
+  "steps": [
+   "Take ten short texts from your work, with no private data, or change the fake notes in `rag/graph_facts.py`.",
+   "Choose at most three relations. Write each one with its source type and its target type.",
+   "Write five questions that need two hops and five that need one, with the right answers.",
+   "Run the ten questions with plain vector search and with the graph. Write the two counts.",
+   "Write one sentence: build the graph, or do not. Then commit: `git add -A && git commit -m \"w06d12\"`."
+  ],
+  "hints": [
+   "Put your own payees, networks and banks into the lists at the top of `rag/graph_facts.py`. Then `questions()` makes the questions.",
+   "If the graph finds nothing, print `named_in()` first. Most errors are in the names."
+  ],
+  "done_when": "You have two counts for each of the two kinds of question, and one sentence that uses them."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, why vector search misses a question with two hops, and what a graph adds.",
+  "answer": "Vector search finds texts that are near the words of the question. In a question with two hops, the second text does not name the thing that you ask about, so it is not near. A graph saves each fact as a link between two names, and a query follows the links. Vector search is still useful to find the start when the question has no exact name."
+ },
+ "recap": [
+  "A question with two hops needs two facts that no single text holds. Vector search found both for 10 of 24 questions.",
+  "Two Postgres tables make a graph. Keep the source and the dates of each link.",
+  "Vector search finds the start, and a recursive query follows the links.",
+  "One hub turned 35 paths into 14,030. Limit the hops and the links for each step.",
+  "When a fact changes, close the old link and add the new one.",
+  "A parser makes a code graph with no model. Tag each link as extracted or inferred."
+ ],
+ "check": [
+  {
+   "q": "Your bot answers \"Which team owns the service that sends the late-fee email?\" wrong. One page says which service sends the email. Another page says who owns that service. What is the best repair?",
+   "options": [
+    "A larger embedding model, so that the two pages get a higher score",
+    "A lower temperature and a longer prompt, so that the model does not guess",
+    "A link from the email to the service and from the service to the team",
+    "Longer chunks, so that each page fits into one vector"
+   ],
+   "answer": 2,
+   "why": "The answer needs two facts from two pages, and the second page does not name the email. A walk over two links finds both. A better embedding still compares the page with the question."
+  },
+  {
+   "q": "A walk with three hops returns almost every customer for each question. What do you check first?",
+   "options": [
+    "Whether one entity, such as a device, links to all customers",
+    "Whether the recursive query has an index on the date columns",
+    "Whether the embedding of the question has the right task prefix",
+    "Whether the model wrote some links two times in the table"
+   ],
+   "answer": 0,
+   "why": "A hub joins everybody in two hops. Limit the links for each step, or do not follow that entity. An index makes the query faster, but the result still says nothing."
+  },
+  {
+   "q": "A payee moved to a new network in November. A user asks about a payment from October. What must the memory do?",
+   "options": [
+    "Return the new network, because old facts are wrong facts",
+    "Return both notes, and let the model choose the better one",
+    "Delete the old link at the change, so that only one link exists",
+    "Return the link that was true in October, by its two dates"
+   ],
+   "answer": 3,
+   "why": "The old link was true for the old payment. Close it with an end date, and ask with the day of the payment."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "In an interview, you can get this question: \"When do you use a graph with RAG?\" Answer in this order:\n\n1. Name the question type: two facts in two texts, or a complete list.\n2. Give a measure: the share of real questions of that type.\n3. Say where the links come from: tables first, a parser for code, and a model only for text.\n4. Name the cost: one model call for each chunk, wrong names, hubs, and updates.\n\nThen comes: \"Why not a graph database?\" For paths of two or three hops over data that is in Postgres, two tables and an index are enough. You keep transactions, access rules and backups. A graph database earns its place with long paths, very many links, and queries about the shape of the graph. Airbnb is such a case, with 4 to 8 hops over 11 billion links.\n\nTwo ideas make the lab version stronger:\n\n- Let vector search give three starts, and not one. In our test, 2 of 24 questions failed, because the nearest note was about a bank and not about the payee.\n- Score the paths. Graphify reports the confidence of a path as the confidence of its weakest hop. This is a good rule: one guessed link makes the full path a guess."
+ },
+ "sources": [
+  {
+   "title": "Scaling the identity graph with a unified knowledge graph infrastructure (Airbnb)",
+   "url": "https://airbnb.tech/infrastructure/scaling-airbnbs-identity-graph-with-a-unified-knowledge-graph-infrastructure/"
+  },
+  {
+   "title": "The knowledge graph of Airbnb: an interview (InfoQ)",
+   "url": "https://www.infoq.com/news/2019/03/wei-airbnb-knowledge-graph"
+  },
+  {
+   "title": "Graphify (GitHub)",
+   "url": "https://github.com/Graphify-Labs/graphify"
+  },
+  {
+   "title": "WITH queries and recursion (PostgreSQL docs)",
+   "url": "https://www.postgresql.org/docs/18/queries-with.html"
+  },
+  {
+   "title": "ast, abstract syntax trees (Python docs)",
+   "url": "https://docs.python.org/3/library/ast.html"
+  }
+ ],
+ "before": [
+  {
+   "id": "w05d4",
+   "idea": "pgvector adds a vector column and a distance operator to Postgres, so chunks and vectors sit in one table."
+  },
+  {
+   "id": "w05d5",
+   "idea": "Vector search returns the texts whose vectors are nearest to the question. Near means similar words and meaning."
+  },
+  {
+   "id": "w08d6",
+   "idea": "Long-term memory is a store of facts outside the model. Your code chooses what goes into the next prompt."
+  }
+ ],
+ "iso": {
+  "intro": "One question about a bank needs two facts in two notes. Step through the search that misses one and the links that connect them. Then see the cost of a hub, a changed fact, and a graph of code.",
+  "learn": [
+   "Why vector search misses the second fact",
+   "How two tables hold a graph",
+   "How search and links work together",
+   "Why one hub is expensive",
+   "How memory keeps a changed fact",
+   "Why a code graph needs no model"
+  ],
+  "steps": [
+   {
+    "t": "The second fact does not name the payee",
+    "sec": 0,
+    "b": "One note says Metro Water uses RiverPay. Another says RiverPay settles at Harbor Bank. The question names only Metro Water.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Vector search finds texts near the question. The second fact is not near."
+    ]
+   },
+   {
+    "t": "Two tables hold the names and the links",
+    "sec": 1,
+    "b": "Each link has a type, a source note and two dates. Code compares the names of each link with your own tables.",
+    "c": [
+     "next",
+     "Rule",
+     "No link without a source."
+    ]
+   },
+   {
+    "t": "Search finds the start, and the links give the rest",
+    "sec": 2,
+    "b": "With no name in the question, the two methods together completed 22 of 24 questions. Each one alone completed none.",
+    "c": [
+     "tip",
+     "Analogy",
+     "A card from the box, and then the strings on the board."
+    ]
+   },
+   {
+    "t": "One hub reaches everybody",
+    "sec": 3,
+    "b": "A shared device turned 35 paths into 14,030. A limit for each step stops this.",
+    "c": [
+     "warn",
+     "The trap",
+     "A result with everybody in it says nothing."
+    ]
+   },
+   {
+    "t": "A changed fact closes the old link",
+    "sec": 4,
+    "b": "The old link gets an end date. The new link starts on the same day.",
+    "c": [
+     "next",
+     "Rule",
+     "Close the old fact. Do not delete it."
+    ]
+   },
+   {
+    "t": "A parser writes the graph of your code",
+    "sec": 5,
+    "b": "It finds callers at each hop, with no model. A tag shows which links are guesses.",
+    "c": [
+     "insight",
+     "Key idea",
+     "One guessed link makes the full path a guess."
+    ]
+   }
+  ]
+ }
+}

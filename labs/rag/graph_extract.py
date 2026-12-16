@@ -7,10 +7,11 @@ import re
 from collections import Counter
 
 from llm import chat
-from rag.graph_facts import notes
+from rag.graph_facts import BANKS, NETWORKS, PAYEES, notes
 
 RELATIONS = {"PAID_THROUGH": "payments to a payee go through a network",
              "SETTLES_AT": "a network settles its payments at a bank"}
+NAMES = [p["name"] for p in PAYEES] + NETWORKS + BANKS      # the names from your own tables
 PROMPT = """Find the links in the note. Use only these relations:
 {relations}
 
@@ -36,12 +37,21 @@ def parse(reply, note):
     return good, len(rows) - len(good)
 
 
+def to_known(link, names=NAMES):
+    """Replace "Payments to Metro Water" with the known name in it. None if a side has no known name, or more than one."""
+    src, rel, dst = link
+    ends = [[n for n in names if n in text] for text in (src, dst)]
+    return (ends[0][0], rel, ends[1][0]) if len(ends[0]) == len(ends[1]) == 1 else None
+
+
 if __name__ == "__main__":
-    count = Counter()
-    for _, note, true in notes():
-        links, refused = parse(ask(note), note)
-        count.update(true=len(true), found=len(set(links) & set(true)), extra=len(set(links) - set(true)), refused=refused)
-        for link in set(links) - set(true):
-            print("  extra:", link, "from:", note)
-    print(f"{count['true']} true links. The model found {count['found']}, and added {count['extra']} that are not true. "
-          f"The check refused {count['refused']}.")
+    rows = [(note, set(true), *parse(ask(note), note)) for _, note, true in notes()]
+    total = sum(len(true) for _, true, _, _ in rows)
+    print(f"{total} true links. Links refused, because the note does not hold them: {sum(r[3] for r in rows)}")
+    for label, fix in (("names as the model wrote them", lambda x: x), ("names from your tables", to_known)):
+        count, wrong = Counter(), []
+        for _, true, links, _ in rows:
+            found = {fix(link) for link in links} - {None}
+            count.update(right=len(found & true), wrong=len(found - true))
+            wrong += found - true
+        print(f"{label:30} {count['right']} right, {count['wrong']} wrong", *(f"   {w}" for w in wrong[:2]), sep="\n")
