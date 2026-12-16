@@ -102,19 +102,19 @@
   /* toolloop: the model, your code and the payment system on one line. The accent is step 3: your code runs the function. */
   function toolloop(phone) {
     var W = phone ? 340 : 700, C = W / 2, d = phone ? 112 : 215, y = phone ? 46 : 62, bw = phone ? 46 : 60, bh = phone ? 38 : 46, kids = [];
-    kids.push(O.fChip(C - d, y), O.tag(C - d, y + 52, 'model'));
-    kids.push(O.fBox(C, y, bw, bh, 'sky', O.glyphs.code), O.tag(C, y + 52, 'your code'));
-    kids.push(O.fCyl(C + d, y, bw - 8, bh + 4, 'lilac'), O.tag(C + d, y + 52, phone ? 'system' : 'payments'));
+    kids.push(O.fChip(C - d, y), O.tag(C - d, y + (phone ? 56 : 52), 'model'));
+    kids.push(O.fBox(C, y, bw, bh, 'sky', O.glyphs.code), O.tag(C, y + (phone ? 56 : 52), 'your code'));
+    kids.push(O.fCyl(C + d, y, bw - 8, bh + 4, 'lilac'), O.tag(C + d, y + (phone ? 56 : 52), phone ? 'system' : 'payments'));
     var a0 = C - d + 25 + 8, a1 = C - bw / 2 - 9, b0 = C + bw / 2 + 8, b1 = C + d - (bw - 8) / 2 - 9;
     var req = [[a0, y - 9], [a1, y - 9]], res = [[a1 + 1, y + 9], [a0 + 1, y + 9]], run = [[b0, y], [b1, y]];
     kids.push(O.link(req, 'call', true), O.link(res, 'reply', true), O.link(run, 'call', false));
     var mq = O.mid(req, 0.5), mr = O.mid(res, 0.5), mu = O.mid(run, 0.5);
-    if (phone) kids.push(O.step(mq[0], y - 30, 2, true), O.step(mr[0], y + 30, 4, true), O.step(mu[0], y - 21, 3));
+    if (phone) kids.push(O.step(mq[0], y - 28, 2, true), O.step(mr[0], y + 28, 4, true), O.step(mu[0], y - 21, 3));
     else {
       kids.push(O.step(mq[0] - 34, y - 9, 2, true), O.step(mr[0] + 34, y + 9, 4, true), O.step(mu[0], y, 3));
       kids.push(O.note(mq[0], y - 28, 'tool request', { anchor: 'middle' }), O.note(mu[0], y - 20, 'runs the function', { anchor: 'middle', strong: true }));
     }
-    return { svg: O.svg(W, y + 72, 'The model sends a tool request to your code. Your code runs the function on the payment system. Your code sends the result back to the model.', kids),
+    return { svg: O.svg(W, y + (phone ? 76 : 72), 'The model sends a tool request to your code. Your code runs the function on the payment system. Your code sends the result back to the model.', kids),
       legend: phone ? [{ n: 2, text: 'tool request' }, { n: 3, text: 'your code runs the function', on: true }, { n: 4, text: 'result' }] : [{ n: 4, text: 'the result goes back to the model' }] };
   }
 
