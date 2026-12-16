@@ -16,7 +16,7 @@ import anthropic
 import openai
 from openai import OpenAI
 
-from helper import spend, trace
+from helper import command, spend, trace
 from helper.tools import TOOLS, run_tool
 
 PROVIDER = os.getenv("HELPER_AGENT") or ("fake" if os.getenv("HELPER_OFFLINE") == "1" else "claude")
@@ -128,6 +128,30 @@ def model_call(step, messages, n):
                 raise
 
 
+def use_tool(name, args, message, user_id, meta, by="model"):
+    """One tool call in its own span. helper/command.py compares a payment request with the typed message first."""
+    with trace.span(f"execute_tool {name}", **{"gen_ai.tool.name": name, "by": by}) as a:
+        wrong = command.check(message, name, args, user_id)      # the typed bill, amount and date win
+        out, is_error = (wrong, True) if wrong else run_tool(name, args, user_id)   # user_id: from login only
+        a["is_error"] = is_error
+        trace.content(a, "arguments", json.dumps(args))          # arguments can hold user data: opt in
+    meta["tools"].append(name)
+    if name == "billpay_request_payment" and not is_error:
+        meta["requests"].append(json.loads(out))
+    return out, is_error
+
+
+def finish(text, message, user_id, meta):
+    """The model is done. A complete command with no payment request gets its request from code.
+    Not for the fake provider: a script that plays the model must stay the only source of its calls."""
+    args = None if meta["requests"] or PROVIDER == "fake" else command.plan(message, user_id)
+    if args:
+        out, is_error = use_tool("billpay_request_payment", args, message, user_id, meta, by="code")
+        if not is_error:
+            text = f"{json.loads(out)['summary']}: please approve this payment in the app."
+    return text, meta
+
+
 def answer(message, user_id):
     """Same shape as every path: (text, meta). meta lists tools, payment requests and tokens for the trace."""
     step = {"claude": claude_step, "fake": FAKE.step}.get(PROVIDER, compat_step)
@@ -141,16 +165,13 @@ def answer(message, user_id):
         meta["tokens_in"] += tokens_in
         meta["tokens_out"] += tokens_out
         if not calls:
-            return text, meta
-        results = []
-        for call_id, name, args in calls:
-            with trace.span(f"execute_tool {name}", **{"gen_ai.tool.name": name}) as a:
-                out, is_error = run_tool(name, args, user_id)        # user_id from login, never from the model
-                a["is_error"] = is_error
-                trace.content(a, "arguments", json.dumps(args))      # arguments can hold user data: opt in
-            meta["tools"].append(name)
-            if name == "billpay_request_payment" and not is_error:
-                meta["requests"].append(json.loads(out))
-            results.append((call_id, out, is_error))
-        add_results(messages, results)
-    return SORRY, meta
+            read = None if meta["tools"] or PROVIDER == "fake" else command.lookup(message, user_id)
+            if read is None:
+                return finish(text, message, user_id, meta)
+            out, _ = use_tool(*read, message, user_id, meta, by="code")   # no bill facts without a read
+            messages.append({"role": "user", "content": f"The app ran {read[0]} for you. Result: {out}\n"
+                             "Use this result to do what I asked."})
+            continue
+        add_results(messages, [(call_id, *use_tool(name, args, message, user_id, meta))
+                               for call_id, name, args in calls])
+    return finish(SORRY, message, user_id, meta)

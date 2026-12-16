@@ -2,7 +2,8 @@
 """The policy path: your bot from rag/ (w06d4), behind one seam. It cites chunk ids, or it refuses.
 Now it runs the rag/ steps itself, so retrieval and the answer each get a span (w13d1),
 reads its threshold from HELPER_MIN_SCORE (w13d3), and makes one repair attempt when the reply
-cites an id it was never given (w13d6). The rag/ code itself is unchanged.
+cites an id it was never given (w13d6). Code also keeps the closest chunk by meaning in the sources.
+The rag/ code itself is unchanged.
 Run from the repo root: uv run python -m helper.policy "how much is the late fee" "Can I pay with Bitcoin?"
 """
 import os
@@ -15,7 +16,16 @@ from rag.acl import allowed_for
 from rag.rewrite import standalone
 
 week6.MIN_SCORE = float(os.getenv("HELPER_MIN_SCORE", week6.MIN_SCORE))   # the 0.5 from w05d6 was tuned for nomic
+POOL = 40                                         # every candidate of both searches, before the cut to TOP_K
 REPAIRS = int(os.getenv("HELPER_REPAIRS", "1"))   # retries when the reply cites unknown ids; 0 turns it off
+
+
+def keep_closest(ranked, k=week6.TOP_K):
+    """The first k chunks, plus the one closest in meaning if it is not there. Rank fusion can drop it: a chunk
+    that shares no word with the question is in one list only, so weaker chunks that are in both lists win."""
+    hits = ranked[:k]
+    closest = max(ranked, key=lambda h: h["cos"], default=None)
+    return hits if closest is None or closest in hits else hits + [closest]
 
 
 def repair(question, hits, note):
@@ -36,7 +46,8 @@ def answer(message, user_id, history=None):
     user = {"id": user_id, "roles": {"customer"}}         # customers never see staff-only docs (rag/acl.py)
     search_q = standalone(history or [], message)          # no history, no model call
     with trace.span("retrieval policy-docs", k=week6.TOP_K, min_score=week6.MIN_SCORE) as a:
-        hits, best = week6.gate1(search_q, keep=allowed_for(user))   # hybrid search, then gate 1
+        ranked, best = week6.gate1(search_q, k=POOL, keep=allowed_for(user))   # hybrid search, then gate 1
+        hits = keep_closest(ranked)
         a.update(best_cos=round(float(best), 3), kept=[h["id"] for h in hits])   # ids and scores, never chunk text
     if not hits:
         return week6.REFUSAL, {"retrieved": [], "sources": [], "note": "gate 1: nothing close enough"}
