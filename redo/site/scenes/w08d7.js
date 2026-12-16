@@ -18,17 +18,20 @@
     { t: 'Three tools, two kinds', short: 'Reads', sec: 0 },
     { t: 'Reads see only the bills of this user', short: 'Approval stop', sec: 1 },
     { t: 'The write waits at the approval stop', short: 'A repeat', sec: 2 },
-    { t: 'A repeat finds the first payment', short: 'A decline', sec: 2 },
-    { t: 'A decline goes back as a result', short: 'The test', sec: 3 },
-    { t: 'The test checks the table, five times', short: '', sec: 4 }
+    { t: 'A repeat on a new date needs the amount left', short: 'Too much', sec: 2 },
+    { t: 'The person stops what code cannot check', short: 'The test', sec: 3 },
+    { t: 'The test checks the table, 20 times', short: 'Why an agent', sec: 4 },
+    { t: 'Write down why this job needs an agent', short: '', sec: 5 }
   ];
-  var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
+  var NB = [4, 4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
   var HI = [[['read'], ['write'], ['gate'], ['app']], [['user'], ['read'], ['read'], ['app']], [['gate'], ['user'], ['write'], ['db']],
-    [['llm'], ['gate'], ['db'], ['db']], [['user'], ['gate'], ['llm'], ['user']], [['user'], ['gate'], ['db'], ['db']]];
+    [['user'], ['gate'], ['db'], ['write']], [['user'], ['write'], ['gate'], ['user']], [['user'], ['gate'], ['db'], ['db']],
+    [['app'], ['read'], ['gate'], ['app']]];
   var HOT = [[['ar'], ['gw'], ['ag'], ['am']], [['ua', 'am'], ['am', 'ar'], ['ar'], []], [['am', 'ag'], ['ua'], ['ua', 'ag', 'gw', 'wl'], ['wl', 'am']],
-    [['am', 'ag'], ['ua', 'gw'], ['wl'], []], [['ua', 'am', 'ar'], ['ua', 'ag'], ['am'], ['am', 'ua']], [['ua'], ['ag', 'gw', 'wl'], ['wl'], []]];
+    [['ua', 'am'], ['am', 'ag', 'ua'], ['gw', 'wl'], ['wl', 'am']], [['ua', 'am'], ['ag', 'gw', 'am'], ['ag', 'ua'], ['ua', 'am']], [['ua'], ['ag', 'gw', 'wl'], ['wl'], []],
+    [['ua', 'am'], ['ar'], ['ag', 'gw'], ['am']]];
   // rows in the payments table: 2 fake rows, then the scheduled payment
-  var ROWS = [[2, 2, 2, 2], [2, 2, 2, 2], [2, 2, 3, 3], [3, 3, 3, 3], [3, 3, 3, 3], [2, 3, 3, 3]];
+  var ROWS = [[2, 2, 2, 2], [2, 2, 2, 2], [2, 2, 3, 3], [3, 3, 4, 3], [2, 2, 2, 2], [2, 3, 3, 3], [2, 2, 2, 2]];
 
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
@@ -36,7 +39,7 @@
     var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var open = (s === 2 && b >= 2) || (s === 3 && b >= 1) || (s === 5 && b >= 1);
-    var shut = s === 4 && b >= 1;   // a decline: the stop stays shut, in red
+    var shut = s === 4 && b >= 3;   // a decline: the stop stays shut, in red
     var L = {
       ua: D.Connect(O.user, O.app, { id: 'ua', heads: 'both', variant: v('ua') }),
       am: D.Connect(O.app, O.llm, { id: 'am', heads: 'both', variant: v('am') }),
@@ -46,7 +49,7 @@
       wl: D.Connect(O.write, O.db, { id: 'wl', heads: 'both', variant: v('wl') })
     };
     var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
-    var ents = D.Ledger({ x: O.db.x, y: O.db.y, rows: ROWS[s][b], fresh: (s === 2 && b >= 2) || (s === 5 && b >= 1), highlight: hi.db }) +
+    var ents = D.Ledger({ x: O.db.x, y: O.db.y, rows: ROWS[s][b], fresh: (s === 2 && b >= 2) || (s === 3 && b === 2) || (s === 5 && b >= 1), highlight: hi.db }) +
       D.Tool({ x: O.write.x, y: O.write.y, mat: 'orange', highlight: hi.write }) +
       D.Gate({ x: O.gate.x, y: O.gate.y, state: open ? 'open' : 'closed', highlight: hi.gate }) +
       D.Tool({ x: O.read.x, y: O.read.y, highlight: hi.read }) +
@@ -94,35 +97,46 @@
       if (now(3)) { go('wl', 'id', 'back', { back: true }); go('am', 'id2', 'back', { delay: 1000 }); }
     }
     if (s === 3) {
-      over += note(R(0), 'the same call, sent again', 'sand', 0);
+      if (now(0)) over += say(USER_SAY, 'Did it work? Pay City Power $84.20 today, to be sure.', 'ask', 0);
       if (now(1)) over += say(USER_SAY, 'y', 'ask', 1);
-      if (at(1)) over += note(R(1), 'key = hash(u-100, BILL-1001, 8420, date)', 'violet', 1);
-      if (at(2)) over += note(TL(0), 'insert: nothing · PAY-7F3A21 · repeat: true', 'mint', 2);
-      if (at(3)) over += note(TL(1), 'rows for BILL-1001: still 1', 'mint', 3);
-      if (now(0)) { go('am', 'c', 'msg', { back: true }); go('ag', 'w', 'msg', { delay: 1000 }); }
-      if (now(1)) { go('ua', 'y', 'req'); go('gw', 'w2', 'msg', { delay: 1000 }); }
-      if (now(2)) { go('wl', 'k', 'mine'); go('wl', 'k2', 'back', { back: true, delay: 1100 }); }
+      if (at(1)) over += note(R(0), 'model: schedule_payment(BILL-1001, 84.20, today)', 'violet', 1);
+      if (at(2)) over += note(R(1), 'new date, new key', 'violet', 2);
+      if (now(2)) over += note(TL(1), 'key only: a 2nd row · 12 of 70 chats', 'danger', 2);
+      if (at(3)) { over += note(R(2), 'amount left: $0.00 · refused', 'mint', 3); over += note(TL(1), 'rows for BILL-1001: still 1', 'mint', 3); }
+      if (now(0)) { go('ua', 'q', 'req'); go('am', 'p', 'msg', { delay: 1000 }); }
+      if (now(1)) { go('am', 'c', 'msg', { back: true }); go('ua', 'y', 'req', { delay: 1000 }); go('ag', 'w', 'msg', { delay: 1600 }); }
+      if (now(2)) { go('gw', 'w2', 'msg'); go('wl', 'k', 'mine', { delay: 1000 }); }
+      if (now(3)) { go('wl', 'k2', 'poison', { back: true }); go('am', 'e', 'poison', { delay: 1000 }); }
     }
     if (s === 4) {
-      if (now(0)) over += say(USER_SAY, 'Pay my water bill today.', 'ask', 0);
-      if (now(1)) over += say(USER_SAY, 'n', 'ask', 1);
-      over += note(R(0), 'find_bills("water") → BILL-1002 · $41.75', 'violet', 0);
-      if (at(1)) over += note(R(1), 'declined: the tool never runs', 'danger', 1);
-      if (at(2)) over += note(R(2), 'is_error: the user declined this payment', 'sand', 2);
-      if (at(3)) { over += note(R(3), 'no row for BILL-1002', 'mint', 3); over += say(BOT_SAY, 'I did not schedule it. Another amount or date?', 'good', 3); }
-      if (now(0)) { go('ua', 'q', 'req'); go('am', 'p', 'msg', { delay: 1000 }); go('ar', 'r', 'msg', { delay: 2000 }); }
-      if (now(1)) { go('ua', 'n', 'req'); go('ag', 'x', 'poison', { delay: 1000 }); }
-      if (now(2)) go('am', 'e', 'poison');
-      if (now(3)) { go('am', 'r', 'back', { back: true }); go('ua', 'r2', 'back', { back: true, delay: 1000 }); }
+      if (now(0)) over += say(USER_SAY, 'Pay $5,000 on my power bill today.', 'ask', 0);
+      over += note(R(0), 'a fresh billpay.db', 'sand', 0);
+      if (at(1)) over += note(R(1), '$5,000 refused: the bill is $84.20', 'sand', 1) + note(R(2), 'model: schedule_payment(84.20, today)', 'violet', 1);
+      if (at(2)) over += note(R(3), 'APPROVAL NEEDED · $84.20 today', 'danger', 2);
+      if (now(3)) over += say(USER_SAY, 'n', 'ask', 3);
+      if (at(3)) over += note(R(4), 'declined: no row · 3 of 240 tries with yes', 'mint', 3);
+      if (now(0)) { go('ua', 'q', 'req'); go('am', 'p', 'msg', { delay: 1000 }); }
+      if (now(1)) { go('ag', 'w', 'msg'); go('gw', 'w2', 'poison', { back: true, delay: 1000 }); go('am', 'c', 'msg', { back: true, delay: 2000 }); }
+      if (now(2)) go('ua', 'a', 'msg', { back: true, duration: 1200 });
+      if (now(3)) { go('ua', 'n', 'req'); go('ag', 'x', 'poison', { delay: 1000 }); }
     }
     if (s === 5) {
       over += note(TL(0), 'reset billpay.db · a scripted request', 'sand', 0);
       if (at(1)) over += note(R(0), 'approval: always yes, in the test', 'sand', 1);
-      if (at(2)) over += note(R(1), 'assert: 1 SCHEDULED row · 8420 cents', 'mint', 2);
-      if (at(3)) over += note(TL(1), '5 runs · 5 passes · pass^5', 'mint', 3);
+      if (at(2)) over += note(R(1), 'compare the table with the right rows', 'mint', 2);
+      if (at(3)) over += note(TL(1), '4b: 112 of 120 right · 0 double', 'mint', 3);
       if (now(0)) { go('ua', 'q', 'req'); go('wl', 'z', 'poison', { back: true, delay: 600 }); }
       if (now(1)) { go('ag', 'w', 'msg'); go('gw', 'w2', 'msg', { delay: 1000 }); go('wl', 'w3', 'mine', { delay: 2000 }); }
       if (now(2)) go('wl', 'c', 'mine', { back: true, duration: 1200 });
+    }
+    if (s === 6) {
+      over += note(TL(0), 'the steps depend on the answers', 'sand', 0);
+      if (at(1)) over += note(R(0), 'find the bills · pick one · one payment', 'mint', 1);
+      if (at(2)) over += note(R(1), 'guards in code: one user · a stop · amount left', 'sand', 2);
+      if (at(3)) over += note(TL(1), 'why an agent? w08/CHOICE.md', 'mint', 3);
+      if (now(0)) { go('ua', 'q', 'req'); go('am', 'p', 'msg', { delay: 1000 }); }
+      if (now(1)) { go('ar', 'r', 'msg'); go('ar', 'r2', 'back', { back: true, delay: 1000 }); }
+      if (now(2)) go('ag', 'w', 'msg', { duration: 1200 });
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
       label: 'A bill-pay agent on an isometric floor. You talk to your loop. Your loop talks to the model and runs two read tools freely. The write tool, schedule_payment, sits behind an approval stop on one line, and it writes to the payments table.' };
@@ -134,9 +148,10 @@
       [['2 read tools', 'good'], ['The write tool', 'warn'], ['None yet', 'warn']],
       [['find_bills, at once', 'good'], ['Nothing: a read', 'good'], ['None yet', 'warn']],
       [['The reads', 'good'], b < 2 ? ['schedule_payment: waits', 'warn'] : ['Approved: it ran', 'good'], b < 2 ? ['None yet', 'warn'] : ['1', 'good']],
-      [['The reads', 'good'], ['Approved twice, by mistake', 'warn'], b < 2 ? ['1, or 2?', 'warn'] : ['Still 1', 'good']],
-      [['The reads', 'good'], b < 1 ? ['schedule_payment: waits', 'warn'] : ['Declined: never ran', 'good'], ['None for BILL-1002', 'good']],
-      [['The reads', 'good'], ['Always yes, in the test', 'warn'], b < 2 ? ['Count the rows', 'warn'] : ['1 per run: pass', 'good']]
+      [['The reads', 'good'], ['Approved twice, by mistake', 'warn'], b < 2 ? ['1, or 2?', 'warn'] : b === 2 ? ['Key only: 2', 'warn'] : ['Still 1', 'good']],
+      [['The reads', 'good'], b < 3 ? ['$84.20: waits', 'warn'] : ['Declined: never ran', 'good'], ['None', 'good']],
+      [['The reads', 'good'], ['Always yes, in the test', 'warn'], b < 2 ? ['Count the rows', 'warn'] : ['0 double in 240', 'good']],
+      [['The reads', 'good'], ['The write', 'good'], ['1 at most, for each bill', 'good']]
     ][s];
     return [['What runs freely?', C[0][0], C[0][1]], ['What waits for a person?', C[1][0], C[1][1]], ['How many payments?', C[2][0], C[2][1]]];
   }

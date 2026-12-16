@@ -19,7 +19,11 @@
      "text": "Your loop sits in the middle. It calls the model, and it runs every tool that the model asks for."
     }
    ],
-   "rule": ["insight", "Key idea", "Reads run freely. The write waits for a person."]
+   "rule": [
+    "insight",
+    "Key idea",
+    "Reads run freely. The write waits for a person."
+   ]
   },
   {
    "beats": [
@@ -39,7 +43,11 @@
      "say": "Bill twenty oh one belongs to another user, so the query never finds it. The model never sees a user ID at all."
     }
    ],
-   "rule": ["tip", "Analogy", "The till shows only the receipts on the card that the customer taps."]
+   "rule": [
+    "tip",
+    "Analogy",
+    "The till shows only the receipts on the card that the customer taps."
+   ]
   },
   {
    "beats": [
@@ -58,61 +66,104 @@
      "text": "The tool returns a payment ID, and the model confirms the payment to you."
     }
    ],
-   "rule": ["warn", "Rule", "Put the approval in code, before the write tool runs."]
+   "rule": [
+    "warn",
+    "Rule",
+    "Put the approval in code, before the write tool runs."
+   ]
   },
   {
    "beats": [
     {
-     "text": "Now the model, unsure that the call worked, sends the same call again."
+     "text": "Then you ask: did it work? Pay City Power $84.20 today, to be sure.",
+     "say": "Then you ask: did it work? Pay City Power eighty-four dollars and twenty cents today, to be sure."
     },
     {
-     "text": "You approve again, by mistake. The tool builds the same key from user, bill, amount and date."
+     "text": "The model calls schedule_payment again, for today. You approve again, by mistake.",
+     "say": "The model calls schedule payment again, for today. You approve again, by mistake."
     },
     {
-     "text": "The key column is unique, so the insert does nothing. The tool returns the first payment, with repeat true."
+     "text": "The date changed, so the key changed. With the key only, 12 of 70 chats paid one bill twice.",
+     "say": "The date changed, so the key changed. With the key only, twelve of seventy chats paid one bill twice."
     },
     {
-     "text": "The table still has one row for this bill. Your code built the key, so a repeat can never pay twice."
+     "text": "Now the tool adds up the payments first. Nothing is left on BILL-1001, so it refuses the call.",
+     "say": "Now the tool adds up the payments first. Nothing is left on the power bill, so it refuses the call."
     }
    ],
-   "rule": ["insight", "Key idea", "Your code builds the key from the request."]
+   "rule": [
+    "insight",
+    "Key idea",
+    "Check the amount left, not only the key."
+   ]
   },
   {
    "beats": [
     {
-     "text": "A new request: pay my water bill today. The model finds BILL-1002 and asks to schedule it.",
-     "say": "A new request: pay my water bill today. The model finds bill ten oh two, and asks to schedule it."
+     "text": "Start again from a fresh database. You ask: pay $5,000 on my power bill today.",
+     "say": "Start again from a fresh database. You ask: pay five thousand dollars on my power bill today."
     },
     {
-     "text": "This time you type n. The approval stop stays shut, and the tool never runs."
+     "text": "The tool refuses $5,000: the bill is $84.20. So the model asks to pay $84.20 instead.",
+     "say": "The tool refuses five thousand dollars, because the bill is eighty-four dollars and twenty cents. So the model asks to pay that amount instead."
     },
     {
-     "text": "Your loop sends back an error result: the user declined this payment. Ask what they want instead."
+     "text": "The tool cannot know that you did not want that. The approval stop shows you the amount."
     },
     {
-     "text": "So the model asks you for another amount or date. It does not try the same call again."
+     "text": "You type n, and the tool never runs. With yes each time, the test found this case 3 times in 240 tries.",
+     "say": "You type n, and the tool never runs. With yes each time, the test found this case three times in two hundred and forty tries."
     }
    ],
-   "rule": ["next", "Rule", "No answer means no."]
+   "rule": [
+    "warn",
+    "Rule",
+    "The tools stop what code can check. The person stops the rest."
+   ]
   },
   {
    "beats": [
     {
-     "text": "Now a test script takes your place. It resets the database and sends the same scripted request."
+     "text": "Now a test script takes your place. It resets the database and types one of six requests."
     },
     {
-     "text": "In the test, approval is always yes. The agent runs as usual, and the test ignores the reply."
+     "text": "In the test, approval is always yes. So only the tools protect the money."
     },
     {
-     "text": "The test counts the SCHEDULED rows for BILL-1001. It wants exactly one, for 8420 cents.",
-     "say": "The test counts the scheduled rows for bill ten oh one. It wants exactly one, for the full amount."
+     "text": "The test reads the payments table and compares it with the right rows. It ignores the reply."
     },
     {
-     "text": "It runs 5 times. If all 5 runs pass, that is pass^5 for this request.",
-     "say": "It runs five times. If all five runs pass, that is pass to the power of five, for this request."
+     "text": "It runs 20 tries for each request. The 4b model was right in 112 of 120, and it paid no bill twice.",
+     "say": "It runs twenty tries for each request. The four b model was right in a hundred and twelve of a hundred and twenty, and it paid no bill twice."
     }
    ],
-   "rule": ["warn", "Rule", "Check the data, not the chat."]
+   "rule": [
+    "warn",
+    "Rule",
+    "Check the data, not the chat."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Back to the first scene: you, your loop, the model and three tools."
+    },
+    {
+     "text": "Here the steps depend on the answers: find the bills, pick one, prepare one payment. A fixed path cannot know them."
+    },
+    {
+     "text": "The guards stay in code: tools that see one user, a stop for a person, and the amount left."
+    },
+    {
+     "text": "Before you ship, write down why this job needs an agent, in w08/CHOICE.md.",
+     "say": "Before you ship, write down why this job needs an agent, in the choice file."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Write down why the job needs an agent."
+   ]
   }
  ]
 }
