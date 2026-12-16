@@ -34,7 +34,7 @@
 
   /* dates · a time line. Claim: the old link ends on the day that the new one starts. Reason: one fact in two versions, with a place in time. The accent is the new link. */
   function dates(phone) {
-    var s = K.size(phone), C = s.C, half = phone ? 148 : 250, kids = [K.caps(C, 18, 'PAYMENTS TO METRO WATER GO THROUGH')];
+    var s = K.size(phone), C = s.C, half = phone ? 148 : 250, kids = [K.caps(C, 18, phone ? 'METRO WATER IS PAID THROUGH' : 'PAYMENTS TO METRO WATER GO THROUGH')];
     kids.push(K.cell(C - half / 2 - 3, 56, half, 44, 'lilac', 'RiverPay', { r: 7 }), K.cell(C + half / 2 + 3, 56, half, 44, 'accent', 'TrustWire', { r: 7, strong: true }));
     kids.push(O.el('path', { d: 'M' + (C - half - 3) + ' 100H' + (C + half + 3) + 'M' + C + ' 92V108', stroke: 'var(--d-ink)', 'stroke-width': O.SW, fill: 'none' }));
     kids.push(K.mid(C, 128, '15 November', { strong: true }));
