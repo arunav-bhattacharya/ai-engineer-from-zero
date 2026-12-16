@@ -125,8 +125,8 @@
       } else {
         over += say(CUST_SAY, 'What is the code on line 1?', 'ask', 2);
         over += row(0, 'prompt: about 8,000 tokens', 'sand', 2);
-        if (b === 2) { over += say(R1, 'I see no code.', 'bad', 2); over += pill(NOTE_R, 'Ollama: cut at 4,096, no error', 'danger', 2); }
-        if (b === 3) { over += say(R1, 'The code is ZEBRA-42.', 'good', 3); over += pill(NOTE_R, 'num_ctx: 16384', 'mint', 3); }
+        if (b === 2) { over += say(R1, 'I see no code.', 'bad', 2); over += pill(NOTE_R, 'llamacpp: cut at 4,096, no error', 'danger', 2); }
+        if (b === 3) { over += say(R1, 'The code is ZEBRA-42.', 'good', 3); over += pill(NOTE_R, 'context length: 32,768', 'mint', 3); }
       }
       if (now(2)) go('al', 'x', 'heavy', { duration: 1300 });
       if (now(3)) go('al', 'a', 'back', { duration: 1100, back: true });
