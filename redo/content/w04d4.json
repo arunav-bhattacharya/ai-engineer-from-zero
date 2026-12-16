@@ -202,7 +202,7 @@
   },
   {
    "h": "Measure what you send",
-   "body": "You cannot manage a budget that you do not measure. Count tokens per part, and log them. Then set limits, the way you set memory limits on a service.\n\n- A rough rule: one token is about four characters of English. Use the counter of the provider for exact numbers.\n- Give each part its own budget, so a long chat cannot push out the documents.\n- When an answer is wrong, read the full context first. Many bad answers trace back to what was sent.\n- Alert when a call gets close to the limit of the model, the way you alert on disk usage.\n\n**Give each part a budget, and log what you send.**\n\nLocal models add a trap. On machines with less than 24 GiB of GPU (graphics processor) memory, the default context of Ollama is only about 4,000 tokens. Your 32 GB Mac is below that line. Ollama cuts longer input silently, with no error. You have three tools against it:\n\n- Raise the context length with the slider in the settings of the Ollama app, as in [the setup lesson](#w00s).\n- Or pass `num_ctx` in the request options of the native Ollama API.\n- Run `ollama ps` to see the context that the loaded model really has.\n\nThat closes the loop. You select the parts, order them, trim them, and measure what you send.",
+   "body": "You cannot manage a budget that you do not measure. Count tokens per part, and log them. Then set limits, the way you set memory limits on a service.\n\n- A rough rule: one token is about four characters of English. Use the counter of the provider for exact numbers.\n- Give each part its own budget, so a long chat cannot push out the documents.\n- When an answer is wrong, read the full context first. Many bad answers trace back to what was sent.\n- Alert when a call gets close to the limit of the model, the way you alert on disk usage.\n\n**Give each part a budget, and log what you send.**\n\nLocal models add a trap. On machines with less than 24 GiB of GPU (graphics processor) memory, the default context of Ollama is only 4,096 tokens. From 24 GiB, it is 32,768 tokens, and the 32 GB test Mac has that value. With a model on the runner `llamacpp`, Ollama cuts longer input silently. On the runner `mlx` of the test Mac, `qwen3.5:4b` read each long prompt in full. You have four tools against the cut:\n\n- Raise the context length with the slider in the settings of the Ollama app, as in [the setup lesson](#w00s).\n- Or pass `num_ctx` in the request options of the native Ollama API.\n- Run `ollama ps` to see the context and the runner of the loaded model.\n- Send `\"truncate\": false` to the native API. Then you get an error in place of a cut.\n\nThat closes the loop. You select the parts, order them, trim them, and measure what you send.",
    "refs": [
     {
      "title": "Token counting, Claude docs",
@@ -219,16 +219,15 @@
     "title": "Find the silent cut",
     "minutes": 5,
     "steps": [
-     "Save the snippet as `w04/ctx_cut.py`. It hides a code on the first line of a prompt of about 8,000 tokens.",
-     "At the end, the prompt asks for the code.",
-     "Run it. The second call reloads the model with a bigger context, so it takes longer.",
-     "Look for the Ollama warning in its log: `grep \"truncating input prompt\" ~/.ollama/logs/server.log | tail -1`."
+     "Save the snippet as `w04/ctx_cut.py`. It puts an account code in the last line of a long help page.",
+     "Run it. Compare the tokens that each of the two models read.",
+     "Read the last line of the output. It shows the same page with `truncate=False`."
     ],
-    "expect": "With no options, `model read` shows about 4,096 tokens, and the answer misses `ZEBRA-42`. Ollama cut the front of the prompt. With `num_ctx` 16384, it reads the whole prompt and answers `ZEBRA-42`. The log usually has a matching warning. If the first run is not cut, you already raised the context length in the app.",
+    "expect": "On the test Mac, the chat model read 12526 tokens and answered `ZEBRA-42`. The embedding model read 2048 tokens, its full window, with no error. Two pages with different codes gave the same vector, so the code was cut. With `truncate=False`, Ollama says `the input length exceeds the context length`. If `ollama ps` shows `llamacpp` and 4096 for your chat model, expect about 2,050 tokens there.",
     "code": {
      "title": "w04/ctx_cut.py",
      "lang": "python",
-     "src": "# w04/ctx_cut.py\n# Find the silent cut: a long prompt with a code at the very top, asked for at the very end.\n# Uses Ollama's native API, because only it takes num_ctx per request.\nimport httpx\n\nFILLER = \"\\n\".join(f\"Line {i}: autopay runs at 6 a.m. on the chosen date.\" for i in range(600))\nPROMPT = f\"The account code is ZEBRA-42.\\n{FILLER}\\n\\nWhat is the account code? Reply with the code only.\"\nprint(f\"rough estimate: {len(PROMPT) // 4} tokens\")\n\nfor options in ({}, {\"num_ctx\": 16384}):\n    r = httpx.post(\"http://localhost:11434/api/chat\", timeout=300, json={\n        \"model\": \"qwen3.5:4b\", \"stream\": False, \"think\": False, \"options\": options,\n        \"messages\": [{\"role\": \"user\", \"content\": PROMPT}],\n    }).json()\n    print(f\"options {options}: model read {r['prompt_eval_count']} tokens, \"\n          f\"answer {r['message']['content'].strip()!r}\")\n",
+     "src": "# w04/ctx_cut.py\n# Find the silent cut: one long help page, with an account code in the last line.\n# The chat model reads all of it. The embedding model has a window of 2,048 tokens, so Ollama cuts the page.\nimport httpx\n\nURL = \"http://localhost:11434/api\"\nFILLER = \"\\n\".join(f\"Line {i}: autopay runs at 6 a.m. on the chosen date.\" for i in range(600))\n\n\ndef page(code):\n    return f\"{FILLER}\\nThe account code is {code}.\"\n\n\ndef post(path, **body):\n    return httpx.post(f\"{URL}/{path}\", json={\"stream\": False, **body}, timeout=300).json()\n\n\nprint(f\"rough estimate: {len(page('ZEBRA-42')) // 4} tokens\")\n\nr = post(\"chat\", model=\"qwen3.5:4b\", think=False, messages=[\n    {\"role\": \"user\", \"content\": page(\"ZEBRA-42\") + \"\\n\\nWhat is the account code? Reply with the code only.\"}])\nprint(f\"chat model: read {r['prompt_eval_count']} tokens, answer {r['message']['content'].strip()!r}\")\n\na = post(\"embed\", model=\"nomic-embed-text\", input=page(\"ZEBRA-42\"))\nb = post(\"embed\", model=\"nomic-embed-text\", input=page(\"LION-7\"))\nprint(f\"embedding model: read {a['prompt_eval_count']} tokens, no error\")\nprint(f\"two pages with different codes give the same vector: {a['embeddings'] == b['embeddings']}\")\n\nr = post(\"embed\", model=\"nomic-embed-text\", input=page(\"ZEBRA-42\"), truncate=False)\nprint(f\"with truncate=False: {r.get('error', 'no error, the page fits')}\")\n",
      "run": "uv run python w04/ctx_cut.py"
     }
    }
@@ -246,7 +245,7 @@
     "lang": "text"
    },
    {
-    "say": "Read it from top to bottom. The current fee rule sits deep in the middle of the manual. The manual also still holds the fee table of last year, so two fee rules clash. In development, the local model did even worse. The small default context of Ollama cut most of the input, with no error."
+    "say": "Read it from top to bottom. The current fee rule sits deep in the middle of the manual. The manual also still holds the fee table of last year, so two fee rules clash. On a small test server, the local model did even worse. It had a window of 4,096 tokens, and Ollama cut most of the input, with no error."
    },
    {
     "say": "Select. Retrieve the three policy sections that match the question, instead of the whole manual. Then delete the outdated fee table from the source. A clash in the documents is a documents bug, so fix it there."

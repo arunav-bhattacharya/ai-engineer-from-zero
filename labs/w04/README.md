@@ -16,7 +16,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Every script use
 
 - Switch provider for one run: `LLM_PROVIDER=claude uv run python w04/classifier/classify.py`. A paid API is your choice: `llm.py` reads a key from your shell session, or asks for it with hidden input. No file holds a key, and no script prints one.
 - Paid calls in this section are optional and tiny: a few Claude Haiku 5.5 calls, a few cents at most at example prices.
-- `w04/ctx_cut.py` shows Ollama's 4,096-token default cutting a long prompt. If it is not cut, you already raised the context length in the Ollama app.
+- `w04/ctx_cut.py` shows a silent cut: the embedding model reads 2,048 tokens of a longer page, with no error. With `truncate=False`, Ollama gives an error.
 - `w04/effort_compare.py` sends `thinking` and `output_config.effort` to the Messages API of the local model, with no key. `LLM_PROVIDER=claude` sends the same requests to the paid API.
 - Logs (`w04/calls.jsonl`, `w04/classifier/results_*.jsonl`, `w04/notes.md`) are written next to the scripts. They hold fake data only.
 - Commit at the end of each lesson: `git add -A && git commit -m "w04d1"`.
