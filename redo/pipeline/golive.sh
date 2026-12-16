@@ -49,6 +49,8 @@ fi
 if [ $REBUILD = 1 ]; then $PY redo/pipeline/music.py $(ls web/redo | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$')
 else $PY redo/pipeline/music.py "${LIDS[@]}"; fi
 
+python3 redo/pipeline/videoage.py   # the mark on each video that is older than its text (redo/site/videos_older.json)
+
 # rebuild and publish every lesson that is live, plus the new ones
 live=$( (ls web/redo; printf '%s\n' ${LIDS[@]+"${LIDS[@]}"}) | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$' | sort -u)
 for L in $live; do

@@ -490,7 +490,7 @@
           return '<div class="ido-pl__lesson"><div class="ido-pl__lhead"><span>' + esc(l.title) + '</span>' + (c.r ? '<small>' + span(c.t) + '</small>' : '') + '</div>' +
             l.items.map(function (it) {
               return '<button class="ido-pl__item" data-i="' + it.i + '"' + (it.has ? '' : ' disabled title="Not made yet"') + '><i class="ido-pl__ic">' + PL_IC + '</i>' +
-                '<span class="ido-pl__t">' + esc(it.title) + '</span><small class="ido-pl__len">' + (it.has ? (it.sec ? mss(it.sec) : '') : 'soon') + '</small></button>';
+                '<span class="ido-pl__t">' + esc(it.title) + '</span><small class="ido-pl__len">' + (it.has ? (it.old ? '<span title="The text of the lesson is newer than this video">older</span> · ' : '') + (it.sec ? mss(it.sec) : '') : 'soon') + '</small></button>';
             }).join('') + '</div>';
         }).join('') + '</details>';
     }).join('');

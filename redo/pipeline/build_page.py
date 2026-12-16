@@ -138,11 +138,15 @@ def transcript(cues):
         paras[-1].append(t); last = b
     body = "".join(f"<p>{esc(' '.join(p))}</p>" for p in paras)
     return f'<details class="vidcard__tx"><summary>Transcript</summary><div class="vidcard__txb">{body}</div></details>' if paras else ""
+# The videos that are older than the text of their part (videoage.py): one line on the card, a word in the playlists
+_OF = SITE / "videos_older.json"
+OLDER = set(json.load(open(_OF))["older"]) if _OF.exists() else set()
 def video_block(v):
     sid = "vid-" + v["slug"]
     rate = "".join(f'<button data-rate="{r}" aria-pressed="{str(r == 1).lower()}">{n}</button>' for r, n in ((0.85, "Slow"), (1, "Medium"), (1.2, "Fast")))
+    old_note = '<p class="vidcard__old"><b>Older video.</b> The text of this part is newer than this video. If they do not agree, use the text.</p>' if v["slug"] in OLDER else ""
     return (f'<section class="vidcard ido-card" id="v-{v["slug"]}"><div class="vidcard__head"><b>{esc(v["title"])}</b><div class="vidcard__tags">'
-            f'<span class="ido-tag ido-tag--mint vidcard__done" hidden>{CHECK}Watched</span><span class="ido-tag ido-tag--violet">Video · {MEDIA["vlen"][v["slug"]]}</span></div></div>'
+            f'<span class="ido-tag ido-tag--mint vidcard__done" hidden>{CHECK}Watched</span><span class="ido-tag ido-tag--violet">Video · {MEDIA["vlen"][v["slug"]]}</span></div></div>{old_note}'
             f'<div class="vid" data-topic="{v["slug"]}"><div class="vid__frame"><video id="{sid}" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio>'
             f'<div class="vid__meta"><div></div><div class="vid__tools">{CC_BTN}<div class="vid__rate" data-for="{sid}"><div class="seg" role="group" aria-label="Playback speed">{rate}</div></div>{FS_BTN}</div></div></div>'
             f'{transcript(MEDIA.get("cues", {}).get(v["slug"], []))}</section>')
@@ -331,7 +335,8 @@ for lid in CF["order"]:
     for v in lesson_videos(lid, base):
         has = (OUT / base / "video" / f'{v["slug"]}-iso.mp4').exists()
         pl.append({"slug": v["slug"], "title": NEWT.get(v["slug"], v["title"]), "lid": lid, "ltitle": les["title"], "week": les["week"],
-                   "wtitle": WTS.get(les["week"], ""), "n": NUM.get(lid, ""), "sn": sec_name(SEC_OF.get(lid, les["week"])), "base": base, "has": has, "sec": vlen_of(v["slug"], base) if has else None})
+                   "wtitle": WTS.get(les["week"], ""), "n": NUM.get(lid, ""), "sn": sec_name(SEC_OF.get(lid, les["week"])), "base": base, "has": has, "sec": vlen_of(v["slug"], base) if has else None}
+                  | ({"old": True} if v["slug"] in OLDER else {}))
 MEDIA["playlist"] = pl
 # Audio playlist: every lesson's Listen track in course order. Each lesson writes audio/listen.json (voices, lengths,
 # chapters) so another lesson's page can list it and play it.
