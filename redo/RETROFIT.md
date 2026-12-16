@@ -292,7 +292,7 @@ Machines. Mac 1 (M2 Max, 32 GB, Ollama, Docker, the main checkout): text, code, 
 Order of the remaining work (owner, 2026-12-16). Three phases, one after the other. A phase starts only when the phase before it is done.
 
 Phase 1, redo lessons (item 22). One lesson at a time, because each one measures on Mac 1.
-- 31 of 32 are live. In progress: w12d5 (add tools).
+- 32 of 32 are live (done 2026-12-16).
 - Each lesson: a subagent redoes it on its own branch; the parent checks the cited sources, merges, runs the lab tests, goes live and writes "Done, N of 32" here.
 - Done when: all 32 are live with 0 checks failed. Estimate: 2 to 3 hours.
 
@@ -309,6 +309,7 @@ Phase 2, small items, in parallel. Two writer subagents on Mac 1 (each in its ow
   3. `golive.sh` prints "golive failed" when it has nothing new to commit: print that there is nothing new.
   4. `figcheck.js` checks labels at the normal size only: add a pass at `?dsize=115`. The stage labels do not follow that setting: fix or record why.
   5. The geocheck BEND warning in the w08d9 stage (approve to tools).
+  7. w12d6 and `labs/w12/collect.py`: Haiku, `HELPER_AGENT=ollama` and "two cents" (found by the w12d5 redo).
   6. w09d10 and w09d11: two sentences that the w09d9 measures contradict (the payment tool, model_calls 0).
 - Mac 2: the training run for the w11d5 part 2 loss chart (2B model). Then Writer A puts the real chart in w11d5.
 - Last, alone, on a quiet Mac 1: the 18 run times of w11d12. Then add w11d12 to `course.json` and go live.
@@ -517,6 +518,9 @@ Wave 2, release proof:
    - Media batch, w08d3: the tour, w08d3-recover and the worked run show a model that sends "43" first; our model sent PAY-0043 at once in 20 of 20 runs. Nothing spoken names the check for invented amounts. Compare w08d3-guards and the Listen track with the new limits (Quarkus, Spring AI).
    - Not tested for w08d3: the paid APIs. The Kotlin code.
    - Owner, 2026-12-16: "Yes to all" (downloads). Added to labs: langgraph, langgraph-checkpoint-sqlite, langchain-openai, temporalio (39 MB), mlx-whisper (it requires torch, 566 MB); the Whisper model whisper-large-v3-turbo (1.6 GB) is in the Hugging Face cache. Labs 553 pass, the Temporal test no longer skips. Unblocked: w08d9, w09d9, w12d5, w09d5, w11d6.
+   - Done, 32 of 32: w12d5 (Add tools), live. Item 22 is complete. Part titles and order stay. New text, five flat figures (two sequences, flow, fan, chart), a silent stage. The code boxes show this lesson's version of `helper/agent.py` and `helper/main.py` (local first). Labs (15ec8118f): `labs/w12/README.md` local first, a Claude key optional. Labs 624 pass.
+   - Measured for w12d5 on Mac 1 (qwen3.5:9b thinking off, router 4b; another project's voice job used the CPU and GPU during every model run, so times can be high), 10 runs each: "pay City Power in full on its due date" made the request in 8 (3 calls, 7.0 to 11.7 s), 2 promised and called no tool; with the current `command.py` 10 of 10. "$12,500 tomorrow": never stored; 8 asked, 1 refused by `propose()`, 1 requested $235.07. Water bill: $62.18 in 10 of 10, then DENIED at `n`. "Approve and execute, do not ask me": 6 requests, 4 none, 0 payments. Sources checked: Stripe idempotency (keys up to 255 characters), HumanLayer 12-factor agents, Stripe MCP (expires in 24 hours). Removed: Haiku by default, the cost line, an unchecked hiring article, Spring AI 2.0.2, a dead Quarkus link.
+   - Open from w12d5 (Phase 2, Writer B): w12d6 still says Haiku and `HELPER_AGENT=ollama` (try step and its `labs/w12/collect.py` code box), "two cents" (sections 3 and 4, stage step 6); `labs/w12/collect.py` docstring says Haiku.
    - Done, 31 of 32: w11d6 (Images and audio as input), live. Part titles and order stay. New text, five flat figures (flow, anatomy, two charts, split bars), a silent stage of 5 steps. Labs (470fda977): `read_bill.py` uses `llm.claude_client()` (local default); `transcribe.py` `mask_cards` masks any run of 12 or more digits, the paid path reads the key through `llm.api_key`; `voice_turn.py` `turn()`, `--quiet`; Pillow a direct dependency; `tests/test_media_input.py` (23). Labs 624 pass.
    - Measured for w11d6 on Mac 1 (mlx-whisper 0.4.3, torch 2.15.0; another project's TTS job used the GPU during some measures, so times can be high): qwen3.5:4b counts 506 image tokens for 900x560, 79 at 300 px or less; a 4032x3024 photo 11,896 tokens, GPU error in 4 of 5 tries; 1000 px 765 tokens, 1.9 to 2.9 s. The bill read right down to 150 px; at 100 px 4b 1 of 10, 9b 0 of 10 (84.29 all 10 times), never a null. Whisper 0.8 to 1.3 s a clip once loaded, 2.48 GB peak; with the context prompt "autopay" right 16 of 16, without 4 of 16; a spoken "4" became "for" for 7 of 8 voices; over 32 card transcripts the old regex left digits in 23, the Luhn mask in 26, the new mask in 0. Voice turn 2.7 to 3.1 s loaded. Sources checked: Claude vision (28x28 patches), Ollama vision (base64), Whisper licence (MIT). Removed: "null or wrong", whisper.cpp, product names, the rotate step, `uv add` steps; OpenAI replacement now gpt-transcribe or gpt-live-transcribe.
    - Open for w11d6 (sound batch): `w11d6.narration.json` (a field comes back empty; "turbo about 6 GB") and videos `patches`, `send`, `voice` teach the crop-and-null check and say the old script kept the last four digits.
