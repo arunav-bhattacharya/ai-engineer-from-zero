@@ -1,23 +1,29 @@
 # w02/context_cut.py
-# Send one long prompt with two window sizes, and watch the small window cut it without an error.
-# Uses Ollama's native /api/chat, which takes num_ctx per request. The OpenAI-style endpoint cannot.
+# Send one long text to a model with two window sizes, and see the small window cut it with no error.
+# The model is nomic-embed-text. It turns a text into a list of numbers, and Ollama runs it on llama.cpp.
+# Two texts that differ only in the fact must give two different lists. Equal lists: the model never saw the fact.
 import httpx
 
-MODEL = "qwen3.5:4b"
-WINDOWS = [4096, 16384]   # 4096 is Ollama's default on a 32 GB Mac
-FACT = "Remember this: the test vault code is 7342."
-DISTRACTOR = ""           # later, try: "Note: the old test vault code 7243 was retired."
-QUESTION = "What is the test vault code? Reply with the number only."
+MODEL = "nomic-embed-text"
+WINDOWS = [512, 2048]   # 2,048 is the largest window of this model
+FACT_LINE = 60          # the line of the log that holds the fact
 
-lines = [f"2026-10-{i % 28 + 1:02d} payment pay_{i:05d} amount {100 + i}.00 USD status SETTLED" for i in range(300)]
-lines.insert(len(lines) // 2, DISTRACTOR)   # an empty line when DISTRACTOR is ""
-prompt = FACT + "\n\nPayment log:\n" + "\n".join(lines) + "\n\n" + QUESTION
-print(f"characters: {len(prompt):,}   estimate at 4 chars per token: {len(prompt) // 4:,}")
 
+def build(code):
+    lines = [f"2026-10-{i % 28 + 1:02d} payment pay_{i:05d} amount {100 + i}.00 USD status SETTLED" for i in range(300)]
+    lines.insert(FACT_LINE, f"Remember this: the test vault code is {code}.")
+    return "\n".join(lines)
+
+
+def embed(text, window):
+    body = {"model": MODEL, "input": text, "options": {"num_ctx": window}}
+    return httpx.post("http://localhost:11434/api/embed", json=body, timeout=120).json()
+
+
+text = build(7342)
+print(f"characters: {len(text):,}   estimate at 4 chars per token: {len(text) // 4:,}")
 for window in WINDOWS:
-    body = {"model": MODEL, "messages": [{"role": "user", "content": prompt}], "stream": False,
-            "think": False, "options": {"num_ctx": window, "temperature": 0}}
-    data = httpx.post("http://localhost:11434/api/chat", json=body, timeout=300).json()
-    secs = data["prompt_eval_duration"] / 1e9   # time to read the prompt, in seconds
-    print(f"window {window:6,}: model saw {data['prompt_eval_count']:6,} prompt tokens "
-          f"(read in {secs:.1f}s)  answer: {data['message']['content'].strip()!r}")
+    a, b = embed(text, window), embed(build(9981), window)
+    seen = a["embeddings"] != b["embeddings"]
+    print(f"window {window:5,}: model read {a['prompt_eval_count']:5,} tokens, no error.  "
+          f"The fact was {'in the text that it read' if seen else 'cut'}.")

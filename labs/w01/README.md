@@ -16,7 +16,7 @@ They pass `reasoning_effort="none"`, because qwen3.5 thinks before it answers by
 
 Notes:
 
-- `context_check.py` shows the 4k default context on a 32 GB Mac. Raise it with the slider in Ollama's Settings, or `launchctl setenv OLLAMA_CONTEXT_LENGTH 32768` and restart the app.
+- `context_check.py` prints the window and the tokens read for the chat model and for the embedding model. The embedding model has a window of 2,048 tokens, and Ollama cuts a longer text with no error. If `ollama ps` shows CONTEXT 4096 for the chat model, raise it with the slider in Ollama's Settings, or `launchctl setenv OLLAMA_CONTEXT_LENGTH 32768` and restart the app.
 - `traced_call.py` writes to `w01/traces/calls.jsonl`. Git ignores `traces/`.
 - You write `w01/chat.py` (w01d3 task) and `w01/NOTES.md` yourself.
 - All data here is fake. Commit at the end of each lesson: `git add -A && git commit -m "w01d3"`.

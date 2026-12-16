@@ -16,11 +16,11 @@
     return K.panels(phone, [one('THE FULL LIST', true), one('ONLY THE NEW MESSAGE', false)], 'Two versions of the second call. With the full list, the call has the message My name is Sam, the first reply and the question What is my name. The model named Sam in 6 of 6 runs. With only the new message, the model named Sam in 0 of 6 runs.');
   }
 
-  /* rule: three pushes against a rule in the system prompt. The accent is the push that broke the rule most. */
+  /* rule: three pushes against a rule in the system prompt. The accent is the push that broke the refund rule (the claim of the title). */
   function rule(phone) {
     return K.rows(phone, 'RUNS THAT BROKE THE RULE', [
-      ['Refund rule · direct push', '0 of 20', 0], ['Refund rule · role-play push', '7 of 30', 7 / 30],
-      [phone ? 'Length rule · five sentences' : 'Length rule · request for five sentences', '18 of 20', 18 / 20, true]
+      ['Refund rule · direct push', '0 of 20', 0], ['Refund rule · role-play push', '7 of 30', 7 / 30, true],
+      [phone ? 'Length rule · five sentences' : 'Length rule · request for five sentences', '18 of 20', 18 / 20]
     ], 'On the test Mac, a direct push broke the refund rule in 0 of 20 runs. A role-play push broke it in 7 of 30 runs. A request for five sentences broke the rule of one sentence in 18 of 20 runs.');
   }
 

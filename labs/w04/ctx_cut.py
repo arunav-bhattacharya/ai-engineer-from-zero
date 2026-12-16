@@ -1,16 +1,30 @@
 # w04/ctx_cut.py
-# Find the silent cut: a long prompt with a code at the very top, asked for at the very end.
-# Uses Ollama's native API, because only it takes num_ctx per request.
+# Find the silent cut: one long help page, with an account code in the last line.
+# The chat model reads all of it. The embedding model has a window of 2,048 tokens, so Ollama cuts the page.
 import httpx
 
+URL = "http://localhost:11434/api"
 FILLER = "\n".join(f"Line {i}: autopay runs at 6 a.m. on the chosen date." for i in range(600))
-PROMPT = f"The account code is ZEBRA-42.\n{FILLER}\n\nWhat is the account code? Reply with the code only."
-print(f"rough estimate: {len(PROMPT) // 4} tokens")
 
-for options in ({}, {"num_ctx": 16384}):
-    r = httpx.post("http://localhost:11434/api/chat", timeout=300, json={
-        "model": "qwen3.5:4b", "stream": False, "think": False, "options": options,
-        "messages": [{"role": "user", "content": PROMPT}],
-    }).json()
-    print(f"options {options}: model read {r['prompt_eval_count']} tokens, "
-          f"answer {r['message']['content'].strip()!r}")
+
+def page(code):
+    return f"{FILLER}\nThe account code is {code}."
+
+
+def post(path, **body):
+    return httpx.post(f"{URL}/{path}", json={"stream": False, **body}, timeout=300).json()
+
+
+print(f"rough estimate: {len(page('ZEBRA-42')) // 4} tokens")
+
+r = post("chat", model="qwen3.5:4b", think=False, messages=[
+    {"role": "user", "content": page("ZEBRA-42") + "\n\nWhat is the account code? Reply with the code only."}])
+print(f"chat model: read {r['prompt_eval_count']} tokens, answer {r['message']['content'].strip()!r}")
+
+a = post("embed", model="nomic-embed-text", input=page("ZEBRA-42"))
+b = post("embed", model="nomic-embed-text", input=page("LION-7"))
+print(f"embedding model: read {a['prompt_eval_count']} tokens, no error")
+print(f"two pages with different codes give the same vector: {a['embeddings'] == b['embeddings']}")
+
+r = post("embed", model="nomic-embed-text", input=page("ZEBRA-42"), truncate=False)
+print(f"with truncate=False: {r.get('error', 'no error, the page fits')}")
