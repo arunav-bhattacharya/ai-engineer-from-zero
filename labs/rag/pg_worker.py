@@ -8,8 +8,6 @@ import re
 import sys
 from pathlib import Path
 
-import numpy as np
-
 from ft_data.near_dupes import BANDS, ROWS, minhash, similarity
 from rag import ingest_events, pg_queue
 from rag.ingest_events import chunk, text_hash
