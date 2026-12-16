@@ -1,9 +1,16 @@
 # mas/run.py: chat with the multi-agent system. Each thread's state is saved in SQLite.
 # Run from the repo root: uv run python -m mas.run            (or: uv run python -m mas.run my-thread-id)
-# mas/ calls the anthropic SDK directly, so it runs in the main project (no langchain-anthropic needed).
+# The agents call the local model through llm.py, so a run is free and needs no key (LLM_MODEL picks the model).
+import os
 import sqlite3
 import sys
 from pathlib import Path
+
+# The default model of the team on Ollama. On our test Mac (mas/team_check.py), qwen3.5:4b ended 7 of 20 runs on a
+# repeated ticket, and 2 of 5 gas runs asked to pay City Power. qwen3.5:9b: 1 of 40, and 0 of 10.
+# Set LLM_MODEL before the mas/ imports: each agent reads it.
+if os.getenv("LLM_PROVIDER", "ollama") == "ollama":
+    os.environ.setdefault("LLM_MODEL", "qwen3.5:9b")
 
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.errors import GraphRecursionError

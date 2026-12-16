@@ -1,20 +1,22 @@
 {
  "lesson": "w09d9",
- "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d9.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d9.js reads the beat index). 'say' is what the voice reads when it differs from the caption. These steps play silent until they are voiced.",
  "steps": [
   {
    "beats": [
     {
-     "text": "A user asks two things in one message: the late fee, and a payment of the power bill."
+     "text": "Ana writes to Acme BillPay: how much is the late fee, and pay my power bill on its due date?"
     },
     {
-     "text": "The coordinator writes a ticket for help. Help searches the docs, and writes one note."
+     "text": "The coordinator sends help a ticket with only the fee. Help reads the docs, and its note says $30.",
+     "say": "The coordinator sends help a ticket with only the fee. Help reads the docs, and its note says thirty dollars."
     },
     {
-     "text": "Then a ticket for billing. Billing finds the bill, and asks to schedule the payment."
+     "text": "Then billing gets a ticket with only the bill. Billing finds BILL-1001, $84.20, and asks for the payment tool.",
+     "say": "Then billing gets a ticket with only the bill. Billing finds her City Power bill, eighty-four dollars and twenty cents, and asks for the payment tool."
     },
     {
-     "text": "The approve node waits for your yes. Then billing pays, and the coordinator writes the answer."
+     "text": "The approve node waits for Ana. She says yes, and one payment runs. But who wrote what on the way?"
     }
    ],
    "rule": [
@@ -26,17 +28,17 @@
   {
    "beats": [
     {
-     "text": "All agents read one shared state. Each key has one owner."
+     "text": "Raj, the engineer of the team, opens the shared state of the run. Each worker added one note."
     },
     {
-     "text": "The coordinator writes the ticket and the answer. Each worker adds one note, and nothing else."
+     "text": "The coordinator wrote the ticket and the answer. No worker can change those two keys."
     },
     {
-     "text": "The scratchpad of billing stays private. The coordinator never reads it."
+     "text": "Billing keeps its scratchpad private. The coordinator reads only the last note from billing."
     },
     {
-     "text": "The user_id is not in the state. It comes from config, so no agent can change it.",
-     "say": "The user ID is not in the state. It comes from config, so no agent can change it."
+     "text": "Ana's user id is not in the state. Raj passes it in config, so no agent can change it. But the tickets also steer the agents.",
+     "say": "Ana's user I D is not in the state. Raj passes it in config, so no agent can change it. But the tickets also steer the agents."
     }
    ],
    "rule": [
@@ -48,61 +50,65 @@
   {
    "beats": [
     {
-     "text": "A handoff passes control and a task. A node returns a Command: where to go, and what to write.",
-     "say": "A handoff passes control and a task. A node returns a command: where to go, and what to write."
+     "text": "In the first version, the coordinator told billing to get a yes from the user."
     },
     {
-     "text": "Supervisor: every worker reports back to the coordinator, which picks the next step."
+     "text": "So billing asked Ana in text, and it never called the payment tool. No stop came."
     },
     {
-     "text": "Handoff: an agent passes control straight to another agent."
+     "text": "One answer claimed a scheduled payment. The payments table was empty. Only 1 of 5 runs reached the stop.",
+     "say": "One answer claimed a scheduled payment. The payments table was empty. Only one of five runs reached the stop."
     },
     {
-     "text": "Swarm: many agents hand off to each other, and the system remembers who spoke last."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Tip",
-    "A supervisor costs one extra call, and gives you one place to audit."
-   ]
-  },
-  {
-   "beats": [
-    {
-     "text": "A user asks to pay a gas bill that does not exist. Billing reports that it found no bill."
-    },
-    {
-     "text": "The coordinator sends the same ticket again. Billing fails the same way."
-    },
-    {
-     "text": "On the third try, the visit guard stops it. Two tickets for one worker is the cap."
-    },
-    {
-     "text": "Five limits stack: steps, a total budget, hops, visits, and the recursion limit."
+     "text": "Raj adds one line to each prompt: the app asks for the yes. Now 8 of 10 runs reach the stop.",
+     "say": "Raj adds one line to each prompt: the app asks for the yes. Now eight of ten runs reach the stop."
     }
    ],
    "rule": [
     "warn",
-    "Rule",
-    "Stack your limits in code, because a model does not stop itself."
+    "Watch out",
+    "A ticket steers the worker. Leave the approval to the app."
    ]
   },
   {
    "beats": [
     {
-     "text": "The runner waits for your yes, and the process stops."
+     "text": "Ana asks the team to pay her gas bill. She has no gas bill, so the tool returns an error."
     },
     {
-     "text": "The checkpointer saved every step under the thread id.",
-     "say": "The checkpointer saved every step under the thread ID."
+     "text": "The coordinator sends the same work again. The visit guard allows 2 tickets for one worker, and it ends the run.",
+     "say": "The coordinator sends the same work again. The visit guard allows two tickets for one worker, and it ends the run."
     },
     {
-     "text": "Start the runner with the same thread id. It finds the pause, and asks the same question.",
-     "say": "Start the runner with the same thread ID. It finds the pause, and asks the same question."
+     "text": "In 3 of 15 earlier runs, billing asked to pay City Power instead. The stop shows the payee, and Ana says no.",
+     "say": "In three of fifteen earlier runs, billing asked to pay City Power instead. The stop shows the payee, and Ana says no."
     },
     {
-     "text": "The approve node runs again from the top. It holds no model call, so the resume costs none."
+     "text": "Behind the guard wait a budget of 16 calls and a limit of 40 steps. LangGraph alone allows 10,007. But what if the process stops?",
+     "say": "Behind the guard wait a budget of sixteen calls and a limit of forty steps. LangGraph alone allows about ten thousand. But what if the process stops?"
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Stack your limits in code, because the model does not stop itself."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Ana asks to pay her water bill today. Billing stops for her yes on BILL-1002, $41.75.",
+     "say": "Ana asks to pay her water bill today. Billing stops for her yes on her Metro Water bill, forty-one dollars and seventy-five cents."
+    },
+    {
+     "text": "Raj restarts the runner while the payment waits. The checkpointer saved each step under the thread id."
+    },
+    {
+     "text": "The new runner loads the same thread id. The next node is approve, in 10 of 10 tries.",
+     "say": "The new runner loads the same thread I D. The next node is approve, in ten of ten tries."
+    },
+    {
+     "text": "Ana says yes, and one payment runs. Two more model calls follow, and no earlier call runs again."
     }
    ],
    "rule": [
@@ -114,16 +120,18 @@
   {
    "beats": [
     {
-     "text": "One agent with both tool sets can also answer the question about the late fee."
+     "text": "The next morning, Ana asks only about the late fee. The question needs the docs and nothing else."
     },
     {
-     "text": "The team adds two coordinator calls: one to route, and one to answer."
+     "text": "The help agent alone answers it with 4 model calls: a router, the loop and a checker.",
+     "say": "The help agent alone answers it with four model calls: a router, the loop and a checker."
     },
     {
-     "text": "Here, the split pays for permissions. Only billing holds the payment tool."
+     "text": "The team adds 2 coordinator calls, one to route and one to answer. The split pays only because only billing can pay.",
+     "say": "The team adds two coordinator calls, one to route and one to answer. The split pays only because only billing can pay."
     },
     {
-     "text": "A split also pays for different owners, or for too many tools in one agent."
+     "text": "Now look at your own code. Which agent holds a tool that it never needs? Take that tool away."
     }
    ],
    "rule": [

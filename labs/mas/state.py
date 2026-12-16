@@ -5,7 +5,7 @@ from typing import Annotated, TypedDict
 
 MAX_HOPS = 4             # tickets the coordinator may hand out per question
 MAX_VISITS = 2           # tickets per worker per question: this stops ping-pong
-MAX_MODEL_CALLS = 12     # total budget per question, across every agent
+MAX_MODEL_CALLS = 16     # total budget per question, across every agent (help alone makes about 4)
 BILLING_STEPS = 6        # step limit: model calls the billing agent may make per ticket
 RECURSION_LIMIT = 40     # LangGraph's own backstop on graph steps (its default is 10,007)
 
