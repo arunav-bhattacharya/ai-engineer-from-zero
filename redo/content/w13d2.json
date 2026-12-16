@@ -373,29 +373,19 @@
   ],
   "steps": [
    {
-    "t": "A public demo meets three risks",
+    "t": "Free checks run first, so no model sees a card number",
     "sec": 0,
-    "b": "A script floods the demo. A user pastes a card number. A message tells the helper to pay without approval.",
-    "c": [
-     "warn",
-     "Problem",
-     "One clever check cannot stop all three."
-    ]
-   },
-   {
-    "t": "Free checks run first",
-    "sec": 0,
-    "b": "Size and rate, then the Luhn card mask, then the router. No model sees a full card number, and the paid screen sees only what is left.",
+    "b": "Size and rate, then the Luhn mask, then the router. A card becomes <code>[CARD ending 4242]</code> before any model sees it.",
     "c": [
      "insight",
      "Key idea",
-     "Cheapest first. One paid check last."
+     "Cheapest first. One model check last."
     ]
    },
    {
-    "t": "Caps stop denial of wallet",
+    "t": "A flood gets 10 turns a minute, then a refusal from code",
     "sec": 1,
-    "b": "Messages over 1,000 characters are refused, and each user gets 10 turns per 60 seconds. On the demo, all visitors share one cap.",
+    "b": "A message over 1,000 characters is refused, and each user gets 10 turns in 60 seconds. No model runs for a refusal.",
     "c": [
      "tip",
      "Rule",
@@ -403,29 +393,29 @@
     ]
    },
    {
-    "t": "A strict screen where tools can act",
+    "t": "The screen flags the injection, and the agent never runs",
     "sec": 2,
-    "b": "On account turns, Haiku returns one field: <code>injection_suspected</code>. A refusal or an API error blocks the turn.",
+    "b": "<code>injection_suspected</code> was true for the four injection messages in 20 of 20 runs. No verdict in two tries also stops the turn.",
     "c": [
      "warn",
      "Rule",
-     "When the screen cannot decide, block."
+     "Spend a screen only where tools can act."
     ]
    },
    {
-    "t": "A guard model needs your numbers",
+    "t": "A guard with 11% false positives blocks 1 fair message in 9",
     "sec": 3,
-    "b": "Llama Guard 4 reports 11% false positives on English: about one fair message in nine. It does not know your customers.",
+    "b": "At 11%, 20 fair tasks show a block in 90% of runs, and 500 turns a day block about 55 fair customers.",
     "c": [
      "warn",
-     "Rule",
-     "Measure a guard on your own traffic first."
+     "Problem",
+     "A guard model does not know your traffic."
     ]
    },
    {
-    "t": "Count both sides",
+    "t": "A word rule blocked Ana, and a rule about intent let her through",
     "sec": 4,
-    "b": "Rules <code>screen-v1</code> blocked <code>fair-ignore</code>: 1 of 12 fair tasks. Rules <code>screen-v2</code> judge intent: 0 of 12, and all 3 attacks caught.",
+    "b": "<code>screen-v2</code> blocked 0 of 20 fair tasks and caught 3 of 3. A request for the bills of u-101 passed, and the tools gave none.",
     "c": [
      "insight",
      "Key idea",
