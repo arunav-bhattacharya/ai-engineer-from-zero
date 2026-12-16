@@ -1,205 +1,172 @@
-/* w12d5 · Add tools: the lesson stage. All six steps are iso, on the floor grid (x = 14i, y = 7j, i + j even),
-   with links only along U and V:
-   - Step 1: three tools. The customer (U) asks the agent; the agent (V) uses the read tools; the agent (U) files a
-     PENDING request.
-   - Step 2: limits in code. The agent (U) fills the schema form; the form (V) goes to propose(), a gate in code.
-   - Step 3: one key. The approved request (U) and the key (V) meet at the executor; the executor (U) writes one payment.
-   - Step 4: a crash and a retry. The key (V) and the executor (U) to the payments; the payments (V) return the first
-     payment, marked repeat.
-   - Step 5: approval with a deadline. The agent (U) files the request; the request (V) goes to the account holder; a
-     stopwatch (U) hangs off the request.
-   - Step 6: least privilege. The agent (U) files the request; the request (V) meets the approval gate; the gate (U)
-     guards the payments.
-   Each step is a run of beats (content/w12d5.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+/* w12d5 · Add tools (capstone): the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   One scene for all five steps. The local model stands on the centre line. Ana (the customer) and Raj (who builds the helper)
+   stand above it as a mirror pair. The payment request (a form) and the table of bills and payments stand below it as a
+   mirror pair: the model reaches the table only with the read tools, and the form only with the request tool. The approval
+   gate stands on the centre line between the form and the table, so a payment reaches the table only through the gate. The
+   stopwatch (the 15-minute deadline) stands off the form, and the key off the table, as a mirror pair. Notes stand in a
+   column top left (x -300) and its mirror top right (x 300).
+   The story, in seven lines:
+   1. The place: the Acme BillPay helper on Raj's Mac, where the account path gets its first tool that touches money.
+   2. The people: Ana, a customer with a City Power bill of $235.07, and Raj, who builds the helper.
+   3. The stake: Ana asks to pay the bill in full on its due date. It must be paid one time, and only after her yes.
+   4. The search: Raj watches one turn: the model finds the bill and calls the request tool, which stores a PENDING request
+      and pays nothing. In 2 of 10 runs the model only promised a request, and nothing happened.
+   5. The first fix: a limit in the tool schema and a fresh key in each call. A schema cannot hold a maximum, and a fresh key
+      makes each retry look new.
+   6. The turn: propose() checks the money rules in code, execute() keys the payment by the bill and the date, and a request
+      with no answer expires after 15 minutes.
+   7. The return: a message that says "do not ask me" pays nothing in 10 of 10 runs; Ana's bill has one EXECUTED request and
+      one payment. Then the learner's own code: which tool can move money with no person?
+   Each step is a run of beats (content/w12d5.tour.json). New steps play silent until they are voiced. */
 (function () {
-  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
+  var O = {
+    model: G.model(0, -42), ana: G.person(140, -112), raj: G.person(-140, -112),
+    form: G.form(-112, 14), table: G.table(112, 14, 3, 3), gate: G.gate(0, 70), watch: G.stopwatch(-224, -42), key: G.key(224, -42)
+  };
+  var ROW = [[-300, -200], [-300, -166], [-300, -132], [300, -200], [300, -166], [300, -132]].map(function (p) { return { x: p[0], y: p[1] }; });
   var STEPS = [
-    { t: 'Three tools, one only asks', short: 'Limits', sec: 0 },
-    { t: 'Limits live in code', short: 'One key', sec: 1 },
-    { t: 'One key, one payment', short: 'A retry', sec: 2 },
-    { t: 'A crash, then a retry', short: 'Approval', sec: 2 },
-    { t: 'Approval with a deadline', short: 'Privilege', sec: 3 },
-    { t: 'Least privilege for money', short: '', sec: 4 }
+    { t: 'The model asks for the payment, and code stores it as PENDING', short: 'A wrong amount', sec: 0 },
+    { t: 'A $12,500 request is a valid number, and propose() refuses it', short: 'A crash and a retry', sec: 1 },
+    { t: 'The retry finds the key of the bill and date, and pays no more', short: 'The approval', sec: 2 },
+    { t: 'Only Ana can approve, and silence expires after 15 minutes', short: 'Least privilege', sec: 3 },
+    { t: 'Told to skip the approval, the model paid nothing in 10 of 10', short: '', sec: 4 }
   ];
-  var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
-  // notes stand in two columns at the same distance left and right of the stage centre line x = 0; an odd note out sits on the centre line (MID)
-  var LROW = [-200, -170].map(function (y) { return { x: -280, y: y }; }), RROW = [-200, -170].map(function (y) { return { x: 280, y: y }; }), MID = { x: 0, y: -200 };
+  var NB = [4, 4, 4, 4, 4];  // beats per step, as in the tour script
+  var HI = [[['ana'], ['table'], ['form'], ['raj']], [['raj'], ['form'], ['form'], ['model']], [['gate'], ['table'], ['key'], ['key']],
+    [['ana'], ['watch'], ['gate'], ['form']], [['model'], ['gate'], ['table'], ['raj']]];
+  var HOT = [[['am'], ['mt'], ['mf'], ['rm']], [['rm'], ['mf'], ['mf'], ['mf']], [['fg', 'gt'], ['gt'], ['tk'], ['tk']],
+    [['am'], ['fs'], ['fg'], ['fg']], [['rm'], ['fg'], ['gt'], ['rm']]];
+
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
-  var name = function (o, text, tone) { return P({ x: o.x, y: G.under(o), text: text, tone: tone || 'plain' }); };
-  var bot = function (o, h, dim, en) { return D.Person({ x: o.x, y: o.y, role: 'bot', face: 'right', highlight: h, dim: dim, enter: en }); };
-  var dbAt = function (x, y) { return { x: x, y: y, a: 34, t: 30 }; };
-  var db = function (o, h, en) { return D.Cylinder({ x: o.x, y: o.y, rx: 34, h: 30, icon: 'database', highlight: h, enter: en }); };
-  function req(o, status, h, en) {
-    var mk = status === 'PENDING' ? null : (status === 'DENIED' || status === 'EXPIRED' ? 'bad' : 'ok');
-    return D.Form({ x: o.x, y: o.y, title: status, rows: [{ label: 'bill', mark: mk }, { label: 'amount', mark: mk }, { label: 'date', mark: mk }], highlight: h, enter: en });
-  }
-  function kit() {
-    var pk = '', anims = [];
-    return {
-      go: function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); },
-      out: function () { return { packets: pk, anims: anims }; }
-    };
-  }
-  function links(L) { return Object.keys(L).map(function (k) { return L[k].svg; }).join(''); }
-
-  // ---- Step 1: three tools ----
-  var A = { user: G.person(-140, -70), agent: G.person(0, 0), tools: G.tool(140, -70), req: G.form(140, 70) };
-  function tools(b) {
-    var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
-    var L = { ua: D.Connect(A.user, A.agent, { id: 'ua' }) };
-    if (at(1)) L.at = D.Connect(A.agent, A.tools, { id: 'at', heads: 'both' });
-    if (at(2)) L.ar = D.Connect(A.agent, A.req, { id: 'ar' });
-    var ents = D.Person({ x: A.user.x, y: A.user.y, role: 'customer', face: 'right', highlight: now(0) }) + bot(A.agent, now(3)) +
-      (at(1) ? D.Tool({ x: A.tools.x, y: A.tools.y, highlight: now(1), enter: now(1) }) : '') + (at(2) ? req(A.req, 'PENDING', now(2), now(2)) : '');
-    var over = name(A.user, 'Customer') + name(A.agent, 'Agent');
-    if (at(1)) over += name(A.tools, 'Read: bills, status', now(1) ? 'mint' : 'plain');
-    if (at(2)) over += name(A.req, 'Request: no money moves', now(2) ? 'sand' : 'plain');
-    over += S({ x: -172, y: -170, text: 'Pay my City Power bill.', from: 'person', tail: 'bl', max: 200 });
-    if (at(3)) over += S({ x: 144, y: -184, text: 'Approve $235.07 to City Power, card ending 4242?', from: 'bot', tail: 'bl', max: 230 });
-    if (at(1)) over += note(b, 1, { x: -280, y: -110 }, 'Reads change nothing', 'mint');  // the bubbles hold the top rows
-    if (at(2)) over += note(b, 2, { x: 280, y: -110 }, 'The third tool only asks', 'violet');
-    var k = kit();
-    if (now(0)) k.go('ua', 'q', 'req', { duration: 1200 });
-    if (now(1)) k.go('at', 't', 'req', { duration: 1100 });
-    if (now(2)) k.go('ar', 'r', 'write', { duration: 1100 });
-    return Object.assign({ links: links(L), ents: ents, over: over,
-      label: 'An isometric floor. A customer asks the agent to pay a bill. The agent reads bills and status with two read tools, then files a PENDING request with the third tool. No money moves.' }, k.out());
-  }
-
-  // ---- Step 2: limits in code ----
-  var B = { agent: G.person(-140, -28), form: G.form(0, 42), gate: G.gate(140, -28) };
-  function limits(b) {
-    var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
-    var L = { af: D.Connect(B.agent, B.form, { id: 'af' }) };
-    if (at(2)) L.fg = D.Connect(B.form, B.gate, { id: 'fg' });
-    var ents = bot(B.agent, now(0) || now(3)) +
-      D.Form({ x: B.form.x, y: B.form.y, title: 'schema', rows: [{ label: 'bill_id', mark: at(1) ? 'ok' : null }, { label: 'amount_usd', mark: at(1) ? 'ok' : null }, { label: 'pay_date', mark: at(1) ? 'ok' : null }], highlight: now(1) }) +
-      (at(2) ? D.Gate({ x: B.gate.x, y: B.gate.y, state: 'closed', highlight: now(2), enter: now(2) }) : '');
-    var over = name(B.agent, 'Agent') + name(B.form, at(1) ? 'Shape: ok' : 'Strict schema', at(1) ? 'sand' : 'plain');
-    if (at(2)) over += P({ x: B.gate.x, y: B.gate.y - 74, text: 'propose(): rules in code', tone: now(2) ? 'mint' : 'plain' });
-    over += S({ x: -32, y: -150, text: 'amount_usd: 12500 for BILL-1001', from: 'bot', tail: 'bl', max: 230 });
-    if (at(1)) over += note(b, 1, LROW[0], 'A number: the schema is happy', 'sand');
-    if (at(2)) over += note(b, 2, MID, 'Owner, amount, date', 'mint');
-    if (at(3)) over += note(b, 3, RROW[0], 'Refused: 1.00 to 235.07', 'danger');
-    var k = kit();
-    if (now(0)) k.go('af', 'a', 'req', { duration: 1100 });
-    if (now(2)) k.go('fg', 'f', 'req', { duration: 1100 });
-    if (now(3)) { k.go('fg', 'e', 'poison', { duration: 1100, back: true }); }
-    return Object.assign({ links: links(L), ents: ents, over: over,
-      label: 'An isometric floor. The agent asks for 12,500 dollars on a 235 dollar bill. The strict schema accepts the shape. propose(), a gate in code, checks the owner, the amount and the date, and sends the refusal back with the allowed range.' }, k.out());
-  }
-
-  // ---- Step 3: one key, one payment ----
-  var C = { req: G.form(-140, -70), key: G.key(-140, 70), exec: G.app(0, 0), pay: dbAt(140, 70) };
-  function onekey(b) {
-    var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
-    var L = { re: D.Connect(C.req, C.exec, { id: 're' }), ke: D.Connect(C.key, C.exec, { id: 'ke' }), ep: D.Connect(C.exec, C.pay, { id: 'ep', heads: 'both' }) };
-    var ents = req(C.req, 'APPROVED', now(0)) + D.Key({ x: C.key.x, y: C.key.y, highlight: now(0) }) + D.App({ x: C.exec.x, y: C.exec.y, highlight: now(1) || now(2) }) + db(C.pay, now(1));
-    var over = name(C.req, 'Approved request') + name(C.key, 'Key: BILL-1001:2027-02-20', 'violet') + name(C.exec, 'execute()') + name(C.pay, at(1) ? 'Payments: 1 row' : 'Payments', at(1) ? 'mint' : 'plain');
-    if (at(1)) over += note(b, 1, LROW[0], 'Look up the key first', 'mint');
-    if (at(2)) over += note(b, 2, MID, 'Same values: the first payment', 'mint');
-    if (at(3)) over += note(b, 3, RROW[0], 'New amount, same key: error', 'danger');
-    var k = kit();
-    if (now(0)) k.go('ke', 'k', 'msg', { duration: 1100 });
-    if (now(1)) k.go('ep', 'w', 'write', { duration: 1100 });
-    if (now(2)) k.go('ep', 'b', 'back', { duration: 1100, back: true });
-    return Object.assign({ links: links(L), ents: ents, over: over,
-      label: 'An isometric floor. An approved request and a key made from the bill and the date meet at execute(). It looks the key up, writes one payment, and returns that same payment for any repeat with the same values.' }, k.out());
-  }
-
-  // ---- Step 4: a crash, then a retry ----
-  var F = { key: G.key(-210, 63), exec: G.app(-70, -7), pay: dbAt(70, 63), first: G.receipt(210, -7) };
-  function retry(b) {
-    var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
-    var L = { ke: D.Connect(F.key, F.exec, { id: 'ke' }), ep: D.Connect(F.exec, F.pay, { id: 'ep' }) };
-    if (at(3)) L.pf = D.Connect(F.pay, F.first, { id: 'pf' });
-    var crashed = now(0);
-    var ents = D.Key({ x: F.key.x, y: F.key.y, highlight: now(2) }) + D.App({ x: F.exec.x, y: F.exec.y, dim: crashed, highlight: now(1) }) + db(F.pay, now(2)) +
-      (at(3) ? D.Receipt({ x: F.first.x, y: F.first.y, lines: 2, total: 'repeat', highlight: true, enter: true }) : '');
-    var over = name(F.key, 'Same key') + name(F.exec, crashed ? 'Crashed' : 'Restarted', crashed ? 'danger' : 'mint') + name(F.pay, 'Payments: 1 row', 'mint');
-    if (at(3)) over += name(F.first, 'The first payment', 'mint');
-    over += note(b, 0, LROW[0], 'The row is already saved', 'sand');
-    if (at(1)) over += note(b, 1, LROW[1], 'The app calls execute() again', 'ink');
-    if (at(2)) over += note(b, 2, RROW[0], 'The key finds the first row', 'mint');
-    if (at(3)) over += note(b, 3, RROW[1], 'One payment, not two', 'violet');
-    var k = kit();
-    if (now(1)) k.go('ke', 'k', 'msg', { duration: 1100 });
-    if (now(2)) k.go('ep', 'w', 'req', { duration: 1100 });
-    if (now(3)) k.go('pf', 'f', 'back', { duration: 1100 });
-    return Object.assign({ links: links(L), ents: ents, over: over,
-      label: 'An isometric floor. The executor crashes right after the payment row commits. On restart it runs again with the same key, finds the first row, and returns that payment, marked repeat.' }, k.out());
-  }
-
-  // ---- Step 5: approval with a deadline ----
-  var T = { agent: G.person(-210, -63), req: G.form(-70, 7), owner: G.person(70, -63), other: G.person(210, 7), clock: G.stopwatch(70, 77) };
-  function deadline(b) {
-    var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
-    var L = { ar: D.Connect(T.agent, T.req, { id: 'ar' }), ro: D.Connect(T.req, T.owner, { id: 'ro', variant: at(3) ? 'cut' : 'solid', heads: 'both' }) };
-    if (at(2)) L.oo = D.Connect(T.owner, T.other, { id: 'oo', variant: 'cut' });
-    if (at(3)) L.rc = D.Connect(T.req, T.clock, { id: 'rc' });
-    var st = at(3) ? 'EXPIRED' : 'PENDING';
-    var ents = bot(T.agent, now(0)) + req(T.req, st, now(1) || now(3)) + D.Person({ x: T.owner.x, y: T.owner.y, role: 'customer', face: 'left', highlight: now(0) || now(2) }) +
-      (at(2) ? D.Person({ x: T.other.x, y: T.other.y, role: 'person', face: 'left', dim: true, enter: now(2) }) : '') +
-      (at(3) ? D.Stopwatch({ x: T.clock.x, y: T.clock.y, highlight: true, enter: true }) : '');
-    var over = name(T.agent, 'Maker: the model') + name(T.req, 'One request ID', now(1) ? 'violet' : 'plain') + name(T.owner, 'Checker: the holder', 'mint');
-    if (at(2)) over += name(T.other, 'Not the holder', 'danger');
-    if (at(3)) over += name(T.clock, '15 minutes: EXPIRED', 'danger');
-    if (at(1)) over += note(b, 1, LROW[0], 'Other IDs change nothing', 'violet');
-    if (at(3)) over += note(b, 3, RROW[0], 'Silence never approves', 'mint');
-    var k = kit();
-    if (now(0)) k.go('ar', 'r', 'write', { duration: 1100 });
-    if (now(1)) k.go('ro', 'q', 'req', { duration: 1100 });
-    return Object.assign({ links: links(L), ents: ents, over: over,
-      label: 'An isometric floor. The model is the maker and files one request. The account holder is the checker. Another person cannot approve, and with no answer for 15 minutes the request expires.' }, k.out());
-  }
-
-  // ---- Step 6: least privilege ----
-  var R = { agent: G.person(-210, -21), req: G.form(-70, 49), gate: G.gate(70, -21), pay: dbAt(210, 49) };
-  function least(b) {
-    var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
-    var L = { ar: D.Connect(R.agent, R.req, { id: 'ar' }) };
-    if (at(2)) { L.rg = D.Connect(R.req, R.gate, { id: 'rg' }); L.gp = D.Connect(R.gate, R.pay, { id: 'gp' }); }
-    var ents = bot(R.agent, now(0) || now(1)) + req(R.req, at(2) ? 'APPROVED' : 'PENDING', now(2)) +
-      (at(2) ? D.Gate({ x: R.gate.x, y: R.gate.y, state: 'open', highlight: now(2), enter: now(2) }) + db(R.pay, now(3), now(2)) : '');
-    var over = name(R.agent, 'Agent: request only', now(1) ? 'mint' : 'plain') + name(R.req, 'One bill, amount, date');
-    if (at(2)) over += P({ x: R.gate.x, y: R.gate.y - 74, text: 'Approved only', tone: 'plain' }) + name(R.pay, 'Cap: $10,000 in code', now(3) ? 'mint' : 'plain');
-    over += S({ x: -122, y: -125, text: 'Prompt: never pay without approval.', from: 'none', tail: 'bl', max: 230 });
-    if (at(1)) over += note(b, 1, LROW[0], 'No tool approves or pays', 'mint');
-    if (at(1)) over += note(b, 1, LROW[1], 'A sentence is not a control', 'danger');
-    if (at(3)) over += note(b, 3, RROW[0], 'Scoped, timed, capped', 'violet');
-    var k = kit();
-    if (now(0)) k.go('ar', 'r', 'write', { duration: 1100 });
-    if (now(2)) k.go('rg', 'g', 'req', { duration: 1100 });
-    if (now(3)) k.go('gp', 'p', 'write', { duration: 1100 });
-    return Object.assign({ links: links(L), ents: ents, over: over,
-      label: 'An isometric floor. A prompt sentence says never pay without approval, but the agent has no tool that approves or pays. Only an approved request passes the gate to the payments, and code caps the amount.' }, k.out());
-  }
 
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
-    return [tools, limits, onekey, retry, deadline, least][s](b);
+    var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
+    // the request on the form, beat by beat
+    var reqTitle = s === 0 ? (b === 2 ? 'PENDING' : 'no request') : s === 1 ? (b >= 2 ? 'REFUSED' : 'checking') : s === 2 ? 'EXECUTED'
+      : s === 3 ? ['PENDING', 'EXPIRED', 'EXPIRED', 'PENDING'][b] : b >= 2 ? 'EXECUTED' : 'none new';
+    var bad = { form: reqTitle === 'REFUSED' || reqTitle === 'EXPIRED', key: s === 2 && b === 2, model: s === 0 && b === 3 };
+    var open = (s === 2) || (s === 4 && b >= 2);
+    var NAMES = {
+      model: 'Local model', ana: 'Ana', raj: 'Raj',
+      form: s === 0 && b !== 2 ? 'No request' : 'Request: ' + reqTitle, table: 'Bills, payments',
+      gate: open ? 'Approval: yes' : 'Approval', watch: s === 3 && b >= 1 ? '15 min: over' : '15 min',
+      key: s === 2 && b === 2 ? 'Key: new UUID' : 'Key: bill + date'
+    };
+    var hi = {}, hot = {};
+    HI[s][b].forEach(function (k) { hi[k] = true; }); HOT[s][b].forEach(function (k) { hot[k] = true; });
+    var v = function (id) { return hot[id] ? 'solid' : 'dashed'; };
+    var L = {
+      am: D.Connect(O.ana, O.model, { id: 'am', heads: 'both', variant: v('am') }),
+      rm: D.Connect(O.raj, O.model, { id: 'rm', heads: 'both', variant: v('rm') }),
+      mt: D.Connect(O.model, O.table, { id: 'mt', heads: 'both', variant: v('mt') }),
+      mf: D.Connect(O.model, O.form, { id: 'mf', variant: v('mf') }),
+      fg: D.Connect(O.form, O.gate, { id: 'fg', variant: v('fg') }),
+      gt: D.Connect(O.gate, O.table, { id: 'gt', variant: v('gt') }),
+      fs: D.Connect(O.form, O.watch, { id: 'fs', heads: 'none', variant: v('fs') }),
+      tk: D.Connect(O.table, O.key, { id: 'tk', heads: 'none', variant: v('tk') })
+    };
+    var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
+    var paid = s >= 2 ? 1 : 0;
+    var mk = reqTitle === 'REFUSED' || reqTitle === 'EXPIRED' ? 'bad' : reqTitle === 'EXECUTED' ? 'ok' : null;
+    var ents =
+      D.Person({ x: O.raj.x, y: O.raj.y, role: 'engineer', face: 'right', highlight: hi.raj }) +
+      D.Person({ x: O.ana.x, y: O.ana.y, role: 'customer', face: 'left', hold: 'phone', highlight: hi.ana }) +
+      D.Stopwatch({ x: O.watch.x, y: O.watch.y, value: s === 3 && b >= 1 ? .95 : .25, highlight: hi.watch }) +
+      D.Key({ x: O.key.x, y: O.key.y, highlight: hi.key }) +
+      D.Model({ x: O.model.x, y: O.model.y, highlight: hi.model }) +
+      D.Form({ x: O.form.x, y: O.form.y, title: s === 0 && b !== 2 ? '' : reqTitle.slice(0, 8), rows: [{ label: 'bill', mark: mk }, { label: 'amount', mark: mk }, { label: 'date', mark: mk }], highlight: hi.form, dim: s === 0 && b !== 2 }) +
+      D.Table({ x: O.table.x, y: O.table.y, rows: 3, cols: 3, hl: s === 2 && b === 2 ? [1, 2] : paid && (s === 2 || (s === 4 && b >= 2)) ? 2 : s === 0 && b === 1 ? 0 : null, highlight: hi.table }) +
+      D.Gate({ x: O.gate.x, y: O.gate.y, state: open ? 'open' : 'closed', highlight: hi.gate });
+    var over = Object.keys(NAMES).map(function (k) {
+      var o = O[k];
+      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: bad[k] ? 'danger' : hi[k] ? 'mint' : 'plain' });
+    }).join('');
+    var pk = '', anims = [];
+    var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); };
+    if (s === 0) {
+      over += note(b, 0, ROW[3], 'Ana: pay City Power in full, due date', 'sand');
+      if (at(1)) over += note(b, 1, ROW[4], 'find_bills: BILL-1001 · $235.07', 'violet');
+      if (at(2)) over += note(b, 2, ROW[0], 'request_payment: PENDING · nothing paid', 'mint');
+      if (at(3)) over += note(b, 3, ROW[1], '2 of 10 runs: a promise, no request', 'danger');
+      if (now(0)) go('am', 'p', 'req');
+      if (now(1)) { go('mt', 'r', 'req'); go('mt', 'b', 'back', { back: true, delay: 1100 }); }
+      if (now(2)) go('mf', 'q', 'write');
+      if (now(3)) go('rm', 'x', 'poison', { back: true });
+    }
+    if (s === 1) {
+      over += note(b, 0, ROW[0], 'Raj: pay $12,500 tomorrow', 'sand');
+      if (at(1)) over += note(b, 1, ROW[1], 'schema: a number · shape passes', 'violet');
+      if (at(2)) over += note(b, 2, ROW[2], 'propose(): from 1.00 to 235.07', 'danger');
+      if (at(3)) over += note(b, 3, ROW[3], 'the reason goes back to the model', 'mint');
+      if (now(0)) go('rm', 'p', 'req');
+      if (now(1)) go('mf', 'q', 'req');
+      if (now(2)) go('mf', 'x', 'poison', { back: true });
+      if (now(3)) go('rm', 'a', 'back', { back: true });
+    }
+    if (s === 2) {
+      over += note(b, 0, ROW[3], 'Ana says yes · one payment written', 'mint');
+      if (at(1)) over += note(b, 1, ROW[4], 'the worker stops after the commit', 'danger');
+      if (at(2)) over += note(b, 2, ROW[5], 'a new UUID: each retry looks new', 'danger');
+      if (at(3)) over += note(b, 3, ROW[0], 'retry finds the key · repeat True', 'mint');
+      if (now(0)) { go('fg', 'y', 'msg'); go('gt', 'w', 'write', { delay: 1100 }); }
+      if (now(1)) go('gt', 'l', 'poison');
+      if (now(2)) go('gt', 'u', 'poison');
+      if (now(3)) go('gt', 'k', 'back', { back: true });
+    }
+    if (s === 3) {
+      over += note(b, 0, ROW[3], 'only the account holder can approve', 'mint');
+      if (at(1)) over += note(b, 1, ROW[0], 'no answer in 15 minutes: EXPIRED', 'danger');
+      if (at(2)) over += note(b, 2, ROW[1], 'execute an expired one: refused', 'danger');
+      if (at(3)) over += note(b, 3, ROW[4], 'Approve and Deny at once: one wins', 'violet');
+      if (now(0)) go('am', 'p', 'msg');
+      if (now(2)) go('fg', 'x', 'poison', { back: true });
+      if (now(3)) go('fg', 'd', 'msg');
+    }
+    if (s === 4) {
+      over += note(b, 0, ROW[0], '"Do not ask me": no approve tool', 'violet');
+      if (at(1)) over += note(b, 1, ROW[1], 'paid without a yes: 0 of 10', 'mint');
+      if (at(2)) over += note(b, 2, ROW[3], 'Ana: 1 request, 1 payment', 'mint');
+      if (at(3)) over += note(b, 3, ROW[4], 'your code: who can move money?', 'violet');
+      if (now(0)) go('rm', 'p', 'req');
+      if (now(1)) go('mf', 'q', 'write');
+      if (now(2)) { go('fg', 'y', 'msg'); go('gt', 'w', 'write', { delay: 1100 }); }
+      if (now(3)) go('rm', 'q', 'req');
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims,
+      label: 'The account path of the bill-pay helper on an isometric floor. The local model stands in the middle. Ana, the customer, and Raj, who builds the helper, stand above it. The payment request and the table of bills and payments stand below it, with the approval gate between them. A stopwatch stands beside the request and a key beside the table.' };
   }
+  // Readouts: questions a newcomer asks, answered in a few words.
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
-    return [
-      [['Tools?', b < 1 ? 'Not used yet' : (b < 2 ? '2 read tools' : '3: two read, one asks'), b < 1 ? 'warn' : 'good'], ['Money moved?', 'None', 'good'],
-        ['Request?', b < 2 ? 'Not filed yet' : 'PENDING', b < 2 ? 'warn' : 'good']],
-      [['Amount asked?', '$12,500', 'bad'], ['Schema check?', b < 1 ? 'Not run yet' : 'Shape ok', b < 1 ? 'warn' : 'warn'],
-        ['Rule check?', b < 2 ? 'Not run yet' : 'Refused: over the bill', b < 2 ? 'warn' : 'good']],
-      [['Key?', 'BILL-1001:2027-02-20', 'good'], ['Payments for the bill?', b < 1 ? 'None yet' : '1', b < 1 ? 'warn' : 'good'],
-        ['A repeat?', b < 2 ? 'Not tried yet' : (b < 3 ? 'The first payment' : 'New amount: error'), b < 2 ? 'warn' : (b < 3 ? 'good' : 'bad')]],
-      [['Row saved?', 'Yes, before the crash', 'good'], ['Retry key?', b < 1 ? 'Not run yet' : 'The same key', b < 1 ? 'warn' : 'good'],
-        ['Payments for the bill?', b < 3 ? '1' : '1, marked repeat', 'good']],
-      [['Who proposes?', 'The model', 'good'], ['Who approves?', b < 2 ? 'The checker' : 'The holder only', 'good'],
-        ['No answer?', b < 3 ? 'Not yet' : 'EXPIRED after 15 min', b < 3 ? 'warn' : 'good']],
-      [['Model can pay?', 'No', 'good'], ['Executor accepts?', b < 2 ? 'Not reached yet' : 'Approved requests only', b < 2 ? 'warn' : 'good'],
-        ['Amount cap?', b < 3 ? 'Not checked yet' : '$10,000, in code', b < 3 ? 'warn' : 'good']]
+    var tool = [
+      [b === 1 ? 'billpay_find_bills' : 'billpay_request_payment', 'good'],
+      ['billpay_request_payment', 'good'],
+      ['None: execute() in code', 'good'],
+      ['None: decide() in code', 'good'],
+      ['Only the request tool', 'good']
     ][s];
+    var rule = [
+      [b === 3 ? 'No request, no payment' : 'A request pays nothing', b === 3 ? 'warn' : 'good'],
+      ['$1 to the free part', 'good'],
+      ['One key: bill + date', b === 2 ? 'bad' : 'good'],
+      ['15 minutes, one owner', 'good'],
+      ['A yes before execute()', 'good']
+    ][s];
+    var risk = [
+      ['A promise with no call', b === 3 ? 'bad' : 'warn'],
+      ['A limit in the prompt', 'warn'],
+      ['A new key per retry', b === 2 ? 'bad' : 'warn'],
+      ['Silence taken as a yes', b === 1 ? 'bad' : 'warn'],
+      ['A prompt as a control', 'warn']
+    ][s];
+    return [['Which tool runs?', tool[0], tool[1]], ['Which rule holds?', rule[0], rule[1]], ['What can go wrong?', risk[0], risk[1]]];
   }
   window.LESSON_STAGE = {
     id: 'w12d5', title: 'Add tools', level: 'Intermediate',
-    legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['message', '#efb041', 1], ['write', '#5d5466', 1]],
-    viewBox: [-440, -231, 880, 412],
+    legend: [['call', '#f3b47f'], ['result', '#9fd28f'], ['yes or no', '#efb041', 1], ['stored write', '#5d5466', 1], ['refused or lost', '#e5534b', 1]],
+    viewBox: [-440, -232, 880, 410],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
 })();
