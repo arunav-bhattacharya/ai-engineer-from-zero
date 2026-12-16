@@ -1,17 +1,22 @@
 {
  "lesson": "w14d5",
- "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w14d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w14d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption. These steps play silent until they are voiced.",
  "steps": [
   {
    "beats": [
     {
-     "text": "Coding rounds for AI roles come in four formats. The first is multi-file work with an AI assistant: fix a bug, build the logic, make it fast."
+     "text": "Sam runs an applied AI round, one of four formats. She hands you a bill-pay agent and a clock."
     },
     {
-     "text": "The second is a progressive spec. One problem grows over four levels, and each level adds rules to your code."
+     "text": "A user asks the agent: did my payment PAY-0042 go through? The agent says no, it did not go through.",
+     "say": "A user asks the agent: did my payment forty-two go through? The agent says no, it did not go through."
     },
     {
-     "text": "The third is an applied AI task, such as an agent that loops. The fourth is a practical task: parse input and apply business rules."
+     "text": "PAY-0042 never existed. On our test Mac, the small model gave that false answer in 9 of 20 runs.",
+     "say": "Payment forty-two never existed. On our test Mac, the small model gave that false answer in nine runs of twenty."
+    },
+    {
+     "text": "Other rounds hand you many files, a spec in levels or business rules. This round hands you a broken agent, and the clock runs."
     }
    ],
    "rule": [
@@ -23,33 +28,42 @@
   {
    "beats": [
     {
-     "text": "The method stays the same in every format. Read the task first, and say it back in your own words."
+     "text": "You read the task and the tool first. Then you say the bug back to Sam in two sentences."
     },
     {
-     "text": "Then write one test, and build the smallest version that passes it."
+     "text": "You write one test: the answer for PAY-0042 must name the real payment, PAY-0007.",
+     "say": "You write one test: the answer for payment forty-two must name the real payment, payment seven."
     },
     {
-     "text": "Run the tests, read the real output, and talk while you work. Watch the clock: most candidates lose time in the first phase."
+     "text": "pytest -x runs it and stops at the first failure: 1 failed. Now your fix has a target.",
+     "say": "Pytest runs it and stops at the first failure: one failed. Now your fix has a target."
+    },
+    {
+     "text": "You talk while you work, so Sam hears each reason before she asks for it."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Watch the clock in the first phase."
+    "Read first, test first."
    ]
   },
   {
    "beats": [
     {
-     "text": "When an assistant is allowed, treat it like a fast junior engineer. Here, its import of FastMCP comes from an old release.",
-     "say": "When an assistant is allowed, treat it like a fast junior engineer. Here, its import of Fast M C P comes from an old release."
+     "text": "The assistant offers a line for an MCP server: from mcp.server.fastmcp import FastMCP.",
+     "say": "The assistant offers a line for an M C P server. It imports the class fast M C P."
     },
     {
-     "text": "Version 2 of the MCP Python SDK renamed FastMCP to MCPServer. So that import fails on the first run.",
-     "say": "Version two of the M C P Python S D K renamed Fast M C P to M C P Server. So that import fails on the first run."
+     "text": "Version 2 of the MCP Python SDK renamed FastMCP to MCPServer. So that line fails at import.",
+     "say": "Version two of the Python S D K renamed fast M C P to M C P server. So that line fails at import."
     },
     {
-     "text": "So you read every line, check the version and fix it in seconds. The interviewer grades that review."
+     "text": "It also offers a step cap of 20. The trace has one tool call, so a higher cap changes nothing.",
+     "say": "It also offers a step cap of twenty. The trace has one tool call, so a higher cap changes nothing."
+    },
+    {
+     "text": "You reject both lines, with one sentence of reason for each. Then you open the status tool."
     }
    ],
    "rule": [
@@ -61,13 +75,18 @@
   {
    "beats": [
     {
-     "text": "An agent asks a tool for a payment status. The tool returns None with no error flag, so the model asks again and again."
+     "text": "The status tool returns the text None, with no error flag. The model reads an empty success, and it guesses."
     },
     {
-     "text": "Fix the cause first. The tool returns a structured error that says what to do next: list the payments."
+     "text": "You change the tool. It now returns an error: no payment PAY-0042, call billpay_list_payments.",
+     "say": "You change the tool. It now returns an error: no payment forty-two, so call the list tool."
     },
     {
-     "text": "Then add guards in code. A step cap ends any run, and a repeat check stops the third identical call."
+     "text": "The model lists the payments and names PAY-0007. The small model did that in 11 and 16 of 20 runs. The other runs said only: not found.",
+     "say": "The model lists the payments and names payment seven. The small model did that in eleven and sixteen runs of twenty. The other runs said only: not found."
+    },
+    {
+     "text": "Then you add guards in code for the next bug. A step cap ends each run, and a repeat check stops the third identical call."
     }
    ],
    "rule": [
@@ -79,19 +98,23 @@
   {
    "beats": [
     {
-     "text": "Four drills practice all of this: a retry wrapper, a tiny retriever, a tool loop and an eval check."
+     "text": "The user asks again. The agent answers: your only payment, PAY-0007, is settled. Your test passes.",
+     "say": "The user asks again. The agent answers: your only payment, payment seven, is settled. Your test passes."
     },
     {
-     "text": "Each drill has a time box and tests. The clock speaks at half time and with one minute left."
+     "text": "Sam asks: why three repeats? You answer: two identical calls can be a fair retry, and three are a loop."
     },
     {
-     "text": "The log keeps your times, and after each try, you compare your code with the model answer and explain each line that differs."
+     "text": "At home, four drills train this round: a retry wrapper, a retriever, a tool loop and an eval check. Each one has tests and a time box."
+    },
+    {
+     "text": "Each try writes one line with its minutes to your drill log. Which drill in your log is still over time?"
     }
    ],
    "rule": [
     "next",
     "Next",
-    "w14d6 is about the story of your project."
+    "Talking about your project: your story, problem first."
    ]
   }
  ]
