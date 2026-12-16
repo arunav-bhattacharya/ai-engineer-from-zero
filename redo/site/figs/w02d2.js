@@ -17,11 +17,11 @@
     ], 'After the text Your credit card payment is, a toy model gives due 70.9 percent, late 15.8 percent, scheduled 9.6 percent, declined 3.5 percent and banana 0.2 percent. Greedy decoding takes due each time. Sampling picks by these odds.');
   }
 
-  /* sydney: the probability of each token of a wrong answer. The accent is the first token, the guess. */
+  /* sydney: the choices for the first token of a wrong answer. The accent is the token that the model took. */
   function sydney(phone) {
-    return K.rows(phone, 'PROBABILITY OF EACH TOKEN', [
-      ['"Sy" · the wrong city starts here', '47%', 0.47, true], ['"dney"', '100%', 1], ['","', '32%', 0.32], ['" not"', '19%', 0.19], ['" Canberra"', '100%', 1]
-    ], 'The local model answered Sydney, not Canberra. The first token, Sy, had a probability of 47 percent. The token dney had 100 percent, the comma 32 percent, the token not 19 percent and the token Canberra 100 percent.');
+    return K.rows(phone, 'FIRST TOKEN · PROBABILITY', [
+      [phone ? '"Sy" · the wrong city' : '"Sy" · the model took this one, the wrong city', '47%', 0.47, true], [phone ? '"Can" · the correct city' : '"Can" · the start of the correct city', '25%', 0.25], ['All other tokens', '28%', 0.28]
+    ], 'The local model answered Sydney, not Canberra. For the first token, Sy had a probability of 47 percent, and the model took it. Can, the start of the correct city, had 25 percent. All other tokens together had 28 percent.');
   }
 
   /* temps · chart, three small charts: the odds of the five tokens at three temperatures. The accent is the top token. */
