@@ -1968,7 +1968,7 @@ window.afzCprog = function (n, N, show) {
 <section class="group g-theory" id="theory" aria-labelledby="theory-h"><div class="group__head"><h2 class="group__title" id="theory-h">Lesson</h2><span class="group__meta">6 parts · 4 videos</span></div>
 <article class="sec ido-card" id="sec-1" data-sec="0"><div class="eyebrow-row"><span class="ido-eyebrow">Part 1 of 6</span></div><h3>The vibe check</h3><div class="prose"><p>Picture a Thursday afternoon. You change the prompt of the bill-pay bot of Acme BillPay, and you ask it three questions. The answers look better than before. So you ship.</p><p>This is a vibe check, and most AI features get their first test this way. It feels careful, because you did read the answers. Here is what a vibe check hides:</p><ul><li>You tried only the questions that you already had in mind. So you tested your own assumptions.</li><li>You remember the two good answers, and you forget the odd third one.</li><li>You did not run your earlier questions again, so you never saw what broke.</li><li>Next month, nobody can say if the bot got better or worse.</li><li>A teammate tries other questions and reaches the opposite opinion. No data settles it.</li></ul><p>Smart teams fall into this trap because the bot talks so well. A fluent answer feels like a right answer. In <a class="lid" href="../w05d7/" data-lid="w05d7">Lesson 41: Build: first RAG bot, part 2</a>, the bot learned to answer only from its chunks and to cite each one. In the Better RAG section, we made search better, change by change. So how do you know that each change helped?</p><p>In this lesson, we replace the feeling with numbers. We run each question more than once, and we put evals next to the tests that you already write. Then we split evals into two kinds, and we start where every eval starts: we read what the bot says.</p><p>You are in good company with the vibe check. <a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices" target="_blank" rel="noopener">OpenAI's evaluation guide</a> names "vibe-based evals" as an anti-pattern. It lists four ways that teams fool themselves:</p><ul><li>They judge by impression, or they skip evals until after launch.</li><li>They use generic scores that say nothing about their task.</li><li>Their test data does not look like real traffic.</li><li>They never check automated scores against a person.</li></ul><p>A vibe check hides one more thing. Ask the same question twice, and you can get two different answers. Next, we see why.</p></div><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 3 min</span>Do a vibe check on purpose</div><ol><li>Open the Ollama app. In the repo (<code>~/code/ai-from-zero-labs</code>), run <code>uv run python rag/ask.py "When does AutoPay run?"</code> three times.</li><li>Ask one messy question the same way: <code>uv run python rag/ask.py "autopay day??"</code>.</li><li>Decide, as on a busy day, if this is ready to ship. Write down why, in one line.</li></ol><div class="tryit__expect"><b>You should see:</b> Three answers to the first question that look about the same, each with a chunk id such as <code>[autopay.md#2]</code> at the end. The words can change between runs. The messy question can get a weaker answer, or the same one. That feeling of "looks fine" is the vibe check that this lesson replaces.</div></div><div class="refs"><a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices" target="_blank" rel="noopener">Evaluation best practices (OpenAI docs)</a><a href="https://www.lennysnewsletter.com/p/why-ai-evals-are-the-hottest-new-skill" target="_blank" rel="noopener">Why AI evals are the hottest new skill (Lenny's Podcast with Hamel Husain and Shreya Shankar)</a></div></article>
 <section class="vidcard ido-card" id="v-w07d1-vibe"><div class="vidcard__head"><b>The vibe check, and what it hides</b><div class="vidcard__tags"><span class="ido-tag ido-tag--mint vidcard__done" hidden><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Watched</span><span class="ido-tag ido-tag--violet">Video · 2:52</span></div></div><div class="vid" data-topic="w07d1-vibe"><div class="vid__frame"><video id="vid-w07d1-vibe" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio><div class="vid__meta"><div></div><div class="vid__tools"><button class="ido-ctl vid__cc" data-cc aria-pressed="true" aria-label="Captions" title="Captions (C)">CC</button><div class="vid__rate" data-for="vid-w07d1-vibe"><div class="seg" role="group" aria-label="Playback speed"><button data-rate="0.85" aria-pressed="false">Slow</button><button data-rate="1" aria-pressed="true">Medium</button><button data-rate="1.2" aria-pressed="false">Fast</button></div></div><button class="ido-ctl vid__fs" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div></div><details class="vidcard__tx"><summary>Transcript</summary><div class="vidcard__txb"><p>Acme BillPay has a bill-pay bot, and you change its prompt. You ask it three questions. The answers look better than before. So you ship. So, a question. Three good answers. What did you really test?</p><p>Start with what you already did. You read the answers, and they read well. But you tried only the questions that you had in mind. So you tested your own assumptions. You remember the two good answers, and you forget the odd third one. You did not run your earlier questions again. So you never saw what broke. And next month, nobody can say if the bot got better or worse.</p><p>So, the obvious fix. Ask a teammate to try it too. The teammate tries other questions, and reaches the opposite opinion. Two people. Six questions. Two opinions. And no data settles it. Well. That is not a test. That is a debate.</p><p>Think of a new payment route. You send one ten-dollar payment from your own account. It works, so you call it done. Now think of the end-of-day reconciliation. Every payment, its status, and the exceptions, listed so that you can fix them. Map it. The one test payment is your three questions. The day of payments is the test set. And the exceptions are the failures to read. The picture breaks at one point. A reconciliation row has one right value. A bot can say the right thing in many ways.</p><p>A vibe check hides one more thing. Ask the bot: can I cancel a payment that says Processing? It says no, and that is right. Pause, and make a guess. Ask the same question four times. Do you get the same answer four times?</p><p>Three times, no. Once, yes. And that yes is wrong. So one good answer proved very little.</p><p>A check by feel has a name. A vibe check. The evaluation guide from OpenAI names vibe-based evals as an anti-pattern. The fix has a name too. An eval. Fixed questions, a score for each answer, and a pass rate that you can track.</p><p>But an eval can fool you too. The same guide lists four ways. You judge by impression, or you skip evals until after launch. You use generic scores that say nothing about your task. Your test data does not look like real traffic. And you never check the automated scores against a person.</p><p>So, back to our question. Three good answers. What did you really test? Only those three answers, once. Real customers ask other questions, and they ask them more than once. So keep fixed questions, run them on every change, and read the failures. Next, we see why one question needs several trials.</p></div></details></section>
-<article class="sec ido-card" id="sec-2" data-sec="1"><div class="eyebrow-row"><span class="ido-eyebrow">Part 2 of 6</span></div><h3>Why LLM output is hard to test</h3><div class="prose"><p>Now do something that you never do with normal code. Ask the bot the same question twice, and compare the two answers.</p><p>With normal code, the same input gives the same output, and one assertion settles it. An LLM (large language model) breaks both halves of that. Its output moves between runs, and many different answers can all be right:</p><ul><li>Wording changes between runs and between model versions. Even a one-word edit of the prompt changes it.</li><li>Temperature 0 (always take the top pick for the next token) is not fully repeatable on hosted models. The server runs your request in a batch with requests from other people. That shifts tiny rounding steps in the math, and it can flip a close pick.</li><li>"2 days before the due date" and "two days ahead of your due date" are both right. An exact-string assert fails one of them.</li><li>A fix for one question can quietly break another. Only a fixed set of questions shows it.</li><li>Providers update hosted models, so the same code can act differently next month.</li></ul><p>Because answers vary, one run of a question tells you little. So you run it several times, and each run is a trial. Two numbers then matter. The first, pass@k, is the chance that at least one of k trials succeeds. The second, pass^k (say "pass to the k"), is the chance that all k trials succeed.</p><p>Before you read on, make a guess. Say one answer is right 75% of the time, and you ask three times. How often are all three answers right?</p><p>All three trials fail only 0.25 × 0.25 × 0.25 of the time, about 1.6%. So pass@3 is about 98%, and that sounds great. pass^3 is 0.75 × 0.75 × 0.75, about 42%. <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">Anthropic's eval guide</a> uses these numbers. It adds that by 10 trials, pass@k nears 100% while pass^k nears 0.</p><p>Which number is yours? A customer who asks three times needs all three answers right.</p><p><strong>A money answer must be right every time. Watch pass^k.</strong></p><p><a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener">τ-bench</a>, a 2024 benchmark (a shared public test) of customer-service agents, showed the same gap. An agent here is an AI model that takes actions, such as a change to an order. The model gpt-4o from OpenAI solved under half of the tasks. In the retail tasks, it passed all 8 trials of a task less than a quarter of the time.</p><p>So a test for a bot needs fixed questions, several trials and a score. You already write tests like that for normal code. Next, we line the two up.</p></div><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 3 min</span>Watch pass^k fall</div><ol><li>Run the script from <a class="lid" href="../w01d6/" data-lid="w01d6">Lesson 9: Evals in one picture</a> again: <code>uv run python w01/pass_math.py</code>. Read the 0.75 rows.</li><li>In <code>w01/pass_math.py</code>, set <code>RATES = [0.75, 0.95]</code> and <code>KS = [1, 3, 10, 20]</code>. Then run it again.</li><li>Find the k where pass^k drops below 50% for an answer that is right 95% of the time.</li></ol><div class="tryit__expect"><b>You should see:</b> At 0.75, pass@3 is <code>98.4%</code> and pass^3 is <code>42.2%</code>. At k = 10, pass@k is <code>100.0%</code> and pass^k is <code>5.6%</code>. For 0.95, pass^k is <code>59.9%</code> at k = 10 and <code>35.8%</code> at k = 20. So even a 95% answer fails a customer who asks often.</div></div><div class="refs"><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">Demystifying evals for AI agents (Anthropic)</a><a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener">τ-bench: a benchmark for tool-agent-user interaction (paper)</a></div></article>
+<article class="sec ido-card" id="sec-2" data-sec="1"><div class="eyebrow-row"><span class="ido-eyebrow">Part 2 of 6</span></div><h3>Why LLM output is hard to test</h3><div class="prose"><p>Now do something that you never do with normal code. Ask the bot the same question twice, and compare the two answers.</p><p>With normal code, the same input gives the same output, and one assertion settles it. An LLM (large language model) breaks both halves of that. Its output moves between runs, and many different answers can all be right:</p><ul><li>Wording changes between runs and between model versions. Even a one-word edit of the prompt changes it.</li><li>Temperature 0 (always take the top pick for the next token) is not fully repeatable on hosted models. The server runs your request in a batch with requests from other people. That shifts tiny rounding steps in the math, and it can flip a close pick.</li><li>"2 days before the due date" and "two days ahead of your due date" are both right. An exact-string assert fails one of them.</li><li>A fix for one question can quietly break another. Only a fixed set of questions shows it.</li><li>Providers update hosted models, so the same code can act differently next month.</li></ul><p>Because answers vary, one run of a question tells you little. So you run it several times, and each run is a trial. Two numbers then matter. The first, pass@k, is the chance that at least one of k trials succeeds. The second, pass^k (say "pass to the k"), is the chance that all k trials succeed.</p><p>Before you read on, make a guess. Say one answer is right 75% of the time, and you ask three times. How often are all three answers right?</p><p>All three trials fail only 0.25 × 0.25 × 0.25 of the time, about 1.6%. So pass@3 is about 98%, and that sounds great. pass^3 is 0.75 × 0.75 × 0.75, about 42%. <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">Anthropic's eval guide</a> uses these numbers. It adds that by 10 trials, pass@k nears 100% while pass^k nears 0.</p><p>Which number is yours? A customer who asks three times needs all three answers right.</p><p><strong>A money answer must be right every time. Watch pass^k.</strong></p><p><a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener">τ-bench</a>, a 2024 benchmark (a shared public test) of customer-service agents, showed the same gap. An agent here is an AI model that takes actions, such as a change to an order. The model gpt-4o from OpenAI solved under half of the tasks. In the retail tasks, it passed all 8 trials of a task less than a quarter of the time.</p><p>So a test for a bot needs fixed questions, several trials and a score. You already write tests like that for normal code. Next, we line the two up.</p></div><figure class="o-fig secfig" id="fig-trials"><h4 class="o-fig__t">One right answer gets more likely with each trial, and all right gets less likely</h4><div class="o-sheet" data-fig="trials"></div><figcaption><b>The same question, 1 to 10 times.</b> Computed from the two formulas of this part, with a rate of 75%. <code>w01/pass_math.py</code> prints the same numbers.</figcaption></figure><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 3 min</span>Watch pass^k fall</div><ol><li>Run the script from <a class="lid" href="../w01d6/" data-lid="w01d6">Lesson 9: Evals in one picture</a> again: <code>uv run python w01/pass_math.py</code>. Read the 0.75 rows.</li><li>In <code>w01/pass_math.py</code>, set <code>RATES = [0.75, 0.95]</code> and <code>KS = [1, 3, 10, 20]</code>. Then run it again.</li><li>Find the k where pass^k drops below 50% for an answer that is right 95% of the time.</li></ol><div class="tryit__expect"><b>You should see:</b> At 0.75, pass@3 is <code>98.4%</code> and pass^3 is <code>42.2%</code>. At k = 10, pass@k is <code>100.0%</code> and pass^k is <code>5.6%</code>. For 0.95, pass^k is <code>59.9%</code> at k = 10 and <code>35.8%</code> at k = 20. So even a 95% answer fails a customer who asks often.</div></div><div class="refs"><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">Demystifying evals for AI agents (Anthropic)</a><a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener">τ-bench: a benchmark for tool-agent-user interaction (paper)</a></div></article>
 <section class="vidcard ido-card" id="v-w07d1-trials"><div class="vidcard__head"><b>Several trials, two numbers</b><div class="vidcard__tags"><span class="ido-tag ido-tag--mint vidcard__done" hidden><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Watched</span><span class="ido-tag ido-tag--violet">Video · 2:42</span></div></div><div class="vid" data-topic="w07d1-trials"><div class="vid__frame"><video id="vid-w07d1-trials" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio><div class="vid__meta"><div></div><div class="vid__tools"><button class="ido-ctl vid__cc" data-cc aria-pressed="true" aria-label="Captions" title="Captions (C)">CC</button><div class="vid__rate" data-for="vid-w07d1-trials"><div class="seg" role="group" aria-label="Playback speed"><button data-rate="0.85" aria-pressed="false">Slow</button><button data-rate="1" aria-pressed="true">Medium</button><button data-rate="1.2" aria-pressed="false">Fast</button></div></div><button class="ido-ctl vid__fs" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div></div></div><details class="vidcard__tx"><summary>Transcript</summary><div class="vidcard__txb"><p>One question needs several trials, because the answer moves. With normal code, the same input gives the same output, and one assertion settles it. A large language model breaks both halves of that rule.</p><p>First, the output moves between runs. Even at temperature zero, a hosted model is not fully repeatable. The server runs your request in a batch with requests from other people. Tiny rounding steps shift, and a close pick can flip. Providers also update hosted models. So the same code can act differently next month.</p><p>Second, many answers can be right. Two days before the due date, and two days ahead of your due date, say the same thing. An exact string assert fails one of them. And a fix for one question can quietly break another. Only a fixed set of questions shows it.</p><p>So you ask each question several times, and each run is a trial. Two numbers then matter. Pass at K is the chance that at least one of K trials succeeds. Pass to the K is the chance that all K trials succeed.</p><p>Work one out. An answer is right seventy-five percent of the time, and you ask three times. All three fail only a quarter of a quarter of a quarter of the time. The result: about one point six percent. So pass at K is about ninety-eight percent. Pass to the K is zero point seven five, three times over. About forty-two percent. Same bot, same answers, two very different numbers.</p><p>Think of the new payment route again. A customer pays three bills through it. Map it. One payment of three went through? Pass at K calls that a success. The customer calls it a failure. All three went through? Pass to the K counts only that case, and so does the customer.</p><p>The eval guide from Anthropic uses these numbers. It adds a warning. By ten trials, pass at K nears one hundred percent, and pass to the K nears zero. A money answer must be right every time. So watch pass to the K.</p><p>A public benchmark of customer service agents, tau bench, showed the same gap. An agent is a model that takes actions, such as a change to an order. The model G P T four o solved under half of the tasks. In the retail tasks, it passed all eight trials of a task less than a quarter of the time.</p><p>So one run of a question proves little. Run several trials, and track pass to the K for every answer that moves money. Next, these trials sit next to the tests that you already write.</p></div></details></section>
 <article class="sec ido-card" id="sec-3" data-sec="2"><div class="eyebrow-row"><span class="ido-eyebrow">Part 3 of 6</span></div><h3>Evals next to the tests you already write</h3><div class="prose"><p>You already know how to test the fee code of a bill-pay backend. You load fixed accounts, you call the function, and you assert on the result. The same habits carry over to a bot, with a few changes.</p><p>An eval is a repeatable test for an AI feature. It runs fixed inputs, scores each output, and gives you a pass rate to track. You already write most of the pieces. The mapping is close:</p><ul><li>A unit test becomes a code check: a fast assertion on one output, such as "the answer cites a real chunk".</li><li>An integration test becomes a run of the whole bot over a test set, with the real retriever and the real model.</li><li>A regression suite becomes a regression eval: every past bug stays as a case.</li><li>Test fixtures become the test set: fixed inputs that you load on every run.</li></ul><p>Perhaps you think, "Then I assert on the answer text, like any other output." Try it in the box below. An exact assert fails a right answer that uses other words. A check on the one fact that matters passes it.</p><p>Three warnings keep the mapping honest:</p><ul><li>A pass rate below 100% can be normal. <a href="https://hamel.dev/blog/posts/evals-faq/" target="_blank" rel="noopener">Hamel Husain and Shreya Shankar</a> say that a 70% pass rate can mean that your evals really test the system.</li><li>The same case can pass on one run and fail on the next, so you run trials.</li><li>When a model grades another model (<a class="lid" href="../w07d5/" data-lid="w07d5">Lesson 58: LLM as judge</a>), the grader can be wrong too. So you test the grader as well.</li></ul><p><a href="https://hamel.dev/blog/posts/evals/" target="_blank" rel="noopener">Hamel's older guide</a> stacks evals in three levels, ordered by cost:</p><ol><li>Cheap assertions that run on every code change.</li><li>People and models review logged traces, on a schedule. A trace is the full record of one request: the question, the chunks found and the answer.</li><li>A/B tests, when the product is mature. Real users get version A or B at random, and you compare the results.</li></ol><p>One pass rate for the whole bot hides a question, though. Does a low score mean a new skill to learn, or an old skill that broke? Next, we split evals into two kinds.</p></div><div class="tryit"><div class="tryit__head"><span class="ido-tag ido-tag--mint">Try it · 3 min</span>An exact assert next to a fact check</div><ol><li>Save <code>w07/exact_vs_fact.py</code> from the box below.</li><li>Run <code>uv run python w07/exact_vs_fact.py</code>. It asks the bot the same question 3 times.</li><li>Set <code>EXPECTED</code> to the exact text of one answer that you saw, and run it again.</li></ol><div class="code"><div class="code__bar"><b class="code__tab">w07/exact_vs_fact.py</b><span>uv run python w07/exact_vs_fact.py</span></div><pre><span class="c1"># w07/exact_vs_fact.py</span>
 <span class="c1"># The same question 3 times: an exact-string assert next to a check on the one fact that matters.</span>
@@ -4520,6 +4520,557 @@ trial 4  No. A payment marked Processing cannot be changed [1].   right
     viewBox: [-496, -194, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
+})();
+</script>
+<script>/* Origin characters. Generated from the lesson library (IsoDiagram.Person), re-inked for Origin:
+   one ink outline, flat material tints, three flat skin tones, no blurred shadow.
+   Each sprite is drawn with the feet at (0, 0). The head centre is at (0, -54.5), radius 8.8. Do not edit by hand. */
+window.OriginSprites = {"disc":"<path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fill=\"var(--m-stone-2)\"/><ellipse cx=\"0\" cy=\"-4\" rx=\"16\" ry=\"8\" fill=\"var(--m-stone-1)\"/><path d=\"M-16,-4 V0 A16,8 0 0 0 16,0 V-4 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\" stroke-linejoin=\"round\"/><ellipse cx=\"0\" cy=\"-4\" rx=\"16\" ry=\"8\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/>","roles":{"person":{"right":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#585e72\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#585e72\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-sky-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><path d=\"M-9.3,-41 Q-13.1,-35 -12.1,-23\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.1,-35 -12.1,-23\" fill=\"none\" stroke=\"var(--m-sky-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.1,-35 12.1,-23\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.1,-35 12.1,-23\" fill=\"none\" stroke=\"var(--m-sky-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><circle cx=\"-12.1\" cy=\"-22\" r=\"2.5\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"12.1\" cy=\"-22\" r=\"2.5\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-8.4,-53.7 A8.8,8.8 0 0 1 9.6,-53.7 Q4.6,-58.7 -0.9,-57.5 Q-5.4,-56.5 -8.4,-53.7 Z\" fill=\"#3b2a20\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M1.2,-49.5 Q2.8,-48.3 4.4,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/></g>","left":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#585e72\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#585e72\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-sky-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><path d=\"M-9.3,-41 Q-13.1,-35 -12.1,-23\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.1,-35 -12.1,-23\" fill=\"none\" stroke=\"var(--m-sky-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.1,-35 12.1,-23\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.1,-35 12.1,-23\" fill=\"none\" stroke=\"var(--m-sky-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><circle cx=\"-12.1\" cy=\"-22\" r=\"2.5\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"12.1\" cy=\"-22\" r=\"2.5\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"-0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-9.6,-53.7 A8.8,8.8 0 0 1 8.4,-53.7 Q-4.6,-58.7 0.9,-57.5 Q5.4,-56.5 -9.6,-53.7 Z\" fill=\"#3b2a20\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"-5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M-4.4,-49.5 Q-2.8,-48.3 -1.2,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/></g>"},"customer":{"right":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#585e72\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#585e72\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-peach-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><circle cx=\"0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-8.4,-53.7 A8.8,8.8 0 0 1 9.6,-53.7 Q4.6,-58.7 -0.9,-57.5 Q-5.4,-56.5 -8.4,-53.7 Z\" fill=\"#3b2a20\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M1.2,-49.5 Q2.8,-48.3 4.4,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -3,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -3,-27.5\" fill=\"none\" stroke=\"var(--m-peach-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 8,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 8,-27.5\" fill=\"none\" stroke=\"var(--m-peach-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><g transform=\"translate(0.5 -38) rotate(-8)\"><rect x=\"-3.6\" y=\"-5.6\" width=\"7.2\" height=\"11.2\" rx=\"1.6\" fill=\"var(--d-ink)\"/><rect x=\"-2.5\" y=\"-4.3\" width=\"5\" height=\"8\" rx=\".8\" fill=\"#cfe8f7\"/></g><circle cx=\"-3\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"8\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/></g>","left":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#585e72\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#585e72\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-peach-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><circle cx=\"-0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-9.6,-53.7 A8.8,8.8 0 0 1 8.4,-53.7 Q-4.6,-58.7 0.9,-57.5 Q5.4,-56.5 -9.6,-53.7 Z\" fill=\"#3b2a20\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"-5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M-4.4,-49.5 Q-2.8,-48.3 -1.2,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -8,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -8,-27.5\" fill=\"none\" stroke=\"var(--m-peach-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 3,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 3,-27.5\" fill=\"none\" stroke=\"var(--m-peach-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><g transform=\"translate(-4.5 -38) rotate(8)\"><rect x=\"-3.6\" y=\"-5.6\" width=\"7.2\" height=\"11.2\" rx=\"1.6\" fill=\"var(--d-ink)\"/><rect x=\"-2.5\" y=\"-4.3\" width=\"5\" height=\"8\" rx=\".8\" fill=\"#cfe8f7\"/></g><circle cx=\"-8\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"3\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/></g>"},"student":{"right":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#474d66\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#474d66\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-sky-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><circle cx=\"0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-light)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-8.4,-53.7 A8.8,8.8 0 0 1 9.6,-53.7 Q4.6,-58.7 -0.9,-57.5 Q-5.4,-56.5 -8.4,-53.7 Z\" fill=\"#2a211b\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M1.2,-49.5 Q2.8,-48.3 4.4,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/><path d=\"M-5,-61.9 V-58.7 A5.6,2.8 0 0 0 6.2,-58.7 V-61.9 Z\" fill=\"#2b2833\"/><ellipse cx=\"0.6\" cy=\"-61.9\" rx=\"5.6\" ry=\"2.8\" fill=\"#3d3947\"/><path d=\"M-5,-61.9 V-58.7 A5.6,2.8 0 0 0 6.2,-58.7 V-61.9 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/><ellipse cx=\"0.6\" cy=\"-61.9\" rx=\"5.6\" ry=\"2.8\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><path d=\"M-13.8,-64.1 L0.6,-56.9 L0.6,-55.5 L-13.8,-62.7 Z\" fill=\"#2b2833\"/><path d=\"M0.6,-56.9 L15,-64.1 L15,-62.7 L0.6,-55.5 Z\" fill=\"#2b2833\"/><path d=\"M0.6,-56.9 L15,-64.1 L15,-62.7 L0.6,-55.5 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-13.8,-64.1 L0.6,-71.3 L15,-64.1 L0.6,-56.9 Z\" fill=\"#3d3947\"/><path d=\"M-13.8,-64.1 L0.6,-71.3 L15,-64.1 L15,-62.7 L0.6,-55.5 L-13.8,-62.7 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/><path d=\"M-13.8,-64.1 L0.6,-56.9 L15,-64.1 M0.6,-56.9 L0.6,-55.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.77\" stroke-linejoin=\"round\"/><path d=\"M0.6,-64.1 L9.1,-60.9 L9.1,-56\" fill=\"none\" stroke=\"#efb041\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"9.1\" cy=\"-55.3\" r=\"1.5\" fill=\"#efb041\" stroke=\"var(--d-ink)\" stroke-width=\".8\"/><path d=\"M-9.3,-41 Q-13.5,-33 -3,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -3,-27.5\" fill=\"none\" stroke=\"var(--m-sky-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 8,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 8,-27.5\" fill=\"none\" stroke=\"var(--m-sky-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M-7.1,-33.2 L4.9,-27.2 L4.9,-24.6 L-7.1,-30.6 Z\" fill=\"var(--m-lilac-3)\"/><path d=\"M4.9,-27.2 L12.1,-30.8 L12.1,-28.2 L4.9,-24.6 Z\" fill=\"var(--m-lilac-3)\"/><path d=\"M4.9,-27.2 L12.1,-30.8 L12.1,-28.2 L4.9,-24.6 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-7.1,-33.2 L0.1,-36.8 L12.1,-30.8 L4.9,-27.2 Z\" fill=\"var(--m-lilac-1)\"/><path d=\"M-7.1,-33.2 L0.1,-36.8 L12.1,-30.8 L12.1,-28.2 L4.9,-24.6 L-7.1,-30.6 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/><path d=\"M-7.1,-33.2 L4.9,-27.2 L12.1,-30.8 M4.9,-27.2 L4.9,-24.6\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.77\" stroke-linejoin=\"round\"/><path d=\"M-1.5,-34 L6.5,-30\" stroke=\"var(--d-ink)\" stroke-opacity=\".5\" stroke-width=\".9\"/><circle cx=\"-3\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-light)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"8\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-light)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/></g>","left":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#474d66\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#474d66\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-sky-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><circle cx=\"-0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-light)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-9.6,-53.7 A8.8,8.8 0 0 1 8.4,-53.7 Q-4.6,-58.7 0.9,-57.5 Q5.4,-56.5 -9.6,-53.7 Z\" fill=\"#2a211b\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"-5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M-4.4,-49.5 Q-2.8,-48.3 -1.2,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/><path d=\"M-6.2,-61.9 V-58.7 A5.6,2.8 0 0 0 5,-58.7 V-61.9 Z\" fill=\"#2b2833\"/><ellipse cx=\"-0.6\" cy=\"-61.9\" rx=\"5.6\" ry=\"2.8\" fill=\"#3d3947\"/><path d=\"M-6.2,-61.9 V-58.7 A5.6,2.8 0 0 0 5,-58.7 V-61.9 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/><ellipse cx=\"-0.6\" cy=\"-61.9\" rx=\"5.6\" ry=\"2.8\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><path d=\"M-15,-64.1 L-0.6,-56.9 L-0.6,-55.5 L-15,-62.7 Z\" fill=\"#2b2833\"/><path d=\"M-0.6,-56.9 L13.8,-64.1 L13.8,-62.7 L-0.6,-55.5 Z\" fill=\"#2b2833\"/><path d=\"M-0.6,-56.9 L13.8,-64.1 L13.8,-62.7 L-0.6,-55.5 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-15,-64.1 L-0.6,-71.3 L13.8,-64.1 L-0.6,-56.9 Z\" fill=\"#3d3947\"/><path d=\"M-15,-64.1 L-0.6,-71.3 L13.8,-64.1 L13.8,-62.7 L-0.6,-55.5 L-15,-62.7 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/><path d=\"M-15,-64.1 L-0.6,-56.9 L13.8,-64.1 M-0.6,-56.9 L-0.6,-55.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.77\" stroke-linejoin=\"round\"/><path d=\"M-0.6,-64.1 L-9.1,-60.9 L-9.1,-56\" fill=\"none\" stroke=\"#efb041\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><circle cx=\"-9.1\" cy=\"-55.3\" r=\"1.5\" fill=\"#efb041\" stroke=\"var(--d-ink)\" stroke-width=\".8\"/><path d=\"M-9.3,-41 Q-13.5,-33 -8,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -8,-27.5\" fill=\"none\" stroke=\"var(--m-sky-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 3,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 3,-27.5\" fill=\"none\" stroke=\"var(--m-sky-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M-12.1,-33.2 L-0.1,-27.2 L-0.1,-24.6 L-12.1,-30.6 Z\" fill=\"var(--m-lilac-3)\"/><path d=\"M-0.1,-27.2 L7.1,-30.8 L7.1,-28.2 L-0.1,-24.6 Z\" fill=\"var(--m-lilac-3)\"/><path d=\"M-0.1,-27.2 L7.1,-30.8 L7.1,-28.2 L-0.1,-24.6 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-12.1,-33.2 L-4.9,-36.8 L7.1,-30.8 L-0.1,-27.2 Z\" fill=\"var(--m-lilac-1)\"/><path d=\"M-12.1,-33.2 L-4.9,-36.8 L7.1,-30.8 L7.1,-28.2 L-0.1,-24.6 L-12.1,-30.6 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/><path d=\"M-12.1,-33.2 L-0.1,-27.2 L7.1,-30.8 M-0.1,-27.2 L-0.1,-24.6\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.77\" stroke-linejoin=\"round\"/><path d=\"M-6.5,-34 L1.5,-30\" stroke=\"var(--d-ink)\" stroke-opacity=\".5\" stroke-width=\".9\"/><circle cx=\"-8\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-light)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"3\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-light)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/></g>"},"librarian":{"right":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#6b5a4a\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#6b5a4a\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-mint-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><circle cx=\"-2.4\" cy=\"-63.7\" r=\"3.8\" fill=\"#9aa0aa\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\"/><circle cx=\"0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-deep)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-8.4,-53.7 A8.8,8.8 0 0 1 9.6,-53.7 Q4.6,-58.7 -0.9,-57.5 Q-5.4,-56.5 -8.4,-53.7 Z\" fill=\"#9aa0aa\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M1.2,-49.5 Q2.8,-48.3 4.4,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/><g fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\"><circle cx=\"0\" cy=\"-52.5\" r=\"2.5\"/><circle cx=\"5.6\" cy=\"-52.5\" r=\"2.5\"/><path d=\"M2.5,-52.9 L3.1,-52.9\"/></g><path d=\"M-9.3,-41 Q-13.5,-33 -3,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -3,-27.5\" fill=\"none\" stroke=\"var(--m-mint-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 8,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 8,-27.5\" fill=\"none\" stroke=\"var(--m-mint-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M-7.1,-31.6 L4.9,-25.6 L4.9,-23.2 L-7.1,-29.2 Z\" fill=\"var(--m-peach-3)\"/><path d=\"M4.9,-25.6 L12.1,-29.2 L12.1,-26.8 L4.9,-23.2 Z\" fill=\"var(--m-peach-3)\"/><path d=\"M4.9,-25.6 L12.1,-29.2 L12.1,-26.8 L4.9,-23.2 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-7.1,-31.6 L0.1,-35.2 L12.1,-29.2 L4.9,-25.6 Z\" fill=\"var(--m-peach-1)\"/><path d=\"M-7.1,-31.6 L0.1,-35.2 L12.1,-29.2 L12.1,-26.8 L4.9,-23.2 L-7.1,-29.2 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M-7.1,-31.6 L4.9,-25.6 L12.1,-29.2 M4.9,-25.6 L4.9,-23.2\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-5.9,-34.3 L5.3,-28.7 L5.3,-26.3 L-5.9,-31.9 Z\" fill=\"var(--m-sky-3)\"/><path d=\"M5.3,-28.7 L12.1,-32.1 L12.1,-29.7 L5.3,-26.3 Z\" fill=\"var(--m-sky-3)\"/><path d=\"M5.3,-28.7 L12.1,-32.1 L12.1,-29.7 L5.3,-26.3 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-5.9,-34.3 L0.9,-37.7 L12.1,-32.1 L5.3,-28.7 Z\" fill=\"var(--m-sky-1)\"/><path d=\"M-5.9,-34.3 L0.9,-37.7 L12.1,-32.1 L12.1,-29.7 L5.3,-26.3 L-5.9,-31.9 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M-5.9,-34.3 L5.3,-28.7 L12.1,-32.1 M5.3,-28.7 L5.3,-26.3\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-6.3,-37 L4.1,-31.8 L4.1,-29.4 L-6.3,-34.6 Z\" fill=\"var(--m-lilac-3)\"/><path d=\"M4.1,-31.8 L10.5,-35 L10.5,-32.6 L4.1,-29.4 Z\" fill=\"var(--m-lilac-3)\"/><path d=\"M4.1,-31.8 L10.5,-35 L10.5,-32.6 L4.1,-29.4 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-6.3,-37 L0.1,-40.2 L10.5,-35 L4.1,-31.8 Z\" fill=\"var(--m-lilac-1)\"/><path d=\"M-6.3,-37 L0.1,-40.2 L10.5,-35 L10.5,-32.6 L4.1,-29.4 L-6.3,-34.6 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M-6.3,-37 L4.1,-31.8 L10.5,-35 M4.1,-31.8 L4.1,-29.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><circle cx=\"-3\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-deep)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"8\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-deep)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/></g>","left":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#6b5a4a\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#6b5a4a\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-mint-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><circle cx=\"2.4\" cy=\"-63.7\" r=\"3.8\" fill=\"#9aa0aa\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\"/><circle cx=\"-0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-deep)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-9.6,-53.7 A8.8,8.8 0 0 1 8.4,-53.7 Q-4.6,-58.7 0.9,-57.5 Q5.4,-56.5 -9.6,-53.7 Z\" fill=\"#9aa0aa\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"-5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M-4.4,-49.5 Q-2.8,-48.3 -1.2,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/><g fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\"><circle cx=\"-5.6\" cy=\"-52.5\" r=\"2.5\"/><circle cx=\"0\" cy=\"-52.5\" r=\"2.5\"/><path d=\"M-3.1,-52.9 L-2.5,-52.9\"/></g><path d=\"M-9.3,-41 Q-13.5,-33 -8,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -8,-27.5\" fill=\"none\" stroke=\"var(--m-mint-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 3,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 3,-27.5\" fill=\"none\" stroke=\"var(--m-mint-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M-12.1,-31.6 L-0.1,-25.6 L-0.1,-23.2 L-12.1,-29.2 Z\" fill=\"var(--m-peach-3)\"/><path d=\"M-0.1,-25.6 L7.1,-29.2 L7.1,-26.8 L-0.1,-23.2 Z\" fill=\"var(--m-peach-3)\"/><path d=\"M-0.1,-25.6 L7.1,-29.2 L7.1,-26.8 L-0.1,-23.2 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-12.1,-31.6 L-4.9,-35.2 L7.1,-29.2 L-0.1,-25.6 Z\" fill=\"var(--m-peach-1)\"/><path d=\"M-12.1,-31.6 L-4.9,-35.2 L7.1,-29.2 L7.1,-26.8 L-0.1,-23.2 L-12.1,-29.2 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M-12.1,-31.6 L-0.1,-25.6 L7.1,-29.2 M-0.1,-25.6 L-0.1,-23.2\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-10.9,-34.3 L0.3,-28.7 L0.3,-26.3 L-10.9,-31.9 Z\" fill=\"var(--m-sky-3)\"/><path d=\"M0.3,-28.7 L7.1,-32.1 L7.1,-29.7 L0.3,-26.3 Z\" fill=\"var(--m-sky-3)\"/><path d=\"M0.3,-28.7 L7.1,-32.1 L7.1,-29.7 L0.3,-26.3 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-10.9,-34.3 L-4.1,-37.7 L7.1,-32.1 L0.3,-28.7 Z\" fill=\"var(--m-sky-1)\"/><path d=\"M-10.9,-34.3 L-4.1,-37.7 L7.1,-32.1 L7.1,-29.7 L0.3,-26.3 L-10.9,-31.9 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M-10.9,-34.3 L0.3,-28.7 L7.1,-32.1 M0.3,-28.7 L0.3,-26.3\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-11.3,-37 L-0.9,-31.8 L-0.9,-29.4 L-11.3,-34.6 Z\" fill=\"var(--m-lilac-3)\"/><path d=\"M-0.9,-31.8 L5.5,-35 L5.5,-32.6 L-0.9,-29.4 Z\" fill=\"var(--m-lilac-3)\"/><path d=\"M-0.9,-31.8 L5.5,-35 L5.5,-32.6 L-0.9,-29.4 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-11.3,-37 L-4.9,-40.2 L5.5,-35 L-0.9,-31.8 Z\" fill=\"var(--m-lilac-1)\"/><path d=\"M-11.3,-37 L-4.9,-40.2 L5.5,-35 L5.5,-32.6 L-0.9,-29.4 L-11.3,-34.6 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M-11.3,-37 L-0.9,-31.8 L5.5,-35 M-0.9,-31.8 L-0.9,-29.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><circle cx=\"-8\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-deep)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"3\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-deep)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/></g>"},"engineer":{"right":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#3f4456\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#3f4456\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-lilac-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><circle cx=\"0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-8.4,-53.7 A8.8,8.8 0 0 1 9.6,-53.7 Q4.6,-58.7 -0.9,-57.5 Q-5.4,-56.5 -8.4,-53.7 Z\" fill=\"#1f1a17\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M1.2,-49.5 Q2.8,-48.3 4.4,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -3,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -3,-27.5\" fill=\"none\" stroke=\"var(--m-lilac-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 8,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 8,-27.5\" fill=\"none\" stroke=\"var(--m-lilac-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M-9.1,-32.2 L4.9,-25.2 L4.9,-23.6 L-9.1,-30.6 Z\" fill=\"#cfc8c0\"/><path d=\"M4.9,-25.2 L14.1,-29.8 L14.1,-28.2 L4.9,-23.6 Z\" fill=\"#cfc8c0\"/><path d=\"M4.9,-25.2 L14.1,-29.8 L14.1,-28.2 L4.9,-23.6 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-9.1,-32.2 L0.1,-36.8 L14.1,-29.8 L4.9,-25.2 Z\" fill=\"#efeae4\"/><path d=\"M-9.1,-32.2 L0.1,-36.8 L14.1,-29.8 L14.1,-28.2 L4.9,-23.6 L-9.1,-30.6 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M-9.1,-32.2 L4.9,-25.2 L14.1,-29.8 M4.9,-25.2 L4.9,-23.6\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M0.1,-36.8 L14.1,-29.8 L14.1,-38.8 L0.1,-45.8 Z\" fill=\"#3b3631\" stroke=\"var(--d-ink)\" stroke-width=\"1\"/><circle cx=\"-3\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"8\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/></g>","left":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#3f4456\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#3f4456\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-lilac-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><circle cx=\"-0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-9.6,-53.7 A8.8,8.8 0 0 1 8.4,-53.7 Q-4.6,-58.7 0.9,-57.5 Q5.4,-56.5 -9.6,-53.7 Z\" fill=\"#1f1a17\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"-5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M-4.4,-49.5 Q-2.8,-48.3 -1.2,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -8,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -8,-27.5\" fill=\"none\" stroke=\"var(--m-lilac-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 3,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 3,-27.5\" fill=\"none\" stroke=\"var(--m-lilac-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M-14.1,-32.2 L-0.1,-25.2 L-0.1,-23.6 L-14.1,-30.6 Z\" fill=\"#cfc8c0\"/><path d=\"M-0.1,-25.2 L9.1,-29.8 L9.1,-28.2 L-0.1,-23.6 Z\" fill=\"#cfc8c0\"/><path d=\"M-0.1,-25.2 L9.1,-29.8 L9.1,-28.2 L-0.1,-23.6 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-14.1,-32.2 L-4.9,-36.8 L9.1,-29.8 L-0.1,-25.2 Z\" fill=\"#efeae4\"/><path d=\"M-14.1,-32.2 L-4.9,-36.8 L9.1,-29.8 L9.1,-28.2 L-0.1,-23.6 L-14.1,-30.6 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linejoin=\"round\"/><path d=\"M-14.1,-32.2 L-0.1,-25.2 L9.1,-29.8 M-0.1,-25.2 L-0.1,-23.6\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.7\" stroke-linejoin=\"round\"/><path d=\"M-4.9,-36.8 L9.1,-29.8 L9.1,-38.8 L-4.9,-45.8 Z\" fill=\"#3b3631\" stroke=\"var(--d-ink)\" stroke-width=\"1\"/><circle cx=\"-8\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"3\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-mid)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/></g>"},"agent":{"right":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#4f5568\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#4f5568\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-butter-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><path d=\"M-9.3,-41 Q-13.1,-35 -12.1,-23\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.1,-35 -12.1,-23\" fill=\"none\" stroke=\"var(--m-butter-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.1,-35 12.1,-23\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.1,-35 12.1,-23\" fill=\"none\" stroke=\"var(--m-butter-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><circle cx=\"-12.1\" cy=\"-22\" r=\"2.5\" fill=\"var(--d-skin-light)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"12.1\" cy=\"-22\" r=\"2.5\" fill=\"var(--d-skin-light)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-light)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-8.4,-53.7 A8.8,8.8 0 0 1 9.6,-53.7 Q4.6,-58.7 -0.9,-57.5 Q-5.4,-56.5 -8.4,-53.7 Z\" fill=\"#5a3a24\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M1.2,-49.5 Q2.8,-48.3 4.4,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/><path d=\"M-8.8,-53.5 A9.600000000000001,9.600000000000001 0 0 1 10,-53.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"2\"/><rect x=\"-10.8\" y=\"-55.5\" width=\"4\" height=\"6\" rx=\"1.6\" fill=\"var(--d-ink)\"/><rect x=\"8\" y=\"-55.5\" width=\"4\" height=\"6\" rx=\"1.6\" fill=\"var(--d-ink)\"/><path d=\"M10,-49.5 Q8.4,-45.5 3.6,-47.1\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></g>","left":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#4f5568\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#4f5568\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-butter-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><path d=\"M-9.3,-41 Q-13.1,-35 -12.1,-23\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.1,-35 -12.1,-23\" fill=\"none\" stroke=\"var(--m-butter-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.1,-35 12.1,-23\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.1,-35 12.1,-23\" fill=\"none\" stroke=\"var(--m-butter-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><circle cx=\"-12.1\" cy=\"-22\" r=\"2.5\" fill=\"var(--d-skin-light)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"12.1\" cy=\"-22\" r=\"2.5\" fill=\"var(--d-skin-light)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"-0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-light)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-9.6,-53.7 A8.8,8.8 0 0 1 8.4,-53.7 Q-4.6,-58.7 0.9,-57.5 Q5.4,-56.5 -9.6,-53.7 Z\" fill=\"#5a3a24\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"-5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M-4.4,-49.5 Q-2.8,-48.3 -1.2,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/><path d=\"M-10,-53.5 A9.600000000000001,9.600000000000001 0 0 1 8.8,-53.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"2\"/><rect x=\"-12\" y=\"-55.5\" width=\"4\" height=\"6\" rx=\"1.6\" fill=\"var(--d-ink)\"/><rect x=\"6.8\" y=\"-55.5\" width=\"4\" height=\"6\" rx=\"1.6\" fill=\"var(--d-ink)\"/><path d=\"M-10,-49.5 Q-8.4,-45.5 -3.6,-47.1\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></g>"},"teacher":{"right":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#4a4f62\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#4a4f62\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-lilac-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><circle cx=\"0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-deep)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-8.4,-53.7 A8.8,8.8 0 0 1 9.6,-53.7 Q4.6,-58.7 -0.9,-57.5 Q-5.4,-56.5 -8.4,-53.7 Z\" fill=\"#6a4a33\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M1.2,-49.5 Q2.8,-48.3 4.4,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/><g fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\"><circle cx=\"0\" cy=\"-52.5\" r=\"2.5\"/><circle cx=\"5.6\" cy=\"-52.5\" r=\"2.5\"/><path d=\"M2.5,-52.9 L3.1,-52.9\"/></g><path d=\"M-9.3,-41 Q-13.5,-33 -3,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -3,-27.5\" fill=\"none\" stroke=\"var(--m-lilac-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 8,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 8,-27.5\" fill=\"none\" stroke=\"var(--m-lilac-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M-7.1,-33.2 L4.9,-27.2 L4.9,-24.6 L-7.1,-30.6 Z\" fill=\"var(--m-lilac-3)\"/><path d=\"M4.9,-27.2 L12.1,-30.8 L12.1,-28.2 L4.9,-24.6 Z\" fill=\"var(--m-lilac-3)\"/><path d=\"M4.9,-27.2 L12.1,-30.8 L12.1,-28.2 L4.9,-24.6 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-7.1,-33.2 L0.1,-36.8 L12.1,-30.8 L4.9,-27.2 Z\" fill=\"var(--m-lilac-1)\"/><path d=\"M-7.1,-33.2 L0.1,-36.8 L12.1,-30.8 L12.1,-28.2 L4.9,-24.6 L-7.1,-30.6 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/><path d=\"M-7.1,-33.2 L4.9,-27.2 L12.1,-30.8 M4.9,-27.2 L4.9,-24.6\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.77\" stroke-linejoin=\"round\"/><path d=\"M-1.5,-34 L6.5,-30\" stroke=\"var(--d-ink)\" stroke-opacity=\".5\" stroke-width=\".9\"/><circle cx=\"-3\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-deep)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"8\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-deep)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/></g>","left":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#4a4f62\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#4a4f62\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"var(--m-lilac-2)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><circle cx=\"-0.6\" cy=\"-54.5\" r=\"8.8\" fill=\"var(--d-skin-deep)\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><path d=\"M-9.6,-53.7 A8.8,8.8 0 0 1 8.4,-53.7 Q-4.6,-58.7 0.9,-57.5 Q5.4,-56.5 -9.6,-53.7 Z\" fill=\"#6a4a33\" stroke=\"var(--d-ink)\" stroke-width=\"1.2\" stroke-linejoin=\"round\"/><circle cx=\"-5.6\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><circle cx=\"0\" cy=\"-52.5\" r=\"1.05\" fill=\"var(--d-ink)\"/><path d=\"M-4.4,-49.5 Q-2.8,-48.3 -1.2,-49.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\" stroke-linecap=\"round\"/><g fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1\"><circle cx=\"-5.6\" cy=\"-52.5\" r=\"2.5\"/><circle cx=\"0\" cy=\"-52.5\" r=\"2.5\"/><path d=\"M-3.1,-52.9 L-2.5,-52.9\"/></g><path d=\"M-9.3,-41 Q-13.5,-33 -8,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.5,-33 -8,-27.5\" fill=\"none\" stroke=\"var(--m-lilac-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 3,-27.5\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.5,-33 3,-27.5\" fill=\"none\" stroke=\"var(--m-lilac-2)\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M-12.1,-33.2 L-0.1,-27.2 L-0.1,-24.6 L-12.1,-30.6 Z\" fill=\"var(--m-lilac-3)\"/><path d=\"M-0.1,-27.2 L7.1,-30.8 L7.1,-28.2 L-0.1,-24.6 Z\" fill=\"var(--m-lilac-3)\"/><path d=\"M-0.1,-27.2 L7.1,-30.8 L7.1,-28.2 L-0.1,-24.6 Z\" fill=\"#3a2a14\" opacity=\".09\"/><path d=\"M-12.1,-33.2 L-4.9,-36.8 L7.1,-30.8 L-0.1,-27.2 Z\" fill=\"var(--m-lilac-1)\"/><path d=\"M-12.1,-33.2 L-4.9,-36.8 L7.1,-30.8 L7.1,-28.2 L-0.1,-24.6 L-12.1,-30.6 Z\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/><path d=\"M-12.1,-33.2 L-0.1,-27.2 L7.1,-30.8 M-0.1,-27.2 L-0.1,-24.6\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".42\" stroke-width=\"0.77\" stroke-linejoin=\"round\"/><path d=\"M-6.5,-34 L1.5,-30\" stroke=\"var(--d-ink)\" stroke-opacity=\".5\" stroke-width=\".9\"/><circle cx=\"-8\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-deep)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"3\" cy=\"-27.5\" r=\"2.5\" fill=\"var(--d-skin-deep)\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/></g>"},"bot":{"right":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#7d8597\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#7d8597\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"#d9dfe7\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><path d=\"M-9.3,-41 Q-13.1,-35 -12.1,-23\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.1,-35 -12.1,-23\" fill=\"none\" stroke=\"#d9dfe7\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.1,-35 12.1,-23\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.1,-35 12.1,-23\" fill=\"none\" stroke=\"#d9dfe7\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><circle cx=\"-12.1\" cy=\"-22\" r=\"2.5\" fill=\"#c9d0da\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"12.1\" cy=\"-22\" r=\"2.5\" fill=\"#c9d0da\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><path d=\"M0.6,-63.7 V-68.7\" stroke=\"var(--d-ink)\" stroke-width=\"1.4\"/><circle cx=\"0.6\" cy=\"-70.3\" r=\"2.2\" fill=\"#7fc278\" stroke=\"var(--d-ink)\" stroke-width=\"1\"/><rect x=\"-11\" y=\"-57.5\" width=\"3\" height=\"6\" rx=\"1.2\" fill=\"#9aa3b2\" stroke=\"var(--d-ink)\" stroke-width=\"1\"/><rect x=\"9.2\" y=\"-57.5\" width=\"3\" height=\"6\" rx=\"1.2\" fill=\"#9aa3b2\" stroke=\"var(--d-ink)\" stroke-width=\"1\"/><rect x=\"-8.8\" y=\"-62.7\" width=\"18.8\" height=\"16.4\" rx=\"4.6\" fill=\"#e3e7ed\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><rect x=\"-6.2\" y=\"-57.9\" width=\"13.6\" height=\"7\" rx=\"3.2\" fill=\"#3d3947\" stroke=\"var(--d-ink)\" stroke-width=\"1\"/><circle cx=\"-1\" cy=\"-54.4\" r=\"1.6\" fill=\"#7fd3e8\"/><circle cx=\"5.4\" cy=\"-54.4\" r=\"1.6\" fill=\"#7fd3e8\"/><path d=\"M-2.4,-48.9 H3.6\" stroke=\"var(--d-ink)\" stroke-opacity=\".5\" stroke-width=\"1\" stroke-linecap=\"round\"/></g>","left":"<g class=\"ido-ent ido-person\"><path d=\"M-7.6,-24 V-7 A3.4,1.7 0 0 0 -0.8,-7 V-24 Z\" fill=\"#7d8597\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"-5.4\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M0.8,-24 V-7 A3.4,1.7 0 0 0 7.6,-7 V-24 Z\" fill=\"#7d8597\" stroke=\"var(--d-ink)\" stroke-width=\"1.3\"/><ellipse cx=\"3\" cy=\"-6.2\" rx=\"4.2\" ry=\"2.2\" fill=\"var(--d-ink)\"/><path d=\"M-10.5,-21 L-10.5,-39 C-10.5,-47.5 10.5,-47.5 10.5,-39 L10.5,-21 A10.5,4.6 0 0 1 -10.5,-21 Z\" fill=\"#d9dfe7\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M-4,-44.4 Q0,-40.6 4,-44.4\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-opacity=\".55\" stroke-width=\"1.1\"/><path d=\"M-9.3,-41 Q-13.1,-35 -12.1,-23\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M-9.3,-41 Q-13.1,-35 -12.1,-23\" fill=\"none\" stroke=\"#d9dfe7\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.1,-35 12.1,-23\" fill=\"none\" stroke=\"var(--d-ink)\" stroke-width=\"6.6\" stroke-linecap=\"round\"/><path d=\"M9.3,-41 Q13.1,-35 12.1,-23\" fill=\"none\" stroke=\"#d9dfe7\" stroke-width=\"4.2\" stroke-linecap=\"round\"/><circle cx=\"-12.1\" cy=\"-22\" r=\"2.5\" fill=\"#c9d0da\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><circle cx=\"12.1\" cy=\"-22\" r=\"2.5\" fill=\"#c9d0da\" stroke=\"var(--d-ink)\" stroke-width=\"1.1\"/><path d=\"M-0.6,-63.7 V-68.7\" stroke=\"var(--d-ink)\" stroke-width=\"1.4\"/><circle cx=\"-0.6\" cy=\"-70.3\" r=\"2.2\" fill=\"#7fc278\" stroke=\"var(--d-ink)\" stroke-width=\"1\"/><rect x=\"-12.2\" y=\"-57.5\" width=\"3\" height=\"6\" rx=\"1.2\" fill=\"#9aa3b2\" stroke=\"var(--d-ink)\" stroke-width=\"1\"/><rect x=\"8\" y=\"-57.5\" width=\"3\" height=\"6\" rx=\"1.2\" fill=\"#9aa3b2\" stroke=\"var(--d-ink)\" stroke-width=\"1\"/><rect x=\"-10\" y=\"-62.7\" width=\"18.8\" height=\"16.4\" rx=\"4.6\" fill=\"#e3e7ed\" stroke=\"var(--d-ink)\" stroke-width=\"1.5\"/><rect x=\"-7.4\" y=\"-57.9\" width=\"13.6\" height=\"7\" rx=\"3.2\" fill=\"#3d3947\" stroke=\"var(--d-ink)\" stroke-width=\"1\"/><circle cx=\"-5.4\" cy=\"-54.4\" r=\"1.6\" fill=\"#7fd3e8\"/><circle cx=\"1\" cy=\"-54.4\" r=\"1.6\" fill=\"#7fd3e8\"/><path d=\"M-3.6,-48.9 H2.4\" stroke=\"var(--d-ink)\" stroke-opacity=\".5\" stroke-width=\"1\" stroke-linecap=\"round\"/></g>"}}};
+</script>
+<script>/* Origin diagram kit (sample). One sheet, two views.
+   Every object has a flat "plan" form and an isometric "axon" form.
+   Both forms share: the ink outline, the material tint, the label tag and the arrow grammar.
+   Colours come from CSS variables, so light and dark themes need no second drawing. */
+(function (root) {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var INK = 'var(--d-ink)';
+  var SW = 1.5; // one outline weight for every object in both views
+
+  function el(tag, attrs, kids) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function g(attrs, kids) { return el('g', attrs || {}, kids); }
+  function mat(m, n) { return 'var(--m-' + m + '-' + n + ')'; }
+  function poly(pts, fill, extra) {
+    var a = { points: pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' '), fill: fill, stroke: INK, 'stroke-width': SW, 'stroke-linejoin': 'round' };
+    for (var k in (extra || {})) a[k] = extra[k];
+    return el('polygon', a);
+  }
+
+  /* ---------- floor grid: a node every (14, 7); U runs down-right, V runs up-right ---------- */
+  var U = [14, 7], V = [14, -7];
+  function node(ox, oy, u, v) { return [ox + U[0] * u + V[0] * v, oy + U[1] * u + V[1] * v]; }
+  // Transform that lays flat artwork (drawn in u,v units) onto a top face.
+  function onTop(cx, cy) { return 'matrix(14 7 14 -7 ' + cx + ' ' + cy + ')'; }
+
+  function floor(w, h, ox, oy) {
+    var id = 'og' + Math.random().toString(36).slice(2, 8);
+    var pat = el('pattern', { id: id, width: 28, height: 14, patternUnits: 'userSpaceOnUse', x: ox, y: oy }, [
+      el('path', { d: 'M0 0 L28 14 M0 14 L28 0', stroke: 'var(--d-grid)', 'stroke-width': 0.75, fill: 'none' })
+    ]);
+    var fade = el('radialGradient', { id: id + 'f', cx: '50%', cy: '52%', r: '62%' }, [
+      el('stop', { offset: '0.45', 'stop-color': '#fff', 'stop-opacity': 1 }),
+      el('stop', { offset: '1', 'stop-color': '#fff', 'stop-opacity': 0 })
+    ]);
+    var mask = el('mask', { id: id + 'm' }, [el('rect', { width: w, height: h, fill: 'url(#' + id + 'f)' })]);
+    return g({ 'data-ground': '' }, [el('defs', {}, [pat, fade, mask]), el('rect', { width: w, height: h, fill: 'url(#' + id + ')', mask: 'url(#' + id + 'm)' })]);
+  }
+
+  /* ---------- axon (isometric) objects. (cx, cy) is the centre of the footprint on the floor ---------- */
+  function contact(cx, cy, rx) { return el('ellipse', { cx: cx, cy: cy + 1.5, rx: rx, ry: rx / 2, fill: 'var(--d-contact)' }); }
+
+  function box(cx, cy, a, h, m, glyph) {
+    var w = 14 * a, d = 7 * a;
+    var L = [cx - w, cy], R = [cx + w, cy], F = [cx, cy + d], B = [cx, cy - d];
+    function up(p) { return [p[0], p[1] - h]; }
+    var kids = [
+      contact(cx, cy + 2, w * 0.98),
+      poly([up(L), up(F), F, L], mat(m, 2)),
+      poly([up(F), up(R), R, F], mat(m, 3)),
+      poly([up(L), up(B), up(R), up(F)], mat(m, 1))
+    ];
+    if (glyph) {
+      var k = Math.min(w, h) * 0.34;
+      kids.push(g({ transform: 'matrix(1 0.5 0 1 ' + (cx - w / 2) + ' ' + (cy + d / 2 - h / 2) + ') scale(' + k + ')', fill: 'none', stroke: INK, 'stroke-width': 1.7 / k, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, glyph(a)));
+    }
+    return g({ class: 'o-obj' }, kids);
+  }
+  function cyl(cx, cy, r, h, m) {
+    var ry = r / 2;
+    return g({ class: 'o-obj' }, [
+      contact(cx, cy + 2, r * 1.08),
+      el('path', { d: 'M' + (cx - r) + ' ' + (cy - h) + ' V' + cy + ' A' + r + ' ' + ry + ' 0 0 0 ' + (cx + r) + ' ' + cy + ' V' + (cy - h) + ' Z', fill: mat(m, 2), stroke: INK, 'stroke-width': SW, 'stroke-linejoin': 'round' }),
+      el('path', { d: 'M' + cx + ' ' + (cy + ry) + ' A' + r + ' ' + ry + ' 0 0 0 ' + (cx + r) + ' ' + cy + ' V' + (cy - h) + ' A' + r + ' ' + ry + ' 0 0 1 ' + cx + ' ' + (cy - h + ry) + ' Z', fill: mat(m, 3), opacity: 0.55 }),
+      el('path', { d: 'M' + (cx - r) + ' ' + (cy - h * 0.5) + ' A' + r + ' ' + ry + ' 0 0 0 ' + (cx + r) + ' ' + (cy - h * 0.5), fill: 'none', stroke: INK, 'stroke-width': 1, opacity: 0.55 }),
+      el('ellipse', { cx: cx, cy: cy - h, rx: r, ry: ry, fill: mat(m, 1), stroke: INK, 'stroke-width': SW })
+    ]);
+  }
+  // A person: one bell-shaped body, one round head, on a small disc.
+  function bodyPath(cx, by, s) {
+    return 'M' + (cx - 9 * s) + ' ' + by + ' C' + (cx - 9 * s) + ' ' + (by - 15 * s) + ' ' + (cx - 7.5 * s) + ' ' + (by - 24 * s) + ' ' + cx + ' ' + (by - 24 * s) +
+      ' C' + (cx + 7.5 * s) + ' ' + (by - 24 * s) + ' ' + (cx + 9 * s) + ' ' + (by - 15 * s) + ' ' + (cx + 9 * s) + ' ' + by +
+      ' A' + 9 * s + ' ' + 4.5 * s + ' 0 0 1 ' + (cx - 9 * s) + ' ' + by + ' Z';
+  }
+  function person(cx, cy, m, s) {
+    s = s || 1;
+    var r = 16 * s, t = 4 * s, by = cy - t - 1;
+    return g({ class: 'o-obj' }, [
+      contact(cx, cy + 3, r * 1.18),
+      el('path', { d: 'M' + (cx - r) + ' ' + (cy - t) + ' V' + cy + ' A' + r + ' ' + r / 2 + ' 0 0 0 ' + (cx + r) + ' ' + cy + ' V' + (cy - t) + ' Z', fill: mat('stone', 3), stroke: INK, 'stroke-width': SW, 'stroke-linejoin': 'round' }),
+      el('ellipse', { cx: cx, cy: cy - t, rx: r, ry: r / 2, fill: mat('stone', 1), stroke: INK, 'stroke-width': SW }),
+      el('path', { d: bodyPath(cx, by, s), fill: mat(m, 2), stroke: INK, 'stroke-width': SW, 'stroke-linejoin': 'round' }),
+      el('path', { d: 'M' + (cx + 2 * s) + ' ' + (by - 23.6 * s) + ' C' + (cx + 7.6 * s) + ' ' + (by - 22 * s) + ' ' + (cx + 9 * s) + ' ' + (by - 14 * s) + ' ' + (cx + 9 * s) + ' ' + by + ' A' + 9 * s + ' ' + 4.5 * s + ' 0 0 1 ' + (cx + 2 * s) + ' ' + (by + 4.3 * s) + ' Z', fill: mat(m, 3), opacity: 0.6 }),
+      el('circle', { cx: cx, cy: by - 31.5 * s, r: 7.5 * s, fill: 'var(--d-face)', stroke: INK, 'stroke-width': SW })
+    ]);
+  }
+  // A document lying on the floor: a thin sheet stack with ruled lines.
+  function doc(cx, cy, m, sheets, a) {
+    a = a || 1.9;
+    var kids = [contact(cx, cy + 2, 14.2 * a)], n = sheets || 3;
+    for (var i = 0; i < n; i++) {
+      var y = cy - i * 3.2, w = 14 * a, d = 7 * a, top = (i === n - 1);
+      kids.push(poly([[cx - w, y - 2], [cx, y - d - 2], [cx + w, y - 2], [cx + w, y], [cx, y + d], [cx - w, y]], mat(m, 3)));
+      kids.push(poly([[cx - w, y - 2], [cx, y - d - 2], [cx + w, y - 2], [cx, y + d - 2]], top ? 'var(--d-face)' : mat(m, 1)));
+      if (top) kids.push(g({ transform: onTop(cx, y - 2) + ' scale(' + a / 1.9 + ')', stroke: INK, 'stroke-width': 0.085, 'stroke-linecap': 'round', opacity: 0.75 }, [
+        el('path', { d: 'M-0.55 0.55 L-0.55 -0.75', stroke: 'var(--accent)', 'stroke-width': 0.2, opacity: 1 }),
+        el('path', { d: 'M-0.15 0.55 L-0.15 -0.75 M0.25 0.55 L0.25 -0.75 M0.65 0.55 L0.65 -0.1' })
+      ]));
+    }
+    return g({ class: 'o-obj' }, kids);
+  }
+  // The model: a low dark tile with a lit top and a grid of contacts.
+  function chip(cx, cy, a) {
+    a = a || 2.5;
+    var h = 3.6 * a, w = 14 * a, d = 7 * a, dots = [];
+    for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) dots.push(el('circle', { cx: i * 0.52, cy: j * 0.52, r: 0.13, fill: (i === 0 && j === 0) ? 'var(--accent-lit, var(--accent))' : 'var(--d-chip-dot)' }));
+    function up(p) { return [p[0], p[1] - h]; }
+    var L = [cx - w, cy], R = [cx + w, cy], F = [cx, cy + d], B = [cx, cy - d];
+    return g({ class: 'o-obj' }, [
+      contact(cx, cy + 2, w),
+      poly([up(L), up(F), F, L], 'var(--d-chip-2)'),
+      poly([up(F), up(R), R, F], 'var(--d-chip-3)'),
+      poly([up(L), up(B), up(R), up(F)], 'var(--d-chip-1)'),
+      g({ transform: onTop(cx, cy - h) + ' scale(' + a / 2.5 + ')' }, [el('rect', { x: -0.92, y: -0.92, width: 1.84, height: 1.84, rx: 0.16, fill: 'none', stroke: 'var(--d-chip-dot)', 'stroke-width': 0.07, opacity: 0.7 })].concat(dots))
+    ]);
+  }
+
+  /* ---------- plan (flat) objects. (cx, cy) is the centre ---------- */
+  function fBox(cx, cy, w, h, m, glyph) {
+    var kids = [el('rect', { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: 7, fill: mat(m, 1), stroke: INK, 'stroke-width': SW })];
+    if (glyph) kids.push(g({ transform: 'translate(' + cx + ' ' + cy + ') scale(11)', fill: 'none', stroke: INK, 'stroke-width': SW / 11, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, glyph(1)));
+    return g({ class: 'o-obj' }, kids);
+  }
+  function fCyl(cx, cy, w, h, m) {
+    var r = w / 2, ry = 6;
+    return g({ class: 'o-obj' }, [
+      el('path', { d: 'M' + (cx - r) + ' ' + (cy - h / 2 + ry) + ' V' + (cy + h / 2 - ry) + ' A' + r + ' ' + ry + ' 0 0 0 ' + (cx + r) + ' ' + (cy + h / 2 - ry) + ' V' + (cy - h / 2 + ry), fill: mat(m, 1), stroke: INK, 'stroke-width': SW }),
+      el('ellipse', { cx: cx, cy: cy - h / 2 + ry, rx: r, ry: ry, fill: mat(m, 1), stroke: INK, 'stroke-width': SW }),
+      el('path', { d: 'M' + (cx - r) + ' ' + (cy) + ' A' + r + ' ' + ry + ' 0 0 0 ' + (cx + r) + ' ' + cy, fill: 'none', stroke: INK, 'stroke-width': 1, opacity: 0.55 })
+    ]);
+  }
+  function fPerson(cx, cy, m) {
+    return g({ class: 'o-obj' }, [
+      el('path', { d: bodyPath(cx, cy + 16, 1).replace(/ A[^Z]*Z/, ' Z'), fill: mat(m, 1), stroke: INK, 'stroke-width': SW, 'stroke-linejoin': 'round' }),
+      el('circle', { cx: cx, cy: cy - 15.5, r: 7.5, fill: 'var(--d-face)', stroke: INK, 'stroke-width': SW })
+    ]);
+  }
+  function fDoc(cx, cy, m) {
+    var w = 30, h = 38, x = cx - w / 2, y = cy - h / 2;
+    return g({ class: 'o-obj' }, [
+      el('rect', { x: x + 4, y: y - 3, width: w, height: h, rx: 3, fill: mat(m, 2), stroke: INK, 'stroke-width': SW }),
+      el('rect', { x: x, y: y + 1, width: w, height: h, rx: 3, fill: 'var(--d-face)', stroke: INK, 'stroke-width': SW }),
+      el('path', { d: 'M' + (x + 6) + ' ' + (y + 10) + ' H' + (x + 24), stroke: 'var(--accent)', 'stroke-width': 2.6, 'stroke-linecap': 'round' }),
+      el('path', { d: 'M' + (x + 6) + ' ' + (y + 17) + ' H' + (x + 24) + ' M' + (x + 6) + ' ' + (y + 23.5) + ' H' + (x + 24) + ' M' + (x + 6) + ' ' + (y + 30) + ' H' + (x + 17), stroke: INK, 'stroke-width': 1.2, 'stroke-linecap': 'round', opacity: 0.7 })
+    ]);
+  }
+  function fChip(cx, cy) {
+    var s = 40, x = cx - s / 2, y = cy - s / 2, kids = [], i, j;
+    for (i = 0; i < 3; i++) {
+      var o = 10 + i * 10;
+      kids.push(el('path', { d: 'M' + (x + o) + ' ' + (y - 5) + ' v5 M' + (x + o) + ' ' + (y + s) + ' v5 M' + (x - 5) + ' ' + (y + o) + ' h5 M' + (x + s) + ' ' + (y + o) + ' h5', stroke: INK, 'stroke-width': SW, 'stroke-linecap': 'round' }));
+    }
+    kids.push(el('rect', { x: x, y: y, width: s, height: s, rx: 6, fill: 'var(--d-chip-1)', stroke: INK, 'stroke-width': SW }));
+    for (i = -1; i <= 1; i++) for (j = -1; j <= 1; j++) kids.push(el('circle', { cx: cx + i * 8.5, cy: cy + j * 8.5, r: 2.1, fill: (i === 0 && j === 0) ? 'var(--accent-lit, var(--accent))' : 'var(--d-chip-dot)' }));
+    return g({ class: 'o-obj' }, kids);
+  }
+
+  /* ---------- characters: the detailed people of the lesson library, re-inked for Origin ----------
+     The sprites live in characters.js (window.OriginSprites), so the kit needs no other library.
+     role: customer | engineer | agent | student | librarian | teacher | bot | person. (cx, cy) is the floor point under the feet.
+     k is the size: 1 = 64 px tall. Line weight does not grow with k.
+     opts.flat = plan view: the same character without the floor disc. opts.face = 'left' turns the character. */
+  function sprite(role, face, k) {
+    var S = root.OriginSprites, r = S && (S.roles[role] || S.roles.person);
+    if (!r) return null;
+    var inner = g({});
+    inner.innerHTML = r[face === 'left' ? 'left' : 'right'];
+    inner.querySelectorAll('[stroke-width]').forEach(function (n) { n.setAttribute('stroke-width', parseFloat(n.getAttribute('stroke-width')) / k); });
+    return inner;
+  }
+  function character(cx, cy, role, k, opts) {
+    opts = opts || {}; k = k || 1;
+    var inner = sprite(role, opts.face, k);
+    if (!inner) return opts.flat ? fPerson(cx, cy - 16, 'peach') : person(cx, cy, 'peach', k);
+    var kids = [];
+    if (!opts.flat) {
+      var disc = g({}); disc.innerHTML = root.OriginSprites.disc;
+      disc.querySelectorAll('[stroke-width]').forEach(function (n) { n.setAttribute('stroke-width', parseFloat(n.getAttribute('stroke-width')) / k); });
+      kids.push(disc);
+    }
+    kids.push(inner);
+    var body = g({ transform: 'translate(' + cx + ' ' + cy + ') scale(' + k + ')' }, kids);
+    return g({ class: 'o-obj' }, [opts.flat ? null : contact(cx, cy + 3, 19 * k), body]);
+  }
+  // A badge: the head and shoulders of a character in a circle of radius r. Use it where a full character
+  // would be under 40 px tall: in a list, a legend, a table cell or the head of a lifeline. (cx, cy) is the centre.
+  function badge(cx, cy, role, r, opts) {
+    opts = opts || {}; r = r || 18;
+    var k = r / 15.5, inner = sprite(role, opts.face, k);
+    var id = 'ob' + Math.random().toString(36).slice(2, 8);
+    var kids = [el('circle', { cx: cx, cy: cy, r: r, fill: opts.fill || 'var(--d-face)' })];
+    if (inner) {
+      inner.setAttribute('transform', 'translate(' + cx + ' ' + (cy + 50.5 * k) + ') scale(' + k + ')');
+      kids.unshift(el('defs', {}, [el('clipPath', { id: id }, [el('circle', { cx: cx, cy: cy, r: r })])]));
+      kids.push(g({ 'clip-path': 'url(#' + id + ')' }, [inner]));
+    }
+    kids.push(el('circle', { cx: cx, cy: cy, r: r, fill: 'none', stroke: INK, 'stroke-width': SW }));
+    return g({ class: 'o-obj' }, kids);
+  }
+
+  /* ---------- glyphs: drawn once, used on a top face (axon) or a front face (plan) ---------- */
+  var glyphs = {
+    code: function () { return [el('path', { d: 'M-0.32 -0.34 L-0.7 0 L-0.32 0.34 M0.32 -0.34 L0.7 0 L0.32 0.34 M0.12 -0.5 L-0.12 0.5' })]; },
+    gear: function () { return [el('circle', { r: 0.3 }), el('path', { d: 'M0 -0.62 V-0.42 M0 0.42 V0.62 M-0.62 0 H-0.42 M0.42 0 H0.62 M-0.44 -0.44 L-0.3 -0.3 M0.3 0.3 L0.44 0.44 M-0.44 0.44 L-0.3 0.3 M0.3 -0.3 L0.44 -0.44' })]; },
+    queue: function () { return [el('path', { d: 'M-0.6 -0.38 H0.6 M-0.6 0 H0.6 M-0.6 0.38 H0.6' })]; }
+  };
+
+  /* ---------- labels, links, step marks ---------- */
+  var ctx = null;
+  function textW(s, font) { if (!ctx) ctx = document.createElement('canvas').getContext('2d'); ctx.font = font; return ctx.measureText(s).width; }
+  function cssVar(n, d) { var v = getComputedStyle(document.documentElement).getPropertyValue(n); return (v && v.trim()) || d; }
+  // Labels are measured in the fonts that the page sets, so after a font change a figure only needs a new drawing.
+  // Their size and weight are two numbers of the page too: --dfs (1 is 100%) and --dtw (the weight of a note; a name tag is 200 more).
+  function cssNum(n, d) { var v = parseFloat(cssVar(n, '')); return v === v ? v : d; }
+  function labelScale() { return cssNum('--dfs', 1); }
+  function labelFont() { return Math.min(900, cssNum('--dtw', 400) + 200) + ' ' + (12.5 * labelScale()) + 'px ' + cssVar('--font-diagram', '"Inter", system-ui, sans-serif'); }
+
+  // Every text in a figure uses one font: --font-diagram. Also quoted code and prompts.
+  // A name tag: paper fill, ink hairline, square-ish corners. tone: plain | accent | quiet | bad | good
+  function tag(x, y, s, opts) {
+    opts = opts || {};
+    var tone = opts.tone || 'plain', f = labelFont(), k = labelScale();
+    var w = Math.ceil(textW(s, f)) + 16, h = Math.round(22 * k), ax = opts.anchor === 'start' ? x : opts.anchor === 'end' ? x - w : x - w / 2;
+    return g({ class: 'o-tag o-tag--' + tone }, [
+      el('rect', { x: ax, y: y - h / 2, width: w, height: h, rx: 5 }),
+      el('text', { x: ax + w / 2, y: y + 4.3 * k, 'text-anchor': 'middle' }, [s])
+    ]);
+  }
+  // Plain text on the sheet: for notes that do not name an object. opts: anchor, strong (the current step),
+  // code (a quoted line of code or of a prompt: ink colour), caps (a small heading).
+  function note(x, y, s, opts) {
+    opts = opts || {};
+    return el('text', { x: x, y: y, 'text-anchor': opts.anchor || 'start', class: 'o-note' + (opts.strong ? ' o-note--strong' : '') + (opts.code ? ' o-note--code' : '') + (opts.caps ? ' o-note--caps' : '') }, [s]);
+  }
+  // A step mark: the one saturated colour on the sheet.
+  function step(x, y, n, quiet) {
+    var k = labelScale();
+    return g({ class: 'o-step' + (quiet ? ' o-step--quiet' : '') }, [el('circle', { cx: x, cy: y, r: Math.round(100 * k) / 10 }), el('text', { x: x, y: y + 4.3 * k, 'text-anchor': 'middle' }, [String(n)])]);
+  }
+  function arrowDefs() {
+    return el('defs', {}, [
+      el('marker', { id: 'o-head', viewBox: '0 0 10 10', refX: 8.4, refY: 5, markerWidth: 7.5, markerHeight: 7.5, orient: 'auto-start-reverse' }, [el('path', { d: 'M1 1.2 L9 5 L1 8.8 Z', fill: INK, stroke: INK, 'stroke-width': 1, 'stroke-linejoin': 'round' })]),
+      el('marker', { id: 'o-head-q', viewBox: '0 0 10 10', refX: 8.4, refY: 5, markerWidth: 7.5, markerHeight: 7.5, orient: 'auto-start-reverse' }, [el('path', { d: 'M1 1.2 L9 5 L1 8.8 Z', fill: 'var(--d-quiet)', stroke: 'var(--d-quiet)', 'stroke-width': 1, 'stroke-linejoin': 'round' })])
+    ]);
+  }
+  // kind: call (solid) | reply (dashed) | ref (dotted, no head). quiet = not part of the current step.
+  function link(pts, kind, quiet) {
+    var c = quiet ? 'var(--d-quiet)' : INK;
+    var a = { d: 'M' + pts.map(function (p) { return p[0] + ' ' + p[1]; }).join(' L'), fill: 'none', stroke: c, 'stroke-width': SW, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'marker-end': 'url(#o-head' + (quiet ? '-q' : '') + ')' };
+    if (kind === 'reply') a['stroke-dasharray'] = '5 4.5';
+    if (kind === 'ref') { a['stroke-dasharray'] = '1 4.5'; delete a['marker-end']; }
+    return el('path', a);
+  }
+  // Shorten a segment at both ends, so arrows stop short of the objects.
+  function trim(p, q, a, b) {
+    var dx = q[0] - p[0], dy = q[1] - p[1], L = Math.sqrt(dx * dx + dy * dy);
+    return [[p[0] + dx / L * a, p[1] + dy / L * a], [q[0] - dx / L * b, q[1] - dy / L * b]];
+  }
+  function shift(seg, d) { // move a segment sideways by d px
+    var dx = seg[1][0] - seg[0][0], dy = seg[1][1] - seg[0][1], L = Math.sqrt(dx * dx + dy * dy), nx = -dy / L * d, ny = dx / L * d;
+    return [[seg[0][0] + nx, seg[0][1] + ny], [seg[1][0] + nx, seg[1][1] + ny]];
+  }
+  function mid(seg, f) { f = f == null ? 0.5 : f; return [seg[0][0] + (seg[1][0] - seg[0][0]) * f, seg[0][1] + (seg[1][1] - seg[0][1]) * f]; }
+
+  function svg(w, h, title, kids) {
+    return el('svg', { viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'aria-label': title, class: 'o-svg' }, [el('title', {}, [title]), arrowDefs()].concat(kids));
+  }
+
+  /* ---------- put a figure on the page ----------
+     mount(host, draw): host is the .o-sheet element. draw(phone) returns { svg, legend }.
+     phone is true when the sheet is narrower than PHONE px. legend is null, or a list of { n, text, on }:
+     it becomes a numbered list under the drawing. The figure is drawn again when the sheet crosses PHONE. */
+  var PHONE = 560, mounted = [];
+  function drawItem(item) {
+    var host = item.host, phone = host.clientWidth > 0 && host.clientWidth < PHONE, r = item.draw(phone);
+    item.phone = phone;
+    host.textContent = ''; host.appendChild(r.svg || r);
+    var b = balance(r.svg || r);
+    // The check is for the author. It runs at the normal label size: a reader who makes the labels larger moves the margins a little.
+    if (b && labelScale() === 1 && Math.abs(b.left - b.right) > 16 && root.console) console.warn('Origin: the figure "' + String((r.svg || r).getAttribute('aria-label')).slice(0, 40) + '…" is off centre. Left margin ' + b.left + ', right margin ' + b.right + '. Move it ' + Math.round(Math.abs(b.left - b.right) / 2) + ' px to the ' + (b.left > b.right ? 'left' : 'right') + '.');
+    var next = host.nextElementSibling, old = next && next.classList.contains('o-legend') ? next : null;
+    if (old) old.parentNode.removeChild(old);
+    if (r.legend) {
+      var ol = document.createElement('ol'); ol.className = 'o-legend';
+      r.legend.forEach(function (it) {
+        var li = document.createElement('li'), i = document.createElement('i');
+        if (it.on) li.className = 'is-on';
+        i.textContent = it.n; li.appendChild(i); li.appendChild(document.createTextNode(it.text)); ol.appendChild(li);
+      });
+      host.parentNode.insertBefore(ol, host.nextSibling);
+    }
+  }
+  /* balance(svg): the free space on each side of the drawing, in drawing units: { left, right, top, bottom }.
+     The floor grid does not count. A drawing is centred when left and right are equal. The svg must be on the page.
+     mount() writes a warning to the console when left and right differ by more than 16. */
+  function balance(svg) {
+    if (!svg || !svg.viewBox || !svg.getBoundingClientRect) return null;
+    var vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect();
+    if (!vb || !vb.width || !r.width) return null;
+    var k = vb.width / r.width, x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity;
+    Array.prototype.forEach.call(svg.children, function (c) {
+      var t = c.tagName.toLowerCase();
+      if (t === 'title' || t === 'defs' || c.hasAttribute('data-ground')) return;
+      var q = c.getBoundingClientRect();
+      if (!q.width && !q.height) return;
+      x1 = Math.min(x1, (q.left - r.left) * k); x2 = Math.max(x2, (q.right - r.left) * k);
+      y1 = Math.min(y1, (q.top - r.top) * k); y2 = Math.max(y2, (q.bottom - r.top) * k);
+    });
+    if (x1 > x2) return null;
+    return { left: Math.round(x1), right: Math.round(vb.width - x2), top: Math.round(y1), bottom: Math.round(vb.height - y2) };
+  }
+  function mount(host, draw) {
+    var item = { host: host, draw: draw, phone: null };
+    mounted.push(item); drawItem(item);
+    if (root.ResizeObserver) new ResizeObserver(function () { var p = host.clientWidth < PHONE; if (p !== item.phone) drawItem(item); }).observe(host);
+  }
+  function redraw() { mounted.forEach(drawItem); }   // call it after a font change
+
+  root.Origin = { mount: mount, redraw: redraw, balance: balance, PHONE: PHONE, el: el, g: g, svg: svg, node: node, floor: floor, box: box, cyl: cyl, person: person, doc: doc, chip: chip,
+    character: character, badge: badge, fBox: fBox, fCyl: fCyl, fPerson: fPerson, fDoc: fDoc, fChip: fChip, glyphs: glyphs, tag: tag, note: note, step: step, link: link, trim: trim, shift: shift, mid: mid, textW: textW, mat: mat, cssVar: cssVar, INK: INK, SW: SW };
+})(window);
+</script>
+<script>/* The kinds of flat figure for a lesson page, built from the Origin diagram kit (window.Origin). The page builder and figcheck.js
+   load this file before figs/LID.js, so a lesson file holds only its content. Choose the kind first, from the text, with
+   references/choose-a-figure.md of the origin-design-system skill: numbers to compare (3 or more) -> rows, split, lanes; one text
+   and its parts -> strip, anatomy; one thing in two versions -> panels; parties that talk in turns -> seq; one thing that moves
+   through stages -> flow, fan.
+   Each function that draws a full figure returns { svg, legend }. Wide is 700 units, phone is 340. A drawing is a mirror image
+   about its centre line and has one accent. A text that is too wide for its box writes an "Origin:" warning, which figcheck reports. */
+window.OriginKinds = (function () {
+  var O = window.Origin, DARK = '#17233F';                       // text on a pale tile stays dark in the dark theme
+  function num(n, d) { var v = parseFloat(O.cssVar(n, '')); return v === v ? v : d; }
+  function noteW(s, strong) { return O.textW(s, Math.min(900, num('--dtw', 400) + (strong ? 300 : 0)) + ' ' + (13 * num('--dfs', 1)) + 'px ' + O.cssVar('--font-diagram', '"Inter", system-ui, sans-serif')); }
+  function size(phone) { return { W: phone ? 340 : 700, C: phone ? 170 : 350 }; }
+  function mid(x, y, s, o) { o = o || {}; o.anchor = 'middle'; return O.note(x, y, s, o); }
+  function caps(x, y, s) { return mid(x, y, s, { caps: true }); }
+  function ink(t, accent) { t.setAttribute('style', 'fill:' + (accent ? 'var(--on-accent)' : DARK)); return t; }
+
+  /* A box. m: a material name, 'accent', or 'gone' (a dashed outline with no fill: something that is not there). */
+  function rect(x, y, w, h, m, r) {
+    var a = { x: x, y: y, width: Math.max(2, w), height: h, rx: r == null ? 4 : r, fill: m === 'accent' ? 'var(--accent)' : m === 'gone' ? 'none' : O.mat(m, 1), stroke: m === 'gone' ? 'var(--d-quiet)' : O.INK, 'stroke-width': O.SW };
+    if (m === 'gone') a['stroke-dasharray'] = '4 4';
+    return O.el('rect', a);
+  }
+  /* A box with one or two centred lines of text. */
+  function cell(cx, cy, w, h, m, t, o) {
+    o = o || {};
+    var kids = [rect(cx - w / 2, cy - h / 2, w, h, m, o.r), null, null], acc = m === 'accent', two = !!o.s;
+    [[t, o.strong !== false && two || !!o.strong, two ? cy - 5 : cy + 4.5], two ? [o.s, false, cy + 14] : null].forEach(function (l, i) {
+      if (!l || !l[0]) return;
+      if (noteW(l[0], l[1]) * 1.1 > w - 6) console.warn('Origin: text wider than its box: ' + l[0]);
+      var n = mid(cx, l[2], l[0], { strong: l[1], code: !!o.code });
+      if (m === 'gone') n.setAttribute('style', 'fill:var(--muted)'); else ink(n, acc);
+      kids[i + 1] = n;
+    });
+    return O.g({}, kids);
+  }
+
+  /* rows: bars on one scale. rws: [label, value text, part of the full width (0 to 1), accent, material]. */
+  function rows(phone, capText, rws, aria) {
+    var s = size(phone), BW = phone ? 300 : 440, x0 = Math.round(s.C - BW / 2), dy = 58, y0 = capText ? 50 : 24, kids = [];
+    if (capText) kids.push(caps(s.C, 18, capText));
+    rws.forEach(function (r, i) {
+      var y = y0 + i * dy, w = Math.max(4, Math.round(r[2] * BW));
+      kids.push(O.note(x0, y, r[0], { strong: !!r[3] }), O.note(x0 + BW, y, r[1], { anchor: 'end', strong: !!r[3] }));
+      kids.push(rect(x0, y + 8, BW, 16, 'stone'), rect(x0, y + 8, w, 16, r[3] ? 'accent' : r[4] || 'mint'));
+    });
+    return { svg: O.svg(s.W, y0 + (rws.length - 1) * dy + 38, aria, kids), legend: null };
+  }
+
+  /* split: bars that are divided into parts. rws: { t, v, len (0 to 1, default 1), parts: [[share, material, label]] }. The first
+     label sits at the left end under its bar, the last one at the right end. */
+  function split(phone, capText, rws, aria) {
+    var s = size(phone), BW = phone ? 300 : 440, x0 = Math.round(s.C - BW / 2), y = capText ? 50 : 24, kids = [];
+    if (capText) kids.push(caps(s.C, 18, capText));
+    rws.forEach(function (r) {
+      var full = BW * (r.len == null ? 1 : r.len), x = x0, sum = r.parts.reduce(function (a, p) { return a + p[0]; }, 0), labels = false;
+      kids.push(O.note(x0, y, r.t, { strong: true }));
+      if (r.v) kids.push(O.note(x0 + BW, y, r.v, { anchor: 'end' }));
+      if (full < BW - 1) kids.push(rect(x0, y + 8, BW, 18, 'gone'));
+      r.parts.forEach(function (p, i) {
+        var w = Math.max(5, full * p[0] / sum); kids.push(rect(x, y + 8, w, 18, p[1])); x += w;
+        if (p[2]) { labels = true; kids.push(O.note(i ? x0 + BW : x0, y + 43, p[2], { anchor: i ? 'end' : 'start', strong: p[1] === 'accent' })); }
+      });
+      y += labels ? 78 : 60;
+    });
+    return { svg: O.svg(s.W, y - 18, aria, kids), legend: null };
+  }
+
+  /* strip: one line of tiles about the centre. items: { t, w, m }. Returns the boxes, so a caller can point at one. */
+  function strip(cx, y, items, o) {
+    o = o || {};
+    var h = o.h || 28, gap = o.gap == null ? 4 : o.gap, ws = items.map(function (i) { return i.w || Math.max(o.min || 26, Math.ceil(noteW(i.t || '', i.m === 'accent') * 1.1) + 14); });
+    var W = ws.reduce(function (a, b) { return a + b; }, 0) + gap * (items.length - 1), x = cx - W / 2, kids = [], at = [];
+    items.forEach(function (it, i) { kids.push(cell(x + ws[i] / 2, y + h / 2, ws[i], h, it.m || 'lilac', it.t || '', { strong: it.m === 'accent', code: true })); at.push(x + ws[i] / 2); x += ws[i] + gap; });
+    return { kids: kids, at: at, w: W };
+  }
+
+  /* panels: the same drawing in two or three versions. list: { cap, h, draw(cx, top, w, kids) }. Wide: side by side. Phone: in a column. */
+  function panels(phone, list, aria) {
+    var s = size(phone), n = list.length, gap = 16, m = phone ? 10 : 14, w = phone ? s.W - 2 * m : (s.W - 2 * m - gap * (n - 1)) / n, kids = [], y = m;
+    var hh = Math.max.apply(null, list.map(function (p) { return p.h; })) + 40;
+    list.forEach(function (p, i) {
+      var x = phone ? m : m + i * (w + gap), top = phone ? y : m, h = phone ? p.h + 40 : hh;
+      kids.push(O.el('rect', { x: x, y: top, width: w, height: h, rx: 10, fill: 'var(--sheet)' }), caps(x + w / 2, top + 22, p.cap));
+      p.draw(x + w / 2, top + 38, w, kids);
+      y += h + gap;
+    });
+    return { svg: O.svg(s.W, phone ? y - gap + m : hh + 2 * m, aria, kids), legend: null };
+  }
+
+  /* flow: one thing that moves through stages. boxes: { t, s, m, under }. links: the words on the arrow after each box. Wide: left to
+     right. Phone: top to bottom. back: the words on a link from the last box to the first one. */
+  function flow(phone, boxes, links, aria, back) {
+    var s = size(phone), n = boxes.length, kids = [], bh = 56, i;
+    links = links || [];
+    if (!phone) {
+      var gap = n > 3 ? 30 : 64, bw = Math.min(190, (s.W - 48 - gap * (n - 1)) / n), total = n * bw + gap * (n - 1), x0 = s.C - total / 2, y = links.some(Boolean) ? 58 : 44, xs = [];
+      var low = boxes.some(function (b) { return b.under; }) ? 24 : 0;
+      for (i = 0; i < n; i++) {
+        var cx = x0 + bw / 2 + i * (bw + gap); xs.push(cx);
+        kids.push(cell(cx, y, bw, bh, boxes[i].m || 'stone', boxes[i].t, { s: boxes[i].s, r: 7 }));
+        if (boxes[i].under) kids.push(mid(cx, y + bh / 2 + 20, boxes[i].under, { strong: boxes[i].m === 'accent' }));
+        if (i) kids.push(O.link([[cx - bw / 2 - gap + 5, y], [cx - bw / 2 - 8, y]], 'call', false));
+        if (i && links[i - 1]) kids.push(mid(cx - bw / 2 - gap / 2, y - bh / 2 - 8, links[i - 1]));
+      }
+      var H = y + bh / 2 + 16 + low;
+      if (back) { var yb = y + bh / 2 + 34; kids.push(O.link([[xs[n - 1], y + bh / 2 + 6], [xs[n - 1], yb], [xs[0], yb], [xs[0], y + bh / 2 + 8]], 'call', false), mid(s.C, yb - 9, back)); H = yb + 16; }
+      return { svg: O.svg(s.W, H, aria, kids), legend: null };
+    }
+    var w = back ? 210 : 230, g = 36, yy = 12 + bh / 2, first = yy;
+    for (i = 0; i < n; i++) {
+      kids.push(cell(s.C, yy, w, bh, boxes[i].m || 'stone', boxes[i].t, { s: boxes[i].s, r: 7 }));
+      var below = boxes[i].under ? 20 : 0;
+      if (below) kids.push(mid(s.C, yy + bh / 2 + 17, boxes[i].under, { strong: boxes[i].m === 'accent' }));
+      if (i < n - 1) {
+        kids.push(O.link([[s.C, yy + bh / 2 + below + 5], [s.C, yy + bh / 2 + below + g - 8]], 'call', false));
+        if (links[i]) kids.push(O.note(s.C + 14, yy + bh / 2 + below + g / 2 + 4, links[i]));
+      }
+      yy += bh + g + below;
+    }
+    var last = yy - bh - g, end = yy - g - bh / 2;
+    if (back) { var xr = s.C + w / 2 + 30; kids.push(O.link([[s.C + w / 2 + 5, last], [xr, last], [xr, first], [s.C + w / 2 + 8, first]], 'call', false), O.el('rect', { x: s.C - w / 2 - 30, y: first, width: 2, height: 2, fill: 'none' }), mid(s.C, end + 22, back)); end += 24; }
+    return { svg: O.svg(s.W, end + 12, aria, kids), legend: null };
+  }
+
+  /* fan: one thing on top, some things under it. items: { t, w, m, tag, tone, stop (the link is dotted: nothing passes) }. mid2: a second box in the trunk. */
+  function fan(phone, top, gate, items, aria) {
+    var s = size(phone), n = items.length, kids = [], y = 34, step = (s.W - (phone ? 16 : 60)) / n, bw = Math.min(step - (phone ? 8 : 24), 170);
+    kids.push(cell(s.C, y, phone ? 290 : 300, 40, top.m || 'sky', top.t, { s: top.s, r: 7, strong: true }));
+    if (gate) { kids.push(O.link([[s.C, y + 25], [s.C, y + 48]], 'call', true)); y += 76; kids.push(cell(s.C, y, phone ? 300 : 340, 40, gate.m || 'mint', gate.t, { r: 7, strong: true })); }
+    var yb = y + 92;
+    items.forEach(function (it, i) {
+      var x = s.C + (i - (n - 1) / 2) * step;
+      kids.push(O.link([[s.C + (i - (n - 1) / 2) * (phone ? 40 : 60), y + 26], [x, yb - 28]], it.stop ? 'ref' : 'call', true));
+      kids.push(cell(x, yb, bw, 38, it.m || 'stone', it.t, { r: 7 }));
+      if (it.tag) kids.push(O.tag(x, yb + 38, it.tag, { tone: it.tone || 'plain' }));
+    });
+    return { svg: O.svg(s.W, yb + (items.some(function (i) { return i.tag; }) ? 60 : 32), aria, kids), legend: null };
+  }
+
+  /* seqIn: two parties that talk in turns, inside a panel or on a sheet. msgs: { from (0 or 1), t, kind, on, lost }. Returns the height. */
+  function seqH(msgs) { return 52 + msgs.length * 34; }
+  function seqIn(cx, top, w, names, msgs, kids) {
+    var d = Math.min(w / 2 - 46, 190), xs = [cx - d, cx + d], y0 = top + 14, yb = y0 + 18 + msgs.length * 34 + 8;
+    xs.forEach(function (x, i) {
+      kids.push(O.el('path', { d: 'M' + x + ' ' + (y0 + 12) + 'V' + yb, stroke: 'var(--d-quiet)', 'stroke-width': O.SW, 'stroke-dasharray': '2 4', fill: 'none' }), O.tag(x, y0, names[i]));
+    });
+    msgs.forEach(function (m, i) {
+      var y = y0 + 44 + i * 34, a = xs[m.from], b = xs[1 - m.from], k = b > a ? 1 : -1;
+      if (m.lost) b = cx + k * d * 0.45;
+      kids.push(O.link([[a + k * 5, y], [b - k * 8, y]], m.lost ? 'ref' : m.kind || (m.from ? 'reply' : 'call'), !m.on), mid(m.lost ? (a + b) / 2 : cx, y - 7, m.t, { strong: !!m.on }));
+      if (noteW(m.t, !!m.on) * 1.1 > 2 * d - 16) console.warn('Origin: text wider than its arrow: ' + m.t);
+    });
+  }
+  function seq(phone, names, msgs, aria) {
+    var s = size(phone), kids = []; seqIn(s.C, 8, s.W - 16, names, msgs, kids);
+    return { svg: O.svg(s.W, seqH(msgs) + 4, aria, kids), legend: null };
+  }
+
+  /* anatomy: one text and its parts. list: { t, s, m, in (an inner part), g (a small caps line above) }. Wide: the note is at the right of the part. Phone: under it. */
+  function anatomy(phone, list, aria) {
+    var s = size(phone), PW = phone ? 312 : 320, NW = phone ? 0 : 270, gap = phone ? 0 : 16, x0 = s.C - (PW + gap + NW) / 2, y = 14, kids = [];
+    list.forEach(function (p) {
+      if (p.g) { kids.push(O.note(x0, y + 12, p.g, { caps: true })); y += 22; }
+      var ind = p['in'] ? 24 : 0, h = phone && p.s ? 46 : 32;
+      if (phone && p.s) kids.push(cell(x0 + ind + (PW - ind) / 2, y + h / 2, PW - ind, h, p.m || 'lilac', p.t, { s: p.s, r: 5 }));
+      else kids.push(cell(x0 + ind + (PW - ind) / 2, y + h / 2, PW - ind, h, p.m || 'lilac', p.t, { r: 5, strong: p.m === 'accent' }));
+      if (!phone && p.s) kids.push(O.note(x0 + PW + gap, y + h / 2 + 4.5, p.s, { strong: p.m === 'accent' }));
+      y += h + 6;
+    });
+    if (!phone) kids.push(O.el('rect', { x: x0 + PW + gap + NW - 2, y: 14, width: 2, height: 2, fill: 'none' }));
+    return { svg: O.svg(s.W, y + 8, aria, kids), legend: null };
+  }
+
+  /* stack: the layers of one prompt, in a panel. layers: [text, height, material]. */
+  function stack(cx, top, w, layers, kids) {
+    var y = top, bw = Math.min(w - 40, 250);
+    layers.forEach(function (l) { kids.push(cell(cx, y + l[1] / 2, bw, l[1], l[2], l[0], { r: 4, strong: l[2] === 'accent' })); y += l[1] + 4; });
+    return y;
+  }
+
+  return { noteW: noteW, size: size, mid: mid, caps: caps, ink: ink, rect: rect, cell: cell, rows: rows, split: split, strip: strip, panels: panels, flow: flow, fan: fan, seq: seq, seqIn: seqIn, seqH: seqH, anatomy: anatomy, stack: stack };
+})();
+
+/* w07d1 · Why gut feel fails: the flat figures of the lesson page. The kind comes from the text (figs/kinds.js).
+   The points are the formulas of part 2, for a success rate of 75%: 1 - 0.25^k and 0.75^k (labs/w01/pass_math.py). */
+(function () {
+  var O = window.Origin, K = window.OriginKinds;
+
+  /* trials · chart. Claim: with more trials, one success gets sure and all successes get rare. Reason: a trend of two numbers over k. The accent is pass^k. */
+  function trials(phone) {
+    var s = K.size(phone), BW = phone ? 250 : 440, x0 = s.C - BW / 2, T = 64, H = 170, kids = [K.caps(s.C, 18, 'AN ANSWER THAT IS RIGHT 75% OF THE TIME')];
+    function X(k) { return x0 + (k - 1) / 9 * BW; } function Y(p) { return T + (1 - p) * H; }
+    var any = [], all = [], k;
+    for (k = 1; k <= 10; k++) { any.push([X(k), Y(1 - Math.pow(0.25, k))]); all.push([X(k), Y(Math.pow(0.75, k))]); }
+    kids.push(O.el('path', { d: 'M' + (x0 - 14) + ' ' + Y(0) + 'H' + (x0 + BW + 14), stroke: 'var(--d-quiet)', 'stroke-width': O.SW }));
+    [[any, 'mint'], [all, 'accent']].forEach(function (l) {
+      kids.push(O.el('path', { d: 'M' + l[0].map(function (p) { return p.join(' '); }).join('L'), fill: 'none', stroke: 'var(--d-ink)', 'stroke-width': O.SW }));
+      l[0].forEach(function (p, i) { if (i || l[1] === 'mint') kids.push(O.el('circle', { cx: p[0], cy: p[1], r: 5, fill: l[1] === 'accent' ? 'var(--accent)' : O.mat('mint', 1), stroke: O.INK, 'stroke-width': O.SW })); });
+    });
+    kids.push(K.mid(X(3), Y(0.984) - 12, '98%'), O.note(X(10) + 5, Y(1) - 12, 'one or more right: pass@k', { anchor: 'end' }));
+    kids.push(O.note(X(3) + 11, Y(0.422) - 3, '42%', { strong: true }), O.note(X(10) + 5, Y(0.35), 'all right: pass^k', { anchor: 'end', strong: true }), O.note(X(10) + 5, Y(0.056) - 12, '6%', { anchor: 'end', strong: true }));
+    [1, 3, 10].forEach(function (n) { kids.push(K.mid(X(n), Y(0) + 20, String(n))); });
+    kids.push(K.mid(X(6), Y(0) + 20, 'trials (k)'), O.note(x0 - 11, Y(0.75) + 4.5, '75%', { anchor: 'end' }), O.el('rect', { x: x0 + BW + 36, y: Y(0), width: 2, height: 2, fill: 'none' }));
+    return { svg: O.svg(s.W, Y(0) + 34, 'Two lines for 1 to 10 trials of an answer that is right 75% of the time. The chance that one or more trials are right goes from 75% to 98% at 3 trials, and then near 100%. The chance that all trials are right falls from 75% to 42% at 3 trials, and to 6% at 10 trials.', kids), legend: null };
+  }
+
+  window.LESSON_FIGS = { trials: trials };
+})();
+
+/* Mount the flat figures of a lesson page. redo/site/figs/LID.js sets window.LESSON_FIGS = { id: function (phone) { return { svg, legend }; } }.
+   Each sheet (.o-sheet[data-fig]) gets its drawing. Labels are measured in the page font, so a font change draws every figure again. */
+(function () {
+  var F = window.LESSON_FIGS || {}, S = window.OriginStyle;
+  function go() {
+    document.querySelectorAll('.o-sheet[data-fig]').forEach(function (h) { var f = F[h.getAttribute('data-fig')]; if (f) window.Origin.mount(h, f); });
+  }
+  (S && S.ready && S.ready.then ? S.ready : Promise.resolve()).then(go);
+  if (S && S.on) S.on(function (what) { if (what === 'font' || what === 'reset') window.Origin.redraw(); });
 })();
 </script>
 <script>window.LESSON_META = {"id": "w07d1", "title": "Why gut feel fails", "goal": "By the end, you can explain why a few hand-picked questions mislead you, and you have a file of real bot outputs to read.", "time": [75, 110], "timeParts": "Estimate: read 21 min, labs 19 to 38 min, task 16 to 32 min, questions 5 min, videos 12 min", "crumb": "Section 8 · Evals  /  Lesson 54"};
