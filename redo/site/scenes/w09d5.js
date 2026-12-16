@@ -1,196 +1,187 @@
-/* w09d5 · Durable agents with Temporal: the lesson stage. Iso first, with one flat step:
-   - Iso (steps 1 to 4 and 6), on the floor grid (x = 14i, y = 7j, i + j even). Four objects form a diamond:
-     the agent loop or workflow (top), the payment tool (right, U), the Temporal server (left, -V) and its event
-     history (bottom, the server's U). The model hangs off the agent on -U and the user on V, 4 cells each, as a
-     mirror pair. billpay.db stands off the tool on V, and its mirror, the 24-hour timer, off the server on -U.
-     In step 3 a clock stands there instead, with a die beside it.
-   - Sequence (step 5): the wait, the Query and the Update with its validator: 7 messages, more than iso can
-     show clearly.
-   Each step is a run of beats (content/w09d5.tour.json): scene(step, beat) draws the moment a beat is spoken. */
+/* w09d5 · Durable agents with Temporal: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
+   Four objects form a diamond: the agent loop or the worker (top), the payment tool (right, U), the Temporal server (left, -V)
+   and its event history (bottom, the U of the server). The model hangs off the worker on -U and Ana on V, 8 cells each, as a
+   mirror pair. billpay.db stands off the tool on V, and its mirror, the timer of the wait, off the server on -U. Raj, who
+   deploys, stands down and left of the server, clear of each link.
+   Notes stand in a column top left (x -300) and its mirror top right (x 300).
+   The story, in seven lines:
+   1. The place: the support server of Acme BillPay, where the bill-pay agent pays bills for customers.
+   2. The people: Ana, a customer, and Raj, the engineer on call.
+   3. The stake: Ana asks to pay her power bill, $84.20, and the loop waits for her yes. Raj deploys, and the loop in one
+      process is gone with its messages.
+   4. The search: Raj moves the loop onto Temporal and reads the history of one run: 42 events, 3 of them model replies.
+   5. The first fix: Raj adds a new first activity under a waiting run, and the new worker stops with a nondeterminism
+      error. He puts the old code back. Then the model server stops: one retry layer waits 2 to 30 seconds, a 404 fails
+      at once. The yes comes as an Update, and the validator refuses an old id.
+   6. The turn: Raj kills worker A at the stop. The run shows Running with no worker, worker B replays it after 10 seconds,
+      asks the model 0 times, and one payment runs (no double payment in 28 tries).
+   7. The return: Raj deploys again while the next payment waits, and nothing is lost. With no durable run a crash repeats
+      12 model calls in the agent; a call in flight still runs again, so the key stays. Then the learner's own agent:
+      which call runs twice after a crash?
+   Each step is a run of beats (content/w09d5.tour.json). New steps play silent until they are voiced. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var O = {
     bot: G.person(0, -14), llm: G.model(-112, -70), tool: G.tool(112, 42), db: { x: 224, y: -14, a: 34, t: 30 },
     user: G.person(112, -70), srv: { x: -112, y: 42, a: 40, t: 30 }, hist: G.ledger(0, 98), timer: G.hourglass(-224, -14),
-    clock: G.stopwatch(-224, -14), dice: G.dice(-280, 56)
+    raj: G.person(-224, 98)
   };
-  // a mirror about the agent: model and user, server and tools, timer and database. Notes: three on the left, two on the right
   var ROW = [[-300, -200], [-300, -166], [-300, -132], [300, -200], [300, -166]].map(function (p) { return { x: p[0], y: p[1] }; });
   var ASK = { x: 40, y: -172 };
   var STEPS = [
-    { t: 'A restart forgets the run', short: 'Activities', sec: 0 },
-    { t: 'Activities act, history remembers', short: 'Where code goes', sec: 1 },
-    { t: 'Where each line goes', short: 'Retries', sec: 1 },
-    { t: 'One retry layer', short: 'The Update', sec: 2 },
-    { t: 'The yes arrives as an Update', short: 'Kill the worker', sec: 3 },
-    { t: 'Kill the worker', short: '', sec: 4 }
+    { t: 'A deploy ends the loop while the payment waits', short: 'Activities', sec: 0 },
+    { t: 'Activities act, and the history keeps each reply', short: 'Retries', sec: 1 },
+    { t: 'The model server stops, and Temporal waits longer each try', short: 'The Update', sec: 2 },
+    { t: 'The validator refuses an old id, and the yes gets an answer', short: 'Kill the worker', sec: 3 },
+    { t: 'A killed worker loses nothing, and no model call runs again', short: 'Each design', sec: 4 },
+    { t: 'The next deploy keeps the run, and the key guards each write', short: '', sec: 5 }
   ];
   var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
+  var HI = [[['user'], ['bot'], ['raj'], ['srv']], [['bot'], ['hist'], ['bot'], ['hist']], [['llm'], ['llm'], ['llm'], ['user']],
+    [['user'], ['bot'], ['user'], ['timer']], [['bot'], ['srv'], ['bot'], ['db']], [['raj'], ['hist'], ['db'], ['bot']]];
+  var HOT = [[['bu', 'lb', 'bt'], ['bu'], [], ['bs', 'sh']], [['lb', 'bt'], ['bs', 'sh'], ['bs'], ['bs', 'sh']], [['lb'], ['lb'], ['lb', 'bs'], ['lb', 'bu']],
+    [['bu'], ['bu'], ['bu', 'bs', 'sh'], ['st']], [['bu'], ['sh', 'st'], ['bs', 'sh'], ['bu', 'bt', 'td']], [['bs', 'sh'], ['sh'], ['bt', 'td'], []]];
+  var ROWS = [[0, 0, 0, 1], [2, 4, 4, 4], [4, 4, 4, 4], [4, 4, 5, 5], [5, 5, 5, 6], [6, 6, 6, 6]];   // entries that the history shows
 
   var note = function (b, k, where, text, tone) { return '<g class="' + (b === k ? 'ido-enter' : '') + '">' + P({ x: where.x, y: where.y, text: text, tone: tone }) + '</g>'; };
 
-  // ---- Iso steps (0 to 3, 5) ----
-  function iso(s, b) {
+  function scene(s, b) {
+    if (b == null || b >= NB[s]) b = NB[s] - 1;
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    var temporal = s > 0 || b === 3;                       // the server and its history exist from step 0, beat 3
-    var down = (s === 0 && b === 1) || (s === 5 && b < 2);  // the agent process is gone
-    var show = { srv: temporal, hist: temporal, timer: (s === 3 && b === 3) || s === 5, clock: s === 2 && b === 3, dice: s === 2 && b === 3 };
-    var botName = s === 0 ? ['Agent loop', 'Agent loop: gone', 'Agent loop: fresh start', 'Worker'][b]
-      : s === 1 ? (b === 3 ? 'New worker: replay' : 'Workflow on a worker')
-      : s === 5 ? ['Worker: stopped', 'Worker: stopped', 'Worker: restarted', 'Workflow on a worker'][b] : s === 2 ? 'Workflow: decides' : 'Workflow on a worker';
-    var NAMES = { bot: botName, llm: 'Model', tool: 'billpay tools', db: 'billpay.db', user: 'User (u-100)',
-      srv: 'Temporal server', hist: 'Event history', timer: s === 3 ? 'All tries: 10 minutes' : '24-hour timer',
-      clock: 'datetime.now(): no', dice: 'uuid.uuid4(): no' };
-    var HI = [[['user'], [], ['db'], ['srv']], [['llm'], ['hist'], ['tool'], ['hist']], [['bot', 'hist'], ['llm', 'tool'], ['bot'], ['srv']],
-      [['llm'], ['llm'], ['bot'], ['timer']], null, [['srv'], ['timer'], ['bot'], ['db']]][s][b];
-    var HOT = [[['bt', 'bu'], [], ['lb', 'bt', 'td'], ['bs', 'sh']], [['lb'], ['lb', 'bs', 'sh'], ['bt', 'bs', 'sh'], ['sh', 'bs']], [['sh', 'bs'], ['lb', 'bt'], [], ['bs']],
-      [['lb'], ['lb'], ['lb', 'bs'], ['lb', 'bs']], null, [['bs'], ['bs', 'sh'], ['sh', 'bs'], ['bu', 'bt', 'td']]][s][b];
+    var temporal = s > 0 || b === 3;                                   // the server and its history from step 0, beat 3
+    var down = (s === 0 && b === 2) || (s === 4 && b < 2);              // the process or the worker is gone
+    var closed = s === 2 && (b === 1 || b === 2);                       // the model server is not reachable
+    var show = { srv: temporal, hist: temporal, timer: s >= 3 };
+    var botName = s === 0 ? ['Agent loop', 'Agent loop: waits', 'Agent loop: gone', 'Worker'][b]
+      : s === 1 ? ['Workflow on worker A', 'Workflow on worker A', 'Worker: new code', 'Worker: old code'][b]
+      : s === 4 ? ['Worker A: killed', 'No worker', 'Worker B: replay', 'Worker B'][b]
+      : s === 5 ? (b === 3 ? 'Your agent' : 'Worker C') : 'Workflow on a worker';
+    var NAMES = { bot: botName, llm: closed ? 'Model: port closed' : 'Model', tool: 'billpay tools', db: 'billpay.db', user: 'Ana',
+      srv: 'Temporal server', hist: 'Event history', timer: s === 3 && b === 3 ? 'Wait: 30 s' : 'Wait for a yes', raj: 'Raj' };
     var hi = {}, hot = {};
-    HI.forEach(function (k) { hi[k] = true; }); HOT.forEach(function (k) { hot[k] = true; });
+    HI[s][b].forEach(function (k) { hi[k] = true; }); HOT[s][b].forEach(function (k) { hot[k] = true; });
     var v = function (id) { return down && (id === 'lb' || id === 'bu' || id === 'bt' || id === 'bs') ? 'cut' : hot[id] ? 'solid' : 'dashed'; };
     var L = {
-      lb: D.Connect(O.llm, O.bot, { id: 'lb', heads: 'both', variant: (s === 1 && b === 3) || (s === 5 && b === 2) ? 'off' : v('lb') }),
+      lb: D.Connect(O.llm, O.bot, { id: 'lb', heads: 'both', variant: (s === 4 && b === 2) ? 'off' : v('lb') }),
       bu: D.Connect(O.bot, O.user, { id: 'bu', heads: 'both', variant: v('bu') }),
-      bt: D.Connect(O.bot, O.tool, { id: 'bt', heads: 'both', variant: s === 1 && b === 3 ? 'off' : v('bt') }),
+      bt: D.Connect(O.bot, O.tool, { id: 'bt', heads: 'both', variant: s === 4 && b === 2 ? 'off' : v('bt') }),
       td: D.Connect(O.tool, O.db, { id: 'td', variant: v('td') })
     };
     if (show.srv) {
       L.bs = D.Connect(O.bot, O.srv, { id: 'bs', heads: 'both', variant: v('bs') });
       L.sh = D.Connect(O.srv, O.hist, { id: 'sh', heads: 'both', variant: v('sh') });
     }
-    if (show.timer) L.st = D.Connect(O.srv, O.timer, { id: 'st', heads: 'none', variant: hi.timer ? 'solid' : 'dashed' });
+    if (show.timer) L.st = D.Connect(O.srv, O.timer, { id: 'st', heads: 'none', variant: v('st') });
     var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
-    var rows = s === 0 ? 0 : s === 1 ? [0, 1, 2, 2][b] : s === 3 ? 2 : 5;
+    var rows = ROWS[s][b];
     var ents =
-      D.Model({ x: O.llm.x, y: O.llm.y, mat: s === 0 && b === 2 ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) +
+      D.Model({ x: O.llm.x, y: O.llm.y, mat: closed ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm && !closed, dim: closed }) +
       D.Person({ x: O.user.x, y: O.user.y, role: 'customer', face: 'left', highlight: hi.user }) +
       (show.srv ? D.Server({ x: O.srv.x, y: O.srv.y + 17, units: 2, mat: 'purple', highlight: hi.srv }) : '') +
-      (show.dice ? D.Dice({ x: O.dice.x, y: O.dice.y, value: 4, enter: true }) : '') +
-      (show.clock ? D.Stopwatch({ x: O.clock.x, y: O.clock.y, value: .6, enter: true }) : '') +
-      (show.timer ? D.Hourglass({ x: O.timer.x, y: O.timer.y, fill: s === 3 ? .3 : [.15, .2, .35, .45][b], highlight: hi.timer, enter: (s === 3 && now(3)) || (s === 5 && now(0)) }) : '') +
+      (show.timer ? D.Hourglass({ x: O.timer.x, y: O.timer.y, fill: s === 3 ? [.15, .2, .3, .9][b] : s === 4 ? [.25, .35, .45, .5][b] : .2, highlight: hi.timer, enter: s === 3 && now(0) }) : '') +
+      D.Person({ x: O.raj.x, y: O.raj.y, role: 'engineer', face: 'right', highlight: hi.raj }) +
       D.Person({ x: O.bot.x, y: O.bot.y, role: 'bot', face: 'right', highlight: hi.bot, dim: down }) +
       (show.hist ? D.Ledger({ x: O.hist.x, y: O.hist.y, rows: rows, highlight: hi.hist, enter: s === 0 && now(3) }) : '') +
       D.Tool({ x: O.tool.x, y: O.tool.y, highlight: hi.tool }) +
       D.Cylinder({ x: O.db.x, y: O.db.y, rx: 34, h: 30, icon: 'database', highlight: hi.db });
     var over = Object.keys(NAMES).map(function (k) {
       if (show[k] === false) return '';
-      var o = O[k], tone = k === 'bot' && down ? 'danger' : k === 'clock' || k === 'dice' ? 'danger' : hi[k] ? 'mint' : 'plain';
-      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: tone });
+      var o = O[k], bad = (k === 'bot' && (down || (s === 1 && b === 2))) || (k === 'llm' && closed);
+      return P({ x: o.x, y: G.under(o), text: NAMES[k], tone: bad ? 'danger' : hi[k] ? 'mint' : 'plain' });
     }).join('');
     var pk = '', anims = [];
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, o || {})]); };
-    var say = function (where, text, from, tail, k) { return S({ x: where.x, y: where.y, text: text, from: from, tail: tail, max: 240, enter: now(k) }); };
+    var say = function (text, from, tail, k) { return S({ x: ASK.x, y: ASK.y, text: text, from: from, tail: tail, max: 240, enter: now(k) }); };
     if (s === 0) {
-      over += note(b, 0, ROW[0], 'Your loop: all state in memory', 'sand');
-      if (now(0)) over += say(ASK, 'Pay $84.20 to City Power?', 'bot', 'bl', 0);
-      if (at(1)) over += note(b, 1, ROW[1], 'A deploy restarts the process', 'danger');
-      if (at(1)) over += note(b, 1, ROW[2], 'Gone: messages, the wait', 'danger');
-      if (at(2)) over += note(b, 2, ROW[3], 'Run again: a second payment', 'danger');
-      if (at(3)) over += note(b, 3, ROW[4], 'History: outlives the worker', 'mint');
-      if (now(0)) { go('bt', 'f', 'mine', { duration: 1000 }); go('bt', 'f2', 'back', { back: true, delay: 1000, duration: 1000 }); go('bu', 'q', 'req', { delay: 2100 }); }
-      if (now(2)) { go('lb', 'g', 'req', { duration: 900 }); go('bt', 'g2', 'mine', { delay: 1000, duration: 900 }); go('td', 'w1', 'write', { delay: 1900, duration: 800 }); go('td', 'w2', 'write', { delay: 3000, duration: 800 }); }
-      if (now(3)) { go('bs', 'h', 'msg', { duration: 1000 }); go('sh', 'h2', 'msg', { delay: 1000, duration: 900 }); }
+      over += note(b, 0, ROW[0], 'the loop: one Python process', 'sand');
+      if (now(0)) over += say('Pay my power bill in full on its due date.', 'person', 'br', 0);
+      if (at(1)) over += note(b, 1, ROW[1], 'BILL-1001 · $84.20 · waits for a yes', 'sand');
+      if (now(1)) over += say('Pay $84.20 to City Power?', 'bot', 'bl', 1);
+      if (at(2)) over += note(b, 2, ROW[2], 'Raj deploys · the process stops', 'danger');
+      if (at(2)) over += note(b, 2, ROW[3], 'gone: the loop and its messages', 'danger');
+      if (at(3)) over += note(b, 3, ROW[4], 'a history for each run, on the server', 'mint');
+      if (now(0)) { go('bu', 'q', 'req', { back: true }); go('lb', 'm', 'req', { back: true, delay: 1100 }); go('bt', 'f', 'mine', { delay: 2200 }); go('bt', 'f2', 'back', { back: true, delay: 3300 }); }
+      if (now(1)) go('bu', 'p', 'msg');
+      if (now(3)) { go('bs', 'h', 'msg'); go('sh', 'h2', 'msg', { delay: 1100 }); }
     }
     if (s === 1) {
-      over += note(b, 0, ROW[0], 'call_llm: an activity', 'violet');
-      if (at(1)) over += note(b, 1, ROW[1], 'Model reply: entry 1', 'violet');
-      if (at(2)) over += note(b, 2, ROW[2], 'run_tool: an activity', 'violet');
-      if (at(2)) over += note(b, 2, ROW[3], 'Tool result: entry 2', 'violet');
-      if (at(3)) over += note(b, 3, ROW[4], 'Replay: no new model call', 'mint');
-      if (now(0)) { go('lb', 'q', 'req', { back: true }); }
-      if (now(1)) { go('lb', 'a', 'back', { duration: 1000 }); go('bs', 'e', 'msg', { delay: 1000, duration: 1000 }); go('sh', 'e2', 'msg', { delay: 2000, duration: 900 }); }
-      if (now(2)) { go('bt', 't', 'mine', { duration: 1000 }); go('bt', 't2', 'back', { back: true, delay: 1000, duration: 1000 }); go('bs', 'e', 'msg', { delay: 2000, duration: 1000 }); go('sh', 'e2', 'msg', { delay: 3000, duration: 900 }); }
-      if (now(3)) { go('sh', 'r', 'back', { back: true, duration: 1000 }); go('bs', 'r2', 'back', { back: true, delay: 1000, duration: 1000 }); }
+      over += note(b, 0, ROW[0], 'decides: the workflow', 'violet');
+      over += note(b, 0, ROW[1], 'acts: call_llm and run_tool', 'violet');
+      if (at(1)) over += note(b, 1, ROW[2], '42 events · 3 model replies', 'mint');
+      if (at(2)) over += note(b, 2, ROW[3], 'new first step: nondeterminism error', 'danger');
+      if (at(3)) over += note(b, 3, ROW[4], 'old code back · same request id', 'mint');
+      if (now(0)) { go('lb', 'q', 'req', { back: true }); go('lb', 'a', 'back', { delay: 1100 }); go('bt', 't', 'mine', { delay: 2200 }); }
+      if (now(1)) { go('bs', 'e', 'msg'); go('sh', 'e2', 'msg', { delay: 1100 }); }
+      if (now(2)) go('bs', 'x', 'poison');
+      if (now(3)) { go('sh', 'r', 'back', { back: true }); go('bs', 'r2', 'back', { back: true, delay: 1100 }); }
     }
     if (s === 2) {
-      over += note(b, 0, ROW[0], 'Replay runs the code again', 'violet');
-      over += note(b, 0, ROW[1], 'Same history, same decisions', 'mint');
-      if (at(1)) over += note(b, 1, ROW[2], 'Touches the world: an activity', 'violet');
-      if (at(2)) over += note(b, 2, ROW[3], 'Loop, cap, wait: the workflow', 'violet');
-      if (at(3)) over += note(b, 3, ROW[4], 'Time and ids: ask Temporal', 'mint');
-      if (now(0)) { go('sh', 'r', 'back', { back: true, duration: 1000 }); go('bs', 'r2', 'back', { back: true, delay: 1000, duration: 1000 }); }
-      if (now(1)) { go('lb', 'q', 'req', { back: true }); go('bt', 't', 'mine', { delay: 1200 }); }
-      if (now(3)) { go('bs', 'a', 'req', { duration: 1000 }); go('bs', 'a2', 'back', { back: true, delay: 1100, duration: 1000 }); }
+      over += note(b, 0, ROW[0], 'client: max_retries=0', 'violet');
+      over += note(b, 0, ROW[1], 'retries: Temporal only', 'mint');
+      if (at(1)) over += note(b, 1, ROW[2], 'waits: 2, 4, 8, 16, 30 s', 'sand');
+      if (at(2)) over += note(b, 2, ROW[3], 'wrong model: 404, no retry', 'danger');
+      if (at(3)) over += note(b, 3, ROW[4], 'the next try reaches the model', 'mint');
+      if (now(1)) for (var i = 0; i < 4; i++) go('lb', 'r' + i, 'poison', { back: true, delay: i * 900, duration: 800 });
+      if (now(2)) { go('lb', 'p', 'poison', { back: true }); go('bs', 'p2', 'poison', { delay: 1100 }); }
+      if (now(3)) { go('lb', 'q', 'req', { back: true }); go('lb', 'a', 'back', { delay: 1100 }); go('bu', 'y', 'msg', { delay: 2200 }); }
     }
     if (s === 3) {
-      over += note(b, 0, ROW[0], 'SDK: 3 tries', 'sand');
-      over += note(b, 0, ROW[1], 'Temporal: 10 tries', 'sand');
-      if (b === 1 || b === 2) over += note(b, 1, ROW[2], '3 × 10 = 30 calls', 'danger');
-      if (b === 3) over += note(b, 3, ROW[2], '429, 5xx: Temporal backs off', 'mint');
-      if (at(2)) over += note(b, 2, ROW[3], 'Client: max_retries=0', 'mint');
-      if (at(2)) over += note(b, 2, ROW[4], '400 to 422: non_retryable', 'violet');
-      if (now(0)) { go('lb', 'a', 'req', { back: true, duration: 800 }); go('lb', 'b', 'req', { back: true, delay: 900, duration: 800 }); go('lb', 'c', 'req', { back: true, delay: 1800, duration: 800 }); }
-      if (now(1)) for (var i = 0; i < 6; i++) go('lb', 'r' + i, 'req', { back: true, delay: i * 450, duration: 800 });
-      if (now(2)) { go('lb', 'p', 'poison', { duration: 900 }); go('bs', 'p2', 'poison', { delay: 900, duration: 900 }); }
-      if (now(3)) { go('lb', 'a', 'req', { back: true, duration: 800 }); go('lb', 'b', 'req', { back: true, delay: 1600, duration: 800 }); go('lb', 'c', 'back', { delay: 3600, duration: 900 }); }
+      over += note(b, 0, ROW[0], 'Query: BILL-1001 · $84.20 · an id', 'violet');
+      if (at(1)) over += note(b, 1, ROW[1], 'old id: refused, no event', 'danger');
+      if (at(2)) over += note(b, 2, ROW[2], 'right id: approved', 'mint');
+      if (at(3)) over += note(b, 3, ROW[3], 'no answer in 30 s: no payment', 'sand');
+      if (now(1)) over += say('decide: an old request id', 'person', 'br', 1);
+      if (now(2)) over += say('decide: the right id, yes', 'person', 'br', 2);
+      if (now(0)) { go('bu', 'q', 'req', { back: true }); go('bu', 'a', 'back', { delay: 1100 }); }
+      if (now(1)) go('bu', 'o', 'poison', { back: true });
+      if (now(2)) { go('bu', 'y', 'mine', { back: true }); go('bu', 'y2', 'back', { delay: 1100 }); go('bs', 'e', 'msg', { delay: 2200 }); go('sh', 'e2', 'msg', { delay: 3300 }); }
+    }
+    if (s === 4) {
+      over += note(b, 0, ROW[0], 'kill -9 at the stop', 'danger');
+      if (at(1)) over += note(b, 1, ROW[1], 'no worker · status: Running', 'mint');
+      if (at(1)) over += note(b, 1, ROW[2], 'the server keeps history and timer', 'mint');
+      if (at(2)) over += note(b, 2, ROW[3], 'Update waits 10 s, then replay', 'violet');
+      if (at(3)) over += note(b, 3, ROW[4], '0 model calls · 1 payment · 0 double', 'mint');
+      if (now(2)) { over += say('Yes, pay it.', 'person', 'br', 2); go('sh', 'r', 'back', { back: true }); go('bs', 'r2', 'back', { back: true, delay: 1100 }); }
+      if (now(3)) { go('bt', 't', 'mine'); go('td', 'w', 'write', { delay: 1100 }); go('bt', 't2', 'back', { back: true, delay: 2000 }); }
     }
     if (s === 5) {
-      over += note(b, 0, ROW[0], 'Ctrl+C during the wait', 'danger');
-      over += note(b, 0, ROW[1], 'The UI still shows Running', 'mint');
-      if (at(1)) over += note(b, 1, ROW[2], 'The server holds the timer', 'mint');
-      if (at(2)) over += note(b, 2, ROW[3], 'No new call_llm', 'mint');
-      if (at(3)) over += note(b, 3, ROW[4], 'One new SCHEDULED row', 'mint');
-      if (now(3)) over += say({ x: 48, y: -132 }, 'Approve.', 'person', 'br', 3);
-      if (now(2)) { go('sh', 'r', 'back', { back: true, duration: 1000 }); go('bs', 'r2', 'back', { back: true, delay: 1000, duration: 1000 }); }
-      if (now(3)) { go('bu', 'y', 'back', { back: true, duration: 1000 }); go('bt', 't', 'mine', { delay: 1100, duration: 900 }); go('td', 'w', 'write', { delay: 2000, duration: 800 }); }
+      over += note(b, 0, ROW[0], 'deploy again · the run waits on the server', 'mint');
+      if (at(1)) over += note(b, 1, ROW[1], 'no durable run: 12 calls again', 'sand');
+      if (at(1)) over += note(b, 1, ROW[2], 'Temporal: 0 finished calls again', 'mint');
+      if (at(2)) over += note(b, 2, ROW[3], 'in flight: runs again · the key holds', 'violet');
+      if (at(3)) over += note(b, 3, ROW[4], 'your agent: which call runs twice?', 'sand');
+      if (now(0)) { go('bs', 'h', 'msg'); go('sh', 'h2', 'msg', { delay: 1100 }); }
+      if (now(2)) { go('bt', 't', 'mine'); go('td', 'w', 'write', { delay: 1000 }); go('td', 'w2', 'write', { delay: 2200 }); }
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
-      label: 'An agent loop on an isometric floor, with the model, the user and the billpay tools. From step 1, beat 4, a Temporal server and its event history stand beside it; per step, a timer joins them.' };
+      label: 'The bill-pay agent on an isometric floor: the worker at the top, the model and Ana as a mirror pair, the billpay tools and billpay.db on the right. From step 1, beat 4, a Temporal server and its event history stand on the left and below, with the timer of the wait. Raj, the engineer on call, stands beside the server.' };
   }
-
-  // ---- Sequence (step 4): the wait, the Query and the Update ----
-  function seqUpdate(b) {
-    var o = { idp: 'up', x: -70, y: -220, w: 540, row: 34,
-      actors: [{ id: 'user', name: 'User (u-100)', mat: 'green' }, { id: 'wf', name: 'Workflow', mat: 'blue' }, { id: 'hist', name: 'Event history', mat: 'purple' }],
-      msgs: [
-        { from: 'wf', to: 'hist', text: 'pending + 24 h timer', tone: 'sand' },
-        { from: 'user', to: 'wf', text: 'Query: pending_payment' },
-        { from: 'wf', to: 'user', text: 'BILL-1001, $84.20', reply: true },
-        { from: 'user', to: 'wf', text: 'decide: wrong request id' },
-        { from: 'wf', to: 'user', text: 'rejected: nothing written', reply: true, tone: 'danger' },
-        { from: 'user', to: 'wf', text: 'decide: approve, right id' },
-        { from: 'wf', to: 'user', text: 'approved', reply: true }
-      ],
-      phases: [{ at: 0, label: 'Wait' }, { at: 1, label: 'Query' }, { at: 3, label: 'Update' }],
-      upto: [0, 2, 4, 6][b], hot: [0, 2, 4, 6][b], hiActors: [['wf'], ['user'], ['wf'], ['user']][b] };
-    var R = [-200, -166, -132, -98, -64].map(function (y) { return { x: 330, y: y }; }), over = '';
-    over += note(b, 0, R[0], 'No compute while it waits', 'mint');
-    if (b >= 1) over += note(b, 1, R[1], 'A Query only reads', 'violet');
-    if (b >= 2) over += note(b, 2, R[2], 'The validator runs first', 'violet');
-    if (b >= 3) over += note(b, 3, R[3], 'An Update returns a value', 'mint');
-    if (b >= 3) over += note(b, 3, R[4], 'A Signal returns nothing', 'sand');
-    var pk = '', anims = [];
-    var go = function (k, id, kind, delay) { pk += K({ id: id, kind: kind }); anims.push(['up' + k, id, { duration: 1000, delay: delay || 0 }]); };
-    if (b === 0) go(0, 'p', 'msg');
-    if (b === 1) { go(1, 'p', 'req'); go(2, 'p2', 'back', 1100); }
-    if (b === 2) { go(3, 'p', 'req'); go(4, 'p2', 'poison', 1100); }
-    if (b === 3) { go(5, 'p', 'mine'); go(6, 'p2', 'back', 1100); }
-    return { grid: false, links: '', ents: D.Sequence(o), packets: pk, over: over, anims: anims,
-      label: 'A sequence diagram: the workflow stores the pending payment with a 24-hour timer; the user reads it with a Query; an Update with a wrong id is rejected before history records it; the right Update returns approved.' };
-  }
-
-  function scene(s, b) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
-    return s === 4 ? seqUpdate(b) : iso(s, b);
-  }
-  // Readouts: questions a newcomer would ask, answered in plain words.
+  // Readouts: questions a newcomer asks, answered in a few words.
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var where = s === 0 && b < 3 ? ['Only in memory', b === 0 ? 'warn' : 'bad'] : s === 5 && b < 2 ? ['On the server, with no worker', 'good'] : ['In the Temporal history', 'good'];
-    var who = s === 0 ? ['The loop itself', 'warn'] : ['Only activities', 'good'];
-    var third = [
-      ['What does a restart cost?', ['Nothing yet', 'The whole run', 'A second payment', 'Nothing: replay resumes'][b], ['warn', 'bad', 'bad', 'good'][b]],
-      ['Does replay call the model?', b < 3 ? 'Not yet: first run' : 'No: the reply is in history', b < 3 ? 'warn' : 'good'],
-      ['Where does the time come from?', b < 3 ? 'Not decided yet' : 'From Temporal: workflow.now()', b < 3 ? 'warn' : 'good'],
-      ['Calls in one bad minute?', ['SDK and Temporal both retry', '3 × 10 = 30 calls', 'One layer: Temporal', 'One layer, 10-minute cap'][b], ['warn', 'bad', 'good', 'good'][b]],
-      ['Can a wrong id get through?', b < 2 ? 'Not tried yet' : 'No: the validator rejects it', b < 2 ? 'warn' : 'good'],
-      ['What survives the crash?', ['The run, on the server', 'History and the timer', 'The pending payment', 'One payment, not two'][b], 'good']
+    var where = s === 0 && b < 3 ? ['In one process', b < 2 ? 'warn' : 'bad'] : s === 4 && b < 2 ? ['On the server, no worker', 'good'] : ['In the Temporal history', 'good'];
+    var again = [
+      b < 3 ? ['Not tested yet', 'warn'] : ['Nothing finished', 'good'],
+      b < 2 ? ['Nothing finished', 'good'] : b === 2 ? ['New code: an error', 'bad'] : ['Nothing finished', 'good'],
+      b === 2 ? ['A 404: never', 'good'] : ['The failed try', 'warn'],
+      ['Nothing finished', 'good'],
+      b < 3 ? ['Not yet', 'warn'] : ['0 model calls', 'good'],
+      b === 2 ? ['A call in flight', 'warn'] : ['Nothing finished', 'good']
     ][s];
-    return [['Where does the run live?', where[0], where[1]], ['Who touches the outside world?', who[0], who[1]], third];
+    var risk = [
+      ['Loss of the run', b < 2 ? 'warn' : 'bad'],
+      ['A code change under a run', b === 2 ? 'bad' : 'warn'],
+      ['Two retry layers', b === 0 ? 'warn' : 'good'],
+      ['An old or wrong yes', b === 1 ? 'bad' : 'good'],
+      ['A wrong choice of the model', 'warn'],
+      ['A write that runs twice', 'warn']
+    ][s];
+    return [['Where does the run live?', where[0], where[1]], ['What runs again after a crash?', again[0], again[1]], ['What can go wrong?', risk[0], risk[1]]];
   }
   window.LESSON_STAGE = {
     id: 'w09d5', title: 'Durable agents with Temporal', level: 'Intermediate',
-    legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['tool call', '#b79ce6'], ['history entry', '#efb041', 1], ['payment', '#5d5466', 1], ['failed or blocked', '#e5534b', 1]],
+    legend: [['request', '#f3b47f'], ['result', '#9fd28f'], ['tool call', '#b79ce6'], ['history entry', '#efb041', 1], ['payment', '#5d5466', 1], ['failed or refused', '#e5534b', 1]],
     viewBox: [-440, -232, 880, 412],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };

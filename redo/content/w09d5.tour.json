@@ -1,91 +1,68 @@
 {
  "lesson": "w09d5",
- "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w09d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption. These steps play silent until they are voiced.",
  "steps": [
   {
    "beats": [
     {
-     "text": "Picture the bill-pay agent in the middle of a run. The model found the bill, and the agent waits for a yes from the user.",
-     "say": "Picture the bill-pay agent in the middle of a run. The model found the bill, and the agent waits for a yes from the user."
+     "text": "Ana asks the bill-pay agent: pay my power bill in full on its due date. The model finds BILL-1001, $84.20.",
+     "say": "Ana asks the bill-pay agent: pay my power bill in full on its due date. The model finds her City Power bill, eighty-four dollars and twenty cents."
     },
     {
-     "text": "Then a deploy restarts the process. The loop, the messages and the pending payment are gone."
+     "text": "The model asks for the payment tool. So the loop stops, and it waits for Ana to say yes."
     },
     {
-     "text": "A fresh start is worse than it sounds. The model can choose another path, and a write can happen twice."
+     "text": "Raj, the engineer on call, deploys a fix. The process stops, and the loop and its messages are gone."
     },
     {
-     "text": "Temporal keeps an event history for each run on its server. A worker runs your code, and the history outlives the worker."
+     "text": "On Temporal, the server keeps a history of each run. A worker can die, and the run stays. But what goes in the history?"
     }
    ],
    "rule": [
-    "insight",
-    "Key idea",
-    "Durable execution saves progress step by step, so a run continues after a crash."
+    "warn",
+    "Problem",
+    "A loop in one process dies with the process."
    ]
   },
   {
    "beats": [
     {
-     "text": "The workflow needs a next step. The worker runs call_llm as an activity, and the model answers.",
-     "say": "The workflow needs a next step. The worker runs the model call as an activity, and the model answers."
+     "text": "Raj splits the code. The workflow decides, and call_llm and run_tool are activities.",
+     "say": "Raj splits the code. The workflow decides, and call L L M and run tool are activities."
     },
     {
-     "text": "The reply goes back to the workflow, and the Temporal server writes it into the history."
+     "text": "Each result goes into the history. One run of the request has 42 events, and 3 of them hold model replies.",
+     "say": "Each result goes into the history. One run of the request has forty-two events, and three of them hold model replies."
     },
     {
-     "text": "The model asks for billpay_find_bills. run_tool runs it, and that result goes into the history too.",
-     "say": "The model asks for the find-bills tool. The run-tool activity runs it, and that result goes into the history too."
+     "text": "Raj adds a new first activity while a run waits. The new worker stops with a nondeterminism error."
     },
     {
-     "text": "After a crash, a new worker runs the workflow code again from the top. Each activity finds its result in history, so the model gets no new call."
+     "text": "He puts the old code back, and the run continues with the same request id. But what if the model server stops?"
     }
    ],
    "rule": [
-    "next",
-    "Rule",
+    "insight",
+    "Key idea",
     "Workflow code decides. Everything that touches the outside world goes in an activity."
    ]
   },
   {
    "beats": [
     {
-     "text": "Replay runs the workflow code again, against the history. So that code must make the same decisions every time."
+     "text": "Raj turns off the retries of the model client: max_retries is 0. Only Temporal retries now.",
+     "say": "Raj turns off the retries of the model client: max retries is zero. Only Temporal retries now."
     },
     {
-     "text": "Ask one question about each line. Does it touch the outside world? The model call and each tool call do, so they become activities."
+     "text": "He points the worker at a closed port. Temporal waits 2, 4, 8, 16 and then 30 seconds between tries.",
+     "say": "He points the worker at a closed port. Temporal waits two, four, eight, sixteen and then thirty seconds between tries."
     },
     {
-     "text": "The loop, the step cap and the approval wait only decide. They stay in the workflow."
+     "text": "A wrong model name gets a 404. That fails at once, because a retry cannot fix it.",
+     "say": "A wrong model name gets a four oh four. That fails at once, because a retry cannot fix it."
     },
     {
-     "text": "The clock and random ids change on replay. So the workflow asks Temporal, with workflow.now() and workflow.uuid4().",
-     "say": "The clock and random I Ds change on replay. So the workflow asks Temporal for the time and for new I Ds."
-    }
-   ],
-   "rule": [
-    "warn",
-    "The trap",
-    "A model call in workflow code works on the first run, and it breaks on replay."
-   ]
-  },
-  {
-   "beats": [
-    {
-     "text": "Picture one bad minute at the model provider. The Anthropic SDK retries on its own, and Temporal retries the activity too.",
-     "say": "Picture one bad minute at the model provider. The Anthropic S D K retries on its own, and Temporal retries the activity too."
-    },
-    {
-     "text": "The two layers multiply. Three SDK tries times ten Temporal tries is 30 calls for one bad minute.",
-     "say": "The two layers multiply. Three S D K tries times ten Temporal tries is thirty calls for one bad minute."
-    },
-    {
-     "text": "So the client gets max_retries=0. A 400 or a 401 becomes a non-retryable error, because a retry cannot fix a bad request.",
-     "say": "So the client gets zero retries of its own. A four hundred or a four oh one becomes an error that never retries, because a retry cannot fix a bad request."
-    },
-    {
-     "text": "A 429 or a 5xx error goes up to Temporal. It waits longer after each try, and schedule_to_close caps all tries at 10 minutes.",
-     "say": "A four twenty-nine or a server error goes up to Temporal. It waits longer after each try, and one timeout caps all the tries at ten minutes."
+     "text": "Raj starts a normal worker. The next try reaches the model, and the run asks Ana for her yes. How does her yes get in?"
     }
    ],
    "rule": [
@@ -97,20 +74,18 @@
   {
    "beats": [
     {
-     "text": "The run must wait, maybe for a day. ask_human stores the pending payment, and it waits up to 24 hours with no compute.",
-     "say": "The run must wait, maybe for a day. The ask-human step stores the pending payment, and it waits up to twenty-four hours with no compute."
+     "text": "The app reads the wait with a Query: BILL-1001, $84.20 and one request id.",
+     "say": "The app reads the wait with a Query: her City Power bill, eighty-four dollars and twenty cents, and one request id."
     },
     {
-     "text": "The app reads what waits with a Query, pending_payment. A Query is a read-only question to a running workflow.",
-     "say": "The app reads what waits with a Query. A Query is a read-only question to a running workflow."
+     "text": "An old tab sends the Update decide with an old id. The validator refuses it, and the history gets no event."
     },
     {
-     "text": "The yes goes as an Update, decide. Its validator runs first, so a wrong request id gets no, and history records nothing.",
-     "say": "The yes goes as an Update called decide. Its validator runs first, so a wrong request I D gets no, and history records nothing."
+     "text": "Ana sends decide with the right id. The workflow answers: approved."
     },
     {
-     "text": "With the right id, the handler approves and clears the pending payment. The Update returns approved, and a Signal returns nothing.",
-     "say": "With the right I D, the handler approves and clears the pending payment. The Update returns approved, and a Signal returns nothing."
+     "text": "With no answer in 30 seconds, a run ends with no payment. Silence means no. Now Raj kills the worker on purpose.",
+     "say": "With no answer in thirty seconds, a run ends with no payment. Silence means no. Now Raj kills the worker on purpose."
     }
    ],
    "rule": [
@@ -122,24 +97,47 @@
   {
    "beats": [
     {
-     "text": "Now the test that matters. Stop the worker while the run waits for the yes. The run still shows Running."
+     "text": "Ana asks again, and the run waits for her yes. Raj kills worker A with kill -9.",
+     "say": "Ana asks again, and the run waits for her yes. Raj kills worker A with kill minus nine."
     },
     {
-     "text": "The server holds the history and the 24-hour timer. Your process holds neither.",
-     "say": "The server holds the history and the twenty-four-hour timer. Your process holds neither."
+     "text": "With no worker, the run still shows Running. The server holds the history and the timer."
     },
     {
-     "text": "Start the worker again. Replay rebuilds the pending payment, and the earlier model replies come from history."
+     "text": "Raj starts worker B, and Ana says yes. The Update waits 10 seconds, and then worker B replays the run.",
+     "say": "Raj starts worker B, and Ana says yes. The Update waits ten seconds, and then worker B replays the run."
     },
     {
-     "text": "Then the user approves. One run_tool follows, and the idempotency key stops a double payment.",
-     "say": "Then the user approves. One tool call follows, and the idempotency key stops a double payment."
+     "text": "Replay asks the model 0 times, and one payment runs. In 28 tries, no payment ran twice.",
+     "say": "Replay asks the model zero times, and one payment runs. In twenty-eight tries, no payment ran twice."
     }
    ],
    "rule": [
     "warn",
     "Watch out",
-    "History stores inputs and results. Never pass an API key through them."
+    "A call in flight runs again after its timeout."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Raj deploys again while the next payment of Ana waits. The run waits on the server, and nothing is lost."
+    },
+    {
+     "text": "Without a durable run, a crash on 8 emails repeats 12 model calls in the agent. On Temporal, no finished call runs again.",
+     "say": "Without a durable run, a crash on eight emails repeats twelve model calls in the agent. On Temporal, no finished call runs again."
+    },
+    {
+     "text": "A call in flight runs again after its timeout. So the payment tool keeps its key, and a second write finds the first payment."
+    },
+    {
+     "text": "Now look at your own agent. Which call runs twice after a crash?"
+    }
+   ],
+   "rule": [
+    "next",
+    "Key idea",
+    "Temporal for the run, the key for each write."
    ]
   }
  ]
