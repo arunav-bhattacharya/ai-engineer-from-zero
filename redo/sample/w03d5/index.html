@@ -510,6 +510,15 @@ h1 { margin: 0; font-size: calc(30.9px * var(--text-scale)); line-height: 1.12; 
 .prose ul, .prose ol { margin: 0 0 var(--s4); padding-left: 1.3em; }
 .prose li { margin: 6px 0; }
 .prose li::marker { color: var(--muted); }
+/* A table in the text: tone, no lines. A wide table scrolls in its own box, never the page. */
+.prose .tbl { margin: 0 0 var(--s4); overflow-x: auto; border-radius: 10px; background: var(--stage); }
+.prose .tbl:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.prose table { width: 100%; border-collapse: collapse; font-size: .92em; line-height: 1.45; text-wrap: wrap; }
+.prose th, .prose td { padding: 8px 14px; text-align: left; vertical-align: top; }
+.prose th { font-weight: 600; color: var(--ink); vertical-align: bottom; }
+.prose tbody tr:nth-child(odd) { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.prose .num { text-align: right; font-variant-numeric: tabular-nums; }
+.prose td.num { white-space: nowrap; }
 .prose strong { font-weight: 600; color: var(--ink); }
 .prose a, .ido-callout a, .term a { color: var(--accent-text); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent-text) 40%, transparent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .prose a:hover, .ido-callout a:hover { text-decoration-color: currentColor; }
