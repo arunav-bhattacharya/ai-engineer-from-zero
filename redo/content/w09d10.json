@@ -225,6 +225,12 @@
      "run": "uv run python mas/stall_drill.py"
     },
     "expect": "The table above. With a 5-second limit, the slow payment answers in time, so no policy pays twice, and the worst wait grows. The fourth try does not run in the last policy, because it allows one retry only: more retries buy success with time."
+   },
+   "fig": {
+    "id": "twice",
+    "title": "The time limit stops the wait, not the work, so the retry pays twice",
+    "lead": "The slow payment of the drill, with a limit and no key.",
+    "caption": "The first try pays, but its answer comes after 4 seconds. An idempotency key stops payment 2."
    }
   }
  ],
