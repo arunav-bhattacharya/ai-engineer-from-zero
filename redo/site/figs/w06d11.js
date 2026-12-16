@@ -3,7 +3,7 @@
 (function () {
   var O = window.Origin, K = window.OriginKinds;
 
-  /* path · flow. Claim: the upload ends before the slow work starts. Reason: one file moves through four stages. The accent is the queue, which separates the user from the model. */
+  /* path · flow. Claim: the upload ends before the slow work starts. Reason: one file moves forward through four stages, and nobody answers it (question 5). The accent is the queue, which separates the user from the model. */
   function path(phone) {
     return K.flow(phone, [
       { t: 'Upload', s: 'save and answer', m: 'peach' }, { t: 'Queue', s: 'keep the job', m: 'accent' },
@@ -11,7 +11,7 @@
     ], [], 'One file moves through four stages. The upload saves the file and answers the user. The queue keeps the job. A worker cuts the file into chunks and embeds them. The chunks go into pgvector.');
   }
 
-  /* claim · compare. Claim: SKIP LOCKED sends the second worker to the next job. Reason: the same two workers and the same queue, in two versions. The accent is the job that the second worker gets. */
+  /* claim · compare. Claim: SKIP LOCKED sends the second worker to the next job. Reason: the same two workers and the same queue, without and with the lock (question 3). The text has the two counts. The accent is the job that the second worker gets. */
   function claim(phone) {
     function panel(cap, second) {
       return { cap: cap, h: 176, draw: function (cx, top, w, kids) {
@@ -26,7 +26,7 @@
       'Two workers ask for a job at the same moment, in two versions. When a worker reads and then marks, the two workers get job 1, and job 1 runs two times. With FOR UPDATE SKIP LOCKED, worker 1 gets job 1 and worker 2 gets job 2, so each job runs one time.');
   }
 
-  /* twice · compare. Claim: a second run puts the same chunk into the results two times. Reason: the same three places, after two kinds of write. The accent is the repeated chunk. */
+  /* twice · compare. Claim: a second run puts the same chunk into the results two times. Reason: the same three places, after two kinds of write (question 3). The accent is the repeated chunk. */
   function twice(phone) {
     function panel(cap, rows, foot, tone) {
       return { cap: cap, h: 176, draw: function (cx, top, w, kids) {
@@ -40,7 +40,7 @@
     ], 'The top three results after a job ran two times. With a plain insert, the fee chunk has the first and the second place, and the waiver has the third. With a fixed ID and an upsert, the three places hold the fee, the waiver and the credit reporting.');
   }
 
-  /* dead · flow. Claim: after three tries, the job leaves the queue. Reason: one job changes its state. The accent is the dead-letter queue. */
+  /* dead · flow. Claim: after three tries, the job leaves the queue. Reason: one job changes its state, try after try (question 5). The accent is the dead-letter queue. */
   function dead(phone) {
     return K.flow(phone, [
       { t: 'Try 1', s: 'it fails', m: 'peach' }, { t: 'Try 2', s: 'it fails', m: 'peach' }, { t: 'Try 3', s: 'it fails', m: 'peach' },
@@ -48,13 +48,13 @@
     ], phone ? ['wait 2 seconds', 'wait 4 seconds', ''] : [], 'One job changes its state. Try 1 fails, and the job waits 2 seconds. Try 2 fails, and it waits 4 seconds. Try 3 fails, and the job goes to the dead letters, where a person looks at it. After the repair, a redrive puts the job back.', 'redrive after the repair');
   }
 
-  /* copies · chart. Claim: one word changes the rule, and MinHash still says near copy. Reason: four numbers on one scale with a limit. The accent is the pair with the opposite rules. */
+  /* copies · chart. Claim: one word changes the rule, and MinHash still says near copy. Reason: the reader compares four numbers with one limit (question 1). The accent is the pair with the opposite rules. */
   function copies(phone) {
     return K.rows(phone, 'MINHASH NUMBERS THAT AGREE', [['the same page, "Thank you."', '0.94', 0.94], ['the same page, a longer thanks', '0.94', 0.94], ['$30 and $25', '0.80', 0.80, false, 'peach'], ['"can" and "cannot"', '0.78', 0.78, true]],
       'Four bars with the share of the MinHash numbers that agree. The same page with Thank you: 0.94. The same page with a longer thanks: 0.94. A page with 30 dollars and one with 25 dollars: 0.80. A rule with can and one with cannot: 0.78. All four are above the limit of 0.70.');
   }
 
-  /* bad · compare. Claim: a queue takes out one bad job, and a partition waits behind it. Reason: the same five records in two services. The accent is the bad record. */
+  /* bad · compare. Claim: a queue takes out one bad job, and a partition waits behind it. Reason: the same five records in two services (question 3). The accent is the bad record. */
   function bad(phone) {
     function panel(cap, states, under, foot, tone) {
       return { cap: cap, h: 138, draw: function (cx, top, w, kids) {
