@@ -2,7 +2,16 @@
    Your loop sits where two axis lines cross, with two mirror pairs of spokes. The customer is 10 cells up the -U line,
    with the router (a signpost) halfway, at 5 cells, and the model is 10 cells along V; the search tools are 8 cells
    along -V and the bill-pay tools 8 cells along U, with their table further down that line (14 cells). In step 1 the
-   pipeline has no router and no bill-pay tools. Bubbles stand in a column top left (x 28 - 272) and notes in its
+   pipeline has no router and no bill-pay tools.
+   The story, in seven lines:
+   1. The place: the Acme BillPay help chat, and your RAG bot answers it.
+   2. The people: Mia, a customer, and you, who build the bot.
+   3. The stake: Mia asks if PAY-0043 will be tried again; the pipeline cites the rule and never reads her payment.
+   4. The search: give the model the choice: a router, its own queries, a WEAK note.
+   5. The first fix: the agent reads PAY-0043, sees FAILED and stops before the rule; gate 2 lets the reply out.
+   6. The turn: measure both on 21 evals: the pipeline passes 18 with 1 call, the agent 13 to 16 with about 4.
+   7. The return: back to Mia: doc questions go to the pipeline, the loop keeps account steps; your router decides.
+   Bubbles stand in a column top left (x 28 - 272) and notes in its
    mirror top right (x 28 + 272); a step that ends with no bubble puts one note top left.
    Each step is a run of beats (content/w08d8.tour.json). */
 (function () {
@@ -14,21 +23,20 @@
   var LN0 = { x: LX, y: -150 };   // a step that ends with no bubble puts one note where the bubbles stand
   var R = function (i) { return { x: RX, y: -150 + i * 28 }; };   // the right column of notes, the mirror of the bubbles
   var STEPS = [
-    { t: 'A pipeline searches once, on a fixed path', short: 'Router', sec: 0 },
-    { t: 'A router picks the path first', short: 'Queries', sec: 1 },
-    { t: 'The model writes the queries', short: 'Weak search', sec: 2 },
-    { t: 'A weak search gets one retry', short: 'The check', sec: 2 },
-    { t: 'A check runs before the reply leaves', short: 'Measure', sec: 3 },
-    { t: 'Measure both bots on the same cases', short: '', sec: 4 }
+    { t: 'The pipeline cites the rule, and never sees the payment', short: 'Router', sec: 0 },
+    { t: 'A router gives each message a path and its tools', short: 'Queries', sec: 1 },
+    { t: 'The model writes the queries, and a WEAK note is rare', short: 'The stop', sec: 2 },
+    { t: 'The agent reads the payment and stops before the rule', short: 'Measure', sec: 3 },
+    { t: 'The pipeline wins on the doc questions', short: '', sec: 4 }
   ];
-  var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
+  var NB = [4, 4, 4, 4, 4];  // beats per step, as in the tour script
   // the route that the router picks, per step and beat ('' = no router yet, or no pick)
-  var ROUTE = [['', '', '', ''], ['direct', 'docs', 'account', 'docs'], ['docs', 'docs', 'docs', 'docs'],
-    ['docs', 'docs', 'docs', 'docs'], ['account', 'account', 'account', 'account'], ['', '', '', '']];
-  var HI = [[['user'], ['docs'], ['llm'], ['app']], [['post'], ['post', 'docs'], ['post', 'tool'], ['post']], [['user'], ['llm'], ['docs'], ['docs']],
-    [['docs'], ['llm'], ['docs'], ['app']], [['tool'], ['docs'], ['llm'], ['app']], [['user'], ['app'], ['llm'], ['post']]];
-  var HOT = [[['ua'], ['ad'], ['am'], ['ua']], [['up', 'pa'], ['pa', 'ad'], ['pa', 'at'], ['up', 'pa']], [['up', 'pa'], ['am'], ['ad'], ['ad']],
-    [['ad'], ['am', 'ad'], ['ad'], ['pa', 'up']], [['at', 'tl'], ['ad'], ['am'], ['pa', 'up']], [['up', 'pa'], ['am'], ['am', 'ad', 'at'], []]];
+  var ROUTE = [['', '', '', ''], ['', 'docs', 'account', 'docs'], ['docs', 'docs', 'docs', 'docs'],
+    ['account', 'account', 'account', 'account'], ['', '', '', 'account']];
+  var HI = [[['user'], ['docs'], ['docs'], ['user']], [['post'], ['post', 'docs'], ['post', 'tool'], ['post']], [['llm'], ['docs'], ['docs'], ['user']],
+    [['tool'], ['llm'], ['user'], ['app']], [['user'], ['docs'], ['llm'], ['user']]];
+  var HOT = [[['ua'], ['ad'], ['am'], ['ua']], [['up', 'pa'], ['pa', 'ad'], ['pa', 'at'], ['up', 'pa']], [['am'], ['ad'], ['ad'], ['up', 'pa']],
+    [['at', 'tl'], ['am'], ['pa', 'up'], ['pa']], [['up', 'pa'], ['ad'], ['am', 'at'], ['up', 'pa']]];
 
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
@@ -36,7 +44,7 @@
     var v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var route = ROUTE[s][b], pipe = s === 0;
-    var noDocs = s === 1 && b === 0, noTool = pipe || (s === 1 && b !== 2) || s === 2 || s === 3;   // tools the path does not get
+    var noDocs = false, noTool = pipe || (s === 1 && b !== 2) || s === 2;   // tools the path does not get
     var L = pipe ? { ua: D.Connect(O.user, O.app, { id: 'ua', heads: 'both', variant: v('ua') }) } :
       { up: D.Connect(O.user, O.post, { id: 'up', heads: 'end', variant: v('up') }), pa: D.Connect(O.post, O.app, { id: 'pa', heads: 'both', variant: v('pa') }) };
     L.am = D.Connect(O.app, O.llm, { id: 'am', heads: 'both', variant: v('am') });
@@ -51,10 +59,10 @@
       (pipe ? '' : D.Signpost({ x: O.post.x, y: O.post.y, highlight: hi.post, arms: [arm('V', 'direct'), arm('-V', 'docs'), arm('U', 'account')] })) +
       D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
       D.Model({ x: O.llm.x, y: O.llm.y, highlight: hi.llm, glow: hi.llm }) +
-      D.Person({ x: O.user.x, y: O.user.y, role: s === 5 ? 'bot' : 'customer', face: 'right', highlight: hi.user });
+      D.Person({ x: O.user.x, y: O.user.y, role: s === 4 && b < 3 ? 'bot' : 'customer', face: 'right', highlight: hi.user });
     var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
-    var over = P({ x: O.app.x, y: G.under(O.app), text: pipe ? 'RAG pipeline' : s === 5 ? 'Both bots' : 'Your agent loop', tone: tone('app') }) +
-      P({ x: O.user.x - 64, y: O.user.y + 20, text: s === 5 ? 'compare.py' : 'Customer', tone: tone('user') }) +
+    var over = P({ x: O.app.x, y: G.under(O.app), text: pipe ? 'RAG pipeline' : s === 4 ? 'Both bots' : 'Your agent loop', tone: tone('app') }) +
+      P({ x: O.user.x - 64, y: O.user.y + 20, text: s === 4 && b < 3 ? 'compare.py' : 'Mia', tone: tone('user') }) +
       P({ x: O.llm.x, y: G.under(O.llm), text: 'The model', tone: tone('llm') }) +
       P({ x: O.docs.x, y: G.under(O.docs), text: '2 search tools: the docs', tone: tone('docs') }) +
       P({ x: O.tool.x - 24, y: G.under(O.tool), text: '3 bill-pay tools', tone: tone('tool') }) +
@@ -67,67 +75,53 @@
     var ASK = 'PAY-0043 failed. Will you try it again?';
     if (s === 0) {
       if (now(0)) over += say(USER_SAY, ASK, 'ask', 0);
-      if (at(1)) over += note(R(0), 'the same steps, for every question', 'sand', 1) + note(R(1), 'search once, with the whole question', 'sand', 1);
-      if (at(2)) over += note(R(2), 'found: the rule about retries', 'mint', 2);
-      if (at(3)) { over += note(R(3), 'PAY-0043: never looked up', 'danger', 3); over += say(BOT_SAY, 'We do not retry a returned payment. [failed-payments.md#3]', 'good', 3); }
-      if (now(0)) { go('ua', 'q', 'req'); }
+      if (at(1)) over += note(R(0), 'fixed steps · search once', 'sand', 1);
+      if (at(2)) { over += note(R(1), 'found: failed-payments.md#3', 'mint', 2); over += say(BOT_SAY, 'No, we do not retry a returned payment. [failed-payments.md#3]', 'good', 2); }
+      if (at(3)) over += note(R(2), 'PAY-0043: never looked up', 'danger', 3);
+      if (now(0)) go('ua', 'q', 'req');
       if (now(1)) { go('ad', 's', 'msg'); go('ad', 's2', 'back', { back: true, delay: 1000 }); }
-      if (now(2)) { go('am', 'c', 'msg'); go('am', 'c2', 'back', { back: true, delay: 1000 }); }
-      if (now(3)) go('ua', 'r', 'back', { back: true });
+      if (now(2)) { go('am', 'c', 'msg'); go('am', 'c2', 'back', { back: true, delay: 1000 }); go('ua', 'r', 'back', { back: true, delay: 2000 }); }
     }
     if (s === 1) {
-      if (now(0)) over += say(USER_SAY, 'Thanks, that fixed it!', 'ask', 0);
-      if (now(1)) over += say(USER_SAY, 'What is the fee for a returned payment?', 'ask', 1);
+      over += note(R(0), 'router: direct · docs · account', 'violet', 0);
+      if (now(1)) over += say(USER_SAY, 'How much is the late fee?', 'ask', 1);
       if (now(2)) over += say(USER_SAY, ASK, 'ask', 2);
-      over += note(R(0), 'direct: no search at all', route === 'direct' ? 'violet' : 'plain', 0);
       if (at(1)) over += note(R(1), 'docs: only the 2 search tools', route === 'docs' ? 'violet' : 'plain', 1);
       if (at(2)) over += note(R(2), 'account: + the 3 bill-pay tools', route === 'account' ? 'violet' : 'plain', 2);
-      if (at(3)) over += note(LN0, 'unsure? the router picks docs', 'sand', 3);
-      if (now(0)) { go('up', 'q', 'req'); go('pa', 'q2', 'req', { delay: 1000 }); go('am', 'c', 'msg', { delay: 2000 }); }
+      if (at(3)) over += note(LN0, 'unsure? docs · 6 of 6 labels right', 'sand', 3);
+      if (now(0)) { go('up', 'q', 'req'); go('pa', 'q2', 'req', { delay: 1000 }); }
       if (now(1)) { go('up', 'q', 'req'); go('pa', 'q2', 'req', { delay: 1000 }); go('ad', 's', 'msg', { delay: 2000 }); }
       if (now(2)) { go('up', 'q', 'req'); go('pa', 'q2', 'req', { delay: 1000 }); go('at', 't', 'msg', { delay: 2000 }); }
     }
     if (s === 2) {
-      if (now(0)) over += say(USER_SAY, 'What does R01 mean, and what fee do I pay?', 'ask', 0);
-      if (at(1)) over += note(R(0), 'model: 2 queries, one for each part', 'violet', 1) + note(R(1), '"R01 return code" · "returned payment fee"', 'violet', 1);
-      if (at(2)) over += note(R(2), 'hybrid search × 2 → fused with RRF', 'mint', 2);
-      if (at(3)) over += note(LN0, 'return-codes.md · failed-payments.md#1', 'mint', 3);
-      if (now(0)) { go('up', 'q', 'req'); go('pa', 'q2', 'req', { delay: 1000 }); }
-      if (now(1)) go('am', 'c', 'msg', { back: true });
-      if (now(2)) { go('ad', 's', 'msg'); go('ad', 's2', 'msg', { delay: 400 }); }
-      if (now(3)) go('ad', 'r', 'back', { back: true });
+      over += note(R(0), 'model: 1 to 3 queries, one per part', 'violet', 0);
+      if (at(1)) over += note(R(1), 'best score under 0.5: WEAK, no chunks', 'sand', 1);
+      if (at(2)) over += note(R(2), 'world cup 0.44: WEAK · weather 0.56: chunks', 'danger', 2);
+      if (at(3)) over += note(LN0, 'for Mia, the search depends on her payment', 'sand', 3);
+      if (now(0)) { go('am', 'c', 'msg', { back: true }); go('ad', 's', 'msg', { delay: 1000 }); }
+      if (now(1)) go('ad', 'w', 'poison', { back: true });
+      if (now(2)) { go('ad', 's2', 'msg'); go('ad', 'w2', 'poison', { back: true, delay: 1000 }); }
     }
     if (s === 3) {
-      if (now(0)) over += say(USER_SAY, 'Can I pay with a crypto wallet?', 'ask', 0);
-      over += note(R(0), 'best score under 0.5: WEAK, no chunks', 'sand', 0);
-      if (at(1)) over += note(R(1), 'one retry: "payment methods"', 'violet', 1);
-      if (at(2)) over += note(R(2), 'WEAK again: stop searching', 'danger', 2);
-      if (at(3)) { over += note(R(3), 'the exact refusal sentence', 'mint', 3); over += say(BOT_SAY, 'I don’t know based on the Acme BillPay docs.', 'good', 3); }
-      if (now(0)) { go('ad', 's', 'msg'); go('ad', 'w', 'poison', { back: true, delay: 1000 }); }
-      if (now(1)) { go('am', 'c', 'msg', { back: true }); go('ad', 's2', 'msg', { delay: 1000 }); }
-      if (now(2)) go('ad', 'w2', 'poison', { back: true });
-      if (now(3)) { go('pa', 'r', 'back', { back: true }); go('up', 'r2', 'back', { back: true, delay: 1000 }); }
+      if (now(0)) over += say(USER_SAY, ASK, 'ask', 0);
+      over += note(R(0), 'get_payment_status → FAILED', 'mint', 0);
+      if (at(1)) over += note(R(1), 'model stops: no doc search', 'danger', 1);
+      if (now(2) || now(3)) over += say(BOT_SAY, 'The documentation does not contain information about retrying failed payments.', 'bad', 2);
+      if (at(2)) over += note(R(2), 'the rule: failed-payments.md#3', 'mint', 2);
+      if (at(3)) over += note(R(3), 'gate 2: an account lookup, so it passes', 'sand', 3);
+      if (now(0)) { go('up', 'q', 'req'); go('at', 't', 'msg', { delay: 1000 }); go('tl', 't2', 'mine', { delay: 2000 }); go('tl', 't3', 'back', { back: true, delay: 3000 }); }
+      if (now(1)) go('am', 'c', 'msg');
+      if (now(2)) { go('pa', 'r', 'back', { back: true }); go('up', 'r2', 'back', { back: true, delay: 1000 }); }
     }
     if (s === 4) {
-      if (now(0)) over += say(USER_SAY, ASK, 'ask', 0);
-      over += note(R(0), '① get_payment_status → FAILED', 'mint', 0);
-      if (at(1)) over += note(R(1), '② search: rules for a returned payment', 'violet', 1);
-      if (at(2)) over += note(R(2), '③ checker: is the evidence enough? YES', 'violet', 2);
-      if (at(3)) { over += note(R(3), '④ gate 2: every cited id was seen', 'mint', 3) + note(R(4), 'caps: 6 calls · 4 searches · 30k tokens', 'sand', 3);
-        over += say(BOT_SAY, 'We do not retry a returned payment. [failed-payments.md#3]', 'good', 3); }
-      if (now(0)) { go('at', 't', 'msg'); go('tl', 't2', 'mine', { delay: 1000 }); go('tl', 't3', 'back', { back: true, delay: 2000 }); }
-      if (now(1)) { go('ad', 's', 'msg'); go('ad', 's2', 'back', { back: true, delay: 1000 }); }
-      if (now(2)) { go('am', 'c', 'msg'); go('am', 'c2', 'back', { back: true, delay: 1000 }); }
-      if (now(3)) { go('pa', 'r', 'back', { back: true }); go('up', 'r2', 'back', { back: true, delay: 1000 }); }
-    }
-    if (s === 5) {
-      over += note(R(0), 'the same cases → both bots', 'sand', 0);
-      if (at(1)) over += note(R(1), 'pipeline: 1 model call, fast', 'mint', 1);
-      if (at(2)) over += note(R(2), 'agent: 4 or 5 calls · wins on many parts', 'violet', 2);
-      if (at(3)) over += note(LN0, 'each kind → the bot that wins', 'ink', 3);
+      over += note(R(0), 'the same 21 evals → both bots', 'sand', 0);
+      if (at(1)) over += note(R(1), 'pipeline, 9b: 18 of 21 · 1 call', 'mint', 1);
+      if (at(2)) over += note(R(2), 'agent, 9b: 13 to 16 · about 4 calls', 'violet', 2);
+      if (at(3)) over += note(LN0, 'docs → the pipeline · account → the loop', 'ink', 3);
       if (now(0)) { go('up', 'q', 'req'); go('pa', 'q2', 'req', { delay: 1000 }); }
-      if (now(1)) go('am', 'c', 'msg');
+      if (now(1)) { go('ad', 's', 'msg'); go('am', 'c', 'msg', { delay: 1000 }); }
       if (now(2)) { go('am', 'c', 'msg'); go('ad', 's', 'msg', { delay: 600 }); go('at', 't', 'msg', { delay: 1200 }); go('am', 'c2', 'msg', { delay: 1800 }); }
+      if (now(3)) { go('up', 'q', 'req'); go('pa', 'q2', 'req', { delay: 1000 }); go('at', 't', 'msg', { delay: 2000 }); }
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
       label: 'An agentic RAG bot on an isometric floor. The customer talks through a router to your agent loop. The loop talks to the model, to two search tools over the docs, and to three bill-pay tools over billpay.db. In the first step the RAG pipeline has no router and searches once.' };
@@ -136,12 +130,11 @@
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var C = [
-      [['Your code, fixed', 'warn'], ['The docs, once', 'warn'], ['Never asked', 'warn']],
-      [['The router', 'good'], b === 0 ? ['Nothing: direct', 'good'] : b === 2 ? ['Docs + bill-pay tools', 'good'] : ['The docs only', 'good'], ['Not yet', 'warn']],
-      [['The model', 'good'], b < 2 ? ['The docs', 'good'] : ['2 queries, fused', 'good'], b < 3 ? ['Not yet', 'warn'] : ['2 docs found', 'good']],
-      [['The model', 'good'], ['Weak: no chunks', 'warn'], b < 3 ? ['No: weak', 'warn'] : ['No: it refuses', 'good']],
-      [['The model', 'good'], b < 1 ? ['The payment first', 'good'] : ['The payment, then the docs', 'good'], b < 2 ? ['Not yet', 'warn'] : ['Yes, and gate 2', 'good']],
-      [['Your numbers', 'good'], ['The same cases', 'good'], b < 3 ? ['Count the passes', 'warn'] : ['Route to the winner', 'good']]
+      [['Your code, fixed', 'warn'], ['The docs, once', 'warn'], b < 2 ? ['Not yet', 'warn'] : ['Yes, but no account', 'warn']],
+      [['The router', 'good'], b === 0 ? ['Not picked yet', 'warn'] : b === 2 ? ['Docs + bill-pay tools', 'good'] : ['The docs only', 'good'], ['Not yet', 'warn']],
+      [['The model', 'good'], ['The docs', 'good'], b < 1 ? ['Not yet', 'warn'] : ['WEAK only far off', 'warn']],
+      [['The model', 'good'], b < 1 ? ['The payment', 'good'] : ['The payment only', 'warn'], b < 3 ? ['No doc search', 'warn'] : ['Gate 2 lets it out', 'warn']],
+      [['Your numbers', 'good'], ['The same 21 evals', 'good'], b < 1 ? ['Count the passes', 'warn'] : ['Pipeline: 18 of 21', 'good']]
     ][s];
     return [['Who picks the path?', C[0][0], C[0][1]], ['What can it search?', C[1][0], C[1][1]], ['Is the evidence enough?', C[2][0], C[2][1]]];
   }

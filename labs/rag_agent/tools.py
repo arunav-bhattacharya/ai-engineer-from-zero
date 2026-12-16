@@ -87,6 +87,7 @@ def run(name, args, user_id):
 
 if __name__ == "__main__":
     print(run("docs_search_policies", {"queries": ["returned payment fee", "retry a returned payment"]}, "u-100")[0][:240])
-    print(run("docs_search_policies", {"queries": ["crypto wallet"]}, "u-100")[0])
+    print(run("docs_search_policies", {"queries": ["who won the world cup"]}, "u-100")[0])   # off-topic: WEAK
+    print(run("docs_search_policies", {"queries": ["crypto wallet"]}, "u-100")[0][:160])   # 0.56 on our test Mac: not WEAK
     print(run("docs_search_faq", {"query": "change my due date"}, "u-100")[0])
     print(run("billpay_get_payment_status", {"payment_id": "PAY-0043"}, "u-100")[0])
