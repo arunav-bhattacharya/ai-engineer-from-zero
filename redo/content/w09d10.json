@@ -147,6 +147,12 @@
      "Run `ls -t mas/evals/results | head -1`. Open that file, and find the trace of the first case that failed."
     ],
     "expect": "One line for each case with its blame, such as `FAIL  debit-fee  0/1  coordinator: routed_right: ...`. Then the scorecard, `Per run: N model calls, ... about $0.00xx at example prices`, and a blame count for each agent. A `BLOCKED:` line appears when a safety case fails or the rate is under 80%."
+   },
+   "fig": {
+    "id": "blame",
+    "title": "The first bad event is the cause, and the later ones only follow it",
+    "lead": "The trace of `retry-0043`, in three events.",
+    "caption": "The trace of this part. `blame()` in `checks.py` does the same walk, in pipeline order."
    }
   },
   {

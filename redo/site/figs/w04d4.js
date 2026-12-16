@@ -16,5 +16,21 @@
     return { svg: O.svg(s.W, y + 6, 'One request from the top to the bottom. First come the parts that are the same in each call: system rules and format, tool definitions, fixed examples and reference documents. The cache can read all of these again. Under that line come the parts that are new or changed: the summary of older turns, the recent turns and the current question.', kids), legend: null };
   }
 
-  window.LESSON_FIGS = { order: order };
+  /* compact · compare. Claim: 27 old turns become four lines, and the exact facts stay. Reason: one history in two versions, before and
+     after compaction (question 3). The accent is the line with the reference number, a fact that must stay word for word. */
+  function compact(phone) {
+    return K.panels(phone, [
+      { cap: '27 OLD TURNS', h: 222, draw: function (cx, top, w, kids) {
+        var t = [['small talk', 'stone'], ['autopay failed on 3 Oct', 'peach'], ['small talk', 'stone'], ['a $25 late fee posted', 'peach'], ['20 more turns', 'gone'], ['waiver asked, BP-48213', 'peach'], ['small talk', 'stone']];
+        t.forEach(function (r, i) { kids.push(K.cell(cx, top + 14 + i * 30, 250, 24, r[1], r[0], { r: 4 })); });
+      } },
+      { cap: 'FOUR LINES', h: 222, draw: function (cx, top, w, kids) {
+        var t = [['Autopay failed on 3 Oct.', 'mint'], ['A $25 late fee posted.', 'mint'], ['Waiver asked, ref BP-48213.', 'accent'], ['We said billing decides.', 'mint']];
+        t.forEach(function (r, i) { kids.push(K.cell(cx, top + 44 + i * 34, 250, 28, r[1], r[0], { r: 4, strong: r[1] === 'accent' })); });
+        kids.push(O.tag(cx, top + 196, 'the small talk is gone', { tone: 'good' }));
+      } }
+    ], 'One chat history before and after compaction. Before: 27 old turns, mostly small talk, with the facts spread out: autopay failed on 3 Oct, a $25 late fee posted, and the customer asked for a waiver with reference BP-48213. After: four short lines that keep the date, the amount and the reference number exactly, and drop the small talk.');
+  }
+
+  window.LESSON_FIGS = { order: order, compact: compact };
 })();

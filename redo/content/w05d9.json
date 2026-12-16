@@ -87,6 +87,12 @@
      "Run `uv run python w05/segment_sim.py` with the default 30% delete and 10% update."
     ],
     "expect": "With 5% deleted, no segment passes the 20% threshold. Compaction rebuilds nothing, and 500 dead rows stay. With the defaults, 36% of the stored rows are dead. Compaction rebuilds 10 segments, and it leaves 7 segments of live rows."
+   },
+   "fig": {
+    "id": "tombstones",
+    "title": "After the delete the store holds more rows, and only compaction removes the dead ones",
+    "lead": "The toy collection after each step.",
+    "caption": "The output of `w05/segment_sim.py` with the defaults: a 30% delete and a 10% update. Compaction rebuilds 10 segments."
    }
   },
   {

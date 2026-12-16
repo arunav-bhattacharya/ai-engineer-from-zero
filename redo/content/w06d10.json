@@ -121,6 +121,12 @@
      "Run `uv run python -m rag.cache_probe`, the reference, and compare."
     ],
     "expect": "The starter prints `leaks 8` at 0.9 and `leaks 12` at 0.75, and it exits with 1. The reference prints `leaks 0` at both thresholds, and it exits with 0."
+   },
+   "fig": {
+    "id": "checks",
+    "title": "A cached answer is served only when three checks pass",
+    "lead": "One question at the reference `AnswerCache`.",
+    "caption": "The three checks of this part. A refusal never goes into the cache. A stale entry is removed, and the question goes to search."
    }
   },
   {
@@ -147,6 +153,12 @@
      "src": "# w06/threshold_sweep.py\n\"\"\"Run the cache probe at more thresholds, and print what each one costs.\nRun: uv run python w06/threshold_sweep.py   (offline: toy embeddings, no model)\n\"\"\"\nfrom rag.cache_probe import AnswerCache, run\n\nprint(\"threshold  hits  wrong  needless misses  stale blocked  leaks\")\nfor threshold in (1.0, 0.9, 0.8, 0.75, 0.6, 0.5):\n    counts, leaks = run(AnswerCache, threshold, show=False)\n    hits = counts.get(\"right hit\", 0) + counts.get(\"WRONG HIT\", 0)\n    print(f\"{threshold:9.2f}  {hits:4}  {counts.get('WRONG HIT', 0):5}  {counts.get('needless miss', 0):15}\"\n          f\"  {counts.get('stale, blocked', 0):13}  {len(leaks):5}\")\n",
      "run": "uv run python w06/threshold_sweep.py"
     }
+   },
+   "fig": {
+    "id": "cuts",
+    "title": "A right hit and a wrong hit have the same score, so no cut separates them",
+    "lead": "Two pairs of questions on one similarity line, with the two cuts of the probe.",
+    "caption": "The counts and the score 0.77 come from `rag/cache_probe.py`, which uses a toy embedding. A real model moves every number."
    }
   },
   {

@@ -139,6 +139,12 @@
      "src": "SET enable_seqscan = off;\nEXPLAIN SELECT source FROM toy_chunks ORDER BY embedding <=> '[0.0, 0.1, 1.0]' LIMIT 1;\nEXPLAIN ANALYZE SELECT source FROM toy_chunks ORDER BY embedding <=> '[0.0, 0.1, 1.0]' LIMIT 1;\n",
      "run": "make psql"
     }
+   },
+   "fig": {
+    "id": "layers",
+    "title": "The search goes down from a layer with few vectors to the layer with all of them",
+    "lead": "A sketch of an HNSW search. Solid arrows are steps, dashed arrows drop a layer.",
+    "caption": "A sketch of the walk in this part, not measured data. `hnsw.ef_search` sets how many candidates the walk keeps, 40 by default."
    }
   },
   {

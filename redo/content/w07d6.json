@@ -96,6 +96,12 @@
      "src": "# w07/four_numbers.py\n# The four retrieval numbers for ONE case, worked out in plain steps.\nfrom evals.bot import search\nfrom evals.checks import same_source\n\nQUESTION = \"How far ahead can I schedule a payment, and what is the most I can pay at once?\"\nWANT = [\"scheduled-payments.md > Scheduling ahead\", \"scheduled-payments.md > Limits\"]\nK = 4\n\ngot = [h[\"id\"] for h in search(QUESTION, k=K)]\nright = [any(same_source(w, g) for w in WANT) for g in got]\nfor n, (g, ok) in enumerate(zip(got, right), 1):\n    print(f\"{n}  {g:45} {'right' if ok else ''}\")\nfound = [w for w in WANT if any(same_source(w, g) for g in got)]\nfirst = next((n for n, ok in enumerate(right, 1) if ok), None)\nprint(f\"\\nhit@{K} {int(bool(found))}   recall@{K} {len(found)}/{len(WANT)}   \"\n      f\"precision@{K} {sum(right)}/{K}   reciprocal rank {f'1/{first}' if first else 0}\")\n",
      "run": "uv run python w07/four_numbers.py"
     }
+   },
+   "fig": {
+    "id": "four",
+    "title": "One ranked list gives four different numbers",
+    "lead": "The example of this part: two chunks are needed, and one is in the top 4.",
+    "caption": "The numbers are the worked example of this part. `w07/four_numbers.py` prints them for a real case."
    }
   },
   {

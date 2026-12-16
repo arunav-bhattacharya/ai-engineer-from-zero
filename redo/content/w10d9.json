@@ -181,6 +181,12 @@
      "Compare them: `docker image inspect billpay-bot billpay-bot:amd64 --format '{{.RepoTags}} {{.Os}}/{{.Architecture}}'`."
     ],
     "expect": "`[billpay-bot:latest] linux/arm64` and `[billpay-bot:amd64] linux/amd64`. Only the second one starts on Cloud Run. The amd64 build takes longer, because its steps run under Rosetta."
+   },
+   "fig": {
+    "id": "release",
+    "title": "Users stay on the old revision until the smoke test passes",
+    "lead": "The steps of `deploy.yml`, from build to roll back.",
+    "caption": "The steps of this part, with the two builds in one box and the live check in the last box. A rollback moves traffic at once."
    }
   },
   {

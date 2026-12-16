@@ -166,6 +166,12 @@
      "Put the line back."
     ],
     "expect": "One PASS or FAIL line per gold question, and `Execution accuracy: n/8`. The score depends on your model. After the edit, the ACC-1001 verdict can flip, because the gold query now counts a failed payment too. A wrong gold query is a real cause of FAIL. So read both queries before you blame the model."
+   },
+   "fig": {
+    "id": "repair",
+    "title": "The error goes back to the model, and the loop stops after three tries",
+    "lead": "The repair loop of this part.",
+    "caption": "Each try costs a model call. SQL that runs and is wrong raises no error, so only the gold set catches it."
    }
   },
   {
@@ -193,6 +199,12 @@
      "src": "# w06/table_chunks.py\n\"\"\"Three ways to chunk one row of a fee table. Which shape still says what '$3' means?\nRun: uv run python w06/table_chunks.py\n\"\"\"\nimport numpy as np\n\nfrom llm import embed\n\nHEADER = \"| Payment method | Fee | Posts |\"\nROW = \"| Debit card | $3 | Same day |\"\nSHAPES = {\"row alone\": ROW,\n          \"header + row\": HEADER + \"\\n\" + ROW,\n          \"row as a sentence\": \"Payment method: debit card. Fee: $3 per payment. Posts: same day.\"}\nQUESTION = \"How much does it cost to pay by debit card?\"\n\nq = np.array(embed([f\"search_query: {QUESTION}\"], provider=\"ollama\")[0])\nfor name, text in SHAPES.items():\n    v = np.array(embed([f\"search_document: {text}\"], provider=\"ollama\")[0])\n    print(f\"{v @ q / (np.linalg.norm(v) * np.linalg.norm(q)):.2f}  {name:18} {text!r}\")\n",
      "run": "uv run python w06/table_chunks.py"
     }
+   },
+   "fig": {
+    "id": "table",
+    "title": "Plain extraction cuts the fee off from its row, and markdown keeps the row in one piece",
+    "lead": "One row of a fee table, chunked in two ways.",
+    "caption": "The row is the one in `w06/table_chunks.py`. Where plain text breaks between chunks depends on the chunk size."
    }
   },
   {

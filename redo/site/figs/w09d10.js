@@ -17,5 +17,15 @@
     return { svg: O.svg(s.W, 268, 'The coordinator tells the billing worker to pay bill B-7. The worker writes payment 1. At 2.5 seconds, the time limit stops the wait of the coordinator, but the payment stays. The coordinator sends the task again. The worker writes payment 2, so the user pays twice.', kids), legend: null };
   }
 
-  window.LESSON_FIGS = { twice: twice };
+  /* blame · flow. Claim: the first bad event is the cause, and the later ones only follow it. Reason: one run moves through three events
+     in order (question 5). The accent is the route that drops the bill ID. Source: the trace of retry-0043 in part 4. */
+  function blame(phone) {
+    return K.flow(phone, [
+      { t: 'coordinator', s: 'route: ID gone', m: 'accent', under: 'first bad event' },
+      { t: 'billing', s: 'finds every bill', m: 'stone', under: 'follows' },
+      { t: 'billing', s: 'pays BILL-1001', m: 'stone', under: 'follows' }
+    ], [], 'The trace of retry-0043 in three events. First, the coordinator routes the ticket to billing and drops the bill ID. That is the first bad event. Then billing lists every bill, and after a yes it pays BILL-1001, the next bill due. Both later events only follow the first one.');
+  }
+
+  window.LESSON_FIGS = { blame: blame, twice: twice };
 })();
