@@ -4788,6 +4788,9 @@ window.AFZ_ROUTES = {"short": {"label": "Short course", "the": "the short course
 
   /* ---------------- Stage and guided tour ---------------- */
   var N = L.steps.length, TOUR = MEDIA.tour || null;
+  // a step with no voice clip yet (silent: true) runs on the clock, with its captions; no clip at all hides the voice button
+  function mute(s) { return !!(TOUR && TOUR.steps[s] && TOUR.steps[s].silent); }
+  if (TOUR && !(TOUR.voices || []).length) { var vb = document.getElementById('voice'); if (vb) vb.hidden = true; }
   var NB = function (s) { return (L.beats || [])[s] || 1; };
   // A step's timeline: from the voice clips when there is a tour, else even beats
   function tl(s) {
@@ -4867,6 +4870,7 @@ window.AFZ_ROUTES = {"short": {"label": "Short course", "the": "the short course
     $('voice').title = st.voice ? 'Guided tour voice: on (V)' : 'Guided tour voice: off (V)';
   }
   function playAudio(s, at) {
+    if (mute(s)) { aud.pause(); return; }
     var src = 'tour/' + tourVoice() + '/' + L.id + '-' + s + '.mp3' + vq('');
     if (aud.getAttribute('src') !== src) aud.setAttribute('src', src);
     aud.playbackRate = pace;
@@ -4881,9 +4885,10 @@ window.AFZ_ROUTES = {"short": {"label": "Short course", "the": "the short course
   function frame(ts) {
     raf = 0; if (!st.playing) return;
     var dt = last ? Math.min(1, (ts - last) / 1000) : 0, T = tl(st.s); last = ts;  // capped, so a long stall does not skip beats
-    if (st.voice && !aud.paused && aud.readyState > 1) st.t = aud.currentTime;
-    else if (st.voice && aud.ended) st.t += dt * pace;
-    else if (!st.voice && st.vis) st.t += dt * pace;
+    var vo = st.voice && !mute(st.s);
+    if (vo && !aud.paused && aud.readyState > 1) st.t = aud.currentTime;
+    else if (vo && aud.ended) st.t += dt * pace;
+    else if (!vo && st.vis) st.t += dt * pace;
     var b = 0; T.beats.forEach(function (x, i) { if (st.t >= x.t - 0.08) b = i; });
     if (b !== st.b) draw(st.s, b, true);
     prog(st.t / T.dur);
