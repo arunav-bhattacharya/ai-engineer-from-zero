@@ -77,7 +77,7 @@
   },
   {
    "h": "Training on your Mac",
-   "body": "mlx-lm trains on the Apple GPU through Metal, the GPU interface of Apple. It uses the unified memory that you sized in w11d2. On a 32 GB Mac:\n\n- Models of 1B to 4B parameters are comfortable for LoRA.\n- Models of 7B to 9B work with a 4-bit base, a batch of 1 and fewer layers. [The LoRA guide of mlx-lm](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md) expects a Mistral 7B run with a batch of 1 and 4 layers to be \"reasonably fast\" on 32 GB.\n- Above about 14B, use a cloud GPU. Go deeper shows how.\n\nThe base here is Qwen3.5-2B, under Apache 2.0, stored in 4-bit. It takes about 1.7 GB, so this run is QLoRA: LoRA on a 4-bit base. You downloaded the model in w11d2. One command trains: `uv run mlx_lm.lora -c w11/intent_lora.yaml --train`. The YAML file holds the settings. A flag on the command line wins over the same key in the file.\n\nWatch two numbers during the run. Both are a loss: a score for the distance between the guesses of the model and the right tokens. Lower is better, and training nudges the weights to lower it.\n\n- The train loss falls as the model fits the training rows.\n- The validation loss comes every 25 steps. It shows if the model still improves on wording that it never saw.\n\nSometimes the validation loss rises, and the train loss still falls. Then the model starts to memorize. This problem has a name: overfitting.",
+   "body": "mlx-lm trains on the Apple GPU through Metal, the GPU interface of Apple. It uses the unified memory that you sized in w11d2. On a 32 GB Mac:\n\n- Models of 1B to 4B parameters are comfortable for LoRA.\n- Models of 7B to 9B work with a 4-bit base, a batch of 1 and fewer layers. [The LoRA guide of mlx-lm](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md) expects a Mistral 7B run with a batch of 1 and 4 layers to be \"reasonably fast\" on 32 GB.\n- Above about 14B, use a cloud GPU. Go deeper shows how.\n\nThe base here is Qwen3.5-2B, under Apache 2.0, stored in 4-bit. It takes about 1.7 GB, so this run is QLoRA: LoRA on a 4-bit base. You downloaded the model in w11d2. One command trains: `uv run mlx_lm.lora -c w11/intent_lora.yaml --train`. The YAML file holds the settings. A flag on the command line wins over the same key in the file.\n\nWatch two numbers during the run. Both are a loss: a score for the distance between the guesses of the model and the right tokens. Lower is better, and training nudges the weights to lower it.\n\n- The train loss falls as the model fits the training rows.\n- The validation loss comes every 25 steps. It shows if the model still improves on wording that it never saw.\n\nSometimes the validation loss rises, and the train loss still falls. Then the model starts to memorize. This problem has a name: overfitting.\n\nThe config of this lesson overfits. In one real run, the train loss fell to 0.000 by step 60. The validation loss was lowest at step 25, at 0.101, and then it rose. The adapter memorized the 192 rows.\n\nSo keep the adapter from near step 25. You can do this in two ways:\n\n- Train again into a new folder with `--iters 25`.\n- Add `--save-every 25` to keep a checkpoint at each validation step. This config keeps checkpoints only at steps 50 and 100.\n\nA checkpoint such as `0000025_adapters.safetensors` lands in the adapter folder. To score it, copy it into a new folder as `adapters.safetensors`, together with `adapter_config.json`.\n\nScore each adapter on held-out rows. The validation loss is a signal, and the held-out accuracy decides.",
    "refs": [
     {
      "title": "Fine-tuning with LoRA or QLoRA (mlx-lm LORA.md)",
@@ -94,12 +94,18 @@
     "title": "Run 50 training steps and watch the loss",
     "minutes": 6,
     "steps": [
-     "Run `uv run mlx_lm.lora -c w11/intent_lora.yaml --train --iters 50 --steps-per-report 5 --adapter-path adapters/try50`.",
+     "Run `uv run mlx_lm.lora -c w11/intent_lora.yaml --train --iters 50 --adapter-path adapters/try50`.",
      "During the run, open Activity Monitor and choose Window, GPU History.",
      "Compare the `Trainable parameters` line with your count from w11d4.",
      "Watch the `train_loss` column, and the `val` lines at steps 1, 25 and 50."
     ],
-    "expect": "A settings panel, then `Trainable parameters: 0.894%`, with 16.819M trainable numbers out of about 1,882M. This is the number that you calculated in w11d4. Then a table of `iter`, `train_loss`, `tok/s` and `tokens`. The loss falls fast over the first 20 or 30 steps, and the `val` lines fall with it. The GPU graph stays high during training. The run ends with `save 0000050_adapters.safetensors` and a full progress bar, usually within a few minutes."
+    "expect": "A settings panel, then `Trainable parameters: 0.894%`, with 16.819M trainable numbers out of about 1,882M. This is the number that you calculated in w11d4. Then a table of `iter`, `train_loss`, `tok/s` and `tokens`. The GPU graph stays high during training. The run ends with `save 0000050_adapters.safetensors`.\n\nThe second test Mac (M5 Pro) ran the full 100 steps with the same seed. Its first 50 steps gave `train_loss` 1.817 at step 10, 0.330 at step 20 and 0.003 at step 50. Its `val` lines gave 5.959 at step 1, 0.101 at step 25 and 0.243 at step 50. After step 25, the validation loss rises: the adapter starts to memorize. Your numbers can differ a little. The full 100 steps took about 2 minutes there, and times differ by Mac."
+   },
+   "fig": {
+    "id": "curve",
+    "title": "Training loss falls to zero, and validation loss is lowest at step 25",
+    "lead": "The two losses of one full training run of `w11/intent_lora.yaml`, from step 20 on.",
+    "caption": "One run on the second test Mac, seed 7. Each train loss is the mean of 10 steps. Step 1 (validation 5.959) and step 10 (train 1.817) are above the chart."
    }
   },
   {
@@ -206,10 +212,10 @@
   "title": "A fine-tune that looks perfect",
   "steps": [
    {
-    "say": "A teammate trained an intent adapter with `--iters 600`. The training loss ended near 0.01. The numbers below are made up for this example. The eval of the teammate shows:\n\n- 100% on the training rows\n- 52% on held-out rows\n- 79% for the prompted baseline"
+    "say": "A teammate trained the intent adapter with the config of this lesson: 100 steps. The training loss ended at 0.000. The losses come from a real run on the second test Mac. The scores below are made up for this example:\n\n- 100% on the training rows\n- 52% on held-out rows\n- 79% for the prompted baseline"
    },
    {
-    "say": "First suspect: overfitting. 600 steps at a batch of 4 is 2,400 rows, about 12 passes over 192 rows. The log shows the lowest validation loss near step 100, and then it rises. Train again with `--iters 100`, and compare on held-out rows only."
+    "say": "First suspect: overfitting. 100 steps at a batch of 4 is 400 rows, about two passes over 192 rows. The log shows the lowest validation loss at step 25, 0.101, and then it rises. Train again with `--iters 25`, and compare on held-out rows only."
    },
    {
     "say": "Second suspect: the prompt format. The eval calls `apply_chat_template` without `enable_thinking=False`. mlx-lm turns thinking on for this model. So the prompt ends with an open think tag, and no training row had one before its label.",
@@ -220,7 +226,7 @@
     "say": "Third suspect: the system line. Training used \"Label this bill-pay message.\" The eval used \"Classify the message.\" Copy the exact string into both scripts, or import it from one place."
    },
    {
-    "say": "Run all three numbers again on the held-out rows only: the base, the prompted baseline and the adapter. Decide against the baseline. Keep the 100-step adapter only if it wins by more than noise."
+    "say": "Run all three numbers again on the held-out rows only: the base, the prompted baseline and the adapter. Decide against the baseline. Keep the 25-step adapter only if it wins by more than noise."
    }
   ]
  },
