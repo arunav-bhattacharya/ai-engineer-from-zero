@@ -6,7 +6,7 @@
   /* waits · chart. Claim: three waits one by one take 3 s, and together they take 1 s. Reason: amounts on one time line (question 1).
      The accent is the three calls of gather, which wait at the same time. */
   function waits(phone) {
-    var s = K.size(phone), BW = phone ? 210 : 390, x0 = s.C - BW / 2 + (phone ? 25 : 25), sc = BW / 3, bh = 18, kids = [], y = 40;
+    var s = K.size(phone), BW = phone ? 196 : 390, x0 = s.C - BW / 2 + (phone ? 32 : 25), sc = BW / 3, bh = 18, kids = [], y = 40;
     function X(t) { return x0 + t * sc; }
     var rows = [['one by one', [[0, 1], [1, 2], [2, 3]], 'stone', '3 s'], ['gather', [[0, 1], [0, 1], [0, 1]], 'accent', '1 s']];
     rows.forEach(function (r, j) {
