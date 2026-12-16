@@ -7,7 +7,7 @@
      through stages, with a loop (question 5). The accent is the sampling step, where the loop starts. */
   function path(phone) {
     var s = K.size(phone), C = s.C, kids = [], bh = 50;
-    var b = [['tokenize', 'text to IDs', 'lilac'], ['fit the window', 'leave room', 'stone'], ['attention', 'many layers', 'mint'], ['score', 'next tokens', 'stone'], ['sample', 'pick one', 'accent']];
+    var b = [['tokenize', 'text to IDs', 'lilac'], ['fit window', 'leave room', 'stone'], ['attention', 'many layers', 'mint'], ['score', 'next tokens', 'stone'], ['sample', 'pick one', 'accent']];
     if (!phone) {
       var bw = 118, g = 20, x = function (i) { return C + (i - 2) * (bw + g); }, y = 52;
       b.forEach(function (c, i) { kids.push(K.cell(x(i), y, bw, bh, c[2], c[0], { s: c[1], r: 7 })); if (i) kids.push(O.link([[x(i) - bw / 2 - g + 4, y], [x(i) - bw / 2 - 7, y]], 'call', false)); });
