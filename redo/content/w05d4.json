@@ -165,6 +165,12 @@
      "Run it again. The vectors are random, so the first count moves."
     ],
     "expect": "`rows_back_with_index` is small, about 2 to 8 (we saw 2 and 4), while `rows_back_exact` is 10. `rows_back_iterative` is back at 10, because the scan keeps going until enough rows pass the filter."
+   },
+   "fig": {
+    "id": "filter",
+    "title": "The filter runs after the scan, so 40 candidates become about 4 rows",
+    "lead": "A search for 10 rows, with a filter that 10% of the rows match.",
+    "caption": "Green squares are AutoPay rows. 40 is the default of `hnsw.ef_search`. On our test Postgres, 2 to 8 rows came back."
    }
   },
   {
