@@ -6,7 +6,7 @@
   /* slice · anatomy. Claim: start is in, stop is out, and negative indexes count from the end. Reason: one string and its parts
      (question 2). The accent is card[-4:], the four digits that a card mask keeps. */
   function slice(phone) {
-    var s = K.size(phone), C = s.C, D = '4000123412341234', p = phone ? 19 : 38, w = p - 3, x0 = C - 7.5 * p, y = 92, kids = [];
+    var s = K.size(phone), C = s.C, D = '4000123412341234', p = phone ? 20 : 38, w = phone ? 18 : p - 3, x0 = C - 7.5 * p, y = 92, kids = [];
     for (var i = 0; i < 16; i++) {
       var x = x0 + i * p, m = i < 4 ? 'lilac' : i > 11 ? 'accent' : 'stone';
       kids.push(K.cell(x, y, w, phone ? 26 : 32, m, D[i], { r: 3, code: true, strong: i > 11 }));

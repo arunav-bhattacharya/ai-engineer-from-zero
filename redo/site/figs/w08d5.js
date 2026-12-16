@@ -26,7 +26,7 @@
       ['4. ORCHESTRATOR-WORKERS', 140, function (cx, y) {
         kids.push(K.cell(cx, y - 55, 90, 28, 'accent', 'lead', { strong: true, r: 6 })); split(cx, y - 37, 68, 14);
         row3(cx, y, [['part 1', 'mint'], ['part 2', 'mint'], ['more?', 'gone']], 58, 68);
-        join(cx, y + 19, 68, 15, 'call'); kids.push(K.cell(cx, y + 55, 90, 28, 'mint', 'lead merges', { r: 6 }));
+        join(cx, y + 19, 68, 15, 'call'); kids.push(K.cell(cx, y + 55, 110, 28, 'mint', 'lead merges', { r: 6 }));
       }],
       ['5. EVALUATOR-OPTIMIZER', 80, function (cx, y) {
         kids.push(K.cell(cx - 66, y, 62, 34, 'mint', 'write', { r: 6 }), K.cell(cx + 66, y, 62, 34, 'mint', 'grade', { r: 6 }));
@@ -57,8 +57,8 @@
       var yb = y + bh / 2 + 34;
       kids.push(O.link([[xs[1], y + bh / 2 + 6], [xs[1], yb], [xs[0], yb], [xs[0], y + bh / 2 + 8]], 'call', false));
       kids.push(K.mid((xs[0] + xs[1]) / 2, yb - 9, 'bad plan: nothing runs', { strong: true }));
-      kids.push(K.mid(xs[2], y + bh / 2 + 22, 'error: new plan'), K.mid(xs[2], y + bh / 2 + 42, 'at most 3 plans'));
-      return { svg: O.svg(s.W, yb + 16, aria, kids), legend: null };
+      kids.push(K.mid(xs[2], y + bh / 2 + 22, 'error: new plan'), K.mid(xs[2], y + bh / 2 + 45, 'at most 3 plans'));
+      return { svg: O.svg(s.W, yb + 22, aria, kids), legend: null };
     }
     var w = 200, g = 40, x = C - 20, ys = [12 + bh / 2, 12 + bh * 1.5 + g, 12 + bh * 2.5 + 2 * g];
     boxes.forEach(function (b, i) {
