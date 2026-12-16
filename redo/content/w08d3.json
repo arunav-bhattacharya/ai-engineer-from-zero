@@ -378,11 +378,11 @@
   }
  ],
  "iso": {
-  "intro": "One question about a failed payment needs an unknown number of tool calls. Step through the loop, a run that recovers from a bad ID, every way a loop stops, and the guards.",
+  "intro": "One question about a failed payment needs an unknown number of tool calls. Step through the loop, a run that reads two payments and a bill, every way a loop stops, and the guards.",
   "learn": [
    "Why one round trip is not enough",
    "What your loop does on each pass",
-   "How an instructive error fixes a bad ID",
+   "How one step holds two tool calls",
    "Who picks the next step",
    "Every way a loop can stop",
    "Which guards stop a runaway loop"
@@ -391,7 +391,7 @@
    {
     "t": "One question needs an unknown number of calls",
     "sec": 0,
-    "b": "The user asks about payment 43. What the model asks next depends on each result, so one round trip is not enough.",
+    "b": "The user asks about two payments. What the model asks next depends on each result, so one round trip is not enough.",
     "c": [
      "insight",
      "Key idea",
@@ -409,13 +409,13 @@
     ]
    },
    {
-    "t": "An instructive error lets the model fix a bad ID",
+    "t": "One step checks both payments",
     "sec": 1,
-    "b": "The model guesses <code>43</code>. The tool says what IDs look like, and the model tries again with <code>PAY-0043</code>. The payment failed.",
+    "b": "The model asks for <code>PAY-0042</code> and <code>PAY-0043</code> in one step. One payment failed, and the result names the bill, with no amount.",
     "c": [
      "next",
      "Rule",
-     "An error that says what to try turns a dead end into a second try."
+     "Independent reads can go in one step."
     ]
    },
    {
