@@ -1,0 +1,105 @@
+{
+ "lesson": "w11d12",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w11d12.js reads the beat index; the scene comes with the media batch). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A caller says: I want to pay a bill. The sound goes into speech to text."
+    },
+    {
+     "text": "The model reads the text, and it picks a tool: request a payment."
+    },
+    {
+     "text": "Your code checks the values. This is the only stage that can pay."
+    },
+    {
+     "text": "Text to speech changes the reply into sound, and the caller hears it."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The tools and the checks see only text."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The caller stops. Your code waits for a pause, to know that the turn is over."
+    },
+    {
+     "text": "Speech to text reads the sound. Then the model writes."
+    },
+    {
+     "text": "The first sentence is ready. The agent speaks it now, while the model writes the next one."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "The caller waits for the first sentence, and not for the last one."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The caller says eighty thirty-three, for a bill of $80.33.",
+     "say": "The caller says eighty thirty-three, for a bill of eighty dollars and thirty-three cents."
+    },
+    {
+     "text": "The transcript says $8033. The sentence looks perfect.",
+     "say": "The transcript says eight thousand and thirty-three dollars. The sentence looks perfect."
+    },
+    {
+     "text": "Your code compares it with the record. It is more than the amount due, so the code asks again."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A value that looks good can be 100 times too large."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The agent reads the amount and the bill back, one digit at a time."
+    },
+    {
+     "text": "The caller corrects the amount. So the old read-back is gone, and a new one starts."
+    },
+    {
+     "text": "Yes, that is right. Only now does your code pay."
+    },
+    {
+     "text": "A second yes finds no payment to make."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A new value needs a new yes."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The agent speaks, and the caller says: wait. After 200 milliseconds of voice, the agent stops.",
+     "say": "The agent speaks, and the caller says: wait. After two hundred milliseconds of voice, the agent stops."
+    },
+    {
+     "text": "The history keeps the first phrase only. The caller did not hear the bill number."
+    },
+    {
+     "text": "So a yes at this point does not pay. The agent reads the values again."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A yes belongs to the values that the caller heard."
+   ]
+  }
+ ]
+}
