@@ -69,6 +69,12 @@
      "Put the old description back."
     ],
     "expect": "Turn 1 shows `get_payment_status({'payment_id': 'P-1003'}) returned 'failed: card expired'`. Turn 2 prints an ANSWER about the expired card. With the vague description, the model can skip the tool or guess."
+   },
+   "fig": {
+    "id": "call",
+    "title": "The model only asks for the tool, and your code runs it",
+    "lead": "The five steps of one tool call.",
+    "caption": "The messages of `w01/agent_toy.py` for payment P-1003. Steps 2 and 5 come from the model. Step 3 runs in your code."
    }
   },
   {
@@ -116,6 +122,12 @@
      "Change `QUESTION` to a question with no payment ID, and run the script again."
     ],
     "expect": "The same answer from one model call, with fewer input tokens. With no ID, the code reports `no payment ID in the question`, and the model guesses nothing."
+   },
+   "fig": {
+    "id": "who",
+    "title": "In a workflow your code fixes each step, and in an agent the model picks the next one",
+    "lead": "The same bot in two designs.",
+    "caption": "The workflow is `w01/workflow_toy.py`: one model call and no loop. The agent can call a tool many times before it answers."
    }
   },
   {
