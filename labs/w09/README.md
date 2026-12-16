@@ -8,7 +8,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Setup (uv, Ollam
 | w09d2 Build an MCP server | `w09/billpay_mcp.py`, `mcp_check.py`, `../.vscode/mcp.json`; try: `schema_peek.py` | `uv run python w09/mcp_check.py`, then `uv run mcp dev w09/billpay_mcp.py` |
 | w09d3 Multi-agent setups | `w09/supervisor.py`; tries: `checker_try.py`, `cost_math.py` | `uv run python w09/supervisor.py` (and `... single`) |
 | w09d4 Human approval steps | `w09/approvals.py`, `confirm_mcp.py`; tries: `prompt_gate.py`, `expire_try.py`, `story.py` | `uv run python w09/approvals.py` |
-| w09d5 Durable agents with Temporal | `w09/activities.py`, `workflow.py`, `worker.py`, `start.py` | `temporal server start-dev --db-filename temporal.db`, then `uv run python w09/worker.py` and `uv run python w09/start.py` (`--ui` to approve in the Web UI) |
+| w09d5 Durable agents with Temporal | `w09/activities.py`, `workflow.py`, `worker.py`, `start.py`; kill test: `crash_check.py`; tests: `tests/test_billpay_temporal.py`. All run on the local model | `temporal server start-dev --db-filename temporal.db`, then `uv run python w09/worker.py` and `uv run python w09/start.py` (`--ui` to approve from the CLI or the Web UI, `--wait 30` for a short wait). Stop the worker, then `uv run python w09/crash_check.py --tries 5`. Practice fault: `FAIL_FIRST_PAYMENT=1` on the worker |
 | w09d6 Frameworks tour | `w09/langgraph_approval.py`; try: `sdk_peek.py` | `uv run python w09/langgraph_approval.py yes` |
 | w09d7 Review: rebuild from memory | `w09/rebuild_test.py`, `rebuild_reference.py`; try: `tool_cost.py`; you write `w09/rebuild.py` | `uv run pytest w09/rebuild_test.py -q` |
 | w09d8 CrewAI and Agent Framework | `w09/billpay_crew.py` (`envs/crewai`), `billpay_groupchat.py`, `autogen_legacy.py` | `uv run --project envs/crewai python -m w09.billpay_crew` |
@@ -19,7 +19,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Setup (uv, Ollam
 
 ## Libraries and environments
 
-- Main project, added when a lesson first needs them: `uv add "mcp[cli]>=2.3,<3"` (d1), `uv add "temporalio>=1.34"` (d5), `uv add "agent-framework-core>=1.23" agent-framework-openai agent-framework-orchestrations` (d8), `uv add "a2a-sdk[http-server]>=1.2.3"` (d11). LangGraph and its SQLite checkpointer came in w08d9.
+- Main project, added when a lesson first needs them: `uv add "mcp[cli]>=2.3,<3"` (d1), `uv add "temporalio>=1.38"` (d5), `uv add "agent-framework-core>=1.23" agent-framework-openai agent-framework-orchestrations` (d8), `uv add "a2a-sdk[http-server]>=1.2.3"` (d11). LangGraph and its SQLite checkpointer came in w08d9.
 - `envs/crewai` (d8): `uv init --bare --no-workspace --name env-crewai envs/crewai`, then `uv add --project envs/crewai "crewai==1.15.30"`. CrewAI needs `openai<3` and `mcp<2`. Run its file as a module from the root so it can import `w08`.
 - `envs/adk` (d6 and d11): `uv init --bare --no-workspace --name env-adk envs/adk`, then `uv add --project envs/adk "google-adk[a2a]==2.13.0" "litellm>=1.106" mcp`. ADK pins `opentelemetry-sdk<=1.44`; LiteLLM needs `openai<3` and imports `mcp`.
 - AutoGen 0.7 (d8) is for reading old code only: `uv run --with "autogen-agentchat==0.7.5" --with "autogen-ext[openai]==0.7.5" python w09/autogen_legacy.py` changes nothing in `pyproject.toml`. The same trick peeks at the agent SDKs in d6.
@@ -39,6 +39,6 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Setup (uv, Ollam
 
 ## Notes
 
-- Local data is git-ignored: `w09/approvals.db`, `w09/audit.jsonl`, `w09/pending.log`, `mas/mas_checkpoints.db`, `mas/evals/results/`, `w09/reviews/`, `w09/review_repo/`, and `temporal.db`.
+- Local data is git-ignored: `w09/approvals.db`, `w09/audit.jsonl`, `w09/pending.log`, `mas/mas_checkpoints.db`, `mas/evals/results/`, `w09/reviews/`, `w09/review_repo/`, `w09/crash_logs/`, and `temporal.db`.
 - Ports: MCP over HTTP 8000, ADK agent 8001, help agent 8002, Inspector 6274, Temporal 7233 and 8233, the review hook 8020. All bind to 127.0.0.1.
 - Commit at the end of each lesson: `git add -A && git commit -m "w09d1"`.
