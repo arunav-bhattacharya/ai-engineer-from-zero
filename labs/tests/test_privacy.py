@@ -143,6 +143,21 @@ def test_offline_mode_makes_zero_external_calls(sink, monkeypatch):
     assert {r["attrs"]["screen"] for r in root if r["attrs"]["route"] == "account"} == {"skipped offline"}
 
 
+def test_an_approval_line_joins_the_trace_of_its_turn(sink, monkeypatch):
+    monkeypatch.setattr(main, "OFFLINE", True)
+    monkeypatch.setattr(agent, "PROVIDER", "fake")
+    monkeypatch.setattr(agent, "MODEL", "recorded")
+    bill = fakedata.connect().execute("SELECT * FROM bills WHERE bill_id = 'BILL-1002'").fetchone()   # Metro Water
+    pay = {"bill_id": "BILL-1002", "amount_usd": 10.0, "pay_date": bill["due_date"]}
+    monkeypatch.setattr(agent, "FAKE", agent.FakeProvider([("", [("t1", "billpay_request_payment", pay)]),
+                                                         ("Please approve the payment in the app.", [])]))
+    out = main.handle("Pay my water bill", "u-100")
+    main.approve_step(out["requests"], "u-100", ask=lambda prompt: "n", trace_id=out["trace_id"])
+    approval = next(r for r in lines(sink) if r.get("route") == "approval")
+    assert out["trace_id"] and approval["trace_id"] == out["trace_id"]
+    assert approval["approved"] is False
+
+
 def test_the_cost_report_counts_the_screen_retries_and_every_agent_call(sink, monkeypatch):
     monkeypatch.setattr(intent, "chat", lambda messages, **kw: "account")      # the local router: free
     dropped = anthropic.APIConnectionError(request=httpx.Request("POST", "https://api.invalid/v1/messages"))

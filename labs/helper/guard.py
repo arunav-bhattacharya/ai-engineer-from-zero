@@ -20,8 +20,6 @@ MAX_CHARS = 1000                   # OWASP LLM10: cap input size
 RATE = (10, 60)                    # at most 10 turns per 60 seconds per user
 # The screen uses the agent's provider: the local model by default (it follows LLM_PROVIDER of llm.py); with
 # HELPER_AGENT=claude, openai or google it uses that provider's model, so a run needs one key at most
-import llm
-
 AGENT = os.getenv("HELPER_AGENT") or {"claude": "claude", "openai": "openai"}.get(llm.PROVIDER, "ollama")
 SCREEN_PROVIDER = AGENT if AGENT in ("ollama", "openai", "google") else "claude"
 SCREEN_MODEL = os.getenv("HELPER_SCREEN_MODEL") or ("claude-haiku-5-5" if SCREEN_PROVIDER == "claude"
@@ -94,8 +92,9 @@ def check_input(message, user_id, now=None):
 
 
 def screen(message):
-    """One Haiku call with a one-field JSON verdict. A refusal counts as harmful; an error fails closed.
-    The SDK's own retries are off, so every try shows up in the trace and in the cost report."""
+    """One screen call with a one-field JSON verdict: the local model by default, Claude Haiku as a paid choice.
+    A refusal counts as harmful; an error fails closed. The SDK's own retries are off, so every try shows up
+    in the trace and in the cost report."""
     if SCREEN_PROVIDER != "claude":
         return screen_compat(message)
     client = anthropic.Anthropic(api_key=llm.api_key("claude"), max_retries=0)
@@ -130,8 +129,8 @@ def screen(message):
 
 def screen_compat(message):
     """The same screen through an OpenAI-compatible endpoint (Ollama, OpenAI or Gemini); the JSON schema goes in
-    response_format. Ollama is free; a paid provider goes through the spend cap. A small local model flags less
-    reliably than Haiku; the approval step still guards every payment."""
+    response_format. Ollama is free; a paid provider goes through the spend cap. A reply that is not the JSON verdict
+    counts as an error, so the screen tries once more and then fails closed."""
     from openai import OpenAIError
     from helper.agent import compat_client
     local = SCREEN_PROVIDER == "ollama"
