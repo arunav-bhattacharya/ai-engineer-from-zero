@@ -1,13 +1,11 @@
-# w08/billpay_agent.py: a 3-tool bill-pay agent on Claude, with a step cap and a human approval stop.
-import os
+# w08/billpay_agent.py: a 3-tool bill-pay agent with a step cap and a human approval stop. It runs on the local model, free.
 from datetime import date
-import anthropic
+
+import llm
 from billpay_tools import TOOLS, NEEDS_APPROVAL, run_tool
 
-MODEL = os.getenv("BILLPAY_MODEL", "claude-sonnet-5-5")   # claude-haiku-5-5 is cheaper
 MAX_STEPS = 8          # model calls allowed for one user message
 USER_ID = "u-100"      # from login in a real app, never from the model
-client = anthropic.Anthropic()
 
 SYSTEM = f"""You are the assistant in a bill-payment app. Today is {date.today()}.
 Use the tools for every bill, amount, date and status. Never guess numbers.
@@ -29,10 +27,14 @@ def approve(name, args):
     return ask("  approve? [y/N] ").lower() == "y"
 
 
+def call_model(messages):
+    return llm.claude_client().messages.create(model=llm.claude_model(), max_tokens=2048, system=SYSTEM,
+                                               tools=TOOLS, messages=messages, **llm.claude_extras())
+
+
 def answer(messages):
     for _ in range(MAX_STEPS):
-        resp = client.messages.create(model=MODEL, max_tokens=2048, system=SYSTEM,
-                                      tools=TOOLS, messages=messages)
+        resp = call_model(messages)
         messages.append({"role": "assistant", "content": resp.content})
         if resp.stop_reason != "tool_use":
             return "".join(b.text for b in resp.content if b.type == "text")
