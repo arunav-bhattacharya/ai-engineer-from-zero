@@ -13,102 +13,102 @@ The model answers at once. It sounds sure. And the answer is wrong.
 So where did page one go?
 
 4
-00:00:14.546 --> 00:00:21.626
+00:00:14.546 --> 00:00:21.681
 Start with the context window: all the text that one call can hold. Its size is the context length, counted in tokens.
 
 5
-00:00:22.026 --> 00:00:29.676
+00:00:22.081 --> 00:00:30.204
 Below twenty-four gigabytes of G P U memory, the default context length of Ollama is only four K tokens. About four thousand.
 
 6
-00:00:30.076 --> 00:00:35.949
-Your thirty-two gigabyte Mac is below that line, because mac O S gives the G P U only part of the shared memory.
+00:00:30.604 --> 00:00:36.513
+From twenty-four gigabytes, it is thirty-two K. The thirty-two gigabyte test Mac is in that group.
 
 7
-00:00:36.349 --> 00:00:38.999
-And thirty pages do not fit in four thousand tokens.
+00:00:37.013 --> 00:00:41.351
+But on a smaller Mac, thirty pages do not fit in four thousand tokens.
 
 8
-00:00:39.999 --> 00:00:46.727
+00:00:42.351 --> 00:00:49.079
 Think of a meeting room with a small whiteboard. When the board is full, someone wipes the oldest notes to make room.
 
 9
-00:00:47.127 --> 00:00:51.242
+00:00:49.479 --> 00:00:53.595
 Nobody says a word. The meeting goes on, from what is left on the board.
 
 10
-00:00:51.642 --> 00:01:00.458
+00:00:53.995 --> 00:01:02.810
 Map it. The board is the context window. The oldest notes are page one. The silent wipe is the cut that Ollama makes.
 
 11
-00:01:00.958 --> 00:01:04.459
+00:01:03.310 --> 00:01:06.811
 So the model answers from what is left, and it sounds just as sure.
 
 12
-00:01:05.459 --> 00:01:11.836
+00:01:07.811 --> 00:01:14.453
 Now a test. Hide one fact at the very top of a long document, and ask for it at the end.
 
 13
-00:01:12.236 --> 00:01:18.463
+00:01:14.853 --> 00:01:20.155
 On the default four K, what does the model say? Pause, and make a guess.
 
 14
-00:01:20.763 --> 00:01:24.877
-It cannot find the fact. The top was cut, with no error.
+00:01:22.455 --> 00:01:28.339
+On the llama C P P runner, it cannot find the fact. The top was cut, with no error.
 
 15
-00:01:25.277 --> 00:01:31.860
+00:01:28.739 --> 00:01:35.356
 The context check script shows the cut. It prints the tokens that you sent, next to the tokens that the model read.
 
 16
-00:01:32.860 --> 00:01:34.651
+00:01:36.356 --> 00:01:38.146
 Raise the limit, best first.
 
 17
-00:01:35.051 --> 00:01:39.056
+00:01:38.546 --> 00:01:42.552
 In the Ollama app, open Settings, and move the context length slider.
 
 18
-00:01:39.456 --> 00:01:45.198
+00:01:42.952 --> 00:01:48.694
 Or set the Ollama context length variable, then quit and open Ollama again.
 
 19
-00:01:45.598 --> 00:01:54.158
+00:01:49.094 --> 00:01:57.654
 Or send num c t x with each request, on the own A P I of Ollama. The Open A I style A P I has no such field.
 
 20
-00:01:54.658 --> 00:01:58.883
+00:01:58.154 --> 00:02:02.379
 Then run the test again. With the bigger window, the fact comes back.
 
 21
-00:01:59.883 --> 00:02:07.971
+00:02:03.379 --> 00:02:11.467
 So why not set it huge? A bigger context uses more memory, because the model keeps working data for every token in the window.
 
 22
-00:02:08.371 --> 00:02:14.234
+00:02:11.867 --> 00:02:17.730
 Thirty-two K suits this course. Ollama suggests at least sixty-four K for agents and coding tools.
 
 23
-00:02:14.634 --> 00:02:18.003
+00:02:18.130 --> 00:02:21.498
 Read the result in the context column of ollama p s.
 
 24
-00:02:18.403 --> 00:02:22.961
+00:02:21.898 --> 00:02:26.456
 And the rule: check the context size before you trust an answer about long text.
 
 25
-00:02:23.961 --> 00:02:30.236
+00:02:27.456 --> 00:02:33.731
 So, where did page one go? Ollama cut it, in silence, to fit four K tokens.
 
 26
-00:02:30.636 --> 00:02:35.359
+00:02:34.131 --> 00:02:38.854
 Check the context column of ollama p s, and raise the limit before you send long text.
 
 27
-00:02:35.759 --> 00:02:39.655
+00:02:39.254 --> 00:02:43.150
 In your own scripts, print the input tokens next to the context size.
 
 28
-00:02:40.055 --> 00:02:45.882
+00:02:43.550 --> 00:02:49.377
 Next comes Prompts and context in one picture. It looks at everything that fills the context window.
 
