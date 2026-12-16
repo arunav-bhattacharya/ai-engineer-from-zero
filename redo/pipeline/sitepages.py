@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the site pages that are not lessons:
 web/route/index.html (/route/, the short course for experienced backend engineers, task 5.10; its blocks use the map rows of the home page),
+web/route/ID/index.html (/route/retrieval/ and /route/agents/, the other routes: the same page with other data, see routes.py),
 web/glossary/index.html (/glossary/, every term of the lesson records in A to Z order)
 web/review/index.html (/review/, the result of a project review: the learner opens the files of labs/helper/review, in the browser only)
 and web/404.html (the worker answers every missing address with it and the status 404; wrangler.jsonc not_found_handling).
@@ -9,12 +10,13 @@ Style menu, search. usage: python3 redo/pipeline/sitepages.py"""
 import ast, html, json, os, pathlib, re
 import roadmap   # the roadmap drawing, the same one as on the home page (landing.py)
 import lessontime   # the time of a lesson: one model for every page
+import routes       # the short course and the other routes: their words, blocks and lessons
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB, SITE = pathlib.Path(os.environ.get("AFZ_WEB", REPO / "web")), REPO / "redo/site"
 OUT = pathlib.Path(os.environ.get("AFZ_OUT", WEB))   # a test build can write elsewhere and still read the live lessons from WEB
 D = json.load(open(SITE / "sitepages.json"))
-CONTENT = pathlib.Path(os.environ.get("AFZ_CONTENT", REPO / "redo/content"))   # lesson goals for the short route
+CONTENT = pathlib.Path(os.environ.get("AFZ_CONTENT", REPO / "redo/content"))   # lesson goals for the route pages
 esc = html.escape
 
 # Lesson numbers, the same as the lesson pages (build_page.py): a learner sees "Lesson N: title", never an id.
@@ -52,8 +54,9 @@ CSS = """
 .sp a { color: var(--link, var(--ink)); }
 .sp .lead { font-size: calc(20px * var(--tz, 1)); color: var(--ink); }
 .sp .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 6px; }
-/* the short course: the map rows of the home page (MAP_CSS), in the 700 px column */
+/* a route: the map rows of the home page (MAP_CSS), in the 700 px column */
 .sp .map { --tz: 1; margin: 16px 0 6px; }
+.sp .wk { scroll-margin-top: 72px; }   /* a link to a block: its title is not behind the top bar */
 @media (min-width: 901px) { .sp .wk summary { grid-template-columns: 78px minmax(0, 1fr) auto 172px 112px 18px; } }
 .sp .wk-list { padding-left: 16px; }
 .sp .wk-list li { margin: 0; }
@@ -62,8 +65,22 @@ CSS = """
 .wk-pre h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 14px 0 4px; }
 .sp .wk-pre p, .sp .wk-pre li { font-size: calc(15.5px * var(--tz, 1)); margin: 0; }
 .sp .wk-pre li + li { margin-top: 6px; }
+/* the choice of a route: three cards, the open one with an ink outline */
+.rt-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 34px; }
+.sp .rt-pick a { display: grid; grid-template-rows: auto 1fr auto auto; gap: 4px; padding: 12px 14px; border-radius: var(--r-2, 10px); background: var(--sheet); color: var(--ink); text-decoration: none; }
+.sp .rt-pick a:hover { background: var(--raised); box-shadow: 0 0 0 1px var(--ink); }
+.sp .rt-pick a[aria-current] { background: var(--raised); box-shadow: 0 0 0 2px var(--ink); }
+.sp .rt-pick a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.rt-pick b { font: 600 16px/1.3 var(--font-text); }
+.rt-pick span { font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.rt-pick small { font-size: 13px; line-height: 1.4; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rt-pick small:empty { display: none; }
+@media (max-width: 640px) { .rt-pick { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 28px; } }
 .rt-sum { margin: 0; }
-.rt-steps { margin: 0; }
+.rt-steps { margin: 0 0 var(--s-4, 20px); }
+/* a fill keeps its own ink in the two themes: ".sp a" gives a link the colour of the page text */
+.sp a.rm-node { color: #17233F; }
+.sp a.ido-btn--pop { color: var(--on-accent, #17233F); text-decoration: none; }
 .rt-go { margin: var(--s-4, 20px) 0 0; }
 .sp .map-total { font-size: calc(15px * var(--tz, 1)); }
 @media (max-width: 640px) { .wk-pre { padding: 2px 14px 8px; } }
@@ -157,15 +174,17 @@ def shell(title, body, desc, extra_js=""):
 </html>
 """
 
-def short_link(lid):
-    """A lesson link on the short course page. A lesson of the short course opens in its short course mode. Another lesson is
-    not a part of the short course, so its link says where it goes."""
-    t = esc(CF["lessons"][lid]["title"])
-    if lid not in LIVE:
-        return t
-    if lid in _route_lids:
-        return f'<a href="/lessons/{lid}/?course=short">{t}</a>'
-    return f'<a href="/lessons/{lid}/">{t}</a> (full course)'
+def route_link(r):
+    """The lesson links of a route page. A lesson of the route opens in its route mode. Another lesson is not a part of the
+    route, so its link says where it goes."""
+    def link(lid):
+        t = esc(CF["lessons"][lid]["title"])
+        if lid not in LIVE:
+            return t
+        if lid in r.pos:
+            return f'<a href="/lessons/{lid}/{r.query}">{t}</a>'
+        return f'<a href="/lessons/{lid}/">{t}</a> (full course)'
+    return link
 
 def inline(t, link=lesson_link):
     """Escape, then `code` and lesson ids (w01d1, pyd3) become <code> and lesson links."""
@@ -178,8 +197,7 @@ def goal(lid):
     except (OSError, KeyError, ValueError):
         return ""
 
-R = D["route"]
-_route_lids = [l for b in R["blocks"] for l in b["lids"]]
+ROUTES = routes.load()
 
 def minutes(lid):   # (low, high): the time that the lesson page shows, as on the home page, else the same model on its record
     f = WEB / "redo" / lid / "index.html"
@@ -194,21 +212,21 @@ def minutes(lid):   # (low, high): the time that the lesson page shows, as on th
 def time_of(lids): return lessontime.total(minutes(l) for l in lids)
 
 hours_txt = lessontime.hours_txt   # the same words as the map of the home page (landing.py)
-_route_h = [round(m / 60) for m in time_of(_route_lids)]
+def route_h(r): return [round(m / 60) for m in time_of(r.lids)]
 
 # One colour for each block: the stage colours of the home page map (landing.py, STAGES)
 BLOCK_COL = ["#e2f2d7", "#cde0f5", "#e6dbf4", "#fcd4ad", "#fcd4ad", "#fee7b8"]
 CHEV = ('<svg class="wk-chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" '
         'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
-def block(i, b):
+def block(r, i, b):
     """A block is one row of the map, as a section is on the home page: the block, its time, the progress, then its lessons."""
     lids = b["lids"]
     rows = []
     for l in lids:
-        # ?course=short: the lesson opens as a part of the short course (site/short.js); the number is its place in the short course
-        link = f'href="/lessons/{l}/?course=short"' if l in LIVE else 'aria-disabled="true" class="li-soon"'
-        rows.append(f'<li data-lid="{l}"><a {link}><span class="li-no">{_route_lids.index(l) + 1}</span>'
+        # ?course=ID: the lesson opens as a part of the route (site/route.js); the number is its place in the route
+        link = f'href="/lessons/{l}/{r.query}"' if l in LIVE else 'aria-disabled="true" class="li-soon"'
+        rows.append(f'<li data-lid="{l}"><a {link}><span class="li-no">{r.pos[l]}</span>'
                     f'<span class="li-t">{esc(CF["lessons"][l]["title"])}<span class="vh li-sr"></span></span>'
                     f'<span class="li-min">{lessontime.mins_txt(*minutes(l)) if l in LIVE else "coming soon"}</span></a></li>')
     extra = ("<h3>Read these summaries first</h3><ul class=\"rt-sum\">" + "".join(
@@ -219,29 +237,42 @@ def block(i, b):
             f'<span class="wk-n">{n} lesson{"" if n == 1 else "s"}</span>'
             f'<span class="wk-time">{hours_txt(time_of(lids))} · {n} day{"" if n == 1 else "s"}</span>'
             f'<span class="wk-prog"><span class="wk-bar"><i></i></span><span class="wk-done">0 of {n} done</span></span>{CHEV}</summary>'
-            f'<div class="wk-pre"><h3>Start state</h3><p>{inline(b["start"], short_link)}</p>{extra}</div>'
+            f'<div class="wk-pre"><h3>Start state</h3><p>{inline(b["start"], route_link(r))}</p>{extra}</div>'
             f'<ol class="wk-list">{"".join(rows)}</ol></details>')
 
 def pyq(q):
     return (f'<li class="rt-py"><label><input type="checkbox" data-pyd="{q["lid"]}"> I need help with {esc(q["q"])}</label>'
             f'<pre><code>{esc(q["code"])}</code></pre></li>')
 
-def road_items():
-    """The short course for the roadmap (roadmap.py): the six blocks in order. Each link opens a lesson in its short course mode."""
-    items = [("pill", "Backend engineer")]
-    for i, b in enumerate(R["blocks"]):
+def road_items(r):
+    """A route for the roadmap (roadmap.py): its blocks in order. Each link opens a lesson in its route mode."""
+    items = [("pill", r.ends[0])]
+    for i, b in enumerate(r.blocks):
         n = len(b["lids"])
         items.append({"k": f"Block {i + 1}", "t": b["name"], "col": BLOCK_COL[i % len(BLOCK_COL)], "opt": False, "href": f"#block-{i + 1}",
                       "sub": f'{n} lesson{"" if n == 1 else "s"} · {hours_txt(time_of(b["lids"]))}',
-                      "lessons": [{"lid": l, "no": str(_route_lids.index(l) + 1), "t": CF["lessons"][l]["title"],
-                                   "href": f"/lessons/{l}/?course=short" if l in LIVE else None} for l in b["lids"]]})
-    return items + [("pill", "AI engineer")]
+                      "lessons": [{"lid": l, "no": str(r.pos[l]), "t": CF["lessons"][l]["title"],
+                                   "href": f"/lessons/{l}/{r.query}" if l in LIVE else None} for l in b["lids"]]})
+    return items + [("pill", r.ends[1])]
+
+def picker(here):
+    """The choice of a route: one card for each, on every route page. The third line shows the done lessons of this browser."""
+    cards = []
+    for r in ROUTES:
+        lo, hi = route_h(r)
+        cards.append(f'<a href="{r.path}" data-lids="{" ".join(r.lids)}"{" aria-current=\"page\"" if r.id == here.id else ""}><b>{esc(r.label)}</b>'
+                     f'<span>{esc(r.card)}</span><small>{len(r.lids)} lessons · {lo} to {hi} hours</small><small class="rt-done"></small></a>')
+    return f'<nav class="rt-pick" aria-label="Choose a route">{"".join(cards)}</nav>'
 
 PYD_LINKS = {l: lesson_link(l) for l in ("pyd1", "pyd2", "pyd3", "pyd4", "pyd5", "pyd6", "pyd7")}
-route = f"""<span class="ido-eyebrow">Short course</span>
-<h1>The short course for backend engineers</h1>
-<p class="lead">Do {len(_route_lids)} of the core lessons in six blocks: foundations, the API, retrieval, evaluation, an agent and operations. Plan {_route_h[0]} to {_route_h[1]} hours for them: the text, the labs, the tasks and the videos.</p>
-<p>You already build and run backend services, so this course skips the lessons that you can read as one line. Your progress counts the same here and on the <a href="/">full course map</a>.</p>
+def route_page(r):
+    lo, hi = route_h(r); n = len(r.lids); link = route_link(r)
+    fill = lambda s: s.format(n=n, blocks=r.n_blocks, low=lo, high=hi)
+    return f"""{picker(r)}
+<span class="ido-eyebrow">{esc(r.label)}</span>
+<h1>{esc(r.h1)}</h1>
+<p class="lead">{esc(fill(r.lead))}</p>
+<p>{esc(r.about)} Your progress counts the same here and on the <a href="/">full course map</a>.</p>
 
 <h2>Do these three steps</h2>
 <ol class="rt-steps">
@@ -249,25 +280,25 @@ route = f"""<span class="ido-eyebrow">Short course</span>
 <li>Do the <a href="#setup">setup</a> to the checkpoint that your block names.</li>
 <li>Select a block in the roadmap. Read its start state, then do its lessons in order.</li>
 </ol>
-<p>A lesson that you open from this page shows the short course only. Its list has the six blocks, and its Next button follows their order.</p>
-<p class="rt-go"><a class="ido-btn ido-btn--pop" id="rtGo" href="/lessons/{_route_lids[0]}/?course=short">Start the short course</a></p>
+<p>A lesson that you open from this page shows {r.the} only. Its list has the {r.n_blocks} blocks, and its Next button follows their order.</p>
+<p class="rt-go"><a class="ido-btn ido-btn--pop" id="rtGo" href="/lessons/{r.lids[0]}/{r.query}">{esc(r.start)}</a></p>
 
-<h2 id="blocks">The six blocks</h2>
-<p>The roadmap shows the blocks in order. The lessons of a block are on its two sides. Select a lesson to open it in the short course. Select a block to read its start state.</p>
-{roadmap.view(roadmap.roadmap(road_items(), "Roadmap of the short course"), f'''<div class="map" id="map">
-{"".join(block(i, b) for i, b in enumerate(R["blocks"]))}
+<h2 id="blocks">The {r.n_blocks} blocks</h2>
+<p>The roadmap shows the blocks in order. The lessons of a block are on its two sides. Select a lesson to open it in {r.the}. Select a block to read its start state.</p>
+{roadmap.view(roadmap.roadmap(road_items(r), f"Roadmap of {r.the}"), f'''<div class="map" id="map">
+{"".join(block(r, i, b) for i, b in enumerate(r.blocks))}
 </div>''', '<a class="mv-other" href="/#map">Full course roadmap</a>')}
-<p class="map-total">In all: {len(_route_lids)} lessons and {_route_h[0]} to {_route_h[1]} hours. That is the sum of the lesson times, with the setup lesson and the labs. Each time is an estimate. No learner timed the whole short course yet.</p>
+<p class="map-total">In all: {n} lessons and {lo} to {hi} hours. That is the sum of the lesson times, with the setup lesson and the labs. Each time is an estimate. No learner timed the whole {r.the.removeprefix("the ")} yet.</p>
 
 <h2 id="setup">Setup in four checkpoints</h2>
-<p>The setup lesson, <a href="/lessons/w00s/?course=short">{esc(CF["lessons"]["w00s"]["title"])}</a>, installs all parts in one sitting. You can stop at a checkpoint and continue later. Each block names the checkpoint that it needs.</p>
-<ol class="rt-cps">{"".join(f'<li>{esc(c["name"])}: {esc(c["covers"])}.<span>Check: {inline(c["check"], short_link)}</span></li>' for c in R["checkpoints"])}</ol>
+<p>The setup lesson, {link("w00s")}, installs all parts in one sitting. You can stop at a checkpoint and continue later. Each block names the checkpoint that it needs.</p>
+<ol class="rt-cps">{"".join(f'<li>{esc(c["name"])}: {esc(c["covers"])}.<span>Check: {inline(c["check"], link)}</span></li>' for c in D["checkpoints"])}</ol>
 
 <h2 id="python">A Python check</h2>
 <p>The labs use Python. Tick each snippet that you cannot read without help. The check stays on this page and saves nothing.</p>
-<ol class="rt-pys">{"".join(pyq(q) for q in R["python"])}</ol>
+<ol class="rt-pys">{"".join(pyq(q) for q in D["python"])}</ol>
 <p class="rt-out" id="pyOut" aria-live="polite">Nothing ticked: start with block 1.</p>
-"""
+""", fill(r.desc)
 # The progress of the learner, as on the home page: a check on each lesson marked done, and a bar for each block.
 MAP_JS = ("<script>" + (SITE / "track.js").read_text() + "</script><script>(function(){var T=window.afzTrack,M=document.getElementById('map');if(!T||!M)return;"
           "function paint(){var any=false;[].forEach.call(M.querySelectorAll('.wk'),function(wk){var n=0,d=0;"
@@ -275,7 +306,9 @@ MAP_JS = ("<script>" + (SITE / "track.js").read_text() + "</script><script>(func
           "li.classList.toggle('is-done',done);li.querySelector('.li-sr').textContent=done?' (done)':''});"
           "if(d)any=true;var bi=wk.querySelector('.wk-bar i');bi.style.width=(n?Math.round(100*d/n):0)+'%';bi.classList.toggle('is-part',d>0&&d<n);"
           "wk.querySelector('.wk-done').textContent=d+' of '+n+' done'});M.classList.toggle('has-progress',any);"
-          # the button of the short course goes to the first lesson that is not done
+          "[].forEach.call(document.querySelectorAll('.rt-pick a'),function(a){var l=a.dataset.lids.split(' '),d=l.filter(function(x){return T.lessonDone(x)}).length;"
+          "a.querySelector('.rt-done').textContent=d?d+' of '+l.length+' done':''});"
+          # the button of the route goes to the first lesson that is not done
           "var go=document.getElementById('rtGo');if(go&&any){var f=null;[].forEach.call(M.querySelectorAll('li[data-lid]'),function(li){"
           "if(!f&&!T.lessonDone(li.dataset.lid)&&li.querySelector('a[href]'))f=li});"
           "if(f){go.href=f.querySelector('a').getAttribute('href');go.textContent='Continue: lesson '+f.querySelector('.li-no').textContent}}}"
@@ -390,7 +423,11 @@ review = f"""<span class="ido-eyebrow">Capstone</span>
 """
 RV_JS = "<script>window.AFZ_RUBRIC = " + json.dumps(RUBRIC, ensure_ascii=False).replace("</", "<\\/") + ";</script><script>" + (SITE / "review.js").read_text() + "</script>"
 
-for path, page in ((OUT / "route/index.html", shell("Short course", route, f"{len(_route_lids)} core lessons in six blocks for experienced backend engineers, with a Python check.", PY_JS + MAP_JS)),
+def route_file(r):   # the file of a route page: /route/ for the short course, /route/ID/ for the others
+    body, desc = route_page(r)
+    return OUT / r.path.strip("/") / "index.html", shell(r.label, body, desc, PY_JS + MAP_JS)
+
+for path, page in (*map(route_file, ROUTES),
                    (OUT / "glossary/index.html", shell("Glossary", glossary, f"{len(GL)} terms from the lessons, each with its meaning and the lesson that explains it.", GL_JS)),
                    (OUT / "review/index.html", shell("Project review", review, "Open the report and the score of your capstone review, and see the steps, the points and the next action.", RV_JS)),
                    (OUT / "404.html", shell("Page not found", notfound, "This page does not exist.", NF_JS))):

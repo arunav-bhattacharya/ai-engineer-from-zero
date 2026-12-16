@@ -13,6 +13,7 @@ SITE = HERE.parent / "site"
 sys.path.insert(0, str(HERE))
 import compile_lesson as C  # md(), inline(), hl() and lesson() from the course compiler
 import lessontime           # the time of a lesson: one model for every page
+import routes               # the short course and the other routes: their blocks and lessons
 
 LF, OLDF, MF, OUT = sys.argv[1:5]
 OPT = dict(a[2:].split("=", 1) for a in sys.argv[5:] if a.startswith("--"))
@@ -413,48 +414,45 @@ def lnav_end(lid, built):
                    f'<span class="pager__title"><span class="pager__num">{NUM[o]}</span><span>{esc(ltitle(o))}</span></span></a>')
     return f'<nav class="pager" aria-label="Previous and next lesson">{"".join(out)}</nav>'
 
-# The short course (/route/): a lesson of the short course can show as a part of it. Its address then has ?course=short.
-# The page holds a second course list (the blocks and the lessons of the short course only), the previous and the next
-# lesson in the order of the short course, and the place of the lesson. site/short.js puts them in before app.js runs.
-# The lessons are numbered 1 to 29 there: the place in the short course, not the number in the full course.
-ROUTE = json.load(open(SITE / "sitepages.json"))["route"]["blocks"]
-R_LIDS = [l for b in ROUTE for l in b["lids"]]
-def short_data(lid, built):
-    if lid not in R_LIDS: return None
-    i, n = R_LIDS.index(lid), len(R_LIDS)
-    pos = {l: str(k + 1) for k, l in enumerate(R_LIDS)}
-    def href(o): return f"../{o}/?course=short" if built(o) else f"../../#{o}"
+# The routes (routes.py: the short course, retrieval, agents): a lesson of a route can show as a part of it. Its address then
+# has ?course=ID. The page holds one more course list for each route that the lesson is in (the blocks and the lessons of that
+# route only), the previous and the next lesson in its order, and the place of the lesson. site/route.js puts them in before
+# app.js runs. The lessons of a route are numbered from 1: the place in the route, not the number in the full course.
+def route_data(r, lid, built):
+    i, n = r.lids.index(lid), len(r.lids)
+    home = f'{r.label} map'
+    def href(o): return f"../{o}/{r.query}" if built(o) else f"../../#{o}"
     nav = []
-    for bi, b in enumerate(ROUTE):
-        items = [f'<a class="nav__pre" href="/route/#block-{bi + 1}"><span class="num"></span><span>Start state</span></a>']
+    for bi, b in enumerate(r.blocks):
+        items = [f'<a class="nav__pre" href="{r.path}#block-{bi + 1}"><span class="num"></span><span>Start state</span></a>']
         for l in b["lids"]:
             cur = l == lid
             items.append(f'<a href="{"#top" if cur else href(l)}" data-lid="{l}"' + (' aria-current="page"' if cur else ('' if built(l) else ' data-old="1"'))
-                         + f'><span class="num">{pos[l]}</span><span><b>{esc(ltitle(l))}</b></span></a>')
-        if lid in b["lids"]: here = (bi + 1, b["name"])
+                         + f'><span class="num">{r.pos[l]}</span><span><b>{esc(ltitle(l))}</b></span></a>')
+        if lid in b["lids"]: here = b["name"]
         nav.append(f'<details{" open" if lid in b["lids"] else ""}><summary>{bi + 1} · {esc(b["name"])}<small>{len(b["lids"])}</small></summary>{"".join(items)}</details>')
-    nav.append('<p class="nav__switch"><a href="/route/">Short course map</a><a href="./">Full course</a></p>')
-    p, nx = (R_LIDS[i - 1] if i else None), (R_LIDS[i + 1] if i + 1 < n else None)
+    nav.append(f'<p class="nav__switch"><a href="{r.path}">{home}</a><a href="./">Full course</a></p>')
+    p, nx = (r.lids[i - 1] if i else None), (r.lids[i + 1] if i + 1 < n else None)
     top, end = [], []
     for d, o, word in (("prev", p, "Previous"), ("next", nx, "Next")):
         chev = CHEV_L if d == "prev" else CHEV_R
-        if o is None:   # at an end of the short course, the arrow and the card go to its map
-            top.append(f'<a class="lnav__btn lnav__btn--{d}" href="/route/" title="Short course map" aria-label="Short course map">{chev}</a>')
-            head = (chev + "Short course map") if d == "prev" else ("Short course map" + chev)
-            end.append(f'<a class="pager__card pager__card--{d}" href="/route/"><span class="pager__dir">{head}</span>'
-                       f'<span class="pager__title"><span>{"The six blocks" if d == "prev" else "You are at the end. See your progress."}</span></span></a>')
+        if o is None:   # at an end of the route, the arrow and the card go to its map
+            top.append(f'<a class="lnav__btn lnav__btn--{d}" href="{r.path}" title="{home}" aria-label="{home}">{chev}</a>')
+            head = (chev + home) if d == "prev" else (home + chev)
+            end.append(f'<a class="pager__card pager__card--{d}" href="{r.path}"><span class="pager__dir">{head}</span>'
+                       f'<span class="pager__title"><span>{f"The {r.n_blocks} blocks" if d == "prev" else "You are at the end. See your progress."}</span></span></a>')
             continue
-        t = esc(f"{word} lesson: {pos[o]} · {ltitle(o)}")
+        t = esc(f"{word} lesson: {r.pos[o]} · {ltitle(o)}")
         top.append(f'<a class="lnav__btn lnav__btn--{d}" href="{href(o)}" rel="{d}" title="{t}" aria-label="{t}">{chev}</a>')
         head = (chev + word + " lesson") if d == "prev" else (word + " lesson" + chev)
         end.append(f'<a class="pager__card pager__card--{d}" href="{href(o)}" rel="{d}" data-lid="{o}"><span class="pager__dir">{head}</span>'
-                   f'<span class="pager__title"><span class="pager__num">{pos[o]}</span><span>{esc(ltitle(o))}</span></span></a>')
-    return {"lids": R_LIDS, "nav": "".join(nav),
-            "lnav": f'<nav class="lnav" aria-label="Previous and next lesson of the short course">{"".join(top)}</nav>',
-            "pager": f'<nav class="pager" aria-label="Previous and next lesson of the short course">{"".join(end)}</nav>',
+                   f'<span class="pager__title"><span class="pager__num">{r.pos[o]}</span><span>{esc(ltitle(o))}</span></span></a>')
+    return {"label": r.label, "the": r.the, "path": r.path, "lids": r.lids, "nav": "".join(nav),
+            "lnav": f'<nav class="lnav" aria-label="Previous and next lesson of {r.the}">{"".join(top)}</nav>',
+            "pager": f'<nav class="pager" aria-label="Previous and next lesson of {r.the}">{"".join(end)}</nav>',
             "prev": href(p) if p else None, "next": href(nx) if nx else None,
-            "of": f"Short course · lesson {i + 1} of {n}",
-            "crumb": f"Short course · {here[1]}  /  Lesson {i + 1} of {n}"}
+            "of": f"{r.label} · lesson {i + 1} of {n}",
+            "crumb": f"{r.label} · {here}  /  Lesson {i + 1} of {n}"}
 
 # The end of the lesson (decisions D4, D6): when its facts were last checked (month and year only, never in the lesson text),
 # a link to the problem form on the public labs repository with this lesson filled in, and the question forum. Under the
@@ -479,7 +477,7 @@ LESSON_OF = ((("Optional lesson " if SEC.get(_w) != "A" else "Appendix lesson ")
 ORIGIN_BOOT = ("try{if(!localStorage.getItem('origin-style-2')&&localStorage.getItem('afz-theme')==='dark')"
                "localStorage.setItem('origin-style-2',JSON.stringify({theme:'dark'}))}catch(e){}\n")
 _p, _n = neighbours(X["id"])
-_short = short_data(X["id"], built)
+_routes = {r.id: route_data(r, X["id"], built) for r in routes.load() if X["id"] in r.pos}
 RELS = "".join(f'<link rel="{r}" href="{nav_href(o, built)}">\n' for r, o in (("prev", _p), ("next", _n)) if o)
 page = (ex.replace("</head>", RELS + "</head>", 1).replace("{{TITLE}}", esc(X["title"]) + " · AI Engineer, from zero")
           .replace("{{CORE_IDS}}", " ".join(l for w in CORE for l in w["lessons"]))
@@ -493,7 +491,7 @@ page = (ex.replace("</head>", RELS + "</head>", 1).replace("{{TITLE}}", esc(X["t
               "</script>\n<script>" + (SITE / "characters.js").read_text() + "</script>\n<script>" + (SITE / "origin.js").read_text()
               + "</script>\n<script>" + (SITE / "figs/kinds.js").read_text() + "\n" + FIGS.read_text() + "\n" + (SITE / "figs/mount.js").read_text() if FIGS.exists() else ""))
           .replace("{{DATA}}", "window.LESSON_META = " + json.dumps(META, ensure_ascii=False) + ";\nwindow.LESSON_MEDIA = " + json.dumps(MEDIA, ensure_ascii=False).replace("</", "<\\/") + ";"
-                   + ("\nwindow.AFZ_SHORT = " + json.dumps(_short, ensure_ascii=False).replace("</", "<\\/") + ";\n" + (SITE / "short.js").read_text() if _short else ""))
+                   + ("\nwindow.AFZ_ROUTES = " + json.dumps(_routes, ensure_ascii=False).replace("</", "<\\/") + ";\n" + (SITE / "route.js").read_text() if _routes else ""))
           .replace("{{TRACK}}", (SITE / "track.js").read_text()).replace("{{STYLE_JS}}", (SITE / "style.js").read_text())
           .replace("{{APP}}", (SITE / "app.js").read_text()).replace("{{LESSON_JS}}", (SITE / "lesson.js").read_text())
           .replace("{{SEARCH}}", (SITE / "search.js").read_text())

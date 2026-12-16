@@ -1,11 +1,11 @@
-"""The roadmap: one drawing of a course, used for the full course (landing.py, /) and the short course (sitepages.py, /route/).
+"""The roadmap: one drawing of a course, used for the full course (landing.py, /) and the routes (sitepages.py, /route/).
 
 One centre line goes from Start to End. Each section (or block) is a node on the line, in course order. The lessons of a
 section branch to the left and to the right of its node: the first half on the left, the second half on the right, each
 with its number. A lesson is a link. The marks come from the progress of this browser (track.js): done, and the next
 lesson (the one accent of the drawing). An optional section has a dashed node and comes after End.
 
-The same code draws the two courses, so the two roadmaps look the same. Only the items differ:
+The same code draws them all, so the roadmaps look the same. Only the items differ:
   items = [("pill", "Start"), {"k": "Section 3", "t": "How LLMs work", "col": "#cde0f5", "sub": "9 lessons · about 6 hours",
            "href": "#sec-3", "opt": False, "lessons": [{"lid": "w02d1", "no": "12", "t": "Tokens", "href": "/lessons/w02d1/"}]}, ...]
 A lesson with no page has "href": None.
@@ -50,7 +50,7 @@ LEGEND = ('<p class="rm-legend" aria-label="Marks of the roadmap"><span class="r
 
 
 def view(road, listing, other=""):
-    """The roadmap and the list in one switch. `other` is a link to the roadmap of the other course."""
+    """The roadmap and the list in one switch. `other` is the links to the other roadmaps."""
     return (f'<div class="mv" id="mv" data-view="road"><div class="mv-bar"><div class="seg" role="group" aria-label="View of the map">'
             f'<button type="button" data-view="road" aria-pressed="true" aria-label="Roadmap" title="Roadmap">{ICON_ROAD}</button>'
             f'<button type="button" data-view="list" aria-pressed="false" aria-label="List" title="List">{ICON_LIST}</button></div>{other}</div>'
@@ -62,7 +62,7 @@ CSS = r"""
 .mv-bar { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; }
 .mv-bar .seg { display: inline-flex; }
 .mv-bar .seg button { display: grid; place-items: center; width: 36px; padding: 0; cursor: pointer; color: var(--muted); }
-.mv-other { font-size: 14px; }
+.mv-other { font-size: 14px; line-height: 1.6; }
 .mv[data-view="road"] .mv-list, .mv[data-view="list"] .mv-road { display: none; }
 .rm-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 6px; font-size: 13px; color: var(--muted); }
 .rm-key { display: inline-flex; align-items: center; gap: 7px; }
