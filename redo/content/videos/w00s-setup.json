@@ -1,0 +1,71 @@
+{
+ "slug": "w00s-setup",
+ "title": "The model runs outside the containers, so it can use the GPU",
+ "after": 0,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your Mac runs your code for this course.",
+    "It also runs a local model in the Ollama app.",
+    "And it runs two services: Postgres for data, and Phoenix for traces.",
+    "A container keeps a program and all that it needs in one sealed package.",
+    "So does the model go in a container too? Make a guess. ..."
+   ]
+  },
+  {
+   "id": "vm",
+   "beat": "NAME",
+   "lines": [
+    "A container on a Mac runs inside a small Linux virtual machine.",
+    "That virtual machine does not get the graphics processor."
+   ]
+  },
+  {
+   "id": "gpu",
+   "beat": "WHY",
+   "lines": [
+    "A model run is a very large number of multiplications.",
+    "The graphics processor does thousands of them at one time.",
+    "So a model inside a container loses the graphics processor."
+   ]
+  },
+  {
+   "id": "split",
+   "beat": "ANSWER",
+   "lines": [
+    "So the Ollama app runs the model as a normal Mac app, outside the containers.",
+    "A normal app can use the graphics processor.",
+    "Postgres and Phoenix need no graphics processor, so they stay in containers."
+   ]
+  },
+  {
+   "id": "call",
+   "beat": "SHOW",
+   "lines": [
+    "Your code calls the model at localhost, port one one four three four.",
+    "The answer comes back from your own Mac, so no data leaves it.",
+    "Each container port binds to your own machine only, so no service is open to your Wi-Fi."
+   ]
+  },
+  {
+   "id": "trap",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "One trap: localhost inside a container means that container, not your Mac.",
+    "So an app in a container calls Ollama at host dot docker dot internal."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So where does each part run? Your code runs in a u v project.",
+    "The model runs in a normal app, next to the graphics processor.",
+    "The services run in containers, bound to your own machine.",
+    "Next comes the map of the whole course, with each part in its place."
+   ]
+  }
+ ]
+}
