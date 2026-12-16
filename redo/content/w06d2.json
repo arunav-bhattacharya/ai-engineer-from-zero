@@ -95,6 +95,12 @@
      "src": "# w06/cross_peek.py\n\"\"\"Score three (question, chunk) pairs with a cross-encoder, and time it.\nNeeds once: uv add \"sentence-transformers>=6.2\"   Run: uv run python w06/cross_peek.py\n\"\"\"\nimport time\n\nfrom sentence_transformers import CrossEncoder\n\nQUESTION = \"What does R02 mean?\"\nCHUNKS = [\"R02 Account closed. The bank account is closed. Remove it and add a working account.\",\n          \"R03 No account found. Check the routing and account numbers.\",\n          \"The late fee is $30.\"]\n\nstart = time.perf_counter()\nmodel = CrossEncoder(\"cross-encoder/ms-marco-MiniLM-L6-v2\")   # downloads about 90 MB the first time\nprint(f\"loaded in {time.perf_counter() - start:.1f}s on {model.device}\")\nstart = time.perf_counter()\nscores = model.predict([(QUESTION, c) for c in CHUNKS])       # one score per pair, question and chunk read together\nprint(f\"scored {len(CHUNKS)} pairs in {time.perf_counter() - start:.3f}s\")\nfor s, c in sorted(zip(scores, CHUNKS), reverse=True):\n    print(f\"  {s:6.2f}  {c[:50]}\")\n",
      "run": "uv run python w06/cross_peek.py"
     }
+   },
+   "fig": {
+    "id": "readers",
+    "title": "The bi-encoder compares two vectors, and the cross-encoder reads the pair as one input",
+    "lead": "The question about R02 and the R02 chunk, in two models.",
+    "caption": "The scores are the made-up example of this part. With the bi-encoder, the R01 chunk gets 0.81, almost a tie."
    }
   },
   {
