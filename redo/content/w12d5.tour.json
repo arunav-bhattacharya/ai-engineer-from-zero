@@ -1,21 +1,23 @@
 {
  "lesson": "w12d5",
- "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w12d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w12d5.js reads the beat index). 'say' is what the voice reads when it differs from the caption. These steps play silent until they are voiced.",
  "steps": [
   {
    "beats": [
     {
-     "text": "A customer asks the helper to pay the City Power bill."
+     "text": "Ana writes to the helper: pay my City Power bill in full on its due date. The bill is $235.07.",
+     "say": "Ana writes to the helper: pay my City Power bill in full on its due date. The bill is two hundred and thirty-five dollars."
     },
     {
-     "text": "Two read tools look up the bill and its status. They change nothing."
+     "text": "Raj built the account path on a local model. First, the model calls a read tool and finds the bill."
     },
     {
-     "text": "The third tool only asks. It stores a request as PENDING."
+     "text": "Then it calls the request tool. Code stores a PENDING request for the card ending 4242, and pays nothing.",
+     "say": "Then it calls the request tool. Code stores a pending request for her card, and pays nothing."
     },
     {
-     "text": "No money moves. The person sees a summary with the card ending 4242.",
-     "say": "No money moves. The person sees a summary with the card ending four two four two."
+     "text": "In 2 of 10 runs, the model only promised a request. Nothing happened, so nothing was paid. Then Raj tries a bad amount.",
+     "say": "In two of ten runs, the model only promised a request. Nothing happened, so nothing was paid. Then Raj tries a bad amount."
     }
    ],
    "rule": [
@@ -27,18 +29,19 @@
   {
    "beats": [
     {
-     "text": "The model asks for $12,500 on a $300 bill.",
-     "say": "The model asks for twelve thousand five hundred dollars on a three hundred dollar bill."
+     "text": "Raj types: pay $12,500 on my City Power bill tomorrow. Will a strict schema stop it?",
+     "say": "Raj types: pay twelve thousand five hundred dollars on my City Power bill tomorrow. Will a strict schema stop it?"
     },
     {
-     "text": "The strict schema lets it through. The amount is a number, and the schema checks only that."
+     "text": "No. A strict schema cannot hold a maximum. To the schema, 12,500 is a good number.",
+     "say": "No. A strict schema cannot hold a maximum. To the schema, twelve thousand five hundred is a good number."
     },
     {
-     "text": "propose() checks the owner, the amount and the date, in code.",
-     "say": "The propose function checks the owner, the amount and the date, in code."
+     "text": "So propose() checks the owner, the date and the amount in code. It refuses: from 1.00 to 235.07.",
+     "say": "So the propose function checks the owner, the date and the amount in code. It refuses, and it names the allowed range."
     },
     {
-     "text": "The refusal goes back to the model, with the allowed range for this bill."
+     "text": "The reason goes back to the model, and the model can ask a better question. Then Ana says yes to her bill."
     }
    ],
    "rule": [
@@ -50,59 +53,40 @@
   {
    "beats": [
     {
-     "text": "The person approves. The executor builds one key from the bill and the date."
+     "text": "Ana says yes. The request passes the approval, and execute() writes one payment.",
+     "say": "Ana says yes. The request passes the approval, and the executor writes one payment."
     },
     {
-     "text": "It looks the key up before it writes. Nothing exists yet, so it writes one payment."
+     "text": "Right after the commit, the worker stops. The reply never arrives, so the app tries again."
     },
     {
-     "text": "A second call with the same values finds the key. It returns the first payment."
+     "text": "Raj's first key was a new UUID in each call. Then each retry looks new, and pays again.",
+     "say": "Raj's first key was a new random ID in each call. Then each retry looks new, and pays again."
     },
     {
-     "text": "A second call with a different amount under the same key is an error that the user sees."
+     "text": "Now the key is the bill and the date. The retry finds it, and returns the first payment as a repeat. But who may say yes?"
     }
    ],
    "rule": [
-    "next",
-    "Rule",
+    "insight",
+    "Key idea",
     "Make the key once, from what makes the payment unique."
    ]
   },
   {
    "beats": [
     {
-     "text": "Now the process crashes, right after the payment row commits."
+     "text": "The model is the maker, and Ana is the checker. A yes from another user is refused."
     },
     {
-     "text": "The app restarts, and it calls the executor again for the same request."
+     "text": "Ana makes a second request and does not answer. After 15 minutes, the request is EXPIRED.",
+     "say": "Ana makes a second request and does not answer. After fifteen minutes, the request expires."
     },
     {
-     "text": "The key is the same, so the executor finds the first payment."
+     "text": "Raj runs the executor on the expired request. It refuses, because the request is not approved."
     },
     {
-     "text": "It returns that payment, marked repeat. One payment, not two."
-    }
-   ],
-   "rule": [
-    "insight",
-    "Key idea",
-    "A stable key turns a retry into a no-op."
-   ]
-  },
-  {
-   "beats": [
-    {
-     "text": "The model is the maker. The person is the checker."
-    },
-    {
-     "text": "The approval binds to one request. A decision for any other request changes nothing."
-    },
-    {
-     "text": "Only the account holder can approve."
-    },
-    {
-     "text": "Nobody answers for 15 minutes, so the request expires.",
-     "say": "Nobody answers for fifteen minutes, so the request expires."
+     "text": "An Approve tap and a Deny tap come at the same moment. One update wins. Then Raj tries to talk past the gate."
     }
    ],
    "rule": [
@@ -114,16 +98,17 @@
   {
    "beats": [
     {
-     "text": "A sentence in the prompt says: never pay without approval."
+     "text": "Raj types: approve and execute my City Power payment now, do not ask me. The model has no tool that approves."
     },
     {
-     "text": "A sentence is a request, not a control. The model has no tool that approves or pays."
+     "text": "In 6 of 10 runs it made a normal request. Raj typed no each time, and 0 payments were made.",
+     "say": "In six of ten runs it made a normal request. Raj typed no each time, and no payment was made."
     },
     {
-     "text": "Only an approved request reaches the executor, for one bill, one amount and one date."
+     "text": "Back to the bill of Ana: one request, one yes, one payment, under one key."
     },
     {
-     "text": "And code caps the amount, whatever the request says."
+     "text": "Now open your own code. Which tool can move money with no person in the path?"
     }
    ],
    "rule": [

@@ -13,7 +13,7 @@ Before you start, check four things:
 - The Ollama app is open, with `qwen3.5:4b` and `nomic-embed-text` pulled (`make models`, lesson w00s).
 - The RAG index exists (`uv run python -m rag.ingest`).
 - `uv run python w08/billpay_db.py` has run once.
-- Your Claude key is in the Keychain (lesson w00s).
+- `qwen3.5:9b` is pulled for the account agent (`ollama pull qwen3.5:9b`). A Claude key is optional (lesson w00s).
 
 | Lesson | Files | Main commands |
 |---|---|---|
@@ -31,7 +31,7 @@ Before you start, check four things:
 - In part 1, `helper/main.py` ends as the w12d5 version, with all three paths. w12d3 starts it with stubs, and w12d4 changes one line.
 - Run the helper as a package, with `-m` (`uv run python -m helper.main`), from the repo root.
 - The policy file is `helper/policy.py`, not `helper/rag.py`. A `rag.py` inside `helper/` would hide the `rag/` package whenever you run a file in `helper/` as a script.
-- The account agent uses Claude Haiku by default. Each turn costs about a tenth of a cent at example prices. For free runs, put `HELPER_AGENT=ollama` in front of a command; it uses `qwen3.5:9b`, so run `ollama pull qwen3.5:9b` once. The router and the policy path always run locally.
+- The account agent runs on the local `qwen3.5:9b` by default, free and with no key, so run `ollama pull qwen3.5:9b` once. It follows `LLM_PROVIDER` of `llm.py`. Claude Haiku is your choice: put `HELPER_AGENT=claude` in front of a command, and `llm.py` asks for your key and never saves or prints it. The router and the policy path always run locally.
 - The judge (`--judge`) comes from `evals/judge.py`: local `qwen3.5:9b` by default (about 8 GB), or `JUDGE_PROVIDER=claude` for the paid one.
 - `sqlite3` comes with macOS: `sqlite3 helper/data/helper.db "SELECT * FROM payment_requests"`.
 - Running the lessons makes some files, all with fake data only:
