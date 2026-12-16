@@ -309,8 +309,8 @@ Phase 2, small items, in parallel. Two writer subagents on Mac 1 (each in its ow
   3. `golive.sh` prints "golive failed" when it has nothing new to commit: print that there is nothing new.
   4. `figcheck.js` checks labels at the normal size only: add a pass at `?dsize=115`. The stage labels do not follow that setting: fix or record why.
   5. The geocheck BEND warning in the w08d9 stage (approve to tools).
-  7. w12d6 and `labs/w12/collect.py`: Haiku, `HELPER_AGENT=ollama` and "two cents" (found by the w12d5 redo).
   6. w09d10 and w09d11: two sentences that the w09d9 measures contradict (the payment tool, model_calls 0).
+  7. w12d6 and `labs/w12/collect.py`: Haiku, `HELPER_AGENT=ollama` and "two cents" (found by the w12d5 redo).
 - Mac 2: the training run for the w11d5 part 2 loss chart (2B model). Then Writer A puts the real chart in w11d5.
 - Last, alone, on a quiet Mac 1: the 18 run times of w11d12. Then add w11d12 to `course.json` and go live.
 - Done when: each item is live or written here as not possible, with the reason. Estimate: 3 to 5 hours.
@@ -318,7 +318,7 @@ Phase 2, small items, in parallel. Two writer subagents on Mac 1 (each in its ow
 Phase 3, sound and video (item 19). Voice and render on Mac 2 through remote.sh, under the render lock. Algieba voice only.
 - 3a, wrong sound first, in course order. A lesson is here when its sound says a fact that the text no longer says.
   - The 32 redo lessons: a new Listen track, new tour audio and their 95 videos. The RETROFIT entry of each lesson lists the wrong lines.
-  - The tours that play fully silent now: 9 redo lessons (w08d8, w08d9, w09d5, w10d6, w10d7, w10d8, w13d1, w13d2, w14d5).
+  - The tours that play fully silent now: 12 redo lessons (w08d8, w08d9, w09d5, w09d9, w10d6, w10d7, w10d8, w11d6, w12d5, w13d1, w13d2, w14d5).
   - The tours with some silent steps: 17 lessons (w01d3, w02d3, w02d6, w02d9, w03d2, w03d6, w04d3, w04d4, w05d1, w06d8, w07d5, w08d2, w08d3, w08d7, w09d3, w13d7, w14d9).
   - Narration of other lessons that names the Haiku screen or a removed number (found in the redo reports).
 - 3b, then every other lesson in course order:
