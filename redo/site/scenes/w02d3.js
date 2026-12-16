@@ -25,9 +25,9 @@
   var PARTS = [
     [[], [sys, hist(12, 'history'), q], [sys, hist(12, 'history'), q, reply], [sys, hist(12, 'history'), q, reply]],
     [[sys, q], [sys, hist(10, '9 turns'), q], [sys, hist(14, '12 turns'), q], [sys, hist(14, '12 turns'), q]],
-    // the local cut keeps the start and the end; the middle stays as a faded ghost
+    // the local cut keeps the end, about half a window; the start stays as a faded ghost
     [[sys, hist(21, '12 case notes'), q]].concat([0, 0, 0].map(function () {
-      return [sys, hist(3, 'start'), { n: 7, label: 'cut', mat: 'purple', dim: true }, hist(3, 'end'), q]; })),
+      return [{ n: 8, label: 'cut', mat: 'purple', dim: true }, hist(7, 'end'), q]; })),
     // 113,000 of 1 million tokens is under 2 of 16 cells: drawn to scale
     [[hist(1.8, ''), q], [hist(0.6, ''), dis, hist(0.6, ''), q], [{ n: 0.5, mat: 'purple' }, { n: 0.5, mat: 'yellow' }], [hist(1.8, ''), q]],
     [[gap(14), reply], [sys, q, gap(11), reply], [sys, q, note, note, note, note, note, gap(1), reply], [sys, q, note, note, note, note, note, gap(1), reply]]
@@ -36,7 +36,7 @@
     [['aw'], ['aw'], ['aw'], ['wm']], [[], ['aw'], ['ca', 'aw'], ['wm']]];
   var HI = [[['win'], ['app'], ['win'], ['win']], [['side'], ['app'], ['win'], []], [['docs'], ['win'], ['llm'], ['app']],
     [['win'], ['win'], ['win'], ['llm']], [['win'], ['win'], ['docs'], ['app']]];
-  var WIN_NAME = ['Context window: 4,096 tokens', 'Context window: 4,096 tokens', 'Ollama default: 4,096 tokens', 'Context window: 1 million tokens', 'Context window: 4,096 tokens'];
+  var WIN_NAME = ['Context window: 4,096 tokens', 'Context window: 4,096 tokens', 'Test server: 4,096 tokens', 'Context window: 1 million tokens', 'Context window: 4,096 tokens'];
   var LLM_NAME = ['LLM', 'LLM', 'Local model (Ollama)', 'Hosted model', 'Local model (Ollama)'];
 
   function scene(s, b) {
@@ -79,7 +79,7 @@
     }
     if (s === 2) {
       over += pill(CL[0], 'about 6,080 prompt tokens planned', 'sand', 0);
-      if (at(1)) over += pill(CL[1], 'cut: the middle of the prompt', 'danger', 1);
+      if (at(1)) over += pill(CL[1], 'cut: the system prompt, the first notes', 'danger', 1);
       if (at(2)) over += pill(CR[0], 'no error in your code', 'danger', 2);
       if (at(2)) over += say(BOT_SAY, 'Summary: the customer disputes a charge and asks for a review.', 'bot', 2, 160);
       if (at(3)) over += pill(CR[1], 'prompt_tokens: far below the estimate', 'violet', 3);
@@ -115,7 +115,7 @@
       : s === 3 ? (b === 0 ? ['113,000 of 1 million', 'good'] : b === 1 ? ['Full of look-alikes', 'warn'] : b === 2 ? ['300 focused tokens', 'good'] : ['A big prompt, a slow start', 'warn'])
       : (b < 1 ? ['500 kept for the reply', 'good'] : b < 2 ? ['1,180 planned', 'good'] : ['2,930, plus 500 for the reply', 'good']);
     var sees = s === 0 ? ['Only what is in the window', 'good'] : s === 1 ? ['The whole chat, again', 'warn']
-      : s === 2 ? (b < 1 ? ['Not sent yet', 'warn'] : ['Start and end, no middle', 'bad'])
+      : s === 2 ? (b < 1 ? ['Not sent yet', 'warn'] : ['Only the end of the prompt', 'bad'])
       : s === 3 ? (b === 1 ? ['Facts and distractors', 'warn'] : b === 2 ? ['Only what matters', 'good'] : ['All 113,000 tokens', 'good'])
       : (b < 2 ? ['Not filled yet', 'warn'] : ['The best 5 notes', 'good']);
     var err = s === 0 ? (b < 2 ? ['None', 'good'] : ['84 tokens over', 'bad'])
