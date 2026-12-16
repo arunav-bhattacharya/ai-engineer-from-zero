@@ -133,11 +133,17 @@
      "Put the key back the way it was."
     ],
     "expect": "First run: both lines show `PAY-0001`, the retry shows `(attempt 2)`, and the last line is `payments stored: 1`. With the attempt number in the key, the retry gets `PAY-0002` and `payments stored: 2`: a double charge. Temporal raises the attempt number on every retry, so a key must never include it."
+   },
+   "fig": {
+    "id": "retry",
+    "title": "The same key gives the same payment",
+    "lead": "The crash and the retry from `w14/pay_step.py`.",
+    "caption": "The worker crashes before it saves the first result. The API finds the key, so it returns the stored payment and does not charge again."
    }
   },
   {
    "h": "Tools behind a gateway, with least privilege",
-   "body": "Agents must never hold raw credentials. The rule is least privilege: each part gets only the access that it needs. Put a tool gateway in front of every tool. The gateway is one front door for all tool calls, and it checks each call against rules like these:\n\n- credentials scoped to one tenant, never shared\n- an allow-list of tools for each agent\n- read tools and write tools kept apart\n- a rate limit for each tool\n\nWhy so strict? In April 2026, a coding agent at PocketOS found an API token with too much access in an unrelated file. The agent deleted a production volume in about 9 seconds, and the backups were on the same volume ([The Register](https://www.theregister.com/2026/04/27/cursoropus_agent_snuffs_out_pocketos/)). A token scoped to the task can stop that.\n\nAdd a rule for prompt injection (w10d3). Prompt injection is text that the agent reads, from a user, a web page or a document, that tries to override your instructions. The \"Agents Rule of Two\" of Meta (October 2025, explained by [Simon Willison](https://simonwillison.net/2025/Nov/2/new-prompt-injection-papers/)) says that one session can combine at most two of these three:\n\n1. untrusted input\n2. sensitive data or systems\n3. the power to change state or to talk to the outside world\n\nA bill-pay agent needs the last two. So its input must be trusted, or a person must approve each write. The \"lethal trifecta\" of Willison is the same idea.\n\nThe tool protocol changed in 2026 too. MCP (Model Context Protocol) is a standard way to give tools to agents from separate servers. The [MCP specification of 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) is stateless: there is no initialize handshake and no session ID. So an MCP server can now scale like any stateless service. The release post says that any request \"can now land on any server instance behind a plain round-robin load balancer\".",
+   "body": "Agents must never hold raw credentials. The rule is least privilege: each part gets only the access that it needs. Put a tool gateway in front of every tool. The gateway is one front door for all tool calls, and it checks each call against rules like these:\n\n- credentials scoped to one tenant, never shared\n- an allow-list of tools for each agent\n- read tools and write tools kept apart\n- a rate limit for each tool\n\nPut the calls to slow tools on a queue, such as SQS. A group of workers takes the jobs at a speed that the tool can handle. Thus one slow tool does not block the other tools.\n\nWhy so strict? In April 2026, a coding agent at PocketOS found an API token with too much access in an unrelated file. The agent deleted a production volume in about 9 seconds, and the backups were on the same volume ([The Register](https://www.theregister.com/2026/04/27/cursoropus_agent_snuffs_out_pocketos/)). A token scoped to the task can stop that.\n\nAdd a rule for prompt injection (w10d3). Prompt injection is text that the agent reads, from a user, a web page or a document, that tries to override your instructions. The \"Agents Rule of Two\" of Meta (October 2025, explained by [Simon Willison](https://simonwillison.net/2025/Nov/2/new-prompt-injection-papers/)) says that one session can combine at most two of these three:\n\n1. untrusted input\n2. sensitive data or systems\n3. the power to change state or to talk to the outside world\n\nA bill-pay agent needs the last two. So its input must be trusted, or a person must approve each write. The \"lethal trifecta\" of Willison is the same idea.\n\nThe tool protocol changed in 2026 too. MCP (Model Context Protocol) is a standard way to give tools to agents from separate servers. The [MCP specification of 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) is stateless: there is no initialize handshake and no session ID. So an MCP server can now scale like any stateless service. The release post says that any request \"can now land on any server instance behind a plain round-robin load balancer\".",
    "refs": [
     {
      "title": "Cursor and Opus agent snuffs out PocketOS (The Register, 2026)",
@@ -168,7 +174,7 @@
   },
   {
    "h": "Budgets, traces and evals",
-   "body": "Budgets must not depend on the model. Check them in code before every model call:\n\n- a maximum number of steps\n- a maximum spend per run, in dollars\n- a time limit on the wall clock\n- a kill switch that works even when the model misbehaves\n\n**Check budgets in code before every model call.** Watch for loops too. A usual sign is the same tool, called four times with the same arguments ([techinterview.org](https://www.techinterview.org/post/3233476823/agent-system-design-interview/)). Send tool errors back as structured data, so that the model can recover. And summarize old steps, because 40 tool calls can pass 100,000 tokens of history.\n\nThe numbers from `w14/agent_budget.py` show why caps matter. The model keeps no memory between calls (w08d3). So every step sends the whole history again, and each step costs more than the step before it. In the script, a 40-step run costs about $4.22, and a cap of 50 cents stops it after step 13. One run can cost cents or tens of dollars. A cap that stops a run halfway is the only thing between a loop and the bill.\n\nFor observability, emit one span per model call and per tool call. A span is one timed step in the trace of a run. Use the [OpenTelemetry GenAI conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/), the shared names that most monitoring tools read. You need these:\n\n- replay of any run\n- alerts on loops and budgets\n- private traces, because traces hold user data\n\nFor evals, score each step of a run, and its final answer too. On flows that move money, use pass^k: all k tries must pass ([Anthropic on agent evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). Output changes from run to run, so one pass can be luck. w14d7 adds a fintech prompt about testing agents in simulation.",
+   "body": "Budgets must not depend on the model. Check them in code before every model call:\n\n- a maximum number of steps\n- a maximum spend per run, in dollars\n- a time limit on the wall clock\n- a kill switch that works even when the model misbehaves\n\n**Check budgets in code before every model call.** Watch for loops too. A usual sign is the same tool, called four times with the same arguments ([techinterview.org](https://www.techinterview.org/post/3233476823/agent-system-design-interview/)). Send tool errors back as structured data, so that the model can recover. And summarize old steps, because 40 tool calls can pass 100,000 tokens of history.\n\nThe numbers from `w14/agent_budget.py` show why caps matter. The model keeps no memory between calls (w08d3). So every step sends the whole history again, and each step costs more than the step before it. In the script, a 40-step run costs about $4.22, and a cap of 50 cents stops it after step 13. One run can cost cents or tens of dollars. A cap that stops a run halfway is the only thing between a loop and the bill.\n\nFor observability, emit one span per model call and per tool call. A span is one timed step in the trace of a run. Use the [OpenTelemetry GenAI conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/), the shared names that most monitoring tools read. You need these:\n\n- replay of any run\n- alerts on loops and budgets\n- private traces, because traces hold user data\n\nSend each span to a Kafka topic. The alerts, the billing and the trace store then read the same events, each at its own speed.\n\nKeep the full traces in S3, and put large tool results there too. The workflow history then holds only the address of the result. This matters, because [Temporal limits one history to 51,200 events or 50 MB](https://docs.temporal.io/workflow-execution/limits).\n\nFor evals, score each step of a run, and its final answer too. On flows that move money, use pass^k: all k tries must pass ([Anthropic on agent evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). Output changes from run to run, so one pass can be luck. w14d7 adds a fintech prompt about testing agents in simulation.",
    "refs": [
     {
      "title": "What the agent system design interview really tests (techinterview.org)",
@@ -184,6 +190,16 @@
      "title": "Demystifying evals for AI agents (Anthropic Engineering, 2026)",
      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
      "kind": "read"
+    },
+    {
+     "title": "Workflow Execution limits (Temporal docs)",
+     "url": "https://docs.temporal.io/workflow-execution/limits",
+     "kind": "docs"
+    },
+    {
+     "title": "Introduction to Apache Kafka",
+     "url": "https://kafka.apache.org/intro",
+     "kind": "docs"
     }
    ],
    "try": {
@@ -195,6 +211,12 @@
      "Compare the costs of the 40-step run with and without compaction."
     ],
     "expect": "A 40-step run costs `4.22` dollars, or `1.35` with compaction. The $0.50 cap stops it after step 13, at `$0.49`. The $0.25 cap stops it after step 8, at `$0.20`."
+   },
+   "fig": {
+    "id": "stream",
+    "title": "One stream of steps feeds three readers",
+    "lead": "Each step of a run is one event, and each reader takes all the events.",
+    "caption": "The stream reports what happened. The caps still run in code before each model call, because a report comes too late to stop a cost."
    }
   },
   {
