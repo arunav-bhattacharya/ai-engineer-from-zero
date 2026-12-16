@@ -57,3 +57,15 @@ def test_the_cap_stops_a_model_that_never_stops(monkeypatch, ran):
     monkeypatch.setattr("builtins.input", lambda prompt: "y")
     assert "support" in agent.answer([{"role": "user", "content": "pay"}])
     assert len(ran) == agent.MAX_STEPS
+
+
+def test_pay_check_names_each_kind_of_miss():
+    sys.path.insert(0, W08)
+    import pay_check   # noqa: E402
+    sys.path.remove(W08)
+    p, t = pay_check.POWER, pay_check.POWER_TODAY
+    right = [[p], [t]]
+    assert pay_check.verdict([t], right) == "right"
+    assert pay_check.verdict([], right) == "no payment"
+    assert pay_check.verdict([p, t], right) == "double"
+    assert pay_check.verdict([pay_check.WATER], right) == "wrong payment"

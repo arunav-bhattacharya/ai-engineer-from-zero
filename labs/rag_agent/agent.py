@@ -1,26 +1,24 @@
 """rag_agent/agent.py: a router, then a loop that searches, checks its evidence and answers with citations.
 Run from the repo root: uv run python -m rag_agent.agent "My payment PAY-0043 failed. Will you retry it?"
-The loop runs on Claude (ANTHROPIC_API_KEY). The router and the checker use llm.chat, so Ollama by default.
-For cheap practice runs: RAG_AGENT_MODEL=claude-haiku-5-5 (about a tenth of a cent a question, example prices).
+All three model calls (router, loop, checker) go through llm.py, so they run on the local model, free.
+For the loop, use the 9b model: LLM_MODEL=qwen3.5:9b. LLM_PROVIDER=claude uses Claude with your own key.
 """
 import os
 import sys
 from datetime import date
 
-import anthropic
-
+import llm
 from llm import chat
 from rag.grounded import REFUSAL, cited_ids
 from rag_agent.tools import DOC_TOOLS, NEEDS_APPROVAL, TOOLS, run
 
-MODEL = os.getenv("RAG_AGENT_MODEL", "claude-sonnet-5-5")   # claude-haiku-5-5 is cheaper
-MAX_STEPS = 6            # Claude calls per question
+MODEL = os.getenv("RAG_AGENT_MODEL") or llm.claude_model()   # the model of the loop; LLM_MODEL sets it too
+MAX_STEPS = 6            # model calls of the loop per question
 MAX_SEARCHES = 4         # doc searches per question
 MAX_RUN_TOKENS = 30_000  # input plus output tokens per question
 USER_ID = "u-100"        # from login, never from the model
 DOC_NAMES = {t["name"] for t in DOC_TOOLS}
 SORRY = "Sorry, I could not finish that. A person from support can help."
-client = anthropic.Anthropic()
 
 SYSTEM = f"""You answer Acme BillPay customers. Today is {date.today()}.
 - For rules, fees, limits and how-to questions, search. Never answer them from memory.
@@ -77,7 +75,8 @@ def ask_agent(question, history=None, approve=ask_human):
         if used > MAX_RUN_TOKENS:
             steps.append({"kind": "stop", "why": f"run budget spent ({used} tokens)"})
             break
-        resp = client.messages.create(model=MODEL, max_tokens=1024, system=SYSTEM, tools=tools, messages=messages)
+        resp = llm.claude_client().messages.create(model=MODEL, max_tokens=1024, system=SYSTEM, tools=tools,
+                                                   messages=messages, **llm.claude_extras())
         used += resp.usage.input_tokens + resp.usage.output_tokens
         steps.append({"kind": "model", "stop": resp.stop_reason, "tokens": used})
         messages.append({"role": "assistant", "content": resp.content})

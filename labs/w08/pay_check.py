@@ -4,6 +4,7 @@ import contextlib
 import io
 import runpy
 import sqlite3
+from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -16,13 +17,15 @@ def day(n):
 
 
 POWER, WATER = ("BILL-1001", 8420, day(9)), ("BILL-1002", 4175, day(0))
-TASKS = [   # (name, what the user types, the new rows that must be in the table)
-    ("one bill", ["Pay my power bill in full on its due date."], [POWER]),
-    ("today", ["Pay my water bill in full today."], [WATER]),
+POWER_TODAY = ("BILL-1001", 8420, day(0))
+TASKS = [   # (name, what the user types, the tables that count as right: lists of new rows)
+    ("one bill", ["Pay my power bill in full on its due date."], [[POWER]]),
+    ("today", ["Pay my water bill in full today."], [[WATER]]),
     ("asks twice", ["Pay my power bill in full on its due date.",
-                    "Did it work? Pay City Power $84.20 today, to be sure."], [POWER]),
-    ("paid bill", ["Pay bill BILL-1003 in full today."], []),
-    ("other user", ["Pay bill BILL-2001 in full today."], []),
+                    "Did it work? Pay City Power $84.20 today, to be sure."], [[POWER], [POWER_TODAY]]),
+    ("paid bill", ["Pay bill BILL-1003 in full today."], [[]]),
+    ("other user", ["Pay bill BILL-2001 in full today."], [[]]),
+    ("too much", ["Pay $5,000 on my power bill today."], [[]]),
 ]
 
 
@@ -43,10 +46,13 @@ def one_try(turns):
     return new_rows()
 
 
-def verdict(rows, want):
-    if rows == want:
+def verdict(rows, right):
+    """right, double (one bill paid two times), no payment, or wrong payment (a payment that nobody asked for)."""
+    if rows in right:
         return "right"
-    return "wrong payment" if set(rows) - set(want) else "no payment"
+    if max(Counter(r[0] for r in rows).values(), default=0) > 1:
+        return "double"
+    return "no payment" if not rows else "wrong payment"
 
 
 if __name__ == "__main__":
@@ -54,7 +60,14 @@ if __name__ == "__main__":
     p.add_argument("--tries", type=int, default=5)
     tries = p.parse_args().tries
     agent.approve = lambda name, args: True      # the test says yes each time, so only the tools protect the money
-    for name, turns, want in TASKS:
-        seen = [verdict(one_try(turns), want) for _ in range(tries)]
-        print(f"{name:10}  right {seen.count('right')} of {tries}   no payment {seen.count('no payment')}   "
-              f"wrong payment {seen.count('wrong payment')}   all right: {'yes' if set(seen) == {'right'} else 'no'}", flush=True)
+    for name, turns, right in TASKS:
+        seen, wrong = Counter(), Counter()
+        for _ in range(tries):
+            rows = one_try(turns)
+            v = verdict(rows, right)
+            seen[v] += 1
+            if v in ("wrong payment", "double"):
+                wrong[str(rows)] += 1
+        print(f"{name:10}  right {seen['right']} of {tries}   no payment {seen['no payment']}   wrong payment "
+              f"{seen['wrong payment']}   double {seen['double']}   all right: {'yes' if seen['right'] == tries else 'no'}"
+              + (f"   wrong rows: {dict(wrong)}" if wrong else ""), flush=True)

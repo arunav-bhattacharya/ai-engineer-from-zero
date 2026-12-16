@@ -1,7 +1,7 @@
 """rag_agent/compare.py: the RAG pipeline and the agent on the same questions, side by side.
 Part 1: the eval test set and code checks. Part 2: the compare cases of rag/compare.py plus multi-hop ones.
 Run from the repo root: uv run python -m rag_agent.compare
-The agent part calls Claude about 30 times: a few cents on claude-haiku-5-5, about a dollar on Sonnet (example prices).
+It runs on the local model, free. With the 9b model, the agent part takes some minutes.
 """
 import json
 import time
