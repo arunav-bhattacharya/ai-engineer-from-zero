@@ -1,58 +1,69 @@
 # w11/read_bill.py
-# Turn a bill image into checked JSON with a vision model.
-# Local by default: qwen3.5:4b in Ollama reads images. LLM_PROVIDER=claude uses Claude Haiku 5.5.
-#   uv run python w11/read_bill.py w11/bill.png        MAX_EDGE=300 uv run python w11/read_bill.py w11/bill.png
+# Turn a bill image into checked JSON with a vision model. One request shape for both paths: an image block, then the question.
+#   uv run python w11/read_bill.py w11/bill.png                     the local model (qwen3.5:4b reads images): no key, no cost
+#   MAX_EDGE=120 uv run python w11/read_bill.py w11/bill.png        shrink first, and watch the values go wrong
+#   LLM_PROVIDER=claude uv run python w11/read_bill.py w11/bill.png a paid API: your choice and your key (one call, under 1 cent)
 import base64
 import io
 import json
 import os
+import re
 import sys
-import urllib.request
 
-import anthropic
 from PIL import Image
 
-PROVIDER = os.getenv("LLM_PROVIDER", "ollama")
-LOCAL_MODEL = os.getenv("VISION_MODEL", "qwen3.5:4b")   # the course model also takes image input
-MAX_EDGE = int(os.getenv("MAX_EDGE", "1000"))           # shrink first: fewer 28x28 patches, fewer tokens
+import llm
+
+MAX_EDGE = int(os.getenv("MAX_EDGE", "1000"))   # shrink first: fewer patches, fewer tokens, a faster first reply
 ASK = ('Read this bill. Reply with JSON only: {"biller": string, "due_date": "YYYY-MM-DD", '
        '"amount_due": number}. Use null for anything you cannot read.')
+FIELDS = ("biller", "due_date", "amount_due")
 
 
-def png_base64(path):
+def png_base64(path, max_edge=MAX_EDGE):
     img = Image.open(path).convert("RGB")
-    img.thumbnail((MAX_EDGE, MAX_EDGE))          # keeps the shape
+    img.thumbnail((max_edge, max_edge))          # keeps the shape; never makes an image larger
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return base64.b64encode(buf.getvalue()).decode(), img.size
 
 
-def ask_claude(b64):
-    msg = anthropic.Anthropic().messages.create(
-        model="claude-haiku-5-5", max_tokens=300,
+def ask(b64, client=None, model=None):
+    """One Messages API call. llm.claude_client() is the local model unless LLM_PROVIDER=claude."""
+    client = client or llm.claude_client()
+    msg = client.messages.create(
+        model=model or llm.claude_model(), max_tokens=300, **llm.claude_extras(),
         messages=[{"role": "user", "content": [
             {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": b64}},
             {"type": "text", "text": ASK},       # image first, then the question
         ]}])
-    print("input tokens:", msg.usage.input_tokens)
-    return "".join(b.text for b in msg.content if b.type == "text")
+    used = msg.usage.input_tokens + (getattr(msg.usage, "cache_read_input_tokens", 0) or 0)
+    return "".join(b.text for b in msg.content if b.type == "text"), used
 
 
-def ask_local(b64):
-    body = {"model": LOCAL_MODEL, "stream": False, "format": "json", "think": False,
-            "messages": [{"role": "user", "content": ASK, "images": [b64]}]}
-    req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                 {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=300) as r:
-        return json.load(r)["message"]["content"]
+def parse(raw):
+    """The JSON object in the reply. Some models wrap it in a code fence."""
+    found = re.search(r"\{.*\}", raw, re.DOTALL)
+    return json.loads(found.group(0)) if found else {}
 
 
-b64, size = png_base64(sys.argv[1] if len(sys.argv) > 1 else "w11/bill.png")
-print("sent at", size)
-raw = ask_claude(b64) if PROVIDER == "claude" else ask_local(b64)
-data = json.loads(raw.strip().removeprefix("```json").removesuffix("```"))
-problems = [k for k in ("biller", "due_date", "amount_due") if data.get(k) is None]
-if not isinstance(data.get("amount_due"), (int, float, type(None))):
-    problems.append("amount_due is not a number")
-print(data)
-print("needs a person to check:", problems or "nothing")
+def problems(data):
+    """What a person must check. A wrong value in the right shape passes this check: compare it with the biller's record."""
+    found = [k for k in FIELDS if data.get(k) is None]
+    amount = data.get("amount_due")
+    if amount is not None and (isinstance(amount, bool) or not isinstance(amount, (int, float))):
+        found.append("amount_due is not a number")
+    due = data.get("due_date")
+    if due is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(due)):
+        found.append("due_date is not YYYY-MM-DD")
+    return found
+
+
+if __name__ == "__main__":
+    b64, size = png_base64(sys.argv[1] if len(sys.argv) > 1 else "w11/bill.png")
+    print("sent at", size)
+    raw, used = ask(b64)
+    data = parse(raw)
+    print(data)
+    print("input tokens:", used)
+    print("needs a person to check:", problems(data) or "nothing")
