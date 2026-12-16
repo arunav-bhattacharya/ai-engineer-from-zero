@@ -8,7 +8,7 @@
     return K.flow(phone, [
       { t: 'Speech to text', s: 'writes the words', m: 'peach' },
       { t: 'The model', s: 'picks a tool', m: 'mint' },
-      { t: 'Your code', s: 'checks, then pays', m: 'accent' },
+      { t: 'Your code', s: 'checks, pays', m: 'accent' },
       { t: 'Text to speech', s: 'says the reply', m: 'peach' }
     ], [], 'One turn of a voice agent in four stages. Speech to text changes the sound into text. The model picks a tool. Your code checks the values and can pay. Text to speech changes the reply into sound.');
   }
