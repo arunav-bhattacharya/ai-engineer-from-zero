@@ -1,11 +1,10 @@
-"""lg/graph.py: the w08d8 RAG agent rebuilt as a LangGraph graph: route, agent, approve, tools, check.
-Free, in the main project, on a local model through Ollama:
-  uv add langgraph langgraph-checkpoint-sqlite langchain-openai
+"""lg/graph.py: the RAG agent of rag_agent/ rebuilt as a LangGraph graph: route, agent, approve, tools, check.
+Free, in the main project, on a local model through Ollama (tested with langgraph 1.3.3):
   uv run python -m lg.run
-On Claude: langchain-anthropic 1.7.6 pins anthropic below 2.0, so it runs from envs/langchain (made by fw/setup_envs.sh):
-  uv add --project envs/langchain langgraph langgraph-checkpoint-sqlite
+The packages are in pyproject.toml. If your project does not have them: uv add langgraph langgraph-checkpoint-sqlite langchain-openai
+Claude is your choice, with your own key: langchain-anthropic 1.7.6 pins anthropic below 2.0, so it runs from
+envs/langchain (made by fw/setup_envs.sh), after: uv add --project envs/langchain langgraph langgraph-checkpoint-sqlite
   LG_PROVIDER=claude uv run --project envs/langchain python -m lg.run
-The API moves fast, so check the current LangGraph docs.
 """
 import os
 from typing import Literal
@@ -22,6 +21,7 @@ from rag_agent.tools import DOC_TOOLS, NEEDS_APPROVAL, TOOLS, run
 PROVIDER = os.getenv("LG_PROVIDER", "ollama")   # "ollama" (free, main project) or "claude" (envs/langchain)
 MODEL = os.getenv("LG_MODEL", {"ollama": "qwen3.5:9b", "claude": "claude-sonnet-5-5"}[PROVIDER])
 DOC_NAMES = {t["name"] for t in DOC_TOOLS}
+DECLINED = "Not executed: the user declined this payment. Ask what they want instead."   # the same words as billpay_agent.py
 
 
 def chat_model():
@@ -31,6 +31,9 @@ def chat_model():
         # 4096, not 1024: hidden thinking and the answer share max_tokens (Haiku 5.5 thinks by default).
         return ChatAnthropic(model=MODEL, max_tokens=4096)
     from langchain_openai import ChatOpenAI
+    # route() and finish() call llm.chat, which reads LLM_MODEL. Give the router and the checker the agent's model:
+    # on our test Mac, a 4b checker turned 18 of 24 drafts into a refusal, and a 9b checker 7 of 24.
+    os.environ.setdefault("LLM_MODEL", MODEL)
     # Ollama speaks the OpenAI format. reasoning_effort="none" turns qwen3.5's thinking off, as llm.py does.
     return ChatOpenAI(model=MODEL, base_url="http://localhost:11434/v1", api_key="ollama",
                       reasoning_effort="none", max_tokens=1024)
@@ -81,7 +84,7 @@ def build_graph(model=None, checkpointer=None):
         hits, results = dict(state["hits"]), []
         for c in state["messages"][-1].tool_calls:
             if c["name"] in NEEDS_APPROVAL and not state["approved"]:
-                text, err, chunks = "Not executed: the user declined this payment.", True, []
+                text, err, chunks = DECLINED, True, []
             else:
                 text, err, chunks = run(c["name"], c["args"], user_id)
             hits.update({ch["id"]: ch for ch in chunks})
