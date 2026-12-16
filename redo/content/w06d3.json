@@ -134,6 +134,12 @@
      "Run `uv run python -m rag.rewrite \"fees?\"`, and check if the `hyde` line still finds fee chunks."
     ],
     "expect": "A short help-doc paragraph full of fees, some of them invented. The `hyde` line still lists real chunks such as `late-fees.md#1`, because only the vector side uses the fake text."
+   },
+   "fig": {
+    "id": "hyde",
+    "title": "The fake answer goes only to vector search, and BM25 gets the real question",
+    "lead": "One short question on the two paths of `search()`.",
+    "caption": "The paths of `search()` in `rag/`. The fake answer is never shown to the user and never goes into the final prompt."
    }
   },
   {
@@ -204,6 +210,12 @@
      "Run `uv run python w06/self_query.py 'Metro Water bills under $100'`, and check the `payee` in the plan."
     ],
     "expect": "A `plan:` line with a query, a date range in March 2026 and `min_amount` 200. The exact JSON depends on the model. `filter first` lists only `bill-01` and `bill-03`, and `vector only` can include `bill-04`. With the 2027 date, the dates of the plan move. So the same words pick another month, and the list can come back empty."
+   },
+   "fig": {
+    "id": "plan",
+    "title": "Each part of the request becomes one field of the plan",
+    "lead": "The request of this part and the plan of `w06/self_query.py`.",
+    "caption": "The fields of the plan in this part. The exact JSON depends on the model. Code checks each value before it applies a filter."
    }
   }
  ],
