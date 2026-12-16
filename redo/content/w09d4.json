@@ -130,6 +130,12 @@
      "src": "# w09/expire_try.py: silence means no. Shrink the deadline, wait past it, then try to approve.\n# Run: uv run python w09/expire_try.py\nimport time\n\nimport approvals as a   # same folder\n\na.TTL_SECONDS = 2\np = a.propose(\"u-100\", \"billpay_schedule_payment\", {\"bill_id\": \"BILL-1001\", \"amount_usd\": 84.2, \"pay_date\": \"2030-01-15\"})\nprint(\"proposed\", p[\"request_id\"], \"| waiting 3 seconds without an answer\")\ntime.sleep(3)\ntry:\n    a.decide(p[\"request_id\"], \"u-100\", True, p[\"digest\"])\nexcept a.ApprovalError as e:\n    print(\"approve after the deadline -> refused:\", e)\n",
      "run": "uv run python w09/expire_try.py"
     }
+   },
+   "fig": {
+    "id": "pause",
+    "title": "The loop stops, the saved row waits, and the loop starts again from the row",
+    "lead": "One approval in three parts, with the row that waits between them.",
+    "caption": "The parts of `approvals.py`. In w09d5, Temporal starts the loop again after a crash."
    }
   },
   {
