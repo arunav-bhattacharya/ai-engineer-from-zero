@@ -1,7 +1,7 @@
 {
  "slug": "w01d3-context",
  "title": "The 4k context trap",
- "duration": 166.482,
+ "duration": 169.977,
  "scenes": [
   {
    "id": "ask",
@@ -30,54 +30,54 @@
    "id": "window",
    "beat": "FAMILIAR + NAME",
    "start": 14.146,
-   "end": 39.599,
+   "end": 41.951,
    "lines": [
     {
      "start": 14.546,
-     "end": 21.626,
+     "end": 21.681,
      "text": "Start with the context window: all the text that one call can hold. Its size is the context length, counted in tokens."
     },
     {
-     "start": 22.026,
-     "end": 29.676,
+     "start": 22.081,
+     "end": 30.204,
      "text": "Below twenty-four gigabytes of G P U memory, the default context length of Ollama is only four K tokens. About four thousand."
     },
     {
-     "start": 30.076,
-     "end": 35.949,
-     "text": "Your thirty-two gigabyte Mac is below that line, because mac O S gives the G P U only part of the shared memory."
+     "start": 30.604,
+     "end": 36.513,
+     "text": "From twenty-four gigabytes, it is thirty-two K. The thirty-two gigabyte test Mac is in that group."
     },
     {
-     "start": 36.349,
-     "end": 38.999,
-     "text": "And thirty pages do not fit in four thousand tokens."
+     "start": 37.013,
+     "end": 41.351,
+     "text": "But on a smaller Mac, thirty pages do not fit in four thousand tokens."
     }
    ]
   },
   {
    "id": "board",
    "beat": "ANALOGY + MAP",
-   "start": 39.599,
-   "end": 65.059,
+   "start": 41.951,
+   "end": 67.411,
    "lines": [
     {
-     "start": 39.999,
-     "end": 46.727,
+     "start": 42.351,
+     "end": 49.079,
      "text": "Think of a meeting room with a small whiteboard. When the board is full, someone wipes the oldest notes to make room."
     },
     {
-     "start": 47.127,
-     "end": 51.242,
+     "start": 49.479,
+     "end": 53.595,
      "text": "Nobody says a word. The meeting goes on, from what is left on the board."
     },
     {
-     "start": 51.642,
-     "end": 60.458,
+     "start": 53.995,
+     "end": 62.81,
      "text": "Map it. The board is the context window. The oldest notes are page one. The silent wipe is the cut that Ollama makes."
     },
     {
-     "start": 60.958,
-     "end": 64.459,
+     "start": 63.31,
+     "end": 66.811,
      "text": "So the model answers from what is left, and it sounds just as sure."
     }
    ]
@@ -85,27 +85,27 @@
   {
    "id": "test",
    "beat": "PREDICT + SHOW",
-   "start": 65.059,
-   "end": 92.46,
+   "start": 67.411,
+   "end": 95.956,
    "lines": [
     {
-     "start": 65.459,
-     "end": 71.836,
+     "start": 67.811,
+     "end": 74.453,
      "text": "Now a test. Hide one fact at the very top of a long document, and ask for it at the end."
     },
     {
-     "start": 72.236,
-     "end": 78.463,
+     "start": 74.853,
+     "end": 80.155,
      "text": "On the default four K, what does the model say? Pause, and make a guess."
     },
     {
-     "start": 80.763,
-     "end": 84.877,
-     "text": "It cannot find the fact. The top was cut, with no error."
+     "start": 82.455,
+     "end": 88.339,
+     "text": "On the llama C P P runner, it cannot find the fact. The top was cut, with no error."
     },
     {
-     "start": 85.277,
-     "end": 91.86,
+     "start": 88.739,
+     "end": 95.356,
      "text": "The context check script shows the cut. It prints the tokens that you sent, next to the tokens that the model read."
     }
    ]
@@ -113,32 +113,32 @@
   {
    "id": "raise",
    "beat": "SHOW",
-   "start": 92.46,
-   "end": 119.483,
+   "start": 95.956,
+   "end": 122.979,
    "lines": [
     {
-     "start": 92.86,
-     "end": 94.651,
+     "start": 96.356,
+     "end": 98.146,
      "text": "Raise the limit, best first."
     },
     {
-     "start": 95.051,
-     "end": 99.056,
+     "start": 98.546,
+     "end": 102.552,
      "text": "In the Ollama app, open Settings, and move the context length slider."
     },
     {
-     "start": 99.456,
-     "end": 105.198,
+     "start": 102.952,
+     "end": 108.694,
      "text": "Or set the Ollama context length variable, then quit and open Ollama again."
     },
     {
-     "start": 105.598,
-     "end": 114.158,
+     "start": 109.094,
+     "end": 117.654,
      "text": "Or send num c t x with each request, on the own A P I of Ollama. The Open A I style A P I has no such field."
     },
     {
-     "start": 114.658,
-     "end": 118.883,
+     "start": 118.154,
+     "end": 122.379,
      "text": "Then run the test again. With the bigger window, the fact comes back."
     }
    ]
@@ -146,27 +146,27 @@
   {
    "id": "cost",
    "beat": "GUARDRAIL",
-   "start": 119.483,
-   "end": 143.561,
+   "start": 122.979,
+   "end": 147.056,
    "lines": [
     {
-     "start": 119.883,
-     "end": 127.971,
+     "start": 123.379,
+     "end": 131.467,
      "text": "So why not set it huge? A bigger context uses more memory, because the model keeps working data for every token in the window."
     },
     {
-     "start": 128.371,
-     "end": 134.234,
+     "start": 131.867,
+     "end": 137.73,
      "text": "Thirty-two K suits this course. Ollama suggests at least sixty-four K for agents and coding tools."
     },
     {
-     "start": 134.634,
-     "end": 138.003,
+     "start": 138.13,
+     "end": 141.498,
      "text": "Read the result in the context column of ollama p s."
     },
     {
-     "start": 138.403,
-     "end": 142.961,
+     "start": 141.898,
+     "end": 146.456,
      "text": "And the rule: check the context size before you trust an answer about long text."
     }
    ]
@@ -174,27 +174,27 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 143.561,
-   "end": 166.482,
+   "start": 147.056,
+   "end": 169.977,
    "lines": [
     {
-     "start": 143.961,
-     "end": 150.236,
+     "start": 147.456,
+     "end": 153.731,
      "text": "So, where did page one go? Ollama cut it, in silence, to fit four K tokens."
     },
     {
-     "start": 150.636,
-     "end": 155.359,
+     "start": 154.131,
+     "end": 158.854,
      "text": "Check the context column of ollama p s, and raise the limit before you send long text."
     },
     {
-     "start": 155.759,
-     "end": 159.655,
+     "start": 159.254,
+     "end": 163.15,
      "text": "In your own scripts, print the input tokens next to the context size."
     },
     {
-     "start": 160.055,
-     "end": 165.882,
+     "start": 163.55,
+     "end": 169.377,
      "text": "Next comes Prompts and context in one picture. It looks at everything that fills the context window."
     }
    ]

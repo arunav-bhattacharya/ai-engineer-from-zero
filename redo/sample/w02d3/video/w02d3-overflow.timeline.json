@@ -1,7 +1,7 @@
 {
  "slug": "w02d3-overflow",
  "title": "What happens when the window overflows",
- "duration": 192.867,
+ "duration": 199.377,
  "scenes": [
   {
    "id": "ask",
@@ -96,31 +96,31 @@
    "id": "loud",
    "beat": "OBVIOUS FIX + BREAK",
    "start": 64.263,
-   "end": 86.884,
+   "end": 90.05,
    "lines": [
     {
      "start": 64.663,
-     "end": 69.026,
+     "end": 69.659,
      "text": "Perhaps you think: no problem. The server tells me when the prompt is too big."
     },
     {
-     "start": 69.426,
-     "end": 74.52,
+     "start": 70.059,
+     "end": 75.105,
      "text": "The Claude API does. It returns a four hundred error that says the prompt is too long."
     },
     {
-     "start": 74.92,
-     "end": 79.826,
-     "text": "Ollama does not. It cuts the prompt to fit, with no error at all."
+     "start": 75.505,
+     "end": 82.599,
+     "text": "Ollama does not. On the llama C P P runner, it cuts the prompt to fit, with no error at all."
     },
     {
-     "start": 80.226,
-     "end": 83.178,
+     "start": 82.999,
+     "end": 86.213,
      "text": "It keeps the start and the end, and it drops the middle."
     },
     {
-     "start": 83.578,
-     "end": 86.284,
+     "start": 86.613,
+     "end": 89.45,
      "text": "Well. So much for the server telling us."
     }
    ]
@@ -128,32 +128,32 @@
   {
    "id": "bag",
    "beat": "ANALOGY + MAP",
-   "start": 86.884,
-   "end": 110.726,
+   "start": 90.05,
+   "end": 113.892,
    "lines": [
     {
-     "start": 87.284,
-     "end": 90.391,
+     "start": 90.45,
+     "end": 93.557,
      "text": "Think of a suitcase at the gate, with a strict size limit."
     },
     {
-     "start": 90.791,
-     "end": 96.777,
+     "start": 93.957,
+     "end": 99.943,
      "text": "A gate agent repacks it without a word. The top and the bottom stay. The middle goes."
     },
     {
-     "start": 97.177,
-     "end": 98.753,
+     "start": 100.343,
+     "end": 101.919,
      "text": "You find out at the hotel."
     },
     {
-     "start": 99.253,
-     "end": 104.776,
+     "start": 102.419,
+     "end": 107.941,
      "text": "Now map it. The suitcase is the window. The size limit is the context length."
     },
     {
-     "start": 105.176,
-     "end": 110.126,
+     "start": 108.341,
+     "end": 113.292,
      "text": "The gate agent is Ollama. And the hotel is the summary that misses note three."
     }
    ]
@@ -161,32 +161,32 @@
   {
    "id": "default",
    "beat": "SHRINK + PREDICT + SHOW",
-   "start": 110.726,
-   "end": 147.56,
+   "start": 113.892,
+   "end": 154.071,
    "lines": [
     {
-     "start": 111.126,
-     "end": 117.392,
+     "start": 114.292,
+     "end": 120.266,
      "text": "So how big is the suitcase? On Ollama, the default depends on the memory of your graphics chip."
     },
     {
-     "start": 117.792,
-     "end": 126.649,
+     "start": 120.666,
+     "end": 129.689,
      "text": "Under twenty-four gigabytes, about four thousand tokens. Up to forty-eight, about thirty-two thousand. Above that, about two hundred fifty-six thousand."
     },
     {
-     "start": 127.049,
-     "end": 133.073,
-     "text": "A Mac with thirty-two gigabytes lands in the first group. So expect four thousand ninety-six."
+     "start": 130.089,
+     "end": 136.4,
+     "text": "The thirty-two gigabyte test Mac lands in the second group. It shows thirty-two thousand seven hundred sixty-eight."
     },
     {
-     "start": 133.473,
-     "end": 140.388,
-     "text": "Twelve notes of four hundred fifty tokens make five thousand four hundred. Pause, and make a guess. Do they fit?"
+     "start": 136.9,
+     "end": 147.157,
+     "text": "Now take a window of four thousand ninety-six. Twelve notes of four hundred fifty tokens make five thousand four hundred. Pause, and make a guess. Do they fit?"
     },
     {
-     "start": 142.688,
-     "end": 146.96,
+     "start": 149.457,
+     "end": 153.471,
      "text": "They do not. And the prompt tokens count comes back far below your estimate."
     }
    ]
@@ -194,32 +194,32 @@
   {
    "id": "check",
    "beat": "NAME + GUARDRAIL",
-   "start": 147.56,
-   "end": 174.397,
+   "start": 154.071,
+   "end": 180.907,
    "lines": [
     {
-     "start": 147.96,
-     "end": 153.309,
+     "start": 154.471,
+     "end": 159.82,
      "text": "That gives us the cheap check. The server reports its prompt tokens count on every call."
     },
     {
-     "start": 153.709,
-     "end": 159.206,
+     "start": 160.22,
+     "end": 165.717,
      "text": "Compare it with what you expected to send. A number far below your estimate means that text was cut."
     },
     {
-     "start": 159.606,
-     "end": 165.165,
+     "start": 166.117,
+     "end": 171.675,
      "text": "To raise the window, set the context length before Ollama starts, or pass it with one request."
     },
     {
-     "start": 165.665,
-     "end": 168.857,
+     "start": 172.175,
+     "end": 175.367,
      "text": "Then list the running models, and read the context size."
     },
     {
-     "start": 169.357,
-     "end": 173.797,
+     "start": 175.867,
+     "end": 180.307,
      "text": "But a bigger window uses more memory, so raise it only as far as you need."
     }
    ]
@@ -227,22 +227,22 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 174.397,
-   "end": 192.867,
+   "start": 180.907,
+   "end": 199.377,
    "lines": [
     {
-     "start": 174.797,
-     "end": 180.518,
+     "start": 181.307,
+     "end": 187.028,
      "text": "So, where did note three go? Ollama cut it, and it told nobody."
     },
     {
-     "start": 180.918,
-     "end": 187.427,
+     "start": 187.428,
+     "end": 193.937,
      "text": "Loud failures are easy to spot. To catch the quiet ones, check the prompt tokens count on every call."
     },
     {
-     "start": 187.827,
-     "end": 192.267,
+     "start": 194.337,
+     "end": 198.777,
      "text": "Next: a bigger window fixes the cut. Does it also fix the answer?"
     }
    ]

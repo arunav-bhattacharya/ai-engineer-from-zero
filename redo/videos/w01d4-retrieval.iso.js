@@ -162,7 +162,7 @@
       over += pill(214, -150, 'big chunk: noise, more tokens', 'sand', inA(lt, L[2] + 2.2));
       over += pill(214, -118, 'small chunk: loses the sentence with its rule', 'sand', inA(lt, L[2] + 4.2));
       over += pill(214, -86, 'never mix embedding models', 'danger', inA(lt, L[3] + 1.2), 'x');
-      over += pill(200, 160, 'five long chunks: the overflow is cut, no warning', 'danger', inA(lt, L[4] + 3.4));
+      over += pill(200, 160, 'under 24 GB, llamacpp: the overflow is cut, no warning', 'danger', inA(lt, L[4] + 3.4));
       return { links: '', ents: ents, packets: '', over: over };
     },
 

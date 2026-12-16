@@ -80,11 +80,11 @@
       var parts = full ? [{ n: 6, label: 'the last pages', mat: 'blue' }, { n: 2, label: 'question', mat: 'green' }] : [{ n: 3, label: 'text', mat: 'blue' }];
       var ents = D.Docs({ x: Wn.doc.x, y: Wn.doc.y, count: 30, highlight: on(3) }) + D.Budget({ x: Wn.win.x, y: Wn.win.y, cap: 8, parts: parts, highlight: on(0) && !on(2) }) +
         D.Model({ x: Wn.llm.x, y: Wn.llm.y }) + fade(D.Gpu({ x: Wn.gpu.x, y: Wn.gpu.y, memory: [{ f: .6, mat: 'purple' }], highlight: on(2) && !on(3) }), on(2) ? 1 : 0);
-      var over = name(Wn.doc, '30 pages', 'file') + P({ x: -56, y: 42, text: on(1) ? 'Context window: 4k tokens' : 'Context window', icon: 'file', tone: on(1) ? 'sand' : 'plain' }) + name(Wn.llm, 'Ollama', 'zap');
+      var over = name(Wn.doc, '30 pages', 'file') + P({ x: 44, y: 42, text: on(1) ? 'Context window: 4k tokens' : 'Context window', icon: 'file', tone: on(1) ? 'sand' : 'plain' }) + name(Wn.llm, 'Ollama', 'zap');
       over += pill(-200, -150, 'all the text that one call can hold', 'plain', inA(lt, L[0] + .4));
       over += pill(-200, -118, 'its size: the context length, in tokens', 'violet', inA(lt, L[0] + 3.4));
       over += pill(250, -10, 'below 24 GB of GPU memory: 4k (4,096)', 'sand', inA(lt, L[1] + 1));
-      over += fade(name(Wn.gpu, 'Your 32 GB Mac: the GPU gets only a part', 'zap'), inA(lt, L[2] + .6));
+      over += fade(name(Wn.gpu, 'From 24 GB: 32k (the 32 GB test Mac)', 'zap'), inA(lt, L[2] + .6));
       over += pill(-150, 170, '30 pages do not fit in 4,096 tokens', 'danger', inA(lt, L[3] + .3), 'x');
       var pk = loop(a.pts, lt, L[3], 99, 1.2, 'msg') + loop(b.pts, lt, L[3] + .8, 99, 1.2, 'msg');
       return { links: a.svg + b.svg, ents: ents, packets: pk, over: over };
@@ -113,7 +113,7 @@
       over += pill(-300, -40, 'the fact: at the very top', 'mint', inA(lt, L[0] + 1.4));
       over += pill(160, 60, 'the question: at the end', 'plain', inA(lt, L[0] + 3.6));
       over += rail('On the default 4k, what does the model say? Pause, and make a guess.', 'ink', inA(lt, L[1]) * (on(2) ? 0 : 1));
-      over += pill(-300, -8, 'cut, with no error', 'danger', inA(lt, L[2] + .6), 'x');
+      over += pill(-276, -8, 'llamacpp runner: cut, with no error', 'danger', inA(lt, L[2] + .6), 'x');
       over += chat(220, -170, 'A sure answer, without the fact.', 'bad', inA(lt, L[2] + 1.8));
       over += pill(160, 110, 'tokens sent: far more than 4k', 'sand', inA(lt, L[3] + 1.6));
       over += pill(160, 142, 'tokens the model read: 4k', 'danger', inA(lt, L[3] + 3.6));
