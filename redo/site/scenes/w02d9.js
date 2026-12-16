@@ -85,7 +85,7 @@
       if (at(1)) over += pill(RIGHT[1], '2  split: (3, 2, 4), swap → (2, 3, 4)', 'violet', 1);
       if (at(2)) over += pill(RIGHT[2], '3  score: (2, 3, 3)', 'plain', 2) + pill(RIGHT[3], '4  mask, then softmax per row', 'plain', 2);
       if (at(2)) over += pill(RIGHT[4], '5  mix and join: (3, 8)', 'plain', 2);
-      if (now(3)) over += S({ x: -290, y: -160, text: 'reshape(2, 3, 4): same shape, two tokens in one head', from: 'none', max: 190, enter: true });
+      if (now(3)) over += S({ x: -290, y: -160, text: 'reshape(2, 3, 4): same shape, head 1 holds both halves of token 1', from: 'none', max: 190, enter: true });
     }
     if (s === 2) {
       over += pill(RIGHT[0], 'x = x + f(norm(x))', 'violet', 0) + pill(RIGHT[1], 'RMSNorm before each half', 'plain', 0);
