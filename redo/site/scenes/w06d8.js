@@ -117,7 +117,7 @@
       if (now(2)) go('vl', 'd', 'heavy');
     }
     if (s === 3) {
-      over += note(T(0, -1), 'code lines: 127 by hand · 70 LangChain · 71 LlamaIndex', 'sand', 0);
+      over += note(T(0, -1), 'code lines: 129 by hand · 70 LangChain · 72 LlamaIndex', 'sand', 0);
       if (at(1)) over += note({ x: partX('vdb'), y: nameY('vdb') + 30 }, 'LlamaIndex: top k 2', 'danger', 1);
       if (at(2)) over += note(T(1, 0), 'LlamaIndex: the full file path goes into the prompt and the embedding', 'danger', 2);
       if (at(3)) over += note(T(0, 1), 'neither framework adds your refusal gate', 'danger', 3);
@@ -127,7 +127,7 @@
     if (s === 4) {
       over += note(T(0, 1), 'langchain-anthropic 1.7.6 needs anthropic below 2.0', 'danger', 0);
       over += note(T(0, -1), 'main project: anthropic>=2.3 · uv: No solution found', 'sand', 0);
-      if (at(1)) over += note(T(1, -1), 'no version given: uv picks 0.1.26 (July 2024)', 'danger', 1);
+      if (at(1)) over += note(T(1, -1), 'langchain-anthropic 1.9.1: no conflict', 'mint', 1);
       if (at(2)) over += note(T(1, 1), 'pin tested versions · give new libraries a lower bound', 'mint', 2);
     }
     if (s === 5) {
