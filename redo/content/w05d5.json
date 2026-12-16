@@ -102,6 +102,12 @@
      "src": "# w05/dot_vs_cos.py\n\"\"\"On raw vectors, dot product rewards length. Cosine looks only at direction.\"\"\"\nimport numpy as np\n\nq = np.array([0.8, 0.6, 0.0])\nchunks = {\"A\": np.array([0.6, 0.8, 0.0]),    # points almost the same way as q\n          \"B\": np.array([2.0, 0.0, 0.0])}    # points further away, but is twice as long\nfor name, v in chunks.items():\n    cosine = q @ v / (np.linalg.norm(q) * np.linalg.norm(v))\n    print(f\"{name}: dot {q @ v:.2f}   cosine {cosine:.2f}\")\n",
      "run": "uv run python w05/dot_vs_cos.py"
     }
+   },
+   "fig": {
+    "id": "length",
+    "title": "On raw vectors, B wins only because it is long",
+    "lead": "The three vectors of this part, on two axes.",
+    "caption": "The vectors are the example of this part. Each cosine is the dot product divided by the two lengths: 0.9 ÷ 0.906 and 3 ÷ 4.24."
    }
   },
   {
