@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "w08"))   # the labs of w08 import each other by name
+sys.path.append(str(pathlib.Path(__file__).parents[1] / "w08"))   # last, because w08/memory.py must not hide the package memory
 import load_handlers  # noqa: E402
 import openapi_agent  # noqa: E402
 import openapi_tools as ot  # noqa: E402
