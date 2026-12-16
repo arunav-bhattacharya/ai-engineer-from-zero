@@ -53,6 +53,16 @@ class FakeAnthropic:
         return item
 
 
+def use_paid_claude(monkeypatch):
+    """These tests play Claude replies, the learner's paid choice. The default is the local model."""
+    import llm
+    from helper import agent, guard
+    for mod, name, value in ((agent, "PROVIDER", "claude"), (agent, "MODEL", "claude-haiku-5-5"),
+                             (guard, "SCREEN_PROVIDER", "claude"), (guard, "SCREEN_MODEL", "claude-haiku-5-5"),
+                             (llm, "api_key", lambda provider: "fake-test-value")):
+        monkeypatch.setattr(mod, name, value)
+
+
 @pytest.fixture
 def sink(tmp_path, monkeypatch):
     """Every trace line goes to a temp file, with prompt capture ON, the worst case for a leak."""
@@ -66,6 +76,7 @@ def sink(tmp_path, monkeypatch):
     guard._recent.clear()
     FakeAnthropic.requests, FakeAnthropic.script = [], []
     monkeypatch.setattr(anthropic, "Anthropic", FakeAnthropic)
+    use_paid_claude(monkeypatch)
     return path
 
 

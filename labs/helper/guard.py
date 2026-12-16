@@ -1,5 +1,5 @@
 # helper/guard.py
-"""The guardrails, cheapest first. Code checks run on every turn; one Haiku screen runs only on the
+"""The guardrails, cheapest first. Code checks run on every turn; one screen call (the local model by default) runs only on the
 account path, where tools can act. Imported by helper/main.py.
 Try the free part: uv run python -c "from helper import guard; print(guard.mask_cards('card 4242 4242 4242 4242'))"
 """
@@ -12,14 +12,17 @@ from contextlib import nullcontext
 
 import anthropic
 
+import llm
 from helper import spend, trace
 
 RULES_VERSION = "screen-v2"        # bump on every rule change, so trigger rates stay comparable
 MAX_CHARS = 1000                   # OWASP LLM10: cap input size
 RATE = (10, 60)                    # at most 10 turns per 60 seconds per user
-# The screen uses the agent's provider: Claude by default; with HELPER_AGENT=ollama, openai or google it uses that
-# provider's model, so a run needs only one key (none for Ollama)
-AGENT = os.getenv("HELPER_AGENT") or "claude"
+# The screen uses the agent's provider: the local model by default (it follows LLM_PROVIDER of llm.py); with
+# HELPER_AGENT=claude, openai or google it uses that provider's model, so a run needs one key at most
+import llm
+
+AGENT = os.getenv("HELPER_AGENT") or {"claude": "claude", "openai": "openai"}.get(llm.PROVIDER, "ollama")
 SCREEN_PROVIDER = AGENT if AGENT in ("ollama", "openai", "google") else "claude"
 SCREEN_MODEL = os.getenv("HELPER_SCREEN_MODEL") or ("claude-haiku-5-5" if SCREEN_PROVIDER == "claude"
                                                    else os.getenv("HELPER_MODEL") or "qwen3.5:9b")
@@ -95,7 +98,7 @@ def screen(message):
     The SDK's own retries are off, so every try shows up in the trace and in the cost report."""
     if SCREEN_PROVIDER != "claude":
         return screen_compat(message)
-    client = anthropic.Anthropic(max_retries=0)
+    client = anthropic.Anthropic(api_key=llm.api_key("claude"), max_retries=0)
     for attempt in range(1, RETRIES + 2):
         with trace.span(f"chat {SCREEN_MODEL}", step="screen", rules=RULES_VERSION, attempt=attempt,
                         **{"gen_ai.request.model": SCREEN_MODEL}) as a:

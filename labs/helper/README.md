@@ -50,8 +50,8 @@ Two settings pick the models. `HELPER_AGENT` and `HELPER_MODEL` pick the account
 
 | Provider | What you need | The run |
 |---|---|---|
-| Ollama (free, local) | the Ollama app and `ollama pull qwen3.5:9b` | `HELPER_AGENT=ollama LLM_MODEL=qwen3.5:9b uv run python -m evals.run_helper --trials 3` |
-| Claude (default) | `ANTHROPIC_API_KEY`, from console.anthropic.com | `uv run python -m evals.run_helper --trials 3` |
+| Ollama (default: free, local) | the Ollama app and `ollama pull qwen3.5:9b` | `LLM_MODEL=qwen3.5:9b uv run python -m evals.run_helper --trials 3` |
+| Claude (your choice) | `ANTHROPIC_API_KEY`, from console.anthropic.com | `HELPER_AGENT=claude uv run python -m evals.run_helper --trials 3` |
 | OpenAI | `OPENAI_API_KEY`, from platform.openai.com | `HELPER_AGENT=openai HELPER_MODEL=MODEL uv run python -m evals.run_helper --trials 3` |
 | Google Gemini | `GEMINI_API_KEY`, from aistudio.google.com | `HELPER_AGENT=google HELPER_MODEL=MODEL uv run python -m evals.run_helper --trials 3` |
 

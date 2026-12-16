@@ -85,6 +85,16 @@ class FakeAnthropic:
         return FakeAnthropic.script.pop(0)
 
 
+def use_paid_claude(monkeypatch):
+    """These tests play Claude replies, the learner's paid choice. The default is the local model."""
+    import llm
+    from helper import agent, guard
+    for mod, name, value in ((agent, "PROVIDER", "claude"), (agent, "MODEL", "claude-haiku-5-5"),
+                             (guard, "SCREEN_PROVIDER", "claude"), (guard, "SCREEN_MODEL", "claude-haiku-5-5"),
+                             (llm, "api_key", lambda provider: "fake-test-value")):
+        monkeypatch.setattr(mod, name, value)
+
+
 @pytest.fixture
 def app(tmp_path, monkeypatch):
     monkeypatch.setattr(trace, "TRACE_FILE", str(tmp_path / "traces.jsonl"))
@@ -95,6 +105,7 @@ def app(tmp_path, monkeypatch):
     monkeypatch.setattr(anthropic, "Anthropic", FakeAnthropic)
     monkeypatch.setattr(intent, "chat", lambda messages, **kw: "account")      # the local router: free
     monkeypatch.setattr(spend, "BUDGET_DB", str(tmp_path / "budget.db"))
+    use_paid_claude(monkeypatch)
     return tmp_path
 
 
