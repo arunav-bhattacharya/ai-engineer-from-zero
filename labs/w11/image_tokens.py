@@ -1,7 +1,7 @@
 # w11/image_tokens.py
-# Estimate how many input tokens Claude charges for an image.
-# From Claude's vision docs: one token per 28x28 patch, after the image is shrunk to fit its tier.
-#   uv run python w11/image_tokens.py              the examples from the docs
+# Estimate how many input tokens Claude charges for an image. No model call, no key.
+# From the vision docs of Claude: one token per 28x28 patch, after the image is shrunk to fit its tier.
+#   uv run python w11/image_tokens.py              the examples
 #   uv run python w11/image_tokens.py 2880 1800    your own width and height
 import math
 import sys
@@ -18,7 +18,7 @@ def tokens(w, h):
 
 
 def fit(w, h, tier):
-    """Largest size with the same shape that fits the tier's limits."""
+    """Largest size with the same shape that fits the limits of the tier."""
     max_edge, max_tokens = TIERS[tier]
     long_side, short_side = max(w, h), min(w, h)
     for L in range(min(long_side, max_edge), 0, -1):
@@ -27,10 +27,11 @@ def fit(w, h, tier):
             return (L, S) if w >= h else (S, L)
 
 
-SIZES = [tuple(map(int, sys.argv[1:3]))] if len(sys.argv) > 2 else [(1000, 1000), (1920, 1080), (4032, 3024), (1200, 400)]
-for w, h in SIZES:
-    for tier in TIERS:
-        fw, fh = fit(w, h, tier)
-        t = tokens(fw, fh)
-        cost = t * PRICE_PER_M / 1e6 * 1000
-        print(f"{w}x{h} {tier:8}: sent as {fw}x{fh}, {t:,} tokens, ${cost:.2f} per 1,000 images")
+if __name__ == "__main__":
+    SIZES = [tuple(map(int, sys.argv[1:3]))] if len(sys.argv) > 2 else [(1000, 1000), (1920, 1080), (4032, 3024), (1200, 400)]
+    for w, h in SIZES:
+        for tier in TIERS:
+            fw, fh = fit(w, h, tier)
+            t = tokens(fw, fh)
+            cost = t * PRICE_PER_M / 1e6 * 1000
+            print(f"{w}x{h} {tier:8}: sent as {fw}x{fh}, {t:,} tokens, ${cost:.2f} per 1,000 images")
