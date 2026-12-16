@@ -1,0 +1,28 @@
+{
+ "chapters": [
+  {
+   "title": "A small front door",
+   "text": "It is late, and a colleague opens a pull request. You are asleep. Who reads the change? ...\n\nLet a program start. GitHub sends an event to your server, and your server starts a review. But do not let the front door do the work. GitHub wants a reply within ten seconds, and a local model needs much longer for a large change.\n\nSo the hook does three small things. It checks the event. It starts the review. And it replies."
+  },
+  {
+   "title": "Is this event real?",
+   "text": "The address of your hook is public. A stranger can send an event that looks perfect. How do you know the difference? ...\n\nYou share a secret with the sender. The sender mixes the secret with the message, and sends the result next to it. You do the same mix, and you compare. If one character changes on the way, the result is completely different.\n\nOne detail catches many people. Use the bytes exactly as they came. If you read the message and write it again, one space can move, and then a real event looks like a forged one."
+  },
+  {
+   "title": "The same event, again",
+   "text": "Now the same event comes a second time. Somebody pressed a button, or a reply got lost. Do you review the change twice? ...\n\nThink of a cloakroom. If each coat gets a random number, the same coat can hang there two times. But if the number comes from the coat, you see at once that it is already there.\n\nOur number comes from the commit. Same commit, same number, one review. And if the review cannot start, the hook says so with an error. It never says yes to an event that it lost."
+  },
+  {
+   "title": "Read the change",
+   "text": "Git shows a change in blocks, and each block has a header. The header tells you the first line and the number of lines. Those numbers matter, because the lines themselves have none.\n\nSo what does the model do? It reads one block, and it looks for a fault. First we asked it for the line number, and the number was often wrong. Models are poor at counting. ...\n\nNow the model copies the faulty line, and our code finds the number. Each side does the part that it is good at."
+  },
+  {
+   "title": "Pull the plug",
+   "text": "We killed the worker in the middle of a review. No goodbye, no cleanup. Then we started a new one.\n\nGit did not run again, because Temporal had its result. Only the two lost steps ran again. But they did not start at once. Nobody told Temporal that the worker was dead. It waited until the time limit of the step, and then it tried again.\n\nSo the limit has two sides. Too short, and a slow model fails. Too long, and you wait after each crash."
+  },
+  {
+   "title": "How good is it?",
+   "text": "Our reviewer works. But is it any good? We gave it changes with a known fault, and good changes too.\n\nThe small model found thirty-three of thirty-six faults. Wonderful! Then we looked at the good changes. It complained about twenty-eight of thirty-six. ...\n\nImagine a smoke alarm that rings all day. It never misses a fire. And after one week, you take out the battery.\n\nThe larger model was quiet. It found about half of the faults, and it gave two false alarms. That is a reviewer that you can use next to a person. Not in place of one."
+  }
+ ]
+}
