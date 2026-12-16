@@ -134,7 +134,7 @@ class ModelOutside(Scene):
         self.set_rail(s)
         self.play(*[FadeIn(P[k]) for k in ("code", "oll", "con")], GrowArrow(A["co"]), GrowArrow(A["cc"]), run_time=0.6)
         self.add(*[self.veil[k] for k in ("code", "oll", "con")])
-        q = T("Should the model go in a container?", 28, INK).move_to(DOWN * 2.4)
+        q = T("Does the model go in a container?", 28, INK).move_to(DOWN * 2.4)
         for k in range(5):
             self.step(s, k)
             if k == 4:

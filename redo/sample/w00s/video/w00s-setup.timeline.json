@@ -1,55 +1,55 @@
 {
  "slug": "w00s-setup",
  "title": "The model runs outside the containers, so it can use the GPU",
- "duration": 101.383,
+ "duration": 101.292,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 21.811,
+   "end": 21.72,
    "lines": [
     {
      "start": 0.4,
-     "end": 2.834,
+     "end": 2.817,
      "text": "Your Mac runs your code for this course."
     },
     {
-     "start": 3.234,
-     "end": 6.029,
+     "start": 3.217,
+     "end": 6.155,
      "text": "It also runs a local model in the Ollama app."
     },
     {
-     "start": 6.429,
-     "end": 11.278,
+     "start": 6.555,
+     "end": 11.021,
      "text": "And it runs two services: Postgres for data, and Phoenix for traces."
     },
     {
-     "start": 11.678,
-     "end": 15.553,
+     "start": 11.421,
+     "end": 15.665,
      "text": "A container keeps a program and all that it needs in one sealed package."
     },
     {
-     "start": 16.053,
-     "end": 19.911,
-     "text": "So should the model go in a container too? Make a guess. ..."
+     "start": 16.165,
+     "end": 19.82,
+     "text": "So does the model go in a container too? Make a guess. ..."
     }
    ]
   },
   {
    "id": "vm",
    "beat": "NAME",
-   "start": 21.811,
-   "end": 30.255,
+   "start": 21.72,
+   "end": 30.163,
    "lines": [
     {
-     "start": 22.211,
-     "end": 26.156,
+     "start": 22.12,
+     "end": 26.065,
      "text": "A container on a Mac runs inside a small Linux virtual machine."
     },
     {
-     "start": 26.556,
-     "end": 29.655,
+     "start": 26.465,
+     "end": 29.563,
      "text": "That virtual machine does not get the graphics processor."
     }
    ]
@@ -57,22 +57,22 @@
   {
    "id": "gpu",
    "beat": "WHY",
-   "start": 30.255,
-   "end": 42.487,
+   "start": 30.163,
+   "end": 42.396,
    "lines": [
     {
-     "start": 30.655,
-     "end": 33.952,
+     "start": 30.563,
+     "end": 33.861,
      "text": "A model run is a very large number of multiplications."
     },
     {
-     "start": 34.352,
-     "end": 37.891,
+     "start": 34.261,
+     "end": 37.8,
      "text": "The graphics processor does thousands of them at one time."
     },
     {
-     "start": 38.391,
-     "end": 41.887,
+     "start": 38.3,
+     "end": 41.796,
      "text": "So a model inside a container loses the graphics processor."
     }
    ]
@@ -80,22 +80,22 @@
   {
    "id": "split",
    "beat": "ANSWER",
-   "start": 42.487,
-   "end": 57.298,
+   "start": 42.396,
+   "end": 57.207,
    "lines": [
     {
-     "start": 42.887,
-     "end": 48.104,
+     "start": 42.796,
+     "end": 48.013,
      "text": "So the Ollama app runs the model as a normal Mac app, outside the containers."
     },
     {
-     "start": 48.504,
-     "end": 51.168,
+     "start": 48.413,
+     "end": 51.077,
      "text": "A normal app can use the graphics processor."
     },
     {
-     "start": 51.568,
-     "end": 56.698,
+     "start": 51.477,
+     "end": 56.607,
      "text": "Postgres and Phoenix need no graphics processor, so they stay in containers."
     }
    ]
@@ -103,22 +103,22 @@
   {
    "id": "call",
    "beat": "SHOW",
-   "start": 57.298,
-   "end": 72.895,
+   "start": 57.207,
+   "end": 72.804,
    "lines": [
     {
-     "start": 57.698,
-     "end": 62.798,
+     "start": 57.607,
+     "end": 62.707,
      "text": "Your code calls the model at localhost, port one one four three four."
     },
     {
-     "start": 63.198,
-     "end": 66.905,
+     "start": 63.107,
+     "end": 66.814,
      "text": "The answer comes back from your own Mac, so no data leaves it."
     },
     {
-     "start": 67.305,
-     "end": 72.295,
+     "start": 67.214,
+     "end": 72.204,
      "text": "Each container port binds to your own machine only, so no service is open to your Wi-Fi."
     }
    ]
@@ -126,17 +126,17 @@
   {
    "id": "trap",
    "beat": "GUARDRAIL",
-   "start": 72.895,
-   "end": 83.785,
+   "start": 72.804,
+   "end": 83.694,
    "lines": [
     {
-     "start": 73.295,
-     "end": 78.156,
+     "start": 73.204,
+     "end": 78.065,
      "text": "One trap: localhost inside a container means that container, not your Mac."
     },
     {
-     "start": 78.656,
-     "end": 83.185,
+     "start": 78.565,
+     "end": 83.094,
      "text": "So an app in a container calls Ollama at host dot docker dot internal."
     }
    ]
@@ -144,27 +144,27 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 83.785,
-   "end": 101.383,
+   "start": 83.694,
+   "end": 101.292,
    "lines": [
     {
-     "start": 84.185,
-     "end": 88.57,
+     "start": 84.094,
+     "end": 88.479,
      "text": "So where does each part run? Your code runs in a u v project."
     },
     {
-     "start": 88.97,
-     "end": 92.852,
+     "start": 88.879,
+     "end": 92.761,
      "text": "The model runs in a normal app, next to the graphics processor."
     },
     {
-     "start": 93.252,
-     "end": 96.829,
+     "start": 93.161,
+     "end": 96.738,
      "text": "The services run in containers, bound to your own machine."
     },
     {
-     "start": 97.229,
-     "end": 100.783,
+     "start": 97.138,
+     "end": 100.692,
      "text": "Next comes the map of the whole course, with each part in its place."
     }
    ]

@@ -88,7 +88,7 @@
     // values: mirror pairs on the bottom row, both cards at once
     if (sid === 'call') over += P({ x: -250, y: NOTE_Y, text: 'localhost:11434', tone: 'plain' }) + P({ x: 250, y: NOTE_Y, text: 'ports on 127.0.0.1 only', tone: 'plain' });
     if (sid === 'trap') over += fade(P({ x: 0, y: 30, text: 'host.docker.internal:11434', bare: true }), cl((lt - L[1]) / .4));
-    if (sid === 'ask') over += fade(P({ x: 0, y: RAIL_Y + 34, text: 'Should the model go in a container?', tone: 'sand' }), cl((lt - L[4]) / .4));
+    if (sid === 'ask') over += fade(P({ x: 0, y: RAIL_Y + 34, text: 'Does the model go in a container?', tone: 'sand' }), cl((lt - L[4]) / .4));
     // packets: a request out and an answer back, on the line that names them
     var pk = '';
     if (sid === 'call') { pk += loop(Lk.co.pts, lt, L[0] + .3, L[1] - .2, 1.1, 'req') + loop(Lk.co.pts, lt, L[1] + .2, L[2] - .2, 1.1, 'back', true); }
