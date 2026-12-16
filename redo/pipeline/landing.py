@@ -22,6 +22,7 @@ import roadmap   # the roadmap drawing, the same one as on the short course page
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB, SITE = pathlib.Path(os.environ.get("AFZ_WEB", REPO / "web")), REPO / "redo/site"   # AFZ_WEB, AFZ_OUT: a test build
 SPJ = json.load(open(SITE / "sitepages.json"))   # the footer links and the site-wide "Facts checked" month (sitepages.py)
+NEED = SPJ["labs_need"]   # the memory and the disk space of the labs, measured on the test Mac
 C = json.loads((REPO / "redo/course.json").read_text())
 LIVE = {p.name for p in (WEB / "redo").iterdir() if (p / "index.html").exists()}
 
@@ -472,6 +473,7 @@ h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.2px; font-weight: calc(
 .about { display: grid; grid-template-columns: 210px minmax(0, 46em); gap: 18px 28px; margin: 18px 0 0; }
 .about dt { font-weight: calc(var(--w-head, 600) + 50); font-size: calc(15px * var(--tz)); }
 .about dd { margin: 0; color: var(--ink-2); font-size: calc(15px * var(--tz)); line-height: 1.6; }
+.about dt[id] { scroll-margin-top: 70px; }
 .about dd p { margin: 0 0 8px; } .about dd p:last-child { margin: 0; }
 @media (max-width: 760px) { .about { grid-template-columns: minmax(0, 1fr); gap: 4px; } .about dd { margin-bottom: 16px; } }
 footer { border-top: 1px solid var(--line); padding: 22px; text-align: center; font-size: 12.5px; color: var(--muted); }
@@ -574,7 +576,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
         <a class="ido-btn ido-btn--ghost" href="/route/">Short course</a>
       </div>
 <script>{RESUME_JS}</script>
-      <p class="fine">Every lesson is free to all. You do not need an account. The labs need a Mac with Apple Silicon. If Python is new to you, start with the <a href="/lessons/pyd1/">Python appendix</a>.</p>
+      <p class="fine">Every lesson is free to all. You do not need an account. The labs need a computer that can run a local model, with {NEED["memory"]} of free memory and {NEED["disk"]} of disk space. A Mac is the tested path: see <a href="#labs-need">what the labs need</a>. If Python is new to you, start with the <a href="/lessons/pyd1/">Python appendix</a>.</p>
     </div>
     <figure class="ido-card stagecard" style="margin:0">
       <div id="hero" role="img" aria-label="A user asks your code. Your code gets facts from your data, asks the LLM, and sends the answer back."></div>
@@ -628,6 +630,11 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
   <section id="about" aria-labelledby="about-h">
     <h2 id="about-h">About this course</h2>
     <dl class="about">
+      <dt id="labs-need">What the labs need</dt>
+      <dd><p>The labs need a computer that can run a local model. The model runs on your own computer, so you need no API key.</p>
+        <p>Memory: {NEED["memory"]} while the labs run. The chat model uses {NEED["chat_memory"]} of it. Disk: {NEED["disk"]}. The two models use {NEED["models_disk"]}, the Python libraries {NEED["libraries_disk"]} and the Postgres image {NEED["postgres_disk"]}. Your apps and the other containers need more space.</p>
+        <p>Some labs also use a larger model, <code>{NEED["larger_model"]}</code>. It needs {NEED["larger_disk"]} more disk space, and {NEED["larger_memory"]} of memory while it runs.</p>
+        <p>The tested path is a Mac with Apple Silicon and macOS 14 or newer. These numbers come from a Mac with {NEED["test_mac"]} of memory. The course has no test on Linux or Windows yet. The <a href="/lessons/w00s/">setup lesson</a> has the steps.</p></dd>
       <dt>Your data</dt>
       <dd><p>The site keeps no data about you. This browser keeps your progress, your highlights and your style in its local storage, so another browser or device starts from zero.</p>
         <p>If you clear the site data, that record is deleted. The pages load their fonts from Google Fonts, so your browser asks Google for the font files.</p></dd>
