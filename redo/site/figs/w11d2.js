@@ -1,0 +1,20 @@
+/* w11d2 · Running models locally: the flat figures of the lesson page. The kind comes from the text (figs/kinds.js).
+   The numbers come from labs/w11/mem_math.py: an 8B shape, q4_K_M weights of 4.9 GB, and 131 KB of cache for each token. */
+(function () {
+  var O = window.Origin, K = window.OriginKinds;
+
+  /* cache · chart. Claim: the cache grows with the context and passes the weights. Reason: sizes on one scale. The accent is the cache at 131,072 tokens. */
+  function cache(phone) {
+    var s = K.size(phone), BW = phone ? 300 : 440, x0 = s.C - BW / 2, G = BW / 23, kids = [K.caps(s.C, 18, 'WEIGHTS AND KV CACHE')], xg = x0 + 21 * G;
+    [['4,096 tokens', '5.4 GB', 0.54], ['32,768 tokens', '9.2 GB', 4.29], ['131,072 tokens', '22.1 GB', 17.18]].forEach(function (r, i) {
+      var y = 50 + i * 58, on = i === 2;
+      kids.push(O.note(x0, y, r[0], { strong: on }), O.note(x0 + BW, y, r[1], { anchor: 'end', strong: on }));
+      kids.push(K.rect(x0, y + 9, 4.89 * G, 20, 'lilac'), K.rect(x0 + 4.89 * G, y + 9, r[2] * G, 20, on ? 'accent' : 'butter'));
+      kids.push(O.el('path', { d: 'M' + xg + ' ' + (y + 9) + 'v26', stroke: on ? 'var(--on-accent)' : 'var(--d-ink)', 'stroke-width': O.SW, 'stroke-dasharray': '3 3' }));
+    });
+    kids.push(O.note(x0, 214, 'weights: 4.9 GB'), O.note(x0 + BW, 214, 'limit: 21 GB', { anchor: 'end' }), K.mid(x0 + 12.6 * G, 214, 'cache', { strong: true }));
+    return { svg: O.svg(s.W, 228, 'Three stacked bars for an 8B model with 4-bit weights of 4.9 GB. At 4,096 tokens, the cache adds 0.5 GB, and the total is 5.4 GB. At 32,768 tokens, it adds 4.3 GB, and the total is 9.2 GB. At 131,072 tokens, it adds 17.2 GB, and the total is 22.1 GB. That is over the limit of 21 GB.', kids), legend: null };
+  }
+
+  window.LESSON_FIGS = { cache: cache };
+})();

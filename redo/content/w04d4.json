@@ -134,6 +134,12 @@
      "src": "# w04/cache_breaker.py\n# A prompt cache reuses only an identical start. How much of two calls' prompts is identical?\nimport os\nfrom w04.context_builder import RULES\n\n\ndef build(stamp_first, stamp):\n    line = f\"Current time: {stamp}\"\n    return f\"{line}\\n{RULES}\" if stamp_first else f\"{RULES}\\n{line}\"\n\n\nfor stamp_first in (True, False):\n    a, b = build(stamp_first, \"09:00:01\"), build(stamp_first, \"09:00:02\")  # two calls, one second apart\n    shared = len(os.path.commonprefix([a, b]))\n    print(f\"timestamp {'first' if stamp_first else 'last '}: {shared:3} of {len(a)} characters identical\")\n",
      "run": "uv run python w04/cache_breaker.py"
     }
+   },
+   "fig": {
+    "id": "order",
+    "title": "Stable parts first, so the cache can read them again",
+    "lead": "One request, from the top to the bottom.",
+    "caption": "A time above the system rules changes the first line. Then the cache has almost nothing to read again."
    }
   },
   {
