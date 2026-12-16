@@ -3,8 +3,10 @@
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "w08"))   # the labs of w08 import each other by name
+W08 = str(pathlib.Path(__file__).parents[1] / "w08")
+sys.path.insert(0, W08)      # the labs of w08 import each other by name
 import early_stop  # noqa: E402
+sys.path.remove(W08)         # w08/memory.py must not hide the package memory/
 
 
 def answers(monkeypatch, *runs):
