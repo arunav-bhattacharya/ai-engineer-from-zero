@@ -8,7 +8,7 @@
   function gates(phone, boxes, bar, aria) {
     var s = K.size(phone), n = boxes.length, kids = [], bh = 54, ex = [];
     boxes.forEach(function (b, i) { if (b[3]) ex.push(i); });
-    var bw = phone ? 120 : n > 4 ? 98 : 130, g = phone ? 34 : n > 4 ? 26 : 40, x0 = s.C - (n * bw + (n - 1) * g) / 2 + bw / 2, y = 42;
+    var bw = phone ? 120 : n > 4 ? 108 : 130, g = phone ? 34 : n > 4 ? 24 : 40, x0 = s.C - (n * bw + (n - 1) * g) / 2 + bw / 2, y = 42;
     function px(i) { return phone ? 72 : x0 + i * (bw + g); } function py(i) { return phone ? 38 + i * (bh + g) : y; }
     boxes.forEach(function (b, i) {
       kids.push(K.cell(px(i), py(i), bw, bh, b[2], b[0], { s: b[1], r: 7 }));
@@ -32,5 +32,13 @@
     return r;
   }
 
-  window.LESSON_FIGS = { route: route };
+  /* prices · chart. Claim: Opus costs 40 times more than Haiku per token, and Fable 100 times more. Reason: four prices on one
+     scale (question 1). The prices are the input list prices of part 2. The accent is Haiku, the base of the comparison. */
+  function prices(phone) {
+    var rws = [['Haiku 5.5', 0.10, '$0.10'], ['Sonnet 5.5', 2, '$2: 20x'], ['Opus 5.5', 4, '$4: 40x'], ['Fable 5.1', 10, '$10: 100x']];
+    return K.rows(phone, 'INPUT PRICE, PER MILLION TOKENS', rws.map(function (r) { return [r[0], r[2], r[1] / 10, r[0] === 'Haiku 5.5']; }),
+      'Four bars on one scale: the list price of one million input tokens. Haiku 5.5 costs $0.10, a bar too thin to see. Sonnet 5.5 costs $2, 20 times Haiku. Opus 5.5 costs $4, 40 times Haiku. Fable 5.1 costs $10, 100 times Haiku.');
+  }
+
+  window.LESSON_FIGS = { route: route, prices: prices };
 })();
