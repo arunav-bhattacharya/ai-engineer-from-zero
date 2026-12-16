@@ -17,11 +17,13 @@ Old links such as /#w03d2 go on to /redo/w03d2/. Run it after live_index.py (gol
 usage: python3 redo/pipeline/landing.py
 """
 import os, html, json, pathlib
-import roadmap   # the roadmap drawing, the same one as on the short course page (sitepages.py)
+import roadmap   # the roadmap drawing, the same one as on the route pages (sitepages.py)
+import routes    # the short course and the other routes, for the links to their roadmaps
 import lessontime   # the time of a lesson: one model for every page
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB, SITE = pathlib.Path(os.environ.get("AFZ_WEB", REPO / "web")), REPO / "redo/site"   # AFZ_WEB, AFZ_OUT: a test build
+ROUTE_LINKS = ("<span class=\"mv-other\">Other roadmaps: " + " · ".join(f'<a href="{r.path}">{html.escape(r.label)}</a>' for r in routes.load()) + "</span>")
 SPJ = json.load(open(SITE / "sitepages.json"))   # the footer links and the site-wide "Facts checked" month (sitepages.py)
 NEED = SPJ["labs_need"]   # the memory and the disk space of the labs, measured on the test Mac
 C = json.loads((REPO / "redo/course.json").read_text())
@@ -627,7 +629,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
     <div class="legend" aria-label="Stages">{legend}</div>
     {roadmap.view(roadmap.roadmap(road_items(), "Roadmap of the full course"), f'''<div class="map">
 {week_rows()}
-    </div>''', '<a class="mv-other" href="/route/">Short course roadmap</a>')}
+    </div>''', ROUTE_LINKS)}
     <p class="map-total">In all: {hours[0]} to {hours[1]} hours over {days_txt(n_lessons)}. {APPX_TIME} Each time is an estimate from the length of the text, the steps of the labs and the task, the questions and the videos. Your own time can be different.</p>
   </section>
 

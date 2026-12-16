@@ -1,5 +1,5 @@
 {
-  "_about": "Data for the short route and 404 pages (redo/pipeline/sitepages.py), the home page (landing.py) and the end of each lesson page (build_page.py). facts_checked is the site-wide month; lessons_checked overrides it for one lesson.",
+  "_about": "Data for the route pages and the 404 page (redo/pipeline/sitepages.py), the home page (landing.py) and the end of each lesson page (build_page.py). facts_checked is the site-wide month; lessons_checked overrides it for one lesson. routes: the short course and the other routes; redo/pipeline/routes.py tells how to add a lesson or a route, and checks them.",
   "facts_checked": "December 2026",
   "lessons_checked": {},
   "site": "https://ai-engineer-from-zero.ai-arunav.workers.dev",
@@ -19,149 +19,163 @@
     "larger_disk": "7.6 GB",
     "larger_memory": "7.7 GB"
   },
-  "route": {
-    "blocks": [
-      {
-        "name": "Foundations",
-        "lids": [
-          "w00s",
-          "w01d2",
-          "w01d3",
-          "w02d1",
-          "w02d2",
-          "w02d4"
-        ],
-        "extra": [],
-        "start": "Setup checkpoint 2: the repo, its first test and the local models. Then write the six-line brief of w01d1, because every later block builds that project."
-      },
-      {
-        "name": "API",
-        "lids": [
-          "w03d1",
-          "w03d2",
-          "w03d4",
-          "w03d5",
-          "w03d6"
-        ],
-        "extra": [
-          "w02d3",
-          "w02d5",
-          "w03d3"
-        ],
-        "start": "Setup checkpoint 2 is enough, because the local model answers each call. You need no API key. A paid API is your choice, and w03d1 shows the safe way to use a key."
-      },
-      {
-        "name": "Retrieval",
-        "lids": [
-          "w05d1",
-          "w05d6",
-          "w05d7",
-          "w06d4",
-          "w06d5"
-        ],
-        "extra": [
-          "w04d6",
-          "w05d2",
-          "w05d3",
-          "w05d5",
-          "w06d1"
-        ],
-        "start": "Setup checkpoint 3, so Postgres runs. The block makes its own index: `uv run python -m rag.make_docs`, then `uv run python -m rag.ingest`, from the first try of w05d6."
-      },
-      {
-        "name": "Evaluation",
-        "lids": [
-          "w07d1",
-          "w07d2",
-          "w07d3",
-          "w07d4"
-        ],
-        "extra": [
-          "w06d1"
-        ],
-        "start": "The bot of the Retrieval block. w07d1 runs it on many questions with `uv run python evals/collect.py`, and saves the answers that you grade in w07d2."
-      },
-      {
-        "name": "Agent",
-        "lids": [
-          "w08d1",
-          "w08d3",
-          "w08d4",
-          "w08d7"
-        ],
-        "extra": [
-          "w01d5",
-          "w08d2"
-        ],
-        "start": "No model is needed to start. The first try of w08d7 makes the fake database and tests the tools on their own: `uv run python w08/billpay_db.py`, then `uv run python w08/billpay_tools.py`."
-      },
-      {
-        "name": "Operations",
-        "lids": [
-          "w09d4",
-          "w09d5",
-          "w10d1",
-          "w10d3",
-          "w10d5"
-        ],
-        "extra": [
-          "w01d7",
-          "w04d1",
-          "w07d5",
-          "w08d9",
-          "w09d1"
-        ],
-        "start": "The agent of the Agent block, and a Temporal dev server for w09d5: `temporal server start-dev --db-filename temporal.db`. Reset the fake data first with `uv run python w08/billpay_db.py`."
-      }
-    ],
-    "python": [
-      {
-        "lid": "pyd1",
-        "code": "def pay(amount, *, fee=0):\n    return f\"${amount + fee:.2f}\"",
-        "q": "a keyword-only argument and an f-string with a format"
-      },
-      {
-        "lid": "pyd2",
-        "code": "due = {b.id: b.amount for b in bills if not b.paid}\nfirst = sorted(bills, key=lambda b: b.due)[0]",
-        "q": "a dict comprehension and a sort with a key"
-      },
-      {
-        "lid": "pyd3",
-        "code": "class Bill(BaseModel):\n    amount: Decimal\n    paid_on: date | None = None",
-        "q": "type hints and a Pydantic model"
-      },
-      {
-        "lid": "pyd4",
-        "code": "uv run pytest tests -q\n\nif __name__ == \"__main__\":\n    main()",
-        "q": "uv, pytest and the main guard"
-      },
-      {
-        "lid": "pyd5",
-        "code": "async with httpx.AsyncClient(timeout=5) as c:\n    r = await c.get(url)\n    r.raise_for_status()",
-        "q": "a context manager, async and await, and an HTTP error"
-      }
-    ],
-    "checkpoints": [
-      {
-        "name": "Tools and the repo",
-        "covers": "Homebrew, uv and your course repo",
-        "check": "`uv run pytest tests -q` passes. It needs no network and no key."
-      },
-      {
-        "name": "Local models",
-        "covers": "Ollama and the two course models",
-        "check": "`make models`, then `ollama list` shows `qwen3.5:4b` and `nomic-embed-text`."
-      },
-      {
-        "name": "Databases",
-        "covers": "Postgres with pgvector, and Phoenix, in containers",
-        "check": "`make up` ends, and both containers are healthy."
-      },
-      {
-        "name": "The editor and the doctor",
-        "covers": "VS Code with its two extensions, and one command that checks the whole setup",
-        "check": "`make doctor` shows no FAIL line."
-      }
-    ]
-  }
+  "routes": [
+    {
+      "id": "short",
+      "label": "Short course",
+      "card": "The core of the full course, for backend engineers.",
+      "h1": "The short course for backend engineers",
+      "lead": "Do {n} of the core lessons in {blocks} blocks: foundations, the API, retrieval, evaluation, an agent and operations. Plan {low} to {high} hours for them: the text, the labs, the tasks and the videos.",
+      "about": "You already build and run backend services, so this course skips the lessons that you can read as one line.",
+      "desc": "{n} core lessons in {blocks} blocks for experienced backend engineers, with a Python check.",
+      "start": "Start the short course",
+      "ends": [
+        "Backend engineer",
+        "AI engineer"
+      ],
+      "blocks": [
+        {
+          "name": "Foundations",
+          "lids": [
+            "w00s",
+            "w01d2",
+            "w01d3",
+            "w02d1",
+            "w02d2",
+            "w02d4"
+          ],
+          "extra": [],
+          "start": "Setup checkpoint 2: the repo, its first test and the local models. Then write the six-line brief of w01d1, because every later block builds that project."
+        },
+        {
+          "name": "API",
+          "lids": [
+            "w03d1",
+            "w03d2",
+            "w03d4",
+            "w03d5",
+            "w03d6"
+          ],
+          "extra": [
+            "w02d3",
+            "w02d5",
+            "w03d3"
+          ],
+          "start": "Setup checkpoint 2 is enough, because the local model answers each call. You need no API key. A paid API is your choice, and w03d1 shows the safe way to use a key."
+        },
+        {
+          "name": "Retrieval",
+          "lids": [
+            "w05d1",
+            "w05d6",
+            "w05d7",
+            "w06d4",
+            "w06d5"
+          ],
+          "extra": [
+            "w04d6",
+            "w05d2",
+            "w05d3",
+            "w05d5",
+            "w06d1"
+          ],
+          "start": "Setup checkpoint 3, so Postgres runs. The block makes its own index: `uv run python -m rag.make_docs`, then `uv run python -m rag.ingest`, from the first try of w05d6."
+        },
+        {
+          "name": "Evaluation",
+          "lids": [
+            "w07d1",
+            "w07d2",
+            "w07d3",
+            "w07d4"
+          ],
+          "extra": [
+            "w06d1"
+          ],
+          "start": "The bot of the Retrieval block. w07d1 runs it on many questions with `uv run python evals/collect.py`, and saves the answers that you grade in w07d2."
+        },
+        {
+          "name": "Agent",
+          "lids": [
+            "w08d1",
+            "w08d3",
+            "w08d4",
+            "w08d7"
+          ],
+          "extra": [
+            "w01d5",
+            "w08d2"
+          ],
+          "start": "No model is needed to start. The first try of w08d7 makes the fake database and tests the tools on their own: `uv run python w08/billpay_db.py`, then `uv run python w08/billpay_tools.py`."
+        },
+        {
+          "name": "Operations",
+          "lids": [
+            "w09d4",
+            "w09d5",
+            "w10d1",
+            "w10d3",
+            "w10d5"
+          ],
+          "extra": [
+            "w01d7",
+            "w04d1",
+            "w07d5",
+            "w08d9",
+            "w09d1"
+          ],
+          "start": "The agent of the Agent block, and a Temporal dev server for w09d5: `temporal server start-dev --db-filename temporal.db`. Reset the fake data first with `uv run python w08/billpay_db.py`."
+        }
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "name": "Tools and the repo",
+      "covers": "Homebrew, uv and your course repo",
+      "check": "`uv run pytest tests -q` passes. It needs no network and no key."
+    },
+    {
+      "name": "Local models",
+      "covers": "Ollama and the two course models",
+      "check": "`make models`, then `ollama list` shows `qwen3.5:4b` and `nomic-embed-text`."
+    },
+    {
+      "name": "Databases",
+      "covers": "Postgres with pgvector, and Phoenix, in containers",
+      "check": "`make up` ends, and both containers are healthy."
+    },
+    {
+      "name": "The editor and the doctor",
+      "covers": "VS Code with its two extensions, and one command that checks the whole setup",
+      "check": "`make doctor` shows no FAIL line."
+    }
+  ],
+  "python": [
+    {
+      "lid": "pyd1",
+      "code": "def pay(amount, *, fee=0):\n    return f\"${amount + fee:.2f}\"",
+      "q": "a keyword-only argument and an f-string with a format"
+    },
+    {
+      "lid": "pyd2",
+      "code": "due = {b.id: b.amount for b in bills if not b.paid}\nfirst = sorted(bills, key=lambda b: b.due)[0]",
+      "q": "a dict comprehension and a sort with a key"
+    },
+    {
+      "lid": "pyd3",
+      "code": "class Bill(BaseModel):\n    amount: Decimal\n    paid_on: date | None = None",
+      "q": "type hints and a Pydantic model"
+    },
+    {
+      "lid": "pyd4",
+      "code": "uv run pytest tests -q\n\nif __name__ == \"__main__\":\n    main()",
+      "q": "uv, pytest and the main guard"
+    },
+    {
+      "lid": "pyd5",
+      "code": "async with httpx.AsyncClient(timeout=5) as c:\n    r = await c.get(url)\n    r.raise_for_status()",
+      "q": "a context manager, async and await, and an HTTP error"
+    }
+  ]
 }
