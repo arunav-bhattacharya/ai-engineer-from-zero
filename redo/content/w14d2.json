@@ -101,7 +101,7 @@
   },
   {
    "h": "The request path, and the paths offline",
-   "body": "A request path is the list of steps that one message takes, from the API to the reply. For this bot, draw it in this order:\n\n1. The API gateway, then sign-in and the permission checks.\n2. A conversation service that loads recent history.\n3. A router (a small model or a classifier) that picks a path for the message.\n4. Retrieval, with the tenant filter and the permission filters inside the query. A tenant is a customer whose data must stay apart from the data of other customers.\n5. A reranker. Then the model writes an answer with citations.\n6. Output checks. Then the reply streams to the user.\n\nThen draw the offline paths below it. Ingestion chunks, embeds and indexes the docs. When a doc changes, ingestion indexes it again. When a doc goes away, ingestion deletes its chunks. The eval path replays labeled questions on every change. A labeled question has a known right answer.\n\nStep 4 is where many candidates slip. [PracHub](https://prachub.com/resources/generative-ai-system-design-interviews-how-to-design-llm-applications-that-work-in-production) puts authorization before retrieval. Text that the model never sees cannot leak into an answer. A prompt line such as \"ignore the data of other users\" is only a request, and the model can ignore it.\n\n**Put the permission filter inside the retrieval query.**\n\n[A guide of DataTalks.Club](https://datatalks.club/podwiki/guides/llm-system-design-interview/), drawn from podcast guests, adds two habits. Log the chunk ids and the scores behind every answer. Also, have a plan to roll out and to roll back each change to a prompt or to the index.",
+   "body": "A request path is the list of steps that one message takes, from the API to the reply. For this bot, draw it in this order:\n\n1. The API gateway, then sign-in and the permission checks.\n2. A conversation service that loads recent history.\n3. A router (a small model or a classifier) that picks a path for the message.\n4. Retrieval, with the tenant filter and the permission filters inside the query. A tenant is a customer whose data must stay apart from the data of other customers.\n5. A reranker. Then the model writes an answer with citations.\n6. Output checks. Then the reply streams to the user.\n\nThen draw the offline paths below it. Ingestion chunks, embeds and indexes the docs. When a doc changes, ingestion indexes it again. When a doc goes away, ingestion deletes its chunks. The eval path replays labeled questions on every change. A labeled question has a known right answer.\n\nName a real product for each offline part, and say why it fits:\n\n- S3 holds the original docs. [S3 can send an event to a queue](https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html) when a doc changes.\n- SQS holds one job for each changed doc. The worker deletes the job only after the new chunks are in the index. If the worker crashes, [the job comes back to the queue](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html). A job can also arrive two times, so give each chunk a fixed id, and write over the old one.\n- Kafka holds one event for each answer, with the chunk ids and the scores. The evals, the alerts and the cost report all read the same events. [Kafka does not delete an event after a read](https://kafka.apache.org/intro).\n\nThe short rule: use a queue when one worker does each job. Use Kafka when many readers need the same events.\n\nStep 4 is where many candidates slip. [PracHub](https://prachub.com/resources/generative-ai-system-design-interviews-how-to-design-llm-applications-that-work-in-production) puts authorization before retrieval. Text that the model never sees cannot leak into an answer. A prompt line such as \"ignore the data of other users\" is only a request, and the model can ignore it.\n\n**Put the permission filter inside the retrieval query.**\n\n[A guide of DataTalks.Club](https://datatalks.club/podwiki/guides/llm-system-design-interview/), drawn from podcast guests, adds two habits. Log the chunk ids and the scores behind every answer. Also, have a plan to roll out and to roll back each change to a prompt or to the index.",
    "refs": [
     {
      "title": "Generative AI system design interviews (PracHub, 2026)",
@@ -112,6 +112,16 @@
      "title": "LLM system design interview (DataTalks.Club podwiki)",
      "url": "https://datatalks.club/podwiki/guides/llm-system-design-interview/",
      "kind": "read"
+    },
+    {
+     "title": "Amazon SQS visibility timeout (AWS docs)",
+     "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Introduction to Apache Kafka",
+     "url": "https://kafka.apache.org/intro",
+     "kind": "docs"
     }
    ],
    "try": {
@@ -129,6 +139,12 @@
      "src": "# w14/filter_demo.py: why the permission filter goes inside retrieval, not after it. Fake data.\n# Run: uv run python w14/filter_demo.py\nCHUNKS = [  # (tenant, similarity to \"When does my AutoPay run?\")\n    (\"acme\", 0.91), (\"globex\", 0.90), (\"globex\", 0.88), (\"globex\", 0.86),\n    (\"acme\", 0.80), (\"globex\", 0.79), (\"acme\", 0.75), (\"globex\", 0.70),\n]\nK, USER_TENANT = 3, \"acme\"\n\nranked = sorted(range(len(CHUNKS)), key=lambda i: -CHUNKS[i][1])\ninside = [i for i in ranked if CHUNKS[i][0] == USER_TENANT][:K]      # filter in the query, then top k\ntop_k = ranked[:K]                                                  # top k first...\nafter = [i for i in top_k if CHUNKS[i][0] == USER_TENANT]            # ...then filter\n\nprint(\"filter inside retrieval:\", inside, \"-> all from\", USER_TENANT)\nprint(\"filter after top-k:     \", after, \"-> only\", len(after), \"of\", K, \"chunks left\")\nprint(\"no filter at all:       \", top_k, \"-> the model reads\", [CHUNKS[i][0] for i in top_k])\n",
      "run": "uv run python w14/filter_demo.py"
     }
+   },
+   "fig": {
+    "id": "lanes",
+    "title": "Two paths meet at the index, and the filter is inside the search",
+    "lead": "The path of a message, and the paths that run offline.",
+    "caption": "The drawing leaves out the router, the reranker and the output checks. SQS carries one job for each changed doc, and a worker writes the chunks to the index."
    }
   },
   {

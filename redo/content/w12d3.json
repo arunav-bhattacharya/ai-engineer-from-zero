@@ -58,6 +58,12 @@
      "Read the trace line: `tail -n 1 helper/data/traces.jsonl`."
     ],
     "expect": "A line that ends in `helper/data/helper.db: 10 fake bills for 3 fake users`, then `[policy, 140 ms]` and the fixed answer of the policy stub (your time is different). The trace line holds the route, the message, the answer and `ms`. The whole path runs, and only the answer is fake."
+   },
+   "fig": {
+    "id": "stub",
+    "title": "One part changes, and the rest continues to run",
+    "lead": "The same skeleton in two versions.",
+    "caption": "The stub and the RAG bot have the same shape: a message goes in, and text comes out. So the change in `helper/main.py` is one line."
    }
   },
   {
@@ -142,6 +148,12 @@
      "src": "# w12/shape_vs_rule.py\n\"\"\"A schema checks shape. Rules need code. No model call, so it is free.\nRun from the repo root: uv run python w12/shape_vs_rule.py\n\"\"\"\nimport json\nfrom datetime import date\n\nfrom pydantic import BaseModel\n\n\nclass Proposal(BaseModel):          # the shape a strict tool schema would enforce\n    bill_id: str\n    amount_usd: float\n    pay_date: str\n\n\nraw = '{\"bill_id\": \"BILL-1001\", \"amount_usd\": 20000, \"pay_date\": \"2020-01-01\"}'   # what a model might send\np = Proposal.model_validate_json(raw)\nprint(\"shape check:\", \"ok\", p.model_dump())\n\nproblems = []                       # the business rules, in plain code\nif not 1 <= p.amount_usd <= 10_000:\n    problems.append(\"amount must be from $1 to $10,000\")\nif p.pay_date < date.today().isoformat():\n    problems.append(\"pay_date is in the past\")\nprint(\"rule check: \", problems or \"ok\")\nprint(\"schema:     \", json.dumps(Proposal.model_json_schema()[\"properties\"][\"amount_usd\"]))\n",
      "run": "uv run python w12/shape_vs_rule.py"
     }
+   },
+   "fig": {
+    "id": "shape",
+    "title": "A call can have the right shape and still break your rules",
+    "lead": "One tool call from the try box below, field by field.",
+    "caption": "The schema knows that the amount is a number. Only your code knows the limit and the date of today."
    }
   }
  ],

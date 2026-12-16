@@ -61,6 +61,12 @@
      "Save `helper/policy.py` and run `uv run python -m helper.policy`. It asks the same two questions through the seam."
     ],
     "expect": "A cited answer such as `bot> AutoPay runs 2 days before the due date. [autopay.md#2]`, then a refusal, `I don't know based on the Acme BillPay docs.`, for Bitcoin. The seam prints the same answers with their meta, such as `'sources': ['autopay.md#2'], 'note': 'ok'`, and `'note': 'gate 1: nothing close enough'` for Bitcoin. With your model, Bitcoin can pass gate 1, and the next step refuses it instead."
+   },
+   "fig": {
+    "id": "gates",
+    "title": "Two checks in code can stop an answer",
+    "lead": "One policy question moves through the path. The two gates are code.",
+    "caption": "The search reads only the docs that this user can see. Gate 1 saves a model call, and gate 2 catches an id that the model invented."
    }
   },
   {
