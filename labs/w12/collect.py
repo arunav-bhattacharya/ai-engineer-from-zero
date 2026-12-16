@@ -1,7 +1,7 @@
 # w12/collect.py
 """Send realistic messages through the whole helper, so you can read and label every reply.
-No approvals are given, so nothing is paid. Account turns use Claude Haiku (well under a cent in all,
-example prices); put HELPER_AGENT=ollama in front of the command to run everything free.
+No approvals are given, so nothing is paid. Account turns use the local model of helper/agent.py
+(qwen3.5:9b on Ollama): free, with no key. HELPER_AGENT=claude uses Claude Haiku with your own key.
 Run from the repo root: uv run python w12/collect.py   (add your own messages to MESSAGES)
 """
 from helper import fakedata, main
