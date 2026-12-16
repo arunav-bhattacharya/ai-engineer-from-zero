@@ -80,6 +80,12 @@
      "src": "# w11/train_memory.py\n# Will it train on a 32 GB Mac? Napkin math: full fine-tuning needs about 16 bytes per parameter.\n# LoRA keeps the base frozen (2 bytes in bf16, about 0.6 at 4-bit) and trains a small add-on.\nGPU_GB = 32 * 2 / 3            # macOS lets a 32 GB Mac's GPU use about two thirds of memory by default\nLORA_SHARE = 0.009             # rank 16 on every layer trains about 0.9% of the parameters (w11d5)\n\nfor name, params_b in ((\"2B\", 2.0), (\"8B\", 8.0), (\"14B\", 14.0)):\n    full = params_b * 16                                   # weights, gradients and Adam state\n    lora = params_b * 2 + params_b * LORA_SHARE * 16       # bf16 base + trainable part\n    qlora = params_b * 0.6 + params_b * LORA_SHARE * 16    # 4-bit base + trainable part\n    row = [f\"{label} {gb:5.1f} GB {'fits' if gb < GPU_GB else 'NO  '}\"\n           for label, gb in ((\"full\", full), (\"LoRA\", lora), (\"QLoRA\", qlora))]\n    print(f\"{name:>3}: \" + \"   \".join(row))\nprint(f\"(about {GPU_GB:.0f} GB usable by the GPU; activations come on top and grow with batch and length)\")\n",
      "run": "uv run python w11/train_memory.py"
     }
+   },
+   "fig": {
+    "id": "bytes",
+    "title": "Training keeps about 16 bytes for each weight, and serving keeps 2 or less",
+    "lead": "Bytes for each weight, in training and in serving.",
+    "caption": "The napkin math of this part, for full fine-tuning with Adam. Activations come on top of the training bar."
    }
   },
   {
