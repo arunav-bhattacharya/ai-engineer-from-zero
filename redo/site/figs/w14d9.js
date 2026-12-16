@@ -54,7 +54,7 @@
       { t: 'The paper', s: 'one result', m: 'peach' },
       { t: 'The checks', s: 'locked first', m: 'accent' },
       { t: 'A small run', s: 'in a sandbox', m: 'sky' },
-      { t: 'The full run', s: 'with a budget', m: 'sky' },
+      { t: 'The full run', s: 'budget set', m: 'sky' },
       { t: 'The report', s: 'also a failure', m: 'lilac' }
     ], [], 'A flow with five stages. The paper, with one result to reproduce. The checks, which a person approves before any code, and which the agent cannot change. A small run in a sandbox. The full run, with a budget. The report, which can also say that the result was not reproduced.');
   }
