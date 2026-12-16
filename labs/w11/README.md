@@ -24,8 +24,11 @@ brew install ffmpeg && uv add mlx-whisper   # w11d6: local speech to text
 | w11d9 Dataset engineering | `ft_data/make_logs.py`, `ft_data/scrub.py`, `ft_data/near_dupes.py`, `ft_data/pipeline.py`, `ft_data/learning_curve.py`, `w11/inspect_set.py`, `w11/kappa.py`, `w11/synth_rows.py`, `w11/show_dupes.py` | `uv run python ft_data/make_logs.py`<br>`uv run python ft_data/pipeline.py`<br>`uv run python ft_data/learning_curve.py` |
 | w11d10 KV cache blocks and FlashAttention | `w11/kv_calc.py`, `w11/block_table.py`, `w11/flash_tiles.py` | `uv run python w11/kv_calc.py`<br>`uv run python w11/block_table.py --block 32`<br>`uv run python w11/flash_tiles.py --tile 256` |
 | w11d11 Long context without quadratic cost | `w11/window_attention.py`, `w11/long_context_kv.py` | `uv run python w11/window_attention.py --tokens 16 --window 6`<br>`uv run python w11/long_context_kv.py w11/gemma3.json` |
+| w11d12 A voice agent loop | `w11/voice_values.py`, `w11/voice_speech.py`, `w11/voice_errors.py`, `w11/voice_interrupt.py`, `w11/voice_loop.py`; data: `w11/voice_heard.jsonl` | `uv run python w11/voice_errors.py` (no model needed)<br>`uv run python w11/voice_loop.py` (you type the words of the caller)<br>`uv run --with faster-whisper==1.2.1 python w11/voice_loop.py --voice` |
 
 - `ft_data/` ships the w11d3 set (`train.jsonl` 192 rows, `valid.jsonl` and `test.jsonl` 48 each), in the chat format mlx-lm reads.
 - The base model `mlx-community/Qwen3.5-2B-4bit` (about 1.7 GB) downloads to `~/.cache/huggingface/hub` on first use.
 - `adapters/` and `models/` are git-ignored. A fused model is about 4 GB.
 - `llm.py` passes `max_tokens` to Claude only, so on Ollama the scripts keep replies short with the prompt.
+- `w11/voice_heard.jsonl` holds 288 recorded transcripts of synthetic macOS voices (48 calls, three kinds of line, two Whisper sizes). `voice_errors.py --record` makes it again.
+- `uv run --with faster-whisper==1.2.1` gives the speech package to one command and does not change `pyproject.toml`. The model `base.en` (about 148 MB) downloads on first use.
