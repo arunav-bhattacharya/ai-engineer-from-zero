@@ -39,3 +39,16 @@ def test_one_earlier_lesson_credits_one_case_once(monkeypatch):
 def test_a_talk_over_ten_minutes_fails():
     assert C.talk("- 4 min: a\n- 5 min: b\n- 3 min: c\n") == {"parts": 3, "minutes": 12, "ok": False}
     assert C.talk((C.HERE / "examples" / "talk.md").read_text())["ok"]
+
+
+def test_the_two_extra_cases_are_more_practice_and_do_not_change_the_five():
+    r = C.plan(C.HERE / "examples", extra=True)
+    assert r["ok"] and r["minutes"] == 150
+    assert [(x["case"], x["total"]) for x in r["rows"][5:]] == [("big-search", 10), ("paper-code", 10)]
+
+
+def test_the_sizes_in_the_search_example_are_right():
+    chunks, dims = 10_000_000 * 3, 768
+    gb = [round(chunks * size / 1e9, 1) for size in (4 * dims + 8, 2 * dims + 8, dims // 8 + 8)]
+    text = (C.HERE / "examples" / "big-search.md").read_text()
+    assert gb == [92.4, 46.3, 3.1] and all(f"{g} GB" in text for g in gb)
