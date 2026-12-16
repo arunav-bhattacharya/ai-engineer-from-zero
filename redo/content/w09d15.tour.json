@@ -1,21 +1,49 @@
 {
  "lesson": "w09d15",
- "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken. 'say' is what the voice reads when it differs from the caption. The stage scene is not made yet.",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken. 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
    "beats": [
     {
-     "text": "A developer opens a pull request, and an event leaves for your server."
+     "text": "You run a laboratory that tests code changes. One change skipped the first bill, and nobody saw it."
     },
     {
-     "text": "The address of the hook is public. So each person can send something to it."
+     "text": "So a courier brings each change to the front desk, and Iris wants to test it there."
     },
     {
-     "text": "The sender signs the body with a shared secret, and the hook makes the same value again."
+     "text": "But the courier waits 10 seconds at most, and a test takes much longer.",
+     "say": "But the courier waits ten seconds at most, and a test takes much longer."
     },
     {
-     "text": "The two values agree, so the event is real. A forged one gets a 403.",
-     "say": "The two values agree, so the event is real. A forged one gets a four oh three."
+     "text": "So Iris only writes the sample in a book, and gives a receipt. Omar tests it in another room."
+    },
+    {
+     "text": "In your code, Iris is the webhook, the book is Temporal, and Omar is the worker. Who can come to the desk?"
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The hook starts the work. The worker does it."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The desk is public, so a stranger comes with a sample too."
+    },
+    {
+     "text": "So the courier and Iris share a secret. The courier makes a seal from the secret and the sample."
+    },
+    {
+     "text": "Iris makes the same seal again, and the two agree."
+    },
+    {
+     "text": "The seal of the stranger is different, so the stranger gets a 403. In your code, the seal is an HMAC of the raw bytes.",
+     "say": "The seal of the stranger is different, so the stranger gets a four oh three. In your code, the seal is an H mac of the raw bytes."
+    },
+    {
+     "text": "A good seal does not make the sample safe. And what if the courier comes two times?"
     }
    ],
    "rule": [
@@ -27,19 +55,22 @@
   {
    "beats": [
     {
-     "text": "The hook makes an ID from the repository, the number and the commit.",
-     "say": "The hook makes an I D from the repository, the number and the commit."
+     "text": "The same sample comes again. You expect two tests and two reports for one change."
     },
     {
-     "text": "It starts one workflow with this ID, and it replies at once.",
-     "say": "It starts one workflow with this I D, and it replies at once."
+     "text": "But Iris makes the number from the label: the repository, the pull request and the commit."
     },
     {
-     "text": "Later, the same event comes a second time."
+     "text": "The number is in the book already. So Iris says 200, already known, and starts nothing.",
+     "say": "The number is in the book already. So Iris says two hundred, already known, and starts nothing."
     },
     {
-     "text": "The ID is the same, so no second review starts.",
-     "say": "The I D is the same, so no second review starts."
+     "text": "In your code, this number is the ID of the workflow.",
+     "say": "In your code, this number is the I D of the workflow."
+    },
+    {
+     "text": "And if the book is away, Iris says 503. Iris never takes a sample and loses it. So what does Omar do with it?",
+     "say": "And if the book is away, Iris says five oh three. Iris never takes a sample and loses it. So what does Omar do with it?"
     }
    ],
    "rule": [
@@ -51,16 +82,20 @@
   {
    "beats": [
     {
-     "text": "The worker asks git for the change between the two commits."
+     "text": "Omar asks the archive what changed. In your code, that is git diff, with no shell.",
+     "say": "Omar asks the archive what changed. In your code, that is git diff, with no shell."
     },
     {
-     "text": "Git gives hunks. The header of each one says where it starts and how long it is."
+     "text": "The change comes in pieces. The label of each piece says where it starts, and how long it is."
     },
     {
-     "text": "The model reads one hunk, and it copies the faulty line."
+     "text": "The microscope is the model. It looks at one piece, and copies the faulty line."
     },
     {
-     "text": "Code finds the number of that line. A finding with no line goes away."
+     "text": "Omar finds the number of that line in code. When the model gave the number, it was often wrong."
+    },
+    {
+     "text": "A fault that needs two pieces stays hidden. And then, in the middle of a test, Omar is gone."
     }
    ],
    "rule": [
@@ -72,16 +107,19 @@
   {
    "beats": [
     {
-     "text": "Now the worker dies in the middle of the review."
+     "text": "Two tests were in work. You expect that the laboratory starts again from zero."
     },
     {
-     "text": "Temporal has the result of each finished step."
+     "text": "But the book has the result of each finished test."
     },
     {
-     "text": "It waits until the time limit of the lost steps ends."
+     "text": "The book cannot see that Omar is gone. It waits for the time limit of a test, and that is two minutes."
     },
     {
-     "text": "Then a new worker runs only those steps again."
+     "text": "Then Ada comes in. Ada does the two lost tests again, and after that the one that did not start."
+    },
+    {
+     "text": "In your code, Omar is a worker that you killed, and each test is an activity. Now the report is ready. Is it correct?"
     }
    ],
    "rule": [
@@ -93,14 +131,22 @@
   {
    "beats": [
     {
-     "text": "How good is the reviewer? We gave it 24 changes: half with a known fault, and half with none.",
-     "say": "How good is the reviewer? We gave it twenty-four changes: half with a known fault, and half with none."
+     "text": "You run 36 tests on samples with a known fault, and 36 tests on good samples.",
+     "say": "You run thirty-six tests on samples with a known fault, and thirty-six tests on good samples."
     },
     {
-     "text": "The small model finds most faults. But it also reports most of the good changes, so nobody can use it."
+     "text": "The small microscope finds 33 faults, and that looks best. But it also reports 28 of the good ones.",
+     "say": "The small microscope finds thirty-three faults, and that looks best. But it also reports twenty-eight of the good ones."
     },
     {
-     "text": "So it writes comments, and a person makes the decision."
+     "text": "The large one finds 19, with 2 false alarms. In your code, they are two models.",
+     "say": "The large one finds nineteen, with two false alarms. In your code, they are two models."
+    },
+    {
+     "text": "So a report is only a comment. You read it, and you decide."
+    },
+    {
+     "text": "The courier comes again with a change of the first bill. This time, a person looks at it. Who counts the false alarms of your reviewer?"
     }
    ],
    "rule": [
