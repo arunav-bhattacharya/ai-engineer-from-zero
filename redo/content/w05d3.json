@@ -170,6 +170,12 @@
      "src": "SELECT pg_column_size(array_fill(0.1, ARRAY[768])::vector(768))   AS vector_768,\n       pg_column_size(array_fill(0.1, ARRAY[1536])::vector(1536)) AS vector_1536,\n       pg_column_size(array_fill(0.1, ARRAY[768])::halfvec(768))  AS halfvec_768;\nCREATE TEMP TABLE too_wide (embedding vector(3072));\nCREATE INDEX ON too_wide USING hnsw ((embedding::halfvec(3072)) halfvec_cosine_ops);\nCREATE INDEX ON too_wide USING hnsw (embedding vector_cosine_ops);\n",
      "run": "make psql"
     }
+   },
+   "fig": {
+    "id": "limits",
+    "title": "3,072 numbers are over the 2,000 limit of a plain vector index",
+    "lead": "Three vector lengths, and the two index limits of pgvector.",
+    "caption": "The lengths and the limits come from this part. The try box shows the error for 3,072 numbers."
    }
   },
   {
