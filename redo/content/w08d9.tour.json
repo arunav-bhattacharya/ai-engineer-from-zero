@@ -1,44 +1,43 @@
 {
  "lesson": "w08d9",
- "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w08d9.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "note": "Guided tour of the stage. One beat is one narration line and the diagram state while it is spoken (scenes/w08d9.js reads the beat index). 'say' is what the voice reads when it differs from the caption. These steps play silent until they are voiced.",
  "steps": [
   {
    "beats": [
     {
-     "text": "Your RAG agent keeps the whole chat in a Python list, in memory.",
-     "say": "Your RAG agent keeps the whole chat in a Python list, in memory."
+     "text": "Ana asks the bill-pay agent: pay my power bill in full today. The agent finds BILL-1001, $84.20.",
+     "say": "Ana asks the bill-pay agent: pay my power bill in full today. The agent finds her City Power bill, eighty-four dollars and twenty cents."
     },
     {
-     "text": "The customer asks it to pay the power bill. The agent stops and waits for a yes."
+     "text": "The model asks for the payment tool. So the agent stops, and it waits for Ana to say yes."
     },
     {
-     "text": "Now a deploy restarts the server, while the customer is at lunch."
+     "text": "Raj, the engineer on call, deploys a fix. The server restarts while the payment waits."
     },
     {
-     "text": "The list is gone, and the payment request is gone with it."
+     "text": "The chat lived in a Python list, in memory. Ana types y, and the new process has 0 messages. What must the agent keep?",
+     "say": "The chat lived in a Python list, in memory. Ana types y, and the new process has no messages at all. What must the agent keep?"
     }
    ],
    "rule": [
     "warn",
     "Problem",
-    "State in a list dies with the process."
+    "A chat in a Python list dies with the process."
    ]
   },
   {
    "beats": [
     {
-     "text": "A LangGraph program has three parts. The state is a typed dict that flows through the graph.",
-     "say": "A Lang Graph program has three parts. The state is a typed dict that flows through the graph."
+     "text": "Raj rebuilds the agent as a LangGraph graph. The state of a thread holds the messages, the route, the hits and the approved flag."
     },
     {
-     "text": "Nodes are plain functions. Each node reads the state and returns only the keys that it changes."
+     "text": "Each node is a plain function. The approve node returns only one key: approved."
     },
     {
-     "text": "Edges say which node runs next. After the agent node, an edge picks tools, approve or check."
+     "text": "Edges pick the next node. After agent, an edge picks approve for a payment, tools for a search or check for a reply."
     },
     {
-     "text": "Each node maps to code from w08d8. Only the loop moves into LangGraph.",
-     "say": "Each node maps to code from the lesson on agentic RAG. Only the loop moves into Lang Graph."
+     "text": "The prompts, the gates and the tools come from Agentic RAG. Only the loop moves into LangGraph. But where does the state live?"
     }
    ],
    "rule": [
@@ -50,91 +49,96 @@
   {
    "beats": [
     {
-     "text": "A checkpointer saves the state after every node, under a thread_id that you choose.",
-     "say": "A checkpointer saves the state after every node, under a thread I D that you choose."
+     "text": "Raj adds InMemorySaver, a checkpointer. It saves the state after each node, under thread t7.",
+     "say": "Raj adds the in-memory saver, a checkpointer. It saves the state after each node, under thread t seven."
     },
     {
-     "text": "On the next turn, you send only the new message. LangGraph loads the saved history of that thread.",
-     "say": "On the next turn, you send only the new message. Lang Graph loads the saved history of that thread."
+     "text": "He restarts the server to test it. The thread starts with 0 messages again, because memory goes with the process.",
+     "say": "He restarts the server to test it. The thread starts with no messages again, because memory goes with the process."
     },
     {
-     "text": "The in-memory saver forgets everything when the process stops. SQLite keeps the thread across a restart."
+     "text": "He uses SqliteSaver instead. After the first turn, thread t7 holds 7 checkpoints in a file.",
+     "say": "He uses the SQLite saver instead. After the first turn, thread t seven holds seven checkpoints in a file."
     },
     {
-     "text": "In production, use Postgres. And delete old threads, because checkpoints pile up."
+     "text": "A restart now loads the saved messages, and Ana sends only her new message. But who stops the payment now?"
     }
    ],
    "rule": [
     "tip",
     "Rule",
-    "Memory first, then SQLite or Postgres."
+    "Memory to learn, SQLite or Postgres to keep."
    ]
   },
   {
    "beats": [
     {
-     "text": "The model asks for the payment tool. The edge sends the call to approve, not to tools."
+     "text": "Ana asks again. The model asks for schedule_payment, so the edge goes to approve, not to tools.",
+     "say": "Ana asks again. The model asks for schedule payment, so the edge goes to approve, not to tools."
     },
     {
-     "text": "The approve node calls interrupt(). The graph stops, and the checkpointer saves the state.",
-     "say": "The approve node calls interrupt. The graph stops, and the checkpointer saves the state."
+     "text": "The approve node calls interrupt(). The graph stops, and SQLite saves the state with the waiting call.",
+     "say": "The approve node calls interrupt. The graph stops, and SQLite saves the state with the waiting call."
     },
     {
-     "text": "The customer answers yes. The runner resumes the same thread, and approve runs again from its first line."
+     "text": "Raj restarts the server. The next node of t7 is still approve. Ana types y, and approve runs again from its first line.",
+     "say": "Raj restarts the server. The next node of thread t seven is still approve. Ana types y, and approve runs again from its first line."
     },
     {
-     "text": "Only then does the tools node run the payment. The idempotency key from w08d7 still guards against a repeat.",
-     "say": "Only then does the tools node run the payment. The idempotency key still guards against a repeat, as in the build lesson on a three-tool agent."
+     "text": "The tools node pays $84.20 once. A repeat for tomorrow finds nothing left. The table was right in 20 of 20 tries.",
+     "say": "The tools node pays eighty-four dollars and twenty cents once. A repeat for tomorrow finds nothing left. The table was right in twenty of twenty tries."
     }
    ],
    "rule": [
     "warn",
     "Rule",
-    "Change nothing before the pause."
+    "Change nothing before the stop."
    ]
   },
   {
    "beats": [
     {
-     "text": "The stream sends events while the graph runs: node updates, and model tokens as they arrive."
+     "text": "Ana asks: what is the late fee, and how do I change my due date? The stream sends node updates and tokens."
     },
     {
-     "text": "The check node can still replace a draft with the refusal. So label streamed tokens as drafts."
+     "text": "The tokens are a draft. On 22 questions, the check node replaced 7 drafts, most with the refusal.",
+     "say": "The tokens are a draft. On twenty-two questions, the check node replaced seven drafts, most with the refusal."
     },
     {
-     "text": "One node run is one step. The default limit is 10,007 steps, far too many for a paid model.",
-     "say": "One node run is one step. The default limit is ten thousand and seven steps, far too many for a paid model."
+     "text": "So the runner labels the tokens as a draft. The final text comes after the check."
     },
     {
-     "text": "Set recursion_limit to 14. When few steps are left, the agent says sorry and stops.",
-     "say": "Set the recursion limit to fourteen. When few steps are left, the agent says sorry and stops."
+     "text": "The step limit is 14, and her question takes 9 node runs. The LangGraph default is 10,007 steps. Raj keeps 14.",
+     "say": "The step limit is fourteen, and her question takes nine node runs. The LangGraph default is ten thousand and seven steps. Raj keeps fourteen."
     }
    ],
    "rule": [
     "warn",
     "Rule",
-    "Set your own step limit on every run."
+    "Set your own step limit on each run."
    ]
   },
   {
    "beats": [
     {
-     "text": "Put the two versions side by side. You gain threads that survive a restart, with no history code."
+     "text": "Raj deploys again while another payment waits. Thread t7 keeps the stop, and Ana approves after the restart.",
+     "say": "Raj deploys again while another payment waits. Thread t seven keeps the stop, and Ana approves after the restart."
     },
     {
-     "text": "You also gain a pause that can wait for days, and a stream of every step."
+     "text": "The graph gave threads, a stop that survives a restart and a stream, with no history code."
     },
     {
-     "text": "But the exact request is now hidden. The limit counts node runs, and the history grows each turn."
+     "text": "It also hides things. The router and the checker read LLM_MODEL. With the 4b default, the check replaced 18 of 22 drafts.",
+     "say": "It also hides things. The router and the checker read the model setting. With the small default model, the check replaced eighteen of twenty-two drafts."
     },
     {
-     "text": "To see what the framework hides, turn on tracing, or read your own trace file."
+     "text": "Now look at your own agent. Where does it keep a payment that waits for a yes?"
     }
    ],
    "rule": [
     "next",
     "Key idea",
-    "Trace it to see what the framework hides."
+    "Read the trace to see what the framework hides."
    ]
   }
  ]
