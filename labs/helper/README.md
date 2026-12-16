@@ -34,7 +34,7 @@ You need git, [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com).
 git clone https://github.com/YOUR-NAME/ai-from-zero-labs && cd ai-from-zero-labs
 uv sync                                         # Python 3.13 and the locked libraries
 ollama pull qwen3.5:4b && ollama pull nomic-embed-text
-cp .envrc.example .envrc && direnv allow        # reads ANTHROPIC_API_KEY from the macOS Keychain
+cp .envrc.example .envrc && direnv allow        # plain settings only, no key
 uv run python -m rag.make_docs && uv run python -m rag.more_docs   # the fake policy docs
 uv run python -m rag.ingest                     # the search index over the policy docs
 uv run python -m helper.fakedata                # fake users and bills in helper/data/helper.db
@@ -46,7 +46,7 @@ Not on a Mac? Skip the direnv line and set `ANTHROPIC_API_KEY` in your shell's e
 
 ### Run the eval on one provider
 
-Two settings pick the models. `HELPER_AGENT` and `HELPER_MODEL` pick the account agent and its input screen. `LLM_MODEL` picks the local model for the router and the policy answers (`llm.py`, Ollama by default). The search index always uses Ollama's `nomic-embed-text`, so every run needs Ollama, and a run with no key is free. Run every command from the repo root, after the setup above. Keep each key in the macOS Keychain (`security add-generic-password -a "$USER" -s NAME -U -w`) and read it into the shell for the run. Never write a key in a file in the repo.
+Two settings pick the models. `HELPER_AGENT` and `HELPER_MODEL` pick the account agent and its input screen. `LLM_MODEL` picks the local model for the router and the policy answers (`llm.py`, Ollama by default). The search index always uses Ollama's `nomic-embed-text`, so every run needs Ollama, and a run with no key is free. Run every command from the repo root, after the setup above. For a paid API, type the key into one shell session with hidden input (`read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY`), or let `llm.py` ask for it. Never write a key in a file.
 
 | Provider | What you need | The run |
 |---|---|---|
