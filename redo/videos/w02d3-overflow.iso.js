@@ -45,7 +45,7 @@
       D.App({ x: A.app.x, y: A.app.y }) +
       D.Budget({ x: A.win.x, y: A.win.y, cap: 16, parts: o.parts || [], highlight: o.hiWin }) +
       D.Model({ x: A.llm.x, y: A.llm.y, glow: o.glow, highlight: o.glow });
-    var over = name(A.app, 'Your app', 'server') + name(A.llm, o.llmName || 'Local model (Ollama)', 'zap') +
+    var over = name(A.app, 'Your app', 'server') + P({ x: A.llm.x + 60, y: G.under(A.llm), text: o.llmName || 'Local model (Ollama)', icon: 'zap', tone: 'plain' }) +
       P({ x: WIN_AT.x, y: WIN_AT.y, text: o.winName || 'Context window: 4,096 tokens', tone: o.hiWin ? 'mint' : 'plain' });
     if (o.side === 'person') over += name(A.side, 'Customer');
     if (o.side === 'docs') over += name(A.docs, '12 case notes');
@@ -114,7 +114,7 @@
       var over = b.over + name(A.hosted, 'Claude API (hosted)', 'zap');
       over += rail('The server tells me when it is too big?', 'ink', inA(lt, L[0]));
       over += pill(56, 186, '400 error: prompt is too long', 'danger', inA(lt, L[1] + 1.4));
-      over += pill(COL(0).x, COL(0).y, 'Ollama: cuts to fit', 'danger', inA(lt, L[2] + 1));
+      over += pill(COL(0).x, COL(0).y, 'Ollama on llamacpp: cuts to fit', 'danger', inA(lt, L[2] + 1));
       over += pill(COL(1).x, COL(1).y, 'no error at all', 'danger', inA(lt, L[2] + 1.8));
       over += pill(COL(2).x, COL(2).y, 'keeps the start and the end', 'violet', inA(lt, L[3]));
       over += rail('So much for the server telling us', 'violet', inA(lt, L[4]), 1);
@@ -139,8 +139,8 @@
       over += pill(COL(0).x, COL(0).y, 'under 24 GiB: about 4,000', 'plain', inA(lt, L[1]));
       over += pill(COL(1).x, COL(1).y, '24 to 48 GiB: about 32,000', 'plain', inA(lt, L[1] + 1.4));
       over += pill(COL(2).x, COL(2).y, '48 GiB or more: about 256,000', 'plain', inA(lt, L[1] + 2.8));
-      over += pill(COL(3).x, COL(3).y, '32 GB Mac: expect 4,096', 'mint', inA(lt, L[2]));
-      over += rail('12 notes x 450 = 5,400 tokens. Do they fit?', 'ink', inA(lt, L[3]));
+      over += pill(COL(3).x, COL(3).y, '32 GB test Mac: 32,768', 'mint', inA(lt, L[2]));
+      over += rail('Window 4,096. 12 notes x 450 = 5,400 tokens. Do they fit?', 'ink', inA(lt, L[3]));
       over += pill(COL(4).x, COL(4).y, 'no: text gets cut', 'danger', inA(lt, L[4]));
       var pk = ride(b.l0.pts, lt, L[3] + .2, 1.0, 'write') + ride(b.l1.pts, lt, L[4], 1.0, 'req');
       return { links: b.links, ents: b.ents, packets: pk, over: over };
