@@ -21,11 +21,11 @@ REPAIRS = int(os.getenv("HELPER_REPAIRS", "1"))   # retries when the reply cites
 
 
 def keep_closest(ranked, k=week6.TOP_K):
-    """The first k chunks, and always the one closest in meaning. Rank fusion can drop it: a chunk that shares
-    no word with the question is in one list only, so a weaker chunk that is in both lists wins."""
+    """The first k chunks, plus the one closest in meaning if it is not there. Rank fusion can drop it: a chunk
+    that shares no word with the question is in one list only, so weaker chunks that are in both lists win."""
     hits = ranked[:k]
     closest = max(ranked, key=lambda h: h["cos"], default=None)
-    return hits if closest is None or closest in hits else hits[:-1] + [closest]
+    return hits if closest is None or closest in hits else hits + [closest]
 
 
 def repair(question, hits, note):

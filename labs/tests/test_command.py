@@ -153,6 +153,6 @@ def policy(monkeypatch):
 
 def test_the_closest_chunk_is_never_cut(policy):
     ranked = [{"id": i, "cos": c} for i, c in (("a", .70), ("b", .65), ("c", .58), ("d", .59), ("limits", .77))]
-    assert [h["id"] for h in policy.keep_closest(ranked)] == ["a", "b", "c", "limits"]
+    assert [h["id"] for h in policy.keep_closest(ranked)] == ["a", "b", "c", "d", "limits"]
     assert [h["id"] for h in policy.keep_closest(ranked[:4])] == ["a", "b", "c", "d"]
     assert policy.keep_closest([]) == []
