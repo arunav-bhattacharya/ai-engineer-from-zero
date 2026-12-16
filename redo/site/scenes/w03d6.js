@@ -94,7 +94,7 @@
     if (s === 2) {
       over += note(NL, 'read: all input tokens at once', 'mint', 0);
       if (at(1)) over += note(NR, 'write: 1 token at a time', 'sand', 1);
-      if (at(2)) { over += note(NR2, 'half the output: half the wait', 'mint', 2); over += note(NL2, 'half the input: 1 to 5%', 'sand', 2); }
+      if (at(2)) { over += note(NR2, 'half the output: half the wait', 'mint', 2); over += note(NL2, '1 output token: the time of 12 input tokens', 'sand', 2); }
       if (at(3)) over += note(BOTW, 'shorter answers, and a stream', 'mint', 3);
       if (now(0)) go('am', 'h', 'heavy', { duration: 700 });
       if (now(1)) stream('am', 6, 550);
