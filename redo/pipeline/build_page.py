@@ -12,6 +12,7 @@ REPO = HERE.parent.parent
 SITE = HERE.parent / "site"
 sys.path.insert(0, str(HERE))
 import compile_lesson as C  # md(), inline(), hl() and lesson() from the course compiler
+import lessontime           # the time of a lesson: one model for every page
 
 LF, OLDF, MF, OUT = sys.argv[1:5]
 OPT = dict(a[2:].split("=", 1) for a in sys.argv[5:] if a.startswith("--"))
@@ -272,7 +273,8 @@ for w in CORE + ([w for w in APPX if X["id"] in w["lessons"]]):  # the appendix 
 
 _w = SEC_OF.get(X["id"], X["week"]); WT = next(w["title"] for w in SECS if w["week"] == _w)
 CRUMB = (f"{LABEL[_w]}  /  Lesson {NUM[X['id']]}" if _w in LABEL else f"Section {SEC[_w]} · {WT}  /  Lesson {NUM[X['id']]}")
-META = {"id": X["id"], "title": X["title"], "goal": L["goal"], "minutes": X["minutes"], "crumb": CRUMB}
+TIME = lessontime.time_of(L, MEDIA.get("videos", []))   # an estimate, as a range; landing.py and sitepages.py add up these numbers
+META = {"id": X["id"], "title": X["title"], "goal": L["goal"], "time": [TIME["low"], TIME["high"]], "timeParts": lessontime.parts_txt(TIME), "crumb": CRUMB}
 iso = L["iso"]
 
 listen = ""

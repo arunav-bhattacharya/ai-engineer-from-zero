@@ -7,6 +7,7 @@ The words and links come from redo/site/sitepages.json. The pages use the same O
 Style menu, search. usage: python3 redo/pipeline/sitepages.py"""
 import ast, html, json, os, pathlib, re
 import roadmap   # the roadmap drawing, the same one as on the home page (landing.py)
+import lessontime   # the time of a lesson: one model for every page
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB, SITE = pathlib.Path(os.environ.get("AFZ_WEB", REPO / "web")), REPO / "redo/site"
@@ -52,7 +53,7 @@ CSS = """
 .sp .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 6px; }
 /* the short course: the map rows of the home page (MAP_CSS), in the 700 px column */
 .sp .map { --tz: 1; margin: 16px 0 6px; }
-@media (min-width: 901px) { .sp .wk summary { grid-template-columns: 78px minmax(0, 1fr) auto 150px 112px 18px; } }
+@media (min-width: 901px) { .sp .wk summary { grid-template-columns: 78px minmax(0, 1fr) auto 172px 112px 18px; } }
 .sp .wk-list { padding-left: 16px; }
 .sp .wk-list li { margin: 0; }
 .sp .wk-list a { color: var(--ink); }
@@ -158,21 +159,21 @@ def goal(lid):
 
 R = D["route"]
 _route_lids = [l for b in R["blocks"] for l in b["lids"]]
-_route_min = sum(CF["lessons"][l].get("minutes") or 0 for l in _route_lids)
 
-def minutes(lid):   # the time that the lesson page shows, as on the home page; the plan's estimate for a lesson with no page
+def minutes(lid):   # (low, high): the time that the lesson page shows, as on the home page, else the same model on its record
     f = WEB / "redo" / lid / "index.html"
     if f.exists():
         t = f.read_text(); i = t.find("window.LESSON_META = ")
         if i >= 0:
-            m = json.JSONDecoder().raw_decode(t, i + len("window.LESSON_META = "))[0].get("minutes")
+            m = json.JSONDecoder().raw_decode(t, i + len("window.LESSON_META = "))[0].get("time")
             if m:
-                return m
-    return CF["lessons"][lid].get("minutes") or 0
+                return tuple(m)
+    return lessontime.lesson_time(lid, CONTENT, WEB / "redo")
 
-def hours_txt(m):   # the same words as the map of the home page (landing.py)
-    h = round(m / 30) / 2
-    return f"about {h:g} hour{'' if h == 1 else 's'}"
+def time_of(lids): return lessontime.total(minutes(l) for l in lids)
+
+hours_txt = lessontime.hours_txt   # the same words as the map of the home page (landing.py)
+_route_h = [round(m / 60) for m in time_of(_route_lids)]
 
 # One colour for each block: the stage colours of the home page map (landing.py, STAGES)
 BLOCK_COL = ["#e2f2d7", "#cde0f5", "#e6dbf4", "#fcd4ad", "#fcd4ad", "#fee7b8"]
@@ -188,14 +189,14 @@ def block(i, b):
         link = f'href="/lessons/{l}/?course=short"' if l in LIVE else 'aria-disabled="true" class="li-soon"'
         rows.append(f'<li data-lid="{l}"><a {link}><span class="li-no">{_route_lids.index(l) + 1}</span>'
                     f'<span class="li-t">{esc(CF["lessons"][l]["title"])}<span class="vh li-sr"></span></span>'
-                    f'<span class="li-min">{f"{minutes(l)} min" if l in LIVE else "coming soon"}</span></a></li>')
+                    f'<span class="li-min">{lessontime.mins_txt(*minutes(l)) if l in LIVE else "coming soon"}</span></a></li>')
     extra = ("<h3>Read these summaries first</h3><ul class=\"rt-sum\">" + "".join(
         f"<li>{esc(CF['lessons'][l]['title'])}<span>{esc(goal(l))}</span></li>" for l in b["extra"]) + "</ul>") if b["extra"] else ""
     n = len(lids)
     return (f'<details class="wk" id="block-{i + 1}" style="--stg:{BLOCK_COL[i % len(BLOCK_COL)]}"{" open" if i == 0 else ""}>'
             f'<summary><span class="wk-stage">Block {i + 1}</span><span class="wk-t">{esc(b["name"])}</span>'
             f'<span class="wk-n">{n} lesson{"" if n == 1 else "s"}</span>'
-            f'<span class="wk-time">{hours_txt(sum(minutes(l) for l in lids))} · {n} day{"" if n == 1 else "s"}</span>'
+            f'<span class="wk-time">{hours_txt(time_of(lids))} · {n} day{"" if n == 1 else "s"}</span>'
             f'<span class="wk-prog"><span class="wk-bar"><i></i></span><span class="wk-done">0 of {n} done</span></span>{CHEV}</summary>'
             f'<div class="wk-pre"><h3>Start state</h3><p>{inline(b["start"], short_link)}</p>{extra}</div>'
             f'<ol class="wk-list">{"".join(rows)}</ol></details>')
@@ -210,7 +211,7 @@ def road_items():
     for i, b in enumerate(R["blocks"]):
         n = len(b["lids"])
         items.append({"k": f"Block {i + 1}", "t": b["name"], "col": BLOCK_COL[i % len(BLOCK_COL)], "opt": False, "href": f"#block-{i + 1}",
-                      "sub": f'{n} lesson{"" if n == 1 else "s"} · {hours_txt(sum(minutes(l) for l in b["lids"]))}',
+                      "sub": f'{n} lesson{"" if n == 1 else "s"} · {hours_txt(time_of(b["lids"]))}',
                       "lessons": [{"lid": l, "no": str(_route_lids.index(l) + 1), "t": CF["lessons"][l]["title"],
                                    "href": f"/lessons/{l}/?course=short" if l in LIVE else None} for l in b["lids"]]})
     return items + [("pill", "AI engineer")]
@@ -218,7 +219,7 @@ def road_items():
 PYD_LINKS = {l: lesson_link(l) for l in ("pyd1", "pyd2", "pyd3", "pyd4", "pyd5", "pyd6", "pyd7")}
 route = f"""<span class="ido-eyebrow">Short course</span>
 <h1>The short course for backend engineers</h1>
-<p class="lead">Do {len(_route_lids)} of the core lessons in six blocks: foundations, the API, retrieval, evaluation, an agent and operations. The lessons list about {round(_route_min / 60)} hours of reading.</p>
+<p class="lead">Do {len(_route_lids)} of the core lessons in six blocks: foundations, the API, retrieval, evaluation, an agent and operations. Plan {_route_h[0]} to {_route_h[1]} hours for them: the text, the labs, the tasks and the videos.</p>
 <p>You already build and run backend services, so this course skips the lessons that you can read as one line. Your progress counts the same here and on the <a href="/">full course map</a>.</p>
 
 <h2>Do these three steps</h2>
@@ -235,7 +236,7 @@ route = f"""<span class="ido-eyebrow">Short course</span>
 {roadmap.view(roadmap.roadmap(road_items(), "Roadmap of the short course"), f'''<div class="map" id="map">
 {"".join(block(i, b) for i, b in enumerate(R["blocks"]))}
 </div>''', '<a class="mv-other" href="/#map">Full course roadmap</a>')}
-<p class="map-total">In all: {len(_route_lids)} lessons and {_route_min:,} minutes of reading, before setup and labs. That is the sum of the lesson times. No learner timed the whole short course yet.</p>
+<p class="map-total">In all: {len(_route_lids)} lessons and {_route_h[0]} to {_route_h[1]} hours. That is the sum of the lesson times, with the setup lesson and the labs. Each time is an estimate. No learner timed the whole short course yet.</p>
 
 <h2 id="setup">Setup in four checkpoints</h2>
 <p>The setup lesson, <a href="/lessons/w00s/?course=short">{esc(CF["lessons"]["w00s"]["title"])}</a>, installs all parts in one sitting. You can stop at a checkpoint and continue later. Each block names the checkpoint that it needs.</p>

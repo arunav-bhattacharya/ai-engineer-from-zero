@@ -1,12 +1,12 @@
 """Build the landing page: web/home/index.html, served at / by the worker.
 
-It reads the course plan (redo/course.json: sections, lesson titles and minutes) and the lessons that have a
+It reads the course plan (redo/course.json: sections and lesson titles) and the lessons that have a
 page in web/redo (their time and their videos). Public page: titles only, never lesson content. Same look as the
 lesson pages: the Origin design system (origin.css, origin-site.css), the object library, and the shared Origin Style menu (origin-style.js), so a
 learner's fonts, colours and text size show here too.
 The course map numbers the sections 1 to 15 and the lessons 1 to 121 in course order; the Python appendix is section A
-with lessons A1 to A7 (it is not part of the daily order). Each section shows its time: the minutes of its lessons
-(the lesson page's own time when it has a page, else the course plan) and one day per lesson.
+with lessons A1 to A7 (it is not part of the daily order). Each section shows its time: the sum of the times of its
+lessons (lessontime.py, a range, the same as on the lesson pages) and one day per lesson.
 Progress (track.js): the first button goes back to the last lesson the learner opened, each lesson marked done gets a
 check and each section a bar in the map. Under the hero, a "Your progress" panel shows the share of lessons done, the
 videos watched and the audio lessons listened to (of those on the live pages), and a strip with one segment per section
@@ -18,6 +18,7 @@ usage: python3 redo/pipeline/landing.py
 """
 import os, html, json, pathlib
 import roadmap   # the roadmap drawing, the same one as on the short course page (sitepages.py)
+import lessontime   # the time of a lesson: one model for every page
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB, SITE = pathlib.Path(os.environ.get("AFZ_WEB", REPO / "web")), REPO / "redo/site"   # AFZ_WEB, AFZ_OUT: a test build
@@ -49,22 +50,19 @@ def href(lid):  # every lesson has a new page; one not built yet shows in the ma
 
 
 def page_meta(lid):
-    """The lesson page's own data (window.LESSON_META: id, title, goal, minutes)."""
+    """The lesson page's own data (window.LESSON_META: id, title, goal, time)."""
     t = (WEB / "redo" / lid / "index.html").read_text()
     i = t.find("window.LESSON_META = ")
     return json.JSONDecoder().raw_decode(t, i + len("window.LESSON_META = "))[0] if i >= 0 else {}
 
 
-# Minutes per lesson: the time the lesson page shows when it has a page (it is built from the finished lesson), else
-# the course plan's estimate. A lesson with neither takes the middle value of its section.
+# The time of each lesson, (low, high) in minutes: the one that its page shows, else the same model on its record
 MIN = {}
-for w in WEEKS:
-    for lid in w["lessons"]:
-        m = page_meta(lid).get("minutes") if lid in LIVE else None
-        MIN[lid] = m or C["lessons"].get(lid, {}).get("minutes")
-    known = sorted(MIN[l] for l in w["lessons"] if MIN[l])
-    for lid in w["lessons"]:
-        MIN[lid] = MIN[lid] or (known[len(known) // 2] if known else 40)
+for lid in (l for w in WEEKS for l in w["lessons"]):
+    t = page_meta(lid).get("time") if lid in LIVE else None
+    MIN[lid] = tuple(t) if t else lessontime.lesson_time(lid, REPO / "redo/content", WEB / "redo")
+def time_of(lids): return lessontime.total(MIN[l] for l in lids)
+hours_txt = lessontime.hours_txt
 
 # Videos: every lesson page lists its videos and their length in media.json
 VIDEOS = []
@@ -79,15 +77,6 @@ AUDIO_LIDS = sorted(lid for lid in LIVE if (WEB / "redo" / lid / "audio/listen.j
                     and json.loads((WEB / "redo" / lid / "audio/listen.json").read_text()).get("voices"))
 
 
-def half_hours(m):
-    return round(m / 30) / 2
-
-
-def hours_txt(m):
-    h = half_hours(m)
-    return f"about {h:g} hour{'' if h == 1 else 's'}"
-
-
 def days_txt(n):
     return f"{n} day{'' if n == 1 else 's'}"
 
@@ -96,12 +85,12 @@ CORE = [w for w in WEEKS if w.get("phase") != "appendix"]
 APPX = [w for w in WEEKS if w.get("phase") == "appendix"]
 core_lids = [l for w in CORE for l in w["lessons"]]
 appx_lids = [l for w in APPX for l in w["lessons"]]
-core_min, appx_min = sum(MIN[l] for l in core_lids), sum(MIN[l] for l in appx_lids)
-hours = round(core_min / 60)
+hours = [round(m / 60) for m in time_of(core_lids)]   # low and high
 # The sections' times are rounded to half hours; their sum must agree with the hours stat
-_sum = sum(half_hours(sum(MIN[l] for l in w["lessons"])) for w in CORE)
-if abs(_sum - hours) > 1:
-    print(f"landing: WARNING the section times add up to {_sum:g} hours, the stat says {hours}")
+for _end in (0, 1):
+    _sum = sum(round(time_of(w["lessons"])[_end] / 30) / 2 for w in CORE)
+    if abs(_sum - hours[_end]) > 2:
+        print(f"landing: WARNING the section times add up to {_sum:g} hours, the stat says {hours[_end]}")
 
 # lesson numbers: 1 to N in course order for the daily lessons, A1 to A7 for the appendix
 NUM = {lid: str(i + 1) for i, lid in enumerate(core_lids)} | {lid: f'{w.get("letter", "A")}{i + 1}' for w in APPX for i, lid in enumerate(w["lessons"])}
@@ -122,11 +111,10 @@ def week_rows():
             link = f'href="{href(lid)}"' if lid in LIVE else 'aria-disabled="true" class="li-soon"'
             items.append(f'<li data-lid="{lid}"><a {link}><span class="li-no">{NUM[lid]}</span>'
                          f'<span class="li-t">{e(L.get("title", lid))}<span class="vh li-sr"></span></span>'
-                         f'<span class="li-min">{f"{MIN[lid]} min" if lid in LIVE else "coming soon"}</span></a></li>')
-        mins = sum(MIN[l] for l in lids)
+                         f'<span class="li-min">{lessontime.mins_txt(*MIN[lid]) if lid in LIVE else "coming soon"}</span></a></li>')
         rows.append(f'''<details class="wk" id="sec-{w.get("letter", "A") if appx else sec}" style="--stg:{col}" data-part="{"appendix" if appx else "core"}">
   <summary><span class="wk-stage">{e(stage)}</span><span class="wk-t"><span class="wk-no">{w.get("letter", "A") if appx else sec}</span>{e(w["title"])}</span>
-    <span class="wk-n">{len(lids)} lesson{"" if len(lids) == 1 else "s"}</span><span class="wk-time">{hours_txt(mins)} · {days_txt(len(lids))}</span>
+    <span class="wk-n">{len(lids)} lesson{"" if len(lids) == 1 else "s"}</span><span class="wk-time">{hours_txt(time_of(lids))} · {days_txt(len(lids))}</span>
     <span class="wk-prog"><span class="wk-bar"><i></i></span><span class="wk-done">0 of {len(lids)} done</span></span>
     <svg class="wk-chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
   <ol class="wk-list">{"".join(items)}</ol>
@@ -139,13 +127,14 @@ def road_items():
     def sec(w, k, key, opt):
         ls = w["lessons"]
         return {"k": k, "t": w["title"], "col": STAGE_OF[w["week"]][1], "opt": opt, "href": f"#sec-{key}",
-                "sub": f'{len(ls)} lesson{"" if len(ls) == 1 else "s"} · {hours_txt(sum(MIN[l] for l in ls))}',
+                "sub": f'{len(ls)} lesson{"" if len(ls) == 1 else "s"} · {hours_txt(time_of(ls))}',
                 "lessons": [{"lid": l, "no": NUM[l], "t": C["lessons"].get(l, {}).get("title", l), "href": href(l) if l in LIVE else None} for l in ls]}
     return ([("pill", "From zero")] + [sec(w, f"Section {i + 1}", i + 1, False) for i, w in enumerate(CORE)] + [("pill", "AI engineer")]
             + [sec(w, w.get("label", "Python appendix"), w.get("letter", "A"), True) for w in APPX])
 
 
 n_sections, n_lessons = len(CORE), len(core_lids)
+APPX_TIME = " ".join(("The optional extras add " if w.get("label") else "The Python appendix adds ") + hours_txt(time_of(w["lessons"])) + "." for w in APPX)
 # The progress panel: one entry per section, the daily sections first, then the appendix. wk = the section's row in the map.
 SECS = [{"n": str(i + 1), "t": w["title"], "l": w["lessons"], "a": 0, "wk": WEEKS.index(w)} for i, w in enumerate(CORE)] + \
        [{"n": w.get("letter", "A"), "t": w["title"], "l": w["lessons"], "a": 1, "wk": WEEKS.index(w), "lab": w.get("label", "Python appendix")} for w in APPX]
@@ -356,7 +345,7 @@ MAP_CSS = r"""
 .li-t { flex: 1; min-width: 0; }
 a.li-soon { cursor: default; opacity: .6; }
 a.li-soon:hover { background: none; }
-.li-min { font-size: calc(12px * var(--tz)); color: var(--muted); min-width: 56px; text-align: right; white-space: nowrap; }
+.li-min { font-size: calc(12px * var(--tz)); color: var(--muted); min-width: 92px; text-align: right; white-space: nowrap; }
 .map-total { margin: 14px 0 0; font-size: calc(13px * var(--tz)); color: var(--ink-2); }
 @media (max-width: 900px) {
   /* the stage chip, then the title, then the time and the progress (when there is any) */
@@ -485,6 +474,7 @@ footer a { color: var(--ink-2); }
 /* the page links need about 900 px beside the brand and the buttons; below that, the hero buttons lead there */
 @media (max-width: 900px) { .nav a.hide-s { display: none; } }
 @media (max-width: 640px) {
+  .stat { padding: 14px 10px; } .stat b { font-size: 23px; white-space: nowrap; }
   /* the progress panel on a phone: one column, and the strip in two rows of 8 */
   .pp { padding: 14px 14px 12px; }
   .pp__top { grid-template-columns: minmax(0, 1fr); }
@@ -529,7 +519,7 @@ page = f"""<!doctype html>
 <script>{ORIGIN_HEAD}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Engineer, from zero</title>
-<meta name="description" content="A course for backend engineers: one short lesson a day on models, RAG, evals, agents and shipping, with diagrams, audio and video.">
+<meta name="description" content="A course for backend engineers: one lesson a day on models, RAG, evals, agents and shipping, with diagrams, audio and video.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-12 -12 24 24%22%3E%3Cpath d=%22M0 0V-10M0 0 8.7 5M0 0-8.7 5%22 stroke=%22%2317233F%22 stroke-width=%222%22 stroke-linecap=%22round%22/%3E%3Ccircle r=%224.2%22 fill=%22%23F5B400%22 stroke=%22%2317233F%22 stroke-width=%221.6%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -569,7 +559,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
     <div>
       <span class="ido-eyebrow">For backend engineers</span>
       <h1>AI Engineer, <mark>from zero</mark></h1>
-      <p class="lead">You already build backends. This course teaches the AI part, one short lesson a day. You learn how models work, how to call them from code, how to give them your data, how to test them and how to ship them.</p>
+      <p class="lead">You already build backends. This course teaches the AI part, one lesson a day. You learn how models work, how to call them from code, how to give them your data, how to test them and how to ship them.</p>
       <div class="cta">
         <a class="ido-btn ido-btn--pop" id="resume" href="/lessons/w00s/">Start with section 1</a>
         <a class="ido-btn ido-btn--ghost" href="#map">See the course map</a>
@@ -608,7 +598,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
     <div class="ido-card stat"><b>{n_sections}</b><span>sections, plus a Python appendix</span></div>
     <div class="ido-card stat"><b>{n_lessons}</b><span>lessons, one a day</span></div>
     {video_stat}
-    <div class="ido-card stat"><b>{hours}</b><span>hours of lessons, about</span></div>
+    <div class="ido-card stat"><b>{hours[0]} to {hours[1]}</b><span>hours in all: text, labs, tasks and videos</span></div>
   </div>
 
   <section id="how" aria-labelledby="how-h">
@@ -624,7 +614,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
     {roadmap.view(roadmap.roadmap(road_items(), "Roadmap of the full course"), f'''<div class="map">
 {week_rows()}
     </div>''', '<a class="mv-other" href="/route/">Short course roadmap</a>')}
-    <p class="map-total">In all: about {hours} hours over {days_txt(n_lessons)}. The Python appendix adds {hours_txt(appx_min)}.</p>
+    <p class="map-total">In all: {hours[0]} to {hours[1]} hours over {days_txt(n_lessons)}. {APPX_TIME} Each time is an estimate from the length of the text, the steps of the labs and the task, the questions and the videos. Your own time can be different.</p>
   </section>
 
   <section id="about" aria-labelledby="about-h">
@@ -666,4 +656,4 @@ out.parent.mkdir(parents=True, exist_ok=True)
 out.parent.mkdir(exist_ok=True)
 out.write_text(page)
 print(f"landing: {out.relative_to(REPO) if out.is_relative_to(REPO) else out} ({n_lessons} lessons in {n_sections} sections and {len(appx_lids)} in the appendix, "
-      f"{len(LESSONS)} in the map; about {hours} hours; {n_videos} videos, {len(AUDIO_LIDS)} Listen tracks)")
+      f"{len(LESSONS)} in the map; {hours[0]} to {hours[1]} hours; {n_videos} videos, {len(AUDIO_LIDS)} Listen tracks)")

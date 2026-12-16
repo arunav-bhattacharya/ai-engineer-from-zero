@@ -183,7 +183,7 @@
   $('crumb').textContent = META.crumb;
   $('title').textContent = L.title;
   $('intro').textContent = META.goal;
-  $('tags').innerHTML = '<span class="ido-tag ido-tag--sand">' + META.minutes + ' min</span><span class="ido-tag ido-tag--mint">' + L.level + '</span><span class="ido-tag ido-tag--violet">' + N + ' steps</span>';
+  $('tags').innerHTML = '<span class="ido-tag ido-tag--sand" title="' + esc(META.timeParts) + '">' + META.time[0] + (META.time[1] > META.time[0] ? ' to ' + META.time[1] : '') + ' min</span><span class="ido-tag ido-tag--mint">' + L.level + '</span><span class="ido-tag ido-tag--violet">' + N + ' steps</span>';
 
   /* ---------------- Style menu (style.js): theme, fonts, text size and colours. This page adds Audio and video. ---------------- */
   // After a style change the diagram is drawn again; Reset also resets the Audio and video choices (below).
