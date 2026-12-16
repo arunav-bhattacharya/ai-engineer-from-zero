@@ -3,7 +3,7 @@
 (function () {
   var O = window.Origin, K = window.OriginKinds;
 
-  /* place · flow with a side path. Claim: a tool result can get to the model with no check. Reason: a message moves through stages, and one path has no guard. The accent is the tool result. */
+  /* place · flow with a side path, flat. Claim: a tool result can get to the model with no check. Reason: one message moves forward through stages, and nobody answers it (question 5). The accent is the tool result. */
   function place(phone) {
     var s = K.size(phone), kids = [], aria = 'A message goes to an input guard, then to your model, then to an output guard, then to the user. A tool result goes to the model from the side, and no guard reads it.';
     var b = [['Message', 'peach'], ['Guard', 'mint'], ['Your model', 'sky'], ['Guard', 'mint'], ['Reply', 'peach']];
@@ -28,7 +28,7 @@
     return { svg: O.svg(s.W, 32 + 4 * dy + 33, aria, kids), legend: null };
   }
 
-  /* score · chart. Claim: the small model catches 28 of 30, and the rules catch 11. Reason: six counts on one scale, in two groups. The accent is the 11. */
+  /* score · chart, flat. Claim: the small model catches 28 of 30, and the rules catch 11. Reason: the reader compares six counts on one scale (question 1). The accent is the 11. */
   function score(phone) {
     function bars(list, m) {
       return function (cx, top, w, kids) {
@@ -45,7 +45,7 @@
     ], 'Two groups of bars. Bad messages caught, of 30: the six rules catch 11, qwen3.5 4b catches 28, and qwen3.5 9b catches 28. Fair messages blocked, of 30: the rules block 4, the 4b model blocks 4 or 5, and the 9b model blocks 2.');
   }
 
-  /* closed · flow with branches (fan). Claim: only a clear ALLOW passes. Reason: one answer goes to one of four ends. The accent is the one open way. */
+  /* closed · flow with branches, flat. Claim: only a clear ALLOW passes. Reason: one answer goes to one of four ends, a decision (question 5). The accent is the one open way. */
   function closed(phone) {
     if (!phone) return K.fan(false, { t: 'What comes back from the guard', m: 'sky' }, null, [
       { t: 'ALLOW', m: 'accent', tag: 'passes' }, { t: 'a bad label', tag: 'blocked', stop: true }, { t: 'other text', tag: 'blocked', stop: true }, { t: 'no answer', tag: 'blocked', stop: true }
@@ -58,7 +58,7 @@
     return { svg: O.svg(s.W, 276, 'Four things can come back from the guard. A clear ALLOW passes. A bad label, other text, and no answer are all blocked.', kids), legend: null };
   }
 
-  /* bytes · compare. Claim: 0 rows in the table, and 17 matches in the file. Reason: the same four files at three moments. The accent is the store after the delete. */
+  /* bytes · compare, flat. Claim: 0 rows in the table, and 17 matches in the file. Reason: the same four files at three moments (question 3). It is not a chart, because the question is zero or not zero, and not which number is larger. The accent is the store after the delete. */
   function bytes(phone) {
     function files(v, on) {
       return function (cx, top, w, kids) {
@@ -70,12 +70,12 @@
     }
     return K.panels(phone, [
       { cap: 'BEFORE', h: 162, draw: files([17, 2, 1, 17]) },
-      { cap: 'ROWS DELETED', h: 162, draw: files([17, 2, 1, 17], true) },
+      { cap: '0 ROWS IN THE TABLES', h: 162, draw: files([17, 2, 1, 17], true) },
       { cap: 'FULL ERASE', h: 162, draw: files([0, 0, 1, 17]) }
-    ], 'Three moments, with the number of matches in four files. Before: store 17, traces 2, payments 1, backup 17. After the rows are deleted, the numbers are the same, and the store still has 17. After the full erase: store 0, traces 0, payments 1 and backup 17.');
+    ], 'Three moments, with the number of matches in four files. Before: store 17, traces 2, payments 1, backup 17. After the delete, the tables have 0 rows, but the numbers are the same, and the store still has 17. After the full erase: store 0, traces 0, payments 1 and backup 17.');
   }
 
-  /* chain · flow. Claim: each company that gets health data needs a contract. Reason: one prompt goes from company to company. The accent is the last one, which people forget. */
+  /* chain · flow, flat. Claim: each company that gets health data needs a contract. Reason: one prompt moves from company to company, and the text gives them no other place (question 5). The accent is the last company, which people forget. */
   function chain(phone) {
     return K.flow(phone, [
       { t: 'The clinic', s: 'covered entity', m: 'peach' },
@@ -84,7 +84,7 @@
     ], ['contract', 'contract'], 'A chain of three companies. The clinic is the covered entity. It has a contract with your company, the business associate. Your company has a contract with the model provider, the subcontractor.');
   }
 
-  /* link · compare. Claim: a deleted line breaks the chain. Reason: the same log in two versions. The accent is the entry that points at nothing. */
+  /* link · compare, flat. Claim: a deleted line breaks the chain. Reason: the same log in two versions (question 3). The accent is the entry that points at nothing. */
   function link(phone) {
     function log(rows) {
       return function (cx, top, w, kids) {
