@@ -5142,7 +5142,7 @@ window.OriginKinds = (function () {
 (function () {
   var O = window.Origin, K = window.OriginKinds;
 
-  /* cached · chart of shares: the input of three turns, and the part from the cache. The accent is the cached part. */
+  /* cached · chart. Claim: from turn 2, more than half of the input came from the cache. Reason: question 1, the reader compares the cached share of three turns. The input of three turns, and the part from the cache. The accent is the cached part. */
   function cached(phone) {
     return K.split(phone, 'INPUT TOKENS OF THREE TURNS', [
       { t: 'Turn 1', v: '4 of 49 cached', len: 49 / 121, parts: [[4, 'accent'], [45, 'peach']] }, { t: 'Turn 2', v: '45 of 86 cached', len: 86 / 121, parts: [[45, 'accent'], [41, 'peach']] },
@@ -5150,7 +5150,7 @@ window.OriginKinds = (function () {
     ], 'Three turns of one chat on the test Mac. In turn 1, 4 of 49 input tokens came from the cache. In turn 2, 45 of 86. In turn 3, 82 of 121.');
   }
 
-  /* files · sequence of two pairs: the loop, the provider file and the model. The accent is what the loop gets: pieces of text. */
+  /* files · sequence. Claim: the loop gets only pieces of text, so it does not know the provider. Reason: question 4, the loop, the provider file and the model talk in turns. The loop, the provider file and the model. The accent is what the loop gets: pieces of text. */
   function files(phone) {
     var s = K.size(phone), kids = [], words = ['history', 'request', 'events', 'pieces of text'];
     var T = 'The file chat_cli.py holds the loop. It gives the history to providers.py. That file sends a request to the model and gets events back. It gives only pieces of text to the loop.';
@@ -5174,7 +5174,7 @@ window.OriginKinds = (function () {
     return { svg: O.svg(s.W, y + 70, T, kids), legend: null };
   }
 
-  /* trim · flow: the history after each turn, with a limit of 4 messages. A dashed tile is a message that the app dropped. The accent is the newest turn. */
+  /* trim · flow. Claim: with a limit of 4, each new turn drops the oldest one. Reason: question 5, the history changes after each turn. The history after each turn, with a limit of 4 messages. A dashed tile is a message that the app dropped. The accent is the newest turn. */
   function trim(phone) {
     var s = K.size(phone), tw = phone ? 28 : 46, g = 3, kids = [], y = 10;
     for (var t = 1; t <= 5; t++) {
@@ -5186,7 +5186,7 @@ window.OriginKinds = (function () {
     return { svg: O.svg(s.W, y, 'The history with a limit of 4 messages. After turn 1 it has question 1 and answer 1. After turn 2 it has 4 messages. After turn 3, question 1 and answer 1 are gone. After turn 4, the first two turns are gone. After turn 5, the first three turns are gone.', kids), legend: null };
   }
 
-  /* moment · flow: one reply moves through three moments. The moment of the failure decides what the app does. The accent is the middle one. */
+  /* moment · flow. Claim: the moment of the failure decides what the app does. Reason: question 5, one reply goes through three moments. One reply moves through three moments. The moment of the failure decides what the app does. The accent is the middle one. */
   function moment(phone) {
     return K.flow(phone, [{ t: 'No text yet', s: 'the stream breaks', m: 'stone', under: 'retry one time' }, { t: 'Some text shown', s: 'the stream breaks', m: 'accent', under: 'drop the turn' }, { t: 'Reply complete', s: 'no failure', m: 'mint', under: 'save the reply' }], null,
       'One reply in three moments. If the stream breaks before the first text, the app retries one time. If the stream breaks after some text, the app drops the turn. If the reply is complete, the app saves it.');

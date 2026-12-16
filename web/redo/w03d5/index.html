@@ -5235,7 +5235,7 @@ window.OriginKinds = (function () {
 (function () {
   var O = window.Origin, K = window.OriginKinds;
 
-  /* groups: the status codes in three groups, by who acts. The accent is the status 429, which is in two groups. */
+  /* groups · map. Claim: the status 429 is in two groups. Reason: question 7, the status codes are sorted into three kinds by who acts, and one code belongs to two kinds. The status codes in three groups, by who acts. The accent is the status 429, which is in two groups. */
   function groups(phone) {
     var W = phone ? 340 : 700, C = W / 2, step = phone ? 62 : 92, span = 4 * step, kids = [];
     var rws = [['You fix the request', ['400', '401', '403', '404', '413']], ['Wait, then retry', ['429', '500', '504', '529']], ['A person acts', ['429', '402']]];
@@ -5250,14 +5250,14 @@ window.OriginKinds = (function () {
     return { svg: O.svg(W, y0 + 2 * dy + 52, 'Status codes in three groups. You fix the request: 400, 401, 403, 404 and 413. Wait, then retry: 429, 500, 504 and 529. A person acts: 429 with a spend cap, and 402. The status 429 is in two groups.', kids), legend: null };
   }
 
-  /* sdk: the requests that the SDK sent for one call, with its default settings. The accent is the spend-cap 429. */
+  /* sdk · chart. Claim: the SDK sent a spend-cap 429 three times. Reason: question 1, the reader compares the requests for three errors. The requests that the SDK sent for one call, with its default settings. The accent is the spend-cap 429. */
   function sdk(phone) {
     return K.rows(phone, phone ? 'REQUESTS FOR ONE CALL' : 'REQUESTS THAT THE SDK SENT FOR ONE CALL', [
       ['400 · you fix the request', '1', 1 / 3], ['529 · overloaded', '3', 1], ['429 · spend cap', '3', 1, true]
     ], 'With a fake server on the test Mac, the SDK sent 1 request for a status 400. It sent 3 requests for a status 529, and 3 requests for a 429 with a spend cap, which no retry clears.');
   }
 
-  /* bucket · compare: the same bucket with steady requests and with a burst. The accent is the tokens that are left. */
+  /* bucket · compare. Claim: a burst empties the bucket, and 24 of 30 requests fail. Reason: question 3, the same bucket in two versions, steady requests and a burst. The same bucket with steady requests and with a burst. The accent is the tokens that are left. */
   function bucket(phone) {
     function one(cap, full, out, ok) { return { cap: cap, h: 174, draw: function (cx, top, w, kids) {
       kids.push(K.mid(cx, top + 8, '+1 each second'), O.link([[cx, top + 15], [cx, top + 34]], 'call', true), K.rect(cx - 112, top + 42, 224, 44, 'butter', 9));
@@ -5268,7 +5268,7 @@ window.OriginKinds = (function () {
       'A bucket that holds 5 tokens and gets 1 back each second. Each request takes 1. With 1 request each 2 seconds, the bucket stays almost full, and 30 of 30 requests get through. With 30 requests in 2 seconds, the bucket is empty, and 6 of 30 get through.');
   }
 
-  /* twice · sequence: a retry with the same key. The accent is the saved result. */
+  /* twice · sequence. Claim: with the same key, the retry gets the saved result. Reason: question 4, your code and the receiver talk in turns, and the order of the retry matters. A retry with the same key. The accent is the saved result. */
   function twice(phone) {
     return K.seq(phone, ['your code', 'receiver'], [
       { from: 0, t: phone ? 'open case, key wf-8812' : 'open the case, with the key wf-8812' }, { from: 1, t: 'the result does not arrive', lost: true },
@@ -5276,13 +5276,13 @@ window.OriginKinds = (function () {
     ], 'Your code asks the receiver to open a case and sends the key wf-8812. The receiver opens the case, but the result does not arrive. Your code sends the same action again with the same key. The receiver sends the saved result and opens no second case.');
   }
 
-  /* stack · flow: one user request gets larger at each layer that makes 3 tries. The accent is the count at the server. */
+  /* stack · flow. Claim: three layers of 3 tries sent 27 requests for one user request. Reason: question 5, one request goes through three layers and grows at each one. One user request gets larger at each layer that makes 3 tries. The accent is the count at the server. */
   function stack(phone) {
     return K.flow(phone, [{ t: '1 request', s: 'of the user', m: 'peach' }, { t: '3 tries', s: 'outer loop', m: 'sky' }, { t: '9 tries', s: 'inner loop', m: 'sky' }, { t: '27 requests', s: 'sent by the SDK', m: 'accent' }], ['× 3', '× 3', '× 3'],
       'One request of the user goes through three layers, and each layer makes 3 tries. The outer loop makes 3 tries, the inner loop makes 9, and the SDK sends 27 requests to the server.');
   }
 
-  /* loop · flow, four small ones: the tries of the loop for each kind of error. The accent is the spend cap, which gets no retry. */
+  /* loop · flow. Claim: the loop stops at once for a spend cap. Reason: question 5, the tries of the loop go forward to an end for each kind of error. The tries of the loop for each kind of error. The accent is the spend cap, which gets no retry. */
   function loop(phone) {
     var s = K.size(phone), tw = phone ? 44 : 62, g = phone ? 6 : 10, kids = [], y = 12;
     [['Overload that clears', ['529', '529', 'ok'], 'the reply', 'good'], ['Overload that does not clear', ['529', '529', '529', '529'], phone ? 'fallback' : 'the fallback model', 'plain'], ['Wrong key', ['401'], 'stop', 'bad'], ['Spend cap', ['429'], 'stop', 'bad']].forEach(function (r, i) {

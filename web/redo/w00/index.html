@@ -5039,7 +5039,7 @@ window.OriginKinds = (function () {
     return { svg: O.svg(W, y0 + (rws.length - 1) * dy + 38, aria, kids), legend: null };
   }
 
-  /* apiline: your product over the API line, the model under it. One call crosses the line: the accent. */
+  /* apiline · system. Claim: an AI engineer works above the API line. Reason: question 6, the product and the model have a place, over and under the API line. Your product over the API line, the model under it. The accent is the one call that crosses the line. */
   function apiline(phone) {
     var W = phone ? 340 : 700, C = W / 2, half = phone ? 150 : 215, g = phone ? 38 : 46, y1 = 36, yL = 100, y2 = 164, kids = [];
     kids.push(O.fBox(C, y1, 60, 46, 'sky', O.glyphs.code), O.fChip(C, y2));
@@ -5052,14 +5052,14 @@ window.OriginKinds = (function () {
       legend: [{ n: 1, text: 'one model call crosses the line', on: true }] };
   }
 
-  /* nexttoken: the probabilities of four next tokens. The accent is the token that the model picks. */
+  /* nexttoken · chart. Claim: the model gives each next token a probability, then picks one. Reason: question 1, the reader compares four probabilities. The probabilities of four next tokens. The accent is the token that the model picks. */
   function nexttoken(phone) {
     return rows(phone, 'NEXT TOKEN · PROBABILITY', [
       ['"15th" · the pick', '30%', 0.30, true], ['"1st"', '20%', 0.20], ['"last"', '8%', 0.08], ['all other tokens', '42%', 0.42, false, 'stone']
     ], 'For the text "Your bill is due on the", the model gives the token 15th a probability of 30 percent, the token 1st 20 percent, the token last 8 percent, and all other tokens 42 percent together. It picks 15th.');
   }
 
-  /* threecalls: the input tokens of the three calls of hello_model.py. The accent is call 3, which sends the history again. */
+  /* threecalls · chart. Claim: call 3 sends the history again, so it reads more tokens. Reason: question 1, the reader compares the input tokens of three calls. The input tokens of the three calls of hello_model.py. The accent is call 3, which sends the history again. */
   var IN = [42, 40, 109];
   function threecalls(phone) {
     var m = Math.max.apply(null, IN);
@@ -5069,7 +5069,7 @@ window.OriginKinds = (function () {
     ], 'Call 1 reads ' + IN[0] + ' input tokens and call 2 reads ' + IN[1] + '. Call 3 sends the history again with the new question, and it reads ' + IN[2] + ' input tokens.');
   }
 
-  /* promptparts: one short prompt, one row for each of its five parts. The accent is the name of the fallback. */
+  /* promptparts · anatomy. Claim: a good prompt gives the model five parts. Reason: question 2, one prompt and its five parts. One short prompt, one row for each of its five parts. The accent is the name of the fallback. */
   function promptparts(phone) {
     var W = phone ? 340 : 700, C = W / 2, BW = phone ? 308 : 580, x0 = Math.round(C - BW / 2), h = phone ? 58 : 34, gap = 8, y0 = 8, kids = [];
     var parts = phone
@@ -5086,7 +5086,7 @@ window.OriginKinds = (function () {
     return { svg: O.svg(W, y0 + parts.length * (h + gap), 'One prompt in five rows. Task: you answer customers of a bill-payment service. Context: the policy inside the policy tags. Rules: use only the policy. Fallback: if it does not hold the answer, say I do not know. Format: reply in two sentences or fewer.', kids), legend: null };
   }
 
-  /* ragflow: your app over the vector database and the model. Four links, two to each. The accent is step 3: the chunks go into the prompt. */
+  /* ragflow · system. Claim: the app puts the found chunks into the prompt. Reason: question 6, the app, the vector database and the model are different kinds of things with a place, and numbered steps on the links. Your app over the vector database and the model. Four links, two to each. The accent is step 3: the chunks go into the prompt. */
   function ragflow(phone) {
     var W = phone ? 340 : 700, C = W / 2, d = phone ? 104 : 180, y1 = 58, y2 = y1 + (phone ? 104 : 108), bw = 60, bh = 46, kids = [];
     var app = [C, y1], db = [C - d, y2], mo = [C + d, y2];
@@ -5101,7 +5101,7 @@ window.OriginKinds = (function () {
       legend: [{ n: 1, text: 'search with the question' }, { n: 2, text: 'the nearest chunks' }, { n: 3, text: 'prompt with the chunks', on: true }, { n: 4, text: 'answer that cites them' }] };
   }
 
-  /* passmath: one task, three numbers. The accent is the chance of three passes in three trials. */
+  /* passmath · chart. Claim: a task that passes 75% of its trials passes three of three only 42% of the time. Reason: question 1, three chances of one task to compare. One task, three numbers. The accent is the chance of three passes in three trials. */
   function passmath(phone) {
     return rows(phone, 'A TASK THAT PASSES 75% OF ITS TRIALS', [
       ['One trial', '75%', 0.75], [phone ? 'One pass or more in 3 (pass@3)' : 'One pass or more in 3 trials (pass@3)', '98%', 0.98],
@@ -5109,7 +5109,7 @@ window.OriginKinds = (function () {
     ], 'A task passes 75 percent of its trials. The chance of one pass or more in three trials is about 98 percent. The chance of three passes in three trials is about 42 percent.');
   }
 
-  /* toolloop: the model, your code and the payment system on one line. The accent is step 3: your code runs the function. */
+  /* toolloop · system. Claim: the model asks, and your code runs the function. Reason: question 6, the model, your code and the payment system are different kinds of things with a place, and numbered steps on the links. The model, your code and the payment system on one line. The accent is step 3: your code runs the function. */
   function toolloop(phone) {
     var W = phone ? 340 : 700, C = W / 2, d = phone ? 112 : 215, y = phone ? 46 : 62, bw = phone ? 46 : 60, bh = phone ? 38 : 46, kids = [];
     kids.push(O.fChip(C - d, y), O.tag(C - d, y + (phone ? 56 : 52), 'model'));
@@ -5128,7 +5128,7 @@ window.OriginKinds = (function () {
       legend: phone ? [{ n: 2, text: 'tool request' }, { n: 3, text: 'your code runs the function', on: true }, { n: 4, text: 'result' }] : [{ n: 4, text: 'the result goes back to the model' }] };
   }
 
-  /* glue · compare: one line is one piece of glue. The accent is the one MCP server. */
+  /* glue · compare. Claim: two apps and three tools need six pieces of glue, or one MCP server. Reason: question 3, the same apps and tools, connected in two ways. One line is one piece of glue. The accent is the one MCP server. */
   function glue(phone) {
     function one(cap, mcp, res) { return { cap: cap, h: 178, draw: function (cx, top, w, kids) {
       var ax = [cx - 62, cx + 62], tx = [cx - 92, cx, cx + 92], y1 = top + 16, y2 = top + 118;
@@ -5145,7 +5145,7 @@ window.OriginKinds = (function () {
       'Two apps and three tools, in two versions. With glue for each pair, each of the two apps has a line to each of the three tools: six pieces of glue. With one MCP server, the two apps connect to the server, and the server offers the three tools.');
   }
 
-  /* costbars: the cost of the same traffic on two models. The accent is the large model. */
+  /* costbars · chart. Claim: the same traffic costs $700 a day on a large model and $35 on a small one. Reason: question 1, the parts of two costs to compare. The cost of the same traffic on two models. The accent is the large model. */
   function costbars(phone) {
     return K.split(phone, 'COST OF ONE DAY', [
       { t: phone ? 'Large model' : 'Large model · $2 in, $10 out', v: '$700', parts: [[400, 'peach', 'input · $400'], [300, 'lilac', 'output · $300']] },
@@ -5153,7 +5153,7 @@ window.OriginKinds = (function () {
     ], 'The cost of one day with 100,000 calls, at example prices. On the large model, the input costs 400 dollars and the output costs 300 dollars, 700 dollars in total. On the small model, the total is 35 dollars.');
   }
 
-  /* ladder: prompt, RAG, tools, fine-tune, in that order. The accent is the first step. */
+  /* ladder · flow. Claim: start with a prompt, and fine-tune last. Reason: question 5, one problem moves up four steps in a fixed order. Prompt, RAG, tools, fine-tune, in that order. The accent is the first step. */
   function ladder(phone) {
     var W = phone ? 340 : 700, C = W / 2, kids = [], names = ['1 · prompt', '2 · RAG', '3 · tools', '4 · fine-tune'], fixes = ['words and format', 'facts', 'actions, live data', 'a stable style'];
     if (phone) {
@@ -5172,7 +5172,7 @@ window.OriginKinds = (function () {
     return { svg: O.svg(W, y + 48, 'The order of the four steps: a prompt for words and format, RAG for facts, tools for actions and live data, and a fine-tune for a stable style.', kids), legend: null };
   }
 
-  /* route: the six stages of the course with their counts of sections. The accent is the first stage: you are here. */
+  /* route · flow. Claim: the course has 15 sections in six stages, and you are in the first. Reason: question 5, the learner moves through six stages in order. The six stages of the course with their counts of sections. The accent is the first stage: you are here. */
   function route(phone) {
     var W = phone ? 340 : 700, C = W / 2, kids = [];
     var st = [['Start', 2], ['How models work', 3], ['Retrieval', 2], ['Evals and agents', 3], ['Ship it', 2], ['Capstone and career', 3]];

@@ -5486,7 +5486,7 @@ window.OriginKinds = (function () {
   function bar(x, y, w, h, m) { return O.el('rect', { x: x, y: y, width: Math.max(2, w), height: h, rx: 4, fill: O.mat(m, 1), stroke: O.INK, 'stroke-width': O.SW }); }
   function accentBar(x, y, w, h) { return O.el('rect', { x: x, y: y, width: w, height: h, rx: 4, fill: 'var(--accent)', stroke: O.INK, 'stroke-width': O.SW }); }
 
-  /* budget: two groups of bars, disk on the left and memory on the right; on a phone, one over the other. */
+  /* budget · chart. Claim: the course parts use 5.3 GB of disk and 4.5 GB of memory. Reason: question 1, the reader compares the disk and the memory of each course part. Two groups of bars, disk on the left and memory on the right; on a phone, one over the other. The accent is the chat model on the disk, the largest part. */
   function budget(phone) {
     var W = phone ? 340 : 700, C = W / 2, BW = phone ? 190 : 196, MAX = 4.1, kids = [];
     var disk = [['Chat model', 4.0], ['Python libraries', 0.5], ['Postgres image', 0.5], ['Embedding model', 0.3]];
@@ -5533,7 +5533,7 @@ window.OriginKinds = (function () {
     return { svg: O.svg(W, H, title, kids), legend: phone ? words.map(function (t, i) { return { n: i + 1, text: t, on: i + 1 === now }; }) : null };
   }
 
-  /* uvrun: the lock file -> uv -> .venv -> your file. The accent is step 2, the check. */
+  /* uvrun · system. Claim: uv checks the lock file before each run. Reason: question 6, the lock file, uv, .venv and your file are different kinds of things with a place, and numbered steps on the links. The lock file -> uv -> .venv -> your file. The accent is step 2, the check. */
   function uvrun(phone) {
     var W = phone ? 340 : 700, C = W / 2, d1 = phone ? 42 : 87, d2 = phone ? 126 : 261, y = phone ? 44 : 62, bw = phone ? 46 : 60, bh = phone ? 38 : 46;
     var objs = [
@@ -5548,7 +5548,7 @@ window.OriginKinds = (function () {
       'uv reads the exact library versions from uv.lock. It checks the folder .venv against them and repairs the folder if they do not agree. Then it runs your file with the Python of .venv.');
   }
 
-  /* longinput: the memory of the chat model after a short question and after a long document. The accent is the growth. */
+  /* longinput · chart. Claim: a long input needs 2 GB more memory and 100 seconds. Reason: question 1, the memory after a short and a long input, the growth and the time to compare. The memory of the chat model after a short question and after a long document. The accent is the growth. */
   function longinput(phone) {
     var W = phone ? 340 : 700, C = W / 2, BW = phone ? 300 : 420, x0 = Math.round(C - BW / 2), x1 = x0 + BW, kids = [];
     var w1 = Math.round(4.1 / 6.1 * BW);
@@ -5565,7 +5565,7 @@ window.OriginKinds = (function () {
     return { svg: O.svg(W, H, 'Two bars for the memory of the chat model. After a short question: 4.1 GB, and the answer came in 0.2 seconds. After a document of 53,000 tokens: 6.1 GB, and the answer came in 100 seconds. The 2 GB of growth has the accent colour.', kids), legend: null };
   }
 
-  /* keypath: you -> shell session -> your code -> the paid API. Under the path: the three places that never hold the key. */
+  /* keypath · system. Claim: a key stays in memory, from your keyboard to the paid API. Reason: question 6, you, the shell session, your code and the paid API are different kinds of things with a place, and numbered steps on the links. You, then the shell session, then your code, then the paid API. Under the path: the three places that never hold the key. The accent is step 1, the hidden input. */
   function keypath(phone) {
     var W = phone ? 340 : 700, C = W / 2, d1 = phone ? 42 : 87, d2 = phone ? 126 : 261, y = phone ? 46 : 64, bw = phone ? 46 : 60, bh = phone ? 38 : 46;
     var objs = [
@@ -5582,7 +5582,7 @@ window.OriginKinds = (function () {
       'You type the key with hidden input into one shell session. The key is a value in the memory of that session. Your code reads it and sends it in one call to the paid API. No file, no log and no screen holds the key.', extra);
   }
 
-  /* fixorder: three chains of doctor checks. In the middle chain the first check fails, so the two after it fail too. */
+  /* fixorder · flow. Claim: one FAIL at the start of a row causes the FAIL lines after it. Reason: question 5, each row of checks goes forward in order, and one failure stops the checks after it. Three chains of doctor checks. In the middle chain the first check fails, so the two after it fail too. The accent is the failed first check, the one line to fix. */
   function fixorder(phone) {
     var W = phone ? 340 : 700, C = W / 2, kids = [];
     var rows = phone
