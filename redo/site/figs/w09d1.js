@@ -19,5 +19,31 @@
     return { svg: O.svg(s.W, yb + 8, 'Four parties: the model, the host, the client and the server. 1: the client asks the server for tools/list, and the host gives the tool list to the model. 2: the model asks the host to call late_fee. 3: the client sends tools/call to the server, which replies Late fee: $25.00. 4: the host puts the result in the context of the model. The model never talks to the server.', kids), legend: null };
   }
 
-  window.LESSON_FIGS = { talk: talk };
+  /* glue · compare. Claim: three apps and three tools need nine pieces of glue, or one server. Reason: the same apps and tools in
+     two versions, without and with a standard (question 3). The three apps and the three tools come from part 1. The accent is the
+     MCP server. */
+  function glue(phone) {
+    var apps = ['Claude Desktop', 'IDE assistant', 'teammate agent'], tools = ['tool A', 'tool B', 'tool C'];
+    function side(mcp) {
+      return function (cx, top, w, kids) {
+        var cw = phone ? 136 : 140, tw = 84, rh = 30, g = 22, xa = cx - (phone ? 88 : 90), xt = cx + 108;
+        var ys = [0, 1, 2].map(function (i) { return top + 10 + rh / 2 + i * (rh + g); });
+        apps.forEach(function (a, i) { kids.push(K.cell(xa, ys[i], cw, rh, 'peach', a, { r: 5 })); });
+        if (!mcp) {
+          tools.forEach(function (t, i) { kids.push(K.cell(xt, ys[i], tw, rh, 'stone', t, { r: 5 })); });
+          ys.forEach(function (ya) { ys.forEach(function (yt) { kids.push(O.link([[xa + cw / 2 + 4, ya], [xt - tw / 2 - 7, yt]], 'call', true)); }); });
+        } else {
+          kids.push(K.rect(xt - tw / 2 - 6, ys[0] - rh / 2 - 6, tw + 12, ys[2] - ys[0] + rh + 12, 'accent', 7));
+          tools.forEach(function (t, i) { kids.push(K.cell(xt, ys[i], tw - 6, rh - 6, 'stone', t, { r: 4 })); });
+          ys.forEach(function (ya) { kids.push(O.link([[xa + cw / 2 + 4, ya], [xt - tw / 2 - 13, ys[1]]], 'call', true)); });
+        }
+        var yt2 = ys[2] + rh / 2 + 28;
+        kids.push(O.tag(cx, yt2, mcp ? 'one MCP server' : '9 pieces of glue', { tone: mcp ? 'accent' : 'bad' }));
+      };
+    }
+    return K.panels(phone, [{ cap: 'WITHOUT A STANDARD', h: 190, draw: side(false) }, { cap: 'WITH MCP', h: 190, draw: side(true) }],
+      'Three apps and three tools, two times. Without a standard, each app needs its own glue code for each tool: nine lines, nine pieces of glue. With MCP, the three tools sit in one server, and each app connects to that one server.');
+  }
+
+  window.LESSON_FIGS = { talk: talk, glue: glue };
 })();
