@@ -1,0 +1,36 @@
+{
+ "chapters": [
+  {
+   "title": "The search that got worse",
+   "text": "A support team uploads new help pages every day. One morning, the search gives the same paragraph two times, and a useful paragraph is gone. No error. No alarm. What happened? ...\n\nThe night before, a worker stopped in the middle of its work. Another worker did the same job again. And the second run added every paragraph a second time.\n\nThis lesson builds the path from an uploaded file to a search index. The parts are old friends: an event, a queue, a worker, a retry. You know them from your backend. The new part is what they do to a search. So keep one question in mind. If a job can run two times, how do we make sure that nobody notices?"
+  },
+  {
+   "title": "The upload does not wait",
+   "text": "Start with the upload. The user sends a file. The slow step is the model that turns text into vectors. So the user must not wait for it.\n\nThe service does two things in one transaction. It saves the file, and it saves a job. Both exist, or neither does. Then it answers the user.\n\nThe job is small. It holds the name of the file and its version. An event from a cloud bucket looks the same. The worker reads the file itself.\n\nIn the lab, all of this sits in one Postgres database. No new service, no new bill. Seven files, seven jobs, twenty-seven chunks."
+  },
+  {
+   "title": "One job, one worker",
+   "text": "Now two workers come to the queue at the same moment. What do they take? ...\n\nThe simple code reads the first job, and then marks it. Between the two steps, the other worker reads the same job. We let four workers race for two hundred jobs. In the first run, one hundred and sixty-nine of the jobs ran more than one time.\n\nPostgres has two words for this: skip locked. The first worker locks the row. The second one goes past it and takes the next row. Think of two clerks at a rail of tickets. Nobody waits, and nobody takes the same ticket. With this change, two hundred jobs made two hundred runs.\n\nAnd if a clerk goes home sick? The ticket has a lease of thirty seconds. After that, it is back on the rail."
+  },
+  {
+   "title": "The same job, two times",
+   "text": "The lease has a price. A worker can save everything, and then stop one moment before it deletes the job. The job comes back. Another worker does all of it again.\n\nEvery common queue works like this. The promise is: at least once. Not exactly once.\n\nSo make the second run harmless. The ID of a chunk comes from the file and the position of the chunk. The same file gives the same ID. And the write is an upsert: if the row exists, replace it. Three chunks stay three chunks.\n\nYou know this from payments. A retry with the same key does not pay two times. A chunk needs the same care. The difference is the noise. A double payment makes a customer call. A double chunk stays silent."
+  },
+  {
+   "title": "A file that nobody can read",
+   "text": "One file has broken text. The worker fails. It waits, and it fails again. How long do you want to continue? ...\n\nThree tries. After the third one, the job moves to a separate table, with its error text. This is the dead-letter queue: a shelf for parcels with no address. A person looks at it. The rest of the mail goes on.\n\nAfter the repair, one command puts the job back.\n\nWatch one number above all: the age of the oldest job. A long queue that moves fast is healthy. A short queue that does not move is sick."
+  },
+  {
+   "title": "Copies that hide the good result",
+   "text": "Companies love copies. The same policy for four brands, with another footer. Each copy gets a vector, and the copies fill the top of the search. In our test, three copies took all three places.\n\nMinHash finds them without a model. It turns a text into sixty-four numbers, and similar texts share many of them.\n\nBut look at this pair. You can cancel after eight. You cannot cancel after eight. Two opposite rules, and MinHash says that they are seventy-eight percent the same. So the worker also compares the numbers, and the small words such as not and only. If they are different, both chunks stay."
+  },
+  {
+   "title": "The same rules in the cloud",
+   "text": "Now change the services. The bucket is S three. The queue is S Q S. The worker is a Lambda function. The rules stay: a lease, a limit of tries, a fixed ID, and a version.\n\nKafka is different in one point. A consumer keeps one position for each partition. It cannot say: record four is done, and record three is open. So a bad record needs a place to go, and your code must move it there.\n\nWhen is the Postgres queue enough? When your data is already in Postgres, and one database can carry the jobs. Start there."
+  },
+  {
+   "title": "Your turn",
+   "text": "Your task is to break this path. Start the worker, and stop it in the middle. Run it again, and count the chunks. The number must be the same as in a run that nobody stopped.\n\nSo, back to our question. If a job can run two times, how do we make sure that nobody notices? A fixed ID, an upsert, and one transaction for the chunks and the end of the job.\n\nKeep these pictures. The rail of tickets, where each clerk takes the next free one. The shelf for parcels with no address. And the two rules that differ by one small word.\n\nThat is all for this lesson. Thank you."
+  }
+ ]
+}

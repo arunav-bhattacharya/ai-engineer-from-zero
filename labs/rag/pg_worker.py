@@ -16,6 +16,16 @@ from rag.ingest_events import chunk, text_hash
 
 ingest_events.EMBED = os.getenv("EMBED", "ollama")
 NEAR = 0.7          # the share of the 64 MinHash numbers that must agree
+ENCODINGS = ["utf-8"]   # the text encodings that this worker can read
+
+
+def read_text(body):
+    for encoding in ENCODINGS[:-1]:
+        try:
+            return body.decode(encoding)
+        except UnicodeDecodeError:
+            pass
+    return body.decode(ENCODINGS[-1])                     # no encoding fits: the error stops this job
 
 
 def vec(v):
@@ -40,7 +50,7 @@ def near_copy(conn, c, sig, bands):
 def prepare(conn, name, body):
     """Read, chunk, compare and embed. This is the slow part, and it writes nothing."""
     rows = []
-    for c in chunk(name, body.decode("utf-8")):           # a file that is not UTF-8 raises an error here
+    for c in chunk(name, read_text(body)):
         h, sig = text_hash(c["text"]), minhash(c["text"])
         bands = [f"{b}:{text_hash(str(sig[b * ROWS:(b + 1) * ROWS]))}" for b in range(BANDS)]
         same = near_copy(conn, c, sig, bands)

@@ -20,7 +20,7 @@ if __name__ == "__main__":
         print("chunks:", conn.execute("SELECT id, version, split_part(body, chr(10), 2) FROM chunks").fetchall())
         print("dead:  ", conn.execute("SELECT name, tries, error FROM dead_jobs").fetchall())
 
-        pg_queue.upload(conn, "cafe.md", BAD.decode("latin-1").encode("utf-8"))   # the repair: a new version
+        pg_worker.ENCODINGS.append("latin-1")              # the repair: the worker can read this encoding now
         print("redrive:", pg_queue.redrive(conn), "job")
         pg_worker.work(conn)
         print("chunks:", conn.execute("SELECT id, version FROM chunks ORDER BY id").fetchall())

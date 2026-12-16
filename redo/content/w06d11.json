@@ -1,0 +1,504 @@
+{
+ "id": "w06d11",
+ "title": "Ingest documents with a queue",
+ "minutes": 50,
+ "goal": "You can build an ingest path with an upload event, a queue and a worker that fills pgvector. You can also prove that a lost worker, a bad file and a near copy do not damage the search.",
+ "guess": {
+  "q": "A worker saves the three chunks of a file. It stops before it deletes the job, so another worker runs the job again. Both use a plain INSERT. What does the next search show?",
+  "options": [
+   "An error, because the chunks have the same text",
+   "The same chunk two times in the top three",
+   "Three good results, because pgvector removes copies",
+   "No results, because the second run replaced the index"
+  ],
+  "answer": 1,
+  "why": "In our run, three chunks became six, and the fee chunk took two of the three places. Postgres gave no error, and pgvector removes no copies."
+ },
+ "terms": [
+  {
+   "term": "Ingest",
+   "plain": "The path from a file to chunks and vectors that a search can find."
+  },
+  {
+   "term": "Lease",
+   "plain": "The time that a worker owns a job. After it, another worker can take the job."
+  },
+  {
+   "term": "At-least-once delivery",
+   "plain": "A promise that a job is not lost. The same job can come more than one time."
+  },
+  {
+   "term": "Idempotent",
+   "plain": "A second run with the same input changes nothing."
+  },
+  {
+   "term": "Dead-letter queue",
+   "plain": "A separate place for jobs that failed too many times. A person looks at them."
+  },
+  {
+   "term": "Backpressure",
+   "plain": "Work waits in the queue when the next step is slow, so the next step is not flooded."
+  },
+  {
+   "term": "MinHash",
+   "plain": "A list of numbers made from a text. Similar texts share many of the numbers."
+  }
+ ],
+ "sections": [
+  {
+   "h": "The upload does not wait for the model",
+   "body": "Save the file, put a job in a queue, and answer the user. A worker does the slow part later.\n\nIngest is the path from a file to searchable vectors. It has four steps:\n\n1. Upload: save the file, and write an event that names it.\n2. Queue: keep the event until a worker takes it.\n3. Worker: read the file, cut it into chunks, and embed them.\n4. Save: write the chunks and the vectors into pgvector.\n\nYou know this shape from Kafka and S3. Two things are different with AI work. The slow step is a call to a model, and one file becomes many rows. Both make a failure in the middle more probable.\n\nThe lab puts all parts into one Postgres database, so you need no new service. `upload()` in `rag/pg_queue.py` saves the file and its job in one transaction. So a file with no job cannot exist, and a job with no file cannot exist.\n\nThe job holds only a name and a version. It does not hold the file. [An event of S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html) is the same: it names the bucket, the key and the version. The worker reads the file itself.\n\nIn our run, seven help files gave seven jobs, and one worker made 27 chunks from them.\n\nNext action: run the box below, and watch the queue go to zero.",
+   "refs": [
+    {
+     "title": "Event message structure (Amazon S3 docs)",
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "path",
+    "title": "The upload ends before the slow work starts",
+    "lead": "The path of one file, from the upload to the search index.",
+    "caption": "The user waits only for the first step. The queue keeps the job when no worker is ready."
+   },
+   "try": {
+    "title": "Ingest seven files",
+    "minutes": 5,
+    "steps": [
+     "Start Postgres with `make up`, and open the Ollama app.",
+     "Make the files with `uv run python -m rag.make_docs`.",
+     "Make `rag/pg_queue.py` and `rag/pg_worker.py` from the Code section. Run `uv run python -m rag.pg_worker`."
+    ],
+    "expect": "`7 uploads, 7 jobs in the queue`, then one line for each file, such as `late-fees.md: 4 embedded, 0 reused, 0 near copies`. At the end, the queue has 0 jobs, and the best chunk for the late fee is `late-fees.md#1` with 0.903. Your score can be a little different."
+   }
+  },
+  {
+   "h": "One job, one worker",
+   "body": "Take a job with `FOR UPDATE SKIP LOCKED`. Then two workers never get the same row.\n\nThe simple way has two steps: read the first ready job, then mark it. Between the two steps, another worker can read the same job. We tested this with 200 jobs and four workers. In two runs, 169 and 187 of the jobs ran more than one time. Each of those runs pays for the same embeddings again.\n\n`claim()` does both steps in one statement. `FOR UPDATE` locks the row. `SKIP LOCKED` tells the next worker to go past a locked row, and not to wait. In the same test, each of the 200 jobs ran one time.\n\n[The Postgres docs](https://www.postgresql.org/docs/18/sql-select.html) give a warning. A query that skips locked rows does not see a consistent view of the data. That is correct for a queue, and wrong for a report.\n\nWhat happens when a worker stops in the middle of a job? The claim has a lease: `visible_at` moves 30 seconds into the future. If the worker does not finish, the job becomes visible again, and another worker takes it. In SQS, this is the visibility timeout. [Its default](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html) is also 30 seconds.\n\nMake the lease longer than your slowest file. If not, a second worker starts while the first one still works.\n\nNext action: run the box below, and compare the two lines.",
+   "refs": [
+    {
+     "title": "SELECT, the locking clause (PostgreSQL docs)",
+     "url": "https://www.postgresql.org/docs/18/sql-select.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Visibility timeout (Amazon SQS docs)",
+     "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "claim",
+    "title": "SKIP LOCKED sends the second worker to the next job",
+    "lead": "Two workers ask for a job at the same moment.",
+    "caption": "Our test had 200 jobs and four workers. Without the lock, 169 jobs ran more than one time in the first run, and 187 in the second."
+   },
+   "try": {
+    "title": "Let four workers race",
+    "minutes": 4,
+    "steps": [
+     "Make `w06/two_workers.py` with the code of the box, and run it.",
+     "Run it again, and compare the number of runs.",
+     "Set `WORKERS = 1`, and run it one more time."
+    ],
+    "expect": "The line `read, then mark` shows many more runs than jobs: 635 and 736 in our two runs. The line `SKIP LOCKED` shows 200 runs and 0 jobs that ran more than one time. With one worker, both lines show 200.",
+    "code": {
+     "title": "w06/two_workers.py",
+     "lang": "python",
+     "src": "# w06/two_workers.py: four workers take jobs from one queue. How many jobs run two times? (Postgres only, no model)\n# Run: uv run python w06/two_workers.py      (needs: make up)\nimport threading\nfrom collections import Counter\n\nfrom rag import pg_queue\n\nJOBS, WORKERS = 200, 4\n\n\ndef naive_claim(conn):\n    \"\"\"Read the first ready job, then mark it. Another worker can read the same job between the two steps.\"\"\"\n    job = conn.execute(\"SELECT id, name, version, tries FROM jobs WHERE visible_at <= now() ORDER BY visible_at, id LIMIT 1\").fetchone()\n    if job:\n        conn.execute(\"UPDATE jobs SET visible_at = now() + interval '30 seconds' WHERE id = %s\", (job[0],))\n    return job\n\n\ndef drain(claim, taken):\n    with pg_queue.connect() as conn:\n        while job := claim(conn):\n            taken.append(job[0])                 # append is safe from many threads\n            pg_queue.finish(conn, job[0])\n\n\ndef run(claim):\n    with pg_queue.connect() as conn:\n        pg_queue.reset(conn)\n        conn.execute(\"INSERT INTO jobs (name, version) SELECT 'file-' || n, 1 FROM generate_series(1, %s) n\", (JOBS,))\n    taken = []\n    threads = [threading.Thread(target=drain, args=(claim, taken)) for _ in range(WORKERS)]\n    for t in threads:\n        t.start()\n    for t in threads:\n        t.join()\n    return len(taken), sum(n > 1 for n in Counter(taken).values())\n\n\nif __name__ == \"__main__\":\n    for label, claim in ((\"read, then mark\", naive_claim), (\"SKIP LOCKED\", pg_queue.claim)):\n        runs, twice = run(claim)\n        print(f\"{label:16} {JOBS} jobs, {runs} runs, {twice} jobs ran more than one time\")\n",
+     "run": "uv run python w06/two_workers.py"
+    }
+   }
+  },
+  {
+   "h": "The same job can come two times",
+   "body": "Write each chunk with a fixed ID and an upsert. Then a second run of the same job changes nothing.\n\nThe lease has a price. A worker can save all chunks and stop before it deletes the job. The job comes back, and a second worker does all of it again. This is at-least-once delivery. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) and [S3 events](https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html) promise the same, and no more.\n\nThe figure shows the damage in a search. With a plain `INSERT`, three chunks became six. The top three results then held the fee chunk two times, and one useful chunk fell out. No error showed this.\n\nThree rules make the write safe:\n\n- The ID comes from the file: `late-fees.md#1`. The same input gives the same ID.\n- `ON CONFLICT (id) DO UPDATE` replaces the row.\n- A chunk that is no longer in the file goes away. If not, the old text stays in the search.\n\nEvents can also come in the wrong order. So each job has the version of its file. If the file already has a higher version, the worker writes nothing. [S3 events have a `sequencer`](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html) for this comparison.\n\nPostgres gives one more thing. The chunks and the end of the job are in one transaction, so both happen or neither does. With SQS, the delete of the message is a separate call. There, the upsert is your only protection.\n\nNext action: run the box below, and look for a result that comes two times.",
+   "refs": [
+    {
+     "title": "At-least-once delivery (Amazon SQS docs)",
+     "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Event notifications (Amazon S3 docs)",
+     "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "twice",
+    "title": "A second run puts the same chunk into the results two times",
+    "lead": "The top three results for \"How much is the late fee?\", after the job ran two times.",
+    "caption": "`nomic-embed-text` on the test Mac. The plain insert left six chunks, and the upsert left three."
+   },
+   "try": {
+    "title": "Stop a worker at the worst moment",
+    "minutes": 4,
+    "steps": [
+     "Make `w06/crash_twice.py` with the code of the box, and run it.",
+     "In the first block, find the chunk that comes two times.",
+     "Compare the number of chunks in the two blocks."
+    ],
+    "expect": "`plain_insert` shows 6 chunks, and the first two results have the same score, 0.903. `upsert` shows 3 chunks, and three different results. Both lines show `job tries: 2`.",
+    "code": {
+     "title": "w06/crash_twice.py",
+     "lang": "python",
+     "src": "# w06/crash_twice.py: a worker saves the chunks and stops before it deletes the job. The job comes back.\n# Run: uv run python w06/crash_twice.py      (needs: make up, Ollama with nomic-embed-text)\nfrom rag import pg_queue, pg_worker\n\nPAGE = b\"\"\"# Late fees\n## Fee amount\nThe late fee is $30.\n## Courtesy waiver\nYou can ask us to waive one late fee every 12 months.\n## Credit reporting\nWe report a payment as late only when it is 30 or more days past due.\n\"\"\"\nLEASE = 0.2   # seconds, so that the lost job comes back at once\n\n\ndef plain_insert(conn, name, version, rows, run):\n    \"\"\"The naive write: each run makes new ids, so a second run adds each chunk again.\"\"\"\n    for r in rows:\n        conn.execute(\"INSERT INTO chunks VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s::vector)\",\n                     (f\"run{run}-{r['id']}\", name, version, r[\"body\"], r[\"hash\"], r[\"sig\"], r[\"bands\"], None, r[\"embedding\"]))\n\n\ndef upsert(conn, name, version, rows, run):\n    pg_worker.write(conn, name, version, rows)\n\n\ndef two_runs(conn, write):\n    pg_queue.reset(conn)\n    pg_queue.upload(conn, \"late-fees.md\", PAGE)\n    for run in (1, 2):\n        while not (job := pg_queue.claim(conn, lease=LEASE)):\n            pass                                  # wait until the lease of the first run ends\n        rows, _ = pg_worker.prepare(conn, job[1], PAGE)\n        write(conn, job[1], job[2], rows, run)\n        if run == 1:\n            continue                              # the worker stops here: the job is still in the queue\n        pg_queue.finish(conn, job[0])\n    print(f\"{write.__name__:13} job tries: {job[3]}, chunks: {conn.execute('SELECT count(*) FROM chunks').fetchone()[0]}\")\n    for cid, score, _ in pg_worker.search(conn, \"How much is the late fee?\"):\n        print(f\"   {score}  {cid}\")\n\n\nif __name__ == \"__main__\":\n    with pg_queue.connect() as db:\n        two_runs(db, plain_insert)\n        two_runs(db, upsert)\n",
+     "run": "uv run python w06/crash_twice.py"
+    }
+   }
+  },
+  {
+   "h": "Retry, then move the job away",
+   "body": "Try a failed job again, wait longer each time, and stop after three tries. Then put it into a dead-letter queue.\n\nTwo kinds of failure look the same to the worker:\n\n- A short one: the model server restarts. A second try works.\n- A permanent one: the file is broken. No number of tries helps.\n\nA limit handles both. `fail()` waits 2 seconds, then 4. After the third try, it moves the job to the table `dead_jobs`, with the error text. This table is the dead-letter queue: a place for jobs that need a person.\n\nIn our test, one file had a letter in an old encoding, and the worker reads only UTF-8. It failed three times. The other file went in between these tries, so one bad file did not stop the rest.\n\nA dead job is not the end. Repair the cause, and then call `redrive()`. It puts the job back with zero tries. In our test, we gave the worker the second encoding, and the file went in.\n\nTwo numbers tell you that ingest is healthy: the age of the oldest job, and the number of dead jobs. The age is better than the count. A long queue that moves fast is fine, and a short queue that does not move is not. `stats()` returns the age. [SQS has the metric](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html) `ApproximateAgeOfOldestMessage`.\n\nIf the age grows, do not add workers without a limit. They all call the same model server. The queue holds the load until the model has time. This is backpressure.\n\nNext action: run the box below, and read the error of the dead job.",
+   "refs": [
+    {
+     "title": "Dead-letter queues (Amazon SQS docs)",
+     "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+     "kind": "docs"
+    },
+    {
+     "title": "CloudWatch metrics (Amazon SQS docs)",
+     "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "dead",
+    "title": "After three tries, the job leaves the queue",
+    "lead": "One file that no worker can read.",
+    "caption": "The error text goes with the job. After the repair, a redrive puts it back with zero tries."
+   },
+   "try": {
+    "title": "Send a file that no worker can read",
+    "minutes": 4,
+    "steps": [
+     "Make `w06/bad_file.py` with the code of the box, and run it.",
+     "Find the line where `cutoff.md` goes in. Count the failed tries before it and after it.",
+     "Read the line that starts with `dead:`."
+    ],
+    "expect": "`cafe.md` fails three times, with `retry`, `retry` and `dead`. Between these lines, `cutoff.md` goes in. The dead job has 3 tries and the text `UnicodeDecodeError`. After the repair of the worker and the redrive, the chunks of both files are there.",
+    "code": {
+     "title": "w06/bad_file.py",
+     "lang": "python",
+     "src": "# w06/bad_file.py: one file that no worker can read, and a late event. The other files must still go in.\n# Run: uv run python w06/bad_file.py      (needs: make up, Ollama with nomic-embed-text)\nimport time\n\nfrom rag import pg_queue, pg_worker\n\nWAIT = 0.2   # seconds before the second try. The third try waits two times as long.\nGOOD = \"# Cutoff times\\n## Same-day posting\\nPayments made before {} pm Eastern post the same day.\\n\"\nBAD = \"# Café hours\\n## Opening\\nThe café opens at 9.\\n\".encode(\"latin-1\")   # é is one byte here, and that is not UTF-8\n\nif __name__ == \"__main__\":\n    with pg_queue.connect() as conn:\n        pg_queue.reset(conn)\n        pg_queue.upload(conn, \"cafe.md\", BAD)\n        pg_queue.upload(conn, \"cutoff.md\", GOOD.format(6).encode())\n        pg_queue.upload(conn, \"cutoff.md\", GOOD.format(8).encode())      # a second event for the same file\n        while conn.execute(\"SELECT count(*) FROM jobs\").fetchone()[0]:\n            pg_worker.work(conn, wait=WAIT)\n            time.sleep(WAIT / 4)\n        print(\"chunks:\", conn.execute(\"SELECT id, version, split_part(body, chr(10), 2) FROM chunks\").fetchall())\n        print(\"dead:  \", conn.execute(\"SELECT name, tries, error FROM dead_jobs\").fetchall())\n\n        pg_worker.ENCODINGS.append(\"latin-1\")              # the repair: the worker can read this encoding now\n        print(\"redrive:\", pg_queue.redrive(conn), \"job\")\n        pg_worker.work(conn)\n        print(\"chunks:\", conn.execute(\"SELECT id, version FROM chunks ORDER BY id\").fetchall())\n",
+     "run": "uv run python w06/bad_file.py"
+    }
+   }
+  },
+  {
+   "h": "Find near copies before you embed",
+   "body": "Compare each new chunk with the chunks that you have. If it is a near copy, save a link to the first one, and no vector.\n\nCompany files have many copies: the same policy for four brands, or a page with a new footer. An ID and a hash do not find them, because one changed word gives a new hash. In our test, three copies of one page took all three places of a top-three search. A different page with useful text did not get in.\n\nMinHash finds them with no model call. It turns a text into 64 numbers, and similar texts share many of these numbers. The lab uses the code of w11d9, and calls two chunks near copies from 0.7. An index on groups of these numbers means that the worker compares only a few chunks, and not all.\n\nThe figure shows the trap. A page with a $25 fee is 0.80 the same as the page with $30. \"You can cancel\" and \"you cannot cancel\" are 0.78 the same. MinHash counts words, and one word can change the rule.\n\nSo the worker has a second check. `facts()` collects the numbers and the words such as \"not\" and \"only\". If they are different, both chunks stay. This check is small, and it does not see each change of meaning. For legal text, let a person look at the pairs.\n\nTwo details matter in production:\n\n- A copy can have other readers. Keep its own row and its own access list, as in w06d10.\n- When the first chunk changes, its copies need a vector of their own. `write()` gives their files a new job.\n\nNext action: run the box below, and compare the two lists of results.",
+   "refs": [
+    {
+     "title": "MinHash LSH (datasketch docs)",
+     "url": "https://ekzhu.com/datasketch/lsh.html",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "copies",
+    "title": "One word changes the rule, and MinHash still says \"near copy\"",
+    "lead": "The share of the 64 MinHash numbers that agree, for four pairs of chunks.",
+    "caption": "From 0.70, the lab treats a pair as near copies. The fact check keeps the last two pairs apart."
+   },
+   "try": {
+    "title": "Give the copies one vector",
+    "minutes": 4,
+    "steps": [
+     "Make `w06/near_copies.py` with the code of the box, and run it.",
+     "Compare the two top-three lists.",
+     "Add the pair \"only customers\" and \"customers\" to the comparisons, and run it again."
+    ],
+    "expect": "The four pairs show 0.94, 0.94, 0.80 and 0.78. With no check, the top three are three copies of one page. With the check, 5 chunks have 3 vectors, and `reports.md#0` is in the top three.",
+    "code": {
+     "title": "w06/near_copies.py",
+     "lang": "python",
+     "src": "# w06/near_copies.py: the same help page for four brands. What do the copies do to a top-3 search?\n# Run: uv run python w06/near_copies.py      (needs: make up, Ollama with nomic-embed-text)\nimport contextlib\nimport io\n\nfrom ft_data.near_dupes import minhash, similarity\nfrom rag import pg_queue, pg_worker\n\nFEE = \"\"\"# Late fees\n## When a late fee applies\nIf the minimum due has not posted by the due date, we charge a late fee of {} on the next statement. {}\"\"\"\nCANCEL = \"\"\"# Scheduled payments\n## Cancelling a payment\nAfter 8 pm Eastern on the business day before it runs, you {} cancel a scheduled payment in the Activity tab of the app.\"\"\"\nFILES = {\"acme.md\": FEE.format(\"$30\", \"\"),\n         \"brand-b.md\": FEE.format(\"$30\", \"Thank you.\"),\n         \"brand-c.md\": FEE.format(\"$30\", \"Thanks for your business.\"),\n         \"brand-d.md\": FEE.format(\"$25\", \"\"),                     # almost the same text, another fee\n         \"reports.md\": \"# Credit reports\\n## Late payments\\nWe report a late payment to credit bureaus after 30 days.\\n\"}\nQUESTION = \"What can happen if I pay late?\"\n\n\ndef run(conn, near):\n    pg_worker.NEAR = near\n    pg_queue.reset(conn)\n    for name, text in FILES.items():\n        pg_queue.upload(conn, name, text.encode())\n    with contextlib.redirect_stdout(io.StringIO()):\n        pg_worker.work(conn)\n    total, vectors = conn.execute(\"SELECT count(*), count(embedding) FROM chunks\").fetchone()\n    print(f\"{total} chunks, {vectors} vectors. Top 3 for: {QUESTION}\")\n    for cid, score, body in pg_worker.search(conn, QUESTION):\n        print(f\"   {score}  {cid:13} {body.splitlines()[0]}\")\n\n\ndef compare(label, a, b):\n    print(f\"{label:28} {similarity(minhash(a), minhash(b)):.2f} of MinHash agrees, same facts: {pg_worker.facts(a) == pg_worker.facts(b)}\")\n\n\nif __name__ == \"__main__\":\n    for other in (\"brand-b.md\", \"brand-c.md\", \"brand-d.md\"):\n        compare(f\"acme.md, {other}\", FILES[\"acme.md\"], FILES[other])\n    compare(\"you can cancel, you cannot\", CANCEL.format(\"can\"), CANCEL.format(\"cannot\"))\n    with pg_queue.connect() as db:\n        print(\"\\nNo check for copies:\")\n        run(db, 2.0)                                              # no pair can reach 2.0\n        print(\"\\nWith the check:\")\n        run(db, 0.7)\n",
+     "run": "uv run python w06/near_copies.py"
+    }
+   }
+  },
+  {
+   "h": "The same parts in S3, SQS, Lambda and Kafka",
+   "body": "Keep the rules, and change the service. Each part of the lab has a partner in the tools that you know.\n\n| Part of the lab | AWS | Kafka |\n|---|---|---|\n| `files` and the job in one transaction | S3 and its event | a record in a topic |\n| `jobs` | SQS | a partition with an offset |\n| `visible_at`, 30 seconds | visibility timeout | the group gives the partition to another consumer |\n| `pg_worker.py` | Lambda | a consumer |\n| `tries` | `maxReceiveCount` | a counter in your code |\n| `dead_jobs` | a dead-letter queue | one more topic |\n| `version` | `sequencer` | the order in one partition |\n\nThe large difference is the bad file. A queue takes out one job, and the rest goes on. A Kafka consumer has [one number for each partition](https://kafka.apache.org/42/design/design/): its offset. It cannot confirm record 4 and leave record 3 open. So your code must write record 3 to another topic, and then move on. [Kafka Connect](https://kafka.apache.org/42/kafka-connect/user-guide/) can do this with a setting, `errors.deadletterqueue.topic.name`.\n\nLambda has its own trap. If one message of a batch fails, [all messages of the batch come back](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html). You then pay for the good ones again. Turn on `ReportBatchItemFailures`, and return only the failed ones. Also [set the maximum concurrency](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html), so that a large upload does not flood the model.\n\nWhen is the Postgres queue enough? Use it when your data is in Postgres already, and one database can carry the jobs. Choose SQS or Kafka when other teams need the events, or when the files already go to S3. We read the AWS and Kafka facts in their docs. We did not run these services.\n\nNext action: run the box below. Then do the task.",
+   "refs": [
+    {
+     "title": "Errors for an SQS event source (AWS Lambda docs)",
+     "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Scaling for an SQS event source (AWS Lambda docs)",
+     "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-scaling.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Design (Apache Kafka docs)",
+     "url": "https://kafka.apache.org/42/design/design/",
+     "kind": "docs"
+    },
+    {
+     "title": "Kafka Connect user guide (Apache Kafka docs)",
+     "url": "https://kafka.apache.org/42/kafka-connect/user-guide/",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "bad",
+    "title": "A queue takes out one bad job. A Kafka partition waits behind it",
+    "lead": "Five files, and the third one is broken.",
+    "caption": "A Kafka consumer confirms a position, not one record. So your code must move the bad record to another topic."
+   },
+   "try": {
+    "title": "Draw your own table",
+    "minutes": 4,
+    "steps": [
+     "Choose one real upload path from your work.",
+     "For each row of the table, write the service that does it today.",
+     "Mark each row that has no answer."
+    ],
+    "expect": "Most teams have an event, a queue and a worker. The rows that are frequently empty are the version check and the removal of old chunks."
+   }
+  }
+ ],
+ "analogy": "Think of the mail room of a company.\n\n- The front desk takes a parcel, writes a ticket, and lets the visitor go.\n- A clerk takes one ticket from the rail. The next clerk takes the next one.\n- If a clerk goes home sick, the ticket goes back to the rail.\n- A parcel with no address goes on a shelf for the manager after three tries.\n\nThe picture fails at one point. A clerk remembers that a parcel is already delivered. Your worker does not, so the write must be safe to repeat.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "One edit of the fee page, from the upload to the search",
+  "steps": [
+   {
+    "say": "An editor changes the fee from $25 to $30. The upload raises the version of the file and adds a job in the same transaction.",
+    "lang": "python",
+    "code": "pg_queue.upload(conn, \"fee.md\", new_text)   # returns 2, the new version\n"
+   },
+   {
+    "say": "A worker claims the job. The lease hides it from the other workers for 30 seconds.",
+    "lang": "python",
+    "code": "pg_queue.claim(conn)   # (2, 'fee.md', 2, 1): id, name, version, tries\n"
+   },
+   {
+    "say": "The worker cuts the file into two chunks. Only the hash of the fee chunk is new, so it embeds one chunk and uses one old vector again.",
+    "lang": "python",
+    "code": "pg_worker.ingest(conn, job)   # (1, 1, 0): embedded, reused, near copies\n"
+   },
+   {
+    "say": "One transaction replaces the two rows and deletes the job. A search in that moment sees the old page or the new page, and never a mix.",
+    "lang": "sql",
+    "code": "INSERT INTO chunks ... ON CONFLICT (id) DO UPDATE ...;\nDELETE FROM chunks WHERE file = 'fee.md' AND NOT id = ANY('{fee.md#0,fee.md#1}');\nDELETE FROM jobs WHERE id = 2;\n"
+   },
+   {
+    "say": "A late event for version 1 arrives. The file has version 2, so the worker writes nothing and deletes the job.",
+    "lang": "python",
+    "code": "if version == newest:   # 1 is not 2\n    write(conn, name, version, rows)\n"
+   }
+  ]
+ },
+ "code": [
+  {
+   "title": "rag/pg_queue.py",
+   "lang": "python",
+   "src": "# rag/pg_queue.py\n\"\"\"A job queue in Postgres: upload, claim, finish, fail, redrive. The worker is rag/pg_worker.py.\nAll tables live in the schema ingest_lab, so nothing else in your database changes. Needs: make up\n\"\"\"\nimport os\n\nimport psycopg\n\nDSN = os.getenv(\"DATABASE_URL\", \"postgresql://course:course@localhost:5432/course\")\nLEASE = 30          # seconds that a worker owns a job. Then another worker can take it.\nMAX_TRIES = 3       # after this many tries, the job goes to the dead-letter table\n\nSCHEMA = \"\"\"\nCREATE EXTENSION IF NOT EXISTS vector;\nCREATE SCHEMA IF NOT EXISTS ingest_lab;\nSET search_path TO ingest_lab, public;\nCREATE TABLE IF NOT EXISTS files (          -- the bucket: one row for each file name\n  name text PRIMARY KEY, body bytea NOT NULL, version bigint NOT NULL);\nCREATE TABLE IF NOT EXISTS jobs (           -- the queue\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name text NOT NULL, version bigint NOT NULL,\n  tries int NOT NULL DEFAULT 0, visible_at timestamptz NOT NULL DEFAULT now(), error text);\nCREATE INDEX IF NOT EXISTS jobs_visible ON jobs (visible_at, id);\nCREATE TABLE IF NOT EXISTS dead_jobs (LIKE jobs);\nCREATE TABLE IF NOT EXISTS chunks (\n  id text PRIMARY KEY, file text NOT NULL, version bigint NOT NULL,\n  body text NOT NULL, hash text NOT NULL,\n  sig bigint[] NOT NULL, bands text[] NOT NULL,   -- MinHash: 64 numbers, and 16 buckets made from them\n  same_as text,                             -- a near copy points to the first chunk and has no vector\n  embedding vector);\nCREATE INDEX IF NOT EXISTS chunks_bands ON chunks USING gin (bands);\nCREATE INDEX IF NOT EXISTS chunks_hash ON chunks (hash);\n\"\"\"\n\n\ndef connect(dsn=None):\n    conn = psycopg.connect(dsn or DSN, autocommit=True)\n    conn.execute(\"SET client_min_messages TO warning\")\n    conn.execute(SCHEMA)\n    return conn\n\n\ndef reset(conn):\n    conn.execute(\"TRUNCATE files, jobs, dead_jobs, chunks\")\n\n\ndef upload(conn, name, body):\n    \"\"\"Save the file and its event in one transaction: both exist, or neither does.\"\"\"\n    with conn.transaction():\n        version = conn.execute(\n            \"\"\"INSERT INTO files VALUES (%s, %s, 1)\n               ON CONFLICT (name) DO UPDATE SET body = EXCLUDED.body, version = files.version + 1\n               RETURNING version\"\"\", (name, body)).fetchone()[0]\n        conn.execute(\"INSERT INTO jobs (name, version) VALUES (%s, %s)\", (name, version))\n    return version\n\n\ndef claim(conn, lease=LEASE):\n    \"\"\"Take one job. SKIP LOCKED: two workers never wait for the same row, and never get the same row.\"\"\"\n    return conn.execute(\n        \"\"\"UPDATE jobs SET tries = tries + 1, visible_at = now() + make_interval(secs => %s)\n           WHERE id = (SELECT id FROM jobs WHERE visible_at <= now()\n                       ORDER BY visible_at, id LIMIT 1 FOR UPDATE SKIP LOCKED)\n           RETURNING id, name, version, tries\"\"\", (lease,)).fetchone()\n\n\ndef finish(conn, job_id):\n    conn.execute(\"DELETE FROM jobs WHERE id = %s\", (job_id,))\n\n\ndef fail(conn, job_id, tries, error, wait=2.0):\n    \"\"\"Try again later, and wait longer each time. After MAX_TRIES, move the job out of the queue.\"\"\"\n    if tries < MAX_TRIES:\n        conn.execute(\"UPDATE jobs SET error = %s, visible_at = now() + make_interval(secs => %s) WHERE id = %s\",\n                     (error, wait * 2 ** (tries - 1), job_id))\n        return \"retry\"\n    conn.execute(\"UPDATE jobs SET error = %s WHERE id = %s\", (error, job_id))\n    conn.execute(\"WITH gone AS (DELETE FROM jobs WHERE id = %s RETURNING *) INSERT INTO dead_jobs SELECT * FROM gone\",\n                 (job_id,))\n    return \"dead\"\n\n\ndef redrive(conn):\n    \"\"\"After the repair: put the dead jobs back into the queue with zero tries.\"\"\"\n    return conn.execute(\"\"\"WITH back AS (DELETE FROM dead_jobs RETURNING name, version)\n                           INSERT INTO jobs (name, version) SELECT name, version FROM back\"\"\").rowcount\n\n\ndef stats(conn):\n    \"\"\"The two numbers to watch: how many jobs wait, and the age of the oldest one in seconds.\"\"\"\n    return conn.execute(\"\"\"SELECT count(*), coalesce(extract(epoch FROM now() - min(visible_at)), 0)::float\n                           FROM jobs WHERE visible_at <= now()\"\"\").fetchone()\n",
+   "run": "uv run pytest tests/test_pg_queue.py -q"
+  },
+  {
+   "title": "rag/pg_worker.py",
+   "lang": "python",
+   "src": "# rag/pg_worker.py\n\"\"\"The ingest worker: claim a job, chunk the file, skip near copies, embed, upsert. It can run twice with no harm.\nRun from the repo root: uv run python -m rag.pg_worker      (needs: make up, Ollama, and rag/docs from rag.make_docs)\nAdd a question in quotes to search after the ingest. EMBED=toy uses the offline embedding of rag/ingest_events.py.\n\"\"\"\nimport os\nimport re\nimport sys\nfrom pathlib import Path\n\nimport numpy as np\n\nfrom ft_data.near_dupes import BANDS, ROWS, minhash, similarity\nfrom rag import ingest_events, pg_queue\nfrom rag.ingest_events import chunk, text_hash\n\ningest_events.EMBED = os.getenv(\"EMBED\", \"ollama\")\nNEAR = 0.7          # the share of the 64 MinHash numbers that must agree\nENCODINGS = [\"utf-8\"]   # the text encodings that this worker can read\n\n\ndef read_text(body):\n    for encoding in ENCODINGS[:-1]:\n        try:\n            return body.decode(encoding)\n        except UnicodeDecodeError:\n            pass\n    return body.decode(ENCODINGS[-1])                     # no encoding fits: the error stops this job\n\n\ndef vec(v):\n    return \"[\" + \",\".join(f\"{x:.6f}\" for x in v) + \"]\"\n\n\ndef facts(text):\n    \"\"\"The small words that change a rule: each number, and each \"not\". MinHash alone does not see them.\"\"\"\n    return sorted(re.findall(r\"\\d+(?:[.,]\\d+)*|\\b(?:no|not|cannot|never|only|except|unless)\\b\", text.lower()))\n\n\ndef near_copy(conn, c, sig, bands):\n    \"\"\"The id of an older chunk with almost the same text and the same facts, or None.\"\"\"\n    rows = conn.execute(\"\"\"SELECT id, body, sig FROM chunks\n                           WHERE bands && %s AND same_as IS NULL AND file <> %s ORDER BY id\"\"\", (bands, c[\"doc\"]))\n    for cid, body, other in rows.fetchall():              # && reads only the chunks that share a bucket\n        if similarity(sig, other) >= NEAR and facts(body) == facts(c[\"text\"]):\n            return cid\n    return None\n\n\ndef prepare(conn, name, body):\n    \"\"\"Read, chunk, compare and embed. This is the slow part, and it writes nothing.\"\"\"\n    rows = []\n    for c in chunk(name, read_text(body)):\n        h, sig = text_hash(c[\"text\"]), minhash(c[\"text\"])\n        bands = [f\"{b}:{text_hash(str(sig[b * ROWS:(b + 1) * ROWS]))}\" for b in range(BANDS)]\n        same = near_copy(conn, c, sig, bands)\n        old = conn.execute(\"SELECT embedding::text FROM chunks WHERE hash = %s AND embedding IS NOT NULL LIMIT 1\", (h,)).fetchone()\n        rows.append({\"id\": c[\"id\"], \"body\": c[\"text\"], \"hash\": h, \"sig\": sig, \"bands\": bands, \"same_as\": same,\n                     \"embedding\": None if same or not old else old[0]})\n    new = [r for r in rows if not r[\"same_as\"] and not r[\"embedding\"]]\n    for r, v in zip(new, ingest_events.embed_texts([r[\"body\"] for r in new]) if new else []):\n        r[\"embedding\"] = vec(v)\n    copies = sum(r[\"same_as\"] is not None for r in rows)\n    return rows, (len(new), len(rows) - len(new) - copies, copies)\n\n\ndef write(conn, name, version, rows):\n    \"\"\"Replace the chunks of one file. A second run with the same rows changes nothing.\"\"\"\n    before = dict(conn.execute(\"SELECT id, hash FROM chunks WHERE file = %s\", (name,)).fetchall())\n    for r in rows:\n        conn.execute(\n            \"\"\"INSERT INTO chunks (id, file, version, body, hash, sig, bands, same_as, embedding)\n               VALUES (%(id)s, %(file)s, %(version)s, %(body)s, %(hash)s, %(sig)s, %(bands)s, %(same_as)s, %(embedding)s::vector)\n               ON CONFLICT (id) DO UPDATE SET version = EXCLUDED.version, body = EXCLUDED.body, hash = EXCLUDED.hash,\n                 sig = EXCLUDED.sig, bands = EXCLUDED.bands, same_as = EXCLUDED.same_as, embedding = EXCLUDED.embedding\"\"\",\n            {**r, \"file\": name, \"version\": version})\n    conn.execute(\"DELETE FROM chunks WHERE file = %s AND NOT id = ANY(%s)\", (name, [r[\"id\"] for r in rows]))\n    # A copy needs its own vector when its first chunk changed or went away. So its file gets a new job.\n    kept = {r[\"id\"] for r in rows if r[\"same_as\"] is None and before.get(r[\"id\"]) == r[\"hash\"]}\n    conn.execute(\"\"\"INSERT INTO jobs (name, version) SELECT DISTINCT f.name, f.version\n                    FROM chunks c JOIN files f ON f.name = c.file WHERE c.same_as = ANY(%s)\"\"\", (list(before.keys() - kept),))\n\n\ndef ingest(conn, job):\n    \"\"\"One job. The new chunks and the end of the job are one transaction. Returns (embedded, reused, copies).\"\"\"\n    job_id, name, version, _ = job\n    body = conn.execute(\"SELECT body FROM files WHERE name = %s AND version = %s\", (name, version)).fetchone()\n    rows, counts = prepare(conn, name, body[0]) if body else ([], (0, 0, 0))\n    with conn.transaction():\n        newest = conn.execute(\"SELECT version FROM files WHERE name = %s FOR UPDATE\", (name,)).fetchone()[0]\n        if version == newest:                             # an event for an old version writes nothing\n            write(conn, name, version, rows)\n        pg_queue.finish(conn, job_id)\n    return counts\n\n\ndef work(conn, wait=2.0, log=print):\n    \"\"\"Take jobs until none is ready. Returns the number of jobs that this worker finished.\"\"\"\n    done = 0\n    while job := pg_queue.claim(conn):\n        try:\n            e, r, c = ingest(conn, job)\n            done += 1\n            log(f\"  {job[1]}: {e} embedded, {r} reused, {c} near copies\")\n        except Exception as err:                          # one bad file must not stop the worker\n            end = pg_queue.fail(conn, job[0], job[3], f\"{type(err).__name__}: {err}\", wait)\n            log(f\"  {job[1]}: try {job[3]} failed ({type(err).__name__}), {end}\")\n    return done\n\n\ndef search(conn, question, k=3):\n    q = vec(ingest_events.embed_texts([question], kind=\"query\")[0])\n    return conn.execute(\"\"\"SELECT id, round((1 - (embedding <=> %s::vector))::numeric, 3), body FROM chunks\n                           WHERE embedding IS NOT NULL ORDER BY embedding <=> %s::vector, id LIMIT %s\"\"\", (q, q, k)).fetchall()\n\n\nif __name__ == \"__main__\":\n    docs = sorted((Path(__file__).parent / \"docs\").glob(\"*.md\"))\n    if not docs:\n        raise SystemExit(\"No files in rag/docs. Run: uv run python -m rag.make_docs\")\n    with pg_queue.connect() as conn:\n        pg_queue.reset(conn)\n        for path in docs:\n            pg_queue.upload(conn, path.name, path.read_bytes())\n        print(f\"{len(docs)} uploads, {pg_queue.stats(conn)[0]} jobs in the queue\")\n        print(f\"{work(conn)} jobs done, {pg_queue.stats(conn)[0]} in the queue\")\n        for cid, score, body in search(conn, \" \".join(sys.argv[1:]) or \"How much is the late fee?\"):\n            print(f\"  {score}  {cid}  {body.splitlines()[0]}\")\n",
+   "run": "uv run python -m rag.pg_worker"
+  },
+  {
+   "title": "tests/test_pg_queue.py",
+   "lang": "python",
+   "src": "# tests/test_pg_queue.py\n\"\"\"The ingest queue in Postgres: rag/pg_queue.py, rag/pg_worker.py and the demos in w06/.\nThe tests with a database use their own schema, ingest_test, and drop it at the end. With no Postgres they are skipped.\nToy embeddings: no model and no key. Run from the repo root: uv run pytest tests/test_pg_queue.py -q\n\"\"\"\nimport psycopg\nimport pytest\n\nfrom ft_data.near_dupes import minhash, similarity\nfrom rag import ingest_events, pg_queue, pg_worker\nfrom w06 import crash_twice, near_copies, two_workers\n\nPAGE = \"# Late fees\\n## Fee amount\\nThe late fee is {}.\\n## Courtesy waiver\\nYou can ask us to waive one late fee a year.\\n\"\n\n\n@pytest.fixture(autouse=True)\ndef toy(monkeypatch):\n    monkeypatch.setattr(ingest_events, \"EMBED\", \"toy\")\n    monkeypatch.setattr(pg_worker, \"NEAR\", 0.7)\n\n\n@pytest.fixture\ndef conn(monkeypatch):\n    try:\n        psycopg.connect(pg_queue.DSN, connect_timeout=2).close()\n    except psycopg.OperationalError:\n        pytest.skip(\"no Postgres: run make up\")\n    monkeypatch.setattr(pg_queue, \"SCHEMA\", pg_queue.SCHEMA.replace(\"ingest_lab\", \"ingest_test\"))\n    with pg_queue.connect() as c:\n        pg_queue.reset(c)\n        yield c\n        c.execute(\"DROP SCHEMA ingest_test CASCADE\")\n\n\ndef one(conn, sql):\n    return conn.execute(sql).fetchone()[0]\n\n\ndef quiet(*_):\n    pass\n\n\ndef test_facts_see_the_words_that_minhash_does_not():\n    a, b = near_copies.CANCEL.format(\"can\"), near_copies.CANCEL.format(\"cannot\")\n    assert similarity(minhash(a), minhash(b)) >= 0.7\n    assert pg_worker.facts(a) != pg_worker.facts(b)\n    assert pg_worker.facts(\"The fee is $30.\") != pg_worker.facts(\"The fee is $25.\")\n\n\ndef test_upload_saves_the_file_and_the_job_together(conn):\n    assert pg_queue.upload(conn, \"a.md\", b\"one\") == 1\n    assert pg_queue.upload(conn, \"a.md\", b\"two\") == 2\n    assert one(conn, \"SELECT count(*) FROM jobs\") == 2\n    with pytest.raises(psycopg.errors.NotNullViolation):\n        pg_queue.upload(conn, \"b.md\", None)\n    assert one(conn, \"SELECT count(*) FROM jobs\") == 2\n\n\ndef test_four_workers_take_each_job_one_time(conn):\n    assert two_workers.run(pg_queue.claim) == (two_workers.JOBS, 0)\n\n\ndef test_a_claimed_job_is_hidden_until_its_lease_ends(conn):\n    pg_queue.upload(conn, \"a.md\", b\"x\")\n    assert pg_queue.claim(conn, lease=60)[3] == 1\n    assert pg_queue.claim(conn) is None\n    conn.execute(\"UPDATE jobs SET visible_at = now()\")       # the lease ended: the first worker is gone\n    assert pg_queue.claim(conn)[3] == 2\n\n\ndef test_a_second_run_changes_nothing(conn, capsys):\n    crash_twice.two_runs(conn, crash_twice.plain_insert)\n    assert one(conn, \"SELECT count(*) FROM chunks\") == 6\n    crash_twice.two_runs(conn, crash_twice.upsert)\n    assert one(conn, \"SELECT count(*) FROM chunks\") == 3\n\n\ndef test_a_bad_file_goes_to_the_dead_letters_and_the_rest_goes_in(conn):\n    pg_queue.upload(conn, \"bad.md\", \"# é\\n## é\\né\".encode(\"latin-1\"))\n    pg_queue.upload(conn, \"good.md\", PAGE.format(\"$30\").encode())\n    while one(conn, \"SELECT count(*) FROM jobs\"):\n        pg_worker.work(conn, wait=0, log=quiet)\n    assert one(conn, \"SELECT count(*) FROM chunks\") == 2\n    assert conn.execute(\"SELECT name, tries FROM dead_jobs\").fetchall() == [(\"bad.md\", pg_queue.MAX_TRIES)]\n    assert pg_queue.redrive(conn) == 1\n    assert conn.execute(\"SELECT name, tries FROM jobs\").fetchall() == [(\"bad.md\", 0)]\n\n\ndef test_a_late_event_for_an_old_version_writes_nothing(conn):\n    pg_queue.upload(conn, \"fee.md\", PAGE.format(\"$25\").encode())\n    pg_queue.upload(conn, \"fee.md\", PAGE.format(\"$30\").encode())\n    conn.execute(\"UPDATE jobs SET visible_at = now() - interval '1 hour' WHERE version = 2\")   # the new one comes first\n    pg_worker.work(conn, log=quiet)\n    assert \"$30\" in one(conn, \"SELECT body FROM chunks WHERE id = 'fee.md#0'\")\n    assert one(conn, \"SELECT min(version) FROM chunks\") == 2\n\n\ndef test_an_edit_embeds_only_the_changed_chunk_and_removes_lost_parts(conn):\n    pg_queue.upload(conn, \"fee.md\", PAGE.format(\"$25\").encode())\n    pg_worker.work(conn, log=quiet)\n    pg_queue.upload(conn, \"fee.md\", PAGE.format(\"$30\").encode())\n    assert pg_worker.ingest(conn, pg_queue.claim(conn)) == (1, 1, 0)\n    pg_queue.upload(conn, \"fee.md\", PAGE.format(\"$30\").split(\"## Courtesy\")[0].encode())\n    assert pg_worker.ingest(conn, pg_queue.claim(conn)) == (0, 1, 0)\n    assert one(conn, \"SELECT count(*) FROM chunks\") == 1\n\n\ndef test_a_copy_has_no_vector_until_its_first_chunk_changes(conn):\n    text = near_copies.FEE.format(\"$30\", \"\")\n    pg_queue.upload(conn, \"a.md\", text.encode())\n    pg_queue.upload(conn, \"b.md\", (text + \"Thank you.\").encode())\n    pg_worker.work(conn, log=quiet)\n    assert conn.execute(\"SELECT id, same_as FROM chunks WHERE embedding IS NULL\").fetchall() == [(\"b.md#0\", \"a.md#0\")]\n    pg_queue.upload(conn, \"a.md\", near_copies.FEE.format(\"$35\", \"\").encode())\n    pg_worker.work(conn, log=quiet)                          # the edit gives b.md a new job\n    assert one(conn, \"SELECT count(*) FROM chunks WHERE embedding IS NULL\") == 0\n",
+   "run": "uv run pytest tests/test_pg_queue.py -q"
+  }
+ ],
+ "kotlin": "On the JVM, the claim is the same SQL. Any JDBC code can use it. We did not run this code.\n\n```kotlin\nval job = jdbc.query(\n    \"\"\"UPDATE jobs SET tries = tries + 1, visible_at = now() + interval '30 seconds'\n       WHERE id = (SELECT id FROM jobs WHERE visible_at <= now()\n                   ORDER BY visible_at, id LIMIT 1 FOR UPDATE SKIP LOCKED)\n       RETURNING id, name, version, tries\"\"\", jobMapper).firstOrNull()\n```\n\nPut the upsert of the chunks and the delete of the job in one `@Transactional` method. Keep the call to the embedding model outside of it. If not, a slow model holds a database connection open.",
+ "mistake": "The usual mistake: the worker deletes the job first, and then does the work. It looks tidy, and no job runs two times. But if the worker stops after the delete, the file is lost, and nobody sees it.\n\nDelete the job last, in the same transaction as the chunks. Accept that a job can run two times, and make the second run harmless.",
+ "tie_in": "You already give each payment an idempotency key, so a retry does not pay two times. The chunk ID is the same idea. The cost of an error is different. A double payment makes a customer call you. A double chunk makes an answer worse, and nobody calls.",
+ "task": {
+  "title": "Break the ingest path, and prove that it holds",
+  "steps": [
+   "Add your own ten files to `rag/docs/`, and run `uv run python -m rag.pg_worker`. Write the number of chunks.",
+   "Start the worker, and stop it with Ctrl+C in the middle. Change the script so that it does not call `reset()`, and run it again.",
+   "Compare the number of chunks with a run that nobody stopped.",
+   "Delete one `##` part from a file, and upload it again. Prove with SQL that its chunk is gone.",
+   "Add one test for your case to `tests/test_pg_queue.py`, and run the tests. Then commit: `git add -A && git commit -m \"w06d11\"`."
+  ],
+  "hints": [
+   "A stopped job comes back after the lease. Set `LEASE = 5` for this test.",
+   "`make psql` opens a SQL prompt. The tables are in the schema `ingest_lab`: `SELECT id, version FROM ingest_lab.chunks;`"
+  ],
+  "done_when": "The number of chunks is the same with and without the stop, no chunk of the deleted part is left, and all tests pass."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, why the same ingest job can run two times, and why that does no harm here.",
+  "answer": "A worker owns a job only for the time of its lease. If it stops before it deletes the job, the job comes back, and another worker runs it again. Each chunk has an ID from its file and an upsert, so the second run writes the same rows. The chunks and the delete of the job are in one transaction, so a half-written file cannot exist."
+ },
+ "recap": [
+  "Save the file and its job in one transaction, and let a worker do the slow part.",
+  "SKIP LOCKED gives each job to one worker. The lease brings back the job of a worker that stopped.",
+  "A job can run two times. Fixed IDs and an upsert make the second run harmless.",
+  "After three tries, a bad file goes to the dead-letter queue, and the rest goes on.",
+  "MinHash finds near copies with no model call. Check numbers and \"not\" before you merge.",
+  "A queue takes out one bad job. With Kafka, your code must move the bad record away."
+ ],
+ "check": [
+  {
+   "q": "Your worker deletes the SQS message first, and then embeds the file. One night, 40 files are not in the search, and the logs show no failed job. What is the cause?",
+   "options": [
+    "The visibility timeout was too long, so the messages of these files are still hidden",
+    "The dead-letter queue took the files after too many failed tries",
+    "The worker stopped after the delete, so no job was left to try again",
+    "The upsert replaced the 40 files with older versions of the same files"
+   ],
+   "answer": 2,
+   "why": "After the delete, nothing knows about the file. Delete the message last, and make the work safe to repeat."
+  },
+  {
+   "q": "An event for version 3 of a page arrives. A minute later, the event for version 2 arrives. What must the worker do with the second event?",
+   "options": [
+    "Write nothing, because the file has a higher version",
+    "Write version 2, because it is the last event that arrived",
+    "Send it to the dead-letter queue, because the order is wrong",
+    "Wait until the lease ends, and then write version 2 again"
+   ],
+   "answer": 0,
+   "why": "The order of arrival proves nothing. Compare the versions. An old event is normal, so it is not an error."
+  },
+  {
+   "q": "MinHash says that two policy chunks are 0.78 the same. One says \"you can cancel\", and the other says \"you cannot cancel\". What is the right action?",
+   "options": [
+    "Merge them, because 0.78 is above the limit of 0.7",
+    "Raise the limit to 0.95, so that no pair can ever be wrong",
+    "Embed both, and let the search choose the chunk with the higher score",
+    "Keep both chunks, because the words that set the rule are different"
+   ],
+   "answer": 3,
+   "why": "MinHash counts shared words. A separate check of the numbers and of words such as \"not\" keeps the two rules apart. A limit of 0.95 also loses real copies, such as our pairs at 0.94."
+  }
+ ],
+ "deeper": {
+  "minutes": 6,
+  "body": "In an interview, you can get this task: \"Design the ingest for ten million documents.\" Answer in this order:\n\n1. The event: the upload saves the file, and the event holds only its key and version.\n2. The queue: a lease, a limit of tries, and a dead-letter queue.\n3. The write: an ID from the source, an upsert, and a delete of the lost chunks.\n4. The numbers: the age of the oldest job, and the cost of the embeddings.\n\nThen the interviewer asks: \"You change the embedding model. What now?\" Old and new vectors do not compare. So each file needs a new job, and the old index must serve until the new one is full.\n\nWrite into a second table, and switch the search in one step. Give this large job its own queue. If not, a new upload waits behind ten million old files.\n\nOne more question: does `upload()` need a queue table at all? Postgres also has `NOTIFY`, which sends a message to the sessions that listen. A worker that is not connected misses it. So use it only to wake a worker early, and keep the table as the truth."
+ },
+ "sources": [
+  {
+   "title": "SELECT, the locking clause (PostgreSQL docs)",
+   "url": "https://www.postgresql.org/docs/18/sql-select.html"
+  },
+  {
+   "title": "Visibility timeout (Amazon SQS docs)",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+  },
+  {
+   "title": "At-least-once delivery (Amazon SQS docs)",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html"
+  },
+  {
+   "title": "Dead-letter queues (Amazon SQS docs)",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+  },
+  {
+   "title": "Event message structure (Amazon S3 docs)",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html"
+  },
+  {
+   "title": "Errors for an SQS event source (AWS Lambda docs)",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html"
+  },
+  {
+   "title": "Design (Apache Kafka docs)",
+   "url": "https://kafka.apache.org/42/design/design/"
+  }
+ ],
+ "before": [
+  {
+   "id": "w05d4",
+   "idea": "pgvector adds a vector column and a distance operator to Postgres, so chunks and vectors sit in one table."
+  },
+  {
+   "id": "w05d2",
+   "idea": "A chunk is one part of a document. Search returns chunks, so each one must make sense alone."
+  },
+  {
+   "id": "w06d10",
+   "idea": "A hash of the text tells you if a chunk changed, so an edit embeds only the new text."
+  }
+ ],
+ "iso": {
+  "intro": "A file goes from an upload to the search index. Step through the queue, two workers, a lost worker, a bad file, a near copy, and the same parts in the cloud.",
+  "learn": [
+   "Why the upload does not wait for the model",
+   "How two workers share one queue",
+   "Why a job can run two times",
+   "Where a bad file goes",
+   "How near copies hide a good result",
+   "Which cloud service does each part"
+  ],
+  "steps": [
+   {
+    "t": "The upload ends before the slow work starts",
+    "sec": 0,
+    "b": "The file and its job are saved in one transaction. A worker embeds the file later.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The user waits for the save, not for the model."
+    ]
+   },
+   {
+    "t": "Each worker takes a different job",
+    "sec": 1,
+    "b": "<code>SKIP LOCKED</code> sends the second worker to the next row. A lease hides the job for 30 seconds.",
+    "c": [
+     "tip",
+     "Analogy",
+     "Two clerks at one rail of tickets. Each one takes the next free ticket."
+    ]
+   },
+   {
+    "t": "A lost worker brings the job back",
+    "sec": 2,
+    "b": "The second run writes the same IDs, so three chunks stay three chunks.",
+    "c": [
+     "next",
+     "Rule",
+     "Accept that a job runs two times, and make the second run harmless."
+    ]
+   },
+   {
+    "t": "A bad file leaves the queue after three tries",
+    "sec": 3,
+    "b": "It goes to the dead-letter queue with its error. The other files go in.",
+    "c": [
+     "warn",
+     "The trap",
+     "With no limit, a broken file runs again without end."
+    ]
+   },
+   {
+    "t": "A near copy gets a link and no vector",
+    "sec": 4,
+    "b": "MinHash finds the copy. A check of the facts keeps a $25 page and a $30 page apart.",
+    "c": [
+     "warn",
+     "The trap",
+     "\"You can\" and \"you cannot\" are almost the same text."
+    ]
+   },
+   {
+    "t": "The same rules hold in S3, SQS and Kafka",
+    "sec": 5,
+    "b": "The services change, and the rules stay: a lease, a limit, a fixed ID and a version.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A queue takes out one job. A partition moves one position."
+    ]
+   }
+  ]
+ }
+}

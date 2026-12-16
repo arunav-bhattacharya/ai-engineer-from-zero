@@ -1,0 +1,123 @@
+{
+ "lesson": "w06d11",
+ "note": "Guided tour of the lesson. One beat is one narration line. 'say' is what the voice reads when it differs from the caption. The stage scene and the audio come with the media batch.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "A user uploads a help page. Your service saves the file and one job, and it answers at once."
+    },
+    {
+     "text": "The job holds a name and a version. The file stays in its place."
+    },
+    {
+     "text": "Later, a worker takes the job, cuts the page into chunks, and asks the model for vectors."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The user waits for the save, not for the model."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Two workers ask for a job at the same moment."
+    },
+    {
+     "text": "The first one locks a row. The second one skips that row and takes the next."
+    },
+    {
+     "text": "In our test with four workers, two hundred jobs made two hundred runs."
+    },
+    {
+     "text": "A lease hides each job for 30 seconds.",
+     "say": "A lease hides each job for thirty seconds."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Analogy",
+    "Two clerks at one rail of tickets. Each one takes the next free ticket."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "A worker saves three chunks and stops. The job is still in the queue."
+    },
+    {
+     "text": "After the lease, another worker does the same work again."
+    },
+    {
+     "text": "With a plain insert, the search shows the same chunk two times."
+    },
+    {
+     "text": "With a fixed ID and an upsert, three chunks stay three chunks."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Accept that a job runs two times, and make the second run harmless."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "One file has broken text. The first try fails, and so do the second and the third."
+    },
+    {
+     "text": "Between the tries, the other files go in."
+    },
+    {
+     "text": "After three tries, the job goes to the dead-letter queue, with its error."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "With no limit, a broken file runs again without end."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "The same page exists for three brands. Three copies fill the top three results."
+    },
+    {
+     "text": "MinHash finds the copies with no model call. A copy gets a link and no vector."
+    },
+    {
+     "text": "A page with a $25 fee looks almost the same as the $30 page. The check of the facts keeps both.",
+     "say": "A page with a twenty-five dollar fee looks almost the same as the thirty dollar page. The check of the facts keeps both."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "\"You can\" and \"you cannot\" are almost the same text."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "In the cloud, the bucket is S3, the queue is SQS, and the worker is Lambda.",
+     "say": "In the cloud, the bucket is S three, the queue is S Q S, and the worker is Lambda."
+    },
+    {
+     "text": "A Kafka partition has one position for each group. It cannot leave one bad record open."
+    },
+    {
+     "text": "So your code moves the bad record to another topic, and then it goes on."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A queue takes out one job. A partition moves one position."
+   ]
+  }
+ ]
+}
