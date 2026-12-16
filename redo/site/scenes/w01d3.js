@@ -100,7 +100,7 @@
       over += left(0, lost ? 'Rule 0: BLUE-7 · dropped' : 'Rule 0: … BLUE-7', lost ? 'danger' : 'mint', s === 4 ? (lost ? 2 : 0) : -1);
       over += left(1, 'sent: about 7,000 tokens (rough)', 'sand', s === 4 ? 0 : -1);
       if (s === 4) {
-        if (at(1)) over += col(0, 'default context: 4,096 tokens', 'violet', 1);
+        if (at(1)) over += col(0, 'llamacpp runner · context: 4,096 tokens', 'violet', 1);
         if (at(2)) over += col(1, 'no error, no warning', 'danger', 2);
         if (at(3)) over += say(BOT_SAY, 'A sure answer, without BLUE-7.', 'bad', 3);
         if (now(0)) go('da', 'd', 'write');
@@ -126,7 +126,7 @@
     var cost = s === 0 ? (b < 2 ? ['No call yet', 'warn'] : ['Nothing: $0', 'good']) : s === 1 ? ['Nothing: $0', 'good']
       : s === 2 ? (b < 2 ? ['Tokens in and tokens out', 'warn'] : ['31 in, 58 out (example)', 'good'])
       : s === 3 ? (b < 2 ? ['1 message sent', 'warn'] : ['4 messages: more input tokens', 'warn'])
-      : s === 4 ? (b < 1 ? ['About 7,000 tokens sent', 'warn'] : ['Only 4,096 tokens read', 'bad']) : (b < 1 ? ['Context: 32k', 'good'] : ['The whole prompt read', 'good']);
+      : s === 4 ? (b < 1 ? ['About 7,000 tokens sent', 'warn'] : ['About 2,050 tokens read', 'bad']) : (b < 1 ? ['Context: 32k', 'good'] : ['The whole prompt read', 'good']);
     var trust = s === 0 ? ['No call yet', 'warn'] : s === 1 ? (b < 3 ? ['Check first', 'warn'] : ['Ready for a call', 'good'])
       : s === 2 ? (b < 1 ? ['No reply yet', 'warn'] : ['A reply in choices[0]', 'good'])
       : s === 3 ? [['A good first answer', 'good'], ['Shorter than what?', 'bad'], ['The history goes again', 'warn'], ['The short answer works', 'good']][b]
