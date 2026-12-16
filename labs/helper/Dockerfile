@@ -29,8 +29,9 @@ COPY helper/ helper/
 RUN mkdir -p helper/data && chown 10001 helper/data
 USER 10001
 # Settings only. API keys come from the host's secret store at run time: never put them in ARG or ENV.
-# Inside a container, localhost is the container itself, so the deployed build uses hosted models.
-ENV LLM_PROVIDER=openai HELPER_TRACE_CONTENT=0 PORT=8080
+# Inside a container, localhost is the container itself, so the deployed build uses hosted models:
+# OpenAI for the router and answers, Claude Haiku for the account agent and its screen.
+ENV LLM_PROVIDER=openai HELPER_AGENT=claude HELPER_TRACE_CONTENT=0 PORT=8080
 EXPOSE 8080
 # Fresh fake data on every start: Cloud Run's disk lives in memory and is gone when the instance stops.
 CMD ["sh", "-c", "python -m helper.fakedata && exec uvicorn helper.api:app --host 0.0.0.0 --port $PORT"]

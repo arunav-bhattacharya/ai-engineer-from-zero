@@ -22,7 +22,7 @@ Small suite, so read these as rough: with about 20 tasks, one task moves pass^3 
 1. Guards run first: a size cap, a rate limit and card masking, all in code.
 2. A small model labels the message: policy, account or other.
 3. Policy: hybrid search over the docs, an answer that cites chunk ids, the ids checked in code, or a refusal.
-4. Account: a Haiku screen, then a small Claude tool loop. Its only write tool *requests* a payment.
+4. Account: a screen on the local model, then a small tool loop. Its only write tool *requests* a payment.
 5. Payments: code checks amount, date and owner. A person approves. The executor runs it exactly once.
 6. Every turn is a trace: one span per guard, model call, retrieval and tool call.
 
@@ -68,7 +68,7 @@ Tested from a clean clone on TODO add the date.
 |---|---|---|---|
 | Size cap and rate limit | every turn, code | TODO | not measured |
 | Card masking with a Luhn check | every turn, code | TODO (the order-number task) | TODO |
-| Haiku screen (rules screen-v2) | account turns | TODO from `uv run python -m evals.guard_fp` | TODO |
+| Screen on the local model (rules screen-v2) | account turns | TODO from `uv run python -m evals.guard_fp` | TODO |
 | Approval and money rules in code | every payment | none by design | every payment waits |
 
 Guardrails lower the risk. They do not stop prompt injection. The approval step and the limits in code do.

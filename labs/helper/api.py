@@ -16,6 +16,7 @@ DEMO_USER = os.getenv("HELPER_DEMO_USER", "u-100")   # a real app takes this fro
 DEMO_KEY = os.getenv("HELPER_DEMO_KEY", "")          # a shared passcode, so strangers cannot spend your budget;
                                                      # not a login: everyone with it acts as DEMO_USER
 app = FastAPI(title="Bill-pay helper (fake data)")
+_turn_of = {}                                        # request_id -> trace_id of the turn that proposed it (one process)
 
 
 class Chat(BaseModel):
@@ -53,6 +54,7 @@ def chat(body: Chat, x_demo_key: str | None = Header(default=None)):
     check_key(x_demo_key)
     out = main.handle(body.message, DEMO_USER)
     approvals = [{"request_id": r["request_id"], "summary": r["summary"]} for r in out.get("requests", [])]
+    _turn_of.update({a["request_id"]: out["trace_id"] for a in approvals})
     return {"answer": out["answer"], "route": out["route"], "sources": out.get("sources", []),
             "approvals": approvals, "trace_id": out["trace_id"], "ms": out["ms"]}
 
@@ -67,5 +69,7 @@ def approve(body: Decision, x_demo_key: str | None = Header(default=None)):
         done = payments.execute(conn, body.request_id) if status == "APPROVED" else {}
     except payments.Refused as e:
         raise HTTPException(409, str(e)) from None
-    trace.write(user_id=DEMO_USER, route="approval", request_id=body.request_id, approved=body.approve)
+    trace_id = _turn_of.get(body.request_id)       # so the approval line joins the trace of its turn, as in main.py
+    trace.write(user_id=DEMO_USER, route="approval", request_id=body.request_id, approved=body.approve,
+                **({"trace_id": trace_id} if trace_id else {}))
     return {"status": status, **done}
