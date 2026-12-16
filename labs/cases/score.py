@@ -11,6 +11,7 @@ prompt to look again, not as a grade.
   python -m cases.score                                   # score the examples
   python -m cases.score --designs cases/designs --done w13d10,w13d4
   python -m cases.score --file cases/examples/code-review-weak.md --case code-review
+  python -m cases.score --extra                           # also the two extra cases: a large search, a paper-to-code agent
 """
 import argparse
 import json
@@ -55,10 +56,11 @@ def talk(text):
     return {"parts": len(mins), "minutes": sum(mins), "ok": len(mins) == 3 and 0 < sum(mins) <= DATA["minutes"]["talk"]}
 
 
-def plan(folder, done=frozenset()):
-    """Score each case, credit earlier cases once, and add up the minutes."""
+def plan(folder, done=frozenset(), extra=False):
+    """Score each case, credit earlier cases once, and add up the minutes. extra: also the cases marked "extra"."""
     folder, used, rows = Path(folder), set(), []
-    for c in DATA["cases"]:
+    cases = [c for c in DATA["cases"] if extra or not c.get("extra")]
+    for c in cases:
         f = folder / f"{c['id']}.md"
         lid = c["earlier"]
         if lid and lid in done and lid not in used and f.exists() and score(f.read_text(), c["id"])["ok"]:
@@ -70,7 +72,7 @@ def plan(folder, done=frozenset()):
     t = folder / "talk.md"
     tk = talk(t.read_text()) if t.exists() else {"parts": 0, "minutes": 0, "ok": False}
     minutes = sum(r["minutes"] for r in rows) + DATA["minutes"]["talk"]
-    full = len(DATA["cases"]) * DATA["minutes"]["case"] + DATA["minutes"]["talk"]
+    full = len(cases) * DATA["minutes"]["case"] + DATA["minutes"]["talk"]
     return {"rows": rows, "talk": tk, "minutes": minutes, "full": full, "ok": all(r["ok"] for r in rows) and tk["ok"]}
 
 
@@ -90,6 +92,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--designs", default=str(HERE / "examples"))
     ap.add_argument("--done", default="", help="finished lessons, comma separated, e.g. w13d10,w13d4")
+    ap.add_argument("--extra", action="store_true", help="also score the two extra cases")
     ap.add_argument("--file")
     ap.add_argument("--case", choices=sorted(CASES))
     a = ap.parse_args(argv)
@@ -97,7 +100,7 @@ def main(argv=None):
         r = score(Path(a.file).read_text(), a.case)
         print(f"{a.case}: {r['total']}/10 {'pass' if r['ok'] else 'FAIL'}  " + "  ".join(f"{k} {v}" for k, v in r["parts"].items()))
         return 0 if r["ok"] else 1
-    r = plan(a.designs, frozenset(x for x in a.done.split(",") if x))
+    r = plan(a.designs, frozenset(x for x in a.done.split(",") if x), a.extra)
     show(r)
     return 0 if r["ok"] else 1
 

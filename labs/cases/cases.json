@@ -1,5 +1,5 @@
 {
- "note": "Five design cases. Two of them come earlier in the course: the incident in Roll back a bad release, the docs bot in Write the README. A case done there is credited once.",
+ "note": "Five design cases. Two of them come earlier in the course: the incident in Roll back a bad release, the docs bot in Write the README. A case done there is credited once. A case with \"extra\" is more practice: score it with --extra.",
  "minutes": {
   "case": 20,
   "talk": 10
@@ -7,7 +7,7 @@
  "pass": 7,
  "generic": {
   "assumptions": "assum|per (day|week|month|hour)|\\b\\d[\\d,]*\\s+(requests|calls|prs|pull requests|statements|pages|questions|changes|users)",
-  "flow": "->|\u2192|\\bstep \\d|\\bthen\\b",
+  "flow": "->|→|\\bstep \\d|\\bthen\\b",
   "tests": "\\btest|\\beval|golden|fixture|replay",
   "failures": "fail|timeout|fallback|roll ?back|retry|kill switch|human",
   "cost": "\\$\\s*\\d|cents|tokens|cost"
@@ -76,6 +76,34 @@
     "tests": "run the example|doc ?test|clean clone|example runs",
     "failures": "stale|wrong|human|review",
     "cost": "per (change|update|pr|pull request)"
+   }
+  },
+  {
+   "id": "big-search",
+   "title": "Search over 10 million documents",
+   "earlier": null,
+   "extra": true,
+   "prompt": "A company wants one search box over 10 million internal documents. Each user sees only the documents that they can open. Design the search, from the new document to the result list.",
+   "specific": {
+    "assumptions": "chunks?|\\bgb\\b|bytes",
+    "flow": "filter|permission",
+    "tests": "recall|exact search",
+    "failures": "stale|deleted|new embedding|re-?embed",
+    "cost": "per (1,000 )?(query|queries|document|chunk)"
+   }
+  },
+  {
+   "id": "paper-code",
+   "title": "Turn a paper into code",
+   "earlier": null,
+   "extra": true,
+   "prompt": "Design an agent that reads a machine learning paper and writes code that reproduces one result of it. A researcher reads the report.",
+   "specific": {
+    "assumptions": "one (result|table|claim)|which (result|table|claim)",
+    "flow": "sandbox|small run",
+    "tests": "rubric|tolerance|reported (number|value)",
+    "failures": "not reproduced|missing detail|budget|does not say",
+    "cost": "per (paper|attempt|run)"
    }
   }
  ]
