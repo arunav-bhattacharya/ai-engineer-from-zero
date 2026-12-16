@@ -15,7 +15,7 @@
   /* mask · flow: the schema is a gate in front of the next token. The accent is the gate. */
   function mask(phone) {
     return K.fan(phone, { t: 'the reply so far: { "amount":', m: 'lilac' }, { t: 'the schema: a number comes next', m: 'accent' }, [
-      { t: '42', m: 'mint', tag: 'can come', tone: 'good' }, { t: '120', m: 'mint', tag: 'can come', tone: 'good' }, { t: 'about', tag: 'blocked', tone: 'bad', stop: true }, { t: '{', tag: 'blocked', tone: 'bad', stop: true }
+      { t: '42', m: 'mint', tag: phone ? 'allowed' : 'can come', tone: 'good' }, { t: '120', m: 'mint', tag: phone ? 'allowed' : 'can come', tone: 'good' }, { t: 'about', tag: 'blocked', tone: 'bad', stop: true }, { t: '{', tag: 'blocked', tone: 'bad', stop: true }
     ], 'The reply so far is an open brace and the key amount. The schema says that a number comes next. So the tokens 42 and 120 can come. The server blocks the tokens about and open brace.');
   }
 

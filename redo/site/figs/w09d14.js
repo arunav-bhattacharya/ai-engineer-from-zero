@@ -7,7 +7,7 @@
   function graph(phone) {
     var s = K.size(phone), C = s.C, bw = phone ? 134 : 136, kids = [];
     var at = phone ? { find: [C - 80, 38], balance: [C + 80, 38], propose: [C, 160], notify: [C, 272] } : { find: [92, 50], balance: [92, 152], propose: [C, 101], notify: [608, 101] };
-    [['find', 'second in the file', 'runs first', 'sky'], ['balance', 'third in the file', 'runs second', 'sky'], ['propose', 'last in the file', 'runs third', 'sky'], ['notify', 'first in the file', 'runs last', 'accent']].forEach(function (b) {
+    [['find', 'second in file', 'runs first', 'sky'], ['balance', 'third in file', 'runs second', 'sky'], ['propose', 'last in file', 'runs third', 'sky'], ['notify', 'first in file', 'runs last', 'accent']].forEach(function (b) {
       var p = at[b[0]]; kids.push(K.cell(p[0], p[1], bw, 50, b[3], b[0], { s: b[1], r: 7 }));
       kids.push(phone && (b[0] === 'propose' || b[0] === 'notify') ? O.note(p[0] + bw / 2 + 10, p[1] + 4, b[2], { strong: b[3] === 'accent' }) : K.mid(p[0], p[1] + 43, b[2], { strong: b[3] === 'accent' }));
     });

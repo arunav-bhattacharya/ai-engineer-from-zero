@@ -23,7 +23,7 @@
 
   /* load · flow. Claim: a name from the file passes three checks before it runs. Reason: one name moves through stages (question 5). The accent is the check before the import. */
   function load(phone) {
-    return K.flow(phone, [{ t: 'bills : listBills', s: 'from the file', m: 'peach' }, { t: 'on the list?', s: 'MODULES', m: 'accent' }, { t: 'import', s: 'the file runs', m: 'sky' }, { t: 'from here?', s: 'two checks', m: 'sky' }, { t: 'list_bills', s: 'the function', m: 'mint' }],
+    return K.flow(phone, [{ t: 'listBills', s: 'from the file', m: 'peach' }, { t: 'on the list?', s: 'MODULES', m: 'accent' }, { t: 'import', s: 'the file runs', m: 'sky' }, { t: 'from here?', s: 'two checks', m: 'sky' }, { t: 'list_bills', s: 'the function', m: 'mint' }],
       [], 'One name moves through five stages. The tag bills and the name listBills come from the file. The first check asks if the module is on the list MODULES. Then the import runs the file. The next checks ask if the function has this name and comes from this module. At the end, the code has the function list_bills.');
   }
 

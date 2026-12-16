@@ -26,7 +26,7 @@
         kids.push(O.tag(cx, top + 172, '$3 lost its row', { tone: 'bad' }));
       } },
       { cap: 'MARKDOWN, ONE CHUNK', h: 196, draw: function (cx, top, w, kids) {
-        var cols = [['Payment method', 'Debit card'], ['Fee', '$3'], ['Posts', 'Same day']], cw = [146, 50, 90], x = cx - 143;
+        var cols = [['Payment method', 'Debit card'], ['Fee', '$3'], ['Posts', 'Same day']], cw = [152, 46, 90], x = cx - 144;
         cols.forEach(function (c, i) {
           kids.push(K.cell(x + cw[i] / 2, top + 66, cw[i], 30, 'lilac', c[0], { r: 3, strong: true }), K.cell(x + cw[i] / 2, top + 98, cw[i], 30, 'mint', c[1], { r: 3 }));
           x += cw[i];

@@ -7,7 +7,7 @@
   /* cross · chart. Claim: the API line meets the flat GPU line at about 3 million messages a month. Reason: two amounts that change with
      one quantity (question 1). The accent is the crossing. */
   function cross(phone) {
-    var s = K.size(phone), BW = phone ? 250 : 440, BH = phone ? 150 : 170, x0 = s.C - BW / 2 + (phone ? 14 : 20), y0 = 30, kids = [];
+    var s = K.size(phone), BW = phone ? 250 : 440, BH = phone ? 150 : 170, x0 = s.C - BW / 2 + (phone ? 22 : 20), y0 = 30, kids = [];
     function X(m) { return x0 + m / 5 * BW; } function Y(usd) { return y0 + BH - usd / 2500 * BH; }
     kids.push(O.el('path', { d: 'M' + x0 + ' ' + y0 + 'V' + (y0 + BH) + 'H' + (x0 + BW), stroke: 'var(--d-quiet)', 'stroke-width': O.SW, fill: 'none' }));
     [0, 1, 3, 5].forEach(function (m) { kids.push(K.mid(X(m), y0 + BH + 18, m === 0 ? '0' : m + 'M')); });

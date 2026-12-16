@@ -10,7 +10,7 @@
     var s = K.size(phone), BW = phone ? 300 : 440, x0 = Math.round(s.C - BW / 2), M = 4000, dy = 50, y0 = 62, kids = [];
     function X(v) { return x0 + v / M * BW; }
     var rws = [['768 numbers', 768], ['1,536 numbers', 1536], ['3,072 numbers', 3072]], yb = y0 + (rws.length - 1) * dy + 34;
-    [[2000, 'vector: 2,000', 'middle'], [4000, 'halfvec: 4,000', 'end']].forEach(function (l) {
+    [[2000, 'vector: 2,000', phone ? 'end' : 'middle'], [4000, 'halfvec: 4,000', 'end']].forEach(function (l) {
       kids.push(O.el('path', { d: 'M' + X(l[0]) + ' ' + (y0 - 8) + 'V' + yb, stroke: 'var(--d-ink)', 'stroke-width': O.SW, 'stroke-dasharray': '5 4.5', fill: 'none' }));
       kids.push(O.note(X(l[0]), 22, l[1], { anchor: l[2], strong: l[0] === 2000 }));
     });

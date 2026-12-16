@@ -7,7 +7,7 @@
   function path(phone) {
     return K.flow(phone, [
       { t: 'Upload', s: 'save and answer', m: 'peach' }, { t: 'Queue', s: 'keep the job', m: 'accent' },
-      { t: 'Worker', s: 'chunk and embed', m: 'mint' }, { t: 'pgvector', s: 'save the chunks', m: 'lilac' }
+      { t: 'Worker', s: 'chunk + embed', m: 'mint' }, { t: 'pgvector', s: 'save the chunks', m: 'lilac' }
     ], [], 'One file moves through four stages. The upload saves the file and answers the user. The queue keeps the job. A worker cuts the file into chunks and embeds them. The chunks go into pgvector.');
   }
 

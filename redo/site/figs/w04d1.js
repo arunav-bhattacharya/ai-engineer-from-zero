@@ -59,7 +59,7 @@
 
   /* test · flow: a messy sample finds a gap, one line changes, and the sample runs again. The accent is the change. */
   function test(phone) {
-    return K.flow(phone, [{ t: 'Run a messy sample', s: '10 runs, 2 amounts', m: 'stone' }, { t: 'Change one line', s: 'one payment only', m: 'accent' }, { t: 'Run it again', s: '10 runs, 1 amount', m: 'mint' }], null,
+    return K.flow(phone, [{ t: 'Messy sample', s: '10 runs, 2 amounts', m: 'stone' }, { t: 'Change one line', s: 'one payment only', m: 'accent' }, { t: 'Run it again', s: '10 runs, 1 amount', m: 'mint' }], null,
       'A messy sample runs 10 times and gives two different amounts. One line of the prompt changes: the amount of one payment. The sample runs 10 times again and gives one amount. After each change, all samples run again.', 'do this after each change');
   }
 

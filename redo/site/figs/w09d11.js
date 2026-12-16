@@ -6,7 +6,7 @@
   /* states · flow. Claim: a task can wait for you, or stop in one of four end states. Reason: one task moves through states (question 5).
      The accent is INPUT_REQUIRED, where the task waits for your answer. */
   function states(phone) {
-    var s = K.size(phone), C = s.C, kids = [], bh = 40, ww = phone ? 146 : 160;
+    var s = K.size(phone), C = s.C, kids = [], bh = 40, ww = phone ? 156 : 160;
     function card(x, y, w, h) { kids.push(O.el('rect', { x: x - w / 2, y: y, width: w, height: h, rx: 7, fill: 'none', stroke: O.INK, 'stroke-width': O.SW })); }
     var ends = ['COMPLETED', 'FAILED', 'CANCELED', 'REJECTED'];
     if (!phone) {
@@ -27,9 +27,9 @@
       kids.push(O.link([[C + (w[0] < C ? -30 : 30), y2 + bh / 2 + 5], [C + (w[0] < C ? -30 : 30), 134], [w[0], 134], [w[0], yw2 - bh / 2 - 8]], 'call', false), K.cell(w[0], yw2, ww, bh, w[2], w[1], { r: 6, strong: w[2] === 'accent' }));
     });
     kids.push(O.link([[C, y2 + bh / 2 + 5], [C, ye - 8]], 'call', false));
-    card(C, ye, 170, 118); kids.push(K.caps(C, ye + 22, 'END STATES'));
-    ends.forEach(function (t, i) { kids.push(K.mid(C, ye + 48 + i * 20, t)); });
-    return { svg: O.svg(s.W, ye + 128, 'The states of an A2A task. SUBMITTED, then WORKING. From WORKING, the task can wait for you: INPUT_REQUIRED or AUTH_REQUIRED. It stops in one of four end states: COMPLETED, FAILED, CANCELED or REJECTED.', kids), legend: null };
+    card(C, ye, 170, 128); kids.push(K.caps(C, ye + 22, 'END STATES'));
+    ends.forEach(function (t, i) { kids.push(K.mid(C, ye + 49 + i * 23, t)); });
+    return { svg: O.svg(s.W, ye + 138, 'The states of an A2A task. SUBMITTED, then WORKING. From WORKING, the task can wait for you: INPUT_REQUIRED or AUTH_REQUIRED. It stops in one of four end states: COMPLETED, FAILED, CANCELED or REJECTED.', kids), legend: null };
   }
 
   window.LESSON_FIGS = { states: states };

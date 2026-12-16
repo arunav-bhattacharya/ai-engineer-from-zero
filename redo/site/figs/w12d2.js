@@ -5,10 +5,10 @@
 
   /* paths · flow (a decision). Claim: only one path reaches the money, and code guards it. Reason: one message moves through a router to one of three paths, and one path goes on. The accent is the executor, where the money rules are. */
   function paths(phone) {
-    var s = K.size(phone), kids = [], step = phone ? 110 : 216, bw = phone ? 100 : 176;
+    var s = K.size(phone), kids = [], step = phone ? 112 : 216, bw = phone ? 104 : 176;
     kids.push(K.cell(s.C, 32, 200, 36, 'peach', 'a message', { r: 7 }), O.link([[s.C, 55], [s.C, 76]], 'call', false));
     kids.push(K.cell(s.C, 107, 200, 46, 'sky', 'router', { s: 'one cheap call', r: 7, strong: true }));
-    [['policy', 'a workflow', 'mint'], ['account', 'a small agent', 'mint'], ['other', 'a handoff', 'stone']].forEach(function (p, i) {
+    [['policy', phone ? 'workflow' : 'a workflow', 'mint'], ['account', phone ? 'small agent' : 'a small agent', 'mint'], ['other', phone ? 'handoff' : 'a handoff', 'stone']].forEach(function (p, i) {
       var x = s.C + (i - 1) * step;
       kids.push(O.link([[s.C + (i - 1) * (phone ? 50 : 70), 135], [x, 178]], 'call', false), K.cell(x, 210, bw, 46, p[2], p[0], { s: p[1], r: 7, strong: true }));
     });

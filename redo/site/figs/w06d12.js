@@ -36,7 +36,7 @@
   function dates(phone) {
     function panel(cap, rows, foot, tone) {
       return { cap: cap, h: 132, draw: function (cx, top, w, kids) {
-        rows.forEach(function (r, i) { kids.push(K.cell(cx, top + 18 + i * 44, 250, 36, r[1], r[0], { r: 7, strong: r[1] === 'accent' })); });
+        rows.forEach(function (r, i) { kids.push(K.cell(cx, top + 18 + i * 44, 258, 36, r[1], r[0], { r: 7, strong: r[1] === 'accent' })); });
         kids.push(O.tag(cx, top + 114, foot, { tone: tone }));
       } };
     }
