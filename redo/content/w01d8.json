@@ -109,7 +109,7 @@
   },
   {
    "h": "More context can make the answer worse",
-   "body": "Here is the obvious fix for a wrong answer: send more. Put in all 40 sections of the fee policy, and the full chat. Now the fact is surely in the window.\n\nThis fix breaks in two ways. First, the window has a size, and on your Mac the default is 4,096 tokens (w01d3). Second, even when everything fits, the answer can get worse. [Chroma tested 18 models](https://www.trychroma.com/research/context-rot) and found that accuracy dropped as the input grew, even on simple tasks. One passage on the same topic, with the wrong facts, can pull the answer off course. Anthropic calls this context rot.\n\n[Drew Breunig](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html) names four ways a context goes wrong:\n\n- Poisoning: a made-up fact enters the context, and later turns build on it.\n- Distraction: a very long context pulls the model toward a repeat of its past actions.\n- Confusion: too many tools or documents. A small Llama model, an open model from Meta, failed with 46 tools and succeeded with 19.\n- Clash: two parts disagree, such as an old and a new fee rule.\n\nEach token also costs money and time, on every call. (The model reads all 40 sections to find one fee. It is patient, and you pay for every page.)\n\nBack to the late fee. The answer needs Section 40 only. The other 39 sections are noise that the model must read past, and an old copy of the fee rule is a clash. So the goal is the relevant context. Pick the parts that bear on this question, and leave the rest out. With 40 sections, you can pick by hand. With 4,000 pages, you need code that picks, and we come back to that at the end.\n\nYour code now decides what the model reads. Next, we fix what the model writes back, so that your code can read it.",
+   "body": "Here is the obvious fix for a wrong answer: send more. Put in all 40 sections of the fee policy, and the full chat. Now the fact is surely in the window.\n\nThis fix breaks in two ways. First, the window has a size: 4,096 tokens by default under 24 GiB of GPU memory (w01d3). Second, even when everything fits, the answer can get worse. [Chroma tested 18 models](https://www.trychroma.com/research/context-rot) and found that accuracy dropped as the input grew, even on simple tasks. One passage on the same topic, with the wrong facts, can pull the answer off course. Anthropic calls this context rot.\n\n[Drew Breunig](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html) names four ways a context goes wrong:\n\n- Poisoning: a made-up fact enters the context, and later turns build on it.\n- Distraction: a very long context pulls the model toward a repeat of its past actions.\n- Confusion: too many tools or documents. A small Llama model, an open model from Meta, failed with 46 tools and succeeded with 19.\n- Clash: two parts disagree, such as an old and a new fee rule.\n\nEach token also costs money and time, on every call. (The model reads all 40 sections to find one fee. It is patient, and you pay for every page.)\n\nBack to the late fee. The answer needs Section 40 only. The other 39 sections are noise that the model must read past, and an old copy of the fee rule is a clash. So the goal is the relevant context. Pick the parts that bear on this question, and leave the rest out. With 40 sections, you can pick by hand. With 4,000 pages, you need code that picks, and we come back to that at the end.\n\nYour code now decides what the model reads. Next, we fix what the model writes back, so that your code can read it.",
    "refs": [
     {
      "title": "Context Rot: How Increasing Input Tokens Impacts LLM Performance",
@@ -167,12 +167,12 @@
   "title": "Fit one call into 4,096 tokens",
   "steps": [
    {
-    "say": "Your bot runs on the 4,096-token default from w01d3. List what one call needs, with rough sizes. The reply shares the same window, so leave room for it too.",
+    "say": "Your bot runs on a small machine with the 4,096-token default from w01d3. List what one call needs, with rough sizes. The reply shares the same window, so leave room for it too.",
     "code": "system prompt          600\npolicy, 40 sections  3,000\nchat history           900\nquestion                10\nroom for the reply     500\ntotal                5,010",
     "lang": "text"
    },
    {
-    "say": "The total is 5,010 tokens, which is more than 4,096. Ollama cuts text with no warning (w01d3), so something must go. You choose what, before Ollama does."
+    "say": "The total is 5,010 tokens, which is more than 4,096. On the `llamacpp` runner, Ollama cuts text with no warning (w01d3), so something must go. You choose what, before Ollama does."
    },
    {
     "say": "Keep the stable parts. The system prompt, the question and the room for the reply stay: 1,110 tokens."
@@ -300,7 +300,7 @@
   },
   {
    "id": "w01d3",
-   "idea": "The model is stateless. Your code sends the whole chat in every call, and the default context of Ollama is only 4,096 tokens."
+   "idea": "The model is stateless. Your code sends the whole chat in every call, and the default context of Ollama is only 4,096 tokens under 24 GiB of GPU memory."
   }
  ],
  "iso": {

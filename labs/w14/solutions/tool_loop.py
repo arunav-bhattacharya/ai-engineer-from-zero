@@ -2,7 +2,7 @@
 #   uv run python w14/solutions/tool_loop.py     an offline demo: a fake model that loops forever
 import json
 
-MODEL = "claude-haiku-5-5"
+MODEL = "qwen3.5:9b"   # the local model in Ollama, as in agent_fix.py
 
 
 def run_agent(client, question, tools, run_tool, max_steps=6, max_repeats=3):

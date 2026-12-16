@@ -155,7 +155,7 @@
   },
   {
    "h": "Swap the chat model, and watch the context limit",
-   "body": "Chat and embeddings are separate settings. The index decides the embedding model, and `LLM_PROVIDER` decides the chat model:\n\n- `LLM_PROVIDER=claude uv run python -m rag.ask \"...\"` answers with Claude. It still searches with the Ollama embeddings of the index.\n- To move embeddings to OpenAI, rebuild with `EMBED_PROVIDER=openai uv run python -m rag.ingest`. Then tune `MIN_SCORE` again, because the scores shift.\n\nWatch the local context limit when the prompt grows. [The default context of Ollama](https://docs.ollama.com/faq) is about 4,000 tokens on machines with less than 24 GB of GPU memory. For now, the prompt is small. Four chunks of at most 800 characters come to about 800 tokens, plus the rules and the question. Twenty chunks alone come to about 4,000 tokens.\n\nRaise `TOP_K` or the chunk size, and Ollama can cut the prompt with no warning. Raise the limit with the context length slider in the Settings of the Ollama app, as you did in w01d3.\n\nSo the bot works with either chat model. The next question is how you know that it works.",
+   "body": "Chat and embeddings are separate settings. The index decides the embedding model, and `LLM_PROVIDER` decides the chat model:\n\n- `LLM_PROVIDER=claude uv run python -m rag.ask \"...\"` answers with Claude. It still searches with the Ollama embeddings of the index.\n- To move embeddings to OpenAI, rebuild with `EMBED_PROVIDER=openai uv run python -m rag.ingest`. Then tune `MIN_SCORE` again, because the scores shift.\n\nWatch the local context limit when the prompt grows. [The default context of Ollama](https://docs.ollama.com/faq) is about 4,000 tokens on machines with less than 24 GB of GPU memory. For now, the prompt is small. Four chunks of at most 800 characters come to about 800 tokens, plus the rules and the question. Twenty chunks alone come to about 4,000 tokens.\n\nRaise `TOP_K` or the chunk size, and the `llamacpp` runner of Ollama can cut the prompt with no warning. Raise the limit with the context length slider in the Settings of the Ollama app, as you did in w01d3.\n\nSo the bot works with either chat model. The next question is how you know that it works.",
    "refs": [
     {
      "title": "FAQ, Ollama docs",
@@ -176,7 +176,7 @@
      "If you have a Claude key, run `LLM_PROVIDER=claude uv run python -m rag.ask \"How much is the late fee?\"`. It is one short call, well under a cent.",
      "Run `ollama ps` while the local model is still loaded, and read the `CONTEXT` column."
     ],
-    "expect": "The sources and the scores are the same both times, because `meta.json` pins the embeddings. Only the words of the answer change. `ollama ps` shows the context size: 4096, unless you raised it in w01d3."
+    "expect": "The sources and the scores are the same both times, because `meta.json` pins the embeddings. Only the words of the answer change. `ollama ps` shows the context size: `32768` on the 32 GB test Mac, and `4096` under 24 GiB of GPU memory."
    }
   },
   {
@@ -281,7 +281,7 @@
  ],
  "check": [
   {
-   "q": "You raise `TOP_K` to 12, and you make the chunks much longer. The answers of the local model start to ignore the question at the end of the prompt. What is the likely cause?",
+   "q": "A small machine runs the local model on the `llamacpp` runner. You raise `TOP_K` to 12, and you make the chunks much longer. The answers of the local model start to ignore the question at the end of the prompt. What is the likely cause?",
    "options": [
     "The embedding model changed when the chunks got longer",
     "The refusal sentence is so long that it drowns out the question",
@@ -408,7 +408,7 @@
     "c": [
      "warn",
      "Watch for",
-     "Ollama cuts long prompts at about 4,000 tokens, with no warning."
+     "On a small machine, the `llamacpp` runner cuts long prompts at about 4,000 tokens, with no warning."
     ]
    },
    {

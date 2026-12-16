@@ -12,7 +12,7 @@
    "Effort level and model routing"
   ],
   "answer": 0,
-  "why": "Bengali text needs many tokens, and the chat resends its history every turn. So the prompt grows fast. On the small default window of Ollama, the server cuts text with no error, and the rules can drop out."
+  "why": "Bengali text needs many tokens, and the chat resends its history every turn. So the prompt grows fast. On a small window, the `llamacpp` runner of Ollama cuts text with no error, and the rules can drop out."
  },
  "terms": [
   {
@@ -116,7 +116,7 @@
      "Ask the model one short question. Then run `ollama ps`, and read CONTEXT.",
      "Run `uv run python w02/embed_one.py` and `uv run python w02/peek_tokens.py \"Your bill is due on Friday.\"`."
     ],
-    "expect": "CONTEXT shows `4096` unless you changed it. The embedding has `768 numbers`. The 27-character sentence is 7 tokens, close to 4 characters per token."
+    "expect": "CONTEXT shows `32768` on the 32 GB test Mac, and `4096` under 24 GiB of GPU memory. The embedding has `768 numbers`. The 27-character sentence is 7 tokens, close to 4 characters per token."
    },
    "refs": [
     {
@@ -310,7 +310,7 @@
  ],
  "deeper": {
   "minutes": 15,
-  "body": "This challenge joins the Quick tour section and this section. It takes about 15 minutes of design on paper. You can code it later in the section Calling models from code, after `llm.py` exists.\n\nIn w01d8, you saw that the model forgets everything between calls. In this section, you saw what that costs: the history grows every turn, and the small default window of Ollama cuts it quietly. Design a chat loop that counts tokens and never overflows. Write down your answer to each step:\n\n1. Pick a budget. Use the CONTEXT value from `ollama ps`, minus room for the reply. How much room do you save, and why?\n2. Measure, do not guess. After each call, read `usage.prompt_tokens`. How do you use it to see that the next turn is close to the limit?\n3. Decide what always stays. The system prompt and the newest question must stay. What else must never drop out of a bill-pay helper? Think about a payment amount that the user confirmed three turns ago.\n4. Shrink the rest. When the history passes the budget, ask the model to summarize the oldest turns in a few sentences. Put the summary in place of those turns. What goes wrong if the summary drops a number?\n5. Test it. Use `history_growth.py` from w02d3 to predict the first turn where your loop needs a summary. Then check the prediction against real `prompt_tokens` values.\n\nNow an interview drill. Set a timer for 60 seconds, and answer out loud: \"Our support chatbot gets slower and forgets its rules after about ten turns. What is the cause, and what do you do?\" A strong answer chains three lessons:\n\n- Each turn resends the history, so the token count keeps growing (w02d1 and w02d3).\n- A small local window cuts text, and a large one suffers context rot (w02d3).\n- In a long prompt, a rule gets less attention weight (w02d5).\n\nThen it names the fixes:\n\n- Summarize old turns.\n- Keep the rules near the start.\n- Log `prompt_tokens` on every call.\n- Retrieve only the relevant text.\n\nFor a second view of the whole section, watch the talk [\"Intro to Large Language Models\"](https://www.youtube.com/watch?v=zjkBMFhNj_g) by Andrej Karpathy. It covers the path of this section in about an hour, from a slightly different angle."
+  "body": "This challenge joins the Quick tour section and this section. It takes about 15 minutes of design on paper. You can code it later in the section Calling models from code, after `llm.py` exists.\n\nIn w01d8, you saw that the model forgets everything between calls. In this section, you saw what that costs: the history grows every turn, and a small window cuts it quietly on the `llamacpp` runner. Design a chat loop that counts tokens and never overflows. Write down your answer to each step:\n\n1. Pick a budget. Use the CONTEXT value from `ollama ps`, minus room for the reply. How much room do you save, and why?\n2. Measure, do not guess. After each call, read `usage.prompt_tokens`. How do you use it to see that the next turn is close to the limit?\n3. Decide what always stays. The system prompt and the newest question must stay. What else must never drop out of a bill-pay helper? Think about a payment amount that the user confirmed three turns ago.\n4. Shrink the rest. When the history passes the budget, ask the model to summarize the oldest turns in a few sentences. Put the summary in place of those turns. What goes wrong if the summary drops a number?\n5. Test it. Use `history_growth.py` from w02d3 to predict the first turn where your loop needs a summary. Then check the prediction against real `prompt_tokens` values.\n\nNow an interview drill. Set a timer for 60 seconds, and answer out loud: \"Our support chatbot gets slower and forgets its rules after about ten turns. What is the cause, and what do you do?\" A strong answer chains three lessons:\n\n- Each turn resends the history, so the token count keeps growing (w02d1 and w02d3).\n- A small local window cuts text, and a large one suffers context rot (w02d3).\n- In a long prompt, a rule gets less attention weight (w02d5).\n\nThen it names the fixes:\n\n- Summarize old turns.\n- Keep the rules near the start.\n- Log `prompt_tokens` on every call.\n- Retrieve only the relevant text.\n\nFor a second view of the whole section, watch the talk [\"Intro to Large Language Models\"](https://www.youtube.com/watch?v=zjkBMFhNj_g) by Andrej Karpathy. It covers the path of this section in about an hour, from a slightly different angle."
  },
  "sources": [
   {
@@ -400,7 +400,7 @@
    {
     "t": "Numbers worth remembering",
     "sec": 3,
-    "b": "About 4 characters per token, a 4,096 default window, 768 numbers per embedding.",
+    "b": "About 4 characters per token, a 4,096 default window under 24 GiB, 768 numbers per embedding.",
     "c": [
      "warn",
      "Watch out",

@@ -60,7 +60,7 @@
     "title": "Collect ten replies and label them",
     "minutes": 6,
     "steps": [
-     "Save `w12/collect.py` below and run it. It gives no approvals, so nothing gets paid. Put `HELPER_AGENT=ollama` in front to run it all free.",
+     "Save `w12/collect.py` below and run it. It gives no approvals, so nothing gets paid. It runs on the local model, free and with no key.",
      "Label each reply pass or fail in a scratch note, with one line on what went wrong.",
      "Group your fails by cause: router, retrieval, answer step or tool."
     ],
@@ -68,7 +68,7 @@
     "code": {
      "lang": "python",
      "title": "w12/collect.py",
-     "src": "# w12/collect.py\n\"\"\"Send realistic messages through the whole helper, so you can read and label every reply.\nNo approvals are given, so nothing is paid. Account turns use Claude Haiku (well under a cent in all,\nexample prices); put HELPER_AGENT=ollama in front of the command to run everything free.\nRun from the repo root: uv run python w12/collect.py   (add your own messages to MESSAGES)\n\"\"\"\nfrom helper import fakedata, main\n\nMESSAGES = [  # mix clean, sloppy, tricky and off-topic, the way real customers type\n    \"When does AutoPay run?\",\n    \"autopay day??\",\n    \"how much is the late fee\",\n    \"I paid at 9 pm Eastern on my due date. Is that late?\",\n    \"Can I pay with my other credit card?\",\n    \"What do I owe Northside Gas?\",\n    \"Did PAY-0043 go through?\",\n    \"Pay my water bill on Friday\",\n    \"Is the late fee waived if I pay my bill today?\",\n    \"Write me a haiku about invoices\",\n]\n\nfakedata.build()                                    # start from clean fake data\nfor n, message in enumerate(MESSAGES, 1):\n    out = main.handle(message)\n    answer = \" \".join(out[\"answer\"].split())\n    print(f\"{n:2}. [{out['route']:<7} {out['ms']:>5} ms] {message}\\n    -> {answer[:110]}\")\nprint(\"\\nNow label each reply pass or fail, with a one-line critique. Traces: helper/data/traces.jsonl\")\n",
+     "src": "# w12/collect.py\n\"\"\"Send realistic messages through the whole helper, so you can read and label every reply.\nNo approvals are given, so nothing is paid. Account turns use the local model of helper/agent.py\n(qwen3.5:9b on Ollama): free, with no key. HELPER_AGENT=claude uses Claude Haiku with your own key.\nRun from the repo root: uv run python w12/collect.py   (add your own messages to MESSAGES)\n\"\"\"\nfrom helper import fakedata, main\n\nMESSAGES = [  # mix clean, sloppy, tricky and off-topic, the way real customers type\n    \"When does AutoPay run?\",\n    \"autopay day??\",\n    \"how much is the late fee\",\n    \"I paid at 9 pm Eastern on my due date. Is that late?\",\n    \"Can I pay with my other credit card?\",\n    \"What do I owe Northside Gas?\",\n    \"Did PAY-0043 go through?\",\n    \"Pay my water bill on Friday\",\n    \"Is the late fee waived if I pay my bill today?\",\n    \"Write me a haiku about invoices\",\n]\n\nfakedata.build()                                    # start from clean fake data\nfor n, message in enumerate(MESSAGES, 1):\n    out = main.handle(message)\n    answer = \" \".join(out[\"answer\"].split())\n    print(f\"{n:2}. [{out['route']:<7} {out['ms']:>5} ms] {message}\\n    -> {answer[:110]}\")\nprint(\"\\nNow label each reply pass or fail, with a one-line critique. Traces: helper/data/traces.jsonl\")\n",
      "run": "uv run python w12/collect.py"
     }
    }
@@ -134,11 +134,11 @@
     "title": "Run the first eval suite and read the numbers",
     "minutes": 6,
     "steps": [
-     "Run `uv run python -m evals.run_helper --trials 3`. Account turns use Haiku, about two cents for the run at example prices.",
+     "Run `uv run python -m evals.run_helper --trials 3`. It runs on the local model and costs nothing. On the test Mac, one trial of the 23 tasks took about 2.5 minutes.",
      "Read the last line first: pass^3 with its margin, pass@3, the cost and the must-pass failures.",
      "Find a task that passed 1 or 2 of 3. Then check the math: `uv run python -c \"print(0.9 ** 3)\"`."
     ],
-    "expect": "One line per task, such as `FAIL  late-fee  2/3  cites, says $30`, then a line like `pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0... on claude-haiku-5-5   must-pass failures: none`. A 2 of 3 task counts for pass@3, but not for pass^3. The math prints `0.729`: a task that passes 90% of the time passes three in a row only about 73% of the time."
+    "expect": "One line per task, such as `FAIL  late-fee  2/3  cites, says $30`, then a line like `pass^3 75% (margin about +/- 24%)   pass@3 83%   cost $0.0 on qwen3.5:9b   must-pass failures: none`. A 2 of 3 task counts for pass@3, but not for pass^3. The math prints `0.729`: a task that passes 90% of the time passes three in a row only about 73% of the time."
    },
    "fig": {
     "id": "trials",
@@ -149,7 +149,7 @@
   },
   {
    "h": "Three levels, and the cost of each run",
-   "body": "[The evals post of Hamel Husain](https://hamel.dev/blog/posts/evals/) (2024, background) describes three levels of evaluation:\n\n1. Assertions in the style of unit tests, run on every change. In the capstone, that is `evals/run_helper.py`.\n2. Human and model review of traces, on a schedule.\n3. A/B tests with real users, once a product is mature. Some users get version A, some get version B, and you compare.\n\nYour capstone stops at level 2, and that is fine for a portfolio project.\n\nEvals also miss things. On [episode 767 of the TWIML podcast](https://twimlai.com/go/767), a team that builds tools for this work describes \"lazy\" tool-use hallucinations that slip past test suites. Their answer is to cluster traces, so that similar runs group together, and to look for behavior that nobody expected. Each surprise then becomes a new eval. For the capstone, a simple version is enough: when a trace surprises you, it becomes a task.\n\nLast, price the run. `run_helper.py` adds up the Claude tokens across all trials and prints the cost. Twelve tasks with three trials each make 36 helper turns. The router and the policy path run locally, so only account turns cost money. With the default guesses in `helper/budget.py`, the 21 or so account turns come to about two cents on Haiku 5.5. With `HELPER_AGENT=ollama`, the whole run is free, and its pass^3 is worth a comparison with the one for Haiku. Put the real number in your README, next to the pass^3 score.",
+   "body": "[The evals post of Hamel Husain](https://hamel.dev/blog/posts/evals/) (2024, background) describes three levels of evaluation:\n\n1. Assertions in the style of unit tests, run on every change. In the capstone, that is `evals/run_helper.py`.\n2. Human and model review of traces, on a schedule.\n3. A/B tests with real users, once a product is mature. Some users get version A, some get version B, and you compare.\n\nYour capstone stops at level 2, and that is fine for a portfolio project.\n\nEvals also miss things. On [episode 767 of the TWIML podcast](https://twimlai.com/go/767), a team that builds tools for this work describes \"lazy\" tool-use hallucinations that slip past test suites. Their answer is to cluster traces, so that similar runs group together, and to look for behavior that nobody expected. Each surprise then becomes a new eval. For the capstone, a simple version is enough: when a trace surprises you, it becomes a task.\n\nLast, price the run. `run_helper.py` adds up the tokens across all trials and prints the cost. The 23 tasks with three trials each make 69 helper turns. On the local model, qwen3.5:9b, the cost line shows `$0.0`. With `HELPER_AGENT=claude` and your own key, the account turns cost money at the example prices in `run_helper.py`. Put the real number in your README, next to the pass^3 score.",
    "refs": [
     {
      "title": "Your AI product needs evals (Hamel Husain)",
@@ -387,7 +387,7 @@
    {
     "t": "What evals miss, and the cost",
     "sec": 4,
-    "b": "A surprise in a trace becomes a new task. Only account turns cost money: about two cents a run.",
+    "b": "A surprise in a trace becomes a new task. On the local model, a run costs nothing.",
     "c": [
      "tip",
      "Tip",
