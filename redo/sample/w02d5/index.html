@@ -4993,11 +4993,11 @@ window.OriginKinds = (function () {
     var keys = ['card', 'was', 'declined', 'it'];
     function side(cap, q, hard, out, sub) {
       return { cap: cap, h: 214, draw: function (cx, top, w, kids) {
-        var cw = 70, g = 6, yk = top + 104, xs = keys.map(function (k, i) { return cx + (i - 1.5) * (cw + g); });
+        var cws = [70, 66, 82, 60], g = 6, yk = top + 104, x = cx - (282 + 3 * g) / 2, xs = cws.map(function (c) { x += c + g; return x - g - c / 2; });
         kids.push(K.cell(cx, top + 20, 190, 34, 'sky', q, { r: 5 }));
         xs.forEach(function (x, i) {
           var on = !hard || i === 0;
-          kids.push(O.link([[cx + (x - cx) * 0.25, top + 42], [x, yk - 21]], on ? 'call' : 'ref', !on || !hard), K.cell(x, yk, cw, 28, on ? 'lilac' : 'gone', keys[i], { r: 5 }));
+          kids.push(O.link([[cx + (x - cx) * 0.25, top + 42], [x, yk - 21]], on ? 'call' : 'ref', !on || !hard), K.cell(x, yk, cws[i], 28, on ? 'lilac' : 'gone', keys[i], { r: 5 }));
           kids.push(O.link([[x, yk + 19], [cx + (x - cx) * 0.25, top + 158]], on ? 'call' : 'ref', !on || !hard));
         });
         kids.push(K.cell(cx, top + 182, 190, 40, hard ? 'mint' : 'accent', out, { s: sub, r: 7 }));

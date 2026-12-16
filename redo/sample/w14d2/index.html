@@ -5197,8 +5197,8 @@ window.OriginKinds = (function () {
   /* lanes · flow. Claim: two paths meet at the index, and the filter is inside the search. Reason: a message and a doc each move forward through stages. Wide: a path is a row. Phone: a path is a column. The accent is the search with the filter. */
   function lanes(phone) {
     var s = K.size(phone), kids = [], H = phone ? 342 : 224, bw = phone ? 138 : 170, h = 50;
-    var A = [['sign-in', 'who is the user?', 'peach'], ['search', 'tenant filter inside', 'accent'], ['the model', 'cites its sources', 'mint']];
-    var B = [['docs in S3', 'the originals', 'lilac'], ['the index', 'all the chunks', 'lilac'], ['evals', 'read each answer', 'sky']];
+    var A = [['sign-in', 'who is the user?', 'peach'], ['search', phone ? 'filters by tenant' : 'tenant filter inside', 'accent'], ['the model', 'cites its sources', 'mint']];
+    var B = [['docs in S3', 'the originals', 'lilac'], ['the index', 'all the chunks', 'lilac'], ['evals', phone ? 'read answers' : 'read each answer', 'sky']];
     function at(row, i) { return phone ? [s.C + (row ? 1 : -1) * 88, 72 + i * 104] : [s.C + (i - 1) * 232, row ? 162 : 62]; }
     [A, B].forEach(function (list, row) { list.forEach(function (b, i) { var p = at(row, i); kids.push(K.cell(p[0], p[1], bw, h, b[2], b[0], { s: b[1], r: 7, strong: true })); }); });
     function go(p, q, word) {

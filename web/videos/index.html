@@ -5527,7 +5527,7 @@ window.OriginKinds = (function () {
       var a = objs[i], b = objs[i + 1], seg = [[a.x + half[i] + 8, y], [b.x - half[i + 1] - 9, y]], m = O.mid(seg, 0.5), on = i + 1 === now;
       // on a phone the link is short, so the step mark goes over the link and the arrow stays clear
       kids.push(O.link(seg, 'call', !on), O.step(m[0], phone ? y - 21 : m[1], i + 1, !on));
-      if (!phone) kids.push(O.note(m[0], y - 20, words[i], { anchor: 'middle', strong: on }));
+      if (!phone) kids.push(O.note(m[0], y - 34, words[i], { anchor: 'middle', strong: on }));
     }
     (extra || []).forEach(function (k) { kids.push(k); });
     return { svg: O.svg(W, H, title, kids), legend: phone ? words.map(function (t, i) { return { n: i + 1, text: t, on: i + 1 === now }; }) : null };
@@ -5571,7 +5571,7 @@ window.OriginKinds = (function () {
     var objs = [
       { x: C - d2, tag: 'you', draw: function (x, yy) { return O.character(x, yy + 30, 'student', phone ? 0.95 : 1.1, { flat: true }); } },
       { x: C - d1, tag: phone ? 'shell' : 'shell session', draw: function (x, yy) { return O.fBox(x, yy, bw, bh, 'butter', O.glyphs.queue); } },
-      { x: C + d1, tag: 'your code', draw: function (x, yy) { return O.fBox(x, yy, bw, bh, 'sky', O.glyphs.code); } },
+      { x: C + d1, tag: phone ? 'code' : 'your code', draw: function (x, yy) { return O.fBox(x, yy, bw, bh, 'sky', O.glyphs.code); } },
       { x: C + d2, tag: 'paid API', draw: function (x, yy) { return O.fChip(x, yy); } }
     ];
     var half = [phone ? 18 : 21, bw / 2, bw / 2, 25];

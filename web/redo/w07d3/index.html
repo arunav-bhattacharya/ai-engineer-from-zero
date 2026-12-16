@@ -5070,8 +5070,9 @@ window.OriginKinds = (function () {
       kids.push(O.el('path', { d: 'M' + X(0.8) + ' ' + (y + 10) + 'v20', stroke: a ? 'var(--on-accent)' : DARK, 'stroke-width': O.SW }));
       kids.push(O.el('path', { d: 'M' + X(0.9) + ' ' + (y + 10) + 'v26', stroke: i ? 'var(--d-ink)' : DARK, 'stroke-width': O.SW, 'stroke-dasharray': '3 3' }));
     });
-    kids.push(O.note(x0, 224, '50%'), K.mid(X(0.8), 224, '80%'), K.mid(X(0.9), 224, '90%'), O.note(x0 + BW, 224, '100%', { anchor: 'end' }));
-    return { svg: O.svg(s.W, 238, 'Three ranges around a score of 80%, on a scale from 50% to 100%. With 20 cases, the range is 18 points each way, so it also holds 90%. With 100 cases, it is 8 points each way. With 400 cases, it is 4 points each way: four times the cases halve the margin.', kids), legend: null };
+    var ye = phone ? 248 : 224;
+    kids.push(O.note(x0, ye, '50%'), K.mid(X(0.8), 224, '80%'), K.mid(X(0.9), 224, '90%'), O.note(x0 + BW, ye, '100%', { anchor: 'end' }));
+    return { svg: O.svg(s.W, ye + 14, 'Three ranges around a score of 80%, on a scale from 50% to 100%. With 20 cases, the range is 18 points each way, so it also holds 90%. With 100 cases, it is 8 points each way. With 400 cases, it is 4 points each way: four times the cases halve the margin.', kids), legend: null };
   }
   var DARK = '#17233F';
 
