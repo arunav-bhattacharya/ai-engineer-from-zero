@@ -1,45 +1,50 @@
 /* w10d6 · Serving behind an API (FastAPI, Quarkus): the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
-   The customer, 8 cells along U the input check (a gate), 8 along V the FastAPI app. The model sits 14 cells along V from
-   the app, with the Temporal worker halfway when it owns the retries. The log is 8 cells along -U from the app, and
-   another service calls the JSON endpoint from 8 cells along U. Each step is a run of beats (content/w10d6.tour.json). */
+   Mia, 8 cells along U the input check (a gate), 8 along V the FastAPI app. The model sits 14 cells along V from the app,
+   with the Temporal activity halfway when it owns the retries. The log is 8 cells along -U from the app, and the billing
+   service calls the JSON endpoint from 8 cells along U.
+   The story, in seven lines:
+   1. The place: the Acme BillPay help chat, now served over HTTP by your FastAPI app.
+   2. The people: Mia, a customer, and you, who read the log.
+   3. The stake: an answer can stop in the middle while the status says 200, and nobody sees it.
+   4. The search: one answer on the wire: start, 23 token events, done, the request id, a client that leaves.
+   5. The first fix: retry in each layer; one tap of Mia becomes 15 model calls.
+   6. The turn: an error event with the request id inside the stream, a done event at the end, one retry owner.
+   7. The return: Mia sees the part that arrived and a retry button; in your code, find where each stream ends.
+   Each step is a run of beats (content/w10d6.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // the drawing 3 cells right of where it was: as far right as the model can go and stay clear of the right notes
   var O = { user: G.person(-224, 14), gate: G.gate(-112, 70), app: G.app(0, 14), log: G.ledger(-112, -42), svc: G.server(112, 70, 40),
     model: G.model(196, -84), tmp: G.server(98, -35, 40) };
   var USER_SAY = { x: -196, y: -92 };
-  // notes in two columns 300 px either side of the stage centre (x 50), from y -142: left, right, right, left, right. A
-  // bubble shows on beat 0 or 2 only, when the left column holds one note, so the bubble stays clear of the second.
-  // Steps 5 and 7 put their widest note on the left, clear of the model.
-  var MAP = [[0, 0], [1, 0], [1, 1], [0, 1], [1, 2]], MAPS = { 4: [[1, 0], [0, 0], [1, 1], [0, 1], [1, 2]], 6: [[0, 0], [1, 0], [0, 1], [1, 1]] };
+  // notes in two columns 300 px either side of the stage centre (x 50), from y -142: left, right, right, left. A bubble
+  // shows on beats 0 to 2 only, when the left column holds one note, so the bubble stays clear of the second. The last
+  // step puts its fourth note on the right, so its bubble can stay.
+  var MAP = [[0, 0], [1, 0], [1, 1], [0, 1]], MAPS = { 4: [[0, 0], [1, 0], [1, 1], [1, 2]] };
   var R = function (s, i) { var m = (MAPS[s] || MAP)[i]; return { x: m[0] ? 350 : -250, y: -142 + 34 * m[1] }; };
   var STEPS = [
-    { t: 'Two endpoints: JSON and a stream', short: 'Validate first', sec: 0 },
-    { t: 'Validate before the response starts', short: 'Named events', sec: 0 },
-    { t: 'SSE: named events on one response', short: 'Errors after the 200', sec: 1 },
-    { t: 'Errors after the 200 travel as events', short: 'The done event', sec: 2 },
-    { t: 'End good streams with done', short: 'One retry owner', sec: 2 },
-    { t: 'Pick one retry owner', short: 'Quarkus', sec: 3 },
-    { t: 'The Quarkus version', short: '', sec: 4 }
+    { t: 'Mia sees the first word in 57 ms, and the service waits for JSON', short: 'The wire', sec: 0 },
+    { t: 'The wire carries start, 23 tokens and done', short: 'After the 200', sec: 1 },
+    { t: 'The answer stops after 8 words, and the status still says 200', short: 'Retries', sec: 2 },
+    { t: 'Two retry layers turn one tap into 15 model calls', short: 'Quarkus', sec: 3 },
+    { t: 'On Quarkus only the Multi speaks, so it sends the error item', short: '', sec: 4 }
   ];
-  var NB = [4, 4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
-  var ASK = 'When does AutoPay run?', CARD = 'Is card 4111 1111 1111 1111 on AutoPay?';
+  var NB = [4, 4, 4, 4, 4];  // beats per step, as in the tour script
+  var ASK = 'When does AutoPay run?', PART = 'AutoPay runs automatically at the end of';
 
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     var hi = {}, hot = [], cut = {}, st = 'open';
-    var tmp = s === 5, quarkus = s === 6;
+    var tmp = s === 3, quarkus = s === 4;
     var on = function () { for (var i = 0; i < arguments.length; i++) hi[arguments[i]] = true; };
     var heat = function () { for (var i = 0; i < arguments.length; i++) hot.push(arguments[i]); };
     // what each beat lights up
-    if (s === 0) [function () { on('user', 'app'); heat('ug', 'ga'); }, function () { on('user'); heat('ga', 'ug', 'am'); }, function () { on('svc', 'app'); heat('sa'); }, function () { on('svc'); }][b]();
-    if (s === 1) [function () { on('gate'); heat('ug'); st = 'closed'; }, function () { on('gate'); st = 'closed'; }, function () { on('gate'); heat('ug'); st = 'closed'; }, function () { on('app'); heat('ug', 'ga'); }][b]();
-    if (s === 2) [function () { on('app'); heat('ga', 'ug'); }, function () { on('app'); heat('ga', 'ug'); }, function () { on('user'); cut.ug = 1; }, function () { on('model'); cut.ug = 1; cut.am = 1; }][b]();
-    if (s === 3) [function () { on('app'); heat('ga', 'ug', 'am'); }, function () { on('model'); heat('am'); }, function () { on('user'); heat('ga', 'ug'); }, function () { on('log'); heat('al'); }][b]();
-    if (s === 4) [function () { on('user'); heat('ga', 'ug'); }, function () { on('user'); cut.ga = 1; }, function () { on('user'); }, function () { on('app'); heat('am'); }][b]();
-    if (s === 5) [function () { on('tmp'); heat('at', 'tm'); }, function () { on('tmp', 'model'); heat('tm'); }, function () { on('tmp'); heat('at', 'tm'); }, function () { on('tmp'); heat('at'); }][b]();
-    if (s === 6) [function () { on('app'); heat('ga', 'ug'); }, function () { on('app'); }, function () { on('app'); heat('am'); }, function () { on('app', 'user'); heat('ga', 'ug'); }][b]();
+    if (s === 0) [function () { on('user', 'app'); heat('ug', 'ga'); }, function () { on('user'); heat('ga', 'ug', 'am'); }, function () { on('svc', 'app'); heat('sa'); }, function () { on('gate'); heat('ug'); st = 'closed'; }][b]();
+    if (s === 1) [function () { on('app'); heat('ga', 'ug'); }, function () { on('app'); heat('ga', 'ug', 'am'); }, function () { on('app'); heat('ga', 'ug'); }, function () { on('model'); cut.ug = 1; }][b]();
+    if (s === 2) [function () { on('model'); heat('am'); }, function () { on('user'); heat('ga', 'ug'); cut.am = 1; }, function () { on('app'); heat('ga', 'ug'); cut.am = 1; }, function () { on('log'); heat('al'); cut.am = 1; }][b]();
+    if (s === 3) [function () { on('tmp'); heat('at', 'tm'); }, function () { on('model'); heat('tm'); }, function () { on('tmp'); heat('at', 'tm'); }, function () { on('tmp'); heat('at'); }][b]();
+    if (s === 4) [function () { on('app'); heat('ga', 'ug', 'am'); }, function () { on('model'); cut.am = 1; }, function () { on('app'); heat('ga', 'ug'); cut.am = 1; }, function () { on('user'); heat('ga', 'ug'); }][b]();
 
     var v = function (id) { return cut[id] ? 'cut' : hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
     var L = { ug: D.Connect(O.user, O.gate, { id: 'ug', heads: 'both', variant: v('ug') }), ga: D.Connect(O.gate, O.app, { id: 'ga', heads: 'both', variant: v('ga') }),
@@ -57,105 +62,87 @@
       D.Person({ x: O.user.x, y: O.user.y, role: 'customer', face: 'right', highlight: hi.user, dim: s === 2 && at(2) });
     var tone = function (k) { return hi[k] ? 'mint' : 'plain'; };
     var name = function (k, text, dx) { return P({ x: O[k].x + (dx || 0), y: G.under(O[k]), text: text, tone: tone(k) }); };
-    var over = name('user', 'Customer') + name('gate', 'input check') +
-      name('app', quarkus ? 'Quarkus REST' : 'FastAPI app') + name('log', 'log') + name('svc', 'another service') +
+    var over = name('user', 'Mia') + name('gate', 'input check') +
+      name('app', quarkus ? 'Quarkus REST' : 'FastAPI app') + name('log', 'log') + name('svc', 'billing service') +
       P({ x: O.model.x, y: O.model.y - 48, text: 'the model', tone: tone('model') });
     if (tmp) over += name('tmp', 'Temporal activity');
 
     var pk = '', anims = [];
-    var say = function (text, tone, k) { return S({ x: USER_SAY.x, y: USER_SAY.y, text: text, tone: tone, tail: 'bl', max: 150, enter: now(k) }); };
+    var say = function (text, tone, k, max) { return S({ x: USER_SAY.x, y: USER_SAY.y, text: text, tone: tone, tail: 'bl', max: max || 150, enter: now(k) }); };
     var note = function (i, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: R(s, i).x, y: R(s, i).y, text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 900 }, o || {})]); };
     var ask = function (kind, d) { go('ug', 'q' + (d || 0), kind || 'req', { delay: d || 0 }); go('ga', 'r' + (d || 0), kind || 'req', { delay: (d || 0) + 900 }); };
     var tokens = function (n, d0, kind) { for (var k = 0; k < n; k++) { go('ga', 'g' + k, kind || 'back', { back: true, delay: d0 + k * 500, duration: 600 }); go('ug', 'u' + k, kind || 'back', { back: true, delay: d0 + 600 + k * 500, duration: 600 }); } };
     if (s === 0) {
       if (now(0)) over += say(ASK, 'ask', 0);
-      over += note(0, 'POST /ask/stream: tokens as SSE', 'mint', 0);
-      if (at(1)) over += note(1, 'the first words after 300 ms', 'mint', 1);
-      if (at(2)) over += note(2, 'POST /ask: one JSON answer', 'sand', 2);
-      if (at(3)) over += note(3, 'JSON: services, tests, guarded replies', 'violet', 3);
+      over += note(0, 'POST /ask/stream: first word in 57 ms', 'mint', 0);
+      if (at(1)) over += note(1, 'tokens go out as events', 'mint', 1);
+      if (at(2)) over += note(2, 'POST /ask: whole JSON after 2.1 s', 'sand', 2);
+      if (at(3)) over += note(3, 'empty question: 422, no model call', 'violet', 3);
       if (now(0)) ask();
       if (now(1)) { go('am', 'm', 'req'); tokens(4, 900); }
       if (now(2)) { go('sa', 's', 'req'); go('sa', 's2', 'back', { back: true, delay: 1600 }); }
+      if (now(3)) { go('ug', 'q', 'req'); go('ug', 'n', 'poison', { back: true, delay: 1000 }); }
     }
     if (s === 1) {
-      if (now(0)) over += say('(an empty question)', 'ask', 0);
-      if (now(2)) over += say(CARD, 'ask', 2);
-      over += note(0, 'Pydantic: empty or too long → 422', 'sand', 0);
-      if (at(1)) over += note(1, 'checks run in a dependency, first', 'mint', 1);
-      if (at(2)) over += note(2, 'check_input: a card number → 400', 'sand', 2);
-      if (at(3)) over += note(3, 'inside the stream, a 400 is too late', 'danger', 3);
-      if (now(0)) { go('ug', 'q', 'req'); go('ug', 'n', 'poison', { back: true, delay: 1000 }); }
-      if (now(2)) { go('ug', 'q', 'poison'); go('ug', 'n', 'poison', { back: true, delay: 1000 }); }
-      if (now(3)) ask();
+      over += note(0, 'one response: text/event-stream', 'mint', 0);
+      if (at(1)) over += note(1, 'start · 23 token events · done', 'mint', 1);
+      if (at(2)) over += note(2, 'no-cache · a ping after 15 quiet s', 'sand', 2);
+      if (at(3)) over += note(3, 'Mia leaves: Ollama stops at 0.47 s', 'violet', 3);
+      if (now(0)) tokens(2, 0);
+      if (now(1)) { go('am', 'm', 'back', { back: true }); tokens(3, 900); }
+      if (now(2)) tokens(1, 0, 'mine');
     }
     if (s === 2) {
-      over += note(0, 'event: token, data: "AutoPay"', 'mint', 0);
-      if (at(1)) over += note(1, 'a ping every 15 s keeps proxies open', 'sand', 1);
-      if (at(2)) over += note(2, 'the client leaves: close the model stream', 'violet', 2);
-      if (at(3)) over += note(3, 'generation stops, and so does the bill', 'mint', 3);
-      if (now(0)) tokens(3, 0);
-      if (now(1)) tokens(1, 0, 'mine');
-    }
-    if (s === 3) {
-      if (now(2)) over += say('The answer stopped early. Please retry.', 'bad', 2);
-      over += note(0, 'the 200 went out with the first byte', 'sand', 0);
-      if (at(1)) over += note(1, 'mid-stream: overloaded_error', 'danger', 1);
-      if (at(2)) over += note(2, 'event: error, with the request id', 'mint', 2);
-      if (at(3)) over += note(3, 'log it next to the provider request-id', 'violet', 3);
-      if (now(0)) { go('am', 'm', 'back', { back: true }); tokens(2, 900); }
-      if (now(1)) go('am', 'e', 'poison', { back: true });
+      if (now(1)) over += say(PART, 'bad', 1, 200);
+      over += note(0, 'the proxy cuts after 8 chunks', 'danger', 0);
+      if (at(1)) over += note(1, 'access log: 200', 'danger', 1);
+      if (at(2)) over += note(2, 'event: error, the same request id', 'mint', 2);
+      if (at(3)) over += note(3, 'log: request failed mid-stream', 'violet', 3);
+      if (now(0)) { go('am', 'm', 'back', { back: true }); go('am', 'e', 'poison', { back: true, delay: 1200 }); }
+      if (now(1)) tokens(3, 0);
       if (now(2)) tokens(1, 0, 'poison');
       if (now(3)) go('al', 'l', 'mine');
     }
-    if (s === 4) {
-      if (now(2)) over += say('AutoPay runs … [Retry]', 'bot', 2);
-      over += note(0, 'event: done ends a good stream', 'mint', 0);
-      if (at(1)) over += note(1, 'neither done nor error: the link dropped', 'danger', 1);
-      if (at(2)) over += note(2, 'keep the partial text, offer a retry', 'sand', 2);
-      if (at(3)) { over += note(3, 'plain text: ask the model to continue', 'mint', 3); over += note(4, 'a tool call in flight: retry it all', 'sand', 3); }
-      if (now(0)) { tokens(2, 0); tokens(1, 1200, 'mine'); }
-      if (now(3)) { go('am', 'c', 'req'); go('am', 'c2', 'back', { back: true, delay: 1000 }); }
-    }
-    if (s === 5) {
-      over += note(0, 'Temporal: the model call is an activity', 'mint', 0);
-      if (at(1)) over += note(1, 'the SDK: 1 call + 2 retries per attempt', 'sand', 1);
-      if (at(2)) over += note(2, '5 attempts × 3 calls = 15 model calls', 'danger', 2);
-      if (at(3)) over += note(3, 'max_retries = 0 inside activities', 'mint', 3);
+    if (s === 3) {
+      over += note(0, 'the model call runs in an activity', 'mint', 0);
+      if (at(1)) over += note(1, 'the SDK: 1 call + 2 retries', 'sand', 1);
+      if (at(2)) over += note(2, '5 attempts × 3 tries = 15 calls', 'danger', 2);
+      if (at(3)) over += note(3, 'max_retries = 0: Temporal owns it', 'mint', 3);
       if (now(0)) { go('at', 'a', 'req'); go('tm', 't', 'req', { delay: 900 }); }
-      if (now(1)) for (var k = 0; k < 3; k++) go('tm', 'x' + k, k < 2 ? 'poison' : 'req', { delay: k * 700, duration: 600 });
-      if (now(2)) for (var j = 0; j < 4; j++) { go('at', 'y' + j, 'req', { delay: j * 800, duration: 500 }); go('tm', 'z' + j, 'poison', { delay: j * 800 + 500, duration: 300 }); }
+      if (now(1)) for (var k = 0; k < 3; k++) go('tm', 'x' + k, 'poison', { delay: k * 700, duration: 600 });
+      if (now(2)) for (var j = 0; j < 5; j++) { go('at', 'y' + j, 'req', { delay: j * 700, duration: 400 }); go('tm', 'z' + j, 'poison', { delay: j * 700 + 400, duration: 300 }); }
       if (now(3)) { go('at', 'a', 'req'); go('tm', 't', 'req', { delay: 900 }); }
     }
-    if (s === 6) {
-      over += note(0, 'a REST resource returns a Multi', 'mint', 0);
-      if (at(1)) over += note(1, '@Produces(SERVER_SENT_EVENTS)', 'sand', 1);
-      if (at(2)) over += note(2, 'exception mappers do not run on streams', 'danger', 2);
-      if (at(3)) over += note(3, 'recover inside the Multi: an error item', 'mint', 3);
-      if (now(0)) tokens(3, 0);
-      if (now(2)) go('am', 'e', 'poison', { back: true });
-      if (now(3)) tokens(1, 0, 'poison');
+    if (s === 4) {
+      if (now(2)) over += say('token 0 token 1 token 2 · error item', 'bot', 2);
+      over += note(0, 'a REST method returns a Multi', 'mint', 0);
+      if (at(1)) over += note(1, 'no exception mapper on a stream', 'danger', 1);
+      if (at(2)) over += note(2, 'recoverWithItem: one error item', 'mint', 2);
+      if (at(3)) over += note(3, 'each stream ends: done or error', 'violet', 3);
+      if (now(0)) { go('am', 'm', 'back', { back: true }); tokens(3, 900); }
+      if (now(1)) go('am', 'e', 'poison', { back: true });
+      if (now(2)) tokens(1, 0, 'poison');
+      if (now(3)) tokens(2, 0);
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
-      label: 'The bill-pay bot behind a web endpoint on an isometric floor. The customer reaches the FastAPI app through an input check, another service calls its JSON endpoint, the app streams the model reply back as events and writes each request to a log, and a Temporal activity can own the retries.' };
+      label: 'The bill-pay bot behind a web endpoint on an isometric floor. Mia reaches the FastAPI app through an input check, a billing service calls its JSON endpoint, the app streams the model reply back as events and writes each request to a log, and a Temporal activity can own the retries.' };
   }
   // Readouts: questions a newcomer would ask, answered in plain words.
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var C = [
-      [['Tokens as they come', 'good'], ['200, with the first byte', 'good'], ['Nothing yet', 'warn']],
-      [['A 422 or a 400', 'good'], ['422, before any event', 'good'], ['Nothing yet', 'warn']],
-      [['Named events', 'good'], ['200, then pings', 'good'], ['Nothing yet', 'warn']],
-      [['An error event', 'warn'], ['Still 200', 'warn'], ['Nothing yet', 'warn']],
-      [['done, or a clear error', 'good'], ['200', 'good'], ['The client, once', 'good']],
-      [['done, or a clear error', 'good'], ['200', 'good'], [b < 3 ? 'Two layers at once' : 'Temporal, alone', b < 3 ? 'warn' : 'good']],
-      [['Items from a Multi', 'good'], ['200, then items', 'good'], ['Temporal, alone', 'good']]
+      [[b < 2 ? 'Tokens as events' : b < 3 ? 'One JSON answer' : 'A 422', 'good'], [b < 3 ? '200, with the headers' : '422, before any event', 'good'], ['Nothing yet', 'warn']],
+      [['Named events', 'good'], ['200, then events', 'good'], [b < 3 ? 'Nothing yet' : 'No one: the model stops', 'good']],
+      [[b < 1 ? 'Tokens' : b < 2 ? 'Eight words' : 'An error event', b < 2 ? 'good' : 'warn'], ['Still 200', 'warn'], [b < 3 ? 'Nothing yet' : 'Mia taps retry', 'warn']],
+      [['An error event', 'warn'], ['200', 'good'], [b < 3 ? 'Two layers at once' : 'Temporal, alone', b < 3 ? 'warn' : 'good']],
+      [[b < 2 ? 'Items from a Multi' : 'One error item', 'good'], ['200, then items', 'good'], ['Temporal, alone', 'good']]
     ][s];
     return [['What reaches the client?', C[0][0], C[0][1]], ['Which status went out?', C[1][0], C[1][1]], ['Who retries?', C[2][0], C[2][1]]];
   }
   window.LESSON_STAGE = {
     id: 'w10d6', title: 'Serving behind an API (FastAPI, Quarkus)', level: 'Intermediate',
-    legend: [['question', '#f3b47f'], ['token event', '#9fd28f'], ['error event', '#e5534b'], ['log record', '#b79ce6']],
+    legend: [['question', '#f3b47f'], ['token event', '#9fd28f'], ['error or refusal', '#e5534b'], ['log record or ping', '#b79ce6']],
     viewBox: [-390, -181, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };
