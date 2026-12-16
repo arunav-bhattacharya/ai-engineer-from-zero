@@ -5144,14 +5144,14 @@ window.OriginKinds = (function () {
 
   /* path · flow. Claim: a block takes (3, 8) and returns (3, 8), so blocks can stack. Reason: one thing goes through stages and changes its shape. The accent is the block. */
   function path(phone) {
-    var s = K.size(phone), C = s.C, kids = [], bw = phone ? 190 : 96, bh = 52, g = phone ? 38 : 56;
+    var s = K.size(phone), C = s.C, kids = [], bw = phone ? 190 : 120, bh = 52, g = phone ? 38 : 40;   // wide: the shapes sit above the links, so the boxes have room for labels at 115%
     var shapes = ['(3,)', '(3, 8)', '(3, 8)', '(3, 10)', '(10,)'];
     var boxes = [['embedding', 'lookup', 'lilac'], ['block', 'same shape', 'accent'], ['output head', '10 scores', 'stone'], ['softmax', 'last row', 'stone']];
     var x0 = C - (4 * bw + 5 * g) / 2, y = 78;
     shapes.forEach(function (t, i) {
       var on = i === 1 || i === 2;
       if (phone) { var a = 12 + i * (bh + g); kids.push(O.link([[C, a + 4], [C, a + g - 7]], 'call', false), O.note(C + 14, a + g / 2 + 4, t, { strong: on })); }
-      else { var x = x0 + i * (bw + g); kids.push(O.link([[x + 5, y], [x + g - 7, y]], 'call', false), K.mid(x + g / 2, y - 12, t, { strong: on })); }
+      else { var x = x0 + i * (bw + g); kids.push(O.link([[x + 5, y], [x + g - 7, y]], 'call', false), K.mid(x + g / 2, y - bh / 2 - 12, t, { strong: on })); }
     });
     boxes.forEach(function (b, i) {
       var cx = phone ? C : x0 + g + i * (bw + g) + bw / 2, cy = phone ? 12 + g + i * (bh + g) + bh / 2 : y;
