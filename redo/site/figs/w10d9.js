@@ -1,5 +1,6 @@
 /* w10d9 · CI/CD: eval gates and deploy: the flat figures of the lesson page. The kind comes from the text (figs/kinds.js).
-   The steps come from deploy.yml in part 5. The text has 7 steps; the figure joins the two builds and the live check into 5. */
+   The steps come from deploy.yml in part 5. The text has 7 steps; the figure joins the two builds and the push into one box, and
+   the live check into the last box, so it has 4. Four boxes leave room for the two notes under the candidate and the smoke test. */
 (function () {
   var O = window.Origin, K = window.OriginKinds;
 
@@ -7,8 +8,7 @@
      back (question 5). The accent is the smoke test on the candidate URL. */
   function release(phone) {
     return K.flow(phone, [
-      { t: 'build', s: 'the image', m: 'stone' },
-      { t: 'push', s: '2 registries', m: 'stone' },
+      { t: 'build and push', s: 'to 2 registries', m: 'stone' },
       { t: 'candidate', s: 'no traffic', m: 'sky', under: 'users: old revision' },
       { t: 'smoke test', s: 'its own URL', m: 'accent', under: 'users: old revision' },
       { t: 'all traffic', s: 'smoke again', m: 'mint', under: 'fails: roll back' }
