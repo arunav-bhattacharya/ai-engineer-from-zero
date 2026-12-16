@@ -6,6 +6,7 @@ import hmac
 import json
 import os
 import re
+from datetime import timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -53,7 +54,8 @@ async def start_review(request):
     try:   # Temporal accepts an ID one time. A review that failed can start again.
         await app.state.client.start_workflow("ReviewPullRequest", {**request, "id": review_id(request)},
                                               id=review_id(request), task_queue="review",
-                                              id_reuse_policy=WorkflowIDReusePolicy.ALLOW_DUPLICATE_FAILED_ONLY)
+                                              id_reuse_policy=WorkflowIDReusePolicy.ALLOW_DUPLICATE_FAILED_ONLY,
+                                              rpc_timeout=timedelta(seconds=5))   # the sender waits 10 seconds
         return True
     except WorkflowAlreadyStartedError:
         return False

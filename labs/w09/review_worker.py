@@ -1,5 +1,5 @@
 # w09/review_worker.py: runs the review workflow and its activities.
-# First, in another terminal: temporal server start-dev   (UI at http://localhost:8233)
+# First, in another terminal: temporal server start-dev --db-filename temporal.db   (UI at http://localhost:8233)
 #   uv run --with temporalio python w09/review_worker.py
 import asyncio
 import logging
