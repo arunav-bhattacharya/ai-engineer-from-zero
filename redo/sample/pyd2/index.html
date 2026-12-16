@@ -4923,8 +4923,8 @@ window.OriginKinds = (function () {
   /* A box with one or two centred lines of text. */
   function cell(cx, cy, w, h, m, t, o) {
     o = o || {};
-    var kids = [rect(cx - w / 2, cy - h / 2, w, h, m, o.r), null, null], acc = m === 'accent', two = !!o.s;
-    [[t, o.strong !== false && two || !!o.strong, two ? cy - 5 : cy + 4.5], two ? [o.s, false, cy + 14] : null].forEach(function (l, i) {
+    var kids = [rect(cx - w / 2, cy - h / 2, w, h, m, o.r), null, null], acc = m === 'accent', two = !!o.s, sp = (num('--dfs', 1) - 1) * 9.5;   // the line gap grows with the label size
+    [[t, o.strong !== false && two || !!o.strong, two ? cy - 5 - sp : cy + 4.5], two ? [o.s, false, cy + 14 + sp] : null].forEach(function (l, i) {
       if (!l || !l[0]) return;
       if (noteW(l[0], l[1]) * 1.1 > w - 6) console.warn('Origin: text wider than its box: ' + l[0]);
       var n = mid(cx, l[2], l[0], { strong: l[1], code: !!o.code });
@@ -5089,7 +5089,7 @@ window.OriginKinds = (function () {
   /* slice · anatomy. Claim: start is in, stop is out, and negative indexes count from the end. Reason: one string and its parts
      (question 2). The accent is card[-4:], the four digits that a card mask keeps. */
   function slice(phone) {
-    var s = K.size(phone), C = s.C, D = '4000123412341234', p = phone ? 19 : 38, w = p - 3, x0 = C - 7.5 * p, y = 92, kids = [];
+    var s = K.size(phone), C = s.C, D = '4000123412341234', p = phone ? 20 : 38, w = phone ? 18 : p - 3, x0 = C - 7.5 * p, y = 92, kids = [];
     for (var i = 0; i < 16; i++) {
       var x = x0 + i * p, m = i < 4 ? 'lilac' : i > 11 ? 'accent' : 'stone';
       kids.push(K.cell(x, y, w, phone ? 26 : 32, m, D[i], { r: 3, code: true, strong: i > 11 }));

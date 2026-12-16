@@ -4805,8 +4805,8 @@ window.OriginKinds = (function () {
   /* A box with one or two centred lines of text. */
   function cell(cx, cy, w, h, m, t, o) {
     o = o || {};
-    var kids = [rect(cx - w / 2, cy - h / 2, w, h, m, o.r), null, null], acc = m === 'accent', two = !!o.s;
-    [[t, o.strong !== false && two || !!o.strong, two ? cy - 5 : cy + 4.5], two ? [o.s, false, cy + 14] : null].forEach(function (l, i) {
+    var kids = [rect(cx - w / 2, cy - h / 2, w, h, m, o.r), null, null], acc = m === 'accent', two = !!o.s, sp = (num('--dfs', 1) - 1) * 9.5;   // the line gap grows with the label size
+    [[t, o.strong !== false && two || !!o.strong, two ? cy - 5 - sp : cy + 4.5], two ? [o.s, false, cy + 14 + sp] : null].forEach(function (l, i) {
       if (!l || !l[0]) return;
       if (noteW(l[0], l[1]) * 1.1 > w - 6) console.warn('Origin: text wider than its box: ' + l[0]);
       var n = mid(cx, l[2], l[0], { strong: l[1], code: !!o.code });
@@ -4980,8 +4980,8 @@ window.OriginKinds = (function () {
       kids.push(O.el('path', { d: 'M' + l[0].map(function (p) { return p.join(' '); }).join('L'), fill: 'none', stroke: 'var(--d-ink)', 'stroke-width': O.SW }));
       l[0].forEach(function (p, i) { if (i || l[1] === 'mint') kids.push(O.el('circle', { cx: p[0], cy: p[1], r: 5, fill: l[1] === 'accent' ? 'var(--accent)' : O.mat('mint', 1), stroke: O.INK, 'stroke-width': O.SW })); });
     });
-    kids.push(K.mid(X(3), Y(0.984) - 12, '98%'), O.note(X(10) + 5, Y(1) - 12, 'one or more right: pass@k', { anchor: 'end' }));
-    kids.push(O.note(X(3) + 11, Y(0.422) - 3, '42%', { strong: true }), O.note(X(10) + 5, Y(0.35), 'all right: pass^k', { anchor: 'end', strong: true }), O.note(X(10) + 5, Y(0.056) - 12, '6%', { anchor: 'end', strong: true }));
+    kids.push(K.mid(X(3), Y(0.984) - 12, '98%'), O.note(X(10) + 5, Y(1) - 12, phone ? 'pass@k' : 'one or more right: pass@k', { anchor: 'end' }));
+    kids.push(O.note(X(3) + 11, Y(0.422) - 3, '42%', { strong: true }), O.note(X(10) + 5, Y(0.35), phone ? 'pass^k' : 'all right: pass^k', { anchor: 'end', strong: true }), O.note(X(10) + 5, Y(0.056) - 12, '6%', { anchor: 'end', strong: true }));
     [1, 3, 10].forEach(function (n) { kids.push(K.mid(X(n), Y(0) + 20, String(n))); });
     kids.push(K.mid(X(6), Y(0) + 20, 'trials (k)'), O.note(x0 - 11, Y(0.75) + 4.5, '75%', { anchor: 'end' }), O.el('rect', { x: x0 + BW + 36, y: Y(0), width: 2, height: 2, fill: 'none' }));
     return { svg: O.svg(s.W, Y(0) + 34, 'Two lines for 1 to 10 trials of an answer that is right 75% of the time. The chance that one or more trials are right goes from 75% to 98% at 3 trials, and then near 100%. The chance that all trials are right falls from 75% to 42% at 3 trials, and to 6% at 10 trials.', kids), legend: null };

@@ -4850,8 +4850,8 @@ window.OriginKinds = (function () {
   /* A box with one or two centred lines of text. */
   function cell(cx, cy, w, h, m, t, o) {
     o = o || {};
-    var kids = [rect(cx - w / 2, cy - h / 2, w, h, m, o.r), null, null], acc = m === 'accent', two = !!o.s;
-    [[t, o.strong !== false && two || !!o.strong, two ? cy - 5 : cy + 4.5], two ? [o.s, false, cy + 14] : null].forEach(function (l, i) {
+    var kids = [rect(cx - w / 2, cy - h / 2, w, h, m, o.r), null, null], acc = m === 'accent', two = !!o.s, sp = (num('--dfs', 1) - 1) * 9.5;   // the line gap grows with the label size
+    [[t, o.strong !== false && two || !!o.strong, two ? cy - 5 - sp : cy + 4.5], two ? [o.s, false, cy + 14 + sp] : null].forEach(function (l, i) {
       if (!l || !l[0]) return;
       if (noteW(l[0], l[1]) * 1.1 > w - 6) console.warn('Origin: text wider than its box: ' + l[0]);
       var n = mid(cx, l[2], l[0], { strong: l[1], code: !!o.code });

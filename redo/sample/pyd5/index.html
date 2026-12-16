@@ -4952,8 +4952,8 @@ window.OriginKinds = (function () {
   /* A box with one or two centred lines of text. */
   function cell(cx, cy, w, h, m, t, o) {
     o = o || {};
-    var kids = [rect(cx - w / 2, cy - h / 2, w, h, m, o.r), null, null], acc = m === 'accent', two = !!o.s;
-    [[t, o.strong !== false && two || !!o.strong, two ? cy - 5 : cy + 4.5], two ? [o.s, false, cy + 14] : null].forEach(function (l, i) {
+    var kids = [rect(cx - w / 2, cy - h / 2, w, h, m, o.r), null, null], acc = m === 'accent', two = !!o.s, sp = (num('--dfs', 1) - 1) * 9.5;   // the line gap grows with the label size
+    [[t, o.strong !== false && two || !!o.strong, two ? cy - 5 - sp : cy + 4.5], two ? [o.s, false, cy + 14 + sp] : null].forEach(function (l, i) {
       if (!l || !l[0]) return;
       if (noteW(l[0], l[1]) * 1.1 > w - 6) console.warn('Origin: text wider than its box: ' + l[0]);
       var n = mid(cx, l[2], l[0], { strong: l[1], code: !!o.code });
@@ -5118,7 +5118,7 @@ window.OriginKinds = (function () {
   /* waits · chart. Claim: three waits one by one take 3 s, and together they take 1 s. Reason: amounts on one time line (question 1).
      The accent is the three calls of gather, which wait at the same time. */
   function waits(phone) {
-    var s = K.size(phone), BW = phone ? 210 : 390, x0 = s.C - BW / 2 + (phone ? 25 : 25), sc = BW / 3, bh = 18, kids = [], y = 40;
+    var s = K.size(phone), BW = phone ? 196 : 390, x0 = s.C - BW / 2 + (phone ? 32 : 25), sc = BW / 3, bh = 18, kids = [], y = 40;
     function X(t) { return x0 + t * sc; }
     var rows = [['one by one', [[0, 1], [1, 2], [2, 3]], 'stone', '3 s'], ['gather', [[0, 1], [0, 1], [0, 1]], 'accent', '1 s']];
     rows.forEach(function (r, j) {
