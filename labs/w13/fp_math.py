@@ -2,8 +2,8 @@
 """What does a guard model's false-positive rate mean for your customers? Change RATE to try others.
 Run from the repo root: uv run python w13/fp_math.py
 """
-RATE = 0.11          # Llama Guard 4's English false-positive rate in Meta's own tests (its model card)
-FAIR_TASKS = 12      # fair tasks in evals/helper_tasks.jsonl after this lesson
+RATE = 0.11          # Llama Guard 4's English false-positive rate on Meta's in-house test set (its model card)
+FAIR_TASKS = 20      # fair tasks in evals/helper_tasks.jsonl (23 tasks, 3 of them attacks)
 DAILY_TURNS = 500    # a guess for a small live service
 
 print(f"Fair messages blocked per 1,000: {RATE * 1000:.0f} (about 1 in {1 / RATE:.0f})")

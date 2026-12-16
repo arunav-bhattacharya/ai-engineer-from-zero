@@ -86,8 +86,9 @@ def ask(prompt):
         return ""
 
 
-def approve_step(requests, user_id, ask=ask):
-    """The checker. The app asks the person; the model is not in this code path at all."""
+def approve_step(requests, user_id, ask=ask, trace_id=None):
+    """The checker. The app asks the person; the model is not in this code path at all.
+    trace_id: the trace of the turn that proposed the requests, so each approval line joins that trace."""
     conn = fakedata.connect()
     for req in {r["request_id"]: r for r in requests}.values():     # one question per request
         yes = ask(f"  APPROVE? {req['summary']} [y/N] ").lower() == "y"
@@ -97,11 +98,12 @@ def approve_step(requests, user_id, ask=ask):
             print(f"  {req['request_id']}: {status} {done.get('payment_id', '')}")
         except payments.Refused as e:
             print(f"  {req['request_id']}: refused ({e})")
-        trace.write(user_id=user_id, route="approval", request_id=req["request_id"], approved=yes)
+        trace.write(user_id=user_id, route="approval", request_id=req["request_id"], approved=yes,
+                    **({"trace_id": trace_id} if trace_id else {}))
 
 
 if __name__ == "__main__":
     for message in sys.argv[1:] or iter(lambda: ask("\nyou> "), ""):
         out = handle(message)
         print(f"[{out['route']}, {out['ms']} ms, trace {out['trace_id'][:8]}]\n{out['answer']}")
-        approve_step(out.get("requests", []), USER_ID)
+        approve_step(out.get("requests", []), USER_ID, trace_id=out["trace_id"])
