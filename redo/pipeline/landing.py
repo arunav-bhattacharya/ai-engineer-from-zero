@@ -254,7 +254,10 @@ PANEL_JS = r"""
       else a.removeAttribute('aria-current');
     });
     var v = T.count('videos', M.v), au = T.count('audio', M.a), done = core[1] + appx[1];
-    panel.hidden = !(done > 0 || v > 0 || au > 0 || here >= 0);
+    // the lessons that the learner marked as not clear, in course order
+    var again = [], W = window.AFZ_LESSONS || {};
+    S.forEach(function (s) { s.l.forEach(function (l) { if (T.clear(l) === 'no' && W[l]) again.push(l); }); });
+    panel.hidden = !(done > 0 || v > 0 || au > 0 || here >= 0 || again.length);
     if (panel.hidden) return;
     $('ppPct').textContent = share(core[1], core[0]) + '%';
     $('ppLessons').textContent = core[1] + ' of ' + core[0] + ' lessons done';
@@ -269,6 +272,11 @@ PANEL_JS = r"""
     $('ppHere').textContent = here < 0 ? '' : 'You are here: ' + (S[here].a ? 'the Python appendix' : 'section ' + S[here].n + ', ' + S[here].t);
     $('ppWhere').textContent = 'Saved in this browser only';
     $('ppNote').hidden = done > 0;
+    var pa = $('ppAgain'); pa.hidden = !again.length; pa.textContent = again.length ? 'Not clear yet, read again: ' : '';
+    again.forEach(function (l, i) {
+      var k = document.createElement('a'); k.href = W[l][1]; k.textContent = W[l][0];
+      if (i) pa.appendChild(document.createTextNode(', ')); pa.appendChild(k);
+    });
   }
   // a segment opens its section in the course map
   panel.querySelector('.pp__strip').addEventListener('click', function (e) {
@@ -443,6 +451,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 22px 64px; }
 .pp__seg.is-here .pp__cell { border: 2px solid var(--ink); box-shadow: var(--shadow-pop); }
 .pp__seg.is-here .pp__cell::before { content: ""; position: absolute; top: -11px; left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
 .pp__seg.is-here .pp__no { color: var(--ink); font-weight: 700; }
+.pp__again { margin: 16px 0 0; font-size: calc(14px * var(--tz)); line-height: 1.6; color: var(--ink-2); }
 .pp__note { margin: 12px 0 0; font-size: calc(13px * var(--tz)); color: var(--muted); }
 .wk { scroll-margin-top: 70px; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 8px 0 48px; }
@@ -588,6 +597,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
           <div class="pp__bar" aria-hidden="true"><i id="ppABar"></i></div></a>
       </div>
     </div>
+    <p class="pp__again" id="ppAgain" hidden></p>
     <div class="pp__sh"><span class="ido-eyebrow">Sections</span><span class="pp__here" id="ppHere"></span></div>
     <ol class="pp__strip" aria-label="Sections, with the share of lessons done">{strip_items()}</ol>
     <p class="pp__note" id="ppNote">Mark a lesson done at its end, and your progress shows here.</p>
@@ -626,7 +636,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
         <p>Some labs also use a larger model, <code>{NEED["larger_model"]}</code>. It needs {NEED["larger_disk"]} more disk space, and {NEED["larger_memory"]} of memory while it runs.</p>
         <p>The tested path is a Mac with Apple Silicon and macOS 14 or newer. These numbers come from a Mac with {NEED["test_mac"]} of memory. The course has no test on Linux or Windows yet. The <a href="/lessons/w00s/">setup lesson</a> has the steps.</p></dd>
       <dt>Your data</dt>
-      <dd><p>The site keeps no data about you. This browser keeps your progress, your highlights and your style in its local storage, so another browser or device starts from zero.</p>
+      <dd><p>The site keeps no data about you. This browser keeps your progress, your answers about clear lessons, your highlights and your style in its local storage, so another browser or device starts from zero.</p>
         <p>If you clear the site data, that record is deleted. The pages load their fonts from Google Fonts, so your browser asks Google for the font files.</p></dd>
       <dt>The voice and the code</dt>
       <dd>A synthetic voice reads the tours, the Listen tracks and the videos. The code for the labs is in a <a href="{SPJ["repo"]}">public repository</a>.</dd>

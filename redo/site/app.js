@@ -840,11 +840,19 @@
     if ($('navCount')) $('navCount').textContent = n + ' of ' + navLinks.length + ' lessons done';
     // the header line and chip (shell.html): the chip once a lesson is done
     if (window.afzCprog && navLinks.length) { window.afzCprog(n, navLinks.length, n > 0); cpFit(); }
+    var c = TR.clear(META.id), say = $('clrA');
+    [].forEach.call(document.querySelectorAll('[data-clear]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.clear === c)); });
+    var msg = c === 'no' ? 'The home page now has this lesson in your list to read again. You can also <a href="' + esc($('askLink') ? $('askLink').href : '/#about') + '" rel="noopener">ask a question</a>.'
+      : c === 'yes' ? 'Your answer stays in this browser.' : '';
+    if (say && say.getAttribute('data-c') !== c) { say.setAttribute('data-c', c); say.innerHTML = msg; }
     players.forEach(function (P) { var t = P.box.closest('.vidcard').querySelector('.vidcard__done'); if (t) t.hidden = !doneOf('videos', P.item.slug); });
     plProgress(); apProgress();
   }
   if (TR) {
     [].forEach.call(document.querySelectorAll('[data-done]'), function (b) { b.onclick = function () { TR.setLesson(META.id, !TR.lessonDone(META.id)); }; });
+    // "Is this lesson clear?": a second press takes the answer back
+    if ($('clr') && !VPAGE) $('clr').hidden = false;
+    [].forEach.call(document.querySelectorAll('[data-clear]'), function (b) { b.onclick = function () { TR.setClear(META.id, TR.clear(META.id) === b.dataset.clear ? '' : b.dataset.clear); }; });
     TR.on(progressUI);   // also when another tab changes the marks
     if (!VPAGE) whenShown(function () { TR.visit(META.id); });   // the landing page sends the learner back to the last lesson opened
     progressUI();

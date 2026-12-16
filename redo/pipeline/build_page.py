@@ -460,7 +460,7 @@ def end_meta(lid):
     name = f"Lesson {NUM[lid]}: {ltitle(lid)}"
     rep = SP["report"] + "&title=" + quote(name) + "&lesson=" + quote(f"{name} ({SP['site']}/lessons/{lid}/)")
     return (f'<p class="endcard__meta">Facts checked: {esc(SP["lessons_checked"].get(lid, SP["facts_checked"]))}'
-            f' · <a href="{esc(rep)}" rel="noopener">Report a problem</a> · <a href="{esc(SP["ask"])}" rel="noopener">Ask a question</a></p>')
+            f' · <a href="{esc(rep)}" rel="noopener">Report a problem</a> · <a id="askLink" href="{esc(SP["ask"])}" rel="noopener">Ask a question</a></p>')
 LFOOT = ('<footer class="lfoot"><a href="/#about">About</a> · <a href="/glossary/">Glossary</a> · '
          '<a href="/">AI Engineer, <span class="afz-zero">from zero</span></a></footer>')
 
