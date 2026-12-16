@@ -57,7 +57,7 @@
   },
   {
    "h": "Five parts in every design",
-   "body": "Each design has five parts, each under its own heading:\n- Assumptions: the numbers you choose, such as 60 pull requests per day\n- Flow: the steps in order\n- Tests: how you know it works, before and after a release\n- Failures: what breaks, and what happens then\n- Cost: a number per unit, such as dollars per review\n\nThe checker scores each part 0, 1 or 2. A part gets 1 for the general signal, such as a number or a test. It gets 2 when it also makes the point that this case needs. For code review, that point is a seeded bug in the tests. A design passes at 7 of 10, with no part at 0.\n\nThe score matches words, so treat each line as a prompt to look again. A design that games the words still fails the interviewer.\n\nNext action: run the box below, and see how one empty part fails a design.",
+   "body": "Each design has five parts, each under its own heading:\n- Assumptions: the numbers you choose, such as 60 pull requests per day\n- Flow: the steps in order\n- Tests: how you know it works, before and after a release\n- Failures: what breaks, and what happens then\n- Cost: a number per unit, such as dollars per review\n\nThe checker scores each part 0, 1 or 2. A part gets 1 for the general signal, such as a number or a test. It gets 2 when it also makes the point that this case needs. For code review, that point is a seeded bug in the tests. A design passes at 7 of 10, with no part at 0. The figure shows a design that fails at 8.\n\nThe score matches words, so treat each line as a prompt to look again. A design that games the words still fails the interviewer.\n\nNext action: run the box below, and see how one empty part fails a design.",
    "try": {
     "title": "Score one part at a time",
     "minutes": 3,
@@ -73,11 +73,17 @@
      "url": "https://google.github.io/eng-practices/review/",
      "kind": "docs"
     }
-   ]
+   ],
+   "fig": {
+    "id": "parts",
+    "title": "One empty part fails a design, even at 8 of 10",
+    "lead": "The code review example with no Cost section.",
+    "caption": "The box below gives this score."
+   }
   },
   {
    "h": "Two cases you already met",
-   "body": "Two cases come earlier in the course, as an optional step in each task:\n- the incident, in Roll back a bad release: a model update doubles the refund approvals overnight\n- the docs bot, in Write the README: a bot that updates the API docs through a pull request\n\nIf you wrote and passed one of them there, it counts here once. Pass the finished lessons with `--done`, and keep the design in `cases/designs/`. The checker scores it again first: a credit needs a design that passes, not only a finished lesson.\n\nOne earlier lesson credits one case, once. A design never counts twice, and nothing credits a case that you did not write. With both credits, the practice takes 70 minutes instead of 110.\n\nNext action: run the box below with the lessons that you finished.",
+   "body": "Two cases come earlier in the course, as an optional step in each task:\n- the incident, in Roll back a bad release: a model update doubles the refund approvals overnight\n- the docs bot, in Write the README: a bot that updates the API docs through a pull request\n\nIf you wrote and passed one of them there, it counts here once. Pass the finished lessons with `--done`, and keep the design in `cases/designs/`. The checker scores it again first: a credit needs a design that passes, not only a finished lesson. The figure shows the path.\n\nOne earlier lesson credits one case, once. A design never counts twice, and nothing credits a case that you did not write. With both credits, the practice takes 70 minutes instead of 110.\n\nNext action: run the box below with the lessons that you finished.",
    "try": {
     "title": "Use the credits",
     "minutes": 2,
@@ -92,11 +98,17 @@
      "url": "https://sre.google/sre-book/managing-incidents/",
      "kind": "book"
     }
-   ]
+   ],
+   "fig": {
+    "id": "credit",
+    "title": "A credit needs a design that passes, not only a finished lesson",
+    "lead": "The path from an earlier lesson to a credit.",
+    "caption": "One earlier lesson credits one case, once."
+   }
   },
   {
    "h": "Three new cases: fact check, code review, workflow",
-   "body": "Each new case has one point that a strong answer makes:\n- Fact check the fee answers. Check each fee claim against the fee table, and say \"unresolved\" when no row supports it. A guessed fee is worse than no fee.\n- Review code with an assistant. Run the linters and tests first, and let a human approve each comment. Test it with old pull requests that have a known bug seeded back in.\n- Design a workflow with model steps. Code checks the totals; the model only writes the summary. A crash mid-run resumes at the last finished step, and an idempotency key stops a second send.\n\nIn all three, the model does the part that needs language. Code does the part that needs to be exact. That split is the first thing to say in each design.\n\nNext action: pick one of the three cases, and start the timer.",
+   "body": "Each new case has one point that a strong answer makes:\n- Fact check the fee answers. Check each fee claim against the fee table, and say \"unresolved\" when no row supports it. A guessed fee is worse than no fee.\n- Review code with an assistant. Run the linters and tests first, and let a human approve each comment. Test it with old pull requests that have a known bug seeded back in.\n- Design a workflow with model steps. Code checks the totals; the model only writes the summary. A crash mid-run resumes at the last finished step, and an idempotency key stops a second send.\n\nIn all three, the model does the part that needs language. Code does the part that needs to be exact. That split is the first thing to say in each design. The figure shows it for the three examples.\n\nNext action: pick one of the three cases, and start the timer.",
    "try": {
     "title": "Write one case",
     "minutes": 20,
@@ -112,11 +124,17 @@
      "url": "https://docs.temporal.io/workflows",
      "kind": "docs"
     }
-   ]
+   ],
+   "fig": {
+    "id": "halves",
+    "title": "The model does the language, and code does the exact part",
+    "lead": "The same three cases, in two halves.",
+    "caption": "The steps come from the example designs in `cases/examples/`. In the code review, a person approves each comment."
+   }
   },
   {
    "h": "A weak design and a ten-minute talk",
-   "body": "The file `code-review-weak.md` is a typical first attempt. It says the assistant reads the code and writes comments, with a strong model for accuracy. If it fails, it retries. It scores 2 of 10. It has no assumptions, no tests and no cost, and its flow and failures are only general.\n\nThe last part of the practice is a talk. Choose one design and give it in ten minutes, in three timed parts. First the problem and its numbers. Then the flow and the one failure that matters most. Last, tests, cost and the next step. The checker reads the minute marks and fails a talk over ten minutes.\n\nSay the numbers out loud. A spoken design without a number sounds like an opinion.\n\nNext action: fix the weak design, and then plan your talk.",
+   "body": "The file `code-review-weak.md` is a typical first attempt. It says the assistant reads the code and writes comments, with a strong model for accuracy. If it fails, it retries. It scores 2 of 10. It has no assumptions, no tests and no cost, and its flow and failures are only general.\n\nThe last part of the practice is a talk. Choose one design and give it in ten minutes, in three timed parts. First the problem and its numbers. Then the flow and the one failure that matters most. Last, tests, cost and the next step.\n\nThe figure shows the minutes of the example talk. The checker reads the minute marks and fails a talk over ten minutes.\n\nSay the numbers out loud. A spoken design without a number sounds like an opinion.\n\nNext action: fix the weak design, and then plan your talk.",
    "try": {
     "title": "Fix the weak design and time a talk",
     "minutes": 15,
@@ -132,7 +150,13 @@
      "url": "https://sre.google/sre-book/postmortem-culture/",
      "kind": "book"
     }
-   ]
+   ],
+   "fig": {
+    "id": "talk",
+    "title": "Half of the talk goes to the flow and one failure",
+    "lead": "The three timed parts of the example talk.",
+    "caption": "From `cases/examples/talk.md`. Your own talk can have other minutes, with ten at most."
+   }
   },
   {
    "h": "Extra case: search over 10 million documents",
