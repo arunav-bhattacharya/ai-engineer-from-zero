@@ -12,15 +12,21 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 
-PROVIDER = os.getenv("LLM_PROVIDER", "ollama")       # "ollama" or "claude"
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/v1")
-MODELS = {"ollama": "qwen3.5:4b", "claude": "claude-haiku-5-5"}
+import llm  # the course switch: LLM_PROVIDER, LLM_MODEL and the key prompt live there
+
+PROVIDER = llm.PROVIDER                             # "ollama" (the default, no key) or "claude" (your own key)
+if PROVIDER not in ("ollama", "claude"):
+    raise SystemExit("app_lesson6.py serves LLM_PROVIDER=ollama or claude.")
+MODEL = os.getenv("LLM_MODEL") or llm.MODELS[PROVIDER]       # qwen3.5:4b on Ollama
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/v1")   # here with /v1, as in the Dockerfile
 SYSTEM = "You help users of a fake bill-payment app called Acme BillPay. Be brief."
 TIMEOUT = 30.0      # seconds; the clients apply it to each read, so a stalled stream fails too
 
 log = logging.getLogger("uvicorn.error")
 ollama = AsyncOpenAI(base_url=OLLAMA_URL, api_key="ollama", timeout=TIMEOUT, max_retries=1)
-claude = anthropic.AsyncAnthropic(timeout=TIMEOUT, max_retries=2) if PROVIDER == "claude" else None
+# llm.api_key reads ANTHROPIC_API_KEY or asks for it, hidden. No line here prints or saves it.
+claude = anthropic.AsyncAnthropic(api_key=llm.api_key("claude"), timeout=TIMEOUT,
+                                  max_retries=2) if PROVIDER == "claude" else None
 app = FastAPI()
 
 
@@ -32,13 +38,14 @@ async def tokens(question):
     """Yield the reply piece by piece from the chosen provider."""
     msgs = [{"role": "user", "content": question}]
     if PROVIDER == "claude":
-        async with claude.messages.stream(model=MODELS["claude"], max_tokens=512,
+        async with claude.messages.stream(model=MODEL, max_tokens=512,
                                           system=SYSTEM, messages=msgs) as stream:
             async for text in stream.text_stream:
                 yield text
         return
-    stream = await ollama.chat.completions.create(       # reasoning_effort="none": no thinking, as in llm.py
-        model=MODELS["ollama"], messages=[{"role": "system", "content": SYSTEM}] + msgs, stream=True,
+    # reasoning_effort="none" turns thinking off. On our test Mac, with it on, the first word came 28 to 45 s late.
+    stream = await ollama.chat.completions.create(
+        model=MODEL, messages=[{"role": "system", "content": SYSTEM}] + msgs, stream=True,
         reasoning_effort="none")
     try:
         async for chunk in stream:
@@ -50,7 +57,7 @@ async def tokens(question):
 
 @app.get("/health")
 async def health():
-    return {"ok": True, "provider": PROVIDER}
+    return {"ok": True, "provider": PROVIDER, "model": MODEL}
 
 
 @app.post("/ask")
