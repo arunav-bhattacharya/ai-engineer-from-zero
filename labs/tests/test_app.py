@@ -63,3 +63,22 @@ def test_feedback_is_logged_with_the_trace_id(client, tmp_path):
 
 def test_empty_question_is_a_422(client):
     assert client.post("/ask", json={"question": ""}).status_code == 422
+
+
+def test_rewrite_that_drops_the_new_topic_is_not_used():
+    old_topic = "When does AutoPay run if the scheduled date is a weekend or holiday?"
+    assert app.keeps_words("and on weekends?", old_topic)                       # a real follow-up keeps its word
+    assert not app.keeps_words("Who won the 1998 football World Cup?", old_topic)
+    assert not app.keeps_words("How much is the late fee?", "When does the late fee apply?")
+
+
+def test_a_rewritten_question_is_shown_as_a_status_and_logged(client, monkeypatch, tmp_path):
+    monkeypatch.setattr(app, "search", lambda q, history: ("What happens to AutoPay on weekends?", [SOURCE], 0.8))
+    got = events(client, "and on weekends?")
+    assert ("status", {"text": "Searched for: What happens to AutoPay on weekends?"}) in got
+    span = json.loads((tmp_path / "traces.jsonl").read_text().splitlines()[-1])
+    assert span["attributes"]["search_query"] == "What happens to AutoPay on weekends?"
+
+
+def test_ollama_model_comes_from_llm_py():
+    assert app.PROVIDER == "ollama" and app.MODEL == "qwen3.5:4b" and app.claude is None

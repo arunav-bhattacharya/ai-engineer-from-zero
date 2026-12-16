@@ -125,3 +125,9 @@ def test_takes_temperature_table(fakes):
     assert not llm.takes_temperature("claude", "claude-haiku-5-5")
     assert not llm.takes_temperature("openai", "gpt-6-luna")
     assert llm.takes_temperature("openai", "gpt-4o")
+
+
+def test_ollama_url_with_v1_is_not_doubled(fakes, monkeypatch):
+    monkeypatch.setenv("OLLAMA_URL", "http://host.docker.internal:11434/v1")     # as the w10 Dockerfile sets it
+    llm.chat(ASK, provider="ollama")
+    assert fakes.made[0][1].base_url == "http://host.docker.internal:11434/v1"

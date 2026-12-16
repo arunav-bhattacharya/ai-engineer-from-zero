@@ -23,9 +23,13 @@ def api_key(provider):
     _KEYS[provider] = getpass.getpass(f"{env} (hidden, not saved): ").strip()
     return _KEYS[provider]
 
+def _ollama_root():
+    """OLLAMA_URL with or without /v1 at the end: the w10 Dockerfile sets it with /v1."""
+    return os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/").removesuffix("/v1")
+
 def _base_url(provider):
     if provider == "ollama":
-        return os.getenv("OLLAMA_URL", "http://localhost:11434") + "/v1"
+        return _ollama_root() + "/v1"
     return None
 
 def _new_client(provider):
@@ -45,7 +49,7 @@ def claude_client():
     """A Claude SDK client. With LLM_PROVIDER=claude it calls the paid API; if not, it calls the local model."""
     if PROVIDER == "claude":
         return _client("claude")
-    key = ("claude-sdk", os.getenv("OLLAMA_URL", "http://localhost:11434"))
+    key = ("claude-sdk", _ollama_root())
     if key not in _CLIENTS:
         # Ollama answers the Messages API at its root address. It ignores the key, so a fixed word is enough.
         _CLIENTS[key] = anthropic.Anthropic(base_url=key[1], api_key="ollama")
