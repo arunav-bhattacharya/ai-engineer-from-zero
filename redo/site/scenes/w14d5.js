@@ -1,15 +1,24 @@
 /* w14d5 · Coding drill: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even). Links are 4 cells long.
-   The method is a zigzag on the left: the task -(U)-> you -(V)-> a test first -(U)-> your code. The time box -(V)-> you,
-   and you -(U)-> the interviewer (you talk while you work).
-   Step 3: the assistant (a model chip) -(-V)-> your review (a gate) -(-V)-> your code. The old import of FastMCP fails on
-   version 2 of the MCP Python SDK, which renamed it to MCPServer.
-   Step 4: your code <-(V)-> the model, and your code -(U)-> the repeat guard (a gate) -(U)-> the status tool. The tool
-   returns None with no error flag, so the model asks again; the fix is a structured error, then guards in code.
-   Step 5: your code -(U)-> the drill log. Four drills: retry 8 min, retriever 10, tool loop 12, eval check 8.
-   The picture is a mirror about the stage centre line x = -112 (the test and the interviewer): you mirror your code, the
-   task mirrors the model and the review gate, the time box mirrors the repeat guard and the drill log, all 8 cells from
-   their hubs; the assistant and the status tool stand 6 cells further out. Notes stand in two columns at x = -112 ± 295.
-   All steps are iso. */
+   The method is a zigzag on the left: the task -(U)-> you -(V)-> a test first -(U)-> the agent (your code). The time box
+   -(V)-> you, and you -(U)-> Sam, the interviewer (you talk while you work).
+   Step 3: the assistant (a model chip) -(-V)-> your review (a gate) -(-V)-> the agent.
+   Step 4: the agent <-(V)-> the local model, and the agent -(U)-> the repeat guard (a gate) -(U)-> the status tool.
+   Step 5: the agent -(U)-> the drill log.
+   The picture is a mirror about the stage centre line x = -112 (the test and Sam): you mirror the agent, the task mirrors
+   the model and the review gate, the time box mirrors the repeat guard and the drill log, all 8 cells from their hubs;
+   the assistant and the status tool stand 6 cells further out. Notes stand in two columns at x = -112 ± 295.
+   The story, in seven lines:
+   1. The place: a live coding round for an AI engineer role, on your laptop with the local model.
+   2. The people: you, and Sam, the interviewer.
+   3. The stake: Sam's bill-pay agent tells a user that payment PAY-0042 did not go through; PAY-0042 never existed
+      (qwen3.5:4b, 9 of 20 runs).
+   4. The search: read the task and the tool first, and run one test: 1 failed.
+   5. The first fix: the assistant offers an old MCP import and a step cap of 20; the import fails on version 2 of the
+      SDK, and the trace has one tool call, so a cap changes nothing.
+   6. The turn: the tool returns a structured error with a next step; the model names PAY-0007 (11 and 16 of 20 runs
+      on qwen3.5:4b), and guards in code wait for the next bug.
+   7. The return: the user asks again and gets the real payment; then the learner's own drills and drill log.
+   Each step is a run of beats (content/w14d5.tour.json). New steps play silent until they are voiced. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var O = {
@@ -18,13 +27,13 @@
     ai: G.model(112, -56), asst: G.model(196, -98), review: G.gate(112, -56), guard: G.gate(112, 56), tool: G.tool(196, 98), log: G.ledger(112, 56)
   };
   var STEPS = [
-    { t: 'Four formats', short: 'Read, test, build, verify', sec: 0 },
-    { t: 'Read, test, build, verify', short: 'Review the assistant', sec: 1 },
-    { t: 'Review the assistant', short: 'Stop a looping agent', sec: 2 },
-    { t: 'Stop a looping agent', short: 'Four drills on the clock', sec: 3 },
-    { t: 'Four drills on the clock', short: '', sec: 4 }
+    { t: 'The agent says a payment failed, and that payment never existed', short: 'Read, test, build, verify', sec: 0 },
+    { t: 'You read the trace and run one test before you type a fix', short: 'Review the assistant', sec: 1 },
+    { t: 'The assistant offers an old import and a cap, and both fail', short: 'Fix the tool', sec: 2 },
+    { t: 'A structured error gives the model its next step', short: 'Four drills on the clock', sec: 3 },
+    { t: 'The same question gets the real payment, and you drill', short: '', sec: 4 }
   ];
-  var NB = [3, 3, 3, 3, 3];  // beats per step, as in the tour script
+  var NB = [4, 4, 4, 4, 4];  // beats per step, as in the tour script
 
   function enterG(on, svg) { return '<g class="' + (on ? 'ido-enter' : '') + '">' + svg + '</g>'; }
   function list(x, y0, items, on, from) {
@@ -41,20 +50,26 @@
       pk: function () { return pk; }, anims: anims
     };
   }
-  var NAMES = { spec: 'the task', clock: 'time box', you: 'you', tests: 'tests', boss: 'interviewer', code: 'your code' };
+  var NAMES = { spec: 'the task', clock: 'time box', you: 'you', tests: 'one test', boss: 'Sam', code: 'the agent' };
   var BASE = [['spec', 'you'], ['clock', 'you'], ['you', 'tests'], ['you', 'boss'], ['tests', 'code']];
   var UP = { spec: 1, tests: 1 };  // names above the object
+  var HI = [
+    [['spec'], ['code'], ['code'], ['clock']],
+    [['spec', 'you'], ['tests'], ['tests', 'code'], ['boss']],
+    [['ai'], ['review'], ['ai'], ['review']],
+    [['tool'], ['tool'], ['ai'], ['guard']],
+    [['code'], ['boss'], ['log'], ['log']]
+  ];
 
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var hi = {}, dim = {};
-    var H = function (ks) { ks.forEach(function (k) { hi[k] = true; }); };
-    if (s === 0) { dim.boss = dim.clock = true; H([['spec'], ['spec'], ['spec']][b]); }
-    if (s === 1) H([['spec', 'you'], ['tests', 'code'], ['code', 'boss']][b]);
-    if (s === 2) { dim.spec = dim.clock = dim.boss = true; H([['ai'], ['review'], ['code']][b]); }
-    if (s === 3) { dim.spec = dim.clock = dim.boss = dim.tests = true; H([['ai', 'tool'], ['tool'], ['guard']][b]); }
-    if (s === 4) { dim.spec = dim.boss = true; H([['tests'], ['clock', 'tests'], ['log']][b]); }
+    HI[s][b].forEach(function (k) { hi[k] = true; });
+    if (s === 0) dim.tests = true;
+    if (s === 2) { dim.spec = dim.clock = true; }
+    if (s === 3) { dim.spec = dim.clock = dim.tests = true; }
+    if (s === 4) dim.spec = true;
     var L = {};
     BASE.forEach(function (c) {
       var id = c[0] + c[1];
@@ -62,97 +77,104 @@
     });
     if (s === 2) {
       L.air = D.Connect(O.asst, O.review, { id: 'air' });
-      L.rc = D.Connect(O.review, O.code, { id: 'rc', variant: b < 2 ? 'cut' : 'solid' });
+      L.rc = D.Connect(O.review, O.code, { id: 'rc', variant: 'cut' });
     }
     if (s === 3) {
-      L.ca = D.Connect(O.code, O.ai, { id: 'ca', heads: 'both', busy: b === 0 });
+      L.ca = D.Connect(O.code, O.ai, { id: 'ca', heads: 'both', busy: now(0) || now(2) });
       L.cg = D.Connect(O.code, O.guard, { id: 'cg' });
-      L.gt = D.Connect(O.guard, O.tool, { id: 'gt', variant: b === 2 ? 'cut' : 'solid' });
+      L.gt = D.Connect(O.guard, O.tool, { id: 'gt' });
     }
-    if (s === 4) L.cl = D.Connect(O.code, O.log, { id: 'cl' });
+    if (s === 4 && at(2)) L.cl = D.Connect(O.code, O.log, { id: 'cl' });
     var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
 
     var marks = [null, null, null, null];
-    if (s === 1 && at(2)) marks = ['ok', 'bad', null, null];
-    if (s === 4 && at(1)) marks = ['ok', 'ok', 'ok', 'ok'];
+    if (s === 1 && at(2)) marks = ['bad', null, null, null];
+    if (s === 4) marks = at(2) ? ['ok', 'ok', 'ok', 'ok'] : ['ok', null, null, null];
     var ents =
-      D.Docs({ x: O.spec.x, y: O.spec.y, count: s === 0 && at(1) ? 4 : null, highlight: hi.spec, dim: dim.spec }) +
-      D.Stopwatch({ x: O.clock.x, y: O.clock.y, value: s === 1 ? [.15, .35, .55][b] : s === 4 ? [.3, .7, .95][b] : .1, highlight: hi.clock, dim: dim.clock }) +
+      D.Docs({ x: O.spec.x, y: O.spec.y, count: s === 0 && now(3) ? 4 : null, highlight: hi.spec, dim: dim.spec }) +
+      D.Stopwatch({ x: O.clock.x, y: O.clock.y, value: s === 0 ? .1 : s === 1 ? [.15, .25, .35, .45][b] : s === 4 ? [.5, .6, .8, .95][b] : .5, highlight: hi.clock, dim: dim.clock }) +
       D.Form({ x: O.tests.x, y: O.tests.y, rows: marks.map(function (m) { return { mark: m }; }), highlight: hi.tests, dim: dim.tests }) +
       D.Person({ x: O.you.x, y: O.you.y, role: 'engineer', face: 'right', highlight: hi.you, dim: dim.you }) +
       D.Person({ x: O.boss.x, y: O.boss.y, role: 'person', face: 'left', highlight: hi.boss, dim: dim.boss }) +
       D.App({ x: O.code.x, y: O.code.y, highlight: hi.code, dim: dim.code });
-    if (s === 2) ents += D.Gate({ x: O.review.x, y: O.review.y, state: b < 2 ? 'closed' : 'open', highlight: hi.review }) +
+    if (s === 2) ents += D.Gate({ x: O.review.x, y: O.review.y, state: 'closed', highlight: hi.review }) +
       D.Model({ x: O.asst.x, y: O.asst.y, label: 'AI', mat: 'orange', highlight: hi.ai });
-    if (s === 3) ents += D.Gate({ x: O.guard.x, y: O.guard.y, state: b < 2 ? 'open' : 'closed', highlight: hi.guard }) +
+    if (s === 3) ents += D.Gate({ x: O.guard.x, y: O.guard.y, state: now(3) ? 'closed' : 'open', highlight: hi.guard }) +
       D.Tool({ x: O.tool.x, y: O.tool.y, highlight: hi.tool }) + D.Model({ x: O.ai.x, y: O.ai.y, label: 'LLM', highlight: hi.ai });
-    if (s === 4) ents += D.Ledger({ x: O.log.x, y: O.log.y, rows: at(2) ? 6 : 4, highlight: hi.log });
+    if (s === 4 && at(2)) ents += D.Ledger({ x: O.log.x, y: O.log.y, rows: now(3) ? 6 : 4, highlight: hi.log, enter: now(2) });
 
     var over = Object.keys(NAMES).map(function (k) {
       if (dim[k]) return '';
       var tone = hi[k] ? 'mint' : 'plain', o = O[k];
       return P({ x: o.x, y: UP[k] ? o.y - 44 : G.under(o), text: NAMES[k], tone: tone });
     }).join('');
-    var nm = function (k, text, dy) { return P({ x: O[k].x, y: dy != null ? O[k].y + dy : G.under(O[k]), text: text, tone: hi[k] ? 'mint' : 'plain' }); };
     var side = function (k, text) { return P({ x: O[k].x + 84, y: O[k].y, text: text, tone: hi[k] ? 'mint' : 'plain' }); };
     if (s === 2) over += P({ x: O.asst.x + 74, y: O.asst.y + 14, text: 'assistant', tone: hi.ai ? 'mint' : 'plain' }) + P({ x: O.review.x + 88, y: O.review.y + 26, text: 'your review', tone: hi.review ? 'mint' : 'plain' });
-    if (s === 3) over += side('ai', 'the model') + P({ x: O.tool.x + 70, y: O.tool.y + 16, text: 'get_status', tone: hi.tool ? 'mint' : 'plain' }) +
-      P({ x: O.guard.x - 14, y: O.guard.y + 46, text: b === 2 ? 'call 3: STOPPED' : 'repeat guard', tone: b === 2 ? 'danger' : hi.guard ? 'mint' : 'plain' });
-    if (s === 4) over += nm('log', 'drill log');
+    if (s === 3) over += side('ai', 'qwen3.5:4b') + P({ x: O.tool.x + 70, y: O.tool.y + 16, text: 'get_status', tone: hi.tool ? 'mint' : 'plain' }) +
+      P({ x: O.guard.x - 14, y: O.guard.y + 46, text: now(3) ? 'call 3: stopped' : 'repeat guard', tone: hi.guard ? 'mint' : 'plain' });
+    if (s === 4 && at(2)) over += P({ x: O.log.x, y: G.under(O.log), text: 'drill log', tone: hi.log ? 'mint' : 'plain' });
 
     var m = mover();
+    var say = function (on, x, y, text, from, tail) { return enterG(on, D.Say({ x: x, y: y, text: text, from: from, tail: tail, max: 230 })); };
     if (s === 0) {
-      over += left([['multi-file, with an assistant', 'violet']], now(0));
+      over += left([['applied AI: one of four formats', 'violet']], now(0));
       if (now(0)) m.go('specyou', 't', 'req');
-      if (at(1)) over += left([['progressive spec: 4 levels', 'violet']], now(1), 1);
-      if (at(2)) over += right([['applied AI: an agent that loops', 'violet'], ['practical: parse input, apply rules', 'violet']], now(2));
+      if (now(1)) over += say(true, 60, -143, 'No, your payment PAY-0042 did not go through.', 'bot', 'bl');
+      if (at(2)) over += right([['PAY-0042 never existed', 'danger'], ['qwen3.5:4b: 9 of 20 runs', 'danger']], now(2));
+      if (at(3)) over += left([['many files · levels · rules', 'violet']], now(3), 1);
     }
     if (s === 1) {
       over += left([['1. read the task · 2. say it back', 'violet']], now(0));
       if (now(0)) m.go('specyou', 't', 'req');
-      if (at(1)) over += right([['3. one test · 4. build small', 'violet']], now(1));
-      if (now(1)) { m.go('youtests', 'y', 'mine'); m.go('testscode', 'y2', 'mine', { delay: 1100 }); }
-      if (at(2)) over += right([['5. verify · 6. talk out loud', 'violet']], now(2), 1) +
-        enterG(now(2), D.Say({ x: -330, y: 132, text: 'First I test one retry.', from: 'person', tail: 'tr', max: 200 }));
-      if (now(2)) { m.go('testscode', 'r', 'back', { back: true }); m.go('youboss', 'v', 'mine'); }
+      if (at(1)) over += right([['test: the answer names PAY-0007', 'violet']], now(1));
+      if (now(1)) m.go('youtests', 'y', 'mine');
+      if (at(2)) over += right([['pytest -x: 1 failed', 'danger']], now(2), 1);
+      if (now(2)) { m.go('testscode', 'y2', 'mine'); m.go('testscode', 'r', 'back', { back: true, delay: 1100 }); }
+      if (now(3)) { over += say(true, -330, 142, 'First I test the answer for PAY-0042.', 'person', 'tr'); m.go('youboss', 'v', 'mine'); }
     }
     if (s === 2) {
-      over += enterG(now(0), D.Say({ x: -55, y: -143, text: 'from mcp.server.fastmcp import FastMCP', from: 'bot', tail: 'br', max: 230 }));
-      if (now(0)) m.go('air', 'c', 'mine');
+      if (now(0)) { over += say(true, -55, -143, 'from mcp.server.fastmcp import FastMCP', 'bot', 'br'); m.go('air', 'c', 'mine'); }
       if (at(1)) over += right([['mcp 2.x: FastMCP is now MCPServer', 'danger']], now(1));
-      if (at(2)) over += left([['read every line · check the version', 'mint']], now(2));
-      if (now(2)) m.go('rc', 'c2', 'mine');
+      if (now(2)) { over += say(true, -55, -143, 'Raise the step cap to 20.', 'bot', 'br'); m.go('air', 'c2', 'mine'); }
+      if (at(2)) over += right([['the trace: 1 call, so a cap changes nothing', 'danger']], now(2), 1);
+      if (at(3)) over += left([['read each line · check the version', 'mint']], now(3));
     }
     if (s === 3) {
-      over += enterG(now(0), D.Say({ x: 220, y: -150, text: 'get_status PAY-0042', from: 'bot', tail: 'bl', max: 200 }));
       if (now(0)) { m.go('ca', 'q', 'req', { back: true }); m.go('cg', 'q2', 'req', { delay: 1100 }); m.go('gt', 'q3', 'req', { delay: 2000 }); }
-      over += P({ x: O.tool.x + 4, y: O.tool.y - 98, text: at(1) ? 'error: list the payments' : 'None, no error flag', tone: at(1) ? 'mint' : 'sand' });
+      over += P({ x: O.tool.x + 4, y: O.tool.y - 98, text: at(1) ? 'error: call billpay_list_payments' : 'None, no error flag', tone: at(1) ? 'mint' : 'sand' });
       if (now(1)) m.go('gt', 'e', 'back', { back: true });
-      if (at(2)) over += left([['step cap · repeat check · token budget', 'mint']], now(2));
+      if (at(2)) over += left([['names PAY-0007: 11 and 16 of 20', 'mint'], ['the other runs: not found', 'sand']], now(2));
+      if (now(2)) m.go('ca', 'a', 'back', { back: true });
+      if (at(3)) over += right([['step cap · repeat check', 'mint']], now(3));
+      if (now(3)) { m.go('cg', 'g1', 'req'); m.go('cg', 'g2', 'poison', { delay: 900 }); }
     }
     if (s === 4) {
-      over += left([['retry wrapper · 8 min', 'violet'], ['tiny retriever · 10 min', 'violet']], now(0)) + right([['tool loop · 12 min', 'violet'], ['eval check · 8 min', 'violet']], now(0));
-      if (now(1)) m.go('testscode', 'r', 'back', { back: true });
-      if (at(2)) over += right([['then read the model answer', 'mint']], now(2), 2);
+      if (now(0)) over += say(true, 60, -143, 'Your only payment, PAY-0007, is settled.', 'bot', 'bl');
+      if (now(0)) m.go('testscode', 'r', 'back', { back: true });
+      if (at(1)) over += left([['two calls: a retry · three: a loop', 'violet']], now(1));
+      if (now(1)) m.go('youboss', 'v', 'mine');
+      if (at(2)) over += right([['retry 8 · rag 10 · loop 12 · eval 8 min', 'violet']], now(2));
       if (now(2)) m.go('cl', 'w', 'mine');
+      if (at(3)) over += right([['which drill is over time?', 'sand']], now(3), 1);
     }
     return { links: links, ents: ents, packets: m.pk(), over: over, anims: m.anims,
-      label: 'A coding round on an isometric floor: the task goes to you, you write a test first, and the test drives your code, with a time box and an interviewer beside you. Later steps add an AI assistant whose code passes your review gate, a model that calls a status tool behind a repeat guard, and a drill log that keeps your times.' };
+      label: 'A coding round on an isometric floor. The task goes to you, you write one test first, and the test drives the agent, with a time box and Sam, the interviewer, beside you. Later steps add an AI assistant whose code meets your review gate, a local model that calls a status tool behind a repeat guard, and a drill log that keeps your times.' };
   }
-  // Readouts: questions a newcomer would ask, answered in plain words.
+  // Readouts: questions a newcomer asks, answered in a few words.
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var fmt = s === 0 ? [['Multi-file, with AI', 'good'], ['A progressive spec', 'good'], ['One of four', 'good']][b] : ['Known: four formats', 'good'];
-    var first = s === 0 ? ['Not decided yet', 'warn'] : s === 1 ? [['Read the task', 'good'], ['Write one test', 'good'], ['Build small, verify', 'good']][b]
-      : ['Read, then test', 'good'];
-    var risk = s < 2 ? ['Not checked yet', 'warn'] : s === 2 ? [['An old import', 'bad'], ['Import fails: caught', 'good'], ['Fixed in seconds', 'good']][b]
-      : s === 3 ? [['The agent loops', 'bad'], ['The error says what next', 'good'], ['A guard stops call 3', 'good']][b]
-      : ['Tests on the clock', 'good'];
-    return [['Which format is it?', fmt[0], fmt[1]], ['What do you do first?', first[0], first[1]], ['What can go wrong?', risk[0], risk[1]]];
+    var said = s === 4 || (s === 3 && b >= 2) ? ['The real payment', 'good'] : s === 0 && b < 1 ? ['Not seen yet', 'warn'] : ['Did not go through', 'bad'];
+    var why = s === 4 || (s === 3 && b >= 1) ? ['A structured error', 'good'] : s === 3 ? ['None, no error flag', 'bad'] : ['Not known yet', 'warn'];
+    var risk = s === 0 ? (b < 2 ? ['Not known yet', 'warn'] : ['False answers', 'bad'])
+      : s === 1 ? (b < 2 ? ['False answers', 'bad'] : ['A red test shows it', 'good'])
+      : s === 2 ? [['An old import', 'bad'], ['It fails at import', 'bad'], ['A cap that does nothing', 'bad'], ['Caught in review', 'good']][b]
+      : s === 3 ? (b < 3 ? ['Some runs: not found', 'warn'] : ['A guard stops call 3', 'good'])
+      : ['The next bug: guards wait', 'warn'];
+    return [['What does the agent say?', said[0], said[1]], ['Why?', why[0], why[1]], ['What can still go wrong?', risk[0], risk[1]]];
   }
   window.LESSON_STAGE = {
     id: 'w14d5', title: 'Coding drill', level: 'Intermediate',
-    legend: [['a request', '#f3b47f'], ['your code', '#b79ce6'], ['a result', '#9fd28f']],
+    legend: [['a request', '#f3b47f'], ['your code', '#b79ce6'], ['a result', '#9fd28f'], ['a stopped call', '#e5534b', 1]],
     viewBox: [-552, -200, 880, 365],
     steps: STEPS, beats: NB, chips: chips, scene: scene
   };

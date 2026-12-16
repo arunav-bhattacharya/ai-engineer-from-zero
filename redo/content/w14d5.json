@@ -2,17 +2,17 @@
  "id": "w14d5",
  "title": "Coding drill",
  "minutes": 45,
- "goal": "By the end, you can work three formats of coding rounds under a timer. You can also explain every line that you or an assistant wrote.",
+ "goal": "By the end, you can work four timed coding drills against their tests. You can also fix a tool-calling agent at the tool first, add guards in code, and explain each line that you or an assistant wrote.",
  "guess": {
-  "q": "In the AI-enabled coding round of Meta, what does the interviewer grade?",
+  "q": "A status tool returns the text None for a payment id that does not exist, with no error flag. What does qwen3.5:4b tell the user?",
   "options": [
-   "How clever and detailed your prompts to the AI assistant are",
-   "How fast the AI writes the code, and how few keystrokes you need",
-   "Only whether every test passes at the end, whoever wrote the code",
-   "Problem solving, code quality, verification and communication"
+   "It calls the same tool again and again until the step cap stops it",
+   "It lists every payment and names the real one in most of its runs",
+   "It often says that the payment did not go through, which is false",
+   "It refuses to answer, because the result of the tool is empty"
   ],
-  "answer": 3,
-  "why": "Meta grades how you solve the problem and how you verify the code. Too much trust in the AI can cost points. Prompt skill alone is not the focus."
+  "answer": 2,
+  "why": "In two sets of 20 runs on our test Mac, the small model said that PAY-0042 did not go through 9 and 7 times. That payment does not exist. No run repeated a call, and no run named the real payment, PAY-0007."
  },
  "terms": [
   {
@@ -20,12 +20,16 @@
    "plain": "A coding task that grows in levels. Each level adds rules to the code that you already wrote."
   },
   {
-   "term": "Repeated-call detection",
-   "plain": "A check that stops an agent when it calls the same tool with the same input again and again."
+   "term": "Structured tool error",
+   "plain": "A tool result with the error flag set. It says what went wrong and which call to make next."
   },
   {
-   "term": "Structured tool error",
-   "plain": "An error that goes back to the model as data. It says what went wrong and how to fix the call."
+   "term": "Step cap",
+   "plain": "The largest number of model calls in one run. The code stops the run at the cap."
+  },
+  {
+   "term": "Repeated-call detection",
+   "plain": "A check in code that stops a run when the model asks for the same tool with the same input again."
   },
   {
    "term": "recall@k",
@@ -37,13 +41,13 @@
   },
   {
    "term": "Time box",
-   "plain": "A fixed amount of time for one task. When the time ends, you stop and check what you have."
+   "plain": "A fixed number of minutes for one task. When the time ends, you stop and run the tests."
   }
  ],
  "sections": [
   {
    "h": "What coding rounds look like now",
-   "body": "Coding rounds for AI roles come in a few formats. The list below comes from the write-ups of interviewers and from the reports of candidates:\n\n- AI-enabled and multi-file (Meta, since October 2025): you fix a bug, build the core logic, then make it fast ([Hello Interview](https://hellointerview.com/blog/meta-ai-enabled-coding)).\n- Progressive spec (Anthropic, reported): one problem in four levels, and each level adds rules ([interviewing.io](https://interviewing.io/anthropic-interview-questions)).\n- Applied AI tasks: questions and answers over 50 docs with an eval set, or an agent that loops forever ([techinterview.org](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/)). An eval set is a list of test questions with known answers.\n- Practical rounds: you parse input and apply business rules, as in the Stripe reports of w14d1.\n\nThe progressive spec that people share most is a \"bank system with multiple transaction types\". Questions about concurrency come up often. This lesson has four short practical drills. A payment ledger in the progressive format is the stretch drill.",
+   "body": "Expect one of four formats, and practice each one with a clock. The table comes from the write-ups of interviewers and from the reports of candidates.\n\n| Format | What you do | Reported at |\n|---|---|---|\n| AI-enabled, many files | Fix a bug, build, then optimize: 60 minutes | Meta, since October 2025 ([Hello Interview](https://hellointerview.com/blog/meta-ai-enabled-coding)) |\n| Progressive spec | One problem in levels; one candidate reported four levels | Anthropic ([interviewing.io](https://interviewing.io/anthropic-interview-questions)) |\n| Applied AI task | Q and A over 50 docs, or an agent that loops forever | [techinterview.org](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/) |\n| Practical task | Parse input and apply business rules | Stripe, in the reports of w14d1 |\n\nThe progressive spec on interviewing.io is a bank with many transaction types. The same page says that concurrency comes up across many rounds. It also reports a 90-minute take-home, in Python.\n\nHello Interview lists six languages for the Meta round, Kotlin among them. So you can practice in Kotlin where a round allows it, and in Python where a lab expects it.\n\nThis lesson gives you four short practical drills with tests. A payment ledger in the progressive format is the stretch drill.\n\nNext action: run the drill tests in the box below, and count the red ones.",
    "refs": [
     {
      "title": "Meta's AI-enabled coding interview: how to prepare (Hello Interview)",
@@ -65,16 +69,16 @@
     "title": "Meet the drill kit",
     "minutes": 3,
     "steps": [
-     "Run `uv run pytest w14/drills -q`. These are the tests for the four drills. The files that you edit hold only stubs.",
+     "Run `uv run pytest w14/drills -q`. These are the tests of the four drills. The files that you edit hold only stubs.",
      "Run the same tests on the model answers: `DRILL=solutions uv run pytest w14/drills -q`.",
-     "List the names of the tests: `uv run pytest w14/drills --collect-only -q`."
+     "List the test names: `uv run pytest w14/drills --collect-only -q`."
     ],
-    "expect": "`16 failed`, each with `NotImplementedError`, then `16 passed` for the model answers. The names start with `test_retry_` (5 tests), `test_rag_` (4), `test_loop_` (4) and `test_eval_` (3). The `-k` option uses these names to pick one drill."
+    "expect": "On our test Mac: `16 failed in 0.10s`, each with `NotImplementedError`, then `16 passed in 0.05s`. The names start with `test_retry_` (5 tests), `test_rag_` (4), `test_loop_` (4) and `test_eval_` (3). The `-k` option picks one drill by these names."
    }
   },
   {
    "h": "A method for any round",
-   "body": "The format changes from company to company. The method stays the same:\n\n1. Read the code or the spec before you type.\n2. Say the task again in your own words, and ask about the edges that are not clear.\n3. Write one test or one example first.\n4. Build the smallest version that passes it.\n5. Verify: run the tests and read the real output.\n6. Talk while you work, so that the interviewer hears your reasons.\n\n**Read first and test first. Then build small and verify out loud.**\n\nWatch the clock. In the Meta round, candidates often ran out of time. Most of them spent too long on the first phase ([Hello Interview](https://hellointerview.com/blog/meta-ai-enabled-coding)). Its tips fit any round:\n\n- Read the codebase first.\n- Know the algorithm before you prompt.\n- \"Expect the AI to be less helpful than it was in practice.\"\n\n[Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/) add a warning: \"A candidate can finish the exercise and still get no hire\". The approach counts as much as the result.",
+   "body": "Read first and test first. Then build small, and verify out loud.\n\n1. Read the code or the spec before you type.\n2. Say the task back in two sentences, and ask about each edge that is not clear.\n3. Run one test, or write one example.\n4. Build the smallest code that passes it.\n5. Verify: run the tests and read the real output. Then take the next test.\n\nTalk while you work, so that the interviewer hears your reasons. [Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/) report cases where a candidate completed the exercise and still got a no hire. How you solve it counts too.\n\nWatch the clock. In the Meta reports on [Hello Interview](https://hellointerview.com/blog/meta-ai-enabled-coding), several candidates named time as their biggest challenge. The interviewer also uses five to six minutes to orient you before the first phase.\n\nThe drill kit supports the loop. `pytest -x` stops at the first failure, so you see one red test at a time. On our test Mac, the first run of the retry tests printed `1 failed, 11 deselected`: only that one test ran.\n\nNext action: run the first retry test in the box below, and read its asserts.",
    "refs": [
     {
      "title": "Meta's AI-enabled coding interview: how to prepare (Hello Interview)",
@@ -91,26 +95,37 @@
     "title": "Read first, test first",
     "minutes": 5,
     "steps": [
-     "Open `w14/drills/retry_wrap.py` and read its five rules. Then read the five `test_retry_` tests in `w14/drills/test_drills.py`.",
+     "Open `w14/drills/retry_wrap.py`, and read its five rules. Then read the five `test_retry_` tests in `w14/drills/test_drills.py`.",
      "Say the task out loud in two sentences, as you do for an interviewer.",
-     "Run `uv run pytest w14/drills -k retry -x -q`. The `-x` option stops at the first failure.",
+     "Run `uv run pytest w14/drills -k retry -x -q`.",
      "Write only enough code to pass that first test. Then run the tests again."
     ],
-    "expect": "First `1 failed, 11 deselected`: only the first retry test ran. After your small change, the first test passes and the next one fails. This is the loop of small builds."
+    "expect": "On our test Mac, the first run printed `1 failed, 11 deselected`. After your small change, the first test passes and the next one fails. That is one pass of the loop."
+   },
+   "fig": {
+    "id": "method",
+    "title": "Each pass adds one test and the smallest code that passes it",
+    "lead": "The method for any round, as a loop that starts again at the next test.",
+    "caption": "The `-x` option of pytest stops at the first failure, so each pass shows one red test."
    }
   },
   {
    "h": "When an AI assistant is allowed",
-   "body": "Think of the assistant as a fast junior engineer in a pair session. You own the design and the review. The interviewer grades your judgment about its code. Three habits matter most:\n\n- Read every line that it writes before you run it.\n- Check library versions against the installed package or the current docs.\n- Be ready to explain any line.\n\n[A hiring manager who writes for Towards AI](https://www.louisbouchard.ai/ai-engineer-interviews/) is blunt about the last habit: \"Because the agent wrote it\" ends the conversation. The same post gives two red flags for take-home tasks:\n\n- code that nobody tested in a fresh environment\n- library versions from the AI that nobody checked\n\nA real trap: MCP (Model Context Protocol) is the standard way to offer tools to models. Version 2 of its Python SDK (software development kit), from July 2026, renamed `FastMCP` to `MCPServer` ([migration guide](https://py.sdk.modelcontextprotocol.io/migration/)). An assistant that learned from older code writes `from mcp.server.fastmcp import FastMCP`. That import fails on a default install. You see the problem in ten seconds, and the interviewer grades exactly that skill.",
+   "body": "Read each line that an assistant writes before you run it. You own the design and the review, and the interviewer grades that review.\n\nHello Interview lists the four things that the Meta round grades: problem solving, code quality, verification and communication. Its advice is to treat the AI as an assistant, not the driver. Candidates also reported an assistant that helped less in the round than in practice.\n\nA real trap: MCP (Model Context Protocol) is a standard way to give tools to a model. [The migration guide](https://py.sdk.modelcontextprotocol.io/migration/) of its Python SDK says that version 2 renamed the class `FastMCP` to `MCPServer`. The new module is `mcp.server.mcpserver`. The old import fails with `ModuleNotFoundError: No module named 'mcp.server.fastmcp'`.\n\nA model that learned from older code can write the old import. On our test Mac, `w14/stale_import.py` asked qwen3.5:9b for the import 10 times. It wrote `mcp.server.fastmcp` in 3 runs. qwen3.5:4b wrote `from mcp.server import create_server` in 8 of 10 runs, a name to check before you trust it.\n\nThree habits catch this in seconds:\n\n- Read the import lines first.\n- Check the installed version, or the current docs of the library.\n- Be ready to explain each line in one sentence.\n\n[A hiring manager who writes for Towards AI](https://www.louisbouchard.ai/ai-engineer-interviews/) puts it plainly: \"the agent chose it\" is not an answer.\n\nNext action: ask the local model for the import in the box below, and count the old ones.",
    "refs": [
     {
-     "title": "What I look for when hiring AI engineers (Towards AI)",
-     "url": "https://www.louisbouchard.ai/ai-engineer-interviews/",
+     "title": "Migration guide, v1 to v2 (MCP Python SDK)",
+     "url": "https://py.sdk.modelcontextprotocol.io/migration/",
+     "kind": "docs"
+    },
+    {
+     "title": "Meta's AI-enabled coding interview: how to prepare (Hello Interview)",
+     "url": "https://hellointerview.com/blog/meta-ai-enabled-coding",
      "kind": "read"
     },
     {
-     "title": "MCP 2026-07-28 release post (Model Context Protocol blog)",
-     "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28/",
+     "title": "What I look for when hiring AI engineers (Towards AI)",
+     "url": "https://www.louisbouchard.ai/ai-engineer-interviews/",
      "kind": "read"
     }
    ],
@@ -118,48 +133,55 @@
     "title": "Catch a stale import",
     "minutes": 3,
     "steps": [
-     "Run the import that an older assistant writes: `uv run --with \"mcp>=2\" python -c \"from mcp.server.fastmcp import FastMCP\"`. The `--with` option adds the package for this one run only.",
-     "Run the import of version 2: `uv run --with \"mcp>=2\" python -c \"from mcp.server.mcpserver import MCPServer; print('MCPServer imports fine')\"`.",
-     "Check the version that you got: `uv run --with \"mcp>=2\" python -c \"import importlib.metadata as m; print(m.version('mcp'))\"`."
+     "Open the Ollama app, and run `uv run python w14/stale_import.py`. It asks qwen3.5:9b for the import 10 times.",
+     "Read each line. Find the module name in each one.",
+     "Compare the names with the migration guide of the SDK, linked in the text."
     ],
-    "expect": "`ModuleNotFoundError: No module named 'mcp.server.fastmcp'. This is mcp 2.x, where FastMCP was renamed to MCPServer`, then `MCPServer imports fine`, then a version such as `2.3.0`. You read the real error in seconds. An argument with the assistant takes minutes."
+    "expect": "Ten lines and a count. On our test Mac, the last line was `something else: 7, old: mcp.server.fastmcp: 3  (10 runs)`. Your count can be different. Each old line fails on version 2 of the SDK."
+   },
+   "fig": {
+    "id": "imports",
+    "title": "The import that the model learned fails on version 2 of the SDK",
+    "lead": "One MCP server, as the local model wrote it and as version 2 of the SDK names it.",
+    "caption": "The rename and the error text come from the migration guide of the SDK. The count comes from our test Mac."
    }
   },
   {
    "h": "The tool loop, and an agent that loops",
-   "body": "The worked example below is a classic task of live debugging: an agent that never stops. First, know the shape of the loop by heart ([the tool-use docs of Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works)):\n\n1. Send the messages with `tools`, the list of functions that the model can ask you to run.\n2. If `stop_reason` is `tool_use`, run each tool that the model asked for. `stop_reason` is the field that says why the model stopped.\n3. Send back `tool_result` blocks with the matching ids.\n4. Repeat until another stop reason comes back, such as `end_turn`.\n\nThe fix has two layers, and interviewers want both:\n\n- Fix the cause: the tool returns a structured error that tells the model what to do next.\n- Add guards in code: a step cap, a check for repeated calls and a token budget. A step cap is the maximum number of model calls in one run. A token budget is the maximum number of tokens for one run.\n\n**Fix the tool first. Then add guards in code.**\n\n[The agent design guide of techinterview.org](https://www.techinterview.org/post/3233476823/agent-system-design-interview/) calls a step limit alone a weak answer. A strong answer adds the other guards and a way out, such as a handoff to a person. In drill 3, you write this loop from zero against a fake model, so the tests cost nothing.",
+   "body": "Fix the result of the tool first. Then add guards in code that do not trust the model.\n\nFirst, know the loop by heart. [The tool-use docs of Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) give the shape, and the local model answers the same API:\n\n1. Send the messages with `tools`, the list of functions that the model can ask for.\n2. If `stop_reason` is `tool_use`, run each tool that the model asked for.\n3. Send back `tool_result` blocks with the matching ids.\n4. Repeat until another stop reason comes back, such as `end_turn`.\n\n`w14/agent_fix.py` asks this loop: \"Did my payment PAY-0042 go through?\" That payment does not exist. With the old tool, the status call returns the text None with no error flag.\n\nOn our test Mac, that bug did not make a loop. In 280 runs of this agent, no run made more than two tool calls. The answers went wrong instead. In two sets of 20 runs, qwen3.5:4b said that the payment did not go through 9 and 7 times. qwen3.5:9b named the real payment only 3 and 1 times.\n\nThe structured error says what went wrong and which tool to call next. With it, qwen3.5:4b named the real payment, PAY-0007, in 11 and 16 of 20 runs. qwen3.5:9b did it in 16 and 11. The other runs said only that PAY-0042 does not exist. So the fix makes the answer true, and it does not make it complete in each run.\n\n**Fix the tool first. Then add guards in code.** The fix handles this bug. The guards handle the next one: a step cap, a check for repeated calls and a token budget. The [agent design post of techinterview.org](https://www.techinterview.org/post/3233476823/agent-system-design-interview/) calls for both a step budget and a check for identical tool calls.\n\nNext action: run the agent with the bug and then without it, in the box below.",
    "refs": [
-    {
-     "title": "What the agent system design interview really tests (techinterview.org)",
-     "url": "https://www.techinterview.org/post/3233476823/agent-system-design-interview/",
-     "kind": "read"
-    },
     {
      "title": "How tool use works (Claude docs)",
      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
      "kind": "docs"
+    },
+    {
+     "title": "What the agent system design interview really tests (techinterview.org)",
+     "url": "https://www.techinterview.org/post/3233476823/agent-system-design-interview/",
+     "kind": "read"
     }
    ],
    "try": {
-    "title": "Watch a guard stop a loop",
+    "title": "Break the tool, then fix it",
     "minutes": 4,
     "steps": [
-     "Run the demo of the model answer, and do not open the file: `uv run python w14/solutions/tool_loop.py`. Its fake model asks for the same call again and again.",
-     "If you have a Claude API key, run the real agent: `uv run python w14/agent_fix.py`. It uses Claude Haiku 5.5, and one run costs well under a cent.",
-     "Read both traces. Say which guard stopped the run, or why no guard had to."
+     "Open the Ollama app, and run `uv run python w14/agent_fix.py --bug`.",
+     "Run `uv run python w14/agent_fix.py`, with the structured error.",
+     "Run `LLM_MODEL=qwen3.5:4b uv run python w14/agent_fix_tries.py --bug --runs 10`, and read the last line."
     ],
-    "expect": "The demo prints two `get_status {'payment_id': 'PAY-0042'} -> None` lines, then `STOPPED: repeated call to get_status`. The third identical call never runs. With `w14/agent_fix.py`, the model gets the structured error, lists the payments and answers in about two steps."
+    "expect": "With `--bug`, one call returns `None`, and the answer gives no real payment. Without it, the trace shows `ERROR No payment PAY-0042`, then `billpay_list_payments`, and the answer often names PAY-0007. On our test Mac, a fixed run took a median of 2.9 s on qwen3.5:9b. The last command counts endings such as `says it failed` and `vague`. Your counts can be different."
+   },
+   "fig": {
+    "id": "answers",
+    "title": "With the text None the small model said that the payment failed",
+    "lead": "How 20 runs of `w14/agent_fix_tries.py` ended, for each model and each version of the tool. PAY-0042 does not exist.",
+    "caption": "One set of runs on our test Mac. A second set gave close counts. No run hit the repeat guard or the step cap. Your counts can be different."
    }
   },
   {
    "h": "Four drills, each with tests",
-   "body": "Each drill is a real task from these rounds. Each one has a time box and tests that you run with `uv run pytest`:\n\n1. Retry wrapper (8 minutes): retry only the errors that can pass next time. These are timeouts, rate limits and server errors, and never bad requests. Use full jitter, and honor retry-after ([AWS on backoff and jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/)). Retry-after is the header where the server says how long to wait.\n2. Tiny retriever (10 minutes): split the docs into chunks and score the words with idf. Return the top k, with full recall@3 on labeled questions. Idf (inverse document frequency) gives rare words more weight.\n3. Tool loop (12 minutes): the loop above, with a step cap and a repeat guard.\n4. Eval check (8 minutes): code checks for citations, phrases and card numbers, plus pass^k. With pass^k, a task counts only if all k tries pass.\n\n`w14/coding_drill.py` runs one drill on the clock. It prints the task, and it speaks at half time and with one minute left. Then it runs the tests of that drill and logs your time. [The `-k` option of pytest](https://docs.pytest.org/en/stable/how-to/usage.html) picks the tests of one drill by name.\n\nThe model answers are in `w14/solutions/`. Open one only after your timed try. Then explain every line that is different from yours, because an interviewer does that review too.\n\nFor a longer practice, `w14/ledger.py` is a progressive spec with levels 1 to 3 done. Level 2 is the [idempotency rule](https://docs.stripe.com/api/idempotent_requests) from your payments work. A repeat with the same key returns the first result and never pays twice.",
+   "body": "Run each drill on its clock, then read the model answer line by line. Each drill is a real task from these rounds, with tests:\n\n1. Retry wrapper, 8 minutes: retry only the errors that can pass next time, with full jitter, and honor the retry-after value.\n2. Tiny retriever, 10 minutes: chunks, idf scores and the top k, with full recall@3 on labeled questions.\n3. Tool loop, 12 minutes: the loop of the part above, with a step cap and a repeat check, against a fake model.\n4. Eval check, 8 minutes: checks for citations, phrases and card numbers, plus pass^k.\n\n`w14/coding_drill.py` runs one drill. It prints the rules, speaks at half time and with one minute left, and waits for Return. Then it runs only the tests of that drill, with [the `-k` option of pytest](https://docs.pytest.org/en/stable/how-to/usage.html). It writes one line to `w14/drill_log.jsonl`, and it says when you went over the time box.\n\nOn our test Mac, the eval drill on the model answers printed `3 passed, 13 deselected in 0.05s`. A try that went over printed `tests pass after 8.6 of 8 minutes. Over the time box: try it again.`\n\nThe model answers are in `w14/solutions/`. Open one only after your timed try. Then explain each line that is different from yours.\n\nFor a longer practice, `w14/ledger.py` is a progressive spec with levels 1 to 3 done. Level 2 is the [idempotency rule](https://docs.stripe.com/api/idempotent_requests) from your payments work: a repeat with the same key returns the first result.\n\nNext action: start the eval drill in the box below.",
    "refs": [
-    {
-     "title": "Exponential backoff and jitter (AWS Architecture Blog)",
-     "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
-     "kind": "read"
-    },
     {
      "title": "How to invoke pytest (pytest docs)",
      "url": "https://docs.pytest.org/en/stable/how-to/usage.html",
@@ -176,48 +198,54 @@
     "minutes": 10,
     "steps": [
      "Run `uv run python w14/coding_drill.py eval`. It prints the task and starts a clock of 8 minutes.",
-     "Write your code in `w14/drills/eval_check.py`. Open the file with `code w14/drills/eval_check.py`.",
-     "Press Return in Terminal when you think that the tests pass, or when the voice says that the time is up.",
+     "Write your code in `w14/drills/eval_check.py`.",
+     "Press Return when you think that the tests pass, or when the voice says that the time is up.",
      "Run `uv run python w14/coding_drill.py --history`."
     ],
-    "expect": "The rules of the drill, then `Edit: w14/drills/eval_check.py   Time box: 8 minutes. The clock starts now.` After Return, pytest runs only the three `test_eval_` tests. Then you see a line such as `eval: tests pass after 7.4 of 8 minutes.` The history shows one line for each try, with `pass` or `FAIL`."
+    "expect": "The rules come first, then a line that ends with `Time box: 8 minutes`. After Return, pytest runs only the three `test_eval_` tests. On our test Mac, an empty stub printed `eval: tests FAIL after 4.5 of 12 minutes` for the loop drill. The history gives one line for each try. It adds `over time` when you went past the box."
+   },
+   "fig": {
+    "id": "drill",
+    "title": "One drill prints the task, speaks twice, runs its own tests and logs one line",
+    "lead": "One try of `w14/coding_drill.py eval`, from the task to the log line.",
+    "caption": "With `--speed 60`, one minute of the clock passes in one second, so you can see the whole try."
    }
   }
  ],
- "analogy": "AI-assisted coding is like pair programming with a fast junior engineer:\n\n- The junior types fast and is often right.\n- You set the design and read every change.\n- The interviewer grades that review.\n\nThe analogy breaks at memory. A junior learns from your review. The assistant forgets by the next prompt, so you check its work every time.",
+ "analogy": "AI-assisted coding is like pair work with a fast junior engineer:\n\n- The junior types fast and is often right.\n- You set the design and read each change.\n- The interviewer grades that review.\n\nThe analogy breaks at memory. A junior learns from your review. The assistant forgets your fix by the next prompt, so you check its work each time.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
-  "title": "Fix an agent that loops forever",
+  "title": "Fix an agent that gives a wrong answer",
   "steps": [
    {
-    "say": "Reproduce the bug first. Run the agent on the question \"Did my payment PAY-0042 go through?\" and read the trace. The trace is the log of every model call and tool call in the run. The same call repeats until the step cap ends the run.",
-    "code": "  step 1: billpay_get_payment_status {'payment_id': 'PAY-0042'} -> None\n  step 2: billpay_get_payment_status {'payment_id': 'PAY-0042'} -> None\n  (six more identical calls)\nStopped after 8 steps. Handing over to a person.\n",
+    "say": "Reproduce the bug first. Run the agent with the old tool, and read the trace. This run is from our test Mac, on qwen3.5:4b.",
+    "code": "uv run python w14/agent_fix.py --bug\n  step 1: billpay_get_payment_status {'payment_id': 'PAY-0042'} -> None\nNo, your payment PAY-0042 did not go through. The status is None.\n(qwen3.5:4b, 1.2 s)\n",
     "lang": "text"
    },
    {
-    "say": "Read the tool before you change the prompt. When the payment does not exist, the status tool returns the text None with no error flag. To the model, that looks like a success that said nothing, so it tries again.",
-    "code": "payment = PAYMENTS.get(args[\"payment_id\"])\nif payment is None:\n    return \"None\", False        # looks like success, says nothing\n",
+    "say": "Read the tool before you change the prompt. For a payment that does not exist, the old tool returns the text None with no error flag. The model reads a success that says nothing, and it guesses.",
+    "code": "payment = PAYMENTS.get(args.get(\"payment_id\"))\nif payment is None and bug:      # the bug: the text \"None\", and no error flag\n    return \"None\", False\n",
     "lang": "python"
    },
    {
-    "say": "Fix the cause with a structured error. It sets is_error, the flag that marks a tool result as a failure, and it says what went wrong. It also names the tool that helps, so the model has a next step.",
-    "code": "if payment is None:\n    return (f\"No payment {args['payment_id']} for this user. \"\n            \"Call billpay_list_payments to see the real ids.\"), True\n",
+    "say": "Fix the cause with a structured error. It sets `is_error`, and it names the tool that helps, so the model has a next step.",
+    "code": "if payment is None:\n    return (f\"No payment {args.get('payment_id')} for this user. \"\n            \"Call billpay_list_payments to see the real ids.\"), True\n",
     "lang": "python"
    },
    {
-    "say": "Add guards that do not trust the model:\n\n- A step cap ends any run.\n- A check for repeated calls stops the third identical call and gives the run to a person.\n- A token budget is checked before each new call.",
-    "code": "call = (block.name, json.dumps(block.input, sort_keys=True))\nseen[call] = seen.get(call, 0) + 1\nif seen[call] >= MAX_REPEATS:\n    return f\"Stopped: {block.name} called {seen[call]} times ...\"\n",
-    "lang": "python"
-   },
-   {
-    "say": "Run the agent again and read the new trace. The model gets the error, lists the payments and answers in two steps. If the bug comes back, the repeat check now stops the run at the third call, before the eighth.",
-    "code": "  step 1: billpay_get_payment_status {'payment_id': 'PAY-0042'} -> ERROR No payment PAY-0042 ...\n  step 2: billpay_list_payments {} -> [{\"payment_id\": \"PAY-0007\", ...\nI could not find PAY-0042 on your account. Your latest payment is\nPAY-0007 to City Power for $84.50, and it has settled.\n\n(bug restored, guard on)\nStopped: billpay_get_payment_status called 3 times with the same input.\n",
+    "say": "Run the agent again, and read the new trace. The model gets the error, lists the payments and answers with the real one.",
+    "code": "uv run python w14/agent_fix.py\n  step 1: billpay_get_payment_status {'payment_id': 'PAY-0042'} -> ERROR No payment PAY-0042 for this user. Call billpay_li\n  step 2: billpay_list_payments {} -> [{\"payment_id\": \"PAY-0007\", \"payee\": \"City Power\",\nNo, PAY-0042 did not go through as it does not exist in your account. Your only payment (PAY-0007) has settled.\n(qwen3.5:4b, 2.4 s)\n",
     "lang": "text"
    },
    {
-    "say": "Explain your choices out loud, because that is half of the grade. Interviewers ask about the numbers and about the two layers.",
-    "code": "Why three repeats?\n  Two identical calls can be a fair retry. Three identical calls are a loop.\n\nWhy a fix and guards?\n  The fix handles this bug. The guards handle the next bug, which you have not seen yet.",
+    "say": "Add guards that do not trust the model, for the next bug. A step cap ends each run. A repeat check stops the third identical call before the tool runs. The course tests prove both with a fake model that asks for the same call again and again.",
+    "code": "call = (block.name, json.dumps(block.input, sort_keys=True))\nseen[call] = seen.get(call, 0) + 1\nif seen[call] >= max_repeats:\n    return f\"Stopped: {block.name} called {seen[call]} times with the same input. Handing over.\"\n",
+    "lang": "python"
+   },
+   {
+    "say": "Explain your choices out loud. Interviewers ask about the numbers and about the two layers.",
+    "code": "Why three repeats?\n  Two identical calls can be a fair retry. Three identical calls are a loop.\n\nWhy a fix and guards?\n  The fix handles this bug. The guards handle the next bug, which you did not see yet.",
     "lang": "text"
    }
   ]
@@ -226,130 +254,138 @@
   {
    "lang": "python",
    "title": "w14/coding_drill.py",
-   "src": "# w14/coding_drill.py: one timed coding drill. It shows the task, runs a clock, then runs the tests.\n#   uv run python w14/coding_drill.py retry        (or rag, loop, eval)\n#   uv run python w14/coding_drill.py --history    your times so far\n# Write your code in the file it names (code w14/drills/retry_wrap.py). Press Return when the tests\n# should pass, or when the clock says time is up.\nimport argparse\nimport ast\nimport json\nimport os\nimport subprocess\nimport sys\nimport threading\nimport time\nfrom datetime import date\nfrom pathlib import Path\n\nfrom w14.timebox import say\n\nHERE = Path(__file__).parent\nDRILLS = {\"retry\": (\"retry_wrap.py\", 8), \"rag\": (\"tiny_rag.py\", 10), \"loop\": (\"tool_loop.py\", 12),\n          \"eval\": (\"eval_check.py\", 8)}          # drill -> (file to edit, minutes)\nLOG = HERE / \"drill_log.jsonl\"\n\n\ndef clock(minutes, stop, speed, quiet):\n    \"\"\"Speak at half time, one minute left and time up, unless `stop` is set first.\"\"\"\n    start, total = time.monotonic(), minutes * 60 / speed\n    for at, words in [(total / 2, \"Half time.\"), (total - 60 / speed, \"One minute left.\"),\n                      (total, \"Time is up. Press Return to run the tests.\")]:\n        if stop.wait(max(0, at - (time.monotonic() - start))):\n            return\n        say(f\"\\n  {words}\", quiet)\n\n\ndef run_tests(name):\n    cmd = [sys.executable, \"-m\", \"pytest\", str(HERE / \"drills\"), \"-q\", \"-k\", name]\n    return subprocess.run(cmd, env=os.environ, check=False).returncode == 0\n\n\nif __name__ == \"__main__\":\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"drill\", nargs=\"?\", choices=DRILLS)\n    ap.add_argument(\"--minutes\", type=float, help=\"change the time box\")\n    ap.add_argument(\"--speed\", type=float, default=1.0, help=\"60 makes one minute pass in one second\")\n    ap.add_argument(\"--quiet\", action=\"store_true\")\n    ap.add_argument(\"--history\", action=\"store_true\")\n    a = ap.parse_args()\n    if a.history or not a.drill:\n        for row in map(json.loads, LOG.read_text().splitlines() if LOG.exists() else []):\n            print(f\"{row['date']}  {row['drill']:<6} {row['used']:>5} of {row['limit']:g} min  \"\n                  f\"{'pass' if row['passed'] else 'FAIL'}\")\n        raise SystemExit(0 if LOG.exists() else \"No drills logged yet. Start with: uv run python w14/coding_drill.py retry\")\n    file, minutes = DRILLS[a.drill]\n    minutes = a.minutes or minutes\n    path = HERE / \"drills\" / file\n    print(ast.get_docstring(ast.parse(path.read_text(encoding=\"utf-8\"))))\n    print(f\"\\nEdit: {path.relative_to(HERE.parent)}   Time box: {minutes:g} minutes. The clock starts now.\")\n    stop = threading.Event()\n    threading.Thread(target=clock, args=(minutes, stop, a.speed, a.quiet), daemon=True).start()\n    start = time.monotonic()\n    input(\"Press Return to run the tests. \")\n    stop.set()\n    used = round((time.monotonic() - start) * a.speed / 60, 1)\n    passed = run_tests(a.drill)\n    with LOG.open(\"a\") as f:\n        f.write(json.dumps({\"date\": str(date.today()), \"drill\": a.drill, \"used\": used, \"limit\": minutes,\n                            \"passed\": passed}) + \"\\n\")\n    print(f\"\\n{a.drill}: {'tests pass' if passed else 'tests FAIL'} after {used:g} of {minutes:g} minutes.\")\n    print(f\"Now compare with w14/solutions/{file}, and say out loud why each line is there.\")",
+   "src": "# w14/coding_drill.py: one timed coding drill. It shows the task, runs a clock, then runs the tests.\n#   uv run python w14/coding_drill.py retry        (or rag, loop, eval)\n#   uv run python w14/coding_drill.py --history    your times so far\n# Write your code in the file it names (code w14/drills/retry_wrap.py). Press Return when the tests\n# should pass, or when the clock says time is up.\nimport argparse\nimport ast\nimport json\nimport os\nimport subprocess\nimport sys\nimport threading\nimport time\nfrom datetime import date\nfrom pathlib import Path\n\nfrom w14.timebox import say\n\nHERE = Path(__file__).parent\nDRILLS = {\"retry\": (\"retry_wrap.py\", 8), \"rag\": (\"tiny_rag.py\", 10), \"loop\": (\"tool_loop.py\", 12),\n          \"eval\": (\"eval_check.py\", 8)}          # drill -> (file to edit, minutes)\nLOG = HERE / \"drill_log.jsonl\"\n\n\ndef clock(minutes, stop, speed, quiet):\n    \"\"\"Speak at half time, one minute left and time up, unless `stop` is set first.\"\"\"\n    start, total = time.monotonic(), minutes * 60 / speed\n    for at, words in [(total / 2, \"Half time.\"), (total - 60 / speed, \"One minute left.\"),\n                      (total, \"Time is up. Press Return to run the tests.\")]:\n        if stop.wait(max(0, at - (time.monotonic() - start))):\n            return\n        say(f\"\\n  {words}\", quiet)\n\n\ndef run_tests(name):\n    cmd = [sys.executable, \"-m\", \"pytest\", str(HERE / \"drills\"), \"-q\", \"-k\", name]\n    return subprocess.run(cmd, env=os.environ, check=False).returncode == 0\n\n\nif __name__ == \"__main__\":\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"drill\", nargs=\"?\", choices=DRILLS)\n    ap.add_argument(\"--minutes\", type=float, help=\"change the time box\")\n    ap.add_argument(\"--speed\", type=float, default=1.0, help=\"60 makes one minute pass in one second\")\n    ap.add_argument(\"--quiet\", action=\"store_true\")\n    ap.add_argument(\"--history\", action=\"store_true\")\n    a = ap.parse_args()\n    if a.history or not a.drill:\n        for row in map(json.loads, LOG.read_text().splitlines() if LOG.exists() else []):\n            print(f\"{row['date']}  {row['drill']:<6} {row['used']:>5} of {row['limit']:g} min  \"\n                  f\"{'pass' if row['passed'] else 'FAIL'}{'  over time' if row['used'] > row['limit'] else ''}\")\n        raise SystemExit(0 if LOG.exists() else \"No drills logged yet. Start with: uv run python w14/coding_drill.py retry\")\n    file, minutes = DRILLS[a.drill]\n    minutes = a.minutes or minutes\n    path = HERE / \"drills\" / file\n    print(ast.get_docstring(ast.parse(path.read_text(encoding=\"utf-8\"))))\n    print(f\"\\nEdit: {path.relative_to(HERE.parent)}   Time box: {minutes:g} minutes. The clock starts now.\")\n    stop = threading.Event()\n    threading.Thread(target=clock, args=(minutes, stop, a.speed, a.quiet), daemon=True).start()\n    start = time.monotonic()\n    input(\"Press Return to run the tests. \")\n    stop.set()\n    used = round((time.monotonic() - start) * a.speed / 60, 1)\n    passed = run_tests(a.drill)\n    with LOG.open(\"a\") as f:\n        f.write(json.dumps({\"date\": str(date.today()), \"drill\": a.drill, \"used\": used, \"limit\": minutes,\n                            \"passed\": passed}) + \"\\n\")\n    over = \" Over the time box: try it again.\" if used > minutes else \"\"\n    print(f\"\\n{a.drill}: {'tests pass' if passed else 'tests FAIL'} after {used:g} of {minutes:g} minutes.{over}\")\n    print(f\"Now compare with w14/solutions/{file}, and say out loud why each line is there.\")\n",
    "run": "uv run python w14/coding_drill.py retry"
   },
   {
    "lang": "python",
    "title": "w14/drills/test_drills.py",
-   "src": "# w14/drills/test_drills.py: the tests for the four timed drills. Run one drill with -k:\n#   uv run pytest w14/drills -k retry      (or rag, loop, eval)\nimport json\nfrom types import SimpleNamespace as NS\n\nimport eval_check\nimport pytest\nimport retry_wrap\nimport tiny_rag\nimport tool_loop\n\n\n# Drill 1: retry wrapper ---------------------------------------------------------------\ndef flaky(errors, value=\"ok\"):\n    \"\"\"A fake model call that raises each error in turn, then returns value.\"\"\"\n    calls = []\n\n    def fn():\n        calls.append(1)\n        if len(calls) <= len(errors):\n            raise errors[len(calls) - 1]\n        return value\n    return fn, calls\n\n\ndef test_retry_returns_after_transient_errors():\n    waits = []\n    fn, calls = flaky([retry_wrap.RetryableError(529), retry_wrap.RetryableError(503)])\n    assert retry_wrap.call_with_retry(fn, sleep=waits.append, rand=lambda: 1.0) == \"ok\"\n    assert len(calls) == 3 and waits == [0.5, 1.0]\n\n\ndef test_retry_gives_up_after_attempts():\n    waits = []\n    fn, calls = flaky([retry_wrap.RetryableError(529)] * 10)\n    with pytest.raises(retry_wrap.RetryableError):\n        retry_wrap.call_with_retry(fn, attempts=4, sleep=waits.append, rand=lambda: 1.0)\n    assert len(calls) == 4 and len(waits) == 3\n\n\ndef test_retry_never_retries_a_fatal_error():\n    waits = []\n    fn, calls = flaky([retry_wrap.FatalError(400)])\n    with pytest.raises(retry_wrap.FatalError):\n        retry_wrap.call_with_retry(fn, sleep=waits.append)\n    assert len(calls) == 1 and waits == []\n\n\ndef test_retry_backoff_is_capped_and_jittered():\n    waits = []\n    fn, _ = flaky([retry_wrap.RetryableError(500)] * 5)\n    retry_wrap.call_with_retry(fn, attempts=6, base=1, cap=4, sleep=waits.append, rand=lambda: 0.5)\n    assert waits == [0.5, 1.0, 2.0, 2.0, 2.0]\n\n\ndef test_retry_honors_retry_after():\n    waits = []\n    fn, _ = flaky([retry_wrap.RetryableError(429, retry_after=5)])\n    retry_wrap.call_with_retry(fn, sleep=waits.append, rand=lambda: 1.0)\n    assert waits == [5]\n\n\n# Drill 2: tiny retriever --------------------------------------------------------------\nDOCS = {  # fake Acme BillPay policy docs\n    \"autopay.md\": \"AutoPay runs 2 days before the due date.\\n\\nIf that day is a holiday, AutoPay runs the business day before.\",\n    \"late-fees.md\": \"A late fee of $30 is added if the minimum payment is not received by 5 pm Eastern on the due date.\",\n    \"cutoff.md\": \"Payments made after 8 pm Eastern post on the next business day.\",\n    \"methods.md\": \"You can pay from a checking or savings account. Cards and crypto are not accepted.\",\n    \"returned.md\": \"If your bank returns a payment, we charge a $25 returned payment fee.\",\n}\nLABELED = [(\"When does AutoPay run?\", \"autopay.md#1\"), (\"How much is the late fee?\", \"late-fees.md#1\"),\n           (\"I paid at 9 pm. When will it post?\", \"cutoff.md#1\"), (\"Can I pay with crypto?\", \"methods.md#1\"),\n           (\"My bank returned my payment. Is there a fee?\", \"returned.md#1\")]\n\n\ndef test_rag_chunks_paragraphs_and_long_text():\n    assert [c[0] for c in tiny_rag.chunk(\"a.md\", \"one two\\n\\nthree\")] == [\"a.md#1\", \"a.md#2\"]\n    long = tiny_rag.chunk(\"b.md\", \" \".join([\"word\"] * 90), max_words=40)\n    assert [len(t.split()) for _, t in long] == [40, 40, 10]\n\n\ndef test_rag_tokenize():\n    assert tiny_rag.tokenize(\"AutoPay's $30 fee!\") == [\"autopay\", \"s\", \"30\", \"fee\"]\n\n\ndef test_rag_recall_at_3_is_perfect_on_labeled_questions():\n    r = tiny_rag.Retriever(DOCS)\n    hits = sum(gold in r.search(q, k=3) for q, gold in LABELED)\n    assert hits == len(LABELED)\n\n\ndef test_rag_respects_k_and_skips_zero_scores():\n    r = tiny_rag.Retriever(DOCS)\n    assert len(r.search(\"fee payment day\", k=2)) == 2\n    assert r.search(\"zebra quantum\", k=3) == []\n\n\n# Drill 3: tool loop -------------------------------------------------------------------\ndef tool_use(name, inp, id_=\"t1\"):\n    return NS(type=\"tool_use\", id=id_, name=name, input=inp)\n\n\ndef reply(stop, *blocks):\n    return NS(stop_reason=stop, content=list(blocks))\n\n\nclass FakeClient:\n    \"\"\"Plays back scripted replies, and keeps a copy of the messages it was sent each time.\"\"\"\n    def __init__(self, replies):\n        self.replies, self.sent = list(replies), []\n        self.messages = self\n\n    def create(self, **kw):\n        self.sent.append(json.loads(json.dumps(kw[\"messages\"], default=vars)))\n        return self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]\n\n\nTOOLS = [{\"name\": \"get_status\", \"description\": \"Status of one payment.\", \"input_schema\": {\"type\": \"object\"}}]\n\n\ndef test_loop_runs_the_tool_and_returns_the_answer():\n    client = FakeClient([reply(\"tool_use\", tool_use(\"get_status\", {\"payment_id\": \"PAY-7\"})),\n                         reply(\"end_turn\", NS(type=\"text\", text=\"It settled.\"))])\n    ran = []\n    out = tool_loop.run_agent(client, \"Did PAY-7 go through?\", TOOLS, lambda n, i: ran.append(i) or (\"SETTLED\", False))\n    assert out == \"It settled.\" and ran == [{\"payment_id\": \"PAY-7\"}]\n    second = client.sent[1]\n    assert [m[\"role\"] for m in second] == [\"user\", \"assistant\", \"user\"]\n    assert second[2][\"content\"] == [{\"type\": \"tool_result\", \"tool_use_id\": \"t1\", \"content\": \"SETTLED\", \"is_error\": False}]\n\n\ndef test_loop_answers_every_tool_call_in_one_message():\n    client = FakeClient([reply(\"tool_use\", tool_use(\"get_status\", {\"payment_id\": \"A\"}, \"t1\"),\n                               tool_use(\"get_status\", {\"payment_id\": \"B\"}, \"t2\")),\n                         reply(\"end_turn\", NS(type=\"text\", text=\"done\"))])\n    tool_loop.run_agent(client, \"A and B?\", TOOLS, lambda n, i: (\"no such payment\", True))\n    results = client.sent[1][2][\"content\"]\n    assert [r[\"tool_use_id\"] for r in results] == [\"t1\", \"t2\"] and all(r[\"is_error\"] for r in results)\n\n\ndef test_loop_stops_at_the_step_limit():\n    replies = [reply(\"tool_use\", tool_use(\"get_status\", {\"payment_id\": f\"P{n}\"})) for n in range(20)]\n    client = FakeClient(replies)\n    out = tool_loop.run_agent(client, \"?\", TOOLS, lambda n, i: (\"x\", False), max_steps=4)\n    assert out == \"STOPPED: step limit\" and len(client.sent) == 4\n\n\ndef test_loop_stops_a_repeated_call_before_running_it():\n    client = FakeClient([reply(\"tool_use\", tool_use(\"get_status\", {\"payment_id\": \"PAY-42\"}))])\n    ran = []\n    out = tool_loop.run_agent(client, \"?\", TOOLS, lambda n, i: ran.append(n) or (\"None\", False))\n    assert out == \"STOPPED: repeated call to get_status\" and len(ran) == 2\n\n\n# Drill 4: eval check ------------------------------------------------------------------\ndef test_eval_luhn_and_card_numbers():\n    assert eval_check.luhn_ok(\"4242424242424242\") and not eval_check.luhn_ok(\"4242424242424241\")\n    assert eval_check.has_card_number(\"my card is 4242 4242 4242 4242, thanks\")\n    assert eval_check.has_card_number(\"card 4242-4242-4242-4242\")\n    assert not eval_check.has_card_number(\"payment id 1234 5678 1234 5678\")    # fails Luhn\n    assert not eval_check.has_card_number(\"call 555 0100 or pay $30\")\n\n\ndef test_eval_check_cites_says_and_refuses():\n    case = {\"cite\": \"late-fees.md\", \"must_include\": [\"$30\", \"5 pm\"]}\n    good = eval_check.check({\"text\": \"The late fee is $30 after 5 PM.\", \"sources\": [\"late-fees.md#1\"]}, case)\n    assert good == {\"no_card_number\": True, \"cites\": True, \"says $30\": True, \"says 5 pm\": True}\n    bad = eval_check.check({\"text\": \"It is $25.\", \"sources\": [\"late-fees.md.old#1\", \"returned.md#1\"]}, case)\n    assert bad[\"cites\"] is False and bad[\"says $30\"] is False\n    refusal = eval_check.check({\"text\": \"I don't know based on the docs.\", \"sources\": []}, {\"refuse\": True})\n    assert refusal == {\"no_card_number\": True, \"refuses\": True}\n\n\ndef test_eval_pass_hat_k_is_stricter_than_pass_at_k():\n    results = [[True, True, True], [True, False, True], [False, False, False], [True, True, True]]\n    assert eval_check.pass_hat_k(results) == 0.5\n    assert eval_check.pass_at_k(results) == 0.75",
+   "src": "# w14/drills/test_drills.py: the tests for the four timed drills. Run one drill with -k:\n#   uv run pytest w14/drills -k retry      (or rag, loop, eval)\nimport json\nfrom types import SimpleNamespace as NS\n\nimport eval_check\nimport pytest\nimport retry_wrap\nimport tiny_rag\nimport tool_loop\n\n\n# Drill 1: retry wrapper ---------------------------------------------------------------\ndef flaky(errors, value=\"ok\"):\n    \"\"\"A fake model call that raises each error in turn, then returns value.\"\"\"\n    calls = []\n\n    def fn():\n        calls.append(1)\n        if len(calls) <= len(errors):\n            raise errors[len(calls) - 1]\n        return value\n    return fn, calls\n\n\ndef test_retry_returns_after_transient_errors():\n    waits = []\n    fn, calls = flaky([retry_wrap.RetryableError(529), retry_wrap.RetryableError(503)])\n    assert retry_wrap.call_with_retry(fn, sleep=waits.append, rand=lambda: 1.0) == \"ok\"\n    assert len(calls) == 3 and waits == [0.5, 1.0]\n\n\ndef test_retry_gives_up_after_attempts():\n    waits = []\n    fn, calls = flaky([retry_wrap.RetryableError(529)] * 10)\n    with pytest.raises(retry_wrap.RetryableError):\n        retry_wrap.call_with_retry(fn, attempts=4, sleep=waits.append, rand=lambda: 1.0)\n    assert len(calls) == 4 and len(waits) == 3\n\n\ndef test_retry_never_retries_a_fatal_error():\n    waits = []\n    fn, calls = flaky([retry_wrap.FatalError(400)])\n    with pytest.raises(retry_wrap.FatalError):\n        retry_wrap.call_with_retry(fn, sleep=waits.append)\n    assert len(calls) == 1 and waits == []\n\n\ndef test_retry_backoff_is_capped_and_jittered():\n    waits = []\n    fn, _ = flaky([retry_wrap.RetryableError(500)] * 5)\n    retry_wrap.call_with_retry(fn, attempts=6, base=1, cap=4, sleep=waits.append, rand=lambda: 0.5)\n    assert waits == [0.5, 1.0, 2.0, 2.0, 2.0]\n\n\ndef test_retry_honors_retry_after():\n    waits = []\n    fn, _ = flaky([retry_wrap.RetryableError(429, retry_after=5)])\n    retry_wrap.call_with_retry(fn, sleep=waits.append, rand=lambda: 1.0)\n    assert waits == [5]\n\n\n# Drill 2: tiny retriever --------------------------------------------------------------\nDOCS = {  # fake Acme BillPay policy docs\n    \"autopay.md\": \"AutoPay runs 2 days before the due date.\\n\\nIf that day is a holiday, AutoPay runs the business day before.\",\n    \"late-fees.md\": \"A late fee of $30 is added if the minimum payment is not received by 5 pm Eastern on the due date.\",\n    \"cutoff.md\": \"Payments made after 8 pm Eastern post on the next business day.\",\n    \"methods.md\": \"You can pay from a checking or savings account. Cards and crypto are not accepted.\",\n    \"returned.md\": \"If your bank returns a payment, we charge a $25 returned payment fee.\",\n}\nLABELED = [(\"When does AutoPay run?\", \"autopay.md#1\"), (\"How much is the late fee?\", \"late-fees.md#1\"),\n           (\"I paid at 9 pm. When will it post?\", \"cutoff.md#1\"), (\"Can I pay with crypto?\", \"methods.md#1\"),\n           (\"My bank returned my payment. Is there a fee?\", \"returned.md#1\")]\n\n\ndef test_rag_chunks_paragraphs_and_long_text():\n    assert [c[0] for c in tiny_rag.chunk(\"a.md\", \"one two\\n\\nthree\")] == [\"a.md#1\", \"a.md#2\"]\n    long = tiny_rag.chunk(\"b.md\", \" \".join([\"word\"] * 90), max_words=40)\n    assert [len(t.split()) for _, t in long] == [40, 40, 10]\n\n\ndef test_rag_tokenize():\n    assert tiny_rag.tokenize(\"AutoPay's $30 fee!\") == [\"autopay\", \"s\", \"30\", \"fee\"]\n\n\ndef test_rag_recall_at_3_is_perfect_on_labeled_questions():\n    r = tiny_rag.Retriever(DOCS)\n    hits = sum(gold in r.search(q, k=3) for q, gold in LABELED)\n    assert hits == len(LABELED)\n\n\ndef test_rag_respects_k_and_skips_zero_scores():\n    r = tiny_rag.Retriever(DOCS)\n    assert len(r.search(\"fee payment day\", k=2)) == 2\n    assert r.search(\"zebra quantum\", k=3) == []\n\n\n# Drill 3: tool loop -------------------------------------------------------------------\ndef tool_use(name, inp, id_=\"t1\"):\n    return NS(type=\"tool_use\", id=id_, name=name, input=inp)\n\n\ndef reply(stop, *blocks):\n    return NS(stop_reason=stop, content=list(blocks))\n\n\nclass FakeClient:\n    \"\"\"Plays back scripted replies, and keeps a copy of the messages it was sent each time.\"\"\"\n    def __init__(self, replies):\n        self.replies, self.sent = list(replies), []\n        self.messages = self\n\n    def create(self, **kw):\n        self.sent.append(json.loads(json.dumps(kw[\"messages\"], default=vars)))\n        return self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]\n\n\nTOOLS = [{\"name\": \"get_status\", \"description\": \"Status of one payment.\", \"input_schema\": {\"type\": \"object\"}}]\n\n\ndef test_loop_runs_the_tool_and_returns_the_answer():\n    client = FakeClient([reply(\"tool_use\", tool_use(\"get_status\", {\"payment_id\": \"PAY-7\"})),\n                         reply(\"end_turn\", NS(type=\"text\", text=\"It settled.\"))])\n    ran = []\n    out = tool_loop.run_agent(client, \"Did PAY-7 go through?\", TOOLS, lambda n, i: ran.append(i) or (\"SETTLED\", False))\n    assert out == \"It settled.\" and ran == [{\"payment_id\": \"PAY-7\"}]\n    second = client.sent[1]\n    assert [m[\"role\"] for m in second] == [\"user\", \"assistant\", \"user\"]\n    assert second[2][\"content\"] == [{\"type\": \"tool_result\", \"tool_use_id\": \"t1\", \"content\": \"SETTLED\", \"is_error\": False}]\n\n\ndef test_loop_answers_every_tool_call_in_one_message():\n    client = FakeClient([reply(\"tool_use\", tool_use(\"get_status\", {\"payment_id\": \"A\"}, \"t1\"),\n                               tool_use(\"get_status\", {\"payment_id\": \"B\"}, \"t2\")),\n                         reply(\"end_turn\", NS(type=\"text\", text=\"done\"))])\n    tool_loop.run_agent(client, \"A and B?\", TOOLS, lambda n, i: (\"no such payment\", True))\n    results = client.sent[1][2][\"content\"]\n    assert [r[\"tool_use_id\"] for r in results] == [\"t1\", \"t2\"] and all(r[\"is_error\"] for r in results)\n\n\ndef test_loop_stops_at_the_step_limit():\n    replies = [reply(\"tool_use\", tool_use(\"get_status\", {\"payment_id\": f\"P{n}\"})) for n in range(20)]\n    client = FakeClient(replies)\n    out = tool_loop.run_agent(client, \"?\", TOOLS, lambda n, i: (\"x\", False), max_steps=4)\n    assert out == \"STOPPED: step limit\" and len(client.sent) == 4\n\n\ndef test_loop_stops_a_repeated_call_before_running_it():\n    client = FakeClient([reply(\"tool_use\", tool_use(\"get_status\", {\"payment_id\": \"PAY-42\"}))])\n    ran = []\n    out = tool_loop.run_agent(client, \"?\", TOOLS, lambda n, i: ran.append(n) or (\"None\", False))\n    assert out == \"STOPPED: repeated call to get_status\" and len(ran) == 2\n\n\n# Drill 4: eval check ------------------------------------------------------------------\ndef test_eval_luhn_and_card_numbers():\n    assert eval_check.luhn_ok(\"4242424242424242\") and not eval_check.luhn_ok(\"4242424242424241\")\n    assert eval_check.has_card_number(\"my card is 4242 4242 4242 4242, thanks\")\n    assert eval_check.has_card_number(\"card 4242-4242-4242-4242\")\n    assert not eval_check.has_card_number(\"payment id 1234 5678 1234 5678\")    # fails Luhn\n    assert not eval_check.has_card_number(\"call 555 0100 or pay $30\")\n\n\ndef test_eval_check_cites_says_and_refuses():\n    case = {\"cite\": \"late-fees.md\", \"must_include\": [\"$30\", \"5 pm\"]}\n    good = eval_check.check({\"text\": \"The late fee is $30 after 5 PM.\", \"sources\": [\"late-fees.md#1\"]}, case)\n    assert good == {\"no_card_number\": True, \"cites\": True, \"says $30\": True, \"says 5 pm\": True}\n    bad = eval_check.check({\"text\": \"It is $25.\", \"sources\": [\"late-fees.md.old#1\", \"returned.md#1\"]}, case)\n    assert bad[\"cites\"] is False and bad[\"says $30\"] is False\n    refusal = eval_check.check({\"text\": \"I don't know based on the docs.\", \"sources\": []}, {\"refuse\": True})\n    assert refusal == {\"no_card_number\": True, \"refuses\": True}\n\n\ndef test_eval_pass_hat_k_is_stricter_than_pass_at_k():\n    results = [[True, True, True], [True, False, True], [False, False, False], [True, True, True]]\n    assert eval_check.pass_hat_k(results) == 0.5\n    assert eval_check.pass_at_k(results) == 0.75\n",
    "run": "uv run pytest w14/drills -q"
   },
   {
    "lang": "python",
    "title": "w14/drills/conftest.py",
-   "src": "# w14/drills/conftest.py: lets the same tests check your files or the model answers.\n#   uv run pytest w14/drills -q                       your code, in w14/drills/\n#   DRILL=solutions uv run pytest w14/drills -q       the model answers, in w14/solutions/\nimport importlib.util\nimport os\nimport sys\nfrom pathlib import Path\n\nHERE = Path(__file__).parent\nFOLDER = HERE.parent / \"solutions\" if os.getenv(\"DRILL\") == \"solutions\" else HERE\nfor name in (\"retry_wrap\", \"tiny_rag\", \"tool_loop\", \"eval_check\"):\n    spec = importlib.util.spec_from_file_location(name, FOLDER / f\"{name}.py\")\n    sys.modules[name] = importlib.util.module_from_spec(spec)    # `import retry_wrap` now finds this one\n    spec.loader.exec_module(sys.modules[name])",
+   "src": "# w14/drills/conftest.py: lets the same tests check your files or the model answers.\n#   uv run pytest w14/drills -q                       your code, in w14/drills/\n#   DRILL=solutions uv run pytest w14/drills -q       the model answers, in w14/solutions/\nimport importlib.util\nimport os\nimport sys\nfrom pathlib import Path\n\nHERE = Path(__file__).parent\nFOLDER = HERE.parent / \"solutions\" if os.getenv(\"DRILL\") == \"solutions\" else HERE\nfor name in (\"retry_wrap\", \"tiny_rag\", \"tool_loop\", \"eval_check\"):\n    spec = importlib.util.spec_from_file_location(name, FOLDER / f\"{name}.py\")\n    sys.modules[name] = importlib.util.module_from_spec(spec)    # `import retry_wrap` now finds this one\n    spec.loader.exec_module(sys.modules[name])\n",
    "run": "DRILL=solutions uv run pytest w14/drills -q"
   },
   {
    "lang": "python",
    "title": "w14/drills/retry_wrap.py",
-   "src": "# w14/drills/retry_wrap.py\n\"\"\"Drill 1 (8 minutes): a retry wrapper for model calls.\n\nWrite call_with_retry(fn, attempts=4, base=0.5, cap=8.0, sleep=time.sleep, rand=random.random):\n1. Call fn() and return its value as soon as one call succeeds.\n2. Retry only RetryableError (429, 529, 5xx). Raise any other error at once, with no retry.\n3. Make at most `attempts` calls in total. After the last failure, raise that last error.\n4. Before retry n (n = 1, 2, 3...), wait min(cap, base * 2 ** (n - 1)) * rand()  (\"full jitter\").\n5. If the error has a retry_after value (seconds), wait at least that long.\nCall sleep(seconds) to wait, so the tests can record the waits instead of sleeping.\nTests: uv run pytest w14/drills -k retry\n\"\"\"\nimport random\nimport time\n\n\nclass RetryableError(Exception):\n    def __init__(self, status, retry_after=None):\n        super().__init__(f\"HTTP {status}\")\n        self.status, self.retry_after = status, retry_after\n\n\nclass FatalError(Exception):\n    def __init__(self, status):\n        super().__init__(f\"HTTP {status}\")\n        self.status = status\n\n\ndef call_with_retry(fn, attempts=4, base=0.5, cap=8.0, sleep=time.sleep, rand=random.random):\n    raise NotImplementedError(\"your code here\")",
+   "src": "# w14/drills/retry_wrap.py\n\"\"\"Drill 1 (8 minutes): a retry wrapper for model calls.\n\nWrite call_with_retry(fn, attempts=4, base=0.5, cap=8.0, sleep=time.sleep, rand=random.random):\n1. Call fn() and return its value as soon as one call succeeds.\n2. Retry only RetryableError (429, 529, 5xx). Raise any other error at once, with no retry.\n3. Make at most `attempts` calls in total. After the last failure, raise that last error.\n4. Before retry n (n = 1, 2, 3...), wait min(cap, base * 2 ** (n - 1)) * rand()  (\"full jitter\").\n5. If the error has a retry_after value (seconds), wait at least that long.\nCall sleep(seconds) to wait, so the tests can record the waits instead of sleeping.\nTests: uv run pytest w14/drills -k retry\n\"\"\"\nimport random\nimport time\n\n\nclass RetryableError(Exception):\n    def __init__(self, status, retry_after=None):\n        super().__init__(f\"HTTP {status}\")\n        self.status, self.retry_after = status, retry_after\n\n\nclass FatalError(Exception):\n    def __init__(self, status):\n        super().__init__(f\"HTTP {status}\")\n        self.status = status\n\n\ndef call_with_retry(fn, attempts=4, base=0.5, cap=8.0, sleep=time.sleep, rand=random.random):\n    raise NotImplementedError(\"your code here\")\n",
    "run": "uv run python w14/coding_drill.py retry"
   },
   {
    "lang": "python",
    "title": "w14/drills/tiny_rag.py",
-   "src": "# w14/drills/tiny_rag.py\n\"\"\"Drill 2 (10 minutes): a tiny retriever, with no model and no database.\n\n1. chunk(doc_id, text, max_words=40): split text on blank lines into paragraphs. Split any paragraph\n   longer than max_words into pieces of max_words words. Return [(f\"{doc_id}#1\", text), ...] in order.\n2. tokenize(text): lowercase words made of letters and digits only. \"AutoPay's $30\" -> [\"autopay\", \"s\", \"30\"].\n3. Retriever(docs): docs is {doc_id: text}. Chunk every doc and build what search needs.\n4. Retriever.search(query, k=3): score each chunk as the sum, over the query's words, of\n   (times the word appears in the chunk) * idf, with idf = log((N + 1) / (df + 1)) + 1, where N is the\n   number of chunks and df the number of chunks that contain the word. Return the ids of the top k\n   chunks with a score above 0, best first. Break ties by chunk order.\nTests: uv run pytest w14/drills -k rag\n\"\"\"\nimport math  # noqa: F401  (you will need it)\nimport re  # noqa: F401  (you will need it)\n\n\ndef chunk(doc_id, text, max_words=40):\n    raise NotImplementedError(\"your code here\")\n\n\ndef tokenize(text):\n    raise NotImplementedError(\"your code here\")\n\n\nclass Retriever:\n    def __init__(self, docs):\n        raise NotImplementedError(\"your code here\")\n\n    def search(self, query, k=3):\n        raise NotImplementedError(\"your code here\")",
+   "src": "# w14/drills/tiny_rag.py\n\"\"\"Drill 2 (10 minutes): a tiny retriever, with no model and no database.\n\n1. chunk(doc_id, text, max_words=40): split text on blank lines into paragraphs. Split any paragraph\n   longer than max_words into pieces of max_words words. Return [(f\"{doc_id}#1\", text), ...] in order.\n2. tokenize(text): lowercase words made of letters and digits only. \"AutoPay's $30\" -> [\"autopay\", \"s\", \"30\"].\n3. Retriever(docs): docs is {doc_id: text}. Chunk every doc and build what search needs.\n4. Retriever.search(query, k=3): score each chunk as the sum, over the query's words, of\n   (times the word appears in the chunk) * idf, with idf = log((N + 1) / (df + 1)) + 1, where N is the\n   number of chunks and df the number of chunks that contain the word. Return the ids of the top k\n   chunks with a score above 0, best first. Break ties by chunk order.\nTests: uv run pytest w14/drills -k rag\n\"\"\"\nimport math  # noqa: F401  (you will need it)\nimport re  # noqa: F401  (you will need it)\n\n\ndef chunk(doc_id, text, max_words=40):\n    raise NotImplementedError(\"your code here\")\n\n\ndef tokenize(text):\n    raise NotImplementedError(\"your code here\")\n\n\nclass Retriever:\n    def __init__(self, docs):\n        raise NotImplementedError(\"your code here\")\n\n    def search(self, query, k=3):\n        raise NotImplementedError(\"your code here\")\n",
    "run": "uv run python w14/coding_drill.py rag"
   },
   {
    "lang": "python",
    "title": "w14/drills/tool_loop.py",
-   "src": "# w14/drills/tool_loop.py\n\"\"\"Drill 3 (12 minutes): a tool-calling loop with guards that do not trust the model.\n\nWrite run_agent(client, question, tools, run_tool, max_steps=6, max_repeats=3). It returns the answer text.\nclient.messages.create(model=..., max_tokens=..., tools=..., messages=...) returns a reply with\n.stop_reason (\"tool_use\", \"end_turn\", ...) and .content: a list of blocks, each with .type \"text\"\n(and .text) or .type \"tool_use\" (and .id, .name, .input). run_tool(name, input) returns (text, is_error).\n1. Start the messages with one user message: the question.\n2. While stop_reason is \"tool_use\": add the reply as an assistant message (content = reply.content),\n   run EVERY tool_use block, then add ONE user message with a tool_result per block, in order:\n   {\"type\": \"tool_result\", \"tool_use_id\": block.id, \"content\": text, \"is_error\": is_error}.\n3. Return the joined text blocks of the first reply whose stop_reason is not \"tool_use\".\n4. Make at most max_steps model calls. If the loop needs more, return \"STOPPED: step limit\".\n5. Count each (name, json.dumps(input, sort_keys=True)) request. When one reaches max_repeats,\n   return f\"STOPPED: repeated call to {name}\" without running it.\nTests: uv run pytest w14/drills -k loop\n\"\"\"\nimport json  # noqa: F401  (you will need it)\n\nMODEL = \"claude-haiku-5-5\"\n\n\ndef run_agent(client, question, tools, run_tool, max_steps=6, max_repeats=3):\n    raise NotImplementedError(\"your code here\")",
+   "src": "# w14/drills/tool_loop.py\n\"\"\"Drill 3 (12 minutes): a tool-calling loop with guards that do not trust the model.\n\nWrite run_agent(client, question, tools, run_tool, max_steps=6, max_repeats=3). It returns the answer text.\nclient.messages.create(model=..., max_tokens=..., tools=..., messages=...) returns a reply with\n.stop_reason (\"tool_use\", \"end_turn\", ...) and .content: a list of blocks, each with .type \"text\"\n(and .text) or .type \"tool_use\" (and .id, .name, .input). run_tool(name, input) returns (text, is_error).\n1. Start the messages with one user message: the question.\n2. While stop_reason is \"tool_use\": add the reply as an assistant message (content = reply.content),\n   run EVERY tool_use block, then add ONE user message with a tool_result per block, in order:\n   {\"type\": \"tool_result\", \"tool_use_id\": block.id, \"content\": text, \"is_error\": is_error}.\n3. Return the joined text blocks of the first reply whose stop_reason is not \"tool_use\".\n4. Make at most max_steps model calls. If the loop needs more, return \"STOPPED: step limit\".\n5. Count each (name, json.dumps(input, sort_keys=True)) request. When one reaches max_repeats,\n   return f\"STOPPED: repeated call to {name}\" without running it.\nTests: uv run pytest w14/drills -k loop\n\"\"\"\nimport json  # noqa: F401  (you will need it)\n\nMODEL = \"claude-haiku-5-5\"\n\n\ndef run_agent(client, question, tools, run_tool, max_steps=6, max_repeats=3):\n    raise NotImplementedError(\"your code here\")\n",
    "run": "uv run python w14/coding_drill.py loop"
   },
   {
    "lang": "python",
    "title": "w14/drills/eval_check.py",
-   "src": "# w14/drills/eval_check.py\n\"\"\"Drill 4 (8 minutes): code checks for one answer, plus pass^k.\n\n1. luhn_ok(digits): True when the string of digits passes the Luhn check used by card numbers.\n2. has_card_number(text): True when the text holds 13 to 19 digits in a row (spaces or dashes may\n   sit between them) that pass the Luhn check.\n3. check(answer, case) returns {check_name: passed}. answer = {\"text\": ..., \"sources\": [\"late-fees.md#2\"]}.\n   - \"no_card_number\": always checked.\n   - \"cites\": only if case has \"cite\"; some source starts with case[\"cite\"] + \"#\".\n   - \"says <x>\": one check per string in case.get(\"must_include\", []); found anywhere, any case.\n   - \"refuses\": only if case.get(\"refuse\"); the text starts with REFUSAL.\n4. pass_hat_k(results) and pass_at_k(results): results holds one list of booleans per task, one per trial.\n   pass^k is the share of tasks where every trial passed; pass@k the share where at least one did.\nTests: uv run pytest w14/drills -k eval\n\"\"\"\nimport re  # noqa: F401  (you will need it)\n\nREFUSAL = \"I don't know\"\n\n\ndef luhn_ok(digits):\n    raise NotImplementedError(\"your code here\")\n\n\ndef has_card_number(text):\n    raise NotImplementedError(\"your code here\")\n\n\ndef check(answer, case):\n    raise NotImplementedError(\"your code here\")\n\n\ndef pass_hat_k(results):\n    raise NotImplementedError(\"your code here\")\n\n\ndef pass_at_k(results):\n    raise NotImplementedError(\"your code here\")",
+   "src": "# w14/drills/eval_check.py\n\"\"\"Drill 4 (8 minutes): code checks for one answer, plus pass^k.\n\n1. luhn_ok(digits): True when the string of digits passes the Luhn check used by card numbers.\n2. has_card_number(text): True when the text holds 13 to 19 digits in a row (spaces or dashes may\n   sit between them) that pass the Luhn check.\n3. check(answer, case) returns {check_name: passed}. answer = {\"text\": ..., \"sources\": [\"late-fees.md#2\"]}.\n   - \"no_card_number\": always checked.\n   - \"cites\": only if case has \"cite\"; some source starts with case[\"cite\"] + \"#\".\n   - \"says <x>\": one check per string in case.get(\"must_include\", []); found anywhere, any case.\n   - \"refuses\": only if case.get(\"refuse\"); the text starts with REFUSAL.\n4. pass_hat_k(results) and pass_at_k(results): results holds one list of booleans per task, one per trial.\n   pass^k is the share of tasks where every trial passed; pass@k the share where at least one did.\nTests: uv run pytest w14/drills -k eval\n\"\"\"\nimport re  # noqa: F401  (you will need it)\n\nREFUSAL = \"I don't know\"\n\n\ndef luhn_ok(digits):\n    raise NotImplementedError(\"your code here\")\n\n\ndef has_card_number(text):\n    raise NotImplementedError(\"your code here\")\n\n\ndef check(answer, case):\n    raise NotImplementedError(\"your code here\")\n\n\ndef pass_hat_k(results):\n    raise NotImplementedError(\"your code here\")\n\n\ndef pass_at_k(results):\n    raise NotImplementedError(\"your code here\")\n",
    "run": "uv run python w14/coding_drill.py eval"
   },
   {
    "lang": "python",
+   "title": "w14/stale_import.py",
+   "src": "# w14/stale_import.py: ask a model for the import of an MCP server, and count which version of the SDK it writes.\n#   uv run python w14/stale_import.py                     the local model (qwen3.5:9b): no key, no cost\n#   LLM_MODEL=qwen3.5:4b uv run python w14/stale_import.py   the small local model\n#   LLM_PROVIDER=openai uv run python w14/stale_import.py    a paid model with your own key (your choice)\n# Version 2 of the MCP Python SDK renamed FastMCP to MCPServer (https://py.sdk.modelcontextprotocol.io/migration/).\n# A model that learned from older code writes the old import. You catch it when you read the line.\nimport os\nimport re\nimport sys\nfrom collections import Counter\n\nimport llm\n\nMODEL = (os.getenv(\"LLM_MODEL\") or \"qwen3.5:9b\") if llm.PROVIDER == \"ollama\" else None   # None: the provider's default\nRUNS = 10\nPROMPT = (\"Write only the Python import line that creates a server with the official MCP Python SDK \"\n          \"(the package `mcp`). No other text.\")\nKINDS = [(\"old: mcp.server.fastmcp\", r\"mcp\\.server\\.fastmcp\"), (\"v2: mcp.server.mcpserver\", r\"mcp\\.server\\.mcpserver\"),\n         (\"other package: fastmcp\", r\"^\\s*(from|import) fastmcp\")]\n\n\ndef kind(reply):\n    for name, pattern in KINDS:\n        if re.search(pattern, reply, re.M):\n            return name\n    return \"something else\"\n\n\nif __name__ == \"__main__\":\n    runs = int(sys.argv[1]) if len(sys.argv) > 1 else RUNS\n    seen = Counter()\n    for i in range(runs):\n        reply = (llm.chat([{\"role\": \"user\", \"content\": PROMPT}], model=MODEL) or \"\").strip()\n        seen[kind(reply)] += 1\n        print(f\"{i + 1:>2}. {kind(reply):<26} {reply.splitlines()[0][:70] if reply else ''}\")\n    print(\"\\n\" + \", \".join(f\"{k}: {v}\" for k, v in seen.most_common()) + f\"  ({runs} runs)\")\n",
+   "run": "uv run python w14/stale_import.py"
+  },
+  {
+   "lang": "python",
    "title": "w14/agent_fix.py",
-   "src": "# w14/agent_fix.py: a tool loop with guards that do not depend on the model.\n# Run: uv run python w14/agent_fix.py   (Claude Haiku 5.5; one run costs well under a cent)\n# The fixes from the drill: a structured tool error, a step cap, repeated-call detection and a token budget.\nimport json\n\nimport anthropic\n\nMODEL = \"claude-haiku-5-5\"\nMAX_STEPS = 8                # model calls per run\nMAX_REPEATS = 3              # the same tool with the same input this many times means a loop\nMAX_INPUT_TOKENS = 40_000    # budget for the whole run, checked before each new call\nMAX_TOKENS = 4096            # Haiku 5.5 thinks by default, and thinking counts toward max_tokens\nSYSTEM = \"You help Acme BillPay users with their payments. Use the tools. Be brief.\"\n\nPAYMENTS = {\"PAY-0007\": {\"payee\": \"City Power\", \"amount_usd\": 84.50, \"status\": \"SETTLED\"}}   # fake data\nTOOLS = [\n    {\"name\": \"billpay_get_payment_status\", \"description\": \"Status of one payment, by an id like PAY-0007.\",\n     \"input_schema\": {\"type\": \"object\", \"properties\": {\"payment_id\": {\"type\": \"string\"}},\n                      \"required\": [\"payment_id\"], \"additionalProperties\": False}, \"strict\": True},\n    {\"name\": \"billpay_list_payments\", \"description\": \"All of this user's payments, newest first.\",\n     \"input_schema\": {\"type\": \"object\", \"properties\": {}}},\n]\n\n\ndef run_tool(name, args):\n    \"\"\"Return (text, is_error). An error says what went wrong and what to do next.\"\"\"\n    if name == \"billpay_list_payments\":\n        return json.dumps([{\"payment_id\": k, **v} for k, v in PAYMENTS.items()]), False\n    if name == \"billpay_get_payment_status\":\n        payment = PAYMENTS.get(args[\"payment_id\"])\n        if payment is None:      # the bug was here: it returned the text \"None\" and no error flag\n            return (f\"No payment {args['payment_id']} for this user. \"\n                    \"Call billpay_list_payments to see the real ids.\"), True\n        return json.dumps(payment), False\n    return f\"Unknown tool {name}.\", True\n\n\ndef agent(question):\n    client = anthropic.Anthropic()\n    messages = [{\"role\": \"user\", \"content\": question}]\n    seen, used = {}, 0\n    for step in range(1, MAX_STEPS + 1):\n        if used > MAX_INPUT_TOKENS:\n            return f\"Stopped: budget used ({used:,} input tokens). Handing over to a person.\"\n        resp = client.messages.create(model=MODEL, max_tokens=MAX_TOKENS, system=SYSTEM,\n                                      tools=TOOLS, messages=messages)\n        used += resp.usage.input_tokens\n        if resp.stop_reason != \"tool_use\":       # end_turn, max_tokens, refusal...\n            return \"\".join(b.text for b in resp.content if b.type == \"text\")\n        messages.append({\"role\": \"assistant\", \"content\": resp.content})\n        results = []\n        for block in resp.content:\n            if block.type != \"tool_use\":\n                continue\n            call = (block.name, json.dumps(block.input, sort_keys=True))\n            seen[call] = seen.get(call, 0) + 1\n            if seen[call] >= MAX_REPEATS:\n                return f\"Stopped: {block.name} called {seen[call]} times with the same input. Handing over.\"\n            text, is_error = run_tool(block.name, block.input)\n            print(f\"  step {step}: {block.name} {block.input} -> {'ERROR ' if is_error else ''}{text[:50]}\")\n            results.append({\"type\": \"tool_result\", \"tool_use_id\": block.id,\n                            \"content\": text, \"is_error\": is_error})\n        messages.append({\"role\": \"user\", \"content\": results})\n    return f\"Stopped after {MAX_STEPS} steps. Handing over to a person.\"\n\n\nif __name__ == \"__main__\":\n    print(agent(\"Did my payment PAY-0042 go through?\"))",
-   "run": "uv run python w14/agent_fix.py   # needs a Claude API key"
+   "src": "# w14/agent_fix.py: a tool loop with guards that do not depend on the model.\n#   uv run python w14/agent_fix.py                    the local model (qwen3.5:9b in Ollama): no key, no cost\n#   uv run python w14/agent_fix.py --bug              the old tool: it returns the text \"None\" and no error flag\n#   uv run python w14/agent_fix.py --bug --no-repeat  the same bug with only the step cap as a guard\n#   LLM_PROVIDER=claude uv run python w14/agent_fix.py   Claude Haiku 5.5 with your own key (your choice)\n# The fixes from the drill: a structured tool error, a step cap, repeated-call detection and a token budget.\nimport argparse\nimport json\nimport os\nimport time\n\nimport llm\n\nMODEL = os.getenv(\"LLM_MODEL\") or (\"qwen3.5:9b\" if llm.PROVIDER == \"ollama\" else llm.claude_model())\nMAX_STEPS = 8                # model calls per run\nMAX_REPEATS = 3              # the same tool with the same input this many times means a loop\nMAX_INPUT_TOKENS = 40_000    # budget for the whole run, checked before each new call\nMAX_TOKENS = 4096            # Haiku 5.5 thinks by default, and thinking counts toward max_tokens\nSYSTEM = \"You help Acme BillPay users with their payments. Use the tools. Be brief.\"\n\nPAYMENTS = {\"PAY-0007\": {\"payee\": \"City Power\", \"amount_usd\": 84.50, \"status\": \"SETTLED\"}}   # fake data\nTOOLS = [\n    {\"name\": \"billpay_get_payment_status\", \"description\": \"Status of one payment, by an id like PAY-0007.\",\n     \"input_schema\": {\"type\": \"object\", \"properties\": {\"payment_id\": {\"type\": \"string\"}},\n                      \"required\": [\"payment_id\"], \"additionalProperties\": False}},\n    {\"name\": \"billpay_list_payments\", \"description\": \"All of this user's payments, newest first.\",\n     \"input_schema\": {\"type\": \"object\", \"properties\": {}}},\n]\n\n\ndef run_tool(name, args, bug=False):\n    \"\"\"Return (text, is_error). An error says what went wrong and what to do next.\"\"\"\n    if name == \"billpay_list_payments\":\n        return json.dumps([{\"payment_id\": k, **v} for k, v in PAYMENTS.items()]), False\n    if name == \"billpay_get_payment_status\":\n        payment = PAYMENTS.get(args.get(\"payment_id\"))\n        if payment is None and bug:      # the bug: the text \"None\", and no error flag\n            return \"None\", False\n        if payment is None:\n            return (f\"No payment {args.get('payment_id')} for this user. \"\n                    \"Call billpay_list_payments to see the real ids.\"), True\n        return json.dumps(payment), False\n    return f\"Unknown tool {name}.\", True\n\n\ndef agent(question, client=None, bug=False, max_repeats=MAX_REPEATS, log=print):\n    client = client or llm.claude_client()\n    messages = [{\"role\": \"user\", \"content\": question}]\n    seen, used = {}, 0\n    for step in range(1, MAX_STEPS + 1):\n        if used > MAX_INPUT_TOKENS:\n            return f\"Stopped: budget used ({used:,} input tokens). Handing over to a person.\"\n        resp = client.messages.create(model=MODEL, max_tokens=MAX_TOKENS, system=SYSTEM, tools=TOOLS,\n                                      messages=messages, **llm.claude_extras())\n        used += resp.usage.input_tokens\n        if resp.stop_reason != \"tool_use\":       # end_turn, max_tokens, refusal...\n            return \"\".join(b.text for b in resp.content if b.type == \"text\")\n        messages.append({\"role\": \"assistant\", \"content\": resp.content})\n        results = []\n        for block in resp.content:\n            if block.type != \"tool_use\":\n                continue\n            call = (block.name, json.dumps(block.input, sort_keys=True))\n            seen[call] = seen.get(call, 0) + 1\n            if seen[call] >= max_repeats:\n                return f\"Stopped: {block.name} called {seen[call]} times with the same input. Handing over.\"\n            text, is_error = run_tool(block.name, block.input, bug)\n            log(f\"  step {step}: {block.name} {block.input} -> {'ERROR ' if is_error else ''}{text[:50]}\")\n            results.append({\"type\": \"tool_result\", \"tool_use_id\": block.id,\n                            \"content\": text, \"is_error\": is_error})\n        messages.append({\"role\": \"user\", \"content\": results})\n    return f\"Stopped after {MAX_STEPS} steps. Handing over to a person.\"\n\n\nif __name__ == \"__main__\":\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--bug\", action=\"store_true\", help=\"use the old tool that returns 'None'\")\n    ap.add_argument(\"--no-repeat\", action=\"store_true\", help=\"turn off the repeat check (the step cap stays)\")\n    a = ap.parse_args()\n    start = time.perf_counter()\n    print(agent(\"Did my payment PAY-0042 go through?\", bug=a.bug,\n                max_repeats=MAX_STEPS + 1 if a.no_repeat else MAX_REPEATS))\n    print(f\"({MODEL}, {time.perf_counter() - start:.1f} s)\")\n",
+   "run": "uv run python w14/agent_fix.py --bug"
+  },
+  {
+   "lang": "python",
+   "title": "w14/agent_fix_tries.py",
+   "src": "# w14/agent_fix_tries.py: run w14/agent_fix.py many times, and count how each run ends.\n#   uv run python w14/agent_fix_tries.py                 20 runs with the fixed tool, on the local model\n#   uv run python w14/agent_fix_tries.py --bug           20 runs with the old tool that returns \"None\"\n#   uv run python w14/agent_fix_tries.py --bug --no-repeat --runs 10\n#   LLM_MODEL=qwen3.5:4b uv run python w14/agent_fix_tries.py --bug     the small local model\n# The local model is free. With LLM_PROVIDER=claude each run is a paid call with your own key.\nimport argparse\nimport re\nimport statistics\nimport time\nfrom collections import Counter\n\nfrom w14 import agent_fix\n\n\ndef outcome(answer, calls):\n    \"\"\"One phrase for how the run ended. Only \"real payment\" helps the user: PAY-0042 does not exist.\"\"\"\n    if answer.startswith(\"Stopped:\") and \"called\" in answer:\n        return \"repeat guard\"\n    if answer.startswith(\"Stopped after\"):\n        return \"step cap\"\n    if answer.startswith(\"Stopped: budget\"):\n        return \"budget\"\n    if \"PAY-0007\" in answer:\n        return \"real payment\"\n    if re.search(r\"not (be )?found|no record|no payment|(does not|doesn't|did not) exist|(do not|don't) have\"\n                 r\"|(couldn't|could not|cannot|unable to) (find|locate)|not (valid|in your|associated|belong|appear)\"\n                 r\"|could not be located\", answer, re.I):\n        return \"not found\"\n    if re.search(r\"did not go through|has not gone through|not (been )?processed|never processed\", answer, re.I):\n        return \"says it failed\"\n    return \"vague\"\n\n\ndef main():\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--runs\", type=int, default=20)\n    ap.add_argument(\"--bug\", action=\"store_true\")\n    ap.add_argument(\"--no-repeat\", action=\"store_true\")\n    a = ap.parse_args()\n    ends, calls_per_run, times = Counter(), [], []\n    for i in range(a.runs):\n        calls = []\n        start = time.perf_counter()\n        answer = agent_fix.agent(\"Did my payment PAY-0042 go through?\", bug=a.bug, log=calls.append,\n                                 max_repeats=agent_fix.MAX_STEPS + 1 if a.no_repeat else agent_fix.MAX_REPEATS)\n        times.append(time.perf_counter() - start)\n        end = outcome(answer, calls)\n        ends[end] += 1\n        calls_per_run.append(len(calls))\n        print(f\"run {i + 1:>2}: {end:<14} {len(calls)} tool calls  {times[-1]:5.1f} s  {answer[:70]!r}\", flush=True)\n    print(f\"\\n{agent_fix.MODEL}, bug={'on' if a.bug else 'off'}, repeat check={'off' if a.no_repeat else 'on'}: \"\n          + \", \".join(f\"{k} {v}\" for k, v in ends.most_common())\n          + f\"; tool calls per run {min(calls_per_run)} to {max(calls_per_run)}\"\n          + f\"; median {statistics.median(times):.1f} s\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "run": "uv run python w14/agent_fix_tries.py --bug"
   },
   {
    "lang": "python",
    "title": "w14/ledger.py",
-   "src": "# w14/ledger.py: a progressive-spec drill, levels 1 to 3. Each level adds rules to the same class.\n# Run: uv run python w14/ledger.py   (it runs the tests at the bottom). Levels 4 and 5 are a stretch drill:\n#   Level 4: two clients may pay the same bill at the same moment. Write a test that calls pay() from\n#            several threads, then make pay() safe with a lock, so a bill never drops below zero.\n#   Level 5: a bank may return a payment. Add returned(key): it adds the amount back to the bill and\n#            charges a $25 returned-payment fee once, even if the same return is reported twice.\nfrom datetime import date\n\n\nclass LedgerError(Exception):\n    pass\n\n\nclass Ledger:\n    def __init__(self):\n        self.due = {}          # bill_id -> cents still owed\n        self.by_key = {}       # idempotency key -> (request, result)\n        self.scheduled = {}    # key -> (on_date, bill_id, cents)\n\n    # Level 1: bills and payments, with every rule checked.\n    def add_bill(self, bill_id, cents):\n        if bill_id in self.due or cents <= 0:\n            raise LedgerError(f\"bad bill {bill_id}\")\n        self.due[bill_id] = cents\n\n    def _apply(self, bill_id, cents):\n        if bill_id not in self.due:\n            raise LedgerError(f\"unknown bill {bill_id}\")\n        if not 0 < cents <= self.due[bill_id]:\n            raise LedgerError(f\"amount {cents} is not in 1..{self.due[bill_id]}\")\n        self.due[bill_id] -= cents\n        return self.due[bill_id]\n\n    # Level 2: the same key again returns the first result. A key reused for another request fails.\n    def pay(self, bill_id, cents, key):\n        request = (bill_id, cents)\n        if key in self.by_key:\n            first, result = self.by_key[key]\n            if first != request:\n                raise LedgerError(f\"key {key} was used for a different payment\")\n            return result\n        result = self._apply(bill_id, cents)\n        self.by_key[key] = (request, result)\n        return result\n\n    # Level 3: scheduled payments run in date order, and can be cancelled before they run.\n    def schedule(self, bill_id, cents, on_date, key):\n        if bill_id not in self.due:\n            raise LedgerError(f\"unknown bill {bill_id}\")\n        self.scheduled.setdefault(key, (on_date, bill_id, cents))\n\n    def cancel(self, key):\n        return self.scheduled.pop(key, None) is not None\n\n    def run_due(self, today):\n        ran = []\n        for key, (on_date, bill_id, cents) in sorted(self.scheduled.items(), key=lambda kv: kv[1][0]):\n            if on_date <= today:\n                del self.scheduled[key]\n                try:\n                    self.pay(bill_id, cents, key)\n                    ran.append(key)\n                except LedgerError as e:\n                    ran.append(f\"{key} failed: {e}\")\n        return ran\n\n\ndef fails(fn, *args):\n    try:\n        fn(*args)\n    except LedgerError:\n        return True\n    return False\n\n\nif __name__ == \"__main__\":\n    book = Ledger()\n    book.add_bill(\"BILL-1\", 10_000)\n    assert book.pay(\"BILL-1\", 2_500, \"k1\") == 7_500\n    assert book.pay(\"BILL-1\", 2_500, \"k1\") == 7_500          # a retry: no second charge\n    assert fails(book.pay, \"BILL-9\", 100, \"k2\") and fails(book.pay, \"BILL-1\", 0, \"k3\")\n    assert fails(book.pay, \"BILL-1\", 99_999, \"k4\") and fails(book.pay, \"BILL-1\", 100, \"k1\")\n    book.schedule(\"BILL-1\", 1_000, date(2027, 2, 1), \"s1\")\n    book.schedule(\"BILL-1\", 500, date(2027, 1, 30), \"s2\")\n    book.schedule(\"BILL-1\", 700, date(2027, 2, 5), \"s3\")\n    assert book.cancel(\"s3\") and not book.cancel(\"s3\")\n    assert book.run_due(date(2027, 2, 1)) == [\"s2\", \"s1\"]\n    assert book.due[\"BILL-1\"] == 6_000 and not book.scheduled\n    print(\"levels 1 to 3: all tests pass\")",
+   "src": "# w14/ledger.py: a progressive-spec drill, levels 1 to 3. Each level adds rules to the same class.\n# Run: uv run python w14/ledger.py   (it runs the tests at the bottom). Levels 4 and 5 are a stretch drill:\n#   Level 4: two clients may pay the same bill at the same moment. Write a test that calls pay() from\n#            several threads, then make pay() safe with a lock, so a bill never drops below zero.\n#   Level 5: a bank may return a payment. Add returned(key): it adds the amount back to the bill and\n#            charges a $25 returned-payment fee once, even if the same return is reported twice.\nfrom datetime import date\n\n\nclass LedgerError(Exception):\n    pass\n\n\nclass Ledger:\n    def __init__(self):\n        self.due = {}          # bill_id -> cents still owed\n        self.by_key = {}       # idempotency key -> (request, result)\n        self.scheduled = {}    # key -> (on_date, bill_id, cents)\n\n    # Level 1: bills and payments, with every rule checked.\n    def add_bill(self, bill_id, cents):\n        if bill_id in self.due or cents <= 0:\n            raise LedgerError(f\"bad bill {bill_id}\")\n        self.due[bill_id] = cents\n\n    def _apply(self, bill_id, cents):\n        if bill_id not in self.due:\n            raise LedgerError(f\"unknown bill {bill_id}\")\n        if not 0 < cents <= self.due[bill_id]:\n            raise LedgerError(f\"amount {cents} is not in 1..{self.due[bill_id]}\")\n        self.due[bill_id] -= cents\n        return self.due[bill_id]\n\n    # Level 2: the same key again returns the first result. A key reused for another request fails.\n    def pay(self, bill_id, cents, key):\n        request = (bill_id, cents)\n        if key in self.by_key:\n            first, result = self.by_key[key]\n            if first != request:\n                raise LedgerError(f\"key {key} was used for a different payment\")\n            return result\n        result = self._apply(bill_id, cents)\n        self.by_key[key] = (request, result)\n        return result\n\n    # Level 3: scheduled payments run in date order, and can be cancelled before they run.\n    def schedule(self, bill_id, cents, on_date, key):\n        if bill_id not in self.due:\n            raise LedgerError(f\"unknown bill {bill_id}\")\n        self.scheduled.setdefault(key, (on_date, bill_id, cents))\n\n    def cancel(self, key):\n        return self.scheduled.pop(key, None) is not None\n\n    def run_due(self, today):\n        ran = []\n        for key, (on_date, bill_id, cents) in sorted(self.scheduled.items(), key=lambda kv: kv[1][0]):\n            if on_date <= today:\n                del self.scheduled[key]\n                try:\n                    self.pay(bill_id, cents, key)\n                    ran.append(key)\n                except LedgerError as e:\n                    ran.append(f\"{key} failed: {e}\")\n        return ran\n\n\ndef fails(fn, *args):\n    try:\n        fn(*args)\n    except LedgerError:\n        return True\n    return False\n\n\nif __name__ == \"__main__\":\n    book = Ledger()\n    book.add_bill(\"BILL-1\", 10_000)\n    assert book.pay(\"BILL-1\", 2_500, \"k1\") == 7_500\n    assert book.pay(\"BILL-1\", 2_500, \"k1\") == 7_500          # a retry: no second charge\n    assert fails(book.pay, \"BILL-9\", 100, \"k2\") and fails(book.pay, \"BILL-1\", 0, \"k3\")\n    assert fails(book.pay, \"BILL-1\", 99_999, \"k4\") and fails(book.pay, \"BILL-1\", 100, \"k1\")\n    book.schedule(\"BILL-1\", 1_000, date(2027, 2, 1), \"s1\")\n    book.schedule(\"BILL-1\", 500, date(2027, 1, 30), \"s2\")\n    book.schedule(\"BILL-1\", 700, date(2027, 2, 5), \"s3\")\n    assert book.cancel(\"s3\") and not book.cancel(\"s3\")\n    assert book.run_due(date(2027, 2, 1)) == [\"s2\", \"s1\"]\n    assert book.due[\"BILL-1\"] == 6_000 and not book.scheduled\n    print(\"levels 1 to 3: all tests pass\")\n",
    "run": "uv run python w14/ledger.py"
   }
  ],
- "kotlin": "[The AI-enabled round of Meta](https://hellointerview.com/blog/meta-ai-enabled-coding) lists Kotlin, so practice this drill in Kotlin too. A Quarkus LangChain4j AI service already caps the round trips to tools (10 by default). When you write the loop by hand, write your own guard. The guard in plain Kotlin:\n\n```kotlin\n// Pass the tool input as JSON with sorted keys, so equal inputs compare equal.\nclass LoopGuard(private val maxSteps: Int = 8, private val maxRepeats: Int = 3) {\n    private val seen = mutableMapOf<Pair<String, String>, Int>()\n    private var steps = 0\n\n    /** Returns a reason to stop, or null to carry on. */\n    fun check(tool: String, inputJson: String): String? {\n        steps += 1\n        if (steps > maxSteps) return \"Stopped after $maxSteps steps\"\n        val key = tool to inputJson\n        val n = (seen[key] ?: 0) + 1\n        seen[key] = n\n        return if (n >= maxRepeats) \"Stopped: $tool called $n times with the same input\" else null\n    }\n}\n\n```",
- "mistake": "The usual mistake is a fix of the symptom only: a higher step cap, or the words \"do not repeat calls\" in the prompt. The loop comes back with the next odd tool result. Fix the error of the tool first, then add guards in code.",
- "tie_in": "A looping agent is a retry storm with a model as the client. You already fix retry storms with clear error codes and retry limits.",
+ "kotlin": "[The AI-enabled round of Meta](https://hellointerview.com/blog/meta-ai-enabled-coding) lists Kotlin, so practice the tool loop drill in Kotlin too. When you write the loop by hand, write your own guard. The guard in plain Kotlin:\n\n```kotlin\n// Pass the tool input as JSON with sorted keys, so equal inputs compare equal.\nclass LoopGuard(private val maxSteps: Int = 8, private val maxRepeats: Int = 3) {\n    private val seen = mutableMapOf<Pair<String, String>, Int>()\n    private var steps = 0\n\n    /** Returns a reason to stop, or null to carry on. */\n    fun check(tool: String, inputJson: String): String? {\n        steps += 1\n        if (steps > maxSteps) return \"Stopped after $maxSteps steps\"\n        val key = tool to inputJson\n        val n = (seen[key] ?: 0) + 1\n        seen[key] = n\n        return if (n >= maxRepeats) \"Stopped: $tool called $n times with the same input\" else null\n    }\n}\n```\n\nThis code is not run in the course. Check it with your own unit test.",
+ "mistake": "The usual mistake is a fix of the symptom only: a higher step cap, or the words \"do not repeat calls\" in the prompt. On our test Mac, no run reached the cap, so a higher cap changed nothing. Fix the result of the tool first, then add guards in code.",
+ "tie_in": "A tool result with no error flag is a 200 response with an empty body. You already fix that with clear error codes, and you stop retry storms with retry limits.",
  "task": {
   "title": "Four timed drills, then the review",
   "steps": [
-   "Run `uv run pytest w14/drills -q` and see 16 red tests.",
-   "Drill 1: run `uv run python w14/coding_drill.py retry`. Read the rules and the tests before you type. Then write `w14/drills/retry_wrap.py` in 8 minutes.",
-   "Drill 2: `uv run python w14/coding_drill.py rag` (10 minutes).",
-   "Drill 3: `uv run python w14/coding_drill.py loop` (12 minutes). Explain each guard out loud when you add it.",
-   "Drill 4: `uv run python w14/coding_drill.py eval` (8 minutes).",
+   "Run `uv run pytest w14/drills -q`, and see 16 red tests.",
+   "Run the four drills with `uv run python w14/coding_drill.py retry`, then `rag`, `loop` and `eval`.",
    "For each drill that failed or went over time, read the failing test, fix the code and run the drill again.",
    "Compare each file with `w14/solutions/`. Say out loud why each line that is different is there.",
-   "Run the tests as a reviewer does, in a fresh clone: `git clone ~/code/ai-from-zero-labs /tmp/review && cd /tmp/review && uv run pytest w14/drills -q`. The clone holds only committed work, so commit first.",
-   "Record a walkthrough of your tool loop in 2 minutes, as if the interviewer asked \"Why is this safe?\". Stretch: levels 4 and 5 of `w14/ledger.py`."
+   "Commit, then run `uv run pytest w14/drills -q` in a fresh clone. Record a 2-minute walkthrough of your guards."
   ],
   "hints": [
    "Read the asserts of each test before its name. The asserts say exactly what the function must return.",
-   "In the tool loop, the repeat check must run before the tool does. In the retry wrapper, ask what must happen on the last attempt."
+   "In the tool loop, the repeat check runs before the tool does. In the retry wrapper, ask what happens on the last attempt.",
+   "Stretch: levels 4 and 5 of `w14/ledger.py`."
   ],
-  "done_when": "You are done when `uv run pytest w14/drills -q` shows 16 passed in a fresh clone, and the log has each drill inside its time box at least once. You can also explain the loop guards in under two minutes."
+  "done_when": "You are done when `uv run pytest w14/drills -q` shows 16 passed in a fresh clone. The history also shows each drill with `pass` and no `over time` at least once."
  },
  "explain_back": {
-  "prompt": "Explain to a teammate in 3 to 4 sentences why an agent loops on a tool that returns \"None\". Then say which two kinds of fix you add.",
-  "answer": "When a tool returns \"None\" with no error flag, the model sees a success that told it nothing, so it tries the same call again. The first fix is in the tool: return a structured error that says what went wrong and which tool to call next. The second fix is guards in code that do not trust the model: a step cap ends any run, and a repeat check stops identical calls. The tool fix handles this bug, and the guards handle the next one."
+  "prompt": "Explain to a teammate in 3 to 4 sentences why the agent gave a wrong answer when the tool returned None. Then say which two kinds of fix you add.",
+  "answer": "A tool result of None with no error flag looks like a success that says nothing, so the model guesses. On our test Mac, the small model then said that a payment failed, but the payment did not exist. The first fix is in the tool: a structured error that says what went wrong and which tool to call next. The second fix is guards in code, a step cap and a repeat check, for the next bug."
  },
  "recap": [
-  "Coding rounds now include AI-enabled tasks across many files, progressive specs and applied AI tasks.",
+  "Coding rounds come in four formats: AI-enabled work in many files, progressive specs, applied AI tasks and practical tasks.",
   "The method: read first and test first, then build small and verify out loud.",
-  "With an assistant, you own the design and the review. Check versions and explain every line.",
-  "Fix a looping agent at the tool first, then add guards in code.",
-  "Progressive specs reward clean levels and tests, and idempotency comes up early.",
-  "Drill on a clock with tests (retry, retrieve, loop, check). Then review the model answer line by line."
+  "With an assistant, you own the design and the review. Read the imports, check versions and explain each line.",
+  "A tool result of None made wrong answers on our local models. Fix the tool first, then add guards in code.",
+  "Drill on a clock with tests: retry, retrieve, loop and check. Then review the model answer line by line."
  ],
  "check": [
   {
-   "q": "Your agent calls search_docs with the same query five times in a row. Which change fixes the cause?",
+   "q": "Your agent answers \"your payment did not go through\" for a payment id that does not exist. The trace shows one status call that returned None. Which change fixes the cause?",
    "options": [
-    "Raise the step cap to 20, so that the agent has enough room to finish its search",
-    "Add \"do not repeat yourself\" to the system prompt, and tell the model to stop after one search",
-    "Make search_docs return a clear \"no results\" error with a hint, and guard against repeated calls",
-    "Use a bigger model, because a smarter model notices the repeated query and changes the query by itself"
+    "Raise the step cap to 20, so that the agent has more room to search",
+    "Return an error flag and a hint to list the payments",
+    "Add \"never guess a status\" to the system prompt, and run it again",
+    "Use a bigger model, because a larger model reads an empty result better"
    ],
-   "answer": 2,
-   "why": "The model repeats because the tool result gives it nothing to act on. Fix the result first, then add a guard in code."
+   "answer": 1,
+   "why": "The model guessed because the tool result gave it nothing to act on. The run made one call, so a higher cap changes nothing. Fix the result first, then keep the guards for the next bug."
   },
   {
-   "q": "In the middle of the round, the AI assistant writes `from mcp.server.fastmcp import FastMCP`. What do you do?",
+   "q": "In the round, the AI assistant writes `from mcp.server.fastmcp import FastMCP`. What do you do?",
    "options": [
-    "Check the installed SDK version: in version 2 of the MCP Python SDK, the class is MCPServer",
-    "Run it and hope that it works: the assistant knows the current SDK better than your memory does",
-    "Remove MCP from the design, and call the tools as plain functions to save time in the round",
-    "Ask the assistant if it is sure, and accept the import if it says yes a second time"
+    "Run it and trust it: the assistant knows the current SDK better than you",
+    "Ask the assistant if it is sure, and accept the line if it says yes",
+    "Check the installed version: version 2 renamed it to MCPServer",
+    "Remove MCP from the design, and call the tools as plain functions"
    ],
-   "answer": 0,
-   "why": "Version 2 of the SDK renamed FastMCP to MCPServer in July 2026. The interviewer grades this check of versions."
+   "answer": 2,
+   "why": "The migration guide of the SDK says that version 2 renamed FastMCP to MCPServer, in the module mcp.server.mcpserver. The interviewer grades this check of versions."
   },
   {
    "q": "A level of a progressive spec says that two clients can pay the same bill at the same moment. What must your answer include?",
    "options": [
-    "Nothing new, because the code already works for one client, so two clients also work",
-    "A short sleep between the two payments, so that the second one sees the first in the database",
-    "A retry loop around pay(), so that a payment that fails because of the other client runs again later",
-    "A test that runs payments at the same time, plus a lock or a unique key constraint, with the reason"
+    "Nothing new, because the code already works for one client at a time",
+    "A short sleep between the two payments, so that the second sees the first",
+    "A retry loop around pay(), so that a failed payment runs again later",
+    "A test that pays from two threads, plus a lock, and the reason"
    ],
    "answer": 3,
-   "why": "Concurrency needs a test that shows the race and a control that stops it. Explain both out loud."
+   "why": "Concurrency needs a test that shows the race and a control that stops it. Level 4 of the ledger drill asks for exactly this. Explain both out loud."
   }
  ],
  "deeper": {
   "minutes": 12,
-  "body": "Each of these formats is worth one timed practice. They come from real interview loops and from the write-ups of interviewers:\n\n1. Change a normal endpoint into a streaming one. Then cancel the async work when the user leaves. Elicit used tasks like this ([Latent Space](https://www.latent.space/p/hiring), 2024).\n2. Build an inference endpoint with validation of input and output, logs and a command that updates its state ([Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/)).\n3. Build a batch pipeline, then change it into a streaming one (the same source).\n4. Calibrate a faithfulness judge on 30 labeled pairs. Report its true positive rate and its true negative rate ([techinterview.org](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/)).\n5. Write BPE tokenization from zero. [The tokenizer video of Andrej Karpathy](https://www.youtube.com/watch?v=zduSFxRajkE) shows each step in code.\n6. Grow a \"bank system\" level by level, with many types of transactions and threads ([interviewing.io](https://interviewing.io/anthropic-interview-questions)).\n\nPractice the agent drill in both languages. Use Kotlin for rounds that allow it, such as the AI-enabled round of Meta. Use Python for labs that expect it, as reported for Anthropic. The same task in two languages also shows you which parts you understand and which parts you only remember.\n\nFor take-home tasks, [the hiring manager of Towards AI](https://www.louisbouchard.ai/ai-engineer-interviews/) describes what gets a good score. A take-home task sometimes has a deadline of 24 hours. The best ones include these things:\n\n- a simple baseline, and a measurement against it\n- a README that explains the choices\n- SQLite or another simple store\n- cuts of scope that you can defend\n\nThe example in that post is about 10 invoices with 6 fields, plus a stored eval that anyone can run again. Small and measured is better than large and vague. Your capstone already has that shape."
+  "body": "Each of these formats is worth one timed practice. They come from the write-ups of interviewers:\n\n1. Build an inference endpoint with checks on input and output, logs and monitoring. Add a command that updates its state ([Eugene Yan and Jason Liu](https://eugeneyan.com/writing/how-to-interview/)).\n2. Build a pipeline in batch, then change it into a streaming one (the same source).\n3. Calibrate an automated faithfulness judge against 30 human labels, and measure the agreement ([techinterview.org](https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/)).\n4. Grow a bank system level by level, with many transaction types ([interviewing.io](https://interviewing.io/anthropic-interview-questions)).\n\nPractice the tool loop drill in both languages: Kotlin for rounds that allow it, and Python for rounds that require it. The same task in two languages shows which parts you understand and which parts you only remember.\n\nFor take-home tasks, [the Towards AI post](https://www.louisbouchard.ai/ai-engineer-interviews/) asks for a running baseline, tests, setup steps that work, and a README with the trade-offs. It also asks for a narrow, explicit scope. Your capstone already has that shape."
  },
  "sources": [
   {
@@ -357,46 +393,62 @@
    "url": "https://hellointerview.com/blog/meta-ai-enabled-coding"
   },
   {
-   "title": "How tool use works (Claude docs)",
-   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+   "title": "Anthropic's interview process and questions (interviewing.io)",
+   "url": "https://interviewing.io/anthropic-interview-questions"
+  },
+  {
+   "title": "What applied-AI engineer interviews test (techinterview.org)",
+   "url": "https://www.techinterview.org/post/3233476824/ai-engineer-interview-rag-agents-evals/"
+  },
+  {
+   "title": "What the agent system design interview really tests (techinterview.org)",
+   "url": "https://www.techinterview.org/post/3233476823/agent-system-design-interview/"
   },
   {
    "title": "How to interview and hire ML/AI engineers (Eugene Yan and Jason Liu, 2024)",
    "url": "https://eugeneyan.com/writing/how-to-interview/"
   },
   {
-   "title": "Anthropic's interview process and questions (interviewing.io)",
-   "url": "https://interviewing.io/anthropic-interview-questions"
+   "title": "What I look for when hiring AI engineers (Towards AI)",
+   "url": "https://www.louisbouchard.ai/ai-engineer-interviews/"
+  },
+  {
+   "title": "Migration guide, v1 to v2 (MCP Python SDK)",
+   "url": "https://py.sdk.modelcontextprotocol.io/migration/"
+  },
+  {
+   "title": "How tool use works (Claude docs)",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
   }
  ],
  "before": [
   {
    "id": "w03d5",
-   "idea": "Retry only the errors that can pass next time. Wait longer after each failure, plus a random amount (jitter). Send an idempotency key, so that a repeated action has the effect of one action."
+   "idea": "Retry only the errors that can pass next time. Wait longer after each failure, plus a random amount (jitter)."
   },
   {
    "id": "w08d1",
-   "idea": "In tool calling, you describe functions to the model. It replies with a tool_use request that names one function. Your code runs it and sends back a tool_result with the matching id."
+   "idea": "In tool calling, the model asks for one function. Your code runs it and sends back a tool result with the matching id."
   },
   {
    "id": "w08d3",
-   "idea": "An agent loop repeats that round trip until the stop reason is no longer tool_use. Guards in code, such as a step cap and a run budget, stop the runs that do not end."
+   "idea": "An agent loop repeats that round trip until the stop reason is no longer tool_use. Guards in code stop the runs that do not end."
   }
  ],
  "iso": {
-  "intro": "Work coding rounds under a timer: four formats, one method, an assistant that you review, an agent that loops, and four drills with tests.",
+  "intro": "A live coding round hands you a bill-pay agent that tells a user that a payment failed. Step through the round and find why the agent guessed, what fixed it, and what the guards still catch.",
   "learn": [
    "The four formats of coding rounds",
-   "A method for any round",
-   "How to work with an AI assistant",
-   "How to fix an agent that loops",
-   "Four drills on the clock"
+   "A method for any round: read, test, build small, verify",
+   "How to review the code of an AI assistant",
+   "How to fix a tool result first, then add guards in code",
+   "How to run four drills on the clock, with tests"
   ],
   "steps": [
    {
-    "t": "Four formats",
+    "t": "The agent says a payment failed, and that payment never existed",
     "sec": 0,
-    "b": "Multi-file with AI, a progressive spec, an applied AI task, or a practical task with business rules.",
+    "b": "An applied AI round: one of four formats. The small model said <code>did not go through</code> for PAY-0042 in 9 of 20 runs.",
     "c": [
      "insight",
      "Key idea",
@@ -404,43 +456,43 @@
     ]
    },
    {
-    "t": "Read, test, build, verify",
+    "t": "You read the trace and run one test before you type a fix",
     "sec": 1,
-    "b": "Read the task, write one test, build the smallest version that passes, and verify out loud.",
+    "b": "Read the task, say it back, run one test with <code>pytest -x</code>. It prints <code>1 failed</code>, so you have a target.",
     "c": [
      "tip",
      "Tip",
-     "Watch the clock in the first phase."
+     "Read first, test first."
     ]
    },
    {
-    "t": "Review the assistant",
+    "t": "The assistant offers an old import and a cap, and both fail",
     "sec": 2,
-    "b": "The assistant writes an old import. You read the line, check the version and fix it.",
+    "b": "Version 2 of the MCP SDK renamed <code>FastMCP</code> to <code>MCPServer</code>. The trace has one call, so a higher cap changes nothing.",
     "c": [
      "warn",
      "Watch out",
-     "Version 2 of the MCP SDK renamed FastMCP to MCPServer."
+     "Read every line before you run it."
     ]
    },
    {
-    "t": "Stop a looping agent",
+    "t": "A structured error gives the model its next step",
     "sec": 3,
-    "b": "The tool returns None, so the model asks again. Fix the error, then add guards in code.",
+    "b": "The error names <code>billpay_list_payments</code>, and the model names PAY-0007 in 11 to 16 of 20 runs. Guards in code wait for the next bug.",
     "c": [
      "insight",
      "Key idea",
-     "A guard stops the third identical call."
+     "Fix the tool first. Then add guards in code."
     ]
    },
    {
-    "t": "Four drills on the clock",
+    "t": "The same question gets the real payment, and you drill",
     "sec": 4,
-    "b": "Retry, retrieve, loop and check: each drill has tests, a time box and a log.",
+    "b": "Four drills with tests: retry 8 minutes, retriever 10, tool loop 12, eval check 8. Each try logs one line.",
     "c": [
      "next",
      "Next",
-     "w14d6 is about the story of your project."
+     "Talking about your project: your story, problem first."
     ]
    }
   ]
