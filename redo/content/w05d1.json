@@ -192,6 +192,12 @@
      "src": "# w05/size_check.py\n\"\"\"Rough size check: would this folder fit in one prompt?\nRun: uv run python w05/size_check.py w05/sample_docs\n\"\"\"\nimport sys\nfrom pathlib import Path\n\nLIMIT = 200_000                       # tokens: the \"just put it in the prompt\" line\nCHARS_PER_TOKEN = 4                   # rough rule for English text and code\nSUFFIXES = (\".md\", \".txt\", \".py\")\n\nfolder = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent / \"sample_docs\")\nfiles = [p for p in folder.rglob(\"*\") if p.suffix in SUFFIXES and p.is_file()]\nchars = sum(len(p.read_text(encoding=\"utf-8\", errors=\"replace\")) for p in files)\ntokens = chars // CHARS_PER_TOKEN\n\nprint(f\"{len(files):,} files, about {tokens:,} tokens\")\nif tokens < LIMIT:\n    print(\"Under the line: try long context with prompt caching first.\")\nelse:\n    print(f\"About {tokens / LIMIT:,.0f} times the line: use RAG.\")\n",
      "run": "uv run python w05/size_check.py w05"
     }
+   },
+   "fig": {
+    "id": "order",
+    "title": "Four questions, in this order, choose the method",
+    "lead": "The questions of this part, from left to right.",
+    "caption": "The 200,000-token line is the rule of this part. LaRA found no option that wins in every case, so the options also combine."
    }
   },
   {
@@ -218,6 +224,12 @@
      "Undo the change."
     ],
     "expect": "The open-book answer says `I don't know`, or it guesses. Either way, the right fact never reached the prompt, so no prompt wording can bring it back. That is a retrieval bug, and it is the first place to look."
+   },
+   "fig": {
+    "id": "halves",
+    "title": "Ingest runs when the docs change, query runs on each question, and both use one embedding model",
+    "lead": "The two halves of RAG, with the steps of this part.",
+    "caption": "Ingest can take minutes, and nobody waits for it. Query sits on the request path of every reply."
    }
   },
   {
