@@ -49,6 +49,8 @@ fi
 if [ $REBUILD = 1 ]; then $PY redo/pipeline/music.py $(ls web/redo | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$')
 else $PY redo/pipeline/music.py "${LIDS[@]}"; fi
 
+python3 redo/pipeline/videoage.py   # the mark on each video that is older than its text (redo/site/videos_older.json)
+
 # rebuild and publish every lesson that is live, plus the new ones
 live=$( (ls web/redo; printf '%s\n' ${LIDS[@]+"${LIDS[@]}"}) | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$' | sort -u)
 for L in $live; do
@@ -59,10 +61,10 @@ python3 redo/pipeline/live_index.py   # live.json: which lesson pages are live
 python3 redo/pipeline/landing.py      # the landing page at /: its course map marks the live lessons
 python3 redo/pipeline/search_index.py # the site search: web/redo/search.json
 python3 redo/pipeline/videospage.py   # the video playlist page at /videos/ (web/videos)
-python3 redo/pipeline/sitepages.py    # the short route, the glossary and the 404 page (web/route, web/glossary, web/404.html)
+python3 redo/pipeline/sitepages.py    # the short route, the glossary, the project review and the 404 page (web/route, web/glossary, web/review, web/404.html)
 
 [ $DRY = 1 ] && { echo "dry run: nothing committed"; exit 0; }
-git add redo/content redo/videos redo/site redo/sample web/redo web/videos web/home web/route web/glossary web/404.html
+git add redo/content redo/videos redo/site redo/sample web/redo web/videos web/home web/route web/glossary web/review web/404.html
 MSG="Go live: ${LIDS[*]+${LIDS[*]}}"; [ $REBUILD = 1 ] && MSG="Rebuild every live page: $WHY"
 git commit -q -m "$MSG
 

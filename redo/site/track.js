@@ -1,7 +1,8 @@
-/* track.js: the learner's progress, in three separate tracks.
+/* track.js: the learner's progress, in four separate tracks.
    - lessons: marked done or not done by hand (the learner presses "Mark as done").
    - videos:  marked done by the site, when the learner has played 90% of the video.
    - audio:   the same for the audio lessons (one Listen track per lesson).
+   - clear:   the learner's answer to "Is this lesson clear?", yes or no. It stays here and is sent nowhere.
    It also keeps the last lesson page the learner opened, so the landing page can send them back to it.
 
    The progress is kept in this browser (localStorage): the site has no accounts. Tabs of the same browser share it.
@@ -11,21 +12,23 @@
        lessons: { LID:  { done: true|false, at } },
        videos:  { SLUG: { p, done, at } },
        audio:   { LID:  { p, done, at } },
+       clear:   { LID:  { c: 'yes'|'no'|'', at } },   ('' : the answer was taken back)
        last:    { lid, at } | null }
    at: ms since 1970. p: the share of the track played, 0 to 1 (the most played so far).
    Merge (two copies of the progress, from two tabs, any order, any number of times, gives the same result):
      lessons: per lesson, the entry with the later at wins (so "not done" on one device can undo "done" on another).
      videos, audio: per item, p is the larger p, done is done on either side, at is the later at.
+     clear: per lesson, the later at wins.
      last: the later at wins.
 
    Use: afzTrack.ready (a Promise), state(), lessonDone(lid), setLesson(lid, done), item(kind, id), played(kind, id, p),
-        visit(lid), last(), count(kind, ids), on(fn).   kind is 'videos' or 'audio'. */
+        visit(lid), last(), clear(lid), setClear(lid, c), take(state), count(kind, ids), on(fn).   kind is 'videos' or 'audio'. */
 (function () {
   if (window.afzTrack) return;
   var KEY = 'afz-track', DONE_AT = 0.9;
   var LID_RE = /^(w\d{2}(d\d{1,2}|s)?|pyd\d{1,2})$/, SLUG_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
-  function empty() { return { v: 1, lessons: {}, videos: {}, audio: {}, last: null }; }
+  function empty() { return { v: 1, lessons: {}, videos: {}, audio: {}, clear: {}, last: null }; }
   var num = function (x) { return typeof x === 'number' && isFinite(x) ? x : 0; };
   // Keep only well-formed entries, so a damaged copy in this browser cannot break the page.
   function clean(s) {
@@ -38,13 +41,16 @@
         o[kind][k] = { p: Math.max(0, Math.min(1, num(e.p))), done: !!e.done, at: num(e.at) };
       });
     });
+    Object.keys(s.clear || {}).forEach(function (k) { var e = s.clear[k]; if (LID_RE.test(k) && e && typeof e === 'object') o.clear[k] = { c: e.c === 'yes' || e.c === 'no' ? e.c : '', at: num(e.at) }; });
     if (s.last && typeof s.last.lid === 'string' && LID_RE.test(s.last.lid)) o.last = { lid: s.last.lid, at: num(s.last.at) };
     return o;
   }
   function merge(a, b) {
     a = clean(a); b = clean(b); var o = empty();
-    Object.keys(a.lessons).concat(Object.keys(b.lessons)).forEach(function (k) {
-      var x = a.lessons[k], y = b.lessons[k]; o.lessons[k] = !x ? y : !y ? x : (y.at > x.at ? y : x);
+    ['lessons', 'clear'].forEach(function (kind) {
+      Object.keys(a[kind]).concat(Object.keys(b[kind])).forEach(function (k) {
+        var x = a[kind][k], y = b[kind][k]; o[kind][k] = !x ? y : !y ? x : (y.at > x.at ? y : x);
+      });
     });
     ['videos', 'audio'].forEach(function (kind) {
       Object.keys(a[kind]).concat(Object.keys(b[kind])).forEach(function (k) {
@@ -89,6 +95,18 @@
     count: function (kind, ids) {
       var m = S[kind] || {};
       return (ids || Object.keys(m)).filter(function (k) { var e = m[k]; return e && e.done; }).length;
+    },
+    clear: function (lid) { var e = S.clear[lid]; return e ? e.c : ''; },
+    setClear: function (lid, c) { if (!LID_RE.test(lid)) return; S.clear[lid] = { c: c === 'yes' || c === 'no' ? c : '', at: Date.now() }; changed(); },
+    // Merge a copy from a file (progressfile.js). A time in the future would win each later merge, so it becomes now.
+    // Returns false when the browser did not keep it.
+    take: function (s) {
+      var n = clean(s), now = Date.now(), old = S;
+      ['lessons', 'videos', 'audio', 'clear'].forEach(function (kind) { Object.keys(n[kind]).forEach(function (k) { n[kind][k].at = Math.min(now, n[kind][k].at); }); });
+      if (n.last) n.last.at = Math.min(now, n.last.at);
+      S = merge(S, n); writeLocal();
+      if (!same(readLocal(), clean(S))) { S = old; return false; }
+      emit(); return true;
     },
     on: function (fn) { fns.push(fn); },
     DONE_AT: DONE_AT,

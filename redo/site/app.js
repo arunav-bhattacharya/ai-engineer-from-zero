@@ -183,7 +183,7 @@
   $('crumb').textContent = META.crumb;
   $('title').textContent = L.title;
   $('intro').textContent = META.goal;
-  $('tags').innerHTML = '<span class="ido-tag ido-tag--sand">' + META.minutes + ' min</span><span class="ido-tag ido-tag--mint">' + L.level + '</span><span class="ido-tag ido-tag--violet">' + N + ' steps</span>';
+  $('tags').innerHTML = '<span class="ido-tag ido-tag--sand" title="' + esc(META.timeParts) + '">' + META.time[0] + (META.time[1] > META.time[0] ? ' to ' + META.time[1] : '') + ' min</span><span class="ido-tag ido-tag--mint">' + L.level + '</span><span class="ido-tag ido-tag--violet">' + N + ' steps</span>';
 
   /* ---------------- Style menu (style.js): theme, fonts, text size and colours. This page adds Audio and video. ---------------- */
   // After a style change the diagram is drawn again; Reset also resets the Audio and video choices (below).
@@ -490,7 +490,7 @@
           return '<div class="ido-pl__lesson"><div class="ido-pl__lhead"><span>' + esc(l.title) + '</span>' + (c.r ? '<small>' + span(c.t) + '</small>' : '') + '</div>' +
             l.items.map(function (it) {
               return '<button class="ido-pl__item" data-i="' + it.i + '"' + (it.has ? '' : ' disabled title="Not made yet"') + '><i class="ido-pl__ic">' + PL_IC + '</i>' +
-                '<span class="ido-pl__t">' + esc(it.title) + '</span><small class="ido-pl__len">' + (it.has ? (it.sec ? mss(it.sec) : '') : 'soon') + '</small></button>';
+                '<span class="ido-pl__t">' + esc(it.title) + '</span><small class="ido-pl__len">' + (it.has ? (it.old ? '<span title="The text of the lesson is newer than this video">older</span> · ' : '') + (it.sec ? mss(it.sec) : '') : 'soon') + '</small></button>';
             }).join('') + '</div>';
         }).join('') + '</details>';
     }).join('');
@@ -840,11 +840,19 @@
     if ($('navCount')) $('navCount').textContent = n + ' of ' + navLinks.length + ' lessons done';
     // the header line and chip (shell.html): the chip once a lesson is done
     if (window.afzCprog && navLinks.length) { window.afzCprog(n, navLinks.length, n > 0); cpFit(); }
+    var c = TR.clear(META.id), say = $('clrA');
+    [].forEach.call(document.querySelectorAll('[data-clear]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.clear === c)); });
+    var msg = c === 'no' ? 'The home page now has this lesson in your list to read again. You can also <a href="' + esc($('askLink') ? $('askLink').href : '/#about') + '" rel="noopener">ask a question</a>.'
+      : c === 'yes' ? 'Your answer stays in this browser.' : '';
+    if (say && say.getAttribute('data-c') !== c) { say.setAttribute('data-c', c); say.innerHTML = msg; }
     players.forEach(function (P) { var t = P.box.closest('.vidcard').querySelector('.vidcard__done'); if (t) t.hidden = !doneOf('videos', P.item.slug); });
     plProgress(); apProgress();
   }
   if (TR) {
     [].forEach.call(document.querySelectorAll('[data-done]'), function (b) { b.onclick = function () { TR.setLesson(META.id, !TR.lessonDone(META.id)); }; });
+    // "Is this lesson clear?": a second press takes the answer back
+    if ($('clr') && !VPAGE) $('clr').hidden = false;
+    [].forEach.call(document.querySelectorAll('[data-clear]'), function (b) { b.onclick = function () { TR.setClear(META.id, TR.clear(META.id) === b.dataset.clear ? '' : b.dataset.clear); }; });
     TR.on(progressUI);   // also when another tab changes the marks
     if (!VPAGE) whenShown(function () { TR.visit(META.id); });   // the landing page sends the learner back to the last lesson opened
     progressUI();

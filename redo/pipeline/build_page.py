@@ -12,6 +12,7 @@ REPO = HERE.parent.parent
 SITE = HERE.parent / "site"
 sys.path.insert(0, str(HERE))
 import compile_lesson as C  # md(), inline(), hl() and lesson() from the course compiler
+import lessontime           # the time of a lesson: one model for every page
 
 LF, OLDF, MF, OUT = sys.argv[1:5]
 OPT = dict(a[2:].split("=", 1) for a in sys.argv[5:] if a.startswith("--"))
@@ -137,11 +138,15 @@ def transcript(cues):
         paras[-1].append(t); last = b
     body = "".join(f"<p>{esc(' '.join(p))}</p>" for p in paras)
     return f'<details class="vidcard__tx"><summary>Transcript</summary><div class="vidcard__txb">{body}</div></details>' if paras else ""
+# The videos that are older than the text of their part (videoage.py): one line on the card, a word in the playlists
+_OF = SITE / "videos_older.json"
+OLDER = set(json.load(open(_OF))["older"]) if _OF.exists() else set()
 def video_block(v):
     sid = "vid-" + v["slug"]
     rate = "".join(f'<button data-rate="{r}" aria-pressed="{str(r == 1).lower()}">{n}</button>' for r, n in ((0.85, "Slow"), (1, "Medium"), (1.2, "Fast")))
+    old_note = '<p class="vidcard__old"><b>Older video.</b> The text of this part is newer than this video. If they do not agree, use the text.</p>' if v["slug"] in OLDER else ""
     return (f'<section class="vidcard ido-card" id="v-{v["slug"]}"><div class="vidcard__head"><b>{esc(v["title"])}</b><div class="vidcard__tags">'
-            f'<span class="ido-tag ido-tag--mint vidcard__done" hidden>{CHECK}Watched</span><span class="ido-tag ido-tag--violet">Video · {MEDIA["vlen"][v["slug"]]}</span></div></div>'
+            f'<span class="ido-tag ido-tag--mint vidcard__done" hidden>{CHECK}Watched</span><span class="ido-tag ido-tag--violet">Video · {MEDIA["vlen"][v["slug"]]}</span></div></div>{old_note}'
             f'<div class="vid" data-topic="{v["slug"]}"><div class="vid__frame"><video id="{sid}" controls preload="metadata" playsinline></video><div class="vid__cap" aria-live="off"></div></div><audio preload="auto"></audio>'
             f'<div class="vid__meta"><div></div><div class="vid__tools">{CC_BTN}<div class="vid__rate" data-for="{sid}"><div class="seg" role="group" aria-label="Playback speed">{rate}</div></div>{FS_BTN}</div></div></div>'
             f'{transcript(MEDIA.get("cues", {}).get(v["slug"], []))}</section>')
@@ -272,7 +277,8 @@ for w in CORE + ([w for w in APPX if X["id"] in w["lessons"]]):  # the appendix 
 
 _w = SEC_OF.get(X["id"], X["week"]); WT = next(w["title"] for w in SECS if w["week"] == _w)
 CRUMB = (f"{LABEL[_w]}  /  Lesson {NUM[X['id']]}" if _w in LABEL else f"Section {SEC[_w]} · {WT}  /  Lesson {NUM[X['id']]}")
-META = {"id": X["id"], "title": X["title"], "goal": L["goal"], "minutes": X["minutes"], "crumb": CRUMB}
+TIME = lessontime.time_of(L, MEDIA.get("videos", []))   # an estimate, as a range; landing.py and sitepages.py add up these numbers
+META = {"id": X["id"], "title": X["title"], "goal": L["goal"], "time": [TIME["low"], TIME["high"]], "timeParts": lessontime.parts_txt(TIME), "crumb": CRUMB}
 iso = L["iso"]
 
 listen = ""
@@ -329,7 +335,8 @@ for lid in CF["order"]:
     for v in lesson_videos(lid, base):
         has = (OUT / base / "video" / f'{v["slug"]}-iso.mp4').exists()
         pl.append({"slug": v["slug"], "title": NEWT.get(v["slug"], v["title"]), "lid": lid, "ltitle": les["title"], "week": les["week"],
-                   "wtitle": WTS.get(les["week"], ""), "n": NUM.get(lid, ""), "sn": sec_name(SEC_OF.get(lid, les["week"])), "base": base, "has": has, "sec": vlen_of(v["slug"], base) if has else None})
+                   "wtitle": WTS.get(les["week"], ""), "n": NUM.get(lid, ""), "sn": sec_name(SEC_OF.get(lid, les["week"])), "base": base, "has": has, "sec": vlen_of(v["slug"], base) if has else None}
+                  | ({"old": True} if v["slug"] in OLDER else {}))
 MEDIA["playlist"] = pl
 # Audio playlist: every lesson's Listen track in course order. Each lesson writes audio/listen.json (voices, lengths,
 # chapters) so another lesson's page can list it and play it.
@@ -458,7 +465,7 @@ def end_meta(lid):
     name = f"Lesson {NUM[lid]}: {ltitle(lid)}"
     rep = SP["report"] + "&title=" + quote(name) + "&lesson=" + quote(f"{name} ({SP['site']}/lessons/{lid}/)")
     return (f'<p class="endcard__meta">Facts checked: {esc(SP["lessons_checked"].get(lid, SP["facts_checked"]))}'
-            f' · <a href="{esc(rep)}" rel="noopener">Report a problem</a> · <a href="{esc(SP["ask"])}" rel="noopener">Ask a question</a></p>')
+            f' · <a href="{esc(rep)}" rel="noopener">Report a problem</a> · <a id="askLink" href="{esc(SP["ask"])}" rel="noopener">Ask a question</a></p>')
 LFOOT = ('<footer class="lfoot"><a href="/#about">About</a> · <a href="/glossary/">Glossary</a> · '
          '<a href="/">AI Engineer, <span class="afz-zero">from zero</span></a></footer>')
 
