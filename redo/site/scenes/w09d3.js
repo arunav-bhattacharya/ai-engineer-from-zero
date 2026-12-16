@@ -146,7 +146,7 @@
     over += note(b, 0, ROW[0], 'Anthropic: research', 'ink');
     over += note(b, 0, ROW[1], 'Subagents search in parallel', 'violet');
     if (at(1)) over += note(b, 1, ROW[2], '+90.2% over one agent', 'mint');
-    if (at(2)) over += note(b, 2, ROW[3], 'Token use: 80% of the gain', 'sand');
+    if (at(2)) over += note(b, 2, ROW[3], 'BrowseComp: tokens explain 80%', 'sand');
     if (at(3)) over += note(b, 3, ROW[4], 'Google: +81% on finance', 'mint');
     if (at(3)) over += note(b, 3, ROW[5], 'Parallel parts: a good fit', 'violet');
     var k = kit();
@@ -257,7 +257,7 @@
     var third = [
       ['Does it fit in one context?', ['No: 320,000 tokens', 'Yes: one batch each', 'Yes: one batch each', 'Yes, but each sees only its part'][b], ['bad', 'good', 'good', 'warn'][b]],
       ['Which notes reach the lead?', ['None yet', 'Not checked yet', 'Both: the amounts match', 'Two checked notes'][b], ['warn', 'warn', 'good', 'good'][b]],
-      ['What did it gain?', ['Parallel search', '+90.2% on research', 'Mostly from tokens: 15x', '+81% on finance tasks'][b], ['good', 'good', 'warn', 'good'][b]],
+      ['What did it gain?', ['Parallel search', '+90.2% on research', 'At 15x the tokens of a chat', '+81% on finance tasks'][b], ['good', 'good', 'warn', 'good'][b]],
       ['How far does one slip go?', ['No slip yet', 'One note', 'Three places', 'Up to 17.2x'][b], ['good', 'warn', 'bad', 'bad'][b]],
       ['How far does one slip go?', ['To the checker', 'Stopped at step 1', '4.4x with a checker', 'Stopped: units differ'][b], 'good'],
       ['Split or not?', ['Payment flow: one agent', 'Small job: one agent', 'Measure the gain first', 'Statement review: split'][b], ['good', 'good', 'warn', 'good'][b]],

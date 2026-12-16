@@ -5,11 +5,11 @@
   {
    "beats": [
     {
-     "text": "A user asks your bill helper: what happened to my payment 43?",
-     "say": "A user asks your bill helper: what happened to my payment forty-three?"
+     "text": "A user asks: did PAY-0042 and PAY-0043 go through, and how much is still due?",
+     "say": "A user asks: did payments forty-two and forty-three go through, and how much is still due?"
     },
     {
-     "text": "Your app sends the question and two tools. The model asks for the payment first."
+     "text": "Your app sends the question and two tools. The model asks for the payments first."
     },
     {
      "text": "What it asks next depends on the result. So nobody knows the number of calls in advance, and one round trip is not enough."
@@ -46,22 +46,20 @@
   {
    "beats": [
     {
-     "text": "The question has no ID in the right format. So the model guesses: get_payment_status with 43.",
-     "say": "The question has no ID in the right format. So the model guesses: get payment status, with forty-three."
+     "text": "The question names both IDs. So the model asks for both payments in one step."
     },
     {
-     "text": "The tool replies with an error that teaches: No record 43. IDs look like PAY-0042.",
-     "say": "The tool replies with an error that teaches: no record forty-three. IDs look like pay zero zero four two."
+     "text": "Your code runs the two calls. It sends both results back in one message."
     },
     {
-     "text": "The model fixes its own call and asks for PAY-0043. The payment FAILED: the bank account closed.",
-     "say": "The model fixes its own call, and asks for pay zero zero four three. The payment failed: the bank account closed."
+     "text": "PAY-0042 went through. PAY-0043 FAILED: the bank account closed. The result names the bill, with no amount.",
+     "say": "Payment forty-two went through. Payment forty-three failed: the bank account closed. The result names the bill, with no amount."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "An error that says what to try turns a dead end into a second try."
+    "Independent reads can go in one step."
    ]
   },
   {
@@ -74,8 +72,8 @@
      "text": "The message list holds every earlier result. So the model still knows why the payment failed."
     },
     {
-     "text": "The fourth call ends with end_turn: the bank account closed, and $41.75 is still due.",
-     "say": "The fourth call ends with end turn: the bank account closed, and forty-one dollars and seventy-five cents is still due."
+     "text": "The third call ends with end_turn: the bank account closed, and $41.75 is still due.",
+     "say": "The third call ends with end turn: the bank account closed, and forty-one dollars and seventy-five cents is still due."
     }
    ],
    "rule": [

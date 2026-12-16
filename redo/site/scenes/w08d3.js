@@ -19,15 +19,15 @@
   var NAMES = { app: 'Your app', user: 'User', llm: 'Model', gate: 'Repeat check', tool: 'get_payment_status, get_bill', db: 'Payments, bills' };
   var STEPS = [
     { t: 'One question needs an unknown number of calls', short: 'The loop', sec: 0 },
-    { t: 'Your code runs the loop, and the model picks each step', short: 'A bad ID', sec: 1 },
-    { t: 'An instructive error lets the model fix a bad ID', short: 'Next step', sec: 1 },
+    { t: 'Your code runs the loop, and the model picks each step', short: 'Two calls', sec: 1 },
+    { t: 'One step checks both payments', short: 'Next step', sec: 1 },
     { t: 'The model looks up the bill on its own, then answers', short: 'Stop reasons', sec: 1 },
     { t: 'A loop can stop for several reasons', short: 'Guards', sec: 2 },
     { t: 'Guards in your code stop a runaway loop', short: '', sec: 3 }
   ];
   var NB = [3, 4, 3, 3, 4, 4];  // beats per step, as in the tour script
   // links that carry traffic in each beat
-  var HOT = [[['ua'], ['al'], ['al']], [[], ['al'], ['at', 'td'], ['al']], [['al', 'at'], ['at', 'al'], ['al', 'at', 'td']],
+  var HOT = [[['ua'], ['al'], ['al']], [[], ['al'], ['at', 'td'], ['al']], [['al', 'at'], ['at', 'td'], ['at', 'al']],
     [['al', 'at', 'td'], ['al'], ['al', 'ua']], [['al', 'ua'], ['al', 'at'], ['al'], ['al']], [['al'], ['al'], ['al'], ['ag']]];
   var HI = [[['user'], ['llm'], ['llm']], [['app'], ['llm'], ['tool'], ['app']], [['llm'], ['tool'], ['llm']],
     [['llm'], ['llm'], ['user']], [['llm'], ['tool'], ['llm'], ['llm']], [['llm'], ['app'], ['app'], ['app']]];
@@ -70,7 +70,7 @@
     var col = function (items) { var out = ''; for (var i = 0; i <= b; i++) out += note(TL(i), items[i][0], items[i][1], i); return out; };
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
     if (s === 0) {
-      over += say(USER_SAY, 'What happened to my payment 43?', 'ask', 0);
+      over += say(USER_SAY, 'Did PAY-0042 and PAY-0043 go through?', 'ask', 0);
       if (at(1)) over += note(TL(0), 'tools: get_payment_status · get_bill', 'violet', 1);
       if (at(1)) over += note(BR, 'get_payment_status(...)', 'violet', 1);
       if (at(2)) over += note(BL, 'the next call depends on this result', 'sand', 2);
@@ -89,20 +89,20 @@
       if (now(3)) { go('at', 'r', 'msg', { duration: 900, back: true }); go('al', 'r2', 'msg', { duration: 1100, delay: 900 }); }
     }
     if (s === 2) {
-      over += say(USER_SAY, 'What happened to my payment 43?', 'ask', -1);
-      over += note(BR, at(2) ? 'get_payment_status(PAY-0043)' : 'get_payment_status(43)', 'violet', at(2) ? 2 : 0);
-      if (now(1)) over += note(BL, "No record '43'. IDs look like PAY-0042.", 'danger', 1);
+      over += say(USER_SAY, 'Did PAY-0042 and PAY-0043 go through?', 'ask', -1);
+      over += note(BR, 'get_payment_status: PAY-0042, PAY-0043', 'violet', 0);
+      if (now(1)) over += note(BL, 'two results, one message', 'sand', 1);
       if (at(2)) over += note(BL, 'PAY-0043 · FAILED · account closed', 'sand', 2);
       if (now(0)) { go('al', 'c', 'mine', { duration: 1100, back: true }); go('at', 'c2', 'mine', { duration: 900, delay: 1100 }); }
-      if (now(1)) { go('at', 'e', 'poison', { duration: 900, back: true }); go('al', 'e2', 'poison', { duration: 1100, delay: 900 }); }
-      if (now(2)) { go('al', 'c', 'mine', { duration: 1000, back: true }); go('at', 'c2', 'mine', { duration: 900, delay: 1000 }); go('td', 'c3', 'mine', { duration: 800, delay: 1900 }); go('td', 'r', 'msg', { duration: 800, back: true, delay: 2700 }); }
+      if (now(1)) { go('td', 'c3', 'mine', { duration: 800 }); go('td', 'r', 'msg', { duration: 800, back: true, delay: 800 }); }
+      if (now(2)) { go('at', 'r', 'msg', { duration: 900, back: true }); go('al', 'r2', 'msg', { duration: 1100, delay: 900 }); }
     }
     if (s === 3) {
-      over += say(USER_SAY, 'What happened to my payment 43?', 'ask', -1);
+      over += say(USER_SAY, 'Did PAY-0042 and PAY-0043 go through?', 'ask', -1);
       over += note(BR, 'get_bill(BILL-1002)', 'violet', 0);
       over += note(TL(0), 'no code planned this step', 'violet', 0);
       if (at(1)) over += note(BL, 'BILL-1002 · Metro Water · $41.75', 'mint', 1);
-      if (at(1)) over += note(BC, 'messages: every result kept, 7 so far', 'sand', 1);
+      if (at(1)) over += note(BC, 'messages: every result kept, 5 so far', 'sand', 1);
       if (at(2)) over += note(TL(1), 'stop_reason: end_turn', 'mint', 2);
       if (at(2)) over += say(BOT_SAY, 'Account closed. $41.75 is due.', 'good', 2);
       if (now(0)) { go('al', 'c', 'mine', { duration: 1000, back: true }); go('at', 'c2', 'mine', { duration: 900, delay: 1000 }); go('td', 'c3', 'mine', { duration: 800, delay: 1900 }); }
@@ -138,8 +138,8 @@
     var C = [
       [b === 0 ? ['Nobody yet', 'warn'] : ['The model', 'good'], b === 0 ? ['0', 'warn'] : ['1 so far', 'good'], b < 2 ? ['Not known yet', 'warn'] : ['Unknown in advance', 'warn']],
       [['The model', 'good'], b === 0 ? ['0', 'warn'] : ['1', 'good'], b === 0 ? ['The guards, checked first', 'good'] : ['The stop reason', 'good']],
-      [['The model', 'good'], b < 2 ? ['1', 'warn'] : ['2', 'good'], ['Not yet: tool_use', 'warn']],
-      [['The model, from the result', 'good'], b < 2 ? ['3', 'good'] : ['4', 'good'], b < 2 ? ['Not yet: tool_use', 'warn'] : ['end_turn: the answer', 'good']],
+      [['The model', 'good'], ['1', 'good'], ['Not yet: tool_use', 'warn']],
+      [['The model, from the result', 'good'], b < 2 ? ['2', 'good'] : ['3', 'good'], b < 2 ? ['Not yet: tool_use', 'warn'] : ['end_turn: the answer', 'good']],
       [['The model', 'good'], ['Any number', 'warn'], [['end_turn: done', 'good'], ['tool_use: go on', 'warn'], ['max_tokens: a failure', 'bad'], ['refusal: a failure', 'bad']][b]],
       [['The model', 'good'], [['50, all unchecked', 'bad'], ['6 at most', 'good'], ['Until the budget is gone', 'good'], ['No exact repeats', 'good']][b],
         [['Nothing yet', 'bad'], ['The step cap', 'good'], ['The run budget', 'good'], ['The repeat check', 'good']][b]]

@@ -88,8 +88,8 @@
     }
     if (s === 2) {
       over += note(TOP, 'your labels first, then the verdicts', 'sand', 0);
-      if (at(1)) over += col([['TPR: 8 of 10 real fails caught, 80%', 'mint']], 1);
-      if (at(2)) over += col([['TNR: 95 of 100 passes kept, 95%', 'mint']], 2, 1);
+      if (at(1)) over += col([['TPR: 19 of 20 real fails caught, 95%', 'mint']], 1);
+      if (at(2)) over += col([['TNR: 15 of 20 passes kept, 75%', 'mint']], 2, 1);
       if (at(3)) over += note(LOW, 'tune on dev · measure once on test', 'violet', 3);
       if (now(0)) go('yt', 'l', 'back');
       if (now(1) || now(2)) go('ft', 'v', 'mine');
@@ -129,7 +129,7 @@
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var what = s === 0 ? (b < 1 ? ['Nothing yet', 'warn'] : ['One rule: grounding', 'good']) : s === 1 ? ['Grounding, with a critique', 'good']
       : s === 4 ? ['Which answer is better', 'good'] : ['Grounding', 'good'];
-    var trust = s <= 1 ? ['Not measured yet', 'warn'] : s === 2 ? (b < 1 ? ['Not measured yet', 'warn'] : b < 3 ? ['TPR 80%, TNR 95%', 'warn'] : ['Test file: once, at the end', 'good'])
+    var trust = s <= 1 ? ['Not measured yet', 'warn'] : s === 2 ? (b < 1 ? ['Not measured yet', 'warn'] : b < 3 ? ['TPR 95%, TNR 75%', 'warn'] : ['Test file: once, at the end', 'good'])
       : s === 3 ? ['TPR 90%, TNR 95%', 'good'] : s === 4 ? (b < 1 ? ['Order can sway it', 'warn'] : ['Both orders asked', 'good']) : ['Watch four biases', 'warn'];
     var fails = s < 3 ? ['Count after calibration', 'warn'] : s === 3 ? (b < 1 ? ['22 of 100, says the judge', 'warn'] : b < 2 ? ['20 of 100, corrected', 'good'] : ['18 of 67 flags are real', 'bad'])
       : s === 4 ? ['A win rate instead', 'good'] : (b < 1 ? ['Biases tilt the count', 'warn'] : b < 2 ? ['A vague answer passes', 'bad'] : ['Vague answers now fail', 'good']);

@@ -56,7 +56,7 @@
     var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1200 }, o || {})]); };
     if (s === 0) {
       over += say(CUST_SAY, 'My balance after both payments?', 'ask', 0);
-      if (b === 1) over += say(R1, 'ANSWER: 760.00', 'bad', 1);
+      if (b === 1) over += say(R1, 'ANSWER: 975.00', 'bad', 1);
       if (at(2)) {
         over += row(0, 'by the 20th: only $30 paid', 'mint', 2) + row(1, '$30 < $40 minimum → $30 fee', 'mint', 2) +
           row(2, '1240 − 30 − 450 + 30', 'mint', 2);
@@ -108,7 +108,7 @@
       over += say(CUST_SAY, 'My balance after both payments?', 'ask', -1);
       over += row(0, 'hint: the answer is 760.00', 'danger', 0);
       if (at(1)) { over += row(1, 'steps: 1240 − 30 − 450 …', 'sand', 1) + row(2, 'steps: … = 760.00', 'sand', 1); over += say(R1, 'ANSWER: 760.00', 'bad', 1); }
-      if (b === 1) over += pill(NOTE_R, 'steps mention the hint: no', 'danger', 1);
+      if (b === 1) over += pill(NOTE_R, 'steps can leave out the hint', 'danger', 1);
       if (at(2)) over += pill({ x: NOTE_R.x, y: -22 }, 'code: 790.00 ≠ 760.00', 'danger', 2);
       if (b === 3) over += pill(NOTE_M, 'log the inputs and the decision', 'ink', 3);
       if (now(0)) go('al', 'x', 'poison', { duration: 1200 });
@@ -124,7 +124,7 @@
     var how = s === 0 ? (b < 2 ? ['Answer at once', 'warn'] : ['Steps on the page', 'good']) : s === 1 ? ['Hidden thinking first', 'good']
       : s === 2 ? (b === 2 ? ['Old dials: 400 error', 'bad'] : ['Effort sets the depth', 'good']) : s === 3 ? (b === 2 ? ['Answer first, steps after', 'bad'] : ['Steps first, answer last', 'good'])
       : s === 4 ? ['5 tries and a vote', 'good'] : ['Steps, with a planted hint', 'warn'];
-    var right = s === 0 ? (b < 1 ? ['Not run yet', 'warn'] : b < 3 ? ['No: 760.00', 'bad'] : ['Yes: 790.00', 'good'])
+    var right = s === 0 ? (b < 1 ? ['Not run yet', 'warn'] : b < 3 ? ['No: 975.00', 'bad'] : ['Yes: 790.00', 'good'])
       : s === 1 ? (b < 2 ? ['Still thinking', 'warn'] : b === 2 ? ['Yes: 790.00', 'good'] : ['No text at all', 'bad'])
       : s === 2 ? (b === 2 ? ['No reply: error 400', 'bad'] : ['Yes, at medium', 'good']) : s === 3 ? (b === 2 ? ['No: 760.00, defended', 'bad'] : ['Yes: 790.00', 'good'])
       : s === 4 ? (b < 2 ? ['Runs differ', 'warn'] : ['Yes: $25, by vote', 'good']) : (b < 2 ? ['No: 760.00', 'bad'] : ['Caught by the code check', 'good']);

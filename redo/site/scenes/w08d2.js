@@ -125,7 +125,7 @@
     }
     if (s === 5) {
       over += note(TL(1), 'Claude: worse past 30 to 50 tools', 'sand', 0);
-      over += note(TL(0), 'small local models: 3 to 5 tools', 'sand', 0);
+      over += note(TL(0), 'one more tool: about 240 tokens a call', 'sand', 0);
       if (at(1)) over += note(BR, 'schedule_payment · key: pay-7f3', 'violet', 1);
       if (at(2)) over += note(BL, 'same key twice: one payment', 'mint', 2);
       if (at(3)) over += say(USER_SAY, 'Pay $84.20 to City Power?', 'bot', 3);

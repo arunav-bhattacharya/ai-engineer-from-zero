@@ -116,7 +116,7 @@
     if (s === 2) {
       over += note(TOP, 'every page, every call', 'sand', 0);
       if (b === 1) over += note(BUD_NOTE, 'under 200,000 tokens: it fits', 'mint', 1);
-      if (at(2)) over += note(BUD_NOTE, 'Ollama default: about 4,000 tokens', 'danger', 2);
+      if (at(2)) over += note(BUD_NOTE, 'small machine: 4,096 tokens by default', 'danger', 2);
       if (at(3)) over += note(BOTR, 'cut with no warning: raise the limit', 'ink', 3);
       if (now(0)) { go('da', 'p1', 'msg', { duration: 1200 }); go('da', 'p2', 'msg', { duration: 1200, delay: 600 }); }
       if (now(1) || now(2)) go('al', 'p', 'msg');
@@ -152,7 +152,7 @@
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var read = s === 0 ? ['Only its training', 'bad'] : s === 1 ? (b >= 2 ? ['1 chunk from the AutoPay page', 'good'] : ['Only its training, so far', 'warn'])
-      : s === 2 ? (b >= 2 ? ['The first 4,096 tokens only', 'bad'] : ['Every page, on every call', 'good']) : s === 3 ? ['What it learned in training', 'warn']
+      : s === 2 ? (b >= 2 ? ['Only part of the prompt', 'bad'] : ['Every page, on every call', 'good']) : s === 3 ? ['What it learned in training', 'warn']
       : s === 4 ? (b === 1 ? ['Too much to fit', 'bad'] : b === 0 ? ['The whole FAQ', 'good'] : ['The top chunks', 'good'])
       : (b >= 2 ? ['The wrong chunk', 'bad'] : ['The closest chunks', 'good']);
     var from = s === 0 ? ['Nowhere: it guesses', 'bad'] : s === 1 || s === 5 ? ['The retriever', 'good'] : s === 2 ? ['The whole help center', 'good']

@@ -1,8 +1,8 @@
 /* w02d6 · Picking a model: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    Five candidate models stand in a row along V, 5 cells apart. The support bot (your code) sits along -U from the
    middle chip, with a Gate (the hard limits) halfway. The test set (Docs) sits along U from the middle chip, on the
-   same line, so examples ride into the row. Step 3 puts the Arena top three (1504, 1500, 1500) on an Odds chart there.
-   Prices come from the worked example (10,000 replies, 2,000 tokens in and 300 out, October 2026 list prices).
+   same line, so examples ride into the row. Step 3 puts the Arena top three (1527, 1520, 1512) on an Odds chart there.
+   Prices come from the worked example (10,000 replies, 2,000 tokens in and 300 out, December 2026 list prices).
    Each step is a run of beats (content/w02d6.tour.json): scene(step, beat) draws the moment a beat is spoken. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
@@ -62,12 +62,12 @@
       if (now(3)) go('pass', 'p', 'req', { duration: 1200, delay: 300 });
     }
     if (s === 2) {
-      var bars = [{ label: '#1', p: 1504 / 1600, t: '1504' }, { label: '#2', p: 1500 / 1600, t: '1500' }, { label: '#3', p: 1500 / 1600, t: '1500' }];
+      var bars = [{ label: '#1', p: 1527 / 1600, t: '1527' }, { label: '#2', p: 1520 / 1600, t: '1520' }, { label: '#3', p: 1512 / 1600, t: '1512' }];
       if (at(3)) ents += D.Odds({ x: ARENA.x, y: ARENA.y, bars: bars, gap: 3, max: 60, pct: true, enter: now(3) });
-      over += pill({ x: CH[OPUS].x - 10, y: CH[OPUS].y - 36 }, 'index: 58 at max effort', 'violet', 0);
+      over += pill({ x: CH[OPUS].x - 10, y: CH[OPUS].y - 36 }, 'index: 59 at max effort', 'violet', 0);
       if (at(1)) over += pill(RIGHT[0], 'saturation: MMLU over 90%', 'sand', 1);
       if (at(2)) over += pill(RIGHT[1], 'contamination: up to 8 points', 'danger', 2);
-      if (at(3)) over += pill(RIGHT[2], 'Arena: 4 points = a coin flip', 'plain', 3) + P({ x: ARENA.x + 30, y: ARENA.y + 46, text: 'Arena top 3 (± 7 to 9)', tone: 'plain' });
+      if (at(3)) over += pill(RIGHT[2], 'Arena: 7 points = a coin flip', 'plain', 3) + P({ x: ARENA.x + 30, y: ARENA.y + 46, text: 'Arena top 3', tone: 'plain' });
     }
     if (s === 3) {
       var l3 = D.Connect(G.docs(TEST.x, TEST.y), G.model(CH[MID].x, CH[MID].y), { id: 'test', variant: 'solid' });
@@ -85,10 +85,10 @@
       if (at(1)) [HAIKU, 3, OPUS].forEach(function (k) {
         var c = CH[k]; over += pill({ x: c.x - 14, y: c.y - 36 }, PRICE[k] + ' a month', k === HAIKU ? 'mint' : (k === OPUS ? 'danger' : 'sand'), 1);
       });
-      if (at(1)) over += pill(RIGHT[1], 'list prices, October 2026', 'sand', 1);
+      if (at(1)) over += pill(RIGHT[1], 'list prices, December 2026', 'sand', 1);
       if (at(2)) {
         ents += D.Hourglass({ x: SAND.x, y: SAND.y, enter: now(2) });
-        over += P({ x: SAND.x + 30, y: G.under(G.hourglass(SAND.x, SAND.y)), text: 'max effort: about 332 s to start', tone: 'danger' });
+        over += P({ x: SAND.x + 30, y: G.under(G.hourglass(SAND.x, SAND.y)), text: 'max effort: about 277 s to start', tone: 'danger' });
         over += pill(RIGHT[2], 'thinking tokens bill as output', 'violet', 2);
       }
       if (at(3)) over += pill(RIGHT[3], 'pick: Haiku 5.5, if it passes', 'mint', 3);
@@ -102,7 +102,7 @@
     var left = s === 0 || (s === 1 && b < 2) ? ['5 candidates', 'warn'] : (s === 1 && b === 2 ? ['4 candidates', 'warn'] : (s === 4 && b === 3 ? ['Haiku 5.5, if it passes', 'good'] : ['4 on the shortlist', 'good']));
     var decide = s === 0 ? ['Five trade-offs, plus effort', 'warn'] : s === 1 ? ['Hard limits: pass or fail', 'bad'] : s === 2 ? ['Public scores: a shortlist only', 'warn']
       : s === 3 ? ['Your own test', 'good'] : ['The cheapest setup that passes', 'good'];
-    var cost = s < 4 ? ['Not priced yet', 'warn'] : (b === 0 ? ['23M tokens a month', 'warn'] : b === 1 ? ['$3.50 to $140 a month', 'bad'] : b === 2 ? ['Effort adds cost and wait', 'bad'] : ['$3.50 a month (Oct 2026)', 'good']);
+    var cost = s < 4 ? ['Not priced yet', 'warn'] : (b === 0 ? ['23M tokens a month', 'warn'] : b === 1 ? ['$3.50 to $140 a month', 'bad'] : b === 2 ? ['Effort adds cost and wait', 'bad'] : ['$3.50 a month (Dec 2026)', 'good']);
     return [['Which models are left?', left[0], left[1]], ['What decides?', decide[0], decide[1]], ['What does the job cost?', cost[0], cost[1]]];
   }
   window.LESSON_STAGE = {

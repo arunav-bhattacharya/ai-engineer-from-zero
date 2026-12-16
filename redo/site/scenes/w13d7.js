@@ -14,8 +14,8 @@
   var LB = function (i) { return { x: CX - 270, y: LOWS[i] }; }, RB = function (i) { return { x: CX + 270, y: LOWS[i] }; };
   var STEPS = [
     { t: 'A ship check, run in order', short: 'A leaked key', sec: 0 },
-    { t: 'A leaked key: rotate it first', short: 'Ship at 91%', sec: 0 },
-    { t: 'Ship at 91% with known failures', short: 'The tag', sec: 0 },
+    { t: 'A leaked key: rotate it first', short: 'Known failures', sec: 0 },
+    { t: 'Ship with known failures', short: 'The tag', sec: 0 },
     { t: 'A tag that carries its evidence', short: 'The resume line', sec: 1 },
     { t: 'A resume line from your own runs', short: 'Pin and post', sec: 2 },
     { t: 'Pin it and post it', short: '', sec: 2 }
@@ -81,9 +81,9 @@
       if (now(3)) go('yl', 'r', 'req');
     }
     if (s === 2) {
-      over += note(LB(0), 'pass^3 91%: the gate passes', 'mint', 0);
+      over += note(LB(0), '20 of 23 pass: the gate passes', 'mint', 0);
       if (at(1)) over += note(LB(1), 'only must-pass failures block', 'violet', 1);
-      if (at(2)) over += note(RB(0), 'max-payment, cutoff-9pm: logged', 'sand', 2);
+      if (at(2)) over += note(RB(0), 'bitcoin, poem, status-0043: known', 'sand', 2);
       if (at(3)) over += note(RB(1), 'list them in the README, and ship', 'mint', 3);
     }
     if (s === 3) {
