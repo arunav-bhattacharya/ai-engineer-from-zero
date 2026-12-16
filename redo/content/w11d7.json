@@ -79,6 +79,12 @@
      "Find the matching line in the symptom list."
     ],
     "expect": "The script loads your adapter from w11d5 onto a smaller base model, and it fails with a `ValueError`. Lines such as `adapter shape (2048, 16) does not match model parameter shape` follow. The adapter was trained for the shapes of Qwen3.5-2B, so mlx-lm refuses it. A base with the same shapes and other weights loads, and it quietly gives bad answers, which is worse."
+   },
+   "fig": {
+    "id": "stages",
+    "title": "Find the slow stage, then change only that stage",
+    "lead": "One request in three stages. Each stage has its own symptom and its own fix.",
+    "caption": "An example: the queue is empty, but the first token is slow on a long prompt. Then prefill is the cost, so you cut the prompt or use prefix caching."
    }
   },
   {
