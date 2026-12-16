@@ -127,6 +127,187 @@
           "start": "The agent of the Agent block, and a Temporal dev server for w09d5: `temporal server start-dev --db-filename temporal.db`. Reset the fake data first with `uv run python w08/billpay_db.py`."
         }
       ]
+    },
+    {
+      "id": "retrieval",
+      "label": "Retrieval route",
+      "card": "Search your documents, and answer from them.",
+      "h1": "A bot that answers from your documents",
+      "lead": "Do {n} lessons in {blocks} blocks: first calls, a first bot, better answers, measurement and fresh data. Plan {low} to {high} hours for them: the text, the labs, the tasks and the videos.",
+      "about": "At the end, you have a bot that answers from your documents and shows its sources. You can also measure its search.",
+      "desc": "{n} lessons in {blocks} blocks about retrieval: a bot that answers from your documents, and the tests that measure it.",
+      "start": "Start the retrieval route",
+      "ends": [
+        "Your documents",
+        "Answers with sources"
+      ],
+      "blocks": [
+        {
+          "name": "First calls",
+          "lids": [
+            "w00s",
+            "w02d4",
+            "w03d1"
+          ],
+          "extra": [
+            "w01d2",
+            "w01d3",
+            "w02d1",
+            "w02d2"
+          ],
+          "start": "Setup checkpoint 2: the repo, its first test and the local models. The last lesson of this block makes `llm.py`. All the later labs use that file."
+        },
+        {
+          "name": "A first bot",
+          "lids": [
+            "w05d1",
+            "w05d2",
+            "w05d3",
+            "w05d4",
+            "w05d5",
+            "w05d6",
+            "w05d7"
+          ],
+          "extra": [
+            "w03d2",
+            "w03d6",
+            "w04d6"
+          ],
+          "start": "Setup checkpoint 3, so Postgres runs. The first try of w05d6 makes the documents of the bot."
+        },
+        {
+          "name": "Better answers",
+          "lids": [
+            "w06d1",
+            "w06d2",
+            "w06d3",
+            "w06d4",
+            "w06d5",
+            "w06d6"
+          ],
+          "extra": [
+            "w02d3",
+            "w03d4"
+          ],
+          "start": "The bot of block 2. If its index is not there, run `uv run python -m rag.make_docs`, then `uv run python -m rag.ingest`."
+        },
+        {
+          "name": "Measurement",
+          "lids": [
+            "w07d1",
+            "w07d2",
+            "w07d3",
+            "w07d4",
+            "w07d6"
+          ],
+          "extra": [
+            "w07d5"
+          ],
+          "start": "The better bot of block 3. One lab of w07d1 uses a script of w01d6. One lab of w07d6 uses the judge of w07d5. Skip these two labs, or do those two lessons first."
+        },
+        {
+          "name": "Fresh data and tables",
+          "lids": [
+            "w06d10",
+            "w06d9"
+          ],
+          "extra": [
+            "w01d7",
+            "w03d5"
+          ],
+          "start": "The bot of block 3 and its index. For w06d9, add one library: `uv add sqlglot`."
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "label": "Agents route",
+      "card": "Build an agent that calls tools, with limits.",
+      "h1": "An agent that acts within limits",
+      "lead": "Do {n} lessons in {blocks} blocks: first calls, one agent, patterns and memory, safe actions, and traces and attacks. Plan {low} to {high} hours for them: the text, the labs, the tasks and the videos.",
+      "about": "At the end, you have an agent that pays a bill only after a person approves it. It also continues after a restart.",
+      "desc": "{n} lessons in {blocks} blocks about agents: tools, the agent loop, memory, approval, long runs and attacks.",
+      "start": "Start the agents route",
+      "ends": [
+        "One model call",
+        "An agent with limits"
+      ],
+      "blocks": [
+        {
+          "name": "First calls",
+          "lids": [
+            "w00s",
+            "w03d1",
+            "w03d2"
+          ],
+          "extra": [
+            "w01d2",
+            "w01d3",
+            "w02d1",
+            "w02d2",
+            "w02d3",
+            "w02d4"
+          ],
+          "start": "Setup checkpoint 2: the repo, its first test and the local models. The second lesson of this block makes `llm.py`. All the later labs use that file."
+        },
+        {
+          "name": "One agent",
+          "lids": [
+            "w08d1",
+            "w08d2",
+            "w08d3",
+            "w08d4",
+            "w08d7"
+          ],
+          "extra": [
+            "w01d5",
+            "w03d4",
+            "w05d1",
+            "w07d1"
+          ],
+          "start": "The file `llm.py` of block 1. The first try of w08d7 makes the fake database: `uv run python w08/billpay_db.py`."
+        },
+        {
+          "name": "Patterns and memory",
+          "lids": [
+            "w08d5",
+            "w08d6",
+            "w09d3"
+          ],
+          "extra": [
+            "w04d4",
+            "w07d5"
+          ],
+          "start": "The agent of block 2. Before w09d3, reset the fake data with `uv run python w08/billpay_db.py`."
+        },
+        {
+          "name": "Safe actions",
+          "lids": [
+            "w09d1",
+            "w09d2",
+            "w09d4",
+            "w09d5"
+          ],
+          "extra": [
+            "w01d7",
+            "w03d5",
+            "w08d9"
+          ],
+          "start": "The agent of block 2, and a Temporal dev server for w09d5: `temporal server start-dev --db-filename temporal.db`. Reset the fake data first with `uv run python w08/billpay_db.py`."
+        },
+        {
+          "name": "Traces and attacks",
+          "lids": [
+            "w10d1",
+            "w10d3"
+          ],
+          "extra": [
+            "w04d1",
+            "w07d2"
+          ],
+          "start": "The local model is enough to start. The task of w10d1 and two labs of w10d3 use the bot of the retrieval route. Skip them if you do not have that bot."
+        }
+      ]
     }
   ],
   "checkpoints": [
