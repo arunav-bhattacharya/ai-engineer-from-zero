@@ -1,12 +1,13 @@
-# w08/tool_tokens.py: what do tool definitions add to every call? Claude's token counter is free to call.
-import anthropic
+# w08/tool_tokens.py: what do tool definitions add to every call? Counts on the local model. (Ollama, free)
+import httpx
 from good_tools import FIND_BILLS
 
-client = anthropic.Anthropic()   # needs ANTHROPIC_API_KEY, but counting tokens costs nothing
 ASK = [{"role": "user", "content": "What do I owe City Power?"}]
 
-for n in (0, 1, 10, 30):
-    tools = [{**FIND_BILLS, "name": f"billpay_find_bills_{i}"} for i in range(n)]   # n copies, new names
-    extra = {"tools": tools} if tools else {}
-    count = client.messages.count_tokens(model="claude-haiku-5-5", messages=ASK, **extra).input_tokens
-    print(f"{n:2} tools: {count:6,} input tokens, sent again on every call of a run")
+for n in (0, 1, 10, 30):   # n copies of one tool, with new names
+    tools = [{"type": "function", "function": {"name": f"{FIND_BILLS['name']}_{i}", "description": FIND_BILLS["description"],
+                                               "parameters": FIND_BILLS["input_schema"]}} for i in range(n)]
+    reply = httpx.post("http://localhost:11434/api/chat", timeout=300, json={
+        "model": "qwen3.5:4b", "messages": ASK, "tools": tools, "stream": False, "think": False,
+        "options": {"num_predict": 1, "num_ctx": 16384}}).json()
+    print(f"{n:2} tools: {reply['prompt_eval_count']:6,} input tokens, sent again with each call")

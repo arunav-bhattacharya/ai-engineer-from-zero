@@ -47,7 +47,12 @@ def find_bills(user_id, payee, status, limit):
 def run_tool(name, args, user_id):
     """Return (text, is_error). Errors say what went wrong and what to try next."""
     if name != "billpay_find_bills":
-        return f"Unknown tool '{name}'. Available: billpay_find_bills.", True
+        return f"Error: unknown tool '{name}'. Use billpay_find_bills.", True
+    allowed = FIND_BILLS["input_schema"]["properties"]
+    if set(args) != set(allowed):   # so a call can never choose the user
+        return f"Error: send exactly these arguments: {', '.join(allowed)}. Call again.", True
+    if args["status"] not in allowed["status"]["enum"]:   # a local model can ignore the enum
+        return "Error: status must be UNPAID, PAID or ANY. Call again.", True
     try:
         return json.dumps(find_bills(user_id, **args)), False
     except (ValueError, TypeError) as e:
@@ -59,3 +64,4 @@ if __name__ == "__main__":
     print(run_tool("billpay_find_bills", {"payee": "gas", "status": "UNPAID", "limit": 5}, "u-100"))
     print(run_tool("billpay_find_bills", {"payee": "water", "status": "UNPAID", "limit": 50}, "u-100"))
     print(run_tool("billpay_find_bills", {"payee": "water", "status": "ANY", "limit": 5}, "u-200"))
+    print(run_tool("billpay_find_bills", {"user_id": "u-200", "payee": "water", "status": "ANY", "limit": 5}, "u-100"))

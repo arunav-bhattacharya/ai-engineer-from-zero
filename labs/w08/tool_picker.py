@@ -1,5 +1,6 @@
 # w08/tool_picker.py: which tool does the model pick? Run it, then run it with --swap. (Ollama, free)
 import sys
+from collections import Counter
 
 from openai import OpenAI
 
@@ -20,8 +21,11 @@ TOOLS = [tool("billpay_find_bills", FIND, "payee"), tool("billpay_get_payment_st
 QUESTIONS = {"What do I owe City Power?": "billpay_find_bills", "Did PAY-0042 go through?": "billpay_get_payment_status",
              "Show my water bills": "billpay_find_bills", "Is payment PAY-0043 done yet?": "billpay_get_payment_status"}
 
+RUNS = 5   # the choice can change from run to run
 for question, want in QUESTIONS.items():
-    msg = client.chat.completions.create(model=MODEL, messages=[{"role": "user", "content": question}],
-                                         tools=TOOLS, reasoning_effort="none").choices[0].message
-    got = msg.tool_calls[0].function.name if msg.tool_calls else "(no tool call)"
-    print(f"{'ok  ' if got == want else 'MISS'}  {question:31} -> {got}")
+    picks = Counter()
+    for _ in range(RUNS):
+        msg = client.chat.completions.create(model=MODEL, messages=[{"role": "user", "content": question}],
+                                             tools=TOOLS, reasoning_effort="none").choices[0].message
+        picks[msg.tool_calls[0].function.name if msg.tool_calls else "(no tool call)"] += 1
+    print(f"{picks[want]} of {RUNS} correct  {question:31} -> {', '.join(picks)}")

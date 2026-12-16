@@ -5,7 +5,7 @@ Run everything from the repo root (`~/code/ai-from-zero-labs`). Start the Ollama
 | Lesson | Files | Main command |
 |---|---|---|
 | w08d1 Tool calling | `w08/bills.py`, `tool_ollama.py`, `tool_claude.py`, `tool_openai.py`; tries: `call_by_hand.py`, `lost_result.py`, `force_tool.py`; test: `tests/test_tool_calls.py`. All formats run on the local model | `uv run python w08/tool_ollama.py "What do I owe on BILL-1001 and BILL-1002?"` |
-| w08d2 Writing good tools | `w08/good_tools.py`; tries: `tool_picker.py`, `error_retry.py`, `tool_tokens.py` (Claude, free token count) | `uv run python w08/tool_picker.py --swap` |
+| w08d2 Writing good tools | `w08/good_tools.py`; tries: `raw_or_task.py`, `tool_picker.py`, `invent_id.py`, `error_retry.py`, `tool_tokens.py`; test: `tests/test_good_tools.py` | `uv run python w08/tool_picker.py --swap` |
 | w08d3 The agent loop | `w08/agent_loop.py` (Claude), `w08/agent_loop_local.py` (Ollama); try: `stack_up.py` | `uv run python w08/agent_loop_local.py --trace` |
 | w08d4 Workflow or agent? | `w08/fixed_workflow.py`; tries: `test_waiver_rule.py`, `count_calls.py` | `uv run pytest -q w08/test_waiver_rule.py` |
 | w08d5 Agent patterns | `w08/patterns.py`, `evaluator_optimizer.py`, `plan_check.py`; tries: `parallel_time.py`, `orchestrator.py`, `check_by_hand.py` | `uv run python w08/plan_check.py` |

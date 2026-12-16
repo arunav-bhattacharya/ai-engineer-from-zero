@@ -2,44 +2,48 @@
  "id": "w08d2",
  "title": "Writing good tools",
  "minutes": 40,
- "goal": "By the end you can design a tool that the model uses well. It has a clear description, a tight schema, small output and errors it can act on.",
+ "goal": "You can design a tool that a model uses well. It has the shape of the task, a clear description, small results, and errors that say what to do next.",
  "guess": {
-  "q": "Your agent picks the wrong tool again and again. Which change usually helps the most?",
+  "q": "We gave a small model two tools with clear names, but we swapped their descriptions. How often did it pick the correct tool?",
   "options": [
-   "A longer, clearer description of what each tool does and when to use it",
-   "More tools, so that the model has more choices and a closer fit for each task",
-   "A schema in XML instead of JSON Schema for each tool",
-   "Temperature set to 0, so that the model picks the same tool every time"
+   "Almost never, because it followed the descriptions",
+   "About half of the time, because the two texts disagree",
+   "Almost always, because it followed the clear names",
+   "It called no tool, because the two texts disagree"
   ],
   "answer": 0,
-  "why": "The Claude docs say that detailed descriptions matter more than anything else for tool performance. More tools often make the choice harder."
+  "why": "The model picked the correct tool in 1 of 30 runs. It trusts the description more than the name."
  },
  "terms": [
   {
    "term": "Tool description",
-   "plain": "The text that tells the model what a tool does, when to use it and when not to use it."
+   "plain": "The text that tells the model what a tool does and when to use it."
   },
   {
-   "term": "Namespacing",
-   "plain": "The service name at the front of a tool name, such as billpay_find_bills, so that names never collide."
+   "term": "Task-shaped tool",
+   "plain": "One tool that does a full step of the user's task, in place of several raw endpoints."
+  },
+  {
+   "term": "Namespace",
+   "plain": "The service name at the start of a tool name, such as billpay_find_bills."
+  },
+  {
+   "term": "Enum",
+   "plain": "A fixed list of the values that a field accepts."
   },
   {
    "term": "Instructive error",
-   "plain": "An error message that says what went wrong and what to try next."
-  },
-  {
-   "term": "Out-of-band value",
-   "plain": "A value that your code gives to the tool directly, such as the user ID. The model never sees it."
+   "plain": "An error text that says what went wrong and what to do next."
   },
   {
    "term": "Idempotent",
-   "plain": "Safe to repeat: the same request twice has the same effect as the request once."
+   "plain": "Safe to repeat: two equal requests have the effect of one."
   }
  ],
  "sections": [
   {
    "h": "A client that reads your docs literally",
-   "body": "Picture a new teammate on their first day. You give them a page of API docs and go to a meeting. They do exactly what the page says. When the page is vague, they guess, and they never ask. That teammate is the model, and the page is your tool.\n\n[Anthropic's \"Writing effective tools for agents\"](https://www.anthropic.com/engineering/writing-tools-for-agents) (Ken Aizawa, September 2025) calls a tool a contract. On one side is deterministic software, which gives the same output for the same input every time. On the other side is a non-deterministic agent: a model that calls tools and can act differently on each run. So you design the tool for how the agent reads it, and not as an ordinary endpoint.\n\nThe first lesson of that post: more tools do not always give better results. Do not wrap every endpoint you have. Build tools in the shape of the task. The post gives two examples:\n- Prefer `search_contacts` to `list_contacts`, so the agent does not page through everyone.\n- Prefer one `schedule_event` to `list_users`, `list_events` and `create_event` in a row.\n\nIn our bill helper, that means one `billpay_find_bills(payee, status)`. The other way is \"list all bills\", then \"get bill\" for each one, then a filter in the head of the model. Each extra call is one more model round trip. Every bill that a long list returns also goes into the prompt, where the model can misread it. [OpenAI's function calling guide](https://developers.openai.com/api/docs/guides/function-calling) gives the same advice: combine functions that always run in sequence.\n\nOpenAI also offers a quick check, the intern test. Can a new hire use the function correctly from the definition alone? If they need to ask you a question, the model needs the answer in the tool. Next, we see where that answer goes.",
+   "body": "Build one tool for one task. Do not give the model your raw endpoints.\n\nA customer asks: \"How much do I owe City Power?\" Your API has two endpoints: one lists the IDs of all bills, and one gets a bill by its ID. You can offer both as tools. Or you can write one tool that finds the unpaid bills of a company.\n\nWe tried both ways with `qwen3.5:4b`, 24 bills and 30 questions. The figure shows the result. With the raw endpoints, the model must plan: get the list, open the bills, compare the names. It often said \"I need to check your bills\" and stopped. With one tool, your code does this search.\n\n[Anthropic gives the same advice](https://www.anthropic.com/engineering/writing-tools-for-agents): use `search_contacts` and not `list_contacts`. It also says that more tools do not always give better results.\n\nA model is a special client of your API:\n\n- It reads only the name, the description and the schema.\n- It never asks what you mean. It guesses.\n- It can act differently in two equal runs.\n\nSo design the tool for this reader. First write the question of the customer. Then write the one function that answers it.\n\nNext action: run the box below, and compare the calls for each question.",
    "refs": [
     {
      "title": "Writing effective tools for agents (Anthropic Engineering)",
@@ -53,19 +57,31 @@
     }
    ],
    "try": {
-    "title": "Read the results the way the model reads them",
-    "minutes": 3,
+    "title": "Raw endpoints or one tool",
+    "minutes": 4,
     "steps": [
-     "Run `uv run python w08/good_tools.py`. It calls no model.",
-     "For each of the four lines, say what a model can do next with it.",
-     "Find the line for user `u-200`. Check that it shows only the bill of that user."
+     "Make `w08/raw_or_task.py` with the code of the box, and run it.",
+     "Run it again with `-v` at the end, and read the answers.",
+     "Find a run where the model stopped too early."
     ],
-    "expect": "Four `(text, is_error)` pairs. The first holds BILL-1001 and `\"more_matches\": 0`. The next two are errors, and each one says what to try next. The last shows only BILL-2001, because the user ID came from your code and not from the call."
+    "expect": "Two lines. In our runs of 30 questions, the raw endpoints had 16 correct answers, 5.5 calls and 2,811 tokens. The one tool had 29 correct answers, 1.0 calls and 733 tokens. With 10 questions, your numbers can be different, but the order stays.",
+    "code": {
+     "title": "w08/raw_or_task.py",
+     "lang": "python",
+     "src": "# w08/raw_or_task.py: two raw endpoints, or one tool for the task? Counts calls, tokens and correct answers. (Ollama, free)\nimport json\nimport os\nimport sys\n\nimport httpx\n\nRUNS = int(os.getenv(\"RUNS\", \"10\"))\nPAYEES = [\"City Power\", \"Metro Water\", \"Fast Net\", \"North Gas\", \"Blue Phone\", \"Green Trash\"]\nBILLS = [{\"bill_id\": f\"BILL-{1001 + i}\", \"payee\": PAYEES[i % 6], \"amount_due_usd\": 20.25 + 7 * i,\n          \"status\": \"UNPAID\" if i < 6 else \"PAID\"} for i in range(24)]\n\n\ndef tool(name, description, **fields):\n    return {\"type\": \"function\", \"function\": {\"name\": name, \"description\": description, \"parameters\": {\n        \"type\": \"object\", \"properties\": {k: {\"type\": \"string\", \"description\": v} for k, v in fields.items()},\n        \"required\": list(fields)}}}\n\n\nSETS = {\n    \"raw endpoints\": [tool(\"list_bills\", \"List the IDs of all bills of the user.\"),\n                      tool(\"get_bill\", \"Get one bill by its ID.\", bill_id=\"The bill ID, such as BILL-1001.\")],\n    \"one task tool\": [tool(\"find_unpaid_bills\", \"Find the unpaid bills of the user by the name of the company.\",\n                           payee=\"Part of the company name, such as 'power'.\")],\n}\n\n\ndef run(name, args):\n    if name == \"list_bills\":\n        return [b[\"bill_id\"] for b in BILLS]\n    if name == \"get_bill\":\n        return next((b for b in BILLS if b[\"bill_id\"] == args.get(\"bill_id\")), \"No such bill. Call list_bills.\")\n    return [b for b in BILLS if b[\"status\"] == \"UNPAID\" and args.get(\"payee\", \"\").lower() in b[\"payee\"].lower()]\n\n\ndef chat(messages, tools):\n    for _ in range(3):   # a small model can write a broken call, and the server then returns an error\n        reply = httpx.post(\"http://localhost:11434/api/chat\", timeout=300, json={\n            \"model\": \"qwen3.5:4b\", \"messages\": messages, \"tools\": tools, \"stream\": False, \"think\": False}).json()\n        if \"message\" in reply:\n            return reply\n    raise RuntimeError(reply.get(\"error\", \"no reply\"))\n\n\ndef ask(question, tools, limit=30):\n    messages, calls, tokens = [{\"role\": \"user\", \"content\": question}], 0, 0\n    while calls < limit:\n        reply = chat(messages, tools)\n        tokens += reply[\"prompt_eval_count\"] + reply[\"eval_count\"]\n        msg = reply[\"message\"]\n        if not msg.get(\"tool_calls\"):\n            return msg[\"content\"], calls, tokens\n        messages.append(msg)\n        for call in msg[\"tool_calls\"]:\n            calls += 1\n            result = run(call[\"function\"][\"name\"], call[\"function\"][\"arguments\"])\n            messages.append({\"role\": \"tool\", \"tool_name\": call[\"function\"][\"name\"], \"content\": json.dumps(result)})\n    return \"(stopped)\", calls, tokens\n\n\nif __name__ == \"__main__\":\n    for label, tools in SETS.items():\n        right = calls = tokens = 0\n        for i in range(RUNS):\n            bill = BILLS[i % 6]\n            text, c, t = ask(f\"How much do I owe {bill['payee']}?\", tools)\n            right, calls, tokens = right + (f\"{bill['amount_due_usd']:.2f}\" in text), calls + c, tokens + t\n            if \"-v\" in sys.argv:\n                print(f\"   {c:2} calls, {t:5,} tokens, {text[:90]!r}\")\n        print(f\"{label}: {right} of {RUNS} correct, {calls / RUNS:.1f} calls and {tokens / RUNS:,.0f} tokens for each question\")\n",
+     "run": "uv run python w08/raw_or_task.py"
+    }
+   },
+   "fig": {
+    "id": "shape",
+    "title": "One task tool needs one call. Raw endpoints need a plan",
+    "lead": "The same 30 questions with two sets of tools.",
+    "caption": "`qwen3.5:4b` on the test Mac, with 24 bills. A second run of the raw endpoints gave 19 of 30. The tokens are the sum for one question."
    }
   },
   {
    "h": "The description does most of the work",
-   "body": "Here is the tool from the intern test, as a busy team writes it: the name `bills` and the description \"Gets bills.\" Which user? Which bills? What comes back? The model has the same questions, and nobody answers them.\n\n[Claude's define tools page](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) says: \"Provide extremely detailed descriptions. This is by far the most important factor in tool performance.\" The reason is simple. The model never sees your code. It picks a tool and fills in each field from three things only: the name, the description and the schema.\n\n**The model sees only the name, the description and the schema. Write the description for a new hire.**\n\nThe page asks for 3 to 4 sentences or more per tool. A good tool description covers:\n- what the tool does and what it returns\n- when to use it\n- when not to use it, and which tool to use instead\n- what each parameter means, with an example value\n- limits, such as \"returns at most 10 bills\"\n\nHere is the description from `good_tools.py`: \"Search the signed-in user's bills by payee name and status. Use it when the user names a company (for example 'my power bill') instead of a bill ID. Returns at most `limit` bills, latest due date first, plus a count of further matches. It only reads data. To pay a bill, use billpay_schedule_payment instead.\" Each parameter gets its own line too, such as \"Part of the payee name, for example 'power'.\"\n\nOne sentence can matter a lot. Anthropic saw its web search tool add \"2025\" to search queries again and again. A fix to the description stopped it.\n\nNames matter too. Two services can both offer a tool called `send_message`. So put the service and the resource in the name, such as `billpay_find_bills` or `slack_send_message`. We call this namespacing. With it, tools from different services never collide. Also use parameter names that nobody can misread: `user_id`, never `user`.\n\nOne trap is specific to Claude. Do not add a parameter that asks the model for its step-by-step reasoning. The docs warn that it can cause a `reasoning_extraction` refusal. Ask for a short \"explanation\" instead. [The Spring AI docs](https://docs.spring.io/spring-ai/reference/api/tools.html) show an `innerThought` reasoning field on every tool. Spring AI is a Java library for AI apps. So if you copy that example for Claude, rename the field.",
+   "body": "Write the description as a text for a new teammate. The model trusts it more than the name of the tool.\n\nWe gave the model two tools: one finds bills, and one shows the status of a payment. The figure shows how often it picked the correct one. Good text made up for bad names. A clear name also made up for the empty phrase \"Gets data.\" With both bad, the model guessed. With the two texts swapped, it was wrong almost each time.\n\nSo the worst description is not a short one. It is a wrong one, for example after a copy and paste.\n\n[The Claude docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) ask for at least 3 to 4 sentences for each tool. Answer these five questions:\n\n- What does it do, and what does it return?\n- When is it the correct tool?\n- When is it not, and which tool is correct then?\n- What does each argument mean? Give an example value.\n- What are its limits?\n\n`FIND_BILLS` in `w08/good_tools.py` does this. Read its last sentence: \"To pay a bill, use billpay_schedule_payment instead.\"\n\nTwo rules for names help when you add more tools:\n\n- Put the service first, as in `billpay_find_bills`. Then two services can both have a search tool.\n- Use an exact name for an argument: `user_id`, and not `user`.\n\n**The model does not see your code. It sees your description.**\n\nNext action: run the box below, and swap the two descriptions.",
    "refs": [
     {
      "title": "Define tools (Claude docs)",
@@ -79,25 +95,31 @@
     }
    ],
    "try": {
-    "title": "Break a description and watch the picks go wrong",
+    "title": "Swap the descriptions",
     "minutes": 4,
     "steps": [
-     "Save the file below as `w08/tool_picker.py`, start Ollama and run it.",
-     "Run it again with `--swap`. Now each tool carries the description of the other tool, like a copy-paste slip.",
-     "Run it with `--swap` two more times, and count the `MISS` lines each time."
+     "Make `w08/tool_picker.py` with the code of the box, and run it.",
+     "Run it again with `--swap`.",
+     "Find the question that still gets some correct picks."
     ],
-    "expect": "Four `ok` lines with the right descriptions. With `--swap`, the model mostly follows the descriptions and not the names, so you see several `MISS` lines. The count changes from run to run.",
+    "expect": "First, 5 of 5 correct for each question. With `--swap`, three questions have 0 of 5, and the City Power question had 2 of 5 in our run.",
     "code": {
-     "lang": "python",
      "title": "w08/tool_picker.py",
-     "src": "# w08/tool_picker.py: which tool does the model pick? Run it, then run it with --swap. (Ollama, free)\nimport sys\n\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nMODEL = \"qwen3.5:4b\"\nFIND = \"Search the user's bills by payee name, such as 'power'. Use it when the user names a company.\"\nSTATUS = \"Get one payment's status by its payment ID, such as PAY-0042. Use it when the user gives a payment ID.\"\nif \"--swap\" in sys.argv:   # a copy-paste slip: each tool gets the other tool's description\n    FIND, STATUS = STATUS, FIND\n\n\ndef tool(name, description, param):\n    return {\"type\": \"function\", \"function\": {\"name\": name, \"description\": description, \"parameters\": {\n        \"type\": \"object\", \"properties\": {param: {\"type\": \"string\"}}, \"required\": [param]}}}\n\n\nTOOLS = [tool(\"billpay_find_bills\", FIND, \"payee\"), tool(\"billpay_get_payment_status\", STATUS, \"payment_id\")]\nQUESTIONS = {\"What do I owe City Power?\": \"billpay_find_bills\", \"Did PAY-0042 go through?\": \"billpay_get_payment_status\",\n             \"Show my water bills\": \"billpay_find_bills\", \"Is payment PAY-0043 done yet?\": \"billpay_get_payment_status\"}\n\nfor question, want in QUESTIONS.items():\n    msg = client.chat.completions.create(model=MODEL, messages=[{\"role\": \"user\", \"content\": question}],\n                                         tools=TOOLS, reasoning_effort=\"none\").choices[0].message\n    got = msg.tool_calls[0].function.name if msg.tool_calls else \"(no tool call)\"\n    print(f\"{'ok  ' if got == want else 'MISS'}  {question:31} -> {got}\")\n",
+     "lang": "python",
+     "src": "# w08/tool_picker.py: which tool does the model pick? Run it, then run it with --swap. (Ollama, free)\nimport sys\nfrom collections import Counter\n\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nMODEL = \"qwen3.5:4b\"\nFIND = \"Search the user's bills by payee name, such as 'power'. Use it when the user names a company.\"\nSTATUS = \"Get one payment's status by its payment ID, such as PAY-0042. Use it when the user gives a payment ID.\"\nif \"--swap\" in sys.argv:   # a copy-paste slip: each tool gets the other tool's description\n    FIND, STATUS = STATUS, FIND\n\n\ndef tool(name, description, param):\n    return {\"type\": \"function\", \"function\": {\"name\": name, \"description\": description, \"parameters\": {\n        \"type\": \"object\", \"properties\": {param: {\"type\": \"string\"}}, \"required\": [param]}}}\n\n\nTOOLS = [tool(\"billpay_find_bills\", FIND, \"payee\"), tool(\"billpay_get_payment_status\", STATUS, \"payment_id\")]\nQUESTIONS = {\"What do I owe City Power?\": \"billpay_find_bills\", \"Did PAY-0042 go through?\": \"billpay_get_payment_status\",\n             \"Show my water bills\": \"billpay_find_bills\", \"Is payment PAY-0043 done yet?\": \"billpay_get_payment_status\"}\n\nRUNS = 5   # the choice can change from run to run\nfor question, want in QUESTIONS.items():\n    picks = Counter()\n    for _ in range(RUNS):\n        msg = client.chat.completions.create(model=MODEL, messages=[{\"role\": \"user\", \"content\": question}],\n                                             tools=TOOLS, reasoning_effort=\"none\").choices[0].message\n        picks[msg.tool_calls[0].function.name if msg.tool_calls else \"(no tool call)\"] += 1\n    print(f\"{picks[want]} of {RUNS} correct  {question:31} -> {', '.join(picks)}\")\n",
      "run": "uv run python w08/tool_picker.py"
     }
+   },
+   "fig": {
+    "id": "picks",
+    "title": "A wrong description beats a clear name",
+    "lead": "Correct picks in 30 runs, with two tools.",
+    "caption": "`qwen3.5:4b`, 10 questions, three runs each. A clear name is `billpay_find_bills`, and a vague one is `tool_a`. The vague text is \"Gets data.\""
    }
   },
   {
    "h": "Make wrong calls hard to write",
-   "body": "Picture a payment form that accepts any text in the amount field. Sooner or later, someone types \"eighty\". A good form makes that mistake impossible, and a tool schema can do the same.\n\n[Anthropic's \"Building effective agents\"](https://www.anthropic.com/engineering/building-effective-agents) (2024) calls this poka-yoke, a Japanese term for mistake-proofing. Its advice: \"Change the arguments so that it is harder to make mistakes\". Its coding team made a tool require absolute file paths, because the model got relative paths wrong. The team \"spent more time optimizing our tools than the overall prompt.\"\n\nTight inputs come from four habits:\n- Use types and enums. A `status` field that only allows `UNPAID`, `PAID` or `ANY` cannot hold a typo.\n- Set `additionalProperties: false`, which forbids fields that the schema does not list, and turn on strict mode. Together they fix the shape.\n- Check ranges and meaning in code. Strict mode accepts `limit: 500` if the type is integer.\n- Never ask the model for a value that your code already knows.\n\nThe last habit prevents a quiet, dangerous bug. Spring AI warns: \"If you mark a parameter required but the model has no way to determine its value, it will make one up\". The signed-in user belongs to your code. So does the tenant, the customer company of a user in a system that serves many companies. So does the date of today.\n\nPass these values to the tool directly, as an out-of-band value that the model never sees. In `good_tools.py`, the function is `find_bills(user_id, payee, status, limit)`. The arguments of the model fill `payee`, `status` and `limit`. Your code fills `user_id` from the login session, and `user_id` is not in the schema at all. On the JVM, `ToolContext` in Spring AI does the same job. So does `InvocationParameters` in LangChain4j, another Java AI library.",
+   "body": "Do not ask the model for a value that your code knows. It invents one.\n\nWe added one required argument to the tool: `user_id`. Nothing in the chat said who the user is. The model did not ask. It sent a value in 20 of 20 runs, such as `current_user` or `user_123`. The larger `qwen3.5:9b` did the same. The figure shows the repair: your code takes the ID from the login, and the schema does not have it.\n\nThis is also a safety rule. If the model sends the user ID, a text in the chat can change it. Then one customer can see the bills of another.\n\nThree more habits make a wrong call difficult:\n\n- Use an enum for a fixed list. `status` accepts `UNPAID`, `PAID` or `ANY`.\n- Set `additionalProperties` to false, so that the schema has no extra fields.\n- Check the range in your code. We asked for 50 bills, and the schema says \"1 to 10\". The small model sent 50 in 20 of 20 runs.\n\nA schema is a request to the model, and not a guard. A local server does not always enforce it. So `run_tool()` checks each argument again.\n\n[Anthropic calls this idea poka-yoke](https://www.anthropic.com/engineering/building-effective-agents): \"Change the arguments so that it is harder to make mistakes.\" Its team changed one tool to accept only full file paths, because the model made errors with relative paths.\n\nNext action: run the box below, and see which user the model invents.",
    "refs": [
     {
      "title": "Building effective agents (Anthropic Engineering)",
@@ -111,23 +133,31 @@
     }
    ],
    "try": {
-    "title": "Send the inputs that strict mode blocks",
+    "title": "See which user the model invents",
     "minutes": 3,
     "steps": [
-     "Add the two lines below at the end of the `__main__` block in `w08/good_tools.py`.",
-     "Run `uv run python w08/good_tools.py` and read the last two lines."
+     "Make `w08/good_tools.py` from the Code section, and run it. It calls no model.",
+     "Make `w08/invent_id.py` with the code of the box, and run it.",
+     "Look for the real ID, `u-100`. It does not come."
     ],
-    "expect": "First, `Error: No unpaid bills match payee 'power'...`. An enum with strict mode stops this lowercase status at the API. Then `Error: find_bills() got multiple values for argument 'user_id'`: the call cannot choose the user. That second message is the text of Python itself, so a real tool writes its own.",
+    "expect": "`good_tools.py` prints two results and three errors. The last error refuses a call with `user_id`. Then `invent_id.py` prints invented values, such as `4 x  current_user` and `2 x  user_123`.",
     "code": {
+     "title": "w08/invent_id.py",
      "lang": "python",
-     "title": "add to w08/good_tools.py",
-     "src": "    print(run_tool(\"billpay_find_bills\", {\"payee\": \"power\", \"status\": \"unpaid\", \"limit\": 5}, \"u-100\"))\n    print(run_tool(\"billpay_find_bills\", {\"payee\": \"\", \"status\": \"ANY\", \"limit\": 5, \"user_id\": \"u-200\"}, \"u-100\"))\n"
+     "src": "# w08/invent_id.py: what does the model send for a user ID that it cannot know? (Ollama, free)\nfrom collections import Counter\n\nfrom good_tools import FIND_BILLS\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nschema = FIND_BILLS[\"input_schema\"]\nbad = {**schema, \"properties\": {\"user_id\": {\"type\": \"string\", \"description\": \"ID of the user\"}, **schema[\"properties\"]},\n       \"required\": [\"user_id\", *schema[\"required\"]]}\n\n\ndef user_id():\n    msg = client.chat.completions.create(\n        model=\"qwen3.5:4b\", messages=[{\"role\": \"user\", \"content\": \"What do I owe City Power?\"}], reasoning_effort=\"none\",\n        tools=[{\"type\": \"function\", \"function\": {\"name\": FIND_BILLS[\"name\"], \"description\": FIND_BILLS[\"description\"],\n                                                 \"parameters\": bad}}]).choices[0].message\n    if not msg.tool_calls:\n        return \"(asks the user)\"\n    args = msg.tool_calls[0].function.arguments\n    return args.split('\"user_id\":\"')[-1].split('\"')[0] if '\"user_id\":\"' in args else args\n\n\nfor value, count in Counter(user_id() for _ in range(10)).most_common():\n    print(f\"{count:2} x  {value}\")\n",
+     "run": "uv run python w08/invent_id.py"
     }
+   },
+   "fig": {
+    "id": "userid",
+    "title": "Take the user from the login, not from the model",
+    "lead": "Who fills in the user ID?",
+    "caption": "20 runs for each of two local models. Each run had an invented ID."
    }
   },
   {
    "h": "Small results, and errors that say what to try",
-   "body": "What a tool returns is part of the next prompt of the model. You pay for every token of it. A long result also fills the context window, and answers get worse as it fills. So keep it small and clear. The Anthropic tools post suggests four habits:\n- Return names and readable IDs instead of raw UUIDs.\n- Return only the fields that answer the question. Drop internal columns.\n- Page long results with a sensible default size, and say how many more exist.\n- Offer a `response_format` choice of concise or detailed. Concise Slack results used about a third of the tokens.\n\nErrors need the same care. Picture the model when it gets `Error: failed`. It has nothing to act on, so it apologizes or sends the same call again. [Claude's docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) ask for \"instructive error messages\", such as \"Rate limit exceeded. Retry after 60 seconds\". Say that a call has no value for a required parameter, and you return the result with `is_error` set. The docs say that Claude then tries again two or three times, with corrections, before it apologizes to the user. So a good error turns a dead end into a second try.\n\n**An error must say what went wrong and what to try next.** Two examples:\n- \"limit must be 1 to 10, got 50. Try 5.\"\n- \"No UNPAID bills match payee 'gas'. Try payee '' or status ANY.\"\n\nThere is a limit to this. [The LangChain4j tools docs](https://docs.langchain4j.dev/tutorials/tools) warn that raw exception text \"can expose sensitive data\". Write your own messages. Never send a stack trace or a SQL error to the model.",
+   "body": "Return only what answers the question. When a call fails, say what to do next.\n\nA result goes into the next prompt, so you pay for each token. We asked one question with three forms of the result:\n\n| Result | Tokens | Correct, small model |\n|---|---|---|\n| 60 rows with all the fields | 10,447 | 20 of 24 |\n| 1 row with all the fields | 501 | 24 of 24 |\n| 1 row with five fields | 385 | 24 of 24 |\n\nWith 60 rows, the small model also read an amount wrong: $295.36 became $29.54. The larger model was correct in all 24 runs, but it read the same 10,447 tokens. So filter in your code. Then say how many more results there are.\n\nAn error is also a result. The figure shows what the model does after a failed search for a \"gas\" bill. After `Error: failed`, it tried again with new arguments in only 2 of 20 runs. In other runs, it told the customer that there are no gas bills. That is a wrong answer, because the search failed.\n\nWrite an error in two parts: what went wrong, and what to do next.\n\n- \"limit must be 1 to 10, got 50. Try 5.\"\n- \"No UNPAID bills match payee 'gas'. Try payee '' or status ANY.\"\n\n[The Claude docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) ask for the same. Their example is: \"Rate limit exceeded. Retry after 60 seconds.\"\n\nWrite the text yourself. A stack trace or a SQL error can show private data, and it does not help the model.\n\nNext action: run the box below with the two errors.",
    "refs": [
     {
      "title": "Writing effective tools for agents (Anthropic Engineering)",
@@ -146,25 +176,31 @@
     }
    ],
    "try": {
-    "title": "Instructive error or vague error",
+    "title": "Good error or bad error",
     "minutes": 4,
     "steps": [
-     "Save the file below as `w08/error_retry.py` and run it. It replays one failed call three times on Ollama.",
-     "Run it again with `--vague`, which sends back only `Error: failed`.",
-     "Compare what the model does next in each case."
+     "Make `w08/error_retry.py` with the code of the box, and run it.",
+     "Run it again with `--vague`.",
+     "Compare the number of new tries."
     ],
-    "expect": "With the instructive error, most runs call the tool again with new arguments, such as `\"payee\": \"\"` or `\"status\": \"ANY\"`. With `--vague`, most runs apologize, or repeat the same call. The exact words change from run to run.",
+    "expect": "In our run with the good error, 8 of 10 runs tried new arguments, such as `'status': 'ANY'`. With `--vague`, 2 of 10 did. Most of the others answered the customer with no data.",
     "code": {
-     "lang": "python",
      "title": "w08/error_retry.py",
-     "src": "# w08/error_retry.py: does the model recover from a tool error? Instructive, then --vague. (Ollama, free)\nimport json\nimport sys\n\nfrom openai import OpenAI\nfrom good_tools import FIND_BILLS\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nERROR = (\"Error: failed\" if \"--vague\" in sys.argv\n         else \"Error: No UNPAID bills match payee 'gas'. Try payee '' or status ANY.\")\nTOOLS = [{\"type\": \"function\", \"function\": {\"name\": FIND_BILLS[\"name\"], \"description\": FIND_BILLS[\"description\"],\n                                           \"parameters\": FIND_BILLS[\"input_schema\"]}}]\nfirst_call = {\"id\": \"call_1\", \"type\": \"function\", \"function\": {\n    \"name\": \"billpay_find_bills\", \"arguments\": json.dumps({\"payee\": \"gas\", \"status\": \"UNPAID\", \"limit\": 5})}}\nmessages = [{\"role\": \"user\", \"content\": \"What do I owe on my gas bill?\"},\n            {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [first_call]},   # the model's first try\n            {\"role\": \"tool\", \"tool_call_id\": \"call_1\", \"content\": ERROR}]       # and the error it got back\n\nfor run in range(1, 4):   # three runs, because the model's choice varies\n    msg = client.chat.completions.create(model=\"qwen3.5:4b\", messages=messages, tools=TOOLS,\n                                         reasoning_effort=\"none\").choices[0].message\n    if msg.tool_calls:\n        print(f\"run {run}: calls again with {msg.tool_calls[0].function.arguments}\")\n    else:\n        print(f\"run {run}: replies {msg.content[:70]!r}\")\n",
+     "lang": "python",
+     "src": "# w08/error_retry.py: does the model recover from a tool error? Instructive, then --vague. (Ollama, free)\nimport json\nimport sys\nfrom collections import Counter\n\nfrom good_tools import FIND_BILLS\nfrom openai import OpenAI\n\nFIRST = {\"payee\": \"gas\", \"status\": \"UNPAID\", \"limit\": 5}   # the call that failed\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nERROR = (\"Error: failed\" if \"--vague\" in sys.argv\n         else \"Error: No UNPAID bills match payee 'gas'. Try payee '' or status ANY.\")\nTOOLS = [{\"type\": \"function\", \"function\": {\"name\": FIND_BILLS[\"name\"], \"description\": FIND_BILLS[\"description\"],\n                                           \"parameters\": FIND_BILLS[\"input_schema\"]}}]\nfirst_call = {\"id\": \"call_1\", \"type\": \"function\", \"function\": {\n    \"name\": \"billpay_find_bills\", \"arguments\": json.dumps(FIRST)}}\nmessages = [{\"role\": \"user\", \"content\": \"What do I owe on my gas bill?\"},\n            {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [first_call]},   # the model's first try\n            {\"role\": \"tool\", \"tool_call_id\": \"call_1\", \"content\": ERROR}]       # and the error it got back\n\nRUNS = 10\nkinds = Counter()\nfor _ in range(RUNS):\n    msg = client.chat.completions.create(model=\"qwen3.5:4b\", messages=messages, tools=TOOLS,\n                                         reasoning_effort=\"none\").choices[0].message\n    args = json.loads(msg.tool_calls[0].function.arguments) if msg.tool_calls else None\n    kind = \"answers the user\" if args is None else \"repeats the same call\" if args == FIRST else \"tries new arguments\"\n    if not kinds[kind]:\n        print(f\"first time it {kind}: {args or msg.content[:150]!r}\")\n    kinds[kind] += 1\nfor kind, count in kinds.most_common():\n    print(f\"{count:2} of {RUNS}  {kind}\")\n",
      "run": "uv run python w08/error_retry.py"
     }
+   },
+   "fig": {
+    "id": "errors",
+    "title": "An error that says what to do next gets a second try",
+    "lead": "What the small model does after a failed search, 20 runs for each error.",
+    "caption": "`qwen3.5:4b`. The larger `qwen3.5:9b` tried again in 5 of 20 runs with the good error, and in 0 of 20 with the bad one."
    }
   },
   {
    "h": "How many tools, and writes that are safe to repeat",
-   "body": "How many tools can one agent handle? The answer depends on the model:\n- OpenAI: \"Aim for fewer than 20 functions available at the start of a turn\". It calls this \"just a soft suggestion\".\n- Claude: the choice of tool gets worse past 30 to 50 tools, says [the tool search page](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool).\n- Small local models: about 3 to 5 tools, from the practitioner tests in [the tool calling lesson](#w08d1).\n\nLarge tool sets also cost tokens, because every definition goes with every call. The same page says that five MCP servers can use about 55,000 tokens for definitions alone. MCP, the Model Context Protocol, is a standard way to plug a ready-made set of tools into an agent. w09d1 covers it. The Claude tool search tool loads definitions on demand. The model first sees only a search tool, and it looks up the tools it needs. Only their full definitions load. The page suggests it from 10 tools on.\n\nTools that write need two more rules, and you know both from payments. First, make writes safe to repeat. A model can send a call again after an error, so a write tool must be idempotent: two runs have the effect of one run. [Stripe's idempotency keys](https://docs.stripe.com/api/idempotent_requests) work this way. A reused key with different parameters gets an error, and a key must never hold sensitive data.\n\nSecond, a person approves every money move. [Stripe's MCP server](https://docs.stripe.com/mcp) requires \"Human confirmation\" before refunds and outbound payments. The agent returns a link, and a person approves it within 24 hours. [OpenAI's GPT-6 guide](https://developers.openai.com/api/docs/guides/latest-model) says to require confirmation for:\n- external writes\n- destructive actions\n- purchases\n- \"a material expansion of scope\"\n\nSpring AI adds that you give risky tools to a call only when it needs them, and never load them by default. w08d7 builds both rules into a real agent.",
+   "body": "Offer only the tools that the question can need. Each definition goes to the model with each call, used or not.\n\nThe figure shows the tokens for copies of our tool. With 30 tools, the model reads 7,350 tokens before it does any work. An agent that makes eight calls reads them eight times.\n\nDoes the model also choose worse? We gave it 10 questions, five times each, with more and more tools:\n\n| Tools | `qwen3.5:4b` | `qwen3.5:9b` |\n|---|---|---|\n| 5 | 42 of 50 | 47 of 50 |\n| 10 | 36 of 50 | 41 of 50 |\n| 20 | 37 of 50 | 43 of 50 |\n| 40 | 39 of 50 | 46 of 50 |\n\nSo 40 clear tools were not worse than 10. Most errors were about a few questions, such as \"Pay my water bill on Friday\": the model first wanted to find the bill. Test your own questions, and do not trust a fixed limit.\n\nThe providers give a number for their models:\n\n- OpenAI: [fewer than 20](https://developers.openai.com/api/docs/guides/function-calling) at the start of a turn.\n- Claude: the choice gets worse [past 30 to 50 tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool). With 10 tools or more, the docs suggest tool search, which loads a definition only when the model needs it.\n\nA tool that writes needs two more rules:\n\n1. Make it safe to repeat. A model can send the same call twice. Use an idempotency key, as [Stripe does](https://docs.stripe.com/api/idempotent_requests).\n2. Ask a person before money moves. [The MCP server of Stripe](https://docs.stripe.com/mcp) can send the action to a person for approval. With no approval in 24 hours, the action expires.\n\nA later lesson, w08d7, puts both rules into an agent.\n\nNext action: run the box below. Then do the task.",
    "refs": [
     {
      "title": "Tool search tool (Claude docs)",
@@ -183,53 +219,59 @@
     }
    ],
    "try": {
-    "title": "Measure what tool definitions cost",
+    "title": "Count the tokens of your tools",
     "minutes": 3,
     "steps": [
-     "Save the file below as `w08/tool_tokens.py` and run it. It needs your Claude key, but token counts are free.",
-     "Work out how many tokens one more tool adds.",
-     "Multiply the count for 30 tools by 8, the number of calls in a normal agent run."
+     "Make `w08/tool_tokens.py` with the code of the box, and run it.",
+     "Calculate the tokens of one more tool.",
+     "Multiply the count for 30 tools by 8 calls."
     ],
-    "expect": "Four counts that grow in steps. The jump from 0 to 1 tool is the biggest, a few hundred tokens: the hidden tool-use prompt plus one definition. After that, each tool adds about the same amount, the size of one definition. At 30 tools, every call of a run carries thousands of tokens of definitions.",
+    "expect": "The counts 19, 457, 2,590 and 7,350. One more tool adds about 240 tokens. With 30 tools and 8 calls, the model reads about 59,000 tokens of definitions.",
     "code": {
-     "lang": "python",
      "title": "w08/tool_tokens.py",
-     "src": "# w08/tool_tokens.py: what do tool definitions add to every call? Claude's token counter is free to call.\nimport anthropic\nfrom good_tools import FIND_BILLS\n\nclient = anthropic.Anthropic()   # needs ANTHROPIC_API_KEY, but counting tokens costs nothing\nASK = [{\"role\": \"user\", \"content\": \"What do I owe City Power?\"}]\n\nfor n in (0, 1, 10, 30):\n    tools = [{**FIND_BILLS, \"name\": f\"billpay_find_bills_{i}\"} for i in range(n)]   # n copies, new names\n    extra = {\"tools\": tools} if tools else {}\n    count = client.messages.count_tokens(model=\"claude-haiku-5-5\", messages=ASK, **extra).input_tokens\n    print(f\"{n:2} tools: {count:6,} input tokens, sent again on every call of a run\")\n",
+     "lang": "python",
+     "src": "# w08/tool_tokens.py: what do tool definitions add to every call? Counts on the local model. (Ollama, free)\nimport httpx\nfrom good_tools import FIND_BILLS\n\nASK = [{\"role\": \"user\", \"content\": \"What do I owe City Power?\"}]\n\nfor n in (0, 1, 10, 30):   # n copies of one tool, with new names\n    tools = [{\"type\": \"function\", \"function\": {\"name\": f\"{FIND_BILLS['name']}_{i}\", \"description\": FIND_BILLS[\"description\"],\n                                               \"parameters\": FIND_BILLS[\"input_schema\"]}} for i in range(n)]\n    reply = httpx.post(\"http://localhost:11434/api/chat\", timeout=300, json={\n        \"model\": \"qwen3.5:4b\", \"messages\": ASK, \"tools\": tools, \"stream\": False, \"think\": False,\n        \"options\": {\"num_predict\": 1, \"num_ctx\": 16384}}).json()\n    print(f\"{n:2} tools: {reply['prompt_eval_count']:6,} input tokens, sent again with each call\")\n",
      "run": "uv run python w08/tool_tokens.py"
     }
+   },
+   "fig": {
+    "id": "tokens",
+    "title": "You pay for each tool in each call",
+    "lead": "Input tokens for one short question.",
+    "caption": "Copies of `billpay_find_bills` on the local model. The question alone has 19 tokens."
    }
   }
  ],
- "analogy": "Writing a tool is like writing the runbook for a new on-call engineer. They are smart, but they never saw your system before. They do exactly what the page says, use the names it gives and guess where it is vague. The analogy breaks when they get confused. A new hire stops and asks. The model usually guesses and goes on, so the tool itself must reject bad input.",
+ "analogy": "A tool is like a runbook for a new engineer on call. They are good at the work, but they never saw your system.\n\n- They use the names that the page gives.\n- They do what the page says, also when the page is wrong.\n\nThe picture fails at one point. A new engineer stops and asks. A model often guesses and goes on. So the tool itself must refuse bad input.",
  "diagram": "<svg viewBox=\"0 0 520 204\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"What the model sees of a tool on the left, and what your code does on the right\"><text class=\"t\" x=\"130\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">What the model sees</text><text class=\"t\" x=\"390\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">What your code does</text><rect class=\"bxt\" x=\"20\" y=\"36\" width=\"220\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"130.0\" y=\"56.0\" font-size=\"13\" text-anchor=\"middle\">Name</text><text class=\"tk\" x=\"130.0\" y=\"72.0\" font-size=\"11\" text-anchor=\"middle\">billpay_find_bills</text><rect class=\"bxt\" x=\"20\" y=\"92\" width=\"220\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"130.0\" y=\"112.0\" font-size=\"13\" text-anchor=\"middle\">Description</text><text class=\"tk\" x=\"130.0\" y=\"128.0\" font-size=\"11\" text-anchor=\"middle\">what, when, when not</text><rect class=\"bxt\" x=\"20\" y=\"148\" width=\"220\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"130.0\" y=\"168.0\" font-size=\"13\" text-anchor=\"middle\">Schema</text><text class=\"tk\" x=\"130.0\" y=\"184.0\" font-size=\"11\" text-anchor=\"middle\">types, enums, strict</text><rect class=\"bxg\" x=\"280\" y=\"36\" width=\"220\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"390.0\" y=\"56.0\" font-size=\"13\" text-anchor=\"middle\">Check</text><text class=\"tk\" x=\"390.0\" y=\"72.0\" font-size=\"11\" text-anchor=\"middle\">ranges and owner</text><rect class=\"bxg\" x=\"280\" y=\"92\" width=\"220\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"390.0\" y=\"112.0\" font-size=\"13\" text-anchor=\"middle\">Run</text><text class=\"tk\" x=\"390.0\" y=\"128.0\" font-size=\"11\" text-anchor=\"middle\">user ID from login</text><rect class=\"bxo\" x=\"280\" y=\"148\" width=\"220\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"390.0\" y=\"168.0\" font-size=\"13\" text-anchor=\"middle\">Reply</text><text class=\"tk\" x=\"390.0\" y=\"184.0\" font-size=\"11\" text-anchor=\"middle\">small output, clear errors</text><line class=\"ln\" x1=\"240\" y1=\"58\" x2=\"277\" y2=\"58\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"390\" y1=\"80\" x2=\"390\" y2=\"89\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"390\" y1=\"136\" x2=\"390\" y2=\"145\" marker-end=\"url(#ar)\"/></svg>",
  "diagram_caption": "The model sees only the name, the description and the schema. Your code checks the call, runs it with values from login and replies briefly.",
  "worked": {
-  "title": "Fixing a bad search tool",
+  "title": "Repair a bad search tool",
   "steps": [
    {
-    "say": "Start from a tool that a busy team writes in a hurry. Read it as the model reads it:\n- Which user?\n- Which ID?\n- When is it the right tool?\n- What comes back?",
-    "code": "{\"name\": \"bills\", \"description\": \"Gets bills.\",\n \"input_schema\": {\"type\": \"object\", \"properties\": {\n   \"user\": {\"type\": \"string\"}, \"q\": {\"type\": \"string\"}}}}\n",
-    "lang": "json"
+    "say": "Start with a tool that a busy team writes. The model cannot know which user, which bills, or when to use it.",
+    "lang": "json",
+    "code": "{\"name\": \"bills\", \"description\": \"Gets bills.\",\n \"input_schema\": {\"type\": \"object\", \"properties\": {\n   \"user\": {\"type\": \"string\"}, \"q\": {\"type\": \"string\"}}}}\n"
    },
    {
-    "say": "Rename it with a namespace, and remove `user` from the schema. The signed-in user comes from login, so the model can never guess the ID of another person.",
-    "code": "",
-    "lang": ""
+    "say": "Give it a clear name, and remove the user. Your code takes the user from the login.",
+    "lang": "python",
+    "code": "def find_bills(user_id, payee, status, limit):   # user_id comes from the session, not from the model\n"
    },
    {
-    "say": "Write the description as you write it for a new hire. Cover the five points from the section on descriptions.",
-    "code": "\"Search the signed-in user's bills by payee name and status. Use it when the user names\n a company instead of a bill ID. Returns at most `limit` bills, latest first, plus a count\n of further matches. Read only. To pay a bill, use billpay_schedule_payment.\"\n",
-    "lang": "text"
+    "say": "Write the description: what, when, the limits, and the tool for the next step.",
+    "lang": "text",
+    "code": "Search the signed-in user's bills by payee name and status.\nUse it when the user names a company instead of a bill ID.\nReturns at most `limit` bills, plus a count of further matches.\nIt only reads data. To pay a bill, use billpay_schedule_payment instead.\n"
    },
    {
-    "say": "Tighten the schema:\n- `status` becomes an enum.\n- `limit` becomes an integer, with a default in its description.\n- Strict mode fixes the shape.\n\nYour code still checks that `limit` is between 1 and 10.",
-    "code": "\"status\": {\"type\": \"string\", \"enum\": [\"UNPAID\", \"PAID\", \"ANY\"]},\n\"limit\": {\"type\": \"integer\", \"description\": \"1 to 10. Use 5 if unsure.\"}\n",
-    "lang": "json"
+    "say": "Make the fields tight. Your code still checks the enum and the range.",
+    "lang": "json",
+    "code": "\"status\": {\"type\": \"string\", \"enum\": [\"UNPAID\", \"PAID\", \"ANY\"]},\n\"limit\": {\"type\": \"integer\", \"description\": \"How many bills to return, 1 to 10. Use 5 if unsure.\"}\n"
    },
    {
-    "say": "Shape the output and the errors. Return only five fields per bill and a `more_matches` count. Replace \"no results\" with a hint that the model can follow.",
-    "code": "(\"Error: No UNPAID bills match payee 'gas'. Try payee '' or status ANY.\", True)\n",
-    "lang": "text"
+    "say": "Return five useful fields and no internal ones. Each error says what to do next.",
+    "lang": "text",
+    "code": "Error: limit must be 1 to 10, got 50. Try 5.\n"
    }
   ]
  },
@@ -237,100 +279,105 @@
   {
    "lang": "python",
    "title": "w08/good_tools.py",
-   "src": "# w08/good_tools.py: one well-designed read tool, tested with no model at all.\nimport json\n\n# Fake data for two users. user_id comes from login, never from the model.\nBILLS = [\n    {\"bill_id\": \"BILL-1001\", \"user_id\": \"u-100\", \"payee\": \"City Power\", \"amount_due_usd\": 84.20, \"due_date\": \"2026-12-28\", \"status\": \"UNPAID\"},\n    {\"bill_id\": \"BILL-1002\", \"user_id\": \"u-100\", \"payee\": \"Metro Water\", \"amount_due_usd\": 41.75, \"due_date\": \"2027-01-03\", \"status\": \"UNPAID\"},\n    {\"bill_id\": \"BILL-1003\", \"user_id\": \"u-100\", \"payee\": \"City Power\", \"amount_due_usd\": 79.10, \"due_date\": \"2026-11-28\", \"status\": \"PAID\"},\n    {\"bill_id\": \"BILL-2001\", \"user_id\": \"u-200\", \"payee\": \"Metro Water\", \"amount_due_usd\": 55.00, \"due_date\": \"2026-12-30\", \"status\": \"UNPAID\"},\n]\n\nFIND_BILLS = {\n    \"name\": \"billpay_find_bills\",   # namespaced: service, then action\n    \"description\": (\n        \"Search the signed-in user's bills by payee name and status. \"\n        \"Use it when the user names a company (for example 'my power bill') instead of a bill ID. \"\n        \"Returns at most `limit` bills, latest due date first, plus a count of further matches. \"\n        \"It only reads data. To pay a bill, use billpay_schedule_payment instead.\"),\n    \"strict\": True,\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"payee\": {\"type\": \"string\", \"description\": \"Part of the payee name, for example 'power'. Use '' for all payees.\"},\n            \"status\": {\"type\": \"string\", \"enum\": [\"UNPAID\", \"PAID\", \"ANY\"],\n                       \"description\": \"UNPAID unless the user asks about past bills.\"},\n            \"limit\": {\"type\": \"integer\", \"description\": \"How many bills to return, 1 to 10. Use 5 if unsure.\"},\n        },\n        \"required\": [\"payee\", \"status\", \"limit\"],\n        \"additionalProperties\": False,\n    },\n}\n\n\ndef find_bills(user_id, payee, status, limit):\n    if not 1 <= limit <= 10:   # strict mode checks the shape, not the range, so code checks it\n        raise ValueError(f\"limit must be 1 to 10, got {limit}. Try 5.\")\n    rows = [b for b in BILLS if b[\"user_id\"] == user_id and payee.lower() in b[\"payee\"].lower()\n            and status in (\"ANY\", b[\"status\"])]\n    if not rows:\n        raise ValueError(f\"No {status} bills match payee '{payee}'. Try payee '' or status ANY.\")\n    rows.sort(key=lambda b: b[\"due_date\"], reverse=True)\n    keep = (\"bill_id\", \"payee\", \"amount_due_usd\", \"due_date\", \"status\")   # no internal fields\n    shown = [{k: b[k] for k in keep} for b in rows[:limit]]\n    return {\"bills\": shown, \"more_matches\": len(rows) - len(shown)}\n\n\ndef run_tool(name, args, user_id):\n    \"\"\"Return (text, is_error). Errors say what went wrong and what to try next.\"\"\"\n    if name != \"billpay_find_bills\":\n        return f\"Unknown tool '{name}'. Available: billpay_find_bills.\", True\n    try:\n        return json.dumps(find_bills(user_id, **args)), False\n    except (ValueError, TypeError) as e:\n        return f\"Error: {e}\", True\n\n\nif __name__ == \"__main__\":\n    print(run_tool(\"billpay_find_bills\", {\"payee\": \"power\", \"status\": \"UNPAID\", \"limit\": 5}, \"u-100\"))\n    print(run_tool(\"billpay_find_bills\", {\"payee\": \"gas\", \"status\": \"UNPAID\", \"limit\": 5}, \"u-100\"))\n    print(run_tool(\"billpay_find_bills\", {\"payee\": \"water\", \"status\": \"UNPAID\", \"limit\": 50}, \"u-100\"))\n    print(run_tool(\"billpay_find_bills\", {\"payee\": \"water\", \"status\": \"ANY\", \"limit\": 5}, \"u-200\"))\n",
+   "src": "# w08/good_tools.py: one well-designed read tool, tested with no model at all.\nimport json\n\n# Fake data for two users. user_id comes from login, never from the model.\nBILLS = [\n    {\"bill_id\": \"BILL-1001\", \"user_id\": \"u-100\", \"payee\": \"City Power\", \"amount_due_usd\": 84.20, \"due_date\": \"2026-12-28\", \"status\": \"UNPAID\"},\n    {\"bill_id\": \"BILL-1002\", \"user_id\": \"u-100\", \"payee\": \"Metro Water\", \"amount_due_usd\": 41.75, \"due_date\": \"2027-01-03\", \"status\": \"UNPAID\"},\n    {\"bill_id\": \"BILL-1003\", \"user_id\": \"u-100\", \"payee\": \"City Power\", \"amount_due_usd\": 79.10, \"due_date\": \"2026-11-28\", \"status\": \"PAID\"},\n    {\"bill_id\": \"BILL-2001\", \"user_id\": \"u-200\", \"payee\": \"Metro Water\", \"amount_due_usd\": 55.00, \"due_date\": \"2026-12-30\", \"status\": \"UNPAID\"},\n]\n\nFIND_BILLS = {\n    \"name\": \"billpay_find_bills\",   # namespaced: service, then action\n    \"description\": (\n        \"Search the signed-in user's bills by payee name and status. \"\n        \"Use it when the user names a company (for example 'my power bill') instead of a bill ID. \"\n        \"Returns at most `limit` bills, latest due date first, plus a count of further matches. \"\n        \"It only reads data. To pay a bill, use billpay_schedule_payment instead.\"),\n    \"strict\": True,\n    \"input_schema\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"payee\": {\"type\": \"string\", \"description\": \"Part of the payee name, for example 'power'. Use '' for all payees.\"},\n            \"status\": {\"type\": \"string\", \"enum\": [\"UNPAID\", \"PAID\", \"ANY\"],\n                       \"description\": \"UNPAID unless the user asks about past bills.\"},\n            \"limit\": {\"type\": \"integer\", \"description\": \"How many bills to return, 1 to 10. Use 5 if unsure.\"},\n        },\n        \"required\": [\"payee\", \"status\", \"limit\"],\n        \"additionalProperties\": False,\n    },\n}\n\n\ndef find_bills(user_id, payee, status, limit):\n    if not 1 <= limit <= 10:   # strict mode checks the shape, not the range, so code checks it\n        raise ValueError(f\"limit must be 1 to 10, got {limit}. Try 5.\")\n    rows = [b for b in BILLS if b[\"user_id\"] == user_id and payee.lower() in b[\"payee\"].lower()\n            and status in (\"ANY\", b[\"status\"])]\n    if not rows:\n        raise ValueError(f\"No {status} bills match payee '{payee}'. Try payee '' or status ANY.\")\n    rows.sort(key=lambda b: b[\"due_date\"], reverse=True)\n    keep = (\"bill_id\", \"payee\", \"amount_due_usd\", \"due_date\", \"status\")   # no internal fields\n    shown = [{k: b[k] for k in keep} for b in rows[:limit]]\n    return {\"bills\": shown, \"more_matches\": len(rows) - len(shown)}\n\n\ndef run_tool(name, args, user_id):\n    \"\"\"Return (text, is_error). Errors say what went wrong and what to try next.\"\"\"\n    if name != \"billpay_find_bills\":\n        return f\"Error: unknown tool '{name}'. Use billpay_find_bills.\", True\n    allowed = FIND_BILLS[\"input_schema\"][\"properties\"]\n    if set(args) != set(allowed):   # so a call can never choose the user\n        return f\"Error: send exactly these arguments: {', '.join(allowed)}. Call again.\", True\n    if args[\"status\"] not in allowed[\"status\"][\"enum\"]:   # a local model can ignore the enum\n        return \"Error: status must be UNPAID, PAID or ANY. Call again.\", True\n    try:\n        return json.dumps(find_bills(user_id, **args)), False\n    except (ValueError, TypeError) as e:\n        return f\"Error: {e}\", True\n\n\nif __name__ == \"__main__\":\n    print(run_tool(\"billpay_find_bills\", {\"payee\": \"power\", \"status\": \"UNPAID\", \"limit\": 5}, \"u-100\"))\n    print(run_tool(\"billpay_find_bills\", {\"payee\": \"gas\", \"status\": \"UNPAID\", \"limit\": 5}, \"u-100\"))\n    print(run_tool(\"billpay_find_bills\", {\"payee\": \"water\", \"status\": \"UNPAID\", \"limit\": 50}, \"u-100\"))\n    print(run_tool(\"billpay_find_bills\", {\"payee\": \"water\", \"status\": \"ANY\", \"limit\": 5}, \"u-200\"))\n    print(run_tool(\"billpay_find_bills\", {\"user_id\": \"u-200\", \"payee\": \"water\", \"status\": \"ANY\", \"limit\": 5}, \"u-100\"))\n",
    "run": "uv run python w08/good_tools.py"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_good_tools.py",
+   "src": "# tests/test_good_tools.py\n\"\"\"The read tool of w08 keeps each user apart, and each error says what to do next. No model.\"\"\"\nimport json\n\nfrom w08.good_tools import FIND_BILLS, run_tool\n\nGOOD = {\"payee\": \"water\", \"status\": \"ANY\", \"limit\": 5}\n\n\ndef call(user=\"u-100\", **changes):\n    return run_tool(\"billpay_find_bills\", {**GOOD, **changes}, user)\n\n\ndef test_each_user_sees_only_their_bills():\n    assert [b[\"bill_id\"] for b in json.loads(call(\"u-100\")[0])[\"bills\"]] == [\"BILL-1002\"]\n    assert [b[\"bill_id\"] for b in json.loads(call(\"u-200\")[0])[\"bills\"]] == [\"BILL-2001\"]\n\n\ndef test_the_model_cannot_choose_the_user():\n    assert \"user_id\" not in FIND_BILLS[\"input_schema\"][\"properties\"]\n    text, is_error = call(user_id=\"u-200\")\n    assert is_error and \"BILL\" not in text\n\n\ndef test_each_error_says_what_to_do_next():\n    for changes, hint in (({\"limit\": 50}, \"Try 5\"), ({\"status\": \"unpaid\"}, \"UNPAID, PAID or ANY\"), ({\"payee\": \"gas\"}, \"Try payee ''\")):\n        text, is_error = call(**changes)\n        assert is_error and hint in text\n\n\ndef test_results_have_no_internal_fields():\n    assert \"user_id\" not in call()[0]\n",
+   "run": "uv run pytest tests/test_good_tools.py -q"
   }
  ],
- "kotlin": "On the JVM, the description lives in the annotation. In LangChain4j, `@Tool` takes the description and an optional `name`, and `@P` describes each parameter. `@P` also has `required` and `defaultValue`. Spring AI uses `@Tool` and `@ToolParam`, and every parameter is required unless you mark it otherwise. In Quarkus, the request scope reaches your tool, and the security identity comes with it. So read the user from that scope, never from a parameter. Quarkus checks `@RolesAllowed` on a tool before the tool runs. For errors, LangChain4j sends execution errors to the model by default, but it fails on bad arguments. Its docs suggest `ToolArgumentsErrorHandler.sendExceptionMessageToLlm()`, so that the model can try again. Check the current LangChain4j docs for exact names.\n\n```kotlin\n@ApplicationScoped\nclass BillSearchTools(private val identity: SecurityIdentity, private val repo: BillRepo) {\n    @Tool(name = \"billpay_find_bills\", value = [\n        \"Search the signed-in user's bills by payee name and status.\",\n        \"Use it when the user names a company instead of a bill ID.\",\n        \"Returns at most 5 bills as JSON. Read only. To pay, use billpay_schedule_payment.\"])\n    fun findBills(\n        @P(\"Part of the payee name, for example 'power'. Use '' for all.\") payee: String,\n        @P(\"UNPAID unless the user asks about past bills.\") status: BillStatus,   // an enum\n    ): String {\n        val bills = repo.find(identity.principal.name, payee, status).take(5)   // user from login\n        return if (bills.isEmpty()) \"No $status bills match '$payee'. Try payee '' or status ANY.\"\n        else Json.encode(bills)\n    }\n}\n\n```",
- "mistake": "A team wraps every REST endpoint as a tool and returns raw rows. The model must chain several calls and read UUIDs and internal columns that it does not need. So it picks the wrong tool, or it fills its context. Build a few tools in the shape of the task, and return names and only the fields that answer the question.",
- "tie_in": "You already design APIs for other teams, with clear contracts and idempotency keys on payment requests. A tool is the same work, for a client that reads your docs literally and never files a ticket when it is confused.",
+ "kotlin": "On the JVM, the description is in the annotation of the function. In LangChain4j, `@Tool` has the description, and `@P` has the text for each argument. Spring AI uses `@Tool` and `@ToolParam`.\n\nThe rules of this lesson stay the same:\n\n- The user comes from the security identity, and not from an argument.\n- An enum class gives the model a fixed list.\n- Your own text goes back for an error, and not the text of the exception.\n\nRead the current LangChain4j docs for the exact names. We did not run this code.\n\n```kotlin\n@ApplicationScoped\nclass BillSearchTools(private val identity: SecurityIdentity, private val repo: BillRepo) {\n    @Tool(name = \"billpay_find_bills\", value = [\n        \"Search the signed-in user's bills by payee name and status.\",\n        \"Use it when the user names a company instead of a bill ID.\",\n        \"Returns at most 5 bills as JSON. Read only. To pay, use billpay_schedule_payment.\"])\n    fun findBills(\n        @P(\"Part of the payee name, for example 'power'. Use '' for all.\") payee: String,\n        @P(\"UNPAID unless the user asks about past bills.\") status: BillStatus,   // an enum\n    ): String {\n        val bills = repo.find(identity.principal.name, payee, status).take(5)   // user from login\n        return if (bills.isEmpty()) \"No $status bills match '$payee'. Try payee '' or status ANY.\"\n        else Json.encode(bills)\n    }\n}\n\n```",
+ "mistake": "The usual mistake: a team makes one tool for each REST endpoint, and returns the raw rows.\n\n- The model must plan several calls, and it stops too early.\n- It reads thousands of tokens that the question does not need.\n\nWrite the question of the customer first. Then build the one tool that answers it, and return only the fields of the answer.",
+ "tie_in": "You already design APIs for other teams, with clear contracts and idempotency keys. A tool is the same work, for a client that never asks a question when the contract is not clear.",
  "task": {
   "title": "Design a cancel tool",
   "steps": [
-   "Run `uv run python w08/good_tools.py` and read the four results, with the two errors.",
-   "Add a fake `PAYMENTS` list with a few SCHEDULED, POSTED and CANCELLED payments for two users.",
-   "Write a definition for `billpay_cancel_payment`, with a namespaced name and a strict schema.",
-   "Give it a description of four or more sentences that says when not to use it.",
-   "Implement it so that a user can cancel only their own payments, and only payments that are still SCHEDULED.",
-   "Make it idempotent: a cancel of a payment that is already cancelled returns the same result as the first cancel.",
-   "Write instructive errors for an unknown ID, a payment of another user and a payment that already posted.",
-   "Add five test calls under `__main__` and run them with no model.",
-   "Give only the definition to a teammate, or paste it into a chat model. Ask when to use the tool, and fix anything they misread.",
-   "Commit your work: `git add -A && git commit -m \"w08d2\"`."
+   "In `w08/good_tools.py`, add a list with a few payments for two users. Some are SCHEDULED, some are POSTED, and some are CANCELLED.",
+   "Write the definition of `billpay_cancel_payment`. Give it four sentences or more, and say when not to use it.",
+   "Write the function. A user can cancel only their own payments, and only when the status is SCHEDULED.",
+   "Make a second cancel of the same payment a success with a note. Write an error with a next step for each other case.",
+   "Add five tests to `tests/test_good_tools.py`, and run them. Then commit: `git add -A && git commit -m \"w08d2\"`."
   ],
   "hints": [
-   "Treat \"already cancelled\" as a success with a note, so that a retry does no harm.",
-   "The user ID is a Python argument of the function, never a property in the schema."
+   "The user ID is an argument of the Python function, and never a field of the schema.",
+   "For a payment of a different user, return the same error as for an unknown ID. Then nobody learns that it exists."
   ],
-  "done_when": "You are done when all five test calls give the result you expect. A reader must also know from the definition alone when to use the tool."
+  "done_when": "Your five tests pass: a normal cancel, a second cancel, an unknown ID, a payment of a different user, and a posted payment."
  },
  "explain_back": {
-  "prompt": "Explain to a teammate, in 3 to 4 sentences, what makes a good tool for an agent. Mention the description, out-of-band values and errors.",
-  "answer": "The model sees only the definition of the tool, so the description must say what the tool does and when to use it. The schema must be tight, with enums and strict mode, and our code still checks ranges. Our code passes the values it already knows, like the user ID, and never asks the model for them, because the model makes them up. Errors say what went wrong and what to try next, so the model can recover and not guess."
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, what makes a tool good for a model. Use the description, the user ID and the errors.",
+  "answer": "The model sees only the name, the description and the schema, so the description must say what the tool does and when to use it. Our code fills in the user ID from the login, because a model invents a value that it does not know. An error says what went wrong and what to do next, so the model can try again. One tool for one task is better than many raw endpoints."
  },
  "recap": [
-  "Build a few tools in the shape of the task. Do not wrap every endpoint.",
-  "The description matters most: what, when, when not, parameters and limits.",
-  "Namespace tool names, and use parameter names that nobody can misread.",
-  "Use enums and strict mode for the shape, and check ranges and ownership in code.",
-  "Pass the user ID and other known values out of band, never as model arguments.",
-  "Return small, readable output, and errors that say what to try next."
+  "Build one tool for one task. In our test, it had 29 of 30 correct, and the raw endpoints had 16.",
+  "A wrong description is worse than a short one. The model trusts it more than the name.",
+  "Never ask the model for a value that your code knows.",
+  "Filter in your code, and return only the useful fields.",
+  "An error says what went wrong and what to do next.",
+  "Each tool costs tokens in each call. A tool that moves money is safe to repeat, and a person approves it."
  ],
  "check": [
   {
-   "q": "Your `get_statement` tool requires `account_id`, but the user is already signed in. Now and then the model sends ACC-0000. What is the best fix?",
+   "q": "Your `get_statement` tool requires `account_id`. The user is signed in, and the model sometimes sends ACC-0000. What is the best repair?",
    "options": [
-    "Add an example account ID to the description of the tool",
-    "Remove account_id from the schema and pass it from the session in your code",
-    "Turn on strict mode, so that the model must always send a valid account ID",
-    "Retry the call when the ID looks wrong, until the model sends a real account ID"
+    "Add an example of a correct account ID to the description of the tool",
+    "Remove it from the schema, and let your code fill it in from the login",
+    "Turn on strict mode, so that the model must send a valid account ID",
+    "Send an error, and let the model try again until the ID is correct"
    ],
    "answer": 1,
-   "why": "The model makes up a required value that it cannot know. Values that your code knows are never model arguments."
+   "why": "The model cannot know this value, so it invents one. Strict mode checks only that it is a string."
   },
   {
-   "q": "Your Claude agent has 45 tools from five services, and it picks the wrong one more often each month. Which first step fits the guidance best?",
+   "q": "A search tool returns 60 raw rows, and the small model gives a wrong amount. What do you change first?",
    "options": [
-    "Merge and namespace related tools, and load the rest on demand with tool search",
-    "Add five more tools to cover the gaps that users report each month",
-    "Switch to a smaller model that is faster to pick tools",
-    "Shorten every description to one line, so that the full tool list costs fewer tokens on each call"
+    "The temperature, so that the model reads each row with more care",
+    "The description, so that it tells the model to read each row twice",
+    "The prompt, so that it asks the model to calculate step by step",
+    "The result, so that your code filters and returns the one row"
+   ],
+   "answer": 3,
+   "why": "In our test, the small model was correct in 20 of 24 runs with 60 rows, and in 24 of 24 with one row."
+  },
+  {
+   "q": "A payment date is in the past, and the tool refuses it. Which error text is best?",
+   "options": [
+    "\"The date is in the past. Ask the user for a new date.\"",
+    "\"ValueError in schedule.py, line 88: invalid date. See the log file for the details.\"",
+    "\"Error: failed. The payment service did not accept the request of the model.\"",
+    "\"The date is wrong.\""
    ],
    "answer": 0,
-   "why": "The tool choice of Claude gets worse past 30 to 50 tools, and tool search loads definitions only when they are needed."
-  },
-  {
-   "q": "A payment tool returns \"Error: failed\" when the date is in the past. What must it return instead?",
-   "options": [
-    "A full stack trace, so that the model sees the real cause of the error and can fix it",
-    "Nothing, and let the model try the call again with other arguments",
-    "\"Error: pay_date is in the past. Ask the user for a date from today on.\"",
-    "A success message, so that the user is not confused"
-   ],
-   "answer": 2,
-   "why": "An instructive error says what went wrong and what to do next, and it leaks no internals."
+   "why": "It says what went wrong, and it names the next step."
   }
  ],
  "deeper": {
-  "minutes": 12,
-  "body": "The Anthropic tools post describes a loop to improve tools, and it looks a lot like the Evals lessons:\n1. Build a quick prototype of the tools.\n2. Write an eval of realistic tasks that need several tool calls.\n3. Run it. Then let a model read the transcripts and point out where it got confused.\n4. Fix names, descriptions and outputs.\n5. Check the result on a held-out set of tasks, so that you do not overfit.\n\n[Anthropic's \"Advanced tool use\" post](https://www.anthropic.com/engineering/advanced-tool-use) (November 2025) reports what three newer features did in its own tests:\n- Tool search: on an MCP eval, Opus 4 went from 49% to 74%, and Opus 4.5 from 79.5% to 88.1%. Definition tokens fell from about 77,000 to about 8,700.\n- Tool use examples: accuracy on complex parameters went from 72% to 90%.\n- Programmatic tool calling, where the model writes code that calls tools: tokens fell 37%.\n\nTool use examples are a field called `input_examples` on a Claude tool. Each example must match the schema, or the request fails with a 400. The docs say that a simple example costs about 20 to 50 tokens, and a nested one 100 to 200.\n\nStripe's MCP server is worth a study as a real design that moves money:\n- It offers a few generic tools (`stripe_api_search`, `stripe_api_read`, `stripe_api_write`), and not hundreds. It also has a preview `send_money` tool.\n- It asks for least-privilege \"agent API keys\".\n- It says that from December 2026 it rejects full-access secret keys. The migration was due by November 2026.\n\n[Latent Space's episode with Stripe](https://latent.space/p/stripe) talks about agent payments with tokens that are scoped, time-limited and capped by amount.\n\nInterview angle: \"How many tools can an agent have?\" A strong answer has three parts:\n1. It depends on the model. OpenAI suggests under 20, Claude gets worse past 30 to 50, and small local models do best with 3 to 5.\n2. Past that point, merge related tools, namespace them and load the rest on demand with tool search.\n3. Measure it with an eval, because the right number is the one where your tasks still pass."
+  "minutes": 6,
+  "body": "[Anthropic describes a loop](https://www.anthropic.com/engineering/writing-tools-for-agents) that makes tools better. It is close to the Evals lessons:\n\n1. Build a first version of the tools.\n2. Write real tasks that need more than one call.\n3. Run them, and read where the model went wrong.\n4. Change the names, the descriptions and the results.\n5. Test again with tasks that you did not use before.\n\nThe same post shows how one sentence can repair a tool. Claude added \"2025\" to its web searches, and the results got worse. A better description stopped it.\n\nIt also shows the cost of a long result. One answer of a Slack tool had 206 tokens in the detailed form and 72 in the short form. You can give the model a field to choose the form.\n\nTwo details for Claude:\n\n- `input_examples` is a field with example calls. [The docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) say that one costs about 100 tokens, or about 200 with nested objects.\n- Do not add a field that asks for the step-by-step thoughts of the model. The same page says that this can lead to a refusal.\n\nThe tool search page gives a number for large sets. The tools of five services, such as GitHub and Slack, can use about 55,000 tokens before the first answer. Tool search normally cuts this by more than 85 percent.\n\nIn an interview, explain a good tool in this order:\n\n1. It does one task of the user.\n2. Its description says when to use it, and when not.\n3. Its schema has only the values that the model can know.\n4. The code checks each value and the rights of the user.\n5. The result is small, and an error has a next step."
  },
  "sources": [
   {
-   "title": "Writing effective tools for agents (Anthropic Engineering)",
+   "title": "Anthropic: writing effective tools for agents",
    "url": "https://www.anthropic.com/engineering/writing-tools-for-agents"
   },
   {
-   "title": "Define tools (Claude docs)",
+   "title": "Claude docs: define tools",
    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
   },
   {
-   "title": "Function calling (OpenAI docs)",
+   "title": "Claude docs: tool search",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool"
+  },
+  {
+   "title": "OpenAI docs: function calling",
    "url": "https://developers.openai.com/api/docs/guides/function-calling"
   },
   {
-   "title": "Model Context Protocol (Stripe docs)",
-   "url": "https://docs.stripe.com/mcp"
+   "title": "Stripe docs: idempotent requests",
+   "url": "https://docs.stripe.com/api/idempotent_requests"
   }
  ],
  "before": [
