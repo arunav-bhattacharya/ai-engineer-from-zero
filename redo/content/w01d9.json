@@ -126,6 +126,12 @@
      "Read the KV cache lines. Find the first context length where the cache is bigger than the 4-bit weights of 8B."
     ],
     "expect": "8B needs 16.0 GB in bf16 and 4.0 GB at 4-bit, before the cache. At 32,768 tokens, the cache takes 4.3 GB, more than those 4-bit weights."
+   },
+   "fig": {
+    "id": "memory",
+    "title": "A long context can need more memory than the weights, and only about 21 GB is there",
+    "lead": "Lilac is the weights. Yellow is the KV cache.",
+    "caption": "The sizes come from `w01/model_memory.py`, for its example 8B shape. 21 GB is a community figure for a 32 GB Mac."
    }
   },
   {
