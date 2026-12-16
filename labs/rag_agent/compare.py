@@ -1,7 +1,7 @@
 """rag_agent/compare.py: the RAG pipeline and the agent on the same questions, side by side.
 Part 1: the eval test set and code checks. Part 2: the compare cases of rag/compare.py plus multi-hop ones.
 Run from the repo root: uv run python -m rag_agent.compare
-It runs on the local model, free. With the 9b model, the agent part takes some minutes.
+It runs on the local model, free. With the 9b model, the full run took about 5 minutes on our test Mac.
 """
 import json
 import time
