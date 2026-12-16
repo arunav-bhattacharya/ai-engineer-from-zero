@@ -5,18 +5,16 @@
   {
    "beats": [
     {
-     "text": "A customer asks the improved RAG bot: my payment PAY-0043 failed. Will you try it again?",
-     "say": "A customer asks the improved RAG bot: my payment, pay zero zero four three, failed. Will you try it again?"
+     "text": "Mia writes to the Acme BillPay help chat: my payment PAY-0043 failed. Will you try it again?"
     },
     {
-     "text": "The pipeline runs the same steps for every question. It searches the docs once, with the whole question.",
-     "say": "The pipeline runs the same steps for every question. It searches the docs once, with the whole question."
+     "text": "Your pipeline runs its fixed steps. It searches the docs once, with her whole question."
     },
     {
-     "text": "It finds the rule about retries, and the model answers from it."
+     "text": "It finds the retry rule and cites it: no retry, make a new payment. That answer is right."
     },
     {
-     "text": "But the bot never looks at the payment. It cannot tell this customer what happened."
+     "text": "But no step reads her account, so the bot cannot tell Mia that PAY-0043 failed. Can an agent do better?"
     }
    ],
    "rule": [
@@ -28,17 +26,16 @@
   {
    "beats": [
     {
-     "text": "Now the agent. First, a router labels each message. A thank-you gets the label direct: no search at all."
+     "text": "You give the bot a loop. First, one cheap call labels each message: direct, docs or account."
     },
     {
-     "text": "A question about a fee gets the label docs. The loop gets only the two search tools."
+     "text": "A question about the late fee gets docs. The loop gets only the two search tools."
     },
     {
-     "text": "A question about PAY-0043 gets the label account. The loop also gets the bill-pay tools from the build lesson on a 3-tool agent.",
-     "say": "A question about payment forty-three gets the label account. The loop also gets the bill-pay tools from the build lesson on a three-tool agent."
+     "text": "Her question names her payment, so it gets account. The loop also gets the three bill-pay tools."
     },
     {
-     "text": "When the router is unsure, it picks docs. A wasted search costs little."
+     "text": "When the label is not clear, the router picks docs. On our test Mac, all six test labels were right."
     }
    ],
    "rule": [
@@ -50,40 +47,16 @@
   {
    "beats": [
     {
-     "text": "A question in two parts: what does R01 mean, and what fee do I pay?",
-     "say": "A question in two parts: what does R oh one mean, and what fee do I pay?"
+     "text": "Now the model writes the search words. It can send one query for each part of a question."
     },
     {
-     "text": "The model writes the queries itself, one for each part of the question."
+     "text": "A search with a best score under 0.5 returns a WEAK note and no chunks."
     },
     {
-     "text": "The search tool runs hybrid search for each query, and it fuses the two lists with RRF.",
-     "say": "The search tool runs hybrid search for each query, and it fuses the two lists with R R F."
+     "text": "On our test Mac, only \"who won the world cup\" fell under, at 0.44. \"weather tomorrow\" scored 0.56."
     },
     {
-     "text": "The results hold chunks from two docs: the return codes and the fee."
-    }
-   ],
-   "rule": [
-    "insight",
-    "Key idea",
-    "One query per part of the question."
-   ]
-  },
-  {
-   "beats": [
-    {
-     "text": "Can I pay with a crypto wallet? The best chunk scores under the limit, so the tool returns a WEAK note and no chunks.",
-     "say": "Can I pay with a crypto wallet? The best chunk scores under the limit, so the tool returns a weak note, and no chunks."
-    },
-    {
-     "text": "The model tries once more, with the words of the help docs: payment methods."
-    },
-    {
-     "text": "If that search is weak too, the agent stops searching."
-    },
-    {
-     "text": "It gives the exact refusal sentence. Weak chunks only invite a guess."
+     "text": "So the gates in code must catch the rest. And for Mia, the right search depends on her payment."
     }
    ],
    "rule": [
@@ -95,46 +68,43 @@
   {
    "beats": [
     {
-     "text": "Back to PAY-0043. The agent first calls the status tool, and the payment says FAILED.",
-     "say": "Back to payment forty-three. The agent first calls the status tool, and the payment says failed."
+     "text": "Back to Mia. The agent calls the status tool for PAY-0043, and the result says FAILED."
     },
     {
-     "text": "Now it knows what to search for: the rules for a returned payment."
+     "text": "Now the retry rule matters. But the model stops here, with no doc search. In one run, 5 of 12 misses did this."
     },
     {
-     "text": "A checker asks one question: is the evidence enough to answer? Here it says yes."
+     "text": "It tells Mia that the docs say nothing about a retry. The rule is in failed-payments.md#3."
     },
     {
-     "text": "Gate 2 checks that every cited id is a chunk that the agent saw. Then the reply leaves.",
-     "say": "Gate two checks that every cited id is a chunk that the agent saw. Then the reply leaves."
+     "text": "The reply had an account lookup, so gate 2 let it out. A gate stops only what it checks."
     }
    ],
    "rule": [
     "warn",
     "Rule",
-    "No citation and no account lookup: refuse."
+    "A gate stops only what it checks."
    ]
   },
   {
    "beats": [
     {
-     "text": "Last, measure. A compare script sends the same cases to both bots."
+     "text": "So you measure. A compare script sends the same 21 evals to both bots."
     },
     {
-     "text": "The pipeline makes one model call for each question, and it is fast."
+     "text": "With qwen3.5:9b, the pipeline passed 18 of 21, with 1 model call a question."
     },
     {
-     "text": "The agent makes 4 or 5 calls, and it wins on the questions in many parts.",
-     "say": "The agent makes four or five calls, and it wins on the questions in many parts."
+     "text": "The agent passed 13 to 16, with about 4 calls. It stopped early, or its checker refused good evidence."
     },
     {
-     "text": "So send each kind of question to the bot that wins on your numbers."
+     "text": "Back to Mia. Doc questions go to the pipeline, and the loop keeps questions where the next step depends on a result. Your router makes that choice."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Send each kind of question to the bot that wins."
+    "Use an agent where the steps depend on the answers."
    ]
   }
  ]
