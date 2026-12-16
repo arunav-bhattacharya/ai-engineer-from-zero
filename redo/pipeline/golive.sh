@@ -65,6 +65,8 @@ python3 redo/pipeline/sitepages.py    # the short route, the glossary, the proje
 
 [ $DRY = 1 ] && { echo "dry run: nothing committed"; exit 0; }
 git add redo/content redo/videos redo/site redo/sample web/redo web/videos web/home web/route web/glossary web/review web/404.html
+# nothing staged: an earlier go-live or rebuild already carried these files, so there is nothing to commit or deploy
+git diff --cached --quiet && { echo "nothing new: HEAD already has these files; no commit, push or deploy"; exit 0; }
 MSG="Go live: ${LIDS[*]+${LIDS[*]}}"; [ $REBUILD = 1 ] && MSG="Rebuild every live page: $WHY"
 git commit -q -m "$MSG
 
