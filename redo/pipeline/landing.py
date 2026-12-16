@@ -270,7 +270,7 @@ PANEL_JS = r"""
     $('ppVRow').href = pg + '?open=videos'; $('ppARow').href = pg + '?open=audio';
     var A = panel.querySelector('.pp__a'); if (A) A.hidden = !(appx[1] > 0 || (here >= 0 && S[here].a));
     $('ppHere').textContent = here < 0 ? '' : 'You are here: ' + (S[here].a ? 'the Python appendix' : 'section ' + S[here].n + ', ' + S[here].t);
-    $('ppWhere').textContent = 'Saved in this browser only';
+    $('ppWhere').innerHTML = 'Saved in this browser only. <a href="#your-data">Export or import</a>';
     $('ppNote').hidden = done > 0;
     var pa = $('ppAgain'); pa.hidden = !again.length; pa.textContent = again.length ? 'Not clear yet, read again: ' : '';
     again.forEach(function (l, i) {
@@ -471,6 +471,10 @@ h2 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.2px; font-weight: calc(
 .about { display: grid; grid-template-columns: 210px minmax(0, 46em); gap: 18px 28px; margin: 18px 0 0; }
 .about dt { font-weight: calc(var(--w-head, 600) + 50); font-size: calc(15px * var(--tz)); }
 .about dd { margin: 0; color: var(--ink-2); font-size: calc(15px * var(--tz)); line-height: 1.6; }
+.pp__where a { color: inherit; }
+.pf { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-left: -8px; }
+.pf .o-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pf [role="status"] { flex: 1 1 240px; min-width: 0; padding-left: 8px; }
 .about dt[id] { scroll-margin-top: 70px; }
 .about dd p { margin: 0 0 8px; } .about dd p:last-child { margin: 0; }
 @media (max-width: 760px) { .about { grid-template-columns: minmax(0, 1fr); gap: 4px; } .about dd { margin-bottom: 16px; } }
@@ -635,8 +639,10 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
         <p>Memory: {NEED["memory"]} while the labs run. The chat model uses {NEED["chat_memory"]} of it. Disk: {NEED["disk"]}. The two models use {NEED["models_disk"]}, the Python libraries {NEED["libraries_disk"]} and the Postgres image {NEED["postgres_disk"]}. Your apps and the other containers need more space.</p>
         <p>Some labs also use a larger model, <code>{NEED["larger_model"]}</code>. It needs {NEED["larger_disk"]} more disk space, and {NEED["larger_memory"]} of memory while it runs.</p>
         <p>The tested path is a Mac with Apple Silicon and macOS 14 or newer. These numbers come from a Mac with {NEED["test_mac"]} of memory. The course has no test on Linux or Windows yet. The <a href="/lessons/w00s/">setup lesson</a> has the steps.</p></dd>
-      <dt>Your data</dt>
+      <dt id="your-data">Your data</dt>
       <dd><p>The site keeps no data about you. This browser keeps your progress, your answers about clear lessons, your highlights and your style in its local storage, so another browser or device starts from zero.</p>
+        <p>To move your progress, your answers and your highlights, export them to a file here. Then import the file in the other browser. An import adds to the marks that are there. The file stays with you.</p>
+        <p class="pf"><button class="o-btn o-btn--icon" type="button" id="pfOut" aria-label="Export your progress to a file" title="Export your progress"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></button><button class="o-btn o-btn--icon" type="button" id="pfIn" aria-label="Import your progress from a file" title="Import your progress"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></button><input type="file" id="pfFile" accept=".json,application/json" aria-label="Progress file" hidden><span id="pfSay" role="status"></span></p>
         <p>If you clear the site data, that record is deleted. The pages load their fonts from Google Fonts, so your browser asks Google for the font files.</p></dd>
       <dt>The voice and the code</dt>
       <dd>A synthetic voice reads the tours, the Listen tracks and the videos. The code for the labs is in a <a href="{SPJ["repo"]}">public repository</a>.</dd>
@@ -657,6 +663,7 @@ window.AFZ_MEDIA = {js_data(dict(v=VIDEO_SLUGS, a=AUDIO_LIDS))};</script>
 <script>{HERO_JS}</script>
 <script>{(SITE / "search.js").read_text()}</script>
 <script>{PAGE_JS}</script>
+<script>{(SITE / "progressfile.js").read_text()}</script>
 <script>{roadmap.JS}</script>
 </body>
 </html>

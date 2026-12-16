@@ -22,7 +22,7 @@
      last: the later at wins.
 
    Use: afzTrack.ready (a Promise), state(), lessonDone(lid), setLesson(lid, done), item(kind, id), played(kind, id, p),
-        visit(lid), last(), clear(lid), setClear(lid, c), count(kind, ids), on(fn).   kind is 'videos' or 'audio'. */
+        visit(lid), last(), clear(lid), setClear(lid, c), take(state), count(kind, ids), on(fn).   kind is 'videos' or 'audio'. */
 (function () {
   if (window.afzTrack) return;
   var KEY = 'afz-track', DONE_AT = 0.9;
@@ -98,6 +98,16 @@
     },
     clear: function (lid) { var e = S.clear[lid]; return e ? e.c : ''; },
     setClear: function (lid, c) { if (!LID_RE.test(lid)) return; S.clear[lid] = { c: c === 'yes' || c === 'no' ? c : '', at: Date.now() }; changed(); },
+    // Merge a copy from a file (progressfile.js). A time in the future would win each later merge, so it becomes now.
+    // Returns false when the browser did not keep it.
+    take: function (s) {
+      var n = clean(s), now = Date.now(), old = S;
+      ['lessons', 'videos', 'audio', 'clear'].forEach(function (kind) { Object.keys(n[kind]).forEach(function (k) { n[kind][k].at = Math.min(now, n[kind][k].at); }); });
+      if (n.last) n.last.at = Math.min(now, n.last.at);
+      S = merge(S, n); writeLocal();
+      if (!same(readLocal(), clean(S))) { S = old; return false; }
+      emit(); return true;
+    },
     on: function (fn) { fns.push(fn); },
     DONE_AT: DONE_AT,
     merge: merge
