@@ -2,6 +2,7 @@
 """Build the site pages that are not lessons:
 web/route/index.html (/route/, the short course for experienced backend engineers, task 5.10; its blocks use the map rows of the home page),
 web/glossary/index.html (/glossary/, every term of the lesson records in A to Z order)
+web/review/index.html (/review/, the result of a project review: the learner opens the files of labs/helper/review, in the browser only)
 and web/404.html (the worker answers every missing address with it and the status 404; wrangler.jsonc not_found_handling).
 The words and links come from redo/site/sitepages.json. The pages use the same Origin shell as the landing page: top bar,
 Style menu, search. usage: python3 redo/pipeline/sitepages.py"""
@@ -85,13 +86,33 @@ CSS = """
 .gl dd { margin: 2px 0 0; font-size: calc(18px * var(--tz, 1)); line-height: 1.6; color: var(--ink-2); }
 .gl-in { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); margin-top: 2px; }
 @media (max-width: 560px) { .sp p, .sp li, .gl dt, .gl dd { font-size: calc(17px * var(--tz, 1)); } .sp .lead { font-size: calc(18px * var(--tz, 1)); } }
+/* the result of a project review: a mark, then the words; the marks have words, so colour is not the only sign */
+.rv-cmd { margin: 8px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--sheet, rgba(23,35,63,.05)); overflow-x: auto; font-size: 14px; line-height: 1.5; }
+.sp .rv-cmd code { background: none; padding: 0; }
+.rv-steps li + li { margin-top: 14px; }
+.rv-go { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin: 18px 0 0; }
+.rv-go .ido-btn svg { flex: none; }
+#rvOut { margin: 28px 0 0; }
+#rvOut[hidden], #rvOut [hidden] { display: none; }
+#rvVerdict { font-size: 27px; margin: 0 0 6px; }
+#rvVerdict:focus { outline: none; }
+.rv-next { color: var(--ink); }
+.sp .rv-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.sp .rv-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: baseline; margin: 0; padding: 6px 0; font-size: calc(16px * var(--tz, 1)); }
+.rv-mark { justify-self: start; font: 600 12px/1.2 var(--font-text, inherit); letter-spacing: .04em; padding: 4px 7px; border-radius: 6px; color: #17233F; background: var(--m-stone-1, #E9E6DF); font-variant-numeric: tabular-nums; }
+.rv-mark--pass { background: var(--m-mint-2, #BFE2B6); }
+.rv-mark--fail { background: var(--m-peach-2, #F8C9A0); }
+.rv-what small { display: block; font-size: calc(14px * var(--tz, 1)); color: var(--muted); }
+.rv-log { display: block; margin-top: 3px; font-size: 13px; overflow-wrap: anywhere; }
+.rv-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 22px 0 0; }
+.sp .rv-sec h3 { font-size: 17px; margin: 0; } .rv-sec span { font-size: 14px; color: var(--muted); white-space: nowrap; }
 .sp-foot { border-top: 1px solid var(--line); padding: 22px; text-align: center; font-size: 12.5px; color: var(--muted); }
 .sp-foot a { color: var(--ink-2); }
 """
 
 def footer():
     return (f'<footer class="sp-foot"><a href="/">AI Engineer, <span class="afz-zero">from zero</span></a> · <a href="/#about">About</a> · '
-            f'<a href="/route/">Short course</a> · <a href="/glossary/">Glossary</a> · <a href="{D["ask"]}">Ask a question</a> · Facts checked: {esc(D["facts_checked"])}</footer>')
+            f'<a href="/route/">Short course</a> · <a href="/glossary/">Glossary</a> · <a href="/review/">Project review</a> · <a href="{D["ask"]}">Ask a question</a> · Facts checked: {esc(D["facts_checked"])}</footer>')
 
 def shell(title, body, desc, extra_js=""):
     return f"""<!doctype html>
@@ -333,8 +354,45 @@ NF_JS = ("<script>(function(){var p=location.pathname,c=document.getElementById(
          "var r=document.getElementById('nfReport');if(r)r.href=r.href+'&title='+encodeURIComponent('Broken link: '+p)"
          "+'&lesson='+encodeURIComponent(location.href)+(document.referrer?encodeURIComponent(' (from '+document.referrer+')'):'');})();</script>")
 
+# The result page of a project review (/review/). The rubric comes from labs/helper/review/rubric.py, so the two agree.
+_rub = {n.targets[0].id: ast.literal_eval(n.value) for n in ast.parse((REPO / "labs/helper/review/rubric.py").read_text()).body
+        if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and n.targets[0].id in ("SECTIONS", "BLOCKERS", "PASS_MARK")}
+RUBRIC = {"pass": _rub["PASS_MARK"], "blockers": _rub["BLOCKERS"],
+          "sections": [{"name": k, "points": p, "items": [{"id": i, "points": n, "text": t} for i, n, t in rows]} for k, (p, rows) in _rub["SECTIONS"].items()]}
+def rub_sec(k, s):
+    items = "".join(f'<li class="rv-row" data-item="{i["id"]}" data-points="{i["points"]}"><span class="rv-mark">{i["points"]}</span><span class="rv-what">{esc(i["text"][0].upper() + i["text"][1:])}.</span></li>' for i in s["items"])
+    return f'<div class="rv-sec"><h3>{esc(s["name"])}</h3><span id="rvS{k}">{s["points"]} points</span></div><ul class="rv-list">{items}</ul>'
+FILES_IC = ('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>')
+review = f"""<span class="ido-eyebrow">Capstone</span>
+<h1>The result of your project review</h1>
+<p class="lead">Open the two files of your review. This page shows the steps that passed, your points and one next action.</p>
+<p>The page reads the files in this browser. It sends nothing and keeps nothing.</p>
+<ol class="rv-steps">
+<li>Copy <code>helper/review/examples/strong.json</code> to <code>submission.json</code>. Set each item to what your project has. In <code>evidence</code>, put the paths of your own result files. Then commit the file.</li>
+<li>Run the review on a clean copy of your project.<pre class="rv-cmd"><code>REVIEW_CLEAN=1 bash helper/review/review.sh review-out submission.json</code></pre></li>
+<li>Save the points as a file.<pre class="rv-cmd"><code>uv run python helper/review/rubric.py submission.json --json &gt; review-out/score.json</code></pre></li>
+<li>Open <code>REVIEW_REPORT.md</code> and <code>score.json</code> from the folder <code>review-out</code>.</li>
+</ol>
+<div class="rv-go"><button class="ido-btn ido-btn--pop" type="button" id="rvOpen">{FILES_IC}Open the two files</button><input type="file" id="rvFile" multiple accept=".md,.json,text/markdown,application/json" aria-label="The report and the score" hidden><span id="rvSay" role="status"></span></div>
+<section id="rvOut" aria-labelledby="rvVerdict" hidden>
+<h2 id="rvVerdict" tabindex="-1"></h2>
+<p class="rv-next" id="rvNext"></p>
+<div id="rvBlockBox"><h2>Blockers</h2><p>One blocker fails the project at any score.</p><ul class="rv-list" id="rvBlock"></ul></div>
+<div id="rvStepsBox"><h2>The steps of the review</h2><p id="rvStepsSum"></p><ul class="rv-list" id="rvSteps"></ul></div>
+</section>
+<h2 id="rubric">The rubric: {sum(s["points"] for s in RUBRIC["sections"])} points</h2>
+<p>A pass needs {RUBRIC["pass"]} points and no blocker. The number before an item shows its points. This result is your own check. It is not a certificate.</p>
+{"".join(rub_sec(k, s) for k, s in enumerate(RUBRIC["sections"]))}
+<h2>The four blockers</h2>
+<ul>{"".join(f"<li>{esc(t[0].upper() + t[1:])}.</li>" for t in RUBRIC["blockers"].values())}</ul>
+<p>{lesson_link("w13d7")} has the full guide.</p>
+"""
+RV_JS = "<script>window.AFZ_RUBRIC = " + json.dumps(RUBRIC, ensure_ascii=False).replace("</", "<\\/") + ";</script><script>" + (SITE / "review.js").read_text() + "</script>"
+
 for path, page in ((OUT / "route/index.html", shell("Short course", route, f"{len(_route_lids)} core lessons in six blocks for experienced backend engineers, with a Python check.", PY_JS + MAP_JS)),
                    (OUT / "glossary/index.html", shell("Glossary", glossary, f"{len(GL)} terms from the lessons, each with its meaning and the lesson that explains it.", GL_JS)),
+                   (OUT / "review/index.html", shell("Project review", review, "Open the report and the score of your capstone review, and see the steps, the points and the next action.", RV_JS)),
                    (OUT / "404.html", shell("Page not found", notfound, "This page does not exist.", NF_JS))):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(page)
