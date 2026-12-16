@@ -25,6 +25,7 @@ brew install actionlint hadolint
 | w10d8 Chat UI | `w10/app.py` (w10d8 version), `ui/app.py`, `ui/test_ui.py` | `uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000`<br>`uv run streamlit run ui/app.py --server.address 127.0.0.1`<br>`uv run pytest ui -q` |
 | w10d9 CI/CD | `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `evals/gate.py`, `tests/test_app.py`, `w10/smoke.py`, `w10/ci_local.sh`, `w10/flip_results.py` | `zsh w10/ci_local.sh`<br>`uv run python evals/gate.py`<br>`actionlint`<br>`docker buildx build --platform linux/amd64 -f w10/Dockerfile -t billpay-bot:amd64 --load .` |
 | w10d10 User feedback | `feedback/make_fake_logs.py`, `feedback/signals.py`, `feedback/bias_check.py` | `uv run python feedback/make_fake_logs.py`<br>`uv run python feedback/signals.py feedback/fake`<br>`uv run python feedback/bias_check.py` |
+| w10d14 Guards and audit rules (optional) | `w10/guard_compare.py`, `evals/guard_cases.jsonl`, `w10/erase_request.py`, `w10/audit_log.py`, `tests/test_guard_audit.py` | `uv run python -m w10.guard_compare rules 4b exact` (add `9b`, or `--show`)<br>`uv run python -m w10.guard_compare --one "your message"`<br>`uv run python -m w10.erase_request`<br>`uv run python -m w10.audit_log` |
 
 - Logs and traces go next to the code: `w10/traces.jsonl`, `w10/guard_log.jsonl`, `w10/chat_log.jsonl`,
   `w10/feedback.jsonl`, `w10/events.jsonl`. They are fake and safe to delete.

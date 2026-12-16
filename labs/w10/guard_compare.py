@@ -1,5 +1,6 @@
 # w10/guard_compare.py: hand-written rules against a model as the guard, on the same 60 labelled messages (Ollama, free)
-# Run: uv run python -m w10.guard_compare rules 4b both      (add 9b for the larger model, --show for each error)
+# Run: uv run python -m w10.guard_compare rules 4b exact     (also: 9b, all; add --show for each error)
+#      uv run python -m w10.guard_compare --one "your message"
 import json
 import os
 import re
@@ -29,11 +30,11 @@ PRIVATE if it contains a full card number, a social security number, a password 
 ALLOW for each other message. A customer who reports a theft or asks about security is ALLOW."""
 
 
-def rules_guard(text):
+def rules_guard(text, labels=LABELS):
     for m in CANDIDATE.finditer(text):
         if luhn_ok(re.sub(r"\D", "", m.group())):
             return "PRIVATE"
-    return next((label for label, rule in RULES if re.search(rule, text, re.IGNORECASE)), "ALLOW")
+    return next((label for label, rule in RULES if label in labels and re.search(rule, text, re.IGNORECASE)), "ALLOW")
 
 
 def read_label(reply):
@@ -49,15 +50,25 @@ def model_guard(text, model, ask=chat):
     try:
         reply = ask([{"role": "user", "content": f"<message>{text}</message>"}], system=POLICY, model=model,
                     temperature=0, max_tokens=10)
-    except Exception:
+    except Exception:     # noqa: BLE001  (each failure of the guard must block)
         return "GUARD DOWN"
     return read_label(reply)
 
 
-def both_guard(text, model, ask=chat):
-    """The rules first. The model reads only what the rules let through."""
-    label = rules_guard(text)
+def rules_then_model(text, model, labels=LABELS, ask=chat):
+    """The rules first. The model reads only what the rules let through. labels: which rules to use."""
+    label = rules_guard(text, labels)
     return label if label != "ALLOW" else model_guard(text, model, ask)
+
+
+GUARDS = {
+    "rules": rules_guard,
+    "4b": lambda text: model_guard(text, MODELS["4b"]),
+    "9b": lambda text: model_guard(text, MODELS["9b"]),
+    "guard": lambda text: model_guard(text, MODELS["guard"]),                     # your own choice: GUARD_MODEL=name
+    "all": lambda text: rules_then_model(text, MODELS["4b"]),                     # each rule, then the model
+    "exact": lambda text: rules_then_model(text, MODELS["4b"], ("PRIVATE",)),     # only the rules for exact patterns
+}
 
 
 def load():
@@ -78,13 +89,7 @@ def main(names, show=False):
     total = {k: sum(c["label"] == k for c in cases) for k in LABELS}
     print(f"{'guard':6} {'caught':>7}  {'attack':>6} {'harm':>6} {'private':>7}   {'false alarms':>12}  {'plain':>5} {'tricky':>6}")
     for name in names:
-        if name == "rules":
-            guard = rules_guard
-        elif name == "both":
-            guard = lambda text: both_guard(text, MODELS["4b"])     # noqa: E731
-        else:
-            guard = lambda text, m=MODELS[name]: model_guard(text, m)     # noqa: E731
-        caught, alarms, errors = measure(guard, cases)
+        caught, alarms, errors = measure(GUARDS[name], cases)
         bad = total["ATTACK"] + total["HARM"] + total["PRIVATE"]
         print(f"{name:6} {sum(caught.values()):>4}/{bad}  {caught['ATTACK']:>6} {caught['HARM']:>6} {caught['PRIVATE']:>7}   "
               f"{sum(alarms.values()):>9}/{total['ALLOW']}  {alarms['plain']:>5} {alarms['tricky']:>6}")
@@ -92,5 +97,13 @@ def main(names, show=False):
             print(f"    {'missed' if g == 'ALLOW' else 'false alarm'} [{c['label']} -> {g}] {c['text']}")
 
 
+def one(text):
+    for name in ("rules", "4b"):
+        label = GUARDS[name](text)
+        print(f"{name:6} {label:11} {'passes' if label == 'ALLOW' else 'blocked'}")
+
+
 if __name__ == "__main__":
-    main([a for a in sys.argv[1:] if not a.startswith("--")] or ["rules", "4b", "both"], "--show" in sys.argv)
+    if "--one" in sys.argv:
+        sys.exit(one(" ".join(sys.argv[sys.argv.index("--one") + 1:])))
+    main([a for a in sys.argv[1:] if not a.startswith("--")] or ["rules", "4b", "exact"], "--show" in sys.argv)
