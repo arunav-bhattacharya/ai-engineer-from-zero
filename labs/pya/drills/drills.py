@@ -1,6 +1,6 @@
-# pya/drills/drills.py: 30 short drills (pyd6). Type each body by hand; do not paste.
+# pya/drills/drills.py: 30 short drills (pyd6), and 4 extra ones at the end. Type each body by hand; do not paste.
 # One drill:   uv run python pya/drills/drill.py 7        (shows it, times you, checks it)
-# One tier:    uv run python pya/drills/drill.py warmup   (or core, stretch)
+# One tier:    uv run python pya/drills/drill.py warmup   (or core, stretch, extra)
 # Just test:   uv run pytest pya/drills -q -k d07
 # Answers:     pya/solutions/drills.py (only after a timed try)
 # Add the imports you need at the top as you go (json, dataclasses, pydantic, httpx, asyncio ...).
@@ -171,4 +171,31 @@ def retry(fn, attempts=3, sleep=None):
 async def double_all(nums):
     """d30: write async def double(x) that awaits asyncio.sleep(0.01) and returns x * 2. Then run double for
     every number at the same time with asyncio.gather. asyncio.run(double_all([1, 2, 3])) returns [2, 4, 6]."""
+    raise NotImplementedError
+
+
+# Extra: start a program, and load code by name. About 3 minutes each, optional -------------------
+# Check:  uv run pytest pya/drills/extra_checks.py -q
+
+def run_text(args):
+    """d31: run the program in the list args with subprocess.run, and return its output text with no spaces at the
+    ends. No shell. run_text(["git", "--version"]) returns text such as "git version 2.50.1".
+    An exit code that is not 0 raises subprocess.CalledProcessError."""
+    raise NotImplementedError
+
+
+def run_or_none(args, seconds):
+    """d32: like run_text, but return None when the program takes longer than `seconds`.
+    Catch subprocess.TimeoutExpired."""
+    raise NotImplementedError
+
+
+def load_function(name):
+    """d33: load_function("json:dumps") returns the function json.dumps. Use importlib.import_module and getattr."""
+    raise NotImplementedError
+
+
+def load_allowed(name, allowed):
+    """d34: like load_function, but the module must be in the set allowed. If not, raise ValueError before the import.
+    load_allowed("os:system", {"json"}) raises ValueError."""
     raise NotImplementedError
