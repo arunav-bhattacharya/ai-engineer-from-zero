@@ -72,6 +72,12 @@
      "src": "# w09/schema_peek.py: print the schema the SDK builds from each tool's name, docstring and type hints.\n# Run: uv run python w09/schema_peek.py\nimport asyncio\nimport json\n\nfrom mcp import Client\n\nfrom billpay_mcp import mcp   # the server object, loaded in this process\n\n\nasync def main():\n    async with Client(mcp) as client:   # in-process: no subprocess, same messages\n        for t in (await client.list_tools()).tools:\n            print(t.name, json.dumps(t.input_schema[\"properties\"]))\n            print(\"   \", t.description.splitlines()[0])\n\n\nasyncio.run(main())\n",
      "run": "uv run python w09/schema_peek.py"
     }
+   },
+   "fig": {
+    "id": "parts",
+    "title": "Three parts of a typed function become the three parts of the tool",
+    "lead": "The function `late_fee` and the tool that the SDK builds from it.",
+    "caption": "The example of this part. The SDK reads the name, the docstring and the type hints."
    }
   },
   {
