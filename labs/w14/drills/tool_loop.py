@@ -17,7 +17,7 @@ Tests: uv run pytest w14/drills -k loop
 """
 import json  # noqa: F401  (you will need it)
 
-MODEL = "claude-haiku-5-5"
+MODEL = "qwen3.5:9b"   # the local model in Ollama, as in agent_fix.py
 
 
 def run_agent(client, question, tools, run_tool, max_steps=6, max_repeats=3):
