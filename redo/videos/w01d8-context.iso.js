@@ -54,7 +54,7 @@
     ents += D.App({ x: M.app.x, y: M.app.y, highlight: o.hiApp }) +
       D.Budget({ x: M.win.x, y: M.win.y, cap: 16, parts: o.parts || [], highlight: o.hiWin }) +
       D.Model({ x: M.llm.x, y: M.llm.y, mat: o.guess ? 'orange' : 'blue', highlight: o.hiLlm, glow: o.hiLlm });
-    var sideName = { side: 'Customer', docs: 'Fee policy', form: 'Schema: Triage', shelf: 'Policy: 4,000 pages' };
+    var sideName = { side: 'Customer', docs: 'Fee policy', form: 'Schema: Triage', shelf: '4,000 pages' };
     var over = name(M.app, 'Your code', null, o.hiApp ? 'mint' : 'plain') + name(M.llm, 'The model', null, o.hiLlm ? 'mint' : 'plain') +
       pill(-170, -98, 'Context window', o.hiWin ? 'mint' : 'plain', 1) +
       (o.side ? name(M[o.side], o.sideName || sideName[o.side], o.side === 'side' ? 'user' : o.side === 'docs' ? 'file' : null, o.hiSide ? 'mint' : 'plain') : '');
@@ -169,7 +169,7 @@
       over += right(0, 'bill B-9999: no such bill', 'danger', inA(lt, L[1] + 2.5) * (on(3) ? 0 : 1));
       over += right(1, 'check each value that you act on', 'mint', inA(lt, L[2]) * (on(3) ? 0 : 1));
       over += right(2, '3 tries at most, then a person', 'sand', inA(lt, L[2] + 3) * (on(3) ? 0 : 1));
-      over += right(0, 'Mac default: about 4,000 tokens', 'danger', inA(lt, L[3]));
+      over += right(0, 'default under 24 GB: 4,096', 'danger', inA(lt, L[3]));
       over += right(1, 'pick the few passages that matter', 'mint', inA(lt, L[4] + 1));
       over += rail('That search has a name: RAG', 'violet', inA(lt, L[4] + 3.5), 1);
       var pk = (big ? '' : ride(e.c.pts, lt, L[1] + .5, 1.0, 'msg', true)) + ride(e.c.pts, lt, L[3] + .2, 1.0, 'write') + ride(e.a.pts, lt, L[3] + 1.2, 1.0, 'req');
