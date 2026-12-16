@@ -4579,9 +4579,12 @@ bot&amp;gt; I don't know based on the Acme BillPay docs.
 </script>
 <script>/* w08d9 · LangGraph hands-on: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    The agent node (the model) sits where two axis lines cross. Ana is 10 cells up the -U line, with route (a signpost)
-   halfway, at 5 cells. Tools sit 7 cells along V, approve (a gate) 7 cells along U, and check (a funnel) 7 cells along -V,
-   the mirror of approve. approve reaches tools with one bend along the axes, at (140, 0). Raj, who deploys, stands at (140, 84),
-   down and right of approve, clear of the bend. The checkpointer (a ledger) stands below the graph.
+   halfway, at 5 cells. Tools sit 12 cells along V, and check (a funnel) 7 cells along -V.
+   Two parallel V lines join agent and tools, one cell to each side of their centres: the direct edge on the +U side,
+   and the payment path on the -U side, with approve (a gate) 6 cells up it, at (14, -49). The gate stands with its
+   floor on that line (drawn 16 px higher, at (14, -65)), so the direct edge passes clear of its base. Its arm lies
+   along -U and opens upward, away from the direct edge.
+   So no link bends. Raj, who deploys, stands at (140, 84). The checkpointer (a ledger) stands below the graph.
    Bubbles stand in a column top left (x 56 - 256) and notes in its mirror top right (x 56 + 256); a step that ends with no
    bubble puts its last note where the bubbles stand (LN0).
    The story, in seven lines:
@@ -4601,8 +4604,12 @@ bot&amp;gt; I don't know based on the Acme BillPay docs.
    Each step is a run of beats (content/w08d9.tour.json). New steps play silent until they are voiced. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var O = { user: G.person(-196, -70), route: G.signpost(-126, -35), agent: G.model(-56, 0), tools: G.tool(42, -49),
-    approve: G.gate(42, 49), check: G.funnel(-154, 49), ck: G.ledger(-56, 112), raj: G.person(140, 84) };
+  var O = { user: G.person(-196, -70), route: G.signpost(-126, -35), agent: G.model(-56, 0), tools: G.tool(112, -84),
+    approve: G.gate(14, -65), check: G.funnel(-154, 49), ck: G.ledger(-56, 112), raj: G.person(140, 84) };
+  // the same outline, aimed at a point k cells along U from its centre: two parallel links can then reach one object
+  // approve for links: its floor point (14, -49) on the payment line; the parts give the gate drawn 16 px higher
+  var AP = { x: 14, y: -49, a: 24, t: 14, parts: [{ z: -16, hu: 5, hv: 5, t: 26 }, { z: 10, hu: 12, hv: 12, t: 4 }] };
+  var side = function (o, k, h) { h = h || o.a / 2; return { x: o.x + 14 * k, y: o.y + 7 * k, a: o.a, t: o.t, parts: [{ u: -14 * k, v: 0, hu: h, hv: h, t: o.t }] }; };
   var C = 56, LX = C - 256, RX = C + 256;
   var USER_SAY = { x: LX, y: -146 }, BOT_SAY = { x: LX, y: -138 }, ROUTE_NAME = { x: -198, y: 3 }, LN0 = { x: LX, y: -150 };   // the two bubbles never show at once
   var R = function (i) { return { x: RX, y: -150 + i * 28 }; };   // the right column of notes, the mirror of the bubbles
@@ -4630,15 +4637,16 @@ bot&amp;gt; I don't know based on the Acme BillPay docs.
     var L = {
       ur: D.Connect(O.user, O.route, { id: 'ur', heads: 'end', variant: v('ur') }),
       ra: D.Connect(O.route, O.agent, { id: 'ra', heads: 'end', variant: v('ra') }),
-      at: D.Connect(O.agent, O.tools, { id: 'at', heads: 'both', variant: v('at') }),
-      ap: D.Connect(O.agent, O.approve, { id: 'ap', heads: 'end', variant: v('ap') }),
-      pt: D.Connect(O.approve, O.tools, { id: 'pt', heads: 'end', prefer: 'V', variant: v('pt') }),
+      at: D.Connect(side(O.agent, 1), side(O.tools, 1), { id: 'at', g1: 0,   // g1 0: the line meets the chip near its corner
+      heads: 'both', variant: v('at') }),
+      ap: D.Connect(side(O.agent, -1), AP, { id: 'ap', heads: 'end', variant: v('ap') }),
+      pt: D.Connect(AP, side(O.tools, -1), { id: 'pt', heads: 'end', variant: v('pt') }),
       ac: D.Connect(O.agent, O.check, { id: 'ac', heads: 'end', variant: v('ac') })
     };
     var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
     var rows = ROWS[s][b];
     var ents = (rows ? D.Ledger({ x: O.ck.x, y: O.ck.y, rows: rows, fresh: s === 2 && (b === 0 || b === 2) || s === 3 && b === 1, highlight: hi.ck }) : '') +
-      D.Gate({ x: O.approve.x, y: O.approve.y, state: open ? 'open' : 'closed', highlight: hi.approve, dim: lost }) +
+      D.Gate({ x: O.approve.x, y: O.approve.y, arm: '-U', state: open ? 'open' : 'closed', highlight: hi.approve, dim: lost }) +
       D.Tool({ x: O.tools.x, y: O.tools.y, highlight: hi.tools, dim: lost }) +
       D.Funnel({ x: O.check.x, y: O.check.y, in: 3, out: 1, highlight: hi.check, dim: lost }) +
       D.Signpost({ x: O.route.x, y: O.route.y, highlight: hi.route, dim: lost, arms: [{ dir: 'V', label: 'direct' }, { dir: '-V', label: 'docs' }, { dir: 'U', label: 'account', on: s === 3 }] }) +
@@ -4651,7 +4659,7 @@ bot&amp;gt; I don't know based on the Acme BillPay docs.
       P({ x: ROUTE_NAME.x, y: ROUTE_NAME.y, text: 'route', tone: hi.route ? 'violet' : 'plain' }) +
       P({ x: O.agent.x, y: G.under(O.agent), text: old ? 'Agentic RAG loop' : 'agent', tone: tone('agent') }) +
       P({ x: O.tools.x, y: G.under(O.tools), text: 'tools', tone: tone('tools') }) +
-      P({ x: O.approve.x - 4, y: G.under(O.approve), text: 'approve', tone: hi.approve ? (open ? 'mint' : 'danger') : 'plain' }) +
+      P({ x: O.approve.x - 66, y: O.approve.y + 10, text: 'approve', tone: hi.approve ? (open ? 'mint' : 'danger') : 'plain' }) +
       P({ x: O.check.x, y: G.under(O.check), text: 'check', tone: tone('check') });
     if (rows) over += P({ x: O.ck.x, y: G.under(O.ck), text: s === 2 && b < 2 ? 'InMemorySaver: thread t7' : 'SqliteSaver: thread t7', tone: tone('ck') });
     var pk = '', anims = [];
