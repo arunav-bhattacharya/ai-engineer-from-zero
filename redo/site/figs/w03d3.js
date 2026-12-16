@@ -15,7 +15,7 @@
     return { svg: O.svg(s.W, y - 18, aria, kids), legend: null };
   }
 
-  /* first · compare on one time line: the screen during a blocking call and during a stream. The accent is the empty wait. */
+  /* first · compare. Claim: the stream showed its first text after 0.05 seconds, and the blocking call after 3. Reason: question 3, one call in two versions, blocking and streamed. The screen during a blocking call and during a stream. The accent is the empty wait. */
   function first(phone) {
     return lanes(phone, 'THE SCREEN DURING ONE CALL', [
       { t: 'Blocking call', v: 'first text: 3.1 s', parts: [[0.95, 'accent'], [0.05, 'mint']], l: 'blank', r: 'all the text' },
@@ -23,7 +23,7 @@
     ], 'The screen during one call, in two versions. With a blocking call, the screen is blank for 3.1 seconds, and then all the text comes. With a stream, the first text comes after 0.05 seconds, and the text grows until the end. The total time is about the same.');
   }
 
-  /* wire · anatomy: the events of one stream, in their order. The block sits inside the message. The accent is the event that has the text. */
+  /* wire · anatomy. Claim: ten of the 15 events carried the text. Reason: question 2, one stream and its events. The events of one stream, in their order. The block sits inside the message. The accent is the event that has the text. */
   function wire(phone) {
     return K.anatomy(phone, [
       { t: 'message_start', s: 'opens the message', m: 'lilac' }, { t: 'content_block_start', s: 'opens one block', m: 'stone', 'in': 1 },
@@ -32,7 +32,7 @@
     ], 'The 15 events of one short reply, in order. message_start opens the message. Inside it, content_block_start opens a block, 10 content_block_delta events carry the text, and content_block_stop closes the block. Then message_delta gives the stop reason and the usage, and message_stop closes the stream.');
   }
 
-  /* flush · compare: the way of the pieces from print() to the screen. The accent is the buffer that holds them. */
+  /* flush · compare. Claim: without flush, a buffer holds the text until the end. Reason: question 3, the way to the screen in two versions, with and without flush. The way of the pieces from print() to the screen. The accent is the buffer that holds them. */
   function flush(phone) {
     function one(cap, held) {
       return { cap: cap, h: 130, draw: function (cx, top, w, kids) {
@@ -47,14 +47,14 @@
     return K.panels(phone, [one('WITH FLUSH', false), one('WITHOUT FLUSH', true)], 'The way of the text from print to the screen. With flush, each piece goes past the buffer to the screen: about 170 small writes, and the first text after 0.7 seconds. Without flush, the buffer holds the pieces until the end: 1 or 2 writes, and the first text after 3.5 seconds.');
   }
 
-  /* retry · sequence, two versions: an error before the stream, and an error in it. The accent is the error event after HTTP 200. */
+  /* retry · sequence. Claim: the SDK retries an error before the stream, and not an error in the stream. Reason: question 4, your code and the server talk in turns, and the moment of the error decides the retry. An error before the stream, and an error in it. The accent is the error event after HTTP 200. */
   function retry(phone) {
     function one(cap, ms) { return { cap: cap, h: K.seqH(ms) + 6, draw: function (cx, top, w, kids) { K.seqIn(cx, top, w, ['SDK', 'server'], ms.slice(0, -1), kids); kids.push(O.tag(cx, top + K.seqH(ms) - 20, ms[ms.length - 1], { tone: 'bad' })); } }; }
     return K.panels(phone, [one('ERROR BEFORE THE STREAM', [{ from: 0, t: 'request' }, { from: 1, t: 'HTTP 529' }, { from: 0, t: 'retry 1, then 529' }, { from: 0, t: 'retry 2, then 529' }, 'OverloadedError']), one('ERROR IN THE STREAM', [{ from: 0, t: 'request' }, { from: 1, t: 'HTTP 200' }, { from: 1, t: 'two pieces of text' }, { from: 1, t: 'error event', on: true }, 'APIStatusError, no retry'])],
       'Two failures of one call. Before the stream: the SDK sends the request, the server answers HTTP 529, the SDK retries two times, and then it raises OverloadedError. In the stream: the server answers HTTP 200, sends two pieces of text and then an error event. The SDK does not retry, and it raises APIStatusError.');
   }
 
-  /* silent · compare on one time line: what the server sends, and what the user sees. The accent is the empty screen. */
+  /* silent · compare. Claim: with thinking on, the server sends pieces, and the user sees nothing for 46 seconds. Reason: question 3, the same seconds in two versions, what the server sends and what the user sees. What the server sends, and what the user sees. The accent is the empty screen. */
   function silent(phone) {
     return lanes(phone, 'ONE STREAM WITH THINKING ON', [
       { t: 'The server sends', parts: [[0.94, 'mint'], [0.06, 'lilac']], l: 'thinking pieces, from 0.1 s', r: 'text' },
