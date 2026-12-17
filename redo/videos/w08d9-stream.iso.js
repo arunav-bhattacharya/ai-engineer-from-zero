@@ -7,7 +7,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { pickup: 'Two kinds of events', trace: 'What the runner prints', catch: 'Drafts can be replaced', office: 'Status lines, not drafts', progress: 'Stream progress', limit: 'recursion_limit', polite: 'Stop politely', gained: 'What you gained', hidden: 'What is now hidden', local: 'Local context runs out', tracing: 'Trace what is hidden', moral: 'The moral' };
+  var BEAT = { pickup: 'Two kinds of events', trace: 'What the runner prints', catch: 'Drafts can be replaced', office: 'Status lines, not drafts', progress: 'Stream progress', limit: 'recursion_limit', polite: 'Stop politely', gained: 'What you gained', hidden: 'What is now hidden', local: 'The local context', tracing: 'Trace what is hidden', moral: 'The moral' };
   var BLUE = '#a9c5e8', GREEN = '#b3d79f', ORANGE = '#f3b47f', VIOLET = '#cbbae6', RED = '#f2a7a0';
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -108,7 +108,7 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(1, .35) ? 0 : 2;
       var B = [{ label: 'your limit', p: .05, t: '14 steps' }, { label: 'default', p: 1, t: '10,007 steps' }];
       var r = bars(lt, { n: 'recursion_limit', rows: 3 }, B.slice(0, n), n ? 'one step = one node run' : '', lt < L[1]);
-      r.over += col(0, '14 steps: about 6 calls', 'plain', inA(lt, f(0, .8)));
+      r.over += col(0, '2-part question: 9 node runs', 'plain', inA(lt, f(0, .8)));
       r.over += col(2, 'far too many when you pay', 'danger', inA(lt, f(1, .7)));
       r.over += col(3, 'set it on every run', 'mint', inA(lt, f(1, .92)), 'check');
       return r;
@@ -144,26 +144,25 @@
 
     local: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'form', n: 'A long thread', o: { lines: 4 } }, { k: 'funnel', n: 'About 4,000 tokens', tone: 'danger', hi: true }, { k: 'model', n: 'Ollama' });
-      r.over += col(0, 'a 32 GB Mac: small default', 'plain', inA(lt, f(0, .45)));
-      r.over += col(1, 'cut, with no error', 'danger', inA(lt, f(0, .9)));
-      r.over += col(3, 'raise the context length', 'mint', inA(lt, f(1, .6)), 'check');
+      var r = trio(lt, { k: 'form', n: 'A long thread', o: { lines: 4 } }, { k: 'funnel', n: '32,768 tokens', tone: 'mint', hi: true }, { k: 'model', n: 'Ollama' });
+      r.over += col(0, 'the history only grows', 'sand', inA(lt, f(0, .3)));
+      r.over += col(1, 'ollama ps: CONTEXT', 'plain', inA(lt, f(0, .8)));
+      r.over += col(3, 'qwen3.5:9b on our test Mac', 'mint', inA(lt, f(1, .6)), 'check');
       return r;
     },
 
     tracing: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'The graph' }, { k: 'lens', n: 'LangSmith', hi: true }, { k: 'ledger', n: 'Every node, every call', dx: 48 });
-      r.over += col(0, 'turn on tracing', 'violet', inA(lt, f(0, .25)));
-      r.over += col(1, 'a hosted service', 'plain', inA(lt, f(0, .8)));
-      r.over += col(3, 'fake data, or an anonymizer', 'sand', inA(lt, f(1, .4)));
-      r.over += col(4, 'offline: trace + history', 'mint', inA(lt, f(1, .85)));
+      var r = trio(lt, { k: 'model', n: 'The graph' }, { k: 'lens', n: 'Your own trace', hi: true }, { k: 'ledger', n: 'lg/trace.jsonl', dx: 48 });
+      r.over += col(0, 'read your own trace', 'violet', inA(lt, f(0, .25)));
+      r.over += col(1, 'one line per node update', 'plain', inA(lt, f(0, .8)));
+      r.over += col(3, 'get_state_history(config)', 'mint', inA(lt, f(1, .4)));
       return r;
     },
 
     moral: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'The graph' }, { k: 'gate', n: 'Your step limit', o: { state: 'closed' }, hi: true }, { k: 'lens', n: 'Tracing' });
+      var r = trio(lt, { k: 'model', n: 'The graph' }, { k: 'gate', n: 'Your step limit', o: { state: 'closed' }, hi: true }, { k: 'lens', n: 'Your trace' });
       r.over += col(0, 'stream progress, not drafts', 'mint', inA(lt, f(0, .25)), 'check');
       r.over += col(1, 'your own step limit', 'mint', inA(lt, f(0, .5)), 'check');
       r.over += col(2, 'know what is hidden, trace it', 'mint', inA(lt, f(0, .9)), 'check');

@@ -1,7 +1,7 @@
 {
  "slug": "w08d9-pause",
  "title": "Threads, checkpoints and interrupt()",
- "duration": 179.073,
+ "duration": 173.006,
  "scenes": [
   {
    "id": "pickup",
@@ -74,52 +74,52 @@
    "id": "savers",
    "beat": "SHOW",
    "start": 54.455,
-   "end": 71.229,
+   "end": 68.869,
    "lines": [
     {
      "start": 54.855,
-     "end": 60.863,
+     "end": 60.929,
      "text": "Start with the in-memory saver. That saver is fast, and it forgets everything when the process stops."
     },
     {
-     "start": 61.263,
-     "end": 70.629,
-     "text": "The persistence docs say to use a database checkpointer in production. Step up to S Q Lite, then to Postgres, and call setup once to create its tables."
+     "start": 61.329,
+     "end": 68.269,
+     "text": "The persistence docs say to use a database checkpointer in production. Step up to S Q Lite, then to Postgres."
     }
    ]
   },
   {
    "id": "warn",
    "beat": "GUARDRAIL",
-   "start": 71.229,
-   "end": 84.761,
+   "start": 68.869,
+   "end": 78.694,
    "lines": [
     {
-     "start": 71.629,
-     "end": 77.591,
-     "text": "The docs add two warnings. Keep thread I D under two hundred fifty-five characters on Postgres."
+     "start": 69.269,
+     "end": 73.431,
+     "text": "The docs add one warning. Checkpoints pile up in long chats."
     },
     {
-     "start": 77.991,
-     "end": 84.161,
-     "text": "And checkpoints pile up in long chats, so remove old threads with delete thread, or with a cleanup job."
+     "start": 73.931,
+     "end": 78.094,
+     "text": "So remove old threads with delete thread, or with a cleanup job."
     }
    ]
   },
   {
    "id": "interrupt",
    "beat": "NAME",
-   "start": 84.761,
-   "end": 102.669,
+   "start": 78.694,
+   "end": 96.602,
    "lines": [
     {
-     "start": 85.161,
-     "end": 94.975,
+     "start": 79.094,
+     "end": 88.908,
      "text": "The payment tool still waits for a person. In LangGraph, the wait is interrupt. The after agent node sees a call to schedule payment, and routes to the approve node."
     },
     {
-     "start": 95.375,
-     "end": 102.069,
+     "start": 89.308,
+     "end": 96.002,
      "text": "Approve calls interrupt with the tool name and its arguments. The graph stops, and the checkpointer saves the state."
     }
    ]
@@ -127,17 +127,17 @@
   {
    "id": "resume",
    "beat": "SHOW",
-   "start": 102.669,
-   "end": 119.865,
+   "start": 96.602,
+   "end": 113.797,
    "lines": [
     {
-     "start": 103.069,
-     "end": 111.575,
+     "start": 97.002,
+     "end": 105.508,
      "text": "The runner shows the request and asks y or n. Then it resumes on the same thread, with a command whose resume value is yes."
     },
     {
-     "start": 112.075,
-     "end": 119.265,
+     "start": 106.008,
+     "end": 113.197,
      "text": "Now interrupt returns yes, and the node sets approved. The tools node runs the payment only if approved is true."
     }
    ]
@@ -145,17 +145,17 @@
   {
    "id": "rerun",
    "beat": "BREAK",
-   "start": 119.865,
-   "end": 136.62,
+   "start": 113.797,
+   "end": 130.553,
    "lines": [
     {
-     "start": 120.265,
-     "end": 126.009,
+     "start": 114.197,
+     "end": 119.942,
      "text": "One rule matters here. On resume, the interrupted node runs again from its first line."
     },
     {
-     "start": 126.409,
-     "end": 136.02,
+     "start": 120.342,
+     "end": 129.953,
      "text": "LangGraph saves state only between nodes, so it cannot restart halfway through a Python function. It runs the node again, and this time interrupt returns the answer."
     }
    ]
@@ -163,17 +163,17 @@
   {
    "id": "before",
    "beat": "GUARDRAIL",
-   "start": 136.62,
-   "end": 150.013,
+   "start": 130.553,
+   "end": 143.945,
    "lines": [
     {
-     "start": 137.02,
-     "end": 145.152,
+     "start": 130.953,
+     "end": 139.085,
      "text": "So change nothing before the pause. The approve node only reads the state before interrupt, and the payment runs in a different node, after the pause."
     },
     {
-     "start": 145.552,
-     "end": 149.413,
+     "start": 139.485,
+     "end": 143.345,
      "text": "The idempotency key from the three-tool agent still guards against a repeat."
     }
    ]
@@ -181,17 +181,17 @@
   {
    "id": "restart",
    "beat": "SHOW",
-   "start": 150.013,
-   "end": 164.485,
+   "start": 143.945,
+   "end": 158.418,
    "lines": [
     {
-     "start": 150.413,
-     "end": 159.848,
+     "start": 144.345,
+     "end": 153.781,
      "text": "With a database checkpointer, the pause survives a restart. Stop the runner while it waits, and start it again with the same thread. It asks again."
     },
     {
-     "start": 160.248,
-     "end": 163.885,
+     "start": 154.181,
+     "end": 157.818,
      "text": "A pause can wait as long as you need, because nothing stays in memory."
     }
    ]
@@ -199,17 +199,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 164.485,
-   "end": 179.073,
+   "start": 158.418,
+   "end": 173.006,
    "lines": [
     {
-     "start": 164.885,
-     "end": 173.459,
+     "start": 158.818,
+     "end": 167.392,
      "text": "So a checkpointer keeps each thread, and interrupt pauses the graph for a person. On resume the node runs again, so change nothing before the pause."
     },
     {
-     "start": 173.859,
-     "end": 178.473,
+     "start": 167.792,
+     "end": 172.406,
      "text": "Next: streaming, the step limit, and the parts that the graph now hides."
     }
    ]

@@ -7,7 +7,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { pickup: 'From one turn to the next', history: 'History lives in the checkpointer', config: 'Two values in the config', copier: 'A copy after every desk', savers: 'Memory, SQLite, Postgres', warn: 'Two warnings', interrupt: 'interrupt() for approval', resume: 'Resume with the answer', rerun: 'The node runs again', before: 'Nothing before the pause', restart: 'A pause across a restart', moral: 'The moral' };
+  var BEAT = { pickup: 'From one turn to the next', history: 'History lives in the checkpointer', config: 'Two values in the config', copier: 'A copy after every desk', savers: 'Memory, SQLite, Postgres', warn: 'One warning', interrupt: 'interrupt() for approval', resume: 'Resume with the answer', rerun: 'The node runs again', before: 'Nothing before the pause', restart: 'A pause across a restart', moral: 'The moral' };
   var BLUE = '#a9c5e8', GREEN = '#b3d79f', ORANGE = '#f3b47f', VIOLET = '#cbbae6', RED = '#f2a7a0';
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -103,16 +103,15 @@
       r.over += col(1, 'forgets when it stops', 'danger', inA(lt, f(0, .8)));
       r.over += col(3, 'production: a database', 'violet', inA(lt, f(1, .3)));
       r.over += col(4, 'SQLite, then Postgres', 'mint', inA(lt, f(1, .65)));
-      r.over += col(5, 'setup() once', 'plain', inA(lt, f(1, .9)));
       return r;
     },
 
     warn: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var r = trio(lt, { k: 'form', n: 'thread_id' }, { k: 'ledger', n: 'Checkpoints pile up', hi: true, tone: 'sand' }, { k: 'app', n: 'A cleanup job' });
-      r.over += col(0, 'Postgres: under 255 chars', 'sand', inA(lt, f(0, .6)));
-      r.over += col(2, 'long chats: many checkpoints', 'sand', inA(lt, f(1, .4)));
-      r.over += col(3, 'delete_thread(thread_id)', 'mint', inA(lt, f(1, .8)));
+      r.over += col(0, 'long chats: many checkpoints', 'sand', inA(lt, f(0, .6)));
+      r.over += col(2, 'delete_thread(thread_id)', 'mint', inA(lt, f(1, .3)));
+      r.over += col(3, 'or a cleanup job', 'mint', inA(lt, f(1, .75)));
       return r;
     },
 
@@ -148,7 +147,7 @@
 
     before: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'gate', n: 'approve: read only', o: { state: 'closed' }, hi: true }, { k: 'tool', n: 'tools: the payment' }, { k: 'key', n: 'Idempotency key' });
+      var r = trio(lt, { k: 'gate', n: 'approve: read only', o: { state: 'closed' }, hi: true }, { k: 'tool', n: 'tools: the payment' }, { k: 'key', n: 'Idempotency key', dx: 40 });
       r.over += col(0, 'change nothing before it', 'violet', inA(lt, f(0, .25)));
       r.over += col(1, 'approve only reads state', 'plain', inA(lt, f(0, .6)));
       r.over += col(2, 'payment: another node', 'mint', inA(lt, f(0, .9)), 'check');
@@ -167,7 +166,7 @@
 
     moral: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'ledger', n: 'Checkpointer' }, { k: 'gate', n: 'interrupt()', o: { state: 'closed' }, hi: true }, { k: 'person', n: 'A person' });
+      var r = trio(lt, { k: 'ledger', n: 'Checkpointer', dx: -30 }, { k: 'gate', n: 'interrupt()', o: { state: 'closed' }, hi: true }, { k: 'person', n: 'A person' });
       r.over += col(0, 'each thread: checkpointed', 'mint', inA(lt, f(0, .25)), 'check');
       r.over += col(1, 'interrupt() waits for a person', 'mint', inA(lt, f(0, .5)), 'check');
       r.over += col(2, 'resume runs the node again', 'violet', inA(lt, f(0, .75)));

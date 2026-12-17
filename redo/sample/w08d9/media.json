@@ -7,131 +7,131 @@
    "slug": "w08d9-graph",
    "title": "Your agent as a LangGraph graph",
    "after": 1,
-   "duration": 136.381
+   "duration": 134.744
   },
   {
    "slug": "w08d9-pause",
    "title": "Threads, checkpoints and interrupt()",
    "after": 3,
-   "duration": 179.073
+   "duration": 173.006
   },
   {
    "slug": "w08d9-stream",
    "title": "Streaming, step limits, and what is hidden",
    "after": 5,
-   "duration": 180.997
+   "duration": 169.403
   }
  ],
  "cues": {
   "w08d9-graph": [
    [
     0.4,
-    7.602,
-    "Your agent asks for a yes before it pays. The customer goes to lunch. Then a deploy restarts the server."
+    5.989,
+    "Your agent asks for a yes before it pays. Then a deploy restarts the server."
    ],
    [
-    8.002,
-    13.768,
+    6.389,
+    12.627,
     "The chat lived in a Python list. So the list is gone, and the payment request is gone with it."
    ],
    [
-    14.268,
-    17.697,
+    13.127,
+    16.808,
     "So how does an agent wait for a person, across a restart?"
    ],
    [
-    18.697,
-    24.984,
+    17.808,
+    24.094,
     "Think of a case file that moves between desks. The file is the state, and each desk is a node."
    ],
    [
-    25.384,
-    29.891,
+    24.494,
+    29.001,
     "Routing slips say which desk is next. Those are the edges."
    ],
    [
-    30.291,
-    37.517,
+    29.401,
+    36.627,
     "After every desk, a clerk photocopies the file under the case number. That is the checkpointer, and the thread I D."
    ],
    [
-    37.917,
-    43.87,
+    37.027,
+    42.981,
     "And when a page needs a signature, the file waits in a tray. That tray is an interrupt."
    ],
    [
-    44.87,
-    50.547,
+    43.981,
+    49.658,
     "Here is your agent as a Lang Graph graph. Five nodes, and each one comes from your own code."
    ],
    [
-    50.947,
-    56.052,
+    50.058,
+    55.162,
     "Route labels the message. Agent calls the model. Tools runs the tool calls."
    ],
    [
-    56.452,
-    61.417,
+    55.562,
+    60.527,
     "Approve waits for a person. And check runs gate two before a reply leaves."
    ],
    [
-    62.417,
-    67.766,
+    61.527,
+    66.877,
     "Now the model asks to pay. The edge sends the call to approve, and interrupt stops the graph."
    ],
    [
-    68.166,
-    73.583,
+    67.277,
+    72.694,
     "The checkpointer saves the state. The server restarts. Later, the customer types yes."
    ],
    [
-    74.083,
-    79.873,
+    73.194,
+    78.984,
     "So where does the paused node carry on from? The line after interrupt? Make a guess."
    ],
    [
-    82.173,
-    87.379,
+    81.284,
+    86.489,
     "From its first line. Lang Graph saves only between nodes, so it runs approve again."
    ],
    [
-    88.379,
-    93.603,
+    87.489,
+    92.714,
     "So change nothing before the pause. The payment runs later, in the tools node."
    ],
    [
-    94.003,
-    99.303,
+    93.114,
+    98.413,
     "Two more guardrails. Stream drafts as drafts, because the check can still replace them."
    ],
    [
-    99.703,
-    103.669,
+    98.813,
+    102.78,
     "And set your own step limit. The default is ten thousand and seven steps."
    ],
    [
-    104.669,
-    110.808,
+    103.78,
+    109.68,
     "The framework also hides things. Wrapper classes build the request, so you no longer see it."
    ],
    [
-    111.208,
-    116.146,
-    "And the history grows with every turn. Turn on tracing to see what goes to the model."
+    110.08,
+    114.508,
+    "And the history grows with every turn. Read your own trace to see what is hidden."
    ],
    [
-    117.146,
-    125.331,
+    115.508,
+    123.694,
     "So how does an agent wait for a person, across a restart? A checkpointer saves each thread, and interrupt pauses the graph."
    ],
    [
-    125.731,
-    131.973,
+    124.094,
+    130.336,
     "On resume, the node starts again from the top. So the pause comes first, and the payment comes after it."
    ],
    [
-    132.373,
-    135.781,
+    130.736,
+    134.144,
     "Next: state, nodes and edges, up close."
    ]
   ],
@@ -173,82 +173,82 @@
    ],
    [
     54.855,
-    60.863,
+    60.929,
     "Start with the in-memory saver. That saver is fast, and it forgets everything when the process stops."
    ],
    [
-    61.263,
-    70.629,
-    "The persistence docs say to use a database checkpointer in production. Step up to S Q Lite, then to Postgres, and call setup once to create its tables."
+    61.329,
+    68.269,
+    "The persistence docs say to use a database checkpointer in production. Step up to S Q Lite, then to Postgres."
    ],
    [
-    71.629,
-    77.591,
-    "The docs add two warnings. Keep thread I D under two hundred fifty-five characters on Postgres."
+    69.269,
+    73.431,
+    "The docs add one warning. Checkpoints pile up in long chats."
    ],
    [
-    77.991,
-    84.161,
-    "And checkpoints pile up in long chats, so remove old threads with delete thread, or with a cleanup job."
+    73.931,
+    78.094,
+    "So remove old threads with delete thread, or with a cleanup job."
    ],
    [
-    85.161,
-    94.975,
+    79.094,
+    88.908,
     "The payment tool still waits for a person. In LangGraph, the wait is interrupt. The after agent node sees a call to schedule payment, and routes to the approve node."
    ],
    [
-    95.375,
-    102.069,
+    89.308,
+    96.002,
     "Approve calls interrupt with the tool name and its arguments. The graph stops, and the checkpointer saves the state."
    ],
    [
-    103.069,
-    111.575,
+    97.002,
+    105.508,
     "The runner shows the request and asks y or n. Then it resumes on the same thread, with a command whose resume value is yes."
    ],
    [
-    112.075,
-    119.265,
+    106.008,
+    113.197,
     "Now interrupt returns yes, and the node sets approved. The tools node runs the payment only if approved is true."
    ],
    [
-    120.265,
-    126.009,
+    114.197,
+    119.942,
     "One rule matters here. On resume, the interrupted node runs again from its first line."
    ],
    [
-    126.409,
-    136.02,
+    120.342,
+    129.953,
     "LangGraph saves state only between nodes, so it cannot restart halfway through a Python function. It runs the node again, and this time interrupt returns the answer."
    ],
    [
-    137.02,
-    145.152,
+    130.953,
+    139.085,
     "So change nothing before the pause. The approve node only reads the state before interrupt, and the payment runs in a different node, after the pause."
    ],
    [
-    145.552,
-    149.413,
+    139.485,
+    143.345,
     "The idempotency key from the three-tool agent still guards against a repeat."
    ],
    [
-    150.413,
-    159.848,
+    144.345,
+    153.781,
     "With a database checkpointer, the pause survives a restart. Stop the runner while it waits, and start it again with the same thread. It asks again."
    ],
    [
-    160.248,
-    163.885,
+    154.181,
+    157.818,
     "A pause can wait as long as you need, because nothing stays in memory."
    ],
    [
-    164.885,
-    173.459,
+    158.818,
+    167.392,
     "So a checkpointer keeps each thread, and interrupt pauses the graph for a person. On resume the node runs again, so change nothing before the pause."
    ],
    [
-    173.859,
-    178.473,
+    167.792,
+    172.406,
     "Next: streaming, the step limit, and the parts that the graph now hides."
    ]
   ],
@@ -295,67 +295,67 @@
    ],
    [
     67.288,
-    76.886,
-    "The step limit is recursion limit, in the config. One step is one node run, so fourteen steps allow about six model calls with their tool steps."
+    76.892,
+    "The step limit is recursion limit, in the config. One step is one node run, and a two-part question took nine node runs under a limit of fourteen."
    ],
    [
-    77.286,
-    86.389,
+    77.292,
+    86.628,
     "The default is ten thousand and seven steps since version one point one point four. That number is far too many for a paid model, so set your own limit on every run."
    ],
    [
-    87.389,
-    95.587,
+    87.628,
+    95.825,
     "When the limit runs out, LangGraph raises graph recursion error. To stop politely instead, the state has a remaining steps field."
    ],
    [
-    95.987,
-    99.682,
+    96.225,
+    99.921,
     "When it falls to three, the agent node returns the sorry message."
    ],
    [
-    100.682,
-    109.758,
+    100.921,
+    109.997,
     "Now put the two versions side by side. You gained threads that survive a restart, a pause that can wait as long as it needs, and streaming of steps and tokens."
    ],
    [
-    110.758,
-    119.331,
+    110.997,
+    119.569,
     "Some things are now hidden. The wrapper classes of LangChain turn your messages into the format of each provider, so you no longer see what you send."
    ],
    [
-    119.731,
-    128.241,
+    119.969,
+    128.48,
     "The limit counts node runs, not model calls, so the search budget is gone unless you add it back. And the whole thread goes to the model each turn."
    ],
    [
-    129.241,
-    140.119,
-    "That growth bites early on a local model. On a thirty-two gigabyte Mac, the default context of Ollama is about four thousand tokens, and a longer thread is cut without an error."
+    129.48,
+    136.763,
+    "That growth meets the context window of the local model. Run ollama p s, and read the context column."
    ],
    [
-    140.619,
-    144.81,
-    "So raise the context length in the settings of the Ollama app first."
+    137.163,
+    144.346,
+    "On our test Mac, the context was thirty-two thousand, seven hundred sixty-eight tokens for Qwen three point five, nine B."
    ],
    [
-    145.81,
-    154.75,
-    "To see what is hidden, turn on tracing. Then every node and model call goes to LangSmith, the hosted tracing service of LangChain."
+    145.346,
+    150.771,
+    "To see what is hidden, read your own trace. The trace file has one line for each node update."
    ],
    [
-    155.15,
-    165.56,
-    "That sends your prompts to a hosted service, so use fake data, or mask fields with an anonymizer. Offline, your own trace file and the state history cover the basics."
+    151.171,
+    153.966,
+    "And get state history lists each checkpoint of a thread."
    ],
    [
-    166.56,
-    174.48,
+    154.966,
+    162.886,
     "So stream progress, not drafts, and set your own step limit on every run. Know what the framework hides, and trace it."
    ],
    [
-    174.88,
-    180.397,
+    163.286,
+    168.803,
     "Next, in the What MCP is lesson, a standard way to plug ready-made tools into your agent."
    ]
   ]
@@ -365,186 +365,182 @@
    "algieba": [
     [
      0.4,
-     2.719
+     2.673
     ],
     [
-     3.469,
-     1.405
+     3.523,
+     2.317
     ],
     [
-     5.324,
-     2.127
+     6.389,
+     2.174
     ],
     [
-     8.002,
-     1.899
+     9.013,
+     3.464
     ],
     [
-     10.351,
-     3.266
+     13.127,
+     3.531
     ],
     [
-     14.268,
-     3.28
-    ],
-    [
-     18.697,
+     17.808,
      2.446
     ],
     [
-     21.493,
+     20.604,
      3.341
     ],
     [
-     25.384,
+     24.494,
      2.986
     ],
     [
-     28.72,
+     27.83,
      1.021
     ],
     [
-     30.291,
+     29.401,
      3.948
     ],
     [
-     34.589,
+     33.699,
      2.778
     ],
     [
-     37.917,
+     37.027,
      4.101
     ],
     [
-     42.368,
+     41.478,
      1.353
     ],
     [
-     44.87,
+     43.981,
      2.134
     ],
     [
-     47.354,
+     46.465,
      3.043
     ],
     [
-     50.947,
+     50.058,
      1.301
     ],
     [
-     52.698,
+     51.808,
      1.165
     ],
     [
-     54.312,
+     53.423,
      1.59
     ],
     [
-     56.452,
+     55.562,
      1.542
     ],
     [
-     58.344,
+     57.454,
      2.923
     ],
     [
-     62.417,
+     61.527,
      1.696
     ],
     [
-     64.463,
+     63.573,
      3.154
     ],
     [
-     68.166,
+     67.277,
      1.558
     ],
     [
-     70.074,
+     69.184,
      1.221
     ],
     [
-     71.745,
+     70.856,
      1.688
     ],
     [
-     74.083,
+     73.194,
      2.346
     ],
     [
-     77.029,
+     76.139,
      1.291
     ],
     [
-     78.92,
+     78.03,
      0.804
     ],
     [
-     82.173,
+     81.284,
      0.941
     ],
     [
-     83.565,
+     82.675,
      3.664
     ],
     [
-     88.379,
+     87.489,
      2.37
     ],
     [
-     91.098,
+     90.209,
      2.355
     ],
     [
-     94.003,
+     93.114,
      1.171
     ],
     [
-     95.624,
+     94.735,
      3.529
     ],
     [
-     99.703,
+     98.813,
      1.416
     ],
     [
-     101.468,
+     100.579,
      2.051
     ],
     [
-     104.669,
-     2.11
+     103.78,
+     2.261
     ],
     [
-     107.13,
-     3.528
+     106.391,
+     3.139
     ],
     [
-     111.208,
-     2.159
+     110.08,
+     1.86
     ],
     [
-     113.716,
-     2.279
+     112.29,
+     2.068
     ],
     [
-     117.146,
+     115.508,
      3.269
     ],
     [
-     121.014,
+     119.377,
      4.167
     ],
     [
-     125.731,
+     124.094,
      2.518
     ],
     [
-     128.699,
+     127.062,
      3.124
     ],
     [
-     132.373,
+     130.736,
      3.258
     ]
    ]
@@ -609,122 +605,122 @@
     ],
     [
      54.855,
-     1.782
+     1.611
     ],
     [
-     56.987,
-     3.726
+     56.816,
+     3.963
     ],
     [
-     61.263,
-     3.359
+     61.329,
+     3.966
     ],
     [
-     64.972,
-     5.506
+     65.645,
+     2.474
     ],
     [
-     71.629,
-     1.656
+     69.269,
+     1.658
     ],
     [
-     73.635,
-     3.807
+     71.277,
+     2.004
     ],
     [
-     77.991,
-     6.02
+     73.931,
+     4.013
     ],
     [
-     85.161,
+     79.094,
      2.142
     ],
     [
-     87.653,
+     81.586,
      2.063
     ],
     [
-     90.066,
+     83.999,
      4.759
     ],
     [
-     95.375,
+     89.308,
      3.599
     ],
     [
-     99.325,
+     93.257,
      2.595
     ],
     [
-     103.069,
+     97.002,
      3.161
     ],
     [
-     106.68,
+     100.613,
      4.745
     ],
     [
-     112.075,
+     106.008,
      3.471
     ],
     [
-     115.896,
+     109.829,
      3.218
     ],
     [
-     120.265,
+     114.197,
      1.785
     ],
     [
-     122.5,
+     116.433,
      3.359
     ],
     [
-     126.409,
+     120.342,
      5.387
     ],
     [
-     132.146,
+     126.079,
      3.724
     ],
     [
-     137.02,
+     130.953,
      1.799
     ],
     [
-     139.169,
+     133.102,
      5.833
     ],
     [
-     145.552,
+     139.485,
      3.71
     ],
     [
-     150.413,
+     144.345,
      3.764
     ],
     [
-     154.527,
+     148.46,
      3.438
     ],
     [
-     158.315,
+     152.248,
      1.383
     ],
     [
-     160.248,
+     154.181,
      3.487
     ],
     [
-     164.885,
+     158.818,
      4.501
     ],
     [
-     169.736,
+     163.669,
      3.573
     ],
     [
-     173.859,
+     167.792,
      4.464
     ]
    ]
@@ -805,141 +801,137 @@
     ],
     [
      67.288,
-     3.371
+     3.37
     ],
     [
-     71.009,
-     5.727
+     71.007,
+     5.735
     ],
     [
-     77.286,
-     4.3
+     77.292,
+     4.149
     ],
     [
-     81.935,
-     4.304
+     81.791,
+     4.686
     ],
     [
-     87.389,
+     87.628,
      3.944
     ],
     [
-     91.683,
+     91.922,
      3.754
     ],
     [
-     95.987,
+     96.225,
      3.546
     ],
     [
-     100.682,
+     100.921,
      2.447
     ],
     [
-     103.479,
+     103.718,
      6.129
     ],
     [
-     110.758,
+     110.997,
      1.452
     ],
     [
-     112.56,
+     112.799,
      6.62
     ],
     [
-     119.731,
+     119.969,
      5.673
     ],
     [
-     125.753,
+     125.992,
      2.338
     ],
     [
-     129.241,
-     2.365
+     129.48,
+     3.116
     ],
     [
-     131.956,
-     8.012
+     132.946,
+     3.666
     ],
     [
-     140.619,
-     4.041
+     137.163,
+     7.034
     ],
     [
-     145.81,
-     2.758
+     145.346,
+     2.478
     ],
     [
-     149.017,
-     5.583
+     148.174,
+     2.446
     ],
     [
-     155.15,
-     5.9
+     151.171,
+     2.646
     ],
     [
-     161.4,
-     4.01
-    ],
-    [
-     166.56,
+     154.966,
      5.102
     ],
     [
-     172.012,
+     160.418,
      2.318
     ],
     [
-     174.88,
+     163.286,
      5.367
     ]
    ]
   }
  },
  "vlen": {
-  "w08d9-graph": "2:16",
-  "w08d9-pause": "2:59",
-  "w08d9-stream": "3:00"
+  "w08d9-graph": "2:14",
+  "w08d9-pause": "2:53",
+  "w08d9-stream": "2:49"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w08d9.mp3",
-    "duration": 473.96,
+    "duration": 467.56,
     "chapters": [
      {
-      "title": "A payment that waits over lunch",
+      "title": "A payment that waits for a yes",
       "t": 0.0
      },
      {
       "title": "The case file",
-      "t": 78.68
+      "t": 76.71
      },
      {
       "title": "State, nodes and edges",
-      "t": 127.74
+      "t": 125.76
      },
      {
       "title": "A thread that survives a restart",
-      "t": 191.11
+      "t": 189.14
      },
      {
       "title": "A pause for a person",
-      "t": 238.26
+      "t": 236.29
      },
      {
       "title": "Streams and a step limit",
-      "t": 315.23
+      "t": 309.29
      },
      {
       "title": "What you gain, and what hides",
-      "t": 369.19
+      "t": 364.13
      },
      {
       "title": "Your turn",
-      "t": 409.82
+      "t": 403.41
      }
     ]
    }
