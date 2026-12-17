@@ -41,54 +41,54 @@ In a test, the pattern also masks a trace I D. Thirty-two hex characters can hol
 The span then loses the link to its trace. So clean masks the text and never touches the I Ds.
 
 11
-00:01:21.810 --> 00:01:30.494
+00:01:21.810 --> 00:01:30.728
 For a web view, Langfuse Cloud has a free plan of fifty thousand units a month. A trace, a span and a score each count as one unit.
 
 12
-00:01:30.894 --> 00:01:37.954
-An account turn makes one trace and six spans. So how many turns fit in a month? Make a guess.
+00:01:31.128 --> 00:01:38.004
+A pay request makes one trace and seven spans. So how many turns fit in a month? Make a guess.
 
 13
-00:01:40.254 --> 00:01:46.093
-About seven thousand. And eval runs count too, so trace those runs only when you need them.
+00:01:40.304 --> 00:01:46.714
+About six thousand two hundred fifty. And eval runs count too, so trace those runs only when you need them.
 
 14
-00:01:47.093 --> 00:01:54.926
-Back to the late fee refusal. The viewer with the problems flag shows its tree. The router says policy, which is right.
+00:01:47.714 --> 00:01:55.334
+Back to Ana's refusal. The viewer with the problems flag shows its tree. The router says policy, which is right.
 
 15
-00:01:55.326 --> 00:02:02.403
-Retrieval keeps four chunks, and late fees number one holds the fee. So retrieval does its job.
+00:01:55.734 --> 00:02:03.598
+Retrieval keeps four chunks, and the first one says that you can schedule a payment up to sixty days ahead. So retrieval does its job.
 
 16
-00:02:02.803 --> 00:02:12.177
-The answer span carries a note. The reply cites late fees number nine, a chunk that the model never gets, so gate two refuses.
+00:02:03.998 --> 00:02:11.060
+The answer span carries the note: model refused. The model had the rule, and it still refused.
 
 17
-00:02:12.577 --> 00:02:21.433
+00:02:11.460 --> 00:02:20.967
 The fault sits in the answer step, and only there. Before you change anything, write the symptom, the trace I D and the cause in failures dot M D.
 
 18
-00:02:22.433 --> 00:02:30.419
+00:02:21.967 --> 00:02:30.739
 Three patterns cover most trees. A refusal with nothing kept means that no chunk scores high enough, so check the threshold.
 
 19
-00:02:30.819 --> 00:02:38.783
-A refusal with good chunks and a note about unknown I Ds means that the answer step failed. So leave retrieval alone.
+00:02:31.139 --> 00:02:37.343
+A refusal with good chunks kept means that the answer step failed. So leave retrieval alone.
 
 20
-00:02:39.183 --> 00:02:45.645
+00:02:37.743 --> 00:02:44.206
 And for a slow turn, compare the children. Account turns make several model calls in a row, so look there first.
 
 21
-00:02:46.645 --> 00:02:53.850
+00:02:45.206 --> 00:02:52.411
 So, does the trace keep the card number? Not by default. A span keeps the numbers, and the text only when you opt in.
 
 22
-00:02:54.250 --> 00:02:58.086
+00:02:52.811 --> 00:02:56.647
 Read the tree from the root, and stop at the first step that looks wrong.
 
 23
-00:02:58.486 --> 00:03:03.096
+00:02:57.047 --> 00:03:01.656
 In the Guardrails lesson, cheap checks stop a bad message before the main model sees it.
 

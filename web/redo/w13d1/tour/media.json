@@ -4,152 +4,127 @@
  ],
  "steps": [
   {
-   "dur": 25.89,
+   "dur": 34.536,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.143,
-     "text": "A customer asks the helper how much the late fee is."
+     "d": 8.323,
+     "text": "Ana asks the Acme BillPay helper: can I schedule a payment for next year? The docs say up to 60 days ahead."
     },
     {
-     "t": 4.393,
-     "d": 5.745,
-     "text": "The router picks the policy path. Retrieval searches the docs, and the answer call writes the reply."
+     "t": 9.573,
+     "d": 6.107,
+     "text": "The helper gives its refusal sentence: it does not know, based on the docs. Ana leaves with no answer."
     },
     {
-     "t": 10.888,
-     "d": 5.638,
-     "text": "The reply cites a chunk that retrieval never returned. So the helper refuses to answer."
+     "t": 16.43,
+     "d": 9.062,
+     "text": "You open the trace file. Its one line says: policy, about 1 s, model refused. The line cannot say which step refused."
     },
     {
-     "t": 17.276,
-     "d": 7.314,
-     "text": "The trace file gets one line: policy, about 1.5 s, refused. The line cannot say which step failed."
+     "t": 26.242,
+     "d": 6.994,
+     "text": "So you give each step its own span: the router, retrieval and the answer call. One root span holds them for the turn."
     }
    ]
   },
   {
-   "dur": 35.758,
+   "dur": 35.857,
    "beats": [
     {
      "t": 0.5,
-     "d": 8.006,
-     "text": "Now each turn becomes a tree of spans. The root span, invoke_agent bill-pay-helper, covers the whole turn."
+     "d": 7.981,
+     "text": "Ana asks again. The root span opens first and puts itself in a ContextVar: the span that you are inside."
     },
     {
-     "t": 9.256,
-     "d": 8.356,
-     "text": "Its children are the steps. The router takes 0.3 s, retrieval 0.1 s and the answer call 1.7 s."
+     "t": 9.231,
+     "d": 8.05,
+     "text": "Retrieval opens a child span. The child reads the ContextVar and finds its parent, with no id passed by hand."
     },
     {
-     "t": 18.362,
-     "d": 8.415,
-     "text": "On the account path, Claude asks for a tool and your code runs it. Each step gets a chat span and an execute_tool span."
+     "t": 18.031,
+     "d": 6.225,
+     "text": "Each child closes and writes one line with its time and status. The root closes last."
     },
     {
-     "t": 27.527,
-     "d": 6.931,
-     "text": "Every span of the turn shares one trace id. One look shows which child took the time, or which child failed."
+     "t": 25.006,
+     "d": 9.551,
+     "text": "In the demo, the tool child took 120.3 ms, and the answer child closed with an error. You see each step, but not Ana's words."
     }
    ]
   },
   {
-   "dur": 31.288,
+   "dur": 32.036,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.418,
-     "text": "A span is a Python with block. When it opens, it gets an id and remembers its parent."
+     "d": 6.238,
+     "text": "You want to read Ana's words. The first idea: record the full prompt and reply of every turn."
     },
     {
-     "t": 6.668,
-     "d": 6.847,
-     "text": "A ContextVar holds the span that you are inside. A new span reads it as its parent, then puts itself there."
+     "t": 7.488,
+     "d": 6.996,
+     "text": "Then the file holds the words of every user. OpenTelemetry leaves prompt text out by default for this reason."
     },
     {
-     "t": 14.265,
-     "d": 8.102,
-     "text": "Your code adds facts as it learns them. When the span closes, it records its time and status, and writes one JSON line."
+     "t": 15.234,
+     "d": 7.836,
+     "text": "So the spans keep the model, the tokens and the stop reason. Text goes in only with HELPER_TRACE_CONTENT=1, on fake data."
     },
     {
-     "t": 23.117,
-     "d": 6.871,
-     "text": "If the code inside raises an error, the span gets status error and the exception type. The exception then continues."
+     "t": 23.819,
+     "d": 6.917,
+     "text": "Even then, clean() masks a card number and never touches the ids. Now you need a place to read the numbers."
     }
    ]
   },
   {
-   "dur": 29.225,
+   "dur": 32.735,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.45,
-     "text": "Every model span records the model, the input and output tokens, and why the call stopped."
+     "d": 7.115,
+     "text": "You run trace_view with --problems. Only Ana's turn comes back, with note=model refused."
     },
     {
-     "t": 6.7,
-     "d": 4.914,
-     "text": "The text of the prompt and the reply goes in only when HELPER_TRACE_CONTENT is 1."
-    },
-    {
-     "t": 12.364,
+     "t": 8.365,
      "d": 6.943,
-     "text": "Even then, clean() masks anything shaped like a card number, and cuts long text to 300 characters."
+     "text": "Your team wants a web view. Phoenix runs on your Mac after make up, and this lesson does not run it."
     },
     {
-     "t": 20.057,
-     "d": 7.868,
-     "text": "A trace id of 32 hex characters can hold 13 digits in a row. So clean() never touches the ids."
+     "t": 16.058,
+     "d": 6.59,
+     "text": "Langfuse Cloud Hobby gives 50k units a month. The trace and each of its spans count as units."
+    },
+    {
+     "t": 23.398,
+     "d": 8.037,
+     "text": "Ana's policy turn makes 5 units, and a pay request makes 8. So the free plan covers about 6,250 pay requests a month."
     }
    ]
   },
   {
-   "dur": 33.214,
+   "dur": 31.451,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.918,
-     "text": "The JSON lines file is the source of truth. The trace viewer prints each trace as a tree."
+     "d": 4.88,
+     "text": "Back at Ana's tree, you read from the top. The router said policy, which is right."
     },
     {
-     "t": 8.168,
-     "d": 7.755,
-     "text": "Set HELPER_OTLP, and the same spans, with the same trace id, go to Phoenix on port 6006."
+     "t": 6.13,
+     "d": 7.223,
+     "text": "Retrieval kept scheduled-payments.md#0 first. That chunk says that you can schedule a payment up to 60 days ahead."
     },
     {
-     "t": 16.672,
-     "d": 5.873,
-     "text": "Langfuse Cloud Hobby is free: 50k units a month, 30 days of data and 2 users."
+     "t": 14.103,
+     "d": 8.437,
+     "text": "The answer call had the rule and still refused, in 26 of 26 runs. A 90-day question got a correct no in 20 of 20."
     },
     {
-     "t": 23.295,
-     "d": 8.619,
-     "text": "An account turn makes about 7 units. So 50k units cover roughly 7,000 traced turns a month, eval runs included."
-    }
-   ]
-  },
-  {
-   "dur": 31.226,
-   "beats": [
-    {
-     "t": 0.5,
-     "d": 6.615,
-     "text": "Back to the late-fee refusal. Read from the root down. The router said policy, which is right."
-    },
-    {
-     "t": 7.865,
-     "d": 7.267,
-     "text": "Retrieval kept four chunks, and late-fees.md#1 holds the fee. So retrieval did its job."
-    },
-    {
-     "t": 15.882,
-     "d": 6.751,
-     "text": "The answer span cited late-fees.md#9, an id that the model never got. Gate 2 caught it and refused."
-    },
-    {
-     "t": 23.383,
-     "d": 6.543,
-     "text": "So the fault is in the answer step. Write the trace id and the cause into FAILURES.md before you change anything."
+     "t": 23.29,
+     "d": 6.861,
+     "text": "So the fix goes to the answer step, not the search. In your code, return the trace id with each reply."
     }
    ]
   }

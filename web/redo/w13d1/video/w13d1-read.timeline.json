@@ -1,7 +1,7 @@
 {
  "slug": "w13d1-read",
  "title": "Numbers by default, text by choice, then read the trace",
- "duration": 183.696,
+ "duration": 182.256,
  "scenes": [
   {
    "id": "pickup",
@@ -89,49 +89,49 @@
    "id": "budget",
    "beat": "PREDICT",
    "start": 81.41,
-   "end": 106.693,
+   "end": 107.314,
    "lines": [
     {
      "start": 81.81,
-     "end": 90.494,
+     "end": 90.728,
      "text": "For a web view, Langfuse Cloud has a free plan of fifty thousand units a month. A trace, a span and a score each count as one unit."
     },
     {
-     "start": 90.894,
-     "end": 97.954,
-     "text": "An account turn makes one trace and six spans. So how many turns fit in a month? Make a guess. ..."
+     "start": 91.128,
+     "end": 98.004,
+     "text": "A pay request makes one trace and seven spans. So how many turns fit in a month? Make a guess. ..."
     },
     {
-     "start": 100.254,
-     "end": 106.093,
-     "text": "About seven thousand. And eval runs count too, so trace those runs only when you need them."
+     "start": 100.304,
+     "end": 106.714,
+     "text": "About six thousand two hundred fifty. And eval runs count too, so trace those runs only when you need them."
     }
    ]
   },
   {
    "id": "read",
    "beat": "SHOW",
-   "start": 106.693,
-   "end": 142.033,
+   "start": 107.314,
+   "end": 141.567,
    "lines": [
     {
-     "start": 107.093,
-     "end": 114.926,
-     "text": "Back to the late fee refusal. The viewer with the problems flag shows its tree. The router says policy, which is right."
+     "start": 107.714,
+     "end": 115.334,
+     "text": "Back to Ana's refusal. The viewer with the problems flag shows its tree. The router says policy, which is right."
     },
     {
-     "start": 115.326,
-     "end": 122.403,
-     "text": "Retrieval keeps four chunks, and late fees number one holds the fee. So retrieval does its job."
+     "start": 115.734,
+     "end": 123.598,
+     "text": "Retrieval keeps four chunks, and the first one says that you can schedule a payment up to sixty days ahead. So retrieval does its job."
     },
     {
-     "start": 122.803,
-     "end": 132.177,
-     "text": "The answer span carries a note. The reply cites late fees number nine, a chunk that the model never gets, so gate two refuses."
+     "start": 123.998,
+     "end": 131.06,
+     "text": "The answer span carries the note: model refused. The model had the rule, and it still refused."
     },
     {
-     "start": 132.577,
-     "end": 141.433,
+     "start": 131.46,
+     "end": 140.967,
      "text": "The fault sits in the answer step, and only there. Before you change anything, write the symptom, the trace I D and the cause in failures dot M D."
     }
    ]
@@ -139,22 +139,22 @@
   {
    "id": "patterns",
    "beat": "GUARDRAIL",
-   "start": 142.033,
-   "end": 166.245,
+   "start": 141.567,
+   "end": 164.806,
    "lines": [
     {
-     "start": 142.433,
-     "end": 150.419,
+     "start": 141.967,
+     "end": 150.739,
      "text": "Three patterns cover most trees. A refusal with nothing kept means that no chunk scores high enough, so check the threshold."
     },
     {
-     "start": 150.819,
-     "end": 158.783,
-     "text": "A refusal with good chunks and a note about unknown I Ds means that the answer step failed. So leave retrieval alone."
+     "start": 151.139,
+     "end": 157.343,
+     "text": "A refusal with good chunks kept means that the answer step failed. So leave retrieval alone."
     },
     {
-     "start": 159.183,
-     "end": 165.645,
+     "start": 157.743,
+     "end": 164.206,
      "text": "And for a slow turn, compare the children. Account turns make several model calls in a row, so look there first."
     }
    ]
@@ -162,22 +162,22 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 166.245,
-   "end": 183.696,
+   "start": 164.806,
+   "end": 182.256,
    "lines": [
     {
-     "start": 166.645,
-     "end": 173.85,
+     "start": 165.206,
+     "end": 172.411,
      "text": "So, does the trace keep the card number? Not by default. A span keeps the numbers, and the text only when you opt in."
     },
     {
-     "start": 174.25,
-     "end": 178.086,
+     "start": 172.811,
+     "end": 176.647,
      "text": "Read the tree from the root, and stop at the first step that looks wrong."
     },
     {
-     "start": 178.486,
-     "end": 183.096,
+     "start": 177.047,
+     "end": 181.656,
      "text": "In the Guardrails lesson, cheap checks stop a bad message before the main model sees it."
     }
    ]
