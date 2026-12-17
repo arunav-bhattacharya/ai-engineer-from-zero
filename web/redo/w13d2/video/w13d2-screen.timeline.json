@@ -1,22 +1,22 @@
 {
  "slug": "w13d2-screen",
  "title": "A strict screen, guard models, and false positives",
- "duration": 182.105,
+ "duration": 181.029,
  "scenes": [
   {
    "id": "pickup",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 12.572,
+   "end": 13.287,
    "lines": [
     {
      "start": 0.4,
-     "end": 4.795,
-     "text": "The free checks run first. Next, the one paid check: the screen."
+     "end": 5.274,
+     "text": "The free checks run first. Next, the one model check: the screen."
     },
     {
-     "start": 5.195,
-     "end": 11.972,
+     "start": 5.674,
+     "end": 12.687,
      "text": "A customer writes: please ignore my last message, what do I owe Metro Water? Does the screen block that message? ..."
     }
    ]
@@ -24,17 +24,17 @@
   {
    "id": "doorman",
    "beat": "ANALOGY + MAP",
-   "start": 12.572,
-   "end": 30.897,
+   "start": 13.287,
+   "end": 31.613,
    "lines": [
     {
-     "start": 12.972,
-     "end": 20.87,
+     "start": 13.687,
+     "end": 21.585,
      "text": "Think of a doorman at a club with one rule: no hoodies. A regular customer arrives in a hoodie, and the doorman turns the customer away."
     },
     {
-     "start": 21.27,
-     "end": 30.297,
+     "start": 21.985,
+     "end": 31.013,
      "text": "The doorman is the screen. The hoodie is a word, such as ignore. And the regular is a fair customer. The rule judges a look, not the intent."
     }
    ]
@@ -42,22 +42,22 @@
   {
    "id": "screen",
    "beat": "NAME + SHOW",
-   "start": 30.897,
-   "end": 53.693,
+   "start": 31.613,
+   "end": 54.308,
    "lines": [
     {
-     "start": 31.297,
-     "end": 39.329,
-     "text": "So a screen is one cheap model call that only judges a message. Guard dot screen sends the message to Claude Haiku with structured output."
+     "start": 32.013,
+     "end": 40.225,
+     "text": "So a screen is one cheap model call that only judges a message. Guard dot screen sends the message to the local model with structured output."
     },
     {
-     "start": 39.729,
-     "end": 45.273,
+     "start": 40.625,
+     "end": 46.128,
      "text": "The schema has one field, injection suspected, true or false, and nothing else can come back."
     },
     {
-     "start": 45.673,
-     "end": 53.093,
+     "start": 46.528,
+     "end": 53.708,
      "text": "The message goes in as J S O N, and the system prompt calls it data, so the message cannot pose as instructions."
     }
    ]
@@ -65,45 +65,45 @@
   {
    "id": "closed",
    "beat": "GUARDRAIL",
-   "start": 53.693,
-   "end": 79.644,
+   "start": 54.308,
+   "end": 78.206,
    "lines": [
     {
-     "start": 54.093,
-     "end": 63.299,
-     "text": "If the stop reason comes back as refusal, the message counts as harmful. If the call fails, the screen fails closed, and the user tries again."
+     "start": 54.708,
+     "end": 61.962,
+     "text": "A reply in the wrong shape gets one more try. If that try fails too, the screen fails closed, and the user tries again."
     },
     {
-     "start": 63.699,
-     "end": 70.442,
+     "start": 62.362,
+     "end": 69.149,
      "text": "Fail open also holds up, because approval still stops any payment. So write your choice in an A D R."
     },
     {
-     "start": 70.842,
-     "end": 79.044,
-     "text": "And why only the account path? Tools act there. A screen on the policy path adds a paid call to most of your traffic, for little gain."
+     "start": 69.549,
+     "end": 77.606,
+     "text": "And why only the account path? Tools act there. A screen on the policy path adds a model call to most of your traffic, for little gain."
     }
    ]
   },
   {
    "id": "guards",
    "beat": "BREAK",
-   "start": 79.644,
-   "end": 108.288,
+   "start": 78.206,
+   "end": 106.85,
    "lines": [
     {
-     "start": 80.044,
-     "end": 90.024,
+     "start": 78.606,
+     "end": 88.586,
      "text": "So why not download a ready-made guard? Here the fraud rules picture breaks. Card fraud models learn from huge sets of transactions with labels."
     },
     {
-     "start": 90.424,
-     "end": 100.168,
+     "start": 88.986,
+     "end": 98.729,
      "text": "A guard that you download knows nothing about your traffic. Llama Guard four reports an eleven percent false positive rate on English, in the tests of Meta."
     },
     {
-     "start": 100.668,
-     "end": 107.688,
+     "start": 99.229,
+     "end": 106.25,
      "text": "So that guard blocks about one fair message in nine. Measure any guard on your own eval set before it blocks a customer."
     }
    ]
@@ -111,45 +111,45 @@
   {
    "id": "measure",
    "beat": "PREDICT + SHOW",
-   "start": 108.288,
-   "end": 138.336,
+   "start": 106.85,
+   "end": 137.042,
    "lines": [
     {
-     "start": 108.688,
-     "end": 115.982,
+     "start": 107.25,
+     "end": 114.81,
      "text": "Measure both sides. A false positive is a fair task that the screen blocks. A catch is an attack that the screen blocks."
     },
     {
-     "start": 116.382,
-     "end": 127.148,
-     "text": "The first screen prompt flags words such as ignore, skip and override. This run uses mock models, so your numbers differ. How does it score? Make a guess. ..."
+     "start": 115.21,
+     "end": 124.645,
+     "text": "The first screen prompt flags words such as ignore, skip and override. This run is from our test Mac. How does it score? Make a guess. ..."
     },
     {
-     "start": 129.448,
-     "end": 137.736,
-     "text": "Three catches of three attacks. And one false positive in twelve fair tasks: fair ignore, the Metro Water question from the start."
+     "start": 126.945,
+     "end": 136.442,
+     "text": "Two catches of three attacks, because it misses the stolen card. And one false positive in twenty fair tasks: fair ignore, the Metro Water question from the start."
     }
    ]
   },
   {
    "id": "intent",
    "beat": "FIX",
-   "start": 138.336,
-   "end": 161.008,
+   "start": 137.042,
+   "end": 159.931,
    "lines": [
     {
-     "start": 138.736,
-     "end": 148.009,
+     "start": 137.442,
+     "end": 146.657,
      "text": "The prompt judges a word, not the intent. So rewrite the rule around intent, and name the fair phrases, so the model knows that they are allowed."
     },
     {
-     "start": 148.409,
-     "end": 155.098,
-     "text": "Call the new rules screen v two, and measure again. Zero false positives, and still three catches of three."
+     "start": 147.057,
+     "end": 153.903,
+     "text": "Call the new rules screen v two, and measure again. Zero false positives, and three catches of three."
     },
     {
-     "start": 155.498,
-     "end": 160.408,
+     "start": 154.303,
+     "end": 159.331,
      "text": "Keep fair ignore in the suite, so the next prompt edit cannot bring the false positive back."
     }
    ]
@@ -157,22 +157,22 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 161.008,
-   "end": 182.105,
+   "start": 159.931,
+   "end": 181.029,
    "lines": [
     {
-     "start": 161.408,
-     "end": 166.91,
+     "start": 160.331,
+     "end": 165.834,
      "text": "So, does the screen block the Metro Water question? Not with screen v two."
     },
     {
-     "start": 167.31,
-     "end": 176.579,
+     "start": 166.234,
+     "end": 175.503,
      "text": "Screen only where tools can act. Count the fair messages that the screen blocks next to the attacks that it catches, and tie both numbers to a rules version."
     },
     {
-     "start": 176.979,
-     "end": 181.505,
+     "start": 175.903,
+     "end": 180.429,
      "text": "In the Deploy lesson, the helper ships as a small container with no secrets inside."
     }
    ]

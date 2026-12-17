@@ -1,45 +1,45 @@
 {
  "slug": "w14d5-loop",
  "title": "The tool loop, and an agent that loops",
- "duration": 181.497,
+ "duration": 185.724,
  "scenes": [
   {
    "id": "ask",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 16.32,
+   "end": 15.778,
    "lines": [
     {
      "start": 0.4,
-     "end": 7.255,
+     "end": 6.824,
      "text": "The interviewer hands you a bill-pay agent with one bug. A user asks: did my payment forty-two go through?"
     },
     {
-     "start": 7.955,
-     "end": 15.72,
-     "text": "The trace shows the same tool call eight times, and then the step cap ends the run. Why does the model ask again and again?"
+     "start": 7.524,
+     "end": 15.178,
+     "text": "The agent answers: no, it did not go through. But payment forty-two does not exist. Why does the model say something false?"
     }
    ]
   },
   {
    "id": "shape",
    "beat": "FAMILIAR",
-   "start": 16.32,
-   "end": 38.409,
+   "start": 15.778,
+   "end": 37.867,
    "lines": [
     {
-     "start": 16.72,
-     "end": 20.958,
+     "start": 16.178,
+     "end": 20.416,
      "text": "First, the shape of the tool loop, because you write it from memory in the round."
     },
     {
-     "start": 21.358,
-     "end": 28.889,
+     "start": 20.816,
+     "end": 28.346,
      "text": "You send the messages with a list of tools. When the stop reason says tool use, you run each tool that the model asks for."
     },
     {
-     "start": 29.389,
-     "end": 37.809,
+     "start": 28.846,
+     "end": 37.267,
      "text": "Then you send back one tool result for each call, with the I D of its call. You repeat until another stop reason comes back, such as end turn."
     }
    ]
@@ -47,104 +47,104 @@
   {
    "id": "silent",
    "beat": "SHOW",
-   "start": 38.409,
-   "end": 54.138,
+   "start": 37.867,
+   "end": 56.272,
    "lines": [
     {
-     "start": 38.809,
-     "end": 47.471,
+     "start": 38.267,
+     "end": 48.154,
      "text": "Now read the tool before you touch the prompt. Payment forty-two does not exist, so the status tool returns the text None, with no error flag."
     },
     {
-     "start": 47.871,
-     "end": 53.538,
-     "text": "To the model, that looks like a success that says nothing. So it asks again, with the same input."
+     "start": 48.554,
+     "end": 55.672,
+     "text": "To the model, that looks like a success that says nothing. So it guesses, and the small model often guesses that the payment failed."
     }
    ]
   },
   {
    "id": "obvious",
    "beat": "BREAK",
-   "start": 54.138,
-   "end": 70.053,
+   "start": 56.272,
+   "end": 71.769,
    "lines": [
     {
-     "start": 54.538,
-     "end": 62.301,
+     "start": 56.672,
+     "end": 64.065,
      "text": "So try the obvious fix. Raise the step cap from eight to twenty, and add one line to the prompt: never repeat a call."
     },
     {
-     "start": 62.701,
-     "end": 69.454,
-     "text": "The run now costs more, and the loop comes back with the next odd tool result. The cause still sits in the tool."
+     "start": 64.465,
+     "end": 71.169,
+     "text": "On our test Mac, no run reached the cap, so the higher cap changes nothing. The cause still sits in the tool."
     }
    ]
   },
   {
    "id": "barrier",
    "beat": "ANALOGY + MAP",
-   "start": 70.053,
-   "end": 93.324,
+   "start": 71.769,
+   "end": 94.1,
    "lines": [
     {
-     "start": 70.454,
-     "end": 77.013,
+     "start": 72.169,
+     "end": 78.834,
      "text": "Back to the driving test with the navigator. A barrier blocks the road ahead, and the barrier has no sign."
     },
     {
-     "start": 77.413,
-     "end": 83.841,
-     "text": "The navigator says: turn left. You drive round the block, meet the same barrier, and the navigator says it again."
+     "start": 79.234,
+     "end": 85.043,
+     "text": "The navigator cannot see why, so it guesses: the town is closed today. You believe it, and you turn back."
     },
     {
-     "start": 84.341,
-     "end": 92.724,
-     "text": "Now map it. The barrier is the tool, and no sign is a result with no error flag. Each lap is one more model call."
+     "start": 85.543,
+     "end": 93.5,
+     "text": "Now map it. The barrier is the tool, and no sign is a result with no error flag. The guess is the false answer."
     }
    ]
   },
   {
    "id": "sign",
    "beat": "PREDICT",
-   "start": 93.324,
-   "end": 115.967,
+   "start": 94.1,
+   "end": 118.302,
    "lines": [
     {
-     "start": 93.724,
-     "end": 102.979,
+     "start": 94.5,
+     "end": 104.052,
      "text": "So fix the cause, and put up a sign. The tool sets the error flag and says: no payment forty-two for this user, so call the list tool."
     },
     {
-     "start": 103.379,
-     "end": 107.455,
-     "text": "Pause and guess. How many steps does the run take now?"
+     "start": 104.452,
+     "end": 108.332,
+     "text": "Pause and guess. What does the small model answer now?"
     },
     {
-     "start": 108.155,
-     "end": 115.367,
-     "text": "Two. The model reads the error, lists the payments, and answers: payment seven, to City Power, is settled."
+     "start": 110.632,
+     "end": 117.702,
+     "text": "In most runs, it reads the error, lists the payments, and answers: your only payment, payment seven, is settled."
     }
    ]
   },
   {
    "id": "guards",
    "beat": "NAME",
-   "start": 115.967,
-   "end": 136.191,
+   "start": 118.302,
+   "end": 138.525,
    "lines": [
     {
-     "start": 116.367,
-     "end": 120.648,
+     "start": 118.702,
+     "end": 122.982,
      "text": "The fix handles this bug. Guards in code handle the next one."
     },
     {
-     "start": 121.048,
-     "end": 128.265,
+     "start": 123.382,
+     "end": 130.6,
      "text": "A step cap ends any run after eight model calls. A repeat check stops the third identical call, before the tool runs."
     },
     {
-     "start": 128.665,
-     "end": 135.591,
+     "start": 131.0,
+     "end": 137.925,
      "text": "A token budget ends a run that costs too much, and code checks it before each call. Every stop hands the user to a person."
     }
    ]
@@ -152,45 +152,45 @@
   {
    "id": "why",
    "beat": "GUARDRAIL",
-   "start": 136.191,
-   "end": 160.679,
+   "start": 138.525,
+   "end": 164.561,
    "lines": [
     {
-     "start": 136.591,
-     "end": 145.224,
+     "start": 138.925,
+     "end": 147.537,
      "text": "The interviewer asks: why three repeats? Two identical calls can be a fair retry. Three identical calls are a loop."
     },
     {
-     "start": 145.624,
-     "end": 152.761,
-     "text": "A step cap alone is a weak answer. A strong answer adds the other guards and a way out, such as a handoff to a person."
+     "start": 147.937,
+     "end": 155.373,
+     "text": "An agent design post from tech interview dot org calls for both: a step budget and a check for identical calls."
     },
     {
-     "start": 153.161,
-     "end": 160.079,
-     "text": "You know this pattern from payments. A looping agent is a retry storm with a model as the client, and you fix it the same way."
+     "start": 155.773,
+     "end": 163.961,
+     "text": "You know this pattern from payments. A result with no error flag is a two hundred response with an empty body, and you fix it with clear error codes."
     }
    ]
   },
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 160.679,
-   "end": 181.497,
+   "start": 164.561,
+   "end": 185.724,
    "lines": [
     {
-     "start": 161.079,
-     "end": 169.138,
-     "text": "So, the moral of the story: a barrier with no sign sends the navigator round the block. Put up the sign, and count the laps."
+     "start": 164.961,
+     "end": 172.898,
+     "text": "So, the moral of the story: a barrier with no sign makes the navigator guess. Put up the sign, and the guess turns into a true answer."
     },
     {
-     "start": 169.538,
-     "end": 176.043,
+     "start": 173.298,
+     "end": 180.587,
      "text": "Fix the tool first, with a clear error and a next step. Then add the guards in code, as a second layer."
     },
     {
-     "start": 176.443,
-     "end": 180.897,
+     "start": 180.987,
+     "end": 185.124,
      "text": "Next, in Talking about your project: your two-minute story, problem first."
     }
    ]
