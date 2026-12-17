@@ -9,7 +9,7 @@ Status: plan written. Pilot (w02d3) in progress. The other lessons wait for the 
 A concept video explains the main idea of one lesson as one story, and then shows the real thing.
 
 - **Form:** the story video of the `learning-site` skill (`references/video.md`). It continues the lesson stage: the same place, people and objects. It plays alone. It explains the whole idea of the page, part by part.
-- **Length:** 4 to 9 minutes. About 600 to 1,300 spoken words, 10 to 18 steps. No padding.
+- **Length:** most need 4 to 9 minutes (about 600 to 1,300 spoken words, 10 to 18 steps). 9 minutes is not a limit: owner (2026-12-17): "If some concept needs some more time, let it go beyond 9 mins." No padding.
 - **Story:** one simple story. At most three people, with common names that the voice says well. The story is made up. Each fact and number comes from the lesson text.
 - **The real thing (owner's addition):** after the story makes a step clear, the video shows the real object: the real request, the real output of the lab run, the real config line or the real number on the test Mac. A real panel has 8 lines or fewer, in the code font, taken from the lesson or the lab output. Nothing on a real panel is typed again by hand. This addition wins over the skill's rule "code only as short names".
 - **Order of each idea:** the story picture first, then the name of the concept, then the real thing. "In the story, the desk is full. On your Mac, it looks like this."
