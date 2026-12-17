@@ -1,7 +1,8 @@
 /* House 3D frames for "Training an intent adapter on your Mac" (w11d5-train).
    draw(t) renders the frame at time t from window.TL alone. Every object sits on a grid node (x = 14i, y = 7j, i + j even),
    links come from Connect along the U and V axes, packets ride the pts that Connect returns.
-   The numbers in the story (600 steps, 100%, 52%, 79%) are the made-up numbers of the worked example. */
+   The losses (100 steps, lowest validation loss at step 25, train loss 0.000) come from the real run on the page;
+   the scores (100%, 52%, 79%) are the made-up numbers of the worked example. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
@@ -74,12 +75,12 @@
       var Lk = { mm: D.Connect(AL.mate, AL.model, { variant: 'solid' }), mg: D.Connect(AL.model, AL.gauge, { variant: on(1) ? 'solid' : 'dashed' }) };
       var ents = D.Person({ x: AL.mate.x, y: AL.mate.y, role: 'engineer', face: 'right' }) +
         D.Model({ x: AL.model.x, y: AL.model.y, mat: 'green', highlight: lt < L[1] }) +
-        fade(D.Gauge({ x: AL.gauge.x, y: AL.gauge.y, value: .06, highlight: on(1) && lt < L[2] }), inA(lt, L[1]));
+        fade(D.Gauge({ x: AL.gauge.x, y: AL.gauge.y, value: .02, highlight: on(1) && lt < L[2] }), inA(lt, L[1]));
       var over = name(AL.mate, 'teammate', 'user') + P({ x: AL.model.x, y: AL.model.y - 50, text: '2B model + LoRA adapter', icon: 'file', tone: 'plain' });
-      over += fade(name(AL.gauge, 'train loss: 0.01', null, 'mint'), inA(lt, L[1] + .3));
-      over += fade(P({ x: 126, y: 28, text: 'after 600 steps', tone: 'plain' }), inA(lt, L[1] + .6));
-      over += bub(-290, -24, 'Loss 0.01. Ship it!', 'person', inA(lt, L[2]));
-      over += fade(P({ x: 126, y: 62, text: 'made-up numbers', tone: 'sand' }), inA(lt, L[2] + 1.6));
+      over += fade(name(AL.gauge, 'train loss: 0.000', null, 'mint'), inA(lt, L[1] + .3));
+      over += fade(P({ x: 126, y: 28, text: 'after 100 steps', tone: 'plain' }), inA(lt, L[1] + .6));
+      over += bub(-290, -24, 'Loss 0.000. Ship it!', 'person', inA(lt, L[2]));
+      over += fade(P({ x: 126, y: 62, text: 'scores: made up', tone: 'sand' }), inA(lt, L[2] + 1.6));
       over += rail('What can a low train loss hide?', 'violet', inA(lt, L[3]));
       var pk = loop(Lk.mm.pts, lt, 0.4, 99, 1.3, 'mine') + (on(1) ? loop(Lk.mg.pts, lt, L[1] + .3, 99, 1.3, 'back') : '');
       return { links: links(Lk), ents: ents, packets: pk, over: over };
@@ -131,7 +132,7 @@
         over += fade(pp('practice pile'), 1 - inA(lt, L[3] + .3)) + fade(name(NL.spot, 'spot check'), 1 - inA(lt, L[3] + 2.2)) +
           fade(name(NL.vault, 'sealed pile'), 1 - inA(lt, L[3] + 4.4));
       }
-      over += fade(P({ x: 280, y: -150, text: 'drilled 12 times: memorized', tone: 'sand' }), span(lt, L[4] + .3, L[5]));
+      over += fade(P({ x: 280, y: -150, text: 'drilled too long: memorized', tone: 'sand' }), span(lt, L[4] + .3, L[5]));
       over += fade(P({ x: 280, y: -116, text: 'new letters: wrong trays', tone: 'danger' }), span(lt, L[4] + 2.4, L[5]));
       over += rail('Where it breaks: the model gives only the label', 'ink', inA(lt, L[5]));
       var pk = loop(c.L.ct.pts, lt, 0.4, 99, 1.3, 'msg', false, 'rect') + (on(1) ? loop(c.L.pc.pts, lt, L[1] + .3, 99, on(4) && lt < L[5] ? 0.7 : 1.3, 'mine') : '') +
@@ -140,18 +141,18 @@
     },
     predict: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
-      var f = (lt - L[3] - .3) / 6.5;                      // the run, from step 0 to step 600
-      var tv = on(3) ? lerp(.86, .08, f) : .86;
-      var vv = !on(3) ? .86 : f < .17 ? lerp(.86, .36, f / .17) : lerp(.36, .74, (f - .17) / .83);
-      var r = run(lt, tv, vv, { g: inA(lt, L[3]), hiTab: lt < L[1], hiM: on(3), hiVa: on(3) && f > .17, vaTone: on(3) && f > .3 ? 'danger' : 'plain' });
+      var f = (lt - L[3] - .3) / 6.5;                      // the run, from step 0 to step 100
+      var tv = on(3) ? lerp(.86, .02, f / .6) : .86;      // train loss near 0 by step 60
+      var vv = !on(3) ? .86 : f < .25 ? lerp(.86, .36, f / .25) : lerp(.36, .74, (f - .25) / .75);   // lowest at step 25
+      var r = run(lt, tv, vv, { g: inA(lt, L[3]), hiTab: lt < L[1], hiM: on(3), hiVa: on(3) && f > .25, vaTone: on(3) && f > .3 ? 'danger' : 'plain' });
       var over = r.over;
       over += fade(P({ x: 250, y: 116, text: 'batches of 4 rows', tone: 'plain' }), inA(lt, 0.8));
       over += fade(P({ x: 0, y: 190, text: 'pause: how many steps in one full pass?', tone: 'violet' }), span(lt, L[1] + .2, L[2]));
-      over += col([['192 ÷ 4 = 48 steps per pass', 'mint'], ['600 steps: about 12 passes', 'sand']], 250, 150, lt, L[2] + .3, 2.2);
+      over += col([['192 ÷ 4 = 48 steps per pass', 'mint'], ['100 steps: about 2 passes', 'sand']], 250, 150, lt, L[2] + .3, 2.2);
       if (on(3)) {
-        var step = Math.round(600 * cl(f));
+        var step = Math.round(100 * cl(f));
         over += fade(P({ x: -230, y: -80, text: 'step ' + step, tone: 'ink' }), inA(lt, L[3] + .3));
-        over += fade(P({ x: 230, y: -112, text: 'step 100: validation lowest', tone: 'mint' }), inA(lt, L[3] + .3 + 6.5 * .17));
+        over += fade(P({ x: 230, y: -112, text: 'step 25: validation lowest', tone: 'mint' }), inA(lt, L[3] + .3 + 6.5 * .25));
         over += fade(P({ x: 230, y: -78, text: 'after that: it climbs', tone: 'danger' }), inA(lt, L[3] + .3 + 6.5 * .5));
       }
       var pk = loop(r.L.tm.pts, lt, 0.4, 99, on(3) ? 0.7 : 1.3, 'mine') + (on(3) ? loop(r.L.tr.pts, lt, L[3] + .4, 99, 1.3, 'back') + loop(r.L.va.pts, lt, L[3] + .9, 99, 1.3, 'back') : '');
@@ -159,12 +160,12 @@
     },
     name: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
-      var r = run(lt, on(2) ? .36 : .08, on(2) ? .36 : .74, { hiVa: !on(1), hiM: on(2), vaTone: on(2) ? 'mint' : 'danger' });
+      var r = run(lt, on(2) ? .36 : .02, on(2) ? .36 : .74, { hiVa: !on(1), hiM: on(2), vaTone: on(2) ? 'mint' : 'danger' });
       var over = r.over;
       over += rail('Overfitting: it memorizes the training rows', 'ink', inA(lt, 0.3));
       over += fade(P({ x: 230, y: 130, text: 'epoch: one full pass over the data', tone: 'violet' }), inA(lt, L[1] + .3));
       over += fade(P({ x: 230, y: 164, text: '100 steps × batch 4: about 2 epochs', tone: 'mint' }), inA(lt, L[2] + .3));
-      over += P({ x: -230, y: -80, text: on(2) ? 'step 100' : 'step 600', tone: 'ink' });
+      over += P({ x: -230, y: -80, text: on(2) ? 'step 25' : 'step 100', tone: 'ink' });
       var pk = loop(r.L.tm.pts, lt, 0.3, 99, 1.3, 'mine') + loop(r.L.va.pts, lt, 0.8, 99, 1.3, 'back');
       return { links: r.links, ents: r.ents, packets: pk, over: over };
     },
@@ -188,7 +189,7 @@
       var on = function (i) { return lt >= L[i]; };
       var c = clerk(lt, { practice: 1, spot: 1, vault: 1, vaultOn: on(2), hiP: on(1) && lt < L[2], hiV: on(2) && lt < L[3], dimP: on(2) });
       var over = c.over;
-      over += rail('Train again: 100 steps. Score held-out rows only.', 'ink', inA(lt, 0.3));
+      over += rail('Train again: 25 steps. Score held-out rows only.', 'ink', inA(lt, 0.3));
       over += fade(pp('train loss: knows this pile', null, 'sand'), inA(lt, L[1] + .3));
       over += fade(name(NL.spot, 'spot check'), 1);
       over += fade(name(NL.vault, 'test score: can do the job', null, 'mint'), inA(lt, L[2] + .3));

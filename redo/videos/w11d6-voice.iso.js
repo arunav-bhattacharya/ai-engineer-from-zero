@@ -94,13 +94,13 @@
     local: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
       var Lk = { mm: D.Connect(LL.mic, LL.mac, { variant: 'solid' }) };
-      var bars = [{ label: 'tiny', p: .1, t: '1 GB' }, { label: 'turbo', p: on(1) ? .6 : .02, t: on(1) ? '6 GB' : '' }, { label: 'large', p: lt > 4 ? 1 : .02, t: lt > 4 ? '10 GB' : '' }];
+      var bars = [{ label: 'download', p: lt > 4 ? .64 : .02, t: lt > 4 ? '1.6 GB' : '' }, { label: 'peak memory', p: on(1) ? 1 : .02, t: on(1) ? '2.5 GB' : '' }];
       var ents = D.Mic({ x: LL.mic.x, y: LL.mic.y, waves: true }) + D.Device({ x: LL.mac.x, y: LL.mac.y, highlight: on(1) }) +
         fade(D.Odds({ x: LL.chart.x, y: LL.chart.y, gap: 4, max: 110, bars: bars, pick: on(1) ? 1 : null, highlight: true }), inA(lt, 2.6));
       var over = name(LL.mic, 'the recording') + name(LL.mac, 'your Mac', null, on(1) ? 'mint' : 'plain');
       over += rail('Whisper: open weights, MIT license', 'ink', inA(lt, .3));
-      over += fade(P({ x: LL.chart.x + 20, y: G.under(LL.chart) + 10, text: 'memory, by size', tone: 'plain' }), inA(lt, 2.8));
-      over += pill(-200, -120, 'turbo: about 8 × faster than large', 'sand', inA(lt, L[1] + 2));
+      over += fade(P({ x: LL.chart.x + 20, y: G.under(LL.chart) + 10, text: 'turbo, on our test Mac', tone: 'plain' }), inA(lt, 2.8));
+      over += pill(-200, -120, 'the lab model: large-v3-turbo', 'sand', inA(lt, L[1] + 2));
       over += pill(-200, 150, 'MLX Whisper: the Apple GPU; the audio stays home', 'mint', inA(lt, L[1] + 5));
       var pk = loop(Lk.mm.pts, lt, .6, 99, 1.4, 'msg');
       return { links: links(Lk), ents: ents, packets: pk, over: over };
@@ -131,7 +131,6 @@
       var ents = D.Stopwatch({ x: DL.watch.x, y: DL.watch.y, value: .2 }) + D.Odds({ x: DL.chart.x, y: DL.chart.y, axis: 'U', gap: 5, max: 110, mat: 'orange', bars: bars, pick: 2, highlight: true });
       var over = name(DL.watch, 'no text step between');
       over += rail('Speech to speech: audio in, audio out', 'ink', inA(lt, .3));
-      over += pill(220, -110, 'OpenAI Realtime, Gemini Live', 'plain', inA(lt, 4.6));
       over += pill(220, -76, 'less control over each step', 'sand', inA(lt, L[1] + 2.4));
       return { links: '', ents: ents, packets: '', over: over };
     },
@@ -141,7 +140,7 @@
       var ents = D.Photo({ x: GL.photo.x, y: GL.photo.y }) + D.Mic({ x: GL.mic.x, y: GL.mic.y, waves: true }) + D.Card({ x: GL.card.x, y: GL.card.y, highlight: true }) +
         fade(D.Ledger({ x: GL.log.x, y: GL.log.y, highlight: on(1) }), inA(lt, L[1]));
       var over = pill(GL.photo.x, GL.photo.y - 60, 'a photo of a statement', 'plain', 1) + name(GL.mic, 'a caller reads the number');
-      over += pill(GL.card.x + 150, GL.card.y + 44, on(1) ? 'mask first: only the last 4 digits' : 'card data', on(1) ? 'mint' : 'danger', 1);
+      over += pill(GL.card.x + 150, GL.card.y + 44, on(1) ? 'mask first: each run of 12+ digits' : 'card data', on(1) ? 'mint' : 'danger', 1);
       over += fade(pill(GL.log.x + 40, GL.log.y - 70, 'then the log', 'plain', 1), inA(lt, L[1] + .3));
       over += pill(220, 150, 'must stay inside: a local model', 'violet', inA(lt, L[2] + .2));
       var pk = loop(Lk.pc.pts, lt, .6, 99, 1.4, 'poison') + loop(Lk.mc.pts, lt, 1, 99, 1.4, 'poison') + (Lk.cl ? loop(Lk.cl.pts, lt, L[1] + .4, 99, 1.4, 'write') : '');

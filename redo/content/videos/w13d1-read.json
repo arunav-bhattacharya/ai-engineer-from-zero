@@ -42,17 +42,17 @@
       "beat": "PREDICT",
       "lines": [
         "For a web view, Langfuse Cloud has a free plan of fifty thousand units a month. A trace, a span and a score each count as one unit.",
-        "An account turn makes one trace and six spans. So how many turns fit in a month? Make a guess. ...",
-        "About seven thousand. And eval runs count too, so trace those runs only when you need them."
+        "A pay request makes one trace and seven spans. So how many turns fit in a month? Make a guess. ...",
+        "About six thousand two hundred fifty. And eval runs count too, so trace those runs only when you need them."
       ]
     },
     {
       "id": "read",
       "beat": "SHOW",
       "lines": [
-        "Back to the late fee refusal. The viewer with the problems flag shows its tree. The router says policy, which is right.",
-        "Retrieval keeps four chunks, and late fees number one holds the fee. So retrieval does its job.",
-        "The answer span carries a note. The reply cites late fees number nine, a chunk that the model never gets, so gate two refuses.",
+        "Back to Ana's refusal. The viewer with the problems flag shows its tree. The router says policy, which is right.",
+        "Retrieval keeps four chunks, and the first one says that you can schedule a payment up to sixty days ahead. So retrieval does its job.",
+        "The answer span carries the note: model refused. The model had the rule, and it still refused.",
         "The fault sits in the answer step, and only there. Before you change anything, write the symptom, the trace I D and the cause in failures dot M D."
       ]
     },
@@ -61,7 +61,7 @@
       "beat": "GUARDRAIL",
       "lines": [
         "Three patterns cover most trees. A refusal with nothing kept means that no chunk scores high enough, so check the threshold.",
-        "A refusal with good chunks and a note about unknown I Ds means that the answer step failed. So leave retrieval alone.",
+        "A refusal with good chunks kept means that the answer step failed. So leave retrieval alone.",
         "And for a slow turn, compare the children. Account turns make several model calls in a row, so look there first."
       ]
     },

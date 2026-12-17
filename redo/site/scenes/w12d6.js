@@ -118,14 +118,14 @@
     var L = { td: D.Connect(T.task, T.dice, { id: 'td' }) };
     if (at(1)) L.dr = D.Connect(T.dice, T.res, { id: 'dr' });
     if (at(3)) L.rg = D.Connect(T.res, T.gauge, { id: 'rg' });
-    var ents = D.Form({ x: T.task.x, y: T.task.y, title: 'late-fee', rows: [{ label: 'message' }, { label: 'route' }, { label: 'outcome' }] }) +
+    var ents = D.Form({ x: T.task.x, y: T.task.y, title: 'order-number', rows: [{ label: 'message' }, { label: 'route' }, { label: 'outcome' }] }) +
       D.Dice({ x: T.dice.x, y: T.dice.y, value: 3, highlight: now(0) }) +
       (at(1) ? D.Table({ x: T.res.x, y: T.res.y, rows: 3, cols: 2, status: ['ok', 'ok', 'bad'], highlight: now(1), enter: now(1) }) : '') +
       (at(3) ? D.Gauge({ x: T.gauge.x, y: T.gauge.y, value: .8, highlight: true, enter: true }) : '');
-    var over = name(T.task, 'Task: late-fee') + name(T.dice, '3 trials', now(0) ? 'sand' : 'plain');
+    var over = name(T.task, 'Task: order-number') + name(T.dice, '3 trials', now(0) ? 'sand' : 'plain');
     if (at(1)) over += above(T.res, '2 of 3 pass', 'sand', 44);
     if (at(3)) over += name(T.gauge, 'pass^3: fail', 'danger');
-    if (at(1)) over += note(b, 1, LROW[0], 'Trial 3: a chunk never retrieved', 'danger');
+    if (at(1)) over += note(b, 1, LROW[0], 'Trial 3: the card check fires', 'danger');
     if (at(2)) over += note(b, 2, LROW[1], 'pass@3: one pass is enough', 'mint');
     if (at(3)) over += note(b, 3, RROW[0], 'pass^3: all three must pass', 'danger');
     var k = kit();
@@ -133,7 +133,7 @@
     if (now(1)) k.go('dr', 'b', 'write', { duration: 1100 });
     if (now(3)) k.go('rg', 'c', 'poison', { duration: 1100 });
     return Object.assign({ links: links(L), ents: ents, over: over,
-      label: 'An isometric floor. The late-fee task runs three trials. Two pass and one fails. pass@3 counts it, because one pass is enough; pass^3 fails it, because all three must pass.' }, k.out());
+      label: 'An isometric floor. The order-number task runs three trials. Two pass and one fails. pass@3 counts it, because one pass is enough; pass^3 fails it, because all three must pass.' }, k.out());
   }
 
   // ---- Step 5: read the first scorecard ----
@@ -144,22 +144,22 @@
     if (at(1)) L.cg = D.Connect(R.card, R.gate, { id: 'cg' });
     if (at(2)) L.gt = D.Connect(R.gate, R.trays, { id: 'gt' });
     if (at(3)) L.tf = D.Connect(R.trays, R.fix, { id: 'tf' });
-    var ents = D.Receipt({ x: R.card.x, y: R.card.y, lines: 3, total: '75%', highlight: now(0) }) +
+    var ents = D.Receipt({ x: R.card.x, y: R.card.y, lines: 3, total: '87%', highlight: now(0) }) +
       (at(1) ? D.Gate({ x: R.gate.x, y: R.gate.y, state: 'open', highlight: now(1), enter: now(1) }) : '') +
-      (at(2) ? D.Trays({ x: R.trays.x, y: R.trays.y, bins: [{ n: 2, hit: true }, { n: 1 }], highlight: now(2), enter: now(2) }) : '') +
+      (at(2) ? D.Trays({ x: R.trays.x, y: R.trays.y, bins: [{ n: 1, hit: true }, { n: 1 }, { n: 1 }], highlight: now(2), enter: now(2) }) : '') +
       (at(3) ? D.Signpost({ x: R.fix.x, y: R.fix.y, highlight: true, enter: true }) : '');
     var over = name(R.card, 'Scorecard');
     if (at(1)) over += name(R.gate, 'must-pass: none failed', 'mint');
-    if (at(2)) over += above(R.trays, 'Router 2, policy path 1', 'violet', 58);
+    if (at(2)) over += above(R.trays, 'Route, refusal, card check', 'violet', 58);
     if (at(3)) over += name(R.fix, 'Fix: router examples', 'mint');
-    over += note(b, 0, LROW[0], 'pass^3 75%, margin 24%', 'sand') + note(b, 0, LROW[1], 'pass@3 83%, cost', 'plain');
+    over += note(b, 0, LROW[0], 'pass^3 87%, margin 14%', 'sand') + note(b, 0, LROW[1], 'pass@3 91%, cost $0.0', 'plain');
     if (at(3)) over += note(b, 3, RROW[0], 'One cause per change', 'violet');
     var k = kit();
     if (now(1)) k.go('cg', 'c', 'req', { duration: 1100 });
     if (now(2)) k.go('gt', 'g', 'msg', { duration: 1100 });
     if (now(3)) k.go('tf', 'f', 'write', { duration: 1100 });
     return Object.assign({ links: links(L), ents: ents, over: over,
-      label: 'An isometric floor. The scorecard shows pass^3 at 75 percent with its margin, pass@3 and the cost. The must-pass gate is open: none failed. The fails sort into two router causes and one policy cause, and the fix targets the router first.' }, k.out());
+      label: 'An isometric floor. The scorecard shows pass^3 at 87 percent with its margin, pass@3 and the cost. The must-pass gate is open: none failed. The fails sort into three causes: the router, the refusal check and the card check, and the fix targets the router first.' }, k.out());
   }
 
   // ---- Step 6: what evals miss, and the cost ----
@@ -172,7 +172,7 @@
       D.Table({ x: M.tbl.x, y: M.tbl.y, rows: at(1) ? 6 : 5, cols: 3, hl: at(1) ? 5 : null, highlight: now(1) }) +
       (at(2) ? D.Coins({ x: M.coins.x, y: M.coins.y, stacks: [2, 3], highlight: now(2), enter: now(2) }) : '');
     var over = name(M.log, 'Traces') + name(M.lens, 'A surprise', now(0) ? 'sand' : 'plain') + above(M.tbl, at(1) ? 'One more task' : 'The suite', at(1) ? 'mint' : 'plain', 52);
-    if (at(2)) over += name(M.coins, 'About 2 cents a run', 'sand');
+    if (at(2)) over += name(M.coins, 'Account turns can cost', 'sand');
     if (at(0)) over += note(b, 0, LROW[0], 'Behavior nobody expected', 'sand');
     if (at(2)) over += note(b, 2, LROW[1], 'Only account turns cost', 'sand');
     if (at(3)) over += note(b, 3, RROW[0], 'Local model: free', 'mint') + note(b, 3, RROW[1], 'Put the cost in the README', 'violet');
@@ -180,7 +180,7 @@
     if (now(0)) k.go('ll', 'r', 'req', { duration: 1100 });
     if (now(1)) k.go('lt', 'w', 'write', { duration: 1100 });
     return Object.assign({ links: links(L), ents: ents, over: over,
-      label: 'An isometric floor. A lens finds a surprise in the traces, and it becomes one more task in the suite. Coins show the cost: only account turns cost money, about two cents a run, and a local model runs it free.' }, k.out());
+      label: 'An isometric floor. A lens finds a surprise in the traces, and it becomes one more task in the suite. Coins show the cost: only account turns can cost money, and a local model runs it free.' }, k.out());
   }
 
   function scene(s, b) {
@@ -192,16 +192,16 @@
     return [
       [['Traces read?', b < 1 ? 'Not yet' : '30, one by one', b < 1 ? 'warn' : 'good'], ['Labels?', b < 1 ? 'None yet' : (b < 2 ? 'Pass or fail' : 'Pass or fail, plus a critique'), b < 1 ? 'warn' : 'good'],
         ['Causes?', b < 3 ? 'Not grouped yet' : 'Grouped and counted', b < 3 ? 'warn' : 'good']],
-      [['Tasks?', b < 2 ? '1 from a failure' : '12 in the suite', 'good'], ['Gradable?', b < 1 ? 'Not checked yet' : 'Two experts agree', b < 1 ? 'warn' : 'good'],
+      [['Tasks?', b < 2 ? '1 from a failure' : '23 in the suite', 'good'], ['Gradable?', b < 1 ? 'Not checked yet' : 'Two experts agree', b < 1 ? 'warn' : 'good'],
         ['Negative cases?', b < 2 ? 'None yet' : 'About a third', b < 2 ? 'warn' : 'good']],
       [['Database?', 'Fresh per trial', 'good'], ['Reply checked?', b < 1 ? 'Not yet' : 'Route and cited ids', b < 1 ? 'warn' : 'good'],
         ['Rows checked?', b < 2 ? 'Not yet' : 'No payment, no request', b < 2 ? 'warn' : 'good']],
-      [['Trials?', '3 of the late-fee task', 'good'], ['Passed?', b < 1 ? 'Not run yet' : '2 of 3', b < 1 ? 'warn' : 'warn'],
+      [['Trials?', '3 of the order-number task', 'good'], ['Passed?', b < 1 ? 'Not run yet' : '2 of 3', b < 1 ? 'warn' : 'warn'],
         ['Counts as?', b < 2 ? 'Not scored yet' : (b < 3 ? 'pass@3: a pass' : 'pass^3: a fail'), b < 2 ? 'warn' : (b < 3 ? 'good' : 'bad')]],
-      [['pass^3?', '75%, margin 24%', 'warn'], ['Must-pass?', b < 1 ? 'Not checked yet' : 'None failed', b < 1 ? 'warn' : 'good'],
+      [['pass^3?', '87%, margin 14%', 'warn'], ['Must-pass?', b < 1 ? 'Not checked yet' : 'None failed', b < 1 ? 'warn' : 'good'],
         ['Next fix?', b < 3 ? 'Not chosen yet' : 'Router examples', b < 3 ? 'warn' : 'good']],
-      [['Surprise?', 'Behavior nobody expected', 'warn'], ['Suite?', b < 1 ? '12 tasks' : '13 tasks', 'good'],
-        ['Cost per run?', b < 2 ? 'Not priced yet' : (b < 3 ? 'About 2 cents' : 'Free with a local model'), b < 2 ? 'warn' : 'good']]
+      [['Surprise?', 'Behavior nobody expected', 'warn'], ['Suite?', b < 1 ? '23 tasks' : '24 tasks', 'good'],
+        ['Cost per run?', b < 2 ? 'Not priced yet' : (b < 3 ? 'Account turns can cost' : 'Free with a local model'), b < 2 ? 'warn' : 'good']]
     ][s];
   }
   window.LESSON_STAGE = {

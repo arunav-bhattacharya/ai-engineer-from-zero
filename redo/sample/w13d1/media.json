@@ -7,13 +7,13 @@
    "slug": "w13d1-read",
    "title": "Numbers by default, text by choice, then read the trace",
    "after": 4,
-   "duration": 183.696
+   "duration": 182.256
   },
   {
    "slug": "w13d1-spans",
    "title": "A turn as a tree of spans",
    "after": 1,
-   "duration": 210.333
+   "duration": 216.471
   }
  ],
  "cues": {
@@ -70,204 +70,204 @@
    ],
    [
     81.81,
-    90.494,
+    90.728,
     "For a web view, Langfuse Cloud has a free plan of fifty thousand units a month. A trace, a span and a score each count as one unit."
    ],
    [
-    90.894,
-    97.954,
-    "An account turn makes one trace and six spans. So how many turns fit in a month? Make a guess."
+    91.128,
+    98.004,
+    "A pay request makes one trace and seven spans. So how many turns fit in a month? Make a guess."
    ],
    [
-    100.254,
-    106.093,
-    "About seven thousand. And eval runs count too, so trace those runs only when you need them."
+    100.304,
+    106.714,
+    "About six thousand two hundred fifty. And eval runs count too, so trace those runs only when you need them."
    ],
    [
-    107.093,
-    114.926,
-    "Back to the late fee refusal. The viewer with the problems flag shows its tree. The router says policy, which is right."
+    107.714,
+    115.334,
+    "Back to Ana's refusal. The viewer with the problems flag shows its tree. The router says policy, which is right."
    ],
    [
-    115.326,
-    122.403,
-    "Retrieval keeps four chunks, and late fees number one holds the fee. So retrieval does its job."
+    115.734,
+    123.598,
+    "Retrieval keeps four chunks, and the first one says that you can schedule a payment up to sixty days ahead. So retrieval does its job."
    ],
    [
-    122.803,
-    132.177,
-    "The answer span carries a note. The reply cites late fees number nine, a chunk that the model never gets, so gate two refuses."
+    123.998,
+    131.06,
+    "The answer span carries the note: model refused. The model had the rule, and it still refused."
    ],
    [
-    132.577,
-    141.433,
+    131.46,
+    140.967,
     "The fault sits in the answer step, and only there. Before you change anything, write the symptom, the trace I D and the cause in failures dot M D."
    ],
    [
-    142.433,
-    150.419,
+    141.967,
+    150.739,
     "Three patterns cover most trees. A refusal with nothing kept means that no chunk scores high enough, so check the threshold."
    ],
    [
-    150.819,
-    158.783,
-    "A refusal with good chunks and a note about unknown I Ds means that the answer step failed. So leave retrieval alone."
+    151.139,
+    157.343,
+    "A refusal with good chunks kept means that the answer step failed. So leave retrieval alone."
    ],
    [
-    159.183,
-    165.645,
+    157.743,
+    164.206,
     "And for a slow turn, compare the children. Account turns make several model calls in a row, so look there first."
    ],
    [
-    166.645,
-    173.85,
+    165.206,
+    172.411,
     "So, does the trace keep the card number? Not by default. A span keeps the numbers, and the text only when you opt in."
    ],
    [
-    174.25,
-    178.086,
+    172.811,
+    176.647,
     "Read the tree from the root, and stop at the first step that looks wrong."
    ],
    [
-    178.486,
-    183.096,
+    177.047,
+    181.656,
     "In the Guardrails lesson, cheap checks stop a bad message before the main model sees it."
    ]
   ],
   "w13d1-spans": [
    [
     0.4,
-    4.733,
-    "A customer asks the helper about the late fee, and the helper refuses."
+    6.231,
+    "Ana asks the helper: can I schedule a payment for next year? The helper refuses."
    ],
    [
-    5.133,
-    13.383,
+    6.631,
+    14.958,
     "The trace file from Build the core holds one line for that turn: the policy route, the time, and a note that the turn refused."
    ],
    [
-    13.883,
-    20.873,
+    15.458,
+    22.726,
     "So the turn refused. But which step made it refuse? The router, retrieval or the answer call?"
    ],
    [
-    21.873,
-    28.63,
+    23.726,
+    30.484,
     "Think of the itemized statement for one card payment request. Each line is one step, with its cost and its time."
    ],
    [
-    29.13,
-    38.431,
+    30.984,
+    40.285,
     "Now map it. The statement is a trace. Each line is a span. The total at the top is the root span, and the cost on a line is its tokens."
    ],
    [
-    38.831,
-    45.473,
+    40.685,
+    47.326,
     "Where does the picture break? On trust. A card statement is the complete record of money."
    ],
    [
-    45.873,
-    53.692,
+    47.726,
+    55.545,
     "A trace is a debug record. A trace can be cut short, or sampled. So the payments table stays the record of money."
    ],
    [
-    54.692,
-    60.382,
+    56.545,
+    62.235,
     "So each turn becomes a tree of spans. The Open Telemetry blog shows the usual agent shape."
    ],
    [
-    60.782,
-    68.012,
+    62.635,
+    69.866,
     "An invoke agent span on top. A chat span for each model call. And an execute tool span for each tool call."
    ],
    [
-    68.412,
-    74.553,
+    70.266,
+    76.407,
     "For the helper, the root is invoke agent, bill pay helper. Under it sits a chat span for the router."
    ],
    [
-    74.953,
-    83.922,
+    76.807,
+    85.776,
     "On the policy path, a retrieval span follows, then a chat span for the answer. On the account path, each step gets a chat span and an execute tool span."
    ],
    [
-    84.922,
-    95.361,
-    "Now a policy turn of two point one seconds. The router, retrieval and the answer call sit inside it. Which child takes most of the time? Make a guess."
+    86.776,
+    97.937,
+    "Now a policy turn of about nine hundred fifty milliseconds. The router, retrieval and the answer call sit inside it. Which child takes most of the time? Make a guess."
    ],
    [
-    97.661,
-    103.746,
-    "The answer call. One point seven seconds, against point three for the router and point one for retrieval."
+    100.237,
+    106.852,
+    "The answer call. About eight hundred seventy milliseconds, against seventy four for the router and ten for retrieval."
    ],
    [
-    104.146,
-    108.386,
+    107.252,
+    111.614,
     "One look at the tree shows which child took the time, or which child failed."
    ],
    [
-    109.386,
-    114.5,
+    112.614,
+    118.263,
     "So why not trace only the model call? That span holds most of the time anyway."
    ],
    [
-    114.9,
-    122.467,
-    "Picture the late fee refusal with one chat span. Did retrieval find nothing? Or did the model ignore good chunks?"
+    118.663,
+    125.987,
+    "Picture Ana's refusal with one chat span. Did retrieval find nothing? Or did the model ignore good chunks?"
    ],
    [
-    123.167,
-    130.675,
+    126.687,
+    135.149,
     "A trace with only the model call cannot tell a retrieval failure from a reasoning failure. So retrieval and every tool get their own span."
    ],
    [
-    131.675,
-    138.016,
+    136.149,
+    142.49,
     "So how does a span work? In the helper, a span is a Python with block, with three moments."
    ],
    [
-    138.416,
-    150.273,
+    142.89,
+    154.747,
     "It opens, gets an I D, and remembers its parent. Your code adds facts as it learns them. Then it closes, records its time and status, and writes one J S O N line."
    ],
    [
-    150.673,
-    158.749,
+    155.147,
+    163.222,
     "The parent link comes from a context var. It holds the span that you are inside, so a new span finds its parent by itself."
    ],
    [
-    159.149,
-    164.815,
+    163.622,
+    169.289,
     "It plays the same role as the M D C in your JVM logging. And it also works with async code."
    ],
    [
-    165.815,
-    173.973,
-    "Two limits. The shared helper for local model calls returns text only. So local spans have a time, but no token counts."
+    170.289,
+    178.856,
+    "Two limits. The shared helper for model calls returns text only. So the router and answer spans have a time, but no token counts."
    ],
    [
-    174.373,
-    180.118,
-    "Local tokens cost nothing, so the gap does no harm. The Claude spans carry real token counts."
+    179.256,
+    185.399,
+    "The agent spans carry real token counts, and on the local models, each turn costs zero."
    ],
    [
-    180.518,
-    187.114,
+    185.799,
+    193.252,
     "And if the code inside a span raises, the span gets status error and the exception type. The exception still continues."
    ],
    [
-    188.114,
-    197.523,
+    194.252,
+    203.662,
     "So, back to the question. Which step made the turn refuse? Read its tree from the root down, and stop at the first step that looks wrong."
    ],
    [
-    197.923,
-    205.548,
+    204.062,
+    211.686,
     "A trace is the full record of one turn. Each step is a span, linked to its parent, so the turn becomes a tree."
    ],
    [
-    205.948,
-    209.733,
+    212.086,
+    215.871,
     "Next: numbers by default, and text by choice."
    ]
   ]
@@ -361,110 +361,110 @@
     ],
     [
      81.81,
-     4.392
+     4.68
     ],
     [
-     86.552,
-     3.793
+     86.84,
+     3.738
     ],
     [
-     90.894,
-     3.053
+     91.128,
+     2.966
     ],
     [
-     94.398,
-     2.012
+     94.543,
+     1.74
     ],
     [
-     97.01,
-     0.794
+     96.883,
+     0.97
     ],
     [
-     100.254,
-     1.26
+     100.304,
+     1.829
     ],
     [
-     101.964,
-     3.979
+     102.482,
+     4.082
     ],
     [
-     107.093,
-     1.59
+     107.714,
+     1.818
     ],
     [
-     109.033,
-     2.81
+     109.982,
+     2.978
     ],
     [
-     112.193,
-     2.583
+     113.31,
+     1.874
     ],
     [
-     115.326,
-     4.1
+     115.734,
+     5.471
     ],
     [
-     119.876,
-     2.377
+     121.655,
+     1.793
     ],
     [
-     122.803,
-     1.666
+     123.998,
+     3.406
     ],
     [
-     124.819,
-     7.208
+     127.753,
+     3.157
     ],
     [
-     132.577,
-     2.812
+     131.46,
+     3.007
     ],
     [
-     135.738,
-     5.545
+     134.817,
+     5.999
     ],
     [
-     142.433,
-     2.233
+     141.967,
+     2.391
     ],
     [
-     145.016,
-     5.254
+     144.708,
+     5.881
     ],
     [
-     150.819,
-     5.893
+     151.139,
+     3.707
     ],
     [
-     157.163,
-     1.47
+     155.295,
+     1.898
     ],
     [
-     159.183,
-     2.296
+     157.743,
+     2.398
     ],
     [
-     161.828,
-     3.667
+     160.491,
+     3.565
     ],
     [
-     166.645,
+     165.206,
      1.841
     ],
     [
-     169.086,
+     167.647,
      0.951
     ],
     [
-     170.487,
+     169.048,
      3.213
     ],
     [
-     174.25,
+     172.811,
      3.687
     ],
     [
-     178.486,
+     177.047,
      4.459
     ]
    ]
@@ -473,264 +473,264 @@
    "algieba": [
     [
      0.4,
-     4.183
+     3.896
     ],
     [
-     5.133,
-     8.1
+     4.896,
+     1.185
     ],
     [
-     13.883,
-     1.511
+     6.631,
+     8.177
     ],
     [
-     15.944,
+     15.458,
+     1.766
+    ],
+    [
+     17.774,
      2.022
     ],
     [
-     18.566,
-     2.157
+     20.396,
+     2.181
     ],
     [
-     21.873,
+     23.726,
      3.273
     ],
     [
-     25.496,
+     27.349,
      2.985
     ],
     [
-     29.13,
+     30.984,
      0.794
     ],
     [
-     30.374,
+     32.228,
      1.41
     ],
     [
-     32.134,
+     33.988,
      1.397
     ],
     [
-     33.882,
+     35.735,
      4.399
     ],
     [
-     38.831,
+     40.685,
      1.575
     ],
     [
-     41.006,
+     42.86,
      1.017
     ],
     [
-     42.473,
+     44.327,
      2.849
     ],
     [
-     45.873,
+     47.726,
      2.168
     ],
     [
-     48.39,
+     50.244,
      2.579
     ],
     [
-     51.419,
+     53.273,
      2.122
     ],
     [
-     54.692,
+     56.545,
      2.287
     ],
     [
-     57.329,
+     59.183,
      2.903
     ],
     [
-     60.782,
+     62.635,
      1.87
     ],
     [
-     63.002,
+     64.855,
      1.907
     ],
     [
-     65.259,
+     67.112,
      2.604
     ],
     [
-     68.412,
+     70.266,
      3.468
     ],
     [
-     72.231,
+     74.084,
      2.173
     ],
     [
-     74.953,
+     76.807,
      4.428
     ],
     [
-     79.731,
+     81.585,
      4.041
     ],
     [
-     84.922,
-     2.991
+     86.776,
+     3.29
     ],
     [
-     88.263,
-     3.204
+     90.416,
+     3.394
     ],
     [
-     91.818,
-     2.027
+     94.16,
+     2.386
     ],
     [
-     94.445,
-     0.766
+     97.146,
+     0.641
     ],
     [
-     97.661,
-     0.777
+     100.237,
+     0.788
     ],
     [
-     98.887,
-     4.709
+     101.476,
+     5.226
     ],
     [
-     104.146,
-     4.09
+     107.252,
+     4.213
     ],
     [
-     109.386,
-     2.053
+     112.614,
+     2.463
     ],
     [
-     112.038,
-     2.311
+     115.677,
+     2.435
     ],
     [
-     114.9,
-     2.598
+     118.663,
+     2.508
     ],
     [
-     117.848,
-     1.826
+     121.52,
+     1.575
     ],
     [
-     120.274,
-     2.044
+     123.695,
+     2.142
     ],
     [
-     123.167,
-     4.241
+     126.687,
+     4.985
     ],
     [
-     127.859,
-     2.666
+     132.122,
+     2.877
     ],
     [
-     131.675,
+     136.149,
      1.648
     ],
     [
-     133.923,
+     138.397,
      3.943
     ],
     [
-     138.416,
+     142.89,
      3.532
     ],
     [
-     142.298,
+     146.772,
      2.437
     ],
     [
-     145.185,
+     149.659,
      4.938
     ],
     [
-     150.673,
+     155.147,
      2.387
     ],
     [
-     153.411,
+     157.884,
      5.188
     ],
     [
-     159.149,
+     163.622,
      3.266
     ],
     [
-     162.765,
+     167.238,
      1.901
     ],
     [
-     165.815,
-     0.644
+     170.289,
+     0.66
     ],
     [
-     166.909,
-     3.23
+     171.399,
+     3.17
     ],
     [
-     170.59,
-     3.233
+     175.019,
+     3.687
     ],
     [
-     174.373,
-     2.973
+     179.256,
+     5.993
     ],
     [
-     177.696,
-     2.272
+     185.799,
+     5.275
     ],
     [
-     180.518,
-     4.783
+     191.423,
+     1.678
     ],
     [
-     185.652,
-     1.312
-    ],
-    [
-     188.114,
+     194.252,
      1.748
     ],
     [
-     190.212,
+     196.35,
      2.478
     ],
     [
-     193.29,
+     199.428,
      4.083
     ],
     [
-     197.923,
+     204.062,
      2.491
     ],
     [
-     200.765,
+     206.903,
      4.633
     ],
     [
-     205.948,
+     212.086,
      3.636
     ]
    ]
   }
  },
  "vlen": {
-  "w13d1-read": "3:03",
-  "w13d1-spans": "3:30"
+  "w13d1-read": "3:02",
+  "w13d1-spans": "3:36"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w13d1.mp3",
-    "duration": 668.63,
+    "duration": 670.41,
     "chapters": [
      {
       "title": "A refusal with no reason",
@@ -738,31 +738,31 @@
      },
      {
       "title": "The itemized statement",
-      "t": 61.98
+      "t": 63.44
      },
      {
       "title": "A tree of spans",
-      "t": 122.21
+      "t": 123.43
      },
      {
       "title": "How a span finds its parent",
-      "t": 210.87
+      "t": 206.27
      },
      {
       "title": "Numbers by default, text by choice",
-      "t": 316.74
+      "t": 311.43
      },
      {
       "title": "Where the traces go",
-      "t": 426.69
+      "t": 421.36
      },
      {
       "title": "Read the tree from the top",
-      "t": 497.61
+      "t": 496.11
      },
      {
       "title": "Your turn",
-      "t": 590.99
+      "t": 592.77
      }
     ]
    }

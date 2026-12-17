@@ -61,26 +61,26 @@ And here the database picture breaks. The memory of a connection stays fairly fl
 Parallel requests multiply it, because each request keeps its own cache. The Ollama F A Q says that the memory you need scales with parallel requests times context length.
 
 16
-00:02:17.801 --> 00:02:27.508
+00:02:17.801 --> 00:02:27.108
 Now the small default context of Ollama makes sense. On machines with under twenty-four gigabytes of G P U memory, the default window is about four thousand tokens.
 
 17
-00:02:28.008 --> 00:02:36.517
-So the cache stays small. And Ollama cuts text beyond the window with no error. A long document can be half ignored, and nothing tells you.
+00:02:27.608 --> 00:02:37.255
+So the cache stays small. And on the llama C P P runner, Ollama cuts text beyond the window with no error. A long document can be half ignored, and nothing tells you.
 
 18
-00:02:37.517 --> 00:02:43.750
+00:02:38.255 --> 00:02:44.488
 So when you need more context, raise it on purpose, in the Ollama settings or in the options of a request.
 
 19
-00:02:44.150 --> 00:02:47.480
+00:02:44.888 --> 00:02:48.218
 And add the cache to the weights before you pick a model.
 
 20
-00:02:48.480 --> 00:02:59.812
+00:02:49.218 --> 00:03:00.550
 So, what grew? The KV cache: one key and one value per token, per layer. It grows in a straight line with the context, and with each parallel request.
 
 21
-00:03:00.212 --> 00:03:07.298
+00:03:00.950 --> 00:03:08.036
 Weights plus cache must fit. Next, a few settings decide how Ollama loads the model, and who else can reach it.
 

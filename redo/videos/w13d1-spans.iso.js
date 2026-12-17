@@ -26,7 +26,7 @@
   // the analogy: a reader, the statement on its clipboard, and the payments table
   var An = { reader: G.person(-294, -7), form: G.form(-182, -49), table: G.table(-42, 35, 4, 3) };
   var STK = { x: 168, y: -112, hu: 34, hv: 34, t: 10, gap: 24 };
-  var USER_SAY = { x: -262, y: -150 }, MODEL_NAME = { x: 50, y: -60 };
+  var USER_SAY = { x: -262, y: -150 }, MODEL_NAME = { x: 50, y: -96 };
   var TOP = { x: 40, y: -188 }, RX = 272, RY = -60, LOW = { x: 20, y: 214 };
   var R = function (i) { return { x: RX, y: RY + i * 32 }; };
   var N = function (i) { return { x: 190, y: 104 + i * 32 }; };   // the low notes of the span scene
@@ -64,9 +64,9 @@
       var F = floor(lt, { rows: lt < L[1] + .6 ? 0 : 1, fresh: lt >= L[1] + .6, led: lt < L[1] ? 'traces.jsonl' : 'traces.jsonl: one line',
         ledTone: lt >= L[2] ? 'danger' : null,
         hi: { user: lt < L[0] + 1.0, model: lt >= L[0] + 1.0 && lt < L[0] + 4.6, docs: lt >= L[0] + 2.4 && lt < L[0] + 3.8, led: lt >= L[1] && lt < L[2] } });
-      var over = fade(Say({ x: USER_SAY.x, y: USER_SAY.y, text: 'How much is the late fee?', tone: 'ask', tail: 'bl', max: 230 }), span(lt, L[0] + .2, L[0] + 4.6));
-      over += fade(Say({ x: USER_SAY.x, y: USER_SAY.y + 8, text: 'I cannot answer that from the docs.', tone: 'bad', tail: 'bl', max: 230 }), span(lt, L[0] + 5.0, L[1] + 1.0));
-      over += pill(R(0), 'one line: policy · 1508 ms · refused', 'sand', inA(lt, L[1] + 1.2));
+      var over = fade(Say({ x: USER_SAY.x, y: USER_SAY.y, text: 'Can I schedule a payment for next year?', tone: 'ask', tail: 'bl', max: 230 }), span(lt, L[0] + .2, L[0] + 4.6));
+      over += fade(Say({ x: USER_SAY.x, y: USER_SAY.y + 8, text: 'I don\'t know based on the Acme BillPay docs.', tone: 'bad', tail: 'bl', max: 230 }), span(lt, L[0] + 5.0, L[1] + 1.0));
+      over += pill(R(0), 'one line: policy · 1291 ms · refused', 'sand', inA(lt, L[1] + 1.2));
       over += pill(R(1), 'the router?', 'ink', inA(lt, L[2] + 2.6));
       over += pill(R(2), 'retrieval?', 'ink', inA(lt, L[2] + 3.4));
       over += pill(R(3), 'the answer call?', 'ink', inA(lt, L[2] + 4.2));
@@ -114,11 +114,11 @@
     },
     predict: function (lt, L) {
       var reveal = lt >= L[1];
-      var F = floor(lt, { rows: 4, led: 'trace: 2.1 s', hi: { model: reveal && lt < L[2], led: lt >= L[2] } });
-      var over = pill(R(0), 'root: 2.1 s', 'violet', inA(lt, L[0] + .6));
-      over += pill(R(1), reveal ? 'router: 0.3 s' : 'router: ?', reveal ? 'mint' : 'ink', inA(lt, L[0] + 2.4));
-      over += pill(R(2), reveal ? 'retrieval: 0.1 s' : 'retrieval: ?', reveal ? 'mint' : 'ink', inA(lt, L[0] + 3.0));
-      over += pill(R(3), reveal ? 'answer call: 1.7 s' : 'answer call: ?', reveal ? 'danger' : 'ink', inA(lt, L[0] + 3.6));
+      var F = floor(lt, { rows: 4, led: 'trace: 953 ms', hi: { model: reveal && lt < L[2], led: lt >= L[2] } });
+      var over = pill(R(0), 'root: 953 ms', 'violet', inA(lt, L[0] + .6));
+      over += pill(R(1), reveal ? 'router: 74 ms' : 'router: ?', reveal ? 'mint' : 'ink', inA(lt, L[0] + 2.4));
+      over += pill(R(2), reveal ? 'retrieval: 10 ms' : 'retrieval: ?', reveal ? 'mint' : 'ink', inA(lt, L[0] + 3.0));
+      over += pill(R(3), reveal ? 'answer call: 866 ms' : 'answer call: ?', reveal ? 'danger' : 'ink', inA(lt, L[0] + 3.6));
       over += pill(LOW, 'which child takes most of the time?', 'ink', span(lt, L[0] + 4.4, L[1]));
       over += pill(LOW, 'one look: where the time went, or what failed', 'violet', inA(lt, L[2] + .4));
       var pk = turn(F, lt, L[0] + .4) + (reveal ? ride(F.am.pts, lt, L[1] + .4, 1.0, 'msg') + ride(F.am.pts, lt, L[1] + 1.4, 1.0, 'back', true) : '');
@@ -160,9 +160,9 @@
       var F = floor(lt, { rows: 4, led: err ? 'span: status error' : 'traces.jsonl', ledTone: err ? 'danger' : null,
         hi: { model: lt < L[1] || err, led: lt >= L[1] && lt < L[2] } });
       var over = pill(R(0), 'llm.chat(): text only', 'sand', inA(lt, L[0] + 1.0));
-      over += pill(R(1), 'local spans: a time, no tokens', 'sand', inA(lt, L[0] + 3.6));
-      over += pill(R(2), 'local tokens cost nothing', 'mint', inA(lt, L[1] + .4));
-      over += pill(R(3), 'Claude spans: real token counts', 'mint', inA(lt, L[1] + 2.4));
+      over += pill(R(1), 'router, answer: a time, no tokens', 'sand', inA(lt, L[0] + 3.6));
+      over += pill(R(2), 'agent spans: real token counts', 'mint', inA(lt, L[1] + .4));
+      over += pill(R(3), 'local models: cost 0.0', 'mint', inA(lt, L[1] + 2.4));
       over += pill(R(4), 'a raise: status error + error.type', 'danger', inA(lt, L[2] + 1.0));
       over += pill(LOW, 'the exception still continues', 'sand', inA(lt, L[2] + 3.4));
       var pk = ride(F.am.pts, lt, L[0] + 1.0, .8, 'msg') + ride(F.am.pts, lt, L[0] + 1.8, .8, 'back', true) +
