@@ -73,7 +73,7 @@
       var conns = on(1) ? [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1].slice(0, Math.round(3 + 9 * cl((lt - L[1]) / 2.4))) : [1, 1, 1].slice(0, Math.round(3 * cl((lt - 3) / 1.2)));
       var parts = [{ n: 5, label: 'data', mat: 'purple' }].concat(conns.map(function () { return { n: 1, mat: 'orange' }; }));
       var ents = D.Cylinder({ x: -210, y: -42, rx: 34, h: 40, mat: 'purple', icon: 'file' }) + D.Budget({ x: DL.tray.x, y: DL.tray.y, cap: 16, parts: parts, highlight: on(1) && lt < L[1] + 3 });
-      var over = P({ x: -210, y: 22, text: 'data files on disk' }) + P({ x: DL.tray.x, y: G.under(DL.tray), text: 'memory of the database server' });
+      var over = P({ x: -210, y: 36, text: 'data files on disk' }) + P({ x: DL.tray.x, y: G.under(DL.tray), text: 'memory of the database server' });
       over += pill(-200, -150, 'each open connection holds some memory', 'sand', inA(lt, 2.6));
       over += pill(200, -150, 'too many busy connections: out of memory', 'danger', inA(lt, L[1] + 1.4));
       over += col([['the weights = the data files', 'mint'], ['the KV cache = the memory of a connection', 'mint']], -150, 110, lt, L[1] + 3.6, 1.6);
