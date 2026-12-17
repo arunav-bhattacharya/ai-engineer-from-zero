@@ -1,0 +1,262 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.683
+Mia types into your help search: my card got rejected.
+
+00:00:03.983 --> 00:00:06.448
+Your help page says: payment declined.
+
+00:00:06.748 --> 00:00:08.133
+The two share no words.
+
+00:00:08.433 --> 00:00:11.864
+A keyword search finds nothing, and Mia opens a ticket.
+
+00:00:12.164 --> 00:00:15.311
+Keyword search works in each demo that uses the right words.
+
+00:00:15.611 --> 00:00:17.407
+Real customers use their own words.
+
+00:00:18.807 --> 00:00:23.311
+An embedding model reads text and returns a fixed-length list of numbers.
+
+00:00:23.611 --> 00:00:25.811
+That list is an embedding, a vector.
+
+00:00:26.111 --> 00:00:27.728
+Picture the vector as an arrow.
+
+00:00:28.028 --> 00:00:31.994
+The list 3, 4 means 3 steps east and 4 steps north.
+
+00:00:32.294 --> 00:00:35.978
+Texts with similar meaning get arrows that point in similar directions.
+
+00:00:36.278 --> 00:00:41.745
+The local model of the course, nomic-embed-text, returns 768 numbers for any input.
+
+00:00:42.045 --> 00:00:44.393
+One number alone means nothing to a person.
+
+00:00:45.793 --> 00:00:50.139
+The lab embeds one text two times and prints the first five numbers.
+
+00:00:50.439 --> 00:00:54.703
+The length of the vector is 1, because Ollama scales each embedding to length 1.
+
+00:00:55.003 --> 00:00:56.708
+The two runs do not differ.
+
+00:00:57.008 --> 00:00:59.862
+So you compute each vector once and store it.
+
+00:01:00.162 --> 00:01:03.315
+And you cannot compare vectors from two different embedding models.
+
+00:01:04.715 --> 00:01:06.797
+Now embed each help page too.
+
+00:01:07.097 --> 00:01:11.747
+Picture a map where each text has a spot, and distance stands for a difference in meaning.
+
+00:01:12.047 --> 00:01:13.941
+Payment pages cluster in one place.
+
+00:01:14.241 --> 00:01:18.127
+Password questions sit in another, and recipes sit far away.
+
+00:01:18.427 --> 00:01:22.790
+My card got rejected lands near payment declined, though they share no words.
+
+00:01:23.090 --> 00:01:25.942
+Real embeddings have hundreds of dimensions, not two.
+
+00:01:26.242 --> 00:01:29.814
+A flat picture squashes them, but near and far still hold.
+
+00:01:31.214 --> 00:01:35.810
+The lab ranks six sentences against the query: my card payment failed.
+
+00:01:36.110 --> 00:01:40.727
+The declined and rejected sentences rank near the top, and banana bread comes last.
+
+00:01:41.027 --> 00:01:45.313
+Keyword search still wins on exact codes and IDs, such as a payment ID.
+
+00:01:45.613 --> 00:01:47.265
+Later, the course combines both.
+
+00:01:48.665 --> 00:01:50.455
+Who decides where each text goes?
+
+00:01:50.755 --> 00:01:55.032
+An embedding model learns from huge numbers of text pairs that belong together.
+
+00:01:55.332 --> 00:02:00.724
+Training pulls the two vectors of each matching pair closer, and pushes unrelated texts apart.
+
+00:02:01.024 --> 00:02:03.293
+Nobody tells the model what each number means.
+
+00:02:03.593 --> 00:02:06.238
+So similar really means used in similar ways.
+
+00:02:07.638 --> 00:02:11.137
+Inside a chat model, each token starts as a vector too.
+
+00:02:11.437 --> 00:02:14.199
+That start is the same wherever the token appears.
+
+00:02:14.499 --> 00:02:17.820
+So bank starts the same in river bank and in bank account.
+
+00:02:18.120 --> 00:02:20.276
+Attention then adjusts it with its neighbors.
+
+00:02:20.576 --> 00:02:24.327
+An embedding model returns one vector for the whole text, after that adjustment.
+
+00:02:24.627 --> 00:02:26.263
+The lab checks the word bank.
+
+00:02:26.563 --> 00:02:29.488
+Bank account scores clearly higher against savings account.
+
+00:02:29.788 --> 00:02:31.553
+The vector follows what the sentence means.
+
+00:02:32.953 --> 00:02:35.618
+To compare two vectors, measure the angle between them.
+
+00:02:35.918 --> 00:02:37.956
+That score is cosine similarity.
+
+00:02:38.256 --> 00:02:42.249
+It is the dot product of the two vectors, divided by the product of their lengths.
+
+00:02:42.549 --> 00:02:46.797
+It ignores the length and keeps the direction, because meaning lives in the direction.
+
+00:02:47.097 --> 00:02:49.546
+A score of 1 means the same direction.
+
+00:02:49.846 --> 00:02:51.980
+A score near 0 means unrelated.
+
+00:02:53.380 --> 00:02:57.761
+The worked example gives a query and three snippets tiny vectors of three numbers each.
+
+00:02:58.061 --> 00:03:07.419
+The declined page scores 0.991, the password page 0.218, and banana bread 0.012.
+
+00:03:07.719 --> 00:03:11.927
+When each vector has length 1, the plain dot product equals cosine.
+
+00:03:12.227 --> 00:03:14.076
+The lab checks this with numpy.
+
+00:03:14.376 --> 00:03:18.035
+Scores mean something only next to other scores from the same model.
+
+00:03:18.335 --> 00:03:20.568
+Rank first, then test any cut-off.
+
+00:03:21.968 --> 00:03:24.135
+Databases can do this math for you.
+
+00:03:24.435 --> 00:03:29.818
+Postgres has the pgvector add-on, which stores vectors and finds the closest ones.
+
+00:03:30.118 --> 00:03:32.863
+Oracle has a vector column and a distance function.
+
+00:03:33.163 --> 00:03:37.639
+A distance is 1 minus the similarity, so a smaller number means closer.
+
+00:03:39.039 --> 00:03:40.130
+Now build the search.
+
+00:03:40.430 --> 00:03:43.206
+Embed the help pages once, and store the vectors.
+
+00:03:43.506 --> 00:03:46.093
+Embed each question with the same model.
+
+00:03:46.393 --> 00:03:47.797
+Return the closest pages.
+
+00:03:48.097 --> 00:03:50.255
+This search by meaning is the heart of RAG.
+
+00:03:51.655 --> 00:03:53.760
+The same question works for more jobs.
+
+00:03:54.060 --> 00:03:56.720
+Which stored vectors are closest to this one?
+
+00:03:57.020 --> 00:04:00.973
+Ben, a support agent, sees two tickets about one double charge.
+
+00:04:01.273 --> 00:04:03.382
+The lab finds them with no shared words.
+
+00:04:03.682 --> 00:04:09.903
+Embeddings also group feedback into topics, label new text by its nearest examples, and spot the odd one out.
+
+00:04:10.203 --> 00:04:13.564
+A short question and a long answer are different kinds of text.
+
+00:04:13.864 --> 00:04:16.081
+So nomic uses a prefix for each kind.
+
+00:04:17.481 --> 00:04:19.730
+Embeddings capture topic and tone well.
+
+00:04:20.030 --> 00:04:22.549
+They are weaker at logic and exact details.
+
+00:04:22.849 --> 00:04:26.729
+Look at two sentences: my payment went through, and my payment did not go through.
+
+00:04:27.029 --> 00:04:28.033
+Make a guess.
+
+00:04:28.333 --> 00:04:31.253
+Do they score lower than two sentences that mean the same thing?
+
+00:04:34.953 --> 00:04:35.858
+They score higher.
+
+00:04:36.158 --> 00:04:40.611
+The negation pair scores higher than a true paraphrase, and the refund pair does too.
+
+00:04:40.911 --> 00:04:42.269
+Exact values blur.
+
+00:04:42.569 --> 00:04:47.212
+A refund of $50 and a refund of $5,000 look almost the same.
+
+00:04:47.512 --> 00:04:49.655
+So treat a high score as a ranking hint.
+
+00:04:49.955 --> 00:04:52.076
+Test it on your own pairs before you trust it.
+
+00:04:52.376 --> 00:04:56.703
+Use one model and version for all vectors, and store the model name next to each vector.
+
+00:04:58.103 --> 00:04:58.830
+Back to Mia.
+
+00:04:59.130 --> 00:05:02.278
+She types the same words: my card got rejected.
+
+00:05:02.578 --> 00:05:06.325
+The two texts share no words, but their arrows point almost the same way.
+
+00:05:06.625 --> 00:05:08.341
+So the help page comes back first.
+
+00:05:08.641 --> 00:05:12.646
+In your code, search for a fixed similarity threshold that came from a blog post.
