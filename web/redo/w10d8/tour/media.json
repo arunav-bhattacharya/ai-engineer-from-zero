@@ -4,177 +4,127 @@
  ],
  "steps": [
   {
-   "dur": 38.314,
+   "dur": 29.678,
    "beats": [
     {
      "t": 0.5,
-     "d": 8.027,
-     "text": "A customer asks: when does AutoPay run? The page posts the question to the stream endpoint, with a thread id."
+     "d": 5.238,
+     "text": "Mia opens the Acme BillPay help chat and asks: when does AutoPay run?"
     },
     {
-     "t": 9.277,
-     "d": 10.048,
-     "text": "The first event is start. It carries the trace id, the name of this request's record in the logs. A status event follows: Searching the help docs."
+     "t": 6.488,
+     "d": 5.573,
+     "text": "A start event brings the trace id. A status event and four numbered sources follow."
     },
     {
-     "t": 20.075,
-     "d": 9.503,
-     "text": "The app searches the help docs and sends the numbered chunks as a sources event. Then the model writes, and each piece arrives as a token event."
+     "t": 12.81,
+     "d": 5.556,
+     "text": "On our test Mac, 30 token events follow, and a done event ends the stream after 0.47 to 0.73 s."
     },
     {
-     "t": 30.329,
-     "d": 6.685,
-     "text": "The last event is done. It says whether the bot refused, which sources it cited, and whether the answer is weak."
+     "t": 19.117,
+     "d": 9.262,
+     "text": "Mia asks: and on weekends? The thread holds her first turn, so the rewrite makes an AutoPay question. Then she asks for everything about AutoPay."
     }
    ]
   },
   {
-   "dur": 27.769,
+   "dur": 32.336,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.222,
-     "text": "The customer asks a follow-up: and on weekends? The page sends the same thread id, t-demo-1."
+     "d": 7.369,
+     "text": "The page is a Streamlit script. Each message or click runs it again from the top, so the turns live in session state."
     },
     {
-     "t": 7.472,
-     "d": 6.426,
-     "text": "The server keeps the last six messages of each thread. A thread id is a name for one conversation."
+     "t": 8.619,
+     "d": 5.425,
+     "text": "A long answer streams in. Mia has what she needs, and she presses stop."
     },
     {
-     "t": 14.648,
-     "d": 7.525,
-     "text": "Search cannot use \"and on weekends?\" alone. So a small model call reads the earlier turns and rewrites it into a full question."
+     "t": 14.794,
+     "d": 7.636,
+     "text": "The stop ends the script run, and the words stay. The server sees the closed stream and writes the turn as stopped after 1.2 s."
     },
     {
-     "t": 22.923,
-     "d": 3.546,
-     "text": "Then search runs on the full question, and the answer streams back as before."
+     "t": 23.179,
+     "d": 7.857,
+     "text": "On her next message, the page finds the turn still marked as running, and it shows the stopped note. Then Mia asks about football."
     }
    ]
   },
   {
-   "dur": 31.087,
+   "dur": 37.102,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.381,
-     "text": "Streamlit turns a Python script into a page. Every click or message reruns the whole script, from the top."
+     "d": 7.337,
+     "text": "In the same chat, Mia asks who won the 1998 football World Cup. The docs say nothing about football."
     },
     {
-     "t": 8.631,
-     "d": 5.059,
-     "text": "So the turns live in st.session_state, a dictionary that lasts as long as the browser tab."
+     "t": 8.587,
+     "d": 6.639,
+     "text": "The rewrite reads her AutoPay turns and makes an AutoPay question. The page shows an AutoPay answer with a source chip."
     },
     {
-     "t": 14.44,
-     "d": 8.522,
-     "text": "st.write_stream only wants text. The text_only() generator yields the tokens and keeps the status, sources and done events aside."
+     "t": 15.976,
+     "d": 7.576,
+     "text": "Now a check reads the rewrite. The words football and World Cup are not in it, so the server searches her own words."
     },
     {
-     "t": 23.712,
-     "d": 6.075,
-     "text": "The page saves each turn before the answer streams, with the state running. The stop button needs that."
+     "t": 24.301,
+     "d": 11.5,
+     "text": "The best match scores 0.434, under the gate of 0.5. Mia gets a calm note: the help docs do not cover this. But another answer still goes wrong."
     }
    ]
   },
   {
-   "dur": 31.808,
+   "dur": 33.17,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.904,
-     "text": "The customer presses stop. In Streamlit, stop ends the script run, so the code after the stream never runs."
+     "d": 7.991,
+     "text": "Mia asks how to add a crypto wallet. The answer says that a credit card is fine. She clicks thumbs down."
     },
     {
-     "t": 9.154,
-     "d": 7.539,
-     "text": "The stream closes too. The server sees the closed connection and stops the model, so the model writes no more tokens."
+     "t": 9.241,
+     "d": 3.783,
+     "text": "The vote goes to feedback.jsonl, with the trace id from the start event."
     },
     {
-     "t": 17.443,
-     "d": 3.532,
-     "text": "The server writes the turn to the trace with the status stopped."
+     "t": 13.774,
+     "d": 7.763,
+     "text": "The trace shows the right chunk: no other credit card, no gift card, no cash. The model turned it around, in 1 run of 31."
     },
     {
-     "t": 21.724,
-     "d": 8.784,
-     "text": "On the next rerun, the page finds a turn still marked running. It keeps the text and shows: Stopped. The answer above is incomplete."
+     "t": 22.287,
+     "d": 9.583,
+     "text": "The question becomes an eval case that expects a refusal. It passed 5 of 5 at temperature 0. Then the team asks for a second page."
     }
    ]
   },
   {
-   "dur": 35.266,
+   "dur": 29.049,
    "beats": [
     {
      "t": 0.5,
-     "d": 8.205,
-     "text": "A question outside the help docs gets a refusal. The page shows it as a calm note, never as an error or an empty bubble."
+     "d": 6.235,
+     "text": "Other clients read the same events. The old command-line client prints the answer and exits with 0."
     },
     {
-     "t": 9.455,
-     "d": 8.605,
-     "text": "A failure halfway arrives as an error event. The page keeps the partial text and shows the request id, so support can find the trace."
+     "t": 7.485,
+     "d": 5.264,
+     "text": "A plain HTML page reads the stream with fetch, because EventSource cannot send a POST body."
     },
     {
-     "t": 18.81,
-     "d": 7.31,
-     "text": "A weak answer gets a warning in words. A number like 82% reads as a promise, so the page shows no score."
+     "t": 13.498,
+     "d": 4.861,
+     "text": "Gradio shows a stop button by default. That comes from its docs, and we did not run it."
     },
     {
-     "t": 26.87,
-     "d": 7.096,
-     "text": "A cited answer shows numbered chips, only for the chunks that it cites. So [1] in the text opens the first chunk."
-    }
-   ]
-  },
-  {
-   "dur": 28.122,
-   "beats": [
-    {
-     "t": 0.5,
-     "d": 7.705,
-     "text": "The customer clicks thumbs down. st.feedback returns 0, and the page posts the vote to /feedback."
-    },
-    {
-     "t": 8.955,
-     "d": 5.958,
-     "text": "The server writes one line to feedback.jsonl: the score, the trace id and the thread id."
-    },
-    {
-     "t": 15.663,
-     "d": 4.967,
-     "text": "The trace id leads to the trace: the masked question, the chunk names and the answer."
-    },
-    {
-     "t": 21.381,
-     "d": 5.441,
-     "text": "A bad answer becomes a test case: the saved question, plus the fact that a right answer must contain."
-    }
-   ]
-  },
-  {
-   "dur": 31.834,
-   "beats": [
-    {
-     "t": 0.5,
-     "d": 8.342,
-     "text": "The same API serves other pages. Streamlit gives one Python file, and AppTest runs the page with no browser."
-    },
-    {
-     "t": 9.592,
-     "d": 5.838,
-     "text": "A plain HTML page reads the stream with fetch, and stops it with an AbortController."
-    },
-    {
-     "t": 16.181,
-     "d": 5.661,
-     "text": "Gradio's chat interface shows a stop button by default, and flagging adds thumbs to each answer."
-    },
-    {
-     "t": 22.591,
-     "d": 7.943,
-     "text": "The earlier command-line client still works. It ignores the new status and sources events. The event contract is the interface."
+     "t": 19.109,
+     "d": 8.639,
+     "text": "Back to Mia: her football question gets a calm refusal, and each vote carries a trace id. In your code, find where the page shows what the bot searched for."
     }
    ]
   }

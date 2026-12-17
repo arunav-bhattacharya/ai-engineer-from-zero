@@ -1,22 +1,22 @@
 {
  "slug": "w09d5-update",
  "title": "Approval as a Temporal Update",
- "duration": 174.431,
+ "duration": 167.305,
  "scenes": [
   {
    "id": "pickup",
    "beat": "QUESTION",
    "start": 0.0,
-   "end": 15.056,
+   "end": 11.252,
    "lines": [
     {
      "start": 0.4,
-     "end": 10.442,
-     "text": "Retries now live in one place. Now the person. The user is at lunch when the payment request arrives, and the run must wait, maybe for a day."
+     "end": 6.758,
+     "text": "Retries now live in one place. Now the person. The run must wait for a yes, maybe for a day."
     },
     {
-     "start": 10.942,
-     "end": 14.456,
+     "start": 7.258,
+     "end": 10.652,
      "text": "So how does a yes reach a run that waits inside Temporal?"
     }
    ]
@@ -24,12 +24,12 @@
   {
    "id": "three",
    "beat": "FAMILIAR",
-   "start": 15.056,
-   "end": 24.269,
+   "start": 11.252,
+   "end": 20.466,
    "lines": [
     {
-     "start": 15.456,
-     "end": 23.669,
+     "start": 11.652,
+     "end": 19.866,
      "text": "In the Human approval steps lesson, pause, decide and resume were three steps. Here, they become three Temporal features."
     }
    ]
@@ -37,17 +37,17 @@
   {
    "id": "wait",
    "beat": "SHOW",
-   "start": 24.269,
-   "end": 38.032,
+   "start": 20.466,
+   "end": 30.906,
    "lines": [
     {
-     "start": 24.669,
-     "end": 33.677,
-     "text": "First, ask human stores the pending payment, and it waits on a condition with a timeout of twenty-four hours. The wait consumes no compute, even for a day."
+     "start": 20.866,
+     "end": 26.887,
+     "text": "First, ask human stores the pending payment, and it waits on a condition with a timeout of twenty-four hours."
     },
     {
-     "start": 34.077,
-     "end": 37.432,
+     "start": 27.287,
+     "end": 30.306,
      "text": "A timeout becomes declined, so silence means no."
     }
    ]
@@ -55,12 +55,12 @@
   {
    "id": "query",
    "beat": "SHOW",
-   "start": 38.032,
-   "end": 46.118,
+   "start": 30.906,
+   "end": 38.992,
    "lines": [
     {
-     "start": 38.432,
-     "end": 45.518,
+     "start": 31.306,
+     "end": 38.392,
      "text": "Second, pending payment is a query: a read-only question to a running workflow. The app uses it to show what waits."
     }
    ]
@@ -68,12 +68,12 @@
   {
    "id": "update",
    "beat": "NAME",
-   "start": 46.118,
-   "end": 56.2,
+   "start": 38.992,
+   "end": 49.075,
    "lines": [
     {
-     "start": 46.518,
-     "end": 55.6,
+     "start": 39.392,
+     "end": 48.475,
      "text": "Third, decide is an update: a message to a running workflow that Temporal checks, records and answers. The start script sends it, and it gets the reply back."
     }
    ]
@@ -81,17 +81,17 @@
   {
    "id": "signal",
    "beat": "BREAK",
-   "start": 56.2,
-   "end": 70.816,
+   "start": 49.075,
+   "end": 63.69,
    "lines": [
     {
-     "start": 56.6,
-     "end": 63.619,
+     "start": 49.475,
+     "end": 56.494,
      "text": "Perhaps you think: a signal does the same job. It does not. A signal is fire and forget, and it returns nothing."
     },
     {
-     "start": 64.019,
-     "end": 70.216,
+     "start": 56.894,
+     "end": 63.09,
      "text": "An update returns a value. And its validator can reject a request before anything is written to history."
     }
    ]
@@ -99,22 +99,22 @@
   {
    "id": "counter",
    "beat": "ANALOGY + MAP",
-   "start": 70.816,
-   "end": 92.37,
+   "start": 63.69,
+   "end": 85.244,
    "lines": [
     {
-     "start": 71.216,
-     "end": 77.312,
+     "start": 64.09,
+     "end": 70.187,
      "text": "Think of a letter in a post box, and a form at a bank counter. The letter goes in, and you hear nothing back."
     },
     {
-     "start": 77.712,
-     "end": 84.281,
+     "start": 70.587,
+     "end": 77.155,
      "text": "At the counter, a clerk checks the form, hands back a wrong one at once, and stamps a receipt for a good one."
     },
     {
-     "start": 84.681,
-     "end": 91.77,
+     "start": 77.555,
+     "end": 84.644,
      "text": "Map it. The letter is a signal. The clerk is the validator, and the stamped receipt is the value that the update returns."
     }
    ]
@@ -122,17 +122,17 @@
   {
    "id": "validator",
    "beat": "SHOW",
-   "start": 92.37,
-   "end": 111.874,
+   "start": 85.244,
+   "end": 104.748,
    "lines": [
     {
-     "start": 92.77,
-     "end": 99.735,
+     "start": 85.644,
+     "end": 92.609,
      "text": "Here the validator rejects two things: an unknown or old request I D, and any approver other than the account holder."
     },
     {
-     "start": 100.135,
-     "end": 111.274,
+     "start": 93.009,
+     "end": 104.148,
      "text": "The handler then clears the pending payment, so a second click gets a refusal too. And before the workflow returns, it waits until all handlers finish, so an update that still runs is not cut off."
     }
    ]
@@ -140,22 +140,22 @@
   {
    "id": "kill",
    "beat": "PREDICT",
-   "start": 111.874,
-   "end": 131.109,
+   "start": 104.748,
+   "end": 123.983,
    "lines": [
     {
-     "start": 112.274,
-     "end": 118.742,
+     "start": 105.148,
+     "end": 111.617,
      "text": "Now the test that matters. The run waits for approval, and you stop the worker. Then you start it again."
     },
     {
-     "start": 119.142,
-     "end": 124.405,
+     "start": 112.017,
+     "end": 117.28,
      "text": "Pause, and make a guess. How many model calls happen before the run asks you again?"
     },
     {
-     "start": 126.705,
-     "end": 130.509,
+     "start": 119.58,
+     "end": 123.383,
      "text": "None. Replay takes the earlier replies of the model from history."
     }
    ]
@@ -163,17 +163,17 @@
   {
    "id": "survive",
    "beat": "SHOW",
-   "start": 131.109,
-   "end": 146.488,
+   "start": 123.983,
+   "end": 139.363,
    "lines": [
     {
-     "start": 131.509,
-     "end": 140.65,
+     "start": 124.383,
+     "end": 133.524,
      "text": "The pending payment lives in the state of the workflow, and replay rebuilds it. The Temporal server holds the timer of twenty-four hours, and your process does not."
     },
     {
-     "start": 141.05,
-     "end": 145.888,
+     "start": 133.924,
+     "end": 138.763,
      "text": "A tool call in flight runs again, and the idempotency key stops a double payment."
     }
    ]
@@ -181,12 +181,12 @@
   {
    "id": "keys",
    "beat": "GUARDRAIL",
-   "start": 146.488,
-   "end": 158.171,
+   "start": 139.363,
+   "end": 151.046,
    "lines": [
     {
-     "start": 146.888,
-     "end": 157.571,
+     "start": 139.763,
+     "end": 150.446,
      "text": "One more rule. Temporal stores workflow inputs and activity results in history, so never pass A P I keys through them. Activities read keys from the environment."
     }
    ]
@@ -194,17 +194,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 158.171,
-   "end": 174.431,
+   "start": 151.046,
+   "end": 167.305,
    "lines": [
     {
-     "start": 158.571,
-     "end": 168.881,
+     "start": 151.446,
+     "end": 161.755,
      "text": "We started with a loop that lost everything on a deploy. Now the workflow decides, activities act, one layer retries, and an update with a validator carries the yes."
     },
     {
-     "start": 169.281,
-     "end": 173.831,
+     "start": 162.155,
+     "end": 166.705,
      "text": "Next, in the Frameworks tour lesson, we choose between a framework and your own loop."
     }
    ]

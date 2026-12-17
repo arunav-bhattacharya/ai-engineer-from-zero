@@ -65,22 +65,22 @@ And end every good stream with a done event.
 Where does the radio picture break? A listener notices silence. A program does not. So a stream with neither done nor error counts as a failure.
 
 17
-00:01:52.043 --> 00:01:59.460
-Two rules come with this. A refusal must happen before the first event, so run your checks in a dependency that runs first.
+00:01:52.043 --> 00:01:59.035
+Two rules come with this. Check the input before the first event. An empty question gets a four twenty-two before any model call.
 
 18
-00:01:59.860 --> 00:02:07.110
+00:01:59.435 --> 00:02:07.304
 And on Quarkus, exception mappers do not run on a stream. So there too, recover inside the stream and send an error item.
 
 19
-00:02:08.110 --> 00:02:15.685
+00:02:08.304 --> 00:02:15.880
 So, back to the question. What status does the client get when the model fails halfway? A two hundred, and nothing more.
 
 20
-00:02:16.185 --> 00:02:22.155
+00:02:16.380 --> 00:02:22.350
 So errors after the two hundred travel as events. And a stream without a done event is a failure.
 
 21
-00:02:22.555 --> 00:02:25.516
+00:02:22.750 --> 00:02:25.711
 Next: retries, and one owner for them.
 

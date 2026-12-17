@@ -7,7 +7,7 @@
    "slug": "w09d5-retries",
    "title": "One retry layer, and the right errors",
    "after": 2,
-   "duration": 188.211
+   "duration": 181.71
   },
   {
    "slug": "w09d5-split",
@@ -19,7 +19,7 @@
    "slug": "w09d5-update",
    "title": "Approval as a Temporal Update",
    "after": 4,
-   "duration": 174.431
+   "duration": 167.305
   }
  ],
  "cues": {
@@ -41,92 +41,92 @@
    ],
    [
     26.287,
-    36.309,
-    "Take an example. The S D K makes three attempts, and Temporal makes ten. Pause, and make a guess. How many calls does one bad minute become?"
+    35.03,
+    "Take an example. The S D K retries two times by default. Pause, and make a guess. How many calls can one Temporal try make?"
    ],
    [
-    38.609,
-    40.946,
-    "Thirty. The two layers multiply."
+    37.33,
+    39.624,
+    "Three. The two layers multiply."
    ],
    [
-    41.946,
-    51.135,
+    40.624,
+    49.678,
     "Think of a busy phone line. You ask an assistant to call the bank. The assistant asks an intern, and the intern redials three times before reporting back."
    ],
    [
-    51.535,
-    60.542,
-    "Each time, the assistant sends the intern again, ten times in all. Map it. The intern is the S D K, and the assistant is Temporal."
+    50.078,
+    58.906,
+    "Each time, the assistant sends the intern again. Map it. The intern is the S D K, and the assistant is Temporal."
    ],
    [
-    61.042,
-    65.253,
+    59.406,
+    63.838,
     "So tell the intern to report the first failure, and let the assistant decide."
    ],
    [
-    66.253,
-    77.059,
-    "The Claude loop recipe of Temporal says the same with two rules. First, create the client with max retries set to zero, because, in its words, retries belong to Temporal."
+    64.838,
+    75.162,
+    "The Claude loop recipe of Temporal says the same with two rules. First, create the client with max retries set to zero, so that Temporal can handle retries."
    ],
    [
-    77.459,
-    92.393,
+    75.562,
+    90.773,
     "Second, mark the client errors as non retryable: four hundred, four oh one, four oh three, four oh four and four twenty-two. These codes mean that the request itself is wrong, such as a bad key. A retry cannot fix them."
    ],
    [
-    93.393,
-    102.26,
+    91.773,
+    100.64,
     "Let a rate limit, code four twenty-nine, go up to Temporal, with the server errors in the five hundreds. Overloads are in this group."
    ],
    [
-    102.66,
-    107.109,
+    101.04,
+    105.489,
     "Temporal retries them with backoff, a wait that grows after each try."
    ],
    [
-    108.109,
-    117.334,
+    106.489,
+    115.714,
     "Then set the timeouts on purpose. The default retry policy starts at one second, doubles each time up to one hundred seconds, and never stops."
    ],
    [
-    117.834,
-    129.851,
+    116.214,
+    128.231,
     "So a start to close timeout limits one attempt, here sixty seconds. A schedule to close timeout limits all attempts together, here ten minutes. An outage cannot hold a run forever."
    ],
    [
-    130.851,
-    138.26,
+    129.231,
+    136.423,
     "Retries mean that an activity can run more than once. So it must be idempotent: two runs have the same effect as one."
    ],
    [
-    138.66,
-    146.724,
-    "The payment tool already is, thanks to its idempotency key. A key built from the workflow I D and the request I D of the approval also works."
+    136.823,
+    140.223,
+    "The payment tool already is, thanks to its idempotency key."
    ],
    [
-    147.724,
-    153.754,
+    141.223,
+    147.253,
     "Now watch it live. In the lab, you point the worker at a model address where nothing listens."
    ],
    [
-    154.154,
-    162.551,
+    147.653,
+    156.05,
     "The worker logs attempt one, two, three and four, with gaps of two, four and eight seconds. The U I shows the attempt count and the connection error."
    ],
    [
-    163.051,
-    171.373,
+    156.55,
+    164.871,
     "Then you restart the worker with the normal address. The same run carries on, and it asks for approval. So the fix happens under a live workflow."
    ],
    [
-    172.373,
-    182.536,
+    165.871,
+    176.035,
     "So keep one retry layer, and give it to Temporal. Client errors fail fast, timeouts cap each attempt and the whole run, and every write is idempotent."
    ],
    [
-    182.936,
-    187.611,
+    176.435,
+    181.11,
     "Next, the person: how does a yes reach a run that waits inside Temporal?"
    ]
   ],
@@ -315,112 +315,112 @@
   "w09d5-update": [
    [
     0.4,
-    10.442,
-    "Retries now live in one place. Now the person. The user is at lunch when the payment request arrives, and the run must wait, maybe for a day."
+    6.758,
+    "Retries now live in one place. Now the person. The run must wait for a yes, maybe for a day."
    ],
    [
-    10.942,
-    14.456,
+    7.258,
+    10.652,
     "So how does a yes reach a run that waits inside Temporal?"
    ],
    [
-    15.456,
-    23.669,
+    11.652,
+    19.866,
     "In the Human approval steps lesson, pause, decide and resume were three steps. Here, they become three Temporal features."
    ],
    [
-    24.669,
-    33.677,
-    "First, ask human stores the pending payment, and it waits on a condition with a timeout of twenty-four hours. The wait consumes no compute, even for a day."
+    20.866,
+    26.887,
+    "First, ask human stores the pending payment, and it waits on a condition with a timeout of twenty-four hours."
    ],
    [
-    34.077,
-    37.432,
+    27.287,
+    30.306,
     "A timeout becomes declined, so silence means no."
    ],
    [
-    38.432,
-    45.518,
+    31.306,
+    38.392,
     "Second, pending payment is a query: a read-only question to a running workflow. The app uses it to show what waits."
    ],
    [
-    46.518,
-    55.6,
+    39.392,
+    48.475,
     "Third, decide is an update: a message to a running workflow that Temporal checks, records and answers. The start script sends it, and it gets the reply back."
    ],
    [
-    56.6,
-    63.619,
+    49.475,
+    56.494,
     "Perhaps you think: a signal does the same job. It does not. A signal is fire and forget, and it returns nothing."
    ],
    [
-    64.019,
-    70.216,
+    56.894,
+    63.09,
     "An update returns a value. And its validator can reject a request before anything is written to history."
    ],
    [
-    71.216,
-    77.312,
+    64.09,
+    70.187,
     "Think of a letter in a post box, and a form at a bank counter. The letter goes in, and you hear nothing back."
    ],
    [
-    77.712,
-    84.281,
+    70.587,
+    77.155,
     "At the counter, a clerk checks the form, hands back a wrong one at once, and stamps a receipt for a good one."
    ],
    [
-    84.681,
-    91.77,
+    77.555,
+    84.644,
     "Map it. The letter is a signal. The clerk is the validator, and the stamped receipt is the value that the update returns."
    ],
    [
-    92.77,
-    99.735,
+    85.644,
+    92.609,
     "Here the validator rejects two things: an unknown or old request I D, and any approver other than the account holder."
    ],
    [
-    100.135,
-    111.274,
+    93.009,
+    104.148,
     "The handler then clears the pending payment, so a second click gets a refusal too. And before the workflow returns, it waits until all handlers finish, so an update that still runs is not cut off."
    ],
    [
-    112.274,
-    118.742,
+    105.148,
+    111.617,
     "Now the test that matters. The run waits for approval, and you stop the worker. Then you start it again."
    ],
    [
-    119.142,
-    124.405,
+    112.017,
+    117.28,
     "Pause, and make a guess. How many model calls happen before the run asks you again?"
    ],
    [
-    126.705,
-    130.509,
+    119.58,
+    123.383,
     "None. Replay takes the earlier replies of the model from history."
    ],
    [
-    131.509,
-    140.65,
+    124.383,
+    133.524,
     "The pending payment lives in the state of the workflow, and replay rebuilds it. The Temporal server holds the timer of twenty-four hours, and your process does not."
    ],
    [
-    141.05,
-    145.888,
+    133.924,
+    138.763,
     "A tool call in flight runs again, and the idempotency key stops a double payment."
    ],
    [
-    146.888,
-    157.571,
+    139.763,
+    150.446,
     "One more rule. Temporal stores workflow inputs and activity results in history, so never pass A P I keys through them. Activities read keys from the environment."
    ],
    [
-    158.571,
-    168.881,
+    151.446,
+    161.755,
     "We started with a loop that lost everything on a deploy. Now the workflow decides, activities act, one layer retries, and an update with a validator carries the yes."
    ],
    [
-    169.281,
-    173.831,
+    162.155,
+    166.705,
     "Next, in the Frameworks tour lesson, we choose between a framework and your own loop."
    ]
   ]
@@ -454,162 +454,158 @@
     ],
     [
      26.287,
-     0.77
+     0.753
     ],
     [
-     27.508,
-     3.799
+     27.491,
+     2.597
     ],
     [
-     31.657,
-     1.746
+     30.438,
+     1.72
     ],
     [
-     33.753,
-     2.406
+     32.507,
+     2.373
     ],
     [
-     38.609,
-     0.458
+     37.33,
+     0.418
     ],
     [
-     39.517,
-     1.278
+     38.199,
+     1.276
     ],
     [
-     41.946,
-     1.404
+     40.624,
+     1.247
     ],
     [
-     43.7,
-     1.822
+     42.221,
+     1.763
     ],
     [
-     45.871,
-     5.113
+     44.334,
+     5.194
     ],
     [
-     51.535,
-     3.9
+     50.078,
+     2.655
     ],
     [
-     55.784,
-     0.612
+     53.082,
+     0.631
     ],
     [
-     56.846,
-     3.546
+     54.163,
+     4.593
     ],
     [
-     61.042,
-     4.061
+     59.406,
+     4.282
     ],
     [
-     66.253,
-     3.851
+     64.838,
+     3.653
     ],
     [
-     70.455,
-     6.454
+     68.841,
+     6.171
     ],
     [
-     77.459,
-     8.134
+     75.562,
+     9.002
     ],
     [
-     85.942,
-     4.47
+     84.914,
+     3.949
     ],
     [
-     90.763,
-     1.48
+     89.213,
+     1.41
     ],
     [
-     93.393,
+     91.773,
      6.437
     ],
     [
-     100.18,
+     98.56,
      1.93
     ],
     [
-     102.66,
+     101.04,
      4.299
     ],
     [
-     108.109,
+     106.489,
      1.823
     ],
     [
-     110.282,
+     108.662,
      6.902
     ],
     [
-     117.834,
+     116.214,
      4.372
     ],
     [
-     122.556,
+     120.936,
      4.744
     ],
     [
-     127.65,
+     126.03,
      2.051
     ],
     [
-     130.851,
-     2.954
+     129.231,
+     3.032
     ],
     [
-     134.254,
-     3.856
+     132.713,
+     3.56
     ],
     [
-     138.66,
-     3.429
+     136.823,
+     3.249
     ],
     [
-     142.439,
-     4.135
-    ],
-    [
-     147.724,
+     141.223,
      1.147
     ],
     [
-     149.321,
+     142.819,
      4.283
     ],
     [
-     154.154,
+     147.653,
      5.162
     ],
     [
-     159.666,
+     153.165,
      2.735
     ],
     [
-     163.051,
+     156.55,
      2.591
     ],
     [
-     165.992,
+     159.49,
      2.509
     ],
     [
-     168.951,
+     162.449,
      2.272
     ],
     [
-     172.373,
+     165.871,
      3.279
     ],
     [
-     176.002,
+     169.5,
      6.385
     ],
     [
-     182.936,
+     176.435,
      4.525
     ]
    ]
@@ -874,189 +870,185 @@
    "algieba": [
     [
      0.4,
-     2.362
+     1.796
     ],
     [
-     3.212,
-     1.004
+     2.646,
+     0.932
     ],
     [
-     4.666,
-     5.626
+     4.028,
+     2.581
     ],
     [
-     10.942,
-     3.364
+     7.258,
+     3.244
     ],
     [
-     15.456,
+     11.652,
      5.418
     ],
     [
-     21.224,
+     17.421,
      2.295
     ],
     [
-     24.669,
-     5.391
+     20.866,
+     5.871
     ],
     [
-     30.41,
-     3.118
+     27.287,
+     2.869
     ],
     [
-     34.077,
-     3.205
-    ],
-    [
-     38.432,
+     31.306,
      4.675
     ],
     [
-     43.457,
+     36.331,
      1.911
     ],
     [
-     46.518,
+     39.392,
      5.842
     ],
     [
-     52.71,
+     45.585,
      2.74
     ],
     [
-     56.6,
+     49.475,
      2.521
     ],
     [
-     59.471,
+     52.346,
      0.676
     ],
     [
-     60.597,
+     53.471,
      2.872
     ],
     [
-     64.019,
+     56.894,
      1.594
     ],
     [
-     65.963,
+     58.837,
      4.102
     ],
     [
-     71.216,
+     64.09,
      3.243
     ],
     [
-     74.808,
+     67.682,
      2.354
     ],
     [
-     77.712,
+     70.587,
      6.419
     ],
     [
-     84.681,
+     77.555,
      0.598
     ],
     [
-     85.729,
+     78.604,
      1.079
     ],
     [
-     87.158,
+     80.032,
      4.462
     ],
     [
-     92.77,
+     85.644,
      6.815
     ],
     [
-     100.135,
+     93.009,
      4.481
     ],
     [
-     104.966,
+     97.84,
      6.158
     ],
     [
-     112.274,
+     105.148,
      1.419
     ],
     [
-     114.043,
+     106.917,
      2.914
     ],
     [
-     117.407,
+     110.281,
      1.185
     ],
     [
-     119.142,
+     112.017,
      1.671
     ],
     [
-     121.163,
+     114.037,
      3.092
     ],
     [
-     126.705,
+     119.58,
      0.473
     ],
     [
-     127.629,
+     120.503,
      2.731
     ],
     [
-     131.509,
+     124.383,
      4.156
     ],
     [
-     136.015,
+     128.89,
      4.484
     ],
     [
-     141.05,
+     133.924,
      4.689
     ],
     [
-     146.888,
+     139.763,
      0.784
     ],
     [
-     148.122,
+     140.997,
      6.553
     ],
     [
-     155.026,
+     147.9,
      2.396
     ],
     [
-     158.571,
+     151.446,
      2.843
     ],
     [
-     161.864,
+     154.739,
      6.866
     ],
     [
-     169.281,
+     162.155,
      4.401
     ]
    ]
   }
  },
  "vlen": {
-  "w09d5-retries": "3:08",
+  "w09d5-retries": "3:01",
   "w09d5-split": "3:14",
-  "w09d5-update": "2:54"
+  "w09d5-update": "2:47"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w09d5.mp3",
-    "duration": 503.21,
+    "duration": 497.98,
     "chapters": [
      {
       "title": "A deploy in the middle of a run",
@@ -1080,15 +1072,15 @@
      },
      {
       "title": "A yes as an Update",
-      "t": 314.77
+      "t": 314.87
      },
      {
       "title": "Kill the worker",
-      "t": 384.36
+      "t": 379.13
      },
      {
       "title": "What to take away",
-      "t": 449.2
+      "t": 443.97
      }
     ]
    }

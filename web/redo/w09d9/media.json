@@ -7,13 +7,13 @@
    "slug": "w09d9-limits",
    "title": "Limits, persistence, and when not to split",
    "after": 5,
-   "duration": 194.309
+   "duration": 194.162
   },
   {
    "slug": "w09d9-state",
    "title": "A small team: shared state and handoffs",
    "after": 3,
-   "duration": 225.936
+   "duration": 226.548
   }
  ],
  "cues": {
@@ -75,62 +75,62 @@
    ],
    [
     98.642,
-    107.474,
-    "Now a quieter trap. In an offline test, the coordinator gave the help agent the whole question, and the ticket said: pay my power bill."
+    106.004,
+    "Now a quieter trap. In one run, billing ended its note with a question to the user about which bill to pay."
    ],
    [
-    107.874,
-    113.727,
-    "The help agent went for the payment tool. Only an approval function that always says no stood in the way."
+    106.404,
+    113.579,
+    "The coordinator then put the same question into its answer. Whatever one agent writes becomes input for the agents after it."
    ],
    [
-    114.727,
-    124.162,
+    114.579,
+    124.014,
     "So give each worker a narrow ticket, with only its part of the job, plus every I D that it needs. Give each agent only the tools that its job needs."
    ],
    [
-    124.562,
-    127.736,
+    124.414,
+    127.589,
     "And read the tickets in the trace, not only the final answer."
    ],
    [
-    128.736,
-    139.018,
+    128.589,
+    138.87,
     "Now the honest question: does this job need a team at all? Help and billing are separate, and one agent with both tool sets also works, at a lower cost."
    ],
    [
-    139.418,
-    146.57,
+    139.27,
+    146.422,
     "The team spends two extra coordinator calls, one to route and one to answer. For a question with one worker, those calls buy nothing."
    ],
    [
-    147.57,
-    157.028,
+    147.422,
+    156.881,
     "So a split pays off only for one of three reasons. Different permissions for each agent, as here, where only billing can pay. Different teams that own different agents."
    ],
    [
-    157.428,
-    162.378,
+    157.281,
+    162.231,
     "Or fewer tools for each agent, because one agent with too many tools picks the wrong one."
    ],
    [
-    163.378,
-    171.557,
+    163.231,
+    171.41,
     "Temporal makes the same point about child workflows. Its docs say that there is no reason to use them only for code organization."
    ],
    [
-    172.557,
-    181.198,
+    172.41,
+    181.051,
     "We started with one message that hid two jobs. Each job got its own agent, each key got an owner, the limits form layers, and every step is saved."
    ],
    [
-    181.598,
-    186.984,
+    181.451,
+    186.836,
     "In your own code, find one agent that holds a tool it never needs, and take the tool away."
    ],
    [
-    187.384,
-    193.709,
+    187.236,
+    193.562,
     "Next, in the Evaluating and debugging multi-agent systems lesson, you measure whether this team gives correct answers."
    ]
   ],
@@ -272,52 +272,52 @@
    ],
    [
     167.875,
-    171.633,
+    172.055,
     "So stack your limits in code, because a model does not stop itself."
    ],
    [
-    172.033,
-    179.964,
-    "A visit guard gives one worker at most two tickets for each question. Here, it stops the ping-pong after seven model calls."
+    172.455,
+    178.522,
+    "A visit guard gives one worker at most two tickets for each question. This guard stops ping-pong."
    ],
    [
-    180.364,
-    188.092,
-    "A hop cap allows four tickets in all. A budget allows twelve model calls. And billing gets six steps for each ticket."
+    178.922,
+    187.085,
+    "A hop cap allows four tickets in all. A budget allows sixteen model calls. And billing gets six steps for each ticket."
    ],
    [
-    188.492,
-    192.976,
+    187.485,
+    192.27,
     "Last, a recursion limit of forty steps is the backstop inside LangGraph."
    ],
    [
-    193.376,
-    198.135,
-    "When a limit stops the run, the user gets a plain sorry, plus what the workers found."
+    192.67,
+    198.746,
+    "In ten gas bill runs, the visit guard ended one run, and the hop limit ended one after sixteen calls."
    ],
    [
-    199.135,
-    206.354,
+    199.746,
+    206.966,
     "Back to the questions. How do two agents share one run? Through one state, where every key has one owner."
    ],
    [
-    206.754,
-    213.062,
+    207.366,
+    213.674,
     "Control moves with a command that routes and writes. In a supervisor, every result comes back to the coordinator."
    ],
    [
-    213.462,
-    217.582,
+    214.074,
+    218.194,
     "Who stops the ping-pong? Your code does, with stacked limits."
    ],
    [
-    217.982,
-    221.824,
+    218.594,
+    222.436,
     "And the split pays here for one reason: only billing can pay."
    ],
    [
-    222.224,
-    225.336,
+    222.836,
+    225.948,
     "Next, what happens to a paused run when the process stops."
    ]
   ]
@@ -427,86 +427,86 @@
     ],
     [
      98.642,
-     1.82
+     1.595
     ],
     [
-     100.912,
-     6.411
+     100.688,
+     5.167
     ],
     [
-     107.874,
-     2.125
+     106.404,
+     3.002
     ],
     [
-     110.349,
-     3.228
+     109.757,
+     3.672
     ],
     [
-     114.727,
+     114.579,
      5.844
     ],
     [
-     120.921,
+     120.773,
      3.091
     ],
     [
-     124.562,
+     124.414,
      3.025
     ],
     [
-     128.736,
+     128.589,
      3.514
     ],
     [
-     132.851,
+     132.703,
      6.017
     ],
     [
-     139.418,
+     139.27,
      4.262
     ],
     [
-     144.03,
+     143.882,
      2.39
     ],
     [
-     147.57,
+     147.422,
      3.102
     ],
     [
-     151.021,
+     150.874,
      3.698
     ],
     [
-     155.069,
+     154.921,
      1.809
     ],
     [
-     157.428,
+     157.281,
      4.8
     ],
     [
-     163.378,
+     163.231,
      3.069
     ],
     [
-     166.797,
+     166.65,
      4.61
     ],
     [
-     172.557,
+     172.41,
      2.485
     ],
     [
-     175.392,
+     175.245,
      5.656
     ],
     [
-     181.598,
+     181.451,
      5.236
     ],
     [
-     187.384,
+     187.236,
      6.175
     ]
    ]
@@ -743,70 +743,70 @@
     ],
     [
      167.875,
-     3.608
+     4.03
     ],
     [
-     172.033,
-     4.164
+     172.455,
+     3.921
     ],
     [
-     176.547,
-     3.267
+     176.726,
+     1.646
     ],
     [
-     180.364,
-     2.371
+     178.922,
+     2.714
     ],
     [
-     183.085,
-     2.16
+     181.986,
+     2.334
     ],
     [
-     185.595,
-     2.347
+     184.67,
+     2.266
     ],
     [
-     188.492,
-     4.333
+     187.485,
+     4.635
     ],
     [
-     193.376,
-     4.609
+     192.67,
+     5.926
     ],
     [
-     199.135,
+     199.746,
      1.004
     ],
     [
-     200.589,
+     201.201,
      2.144
     ],
     [
-     203.333,
+     203.945,
      2.871
     ],
     [
-     206.754,
+     207.366,
      2.695
     ],
     [
-     209.799,
+     210.411,
      3.113
     ],
     [
-     213.462,
+     214.074,
      1.236
     ],
     [
-     215.298,
+     215.91,
      2.134
     ],
     [
-     217.982,
+     218.594,
      3.692
     ],
     [
-     222.224,
+     222.836,
      2.962
     ]
    ]
@@ -814,13 +814,13 @@
  },
  "vlen": {
   "w09d9-limits": "3:14",
-  "w09d9-state": "3:45"
+  "w09d9-state": "3:46"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w09d9.mp3",
-    "duration": 422.75,
+    "duration": 421.5,
     "chapters": [
      {
       "title": "One message, two jobs",
@@ -840,19 +840,19 @@
      },
      {
       "title": "Three ways to hand off",
-      "t": 198.6
+      "t": 194.82
      },
      {
       "title": "Make a guess",
-      "t": 251.33
+      "t": 247.56
      },
      {
       "title": "A pause that survives a crash",
-      "t": 315.94
+      "t": 314.7
      },
      {
       "title": "When one agent is enough",
-      "t": 369.33
+      "t": 368.08
      }
     ]
    }

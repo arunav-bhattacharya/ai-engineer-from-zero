@@ -4,152 +4,152 @@
  ],
  "steps": [
   {
-   "dur": 19.984,
+   "dur": 34.177,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.062,
-     "text": "Your RAG agent keeps the whole chat in a Python list, in memory."
+     "d": 9.31,
+     "text": "Ana asks the bill-pay agent: pay my power bill in full today. The agent finds BILL-1001, $84.20."
     },
     {
-     "t": 5.312,
-     "d": 5.272,
-     "text": "The customer asks it to pay the power bill. The agent stops and waits for a yes."
+     "t": 10.56,
+     "d": 6.053,
+     "text": "The model asks for the payment tool. So the agent stops, and it waits for Ana to say yes."
     },
     {
-     "t": 11.334,
-     "d": 3.662,
-     "text": "Now a deploy restarts the server, while the customer is at lunch."
+     "t": 17.363,
+     "d": 5.553,
+     "text": "Raj, the engineer on call, deploys a fix. The server restarts while the payment waits."
     },
     {
-     "t": 15.746,
-     "d": 2.938,
-     "text": "The list is gone, and the payment request is gone with it."
+     "t": 23.667,
+     "d": 9.21,
+     "text": "The chat lived in a Python list, in memory. Ana types y, and the new process has 0 messages. What must the agent keep?"
     }
    ]
   },
   {
-   "dur": 29.472,
+   "dur": 32.755,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.888,
-     "text": "A LangGraph program has three parts. The state is a typed dict that flows through the graph."
+     "d": 8.155,
+     "text": "Raj rebuilds the agent as a LangGraph graph. The state of a thread holds the messages, the route, the hits and the approved flag."
     },
     {
-     "t": 8.138,
-     "d": 6.048,
-     "text": "Nodes are plain functions. Each node reads the state and returns only the keys that it changes."
+     "t": 9.405,
+     "d": 5.415,
+     "text": "Each node is a plain function. The approve node returns only one key: approved."
     },
     {
-     "t": 14.937,
-     "d": 6.411,
-     "text": "Edges say which node runs next. After the agent node, an edge picks tools, approve or check."
+     "t": 15.57,
+     "d": 7.249,
+     "text": "Edges pick the next node. After agent, an edge picks approve for a payment, tools for a search or check for a reply."
     },
     {
-     "t": 22.097,
-     "d": 6.075,
-     "text": "Each node maps to code from w08d8. Only the loop moves into LangGraph."
+     "t": 23.569,
+     "d": 7.886,
+     "text": "The prompts, the gates and the tools come from Agentic RAG. Only the loop moves into LangGraph. But where does the state live?"
     }
    ]
   },
   {
-   "dur": 28.097,
+   "dur": 32.558,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.315,
-     "text": "A checkpointer saves the state after every node, under a thread_id that you choose."
+     "d": 7.987,
+     "text": "Raj adds InMemorySaver, a checkpointer. It saves the state after each node, under thread t7."
     },
     {
-     "t": 6.565,
-     "d": 6.205,
-     "text": "On the next turn, you send only the new message. LangGraph loads the saved history of that thread."
+     "t": 9.237,
+     "d": 6.92,
+     "text": "He restarts the server to test it. The thread starts with 0 messages again, because memory goes with the process."
     },
     {
-     "t": 13.52,
-     "d": 6.724,
-     "text": "The in-memory saver forgets everything when the process stops. SQLite keeps the thread across a restart."
+     "t": 16.907,
+     "d": 7.131,
+     "text": "He uses SqliteSaver instead. After the first turn, thread t7 holds 7 checkpoints in a file."
     },
     {
-     "t": 20.994,
-     "d": 5.803,
-     "text": "In production, use Postgres. And delete old threads, because checkpoints pile up."
+     "t": 24.788,
+     "d": 6.47,
+     "text": "A restart now loads the saved messages, and Ana sends only her new message. But who stops the payment now?"
     }
    ]
   },
   {
-   "dur": 29.845,
+   "dur": 38.282,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.693,
-     "text": "The model asks for the payment tool. The edge sends the call to approve, not to tools."
+     "d": 7.367,
+     "text": "Ana asks again. The model asks for schedule_payment, so the edge goes to approve, not to tools."
     },
     {
-     "t": 6.943,
-     "d": 5.038,
-     "text": "The approve node calls interrupt(). The graph stops, and the checkpointer saves the state."
+     "t": 8.617,
+     "d": 7.444,
+     "text": "The approve node calls interrupt(). The graph stops, and SQLite saves the state with the waiting call."
     },
     {
-     "t": 12.731,
-     "d": 6.567,
-     "text": "The customer answers yes. The runner resumes the same thread, and approve runs again from its first line."
+     "t": 16.811,
+     "d": 9.62,
+     "text": "Raj restarts the server. The next node of t7 is still approve. Ana types y, and approve runs again from its first line."
     },
     {
-     "t": 20.048,
-     "d": 8.497,
-     "text": "Only then does the tools node run the payment. The idempotency key from w08d7 still guards against a repeat."
+     "t": 27.181,
+     "d": 9.801,
+     "text": "The tools node pays $84.20 once. A repeat for tomorrow finds nothing left. The table was right in 20 of 20 tries."
     }
    ]
   },
   {
-   "dur": 29.49,
+   "dur": 34.534,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.237,
-     "text": "The stream sends events while the graph runs: node updates, and model tokens as they arrive."
+     "d": 7.754,
+     "text": "Ana asks: what is the late fee, and how do I change my due date? The stream sends node updates and tokens."
     },
     {
-     "t": 6.487,
-     "d": 7.029,
-     "text": "The check node can still replace a draft with the refusal. So label streamed tokens as drafts."
+     "t": 9.004,
+     "d": 7.637,
+     "text": "The tokens are a draft. On 22 questions, the check node replaced 7 drafts, most with the refusal."
     },
     {
-     "t": 14.266,
-     "d": 7.245,
-     "text": "One node run is one step. The default limit is 10,007 steps, far too many for a paid model."
+     "t": 17.391,
+     "d": 5.254,
+     "text": "So the runner labels the tokens as a draft. The final text comes after the check."
     },
     {
-     "t": 22.262,
-     "d": 5.929,
-     "text": "Set recursion_limit to 14. When few steps are left, the agent says sorry and stops."
+     "t": 23.396,
+     "d": 9.838,
+     "text": "The step limit is 14, and her question takes 9 node runs. The LangGraph default is 10,007 steps. Raj keeps 14."
     }
    ]
   },
   {
-   "dur": 25.175,
+   "dur": 32.253,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.451,
-     "text": "Put the two versions side by side. You gain threads that survive a restart, with no history code."
+     "d": 7.533,
+     "text": "Raj deploys again while another payment waits. Thread t7 keeps the stop, and Ana approves after the restart."
     },
     {
-     "t": 7.701,
-     "d": 4.259,
-     "text": "You also gain a pause that can wait for days, and a stream of every step."
+     "t": 8.783,
+     "d": 6.194,
+     "text": "The graph gave threads, a stop that survives a restart and a stream, with no history code."
     },
     {
-     "t": 12.71,
-     "d": 6.0,
-     "text": "But the exact request is now hidden. The limit counts node runs, and the history grows each turn."
+     "t": 15.727,
+     "d": 9.986,
+     "text": "It also hides things. The router and the checker read LLM_MODEL. With the 4b default, the check replaced 18 of 22 drafts."
     },
     {
-     "t": 19.459,
-     "d": 4.415,
-     "text": "To see what the framework hides, turn on tracing, or read your own trace file."
+     "t": 26.463,
+     "d": 4.49,
+     "text": "Now look at your own agent. Where does it keep a payment that waits for a yes?"
     }
    ]
   }

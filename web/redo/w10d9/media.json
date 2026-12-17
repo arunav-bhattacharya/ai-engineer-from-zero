@@ -25,7 +25,7 @@
    "slug": "w10d9-secrets",
    "title": "Cost limits and secrets in CI",
    "after": 3,
-   "duration": 147.832
+   "duration": 146.414
   }
  ],
  "cues": {
@@ -368,52 +368,52 @@
    ],
    [
     64.661,
-    70.755,
+    69.123,
     "Why not the free local judge from L L M as judge? Make a guess."
    ],
    [
-    73.055,
-    85.355,
-    "It does not fit. That judge model is a sixteen to nineteen gigabyte download. A standard GitHub runner has fourteen gigabytes of disk, at most sixteen gigabytes of memory, and no G P U."
+    71.423,
+    83.953,
+    "Qwen three point five, nine B, uses about nine gigabytes of memory while it runs. A standard GitHub runner has at most sixteen gigabytes of memory and no G P U, so each verdict is slow there."
    ],
    [
-    85.755,
-    88.918,
+    84.353,
+    87.5,
     "The small models of the bot fit easily, so they stay on the runner."
    ],
    [
-    89.918,
-    96.894,
+    88.5,
+    95.476,
     "Keys live in GitHub secrets, never in the repo. GitHub encrypts them. And three rules surprise people."
    ],
    [
-    97.294,
-    104.214,
+    95.876,
+    102.796,
     "First, secrets do not reach a workflow that starts from a fork. So a pull request from a stranger cannot read your key."
    ],
    [
-    104.614,
-    112.738,
+    103.196,
+    111.32,
     "Second, a reusable workflow gets no secrets unless the caller passes them. Third, you cannot use a secret directly in an if condition."
    ],
    [
-    113.738,
-    123.708,
+    112.32,
+    122.29,
     "For Google Cloud, store no key at all. On each run, GitHub can give the job a token that expires soon: a note with a signature that names the repo and the branch."
    ],
    [
-    124.108,
-    134.566,
+    122.69,
+    133.148,
     "Workload Identity Federation trades that token for Google credentials that also expire soon. With no key on disk, nothing can leak. The job only needs permission to ask for the token."
    ],
    [
-    135.566,
-    143.418,
+    134.148,
+    142.0,
     "So free checks on pull requests, the paid judge at night, a cap on the workspace, and keys in GitHub secrets, never in the repo."
    ],
    [
-    143.818,
-    147.232,
+    142.4,
+    145.814,
     "Next: deploy with no traffic, prove it, and roll back."
    ]
   ]
@@ -1055,82 +1055,78 @@
     ],
     [
      64.661,
-     4.404
+     2.931
     ],
     [
-     69.665,
-     0.94
+     68.191,
+     0.781
     ],
     [
-     73.055,
-     1.141
+     71.423,
+     5.019
     ],
     [
-     74.646,
-     3.608
+     76.792,
+     7.011
     ],
     [
-     78.604,
-     6.601
+     84.353,
+     2.996
     ],
     [
-     85.755,
-     3.013
-    ],
-    [
-     89.918,
+     88.5,
      2.882
     ],
     [
-     93.15,
+     91.732,
      1.378
     ],
     [
-     94.978,
+     93.56,
      1.766
     ],
     [
-     97.294,
+     95.876,
      3.209
     ],
     [
-     100.953,
+     99.535,
      3.111
     ],
     [
-     104.614,
+     103.196,
      4.31
     ],
     [
-     109.275,
+     107.856,
      3.314
     ],
     [
-     113.738,
+     112.32,
      2.421
     ],
     [
-     116.51,
+     115.091,
      7.048
     ],
     [
-     124.108,
+     122.69,
      4.814
     ],
     [
-     129.272,
+     127.854,
      2.295
     ],
     [
-     131.917,
+     130.498,
      2.499
     ],
     [
-     135.566,
+     134.148,
      7.702
     ],
     [
-     143.818,
+     142.4,
      3.264
     ]
    ]
@@ -1140,13 +1136,13 @@
   "w10d9-deploy": "3:04",
   "w10d9-gate": "2:34",
   "w10d9-loops": "2:50",
-  "w10d9-secrets": "2:27"
+  "w10d9-secrets": "2:26"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w10d9.mp3",
-    "duration": 551.62,
+    "duration": 553.83,
     "chapters": [
      {
       "title": "One sentence in a prompt",
@@ -1162,31 +1158,31 @@
      },
      {
       "title": "The filter that blocks the merge",
-      "t": 177.85
+      "t": 178.61
      },
      {
       "title": "The gate compares with main",
-      "t": 229.03
+      "t": 229.79
      },
      {
       "title": "Keys and spend",
-      "t": 290.15
+      "t": 290.91
      },
      {
       "title": "Deploy with no traffic",
-      "t": 341.67
+      "t": 342.43
      },
      {
       "title": "Pin, then roll out slowly",
-      "t": 402.45
+      "t": 404.65
      },
      {
       "title": "A kitchen that changes a recipe",
-      "t": 453.55
+      "t": 455.75
      },
      {
       "title": "Your turn",
-      "t": 494.53
+      "t": 496.73
      }
     ]
    }

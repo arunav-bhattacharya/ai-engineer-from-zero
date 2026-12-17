@@ -25,46 +25,46 @@ The feedback file holds one line per vote, with a score of zero or one. And the 
 Before anything goes to a file, the card numbers in the question get a mask, as in P I I and privacy.
 
 7
-00:00:50.548 --> 00:01:02.277
-Now follow one vote. A user asks: how much is the late fee? The answer streams in, cites source one, and says twenty-five dollars. The user clicks thumbs down.
+00:00:50.548 --> 00:01:04.494
+Now follow one vote. Mia asks: how do I add a crypto wallet? The answer streams in, cites source four, and says that she can pay with a credit card or a gift card. She clicks thumbs down.
 
 8
-00:01:02.677 --> 00:01:10.232
+00:01:04.894 --> 00:01:12.009
 One search for the trace I D pulls the root span out of the trace file. It shows what search returned, and what the bot said.
 
 9
-00:01:11.232 --> 00:01:16.633
+00:01:13.009 --> 00:01:18.232
 Read it as in Tracing. Which step goes wrong first? Make a guess.
 
 10
-00:01:18.933 --> 00:01:27.096
-Search finds the right chunk, about the fee amount, and that chunk says thirty dollars. So retrieval works, and the answer contradicts a good chunk.
+00:01:20.532 --> 00:01:28.523
+Search finds the right chunk, and that chunk says that you cannot pay with a gift card. So retrieval works, and the model turned the chunk around.
 
 11
-00:01:27.496 --> 00:01:32.647
-Error analysis tells you what that means: fix the prompt or the model, and leave search alone.
+00:01:28.923 --> 00:01:36.794
+The docs do not name crypto, so the right answer is the refusal. In thirty-one runs of this question, one answer made this error.
 
 12
-00:01:33.647 --> 00:01:39.453
+00:01:37.794 --> 00:01:43.885
 Now turn the vote into a regression case. Keep the question word for word, and tag its source.
 
 13
-00:01:39.853 --> 00:01:47.424
-Run the suite, and watch the new case fail before you change anything. Then fix the prompt, run it again, and see it pass.
+00:01:44.285 --> 00:01:54.458
+Run it five times. It passed five of five, because the suite runs at temperature zero, and the page does not. So make the eval call the path that users get.
 
 14
-00:01:48.424 --> 00:02:00.001
+00:01:55.458 --> 00:02:07.036
 Two more points. The guidebook from Google says: tell people what their feedback changes. And a copy button is the one event Streamlit cannot see, because copying happens inside the browser.
 
 15
-00:02:00.401 --> 00:02:04.407
+00:02:07.436 --> 00:02:11.441
 The lesson User feedback goes deeper on which signals to trust.
 
 16
-00:02:05.407 --> 00:02:15.486
+00:02:12.441 --> 00:02:22.520
 So thumbs go to the feedback file and stops to the events file, both with the trace I D as the key. One vote leads to the trace, and the trace leads to a test.
 
 17
-00:02:15.886 --> 00:02:19.593
+00:02:22.920 --> 00:02:26.627
 Next: Streamlit, plain HTML, Gradio or Chainlit.
 

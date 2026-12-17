@@ -1,90 +1,90 @@
 WEBVTT
 
 1
-00:00:00.400 --> 00:00:07.602
-Your agent asks for a yes before it pays. The customer goes to lunch. Then a deploy restarts the server.
+00:00:00.400 --> 00:00:05.989
+Your agent asks for a yes before it pays. Then a deploy restarts the server.
 
 2
-00:00:08.002 --> 00:00:13.768
+00:00:06.389 --> 00:00:12.627
 The chat lived in a Python list. So the list is gone, and the payment request is gone with it.
 
 3
-00:00:14.268 --> 00:00:17.697
+00:00:13.127 --> 00:00:16.808
 So how does an agent wait for a person, across a restart?
 
 4
-00:00:18.697 --> 00:00:24.984
+00:00:17.808 --> 00:00:24.094
 Think of a case file that moves between desks. The file is the state, and each desk is a node.
 
 5
-00:00:25.384 --> 00:00:29.891
+00:00:24.494 --> 00:00:29.001
 Routing slips say which desk is next. Those are the edges.
 
 6
-00:00:30.291 --> 00:00:37.517
+00:00:29.401 --> 00:00:36.627
 After every desk, a clerk photocopies the file under the case number. That is the checkpointer, and the thread I D.
 
 7
-00:00:37.917 --> 00:00:43.870
+00:00:37.027 --> 00:00:42.981
 And when a page needs a signature, the file waits in a tray. That tray is an interrupt.
 
 8
-00:00:44.870 --> 00:00:50.547
+00:00:43.981 --> 00:00:49.658
 Here is your agent as a Lang Graph graph. Five nodes, and each one comes from your own code.
 
 9
-00:00:50.947 --> 00:00:56.052
+00:00:50.058 --> 00:00:55.162
 Route labels the message. Agent calls the model. Tools runs the tool calls.
 
 10
-00:00:56.452 --> 00:01:01.417
+00:00:55.562 --> 00:01:00.527
 Approve waits for a person. And check runs gate two before a reply leaves.
 
 11
-00:01:02.417 --> 00:01:07.766
+00:01:01.527 --> 00:01:06.877
 Now the model asks to pay. The edge sends the call to approve, and interrupt stops the graph.
 
 12
-00:01:08.166 --> 00:01:13.583
+00:01:07.277 --> 00:01:12.694
 The checkpointer saves the state. The server restarts. Later, the customer types yes.
 
 13
-00:01:14.083 --> 00:01:19.873
+00:01:13.194 --> 00:01:18.984
 So where does the paused node carry on from? The line after interrupt? Make a guess.
 
 14
-00:01:22.173 --> 00:01:27.379
+00:01:21.284 --> 00:01:26.489
 From its first line. Lang Graph saves only between nodes, so it runs approve again.
 
 15
-00:01:28.379 --> 00:01:33.603
+00:01:27.489 --> 00:01:32.714
 So change nothing before the pause. The payment runs later, in the tools node.
 
 16
-00:01:34.003 --> 00:01:39.303
+00:01:33.114 --> 00:01:38.413
 Two more guardrails. Stream drafts as drafts, because the check can still replace them.
 
 17
-00:01:39.703 --> 00:01:43.669
+00:01:38.813 --> 00:01:42.780
 And set your own step limit. The default is ten thousand and seven steps.
 
 18
-00:01:44.669 --> 00:01:50.808
+00:01:43.780 --> 00:01:49.680
 The framework also hides things. Wrapper classes build the request, so you no longer see it.
 
 19
-00:01:51.208 --> 00:01:56.146
-And the history grows with every turn. Turn on tracing to see what goes to the model.
+00:01:50.080 --> 00:01:54.508
+And the history grows with every turn. Read your own trace to see what is hidden.
 
 20
-00:01:57.146 --> 00:02:05.331
+00:01:55.508 --> 00:02:03.694
 So how does an agent wait for a person, across a restart? A checkpointer saves each thread, and interrupt pauses the graph.
 
 21
-00:02:05.731 --> 00:02:11.973
+00:02:04.094 --> 00:02:10.336
 On resume, the node starts again from the top. So the pause comes first, and the payment comes after it.
 
 22
-00:02:12.373 --> 00:02:15.781
+00:02:10.736 --> 00:02:14.144
 Next: state, nodes and edges, up close.
 

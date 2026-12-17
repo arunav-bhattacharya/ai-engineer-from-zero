@@ -1,7 +1,7 @@
 {
  "slug": "w10d8-thumb",
  "title": "From a thumbs down to a test case",
- "duration": 140.193,
+ "duration": 147.227,
  "scenes": [
   {
    "id": "ask",
@@ -61,16 +61,16 @@
    "id": "vote",
    "beat": "SHOW",
    "start": 50.148,
-   "end": 70.832,
+   "end": 72.609,
    "lines": [
     {
      "start": 50.548,
-     "end": 62.277,
-     "text": "Now follow one vote. A user asks: how much is the late fee? The answer streams in, cites source one, and says twenty-five dollars. The user clicks thumbs down."
+     "end": 64.494,
+     "text": "Now follow one vote. Mia asks: how do I add a crypto wallet? The answer streams in, cites source four, and says that she can pay with a credit card or a gift card. She clicks thumbs down."
     },
     {
-     "start": 62.677,
-     "end": 70.232,
+     "start": 64.894,
+     "end": 72.009,
      "text": "One search for the trace I D pulls the root span out of the trace file. It shows what search returned, and what the bot said."
     }
    ]
@@ -78,58 +78,58 @@
   {
    "id": "read",
    "beat": "PREDICT + BREAK",
-   "start": 70.832,
-   "end": 93.247,
+   "start": 72.609,
+   "end": 97.394,
    "lines": [
     {
-     "start": 71.232,
-     "end": 76.633,
+     "start": 73.009,
+     "end": 78.232,
      "text": "Read it as in Tracing. Which step goes wrong first? Make a guess."
     },
     {
-     "start": 78.933,
-     "end": 87.096,
-     "text": "Search finds the right chunk, about the fee amount, and that chunk says thirty dollars. So retrieval works, and the answer contradicts a good chunk."
+     "start": 80.532,
+     "end": 88.523,
+     "text": "Search finds the right chunk, and that chunk says that you cannot pay with a gift card. So retrieval works, and the model turned the chunk around."
     },
     {
-     "start": 87.496,
-     "end": 92.647,
-     "text": "Error analysis tells you what that means: fix the prompt or the model, and leave search alone."
+     "start": 88.923,
+     "end": 96.794,
+     "text": "The docs do not name crypto, so the right answer is the refusal. In thirty-one runs of this question, one answer made this error."
     }
    ]
   },
   {
    "id": "case",
    "beat": "SHOW",
-   "start": 93.247,
-   "end": 108.024,
+   "start": 97.394,
+   "end": 115.058,
    "lines": [
     {
-     "start": 93.647,
-     "end": 99.453,
+     "start": 97.794,
+     "end": 103.885,
      "text": "Now turn the vote into a regression case. Keep the question word for word, and tag its source."
     },
     {
-     "start": 99.853,
-     "end": 107.424,
-     "text": "Run the suite, and watch the new case fail before you change anything. Then fix the prompt, run it again, and see it pass."
+     "start": 104.285,
+     "end": 114.458,
+     "text": "Run it five times. It passed five of five, because the suite runs at temperature zero, and the page does not. So make the eval call the path that users get."
     }
    ]
   },
   {
    "id": "tell",
    "beat": "GUARDRAIL",
-   "start": 108.024,
-   "end": 125.007,
+   "start": 115.058,
+   "end": 132.041,
    "lines": [
     {
-     "start": 108.424,
-     "end": 120.001,
+     "start": 115.458,
+     "end": 127.036,
      "text": "Two more points. The guidebook from Google says: tell people what their feedback changes. And a copy button is the one event Streamlit cannot see, because copying happens inside the browser."
     },
     {
-     "start": 120.401,
-     "end": 124.407,
+     "start": 127.436,
+     "end": 131.441,
      "text": "The lesson User feedback goes deeper on which signals to trust."
     }
    ]
@@ -137,17 +137,17 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 125.007,
-   "end": 140.193,
+   "start": 132.041,
+   "end": 147.227,
    "lines": [
     {
-     "start": 125.407,
-     "end": 135.486,
+     "start": 132.441,
+     "end": 142.52,
      "text": "So thumbs go to the feedback file and stops to the events file, both with the trace I D as the key. One vote leads to the trace, and the trace leads to a test."
     },
     {
-     "start": 135.886,
-     "end": 139.593,
+     "start": 142.92,
+     "end": 146.627,
      "text": "Next: Streamlit, plain HTML, Gradio or Chainlit."
     }
    ]
