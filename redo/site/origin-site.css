@@ -274,5 +274,9 @@ pre.cx[data-lang="text"] { white-space: pre-wrap; overflow-wrap: anywhere; }
 html { scrollbar-color: var(--hair-2) transparent; }
 @supports selector(::-webkit-scrollbar) { html { scrollbar-color: auto; } }
 
-/* The tour caption: the sentence that the voice says now has the full accent fill (owner's rule), with ink text on it. */
-.ido-stage__cap .is-now { color: var(--on-accent); background: var(--accent); border-radius: 3px; padding: 0 2px; margin: 0 -2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* The tour caption: the sentence that the voice says now has a lighter accent fill (owner's rule): the accent mixed with
+   the paper: 60% accent with ink text in the light theme, 85% accent with dark paper-colour text in the dark theme.
+   The text is dark for every accent (white on the lighter teal, navy or graphite fill is under 4.5:1); the contrast is
+   4.8:1 or more for all nine accents in both themes. The accent on the named object in the drawing stays full. */
+.ido-stage__cap .is-now { --cap-mix: 60%; color: var(--ink); background: var(--accent); background: color-mix(in srgb, var(--accent) var(--cap-mix), var(--paper)); border-radius: 3px; padding: 0 2px; margin: 0 -2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+[data-theme="dark"] .ido-stage__cap .is-now { --cap-mix: 85%; color: var(--paper); }
