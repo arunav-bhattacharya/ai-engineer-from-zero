@@ -59,7 +59,7 @@
   var S = {
     pickup: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'person', n: 'The user: at lunch' }, { k: 'app', n: 'Workflow: waits', hi: true }, { k: 'ledger', n: 'Temporal history' });
+      var r = trio(lt, { k: 'person', n: 'The user' }, { k: 'app', n: 'Workflow: waits', hi: true }, { k: 'ledger', n: 'Temporal history', dx: 48 });
       r.over += col(0, 'the run must wait, a day', 'sand', inA(lt, f(0, 0.85)));
       r.over += col(1, 'how does the yes get in?', 'violet', inA(lt, f(1, 0.6)));
       return r;
@@ -75,10 +75,9 @@
 
     wait: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'app', n: 'ask_human', hi: true }, { k: 'stopwatch', n: 'wait_condition: 24 h' }, { k: 'ledger', n: 'Temporal server' });
-      r.over += col(0, 'stores the pending payment', 'plain', inA(lt, f(0, 0.3)));
-      r.over += col(1, 'a timeout of 24 hours', 'plain', inA(lt, f(0, 0.65)));
-      r.over += col(2, 'no compute while it waits', 'mint', inA(lt, f(0, 0.95)), 'check');
+      var r = trio(lt, { k: 'app', n: 'ask_human', hi: true }, { k: 'stopwatch', n: 'wait_condition: 24 h' }, { k: 'ledger', n: 'Temporal server', dx: 48 });
+      r.over += col(0, 'stores the pending payment', 'plain', inA(lt, f(0, 0.35)));
+      r.over += col(1, 'a timeout of 24 hours', 'plain', inA(lt, f(0, 0.8)));
       r.over += col(3, 'timeout = declined', 'violet', inA(lt, f(1, 0.5)));
       return r;
     },
@@ -162,7 +161,7 @@
 
     moral: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'app', n: 'Workflow decides' }, { k: 'form', n: 'Update: checked yes', hi: true, o: { lines: 2 } }, { k: 'ledger', n: 'History remembers' });
+      var r = trio(lt, { k: 'app', n: 'Workflow decides' }, { k: 'form', n: 'Update: checked yes', hi: true, o: { lines: 2 } }, { k: 'ledger', n: 'History remembers', dx: 48 });
       r.over += col(0, 'workflow decides', 'mint', inA(lt, f(0, 0.3)), 'check');
       r.over += col(1, 'activities act', 'mint', inA(lt, f(0, 0.45)), 'check');
       r.over += col(2, 'one layer retries', 'mint', inA(lt, f(0, 0.6)), 'check');

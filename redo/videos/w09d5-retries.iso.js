@@ -7,7 +7,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { pickup: 'One bad minute', both: 'Two layers retry', guess: 'The layers multiply', phone: 'A busy phone line', zero: 'Retries belong to Temporal', let: 'What Temporal retries', timeouts: 'Timeouts on purpose', idem: 'Idempotent activities', live: 'Watch it live', moral: 'The moral' };
+  var BEAT = { pickup: 'One bad minute', both: 'Two layers retry', guess: 'The layers multiply', phone: 'A busy phone line', zero: 'Temporal handles retries', let: 'What Temporal retries', timeouts: 'Timeouts on purpose', idem: 'Idempotent activities', live: 'Watch it live', moral: 'The moral' };
   var BLUE = '#a9c5e8', GREEN = '#b3d79f', ORANGE = '#f3b47f', VIOLET = '#cbbae6', RED = '#f2a7a0';
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -77,10 +77,10 @@
 
     guess: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'app', n: 'Temporal: 10 tries' }, { k: 'tool', n: 'SDK: 3 tries', hi: true }, { k: 'model', n: 'Model provider', tone: 'sand' });
-      r.over += col(0, '3 attempts x 10 attempts', 'plain', inA(lt, f(0, 0.4)));
+      var r = trio(lt, { k: 'app', n: 'Temporal: one try' }, { k: 'tool', n: 'SDK: 2 retries', hi: true }, { k: 'model', n: 'Model provider', tone: 'sand' });
+      r.over += col(0, 'the SDK: 2 retries by default', 'plain', inA(lt, f(0, 0.4)));
       r.over += col(1, 'how many calls?', 'violet', inA(lt, f(0, 0.9)));
-      r.over += col(2, '30 calls', 'danger', inA(lt, f(1, 0.2)));
+      r.over += col(2, '3 calls in one try', 'danger', inA(lt, f(1, 0.2)));
       r.over += col(3, 'the layers multiply', 'sand', inA(lt, f(1, 0.7)));
       return r;
     },
@@ -89,7 +89,7 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var r = trio(lt, (lt >= f(1, 0.5) ? { k: 'app', n: 'Temporal' } : { k: 'person', n: 'An assistant' }), (lt >= f(1, 0.5) ? { k: 'tool', n: 'The SDK', hi: true } : { k: 'person', n: 'An intern: 3 redials', hi: true }), (lt >= f(1, 0.5) ? { k: 'model', n: 'Model provider', tone: 'sand' } : { k: 'app', n: 'The bank: busy', tone: 'sand' }));
       r.over += col(0, 'the intern redials 3 times', 'plain', inA(lt, f(0, 0.7)));
-      r.over += col(1, 'sent again, 10 times', 'sand', inA(lt, f(1, 0.3)));
+      r.over += col(1, 'sent again, each time', 'sand', inA(lt, f(1, 0.3)));
       r.over += col(2, 'intern = SDK', 'violet', inA(lt, f(1, 0.75)));
       r.over += col(3, 'assistant = Temporal', 'violet', inA(lt, f(1, 0.9)));
       r.over += col(4, 'report the first failure', 'mint', inA(lt, f(2, 0.7)));
@@ -101,7 +101,7 @@
       var r = trio(lt, { k: 'app', n: 'Temporal: retries', hi: true }, { k: 'tool', n: 'Client: max_retries=0' }, { k: 'model', n: 'Model provider' });
       r.over += col(0, 'two rules from the recipe', 'plain', inA(lt, f(0, 0.2)));
       r.over += col(1, 'max_retries=0', 'violet', inA(lt, f(0, 0.6)));
-      r.over += col(2, '"retries belong to Temporal"', 'mint', inA(lt, f(0, 0.95)));
+      r.over += col(2, 'Temporal handles retries', 'mint', inA(lt, f(0, 0.95)));
       r.over += col(3, '400, 401, 403, 404, 422', 'sand', inA(lt, f(1, 0.45)));
       r.over += col(4, 'non-retryable: fail fast', 'danger', inA(lt, f(1, 0.85)));
       return r;
@@ -109,7 +109,7 @@
 
     let: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'Model provider: 429, 5xx', tone: 'sand' }, { k: 'app', n: 'Temporal: backoff', hi: true }, { k: 'stopwatch', n: 'Longer waits' });
+      var r = trio(lt, { k: 'model', n: 'Provider: 429, 5xx', tone: 'sand', dx: -20 }, { k: 'app', n: 'Temporal: backoff', hi: true }, { k: 'stopwatch', n: 'Longer waits' });
       r.over += col(0, '429: rate limited', 'plain', inA(lt, f(0, 0.3)));
       r.over += col(1, '5xx: the provider side', 'plain', inA(lt, f(0, 0.55)));
       r.over += col(2, 'overloads: in this group', 'sand', inA(lt, f(0, 0.9)));
@@ -130,11 +130,10 @@
 
     idem: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'app', n: 'Activity: runs twice?' }, { k: 'key', n: 'Idempotency key', hi: true }, { k: 'table', n: 'One payment', o: { rows: 2 } });
+      var r = trio(lt, { k: 'app', n: 'Activity: runs twice?' }, { k: 'key', n: 'Idempotency key', hi: true }, { k: 'table', n: 'One payment', o: { rows: 2 }, dx: 30 });
       r.over += col(0, 'an activity can run again', 'sand', inA(lt, f(0, 0.4)));
       r.over += col(1, 'two runs = one effect', 'violet', inA(lt, f(0, 0.85)));
       r.over += col(3, 'the payment tool: a key', 'mint', inA(lt, f(1, 0.4)), 'check');
-      r.over += col(4, 'workflow ID + request ID', 'plain', inA(lt, f(1, 0.85)));
       return r;
     },
 

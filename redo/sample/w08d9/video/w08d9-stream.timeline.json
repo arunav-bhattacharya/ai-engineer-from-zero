@@ -1,7 +1,7 @@
 {
  "slug": "w08d9-stream",
  "title": "Streaming, step limits, and what is hidden",
- "duration": 180.997,
+ "duration": 169.403,
  "scenes": [
   {
    "id": "pickup",
@@ -87,16 +87,16 @@
    "id": "limit",
    "beat": "NAME",
    "start": 66.888,
-   "end": 86.989,
+   "end": 87.228,
    "lines": [
     {
      "start": 67.288,
-     "end": 76.886,
-     "text": "The step limit is recursion limit, in the config. One step is one node run, so fourteen steps allow about six model calls with their tool steps."
+     "end": 76.892,
+     "text": "The step limit is recursion limit, in the config. One step is one node run, and a two-part question took nine node runs under a limit of fourteen."
     },
     {
-     "start": 77.286,
-     "end": 86.389,
+     "start": 77.292,
+     "end": 86.628,
      "text": "The default is ten thousand and seven steps since version one point one point four. That number is far too many for a paid model, so set your own limit on every run."
     }
    ]
@@ -104,17 +104,17 @@
   {
    "id": "polite",
    "beat": "SHOW",
-   "start": 86.989,
-   "end": 100.282,
+   "start": 87.228,
+   "end": 100.521,
    "lines": [
     {
-     "start": 87.389,
-     "end": 95.587,
+     "start": 87.628,
+     "end": 95.825,
      "text": "When the limit runs out, LangGraph raises graph recursion error. To stop politely instead, the state has a remaining steps field."
     },
     {
-     "start": 95.987,
-     "end": 99.682,
+     "start": 96.225,
+     "end": 99.921,
      "text": "When it falls to three, the agent node returns the sorry message."
     }
    ]
@@ -122,12 +122,12 @@
   {
    "id": "gained",
    "beat": "SHOW",
-   "start": 100.282,
-   "end": 110.358,
+   "start": 100.521,
+   "end": 110.597,
    "lines": [
     {
-     "start": 100.682,
-     "end": 109.758,
+     "start": 100.921,
+     "end": 109.997,
      "text": "Now put the two versions side by side. You gained threads that survive a restart, a pause that can wait as long as it needs, and streaming of steps and tokens."
     }
    ]
@@ -135,17 +135,17 @@
   {
    "id": "hidden",
    "beat": "PAIN",
-   "start": 110.358,
-   "end": 128.841,
+   "start": 110.597,
+   "end": 129.08,
    "lines": [
     {
-     "start": 110.758,
-     "end": 119.331,
+     "start": 110.997,
+     "end": 119.569,
      "text": "Some things are now hidden. The wrapper classes of LangChain turn your messages into the format of each provider, so you no longer see what you send."
     },
     {
-     "start": 119.731,
-     "end": 128.241,
+     "start": 119.969,
+     "end": 128.48,
      "text": "The limit counts node runs, not model calls, so the search budget is gone unless you add it back. And the whole thread goes to the model each turn."
     }
    ]
@@ -153,53 +153,53 @@
   {
    "id": "local",
    "beat": "BREAK",
-   "start": 128.841,
-   "end": 145.41,
+   "start": 129.08,
+   "end": 144.946,
    "lines": [
     {
-     "start": 129.241,
-     "end": 140.119,
-     "text": "That growth bites early on a local model. On a thirty-two gigabyte Mac, the default context of Ollama is about four thousand tokens, and a longer thread is cut without an error."
+     "start": 129.48,
+     "end": 136.763,
+     "text": "That growth meets the context window of the local model. Run ollama p s, and read the context column."
     },
     {
-     "start": 140.619,
-     "end": 144.81,
-     "text": "So raise the context length in the settings of the Ollama app first."
+     "start": 137.163,
+     "end": 144.346,
+     "text": "On our test Mac, the context was thirty-two thousand, seven hundred sixty-eight tokens for Qwen three point five, nine B."
     }
    ]
   },
   {
    "id": "tracing",
    "beat": "GUARDRAIL",
-   "start": 145.41,
-   "end": 166.16,
+   "start": 144.946,
+   "end": 154.566,
    "lines": [
     {
-     "start": 145.81,
-     "end": 154.75,
-     "text": "To see what is hidden, turn on tracing. Then every node and model call goes to LangSmith, the hosted tracing service of LangChain."
+     "start": 145.346,
+     "end": 150.771,
+     "text": "To see what is hidden, read your own trace. The trace file has one line for each node update."
     },
     {
-     "start": 155.15,
-     "end": 165.56,
-     "text": "That sends your prompts to a hosted service, so use fake data, or mask fields with an anonymizer. Offline, your own trace file and the state history cover the basics."
+     "start": 151.171,
+     "end": 153.966,
+     "text": "And get state history lists each checkpoint of a thread."
     }
    ]
   },
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 166.16,
-   "end": 180.997,
+   "start": 154.566,
+   "end": 169.403,
    "lines": [
     {
-     "start": 166.56,
-     "end": 174.48,
+     "start": 154.966,
+     "end": 162.886,
      "text": "So stream progress, not drafts, and set your own step limit on every run. Know what the framework hides, and trace it."
     },
     {
-     "start": 174.88,
-     "end": 180.397,
+     "start": 163.286,
+     "end": 168.803,
      "text": "Next, in the What MCP is lesson, a standard way to plug ready-made tools into your agent."
     }
    ]

@@ -109,42 +109,42 @@ The coordinator reads the note and sends the same ticket again, with try again i
 We call this ping-pong. The default step limit of LangGraph is ten thousand and seven steps. Well. This adds up to a lot of paid calls.
 
 28
-00:02:47.875 --> 00:02:51.633
+00:02:47.875 --> 00:02:52.055
 So stack your limits in code, because a model does not stop itself.
 
 29
-00:02:52.033 --> 00:02:59.964
-A visit guard gives one worker at most two tickets for each question. Here, it stops the ping-pong after seven model calls.
+00:02:52.455 --> 00:02:58.522
+A visit guard gives one worker at most two tickets for each question. This guard stops ping-pong.
 
 30
-00:03:00.364 --> 00:03:08.092
-A hop cap allows four tickets in all. A budget allows twelve model calls. And billing gets six steps for each ticket.
+00:02:58.922 --> 00:03:07.085
+A hop cap allows four tickets in all. A budget allows sixteen model calls. And billing gets six steps for each ticket.
 
 31
-00:03:08.492 --> 00:03:12.976
+00:03:07.485 --> 00:03:12.270
 Last, a recursion limit of forty steps is the backstop inside LangGraph.
 
 32
-00:03:13.376 --> 00:03:18.135
-When a limit stops the run, the user gets a plain sorry, plus what the workers found.
+00:03:12.670 --> 00:03:18.746
+In ten gas bill runs, the visit guard ended one run, and the hop limit ended one after sixteen calls.
 
 33
-00:03:19.135 --> 00:03:26.354
+00:03:19.746 --> 00:03:26.966
 Back to the questions. How do two agents share one run? Through one state, where every key has one owner.
 
 34
-00:03:26.754 --> 00:03:33.062
+00:03:27.366 --> 00:03:33.674
 Control moves with a command that routes and writes. In a supervisor, every result comes back to the coordinator.
 
 35
-00:03:33.462 --> 00:03:37.582
+00:03:34.074 --> 00:03:38.194
 Who stops the ping-pong? Your code does, with stacked limits.
 
 36
-00:03:37.982 --> 00:03:41.824
+00:03:38.594 --> 00:03:42.436
 And the split pays here for one reason: only billing can pay.
 
 37
-00:03:42.224 --> 00:03:45.336
+00:03:42.836 --> 00:03:45.948
 Next, what happens to a paused run when the process stops.
 

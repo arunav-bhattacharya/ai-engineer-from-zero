@@ -87,7 +87,7 @@
       var r = trio(lt, { k: 'app', n: 'Your app' }, { k: 'server', n: 'Claude API', o: { units: 2 } }, { k: 'stopwatch', n: 'Backoff', hi: lt >= L[1] && lt < L[2] });
       r.over += col(0, '429 rate limit: backoff', 'sand', inA(lt, f(0, .4)));
       r.over += col(1, 'honour retry-after', 'plain', inA(lt, f(0, .75)));
-      r.over += col(2, 'wait 1 s, then 2 s, then 4 s', 'plain', inA(lt, f(1, .5)));
+      r.over += col(2, 'the SDK: 0.4 s, then 0.8 s', 'plain', inA(lt, f(1, .5)));
       r.over += col(3, '529 busy: backoff too', 'sand', inA(lt, f(2, .4)));
       r.over += col(4, '500, 504: a few retries', 'plain', inA(lt, f(2, .85)));
       return r;
@@ -97,7 +97,7 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, out = lt >= L[1];
       var r = trio(lt, { k: 'app', n: 'Your app' }, { k: 'gate', n: 'Retry?', o: { state: out ? 'closed' : 'open' }, hi: true }, { k: 'server', n: 'Claude API', o: { units: 2 } });
       r.over += col(0, 'Make a guess', 'sand', win(lt, f(0, .6), L[1]));
-      r.over += col(0, '413: over 32 MB', 'danger', inA(lt, f(1, .3)));
+      r.over += col(0, '413: too big', 'danger', inA(lt, f(1, .3)));
       r.over += col(1, 'a retry: the same problem', 'danger', inA(lt, f(1, .8)));
       r.over += col(2, 'spend-cap 429: no retry-after', 'danger', inA(lt, f(2, .4)));
       r.over += col(3, 'stop, and tell a person', 'mint', inA(lt, f(2, .9)), 'check');
@@ -119,14 +119,14 @@
       var r = trio(lt, { k: 'docs', n: 'The partial reply' }, { k: 'model', n: 'The model', hi: true }, { k: 'form', n: 'The rest', tone: 'mint' });
       r.over += col(0, 'send the partial reply back', 'plain', inA(lt, f(0, .5)));
       r.over += col(1, 'ask: continue', 'plain', inA(lt, f(0, .9)));
-      r.over += col(2, 'Claude 4.6 and later', 'violet', inA(lt, f(1, .3)));
+      r.over += col(2, 'plain text only', 'violet', inA(lt, f(1, .3)));
       r.over += col(3, 'first half kept', 'mint', inA(lt, f(1, .8)), 'check');
       return r;
     },
 
     whole: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'app', n: 'Your app' }, { k: 'tool', n: 'A tool call in flight', tone: 'danger', hi: true }, { k: 'model', n: 'Retry the whole call', hi: lt >= L[1] });
+      var r = trio(lt, { k: 'app', n: 'Your app' }, { k: 'tool', n: 'A tool call in flight', tone: 'danger', hi: true }, { k: 'model', n: 'Retry the whole call', hi: lt >= L[1], dx: 40 });
       r.over += col(0, 'tool use: no partial resume', 'danger', inA(lt, f(0, .45)));
       r.over += col(1, 'thinking: no partial resume', 'danger', inA(lt, f(0, .85)));
       r.over += col(2, 'retry the whole call', 'mint', inA(lt, f(1, .7)), 'check');

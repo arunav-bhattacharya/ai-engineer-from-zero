@@ -144,9 +144,9 @@
       var ga = inA(lt, L[0] + 1.6), q = lt >= L[1];
       var F = floor(lt, { gate: ga, st: lt >= L[0] + 3.0 && lt < L[1] ? 'closed' : 'open', hot: q ? ['ua', 'am'] : ['ua'],
         hi: { gate: lt >= L[0] + 1.6 && lt < L[1], app: q }, app: q ? 'Quarkus: a Multi' : 'FastAPI app' });
-      var over = bubble(SAY_AT, 'Is card 4111 1111 1111 1111 on AutoPay?', 'ask', span(lt, L[0] + 2.4, L[1]), 170);
-      over += pill(R(0), 'a refusal comes before the first event', 'mint', inA(lt, L[0] + 1.4));
-      over += pill(R(1), 'checks in a dependency: a clean 400', 'sand', inA(lt, L[0] + 4.0));
+      var over = bubble(SAY_AT, '{"question": ""}', 'ask', span(lt, L[0] + 2.4, L[1]), 170);
+      over += pill(R(0), 'check the input before the first event', 'mint', inA(lt, L[0] + 1.4));
+      over += pill(R(1), 'an empty question: a 422', 'sand', inA(lt, L[0] + 4.0));
       over += pill(R(2), 'Quarkus: mappers do not run on streams', 'danger', inA(lt, L[1] + 1.4));
       over += pill(R(3), 'recover inside the stream: an error item', 'mint', inA(lt, L[1] + 4.0));
       var pk = (ga >= 1 ? ride(F.ug.pts, lt, L[0] + 2.8, .8, 'poison') + ride(F.ug.pts, lt, L[0] + 3.8, .8, 'poison', true) : '') +

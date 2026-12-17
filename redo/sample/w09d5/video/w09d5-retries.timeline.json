@@ -1,7 +1,7 @@
 {
  "slug": "w09d5-retries",
  "title": "One retry layer, and the right errors",
- "duration": 188.211,
+ "duration": 181.71,
  "scenes": [
   {
    "id": "pickup",
@@ -38,39 +38,39 @@
    "id": "guess",
    "beat": "PREDICT",
    "start": 25.887,
-   "end": 41.546,
+   "end": 40.224,
    "lines": [
     {
      "start": 26.287,
-     "end": 36.309,
-     "text": "Take an example. The S D K makes three attempts, and Temporal makes ten. Pause, and make a guess. How many calls does one bad minute become?"
+     "end": 35.03,
+     "text": "Take an example. The S D K retries two times by default. Pause, and make a guess. How many calls can one Temporal try make?"
     },
     {
-     "start": 38.609,
-     "end": 40.946,
-     "text": "Thirty. The two layers multiply."
+     "start": 37.33,
+     "end": 39.624,
+     "text": "Three. The two layers multiply."
     }
    ]
   },
   {
    "id": "phone",
    "beat": "ANALOGY + MAP",
-   "start": 41.546,
-   "end": 65.853,
+   "start": 40.224,
+   "end": 64.438,
    "lines": [
     {
-     "start": 41.946,
-     "end": 51.135,
+     "start": 40.624,
+     "end": 49.678,
      "text": "Think of a busy phone line. You ask an assistant to call the bank. The assistant asks an intern, and the intern redials three times before reporting back."
     },
     {
-     "start": 51.535,
-     "end": 60.542,
-     "text": "Each time, the assistant sends the intern again, ten times in all. Map it. The intern is the S D K, and the assistant is Temporal."
+     "start": 50.078,
+     "end": 58.906,
+     "text": "Each time, the assistant sends the intern again. Map it. The intern is the S D K, and the assistant is Temporal."
     },
     {
-     "start": 61.042,
-     "end": 65.253,
+     "start": 59.406,
+     "end": 63.838,
      "text": "So tell the intern to report the first failure, and let the assistant decide."
     }
    ]
@@ -78,17 +78,17 @@
   {
    "id": "zero",
    "beat": "NAME",
-   "start": 65.853,
-   "end": 92.993,
+   "start": 64.438,
+   "end": 91.373,
    "lines": [
     {
-     "start": 66.253,
-     "end": 77.059,
-     "text": "The Claude loop recipe of Temporal says the same with two rules. First, create the client with max retries set to zero, because, in its words, retries belong to Temporal."
+     "start": 64.838,
+     "end": 75.162,
+     "text": "The Claude loop recipe of Temporal says the same with two rules. First, create the client with max retries set to zero, so that Temporal can handle retries."
     },
     {
-     "start": 77.459,
-     "end": 92.393,
+     "start": 75.562,
+     "end": 90.773,
      "text": "Second, mark the client errors as non retryable: four hundred, four oh one, four oh three, four oh four and four twenty-two. These codes mean that the request itself is wrong, such as a bad key. A retry cannot fix them."
     }
    ]
@@ -96,17 +96,17 @@
   {
    "id": "let",
    "beat": "SHOW",
-   "start": 92.993,
-   "end": 107.709,
+   "start": 91.373,
+   "end": 106.089,
    "lines": [
     {
-     "start": 93.393,
-     "end": 102.26,
+     "start": 91.773,
+     "end": 100.64,
      "text": "Let a rate limit, code four twenty-nine, go up to Temporal, with the server errors in the five hundreds. Overloads are in this group."
     },
     {
-     "start": 102.66,
-     "end": 107.109,
+     "start": 101.04,
+     "end": 105.489,
      "text": "Temporal retries them with backoff, a wait that grows after each try."
     }
    ]
@@ -114,17 +114,17 @@
   {
    "id": "timeouts",
    "beat": "GUARDRAIL",
-   "start": 107.709,
-   "end": 130.451,
+   "start": 106.089,
+   "end": 128.831,
    "lines": [
     {
-     "start": 108.109,
-     "end": 117.334,
+     "start": 106.489,
+     "end": 115.714,
      "text": "Then set the timeouts on purpose. The default retry policy starts at one second, doubles each time up to one hundred seconds, and never stops."
     },
     {
-     "start": 117.834,
-     "end": 129.851,
+     "start": 116.214,
+     "end": 128.231,
      "text": "So a start to close timeout limits one attempt, here sixty seconds. A schedule to close timeout limits all attempts together, here ten minutes. An outage cannot hold a run forever."
     }
    ]
@@ -132,40 +132,40 @@
   {
    "id": "idem",
    "beat": "GUARDRAIL",
-   "start": 130.451,
-   "end": 147.324,
+   "start": 128.831,
+   "end": 140.823,
    "lines": [
     {
-     "start": 130.851,
-     "end": 138.26,
+     "start": 129.231,
+     "end": 136.423,
      "text": "Retries mean that an activity can run more than once. So it must be idempotent: two runs have the same effect as one."
     },
     {
-     "start": 138.66,
-     "end": 146.724,
-     "text": "The payment tool already is, thanks to its idempotency key. A key built from the workflow I D and the request I D of the approval also works."
+     "start": 136.823,
+     "end": 140.223,
+     "text": "The payment tool already is, thanks to its idempotency key."
     }
    ]
   },
   {
    "id": "live",
    "beat": "SHOW",
-   "start": 147.324,
-   "end": 171.973,
+   "start": 140.823,
+   "end": 165.471,
    "lines": [
     {
-     "start": 147.724,
-     "end": 153.754,
+     "start": 141.223,
+     "end": 147.253,
      "text": "Now watch it live. In the lab, you point the worker at a model address where nothing listens."
     },
     {
-     "start": 154.154,
-     "end": 162.551,
+     "start": 147.653,
+     "end": 156.05,
      "text": "The worker logs attempt one, two, three and four, with gaps of two, four and eight seconds. The U I shows the attempt count and the connection error."
     },
     {
-     "start": 163.051,
-     "end": 171.373,
+     "start": 156.55,
+     "end": 164.871,
      "text": "Then you restart the worker with the normal address. The same run carries on, and it asks for approval. So the fix happens under a live workflow."
     }
    ]
@@ -173,17 +173,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 171.973,
-   "end": 188.211,
+   "start": 165.471,
+   "end": 181.71,
    "lines": [
     {
-     "start": 172.373,
-     "end": 182.536,
+     "start": 165.871,
+     "end": 176.035,
      "text": "So keep one retry layer, and give it to Temporal. Client errors fail fast, timeouts cap each attempt and the whole run, and every write is idempotent."
     },
     {
-     "start": 182.936,
-     "end": 187.611,
+     "start": 176.435,
+     "end": 181.11,
      "text": "Next, the person: how does a yes reach a run that waits inside Temporal?"
     }
    ]

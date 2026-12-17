@@ -25,7 +25,7 @@
    "slug": "w10d8-thumb",
    "title": "From a thumbs down to a test case",
    "after": 3,
-   "duration": 140.193
+   "duration": 147.227
   }
  ],
  "cues": {
@@ -368,57 +368,57 @@
    ],
    [
     50.548,
-    62.277,
-    "Now follow one vote. A user asks: how much is the late fee? The answer streams in, cites source one, and says twenty-five dollars. The user clicks thumbs down."
+    64.494,
+    "Now follow one vote. Mia asks: how do I add a crypto wallet? The answer streams in, cites source four, and says that she can pay with a credit card or a gift card. She clicks thumbs down."
    ],
    [
-    62.677,
-    70.232,
+    64.894,
+    72.009,
     "One search for the trace I D pulls the root span out of the trace file. It shows what search returned, and what the bot said."
    ],
    [
-    71.232,
-    76.633,
+    73.009,
+    78.232,
     "Read it as in Tracing. Which step goes wrong first? Make a guess."
    ],
    [
-    78.933,
-    87.096,
-    "Search finds the right chunk, about the fee amount, and that chunk says thirty dollars. So retrieval works, and the answer contradicts a good chunk."
+    80.532,
+    88.523,
+    "Search finds the right chunk, and that chunk says that you cannot pay with a gift card. So retrieval works, and the model turned the chunk around."
    ],
    [
-    87.496,
-    92.647,
-    "Error analysis tells you what that means: fix the prompt or the model, and leave search alone."
+    88.923,
+    96.794,
+    "The docs do not name crypto, so the right answer is the refusal. In thirty-one runs of this question, one answer made this error."
    ],
    [
-    93.647,
-    99.453,
+    97.794,
+    103.885,
     "Now turn the vote into a regression case. Keep the question word for word, and tag its source."
    ],
    [
-    99.853,
-    107.424,
-    "Run the suite, and watch the new case fail before you change anything. Then fix the prompt, run it again, and see it pass."
+    104.285,
+    114.458,
+    "Run it five times. It passed five of five, because the suite runs at temperature zero, and the page does not. So make the eval call the path that users get."
    ],
    [
-    108.424,
-    120.001,
+    115.458,
+    127.036,
     "Two more points. The guidebook from Google says: tell people what their feedback changes. And a copy button is the one event Streamlit cannot see, because copying happens inside the browser."
    ],
    [
-    120.401,
-    124.407,
+    127.436,
+    131.441,
     "The lesson User feedback goes deeper on which signals to trust."
    ],
    [
-    125.407,
-    135.486,
+    132.441,
+    142.52,
     "So thumbs go to the feedback file and stops to the events file, both with the trace I D as the key. One vote leads to the trace, and the trace leads to a test."
    ],
    [
-    135.886,
-    139.593,
+    142.92,
+    146.627,
     "Next: Streamlit, plain HTML, Gradio or Chainlit."
    ]
   ]
@@ -1024,94 +1024,102 @@
     ],
     [
      50.548,
-     1.65
+     1.789
     ],
     [
-     52.648,
-     2.459
+     52.787,
+     2.849
     ],
     [
-     55.707,
-     4.47
+     56.235,
+     6.011
     ],
     [
-     60.527,
-     1.6
+     62.597,
+     1.747
     ],
     [
-     62.677,
-     4.062
+     64.894,
+     3.816
     ],
     [
-     67.089,
-     2.993
+     69.059,
+     2.8
     ],
     [
-     71.232,
-     1.838
+     73.009,
+     1.495
     ],
     [
-     73.419,
-     1.631
+     74.854,
+     1.854
     ],
     [
-     75.651,
-     0.832
+     77.308,
+     0.774
     ],
     [
-     78.933,
-     4.364
+     80.532,
+     4.12
     ],
     [
-     83.748,
-     3.198
+     85.102,
+     3.27
     ],
     [
-     87.496,
-     5.001
+     88.923,
+     4.321
     ],
     [
-     93.647,
-     2.343
+     93.593,
+     3.05
     ],
     [
-     96.34,
-     2.963
+     97.794,
+     2.672
     ],
     [
-     99.853,
-     3.459
+     100.816,
+     2.919
     ],
     [
-     103.762,
-     3.513
+     104.285,
+     1.186
     ],
     [
-     108.424,
+     105.921,
+     5.264
+    ],
+    [
+     111.635,
+     2.673
+    ],
+    [
+     115.458,
      0.789
     ],
     [
-     109.663,
+     116.697,
      3.742
     ],
     [
-     113.755,
+     120.789,
      6.096
     ],
     [
-     120.401,
+     127.436,
      3.855
     ],
     [
-     125.407,
+     132.441,
      5.934
     ],
     [
-     131.691,
+     138.725,
      3.645
     ],
     [
-     135.886,
+     142.92,
      3.557
     ]
    ]
@@ -1121,13 +1129,13 @@
   "w10d8-events": "2:51",
   "w10d8-frontends": "2:30",
   "w10d8-honest": "2:36",
-  "w10d8-thumb": "2:20"
+  "w10d8-thumb": "2:27"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w10d8.mp3",
-    "duration": 573.38,
+    "duration": 551.13,
     "chapters": [
      {
       "title": "A page for people",
@@ -1139,31 +1147,31 @@
      },
      {
       "title": "One thread, six messages",
-      "t": 131.43
+      "t": 127.56
      },
      {
       "title": "A script that runs again",
-      "t": 182.51
+      "t": 161.47
      },
      {
       "title": "The stop button",
-      "t": 243.68
+      "t": 222.64
      },
      {
       "title": "Four honest endings",
-      "t": 308.1
+      "t": 287.06
      },
      {
       "title": "A vote you can trace",
-      "t": 400.69
+      "t": 379.66
      },
      {
       "title": "Other pages, same events",
-      "t": 469.05
+      "t": 448.01
      },
      {
       "title": "Your turn",
-      "t": 521.01
+      "t": 498.76
      }
     ]
    }

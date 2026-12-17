@@ -64,7 +64,7 @@
       var F = floor(lt, { old: true, lost: lost, account: !lost, hi: { approve: lt >= L[0] + 2.2 && lt < L[1], user: lt >= L[2] } });
       var over = chat(PAY, 'ask', span(lt, L[0] + .2, L[1]));
       over += pill(R(0), 'the agent waits for a yes', 'sand', inA(lt, L[0] + 2.2));
-      over += pill(R(1), 'a deploy restarts the server', 'danger', inA(lt, L[0] + 5.0));
+      over += pill(R(1), 'a deploy restarts the server', 'danger', inA(lt, L[0] + 2.6));
       over += pill(R(2), 'the chat was a Python list', 'sand', inA(lt, L[1] + .4));
       over += pill(R(3), 'the list is gone · the request too', 'danger', inA(lt, L[1] + 3.0));
       over += pill(LOW, 'how does an agent wait for a person, across a restart?', 'ink', inA(lt, L[2]));
@@ -143,7 +143,7 @@
       var F = floor(lt, { rows: 6, hi: { agent: lt < L[1], ck: lt >= L[1] } });
       var over = pill(R(0), 'hidden: the exact request', 'danger', inA(lt, L[0] + 1.6));
       over += pill(R(1), 'hidden: the history grows', 'danger', inA(lt, L[1]));
-      over += pill(R(2), 'turn on tracing to see it', 'violet', inA(lt, L[1] + 2.6));
+      over += pill(R(2), 'read your own trace', 'violet', inA(lt, L[1] + 2.6));
       var pk = ride(F.at.pts, lt, L[0] + .4, .8, 'msg') + ride(F.at.pts, lt, L[0] + 1.2, .8, 'back', true) + inbound(F, lt, L[1] + .4, 'msg');
       return out(F, pk, over);
     },

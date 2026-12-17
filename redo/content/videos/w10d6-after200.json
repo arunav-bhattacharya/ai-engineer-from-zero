@@ -10,18 +10,18 @@
    "Now map it. Back on air is a retry. The commentary that picks up is a resume. And the end of the broadcast is a stop."]},
   {"id": "codes", "beat": "SHOW", "lines": [
    "The errors page for Claude tells you which one fits. A four twenty-nine is a rate limit. Retry with backoff, and honour the retry-after header, which says how long to wait.",
-   "Backoff waits longer after each failure: one second, then two, then four.",
+   "Backoff waits longer after each failure. The S D K waits about zero point four seconds, then zero point eight.",
    "A five twenty-nine means that the service is busy, so retry with backoff too. A five hundred or a five oh four: retry a few times."]},
   {"id": "stop", "beat": "PREDICT + BREAK", "lines": [
    "So does every error deserve a retry? Make a guess.",
-   "No. A four thirteen means the request is over thirty-two megabytes. A retry only sends the same problem again.",
-   "And a spend-cap four twenty-nine, from Cost control and model routing, has no retry-after header. It keeps failing until access resumes. So stop, and tell a person."]},
+   "No. A four thirteen means the request is too big. A retry only sends the same problem again.",
+   "And a spend-cap four twenty-nine, from Cost control and model routing, has no retry-after header. A retry fails again. So stop, and tell a person."]},
   {"id": "sdk", "beat": "NAME", "lines": [
    "Before you write a retry loop, look at the SDK. The Claude SDK already retries connection errors, four twenty-nines and five hundreds, twice by default, with backoff.",
    "So a second loop around each call only multiplies the attempts. One retry owner is enough."]},
   {"id": "resume", "beat": "SHOW", "lines": [
    "Now the resume. For plain text, send the partial reply back in a user message, and ask the model to continue.",
-   "The streaming docs describe this for Claude four point six and later models. The customer keeps the first half, and the model writes the rest."]},
+   "The customer keeps the first half, and the model writes the rest."]},
   {"id": "whole", "beat": "BREAK", "lines": [
    "But some blocks cannot resume. Two kinds come back only whole: a tool-use block, a request to run a function, and a thinking block, the reasoning of the model.",
    "So when a tool call or a thinking block is in flight, retry the whole call."]},

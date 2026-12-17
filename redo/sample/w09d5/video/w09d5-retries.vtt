@@ -13,74 +13,74 @@ When a model call fails, two layers want to retry it. So which one gets the job?
 The Anthropic S D K retries on its own, and Temporal retries the activity too. Neither layer knows about the other, and each one waits longer between its own tries.
 
 4
-00:00:26.287 --> 00:00:36.309
-Take an example. The S D K makes three attempts, and Temporal makes ten. Pause, and make a guess. How many calls does one bad minute become?
+00:00:26.287 --> 00:00:35.030
+Take an example. The S D K retries two times by default. Pause, and make a guess. How many calls can one Temporal try make?
 
 5
-00:00:38.609 --> 00:00:40.946
-Thirty. The two layers multiply.
+00:00:37.330 --> 00:00:39.624
+Three. The two layers multiply.
 
 6
-00:00:41.946 --> 00:00:51.135
+00:00:40.624 --> 00:00:49.678
 Think of a busy phone line. You ask an assistant to call the bank. The assistant asks an intern, and the intern redials three times before reporting back.
 
 7
-00:00:51.535 --> 00:01:00.542
-Each time, the assistant sends the intern again, ten times in all. Map it. The intern is the S D K, and the assistant is Temporal.
+00:00:50.078 --> 00:00:58.906
+Each time, the assistant sends the intern again. Map it. The intern is the S D K, and the assistant is Temporal.
 
 8
-00:01:01.042 --> 00:01:05.253
+00:00:59.406 --> 00:01:03.838
 So tell the intern to report the first failure, and let the assistant decide.
 
 9
-00:01:06.253 --> 00:01:17.059
-The Claude loop recipe of Temporal says the same with two rules. First, create the client with max retries set to zero, because, in its words, retries belong to Temporal.
+00:01:04.838 --> 00:01:15.162
+The Claude loop recipe of Temporal says the same with two rules. First, create the client with max retries set to zero, so that Temporal can handle retries.
 
 10
-00:01:17.459 --> 00:01:32.393
+00:01:15.562 --> 00:01:30.773
 Second, mark the client errors as non retryable: four hundred, four oh one, four oh three, four oh four and four twenty-two. These codes mean that the request itself is wrong, such as a bad key. A retry cannot fix them.
 
 11
-00:01:33.393 --> 00:01:42.260
+00:01:31.773 --> 00:01:40.640
 Let a rate limit, code four twenty-nine, go up to Temporal, with the server errors in the five hundreds. Overloads are in this group.
 
 12
-00:01:42.660 --> 00:01:47.109
+00:01:41.040 --> 00:01:45.489
 Temporal retries them with backoff, a wait that grows after each try.
 
 13
-00:01:48.109 --> 00:01:57.334
+00:01:46.489 --> 00:01:55.714
 Then set the timeouts on purpose. The default retry policy starts at one second, doubles each time up to one hundred seconds, and never stops.
 
 14
-00:01:57.834 --> 00:02:09.851
+00:01:56.214 --> 00:02:08.231
 So a start to close timeout limits one attempt, here sixty seconds. A schedule to close timeout limits all attempts together, here ten minutes. An outage cannot hold a run forever.
 
 15
-00:02:10.851 --> 00:02:18.260
+00:02:09.231 --> 00:02:16.423
 Retries mean that an activity can run more than once. So it must be idempotent: two runs have the same effect as one.
 
 16
-00:02:18.660 --> 00:02:26.724
-The payment tool already is, thanks to its idempotency key. A key built from the workflow I D and the request I D of the approval also works.
+00:02:16.823 --> 00:02:20.223
+The payment tool already is, thanks to its idempotency key.
 
 17
-00:02:27.724 --> 00:02:33.754
+00:02:21.223 --> 00:02:27.253
 Now watch it live. In the lab, you point the worker at a model address where nothing listens.
 
 18
-00:02:34.154 --> 00:02:42.551
+00:02:27.653 --> 00:02:36.050
 The worker logs attempt one, two, three and four, with gaps of two, four and eight seconds. The U I shows the attempt count and the connection error.
 
 19
-00:02:43.051 --> 00:02:51.373
+00:02:36.550 --> 00:02:44.871
 Then you restart the worker with the normal address. The same run carries on, and it asks for approval. So the fix happens under a live workflow.
 
 20
-00:02:52.373 --> 00:03:02.536
+00:02:45.871 --> 00:02:56.035
 So keep one retry layer, and give it to Temporal. Client errors fail fast, timeouts cap each attempt and the whole run, and every write is idempotent.
 
 21
-00:03:02.936 --> 00:03:07.611
+00:02:56.435 --> 00:03:01.110
 Next, the person: how does a yes reach a run that waits inside Temporal?
 

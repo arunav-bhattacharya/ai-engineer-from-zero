@@ -33,54 +33,54 @@ Map it. The status lines are progress updates, and the draft letter is the draft
 So in a real app, stream progress, such as: searching the docs. Send the final text after the check.
 
 9
-00:01:07.288 --> 00:01:16.886
-The step limit is recursion limit, in the config. One step is one node run, so fourteen steps allow about six model calls with their tool steps.
+00:01:07.288 --> 00:01:16.892
+The step limit is recursion limit, in the config. One step is one node run, and a two-part question took nine node runs under a limit of fourteen.
 
 10
-00:01:17.286 --> 00:01:26.389
+00:01:17.292 --> 00:01:26.628
 The default is ten thousand and seven steps since version one point one point four. That number is far too many for a paid model, so set your own limit on every run.
 
 11
-00:01:27.389 --> 00:01:35.587
+00:01:27.628 --> 00:01:35.825
 When the limit runs out, LangGraph raises graph recursion error. To stop politely instead, the state has a remaining steps field.
 
 12
-00:01:35.987 --> 00:01:39.682
+00:01:36.225 --> 00:01:39.921
 When it falls to three, the agent node returns the sorry message.
 
 13
-00:01:40.682 --> 00:01:49.758
+00:01:40.921 --> 00:01:49.997
 Now put the two versions side by side. You gained threads that survive a restart, a pause that can wait as long as it needs, and streaming of steps and tokens.
 
 14
-00:01:50.758 --> 00:01:59.331
+00:01:50.997 --> 00:01:59.569
 Some things are now hidden. The wrapper classes of LangChain turn your messages into the format of each provider, so you no longer see what you send.
 
 15
-00:01:59.731 --> 00:02:08.241
+00:01:59.969 --> 00:02:08.480
 The limit counts node runs, not model calls, so the search budget is gone unless you add it back. And the whole thread goes to the model each turn.
 
 16
-00:02:09.241 --> 00:02:20.119
-That growth bites early on a local model. On a thirty-two gigabyte Mac, the default context of Ollama is about four thousand tokens, and a longer thread is cut without an error.
+00:02:09.480 --> 00:02:16.763
+That growth meets the context window of the local model. Run ollama p s, and read the context column.
 
 17
-00:02:20.619 --> 00:02:24.810
-So raise the context length in the settings of the Ollama app first.
+00:02:17.163 --> 00:02:24.346
+On our test Mac, the context was thirty-two thousand, seven hundred sixty-eight tokens for Qwen three point five, nine B.
 
 18
-00:02:25.810 --> 00:02:34.750
-To see what is hidden, turn on tracing. Then every node and model call goes to LangSmith, the hosted tracing service of LangChain.
+00:02:25.346 --> 00:02:30.771
+To see what is hidden, read your own trace. The trace file has one line for each node update.
 
 19
-00:02:35.150 --> 00:02:45.560
-That sends your prompts to a hosted service, so use fake data, or mask fields with an anonymizer. Offline, your own trace file and the state history cover the basics.
+00:02:31.171 --> 00:02:33.966
+And get state history lists each checkpoint of a thread.
 
 20
-00:02:46.560 --> 00:02:54.480
+00:02:34.966 --> 00:02:42.886
 So stream progress, not drafts, and set your own step limit on every run. Know what the framework hides, and trace it.
 
 21
-00:02:54.880 --> 00:03:00.397
+00:02:43.286 --> 00:02:48.803
 Next, in the What MCP is lesson, a standard way to plug ready-made tools into your agent.
 

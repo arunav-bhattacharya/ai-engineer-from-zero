@@ -13,66 +13,66 @@ Back to the radio. The signal drops in the middle of the match. The station has 
 Now map it. Back on air is a retry. The commentary that picks up is a resume. And the end of the broadcast is a stop.
 
 4
-00:00:34.472 --> 00:00:44.825
+00:00:34.472 --> 00:00:45.680
 The errors page for Claude tells you which one fits. A four twenty-nine is a rate limit. Retry with backoff, and honour the retry-after header, which says how long to wait.
 
 5
-00:00:45.225 --> 00:00:49.607
-Backoff waits longer after each failure: one second, then two, then four.
+00:00:46.080 --> 00:00:54.026
+Backoff waits longer after each failure. The S D K waits about zero point four seconds, then zero point eight.
 
 6
-00:00:50.007 --> 00:00:58.600
+00:00:54.426 --> 00:01:02.347
 A five twenty-nine means that the service is busy, so retry with backoff too. A five hundred or a five oh four: retry a few times.
 
 7
-00:00:59.600 --> 00:01:03.689
+00:01:03.347 --> 00:01:07.248
 So does every error deserve a retry? Make a guess.
 
 8
-00:01:05.989 --> 00:01:13.908
-No. A four thirteen means the request is over thirty-two megabytes. A retry only sends the same problem again.
+00:01:09.548 --> 00:01:15.910
+No. A four thirteen means the request is too big. A retry only sends the same problem again.
 
 9
-00:01:14.308 --> 00:01:25.734
-And a spend-cap four twenty-nine, from Cost control and model routing, has no retry-after header. It keeps failing until access resumes. So stop, and tell a person.
+00:01:16.310 --> 00:01:26.051
+And a spend-cap four twenty-nine, from Cost control and model routing, has no retry-after header. A retry fails again. So stop, and tell a person.
 
 10
-00:01:26.734 --> 00:01:36.651
+00:01:27.051 --> 00:01:36.968
 Before you write a retry loop, look at the SDK. The Claude SDK already retries connection errors, four twenty-nines and five hundreds, twice by default, with backoff.
 
 11
-00:01:37.151 --> 00:01:42.866
+00:01:37.468 --> 00:01:43.183
 So a second loop around each call only multiplies the attempts. One retry owner is enough.
 
 12
-00:01:43.866 --> 00:01:51.232
+00:01:44.183 --> 00:01:51.055
 Now the resume. For plain text, send the partial reply back in a user message, and ask the model to continue.
 
 13
-00:01:51.632 --> 00:01:59.350
-The streaming docs describe this for Claude four point six and later models. The customer keeps the first half, and the model writes the rest.
+00:01:51.455 --> 00:01:55.243
+The customer keeps the first half, and the model writes the rest.
 
 14
-00:02:00.350 --> 00:02:10.093
+00:01:56.243 --> 00:02:05.987
 But some blocks cannot resume. Two kinds come back only whole: a tool-use block, a request to run a function, and a thinking block, the reasoning of the model.
 
 15
-00:02:10.593 --> 00:02:15.270
+00:02:06.487 --> 00:02:11.163
 So when a tool call or a thinking block is in flight, retry the whole call.
 
 16
-00:02:16.270 --> 00:02:25.329
+00:02:12.163 --> 00:02:21.223
 On the client side, keep the partial text on screen, next to a retry button. A script exits with code one, so the failure never looks like a success.
 
 17
-00:02:25.729 --> 00:02:31.904
+00:02:21.623 --> 00:02:27.797
 And log the request ID that every Claude response carries, next to your own. Support will ask for it.
 
 18
-00:02:32.904 --> 00:02:44.175
+00:02:28.797 --> 00:02:40.068
 So retry rate limits, busy errors and server errors with backoff. Resume plain text, retry tool calls whole, and stop on a four thirteen or a spend cap.
 
 19
-00:02:44.575 --> 00:02:47.709
+00:02:40.468 --> 00:02:43.602
 Next: who owns the retries, and the Quarkus version.
 

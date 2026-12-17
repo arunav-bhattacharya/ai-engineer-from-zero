@@ -4,152 +4,152 @@
  ],
  "steps": [
   {
-   "dur": 29.042,
+   "dur": 36.259,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.127,
-     "text": "Picture the bill-pay agent in the middle of a run. The model found the bill, and the agent waits for a yes from the user."
+     "d": 9.757,
+     "text": "Ana asks the bill-pay agent: pay my power bill in full on its due date. The model finds BILL-1001, $84.20."
     },
     {
-     "t": 8.377,
-     "d": 5.062,
-     "text": "Then a deploy restarts the process. The loop, the messages and the pending payment are gone."
+     "t": 11.007,
+     "d": 7.317,
+     "text": "The model asks for the payment tool. So the loop stops, and it waits for Ana to say yes."
     },
     {
-     "t": 14.189,
-     "d": 6.351,
-     "text": "A fresh start is worse than it sounds. The model can choose another path, and a write can happen twice."
+     "t": 19.075,
+     "d": 7.005,
+     "text": "Raj, the engineer on call, deploys a fix. The process stops, and the loop and its messages are gone."
     },
     {
-     "t": 21.29,
-     "d": 6.452,
-     "text": "Temporal keeps an event history for each run on its server. A worker runs your code, and the history outlives the worker."
+     "t": 26.83,
+     "d": 8.13,
+     "text": "On Temporal, the server keeps a history of each run. A worker can die, and the run stays. But what goes in the history?"
     }
    ]
   },
   {
-   "dur": 29.803,
+   "dur": 31.231,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.928,
-     "text": "The workflow needs a next step. The worker runs call_llm as an activity, and the model answers."
+     "d": 6.835,
+     "text": "Raj splits the code. The workflow decides, and call_llm and run_tool are activities."
     },
     {
-     "t": 7.178,
-     "d": 4.528,
-     "text": "The reply goes back to the workflow, and the Temporal server writes it into the history."
+     "t": 8.085,
+     "d": 7.105,
+     "text": "Each result goes into the history. One run of the request has 42 events, and 3 of them hold model replies."
     },
     {
-     "t": 12.456,
-     "d": 6.823,
-     "text": "The model asks for billpay_find_bills. run_tool runs it, and that result goes into the history too."
+     "t": 15.94,
+     "d": 6.605,
+     "text": "Raj adds a new first activity while a run waits. The new worker stops with a nondeterminism error."
     },
     {
-     "t": 20.029,
-     "d": 8.474,
-     "text": "After a crash, a new worker runs the workflow code again from the top. Each activity finds its result in history, so the model gets no new call."
+     "t": 23.294,
+     "d": 6.637,
+     "text": "He puts the old code back, and the run continues with the same request id. But what if the model server stops?"
     }
    ]
   },
   {
-   "dur": 33.835,
+   "dur": 32.511,
    "beats": [
     {
      "t": 0.5,
-     "d": 8.045,
-     "text": "Replay runs the workflow code again, against the history. So that code must make the same decisions every time."
+     "d": 6.848,
+     "text": "Raj turns off the retries of the model client: max_retries is 0. Only Temporal retries now."
     },
     {
-     "t": 9.295,
-     "d": 8.512,
-     "text": "Ask one question about each line. Does it touch the outside world? The model call and each tool call do, so they become activities."
+     "t": 8.098,
+     "d": 7.566,
+     "text": "He points the worker at a closed port. Temporal waits 2, 4, 8, 16 and then 30 seconds between tries."
     },
     {
-     "t": 18.556,
-     "d": 5.196,
-     "text": "The loop, the step cap and the approval wait only decide. They stay in the workflow."
+     "t": 16.413,
+     "d": 5.844,
+     "text": "A wrong model name gets a 404. That fails at once, because a retry cannot fix it."
     },
     {
-     "t": 24.502,
-     "d": 8.033,
-     "text": "The clock and random ids change on replay. So the workflow asks Temporal, with workflow.now() and workflow.uuid4()."
+     "t": 23.007,
+     "d": 8.204,
+     "text": "Raj starts a normal worker. The next try reaches the model, and the run asks Ana for her yes. How does her yes get in?"
     }
    ]
   },
   {
-   "dur": 38.512,
+   "dur": 30.781,
    "beats": [
     {
      "t": 0.5,
-     "d": 8.151,
-     "text": "Picture one bad minute at the model provider. The Anthropic SDK retries on its own, and Temporal retries the activity too."
+     "d": 6.83,
+     "text": "The app reads the wait with a Query: BILL-1001, $84.20 and one request id."
     },
     {
-     "t": 9.401,
-     "d": 8.064,
-     "text": "The two layers multiply. Three SDK tries times ten Temporal tries is 30 calls for one bad minute."
+     "t": 8.08,
+     "d": 6.932,
+     "text": "An old tab sends the Update decide with an old id. The validator refuses it, and the history gets no event."
     },
     {
-     "t": 18.216,
-     "d": 9.771,
-     "text": "So the client gets max_retries=0. A 400 or a 401 becomes a non-retryable error, because a retry cannot fix a bad request."
+     "t": 15.762,
+     "d": 4.434,
+     "text": "Ana sends decide with the right id. The workflow answers: approved."
     },
     {
-     "t": 28.736,
-     "d": 8.476,
-     "text": "A 429 or a 5xx error goes up to Temporal. It waits longer after each try, and schedule_to_close caps all tries at 10 minutes."
+     "t": 20.946,
+     "d": 8.535,
+     "text": "With no answer in 30 seconds, a run ends with no payment. Silence means no. Now Raj kills the worker on purpose."
     }
    ]
   },
   {
-   "dur": 36.665,
+   "dur": 30.316,
    "beats": [
     {
      "t": 0.5,
-     "d": 9.289,
-     "text": "The run must wait, maybe for a day. ask_human stores the pending payment, and it waits up to 24 hours with no compute."
+     "d": 6.894,
+     "text": "Ana asks again, and the run waits for her yes. Raj kills worker A with kill -9."
     },
     {
-     "t": 10.539,
-     "d": 6.336,
-     "text": "The app reads what waits with a Query, pending_payment. A Query is a read-only question to a running workflow."
+     "t": 8.144,
+     "d": 5.511,
+     "text": "With no worker, the run still shows Running. The server holds the history and the timer."
     },
     {
-     "t": 17.625,
-     "d": 8.735,
-     "text": "The yes goes as an Update, decide. Its validator runs first, so a wrong request id gets no, and history records nothing."
+     "t": 14.405,
+     "d": 6.736,
+     "text": "Raj starts worker B, and Ana says yes. The Update waits 10 seconds, and then worker B replays the run."
     },
     {
-     "t": 27.11,
-     "d": 8.255,
-     "text": "With the right id, the handler approves and clears the pending payment. The Update returns approved, and a Signal returns nothing."
+     "t": 21.892,
+     "d": 7.125,
+     "text": "Replay asks the model 0 times, and one payment runs. In 28 tries, no payment ran twice."
     }
    ]
   },
   {
-   "dur": 29.814,
+   "dur": 31.709,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.379,
-     "text": "Now the test that matters. Stop the worker while the run waits for the yes. The run still shows Running."
+     "d": 6.537,
+     "text": "Raj deploys again while the next payment of Ana waits. The run waits on the server, and nothing is lost."
     },
     {
-     "t": 8.629,
-     "d": 5.135,
-     "text": "The server holds the history and the 24-hour timer. Your process holds neither."
+     "t": 7.787,
+     "d": 8.772,
+     "text": "Without a durable run, a crash on 8 emails repeats 12 model calls in the agent. On Temporal, no finished call runs again."
     },
     {
-     "t": 14.514,
-     "d": 6.889,
-     "text": "Start the worker again. Replay rebuilds the pending payment, and the earlier model replies come from history."
+     "t": 17.31,
+     "d": 8.196,
+     "text": "A call in flight runs again after its timeout. So the payment tool keeps its key, and a second write finds the first payment."
     },
     {
-     "t": 22.153,
-     "d": 6.361,
-     "text": "Then the user approves. One run_tool follows, and the idempotency key stops a double payment."
+     "t": 26.255,
+     "d": 4.154,
+     "text": "Now look at your own agent. Which call runs twice after a crash?"
     }
    ]
   }
