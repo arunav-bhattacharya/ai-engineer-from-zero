@@ -7,7 +7,7 @@
    "id": "ask",
    "beat": "QUESTION + FAMILIAR",
    "lines": [
-    "A customer asks the helper about the late fee, and the helper refuses.",
+    "Ana asks the helper: can I schedule a payment for next year? The helper refuses.",
     "The trace file from Build the core holds one line for that turn: the policy route, the time, and a note that the turn refused.",
     "So the turn refused. But which step made it refuse? The router, retrieval or the answer call? ..."
    ]
@@ -36,8 +36,8 @@
    "id": "predict",
    "beat": "PREDICT + SHOW",
    "lines": [
-    "Now a policy turn of two point one seconds. The router, retrieval and the answer call sit inside it. Which child takes most of the time? Make a guess. ...",
-    "The answer call. One point seven seconds, against point three for the router and point one for retrieval.",
+    "Now a policy turn of about nine hundred fifty milliseconds. The router, retrieval and the answer call sit inside it. Which child takes most of the time? Make a guess. ...",
+    "The answer call. About eight hundred seventy milliseconds, against seventy four for the router and ten for retrieval.",
     "One look at the tree shows which child took the time, or which child failed."
    ]
   },
@@ -46,7 +46,7 @@
    "beat": "BREAK",
    "lines": [
     "So why not trace only the model call? That span holds most of the time anyway.",
-    "Picture the late fee refusal with one chat span. Did retrieval find nothing? Or did the model ignore good chunks?",
+    "Picture Ana's refusal with one chat span. Did retrieval find nothing? Or did the model ignore good chunks?",
     "A trace with only the model call cannot tell a retrieval failure from a reasoning failure. So retrieval and every tool get their own span."
    ]
   },
@@ -64,8 +64,8 @@
    "id": "guard",
    "beat": "GUARDRAIL",
    "lines": [
-    "Two limits. The shared helper for local model calls returns text only. So local spans have a time, but no token counts.",
-    "Local tokens cost nothing, so the gap does no harm. The Claude spans carry real token counts.",
+    "Two limits. The shared helper for model calls returns text only. So the router and answer spans have a time, but no token counts.",
+    "The agent spans carry real token counts, and on the local models, each turn costs zero.",
     "And if the code inside a span raises, the span gets status error and the exception type. The exception still continues."
    ]
   },
