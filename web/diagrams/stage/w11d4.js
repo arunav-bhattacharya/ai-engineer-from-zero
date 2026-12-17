@@ -11,7 +11,7 @@
    All steps are iso. Notes are pills on free cells. Each step is a run of beats (content/w11d4.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
-  var T1 = { model: G.model(-238, 63), tray: G.budget(0, -56, 21) };
+  var T1 = { model: G.model(-238, 63), tray: G.budget(0, -56, 27) };
   var T2 = { x: G.brick(-168, 0, 2), w: G.table(56, -112, 5, 5), a: G.table(0, 84, 1, 5), b: G.table(112, 28, 5, 1), y: G.brick(224, -28, 2) };   // centred on the stage (x 18)
   var T3 = { task: G.form(-168, -42), ad: G.brick(0, 42, 4), gauge: G.gauge(196, -56) };
   var T4 = { base: G.model(28, 0), a: G.brick(-112, -70, 3), b: G.brick(-112, 70, 3), c: G.brick(168, -70, 3), merged: G.model(168, 70), other: G.model(308, 0) };   // the hub on the centre
@@ -46,7 +46,7 @@
       pk: function () { return pk; }, anims: anims
     };
   }
-  function tray(parts, hi) { return D.Budget({ x: T1.tray.x, y: T1.tray.y, cap: 21, parts: parts, highlight: hi }); }
+  function tray(parts, hi) { return D.Budget({ x: T1.tray.x, y: T1.tray.y, cap: 27, parts: parts, highlight: hi }); }
 
   // Step 1: serving holds 2 bytes per weight; full training holds about 16, plus activations
   function memory(b) {
@@ -56,7 +56,7 @@
       : [{ n: 8, label: 'weights, fp32', mat: 'blue' }, { n: 8, label: 'gradients', mat: 'orange' }, { n: 16, label: 'Adam state', mat: 'purple' }]
         .concat(at(2) ? [{ n: 6, label: 'activations', mat: 'green' }] : []);
     var ents = D.Model({ x: T1.model.x, y: T1.model.y, mat: 'blue', highlight: now(0) }) + tray(parts, at(1));
-    var over = pill(T1.model, '2B model') + P({ x: -84, y: -120, text: 'the GPU share: about 21 GB', tone: 'plain' });
+    var over = pill(T1.model, '2B model') + P({ x: -84, y: -120, text: 'the GPU share: about 27 GB', tone: 'plain' });
     if (now(0)) over += up([['serving: 2 bytes per weight', 'mint']], true) + low([['2 billion × 2 bytes = 4 GB', 'mint']], true);
     if (at(1)) over += up([['weight 4 + gradient 4 + Adam 8', 'violet']], now(1)) + low([['about 16 bytes per weight: 32 GB', 'danger']], now(1));
     if (at(2)) over += low([['activations: batch and length', 'danger']], now(2), 1);
@@ -64,7 +64,7 @@
     m.go('mt', 'w1', 'write'); m.go('mt', 'w2', 'write', { delay: 500 });
     if (at(1)) m.go('mt', 'w3', 'write', { delay: 1000 });
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
-      label: 'A model writes into a tray, the share of memory that the GPU gets: about 21 GB. To serve a 2B model, the weights take 4 GB. Full training adds gradients and the state of the optimizer, about 32 GB, and the activations come on top. Red cells spill past the limit.' };
+      label: 'A model writes into a tray, the share of memory that the GPU gets: about 27 GB. To serve a 2B model, the weights take 4 GB. Full training adds gradients and the state of the optimizer, about 32 GB, and the activations come on top. Red cells spill past the limit.' };
   }
 
   // Step 2: x goes through the frozen W, and through the thin A and B; the layer adds the two results
@@ -149,11 +149,11 @@
   function qlora(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { mt: D.Connect(T1.model, T1.tray, { id: 'mt', variant: 'solid' }) };
-    var parts = !at(1) ? [{ n: 16, label: 'base, bf16', mat: 'blue' }, { n: 1, mat: 'purple' }, { n: 4, label: 'activ.', mat: 'green' }]
+    var parts = !at(1) ? [{ n: 16, label: 'base, bf16', mat: 'blue' }, { n: 1, mat: 'purple' }, { n: 9, label: 'activations', mat: 'green' }]
       : [{ n: 5, label: 'base, 4-bit', mat: 'blue' }, { n: 1, mat: 'purple' }, { n: 4, label: 'activ.', mat: 'green' }];
     var ents = D.Model({ x: T1.model.x, y: T1.model.y, mat: 'blue', highlight: now(0) }) + tray(parts, now(1)) +
       (at(2) ? enterG(true, D.Stopwatch({ x: -280, y: -42, highlight: true })) : '');
-    var over = pill(T1.model, '8B model') + P({ x: -84, y: -120, text: 'the GPU share: about 21 GB', tone: 'plain' });
+    var over = pill(T1.model, '8B model') + P({ x: -84, y: -120, text: 'the GPU share: about 27 GB', tone: 'plain' });
     if (now(0)) over += up([['LoRA, bf16 base: about 17 GB', 'sand']], true) + low([['plus activations: tight', 'danger']], true);
     if (at(1)) over += up([['QLoRA, 4-bit base: about 6 GB', 'mint']], now(1)) + low([['room for the activations', 'mint']], now(1));
     if (at(2)) over += enterG(true, P({ x: -280, y: 14, text: 'one 7B test', tone: 'plain' })) +
@@ -161,7 +161,7 @@
     var m = mover();
     m.go('mt', 'w1', 'write'); m.go('mt', 'w2', 'write', { delay: 600 });
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
-      label: 'The same memory tray holds an 8B training run. With a bf16 base, the base, the adapter and the activations fill all 21 GB. With a 4-bit base, the run takes about 10 GB. A stopwatch shows the cost: each run takes longer.' };
+      label: 'The same memory tray holds an 8B training run. With a bf16 base, the base, the adapter and the activations fill most of the 27 GB. With a 4-bit base, the run takes about 10 GB. A stopwatch shows the cost: each run takes longer.' };
   }
 
   // Step 6: a fair start, then the eval decides
@@ -190,7 +190,7 @@
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var fits = s === 0 ? [['Yes, to serve it', 'good'], ['No: 32 GB', 'bad'], ['No: even more', 'bad']][b]
-      : s === 4 ? [['Just: 21 of 21 GB', 'warn'], ['Yes: about 10 GB', 'good'], ['Yes, and slower', 'warn']][b]
+      : s === 4 ? [['Just: 26 of 27 GB', 'warn'], ['Yes: about 10 GB', 'good'], ['Yes, and slower', 'warn']][b]
       : s === 1 ? (b ? ['Yes: W stays frozen', 'good'] : ['Only to serve', 'warn']) : ['Yes', 'good'];
     var trains = s === 0 ? (b ? ['Every weight', 'warn'] : ['Nothing yet', 'good'])
       : s === 1 ? (b ? ['Only A and B', 'good'] : ['Every weight', 'warn'])
@@ -210,6 +210,6 @@
   };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w11d4"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 30.533, "beats": [{"t": 0.5, "d": 10.811, "text": "Serving a 2B model in bf16 needs about 4 GB, at 2 bytes per weight. On a 32 GB Mac, the GPU gets about 21 GB."}, {"t": 12.061, "d": 10.054, "text": "Full training keeps more per weight: the weight in fp32, a gradient, and two running averages for Adam. The total is about 16 bytes per weight, or 32 GB."}, {"t": 22.865, "d": 6.368, "text": "The activations come on top, and they grow with the batch and the length. The run spills far past the limit."}], "rule": ["insight", "Key idea", "Full fine-tuning needs about 16 bytes per weight, plus activations."]}, {"dur": 34.232, "beats": [{"t": 0.5, "d": 11.55, "text": "In each layer, a big matrix W multiplies the input x. At 4,096 by 4,096, W holds about 16.8 million numbers."}, {"t": 12.8, "d": 9.883, "text": "LoRA freezes W. It sends the same input through two thin matrices, A and B, and adds their result to the output of the big matrix."}, {"t": 23.433, "d": 9.499, "text": "B starts at zero, so the patch starts as no change. At rank 8, A and B hold 65,536 numbers, about 0.4% of W."}], "rule": ["insight", "Key idea", "Only A and B train. W stays frozen."]}, {"dur": 27.487, "beats": [{"t": 0.5, "d": 7.634, "text": "Take a task that needs a change in two directions. A rank-1 adapter fits only one direction, so the loss stops near half."}, {"t": 8.884, "d": 8.566, "text": "Rank 2 fits the whole change. The loss falls to zero, and the adapter trains only 1.6% as many numbers as the full matrix."}, {"t": 18.2, "d": 7.987, "text": "Rank 4 also reaches zero, with twice as many numbers to train. Past what the task needs, more rank buys nothing."}], "rule": ["tip", "Tip", "Treat rank as a capacity limit, and give it only what the task needs."]}, {"dur": 34.882, "beats": [{"t": 0.5, "d": 8.308, "text": "After training, the adapter is a small file. Rank 16 on every layer of a 2B model takes about 67 MB."}, {"t": 9.558, "d": 7.064, "text": "Merge it, and B times A adds into W one time. The result is a normal model with no extra latency."}, {"t": 17.373, "d": 9.054, "text": "Or keep the adapters separate on one base. Each request names its adapter, and the server picks it. Each layer pays one small extra multiply."}, {"t": 27.177, "d": 6.405, "text": "An adapter fits only its own base. On another model, it fails to load, or it loads and behaves unpredictably."}], "rule": ["warn", "Watch out", "Train and serve an adapter on the exact same base model."]}, {"dur": 29.406, "beats": [{"t": 0.5, "d": 9.936, "text": "LoRA on an 8B base in bf16 needs about 17 GB. With the activations on top, the run is tight in 21 GB."}, {"t": 11.186, "d": 7.066, "text": "QLoRA stores the frozen base in 4-bit. The same 8B run now needs about 6 GB, with room for the activations."}, {"t": 19.001, "d": 9.105, "text": "The trade is time. In one test on a 7B model, memory fell by about a third, and training took about half again as long."}], "rule": ["tip", "Tip", "QLoRA trades training time for memory."]}, {"dur": 23.271, "beats": [{"t": 0.5, "d": 7.449, "text": "Start with rank 16 and alpha 32, on all linear layers. The MLP layers matter most."}, {"t": 8.699, "d": 6.575, "text": "Use a learning rate near 2e-4, about 10 times the rate for full fine-tuning."}, {"t": 16.025, "d": 5.946, "text": "Train for 1 to 3 epochs. Stop when the validation loss rises, and let your eval decide."}], "rule": ["next", "Next", "Lesson 97: Dataset engineering for fine-tuning builds a clean training set from real logs."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w11d4"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 34.33, "beats": [{"t": 0.5, "d": 12.864, "text": "Serving a 2B model in bf16 needs about 4 GB, at 2 bytes per weight. On the 32 GB test Mac, the GPU gets about 25 GiB, or 27 GB."}, {"t": 14.114, "d": 11.453, "text": "Full training keeps more per weight: the weight in fp32, a gradient, and two running averages for Adam. The total is about 16 bytes per weight, or 32 GB."}, {"t": 26.317, "d": 6.713, "text": "The activations come on top, and they grow with the batch and the length. The run spills far past the limit."}], "rule": ["insight", "Key idea", "Full fine-tuning needs about 16 bytes per weight, plus activations."]}, {"dur": 34.232, "beats": [{"t": 0.5, "d": 11.55, "text": "In each layer, a big matrix W multiplies the input x. At 4,096 by 4,096, W holds about 16.8 million numbers."}, {"t": 12.8, "d": 9.883, "text": "LoRA freezes W. It sends the same input through two thin matrices, A and B, and adds their result to the output of the big matrix."}, {"t": 23.433, "d": 9.499, "text": "B starts at zero, so the patch starts as no change. At rank 8, A and B hold 65,536 numbers, about 0.4% of W."}], "rule": ["insight", "Key idea", "Only A and B train. W stays frozen."]}, {"dur": 27.487, "beats": [{"t": 0.5, "d": 7.634, "text": "Take a task that needs a change in two directions. A rank-1 adapter fits only one direction, so the loss stops near half."}, {"t": 8.884, "d": 8.566, "text": "Rank 2 fits the whole change. The loss falls to zero, and the adapter trains only 1.6% as many numbers as the full matrix."}, {"t": 18.2, "d": 7.987, "text": "Rank 4 also reaches zero, with twice as many numbers to train. Past what the task needs, more rank buys nothing."}], "rule": ["tip", "Tip", "Treat rank as a capacity limit, and give it only what the task needs."]}, {"dur": 34.882, "beats": [{"t": 0.5, "d": 8.308, "text": "After training, the adapter is a small file. Rank 16 on every layer of a 2B model takes about 67 MB."}, {"t": 9.558, "d": 7.064, "text": "Merge it, and B times A adds into W one time. The result is a normal model with no extra latency."}, {"t": 17.373, "d": 9.054, "text": "Or keep the adapters separate on one base. Each request names its adapter, and the server picks it. Each layer pays one small extra multiply."}, {"t": 27.177, "d": 6.405, "text": "An adapter fits only its own base. On another model, it fails to load, or it loads and behaves unpredictably."}], "rule": ["warn", "Watch out", "Train and serve an adapter on the exact same base model."]}, {"dur": 30.981, "beats": [{"t": 0.5, "d": 10.879, "text": "LoRA on an 8B base in bf16 needs about 17 GB. With the activations on top, the run is tight in about 27 GB."}, {"t": 12.129, "d": 7.575, "text": "QLoRA stores the frozen base in 4-bit. The same 8B run now needs about 6 GB, with room for the activations."}, {"t": 20.453, "d": 9.228, "text": "The trade is time. In one test on a 7B model, memory fell by about a third, and training took about half again as long."}], "rule": ["tip", "Tip", "QLoRA trades training time for memory."]}, {"dur": 23.271, "beats": [{"t": 0.5, "d": 7.449, "text": "Start with rank 16 and alpha 32, on all linear layers. The MLP layers matter most."}, {"t": 8.699, "d": 6.575, "text": "Use a learning rate near 2e-4, about 10 times the rate for full fine-tuning."}, {"t": 16.025, "d": 5.946, "text": "Train for 1 to 3 epochs. Stop when the validation loss rises, and let your eval decide."}], "rule": ["next", "Next", "Lesson 97: Dataset engineering for fine-tuning builds a clean training set from real logs."]}]} };
   window.LESSON_STAGE = keep;
 })();
