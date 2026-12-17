@@ -1,0 +1,349 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.002
+Your support bot answers in English, Hindi and Bengali.
+
+00:00:04.302 --> 00:00:06.919
+Emma, your product manager, asks for a cost estimate.
+
+00:00:07.219 --> 00:00:11.488
+You count the words of a typical chat, and you multiply by the price on the pricing page.
+
+00:00:11.788 --> 00:00:14.393
+But the price is in dollars for each million tokens.
+
+00:00:14.693 --> 00:00:15.876
+So the estimate is wrong.
+
+00:00:16.176 --> 00:00:19.300
+What does a model count, and why does the language change the bill?
+
+00:00:20.700 --> 00:00:24.990
+A model is one large math formula, and math works only on numbers.
+
+00:00:25.290 --> 00:00:27.990
+So a model never sees letters or words.
+
+00:00:28.290 --> 00:00:30.707
+A tokenizer divides your text into pieces.
+
+00:00:31.007 --> 00:00:32.687
+Each piece is a token.
+
+00:00:32.987 --> 00:00:36.334
+The tokenizer replaces each token with its ID number.
+
+00:00:36.634 --> 00:00:38.374
+The model reads the list of numbers.
+
+00:00:38.674 --> 00:00:40.736
+The model writes new numbers, one at a time.
+
+00:00:41.036 --> 00:00:43.288
+The tokenizer changes them back into text.
+
+00:00:44.688 --> 00:00:48.056
+A common word, such as bill, is one token.
+
+00:00:48.356 --> 00:00:51.145
+The space before the word is a part of the token.
+
+00:00:51.445 --> 00:00:55.898
+A rare word, such as idempotency, divides into two or more pieces.
+
+00:00:56.198 --> 00:01:01.092
+Payment with a capital letter and payment in lower case get different IDs.
+
+00:01:01.392 --> 00:01:04.637
+The full list of the tokens of a tokenizer is its vocabulary.
+
+00:01:04.937 --> 00:01:06.944
+It has tens of thousands of entries or more.
+
+00:01:08.344 --> 00:01:09.680
+Back to the estimate for Emma.
+
+00:01:09.980 --> 00:01:13.118
+In English, 100 words are about 130 tokens.
+
+00:01:13.418 --> 00:01:17.307
+So the real cost is about 30 percent higher than the estimate.
+
+00:01:17.607 --> 00:01:21.028
+Code, numbers and other languages make the gap larger.
+
+00:01:21.328 --> 00:01:23.454
+A token is a different unit from a word.
+
+00:01:23.754 --> 00:01:25.846
+Count tokens, never words.
+
+00:01:27.246 --> 00:01:31.478
+A tokenizer learns its pieces from text, before the model trains.
+
+00:01:31.778 --> 00:01:33.021
+Why pieces of words?
+
+00:01:33.321 --> 00:01:37.693
+Single letters keep the vocabulary small, but each text becomes long.
+
+00:01:37.993 --> 00:01:40.128
+A long text is slow and expensive.
+
+00:01:40.428 --> 00:01:45.234
+Full words keep a text short, but the vocabulary becomes very large.
+
+00:01:45.534 --> 00:01:47.383
+A new product name has no entry.
+
+00:01:47.683 --> 00:01:49.375
+Pieces of words are between the two.
+
+00:01:50.775 --> 00:01:55.169
+The most common method is byte pair encoding, or BPE.
+
+00:01:55.469 --> 00:01:59.635
+It works on bytes, small numbers from 0 to 255.
+
+00:01:59.935 --> 00:02:03.593
+In the UTF-8 format, an English letter is one byte.
+
+00:02:03.893 --> 00:02:06.998
+A Hindi or Bengali letter is three bytes.
+
+00:02:07.298 --> 00:02:09.593
+Start with the 256 byte values.
+
+00:02:09.893 --> 00:02:12.096
+Count each pair of neighbors in the training text.
+
+00:02:12.396 --> 00:02:14.770
+Join the most frequent pair into one new token.
+
+00:02:15.070 --> 00:02:17.295
+Then count again, tens of thousands of times.
+
+00:02:18.695 --> 00:02:20.769
+Take the toy string a a a b d a a a b a c.
+
+00:02:21.069 --> 00:02:25.579
+In the first round, the pair a a wins and becomes token 256.
+
+00:02:25.879 --> 00:02:29.652
+After three merges, 11 bytes become 5 tokens.
+
+00:02:29.952 --> 00:02:32.404
+Decode them, and you get the original string back.
+
+00:02:32.704 --> 00:02:36.047
+The base is bytes, so a tokenizer can encode each text.
+
+00:02:36.347 --> 00:02:37.608
+No word is unknown.
+
+00:02:37.908 --> 00:02:41.448
+GPT-2 has 50,257 tokens.
+
+00:02:41.748 --> 00:02:45.855
+That is 256 bytes, 50,000 merges and one end token.
+
+00:02:47.254 --> 00:02:48.584
+So you try a quick fix.
+
+00:02:48.884 --> 00:02:51.984
+You add your product name to the vocabulary as one token.
+
+00:02:52.284 --> 00:02:53.274
+It does not work.
+
+00:02:53.574 --> 00:02:59.140
+Each model family trains its own tokenizer, and Qwen and Llama use BPE too.
+
+00:02:59.440 --> 00:03:01.985
+The tokenizer is fixed before the model trains.
+
+00:03:02.285 --> 00:03:06.595
+The model learns the meaning of each ID, so a new ID means nothing to it.
+
+00:03:07.995 --> 00:03:09.646
+Nina writes in Bengali.
+
+00:03:09.946 --> 00:03:14.429
+Your bot sends one reply in three languages: Your bill is due on Friday.
+
+00:03:14.728 --> 00:03:19.723
+The training text of a tokenizer is mostly English, so most frequent pairs come from English.
+
+00:03:20.023 --> 00:03:23.349
+English gets long pieces, and other scripts get short pieces.
+
+00:03:23.649 --> 00:03:29.463
+On an older OpenAI tokenizer, the reply takes 7, 29 and 35 tokens.
+
+00:03:29.763 --> 00:03:30.435
+Make a guess.
+
+00:03:30.735 --> 00:03:32.502
+Does a newer tokenizer close the gap?
+
+00:03:36.202 --> 00:03:37.679
+For this sentence, it does.
+
+00:03:37.979 --> 00:03:42.483
+A newer OpenAI tokenizer gives 7, 9 and 7 tokens.
+
+00:03:42.783 --> 00:03:47.915
+A study of Indian languages found 8 times the tokens of English on an older tokenizer.
+
+00:03:48.215 --> 00:03:51.099
+Newer tokenizers removed about three quarters of that.
+
+00:03:51.399 --> 00:03:56.149
+And newer Claude models make about 30 percent more tokens for the same text.
+
+00:03:56.449 --> 00:04:00.048
+More tokens cost more, and they fill the context window faster.
+
+00:04:00.348 --> 00:04:02.984
+Trust only the number that you measure, on your text.
+
+00:04:04.384 --> 00:04:07.503
+For a budget or a limit, count with the model that you ship.
+
+00:04:07.803 --> 00:04:09.754
+A rule of thumb gives only a rough size.
+
+00:04:10.054 --> 00:04:13.599
+Ollama gives the token counts in the usage part of each response.
+
+00:04:13.899 --> 00:04:15.678
+Claude has a count tokens endpoint.
+
+00:04:15.978 --> 00:04:20.728
+For older OpenAI models, the tiktoken package counts on your Mac.
+
+00:04:21.028 --> 00:04:23.801
+GPT-6 has no public tokenizer.
+
+00:04:24.101 --> 00:04:26.609
+Ollama has no count endpoint.
+
+00:04:26.909 --> 00:04:31.152
+So the lab asks for an answer of 1 token, and reads the input count.
+
+00:04:31.452 --> 00:04:38.155
+On the test Mac, the English prompt takes 23 tokens, Hindi 38 and Bengali 32.
+
+00:04:39.555 --> 00:04:42.596
+The count of a prompt is higher than the count of its text.
+
+00:04:42.896 --> 00:04:45.939
+A chat format puts markers around each message.
+
+00:04:46.239 --> 00:04:48.553
+Send a prompt of one word, Hi.
+
+00:04:48.853 --> 00:04:53.294
+The local model counts 13 tokens, and only one is your text.
+
+00:04:53.594 --> 00:04:57.175
+Two tools give two counts for the same text, as two rulers do.
+
+00:04:57.475 --> 00:04:59.734
+Compare only numbers from the same tool.
+
+00:05:01.134 --> 00:05:02.482
+Tokens set four things.
+
+00:05:02.782 --> 00:05:07.980
+First, the price: one price for each million input tokens, and one for output.
+
+00:05:08.280 --> 00:05:10.995
+Output costs about 5 times as much as input.
+
+00:05:11.295 --> 00:05:15.810
+Second, the context window, a token limit on the input and the output together.
+
+00:05:16.110 --> 00:05:20.016
+Third, max_tokens, the cap on the tokens that the model can write.
+
+00:05:20.316 --> 00:05:22.233
+The cap includes hidden thinking.
+
+00:05:22.533 --> 00:05:23.785
+Fourth, the speed.
+
+00:05:24.085 --> 00:05:28.126
+The model writes one token at a time, so a long reply takes more time.
+
+00:05:29.526 --> 00:05:31.247
+Do the math for one request.
+
+00:05:31.547 --> 00:05:36.795
+Take $1 for each million input tokens and $5 for each million output tokens.
+
+00:05:37.095 --> 00:05:39.639
+Two thousand input tokens cost $0.0020.
+
+00:05:39.939 --> 00:05:43.788
+Three hundred output tokens cost $0.0015.
+
+00:05:44.088 --> 00:05:48.288
+At 100,000 requests a day, that is $350 a day.
+
+00:05:48.588 --> 00:05:52.921
+With 1,200 output tokens, the daily bill grows to $800.
+
+00:05:53.221 --> 00:05:55.744
+And a long system prompt goes out again on each call.
+
+00:05:57.144 --> 00:06:01.619
+A customer asks: How many times does the letter e appear in idempotency?
+
+00:06:01.919 --> 00:06:03.270
+The correct answer is 2.
+
+00:06:03.570 --> 00:06:07.866
+On the test Mac, the local model answered 3 on each of six runs.
+
+00:06:08.166 --> 00:06:11.299
+The model gets three pieces, and no single letters.
+
+00:06:11.599 --> 00:06:13.954
+Numbers divide into irregular pieces too.
+
+00:06:14.254 --> 00:06:19.590
+In GPT-2, 127 was one token, and 677 became two.
+
+00:06:20.990 --> 00:06:23.059
+One word has two meanings in your work.
+
+00:06:23.359 --> 00:06:27.648
+In payments, tokenization replaces a card number with a stand-in value.
+
+00:06:27.948 --> 00:06:31.669
+In LLMs, tokenization divides text into pieces.
+
+00:06:31.969 --> 00:06:33.712
+The two ideas have no relation.
+
+00:06:34.012 --> 00:06:39.047
+A card number that you send to a paid model is still a card number, in the logs of a different company.
+
+00:06:39.347 --> 00:06:42.202
+So your code masks card numbers before each model call.
+
+00:06:43.602 --> 00:06:44.402
+Back to Emma.
+
+00:06:44.702 --> 00:06:48.280
+This time, you count tokens with the model that you ship, for each language.
+
+00:06:48.580 --> 00:06:53.445
+You price input and output apart, and the card mask stays in front of the tokenizer.
+
+00:06:53.745 --> 00:06:57.701
+In your code, find each place that estimates size in words or characters.
+
+00:06:58.001 --> 00:07:00.800
+Then find each place that sends a raw card number to a model.
