@@ -26,7 +26,7 @@
   var S = G.server(0, -84), H = G.app(-168, 0), T = G.ledger(168, 0), W = G.server(0, 84);
   var NOTE_Y = 166, RAIL_Y = -184, MID = [[-118, 0], [126, 0]];
   var NAMES = { s: 'The sender', h: 'The hook', t: 'Temporal: workflows', w: 'The worker' };
-  var NAMEAT = { s: [0, -146], h: [-168, 62], t: [168, 62], w: [0, G.under(W)] };
+  var NAMEAT = { s: [0, -158], h: [-168, 62], t: [168, 62], w: [0, G.under(W)] };
 
   var NOW = { ask: ['s', 's'], twice: ['s', 's'], id: ['h', 'h', 't'], first: ['t', 'w'], second: ['t', 'h', 's'], down: ['h', 'h'], moral: [null, 't'] };
   var RAIL = { ask: 'One event, then the same event again', twice: 'The same event can come two times', id: 'The ID of the work comes from the work',
