@@ -1,0 +1,633 @@
+{
+ "slug": "w06d2-concept",
+ "lesson": "w06d2",
+ "kind": "concept",
+ "title": "Reranking",
+ "claim": "Retrieve wide, then rerank. A second, careful model puts the right chunk on top, but only if it is in the pool.",
+ "plan": [
+  "The place: the help chat of your bill-payment app. The same floor as the lesson diagram: the customer, your app, the LLM, hybrid search and the reranker, with a hosted reranker or the chat model as a judge on the side.",
+  "The people: Max, a customer who asks if he can get his money back when a payment fails. You build the bot.",
+  "The stake: the right chunk is found at rank 6, but the bot sends only the top 4. The model never sees it, and Max gets a vague reply about refunds.",
+  "The steps of the idea: the rough top of a fast search; retrieve wide, then rerank; the bi-encoder and the cross-encoder; rent a reranker or run one; the chat model as a judge; the size of the pool, and when to skip it (the parts of the lesson, in order).",
+  "The first fix that fails: send 20 chunks to the model. It costs more tokens, and the answer gets lost in noise.",
+  "The turn: a second, careful stage. A cross-encoder reads the question and each chunk together, and puts the best on top.",
+  "The cost or the limit: one model run for each pair; vendor scores are not probabilities; a reranker cannot promote a chunk that never reached the pool; it does not always help.",
+  "The return: Max gets the answer about failed payments. In your code, print the pool first."
+ ],
+ "panels": {
+  "pool": {
+   "title": "w06/pool_peek.py",
+   "kind": "output",
+   "src": "labs/w06/pool_peek.py, run on the test Mac (ranks 7 to 20 left out)",
+   "lines": [
+    "$ uv run python w06/pool_peek.py",
+    " 1  failed-payments.md#2       <-- right doc",
+    " 2  return-codes.md#1",
+    " 3  failed-payments.md#1       <-- right doc",
+    " 4  failed-payments.md#3       <-- right doc   ---- the model sees only the 4 above this line",
+    " 5  failed-payments.md#0       <-- right doc",
+    " 6  payment-methods.md#2"
+   ]
+  },
+  "cost": {
+   "title": "w06/rerank_cost.py",
+   "kind": "output",
+   "src": "labs/w06/rerank_cost.py, run on the test Mac (example prices of the lesson)",
+   "lines": [
+    "POOL, CHUNK_TOKENS, QUESTION_TOKENS = 40, 400, 30",
+    "",
+    "$ uv run python w06/rerank_cost.py",
+    "17,200 tokens per question",
+    "  rerank-3       $0.86 per 1,000 questions",
+    "  rerank-3-lite  $0.34 per 1,000 questions"
+   ]
+  },
+  "llm": {
+   "title": "python -m rag.rerank --llm",
+   "kind": "output",
+   "src": "labs/rag/rerank.py --llm, run on the test Mac with the local chat model (the hybrid top 4 line left out)",
+   "lines": [
+    "$ uv run python -m rag.rerank --llm \"Can I get my money back if a payment fails?\"",
+    "reranked 20 in 4.03s with the LLM:",
+    "     8.00  failed-payments.md#2",
+    "     7.00  return-codes.md#1",
+    "     6.00  failed-payments.md#1",
+    "     5.00  failed-payments.md#3"
+   ]
+  },
+  "fallback": {
+   "title": "w06/llm_rerank_fallback.py",
+   "kind": "output",
+   "src": "labs/w06/llm_rerank_fallback.py, run on the test Mac (the long lists wrapped)",
+   "lines": [
+    "$ uv run python w06/llm_rerank_fallback.py",
+    "hybrid order:   ['failed-payments.md#2', 'return-codes.md#1', 'failed-payments.md#1',",
+    "                 'failed-payments.md#3', 'failed-payments.md#0']",
+    "after rerank:   ['failed-payments.md#2', 'return-codes.md#1', 'failed-payments.md#1',",
+    "                 'failed-payments.md#3', 'failed-payments.md#0']",
+    "scores used:    [0, -1, -2, -3, -4]"
+   ]
+  }
+ },
+ "steps": [
+  {
+   "part": 0,
+   "beat": "QUESTION",
+   "title": "Found at rank 6, lost to the model",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 0,
+     "b": 0
+    }
+   },
+   "beats": [
+    {
+     "say": "Max opens the help chat. He asks if he can get his money back when a payment fails."
+    },
+    {
+     "say": "Your hybrid search does its job. The chunk about failed payments is in the results, at rank 6.",
+     "voice": "Your hybrid search does its job. The chunk about failed payments is in the results, at rank six.",
+     "parts": {
+      "s": 0,
+      "b": 1
+     }
+    },
+    {
+     "say": "But your bot sends only the top 4 chunks to the model.",
+     "voice": "But your bot sends only the top four chunks to the model.",
+     "parts": {
+      "s": 0,
+      "b": 2
+     }
+    },
+    {
+     "say": "The model never sees the answer, so Max gets a vague reply about refunds.",
+     "parts": {
+      "s": 0,
+      "b": 3
+     }
+    },
+    {
+     "say": "So was the chunk found or not? For the model, rank 6 is as bad as not found.",
+     "voice": "So was the chunk found or not? For the model, rank six is as bad as not found.",
+     "parts": {
+      "s": 0,
+      "b": 3
+     }
+    }
+   ]
+  },
+  {
+   "part": 0,
+   "beat": "PAIN",
+   "title": "A fast search has a rough top",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 0,
+     "b": 3
+    }
+   },
+   "beats": [
+    {
+     "say": "Why is the top of the list rough? The first search must be fast over every chunk."
+    },
+    {
+     "say": "So it uses work from ingest: chunk vectors and word counts. The question and the chunk never meet."
+    },
+    {
+     "say": "Each chunk vector sums up the whole chunk. It cannot focus on the one part that this question needs."
+    },
+    {
+     "say": "Perhaps you send 20 chunks instead. Then you pay for more tokens, and the answer gets lost in noise.",
+     "voice": "Perhaps you send twenty chunks instead. Then you pay for more tokens, and the answer gets lost in noise.",
+     "notes": [
+      [
+       "r",
+       "20 chunks: more tokens, more noise",
+       "danger"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 0,
+   "beat": "SHOW",
+   "title": "Print the pool, and find the cut",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 0,
+     "b": 3
+    }
+   },
+   "beats": [
+    {
+     "say": "The lab prints the top 20 of hybrid search, and it marks the right document.",
+     "voice": "The lab prints the top twenty of hybrid search, and it marks the right document.",
+     "panel": "pool"
+    },
+    {
+     "say": "On the test Mac, the right document is first. But one of its chunks sits at rank 5, below the cut.",
+     "voice": "On the test Mac, the right document is first. But one of its chunks sits at rank five, below the cut.",
+     "panel": "pool"
+    },
+    {
+     "say": "Your model and your docs give other ranks. So print the pool before you trust the top 4.",
+     "voice": "Your model and your docs give other ranks. So print the pool before you trust the top four.",
+     "notes": [
+      [
+       "r",
+       "print the pool first",
+       "ink"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 0,
+   "beat": "NAME + MORAL",
+   "title": "Retrieve wide, then rerank",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 1,
+     "b": 0
+    }
+   },
+   "beats": [
+    {
+     "say": "The fix is a second stage. Take a wide shortlist from search, and score each item again, more carefully."
+    },
+    {
+     "say": "This second stage is a reranker. The first stage aims for recall: the right chunk is somewhere in the pool.",
+     "parts": {
+      "s": 1,
+      "b": 1
+     }
+    },
+    {
+     "say": "The second stage aims for precision: the right chunk is at the top. Search teams call this shape retrieve then rerank.",
+     "parts": {
+      "s": 1,
+      "b": 2
+     }
+    },
+    {
+     "say": "A reranker only reorders what it gets. It cannot promote a chunk that never reached the pool.",
+     "parts": {
+      "s": 1,
+      "b": 2
+     },
+     "notes": [
+      [
+       "l",
+       "not in the pool: no rescue",
+       "danger"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 1,
+   "beat": "FAMILIAR + NAME",
+   "title": "A bi-encoder reads apart, ahead of time",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 2,
+     "b": 0
+    }
+   },
+   "beats": [
+    {
+     "say": "Your embedding model is a bi-encoder. It encodes the question and each chunk separately."
+    },
+    {
+     "say": "Then it compares two vectors. The chunk vectors come from ingest, once, so search is fast."
+    },
+    {
+     "say": "Ask about R02. The bi-encoder can give the R01 chunk 0.81 and the R02 chunk 0.80, nearly a tie.",
+     "voice": "Ask about R zero two. The bi-encoder can give the R zero one chunk zero point eight one, and the R zero two chunk zero point eight, nearly a tie."
+    }
+   ]
+  },
+  {
+   "part": 1,
+   "beat": "NAME",
+   "title": "A cross-encoder reads both together",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 2,
+     "b": 1
+    }
+   },
+   "beats": [
+    {
+     "say": "A cross-encoder reads the question and one chunk together, as a single input."
+    },
+    {
+     "say": "Every word of the question can look at every word of the chunk. It gives one relevance score for the pair.",
+     "parts": {
+      "s": 2,
+      "b": 2
+     }
+    },
+    {
+     "say": "So it sees that R02 in the question matches R02 Account closed in the chunk.",
+     "voice": "So it sees that R zero two in the question matches R zero two, account closed, in the chunk.",
+     "parts": {
+      "s": 2,
+      "b": 2
+     }
+    },
+    {
+     "say": "In the example, it scores R02 at 9.4 and R01 at 1.2. These numbers are made up.",
+     "voice": "In the example, it scores R zero two at nine point four, and R zero one at one point two. These numbers are made up.",
+     "parts": {
+      "s": 2,
+      "b": 2
+     }
+    }
+   ]
+  },
+  {
+   "part": 1,
+   "beat": "PAIN + MAP",
+   "title": "One model run for every pair",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 2,
+     "b": 3
+    }
+   },
+   "beats": [
+    {
+     "say": "That accuracy has a price. The question is part of the input, so nothing is ready ahead of time."
+    },
+    {
+     "say": "For 10,000 sentences, a cross-encoder needs about 65 hours for every pair. A bi-encoder needs about 5 seconds.",
+     "voice": "For ten thousand sentences, a cross-encoder needs about sixty-five hours for every pair. A bi-encoder needs about five seconds."
+    },
+    {
+     "say": "So you use both. Search picks about 20 candidates, the cross-encoder scores those 20 pairs, and you keep the best 4.",
+     "voice": "So you use both. Search picks about twenty candidates, the cross-encoder scores those twenty pairs, and you keep the best four.",
+     "parts": {
+      "s": 1,
+      "b": 2
+     }
+    },
+    {
+     "say": "The course model is about 90 MB, and it runs on the Apple GPU. It learned from English web search, so test it on your own questions.",
+     "voice": "The course model is about ninety megabytes, and it runs on the Apple G P U. It learned from English web search, so test it on your own questions.",
+     "parts": {
+      "s": 1,
+      "b": 2
+     },
+     "notes": [
+      [
+       "l",
+       "test it on your own questions",
+       "ink"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "beat": "SHOW",
+   "title": "Rent a reranker, or run one",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 3,
+     "b": 0
+    }
+   },
+   "beats": [
+    {
+     "say": "You can also rent a reranker. Cohere and Voyage AI lead the hosted market."
+    },
+    {
+     "say": "Voyage lists rerank-3 at $0.05 for each million tokens. Open models, such as the bge-reranker family, run on your own machine.",
+     "voice": "Voyage lists rerank three at five cents for each million tokens. Open models, such as the B G E reranker family, run on your own machine.",
+     "parts": {
+      "s": 3,
+      "b": 1
+     }
+    },
+    {
+     "say": "The vendor benchmarks contradict each other. Treat them as reasons to try a model, and never as proof for your data.",
+     "parts": {
+      "s": 3,
+      "b": 1
+     }
+    },
+    {
+     "say": "The lab prices a pool of 40 chunks for 1,000 questions, with the example prices.",
+     "voice": "The lab prices a pool of forty chunks for a thousand questions, with the example prices.",
+     "panel": "cost"
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "beat": "BREAK",
+   "title": "A score of 0.8 is not 80 percent",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 3,
+     "b": 2
+    }
+   },
+   "beats": [
+    {
+     "say": "One more trap. Rerank scores are not probabilities."
+    },
+    {
+     "say": "Cohere calls its scores query-dependent. So a score of 0.8 does not mean 80 percent relevant.",
+     "voice": "Cohere calls its scores query dependent. So a score of zero point eight does not mean eighty percent relevant."
+    },
+    {
+     "say": "For a cutoff, rerank 30 to 50 typical questions with borderline chunks. Use the average score, and do it again for each new model.",
+     "voice": "For a cutoff, rerank thirty to fifty typical questions with borderline chunks. Use the average score, and do it again for each new model.",
+     "notes": [
+      [
+       "l",
+       "cutoff: 30 to 50 borderline pairs",
+       "ink"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "beat": "NAME + SHOW",
+   "title": "The chat model can judge too",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 4,
+     "b": 0
+    }
+   },
+   "beats": [
+    {
+     "say": "Perhaps you want no other model. Then ask the chat model to grade the passages."
+    },
+    {
+     "say": "Pointwise, it scores each passage on its own, from 0 to 10. Listwise, it puts all the passages in order at once.",
+     "voice": "Pointwise, it scores each passage on its own, from zero to ten. Listwise, it puts all the passages in order at once.",
+     "parts": {
+      "s": 4,
+      "b": 1
+     }
+    },
+    {
+     "say": "On the test Mac, the local model scored 20 chunks in about 4 seconds.",
+     "voice": "On the test Mac, the local model scored twenty chunks in about four seconds.",
+     "panel": "llm"
+    },
+    {
+     "say": "One study found listwise judging slightly better than a cross-encoder, at 9 times the cost and 35 times the latency.",
+     "voice": "One study found listwise judging slightly better than a cross-encoder, at nine times the cost and thirty-five times the latency.",
+     "parts": {
+      "s": 4,
+      "b": 2
+     }
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "beat": "MORAL + SHOW",
+   "title": "No JSON in the reply: keep the hybrid order",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 4,
+     "b": 3
+    }
+   },
+   "beats": [
+    {
+     "say": "The chat model can also send a reply that is not JSON. Then the code keeps the hybrid order."
+    },
+    {
+     "say": "The lab fakes a chatty reply on purpose. The order after rerank is the hybrid order, and nothing crashes.",
+     "panel": "fallback"
+    },
+    {
+     "say": "If the reranker fails, keep the hybrid order. Never fail the whole answer.",
+     "notes": [
+      [
+       "l",
+       "reranker fails: keep the hybrid order",
+       "ink"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "beat": "SHOW",
+   "title": "A chat model can teach a small reranker",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 4,
+     "b": 3
+    }
+   },
+   "beats": [
+    {
+     "say": "The support bot of Intercom, called Fin, tells a real story. First, they paid for a hosted reranker, and found it costly."
+    },
+    {
+     "say": "Next, an LLM reranker made the answers better, but at first it added about 5 seconds.",
+     "voice": "Next, an L L M reranker made the answers better, but at first it added about five seconds."
+    },
+    {
+     "say": "Then they used the LLM as a teacher. Its scores trained a small cross-encoder of their own.",
+     "voice": "Then they used the L L M as a teacher. Its scores trained a small cross-encoder of their own."
+    },
+    {
+     "say": "By their numbers, NDCG@10 rose from 0.570 to 0.665. The cost fell by about 80 percent, at the same 150 ms.",
+     "voice": "By their numbers, the ranking score rose from zero point five seven to zero point six six five. The cost fell by about eighty percent, at the same hundred fifty milliseconds.",
+     "notes": [
+      [
+       "l",
+       "NDCG@10: 0.570 to 0.665",
+       "sand"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "beat": "PREDICT",
+   "title": "A harder case: the right chunk at rank 35",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 5,
+     "b": 0
+    }
+   },
+   "beats": [
+    {
+     "say": "Now a harder case. The right chunk for a question sits at rank 35 of hybrid search.",
+     "voice": "Now a harder case. The right chunk for a question sits at rank thirty-five of hybrid search."
+    },
+    {
+     "say": "You rerank the top 20 with a strong cross-encoder. Make a guess: what happens to chunk 35?",
+     "voice": "You rerank the top twenty with a strong cross-encoder. Make a guess: what happens to chunk thirty-five?"
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "beat": "BREAK + MAP",
+   "title": "The reranker sees only the pool",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 5,
+     "b": 1
+    }
+   },
+   "beats": [
+    {
+     "say": "Nothing happens. A pool of 20 never holds rank 35, so no reranker can rescue it.",
+     "voice": "Nothing happens. A pool of twenty never holds rank thirty-five, so no reranker can rescue it."
+    },
+    {
+     "say": "Two numbers control reranking: the pool that goes in, and the top K that comes out. Start with 20 in and 4 out.",
+     "voice": "Two numbers control reranking: the pool that goes in, and the top K that comes out. Start with twenty in and four out.",
+     "parts": {
+      "s": 5,
+      "b": 2
+     }
+    },
+    {
+     "say": "A pool of 4 that outputs 4 only shuffles the same chunks. A bigger pool costs time for each extra pair.",
+     "voice": "A pool of four that outputs four only shuffles the same chunks. A bigger pool costs time for each extra pair.",
+     "parts": {
+      "s": 5,
+      "b": 2
+     }
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "beat": "MORAL",
+   "title": "Reranking does not always help",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 5,
+     "b": 2
+    }
+   },
+   "beats": [
+    {
+     "say": "Reranking does not always help. In a study on bank reports, it hurt when the first stage was already strong."
+    },
+    {
+     "say": "In a study from Anthropic, reranking cut the top-20 failures from 2.9 to 1.9 percent.",
+     "voice": "In a study from Anthropic, reranking cut the top twenty failures from two point nine to one point nine percent.",
+     "notes": [
+      [
+       "l",
+       "top-20 failures: 2.9% to 1.9%",
+       "sand"
+      ]
+     ]
+    },
+    {
+     "say": "Results depend on the data. So run both versions on your own questions."
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "beat": "RETURN",
+   "title": "Max gets the answer about failed payments",
+   "base": {
+    "show": [],
+    "parts": {
+     "s": 1,
+     "b": 2
+    }
+   },
+   "beats": [
+    {
+     "say": "Back to Max. Search takes 20 chunks, the reranker puts the chunk about failed payments on top, and the model reads it.",
+     "voice": "Back to Max. Search takes twenty chunks, the reranker puts the chunk about failed payments on top, and the model reads it."
+    },
+    {
+     "say": "In your own code, print the pool first. Then check where the right chunk lands before and after the reranker.",
+     "notes": [
+      [
+       "l",
+       "print the pool, then rerank",
+       "ink"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,277 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.639
+Sam, a support lead, forwards you a screenshot.
+
+00:00:03.939 --> 00:00:06.233
+The bot told a customer the wrong cutoff time.
+
+00:00:06.533 --> 00:00:08.892
+The bot said pay by 8 pm.
+
+00:00:09.192 --> 00:00:12.417
+The customer paid at 7, and missed the payment.
+
+00:00:12.717 --> 00:00:16.793
+Your first urge is to open the system prompt and add a stricter rule.
+
+00:00:17.093 --> 00:00:20.491
+The prompt is the one part that you can edit in a minute.
+
+00:00:21.891 --> 00:00:22.381
+Wait.
+
+00:00:22.681 --> 00:00:26.727
+A wrong answer comes from one of three stages, and each stage needs a different fix.
+
+00:00:27.027 --> 00:00:31.419
+Ingest: the right text was never indexed, or the chunker cut it badly.
+
+00:00:31.719 --> 00:00:38.009
+Retrieval: the text is in the index, but it did not reach the top K, the best chunks that go into the prompt.
+
+00:00:38.309 --> 00:00:42.079
+Generation: the text reached the prompt, and the model still used it badly.
+
+00:00:42.379 --> 00:00:47.122
+Think of a bad dish: a taste tells you that something is wrong, but not which step failed.
+
+00:00:47.422 --> 00:00:48.958
+So check each step in order.
+
+00:00:50.358 --> 00:00:52.516
+The lab script checks the first two stages.
+
+00:00:52.816 --> 00:00:55.578
+It prints where the expected doc ranks in each search.
+
+00:00:55.878 --> 00:00:58.292
+If the doc is not in the index, it says so.
+
+00:00:58.592 --> 00:01:03.420
+If the doc is in the top 4 and the answer is wrong, look at the prompt and the model.
+
+00:01:03.720 --> 00:01:05.862
+Check retrieval before the prompt.
+
+00:01:06.162 --> 00:01:11.507
+Write down the stage for each bad answer, and after ten answers, you see which stage fails most.
+
+00:01:11.807 --> 00:01:16.235
+A study of RAG projects found that you validate a RAG system only in operation.
+
+00:01:16.535 --> 00:01:19.341
+So the real questions of your logs find most failures.
+
+00:01:20.741 --> 00:01:22.715
+The first stage is ingest.
+
+00:01:23.015 --> 00:01:26.978
+If the chunker cuts the answer in half, no search method ranks it well.
+
+00:01:27.278 --> 00:01:33.712
+A split in mid-thought leaves half of an AutoPay rule in one chunk, and the other half in the next one.
+
+00:01:34.012 --> 00:01:37.803
+A lost subject is a chunk that says, turn it off 3 days before.
+
+00:01:38.103 --> 00:01:39.598
+It never names AutoPay.
+
+00:01:39.898 --> 00:01:43.542
+The course chunker puts Title and Heading in front of every chunk.
+
+00:01:43.842 --> 00:01:46.388
+Still, read 20 random chunks on their own.
+
+00:01:47.788 --> 00:01:50.521
+Fees and cutoff times often live in tables.
+
+00:01:50.821 --> 00:01:54.179
+Split a table by rows, and each row loses its header.
+
+00:01:54.479 --> 00:01:58.862
+Debit card, 3, same day, alone does not say that 3 is a fee in dollars.
+
+00:01:59.162 --> 00:02:04.624
+Keep small tables whole, repeat the headers in every piece, or turn each row into a sentence.
+
+00:02:04.924 --> 00:02:08.919
+A scanned PDF has no text at all until you run OCR.
+
+00:02:09.219 --> 00:02:11.057
+Look at what your loader really extracted.
+
+00:02:12.457 --> 00:02:14.143
+Back to the screenshot of Sam.
+
+00:02:14.443 --> 00:02:18.803
+The cutoff moved from 8 pm to 6 pm, and both pages are in the index.
+
+00:02:19.103 --> 00:02:21.251
+The two chunks get almost the same score.
+
+00:02:21.551 --> 00:02:24.040
+So the chunk with the higher rank at that moment wins.
+
+00:02:24.340 --> 00:02:28.067
+This is stale data, an old version of a fact that is still in the index.
+
+00:02:28.367 --> 00:02:30.116
+Two versions give random answers.
+
+00:02:30.416 --> 00:02:36.701
+A benchmark of messy company knowledge, EnterpriseRAG-Bench, tests near-duplicate docs and conflicting facts.
+
+00:02:38.101 --> 00:02:40.320
+The fixes are ordinary data hygiene.
+
+00:02:40.620 --> 00:02:45.959
+Rebuild the index when a doc changes, and delete the chunks of removed docs.
+
+00:02:46.259 --> 00:02:47.785
+Keep one source for each fact.
+
+00:02:48.085 --> 00:02:51.837
+Retire the old page, and do not add a new one beside it.
+
+00:02:52.137 --> 00:02:56.245
+Store a version or an effective date on each chunk, and filter on it.
+
+00:02:56.545 --> 00:02:58.484
+A missing doc must cause a refusal.
+
+00:02:58.784 --> 00:03:02.766
+Log every refusal, because those questions are your list of docs to write.
+
+00:03:04.166 --> 00:03:07.664
+A customer asks: my AutoPay came back with R01.
+
+00:03:07.964 --> 00:03:09.735
+Will AutoPay still run next month?
+
+00:03:10.035 --> 00:03:16.039
+The answer needs two chunks: the meaning of R01, and the rule that a returned payment pauses AutoPay.
+
+00:03:16.339 --> 00:03:18.966
+Search ranks each chunk by its match with the whole question.
+
+00:03:19.266 --> 00:03:22.176
+So one hop can fall outside the top K.
+
+00:03:22.476 --> 00:03:27.422
+On the test Mac, hybrid search puts the return codes at rank 5, outside the top 4.
+
+00:03:28.822 --> 00:03:31.017
+The better fix is to decompose.
+
+00:03:31.317 --> 00:03:34.432
+Split the question into sub-questions, and search for each one.
+
+00:03:34.732 --> 00:03:41.350
+One half asks what R01 means, and the other asks what happens to AutoPay after a returned payment.
+
+00:03:41.650 --> 00:03:43.417
+Each half finds its own chunk.
+
+00:03:43.717 --> 00:03:45.155
+Longer chains need an agent.
+
+00:03:45.455 --> 00:03:48.985
+It looks something up, and then it decides what to look up next.
+
+00:03:49.285 --> 00:03:50.700
+The evidence is mixed.
+
+00:03:51.000 --> 00:03:57.428
+Cursor measured that search by meaning raised answer accuracy by 12.5 percent on large codebases.
+
+00:03:57.728 --> 00:04:00.397
+Agents suit small collections that change fast.
+
+00:04:00.697 --> 00:04:03.481
+RAG suits large collections and real-time chat.
+
+00:04:04.881 --> 00:04:07.423
+So far, every failure gave a wrong answer.
+
+00:04:07.723 --> 00:04:10.356
+The last one gives a right answer to the wrong person.
+
+00:04:10.656 --> 00:04:14.151
+A customer asks if you can waive a second late fee this year.
+
+00:04:14.451 --> 00:04:16.740
+A staff-only page sits in the same index.
+
+00:04:17.040 --> 00:04:22.047
+BM25 ranks the staff chunk first, because it shares four rare words with the question.
+
+00:04:22.347 --> 00:04:25.269
+The chunk says, do not tell customers about this rule.
+
+00:04:25.569 --> 00:04:29.482
+The model can repeat it anyway, because that sentence is only a request.
+
+00:04:30.882 --> 00:04:32.516
+This happens to big vendors too.
+
+00:04:32.816 --> 00:04:38.774
+In early 2026, Microsoft confirmed a bug in Microsoft 365 Copilot Chat.
+
+00:04:39.074 --> 00:04:44.868
+Copilot summarized emails with confidentiality labels, despite the rules that keep labeled data from spreading.
+
+00:04:45.168 --> 00:04:49.205
+Look at where the bug lived: in what retrieval picked up, never in the model.
+
+00:04:50.605 --> 00:04:52.802
+The fix is permission-aware retrieval.
+
+00:04:53.102 --> 00:04:57.483
+Store who can read each chunk at ingest, and pass the user into the retriever.
+
+00:04:57.783 --> 00:05:01.311
+Filter before ranking, so restricted chunks never enter either list.
+
+00:05:01.611 --> 00:05:02.924
+Deny by default.
+
+00:05:03.224 --> 00:05:05.741
+A chunk with no audience is visible to nobody.
+
+00:05:06.041 --> 00:05:10.198
+The lab runs the same question with no filter, as a customer, and as a staff agent.
+
+00:05:10.498 --> 00:05:12.599
+The customer list has no staff chunk.
+
+00:05:13.999 --> 00:05:15.115
+Why before the ranking?
+
+00:05:15.415 --> 00:05:20.972
+Take the top 4 first and remove staff chunks, and the customer gets 3 chunks, maybe fewer.
+
+00:05:21.272 --> 00:05:25.876
+A filter first still fills all 4 places with chunks that the customer can read.
+
+00:05:26.176 --> 00:05:30.726
+A rule in the prompt is not a control, because users can talk a model out of it.
+
+00:05:31.026 --> 00:05:33.721
+OWASP asks for permission-aware stores too.
+
+00:05:35.121 --> 00:05:35.945
+Back to Sam.
+
+00:05:36.245 --> 00:05:41.999
+The fault was the old cutoff page, not the prompt, so you retire it and rebuild the index.
+
+00:05:42.299 --> 00:05:46.171
+Now the bot says 6 pm, from the one page that is left.
+
+00:05:46.471 --> 00:05:50.552
+In your own bot, print the retrieved ids for your last wrong answer.
+
+00:05:50.852 --> 00:05:51.841
+Then name its stage.
