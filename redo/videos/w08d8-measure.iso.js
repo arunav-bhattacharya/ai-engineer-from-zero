@@ -7,7 +7,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { pickup: 'Agent or pipeline?', study: 'More tokens', rerank: 'Our run: the pipeline won', verdict: 'Neither wins everywhere', azure: 'More latency', desks: 'Two desks, one router', compare: 'Run both on the same cases', split: 'Where each question goes', moral: 'The moral' };
+  var BEAT = { pickup: 'Agent or pipeline?', study: 'More tokens', rerank: 'Our run: the pipeline won', verdict: 'Neither wins everywhere', desks: 'Two desks, one router', compare: 'Run both on the same cases', split: 'Where each question goes', moral: 'The moral' };
   var BLUE = '#a9c5e8', GREEN = '#b3d79f', ORANGE = '#f3b47f', VIOLET = '#cbbae6', RED = '#f2a7a0';
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -92,13 +92,6 @@
       r.over += col(1, 'ours: the pipeline won', 'plain', inA(lt, f(0, .85)));
       r.over += col(3, 'one study, one test set', 'sand', inA(lt, f(1, .4)));
       r.over += col(4, 'a reason to measure', 'mint', inA(lt, f(1, .85)), 'check');
-      return r;
-    },
-
-    azure: function (lt, L, E) {
-      var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'docs', n: 'Azure docs' }, { k: 'stopwatch', n: 'Added latency', hi: true }, { k: 'model', n: 'Agentic retrieval' });
-      r.over += col(0, 'slower than a single query', 'sand', inA(lt, f(0, .7)));
       return r;
     },
 
