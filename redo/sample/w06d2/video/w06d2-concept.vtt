@@ -1,0 +1,301 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.154
+Max opens the help chat.
+
+00:00:02.454 --> 00:00:05.525
+He asks if he can get his money back when a payment fails.
+
+00:00:05.825 --> 00:00:07.640
+Your hybrid search does its job.
+
+00:00:07.940 --> 00:00:11.431
+The chunk about failed payments is in the results, at rank 6.
+
+00:00:11.731 --> 00:00:15.158
+But your bot sends only the top 4 chunks to the model.
+
+00:00:15.458 --> 00:00:19.757
+The model never sees the answer, so Max gets a vague reply about refunds.
+
+00:00:20.057 --> 00:00:21.653
+So was the chunk found or not?
+
+00:00:21.953 --> 00:00:24.246
+For the model, rank 6 is as bad as not found.
+
+00:00:25.646 --> 00:00:27.646
+Why is the top of the list rough?
+
+00:00:27.946 --> 00:00:30.523
+The first search must be fast over every chunk.
+
+00:00:30.823 --> 00:00:34.539
+So it uses work from ingest: chunk vectors and word counts.
+
+00:00:34.839 --> 00:00:36.881
+The question and the chunk never meet.
+
+00:00:37.181 --> 00:00:39.348
+Each chunk vector sums up the whole chunk.
+
+00:00:39.648 --> 00:00:42.338
+It cannot focus on the one part that this question needs.
+
+00:00:42.638 --> 00:00:44.639
+Perhaps you send 20 chunks instead.
+
+00:00:44.939 --> 00:00:48.123
+Then you pay for more tokens, and the answer gets lost in noise.
+
+00:00:49.523 --> 00:00:53.873
+The lab prints the top 20 of hybrid search, and it marks the right document.
+
+00:00:54.173 --> 00:00:57.050
+On the test Mac, the right document is first.
+
+00:00:57.350 --> 00:01:00.292
+But one of its chunks sits at rank 5, below the cut.
+
+00:01:00.592 --> 00:01:02.759
+Your model and your docs give other ranks.
+
+00:01:03.059 --> 00:01:05.596
+So print the pool before you trust the top 4.
+
+00:01:06.996 --> 00:01:08.498
+The fix is a second stage.
+
+00:01:08.798 --> 00:01:12.665
+Take a wide shortlist from search, and score each item again, more carefully.
+
+00:01:12.965 --> 00:01:15.160
+This second stage is a reranker.
+
+00:01:15.460 --> 00:01:18.954
+The first stage aims for recall: the right chunk is somewhere in the pool.
+
+00:01:19.254 --> 00:01:22.969
+The second stage aims for precision: the right chunk is at the top.
+
+00:01:23.269 --> 00:01:26.126
+Search teams call this shape retrieve then rerank.
+
+00:01:26.426 --> 00:01:28.636
+A reranker only reorders what it gets.
+
+00:01:28.936 --> 00:01:30.947
+It cannot promote a chunk that never reached the pool.
+
+00:01:32.347 --> 00:01:34.359
+Your embedding model is a bi-encoder.
+
+00:01:34.659 --> 00:01:37.350
+It encodes the question and each chunk separately.
+
+00:01:37.650 --> 00:01:39.067
+Then it compares two vectors.
+
+00:01:39.367 --> 00:01:43.010
+The chunk vectors come from ingest, once, so search is fast.
+
+00:01:43.310 --> 00:01:45.123
+Ask about R02.
+
+00:01:45.423 --> 00:01:53.496
+The bi-encoder can give the R01 chunk 0.81 and the R02 chunk 0.80, nearly a tie.
+
+00:01:54.896 --> 00:01:59.605
+A cross-encoder reads the question and one chunk together, as a single input.
+
+00:01:59.905 --> 00:02:02.644
+Every word of the question can look at every word of the chunk.
+
+00:02:02.944 --> 00:02:04.910
+It gives one relevance score for the pair.
+
+00:02:05.210 --> 00:02:11.012
+So it sees that R02 in the question matches R02 Account closed in the chunk.
+
+00:02:11.312 --> 00:02:17.396
+In the example, it scores R02 at 9.4 and R01 at 1.2.
+
+00:02:17.696 --> 00:02:18.931
+These numbers are made up.
+
+00:02:20.331 --> 00:02:22.391
+That accuracy has a price.
+
+00:02:22.691 --> 00:02:26.283
+The question is part of the input, so nothing is ready ahead of time.
+
+00:02:26.583 --> 00:02:31.365
+For 10,000 sentences, a cross-encoder needs about 65 hours for every pair.
+
+00:02:31.665 --> 00:02:33.617
+A bi-encoder needs about 5 seconds.
+
+00:02:33.917 --> 00:02:34.782
+So you use both.
+
+00:02:35.082 --> 00:02:41.008
+Search picks about 20 candidates, the cross-encoder scores those 20 pairs, and you keep the best 4.
+
+00:02:41.308 --> 00:02:45.915
+The course model is about 90 MB, and it runs on the Apple GPU.
+
+00:02:46.215 --> 00:02:49.444
+It learned from English web search, so test it on your own questions.
+
+00:02:50.844 --> 00:02:52.558
+You can also rent a reranker.
+
+00:02:52.858 --> 00:02:55.839
+Cohere and Voyage AI lead the hosted market.
+
+00:02:56.139 --> 00:03:00.240
+Voyage lists rerank-3 at $0.05 for each million tokens.
+
+00:03:00.540 --> 00:03:05.112
+Open models, such as the bge-reranker family, run on your own machine.
+
+00:03:05.412 --> 00:03:07.469
+The vendor benchmarks contradict each other.
+
+00:03:07.769 --> 00:03:11.526
+Treat them as reasons to try a model, and never as proof for your data.
+
+00:03:11.826 --> 00:03:16.094
+The lab prices a pool of 40 chunks for 1,000 questions, with the example prices.
+
+00:03:17.494 --> 00:03:18.484
+One more trap.
+
+00:03:18.784 --> 00:03:21.010
+Rerank scores are not probabilities.
+
+00:03:21.310 --> 00:03:23.946
+Cohere calls its scores query-dependent.
+
+00:03:24.246 --> 00:03:27.807
+So a score of 0.8 does not mean 80 percent relevant.
+
+00:03:28.107 --> 00:03:32.628
+For a cutoff, rerank 30 to 50 typical questions with borderline chunks.
+
+00:03:32.928 --> 00:03:35.946
+Use the average score, and do it again for each new model.
+
+00:03:37.346 --> 00:03:38.966
+Perhaps you want no other model.
+
+00:03:39.266 --> 00:03:42.054
+Then ask the chat model to grade the passages.
+
+00:03:42.354 --> 00:03:46.609
+Pointwise, it scores each passage on its own, from 0 to 10.
+
+00:03:46.909 --> 00:03:49.886
+Listwise, it puts all the passages in order at once.
+
+00:03:50.186 --> 00:03:55.064
+On the test Mac, the local model scored 20 chunks in about 4 seconds.
+
+00:03:55.364 --> 00:04:02.086
+One study found listwise judging slightly better than a cross-encoder, at 9 times the cost and 35 times the latency.
+
+00:04:03.486 --> 00:04:06.726
+The chat model can also send a reply that is not JSON.
+
+00:04:07.026 --> 00:04:09.022
+Then the code keeps the hybrid order.
+
+00:04:09.322 --> 00:04:11.849
+The lab fakes a chatty reply on purpose.
+
+00:04:12.149 --> 00:04:15.909
+The order after rerank is the hybrid order, and nothing crashes.
+
+00:04:16.209 --> 00:04:18.705
+If the reranker fails, keep the hybrid order.
+
+00:04:19.005 --> 00:04:20.495
+Never fail the whole answer.
+
+00:04:21.895 --> 00:04:25.749
+The support bot of Intercom, called Fin, tells a real story.
+
+00:04:26.049 --> 00:04:29.280
+First, they paid for a hosted reranker, and found it costly.
+
+00:04:29.580 --> 00:04:35.184
+Next, an LLM reranker made the answers better, but at first it added about 5 seconds.
+
+00:04:35.484 --> 00:04:37.671
+Then they used the LLM as a teacher.
+
+00:04:37.971 --> 00:04:40.674
+Its scores trained a small cross-encoder of their own.
+
+00:04:40.974 --> 00:04:46.192
+By their numbers, NDCG@10 rose from 0.570 to 0.665.
+
+00:04:46.492 --> 00:04:50.591
+The cost fell by about 80 percent, at the same 150 ms.
+
+00:04:51.991 --> 00:04:53.382
+Now a harder case.
+
+00:04:53.682 --> 00:04:57.765
+The right chunk for a question sits at rank 35 of hybrid search.
+
+00:04:58.065 --> 00:05:01.020
+You rerank the top 20 with a strong cross-encoder.
+
+00:05:01.320 --> 00:05:03.734
+Make a guess: what happens to chunk 35?
+
+00:05:07.434 --> 00:05:08.425
+Nothing happens.
+
+00:05:08.725 --> 00:05:13.839
+A pool of 20 never holds rank 35, so no reranker can rescue it.
+
+00:05:14.139 --> 00:05:18.956
+Two numbers control reranking: the pool that goes in, and the top K that comes out.
+
+00:05:19.256 --> 00:05:21.395
+Start with 20 in and 4 out.
+
+00:05:21.695 --> 00:05:25.363
+A pool of 4 that outputs 4 only shuffles the same chunks.
+
+00:05:25.663 --> 00:05:28.162
+A bigger pool costs time for each extra pair.
+
+00:05:29.562 --> 00:05:31.773
+Reranking does not always help.
+
+00:05:32.073 --> 00:05:35.899
+In a study on bank reports, it hurt when the first stage was already strong.
+
+00:05:36.199 --> 00:05:42.535
+In a study from Anthropic, reranking cut the top-20 failures from 2.9 to 1.9 percent.
+
+00:05:42.835 --> 00:05:44.498
+Results depend on the data.
+
+00:05:44.798 --> 00:05:47.262
+So run both versions on your own questions.
+
+00:05:48.662 --> 00:05:49.540
+Back to Max.
+
+00:05:49.840 --> 00:05:56.654
+Search takes 20 chunks, the reranker puts the chunk about failed payments on top, and the model reads it.
+
+00:05:56.954 --> 00:05:59.045
+In your own code, print the pool first.
+
+00:05:59.345 --> 00:06:02.713
+Then check where the right chunk lands before and after the reranker.
