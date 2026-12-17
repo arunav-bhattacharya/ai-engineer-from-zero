@@ -130,7 +130,7 @@
         fade(D.Person({ x: GL.person.x, y: GL.person.y, role: 'person', face: 'right' }), inA(lt, L[1])) + fade(D.Gate({ x: GL.gate.x, y: GL.gate.y, state: 'closed', highlight: true }), inA(lt, L[1] + 5));
       var over = pill(GL.model.x, GL.model.y - 62, 'the model', 'plain', 1) + name(GL.out, 'parse the JSON');
       over += rail('Extracted values: input that you do not trust', 'ink', inA(lt, .3));
-      over += fade(pill(GL.person.x, GL.person.y - 70, 'flags: an empty field, an amount that is no number', 'sand', 1), inA(lt, L[1] + .3));
+      over += fade(pill(GL.person.x, GL.person.y - 70, 'flags: empty, not a number, another date format', 'sand', 1), inA(lt, L[1] + .3));
       over += fade(name(GL.person, 'a person checks')+ name(GL.gate, 'money moves only on a match', null, 'violet'), inA(lt, L[1] + 5.2));
       var pk = loop(Lk.mo.pts, lt, .6, 99, 1.4, 'back') + (Lk.op ? loop(Lk.op.pts, lt, L[1] + .4, 99, 1.4, 'req') : '');
       return { links: links(Lk), ents: ents, packets: pk, over: over };
@@ -140,8 +140,8 @@
       var Lk = { pc: D.Connect(CL.photo, CL.coins, { variant: 'solid' }) };
       var ents = D.Photo({ x: CL.photo.x, y: CL.photo.y }) + D.Coins({ x: CL.coins.x, y: CL.coins.y, stacks: [3, 5], highlight: lt < L[1] }) +
         fade(D.Docs({ x: CL.pdf.x, y: CL.pdf.y, count: 8, highlight: on(1) }), inA(lt, L[1]));
-      var over = pill(CL.photo.x - 30, G.under(CL.photo), '1000 × 1000: 1,296 tokens', 'plain', 1) + name(CL.coins, '1,000 images: about $5.18', null, 'sand');
-      over += pill(-200, -130, 'Opus 5.5: $4 per million input tokens', 'plain', inA(lt, 2.6));
+      var over = pill(CL.photo.x - 30, G.under(CL.photo), '4032 × 3024: 4,740 tokens', 'plain', 1) + name(CL.coins, '1,000 images: $4.74', null, 'sand');
+      over += pill(-200, -130, 'example price: $1 per million input tokens', 'plain', inA(lt, 2.6));
       over += fade(name(CL.pdf, 'a PDF page: an image + 1,500 to 3,000 text tokens', null, 'violet'), inA(lt, L[1] + .3));
       var pk = loop(Lk.pc.pts, lt, .6, 99, 1.4, 'req');
       return { links: links(Lk), ents: ents, packets: pk, over: over };

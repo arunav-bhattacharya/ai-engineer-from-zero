@@ -13,13 +13,13 @@
    "slug": "w11d6-send",
    "title": "Sending an image, and checking what comes back",
    "after": 2,
-   "duration": 180.64
+   "duration": 184.306
   },
   {
    "slug": "w11d6-voice",
    "title": "Speech to text, voice agents, and card data",
    "after": 4,
-   "duration": 178.024
+   "duration": 159.511
   }
  ],
  "cues": {
@@ -273,32 +273,32 @@
    ],
    [
     129.157,
-    137.069,
+    136.877,
     "So treat extracted values like any input that you do not trust. The read bill script asks for JSON, and parses it."
    ],
    [
-    137.569,
-    146.691,
-    "Then it flags any empty field, and any amount that is not a number, for a person to check. The amount must match the record of the biller before any money moves."
+    137.377,
+    150.406,
+    "Then it flags an empty field, an amount that is not a number, and a date in another format. A wrong amount in the right shape passes all three, so the amount must match the record of the biller before any money moves."
    ],
    [
-    147.691,
-    158.844,
-    "Cost follows the patches. Take Opus five point five, at four dollars per million input tokens. One thousand images of one thousand by one thousand pixels cost about five dollars."
+    151.406,
+    161.004,
+    "Cost follows the patches. At an example price of one dollar per million input tokens, one thousand full phone photos cost about four dollars seventy four."
    ],
    [
-    159.244,
-    167.207,
+    161.404,
+    170.872,
     "PDFs work the same way. Claude reads each page as an image plus its text, at about fifteen hundred to three thousand text tokens per page."
    ],
    [
-    168.207,
-    175.055,
+    171.872,
+    178.72,
     "So put the image first and the question second, crop before you send, and check every field that comes back."
    ],
    [
-    175.455,
-    180.04,
+    179.12,
+    183.706,
     "Next: sound. Speech to text, and the voice agents that chain it."
    ]
   ],
@@ -335,77 +335,67 @@
    ],
    [
     52.27,
-    59.925,
-    "Files can be up to twenty-five megabytes. A prompt gives context, and a keywords list names terms that you expect to hear."
+    62.589,
+    "You can also transcribe locally. Whisper has open weights under the MIT license. The lab runs the turbo model, a download of one point six gigabytes."
    ],
    [
-    60.325,
-    67.324,
-    "Languages replaces the old language field, so never send both. Speaker labels exist only on a deprecated model."
+    62.989,
+    73.147,
+    "On our test Mac, it used two point five gigabytes of memory at its peak. M L X Whisper runs it on the Apple G P U, and the recordings never leave your machine."
    ],
    [
-    68.324,
-    77.858,
-    "You can also transcribe locally. Whisper has open weights under the MIT license, from tiny, at about one gigabyte of memory, to large, at about ten."
-   ],
-   [
-    78.258,
-    88.585,
-    "Turbo needs about six gigabytes, and runs about eight times faster than large. On a Mac, M L X Whisper runs it on the Apple G P U, and the recordings never leave your machine."
-   ],
-   [
-    89.585,
-    98.384,
+    74.147,
+    82.947,
     "Back to the print shop. Now the customer calls instead. A typist writes down the call, a clerk decides the answer, and a reader speaks it."
    ],
    [
-    98.784,
-    108.416,
+    83.347,
+    92.979,
     "Map it. The typist is speech to text. The clerk is the language model. The reader is text to speech. Together they make a voice agent."
    ],
    [
-    109.416,
-    116.877,
+    93.979,
+    101.439,
     "When the three work one after another, each waits for the one before. Pause and guess. How much delay does the chain add?"
    ],
    [
-    119.177,
-    126.811,
+    103.739,
+    111.374,
     "Often two to four seconds. LiveKit, a vendor of a voice platform, says that a stream through all three stages can get under one second."
    ],
    [
-    127.811,
-    137.331,
-    "Speech to speech models go further. They hear audio and answer in audio, with no text step between. OpenAI Realtime and Gemini Live work this way."
+    112.374,
+    118.538,
+    "Speech to speech models go further. They hear audio and answer in audio, with no text step between."
    ],
    [
-    137.731,
-    142.039,
+    118.938,
+    123.368,
     "They can get under five hundred milliseconds, but you get less control over each step."
    ],
    [
-    143.039,
-    150.396,
+    124.368,
+    131.807,
     "In payments, images and audio carry card data. Callers read card numbers aloud, and photos of statements show them."
    ],
    [
-    150.896,
-    161.148,
-    "So crop or mask card numbers before an image leaves your system. Mask numbers in transcripts before you log them: the transcribe script keeps only the last four digits."
+    132.307,
+    142.768,
+    "So crop or mask card numbers before an image leaves your system. Mask numbers in transcripts before you log them: the transcribe script masks each run of twelve or more digits."
    ],
    [
-    161.548,
-    164.627,
+    143.168,
+    146.114,
     "Prefer a local model when recordings must stay inside."
    ],
    [
-    165.627,
-    173.005,
+    147.114,
+    154.493,
     "So audio becomes text first, a chain of three adds delay at each step, and card numbers get masked before any log."
    ],
    [
-    173.405,
-    177.424,
+    154.893,
+    158.911,
     "Next, in Inference optimization, you see how serving gets fast and cheap."
    ]
   ]
@@ -791,50 +781,46 @@
     ],
     [
      129.157,
-     3.793
+     3.97
     ],
     [
-     133.3,
-     3.619
+     133.477,
+     3.249
     ],
     [
-     137.569,
-     5.184
+     137.377,
+     5.578
     ],
     [
-     143.103,
-     3.438
+     143.305,
+     6.951
     ],
     [
-     147.691,
-     1.374
+     151.406,
+     1.492
     ],
     [
-     149.515,
-     4.561
+     153.348,
+     7.506
     ],
     [
-     154.426,
-     4.268
+     161.404,
+     1.718
     ],
     [
-     159.244,
-     1.485
+     163.472,
+     7.25
     ],
     [
-     161.078,
-     5.979
-    ],
-    [
-     168.207,
+     171.872,
      6.698
     ],
     [
-     175.455,
+     179.12,
      1.49
     ],
     [
-     177.395,
+     181.06,
      2.495
     ]
    ]
@@ -891,130 +877,114 @@
     ],
     [
      52.27,
-     2.636
+     1.833
     ],
     [
-     55.256,
-     4.519
+     54.452,
+     3.244
     ],
     [
-     60.325,
-     3.683
+     58.046,
+     4.393
     ],
     [
-     64.358,
-     2.817
+     62.989,
+     4.382
     ],
     [
-     68.324,
-     1.608
+     67.721,
+     5.277
     ],
     [
-     70.283,
-     7.425
-    ],
-    [
-     78.258,
-     4.161
-    ],
-    [
-     82.769,
-     5.665
-    ],
-    [
-     89.585,
+     74.147,
      1.394
     ],
     [
-     91.428,
+     75.991,
      1.948
     ],
     [
-     93.726,
+     78.289,
      4.508
     ],
     [
-     98.784,
+     83.347,
      0.537
     ],
     [
-     99.771,
+     84.334,
      1.774
     ],
     [
-     101.895,
+     86.458,
      1.796
     ],
     [
-     104.041,
+     88.604,
      2.206
     ],
     [
-     106.597,
+     91.159,
      1.669
     ],
     [
-     109.416,
+     93.979,
      3.749
     ],
     [
-     113.514,
+     98.077,
      1.109
     ],
     [
-     115.073,
+     99.636,
      1.653
     ],
     [
-     119.177,
+     103.739,
      1.526
     ],
     [
-     121.052,
+     105.615,
      5.609
     ],
     [
-     127.811,
-     1.975
+     112.374,
+     1.795
     ],
     [
-     130.136,
-     3.368
+     114.519,
+     3.869
     ],
     [
-     133.853,
-     3.328
+     118.938,
+     4.28
     ],
     [
-     137.731,
-     4.158
+     124.368,
+     2.703
     ],
     [
-     143.039,
-     2.934
+     127.421,
+     4.236
     ],
     [
-     146.323,
-     3.923
+     132.307,
+     3.805
     ],
     [
-     150.896,
-     3.862
+     136.462,
+     6.156
     ],
     [
-     155.108,
-     5.89
+     143.168,
+     2.796
     ],
     [
-     161.548,
-     2.929
-    ],
-    [
-     165.627,
+     147.114,
      7.229
     ],
     [
-     173.405,
+     154.893,
      3.868
     ]
    ]
@@ -1022,14 +992,14 @@
  },
  "vlen": {
   "w11d6-patches": "3:16",
-  "w11d6-send": "3:00",
-  "w11d6-voice": "2:58"
+  "w11d6-send": "3:04",
+  "w11d6-voice": "2:39"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w11d6.mp3",
-    "duration": 352.3,
+    "duration": 354.4,
     "chapters": [
      {
       "title": "A photo of a bill",
@@ -1049,19 +1019,19 @@
      },
      {
       "title": "Speech becomes text",
-      "t": 182.63
+      "t": 184.37
      },
      {
       "title": "Whisper on your Mac",
-      "t": 230.13
+      "t": 231.86
      },
      {
       "title": "One voice turn",
-      "t": 266.98
+      "t": 268.0
      },
      {
       "title": "Mask the card, then your turn",
-      "t": 306.47
+      "t": 307.49
      }
     ]
    }

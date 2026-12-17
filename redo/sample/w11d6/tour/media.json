@@ -4,122 +4,127 @@
  ],
  "steps": [
   {
-   "dur": 22.398,
+   "dur": 34.251,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.197,
-     "text": "A customer sends a photo of a paper bill. The model reads only tokens, so the photo must become tokens first."
+     "d": 6.373,
+     "text": "Mia pays her power bill in the app. She sends a phone photo of the paper bill, 4032 by 3024 pixels."
     },
     {
-     "t": 8.447,
-     "d": 6.618,
-     "text": "A vision encoder cuts the photo into squares of 28 by 28 pixels, and turns each square into a vector."
+     "t": 7.623,
+     "d": 7.156,
+     "text": "The model reads only tokens. A vision encoder cuts the photo into patches, and each patch becomes one token."
     },
     {
-     "t": 15.815,
-     "d": 5.282,
-     "text": "Each vector is one token. The vectors go to the language model next to the text of your question."
+     "t": 15.529,
+     "d": 7.842,
+     "text": "On a Claude 5.5 model, the photo shrinks to 2212 by 1659 first. Its 79 by 60 patches cost 4,740 tokens."
+    },
+    {
+     "t": 24.121,
+     "d": 8.83,
+     "text": "Leo runs the intake on a local model. It counts its own patches: 11,846 tokens for the same photo. What does that cost him?"
     }
    ]
   },
   {
-   "dur": 31.354,
+   "dur": 33.171,
    "beats": [
     {
      "t": 0.5,
-     "d": 10.135,
-     "text": "Claude multiplies the squares across by the squares down. A 1000×1000 image costs 1,296 tokens."
+     "d": 7.676,
+     "text": "Leo builds one user message. The image block comes first, with the photo as base64 text."
     },
     {
-     "t": 11.385,
-     "d": 9.03,
-     "text": "A full phone photo first shrinks to fit the limit. On a Claude 5.5 model, it still costs about 4,740 tokens."
+     "t": 8.926,
+     "d": 7.02,
+     "text": "The question comes second: give the biller, the due date and the amount as JSON."
     },
     {
-     "t": 21.164,
-     "d": 8.89,
-     "text": "A crop of the amount box costs 645 tokens, about 86% less. The card number also stays out of the request."
+     "t": 16.696,
+     "d": 5.756,
+     "text": "The same request goes to the local model, or to Claude with a key. Leo keeps it local."
+    },
+    {
+     "t": 23.202,
+     "d": 8.669,
+     "text": "On the fake bill, the local model answers City Power, the due date and $84.20. But the full photo is another story."
     }
    ]
   },
   {
-   "dur": 18.986,
+   "dur": 32.2,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.806,
-     "text": "The model returns JSON with three fields: the biller, the due date and the amount due."
+     "d": 7.121,
+     "text": "Leo sends the full photo, and the wait grows. At full size, the local runner failed in 4 of 5 tries."
     },
     {
-     "t": 6.056,
-     "d": 4.29,
-     "text": "Shrink the image too far, and a field comes back empty or wrong."
+     "t": 8.371,
+     "d": 7.382,
+     "text": "So Leo shrinks the bill hard, to save tokens. At 100 pixels, the model still answers, with no null."
     },
     {
-     "t": 11.096,
-     "d": 6.59,
-     "text": "An empty field goes to a person. The amount must also match the record of the biller before any money moves."
+     "t": 16.503,
+     "d": 7.591,
+     "text": "The amount is right in 1 of 10 runs. It says 84.29 in the right shape, and the check says nothing."
+    },
+    {
+     "t": 24.844,
+     "d": 6.056,
+     "text": "Leo sends 1000 pixels, 765 tokens, and compares each amount with the record of the biller. Then Mia calls."
     }
    ]
   },
   {
-   "dur": 26.311,
+   "dur": 31.944,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.036,
-     "text": "A caller leaves a voice note. Whisper turns the sound into a spectrogram, a picture of the pitches at each moment."
+     "d": 5.867,
+     "text": "Mia calls to stop autopay. Whisper runs on the Mac of Leo, so the audio stays there."
     },
     {
-     "t": 8.286,
-     "d": 6.509,
-     "text": "An encoder turns that picture into vectors. A decoder writes the text, one token at a time."
+     "t": 7.117,
+     "d": 5.963,
+     "text": "Mia reads her card number digit by digit. Whisper writes \"for 111-1111-1111-1111\"."
     },
     {
-     "t": 15.545,
-     "d": 9.466,
-     "text": "Whisper runs on your Mac with mlx-whisper, so the recording stays there. In the cloud, OpenAI now recommends gpt-transcribe."
+     "t": 13.83,
+     "d": 8.72,
+     "text": "The old mask needs 16 digits, so 15 digits reach the log. Of 32 card calls, 23 kept digits."
+    },
+    {
+     "t": 23.3,
+     "d": 7.344,
+     "text": "The new mask counts any run of 12 or more digits, and none kept digits. Now Mia waits for a reply."
     }
    ]
   },
   {
-   "dur": 21.483,
+   "dur": 29.67,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.693,
-     "text": "A voice agent chains three parts: speech to text, the language model, and text to speech."
+     "d": 7.807,
+     "text": "One turn runs three stages in a row: hear, think and speak. With the models loaded, it took 2.7 s."
     },
     {
-     "t": 6.943,
-     "d": 4.749,
-     "text": "When the parts run one after another, a turn often takes 2 to 4 seconds."
+     "t": 9.057,
+     "d": 6.106,
+     "text": "One reply said that her bill was paid. The turn has no payment tool, so nothing was paid."
     },
     {
-     "t": 12.442,
-     "d": 7.741,
-     "text": "When each stage streams into the next, a turn can get under 1 second. A speech-to-speech model goes lower still."
-    }
-   ]
-  },
-  {
-   "dur": 18.654,
-   "beats": [
-    {
-     "t": 0.5,
-     "d": 6.047,
-     "text": "Card numbers arrive in both ways. A caller reads one aloud, and a photo of a statement shows one."
+     "t": 15.913,
+     "d": 5.564,
+     "text": "Back to the bill of Mia: the amount matches the record, and the log shows ****1111."
     },
     {
-     "t": 7.297,
-     "d": 6.058,
-     "text": "Mask the number in the image before it leaves your system. Keep only the last 4 digits in the transcript."
-    },
-    {
-     "t": 14.105,
-     "d": 3.248,
-     "text": "Then the provider, the log and the trace never see the full number."
+     "t": 22.227,
+     "d": 6.143,
+     "text": "Now open your own code. Where does an image or a transcript reach a model or a log before a mask?"
     }
    ]
   }
