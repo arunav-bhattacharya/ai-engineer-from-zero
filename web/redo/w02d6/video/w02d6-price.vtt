@@ -21,118 +21,118 @@ Each reply uses about two thousand input tokens and three hundred output tokens.
 Prices are per million tokens, so total those first. That makes twenty million tokens in, and three million out.
 
 6
-00:00:33.762 --> 00:00:39.770
-Multiply by the list price of each model per million tokens, as of October twenty twenty-six.
+00:00:33.762 --> 00:00:40.589
+Multiply by the list price of each model per million tokens, read in December twenty twenty-six.
 
 7
-00:00:40.170 --> 00:00:45.922
+00:00:40.989 --> 00:00:47.230
 Input and output have separate prices. So do them one at a time, and add.
 
 8
-00:00:46.322 --> 00:00:52.521
+00:00:47.630 --> 00:00:55.241
 Haiku comes to three dollars fifty a month. Sonnet comes to seventy dollars. Opus comes to one hundred forty dollars.
 
 9
-00:00:53.521 --> 00:01:00.055
+00:00:56.241 --> 00:01:02.775
 Now look at the split. Output is only thirteen percent of the tokens, but about forty-three percent of the bill.
 
 10
-00:01:00.455 --> 00:01:05.180
+00:01:03.175 --> 00:01:07.901
 The split is the same on every model, because output costs five times input.
 
 11
-00:01:05.680 --> 00:01:12.799
+00:01:08.401 --> 00:01:15.519
 So the short answers cost almost as much as the long prompts. Token for token, long replies cost more than long prompts.
 
 12
-00:01:13.799 --> 00:01:21.363
+00:01:16.519 --> 00:01:24.084
 Now add what the list price hides. If a model thinks before it answers, the vendor bills those thinking tokens as output too.
 
 13
-00:01:21.763 --> 00:01:28.565
+00:01:24.484 --> 00:01:31.286
 Say that Sonnet thinks five hundred tokens per reply. That adds five million output tokens, and fifty dollars.
 
 14
-00:01:28.965 --> 00:01:34.675
+00:01:31.686 --> 00:01:37.396
 Sonnet goes from seventy dollars to one hundred twenty. The user never sees those tokens, but you pay for them.
 
 15
-00:01:35.675 --> 00:01:42.452
+00:01:38.396 --> 00:01:44.708
 Effort is the second dial. Artificial Analysis measured Claude Opus five point five at several levels.
 
 16
-00:01:42.852 --> 00:01:48.363
-At medium effort, it scored forty-eight, with the first answer token after about thirteen seconds.
+00:01:45.108 --> 00:01:50.298
+At medium effort, it scored forty-eight, with the first answer token after about nineteen seconds.
 
 17
-00:01:48.763 --> 00:01:56.619
-At max effort, it scored fifty-nine, at ten dollars and four cents per task, with the first answer token after about three hundred thirty-two seconds.
+00:01:50.698 --> 00:01:58.734
+At max effort, it scored fifty-nine, at about ten dollars per task, with the first answer token after about two hundred seventy-seven seconds.
 
 18
-00:01:57.119 --> 00:02:04.898
-So max effort bought eleven points, and the first token came about twenty-five times later. Those times include the thinking before the answer.
+00:01:59.234 --> 00:02:06.667
+So max effort bought eleven points, and the wait was about fourteen times as long. Those times include the thinking before the answer.
 
 19
-00:02:05.898 --> 00:02:11.899
+00:02:07.667 --> 00:02:13.669
 Now decide: quality first, then price. Run Haiku on your thirty-example test.
 
 20
-00:02:12.299 --> 00:02:19.029
+00:02:14.069 --> 00:02:20.798
 If it passes, it saves about sixty-six dollars a month against Sonnet, and one hundred thirty-six against Opus, at this volume.
 
 21
-00:02:19.429 --> 00:02:25.102
+00:02:21.198 --> 00:02:26.872
 If it fails, Sonnet is the next step up. The price gap matters only after a model passes.
 
 22
-00:02:26.102 --> 00:02:32.437
+00:02:27.872 --> 00:02:34.207
 Use one repeatable process, instead of a pick by habit. First, apply the hard limits.
 
 23
-00:02:32.837 --> 00:02:38.047
+00:02:34.607 --> 00:02:39.817
 Run the strongest shortlisted model, to prove that a model can do the task at all.
 
 24
-00:02:38.547 --> 00:02:46.839
+00:02:40.317 --> 00:02:48.609
 Then run the cheaper ones, and lower effort levels, on the same set. Keep the cheapest setup that passes your quality bar, and meets your latency target.
 
 25
-00:02:47.239 --> 00:02:51.719
+00:02:49.009 --> 00:02:53.489
 Keep the model I D and effort in config, and run the test again before any switch.
 
 26
-00:02:52.119 --> 00:02:59.421
+00:02:53.889 --> 00:03:01.190
 And if easy and hard requests differ a lot, route them to different models. You see how in the lesson called Cost control and model routing.
 
 27
-00:03:00.421 --> 00:03:07.094
+00:03:02.190 --> 00:03:08.864
 Cost alone is a trap too. A large payments company put a support assistant on much of its chat volume in twenty twenty-four.
 
 28
-00:03:07.494 --> 00:03:14.836
+00:03:09.264 --> 00:03:16.606
 In May twenty twenty-five, its C E O said that the push went too far. Cost weighed too much, and quality dropped.
 
 29
-00:03:15.236 --> 00:03:17.842
+00:03:17.006 --> 00:03:19.612
 The company began to hire human agents again.
 
 30
-00:03:18.242 --> 00:03:25.380
+00:03:20.012 --> 00:03:27.150
 And when the chatbot of Air Canada invented a refund rule, a tribunal held the airline liable. Quality failures cost money.
 
 31
-00:03:26.380 --> 00:03:32.997
+00:03:28.150 --> 00:03:34.767
 So which part of the bill is bigger? The short answers come close, because output costs five times input.
 
 32
-00:03:33.397 --> 00:03:38.689
+00:03:35.167 --> 00:03:40.459
 Price each model, then let your own test decide. Keep the cheapest setup that passes it.
 
 33
-00:03:39.089 --> 00:03:46.454
+00:03:40.859 --> 00:03:48.223
 Treat the pick as a decision with an expiry date, because new models ship and old ones retire. And write the date next to every price that you quote.
 
 34
-00:03:46.854 --> 00:03:49.672
+00:03:48.623 --> 00:03:51.442
 Next comes the lesson called How models are trained.
 
