@@ -1,4 +1,4 @@
-/* House 3D frames for "Inside the loop: a run that recovers from a bad ID" (w08d3-recover).
+/* House 3D frames for "Inside the loop: the step that no code planned" (w08d3-recover).
    draw(t) renders the frame at time t from window.TL alone. Every object sits on a grid node (x = 14i, y = 7j, i + j even),
    links come from Connect along the U and V axes, packets ride the pts that Connect returns. */
 (function () {
@@ -70,12 +70,12 @@
     var hiA = (k === 'loop' && during(1)) || (k === 'memory' && during(2)) || (k === 'moral' && on(2));
     var hiT = (k === 'guess' && during(2)) || (k === 'choose' && during(1, 2));
     var ents = db(Sy.db) + D.Tool({ x: Sy.tool.x, y: Sy.tool.y, highlight: hiT }) + D.App({ x: Sy.app.x, y: Sy.app.y, highlight: hiA }) +
-      D.Model({ x: Sy.llm.x, y: Sy.llm.y, mat: k === 'guess' && during(1, 3) ? 'orange' : 'blue', highlight: hiL, glow: hiL }) +
+      D.Model({ x: Sy.llm.x, y: Sy.llm.y, mat: k === 'guess' && during(1, 2) ? 'orange' : 'blue', highlight: hiL, glow: hiL }) +
       D.Person({ x: Sy.user.x, y: Sy.user.y, role: 'customer', face: 'left' });
     var over = name(Sy.db, 'Payments, bills', 'database') + name(Sy.tool, 'get_payment_status · get_bill') + name(Sy.app, 'Your code', 'server') +
       name(Sy.llm, 'The model', 'zap') + name(Sy.user, 'User', 'user');
     var pk = '', links = c.svg + m.svg + t1.svg + d.svg;
-    var Q = 'What happened to my payment 43?';
+    var Q = 'Did PAY-0042 and PAY-0043 go through?';
     if (k === 'ask') {
       over += chat('How much is BILL-1001?', 'ask', span(lt, L[0], L[1]));
       over += fade(P({ x: RES.x, y: RES.y, text: 'one round trip: enough', tone: 'mint' }), span(lt, L[0] + .8, L[1]));
@@ -86,7 +86,7 @@
         ride(c.pts, lt, L[1] + .4, 1.0, 'req') + loop(m.pts, lt, L[3], 99, 1.1, 'mine', true) + loop(t1.pts, lt, L[3] + .6, 99, 1.1, 'mine');
     }
     if (k === 'loop') {
-      over += railL('the loop: about 60 lines of code', 'violet', inA(lt, L[0]));
+      over += railL('the loop: about 30 lines of code', 'violet', inA(lt, L[0]));
       over += col([['1 · check the guards', 'sand', L[1]], ['2 · call the model, with the tools', 'violet', L[1] + 2.6], ['3 · tool_use? run every tool', 'violet', L[2]],
         ['4 · all results in one message', 'mint', L[2] + 3.2], ['any other stop reason: return', 'ink', L[3] + 1.6]], -250, -116, lt, 28);
       pk = ride(m.pts, lt, L[1] + 2.6, 1.0, 'msg') + loop(m.pts, lt, L[2], 99, 1.0, 'mine', true) + loop(t1.pts, lt, L[2] + .6, 99, 1.0, 'mine') +
@@ -94,38 +94,38 @@
     }
     if (k === 'guess') {
       over += chat(Q, 'ask', 1);
-      over += railL('no ID in the right format', 'sand', inA(lt, L[0]));
+      over += railL('the question names both IDs', 'sand', inA(lt, L[0]));
       over += fade(P({ x: Sy.llm.x + 52, y: Sy.llm.y - 26, text: '?', tone: 'ink' }), span(lt, L[1], L[2]));
-      over += fade(P({ x: CALL.x, y: CALL.y - 34, text: 'step 1: get_payment_status(43)', tone: 'violet' }), inA(lt, L[2]));
-      over += fade(P({ x: RES.x, y: RES.y, text: "No record '43'. IDs look like PAY-0042.", tone: 'danger' }), span(lt, L[2] + 2.2, L[3]));
-      over += fade(P({ x: CALL.x, y: CALL.y, text: 'step 2: get_payment_status(PAY-0043)', tone: 'violet' }), inA(lt, L[3] + 2.4));
-      over += fade(P({ x: RES.x, y: RES.y, text: 'PAY-0043 · FAILED', tone: 'sand' }), inA(lt, L[3] + 4.6));
-      pk = ride(m.pts, lt, L[2], 1.0, 'mine', true) + ride(t1.pts, lt, L[2] + 1.0, 0.9, 'mine') + ride(t1.pts, lt, L[2] + 2.0, 0.9, 'poison', true) +
-        ride(m.pts, lt, L[3], 1.0, 'poison') + ride(m.pts, lt, L[3] + 2.4, 1.0, 'mine', true) + ride(t1.pts, lt, L[3] + 3.4, 0.9, 'mine') +
-        ride(d.pts, lt, L[3] + 4.0, 0.7, 'mine') + ride(d.pts, lt, L[3] + 4.7, 0.7, 'msg', true, 'rect');
+      over += fade(P({ x: CALL.x, y: CALL.y - 34, text: 'step 1: get_payment_status, twice', tone: 'violet' }), inA(lt, L[2]));
+      over += fade(P({ x: RES.x, y: RES.y, text: 'both results, one message', tone: 'sand' }), span(lt, L[2] + 2.4, L[3]));
+      over += fade(P({ x: RES.x, y: RES.y - 34, text: 'PAY-0042 · went through', tone: 'mint' }), inA(lt, L[3]));
+      over += fade(P({ x: RES.x, y: RES.y, text: 'PAY-0043 · FAILED · BILL-1002', tone: 'sand' }), inA(lt, L[3] + 1.6));
+      pk = ride(m.pts, lt, L[2], 1.0, 'mine', true) + ride(t1.pts, lt, L[2] + 1.0, 0.9, 'mine') + ride(d.pts, lt, L[2] + 1.9, 0.7, 'mine') +
+        ride(d.pts, lt, L[2] + 2.6, 0.7, 'msg', true, 'rect') + ride(t1.pts, lt, L[2] + 3.3, 0.9, 'msg', true, 'rect') +
+        ride(m.pts, lt, L[3], 1.0, 'msg', false, 'rect');
     }
     if (k === 'choose') {
       over += chat(Q, 'ask', 1);
-      over += railL('step 3: no code planned it', 'violet', inA(lt, L[0]));
-      over += fade(P({ x: CALL.x, y: CALL.y - 34, text: 'step 3: get_bill(BILL-1002)', tone: 'violet' }), inA(lt, L[1]));
+      over += railL('step 2: no code planned it', 'violet', inA(lt, L[0]));
+      over += fade(P({ x: CALL.x, y: CALL.y - 34, text: 'step 2: get_bill(BILL-1002)', tone: 'violet' }), inA(lt, L[1]));
       over += fade(P({ x: RES.x, y: RES.y, text: 'BILL-1002 · Metro Water · $41.75', tone: 'mint' }), inA(lt, L[1] + 2.4));
-      over += fade(P({ x: CALL.x, y: CALL.y, text: 'step 4: end_turn', tone: 'mint' }), inA(lt, L[2]));
+      over += fade(P({ x: CALL.x, y: CALL.y, text: 'step 3: end_turn', tone: 'mint' }), inA(lt, L[2]));
       over += chat('Account closed. $41.75 is due.', 'good', inA(lt, L[2] + 1.2), 1);
       over += railL('the model chose the path from the results', 'violet', inA(lt, L[3]), 1);
       pk = ride(m.pts, lt, L[1], 1.0, 'mine', true) + ride(t1.pts, lt, L[1] + 1.0, 0.8, 'mine') + ride(d.pts, lt, L[1] + 1.8, 0.7, 'mine') +
         ride(d.pts, lt, L[1] + 2.5, 0.7, 'msg', true, 'rect') + ride(m.pts, lt, L[2], 1.0, 'back', true) + ride(c.pts, lt, L[2] + 1.0, 0.9, 'back', true);
     }
     if (k === 'memory') {
-      var M = [['user: the question', 'sand'], ['assistant: tool_use', 'violet'], ['tool: error', 'danger'], ['assistant: tool_use', 'violet'],
-        ['tool: FAILED', 'sand'], ['assistant: tool_use', 'violet'], ['tool: the bill', 'mint']];
+      var M = [['user: the question', 'sand'], ['assistant: 2 tool_use', 'violet'], ['tool: 2 results', 'sand'],
+        ['assistant: tool_use', 'violet'], ['tool: the bill', 'mint']];
       over += railL('the memory: the message list', 'violet', inA(lt, L[0]));
       over += col(M.map(function (it, i) { return [it[0], it[1], L[0] + .6 + i * .45]; }), 300, -96, lt, 26);
       over += fade(P({ x: 300, y: 96, text: 'each call sends them all', tone: 'sand' }), inA(lt, L[1] + 2.4));
-      over += fade(P({ x: RES.x, y: RES.y, text: 'this run: 4 model calls', tone: 'sand' }), inA(lt, L[2]));
-      over += fade(P({ x: CALL.x, y: CALL.y, text: 'cap 3: stops before the answer', tone: 'danger' }), span(lt, L[2] + 1.8, L[3]));
-      over += fade(P({ x: CALL.x, y: CALL.y, text: 'no cap + "43" forever: never stops', tone: 'danger' }), inA(lt, L[3]));
-      over += railL('pick a cap above normal runs, and log each hit', 'mint', inA(lt, L[3] + 3.4), 1);
-      pk = loop(m.pts, lt, L[0] + .6, L[2] + 1.8, 1.1, 'msg', false, 'rect') + loop(m.pts, lt, L[3], 99, 0.9, 'mine', true) + loop(t1.pts, lt, L[3] + .4, 99, 0.9, 'poison', true);
+      over += fade(P({ x: RES.x, y: RES.y, text: 'this run: 3 model calls', tone: 'sand' }), inA(lt, L[2]));
+      over += fade(P({ x: CALL.x, y: CALL.y, text: 'cap 2: stops before the answer', tone: 'danger' }), span(lt, L[2] + 1.8, L[3]));
+      over += fade(P({ x: CALL.x, y: CALL.y, text: 'local models: stopped too early', tone: 'sand' }), inA(lt, L[3]));
+      over += railL('test the cap with a model that never stops', 'mint', inA(lt, L[3] + 3.4), 1);
+      pk = loop(m.pts, lt, L[0] + .6, L[2] + 1.8, 1.1, 'msg', false, 'rect') + loop(m.pts, lt, L[3], 99, 0.9, 'mine', true);
     }
     if (k === 'moral') {
       over += railL('How many calls does a question need?', 'ink', span(lt, L[0], L[3]));

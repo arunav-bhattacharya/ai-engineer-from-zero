@@ -39,16 +39,16 @@
    "id": "defaults",
    "beat": "SHOW",
    "lines": [
-    "Agent frameworks run this loop for you, and they all have a step cap. The defaults are very different.",
-    "The OpenAI Agents S D K allows ten turns, and Quarkus LangChain4j allows ten round trips. LangChain4j core allows one hundred, and Spring A I allows one hundred fifty calls in total.",
-    "The tool runner of the Claude S D K has a max iterations setting, and the docs state no default."
+    "Agent frameworks run this loop for you, and their limits are very different.",
+    "The OpenAI Agents S D K stops after ten turns, with an error. LangChain4j allows one hundred round trips.",
+    "The tool runner of the Claude S D K for Python has no limit, if you do not set max iterations. And the loop example of Ollama has no limit either."
    ]
   },
   {
    "id": "setcap",
    "beat": "GUARDRAIL",
    "lines": [
-    "So set the cap yourself. Otherwise, a Quarkus service and a plain LangChain4j service can run away to very different limits."
+    "So set the cap yourself, also when a framework has one."
    ]
   },
   {
@@ -80,7 +80,7 @@
    "beat": "SHOW",
    "lines": [
     "Parallel calls help with time: three independent reads cost one round trip instead of three.",
-    "And small local models need tighter caps, such as five steps, because they can call the same tool again and again."
+    "In our tests, the local models stopped too early, and never too late. So test the caps with a false model that never stops."
    ]
   },
   {
