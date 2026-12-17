@@ -3,7 +3,7 @@
    links come from Connect along the U and V axes, packets ride the pts that Connect returns.
    The same picture as the lesson stage, 4 cells lower: five candidate chips in a row along V (5 cells apart), the support
    bot along -U from the middle chip, a Gate (the hard limits) halfway, and the test set along U on the far side.
-   Prices come from the worked example (10,000 replies a month, October 2026 list prices): Haiku 5.5 $3.50, Opus 5.5 $140.
+   Prices come from the worked example (10,000 replies a month, December 2026 list prices): Haiku 5.5 $3.50, Opus 5.5 $140.
    In "hire" the chips become people: candidates for a role, a clearance gate and a work sample. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
@@ -22,7 +22,7 @@
   function rail(text, tone, a, row) { return fade(P({ x: -120, y: row ? -136 : -170, text: text, tone: tone }), a); }
   function pill(x, y, text, tone, a) { return fade(P({ x: x, y: y, text: text, tone: tone || 'plain' }), a); }
   var inA = function (lt, t) { return cl((lt - t) / .4); };
-  var COL = function (k) { return { x: 290, y: -150 + 34 * k }; };
+  var COL = function (k) { return { x: 290, y: -161 + 33 * k }; };
 
   var CH = [{ name: 'qwen3.5:4b', x: -196, y: 126, local: true }, { name: 'nomic-embed-text', x: -126, y: 91, local: true },
     { name: 'Haiku 5.5', x: -56, y: 56 }, { name: 'Sonnet 5.5', x: 14, y: 21 }, { name: 'Opus 5.5', x: 84, y: -14 }];
@@ -40,7 +40,7 @@
       ents += D.Model({ x: c.x, y: c.y, label: c.local ? 'local' : '', mat: 'blue', dim: k === NOMIC && o.out, highlight: (o.hi || []).indexOf(k) >= 0 });
     }
     var over = P({ x: APP.x, y: G.under(G.app(APP.x, APP.y)), text: 'Support bot', tone: 'plain' });
-    CH.forEach(function (c, k) { over += P({ x: c.x + 64, y: c.y + 12, text: c.name, tone: k === NOMIC && o.out ? 'danger' : ((o.hi || []).indexOf(k) >= 0 ? 'mint' : 'plain') }); });
+    CH.forEach(function (c, k) { over += P({ x: c.x + 46 + ((D.measure ? D.measure(c.name) : c.name.length * 6.3) * 11.5 / 10.5 + 16) / 2, y: c.y + 12, text: c.name, tone: k === NOMIC && o.out ? 'danger' : ((o.hi || []).indexOf(k) >= 0 ? 'mint' : 'plain') }); });
     if (o.gate !== 'none') over += P({ x: GATE.x + 58, y: GATE.y - 26, text: 'hard limits', tone: o.gate === 'open' ? 'mint' : 'danger' });
     return { l1: l1, l2: l2, links: l1.svg + l2.svg, ents: ents, over: over };
   }
@@ -117,7 +117,7 @@
       over += pill(COL(0).x, COL(0).y, 'card data: approved setups only', 'sand', inA(lt, L[1]));
       over += pill(COL(1).x, COL(1).y, 'OpenAI: no training on API data', 'plain', inA(lt, L[2]));
       over += pill(COL(2).x, COL(2).y, 'abuse logs: up to 30 days', 'plain', inA(lt, L[2] + 2.4));
-      over += pill(COL(3).x, COL(3).y, 'zero retention: after approval', 'violet', inA(lt, L[3]));
+      over += pill(COL(3).x, COL(3).y, 'OpenAI zero retention: after approval', 'violet', inA(lt, L[3]));
       over += pill(COL(4).x, COL(4).y, 'free-tier Gemini data: used', 'danger', inA(lt, L[3] + 2.6));
       over += pill(COL(5).x, COL(5).y, 'no fit, no feature: out', 'danger', inA(lt, L[4]));
       if (out) over += pill(CH[NOMIC].x - 110, CH[NOMIC].y - 12, 'embedding only: out', 'danger', inA(lt, L[4] + 1.6));

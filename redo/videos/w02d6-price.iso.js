@@ -85,7 +85,7 @@
         ents += fade(D.Coins({ x: c.x, y: c.y, stacks: [c.k], highlight: i === 0 }), on);
         over += fade(P({ x: c.x, y: c.y + 56, text: c.t + ' a month', tone: i === 0 ? 'mint' : 'plain' }), on);
       });
-      over += rail('List prices per million tokens, as of October 2026', 'ink', inA(lt, L[0] + .3));
+      over += rail('List prices per million tokens, read in December 2026', 'ink', inA(lt, L[0] + .3));
       over += col(0, 'Haiku: $0.10 in, $0.50 out', 'plain', inA(lt, f(0, .4)));
       over += col(1, 'Sonnet: $2 in, $10 out', 'plain', inA(lt, f(0, .6)));
       over += col(2, 'Opus: $4 in, $20 out', 'plain', inA(lt, f(0, .8)));
@@ -131,10 +131,10 @@
       ents += fade(D.Gauge({ x: -28, y: -35, value: .96, highlight: lt >= L[2] && lt < L[3] }) + D.Stopwatch({ x: 42, y: 0, value: Math.min(.99, .2 + run / 6) }), xOn);
       var over = rail('Effort: the second dial', 'ink', inA(lt, L[0] + .3));
       over += rail('Claude Opus 5.5, measured by Artificial Analysis', 'violet', inA(lt, f(0, .5)), 1);
-      over += fade(P({ x: -217, y: 128, text: 'medium effort: score 48', tone: 'mint' }) + P({ x: -217, y: 160, text: 'first answer token: ~13 s', tone: 'plain' }), mOn);
-      over += fade(P({ x: 7, y: 58, text: 'max effort: score 59', tone: 'mint' }) + P({ x: 7, y: 90, text: '$10.04 per task, first token ~332 s', tone: 'danger' }), xOn);
+      over += fade(P({ x: -217, y: 128, text: 'medium effort: score 48', tone: 'mint' }) + P({ x: -217, y: 160, text: 'first answer token: ~19 s', tone: 'plain' }), mOn);
+      over += fade(P({ x: 7, y: 58, text: 'max effort: score 59', tone: 'mint' }) + P({ x: 7, y: 90, text: '$10 per task, first token ~277 s', tone: 'danger' }), xOn);
       over += col(5, 'max effort: 11 more points', 'mint', inA(lt, L[3] + .3));
-      over += col(6, 'first token: about 25 times later', 'danger', inA(lt, f(3, .3)));
+      over += col(6, 'the wait: about 14 times as long', 'danger', inA(lt, f(3, .3)));
       over += col(7, 'the times include thinking', 'plain', inA(lt, f(3, .7)));
       return { links: '', ents: ents, packets: '', over: over };
     },

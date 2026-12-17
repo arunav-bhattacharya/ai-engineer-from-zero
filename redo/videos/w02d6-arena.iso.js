@@ -58,7 +58,7 @@
       over += rail('Arena: called LMArena until January 2026', 'ink', inA(lt, L[0] + .3));
       over += cp(1, 'two anonymous answers', 'plain', inA(lt, f(0, .3)));
       over += cp(2, 'vote for the better one', 'mint', inA(lt, f(0, .75)));
-      over += cp(4, 'text board: over 5 million votes', 'violet', inA(lt, L[1] + .2));
+      over += cp(4, 'text board: 9.2 million votes', 'violet', inA(lt, L[1] + .2));
       var pk = ride(aA.pts, lt, .7, 1.2, 'req') + ride(aB.pts, lt, .7, 1.2, 'req') + loop(aA.pts, lt, f(0, .8), 99, 1.2, 'back', true);
       return { links: aA.svg + aB.svg, ents: ents, packets: pk, over: over };
     },
@@ -90,22 +90,22 @@
       over += cp(1, 'the strength of each model', 'plain', inA(lt, f(0, .8)));
       over += cp(3, 'bigger gap: wins more often', 'mint', inA(lt, L[1] + .2));
       over += cp(4, '100 points: about 64% of votes', 'mint', inA(lt, f(1, .6)));
-      over += fade(P({ x: 70, y: 126, text: '4 points: a coin flip', tone: 'sand' }), inA(lt, L[2] + .2));
+      over += fade(P({ x: 70, y: 126, text: '7 points: a coin flip', tone: 'sand' }), inA(lt, L[2] + .2));
       return { links: '', ents: ents, packets: '', over: over };
     },
 
     limits: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var bars = [{ label: '3rd', p: .93, t: '1500' }, { label: '2nd', p: .93, t: '1500' }, { label: '1st', p: .95, t: '1504' }];
+      var bars = [{ label: '3rd', p: .93, t: '1512' }, { label: '2nd', p: .94, t: '1520' }, { label: '1st', p: .95, t: '1527' }];
       var style = lt >= L[2], priv = lt >= L[3];
       var ents = D.Odds({ x: -210, y: 70, bars: bars, gap: 3, max: 130, pct: true, mat: 'blue', highlight: lt < L[2] });
       ents += fade(D.Form({ x: -14, y: 63, title: 'short', rows: [{}, { short: true }] }) + D.Form({ x: 42, y: 35, title: 'long', rows: [{}, {}, {}, {}], highlight: style }), inA(lt, L[2] + .2));
       ents += fade(D.Docs({ x: 154, y: 133, count: 27 }), inA(lt, L[3] + .2));
-      var over = pill(-210, 150, 'Arena, October 2026', 'plain', 1);
+      var over = pill(-210, 150, 'Arena, November 2026', 'plain', 1);
       over += rail('Know the limits', 'ink', inA(lt, L[0] + .2));
       over += cp(0, 'top scores sit close', 'plain', inA(lt, f(0, .3)));
-      over += cp(1, 'plus or minus 7 to 9 points', 'plain', inA(lt, L[1] + .2));
-      over += cp(2, 'the ranges overlap', 'sand', inA(lt, f(1, .6)));
+      over += cp(1, '1st and 2nd: 7 points apart', 'plain', inA(lt, L[1] + .2));
+      over += cp(2, 'close to a coin flip', 'sand', inA(lt, f(1, .6)));
       over += fade(P({ x: 14, y: 146, text: 'the long one tends to win', tone: 'sand' }), inA(lt, f(2, .4)));
       over += cp(3, 'votes reward style', 'sand', inA(lt, L[2] + .3));
       over += cp(4, 'a style-controlled view', 'mint', inA(lt, f(2, .8)), 'check');
