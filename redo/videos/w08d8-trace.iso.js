@@ -1,13 +1,13 @@
 /* House 3D frames for "The agent writes its own searches" (w08d8-trace).
    draw(t) renders the frame at time t from window.TL alone. Every object sits on a grid node (x = 14i, y = 7j, i + j even),
    links come from Connect along the U and V axes, packets ride the pts that Connect returns.
-   Same cast as the first video of Agentic RAG: the router as a signpost, Claude as a model, the policy docs as a vector database, the account as a ledger, the docs as a shelf. The reference librarian comes back: each trip to the shelf is a search, and the first book decides the next trip. */
+   Same cast as the first video of Agentic RAG: the router as a signpost, the model as a model, the policy docs as a vector database, the account as a ledger, the docs as a shelf. The reference librarian comes back: each trip to the shelf is a search, and the first book decides the next trip. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { pickup: 'The model writes the queries', tool: 'One to three queries', weak: 'A WEAK note, then one retry', shelf: 'Back to the shelf', route: 'A multi-hop question', status: 'Status first', cite: 'Two queries, two citations', gap: 'What the old bot misses', ircot: 'Search after each step', moral: 'The moral' };
+  var BEAT = { pickup: 'The model writes the queries', tool: 'One to three queries', weak: 'A WEAK note, then one retry', shelf: 'Back to the shelf', route: 'A multi-hop question', status: 'Status first', cite: 'The run on our test Mac', gap: 'What the old bot misses', ircot: 'Search after each step', moral: 'The moral' };
   var BLUE = '#a9c5e8', GREEN = '#b3d79f', ORANGE = '#f3b47f', VIOLET = '#cbbae6', RED = '#f2a7a0';
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -60,7 +60,7 @@
   var S = {
     pickup: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'person', n: 'The conversation' }, { k: 'model', n: 'Claude', hi: true }, { k: 'form', n: 'Queries as arguments', o: { lines: 2 } });
+      var r = trio(lt, { k: 'person', n: 'The conversation' }, { k: 'model', n: 'The model', hi: true }, { k: 'form', n: 'Queries as arguments', o: { lines: 2 } });
       r.over += col(0, 'before: a fixed rewrite', 'plain', inA(lt, f(0, .35)));
       r.over += col(1, 'now: the model writes them', 'violet', inA(lt, f(0, .85)));
       r.over += col(3, '"and on weekends?"', 'plain', inA(lt, f(1, .4)));
@@ -70,7 +70,7 @@
 
     tool: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'Claude' }, { k: 'tool', n: 'docs_search_policies', hi: true }, { k: 'vdb', n: 'Policy chunks' });
+      var r = trio(lt, { k: 'model', n: 'The model' }, { k: 'tool', n: 'docs_search_policies', hi: true }, { k: 'vdb', n: 'Policy chunks' });
       r.over += col(0, '1 to 3 queries', 'violet', inA(lt, f(0, .35)));
       r.over += col(1, 'one per part, help-doc words', 'plain', inA(lt, f(0, .85)));
       r.over += col(3, 'hybrid search per query', 'plain', inA(lt, f(1, .3)));
@@ -81,7 +81,7 @@
 
     weak: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'vdb', n: 'Weak matches' }, { k: 'receipt', n: 'WEAK: no chunks', tone: 'sand', hi: true }, { k: 'model', n: 'Claude' });
+      var r = trio(lt, { k: 'vdb', n: 'Weak matches' }, { k: 'receipt', n: 'WEAK: no chunks', tone: 'sand', hi: true }, { k: 'model', n: 'The model' });
       r.over += col(0, 'before: refuse under a score', 'plain', inA(lt, f(0, .3)));
       r.over += col(1, 'weak chunks invite guesses', 'danger', inA(lt, f(0, .85)));
       r.over += col(3, 'one retry, other words', 'mint', inA(lt, f(1, .35)));
@@ -101,7 +101,7 @@
 
     route: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'person', n: 'Customer' }, { k: 'signpost', n: 'Router', hi: true }, { k: 'model', n: 'Claude: 5 tools' });
+      var r = trio(lt, { k: 'person', n: 'Customer' }, { k: 'signpost', n: 'Router', hi: true }, { k: 'model', n: 'The model: 5 tools', dx: 30 });
       r.over += col(0, 'one result, then the next', 'plain', inA(lt, f(0, .3)));
       r.over += col(1, '"PAY-0043 failed. Retry?"', 'plain', inA(lt, f(0, .75)));
       r.over += col(3, 'own payment: account', 'violet', inA(lt, f(1, .45)));
@@ -111,7 +111,7 @@
 
     status: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, got = lt >= L[1];
-      var r = trio(lt, { k: 'model', n: 'Claude' }, { k: 'tool', n: 'Payment status', hi: true }, { k: 'ledger', n: got ? 'PAY-0043: FAILED' : 'This user only', tone: got ? 'danger' : null });
+      var r = trio(lt, { k: 'model', n: 'The model' }, { k: 'tool', n: 'Payment status', hi: true }, { k: 'ledger', n: got ? 'PAY-0043: FAILED' : 'This user only', tone: got ? 'danger' : null, dx: 30 });
       r.over += col(0, 'first call: the status tool', 'violet', inA(lt, f(0, .3)));
       r.over += col(1, 'user ID from login', 'mint', inA(lt, f(0, .75)), 'check');
       r.over += col(3, 'FAILED', 'danger', inA(lt, f(1, .25)));
@@ -121,12 +121,11 @@
 
     cite: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'Claude' }, { k: 'form', n: 'Draft: 2 chunk IDs', o: { lines: 3 }, hi: true }, { k: 'gate', n: 'finish(), checker', o: { state: lt >= f(1, .4) ? 'open' : 'closed' } });
-      r.over += col(0, 'two queries, one call', 'plain', inA(lt, f(0, .3)));
-      r.over += col(1, 'cites two chunk IDs', 'violet', inA(lt, f(0, .85)));
-      r.over += col(3, 'IDs seen; checker: YES', 'mint', inA(lt, f(1, .3)), 'check');
-      r.over += col(4, 'no retry for a return', 'plain', inA(lt, f(1, .7)));
-      r.over += col(5, 'fee: $25', 'plain', inA(lt, f(1, .92)));
+      var r = trio(lt, { k: 'model', n: 'qwen3.5:9b' }, { k: 'form', n: 'Draft: no doc citation', o: { lines: 3 }, hi: true }, { k: 'gate', n: 'finish(): gate 2', o: { state: lt >= f(1, .4) ? 'open' : 'closed' } });
+      r.over += col(0, 'no doc search', 'danger', inA(lt, f(0, .3)));
+      r.over += col(1, '"the docs say nothing"', 'plain', inA(lt, f(0, .85)));
+      r.over += col(3, 'the rule: failed-payments.md#3', 'plain', inA(lt, f(1, .25)));
+      r.over += col(4, 'an account lookup: let out', 'sand', inA(lt, f(1, .7)));
       return r;
     },
 
@@ -137,22 +136,23 @@
       r.over += col(1, 'no payment lookup', 'danger', inA(lt, f(0, .8)));
       r.over += col(3, 'quotes the retry rule', 'plain', inA(lt, f(1, .25)));
       r.over += col(4, 'cannot say: it failed', 'danger', inA(lt, f(1, .55)));
-      r.over += col(5, 'the gap the agent pays for', 'violet', inA(lt, f(1, .9)));
+      r.over += col(5, 'each bot: half the answer', 'violet', inA(lt, f(1, .9)));
       return r;
     },
 
     ircot: function (lt, L, E) {
-      var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(1, .3) ? 0 : (lt < f(1, .7) ? 1 : 2);
-      var B = [{ label: 'retrieval', p: .84, t: 'up to +21' }, { label: 'answers', p: .6, t: 'up to +15' }];
-      var r = bars(lt, { n: 'IRCoT: 4 multi-hop sets', rows: 4 }, B.slice(0, n), n ? 'points gained' : '', lt < L[1], 'U');
+      var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
+      var r = trio(lt, { k: 'model', n: 'The model' }, { k: 'shelf', n: 'Search 1' }, { k: 'shelf', n: 'Search 2', hi: lt >= L[1] });
       r.over += col(0, 'one search: one half found', 'sand', inA(lt, f(0, .3)));
       r.over += col(1, 'search after each step', 'violet', inA(lt, f(0, .85)));
+      r.over += col(3, 'a loop: a second search', 'mint', inA(lt, f(1, .3)), 'check');
+      r.over += col(4, 'one fixed search: no', 'danger', inA(lt, f(1, .75)));
       return r;
     },
 
     moral: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'Claude' }, { k: 'tool', n: 'Its own queries', hi: true }, { k: 'vdb', n: 'Policy chunks' });
+      var r = trio(lt, { k: 'model', n: 'The model' }, { k: 'tool', n: 'Its own queries', hi: true }, { k: 'vdb', n: 'Policy chunks' });
       r.over += col(0, 'the model writes the queries', 'mint', inA(lt, f(0, .25)), 'check');
       r.over += col(1, 'weak: one retry', 'mint', inA(lt, f(0, .55)), 'check');
       r.over += col(2, 'hop 2 depends on hop 1', 'violet', inA(lt, f(0, .9)));

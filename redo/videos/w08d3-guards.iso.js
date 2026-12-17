@@ -102,11 +102,12 @@
 
     defaults: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var n = lt < f(1, .2) ? 0 : (lt < f(1, .4) ? 1 : (lt < f(1, .65) ? 2 : (lt < f(1, .9) ? 3 : 4)));
-      var B = [{ label: 'OpenAI SDK', p: .07, t: '10 turns' }, { label: 'Quarkus', p: .07, t: '10' }, { label: 'LangChain4j', p: .67, t: '100' }, { label: 'Spring AI', p: 1, t: '150 total' }];
+      var n = lt < f(1, .2) ? 0 : (lt < f(1, .6) ? 1 : 2);
+      var B = [{ label: 'OpenAI SDK', p: .1, t: '10 turns' }, { label: 'LangChain4j', p: 1, t: '100' }];
       var r = bars(lt, { n: 'Default step caps', rows: 4 }, B.slice(0, n), n ? 'very different defaults' : '', false);
-      r.over += col(0, 'every framework has one', 'plain', inA(lt, f(0, .5)));
-      r.over += col(2, 'Claude tool runner: none', 'sand', inA(lt, f(2, .6)));
+      r.over += col(0, 'each framework: its own limit', 'plain', inA(lt, f(0, .5)));
+      r.over += col(2, 'Claude tool runner: none', 'sand', inA(lt, f(2, .3)));
+      r.over += col(3, 'Ollama loop example: none', 'sand', inA(lt, f(2, .75)));
       return r;
     },
 
@@ -114,8 +115,8 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var r = trio(lt, { k: 'app', n: 'Your service' }, { k: 'gate', n: 'Your own cap', o: { state: 'closed' }, tone: 'mint', hi: true }, { k: 'model', n: 'Any framework' });
       r.over += col(0, 'set the cap yourself', 'mint', inA(lt, f(0, .2)), 'check');
-      r.over += col(1, 'Quarkus: 10', 'plain', inA(lt, f(0, .55)));
-      r.over += col(2, 'plain LangChain4j: 100', 'plain', inA(lt, f(0, .75)));
+      r.over += col(1, 'OpenAI SDK: 10', 'plain', inA(lt, f(0, .55)));
+      r.over += col(2, 'LangChain4j: 100', 'plain', inA(lt, f(0, .75)));
       return r;
     },
 
@@ -155,8 +156,8 @@
       var r = trio(lt, { k: 'model', n: 'The model' }, { k: 'form', n: 'Three reads, one reply', o: { lines: 3 }, hi: true }, { k: 'app', n: 'Your code' });
       r.over += col(0, 'parallel calls save time', 'mint', inA(lt, f(0, .2)), 'check');
       r.over += col(1, '3 reads: 1 round trip', 'plain', inA(lt, f(0, .35)));
-      r.over += col(3, 'small models: about 5 steps', 'sand', inA(lt, f(1, .3)));
-      r.over += col(4, 'the same tool, again', 'danger', inA(lt, f(1, .8)));
+      r.over += col(3, 'local models: stopped too early', 'sand', inA(lt, f(1, .3)));
+      r.over += col(4, 'test: a model that never stops', 'mint', inA(lt, f(1, .8)));
       return r;
     },
 

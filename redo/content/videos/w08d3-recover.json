@@ -1,6 +1,6 @@
 {
  "slug": "w08d3-recover",
- "title": "Inside the loop: a run that recovers from a bad ID",
+ "title": "Inside the loop: the step that no code planned",
  "after": 1,
  "scenes": [
   {
@@ -8,7 +8,7 @@
    "beat": "QUESTION",
    "lines": [
     "One round trip answers: how much is bill one zero zero one?",
-    "Now a user asks: what happened to my payment forty-three?",
+    "Now a user asks: did payments forty-two and forty-three go through, and how much is still due?",
     "How many tool calls does that need? One? Two? ...",
     "Nobody knows in advance. It depends on what each call returns."
    ]
@@ -27,7 +27,7 @@
    "id": "loop",
    "beat": "NAME + SHOW",
    "lines": [
-    "Here is the loop, in about sixty lines of code.",
+    "Read the loop. It has about thirty lines of code.",
     "Before every model call, it checks the guards. Then it calls the model, with the tools.",
     "If the stop reason is tool use, it runs every tool, and it appends all the results in one user message.",
     "Then it goes round again. Any other stop reason ends the run."
@@ -37,19 +37,19 @@
    "id": "guess",
    "beat": "PREDICT + SHOW",
    "lines": [
-    "The question has no ID in the right format.",
-    "Pause, and make a guess. What does the model do with a bad ID? ...",
-    "It guesses. Step one asks for payment forty-three. The tool replies: no record forty-three. IDs look like pay zero zero four two.",
-    "The error is instructive, so the model fixes its own call. Step two asks for pay zero zero four three. The payment failed."
+    "The question names both IDs.",
+    "Pause, and make a guess. What does the model ask for first? ...",
+    "It asks for both payments in one step. Your code runs the two calls, and it sends both results back in one message.",
+    "Payment forty-two went through. Payment forty-three failed: the bank account closed. The result names the bill, with no amount."
    ]
   },
   {
    "id": "choose",
    "beat": "BREAK",
    "lines": [
-    "Now notice step three. No code planned it.",
+    "Now notice step two. No code planned it.",
     "The model sees the failed payment, and it asks for the bill behind it.",
-    "Step four ends with end turn. The bank account closed, and forty-one dollars and seventy-five cents is still due.",
+    "The third call ends with end turn. The bank account closed, and forty-one dollars and seventy-five cents is still due.",
     "Nothing in the code chose that path. The model chose it from the results, and that is what makes this an agent."
    ]
   },
@@ -59,8 +59,8 @@
    "lines": [
     "So what holds the memory? The message list.",
     "Every result stays in it, so the model still knows why the payment failed. But it also grows on every step, so each call costs more.",
-    "This run used four model calls. With a cap of three, it stops before its answer.",
-    "With no cap, a model that keeps sending forty-three never stops. So pick a cap above your normal runs, and log every time a run hits it."
+    "This run used three model calls. With a cap of two, it stops before its answer.",
+    "In our tests, the local models stopped too early, and never too late. So test the cap with a false model that never stops."
    ]
   },
   {

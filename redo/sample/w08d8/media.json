@@ -7,25 +7,25 @@
    "slug": "w08d8-gates",
    "title": "Evidence, limits and citations",
    "after": 3,
-   "duration": 144.799
+   "duration": 139.965
   },
   {
    "slug": "w08d8-measure",
    "title": "Does the agent beat the pipeline?",
    "after": 4,
-   "duration": 125.679
+   "duration": 122.174
   },
   {
    "slug": "w08d8-route",
    "title": "One fixed pass, or a loop that decides",
    "after": 1,
-   "duration": 144.523
+   "duration": 144.419
   },
   {
    "slug": "w08d8-trace",
    "title": "The agent writes its own searches",
    "after": 2,
-   "duration": 171.76
+   "duration": 169.347
   }
  ],
  "cues": {
@@ -42,82 +42,82 @@
    ],
    [
     17.669,
-    24.472,
+    24.404,
     "Google Research found that models rarely admit that they do not know when the context falls short. They guess instead."
    ],
    [
-    24.872,
-    33.023,
-    "For one model, wrong answers rose from ten point two percent with no context, to sixty-six point one percent with insufficient context."
+    24.904,
+    26.813,
+    "So the checker looks for that gap."
    ],
    [
-    34.023,
-    43.538,
+    27.813,
+    37.328,
     "Back to the library. Before the librarian hands over an answer, a colleague reads the question and the open books, and asks: do these books answer all of it?"
    ],
    [
-    44.238,
-    48.742,
+    38.028,
+    42.533,
     "Map it. The colleague is the checker, and the open books are the evidence."
    ],
    [
-    49.742,
-    56.222,
+    43.533,
+    50.013,
     "Your checker replies YES, or NO plus what the evidence lacks. On YES, the reply leaves."
    ],
    [
-    56.622,
-    62.172,
+    50.413,
+    55.963,
     "On the first NO, the agent gets one more round. On a second NO, it refuses."
    ],
    [
-    63.172,
-    69.446,
-    "The checker is a model too, so it can be wrong. Keep it to one retry, and count its calls in your cost."
+    56.963,
+    65.224,
+    "The checker is a model too, so it can be wrong. In our run, it said no to good evidence five times. And count its calls in your cost."
    ],
    [
-    70.446,
-    79.539,
-    "Three limits keep each run bounded. Max steps: six Claude calls per question. Max searches: four doc searches, the search budget."
+    66.224,
+    75.242,
+    "Three limits keep each run bounded. Max steps: six model calls per question. Max searches: four doc searches, the search budget."
    ],
    [
-    79.939,
-    87.872,
+    75.642,
+    83.038,
     "And max run tokens: thirty thousand tokens per question. When a limit is hit, the agent says sorry, and points to a person."
    ],
    [
-    88.872,
-    100.174,
+    84.038,
+    95.34,
     "Citations keep working, because every search result carries its chunk I D, such as failed payments dot m d, number one. The agent keeps every chunk that it saw."
    ],
    [
-    100.674,
-    107.132,
+    95.84,
+    102.298,
     "Then the finish step runs the citation gate: each cited I D must be one that the agent saw."
    ],
    [
-    108.132,
-    119.041,
+    103.298,
+    114.207,
     "Suppose that a draft cites late fees dot m d, number nine, a chunk that the agent never saw. The gate turns it into the refusal sentence, with no checker call."
    ],
    [
-    119.441,
-    123.589,
+    114.607,
+    118.755,
     "A reply with no citation and no account lookup gets the same refusal."
    ],
    [
-    124.589,
-    132.348,
+    119.755,
+    127.514,
     "Ask agent returns the text, the hits and the steps. The hits keep the same shape as before, so your existing evals still work."
    ],
    [
-    133.348,
-    141.426,
+    128.514,
+    136.592,
     "So check for enough evidence before a reply leaves, bound every run with three limits, and accept only citations that the agent saw."
    ],
    [
-    141.826,
-    144.199,
+    136.992,
+    139.365,
     "Next: does the agent beat the pipeline?"
    ]
   ],
@@ -129,77 +129,77 @@
    ],
    [
     7.304,
-    14.382,
-    "In a preprint, Ferrazzi and others compared a G P T four oh agent with a tuned fixed pipeline, on four public datasets."
+    15.104,
+    "In a preprint, Ferrazzi and others compared a fixed pipeline with an agent, with G P T four o and Qwen three models."
    ],
    [
-    14.782,
-    22.184,
-    "The agent wrote better queries. N D C G at ten, a ranking score, was fifty-five point six against fifty-two point eight."
+    15.504,
+    21.244,
+    "Neither design won everywhere. And the agent used about two to four times the input tokens."
    ],
    [
-    23.184,
-    31.107,
-    "But the fixed pipeline picked better final documents, thanks to its reranker, a slower second model that scores the top results again."
+    22.244,
+    32.153,
+    "Our own run gave a clearer result. With Qwen three point five, nine B, the pipeline passed eighteen of twenty-one evals, in three runs on two Macs."
    ],
    [
-    31.507,
-    37.185,
-    "And the agent cost up to three point six times more, and took about one and a half times as long."
+    32.553,
+    38.934,
+    "The agent passed thirteen to sixteen, with about four model calls a question. The pipeline used one."
    ],
    [
-    38.185,
-    46.582,
-    "Their summary: neither Enhanced nor Agentic RAG is universally superior. Enhanced RAG is their name for the tuned fixed pipeline."
+    39.934,
+    44.234,
+    "So one design does not win everywhere, and our questions favored the pipeline."
    ],
    [
-    46.982,
-    52.48,
-    "One study is not a rule, and its agent had only one tool. So read it as a reason to measure."
+    44.634,
+    47.875,
+    "Read both results as a reason to measure on your own questions."
    ],
    [
-    53.48,
-    59.748,
+    48.875,
+    55.143,
     "Microsoft's Azure docs also warn that agentic retrieval adds latency, compared with a single-query pipeline."
    ],
    [
-    60.748,
-    71.896,
+    56.143,
+    67.292,
     "Back to the library. The request slip is fast and cheap. The reference librarian is slow and thorough. A good library sends each kind of question to the desk that answers it best."
    ],
    [
-    72.296,
-    79.488,
+    67.692,
+    74.884,
     "Map it. The slip is the pipeline, the librarian is the agent, and the person who sends each question is your router."
    ],
    [
-    80.488,
-    87.695,
+    75.884,
+    83.294,
     "Compare dot p y runs both bots on the same cases. One: your existing test set, through the same code checks."
    ],
    [
-    88.095,
-    98.667,
-    "Two: the compare cases, plus three multi-hop ones, scored on which docs each bot saw and cited. Three: model calls and seconds per question, for both bots."
+    83.694,
+    93.467,
+    "Two: nine doc questions, three of them in two parts, scored on which docs each bot found and cited. Three: the model calls per question, for both bots."
    ],
    [
-    99.667,
-    107.975,
-    "Expect a split like the study's. If the pipeline matches the agent on single-doc questions, at one call each, keep the pipeline for those."
+    94.467,
+    102.857,
+    "The pipeline cited the right docs for nine of nine questions, and the agent for three or four. So send doc questions to the pipeline."
    ],
    [
-    108.375,
-    113.427,
-    "Send multi-hop and account questions to the agent. The router is where that choice lives."
+    103.257,
+    109.922,
+    "Keep the loop for account questions, where the next step depends on a result. The router is where that choice lives."
    ],
    [
-    114.427,
-    120.387,
+    110.922,
+    116.881,
     "So measure both bots on the same evals, and route each kind of question to the one that wins."
    ],
    [
-    120.787,
-    125.079,
+    117.281,
+    121.574,
     "Next, in the lesson LangGraph hands-on, the agent becomes a graph."
    ]
   ],
@@ -271,52 +271,52 @@
    ],
    [
     80.914,
-    85.824,
-    "Next: can I pay with a crypto wallet? The best chunk scores under the limit."
+    87.527,
+    "Next: a search far from the docs, such as who won the world cup. The best chunk scores under the limit."
    ],
    [
-    86.324,
-    91.88,
+    88.027,
+    92.989,
     "So what does the tool hand back? The three closest chunks? Make a guess."
    ],
    [
-    94.18,
-    99.36,
+    95.289,
+    100.228,
     "Nothing. Just a note that says weak. Weak chunks only invite a guess."
    ],
    [
-    99.76,
-    105.048,
+    100.628,
+    105.547,
     "The model tries other words once. If that search is weak too, the agent refuses."
    ],
    [
-    106.048,
-    111.883,
+    106.547,
+    111.841,
     "Before a reply leaves, a checker asks one question: is the evidence enough?"
    ],
    [
-    112.583,
-    119.552,
+    112.541,
+    118.759,
     "Gate two checks every cited id. And caps hold each run to six calls and four searches."
    ],
    [
-    119.952,
-    126.591,
-    "The agent also costs more. One study found up to three point six times the cost of a tuned pipeline."
+    119.159,
+    125.581,
+    "The agent also costs more. One study found about two to four times the input tokens of a fixed pipeline."
    ],
    [
-    127.591,
-    133.815,
-    "So when is one search not enough? For questions in many parts, and for questions about the account."
+    126.581,
+    133.712,
+    "So when is one search not enough? When the next step depends on a result, as with questions about the account."
    ],
    [
-    134.215,
-    138.408,
-    "Send those to the agent. Send the simple ones down the fixed path."
+    134.112,
+    138.805,
+    "Send those to the agent. Send doc questions down the fixed path."
    ],
    [
-    138.808,
-    143.923,
+    139.205,
+    143.819,
     "And let your own numbers decide. Next: the queries that the model writes."
    ]
   ],
@@ -373,52 +373,52 @@
    ],
    [
     90.283,
-    100.127,
-    "Claude cannot know the state of this payment, so its first call is the status tool. The user I D comes from login, so the tool sees only the payments of this user."
+    100.396,
+    "The model cannot know the state of this payment, so its first call is the status tool. The user I D comes from login, so the tool sees only the payments of this user."
    ],
    [
-    100.527,
-    106.52,
+    100.796,
+    105.728,
     "The status says failed. Only then does the agent know to search for returned payments."
    ],
    [
-    107.52,
-    116.087,
-    "Next, the agent sends two queries in one call, one per part of the problem. Claude drafts a reply that cites two chunk I Ds."
+    106.728,
+    116.679,
+    "But on our test Mac, Qwen three point five, nine B, stopped here, with no doc search. Its reply said that the docs say nothing about a retry."
    ],
    [
-    116.487,
-    126.872,
-    "The finish step confirms both I Ds, and the checker says yes. The reply says that returned payments get no retry, and that each one costs twenty-five dollars."
+    117.079,
+    124.677,
+    "The retry rule is in the docs. But the reply had an account lookup, so gate two let it out with no doc citation."
    ],
    [
-    127.872,
-    134.558,
+    125.677,
+    132.246,
     "Now compare the old bot. It runs one search with the raw question, and it never looks up the payment."
    ],
    [
-    134.958,
-    141.703,
-    "It can quote the retry rule, but it cannot tell this user that this payment failed. The agent pays its extra calls for that gap."
+    132.646,
+    140.301,
+    "It quotes the retry rule, but it cannot tell this user that this payment failed. In this run, each bot had half of the answer."
    ],
    [
-    142.703,
-    152.001,
+    141.301,
+    151.895,
     "One search with the whole question often finds only one half. The I R C o T paper showed that such questions gain from a new search after each reasoning step."
    ],
    [
-    152.401,
-    158.699,
-    "On four multi-hop datasets, it improved retrieval by up to twenty-one points, and answers by up to fifteen."
+    152.295,
+    156.285,
+    "A loop can make that second search. One fixed search cannot."
    ],
    [
-    159.699,
-    167.263,
+    157.285,
+    164.849,
     "So the model writes the queries, one per part. A weak result gets one retry, and a second hop can depend on the first."
    ],
    [
-    167.663,
-    171.16,
+    165.249,
+    168.747,
     "Next: enough evidence, hard limits, and citations that work."
    ]
   ]
@@ -444,114 +444,118 @@
     ],
     [
      17.669,
-     5.384
+     5.004
     ],
     [
-     23.402,
-     0.92
+     23.022,
+     1.231
     ],
     [
-     24.872,
-     8.0
+     24.904,
+     1.76
     ],
     [
-     34.023,
+     27.813,
      1.146
     ],
     [
-     35.618,
+     29.409,
      7.769
     ],
     [
-     44.238,
+     38.028,
      0.685
     ],
     [
-     45.372,
+     39.163,
      3.22
     ],
     [
-     49.742,
+     43.533,
      4.176
     ],
     [
-     54.268,
+     48.059,
      1.804
     ],
     [
-     56.622,
+     50.413,
      2.933
     ],
     [
-     59.906,
+     53.696,
      2.117
     ],
     [
-     63.172,
-     2.61
+     56.963,
+     2.704
     ],
     [
-     66.132,
-     3.164
+     60.017,
+     2.875
     ],
     [
-     70.446,
-     2.046
+     63.242,
+     1.832
     ],
     [
-     72.842,
+     66.224,
+     1.994
+    ],
+    [
+     68.568,
      2.977
     ],
     [
-     76.169,
-     3.22
+     71.895,
+     3.197
     ],
     [
-     79.939,
-     3.429
+     75.642,
+     3.198
     ],
     [
-     83.718,
-     4.005
+     79.19,
+     3.698
     ],
     [
-     88.872,
+     84.038,
      8.291
     ],
     [
-     97.513,
+     92.679,
      2.511
     ],
     [
-     100.674,
+     95.84,
      6.308
     ],
     [
-     108.132,
+     103.298,
      6.452
     ],
     [
-     114.934,
+     110.1,
      3.956
     ],
     [
-     119.441,
+     114.607,
      3.998
     ],
     [
-     124.589,
+     119.755,
      3.404
     ],
     [
-     128.343,
+     123.509,
      3.855
     ],
     [
-     133.348,
+     128.514,
      7.928
     ],
     [
-     141.826,
+     136.992,
      2.223
     ]
    ]
@@ -568,106 +572,106 @@
     ],
     [
      7.304,
-     6.928
+     7.651
     ],
     [
-     14.782,
-     1.476
+     15.504,
+     1.87
     ],
     [
-     16.608,
-     5.426
+     17.824,
+     3.27
     ],
     [
-     23.184,
-     7.773
+     22.244,
+     1.949
     ],
     [
-     31.507,
-     5.527
+     24.543,
+     7.46
     ],
     [
-     38.185,
-     4.67
+     32.553,
+     4.429
     ],
     [
-     43.205,
-     3.227
+     37.331,
+     1.453
     ],
     [
-     46.982,
-     3.332
+     39.934,
+     4.149
     ],
     [
-     50.764,
-     1.565
+     44.634,
+     3.091
     ],
     [
-     53.48,
+     48.875,
      6.118
     ],
     [
-     60.748,
+     56.143,
      1.147
     ],
     [
-     62.345,
+     57.741,
      2.057
     ],
     [
-     64.753,
+     60.148,
      2.616
     ],
     [
-     67.719,
+     63.114,
      4.028
     ],
     [
-     72.296,
+     67.692,
      0.609
     ],
     [
-     73.356,
+     68.751,
      5.983
     ],
     [
-     80.488,
-     3.417
+     75.884,
+     3.521
     ],
     [
-     84.256,
-     3.289
+     79.755,
+     3.389
     ],
     [
-     88.095,
-     6.22
+     83.694,
+     6.228
     ],
     [
-     94.665,
-     3.852
+     90.272,
+     3.045
     ],
     [
-     99.667,
-     2.136
+     94.467,
+     5.38
     ],
     [
-     102.152,
-     5.673
+     100.297,
+     2.41
     ],
     [
-     108.375,
-     2.514
+     103.257,
+     3.888
     ],
     [
-     111.239,
-     2.038
+     107.495,
+     2.276
     ],
     [
-     114.427,
+     110.922,
      5.81
     ],
     [
-     120.787,
+     117.281,
      4.143
     ]
    ]
@@ -780,87 +784,87 @@
     ],
     [
      80.914,
-     2.281
+     4.04
     ],
     [
-     83.795,
-     1.879
+     85.305,
+     2.072
     ],
     [
-     86.324,
-     2.019
+     88.027,
+     1.669
     ],
     [
-     88.943,
-     1.285
+     90.296,
+     1.198
     ],
     [
-     90.828,
-     0.902
+     92.094,
+     0.746
     ],
     [
-     94.18,
-     0.58
+     95.289,
+     0.485
     ],
     [
-     95.21,
-     1.579
+     96.225,
+     1.366
     ],
     [
-     97.139,
-     2.071
+     97.941,
+     2.137
     ],
     [
-     99.76,
-     1.865
+     100.628,
+     1.891
     ],
     [
-     101.976,
-     2.922
+     102.869,
+     2.528
     ],
     [
-     106.048,
-     5.685
+     106.547,
+     5.144
     ],
     [
-     112.583,
-     3.048
+     112.541,
+     2.298
     ],
     [
-     115.981,
-     3.421
+     115.189,
+     3.42
     ],
     [
-     119.952,
-     1.852
+     119.159,
+     1.547
     ],
     [
-     122.154,
-     4.287
+     121.056,
+     4.376
     ],
     [
-     127.591,
-     1.77
+     126.581,
+     2.299
     ],
     [
-     129.961,
-     3.704
+     129.481,
+     4.082
     ],
     [
-     134.215,
-     1.611
+     134.112,
+     1.512
     ],
     [
-     136.176,
-     2.082
+     135.975,
+     2.68
     ],
     [
-     138.808,
-     2.052
+     139.205,
+     1.858
     ],
     [
-     141.21,
-     2.563
+     141.413,
+     2.256
     ]
    ]
   },
@@ -956,90 +960,94 @@
     ],
     [
      90.283,
-     4.615
+     4.826
     ],
     [
-     95.249,
-     4.728
+     95.459,
+     4.787
     ],
     [
-     100.527,
-     1.906
+     100.796,
+     1.46
     ],
     [
-     102.884,
-     3.486
+     102.706,
+     2.871
     ],
     [
-     107.52,
-     4.588
+     106.728,
+     6.063
     ],
     [
-     112.457,
-     3.48
+     113.141,
+     3.388
     ],
     [
-     116.487,
-     4.422
+     117.079,
+     2.141
     ],
     [
-     121.259,
-     5.463
+     119.67,
+     4.857
     ],
     [
-     127.872,
-     1.991
+     125.677,
+     1.509
     ],
     [
-     130.213,
-     4.195
+     127.536,
+     4.56
     ],
     [
-     134.958,
-     3.956
+     132.646,
+     4.434
     ],
     [
-     139.264,
-     2.289
+     137.431,
+     2.72
     ],
     [
-     142.703,
-     3.46
+     141.301,
+     3.838
     ],
     [
-     146.513,
-     5.337
+     145.488,
+     6.256
     ],
     [
-     152.401,
-     6.148
+     152.295,
+     2.042
     ],
     [
-     159.699,
+     154.687,
+     1.448
+    ],
+    [
+     157.285,
      2.97
     ],
     [
-     163.019,
+     160.605,
      4.093
     ],
     [
-     167.663,
+     165.249,
      3.348
     ]
    ]
   }
  },
  "vlen": {
-  "w08d8-gates": "2:24",
-  "w08d8-measure": "2:05",
+  "w08d8-gates": "2:19",
+  "w08d8-measure": "2:02",
   "w08d8-route": "2:24",
-  "w08d8-trace": "2:51"
+  "w08d8-trace": "2:49"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w08d8.mp3",
-    "duration": 463.25,
+    "duration": 522.12,
     "chapters": [
      {
       "title": "One question, one search",
@@ -1047,31 +1055,31 @@
      },
      {
       "title": "The reference librarian",
-      "t": 64.05
+      "t": 64.22
      },
      {
       "title": "A router first",
-      "t": 124.07
+      "t": 130.77
      },
      {
       "title": "The model writes the queries",
-      "t": 179.51
+      "t": 186.2
      },
      {
       "title": "When a search comes back weak",
-      "t": 239.06
+      "t": 245.75
      },
      {
       "title": "Enough evidence",
-      "t": 286.49
+      "t": 311.8
      },
      {
       "title": "Does it win? Measure it",
-      "t": 349.46
+      "t": 398.67
      },
      {
       "title": "Your turn",
-      "t": 405.67
+      "t": 461.41
      }
     ]
    }

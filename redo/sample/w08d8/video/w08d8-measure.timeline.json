@@ -1,7 +1,7 @@
 {
  "slug": "w08d8-measure",
  "title": "Does the agent beat the pipeline?",
- "duration": 125.679,
+ "duration": 122.174,
  "scenes": [
   {
    "id": "pickup",
@@ -20,65 +20,65 @@
    "id": "study",
    "beat": "SHOW",
    "start": 6.904,
-   "end": 22.784,
+   "end": 21.844,
    "lines": [
     {
      "start": 7.304,
-     "end": 14.382,
-     "text": "In a preprint, Ferrazzi and others compared a G P T four oh agent with a tuned fixed pipeline, on four public datasets."
+     "end": 15.104,
+     "text": "In a preprint, Ferrazzi and others compared a fixed pipeline with an agent, with G P T four o and Qwen three models."
     },
     {
-     "start": 14.782,
-     "end": 22.184,
-     "text": "The agent wrote better queries. N D C G at ten, a ranking score, was fifty-five point six against fifty-two point eight."
+     "start": 15.504,
+     "end": 21.244,
+     "text": "Neither design won everywhere. And the agent used about two to four times the input tokens."
     }
    ]
   },
   {
    "id": "rerank",
    "beat": "BREAK",
-   "start": 22.784,
-   "end": 37.785,
+   "start": 21.844,
+   "end": 39.534,
    "lines": [
     {
-     "start": 23.184,
-     "end": 31.107,
-     "text": "But the fixed pipeline picked better final documents, thanks to its reranker, a slower second model that scores the top results again."
+     "start": 22.244,
+     "end": 32.153,
+     "text": "Our own run gave a clearer result. With Qwen three point five, nine B, the pipeline passed eighteen of twenty-one evals, in three runs on two Macs."
     },
     {
-     "start": 31.507,
-     "end": 37.185,
-     "text": "And the agent cost up to three point six times more, and took about one and a half times as long."
+     "start": 32.553,
+     "end": 38.934,
+     "text": "The agent passed thirteen to sixteen, with about four model calls a question. The pipeline used one."
     }
    ]
   },
   {
    "id": "verdict",
    "beat": "NAME",
-   "start": 37.785,
-   "end": 53.08,
+   "start": 39.534,
+   "end": 48.475,
    "lines": [
     {
-     "start": 38.185,
-     "end": 46.582,
-     "text": "Their summary: neither Enhanced nor Agentic RAG is universally superior. Enhanced RAG is their name for the tuned fixed pipeline."
+     "start": 39.934,
+     "end": 44.234,
+     "text": "So one design does not win everywhere, and our questions favored the pipeline."
     },
     {
-     "start": 46.982,
-     "end": 52.48,
-     "text": "One study is not a rule, and its agent had only one tool. So read it as a reason to measure."
+     "start": 44.634,
+     "end": 47.875,
+     "text": "Read both results as a reason to measure on your own questions."
     }
    ]
   },
   {
    "id": "azure",
    "beat": "SHOW",
-   "start": 53.08,
-   "end": 60.348,
+   "start": 48.475,
+   "end": 55.743,
    "lines": [
     {
-     "start": 53.48,
-     "end": 59.748,
+     "start": 48.875,
+     "end": 55.143,
      "text": "Microsoft's Azure docs also warn that agentic retrieval adds latency, compared with a single-query pipeline."
     }
    ]
@@ -86,17 +86,17 @@
   {
    "id": "desks",
    "beat": "ANALOGY + MAP",
-   "start": 60.348,
-   "end": 80.088,
+   "start": 55.743,
+   "end": 75.484,
    "lines": [
     {
-     "start": 60.748,
-     "end": 71.896,
+     "start": 56.143,
+     "end": 67.292,
      "text": "Back to the library. The request slip is fast and cheap. The reference librarian is slow and thorough. A good library sends each kind of question to the desk that answers it best."
     },
     {
-     "start": 72.296,
-     "end": 79.488,
+     "start": 67.692,
+     "end": 74.884,
      "text": "Map it. The slip is the pipeline, the librarian is the agent, and the person who sends each question is your router."
     }
    ]
@@ -104,53 +104,53 @@
   {
    "id": "compare",
    "beat": "SHOW",
-   "start": 80.088,
-   "end": 99.267,
+   "start": 75.484,
+   "end": 94.067,
    "lines": [
     {
-     "start": 80.488,
-     "end": 87.695,
+     "start": 75.884,
+     "end": 83.294,
      "text": "Compare dot p y runs both bots on the same cases. One: your existing test set, through the same code checks."
     },
     {
-     "start": 88.095,
-     "end": 98.667,
-     "text": "Two: the compare cases, plus three multi-hop ones, scored on which docs each bot saw and cited. Three: model calls and seconds per question, for both bots."
+     "start": 83.694,
+     "end": 93.467,
+     "text": "Two: nine doc questions, three of them in two parts, scored on which docs each bot found and cited. Three: the model calls per question, for both bots."
     }
    ]
   },
   {
    "id": "split",
    "beat": "GUARDRAIL",
-   "start": 99.267,
-   "end": 114.027,
+   "start": 94.067,
+   "end": 110.522,
    "lines": [
     {
-     "start": 99.667,
-     "end": 107.975,
-     "text": "Expect a split like the study's. If the pipeline matches the agent on single-doc questions, at one call each, keep the pipeline for those."
+     "start": 94.467,
+     "end": 102.857,
+     "text": "The pipeline cited the right docs for nine of nine questions, and the agent for three or four. So send doc questions to the pipeline."
     },
     {
-     "start": 108.375,
-     "end": 113.427,
-     "text": "Send multi-hop and account questions to the agent. The router is where that choice lives."
+     "start": 103.257,
+     "end": 109.922,
+     "text": "Keep the loop for account questions, where the next step depends on a result. The router is where that choice lives."
     }
    ]
   },
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 114.027,
-   "end": 125.679,
+   "start": 110.522,
+   "end": 122.174,
    "lines": [
     {
-     "start": 114.427,
-     "end": 120.387,
+     "start": 110.922,
+     "end": 116.881,
      "text": "So measure both bots on the same evals, and route each kind of question to the one that wins."
     },
     {
-     "start": 120.787,
-     "end": 125.079,
+     "start": 117.281,
+     "end": 121.574,
      "text": "Next, in the lesson LangGraph hands-on, the agent becomes a graph."
     }
    ]

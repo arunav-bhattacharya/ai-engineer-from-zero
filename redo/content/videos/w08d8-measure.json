@@ -14,24 +14,24 @@
    "id": "study",
    "beat": "SHOW",
    "lines": [
-    "In a preprint, Ferrazzi and others compared a G P T four oh agent with a tuned fixed pipeline, on four public datasets.",
-    "The agent wrote better queries. N D C G at ten, a ranking score, was fifty-five point six against fifty-two point eight."
+    "In a preprint, Ferrazzi and others compared a fixed pipeline with an agent, with G P T four o and Qwen three models.",
+    "Neither design won everywhere. And the agent used about two to four times the input tokens."
    ]
   },
   {
    "id": "rerank",
    "beat": "BREAK",
    "lines": [
-    "But the fixed pipeline picked better final documents, thanks to its reranker, a slower second model that scores the top results again.",
-    "And the agent cost up to three point six times more, and took about one and a half times as long."
+    "Our own run gave a clearer result. With Qwen three point five, nine B, the pipeline passed eighteen of twenty-one evals, in three runs on two Macs.",
+    "The agent passed thirteen to sixteen, with about four model calls a question. The pipeline used one."
    ]
   },
   {
    "id": "verdict",
    "beat": "NAME",
    "lines": [
-    "Their summary: neither Enhanced nor Agentic RAG is universally superior. Enhanced RAG is their name for the tuned fixed pipeline.",
-    "One study is not a rule, and its agent had only one tool. So read it as a reason to measure."
+    "So one design does not win everywhere, and our questions favored the pipeline.",
+    "Read both results as a reason to measure on your own questions."
    ]
   },
   {
@@ -54,15 +54,15 @@
    "beat": "SHOW",
    "lines": [
     "Compare dot p y runs both bots on the same cases. One: your existing test set, through the same code checks.",
-    "Two: the compare cases, plus three multi-hop ones, scored on which docs each bot saw and cited. Three: model calls and seconds per question, for both bots."
+    "Two: nine doc questions, three of them in two parts, scored on which docs each bot found and cited. Three: the model calls per question, for both bots."
    ]
   },
   {
    "id": "split",
    "beat": "GUARDRAIL",
    "lines": [
-    "Expect a split like the study's. If the pipeline matches the agent on single-doc questions, at one call each, keep the pipeline for those.",
-    "Send multi-hop and account questions to the agent. The router is where that choice lives."
+    "The pipeline cited the right docs for nine of nine questions, and the agent for three or four. So send doc questions to the pipeline.",
+    "Keep the loop for account questions, where the next step depends on a result. The router is where that choice lives."
    ]
   },
   {

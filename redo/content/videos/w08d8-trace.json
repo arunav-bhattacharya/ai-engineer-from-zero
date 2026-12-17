@@ -47,7 +47,7 @@
    "id": "status",
    "beat": "SHOW",
    "lines": [
-    "Claude cannot know the state of this payment, so its first call is the status tool. The user I D comes from login, so the tool sees only the payments of this user.",
+    "The model cannot know the state of this payment, so its first call is the status tool. The user I D comes from login, so the tool sees only the payments of this user.",
     "The status says failed. Only then does the agent know to search for returned payments."
    ]
   },
@@ -55,8 +55,8 @@
    "id": "cite",
    "beat": "SHOW",
    "lines": [
-    "Next, the agent sends two queries in one call, one per part of the problem. Claude drafts a reply that cites two chunk I Ds.",
-    "The finish step confirms both I Ds, and the checker says yes. The reply says that returned payments get no retry, and that each one costs twenty-five dollars."
+    "But on our test Mac, Qwen three point five, nine B, stopped here, with no doc search. Its reply said that the docs say nothing about a retry.",
+    "The retry rule is in the docs. But the reply had an account lookup, so gate two let it out with no doc citation."
    ]
   },
   {
@@ -64,7 +64,7 @@
    "beat": "BREAK",
    "lines": [
     "Now compare the old bot. It runs one search with the raw question, and it never looks up the payment.",
-    "It can quote the retry rule, but it cannot tell this user that this payment failed. The agent pays its extra calls for that gap."
+    "It quotes the retry rule, but it cannot tell this user that this payment failed. In this run, each bot had half of the answer."
    ]
   },
   {
@@ -72,7 +72,7 @@
    "beat": "SHOW",
    "lines": [
     "One search with the whole question often finds only one half. The I R C o T paper showed that such questions gain from a new search after each reasoning step.",
-    "On four multi-hop datasets, it improved retrieval by up to twenty-one points, and answers by up to fifteen."
+    "A loop can make that second search. One fixed search cannot."
    ]
   },
   {

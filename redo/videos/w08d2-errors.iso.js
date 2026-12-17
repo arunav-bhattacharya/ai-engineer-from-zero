@@ -79,7 +79,7 @@
 
     statement: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, map = lt >= L[1];
-      var r = trio(lt, { k: 'table', n: map ? 'Raw columns' : 'Internal codes', o: { rows: 5 } }, { k: 'app', n: map ? 'Your tool' : 'The bank' }, { k: 'receipt', n: map ? 'The tool result' : 'A bank statement', hi: true });
+      var r = trio(lt, { k: 'table', n: map ? 'Raw columns' : 'Bank codes', o: { rows: 5 } }, { k: 'app', n: map ? 'Your tool' : 'The bank' }, { k: 'receipt', n: map ? 'The tool result' : 'A bank statement', hi: true });
       r.over += col(0, 'payee, date, amount', 'mint', inA(lt, f(0, .45)));
       r.over += col(1, 'internal codes: hidden', 'plain', inA(lt, f(0, .85)));
       r.over += col(3, 'statement = the result', 'violet', inA(lt, f(1, .3)));
@@ -116,12 +116,12 @@
 
     instructive: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'tool', n: 'A tool' }, { k: 'receipt', n: 'is_error: true', tone: 'sand', hi: true }, { k: 'model', n: 'Claude' });
+      var r = trio(lt, { k: 'tool', n: 'A tool' }, { k: 'receipt', n: 'is_error: true', tone: 'sand', hi: true }, { k: 'model', n: 'The model' });
       r.over += col(0, 'instructive error messages', 'violet', inA(lt, f(0, .3)));
       r.over += col(1, '"Retry after 60 seconds"', 'plain', inA(lt, f(0, .85)));
-      r.over += col(3, 'a missing parameter', 'plain', inA(lt, f(1, .25)));
-      r.over += col(4, '2 or 3 tries, with fixes', 'mint', inA(lt, f(1, .65)));
-      r.over += col(5, 'then an apology', 'plain', inA(lt, f(1, .92)));
+      r.over += col(3, 'a clear error', 'plain', inA(lt, f(1, .25)));
+      r.over += col(4, '8 of 10 tried new arguments', 'mint', inA(lt, f(1, .65)));
+      r.over += col(5, 'a vague error: 2 of 10', 'plain', inA(lt, f(1, .92)));
       return r;
     },
 

@@ -26,7 +26,7 @@
   },
   {
    "title": "Three wire formats",
-   "text": "The idea is the same on Claude, OpenAI and Ollama. The wire format is different, and the differences cause real bugs.\n\nClaude sends a tool use block, and wants a tool result with the same ID. OpenAI sends a function call item, and wants a function call output with the same call ID. And Ollama sends tool calls inside the message, and wants one message with the role tool for each result.\n\nOne detail catches almost everyone. OpenAI sends the arguments as a JSON string, so you must parse them first. Ollama sends an object.\n\nLocal models also miss more calls. In one test from May twenty twenty-six, the better small models made a valid call about eight or nine times out of ten. One model managed about three times out of ten. So keep small models to three to five tools, and always check what comes back."
+   "text": "The idea is the same on Claude, OpenAI and Ollama. The wire format is different, and the differences cause real bugs.\n\nClaude sends a tool use block, and wants a tool result with the same ID. OpenAI sends a function call item, and wants a function call output with the same call ID. And Ollama sends tool calls inside the message, and wants one message with the role tool for each result.\n\nOne detail catches almost everyone. OpenAI sends the arguments as a JSON string, so you must parse them first. Ollama sends an object.\n\nLocal models can miss a call. On the test Mac, Qwen three point five, four B, made forty-nine correct calls in fifty, for one bill. The nine B model made fifty in fifty. The bad call gave the key a new name. So always check what comes back."
   },
   {
    "title": "Your turn",
