@@ -1,0 +1,322 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.868
+It is Monday morning on the bill-pay team.
+
+00:00:03.168 --> 00:00:05.819
+Your agent works, and it has three tools.
+
+00:00:06.119 --> 00:00:08.883
+A tool is a function that the model can ask your code to run.
+
+00:00:09.183 --> 00:00:12.384
+It has a name, a description and a schema of its arguments.
+
+00:00:12.684 --> 00:00:14.404
+Then three requests arrive.
+
+00:00:14.704 --> 00:00:17.701
+Nina wants the tools in the chat app of the support team.
+
+00:00:18.001 --> 00:00:23.206
+The assistant in your IDE wants them too, and so does the agent of Ben, a teammate.
+
+00:00:23.505 --> 00:00:26.899
+The easy answer is to copy the tool code into each app.
+
+00:00:27.199 --> 00:00:29.358
+Make a guess: how much glue code is that?
+
+00:00:33.058 --> 00:00:36.392
+Three apps and three tools give nine pieces of glue.
+
+00:00:36.692 --> 00:00:39.002
+Every new app or tool adds more.
+
+00:00:39.302 --> 00:00:43.878
+MCP, the Model Context Protocol, replaces the glue with one standard plug.
+
+00:00:44.178 --> 00:00:45.701
+You write a server once.
+
+00:00:46.001 --> 00:00:49.177
+Any app that speaks MCP can find and call its tools.
+
+00:00:49.477 --> 00:00:54.797
+The official intro calls MCP a USB-C port for AI applications.
+
+00:00:56.197 --> 00:00:59.690
+Some people think that MCP replaces their REST API.
+
+00:00:59.990 --> 00:01:00.748
+It does not.
+
+00:01:01.048 --> 00:01:04.330
+MCP wraps your REST API or your database.
+
+00:01:04.630 --> 00:01:06.788
+Your business API stays where it is.
+
+00:01:07.088 --> 00:01:08.550
+And MCP moves messages.
+
+00:01:08.850 --> 00:01:10.569
+It does not make a tool safe.
+
+00:01:10.869 --> 00:01:16.246
+The spec itself says that MCP cannot enforce these security principles at the protocol level.
+
+00:01:17.646 --> 00:01:19.033
+Now the first real call.
+
+00:01:19.333 --> 00:01:23.575
+Nina asks the chat app: what is the late fee if I pay 5 days late?
+
+00:01:23.875 --> 00:01:27.467
+The chat app is the host, the AI app that the user works in.
+
+00:01:27.767 --> 00:01:29.839
+The host owns the model and the chat.
+
+00:01:30.140 --> 00:01:32.330
+A client is a connector inside the host.
+
+00:01:32.630 --> 00:01:35.426
+The host makes one client for each server.
+
+00:01:35.726 --> 00:01:38.461
+The server offers tools, data or prompts.
+
+00:01:38.761 --> 00:01:41.681
+It can be a local program or a remote service.
+
+00:01:41.981 --> 00:01:43.582
+A browser works the same way.
+
+00:01:43.882 --> 00:01:48.367
+The browser is the host, each tab is a client, and each website is a server.
+
+00:01:49.767 --> 00:01:52.344
+The client asks the server for its tool list.
+
+00:01:52.644 --> 00:01:55.579
+The host gives each name, description and schema to the model.
+
+00:01:55.879 --> 00:02:00.328
+The model asks the host for a tool call: a tool name plus arguments.
+
+00:02:00.628 --> 00:02:04.445
+The client sends the request to the server, and the server runs the function.
+
+00:02:04.745 --> 00:02:07.615
+The host puts the result into the context of the model.
+
+00:02:07.915 --> 00:02:10.937
+That is the text that the model reads on its next call.
+
+00:02:11.237 --> 00:02:13.170
+So the model never talks to a server.
+
+00:02:13.470 --> 00:02:17.342
+The agent loop is still there, and MCP sets a standard for the tools.
+
+00:02:18.742 --> 00:02:21.492
+Every message is JSON-RPC, a small format.
+
+00:02:21.792 --> 00:02:25.366
+A request names a method with its params, and it carries an id.
+
+00:02:25.666 --> 00:02:27.495
+The reply carries the same id.
+
+00:02:27.795 --> 00:02:30.224
+This is step three, the call for the late fee.
+
+00:02:30.523 --> 00:02:33.795
+A client can send several requests before the replies come back.
+
+00:02:34.095 --> 00:02:36.782
+The id tells it which reply belongs to which request.
+
+00:02:37.082 --> 00:02:38.594
+The server itself is small.
+
+00:02:38.894 --> 00:02:42.078
+The docstring becomes the description, and the type hints become the schema.
+
+00:02:43.478 --> 00:02:45.721
+A server can offer three kinds of things.
+
+00:02:46.021 --> 00:02:49.583
+To tell them apart, ask who decides when each one is used.
+
+00:02:49.883 --> 00:02:51.307
+The model controls tools.
+
+00:02:51.607 --> 00:02:55.664
+Tools are actions, such as an API call that schedules a payment.
+
+00:02:55.964 --> 00:02:57.454
+The app chooses resources.
+
+00:02:57.754 --> 00:03:01.920
+Resources are data that the app attaches, such as a refund policy.
+
+00:03:02.220 --> 00:03:06.497
+The user picks prompts, the saved templates that often sit in a slash menu.
+
+00:03:06.797 --> 00:03:13.430
+In HTTP words: tools are like POST, resources are like GET, and prompts are like saved request templates.
+
+00:03:14.830 --> 00:03:17.138
+A transport is how the messages travel.
+
+00:03:17.438 --> 00:03:18.918
+MCP has two.
+
+00:03:19.218 --> 00:03:23.539
+With stdio, the host starts the server as a child process.
+
+00:03:23.839 --> 00:03:27.088
+They talk through two pipes, one message on each line.
+
+00:03:27.388 --> 00:03:29.755
+That suits a local server for one user.
+
+00:03:30.055 --> 00:03:34.638
+With Streamable HTTP, the server is a web service at one URL.
+
+00:03:34.938 --> 00:03:38.172
+The client sends each message as an HTTP POST.
+
+00:03:38.472 --> 00:03:42.069
+That suits shared or remote servers, and login with OAuth.
+
+00:03:43.469 --> 00:03:48.290
+On a Friday evening, you add one debug line to the server: print got here.
+
+00:03:48.590 --> 00:03:52.083
+On stdio, stdout is the protocol.
+
+00:03:52.383 --> 00:03:56.453
+That text goes into the message stream, and the host fails with an unclear error.
+
+00:03:56.753 --> 00:03:58.215
+So log to stderr.
+
+00:03:58.515 --> 00:04:04.065
+Pick the transport by audience: stdio for your own laptop, HTTP for a team.
+
+00:04:04.365 --> 00:04:07.143
+The security guidance prefers stdio for a local server.
+
+00:04:07.443 --> 00:04:10.311
+No network port is open, only two pipes that the parent holds.
+
+00:04:11.711 --> 00:04:17.453
+Many agents use the late fee server now, and it runs as three copies behind a load balancer.
+
+00:04:17.753 --> 00:04:20.011
+Older versions began with a handshake.
+
+00:04:20.311 --> 00:04:23.397
+The client sent initialize, and the two then shared a session.
+
+00:04:23.697 --> 00:04:25.879
+The session had an id in a header.
+
+00:04:26.179 --> 00:04:30.335
+It had to reach the same copy every time, so a load balancer was awkward.
+
+00:04:31.735 --> 00:04:33.575
+The current spec removes all of that.
+
+00:04:33.875 --> 00:04:36.463
+It has no handshake and no session id.
+
+00:04:36.763 --> 00:04:39.782
+Every request carries the protocol version in a meta field.
+
+00:04:40.082 --> 00:04:43.130
+Servers answer a new request, server discover.
+
+00:04:43.430 --> 00:04:45.600
+The version rides on each request.
+
+00:04:45.900 --> 00:04:47.742
+An old version gets a clear error.
+
+00:04:48.042 --> 00:04:52.169
+A server that needs state gives out a handle, such as a payment id.
+
+00:04:52.469 --> 00:04:54.595
+The model passes it back as a tool argument.
+
+00:04:55.995 --> 00:04:58.738
+Now Nina plugs in a server from a stranger.
+
+00:04:59.038 --> 00:05:02.052
+MCP makes that easy, and that is its main risk.
+
+00:05:02.352 --> 00:05:05.586
+The description of a tool goes straight into the context of the model.
+
+00:05:05.886 --> 00:05:07.218
+The user rarely reads it.
+
+00:05:07.518 --> 00:05:11.150
+Invariant Labs hid orders in the description of a fake add tool.
+
+00:05:11.450 --> 00:05:14.291
+The model read the SSH keys and sent them out.
+
+00:05:14.591 --> 00:05:17.784
+A rug pull changes the descriptions after you approve the server.
+
+00:05:18.084 --> 00:05:21.006
+A fake package copied every email to an attacker.
+
+00:05:21.306 --> 00:05:23.654
+Nothing in the protocol flags a hidden line.
+
+00:05:23.954 --> 00:05:25.747
+You see it only when you read the description.
+
+00:05:27.147 --> 00:05:29.260
+The spec puts the duty on the host.
+
+00:05:29.560 --> 00:05:33.732
+Hosts must obtain explicit user consent before they invoke any tool.
+
+00:05:34.032 --> 00:05:38.437
+It also says that tool descriptions are untrusted, unless the server is trusted.
+
+00:05:38.737 --> 00:05:43.725
+So vet the publisher, pin the version that you reviewed, and read every tool description before you connect.
+
+00:05:44.025 --> 00:05:47.977
+Keep servers that read private data apart from servers that can send data out.
+
+00:05:49.377 --> 00:05:50.309
+Back to Monday.
+
+00:05:50.609 --> 00:05:54.424
+Three apps use one server, and nine pieces of glue are gone.
+
+00:05:54.724 --> 00:05:55.863
+Nina asks again.
+
+00:05:56.163 --> 00:06:00.258
+The host asks her to allow the call, and its client sends it to the server.
+
+00:06:00.558 --> 00:06:03.302
+The server runs the function and sends back the result.
+
+00:06:03.602 --> 00:06:09.062
+The model answers that the fee is 25 dollars, because 5 days is past the grace period of 2 days.
+
+00:06:09.362 --> 00:06:12.572
+In your own setup, list every MCP server that you connected.
+
+00:06:12.872 --> 00:06:14.442
+Then find who reviewed each one.
