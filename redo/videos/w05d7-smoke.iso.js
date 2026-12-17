@@ -93,7 +93,7 @@
       over += col(3, '4 chunks: about 800 tokens', 'mint', inA(lt, f(1, .4)), 'check');
       over += col(4, 'plus the rules and question', 'plain', inA(lt, f(1, .75)));
       over += col(5, '20 chunks: about 4,000 tokens', 'danger', inA(lt, f(2, .25)));
-      over += col(6, 'cut, with no warning', 'danger', inA(lt, f(2, .7)));
+      over += col(6, 'llamacpp runner: cut, no warning', 'danger', inA(lt, f(2, .7)));
       over += col(7, 'raise it: the context slider', 'mint', inA(lt, f(3, .2)), 'check');
       over += col(8, 'then ollama ps: context', 'plain', inA(lt, f(3, .65)));
       var pk = loop(a.pts, lt, .4, 99, 1.3, 'msg', false, 'rect') + loop(b.pts, lt, 1, 99, 1.3, big && !raised ? 'poison' : 'msg', false, 'rect');
