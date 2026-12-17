@@ -5,12 +5,14 @@ import re
 
 from openai import OpenAI
 
+import llm
+
 # Config
 MODEL = "qwen3.5:4b"
 QUESTION = "Why did payment P-1003 not go through?"
 FAKE_PAYMENTS = {"P-1001": "posted", "P-1002": "pending", "P-1003": "failed: card expired"}
 
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 
 # Steps 1 and 2 are plain code: find the payment ID, then look it up.
 match = re.search(r"\bP-\d{4}\b", QUESTION)

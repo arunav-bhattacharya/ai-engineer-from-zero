@@ -12,6 +12,8 @@ from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter, SimpleSpanProcessor
 
+import llm
+
 MODEL = "qwen3.5:4b"
 PHOENIX = "http://localhost:6006/v1/traces"     # the Phoenix container from compose.yaml (OTLP over HTTP)
 LANGFUSE_HOST = os.getenv("LANGFUSE_HOST")      # your Langfuse Cloud URL, if you want spans there instead
@@ -32,7 +34,7 @@ else:
     provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=PHOENIX)))
 trace.set_tracer_provider(provider)
 tracer = trace.get_tracer("billpay-bot")
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 
 
 def chat(messages):

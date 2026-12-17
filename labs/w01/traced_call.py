@@ -8,6 +8,8 @@ from pathlib import Path
 
 from openai import OpenAI
 
+import llm
+
 # Config
 MODEL = "qwen3.5:4b"
 TRACE_FILE = Path(__file__).parent / "traces" / "calls.jsonl"  # traces/ is git-ignored
@@ -16,7 +18,7 @@ TRACE_FILE = Path(__file__).parent / "traces" / "calls.jsonl"  # traces/ is git-
 PRICE_IN, PRICE_OUT = 2.00, 10.00
 CARD = re.compile(r"\b(?:\d[ -]?){9,12}(\d{4})\b")  # 13 to 16 digits
 
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 
 
 def mask_cards(text):

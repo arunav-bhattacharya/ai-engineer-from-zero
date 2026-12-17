@@ -4,8 +4,10 @@
 # Save it in the root of your course repo and run: uv run python hello_model.py
 from openai import OpenAI
 
+import llm
+
 # Config
-BASE_URL = "http://localhost:11434/v1"  # Ollama's OpenAI-compatible address
+BASE_URL = llm.local_url()  # Ollama's OpenAI-compatible address (LM Studio with LLM_PROVIDER=lmstudio)
 MODEL = "qwen3.5:4b"                    # with 16GB+ of memory, try qwen3.5:9b or gemma4:e4b
 SYSTEM = "You are a patient teacher. Use simple words. Keep answers short."
 

@@ -6,6 +6,8 @@ import re
 
 from openai import OpenAI
 
+import llm
+
 # Config
 MODEL = "qwen3.5:4b"
 ALLOWED_DOMAINS = {"help.billpay.example"}
@@ -21,7 +23,7 @@ DOCS = [
 ]
 QUESTION = "I paid twice. How do I get my money back?"
 
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 
 
 def unknown_domains(text):

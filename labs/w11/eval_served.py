@@ -10,12 +10,14 @@ from pathlib import Path
 
 from openai import OpenAI
 
+import llm
+
 ROOT = Path(__file__).resolve().parent.parent
 SERVER = os.getenv("SERVER", "ollama")
 TEST = ROOT / os.getenv("TEST", "ft_data/test.jsonl")
 
 if SERVER == "ollama":
-    client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+    client = OpenAI(base_url=llm.local_url(), api_key="ollama")
     model, extra = "intent-bot", {"reasoning_effort": "none"}           # no thinking, as in training
 else:
     client = OpenAI(base_url="http://127.0.0.1:8080/v1", api_key="not-needed")

@@ -2,7 +2,9 @@
 #   uv run python w03/count_tokens.py
 from openai import OpenAI
 
-local = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")  # the local server ignores the key
+import llm
+
+local = OpenAI(base_url=llm.local_url(), api_key="ollama")  # the local server ignores the key
 MODEL = "qwen3.5:4b"
 TEXTS = ["Pay my bill", "Please pay my card bill of $120.50 by the 20th.", "मेरा बिल भर दो", "Pay my bill " * 100]
 

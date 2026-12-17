@@ -12,8 +12,8 @@ from bills import DESCRIPTION, NAME, PARAMETERS, QUESTION, SYSTEM, run_tool
 if llm.PROVIDER == "openai":
     client, model, extras = OpenAI(api_key=llm.api_key("openai")), llm.MODELS["openai"], {}
 else:   # the local server speaks this format too; it ignores the key
-    client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
-    model, extras = llm.MODELS["ollama"], {"reasoning": {"effort": "none"}}   # no thinking step
+    client = OpenAI(base_url=llm.local_url(), api_key="ollama")
+    model, extras = llm.MODELS[llm.local_runtime()], {"reasoning": {"effort": "none"}}   # no thinking step
 question = " ".join(sys.argv[1:]) or QUESTION
 
 TOOLS = [{"type": "function", "name": NAME, "description": DESCRIPTION, "parameters": PARAMETERS, "strict": True}]

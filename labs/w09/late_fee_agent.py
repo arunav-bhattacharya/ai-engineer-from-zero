@@ -10,7 +10,8 @@ from google.adk.agents import LlmAgent
 from google.adk.models.lite_llm import LiteLlm
 
 PORT = 8001
-# LiteLLM talks to local Ollama through its OpenAI-compatible API.
+# LiteLLM talks to local Ollama through its OpenAI-compatible API. This file runs in envs/adk, without llm.py,
+# so the address is here: for LM Studio, set LLM_BASE_URL=http://localhost:1234/v1.
 # For a paid model, change the model string (for example "anthropic/claude-haiku-5-5").
 MODEL = LiteLlm(
     model="openai/qwen3.5:4b",

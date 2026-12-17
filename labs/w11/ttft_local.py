@@ -7,8 +7,10 @@ import time
 
 from openai import OpenAI
 
+import llm
+
 MODEL = os.getenv("MODEL", "qwen3.5:4b")
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 QUESTION = "In three sentences, why can a card payment show as pending?"
 LONG = "Our autopay terms: payments run two days before the due date unless you change them. " * 120
 

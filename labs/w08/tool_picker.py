@@ -4,7 +4,9 @@ from collections import Counter
 
 from openai import OpenAI
 
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+import llm
+
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 MODEL = "qwen3.5:4b"
 FIND = "Search the user's bills by payee name, such as 'power'. Use it when the user names a company."
 STATUS = "Get one payment's status by its payment ID, such as PAY-0042. Use it when the user gives a payment ID."

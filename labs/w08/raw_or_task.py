@@ -1,4 +1,5 @@
 # w08/raw_or_task.py: two raw endpoints, or one tool for the task? Counts calls, tokens and correct answers. (Ollama, free)
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 import json
 import os
 import sys

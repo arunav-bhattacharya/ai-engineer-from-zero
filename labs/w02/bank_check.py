@@ -3,8 +3,10 @@
 import numpy as np
 from openai import OpenAI
 
+import llm
+
 TEXTS = ["I sat on the river bank.", "I opened a bank account.", "I opened a savings account."]
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 
 resp = client.embeddings.create(model="nomic-embed-text", input=["clustering: " + t for t in TEXTS])
 vecs = np.array([d.embedding for d in resp.data])

@@ -1,6 +1,7 @@
 # w02/logprobs_confidence.py
 # Label support tickets with the local model, and read how sure it was from logprobs.
 # Uses Ollama's native /api/chat, which takes think and options directly and returns logprobs.
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 import math
 
 import httpx

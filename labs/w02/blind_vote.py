@@ -4,10 +4,12 @@ import random
 
 from openai import OpenAI
 
+import llm
+
 MODEL = "qwen3.5:4b"
 STYLES = {"short": "Answer in one plain sentence.", "long": "Answer in detail, with a heading and bullet points."}
 QUESTIONS = ["What is a credit card grace period?", "Why might a card payment show as pending?", "What does autopay do?"]
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 
 
 def ask(rule, question):

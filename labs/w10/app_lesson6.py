@@ -14,11 +14,11 @@ from pydantic import BaseModel, Field
 
 import llm  # the course switch: LLM_PROVIDER, LLM_MODEL and the key prompt live there
 
-PROVIDER = llm.PROVIDER                             # "ollama" (the default, no key) or "claude" (your own key)
-if PROVIDER not in ("ollama", "claude"):
-    raise SystemExit("app_lesson6.py serves LLM_PROVIDER=ollama or claude.")
+PROVIDER = llm.PROVIDER                             # "ollama" (the default, no key) or "claude" (your own key); "lmstudio" also works
+if PROVIDER not in ("ollama", "lmstudio", "claude"):
+    raise SystemExit("app_lesson6.py serves LLM_PROVIDER=ollama, lmstudio or claude.")
 MODEL = os.getenv("LLM_MODEL") or llm.MODELS[PROVIDER]       # qwen3.5:4b on Ollama
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/v1")   # here with /v1, as in the Dockerfile
+OLLAMA_URL = llm.local_url()   # OLLAMA_URL with or without /v1, as in the Dockerfile (LMSTUDIO_URL with LLM_PROVIDER=lmstudio)
 SYSTEM = "You help users of a fake bill-payment app called Acme BillPay. Be brief."
 TIMEOUT = 30.0      # seconds; the clients apply it to each read, so a stalled stream fails too
 

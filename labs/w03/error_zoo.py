@@ -3,6 +3,7 @@
 import anthropic
 from openai import OpenAI
 
+import llm
 from w03 import fake_errors
 
 ASK = [{"role": "user", "content": "hi"}]
@@ -22,7 +23,7 @@ for mode in ("400", "401", "402", "403", "404", "413", "429", "spend-cap", "500"
         print(f"{mode:10} {type(e).__name__:22} {e.body['error']['type']:22} {group}")
 
 # Two real failures on your Mac: a model name that Ollama does not have, and a port with no server.
-local = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama", max_retries=0)
+local = OpenAI(base_url=llm.local_url(), api_key="ollama", max_retries=0)
 dead = anthropic.Anthropic(base_url="http://127.0.0.1:9", api_key="fake", max_retries=0)
 for name, call in {
     "no model": lambda: local.chat.completions.create(model="qwen9:404b", messages=ASK),

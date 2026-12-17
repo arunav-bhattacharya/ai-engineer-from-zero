@@ -14,6 +14,7 @@ from llama_index.core.node_parser import MarkdownNodeParser
 from llama_index.embeddings.ollama import OllamaEmbedding
 
 DOCS_DIR = Path(__file__).parent.parent / "rag" / "docs"
+# Embeddings and the local chat model use langchain-ollama, Ollama's own API: this file runs on Ollama also with LLM_PROVIDER=lmstudio.
 OLLAMA_URL = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 PROVIDER = os.getenv("LLM_PROVIDER", "ollama")   # "ollama" | "claude" | "openai"
 TOP_K = 4   # LlamaIndex's default is 2

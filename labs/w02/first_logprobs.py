@@ -1,6 +1,7 @@
 # w02/first_logprobs.py
 # Print each token the local model writes, how sure it was, and the runners-up.
 # Uses Ollama's native /api/chat, which takes think and options directly and returns logprobs.
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 import math
 
 import httpx

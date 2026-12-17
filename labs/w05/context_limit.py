@@ -1,4 +1,5 @@
 # w05/context_limit.py
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 """Send longer and longer texts to two local models and see how many tokens each one really read.
 Run: uv run python w05/context_limit.py
 """

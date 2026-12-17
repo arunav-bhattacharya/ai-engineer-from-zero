@@ -1,6 +1,7 @@
 # w02/raw_vs_chat.py
 # The same text sent two ways: raw (no chat markers) and as a chat turn.
 # Raw mode skips the chat template, so the model sees plain text to continue.
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 import httpx
 
 MODEL = "qwen3.5:4b"

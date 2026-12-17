@@ -14,6 +14,7 @@ from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.managed import RemainingSteps
 from langgraph.types import Command, interrupt
 
+import llm
 from llm import chat
 from rag_agent.agent import DIRECT, SORRY, SYSTEM, finish, route   # same prompts and gates as w08d8
 from rag_agent.tools import DOC_TOOLS, NEEDS_APPROVAL, TOOLS, run
@@ -35,7 +36,7 @@ def chat_model():
     # on our test Mac, a 4b checker turned 18 of 24 drafts into a refusal, and a 9b checker 7 of 24.
     os.environ.setdefault("LLM_MODEL", MODEL)
     # Ollama speaks the OpenAI format. reasoning_effort="none" turns qwen3.5's thinking off, as llm.py does.
-    return ChatOpenAI(model=MODEL, base_url="http://localhost:11434/v1", api_key="ollama",
+    return ChatOpenAI(model=MODEL, base_url=llm.local_url(), api_key="ollama",
                       reasoning_effort="none", max_tokens=1024)
 
 

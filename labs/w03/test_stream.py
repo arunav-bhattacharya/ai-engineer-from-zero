@@ -2,7 +2,9 @@
 #   uv run pytest -q w03/test_stream.py    # needs the local model; no key, no cost
 from openai import OpenAI
 
-local = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+import llm
+
+local = OpenAI(base_url=llm.local_url(), api_key="ollama")
 
 
 def collect(prompt):

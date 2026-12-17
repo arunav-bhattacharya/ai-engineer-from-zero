@@ -6,6 +6,8 @@ import sys
 
 from openai import OpenAI
 
+import llm
+
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "qwen3.5:4b"
 TESTS = [
     ("Describe a credit card grace period in at most 12 words.", lambda r: len(r.split()) <= 12),
@@ -14,7 +16,7 @@ TESTS = [
     ('Return only JSON with keys "amount" and "due_date" for: $412.50 due 2026-11-20.',
      lambda r: set(json.loads(r)) == {"amount", "due_date"}),
 ]
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 
 passed = 0
 for prompt, check in TESTS:

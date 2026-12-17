@@ -3,6 +3,7 @@
 # Works with any OpenAI-compatible server: fake_server.py, Ollama, mlx_lm.server, vLLM or SGLang.
 #   uv run python w11/bench_stream.py                                   against w11/fake_server.py
 #   BASE_URL=http://localhost:11434/v1 MODEL=qwen3.5:4b LEVELS=1,2,4 uv run python w11/bench_stream.py
+#   BASE_URL=http://localhost:1234/v1 MODEL=qwen/qwen3.5-4b LEVELS=1,2,4 uv run python w11/bench_stream.py   (LM Studio)
 import asyncio, os, statistics, time
 from openai import AsyncOpenAI
 
@@ -15,7 +16,7 @@ SLO_TTFT, SLO_TPOT = 0.5, 0.05          # targets in seconds: first token in 0.5
 PROMPT = "Explain in two sentences why a card payment can show as pending. " * 20
 
 client = AsyncOpenAI(base_url=BASE_URL, api_key="not-needed", max_retries=0, timeout=120)
-EXTRA = {"reasoning_effort": "none"} if ":11434" in BASE_URL else {}   # local qwen3.5: answer, do not think
+EXTRA = {"reasoning_effort": "none"} if any(p in BASE_URL for p in (":11434", ":1234")) else {}   # qwen3.5 on Ollama or LM Studio: answer, do not think
 
 async def one_request():
     start = time.perf_counter()

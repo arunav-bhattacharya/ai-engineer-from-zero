@@ -18,8 +18,8 @@ def extract(message, **limits):
     if llm.PROVIDER == "openai":
         client, model, extras = OpenAI(api_key=llm.api_key("openai")), llm.MODELS["openai"], {}
     else:  # the local server speaks the Responses API too; it ignores the key
-        client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
-        model, extras = llm.MODELS["ollama"], {"reasoning": {"effort": "none"}}  # no thinking step
+        client = OpenAI(base_url=llm.local_url(), api_key="ollama")
+        model, extras = llm.MODELS[llm.local_runtime()], {"reasoning": {"effort": "none"}}  # no thinking step
     resp = client.responses.parse(
         model=model,
         instructions=SYSTEM,

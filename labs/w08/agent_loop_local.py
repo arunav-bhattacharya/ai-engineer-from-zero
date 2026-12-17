@@ -6,9 +6,11 @@ import sys
 from openai import OpenAI
 from agent_loop import MAX_RUN_TOKENS, MAX_STEPS, TOOLS, run_tool
 
+import llm
+
 MODEL = "qwen3.5:4b"     # qwen3.5:9b misses fewer calls
 MAX_TOKENS = 1024        # per reply, like max_tokens on Claude
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 LOCAL_TOOLS = [{"type": "function", "function": {"name": t["name"], "description": t["description"],
                                                  "parameters": t["input_schema"]}} for t in TOOLS]
 

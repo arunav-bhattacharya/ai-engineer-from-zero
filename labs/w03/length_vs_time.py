@@ -4,7 +4,9 @@ import time
 
 from openai import OpenAI
 
-local = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")  # the local server ignores the key
+import llm
+
+local = OpenAI(base_url=llm.local_url(), api_key="ollama")  # the local server ignores the key
 MODEL = "qwen3.5:4b"
 RULE = "Rule: a payment that you schedule after 8 pm posts on the next business day. "
 # The time in the first line makes this prompt new, so the server cannot use an earlier copy of it.

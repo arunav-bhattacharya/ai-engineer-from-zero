@@ -7,9 +7,11 @@ import time
 
 from openai import OpenAI
 
+import llm
+
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "qwen3.5:4b"
 RUNS = 10
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 
 first, full = [], []
 for _ in range(RUNS):

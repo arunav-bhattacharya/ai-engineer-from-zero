@@ -4,11 +4,13 @@ import time
 
 from openai import OpenAI
 
+import llm
+
 # Config
 MODEL = "qwen3.5:4b"
 QUESTION = "Explain autopay for a credit card bill in about 100 words."
 
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 
 start = time.perf_counter()
 first = None

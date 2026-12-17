@@ -1,4 +1,5 @@
 # w08/tool_ollama.py: the same round trip in the format of Ollama (/api/chat), on the local model
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 import sys
 
 import httpx

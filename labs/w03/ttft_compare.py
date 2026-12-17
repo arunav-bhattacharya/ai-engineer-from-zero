@@ -6,8 +6,10 @@ import time
 
 from openai import OpenAI
 
+import llm
+
 MODEL = "qwen3.5:4b"
-local = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")  # the local server ignores the key
+local = OpenAI(base_url=llm.local_url(), api_key="ollama")  # the local server ignores the key
 
 if "think" in sys.argv:
     ask = [{"role": "user", "content": "Why can a card payment show as pending? Answer in two sentences."}]

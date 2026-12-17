@@ -15,6 +15,7 @@ from langchain_ollama import OllamaEmbeddings
 from langchain_text_splitters import MarkdownHeaderTextSplitter
 
 DOCS_DIR = Path(__file__).parent.parent / "rag" / "docs"
+# Embeddings and the local chat model use langchain-ollama, Ollama's own API: this file runs on Ollama also with LLM_PROVIDER=lmstudio.
 OLLAMA_URL = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 PROVIDER = os.getenv("LLM_PROVIDER", "ollama")   # "ollama" | "claude" | "openai", same as llm.py
 MODELS = {"ollama": ("qwen3.5:4b", "ollama"), "claude": ("claude-haiku-5-5", "anthropic"),

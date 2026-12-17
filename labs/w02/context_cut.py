@@ -2,6 +2,7 @@
 # Send one long text to a model with two window sizes, and see the small window cut it with no error.
 # The model is nomic-embed-text. It turns a text into a list of numbers, and Ollama runs it on llama.cpp.
 # Two texts that differ only in the fact must give two different lists. Equal lists: the model never saw the fact.
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 import httpx
 
 MODEL = "nomic-embed-text"

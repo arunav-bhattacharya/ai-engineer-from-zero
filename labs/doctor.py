@@ -23,6 +23,7 @@ import urllib.request
 # Config: the course defaults. Change them with environment variables if you need to.
 CHAT_MODEL = os.getenv("DOCTOR_CHAT_MODEL", "qwen3.5:4b")
 EMBED_MODEL = os.getenv("DOCTOR_EMBED_MODEL", "nomic-embed-text")
+# Ollama stays the default runtime: the checks use its own /api/ endpoints (also with LLM_PROVIDER=lmstudio).
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 PG_HOST, PG_PORT = "localhost", 5432
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://course:course@localhost:5432/course")

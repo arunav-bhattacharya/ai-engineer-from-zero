@@ -2,6 +2,7 @@
 # Call Ollama's own API to set the context size for one request, then see speed and memory.
 # Ollama's own API takes num_ctx and keep_alive per request, so this uses /api/chat directly.
 #   uv run python w11/ollama_native.py          or   NUM_CTX=32768 uv run python w11/ollama_native.py
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 import json
 import os
 import urllib.request

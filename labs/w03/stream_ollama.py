@@ -4,10 +4,12 @@ import time
 
 from openai import OpenAI
 
+import llm
+
 MODEL = "qwen3.5:4b"
 PROMPT = "Explain idempotency keys for payment APIs in about 150 words."
 
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")  # the local server ignores the key
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")  # the local server ignores the key
 start = time.perf_counter()
 first = None
 
