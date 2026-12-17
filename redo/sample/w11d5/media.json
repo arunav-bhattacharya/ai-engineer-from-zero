@@ -13,7 +13,7 @@
    "slug": "w11d5-train",
    "title": "Training an intent adapter on your Mac",
    "after": 2,
-   "duration": 193.926
+   "duration": 193.077
   }
  ],
  "cues": {
@@ -122,167 +122,167 @@
   "w11d5-train": [
    [
     0.4,
-    5.036,
+    5.022,
     "A teammate trains a Lora adapter on a laptop, to label bill-pay messages."
    ],
    [
-    5.436,
-    11.599,
-    "Six hundred steps later, the train loss sits near zero point zero one. Almost perfect."
+    5.422,
+    9.752,
+    "One hundred steps later, the train loss has fallen to zero. Almost perfect."
    ],
    [
-    11.999,
-    17.862,
-    "Ship it? Most people say yes. The numbers in this story are made up, and the trap is real."
+    10.152,
+    16.742,
+    "Ship it? Most people say yes. The losses come from a real run, and the scores in this story are made up."
    ],
    [
-    18.262,
-    21.829,
+    17.142,
+    20.682,
     "In about four minutes, we find out what a low train loss can hide."
    ],
    [
-    22.829,
-    26.662,
+    21.682,
+    25.515,
     "Start with what you know from the lesson When fine-tuning is worth it."
    ],
    [
-    27.062,
-    31.933,
+    25.915,
+    30.786,
     "The job: sort each message into one of six labels, such as late fee or autopay."
    ],
    [
-    32.333,
-    36.618,
+    31.186,
+    35.472,
     "The prompted baseline sends about one hundred ten tokens of rules with every call."
    ],
    [
-    37.018,
-    41.602,
+    35.872,
+    40.455,
     "The plan: train the labels into a small model, and send a prompt of one line."
    ],
    [
-    42.602,
-    48.207,
+    41.455,
+    46.299,
     "The obvious plan: train longer. More steps, more learning, a lower loss."
    ],
    [
-    48.607,
-    52.239,
-    "Six hundred steps later, the training rows score one hundred percent."
+    46.699,
+    50.62,
+    "After one hundred steps, the training rows score one hundred percent."
    ],
    [
-    52.739,
-    57.685,
+    51.12,
+    55.731,
     "Now the held-out rows, with wording the model never saw. Fifty two percent."
    ],
    [
-    58.085,
-    62.28,
+    56.131,
+    61.138,
     "The prompted baseline scored seventy nine. Well, not the result we wanted."
    ],
    [
-    63.28,
-    67.685,
+    62.138,
+    66.543,
     "Think of a new clerk in a mail room, who sorts letters into six trays."
    ],
    [
-    68.085,
-    74.933,
+    66.943,
+    73.791,
     "You train the clerk on a practice pile. Now and then, you spot check with letters from new senders."
    ],
    [
-    75.333,
-    79.414,
+    74.191,
+    78.272,
     "At the end, a sealed pile of letters decides if the clerk gets the job."
    ],
    [
-    79.814,
-    88.27,
+    78.672,
+    86.978,
     "Map it. The practice pile is the train set. The spot check is the validation set. The sealed pile is the test set."
    ],
    [
-    88.67,
-    95.015,
-    "Drill the same pile twelve times, and the clerk memorizes it. Then new letters go to the wrong trays."
+    87.378,
+    93.819,
+    "Drill the same pile too long, and the clerk memorizes it. Then new letters go to the wrong trays."
    ],
    [
-    95.415,
-    101.728,
+    94.219,
+    100.218,
     "Where it breaks: a clerk can say why a letter went to a tray. The model gives only the label."
    ],
    [
-    102.728,
-    107.74,
+    101.218,
+    106.259,
     "Shrink it to the real numbers. One hundred ninety two training rows, in batches of four."
    ],
    [
-    108.14,
-    112.466,
+    106.659,
+    111.002,
     "Pause and guess. How many steps make one full pass over the data?"
    ],
    [
-    114.766,
-    119.741,
-    "Forty eight. So six hundred steps means about twelve passes over the same rows."
+    113.302,
+    118.35,
+    "Forty eight. So one hundred steps means about two passes over the same rows."
    ],
    [
-    120.141,
-    127.323,
-    "The log shows the cost. The validation loss is lowest near step one hundred, about two passes, and climbs after that."
+    118.75,
+    126.356,
+    "The log shows the cost. The validation loss is lowest at step twenty five, at zero point one zero one, and climbs after that."
    ],
    [
-    128.323,
-    134.59,
+    127.356,
+    133.655,
     "The name for this: overfitting. The model memorizes the training rows, and gets worse on new ones."
    ],
    [
-    134.99,
-    138.68,
+    134.055,
+    137.403,
     "One full pass over the data has a name too: an epoch."
    ],
    [
-    139.18,
-    146.237,
-    "So the settings file asks for one hundred steps at a batch of four. About two epochs, near the lowest validation loss."
+    137.803,
+    145.582,
+    "The settings file asks for one hundred steps, about two epochs, and it overfits. So keep the adapter from step twenty five."
    ],
    [
-    147.237,
-    153.144,
+    146.582,
+    152.49,
     "So, is the lowest validation loss the whole story? Not quite. Three checks."
    ],
    [
-    153.544,
-    159.28,
+    152.89,
+    158.625,
     "First, the loss is a training signal. Report the accuracy on the test rows, and score them once."
    ],
    [
-    159.68,
-    164.879,
+    159.025,
+    164.224,
     "Second, score with the same system line and chat template as training, with thinking off."
    ],
    [
-    165.279,
-    173.108,
+    164.624,
+    172.454,
     "Third, compare with the prompted baseline on the same rows. One row is about two points, so a gap of one or two rows is noise."
    ],
    [
-    174.108,
-    179.556,
-    "Back to the teammate. Train again with one hundred steps, and score the held-out rows only."
+    173.454,
+    179.165,
+    "Back to the teammate. Train again with twenty five steps, and score the held-out rows only."
    ],
    [
-    179.956,
-    184.06,
+    179.565,
+    183.432,
     "The moral: the train loss tells you that the clerk knows the practice pile."
    ],
    [
-    184.46,
-    187.748,
+    183.832,
+    187.51,
     "Only the sealed pile tells you that the clerk can do the job."
    ],
    [
-    188.148,
-    193.326,
+    187.91,
+    192.477,
     "After training comes the honest score, and then a served copy that must score the same."
    ]
   ]
@@ -476,227 +476,227 @@
    "algieba": [
     [
      0.4,
-     4.486
+     4.472
     ],
     [
-     5.436,
-     4.763
+     5.422,
+     2.986
     ],
     [
-     10.549,
-     0.9
+     8.758,
+     0.844
     ],
     [
-     11.999,
-     0.56
+     10.152,
+     0.553
     ],
     [
-     13.16,
-     1.305
+     11.304,
+     1.33
     ],
     [
-     14.915,
-     2.797
+     13.084,
+     3.508
     ],
     [
-     18.262,
-     3.417
+     17.142,
+     3.39
     ],
     [
-     22.829,
+     21.682,
      3.683
     ],
     [
-     27.062,
+     25.915,
      4.721
     ],
     [
-     32.333,
+     31.186,
      4.136
     ],
     [
-     37.018,
+     35.872,
      4.433
     ],
     [
-     42.602,
-     2.387
+     41.455,
+     1.721
     ],
     [
-     45.339,
-     2.718
+     43.526,
+     2.623
     ],
     [
-     48.607,
-     3.481
+     46.699,
+     3.771
     ],
     [
-     52.739,
-     3.147
+     51.12,
+     3.062
     ],
     [
-     56.235,
-     1.3
+     54.532,
+     1.049
     ],
     [
-     58.085,
-     2.259
+     56.131,
+     2.613
     ],
     [
-     60.693,
-     1.437
+     59.094,
+     1.894
     ],
     [
-     63.28,
+     62.138,
      4.255
     ],
     [
-     68.085,
+     66.943,
      2.557
     ],
     [
-     71.092,
+     69.95,
      3.691
     ],
     [
-     75.333,
+     74.191,
      3.931
     ],
     [
-     79.814,
+     78.672,
      0.606
     ],
     [
-     80.871,
+     79.728,
      1.954
     ],
     [
-     83.175,
-     1.945
+     82.032,
+     2.443
     ],
     [
-     85.469,
-     2.65
+     84.826,
+     2.002
     ],
     [
-     88.67,
-     3.62
+     87.378,
+     3.425
     ],
     [
-     92.74,
-     2.126
+     91.253,
+     2.417
     ],
     [
-     95.415,
-     3.833
+     94.219,
+     3.86
     ],
     [
-     99.598,
-     1.98
+     98.429,
+     1.638
     ],
     [
-     102.728,
-     1.496
+     101.218,
+     1.541
     ],
     [
-     104.574,
-     3.016
+     103.109,
+     3.0
     ],
     [
-     108.14,
-     1.065
+     106.659,
+     0.993
     ],
     [
-     109.655,
-     2.662
+     108.102,
+     2.749
     ],
     [
-     114.766,
-     0.685
+     113.302,
+     0.7
     ],
     [
-     116.001,
-     3.589
+     114.551,
+     3.649
     ],
     [
-     120.141,
-     1.524
+     118.75,
+     1.166
     ],
     [
-     122.015,
-     5.159
+     120.266,
+     5.94
     ],
     [
-     128.323,
-     2.039
+     127.356,
+     1.777
     ],
     [
-     130.712,
-     3.728
+     129.483,
+     4.022
     ],
     [
-     134.99,
-     3.54
+     134.055,
+     3.198
     ],
     [
-     139.18,
-     3.519
+     137.803,
+     4.979
     ],
     [
-     143.05,
-     3.037
+     143.232,
+     2.2
     ],
     [
-     147.237,
+     146.582,
      3.284
     ],
     [
-     151.12,
+     150.466,
      0.65
     ],
     [
-     152.221,
+     151.566,
      0.774
     ],
     [
-     153.544,
+     152.89,
      2.147
     ],
     [
-     156.041,
+     155.386,
      3.089
     ],
     [
-     159.68,
+     159.025,
      5.049
     ],
     [
-     165.279,
+     164.624,
      3.214
     ],
     [
-     168.843,
+     168.188,
      4.116
     ],
     [
-     174.108,
-     1.074
+     173.454,
+     1.059
     ],
     [
-     175.632,
-     3.773
+     174.963,
+     4.052
     ],
     [
-     179.956,
-     3.954
+     179.565,
+     3.717
     ],
     [
-     184.46,
-     3.138
+     183.832,
+     3.528
     ],
     [
-     188.148,
-     5.028
+     187.91,
+     4.418
     ]
    ]
   }
@@ -709,7 +709,7 @@
   "voices": {
    "algieba": {
     "src": "audio/algieba/w11d5.mp3",
-    "duration": 374.54,
+    "duration": 378.65,
     "chapters": [
      {
       "title": "Can a small model beat the prompt?",
