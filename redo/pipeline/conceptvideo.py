@@ -132,7 +132,7 @@ def deck():
 <html lang="en" data-theme="light"><head><meta charset="utf-8"><title>{html.escape(S['title'])}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
 <style>{css}
-:root {{ --paper: #FAF5EA; --font-text: 'Inter', system-ui, sans-serif; --font-display: 'Inter', system-ui, sans-serif; --font-diagram: 'Inter', system-ui, sans-serif; }}
+:root {{ --paper: #FDFCF9; --font-text: 'Inter', system-ui, sans-serif; --font-display: 'Inter', system-ui, sans-serif; --font-diagram: 'Inter', system-ui, sans-serif; }}
 #c svg text[font-weight="700"] {{ font-weight: 600 }} #c svg text[font-weight="800"] {{ font-weight: 700 }}
 html, body {{ margin: 0; width: 1280px; height: 720px; overflow: hidden; background: var(--paper); font-family: 'Inter', system-ui, sans-serif; }}
 section[data-say] {{ display: none; }}
@@ -161,7 +161,7 @@ section[data-say] {{ display: none; }}
 {sections}
 <script>{js(SITE / "bundle.js")}</script>
 <script>{js(SITE / "library.js")}</script>
-<script>IsoDiagram.materialStops.slab = ["#F1EDE3", "#E7E2D6", "#DDD7C9", "#C9C2B1"];</script>
+<script>IsoDiagram.materialStops.slab = ["#F6F4EF", "#ECE9E3", "#E2DFD8", "#CFCBC2"];</script>
 <script>{js(SCENE)}</script>
 <script>
 (function () {{
@@ -304,6 +304,11 @@ def lufs(path, af=""):
     return float(re.findall(r"^\s+I:\s+(-?[\d.]+) LUFS", e, re.M)[-1])
 
 
+# score.py needs numpy and scipy; the labs venv of the main checkout has them when this Python does not
+_labs = [REPO / "labs/.venv/bin/python", REPO.parents[2] / "labs/.venv/bin/python" if REPO.parent.name == "worktrees" else REPO / "labs/.venv/bin/python"]
+SCOREPY = next((str(p) for p in _labs if p.exists()), sys.executable)
+
+
 def finish():
     raw = WORK / "raw.mp4"; OUT.mkdir(parents=True, exist_ok=True)
     dur = float(sh("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", raw))
@@ -315,7 +320,7 @@ def finish():
         sh("ffmpeg", "-v", "error", "-y", "-i", raw, "-vn", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-ac", "1", voice)
         # the score of music.py: cinema, a dip near 2.5 kHz, 19 dB under the voice, as long as the video
         seed = zlib.crc32(SLUG.encode()) % 1000
-        sh(sys.executable, HERE / "score.py", WORK / "timeline.json", score, "cinema", seed)
+        sh(SCOREPY, HERE / "score.py", WORK / "timeline.json", score, "cinema", seed)
         eq = "equalizer=f=2500:t=q:w=1.2:g=-5"; v = lufs(voice); m = lufs(score, eq); gain = (v - 19) - m
         sh("ffmpeg", "-v", "error", "-y", "-i", score, "-af", f"{eq},volume={gain:.2f}dB,apad,atrim=0:{dur:.3f},aformat=channel_layouts=stereo", "-ar", "48000", level)
         sh("ffmpeg", "-v", "error", "-y", "-i", raw, "-i", voice, "-i", level, "-filter_complex",
