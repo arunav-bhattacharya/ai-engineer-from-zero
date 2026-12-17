@@ -1,7 +1,7 @@
 {
  "slug": "w08d3-guards",
  "title": "Guards, and what long loops cost",
- "duration": 172.61,
+ "duration": 155.924,
  "scenes": [
   {
    "id": "pickup",
@@ -112,37 +112,19 @@
    ]
   },
   {
-   "id": "story",
-   "beat": "PAIN",
+   "id": "cost",
+   "beat": "SHOW",
    "start": 89.07,
-   "end": 105.756,
+   "end": 108.336,
    "lines": [
     {
      "start": 89.47,
-     "end": 95.911,
-     "text": "You can meet a story about a forty-seven thousand dollar agent loop, in which two agents spoke to each other for eleven days."
-    },
-    {
-     "start": 96.311,
-     "end": 105.156,
-     "text": "The story comes from a vendor, with no named company, so treat it as an anecdote. But its lesson holds: logs record a runaway loop, and they do not stop it."
-    }
-   ]
-  },
-  {
-   "id": "cost",
-   "beat": "SHOW",
-   "start": 105.756,
-   "end": 125.023,
-   "lines": [
-    {
-     "start": 106.156,
-     "end": 117.953,
+     "end": 101.266,
      "text": "Long loops also cost more than chat. First, tokens. Anthropic says that agents use about four times the tokens of chat, and multi-agent systems about fifteen times."
     },
     {
-     "start": 118.353,
-     "end": 124.423,
+     "start": 101.666,
+     "end": 107.736,
      "text": "Second, time. Every tool call adds at least one model round trip, and the context grows each time."
     }
    ]
@@ -150,17 +132,17 @@
   {
    "id": "stack",
    "beat": "BREAK",
-   "start": 125.023,
-   "end": 144.811,
+   "start": 108.336,
+   "end": 128.125,
    "lines": [
     {
-     "start": 125.423,
-     "end": 136.534,
+     "start": 108.736,
+     "end": 119.848,
      "text": "Third, errors stack up. Suppose that each step is right ninety-five percent of the time. Then ten steps in a row are all right only about sixty percent of the time."
     },
     {
-     "start": 136.934,
-     "end": 144.211,
+     "start": 120.248,
+     "end": 127.525,
      "text": "That number comes from arithmetic, not from a measured rate. But it explains why short loops are easier to trust."
     }
    ]
@@ -168,17 +150,17 @@
   {
    "id": "help",
    "beat": "SHOW",
-   "start": 144.811,
-   "end": 159.703,
+   "start": 128.125,
+   "end": 143.017,
    "lines": [
     {
-     "start": 145.211,
-     "end": 151.239,
+     "start": 128.525,
+     "end": 134.553,
      "text": "Parallel calls help with time: three independent reads cost one round trip instead of three."
     },
     {
-     "start": 151.639,
-     "end": 159.103,
+     "start": 134.953,
+     "end": 142.417,
      "text": "In our tests, the local models stopped too early, and never too late. So test the caps with a false model that never stops."
     }
    ]
@@ -186,17 +168,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 159.703,
-   "end": 172.61,
+   "start": 143.017,
+   "end": 155.924,
    "lines": [
     {
-     "start": 160.103,
-     "end": 167.611,
+     "start": 143.417,
+     "end": 150.925,
      "text": "So cap the run in your code: steps, tokens, repeats and time. Keep loops short, because errors and tokens both stack up."
     },
     {
-     "start": 168.011,
-     "end": 172.01,
+     "start": 151.325,
+     "end": 155.324,
      "text": "Next, in the lesson Workflow or agent, we ask when plain code beats a loop."
     }
    ]
