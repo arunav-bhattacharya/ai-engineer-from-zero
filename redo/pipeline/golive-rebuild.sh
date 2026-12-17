@@ -66,7 +66,7 @@ sleep 20
 
 echo "== live checks"
 U=https://ai-engineer-from-zero.ai-arunav.workers.dev
-for u in / /lessons/w00s/ /lessons/w01d1/ /lessons/search.json /videos/ /redo/w01d1/ $(for L in "${NEW[@]}"; do echo /lessons/$L/; done); do   # /redo/: 301
+for u in / /lessons/w00s/ /lessons/w01d1/ /lessons/search.json /videos/ /diagrams/ /redo/w01d1/ $(for L in "${NEW[@]}"; do echo /lessons/$L/; done); do   # /redo/: 301
   printf '%-16s %s\n' "$u" "$(curl -s -o /dev/null -w '%{http_code}' "$U$u")"; done
 curl -s "$U/" | grep -o 'Start with section 1' | head -1
 

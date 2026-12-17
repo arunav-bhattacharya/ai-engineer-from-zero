@@ -61,10 +61,11 @@ python3 redo/pipeline/live_index.py   # live.json: which lesson pages are live
 python3 redo/pipeline/landing.py      # the landing page at /: its course map marks the live lessons
 python3 redo/pipeline/search_index.py # the site search: web/redo/search.json
 python3 redo/pipeline/videospage.py   # the video playlist page at /videos/ (web/videos)
+python3 redo/pipeline/diagramspage.py # the diagram playlist page at /diagrams/ and its stage files (web/diagrams)
 python3 redo/pipeline/sitepages.py    # the short route, the glossary, the project review and the 404 page (web/route, web/glossary, web/review, web/404.html)
 
 [ $DRY = 1 ] && { echo "dry run: nothing committed"; exit 0; }
-git add redo/content redo/videos redo/site redo/sample web/redo web/videos web/home web/route web/glossary web/review web/404.html
+git add redo/content redo/videos redo/site redo/sample web/redo web/videos web/diagrams web/home web/route web/glossary web/review web/404.html
 # nothing staged: an earlier go-live or rebuild already carried these files, so there is nothing to commit or deploy
 git diff --cached --quiet && { echo "nothing new: HEAD already has these files; no commit, push or deploy"; exit 0; }
 MSG="Go live: ${LIDS[*]+${LIDS[*]}}"; [ $REBUILD = 1 ] && MSG="Rebuild every live page: $WHY"
