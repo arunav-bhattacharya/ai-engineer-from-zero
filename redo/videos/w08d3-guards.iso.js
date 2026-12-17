@@ -7,7 +7,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { pickup: 'Guards the model cannot pass', three: 'Three guards in the file', why: 'Why max_tokens is not enough', card: 'Two limits on a card', defaults: 'Framework step caps', setcap: 'Set the cap yourself', story: 'A loop that ran for days', cost: 'Tokens and time', stack: 'Errors stack up', help: 'What helps', moral: 'The moral' };
+  var BEAT = { pickup: 'Guards the model cannot pass', three: 'Three guards in the file', why: 'Why max_tokens is not enough', card: 'Two limits on a card', defaults: 'Framework step caps', setcap: 'Set the cap yourself', cost: 'Tokens and time', stack: 'Errors stack up', help: 'What helps', moral: 'The moral' };
   var BLUE = '#a9c5e8', GREEN = '#b3d79f', ORANGE = '#f3b47f', VIOLET = '#cbbae6', RED = '#f2a7a0';
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -117,17 +117,6 @@
       r.over += col(0, 'set the cap yourself', 'mint', inA(lt, f(0, .2)), 'check');
       r.over += col(1, 'OpenAI SDK: 10', 'plain', inA(lt, f(0, .55)));
       r.over += col(2, 'LangChain4j: 100', 'plain', inA(lt, f(0, .75)));
-      return r;
-    },
-
-    story: function (lt, L, E) {
-      var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'Agent A' }, { k: 'coins', n: '$47K?', o: { stacks: [4, 6] }, hi: true }, { k: 'model', n: 'Agent B' });
-      r.over += col(0, 'two agents, 11 days', 'danger', inA(lt, f(0, .5)));
-      r.over += col(2, 'a vendor retelling', 'sand', inA(lt, f(1, .1)));
-      r.over += col(3, 'no named company', 'sand', inA(lt, f(1, .25)));
-      r.over += col(4, 'an anecdote', 'plain', inA(lt, f(1, .45)));
-      r.over += col(5, 'logs record it, not stop it', 'violet', inA(lt, f(1, .85)));
       return r;
     },
 
