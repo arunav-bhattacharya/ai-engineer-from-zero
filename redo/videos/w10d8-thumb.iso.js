@@ -90,9 +90,9 @@
 
     vote: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'person', n: 'User', o: { role: 'customer', face: 'right' } }, { k: 'app', n: 'Late fee: $25', tone: 'danger', hi: lt < L[1] }, { k: 'ledger', n: 'traces.jsonl', hi: lt >= L[1] });
-      r.over += col(0, '"how much is the late fee"', 'plain', inA(lt, f(0, .2)));
-      r.over += col(1, 'cites source 1: $25', 'sand', inA(lt, f(0, .7)));
+      var r = trio(lt, { k: 'person', n: 'User', o: { role: 'customer', face: 'right' } }, { k: 'app', n: 'Crypto wallet?', tone: 'danger', hi: lt < L[1] }, { k: 'ledger', n: 'traces.jsonl', hi: lt >= L[1] });
+      r.over += col(0, '"How do I add a crypto wallet?"', 'plain', inA(lt, f(0, .2)));
+      r.over += col(1, 'cites [4]: a gift card is fine', 'sand', inA(lt, f(0, .7)));
       r.over += col(2, 'thumbs down', 'danger', inA(lt, f(0, .92)));
       r.over += col(4, 'grep the trace ID', 'violet', inA(lt, f(1, .35)));
       r.over += col(5, 'search results + the answer', 'plain', inA(lt, f(1, .85)));
@@ -101,23 +101,23 @@
 
     read: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, out = lt >= L[1];
-      var r = trio(lt, { k: 'vdb', n: 'Search', tone: out ? 'mint' : 'plain' }, { k: 'docs', n: 'Fee amount: $30', tone: out ? 'mint' : 'plain' }, { k: 'model', n: 'Answer: $25', tone: out ? 'danger' : 'plain', hi: out });
+      var r = trio(lt, { k: 'vdb', n: 'Search', tone: out ? 'mint' : 'plain' }, { k: 'docs', n: '[4] Not accepted', tone: out ? 'mint' : 'plain' }, { k: 'model', n: 'Answer: wrong', tone: out ? 'danger' : 'plain', hi: out, dx: 30 });
       r.over += col(0, 'Make a guess', 'sand', win(lt, f(0, .6), L[1]));
       r.over += col(0, 'search: the right chunk', 'mint', inA(lt, f(1, .2)), 'check');
-      r.over += col(1, 'the chunk says $30', 'mint', inA(lt, f(1, .5)));
-      r.over += col(2, 'the answer contradicts it', 'danger', inA(lt, f(1, .9)));
-      r.over += col(4, 'fix the prompt, not search', 'violet', inA(lt, f(2, .7)));
+      r.over += col(1, 'no gift card, no cash', 'mint', inA(lt, f(1, .5)));
+      r.over += col(2, 'the model turned it around', 'danger', inA(lt, f(1, .9)));
+      r.over += col(4, 'right answer: the refusal', 'violet', inA(lt, f(2, .7)));
       return r;
     },
 
     case: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, pass = lt >= f(1, .7);
-      var r = trio(lt, { k: 'ledger', n: 'The vote' }, { k: 'form', n: 'late-fee-feedback', hi: true }, { k: 'docs', n: pass ? 'Suite: it passes' : 'Test suite', tone: lt >= L[1] ? (pass ? 'mint' : 'danger') : 'plain' });
+      var r = trio(lt, { k: 'ledger', n: 'The vote' }, { k: 'form', n: 'crypto-wallet case', hi: true }, { k: 'docs', n: pass ? 'Suite: it passes' : 'Test suite', tone: lt >= L[1] ? (pass ? 'mint' : 'danger') : 'plain' });
       r.over += col(0, 'the question, word for word', 'plain', inA(lt, f(0, .55)));
       r.over += col(1, 'tag: from-feedback', 'plain', inA(lt, f(0, .9)));
-      r.over += col(2, 'run: it fails first', 'danger', inA(lt, f(1, .35)));
-      r.over += col(3, 'fix the prompt', 'plain', inA(lt, f(1, .6)));
-      r.over += col(4, 'run again: it passes', 'mint', inA(lt, f(1, .9)), 'check');
+      r.over += col(2, '5 runs: passed 5 of 5', 'danger', inA(lt, f(1, .2)));
+      r.over += col(3, 'suite: temperature 0', 'plain', inA(lt, f(1, .5)));
+      r.over += col(4, 'eval the path users get', 'mint', inA(lt, f(1, .9)), 'check');
       return r;
     },
 

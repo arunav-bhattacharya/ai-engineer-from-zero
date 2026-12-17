@@ -13,15 +13,15 @@
    "The feedback file holds one line per vote, with a score of zero or one. And the events file holds quiet signals, such as stop and regenerate.",
    "Before anything goes to a file, the card numbers in the question get a mask, as in P I I and privacy."]},
   {"id": "vote", "beat": "SHOW", "lines": [
-   "Now follow one vote. A user asks: how much is the late fee? The answer streams in, cites source one, and says twenty-five dollars. The user clicks thumbs down.",
+   "Now follow one vote. Mia asks: how do I add a crypto wallet? The answer streams in, cites source four, and says that she can pay with a credit card or a gift card. She clicks thumbs down.",
    "One search for the trace I D pulls the root span out of the trace file. It shows what search returned, and what the bot said."]},
   {"id": "read", "beat": "PREDICT + BREAK", "lines": [
    "Read it as in Tracing. Which step goes wrong first? Make a guess.",
-   "Search finds the right chunk, about the fee amount, and that chunk says thirty dollars. So retrieval works, and the answer contradicts a good chunk.",
-   "Error analysis tells you what that means: fix the prompt or the model, and leave search alone."]},
+   "Search finds the right chunk, and that chunk says that you cannot pay with a gift card. So retrieval works, and the model turned the chunk around.",
+   "The docs do not name crypto, so the right answer is the refusal. In thirty-one runs of this question, one answer made this error."]},
   {"id": "case", "beat": "SHOW", "lines": [
    "Now turn the vote into a regression case. Keep the question word for word, and tag its source.",
-   "Run the suite, and watch the new case fail before you change anything. Then fix the prompt, run it again, and see it pass."]},
+   "Run it five times. It passed five of five, because the suite runs at temperature zero, and the page does not. So make the eval call the path that users get."]},
   {"id": "tell", "beat": "GUARDRAIL", "lines": [
    "Two more points. The guidebook from Google says: tell people what their feedback changes. And a copy button is the one event Streamlit cannot see, because copying happens inside the browser.",
    "The lesson User feedback goes deeper on which signals to trust."]},
