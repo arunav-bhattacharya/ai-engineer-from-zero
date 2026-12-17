@@ -1,7 +1,7 @@
 /* w11d2 · Running models locally: the lesson stage, on the floor grid (x = 14i, y = 7j, i + j even).
    Step 1 is a cross around a signpost (the base URL in llm.py): your app -(U)-> signpost, then -(V)-> Ollama,
    -(U)-> LM Studio and -(-V)-> MLX, each a server.
-   Steps 2, 4 and 5 share one memory tray (a Budget along V, 21 cells of 1 GB, the red wall at about 21 GB: the GPU
+   Steps 2, 4 and 5 share one memory tray (a Budget along V, 27 cells of 1 GB, the red wall at about 27 GB, or 25 GiB: the GPU
    share of a 32 GB Mac). In steps 2 and 4 a model -(V)-> the tray; in step 5 your app -(U)-> Ollama -(V)-> the tray.
    Step 3 is quantization by hand: four 16-bit weights as bricks along V, each -(U)-> its 4-bit whole number.
    Step 6: your app -(-V)-> Ollama, and the internet (a globe) -(U)-> a gate (the bind address) -(U)-> Ollama.
@@ -10,7 +10,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
   var R = { app: G.app(-140, -84), sign: G.signpost(0, -14), oll: G.server(140, -84), lms: G.server(140, 56), mlx: G.server(-140, 56) };   // the hub near the centre
-  var TR = G.budget(70, -21, 21), MO = G.model(-168, 98);
+  var TR = G.budget(70, -21, 27), MO = G.model(-168, 98);
   var TU = { app: G.app(-308, 28), oll: G.server(-168, 98), watch: G.stopwatch(-364, -126) };
   var QB = [[-168, 42], [-112, 14], [-56, -14], [0, -42]];   // the 16-bit row along V; the 4-bit row is 6 cells along U
   var QV = ['0.12', '-0.31', '0.05', '0.27'], QI = ['3', '-7', '1', '6'];
@@ -47,8 +47,8 @@
       pk: function () { return pk; }, anims: anims
     };
   }
-  function tray(parts, hi, enter) { return D.Budget({ x: TR.x, y: TR.y, cap: 21, parts: parts, highlight: hi, enter: enter }); }
-  var TRAY_PILL = function (tone) { return P({ x: 300, y: -150, text: 'GPU memory: about 21 GB, 1 GB a cell', tone: tone || 'plain' }); };
+  function tray(parts, hi, enter) { return D.Budget({ x: TR.x, y: TR.y, cap: 27, parts: parts, highlight: hi, enter: enter }); }
+  var TRAY_PILL = function (tone) { return P({ x: 300, y: -150, text: 'GPU memory: 25 GiB (27 GB), 1 GB a cell', tone: tone || 'plain' }); };
 
   // Step 1: the base URL in llm.py picks one of three runners
   function runners(b) {
@@ -68,7 +68,7 @@
     over += P({ x: R.sign.x, y: R.sign.y - 96, text: 'the base URL picks the runner', tone: 'sand' });
     if (now(0)) over += side([['Ollama: the course default', 'mint']], true, 'L') + side([['one app, one pull, one API', 'plain']], true, 'R');
     if (now(1)) over += side([['all three speak the OpenAI API', 'mint']], true, 'L') + side([['to switch: change only the base URL', 'sand']], true, 'R');
-    if (now(2)) over += side([['one pool of memory for CPU and GPU', 'mint']], true, 'L') + side([['32 GB Mac: about 21 GB for the GPU', 'sand'], ['a community figure', 'plain']], true, 'R');
+    if (now(2)) over += side([['one pool of memory for CPU and GPU', 'mint']], true, 'L') + side([['32 GB test Mac: about 25 GiB for the GPU', 'sand'], ['other Macs differ', 'plain']], true, 'R');
     var m = mover();
     if (now(0) || now(2)) { m.go('as', 'q', 'req'); m.go('so', 'q2', 'req', { delay: 1200 }); m.go('so', 'a', 'back', { delay: 2400, back: true }); }
     if (now(1)) { m.go('as', 'q', 'req'); m.go('sm', 'q2', 'req', { delay: 1200 }); m.go('sl', 'q3', 'req', { delay: 1200 }); }
@@ -92,7 +92,7 @@
     if (now(0) || now(1)) m.go('mt', 'w', 'write', { duration: 1400 });
     if (now(2)) { m.go('mt', 'w', 'write', { duration: 900 }); m.go('mt', 'w2', 'write', { duration: 900, delay: 900 }); }
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
-      label: 'An 8B model loads its weights into a memory tray of 21 cells, one GB each, with a red wall at about 21 GB. In bf16 the weights fill 16 cells. At 4-bit they fill 5 cells, and 11 GB are free again. A table of llama.cpp results shows smaller files run faster.' };
+      label: 'An 8B model loads its weights into a memory tray of 27 cells, one GB each, with a red wall at about 27 GB. In bf16 the weights fill 16 cells. At 4-bit they fill 5 cells, and 11 GB are free again. A table of llama.cpp results shows smaller files run faster.' };
   }
 
   // Step 3: four weights become a scale and four small whole numbers
@@ -125,10 +125,10 @@
     var kv = [1, 4, 17, 1][b];
     var parts = [{ n: 5, label: 'weights: 5 GB', mat: 'blue' }, { n: kv, label: kv > 3 ? 'KV cache: ' + (kv === 4 ? '4.3' : '17') + ' GB' : '', mat: 'yellow' }];
     var ents = tray(parts, now(2), false) + D.Model({ x: MO.x, y: MO.y, mat: 'blue' });
-    var over = pill(MO, '8B model, 4-bit') + TRAY_PILL(now(2) ? 'danger' : 'plain');
+    var over = pill(MO, '8B model, 4-bit') + TRAY_PILL(now(2) ? 'sand' : 'plain');
     if (now(0)) over += ul([['each layer saves a key and a value per token', 'sand'], ['2 × layers × KV heads × head size × 2 bytes', 'plain']], true) + lr([['example 8B: about 131 KB per token', 'mint']], true);
     if (now(1)) over += ul([['4,096 tokens: about 0.5 GB', 'mint']], true) + lr([['32,768 tokens: about 4.3 GB', 'sand']], true);
-    if (now(2)) over += ul([['131,072 tokens: about 17 GB', 'danger']], true) + lr([['5 + 17 = 22 GB: past the wall', 'danger']], true);
+    if (now(2)) over += ul([['131,072 tokens: about 17 GB', 'danger']], true) + lr([['5 + 17 = 22 GB: most of the tray', 'sand']], true);
     if (now(3)) {
       over += ul([['Ollama default: about 4,000 tokens', 'sand'], ['(on GPUs under 24 GiB)', 'plain']], true);
       over += lr([['longer text: cut, with no error', 'danger'], ['raise num_ctx on purpose', 'mint']], true);
@@ -138,7 +138,7 @@
     m.go('mt', 't2', 'req', { duration: 1000, delay: 500 });
     if (now(2)) m.go('mt', 't3', 'req', { duration: 1000, delay: 1000 });
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
-      label: 'The memory tray holds 5 GB of 4-bit weights and a yellow KV cache. The cache grows with each token: about 0.5 GB at 4,096 tokens, 4.3 GB at 32,768 and 17 GB at 131,072, where the total spills past the wall. Ollama starts with a window of about 4,000 tokens and cuts longer text with no error.' };
+      label: 'The memory tray holds 5 GB of 4-bit weights and a yellow KV cache. The cache grows with each token: about 0.5 GB at 4,096 tokens, 4.3 GB at 32,768 and 17 GB at 131,072, where the total fills most of the tray. Ollama starts with a window of about 4,000 tokens and cuts longer text with no error.' };
   }
 
   // Step 5: Ollama settings change what sits in the tray
@@ -148,7 +148,7 @@
     L.ao = D.Connect(TU.app, TU.oll, { id: 'ao', variant: 'solid' });
     L.ot = D.Connect(TU.oll, TR, { id: 'ot', variant: 'solid' });
     var parts = b === 0 ? [{ n: 5, label: 'weights: 5 GB', mat: 'blue' }, { n: 1, mat: 'yellow' }]
-      : b === 1 ? [{ n: 18, label: 'weights: 18 GB', mat: 'blue' }, { n: 5, label: 'cache', mat: 'yellow' }]
+      : b === 1 ? [{ n: 24, label: 'weights: 24 GB', mat: 'blue' }, { n: 5, label: 'cache', mat: 'yellow' }]
       : b === 2 ? [{ n: 5, label: 'weights: 5 GB', mat: 'blue' }, { n: 4, label: 'cache 1', mat: 'yellow' }, { n: 4, label: 'cache 2', mat: 'yellow' }]
       : [{ n: 5, label: 'weights: 5 GB', mat: 'blue' }, { n: 2, mat: 'yellow' }, { n: 2, mat: 'yellow' }];
     var ents = tray(parts, now(1)) + D.Server({ x: TU.oll.x, y: TU.oll.y, units: 2, mat: 'blue', highlight: now(0) }) +
@@ -207,10 +207,10 @@
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var run = s === 0 ? [['Ollama, the default', 'good'], ['Any of three, by base URL', 'good'], ['Ollama, the default', 'good']][b]
       : s === 4 ? ['Ollama, tuned', 'good'] : s === 5 ? ['Ollama, on your Mac', 'good'] : ['Ollama', 'good'];
-    var mem = s === 0 ? (b < 2 ? ['Not sized yet', 'warn'] : ['About 21 GB for the GPU', 'good'])
+    var mem = s === 0 ? (b < 2 ? ['Not sized yet', 'warn'] : ['About 25 GiB for the GPU', 'good'])
       : s === 1 ? [['Weights: 16 GB', 'warn'], ['Weights: 5 GB', 'good'], ['5 GB, and faster', 'good']][b]
       : s === 2 ? ['Half a byte per weight', 'good']
-      : s === 3 ? [['5 GB, plus 131 KB a token', 'good'], ['5 GB, plus a 4.3 GB cache', 'good'], ['22 GB: past the wall', 'bad'], ['5 GB, plus a 0.5 GB cache', 'good']][b]
+      : s === 3 ? [['5 GB, plus 131 KB a token', 'good'], ['5 GB, plus a 4.3 GB cache', 'good'], ['22 GB: most of the tray', 'warn'], ['5 GB, plus a 0.5 GB cache', 'good']][b]
       : s === 4 ? [['5 GB, loaded for 5 minutes', 'good'], ['Too big: part on the CPU', 'bad'], ['Two caches: 13 GB', 'warn'], ['Smaller caches: 9 GB', 'good']][b]
       : ['Sized and tuned', 'good'];
     var risk = s === 0 ? ['Nothing yet', 'good']
