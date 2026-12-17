@@ -65,7 +65,7 @@
   var Pill = D.Pill, K = D.Packet;
   var LARGE = { top: '#fff3d6', side: '#f6cd82' };   // the large van: butter, so the two vans differ at a glance
   var O = {
-    nina: G.person(0, -126), docs: G.docs(-154, -133), bill: G.receipt(154, -147),
+    nina: G.person(0, -112), docs: G.docs(-154, -133), bill: G.receipt(154, -147),
     small: G.van(-182, -21), large: G.van(182, -21), door: G.frontDoor(0, 14)
   };
   var ROW = [[-300, -200], [-300, -166], [-300, -132], [300, -200], [300, -166], [300, -132]].map(function (p) { return { x: p[0], y: p[1] }; });
