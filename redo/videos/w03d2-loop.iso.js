@@ -94,7 +94,7 @@
       over += rail('Keep it? Pause, and make a guess.', 'violet', inA(lt, f(0, .6)) * (lt < L[1] ? 1 : 0), 1);
       over += rail('A question that never got an answer: remove it', 'ink', inA(lt, L[1] + .2) * (lt < L[2] ? 1 : 0));
       over += rail('Keep the history append only', 'ink', inA(lt, L[2] + .2) * (help ? 0 : 1));
-      over += pill(COL(4).x, COL(4).y, 'edit earlier turns: rejected', 'danger', inA(lt, f(2, .45)) * (help ? 0 : 1));
+      over += pill(COL(4).x, COL(4).y, 'changed thinking block: rejected', 'danger', inA(lt, f(2, .45)) * (help ? 0 : 1));
       if (help) {
         over += rail('llm.py stores only the text of each reply', 'mint', inA(lt, L[3] + .2));
         over += pill(COL(4).x, COL(4).y, 'thinking blocks: dropped', 'sand', inA(lt, f(3, .3)));

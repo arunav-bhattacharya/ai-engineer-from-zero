@@ -1,7 +1,7 @@
 {
  "slug": "w03d2-loop",
  "title": "Building the list, and why the model stopped",
- "duration": 198.541,
+ "duration": 199.332,
  "scenes": [
   {
    "id": "ask",
@@ -76,26 +76,26 @@
    "id": "fail",
    "beat": "PREDICT + SHOW",
    "start": 64.335,
-   "end": 89.393,
+   "end": 90.184,
    "lines": [
     {
      "start": 64.736,
-     "end": 70.475,
+     "end": 70.381,
      "text": "Now say a call fails. You just added a user message. What goes wrong if you keep it?"
     },
     {
-     "start": 71.175,
-     "end": 75.26,
+     "start": 71.081,
+     "end": 75.372,
      "text": "The next call carries a question that never got an answer. So remove it."
     },
     {
-     "start": 75.66,
-     "end": 81.201,
-     "text": "Keep the history append only. If you edit earlier turns, Claude can reject the next call."
+     "start": 75.772,
+     "end": 82.321,
+     "text": "Keep the history append only. If you change a thinking block of an earlier reply, Claude rejects the call."
     },
     {
-     "start": 81.601,
-     "end": 88.793,
+     "start": 82.721,
+     "end": 89.584,
      "text": "The shared helper stores only the text of each reply, and drops thinking blocks. So the same list works on every provider."
     }
    ]
@@ -103,27 +103,27 @@
   {
    "id": "parcel",
    "beat": "ANALOGY + MAP",
-   "start": 89.393,
-   "end": 126.374,
+   "start": 90.184,
+   "end": 127.165,
    "lines": [
     {
-     "start": 89.793,
-     "end": 94.931,
+     "start": 90.584,
+     "end": 95.722,
      "text": "Now the check on every reply. Think of a parcel that arrives with a short note from the driver."
     },
     {
-     "start": 95.331,
-     "end": 104.825,
+     "start": 96.122,
+     "end": 105.616,
      "text": "Delivered in full. The truck was full, so part of the order stayed behind. Stopped at the address you named. Waiting for your signature. Or refused at the door."
     },
     {
-     "start": 105.225,
-     "end": 118.07,
+     "start": 106.016,
+     "end": 118.861,
      "text": "Map it. The note is the stop reason. Delivered in full is end turn. A full truck is max tokens. Your address is a stop sequence. The signature is tool use. And refused is refusal."
     },
     {
-     "start": 118.47,
-     "end": 125.774,
+     "start": 119.261,
+     "end": 126.565,
      "text": "The picture breaks on cost. A refused parcel costs you nothing. A refusal from the model still costs you the call."
     }
    ]
@@ -131,32 +131,32 @@
   {
    "id": "reasons",
    "beat": "NAME",
-   "start": 126.374,
-   "end": 152.701,
+   "start": 127.165,
+   "end": 153.492,
    "lines": [
     {
-     "start": 126.774,
-     "end": 132.153,
+     "start": 127.565,
+     "end": 132.945,
      "text": "Every Claude response carries a stop reason, a field that says why the model stopped writing."
     },
     {
-     "start": 132.553,
-     "end": 136.263,
+     "start": 133.345,
+     "end": 137.054,
      "text": "End turn: the model finished normally. This is the one that you want."
     },
     {
-     "start": 136.663,
-     "end": 142.019,
+     "start": 137.454,
+     "end": 142.81,
      "text": "Max tokens: it hit your cap. The text is cut off, maybe in the middle of a word."
     },
     {
-     "start": 142.419,
-     "end": 148.639,
+     "start": 143.21,
+     "end": 149.43,
      "text": "Stop sequence: it wrote one of the stop strings that you passed. Tool use: it wants your code to run a tool."
     },
     {
-     "start": 149.039,
-     "end": 152.101,
+     "start": 149.83,
+     "end": 152.892,
      "text": "Refusal: the model declined, and you still pay for the call."
     }
    ]
@@ -164,27 +164,27 @@
   {
    "id": "think",
    "beat": "GUARDRAIL",
-   "start": 152.701,
-   "end": 191.786,
+   "start": 153.492,
+   "end": 192.578,
    "lines": [
     {
-     "start": 153.101,
-     "end": 160.001,
+     "start": 153.892,
+     "end": 160.792,
      "text": "Max tokens needs care on models that think. The cap covers the hidden thinking plus the visible text."
     },
     {
-     "start": 160.401,
-     "end": 167.395,
+     "start": 161.192,
+     "end": 168.186,
      "text": "Thinking counts as billed output, even though you never see it. So a small cap can run out before the answer starts."
     },
     {
-     "start": 167.795,
-     "end": 180.847,
+     "start": 168.586,
+     "end": 181.638,
      "text": "Open A I has the same trap under other names. A reply that hits max output tokens comes back with the status incomplete, sometimes before any visible text. You pay, and get no answer."
     },
     {
-     "start": 181.247,
-     "end": 191.186,
+     "start": 182.038,
+     "end": 191.978,
      "text": "Open A I suggests that you reserve at least twenty-five thousand tokens while you experiment with reasoning models. And read the text with output text, never by position."
     }
    ]
@@ -192,17 +192,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 191.786,
-   "end": 198.541,
+   "start": 192.578,
+   "end": 199.332,
    "lines": [
     {
-     "start": 192.186,
-     "end": 193.941,
+     "start": 192.978,
+     "end": 194.732,
      "text": "Append, call, append."
     },
     {
-     "start": 194.441,
-     "end": 197.941,
+     "start": 195.232,
+     "end": 198.732,
      "text": "Then read the stop reason, before you trust the text."
     }
    ]
