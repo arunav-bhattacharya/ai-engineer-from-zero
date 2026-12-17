@@ -1,12 +1,12 @@
 """Build the site search index from the live lesson pages.
 
-It reads every web/redo/LID/index.html (what readers see, so the index never drifts from the page) and keeps the
+It reads every web/lessons/LID/index.html (what readers see, so the index never drifts from the page) and keeps the
 text of each part that has an anchor: the theory parts (#sec-N), the videos (#v-SLUG), the picture, the worked
 example, the code, the common mistake, the task, explain it back, the assessment, the recap, the terms and go deeper.
 Diagrams (svg), scripts and styles are left out. Each lesson carries its number and section label as the landing page
 course map shows them; a learner never sees a week, a day or a lesson id.
 
-Writes web/redo/search.json: every live lesson (all of them are public). redo/site/search.js loads it.
+Writes web/lessons/search.json: every live lesson (all of them are public). redo/site/search.js loads it.
 golive.sh runs this after landing.py.
 usage: python3 redo/pipeline/search_index.py
 """
@@ -107,7 +107,7 @@ def label(lid):  # the line under the lesson title in a search result; the numbe
 
 def lesson(lid):
     p = Page()
-    p.feed((WEB / "redo" / lid / "index.html").read_text())
+    p.feed((WEB / "lessons" / lid / "index.html").read_text())
     parts = []
     for c in p.parts:
         x = re.sub(r"\s+([.,;:!?)])", r"\1", " ".join("".join(c["x"]).split()))  # "rule ." -> "rule." after a bold edge
@@ -127,8 +127,8 @@ def order_key(lid):
     return (m[1] == "pyd", int(m[2]), 0 if m[4] else int(m[3] or 0)) if m else (True, 999, 0)
 
 
-live = sorted((p.name for p in (WEB / "redo").iterdir() if (p / "index.html").exists()), key=order_key)
+live = sorted((p.name for p in (WEB / "lessons").iterdir() if (p / "index.html").exists()), key=order_key)
 idx = [lesson(l) for l in live]
-out = WEB / "redo/search.json"
+out = WEB / "lessons/search.json"
 out.write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")))
 print(f"search: {out.relative_to(REPO)} ({len(idx)} lessons, {sum(len(r['p']) for r in idx)} parts, {out.stat().st_size // 1024} KB)")

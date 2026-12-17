@@ -52,7 +52,7 @@ const CODE = `
 (async () => {
   let fails = 0;
   await require('./pagepool')(pptr, process.argv.slice(2), p => p.setViewport({ width: 1400, height: 900, deviceScaleFactor: 1 }), async (p, l) => {
-    const url = (process.env.TEXTCHECK_URL || (process.env.CHECK_BASE || 'http://localhost:8767') + '/redo/{lid}/').replace('{lid}', l);
+    const url = (process.env.TEXTCHECK_URL || (process.env.CHECK_BASE || 'http://localhost:8767') + '/lessons/{lid}/').replace('{lid}', l);
     await p.goto(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { waitUntil: 'networkidle2' });
     await p.evaluate(() => document.fonts.ready);
     const r = await p.evaluate(CODE);

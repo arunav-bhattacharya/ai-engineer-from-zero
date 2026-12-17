@@ -26,8 +26,8 @@ long-lived branches.
 | `redo/site/` | The page frame: `shell.html`, styles, `app.js`, the diagram library | HTML, CSS, JS |
 | `redo/course.json` | The course plan: sections, lesson order, titles, minutes | JSON |
 | `redo/pipeline/` | The scripts that voice, render, build and publish | Python, Bash, JS |
-| `redo/sample/LID/` | A built lesson: `index.html`, audio, videos, captions, timelines | built |
-| `web/` | What the worker serves: `web/redo/LID/` (copies of `redo/sample`), `web/home/` | built |
+| `redo/sample/LID/` | A built lesson: `index.html`, audio, videos, captions, timelines (the one build folder, in git) | built |
+| `web/` | What the worker serves: `web/lessons/LID/` (hard links to `redo/sample`, made by `lesson.py LID publish`, not in git), `web/home/` | built |
 | `worker/index.js` | The Cloudflare worker: the landing page, media Range requests, redirects for old links | JavaScript |
 | `labs/` | The starter repo that the lessons build | Python |
 | `research_notes/` | The research behind each section | Markdown |
@@ -46,13 +46,15 @@ Markdown.
 ## How the site is served
 
 ```
-browser ──> Cloudflare worker (worker/index.js) ──> static files in web/
+browser ──> static files in web/ (Cloudflare assets); the worker (worker/index.js) runs only for the paths in
+            wrangler.jsonc run_worker_first: /, old links, and the media (*.mp3, *.mp4) for Range requests
               │
-              ├─ /                  landing page (web/home)
-              ├─ /redo/LID/         a lesson page, with its media (the worker answers Range requests)
-              ├─ /redo/search.json  the site search index
-              ├─ /login?next=PATH   old link to the retired sign-in: sent on to PATH
-              └─ /app, /index.html  old links: sent to /, which sends /#LID on to /redo/LID/
+              ├─ /                    landing page (web/home), through the worker
+              ├─ /lessons/LID/        a lesson page (web/lessons/LID, plain asset); its mp3 and mp4 go through the worker
+              ├─ /lessons/search.json the site search index
+              ├─ /redo/LID/           old link: 301 to /lessons/LID/
+              ├─ /login?next=PATH     old link to the retired sign-in: sent on to PATH
+              └─ /app, /index.html    old links: sent to /, which sends /#LID on to /lessons/LID/
 ```
 
 Every page is public. There is no sign-in and no account: progress (`redo/site/track.js`) and highlights
@@ -118,15 +120,17 @@ It rebuilds every live page from `HEAD`, runs the same checks on the lessons you
 and deploys. If the change needs new audio or video, run those stages and commit `redo/sample/LID` first.
 
 **The bare scripts.** `redo/pipeline/golive.sh` is the step under both wrappers (`--dry` builds with no commit or
-deploy). `npx wrangler deploy` alone uploads `web/` as it is.
+deploy). `npx wrangler deploy` alone uploads `web/` as it is: `web/lessons/` is not in git, so run
+`lesson.py LID publish` for every live lesson (or `golive.sh --dry --rebuild`) first in a fresh checkout.
 
 ## Other scripts
 
 | Script | Job |
 |---|---|
 | `landing.py` | The landing page and course map (`web/home/`) |
-| `live_index.py` | `web/redo/live.json`: which lesson pages are live |
-| `search_index.py` | The site search (`web/redo/search.json`) |
+| `live_index.py` | `web/lessons/live.json`: which lesson pages are live |
+| `facts.py` | Short-life facts (`labs/facts.json`: model ids, prices, versions, each with a source and a check date): lists old facts and pages or labs that state another value (a warning in the go-live checks) |
+| `search_index.py` | The site search (`web/lessons/search.json`) |
 | `textcheck.js`, `bounds.js`, `phonecheck.js` | The page checks that the go-live wrappers run |
 | `weekwords.py` | Finds "Week N" and "Day N" in text that learners see |
 | `coursetime.py` | Reading and watching time per lesson |

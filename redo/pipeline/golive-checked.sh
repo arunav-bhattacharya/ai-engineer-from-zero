@@ -21,7 +21,7 @@ FAILS=0
 if [ "${CHECK_FIRST:-0}" = 1 ]; then fail() { stop "$1"; }; else fail() { echo "CHECK FAILED: $1"; FAILS=$((FAILS+1)); }; fi
 
 run_checks() {
-LIVE=$(ls web/redo | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$')
+LIVE=$(ls redo/sample | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$')
 echo "live pages: $(echo "$LIVE" | wc -l | tr -d ' ')"
 
 # Check only what can have changed since the last go-live (FULL=1 checks every given lesson):
@@ -33,7 +33,7 @@ if [ "${FULL:-0}" = 1 ] || [ -z "$LASTGL" ] || ! git diff --quiet "$LASTGL" HEAD
 else
   CHK=(); for L in "${NEW[@]}"; do
     # a lesson that was not live at the last go-live is new, even when its files merged before that go-live
-    if ! git cat-file -e "$LASTGL:web/redo/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/content/$L.json" "redo/content/$L.tour.json" "redo/content/$L.narration.json" "redo/site/scenes/$L.js" "redo/site/figs/$L.js" $(ls redo/content/videos/$L-*.json redo/videos/$L-* 2>/dev/null); then CHK+=("$L"); fi
+    if ! git cat-file -e "$LASTGL:redo/sample/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/content/$L.json" "redo/content/$L.tour.json" "redo/content/$L.narration.json" "redo/site/scenes/$L.js" "redo/site/figs/$L.js" $(ls redo/content/videos/$L-*.json redo/videos/$L-* 2>/dev/null); then CHK+=("$L"); fi
   done
   for L in w00 w00s w03d1 w07d1 w11d1 w14d7; do [[ " ${NEW[*]} " == *" $L "* && " ${CHK[*]:-} " != *" $L "* ]] && CHK+=("$L"); done
   echo "== diagram checks: ${#CHK[@]} lessons (changed since ${LASTGL:0:8}, plus samples): ${CHK[*]:-}"
@@ -65,7 +65,7 @@ B=$(node redo/pipeline/bounds.js "${CHK[@]}" 2>&1 | tail -n 400); echo "$B"
 # changed, every diagram changed with it.
 if [ "${FULL:-0}" = 1 ] || [ -z "$LASTGL" ] || ! git diff --quiet "$LASTGL" HEAD -- redo/site/bundle.js redo/site/library.js; then DCHK=("${NEW[@]}")
 else DCHK=(); for L in "${NEW[@]}"; do
-  if ! git cat-file -e "$LASTGL:web/redo/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/site/scenes/$L.js" "redo/content/$L.tour.json"; then DCHK+=("$L"); fi
+  if ! git cat-file -e "$LASTGL:redo/sample/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/site/scenes/$L.js" "redo/content/$L.tour.json"; then DCHK+=("$L"); fi
 done; fi
 if [ ${#DCHK[@]} -gt 0 ]; then
   echo "== diagrams created or changed (${#DCHK[@]}): arrowheads, lines, label spacing on every beat"
@@ -78,11 +78,14 @@ echo "== dashes in the new lessons' text"
 D=$(python3 -c 'import sys; print(sum(open(f, encoding="utf-8").read().count(c) for f in sys.argv[1:] for c in "\u2013\u2014"))' $(for L in "${NEW[@]}"; do ls redo/content/$L.json redo/content/$L.narration.json redo/content/$L.tour.json 2>/dev/null; done))
 echo "dashes: $D"; [ "$D" = 0 ] || fail "dashes"
 
+echo "== short-life facts (labs/facts.json; a warning, never a failure)"
+python3 redo/pipeline/facts.py 2>&1 | tail -n 40
+
 echo "== frame words on built pages (no Week N, Day N or Check yourself outside lesson text)"
 python3 - <<'EOF'
 import re, pathlib, html
 bad = []
-for p in sorted(pathlib.Path('web/redo').glob('*/index.html')):
+for p in sorted(pathlib.Path('web/lessons').glob('*/index.html')):
     t = p.read_text()
     for pat in (r'class="crumb[^"]*"[^>]*>[^<]*Week \d', r'>Day \d+<', r'Check yourself', r'older page'):
         if re.search(pat, t): bad.append((p.parent.name, pat))

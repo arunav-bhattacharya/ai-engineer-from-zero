@@ -1,6 +1,6 @@
 """The video playlist page at /videos/ (web/videos/index.html).
 
-It starts from the first lesson's built page (web/redo/w00s/index.html), so it has the same header, course contents,
+It starts from the first lesson's built page (web/lessons/w00s/index.html), so it has the same header, course contents,
 Style menu, player and playlist code. app.js sees META.page 'videos' and moves the playlist into the middle column,
 open. lesson.css hides the lesson's own parts on this page. Every link and media path that was relative to the lesson's
 folder becomes an absolute /lessons/ path, because this page lives at /videos/.
@@ -13,7 +13,7 @@ import json, os, pathlib, re, sys
 REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB = pathlib.Path(os.environ.get("AFZ_WEB", REPO / "web"))
 SRC_LID = "w00s"
-src = WEB / "redo" / SRC_LID / "index.html"
+src = WEB / "lessons" / SRC_LID / "index.html"
 if not src.exists():
     sys.exit(f"videospage: no {src}")
 s = src.read_text()

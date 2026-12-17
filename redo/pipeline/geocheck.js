@@ -11,7 +11,7 @@ const pptr = require(process.env.PPTR), fs = require('fs'), SITE = process.env.S
   const p = await b.newPage(); await p.setViewport({ width: 1400, height: 900 });
   for (const l of process.argv.slice(2)) {
     try {
-      await p.goto(`http://localhost:8767/redo/${l}/?t=${Date.now()}`, { waitUntil: 'networkidle2' });
+      await p.goto(`http://localhost:8767/lessons/${l}/?t=${Date.now()}`, { waitUntil: 'networkidle2' });
       await p.waitForFunction(() => window.LESSON_STAGE && window.IsoDiagram, { timeout: 8000 }); await p.evaluate(() => document.fonts.ready);
     } catch (e) { console.log(l, 'NO STAGE'); continue; }
     await p.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });

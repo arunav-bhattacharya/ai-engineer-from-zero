@@ -1,7 +1,7 @@
 """The diagram playlist page at /diagrams/ (web/diagrams/index.html), and one stage file per lesson (web/diagrams/stage/LID.js).
 
 The page plays every lesson's lesson diagram (the stage with its guided tour) in course order, in place, as on the lesson
-page, then goes on to the next lesson's diagram. It starts from the first lesson's built page (web/redo/w00s/index.html),
+page, then goes on to the next lesson's diagram. It starts from the first lesson's built page (web/lessons/w00s/index.html),
 as videospage.py does, so it has the same header, course contents, Style menu and stage player. app.js sees META.page
 'diagrams', moves the stage into the playlist box and loads the stage file of a lesson only when the learner opens it.
 lesson.css hides the lesson's own parts on this page.
@@ -20,7 +20,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 WEB = pathlib.Path(os.environ.get("AFZ_WEB", REPO / "web"))
 SCENES = REPO / "redo/site/scenes"
 SRC_LID = "w00s"
-src = WEB / "redo" / SRC_LID / "index.html"
+src = WEB / "lessons" / SRC_LID / "index.html"
 if not src.exists():
     sys.exit(f"diagramspage: no {src}")
 s = src.read_text()
@@ -94,7 +94,7 @@ meta, media, (i0, i1, j0, j1) = page_data(s)
 out = WEB / "diagrams"; (out / "stage").mkdir(parents=True, exist_ok=True)
 keep, dpl, ver = set(), [], {}
 for it in ORDER:
-    lid, page, scene = it["lid"], WEB / "redo" / it["lid"] / "index.html", SCENES / f'{it["lid"]}.js'
+    lid, page, scene = it["lid"], WEB / "lessons" / it["lid"] / "index.html", SCENES / f'{it["lid"]}.js'
     row = {k: it[k] for k in ("lid", "title", "week", "wtitle", "n", "sn")} | {"base": f"/lessons/{lid}/", "has": False}
     if page.exists() and scene.exists():
         _, lm, _ = page_data(page.read_text())

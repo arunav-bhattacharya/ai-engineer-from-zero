@@ -13,7 +13,7 @@ ps -axo command | grep -qE '^bash redo/pipeline/golive.sh' && { echo "STOP: anot
 echo "== dry run"
 bash redo/pipeline/golive.sh --dry --rebuild "$WHY" 2>&1 | grep -v '@\|ALLOWED' | grep -vE '^built and published' | tail -12
 [ "${PIPESTATUS[0]}" = 0 ] || { echo "STOP: dry run failed"; exit 1; }
-LIVE=$(ls web/redo | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$')
+LIVE=$(ls redo/sample | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$')
 echo "live pages: $(echo "$LIVE" | wc -l | tr -d ' ')"
 
 echo "== text check (new lessons and a sample)"
@@ -44,7 +44,7 @@ echo "== frame words on built pages (no Week N, Day N or Check yourself outside 
 python3 - <<'EOF'
 import re, pathlib, html
 bad = []
-for p in sorted(pathlib.Path('web/redo').glob('*/index.html')):
+for p in sorted(pathlib.Path('web/lessons').glob('*/index.html')):
     t = p.read_text()
     for pat in (r'class="crumb[^"]*"[^>]*>[^<]*Week \d', r'>Day \d+<', r'Check yourself', r'older page'):
         if re.search(pat, t): bad.append((p.parent.name, pat))

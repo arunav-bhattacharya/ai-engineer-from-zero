@@ -1,12 +1,17 @@
 # llm.py
 import getpass
+import json
 import os
+import pathlib
 import sys
 import anthropic
 from openai import OpenAI
 
 PROVIDER = os.getenv("LLM_PROVIDER", "ollama")   # "ollama" | "claude" | "openai"
-MODELS = {"ollama": "qwen3.5:4b", "claude": "claude-haiku-5-5", "openai": "gpt-6-luna"}
+# The default models are short-life facts: they come from facts.json next to this file (with a source and a check date),
+# so a new model id changes in one place. The lesson shows the same values written out.
+_FACTS = {f["id"]: f["value"] for f in json.loads(pathlib.Path(__file__).with_name("facts.json").read_text())["facts"]}
+MODELS = {"ollama": _FACTS["model.local"], "claude": _FACTS["model.claude"], "openai": _FACTS["model.openai"]}
 _CLIENTS = {}   # one client for each provider and address, made at the first call
 KEY_ENV = {"claude": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY"}
 _KEYS = {}      # a key that you typed at the prompt: it stays in memory and goes away with the process

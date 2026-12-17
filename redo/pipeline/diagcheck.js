@@ -31,7 +31,7 @@ const WALK = async (GAP) => {
       try { const res = await fetch(r.url()); let t = await res.text(); PAIRS.forEach(([a, b]) => { t = t.split(a).join(b); });
         r.respond({ status: res.status, contentType: 'text/html; charset=utf-8', body: t }); } catch (e) { r.continue(); } }); }
   }, async (p, l) => {
-    await p.goto(`${BASE}/redo/${l}/?t=${Date.now()}`, { waitUntil: 'networkidle2' });
+    await p.goto(`${BASE}/lessons/${l}/?t=${Date.now()}`, { waitUntil: 'networkidle2' });
     const r = await p.evaluate(WALK, GAP), k = Object.keys(r), c = k.reduce((a, s) => a + r[s].length, 0); n += c;
     return l + ' ' + (c ? c + ' diagram problems ' + JSON.stringify(r) : 'diagrams clean');
   });

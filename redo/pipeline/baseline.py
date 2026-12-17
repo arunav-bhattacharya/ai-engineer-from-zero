@@ -4,8 +4,8 @@
 usage: python3 redo/pipeline/baseline.py [--fast] > redo/BASELINE.md
 
 It only reads and runs local checks. It calls no model, no network and no deploy. --fast skips the lab tests.
-Every number comes from the files: redo/course.json, web/redo/live.json, redo/content/LID.json (lesson records only;
-tour, narration and video scripts are not lessons) and web/redo/LID/. Every check prints its exact command, its exit
+Every number comes from the files: redo/course.json, web/lessons/live.json, redo/content/LID.json (lesson records only;
+tour, narration and video scripts are not lessons) and web/lessons/LID/. Every check prints its exact command, its exit
 status and a short output, so another person can run the same command and compare.
 AFZ_ROOT can point at another checkout (a worktree without web/ can read the main checkout's built pages)."""
 import json, os, pathlib, re, shutil, subprocess, sys, time
@@ -72,8 +72,8 @@ core = [l for w in weeks if w.get("phase") != "appendix" for l in w["lessons"]]
 appx = [l for w in weeks if w.get("phase") == "appendix" for l in w["lessons"]]
 order = core + appx
 records = sorted(p.stem for p in CONTENT.glob("*.json") if re.fullmatch(r"(w\d{2}(d\d{1,2}|s)?|pyd\d)", p.stem))
-live = json.load(open(WEB / "redo/live.json")) if (WEB / "redo/live.json").exists() else []
-pages = {p.parent.name for p in (WEB / "redo").glob("*/index.html")}
+live = json.load(open(WEB / "lessons/live.json")) if (WEB / "lessons/live.json").exists() else []
+pages = {p.parent.name for p in (WEB / "lessons").glob("*/index.html")}
 dups = sorted({l for l in order if order.count(l) > 1})
 say(f"- Course order: {len(core)} core lessons and {len(appx)} appendix lessons ({len(order)} in all). "
     f"`course.json` lessons: {len(CF['lessons'])}. Lesson records in `redo/content`: {len(records)}. Live list: {len(live)}. Built pages: {len(pages)}.")
@@ -107,13 +107,13 @@ for n in before:
     visit(n, [])
 say(f"- Prerequisite cycles: {len(cycles)}" + (": " + "; ".join(cycles[:5]) if cycles else ""))
 broken, checked = {}, 0
-html_files = list((WEB / "redo").glob("*/index.html")) + list(WEB.glob("*/index.html")) + [WEB / "404.html"]   # the home page is web/home/ (the worker serves it at /)
+html_files = list((WEB / "lessons").glob("*/index.html")) + list(WEB.glob("*/index.html")) + [WEB / "404.html"]   # the home page is web/home/ (the worker serves it at /)
 for f in html_files:
     for h in set(re.findall(r'href="(/[^"#?]*)', f.read_text(errors="ignore"))):
         if h.startswith("//") or (h == "/" and (WEB / "home/index.html").exists()):
             continue
         checked += 1
-        t = WEB / ("redo/" + h[len("/lessons/"):] if h.startswith("/lessons/") else h.lstrip("/"))   # the worker serves web/redo/ at /lessons/
+        t = WEB / ("lessons/" + h[len("/lessons/"):] if h.startswith("/lessons/") else h.lstrip("/"))   # web/lessons/ answers at /lessons/
         if not (t / "index.html" if h.endswith("/") else t).exists() and not (t.with_suffix(".html")).exists():
             broken.setdefault(h, set()).add(f.parent.name or "/")
 say(f"- Internal links: {checked} distinct links checked in {len(html_files)} pages. Broken: {len(broken)}"
@@ -135,7 +135,7 @@ record("python3 redo/pipeline/quizcheck.py", tail=4)
 vids = iso = man = vtt = 0
 missing, voices, old_audio, tours = [], {}, {}, 0
 for l in order:
-    d = WEB / "redo" / l
+    d = WEB / "lessons" / l
     if not (d / "media.json").exists():
         continue
     m = json.load(open(d / "media.json"))
