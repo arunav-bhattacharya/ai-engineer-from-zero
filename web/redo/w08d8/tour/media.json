@@ -4,152 +4,127 @@
  ],
  "steps": [
   {
-   "dur": 26.103,
+   "dur": 31.46,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.33,
-     "text": "A customer asks the improved RAG bot: my payment PAY-0043 failed. Will you try it again?"
+     "d": 8.364,
+     "text": "Mia writes to the Acme BillPay help chat: my payment PAY-0043 failed. Will you try it again?"
     },
     {
-     "t": 8.58,
-     "d": 6.5,
-     "text": "The pipeline runs the same steps for every question. It searches the docs once, with the whole question."
+     "t": 9.614,
+     "d": 5.546,
+     "text": "Your pipeline runs its fixed steps. It searches the docs once, with her whole question."
     },
     {
-     "t": 15.831,
-     "d": 3.426,
-     "text": "It finds the rule about retries, and the model answers from it."
+     "t": 15.911,
+     "d": 6.297,
+     "text": "It finds the retry rule and cites it: no retry, make a new payment. That answer is right."
     },
     {
-     "t": 20.006,
-     "d": 4.797,
-     "text": "But the bot never looks at the payment. It cannot tell this customer what happened."
+     "t": 22.958,
+     "d": 7.202,
+     "text": "But no step reads her account, so the bot cannot tell Mia that PAY-0043 failed. Can an agent do better?"
     }
    ]
   },
   {
-   "dur": 29.158,
+   "dur": 27.805,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.31,
-     "text": "Now the agent. First, a router labels each message. A thank-you gets the label direct: no search at all."
+     "d": 6.072,
+     "text": "You give the bot a loop. First, one cheap call labels each message: direct, docs or account."
     },
     {
-     "t": 8.56,
-     "d": 5.141,
-     "text": "A question about a fee gets the label docs. The loop gets only the two search tools."
+     "t": 7.322,
+     "d": 4.912,
+     "text": "A question about the late fee gets docs. The loop gets only the two search tools."
     },
     {
-     "t": 14.45,
-     "d": 7.712,
-     "text": "A question about PAY-0043 gets the label account. The loop also gets the bill-pay tools from the build lesson on a 3-tool agent."
+     "t": 12.984,
+     "d": 6.474,
+     "text": "Her question names her payment, so it gets account. The loop also gets the three bill-pay tools."
     },
     {
-     "t": 22.912,
-     "d": 4.946,
-     "text": "When the router is unsure, it picks docs. A wasted search costs little."
+     "t": 20.208,
+     "d": 6.296,
+     "text": "When the label is not clear, the router picks docs. On our test Mac, all six test labels were right."
     }
    ]
   },
   {
-   "dur": 23.021,
+   "dur": 29.185,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.46,
-     "text": "A question in two parts: what does R01 mean, and what fee do I pay?"
+     "d": 5.756,
+     "text": "Now the model writes the search words. It can send one query for each part of a question."
     },
     {
-     "t": 6.71,
-     "d": 4.166,
-     "text": "The model writes the queries itself, one for each part of the question."
+     "t": 7.006,
+     "d": 5.036,
+     "text": "A search with a best score under 0.5 returns a WEAK note and no chunks."
     },
     {
-     "t": 11.626,
-     "d": 5.326,
-     "text": "The search tool runs hybrid search for each query, and it fuses the two lists with RRF."
+     "t": 12.792,
+     "d": 8.65,
+     "text": "On our test Mac, only \"who won the world cup\" fell under, at 0.44. \"weather tomorrow\" scored 0.56."
     },
     {
-     "t": 17.701,
-     "d": 4.02,
-     "text": "The results hold chunks from two docs: the return codes and the fee."
+     "t": 22.193,
+     "d": 5.693,
+     "text": "So the gates in code must catch the rest. And for Mia, the right search depends on her payment."
     }
    ]
   },
   {
-   "dur": 24.214,
+   "dur": 32.904,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.924,
-     "text": "Can I pay with a crypto wallet? The best chunk scores under the limit, so the tool returns a WEAK note and no chunks."
+     "d": 7.369,
+     "text": "Back to Mia. The agent calls the status tool for PAY-0043, and the result says FAILED."
     },
     {
-     "t": 9.174,
-     "d": 4.458,
-     "text": "The model tries once more, with the words of the help docs: payment methods."
+     "t": 8.619,
+     "d": 9.518,
+     "text": "Now the retry rule matters. But the model stops here, with no doc search. In one run, 5 of 12 misses did this."
     },
     {
-     "t": 14.382,
-     "d": 3.122,
-     "text": "If that search is weak too, the agent stops searching."
+     "t": 18.887,
+     "d": 6.398,
+     "text": "It tells Mia that the docs say nothing about a retry. The rule is in failed-payments.md#3."
     },
     {
-     "t": 18.254,
-     "d": 4.66,
-     "text": "It gives the exact refusal sentence. Weak chunks only invite a guess."
+     "t": 26.035,
+     "d": 5.569,
+     "text": "The reply had an account lookup, so gate 2 let it out. A gate stops only what it checks."
     }
    ]
   },
   {
-   "dur": 26.549,
+   "dur": 32.178,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.074,
-     "text": "Back to PAY-0043. The agent first calls the status tool, and the payment says FAILED."
+     "d": 6.121,
+     "text": "So you measure. A compare script sends the same 21 evals to both bots."
     },
     {
-     "t": 7.324,
-     "d": 3.699,
-     "text": "Now it knows what to search for: the rules for a returned payment."
+     "t": 7.371,
+     "d": 5.754,
+     "text": "With qwen3.5:9b, the pipeline passed 18 of 21, with 1 model call a question."
     },
     {
-     "t": 11.773,
-     "d": 6.165,
-     "text": "A checker asks one question: is the evidence enough to answer? Here it says yes."
+     "t": 13.875,
+     "d": 7.369,
+     "text": "The agent passed 13 to 16, with about 4 calls. It stopped early, or its checker refused good evidence."
     },
     {
-     "t": 18.688,
-     "d": 6.561,
-     "text": "Gate 2 checks that every cited id is a chunk that the agent saw. Then the reply leaves."
-    }
-   ]
-  },
-  {
-   "dur": 19.893,
-   "beats": [
-    {
-     "t": 0.5,
-     "d": 4.956,
-     "text": "Last, measure. A compare script sends the same cases to both bots."
-    },
-    {
-     "t": 6.206,
-     "d": 3.889,
-     "text": "The pipeline makes one model call for each question, and it is fast."
-    },
-    {
-     "t": 10.846,
-     "d": 3.92,
-     "text": "The agent makes 4 or 5 calls, and it wins on the questions in many parts."
-    },
-    {
-     "t": 15.515,
-     "d": 3.077,
-     "text": "So send each kind of question to the bot that wins on your numbers."
+     "t": 21.994,
+     "d": 8.884,
+     "text": "Back to Mia. Doc questions go to the pipeline, and the loop keeps questions where the next step depends on a result. Your router makes that choice."
     }
    ]
   }

@@ -37,46 +37,46 @@ Ollama has its own native A P I. The schema goes under function dot parameters, 
 Each result goes back as a message with the role tool.
 
 10
-00:01:08.351 --> 00:01:17.255
-Four details catch people. First, OpenAI sends the arguments as a J S O N string, so you must parse them with J S O N loads.
+00:01:08.351 --> 00:01:17.962
+Three details catch people. First, OpenAI sends the arguments as a J S O N string, so you must parse them with J S O N loads.
 
 11
-00:01:17.655 --> 00:01:21.460
+00:01:18.362 --> 00:01:22.640
 In the native A P I of Ollama, the arguments are already an object.
 
 12
-00:01:22.460 --> 00:01:33.013
-Second, G P T six point one Terra needs the Responses A P I for tool calls. Third, OpenAI reasoning models return reasoning items with their calls.
+00:01:23.640 --> 00:01:30.700
+Second, Claude wants all the results in one message. OpenAI and Ollama want one item for each result.
 
 13
-00:01:33.413 --> 00:01:41.561
-Send those items back with your outputs. Fourth, Ollama wants one message with the role tool for each result, with the tool name set.
+00:01:31.100 --> 00:01:37.449
+Third, Ollama has no I D for a call in this A P I. You send the tool name with each result.
 
 14
-00:01:42.561 --> 00:01:50.488
-Local models are less reliable at tool calls. First, run ollama show, and check that tools appears under Capabilities.
+00:01:38.449 --> 00:01:45.581
+Local models can miss a call. First, run ollama show, and check that tools appears under Capabilities.
 
 15
-00:01:50.888 --> 00:02:00.820
-One practitioner ran twenty requests per model on a sixteen gigabyte laptop. The better seven to eight billion parameter models made a valid call about eighty to ninety percent of the time.
+00:01:45.981 --> 00:01:54.477
+We counted correct calls on the test Mac. For one bill, Qwen three point five, four B, made forty-nine correct calls in fifty.
 
 16
-00:02:01.220 --> 00:02:06.384
-One model managed only about thirty percent. The author calls these numbers approximate.
+00:01:54.877 --> 00:01:57.821
+The nine B model made fifty correct calls in fifty.
 
 17
-00:02:07.384 --> 00:02:19.130
-Three failures were common. Some models wrote J S O N inside the text instead of a real call. Others gave the keys new names, or sent wrong values, such as the wrong city.
+00:01:58.821 --> 00:02:09.010
+The one bad call gave the key a new name, with a capital B. A different run put a dot in front of it. So your code must catch a wrong name, and go on.
 
 18
-00:02:20.130 --> 00:02:24.453
-So keep small models to three to five tools, and always check what comes back.
+00:02:10.010 --> 00:02:12.858
+So always check what comes back, in your code.
 
 19
-00:02:25.453 --> 00:02:34.275
+00:02:13.858 --> 00:02:22.680
 The round trip is the same everywhere. Only the shape on the wire changes: OpenAI sends a string, and Ollama sends each result back with the role tool.
 
 20
-00:02:34.675 --> 00:02:38.616
+00:02:23.080 --> 00:02:27.021
 Next, in the Writing good tools lesson, we design tools that a model gets right.
 

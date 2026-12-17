@@ -5,62 +5,62 @@ WEBVTT
 Does the agent beat the pipeline? Agentic RAG costs more, and it does not always win.
 
 2
-00:00:07.304 --> 00:00:14.382
-In a preprint, Ferrazzi and others compared a G P T four oh agent with a tuned fixed pipeline, on four public datasets.
+00:00:07.304 --> 00:00:15.104
+In a preprint, Ferrazzi and others compared a fixed pipeline with an agent, with G P T four o and Qwen three models.
 
 3
-00:00:14.782 --> 00:00:22.184
-The agent wrote better queries. N D C G at ten, a ranking score, was fifty-five point six against fifty-two point eight.
+00:00:15.504 --> 00:00:21.244
+Neither design won everywhere. And the agent used about two to four times the input tokens.
 
 4
-00:00:23.184 --> 00:00:31.107
-But the fixed pipeline picked better final documents, thanks to its reranker, a slower second model that scores the top results again.
+00:00:22.244 --> 00:00:32.153
+Our own run gave a clearer result. With Qwen three point five, nine B, the pipeline passed eighteen of twenty-one evals, in three runs on two Macs.
 
 5
-00:00:31.507 --> 00:00:37.185
-And the agent cost up to three point six times more, and took about one and a half times as long.
+00:00:32.553 --> 00:00:38.934
+The agent passed thirteen to sixteen, with about four model calls a question. The pipeline used one.
 
 6
-00:00:38.185 --> 00:00:46.582
-Their summary: neither Enhanced nor Agentic RAG is universally superior. Enhanced RAG is their name for the tuned fixed pipeline.
+00:00:39.934 --> 00:00:44.234
+So one design does not win everywhere, and our questions favored the pipeline.
 
 7
-00:00:46.982 --> 00:00:52.480
-One study is not a rule, and its agent had only one tool. So read it as a reason to measure.
+00:00:44.634 --> 00:00:47.875
+Read both results as a reason to measure on your own questions.
 
 8
-00:00:53.480 --> 00:00:59.748
+00:00:48.875 --> 00:00:55.143
 Microsoft's Azure docs also warn that agentic retrieval adds latency, compared with a single-query pipeline.
 
 9
-00:01:00.748 --> 00:01:11.896
+00:00:56.143 --> 00:01:07.292
 Back to the library. The request slip is fast and cheap. The reference librarian is slow and thorough. A good library sends each kind of question to the desk that answers it best.
 
 10
-00:01:12.296 --> 00:01:19.488
+00:01:07.692 --> 00:01:14.884
 Map it. The slip is the pipeline, the librarian is the agent, and the person who sends each question is your router.
 
 11
-00:01:20.488 --> 00:01:27.695
+00:01:15.884 --> 00:01:23.294
 Compare dot p y runs both bots on the same cases. One: your existing test set, through the same code checks.
 
 12
-00:01:28.095 --> 00:01:38.667
-Two: the compare cases, plus three multi-hop ones, scored on which docs each bot saw and cited. Three: model calls and seconds per question, for both bots.
+00:01:23.694 --> 00:01:33.467
+Two: nine doc questions, three of them in two parts, scored on which docs each bot found and cited. Three: the model calls per question, for both bots.
 
 13
-00:01:39.667 --> 00:01:47.975
-Expect a split like the study's. If the pipeline matches the agent on single-doc questions, at one call each, keep the pipeline for those.
+00:01:34.467 --> 00:01:42.857
+The pipeline cited the right docs for nine of nine questions, and the agent for three or four. So send doc questions to the pipeline.
 
 14
-00:01:48.375 --> 00:01:53.427
-Send multi-hop and account questions to the agent. The router is where that choice lives.
+00:01:43.257 --> 00:01:49.922
+Keep the loop for account questions, where the next step depends on a result. The router is where that choice lives.
 
 15
-00:01:54.427 --> 00:02:00.387
+00:01:50.922 --> 00:01:56.881
 So measure both bots on the same evals, and route each kind of question to the one that wins.
 
 16
-00:02:00.787 --> 00:02:05.079
+00:01:57.281 --> 00:02:01.574
 Next, in the lesson LangGraph hands-on, the agent becomes a graph.
 

@@ -41,42 +41,42 @@ A multi-hop question needs one result before you know what to search next. Take 
 The router reads it. The question names the user's own payment, so the label is account, and the loop gets all five tools.
 
 11
-00:01:30.283 --> 00:01:40.127
-Claude cannot know the state of this payment, so its first call is the status tool. The user I D comes from login, so the tool sees only the payments of this user.
+00:01:30.283 --> 00:01:40.396
+The model cannot know the state of this payment, so its first call is the status tool. The user I D comes from login, so the tool sees only the payments of this user.
 
 12
-00:01:40.527 --> 00:01:46.520
+00:01:40.796 --> 00:01:45.728
 The status says failed. Only then does the agent know to search for returned payments.
 
 13
-00:01:47.520 --> 00:01:56.087
-Next, the agent sends two queries in one call, one per part of the problem. Claude drafts a reply that cites two chunk I Ds.
+00:01:46.728 --> 00:01:56.679
+But on our test Mac, Qwen three point five, nine B, stopped here, with no doc search. Its reply said that the docs say nothing about a retry.
 
 14
-00:01:56.487 --> 00:02:06.872
-The finish step confirms both I Ds, and the checker says yes. The reply says that returned payments get no retry, and that each one costs twenty-five dollars.
+00:01:57.079 --> 00:02:04.677
+The retry rule is in the docs. But the reply had an account lookup, so gate two let it out with no doc citation.
 
 15
-00:02:07.872 --> 00:02:14.558
+00:02:05.677 --> 00:02:12.246
 Now compare the old bot. It runs one search with the raw question, and it never looks up the payment.
 
 16
-00:02:14.958 --> 00:02:21.703
-It can quote the retry rule, but it cannot tell this user that this payment failed. The agent pays its extra calls for that gap.
+00:02:12.646 --> 00:02:20.301
+It quotes the retry rule, but it cannot tell this user that this payment failed. In this run, each bot had half of the answer.
 
 17
-00:02:22.703 --> 00:02:32.001
+00:02:21.301 --> 00:02:31.895
 One search with the whole question often finds only one half. The I R C o T paper showed that such questions gain from a new search after each reasoning step.
 
 18
-00:02:32.401 --> 00:02:38.699
-On four multi-hop datasets, it improved retrieval by up to twenty-one points, and answers by up to fifteen.
+00:02:32.295 --> 00:02:36.285
+A loop can make that second search. One fixed search cannot.
 
 19
-00:02:39.699 --> 00:02:47.263
+00:02:37.285 --> 00:02:44.849
 So the model writes the queries, one per part. A weak result gets one retry, and a second hop can depend on the first.
 
 20
-00:02:47.663 --> 00:02:51.160
+00:02:45.249 --> 00:02:48.747
 Next: enough evidence, hard limits, and citations that work.
 

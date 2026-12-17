@@ -4,21 +4,21 @@
  ],
  "steps": [
   {
-   "dur": 19.851,
+   "dur": 19.666,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.138,
-     "text": "A user asks your bill helper: what happened to my payment 43?"
+     "d": 4.954,
+     "text": "A user asks: did PAY-0042 and PAY-0043 go through, and how much is still due?"
     },
     {
-     "t": 5.388,
-     "d": 4.907,
-     "text": "Your app sends the question and two tools. The model asks for the payment first."
+     "t": 6.204,
+     "d": 4.801,
+     "text": "Your app sends the question and two tools. The model asks for the payments first."
     },
     {
-     "t": 11.046,
-     "d": 7.506,
+     "t": 11.755,
+     "d": 6.611,
      "text": "What it asks next depends on the result. So nobody knows the number of calls in advance, and one round trip is not enough."
     }
    ]
@@ -49,42 +49,42 @@
    ]
   },
   {
-   "dur": 25.064,
+   "dur": 23.369,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.763,
-     "text": "The question has no ID in the right format. So the model guesses: get_payment_status with 43."
+     "d": 6.435,
+     "text": "The question names both IDs. So the model asks for both payments in one step."
     },
     {
-     "t": 8.013,
-     "d": 7.599,
-     "text": "The tool replies with an error that teaches: No record 43. IDs look like PAY-0042."
+     "t": 7.685,
+     "d": 4.698,
+     "text": "Your code runs the two calls. It sends both results back in one message."
     },
     {
-     "t": 16.362,
-     "d": 7.402,
-     "text": "The model fixes its own call and asks for PAY-0043. The payment FAILED: the bank account closed."
+     "t": 13.133,
+     "d": 8.936,
+     "text": "PAY-0042 went through. PAY-0043 FAILED: the bank account closed. The result names the bill, with no amount."
     }
    ]
   },
   {
-   "dur": 23.255,
+   "dur": 23.007,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.89,
+     "d": 7.145,
      "text": "No code planned the next step. The model asks for the bill behind the payment: BILL-1002."
     },
     {
-     "t": 8.14,
-     "d": 6.026,
+     "t": 8.395,
+     "d": 6.294,
      "text": "The message list holds every earlier result. So the model still knows why the payment failed."
     },
     {
-     "t": 14.915,
-     "d": 7.04,
-     "text": "The fourth call ends with end_turn: the bank account closed, and $41.75 is still due."
+     "t": 15.438,
+     "d": 6.268,
+     "text": "The third call ends with end_turn: the bank account closed, and $41.75 is still due."
     }
    ]
   },
