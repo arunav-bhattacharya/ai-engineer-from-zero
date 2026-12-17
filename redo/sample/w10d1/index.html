@@ -2087,10 +2087,11 @@ output: [[{"id": 12, "source": "late-fees-2025.md", "heading": "Fee amount",
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">llm</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">w10.tracer</span><span class="w"> </span><span class="kn">import</span> <span class="n">traced</span>
 
 <span class="n">MODEL</span> <span class="o">=</span> <span class="s2">"qwen3.5:4b"</span>
-<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"http://localhost:11434/v1"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="n">llm</span><span class="o">.</span><span class="n">local_url</span><span class="p">(),</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">)</span>
 <span class="n">FAKE_PAYMENTS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"P-1001"</span><span class="p">:</span> <span class="s2">"posted on Dec 20"</span><span class="p">,</span> <span class="s2">"P-1002"</span><span class="p">:</span> <span class="s2">"scheduled for Dec 30"</span><span class="p">}</span>
 
 
@@ -2177,6 +2178,8 @@ output: [[{"id": 12, "source": "late-fees-2025.md", "heading": "Fee amount",
 <span class="kn">from</span><span class="w"> </span><span class="nn">opentelemetry.sdk.trace</span><span class="w"> </span><span class="kn">import</span> <span class="n">TracerProvider</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">opentelemetry.sdk.trace.export</span><span class="w"> </span><span class="kn">import</span> <span class="n">BatchSpanProcessor</span><span class="p">,</span> <span class="n">ConsoleSpanExporter</span><span class="p">,</span> <span class="n">SimpleSpanProcessor</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">llm</span>
+
 <span class="n">MODEL</span> <span class="o">=</span> <span class="s2">"qwen3.5:4b"</span>
 <span class="n">PHOENIX</span> <span class="o">=</span> <span class="s2">"http://localhost:6006/v1/traces"</span>     <span class="c1"># the Phoenix container from compose.yaml (OTLP over HTTP)</span>
 <span class="n">LANGFUSE_HOST</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"LANGFUSE_HOST"</span><span class="p">)</span>      <span class="c1"># your Langfuse Cloud URL, if you want spans there instead</span>
@@ -2197,7 +2200,7 @@ output: [[{"id": 12, "source": "late-fees-2025.md", "heading": "Fee amount",
     <span class="n">provider</span><span class="o">.</span><span class="n">add_span_processor</span><span class="p">(</span><span class="n">BatchSpanProcessor</span><span class="p">(</span><span class="n">OTLPSpanExporter</span><span class="p">(</span><span class="n">endpoint</span><span class="o">=</span><span class="n">PHOENIX</span><span class="p">)))</span>
 <span class="n">trace</span><span class="o">.</span><span class="n">set_tracer_provider</span><span class="p">(</span><span class="n">provider</span><span class="p">)</span>
 <span class="n">tracer</span> <span class="o">=</span> <span class="n">trace</span><span class="o">.</span><span class="n">get_tracer</span><span class="p">(</span><span class="s2">"billpay-bot"</span><span class="p">)</span>
-<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"http://localhost:11434/v1"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="n">llm</span><span class="o">.</span><span class="n">local_url</span><span class="p">(),</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">chat</span><span class="p">(</span><span class="n">messages</span><span class="p">):</span>

@@ -2077,6 +2077,7 @@ bot&amp;gt; I don't know based on the Acme BillPay docs.
 <span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.managed</span><span class="w"> </span><span class="kn">import</span> <span class="n">RemainingSteps</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">langgraph.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">Command</span><span class="p">,</span> <span class="n">interrupt</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">llm</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">llm</span><span class="w"> </span><span class="kn">import</span> <span class="n">chat</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rag_agent.agent</span><span class="w"> </span><span class="kn">import</span> <span class="n">DIRECT</span><span class="p">,</span> <span class="n">SORRY</span><span class="p">,</span> <span class="n">SYSTEM</span><span class="p">,</span> <span class="n">finish</span><span class="p">,</span> <span class="n">route</span>   <span class="c1"># same prompts and gates as w08d8</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rag_agent.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">DOC_TOOLS</span><span class="p">,</span> <span class="n">NEEDS_APPROVAL</span><span class="p">,</span> <span class="n">TOOLS</span><span class="p">,</span> <span class="n">run</span>
@@ -2098,7 +2099,7 @@ bot&amp;gt; I don't know based on the Acme BillPay docs.
     <span class="c1"># on our test Mac, a 4b checker turned 18 of 24 drafts into a refusal, and a 9b checker 7 of 24.</span>
     <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"LLM_MODEL"</span><span class="p">,</span> <span class="n">MODEL</span><span class="p">)</span>
     <span class="c1"># Ollama speaks the OpenAI format. reasoning_effort="none" turns qwen3.5's thinking off, as llm.py does.</span>
-    <span class="k">return</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">MODEL</span><span class="p">,</span> <span class="n">base_url</span><span class="o">=</span><span class="s2">"http://localhost:11434/v1"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">,</span>
+    <span class="k">return</span> <span class="n">ChatOpenAI</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">MODEL</span><span class="p">,</span> <span class="n">base_url</span><span class="o">=</span><span class="n">llm</span><span class="o">.</span><span class="n">local_url</span><span class="p">(),</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">,</span>
                       <span class="n">reasoning_effort</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span> <span class="n">max_tokens</span><span class="o">=</span><span class="mi">1024</span><span class="p">)</span>
 
 

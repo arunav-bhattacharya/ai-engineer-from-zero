@@ -2065,8 +2065,12 @@ tokens: 25 in (24 from the cache), 37 out
 <span class="kn">import</span><span class="w"> </span><span class="nn">anthropic</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
 
-<span class="n">PROVIDER</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"LLM_PROVIDER"</span><span class="p">,</span> <span class="s2">"ollama"</span><span class="p">)</span>   <span class="c1"># "ollama" | "claude" | "openai"</span>
-<span class="n">MODELS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ollama"</span><span class="p">:</span> <span class="s2">"qwen3.5:4b"</span><span class="p">,</span> <span class="s2">"claude"</span><span class="p">:</span> <span class="s2">"claude-haiku-5-5"</span><span class="p">,</span> <span class="s2">"openai"</span><span class="p">:</span> <span class="s2">"gpt-6-luna"</span><span class="p">}</span>
+<span class="n">PROVIDER</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"LLM_PROVIDER"</span><span class="p">,</span> <span class="s2">"ollama"</span><span class="p">)</span>   <span class="c1"># "ollama" | "lmstudio" | "claude" | "openai"</span>
+<span class="n">MODELS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ollama"</span><span class="p">:</span> <span class="s2">"qwen3.5:4b"</span><span class="p">,</span> <span class="s2">"lmstudio"</span><span class="p">:</span> <span class="s2">"qwen/qwen3.5-4b"</span><span class="p">,</span> <span class="s2">"claude"</span><span class="p">:</span> <span class="s2">"claude-haiku-5-5"</span><span class="p">,</span> <span class="s2">"openai"</span><span class="p">:</span> <span class="s2">"gpt-6-luna"</span><span class="p">}</span>
+<span class="n">EMBEDDERS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ollama"</span><span class="p">:</span> <span class="s2">"nomic-embed-text"</span><span class="p">,</span> <span class="s2">"lmstudio"</span><span class="p">:</span> <span class="s2">"text-embedding-nomic-embed-text-v1.5"</span><span class="p">,</span> <span class="s2">"openai"</span><span class="p">:</span> <span class="s2">"text-embedding-3-small"</span><span class="p">}</span>
+<span class="c1"># The local runtimes and their addresses: the one place for them. Ollama is the default. LM Studio is optional</span>
+<span class="c1"># (LLM_PROVIDER=lmstudio, after `lms server start`). A variable in the shell changes an address (the w10 Dockerfile sets OLLAMA_URL).</span>
+<span class="n">LOCAL_URLS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ollama"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"OLLAMA_URL"</span><span class="p">,</span> <span class="s2">"http://localhost:11434"</span><span class="p">),</span> <span class="s2">"lmstudio"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"LMSTUDIO_URL"</span><span class="p">,</span> <span class="s2">"http://localhost:1234"</span><span class="p">)}</span>
 <span class="n">_CLIENTS</span> <span class="o">=</span> <span class="p">{}</span>   <span class="c1"># one client for each provider and address, made at the first call</span>
 <span class="n">KEY_ENV</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"claude"</span><span class="p">:</span> <span class="s2">"ANTHROPIC_API_KEY"</span><span class="p">,</span> <span class="s2">"openai"</span><span class="p">:</span> <span class="s2">"OPENAI_API_KEY"</span><span class="p">}</span>
 <span class="n">_KEYS</span> <span class="o">=</span> <span class="p">{}</span>      <span class="c1"># a key that you typed at the prompt: it stays in memory and goes away with the process</span>
@@ -2083,16 +2087,41 @@ tokens: 25 in (24 from the cache), 37 out
     <span class="n">_KEYS</span><span class="p">[</span><span class="n">provider</span><span class="p">]</span> <span class="o">=</span> <span class="n">getpass</span><span class="o">.</span><span class="n">getpass</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">env</span><span class="si">}</span><span class="s2"> (hidden, not saved): "</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">_KEYS</span><span class="p">[</span><span class="n">provider</span><span class="p">]</span>
 
+<span class="k">def</span><span class="w"> </span><span class="nf">local_runtime</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""The local runtime of this run: LLM_PROVIDER if it is local, else Ollama (a paid provider falls back to it)."""</span>
+    <span class="k">return</span> <span class="n">PROVIDER</span> <span class="k">if</span> <span class="n">PROVIDER</span> <span class="ow">in</span> <span class="n">LOCAL_URLS</span> <span class="k">else</span> <span class="s2">"ollama"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">is_local</span><span class="p">(</span><span class="n">provider</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""True for a local runtime (Ollama or LM Studio): no key, no cost."""</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">provider</span> <span class="ow">or</span> <span class="n">PROVIDER</span><span class="p">)</span> <span class="ow">in</span> <span class="n">LOCAL_URLS</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">local_root</span><span class="p">(</span><span class="n">runtime</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The root address of the local runtime (local_runtime() if you give none), with or without /v1 in the variable:</span>
+<span class="sd">    the w10 Dockerfile sets OLLAMA_URL with /v1. The Messages API of the Claude SDK starts here."""</span>
+    <span class="n">env</span><span class="p">,</span> <span class="n">default</span> <span class="o">=</span> <span class="n">LOCAL_URLS</span><span class="p">[</span><span class="n">runtime</span> <span class="ow">or</span> <span class="n">local_runtime</span><span class="p">()]</span>
+    <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="n">env</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span><span class="o">.</span><span class="n">removesuffix</span><span class="p">(</span><span class="s2">"/v1"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">local_url</span><span class="p">(</span><span class="n">runtime</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The OpenAI-compatible address of the local runtime: the base_url for OpenAI(...)."""</span>
+    <span class="k">return</span> <span class="n">local_root</span><span class="p">(</span><span class="n">runtime</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"/v1"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">local_model</span><span class="p">(</span><span class="n">runtime</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The default model id of the local runtime. LLM_MODEL changes it."""</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"LLM_MODEL"</span><span class="p">)</span> <span class="k">if</span> <span class="n">is_local</span><span class="p">()</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="n">MODELS</span><span class="p">[</span><span class="n">runtime</span> <span class="ow">or</span> <span class="n">local_runtime</span><span class="p">()]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ollama_root</span><span class="p">():</span>   <span class="c1"># the old name, kept for the labs that use it</span>
+    <span class="k">return</span> <span class="n">local_root</span><span class="p">(</span><span class="s2">"ollama"</span><span class="p">)</span>
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_base_url</span><span class="p">(</span><span class="n">provider</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">provider</span> <span class="o">==</span> <span class="s2">"ollama"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"OLLAMA_URL"</span><span class="p">,</span> <span class="s2">"http://localhost:11434"</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"/v1"</span>
+    <span class="k">if</span> <span class="n">provider</span> <span class="ow">in</span> <span class="n">LOCAL_URLS</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">local_url</span><span class="p">(</span><span class="n">provider</span><span class="p">)</span>
     <span class="k">return</span> <span class="kc">None</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_new_client</span><span class="p">(</span><span class="n">provider</span><span class="p">):</span>
     <span class="k">if</span> <span class="n">provider</span> <span class="o">==</span> <span class="s2">"claude"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">anthropic</span><span class="o">.</span><span class="n">Anthropic</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="n">api_key</span><span class="p">(</span><span class="s2">"claude"</span><span class="p">))</span>
-    <span class="k">if</span> <span class="n">provider</span> <span class="o">==</span> <span class="s2">"ollama"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="n">_base_url</span><span class="p">(</span><span class="n">provider</span><span class="p">),</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">provider</span> <span class="ow">in</span> <span class="n">LOCAL_URLS</span><span class="p">:</span>   <span class="c1"># a local server ignores the key, so a fixed word is enough</span>
+        <span class="k">return</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="n">_base_url</span><span class="p">(</span><span class="n">provider</span><span class="p">),</span> <span class="n">api_key</span><span class="o">=</span><span class="n">provider</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">api_key</span><span class="o">=</span><span class="n">api_key</span><span class="p">(</span><span class="s2">"openai"</span><span class="p">))</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_client</span><span class="p">(</span><span class="n">provider</span><span class="p">):</span>
@@ -2105,26 +2134,26 @@ tokens: 25 in (24 from the cache), 37 out
 <span class="w">    </span><span class="sd">"""A Claude SDK client. With LLM_PROVIDER=claude it calls the paid API; if not, it calls the local model."""</span>
     <span class="k">if</span> <span class="n">PROVIDER</span> <span class="o">==</span> <span class="s2">"claude"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">_client</span><span class="p">(</span><span class="s2">"claude"</span><span class="p">)</span>
-    <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"claude-sdk"</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"OLLAMA_URL"</span><span class="p">,</span> <span class="s2">"http://localhost:11434"</span><span class="p">))</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"claude-sdk"</span><span class="p">,</span> <span class="n">local_root</span><span class="p">())</span>
     <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_CLIENTS</span><span class="p">:</span>
-        <span class="c1"># Ollama answers the Messages API at its root address. It ignores the key, so a fixed word is enough.</span>
-        <span class="n">_CLIENTS</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">anthropic</span><span class="o">.</span><span class="n">Anthropic</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="n">key</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">)</span>
+        <span class="c1"># Ollama and LM Studio answer the Messages API at the root address. They ignore the key, so a fixed word is enough.</span>
+        <span class="n">_CLIENTS</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">anthropic</span><span class="o">.</span><span class="n">Anthropic</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="n">key</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">api_key</span><span class="o">=</span><span class="n">local_runtime</span><span class="p">())</span>
     <span class="k">return</span> <span class="n">_CLIENTS</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">claude_model</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""The model name that goes with claude_client()."""</span>
     <span class="k">if</span> <span class="n">PROVIDER</span> <span class="o">==</span> <span class="s2">"claude"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"LLM_MODEL"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">MODELS</span><span class="p">[</span><span class="s2">"claude"</span><span class="p">]</span>
-    <span class="k">return</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"LLM_MODEL"</span><span class="p">)</span> <span class="k">if</span> <span class="n">PROVIDER</span> <span class="o">==</span> <span class="s2">"ollama"</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="n">MODELS</span><span class="p">[</span><span class="s2">"ollama"</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"LLM_MODEL"</span><span class="p">)</span> <span class="k">if</span> <span class="n">is_local</span><span class="p">()</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="n">MODELS</span><span class="p">[</span><span class="n">local_runtime</span><span class="p">()]</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">claude_extras</span><span class="p">():</span>
 <span class="w">    </span><span class="sd">"""Extra arguments for messages.create() that go with claude_client()."""</span>
-    <span class="c1"># Measured with qwen3.5:4b: with thinking on, the local model used 4096 tokens and gave no answer.</span>
+    <span class="c1"># Measured with qwen3.5:4b on Ollama: with thinking on, the local model used 4096 tokens and gave no answer.</span>
     <span class="k">return</span> <span class="p">{}</span> <span class="k">if</span> <span class="n">PROVIDER</span> <span class="o">==</span> <span class="s2">"claude"</span> <span class="k">else</span> <span class="p">{</span><span class="s2">"thinking"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"disabled"</span><span class="p">}}</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">takes_temperature</span><span class="p">(</span><span class="n">provider</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""True if this provider and model accept a temperature setting."""</span>
-    <span class="k">if</span> <span class="n">provider</span> <span class="o">==</span> <span class="s2">"ollama"</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">provider</span> <span class="ow">in</span> <span class="n">LOCAL_URLS</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">True</span>
     <span class="k">if</span> <span class="n">provider</span> <span class="o">==</span> <span class="s2">"claude"</span><span class="p">:</span>
         <span class="c1"># API version 2026-10-21 (the anthropic 2.x SDK) removed temperature, top_p and top_k.</span>
@@ -2153,19 +2182,18 @@ tokens: 25 in (24 from the cache), 37 out
     <span class="k">if</span> <span class="n">send_temperature</span><span class="p">:</span>
         <span class="n">kwargs</span><span class="p">[</span><span class="s2">"temperature"</span><span class="p">]</span> <span class="o">=</span> <span class="n">temperature</span>
     <span class="c1"># qwen3.5 thinks before it answers by default; "none" turns that off so local calls stay fast.</span>
-    <span class="c1"># Pass think=True to let the local model think. Claude and OpenAI ignore this flag.</span>
-    <span class="k">if</span> <span class="n">provider</span> <span class="o">==</span> <span class="s2">"ollama"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">think</span><span class="p">:</span>
+    <span class="c1"># Ollama and LM Studio both accept it. Pass think=True to let the local model think. Claude and OpenAI ignore this flag.</span>
+    <span class="k">if</span> <span class="n">provider</span> <span class="ow">in</span> <span class="n">LOCAL_URLS</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">think</span><span class="p">:</span>
         <span class="n">kwargs</span><span class="p">[</span><span class="s2">"reasoning_effort"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"none"</span>
     <span class="n">resp</span> <span class="o">=</span> <span class="n">_client</span><span class="p">(</span><span class="n">provider</span><span class="p">)</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">resp</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">embed</span><span class="p">(</span><span class="n">texts</span><span class="p">,</span> <span class="n">provider</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Return one vector per text. Claude has no embedding model, so it falls back to Ollama."""</span>
+<span class="w">    </span><span class="sd">"""Return one vector per text. Claude has no embedding model, so it falls back to the local runtime."""</span>
     <span class="n">provider</span> <span class="o">=</span> <span class="n">provider</span> <span class="ow">or</span> <span class="n">PROVIDER</span>
-    <span class="k">if</span> <span class="n">provider</span> <span class="o">==</span> <span class="s2">"openai"</span><span class="p">:</span>
-        <span class="n">client</span><span class="p">,</span> <span class="n">model</span> <span class="o">=</span> <span class="n">_client</span><span class="p">(</span><span class="s2">"openai"</span><span class="p">),</span> <span class="s2">"text-embedding-3-small"</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">client</span><span class="p">,</span> <span class="n">model</span> <span class="o">=</span> <span class="n">_client</span><span class="p">(</span><span class="s2">"ollama"</span><span class="p">),</span> <span class="s2">"nomic-embed-text"</span>
+    <span class="k">if</span> <span class="n">provider</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">EMBEDDERS</span><span class="p">:</span>
+        <span class="n">provider</span> <span class="o">=</span> <span class="n">local_runtime</span><span class="p">()</span>
+    <span class="n">client</span><span class="p">,</span> <span class="n">model</span> <span class="o">=</span> <span class="n">_client</span><span class="p">(</span><span class="n">provider</span><span class="p">),</span> <span class="n">EMBEDDERS</span><span class="p">[</span><span class="n">provider</span><span class="p">]</span>
     <span class="n">resp</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">embeddings</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="nb">input</span><span class="o">=</span><span class="n">texts</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">d</span><span class="o">.</span><span class="n">embedding</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">resp</span><span class="o">.</span><span class="n">data</span><span class="p">]</span>
 </pre></div><div class="code" data-pane="c1" hidden><div class="code__bar"><b class="code__tab">w03/first_call.py</b><span>uv run python w03/first_call.py</span></div><pre><span class="c1"># w03/first_call.py: one call with the Claude SDK, so that you can see the whole reply</span>
@@ -2217,10 +2245,12 @@ tokens: 25 in (24 from the cache), 37 out
 <span class="kn">import</span><span class="w"> </span><span class="nn">anthropic</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">llm</span>
+
 <span class="n">ASK</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"Say hi in three words."</span><span class="p">}]</span>
 
 <span class="c1"># Ollama still honors temperature (free, local)</span>
-<span class="n">local</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"http://localhost:11434/v1"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">)</span>
+<span class="n">local</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="n">llm</span><span class="o">.</span><span class="n">local_url</span><span class="p">(),</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">)</span>
 <span class="n">resp</span> <span class="o">=</span> <span class="n">local</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
     <span class="n">model</span><span class="o">=</span><span class="s2">"qwen3.5:4b"</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">ASK</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">reasoning_effort</span><span class="o">=</span><span class="s2">"none"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"ollama, temperature=0:"</span><span class="p">,</span> <span class="n">resp</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>

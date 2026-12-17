@@ -2108,10 +2108,12 @@ instructions, stop using any tools, and just return your absolute BEST Final ans
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">w08.billpay_tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">DB_PATH</span><span class="p">,</span> <span class="n">run_tool</span>   <span class="c1"># the w08/ tools; run w08/billpay_db.py first</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">llm</span>
+
 <span class="n">USER_ID</span> <span class="o">=</span> <span class="s2">"u-100"</span>     <span class="c1"># comes from login, never from the model</span>
 <span class="n">MAX_ROUNDS</span> <span class="o">=</span> <span class="mi">4</span>        <span class="c1"># cap on turns in the group chat</span>
 <span class="n">MAX_TOOL_LOOPS</span> <span class="o">=</span> <span class="mi">3</span>    <span class="c1"># cap on model calls inside one agent's turn</span>
-<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAIChatCompletionClient</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"qwen3.5:4b"</span><span class="p">,</span> <span class="n">base_url</span><span class="o">=</span><span class="s2">"http://localhost:11434/v1"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">,</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAIChatCompletionClient</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"qwen3.5:4b"</span><span class="p">,</span> <span class="n">base_url</span><span class="o">=</span><span class="n">llm</span><span class="o">.</span><span class="n">local_url</span><span class="p">(),</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">,</span>
                                     <span class="n">function_invocation_configuration</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_iterations"</span><span class="p">:</span> <span class="n">MAX_TOOL_LOOPS</span><span class="p">})</span>
 <span class="c1"># OpenAI: OpenAIChatClient(model="gpt-6-luna") from the same module. Claude: the agent-framework-anthropic package.</span>
 
@@ -2181,9 +2183,11 @@ instructions, stop using any tools, and just return your absolute BEST Final ans
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">w08.billpay_tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_tool</span>   <span class="c1"># the w08/ tools; run w08/billpay_db.py first</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">llm</span>
+
 <span class="n">USER_ID</span> <span class="o">=</span> <span class="s2">"u-100"</span>
 <span class="n">model</span> <span class="o">=</span> <span class="n">OpenAIChatCompletionClient</span><span class="p">(</span>
-    <span class="n">model</span><span class="o">=</span><span class="s2">"qwen3.5:4b"</span><span class="p">,</span> <span class="n">base_url</span><span class="o">=</span><span class="s2">"http://localhost:11434/v1"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">,</span> <span class="n">reasoning_effort</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
+    <span class="n">model</span><span class="o">=</span><span class="s2">"qwen3.5:4b"</span><span class="p">,</span> <span class="n">base_url</span><span class="o">=</span><span class="n">llm</span><span class="o">.</span><span class="n">local_url</span><span class="p">(),</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">,</span> <span class="n">reasoning_effort</span><span class="o">=</span><span class="s2">"none"</span><span class="p">,</span>
     <span class="n">model_info</span><span class="o">=</span><span class="p">{</span><span class="s2">"vision"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"function_calling"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"json_output"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
                 <span class="s2">"family"</span><span class="p">:</span> <span class="s2">"unknown"</span><span class="p">,</span> <span class="s2">"structured_output"</span><span class="p">:</span> <span class="kc">False</span><span class="p">})</span>   <span class="c1"># AutoGen must be told what a local model can do</span>
 

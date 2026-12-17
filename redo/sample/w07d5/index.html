@@ -2064,6 +2064,8 @@ The answer gives only the maximum.
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">llm</span>
+
 <span class="n">JUDGE_PROVIDER</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"JUDGE_PROVIDER"</span><span class="p">,</span> <span class="s2">"ollama"</span><span class="p">)</span>   <span class="c1"># "ollama" (local) or "claude" (paid)</span>
 <span class="c1"># A larger model than the bot (qwen3.5:4b). JUDGE_MODEL=&lt;name&gt; selects a different one.</span>
 <span class="n">JUDGE_MODEL</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"JUDGE_MODEL"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{</span><span class="s2">"ollama"</span><span class="p">:</span> <span class="s2">"qwen3.5:9b"</span><span class="p">,</span> <span class="s2">"claude"</span><span class="p">:</span> <span class="s2">"claude-sonnet-5-5"</span><span class="p">}[</span><span class="n">JUDGE_PROVIDER</span><span class="p">]</span>
@@ -2110,7 +2112,7 @@ The answer gives only the maximum.
         <span class="p">)</span>
         <span class="k">return</span> <span class="n">resp</span><span class="o">.</span><span class="n">parsed_output</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
-    <span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"http://localhost:11434/v1"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">)</span>
+    <span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="n">llm</span><span class="o">.</span><span class="n">local_url</span><span class="p">(),</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">)</span>
     <span class="n">resp</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">parse</span><span class="p">(</span>
         <span class="n">model</span><span class="o">=</span><span class="n">JUDGE_MODEL</span><span class="p">,</span>
         <span class="n">messages</span><span class="o">=</span><span class="n">messages</span><span class="p">,</span>

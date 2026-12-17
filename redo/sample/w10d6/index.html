@@ -2076,11 +2076,11 @@ exit 1
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">llm</span>  <span class="c1"># the course switch: LLM_PROVIDER, LLM_MODEL and the key prompt live there</span>
 
-<span class="n">PROVIDER</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">PROVIDER</span>                             <span class="c1"># "ollama" (the default, no key) or "claude" (your own key)</span>
-<span class="k">if</span> <span class="n">PROVIDER</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ollama"</span><span class="p">,</span> <span class="s2">"claude"</span><span class="p">):</span>
-    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">"app_lesson6.py serves LLM_PROVIDER=ollama or claude."</span><span class="p">)</span>
+<span class="n">PROVIDER</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">PROVIDER</span>                             <span class="c1"># "ollama" (the default, no key) or "claude" (your own key); "lmstudio" also works</span>
+<span class="k">if</span> <span class="n">PROVIDER</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ollama"</span><span class="p">,</span> <span class="s2">"lmstudio"</span><span class="p">,</span> <span class="s2">"claude"</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">"app_lesson6.py serves LLM_PROVIDER=ollama, lmstudio or claude."</span><span class="p">)</span>
 <span class="n">MODEL</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"LLM_MODEL"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">llm</span><span class="o">.</span><span class="n">MODELS</span><span class="p">[</span><span class="n">PROVIDER</span><span class="p">]</span>       <span class="c1"># qwen3.5:4b on Ollama</span>
-<span class="n">OLLAMA_URL</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"OLLAMA_URL"</span><span class="p">,</span> <span class="s2">"http://localhost:11434/v1"</span><span class="p">)</span>   <span class="c1"># here with /v1, as in the Dockerfile</span>
+<span class="n">OLLAMA_URL</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">local_url</span><span class="p">()</span>   <span class="c1"># OLLAMA_URL with or without /v1, as in the Dockerfile (LMSTUDIO_URL with LLM_PROVIDER=lmstudio)</span>
 <span class="n">SYSTEM</span> <span class="o">=</span> <span class="s2">"You help users of a fake bill-payment app called Acme BillPay. Be brief."</span>
 <span class="n">TIMEOUT</span> <span class="o">=</span> <span class="mf">30.0</span>      <span class="c1"># seconds; the clients apply it to each read, so a stalled stream fails too</span>
 
@@ -2194,7 +2194,9 @@ exit 1
 <span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">Request</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">StreamingResponse</span>
 
-<span class="n">UPSTREAM</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"UPSTREAM"</span><span class="p">,</span> <span class="s2">"http://localhost:11434"</span><span class="p">)</span>      <span class="c1"># Ollama</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">llm</span>
+
+<span class="n">UPSTREAM</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"UPSTREAM"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">llm</span><span class="o">.</span><span class="n">local_root</span><span class="p">()</span>          <span class="c1"># Ollama (LM Studio with LLM_PROVIDER=lmstudio)</span>
 <span class="n">CUT_AFTER</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"CUT_AFTER"</span><span class="p">,</span> <span class="s2">"8"</span><span class="p">))</span>                    <span class="c1"># data chunks that get through</span>
 
 <span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
@@ -2346,7 +2348,7 @@ exit 1
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_the_local_model_is_the_default</span><span class="p">():</span>
-    <span class="k">assert</span> <span class="n">app_lesson6</span><span class="o">.</span><span class="n">PROVIDER</span> <span class="o">==</span> <span class="s2">"ollama"</span> <span class="ow">and</span> <span class="n">app_lesson6</span><span class="o">.</span><span class="n">claude</span> <span class="ow">is</span> <span class="kc">None</span>
+    <span class="k">assert</span> <span class="n">app_lesson6</span><span class="o">.</span><span class="n">PROVIDER</span> <span class="o">==</span> <span class="n">app_lesson6</span><span class="o">.</span><span class="n">llm</span><span class="o">.</span><span class="n">local_runtime</span><span class="p">()</span> <span class="ow">and</span> <span class="n">app_lesson6</span><span class="o">.</span><span class="n">claude</span> <span class="ow">is</span> <span class="kc">None</span>   <span class="c1"># Ollama, or LM Studio when chosen</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">test_cut_passes_n_data_lines_then_raises</span><span class="p">():</span>

@@ -2021,7 +2021,9 @@ window.afzCprog = function (n, N, show) {
 <span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">w04.few_shot_billers</span><span class="w"> </span><span class="kn">import</span> <span class="n">zero_shot</span><span class="p">,</span> <span class="n">pairs</span><span class="p">,</span> <span class="n">inline</span>
 
-<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"http://localhost:11434/v1"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">)</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">llm</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="n">llm</span><span class="o">.</span><span class="n">local_url</span><span class="p">(),</span> <span class="n">api_key</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">)</span>
 <span class="n">LINE</span> <span class="o">=</span> <span class="s2">"ACH PMT OAKRDG GAS UTIL 0918"</span>
 
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">build</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"zero-shot"</span><span class="p">,</span> <span class="n">zero_shot</span><span class="p">),</span> <span class="p">(</span><span class="s2">"pairs"</span><span class="p">,</span> <span class="n">pairs</span><span class="p">),</span> <span class="p">(</span><span class="s2">"inline"</span><span class="p">,</span> <span class="n">inline</span><span class="p">)]:</span>
