@@ -48,9 +48,9 @@
       var a = D.Connect(A.bot, A.app, { variant: 'solid' }), c = D.Connect(A.docs, A.app, { variant: 'solid' });
       var ents = bot(A.bot) + D.Docs({ x: A.docs.x, y: A.docs.y, count: 1 }) + D.App({ x: A.app.x, y: A.app.y, highlight: on(1) && lt < L[2] });
       var over = name(A.bot, 'Bill-pay bot', 'zap') + name(A.docs, 'the doc', 'file') + name(A.app, 'checks.py', 'check');
-      over += bub(-200, -96, 'AutoPay runs the business day before.', 'bot', on(2) ? 'right' : null, inA(lt, 0.4), 200);
-      over += fade(P({ x: 150, y: -80, text: 'the doc says: "Friday"', tone: 'sand' }), inA(lt, 1.6));
-      over += fade(P({ x: 150, y: -40, text: 'regex "Friday": no match · FAIL', tone: 'danger' }), inA(lt, L[1] + .6));
+      over += bub(-200, -96, 'AutoPay runs on Friday.', 'bot', on(2) ? 'right' : null, inA(lt, 0.4), 200);
+      over += fade(P({ x: 150, y: -80, text: 'the doc says: "the business day before"', tone: 'sand' }), inA(lt, 1.6));
+      over += fade(P({ x: 150, y: -40, text: 'regex: no match · FAIL', tone: 'danger' }), inA(lt, L[1] + .6));
       over += fade(P({ x: 150, y: 0, text: 'but the answer is right', tone: 'mint' }), inA(lt, L[2]));
       over += rail('When is a rule too hard for code?', 'ink', inA(lt, L[2] + 1.2));
       over += fade(P({ x: 150, y: 160, text: 'the answer: in about two minutes', tone: 'violet' }), inA(lt, L[3]));
@@ -127,10 +127,10 @@
       var j = judgeChain(lt, L, false, [{ label: 'critique' }, { label: 'verdict', mark: 'ok' }], false);
       var over = j.over;
       over += rail('Now the limits', 'ink', span(lt, 0.3, L[1]));
-      over += col([['slower than code · costs money per run', 'sand']], 230, -100, lt, L[0] + .8);
+      over += col([['slower than code · it makes mistakes', 'sand']], 230, -100, lt, L[0] + .8);
       over += col([['code first · a judge for meaning only', 'mint']], 230, -62, lt, L[1] + .4);
       over += col([['only what it needs: extra context hurts', 'sand']], 230, -24, lt, L[2] + .4);
-      over += col([['a different, stronger model than the bot', 'violet']], 230, 14, lt, L[3] + .4);
+      over += col([['a bigger model than the bot: 9b judges 4b', 'violet']], 230, 14, lt, L[3] + .4);
       over += rail('Trust it only after you measure it against your labels', 'mint', inA(lt, L[4]));
       var pk = loop(j.a.pts, lt, 0.3, 99, 1.2, 'req') + loop(j.c.pts, lt, 0.3, 99, 1.2, 'msg', false, 'rect') + loop(j.b.pts, lt, 0.9, 99, 1.2, 'mine');
       return { links: j.links, ents: j.ents, packets: pk, over: over };
