@@ -21,7 +21,7 @@ FAILS=0
 if [ "${CHECK_FIRST:-0}" = 1 ]; then fail() { stop "$1"; }; else fail() { echo "CHECK FAILED: $1"; FAILS=$((FAILS+1)); }; fi
 
 run_checks() {
-LIVE=$(ls web/redo | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$')
+LIVE=$(ls redo/sample | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$')
 echo "live pages: $(echo "$LIVE" | wc -l | tr -d ' ')"
 
 # Check only what can have changed since the last go-live (FULL=1 checks every given lesson):
@@ -33,7 +33,7 @@ if [ "${FULL:-0}" = 1 ] || [ -z "$LASTGL" ] || ! git diff --quiet "$LASTGL" HEAD
 else
   CHK=(); for L in "${NEW[@]}"; do
     # a lesson that was not live at the last go-live is new, even when its files merged before that go-live
-    if ! git cat-file -e "$LASTGL:web/redo/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/content/$L.json" "redo/content/$L.tour.json" "redo/content/$L.narration.json" "redo/site/scenes/$L.js" "redo/site/figs/$L.js" $(ls redo/content/videos/$L-*.json redo/videos/$L-* 2>/dev/null); then CHK+=("$L"); fi
+    if ! git cat-file -e "$LASTGL:redo/sample/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/content/$L.json" "redo/content/$L.tour.json" "redo/content/$L.narration.json" "redo/site/scenes/$L.js" "redo/site/figs/$L.js" $(ls redo/content/videos/$L-*.json redo/videos/$L-* 2>/dev/null); then CHK+=("$L"); fi
   done
   for L in w00 w00s w03d1 w07d1 w11d1 w14d7; do [[ " ${NEW[*]} " == *" $L "* && " ${CHK[*]:-} " != *" $L "* ]] && CHK+=("$L"); done
   echo "== diagram checks: ${#CHK[@]} lessons (changed since ${LASTGL:0:8}, plus samples): ${CHK[*]:-}"
@@ -65,7 +65,7 @@ B=$(node redo/pipeline/bounds.js "${CHK[@]}" 2>&1 | tail -n 400); echo "$B"
 # changed, every diagram changed with it.
 if [ "${FULL:-0}" = 1 ] || [ -z "$LASTGL" ] || ! git diff --quiet "$LASTGL" HEAD -- redo/site/bundle.js redo/site/library.js; then DCHK=("${NEW[@]}")
 else DCHK=(); for L in "${NEW[@]}"; do
-  if ! git cat-file -e "$LASTGL:web/redo/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/site/scenes/$L.js" "redo/content/$L.tour.json"; then DCHK+=("$L"); fi
+  if ! git cat-file -e "$LASTGL:redo/sample/$L/index.html" 2>/dev/null || ! git diff --quiet "$LASTGL" HEAD -- "redo/site/scenes/$L.js" "redo/content/$L.tour.json"; then DCHK+=("$L"); fi
 done; fi
 if [ ${#DCHK[@]} -gt 0 ]; then
   echo "== diagrams created or changed (${#DCHK[@]}): arrowheads, lines, label spacing on every beat"

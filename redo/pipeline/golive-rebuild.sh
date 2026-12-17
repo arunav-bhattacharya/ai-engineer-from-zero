@@ -13,7 +13,7 @@ ps -axo command | grep -qE '^bash redo/pipeline/golive.sh' && { echo "STOP: anot
 echo "== dry run"
 bash redo/pipeline/golive.sh --dry --rebuild "$WHY" 2>&1 | grep -v '@\|ALLOWED' | grep -vE '^built and published' | tail -12
 [ "${PIPESTATUS[0]}" = 0 ] || { echo "STOP: dry run failed"; exit 1; }
-LIVE=$(ls web/redo | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$')
+LIVE=$(ls redo/sample | grep -E '^(w[0-9]+(d[0-9]+|s)?|pyd[0-9]+)$')
 echo "live pages: $(echo "$LIVE" | wc -l | tr -d ' ')"
 
 echo "== text check (new lessons and a sample)"

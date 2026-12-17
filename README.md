@@ -26,8 +26,8 @@ long-lived branches.
 | `redo/site/` | The page frame: `shell.html`, styles, `app.js`, the diagram library | HTML, CSS, JS |
 | `redo/course.json` | The course plan: sections, lesson order, titles, minutes | JSON |
 | `redo/pipeline/` | The scripts that voice, render, build and publish | Python, Bash, JS |
-| `redo/sample/LID/` | A built lesson: `index.html`, audio, videos, captions, timelines | built |
-| `web/` | What the worker serves: `web/redo/LID/` (copies of `redo/sample`), `web/home/` | built |
+| `redo/sample/LID/` | A built lesson: `index.html`, audio, videos, captions, timelines (the one build folder, in git) | built |
+| `web/` | What the worker serves: `web/redo/LID/` (hard links to `redo/sample`, made by `lesson.py LID publish`, not in git), `web/home/` | built |
 | `worker/index.js` | The Cloudflare worker: the landing page, media Range requests, redirects for old links | JavaScript |
 | `labs/` | The starter repo that the lessons build | Python |
 | `research_notes/` | The research behind each section | Markdown |

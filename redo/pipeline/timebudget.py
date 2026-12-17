@@ -5,7 +5,7 @@ usage: python3 redo/pipeline/timebudget.py [--lessons] [--check-readme]
 
 Each part is a range, low to high. "listed" is the old `minutes` field of the records, for comparison only: no page shows it.
 --check-readme: exit 1 if the counts in README.md do not match the course data.
-AFZ_ROOT can point at another checkout (for its web/redo media files).
+AFZ_ROOT can point at another checkout (for its redo/sample media files).
 """
 import json, os, pathlib, sys
 
@@ -25,7 +25,7 @@ APPX = [w for w in weeks if w.get("phase") == "appendix"]
 
 def lesson(lid):
     L = json.load(open(REPO / "redo/content" / f"{lid}.json"))
-    media = ROOT / "web/redo" / lid / "media.json"
+    media = ROOT / "redo/sample" / lid / "media.json"
     t = LT.time_of(L, json.load(open(media)).get("videos", []) if media.exists() else [])
     return dict(t["parts"], all=(t["low"], t["high"]), listed=(int(L.get("minutes") or 0),) * 2)
 

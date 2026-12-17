@@ -1,12 +1,23 @@
 #!/usr/bin/env python3
 """Local preview server with HTTP byte ranges, so videos and audio can seek (python -m http.server cannot).
-usage: python3 redo/pipeline/serve.py [DIR] [PORT]"""
+usage: python3 redo/pipeline/serve.py [DIR] [PORT]
+When DIR is the repo's web/ folder, a lesson file that is not published in web/redo/ comes from redo/sample/ (the one
+build folder), so a worktree can check its pages with no publish step."""
 import os, re, sys
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 
 class RangeHandler(SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        p = super().translate_path(path)
+        web = os.path.abspath(self.directory)
+        sample = os.path.join(os.path.dirname(web), "redo", "sample")
+        rel = os.path.relpath(p, os.path.join(web, "redo"))
+        if os.path.basename(web) == "web" and not rel.startswith("..") and not os.path.exists(p) and os.path.isdir(sample):
+            return os.path.join(sample, rel)
+        return p
+
     def send_head(self):
         m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
         path = self.translate_path(self.path)
