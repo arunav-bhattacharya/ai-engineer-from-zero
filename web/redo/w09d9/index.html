@@ -887,10 +887,16 @@ html[data-page="diagrams"] .main > .dpl, html[data-page="diagrams"] .main > .vp-
 .theater.is-page.dpl .theater__main { overflow: visible; }
 .dpl .theater__tools a.ido-ctl { display: inline-grid; place-items: center; }
 .dpl .stage { margin: 0; max-width: none; width: 100%; flex: none; }
-@media (max-width: 980px) {
-  html[data-page="videos"] .rail--nav, html[data-page="diagrams"] .rail--nav { order: 2; }
+/* The list goes under the stage when the box is too narrow for both: beside a 320 px list the stage would be under
+   560 px, narrower than the lesson page's stage (594 px at its narrowest), and its title and cards would wrap.
+   A container query, so it also follows the course contents being shown or hidden. */
+.dpl { container: dpl / inline-size; }
+@container dpl (max-width: 920px) {
   .theater.is-page.dpl .theater__box:not(.is-fs) { grid-template-columns: minmax(0, 1fr); }
   .theater.is-page.dpl .theater__box > .ido-pl { position: static; height: auto; min-height: 0; max-height: 60vh; }
+}
+@media (max-width: 980px) {
+  html[data-page="videos"] .rail--nav, html[data-page="diagrams"] .rail--nav { order: 2; }
   .theater.is-page .theater__box:not(.is-fs) { height: auto; min-height: 0; }
   .theater.is-page .theater__box:not(.is-fs) .ido-pl { max-height: 60vh; }
 }
