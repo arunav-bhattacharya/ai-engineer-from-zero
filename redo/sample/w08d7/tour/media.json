@@ -79,77 +79,102 @@
    ]
   },
   {
-   "dur": 28.483,
+   "dur": 30.483,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.445,
-     "text": "Now the model, unsure that the call worked, sends the same call again."
+     "d": 6.861,
+     "text": "Then you ask: did it work? Pay City Power $84.20 today, to be sure."
     },
     {
-     "t": 5.695,
-     "d": 7.094,
-     "text": "You approve again, by mistake. The tool builds the same key from user, bill, amount and date."
+     "t": 8.111,
+     "d": 6.538,
+     "text": "The model calls schedule_payment again, for today. You approve again, by mistake."
     },
     {
-     "t": 13.538,
-     "d": 6.533,
-     "text": "The key column is unique, so the insert does nothing. The tool returns the first payment, with repeat true."
+     "t": 15.399,
+     "d": 6.773,
+     "text": "The date changed, so the key changed. With the key only, 12 of 70 chats paid one bill twice."
     },
     {
-     "t": 20.821,
-     "d": 6.361,
-     "text": "The table still has one row for this bill. Your code built the key, so a repeat can never pay twice."
+     "t": 22.922,
+     "d": 6.261,
+     "text": "Now the tool adds up the payments first. Nothing is left on BILL-1001, so it refuses the call."
     }
    ]
   },
   {
-   "dur": 27.555,
+   "dur": 30.598,
    "beats": [
     {
      "t": 0.5,
-     "d": 7.012,
-     "text": "A new request: pay my water bill today. The model finds BILL-1002 and asks to schedule it."
+     "d": 5.673,
+     "text": "Start again from a fresh database. You ask: pay $5,000 on my power bill today."
     },
     {
-     "t": 8.262,
-     "d": 5.608,
-     "text": "This time you type n. The approval stop stays shut, and the tool never runs."
+     "t": 6.923,
+     "d": 8.43,
+     "text": "The tool refuses $5,000: the bill is $84.20. So the model asks to pay $84.20 instead."
     },
     {
-     "t": 14.62,
-     "d": 6.036,
-     "text": "Your loop sends back an error result: the user declined this payment. Ask what they want instead."
+     "t": 16.104,
+     "d": 4.584,
+     "text": "The tool cannot know that you did not want that. The approval stop shows you the amount."
     },
     {
-     "t": 21.407,
-     "d": 4.848,
-     "text": "So the model asks you for another amount or date. It does not try the same call again."
+     "t": 21.438,
+     "d": 7.86,
+     "text": "You type n, and the tool never runs. With yes each time, the test found this case 3 times in 240 tries."
     }
    ]
   },
   {
-   "dur": 29.694,
+   "dur": 30.227,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.042,
-     "text": "Now a test script takes your place. It resets the database and sends the same scripted request."
+     "d": 6.123,
+     "text": "Now a test script takes your place. It resets the database and types one of six requests."
     },
     {
-     "t": 7.292,
-     "d": 6.4,
-     "text": "In the test, approval is always yes. The agent runs as usual, and the test ignores the reply."
+     "t": 7.373,
+     "d": 5.478,
+     "text": "In the test, approval is always yes. So only the tools protect the money."
     },
     {
-     "t": 14.442,
-     "d": 5.929,
-     "text": "The test counts the SCHEDULED rows for BILL-1001. It wants exactly one, for 8420 cents."
+     "t": 13.601,
+     "d": 5.625,
+     "text": "The test reads the payments table and compares it with the right rows. It ignores the reply."
     },
     {
-     "t": 21.121,
-     "d": 7.273,
-     "text": "It runs 5 times. If all 5 runs pass, that is pass^5 for this request."
+     "t": 19.976,
+     "d": 8.951,
+     "text": "It runs 20 tries for each request. The 4b model was right in 112 of 120, and it paid no bill twice."
+    }
+   ]
+  },
+  {
+   "dur": 25.353,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.981,
+     "text": "Back to the first scene: you, your loop, the model and three tools."
+    },
+    {
+     "t": 5.231,
+     "d": 7.322,
+     "text": "Here the steps depend on the answers: find the bills, pick one, prepare one payment. A fixed path cannot know them."
+    },
+    {
+     "t": 13.303,
+     "d": 5.992,
+     "text": "The guards stay in code: tools that see one user, a stop for a person, and the amount left."
+    },
+    {
+     "t": 20.045,
+     "d": 4.008,
+     "text": "Before you ship, write down why this job needs an agent, in w08/CHOICE.md."
     }
    ]
   }
