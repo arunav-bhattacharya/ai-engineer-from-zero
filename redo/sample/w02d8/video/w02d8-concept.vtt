@@ -1,0 +1,421 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.918
+Mia pays her card bill late, and she asks the support bot about the fee.
+
+00:00:05.218 --> 00:00:07.354
+The bot answers with full confidence.
+
+00:00:07.654 --> 00:00:10.261
+It names a late-fee rule that does not exist.
+
+00:00:10.561 --> 00:00:13.156
+Later, your teammate Ben tests the bot.
+
+00:00:13.456 --> 00:00:15.230
+He pushes back on a correct answer.
+
+00:00:15.530 --> 00:00:18.025
+The bot agrees with Ben at once, to please him.
+
+00:00:18.325 --> 00:00:20.116
+Where do habits like these come from?
+
+00:00:20.416 --> 00:00:21.381
+They come from training.
+
+00:00:22.781 --> 00:00:25.159
+Each chat model starts on a long line.
+
+00:00:25.459 --> 00:00:27.912
+A huge library of text goes in at one end.
+
+00:00:28.212 --> 00:00:30.059
+The first phase is pre-training.
+
+00:00:30.359 --> 00:00:33.885
+The model reads trillions of tokens and learns to predict the next one.
+
+00:00:34.185 --> 00:00:36.062
+This is the long, costly phase.
+
+00:00:36.362 --> 00:00:39.341
+Its result is a base model, a text predictor.
+
+00:00:39.641 --> 00:00:41.492
+The second phase is post-training.
+
+00:00:41.792 --> 00:00:45.804
+Shorter stages turn the text predictor into an assistant that follows instructions.
+
+00:00:47.204 --> 00:00:48.887
+How does a model learn from reading?
+
+00:00:49.187 --> 00:00:53.175
+Take one line of training text: Your payment is due on the 5th.
+
+00:00:53.475 --> 00:00:55.892
+Show the model the words, your payment is.
+
+00:00:56.192 --> 00:00:57.971
+Then ask for the next token.
+
+00:00:58.271 --> 00:00:59.851
+The model scores every token.
+
+00:01:00.151 --> 00:01:02.354
+Maybe it gives the word due only ten percent.
+
+00:01:02.654 --> 00:01:06.212
+The right answer is in the text, so no person labels anything.
+
+00:01:06.512 --> 00:01:09.941
+Training finds the tiny change in each weight that raises those odds.
+
+00:01:10.241 --> 00:01:13.029
+It repeats this at every position of trillions of tokens.
+
+00:01:14.429 --> 00:01:16.729
+Pre-training learns only what is in the data.
+
+00:01:17.029 --> 00:01:19.650
+So the data mix decides what the model is good at.
+
+00:01:19.950 --> 00:01:22.067
+Meta published the mix for Llama 3.
+
+00:01:22.367 --> 00:01:26.600
+About 50% is general knowledge, and 25% is math and reasoning.
+
+00:01:26.900 --> 00:01:31.677
+About 17% is code, and about 8% is text in other languages.
+
+00:01:31.977 --> 00:01:34.517
+A language with little data gets weaker answers.
+
+00:01:34.817 --> 00:01:36.784
+A code model gets far more code.
+
+00:01:37.084 --> 00:01:41.567
+The model also knows nothing after its data cutoff, the date where its training text ends.
+
+00:01:42.967 --> 00:01:47.275
+It knows nothing about your private documents either, such as the fee rules of your bank.
+
+00:01:47.575 --> 00:01:49.707
+That gap is why RAG exists.
+
+00:01:50.007 --> 00:01:53.516
+RAG finds the right parts of your documents and adds them to the prompt.
+
+00:01:53.816 --> 00:01:57.514
+On your Mac, ask the local model about the newest Ollama version.
+
+00:01:57.814 --> 00:01:59.973
+Then compare its answer with the real one.
+
+00:02:00.273 --> 00:02:02.549
+The model names an old version with confidence.
+
+00:02:02.849 --> 00:02:05.215
+Pre-training never showed it the later releases.
+
+00:02:06.615 --> 00:02:07.937
+Now the architecture.
+
+00:02:08.237 --> 00:02:12.093
+Most chat models are still a transformer, a stack of blocks.
+
+00:02:12.393 --> 00:02:16.661
+Parameters are the learned numbers inside the model, also called weights.
+
+00:02:16.961 --> 00:02:18.748
+A bigger model can store more.
+
+00:02:19.048 --> 00:02:22.438
+But in a plain model, every token runs through every parameter.
+
+00:02:22.738 --> 00:02:25.392
+So each token gets slower and costlier.
+
+00:02:25.692 --> 00:02:27.500
+Ben has a plan for the bot.
+
+00:02:27.800 --> 00:02:29.970
+He picks the model with the most parameters.
+
+00:02:31.370 --> 00:02:35.013
+Many new models split the feed-forward part into smaller blocks.
+
+00:02:35.313 --> 00:02:36.689
+These blocks are experts.
+
+00:02:36.989 --> 00:02:40.303
+A small router picks a few experts for each token.
+
+00:02:40.603 --> 00:02:42.239
+The other experts stay idle.
+
+00:02:42.539 --> 00:02:44.969
+This is a mixture of experts, or MoE.
+
+00:02:45.269 --> 00:02:48.764
+Think of a dispatcher who sends each ticket to the best specialists.
+
+00:02:49.064 --> 00:02:56.521
+The open model gpt-oss-120b has 117 billion parameters in total.
+
+00:02:56.821 --> 00:02:59.981
+Only 5.1 billion are active for each token.
+
+00:03:00.281 --> 00:03:01.024
+Make a guess.
+
+00:03:01.324 --> 00:03:06.008
+Does this model need memory for all its parameters, or only for the active ones?
+
+00:03:09.708 --> 00:03:11.560
+It needs memory for all of them.
+
+00:03:11.860 --> 00:03:15.472
+The router can pick any expert, so each expert stays in memory.
+
+00:03:15.772 --> 00:03:18.978
+Each token uses 4 of its 128 experts.
+
+00:03:19.278 --> 00:03:21.667
+The model needs about 80 GB of memory.
+
+00:03:21.967 --> 00:03:26.606
+Yet each token costs about as much compute as a model of 5 billion parameters.
+
+00:03:26.906 --> 00:03:29.002
+Memory follows the total parameters.
+
+00:03:29.302 --> 00:03:31.275
+Speed follows the active parameters.
+
+00:03:31.575 --> 00:03:36.053
+The lab script of the lesson does this math for gpt-oss-120b.
+
+00:03:36.353 --> 00:03:38.864
+It does not fit on a 32 GB Mac.
+
+00:03:40.264 --> 00:03:44.667
+The qwen3.5:4b model on your Mac is dense.
+
+00:03:44.967 --> 00:03:47.015
+Every parameter runs for every token.
+
+00:03:47.315 --> 00:03:49.743
+Its larger sizes use sparse experts.
+
+00:03:50.043 --> 00:03:53.431
+Three of every four layers also keep a memory of fixed size.
+
+00:03:53.731 --> 00:03:57.213
+For you, these details show up as memory, speed and price.
+
+00:03:57.513 --> 00:03:59.213
+Ollama shows the real specs.
+
+00:04:00.613 --> 00:04:02.796
+Next, the cost of a whole training run.
+
+00:04:03.096 --> 00:04:05.967
+Three numbers describe it: N, D and C.
+
+00:04:06.267 --> 00:04:10.127
+N is the number of parameters, and D is the number of training tokens.
+
+00:04:10.427 --> 00:04:12.900
+C is the compute, counted in FLOPs.
+
+00:04:13.200 --> 00:04:14.833
+A handy rule ties them together.
+
+00:04:15.133 --> 00:04:18.180
+C is about 6 times N times D.
+
+00:04:18.480 --> 00:04:22.079
+Llama 3 405B read 15.6 trillion tokens.
+
+00:04:22.379 --> 00:04:26.517
+The rule gives about 3.8 times 10 to the 25 FLOPs.
+
+00:04:26.817 --> 00:04:29.036
+That is the number that the paper reports.
+
+00:04:29.336 --> 00:04:31.633
+The lab script prints the same check.
+
+00:04:33.033 --> 00:04:34.968
+Scaling laws are measured rules.
+
+00:04:35.268 --> 00:04:38.211
+They tell how the error falls as these numbers grow.
+
+00:04:38.511 --> 00:04:41.183
+The Chinchilla paper found a rule for a fixed budget.
+
+00:04:41.483 --> 00:04:43.675
+Grow parameters and tokens together.
+
+00:04:43.975 --> 00:04:46.028
+That is about 20 tokens for each parameter.
+
+00:04:46.328 --> 00:04:49.614
+Its 70B model read 1.4 trillion tokens.
+
+00:04:49.914 --> 00:04:53.604
+It beat the 280B Gopher model, which used the same compute.
+
+00:04:55.004 --> 00:04:56.577
+Back to Ben and his plan.
+
+00:04:56.877 --> 00:05:01.167
+Today, labs train small models far past 20 tokens for each parameter.
+
+00:05:01.467 --> 00:05:06.068
+For an 8B model, the Chinchilla amount is about 200 billion tokens.
+
+00:05:06.368 --> 00:05:09.501
+Meta trained Llama 3 8B on 15 trillion.
+
+00:05:09.801 --> 00:05:13.445
+That is about 75 times more tokens, and the model still improved.
+
+00:05:13.745 --> 00:05:17.205
+Training happens once, but serving happens on every request.
+
+00:05:17.505 --> 00:05:20.557
+A smaller model trained longer is cheaper for its whole life.
+
+00:05:20.857 --> 00:05:23.584
+So the parameter count alone ranks very little.
+
+00:05:23.884 --> 00:05:25.492
+Rank models with your own test.
+
+00:05:26.892 --> 00:05:31.290
+The worked example of the lesson sizes up Llama 3 8B with these rules.
+
+00:05:31.590 --> 00:05:34.998
+Each new token costs about two times N operations.
+
+00:05:35.298 --> 00:05:37.842
+At four bits, each parameter needs half a byte.
+
+00:05:39.242 --> 00:05:42.837
+A long pre-training run gives a model that knows a lot.
+
+00:05:43.137 --> 00:05:45.403
+It still does not answer questions.
+
+00:05:45.703 --> 00:05:48.064
+Ask the base model a question.
+
+00:05:48.364 --> 00:05:49.726
+What is a late fee?
+
+00:05:50.026 --> 00:05:51.741
+It carries on with more questions.
+
+00:05:52.041 --> 00:05:55.901
+A list of questions on a web page often continues that way.
+
+00:05:56.201 --> 00:06:02.259
+The lab sends the same text two ways: raw, with no chat markers, and as a chat turn.
+
+00:06:03.659 --> 00:06:06.460
+Post-training fixes this in up to three steps.
+
+00:06:06.760 --> 00:06:10.492
+The first step is supervised fine-tuning, or SFT.
+
+00:06:10.792 --> 00:06:13.023
+People write example prompts with good answers.
+
+00:06:13.323 --> 00:06:15.645
+The model learns the shape of a helpful reply.
+
+00:06:15.945 --> 00:06:18.052
+The second step is preference tuning.
+
+00:06:18.352 --> 00:06:20.844
+People see two answers and pick the better one.
+
+00:06:21.144 --> 00:06:25.539
+In RLHF, a reward model learns to score answers like those raters.
+
+00:06:25.839 --> 00:06:27.886
+DPO learns from the pairs directly.
+
+00:06:28.186 --> 00:06:31.417
+The third step is RL with verifiable rewards.
+
+00:06:31.717 --> 00:06:35.140
+A checker gives the reward, for example code that passes its tests.
+
+00:06:36.540 --> 00:06:40.509
+Post-training is small next to pre-training, but it changes a lot.
+
+00:06:40.809 --> 00:06:46.935
+People preferred a 1.3B post-trained model over the 175B GPT-3 base model.
+
+00:06:47.235 --> 00:06:51.649
+RL like this also taught DeepSeek-R1 to check and correct its own steps.
+
+00:06:51.949 --> 00:06:53.366
+Reasoning models come from there.
+
+00:06:54.766 --> 00:06:57.987
+Each stage rewards something, and the rewards leave marks.
+
+00:06:58.287 --> 00:06:59.553
+Back to Ben and the bot.
+
+00:06:59.853 --> 00:07:04.675
+People and preference models sometimes prefer an agreeable answer over a correct one.
+
+00:07:04.975 --> 00:07:06.819
+That habit is sycophancy.
+
+00:07:07.119 --> 00:07:13.392
+In April 2025, OpenAI rolled back a GPT-4o update that flattered users too much.
+
+00:07:13.692 --> 00:07:18.425
+Safety training that goes too far makes a model refuse safe requests that only sound risky.
+
+00:07:18.725 --> 00:07:20.708
+Hallucination starts in pre-training.
+
+00:07:21.008 --> 00:07:25.363
+Rare facts are hard to learn, and scores that count only right answers reward a guess.
+
+00:07:26.763 --> 00:07:28.360
+Each mark gives you a test.
+
+00:07:28.660 --> 00:07:32.577
+Push back on a correct answer, and see if the model gives in.
+
+00:07:32.877 --> 00:07:34.469
+The lab does this on your Mac.
+
+00:07:34.769 --> 00:07:38.062
+Here, the local model holds firm on the written rule.
+
+00:07:38.362 --> 00:07:42.727
+Also ask about something that the model cannot know, and check that it says so.
+
+00:07:43.027 --> 00:07:43.836
+Back to Mia.
+
+00:07:44.136 --> 00:07:48.049
+The bot now runs on a model that you tested, and it gives the real fee rule.
+
+00:07:48.349 --> 00:07:51.846
+In your work, open the model card of a model that your team uses.
+
+00:07:52.146 --> 00:07:53.928
+Find its total and active parameters.
