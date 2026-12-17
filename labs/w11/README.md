@@ -29,6 +29,7 @@ brew install ffmpeg             # w11d6: decodes audio for mlx-whisper (Pillow a
 - `ft_data/` ships the w11d3 set (`train.jsonl` 192 rows, `valid.jsonl` and `test.jsonl` 48 each), in the chat format mlx-lm reads.
 - The base model `mlx-community/Qwen3.5-2B-4bit` (about 1.7 GB) downloads to `~/.cache/huggingface/hub` on first use.
 - `adapters/` and `models/` are git-ignored. A fused model is about 4 GB.
+- Linux (the dev container) or Windows with WSL: mlx-lm needs Apple silicon, so w11d5 uses `w11/colab/train_lora.py` (TRL and PEFT) there. On the CPU of the dev container: `DATA=ft_data BASE_MODEL=Qwen/Qwen3-0.6B MAX_STEPS=10 TEST_ROWS=8 uv run --with trl --with peft --with datasets --with transformers python w11/colab/train_lora.py`. It downloads the libraries and the base model (about 1.5 GB) on the first run. The course did not measure this CPU run or a Linux GPU run. The other w11 scripts that need no model, such as `w11/lora_toy.py`, run the same on Linux.
 - `llm.py` passes `max_tokens` to Claude only, so on Ollama the scripts keep replies short with the prompt.
 - `w11/voice_heard.jsonl` holds 288 recorded transcripts of synthetic macOS voices (48 calls, three kinds of line, two Whisper sizes). `voice_errors.py --record` makes it again.
 - `uv run --with faster-whisper==1.2.1` gives the speech package to one command and does not change `pyproject.toml`. The model `base.en` (about 148 MB) downloads on first use.

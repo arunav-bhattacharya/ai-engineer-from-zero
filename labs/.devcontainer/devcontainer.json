@@ -1,0 +1,21 @@
+// .devcontainer/devcontainer.json: the Linux path of the course (also Windows with WSL).
+// In VS Code: install the Dev Containers extension, open this folder, then "Reopen in Container".
+// The first start builds the image and pulls the two course models (about 4 GB). Then run: make doctor
+{
+  "name": "AI Engineer, from zero (Linux)",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "runServices": ["dev", "ollama", "postgres"],
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "remoteUser": "vscode",
+  "postCreateCommand": "uv sync --locked",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-toolsai.jupyter"],
+      "settings": {
+        "python.defaultInterpreterPath": "/home/vscode/.venv-linux/bin/python"
+      }
+    }
+  }
+}

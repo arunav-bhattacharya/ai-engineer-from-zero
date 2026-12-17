@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""doctor.py: check that your Mac is ready for the course.
+"""doctor.py: check that your computer is ready for the course (a Mac, or the Linux dev container).
 
 Run it from the repo root:
     make doctor            (or: uv run python doctor.py)
@@ -18,17 +18,20 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 # Config: the course defaults. Change them with environment variables if you need to.
 CHAT_MODEL = os.getenv("DOCTOR_CHAT_MODEL", "qwen3.5:4b")
 EMBED_MODEL = os.getenv("DOCTOR_EMBED_MODEL", "nomic-embed-text")
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
-PG_HOST, PG_PORT = "localhost", 5432
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://course:course@localhost:5432/course")
+_pg = urllib.parse.urlsplit(DATABASE_URL)
+PG_HOST, PG_PORT = _pg.hostname or "localhost", _pg.port or 5432
 PHOENIX_URL = os.getenv("PHOENIX_URL", "http://localhost:6006")
 KEYS = [("ANTHROPIC_API_KEY", "sk-ant-"), ("OPENAI_API_KEY", "sk-")]
 IS_MAC = platform.system() == "Darwin"
+IN_DEVCONTAINER = os.getenv("AIFZ_DEVCONTAINER") == "1"   # set by .devcontainer/compose.yaml
 
 COLOR = sys.stdout.isatty() and not os.getenv("NO_COLOR")
 STYLE = {"PASS": ("32", "ok  "), "WARN": ("33", "warn"), "FAIL": ("31", "FAIL"), "SKIP": ("90", "skip")}
@@ -143,21 +146,24 @@ def check_ollama():
     _, tags = http("GET", f"{OLLAMA_URL}/api/tags")
     names = {m.get("name", "") for m in tags.get("models", [])} if isinstance(tags, dict) else set()
     names |= {n.split(":")[0] for n in names if n.endswith(":latest")}
+    have = {}
     for model in (CHAT_MODEL, EMBED_MODEL):
-        have = model in names
-        show("PASS" if have else "FAIL", f"model {model}", "pulled" if have else "not pulled", f"ollama pull {model}")
-        if not have:
-            return
+        have[model] = model in names
+        show("PASS" if have[model] else "FAIL", f"model {model}", "pulled" if have[model] else "not pulled",
+             f"ollama pull {model}")
+    if not have[CHAT_MODEL]:
+        return
 
     # A tiny chat call. think=False asks a thinking model to answer directly.
     body = {"model": CHAT_MODEL, "stream": False, "think": False, "options": {"num_predict": 40},
             "messages": [{"role": "user", "content": "Reply with exactly one word: ready"}]}
     start = time.monotonic()
     try:
-        status, reply = http("POST", f"{OLLAMA_URL}/api/chat", body, timeout=180)
+        wait = 600 if IN_DEVCONTAINER else 180   # on the CPU, the first load takes minutes
+        status, reply = http("POST", f"{OLLAMA_URL}/api/chat", body, timeout=wait)
         if status == 400:  # an older model may refuse the think field
             body.pop("think")
-            status, reply = http("POST", f"{OLLAMA_URL}/api/chat", body, timeout=180)
+            status, reply = http("POST", f"{OLLAMA_URL}/api/chat", body, timeout=wait)
     except (urllib.error.URLError, OSError) as e:
         show("FAIL", "test chat", f"request failed: {e}", "check the Ollama app is running")
         return
@@ -169,6 +175,8 @@ def check_ollama():
     else:
         show("FAIL", "test chat", f"HTTP {status}: {str(reply)[:80]}", "see ~/.ollama/logs/server.log")
 
+    if not have[EMBED_MODEL]:
+        return
     status, emb = http("POST", f"{OLLAMA_URL}/api/embed", {"model": EMBED_MODEL, "input": "hello"}, timeout=60)
     vecs = emb.get("embeddings", []) if isinstance(emb, dict) else []
     show("PASS" if status == 200 and vecs else "FAIL", "test embedding",
@@ -176,6 +184,9 @@ def check_ollama():
 
 
 def check_docker():
+    if IN_DEVCONTAINER:   # the services run next to this container, so it needs no docker command
+        show("SKIP", "Docker", "inside the dev container: Postgres and Ollama are compose services")
+        return True
     code, out = run(["docker", "info", "--format", "{{.ServerVersion}} {{.OSType}}/{{.Architecture}}"], timeout=15)
     if code == 127:
         show("FAIL", "Docker", "docker command not found", "install OrbStack or Docker Desktop")
@@ -192,7 +203,8 @@ def check_docker():
 
 def check_postgres():
     if not port_open(PG_HOST, PG_PORT):
-        show("FAIL", "Postgres + pgvector", f"nothing on {PG_HOST}:{PG_PORT}", "make up")
+        show("FAIL", "Postgres + pgvector", f"nothing on {PG_HOST}:{PG_PORT}",
+             "docker compose -f .devcontainer/compose.yaml up -d" if IN_DEVCONTAINER else "make up")
         return
     try:
         import psycopg  # installed by uv sync
