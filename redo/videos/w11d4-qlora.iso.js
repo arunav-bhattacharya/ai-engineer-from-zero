@@ -31,8 +31,8 @@
 
 
   // layouts (top-face centres on grid nodes)
-  // M: the 2B model -V-> the GPU share of the Mac (a tray of 21 cells, 1 GB each)
-  var ML = { model: G.model(-168, 98), tray: G.budget(70, -21, 21) };
+  // M: the 2B model -V-> the GPU share of the Mac (a tray of 27 cells, 1 GB each)
+  var ML = { model: G.model(-168, 98), tray: G.budget(70, -21, 27) };
   // T: a bar chart of weight values, a block of weights and its scale (bricks along V), a GPU -V-> CPU memory
   var TL2 = { odds: G.odds(-182, 35, 7, 2), blk: G.brick(126, -91, 4), sc: G.brick(182, -119, 1), gpu: G.gpu(70, 105), cpu: G.server(210, 35) };
   // P: a 65B model -V-> one 48 GB GPU
@@ -54,8 +54,8 @@
     o = o || {};
     var parts = [{ n: base, label: base >= 3 ? 'base: 16-bit' : '', mat: 'blue' }, { n: 1, mat: 'green' }];
     var mt = D.Connect(ML.model, ML.tray, { variant: 'solid' });
-    return { links: mt.svg, pts: mt.pts, ents: D.Model({ x: ML.model.x, y: ML.model.y, mat: 'blue' }) + D.Budget({ x: ML.tray.x, y: ML.tray.y, cap: 21, parts: parts, highlight: o.hi }),
-      over: name(ML.model, '2B model', 'file') + P({ x: ML.tray.x, y: G.under(ML.tray), text: 'the GPU share: 21 GB, 1 GB a cell' }) };
+    return { links: mt.svg, pts: mt.pts, ents: D.Model({ x: ML.model.x, y: ML.model.y, mat: 'blue' }) + D.Budget({ x: ML.tray.x, y: ML.tray.y, cap: 27, parts: parts, highlight: o.hi }),
+      over: name(ML.model, '2B model', 'file') + P({ x: ML.tray.x, y: G.under(ML.tray), text: 'the GPU share: about 27 GB, 1 GB a cell' }) };
   }
   function cardF(at, o) { return D.Form({ x: at.x, y: at.y, title: 'recipe', mat: 'slab', highlight: o && o.hi }); }
   function noteF(at, o) { return D.Form({ x: at.x, y: at.y, title: 'note', mat: 'yellow', rows: [{ label: '+', mark: 'ok' }, { label: '-' }], highlight: o && o.hi }); }
