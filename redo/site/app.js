@@ -594,6 +594,51 @@
     var slot = $('vpSlot'); if (slot) slot.parentNode.replaceChild(th, slot); else mn.insertBefore(th, mn.firstChild); $('plBtn').setAttribute('aria-current', 'page'); thOpen();
   }
 
+  /* ---------------- Concept videos: one story video for the main idea of a lesson (redo/CONCEPT-VIDEOS.md) ----------------
+     A lesson with one has a block after the stage (build_page.py); /videos/ has a "Concept videos" section on top
+     (videospage.py) that plays them in course order. Each shows a poster and a play button: the video and its caption
+     track load only when the reader presses play. The voice and the score are in the MP4, so the browser's own player
+     plays it; the CC choice of the page sets the caption track at the start. */
+  var CV = MEDIA.concepts || [];
+  var cvSrc = function (it, ext) { return it.base + 'video/' + it.slug + '.' + ext + vq(it.base); };
+  function cvPlay(it, frame) {
+    var v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('poster', cvSrc(it, 'jpg'));
+    var tr = document.createElement('track'); tr.kind = 'captions'; tr.srclang = 'en'; tr.label = 'English'; tr.src = cvSrc(it, 'vtt');
+    if (vopt.caps === 'on') tr.default = true;
+    v.appendChild(tr); v.src = cvSrc(it, 'mp4');
+    v.addEventListener('play', function () { hush('video', v); });
+    frame.innerHTML = ''; frame.appendChild(v);
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+    return v;
+  }
+  function cvPoster(it) {
+    return '<button class="cvid__poster" type="button" aria-label="Play the concept video of ' + esc(it.ltitle) + ', ' + mss(it.sec) + '"><img src="' + cvSrc(it, 'jpg') +
+      '" alt="" width="1280" height="720" loading="lazy" decoding="async"><span class="cvid__play">' + PL_IC + '</span><span class="cvid__len">' + mss(it.sec) + '</span></button>';
+  }
+  [].forEach.call(document.querySelectorAll('.cvid__frame[data-cv]'), function (fr) {
+    var it = CV.filter(function (c) { return c.slug === fr.dataset.cv; })[0]; if (!it) return;
+    fr.addEventListener('click', function (e) { if (e.target.closest('.cvid__poster')) cvPlay(it, fr); });
+  });
+  if (VPAGE && CV.length && $('cvp')) {
+    var cvI = -1, cvFrame = $('cvpFrame');
+    $('cvp').hidden = false;
+    $('cvpList').innerHTML = CV.map(function (it, i) {
+      return '<li><button class="cvp__item" type="button" data-cvi="' + i + '"><i class="ido-pl__ic">' + PL_IC + '</i><span class="cvp__t"><b>' + esc(it.ltitle) + '</b>' +
+        '<span>' + esc(it.claim) + '</span></span><small class="cvp__len">' + mss(it.sec) + '</small></button></li>';
+    }).join('');
+    $('cvpTotal').textContent = CV.length + ' video' + (CV.length === 1 ? '' : 's') + ' · ' + span(CV.reduce(function (a, it) { return a + it.sec; }, 0));
+    var cvMark = function () { [].forEach.call($('cvpList').querySelectorAll('[data-cvi]'), function (b) { var on = +b.dataset.cvi === cvI; b.classList.toggle('is-now', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); };
+    var cvGo = function (i) {
+      cvI = i; cvMark(); $('cvpNow').textContent = CV[i].ltitle;
+      var v = cvPlay(CV[i], cvFrame);
+      v.addEventListener('ended', function () { if (cvI + 1 < CV.length) cvGo(cvI + 1); });
+    };
+    cvI = 0; cvMark(); $('cvpNow').textContent = CV[0].ltitle; cvFrame.innerHTML = cvPoster(CV[0]);
+    cvFrame.addEventListener('click', function (e) { if (e.target.closest('.cvid__poster')) cvGo(cvI); });
+    $('cvpList').onclick = function (e) { var b = e.target.closest('[data-cvi]'); if (b) cvGo(+b.dataset.cvi); };
+  }
+
   /* ---------------- Full screen: the playlist player's box, with a title bar and the playlist over the video ----------------
      The page asks for full screen on the box (#thBox), not on the <video>: only then can the title bar and the playlist
      panel lie over the video. The browser's own full-screen button is hidden where it can be (controlsList); this

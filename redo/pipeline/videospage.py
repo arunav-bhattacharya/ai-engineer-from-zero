@@ -41,7 +41,14 @@ s = one(f'<a href="#top" data-lid="{SRC_LID}" aria-current="page">', f'<a href="
 
 # 3. The middle column: a page title, then the slot that app.js fills with the playlist
 s = one('<main class="main">', '<main class="main">\n    <header class="vp-head"><h1>Video playlist</h1>'
-        '<p>Every lesson video, in course order. The page keeps your place.</p></header>\n    <div id="vpSlot"></div>', s)
+        '<p>Every lesson video, in course order. The page keeps your place.</p></header>\n'
+        # the concept videos first (redo/CONCEPT-VIDEOS.md): app.js fills the list from LESSON_MEDIA.concepts, and the section
+        # stays hidden while that list is empty. The playlist of every lesson video stays below it, as it was.
+        '    <section class="cvp" id="cvp" aria-labelledby="cvp-h" hidden><div class="cvp__head"><h2 id="cvp-h">Concept videos</h2><small id="cvpTotal"></small></div>'
+        '<p class="cvp__lead">One story for the main idea of a lesson, and then the real thing on the test Mac. They play in course order.</p>'
+        '<div class="cvp__box"><div class="cvp__player"><div class="cvid__frame" id="cvpFrame"></div><p class="cvp__now" id="cvpNow" aria-live="polite"></p></div>'
+        '<ol class="cvp__list" id="cvpList"></ol></div></section>\n'
+        '    <h2 class="cvp__more">All lesson videos</h2>\n    <div id="vpSlot"></div>', s)
 
 # 4. The data: META.page, and every media base made absolute
 # the JSON is read with a decoder that stops at the object's end ("</" inside it is written "<\\/", which JSON reads as "</")
@@ -49,7 +56,7 @@ dec = json.JSONDecoder()
 i0 = s.index("window.LESSON_META = ") + len("window.LESSON_META = "); meta, i1 = dec.raw_decode(s, i0)
 j0 = s.index("window.LESSON_MEDIA = ", i1) + len("window.LESSON_MEDIA = "); media, j1 = dec.raw_decode(s, j0)
 meta["page"] = "videos"; meta["title"] = "Video playlist"   # app.js sets the tab title from it
-for k in ("playlist", "aplaylist"):
+for k in ("playlist", "aplaylist", "concepts"):
     for it in media.get(k, []): it["base"] = rebase(it["base"])
 for v in (media.get("listen") or {}).get("voices", {}).values():   # the hidden Listen bar of the first lesson
     if v.get("src") and not v["src"].startswith("/"): v["src"] = rebase("") + v["src"]

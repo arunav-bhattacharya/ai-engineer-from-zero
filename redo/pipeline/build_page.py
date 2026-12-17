@@ -190,6 +190,26 @@ def group_open(gid, label, meta, hue, fold=False):
 def group_close():
     global GROUP
     body.append('</div></details>' if body[GROUP_AT].startswith('<details') else '</section>'); GROUP = None
+# Concept videos (redo/CONCEPT-VIDEOS.md, data in redo/site/concepts.json): one story video for the main idea of a lesson.
+# Every page gets the list in course order (the /videos/ page shows it); a lesson with one gets a block after the stage and
+# before the first part. A video counts once its files are in the lesson's video/ folder. Nothing loads before play.
+_CV = json.load(open(SITE / "concepts.json"))["videos"]
+_ORD = {l: i for i, l in enumerate(CF0["order"])}
+def concept_of(c):
+    base = "" if c["lid"] == X["id"] else f"../{c['lid']}/"; meta = OUT / base / "video" / f"{c['slug']}.json"
+    if not (meta.exists() and (OUT / base / "video" / f"{c['slug']}.mp4").exists()): return None
+    m = json.load(open(meta))
+    return {"slug": c["slug"], "lid": c["lid"], "ltitle": X["title"] if c["lid"] == X["id"] else ltitle(c["lid"]), "claim": c["claim"], "base": base, "sec": m["secs"]}
+MEDIA["concepts"] = [x for x in (concept_of(c) for c in sorted(_CV, key=lambda c: _ORD.get(c["lid"], 1e9))) if x]
+_mine = next((c for c in MEDIA["concepts"] if c["lid"] == X["id"]), None)
+PLAY_IC = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.65 2.2 8.45 5 3.65 7.8z" fill="currentColor"/></svg>'
+def mss(t): return f"{int(t) // 60}:{int(t) % 60:02d}"
+if _mine:
+    card("concept", "Concept video", f'<section class="cvid ido-card" id="concept" aria-labelledby="concept-h"><div class="cvid__head"><h2 class="ido-eyebrow" id="concept-h">Concept video</h2>'
+         f'<span class="ido-tag ido-tag--violet">Video · {mss(_mine["sec"])}</span></div><p class="cvid__claim">{esc(_mine["claim"])}</p>'
+         f'<div class="cvid__frame" data-cv="{_mine["slug"]}"><button class="cvid__poster" type="button" aria-label="Play the concept video, {mss(_mine["sec"])}">'
+         f'<img src="video/{_mine["slug"]}.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async"><span class="cvid__play">{PLAY_IC}</span>'
+         f'<span class="cvid__len">{mss(_mine["sec"])}</span></button></div></section>', "▶")
 nv = len([v for v in videos if v["after"] < n])
 group_open("theory", "Lesson", plural(n, "part") + (" · " + plural(nv, "video") if nv else ""), "g-theory")
 for i, s in enumerate(X["sections"]):
@@ -386,7 +406,7 @@ def media_ver(base):
             h.update(f"{f.relative_to(d)}:{f.stat().st_size};".encode())
             if f.suffix == ".json": h.update(f.read_bytes())
     return h.hexdigest()[:8]
-MEDIA["ver"] = {b: media_ver(b) for b in sorted({""} | {it["base"] for it in pl + apl if it["has"]})}
+MEDIA["ver"] = {b: media_ver(b) for b in sorted({""} | {it["base"] for it in pl + apl if it["has"]} | {c["base"] for c in MEDIA["concepts"]})}
 
 # Previous and next lesson: two joined buttons in the lesson head, two cards after the end card.
 CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'

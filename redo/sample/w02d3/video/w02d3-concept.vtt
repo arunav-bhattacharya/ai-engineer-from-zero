@@ -1,0 +1,388 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:01.826
+It is Tuesday afternoon.
+
+00:00:02.125 --> 00:00:05.902
+Omar asks why his card shows one charge two times.
+
+00:00:06.202 --> 00:00:08.658
+Lily, a support agent, checks his case.
+
+00:00:08.958 --> 00:00:11.454
+In note 3, she confirms a refund.
+
+00:00:11.754 --> 00:00:15.124
+Your support tool sends the 12 case notes to a local model.
+
+00:00:15.424 --> 00:00:16.930
+The model writes a summary.
+
+00:00:17.230 --> 00:00:20.090
+The summary reads well, and it sounds sure.
+
+00:00:20.390 --> 00:00:21.907
+But it leaves out the refund.
+
+00:00:22.207 --> 00:00:23.815
+The logs show no error.
+
+00:00:24.115 --> 00:00:25.710
+So where did note 3 go?
+
+00:00:27.110 --> 00:00:28.025
+Look at one call.
+
+00:00:28.325 --> 00:00:31.629
+The system prompt goes in first, then the chat history and the question.
+
+00:00:31.929 --> 00:00:35.509
+The reply needs room too, with any hidden thinking of the model.
+
+00:00:35.809 --> 00:00:37.560
+Think of a tray with a hard end wall.
+
+00:00:37.860 --> 00:00:40.800
+Everything for one call must fit on it at the same time.
+
+00:00:41.100 --> 00:00:43.800
+In the code, the tray is the context window.
+
+00:00:44.100 --> 00:00:47.220
+It is the most tokens that a model can handle in one call.
+
+00:00:47.520 --> 00:00:50.731
+If a thing is not on the tray, it does not exist for the model.
+
+00:00:52.131 --> 00:00:58.930
+One support call holds 600 tokens of system prompt, 3,000 of history and an 80-token question.
+
+00:00:59.230 --> 00:01:01.130
+Add a reply of 500 tokens.
+
+00:01:01.430 --> 00:01:06.291
+That is 4,180 tokens, more than a window of 4,096.
+
+00:01:06.591 --> 00:01:09.510
+Prompt caching gives a discount on repeated tokens.
+
+00:01:09.810 --> 00:01:12.757
+It makes them cheaper, and it does not make them smaller.
+
+00:01:14.157 --> 00:01:16.197
+Now Omar chats with the support bot.
+
+00:01:16.497 --> 00:01:18.692
+He asks one question, then another.
+
+00:01:18.992 --> 00:01:20.654
+The bot seems to remember him.
+
+00:01:20.954 --> 00:01:23.445
+But the model keeps nothing between calls.
+
+00:01:23.745 --> 00:01:25.612
+The model is stateless.
+
+00:01:25.912 --> 00:01:28.757
+So your app sends the whole chat again on every turn.
+
+00:01:29.057 --> 00:01:32.512
+Turn 1 sends the system prompt and one question.
+
+00:01:32.812 --> 00:01:37.705
+Turn 10 sends the system prompt, nine earlier turns and the new question.
+
+00:01:38.005 --> 00:01:39.069
+Make a guess.
+
+00:01:39.369 --> 00:01:43.029
+How many input tokens does a chat of 20 turns send in total?
+
+00:01:46.729 --> 00:01:50.937
+Turn 20 alone sends 6,450 input tokens.
+
+00:01:51.237 --> 00:01:53.884
+The whole chat sends 70,100.
+
+00:01:54.184 --> 00:01:58.396
+If each turn sends only its own message, the total is 11,200.
+
+00:01:58.696 --> 00:02:02.063
+So the total grows roughly with the square of the number of turns.
+
+00:02:02.363 --> 00:02:04.384
+Cost and wait time grow with it.
+
+00:02:04.684 --> 00:02:07.469
+On your Mac, the lab script prints the same numbers.
+
+00:02:07.769 --> 00:02:12.969
+With a window of 4,096, the history alone passes the end wall at turn 13.
+
+00:02:13.269 --> 00:02:14.208
+Something must go.
+
+00:02:15.608 --> 00:02:18.000
+So what happens when the input does not fit?
+
+00:02:18.300 --> 00:02:20.418
+Different systems fail in different ways.
+
+00:02:20.718 --> 00:02:22.175
+Claude fails loudly.
+
+00:02:22.475 --> 00:02:26.816
+Its API returns a 400 error that says the prompt is too long.
+
+00:02:27.116 --> 00:02:31.781
+If the reply hits the limit while the model writes, Claude stops and gives the reason.
+
+00:02:32.081 --> 00:02:34.281
+A loud failure is easy to fix.
+
+00:02:34.581 --> 00:02:36.339
+A quiet one can hide for weeks.
+
+00:02:37.739 --> 00:02:38.639
+Back to Omar.
+
+00:02:38.939 --> 00:02:42.216
+Your tool sends all 12 notes to Ollama on the test server.
+
+00:02:42.516 --> 00:02:47.110
+With room for the reply, the call needs 6,580 tokens.
+
+00:02:47.410 --> 00:02:49.615
+The window holds 4,096.
+
+00:02:49.915 --> 00:02:53.146
+Ollama cuts the prompt to fit, with no error at all.
+
+00:02:53.446 --> 00:02:55.726
+It keeps the first few tokens and the end.
+
+00:02:56.026 --> 00:03:00.071
+The system prompt and the first notes are gone, and note 3 goes with them.
+
+00:03:00.371 --> 00:03:03.353
+That is truncation, a cut that makes text fit.
+
+00:03:03.653 --> 00:03:05.375
+The model answers from what is left.
+
+00:03:06.775 --> 00:03:07.594
+How much stays?
+
+00:03:07.894 --> 00:03:14.031
+In one test, a prompt of 6,032 tokens went to a model with a window of 4,096.
+
+00:03:14.331 --> 00:03:19.433
+Ollama kept the first 5 tokens and the last 2,046, about half the window.
+
+00:03:19.733 --> 00:03:21.818
+The rest stays free for the reply.
+
+00:03:22.118 --> 00:03:25.570
+A cut makes no sound, so check one number on every call.
+
+00:03:25.870 --> 00:03:28.334
+Compare the prompt tokens count with your estimate.
+
+00:03:28.634 --> 00:03:34.577
+The lab sends one long log with a hidden fact to a small embedding model, with two window sizes.
+
+00:03:34.877 --> 00:03:41.622
+The estimate is 4,660 tokens, and with the small window, the model read 512 of them.
+
+00:03:41.922 --> 00:03:44.442
+A count far below your estimate means a cut.
+
+00:03:45.842 --> 00:03:47.987
+Why only 4,096?
+
+00:03:48.287 --> 00:03:52.489
+Ollama sets the default from the GPU memory, the memory of the graphics chip.
+
+00:03:52.789 --> 00:03:56.686
+Under 24 GiB, the default is 4,096.
+
+00:03:56.986 --> 00:04:01.147
+From 24 to 48 GiB, it is 32,768.
+
+00:04:01.447 --> 00:04:10.267
+On the 32 GB test Mac, Ollama counts 25 GiB of GPU memory, so it sets 32,768.
+
+00:04:10.567 --> 00:04:17.800
+The model itself supports 262,144 tokens, 8 times more than you get by default.
+
+00:04:18.100 --> 00:04:22.184
+On the test Mac, ollama ps and ollama show give the real values.
+
+00:04:23.584 --> 00:04:27.252
+The cut also depends on the runner, the program that runs the model.
+
+00:04:27.552 --> 00:04:30.585
+On the llamacpp runner, Ollama cuts.
+
+00:04:30.885 --> 00:04:37.608
+On the mlx runner of the test Mac, the model read the full prompt, also with a window of 4,096.
+
+00:04:37.908 --> 00:04:44.668
+To raise the window, move the context length slider in the Ollama app, or set it for all Mac apps.
+
+00:04:44.968 --> 00:04:49.065
+For one request, pass num_ctx in the options.
+
+00:04:49.365 --> 00:04:52.721
+And to make the cut loud, send truncate false.
+
+00:04:53.021 --> 00:04:55.639
+These are the real lines from the lesson and its lab.
+
+00:04:57.039 --> 00:05:00.143
+A bigger window stops the cut, and it uses more memory.
+
+00:05:00.443 --> 00:05:03.770
+The model keeps working data for each token that the window can hold.
+
+00:05:04.070 --> 00:05:05.450
+So you try the biggest window.
+
+00:05:05.750 --> 00:05:09.590
+You send the full history of Omar to a hosted model with 1 million tokens.
+
+00:05:09.890 --> 00:05:12.787
+His case history has 113,000 tokens.
+
+00:05:13.087 --> 00:05:15.013
+It fits, with a lot of room to spare.
+
+00:05:15.313 --> 00:05:16.378
+Make a guess.
+
+00:05:16.678 --> 00:05:19.616
+Does the full history beat a focused prompt of only 300 tokens?
+
+00:05:23.316 --> 00:05:24.060
+It does not.
+
+00:05:24.360 --> 00:05:29.713
+Chroma tested 18 models, and the focused prompt of about 300 tokens won for every model.
+
+00:05:30.013 --> 00:05:33.914
+Accuracy dropped as the input grew, even on simple tasks.
+
+00:05:34.214 --> 00:05:37.942
+Worse answers from a longer prompt, even when everything fits, have a name.
+
+00:05:38.242 --> 00:05:40.192
+Anthropic calls it context rot.
+
+00:05:41.592 --> 00:05:45.110
+The history of Omar also holds an old note about another charge.
+
+00:05:45.410 --> 00:05:48.060
+It looks almost the same as the new one.
+
+00:05:48.360 --> 00:05:52.104
+That note is a distractor, a related but wrong passage.
+
+00:05:52.404 --> 00:05:55.443
+One distractor hurt the answers, and four hurt more.
+
+00:05:55.743 --> 00:05:57.738
+The model weighs every token in the window.
+
+00:05:58.038 --> 00:06:01.317
+More look-alike text gives it more chances to use the wrong part.
+
+00:06:01.617 --> 00:06:06.471
+The lab hides a fact in a long log and adds a distractor with almost the same number.
+
+00:06:06.771 --> 00:06:10.712
+On the test Mac, the answer stayed 7342 in six runs of six.
+
+00:06:11.012 --> 00:06:13.195
+A small model can still pick 7243.
+
+00:06:14.595 --> 00:06:17.177
+Long prompts also cost money and time.
+
+00:06:17.477 --> 00:06:20.486
+You pay for the input tokens again on every call.
+
+00:06:20.786 --> 00:06:25.283
+The first token also arrives later, because the model reads everything first.
+
+00:06:25.583 --> 00:06:28.565
+So a big window is a ceiling to stay well under.
+
+00:06:28.865 --> 00:06:30.805
+The goal is a small, focused prompt.
+
+00:06:32.205 --> 00:06:33.363
+Back to the test server.
+
+00:06:33.663 --> 00:06:36.454
+This time, you plan the budget before you send.
+
+00:06:36.754 --> 00:06:39.299
+First, reserve 500 tokens for the reply.
+
+00:06:39.599 --> 00:06:41.941
+Then add the system prompt and the question.
+
+00:06:42.241 --> 00:06:45.448
+That leaves 2,916 tokens for the notes.
+
+00:06:45.748 --> 00:06:49.423
+One note has about 450, so six fit on paper.
+
+00:06:49.723 --> 00:06:52.184
+But your count and the count of the server can differ.
+
+00:06:52.484 --> 00:06:54.475
+So you plan on five, with a margin.
+
+00:06:55.875 --> 00:06:56.534
+Which five?
+
+00:06:56.834 --> 00:07:00.718
+Rank the notes by how well they match the question, and keep the best.
+
+00:07:01.018 --> 00:07:04.621
+The lesson Embeddings shows how to rank text by meaning.
+
+00:07:04.921 --> 00:07:07.756
+Note 3 is about the refund, so it goes in.
+
+00:07:08.056 --> 00:07:09.360
+Summaries lose detail.
+
+00:07:09.660 --> 00:07:14.052
+So keep a fact that a person confirmed, such as the refund, as a field in your code.
+
+00:07:14.352 --> 00:07:17.495
+The worked example and the lab show the plan in numbers.
+
+00:07:18.895 --> 00:07:23.434
+After the call, compare the prompt tokens count with your plan of 2,930.
+
+00:07:23.734 --> 00:07:26.847
+About 2,950 means that it all fit.
+
+00:07:27.147 --> 00:07:32.347
+If the summary needs all 12 notes, raise the window, or summarize the notes in two rounds.
+
+00:07:32.647 --> 00:07:33.562
+Back to Tuesday.
+
+00:07:33.862 --> 00:07:38.456
+The summary now names the refund that Lily confirmed, and Omar gets a clear answer.
+
+00:07:38.756 --> 00:07:42.309
+In your code, look for local model calls that never set the context length.
+
+00:07:42.609 --> 00:07:46.142
+Then log the prompt tokens count on every call, next to your estimate.
