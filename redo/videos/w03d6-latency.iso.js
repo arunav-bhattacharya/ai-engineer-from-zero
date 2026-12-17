@@ -90,12 +90,13 @@
 
     numbers: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var va = lt < L[1] ? .8 : .8 - .4 * cl((lt - L[1] - .3) / 1.2), vb = lt < L[2] ? .8 : .8 - .03 * cl((lt - L[2] - .3) / 1.2);
+      var va = lt < L[1] ? 0 : .84 * cl((lt - L[1] - .3) / 1.2), vb = lt < L[2] ? 0 : .07 * cl((lt - L[2] - .3) / 1.2);
       var ents = fade(D.Stopwatch({ x: N.a.x, y: N.a.y, value: va, highlight: lt >= L[1] && lt < L[2] }), inA(lt, L[0] + .2)) + fade(D.Stopwatch({ x: N.b.x, y: N.b.y, value: vb, highlight: lt >= L[2] }), inA(lt, L[0] + .5));
-      var over = fade(name(N.a, 'Half the output'), inA(lt, L[0] + .2)) + fade(name(N.b, 'Half the input'), inA(lt, L[0] + .5));
-      over += rail('The latency guide of OpenAI', 'ink', inA(lt, L[0] + .2));
-      over += pill(N.a.x, 120, 'latency: about half', 'mint', inA(lt, f(1, .5)), 'check');
-      over += pill(N.b.x, 120, 'a gain of only 1 to 5%', 'danger', inA(lt, f(2, .5)));
+      var over = fade(name(N.a, 'One output token'), inA(lt, L[0] + .2)) + fade(name(N.b, 'One input token'), inA(lt, L[0] + .5));
+      over += rail('On the test Mac, with the local model', 'ink', inA(lt, L[0] + .2));
+      over += pill(N.a.x, 120, 'about 14 ms', 'mint', inA(lt, f(1, .5)));
+      over += pill(N.b.x, 120, 'about 1.2 ms', 'plain', inA(lt, f(2, .3)));
+      over += rail('1 output token = the time of about 12 input tokens', 'mint', inA(lt, f(2, .6)), 1);
       return { links: '', ents: ents, packets: '', over: over };
     },
 
