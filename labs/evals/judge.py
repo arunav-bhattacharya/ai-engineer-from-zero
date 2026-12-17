@@ -7,6 +7,8 @@ import os
 
 from pydantic import BaseModel
 
+import llm
+
 JUDGE_PROVIDER = os.getenv("JUDGE_PROVIDER", "ollama")   # "ollama" (local) or "claude" (paid)
 # A larger model than the bot (qwen3.5:4b). JUDGE_MODEL=<name> selects a different one.
 JUDGE_MODEL = os.getenv("JUDGE_MODEL") or {"ollama": "qwen3.5:9b", "claude": "claude-sonnet-5-5"}[JUDGE_PROVIDER]
@@ -53,7 +55,7 @@ def ask_judge(prompt, schema):
         )
         return resp.parsed_output
     from openai import OpenAI
-    client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+    client = OpenAI(base_url=llm.local_url(), api_key="ollama")
     resp = client.chat.completions.parse(
         model=JUDGE_MODEL,
         messages=messages,

@@ -1,6 +1,7 @@
 # w11/license_flags.py
 # Print the first lines of a local model's license, and flag clauses worth a second look.
 # Usage: uv run python w11/license_flags.py qwen3.5:4b
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 import json
 import sys
 import urllib.request

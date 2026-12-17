@@ -24,8 +24,9 @@ from helper.tools import TOOLS, run_tool
 DEFAULT = {"claude": "claude", "openai": "openai"}.get(llm.PROVIDER, "ollama")   # follows llm.py: local first
 PROVIDER = os.getenv("HELPER_AGENT") or ("fake" if os.getenv("HELPER_OFFLINE") == "1" else DEFAULT)
 MODEL = os.getenv("HELPER_MODEL") or {"claude": "claude-haiku-5-5", "ollama": "qwen3.5:9b", "fake": "recorded"}.get(PROVIDER)
-# OpenAI-compatible providers: (base URL, the variable that holds the key). Ollama is local and needs no key.
-COMPAT = {"ollama": (os.getenv("OLLAMA_URL", "http://localhost:11434") + "/v1", None),
+# OpenAI-compatible providers: (base URL, the variable that holds the key). A local runtime needs no key.
+# "ollama" means the local runtime of llm.py: Ollama, or LM Studio with LLM_PROVIDER=lmstudio (the address is in llm.py).
+COMPAT = {"ollama": (llm.local_url(), None),
           "openai": (None, "OPENAI_API_KEY"),
           "google": ("https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY")}
 if PROVIDER not in ("claude", "fake", *COMPAT):

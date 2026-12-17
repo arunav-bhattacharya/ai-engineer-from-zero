@@ -5,11 +5,13 @@ from openai import OpenAI
 
 from w11.baseline import SYSTEM as LONG       # the prompted baseline's label rules
 
+import llm
+
 SHORT = "Label this bill-pay message."         # what a fine-tuned model needs
 MESSAGES_PER_DAY = 2_000_000
 PRICE_PER_M = 1.00                             # example price: dollars per million input tokens
 
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 for name, system in (("long", LONG), ("short", SHORT)):
     resp = client.chat.completions.create(model="qwen3.5:4b", reasoning_effort="none", max_tokens=12,
                                           messages=[{"role": "system", "content": system},

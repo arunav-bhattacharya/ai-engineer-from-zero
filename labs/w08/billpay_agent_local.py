@@ -1,4 +1,5 @@
 # w08/billpay_agent_local.py: the same agent on a local model, through Ollama's native /api/chat. Free.
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 from datetime import date
 import httpx
 from billpay_tools import TOOLS, NEEDS_APPROVAL, run_tool

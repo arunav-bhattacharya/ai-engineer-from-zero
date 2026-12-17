@@ -11,8 +11,8 @@ RUNS = 10
 if llm.PROVIDER == "openai":
     # GPT-6 Luna accepts reasoning effort "none". Check its model page before you rely on temperature.
     client, model = OpenAI(api_key=llm.api_key("openai")), "gpt-6-luna"
-elif llm.PROVIDER == "ollama":
-    client, model = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama"), "qwen3.5:4b"
+elif llm.is_local():   # Ollama, or LM Studio with LLM_PROVIDER=lmstudio
+    client, model = OpenAI(base_url=llm.local_url(), api_key="ollama"), llm.MODELS[llm.local_runtime()]
 else:
     raise SystemExit("Claude takes no temperature. Use the local model, or LLM_PROVIDER=openai.")
 extra = {"reasoning_effort": "none"}

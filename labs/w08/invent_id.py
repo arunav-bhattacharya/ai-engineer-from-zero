@@ -4,7 +4,9 @@ from collections import Counter
 from good_tools import FIND_BILLS
 from openai import OpenAI
 
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+import llm
+
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 schema = FIND_BILLS["input_schema"]
 bad = {**schema, "properties": {"user_id": {"type": "string", "description": "ID of the user"}, **schema["properties"]},
        "required": ["user_id", *schema["required"]]}

@@ -2,7 +2,9 @@
 # Run: uv run python w09/prompt_gate.py   (Ollama, free; nothing is paid, the tool is never run)
 from openai import OpenAI
 
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+import llm
+
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 TOOL = {"type": "function", "function": {"name": "billpay_schedule_payment", "description": "Schedule one payment.",
         "parameters": {"type": "object", "properties": {"bill_id": {"type": "string"}, "amount_usd": {"type": "number"}},
                        "required": ["bill_id", "amount_usd"]}}}

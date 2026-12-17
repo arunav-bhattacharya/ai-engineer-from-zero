@@ -5,10 +5,11 @@ import sys
 
 from openai import OpenAI
 
+import llm
 from w10.tracer import traced
 
 MODEL = "qwen3.5:4b"
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 FAKE_PAYMENTS = {"P-1001": "posted on Dec 20", "P-1002": "scheduled for Dec 30"}
 
 

@@ -5,11 +5,13 @@ from openai import OpenAI
 from w04.classifier.ticket_prompts import CATEGORIES, PRIORITIES, RULES
 from w04.classifier.tickets import TICKETS
 
+import llm
+
 SCHEMA = {"type": "object", "required": ["category", "priority", "reason"], "properties": {
     "category": {"type": "string", "enum": CATEGORIES},
     "priority": {"type": "string", "enum": PRIORITIES},
     "reason": {"type": "string"}}}
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 
 for tid, text, gold_cat, gold_pri in TICKETS[:5]:
     resp = client.chat.completions.create(

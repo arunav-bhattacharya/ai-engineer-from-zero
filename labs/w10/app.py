@@ -21,11 +21,11 @@ from pydantic import BaseModel, Field
 import llm  # the course switch: LLM_PROVIDER, LLM_MODEL and the key prompt live there
 from w10.pii import mask_pii
 
-PROVIDER = llm.PROVIDER                             # "ollama" (the default, no key) or "claude" (your own key)
-if PROVIDER not in ("ollama", "claude"):
-    raise SystemExit("w10/app.py serves LLM_PROVIDER=ollama or claude.")
+PROVIDER = llm.PROVIDER                             # "ollama" (the default, no key) or "claude" (your own key); "lmstudio" also works
+if PROVIDER not in ("ollama", "lmstudio", "claude"):
+    raise SystemExit("w10/app.py serves LLM_PROVIDER=ollama, lmstudio or claude.")
 MODEL = os.getenv("LLM_MODEL") or llm.MODELS[PROVIDER]       # qwen3.5:4b on Ollama
-OLLAMA_URL = llm._ollama_root() + "/v1"   # OLLAMA_URL with or without /v1; search uses the same address
+OLLAMA_URL = llm.local_url()   # OLLAMA_URL with or without /v1 (LM Studio with LLM_PROVIDER=lmstudio); search uses the same address
 REFUSAL = "I don't know based on the Acme BillPay docs."     # the same sentence as rag/grounded.py
 SYSTEM = ("You answer questions about Acme BillPay, a fake bill-payment product, using ONLY the numbered "
           f"sources. End each sentence with its source number, like [1]. If the sources do not answer "

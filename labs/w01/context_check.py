@@ -1,6 +1,7 @@
 # w01/context_check.py
 # Did the model read the whole text? Send one long policy to two local models,
 # and compare the window of each model with the number of tokens that it read.
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 import httpx
 from openai import OpenAI
 

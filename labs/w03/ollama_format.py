@@ -2,6 +2,7 @@
 #   uv run python w03/ollama_format.py         # a schema in the field "format"
 #   uv run python w03/ollama_format.py json    # JSON mode: the word "json" in the field "format"
 # The local model: no key, no cost.
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 import collections
 import json
 import sys

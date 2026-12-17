@@ -1,5 +1,6 @@
 # w04/show_thinking.py
 # Does your local model think before it answers? Ollama returns the thinking in a "reasoning" field.
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 import httpx
 from openai import OpenAI
 

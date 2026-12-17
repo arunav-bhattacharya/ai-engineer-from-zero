@@ -56,6 +56,7 @@ def fakes(monkeypatch):
         return client
 
     monkeypatch.setattr(llm, "_new_client", new_client)
+    monkeypatch.setattr(llm, "PROVIDER", "ollama")   # these tests check the default, also when the shell sets LLM_PROVIDER
     llm._CLIENTS.clear()
     monkeypatch.delenv("LLM_MODEL", raising=False)
     monkeypatch.delenv("OLLAMA_URL", raising=False)
@@ -131,3 +132,30 @@ def test_ollama_url_with_v1_is_not_doubled(fakes, monkeypatch):
     monkeypatch.setenv("OLLAMA_URL", "http://host.docker.internal:11434/v1")     # as the w10 Dockerfile sets it
     llm.chat(ASK, provider="ollama")
     assert fakes.made[0][1].base_url == "http://host.docker.internal:11434/v1"
+
+
+def test_lmstudio_is_a_second_local_runtime(fakes, monkeypatch):
+    monkeypatch.delenv("LMSTUDIO_URL", raising=False)
+    monkeypatch.setattr(llm, "PROVIDER", "lmstudio")
+    assert llm.is_local() and llm.local_runtime() == "lmstudio"
+    assert llm.local_url() == "http://localhost:1234/v1" and llm.local_url("ollama") == "http://localhost:11434/v1"
+    llm.chat(ASK)
+    sent = fakes.made[0][1].log[-1]
+    assert fakes.made[0][1].base_url == "http://localhost:1234/v1"
+    assert sent["model"] == llm.MODELS["lmstudio"] and sent["reasoning_effort"] == "none"   # measured: LM Studio takes it too
+    llm.embed(["a"])
+    assert fakes.made[0][1].log[-1]["model"] == llm.EMBEDDERS["lmstudio"]
+    assert llm.claude_model() == llm.MODELS["lmstudio"]
+
+
+def test_a_paid_provider_falls_back_to_ollama_for_local_work(fakes, monkeypatch):
+    monkeypatch.setattr(llm, "PROVIDER", "claude")
+    assert not llm.is_local() and llm.local_runtime() == "ollama"
+    llm.embed(["a"])
+    assert fakes.made[0][0] == "ollama" and fakes.made[0][1].log[-1]["model"] == "nomic-embed-text"
+
+
+def test_lmstudio_url_env_sets_the_address(fakes, monkeypatch):
+    monkeypatch.setenv("LMSTUDIO_URL", "http://192.168.1.5:1234/v1")
+    assert llm.local_url("lmstudio") == "http://192.168.1.5:1234/v1"
+    assert llm.local_root("lmstudio") == "http://192.168.1.5:1234"

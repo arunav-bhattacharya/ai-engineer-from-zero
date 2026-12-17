@@ -1,6 +1,7 @@
 # w04/ctx_cut.py
 # Find the silent cut: one long help page, with an account code in the last line.
 # The chat model reads all of it. The embedding model has a window of 2,048 tokens, so Ollama cuts the page.
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 import httpx
 
 URL = "http://localhost:11434/api"

@@ -2,10 +2,12 @@
 import anthropic
 from openai import OpenAI
 
+import llm
+
 ASK = [{"role": "user", "content": "Say hi in three words."}]
 
 # Ollama still honors temperature (free, local)
-local = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+local = OpenAI(base_url=llm.local_url(), api_key="ollama")
 resp = local.chat.completions.create(
     model="qwen3.5:4b", messages=ASK, temperature=0, reasoning_effort="none")
 print("ollama, temperature=0:", resp.choices[0].message.content)

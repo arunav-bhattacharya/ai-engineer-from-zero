@@ -12,9 +12,10 @@ import time
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+import llm
 from helper.budget import PRICES
 
-FREE = {"recorded"}                       # the offline fake provider of helper/agent.py
+FREE = {"recorded", llm.MODELS["lmstudio"]}   # the offline fake provider of helper/agent.py; the local model in LM Studio
 _BY_MODEL = {name.split(" ")[0]: price for name, price in PRICES.items()}   # "qwen3.5:4b (local)" -> qwen3.5:4b
 
 

@@ -20,13 +20,15 @@ TICKETS = [   # fake data. Each ticket has the label that you expect.
     ("The app closes when I open it.", "OTHER"),
 ]
 LOCAL = ["qwen3.5:4b", "qwen3.5:9b"]   # a model that you did not pull is left out
+if llm.local_runtime() == "lmstudio":   # LM Studio lists its own model id
+    LOCAL = [llm.MODELS["lmstudio"]]
 # List prices in dollars for 1M tokens (input, output), read in December 2026. Read the price page before you use them.
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "gpt-6-luna": (0.10, 0.50)}
 
-local = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+local = OpenAI(base_url=llm.local_url(), api_key="ollama")
 pulled = {m.id for m in local.models.list()}
 candidates = [("ollama", m) for m in LOCAL if m in pulled]
-if llm.PROVIDER != "ollama":   # a paid model runs only when you ask for it
+if not llm.is_local():   # a paid model runs only when you ask for it
     candidates.append((llm.PROVIDER, llm.MODELS[llm.PROVIDER]))
 
 

@@ -3,6 +3,8 @@
 import anthropic
 from openai import OpenAI
 
+import llm
+
 MODEL = "qwen3.5:4b"
 SYSTEM = "You are a support assistant for a fake bill-payment app. Reply in one sentence."
 history = [
@@ -11,8 +13,8 @@ history = [
     {"role": "user", "content": "Can I move it to the 25th?"},
 ]
 # Ollama answers the three APIs at one address. It ignores the key, so a fixed word is enough.
-claude_sdk = anthropic.Anthropic(base_url="http://localhost:11434", api_key="ollama")
-openai_sdk = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+claude_sdk = anthropic.Anthropic(base_url=llm.local_root(), api_key="ollama")
+openai_sdk = OpenAI(base_url=llm.local_url(), api_key="ollama")
 
 
 def show(name, request):

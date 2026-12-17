@@ -10,7 +10,9 @@ import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import StreamingResponse
 
-UPSTREAM = os.getenv("UPSTREAM", "http://localhost:11434")      # Ollama
+import llm
+
+UPSTREAM = os.getenv("UPSTREAM") or llm.local_root()          # Ollama (LM Studio with LLM_PROVIDER=lmstudio)
 CUT_AFTER = int(os.getenv("CUT_AFTER", "8"))                    # data chunks that get through
 
 app = FastAPI()

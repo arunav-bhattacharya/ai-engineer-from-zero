@@ -2,7 +2,9 @@
 #   uv run python w03/history_cost.py    # the local model: no key, no cost
 from openai import OpenAI
 
-local = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")  # the local server ignores the key
+import llm
+
+local = OpenAI(base_url=llm.local_url(), api_key="ollama")  # the local server ignores the key
 SYSTEM = "You are a support assistant for a fake bill-payment app. Reply in at most two sentences."
 QUESTIONS = [
     "My name is Sam and my card bill is due on the 20th.",

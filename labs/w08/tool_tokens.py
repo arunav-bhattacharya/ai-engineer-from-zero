@@ -1,4 +1,5 @@
 # w08/tool_tokens.py: what do tool definitions add to every call? Counts on the local model. (Ollama, free)
+# This lab uses Ollama's own /api/ endpoints, so it runs on Ollama also with LLM_PROVIDER=lmstudio.
 import httpx
 from good_tools import FIND_BILLS
 

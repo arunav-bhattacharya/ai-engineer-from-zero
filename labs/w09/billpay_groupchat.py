@@ -15,10 +15,12 @@ from agent_framework.orchestrations import GroupChatBuilder, GroupChatState
 
 from w08.billpay_tools import DB_PATH, run_tool   # the w08/ tools; run w08/billpay_db.py first
 
+import llm
+
 USER_ID = "u-100"     # comes from login, never from the model
 MAX_ROUNDS = 4        # cap on turns in the group chat
 MAX_TOOL_LOOPS = 3    # cap on model calls inside one agent's turn
-client = OpenAIChatCompletionClient(model="qwen3.5:4b", base_url="http://localhost:11434/v1", api_key="ollama",
+client = OpenAIChatCompletionClient(model="qwen3.5:4b", base_url=llm.local_url(), api_key="ollama",
                                     function_invocation_configuration={"max_iterations": MAX_TOOL_LOOPS})
 # OpenAI: OpenAIChatClient(model="gpt-6-luna") from the same module. Claude: the agent-framework-anthropic package.
 

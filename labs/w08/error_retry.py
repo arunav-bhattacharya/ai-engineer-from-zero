@@ -6,8 +6,10 @@ from collections import Counter
 from good_tools import FIND_BILLS
 from openai import OpenAI
 
+import llm
+
 FIRST = {"payee": "gas", "status": "UNPAID", "limit": 5}   # the call that failed
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 ERROR = ("Error: failed" if "--vague" in sys.argv
          else "Error: No UNPAID bills match payee 'gas'. Try payee '' or status ANY.")
 TOOLS = [{"type": "function", "function": {"name": FIND_BILLS["name"], "description": FIND_BILLS["description"],

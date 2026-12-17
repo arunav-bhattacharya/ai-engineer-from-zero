@@ -3,7 +3,9 @@
 from openai import OpenAI
 from w04.few_shot_billers import zero_shot, pairs, inline
 
-client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+import llm
+
+client = OpenAI(base_url=llm.local_url(), api_key="ollama")
 LINE = "ACH PMT OAKRDG GAS UTIL 0918"
 
 for name, build in [("zero-shot", zero_shot), ("pairs", pairs), ("inline", inline)]:

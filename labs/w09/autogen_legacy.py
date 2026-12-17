@@ -11,9 +11,11 @@ from autogen_ext.models.openai import OpenAIChatCompletionClient
 
 from w08.billpay_tools import run_tool   # the w08/ tools; run w08/billpay_db.py first
 
+import llm
+
 USER_ID = "u-100"
 model = OpenAIChatCompletionClient(
-    model="qwen3.5:4b", base_url="http://localhost:11434/v1", api_key="ollama", reasoning_effort="none",
+    model="qwen3.5:4b", base_url=llm.local_url(), api_key="ollama", reasoning_effort="none",
     model_info={"vision": False, "function_calling": True, "json_output": True,
                 "family": "unknown", "structured_output": False})   # AutoGen must be told what a local model can do
 

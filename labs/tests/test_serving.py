@@ -61,7 +61,7 @@ def test_json_endpoint_and_its_errors(client, monkeypatch):
 
 
 def test_the_local_model_is_the_default():
-    assert app_lesson6.PROVIDER == "ollama" and app_lesson6.claude is None
+    assert app_lesson6.PROVIDER == app_lesson6.llm.local_runtime() and app_lesson6.claude is None   # Ollama, or LM Studio when chosen
 
 
 def test_cut_passes_n_data_lines_then_raises():
