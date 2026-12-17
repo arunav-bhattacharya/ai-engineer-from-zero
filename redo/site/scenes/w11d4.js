@@ -8,7 +8,7 @@
    All steps are iso. Notes are pills on free cells. Each step is a run of beats (content/w11d4.tour.json). */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
-  var T1 = { model: G.model(-238, 63), tray: G.budget(0, -56, 21) };
+  var T1 = { model: G.model(-238, 63), tray: G.budget(0, -56, 27) };
   var T2 = { x: G.brick(-168, 0, 2), w: G.table(56, -112, 5, 5), a: G.table(0, 84, 1, 5), b: G.table(112, 28, 5, 1), y: G.brick(224, -28, 2) };   // centred on the stage (x 18)
   var T3 = { task: G.form(-168, -42), ad: G.brick(0, 42, 4), gauge: G.gauge(196, -56) };
   var T4 = { base: G.model(28, 0), a: G.brick(-112, -70, 3), b: G.brick(-112, 70, 3), c: G.brick(168, -70, 3), merged: G.model(168, 70), other: G.model(308, 0) };   // the hub on the centre
@@ -43,7 +43,7 @@
       pk: function () { return pk; }, anims: anims
     };
   }
-  function tray(parts, hi) { return D.Budget({ x: T1.tray.x, y: T1.tray.y, cap: 21, parts: parts, highlight: hi }); }
+  function tray(parts, hi) { return D.Budget({ x: T1.tray.x, y: T1.tray.y, cap: 27, parts: parts, highlight: hi }); }
 
   // Step 1: serving holds 2 bytes per weight; full training holds about 16, plus activations
   function memory(b) {
@@ -53,7 +53,7 @@
       : [{ n: 8, label: 'weights, fp32', mat: 'blue' }, { n: 8, label: 'gradients', mat: 'orange' }, { n: 16, label: 'Adam state', mat: 'purple' }]
         .concat(at(2) ? [{ n: 6, label: 'activations', mat: 'green' }] : []);
     var ents = D.Model({ x: T1.model.x, y: T1.model.y, mat: 'blue', highlight: now(0) }) + tray(parts, at(1));
-    var over = pill(T1.model, '2B model') + P({ x: -84, y: -120, text: 'the GPU share: about 21 GB', tone: 'plain' });
+    var over = pill(T1.model, '2B model') + P({ x: -84, y: -120, text: 'the GPU share: about 27 GB', tone: 'plain' });
     if (now(0)) over += up([['serving: 2 bytes per weight', 'mint']], true) + low([['2 billion × 2 bytes = 4 GB', 'mint']], true);
     if (at(1)) over += up([['weight 4 + gradient 4 + Adam 8', 'violet']], now(1)) + low([['about 16 bytes per weight: 32 GB', 'danger']], now(1));
     if (at(2)) over += low([['activations: batch and length', 'danger']], now(2), 1);
@@ -61,7 +61,7 @@
     m.go('mt', 'w1', 'write'); m.go('mt', 'w2', 'write', { delay: 500 });
     if (at(1)) m.go('mt', 'w3', 'write', { delay: 1000 });
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
-      label: 'A model writes into a tray, the share of memory that the GPU gets: about 21 GB. To serve a 2B model, the weights take 4 GB. Full training adds gradients and the state of the optimizer, about 32 GB, and the activations come on top. Red cells spill past the limit.' };
+      label: 'A model writes into a tray, the share of memory that the GPU gets: about 27 GB. To serve a 2B model, the weights take 4 GB. Full training adds gradients and the state of the optimizer, about 32 GB, and the activations come on top. Red cells spill past the limit.' };
   }
 
   // Step 2: x goes through the frozen W, and through the thin A and B; the layer adds the two results
@@ -146,11 +146,11 @@
   function qlora(b) {
     var now = function (k) { return b === k; }, at = function (k) { return b >= k; };
     var L = { mt: D.Connect(T1.model, T1.tray, { id: 'mt', variant: 'solid' }) };
-    var parts = !at(1) ? [{ n: 16, label: 'base, bf16', mat: 'blue' }, { n: 1, mat: 'purple' }, { n: 4, label: 'activ.', mat: 'green' }]
+    var parts = !at(1) ? [{ n: 16, label: 'base, bf16', mat: 'blue' }, { n: 1, mat: 'purple' }, { n: 9, label: 'activations', mat: 'green' }]
       : [{ n: 5, label: 'base, 4-bit', mat: 'blue' }, { n: 1, mat: 'purple' }, { n: 4, label: 'activ.', mat: 'green' }];
     var ents = D.Model({ x: T1.model.x, y: T1.model.y, mat: 'blue', highlight: now(0) }) + tray(parts, now(1)) +
       (at(2) ? enterG(true, D.Stopwatch({ x: -280, y: -42, highlight: true })) : '');
-    var over = pill(T1.model, '8B model') + P({ x: -84, y: -120, text: 'the GPU share: about 21 GB', tone: 'plain' });
+    var over = pill(T1.model, '8B model') + P({ x: -84, y: -120, text: 'the GPU share: about 27 GB', tone: 'plain' });
     if (now(0)) over += up([['LoRA, bf16 base: about 17 GB', 'sand']], true) + low([['plus activations: tight', 'danger']], true);
     if (at(1)) over += up([['QLoRA, 4-bit base: about 6 GB', 'mint']], now(1)) + low([['room for the activations', 'mint']], now(1));
     if (at(2)) over += enterG(true, P({ x: -280, y: 14, text: 'one 7B test', tone: 'plain' })) +
@@ -158,7 +158,7 @@
     var m = mover();
     m.go('mt', 'w1', 'write'); m.go('mt', 'w2', 'write', { delay: 600 });
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
-      label: 'The same memory tray holds an 8B training run. With a bf16 base, the base, the adapter and the activations fill all 21 GB. With a 4-bit base, the run takes about 10 GB. A stopwatch shows the cost: each run takes longer.' };
+      label: 'The same memory tray holds an 8B training run. With a bf16 base, the base, the adapter and the activations fill most of the 27 GB. With a 4-bit base, the run takes about 10 GB. A stopwatch shows the cost: each run takes longer.' };
   }
 
   // Step 6: a fair start, then the eval decides
@@ -187,7 +187,7 @@
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var fits = s === 0 ? [['Yes, to serve it', 'good'], ['No: 32 GB', 'bad'], ['No: even more', 'bad']][b]
-      : s === 4 ? [['Just: 21 of 21 GB', 'warn'], ['Yes: about 10 GB', 'good'], ['Yes, and slower', 'warn']][b]
+      : s === 4 ? [['Just: 26 of 27 GB', 'warn'], ['Yes: about 10 GB', 'good'], ['Yes, and slower', 'warn']][b]
       : s === 1 ? (b ? ['Yes: W stays frozen', 'good'] : ['Only to serve', 'warn']) : ['Yes', 'good'];
     var trains = s === 0 ? (b ? ['Every weight', 'warn'] : ['Nothing yet', 'good'])
       : s === 1 ? (b ? ['Only A and B', 'good'] : ['Every weight', 'warn'])

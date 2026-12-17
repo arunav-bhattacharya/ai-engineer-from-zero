@@ -22,8 +22,8 @@
   var SHOW = [['open', 'gate'], ['docs', 'open'], ['open', 'closed'], ['open', 'closed'], ['open', 'gpu'], ['docs', 'open', 'gate']];
   var HI = [[['app'], ['open'], ['gate'], []], [['app'], ['docs'], ['open'], ['open']], [['open'], ['closed'], ['open'], []],
     [['open'], ['closed'], ['closed'], ['open']], [['gpu'], ['gpu'], ['gpu'], ['gpu']], [['docs'], ['docs'], ['open'], []]];
-  // GPU memory per beat in step 4: about 21 GB in all; 8B weights in bf16 (16 GB), at 4-bit (4 GB), then the KV cache
-  var MEM = [[], [{ f: 16 / 21, mat: 'blue' }], [{ f: 4 / 21, mat: 'blue' }], [{ f: 4 / 21, mat: 'blue' }, { f: 17 / 21, mat: 'orange' }]];
+  // GPU memory per beat in step 4: 25 GiB (26.8 GB) in all on the 32 GB test Mac; 8B weights in bf16 (16 GB), at 4-bit (4 GB), then the KV cache
+  var MEM = [[], [{ f: 16 / 26.8, mat: 'blue' }], [{ f: 4 / 26.8, mat: 'blue' }], [{ f: 4 / 26.8, mat: 'blue' }, { f: 17 / 26.8, mat: 'orange' }]];
 
   function scene(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
@@ -47,7 +47,7 @@
       (show.gate ? D.Gate({ x: O.gate.x, y: O.gate.y, state: s === 5 || at(3) ? 'open' : 'closed', highlight: hi.gate }) : '') +
       (show.closed ? D.Model({ x: O.closed.x, y: O.closed.y, mat: 'purple', highlight: hi.closed, glow: hi.closed }) : '');
     var openName = s >= 2 && s <= 4 ? 'Open model' : (tuned ? 'Model, fine-tuned' : 'The model');
-    var names = { app: 'Ticket bot', docs: 'Fee policy', open: openName, closed: 'Closed model, via an API', gate: 'Eval', gpu: 'GPU: about 21 GB' };
+    var names = { app: 'Ticket bot', docs: 'Fee policy', open: openName, closed: 'Closed model, via an API', gate: 'Eval', gpu: 'GPU: about 25 GiB' };
     var over = ['app', 'docs', 'open', 'closed', 'gate', 'gpu'].map(function (k) {
       if (k !== 'app' && k !== 'open' && !show[k]) return '';
       var o = O[k]; return P({ x: o.x, y: G.under(o), text: names[k], tone: hi[k] ? 'mint' : 'plain' });
@@ -89,7 +89,7 @@
       if (now(1)) { go('ac', 'p', 'req', { duration: 1000 }); go('ac', 'a', 'back', { duration: 1000, back: true, delay: 1000 }); }
     }
     if (s === 4) {
-      over += note(l(3), '32 GB Mac: the GPU gets about 21 GB', 'ink', 0);
+      over += note(l(3), '32 GB test Mac: the GPU gets about 25 GiB', 'ink', 0);
       if (at(1)) over += note(l(4), '8B in bf16: about 16 GB', b === 1 ? 'sand' : 'plain', 1);
       if (at(2)) over += note(r(3), '8B at 4-bit: about 4 GB', 'mint', 2);
       if (at(3)) over += note(r(4), 'KV cache at 131,072 tokens: about 17 GB', 'danger', 3);
@@ -115,7 +115,7 @@
     var where = s === 2 || s === 3 ? (s === 3 && (b === 1 || b === 2) ? ['A vendor API', 'warn'] : b < 1 && s === 2 ? ['Your Mac', 'good'] : ['Your Mac or an API', 'good'])
       : s === 4 ? ['Your Mac', 'good'] : ['Your Mac', 'good'];
     var cost = s === 3 ? [['Nothing leaves', 'good'], ['Your data, their terms', 'warn'], ['Per token, or up front', 'warn'], ['Weights you keep', 'good']][b]
-      : s === 4 ? [['21 GB free', 'good'], ['16 of 21 GB', 'warn'], ['4 of 21 GB', 'good'], ['Over 21 GB', 'bad']][b]
+      : s === 4 ? [['26.8 GB free', 'good'], ['16 of 26.8 GB', 'warn'], ['4 of 26.8 GB', 'good'], ['21 of 26.8 GB', 'warn']][b]
       : s === 2 ? (b < 3 ? ['Free per token', 'good'] : ['Read the license', 'warn'])
       : s === 0 || s === 1 ? (b < 2 ? ['A prompt edit: minutes', 'good'] : ['Fine-tuning: the most', 'warn']) : ['One document edit', 'good'];
     return [['Which fix now?', fix[0], fix[1]], ['Where does it run?', where[0], where[1]], ['What does it cost?', cost[0], cost[1]]];

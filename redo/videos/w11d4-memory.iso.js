@@ -29,15 +29,15 @@
   function links(L) { return Object.keys(L).map(function (k) { return L[k] ? L[k].svg : ''; }).join(''); }
 
   // layouts (top-face centres on grid nodes)
-  // M: the model -V-> the memory tray (the GPU share, one cell = 1 GB); the teammate stands to the left
-  var ML = { mate: G.person(-336, 28), model: G.model(-168, 98), tray: G.budget(70, -21, 21) };
+  // M: the model -V-> the memory tray (the GPU share, about 27 GB, one cell = 1 GB); the teammate stands to the left
+  var ML = { mate: G.person(-336, 28), model: G.model(-168, 98), tray: G.budget(70, -21, 27) };
   // C: cook 1 <-(-V)- card 1; cook 2 <-(-V)- card 2, <-(-U)- notes <-(-V)- the tally ledger; tasting cups by cook 2
   var CL = { cook1: G.person(-308, 28), card1: G.form(-196, -28), cook2: G.person(0, 56), card2: G.form(112, 0), notes: G.form(112, 112), ledger: G.ledger(224, 56) };
   var CUPS = [[-140, 126], [-98, 147], [-56, 168]];
   // B: one weight as bricks along U (one stud = one byte): weight, gradient, two Adam averages; the tray to the right
   var BR = [[-196, -112], [-140, -84], [-84, -56], [-28, -28]], BRM = ['blue', 'orange', 'purple', 'purple'];
   var BRL = ['weight, fp32: 4 bytes', 'gradient: 4 bytes', 'Adam average 1: 4 bytes', 'Adam average 2: 4 bytes'];
-  var PT = G.budget(140, 42, 21), SERVE = [-252, 98];
+  var PT = G.budget(140, 42, 27), SERVE = [-252, 98];
 
   var SERVING = [{ n: 4, label: 'weights', mat: 'blue' }, { n: 1, mat: 'yellow' }];
   var FULL = [{ n: 8, label: 'weights', mat: 'blue' }, { n: 8, label: 'gradients', mat: 'orange' }, { n: 16, label: 'Adam state', mat: 'purple' }];
@@ -45,9 +45,9 @@
     o = o || {};
     var L = { mt: D.Connect(ML.model, ML.tray, { variant: 'solid' }) };
     var ents = D.Model({ x: ML.model.x, y: ML.model.y, mat: o.mat || 'blue', highlight: o.hiM }) +
-      D.Budget({ x: ML.tray.x, y: ML.tray.y, cap: 21, parts: parts, highlight: o.hiT }) +
+      D.Budget({ x: ML.tray.x, y: ML.tray.y, cap: 27, parts: parts, highlight: o.hiT }) +
       D.Person({ x: ML.mate.x, y: ML.mate.y, role: 'engineer', face: 'right' });
-    var over = name(ML.mate, 'teammate', 'user') + name(ML.model, '2B model', 'file') + P({ x: 280, y: -140, text: 'GPU share: 21 GB', tone: 'plain' });
+    var over = name(ML.mate, 'teammate', 'user') + name(ML.model, '2B model', 'file') + P({ x: 300, y: -182, text: 'GPU share: about 27 GB', tone: 'plain' });
     return { L: L, links: links(L), ents: ents, over: over };
   }
   function bricks(lt, t0, step, hi) {  // the four bricks of one weight, popping in one by one
@@ -84,7 +84,7 @@
       var over = m.over;
       over += col([['serving: hold the weights', 'mint'], ['bf16: 2 bytes per weight', 'mint']], 260, 90, lt, L[1] + .3, 1.2);
       over += fade(P({ x: 110, y: 175, text: '2 billion × 2 bytes = 4 GB, plus a little cache', tone: 'sand' }), inA(lt, L[2] + .3));
-      over += rail('Plenty of room: 16 GB free', 'mint', inA(lt, L[3] + .3));
+      over += rail('Plenty of room: 22 GB free', 'mint', inA(lt, L[3] + .3));
       var pk = on(1) ? loop(m.L.mt.pts, lt, L[1] + .3, 99, 1.3, 'write', false, 'rect') : '';
       return { links: m.links, ents: m.ents, packets: pk, over: over };
     },
@@ -118,19 +118,19 @@
     predict: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
       var ents = bricks(lt, 0.4, L[1] - 0.4, null), over = '';
-      BR.forEach(function (p, i) { over += fade(P({ x: p[0] + 135, y: p[1] - 24, text: BRL[i], tone: 'plain' }), inA(lt, i === 0 ? 0.8 : L[1] + .3 * i)); });
+      BR.forEach(function (p, i) { over += fade(P({ x: p[0] + 160, y: p[1] - 22, text: BRL[i], tone: 'plain' }), inA(lt, i === 0 ? 0.8 : L[1] + .3 * i)); });
       over += fade(P({ x: 0, y: 150, text: 'pause: bytes per weight? GB for 2 billion?', tone: 'violet' }), span(lt, L[2] + .2, L[3]));
       over += fade(P({ x: -60, y: 40, text: '4 + 4 + 8 = 16 bytes per weight', tone: 'mint' }), inA(lt, L[3] + .3));
       var parts = on(3) ? FULL : [];
-      ents += fade(D.Budget({ x: PT.x, y: PT.y, cap: 21, parts: parts, highlight: on(4) }), inA(lt, L[3]));
+      ents += fade(D.Budget({ x: PT.x, y: PT.y, cap: 27, parts: parts, highlight: on(4) }), inA(lt, L[3]));
       over += fade(P({ x: 230, y: 150, text: '× 2 billion: about 32 GB', tone: 'sand' }), inA(lt, L[3] + 2.5));
-      over += fade(P({ x: 300, y: -90, text: '11 GB spill over', tone: 'danger' }), inA(lt, L[4] + .4));
+      over += fade(P({ x: 300, y: -90, text: 'about 5 GB spill over', tone: 'danger' }), inA(lt, L[4] + .4));
       return { links: '', ents: ents, packets: '', over: over };
     },
     name: function (lt, L) {
       var on = function (i) { return lt >= L[i]; };
       var ents = bricks(lt, -9, 0, null) + fade(D.Brick({ x: SERVE[0], y: SERVE[1], n: 2, mat: 'green', highlight: on(1) && lt < L[2] }), inA(lt, L[1]));
-      ents += D.Budget({ x: PT.x, y: PT.y, cap: 21, parts: FULL });
+      ents += D.Budget({ x: PT.x, y: PT.y, cap: 27, parts: FULL });
       var over = rail('Full fine-tuning: about 16 bytes per parameter', 'ink', inA(lt, 0.3));
       over += fade(P({ x: -150, y: 10, text: 'training: 16 bytes', tone: 'violet' }), inA(lt, 0.8));
       over += fade(name({ x: SERVE[0], y: SERVE[1], a: 37, t: 15 }, 'serving: 2 bytes in bf16, about 0.5 at 4-bit', null, 'mint'), inA(lt, L[1] + .3));
