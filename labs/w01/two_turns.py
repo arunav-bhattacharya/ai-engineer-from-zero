@@ -2,13 +2,11 @@
 # The model has no memory. To ask a follow-up, we resend the history ourselves.
 from openai import OpenAI
 
-import llm
-
 # Config
 MODEL = "qwen3.5:4b"
 FOLLOW_UP = "Make it shorter: one sentence."
 
-client = OpenAI(base_url=llm.local_url(), api_key="ollama")
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 
 
 def ask(messages):

@@ -3,8 +3,6 @@
 # Compare your estimate with the tokens that the model read. A count far below the estimate means a cut.
 from openai import OpenAI
 
-import llm
-
 MODEL = "qwen3.5:4b"
 FILLER_LINES = 300     # each line is roughly 25 to 30 tokens, since digits split into many tokens
 FACT = "Remember this: the test vault code is 7342."
@@ -19,7 +17,7 @@ lines.insert(len(lines) // 2, DISTRACTOR)   # an empty line when DISTRACTOR is "
 prompt = FACT + "\n\nPayment log:\n" + "\n".join(lines) + "\n\n" + QUESTION
 print(f"characters: {len(prompt):,}   estimate at 4 chars per token: {len(prompt) // 4:,}")
 
-client = OpenAI(base_url=llm.local_url(), api_key="ollama")
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 try:
     resp = client.chat.completions.create(
         model=MODEL,

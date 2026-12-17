@@ -4,10 +4,8 @@ import math
 
 from openai import OpenAI
 
-import llm
-
 TEXT = "search_document: Pay my credit card bill."
-client = OpenAI(base_url=llm.local_url(), api_key="ollama")
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 
 a = client.embeddings.create(model="nomic-embed-text", input=TEXT).data[0].embedding
 b = client.embeddings.create(model="nomic-embed-text", input=TEXT).data[0].embedding

@@ -3,14 +3,12 @@
 # Watch the variety change. Local models still accept temperature.
 from openai import OpenAI
 
-import llm
-
 MODEL = "qwen3.5:4b"
 PROMPT = "Write a one-line reminder that a credit card bill is due on Friday."
 TEMPERATURES = [0.0, 0.8, 1.5]   # 0.8 is Ollama's documented default
 RUNS = 3
 
-client = OpenAI(base_url=llm.local_url(), api_key="ollama")
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 
 for t in TEMPERATURES:
     print(f"\n=== temperature {t} ===")

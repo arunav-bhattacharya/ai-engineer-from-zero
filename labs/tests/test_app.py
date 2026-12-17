@@ -5,7 +5,6 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-import llm
 from w10 import app
 
 SOURCE = {"source": "autopay.md", "heading": "When AutoPay runs", "text": "AutoPay runs 2 days before the due date."}
@@ -83,5 +82,5 @@ def test_a_rewritten_question_is_shown_as_a_status_and_logged(client, monkeypatc
 
 def test_ollama_model_comes_from_llm_py():
     # the local runtime of this run: Ollama by default, LM Studio with LLM_PROVIDER=lmstudio
-    assert app.PROVIDER == llm.local_runtime() and app.MODEL == llm.MODELS[app.PROVIDER] and app.claude is None
+    assert app.PROVIDER == app.llm.local_runtime() and app.MODEL == app.llm.MODELS[app.PROVIDER] and app.claude is None
     assert app.MODEL == "qwen3.5:4b" or app.PROVIDER == "lmstudio"

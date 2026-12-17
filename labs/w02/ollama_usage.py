@@ -3,8 +3,6 @@
 # and print the token counts Ollama reports (counted by Qwen's own tokenizer).
 from openai import OpenAI
 
-import llm
-
 MODEL = "qwen3.5:4b"
 PROMPTS = {
     "English": "In one sentence, what is a payment due date?",
@@ -12,7 +10,7 @@ PROMPTS = {
     "Bengali": "এক বাক্যে বলুন, পেমেন্টের শেষ তারিখ কী?",
 }
 
-client = OpenAI(base_url=llm.local_url(), api_key="ollama")
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 
 for language, prompt in PROMPTS.items():
     resp = client.chat.completions.create(

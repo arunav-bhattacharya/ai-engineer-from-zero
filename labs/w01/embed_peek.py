@@ -4,8 +4,6 @@ import math
 
 from openai import OpenAI
 
-import llm
-
 # Config
 MODEL = "nomic-embed-text"
 PREFIX = "search_document: "  # nomic-embed-text expects a task prefix on every text
@@ -18,7 +16,7 @@ TEXTS = [
 ]
 PAIRS = [(0, 1), (0, 2), (3, 4)]  # which texts to compare
 
-client = OpenAI(base_url=llm.local_url(), api_key="ollama")
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 resp = client.embeddings.create(model=MODEL, input=[PREFIX + t for t in TEXTS])
 vecs = [d.embedding for d in resp.data]
 

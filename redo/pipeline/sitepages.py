@@ -449,7 +449,7 @@ lmstudio = f"""<span class="ido-eyebrow">Optional</span>
 <li>Download LM Studio for macOS from <a href="https://lmstudio.ai/download">lmstudio.ai</a>. Move the app to Applications and open it one time. The first start adds the <code>lms</code> command to your shell. Open a new terminal tab after that.</li>
 <li>Get the course model. LM Studio gives the same model as a GGUF file of 3.38 GB.{cmd("lms get " + FACTS["model.lmstudio"] + " --gguf")}The embedding model <code>{esc(FACTS["model.lmstudio.embed"])}</code> comes with the app.</li>
 <li>Start the server on port 1234 and load the model.{cmd("lms server start --port 1234")}{cmd("lms load " + FACTS["model.lmstudio"])}</li>
-<li>Run a lab from the folder <code>labs</code>.{cmd("LLM_PROVIDER=lmstudio uv run python hello_model.py")}</li>
+<li>Run a lab from the folder <code>labs</code>.{cmd("LLM_PROVIDER=lmstudio uv run python w03/stream_openai.py")}</li>
 <li>When you finish, stop the server.{cmd("lms unload --all")}{cmd("lms server stop")}</li>
 </ol>
 <h2>What we measured</h2>
@@ -471,7 +471,7 @@ lmstudio = f"""<span class="ido-eyebrow">Optional</span>
 <h2>Know these differences</h2>
 <ul>
 <li>With one model loaded, LM Studio answers each model name with that model. A request for <code>qwen3.5:9b</code> got an answer from the 4B model, with no error. A lab that asks for the larger model runs on the small one. Look at the <code>model</code> field of the reply.</li>
-<li>Some labs stay on Ollama: the labs that call the Ollama endpoints under <code>/api/</code>, the check <code>doctor.py</code>, and the LangChain and LlamaIndex labs. Each of these files says so in a comment. A call that names <code>provider="ollama"</code> also goes to Ollama. Keep Ollama running for them.</li>
+<li>Some labs stay on Ollama: the labs that call the Ollama endpoints under <code>/api/</code>, the check <code>doctor.py</code>, and the LangChain and LlamaIndex labs. Each of these files says so in a comment. The labs of the first lessons also stay on Ollama: they come before {lesson_link("w03d1")}, the lesson that makes <code>llm.py</code>. A call that names <code>provider="ollama"</code> also goes to Ollama. Keep Ollama running for them.</li>
 <li>The lesson text uses Ollama commands such as <code>ollama pull</code>. With LM Studio, use <code>lms get</code> and <code>lms load</code> in their place.</li>
 </ul>
 <p>{lesson_link("w11d2")} compares Ollama, MLX and LM Studio.</p>

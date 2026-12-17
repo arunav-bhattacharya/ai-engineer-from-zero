@@ -6,8 +6,6 @@ from pathlib import Path
 
 from openai import OpenAI
 
-import llm
-
 # Config
 MODEL = "qwen3.5:4b"
 TRIALS = 3  # outputs vary, so each case runs more than once
@@ -19,7 +17,7 @@ PROMPT = (
     f"Reply with exactly one label from {LABELS} and nothing else.\n\nTicket: "
 )
 
-client = OpenAI(base_url=llm.local_url(), api_key="ollama")
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 CASES = [json.loads(line) for line in CASES_FILE.read_text().splitlines() if line.strip()]
 
 

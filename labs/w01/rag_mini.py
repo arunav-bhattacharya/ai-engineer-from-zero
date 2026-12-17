@@ -5,8 +5,6 @@ import math
 
 from openai import OpenAI
 
-import llm
-
 # Config
 CHAT_MODEL = "qwen3.5:4b"
 EMBED_MODEL = "nomic-embed-text"  # pulled in the setup lesson (make models)
@@ -21,7 +19,7 @@ DOCS = [  # fake policy docs for a fake bill-pay product
 ]
 QUESTIONS = ["What time do I need to pay by?", "Can I pay my bill with bitcoin?"]
 
-client = OpenAI(base_url=llm.local_url(), api_key="ollama")
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 
 
 def embed(texts, prefix):

@@ -5,8 +5,6 @@ import math
 
 from openai import OpenAI
 
-import llm
-
 MODEL = "nomic-embed-text"
 QUERY = "my card payment failed"
 SENTENCES = [
@@ -26,7 +24,7 @@ def cosine(a, b):
     return dot / (len_a * len_b)
 
 
-client = OpenAI(base_url=llm.local_url(), api_key="ollama")
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 
 # nomic-embed-text works best with these task prefixes.
 texts = ["search_query: " + QUERY] + ["search_document: " + s for s in SENTENCES]

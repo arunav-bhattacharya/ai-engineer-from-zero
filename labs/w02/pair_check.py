@@ -4,8 +4,6 @@ import math
 
 from openai import OpenAI
 
-import llm
-
 MODEL = "nomic-embed-text"
 PREFIX = "clustering: "    # nomic's prefix for grouping similar texts, fine for pair checks
 PAIRS = [
@@ -21,7 +19,7 @@ def cosine(a, b):
     return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
 
 
-client = OpenAI(base_url=llm.local_url(), api_key="ollama")
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
 for left, right in PAIRS:
     resp = client.embeddings.create(model=MODEL, input=[PREFIX + left, PREFIX + right])
     a, b = [d.embedding for d in resp.data]

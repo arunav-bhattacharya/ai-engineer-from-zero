@@ -4,10 +4,8 @@ import time
 
 from openai import OpenAI
 
-import llm
-
 # Config
-BASE_URL = llm.local_url()  # Ollama's OpenAI-compatible API (LM Studio with LLM_PROVIDER=lmstudio)
+BASE_URL = "http://localhost:11434/v1"  # Ollama's OpenAI-compatible API
 MODEL = "qwen3.5:4b"  # qwen3.5:9b also runs well on a 32 GB Mac
 SYSTEM = "You help users of a bill-payment app. Answer in two sentences."
 QUESTION = "What is a late fee, and how can I avoid one?"
