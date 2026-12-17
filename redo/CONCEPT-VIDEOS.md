@@ -46,6 +46,8 @@ Strong fit (22). The main idea is a mechanism, it has places or a path, and a st
 | w11d4 | LoRA (intuition) | A small add-on on a big machine | The adapter size next to the model size |
 | w11d8 | Inference optimization | Why memory, not compute, limits decode | TTFT, TPOT and goodput under load |
 | w11d10 | KV cache blocks and FlashAttention | Shelves of blocks for the cache | The KV cache size from a model config |
+| w08d12 | Harness engineering (new optional lesson, owner 2026-12-17) | The crew around one worker: a clock, a budget, a save point | A normal run and a run with a hung tool, side by side |
+| w10d15 | Cost per successful task (new optional lesson, owner 2026-12-17) | A shop that counts only the jobs that pass | Tokens per run and the cost per successful task |
 
 Possible fit (8), after the strong group if the owner wants them: w04d4 Context engineering, w06d3 Query rewriting, w08d4 Workflow or agent?, w09d3 Multi-agent setups, w09d5 Durable agents with Temporal, w10d1 Tracing, w10d2 Guardrails, w11d11 Long context without quadratic cost.
 
