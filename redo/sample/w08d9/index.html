@@ -5317,7 +5317,7 @@ window.OriginKinds = (function () {
      one piece of data and its parts. The accent is the return value of approve: one key. */
   function state(phone) {
     return K.anatomy(phone, [
-      { g: 'THE STATE OF ONE THREAD', t: 'messages', s: 'add_messages: append, same id replaces', m: 'lilac' },
+      { g: 'THE STATE OF ONE THREAD', t: 'messages', s: phone ? 'append; same id replaces' : 'add_messages: append, same id replaces', m: 'lilac' },
       { t: 'route', s: 'account, docs or direct', m: 'lilac' },
       { t: 'hits', s: 'chunks that the model saw this turn', m: 'lilac' },
       { t: 'approved', s: 'the answer at the stop', m: 'lilac' },
@@ -5330,7 +5330,7 @@ window.OriginKinds = (function () {
      counts on one scale. The accent is the last count, the size that keeps growing. Thread t7 in a scratch SQLite file. */
   function checkpoints(phone) {
     var R = [['pay my power bill', 7], ['yes, pay it (stops)', 11], ['resume: yes', 15], ['did it work?', 20], ['pay my water bill', 27], ['yes', 30]];
-    return K.rows(phone, 'CHECKPOINTS IN THREAD T7, AFTER EACH TURN', R.map(function (r, i) {
+    return K.rows(phone, phone ? 'THREAD T7 CHECKPOINTS' : 'CHECKPOINTS IN THREAD T7, AFTER EACH TURN', R.map(function (r, i) {
       return [r[0], r[1] + '', r[1] / 30, i === R.length - 1];
     }), 'The number of checkpoints in thread t7 after each turn, on our test Mac. Pay my power bill: 7. Yes, pay it, which stops at the approval: 11. The resume with yes: 15. Did it work: 20. Pay my water bill: 27. Yes: 30. A new message adds one checkpoint for each node run, plus two. Nothing removes them.');
   }
@@ -5350,7 +5350,7 @@ window.OriginKinds = (function () {
   /* drafts · chart. Claim: some streamed drafts are not the reply that the user gets, and a small checker replaces more of them.
      Reason: question 1, two sets of 22 answered questions to compare. The accent is the replaced drafts. */
   function drafts(phone) {
-    return K.split(phone, 'WHAT HAPPENED TO THE STREAMED DRAFT', [
+    return K.split(phone, phone ? 'THE STREAMED DRAFT' : 'WHAT HAPPENED TO THE STREAMED DRAFT', [
       { t: 'router and checker: 9b', v: '22 questions', parts: [[15, 'mint', '15 kept'], [7, 'accent', '7 replaced']] },
       { t: 'router and checker: 4b', v: '22 questions', parts: [[4, 'mint', '4 kept'], [18, 'accent', '18 replaced']] }
     ], 'Two bars for the 22 questions of one run that reached the agent, with qwen3.5:9b in the agent node. With qwen3.5:9b as the router and the checker, 15 streamed drafts were the reply, and the check replaced 7. With qwen3.5:4b as the router and the checker, 4 were kept, and 18 were replaced, most with the refusal.');
