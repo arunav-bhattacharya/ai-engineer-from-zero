@@ -56,8 +56,10 @@ def call_model(messages, max_tokens=MAX_TOKENS):
 
 
 def run_agent(question, steps=MAX_STEPS, budget=MAX_RUN_TOKENS, seconds=MAX_SECONDS, model=call_model,
-              tool=run_tool, trace=False):
-    messages, used, seen, start = [{"role": "user", "content": question}], 0, set(), time.monotonic()
+              tool=run_tool, trace=False, messages=None):
+    """messages: a saved list to go on from (w08/harness.py). If not, the run starts with the question."""
+    messages = messages or [{"role": "user", "content": question}]
+    used, seen, start = 0, set(), time.monotonic()
     for step in range(1, steps + 1):
         if used > budget:
             return f"Stopped: the run used {used} tokens, over its budget of {budget}."
