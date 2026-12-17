@@ -1,0 +1,63 @@
+{
+ "slug": "w11d12-yes",
+ "title": "Read the values back, and pay only after a clear yes",
+ "after": 3,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Sam owes forty dollars and ninety-seven cents, and says: forty ninety-seven.",
+    "Speech to text writes fourteen dollars and ninety-seven cents. Does this payment go out? Make a guess. ..."
+   ]
+  },
+  {
+   "id": "check",
+   "beat": "NAME",
+   "lines": [
+    "First, your code checks the records.",
+    "This amount is less than the amount due, so no record shows the error."
+   ]
+  },
+  {
+   "id": "readback",
+   "beat": "SHOW",
+   "lines": [
+    "So your code reads the amount and the bill back to the caller.",
+    "Your code writes that sentence from the values that it will pay, and the model does not write it."
+   ]
+  },
+  {
+   "id": "no",
+   "beat": "SHOW",
+   "lines": [
+    "Sam hears fourteen dollars, and says no.",
+    "A new value needs a new read-back and a new yes."
+   ]
+  },
+  {
+   "id": "words",
+   "beat": "SHOW",
+   "lines": [
+    "The single word, correct, was a clear yes in fourteen of thirty tests.",
+    "The longer reply was clear in twenty-eight of thirty, so the agent tells the caller which words to say.",
+    "A reply that is not a clear yes is a no."
+   ]
+  },
+  {
+   "id": "result",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "With the check, a second question and the read-back, one hundred and twenty-six payments were right, and none were wrong.",
+    "The price is more turns per payment."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So does the payment go out? Only after Sam hears the values and says a clear yes."
+   ]
+  }
+ ]
+}
