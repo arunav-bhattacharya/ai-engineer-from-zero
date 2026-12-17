@@ -64,7 +64,7 @@
     ask: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var r = trio(lt, { k: 'server', n: 'Your API', o: { units: 2 } }, { k: 'app', n: 'Streamlit page', hi: true }, { k: 'person', n: 'Customer', o: { role: 'customer', face: 'left' } });
-      r.over += col(0, 'Python, about 100 lines', 'mint', inA(lt, f(0, .6)));
+      r.over += col(0, 'one Python file', 'mint', inA(lt, f(0, .6)));
       r.over += col(1, 'right for customers?', 'sand', inA(lt, f(0, .92)));
       return r;
     },
@@ -101,7 +101,7 @@
 
     chainlit: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, out = lt >= L[1];
-      var r = trio(lt, { k: 'server', n: 'SSE API', o: { units: 2 } }, { k: 'app', n: 'Chainlit', tone: out ? 'danger' : 'plain', hi: true }, { k: 'docs', n: out ? 'Archived repository' : 'Its repository', tone: out ? 'danger' : 'plain' });
+      var r = trio(lt, { k: 'server', n: 'SSE API', o: { units: 2 } }, { k: 'app', n: 'Chainlit', tone: out ? 'danger' : 'plain', hi: true }, { k: 'docs', n: out ? 'Archived' : 'Its repository', tone: out ? 'danger' : 'plain' });
       r.over += col(0, 'chat, with tool steps', 'plain', inA(lt, f(0, .35)));
       r.over += col(1, 'Make a guess', 'sand', win(lt, f(0, .75), L[1]));
       r.over += col(1, 'the team: no longer runs it', 'danger', inA(lt, f(1, .3)));
