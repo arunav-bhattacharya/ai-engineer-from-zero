@@ -1,7 +1,7 @@
 /* House 3D frames for "Evidence, limits and citations" (w08d8-gates).
    draw(t) renders the frame at time t from window.TL alone. Every object sits on a grid node (x = 14i, y = 7j, i + j even),
    links come from Connect along the U and V axes, packets ride the pts that Connect returns.
-   Same cast as the first video of Agentic RAG: Claude as a model, the draft as a form, the checker as scales, the citation gate as a gate, the docs as a shelf. The library comes back: a colleague reads the question and the open books before the answer goes out. */
+   Same cast as the first video of Agentic RAG: the model as a model, the draft as a form, the checker as scales, the citation gate as a gate, the docs as a shelf. The library comes back: a colleague reads the question and the open books before the answer goes out. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
@@ -59,7 +59,7 @@
   var S = {
     pickup: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'Claude' }, { k: 'form', n: 'A draft reply', o: { lines: 3 } }, { k: 'scales', n: 'The checker', hi: true });
+      var r = trio(lt, { k: 'model', n: 'The model' }, { k: 'form', n: 'A draft reply', o: { lines: 3 } }, { k: 'scales', n: 'The checker', hi: true });
       r.over += col(0, 'it stops when it thinks so', 'plain', inA(lt, f(0, .4)));
       r.over += col(1, 'maybe too early', 'danger', inA(lt, f(0, .85)));
       r.over += col(3, 'does the evidence cover it?', 'violet', inA(lt, f(1, .5)));
@@ -68,11 +68,11 @@
     },
 
     google: function (lt, L, E) {
-      var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(1, .35) ? 0 : (lt < f(1, .75) ? 1 : 2);
-      var B = [{ label: 'no context', p: .15, t: '10.2%' }, { label: 'too little', p: 1, t: '66.1%' }];
-      var r = bars(lt, { n: 'One model, wrong answers', rows: 3 }, B.slice(0, n), n ? 'Google Research' : '', false);
+      var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
+      var r = trio(lt, { k: 'docs', n: 'Too little context' }, { k: 'model', n: 'The model', hi: lt < L[1] }, { k: 'scales', n: 'The checker', hi: lt >= L[1] });
       r.over += col(0, 'rarely "I do not know"', 'sand', inA(lt, f(0, .45)));
       r.over += col(1, 'they guess instead', 'danger', inA(lt, f(0, .85)));
+      r.over += col(3, 'the checker looks for that', 'mint', inA(lt, f(1, .4)), 'check');
       return r;
     },
 
@@ -96,16 +96,16 @@
 
     wrong: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'Claude' }, { k: 'scales', n: 'Also a model', tone: 'sand', hi: true }, { k: 'coins', n: 'Its calls: cost', o: { stacks: [2, 4] } });
+      var r = trio(lt, { k: 'model', n: 'The model' }, { k: 'scales', n: 'Also a model', tone: 'sand', hi: true }, { k: 'coins', n: 'Its calls: cost', o: { stacks: [2, 4] } });
       r.over += col(0, 'it can be wrong', 'sand', inA(lt, f(0, .3)));
-      r.over += col(1, 'keep it to one retry', 'mint', inA(lt, f(0, .65)), 'check');
+      r.over += col(1, 'NO to good evidence: 5 times', 'danger', inA(lt, f(0, .6)));
       r.over += col(2, 'count its calls', 'mint', inA(lt, f(0, .9)), 'check');
       return r;
     },
 
     limits: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'Claude' }, { k: 'gate', n: 'Three limits', o: { state: 'closed' }, hi: true }, { k: 'person', n: 'A person' });
+      var r = trio(lt, { k: 'model', n: 'The model' }, { k: 'gate', n: 'Three limits', o: { state: 'closed' }, hi: true }, { k: 'person', n: 'A person' });
       r.over += col(0, 'MAX_STEPS = 6', 'violet', inA(lt, f(0, .35)));
       r.over += col(1, 'MAX_SEARCHES = 4', 'violet', inA(lt, f(0, .8)));
       r.over += col(2, 'MAX_RUN_TOKENS = 30_000', 'violet', inA(lt, f(1, .3)));

@@ -1,7 +1,7 @@
 {
  "slug": "w08d8-trace",
  "title": "The agent writes its own searches",
- "duration": 171.76,
+ "duration": 169.347,
  "scenes": [
   {
    "id": "pickup",
@@ -97,16 +97,16 @@
    "id": "status",
    "beat": "SHOW",
    "start": 89.883,
-   "end": 107.12,
+   "end": 106.328,
    "lines": [
     {
      "start": 90.283,
-     "end": 100.127,
-     "text": "Claude cannot know the state of this payment, so its first call is the status tool. The user I D comes from login, so the tool sees only the payments of this user."
+     "end": 100.396,
+     "text": "The model cannot know the state of this payment, so its first call is the status tool. The user I D comes from login, so the tool sees only the payments of this user."
     },
     {
-     "start": 100.527,
-     "end": 106.52,
+     "start": 100.796,
+     "end": 105.728,
      "text": "The status says failed. Only then does the agent know to search for returned payments."
     }
    ]
@@ -114,71 +114,71 @@
   {
    "id": "cite",
    "beat": "SHOW",
-   "start": 107.12,
-   "end": 127.472,
+   "start": 106.328,
+   "end": 125.277,
    "lines": [
     {
-     "start": 107.52,
-     "end": 116.087,
-     "text": "Next, the agent sends two queries in one call, one per part of the problem. Claude drafts a reply that cites two chunk I Ds."
+     "start": 106.728,
+     "end": 116.679,
+     "text": "But on our test Mac, Qwen three point five, nine B, stopped here, with no doc search. Its reply said that the docs say nothing about a retry."
     },
     {
-     "start": 116.487,
-     "end": 126.872,
-     "text": "The finish step confirms both I Ds, and the checker says yes. The reply says that returned payments get no retry, and that each one costs twenty-five dollars."
+     "start": 117.079,
+     "end": 124.677,
+     "text": "The retry rule is in the docs. But the reply had an account lookup, so gate two let it out with no doc citation."
     }
    ]
   },
   {
    "id": "gap",
    "beat": "BREAK",
-   "start": 127.472,
-   "end": 142.303,
+   "start": 125.277,
+   "end": 140.901,
    "lines": [
     {
-     "start": 127.872,
-     "end": 134.558,
+     "start": 125.677,
+     "end": 132.246,
      "text": "Now compare the old bot. It runs one search with the raw question, and it never looks up the payment."
     },
     {
-     "start": 134.958,
-     "end": 141.703,
-     "text": "It can quote the retry rule, but it cannot tell this user that this payment failed. The agent pays its extra calls for that gap."
+     "start": 132.646,
+     "end": 140.301,
+     "text": "It quotes the retry rule, but it cannot tell this user that this payment failed. In this run, each bot had half of the answer."
     }
    ]
   },
   {
    "id": "ircot",
    "beat": "SHOW",
-   "start": 142.303,
-   "end": 159.299,
+   "start": 140.901,
+   "end": 156.885,
    "lines": [
     {
-     "start": 142.703,
-     "end": 152.001,
+     "start": 141.301,
+     "end": 151.895,
      "text": "One search with the whole question often finds only one half. The I R C o T paper showed that such questions gain from a new search after each reasoning step."
     },
     {
-     "start": 152.401,
-     "end": 158.699,
-     "text": "On four multi-hop datasets, it improved retrieval by up to twenty-one points, and answers by up to fifteen."
+     "start": 152.295,
+     "end": 156.285,
+     "text": "A loop can make that second search. One fixed search cannot."
     }
    ]
   },
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 159.299,
-   "end": 171.76,
+   "start": 156.885,
+   "end": 169.347,
    "lines": [
     {
-     "start": 159.699,
-     "end": 167.263,
+     "start": 157.285,
+     "end": 164.849,
      "text": "So the model writes the queries, one per part. A weak result gets one retry, and a second hop can depend on the first."
     },
     {
-     "start": 167.663,
-     "end": 171.16,
+     "start": 165.249,
+     "end": 168.747,
      "text": "Next: enough evidence, hard limits, and citations that work."
     }
    ]

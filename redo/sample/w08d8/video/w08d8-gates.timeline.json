@@ -1,7 +1,7 @@
 {
  "slug": "w08d8-gates",
  "title": "Evidence, limits and citations",
- "duration": 144.799,
+ "duration": 139.965,
  "scenes": [
   {
    "id": "pickup",
@@ -25,34 +25,34 @@
    "id": "google",
    "beat": "PAIN",
    "start": 17.269,
-   "end": 33.623,
+   "end": 27.413,
    "lines": [
     {
      "start": 17.669,
-     "end": 24.472,
+     "end": 24.404,
      "text": "Google Research found that models rarely admit that they do not know when the context falls short. They guess instead."
     },
     {
-     "start": 24.872,
-     "end": 33.023,
-     "text": "For one model, wrong answers rose from ten point two percent with no context, to sixty-six point one percent with insufficient context."
+     "start": 24.904,
+     "end": 26.813,
+     "text": "So the checker looks for that gap."
     }
    ]
   },
   {
    "id": "colleague",
    "beat": "ANALOGY + MAP",
-   "start": 33.623,
-   "end": 49.342,
+   "start": 27.413,
+   "end": 43.133,
    "lines": [
     {
-     "start": 34.023,
-     "end": 43.538,
+     "start": 27.813,
+     "end": 37.328,
      "text": "Back to the library. Before the librarian hands over an answer, a colleague reads the question and the open books, and asks: do these books answer all of it?"
     },
     {
-     "start": 44.238,
-     "end": 48.742,
+     "start": 38.028,
+     "end": 42.533,
      "text": "Map it. The colleague is the checker, and the open books are the evidence."
     }
    ]
@@ -60,17 +60,17 @@
   {
    "id": "verdict",
    "beat": "SHOW",
-   "start": 49.342,
-   "end": 62.772,
+   "start": 43.133,
+   "end": 56.563,
    "lines": [
     {
-     "start": 49.742,
-     "end": 56.222,
+     "start": 43.533,
+     "end": 50.013,
      "text": "Your checker replies YES, or NO plus what the evidence lacks. On YES, the reply leaves."
     },
     {
-     "start": 56.622,
-     "end": 62.172,
+     "start": 50.413,
+     "end": 55.963,
      "text": "On the first NO, the agent gets one more round. On a second NO, it refuses."
     }
    ]
@@ -78,30 +78,30 @@
   {
    "id": "wrong",
    "beat": "GUARDRAIL",
-   "start": 62.772,
-   "end": 70.046,
+   "start": 56.563,
+   "end": 65.824,
    "lines": [
     {
-     "start": 63.172,
-     "end": 69.446,
-     "text": "The checker is a model too, so it can be wrong. Keep it to one retry, and count its calls in your cost."
+     "start": 56.963,
+     "end": 65.224,
+     "text": "The checker is a model too, so it can be wrong. In our run, it said no to good evidence five times. And count its calls in your cost."
     }
    ]
   },
   {
    "id": "limits",
    "beat": "SHOW",
-   "start": 70.046,
-   "end": 88.472,
+   "start": 65.824,
+   "end": 83.638,
    "lines": [
     {
-     "start": 70.446,
-     "end": 79.539,
-     "text": "Three limits keep each run bounded. Max steps: six Claude calls per question. Max searches: four doc searches, the search budget."
+     "start": 66.224,
+     "end": 75.242,
+     "text": "Three limits keep each run bounded. Max steps: six model calls per question. Max searches: four doc searches, the search budget."
     },
     {
-     "start": 79.939,
-     "end": 87.872,
+     "start": 75.642,
+     "end": 83.038,
      "text": "And max run tokens: thirty thousand tokens per question. When a limit is hit, the agent says sorry, and points to a person."
     }
    ]
@@ -109,17 +109,17 @@
   {
    "id": "ids",
    "beat": "SHOW",
-   "start": 88.472,
-   "end": 107.732,
+   "start": 83.638,
+   "end": 102.898,
    "lines": [
     {
-     "start": 88.872,
-     "end": 100.174,
+     "start": 84.038,
+     "end": 95.34,
      "text": "Citations keep working, because every search result carries its chunk I D, such as failed payments dot m d, number one. The agent keeps every chunk that it saw."
     },
     {
-     "start": 100.674,
-     "end": 107.132,
+     "start": 95.84,
+     "end": 102.298,
      "text": "Then the finish step runs the citation gate: each cited I D must be one that the agent saw."
     }
    ]
@@ -127,17 +127,17 @@
   {
    "id": "refuse",
    "beat": "BREAK",
-   "start": 107.732,
-   "end": 124.189,
+   "start": 102.898,
+   "end": 119.355,
    "lines": [
     {
-     "start": 108.132,
-     "end": 119.041,
+     "start": 103.298,
+     "end": 114.207,
      "text": "Suppose that a draft cites late fees dot m d, number nine, a chunk that the agent never saw. The gate turns it into the refusal sentence, with no checker call."
     },
     {
-     "start": 119.441,
-     "end": 123.589,
+     "start": 114.607,
+     "end": 118.755,
      "text": "A reply with no citation and no account lookup gets the same refusal."
     }
    ]
@@ -145,12 +145,12 @@
   {
    "id": "evals",
    "beat": "SHOW",
-   "start": 124.189,
-   "end": 132.948,
+   "start": 119.355,
+   "end": 128.114,
    "lines": [
     {
-     "start": 124.589,
-     "end": 132.348,
+     "start": 119.755,
+     "end": 127.514,
      "text": "Ask agent returns the text, the hits and the steps. The hits keep the same shape as before, so your existing evals still work."
     }
    ]
@@ -158,17 +158,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 132.948,
-   "end": 144.799,
+   "start": 128.114,
+   "end": 139.965,
    "lines": [
     {
-     "start": 133.348,
-     "end": 141.426,
+     "start": 128.514,
+     "end": 136.592,
      "text": "So check for enough evidence before a reply leaves, bound every run with three limits, and accept only citations that the agent saw."
     },
     {
-     "start": 141.826,
-     "end": 144.199,
+     "start": 136.992,
+     "end": 139.365,
      "text": "Next: does the agent beat the pipeline?"
     }
    ]

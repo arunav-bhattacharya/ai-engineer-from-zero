@@ -127,8 +127,8 @@
     },
     weak: function (lt, L) {
       var F = floor(lt, { router: true, route: 'docs', hi: { docs: lt < L[1] || lt >= L[2] && lt < L[3] + 3.0, llm: lt >= L[3] && lt < L[3] + 1.6 } });
-      var over = chat('Can I pay with a crypto wallet?', 'ask', span(lt, L[0] + .2, L[3] + 3.4));
-      over += pill(R(0), 'the best chunk: under the limit', 'sand', inA(lt, L[0] + 2.4));
+      var over = chat('query: who won the world cup', 'ask', span(lt, L[0] + .2, L[3] + 3.4));
+      over += pill(R(0), 'best similarity 0.44: under 0.5', 'sand', inA(lt, L[0] + 2.4));
       over += pill(TOP, 'what does the tool hand back?', 'ink', span(lt, L[1], L[2]));
       over += pill(R(1), 'the 3 closest chunks?', 'sand', span(lt, L[1] + 2.0, L[2]));
       over += pill(R(1), 'nothing: a WEAK note, no chunks', 'danger', inA(lt, L[2]));
@@ -146,18 +146,18 @@
       over += pill(R(0), 'the checker: 1 extra model call', 'violet', inA(lt, L[0] + 1.8));
       over += pill(R(1), 'gate 2: every cited id was seen', 'mint', inA(lt, L[1]));
       over += pill(R(2), 'caps: 6 calls · 4 searches', 'sand', inA(lt, L[1] + 2.8));
-      over += pill(R(3), 'cost: up to 3.6 × the pipeline', 'danger', inA(lt, L[2] + 1.0));
-      over += pill(LOW, 'one study, on four public datasets', 'sand', inA(lt, L[2] + 2.4));
+      over += pill(R(3), 'cost: 2 to 4 × the input tokens', 'danger', inA(lt, L[2] + 1.0));
+      over += pill(LOW, 'one study, with GPT-4o and Qwen3', 'sand', inA(lt, L[2] + 2.4));
       var pk = ride(F.m.pts, lt, L[0] + 1.8, .8, 'msg') + ride(F.m.pts, lt, L[0] + 2.6, .8, 'back', true) + outbound(F, lt, L[1] + .8);
       return out(F, pk, over);
     },
     moral: function (lt, L) {
       var F = floor(lt, { router: true, route: lt < L[1] ? 'account' : 'docs', hi: { post: lt >= L[1] && lt < L[2], app: lt >= L[2] } });
       var over = pill(TOP, 'when is one search not enough?', 'ink', inA(lt, L[0] + .2));
-      over += pill(R(0), 'questions in many parts', 'mint', inA(lt, L[0] + 2.4));
+      over += pill(R(0), 'the next step needs a result', 'mint', inA(lt, L[0] + 2.4));
       over += pill(R(1), 'questions about the account', 'mint', inA(lt, L[0] + 3.6));
       over += pill(R(2), 'send those to the agent', 'violet', inA(lt, L[1]));
-      over += pill(R(3), 'simple ones: the fixed path', 'sand', inA(lt, L[1] + 2.4));
+      over += pill(R(3), 'doc questions: the fixed path', 'sand', inA(lt, L[1] + 2.4));
       over += pill(R(4), 'let your own numbers decide', 'mint', inA(lt, L[2]));
       over += pill(LOW, 'Next: the queries that the model writes', 'sand', inA(lt, L[2] + 2.0));
       var pk = ride(F.a.pts, lt, L[0] + 3.6, .9, 'msg') + inbound(F, lt, L[1] + .2, 'msg');

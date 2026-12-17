@@ -7,7 +7,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { pickup: 'Agent or pipeline?', study: 'Better queries', rerank: 'Better documents, lower cost', verdict: 'Neither wins everywhere', azure: 'More latency', desks: 'Two desks, one router', compare: 'Run both on the same cases', split: 'Expect a split', moral: 'The moral' };
+  var BEAT = { pickup: 'Agent or pipeline?', study: 'More tokens', rerank: 'Our run: the pipeline won', verdict: 'Neither wins everywhere', azure: 'More latency', desks: 'Two desks, one router', compare: 'Run both on the same cases', split: 'Where each question goes', moral: 'The moral' };
   var BLUE = '#a9c5e8', GREEN = '#b3d79f', ORANGE = '#f3b47f', VIOLET = '#cbbae6', RED = '#f2a7a0';
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -68,29 +68,29 @@
 
     study: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(1, .5) ? 0 : 2;
-      var B = [{ label: 'agent', p: .556, t: '55.6' }, { label: 'pipeline', p: .528, t: '52.8' }];
-      var r = bars(lt, { n: 'NDCG@10: the queries', rows: 4 }, B.slice(0, n), n ? 'a ranking score' : '', lt < L[1], 'U');
+      var B = [{ label: 'pipeline', p: .25, t: '1x' }, { label: 'agent', p: 1, t: '2 to 4x' }];
+      var r = bars(lt, { n: 'Input tokens', rows: 4 }, B.slice(0, n), n ? 'the agent: more each time' : '', lt < L[1]);
       r.over += col(0, 'Ferrazzi and others', 'plain', inA(lt, f(0, .3)));
-      r.over += col(1, 'GPT-4o agent vs tuned pipeline', 'plain', inA(lt, f(0, .65)));
-      r.over += col(2, 'four public datasets', 'plain', inA(lt, f(0, .9)));
+      r.over += col(1, 'a fixed pipeline vs an agent', 'plain', inA(lt, f(0, .65)));
+      r.over += col(2, 'GPT-4o and Qwen3 models', 'plain', inA(lt, f(0, .9)));
       return r;
     },
 
     rerank: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(1, .35) ? 0 : (lt < f(1, .75) ? 1 : 2);
-      var B = [{ label: 'cost', p: 1, t: 'up to 3.6x' }, { label: 'time', p: .42, t: 'about 1.5x' }];
-      var r = bars(lt, { n: 'Agent vs pipeline', rows: 3 }, B.slice(0, n), n ? 'the agent, per question' : '', false, 'U');
-      r.over += col(0, 'pipeline: better documents', 'mint', inA(lt, f(0, .35)));
-      r.over += col(1, 'thanks to its reranker', 'plain', inA(lt, f(0, .75)));
+      var B = [{ label: 'pipeline', p: .86, t: '18 of 21' }, { label: 'agent', p: .67, t: '13 to 16' }];
+      var r = bars(lt, { n: 'Evals passed, qwen3.5:9b', rows: 3 }, B.slice(0, n), n ? 'three runs, two Macs' : '', false, 'U');
+      r.over += col(0, 'pipeline: 1 call a question', 'mint', inA(lt, f(0, .35)));
+      r.over += col(1, 'agent: about 4 calls', 'sand', inA(lt, f(1, .2)));
       return r;
     },
 
     verdict: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'Enhanced RAG' }, { k: 'scales', n: 'Neither, always', hi: true }, { k: 'model', n: 'Agentic RAG' });
+      var r = trio(lt, { k: 'model', n: 'Pipeline' }, { k: 'scales', n: 'Neither, always', hi: true }, { k: 'model', n: 'Agent' });
       r.over += col(0, 'neither wins everywhere', 'violet', inA(lt, f(0, .4)));
-      r.over += col(1, 'Enhanced: the tuned pipeline', 'plain', inA(lt, f(0, .85)));
-      r.over += col(3, 'one study, one tool', 'sand', inA(lt, f(1, .4)));
+      r.over += col(1, 'ours: the pipeline won', 'plain', inA(lt, f(0, .85)));
+      r.over += col(3, 'one study, one test set', 'sand', inA(lt, f(1, .4)));
       r.over += col(4, 'a reason to measure', 'mint', inA(lt, f(1, .85)), 'check');
       return r;
     },
@@ -118,18 +118,18 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var r = trio(lt, { k: 'table', n: 'The same cases', o: { rows: 4 }, dx: -26 }, { k: 'app', n: 'compare.py', hi: true }, { k: 'scales', n: 'Both bots' });
       r.over += col(0, '1: your test set', 'violet', inA(lt, f(0, .6)));
-      r.over += col(2, '2: compare + 3 multi-hop', 'violet', inA(lt, f(1, .3)));
-      r.over += col(3, 'docs seen and cited', 'plain', inA(lt, f(1, .55)));
-      r.over += col(4, '3: calls and seconds', 'violet', inA(lt, f(1, .9)));
+      r.over += col(2, '2: nine doc questions', 'violet', inA(lt, f(1, .3)));
+      r.over += col(3, 'docs found and cited', 'plain', inA(lt, f(1, .55)));
+      r.over += col(4, '3: model calls', 'violet', inA(lt, f(1, .9)));
       return r;
     },
 
     split: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'person', n: 'A question' }, { k: 'signpost', n: 'Router', hi: true }, { k: 'model', n: lt >= L[1] ? 'Agent: multi-hop' : 'Pipeline: one doc' });
-      r.over += col(0, 'expect a split', 'plain', inA(lt, f(0, .2)));
-      r.over += col(1, 'single-doc: the pipeline', 'mint', inA(lt, f(0, .8)));
-      r.over += col(3, 'multi-hop, account: agent', 'mint', inA(lt, f(1, .4)));
+      var r = trio(lt, { k: 'person', n: 'A question' }, { k: 'signpost', n: 'Router', hi: true }, { k: 'model', n: lt >= L[1] ? 'Agent: account' : 'Pipeline: docs' });
+      r.over += col(0, 'docs cited: 9 of 9 vs 3 or 4', 'plain', inA(lt, f(0, .3)));
+      r.over += col(1, 'docs: the pipeline', 'mint', inA(lt, f(0, .8)));
+      r.over += col(3, 'account: the agent', 'mint', inA(lt, f(1, .4)));
       r.over += col(4, 'the router holds the choice', 'violet', inA(lt, f(1, .85)));
       return r;
     },
