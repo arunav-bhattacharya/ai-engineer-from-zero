@@ -5407,9 +5407,9 @@ window.OriginKinds = (function () {
   /* update · sequence. Claim: the validator refuses an old request id before the history records it. Reason: question 4, two parties
      in turns, and the order matters. The accent is the rejection. */
   function update(phone) {
-    return K.seq(phone, ['start.py', 'the workflow'], [
+    return K.seq(phone, ['start.py', phone ? 'workflow' : 'the workflow'], [
       { from: 0, t: 'Query: pending_payment' },
-      { from: 1, t: 'BILL-1001 · $84.20 · c6763b95', kind: 'reply' },
+      { from: 1, t: phone ? 'BILL-1001 · $84.20' : 'BILL-1001 · $84.20 · c6763b95', kind: 'reply' },
       { from: 0, t: 'Update decide: old id' },
       { from: 1, t: 'rejected · no event written', kind: 'reply', on: true },
       { from: 0, t: 'Update decide: right id' },
