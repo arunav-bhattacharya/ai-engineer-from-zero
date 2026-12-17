@@ -1,7 +1,7 @@
 /* House 3D frames for "The tool loop, and an agent that loops" (w14d5-loop).
    draw(t) renders the frame at time t from window.TL alone. Every object sits on a grid node (x = 14i, y = 7j, i + j even),
    links come from Connect along the U and V axes, packets ride the pts that Connect returns.
-   The cast: a user -U-> the bill-pay agent -V-> the status tool; your loop -U-> the model -V-> the tools. A driving test: the navigator -U-> your car -V-> a barrier with no sign, then a sign that names the list tool. Guards in code sit between the model and a person. */
+   The cast: a user -U-> the bill-pay agent -V-> the status tool; your loop -U-> the model -V-> the tools. A driving test: the navigator -U-> your car -V-> a barrier with no sign (the navigator guesses), then a sign that names the list tool. Guards in code sit between the model and a person. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
@@ -58,16 +58,16 @@
   }
 
 
-  var BEAT = { ask: 'Why again and again?', shape: 'The tool loop', silent: 'Read the tool', obvious: 'A bigger cap', barrier: 'A barrier with no sign', sign: 'Put up a sign', guards: 'Guards in code', why: 'Why three?', moral: 'The moral' };
+  var BEAT = { ask: 'Why a false answer?', shape: 'The tool loop', silent: 'Read the tool', obvious: 'A bigger cap', barrier: 'A barrier with no sign', sign: 'Put up a sign', guards: 'Guards in code', why: 'Why three?', moral: 'The moral' };
 
   var S = {
     ask: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var r = trio(lt, { k: 'person', n: 'User', o: { role: 'customer', face: 'right' } }, { k: 'model', n: 'Bill-pay agent', hi: true }, { k: 'tool', n: 'Status tool' });
       r.over += col(0, 'did PAY-0042 go through?', 'sand', inA(lt, f(0, .6)));
-      r.over += col(1, 'the same call, 8 times', 'danger', inA(lt, f(1, .25)));
-      r.over += col(2, 'the step cap ends the run', 'danger', inA(lt, f(1, .5)));
-      r.over += col(3, 'why again and again?', 'sand', inA(lt, f(1, .85)));
+      r.over += col(1, 'the answer: no, it failed', 'danger', inA(lt, f(1, .2)));
+      r.over += col(2, 'PAY-0042 does not exist', 'danger', inA(lt, f(1, .5)));
+      r.over += col(3, 'why a false answer?', 'sand', inA(lt, f(1, .85)));
       return r;
     },
 
@@ -89,32 +89,31 @@
       r.over += col(1, 'returns the text None', 'danger', inA(lt, f(0, .65)));
       r.over += col(2, 'no error flag', 'danger', inA(lt, f(0, .85)));
       r.over += col(3, 'looks like an empty success', 'sand', inA(lt, f(1, .3)));
-      r.over += col(4, 'so it asks again', 'sand', inA(lt, f(1, .75)));
+      r.over += col(4, 'so it guesses: it failed', 'sand', inA(lt, f(1, .7)));
       return r;
     },
 
     obvious: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'form', n: 'Prompt + 1 line' }, { k: 'gauge', n: 'Step cap: 20', o: { value: .9 }, tone: 'sand', hi: true }, { k: 'coins', n: 'Cost' });
+      var r = trio(lt, { k: 'form', n: 'Prompt + 1 line' }, { k: 'gauge', n: 'Step cap: 20', o: { value: .9 }, tone: 'sand', hi: true }, { k: 'ledger', n: 'Trace: 1 call' });
       r.over += col(0, 'step cap: from 8 to 20', 'sand', inA(lt, f(0, .35)));
       r.over += col(1, 'prompt: never repeat a call', 'sand', inA(lt, f(0, .8)));
-      r.over += col(2, 'more cost per run', 'danger', inA(lt, f(1, .2)));
-      r.over += col(3, 'the loop comes back', 'danger', inA(lt, f(1, .5)));
+      r.over += col(2, 'no run reached the cap', 'danger', inA(lt, f(1, .25)));
+      r.over += col(3, 'a higher cap changes nothing', 'danger', inA(lt, f(1, .55)));
       r.over += col(4, 'the cause: still in the tool', 'danger', inA(lt, f(1, .85)));
       return r;
     },
 
     barrier: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, map = lt >= L[2];
-      var lap = Math.max(1, Math.min(3, 1 + Math.floor(Math.max(0, lt - f(1, .4)) / 1.6)));
       var r = trio(lt, { k: 'model', n: map ? 'Navigator = model' : 'Navigator', o: { label: 'nav', mat: 'orange' }, tone: map ? 'violet' : 'plain' },
-        { k: 'car', n: lt >= f(1, .4) ? 'You, lap ' + lap : 'You', hi: lt >= L[1] && !map },
+        { k: 'car', n: lt >= f(1, .7) ? 'You: turn back' : 'You', hi: lt >= L[1] && !map },
         { k: 'gate', n: map ? 'Barrier = tool' : 'Barrier, no sign', o: { state: 'closed' }, tone: map ? 'violet' : 'danger', hi: !map, dx: 24 });
       r.over += rail('A driving test, with a navigator', 'ink', inA(lt, .3));
-      r.over += col(0, '"Turn left."', 'sand', inA(lt, f(1, .15)));
-      r.over += col(1, '"Turn left." again', 'sand', inA(lt, f(1, .8)));
+      r.over += col(0, '"The town is closed today."', 'sand', inA(lt, f(1, .35)));
+      r.over += col(1, 'a guess, not a fact', 'danger', inA(lt, f(1, .8)));
       r.over += col(2, 'no sign = no error flag', 'violet', inA(lt, f(2, .45)));
-      r.over += col(3, 'a lap = a model call', 'violet', inA(lt, f(2, .85)));
+      r.over += col(3, 'the guess = the false answer', 'violet', inA(lt, f(2, .85)));
       return r;
     },
 
@@ -124,8 +123,8 @@
       r.over += col(0, 'is_error: true', 'mint', inA(lt, f(0, .3)));
       r.over += col(1, 'no PAY-0042: call the list tool', 'plain', inA(lt, f(0, .75)));
       r.over += col(2, 'Make a guess', 'sand', win(lt, f(1, .2), L[2]));
-      r.over += col(2, '2 steps', 'mint', inA(lt, f(2, .1)), 'check');
-      r.over += col(3, 'PAY-0007, City Power: settled', 'mint', inA(lt, f(2, .7)));
+      r.over += col(2, 'PAY-0007 in 11 and 16 of 20 runs', 'mint', inA(lt, f(2, .1)), 'check');
+      r.over += col(3, 'your only payment: settled', 'mint', inA(lt, f(2, .7)));
       return r;
     },
 
@@ -146,9 +145,9 @@
       var r = trio(lt, { k: 'ledger', n: 'Trace' }, { k: 'dice', n: 'A fair retry?', hi: lt < L[1] }, { k: 'gate', n: 'The 3rd call: stop', o: { state: 'closed' }, tone: 'danger', hi: lt >= L[1], dx: 24 });
       r.over += col(0, '2 identical calls: a retry', 'mint', inA(lt, f(0, .55)));
       r.over += col(1, '3 identical calls: a loop', 'danger', inA(lt, f(0, .85)));
-      r.over += col(2, 'a step cap alone: weak', 'danger', inA(lt, f(1, .3)));
-      r.over += col(3, 'all guards + a way out', 'mint', inA(lt, f(1, .8)), 'check');
-      r.over += col(4, 'a retry storm, a model as client', 'violet', inA(lt, f(2, .6)));
+      r.over += col(2, 'a step budget', 'mint', inA(lt, f(1, .55)), 'check');
+      r.over += col(3, 'and an identical-call check', 'mint', inA(lt, f(1, .85)), 'check');
+      r.over += col(4, 'no error flag = a 200, empty body', 'violet', inA(lt, f(2, .6)));
       return r;
     },
 
@@ -156,7 +155,7 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var r = trio(lt, { k: 'tool', n: 'Fix the tool', tone: 'mint', hi: lt < L[2] }, { k: 'gate', n: 'Guards in code', o: { state: 'open' } }, { k: 'person', n: 'A person', o: { role: 'engineer', face: 'left' } });
       r.over += col(0, 'a sign: a clear error', 'mint', inA(lt, f(0, .75)), 'check');
-      r.over += col(1, 'count the laps', 'mint', inA(lt, f(0, .9)), 'check');
+      r.over += col(1, 'no more guesses', 'mint', inA(lt, f(0, .9)), 'check');
       r.over += col(2, 'the tool first, a next step', 'mint', inA(lt, f(1, .35)), 'check');
       r.over += col(3, 'cap, repeat check, budget', 'plain', inA(lt, f(1, .8)));
       r.over += col(4, 'Next: Talking about your project', 'sand', inA(lt, f(2, .2)));

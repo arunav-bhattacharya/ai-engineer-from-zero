@@ -130,9 +130,9 @@
       var over = above(Pd.spec, 'the task: 5 rules', 'plain', 40) + P({ x: Pd.clock.x - 70, y: Pd.clock.y + 18, text: '8 minutes', tone: 'plain' }) +
         name(Pd.you, 'you') + above(Pd.tests, 'tests', 'plain', 60) + name(Pd.code, 'your code');
       over += rail('One drill: a retry wrapper', 'ink', inA(lt, .3));
-      over += rail('Pause and guess: where does the time go?', 'violet', span(lt, L[1] + .2, L[3]), 1);
+      over += rail('Pause and guess: the biggest challenge?', 'violet', span(lt, L[1] + .2, L[3]), 1);
       over += fade(P({ x: Pd.you.x, y: Pd.you.y - 52, text: 'types first, reads later', tone: 'danger' }), span(lt, L[2] + .3, L[3]));
-      over += col([['read 5 rules and 5 tests: 1 minute', 'mint']], 220, -110, lt, L[3] + .3);
+      over += col([['read 5 rules and 5 tests first', 'mint']], 220, -110, lt, L[3] + .3);
       over += col([['one test passes, the next fails', 'mint'], ['small steps, out loud', 'mint']], 220, -76, lt, L[4] + 2.4, .8);
       var pk = loop(Lk.sy.pts, lt, L[3] + .2, L[4], 1, 'req', false, .3) + loop(Lk.yt.pts, lt, L[4] + .1, 99, 1, 'mine', false, 1.4) +
         loop(Lk.tc.pts, lt, L[4] + 1.1, 99, 1, 'back', true, 1.4);
@@ -163,9 +163,9 @@
         D.Lens({ x: E.lens.x, y: E.lens.y, highlight: on(2) });
       var over = name(E.ai, 'the assistant') + name(E.code, 'your code') + name(E.lens, 'your review');
       over += rail('Where does it help? Where does it hurt?', 'violet', inA(lt, .3));
-      over += col([['helps: boilerplate', 'mint'], ['helps: test data', 'mint'], ['helps: syntax you know', 'mint']], 220, -110, lt, L[1] + .2, .7);
+      over += col([['helps: it types fast', 'mint'], ['helps: most lines are right', 'mint']], 220, -110, lt, L[1] + .2, 1.2);
       over += col([['hurts: code you cannot explain', 'danger'], ['hurts: an unchecked version', 'danger']], 220, 0, lt, L[2] + .3, 1.2);
-      over += rail('One sentence per line, or rewrite it', 'ink', inA(lt, L[3] + .3), 1);
+      over += rail('Read the imports · check the version · explain each line', 'ink', inA(lt, L[3] + .3), 1);
       var pk = loop(Lk.ac.pts, lt, .5, 99, 1.1, 'mine', false, .7) + loop(Lk.cl.pts, lt, L[2] + .2, 99, 1, 'mine', false, .7);
       return { links: links(Lk), ents: ents, packets: pk, over: over };
     },
@@ -179,7 +179,7 @@
       over += rail('The round grades the driver, never the navigator', 'violet', inA(lt, .3));
       over += col([['read the task', 'mint'], ['write a test', 'mint'], ['build small', 'mint'], ['verify out loud', 'mint']], 230, -110, lt, L[1] + .2, .5);
       over += rail('Check every version · explain every line', 'ink', inA(lt, L[2] + .3), 1);
-      over += col([['Next: an agent that loops forever', 'sand']], 230, 72, lt, L[3] + .3);
+      over += col([['Next: a tool that returns None', 'sand']], 230, 72, lt, L[3] + .3);
       var pk = loop(Lk.wy.pts, lt, .5, 99, 1.1, 'req', false, 1) + loop(Lk.yc.pts, lt, L[1] + .3, 99, 1, 'mine', false, .5);
       return { links: links(Lk), ents: ents, packets: pk, over: over };
     }
