@@ -17,7 +17,7 @@
   var SPL = {pickup: 3,  banks: 3,  claude: 2,  openai: 3,  ollama: 3,  string: 4,  details: 3,  local: 2,  fails: 2,  guard: 1,  moral: 5};
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { pickup: 'Three providers, one idea', banks: 'One transfer, three banks', claude: 'Claude', openai: 'OpenAI', ollama: 'Ollama', string: 'Detail one: a string', details: 'Details two to four', local: 'Local models miss calls', fails: 'Three common failures', guard: 'Keep small models small', moral: 'The moral' };
+  var BEAT = { pickup: 'Three providers, one idea', banks: 'One transfer, three banks', claude: 'Claude', openai: 'OpenAI', ollama: 'Ollama', string: 'Detail one: a string', details: 'Details two and three', local: 'Local models can miss a call', fails: 'One bad call', guard: 'Check what comes back', moral: 'The moral' };
   var BLUE = '#a9c5e8', GREEN = '#b3d79f', ORANGE = '#f3b47f', VIOLET = '#cbbae6', RED = '#f2a7a0';
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -123,7 +123,7 @@
     string: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, ol = lt >= L[1];
       var r = trio(lt, { k: 'model', n: ol ? 'Ollama' : 'OpenAI' }, { k: 'form', n: ol ? 'arguments: an object' : 'arguments: a string', o: { lines: 2 }, tone: ol ? 'mint' : 'sand', hi: true }, { k: 'app', n: 'Your code' });
-      r.over += col(0, 'four details catch people', 'plain', inA(lt, f(0, .2)));
+      r.over += col(0, 'three details catch people', 'plain', inA(lt, f(0, .2)));
       r.over += col(1, 'OpenAI: a JSON string', 'sand', inA(lt, f(0, .55)));
       r.over += col(2, 'parse it: json.loads', 'mint', inA(lt, f(0, .9)), 'check');
       r.over += col(4, 'Ollama: already an object', 'mint', inA(lt, f(1, .5)));
@@ -132,38 +132,38 @@
 
     details: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'app', n: 'Your code' }, { k: 'form', n: 'Outputs + reasoning', o: { lines: 3 }, hi: true }, { k: 'model', n: 'OpenAI' });
-      r.over += col(0, 'GPT-6.1 Terra: the Responses API', 'plain', inA(lt, f(0, .3)));
-      r.over += col(1, 'reasoning items: send back', 'violet', inA(lt, f(0, .8)));
-      r.over += col(3, 'items += resp.output', 'plain', inA(lt, f(1, .2)));
-      r.over += col(4, 'Ollama: one message each', 'violet', inA(lt, f(1, .6)));
+      var r = trio(lt, { k: 'app', n: 'Your code' }, { k: 'form', n: 'The results', o: { lines: 3 }, hi: true }, { k: 'model', n: 'Provider' });
+      r.over += col(0, 'Claude: all results, one message', 'plain', inA(lt, f(0, .3)));
+      r.over += col(1, 'OpenAI, Ollama: one item each', 'violet', inA(lt, f(0, .8)));
+      r.over += col(3, 'Ollama: no call ID', 'plain', inA(lt, f(1, .2)));
+      r.over += col(4, 'send the tool name', 'violet', inA(lt, f(1, .6)));
       r.over += col(5, 'tool_name set', 'mint', inA(lt, f(1, .9)), 'check');
       return r;
     },
 
     local: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(1, .55) ? 0 : (lt < f(2, .3) ? 1 : 2);
-      var B = [{ label: 'better 7B to 8B', p: .85, t: '80 to 90%' }, { label: 'one model', p: .3, t: 'about 30%' }];
-      var r = bars(lt, { n: '20 requests per model', rows: 4 }, B.slice(0, n), n ? 'valid calls, approximate' : '', lt < f(1, .5), 'U');
+      var B = [{ label: 'qwen3.5:4b', p: .98, t: '49 of 50' }, { label: 'qwen3.5:9b', p: 1, t: '50 of 50' }];
+      var r = bars(lt, { n: '50 runs, one bill', rows: 4 }, B.slice(0, n), n ? 'correct calls' : '', lt < f(1, .5), 'U');
       r.over += col(0, 'ollama show: tools listed?', 'violet', inA(lt, f(0, .6)));
-      r.over += col(2, 'a 16 GB laptop', 'plain', inA(lt, f(1, .35)));
+      r.over += col(2, 'on the test Mac', 'plain', inA(lt, f(1, .35)));
       return r;
     },
 
     fails: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var r = trio(lt, { k: 'model', n: 'A small model' }, { k: 'form', n: 'Its output', o: { lines: 3 }, tone: 'danger', hi: true }, { k: 'app', n: 'Your code' });
-      r.over += col(0, 'three common failures', 'plain', inA(lt, f(0, .1)));
-      r.over += col(1, 'JSON inside the text', 'danger', inA(lt, f(0, .35)));
-      r.over += col(2, 'keys with new names', 'danger', inA(lt, f(0, .65)));
-      r.over += col(3, 'wrong values: wrong city', 'danger', inA(lt, f(0, .9)));
+      r.over += col(0, 'the one bad call', 'plain', inA(lt, f(0, .1)));
+      r.over += col(1, 'Bill_id, not bill_id', 'danger', inA(lt, f(0, .3)));
+      r.over += col(2, '.bill_id in a different run', 'danger', inA(lt, f(0, .55)));
+      r.over += col(3, 'run_tool() catches it', 'mint', inA(lt, f(0, .8)), 'check');
       return r;
     },
 
     guard: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'shelf', n: '3 to 5 tools' }, { k: 'model', n: 'A small model' }, { k: 'lens', n: 'Check every call', hi: true, dx: 30 });
-      r.over += col(0, 'small models: 3 to 5 tools', 'mint', inA(lt, f(0, .35)), 'check');
+      var r = trio(lt, { k: 'shelf', n: 'Your tools' }, { k: 'model', n: 'A small model' }, { k: 'lens', n: 'Check every call', hi: true, dx: 30 });
+      r.over += col(0, 'a model can miss a call', 'plain', inA(lt, f(0, .35)));
       r.over += col(1, 'check what comes back', 'mint', inA(lt, f(0, .8)), 'check');
       return r;
     },
