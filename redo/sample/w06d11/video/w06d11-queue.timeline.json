@@ -1,0 +1,158 @@
+{
+ "slug": "w06d11-queue",
+ "title": "A job can run two times, so make the second run harmless",
+ "duration": 84.02,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 13.184,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 4.358,
+     "text": "A worker takes a job from the queue, and saves three chunks of a help file."
+    },
+    {
+     "start": 4.858,
+     "end": 8.169,
+     "text": "Then the worker stops, one moment before it deletes the job."
+    },
+    {
+     "start": 8.569,
+     "end": 11.284,
+     "text": "What happens to that job? Make a guess. ..."
+    }
+   ]
+  },
+  {
+   "id": "lease",
+   "beat": "NAME",
+   "start": 13.184,
+   "end": 25.093,
+   "lines": [
+    {
+     "start": 13.584,
+     "end": 15.234,
+     "text": "The job has a lease of thirty seconds."
+    },
+    {
+     "start": 15.634,
+     "end": 20.055,
+     "text": "After the lease, the job comes back, and a second worker does all of it again."
+    },
+    {
+     "start": 20.455,
+     "end": 24.493,
+     "text": "This is at least once delivery, and every common queue promises no more."
+    }
+   ]
+  },
+  {
+   "id": "insert",
+   "beat": "SHOW",
+   "start": 25.093,
+   "end": 37.841,
+   "lines": [
+    {
+     "start": 25.493,
+     "end": 28.91,
+     "text": "With a plain insert, the three chunks became six."
+    },
+    {
+     "start": 29.31,
+     "end": 32.794,
+     "text": "The top three results then held the fee chunk two times."
+    },
+    {
+     "start": 33.194,
+     "end": 37.241,
+     "text": "And one useful chunk fell out of the results, with no error."
+    }
+   ]
+  },
+  {
+   "id": "fixed",
+   "beat": "SHOW",
+   "start": 37.841,
+   "end": 51.302,
+   "lines": [
+    {
+     "start": 38.241,
+     "end": 42.775,
+     "text": "So the ID of each chunk comes from the file and the position of the chunk."
+    },
+    {
+     "start": 43.175,
+     "end": 45.533,
+     "text": "The same input gives the same ID."
+    },
+    {
+     "start": 45.933,
+     "end": 50.702,
+     "text": "And the write is an upsert: when the ID exists, the new row replaces the old row."
+    }
+   ]
+  },
+  {
+   "id": "again",
+   "beat": "SHOW",
+   "start": 51.302,
+   "end": 61.003,
+   "lines": [
+    {
+     "start": 51.702,
+     "end": 54.453,
+     "text": "Now the second worker does the same job again."
+    },
+    {
+     "start": 54.853,
+     "end": 60.403,
+     "text": "Three chunks stay three chunks, and the top three results are three different chunks."
+    }
+   ]
+  },
+  {
+   "id": "txn",
+   "beat": "GUARDRAIL",
+   "start": 61.003,
+   "end": 74.07,
+   "lines": [
+    {
+     "start": 61.403,
+     "end": 65.452,
+     "text": "In Postgres, the chunks and the end of the job go into one transaction."
+    },
+    {
+     "start": 65.852,
+     "end": 67.82,
+     "text": "Both happen, or neither does."
+    },
+    {
+     "start": 68.22,
+     "end": 73.471,
+     "text": "With a cloud queue, the delete of the message is a separate call, so the upsert is your only protection."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 74.07,
+   "end": 84.02,
+   "lines": [
+    {
+     "start": 74.471,
+     "end": 79.013,
+     "text": "So what happens to the job? It comes back, and it runs again."
+    },
+    {
+     "start": 79.413,
+     "end": 83.421,
+     "text": "A fixed ID and an upsert make that second run harmless."
+    }
+   ]
+  }
+ ]
+}

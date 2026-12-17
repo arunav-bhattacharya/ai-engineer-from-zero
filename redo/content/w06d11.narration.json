@@ -10,7 +10,7 @@
   },
   {
    "title": "One job, one worker",
-   "text": "Now two workers come to the queue at the same moment. What do they take? ...\n\nThe simple code reads the first job, and then marks it. Between the two steps, the other worker reads the same job. We let four workers race for two hundred jobs. In the first run, one hundred and sixty-nine of the jobs ran more than one time.\n\nPostgres has two words for this: skip locked. The first worker locks the row. The second one goes past it and takes the next row. Think of two clerks at a rail of tickets. Nobody waits, and nobody takes the same ticket. With this change, two hundred jobs made two hundred runs.\n\nAnd if a clerk goes home sick? The ticket has a lease of thirty seconds. After that, it is back on the rail."
+   "text": "Now two workers come to the queue at the same moment. What do they take? ...\n\nThe simple code reads the first job, and then marks it. Between the two steps, the other worker reads the same job. We let four workers race for two hundred jobs. In the first run, one hundred and sixty-nine of the jobs ran more than one time.\n\nPostgres has two words for this: skip locked. The first worker locks the row. The second one goes past it and takes the next row. Think of two clerks at a rail of tickets. Nobody waits, and nobody takes the same ticket. With this change, two hundred jobs made two hundred runs.\n\nAnd if a clerk goes home sick? The ticket has a lease of thirty seconds. After that, the ticket goes back on the rail."
   },
   {
    "title": "The same job, two times",
@@ -26,11 +26,11 @@
   },
   {
    "title": "The same rules in the cloud",
-   "text": "Now change the services. The bucket is S three. The queue is S Q S. The worker is a Lambda function. The rules stay: a lease, a limit of tries, a fixed ID, and a version.\n\nKafka is different in one point. A consumer keeps one position for each partition. It cannot say: record four is done, and record three is open. So a bad record needs a place to go, and your code must move it there.\n\nWhen is the Postgres queue enough? When your data is already in Postgres, and one database can carry the jobs. Start there."
+   "text": "Now change the services. S three keeps the files, S Q S keeps the jobs, and a Lambda function does the work. The rules stay: a lease, a limit of tries, a fixed ID, and a version.\n\nKafka is different in one point. A consumer keeps one position for each partition. It cannot say: record four is done, and record three is open. So a bad record needs a place to go, and your code must move it there.\n\nWhen is the Postgres queue enough? When your data is already in Postgres, and one database can carry the jobs. Start there."
   },
   {
    "title": "Your turn",
-   "text": "Your task is to break this path. Start the worker, and stop it in the middle. Run it again, and count the chunks. The number must be the same as in a run that nobody stopped.\n\nSo, back to our question. If a job can run two times, how do we make sure that nobody notices? A fixed ID, an upsert, and one transaction for the chunks and the end of the job.\n\nKeep these pictures. The rail of tickets, where each clerk takes the next free one. The shelf for parcels with no address. And the two rules that differ by one small word.\n\nThat is all for this lesson. Thank you."
+   "text": "Your task is to break this path. Start the worker, and stop it in the middle. Run it again, and count the chunks. The number must be the same as in a run that nobody stopped.\n\nSo, back to our question. If a job can run two times, how do we make sure that nobody notices? A fixed ID, an upsert, and one transaction for the chunks and the end of the job.\n\nKeep these pictures. The rail of tickets, where each clerk takes the next free one. The shelf for parcels with no address. And the two rules that differ by one small word.\n\nThis lesson ends here. Thank you."
   }
  ]
 }
