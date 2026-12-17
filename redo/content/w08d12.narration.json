@@ -14,7 +14,7 @@
   },
   {
    "title": "A save before each call",
-   "text": "Before each model call, the harness writes the messages to a file, with the number of calls and the tokens.\n\nWe stopped a run after one call. Then we ran it again with resume. It read the file and made the two calls that were left. It answered forty-one dollars and seventy-five cents. Call one did not run again. We did it three times, with the same result.\n\nBut look at where the save is. It comes before the model call. So a crash in the middle of a tool call repeats that step, with its tools. A read tool is safe to run two times. A payment tool is not. It needs an idempotency key.\n\nThe frameworks have the same part. LangGraph saves a checkpoint after each step. Temporal saves each step for you."
+   "text": "Before each model call, the harness writes the messages to a file, with the number of calls and the tokens.\n\nWe stopped a run after one call. Then we ran it again with resume. We did this ten times. Each time, it read the file and started at call two. Call one never ran again.\n\nBut only five of the ten answers were right: forty-one dollars and seventy-five cents. Three answers had an amount that no tool gave. Two stopped with no amount. A save keeps the calls that you paid for. It does not make the answer right.\n\nBut look at where the save is. It comes before the model call. So a crash in the middle of a tool call repeats that step, with its tools. A read tool is safe to run two times. A payment tool is not. It needs an idempotency key.\n\nThe frameworks have the same part. LangGraph saves a checkpoint after each step. Temporal saves each step for you."
   },
   {
    "title": "A fire drill",
