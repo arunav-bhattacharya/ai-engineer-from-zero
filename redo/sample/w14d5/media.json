@@ -7,135 +7,135 @@
    "slug": "w14d5-loop",
    "title": "The tool loop, and an agent that loops",
    "after": 4,
-   "duration": 181.497
+   "duration": 185.724
   },
   {
    "slug": "w14d5-method",
    "title": "Coding formats, a method, and the assistant",
    "after": 2,
-   "duration": 173.135
+   "duration": 174.329
   }
  ],
  "cues": {
   "w14d5-loop": [
    [
     0.4,
-    7.255,
+    6.824,
     "The interviewer hands you a bill-pay agent with one bug. A user asks: did my payment forty-two go through?"
    ],
    [
-    7.955,
-    15.72,
-    "The trace shows the same tool call eight times, and then the step cap ends the run. Why does the model ask again and again?"
+    7.524,
+    15.178,
+    "The agent answers: no, it did not go through. But payment forty-two does not exist. Why does the model say something false?"
    ],
    [
-    16.72,
-    20.958,
+    16.178,
+    20.416,
     "First, the shape of the tool loop, because you write it from memory in the round."
    ],
    [
-    21.358,
-    28.889,
+    20.816,
+    28.346,
     "You send the messages with a list of tools. When the stop reason says tool use, you run each tool that the model asks for."
    ],
    [
-    29.389,
-    37.809,
+    28.846,
+    37.267,
     "Then you send back one tool result for each call, with the I D of its call. You repeat until another stop reason comes back, such as end turn."
    ],
    [
-    38.809,
-    47.471,
+    38.267,
+    48.154,
     "Now read the tool before you touch the prompt. Payment forty-two does not exist, so the status tool returns the text None, with no error flag."
    ],
    [
-    47.871,
-    53.538,
-    "To the model, that looks like a success that says nothing. So it asks again, with the same input."
+    48.554,
+    55.672,
+    "To the model, that looks like a success that says nothing. So it guesses, and the small model often guesses that the payment failed."
    ],
    [
-    54.538,
-    62.301,
+    56.672,
+    64.065,
     "So try the obvious fix. Raise the step cap from eight to twenty, and add one line to the prompt: never repeat a call."
    ],
    [
-    62.701,
-    69.454,
-    "The run now costs more, and the loop comes back with the next odd tool result. The cause still sits in the tool."
+    64.465,
+    71.169,
+    "On our test Mac, no run reached the cap, so the higher cap changes nothing. The cause still sits in the tool."
    ],
    [
-    70.454,
-    77.013,
+    72.169,
+    78.834,
     "Back to the driving test with the navigator. A barrier blocks the road ahead, and the barrier has no sign."
    ],
    [
-    77.413,
-    83.841,
-    "The navigator says: turn left. You drive round the block, meet the same barrier, and the navigator says it again."
+    79.234,
+    85.043,
+    "The navigator cannot see why, so it guesses: the town is closed today. You believe it, and you turn back."
    ],
    [
-    84.341,
-    92.724,
-    "Now map it. The barrier is the tool, and no sign is a result with no error flag. Each lap is one more model call."
+    85.543,
+    93.5,
+    "Now map it. The barrier is the tool, and no sign is a result with no error flag. The guess is the false answer."
    ],
    [
-    93.724,
-    102.979,
+    94.5,
+    104.052,
     "So fix the cause, and put up a sign. The tool sets the error flag and says: no payment forty-two for this user, so call the list tool."
    ],
    [
-    103.379,
-    107.455,
-    "Pause and guess. How many steps does the run take now?"
+    104.452,
+    108.332,
+    "Pause and guess. What does the small model answer now?"
    ],
    [
-    108.155,
-    115.367,
-    "Two. The model reads the error, lists the payments, and answers: payment seven, to City Power, is settled."
+    110.632,
+    117.702,
+    "In most runs, it reads the error, lists the payments, and answers: your only payment, payment seven, is settled."
    ],
    [
-    116.367,
-    120.648,
+    118.702,
+    122.982,
     "The fix handles this bug. Guards in code handle the next one."
    ],
    [
-    121.048,
-    128.265,
+    123.382,
+    130.6,
     "A step cap ends any run after eight model calls. A repeat check stops the third identical call, before the tool runs."
    ],
    [
-    128.665,
-    135.591,
+    131.0,
+    137.925,
     "A token budget ends a run that costs too much, and code checks it before each call. Every stop hands the user to a person."
    ],
    [
-    136.591,
-    145.224,
+    138.925,
+    147.537,
     "The interviewer asks: why three repeats? Two identical calls can be a fair retry. Three identical calls are a loop."
    ],
    [
-    145.624,
-    152.761,
-    "A step cap alone is a weak answer. A strong answer adds the other guards and a way out, such as a handoff to a person."
+    147.937,
+    155.373,
+    "An agent design post from tech interview dot org calls for both: a step budget and a check for identical calls."
    ],
    [
-    153.161,
-    160.079,
-    "You know this pattern from payments. A looping agent is a retry storm with a model as the client, and you fix it the same way."
+    155.773,
+    163.961,
+    "You know this pattern from payments. A result with no error flag is a two hundred response with an empty body, and you fix it with clear error codes."
    ],
    [
-    161.079,
-    169.138,
-    "So, the moral of the story: a barrier with no sign sends the navigator round the block. Put up the sign, and count the laps."
+    164.961,
+    172.898,
+    "So, the moral of the story: a barrier with no sign makes the navigator guess. Put up the sign, and the guess turns into a true answer."
    ],
    [
-    169.538,
-    176.043,
+    173.298,
+    180.587,
     "Fix the tool first, with a clear error and a next step. Then add the guards in code, as a second layer."
    ],
    [
-    176.443,
-    180.897,
+    180.987,
+    185.124,
     "Next, in Talking about your project: your two-minute story, problem first."
    ]
   ],
@@ -227,83 +227,83 @@
    ],
    [
     92.035,
-    96.982,
+    96.31,
     "Now shrink it to one drill: a retry wrapper, with eight minutes on the clock."
    ],
    [
-    97.382,
-    101.237,
-    "Pause and guess. Where do most candidates lose their time?"
+    96.71,
+    102.016,
+    "Pause and guess. In the Meta reports, what did candidates name as their biggest challenge?"
    ],
    [
-    101.937,
-    105.972,
-    "In the first phase. They type before they read the task and the tests."
+    104.316,
+    108.526,
+    "Time. So do not type before you read the task and the tests."
    ],
    [
-    106.472,
-    110.343,
-    "So read the five rules and the five tests first, in about one minute."
+    109.026,
+    112.046,
+    "So read the five rules and the five tests first."
    ],
    [
-    110.843,
-    116.538,
+    112.546,
+    118.049,
     "Then write code for one test, run it, and watch the next test fail. Small steps, out loud."
    ],
    [
-    117.538,
-    123.125,
+    119.049,
+    124.636,
     "This method has a short form: read first, test first, build small, and verify out loud."
    ],
    [
-    123.525,
-    127.74,
+    125.036,
+    129.251,
     "With an assistant on, add one more habit: read every line before you run it."
    ],
    [
-    128.14,
-    132.096,
+    129.651,
+    133.607,
     "You own the design and the review. The assistant only types."
    ],
    [
-    133.096,
-    135.936,
+    134.607,
+    137.699,
     "So where does the assistant help, and where does it hurt?"
    ],
    [
-    136.636,
-    140.948,
-    "It helps with boilerplate, test data and syntax that you already know."
+    138.399,
+    141.256,
+    "It types fast, and most of its lines are right."
    ],
    [
-    141.348,
-    146.945,
+    141.656,
+    146.915,
     "It hurts when you cannot explain its code, or when it uses a library version that you did not check."
    ],
    [
-    147.345,
-    152.295,
-    "A rule of thumb: if you cannot explain a line in one sentence, delete it or rewrite it."
+    147.415,
+    153.11,
+    "So read the imports first, check the installed version, and be ready to explain each line in one sentence."
    ],
    [
-    153.295,
-    158.606,
+    154.11,
+    159.414,
     "So, the moral of the story: the round grades the driver, never the navigator."
    ],
    [
-    159.006,
-    163.673,
+    159.814,
+    164.275,
     "Read the task, write a test, build small, and verify out loud."
    ],
    [
-    164.073,
-    167.207,
+    164.675,
+    167.922,
     "Check every version, and explain every line."
    ],
    [
-    167.607,
-    172.535,
-    "Next in this lesson: an agent that loops forever, and the guards in code that stop it."
+    168.322,
+    173.729,
+    "Next in this lesson: a tool that returns None, and the guards in code for the next bug."
    ]
   ]
  },
@@ -312,195 +312,191 @@
    "algieba": [
     [
      0.4,
-     3.162
+     2.895
     ],
     [
-     3.912,
-     3.193
+     3.645,
+     3.029
     ],
     [
-     7.955,
-     4.907
+     7.524,
+     2.967
     ],
     [
-     13.212,
-     2.358
+     10.941,
+     1.972
     ],
     [
-     16.72,
+     13.264,
+     1.764
+    ],
+    [
+     16.178,
      4.088
     ],
     [
-     21.358,
+     20.816,
      2.168
     ],
     [
-     23.876,
+     23.334,
      4.863
     ],
     [
-     29.389,
+     28.846,
      4.122
     ],
     [
-     33.86,
+     33.318,
      3.799
     ],
     [
-     38.809,
-     2.301
+     38.267,
+     2.595
     ],
     [
-     41.461,
-     5.861
+     41.212,
+     6.792
     ],
     [
-     47.871,
-     2.845
+     48.554,
+     2.591
     ],
     [
-     51.166,
-     2.222
+     51.595,
+     3.926
     ],
     [
-     54.538,
-     1.563
+     56.672,
+     1.599
     ],
     [
-     56.452,
-     5.699
+     58.62,
+     5.294
     ],
     [
-     62.701,
-     4.327
+     64.465,
+     4.444
     ],
     [
-     67.378,
-     1.925
+     69.259,
+     1.76
     ],
     [
-     70.454,
-     2.08
+     72.169,
+     2.0
     ],
     [
-     72.884,
-     3.979
+     74.52,
+     4.165
     ],
     [
-     77.413,
-     2.028
+     79.234,
+     3.713
     ],
     [
-     79.791,
-     3.9
+     83.297,
+     1.595
     ],
     [
-     84.341,
-     0.96
+     85.543,
+     0.856
     ],
     [
-     85.75,
-     4.44
+     86.849,
+     4.252
     ],
     [
-     90.54,
-     2.035
+     91.451,
+     1.899
     ],
     [
-     93.724,
-     2.806
+     94.5,
+     2.934
     ],
     [
-     96.881,
-     5.949
+     97.784,
+     6.118
     ],
     [
-     103.379,
-     1.349
+     104.452,
+     1.247
     ],
     [
-     105.178,
-     2.127
+     106.149,
+     2.033
     ],
     [
-     108.155,
-     0.446
+     110.632,
+     6.92
     ],
     [
-     109.051,
-     6.167
-    ],
-    [
-     116.367,
+     118.702,
      1.97
     ],
     [
-     118.687,
+     121.021,
      1.811
     ],
     [
-     121.048,
+     123.382,
      2.976
     ],
     [
-     124.374,
+     126.709,
      3.741
     ],
     [
-     128.665,
+     131.0,
      4.558
     ],
     [
-     133.573,
+     135.908,
      1.867
     ],
     [
-     136.591,
-     2.674
+     138.925,
+     2.568
     ],
     [
-     139.865,
-     2.603
+     142.093,
+     2.84
     ],
     [
-     142.818,
-     2.256
+     145.283,
+     2.103
     ],
     [
-     145.624,
-     2.043
+     147.937,
+     7.286
     ],
     [
-     148.017,
-     4.594
+     155.773,
+     1.693
     ],
     [
-     153.161,
-     1.665
+     157.816,
+     5.995
     ],
     [
-     155.176,
-     4.753
+     164.961,
+     4.439
     ],
     [
-     161.079,
-     5.592
+     169.75,
+     2.997
     ],
     [
-     167.021,
-     1.967
+     173.298,
+     3.715
     ],
     [
-     169.538,
-     2.834
+     177.462,
+     2.974
     ],
     [
-     172.822,
-     3.071
-    ],
-    [
-     176.443,
-     4.304
+     180.987,
+     3.987
     ]
    ]
   },
@@ -592,96 +588,96 @@
     ],
     [
      92.035,
-     4.796
+     4.125
     ],
     [
-     97.382,
-     0.983
+     96.71,
+     1.205
     ],
     [
-     98.815,
-     2.273
+     98.365,
+     3.502
     ],
     [
-     101.937,
-     1.049
+     104.316,
+     0.599
     ],
     [
-     103.437,
-     2.385
+     105.465,
+     2.91
     ],
     [
-     106.472,
-     3.721
+     109.026,
+     2.871
     ],
     [
-     110.843,
-     3.977
+     112.546,
+     3.504
     ],
     [
-     115.17,
-     1.218
+     116.4,
+     1.498
     ],
     [
-     117.538,
+     119.049,
      5.437
     ],
     [
-     123.525,
+     125.036,
      4.064
     ],
     [
-     128.14,
+     129.651,
      2.155
     ],
     [
-     130.645,
+     132.156,
      1.301
     ],
     [
-     133.096,
-     2.69
+     134.607,
+     2.942
     ],
     [
-     136.636,
-     4.162
+     138.399,
+     2.707
     ],
     [
-     141.348,
-     5.447
+     141.656,
+     5.109
     ],
     [
-     147.345,
-     4.8
+     147.415,
+     5.545
     ],
     [
-     153.295,
-     5.16
+     154.11,
+     5.154
     ],
     [
-     159.006,
-     4.518
+     159.814,
+     4.311
     ],
     [
-     164.073,
-     2.984
+     164.675,
+     3.097
     ],
     [
-     167.607,
-     4.778
+     168.322,
+     5.257
     ]
    ]
   }
  },
  "vlen": {
-  "w14d5-loop": "3:01",
-  "w14d5-method": "2:53"
+  "w14d5-loop": "3:05",
+  "w14d5-method": "2:54"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w14d5.mp3",
-    "duration": 337.9,
+    "duration": 337.5,
     "chapters": [
      {
       "title": "What coding rounds look like now",
@@ -689,19 +685,19 @@
      },
      {
       "title": "A method for any round",
-      "t": 64.02
+      "t": 64.0
      },
      {
       "title": "When an AI assistant is allowed",
-      "t": 124.01
+      "t": 120.53
      },
      {
       "title": "The tool loop, and an agent that loops",
-      "t": 191.56
+      "t": 176.92
      },
      {
       "title": "Four drills, each with tests",
-      "t": 258.58
+      "t": 258.18
      }
     ]
    }

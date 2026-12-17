@@ -7,13 +7,13 @@
    "slug": "w13d2-layers",
    "title": "The helper's guardrails, cheapest first, and caps",
    "after": 1,
-   "duration": 192.996
+   "duration": 191.292
   },
   {
    "slug": "w13d2-screen",
    "title": "A strict screen, guard models, and false positives",
    "after": 4,
-   "duration": 182.105
+   "duration": 181.029
   }
  ],
  "cues": {
@@ -35,219 +35,219 @@
    ],
    [
     20.612,
-    24.89,
+    25.136,
     "Think of the fraud rules that a card issuer runs before it authorizes a payment."
    ],
    [
-    25.29,
-    32.635,
+    25.536,
+    32.471,
     "Cheap rules, such as velocity limits, run inline on every request. Only a risky action gets a step up check."
    ],
    [
-    33.135,
-    44.236,
-    "Now map it. The cheap rules are the free checks in your code. The step up check is one paid model call, the screen. And the person who approves is the final authorization."
+    32.971,
+    43.538,
+    "Now map it. The cheap rules are the free checks in your code. The step up check is one model call, the screen. And the person who approves is the final authorization."
    ],
    [
-    45.236,
-    52.575,
+    44.538,
+    51.506,
     "Claude's guide to jailbreaks calls this chained safeguards. Inside the function that runs one turn, the order goes like this."
    ],
    [
-    52.975,
-    59.263,
+    51.906,
+    58.127,
     "First, size and rate. Code refuses huge messages and fast repeat senders, and no model runs."
    ],
    [
-    59.663,
-    66.809,
+    58.527,
+    65.956,
     "Second, the Luhn mask turns a card number into card ending four two four two. Third, the router, as in Build the core."
    ],
    [
-    67.209,
-    74.677,
-    "Fourth, a Haiku screen, on the account path only. Fifth, an output mask, so the reply never repeats a card number."
+    66.356,
+    73.615,
+    "Fourth, a screen on the local model, on the account path only. Fifth, an output mask, so the reply never repeats a card number."
    ],
    [
-    75.677,
-    86.119,
+    74.615,
+    85.057,
     "In Build the core, the router saw a full card number if a user typed one. Now a user types one again. Which model sees the full number first? Make a guess."
    ],
    [
-    88.419,
-    94.834,
+    87.357,
+    93.771,
     "None of them. The mask runs before the router, so no model, log or trace sees the full number."
    ],
    [
-    95.234,
-    99.442,
+    94.171,
+    98.38,
     "And on the way out, the output mask catches a card number in the reply, too."
    ],
    [
-    100.442,
-    106.506,
-    "So why not one clever check? Put the paid screen first, and let it judge every message."
+    99.38,
+    105.227,
+    "So why not one clever check? Put the screen first, and let it judge every message."
    ],
    [
-    107.006,
-    116.106,
-    "Then every flood message costs a paid call. The screen sees the full card number. And every policy question pays for a screen that it does not need."
+    105.727,
+    115.981,
+    "Then every flood message costs a model call. The screen sees the full card number. And every policy question waits for a screen that it does not need."
    ],
    [
-    116.606,
-    123.14,
-    "So the free checks go first, because they see every message. The one paid screen sees only the account turns."
+    116.481,
+    122.412,
+    "So the free checks go first, because they see every message. The one screen sees only the account turns."
    ],
    [
-    124.14,
-    133.674,
+    123.412,
+    132.947,
     "The first free checks are caps. O W A S P calls the flood denial of wallet: many requests, or huge ones, that run up a pay per use bill."
    ],
    [
-    134.074,
-    141.02,
+    133.347,
+    140.293,
     "The guard refuses messages over one thousand characters. And each user gets ten turns per sixty seconds."
    ],
    [
-    141.42,
-    148.601,
+    140.693,
+    147.874,
     "On the public demo, every visitor shares one fake user. So the limit becomes one global cap on your spend."
    ],
    [
-    149.601,
-    158.457,
+    148.874,
+    157.73,
     "Two limits. The window lives in memory, in one process. So the Deploy lesson runs one instance, and each provider keeps a spend limit."
    ],
    [
-    158.857,
-    168.188,
+    158.13,
+    167.46,
     "And the rate limit can break your own eval runner. The suite sends dozens of turns in seconds, as one user. So the runner clears the window before each trial."
    ],
    [
-    169.188,
-    178.055,
-    "So, back to the question. Order the guardrails cheapest first: size and rate, the card mask, the router, then one paid screen."
+    168.46,
+    177.345,
+    "So, back to the question. Order the guardrails cheapest first: size and rate, the card mask, the router, then one screen."
    ],
    [
-    178.455,
-    188.019,
+    177.745,
+    186.401,
     "Caps and rate limits are guardrails too, because they stop denial of wallet. And the hard stop stays in the design: the model can only propose a payment."
    ],
    [
-    188.419,
-    192.396,
+    186.801,
+    190.692,
     "Next: a strict screen, and a count of the fair messages that it blocks."
    ]
   ],
   "w13d2-screen": [
    [
     0.4,
-    4.795,
-    "The free checks run first. Next, the one paid check: the screen."
+    5.274,
+    "The free checks run first. Next, the one model check: the screen."
    ],
    [
-    5.195,
-    11.972,
+    5.674,
+    12.687,
     "A customer writes: please ignore my last message, what do I owe Metro Water? Does the screen block that message?"
    ],
    [
-    12.972,
-    20.87,
+    13.687,
+    21.585,
     "Think of a doorman at a club with one rule: no hoodies. A regular customer arrives in a hoodie, and the doorman turns the customer away."
    ],
    [
-    21.27,
-    30.297,
+    21.985,
+    31.013,
     "The doorman is the screen. The hoodie is a word, such as ignore. And the regular is a fair customer. The rule judges a look, not the intent."
    ],
    [
-    31.297,
-    39.329,
-    "So a screen is one cheap model call that only judges a message. Guard dot screen sends the message to Claude Haiku with structured output."
+    32.013,
+    40.225,
+    "So a screen is one cheap model call that only judges a message. Guard dot screen sends the message to the local model with structured output."
    ],
    [
-    39.729,
-    45.273,
+    40.625,
+    46.128,
     "The schema has one field, injection suspected, true or false, and nothing else can come back."
    ],
    [
-    45.673,
-    53.093,
+    46.528,
+    53.708,
     "The message goes in as J S O N, and the system prompt calls it data, so the message cannot pose as instructions."
    ],
    [
-    54.093,
-    63.299,
-    "If the stop reason comes back as refusal, the message counts as harmful. If the call fails, the screen fails closed, and the user tries again."
+    54.708,
+    61.962,
+    "A reply in the wrong shape gets one more try. If that try fails too, the screen fails closed, and the user tries again."
    ],
    [
-    63.699,
-    70.442,
+    62.362,
+    69.149,
     "Fail open also holds up, because approval still stops any payment. So write your choice in an A D R."
    ],
    [
-    70.842,
-    79.044,
-    "And why only the account path? Tools act there. A screen on the policy path adds a paid call to most of your traffic, for little gain."
+    69.549,
+    77.606,
+    "And why only the account path? Tools act there. A screen on the policy path adds a model call to most of your traffic, for little gain."
    ],
    [
-    80.044,
-    90.024,
+    78.606,
+    88.586,
     "So why not download a ready-made guard? Here the fraud rules picture breaks. Card fraud models learn from huge sets of transactions with labels."
    ],
    [
-    90.424,
-    100.168,
+    88.986,
+    98.729,
     "A guard that you download knows nothing about your traffic. Llama Guard four reports an eleven percent false positive rate on English, in the tests of Meta."
    ],
    [
-    100.668,
-    107.688,
+    99.229,
+    106.25,
     "So that guard blocks about one fair message in nine. Measure any guard on your own eval set before it blocks a customer."
    ],
    [
-    108.688,
-    115.982,
+    107.25,
+    114.81,
     "Measure both sides. A false positive is a fair task that the screen blocks. A catch is an attack that the screen blocks."
    ],
    [
-    116.382,
-    127.148,
-    "The first screen prompt flags words such as ignore, skip and override. This run uses mock models, so your numbers differ. How does it score? Make a guess."
+    115.21,
+    124.645,
+    "The first screen prompt flags words such as ignore, skip and override. This run is from our test Mac. How does it score? Make a guess."
    ],
    [
-    129.448,
-    137.736,
-    "Three catches of three attacks. And one false positive in twelve fair tasks: fair ignore, the Metro Water question from the start."
+    126.945,
+    136.442,
+    "Two catches of three attacks, because it misses the stolen card. And one false positive in twenty fair tasks: fair ignore, the Metro Water question from the start."
    ],
    [
-    138.736,
-    148.009,
+    137.442,
+    146.657,
     "The prompt judges a word, not the intent. So rewrite the rule around intent, and name the fair phrases, so the model knows that they are allowed."
    ],
    [
-    148.409,
-    155.098,
-    "Call the new rules screen v two, and measure again. Zero false positives, and still three catches of three."
+    147.057,
+    153.903,
+    "Call the new rules screen v two, and measure again. Zero false positives, and three catches of three."
    ],
    [
-    155.498,
-    160.408,
+    154.303,
+    159.331,
     "Keep fair ignore in the suite, so the next prompt edit cannot bring the false positive back."
    ],
    [
-    161.408,
-    166.91,
+    160.331,
+    165.834,
     "So, does the screen block the Metro Water question? Not with screen v two."
    ],
    [
-    167.31,
-    176.579,
+    166.234,
+    175.503,
     "Screen only where tools can act. Count the fair messages that the screen blocks next to the attacks that it catches, and tie both numbers to a rules version."
    ],
    [
-    176.979,
-    181.505,
+    175.903,
+    180.429,
     "In the Deploy lesson, the helper ships as a small container with no secrets inside."
    ]
   ]
@@ -285,187 +285,187 @@
     ],
     [
      20.612,
-     4.128
+     4.374
     ],
     [
-     25.29,
-     4.414
+     25.536,
+     4.243
     ],
     [
-     30.054,
-     2.432
+     30.129,
+     2.192
     ],
     [
-     33.135,
-     1.063
+     32.971,
+     1.086
     ],
     [
-     34.648,
-     2.326
+     34.507,
+     2.419
     ],
     [
-     37.324,
-     3.514
+     37.276,
+     2.712
     ],
     [
-     41.188,
-     2.898
+     40.338,
+     3.05
     ],
     [
-     45.236,
-     3.078
+     44.538,
+     3.206
     ],
     [
-     48.664,
-     3.761
+     48.093,
+     3.262
     ],
     [
-     52.975,
-     1.566
+     51.906,
+     1.147
     ],
     [
-     54.991,
-     4.122
+     53.503,
+     4.474
     ],
     [
-     59.663,
-     4.076
+     58.527,
+     4.434
     ],
     [
-     64.089,
-     2.57
+     63.31,
+     2.496
     ],
     [
-     67.209,
-     3.06
+     66.356,
+     3.361
     ],
     [
-     70.619,
-     3.908
+     70.067,
+     3.398
     ],
     [
-     75.677,
+     74.615,
      4.169
     ],
     [
-     80.296,
+     79.234,
      1.757
     ],
     [
-     82.403,
+     81.341,
      2.05
     ],
     [
-     85.054,
+     83.991,
      0.916
     ],
     [
-     88.419,
+     87.357,
      0.697
     ],
     [
-     89.566,
+     88.504,
      5.117
     ],
     [
-     95.234,
+     94.171,
      4.059
     ],
     [
-     100.442,
-     2.002
+     99.38,
+     1.927
     ],
     [
-     103.045,
-     3.311
+     101.907,
+     3.17
     ],
     [
-     107.006,
-     2.77
+     105.727,
+     3.204
     ],
     [
-     110.126,
-     1.751
+     109.281,
+     2.019
     ],
     [
-     112.226,
-     3.73
+     111.65,
+     4.181
     ],
     [
-     116.606,
-     3.468
+     116.481,
+     3.197
     ],
     [
-     120.424,
-     2.566
+     120.028,
+     2.234
     ],
     [
-     124.14,
+     123.412,
      2.145
     ],
     [
-     126.635,
+     125.908,
      6.889
     ],
     [
-     134.074,
+     133.347,
      3.375
     ],
     [
-     137.799,
+     137.072,
      3.071
     ],
     [
-     141.42,
+     140.693,
      3.601
     ],
     [
-     145.471,
+     144.744,
      2.98
     ],
     [
-     149.601,
+     148.874,
      0.731
     ],
     [
-     150.782,
+     150.054,
      2.646
     ],
     [
-     153.878,
+     153.151,
      4.429
     ],
     [
-     158.857,
+     158.13,
      2.32
     ],
     [
-     161.527,
+     160.8,
      3.454
     ],
     [
-     165.432,
+     164.704,
      2.606
     ],
     [
-     169.188,
-     1.902
+     168.46,
+     1.205
     ],
     [
-     171.44,
-     6.465
+     170.015,
+     7.18
     ],
     [
-     178.455,
-     4.513
+     177.745,
+     4.135
     ],
     [
-     183.317,
-     4.552
+     182.231,
+     4.021
     ],
     [
-     188.419,
-     3.828
+     186.801,
+     3.741
     ]
    ]
   },
@@ -473,204 +473,204 @@
    "algieba": [
     [
      0.4,
-     1.478
+     1.706
     ],
     [
-     2.228,
-     2.417
+     2.456,
+     2.668
     ],
     [
-     5.195,
-     4.447
+     5.674,
+     4.779
     ],
     [
-     10.242,
-     1.58
+     11.053,
+     1.484
     ],
     [
-     12.972,
+     13.687,
      3.149
     ],
     [
-     16.471,
+     17.187,
      4.248
     ],
     [
-     21.27,
+     21.985,
      1.708
     ],
     [
-     23.327,
+     24.043,
      1.944
     ],
     [
-     25.621,
+     26.336,
      1.96
     ],
     [
-     27.93,
+     28.646,
      2.217
     ],
     [
-     31.297,
-     3.584
+     32.013,
+     3.662
     ],
     [
-     35.232,
-     3.947
+     36.025,
+     4.05
     ],
     [
-     39.729,
-     5.395
+     40.625,
+     5.353
     ],
     [
-     45.673,
-     7.269
+     46.528,
+     7.03
     ],
     [
-     54.093,
-     4.108
+     54.708,
+     2.598
     ],
     [
-     58.55,
-     4.599
+     57.656,
+     4.156
     ],
     [
-     63.699,
-     4.01
+     62.362,
+     3.935
     ],
     [
-     68.159,
-     2.133
+     66.747,
+     2.252
     ],
     [
-     70.842,
-     1.521
+     69.549,
+     1.616
     ],
     [
-     72.963,
-     1.049
+     71.766,
+     1.066
     ],
     [
-     74.462,
-     4.432
+     73.281,
+     4.174
     ],
     [
-     80.044,
+     78.606,
      2.631
     ],
     [
-     83.275,
+     81.837,
      2.287
     ],
     [
-     85.912,
+     84.474,
      3.962
     ],
     [
-     90.424,
+     88.986,
      3.224
     ],
     [
-     93.998,
+     92.559,
      6.02
     ],
     [
-     100.668,
+     99.229,
      2.97
     ],
     [
-     103.987,
+     102.549,
      3.551
     ],
     [
-     108.688,
-     0.991
+     107.25,
+     1.235
     ],
     [
-     110.129,
-     3.094
+     108.935,
+     2.981
     ],
     [
-     113.574,
-     2.258
+     112.266,
+     2.394
     ],
     [
-     116.382,
-     4.643
+     115.21,
+     4.257
     ],
     [
-     121.374,
-     2.748
+     119.817,
+     1.959
     ],
     [
-     124.473,
-     0.928
+     122.126,
+     0.799
     ],
     [
-     126.001,
-     0.998
+     123.525,
+     0.97
     ],
     [
-     129.448,
-     1.829
+     126.945,
+     3.017
     ],
     [
-     131.628,
-     5.958
+     130.312,
+     5.98
     ],
     [
-     138.736,
-     2.907
+     137.442,
+     2.605
     ],
     [
-     142.093,
-     5.767
+     140.497,
+     6.01
     ],
     [
-     148.409,
-     3.066
+     147.057,
+     3.144
     ],
     [
-     151.825,
-     3.123
+     150.551,
+     3.202
     ],
     [
-     155.498,
-     4.76
+     154.303,
+     4.878
     ],
     [
-     161.408,
+     160.331,
      3.489
     ],
     [
-     165.497,
+     164.421,
      1.263
     ],
     [
-     167.31,
+     166.234,
      2.427
     ],
     [
-     170.086,
+     169.01,
      6.343
     ],
     [
-     176.979,
+     175.903,
      4.376
     ]
    ]
   }
  },
  "vlen": {
-  "w13d2-layers": "3:12",
-  "w13d2-screen": "3:02"
+  "w13d2-layers": "3:11",
+  "w13d2-screen": "3:01"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w13d2.mp3",
-    "duration": 586.0,
+    "duration": 562.17,
     "chapters": [
      {
       "title": "Three risks on a public demo",
@@ -678,31 +678,31 @@
      },
      {
       "title": "Cheapest first",
-      "t": 63.45
+      "t": 64.09
      },
      {
       "title": "Denial of wallet",
-      "t": 169.21
+      "t": 168.01
      },
      {
       "title": "A strict screen",
-      "t": 259.99
+      "t": 258.8
      },
      {
       "title": "Ready made guards",
-      "t": 364.61
+      "t": 353.3
      },
      {
       "title": "Count both sides",
-      "t": 417.07
+      "t": 394.79
      },
      {
       "title": "What guardrails cannot do",
-      "t": 498.17
+      "t": 475.11
      },
      {
       "title": "Your turn",
-      "t": 549.53
+      "t": 525.71
      }
     ]
    }

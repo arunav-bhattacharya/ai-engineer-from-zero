@@ -1,7 +1,7 @@
 {
  "slug": "w13d2-layers",
  "title": "The helper's guardrails, cheapest first, and caps",
- "duration": 192.996,
+ "duration": 191.292,
  "scenes": [
   {
    "id": "ask",
@@ -30,72 +30,72 @@
    "id": "fraud",
    "beat": "ANALOGY",
    "start": 20.212,
-   "end": 44.836,
+   "end": 44.138,
    "lines": [
     {
      "start": 20.612,
-     "end": 24.89,
+     "end": 25.136,
      "text": "Think of the fraud rules that a card issuer runs before it authorizes a payment."
     },
     {
-     "start": 25.29,
-     "end": 32.635,
+     "start": 25.536,
+     "end": 32.471,
      "text": "Cheap rules, such as velocity limits, run inline on every request. Only a risky action gets a step up check."
     },
     {
-     "start": 33.135,
-     "end": 44.236,
-     "text": "Now map it. The cheap rules are the free checks in your code. The step up check is one paid model call, the screen. And the person who approves is the final authorization."
+     "start": 32.971,
+     "end": 43.538,
+     "text": "Now map it. The cheap rules are the free checks in your code. The step up check is one model call, the screen. And the person who approves is the final authorization."
     }
    ]
   },
   {
    "id": "order",
    "beat": "NAME + SHOW",
-   "start": 44.836,
-   "end": 75.277,
+   "start": 44.138,
+   "end": 74.215,
    "lines": [
     {
-     "start": 45.236,
-     "end": 52.575,
+     "start": 44.538,
+     "end": 51.506,
      "text": "Claude's guide to jailbreaks calls this chained safeguards. Inside the function that runs one turn, the order goes like this."
     },
     {
-     "start": 52.975,
-     "end": 59.263,
+     "start": 51.906,
+     "end": 58.127,
      "text": "First, size and rate. Code refuses huge messages and fast repeat senders, and no model runs."
     },
     {
-     "start": 59.663,
-     "end": 66.809,
+     "start": 58.527,
+     "end": 65.956,
      "text": "Second, the Luhn mask turns a card number into card ending four two four two. Third, the router, as in Build the core."
     },
     {
-     "start": 67.209,
-     "end": 74.677,
-     "text": "Fourth, a Haiku screen, on the account path only. Fifth, an output mask, so the reply never repeats a card number."
+     "start": 66.356,
+     "end": 73.615,
+     "text": "Fourth, a screen on the local model, on the account path only. Fifth, an output mask, so the reply never repeats a card number."
     }
    ]
   },
   {
    "id": "predict",
    "beat": "PREDICT + SHOW",
-   "start": 75.277,
-   "end": 100.042,
+   "start": 74.215,
+   "end": 98.98,
    "lines": [
     {
-     "start": 75.677,
-     "end": 86.119,
+     "start": 74.615,
+     "end": 85.057,
      "text": "In Build the core, the router saw a full card number if a user typed one. Now a user types one again. Which model sees the full number first? Make a guess. ..."
     },
     {
-     "start": 88.419,
-     "end": 94.834,
+     "start": 87.357,
+     "end": 93.771,
      "text": "None of them. The mask runs before the router, so no model, log or trace sees the full number."
     },
     {
-     "start": 95.234,
-     "end": 99.442,
+     "start": 94.171,
+     "end": 98.38,
      "text": "And on the way out, the output mask catches a card number in the reply, too."
     }
    ]
@@ -103,45 +103,45 @@
   {
    "id": "break",
    "beat": "BREAK",
-   "start": 100.042,
-   "end": 123.74,
+   "start": 98.98,
+   "end": 123.012,
    "lines": [
     {
-     "start": 100.442,
-     "end": 106.506,
-     "text": "So why not one clever check? Put the paid screen first, and let it judge every message."
+     "start": 99.38,
+     "end": 105.227,
+     "text": "So why not one clever check? Put the screen first, and let it judge every message."
     },
     {
-     "start": 107.006,
-     "end": 116.106,
-     "text": "Then every flood message costs a paid call. The screen sees the full card number. And every policy question pays for a screen that it does not need."
+     "start": 105.727,
+     "end": 115.981,
+     "text": "Then every flood message costs a model call. The screen sees the full card number. And every policy question waits for a screen that it does not need."
     },
     {
-     "start": 116.606,
-     "end": 123.14,
-     "text": "So the free checks go first, because they see every message. The one paid screen sees only the account turns."
+     "start": 116.481,
+     "end": 122.412,
+     "text": "So the free checks go first, because they see every message. The one screen sees only the account turns."
     }
    ]
   },
   {
    "id": "caps",
    "beat": "HOW",
-   "start": 123.74,
-   "end": 149.201,
+   "start": 123.012,
+   "end": 148.474,
    "lines": [
     {
-     "start": 124.14,
-     "end": 133.674,
+     "start": 123.412,
+     "end": 132.947,
      "text": "The first free checks are caps. O W A S P calls the flood denial of wallet: many requests, or huge ones, that run up a pay per use bill."
     },
     {
-     "start": 134.074,
-     "end": 141.02,
+     "start": 133.347,
+     "end": 140.293,
      "text": "The guard refuses messages over one thousand characters. And each user gets ten turns per sixty seconds."
     },
     {
-     "start": 141.42,
-     "end": 148.601,
+     "start": 140.693,
+     "end": 147.874,
      "text": "On the public demo, every visitor shares one fake user. So the limit becomes one global cap on your spend."
     }
    ]
@@ -149,17 +149,17 @@
   {
    "id": "guard",
    "beat": "GUARDRAIL",
-   "start": 149.201,
-   "end": 168.788,
+   "start": 148.474,
+   "end": 168.06,
    "lines": [
     {
-     "start": 149.601,
-     "end": 158.457,
+     "start": 148.874,
+     "end": 157.73,
      "text": "Two limits. The window lives in memory, in one process. So the Deploy lesson runs one instance, and each provider keeps a spend limit."
     },
     {
-     "start": 158.857,
-     "end": 168.188,
+     "start": 158.13,
+     "end": 167.46,
      "text": "And the rate limit can break your own eval runner. The suite sends dozens of turns in seconds, as one user. So the runner clears the window before each trial."
     }
    ]
@@ -167,22 +167,22 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 168.788,
-   "end": 192.996,
+   "start": 168.06,
+   "end": 191.292,
    "lines": [
     {
-     "start": 169.188,
-     "end": 178.055,
-     "text": "So, back to the question. Order the guardrails cheapest first: size and rate, the card mask, the router, then one paid screen."
+     "start": 168.46,
+     "end": 177.345,
+     "text": "So, back to the question. Order the guardrails cheapest first: size and rate, the card mask, the router, then one screen."
     },
     {
-     "start": 178.455,
-     "end": 188.019,
+     "start": 177.745,
+     "end": 186.401,
      "text": "Caps and rate limits are guardrails too, because they stop denial of wallet. And the hard stop stays in the design: the model can only propose a payment."
     },
     {
-     "start": 188.419,
-     "end": 192.396,
+     "start": 186.801,
+     "end": 190.692,
      "text": "Next: a strict screen, and a count of the fair messages that it blocks."
     }
    ]
