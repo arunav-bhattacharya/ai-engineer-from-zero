@@ -79,7 +79,7 @@
       var a = D.Connect(Fr.q, Fr.vdb, {}), b = D.Connect(Fr.vdb, Fr.docs, {});
       var ents = D.Person({ x: Fr.q.x, y: Fr.q.y, role: 'customer', face: 'right' }) + D.VectorDB({ x: Fr.vdb.x, y: Fr.vdb.y, highlight: lt < L[1] }) +
         D.Docs({ x: Fr.docs.x, y: Fr.docs.y, count: 4, highlight: lt >= f(0, .6) });
-      var over = name(Fr.q, 'Capital of France?', 'user') + name(Fr.vdb, 'Hybrid search', 'database') + name(Fr.docs, 'Four unrelated chunks');
+      var over = name(Fr.q, 'Capital of France?', 'user') + name(Fr.vdb, 'Hybrid search', 'database') + name(Fr.docs, 'Four unrelated chunks', null, 'plain', 40);
       over += col(0, 'search always returns chunks', 'sand', inA(lt, f(0, .2)));
       over += col(1, 'something is always closest', 'sand', inA(lt, f(0, .75)));
       over += col(3, 'the model: its own knowledge', 'danger', inA(lt, f(1, .3)));
@@ -106,13 +106,14 @@
 
     tune: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = Math.min(6, Math.floor(Math.max(0, lt - L[0]) / .7));
-      var BARS = [{ label: 'in', p: .82 }, { label: 'in', p: .74 }, { label: 'in', p: .67 }, { label: 'out', p: .38 }, { label: 'out', p: .3 }, { label: 'out', p: .22 }];
+      var BARS = [{ label: 'in', p: .90 }, { label: 'in', p: .62 }, { label: 'out', p: .71 }, { label: 'out', p: .43 }];
       var ents = D.Table({ x: Tn.tab.x, y: Tn.tab.y, rows: 4, cols: 2, highlight: lt < f(0, .3) }) +
         D.Odds({ x: Tn.odds.x, y: Tn.odds.y, gap: 3, max: 70, pct: false, bars: BARS.slice(0, n), highlight: lt >= f(0, .5) });
-      var over = name(Tn.tab, '10 in scope, 10 out') + P({ x: Tn.odds.x + 70, y: Tn.odds.y + 62, text: 'Best cosine, made up', tone: 'plain' });
+      var over = name(Tn.tab, '10 in scope, 10 out') + P({ x: Tn.odds.x + 70, y: Tn.odds.y + 62, text: 'Highest and lowest, test Mac', tone: 'plain' });
       over += col(0, 'print the best cosine', 'violet', inA(lt, f(0, .2)));
       over += col(1, '10 in scope, 10 out of scope', 'plain', inA(lt, f(0, .5)));
-      over += col(2, 'pick a value in the gap', 'mint', inA(lt, f(0, .85)), 'check');
+      over += col(2, 'the two groups overlap', 'sand', inA(lt, f(0, .72)));
+      over += col(3, 'go below every in-scope score', 'mint', inA(lt, f(0, .88)), 'check');
       over += col(4, 'too high: refuses real ones', 'danger', inA(lt, f(1, .3)));
       over += col(5, 'too low: junk gets through', 'danger', inA(lt, f(1, .75)));
       return { links: '', ents: ents, packets: '', over: over };
@@ -186,7 +187,7 @@
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
       var a = D.Connect(Ds.app, Ds.dev, {}), b = D.Connect(Ds.dev, Ds.led, {});
       var ents = D.App({ x: Ds.app.x, y: Ds.app.y }) + D.Device({ x: Ds.dev.x, y: Ds.dev.y, highlight: lt < L[1] }) + D.Ledger({ x: Ds.led.x, y: Ds.led.y, rows: 6, highlight: lt >= L[1] });
-      var over = name(Ds.app, 'Your bot', 'user') + name(Ds.dev, 'The sources shown') + name(Ds.led, 'Refusals per day');
+      var over = name(Ds.app, 'Your bot', 'user') + name(Ds.dev, 'The sources shown') + name(Ds.led, 'Refusals per day', null, 'plain', 36);
       over += col(0, 'show only the cited chunks', 'mint', inA(lt, f(0, .3)), 'check');
       over += col(1, 'not every chunk from search', 'danger', inA(lt, f(0, .55)));
       over += col(2, 'a refusal: no sources', 'violet', inA(lt, f(0, .85)));

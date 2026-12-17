@@ -14,7 +14,7 @@
   },
   {
    "title": "Gate one",
-   "text": "Ask your bot: what is the capital of France? Search still hands back four chunks, because one chunk is always the closest. Search always returns something.\n\nThe model then gets four unrelated chunks, and it can answer from its own knowledge. That is the worst case: a fluent answer with nothing behind it.\n\nGate one is the fix. A gate is a check in code that can stop the answer. Before the model call, take the best cosine score among the chunks. If it is below your threshold, refuse at once. You also save a model call.\n\nTo pick the threshold, print the best score for ten questions in scope and ten out of scope. Then pick a value in the gap. If it is too high, the bot refuses real questions. If it is too low, junk gets through."
+   "text": "Ask your bot: what is the capital of France? Search still hands back four chunks, because one chunk is always the closest. Search always returns something.\n\nThe model then gets four unrelated chunks, and it can answer from its own knowledge. That is the worst case: a fluent answer with nothing behind it.\n\nGate one is the fix. A gate is a check in code that can stop the answer. Before the model call, take the best cosine score among the chunks. If it is below your threshold, refuse at once. You also save a model call.\n\nTo pick the threshold, print the best score for ten questions in scope and ten out of scope. On the test Mac, the two groups overlap. So pick a value below all the questions in scope. If it is too high, the bot refuses real questions. If it is too low, junk gets through."
   },
   {
    "title": "Gate two",
@@ -22,7 +22,7 @@
   },
   {
    "title": "A real id that lies",
-   "text": "Now the trap that catches most people. Gate two proves that the cited chunks exist. It does not prove that they support the claim.\n\nSay the answer reads: debit card payments are free. It cites the fees chunk. That chunk is real, and search sent it, so gate two passes the answer. But the chunk lists a three dollar debit card fee. This gap has a name: citation laundering. The citations are real, and they do not back up the sentence.\n\nOur expense report breaks at the same point. Finance also checks that the receipt matches the amount. Gate two checks only that the receipt exists. You build the check for support, with evals, in the lesson on evaluating RAG."
+   "text": "Now the trap that catches most people. Gate two proves that the cited chunks exist. It does not prove that they support the claim.\n\nSay the answer reads: debit card payments are free. It cites the payment methods chunk. That chunk is real, and search sent it, so gate two passes the answer. But the chunk lists a three dollar debit card fee. This gap has a name: citation laundering. The citations are real, and they do not back up the sentence.\n\nOur expense report breaks at the same point. Finance also checks that the receipt matches the amount. Gate two checks only that the receipt exists. You build the check for support, with evals, in the lesson on evaluating RAG."
   },
   {
    "title": "Let Claude cite",
@@ -30,7 +30,7 @@
   },
   {
    "title": "Your turn",
-   "text": "Your task is to make the bot show its receipts. Run the grounded demo, and read the three answers and their notes. Write five questions in scope and five out of scope. Find a threshold that splits them. Then open one cited chunk, and check by eye that it supports the sentence.\n\nSo, back to our question. Can a bot that cites a real source still be wrong? Yes. A valid id proves only that the chunk exists. Gate two checks the receipt, and an eval checks the amount.\n\nHere are the pictures to keep. Chunk ids as receipts. A gate before the model, for questions with no good match. A gate after the model, for ids that nobody sent. And a real receipt that does not match the amount.\n\nThat is all for this lesson. Thank you. Next time, we look at where RAG breaks, and how to tell which stage caused a bad answer."
+   "text": "Your task is to make the bot show its receipts. Write five questions in scope and five out of scope, and run them through the grounded bot. Write down the best score and the note of each one. Lower the minimum score if it stops a real question. Open the chunk of one answer with the note ok, and compare each sentence with it. Run the quote check, and look for a quote that does not support its sentence. Last, run the citation tests, and commit.\n\nSo, back to our question. Can a bot that cites a real source still be wrong? Yes. A valid id proves only that the chunk exists. Gate two checks the receipt, and an eval checks the amount.\n\nHere are the pictures to keep. Chunk ids as receipts. A gate before the model, for questions with no good match. A gate after the model, for ids that nobody sent. And a real receipt that does not match the amount.\n\nThat is all for this lesson. Thank you. Next time, we look at where RAG breaks, and how to tell which stage caused a bad answer."
   }
  ]
 }
