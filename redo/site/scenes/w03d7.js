@@ -13,8 +13,8 @@
     { t: 'Two files, one job each', short: 'One turn', sec: 1 },
     { t: 'One turn of the loop', short: 'Trim in pairs', sec: 2 },
     { t: 'Trim in pairs', short: 'A broken stream', sec: 2 },
-    { t: 'A stream breaks halfway', short: 'Ctrl+C, bad key', sec: 3 },
-    { t: 'Ctrl+C and a bad key', short: '', sec: 3 }
+    { t: 'A stream breaks halfway', short: 'Ctrl+C, API error', sec: 3 },
+    { t: 'Ctrl+C and an API error', short: '', sec: 3 }
   ];
   var NB = [4, 4, 4, 4, 4, 4];  // beats per step, as in the tour script
   var CLAUDE = [false, false, true, false, true, true];  // which provider LLM_PROVIDER names in each step
@@ -109,7 +109,7 @@
     }
     if (s === 5) {
       over += note(LT, 'Ctrl+C: [stopped by user]', 'sand', 0);
-      if (at(1)) over += note(RT, 'bad key: AuthenticationError', 'danger', 1);
+      if (at(1)) over += note(RT, 'wrong model: NotFoundError', 'danger', 1);
       if (at(2)) over += note(LM, 'no unanswered question', 'mint', 2);
       if (at(3)) over += note(BOT, 'you> the chat stays alive', 'mint', 3);
       if (now(0)) { call(); pieces(2, 1600); }
@@ -125,7 +125,7 @@
     var sees = s === 2 && b === 0 ? ['Nothing yet: a command first', 'warn']
       : s === 3 ? (b < 3 ? ['The last 20 messages', 'good'] : ['Not turn 1 any more', 'bad'])
       : s === 4 ? [['The history and the question', 'good'], ['A broken stream', 'bad'], ['Nothing: the turn is gone', 'warn'], ['The same question again', 'good']][b]
-      : s === 5 ? [['A partial reply, marked', 'warn'], ['An error: bad key', 'bad'], ['A valid history', 'good'], ['A valid history', 'good']][b]
+      : s === 5 ? [['A partial reply, marked', 'warn'], ['An error: wrong model', 'bad'], ['A valid history', 'good'], ['A valid history', 'good']][b]
       : ['The whole history', 'good'];
     var valid = s === 3 && b === 1 ? ['Yes: dropped in pairs', 'good']
       : s === 4 ? (b < 2 ? ['A question waits for its answer', 'warn'] : ['Yes: user, then assistant', 'good'])

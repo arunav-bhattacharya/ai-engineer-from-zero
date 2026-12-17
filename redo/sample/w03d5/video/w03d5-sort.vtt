@@ -69,42 +69,42 @@ The status alone is not enough. Read the details. On Claude, the error code says
 And match on the error class or the error type. Never on the message text.
 
 18
-00:01:45.468 --> 00:01:51.718
+00:01:45.468 --> 00:01:51.299
 Make a guess. When your code sees an error, how many tries has the S D K already made?
 
 19
-00:01:54.018 --> 00:01:57.627
+00:01:53.599 --> 00:01:57.331
 Three. The first try, plus two retries by default.
 
 20
-00:01:58.027 --> 00:02:04.815
-It honors retry after. Without it, it waits about half a second, then doubles the wait, with a little jitter.
+00:01:57.731 --> 00:02:02.796
+It honors retry after. Without it, it uses a short exponential backoff.
 
 21
-00:02:05.215 --> 00:02:09.872
+00:02:03.196 --> 00:02:07.640
 And the default timeout is ten minutes. Your user leaves long before that.
 
 22
-00:02:10.872 --> 00:02:15.631
+00:02:08.640 --> 00:02:13.399
 So set the timeout and the max retries yourself, when you build the client.
 
 23
-00:02:16.031 --> 00:02:26.559
+00:02:13.799 --> 00:02:24.327
 Catch the most specific class first. In the anthropic package, the overloaded error is its own class. A catch of the internal server error alone misses it.
 
 24
-00:02:26.959 --> 00:02:33.184
+00:02:24.727 --> 00:02:30.952
 And a spend-cap four twenty-nine fails both S D K retries. Your code must spot it, and stop.
 
 25
-00:02:34.184 --> 00:02:39.961
+00:02:31.952 --> 00:02:37.729
 Back to that night. Three errors, and one question for each. Who has to act?
 
 26
-00:02:40.661 --> 00:02:46.015
+00:02:38.429 --> 00:02:43.783
 Fix the request. Wait and retry. Or stop, and call a human.
 
 27
-00:02:46.415 --> 00:02:51.550
+00:02:44.183 --> 00:02:49.318
 Sort every error first. Then retry only what clears with time.
 

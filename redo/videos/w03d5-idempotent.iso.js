@@ -46,7 +46,7 @@
     var ents = D.Docs({ x: W.notes.x, y: W.notes.y }) + D.App({ x: W.a1.x, y: W.a1.y, mat: o.one ? 'orange' : 'blue', highlight: o.hiA1 }) + D.Model({ x: W.model.x, y: W.model.y, glow: true, highlight: o.hiModel }) +
       (o.one ? '' : D.App({ x: W.a2.x, y: W.a2.y, mat: 'green', highlight: o.hiA2 })) + D.Ledger({ x: cs.x, y: cs.y, rows: o.cases || 2, fresh: o.fresh !== false, highlight: o.hiCases });
     var over = name(W.notes, 'Dispute notes (fake)', 'file') + name(W.a1, o.one ? 'label + open case' : 'Activity: label_note') + name(W.model, 'The model') +
-      (o.one ? '' : name(W.a2, 'Activity: open_case')) + name(cs, 'The case system', 'file');
+      (o.one ? '' : name(W.a2, 'Activity: open_case')) + (o.one ? name(cs, 'The case system', 'file') : P({ x: cs.x, y: cs.y - 44, text: 'The case system', icon: 'file', tone: 'plain' }));   // above the box: under it, the card sat on a line
     return { n: n, m: m, a: a, c: c, links: n.svg + m.svg + (a ? a.svg : '') + c.svg, ents: ents, over: over };
   }
 
@@ -104,8 +104,8 @@
       over += pill(COL(1).x, COL(1).y, 'a timeout is not a failure', 'danger', inA(lt, L[2] + .2) * (k === 2 ? 1 : 0));
       over += pill(COL(2).x, COL(2).y, 'the model can finish anyway', 'sand', inA(lt, f(2, .35)) * (k === 2 ? 1 : 0));
       over += pill(COL(3).x, COL(3).y, 'you still get the bill', 'danger', inA(lt, f(2, .7)) * (k === 2 ? 1 : 0));
-      over += pill(COL(1).x, COL(1).y, 'no idempotency-key header', 'danger', inA(lt, L[3] + .3) * (k === 3 ? 1 : 0));
-      over += pill(COL(2).x, COL(2).y, 'in Messages or Responses', 'plain', inA(lt, f(3, .3)) * (k === 3 ? 1 : 0));
+      over += pill(COL(1).x, COL(1).y, 'key = workflow id + step', 'mint', inA(lt, L[3] + .3) * (k === 3 ? 1 : 0));
+      over += pill(COL(2).x, COL(2).y, 'wf-8812:open_case', 'plain', inA(lt, f(3, .3)) * (k === 3 ? 1 : 0));
       over += rail('The key belongs on your own side effect', 'violet', inA(lt, f(3, .6)) * (k === 3 ? 1 : 0), 1);
       var pk = k === 0 ? ride(b.m.pts, lt, f(0, .2), 1, 'back', true) + ride(b.m.pts, lt, f(0, .5), 1, 'back', true) :
         k === 1 ? ride(b.r.pts, lt, L[1] + .6, 1.2, 'write', false, 'rect') : k === 2 ? ride(b.m.pts, lt, L[2] + .2, 1.4, 'req') : loop(b.r.pts, lt, L[3] + .5, 99, 1.4, 'write', false, 'rect');

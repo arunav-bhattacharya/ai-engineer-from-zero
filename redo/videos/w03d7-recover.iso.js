@@ -132,11 +132,9 @@
       over += pill(COL(2).x, COL(2).y, 'cached: 0 for the first turns', 'plain', inA(lt, f(0, .6)) * (ol ? 0 : 1));
       over += pill(COL(0).x, COL(0).y, 'default context: about 4,000', 'sand', inA(lt, L[1] + .3));
       over += pill(COL(1).x, COL(1).y, 'under 24 GiB of GPU memory', 'plain', inA(lt, f(1, .6)));
-      over += pill(COL(2).x, COL(2).y, 'your 32 GB Mac: under the line', 'danger', inA(lt, L[2] + .2));
-      over += pill(COL(3).x, COL(3).y, 'the GPU: part of shared memory', 'plain', inA(lt, f(2, .45)));
-      over += pill(COL(4).x, COL(4).y, 'longer prompts: cut, no warning', 'danger', inA(lt, f(2, .8)));
-      over += pill(COL(6).x, COL(6).y, 'or: the context slider', 'mint', inA(lt, L[3] + .3), 'check');
-      over += rail('launchctl setenv OLLAMA_CONTEXT_LENGTH 32768', 'violet', inA(lt, f(3, .45)), 1);
+      over += pill(COL(2).x, COL(2).y, 'from 24 GiB: about 32,000', 'plain', inA(lt, L[2] + .2));
+      over += pill(COL(3).x, COL(3).y, 'test Mac, 32 GB: 32768', 'mint', inA(lt, f(2, .45)));
+      over += rail('ollama ps: read the CONTEXT column', 'violet', inA(lt, L[3] + .3), 1);
       var pk = loop(c.am.pts, lt, .4, 99, 1.2, 'heavy');
       return { links: c.links, ents: c.ents, packets: pk, over: over };
     },

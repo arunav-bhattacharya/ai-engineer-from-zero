@@ -1,7 +1,7 @@
 {
  "slug": "w03d5-idempotent",
  "title": "Retry without doing it twice",
- "duration": 203.529,
+ "duration": 200.284,
  "scenes": [
   {
    "id": "ask",
@@ -76,49 +76,49 @@
    "id": "facts",
    "beat": "BREAK",
    "start": 59.374,
-   "end": 89.319,
+   "end": 86.074,
    "lines": [
     {
      "start": 59.774,
-     "end": 65.38,
+     "end": 65.366,
      "text": "The picture breaks in one place. The agent gives the same answer twice. A model does not."
     },
     {
-     "start": 65.78,
-     "end": 73.125,
+     "start": 65.766,
+     "end": 73.956,
      "text": "Two tries give two different answers. So once you accept a reply, store it. Never generate it again when the step runs again."
     },
     {
-     "start": 73.525,
-     "end": 80.192,
+     "start": 74.356,
+     "end": 80.179,
      "text": "And a timeout does not mean that the request failed. The model can finish anyway, and you still get the bill."
     },
     {
-     "start": 80.592,
-     "end": 88.719,
-     "text": "This course found no idempotency key header in the docs, for Claude Messages or Open A I Responses. So the key belongs on your own side effect."
+     "start": 80.679,
+     "end": 85.474,
+     "text": "So put the key on your own side effect, such as the workflow I D plus the step name."
     }
    ]
   },
   {
    "id": "trap",
    "beat": "PAIN",
-   "start": 89.319,
-   "end": 116.709,
+   "start": 86.074,
+   "end": 113.464,
    "lines": [
     {
-     "start": 89.719,
-     "end": 99.132,
+     "start": 86.474,
+     "end": 95.887,
      "text": "Now a real shape. A nightly workflow reads each new dispute note, with fake data. A model labels the note, and then the workflow opens a case."
     },
     {
-     "start": 99.532,
-     "end": 107.377,
+     "start": 96.287,
+     "end": 104.131,
      "text": "The first version does both in one Temporal Activity. Temporal saves the result of each Activity, and retries a failed one for you."
     },
     {
-     "start": 107.777,
-     "end": 116.109,
+     "start": 104.531,
+     "end": 112.864,
      "text": "Say the case call times out. Temporal retries the whole Activity, so the model runs again. Another bill, and maybe a different label."
     }
    ]
@@ -126,22 +126,22 @@
   {
    "id": "split",
    "beat": "NAME",
-   "start": 116.709,
-   "end": 140.255,
+   "start": 113.464,
+   "end": 137.01,
    "lines": [
     {
-     "start": 117.109,
-     "end": 123.131,
+     "start": 113.864,
+     "end": 119.885,
      "text": "Split the step into two Activities. The model call changes nothing, so a retry of it is safe."
     },
     {
-     "start": 123.531,
-     "end": 131.632,
+     "start": 120.285,
+     "end": 128.387,
      "text": "The case call is the only step that changes the world. The workflow records each result once, so a replay never calls the model again."
     },
     {
-     "start": 132.032,
-     "end": 139.655,
+     "start": 128.787,
+     "end": 136.41,
      "text": "Give the case call a key that stays the same across retries. The workflow id plus the step name works, because it is fixed for this run."
     }
    ]
@@ -149,27 +149,27 @@
   {
    "id": "policy",
    "beat": "GUARDRAIL",
-   "start": 140.255,
-   "end": 170.336,
+   "start": 137.01,
+   "end": 167.091,
    "lines": [
     {
-     "start": 140.655,
-     "end": 147.993,
+     "start": 137.41,
+     "end": 144.748,
      "text": "Inside the model Activity, set the max retries of the S D K to zero. Temporal owns the retries now."
     },
     {
-     "start": 148.493,
-     "end": 158.103,
+     "start": 145.248,
+     "end": 154.858,
      "text": "Then sort the errors. A four hundred, four oh one, four oh three, or a spend-cap four twenty-nine never recovers. Mark them as non-retryable."
     },
     {
-     "start": 158.503,
-     "end": 164.026,
+     "start": 155.258,
+     "end": 160.781,
      "text": "This matters more than it looks. The default retry policy of Temporal retries with no limit."
     },
     {
-     "start": 164.426,
-     "end": 169.736,
+     "start": 161.181,
+     "end": 166.491,
      "text": "A spend-cap four twenty-nine inside it retries until access resumes, at the start of next month."
     }
    ]
@@ -177,27 +177,27 @@
   {
    "id": "night",
    "beat": "PREDICT + SHOW",
-   "start": 170.336,
-   "end": 197.552,
+   "start": 167.091,
+   "end": 194.307,
    "lines": [
     {
-     "start": 170.736,
-     "end": 175.835,
+     "start": 167.491,
+     "end": 172.59,
      "text": "Now walk a bad night through it. The model answers, and the workflow records the label."
     },
     {
-     "start": 176.335,
-     "end": 183.554,
+     "start": 173.09,
+     "end": 180.309,
      "text": "Then the case call times out, after the case system created the case anyway. How many cases do you get? Make a guess."
     },
     {
-     "start": 185.854,
-     "end": 193.243,
+     "start": 182.609,
+     "end": 189.998,
      "text": "One. Temporal retries only the case call, with the same key. The case system returns the case that it already made."
     },
     {
-     "start": 193.643,
-     "end": 196.952,
+     "start": 190.398,
+     "end": 193.707,
      "text": "One label. One case. One model bill."
     }
    ]
@@ -205,17 +205,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 197.552,
-   "end": 203.529,
+   "start": 194.307,
+   "end": 200.284,
    "lines": [
     {
-     "start": 197.952,
-     "end": 199.698,
+     "start": 194.707,
+     "end": 196.453,
      "text": "Retry the model call freely."
     },
     {
-     "start": 200.098,
-     "end": 202.929,
+     "start": 196.853,
+     "end": 199.684,
      "text": "Give every side effect a key, so it happens once."
     }
    ]

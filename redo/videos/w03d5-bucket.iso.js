@@ -120,9 +120,9 @@
       over += rail('The model writes 300 tokens', 'ink', inA(lt, f(0, .6)));
       over += pill(84, CU.cb.y, 'counts the 300 it writes', 'mint', inA(lt, f(1, .3)), 'check');
       over += pill(84, CU.cb.y + 32, 'max_tokens: no cost on the limit', 'plain', inA(lt, f(1, .7)));
-      over += pill(84, CU.ob.y, 'counts the larger: 4,000', 'danger', inA(lt, f(2, .3)));
+      over += pill(84, CU.ob.y, 'a high limit: rate limit errors', 'danger', inA(lt, f(2, .3)));
       over += pill(84, CU.ob.y + 32, 'can throttle you early', 'danger', inA(lt, f(2, .7)));
-      over += rail('OpenAI takes your cup size. Claude takes what you drink.', 'violet', inA(lt, L[3] + .2), 1);
+      over += rail('At OpenAI a big cup can cost you. Claude takes what you drink.', 'violet', inA(lt, L[3] + .2), 1);
       var pk = ride(lc.pts, lt, f(1, .05), 1.2, 'req') + ride(lo.pts, lt, f(2, .05), 1.2, 'heavy');
       return { links: lo.svg + lc.svg, ents: ents, packets: pk, over: over };
     },

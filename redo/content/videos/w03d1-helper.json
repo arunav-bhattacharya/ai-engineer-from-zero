@@ -1,0 +1,59 @@
+{
+ "slug": "w03d1-helper",
+ "title": "Each script calls chat(), and one setting picks the provider",
+ "after": 1,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Each script of the course calls a model.",
+    "Does each script know which provider answers? Make a guess. ..."
+   ]
+  },
+  {
+   "id": "helper",
+   "beat": "NAME",
+   "lines": [
+    "Each script calls one function, chat, in one file, llm dot p y, at the top of your repo.",
+    "The chat function takes a list of messages, and returns the answer text."
+   ]
+  },
+  {
+   "id": "switch",
+   "beat": "SHOW",
+   "lines": [
+    "One setting picks the provider: the environment variable L L M provider.",
+    "The default is ollama. So a script with no setting uses the local model, with no key and no cost.",
+    "Set it to claude or openai, and the same script calls a paid A P I instead."
+   ]
+  },
+  {
+   "id": "formats",
+   "beat": "WHY",
+   "lines": [
+    "The providers use two request formats.",
+    "Ollama and Open A I share Chat Completions, so the openai package calls the two.",
+    "Claude uses the Messages A P I format.",
+    "The helper file hides this difference, so the script stays the same."
+   ]
+  },
+  {
+   "id": "embed",
+   "beat": "SHOW",
+   "lines": [
+    "The file has a second function, embed. It turns texts into lists of numbers.",
+    "Claude has no embedding model, so embed uses Ollama for it."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So does a script know the provider? It does not. It calls chat, and one setting picks the path.",
+    "With no setting, the path goes to the local model.",
+    "Next, we read a reply as a list of blocks."
+   ]
+  }
+ ]
+}

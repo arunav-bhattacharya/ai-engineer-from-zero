@@ -112,7 +112,7 @@
       over += pill(270, 40, 'try 1', 'plain', inA(lt, t0 + .1));
       over += pill(270, 72, 'retry 1 after about 0.5 s', 'sand', inA(lt, t0 + 1.6));
       over += pill(270, 104, 'retry 2 after about 1 s', 'sand', inA(lt, t0 + 3.4));
-      over += pill(-40, -100, 'retry-after first · else double, up to 8 s', 'violet', inA(lt, L[2]));
+      over += pill(-40, -100, 'retry-after first · else a short backoff', 'violet', inA(lt, L[2]));
       over += pill(-20, 176, 'default timeout: 10 minutes', 'danger', inA(lt, L[3]));
       var pk = ride(c.am.pts, lt, t0, .7, 'req') + ride(c.am.pts, lt, t0 + .7, .6, 'poison', true, 'rect') +
         ride(c.am.pts, lt, t0 + 1.6, .7, 'req') + ride(c.am.pts, lt, t0 + 2.3, .6, 'poison', true, 'rect') +
