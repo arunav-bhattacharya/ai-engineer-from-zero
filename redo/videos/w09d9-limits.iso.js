@@ -7,7 +7,7 @@
   var VB = [-400, -214, 800, 450];
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '700 10.5px Comfortaa'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { pickup: 'A crash at the prompt', saver: 'A checkpointer', three: 'Three things it gives', cabinet: 'A filing cabinet', node: 'Why approve is its own node', prod: 'Tests and production', ticket: 'The whole question in a ticket', narrow: 'Narrow tickets', split: 'A team at all?', pays: 'When a split pays', temporal: 'Child workflows agree', moral: 'The moral' };
+  var BEAT = { pickup: 'A crash at the prompt', saver: 'A checkpointer', three: 'Three things it gives', cabinet: 'A filing cabinet', node: 'Why approve is its own node', prod: 'Tests and production', ticket: 'A note that spreads', narrow: 'Narrow tickets', split: 'A team at all?', pays: 'When a split pays', temporal: 'Child workflows agree', moral: 'The moral' };
   var BLUE = '#a9c5e8', GREEN = '#b3d79f', ORANGE = '#f3b47f', VIOLET = '#cbbae6', RED = '#f2a7a0';
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -68,7 +68,7 @@
 
     saver: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'The team graph' }, { k: 'ledger', n: 'SqliteSaver', hi: true }, { k: 'table', n: 'One local file', o: { rows: 3 } });
+      var r = trio(lt, { k: 'model', n: 'The team graph' }, { k: 'ledger', n: 'SqliteSaver', hi: true }, { k: 'table', n: 'One local file', o: { rows: 3 }, dx: 40 });
       r.over += col(0, 'saved after every step', 'plain', inA(lt, f(0, 0.4)));
       r.over += col(1, 'under a thread ID', 'violet', inA(lt, f(0, 0.65)));
       r.over += col(2, 'SQLite: one local file', 'mint', inA(lt, f(0, 0.95)));
@@ -107,7 +107,7 @@
 
     prod: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'ledger', n: 'InMemorySaver', tone: 'sand' }, { k: 'scales', n: 'Tests or production?', hi: true }, { k: 'table', n: 'PostgresSaver', o: { rows: 3 } });
+      var r = trio(lt, { k: 'ledger', n: 'InMemorySaver', tone: 'sand' }, { k: 'scales', n: 'Tests or production?', hi: true }, { k: 'table', n: 'PostgresSaver', o: { rows: 3 }, dx: 40 });
       r.over += col(0, 'in memory: tests only', 'sand', inA(lt, f(0, 0.4)));
       r.over += col(1, 'production: Postgres', 'mint', inA(lt, f(0, 0.85)), 'check');
       return r;
@@ -115,10 +115,10 @@
 
     ticket: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'Coordinator' }, { k: 'form', n: 'Ticket: pay my power bill', hi: true, tone: 'sand', o: { lines: 2 } }, { k: 'model', n: 'Help agent' });
-      r.over += col(0, 'the whole question went', 'sand', inA(lt, f(0, 0.6)));
-      r.over += col(1, 'help reached for payment', 'danger', inA(lt, f(1, 0.3)));
-      r.over += col(2, 'only approve said no', 'sand', inA(lt, f(1, 0.85)));
+      var r = trio(lt, { k: 'model', n: 'Billing agent' }, { k: 'form', n: 'Note: which bill to pay?', hi: true, tone: 'sand', o: { lines: 2 } }, { k: 'model', n: 'Coordinator' });
+      r.over += col(0, 'the note ends with a question', 'sand', inA(lt, f(0, 0.6)));
+      r.over += col(1, 'the answer repeats it', 'danger', inA(lt, f(1, 0.3)));
+      r.over += col(2, 'each note feeds the next agent', 'sand', inA(lt, f(1, 0.85)));
       return r;
     },
 
@@ -134,7 +134,7 @@
 
     split: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'Coordinator: 2 calls' }, { k: 'scales', n: 'One agent, both tools?', hi: true }, { k: 'model', n: 'Help agent' });
+      var r = trio(lt, { k: 'model', n: 'Coordinator: 2 calls', dx: -30 }, { k: 'scales', n: 'One agent, both tools?', hi: true }, { k: 'model', n: 'Help agent' });
       r.over += col(0, 'one agent also works', 'plain', inA(lt, f(0, 0.7)));
       r.over += col(1, 'one agent costs less', 'mint', inA(lt, f(0, 0.95)));
       r.over += col(2, '+2 calls: route, answer', 'sand', inA(lt, f(1, 0.45)));
@@ -160,7 +160,7 @@
 
     moral: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'One agent per job' }, { k: 'form', n: 'One owner per key', hi: true, o: { lines: 3 } }, { k: 'ledger', n: 'Every step saved' });
+      var r = trio(lt, { k: 'model', n: 'One agent per job', dx: -30 }, { k: 'form', n: 'One owner per key', hi: true, o: { lines: 3 } }, { k: 'ledger', n: 'Every step saved' });
       r.over += col(0, 'one job, one agent', 'mint', inA(lt, f(0, 0.3)), 'check');
       r.over += col(1, 'one owner for each key', 'mint', inA(lt, f(0, 0.5)), 'check');
       r.over += col(2, 'limits in layers, steps saved', 'mint', inA(lt, f(0, 0.9)), 'check');

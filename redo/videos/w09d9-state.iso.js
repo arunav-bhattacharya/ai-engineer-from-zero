@@ -186,13 +186,13 @@
       var w = team({ help: .3 * (1 - inA(lt, L[4])), gauge: 1, dial: .58, land: { find: true },
         hi: { bill: lt >= L[1] && lt < L[2], calls: lt >= L[2] + 1.6 && lt < L[3], coord: lt >= L[4] },
         nm: { bill: lt >= L[1] ? 'Billing: 2 of 2 tickets' : 'Billing agent', billTone: lt >= L[1] ? 'danger' : null, coord: stop ? 'Coordinator: stop' : 'Coordinator',
-          coordTone: stop ? 'mint' : null, calls: lt >= L[1] + 2.4 ? 'Model calls: 7 of 12' : 'Model calls' } });
+          coordTone: stop ? 'mint' : null, calls: lt >= L[1] + 2.4 ? 'Model calls: up to 16' : 'Model calls' } });
       var over = w.over;
       over += rail('Stack your limits in code', 'mint', inA(lt, L[0]));
       over += rail('A model does not stop itself', 'sand', span(lt, L[0] + 2.2, L[4]), 1);
       over += note('MAX_VISITS = 2', 'ink', inA(lt, L[1] + .3), 0);
       over += note('MAX_HOPS = 4', 'ink', inA(lt, L[2] + .2), 1);
-      over += note('MAX_MODEL_CALLS = 12', 'ink', inA(lt, L[2] + 1.6), 2);
+      over += note('MAX_MODEL_CALLS = 16', 'ink', inA(lt, L[2] + 1.6), 2);
       over += note('BILLING_STEPS = 6', 'ink', inA(lt, L[2] + 3.2), 3);
       over += note('RECURSION_LIMIT = 40', 'ink', inA(lt, L[3] + .3), 4);
       over += botSay('Sorry, I could not finish this. Billing found no gas bill.', inA(lt, L[4] + .4));  // lint: example output (the give_up text of the lesson code)
