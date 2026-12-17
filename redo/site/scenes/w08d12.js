@@ -127,7 +127,7 @@
 
   var Pill = D.Pill, K = D.Packet;
   var O = {
-    rail: G.rail(-154, -147), phone: G.telephone(154, -147), ben: G.cook(0, -84),
+    rail: G.rail(-154, -161), phone: G.telephone(154, -161), ben: G.cook(0, -84),
     anna: G.person(-196, 14), box: G.tool(112, -28), book: G.ledger(-126, 105), guest: G.person(0, 70),
     camera: G.camera(-266, -91), clock: G.stopwatch(266, -91)
   };
