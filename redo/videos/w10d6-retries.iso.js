@@ -58,7 +58,7 @@
   }
 
 
-  var BEAT = { ask: 'How many calls?', temporal: 'Two retry layers', multiply: 'The layers multiply', radio: 'Two people restart', owner: 'One retry owner', quarkus: 'The Quarkus version', mapper: 'No mapper on a stream', guards: 'Guardrails and long work', moral: 'One owner, one recovery' };
+  var BEAT = { ask: 'How many calls?', temporal: 'Two retry layers', multiply: 'The layers multiply', radio: 'Two people restart', owner: 'One retry owner', quarkus: 'The Quarkus version', mapper: 'No mapper on a stream', guards: 'Names from the docs', moral: 'One owner, one recovery' };
 
   var S = {
     ask: function (lt, L, E) {
@@ -104,9 +104,9 @@
       var r = trio(lt, { k: 'server', n: 'Temporal: the owner', o: { units: 2 }, hi: lt < L[1] }, { k: 'tool', n: 'SDK: max_retries=0' }, { k: 'model', n: 'The model' });
       r.over += col(0, 'one retry owner', 'mint', inA(lt, f(0, .2)), 'check');
       r.over += col(1, 'SDK in activities: 0 retries', 'plain', inA(lt, f(0, .55)));
-      r.over += col(2, 'the Claude loop recipe', 'violet', inA(lt, f(0, .9)));
-      r.over += col(4, 'ramp traffic up slowly', 'sand', inA(lt, f(1, .3)));
-      r.over += col(5, 'near 10 min: stream or Batch', 'sand', inA(lt, f(1, .85)));
+      r.over += col(2, 'Durable agents with Temporal', 'violet', inA(lt, f(0, .9)));
+      r.over += col(4, 'set maximum_attempts', 'mint', inA(lt, f(1, .35)), 'check');
+      r.over += col(5, 'the default: no limit', 'danger', inA(lt, f(1, .8)));
       return r;
     },
 
@@ -133,11 +133,10 @@
 
     guards: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'model', n: 'Multi method' }, { k: 'gate', n: 'Output guardrail', o: { state: 'closed' }, hi: lt < L[1] }, { k: 'hourglass', n: 'The whole reply, held', tone: 'danger' });
-      r.over += col(0, 'holds the whole reply', 'danger', inA(lt, f(0, .55)));
-      r.over += col(1, 'no longer a stream', 'danger', inA(lt, f(0, .9)));
-      r.over += col(3, 'long work: a workflow', 'violet', inA(lt, f(1, .55)));
-      r.over += col(4, 'it streams its progress', 'mint', inA(lt, f(1, .9)), 'check');
+      var r = trio(lt, { k: 'docs', n: 'Quarkus docs' }, { k: 'app', n: 'Not run here', tone: 'sand', hi: lt < L[1] }, { k: 'app', n: 'Your own app', tone: 'mint', hi: lt >= L[1] });
+      r.over += col(0, 'Quarkus: not run here', 'sand', inA(lt, f(0, .7)));
+      r.over += col(3, 'names from the docs', 'violet', inA(lt, f(1, .4)));
+      r.over += col(4, 'test them in your app', 'mint', inA(lt, f(1, .85)), 'check');
       return r;
     },
 

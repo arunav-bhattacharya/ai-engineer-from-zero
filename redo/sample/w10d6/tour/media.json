@@ -4,177 +4,127 @@
  ],
  "steps": [
   {
-   "dur": 35.194,
+   "dur": 37.041,
    "beats": [
     {
      "t": 0.5,
-     "d": 9.359,
-     "text": "A customer asks the bill-pay bot: when does AutoPay run? The question now arrives over HTTP, at the FastAPI app."
+     "d": 9.34,
+     "text": "Mia opens the Acme BillPay help chat and asks: when does AutoPay run? The question reaches your FastAPI app over HTTP."
     },
     {
-     "t": 10.609,
-     "d": 8.361,
-     "text": "The streaming endpoint sends the answer as Server-Sent Events. The first words appear after about 300 milliseconds, so the answer feels fast."
+     "t": 10.59,
+     "d": 7.135,
+     "text": "The streaming endpoint sends the answer as events. On our test Mac, her first word came after 57 ms."
     },
     {
-     "t": 19.72,
-     "d": 5.857,
-     "text": "Another service calls POST /ask instead, and gets the whole answer as one JSON body."
+     "t": 18.475,
+     "d": 7.994,
+     "text": "A billing service calls POST /ask instead. It gets the whole answer as one JSON object, after 2.1 s."
     },
     {
-     "t": 26.326,
-     "d": 7.567,
-     "text": "JSON suits services and tests. It also suits guarded replies, because an output check needs the whole reply."
+     "t": 27.219,
+     "d": 8.523,
+     "text": "An empty question gets a 422 at the input check, before any model call. But a 200 on a stream says only that the stream started."
     }
    ]
   },
   {
-   "dur": 33.077,
+   "dur": 35.332,
    "beats": [
     {
      "t": 0.5,
-     "d": 8.232,
-     "text": "An empty question reaches the input check. The Pydantic model rejects it, and FastAPI returns a 422."
+     "d": 5.828,
+     "text": "You watch one answer on the wire: one HTTP response with the type text/event-stream."
     },
     {
-     "t": 9.482,
-     "d": 8.173,
-     "text": "Every check runs in a FastAPI dependency. A dependency runs before the response starts, so it can still choose the status."
+     "t": 7.078,
+     "d": 7.66,
+     "text": "A start event carries the request id. Then 23 token events carry the words, and a done event ends the stream."
     },
     {
-     "t": 18.405,
-     "d": 5.339,
-     "text": "A question with a full card number gets a 400 from check_input, before any model call."
+     "t": 15.488,
+     "d": 6.988,
+     "text": "FastAPI tells caches and Nginx not to hold the stream. After 15 quiet seconds, it sends a ping."
     },
     {
-     "t": 24.494,
-     "d": 7.283,
-     "text": "A clean question passes. Inside the streaming function, a 400 is too late, because the 200 already went out."
+     "t": 23.226,
+     "d": 10.806,
+     "text": "Mia closes the chat after 20 events. Ollama ends the request at 0.47 s, not after 19.7 s. Then one evening, the model connection drops."
     }
    ]
   },
   {
-   "dur": 29.963,
+   "dur": 30.322,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.249,
-     "text": "Each event has a name and data. A token event carries the next piece of text, such as AutoPay."
+     "d": 5.398,
+     "text": "Mia asks again. This time a proxy cuts the model connection after 8 chunks."
     },
     {
-     "t": 7.499,
-     "d": 8.169,
-     "text": "When nothing else goes out, FastAPI sends a ping every 15 seconds. So a proxy does not close an idle stream."
+     "t": 6.648,
+     "d": 6.273,
+     "text": "Mia sees eight words: AutoPay runs automatically at the end of. Your access log says 200."
     },
     {
-     "t": 16.418,
-     "d": 6.275,
-     "text": "Now the customer closes the page in the middle of an answer. The app closes the model stream in a finally block."
+     "t": 13.671,
+     "d": 6.644,
+     "text": "The except branch sends an error event with the request id. The client prints the error and exits with code 1."
     },
     {
-     "t": 23.443,
-     "d": 5.219,
-     "text": "Generation stops, and so does the bill, because you pay for every token that the model writes."
+     "t": 21.065,
+     "d": 7.957,
+     "text": "You find the same id in the server log: failed mid-stream. Mia taps retry. Which layer retries now?"
     }
    ]
   },
   {
-   "dur": 31.38,
+   "dur": 38.011,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.783,
-     "text": "Tokens flow to the customer. The 200 status went out with the first byte, so the status cannot change now."
+     "d": 7.487,
+     "text": "The model call runs in a Temporal activity. The SDK keeps its own retries, so two layers retry."
     },
     {
-     "t": 8.033,
-     "d": 6.35,
-     "text": "Then the model sends an error event in the middle of the stream: overloaded_error, which means the service is busy."
+     "t": 8.737,
+     "d": 8.025,
+     "text": "The API answers 529 to each call. In each attempt, the SDK makes 1 call and 2 retries."
     },
     {
-     "t": 15.133,
-     "d": 7.762,
-     "text": "The app catches it and sends its own error event, with a short message and the request id. The customer sees: please retry."
+     "t": 17.512,
+     "d": 7.129,
+     "text": "Temporal makes 5 attempts, so the one tap of Mia becomes 15 model calls in 7.0 s."
     },
     {
-     "t": 23.645,
-     "d": 6.436,
-     "text": "The log keeps the request id next to the request-id header of the provider. Support asks for both."
+     "t": 25.39,
+     "d": 11.32,
+     "text": "You set max_retries=0 inside the activity. Now Temporal owns the retries, and 5 attempts are 5 calls. Then the Java team asks for the same endpoint."
     }
    ]
   },
   {
-   "dur": 27.439,
+   "dur": 29.104,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.294,
-     "text": "A good stream ends with a done event. The client now knows that the answer is complete."
+     "d": 7.149,
+     "text": "On Quarkus, the endpoint returns a Multi of chunks. These names come from the docs, and we did not run this code."
     },
     {
-     "t": 6.544,
-     "d": 6.442,
-     "text": "Now the connection drops. The client sees neither done nor error, so it treats the stream as a failure."
+     "t": 8.399,
+     "d": 6.193,
+     "text": "The model fails after token 2. The exception mapper does not run on a streamed response."
     },
     {
-     "t": 13.737,
-     "d": 3.847,
-     "text": "The client keeps the partial text on screen, next to a retry button."
+     "t": 15.343,
+     "d": 3.893,
+     "text": "So the Multi recovers with one error item, and then the stream ends."
     },
     {
-     "t": 18.334,
-     "d": 7.805,
-     "text": "For plain text, you can resend the partial reply and ask the model to continue. With a tool call in flight, retry the whole call."
-    }
-   ]
-  },
-  {
-   "dur": 32.904,
-   "beats": [
-    {
-     "t": 0.5,
-     "d": 6.905,
-     "text": "In a Temporal shop, the model call runs as an activity. Temporal retries a failed activity on its own."
-    },
-    {
-     "t": 8.155,
-     "d": 7.32,
-     "text": "Inside each attempt, the SDK makes one call plus two retries. So each attempt makes three model calls."
-    },
-    {
-     "t": 16.226,
-     "d": 7.304,
-     "text": "The default policy of Temporal has no attempt limit. Five activity attempts already mean 15 model calls."
-    },
-    {
-     "t": 24.28,
-     "d": 7.324,
-     "text": "So pick one retry owner. Set max_retries in the SDK to 0 inside activities, and let Temporal retry."
-    }
-   ]
-  },
-  {
-   "dur": 31.803,
-   "beats": [
-    {
-     "t": 0.5,
-     "d": 7.007,
-     "text": "On Quarkus, the same endpoint is a REST resource. It returns a Multi, a stream of items that arrive over time."
-    },
-    {
-     "t": 8.257,
-     "d": 5.345,
-     "text": "One annotation, @Produces with SERVER_SENT_EVENTS, makes the method an SSE endpoint."
-    },
-    {
-     "t": 14.352,
-     "d": 9.366,
-     "text": "But exception mappers and response filters do not run on a streamed response. So your tidy error JSON never goes out."
-    },
-    {
-     "t": 24.467,
-     "d": 6.035,
-     "text": "So recover inside the Multi, and emit an error item, exactly as the FastAPI app does."
+     "t": 19.985,
+     "d": 7.819,
+     "text": "Back to Mia: she sees the part that arrived and a retry button. In your code, find where each stream says done or error."
     }
    ]
   }

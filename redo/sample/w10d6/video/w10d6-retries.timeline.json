@@ -1,7 +1,7 @@
 {
  "slug": "w10d6-retries",
  "title": "One retry owner, and the Quarkus version",
- "duration": 160.395,
+ "duration": 144.678,
  "scenes": [
   {
    "id": "ask",
@@ -74,34 +74,34 @@
    "id": "owner",
    "beat": "NAME + GUARDRAIL",
    "start": 60.145,
-   "end": 84.808,
+   "end": 79.657,
    "lines": [
     {
      "start": 60.545,
-     "end": 73.61,
-     "text": "So pick one retry owner. A sensible choice: set max retries to zero for the SDK inside activities, and let Temporal own retries. The Claude loop recipe from Temporal does exactly this."
+     "end": 73.25,
+     "text": "So pick one retry owner. A sensible choice: set max retries to zero for the SDK inside activities, and let Temporal own retries. Durable agents with Temporal shows the activity."
     },
     {
-     "start": 74.01,
-     "end": 84.208,
-     "text": "Two more habits. After a launch, ramp traffic up slowly, because sharp jumps cause acceleration limit errors. And stream any request that runs near ten minutes, or send it to Batch."
+     "start": 73.65,
+     "end": 79.057,
+     "text": "And give Temporal a maximum number of attempts, because its default policy has no limit."
     }
    ]
   },
   {
    "id": "quarkus",
    "beat": "SHOW",
-   "start": 84.808,
-   "end": 108.466,
+   "start": 79.657,
+   "end": 103.315,
    "lines": [
     {
-     "start": 85.208,
-     "end": 93.395,
+     "start": 80.057,
+     "end": 88.244,
      "text": "Now the same endpoint on Quarkus. It becomes a REST resource that returns a Mutiny Multi: a stream of items that arrive over time."
     },
     {
-     "start": 93.795,
-     "end": 107.866,
+     "start": 88.644,
+     "end": 102.715,
      "text": "One annotation makes it a server-sent events endpoint, and another sends each item as JSON. A LangChain4j AI service can already return a Multi of strings, token by token. So the resource mostly maps tokens to events."
     }
    ]
@@ -109,17 +109,17 @@
   {
    "id": "mapper",
    "beat": "BREAK",
-   "start": 108.466,
-   "end": 125.334,
+   "start": 103.315,
+   "end": 120.183,
    "lines": [
     {
-     "start": 108.866,
-     "end": 117.275,
+     "start": 103.715,
+     "end": 112.124,
      "text": "But remember: exception mappers do not run on a stream. The mapper that turns your failures into tidy JSON stays silent."
     },
     {
-     "start": 117.775,
-     "end": 124.734,
+     "start": 112.624,
+     "end": 119.583,
      "text": "So recover inside the Multi, and emit an error item, the same way that the Python app sends an error event."
     }
    ]
@@ -127,35 +127,35 @@
   {
    "id": "guards",
    "beat": "GUARDRAIL",
-   "start": 125.334,
-   "end": 145.368,
+   "start": 120.183,
+   "end": 129.652,
    "lines": [
     {
-     "start": 125.734,
-     "end": 136.923,
-     "text": "Two points from earlier lessons apply here too. Output guardrails on a Multi method hold the whole reply by default. So a stream with guardrails stops being a stream."
+     "start": 120.583,
+     "end": 124.38,
+     "text": "One more point. We did not run Quarkus for this lesson."
     },
     {
-     "start": 137.323,
-     "end": 144.768,
-     "text": "And long work, such as an agent that schedules a payment, belongs in a Temporal workflow that streams its progress."
+     "start": 124.78,
+     "end": 129.052,
+     "text": "The names come from the docs that we read, so test them in your own app."
     }
    ]
   },
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 145.368,
-   "end": 160.395,
+   "start": 129.652,
+   "end": 144.678,
    "lines": [
     {
-     "start": 145.768,
-     "end": 153.687,
+     "start": 130.052,
+     "end": 137.97,
      "text": "So give the retries one owner, and cap the attempts. On Quarkus, recover inside the Multi, because no mapper catches a stream."
     },
     {
-     "start": 154.087,
-     "end": 159.795,
+     "start": 138.37,
+     "end": 144.078,
      "text": "Next, in A chat UI with sources and streaming: how the page knows how an answer ended."
     }
    ]
