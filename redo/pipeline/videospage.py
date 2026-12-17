@@ -40,15 +40,19 @@ s = re.sub(r'\b(src|poster|href)="(video|audio|tour|vvoice)/', rf'\1="/lessons/{
 s = one(f'<a href="#top" data-lid="{SRC_LID}" aria-current="page">', f'<a href="/lessons/{SRC_LID}/" data-lid="{SRC_LID}">', s)
 
 # 3. The middle column: a page title, then the slot that app.js fills with the playlist
-s = one('<main class="main">', '<main class="main">\n    <header class="vp-head"><h1>Video playlist</h1>'
-        '<p>Every lesson video, in course order. The page keeps your place.</p></header>\n'
+s = one('<main class="main">', '<main class="main">\n    <header class="vp-head"><div class="vp-top"><h1>Video playlist</h1>'
+        # the switch between the two lists (app.js shows it when there are concept videos; one list shows at a time)
+        '<div class="seg vp-switch" id="vpSwitch" role="group" aria-label="Which videos" hidden>'
+        '<button type="button" data-vk="lesson" aria-pressed="true">Lesson videos</button>'
+        '<button type="button" data-vk="concept" aria-pressed="false">Concept videos</button></div></div>'
+        '<p class="vp-lead">Every lesson video, in course order. The page keeps your place.</p></header>\n'
         # the concept videos first (redo/CONCEPT-VIDEOS.md): app.js fills the list from LESSON_MEDIA.concepts, and the section
-        # stays hidden while that list is empty. The playlist of every lesson video stays below it, as it was.
+        # stays hidden while that list is empty. The switch in the header shows this section or the playlist of every lesson video, one at a time.
         '    <section class="cvp" id="cvp" aria-labelledby="cvp-h" hidden><div class="cvp__head"><h2 id="cvp-h">Concept videos</h2><small id="cvpTotal"></small></div>'
         '<p class="cvp__lead">One story for the main idea of a lesson, and then the real thing on the test Mac. They play in course order.</p>'
         '<div class="cvp__box"><div class="cvp__player"><div class="cvid__frame" id="cvpFrame"></div><p class="cvp__now" id="cvpNow" aria-live="polite"></p></div>'
         '<ol class="cvp__list" id="cvpList"></ol></div></section>\n'
-        '    <h2 class="cvp__more">All lesson videos</h2>\n    <div id="vpSlot"></div>', s)
+        '    <div id="vpSlot"></div>', s)
 
 # 4. The data: META.page, and every media base made absolute
 # the JSON is read with a decoder that stops at the object's end ("</" inside it is written "<\\/", which JSON reads as "</")

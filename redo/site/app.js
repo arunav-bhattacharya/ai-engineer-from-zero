@@ -637,6 +637,21 @@
     cvI = 0; cvMark(); $('cvpNow').textContent = CV[0].ltitle; cvFrame.innerHTML = cvPoster(CV[0]);
     cvFrame.addEventListener('click', function (e) { if (e.target.closest('.cvid__poster')) cvGo(cvI); });
     $('cvpList').onclick = function (e) { var b = e.target.closest('[data-cvi]'); if (b) cvGo(+b.dataset.cvi); };
+    // the switch in the header: lesson videos or concept videos, one list at a time. The choice is kept, and #concept opens
+    // the concept list. A switch stops what plays in the list that goes away.
+    var vsw = $('vpSwitch');
+    var vkSet = function (k, quiet) {
+      document.documentElement.dataset.vk = k;
+      [].forEach.call(vsw.querySelectorAll('[data-vk]'), function (b) { b.setAttribute('aria-pressed', b.dataset.vk === k ? 'true' : 'false'); });
+      if (!quiet) { hush('video'); try { localStorage.setItem('afz.vk', k); } catch (e) {}
+        history.replaceState(null, '', location.pathname + location.search + (k === 'concept' ? '#concept' : '')); }
+    };
+    if (vsw) {
+      vsw.hidden = false;
+      var vk0 = location.hash === '#concept' ? 'concept' : null; if (!vk0) try { vk0 = localStorage.getItem('afz.vk'); } catch (e) {}
+      vkSet(vk0 === 'concept' ? 'concept' : 'lesson', true);
+      vsw.onclick = function (e) { var b = e.target.closest('[data-vk]'); if (b) vkSet(b.dataset.vk); };
+    }
   }
 
   /* ---------------- Full screen: the playlist player's box, with a title bar and the playlist over the video ----------------

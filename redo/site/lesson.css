@@ -544,10 +544,15 @@ a.lnav__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
 /* The video playlist page (/videos/, videospage.py): the playlist is the middle column's content, open, with no backdrop.
    The right column (On this page) has nothing to list here, so the player takes its width. */
 html[data-page="videos"] .layout { --tocw: 0px; column-gap: 28px; }
-html[data-page="videos"] .rail--toc, html[data-page="videos"] .main > :not(.theater):not(.vp-head):not(.lfoot):not(.cvp):not(.cvp__more) { display: none; }
+html[data-page="videos"] .rail--toc, html[data-page="videos"] .main > :not(.theater):not(.vp-head):not(.lfoot):not(.cvp) { display: none; }
 .vp-head { margin: 0 0 14px; }
 .vp-head h1 { margin: 0; }
 .vp-head p { margin: 4px 0 0; color: var(--muted); }
+/* the switch between lesson videos and concept videos: one list shows at a time (html[data-vk], set by app.js) */
+.vp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.vp-switch button { min-height: 34px; padding: 0 14px; font-size: 15px; }
+html[data-page="videos"][data-vk="concept"] .main > .theater.is-page, html[data-page="videos"][data-vk="concept"] .vp-lead { display: none; }
+html[data-page="videos"][data-vk="lesson"] .main > .cvp { display: none; }
 .theater.is-page { position: static; inset: auto; z-index: auto; display: block; padding: 0; background: none; backdrop-filter: none; }
 .theater.is-page .theater__box:not(.is-fs) { width: 100%; max-height: none; height: calc(100vh - var(--hdr, 54px) - 150px); min-height: 420px; grid-template-rows: minmax(0, 1fr); box-shadow: none; }
 .theater.is-page .theater__box:not(.is-fs) .ido-pl { max-height: none; }
