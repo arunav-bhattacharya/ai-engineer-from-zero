@@ -1,7 +1,7 @@
 # w11/train_memory.py
 # Will it train on a 32 GB Mac? Napkin math: full fine-tuning needs about 16 bytes per parameter.
 # LoRA keeps the base frozen (2 bytes in bf16, about 0.6 at 4-bit) and trains a small add-on.
-GPU_GB = 32 * 2 / 3            # macOS lets a 32 GB Mac's GPU use about two thirds of memory by default
+GPU_GB = 26.8                  # 25 GiB: what macOS lets the GPU use on the 32 GB test Mac (other Macs differ)
 LORA_SHARE = 0.009             # rank 16 on every layer trains about 0.9% of the parameters (w11d5)
 
 for name, params_b in (("2B", 2.0), ("8B", 8.0), ("14B", 14.0)):
