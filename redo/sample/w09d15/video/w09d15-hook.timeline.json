@@ -1,0 +1,143 @@
+{
+ "slug": "w09d15-hook",
+ "title": "The same event, two times: one ID from the commit, one review",
+ "duration": 71.867,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 11.943,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 4.237,
+     "text": "A pull request opens, and the sender posts one event to your hook."
+    },
+    {
+     "start": 4.737,
+     "end": 10.043,
+     "text": "Then the same event comes a second time. Do you get two reviews? Make a guess. ..."
+    }
+   ]
+  },
+  {
+   "id": "twice",
+   "beat": "NAME",
+   "start": 11.943,
+   "end": 19.608,
+   "lines": [
+    {
+     "start": 12.343,
+     "end": 14.878,
+     "text": "A person can press a button to send the event again."
+    },
+    {
+     "start": 15.278,
+     "end": 19.008,
+     "text": "And a sender can lose your reply, and send it again too."
+    }
+   ]
+  },
+  {
+   "id": "id",
+   "beat": "SHOW",
+   "start": 19.608,
+   "end": 32.103,
+   "lines": [
+    {
+     "start": 20.008,
+     "end": 22.409,
+     "text": "So the hook makes the ID of the work from the work."
+    },
+    {
+     "start": 22.809,
+     "end": 27.251,
+     "text": "The ID holds the repository, the number of the pull request, and the commit."
+    },
+    {
+     "start": 27.651,
+     "end": 31.503,
+     "text": "This ID is also the ID of the workflow in Temporal."
+    }
+   ]
+  },
+  {
+   "id": "first",
+   "beat": "SHOW",
+   "start": 32.103,
+   "end": 39.989,
+   "lines": [
+    {
+     "start": 32.503,
+     "end": 34.41,
+     "text": "The first delivery starts the review."
+    },
+    {
+     "start": 34.81,
+     "end": 39.389,
+     "text": "The hook replies two oh two, which means accepted, and the worker does the review."
+    }
+   ]
+  },
+  {
+   "id": "second",
+   "beat": "SHOW",
+   "start": 39.989,
+   "end": 52.985,
+   "lines": [
+    {
+     "start": 40.389,
+     "end": 45.698,
+     "text": "The second delivery has the same ID, so Temporal finds the first workflow."
+    },
+    {
+     "start": 46.098,
+     "end": 49.99,
+     "text": "The hook replies two hundred, already known, and starts nothing."
+    },
+    {
+     "start": 50.39,
+     "end": 52.385,
+     "text": "Both replies are good for the sender."
+    }
+   ]
+  },
+  {
+   "id": "down",
+   "beat": "GUARDRAIL",
+   "start": 52.985,
+   "end": 61.469,
+   "lines": [
+    {
+     "start": 53.385,
+     "end": 57.035,
+     "text": "When Temporal is down, the hook replies five oh three."
+    },
+    {
+     "start": 57.435,
+     "end": 60.869,
+     "text": "Never reply with a success code for an event that you lost."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 61.469,
+   "end": 71.867,
+   "lines": [
+    {
+     "start": 61.869,
+     "end": 66.683,
+     "text": "So do you get two reviews? No, you get one review for each commit."
+    },
+    {
+     "start": 67.083,
+     "end": 71.267,
+     "text": "The ID comes from the commit, so a second delivery finds the first review."
+    }
+   ]
+  }
+ ]
+}

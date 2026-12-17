@@ -1,0 +1,64 @@
+{
+ "slug": "w09d15-score",
+ "title": "Count the false alarms with the faults",
+ "after": 5,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A review agent reads twenty-four small changes, with three runs of each.",
+    "Twelve changes have one known fault, and twelve are good.",
+    "Two local models review them. Which one is the better reviewer? Make a guess. ..."
+   ]
+  },
+  {
+   "id": "count",
+   "beat": "NAME",
+   "lines": [
+    "A fault counts as found only when the report points at the faulty line.",
+    "So we count two numbers: the faults found, and the false alarms on good changes."
+   ]
+  },
+  {
+   "id": "small",
+   "beat": "SHOW",
+   "lines": [
+    "The small model found thirty-three of thirty-six faults, and that looks better.",
+    "But it also reported twenty-eight of the thirty-six good changes."
+   ]
+  },
+  {
+   "id": "large",
+   "beat": "SHOW",
+   "lines": [
+    "The larger model found nineteen of thirty-six faults.",
+    "And it gave two false alarms in thirty-six good changes."
+   ]
+  },
+  {
+   "id": "why",
+   "beat": "WHY",
+   "lines": [
+    "A reviewer that reports almost everything tells you nothing.",
+    "A good reviewer needs a long first bar and a short second one."
+   ]
+  },
+  {
+   "id": "rule",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The larger model is quiet and weak.",
+    "So put its findings next to the code, as a comment for a person, and never let it approve a change."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So which reviewer is better? Count the false alarms together with the faults.",
+    "The small model finds more faults, because it reports almost everything."
+   ]
+  }
+ ]
+}
