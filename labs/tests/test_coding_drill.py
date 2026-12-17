@@ -81,6 +81,7 @@ def test_without_the_repeat_guard_the_step_cap_ends_the_run():
 
 def test_the_local_model_needs_no_key(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("OLLAMA_URL", raising=False)   # the dev container sets it to ollama:11434
     monkeypatch.setattr(agent_fix.llm, "PROVIDER", "ollama")
     assert agent_fix.llm.claude_client().base_url.host == "localhost"
     assert agent_fix.llm.claude_extras() == {"thinking": {"type": "disabled"}}

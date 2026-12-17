@@ -5,7 +5,8 @@ The starter folder for the course "AI Engineer, from zero". It holds the locked 
 ## Platforms
 
 - macOS 14 or newer on Apple Silicon (M1 or newer), with zsh: the course platform. All the steps below are for it.
-- Linux: only `uv sync --locked` and `uv run pytest tests -q` are tested (the CI file runs them on Ubuntu). The services and the local models are for macOS.
+- Linux, or Windows with WSL: use the dev container in `.devcontainer/` (VS Code: Reopen in Container). It holds Python 3.13 with the locked libraries, Ollama and Postgres. The model runs on the CPU there, so it is slower than on a Mac. The course tested it in Docker on a Mac. It did not test it on a Linux computer or on Windows. The setup lesson has the steps.
+  Without VS Code: `docker compose -f .devcontainer/compose.yaml up -d --build --wait`, then `docker compose -f .devcontainer/compose.yaml exec dev bash`, then `uv sync --locked` and `make doctor`.
 
 ## Start
 

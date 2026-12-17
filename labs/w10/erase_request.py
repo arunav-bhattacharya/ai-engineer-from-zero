@@ -16,6 +16,7 @@ WAIT = {"backup.db": "the backup goes away after 30 days"}       # nobody edits 
 def build(folder):
     """One user in four files: the memory store, the traces, the payments and a backup of the store."""
     store = MemoryStore(str(folder / "memory.db"))
+    store.db.execute("PRAGMA secure_delete = OFF")   # the default; on Debian, a delete also clears the bytes
     store.remember("u-100", "landlord", "Maria Ortiz")
     store.say("u-100", "My landlord is Maria Ortiz.")
     store.answer("u-100", "Who is my landlord?")
