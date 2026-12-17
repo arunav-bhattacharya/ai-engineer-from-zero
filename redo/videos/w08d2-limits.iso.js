@@ -69,7 +69,7 @@
 
     counts: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(0, .4) ? 0 : (lt < f(1, .35) ? 1 : (lt < f(1, .8) ? 2 : 3));
-      var B = [{ label: 'OpenAI', p: .4, t: 'under 20' }, { label: 'Claude', p: .8, t: '30 to 50' }, { label: 'small local', p: .1, t: '3 to 5' }];
+      var B = [{ label: 'OpenAI', p: .4, t: 'under 20' }, { label: 'Claude', p: .8, t: '30 to 50' }, { label: 'our test', p: .8, t: '40 as good as 10' }];
       var r = bars(lt, { n: 'Tools per agent', rows: 3 }, B.slice(0, n), n ? 'guidance, not hard limits' : '', false);
       r.over += col(0, 'a soft suggestion', 'plain', inA(lt, f(0, .85)));
       return r;
@@ -117,7 +117,7 @@
 
     stripe: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = trio(lt, { k: 'key', n: 'Idempotency key', hi: true }, { k: 'app', n: 'Stripe' }, { k: 'ledger', n: 'One charge' });
+      var r = trio(lt, { k: 'key', n: 'The key', hi: true }, { k: 'app', n: 'Stripe' }, { k: 'ledger', n: 'One charge' });
       r.over += col(0, 'same key: same result', 'mint', inA(lt, f(0, .2)));
       r.over += col(1, 'same key, new params: error', 'danger', inA(lt, f(0, .8)));
       r.over += col(3, 'no sensitive data in keys', 'sand', inA(lt, f(1, .6)));
