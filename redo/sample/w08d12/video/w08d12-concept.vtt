@@ -1,0 +1,415 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.520
+It is dinner time in a busy kitchen.
+
+00:00:02.820 --> 00:00:05.773
+Ben, the cook, decides which dish comes next.
+
+00:00:06.073 --> 00:00:08.347
+Anna, the manager, runs everything else.
+
+00:00:08.647 --> 00:00:11.903
+She keeps the orders, and she writes each step in the log book.
+
+00:00:12.203 --> 00:00:14.052
+A guest asks for the fish.
+
+00:00:14.352 --> 00:00:18.301
+So Ben calls the fish supplier, to ask if the fish is in stock.
+
+00:00:18.601 --> 00:00:21.725
+The supplier picks up the phone, and then says nothing at all.
+
+00:00:22.025 --> 00:00:23.321
+Ben waits on the line.
+
+00:00:23.621 --> 00:00:24.744
+The guest waits too.
+
+00:00:25.044 --> 00:00:27.481
+And nobody in the kitchen decided how long to wait.
+
+00:00:28.881 --> 00:00:30.277
+Ben stands for the model.
+
+00:00:30.577 --> 00:00:34.379
+It decides the next step: a tool call, or the answer.
+
+00:00:34.679 --> 00:00:36.326
+Anna stands for the harness.
+
+00:00:36.626 --> 00:00:38.783
+The harness is all the code around the model.
+
+00:00:39.083 --> 00:00:43.992
+It holds the loop, the tools, the limits, the saved state, the log and the checks.
+
+00:00:44.292 --> 00:00:48.592
+LangChain wrote it as a formula: agent equals model plus harness.
+
+00:00:48.892 --> 00:00:52.742
+So the model picks the steps, and the harness decides how a run ends.
+
+00:00:54.142 --> 00:00:56.938
+Each part of a harness is one of two kinds.
+
+00:00:57.238 --> 00:01:01.227
+Guides act before the model acts, such as a tool description.
+
+00:01:01.527 --> 00:01:06.160
+Sensors check after the model acts, such as a test or a check in code.
+
+00:01:06.460 --> 00:01:09.110
+Each framework also has its own closing time.
+
+00:01:09.410 --> 00:01:13.300
+The OpenAI Agents SDK stops after 10 turns.
+
+00:01:13.600 --> 00:01:17.113
+The Claude Agent SDK has no limit until you set one.
+
+00:01:17.413 --> 00:01:20.102
+LangGraph stops after about 10,000 steps.
+
+00:01:20.402 --> 00:01:23.302
+Older versions of LangGraph used a much smaller limit.
+
+00:01:23.602 --> 00:01:26.404
+So read the default of your version, and set your own limit.
+
+00:01:27.804 --> 00:01:33.020
+In a normal run, the log book gets one line for each model call and one for each tool call.
+
+00:01:33.320 --> 00:01:35.988
+The model asks for both payments, then for the bill.
+
+00:01:36.288 --> 00:01:37.769
+After three calls, it answers.
+
+00:01:38.069 --> 00:01:40.703
+This is the real trace of a normal run on the test Mac.
+
+00:01:41.003 --> 00:01:45.330
+It ends with a stop line: the reason, the calls, the tokens and the seconds.
+
+00:01:46.730 --> 00:01:48.403
+Back to the phone that says nothing.
+
+00:01:48.703 --> 00:01:51.001
+Anna has one clock for the whole evening.
+
+00:01:51.301 --> 00:01:54.986
+In your code, that clock is the time limit of the run.
+
+00:01:55.286 --> 00:01:57.406
+Our loop has a limit of 60 seconds.
+
+00:01:57.706 --> 00:02:00.627
+The payment service takes the call and never answers.
+
+00:02:00.927 --> 00:02:01.784
+Make a guess.
+
+00:02:02.084 --> 00:02:03.165
+When does this run stop?
+
+00:02:06.865 --> 00:02:07.858
+It does not stop.
+
+00:02:08.158 --> 00:02:11.142
+We stopped the run by hand after 120 seconds.
+
+00:02:11.442 --> 00:02:14.060
+Anna reads her clock only between two dishes.
+
+00:02:14.360 --> 00:02:16.650
+Ben is still on the phone, so she never reads it.
+
+00:02:16.950 --> 00:02:18.112
+The loop does the same.
+
+00:02:18.412 --> 00:02:22.716
+It reads the run clock only before a model call, and no model call comes.
+
+00:02:23.016 --> 00:02:25.580
+So the run clock cannot stop a hung tool.
+
+00:02:25.880 --> 00:02:29.237
+A hung tool takes the call and never answers.
+
+00:02:30.637 --> 00:02:32.823
+So Anna puts a timer on each call.
+
+00:02:33.123 --> 00:02:34.967
+After 5 seconds, Ben hangs up.
+
+00:02:35.267 --> 00:02:37.983
+Ben writes a red note: FAILED, no answer.
+
+00:02:38.283 --> 00:02:40.136
+Then he goes on with the next step.
+
+00:02:40.436 --> 00:02:42.781
+The timer stands for a tool time limit.
+
+00:02:43.081 --> 00:02:46.567
+After the limit, the harness sends the model an error result.
+
+00:02:46.867 --> 00:02:51.792
+In the lab, a function called guarded runs each tool and waits only five seconds for it.
+
+00:02:52.092 --> 00:02:55.184
+Then the model gets a result that starts with FAILED.
+
+00:02:55.484 --> 00:02:57.924
+It does not call the tool again, and it answers.
+
+00:02:59.324 --> 00:03:03.515
+In 5 of 5 runs, the model told the user that the data was not available.
+
+00:03:03.815 --> 00:03:06.540
+No run said that a payment went through.
+
+00:03:06.840 --> 00:03:10.106
+Each run took 12.5 to 20.8 seconds.
+
+00:03:10.406 --> 00:03:13.896
+This is the real trace of one run with a tool that hangs.
+
+00:03:14.196 --> 00:03:15.973
+Look at the stop reason: answer.
+
+00:03:16.273 --> 00:03:18.621
+Only the trace shows the two errors.
+
+00:03:18.921 --> 00:03:22.730
+So count the tool errors on a dashboard, next to the stop reasons.
+
+00:03:24.130 --> 00:03:26.730
+A tool that raises an exception is the same problem.
+
+00:03:27.030 --> 00:03:30.660
+The guard catches it, and sends FAILED with its name.
+
+00:03:30.960 --> 00:03:35.511
+With a broken bill tool, the model gave no invented amount in 5 of 5 runs.
+
+00:03:35.811 --> 00:03:37.689
+The SDKs have the same part.
+
+00:03:37.989 --> 00:03:42.192
+The OpenAI Agents SDK takes a timeout for each function tool.
+
+00:03:42.492 --> 00:03:45.190
+Temporal calls the same limit a Start-To-Close Timeout.
+
+00:03:46.590 --> 00:03:49.359
+Next, a box arrives from the bill service.
+
+00:03:49.659 --> 00:03:52.872
+The label says ok, but the box is empty.
+
+00:03:53.172 --> 00:03:57.880
+In your code, the bill tool answered with an id and the status ok.
+
+00:03:58.180 --> 00:03:59.366
+It sent no amount.
+
+00:03:59.666 --> 00:04:01.827
+The harness sent the result as it is.
+
+00:04:02.127 --> 00:04:05.117
+The trace marked no failure in 5 of 5 runs.
+
+00:04:05.417 --> 00:04:07.946
+The small model made up no amount in these runs.
+
+00:04:08.246 --> 00:04:10.474
+That was luck, and a study shows why.
+
+00:04:10.774 --> 00:04:14.526
+Your code, your trace and your dashboard all believe that the tool worked.
+
+00:04:15.926 --> 00:04:19.034
+A study tested this with 1,024 items.
+
+00:04:19.334 --> 00:04:24.123
+With an error status, the models invented an answer 0.0% of the time.
+
+00:04:24.423 --> 00:04:31.738
+In the study, an ok with empty, old or broken data led to an invented answer 45.3% of the time.
+
+00:04:32.038 --> 00:04:36.560
+One instruction to print OK or FAILED cut that to 0.87%.
+
+00:04:36.860 --> 00:04:42.927
+That is a silent failure: a tool result that says ok, but has no data or wrong data.
+
+00:04:44.327 --> 00:04:46.375
+So Anna checks each box.
+
+00:04:46.675 --> 00:04:50.233
+An empty box gets a red note: FAILED, no data.
+
+00:04:50.533 --> 00:04:53.371
+In your code, the guard looks for data in each result.
+
+00:04:53.671 --> 00:04:56.944
+With no data, it sends FAILED and the reason.
+
+00:04:57.244 --> 00:05:00.332
+In 5 of 5 runs, the trace marked the failure.
+
+00:05:00.632 --> 00:05:03.881
+Each run took 1.3 seconds, not 7.3.
+
+00:05:04.181 --> 00:05:07.547
+An HTTP 200 with an empty body is the same case.
+
+00:05:07.847 --> 00:05:09.704
+The service does not check the data for you.
+
+00:05:11.104 --> 00:05:14.447
+Before each dish, Anna takes a photo of the order board.
+
+00:05:14.747 --> 00:05:18.002
+One evening, the power goes out in the middle of order 2.
+
+00:05:18.302 --> 00:05:19.190
+Ben goes home.
+
+00:05:19.490 --> 00:05:22.338
+The next cook reads the photo and starts at order 2.
+
+00:05:22.638 --> 00:05:24.775
+Order 1 does not run again.
+
+00:05:25.075 --> 00:05:27.456
+In your code, the photo is the list of messages.
+
+00:05:27.756 --> 00:05:31.012
+The harness saves it to a file before each model call.
+
+00:05:31.312 --> 00:05:34.319
+The save also holds the number of calls and the tokens.
+
+00:05:34.619 --> 00:05:35.991
+Such a save is a checkpoint.
+
+00:05:37.391 --> 00:05:40.099
+We stopped a run with a limit of one step.
+
+00:05:40.399 --> 00:05:41.979
+Then we resumed it from the save.
+
+00:05:42.279 --> 00:05:46.275
+In 3 of 3 tries, the resume never ran call 1 again.
+
+00:05:46.575 --> 00:05:49.221
+A crash test killed the run at call 2.
+
+00:05:49.521 --> 00:05:52.576
+The resume started at call 2 in 5 of 5 runs.
+
+00:05:52.876 --> 00:05:55.715
+On this Mac, a run stops after one call.
+
+00:05:56.015 --> 00:05:58.794
+The resume starts at call two, and reads the bill.
+
+00:05:59.094 --> 00:06:01.980
+A resume can still stop early and make up an amount.
+
+00:06:02.280 --> 00:06:03.515
+So check the answer too.
+
+00:06:04.915 --> 00:06:07.996
+A dish that is on the stove at the crash starts again.
+
+00:06:08.296 --> 00:06:10.599
+Our save comes before the model call.
+
+00:06:10.899 --> 00:06:15.154
+So a kill during a tool call repeats that model call and its tools.
+
+00:06:15.454 --> 00:06:17.801
+So make each tool safe to run two times.
+
+00:06:18.101 --> 00:06:19.424
+A read tool is safe.
+
+00:06:19.724 --> 00:06:22.267
+A payment tool needs an idempotency key.
+
+00:06:22.567 --> 00:06:26.070
+The lesson Errors, retries, rate limits shows how.
+
+00:06:26.370 --> 00:06:29.111
+LangGraph saves a checkpoint after each step.
+
+00:06:29.411 --> 00:06:34.131
+Temporal saves each step for you, as the lesson Durable agents with Temporal shows.
+
+00:06:35.531 --> 00:06:38.321
+Now and then, Anna unplugs the phone on purpose.
+
+00:06:38.621 --> 00:06:40.600
+She checks that the timer still rings.
+
+00:06:40.900 --> 00:06:45.339
+That is fault injection: a test that breaks a part on purpose, to check that the right guard fires.
+
+00:06:45.639 --> 00:06:49.876
+The lab makes 6 faults, and it runs each fault 5 times on the small model.
+
+00:06:50.176 --> 00:06:52.616
+Each guard fired in four or five of five runs.
+
+00:06:52.916 --> 00:06:55.099
+The silent empty ok left no mark.
+
+00:06:55.399 --> 00:06:58.279
+In the fifth hang run, the model did not call the payment tool.
+
+00:06:58.579 --> 00:07:00.097
+So the timer had nothing to stop.
+
+00:07:01.497 --> 00:07:07.154
+Two answers had an amount that no tool gave, one in the hang row and one in the crash row.
+
+00:07:07.454 --> 00:07:08.998
+The faults did not cause them.
+
+00:07:09.298 --> 00:07:12.895
+The model guessed, and only a check of the answer finds a guess.
+
+00:07:13.195 --> 00:07:15.767
+Loops are the failure that research measured best.
+
+00:07:16.067 --> 00:07:20.681
+In one study, step repetition was 15.7% of the failures.
+
+00:07:20.981 --> 00:07:24.319
+Weak models loop more, and a small local model is in that group.
+
+00:07:24.619 --> 00:07:26.894
+So keep the step limit and the repeat check.
+
+00:07:28.294 --> 00:07:29.352
+Back to the kitchen.
+
+00:07:29.652 --> 00:07:32.566
+The supplier picks up the phone, and says nothing again.
+
+00:07:32.866 --> 00:07:34.964
+After five seconds, the timer rings.
+
+00:07:35.264 --> 00:07:38.294
+Ben tells the guest at once that the supplier gave no answer.
+
+00:07:38.594 --> 00:07:41.370
+In your code, find each tool call with no time limit.
+
+00:07:41.670 --> 00:07:46.283
+Then run the fault test after each change, as you run your unit tests.

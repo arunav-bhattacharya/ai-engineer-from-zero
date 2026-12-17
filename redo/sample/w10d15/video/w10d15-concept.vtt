@@ -1,0 +1,319 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:01.795
+You run a courier depot.
+
+00:00:02.095 --> 00:00:05.175
+Nina sends out each parcel, and she pays for all the fuel.
+
+00:00:05.475 --> 00:00:06.863
+Omar drives the small van.
+
+00:00:07.163 --> 00:00:10.172
+Sara drives the large van, and her fuel costs much more.
+
+00:00:10.472 --> 00:00:13.915
+At the end of a trip, a parcel arrives at a door, or it does not.
+
+00:00:14.215 --> 00:00:15.669
+The boss asks one question.
+
+00:00:15.969 --> 00:00:18.611
+Which van costs less for each parcel that arrives?
+
+00:00:20.010 --> 00:00:22.658
+Nina first counts the fuel of each trip.
+
+00:00:22.958 --> 00:00:26.778
+The small van uses little fuel per trip, so it looks cheap.
+
+00:00:27.078 --> 00:00:30.436
+But some trips end at the wrong door, and the parcel comes back.
+
+00:00:30.736 --> 00:00:34.042
+Those trips burned fuel too, and no parcel arrived.
+
+00:00:34.342 --> 00:00:37.300
+In your code, a cost per request has the same flaw.
+
+00:00:37.600 --> 00:00:39.988
+An agent with many cheap calls looks cheap.
+
+00:00:41.388 --> 00:00:45.207
+So Nina adds the fuel of every trip, also the lost trips.
+
+00:00:45.507 --> 00:00:47.444
+Then she divides by the parcels at the door.
+
+00:00:47.744 --> 00:00:52.657
+In your code, fuel is tokens, and a parcel at the door is a run that passes its check.
+
+00:00:52.957 --> 00:00:58.765
+That is the cost per successful task: the cost of all runs, divided by the runs that pass.
+
+00:00:59.065 --> 00:01:00.916
+A local run costs no money.
+
+00:01:01.216 --> 00:01:04.681
+So the unit is tokens and seconds, the time of your hardware.
+
+00:01:04.981 --> 00:01:10.007
+One study ranked agents by accuracy alone, and they became needlessly complex and costly.
+
+00:01:10.307 --> 00:01:12.749
+So report accuracy and cost side by side.
+
+00:01:14.149 --> 00:01:19.183
+The lab runs three tasks, ten times each, on a small agent loop with bill tools.
+
+00:01:19.483 --> 00:01:22.790
+The simple task asks how much is due on one bill.
+
+00:01:23.090 --> 00:01:25.207
+It passes with $84.20.
+
+00:01:25.507 --> 00:01:28.540
+The messy task is a sloppy message about a water payment.
+
+00:01:28.840 --> 00:01:34.118
+It passes when the answer says that the payment failed and that $41.75 is due.
+
+00:01:34.418 --> 00:01:38.882
+The third task asks about a gas bill, and no gas bill exists.
+
+00:01:39.182 --> 00:01:42.041
+It passes only when the answer gives no amount.
+
+00:01:43.441 --> 00:01:46.046
+The small model ran with all help docs in the prompt.
+
+00:01:46.346 --> 00:01:48.430
+22 of 30 tasks passed.
+
+00:01:48.730 --> 00:01:52.896
+The 30 runs used 74,868 tokens.
+
+00:01:53.196 --> 00:01:58.303
+Divided by 22 passes, one success cost 3,403 tokens.
+
+00:01:58.603 --> 00:02:00.777
+This is the real output of that run.
+
+00:02:01.077 --> 00:02:04.006
+The line of each task shows where the cost comes from.
+
+00:02:04.306 --> 00:02:07.242
+The messy task passed only 4 times in 10.
+
+00:02:08.642 --> 00:02:10.122
+Nina follows one trip.
+
+00:02:10.422 --> 00:02:14.540
+The van has three stops, and it comes back to the depot after each one.
+
+00:02:14.840 --> 00:02:20.078
+At each stop, the van carries the full catalogue again, and the notes of the stops before.
+
+00:02:20.378 --> 00:02:26.192
+In your code, each model call sends the prompt, the tools, the history and each tool result again.
+
+00:02:26.492 --> 00:02:33.070
+One messy run had 3 calls: 1,208, 1,375 and 1,451 input tokens.
+
+00:02:33.370 --> 00:02:36.430
+The output was small next to the input each time.
+
+00:02:36.730 --> 00:02:39.520
+So a long prompt costs you again at each step.
+
+00:02:40.920 --> 00:02:44.455
+Ollama gives exact token counts in each reply.
+
+00:02:44.755 --> 00:02:48.874
+Do not count with tiktoken, which uses the encodings of OpenAI.
+
+00:02:49.174 --> 00:02:53.210
+The input count of Ollama also includes the tokens that come from the cache.
+
+00:02:53.510 --> 00:03:01.630
+The same docs and the same question two times: the second call read 767 of 771 tokens from the cache.
+
+00:03:01.930 --> 00:03:05.410
+A new question after the same docs read almost nothing from the cache.
+
+00:03:05.710 --> 00:03:07.968
+So test the cache on your own model.
+
+00:03:09.368 --> 00:03:13.700
+Now the two vans run the same 30 tasks, with only the rules in the prompt.
+
+00:03:14.001 --> 00:03:17.323
+The large model costs 20 times more per token.
+
+00:03:17.623 --> 00:03:18.375
+Make a guess.
+
+00:03:18.675 --> 00:03:21.763
+Which model uses fewer tokens for each task that passes?
+
+00:03:25.463 --> 00:03:29.147
+The large model used fewer tokens per pass in each of the three runs.
+
+00:03:29.447 --> 00:03:38.836
+The small model needed 1,385 to 1,574 tokens per pass, and the large one 1,197 to 1,316.
+
+00:03:39.136 --> 00:03:41.164
+The messy task makes the difference.
+
+00:03:41.464 --> 00:03:44.997
+The small model passed it only 1, 2 and 1 times in 10.
+
+00:03:45.297 --> 00:03:47.362
+Each lost trip still burns fuel.
+
+00:03:47.662 --> 00:03:56.218
+So one messy success cost the small model 13,320 tokens, and the large one 3,462.
+
+00:03:57.618 --> 00:04:00.711
+But Sara pays 20 times more for her fuel.
+
+00:04:01.011 --> 00:04:05.346
+So in dollars, the small model is still 15 to 18 times cheaper.
+
+00:04:05.646 --> 00:04:11.221
+So the cheaper model raised the tokens per success, and it lowered the dollars per success.
+
+00:04:11.521 --> 00:04:14.868
+Count what you pay for: your hardware time, or a price per token.
+
+00:04:15.168 --> 00:04:17.036
+The rule is simple arithmetic.
+
+00:04:17.336 --> 00:04:22.308
+Cost per success is the cost per attempt divided by the success rate.
+
+00:04:22.608 --> 00:04:27.008
+A model at 1 cent and 50% costs 2 cents per success.
+
+00:04:27.308 --> 00:04:31.958
+A model at 3 cents and 95% costs about 3.2 cents.
+
+00:04:33.358 --> 00:04:35.009
+A cascade uses both vans.
+
+00:04:35.309 --> 00:04:40.031
+It sends a task to the small model first, and to the large one when a check fails.
+
+00:04:40.331 --> 00:04:43.674
+The lesson Cost control and model routing builds such a router.
+
+00:04:43.974 --> 00:04:48.094
+A cascade works only when your code can see the failure, and when a retry is safe.
+
+00:04:49.494 --> 00:04:51.659
+Nina looks in the van of Omar.
+
+00:04:51.959 --> 00:04:55.815
+A heavy catalogue rides along on each trip, and no stop needs it.
+
+00:04:56.115 --> 00:04:59.108
+The first setup put all seven help docs in the prompt.
+
+00:04:59.408 --> 00:05:01.601
+The second setup kept only three rules.
+
+00:05:01.901 --> 00:05:05.419
+The input fell by more than half, and the passes stayed about the same.
+
+00:05:05.719 --> 00:05:08.824
+These are the token counts of the three runs of each setup.
+
+00:05:09.124 --> 00:05:11.980
+So the tokens per pass fell by more than half too.
+
+00:05:13.380 --> 00:05:15.078
+But a cut can go too far.
+
+00:05:15.378 --> 00:05:19.778
+Take out a fact that a task needs, and that task fails more.
+
+00:05:20.078 --> 00:05:22.585
+Each failure adds tokens and no pass.
+
+00:05:22.885 --> 00:05:25.371
+So run the whole task set after each cut.
+
+00:05:25.671 --> 00:05:29.677
+A prompt cache also lowers the cost of a long start that does not change.
+
+00:05:29.977 --> 00:05:34.117
+On a paid API, a cache read costs a tenth of the input price.
+
+00:05:34.417 --> 00:05:36.940
+It helps only when the stable part comes first.
+
+00:05:38.340 --> 00:05:40.581
+Now Nina writes the report for the boss.
+
+00:05:40.881 --> 00:05:43.458
+The same 30 runs give three different numbers.
+
+00:05:43.758 --> 00:05:47.727
+Per run, the cost is 2,496 tokens.
+
+00:05:48.027 --> 00:05:49.575
+That hides the failed tasks.
+
+00:05:49.875 --> 00:05:54.078
+Per pass with the failed runs dropped, it is 2,330.
+
+00:05:54.378 --> 00:05:57.776
+The failed runs were the longest, so they vanish from the bill.
+
+00:05:58.076 --> 00:06:02.581
+With every run counted, one pass cost 3,403 tokens.
+
+00:06:02.881 --> 00:06:04.216
+That is the honest number.
+
+00:06:04.516 --> 00:06:06.651
+A study of coding agents found the same thing.
+
+00:06:06.951 --> 00:06:09.200
+A failed run is often the longest run.
+
+00:06:10.600 --> 00:06:12.337
+One run is not enough.
+
+00:06:12.637 --> 00:06:19.272
+Three runs of the same setup gave 3,403 to 3,759 tokens per pass.
+
+00:06:19.572 --> 00:06:22.660
+The messy task passed 1 to 4 times in 10.
+
+00:06:22.960 --> 00:06:28.093
+With 1 pass, its cost per success was 36,315 tokens.
+
+00:06:28.393 --> 00:06:33.787
+So the report gives the pass rate as a range, and the tokens per pass with every run counted.
+
+00:06:34.087 --> 00:06:39.646
+It gives the seconds per pass on a named machine, and dollars only at a named price and its date.
+
+00:06:39.946 --> 00:06:40.900
+Prices change.
+
+00:06:41.200 --> 00:06:45.124
+The price of one model fell 80% after its launch.
+
+00:06:46.524 --> 00:06:47.504
+Back to the depot.
+
+00:06:47.804 --> 00:06:52.265
+The boss asks again, and the report answers with ranges and every trip counted.
+
+00:06:52.565 --> 00:06:57.586
+In your code, count the tokens of whole runs, with every retry and every failure.
+
+00:06:57.886 --> 00:07:02.104
+Divide by the runs that pass, and repeat the runs before you trust a difference.
