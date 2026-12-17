@@ -111,7 +111,7 @@
       var l = D.Connect(B.app, B.model, { heads: 'both' });
       var ents = D.App({ x: B.app.x, y: B.app.y, highlight: lt >= L[1] }) + D.Model({ x: B.model.x, y: B.model.y, mat: 'green', glow: true, highlight: lt < L[1] }) +
         D.Form({ x: -42, y: 77, title: 'schema', rows: ROWS(bad ? ['ok', 'bad', 'ok'] : []), mat: 'purple', highlight: bad });
-      var over = name(B.app, 'llm.py: chat()') + name(B.model, 'A small local model');
+      var over = name(B.app, 'llm.py: chat()') + P({ x: B.model.x, y: B.model.y - 44, text: 'A small local model', tone: 'plain' });   // above the chip: under it, the card sat on the link
       over += pill(B.model.x - 160, B.model.y, 'odd output, now and then', 'sand', inA(lt, f(0, .5)));
       over += rail('A fallback for any provider: it needs only chat()', 'ink', inA(lt, L[1] + .2));
       over += pill(COL(2).x, COL(2).y + 40, '1. schema in the system prompt', 'violet', inA(lt, L[2] + .1));
@@ -147,12 +147,12 @@
       var l = D.Connect(GD.app, GD.model, { heads: 'both' });
       var ents = D.App({ x: GD.app.x, y: GD.app.y, highlight: lt < L[1] }) + D.Model({ x: GD.model.x, y: GD.model.y, mat: 'green', glow: true, highlight: big }) +
         D.Table({ x: GD.log.x, y: GD.log.y, rows: 4, cols: 3, status: ['bad', tries > 1 ? 'bad' : '', tries > 2 ? 'bad' : ''], highlight: lt >= L[1] && lt < L[2] });
-      var over = name(GD.app, 'MAX_TRIES = 3') + name(GD.model, big ? 'qwen3.5:9b: about 7 GB' : 'qwen3.5:4b') + name(GD.log, 'Log every retry', 'file');
+      var over = name(GD.app, 'MAX_TRIES = 3') + name(GD.model, big ? 'qwen3.5:9b: 6.6 to 7.6 GB' : 'qwen3.5:4b') + name(GD.log, 'Log every retry', 'file');
       over += pill(GD.app.x + 10, GD.app.y - 66, tries >= 3 && lt < L[1] ? 'try 3 failed: raise' : 'try ' + tries, tries >= 3 ? 'danger' : 'plain', lt < L[1] ? 1 : 0);
       over += rail('A few tries, then raise. Never loop forever.', 'ink', inA(lt, L[0] + .2) * (lt < L[2] ? 1 : 0));
       over += pill(COL(0).x, COL(0).y, 'retries often? fix the prompt', 'sand', inA(lt, f(1, .55)));
       over += rail('Ollama docs: schema in the prompt, temperature 0', 'mint', inA(lt, L[2] + .2));
-      if (big) over += pill(GD.model.x + 10, GD.model.y - 66, 'runs well in 32 GB of memory', 'mint', inA(lt, f(3, .5)));
+      if (big) over += pill(GD.model.x + 10, GD.model.y - 66, 'not measured in this lesson', 'sand', inA(lt, f(3, .5)));
       var pk = lt < L[1] ? loop(l.pts, lt, .3, 99, 1.2, 'msg', false, 'rect') : loop(l.pts, lt, L[1], 99, 1.3, 'req');
       return { links: l.svg, ents: ents, packets: pk, over: over };
     },
