@@ -1,0 +1,289 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:01.705
+It is Monday morning.
+
+00:00:02.005 --> 00:00:04.823
+Emma opens the help chat of your bill-payment app.
+
+00:00:05.123 --> 00:00:07.809
+A payment came back from the bank with a short code.
+
+00:00:08.109 --> 00:00:10.888
+She types: What does R03 mean?
+
+00:00:11.188 --> 00:00:12.897
+Your bot searches by meaning.
+
+00:00:13.197 --> 00:00:19.064
+The chunks for R01, R02 and R03 come back close together.
+
+00:00:19.364 --> 00:00:24.068
+The bot explains R01: the account did not have enough money.
+
+00:00:24.368 --> 00:00:26.617
+Emma adds funds and pays again.
+
+00:00:26.917 --> 00:00:31.127
+The payment comes back a second time, with R03 again.
+
+00:00:32.527 --> 00:00:37.354
+Vector search compares the embedding of the question with the embedding of each chunk.
+
+00:00:37.654 --> 00:00:40.920
+An embedding squeezes the whole chunk into one list of numbers.
+
+00:00:41.220 --> 00:00:45.093
+A short code like R03 is one small piece of that chunk.
+
+00:00:45.393 --> 00:00:49.111
+All the return-code chunks say that your bank sent the payment back.
+
+00:00:49.411 --> 00:00:51.164
+So their vectors sit close together.
+
+00:00:51.464 --> 00:00:53.563
+The question lands in the middle of that group.
+
+00:00:53.863 --> 00:00:56.859
+Vector search can rank the R01 chunk first.
+
+00:00:58.259 --> 00:01:02.356
+On the test Mac, the vector search put R03 first this time.
+
+00:01:02.656 --> 00:01:03.676
+But look at the scores.
+
+00:01:03.976 --> 00:01:07.164
+The four code chunks sit within a few hundredths of each other.
+
+00:01:07.464 --> 00:01:10.430
+With a group that tight, the order is close to a coin toss.
+
+00:01:10.730 --> 00:01:12.764
+A plain word match never makes that mistake.
+
+00:01:14.164 --> 00:01:18.695
+Suppose that you search a stack of fifty help pages by hand, for the word payment.
+
+00:01:18.995 --> 00:01:20.375
+Forty pages contain it.
+
+00:01:20.675 --> 00:01:22.694
+That match tells you almost nothing.
+
+00:01:22.994 --> 00:01:26.641
+Now search for R03: one page contains it, and you are done.
+
+00:01:26.941 --> 00:01:29.663
+Your eyes already give rare words more weight.
+
+00:01:29.963 --> 00:01:32.476
+BM25 puts that habit into a formula.
+
+00:01:33.876 --> 00:01:37.361
+BM25 is the classic keyword ranking formula.
+
+00:01:37.661 --> 00:01:40.931
+It scores each chunk by the question words that it contains.
+
+00:01:41.231 --> 00:01:42.599
+Rare words count more.
+
+00:01:42.899 --> 00:01:47.699
+This weight is IDF: the fewer chunks a word is in, the higher its weight.
+
+00:01:47.999 --> 00:01:52.384
+But each repeat helps less and less, and long chunks are scaled down.
+
+00:01:52.684 --> 00:01:57.312
+The defaults are k1 1.2 and b 0.75.
+
+00:01:57.612 --> 00:02:00.430
+The lab prints the weights of the course docs for you.
+
+00:02:00.730 --> 00:02:04.135
+The weight of R03 is far above the weight of payment.
+
+00:02:05.535 --> 00:02:07.802
+Perhaps you think that a model does this better.
+
+00:02:08.102 --> 00:02:12.306
+BM25 needs no model, no GPU and no training.
+
+00:02:12.606 --> 00:02:17.423
+It only counts words and does arithmetic, so it gives the same scores on every machine.
+
+00:02:17.723 --> 00:02:20.281
+The course file implements it in about 20 lines.
+
+00:02:20.581 --> 00:02:24.459
+For a real corpus, use a library such as bm25s.
+
+00:02:25.859 --> 00:02:28.941
+Next, a different customer writes: My payment bounced.
+
+00:02:29.241 --> 00:02:32.003
+Your help docs never use the word bounced, only returned.
+
+00:02:32.303 --> 00:02:34.548
+So BM25 finds nothing.
+
+00:02:34.848 --> 00:02:38.760
+Vector search finds the chunk about failed payments, because the meaning is close.
+
+00:02:39.060 --> 00:02:42.078
+So keyword search and vector search make opposite mistakes.
+
+00:02:43.478 --> 00:02:45.929
+Run both, and each one covers the other.
+
+00:02:46.229 --> 00:02:50.269
+That is hybrid search: two searches, then one merged list.
+
+00:02:50.569 --> 00:02:54.119
+Split text into words the same way for chunks and for questions.
+
+00:02:54.419 --> 00:02:57.057
+Lowercase everything and remove punctuation.
+
+00:02:57.357 --> 00:03:01.897
+The lab runs BM25, vectors and hybrid on five questions.
+
+00:03:02.197 --> 00:03:07.479
+BM25 misses the typo autopy, because no chunk contains it.
+
+00:03:07.779 --> 00:03:09.884
+The second search costs very little.
+
+00:03:10.184 --> 00:03:13.489
+Both searches are tiny next to the call to the chat model.
+
+00:03:13.789 --> 00:03:16.685
+Now you hold two ranked lists, and the model needs one.
+
+00:03:16.985 --> 00:03:18.750
+Make a guess: how do you merge them?
+
+00:03:22.450 --> 00:03:25.116
+Your first idea is perhaps to add the two scores.
+
+00:03:25.416 --> 00:03:26.447
+Look at them first.
+
+00:03:26.747 --> 00:03:32.238
+A BM25 score has no fixed range: R03 gets 3.01.
+
+00:03:32.538 --> 00:03:35.392
+A cosine similarity sits between -1 and 1.
+
+00:03:35.692 --> 00:03:39.210
+Add them, and BM25 drowns out the vectors every time.
+
+00:03:39.510 --> 00:03:41.850
+Raw scores from two searches do not mix.
+
+00:03:43.250 --> 00:03:47.196
+Reciprocal rank fusion, or RRF, ignores the scores.
+
+00:03:47.496 --> 00:03:48.975
+It uses the positions only.
+
+00:03:49.275 --> 00:03:53.985
+In each list, the chunk at a rank gets one divided by sixty plus that rank.
+
+00:03:54.285 --> 00:03:57.036
+The fused score is the sum over the lists.
+
+00:03:57.336 --> 00:04:02.178
+The constant 60 comes from the 2009 paper that introduced RRF.
+
+00:04:02.478 --> 00:04:05.210
+The authors found it near-optimal, but not critical.
+
+00:04:05.510 --> 00:04:09.112
+With 60, rank 1 and rank 2 differ by under 2 percent.
+
+00:04:09.412 --> 00:04:11.279
+So one list cannot take over.
+
+00:04:12.679 --> 00:04:16.822
+Fuse the lists by hand: in the keyword list, R03 is first.
+
+00:04:17.122 --> 00:04:19.621
+In the vector list of the lesson, it is third.
+
+00:04:19.921 --> 00:04:24.673
+R03 collects two shares, 0.0323 in total.
+
+00:04:24.973 --> 00:04:29.367
+R01 is in one list only, with 0.0164.
+
+00:04:29.667 --> 00:04:33.038
+A good place in both lists beats a great place in one.
+
+00:04:33.338 --> 00:04:35.325
+That is the effect of RRF.
+
+00:04:35.625 --> 00:04:40.689
+Picture two clerks: one reads labels letter by letter, the other understands what you mean.
+
+00:04:40.989 --> 00:04:43.726
+You take the folders near the top of both lists.
+
+00:04:45.126 --> 00:04:47.996
+In production, you run both searches inside the database.
+
+00:04:48.296 --> 00:04:52.299
+Postgres has keyword search built in, called full-text search.
+
+00:04:52.599 --> 00:04:55.227
+The query makes one ranked list for each search.
+
+00:04:55.527 --> 00:05:00.630
+It joins them on the chunk id, and it scores with one divided by sixty plus the rank.
+
+00:05:00.930 --> 00:05:07.824
+On the course Postgres, R03 comes first, with an RRF score of 0.0323.
+
+00:05:09.224 --> 00:05:10.282
+Now the trap.
+
+00:05:10.582 --> 00:05:14.418
+The ranking functions of Postgres use no information across documents.
+
+00:05:14.718 --> 00:05:20.446
+So a rare word like R03 weighs the same as a common word like payment.
+
+00:05:20.746 --> 00:05:22.750
+That is not BM25.
+
+00:05:23.050 --> 00:05:26.401
+For raw user input, use websearch_to_tsquery.
+
+00:05:26.701 --> 00:05:28.561
+It never raises a syntax error.
+
+00:05:28.861 --> 00:05:32.307
+For true BM25 inside Postgres, extensions exist.
+
+00:05:32.607 --> 00:05:36.513
+pg_textsearch reached version 1.0 in April 2026.
+
+00:05:37.913 --> 00:05:38.760
+Back to Monday.
+
+00:05:39.060 --> 00:05:46.417
+BM25 catches the exact code, vectors catch the meaning, and RRF lets the two lists agree.
+
+00:05:46.717 --> 00:05:49.335
+The bot tells Emma that the bank found no account.
+
+00:05:49.635 --> 00:05:52.457
+She checks the account numbers, and the payment goes through.
+
+00:05:52.757 --> 00:05:56.278
+In your own search code, find one question with an exact code.
+
+00:05:56.578 --> 00:05:58.408
+Then check where its chunk lands.
