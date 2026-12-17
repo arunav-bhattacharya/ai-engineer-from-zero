@@ -1,0 +1,137 @@
+{
+ "lesson": "w08d12",
+ "note": "Guided tour of the stage, one story. Place: your kitchen at dinner time. People: Ben, the cook (the model), and Anna, the manager (your harness). Stake: a supplier who takes the call and never answers, and a guest who waits. Search: one order, from the rail to the phone to the log book. First fix that fails: one clock for the whole evening, read only between two dishes. Turn: a timer on each call, a red FAILED note on an empty box, a photo of the board before each dish, and a fire drill. Return: the same guest gets a clear answer, and then the tools in your own code. One beat is one narration line and the diagram state while it is spoken (scenes/w08d12.js reads the beat index). 'say' is what the voice reads when it differs from the caption.",
+ "steps": [
+  {
+   "beats": [
+    {
+     "text": "You run a busy kitchen. Ben, the cook, decides which dish comes next. Anna, the manager, runs everything else."
+    },
+    {
+     "text": "Anna keeps the orders on the rail, writes each step in the log book, and decides when the kitchen closes."
+    },
+    {
+     "text": "Ben stands for the model. Anna stands for your harness: all the code around the loop."
+    },
+    {
+     "text": "Each framework closes at a different hour: 10 turns, no limit, or about 10,000 steps.",
+     "say": "Each framework closes at a different hour: ten turns, no limit, or about ten thousand steps."
+    },
+    {
+     "text": "Then one evening, Ben calls the fish supplier. The supplier picks up the phone, and says nothing."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The model picks the step. The harness decides how a run ends."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Ben waits at the phone. The guest at the counter waits too. After two minutes, nobody has an answer."
+    },
+    {
+     "text": "Anna has a clock for the whole evening. She reads it only between two dishes."
+    },
+    {
+     "text": "In your code, the run limit is that clock. The loop reads it only before a model call."
+    },
+    {
+     "text": "So Anna puts a timer on each call. After 5 seconds, Ben hangs up and writes FAILED.",
+     "say": "So Anna puts a timer on each call. After five seconds, Ben hangs up and writes the word failed."
+    },
+    {
+     "text": "In 5 of 5 runs, the model told the guest that the data was not available. No run invented a status.",
+     "say": "In five of five runs, the model told the guest that the data was not available. No run invented a status."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The run clock cannot stop a hung tool."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Next, a box arrives from the bill service. The label says ok. The box is empty."
+    },
+    {
+     "text": "Ben did not guess an amount this time. But the log book shows no failure, so Anna thinks all is well."
+    },
+    {
+     "text": "So Anna checks each box. An empty box gets a red note: FAILED, no data.",
+     "say": "So Anna checks each box. An empty box gets a red note: failed, no data."
+    },
+    {
+     "text": "A study found the same rule: an ok with no data made the model invent an answer 45.3% of the time.",
+     "say": "A study found the same rule: an ok with no data made the model invent an answer forty-five point three percent of the time."
+    },
+    {
+     "text": "With the red note, 5 of 5 runs show the failure, and each run ends sooner.",
+     "say": "With the red note, five of five runs show the failure, and each run ends sooner."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Check the data in your code. Send FAILED when it is empty."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Before each dish, Anna takes a photo of the order board."
+    },
+    {
+     "text": "One evening, the power goes out in the middle of order 2. Ben goes home.",
+     "say": "One evening, the power goes out in the middle of order two. Ben goes home."
+    },
+    {
+     "text": "The next cook reads the photo and starts at order 2. Order 1 does not run again.",
+     "say": "The next cook reads the photo and starts at order two. Order one does not run again."
+    },
+    {
+     "text": "A dish that was on the stove at the crash starts again. So each step must be safe to do two times."
+    },
+    {
+     "text": "In your code, the photo is the list of messages, saved to a file before each model call."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Save before each call. Make each tool safe to run two times."
+   ]
+  },
+  {
+   "beats": [
+    {
+     "text": "Once a week, Anna unplugs the phone on purpose, and she checks that each timer rings."
+    },
+    {
+     "text": "She breaks each part 5 times: a hung call, an error, an empty box and a crash.",
+     "say": "She breaks each part five times: a hung call, an error, an empty box and a crash."
+    },
+    {
+     "text": "Each guard fired in 4 or 5 of 5 runs. The empty ok with no check left no mark.",
+     "say": "Each guard fired in four or five of five runs. The empty ok with no check left no mark."
+    },
+    {
+     "text": "Loops are the failure that research measured best: step repetition was 15.7% of failures in one study.",
+     "say": "Loops are the failure that research measured best: step repetition was fifteen point seven percent of failures in one study."
+    },
+    {
+     "text": "Now the same guest gets a clear answer each time. Which tool in your code has no timer?"
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Break each part on purpose, more than one time."
+   ]
+  }
+ ]
+}

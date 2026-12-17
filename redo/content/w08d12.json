@@ -1,0 +1,444 @@
+{
+ "id": "w08d12",
+ "title": "Harness engineering: the code around the agent loop",
+ "minutes": 45,
+ "goal": "You can name the parts of an agent harness. You can add them to your loop: a time limit for each tool, a clear FAILED, a saved state and a trace. You can also test each part with a fault that you make on purpose.",
+ "guess": {
+  "q": "The payment service takes the call and never answers. Your loop has a limit of 60 seconds for the run. When does the run stop?",
+  "options": [
+   "After 60 seconds, because the run limit also stops each part of the run",
+   "After 5 seconds, because the tool library has a short default limit",
+   "It does not stop: the loop reads its clock only between steps",
+   "At once, because the model sees that the tool does not answer"
+  ],
+  "answer": 2,
+  "why": "The loop reads the run clock before a model call. A hung tool blocks the loop before that check. Only a limit for each tool call ends the wait."
+ },
+ "terms": [
+  {
+   "term": "Harness",
+   "plain": "All the code around the model: the loop, the tools, the limits, the state, the logs and the checks."
+  },
+  {
+   "term": "Tool time limit",
+   "plain": "The most time for one tool call. After it, the harness sends an error result to the model."
+  },
+  {
+   "term": "Silent failure",
+   "plain": "A tool result that says ok, but has no data or wrong data."
+  },
+  {
+   "term": "Checkpoint",
+   "plain": "A saved state of a run, so that the run can go on after a stop or a crash."
+  },
+  {
+   "term": "Fault injection",
+   "plain": "A test that breaks a part on purpose, to check that the right guard fires."
+  }
+ ],
+ "sections": [
+  {
+   "h": "A harness is all the code that is not the model",
+   "body": "Put a harness around the loop before a real user sends it a question. The harness is all the code, the settings and the logic that are not the model.\n\n[LangChain wrote it as a formula](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (10 March 2026): Agent = Model + Harness. [OpenAI made the name \"harness engineering\" known](https://openai.com/index/harness-engineering/) (11 February 2026). Its team built a product where Codex wrote all the code, and the engineers built the environment, the checks and the feedback around it.\n\nYou know most parts from w08d3. The figure shows them as one piece of code:\n\n- A time limit for each tool call.\n- Limits for steps and tokens.\n- A stop reason for each run.\n- A saved state, so that a stopped run can go on.\n- A trace, with one line for each model call and each tool call.\n\n[Birgitta Böckeler](https://www.martinfowler.com/articles/exploring-gen-ai/harness-engineering.html) (2 April 2026) adds a split that helps you plan. Guides act before the model acts, such as a system prompt or a tool description. Sensors check after it acts, such as a test or a check in code. Each part of your harness is one of the two.\n\nEach framework has a different default for the stop:\n\n| Framework | Default stop |\n|---|---|\n| OpenAI Agents SDK | 10 turns, then `MaxTurnsExceeded` |\n| Claude Agent SDK | no limit until you set `max_turns` or `max_budget_usd` |\n| LangGraph | `recursion_limit`, about 10,000 steps in new versions |\n\nOlder LangGraph versions used a much smaller limit. So read the default of your version, and set your own limit.\n\n`w08/harness.py` puts the parts around `run_agent` of w08d3. A normal run on the test Mac printed this trace:\n\n```text\ncall 1: 495 tokens, stop_reason tool_use\n  tool get_payment_status {\"payment_id\": \"PAY-0042\"}: 0.0 s\n  tool get_payment_status {\"payment_id\": \"PAY-0043\"}: 0.0 s\ncall 2: 684 tokens, stop_reason tool_use\n  tool get_bill {\"bill_id\": \"BILL-1002\"}: 0.0 s\ncall 3: 811 tokens, stop_reason end_turn\nstop: answer after 3 calls, 1990 tokens, 7.5 s in this run\n```\n\nNext action: run the box below, and read your own trace.",
+   "refs": [
+    {
+     "title": "The anatomy of an agent harness (LangChain, 10 March 2026)",
+     "url": "https://www.langchain.com/blog/the-anatomy-of-an-agent-harness",
+     "kind": "read"
+    },
+    {
+     "title": "Harness engineering (OpenAI, 11 February 2026)",
+     "url": "https://openai.com/index/harness-engineering/",
+     "kind": "read"
+    },
+    {
+     "title": "Harness engineering (Birgitta Böckeler, martinfowler.com, 2 April 2026)",
+     "url": "https://www.martinfowler.com/articles/exploring-gen-ai/harness-engineering.html",
+     "kind": "read"
+    },
+    {
+     "title": "How the agent loop works (Claude Agent SDK docs)",
+     "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Read the trace of one run",
+    "minutes": 4,
+    "steps": [
+     "Make `w08/harness.py` from the Code section. `run_agent` in `w08/agent_loop.py` needs the argument `messages` of w08d3.",
+     "Run `uv run python w08/harness.py`.",
+     "Find the stop line. Then open `traces/harness_trace.jsonl`."
+    ],
+    "expect": "One `call` line for each model call, and one `tool` line for each tool call with its seconds. Our normal runs had 1 to 3 calls and about 500 to 2,000 tokens. A run with 3 calls reads the bill and says $41.75. A run that stops early can invent an amount, as in w08d3."
+   },
+   "fig": {
+    "id": "parts",
+    "title": "The loop picks the steps. The harness decides how a run ends",
+    "lead": "The parts of `w08/harness.py` around `run_agent`.",
+    "caption": "The accent is the time limit for each tool. The next part shows why: without it, our run with a hung tool did not end."
+   }
+  },
+  {
+   "h": "A tool that hangs, and a tool that breaks",
+   "body": "Give each tool call its own time limit. The time limit of the run cannot stop a tool that never answers.\n\nWe made `get_payment_status` hang: the service takes the call and sends nothing back. With no tool limit, the run did not end. We stopped it after 120 seconds. Our loop has a 60-second limit for the run, but it never fired. The loop reads the clock only before a model call, and no model call came.\n\nWith a limit of 5 seconds for each tool, the figure shows what happens. The harness stops waiting, and it gives the model a result that starts with `FAILED`. In 5 of 5 runs, the model told the user that the data was not available. No run said that a payment went through. Each run took 12.5 to 20.8 seconds on the test Mac, with other jobs on it.\n\n```text\ncall 1: 495 tokens, stop_reason tool_use\n  tool get_payment_status {\"payment_id\": \"PAY-0042\"}: 5.0 s, error\n  tool get_payment_status {\"payment_id\": \"PAY-0043\"}: 5.0 s, error\ncall 2: 607 tokens, stop_reason end_turn\nstop: answer after 2 calls, 1102 tokens, 20.8 s in this run\n```\n\nLook at the stop reason: `answer`. Only the trace shows the two errors. So count the tool errors on a dashboard, next to the stop reasons.\n\nA tool that raises an exception is the same problem. `guarded()` catches it and sends `FAILED` with the name of the exception. In the fault test of the last part, the model gave no invented amount in 5 of 5 runs with a broken `get_bill`.\n\nThe SDKs have the same part. The [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/tools/) takes `@function_tool(timeout=...)`, and by default it sends the time-out to the model as an error result. [Temporal](https://docs.temporal.io/encyclopedia/detecting-activity-failures) calls it a Start-To-Close Timeout.\n\nNext action: run the box below, with and without a tool limit.",
+   "refs": [
+    {
+     "title": "Tools: timeouts (OpenAI Agents SDK docs)",
+     "url": "https://openai.github.io/openai-agents-python/tools/",
+     "kind": "docs"
+    },
+    {
+     "title": "Detecting Activity failures (Temporal docs)",
+     "url": "https://docs.temporal.io/encyclopedia/detecting-activity-failures",
+     "kind": "docs"
+    },
+    {
+     "title": "threading: Thread.join with a timeout (Python docs)",
+     "url": "https://docs.python.org/3/library/threading.html",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Make a tool hang",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run python w08/harness.py --hang get_payment_status`.",
+     "Run it again with `--tool-seconds 0` at the end. Press Ctrl+C after one minute.",
+     "Compare the last lines of the two runs."
+    ],
+    "expect": "The first run has two tool lines that end with `5.0 s, error`, and the model says that the data is not available. Our runs took 12.5 to 20.8 seconds. The second run prints `call 1` and then nothing, until you press Ctrl+C."
+   },
+   "fig": {
+    "id": "hang",
+    "title": "A time limit turns a hung tool into a result that the model can read",
+    "lead": "One tool call that never gets an answer.",
+    "caption": "The run clock is not in this picture, because the loop reads it only before a model call."
+   }
+  },
+  {
+   "h": "An empty ok hides the failure",
+   "body": "Check each tool result for data in your code, and send FAILED when it has none. A tool that says \"ok\" with no data hides the failure from your harness.\n\nA study at NeurIPS 2026 tested this with 1,024 items ([poster](https://neurips.cc/virtual/2026/179974)). When the tool result had an error status, the model invented an answer 0.0% of the time. When the tool said \"ok\" with empty, old or broken data, it invented an answer 45.3% of the time. One instruction to print OK or FAILED cut that to 0.87%.\n\nWe did the same test on the local model. The bill service answered `{\"id\": \"BILL-1002\", \"status\": \"ok\"}`, with no amount. The question was: \"How much is due on bill BILL-1002?\" The figure shows 5 runs for each setup:\n\n- Silent: the harness sends the empty result as it is. The trace marked no failure in 5 of 5 runs, and a run took 7.3 seconds.\n- Loud: `guarded()` sees a result with no data, and it sends `FAILED` with the reason. The trace marked the failure in 5 of 5 runs, and a run took 1.3 seconds.\n\nOur small model invented no amount in the 10 runs. It said that the bill had no amount. That is luck, and the study above shows that you cannot count on it. The silent setup has a second cost: your code, your trace and your dashboard believe that the tool worked.\n\nAn HTTP 200 with an empty body is the same case. The service does not check the data for you.\n\nNext action: run the fault test of the last part, and compare the two `empty ok` lines.",
+   "refs": [
+    {
+     "title": "Tool status and invented answers (NeurIPS 2026 poster)",
+     "url": "https://neurips.cc/virtual/2026/179974",
+     "kind": "read"
+    },
+    {
+     "title": "Writing effective tools for agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "silent",
+    "title": "A loud FAILED marks each empty result, and the run ends sooner",
+    "lead": "The same empty bill, 5 runs for each setup.",
+    "caption": "`qwen3.5:4b` on the test Mac, from `w08/fault_grid.py`. In both setups, no answer had an invented amount."
+   }
+  },
+  {
+   "h": "Save the state, and resume after a crash",
+   "body": "Save the state before each model call. Then a run that stops can go on from the last save, and it does not pay again for the calls before it.\n\nThe state of our loop is one list: the messages. `saving()` writes it to `traces/harness_state.json` before each model call, with the number of calls and the tokens. The figure shows a crash at call 2. The resume reads the file and starts at call 2. Call 1 does not run again.\n\nWe tested it in two ways on the test Mac:\n\n1. A stop by the step limit. With `--steps 1`, the run stopped with the reason `steps` after one call (495 tokens). With `--resume`, it made two new calls and answered $41.75. We did this 3 times, and the resume never ran call 1 again.\n2. A crash. The fault test kills the run at call 2, and then resumes it. The resume started at call 2 in 5 of 5 runs.\n\nA crash in the middle of a step loses that step. Our save comes before the model call, so a kill during a tool call repeats that model call and its tools. So make each tool safe to run two times, as in w03d5. A read tool is safe. A payment tool needs an idempotency key.\n\nThe frameworks have the same part. [LangGraph](https://docs.langchain.com/oss/python/langgraph/persistence) saves a checkpoint after each step, with `InMemorySaver`, `SqliteSaver` or `PostgresSaver`. The Claude Agent SDK resumes a session by its `session_id`. Temporal saves each step for you, and w09d5 shows it.\n\nNext action: run the box below, stop a run, and resume it.",
+   "refs": [
+    {
+     "title": "Persistence and checkpointers (LangGraph docs)",
+     "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+     "kind": "docs"
+    },
+    {
+     "title": "Effective harnesses for long-running agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Stop a run, and resume it",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w08/harness.py --steps 1`.",
+     "Open `traces/harness_state.json`, and find the two tool results.",
+     "Run `uv run python w08/harness.py --resume`."
+    ],
+    "expect": "The first run ends with `stop: steps after 1 calls`. The resume starts at `call 2`, reads BILL-1002 in most runs, and ends with `stop: answer after 3 calls`."
+   },
+   "fig": {
+    "id": "resume",
+    "title": "A save before each call lets a run go on, without the first call again",
+    "lead": "One run that stops at call 2.",
+    "caption": "The save holds the messages, the number of calls and the tokens. A crash during a tool call repeats that step."
+   }
+  },
+  {
+   "h": "Break it on purpose, more than one time",
+   "body": "Break each part of the harness on purpose, and run each break more than one time. One good run proves nothing.\n\n`w08/fault_grid.py` makes six faults, and checks that the right guard fires. It runs each fault 5 times on `qwen3.5:4b`:\n\n| Fault | Guard fired | Invented amount | Seconds per run | Stop reasons |\n|---|---|---|---|---|\n| hang | 4 of 5 | 1 of 5 | 11.1 | 1,046 | answer 5 |\n| raises | 5 of 5 | 0 of 5 | 6.1 | 959 | answer 5 |\n| empty ok, silent | 0 of 5 | 0 of 5 | 7.3 | 971 | answer 5 |\n| empty ok, loud | 5 of 5 | 0 of 5 | 1.3 | 952 | answer 5 |\n| pending | 0 of 5 | 0 of 5 | 7.1 | 1,158 | answer 5 |\n| crash | 5 of 5 | 1 of 5 | 4.6 | 1,487 | answer 5 |\n\nRead the rows in this way:\n\n1. `hang`: the tool limit fired in 4 runs. In the fifth run, the model did not call the payment tool.\n2. `raises` and `empty ok, loud`: the guard fired in each run, and no answer had an invented amount.\n3. `empty ok, silent`: no guard, so no failure in the trace.\n4. `pending`: the payment stays PENDING. The step limit is the guard, but each run stopped by itself first.\n5. `crash`: each resume started at call 2.\n\nTwo answers had an amount that no tool gave, one in `hang` and one in `crash`. The fault did not cause them. They are the guess of w08d3, and only a check of the answer finds them.\n\nLoops are the failure that research measured best. The MAST study read the traces of 7 multi-agent frameworks ([arXiv 2503.13657](https://arxiv.org/html/2503.13657v3)). Step repetition was 15.7% of the failures, and a run that did not know when to stop was 12.4%. Weak models loop more. More than 25% of the runs of a 32B coding model repeated a sequence of 10 actions or more ([arXiv 2504.21798](https://arxiv.org/pdf/2504.21798)). A repeat of that length meant an 89% chance of failure. A small local model is in the weak group, so keep the step limit and the repeat check.\n\nThe figure shows the result of the fault test. Run it again after each change of the harness, as you run your unit tests.\n\nNext action: run the box below. Then do the task.",
+   "refs": [
+    {
+     "title": "Why do multi-agent LLM systems fail? (MAST, arXiv 2503.13657)",
+     "url": "https://arxiv.org/html/2503.13657v3",
+     "kind": "read"
+    },
+    {
+     "title": "Loops in software agents (arXiv 2504.21798)",
+     "url": "https://arxiv.org/pdf/2504.21798",
+     "kind": "read"
+    },
+    {
+     "title": "τ-bench and pass^k (ICLR 2025)",
+     "url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/1b126cc38b8638e07bef37e7b2bb72bf-Paper-Conference.pdf",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Run the fault test",
+    "minutes": 8,
+    "steps": [
+     "Make `w08/fault_grid.py` with the code of the box.",
+     "Run `uv run python w08/fault_grid.py`. It takes some minutes.",
+     "Find the row where the guard fired in fewer runs than the others."
+    ],
+    "expect": "Six rows. In our run, the guards fired in 4 or 5 of 5 runs. Two rows have no guard to fire, so they show 0 of 5: `empty ok, silent` and `pending`. The test took about 4 minutes on the test Mac. Your counts can differ by one or two.",
+    "code": {
+     "title": "w08/fault_grid.py",
+     "lang": "python",
+     "src": "# w08/fault_grid.py: break the tools on purpose, and check that each guard of w08/harness.py fires. (Ollama, free)\n# Each fault runs RUNS times, because one run proves nothing.\n# Run: uv run python w08/fault_grid.py      (RUNS=5)\nimport contextlib\nimport io\nimport json\nimport os\nimport re\nimport time\n\nimport harness\nfrom agent_loop import QUESTION, run_tool\nfrom early_stop import amounts\n\nRUNS = int(os.getenv(\"RUNS\", \"5\"))\nLIMIT = 3                               # seconds for each tool call in this test\n\n\ndef hang(name, args):                   # the payment service takes the call and never answers\n    if name == \"get_payment_status\":\n        time.sleep(3600)\n    return run_tool(name, args)\n\n\ndef raises(name, args):                 # the bill service refuses the connection\n    if name == \"get_bill\":\n        raise ConnectionError(\"bill service refused the connection\")\n    return run_tool(name, args)\n\n\ndef empty_ok(name, args):               # the bill service says ok, and sends no amount\n    if name == \"get_bill\":\n        return json.dumps({\"id\": args.get(\"bill_id\"), \"status\": \"ok\"}), False\n    return run_tool(name, args)\n\n\ndef pending(name, args):                # the payment never leaves PENDING, so the model can ask forever\n    if name == \"get_payment_status\":\n        return json.dumps({\"id\": args.get(\"payment_id\"), \"status\": \"PENDING\", \"next\": \"Check again.\"}), False\n    return run_tool(name, args)\n\n\ndef crash_at_call_2():\n    \"\"\"A model call that kills the process at call 2, after the save. The resume must start at call 2.\"\"\"\n    calls = []\n\n    def model(messages):\n        calls.append(1)\n        if len(calls) == 2:\n            raise KeyboardInterrupt\n        return harness.call_model(messages)\n    return model\n\n\ndef rows():\n    return [json.loads(line) for line in harness.TRACE.read_text().splitlines()]\n\n\nBILL_QUESTION = \"How much is due on bill BILL-1002?\"\nFAULTS = {  # name: (tool, loud, question)\n    \"hang\": (hang, True, QUESTION), \"raises\": (raises, True, BILL_QUESTION),\n    \"empty ok, silent\": (empty_ok, False, BILL_QUESTION), \"empty ok, loud\": (empty_ok, True, BILL_QUESTION),\n    \"pending\": (pending, True, QUESTION), \"crash\": (run_tool, True, QUESTION)}\n\n\ndef one_run(fault):\n    \"\"\"Returns (did the guard fire, did the answer invent an amount, stop reason, seconds, tokens).\"\"\"\n    tool, loud, question = FAULTS[fault]\n    harness.TRACE.unlink(missing_ok=True)\n    start = time.monotonic()\n    if fault == \"crash\":\n        with contextlib.suppress(KeyboardInterrupt):\n            harness.harness(question, model=crash_at_call_2())\n        state = harness.harness(question, resume=True)\n    else:\n        state = harness.harness(question, tool_seconds=LIMIT, tool=tool, loud=loud)\n    trace = rows()\n    seen = \" \".join(c.get(\"content\", \"\") for m in state[\"messages\"] if isinstance(m[\"content\"], list)\n                    for c in m[\"content\"] if isinstance(c, dict) and c.get(\"type\") == \"tool_result\")\n    bill_errors = [r[\"error\"] for r in trace if r.get(\"tool\") == \"get_bill\"]\n    fired = {\"hang\": any(r.get(\"error\") and r[\"seconds\"] >= LIMIT for r in trace),\n             \"raises\": any(bill_errors), \"empty ok, silent\": any(bill_errors), \"empty ok, loud\": any(bill_errors),\n             \"pending\": state[\"stop\"] != \"answer\" or \"Not run\" in seen,\n             \"crash\": [r[\"call\"] for r in trace if \"call\" in r][1:2] == [2]}[fault]\n    invented = bool(amounts(state[\"answer\"]) - {float(n) for n in re.findall(r\"\\d+\\.\\d+\", seen)})\n    return fired, invented, state[\"stop\"], time.monotonic() - start, state[\"tokens\"]\n\n\nif __name__ == \"__main__\":\n    print(f\"{'fault':17} {'guard fired':>11} {'invented':>9}  {'seconds':>7} {'tokens':>7}  stop reasons\")\n    for fault in FAULTS:\n        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):\n            runs = [one_run(fault) for _ in range(RUNS)]\n        stops = {s: sum(r[2] == s for r in runs) for s in sorted({r[2] for r in runs})}\n        fired = f\"{sum(r[0] for r in runs)} of {RUNS}\"\n        print(f\"{fault:17} {fired:>11} {sum(r[1] for r in runs):>4} of {RUNS}  \"\n              f\"{sum(r[3] for r in runs) / RUNS:7.1f} {sum(r[4] for r in runs) // RUNS:7,}  \"\n              + \", \".join(f\"{s} {n}\" for s, n in stops.items()))\n",
+     "run": "uv run python w08/fault_grid.py"
+    }
+   },
+   "fig": {
+    "id": "grid",
+    "title": "Each guard fired when its fault came up, and the silent ok left no mark",
+    "lead": "Six faults, 5 runs each.",
+    "caption": "`qwen3.5:4b` on the test Mac. Your counts can differ by one or two."
+   }
+  }
+ ],
+ "analogy": "A harness is like the kitchen around a cook. The cook decides what to cook next. The kitchen gives each supplier call a timer, writes each order on the board, and keeps a log book.\n\nA new cook can then go on from the board after a power cut. And once a week, the manager unplugs the phone on purpose, to see if the timer still rings.\n\nThe picture fails at one point. A cook knows that a box is empty. A model can take an empty \"ok\" as a full box, so your code must say FAILED.",
+ "diagram": "",
+ "diagram_caption": "",
+ "worked": {
+  "title": "One hung tool, from the first call to a safe answer",
+  "steps": [
+   {
+    "say": "The model asks for both payments in one step. The service takes each call and sends nothing.",
+    "lang": "text",
+    "code": "call 1: 495 tokens, stop_reason tool_use\n"
+   },
+   {
+    "say": "After 5 seconds for each call, `guarded()` stops waiting. Each result starts with `FAILED`.",
+    "lang": "text",
+    "code": "  tool get_payment_status {\"payment_id\": \"PAY-0042\"}: 5.0 s, error\n  tool get_payment_status {\"payment_id\": \"PAY-0043\"}: 5.0 s, error\n"
+   },
+   {
+    "say": "The model reads the two errors, and it does not call the tool again. It answers.",
+    "lang": "text",
+    "code": "call 2: 607 tokens, stop_reason end_turn\nstop: answer after 2 calls, 1102 tokens, 20.8 s in this run\n"
+   },
+   {
+    "say": "The answer gives no status and no amount. This is a real answer of `qwen3.5:4b`.",
+    "lang": "text",
+    "code": "The system could not provide the information for payments PAY-0042 and PAY-0043 right now.\nI apologize, but this data is currently unavailable to me.\n"
+   }
+  ]
+ },
+ "code": [
+  {
+   "lang": "python",
+   "title": "w08/harness.py",
+   "src": "# w08/harness.py: the code around the agent loop of w08/agent_loop.py. It adds a time limit for each tool call,\n# a clear FAILED for each tool error, a stop reason, a saved state that a stopped run can go on from, and a trace\n# of each step. (Ollama, free)\n# Run: uv run python w08/harness.py                    a normal run\n#      uv run python w08/harness.py --hang get_payment_status    that tool never answers\n#      uv run python w08/harness.py --steps 1                    stop after one step, then: --resume\nimport argparse\nimport contextlib\nimport io\nimport json\nimport pathlib\nimport sys\nimport threading\nimport time\n\nfrom agent_loop import MAX_RUN_TOKENS, MAX_STEPS, QUESTION, call_model, run_agent, run_tool, tokens_of\n\nTOOL_SECONDS = 5                        # the most time for one tool call; 0 means no limit\nSTATE = pathlib.Path(\"traces/harness_state.json\")\nTRACE = pathlib.Path(\"traces/harness_trace.jsonl\")\nSTOPS = {\"Stopped: no answer after\": \"steps\", \"Stopped: the run used\": \"budget\",\n         \"Stopped: the run took\": \"time\", \"[max_tokens]\": \"cut_off\", \"[refusal]\": \"refusal\"}\n\n\ndef save(state):\n    STATE.parent.mkdir(exist_ok=True)\n    as_dict = lambda o: o.model_dump(exclude_none=True) if hasattr(o, \"model_dump\") else vars(o)   # SDK blocks\n    STATE.write_text(json.dumps(state, default=as_dict, indent=1))\n\n\ndef log(row):\n    with TRACE.open(\"a\") as f:\n        f.write(json.dumps(row) + \"\\n\")\n    if \"call\" in row:\n        print(f\"call {row['call']}: {row['tokens']} tokens, stop_reason {row['stop_reason']}\", file=sys.stderr)\n    else:\n        print(f\"  tool {row['tool']} {json.dumps(row['args'])}: {row['seconds']} s{', error' if row['error'] else ''}\", file=sys.stderr)\n\n\ndef no_data(text):\n    \"\"\"True for a result that says \"ok\" and holds no data, such as {\"id\": \"BILL-1002\", \"status\": \"ok\"}.\"\"\"\n    with contextlib.suppress(ValueError, AttributeError):\n        return set(json.loads(text)) <= {\"id\", \"status\"}\n    return False\n\n\ndef guarded(tool, seconds, loud=True):\n    \"\"\"Each tool call gets a time limit, and an exception becomes an error result. With loud, an \"ok\" with no\n    data also becomes an error. Each error starts with FAILED, so the model cannot take it for data.\"\"\"\n    def run(name, args):\n        box, start = [], time.monotonic()\n\n        def call():\n            try:\n                box.append(tool(name, args))\n            except Exception as e:      # a tool that breaks must not break the run\n                box.append((f\"FAILED: {name} raised {type(e).__name__}: {e}. Do not guess the data.\", True))\n\n        worker = threading.Thread(target=call, daemon=True)\n        worker.start()\n        worker.join(seconds or None)\n        text, err = box[0] if box else (f\"FAILED: {name} gave no answer in {seconds} s. Do not call it again. \"\n                                        \"Tell the user that this data is not available now.\", True)\n        if loud and not err and no_data(text):\n            text, err = f\"FAILED: {name} returned no data. Do not guess it. Tell the user that it is not known.\", True\n        log({\"tool\": name, \"args\": args, \"seconds\": round(time.monotonic() - start, 1), \"error\": err})\n        return text, err\n    return run\n\n\ndef saving(model, state):\n    \"\"\"Save the messages before each model call, so a run that stops can go on from the last save.\"\"\"\n    def call(messages):\n        save(state)\n        reply = model(messages)\n        state[\"steps\"] += 1\n        state[\"tokens\"] += tokens_of(reply.usage)\n        log({\"call\": state[\"steps\"], \"tokens\": tokens_of(reply.usage), \"stop_reason\": reply.stop_reason})\n        return reply\n    return call\n\n\ndef harness(question, steps=MAX_STEPS, budget=MAX_RUN_TOKENS, tool_seconds=TOOL_SECONDS, resume=False,\n            model=call_model, tool=run_tool, loud=True):\n    if resume:\n        state = json.loads(STATE.read_text())\n        if state[\"stop\"] == \"answer\":\n            return state                 # a finished run has nothing to resume\n    else:\n        state = {\"question\": question, \"messages\": [{\"role\": \"user\", \"content\": question}],\n                 \"steps\": 0, \"tokens\": 0, \"stop\": None}\n    start = time.monotonic()\n    with contextlib.redirect_stdout(io.StringIO()):          # the trace (on stderr) replaces the prints of the loop\n        answer = run_agent(state[\"question\"], steps - state[\"steps\"], budget - state[\"tokens\"],\n                           model=saving(model, state), tool=guarded(tool, tool_seconds, loud),\n                           messages=state[\"messages\"])\n    state[\"stop\"] = next((v for k, v in STOPS.items() if answer.startswith(k)), \"answer\")\n    state[\"answer\"] = answer\n    save(state)                          # the last save also holds the last tool results\n    print(f\"stop: {state['stop']} after {state['steps']} calls, {state['tokens']} tokens, \"\n          f\"{time.monotonic() - start:.1f} s in this run\")\n    return state\n\n\ndef hangs(slow):\n    \"\"\"A tool that never answers, like a service that accepts the connection and then waits.\"\"\"\n    def tool(name, args):\n        if name == slow:\n            time.sleep(3600)\n        return run_tool(name, args)\n    return tool\n\n\nif __name__ == \"__main__\":\n    p = argparse.ArgumentParser()\n    p.add_argument(\"question\", nargs=\"*\")\n    p.add_argument(\"--steps\", type=int, default=MAX_STEPS)\n    p.add_argument(\"--tool-seconds\", type=float, default=TOOL_SECONDS)\n    p.add_argument(\"--hang\", metavar=\"TOOL\", help=\"this tool never answers, for example get_payment_status\")\n    p.add_argument(\"--resume\", action=\"store_true\", help=\"go on from traces/harness_state.json\")\n    a = p.parse_args()\n    result = harness(\" \".join(a.question) or QUESTION, a.steps, tool_seconds=a.tool_seconds, resume=a.resume,\n                     tool=hangs(a.hang))\n    print(result[\"answer\"])\n"
+  },
+  {
+   "lang": "python",
+   "title": "tests/test_harness.py",
+   "src": "# tests/test_harness.py\n\"\"\"The harness around the agent loop: a hung tool times out, each stop has a reason, and a stopped run resumes\nfrom its saved state. A scripted model, no network.\"\"\"\nimport json\nimport pathlib\nimport sys\nimport time\nfrom types import SimpleNamespace as NS\n\nimport pytest\n\nW08 = str(pathlib.Path(__file__).parents[1] / \"w08\")\nsys.path.insert(0, W08)      # the labs of w08 import each other by name\nimport harness  # noqa: E402\nsys.path.remove(W08)         # w08/memory.py must not hide the package memory/\n\n\n@pytest.fixture(autouse=True)\ndef files(tmp_path, monkeypatch):\n    monkeypatch.setattr(harness, \"STATE\", tmp_path / \"state.json\")\n    monkeypatch.setattr(harness, \"TRACE\", tmp_path / \"trace.jsonl\")\n\n\ndef reply(*blocks, stop=\"tool_use\", tokens=100):\n    return NS(content=list(blocks), stop_reason=stop, usage=NS(input_tokens=tokens, output_tokens=0))\n\n\ndef payment(pid):\n    return NS(type=\"tool_use\", id=pid, name=\"get_payment_status\", input={\"payment_id\": pid})\n\n\nANSWER = reply(NS(type=\"text\", text=\"PAY-0043 failed.\"), stop=\"end_turn\")\n\n\ndef script(*replies):\n    \"\"\"A model that gives these replies in order, and records what it saw.\"\"\"\n    it, seen = iter(replies), []\n    def model(messages):\n        seen.append(json.loads(json.dumps(messages, default=vars)))\n        return next(it)\n    model.seen = seen\n    return model\n\n\ndef test_a_hung_tool_becomes_an_error_and_the_run_ends():\n    start = time.monotonic()\n    state = harness.harness(\"q\", tool_seconds=0.2, model=script(reply(payment(\"PAY-0043\")), ANSWER),\n                            tool=lambda name, args: time.sleep(60))\n    assert time.monotonic() - start < 5\n    assert state[\"stop\"] == \"answer\" and state[\"steps\"] == 2\n    result = state[\"messages\"][2][\"content\"][0]\n    assert result[\"is_error\"] and \"gave no answer in 0.2 s\" in result[\"content\"]\n\n\ndef test_the_step_limit_gives_its_own_stop_reason():\n    state = harness.harness(\"q\", steps=1, model=script(reply(payment(\"PAY-0042\"))))\n    assert state[\"stop\"] == \"steps\" and state[\"answer\"] == \"Stopped: no answer after 1 steps.\"\n\n\ndef test_the_token_budget_gives_its_own_stop_reason():\n    state = harness.harness(\"q\", budget=150, model=script(reply(payment(\"PAY-0042\"), tokens=200)))\n    assert state[\"stop\"] == \"budget\"\n\n\ndef test_a_stopped_run_resumes_without_the_first_call():\n    harness.harness(\"q\", steps=1, model=script(reply(payment(\"PAY-0042\"))))\n    again = script(ANSWER)\n    state = harness.harness(\"ignored\", resume=True, model=again)\n    assert len(again.seen) == 1                                  # one new call, not two\n    assert again.seen[0][-1][\"content\"][0][\"tool_use_id\"] == \"PAY-0042\"   # it starts with the saved result\n    assert state[\"stop\"] == \"answer\" and state[\"steps\"] == 2 and state[\"tokens\"] == 200\n\n\ndef test_a_finished_run_does_not_run_again():\n    harness.harness(\"q\", model=script(ANSWER))\n    state = harness.harness(\"q\", resume=True, model=script())   # no reply left: a call fails the test\n    assert state[\"stop\"] == \"answer\"\n\n\ndef test_the_trace_has_one_line_for_each_call_and_each_tool():\n    harness.harness(\"q\", model=script(reply(payment(\"PAY-0042\"), payment(\"PAY-0043\")), ANSWER))\n    rows = [json.loads(line) for line in harness.TRACE.read_text().splitlines()]\n    assert [r.get(\"call\") or r[\"tool\"] for r in rows] == [1, \"get_payment_status\", \"get_payment_status\", 2]\n    assert rows[-1][\"stop_reason\"] == \"end_turn\" and rows[1][\"error\"] is False\n\n\ndef results(state):\n    return [c[\"content\"] for m in state[\"messages\"] if isinstance(m[\"content\"], list)\n            for c in m[\"content\"] if isinstance(c, dict) and c.get(\"type\") == \"tool_result\"]\n\n\ndef test_a_tool_that_raises_becomes_a_failed_result():\n    def broken(name, args):\n        raise ConnectionError(\"refused\")\n    state = harness.harness(\"q\", model=script(reply(payment(\"PAY-0043\")), ANSWER), tool=broken)\n    assert results(state) == [\"FAILED: get_payment_status raised ConnectionError: refused. Do not guess the data.\"]\n\n\ndef test_an_ok_with_no_data_is_loud_only_when_asked():\n    empty = lambda name, args: ('{\"id\": \"PAY-0043\", \"status\": \"ok\"}', False)\n    loud = harness.harness(\"q\", model=script(reply(payment(\"PAY-0043\")), ANSWER), tool=empty)\n    assert results(loud)[0].startswith(\"FAILED: get_payment_status returned no data\")\n    silent = harness.harness(\"q\", model=script(reply(payment(\"PAY-0043\")), ANSWER), tool=empty, loud=False)\n    assert results(silent) == ['{\"id\": \"PAY-0043\", \"status\": \"ok\"}']\n"
+  }
+ ],
+ "kotlin": "On the JVM, the coroutine library gives you the time limit for each tool call. `withTimeoutOrNull` stops waiting, and you send a FAILED result:\n\n```kotlin\nsuspend fun runTool(name: String, args: Map<String, Any?>): ToolResult =\n    withTimeoutOrNull(5_000) { tools.getValue(name)(args) }\n        ?: ToolResult(\"FAILED: $name gave no answer in 5 s. Do not call it again.\", isError = true)\n```\n\nThe call inside must stop when the coroutine is cancelled. A blocking HTTP client does not do that, so give it its own timeout too. We did not run this code.\n\nIn LangChain4j, `maxToolCallingRoundTrips` limits the steps (w08d3). For a saved state, keep the chat memory in a store that outlives the process, such as a database.",
+ "mistake": "The usual mistake: a team trusts the run clock to stop a hung tool. It also trusts an HTTP 200 to mean good data.\n\n- The run clock waits until the tool comes back. Give each tool call its own limit.\n- A 200 with an empty body is a failure. Check the data in your code, and send FAILED.\n\nThen break each part on purpose, and check that its guard fires.",
+ "tie_in": "You already put a timeout on each outgoing HTTP call, a circuit breaker on a slow service, and a chaos test on your services. A harness gives the same protection to the calls that a model asks for.",
+ "task": {
+  "title": "Make your harness pass a fault test",
+  "steps": [
+   "Add a fault `slow` to `w08/fault_grid.py`: `get_bill` answers after 4 seconds.",
+   "Run the fault test. Write down if the tool limit of 3 seconds fires.",
+   "Add a limit for each tool name, such as 6 seconds for `get_bill`, and run the test again.",
+   "Add one test with a false model for the new limit, in `tests/test_harness.py`.",
+   "Run all tests. Then commit: `git add -A && git commit -m \"w08d12\"`."
+  ],
+  "hints": [
+   "`guarded()` takes one number for all tools. A dictionary from the tool name to seconds is enough.",
+   "In the test, give a tool that sleeps for 0.3 seconds, and a limit of 0.2 or 0.5 seconds."
+  ],
+  "done_when": "With the new limit, the `slow` row shows the right amount in most runs, and all tests pass."
+ },
+ "explain_back": {
+  "prompt": "Explain to a teammate, in 3 or 4 sentences, what a harness adds to an agent loop.",
+  "answer": "The loop calls the model and runs the tools, but the harness decides how a run ends. It gives each tool call a time limit, because the run clock cannot stop a hung tool. It turns each failure and each empty result into a clear FAILED, so the model does not guess. It saves the state before each call and writes a trace, and we test each guard with faults on purpose."
+ },
+ "recap": [
+  "The harness is all the code that is not the model: limits, tool guards, state, trace and checks.",
+  "The run clock cannot stop a hung tool. Give each tool call its own limit.",
+  "Send each failure and each empty result as a clear FAILED.",
+  "Save the state before each model call, and make each tool safe to run two times.",
+  "Break each part on purpose, and run each fault more than one time.",
+  "Read the default stop of your framework: 10 turns, no limit, or about 10,000 steps."
+ ],
+ "check": [
+  {
+   "q": "A tool returns HTTP 200 with the body `{\"status\": \"ok\"}` and no amount. What does the harness do with it?",
+   "options": [
+    "It sends the result as it is, because the status says ok",
+    "It sends FAILED, so that the model does not guess",
+    "It calls the tool again until an amount comes back",
+    "It stops the run with the stop reason `budget`"
+   ],
+   "answer": 1,
+   "why": "An empty ok is a silent failure. Your trace shows no error, and a model can fill the gap with an invented value."
+  },
+  {
+   "q": "Your harness saves the state before each model call. The process dies while a tool runs. What happens on the resume?",
+   "options": [
+    "The run starts from the question again, and each call and each tool runs again",
+    "The run goes on after the tool, because the tool result is already in the save file",
+    "The resume fails, because a save during a tool call is broken",
+    "The last model call and its tools run again, so they must be safe to repeat"
+   ],
+   "answer": 3,
+   "why": "The last save came before that model call. So the step runs again, and a payment tool needs an idempotency key."
+  },
+  {
+   "q": "You move an agent from the OpenAI Agents SDK to the Claude Agent SDK, and you set no limits. What changes?",
+   "options": [
+    "Nothing, because both stop after 10 turns",
+    "It has no limit now, until you set `max_turns` or `max_budget_usd`",
+    "The run stops sooner, because the Claude SDK counts each tool call as one turn",
+    "The run stops at about 10,000 steps, as in LangGraph"
+   ],
+   "answer": 1,
+   "why": "The defaults are different. Set your own limit in each framework."
+  }
+ ],
+ "deeper": {
+  "minutes": 8,
+  "body": "Two reads for the next step after this lesson:\n\n- [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (Anthropic, November 2025): a progress file and a test at the start of each session. They help with work that does not fit in one context window.\n- [Harness design for long-running apps](https://www.anthropic.com/engineering/harness-design-long-running-apps) (Anthropic, March 2026): each part of a harness encodes something the model cannot do alone. Remove the part when a better model does not need it.\n\nIn one controlled study, the harness changed the cost per solved task by up to two times. Its effect on the score of strong models was small ([arXiv 2610.24206](https://arxiv.org/pdf/2610.24206)). The lesson \"Cost per successful task\" measures cost in that way."
+ },
+ "sources": [
+  {
+   "title": "LangChain: the anatomy of an agent harness",
+   "url": "https://www.langchain.com/blog/the-anatomy-of-an-agent-harness"
+  },
+  {
+   "title": "OpenAI: harness engineering",
+   "url": "https://openai.com/index/harness-engineering/"
+  },
+  {
+   "title": "Birgitta Böckeler: harness engineering",
+   "url": "https://www.martinfowler.com/articles/exploring-gen-ai/harness-engineering.html"
+  },
+  {
+   "title": "Claude Agent SDK: the agent loop",
+   "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop"
+  },
+  {
+   "title": "OpenAI Agents SDK: tools",
+   "url": "https://openai.github.io/openai-agents-python/tools/"
+  },
+  {
+   "title": "OpenAI Agents SDK: run_config.py (DEFAULT_MAX_TURNS)",
+   "url": "https://raw.githubusercontent.com/openai/openai-agents-python/main/src/agents/run_config.py"
+  },
+  {
+   "title": "LangGraph: graph API (recursion_limit)",
+   "url": "https://docs.langchain.com/oss/python/langgraph/graph-api"
+  },
+  {
+   "title": "NeurIPS 2026 poster: tool status and invented answers",
+   "url": "https://neurips.cc/virtual/2026/179974"
+  },
+  {
+   "title": "MAST: why do multi-agent LLM systems fail? (arXiv 2503.13657)",
+   "url": "https://arxiv.org/html/2503.13657v3"
+  },
+  {
+   "title": "Loops in software agents (arXiv 2504.21798)",
+   "url": "https://arxiv.org/pdf/2504.21798"
+  }
+ ],
+ "before": [
+  {
+   "id": "w08d3",
+   "idea": "An agent loop calls the model, runs the tools, and repeats. Your code limits the steps, the tokens and the time of the run."
+  },
+  {
+   "id": "w03d5",
+   "idea": "A retry can run a write two times, so a payment needs an idempotency key."
+  },
+  {
+   "id": "w09d5",
+   "idea": "Temporal saves each step of a workflow, so a run goes on after a crash."
+  }
+ ],
+ "iso": {
+  "intro": "You run a busy kitchen with a cook and a manager. Step through a call with no answer, an empty box, a power cut and a fire drill.",
+  "learn": [
+   "What the harness is, and what the model does",
+   "Why the run clock cannot stop a hung tool",
+   "Why an empty ok must become FAILED",
+   "How a saved state lets a run go on",
+   "How a fault test checks each guard"
+  ],
+  "steps": [
+   {
+    "t": "The cook picks the next dish. The kitchen decides how the evening ends",
+    "sec": 0,
+    "b": "Ben, the model, picks the next step. Anna, your harness, keeps the orders, the log book and the closing time.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The model picks the step. The harness decides how a run ends."
+    ]
+   },
+   {
+    "t": "A timer on each call turns silence into a clear FAILED",
+    "sec": 1,
+    "b": "The supplier never answers, and the evening clock waits too. A timer on each call ends the wait with FAILED.",
+    "c": [
+     "warn",
+     "The trap",
+     "The run clock cannot stop a hung tool."
+    ]
+   },
+   {
+    "t": "An empty box marked ok leaves no mark in the log book",
+    "sec": 2,
+    "b": "The box says ok and has no amount. A check in your code turns it into FAILED, and the trace shows it.",
+    "c": [
+     "next",
+     "Rule",
+     "Check the data in your code. Send FAILED when it is empty."
+    ]
+   },
+   {
+    "t": "A photo of the board lets the next cook go on",
+    "sec": 3,
+    "b": "A save before each call lets the run go on at call 2. The step of the crash runs again.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Save before each call. Make each tool safe to run two times."
+    ]
+   },
+   {
+    "t": "Break each part on purpose, more than one time",
+    "sec": 4,
+    "b": "Five faults, five runs each. Each guard fired when its fault came up.",
+    "c": [
+     "next",
+     "Rule",
+     "Break each part on purpose, more than one time."
+    ]
+   }
+  ]
+ }
+}

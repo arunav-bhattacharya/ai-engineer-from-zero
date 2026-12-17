@@ -1,10 +1,12 @@
 # w10/cost_per_success.py: what does one task that passes its check cost? Count the tokens of whole agent runs,
 # with each retry and each tool result, and divide by the tasks that pass. (Ollama, free)
-# Run: uv run python w10/cost_per_success.py      (RUNS=10: each task 10 times in each setup)
+# Run: uv run python w10/cost_per_success.py        (RUNS=10: each task 10 times in each setup)
+#      uv run python w10/cost_per_success.py --one  (one run of the messy task, call by call)
 import contextlib
 import io
 import os
 import re
+import sys
 import time
 
 import llm
@@ -35,17 +37,21 @@ TASKS = [  # (kind, question, the check that says the task passed)
 ]
 
 
-def agent_run(model, question):
-    """One whole agent run. Returns the answer, the text of the tool results and the tokens [input, output]."""
+def agent_run(model, question, calls=None):
+    """One whole agent run. Returns the answer, the text of the tool results and the tokens [input, output].
+    calls: a list that gets the [input, output] of each model call."""
     used, results = [0, 0], []
 
     def call(messages):
         reply = llm.claude_client().messages.create(model=model, max_tokens=MAX_TOKENS, tools=TOOLS,
                                                     messages=messages, **llm.claude_extras())
         u = reply.usage   # Claude reports the cached part of the input in two other fields
-        used[0] += u.input_tokens + (getattr(u, "cache_read_input_tokens", 0) or 0) + (
+        tokens_in = u.input_tokens + (getattr(u, "cache_read_input_tokens", 0) or 0) + (
             getattr(u, "cache_creation_input_tokens", 0) or 0)
+        used[0] += tokens_in
         used[1] += u.output_tokens
+        if calls is not None:
+            calls.append([tokens_in, u.output_tokens])
         return reply
 
     def tool(name, args):
@@ -102,6 +108,13 @@ def per_pass(model, row):
 
 
 if __name__ == "__main__":
+    if "--one" in sys.argv:          # one run of the messy task, call by call
+        calls = []
+        answer = agent_run("qwen3.5:4b", ALL_DOCS + TASKS[1][1], calls)[0]
+        for i, (tokens_in, tokens_out) in enumerate(calls, 1):
+            print(f"call {i}: {tokens_in:,} input, {tokens_out} output")
+        print(f"answer: {answer}")
+        sys.exit()
     for name, model, prefix in SETUPS:
         rows = measure(model, prefix)
         total = {k: sum(r[k] for r in rows.values()) for k in next(iter(rows.values()))}

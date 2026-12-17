@@ -1,0 +1,58 @@
+{
+ "slug": "w08d12-harness",
+ "title": "A hung tool, an empty ok and a crash: the harness decides",
+ "after": 4,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "Your agent loop has a limit of sixty seconds for the whole run.",
+    "A tool takes the call and never answers. When does the run stop? Make a guess. ..."
+   ]
+  },
+  {
+   "id": "hang",
+   "beat": "NAME",
+   "lines": [
+    "It did not stop. We stopped it by hand after two minutes.",
+    "The loop reads its clock only before a model call, and no model call came."
+   ]
+  },
+  {
+   "id": "limit",
+   "beat": "WHY",
+   "lines": [
+    "So each tool call gets its own limit of five seconds.",
+    "After it, the model reads a result that starts with the word failed.",
+    "In five of five runs, the model said that the data was not available."
+   ]
+  },
+  {
+   "id": "empty",
+   "beat": "SHOW",
+   "lines": [
+    "Next, a tool says ok and sends no amount.",
+    "With no check, the trace showed no failure in five of five runs.",
+    "With a check in code, the trace marked all five, and each run ended sooner."
+   ]
+  },
+  {
+   "id": "crash",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "The harness saves the messages before each model call.",
+    "After a crash at call two, the resume starts at call two, and call one does not run again.",
+    "A step in the middle of the crash runs again, so make each tool safe to repeat."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So when does a run with a hung tool stop? Only when each tool call has its own limit.",
+    "The model picks the step. The harness decides how the run ends."
+   ]
+  }
+ ]
+}

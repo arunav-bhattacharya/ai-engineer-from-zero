@@ -75,13 +75,13 @@ def one_run(fault):
     else:
         state = harness.harness(question, tool_seconds=LIMIT, tool=tool, loud=loud)
     trace = rows()
+    seen = " ".join(c.get("content", "") for m in state["messages"] if isinstance(m["content"], list)
+                    for c in m["content"] if isinstance(c, dict) and c.get("type") == "tool_result")
     bill_errors = [r["error"] for r in trace if r.get("tool") == "get_bill"]
     fired = {"hang": any(r.get("error") and r["seconds"] >= LIMIT for r in trace),
              "raises": any(bill_errors), "empty ok, silent": any(bill_errors), "empty ok, loud": any(bill_errors),
-             "pending": state["stop"] != "answer" or "Not run" in json.dumps(state["messages"]),
+             "pending": state["stop"] != "answer" or "Not run" in seen,
              "crash": [r["call"] for r in trace if "call" in r][1:2] == [2]}[fault]
-    seen = " ".join(c.get("content", "") for m in state["messages"] if isinstance(m["content"], list)
-                    for c in m["content"] if isinstance(c, dict) and c.get("type") == "tool_result")
     invented = bool(amounts(state["answer"]) - {float(n) for n in re.findall(r"\d+\.\d+", seen)})
     return fired, invented, state["stop"], time.monotonic() - start, state["tokens"]
 
