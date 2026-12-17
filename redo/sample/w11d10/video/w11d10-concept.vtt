@@ -1,0 +1,181 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.899
+Ben serves the bill-pay helper on a 70B model in 4-bit.
+
+00:00:05.199 --> 00:00:07.913
+The weights take 42.5 GB of an 80 GB GPU.
+
+00:00:08.213 --> 00:00:12.490
+That looks like a lot of room, but the load test takes only 12 requests at a time.
+
+00:00:12.790 --> 00:00:13.926
+Where did the memory go?
+
+00:00:15.326 --> 00:00:16.868
+It went to the KV cache.
+
+00:00:17.168 --> 00:00:22.274
+Each token stores one key and one value in every layer, for every KV head.
+
+00:00:22.574 --> 00:00:28.639
+The config of the model gives 80 layers, 8 KV heads and a head size of 128.
+
+00:00:28.939 --> 00:00:32.874
+In bf16, that is 320 KiB per token.
+
+00:00:33.174 --> 00:00:36.673
+After 5 GB for the runtime, the cache gets 32.5 GB.
+
+00:00:36.973 --> 00:00:40.677
+About 99,000 tokens fit, for all requests together.
+
+00:00:40.977 --> 00:00:43.671
+The lab reads the same numbers from two configs.
+
+00:00:43.971 --> 00:00:47.448
+Grouped-query attention already makes the cache 8 times smaller.
+
+00:00:48.848 --> 00:00:51.184
+A server does not know how long a reply will be.
+
+00:00:51.484 --> 00:00:56.044
+So version one reserves 8,192 token slots for each request, in advance.
+
+00:00:56.344 --> 00:00:59.942
+99,000 tokens divided by 8,192 gives 12 requests.
+
+00:01:00.242 --> 00:01:01.858
+User 13 waits at the door.
+
+00:01:02.158 --> 00:01:05.007
+A typical request uses only 1,500 of its slots.
+
+00:01:05.307 --> 00:01:09.443
+Make a guess: in such servers, what share of the cache held real token data?
+
+00:01:13.143 --> 00:01:15.504
+The vLLM paper measured it.
+
+00:01:15.804 --> 00:01:19.719
+Only 20.4% to 38.2% of the KV cache memory held real data.
+
+00:01:20.019 --> 00:01:26.062
+Slots wait for tokens that do not exist yet, replies stop early, and small gaps sit between chunks.
+
+00:01:26.362 --> 00:01:28.046
+The lab holds three requests.
+
+00:01:28.346 --> 00:01:30.935
+The naive line uses only a fifth of what it reserves.
+
+00:01:32.335 --> 00:01:36.906
+Your laptop gives each program fixed pages of memory, and a page table maps them.
+
+00:01:37.206 --> 00:01:39.191
+PagedAttention takes the same idea.
+
+00:01:39.491 --> 00:01:42.911
+It stores the cache in blocks of 16 tokens.
+
+00:01:43.211 --> 00:01:46.287
+It takes a new block only when the last block is full.
+
+00:01:46.587 --> 00:01:50.942
+A block table maps the blocks of a request to places anywhere in GPU memory.
+
+00:01:51.242 --> 00:01:57.573
+Token 37 is in logical block 2, at slot 5.
+
+00:01:58.973 --> 00:02:01.996
+Each request now wastes at most part of one block.
+
+00:02:02.296 --> 00:02:05.577
+A request of 1,500 tokens holds 94 blocks.
+
+00:02:05.877 --> 00:02:11.762
+On the same GPU, 65 requests fit instead of 12, more than five times as many.
+
+00:02:12.062 --> 00:02:16.797
+In the lab, the same three requests now use 98.9% of the slots that they hold.
+
+00:02:18.197 --> 00:02:21.159
+Every request to the helper starts with the same system prompt.
+
+00:02:21.459 --> 00:02:24.811
+Three samples of one prompt can point at the same blocks.
+
+00:02:25.111 --> 00:02:27.396
+The last block is still half full.
+
+00:02:27.696 --> 00:02:31.867
+Before a sample writes into a shared block, the server copies that one block.
+
+00:02:32.167 --> 00:02:35.344
+Two samples get their own copies, and the third keeps the original.
+
+00:02:35.644 --> 00:02:38.168
+The server holds 5 blocks instead of 9.
+
+00:02:38.468 --> 00:02:41.754
+The lab forks one prompt into three samples and counts the blocks.
+
+00:02:43.154 --> 00:02:45.609
+Now give the helper a long prompt of 32,768 tokens.
+
+00:02:45.909 --> 00:02:49.016
+Standard attention computes a score for every pair of tokens.
+
+00:02:49.316 --> 00:02:52.346
+For one head in one layer, that grid takes 2 GiB.
+
+00:02:52.646 --> 00:02:55.898
+Attention writes it to main memory, and then it reads it back twice.
+
+00:02:56.198 --> 00:02:58.006
+Main memory is large but slower.
+
+00:02:58.306 --> 00:03:00.788
+The small memory on the chip is about ten times faster.
+
+00:03:02.188 --> 00:03:08.121
+FlashAttention loads one tile of keys and values into the fast memory, and it never writes the full grid.
+
+00:03:08.421 --> 00:03:13.988
+For each row, it keeps the largest score so far, the running sum and the running output.
+
+00:03:14.288 --> 00:03:16.156
+A rescale fixes the old sums.
+
+00:03:16.456 --> 00:03:19.018
+The result is exact attention, not an estimate.
+
+00:03:19.318 --> 00:03:22.167
+In the lab, tiled and naive attention differ by less than 1e-15.
+
+00:03:23.567 --> 00:03:26.475
+Blocks cut waste, and tiles cut memory trips.
+
+00:03:26.775 --> 00:03:30.203
+But one request at 32,768 tokens still holds 10 GiB, about a third of the cache.
+
+00:03:30.503 --> 00:03:35.262
+A team that sizes the GPU from the weights alone allows 128k contexts.
+
+00:03:35.562 --> 00:03:38.963
+The first long request needs 40 GiB, more than the GPU has left.
+
+00:03:40.363 --> 00:03:41.846
+Back to the GPU of Ben.
+
+00:03:42.146 --> 00:03:46.848
+Blocks let 65 requests fit, and a gate sets the maximum context.
+
+00:03:47.148 --> 00:03:51.968
+Plan GPU memory as the weights plus the KV cache, never the weights alone.
+
+00:03:52.268 --> 00:03:55.716
+In your own serving config, find the maximum context.
+
+00:03:56.016 --> 00:03:58.449
+Then compute what one such request costs.
