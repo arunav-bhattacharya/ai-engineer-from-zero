@@ -1,0 +1,65 @@
+{
+ "slug": "w06d12-hops",
+ "title": "Two hops: vector search finds the start, and the links give the rest",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A customer asks: which bank settles the payments to the water company of Northfield?",
+    "The question has no name that the graph knows. Which search finds the bank? Make a guess. ..."
+   ]
+  },
+  {
+   "id": "notes",
+   "beat": "NAME",
+   "lines": [
+    "Two notes hold the answer, and each note is one link.",
+    "Metro Water goes through RiverPay, and RiverPay settles at Harbor Bank.",
+    "The graph keeps these names and links in two Postgres tables."
+   ]
+  },
+  {
+   "id": "vector",
+   "beat": "SHOW",
+   "lines": [
+    "Vector search alone gives the notes nearest to the question.",
+    "For twenty-four questions of this kind, it completed none."
+   ]
+  },
+  {
+   "id": "graph",
+   "beat": "SHOW",
+   "lines": [
+    "The graph alone has no start, because the question has no name that it knows.",
+    "It found nothing in all twenty-four cases."
+   ]
+  },
+  {
+   "id": "both",
+   "beat": "SHOW",
+   "lines": [
+    "So vector search gives the nearest note, and the names in that note are the start.",
+    "For this question, the start is Metro Water.",
+    "From the start, one recursive query follows two links to the bank."
+   ]
+  },
+  {
+   "id": "result",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "Together, the two methods completed twenty-two of twenty-four questions.",
+    "For a question with one hop, the graph gives nothing more."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So which search finds the bank? Vector search and the graph, together.",
+    "Vector search finds the start, and the links give the rest."
+   ]
+  }
+ ]
+}

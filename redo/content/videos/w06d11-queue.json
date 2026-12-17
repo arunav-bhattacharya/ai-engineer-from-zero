@@ -1,0 +1,68 @@
+{
+ "slug": "w06d11-queue",
+ "title": "A job can run two times, so make the second run harmless",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A worker takes a job from the queue, and saves three chunks of a help file.",
+    "Then the worker stops, one moment before it deletes the job.",
+    "What happens to that job? Make a guess. ..."
+   ]
+  },
+  {
+   "id": "lease",
+   "beat": "NAME",
+   "lines": [
+    "The job has a lease of thirty seconds.",
+    "After the lease, the job comes back, and a second worker does all of it again.",
+    "This is at least once delivery, and every common queue promises no more."
+   ]
+  },
+  {
+   "id": "insert",
+   "beat": "SHOW",
+   "lines": [
+    "With a plain insert, the three chunks became six.",
+    "The top three results then held the fee chunk two times.",
+    "And one useful chunk fell out of the results, with no error."
+   ]
+  },
+  {
+   "id": "fixed",
+   "beat": "SHOW",
+   "lines": [
+    "So the ID of each chunk comes from the file and the position of the chunk.",
+    "The same input gives the same ID.",
+    "And the write is an upsert: when the ID exists, the new row replaces the old row."
+   ]
+  },
+  {
+   "id": "again",
+   "beat": "SHOW",
+   "lines": [
+    "Now the second worker does the same job again.",
+    "Three chunks stay three chunks, and the top three results are three different chunks."
+   ]
+  },
+  {
+   "id": "txn",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "In Postgres, the chunks and the end of the job go into one transaction.",
+    "Both happen, or neither does.",
+    "With a cloud queue, the delete of the message is a separate call, so the upsert is your only protection."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So what happens to the job? It comes back, and it runs again.",
+    "A fixed ID and an upsert make that second run harmless."
+   ]
+  }
+ ]
+}

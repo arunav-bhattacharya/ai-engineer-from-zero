@@ -1,0 +1,65 @@
+{
+ "slug": "w09d15-hook",
+ "title": "The same event, two times: one ID from the commit, one review",
+ "after": 2,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "lines": [
+    "A pull request opens, and the sender posts one event to your hook.",
+    "Then the same event comes a second time. Do you get two reviews? Make a guess. ..."
+   ]
+  },
+  {
+   "id": "twice",
+   "beat": "NAME",
+   "lines": [
+    "A person can press a button to send the event again.",
+    "And a sender can lose your reply, and send it again too."
+   ]
+  },
+  {
+   "id": "id",
+   "beat": "SHOW",
+   "lines": [
+    "So the hook makes the ID of the work from the work.",
+    "The ID holds the repository, the number of the pull request, and the commit.",
+    "This ID is also the ID of the workflow in Temporal."
+   ]
+  },
+  {
+   "id": "first",
+   "beat": "SHOW",
+   "lines": [
+    "The first delivery starts the review.",
+    "The hook replies two oh two, which means accepted, and the worker does the review."
+   ]
+  },
+  {
+   "id": "second",
+   "beat": "SHOW",
+   "lines": [
+    "The second delivery has the same ID, so Temporal finds the first workflow.",
+    "The hook replies two hundred, already known, and starts nothing.",
+    "Both replies are good for the sender."
+   ]
+  },
+  {
+   "id": "down",
+   "beat": "GUARDRAIL",
+   "lines": [
+    "When Temporal is down, the hook replies five oh three.",
+    "Never reply with a success code for an event that you lost."
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "lines": [
+    "So do you get two reviews? No, you get one review for each commit.",
+    "The ID comes from the commit, so a second delivery finds the first review."
+   ]
+  }
+ ]
+}
