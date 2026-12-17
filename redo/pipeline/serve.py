@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Local preview server with HTTP byte ranges, so videos and audio can seek (python -m http.server cannot).
 usage: python3 redo/pipeline/serve.py [DIR] [PORT]
-When DIR is the repo's web/ folder, a lesson file that is not published in web/redo/ comes from redo/sample/ (the one
-build folder), so a worktree can check its pages with no publish step."""
+When DIR is the repo's web/ folder, /lessons/LID/ and the old /redo/LID/ show web/lessons/LID/; a lesson file that is not
+published there comes from redo/sample/ (the one build folder), so a worktree can check its pages with no publish step."""
 import os, re, sys
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -10,13 +10,17 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 class RangeHandler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
+        # on the repo's web/ folder, /lessons/X (and the old /redo/X) is web/lessons/X, or redo/sample/X when not published
         p = super().translate_path(path)
         web = os.path.abspath(self.directory)
         sample = os.path.join(os.path.dirname(web), "redo", "sample")
-        rel = os.path.relpath(p, os.path.join(web, "redo"))
-        if os.path.basename(web) == "web" and not rel.startswith("..") and not os.path.exists(p) and os.path.isdir(sample):
-            return os.path.join(sample, rel)
-        return p
+        if os.path.basename(web) != "web" or not os.path.isdir(sample):
+            return p
+        rel = os.path.relpath(p, web).split(os.sep)
+        if rel[0] not in ("lessons", "redo") or len(rel) < 2:
+            return p
+        pub = os.path.join(web, "lessons", *rel[1:])
+        return pub if os.path.exists(pub) else os.path.join(sample, *rel[1:])
 
     def send_head(self):
         m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))

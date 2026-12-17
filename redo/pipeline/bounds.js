@@ -3,7 +3,7 @@
 const pptr = require(process.env.PPTR);
 (async () => {
   await require('./pagepool')(pptr, process.argv.slice(2), p => p.setViewport({ width: 1400, height: 900 }), async (p, l) => {
-    await p.goto(`${process.env.CHECK_BASE || "http://localhost:8767"}/redo/${l}/?t=${Date.now()}`, { waitUntil: 'networkidle2' });
+    await p.goto(`${process.env.CHECK_BASE || "http://localhost:8767"}/lessons/${l}/?t=${Date.now()}`, { waitUntil: 'networkidle2' });
     const r = await p.evaluate(async () => {
       const sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};
       const steps = [...document.querySelectorAll('button[aria-label^="Step "]')];

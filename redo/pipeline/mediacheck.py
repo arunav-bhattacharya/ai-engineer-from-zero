@@ -3,7 +3,7 @@
 
 usage: python3 redo/pipeline/mediacheck.py [LID ...] [--web DIR] [--json OUT]
 
-Reads web/redo/live.json (or the LIDs given) and, for each lesson, web/redo/LID/media.json. For each video it checks:
+Reads web/lessons/live.json (or the LIDs given) and, for each lesson, web/lessons/LID/media.json. For each video it checks:
   files      SLUG-iso.mp4 (House 3D), SLUG-manim.mp4, SLUG.vtt, SLUG.timeline.json and vvoice/VOICE/SLUG.mp3 exist
   duration   House 3D, Manim, the voice mp3, the timeline and media.json agree within 0.1 s (the project limit)
   score      vvoice/score/SLUG.mp3, where it exists (the page plays it only then), has the same length
@@ -113,7 +113,7 @@ def check_video(d, v, voices, media):
 
 
 def check_lesson(web, lid):
-    d = web / "redo" / lid
+    d = web / "lessons" / lid
     if not (d / "media.json").exists():
         return lid, None, [], {}
     media = json.loads((d / "media.json").read_text())
@@ -154,7 +154,7 @@ def main(argv):
     skip = {web.as_posix(), out}
     lids = [a for a in argv if not a.startswith("--") and a not in skip]
     if not lids:
-        lids = json.loads((web / "redo" / "live.json").read_text())
+        lids = json.loads((web / "lessons" / "live.json").read_text())
         lids = list(lids) if not isinstance(lids, list) else lids
     with ThreadPoolExecutor(8) as pool:
         rows = list(pool.map(lambda lid: check_lesson(web, lid), lids))

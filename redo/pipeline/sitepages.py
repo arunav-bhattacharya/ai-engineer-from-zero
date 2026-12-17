@@ -29,7 +29,7 @@ CORE = [w for w in SECS if w.get("phase") != "appendix"]
 APPX = [w for w in SECS if w.get("phase") == "appendix"]
 NUM = ({lid: str(i + 1) for i, lid in enumerate(l for w in CORE for l in w["lessons"])}
        | {lid: f'{w.get("letter", "A")}{i + 1}' for w in APPX for i, lid in enumerate(w["lessons"])})   # A1.. for the Python appendix, E1.. for the optional extras
-LIVE = {p.parent.name for p in (WEB / "redo").glob("*/index.html")}
+LIVE = {p.parent.name for p in (WEB / "lessons").glob("*/index.html")}
 
 def lesson_link(lid):
     t = f"Lesson {NUM[lid]}: {CF['lessons'][lid]['title']}"
@@ -200,14 +200,14 @@ def goal(lid):
 ROUTES = routes.load()
 
 def minutes(lid):   # (low, high): the time that the lesson page shows, as on the home page, else the same model on its record
-    f = WEB / "redo" / lid / "index.html"
+    f = WEB / "lessons" / lid / "index.html"
     if f.exists():
         t = f.read_text(); i = t.find("window.LESSON_META = ")
         if i >= 0:
             m = json.JSONDecoder().raw_decode(t, i + len("window.LESSON_META = "))[0].get("time")
             if m:
                 return tuple(m)
-    return lessontime.lesson_time(lid, CONTENT, WEB / "redo")
+    return lessontime.lesson_time(lid, CONTENT, WEB / "lessons")
 
 def time_of(lids): return lessontime.total(minutes(l) for l in lids)
 

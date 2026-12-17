@@ -28,7 +28,7 @@ Stages:
   stills   the busiest moment of each House 3D scene, into .work/LID/stills/SLUG/ (look before the full render)
   render   House 3D and Manim MP4s with posters into redo/sample/LID/video/
   build    the page: redo/sample/LID/index.html
-  publish  hard-link redo/sample/LID into web/redo/LID (what the worker serves; ignored by git, no second copy on disk)
+  publish  hard-link redo/sample/LID into web/lessons/LID (what the worker serves; ignored by git, no second copy on disk)
   all      jobs tts align audio render build
 Tools live in .tools/ (mvenv: manim, pygments; node_modules: puppeteer-core); the voice venv is ~/voice-samples/.venv;
 the speech-to-text venv is ~/.cache/afz-redo/asr-venv (align.py says how to make it).
@@ -275,9 +275,9 @@ def estills():
 
 
 def publish():
-    """web/redo/LID mirrors redo/sample/LID with hard links: one copy on disk, and git tracks only redo/sample.
+    """web/lessons/LID mirrors redo/sample/LID with hard links: one copy on disk, and git tracks only redo/sample.
     A file that a later step writes again (a new inode) gets a new link at the next publish."""
-    dst = REPO / "web/redo" / LID; dst.mkdir(parents=True, exist_ok=True)
+    dst = REPO / "web/lessons" / LID; dst.mkdir(parents=True, exist_ok=True)
     keep = set()
     for f in sorted(OUT.rglob("*")):
         rel = f.relative_to(OUT); d = dst / rel; keep.add(rel)

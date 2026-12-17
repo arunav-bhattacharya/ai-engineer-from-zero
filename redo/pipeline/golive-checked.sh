@@ -82,7 +82,7 @@ echo "== frame words on built pages (no Week N, Day N or Check yourself outside 
 python3 - <<'EOF'
 import re, pathlib, html
 bad = []
-for p in sorted(pathlib.Path('web/redo').glob('*/index.html')):
+for p in sorted(pathlib.Path('web/lessons').glob('*/index.html')):
     t = p.read_text()
     for pat in (r'class="crumb[^"]*"[^>]*>[^<]*Week \d', r'>Day \d+<', r'Check yourself', r'older page'):
         if re.search(pat, t): bad.append((p.parent.name, pat))

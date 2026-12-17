@@ -2,6 +2,12 @@
   "name": "ai-engineer-from-zero",
   "compatibility_date": "2026-10-01",
   "main": "worker/index.js",
-  // every page is public; the worker runs first for every request, so that the media can answer Range requests
-  "assets": { "directory": "./web", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page" }
+  // every page is public and a plain asset (web/lessons/LID/ answers at /lessons/LID/); the worker runs first only for
+  // the landing page, the old links and the media (Range requests); see worker/index.js. web/.assetsignore keeps the old
+  // web/redo/ copy out of the upload.
+  "assets": {
+    "directory": "./web", "binding": "ASSETS", "not_found_handling": "404-page",
+    "run_worker_first": ["/", "/home", "/home/", "/home/index.html", "/app", "/app/", "/index.html", "/login", "/login/*", "/api/*",
+                         "/redo", "/redo/*", "/lessons", "/lessons/", "/*.mp3", "/*.mp4"]
+  }
 }

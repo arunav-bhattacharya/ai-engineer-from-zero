@@ -1,7 +1,7 @@
 """Build the landing page: web/home/index.html, served at / by the worker.
 
 It reads the course plan (redo/course.json: sections and lesson titles) and the lessons that have a
-page in web/redo (their time and their videos). Public page: titles only, never lesson content. Same look as the
+page in web/lessons (their time and their videos). Public page: titles only, never lesson content. Same look as the
 lesson pages: the Origin design system (origin.css, origin-site.css), the object library, and the shared Origin Style menu (origin-style.js), so a
 learner's fonts, colours and text size show here too.
 The course map numbers the sections 1 to 15 and the lessons 1 to 121 in course order; the Python appendix is section A
@@ -27,7 +27,7 @@ ROUTE_LINKS = ("<span class=\"mv-other\">Other roadmaps: " + " · ".join(f'<a hr
 SPJ = json.load(open(SITE / "sitepages.json"))   # the footer links and the site-wide "Facts checked" month (sitepages.py)
 NEED = SPJ["labs_need"]   # the memory and the disk space of the labs, measured on the test Mac
 C = json.loads((REPO / "redo/course.json").read_text())
-LIVE = {p.name for p in (WEB / "redo").iterdir() if (p / "index.html").exists()}
+LIVE = {p.name for p in (WEB / "lessons").iterdir() if (p / "index.html").exists()}
 
 # stages of the course: a colour each (diagram material colours, the same in both themes, with ink text)
 STAGES = [
@@ -53,7 +53,7 @@ def href(lid):  # every lesson has a new page; one not built yet shows in the ma
 
 def page_meta(lid):
     """The lesson page's own data (window.LESSON_META: id, title, goal, time)."""
-    t = (WEB / "redo" / lid / "index.html").read_text()
+    t = (WEB / "lessons" / lid / "index.html").read_text()
     i = t.find("window.LESSON_META = ")
     return json.JSONDecoder().raw_decode(t, i + len("window.LESSON_META = "))[0] if i >= 0 else {}
 
@@ -62,21 +62,21 @@ def page_meta(lid):
 MIN = {}
 for lid in (l for w in WEEKS for l in w["lessons"]):
     t = page_meta(lid).get("time") if lid in LIVE else None
-    MIN[lid] = tuple(t) if t else lessontime.lesson_time(lid, REPO / "redo/content", WEB / "redo")
+    MIN[lid] = tuple(t) if t else lessontime.lesson_time(lid, REPO / "redo/content", WEB / "lessons")
 def time_of(lids): return lessontime.total(MIN[l] for l in lids)
 hours_txt = lessontime.hours_txt
 
 # Videos: every lesson page lists its videos and their length in media.json
 VIDEOS = []
 for lid in sorted(LIVE):
-    f = WEB / "redo" / lid / "media.json"
+    f = WEB / "lessons" / lid / "media.json"
     if f.exists():
         VIDEOS += json.loads(f.read_text()).get("videos", [])
 n_videos, video_hours = len(VIDEOS), round(sum(v.get("duration") or 0 for v in VIDEOS) / 3600)
 VIDEO_SLUGS = sorted({v["slug"] for v in VIDEOS if v.get("slug")})
 # Listen tracks: every lesson page with an audio/listen.json that names a voice
-AUDIO_LIDS = sorted(lid for lid in LIVE if (WEB / "redo" / lid / "audio/listen.json").exists()
-                    and json.loads((WEB / "redo" / lid / "audio/listen.json").read_text()).get("voices"))
+AUDIO_LIDS = sorted(lid for lid in LIVE if (WEB / "lessons" / lid / "audio/listen.json").exists()
+                    and json.loads((WEB / "lessons" / lid / "audio/listen.json").read_text()).get("voices"))
 
 
 def days_txt(n):
