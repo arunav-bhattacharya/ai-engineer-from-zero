@@ -325,7 +325,14 @@ def finish():
         sh("ffmpeg", "-v", "error", "-y", "-i", score, "-af", f"{eq},volume={gain:.2f}dB,apad,atrim=0:{dur:.3f},aformat=channel_layouts=stereo", "-ar", "48000", level)
         sh("ffmpeg", "-v", "error", "-y", "-i", raw, "-i", voice, "-i", level, "-filter_complex",
            "[1:a]aformat=channel_layouts=stereo[v];[v][2:a]amix=inputs=2:duration=first:normalize=0[a]",
-           "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart", OUT / f"{SLUG}.mp4")
+           "-c:a", "aac", "-b:a", "112k", "-ar", "48000", "-map", "[a]", "-vn", td / "mix.m4a")
+        # Cloudflare serves a static file only up to 25 MiB: re-encode the picture until the MP4 is under 24 MiB
+        for crf in (26, 28, 30, 32, 34):
+            sh("ffmpeg", "-v", "error", "-y", "-i", raw, "-i", td / "mix.m4a", "-map", "0:v", "-map", "1:a", "-c:v", "libx264",
+               "-preset", "slow", "-tune", "stillimage", "-crf", str(crf), "-pix_fmt", "yuv420p", "-c:a", "copy",
+               "-movflags", "+faststart", OUT / f"{SLUG}.mp4")
+            if (OUT / f"{SLUG}.mp4").stat().st_size < 24 * 2 ** 20: break
+        print(f"  mp4: crf {crf}, {(OUT / f'{SLUG}.mp4').stat().st_size / 2 ** 20:.1f} MiB")
         print(f"  score: cinema, seed {seed}, voice {v:.1f} LUFS, score {m + gain:.1f} LUFS")
     (OUT / f"{SLUG}.vtt").write_text((WORK / "raw.vtt").read_text())
     # the poster: the first step at rest, with its claim (the still of step 1 at its last beat)
