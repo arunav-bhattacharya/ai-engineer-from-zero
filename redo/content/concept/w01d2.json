@@ -1,0 +1,1977 @@
+{
+ "slug": "w01d2-concept",
+ "lesson": "w01d2",
+ "kind": "concept",
+ "title": "How an LLM writes text",
+ "claim": "An LLM picks one token at a time from its chances, so a reply streams, varies, and guesses when a fact is missing.",
+ "plan": [
+  "The place: the support bot of PayRiver, a made-up bill-pay app, on a Monday morning. The same floor as the lesson stage: the customer, your app, the LLM; an odds chart next to the LLM for the scores of the next token; a hosted server for the batches; training text and an hourglass for the weights; the fee policy for the fix.",
+  "The people: Mia, a customer who asks about her bill and the late fee. You build the bot.",
+  "The stake: three surprises by lunch. The reply arrives word by word, one question gets two answers, and the bot quotes a late fee that PayRiver never charges.",
+  "The steps of the idea: tokens and token IDs; the loop that scores every token, picks one and runs again; the stop; the random pick and the temperature; temperature 0 on a busy server; the frozen weights, the base model and the assistant; the context window and hallucination (the four parts of the lesson, in order).",
+  "The first fix that fails: set the temperature to 0 for one steady answer. On a hosted model, 1,000 runs still gave 80 different replies.",
+  "The turn: the model rebuilds likely text from blurry weights. Put the fact in the prompt, and test for meaning, never for an exact string.",
+  "The cost or the limit: each token is one more pass, so a long reply takes longer and costs more; the weights stop at a cutoff date and do not learn from a chat.",
+  "The return: Monday again, and each surprise has its cause. In your code, find one prompt that asks for a fact, and check that the prompt holds that fact."
+ ],
+ "panels": {
+  "tokens": {
+   "title": "A made-up split",
+   "kind": "output",
+   "src": "lesson part 1 (the two lines of the list under 'Your late fee is $25')",
+   "lines": [
+    "Tokens: \"Your\", \" late\", \" fee\", \" is\", \" $\", \"25\".",
+    "Token IDs: 7120, 3389, 11307, 374, 400, 914."
+   ]
+  },
+  "worked": {
+   "title": "Write a short reply by hand",
+   "kind": "output",
+   "src": "lesson worked example, steps 1 and 3 (made-up chances)",
+   "lines": [
+    "\" received\"   0.55",
+    "\" declined\"   0.25",
+    "\" late\"       0.15",
+    "\" banana\"     0.0001",
+    "",
+    "Your payment was received"
+   ]
+  },
+  "toy": {
+   "title": "w01/toy_writer.py",
+   "kind": "output",
+   "src": "labs/w01/toy_writer.py, run on the test Mac (TEMPERATURE 1.0, MAX_TOKENS 8, RUNS 5); lesson code and task",
+   "lines": [
+    "$ uv run python w01/toy_writer.py",
+    "run 1: 'Your bill is paid.'               stopped by end token",
+    "run 2: 'Your bill was paid.'              stopped by end token",
+    "run 3: 'Your bill is paid.'               stopped by end token",
+    "run 4: 'Your bill is due tomorrow.'       stopped by end token",
+    "run 5: 'Your bill was paid.'              stopped by end token"
+   ]
+  },
+  "logprobs": {
+   "title": "w02/first_logprobs.py · qwen3.5:4b",
+   "kind": "output",
+   "src": "labs/w02/first_logprobs.py, run on the test Mac with the local model (temperature 0; the last line left out)",
+   "lines": [
+    "$ uv run python w02/first_logprobs.py",
+    "'Due'           17.0%   runners-up: 'Due' 17%, 'due' 7%, 'Now' 5%",
+    "' by'           46.9%   runners-up: ' by' 47%, ' on' 10%, ' and' 6%",
+    "' the'          33.0%   runners-up: ' the' 33%, ' next' 26%, ' end' 11%",
+    "'1'             65.0%   runners-up: '1' 65%, '2' 24%, '5' 7%",
+    "'5'             46.6%   runners-up: '5' 47%, 'st' 41%, '0' 9%",
+    "'th'            99.8%   runners-up: 'th' 100%, '<|im_end|>' 0%, ' th' 0%"
+   ]
+  },
+  "pick": {
+   "title": "w01/toy_writer.py",
+   "kind": "code",
+   "src": "labs/w01/toy_writer.py, the function pick() (lesson code box)",
+   "lines": [
+    "def pick(chances):",
+    "    if TEMPERATURE == 0:",
+    "        return max(chances, key=chances.get)  # always the top token",
+    "    # Raise each chance to the power 1/T. T below 1 widens the gaps, above 1 shrinks them.",
+    "    weights = [p ** (1 / TEMPERATURE) for p in chances.values()]",
+    "    return random.choices(list(chances), weights=weights)[0]"
+   ]
+  }
+ },
+ "steps": [
+  {
+   "part": 0,
+   "beat": "QUESTION",
+   "title": "Three surprises before lunch",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm"
+    ],
+    "llm": "LLM",
+    "parts": []
+   },
+   "beats": [
+    {
+     "say": "It is Monday morning. You connect a model to the support bot of PayRiver, a bill-pay app.",
+     "mark": [
+      "app"
+     ],
+     "move": [
+      [
+       "al",
+       "req",
+       300
+      ]
+     ]
+    },
+    {
+     "say": "Mia asks when her bill is due. The reply arrives word by word, as if somebody types it.",
+     "mark": [
+      "cust"
+     ],
+     "bubble": [
+      "cust",
+      "Mia",
+      "When is my bill due?"
+     ],
+     "move": [
+      [
+       "ca",
+       "msg",
+       0
+      ],
+      [
+       "al",
+       "req",
+       1000
+      ]
+     ]
+    },
+    {
+     "say": "She asks again, and she gets a different answer.",
+     "mark": [
+      "cust"
+     ],
+     "bubble": [
+      "bot",
+      "Bot",
+      "Your bill is due on the 15th."
+     ],
+     "move": [
+      [
+       "al",
+       "back",
+       0,
+       "back"
+      ],
+      [
+       "ca",
+       "back",
+       1000,
+       "back"
+      ]
+     ]
+    },
+    {
+     "say": "Then the bot quotes a late fee. PayRiver never charges that fee.",
+     "mark": [
+      "llm"
+     ],
+     "bubble": [
+      "bot",
+      "Bot",
+      "The late fee is $15.",
+      "bad"
+     ]
+    },
+    {
+     "say": "Three surprises, and one simple machine behind all of them. Let us open the model.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "r1",
+       "word by word · two answers · a made-up fee",
+       "ink"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 0,
+   "beat": "FAMILIAR + NAME",
+   "title": "The model reads numbers, never words",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm"
+    ],
+    "llm": "LLM",
+    "parts": []
+   },
+   "beats": [
+    {
+     "say": "Your app sends one line of text to the model: Your late fee is $25.",
+     "voice": "Your app sends one line of text to the model: your late fee is twenty-five dollars.",
+     "mark": [
+      "app"
+     ],
+     "notes": [
+      [
+       "a",
+       "Your late fee is $25",
+       "plain"
+      ]
+     ],
+     "move": [
+      [
+       "al",
+       "req",
+       300
+      ]
+     ]
+    },
+    {
+     "say": "An LLM, a large language model, is a big math function. Math works on numbers, never on letters.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "r1",
+       "LLM: a big math function",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "So a tokenizer first cuts the text into tokens. A token is a short word or a part of a long word.",
+     "mark": [
+      "app"
+     ],
+     "parts": [
+      [
+       "\"Your\"",
+       "\" late\"",
+       "\" fee\"",
+       "\" is\"",
+       "\" $\"",
+       "\"25\""
+      ]
+     ],
+     "notes": [
+      [
+       "t0",
+       "tokenizer: text → tokens",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "Then each token becomes a number, its token ID. The model sees only these numbers.",
+     "voice": "Then each token becomes a number, its token I D. The model sees only these numbers.",
+     "mark": [
+      "llm"
+     ],
+     "parts": [
+      [
+       "\"Your\"",
+       "\" late\"",
+       "\" fee\"",
+       "\" is\"",
+       "\" $\"",
+       "\"25\""
+      ],
+      [
+       "7120",
+       "3389",
+       "11307",
+       "374",
+       "400",
+       "914"
+      ]
+     ],
+     "move": [
+      [
+       "al",
+       "msg",
+       200
+      ]
+     ]
+    },
+    {
+     "say": "Look at the second token. The space belongs to the token of the next word.",
+     "mark": [
+      "app"
+     ],
+     "parts": [
+      [
+       "\"Your\"",
+       "\" late\"",
+       "\" fee\"",
+       "\" is\"",
+       "\" $\"",
+       "\"25\""
+      ],
+      [
+       "7120",
+       "3389",
+       "11307",
+       "374",
+       "400",
+       "914"
+      ]
+     ],
+     "notes": [
+      [
+       "r2",
+       "the space goes with \" late\"",
+       "mint"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 0,
+   "beat": "SHOW",
+   "title": "Providers count your bill in tokens",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm"
+    ],
+    "llm": "LLM",
+    "parts": [
+     [
+      "\"Your\"",
+      "\" late\"",
+      "\" fee\"",
+      "\" is\"",
+      "\" $\"",
+      "\"25\""
+     ],
+     [
+      "7120",
+      "3389",
+      "11307",
+      "374",
+      "400",
+      "914"
+     ]
+    ]
+   },
+   "beats": [
+    {
+     "say": "This split is made up for the lesson. Here are the tokens and the token IDs, as text.",
+     "voice": "This split is made up for the lesson. Here are the tokens and the token I Ds, as text.",
+     "mark": [
+      "app"
+     ],
+     "panel": "tokens"
+    },
+    {
+     "say": "A common word, such as payment, is often one token. A rare word can split into several tokens.",
+     "mark": [
+      "app"
+     ],
+     "notes": [
+      [
+       "l1",
+       "common word: one token",
+       "mint"
+      ],
+      [
+       "l2",
+       "rare word: several tokens",
+       "sand"
+      ]
+     ]
+    },
+    {
+     "say": "In English, one token is about 4 characters. So 100 tokens is about 75 words.",
+     "voice": "In English, one token is about four characters. So one hundred tokens is about seventy-five words.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "r1",
+       "100 tokens ≈ 75 words",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "Other languages often need more tokens for the same meaning. Providers count your bill and your limits in tokens.",
+     "mark": [
+      "app"
+     ],
+     "notes": [
+      [
+       "r2",
+       "bill and limits: counted in tokens",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "Tokens also explain an odd failure. The model sees chunks, so it can lose count of the letters in strawberry.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "l1",
+       "exact counts: ask for code",
+       "sand"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 1,
+   "beat": "FAMILIAR",
+   "title": "The model scores every possible next token",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm",
+     "odds"
+    ],
+    "llm": "LLM",
+    "parts": [
+     [
+      "\"Your\"",
+      "\" bill\"",
+      "\" is\"",
+      "\" due\""
+     ]
+    ],
+    "win": {
+     "bars": []
+    }
+   },
+   "beats": [
+    {
+     "say": "Back to Monday, and to the reply for Mia. Say the text so far is: Your bill is due.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "t0",
+       "the text so far",
+       "ink"
+      ]
+     ],
+     "move": [
+      [
+       "al",
+       "req",
+       300
+      ]
+     ]
+    },
+    {
+     "say": "The model reads all of it. Then it gives a chance to every token in its vocabulary.",
+     "mark": [
+      "llm"
+     ]
+    },
+    {
+     "say": "The vocabulary is the fixed list of all tokens of the tokenizer. GPT-4 has about 100,000 of them.",
+     "voice": "The vocabulary is the fixed list of all tokens of the tokenizer. G P T four has about one hundred thousand of them.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "r1",
+       "scores for all 100,000 tokens",
+       "violet"
+      ]
+     ]
+    },
+    {
+     "say": "The token on gets a high chance, and a few others get good chances too. The token banana gets a tiny one.",
+     "mark": [
+      "odds"
+     ],
+     "win": {
+      "bars": [
+       [
+        " on",
+        0.5,
+        "50%"
+       ],
+       [
+        " tomorrow",
+        0.3,
+        "30%"
+       ],
+       [
+        " soon",
+        0.2,
+        ""
+       ],
+       [
+        " banana",
+        0.02,
+        "0.01%"
+       ]
+      ]
+     },
+     "notes": [
+      [
+       "r2",
+       "made-up chances",
+       "sand"
+      ]
+     ]
+    },
+    {
+     "say": "In the training text, due often came before on, and almost never before banana.",
+     "mark": [
+      "odds"
+     ],
+     "win": {
+      "bars": [
+       [
+        " on",
+        0.5,
+        "50%"
+       ],
+       [
+        " tomorrow",
+        0.3,
+        "30%"
+       ],
+       [
+        " soon",
+        0.2,
+        ""
+       ],
+       [
+        " banana",
+        0.02,
+        "0.01%"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "part": 1,
+   "beat": "NAME",
+   "title": "One pick, one new token, one more pass",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm",
+     "odds"
+    ],
+    "llm": "LLM",
+    "parts": [
+     [
+      "\"Your\"",
+      "\" bill\"",
+      "\" is\"",
+      "\" due\""
+     ]
+    ],
+    "win": {
+     "bars": [
+      [
+       " on",
+       0.5,
+       "50%"
+      ],
+      [
+       " tomorrow",
+       0.3,
+       "30%"
+      ],
+      [
+       " soon",
+       0.2,
+       ""
+      ],
+      [
+       " banana",
+       0.02,
+       "0.01%"
+      ]
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "Now one token is picked, for example on. It goes on the end of the text.",
+     "mark": [
+      "odds"
+     ],
+     "win": {
+      "bars": [
+       [
+        " on",
+        0.5,
+        "50%"
+       ],
+       [
+        " tomorrow",
+        0.3,
+        "30%"
+       ],
+       [
+        " soon",
+        0.2,
+        ""
+       ],
+       [
+        " banana",
+        0.02,
+        "0.01%"
+       ]
+      ],
+      "pick": 0
+     },
+     "parts": [
+      [
+       "\"Your\"",
+       "\" bill\"",
+       "\" is\"",
+       "\" due\"",
+       "+\" on\""
+      ]
+     ]
+    },
+    {
+     "say": "Then the model runs again, and it reads all five tokens from the start.",
+     "mark": [
+      "llm"
+     ],
+     "win": {
+      "bars": [
+       [
+        " on",
+        0.5,
+        "50%"
+       ],
+       [
+        " tomorrow",
+        0.3,
+        "30%"
+       ],
+       [
+        " soon",
+        0.2,
+        ""
+       ],
+       [
+        " banana",
+        0.02,
+        "0.01%"
+       ]
+      ],
+      "pick": 0
+     },
+     "parts": [
+      [
+       "\"Your\"",
+       "\" bill\"",
+       "\" is\"",
+       "\" due\"",
+       "\" on\""
+      ]
+     ],
+     "move": [
+      [
+       "al",
+       "req",
+       200
+      ]
+     ]
+    },
+    {
+     "say": "That is next-token prediction. The model gives a chance to every possible next token, based on the text so far.",
+     "mark": [
+      "llm"
+     ],
+     "win": {
+      "bars": [
+       [
+        " on",
+        0.5,
+        "50%"
+       ],
+       [
+        " tomorrow",
+        0.3,
+        "30%"
+       ],
+       [
+        " soon",
+        0.2,
+        ""
+       ],
+       [
+        " banana",
+        0.02,
+        "0.01%"
+       ]
+      ],
+      "pick": 0
+     },
+     "parts": [
+      [
+       "\"Your\"",
+       "\" bill\"",
+       "\" is\"",
+       "\" due\"",
+       "\" on\""
+      ]
+     ],
+     "notes": [
+      [
+       "r1",
+       "next-token prediction",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "Your phone keyboard suggests the next word in the same way. An LLM does it hundreds of times in a row.",
+     "mark": [
+      "app"
+     ],
+     "win": {
+      "bars": [
+       [
+        " on",
+        0.5,
+        "50%"
+       ],
+       [
+        " tomorrow",
+        0.3,
+        "30%"
+       ],
+       [
+        " soon",
+        0.2,
+        ""
+       ],
+       [
+        " banana",
+        0.02,
+        "0.01%"
+       ]
+      ],
+      "pick": 0
+     },
+     "parts": [
+      [
+       "\"Your\"",
+       "\" bill\"",
+       "\" is\"",
+       "\" due\"",
+       "\" on\""
+      ]
+     ],
+     "notes": [
+      [
+       "r2",
+       "a phone keyboard, many times",
+       "sand"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 1,
+   "beat": "PAIN",
+   "title": "The word-by-word reply is the loop itself",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm"
+    ],
+    "llm": "LLM",
+    "parts": [
+     [
+      "\"Your\"",
+      "\" bill\"",
+      "\" is\"",
+      "\" due\"",
+      "\" on\"",
+      "\" Friday\"",
+      "\".\""
+     ]
+    ]
+   },
+   "beats": [
+    {
+     "say": "So the word-by-word display is no trick of the screen. Each pass adds one token, and the app shows it.",
+     "mark": [
+      "cust"
+     ],
+     "move": [
+      [
+       "al",
+       "back",
+       0,
+       "back"
+      ],
+      [
+       "ca",
+       "back",
+       900,
+       "back"
+      ]
+     ],
+     "notes": [
+      [
+       "t0",
+       "the reply, one token per pass",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "Six tokens out means six passes through the model.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "l1",
+       "6 tokens out = 6 passes",
+       "violet"
+      ]
+     ]
+    },
+    {
+     "say": "So a long reply takes longer, and it costs more. Each new token is one more pass.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "r1",
+       "a long reply: more time, more cost",
+       "danger"
+      ]
+     ]
+    },
+    {
+     "say": "The loop stops when the model picks a special end token.",
+     "mark": [
+      "llm"
+     ],
+     "bubble": [
+      "bot",
+      "Bot",
+      "Your bill is due on Friday."
+     ],
+     "notes": [
+      [
+       "l2",
+       "stop: end token",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "It also stops at max_tokens, a cap that you set on the number of tokens in the reply.",
+     "voice": "It also stops at max tokens, a cap that you set on the number of tokens in the reply.",
+     "mark": [
+      "app"
+     ],
+     "notes": [
+      [
+       "r2",
+       "or stop: the max_tokens cap",
+       "sand"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 1,
+   "beat": "SHOW",
+   "title": "A toy writer shows the loop in code",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm"
+    ],
+    "llm": "LLM",
+    "parts": [
+     [
+      "\"Your\"",
+      "\" bill\"",
+      "\" is\"",
+      "\" due\"",
+      "\" on\"",
+      "\" Friday\"",
+      "\".\""
+     ]
+    ]
+   },
+   "beats": [
+    {
+     "say": "In the worked example, the text is: Your payment was. Here are the top scores, as made-up chances.",
+     "mark": [
+      "llm"
+     ],
+     "panel": "worked"
+    },
+    {
+     "say": "The app picks received, adds it, and scores again. Each pick was a full pass.",
+     "mark": [
+      "llm"
+     ],
+     "panel": "worked"
+    },
+    {
+     "say": "If you set max_tokens to 1, the loop stops after received. The API reports a finish reason of length.",
+     "voice": "If you set max tokens to one, the loop stops after received. The A P I reports a finish reason of length.",
+     "mark": [
+      "app"
+     ],
+     "notes": [
+      [
+       "l1",
+       "finish_reason: \"length\"",
+       "danger"
+      ]
+     ]
+    },
+    {
+     "say": "The lab has a toy model with a tiny table of chances. It writes five replies, one token at a time.",
+     "mark": [
+      "app"
+     ],
+     "panel": "toy"
+    },
+    {
+     "say": "Each run stopped at the end token. With a small cap, some runs stop in the middle.",
+     "mark": [
+      "app"
+     ],
+     "panel": "toy"
+    }
+   ]
+  },
+  {
+   "part": 1,
+   "beat": "SHOW",
+   "title": "The local model shows its real chances",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm"
+    ],
+    "llm": "Local model (Ollama)",
+    "parts": []
+   },
+   "beats": [
+    {
+     "say": "A real model shows its chances too. You ask the local model to complete: Your credit card payment is.",
+     "mark": [
+      "llm"
+     ],
+     "move": [
+      [
+       "al",
+       "req",
+       300
+      ]
+     ],
+     "notes": [
+      [
+       "l1",
+       "logprobs: the chance of each token",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "For each token, the lab prints how sure the model was, and the runners-up.",
+     "mark": [
+      "llm"
+     ],
+     "panel": "logprobs"
+    },
+    {
+     "say": "The first token, Due, got less than one chance in five. The model had a real choice there.",
+     "mark": [
+      "llm"
+     ],
+     "panel": "logprobs"
+    },
+    {
+     "say": "Near the end, only th was close to 100 percent. Your tokens and numbers can be different.",
+     "voice": "Near the end, only the token t h was close to one hundred percent. Your tokens and numbers can be different.",
+     "mark": [
+      "llm"
+     ],
+     "panel": "logprobs"
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "beat": "BREAK",
+   "title": "Same scores, but a random pick",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm",
+     "odds"
+    ],
+    "llm": "LLM",
+    "parts": [
+     [
+      "\"Your\"",
+      "\" bill\"",
+      "\" is\"",
+      "\" due\""
+     ]
+    ],
+    "win": {
+     "bars": [
+      [
+       " on",
+       0.6,
+       "60%"
+      ],
+      [
+       " tomorrow",
+       0.3,
+       "30%"
+      ]
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "Now the second surprise. Mia asks the same question two times, and she gets two answers.",
+     "mark": [
+      "cust"
+     ],
+     "bubble": [
+      "cust",
+      "Mia",
+      "When is my bill due?"
+     ],
+     "move": [
+      [
+       "ca",
+       "req",
+       0
+      ],
+      [
+       "al",
+       "req",
+       1000
+      ]
+     ]
+    },
+    {
+     "say": "The model itself is fixed math. The same tokens give the same scores, every time.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "r1",
+       "same tokens, same scores",
+       "violet"
+      ]
+     ]
+    },
+    {
+     "say": "The randomness comes in the pick. Apps pick at random, weighted by the chances, because it sounds more natural.",
+     "mark": [
+      "odds"
+     ],
+     "win": {
+      "bars": [
+       [
+        " on",
+        0.6,
+        "60%"
+       ],
+       [
+        " tomorrow",
+        0.3,
+        "30%"
+       ]
+      ],
+      "pick": 0
+     },
+     "notes": [
+      [
+       "r2",
+       "a weighted random pick",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "The first run picks on, and says Friday. The second run picks the other token.",
+     "mark": [
+      "odds"
+     ],
+     "win": {
+      "bars": [
+       [
+        " on",
+        0.6,
+        "60%"
+       ],
+       [
+        " tomorrow",
+        0.3,
+        "30%"
+       ]
+      ],
+      "pick": 1
+     },
+     "bubble": [
+      "bot",
+      "run 2",
+      "Your bill is due soon."
+     ],
+     "move": [
+      [
+       "al",
+       "back",
+       0,
+       "back"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "beat": "NAME + SHOW",
+   "title": "Temperature sets how random the pick is",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm",
+     "odds"
+    ],
+    "llm": "LLM",
+    "parts": [
+     [
+      "\"Your\"",
+      "\" bill\"",
+      "\" is\"",
+      "\" due\""
+     ]
+    ],
+    "win": {
+     "bars": [
+      [
+       " on",
+       0.6,
+       "60%"
+      ],
+      [
+       " tomorrow",
+       0.3,
+       "30%"
+      ]
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "Temperature is the setting that controls how random the pick is. Say the top token has 60 percent, and the next has 30.",
+     "voice": "Temperature is the setting that controls how random the pick is. Say the top token has sixty percent, and the next has thirty.",
+     "mark": [
+      "odds"
+     ],
+     "notes": [
+      [
+       "l1",
+       "temperature: how random",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "At a low temperature, they become about 95 and 5 percent. The wording stays steady.",
+     "voice": "At a low temperature, they become about ninety-five and five percent. The wording stays steady.",
+     "mark": [
+      "odds"
+     ],
+     "win": {
+      "bars": [
+       [
+        " on",
+        0.95,
+        "95%"
+       ],
+       [
+        " tomorrow",
+        0.05,
+        "5%"
+       ]
+      ]
+     },
+     "notes": [
+      [
+       "r1",
+       "low temperature: 95% · 5%",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "At a high temperature, they become about 45 and 35 percent. The wording varies more.",
+     "voice": "At a high temperature, they become about forty-five and thirty-five percent. The wording varies more.",
+     "mark": [
+      "odds"
+     ],
+     "win": {
+      "bars": [
+       [
+        " on",
+        0.45,
+        "45%"
+       ],
+       [
+        " tomorrow",
+        0.35,
+        "35%"
+       ]
+      ]
+     },
+     "notes": [
+      [
+       "r2",
+       "high temperature: 45% · 35%",
+       "sand"
+      ]
+     ]
+    },
+    {
+     "say": "Use a low temperature for labels and extraction, and a higher one for ideas.",
+     "mark": [
+      "app"
+     ],
+     "win": {
+      "bars": [
+       [
+        " on",
+        0.45,
+        "45%"
+       ],
+       [
+        " tomorrow",
+        0.35,
+        "35%"
+       ]
+      ]
+     },
+     "notes": [
+      [
+       "l2",
+       "labels: low · ideas: higher",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "In the toy writer, the pick raises each chance to the power one over the temperature.",
+     "mark": [
+      "app"
+     ],
+     "panel": "pick"
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "beat": "OBVIOUS FIX",
+   "title": "One early pick steers the whole reply",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm",
+     "odds"
+    ],
+    "llm": "LLM",
+    "parts": [
+     [
+      "\"Your\"",
+      "\" payment\"",
+      "\" was\""
+     ]
+    ],
+    "win": {
+     "bars": [
+      [
+       " received",
+       0.55,
+       "0.55"
+      ],
+      [
+       " declined",
+       0.25,
+       "0.25"
+      ],
+      [
+       " late",
+       0.15,
+       "0.15"
+      ],
+      [
+       " banana",
+       0.02,
+       "0.0001"
+      ]
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "One early pick steers the rest. Look at the text: Your payment was.",
+     "mark": [
+      "odds"
+     ]
+    },
+    {
+     "say": "Run it again, and the first pick can be declined. Every later token now follows that word.",
+     "mark": [
+      "odds"
+     ],
+     "win": {
+      "bars": [
+       [
+        " received",
+        0.55,
+        "0.55"
+       ],
+       [
+        " declined",
+        0.25,
+        "0.25"
+       ],
+       [
+        " late",
+        0.15,
+        "0.15"
+       ],
+       [
+        " banana",
+        0.02,
+        "0.0001"
+       ]
+      ],
+      "pick": 1
+     },
+     "parts": [
+      [
+       "\"Your\"",
+       "\" payment\"",
+       "\" was\"",
+       "+\" declined\""
+      ]
+     ]
+    },
+    {
+     "say": "So you try the obvious fix. You set the temperature to 0, so the pick always takes the top token.",
+     "voice": "So you try the obvious fix. You set the temperature to zero, so the pick always takes the top token.",
+     "mark": [
+      "app"
+     ],
+     "win": {
+      "bars": [
+       [
+        " received",
+        0.55,
+        "0.55"
+       ],
+       [
+        " declined",
+        0.25,
+        "0.25"
+       ],
+       [
+        " late",
+        0.15,
+        "0.15"
+       ],
+       [
+        " banana",
+        0.02,
+        "0.0001"
+       ]
+      ],
+      "pick": 0
+     },
+     "notes": [
+      [
+       "r1",
+       "temperature 0: always the top token",
+       "violet"
+      ]
+     ]
+    },
+    {
+     "say": "Make a guess. How many different replies come back from 1,000 runs at temperature 0?",
+     "voice": "Make a guess. How many different replies come back from one thousand runs at temperature zero?",
+     "mark": [
+      "llm"
+     ],
+     "win": {
+      "bars": [
+       [
+        " received",
+        0.55,
+        "0.55"
+       ],
+       [
+        " declined",
+        0.25,
+        "0.25"
+       ],
+       [
+        " late",
+        0.15,
+        "0.15"
+       ],
+       [
+        " banana",
+        0.02,
+        "0.0001"
+       ]
+      ],
+      "pick": 0
+     }
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "beat": "BREAK + MORAL",
+   "title": "Temperature 0 still varies on a busy server",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm",
+     "srv"
+    ],
+    "llm": "LLM",
+    "parts": []
+   },
+   "beats": [
+    {
+     "say": "In a test by Thinking Machines, a large open model ran 1,000 times at temperature 0. It gave 80 different replies.",
+     "voice": "In a test by Thinking Machines, a large open model ran one thousand times at temperature zero. It gave eighty different replies.",
+     "mark": [
+      "srv"
+     ],
+     "notes": [
+      [
+       "l1",
+       "1,000 runs at temperature 0 → 80 replies",
+       "danger"
+      ]
+     ]
+    },
+    {
+     "say": "Why? A hosted server groups the requests of many users into one batch.",
+     "mark": [
+      "srv"
+     ],
+     "notes": [
+      [
+       "r1",
+       "one batch: many users",
+       "sand"
+      ]
+     ],
+     "move": [
+      [
+       "ls",
+       "req",
+       0
+      ],
+      [
+       "ls",
+       "msg",
+       350
+      ],
+      [
+       "ls",
+       "write",
+       700
+      ]
+     ]
+    },
+    {
+     "say": "The batch size shifts the math very slightly. When two tokens are almost tied, that shift can flip the pick.",
+     "mark": [
+      "srv",
+      "llm"
+     ],
+     "notes": [
+      [
+       "r2",
+       "a near tie can flip",
+       "danger"
+      ]
+     ],
+     "move": [
+      [
+       "ls",
+       "back",
+       0,
+       "back"
+      ]
+     ]
+    },
+    {
+     "say": "So temperature 0 is no promise. Never test a model for an exact string.",
+     "voice": "So temperature zero is no promise. Never test a model for an exact string.",
+     "mark": [
+      "app"
+     ],
+     "notes": [
+      [
+       "l2",
+       "never test for an exact string",
+       "ink"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "beat": "BREAK",
+   "title": "A confident fee with nothing behind it",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm"
+    ],
+    "llm": "LLM (weights)",
+    "parts": []
+   },
+   "beats": [
+    {
+     "say": "Now the third surprise. Mia asks: What is the late fee at PayRiver?",
+     "mark": [
+      "cust"
+     ],
+     "bubble": [
+      "cust",
+      "Mia",
+      "What is the late fee at PayRiver?"
+     ],
+     "move": [
+      [
+       "ca",
+       "req",
+       0
+      ],
+      [
+       "al",
+       "req",
+       1000
+      ]
+     ]
+    },
+    {
+     "say": "The bot answers at once, with a number. PayRiver never published that number.",
+     "mark": [
+      "llm"
+     ],
+     "bubble": [
+      "bot",
+      "Bot",
+      "The late fee is $15.",
+      "bad"
+     ],
+     "move": [
+      [
+       "al",
+       "back",
+       0,
+       "back"
+      ]
+     ]
+    },
+    {
+     "say": "At answer time, the model looks nothing up. The one exception is the prompt, the text that you send.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "r1",
+       "no lookup: only the prompt",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "So where did the number come from? It came from the weights.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "r2",
+       "the weights: billions of numbers",
+       "ink"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "beat": "NAME",
+   "title": "Training sets the weights, then they freeze",
+   "base": {
+    "show": [
+     "app",
+     "llm",
+     "globe",
+     "hour"
+    ],
+    "llm": "LLM (weights)",
+    "parts": []
+   },
+   "beats": [
+    {
+     "say": "The weights are billions of numbers inside the model. Training sets them.",
+     "mark": [
+      "hour"
+     ],
+     "move": [
+      [
+       "gh",
+       "write",
+       0
+      ],
+      [
+       "hl",
+       "write",
+       1100
+      ]
+     ]
+    },
+    {
+     "say": "In pre-training, the model guesses the next token, checks the real one, and moves its weights a tiny bit.",
+     "mark": [
+      "globe"
+     ],
+     "notes": [
+      [
+       "l1",
+       "guess, check, nudge",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "It does this over trillions of tokens. To guess what follows: The capital of France is, it helps to store Paris.",
+     "mark": [
+      "hour"
+     ],
+     "notes": [
+      [
+       "l2",
+       "facts: a side effect of good guesses",
+       "sand"
+      ]
+     ]
+    },
+    {
+     "say": "Andrej Karpathy calls the result a lossy zip file of the internet. The model keeps a blurry impression.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "r1",
+       "a lossy zip file",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "The training data stops at the knowledge cutoff. And the weights do not change while you chat.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "r2",
+       "frozen: no learning from a chat",
+       "danger"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "beat": "MAP",
+   "title": "A base model predicts, post-training makes an assistant",
+   "base": {
+    "show": [
+     "app",
+     "llm",
+     "globe",
+     "hour"
+    ],
+    "llm": "Base model",
+    "parts": []
+   },
+   "beats": [
+    {
+     "say": "The result of pre-training is a base model, a text predictor.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "l1",
+       "pre-training → base model",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "Ask a base model: What is a late fee? It can continue with more questions, as a web page does.",
+     "mark": [
+      "llm"
+     ],
+     "bubble": [
+      "bot",
+      "Base model",
+      "What is a grace period? What is a minimum payment?"
+     ]
+    },
+    {
+     "say": "Post-training is shorter. People write good answers, and they pick the better of two answers.",
+     "mark": [
+      "hour"
+     ],
+     "llm": "Assistant",
+     "notes": [
+      [
+       "l2",
+       "post-training → assistant",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "The model trains on both, and the text predictor becomes an assistant.",
+     "mark": [
+      "llm"
+     ],
+     "llm": "Assistant"
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "beat": "TURN",
+   "title": "Put the fact in the prompt",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm",
+     "docs"
+    ],
+    "llm": "LLM",
+    "parts": []
+   },
+   "beats": [
+    {
+     "say": "Each call sees only its context window: the text sent in that one call, plus the reply so far.",
+     "mark": [
+      "app"
+     ],
+     "notes": [
+      [
+       "l1",
+       "context window: the text of one call",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "When the facts are not there, the loop still writes likely tokens. That is hallucination, a confident answer that is false.",
+     "mark": [
+      "llm"
+     ],
+     "bubble": [
+      "bot",
+      "Bot",
+      "The late fee is $15.",
+      "bad"
+     ],
+     "notes": [
+      [
+       "r1",
+       "hallucination: confident and false",
+       "danger"
+      ]
+     ]
+    },
+    {
+     "say": "Text in the context window is sharp. Knowledge in the weights is blurry.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "r2",
+       "prompt: sharp · weights: blurry",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "So your app puts the fee policy of PayRiver in the prompt. Now the model reads the fact.",
+     "mark": [
+      "docs"
+     ],
+     "move": [
+      [
+       "da",
+       "write",
+       0
+      ],
+      [
+       "al",
+       "write",
+       1100
+      ]
+     ]
+    },
+    {
+     "say": "If a fact is not in the prompt, the model guesses. Put the fact in the prompt.",
+     "mark": [
+      "app"
+     ],
+     "bubble": [
+      "bot",
+      "Bot",
+      "From the fee policy: the real late fee.",
+      "good"
+     ]
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "beat": "RECAP",
+   "title": "Three surprises, one loop",
+   "base": {
+    "show": [
+     "cust",
+     "app",
+     "llm"
+    ],
+    "llm": "LLM",
+    "parts": [
+     [
+      "\"Your\"",
+      "\" bill\"",
+      "\" is\"",
+      "\" due\"",
+      "\" on\"",
+      "\" Friday\"",
+      "\".\""
+     ]
+    ]
+   },
+   "beats": [
+    {
+     "say": "Back to Monday. The reply streams, because each pass adds one token.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "l1",
+       "streams: one token per pass",
+       "mint"
+      ]
+     ],
+     "move": [
+      [
+       "al",
+       "back",
+       0,
+       "back"
+      ],
+      [
+       "ca",
+       "back",
+       900,
+       "back"
+      ]
+     ]
+    },
+    {
+     "say": "The two answers differ, because the pick is random, also at temperature 0 on a busy server.",
+     "voice": "The two answers differ, because the pick is random, also at temperature zero on a busy server.",
+     "mark": [
+      "app"
+     ],
+     "notes": [
+      [
+       "l2",
+       "two answers: a random pick",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "The late fee was a guess, because the fee was not in the prompt.",
+     "mark": [
+      "llm"
+     ],
+     "notes": [
+      [
+       "r1",
+       "a made-up fee: no fact in the prompt",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "In your code, find one prompt that asks for a fact. Check that the prompt holds that fact.",
+     "mark": [
+      "app"
+     ],
+     "notes": [
+      [
+       "r2",
+       "look for: a fact the prompt lacks",
+       "ink"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
