@@ -5,70 +5,70 @@ WEBVTT
 Both frameworks rebuild your bot. The compare script asks all three bots the same questions, and it counts the code lines.
 
 2
-00:00:08.419 --> 00:00:17.786
-In the test of this lesson, your three files came to one hundred twenty-seven lines. LangChain took seventy, and LlamaIndex took seventy-one, a little over half.
+00:00:08.419 --> 00:00:18.939
+In the test of this lesson, your three files came to one hundred twenty-nine lines. LangChain took seventy, and LlamaIndex took seventy-two, a little over half.
 
 3
-00:00:18.186 --> 00:00:25.656
+00:00:19.339 --> 00:00:27.393
 The framework versions also do less. They rebuild the index in memory on every start, with no saved index and no dimension check.
 
 4
-00:00:26.656 --> 00:00:33.694
+00:00:28.393 --> 00:00:35.431
 Start as the LlamaIndex starter does. Read the folder, build an index from the documents, and ask, with no settings at all.
 
 5
-00:00:34.094 --> 00:00:41.083
+00:00:35.831 --> 00:00:42.820
 Only two sources come back, out of nine nodes, so one node per file. Your own index has thirty-four chunks.
 
 6
-00:00:42.083 --> 00:00:50.921
+00:00:43.820 --> 00:00:52.658
 Two defaults explain it. The splitter makes chunks of one thousand twenty-four tokens, so each short doc became one node. And the query engine keeps the top two.
 
 7
-00:00:51.921 --> 00:00:57.752
+00:00:53.658 --> 00:00:59.489
 Now look at the prompt that it sent. Add the simple global handler, and ask again.
 
 8
-00:00:58.152 --> 00:01:10.040
+00:00:59.889 --> 00:01:11.777
 With a chat model, LlamaIndex adds a system message of its own. Its first rule says: never directly reference the given context in your answer. That rule fights your citation rule.
 
 9
-00:01:11.040 --> 00:01:20.676
+00:01:12.777 --> 00:01:22.413
 Look at one node as the model sees it. The metadata comes first, and it holds the full path on your laptop. That path also goes into the embedding.
 
 10
-00:01:21.076 --> 00:01:25.942
+00:01:22.813 --> 00:01:27.679
 In meal kit words, the kit adds salt that the recipe card never mentions.
 
 11
-00:01:26.942 --> 00:01:36.541
+00:01:28.679 --> 00:01:38.278
 Each finding becomes one setting in the LlamaIndex file. You choose the parser, the top k, the prompt, and the metadata that the model sees.
 
 12
-00:01:37.541 --> 00:01:47.389
+00:01:39.278 --> 00:01:49.126
 LangChain has its own trap. Its Ollama embeddings class has no option for the task prefixes of nomic, so the LangChain file adds them in a tiny subclass.
 
 13
-00:01:47.789 --> 00:01:54.914
+00:01:49.526 --> 00:01:56.651
 Its embed query method calls embed documents. So a careless subclass puts both prefixes on every question.
 
 14
-00:01:55.314 --> 00:02:03.031
+00:01:57.051 --> 00:02:04.769
 And neither framework adds your refusal gate. LangChain returns scores, so the LangChain file filters on the minimum score itself.
 
 15
-00:02:04.031 --> 00:02:13.732
+00:02:05.769 --> 00:02:15.469
 Tracing differs too. In LangChain, set debug prints every model call, and LangSmith records traces when you set its tracing variable and its API key.
 
 16
-00:02:14.132 --> 00:02:21.694
+00:02:15.869 --> 00:02:23.431
 In LlamaIndex, the simple global handler prints each prompt, and many tools plug in, such as OpenTelemetry and Langfuse.
 
 17
-00:02:22.694 --> 00:02:30.430
+00:02:24.431 --> 00:02:32.167
 So before you ship, print one real prompt and the retrieved chunks. Then set the chunking, the top k and the prompt yourself.
 
 18
-00:02:30.830 --> 00:02:34.365
+00:02:32.567 --> 00:02:36.102
 Next, we swap the chat model, and we meet the version trap.
 

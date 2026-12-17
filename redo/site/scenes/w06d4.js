@@ -105,9 +105,9 @@
       if (now(2)) go('ca', 'a', 'back', { back: true });
     }
     if (s === 4) {
-      if (now(0)) over += note(TC, 'reply: Debit card payments are free [fees.md#1]', 'sand', 0);
-      if (at(1)) over += say(BOT_SAY, 'Debit card payments are free [fees.md#1].', 'bot', 1);
-      if (at(2)) over += note(NL, 'fees.md#1 lists a $3 debit card fee', 'danger', 2);
+      if (now(0)) over += note(TC, 'reply: Debit card payments are free [payment-methods.md#1]', 'sand', 0);
+      if (at(1)) over += say(BOT_SAY, 'Debit card payments are free [payment-methods.md#1].', 'bot', 1);
+      if (at(2)) over += note(NL, 'payment-methods.md#1 lists a $3 fee', 'danger', 2);
       if (at(2)) over += note(NR, 'only a support check catches it: Evals', 'violet', 2);
       if (now(0)) go('2l', 'r', 'back', { back: true });
       if (now(1)) { go('a2', 'r2', 'back', { duration: 900, back: true }); go('ca', 'a', 'back', { duration: 900, back: true, delay: 900 }); }
@@ -129,7 +129,7 @@
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var ids = s === 0 ? ['None', 'bad'] : s === 1 ? (b < 1 ? ['3 stable ids', 'good'] : ['3 ids in the prompt', 'good'])
       : s === 2 ? (b < 1 ? ['Nothing yet', 'warn'] : ['4 weak chunks', 'bad'])
-      : s === 3 ? ['3 ids sent', 'good'] : s === 4 ? ['fees.md#1, sent', 'good'] : ['Ids as the source', 'good'];
+      : s === 3 ? ['3 ids sent', 'good'] : s === 4 ? ['payment-methods.md#1, sent', 'good'] : ['Ids as the source', 'good'];
     var gates = s === 0 ? ['No gates yet', 'warn'] : s === 1 ? ['Both open', 'good']
       : s === 2 ? (b < 2 ? ['Gate 1 checks', 'warn'] : ['Gate 1 closed', 'bad'])
       : s === 3 ? (b < 1 ? ['Gate 2 checks', 'warn'] : ['Gate 2 closed', 'bad'])

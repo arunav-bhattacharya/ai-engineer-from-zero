@@ -19,7 +19,7 @@
   function loop(pts, lt, t0, t1, dur, kind, back, shape) {
     if (lt < t0 || lt > t1) return ''; var k = (lt - t0) % (dur + 0.5); return k > dur ? '' : ride(pts, k, 0, dur, kind, back, shape);
   }
-  function name(o, text, icon, tone) { return P({ x: o.x, y: G.under(o), text: text, icon: icon, tone: tone || 'plain' }); }
+  function name(o, text, icon, tone, dx) { return P({ x: o.x + (dx || 0), y: G.under(o), text: text, icon: icon, tone: tone || 'plain' }); }
   function rail(text, tone, a, row) { return fade(P({ x: 0, y: row ? -150 : -184, text: text, tone: tone }), a); }
   function pill(x, y, text, tone, a, icon) { return fade(P({ x: x, y: y, text: text, tone: tone || 'plain', icon: icon }), a); }
   var inA = function (lt, t) { return cl((lt - t) / .4); };
@@ -89,11 +89,11 @@
     local: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, fix = lt >= L[2];
       var ents = tray(-98, 49, fix ? 14 : 6, fix ? [{ n: 12, label: 'the whole input', mat: 'green' }] : [{ n: 12, label: 'input', mat: 'green' }], fix);
-      var over = pill(COL(0).x, COL(0).y, 'the local model: worse', 'danger', inA(lt, f(0, .3)));
-      over += pill(COL(1).x, COL(1).y, 'input cut, with no error', 'danger', inA(lt, f(0, .7)));
+      var over = pill(COL(0).x, COL(0).y, 'a local trap', 'danger', inA(lt, f(0, .3)));
+      over += pill(COL(1).x, COL(1).y, 'llamacpp: cut, no error', 'danger', inA(lt, f(0, .7)));
       over += pill(COL(3).x, COL(3).y, 'under 24 GiB of GPU memory', 'sand', inA(lt, L[1] + .3));
       over += pill(COL(4).x, COL(4).y, 'default: about 4,000 tokens', 'sand', inA(lt, f(1, .4)));
-      over += pill(COL(5).x, COL(5).y, 'your 32 GB Mac: below', 'danger', inA(lt, f(1, .75)));
+      over += pill(COL(5).x, COL(5).y, '32 GB test Mac: 32,768', 'mint', inA(lt, f(1, .75)));
       over += pill(COL(6).x, COL(6).y, 'raise it: settings or num_ctx', 'mint', inA(lt, L[2] + .3), 'check');
       over += pill(COL(7).x, COL(7).y, 'check it: ollama ps', 'mint', inA(lt, f(2, .7)), 'check');
       over += pill(-98, 142, fix ? 'a bigger context' : 'the default window', fix ? 'mint' : 'plain', inA(lt, .4));
@@ -106,7 +106,7 @@
       var ents = D.Docs({ x: Sl.manual.x, y: Sl.manual.y, count: 9 }) + D.App({ x: Sl.app.x, y: Sl.app.y, highlight: lt < L[1] }) +
         D.Docs({ x: Sl.secs.x, y: Sl.secs.y, count: 3, highlight: lt >= f(0, .5) && lt < L[1] }) +
         fade(D.Form({ x: Sl.old.x, y: Sl.old.y, title: 'Old table', rows: [{ label: 'last year', mark: 'bad' }], mat: 'green', highlight: lt >= L[1] }), 1 - inA(lt, f(1, .3)) * .85);
-      var over = name(Sl.manual, 'The manual', 'file') + name(Sl.app, 'Retrieval') + name(Sl.secs, 'Three sections', 'file') +
+      var over = name(Sl.manual, 'The manual', 'file') + name(Sl.app, 'Retrieval') + name(Sl.secs, 'Three sections', 'file', null, 36) +
         fade(name(Sl.old, gone ? 'Deleted at the source' : 'Fee table of last year', 'file', gone ? 'danger' : 'plain'), inA(lt, L[1]));
       over += pill(COL(0).x, COL(0).y, '1. select', 'violet', inA(lt, f(0, .2)));
       over += pill(COL(1).x, COL(1).y, 'the 3 sections that match', 'mint', inA(lt, f(0, .55)), 'check');
@@ -167,7 +167,7 @@
       var k = Math.min(5, Math.floor(cl((lt - f(0, .3)) / Math.max(1, E[0] - L[0])) * 6)), st = [0, 1, 2, 3, 4].map(function (i) { return i < k ? 'ok' : null; });
       var ents = D.Docs({ x: Ck.qs.x, y: Ck.qs.y, count: 5 }) + D.Model({ x: Ck.llm.x, y: Ck.llm.y, glow: true }) +
         D.Table({ x: Ck.res.x, y: Ck.res.y, rows: 5, cols: 2, status: st, highlight: lt < L[1] });
-      var over = name(Ck.qs, 'Ten saved fee questions', 'file') + name(Ck.llm, 'The bot') + name(Ck.res, 'Answer and section', 'file');
+      var over = name(Ck.qs, 'Ten fee questions', 'file', null, -30) + name(Ck.llm, 'The bot') + name(Ck.res, 'Answer and section', 'file', null, 36);
       over += pill(COL(0).x, COL(0).y, 'run them again', 'plain', inA(lt, f(0, .3)));
       over += pill(COL(1).x, COL(1).y, 'which section each one used', 'mint', inA(lt, f(0, .7)), 'check');
       over += pill(COL(3).x, COL(3).y, 'a token alert per part', 'mint', inA(lt, L[1] + .3), 'check');
