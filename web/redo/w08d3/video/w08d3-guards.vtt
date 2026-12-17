@@ -49,42 +49,34 @@ The tool runner of the Claude S D K for Python has no limit, if you do not set m
 So set the cap yourself, also when a framework has one.
 
 13
-00:01:29.470 --> 00:01:35.911
-You can meet a story about a forty-seven thousand dollar agent loop, in which two agents spoke to each other for eleven days.
-
-14
-00:01:36.311 --> 00:01:45.156
-The story comes from a vendor, with no named company, so treat it as an anecdote. But its lesson holds: logs record a runaway loop, and they do not stop it.
-
-15
-00:01:46.156 --> 00:01:57.953
+00:01:29.470 --> 00:01:41.266
 Long loops also cost more than chat. First, tokens. Anthropic says that agents use about four times the tokens of chat, and multi-agent systems about fifteen times.
 
-16
-00:01:58.353 --> 00:02:04.423
+14
+00:01:41.666 --> 00:01:47.736
 Second, time. Every tool call adds at least one model round trip, and the context grows each time.
 
-17
-00:02:05.423 --> 00:02:16.534
+15
+00:01:48.736 --> 00:01:59.848
 Third, errors stack up. Suppose that each step is right ninety-five percent of the time. Then ten steps in a row are all right only about sixty percent of the time.
 
-18
-00:02:16.934 --> 00:02:24.211
+16
+00:02:00.248 --> 00:02:07.525
 That number comes from arithmetic, not from a measured rate. But it explains why short loops are easier to trust.
 
-19
-00:02:25.211 --> 00:02:31.239
+17
+00:02:08.525 --> 00:02:14.553
 Parallel calls help with time: three independent reads cost one round trip instead of three.
 
-20
-00:02:31.639 --> 00:02:39.103
+18
+00:02:14.953 --> 00:02:22.417
 In our tests, the local models stopped too early, and never too late. So test the caps with a false model that never stops.
 
-21
-00:02:40.103 --> 00:02:47.611
+19
+00:02:23.417 --> 00:02:30.925
 So cap the run in your code: steps, tokens, repeats and time. Keep loops short, because errors and tokens both stack up.
 
-22
-00:02:48.011 --> 00:02:52.010
+20
+00:02:31.325 --> 00:02:35.324
 Next, in the lesson Workflow or agent, we ask when plain code beats a loop.
 

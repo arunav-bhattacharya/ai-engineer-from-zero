@@ -1,7 +1,7 @@
 {
  "slug": "w05d7-smoke",
  "title": "Switching models, and reading the smoke test",
- "duration": 187.221,
+ "duration": 188.983,
  "scenes": [
   {
    "id": "ask",
@@ -53,7 +53,7 @@
    "id": "limit",
    "beat": "BREAK",
    "start": 41.364,
-   "end": 77.967,
+   "end": 79.729,
    "lines": [
     {
      "start": 41.764,
@@ -67,12 +67,12 @@
     },
     {
      "start": 59.692,
-     "end": 68.341,
-     "text": "Twenty chunks alone come to about four thousand tokens. Raise top k or the chunk size, and Ollama can cut the prompt with no warning."
+     "end": 69.778,
+     "text": "Twenty chunks alone come to about four thousand tokens. Raise top k or the chunk size, and the llama C P P runner of Ollama can cut the prompt with no warning."
     },
     {
-     "start": 68.841,
-     "end": 77.367,
+     "start": 70.278,
+     "end": 79.129,
      "text": "So raise the limit first, with the context length slider in the settings of the Ollama app. Then run ollama ps, and read its context column."
     }
    ]
@@ -80,27 +80,27 @@
   {
    "id": "books",
    "beat": "ANALOGY + MAP",
-   "start": 77.967,
-   "end": 111.674,
+   "start": 79.729,
+   "end": 113.436,
    "lines": [
     {
-     "start": 78.367,
-     "end": 83.758,
+     "start": 80.129,
+     "end": 85.52,
      "text": "How do you know that the bot works? Think back to the librarian in the open-book exam."
     },
     {
-     "start": 84.158,
-     "end": 92.121,
+     "start": 85.92,
+     "end": 93.883,
      "text": "A quick check asks one thing. Did the librarian bring the right book? The check does not read the essay that the student wrote."
     },
     {
-     "start": 92.621,
-     "end": 101.587,
+     "start": 94.383,
+     "end": 103.349,
      "text": "Now map it, part by part. The right book is the expected doc among the hits. The essay is the answer. The quick check is the smoke test."
     },
     {
-     "start": 101.987,
-     "end": 111.074,
+     "start": 103.749,
+     "end": 112.836,
      "text": "The picture breaks at one point. A librarian brings one book. Retrieve brings back up to four chunks, and the test passes if the expected doc is among them."
     }
    ]
@@ -108,22 +108,22 @@
   {
    "id": "smoke",
    "beat": "SHOW",
-   "start": 111.674,
-   "end": 125.236,
+   "start": 113.436,
+   "end": 126.998,
    "lines": [
     {
-     "start": 112.074,
-     "end": 116.629,
+     "start": 113.836,
+     "end": 118.391,
      "text": "The smoke test runs eight questions, and checks that the expected doc came back."
     },
     {
-     "start": 117.029,
-     "end": 121.09,
+     "start": 118.791,
+     "end": 122.852,
      "text": "The last question is off-topic, so it expects no sources at all."
     },
     {
-     "start": 121.49,
-     "end": 124.636,
+     "start": 123.252,
+     "end": 126.398,
      "text": "A pass means that the expected doc was among the hits."
     }
    ]
@@ -131,27 +131,27 @@
   {
    "id": "read",
    "beat": "GUARDRAIL",
-   "start": 125.236,
-   "end": 152.023,
+   "start": 126.998,
+   "end": 153.785,
    "lines": [
     {
-     "start": 125.636,
-     "end": 131.085,
+     "start": 127.398,
+     "end": 132.847,
      "text": "A miss on a real question means that the right chunk scored too low. Check its scores with retrieve."
     },
     {
-     "start": 131.485,
-     "end": 135.412,
+     "start": 133.247,
+     "end": 137.174,
      "text": "A miss on the off-topic question means that the minimum score is too low."
     },
     {
-     "start": 135.812,
-     "end": 142.338,
+     "start": 137.574,
+     "end": 144.1,
      "text": "And a pass can still carry a wrong answer, or an answer with no citation. So read every answer too."
     },
     {
-     "start": 142.738,
-     "end": 151.423,
+     "start": 144.5,
+     "end": 153.185,
      "text": "Set the minimum score to zero point nine, and almost every real question becomes a miss. A threshold that is too high looks just like a broken bot."
     }
    ]
@@ -159,17 +159,17 @@
   {
    "id": "keep",
    "beat": "GUARDRAIL",
-   "start": 152.023,
-   "end": 164.219,
+   "start": 153.785,
+   "end": 165.981,
    "lines": [
     {
-     "start": 152.423,
-     "end": 158.448,
+     "start": 154.185,
+     "end": 160.21,
      "text": "Anthropic ends its own RAG tests with one piece of advice. Always run evals on your own use case."
     },
     {
-     "start": 158.948,
-     "end": 163.619,
+     "start": 160.71,
+     "end": 165.381,
      "text": "So keep these eight questions. A later lesson turns them into a proper test set."
     }
    ]
@@ -177,22 +177,22 @@
   {
    "id": "moral",
    "beat": "MORAL + RECAP",
-   "start": 164.219,
-   "end": 187.221,
+   "start": 165.981,
+   "end": 188.983,
    "lines": [
     {
-     "start": 164.619,
-     "end": 170.117,
+     "start": 166.381,
+     "end": 171.879,
      "text": "So, back to Claude and the late fee. The words changed, and the sources stayed the same."
     },
     {
-     "start": 170.517,
-     "end": 178.514,
+     "start": 172.279,
+     "end": 180.276,
      "text": "The index pins the embeddings. The provider setting picks the chat model. And the smoke test checks retrieval, so read the answers too."
     },
     {
-     "start": 178.914,
-     "end": 186.621,
+     "start": 180.676,
+     "end": 188.383,
      "text": "That ends the first RAG bot build. Next, in the lesson on shrinking vectors, we make the vectors smaller, and we measure what that costs."
     }
    ]
