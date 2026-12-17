@@ -1,0 +1,62 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:04.157
+Your agent loop has a limit of sixty seconds for the whole run.
+
+2
+00:00:04.557 --> 00:00:10.049
+A tool takes the call and never answers. When does the run stop? Make a guess.
+
+3
+00:00:12.349 --> 00:00:16.734
+It did not stop. We stopped it by hand after two minutes.
+
+4
+00:00:17.134 --> 00:00:21.529
+The loop reads its clock only before a model call, and no model call came.
+
+5
+00:00:22.529 --> 00:00:25.505
+So each tool call gets its own limit of five seconds.
+
+6
+00:00:25.905 --> 00:00:29.917
+After it, the model reads a result that starts with the word failed.
+
+7
+00:00:30.317 --> 00:00:33.461
+In five of five runs, the model said that the data was not available.
+
+8
+00:00:34.461 --> 00:00:37.968
+Next, a tool says ok and sends no amount.
+
+9
+00:00:38.368 --> 00:00:42.796
+With no check, the trace showed no failure in five of five runs.
+
+10
+00:00:43.196 --> 00:00:47.500
+With a check in code, the trace marked all five, and each run ended sooner.
+
+11
+00:00:48.500 --> 00:00:51.643
+The harness saves the messages before each model call.
+
+12
+00:00:52.043 --> 00:00:57.935
+After a crash at call two, the resume starts at call two, and call one does not run again.
+
+13
+00:00:58.335 --> 00:01:02.406
+A step in the middle of the crash runs again, so make each tool safe to repeat.
+
+14
+00:01:03.406 --> 00:01:09.762
+So when does a run with a hung tool stop? Only when each tool call has its own limit.
+
+15
+00:01:10.162 --> 00:01:13.794
+The model picks the step. The harness decides how the run ends.
+

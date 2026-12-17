@@ -1,0 +1,130 @@
+{
+ "slug": "w08d12-harness",
+ "title": "A hung tool, an empty ok and a crash: the harness decides",
+ "duration": 74.394,
+ "scenes": [
+  {
+   "id": "ask",
+   "beat": "QUESTION",
+   "start": 0.0,
+   "end": 11.949,
+   "lines": [
+    {
+     "start": 0.4,
+     "end": 4.157,
+     "text": "Your agent loop has a limit of sixty seconds for the whole run."
+    },
+    {
+     "start": 4.557,
+     "end": 10.049,
+     "text": "A tool takes the call and never answers. When does the run stop? Make a guess. ..."
+    }
+   ]
+  },
+  {
+   "id": "hang",
+   "beat": "NAME",
+   "start": 11.949,
+   "end": 22.129,
+   "lines": [
+    {
+     "start": 12.349,
+     "end": 16.734,
+     "text": "It did not stop. We stopped it by hand after two minutes."
+    },
+    {
+     "start": 17.134,
+     "end": 21.529,
+     "text": "The loop reads its clock only before a model call, and no model call came."
+    }
+   ]
+  },
+  {
+   "id": "limit",
+   "beat": "WHY",
+   "start": 22.129,
+   "end": 34.061,
+   "lines": [
+    {
+     "start": 22.529,
+     "end": 25.505,
+     "text": "So each tool call gets its own limit of five seconds."
+    },
+    {
+     "start": 25.905,
+     "end": 29.917,
+     "text": "After it, the model reads a result that starts with the word failed."
+    },
+    {
+     "start": 30.317,
+     "end": 33.461,
+     "text": "In five of five runs, the model said that the data was not available."
+    }
+   ]
+  },
+  {
+   "id": "empty",
+   "beat": "SHOW",
+   "start": 34.061,
+   "end": 48.1,
+   "lines": [
+    {
+     "start": 34.461,
+     "end": 37.968,
+     "text": "Next, a tool says ok and sends no amount."
+    },
+    {
+     "start": 38.368,
+     "end": 42.796,
+     "text": "With no check, the trace showed no failure in five of five runs."
+    },
+    {
+     "start": 43.196,
+     "end": 47.5,
+     "text": "With a check in code, the trace marked all five, and each run ended sooner."
+    }
+   ]
+  },
+  {
+   "id": "crash",
+   "beat": "GUARDRAIL",
+   "start": 48.1,
+   "end": 63.006,
+   "lines": [
+    {
+     "start": 48.5,
+     "end": 51.643,
+     "text": "The harness saves the messages before each model call."
+    },
+    {
+     "start": 52.043,
+     "end": 57.935,
+     "text": "After a crash at call two, the resume starts at call two, and call one does not run again."
+    },
+    {
+     "start": 58.335,
+     "end": 62.406,
+     "text": "A step in the middle of the crash runs again, so make each tool safe to repeat."
+    }
+   ]
+  },
+  {
+   "id": "moral",
+   "beat": "MORAL + RECAP",
+   "start": 63.006,
+   "end": 74.394,
+   "lines": [
+    {
+     "start": 63.406,
+     "end": 69.762,
+     "text": "So when does a run with a hung tool stop? Only when each tool call has its own limit."
+    },
+    {
+     "start": 70.162,
+     "end": 73.794,
+     "text": "The model picks the step. The harness decides how the run ends."
+    }
+   ]
+  }
+ ]
+}
