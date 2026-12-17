@@ -866,10 +866,15 @@ a.lnav__btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
 /* The video playlist page (/videos/, videospage.py): the playlist is the middle column's content, open, with no backdrop.
    The right column (On this page) has nothing to list here, so the player takes its width. */
 html[data-page="videos"] .layout { --tocw: 0px; column-gap: 28px; }
-html[data-page="videos"] .rail--toc, html[data-page="videos"] .main > :not(.theater):not(.vp-head):not(.lfoot):not(.cvp):not(.cvp__more) { display: none; }
+html[data-page="videos"] .rail--toc, html[data-page="videos"] .main > :not(.theater):not(.vp-head):not(.lfoot):not(.cvp) { display: none; }
 .vp-head { margin: 0 0 14px; }
 .vp-head h1 { margin: 0; }
 .vp-head p { margin: 4px 0 0; color: var(--muted); }
+/* the switch between lesson videos and concept videos: one list shows at a time (html[data-vk], set by app.js) */
+.vp-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.vp-switch button { min-height: 34px; padding: 0 14px; font-size: 15px; }
+html[data-page="videos"][data-vk="concept"] .main > .theater.is-page, html[data-page="videos"][data-vk="concept"] .vp-lead { display: none; }
+html[data-page="videos"][data-vk="lesson"] .main > .cvp { display: none; }
 .theater.is-page { position: static; inset: auto; z-index: auto; display: block; padding: 0; background: none; backdrop-filter: none; }
 .theater.is-page .theater__box:not(.is-fs) { width: 100%; max-height: none; height: calc(100vh - var(--hdr, 54px) - 150px); min-height: 420px; grid-template-rows: minmax(0, 1fr); box-shadow: none; }
 .theater.is-page .theater__box:not(.is-fs) .ido-pl { max-height: none; }
@@ -2005,9 +2010,8 @@ window.afzCprog = function (n, N, show) {
     </div>
   </nav>
   <main class="main">
-    <header class="vp-head"><h1>Video playlist</h1><p>Every lesson video, in course order. The page keeps your place.</p></header>
+    <header class="vp-head"><div class="vp-top"><h1>Video playlist</h1><div class="seg vp-switch" id="vpSwitch" role="group" aria-label="Which videos" hidden><button type="button" data-vk="lesson" aria-pressed="true">Lesson videos</button><button type="button" data-vk="concept" aria-pressed="false">Concept videos</button></div></div><p class="vp-lead">Every lesson video, in course order. The page keeps your place.</p></header>
     <section class="cvp" id="cvp" aria-labelledby="cvp-h" hidden><div class="cvp__head"><h2 id="cvp-h">Concept videos</h2><small id="cvpTotal"></small></div><p class="cvp__lead">One story for the main idea of a lesson, and then the real thing on the test Mac. They play in course order.</p><div class="cvp__box"><div class="cvp__player"><div class="cvid__frame" id="cvpFrame"></div><p class="cvp__now" id="cvpNow" aria-live="polite"></p></div><ol class="cvp__list" id="cvpList"></ol></div></section>
-    <h2 class="cvp__more">All lesson videos</h2>
     <div id="vpSlot"></div>
     <section class="head ido-card">
       <div class="head__top"><div class="crumb" id="crumb"></div><nav class="lnav" aria-label="Previous and next lesson"><span class="lnav__btn lnav__btn--prev" aria-disabled="true" title="No previous lesson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span><a class="lnav__btn lnav__btn--next" href="/lessons/w00/" rel="next" title="Next lesson: 2 · The whole map, in one sitting" aria-label="Next lesson: 2 · The whole map, in one sitting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></nav><button class="donebtn" data-done aria-pressed="false" aria-label="Mark as done" title="Mark this lesson as done"><span class="donebtn__box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span class="donebtn__t">Mark as done</span></button></div>
@@ -6566,6 +6570,21 @@ window.AFZ_ROUTES = {"short": {"label": "Short course", "the": "the short course
     cvI = 0; cvMark(); $('cvpNow').textContent = CV[0].ltitle; cvFrame.innerHTML = cvPoster(CV[0]);
     cvFrame.addEventListener('click', function (e) { if (e.target.closest('.cvid__poster')) cvGo(cvI); });
     $('cvpList').onclick = function (e) { var b = e.target.closest('[data-cvi]'); if (b) cvGo(+b.dataset.cvi); };
+    // the switch in the header: lesson videos or concept videos, one list at a time. The choice is kept, and #concept opens
+    // the concept list. A switch stops what plays in the list that goes away.
+    var vsw = $('vpSwitch');
+    var vkSet = function (k, quiet) {
+      document.documentElement.dataset.vk = k;
+      [].forEach.call(vsw.querySelectorAll('[data-vk]'), function (b) { b.setAttribute('aria-pressed', b.dataset.vk === k ? 'true' : 'false'); });
+      if (!quiet) { hush('video'); try { localStorage.setItem('afz.vk', k); } catch (e) {}
+        history.replaceState(null, '', location.pathname + location.search + (k === 'concept' ? '#concept' : '')); }
+    };
+    if (vsw) {
+      vsw.hidden = false;
+      var vk0 = location.hash === '#concept' ? 'concept' : null; if (!vk0) try { vk0 = localStorage.getItem('afz.vk'); } catch (e) {}
+      vkSet(vk0 === 'concept' ? 'concept' : 'lesson', true);
+      vsw.onclick = function (e) { var b = e.target.closest('[data-vk]'); if (b) vkSet(b.dataset.vk); };
+    }
   }
 
   /* ---------------- Full screen: the playlist player's box, with a title bar and the playlist over the video ----------------
