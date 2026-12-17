@@ -5,6 +5,7 @@ import contextlib
 import io
 import os
 import re
+import time
 
 import llm
 from rag.make_docs import DOCS        # the 7 help docs of the RAG lessons (the import writes them again)
@@ -69,40 +70,45 @@ def task_run(model, prefix, question):
     return answer, tokens, tries - 1
 
 
-def price(model, tokens):
-    p_in, p_out = EXAMPLE_PRICES[model]
-    return (tokens[0] * p_in + tokens[1] * p_out) / 1_000_000
-
-
 def measure(model, prefix, runs=RUNS):
-    """Each task `runs` times. For each kind of task: [passes, retries, input tokens, output tokens]."""
+    """Each task `runs` times. One row for each kind of task: the counts, the tokens and the seconds."""
     rows = {}
     for kind, question, check in TASKS:
-        row = rows.setdefault(kind, [0, 0, 0, 0])
+        row = rows.setdefault(kind, dict(runs=0, passes=0, retries=0, tokens_in=0, tokens_out=0, seconds=0.0,
+                                         pass_tokens=0))
         for _ in range(runs):
+            start = time.monotonic()
             answer, used, retried = task_run(model, prefix, question)
-            row[0] += check(answer)
-            row[1] += retried
-            row[2] += used[0]
-            row[3] += used[1]
+            ok = check(answer)
+            row["runs"] += 1
+            row["passes"] += ok
+            row["retries"] += retried
+            row["tokens_in"] += used[0]
+            row["tokens_out"] += used[1]
+            row["seconds"] += time.monotonic() - start
+            row["pass_tokens"] += sum(used) if ok else 0    # only to show the trap: failed runs dropped
     return rows
 
 
+def price(model, row):
+    p_in, p_out = EXAMPLE_PRICES[model]
+    return (row["tokens_in"] * p_in + row["tokens_out"] * p_out) / 1_000_000
+
+
 def per_pass(model, row):
-    """Tokens and example dollars for each task that passed. With no pass, the tokens bought nothing."""
-    passes, _, tokens_in, tokens_out = row
-    if not passes:
-        return float("inf"), float("inf")
-    return (tokens_in + tokens_out) / passes, price(model, [tokens_in, tokens_out]) / passes
+    """Tokens, seconds and example dollars for each task that passed. Every run counts, also a failed one."""
+    n = row["passes"] or float("nan")       # no pass: the tokens bought nothing, and the result is nan
+    return (row["tokens_in"] + row["tokens_out"]) / n, row["seconds"] / n, price(model, row) / n
 
 
 if __name__ == "__main__":
     for name, model, prefix in SETUPS:
         rows = measure(model, prefix)
-        total = [sum(col) for col in zip(*rows.values())]
-        tokens, dollars = per_pass(model, total)
-        print(f"{name}: {total[0]} of {RUNS * len(TASKS)} pass, {total[1]} retries, "
-              f"{total[2]:,} input + {total[3]:,} output tokens")
-        print(f"  {tokens:,.0f} tokens per pass, ${dollars * 1000:.3f} per 1,000 passes at the example price")
+        total = {k: sum(r[k] for r in rows.values()) for k in next(iter(rows.values()))}
+        tokens, seconds, dollars = per_pass(model, total)
+        print(f"{name}: {total['passes']} of {total['runs']} pass, {total['retries']} retries, "
+              f"{total['tokens_in']:,} input + {total['tokens_out']:,} output tokens")
+        print(f"  {tokens:,.0f} tokens and {seconds:.1f} s per pass, ${dollars * 1000:.3f} per 1,000 passes "
+              f"at the example price; failed runs dropped: {total['pass_tokens'] / max(total['passes'], 1):,.0f} tokens")
         for kind, row in rows.items():
-            print(f"  {kind:10} {row[0]:2} of {RUNS} pass, {per_pass(model, row)[0]:,.0f} tokens per pass")
+            print(f"  {kind:10} {row['passes']:2} of {row['runs']} pass, {per_pass(model, row)[0]:,.0f} tokens per pass")

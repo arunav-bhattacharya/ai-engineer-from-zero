@@ -1,5 +1,7 @@
 # tests/test_cost_per_success.py
 """The cost per successful task: every try counts, and only a pass divides. Scripted agent runs, no model."""
+import math
+
 import pytest
 
 from w10 import cost_per_success as cps
@@ -37,18 +39,23 @@ def test_an_amount_from_a_tool_result_needs_no_retry(monkeypatch):
     assert cps.task_run("m", "", "q") == ("You owe $41.75.", [900, 30], 0)
 
 
+def row(passes, runs, tokens_in, tokens_out, seconds=0.0):
+    return dict(runs=runs, passes=passes, retries=0, tokens_in=tokens_in, tokens_out=tokens_out, seconds=seconds,
+                pass_tokens=0)
+
+
 def test_failed_tasks_cost_tokens_but_do_not_divide():
-    row = [2, 0, 3000, 1000]            # 2 passes; the 4,000 tokens of every run count
-    tokens, dollars = cps.per_pass("qwen3.5:4b", row)
-    assert tokens == 2000
+    tokens, seconds, dollars = cps.per_pass("qwen3.5:4b", row(2, 5, 3000, 1000, seconds=30.0))
+    assert tokens == 2000 and seconds == 15.0     # all 4,000 tokens of the 5 runs, over 2 passes
     assert dollars == pytest.approx((3000 * 0.10 + 1000 * 0.50) / 1e6 / 2)
 
 
 def test_no_pass_has_no_price():
-    assert cps.per_pass("qwen3.5:9b", [0, 0, 500, 50]) == (float("inf"), float("inf"))
+    assert all(math.isnan(v) for v in cps.per_pass("qwen3.5:9b", row(0, 3, 500, 50)))
 
 
 def test_measure_adds_up_each_kind(monkeypatch):
     monkeypatch.setattr(cps, "task_run", lambda model, prefix, q: ("$84.20" if "BILL-1001" in q else "no", [10, 1], 0))
     rows = cps.measure("m", "", runs=2)
-    assert rows["simple"] == [2, 0, 20, 2] and rows["messy"] == [0, 0, 20, 2] and rows["no answer"] == [2, 0, 20, 2]
+    assert {k: (r["passes"], r["tokens_in"], r["pass_tokens"]) for k, r in rows.items()} == {
+        "simple": (2, 20, 22), "messy": (0, 20, 0), "no answer": (2, 20, 22)}

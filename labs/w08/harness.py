@@ -1,5 +1,6 @@
 # w08/harness.py: the code around the agent loop of w08/agent_loop.py. It adds a time limit for each tool call,
-# a stop reason, a saved state that a stopped run can go on from, and a trace of each step. (Ollama, free)
+# a clear FAILED for each tool error, a stop reason, a saved state that a stopped run can go on from, and a trace
+# of each step. (Ollama, free)
 # Run: uv run python w08/harness.py                    a normal run
 #      uv run python w08/harness.py --hang get_payment_status    that tool never answers
 #      uv run python w08/harness.py --steps 1                    stop after one step, then: --resume
@@ -36,15 +37,32 @@ def log(row):
         print(f"  tool {row['tool']} {json.dumps(row['args'])}: {row['seconds']} s{', error' if row['error'] else ''}", file=sys.stderr)
 
 
-def with_timeout(tool, seconds):
-    """A tool call that does not end in time gives an error result, and the loop goes on."""
+def no_data(text):
+    """True for a result that says "ok" and holds no data, such as {"id": "BILL-1002", "status": "ok"}."""
+    with contextlib.suppress(ValueError, AttributeError):
+        return set(json.loads(text)) <= {"id", "status"}
+    return False
+
+
+def guarded(tool, seconds, loud=True):
+    """Each tool call gets a time limit, and an exception becomes an error result. With loud, an "ok" with no
+    data also becomes an error. Each error starts with FAILED, so the model cannot take it for data."""
     def run(name, args):
         box, start = [], time.monotonic()
-        worker = threading.Thread(target=lambda: box.append(tool(name, args)), daemon=True)
+
+        def call():
+            try:
+                box.append(tool(name, args))
+            except Exception as e:      # a tool that breaks must not break the run
+                box.append((f"FAILED: {name} raised {type(e).__name__}: {e}. Do not guess the data.", True))
+
+        worker = threading.Thread(target=call, daemon=True)
         worker.start()
         worker.join(seconds or None)
-        text, err = box[0] if box else (f"{name} gave no answer in {seconds} s. Do not call it again. "
+        text, err = box[0] if box else (f"FAILED: {name} gave no answer in {seconds} s. Do not call it again. "
                                         "Tell the user that this data is not available now.", True)
+        if loud and not err and no_data(text):
+            text, err = f"FAILED: {name} returned no data. Do not guess it. Tell the user that it is not known.", True
         log({"tool": name, "args": args, "seconds": round(time.monotonic() - start, 1), "error": err})
         return text, err
     return run
@@ -63,7 +81,7 @@ def saving(model, state):
 
 
 def harness(question, steps=MAX_STEPS, budget=MAX_RUN_TOKENS, tool_seconds=TOOL_SECONDS, resume=False,
-            model=call_model, tool=run_tool):
+            model=call_model, tool=run_tool, loud=True):
     if resume:
         state = json.loads(STATE.read_text())
         if state["stop"] == "answer":
@@ -74,7 +92,7 @@ def harness(question, steps=MAX_STEPS, budget=MAX_RUN_TOKENS, tool_seconds=TOOL_
     start = time.monotonic()
     with contextlib.redirect_stdout(io.StringIO()):          # the trace (on stderr) replaces the prints of the loop
         answer = run_agent(state["question"], steps - state["steps"], budget - state["tokens"],
-                           model=saving(model, state), tool=with_timeout(tool, tool_seconds),
+                           model=saving(model, state), tool=guarded(tool, tool_seconds, loud),
                            messages=state["messages"])
     state["stop"] = next((v for k, v in STOPS.items() if answer.startswith(k)), "answer")
     state["answer"] = answer

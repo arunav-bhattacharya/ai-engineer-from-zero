@@ -82,3 +82,23 @@ def test_the_trace_has_one_line_for_each_call_and_each_tool():
     rows = [json.loads(line) for line in harness.TRACE.read_text().splitlines()]
     assert [r.get("call") or r["tool"] for r in rows] == [1, "get_payment_status", "get_payment_status", 2]
     assert rows[-1]["stop_reason"] == "end_turn" and rows[1]["error"] is False
+
+
+def results(state):
+    return [c["content"] for m in state["messages"] if isinstance(m["content"], list)
+            for c in m["content"] if isinstance(c, dict) and c.get("type") == "tool_result"]
+
+
+def test_a_tool_that_raises_becomes_a_failed_result():
+    def broken(name, args):
+        raise ConnectionError("refused")
+    state = harness.harness("q", model=script(reply(payment("PAY-0043")), ANSWER), tool=broken)
+    assert results(state) == ["FAILED: get_payment_status raised ConnectionError: refused. Do not guess the data."]
+
+
+def test_an_ok_with_no_data_is_loud_only_when_asked():
+    empty = lambda name, args: ('{"id": "PAY-0043", "status": "ok"}', False)
+    loud = harness.harness("q", model=script(reply(payment("PAY-0043")), ANSWER), tool=empty)
+    assert results(loud)[0].startswith("FAILED: get_payment_status returned no data")
+    silent = harness.harness("q", model=script(reply(payment("PAY-0043")), ANSWER), tool=empty, loud=False)
+    assert results(silent) == ['{"id": "PAY-0043", "status": "ok"}']
