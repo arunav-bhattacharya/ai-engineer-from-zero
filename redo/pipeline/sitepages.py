@@ -4,6 +4,7 @@ web/route/index.html (/route/, the short course for experienced backend engineer
 web/route/ID/index.html (/route/retrieval/ and /route/agents/, the other routes: the same page with other data, see routes.py),
 web/glossary/index.html (/glossary/, every term of the lesson records in A to Z order)
 web/review/index.html (/review/, the result of a project review: the learner opens the files of labs/helper/review, in the browser only)
+web/lmstudio/index.html (/lmstudio/, the optional second local runtime, with the measured facts)
 and web/404.html (the worker answers every missing address with it and the status 404; wrangler.jsonc not_found_handling).
 The words and links come from redo/site/sitepages.json. The pages use the same Origin shell as the landing page: top bar,
 Style menu, search. usage: python3 redo/pipeline/sitepages.py"""
@@ -123,6 +124,13 @@ CSS = """
 .rv-log { display: block; margin-top: 3px; font-size: 13px; overflow-wrap: anywhere; }
 .rv-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 22px 0 0; }
 .sp .rv-sec h3 { font-size: 17px; margin: 0; } .rv-sec span { font-size: 14px; color: var(--muted); white-space: nowrap; }
+/* the optional LM Studio page: one small table */
+.lm-tbl { overflow-x: auto; margin: 12px 0 0; }
+.lm-tbl table { border-collapse: collapse; width: 100%; font-size: calc(16px * var(--tz, 1)); }
+.lm-tbl th, .lm-tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.lm-tbl th { font-weight: 600; color: var(--ink); }
+.lm-tbl td { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.lm-tbl small { color: var(--muted); }
 .sp-foot { border-top: 1px solid var(--line); padding: 22px; text-align: center; font-size: 12.5px; color: var(--muted); }
 .sp-foot a { color: var(--ink-2); }
 """
@@ -423,6 +431,52 @@ review = f"""<span class="ido-eyebrow">Capstone</span>
 """
 RV_JS = "<script>window.AFZ_RUBRIC = " + json.dumps(RUBRIC, ensure_ascii=False).replace("</", "<\\/") + ";</script><script>" + (SITE / "review.js").read_text() + "</script>"
 
+# The optional LM Studio page (/lmstudio/): a second local runtime. Ollama stays the default of every lesson and lab.
+# The model ids and the version come from labs/facts.json; the speed numbers from "lmstudio" in sitepages.json.
+FACTS = {f["id"]: f["value"] for f in json.loads((REPO / "labs/facts.json").read_text())["facts"]}
+LMS = D["lmstudio"]["speed"]
+def lms_row(name, label):
+    v = LMS[name]
+    return (f'<tr><td>{label}</td><td>{esc(LMS["engine"][name])}</td><td>{v["ttft_ms"]} ms <small>({v["ttft_ms_range"][0]} to {v["ttft_ms_range"][1]})</small></td>'
+            f'<td>{v["tok_s"]} <small>({v["tok_s_range"][0]} to {v["tok_s_range"][1]})</small></td></tr>')
+def cmd(c): return f'<pre class="rv-cmd"><code>{esc(c)}</code></pre>'
+lmstudio = f"""<span class="ido-eyebrow">Optional</span>
+<h1>Run the labs on LM Studio</h1>
+<p class="lead">Ollama is the local runtime of the course. LM Studio is a second local runtime. You do not need it. Use it if you have it already, or if you want to compare two runtimes.</p>
+<p>The labs do not change. One setting selects the runtime: <code>LLM_PROVIDER=lmstudio</code>. The helper <code>llm.py</code> keeps the address of each runtime in one place. LM Studio needs no key and no account.</p>
+<h2>Start LM Studio</h2>
+<ol class="rv-steps">
+<li>Download LM Studio for macOS from <a href="https://lmstudio.ai/download">lmstudio.ai</a>. Move the app to Applications and open it one time. The first start adds the <code>lms</code> command to your shell. Open a new terminal tab after that.</li>
+<li>Get the course model. LM Studio gives the same model as a GGUF file of 3.38 GB.{cmd("lms get " + FACTS["model.lmstudio"] + " --gguf")}The embedding model <code>{esc(FACTS["model.lmstudio.embed"])}</code> comes with the app.</li>
+<li>Start the server on port 1234 and load the model.{cmd("lms server start --port 1234")}{cmd("lms load " + FACTS["model.lmstudio"])}</li>
+<li>Run a lab from the folder <code>labs</code>.{cmd("LLM_PROVIDER=lmstudio uv run python hello_model.py")}</li>
+<li>When you finish, stop the server.{cmd("lms unload --all")}{cmd("lms server stop")}</li>
+</ol>
+<h2>What we measured</h2>
+<p>We measured LM Studio {esc(FACTS["version.lmstudio"])} on the test Mac (32 GB) with the model <code>{esc(FACTS["model.lmstudio"])}</code>.</p>
+<ul>
+<li>It answers three API shapes: Chat Completions (<code>/v1/chat/completions</code>), the Responses API (<code>/v1/responses</code>) and the Messages API (<code>/v1/messages</code>). So the OpenAI SDK and the Claude SDK both work with it.</li>
+<li>The model thinks before it answers by default in Chat Completions and in the Responses API. <code>reasoning_effort="none"</code> turns that off in Chat Completions, as on Ollama. In the Responses API, use <code>reasoning={{"effort": "none"}}</code>. In the Messages API, the model did not think, and <code>thinking={{"type": "disabled"}}</code> also works. The field <code>think: false</code> has no effect.</li>
+<li>A Chat Completions stream sends the token counts in a last chunk only when you ask for it with <code>stream_options={{"include_usage": true}}</code>. That chunk has no choices.</li>
+<li>Embeddings work at <code>/v1/embeddings</code> with <code>{esc(FACTS["model.lmstudio.embed"])}</code>: 768 numbers for each text.</li>
+<li>Tool calls and <code>response_format</code> with a JSON schema work. The plain <code>{{"type": "json_object"}}</code> gets an error.</li>
+</ul>
+<h2>Speed against Ollama</h2>
+<p>One prompt that gets an answer of about {LMS["ollama"]["tokens"]} tokens, thinking off, temperature 0. One warm-up, then the median of 3 runs. The range is in brackets.</p>
+<div class="lm-tbl"><table>
+<thead><tr><th>Runtime</th><th>Engine</th><th>Time to first token</th><th>Tokens per second</th></tr></thead>
+<tbody>{lms_row("ollama", "Ollama")}{lms_row("lmstudio", "LM Studio")}</tbody>
+</table></div>
+<p>The two runtimes use different engines and different files of the model, so this is not a test of the engines alone. LM Studio gave the first token sooner. Ollama wrote the rest a little faster. Your Mac can give other numbers.</p>
+<h2>Know these differences</h2>
+<ul>
+<li>With one model loaded, LM Studio answers each model name with that model. A request for <code>qwen3.5:9b</code> got an answer from the 4B model, with no error. A lab that asks for the larger model runs on the small one. Look at the <code>model</code> field of the reply.</li>
+<li>Some labs stay on Ollama: the labs that call the Ollama endpoints under <code>/api/</code>, the check <code>doctor.py</code>, and the LangChain and LlamaIndex labs. Each of these files says so in a comment. A call that names <code>provider="ollama"</code> also goes to Ollama. Keep Ollama running for them.</li>
+<li>The lesson text uses Ollama commands such as <code>ollama pull</code>. With LM Studio, use <code>lms get</code> and <code>lms load</code> in their place.</li>
+</ul>
+<p>{lesson_link("w11d2")} compares Ollama, MLX and LM Studio.</p>
+"""
+
 def route_file(r):   # the file of a route page: /route/ for the short course, /route/ID/ for the others
     body, desc = route_page(r)
     return OUT / r.path.strip("/") / "index.html", shell(r.label, body, desc, PY_JS + MAP_JS)
@@ -430,6 +484,7 @@ def route_file(r):   # the file of a route page: /route/ for the short course, /
 for path, page in (*map(route_file, ROUTES),
                    (OUT / "glossary/index.html", shell("Glossary", glossary, f"{len(GL)} terms from the lessons, each with its meaning and the lesson that explains it.", GL_JS)),
                    (OUT / "review/index.html", shell("Project review", review, "Open the report and the score of your capstone review, and see the steps, the points and the next action.", RV_JS)),
+                   (OUT / "lmstudio/index.html", shell("Run the labs on LM Studio", lmstudio, "An optional second local runtime: start the LM Studio server, get the model and run the labs with LLM_PROVIDER=lmstudio.")),
                    (OUT / "404.html", shell("Page not found", notfound, "This page does not exist.", NF_JS))):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(page)
