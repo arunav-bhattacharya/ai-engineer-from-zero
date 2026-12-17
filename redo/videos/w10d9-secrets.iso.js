@@ -102,12 +102,12 @@
 
     judge: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, out = lt >= L[1];
-      var r = trio(lt, { k: 'scales', n: 'Local judge model', tone: out ? 'danger' : 'plain' }, { k: 'server', n: 'GitHub runner', o: { units: 2 }, hi: true }, { k: 'model', n: 'Bot models: fit', tone: lt >= L[2] ? 'mint' : 'plain' });
+      var r = trio(lt, { k: 'scales', n: 'qwen3.5:9b judge', tone: out ? 'danger' : 'plain' }, { k: 'server', n: 'GitHub runner', o: { units: 2 }, hi: true }, { k: 'model', n: 'Bot models: fit', tone: lt >= L[2] ? 'mint' : 'plain' });
       r.over += col(0, 'Make a guess', 'sand', win(lt, f(0, .6), L[1]));
-      r.over += col(0, 'judge: 16 to 19 GB', 'danger', inA(lt, f(1, .3)));
-      r.over += col(1, 'runner: 14 GB of disk', 'plain', inA(lt, f(1, .55)));
-      r.over += col(2, 'at most 16 GB of memory', 'plain', inA(lt, f(1, .75)));
-      r.over += col(3, 'no GPU', 'danger', inA(lt, f(1, .92)));
+      r.over += col(0, 'judge: about 9 GB of memory', 'plain', inA(lt, f(1, .25)));
+      r.over += col(1, 'runner: at most 16 GB', 'plain', inA(lt, f(1, .55)));
+      r.over += col(2, 'no GPU', 'danger', inA(lt, f(1, .75)));
+      r.over += col(3, 'each verdict: slow', 'danger', inA(lt, f(1, .92)));
       r.over += col(4, 'the small models fit', 'mint', inA(lt, f(2, .5)), 'check');
       return r;
     },
