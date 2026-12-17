@@ -1,7 +1,7 @@
 {
  "slug": "w06d8-pins",
  "title": "The version trap, and when to use a framework",
- "duration": 211.45,
+ "duration": 178.561,
  "scenes": [
   {
    "id": "pickup",
@@ -43,70 +43,39 @@
    "id": "case1",
    "beat": "SHOW",
    "start": 34.267,
-   "end": 62.456,
+   "end": 61.413,
    "lines": [
     {
      "start": 34.667,
-     "end": 50.177,
-     "text": "The tests of this lesson found three real cases. The LangChain package for Anthropic, version one point seven point six, requires the anthropic SDK below two point zero. Plain pip then replaced the Claude S D K with an older version."
+     "end": 44.94,
+     "text": "The tests of this lesson found one real case. The LangChain package for Anthropic, version one point seven point six, requires the anthropic SDK below two point zero."
     },
     {
-     "start": 50.577,
-     "end": 61.856,
-     "text": "In the course project, uv add fails with no solution found, because the project asks for anthropic two point three or newer. Version one point seven point seven dropped that cap."
-    }
-   ]
-  },
-  {
-   "id": "case2",
-   "beat": "SHOW",
-   "start": 62.456,
-   "end": 78.482,
-   "lines": [
-    {
-     "start": 62.856,
-     "end": 70.432,
-     "text": "Version zero point eight point three of the LlamaIndex package for OpenAI requires openai below three. Here uv does not fail."
+     "start": 45.34,
+     "end": 53.129,
+     "text": "In the course project, uv add fails with no solution found, because the project asks for anthropic two point three or newer."
     },
     {
-     "start": 70.832,
-     "end": 77.882,
-     "text": "With no version given, it quietly picks zero point one point twenty-six, an old release, because that is the newest one that fits."
-    }
-   ]
-  },
-  {
-   "id": "case3",
-   "beat": "SHOW",
-   "start": 78.482,
-   "end": 94.303,
-   "lines": [
-    {
-     "start": 78.882,
-     "end": 86.719,
-     "text": "The older OpenAI class of LlamaIndex sent a temperature to G P T six luna, and the newer OpenAI responses class did not."
-    },
-    {
-     "start": 87.119,
-     "end": 93.703,
-     "text": "No G P T six model page mentions temperature, so that call sends a setting that Open A I does not document."
+     "start": 53.529,
+     "end": 60.813,
+     "text": "Version one point nine point one has no such limit. But the conflict comes back each time an SDK moves faster than the framework."
     }
    ]
   },
   {
    "id": "fix",
    "beat": "GUARDRAIL",
-   "start": 94.303,
-   "end": 117.746,
+   "start": 61.413,
+   "end": 84.856,
    "lines": [
     {
-     "start": 94.703,
-     "end": 104.915,
+     "start": 61.813,
+     "end": 72.025,
      "text": "The fix is plain, and it works. Give each framework its own uv project in its own folder, as the setup lesson showed, and a setup script creates both."
     },
     {
-     "start": 105.315,
-     "end": 117.146,
+     "start": 72.425,
+     "end": 84.256,
      "text": "Pin the versions that you tested, and let each lock file record the rest. Give a new library a lower bound, so uv fails loudly and never picks an old release. And check the current docs before you upgrade."
     }
    ]
@@ -114,17 +83,17 @@
   {
    "id": "when",
    "beat": "GUARDRAIL",
-   "start": 117.746,
-   "end": 138.122,
+   "start": 84.856,
+   "end": 105.233,
    "lines": [
     {
-     "start": 118.146,
-     "end": 130.334,
+     "start": 85.256,
+     "end": 97.444,
      "text": "A framework pays off when it saves real work. You need many loaders or stores fast, such as PDFs, a wiki and a ticket system. Or a team wants one shared shape that new people already know."
     },
     {
-     "start": 130.734,
-     "end": 137.522,
+     "start": 97.844,
+     "end": 104.633,
      "text": "It also pays off when you want ready agent features or hosted tracing, or when you prototype and check the defaults before you ship."
     }
    ]
@@ -132,17 +101,17 @@
   {
    "id": "plain",
    "beat": "GUARDRAIL",
-   "start": 138.122,
-   "end": 158.408,
+   "start": 105.233,
+   "end": 125.518,
    "lines": [
     {
-     "start": 138.522,
-     "end": 148.42,
+     "start": 105.633,
+     "end": 115.53,
      "text": "Plain SDK code wins when the flow is small and fixed, like your two-step RAG. It also wins when someone must review every prompt, as in payments or audits."
     },
     {
-     "start": 148.82,
-     "end": 157.808,
+     "start": 115.93,
+     "end": 124.918,
      "text": "Pick plain code when you need exact control of retries, timeouts and idempotency. Pick it too when pins fight the SDKs of your other code."
     }
    ]
@@ -150,22 +119,22 @@
   {
    "id": "voices",
    "beat": "BALANCE",
-   "start": 158.408,
-   "end": 193.725,
+   "start": 125.518,
+   "end": 160.835,
    "lines": [
     {
-     "start": 158.808,
-     "end": 171.585,
+     "start": 125.918,
+     "end": 138.695,
      "text": "The advice differs. A post from Anthropic on agents suggests that you start by using LLM APIs directly. It adds: if you do use a framework, ensure you understand the underlying code."
     },
     {
-     "start": 171.985,
-     "end": 179.64,
+     "start": 139.095,
+     "end": 146.75,
      "text": "Octomind removed LangChain for that reason, and Thoughtworks put it on Hold. Both moves came before version one point zero."
     },
     {
-     "start": 180.04,
-     "end": 193.125,
+     "start": 147.15,
+     "end": 160.235,
      "text": "On the other side, LangChain reports ninety million monthly downloads for langchain and langgraph together, a figure from the company itself. A middle path also works: use one part, such as a splitter, inside your own code."
     }
    ]
@@ -173,17 +142,17 @@
   {
    "id": "moral",
    "beat": "MORAL",
-   "start": 193.725,
-   "end": 211.45,
+   "start": 160.835,
+   "end": 178.561,
    "lines": [
     {
-     "start": 194.125,
-     "end": 204.19,
+     "start": 161.235,
+     "end": 171.301,
      "text": "So give each framework its own uv project, with pinned versions. Use a framework for many integrations or a team standard, and plain code for small, reviewed flows."
     },
     {
-     "start": 204.59,
-     "end": 210.85,
+     "start": 171.701,
+     "end": 177.961,
      "text": "Next, in the lesson on RAG beyond text, the answer lives in a database table, and not in a document."
     }
    ]

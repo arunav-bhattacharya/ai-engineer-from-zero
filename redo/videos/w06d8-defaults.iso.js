@@ -1,7 +1,7 @@
 /* House 3D frames for "What the defaults hide" (w06d8-defaults).
    draw(t) renders the frame at time t from window.TL alone. Every object sits on a grid node (x = 14i, y = 7j, i + j even),
    links come from Connect along the U and V axes, packets ride the pts that Connect returns.
-   What the defaults hide. compare.py (a tool) asks three bots the same questions; the line counts are bars (127, 70, 71, real counts from the test of the lesson). The LlamaIndex starter shows 2 sources from 9 nodes; the splitter (chunker) and the query engine (funnel) explain it. The default system prompt is a purple form; one node's metadata goes into the prompt and the embedding. LangChain scenes show the prefix subclass trap and the refusal gate that you add yourself. Meal kit cast returns for the salt line and the moral. */
+   What the defaults hide. compare.py (a tool) asks three bots the same questions; the line counts are bars (129, 70, 72, real counts from the test of the lesson). The LlamaIndex starter shows 2 sources from 9 nodes; the splitter (chunker) and the query engine (funnel) explain it. The default system prompt is a purple form; one node's metadata goes into the prompt and the embedding. LangChain scenes show the prefix subclass trap and the refusal gate that you add yourself. Meal kit cast returns for the salt line and the moral. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
@@ -76,12 +76,12 @@
 
     lines: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, n = lt < f(0, .3) ? 1 : lt < f(0, .55) ? 2 : 3;
-      var BARS = [{ label: 'yours', p: 1, t: '127' }, { label: 'LangChain', p: 70 / 127, t: '70' }, { label: 'LlamaIndex', p: 71 / 127, t: '71' }];
+      var BARS = [{ label: 'yours', p: 1, t: '129' }, { label: 'LangChain', p: 70 / 129, t: '70' }, { label: 'LlamaIndex', p: 72 / 129, t: '72' }];
       var a = D.Connect(Ln.tab, Ln.odds, {});
       var ents = D.Table({ x: Ln.tab.x, y: Ln.tab.y, rows: 3, cols: 1 }) + D.Odds({ x: Ln.odds.x, y: Ln.odds.y, gap: 4, max: 110, bars: BARS.slice(0, n), highlight: lt < L[1] });
-      var over = name(Ln.tab, 'Three versions') + P({ x: Ln.odds.x + 70, y: Ln.odds.y + 62, text: 'code lines', tone: 'plain' });
-      over += col(0, 'yours: 127 lines', 'plain', inA(lt, f(0, .15)));
-      over += col(1, 'LangChain: 70, LlamaIndex: 71', 'violet', inA(lt, f(0, .5)));
+      var over = name(Ln.tab, 'Three versions', null, 'plain', -40) + P({ x: Ln.odds.x + 70, y: Ln.odds.y + 62, text: 'code lines', tone: 'plain' });
+      over += col(0, 'yours: 129 lines', 'plain', inA(lt, f(0, .15)));
+      over += col(1, 'LangChain: 70, LlamaIndex: 72', 'violet', inA(lt, f(0, .5)));
       over += col(2, 'a little over half', 'mint', inA(lt, f(0, .85)));
       over += col(4, 'index rebuilt on every start', 'sand', inA(lt, f(1, .3)));
       over += col(5, 'no saved index', 'danger', inA(lt, f(1, .6)));
@@ -188,7 +188,7 @@
       var a = D.Connect(Tr.app, Tr.lens, {}), b = D.Connect(Tr.app, Tr.led, {});
       var ents = D.App({ x: Tr.app.x, y: Tr.app.y }) + D.Lens({ x: Tr.lens.x, y: Tr.lens.y, highlight: li ? lt < f(1, .5) : lt < f(0, .5) }) +
         D.Ledger({ x: Tr.led.x, y: Tr.led.y, rows: 5, highlight: li ? lt >= f(1, .5) : lt >= f(0, .5) });
-      var over = name(Tr.app, li ? 'LlamaIndex' : 'LangChain', 'user') + name(Tr.lens, li ? 'The simple handler' : 'set_debug(True)') + name(Tr.led, li ? 'OpenTelemetry, Langfuse' : 'LangSmith traces', 'file');
+      var over = name(Tr.app, li ? 'LlamaIndex' : 'LangChain', 'user') + name(Tr.lens, li ? 'The simple handler' : 'set_debug(True)', null, 'plain', li ? 0 : 40) + name(Tr.led, li ? 'OpenTelemetry, Langfuse' : 'LangSmith traces', 'file');
       over += col(0, 'set_debug: every model call', 'plain', inA(lt, f(0, .35)));
       over += col(1, 'LangSmith: variable + key', 'plain', inA(lt, f(0, .85)));
       over += col(3, 'simple handler: each prompt', 'plain', inA(lt, f(1, .35)));

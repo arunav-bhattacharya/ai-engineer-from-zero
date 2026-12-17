@@ -7,7 +7,7 @@
    "slug": "w06d8-defaults",
    "title": "What the defaults hide",
    "after": 3,
-   "duration": 154.965
+   "duration": 156.702
   },
   {
    "slug": "w06d8-parts",
@@ -19,7 +19,7 @@
    "slug": "w06d8-pins",
    "title": "The version trap, and when to use a framework",
    "after": 5,
-   "duration": 211.45
+   "duration": 178.561
   },
   {
    "slug": "w06d8-vocab",
@@ -37,87 +37,87 @@
    ],
    [
     8.419,
-    17.786,
-    "In the test of this lesson, your three files came to one hundred twenty-seven lines. LangChain took seventy, and LlamaIndex took seventy-one, a little over half."
+    18.939,
+    "In the test of this lesson, your three files came to one hundred twenty-nine lines. LangChain took seventy, and LlamaIndex took seventy-two, a little over half."
    ],
    [
-    18.186,
-    25.656,
+    19.339,
+    27.393,
     "The framework versions also do less. They rebuild the index in memory on every start, with no saved index and no dimension check."
    ],
    [
-    26.656,
-    33.694,
+    28.393,
+    35.431,
     "Start as the LlamaIndex starter does. Read the folder, build an index from the documents, and ask, with no settings at all."
    ],
    [
-    34.094,
-    41.083,
+    35.831,
+    42.82,
     "Only two sources come back, out of nine nodes, so one node per file. Your own index has thirty-four chunks."
    ],
    [
-    42.083,
-    50.921,
+    43.82,
+    52.658,
     "Two defaults explain it. The splitter makes chunks of one thousand twenty-four tokens, so each short doc became one node. And the query engine keeps the top two."
    ],
    [
-    51.921,
-    57.752,
+    53.658,
+    59.489,
     "Now look at the prompt that it sent. Add the simple global handler, and ask again."
    ],
    [
-    58.152,
-    70.04,
+    59.889,
+    71.777,
     "With a chat model, LlamaIndex adds a system message of its own. Its first rule says: never directly reference the given context in your answer. That rule fights your citation rule."
    ],
    [
-    71.04,
-    80.676,
+    72.777,
+    82.413,
     "Look at one node as the model sees it. The metadata comes first, and it holds the full path on your laptop. That path also goes into the embedding."
    ],
    [
-    81.076,
-    85.942,
+    82.813,
+    87.679,
     "In meal kit words, the kit adds salt that the recipe card never mentions."
    ],
    [
-    86.942,
-    96.541,
+    88.679,
+    98.278,
     "Each finding becomes one setting in the LlamaIndex file. You choose the parser, the top k, the prompt, and the metadata that the model sees."
    ],
    [
-    97.541,
-    107.389,
+    99.278,
+    109.126,
     "LangChain has its own trap. Its Ollama embeddings class has no option for the task prefixes of nomic, so the LangChain file adds them in a tiny subclass."
    ],
    [
-    107.789,
-    114.914,
+    109.526,
+    116.651,
     "Its embed query method calls embed documents. So a careless subclass puts both prefixes on every question."
    ],
    [
-    115.314,
-    123.031,
+    117.051,
+    124.769,
     "And neither framework adds your refusal gate. LangChain returns scores, so the LangChain file filters on the minimum score itself."
    ],
    [
-    124.031,
-    133.732,
+    125.769,
+    135.469,
     "Tracing differs too. In LangChain, set debug prints every model call, and LangSmith records traces when you set its tracing variable and its API key."
    ],
    [
-    134.132,
-    141.694,
+    135.869,
+    143.431,
     "In LlamaIndex, the simple global handler prints each prompt, and many tools plug in, such as OpenTelemetry and Langfuse."
    ],
    [
-    142.694,
-    150.43,
+    144.431,
+    152.167,
     "So before you ship, print one real prompt and the retrieved chunks. Then set the chunking, the top k and the prompt yourself."
    ],
    [
-    150.83,
-    154.365,
+    152.567,
+    156.102,
     "Next, we swap the chat model, and we meet the version trap."
    ]
   ],
@@ -316,87 +316,72 @@
    ],
    [
     34.667,
-    50.177,
-    "The tests of this lesson found three real cases. The LangChain package for Anthropic, version one point seven point six, requires the anthropic SDK below two point zero. Plain pip then replaced the Claude S D K with an older version."
+    44.94,
+    "The tests of this lesson found one real case. The LangChain package for Anthropic, version one point seven point six, requires the anthropic SDK below two point zero."
    ],
    [
-    50.577,
-    61.856,
-    "In the course project, uv add fails with no solution found, because the project asks for anthropic two point three or newer. Version one point seven point seven dropped that cap."
+    45.34,
+    53.129,
+    "In the course project, uv add fails with no solution found, because the project asks for anthropic two point three or newer."
    ],
    [
-    62.856,
-    70.432,
-    "Version zero point eight point three of the LlamaIndex package for OpenAI requires openai below three. Here uv does not fail."
+    53.529,
+    60.813,
+    "Version one point nine point one has no such limit. But the conflict comes back each time an SDK moves faster than the framework."
    ],
    [
-    70.832,
-    77.882,
-    "With no version given, it quietly picks zero point one point twenty-six, an old release, because that is the newest one that fits."
-   ],
-   [
-    78.882,
-    86.719,
-    "The older OpenAI class of LlamaIndex sent a temperature to G P T six luna, and the newer OpenAI responses class did not."
-   ],
-   [
-    87.119,
-    93.703,
-    "No G P T six model page mentions temperature, so that call sends a setting that Open A I does not document."
-   ],
-   [
-    94.703,
-    104.915,
+    61.813,
+    72.025,
     "The fix is plain, and it works. Give each framework its own uv project in its own folder, as the setup lesson showed, and a setup script creates both."
    ],
    [
-    105.315,
-    117.146,
+    72.425,
+    84.256,
     "Pin the versions that you tested, and let each lock file record the rest. Give a new library a lower bound, so uv fails loudly and never picks an old release. And check the current docs before you upgrade."
    ],
    [
-    118.146,
-    130.334,
+    85.256,
+    97.444,
     "A framework pays off when it saves real work. You need many loaders or stores fast, such as PDFs, a wiki and a ticket system. Or a team wants one shared shape that new people already know."
    ],
    [
-    130.734,
-    137.522,
+    97.844,
+    104.633,
     "It also pays off when you want ready agent features or hosted tracing, or when you prototype and check the defaults before you ship."
    ],
    [
-    138.522,
-    148.42,
+    105.633,
+    115.53,
     "Plain SDK code wins when the flow is small and fixed, like your two-step RAG. It also wins when someone must review every prompt, as in payments or audits."
    ],
    [
-    148.82,
-    157.808,
+    115.93,
+    124.918,
     "Pick plain code when you need exact control of retries, timeouts and idempotency. Pick it too when pins fight the SDKs of your other code."
    ],
    [
-    158.808,
-    171.585,
+    125.918,
+    138.695,
     "The advice differs. A post from Anthropic on agents suggests that you start by using LLM APIs directly. It adds: if you do use a framework, ensure you understand the underlying code."
    ],
    [
-    171.985,
-    179.64,
+    139.095,
+    146.75,
     "Octomind removed LangChain for that reason, and Thoughtworks put it on Hold. Both moves came before version one point zero."
    ],
    [
-    180.04,
-    193.125,
+    147.15,
+    160.235,
     "On the other side, LangChain reports ninety million monthly downloads for langchain and langgraph together, a figure from the company itself. A middle path also works: use one part, such as a splitter, inside your own code."
    ],
    [
-    194.125,
-    204.19,
+    161.235,
+    171.301,
     "So give each framework its own uv project, with pinned versions. Use a framework for many integrations or a team standard, and plain code for small, reviewed flows."
    ],
    [
-    204.59,
-    210.85,
+    171.701,
+    177.961,
     "Next, in the lesson on RAG beyond text, the answer lives in a database table, and not in a document."
    ]
   ],
@@ -506,138 +491,138 @@
     ],
     [
      8.419,
-     4.091
+     4.813
     ],
     [
-     12.86,
-     4.776
+     13.583,
+     5.206
     ],
     [
-     18.186,
-     2.175
+     19.339,
+     2.252
     ],
     [
-     20.711,
-     4.795
+     21.94,
+     5.303
     ],
     [
-     26.656,
+     28.393,
      2.135
     ],
     [
-     29.141,
+     30.878,
      4.403
     ],
     [
-     34.094,
+     35.831,
      4.471
     ],
     [
-     38.915,
+     40.652,
      2.017
     ],
     [
-     42.083,
+     43.82,
      1.183
     ],
     [
-     43.715,
+     45.452,
      4.829
     ],
     [
-     48.895,
+     50.632,
      1.876
     ],
     [
-     51.921,
+     53.658,
      1.869
     ],
     [
-     54.139,
+     55.877,
      3.462
     ],
     [
-     58.152,
+     59.889,
      4.462
     ],
     [
-     62.964,
+     64.701,
      4.337
     ],
     [
-     67.651,
+     69.388,
      2.239
     ],
     [
-     71.04,
+     72.777,
      2.422
     ],
     [
-     73.812,
+     75.549,
      3.903
     ],
     [
-     78.065,
+     79.802,
      2.461
     ],
     [
-     81.076,
+     82.813,
      4.716
     ],
     [
-     86.942,
+     88.679,
      3.414
     ],
     [
-     90.706,
+     92.443,
      5.685
     ],
     [
-     97.541,
+     99.278,
      1.795
     ],
     [
-     99.686,
+     101.423,
      7.552
     ],
     [
-     107.789,
+     109.526,
      3.087
     ],
     [
-     111.325,
+     113.062,
      3.438
     ],
     [
-     115.314,
+     117.051,
      2.614
     ],
     [
-     118.278,
+     120.015,
      4.604
     ],
     [
-     124.031,
+     125.769,
      1.214
     ],
     [
-     125.696,
+     127.433,
      7.886
     ],
     [
-     134.132,
+     135.869,
      7.412
     ],
     [
-     142.694,
+     144.431,
      4.073
     ],
     [
-     147.216,
+     148.953,
      3.063
     ],
     [
-     150.83,
+     152.567,
      3.385
     ]
    ]
@@ -870,134 +855,114 @@
     ],
     [
      34.667,
-     3.149
+     2.645
     ],
     [
-     38.166,
-     7.613
+     37.662,
+     7.128
     ],
     [
-     46.129,
-     3.898
+     45.34,
+     7.639
     ],
     [
-     50.577,
-     7.879
+     53.529,
+     2.878
     ],
     [
-     58.806,
-     2.9
+     56.858,
+     3.805
     ],
     [
-     62.856,
-     5.652
-    ],
-    [
-     68.858,
-     1.424
-    ],
-    [
-     70.832,
-     6.9
-    ],
-    [
-     78.882,
-     7.687
-    ],
-    [
-     87.119,
-     6.434
-    ],
-    [
-     94.703,
+     61.813,
      2.223
     ],
     [
-     97.276,
+     64.386,
      7.489
     ],
     [
-     105.315,
+     72.425,
      4.022
     ],
     [
-     109.687,
+     76.797,
      5.064
     ],
     [
-     115.101,
+     82.212,
      1.894
     ],
     [
-     118.146,
+     85.256,
      2.581
     ],
     [
-     121.076,
+     88.186,
      5.442
     ],
     [
-     126.868,
+     93.978,
      3.316
     ],
     [
-     130.734,
+     97.844,
      6.639
     ],
     [
-     138.522,
+     105.633,
      5.059
     ],
     [
-     143.932,
+     111.042,
      4.338
     ],
     [
-     148.82,
+     115.93,
      5.059
     ],
     [
-     154.229,
+     121.34,
      3.428
     ],
     [
-     158.808,
+     125.918,
      1.311
     ],
     [
-     160.568,
+     127.679,
      5.94
     ],
     [
-     166.858,
+     133.969,
      4.577
     ],
     [
-     171.985,
+     139.095,
      4.238
     ],
     [
-     176.573,
+     143.683,
      2.917
     ],
     [
-     180.04,
+     147.15,
      7.559
     ],
     [
-     187.949,
+     155.059,
      5.026
     ],
     [
-     194.125,
+     161.235,
      4.032
     ],
     [
-     198.507,
+     165.617,
      5.534
     ],
     [
-     204.59,
+     171.701,
      6.11
     ]
    ]
@@ -1148,16 +1113,16 @@
   }
  },
  "vlen": {
-  "w06d8-defaults": "2:34",
+  "w06d8-defaults": "2:36",
   "w06d8-parts": "2:24",
-  "w06d8-pins": "3:31",
+  "w06d8-pins": "2:58",
   "w06d8-vocab": "3:01"
  },
  "listen": {
   "voices": {
    "algieba": {
     "src": "audio/algieba/w06d8.mp3",
-    "duration": 510.01,
+    "duration": 499.64,
     "chapters": [
      {
       "title": "A fair question",
@@ -1181,15 +1146,15 @@
      },
      {
       "title": "The version trap",
-      "t": 306.96
+      "t": 307.06
      },
      {
       "title": "When a framework pays off",
-      "t": 381.28
+      "t": 366.82
      },
      {
       "title": "Your turn",
-      "t": 448.63
+      "t": 434.18
      }
     ]
    }

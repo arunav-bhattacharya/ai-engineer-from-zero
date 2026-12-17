@@ -1,7 +1,7 @@
 /* House 3D frames for "The version trap, and when to use a framework" (w06d8-pins).
    draw(t) renders the frame at time t from window.TL alone. Every object sits on a grid node (x = 14i, y = 7j, i + j even),
    links come from Connect along the U and V axes, packets ride the pts that Connect returns.
-   The version trap, and when to use a framework. Packages are containers: an integration package depends on a provider SDK, which your other code also uses. Each of the three real cases from the tests of the lesson is a zigzag of three containers. The fix is one uv project per framework (a diamond from setup_envs.sh to two envs, both to uv.lock). The choice is a signpost with two arms (framework, plain code). The advice is a pair of scales. Meal kit cast returns for the oil analogy. */
+   The version trap, and when to use a framework. Packages are containers: an integration package depends on a provider SDK, which your other code also uses. The one real case from the tests of the lesson is a zigzag of three containers. The fix is one uv project per framework (a diamond from setup_envs.sh to two envs, both to uv.lock). The choice is a signpost with two arms (framework, plain code). The advice is a pair of scales. Meal kit cast returns for the oil analogy. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, Say = D.Say;
   var VB = [-400, -214, 800, 450];
@@ -17,7 +17,7 @@
   var SPL = {pickup: 5,  trap: 4,  case1: 4,  case2: 4,  case3: 3,  fix: 4,  when: 5,  plain: 5,  voices: 6,  moral: 5};
   window.setupMeasure = function () { var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) { return c.measureText(t).width; }; };
   var SC = {}, ORDER = TL.scenes.map(function (s, i) { SC[s.id] = s; s.i = i; return s.id; });
-  var BEAT = { pickup: 'Swap the model', trap: 'The version trap', case1: 'Case one: a downgrade', case2: 'Case two: an old release', case3: 'Case three: a temperature', fix: 'Pin and separate', when: 'When a framework pays off', plain: 'When plain code wins', voices: 'Two sides', moral: 'The moral' };
+  var BEAT = { pickup: 'Swap the model', trap: 'The version trap', case1: 'One real case', case2: 'Case two: an old release', case3: 'Case three: a temperature', fix: 'Pin and separate', when: 'When a framework pays off', plain: 'When plain code wins', voices: 'Two sides', moral: 'The moral' };
   var BLUE = '#a9c5e8', GREEN = '#b3d79f', ORANGE = '#f3b47f', VIOLET = '#cbbae6', RED = '#f2a7a0';
   var cl = function (x) { return Math.max(0, Math.min(1, x)); };
   var ease = function (x) { x = cl(x); return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -103,13 +103,13 @@
 
     case1: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); };
-      var r = pkgs(lt, { hi: lt < f(0, .5) ? 0 : lt < L[1] ? 1 : 2, bad: lt >= f(0, .5) && lt < L[1], lp: '1.7.6', ls: '< 2.0', n0: 'langchain-anthropic 1.7.6', n1: 'anthropic below 2.0', n2: 'Your project: >=2.3' });
-      r.over += col(0, 'three real cases', 'violet', inA(lt, f(0, .1)));
+      var nw = lt >= L[2], r = pkgs(lt, { hi: lt < f(0, .5) ? 0 : lt < L[1] ? 1 : 2, bad: lt >= f(0, .5) && !nw, lp: nw ? '1.9.1' : '1.7.6', ls: nw ? 'no cap' : '< 2.0', n0: 'langchain-anthropic ' + (nw ? '1.9.1' : '1.7.6'), n1: nw ? 'anthropic 2.3 or newer' : 'anthropic below 2.0', n2: 'Your project: >=2.3' });
+      r.over += col(0, 'one real case', 'violet', inA(lt, f(0, .1)));
       r.over += col(1, 'requires anthropic < 2.0', 'sand', inA(lt, f(0, .45)));
-      r.over += col(2, 'pip: downgraded the SDK', 'danger', inA(lt, f(0, .85)));
-      r.over += col(4, 'uv add: no solution found', 'sand', inA(lt, f(1, .25)));
-      r.over += col(5, 'project: anthropic>=2.3', 'plain', inA(lt, f(1, .55)), 'file');
-      r.over += col(6, '1.7.7 dropped that cap', 'mint', inA(lt, f(1, .9)), 'check');
+      r.over += col(3, 'uv add: no solution found', 'danger', inA(lt, f(1, .3)));
+      r.over += col(4, 'project: anthropic>=2.3', 'plain', inA(lt, f(1, .65)), 'file');
+      r.over += col(6, '1.9.1: no such limit', 'mint', inA(lt, L[2] + .2), 'check');
+      r.over += col(7, 'it comes back with each SDK', 'sand', inA(lt, f(2, .6)));
       return r;
     },
 
