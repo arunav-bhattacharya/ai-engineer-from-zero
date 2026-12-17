@@ -9,7 +9,7 @@
 # Run one remote.sh per lesson at a time. Local-only work (.work/LID/stage, mq, index.html) is kept on the way back.
 set -euo pipefail
 L=${1:-}; shift || true
-[[ $L =~ ^(w[0-9]{2}(d[0-9]+|s)?|pyd[0-9]+)$ ]] || { echo "usage: remote.sh LID STAGE [STAGE ...]  (bad lesson id: '$L')"; exit 2; }
+[[ $L =~ ^(w[0-9]{2}(d[0-9]+|s)?|pyd[0-9]+)(-concept)?$ ]] || { echo "usage: remote.sh LID STAGE [STAGE ...]  (bad lesson id: '$L')"; exit 2; }
 [ $# -gt 0 ] || { echo "no stages given"; exit 2; }
 args=(); jobs_set=0
 for s in "$@"; do
