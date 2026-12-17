@@ -25,6 +25,7 @@ step "routes: each need is in the route or in a summary" "python3 redo/pipeline/
 step "lesson code imports" "python3 redo/pipeline/importcheck.py"
 step "README counts" "python3 redo/pipeline/timebudget.py --check-readme"
 step "baseline: lessons, links, media, lint" "python3 redo/pipeline/baseline.py --fast > '$OUT/BASELINE.md' && ! grep -E 'Broken: [1-9]|Missing: [1-9]|cycles: [1-9]|Unknown ids: [1-9]|no record: [1-9]|no page: [1-9]' '$OUT/BASELINE.md' && grep -E 'lint.py LID. for all [0-9]+ lessons: ([02]) errors' '$OUT/BASELINE.md'"
+step "short-life facts (warnings only, see the log)" "python3 redo/pipeline/facts.py"
 step "root workflow" "test -f .github/workflows/checks.yml && grep -q pytest .github/workflows/checks.yml"
 step "site pages build" "AFZ_OUT='$OUT/site' python3 redo/pipeline/sitepages.py && test -s '$OUT/site/route/index.html' && test -s '$OUT/site/route/agents/index.html' && test -s '$OUT/site/404.html'"
 step "recovery drill" "cd labs && .venv/bin/python -m helper.drill"

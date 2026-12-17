@@ -129,6 +129,7 @@ deploy). `npx wrangler deploy` alone uploads `web/` as it is: `web/lessons/` is 
 |---|---|
 | `landing.py` | The landing page and course map (`web/home/`) |
 | `live_index.py` | `web/lessons/live.json`: which lesson pages are live |
+| `facts.py` | Short-life facts (`labs/facts.json`: model ids, prices, versions, each with a source and a check date): lists old facts and pages or labs that state another value (a warning in the go-live checks) |
 | `search_index.py` | The site search (`web/lessons/search.json`) |
 | `textcheck.js`, `bounds.js`, `phonecheck.js` | The page checks that the go-live wrappers run |
 | `weekwords.py` | Finds "Week N" and "Day N" in text that learners see |

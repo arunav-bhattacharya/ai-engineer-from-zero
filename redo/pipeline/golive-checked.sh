@@ -78,6 +78,9 @@ echo "== dashes in the new lessons' text"
 D=$(python3 -c 'import sys; print(sum(open(f, encoding="utf-8").read().count(c) for f in sys.argv[1:] for c in "\u2013\u2014"))' $(for L in "${NEW[@]}"; do ls redo/content/$L.json redo/content/$L.narration.json redo/content/$L.tour.json 2>/dev/null; done))
 echo "dashes: $D"; [ "$D" = 0 ] || fail "dashes"
 
+echo "== short-life facts (labs/facts.json; a warning, never a failure)"
+python3 redo/pipeline/facts.py 2>&1 | tail -n 40
+
 echo "== frame words on built pages (no Week N, Day N or Check yourself outside lesson text)"
 python3 - <<'EOF'
 import re, pathlib, html
