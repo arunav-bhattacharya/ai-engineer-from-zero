@@ -1,0 +1,244 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.838
+Lena opens the chat of your bill-payment app.
+
+00:00:04.138 --> 00:00:11.243
+She asks: did payments PAY-0042 and PAY-0043 go through?
+
+00:00:11.543 --> 00:00:13.985
+And if one failed, how much is still due?
+
+00:00:14.285 --> 00:00:15.946
+A wrong amount costs her money.
+
+00:00:16.246 --> 00:00:18.190
+How many tool calls does that take?
+
+00:00:18.490 --> 00:00:20.472
+Make a guess before the model answers.
+
+00:00:24.172 --> 00:00:26.095
+The model must check the payments first.
+
+00:00:26.395 --> 00:00:30.516
+Only the result tells it that one failed, and which bill to read.
+
+00:00:30.816 --> 00:00:33.095
+If both payments are good, it needs no bill at all.
+
+00:00:33.395 --> 00:00:35.858
+So your code cannot plan the calls.
+
+00:00:36.158 --> 00:00:38.236
+The next call depends on the last result.
+
+00:00:39.636 --> 00:00:41.257
+So you put the model in a loop.
+
+00:00:41.557 --> 00:00:45.545
+Call the model, run the tools that it asks for, and send the results back.
+
+00:00:45.845 --> 00:00:50.166
+Stop when the model answers in text, or when your code says stop.
+
+00:00:50.466 --> 00:00:54.289
+That is an agent: an LLM that runs tools in a loop to reach a goal.
+
+00:00:54.589 --> 00:00:57.177
+The model picks the next step, and your code owns the loop.
+
+00:00:58.577 --> 00:01:00.527
+The full loop has about 30 lines.
+
+00:01:00.827 --> 00:01:02.943
+It puts the question in a list of messages.
+
+00:01:03.243 --> 00:01:07.198
+Then it checks the limits, calls the model, and adds the reply to the list.
+
+00:01:07.498 --> 00:01:10.758
+If the stop reason is not tool use, it returns the text.
+
+00:01:11.058 --> 00:01:14.932
+Otherwise it runs each tool, and adds all the results as one message.
+
+00:01:16.332 --> 00:01:19.715
+In the first step, the model asks for both payments at once.
+
+00:01:20.015 --> 00:01:22.362
+The two reads do not depend on each other.
+
+00:01:22.662 --> 00:01:24.507
+Both results go back in one message.
+
+00:01:24.807 --> 00:01:31.198
+PAY-0043 failed: the bank account is closed, and the result names bill BILL-1002.
+
+00:01:32.598 --> 00:01:34.253
+No code planned the next step.
+
+00:01:34.553 --> 00:01:39.949
+The model reads BILL-1002 on its own, and $41.75 is due.
+
+00:01:40.249 --> 00:01:42.364
+The list is the memory of the run.
+
+00:01:42.664 --> 00:01:46.948
+The model keeps nothing between two calls, so each call sends the full list again.
+
+00:01:47.248 --> 00:01:53.207
+In the lesson run, the calls grew from 507 to 680 to 816 tokens.
+
+00:01:53.507 --> 00:01:57.654
+The run on the test Mac is close, and you pay for the list each time.
+
+00:01:57.954 --> 00:02:03.689
+One more trap: a server can cache the start of the list, and report those tokens in another field.
+
+00:02:03.989 --> 00:02:05.171
+Count them in your budget too.
+
+00:02:06.571 --> 00:02:08.255
+Each reply has a stop reason.
+
+00:02:08.555 --> 00:02:11.238
+While it says tool use, the loop goes round again.
+
+00:02:11.538 --> 00:02:14.706
+End turn means the model finished, so read its text.
+
+00:02:15.006 --> 00:02:17.606
+Max tokens means the reply is cut off.
+
+00:02:17.906 --> 00:02:19.733
+Do not use that text as an answer.
+
+00:02:20.033 --> 00:02:21.965
+Refusal means the model declined.
+
+00:02:22.265 --> 00:02:24.200
+Do not send the same request again and again.
+
+00:02:25.600 --> 00:02:28.110
+Now the problem that no stop reason shows.
+
+00:02:28.410 --> 00:02:32.125
+The lesson ran the question 30 times with a small local model.
+
+00:02:32.425 --> 00:02:33.847
+Each run ended normally.
+
+00:02:34.147 --> 00:02:38.036
+In 12 runs, the model did not read the bill, and it invented an amount.
+
+00:02:38.336 --> 00:02:39.392
+Here is a real answer.
+
+00:02:39.692 --> 00:02:44.902
+The stop reason is end turn, and the bot tells Lena that $100 is due.
+
+00:02:46.302 --> 00:02:48.640
+A hint in the tool result helped a little.
+
+00:02:48.940 --> 00:02:51.534
+Still, 7 runs invented an amount.
+
+00:02:51.834 --> 00:02:53.483
+A check in code works better.
+
+00:02:53.783 --> 00:02:56.703
+Each amount in the answer must be in a tool result.
+
+00:02:57.003 --> 00:02:59.573
+If not, the code asks one more time.
+
+00:02:59.873 --> 00:03:01.587
+Then it gives a text with no amount.
+
+00:03:01.887 --> 00:03:04.308
+With the check, no invented amount came through.
+
+00:03:04.608 --> 00:03:06.345
+A normal end is not a proof.
+
+00:03:07.745 --> 00:03:08.796
+Now the other side.
+
+00:03:09.096 --> 00:03:11.567
+What if the model never stops calling tools?
+
+00:03:11.867 --> 00:03:13.929
+Each reply is under max tokens.
+
+00:03:14.229 --> 00:03:16.346
+Make a guess: is that limit enough?
+
+00:03:20.046 --> 00:03:21.293
+It is not enough.
+
+00:03:21.593 --> 00:03:25.895
+Max tokens is for one reply, and fifty short replies all stay under it.
+
+00:03:26.195 --> 00:03:28.023
+So set four limits in your code.
+
+00:03:28.323 --> 00:03:32.760
+At most 6 model calls, and at most 20,000 tokens for the run.
+
+00:03:33.060 --> 00:03:34.431
+At most 60 seconds.
+
+00:03:34.731 --> 00:03:38.322
+And the same tool with the same arguments does not run a second time.
+
+00:03:38.622 --> 00:03:40.443
+The lab hits the limits on purpose.
+
+00:03:40.743 --> 00:03:42.636
+Each one stops the run with a clear text.
+
+00:03:44.036 --> 00:03:47.436
+A framework runs this loop for you, with its own limit.
+
+00:03:47.736 --> 00:03:51.023
+The OpenAI Agents SDK stops after 10 turns.
+
+00:03:51.323 --> 00:03:54.021
+LangChain4j allows 100 round trips.
+
+00:03:54.321 --> 00:03:56.576
+The loop example of Ollama has no limit.
+
+00:03:56.876 --> 00:04:00.162
+So write the limit yourself, also when a framework has one.
+
+00:04:01.562 --> 00:04:02.445
+Keep a run short.
+
+00:04:02.745 --> 00:04:06.791
+The lesson tested a chain of bills, where each bill names the next one.
+
+00:04:07.091 --> 00:04:12.778
+From 2 to 13 lookups, the steps grow 6.5 times, and the tokens grow 9 times.
+
+00:04:13.078 --> 00:04:19.344
+The small model got 18 of 20 right with 2 lookups, and only 14 of 20 with 13.
+
+00:04:19.644 --> 00:04:25.282
+So let the model ask for independent reads in one step, or build one tool for the full task.
+
+00:04:26.682 --> 00:04:27.470
+Back to Lena.
+
+00:04:27.770 --> 00:04:33.960
+The model checks both payments, reads the bill, and the check finds $41.75 in a tool result.
+
+00:04:34.260 --> 00:04:37.797
+If the check fails twice, she gets an honest text with no amount.
+
+00:04:38.097 --> 00:04:39.490
+Never a made-up one.
+
+00:04:39.790 --> 00:04:43.933
+In your own loop, read the stop reason, check the answer, and limit the run.
