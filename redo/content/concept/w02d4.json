@@ -1,0 +1,2114 @@
+{
+ "slug": "w02d4-concept",
+ "lesson": "w02d4",
+ "kind": "concept",
+ "title": "Embeddings",
+ "claim": "An embedding turns text into an arrow, so code can rank meaning by angle; a high score is still only a hint.",
+ "plan": [
+  "The place: the help search of a card app. The same floor as the lesson stage: the customer, the help pages, the embedding model and a map of meaning (a floor tile where each text is a point, and each vector an arrow).",
+  "The people: Mia, a customer whose card got rejected, and Ben, a support agent who sees her ticket. You build the search.",
+  "The stake: Mia types \"my card got rejected\". The help page says \"payment declined\". The keyword search finds nothing, and Mia opens a ticket.",
+  "The steps of the idea: text as an arrow of 768 numbers; the map of meaning; where the numbers come from (pairs that are pulled close); cosine, the angle between two arrows; what the closeness is for; where the scores fool you (the six parts of the lesson, in order).",
+  "The first fix that fails: keyword search, which needs a shared word. Later, a fixed similarity threshold from a blog post, which means nothing for another model.",
+  "The turn: embed the pages and the question with one model, and rank by cosine.",
+  "The cost or the limit: negation, opposites and exact amounts score close; vectors of two models do not mix; a score is a ranking hint, never a verdict.",
+  "The return: Mia types the same words, and the page on declined payments comes back first. In your code, search for a fixed similarity threshold that came from a blog post."
+ ],
+ "panels": {
+  "one": {
+   "title": "w02/embed_one.py",
+   "kind": "output",
+   "src": "labs/w02/embed_one.py, run on the test Mac with nomic-embed-text; lesson part 1 try box",
+   "lines": [
+    "$ uv run python w02/embed_one.py",
+    "768 numbers, first five: [0.042, 0.014, -0.127, 0.028, 0.071]",
+    "length of the vector: 1.000",
+    "largest difference between the two runs: 0.0e+00"
+   ]
+  },
+  "rank": {
+   "title": "w02/similarity.py",
+   "kind": "output",
+   "src": "labs/w02/similarity.py, run on the test Mac (query: \"my card payment failed\"; the first two lines left out); lesson part 2 try box",
+   "lines": [
+    "0.643  My payment was declined.",
+    "0.632  I want to make a payment on my card.",
+    "0.616  Why did my card get rejected at checkout?",
+    "0.541  How do I pay my credit card bill?",
+    "0.376  How do I reset my password?",
+    "0.359  The best recipe for banana bread."
+   ]
+  },
+  "bank": {
+   "title": "w02/bank_check.py",
+   "kind": "output",
+   "src": "labs/w02/bank_check.py, run on the test Mac; lesson part 3 try box",
+   "lines": [
+    "$ uv run python w02/bank_check.py",
+    "river bank   vs savings account: 0.673",
+    "bank account vs savings account: 0.920"
+   ]
+  },
+  "cos": {
+   "title": "Rank three FAQ snippets by hand",
+   "kind": "output",
+   "src": "lesson worked example, steps 1 to 3",
+   "lines": [
+    "query  'card payment failed'  [0.9, 0.1, 0.0]",
+    "doc A  'payment declined'     [0.8, 0.2, 0.0]",
+    "doc B  'reset your password'  [0.1, 0.9, 0.1]",
+    "doc C  'banana bread'         [0.0, 0.1, 0.9]",
+    "",
+    "cos(q, A) = 0.74 / (0.906 * 0.825) = 0.991",
+    "ranking: A 0.991, B 0.218, C 0.012"
+   ]
+  },
+  "numpy": {
+   "title": "w02/cosine_numpy.py",
+   "kind": "output",
+   "src": "labs/w02/cosine_numpy.py, run on the test Mac; lesson part 4 try box",
+   "lines": [
+    "$ uv run python w02/cosine_numpy.py",
+    "payment declined     cosine 0.991   dot of unit vectors 0.991   raw dot 0.74",
+    "reset your password  cosine 0.218   dot of unit vectors 0.218   raw dot 0.18",
+    "banana bread         cosine 0.012   dot of unit vectors 0.012   raw dot 0.01"
+   ]
+  },
+  "dupes": {
+   "title": "w02/dupes.py",
+   "kind": "output",
+   "src": "labs/w02/dupes.py, run on the test Mac (the first three lines); lesson part 5 try box",
+   "lines": [
+    "$ uv run python w02/dupes.py",
+    "0.878  I was billed two times for one purchase.  |  My card was charged twice for the same order.",
+    "0.694  I was billed two times for one purchase.  |  Can I set up autopay for my statement?",
+    "0.675  I was billed two times for one purchase.  |  The app logs me out every few minutes."
+   ]
+  },
+  "pairs": {
+   "title": "w02/pair_check.py",
+   "kind": "output",
+   "src": "labs/w02/pair_check.py, run on the test Mac with nomic-embed-text; lesson part 6 try box",
+   "lines": [
+    "$ uv run python w02/pair_check.py",
+    "0.983  My payment went through.  |  My payment did not go through.",
+    "0.895  Refund of $50 issued.  |  Refund of $5,000 issued.",
+    "0.760  Pay my bill.  |  Settle my card balance.",
+    "0.753  Pay my bill.  |  Reset my password."
+   ]
+  }
+ },
+ "steps": [
+  {
+   "part": 0,
+   "beat": "QUESTION",
+   "title": "The words differ, so the search finds nothing",
+   "base": {
+    "show": [
+     "cust",
+     "docs"
+    ],
+    "win": {
+     "points": []
+    }
+   },
+   "beats": [
+    {
+     "say": "Mia types into your help search: my card got rejected.",
+     "mark": [
+      "cust"
+     ],
+     "bubble": [
+      "cust",
+      "Mia",
+      "my card got rejected"
+     ]
+    },
+    {
+     "say": "Your help page says: payment declined.",
+     "mark": [
+      "docs"
+     ],
+     "notes": [
+      [
+       "l1",
+       "help page: payment declined",
+       "plain"
+      ]
+     ]
+    },
+    {
+     "say": "The two share no words. A keyword search finds nothing, and Mia opens a ticket.",
+     "mark": [
+      "docs"
+     ],
+     "notes": [
+      [
+       "l2",
+       "keyword search: 0 matches",
+       "danger"
+      ]
+     ]
+    },
+    {
+     "say": "Keyword search works in each demo that uses the right words. Real customers use their own words.",
+     "mark": [
+      "cust"
+     ],
+     "notes": [
+      [
+       "r1",
+       "customers use their own words",
+       "ink"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 0,
+   "beat": "NAME",
+   "title": "An embedding turns text into an arrow",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": []
+    }
+   },
+   "beats": [
+    {
+     "say": "An embedding model reads text and returns a fixed-length list of numbers. That list is an embedding, a vector.",
+     "mark": [
+      "emb"
+     ],
+     "move": [
+      [
+       "ce",
+       "msg",
+       0
+      ],
+      [
+       "em",
+       "mine",
+       1000
+      ]
+     ],
+     "win": {
+      "points": [
+       {
+        "u": 48,
+        "v": 40,
+        "color": "#f3b47f",
+        "label": ""
+       }
+      ]
+     },
+     "notes": [
+      [
+       "l1",
+       "embedding: a list of numbers",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "Picture the vector as an arrow. The list 3, 4 means 3 steps east and 4 steps north.",
+     "voice": "Picture the vector as an arrow. The list three, four means three steps east and four steps north.",
+     "mark": [
+      "map"
+     ],
+     "win": {
+      "points": [
+       {
+        "u": 48,
+        "v": 40,
+        "color": "#f3b47f",
+        "label": "my card got rejected"
+       }
+      ],
+      "arrows": [
+       0
+      ]
+     },
+     "notes": [
+      [
+       "l2",
+       "[3, 4]: 3 east, 4 north",
+       "sand"
+      ]
+     ]
+    },
+    {
+     "say": "Texts with similar meaning get arrows that point in similar directions.",
+     "mark": [
+      "map"
+     ],
+     "win": {
+      "points": [
+       {
+        "u": 48,
+        "v": 40,
+        "color": "#f3b47f",
+        "label": "my card got rejected"
+       }
+      ],
+      "arrows": [
+       0
+      ]
+     },
+     "notes": [
+      [
+       "r1",
+       "similar meaning, similar direction",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "The local model of the course, nomic-embed-text, returns 768 numbers for any input. One number alone means nothing to a person.",
+     "voice": "The local model of the course, nomic embed text, returns seven hundred sixty-eight numbers for any input. One number alone means nothing to a person.",
+     "mark": [
+      "emb"
+     ],
+     "win": {
+      "points": [
+       {
+        "u": 48,
+        "v": 40,
+        "color": "#f3b47f",
+        "label": "my card got rejected"
+       }
+      ],
+      "arrows": [
+       0
+      ]
+     },
+     "notes": [
+      [
+       "r2",
+       "nomic-embed-text: 768 numbers",
+       "violet"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 0,
+   "beat": "SHOW",
+   "title": "The same text gives the same vector",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": [
+      {
+       "u": 48,
+       "v": 40,
+       "color": "#f3b47f",
+       "label": "my card got rejected"
+      }
+     ],
+     "arrows": [
+      0
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "The lab embeds one text two times and prints the first five numbers.",
+     "mark": [
+      "emb"
+     ],
+     "panel": "one"
+    },
+    {
+     "say": "The length of the vector is 1, because Ollama scales each embedding to length 1. The two runs do not differ.",
+     "voice": "The length of the vector is one, because Ollama scales each embedding to length one. The two runs do not differ.",
+     "mark": [
+      "emb"
+     ],
+     "panel": "one"
+    },
+    {
+     "say": "So you compute each vector once and store it. And you cannot compare vectors from two different embedding models.",
+     "mark": [
+      "emb"
+     ],
+     "notes": [
+      [
+       "l1",
+       "compute once, store it",
+       "mint"
+      ],
+      [
+       "l2",
+       "two models: never compare",
+       "danger"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 1,
+   "beat": "FAMILIAR",
+   "title": "Similar meanings land close on the map",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": [
+      {
+       "u": 48,
+       "v": 40,
+       "color": "#f3b47f",
+       "label": ""
+      },
+      {
+       "u": 54,
+       "v": 30,
+       "color": "#f3b47f",
+       "label": "",
+       "ty": 36
+      },
+      {
+       "u": 60,
+       "v": 40,
+       "color": "#f3b47f"
+      },
+      {
+       "u": 40,
+       "v": 50,
+       "color": "#f3b47f"
+      },
+      {
+       "u": -28,
+       "v": 55,
+       "color": "#a9c5e8",
+       "label": ""
+      },
+      {
+       "u": -40,
+       "v": 48,
+       "color": "#a9c5e8"
+      },
+      {
+       "u": 41,
+       "v": -47,
+       "color": "#9fd28f",
+       "label": ""
+      },
+      {
+       "u": 28,
+       "v": -56,
+       "color": "#9fd28f"
+      }
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "Now embed each help page too. Picture a map where each text has a spot, and distance stands for a difference in meaning.",
+     "mark": [
+      "docs"
+     ],
+     "move": [
+      [
+       "de",
+       "write",
+       0
+      ],
+      [
+       "em",
+       "mine",
+       1000
+      ]
+     ],
+     "notes": [
+      [
+       "l1",
+       "help pages: one vector each",
+       "plain"
+      ]
+     ]
+    },
+    {
+     "say": "Payment pages cluster in one place. Password questions sit in another, and recipes sit far away.",
+     "mark": [
+      "map"
+     ],
+     "win": {
+      "points": [
+       {
+        "u": 48,
+        "v": 40,
+        "color": "#f3b47f",
+        "label": ""
+       },
+       {
+        "u": 54,
+        "v": 30,
+        "color": "#f3b47f",
+        "label": "payment declined",
+        "ty": 0,
+        "tx": 20
+       },
+       {
+        "u": 60,
+        "v": 40,
+        "color": "#f3b47f"
+       },
+       {
+        "u": 40,
+        "v": 50,
+        "color": "#f3b47f"
+       },
+       {
+        "u": -28,
+        "v": 55,
+        "color": "#a9c5e8",
+        "label": "reset your password"
+       },
+       {
+        "u": -40,
+        "v": 48,
+        "color": "#a9c5e8"
+       },
+       {
+        "u": 41,
+        "v": -47,
+        "color": "#9fd28f",
+        "label": "banana bread"
+       },
+       {
+        "u": 28,
+        "v": -56,
+        "color": "#9fd28f"
+       }
+      ]
+     },
+     "notes": [
+      [
+       "l2",
+       "payments · passwords · recipes",
+       "sand"
+      ]
+     ]
+    },
+    {
+     "say": "My card got rejected lands near payment declined, though they share no words.",
+     "mark": [
+      "map"
+     ],
+     "win": {
+      "points": [
+       {
+        "u": 48,
+        "v": 40,
+        "color": "#f3b47f",
+        "label": "my card got rejected",
+        "hi": true
+       },
+       {
+        "u": 54,
+        "v": 30,
+        "color": "#f3b47f",
+        "label": "payment declined",
+        "ty": 36,
+        "hi": true
+       },
+       {
+        "u": 60,
+        "v": 40,
+        "color": "#f3b47f"
+       },
+       {
+        "u": 40,
+        "v": 50,
+        "color": "#f3b47f"
+       },
+       {
+        "u": -28,
+        "v": 55,
+        "color": "#a9c5e8",
+        "label": ""
+       },
+       {
+        "u": -40,
+        "v": 48,
+        "color": "#a9c5e8"
+       },
+       {
+        "u": 41,
+        "v": -47,
+        "color": "#9fd28f",
+        "label": ""
+       },
+       {
+        "u": 28,
+        "v": -56,
+        "color": "#9fd28f"
+       }
+      ]
+     },
+     "notes": [
+      [
+       "r1",
+       "no shared words, still close",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "Real embeddings have hundreds of dimensions, not two. A flat picture squashes them, but near and far still hold.",
+     "mark": [
+      "map"
+     ],
+     "win": {
+      "points": [
+       {
+        "u": 48,
+        "v": 40,
+        "color": "#f3b47f",
+        "label": "my card got rejected",
+        "hi": true
+       },
+       {
+        "u": 54,
+        "v": 30,
+        "color": "#f3b47f",
+        "label": "payment declined",
+        "ty": 36,
+        "hi": true
+       },
+       {
+        "u": 60,
+        "v": 40,
+        "color": "#f3b47f"
+       },
+       {
+        "u": 40,
+        "v": 50,
+        "color": "#f3b47f"
+       },
+       {
+        "u": -28,
+        "v": 55,
+        "color": "#a9c5e8",
+        "label": ""
+       },
+       {
+        "u": -40,
+        "v": 48,
+        "color": "#a9c5e8"
+       },
+       {
+        "u": 41,
+        "v": -47,
+        "color": "#9fd28f",
+        "label": ""
+       },
+       {
+        "u": 28,
+        "v": -56,
+        "color": "#9fd28f"
+       }
+      ]
+     },
+     "notes": [
+      [
+       "r2",
+       "768 dimensions, squashed to 2",
+       "violet"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 1,
+   "beat": "SHOW",
+   "title": "The local model ranks by meaning",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": [
+      {
+       "u": 48,
+       "v": 40,
+       "color": "#f3b47f",
+       "label": "my card got rejected",
+       "hi": true
+      },
+      {
+       "u": 54,
+       "v": 30,
+       "color": "#f3b47f",
+       "label": "payment declined",
+       "ty": 36,
+       "hi": true
+      },
+      {
+       "u": 60,
+       "v": 40,
+       "color": "#f3b47f"
+      },
+      {
+       "u": 40,
+       "v": 50,
+       "color": "#f3b47f"
+      },
+      {
+       "u": -28,
+       "v": 55,
+       "color": "#a9c5e8",
+       "label": ""
+      },
+      {
+       "u": -40,
+       "v": 48,
+       "color": "#a9c5e8"
+      },
+      {
+       "u": 41,
+       "v": -47,
+       "color": "#9fd28f",
+       "label": ""
+      },
+      {
+       "u": 28,
+       "v": -56,
+       "color": "#9fd28f"
+      }
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "The lab ranks six sentences against the query: my card payment failed.",
+     "mark": [
+      "map"
+     ],
+     "panel": "rank"
+    },
+    {
+     "say": "The declined and rejected sentences rank near the top, and banana bread comes last.",
+     "mark": [
+      "map"
+     ],
+     "panel": "rank"
+    },
+    {
+     "say": "Keyword search still wins on exact codes and IDs, such as a payment ID. Later, the course combines both.",
+     "voice": "Keyword search still wins on exact codes and I Ds, such as a payment I D. Later, the course combines both.",
+     "mark": [
+      "docs"
+     ],
+     "notes": [
+      [
+       "l1",
+       "exact IDs: keyword search wins",
+       "sand"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "beat": "NAME",
+   "title": "Training pulls matching pairs close",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": [
+      {
+       "u": 48,
+       "v": 40,
+       "color": "#f3b47f",
+       "label": "my card got rejected"
+      },
+      {
+       "u": 54,
+       "v": 30,
+       "color": "#f3b47f",
+       "label": "payment declined",
+       "ty": 36
+      },
+      {
+       "u": 60,
+       "v": 40,
+       "color": "#f3b47f"
+      },
+      {
+       "u": 40,
+       "v": 50,
+       "color": "#f3b47f"
+      },
+      {
+       "u": -28,
+       "v": 55,
+       "color": "#a9c5e8",
+       "label": ""
+      },
+      {
+       "u": -40,
+       "v": 48,
+       "color": "#a9c5e8"
+      },
+      {
+       "u": 41,
+       "v": -47,
+       "color": "#9fd28f",
+       "label": ""
+      },
+      {
+       "u": 28,
+       "v": -56,
+       "color": "#9fd28f"
+      }
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "Who decides where each text goes? An embedding model learns from huge numbers of text pairs that belong together.",
+     "mark": [
+      "emb"
+     ],
+     "notes": [
+      [
+       "l1",
+       "pairs that belong together",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "Training pulls the two vectors of each matching pair closer, and pushes unrelated texts apart.",
+     "mark": [
+      "map"
+     ],
+     "notes": [
+      [
+       "l2",
+       "pull pairs close · push others apart",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "Nobody tells the model what each number means. So similar really means used in similar ways.",
+     "mark": [
+      "emb"
+     ],
+     "notes": [
+      [
+       "r1",
+       "similar = used in similar ways",
+       "ink"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 2,
+   "beat": "BREAK + SHOW",
+   "title": "One vector for the whole text",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": [
+      {
+       "u": 48,
+       "v": 40,
+       "color": "#f3b47f",
+       "label": "my card got rejected"
+      },
+      {
+       "u": 54,
+       "v": 30,
+       "color": "#f3b47f",
+       "label": "payment declined",
+       "ty": 36
+      },
+      {
+       "u": 60,
+       "v": 40,
+       "color": "#f3b47f"
+      },
+      {
+       "u": 40,
+       "v": 50,
+       "color": "#f3b47f"
+      },
+      {
+       "u": -28,
+       "v": 55,
+       "color": "#a9c5e8",
+       "label": ""
+      },
+      {
+       "u": -40,
+       "v": 48,
+       "color": "#a9c5e8"
+      },
+      {
+       "u": 41,
+       "v": -47,
+       "color": "#9fd28f",
+       "label": ""
+      },
+      {
+       "u": 28,
+       "v": -56,
+       "color": "#9fd28f"
+      }
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "Inside a chat model, each token starts as a vector too. That start is the same wherever the token appears.",
+     "mark": [
+      "emb"
+     ],
+     "notes": [
+      [
+       "l1",
+       "token embedding: one per token",
+       "sand"
+      ]
+     ]
+    },
+    {
+     "say": "So bank starts the same in river bank and in bank account. Attention then adjusts it with its neighbors.",
+     "mark": [
+      "emb"
+     ],
+     "notes": [
+      [
+       "l2",
+       "bank: the same start, then attention",
+       "sand"
+      ]
+     ]
+    },
+    {
+     "say": "An embedding model returns one vector for the whole text, after that adjustment. The lab checks the word bank.",
+     "mark": [
+      "emb"
+     ],
+     "panel": "bank"
+    },
+    {
+     "say": "Bank account scores clearly higher against savings account. The vector follows what the sentence means.",
+     "mark": [
+      "emb"
+     ],
+     "panel": "bank"
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "beat": "NAME",
+   "title": "Cosine measures the angle between two arrows",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": [
+      {
+       "u": 48,
+       "v": 40,
+       "color": "#f3b47f",
+       "label": "q"
+      },
+      {
+       "u": 54,
+       "v": 30,
+       "color": "#f3b47f",
+       "label": "",
+       "ty": 36
+      },
+      {
+       "u": -28,
+       "v": 55,
+       "color": "#a9c5e8",
+       "label": "B"
+      },
+      {
+       "u": 41,
+       "v": -47,
+       "color": "#9fd28f",
+       "label": ""
+      }
+     ],
+     "arrows": [
+      0,
+      2
+     ],
+     "angle": [
+      0,
+      2
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "To compare two vectors, measure the angle between them. That score is cosine similarity.",
+     "mark": [
+      "map"
+     ],
+     "notes": [
+      [
+       "l1",
+       "cosine: the angle between arrows",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "It is the dot product of the two vectors, divided by the product of their lengths.",
+     "mark": [
+      "map"
+     ],
+     "notes": [
+      [
+       "l2",
+       "cosine = q · A / (|q| × |A|)",
+       "violet"
+      ]
+     ]
+    },
+    {
+     "say": "It ignores the length and keeps the direction, because meaning lives in the direction.",
+     "mark": [
+      "map"
+     ],
+     "notes": [
+      [
+       "r1",
+       "direction, not length",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "A score of 1 means the same direction. A score near 0 means unrelated.",
+     "voice": "A score of one means the same direction. A score near zero means unrelated.",
+     "mark": [
+      "map"
+     ],
+     "notes": [
+      [
+       "r2",
+       "1: same direction · 0: unrelated",
+       "mint"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "beat": "SHOW",
+   "title": "The query scores 0.991 against the declined page",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": [
+      {
+       "u": 48,
+       "v": 40,
+       "color": "#f3b47f",
+       "label": "q"
+      },
+      {
+       "u": 54,
+       "v": 30,
+       "color": "#f3b47f",
+       "label": "A: 0.991",
+       "ty": 36
+      },
+      {
+       "u": -28,
+       "v": 55,
+       "color": "#a9c5e8",
+       "label": "B: 0.218"
+      },
+      {
+       "u": 41,
+       "v": -47,
+       "color": "#9fd28f",
+       "label": "C: 0.012"
+      }
+     ],
+     "arrows": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "angle": [
+      0,
+      2
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "The worked example gives a query and three snippets tiny vectors of three numbers each.",
+     "mark": [
+      "map"
+     ],
+     "panel": "cos"
+    },
+    {
+     "say": "The declined page scores 0.991, the password page 0.218, and banana bread 0.012.",
+     "voice": "The declined page scores zero point nine nine one, the password page zero point two one eight, and banana bread zero point zero one two.",
+     "mark": [
+      "map"
+     ],
+     "win": {
+      "points": [
+       {
+        "u": 48,
+        "v": 40,
+        "color": "#f3b47f",
+        "label": "q"
+       },
+       {
+        "u": 54,
+        "v": 30,
+        "color": "#f3b47f",
+        "label": "A: 0.991",
+        "ty": 36,
+        "hi": true
+       },
+       {
+        "u": -28,
+        "v": 55,
+        "color": "#a9c5e8",
+        "label": "B: 0.218"
+       },
+       {
+        "u": 41,
+        "v": -47,
+        "color": "#9fd28f",
+        "label": "C: 0.012"
+       }
+      ],
+      "arrows": [
+       0,
+       1
+      ],
+      "angle": [
+       0,
+       1
+      ]
+     }
+    },
+    {
+     "say": "When each vector has length 1, the plain dot product equals cosine. The lab checks this with numpy.",
+     "voice": "When each vector has length one, the plain dot product equals cosine. The lab checks this with num pie.",
+     "mark": [
+      "map"
+     ],
+     "panel": "numpy"
+    },
+    {
+     "say": "Scores mean something only next to other scores from the same model. Rank first, then test any cut-off.",
+     "mark": [
+      "emb"
+     ],
+     "notes": [
+      [
+       "r1",
+       "rank first, then test a cut-off",
+       "ink"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 3,
+   "beat": "MAP",
+   "title": "A database ranks by distance for you",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": [
+      {
+       "u": 48,
+       "v": 40,
+       "color": "#f3b47f",
+       "label": "q"
+      },
+      {
+       "u": 54,
+       "v": 30,
+       "color": "#f3b47f",
+       "label": "A: 0.991",
+       "ty": 36,
+       "hi": true
+      },
+      {
+       "u": -28,
+       "v": 55,
+       "color": "#a9c5e8",
+       "label": "B: 0.218"
+      },
+      {
+       "u": 41,
+       "v": -47,
+       "color": "#9fd28f",
+       "label": "C: 0.012"
+      }
+     ],
+     "arrows": [
+      0,
+      1
+     ],
+     "angle": [
+      0,
+      1
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "Databases can do this math for you. Postgres has the pgvector add-on, which stores vectors and finds the closest ones.",
+     "voice": "Databases can do this math for you. Postgres has the P G vector add-on, which stores vectors and finds the closest ones.",
+     "mark": [
+      "docs"
+     ],
+     "notes": [
+      [
+       "l1",
+       "Postgres + pgvector",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "Oracle has a vector column and a distance function. A distance is 1 minus the similarity, so a smaller number means closer.",
+     "voice": "Oracle has a vector column and a distance function. A distance is one minus the similarity, so a smaller number means closer.",
+     "mark": [
+      "docs"
+     ],
+     "notes": [
+      [
+       "l2",
+       "distance: smaller is closer",
+       "sand"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "beat": "TURN",
+   "title": "Search by meaning returns the closest page",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": [
+      {
+       "u": 54,
+       "v": 30,
+       "color": "#f3b47f",
+       "label": "payment declined",
+       "ty": 0,
+       "tx": 20
+      },
+      {
+       "u": 60,
+       "v": 40,
+       "color": "#f3b47f"
+      },
+      {
+       "u": 40,
+       "v": 50,
+       "color": "#f3b47f"
+      },
+      {
+       "u": -28,
+       "v": 55,
+       "color": "#a9c5e8",
+       "label": ""
+      },
+      {
+       "u": -40,
+       "v": 48,
+       "color": "#a9c5e8"
+      },
+      {
+       "u": 41,
+       "v": -47,
+       "color": "#9fd28f",
+       "label": ""
+      },
+      {
+       "u": 28,
+       "v": -56,
+       "color": "#9fd28f"
+      }
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "Now build the search. Embed the help pages once, and store the vectors.",
+     "mark": [
+      "docs"
+     ],
+     "move": [
+      [
+       "de",
+       "write",
+       0
+      ],
+      [
+       "em",
+       "mine",
+       1000
+      ]
+     ],
+     "notes": [
+      [
+       "l1",
+       "embed the pages once",
+       "plain"
+      ]
+     ]
+    },
+    {
+     "say": "Embed each question with the same model.",
+     "mark": [
+      "cust"
+     ],
+     "bubble": [
+      "cust",
+      "Mia",
+      "my card got rejected"
+     ],
+     "move": [
+      [
+       "ce",
+       "msg",
+       0
+      ],
+      [
+       "em",
+       "mine",
+       1000
+      ]
+     ],
+     "win": {
+      "points": [
+       {
+        "u": 48,
+        "v": 40,
+        "color": "#f3b47f",
+        "label": "my card got rejected"
+       },
+       {
+        "u": 54,
+        "v": 30,
+        "color": "#f3b47f",
+        "label": "",
+        "ty": 36
+       },
+       {
+        "u": 60,
+        "v": 40,
+        "color": "#f3b47f"
+       },
+       {
+        "u": 40,
+        "v": 50,
+        "color": "#f3b47f"
+       },
+       {
+        "u": -28,
+        "v": 55,
+        "color": "#a9c5e8",
+        "label": ""
+       },
+       {
+        "u": -40,
+        "v": 48,
+        "color": "#a9c5e8"
+       },
+       {
+        "u": 41,
+        "v": -47,
+        "color": "#9fd28f",
+        "label": ""
+       },
+       {
+        "u": 28,
+        "v": -56,
+        "color": "#9fd28f"
+       }
+      ]
+     },
+     "notes": [
+      [
+       "l2",
+       "embed each question, same model",
+       "plain"
+      ]
+     ]
+    },
+    {
+     "say": "Return the closest pages. This search by meaning is the heart of RAG.",
+     "voice": "Return the closest pages. This search by meaning is the heart of rag.",
+     "mark": [
+      "map"
+     ],
+     "win": {
+      "points": [
+       {
+        "u": 48,
+        "v": 40,
+        "color": "#f3b47f",
+        "label": "my card got rejected"
+       },
+       {
+        "u": 54,
+        "v": 30,
+        "color": "#f3b47f",
+        "label": "payment declined",
+        "ty": 36,
+        "hi": true
+       },
+       {
+        "u": 60,
+        "v": 40,
+        "color": "#f3b47f"
+       },
+       {
+        "u": 40,
+        "v": 50,
+        "color": "#f3b47f"
+       },
+       {
+        "u": -28,
+        "v": 55,
+        "color": "#a9c5e8",
+        "label": ""
+       },
+       {
+        "u": -40,
+        "v": 48,
+        "color": "#a9c5e8"
+       },
+       {
+        "u": 41,
+        "v": -47,
+        "color": "#9fd28f",
+        "label": ""
+       },
+       {
+        "u": 28,
+        "v": -56,
+        "color": "#9fd28f"
+       }
+      ],
+      "arrows": [
+       0,
+       1
+      ],
+      "angle": [
+       0,
+       1
+      ]
+     },
+     "bubble": [
+      "bot",
+      "Search",
+      "Help page: Payment declined.",
+      "good"
+     ],
+     "notes": [
+      [
+       "r1",
+       "the closest page comes back",
+       "mint"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 4,
+   "beat": "SHOW",
+   "title": "The same math finds duplicate tickets",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": [
+      {
+       "u": 48,
+       "v": 40,
+       "color": "#f3b47f",
+       "label": "my card got rejected"
+      },
+      {
+       "u": 54,
+       "v": 30,
+       "color": "#f3b47f",
+       "label": "payment declined",
+       "ty": 36,
+       "hi": true
+      },
+      {
+       "u": 60,
+       "v": 40,
+       "color": "#f3b47f"
+      },
+      {
+       "u": 40,
+       "v": 50,
+       "color": "#f3b47f"
+      },
+      {
+       "u": -28,
+       "v": 55,
+       "color": "#a9c5e8",
+       "label": ""
+      },
+      {
+       "u": -40,
+       "v": 48,
+       "color": "#a9c5e8"
+      },
+      {
+       "u": 41,
+       "v": -47,
+       "color": "#9fd28f",
+       "label": ""
+      },
+      {
+       "u": 28,
+       "v": -56,
+       "color": "#9fd28f"
+      }
+     ],
+     "arrows": [
+      0,
+      1
+     ],
+     "angle": [
+      0,
+      1
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "The same question works for more jobs. Which stored vectors are closest to this one?",
+     "mark": [
+      "map"
+     ],
+     "notes": [
+      [
+       "l1",
+       "which vectors are closest?",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "Ben, a support agent, sees two tickets about one double charge. The lab finds them with no shared words.",
+     "mark": [
+      "map"
+     ],
+     "panel": "dupes"
+    },
+    {
+     "say": "Embeddings also group feedback into topics, label new text by its nearest examples, and spot the odd one out.",
+     "mark": [
+      "map"
+     ],
+     "notes": [
+      [
+       "r1",
+       "topics · labels · the odd one out",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "A short question and a long answer are different kinds of text. So nomic uses a prefix for each kind.",
+     "mark": [
+      "emb"
+     ],
+     "notes": [
+      [
+       "r2",
+       "search_query: · search_document:",
+       "sand"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "beat": "BREAK + PREDICT",
+   "title": "Embeddings are weak at logic and details",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": [
+      {
+       "u": 54,
+       "v": 30,
+       "color": "#f3b47f",
+       "label": "",
+       "ty": 36
+      },
+      {
+       "u": 60,
+       "v": 40,
+       "color": "#f3b47f"
+      },
+      {
+       "u": -28,
+       "v": 55,
+       "color": "#a9c5e8",
+       "label": ""
+      },
+      {
+       "u": -40,
+       "v": 48,
+       "color": "#a9c5e8"
+      },
+      {
+       "u": 41,
+       "v": -47,
+       "color": "#9fd28f",
+       "label": ""
+      },
+      {
+       "u": 28,
+       "v": -56,
+       "color": "#9fd28f"
+      }
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "Embeddings capture topic and tone well. They are weaker at logic and exact details.",
+     "mark": [
+      "map"
+     ],
+     "notes": [
+      [
+       "l1",
+       "good at topic and tone",
+       "mint"
+      ]
+     ]
+    },
+    {
+     "say": "Look at two sentences: my payment went through, and my payment did not go through.",
+     "mark": [
+      "map"
+     ],
+     "win": {
+      "points": [
+       {
+        "u": 46,
+        "v": 38,
+        "color": "#f3b47f",
+        "label": "payment went through",
+        "hi": true
+       },
+       {
+        "u": 52,
+        "v": 36,
+        "color": "#f3b47f",
+        "label": "payment did not go through",
+        "ty": 36,
+        "hi": true
+       },
+       {
+        "u": 54,
+        "v": 30,
+        "color": "#f3b47f",
+        "label": "",
+        "ty": 36
+       },
+       {
+        "u": 60,
+        "v": 40,
+        "color": "#f3b47f"
+       },
+       {
+        "u": -28,
+        "v": 55,
+        "color": "#a9c5e8",
+        "label": ""
+       },
+       {
+        "u": -40,
+        "v": 48,
+        "color": "#a9c5e8"
+       },
+       {
+        "u": 41,
+        "v": -47,
+        "color": "#9fd28f",
+        "label": ""
+       },
+       {
+        "u": 28,
+        "v": -56,
+        "color": "#9fd28f"
+       }
+      ]
+     }
+    },
+    {
+     "say": "Make a guess. Do they score lower than two sentences that mean the same thing?",
+     "mark": [
+      "map"
+     ],
+     "win": {
+      "points": [
+       {
+        "u": 46,
+        "v": 38,
+        "color": "#f3b47f",
+        "label": "payment went through",
+        "hi": true
+       },
+       {
+        "u": 52,
+        "v": 36,
+        "color": "#f3b47f",
+        "label": "payment did not go through",
+        "ty": 36,
+        "hi": true
+       },
+       {
+        "u": 54,
+        "v": 30,
+        "color": "#f3b47f",
+        "label": "",
+        "ty": 36
+       },
+       {
+        "u": 60,
+        "v": 40,
+        "color": "#f3b47f"
+       },
+       {
+        "u": -28,
+        "v": 55,
+        "color": "#a9c5e8",
+        "label": ""
+       },
+       {
+        "u": -40,
+        "v": 48,
+        "color": "#a9c5e8"
+       },
+       {
+        "u": 41,
+        "v": -47,
+        "color": "#9fd28f",
+        "label": ""
+       },
+       {
+        "u": 28,
+        "v": -56,
+        "color": "#9fd28f"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "beat": "SHOW + MORAL",
+   "title": "A high score is only a ranking hint",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": [
+      {
+       "u": 46,
+       "v": 38,
+       "color": "#f3b47f",
+       "label": "payment went through"
+      },
+      {
+       "u": 52,
+       "v": 36,
+       "color": "#f3b47f",
+       "label": "payment did not go through",
+       "ty": 36
+      },
+      {
+       "u": -50,
+       "v": -20,
+       "color": "#cbbae6",
+       "label": "refund of $50"
+      },
+      {
+       "u": -44,
+       "v": -26,
+       "color": "#cbbae6",
+       "label": "refund of $5,000",
+       "ty": 36
+      },
+      {
+       "u": 54,
+       "v": 30,
+       "color": "#f3b47f",
+       "label": "",
+       "ty": 36
+      },
+      {
+       "u": 60,
+       "v": 40,
+       "color": "#f3b47f"
+      },
+      {
+       "u": -28,
+       "v": 55,
+       "color": "#a9c5e8",
+       "label": ""
+      },
+      {
+       "u": -40,
+       "v": 48,
+       "color": "#a9c5e8"
+      },
+      {
+       "u": 41,
+       "v": -47,
+       "color": "#9fd28f",
+       "label": ""
+      },
+      {
+       "u": 28,
+       "v": -56,
+       "color": "#9fd28f"
+      }
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "They score higher. The negation pair scores higher than a true paraphrase, and the refund pair does too.",
+     "mark": [
+      "map"
+     ],
+     "panel": "pairs"
+    },
+    {
+     "say": "Exact values blur. A refund of $50 and a refund of $5,000 look almost the same.",
+     "voice": "Exact values blur. A refund of fifty dollars and a refund of five thousand dollars look almost the same.",
+     "mark": [
+      "map"
+     ],
+     "win": {
+      "points": [
+       {
+        "u": 46,
+        "v": 38,
+        "color": "#f3b47f",
+        "label": "payment went through"
+       },
+       {
+        "u": 52,
+        "v": 36,
+        "color": "#f3b47f",
+        "label": "payment did not go through",
+        "ty": 36
+       },
+       {
+        "u": -50,
+        "v": -20,
+        "color": "#cbbae6",
+        "label": "refund of $50",
+        "hi": true
+       },
+       {
+        "u": -44,
+        "v": -26,
+        "color": "#cbbae6",
+        "label": "refund of $5,000",
+        "ty": 36,
+        "hi": true
+       },
+       {
+        "u": 54,
+        "v": 30,
+        "color": "#f3b47f",
+        "label": "",
+        "ty": 36
+       },
+       {
+        "u": 60,
+        "v": 40,
+        "color": "#f3b47f"
+       },
+       {
+        "u": -28,
+        "v": 55,
+        "color": "#a9c5e8",
+        "label": ""
+       },
+       {
+        "u": -40,
+        "v": 48,
+        "color": "#a9c5e8"
+       },
+       {
+        "u": 41,
+        "v": -47,
+        "color": "#9fd28f",
+        "label": ""
+       },
+       {
+        "u": 28,
+        "v": -56,
+        "color": "#9fd28f"
+       }
+      ]
+     },
+     "notes": [
+      [
+       "l1",
+       "negation and amounts: close",
+       "danger"
+      ]
+     ]
+    },
+    {
+     "say": "So treat a high score as a ranking hint. Test it on your own pairs before you trust it.",
+     "mark": [
+      "map"
+     ],
+     "notes": [
+      [
+       "l2",
+       "a high score is a hint",
+       "ink"
+      ]
+     ]
+    },
+    {
+     "say": "Use one model and version for all vectors, and store the model name next to each vector.",
+     "mark": [
+      "emb"
+     ],
+     "notes": [
+      [
+       "r1",
+       "one model · store its name",
+       "mint"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "part": 5,
+   "beat": "RECAP",
+   "title": "The rejected card finds its help page",
+   "base": {
+    "show": [
+     "cust",
+     "docs",
+     "emb",
+     "map"
+    ],
+    "win": {
+     "points": [
+      {
+       "u": 48,
+       "v": 40,
+       "color": "#f3b47f",
+       "label": "my card got rejected"
+      },
+      {
+       "u": 54,
+       "v": 30,
+       "color": "#f3b47f",
+       "label": "payment declined",
+       "ty": 36,
+       "hi": true
+      },
+      {
+       "u": 60,
+       "v": 40,
+       "color": "#f3b47f"
+      },
+      {
+       "u": 40,
+       "v": 50,
+       "color": "#f3b47f"
+      },
+      {
+       "u": -28,
+       "v": 55,
+       "color": "#a9c5e8",
+       "label": ""
+      },
+      {
+       "u": -40,
+       "v": 48,
+       "color": "#a9c5e8"
+      },
+      {
+       "u": 41,
+       "v": -47,
+       "color": "#9fd28f",
+       "label": ""
+      },
+      {
+       "u": 28,
+       "v": -56,
+       "color": "#9fd28f"
+      }
+     ],
+     "arrows": [
+      0,
+      1
+     ],
+     "angle": [
+      0,
+      1
+     ]
+    }
+   },
+   "beats": [
+    {
+     "say": "Back to Mia. She types the same words: my card got rejected.",
+     "mark": [
+      "cust"
+     ],
+     "bubble": [
+      "cust",
+      "Mia",
+      "my card got rejected"
+     ],
+     "move": [
+      [
+       "ce",
+       "msg",
+       0
+      ],
+      [
+       "em",
+       "mine",
+       1000
+      ]
+     ]
+    },
+    {
+     "say": "The two texts share no words, but their arrows point almost the same way. So the help page comes back first.",
+     "mark": [
+      "map"
+     ],
+     "bubble": [
+      "bot",
+      "Search",
+      "Help page: Payment declined.",
+      "good"
+     ]
+    },
+    {
+     "say": "In your code, search for a fixed similarity threshold that came from a blog post.",
+     "mark": [
+      "emb"
+     ],
+     "notes": [
+      [
+       "l1",
+       "look for: a borrowed threshold",
+       "ink"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

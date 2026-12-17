@@ -1,0 +1,295 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.068
+Anna writes to your support bot about her card.
+
+00:00:03.368 --> 00:00:05.722
+It was declined, because it expired.
+
+00:00:06.022 --> 00:00:08.855
+Any person knows at once that it means the card.
+
+00:00:09.155 --> 00:00:10.679
+The model reads tokens.
+
+00:00:10.979 --> 00:00:15.753
+Every token starts as a fixed vector, a list of numbers, the same wherever it appears.
+
+00:00:16.053 --> 00:00:17.943
+So how does it find card?
+
+00:00:19.343 --> 00:00:21.225
+The same word can mean different things.
+
+00:00:21.525 --> 00:00:24.317
+Bank in river bank is not bank in bank account.
+
+00:00:24.617 --> 00:00:28.005
+And a word often depends on a word far away, many tokens back.
+
+00:00:28.305 --> 00:00:31.369
+Older models read left to right through one running memory.
+
+00:00:31.669 --> 00:00:34.619
+They lost track over long spans, and they were slow to train.
+
+00:00:34.919 --> 00:00:40.362
+Attention lets every token look straight at every earlier token, and decide which ones matter to it.
+
+00:00:40.662 --> 00:00:45.202
+A 2017 paper built a whole model around this idea, called the Transformer.
+
+00:00:46.602 --> 00:00:49.808
+You write one kind of lookup every day: HashMap get.
+
+00:00:50.108 --> 00:00:53.044
+You pass a key, and you get back one value.
+
+00:00:53.344 --> 00:00:57.496
+Attention starts from the same picture, with three vectors for each token.
+
+00:00:57.796 --> 00:00:59.965
+The query says what this token looks for.
+
+00:01:00.265 --> 00:01:02.966
+For it, roughly: a thing that I can refer to.
+
+00:01:03.266 --> 00:01:07.174
+The key says what a token offers, and for card: I am a thing.
+
+00:01:07.474 --> 00:01:09.293
+The value is what a token passes on.
+
+00:01:10.693 --> 00:01:16.353
+The model makes all three by multiplying the vector of the token by three grids of learned numbers.
+
+00:01:16.653 --> 00:01:18.669
+Nobody writes these rules by hand.
+
+00:01:18.969 --> 00:01:24.214
+The labels are only a mental model, and real queries and keys have no readable meaning.
+
+00:01:24.514 --> 00:01:29.309
+A plain lookup gives one key a weight of 1 and every other key 0.
+
+00:01:29.609 --> 00:01:31.093
+Attention softens that.
+
+00:01:31.393 --> 00:01:35.312
+Every key gets a weight between 0 and 1, and the weights add up to 1.
+
+00:01:35.612 --> 00:01:37.423
+You get back a blend of all the values.
+
+00:01:37.723 --> 00:01:42.211
+The lab prints the shapes: six tokens, each with its own query, key and value.
+
+00:01:43.611 --> 00:01:45.802
+Now run the lookup for the token it.
+
+00:01:46.102 --> 00:01:50.965
+Take its query, and take the dot product with every earlier key and its own.
+
+00:01:51.265 --> 00:01:53.306
+A bigger number means a better match.
+
+00:01:53.606 --> 00:01:56.647
+Card scores 1.73, the best match.
+
+00:01:56.947 --> 00:01:57.778
+Make a guess.
+
+00:01:58.078 --> 00:02:01.236
+After softmax, how much of the weight goes to card?
+
+00:02:04.936 --> 00:02:08.839
+First, divide each score by the square root of the vector size.
+
+00:02:09.139 --> 00:02:12.717
+Then softmax turns the scores into weights that add up to 1.
+
+00:02:13.017 --> 00:02:17.108
+Card gets 47.6 percent, the most of any token.
+
+00:02:17.408 --> 00:02:19.997
+It comes second, at 20 percent.
+
+00:02:20.297 --> 00:02:23.275
+The lab prints the scores and the weights of the toy example.
+
+00:02:24.675 --> 00:02:27.304
+Last, mix the value vectors by those weights.
+
+00:02:27.604 --> 00:02:29.033
+Card brings the most.
+
+00:02:29.333 --> 00:02:32.028
+The blend updates the vector for it.
+
+00:02:32.328 --> 00:02:37.629
+The update is 0.57 and 0.18, mostly the thing-ness that it borrowed from card.
+
+00:02:37.929 --> 00:02:42.304
+Score, normalize, mix: a small loop of about ten lines.
+
+00:02:42.604 --> 00:02:45.602
+Every token in every layer runs it, all at once.
+
+00:02:45.902 --> 00:02:49.032
+The worked example does the same for a fluffy blue creature.
+
+00:02:49.332 --> 00:02:51.149
+The noun takes in its two adjectives.
+
+00:02:52.549 --> 00:02:54.502
+The scale step matters more than it looks.
+
+00:02:54.802 --> 00:02:57.401
+A dot product adds one product for each number.
+
+00:02:57.701 --> 00:03:03.410
+Without the scale, long vectors give huge scores, and softmax puts nearly all the weight on one token.
+
+00:03:03.710 --> 00:03:04.888
+Then training struggles.
+
+00:03:05.188 --> 00:03:09.772
+The original Transformer used queries and keys of 64 numbers, so it divided by 8.
+
+00:03:10.072 --> 00:03:11.867
+Scale the scores before softmax.
+
+00:03:12.167 --> 00:03:14.382
+Without it, one token takes all the weight.
+
+00:03:15.782 --> 00:03:18.810
+Attention alone sees a bag of tokens with no order.
+
+00:03:19.110 --> 00:03:22.776
+So models add position information to the vector of each token.
+
+00:03:23.076 --> 00:03:26.875
+A causal mask stops each token from seeing later ones.
+
+00:03:27.175 --> 00:03:31.427
+While the model writes token 50, token 51 does not exist yet.
+
+00:03:31.727 --> 00:03:36.652
+In the grid, each row is a token that looks, and each column a token that it looks at.
+
+00:03:36.952 --> 00:03:39.810
+Only the cells on or below the diagonal count.
+
+00:03:40.110 --> 00:03:42.036
+The lab prints the weights with the mask on.
+
+00:03:42.336 --> 00:03:46.727
+Each number above the diagonal is zero, and each row adds up to 1.
+
+00:03:47.027 --> 00:03:52.101
+Embedding models often let tokens look both ways, because they read a whole text and write nothing.
+
+00:03:53.501 --> 00:03:55.299
+One lookup is called a head.
+
+00:03:55.599 --> 00:04:00.352
+Models run many heads side by side, and GPT-3 has 96 in each layer.
+
+00:04:00.652 --> 00:04:05.472
+A layer is attention, then a feed-forward network that reworks the vector of each token on its own.
+
+00:04:05.772 --> 00:04:07.504
+Models stack dozens of layers.
+
+00:04:07.804 --> 00:04:12.057
+After the last one, the vector at the final position gives the scores of the next token.
+
+00:04:12.357 --> 00:04:17.520
+In GPT-3, about 58 billion parameters sit in attention, roughly a third of the model.
+
+00:04:18.920 --> 00:04:20.987
+Now think of your own long prompts.
+
+00:04:21.287 --> 00:04:24.418
+Every token compares itself with every earlier token.
+
+00:04:24.718 --> 00:04:26.758
+Four tokens make 10 pairs in the grid.
+
+00:04:27.058 --> 00:04:27.890
+Make a guess.
+
+00:04:28.190 --> 00:04:31.144
+If you double the prompt, how much more attention work does the model do?
+
+00:04:34.844 --> 00:04:36.267
+About four times as much.
+
+00:04:36.567 --> 00:04:38.439
+Eight tokens make 36 pairs.
+
+00:04:38.739 --> 00:04:45.353
+A prompt of 1,000 tokens needs about 500,000 comparisons, and 2,000 tokens need about 2 million.
+
+00:04:45.653 --> 00:04:53.744
+In the lab, the score table grows 4 times with each doubling: 4, 16, 64 and 256 MB.
+
+00:04:54.044 --> 00:04:57.599
+That square growth is a big reason why each model has a context limit.
+
+00:04:57.899 --> 00:05:00.991
+Double the prompt, and the work roughly quadruples.
+
+00:05:02.391 --> 00:05:06.991
+While it writes, a model keeps the earlier keys and values in a KV cache.
+
+00:05:07.291 --> 00:05:09.460
+Each new token computes only its own.
+
+00:05:09.760 --> 00:05:11.635
+The causal mask makes this safe.
+
+00:05:11.935 --> 00:05:15.442
+A new token never changes the keys and values of earlier ones.
+
+00:05:15.742 --> 00:05:19.831
+The cache makes each step cheaper, but its memory grows with every token.
+
+00:05:21.231 --> 00:05:24.449
+In a long, noisy prompt, the weight spreads thin.
+
+00:05:24.749 --> 00:05:26.948
+So a key rule in the middle can get little weight.
+
+00:05:27.248 --> 00:05:28.417
+Position matters too.
+
+00:05:28.717 --> 00:05:31.247
+A new order of the same words can change the answer.
+
+00:05:31.547 --> 00:05:34.362
+Many people read the weights as what the model focused on.
+
+00:05:34.662 --> 00:05:38.176
+Most heads are hard to interpret, so the weights do not explain an answer.
+
+00:05:38.476 --> 00:05:39.749
+Keep prompts focused.
+
+00:05:40.049 --> 00:05:43.555
+Examples and clear labels give the right tokens strong keys to match.
+
+00:05:44.955 --> 00:05:45.703
+Back to Anna.
+
+00:05:46.003 --> 00:05:53.927
+The token it scored every earlier token, gave 47.6 percent of its weight to card, and took on its meaning.
+
+00:05:54.227 --> 00:05:58.445
+So the bot knows that the card expired, and it tells Anna to add her new card.
+
+00:05:58.745 --> 00:06:00.864
+In your code, open the longest prompt.
+
+00:06:01.164 --> 00:06:03.109
+Check where its most important rule sits.

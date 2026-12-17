@@ -1,0 +1,286 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.888
+Your support tool writes replies with a model.
+
+00:00:03.188 --> 00:00:06.288
+A test compares one reply with the text of Friday.
+
+00:00:06.588 --> 00:00:08.210
+The test passes on Friday.
+
+00:00:08.510 --> 00:00:11.245
+On Monday it fails, and no code changed.
+
+00:00:11.545 --> 00:00:14.176
+The cause sits inside the loop that writes each reply.
+
+00:00:14.476 --> 00:00:15.766
+Let us follow one token.
+
+00:00:17.166 --> 00:00:19.014
+A model does one job.
+
+00:00:19.314 --> 00:00:23.617
+It reads all the tokens so far and gives a score to each token in the vocabulary.
+
+00:00:23.917 --> 00:00:27.281
+Then it changes the scores into probabilities, and one token is picked.
+
+00:00:27.581 --> 00:00:30.018
+The token goes on the end, and the loop runs again.
+
+00:00:30.318 --> 00:00:36.201
+The loop stops at a special end token, at a stop sequence that you set, or at max_tokens.
+
+00:00:36.501 --> 00:00:39.543
+A stop sequence ends the reply when the model writes it.
+
+00:00:39.843 --> 00:00:45.382
+On the test Mac, a stop at the first line break cut a label to one word: fraud.
+
+00:00:46.782 --> 00:00:50.685
+The model reads your prompt in one pass, because all its tokens are known.
+
+00:00:50.985 --> 00:00:54.303
+The tokens of the reply do not exist until the model picks them.
+
+00:00:54.603 --> 00:00:56.714
+So the reply grows one step at a time.
+
+00:00:57.014 --> 00:01:02.763
+On the test Mac, the model read about 800 tokens a second and wrote about 75.
+
+00:01:03.063 --> 00:01:04.560
+The loop looks nothing up.
+
+00:01:04.860 --> 00:01:09.468
+A wrong token that sounds right can get a high score, and many hallucinations start that way.
+
+00:01:10.868 --> 00:01:13.945
+The text so far is: Your credit card payment is.
+
+00:01:14.245 --> 00:01:17.744
+The model gives each token a score, called a logit.
+
+00:01:18.044 --> 00:01:23.392
+A function called softmax changes the logits into probabilities that add up to 1.
+
+00:01:23.692 --> 00:01:28.112
+It raises e to the power of each score, and divides each value by the total.
+
+00:01:28.412 --> 00:01:32.708
+A token that scores 1 point higher gets about 2.7 times the share.
+
+00:01:34.108 --> 00:01:39.671
+Greedy decoding takes the top token each time, so it picks due in every run.
+
+00:01:39.971 --> 00:01:41.769
+Sampling rolls a weighted die.
+
+00:01:42.069 --> 00:01:46.688
+Due comes up about 71 times in 100, and late about 16 times.
+
+00:01:46.988 --> 00:01:48.447
+Chat apps sample.
+
+00:01:48.747 --> 00:01:53.296
+Greedy text can sound flat, and it can repeat a phrase again and again.
+
+00:01:53.596 --> 00:01:55.863
+That is the first cause of the Monday test.
+
+00:01:56.163 --> 00:01:58.310
+The same prompt can give different answers.
+
+00:01:59.710 --> 00:02:03.318
+The lab rolls the toy die 1,000 times at temperature 1.
+
+00:02:03.618 --> 00:02:07.576
+The odds stay the same in each run, and Due came up in about three rolls of four.
+
+00:02:07.876 --> 00:02:10.013
+Each count changes a little between runs.
+
+00:02:11.413 --> 00:02:14.833
+Each pick also holds a useful number: how sure the model was.
+
+00:02:15.133 --> 00:02:18.887
+Some APIs give it as a logprob, the log of the probability.
+
+00:02:19.187 --> 00:02:21.929
+A logprob of 0 is 100 percent.
+
+00:02:22.229 --> 00:02:26.728
+Minus 0.1 is about 90 percent, and minus 2.3 is about 10.
+
+00:02:27.028 --> 00:02:31.745
+On the test Mac, the local model completed: The capital of Australia is.
+
+00:02:32.045 --> 00:02:34.392
+It wrote Sydney, and that is wrong.
+
+00:02:34.692 --> 00:02:36.363
+The first token was a real choice.
+
+00:02:36.663 --> 00:02:42.119
+Sy had 47 percent, and Can, the start of the right city, had 25.
+
+00:02:43.519 --> 00:02:46.157
+Engineers use logprobs to label tickets.
+
+00:02:46.457 --> 00:02:50.482
+Ask for a label of one word, and read the probability of that token.
+
+00:02:50.782 --> 00:02:52.717
+Send the unsure cases to a person.
+
+00:02:53.017 --> 00:02:57.257
+Here, a check at 80 percent sends them to Lily, a support agent.
+
+00:02:57.557 --> 00:03:00.289
+The lab labels three tickets, and two are sure.
+
+00:03:00.589 --> 00:03:05.013
+The third, a mixed ticket, gets billing at about half, so it goes to a person.
+
+00:03:05.313 --> 00:03:07.301
+The number is the confidence of the model.
+
+00:03:07.601 --> 00:03:11.854
+It does not measure accuracy, so test a threshold on labeled examples.
+
+00:03:12.154 --> 00:03:13.736
+Ollama gives logprobs.
+
+00:03:14.036 --> 00:03:17.669
+Claude gives none, and the model pages of GPT-6 do not list them.
+
+00:03:19.069 --> 00:03:21.111
+Temperature changes the odds before the roll.
+
+00:03:21.411 --> 00:03:25.418
+The model divides each logit by the temperature, then applies softmax.
+
+00:03:25.718 --> 00:03:29.060
+At 0.2, due gets 99.9 percent.
+
+00:03:29.360 --> 00:03:31.361
+You get almost the same reply each time.
+
+00:03:31.661 --> 00:03:35.871
+At 1.0, you get the usual odds of the model, with due at 70.9 percent.
+
+00:03:36.171 --> 00:03:41.367
+At 1.5, due goes down to 56.0 percent, and banana gets 1 percent.
+
+00:03:41.667 --> 00:03:44.689
+The worked example shows the same math on three tokens.
+
+00:03:46.089 --> 00:03:50.141
+Top-p keeps the smallest set of top tokens that add up to p.
+
+00:03:50.441 --> 00:03:54.404
+With p at 0.9, three tokens stay at temperature 1.0.
+
+00:03:54.704 --> 00:03:57.984
+Top-k keeps a fixed number of top tokens, such as 40.
+
+00:03:58.284 --> 00:04:01.874
+Min-p keeps each token above a part of the top token.
+
+00:04:02.174 --> 00:04:08.612
+On Ollama, the defaults are temperature 0.8, top_k 40 and top_p 0.9.
+
+00:04:08.912 --> 00:04:10.521
+Change one dial at a time.
+
+00:04:10.821 --> 00:04:13.704
+The lab sends one prompt three times at three temperatures.
+
+00:04:14.004 --> 00:04:16.546
+At 0.0, the replies are usually the same.
+
+00:04:16.846 --> 00:04:17.597
+Make a guess.
+
+00:04:17.897 --> 00:04:20.113
+Does temperature 0 fix the Monday test for good?
+
+00:04:23.813 --> 00:04:24.554
+It does not.
+
+00:04:24.854 --> 00:04:30.880
+Thinking Machines ran one prompt 1,000 times at temperature 0, and got 80 different completions.
+
+00:04:31.180 --> 00:04:34.249
+All of them were the same for the first 102 tokens.
+
+00:04:34.549 --> 00:04:40.710
+At token 103, 992 runs said Queens, and 8 said New York City.
+
+00:04:41.010 --> 00:04:42.734
+The main cause is the batch.
+
+00:04:43.034 --> 00:04:46.671
+A hosted server groups your request with the requests of other people.
+
+00:04:46.971 --> 00:04:51.687
+The batch size changes the order of small math steps, and the rounding changes the last digit.
+
+00:04:51.987 --> 00:04:53.100
+A near tie can flip.
+
+00:04:54.500 --> 00:04:59.351
+Ollama usually runs your request alone, so temperature 0 usually repeats.
+
+00:04:59.651 --> 00:05:00.479
+Not always.
+
+00:05:00.779 --> 00:05:05.460
+In this run of the lab, the local model at temperature 0 gave two different replies.
+
+00:05:05.760 --> 00:05:07.796
+A fixed seed helps on one machine.
+
+00:05:08.096 --> 00:05:11.122
+But do not rely on the seed or on temperature 0.
+
+00:05:11.422 --> 00:05:14.064
+If you need the same answer two times, store it.
+
+00:05:14.364 --> 00:05:18.142
+In a test, check the meaning or the schema, never the exact string.
+
+00:05:19.542 --> 00:05:22.749
+On the newest hosted models, the provider sets the sampling.
+
+00:05:23.049 --> 00:05:25.869
+Claude now rejects a temperature with a 400 error.
+
+00:05:26.169 --> 00:05:29.566
+OpenAI steers GPT-6 with reasoning effort.
+
+00:05:29.866 --> 00:05:32.484
+Newer Gemini models ignore your values.
+
+00:05:32.784 --> 00:05:38.139
+A code editor sent a temperature to Claude on Bedrock, and each request failed with a 400 error.
+
+00:05:38.439 --> 00:05:40.400
+Build each request for its provider.
+
+00:05:40.700 --> 00:05:43.013
+Send a dial only to a model that accepts it.
+
+00:05:44.413 --> 00:05:45.263
+Back to Monday.
+
+00:05:45.563 --> 00:05:50.933
+The reply changed because the pick is a weighted roll, and temperature 0 is no promise.
+
+00:05:51.233 --> 00:05:56.466
+Now the test checks the meaning of the reply, and the tool stores each answer that it needs again.
+
+00:05:56.766 --> 00:06:02.013
+In your code, search for temperature, most of all in a shared client or a request DTO.
