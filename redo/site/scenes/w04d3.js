@@ -81,7 +81,7 @@
     if (s === 2) {
       var LV = [['low: ticket labels', 'violet'], ['medium: balance questions', 'violet'], ['high: agent work', 'violet'], ['xhigh: tasks over 30 minutes', 'violet'], ['max: the deepest reasoning', 'violet']];
       LV.forEach(function (r, i) { over += row(i, r[0], b === 1 && i === 1 ? 'mint' : r[1], 0, b === 2); });
-      if (b === 2) { over += pill(NOTE_R, 'budget_tokens: 400 error', 'danger', 2); over += pill({ x: NOTE_R.x, y: NOTE_R.y + 30 }, 'temperature: 400 error', 'danger', 2); }
+      if (b === 2) { over += pill(NOTE_R, 'budget_tokens: 400 error', 'danger', 2); }
       if (b === 3) { over += pill(NOTE_R, 'effort: medium, the whole chat', 'mint', 3); over += pill(R2, 'a change of effort breaks the cache', 'ink', 3); }
       if (now(0) || now(1) || now(3)) go('al', 'q2', 'req', { duration: 1200 });
       if (now(2)) go('al', 'x', 'poison', { duration: 1200 });
@@ -122,7 +122,7 @@
   function chips(s, b) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var how = s === 0 ? (b < 2 ? ['Answer at once', 'warn'] : ['Steps on the page', 'good']) : s === 1 ? ['Hidden thinking first', 'good']
-      : s === 2 ? (b === 2 ? ['Old dials: 400 error', 'bad'] : ['Effort sets the depth', 'good']) : s === 3 ? (b === 2 ? ['Answer first, steps after', 'bad'] : ['Steps first, answer last', 'good'])
+      : s === 2 ? (b === 2 ? ['Old budget: 400 error', 'bad'] : ['Effort sets the depth', 'good']) : s === 3 ? (b === 2 ? ['Answer first, steps after', 'bad'] : ['Steps first, answer last', 'good'])
       : s === 4 ? ['5 tries and a vote', 'good'] : ['Steps, with a planted hint', 'warn'];
     var right = s === 0 ? (b < 1 ? ['Not run yet', 'warn'] : b < 3 ? ['No: 975.00', 'bad'] : ['Yes: 790.00', 'good'])
       : s === 1 ? (b < 2 ? ['Still thinking', 'warn'] : b === 2 ? ['Yes: 790.00', 'good'] : ['No text at all', 'bad'])

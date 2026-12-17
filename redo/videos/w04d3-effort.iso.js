@@ -139,9 +139,9 @@
 
     signal: function (lt, L, E) {
       var f = function (i, x) { return L[i] + x * (E[i] - L[i]); }, old = lt >= L[2], low = lt >= f(3, .45);
-      var rows = [{ label: 'effort: ' + (low ? 'low' : 'high') }, { label: 'max_tokens' }].concat(old ? [{ label: 'budget', mark: 'bad' }] : []).concat(lt >= L[3] ? [{ label: 'temperature', mark: 'bad' }] : []);
+      var rows = [{ label: 'effort: ' + (low ? 'low' : 'high') }, { label: 'max_tokens' }].concat(old ? [{ label: 'budget', mark: 'bad' }] : []);
       var p = D.Connect(Rq.req, Rq.llm, {});
-      var bad = (lt >= f(2, .5) && lt < L[3] + .3) || (lt >= L[3] && lt < f(3, .45));
+      var bad = lt >= f(2, .5) && lt < f(3, .45);
       var ents = D.Form({ x: Rq.req.x, y: Rq.req.y, title: 'Request', rows: rows, mat: 'purple', highlight: old }) +
         D.Model({ x: Rq.llm.x, y: Rq.llm.y, glow: true, mat: bad ? 'orange' : 'blue', highlight: lt < L[1] }) + D.Gauge({ x: Rq.gauge.x, y: Rq.gauge.y, value: low ? .1 : .55, highlight: low });
       var over = name(Rq.req, 'Request', 'file') + name(Rq.llm, 'Claude') + name(Rq.gauge, 'Effort');
@@ -149,7 +149,6 @@
       over += col(1, 'a behavioral signal', 'violet', inA(lt, f(0, .65)));
       over += col(2, 'max_tokens: the hard cap', 'sand', inA(lt, L[1] + .2));
       over += col(4, 'budget_tokens: 400 error', 'danger', inA(lt, f(2, .5)));
-      over += col(5, 'temperature: rejected', 'danger', inA(lt, L[3] + .2));
       over += col(7, 'lower effort first', 'mint', inA(lt, f(3, .5)), 'check');
       var pk = loop(p.pts, lt, .3, 99, 1.3, bad ? 'poison' : 'mine');
       return { links: p.svg, ents: ents, packets: pk, over: over };
