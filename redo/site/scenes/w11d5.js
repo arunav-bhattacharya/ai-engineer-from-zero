@@ -12,7 +12,7 @@
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var T1 = { docs: G.docs(28, 0), train: G.table(168, -70, 4, 3), valid: G.table(168, 70, 2, 3), test: G.table(-112, 70, 2, 3) };
-  var T2 = { ad: G.brick(-252, 0, 4), model: G.model(-112, 70), tray: G.budget(126, -49, 21) };
+  var T2 = { ad: G.brick(-252, 0, 4), model: G.model(-112, 70), tray: G.budget(126, -49, 27) };
   var T3 = { model: G.model(28, 0), tr: G.gauge(-140, -84), va: G.gauge(196, -84) };
   var T4 = { row: G.form(-112, -70), ev: G.form(-112, 70), model: G.model(28, 0) };
   var T5 = { tab: G.table(-112, -14, 4, 3), pb: G.model(28, -84), ad: G.model(28, 56), base: G.model(-252, -84), sc: G.scales(168, -14) };
@@ -80,8 +80,8 @@
     var parts = [{ n: 2, label: '4-bit base', mat: 'blue' }].concat(at(1) ? [{ n: 1, label: 'adapter', mat: 'green' }] : []);
     var ents = D.Brick({ x: T2.ad.x, y: T2.ad.y, n: 4, mat: 'green', label: 'r 16', highlight: now(1), dim: !at(1) }) +
       D.Model({ x: T2.model.x, y: T2.model.y, mat: 'blue', highlight: now(0) }) +
-      D.Budget({ x: T2.tray.x, y: T2.tray.y, cap: 21, parts: parts, highlight: now(0) });
-    var over = pill(T2.model, 'Qwen3.5-2B, 4-bit, frozen') + P({ x: 42, y: -105, text: 'the GPU share: about 21 GB', tone: 'plain' });
+      D.Budget({ x: T2.tray.x, y: T2.tray.y, cap: 27, parts: parts, highlight: now(0) });
+    var over = pill(T2.model, 'Qwen3.5-2B, 4-bit, frozen') + P({ x: 42, y: -105, text: 'the GPU share: about 27 GB', tone: 'plain' });
     if (at(1)) over += enterG(now(1), pill(T2.ad, 'adapter: trains', 'mint'));
     if (now(0)) over += lcol([['the base: about 1.7 GB', 'mint']], true, -110) + rcol([['QLoRA: LoRA on a 4-bit base', 'violet']], true, 110);
     if (now(1)) over += lcol([['trainable: 0.894%', 'mint']], true, -110) + rcol([['16.8 million numbers, 67 MB', 'mint']], true, 110);
@@ -90,7 +90,7 @@
     m.go('mt', 'w1', 'write');
     if (at(1)) { m.go('am', 'a1', 'mine'); m.go('mt', 'w2', 'write', { delay: 1200 }); }
     return { links: links(L), ents: ents, packets: m.pk(), over: over, anims: m.anims,
-      label: 'A 4-bit 2B model writes into a memory tray, the share of memory that the GPU gets: about 21 GB. The base takes about 1.7 GB. A thin adapter brick joins the model, and only the adapter trains. Most of the tray stays free.' };
+      label: 'A 4-bit 2B model writes into a memory tray, the share of memory that the GPU gets: about 27 GB. The base takes about 1.7 GB. A thin adapter brick joins the model, and only the adapter trains. Most of the tray stays free.' };
   }
 
   // Step 3: both losses fall; then the train loss keeps falling and the validation loss rises
