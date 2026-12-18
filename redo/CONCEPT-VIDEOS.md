@@ -66,7 +66,7 @@ Second group (9), owner 2026-12-18: "All six", the tracing lesson, "a meaningful
 Rules for the second group (owner 2026-12-18: the videos "talk about the actual thing along with the concepts, with examples and how to do it"):
 - Each idea: the story picture, the name, then the real thing from the lab run (as before).
 - A "How to do it" step near the end: the command that the learner runs, the few lines of the lab code that do the work (a `code` panel), and the output that shows it worked. All from the lesson and its lab files.
-- A step can be a flat table (panel kind `table`, `alone: true` for a frame with no scene) when a story picture does not fit: comparisons, choices, checklists. Use iso 3D only when something has a place.
+- Iso 3D is not required in any concept video (owner 2026-12-18: "The non-mandatory need of iso-3d applies to all concept videos"). Choose the picture for each step: an iso scene when something has a place or a path; a flat table (panel kind `table`, `alone: true` for a frame with no scene) for comparisons, choices, checklists and numbers side by side. A video can be mostly tables.
 
 Possible fit, still open: w06d3 Query rewriting, w09d5 Durable agents (overlaps Harness engineering), w10d2 Guardrails. Left out: w13d1 Tracing (the capstone build; w10d1 has the concept).
 
