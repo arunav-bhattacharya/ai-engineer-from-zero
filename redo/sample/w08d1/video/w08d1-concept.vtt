@@ -1,0 +1,343 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.238
+Nina comes to the counter of a bank.
+
+00:00:02.538 --> 00:00:05.466
+She asks how much bill BILL-1001 is.
+
+00:00:05.766 --> 00:00:07.436
+Tom, the clerk, takes the question.
+
+00:00:07.736 --> 00:00:10.986
+But the records are in the back office, and Tom cannot see them.
+
+00:00:11.286 --> 00:00:14.898
+With no way to ask, Tom can only guess, or say that he does not know.
+
+00:00:15.198 --> 00:00:16.775
+A model is in the same place.
+
+00:00:17.075 --> 00:00:19.883
+The bill is in your database, and the model never saw it.
+
+00:00:21.283 --> 00:00:24.043
+So the back office gives Tom a request form.
+
+00:00:24.343 --> 00:00:28.109
+The form has a name, a short text, and boxes to fill in.
+
+00:00:28.409 --> 00:00:30.882
+In your code, that form is a tool.
+
+00:00:31.181 --> 00:00:36.035
+You describe it in three parts: a name, a description and an input schema.
+
+00:00:36.335 --> 00:00:39.122
+The model gets these three parts, and nothing more.
+
+00:00:39.422 --> 00:00:41.668
+Your code and your data stay in your app.
+
+00:00:41.968 --> 00:00:45.804
+This is what the model sees, and what goes back to it, on the test Mac.
+
+00:00:47.204 --> 00:00:51.113
+Tom fills in the form: get_bill, for BILL-1001.
+
+00:00:51.413 --> 00:00:52.883
+He hands it to the back office.
+
+00:00:53.183 --> 00:00:56.063
+The back office checks the form, opens the drawer, and runs it.
+
+00:00:56.363 --> 00:00:57.848
+Tom never touches the records.
+
+00:00:58.148 --> 00:01:02.442
+The Claude docs say it in one line: the model never runs anything on its own.
+
+00:01:02.742 --> 00:01:05.222
+So the model plans, and your code decides.
+
+00:01:05.522 --> 00:01:07.069
+Each control lives in your code.
+
+00:01:07.369 --> 00:01:11.347
+Your code checks the user, the arguments, the approval and the log.
+
+00:01:12.747 --> 00:01:15.255
+One question needs two requests to the model.
+
+00:01:15.555 --> 00:01:18.333
+First, your app sends the question and the list of tools.
+
+00:01:18.633 --> 00:01:20.739
+The model stops with stop_reason tool_use.
+
+00:01:21.039 --> 00:01:23.948
+Its reply names the tool, the input and an id.
+
+00:01:24.248 --> 00:01:25.679
+Your code runs the tool.
+
+00:01:25.979 --> 00:01:28.533
+Then it sends the result back, with the same id.
+
+00:01:28.833 --> 00:01:30.810
+The model reads the result and answers.
+
+00:01:31.110 --> 00:01:33.223
+The reason is now end_turn.
+
+00:01:33.523 --> 00:01:37.325
+This is the real round trip on the test Mac, with the local model and no key.
+
+00:01:38.725 --> 00:01:41.066
+Why send the reply of the model back to it?
+
+00:01:41.366 --> 00:01:43.454
+The model keeps nothing between two calls.
+
+00:01:43.754 --> 00:01:48.971
+So the second request holds the full talk: the question, the request of the model, and the result.
+
+00:01:49.271 --> 00:01:51.395
+One reply can have more than one call.
+
+00:01:51.695 --> 00:01:54.520
+The id says which result belongs to which call.
+
+00:01:54.820 --> 00:01:58.040
+The results come in the next user message, and they come first.
+
+00:01:58.340 --> 00:02:01.584
+If not, the Claude API returns a 400 error.
+
+00:02:02.984 --> 00:02:07.805
+A tool also costs tokens, because its description goes with each request.
+
+00:02:08.105 --> 00:02:12.159
+On the test Mac, the question alone was 27 tokens.
+
+00:02:12.459 --> 00:02:14.687
+With one tool, it was 354.
+
+00:02:14.987 --> 00:02:19.948
+The Claude API also adds 286 hidden tokens on the 5.5 models.
+
+00:02:21.348 --> 00:02:23.451
+Nina asks about two bills.
+
+00:02:23.751 --> 00:02:25.734
+The two lookups do not need each other.
+
+00:02:26.034 --> 00:02:28.429
+So Tom fills in two forms at once.
+
+00:02:28.729 --> 00:02:31.151
+The local model did this in 48 of 50 runs.
+
+00:02:31.451 --> 00:02:32.799
+This is the real run.
+
+00:02:33.099 --> 00:02:36.359
+One reply holds two calls, and the answer has both amounts.
+
+00:02:37.759 --> 00:02:40.390
+Now the back office loses both slips.
+
+00:02:40.690 --> 00:02:42.789
+Tom gets no answer for his forms.
+
+00:02:43.089 --> 00:02:45.255
+Tom does not say that he has no data.
+
+00:02:45.555 --> 00:02:47.744
+He writes down amounts that look normal.
+
+00:02:48.044 --> 00:02:51.311
+In the lab, we sent the two calls back with no result.
+
+00:02:51.611 --> 00:02:54.528
+In 8 of 20 runs, the model invented an amount.
+
+00:02:54.828 --> 00:02:57.865
+The Claude API stops this with a 400 error.
+
+00:02:58.165 --> 00:02:59.705
+The local server accepts it.
+
+00:03:00.005 --> 00:03:05.582
+On the test Mac, one run with no result named a grocery store and amounts that are not in the data.
+
+00:03:06.982 --> 00:03:10.737
+So send one result for each call, also when the tool fails.
+
+00:03:11.037 --> 00:03:13.215
+Then the text of the error matters.
+
+00:03:13.515 --> 00:03:19.079
+We gave the local model an error result for a wrong argument name, twenty times for each text.
+
+00:03:19.379 --> 00:03:20.134
+Make a guess.
+
+00:03:20.434 --> 00:03:22.547
+Which text stops the invented amount?
+
+00:03:26.247 --> 00:03:30.003
+"Wrong arguments" gave 6 invented amounts in 20 runs.
+
+00:03:30.303 --> 00:03:33.049
+A text that says what to do next gave 4.
+
+00:03:33.349 --> 00:03:36.649
+The same text with a system rule gave 0 of 20.
+
+00:03:36.949 --> 00:03:39.510
+The rule says: if you have no result, say so.
+
+00:03:39.810 --> 00:03:44.559
+So say what happened, say what to do next, and forbid an answer with no result.
+
+00:03:44.859 --> 00:03:47.577
+Run actions that change something one at a time.
+
+00:03:47.877 --> 00:03:49.647
+Parallel calls are for reads.
+
+00:03:51.047 --> 00:03:53.149
+Nina asks: how much is my water bill?
+
+00:03:53.449 --> 00:03:55.269
+The question has no bill id.
+
+00:03:55.569 --> 00:03:58.615
+In 20 runs, the model asked for the id 9 times.
+
+00:03:58.915 --> 00:04:02.789
+In 11 runs, it guessed one, and only 3 guesses were the water bill.
+
+00:04:03.089 --> 00:04:06.995
+The larger qwen3.5:9b asked for the id in 20 of 20 runs.
+
+00:04:07.295 --> 00:04:09.733
+Strict mode makes the arguments match the schema.
+
+00:04:10.033 --> 00:04:14.155
+But BILL-1001 is still a valid id for the water bill.
+
+00:04:14.455 --> 00:04:15.803
+Strict mode checks the shape.
+
+00:04:16.103 --> 00:04:17.510
+Your code checks the meaning.
+
+00:04:18.910 --> 00:04:23.081
+A second setting, tool_choice, says if the model may call a tool.
+
+00:04:23.381 --> 00:04:26.866
+It has four values: auto, any, tool and none.
+
+00:04:27.166 --> 00:04:31.881
+The Claude docs say that six models return a 400 error for any and tool.
+
+00:04:32.181 --> 00:04:33.394
+So use auto.
+
+00:04:33.694 --> 00:04:36.727
+The local server ignores the setting, and it gives no error.
+
+00:04:37.027 --> 00:04:39.439
+This is the real run on the test Mac.
+
+00:04:39.739 --> 00:04:42.397
+With none, the local model still called the tool.
+
+00:04:42.697 --> 00:04:44.787
+So test each setting on your own model.
+
+00:04:46.187 --> 00:04:50.978
+Claude, OpenAI and Ollama use the same round trip.
+
+00:04:51.278 --> 00:04:52.892
+Only the names differ.
+
+00:04:53.192 --> 00:04:57.797
+OpenAI sends the arguments as a text, so you read it with json.loads.
+
+00:04:58.097 --> 00:05:02.084
+Ollama has no id, so you send the tool name with each result.
+
+00:05:02.384 --> 00:05:04.330
+How good is a small local model?
+
+00:05:04.630 --> 00:05:09.504
+It made 49 correct calls in 50 for one bill, and 48 in 50 for two.
+
+00:05:09.804 --> 00:05:12.291
+The one bad call had a wrong key name.
+
+00:05:12.590 --> 00:05:15.311
+So your code catches a wrong name, and the program goes on.
+
+00:05:16.711 --> 00:05:20.928
+Start Ollama, and run the Ollama version of the round trip.
+
+00:05:21.228 --> 00:05:23.616
+The model asks for get_bill with an object.
+
+00:05:23.916 --> 00:05:26.795
+Your code runs it, and the answer has the real amount.
+
+00:05:27.095 --> 00:05:28.381
+These lines do the work.
+
+00:05:28.681 --> 00:05:33.864
+Your code adds the turn of the model, runs each call, and adds each result with the tool name.
+
+00:05:34.164 --> 00:05:37.706
+Then one more chat call sends it all back, and the model answers.
+
+00:05:39.106 --> 00:05:41.941
+The tests check what your code does with a bad call.
+
+00:05:42.241 --> 00:05:43.526
+No model runs.
+
+00:05:43.826 --> 00:05:46.673
+One test asks for a tool that you do not offer.
+
+00:05:46.973 --> 00:05:49.929
+The tool does not run, and the text names get_bill.
+
+00:05:50.229 --> 00:05:52.126
+Another test sends the wrong key.
+
+00:05:52.426 --> 00:05:55.552
+Your code answers with an error text, not a crash.
+
+00:05:55.852 --> 00:05:58.382
+All four tests pass on the test Mac.
+
+00:05:59.782 --> 00:06:00.748
+Back at the counter.
+
+00:06:01.048 --> 00:06:03.867
+Nina asks about bill BILL-1001 again.
+
+00:06:04.167 --> 00:06:05.475
+Tom fills in the form.
+
+00:06:05.775 --> 00:06:10.470
+The back office checks it, runs it, and sends the slip back with the same number.
+
+00:06:10.770 --> 00:06:13.934
+Tom reads the slip and says $84.20.
+
+00:06:14.234 --> 00:06:18.424
+In your code, find a place where you search the text of a model for a decision.
+
+00:06:18.724 --> 00:06:19.868
+Make it a tool call.
