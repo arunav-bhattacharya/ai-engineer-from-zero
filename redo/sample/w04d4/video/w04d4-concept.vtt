@@ -1,0 +1,325 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:05.020
+A customer types into your bill-pay chat bot: Why was I charged a late fee?
+
+00:00:05.320 --> 00:00:07.784
+For this call, the model has two sources of facts.
+
+00:00:08.084 --> 00:00:10.782
+It has what it learned in training, and what you send now.
+
+00:00:11.082 --> 00:00:13.481
+If a fact is in neither, the model guesses.
+
+00:00:13.781 --> 00:00:15.726
+So the real work happens before the call.
+
+00:00:16.026 --> 00:00:18.515
+What goes into the request, and what stays out?
+
+00:00:19.915 --> 00:00:22.366
+Think of Nina, who packs for a short trip.
+
+00:00:22.666 --> 00:00:25.670
+Her shelf at home holds far more than one small suitcase.
+
+00:00:25.970 --> 00:00:27.527
+Nina does not take everything.
+
+00:00:27.827 --> 00:00:30.147
+She picks only the things that this trip needs.
+
+00:00:30.447 --> 00:00:33.647
+Each extra shirt makes the one thing that she needs harder to find.
+
+00:00:33.947 --> 00:00:35.505
+The picture breaks at one point.
+
+00:00:35.805 --> 00:00:39.967
+Nina can go back for a missing thing, and a model fetches one only with a tool.
+
+00:00:41.367 --> 00:00:44.797
+In the code, the suitcase is the context of one call.
+
+00:00:45.097 --> 00:00:49.062
+Context engineering is the choice of what goes in, and in what order.
+
+00:00:49.362 --> 00:00:51.417
+It also decides what stays out.
+
+00:00:51.717 --> 00:00:55.162
+Anthropic calls it the next step after prompt engineering.
+
+00:00:55.462 --> 00:00:57.106
+Its main rule is short.
+
+00:00:57.406 --> 00:01:02.380
+Find the smallest set of high-signal tokens, the tokens that bear on the answer.
+
+00:01:03.780 --> 00:01:06.196
+A full context holds more than the prompt.
+
+00:01:06.496 --> 00:01:09.911
+The system prompt and its rules are the same on every call.
+
+00:01:10.211 --> 00:01:14.150
+Then come few-shot examples, and tool definitions with their results.
+
+00:01:14.450 --> 00:01:18.376
+Then the retrieved documents: the parts of your documents that match the question.
+
+00:01:18.676 --> 00:01:22.144
+Then the chat history, or a summary of the older turns.
+
+00:01:22.444 --> 00:01:26.107
+Last comes the current question of the user, often the smallest part.
+
+00:01:27.507 --> 00:01:29.492
+Count one call of the bill-pay bot.
+
+00:01:29.792 --> 00:01:37.383
+The rules take 600 tokens, three policy sections 1,500, the summary 200 and the last four turns 400.
+
+00:01:37.683 --> 00:01:39.166
+The question takes about 10.
+
+00:01:39.466 --> 00:01:43.246
+It is under 1 percent of the call, and everything else is your choice.
+
+00:01:43.545 --> 00:01:47.631
+The lab builds the same kind of context and prints the tokens of each part.
+
+00:01:47.931 --> 00:01:49.981
+Again, the question is the smallest part.
+
+00:01:51.381 --> 00:01:53.109
+Context windows are huge now.
+
+00:01:53.409 --> 00:01:55.075
+So why not send everything?
+
+00:01:55.375 --> 00:01:58.740
+Each token weighs the other tokens to decide which ones matter.
+
+00:01:59.040 --> 00:02:01.749
+With more tokens, each one gets a thinner slice.
+
+00:02:02.049 --> 00:02:04.841
+The one sentence with the fee rule competes with everything else.
+
+00:02:05.141 --> 00:02:08.275
+Recall gets worse as the context grows, with no cliff.
+
+00:02:08.575 --> 00:02:10.625
+Anthropic calls this an attention budget.
+
+00:02:10.925 --> 00:02:12.464
+Every new token spends a little of it.
+
+00:02:13.864 --> 00:02:16.620
+The lab asks for one fee two times.
+
+00:02:16.920 --> 00:02:19.375
+The first call gets only the right doc.
+
+00:02:19.675 --> 00:02:22.973
+The second call gets the right doc among 40 similar ones.
+
+00:02:23.273 --> 00:02:26.476
+That is about 35 times more tokens.
+
+00:02:26.776 --> 00:02:29.186
+A small model can answer with a near miss.
+
+00:02:29.486 --> 00:02:33.759
+A strong model can still get it right, but every call costs more.
+
+00:02:35.159 --> 00:02:38.840
+Drew Breunig names four ways that a context goes wrong.
+
+00:02:39.140 --> 00:02:43.374
+In poisoning, a made-up fact enters, and later turns build on it.
+
+00:02:43.674 --> 00:02:48.711
+In distraction, a very long context pulls the model toward a repeat of past actions.
+
+00:02:49.011 --> 00:02:52.699
+In confusion, the context has too many tools or documents.
+
+00:02:52.999 --> 00:02:57.380
+In a clash, two parts disagree, such as an old and a new fee rule.
+
+00:02:57.680 --> 00:02:59.332
+Less is not always better.
+
+00:02:59.632 --> 00:03:04.627
+A team cut a ticket classifier down to the subject and the description, and accuracy fell.
+
+00:03:06.027 --> 00:03:07.543
+The order matters too.
+
+00:03:07.843 --> 00:03:10.216
+Put the stable parts first and the question last.
+
+00:03:10.516 --> 00:03:13.484
+This order helps the model, and it helps your bill.
+
+00:03:13.784 --> 00:03:19.151
+The lesson Cost, latency, caching shows that a cache reuses only an identical start.
+
+00:03:19.451 --> 00:03:24.672
+Anthropic adds that a question after long documents can improve answers by up to 30 percent.
+
+00:03:24.972 --> 00:03:29.656
+A timestamp at the top of the system prompt kills every cache hit.
+
+00:03:29.956 --> 00:03:32.385
+The lab shows it with no model call.
+
+00:03:32.685 --> 00:03:37.020
+With the timestamp first, 21 of 148 characters stay identical.
+
+00:03:37.320 --> 00:03:40.625
+With it last, 147 of 148 stay identical.
+
+00:03:42.025 --> 00:03:43.907
+Most of a long chat is small talk.
+
+00:03:44.207 --> 00:03:47.788
+Trim it in code, before the call, with rules that you can unit test.
+
+00:03:48.088 --> 00:03:49.315
+Keep the last few turns.
+
+00:03:49.615 --> 00:03:53.301
+Replace a big tool output with a one-line result once it is used.
+
+00:03:53.601 --> 00:03:58.165
+Send the top few retrieved chunks, and cut the fields that the model never needs.
+
+00:03:58.465 --> 00:04:00.855
+Never trim the system rules or the current question.
+
+00:04:02.255 --> 00:04:05.705
+When the older history still matters, replace it with a short summary.
+
+00:04:06.005 --> 00:04:08.089
+This step is called compaction.
+
+00:04:08.389 --> 00:04:11.781
+Here, 27 turns about a late fee become four short lines.
+
+00:04:12.081 --> 00:04:13.322
+The small talk is gone.
+
+00:04:13.622 --> 00:04:16.782
+The amount, the date and the reference number stay exact.
+
+00:04:17.082 --> 00:04:20.210
+So tell the summarizer to keep exact facts word for word.
+
+00:04:20.510 --> 00:04:24.719
+For precise recall of early details, keep the full history in your database.
+
+00:04:25.019 --> 00:04:26.874
+Fetch the exact turn when you need it.
+
+00:04:28.274 --> 00:04:31.216
+Agents and long chats outgrow any window.
+
+00:04:31.516 --> 00:04:35.654
+Compaction summarizes the chat near the limit, and it suits long chats.
+
+00:04:35.954 --> 00:04:40.257
+With structured notes, the model writes notes outside the window and reads them back later.
+
+00:04:40.557 --> 00:04:42.975
+Sub-agents are helper calls with clean windows.
+
+00:04:43.275 --> 00:04:46.111
+Each one does one job and returns a short summary.
+
+00:04:46.411 --> 00:04:49.405
+With just-in-time retrieval, the context keeps light pointers.
+
+00:04:49.705 --> 00:04:51.989
+A tool loads the data when the task needs it.
+
+00:04:53.389 --> 00:04:55.828
+You cannot manage a budget that you do not measure.
+
+00:04:56.128 --> 00:04:58.283
+Count the tokens of each part, and log them.
+
+00:04:58.583 --> 00:05:02.755
+Give each part its own budget, so that a long chat cannot push out the documents.
+
+00:05:03.055 --> 00:05:06.458
+When an answer is wrong, read the full context first.
+
+00:05:06.758 --> 00:05:09.564
+Then alert when a call gets close to the limit of the model.
+
+00:05:10.964 --> 00:05:12.892
+Local models add a trap.
+
+00:05:13.192 --> 00:05:16.916
+The lab puts an account code in the last line of a long help page.
+
+00:05:17.216 --> 00:05:21.601
+The chat model read 12,526 tokens and found the code.
+
+00:05:21.901 --> 00:05:26.731
+The embedding model read 2,048 tokens, its full window, with no error.
+
+00:05:27.031 --> 00:05:30.961
+Two pages with different codes gave the same vector, so the code was cut.
+
+00:05:31.261 --> 00:05:34.083
+With truncate set to false, Ollama returns an error.
+
+00:05:35.483 --> 00:05:39.734
+Build a context that fits a budget, on your Mac, with the local model.
+
+00:05:40.034 --> 00:05:42.129
+These lines of the lab do the work.
+
+00:05:42.429 --> 00:05:46.522
+The last turns stay word for word, and the older turns become a summary.
+
+00:05:46.822 --> 00:05:49.829
+Docs go in, in order, until the budget is full.
+
+00:05:50.129 --> 00:05:52.787
+Run the script, and read the tokens of each part.
+
+00:05:53.087 --> 00:05:55.378
+The summary count depends on your model.
+
+00:05:55.678 --> 00:05:58.160
+Then set KEEP_TURNS to 2, and run it again.
+
+00:05:58.460 --> 00:06:00.311
+Now six old turns go into the summary.
+
+00:06:01.711 --> 00:06:02.747
+Back to the late fee.
+
+00:06:03.047 --> 00:06:08.328
+In the worked example, the bot sent the whole manual and 31 turns on every call.
+
+00:06:08.628 --> 00:06:13.589
+After the fix, it sends three sections, a summary, four turns and the question.
+
+00:06:13.889 --> 00:06:16.238
+The input is about 50 times smaller.
+
+00:06:16.538 --> 00:06:19.298
+Now the answer comes from the right section of the policy.
+
+00:06:19.598 --> 00:06:22.034
+In your own code, give each part a budget.
+
+00:06:22.334 --> 00:06:25.298
+Then log what you send, and read it when an answer goes wrong.

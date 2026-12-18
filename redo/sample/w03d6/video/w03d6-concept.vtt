@@ -1,0 +1,364 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.127
+Your support bot goes live.
+
+00:00:02.427 --> 00:00:04.646
+The first invoice is four times the estimate.
+
+00:00:04.946 --> 00:00:07.571
+The model is the same, and the traffic is the same.
+
+00:00:07.871 --> 00:00:09.063
+The chats are longer.
+
+00:00:09.363 --> 00:00:11.189
+A chat looks small on the screen.
+
+00:00:11.489 --> 00:00:12.950
+But the bill counts tokens.
+
+00:00:13.250 --> 00:00:15.931
+Your code sends the full history on each turn.
+
+00:00:16.231 --> 00:00:18.059
+So the count grows faster than the chat.
+
+00:00:19.459 --> 00:00:23.183
+A paid API has two prices, each for one million tokens.
+
+00:00:23.483 --> 00:00:29.216
+Input tokens are all the tokens that you send: the system prompt, the history, the documents and the question.
+
+00:00:29.516 --> 00:00:32.788
+Output tokens are all the tokens that the model writes.
+
+00:00:33.088 --> 00:00:37.732
+On the Claude 5.5 models, one output token costs 5 times an input token.
+
+00:00:38.032 --> 00:00:42.362
+The model reads the input together, and it writes the output one token at a time.
+
+00:00:43.762 --> 00:00:45.595
+Each response reports its counts.
+
+00:00:45.895 --> 00:00:51.060
+On Ollama and on Chat Completions, they are prompt_tokens and completion_tokens.
+
+00:00:51.360 --> 00:00:54.805
+On the test Mac, Pay my bill was 15 input tokens.
+
+00:00:55.105 --> 00:00:58.131
+Three were the text, and 12 were the wrapper around a message.
+
+00:00:58.431 --> 00:01:01.144
+The local model costs no money for a token.
+
+00:01:01.444 --> 00:01:05.309
+It costs time on your Mac, and the counts are the same kind of counts.
+
+00:01:06.709 --> 00:01:08.868
+Two costs hide on the output side.
+
+00:01:09.168 --> 00:01:11.861
+Thinking counts as output, and you do not see it.
+
+00:01:12.161 --> 00:01:15.255
+The answer 40 was 2 output tokens with thinking off.
+
+00:01:15.555 --> 00:01:20.989
+With thinking on, one run used 234, and 232 of them were hidden.
+
+00:01:21.289 --> 00:01:22.993
+Your count differs in each run.
+
+00:01:23.293 --> 00:01:28.115
+In this run of the lab, thinking used some hundreds of output tokens for the same answer.
+
+00:01:28.415 --> 00:01:29.778
+Tokenizers differ too.
+
+00:01:30.078 --> 00:01:35.275
+The tokenizer of Claude 4.7 and later makes about 30% more tokens for the same text.
+
+00:01:36.675 --> 00:01:39.054
+Multiply the two counts by the two prices.
+
+00:01:39.354 --> 00:01:40.550
+That is the full formula.
+
+00:01:40.850 --> 00:01:45.308
+These are example prices from the pricing pages, in dollars for one million tokens.
+
+00:01:45.608 --> 00:01:46.399
+Prices change.
+
+00:01:46.699 --> 00:01:50.386
+Take one answer with 2,000 input tokens and 500 output tokens.
+
+00:01:50.686 --> 00:01:58.202
+On Sonnet 5.5, that is $0.004 plus $0.005, or $0.009 in all.
+
+00:01:58.502 --> 00:02:03.393
+On Haiku 5.5, the same answer costs $0.00045.
+
+00:02:03.693 --> 00:02:08.595
+For one million answers in a month, that is $9,000 or $450.
+
+00:02:09.995 --> 00:02:12.127
+The chart shows the three Claude models.
+
+00:02:12.427 --> 00:02:18.059
+The model changes this bill 20 times from Haiku 5.5 to Sonnet 5.5.
+
+00:02:18.359 --> 00:02:21.927
+So the first question for each request is this: can a small model do it?
+
+00:02:22.227 --> 00:02:23.977
+The lab prints the same numbers.
+
+00:02:24.277 --> 00:02:26.549
+It is math only, with no model call.
+
+00:02:26.849 --> 00:02:33.009
+It also prices a chat of 20 turns: $0.340 with no cache, and $0.104 with the cache.
+
+00:02:34.409 --> 00:02:36.150
+The price is one cost.
+
+00:02:36.450 --> 00:02:39.422
+The second cost is the time that a person waits.
+
+00:02:39.722 --> 00:02:41.401
+The model reads your input first.
+
+00:02:41.701 --> 00:02:45.422
+That sets the time to first token, the wait before the reply starts.
+
+00:02:45.722 --> 00:02:48.612
+Then it writes the output tokens, one after the other.
+
+00:02:48.912 --> 00:02:53.424
+On the test Mac, 249 output tokens took 3.5 seconds.
+
+00:02:53.724 --> 00:02:58.465
+Then 3,996 input tokens took 4.6 seconds.
+
+00:02:58.765 --> 00:03:02.547
+So one output token took the time of about 12 input tokens.
+
+00:03:02.847 --> 00:03:04.186
+Cut the output first.
+
+00:03:05.586 --> 00:03:08.653
+The guides of Claude and OpenAI give the same list.
+
+00:03:08.953 --> 00:03:11.931
+First, ask for a shorter output, as a number of sentences.
+
+00:03:12.231 --> 00:03:13.901
+Use a faster model for easy work.
+
+00:03:14.201 --> 00:03:17.694
+Then stream the reply, so that the user reads while the model writes.
+
+00:03:17.994 --> 00:03:20.918
+Make fewer requests, and run independent calls in parallel.
+
+00:03:21.218 --> 00:03:23.363
+Also ask if the step needs a model at all.
+
+00:03:23.663 --> 00:03:25.530
+max_tokens is not a length control.
+
+00:03:25.830 --> 00:03:29.751
+The API cuts the reply at the limit, so set the length in the prompt.
+
+00:03:31.151 --> 00:03:33.029
+Now picture a kitchen in the evening.
+
+00:03:33.329 --> 00:03:35.396
+The first dish of the evening is slow.
+
+00:03:35.696 --> 00:03:38.498
+Sam, the cook, cuts the onions and makes the stock.
+
+00:03:38.798 --> 00:03:40.648
+That work goes into prep bowls.
+
+00:03:40.948 --> 00:03:44.753
+Each dish after that takes from the prepared bowls, so it comes out fast.
+
+00:03:45.053 --> 00:03:48.459
+But a change to the base recipe makes the prepared bowls useless.
+
+00:03:48.759 --> 00:03:50.145
+The picture breaks on time.
+
+00:03:50.445 --> 00:03:53.486
+A cache entry expires after minutes, unless a call reads it.
+
+00:03:54.886 --> 00:03:58.660
+A model does real work on each input token before it writes.
+
+00:03:58.961 --> 00:04:01.537
+It computes the numbers that later tokens look back at.
+
+00:04:01.837 --> 00:04:05.343
+Many calls start with the same long text, such as a policy.
+
+00:04:05.643 --> 00:04:08.956
+A prompt cache keeps the processed start for some minutes.
+
+00:04:09.256 --> 00:04:11.361
+Only the prompt is in the cache.
+
+00:04:11.661 --> 00:04:15.011
+The model writes a new answer each time, at the full output price.
+
+00:04:15.311 --> 00:04:17.862
+Ollama does this on your Mac, with no setting.
+
+00:04:18.162 --> 00:04:20.583
+The lab sends five calls with the same policy.
+
+00:04:21.983 --> 00:04:24.300
+Calls 1 and 2 computed the full prompt.
+
+00:04:24.600 --> 00:04:27.451
+Each took 4.5 to 4.9 seconds.
+
+00:04:27.751 --> 00:04:31.097
+Calls 3, 4 and 5 computed about 20 tokens.
+
+00:04:31.397 --> 00:04:33.286
+Each took less than 1 second.
+
+00:04:33.586 --> 00:04:35.295
+This is a run of the same lab.
+
+00:04:35.595 --> 00:04:38.124
+Read not_cached and cache_read on each line.
+
+00:04:38.424 --> 00:04:41.518
+From call 3, cache_read is 3,912.
+
+00:04:41.818 --> 00:04:44.824
+Ollama reports the cached part as cache_read_input_tokens.
+
+00:04:46.224 --> 00:04:49.385
+A paid API gives the same effect, and a lower price.
+
+00:04:49.685 --> 00:04:55.208
+On Sonnet 5.5, a policy of 5,000 tokens costs $0.01 to send.
+
+00:04:55.508 --> 00:05:00.615
+On Claude, a cache write costs 1.25 times the input price, one time.
+
+00:05:00.915 --> 00:05:03.349
+Here, that is $0.0125.
+
+00:05:03.649 --> 00:05:06.360
+Each read costs a small part of the input price.
+
+00:05:06.660 --> 00:05:09.261
+Here, that is $0.0005.
+
+00:05:09.561 --> 00:05:12.824
+The cache lives 5 minutes, and each read starts them again.
+
+00:05:13.124 --> 00:05:18.449
+On the 5.5 models, a prompt below 512 tokens gets no cache.
+
+00:05:19.849 --> 00:05:23.296
+A cache matches only an exact start of the prompt.
+
+00:05:23.596 --> 00:05:26.159
+So put the parts that do not change first.
+
+00:05:26.459 --> 00:05:30.357
+Put the parts that change last: the history, then the new question.
+
+00:05:30.657 --> 00:05:34.944
+One changed character near the top makes all the text after it a miss.
+
+00:05:35.244 --> 00:05:37.250
+A time in the first line does that.
+
+00:05:37.550 --> 00:05:40.658
+With the same first line, a call took about 0.5 seconds.
+
+00:05:40.958 --> 00:05:44.566
+With a time in the first line, each call took about 5 seconds.
+
+00:05:44.866 --> 00:05:47.377
+Watch cache_read_input_tokens in the usage.
+
+00:05:47.677 --> 00:05:50.817
+If it stays at zero, your prefix changes, or it is too short.
+
+00:05:52.217 --> 00:05:56.665
+Some work has no person who waits, such as labels for the dispute notes of the day.
+
+00:05:56.965 --> 00:06:01.060
+Submit it as one job, with a custom_id on each request.
+
+00:06:01.360 --> 00:06:06.408
+The provider runs the job in 24 hours or less, at 50% of the normal price.
+
+00:06:06.708 --> 00:06:13.595
+Then match each result to its request by custom_id, because the results can come back in any order.
+
+00:06:13.895 --> 00:06:15.887
+Ollama has no batch API.
+
+00:06:16.187 --> 00:06:21.407
+So the lab sends six requests with six workers, and the results come back in a different order.
+
+00:06:21.707 --> 00:06:26.152
+Each label still finds its note, because the script matches by custom_id.
+
+00:06:27.552 --> 00:06:30.262
+Run the cache lab on your Mac, with the local model.
+
+00:06:30.562 --> 00:06:32.558
+These lines of the lab build the prompt.
+
+00:06:32.858 --> 00:06:35.655
+The policy goes in a system block with a cache mark.
+
+00:06:35.955 --> 00:06:38.394
+The question goes last, because it changes.
+
+00:06:38.694 --> 00:06:42.178
+Run the script, and read cache_read on each of the five lines.
+
+00:06:42.478 --> 00:06:43.964
+Then run it again at once.
+
+00:06:44.264 --> 00:06:46.797
+Last, run it with the word time at the end.
+
+00:06:47.097 --> 00:06:50.482
+The time goes into the first line, and no call reads the cache.
+
+00:06:51.882 --> 00:06:52.997
+Back to the invoice.
+
+00:06:53.297 --> 00:06:55.313
+Now you can price a call from its counts.
+
+00:06:55.613 --> 00:06:57.216
+A shorter output cuts the wait.
+
+00:06:57.516 --> 00:07:01.708
+A cache cuts the repeated input, and a batch cuts the night work to half.
+
+00:07:02.008 --> 00:07:07.205
+With the cache, the chat of 20 turns costs $0.104, not $0.340.
+
+00:07:07.505 --> 00:07:10.362
+In your own code, look at the first line of the system prompt.
+
+00:07:10.662 --> 00:07:13.802
+If a value there changes on each call, your cache does not hit.
