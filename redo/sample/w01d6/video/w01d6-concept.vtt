@@ -1,0 +1,361 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.738
+Picture a Monday at PayRiver, a made-up bill-payment company.
+
+00:00:04.038 --> 00:00:06.790
+You change one line in the prompt of the FAQ bot.
+
+00:00:07.090 --> 00:00:09.745
+You try two questions, and both answers look fine.
+
+00:00:10.045 --> 00:00:10.907
+So you ship.
+
+00:00:11.207 --> 00:00:15.235
+On Wednesday, support finds three questions that the bot now gets wrong.
+
+00:00:15.535 --> 00:00:17.756
+Two questions and a gut feeling missed it.
+
+00:00:18.056 --> 00:00:20.180
+So what kind of test catches a change like this?
+
+00:00:21.580 --> 00:00:24.061
+Ask the bot for the late fee two times.
+
+00:00:24.361 --> 00:00:25.860
+You get two different replies.
+
+00:00:26.160 --> 00:00:28.756
+One reply says that the late fee is $25.
+
+00:00:29.056 --> 00:00:31.682
+The other says that you pay $25 if you are late.
+
+00:00:31.982 --> 00:00:32.993
+Both replies are right.
+
+00:00:33.293 --> 00:00:36.601
+But an assertEquals on the full reply fails on one of them.
+
+00:00:36.901 --> 00:00:41.169
+Even at temperature 0, a hosted model can reply differently on the next run.
+
+00:00:41.469 --> 00:00:46.249
+The lesson How an LLM writes text shows why.
+
+00:00:46.549 --> 00:00:50.560
+So one passing run proves little, and one failure can be bad luck.
+
+00:00:51.960 --> 00:00:53.198
+Think of Grace, a teacher.
+
+00:00:53.498 --> 00:00:56.174
+She cannot demand one exact essay from her students.
+
+00:00:56.474 --> 00:00:57.764
+So she uses a rubric.
+
+00:00:58.064 --> 00:01:01.957
+It checks that each essay covers the key points and makes no false claims.
+
+00:01:02.257 --> 00:01:04.000
+The essay question is the task.
+
+00:01:04.300 --> 00:01:07.731
+One essay is one trial, and the rubric is the grader.
+
+00:01:08.031 --> 00:01:09.430
+The picture breaks at one point.
+
+00:01:09.730 --> 00:01:12.315
+A model writes a slightly different essay every time.
+
+00:01:12.614 --> 00:01:14.733
+So you grade several attempts for each question.
+
+00:01:16.133 --> 00:01:18.338
+In the code, this rubric is an eval.
+
+00:01:18.638 --> 00:01:20.679
+An eval is a repeatable test.
+
+00:01:20.979 --> 00:01:25.433
+It runs many realistic inputs through your system, and it grades every output.
+
+00:01:25.733 --> 00:01:27.277
+A feeling becomes a number.
+
+00:01:27.577 --> 00:01:30.911
+This prompt passes 18 of 20 cases, up from 15.
+
+00:01:31.211 --> 00:01:34.611
+People who teach evals put one step before any metric.
+
+00:01:34.911 --> 00:01:38.285
+They read real outputs and sort the failures into types.
+
+00:01:39.685 --> 00:01:43.143
+An eval has five parts, and each part has a name.
+
+00:01:43.443 --> 00:01:46.909
+A task is one input with a clear idea of success.
+
+00:01:47.209 --> 00:01:49.388
+A trial is one attempt at a task.
+
+00:01:49.688 --> 00:01:52.212
+Outputs vary, so you run several trials.
+
+00:01:52.512 --> 00:01:56.167
+A grader is the logic that scores an output, such as the check for 25.
+
+00:01:56.467 --> 00:02:00.093
+A transcript is the full record of one trial, with every tool call.
+
+00:02:00.393 --> 00:02:02.243
+The outcome is the real end state.
+
+00:02:02.543 --> 00:02:05.751
+Did the payment really get scheduled, or did the agent only say so?
+
+00:02:07.151 --> 00:02:10.928
+Now a customer asks a payment agent to pay a bill on the 15th.
+
+00:02:11.228 --> 00:02:14.090
+The agent replies that the payment is scheduled.
+
+00:02:14.390 --> 00:02:17.313
+That reply is a claim, and it passes nothing yet.
+
+00:02:17.613 --> 00:02:19.781
+So the grader checks the payments database.
+
+00:02:20.081 --> 00:02:22.241
+It looks for a real payment for the 15th.
+
+00:02:22.541 --> 00:02:24.689
+The payment is there, so the trial passes.
+
+00:02:24.989 --> 00:02:26.928
+Grade the outcome, and never the claim.
+
+00:02:27.228 --> 00:02:30.494
+For a RAG bot, grade the retrieval and the answer apart.
+
+00:02:30.794 --> 00:02:33.473
+Then a failing case tells you which half broke.
+
+00:02:34.873 --> 00:02:37.928
+In the lab, the task set is a file in git.
+
+00:02:38.228 --> 00:02:41.624
+Each line holds one support ticket and its expected label.
+
+00:02:41.924 --> 00:02:44.229
+One ticket is full of typos on purpose.
+
+00:02:44.529 --> 00:02:46.612
+Odd cases like that belong in the set.
+
+00:02:46.912 --> 00:02:49.026
+A script runs each case three times.
+
+00:02:49.326 --> 00:02:51.982
+A code check compares each output with the label.
+
+00:02:53.382 --> 00:02:54.762
+Graders come in three kinds.
+
+00:02:55.062 --> 00:02:57.612
+Use the cheapest one that can judge what you care about.
+
+00:02:57.912 --> 00:03:02.568
+A code check is plain code, such as a test for valid JSON or for 25 dollars.
+
+00:03:02.868 --> 00:03:06.518
+An LLM judge is a second model that grades against a rubric.
+
+00:03:06.818 --> 00:03:08.433
+It suits tone and completeness.
+
+00:03:08.733 --> 00:03:10.295
+Human review is slow.
+
+00:03:10.595 --> 00:03:12.473
+It is where you find new kinds of failure.
+
+00:03:13.873 --> 00:03:15.933
+Experts give three rules for a judge.
+
+00:03:16.233 --> 00:03:20.997
+First, make each grade a plain pass or fail, with no 1 to 5 scale.
+
+00:03:21.297 --> 00:03:24.035
+Second, use one judge for each failure type.
+
+00:03:24.335 --> 00:03:26.637
+A narrow question is easier to get right.
+
+00:03:26.937 --> 00:03:32.099
+Third, check the judge against 100 to 200 of your own labels before you trust it.
+
+00:03:32.399 --> 00:03:37.137
+Grade those outputs yourself, run the judge on the same ones, and see how often you agree.
+
+00:03:38.537 --> 00:03:41.957
+Outputs vary, so each task runs several times.
+
+00:03:42.257 --> 00:03:46.056
+Say that one case gives pass, pass and fail.
+
+00:03:46.356 --> 00:03:50.344
+pass@k asks if at least one of k trials passed.
+
+00:03:50.644 --> 00:03:52.250
+So this case counts as a pass.
+
+00:03:52.550 --> 00:03:56.303
+pass^k asks if all k trials passed.
+
+00:03:56.603 --> 00:04:00.056
+Here the answer is no, so the case counts as a fail.
+
+00:04:00.356 --> 00:04:02.974
+One trial passes 75% of the time.
+
+00:04:03.274 --> 00:04:06.621
+Make a guess: what is the chance that all three pass?
+
+00:04:10.321 --> 00:04:11.819
+Treat the trials as independent.
+
+00:04:12.119 --> 00:04:17.424
+Then pass^3 is 0.75 cubed, about 42%.
+
+00:04:17.724 --> 00:04:23.598
+And pass@3 is one minus the chance that all three fail, about 98%.
+
+00:04:23.898 --> 00:04:26.537
+With more trials, the two lines move apart.
+
+00:04:26.837 --> 00:04:29.291
+The lab prints both numbers for a few rates.
+
+00:04:29.591 --> 00:04:35.863
+At 0.75 and three trials, it shows 98.4% and 42.2%.
+
+00:04:36.163 --> 00:04:42.618
+Even at 0.99, pass^k with ten trials falls to 90.4%.
+
+00:04:44.018 --> 00:04:48.918
+pass@k goes up as k grows, and pass^k goes down.
+
+00:04:49.218 --> 00:04:51.333
+The product decides which one you report.
+
+00:04:51.633 --> 00:04:55.445
+A person who picks the best of three drafts needs only one good draft.
+
+00:04:55.745 --> 00:04:57.984
+For that person, pass@k fits.
+
+00:04:58.284 --> 00:05:00.596
+A payment assistant must be right every time.
+
+00:05:00.896 --> 00:05:04.070
+For it, pass^k is the honest number.
+
+00:05:04.370 --> 00:05:07.883
+The gap between the two numbers shows how consistent your system is.
+
+00:05:09.283 --> 00:05:12.598
+Before you write any grader, read 30 or more real outputs.
+
+00:05:12.898 --> 00:05:15.009
+Write down every failure in plain words.
+
+00:05:15.309 --> 00:05:18.256
+In the worked example, three replies state a wrong number.
+
+00:05:18.556 --> 00:05:20.632
+One reply uses the wrong document.
+
+00:05:20.932 --> 00:05:22.254
+That makes two failure types.
+
+00:05:22.554 --> 00:05:24.828
+The first one is bigger, so you fix it first.
+
+00:05:25.128 --> 00:05:29.784
+Then turn each type into test cases and a grader, so that it cannot come back unseen.
+
+00:05:30.084 --> 00:05:32.074
+This step is error analysis.
+
+00:05:32.374 --> 00:05:34.738
+Without it, you measure only what is easy to check.
+
+00:05:36.138 --> 00:05:39.319
+Now run an eval on your Mac, with the local model.
+
+00:05:39.619 --> 00:05:41.497
+These few lines of the lab do the work.
+
+00:05:41.797 --> 00:05:46.217
+Each case runs three times, and code compares each output with its label.
+
+00:05:46.517 --> 00:05:49.443
+Then the script counts any pass and all passes.
+
+00:05:49.743 --> 00:05:51.318
+Run the script with one command.
+
+00:05:51.618 --> 00:05:55.358
+Each case prints its score, and any misses print under it.
+
+00:05:55.658 --> 00:06:01.584
+The last three lines give the pass rate for each trial, then pass@3 and pass^3.
+
+00:06:01.884 --> 00:06:05.466
+Then set TRIALS to 1, and run the script two times.
+
+00:06:05.766 --> 00:06:08.480
+The pass rate can change, and nothing in the code changed.
+
+00:06:09.880 --> 00:06:13.020
+Build your own task set in four steps.
+
+00:06:13.320 --> 00:06:16.414
+Start with 20 to 50 tasks from real failures.
+
+00:06:16.714 --> 00:06:20.974
+Add odd ones, such as typos and questions that your docs cannot answer.
+
+00:06:21.274 --> 00:06:24.311
+Keep the tasks in a file in git, next to the code.
+
+00:06:24.611 --> 00:06:28.598
+Use the same set on every run, so that the scores compare fairly.
+
+00:06:29.998 --> 00:06:31.760
+Back to that Monday at PayRiver.
+
+00:06:32.060 --> 00:06:35.662
+With an eval, the change to the prompt gets a score before it ships.
+
+00:06:35.962 --> 00:06:37.856
+So Wednesday brings no surprise.
+
+00:06:38.156 --> 00:06:40.211
+No single eval catches everything.
+
+00:06:40.511 --> 00:06:44.485
+Several layers catch most problems together, like slices of Swiss cheese.
+
+00:06:44.785 --> 00:06:48.469
+In your own work, find one AI feature that you test by hand.
+
+00:06:48.769 --> 00:06:50.861
+Write down five real inputs for it.
