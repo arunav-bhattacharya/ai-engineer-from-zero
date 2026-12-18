@@ -7,6 +7,12 @@ set -u
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 export PPTR=$REPO/.tools/node_modules/puppeteer-core
 cd "$REPO" || exit 1
+# the page checks open http://localhost:8767; without a server there they fail, or (phone check) pass with no page
+# opened. Start one for this run when none answers, and stop only that one at the end.
+if [ -z "${CHECK_BASE:-}" ] && ! curl -s -o /dev/null --max-time 2 http://localhost:8767/; then
+  python3 redo/pipeline/serve.py web 8767 >/dev/null 2>&1 & SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT
+  for i in 1 2 3 4 5 6 7 8 9 10; do curl -s -o /dev/null --max-time 1 http://localhost:8767/ && break; sleep 1; done
+fi
 ARGS=("$@"); NEW=(); for a in "$@"; do NEW+=("${a%@*}"); done
 [ ${#NEW[@]} -gt 0 ] || { echo "usage: redo/pipeline/golive-checked.sh LID@SHA..."; exit 1; }
 
