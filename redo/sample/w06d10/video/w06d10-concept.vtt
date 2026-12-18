@@ -1,0 +1,391 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.472
+Sara calls a help desk and asks about the late fee.
+
+00:00:03.771 --> 00:00:06.655
+The clerk reads the policy binder: $25.
+
+00:00:06.955 --> 00:00:10.352
+The clerk also puts a photocopy of the answer in a drawer.
+
+00:00:10.652 --> 00:00:13.629
+The next person who asks gets the copy at once.
+
+00:00:13.929 --> 00:00:16.829
+An hour later, an editor puts a new page in the binder.
+
+00:00:17.129 --> 00:00:18.766
+The fee is now $30.
+
+00:00:19.066 --> 00:00:20.633
+Sara asks again.
+
+00:00:20.933 --> 00:00:24.560
+The clerk takes the copy from the drawer, and reads out $25.
+
+00:00:24.860 --> 00:00:25.902
+The binder is right.
+
+00:00:26.202 --> 00:00:28.800
+The answer is wrong, and nobody sees an error.
+
+00:00:30.200 --> 00:00:36.432
+In your bot, the binder is the index: the chunks, their vectors, and who can read each one.
+
+00:00:36.732 --> 00:00:38.726
+The drawer is the answer cache.
+
+00:00:39.026 --> 00:00:42.553
+It holds answers built from those chunks, with their citations.
+
+00:00:42.853 --> 00:00:45.739
+A semantic cache finds a stored question by meaning.
+
+00:00:46.039 --> 00:00:50.859
+On a hit, it returns the stored answer, with no search and no model call.
+
+00:00:51.159 --> 00:00:54.565
+This is the real reply of the starter cache after the edit.
+
+00:00:54.865 --> 00:00:57.477
+It cites a chunk version that no longer exists.
+
+00:00:57.777 --> 00:00:59.645
+So a fresh index does not help.
+
+00:00:59.945 --> 00:01:03.440
+The cache must check its cited chunks before it serves an answer.
+
+00:01:04.840 --> 00:01:07.345
+Each copy must follow four kinds of change.
+
+00:01:07.645 --> 00:01:11.709
+The first is an edit: the late fee goes from $25 to $30.
+
+00:01:12.009 --> 00:01:14.845
+The second is a copy of a page under a new name.
+
+00:01:15.145 --> 00:01:16.791
+The AutoPay page gets a twin.
+
+00:01:17.091 --> 00:01:18.428
+The third is a delete.
+
+00:01:18.728 --> 00:01:20.939
+The page about a card promo goes away.
+
+00:01:21.239 --> 00:01:22.855
+The fourth is a change of access.
+
+00:01:23.155 --> 00:01:26.221
+Leo, the agent, loses the right to read a staff page.
+
+00:01:27.621 --> 00:01:33.040
+At the desk, a change log lists each new page, each removed page and each new lock.
+
+00:01:33.340 --> 00:01:38.674
+In your code, each line is an ingest event: put, delete, grant or revoke.
+
+00:01:38.974 --> 00:01:40.903
+Your code applies it to the index.
+
+00:01:41.203 --> 00:01:43.203
+An embedding call costs time and money.
+
+00:01:43.503 --> 00:01:48.040
+So the index stores each vector under a content hash, a short fingerprint of the text.
+
+00:01:48.340 --> 00:01:51.140
+This is the real event log on the test Mac.
+
+00:01:51.440 --> 00:01:53.704
+Read the four lines from the middle of the session.
+
+00:01:54.004 --> 00:01:56.793
+The edit embeds one chunk and reuses one.
+
+00:01:57.093 --> 00:02:00.603
+The copy reuses all three vectors, so it embeds nothing.
+
+00:02:02.003 --> 00:02:03.766
+Each chunk also gets a version.
+
+00:02:04.066 --> 00:02:07.576
+The version goes up only when the text of that chunk changes.
+
+00:02:07.876 --> 00:02:10.700
+A citation names the chunk and its version.
+
+00:02:11.000 --> 00:02:15.072
+Later, the cache uses it to see that an answer came from older text.
+
+00:02:15.372 --> 00:02:17.589
+A delete must remove the vectors too.
+
+00:02:17.889 --> 00:02:20.072
+A vector is the text in another form.
+
+00:02:20.372 --> 00:02:25.646
+One study rebuilt 92% of short test texts word for word, from their embeddings alone.
+
+00:02:25.946 --> 00:02:27.991
+An access change embeds nothing.
+
+00:02:28.291 --> 00:02:30.408
+The next search reads the new list at once.
+
+00:02:31.808 --> 00:02:34.518
+Leo asks if staff can waive a second late fee.
+
+00:02:34.818 --> 00:02:38.076
+The staff page lists him by name, so he gets the rule.
+
+00:02:38.376 --> 00:02:43.088
+In your code, each document has an access list: the users and roles that can read it.
+
+00:02:43.388 --> 00:02:45.157
+Search reads it before it ranks anything.
+
+00:02:45.457 --> 00:02:47.339
+A denied chunk never gets a score.
+
+00:02:47.639 --> 00:02:51.338
+So it cannot reach the results, the prompt or the citations.
+
+00:02:51.638 --> 00:02:53.893
+At noon, Leo loses access.
+
+00:02:54.193 --> 00:02:57.012
+The revoke works at the next search, with no rebuild.
+
+00:02:57.312 --> 00:02:58.796
+This is the real run.
+
+00:02:59.096 --> 00:03:02.970
+After the revoke, Leo gets the late fee page, not the staff rule.
+
+00:03:04.370 --> 00:03:05.770
+Search is now fresh.
+
+00:03:06.070 --> 00:03:11.771
+The starter cache of the lab matches on the question only, and on a quiet index it works well.
+
+00:03:12.071 --> 00:03:17.544
+After the edit, it serves the old fee, with a citation to text that no longer exists.
+
+00:03:17.844 --> 00:03:22.199
+After the revoke, it serves the staff rule to the agent who lost access.
+
+00:03:22.499 --> 00:03:27.529
+It also serves the staff rule to the customer, because the agent asked the same question first.
+
+00:03:27.829 --> 00:03:31.592
+After the delete, it serves the promo price from a page that is gone.
+
+00:03:32.992 --> 00:03:37.279
+The clerk tries a simple rule: throw away each copy after a set time.
+
+00:03:37.579 --> 00:03:40.954
+In your code, that rule is a time-to-live on each cache entry.
+
+00:03:41.254 --> 00:03:42.061
+Make a guess.
+
+00:03:42.361 --> 00:03:44.414
+Does a time-to-live stop the stale answer?
+
+00:03:48.114 --> 00:03:48.537
+No.
+
+00:03:48.837 --> 00:03:53.694
+The first answer after a change is still stale, so a time-to-live is only a backstop.
+
+00:03:53.994 --> 00:03:57.669
+So the clerk stamps each copy with the page and its revision.
+
+00:03:57.969 --> 00:04:00.293
+Before she hands it out, she checks the binder.
+
+00:04:00.593 --> 00:04:04.764
+In your code, the reference cache serves an entry only when three checks pass.
+
+00:04:05.064 --> 00:04:07.262
+First, the new question is close enough.
+
+00:04:07.562 --> 00:04:12.556
+Second, the entry belongs to the same reader scope: the same user and the same roles.
+
+00:04:12.856 --> 00:04:18.481
+Third, every cited chunk is still live, at the same version, and readable by this user.
+
+00:04:19.881 --> 00:04:21.449
+Sara asks again.
+
+00:04:21.749 --> 00:04:25.868
+The stamp says revision one, and the binder says revision two.
+
+00:04:26.168 --> 00:04:30.212
+So the clerk throws the copy away, reads the binder, and says $30.
+
+00:04:30.512 --> 00:04:32.705
+A refusal never goes into the drawer.
+
+00:04:33.005 --> 00:04:35.532
+This is the real reference cache at the loose threshold.
+
+00:04:35.832 --> 00:04:39.166
+The stale entries go, and fresh answers take their place.
+
+00:04:39.466 --> 00:04:42.182
+Leo gets the late fee, not the staff rule.
+
+00:04:42.482 --> 00:04:46.042
+The probe counts three stale answers blocked, and zero leaks.
+
+00:04:47.442 --> 00:04:50.373
+The threshold decides how close a new question must be.
+
+00:04:50.673 --> 00:04:53.128
+Two errors pull in opposite directions.
+
+00:04:53.428 --> 00:04:56.158
+A wrong hit serves the answer to another question.
+
+00:04:56.458 --> 00:05:00.662
+Sara asks how to turn AutoPay on, and gets the steps to turn it off.
+
+00:05:00.962 --> 00:05:04.772
+A needless miss answers fresh, although a stored answer fits.
+
+00:05:05.072 --> 00:05:08.254
+It costs a search and a model call, and nothing more.
+
+00:05:09.654 --> 00:05:11.262
+Look at two pairs of questions.
+
+00:05:11.562 --> 00:05:14.362
+Both pairs score 0.77.
+
+00:05:14.662 --> 00:05:17.782
+The late fee amount gets the same answer as the late fee.
+
+00:05:18.082 --> 00:05:19.381
+That is a right hit.
+
+00:05:19.681 --> 00:05:22.775
+AutoPay on gets the answer for AutoPay off.
+
+00:05:23.075 --> 00:05:25.356
+That is a wrong hit, with the same score.
+
+00:05:25.656 --> 00:05:28.223
+So no single threshold separates them.
+
+00:05:28.523 --> 00:05:32.645
+The vCache paper learns a separate threshold for each cached question.
+
+00:05:34.045 --> 00:05:37.353
+The lab sweeps the threshold from 1.0 down to 0.5.
+
+00:05:37.653 --> 00:05:39.078
+Hits rise from 1 to 5.
+
+00:05:39.378 --> 00:05:41.938
+The first wrong hit appears at 0.75.
+
+00:05:42.238 --> 00:05:46.572
+Leaks stay at zero in every row, because the checks do not depend on the threshold.
+
+00:05:46.872 --> 00:05:49.808
+The toy embedding of the lab matches words only.
+
+00:05:50.108 --> 00:05:53.139
+So measure with your own questions and your own embedding model.
+
+00:05:53.439 --> 00:05:54.419
+Start strict.
+
+00:05:54.719 --> 00:05:59.152
+A needless miss costs cents, and a wrong hit costs trust.
+
+00:05:59.452 --> 00:06:03.375
+Cache questions with one stable answer, such as policy questions.
+
+00:06:03.675 --> 00:06:06.968
+Send questions about a balance or a bill to search every time.
+
+00:06:08.368 --> 00:06:11.390
+A cache with no leaks today can leak after the next refactor.
+
+00:06:11.690 --> 00:06:15.302
+So the probe audits every reply, from the cache or fresh.
+
+00:06:15.602 --> 00:06:20.383
+It checks the results, the citations, the prompt and the answer for stale or denied text.
+
+00:06:20.683 --> 00:06:25.432
+The starter leaks 8 times at 0.9, and 12 times at 0.75.
+
+00:06:25.732 --> 00:06:27.403
+The reference leaks zero times.
+
+00:06:27.703 --> 00:06:31.497
+On any leak, the probe exits with 1, and the tests fail in CI.
+
+00:06:31.797 --> 00:06:34.240
+Wrong hits and misses are a trade-off that you tune.
+
+00:06:34.540 --> 00:06:35.536
+Leaks must be zero.
+
+00:06:36.936 --> 00:06:40.064
+To try it on your Mac, run the probe on the starter cache.
+
+00:06:40.364 --> 00:06:42.354
+It leaks at both thresholds.
+
+00:06:42.654 --> 00:06:44.764
+Then run it on the reference cache.
+
+00:06:45.064 --> 00:06:48.867
+It prints zero leaks at both thresholds, and it exits with 0.
+
+00:06:49.167 --> 00:06:53.128
+Last, the tests run the same session in pytest, with exact counts.
+
+00:06:53.428 --> 00:06:54.708
+Nine tests pass.
+
+00:06:56.108 --> 00:06:58.861
+These lines of the reference cache do the work.
+
+00:06:59.161 --> 00:07:03.127
+The first line keeps only the entries of the same reader scope.
+
+00:07:03.427 --> 00:07:05.372
+The last three lines are check three.
+
+00:07:05.672 --> 00:07:09.831
+A stale entry goes out of the cache, and the lookup returns stale.
+
+00:07:10.131 --> 00:07:14.664
+Then the question goes to the filtered search, and the fresh answer goes into the cache.
+
+00:07:16.064 --> 00:07:17.421
+Back at the help desk.
+
+00:07:17.721 --> 00:07:20.241
+Sara asks about the late fee one more time.
+
+00:07:20.541 --> 00:07:24.042
+The clerk checks the stamp against the binder, and says $30.
+
+00:07:24.342 --> 00:07:27.540
+Leo asks for the staff rule, and the desk says no.
+
+00:07:27.840 --> 00:07:31.762
+In your code, store the reader scope and the cited versions with each answer.
+
+00:07:32.062 --> 00:07:36.042
+Check them before every hit, and keep a test that fails on one leak.
