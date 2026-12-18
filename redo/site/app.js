@@ -621,22 +621,33 @@
     fr.addEventListener('click', function (e) { if (e.target.closest('.cvid__poster')) cvPlay(it, fr); });
   });
   if (VPAGE && CV.length && $('cvp')) {
+    // Concept videos: a grid of thumbnails first. A click opens the player, with every concept video in the playlist beside it;
+    // the grid button goes back. A video that ends starts the next one.
     var cvI = -1, cvFrame = $('cvpFrame');
     $('cvp').hidden = false;
+    var cvImg = function (it) { return '<img src="' + cvSrc(it, 'jpg') + '" alt="" width="1280" height="720" loading="lazy" decoding="async">'; };
+    $('cvpGrid').innerHTML = CV.map(function (it, i) {
+      return '<button class="cvp__card" type="button" data-cvi="' + i + '" aria-label="Play ' + esc(it.ltitle) + ', ' + mss(it.sec) + '">' +
+        '<span class="cvp__thumb">' + cvImg(it) + '<span class="cvid__len">' + mss(it.sec) + '</span></span>' +
+        '<span class="cvp__meta"><b>' + esc(it.ltitle) + '</b><span>' + esc(it.claim) + '</span></span></button>';
+    }).join('');
     $('cvpList').innerHTML = CV.map(function (it, i) {
-      return '<li><button class="cvp__item" type="button" data-cvi="' + i + '"><i class="ido-pl__ic">' + PL_IC + '</i><span class="cvp__t"><b>' + esc(it.ltitle) + '</b>' +
-        '<span>' + esc(it.claim) + '</span></span><small class="cvp__len">' + mss(it.sec) + '</small></button></li>';
+      return '<li><button class="cvp__item" type="button" data-cvi="' + i + '"><span class="cvp__sthumb">' + cvImg(it) + '<span class="cvid__len">' + mss(it.sec) + '</span></span>' +
+        '<span class="cvp__t"><b>' + esc(it.ltitle) + '</b><span>' + esc(it.claim) + '</span></span></button></li>';
     }).join('');
     $('cvpTotal').textContent = CV.length + ' video' + (CV.length === 1 ? '' : 's') + ' · ' + span(CV.reduce(function (a, it) { return a + it.sec; }, 0));
-    var cvMark = function () { [].forEach.call($('cvpList').querySelectorAll('[data-cvi]'), function (b) { var on = +b.dataset.cvi === cvI; b.classList.toggle('is-now', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); };
+    var cvMark = function () { [].forEach.call($('cvpList').querySelectorAll('[data-cvi]'), function (b) { var on = +b.dataset.cvi === cvI; b.classList.toggle('is-now', on); if (on) { b.setAttribute('aria-current', 'true'); var ls = $('cvpList'), li = b.parentNode; if (li.offsetTop < ls.scrollTop || li.offsetTop + li.offsetHeight > ls.scrollTop + ls.clientHeight) ls.scrollTop = li.offsetTop - 8; } else b.removeAttribute('aria-current'); }); };
+    var cvView = function (player) { $('cvpBox').hidden = !player; $('cvpGrid').hidden = player; $('cvp').classList.toggle('is-player', player); };
     var cvGo = function (i) {
-      cvI = i; cvMark(); $('cvpNow').textContent = CV[i].ltitle;
-      var v = cvPlay(CV[i], cvFrame);
+      cvI = i; cvView(true); cvMark(); var it = CV[i];
+      $('cvpNow').textContent = it.ltitle; $('cvpClaim').textContent = it.claim; $('cvpLesson').href = '/lessons/' + it.lid + '/';
+      $('cvpPos').textContent = (i + 1) + ' of ' + CV.length;
+      var v = cvPlay(it, cvFrame);
       v.addEventListener('ended', function () { if (cvI + 1 < CV.length) cvGo(cvI + 1); });
     };
-    cvI = 0; cvMark(); $('cvpNow').textContent = CV[0].ltitle; cvFrame.innerHTML = cvPoster(CV[0]);
-    cvFrame.addEventListener('click', function (e) { if (e.target.closest('.cvid__poster')) cvGo(cvI); });
+    $('cvpGrid').onclick = function (e) { var b = e.target.closest('[data-cvi]'); if (b) { cvGo(+b.dataset.cvi); $('cvp').scrollIntoView({ block: 'start' }); } };
     $('cvpList').onclick = function (e) { var b = e.target.closest('[data-cvi]'); if (b) cvGo(+b.dataset.cvi); };
+    $('cvpBack').onclick = function () { hush('video'); cvFrame.innerHTML = ''; cvI = -1; cvView(false); };
     // the switch in the header: lesson videos or concept videos, one list at a time. The choice is kept, and #concept opens
     // the concept list. A switch stops what plays in the list that goes away.
     var vsw = $('vpSwitch');

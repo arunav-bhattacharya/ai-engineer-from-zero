@@ -50,8 +50,15 @@ s = one('<main class="main">', '<main class="main">\n    <header class="vp-head"
         # stays hidden while that list is empty. The switch in the header shows this section or the playlist of every lesson video, one at a time.
         '    <section class="cvp" id="cvp" aria-labelledby="cvp-h" hidden><div class="cvp__head"><h2 id="cvp-h">Concept videos</h2><small id="cvpTotal"></small></div>'
         '<p class="cvp__lead">One story for the main idea of a lesson, and then the real thing on the test Mac. They play in course order.</p>'
-        '<div class="cvp__box"><div class="cvp__player"><div class="cvid__frame" id="cvpFrame"></div><p class="cvp__now" id="cvpNow" aria-live="polite"></p></div>'
-        '<ol class="cvp__list" id="cvpList"></ol></div></section>\n'
+        # two views: a grid of thumbnails, and after a click the player with every concept video in a playlist beside it
+        '<div class="cvp__grid" id="cvpGrid"></div>'
+        '<div class="cvp__box" id="cvpBox" hidden><div class="cvp__main">'
+        '<div class="cvp__bar"><button class="ido-btn cvp__back" id="cvpBack" type="button" aria-label="All concept videos" title="All concept videos">'
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>'
+        '<h3 class="cvp__now" id="cvpNow" aria-live="polite"></h3></div>'
+        '<div class="cvid__frame" id="cvpFrame"></div><p class="cvp__claim" id="cvpClaim"></p><a class="cvp__lesson" id="cvpLesson" href="#">Open the lesson</a></div>'
+        '<aside class="ido-pl cvp__pl" aria-label="Concept playlist"><div class="ido-pl__head"><b>Concept videos</b><small id="cvpPos"></small></div>'
+        '<ol class="ido-pl__list cvp__list" id="cvpList"></ol></aside></div></section>\n'
         '    <div id="vpSlot"></div>', s)
 
 # 4. The data: META.page, and every media base made absolute
