@@ -49,7 +49,26 @@ Strong fit (22). The main idea is a mechanism, it has places or a path, and a st
 | w08d12 | Harness engineering (new optional lesson, owner 2026-12-17) | The crew around one worker: a clock, a budget, a save point | A normal run and a run with a hung tool, side by side |
 | w10d15 | Cost per successful task (new optional lesson, owner 2026-12-17) | A shop that counts only the jobs that pass | Tokens per run and the cost per successful task |
 
-Possible fit (8), after the strong group if the owner wants them: w04d4 Context engineering, w06d3 Query rewriting, w08d4 Workflow or agent?, w09d3 Multi-agent setups, w09d5 Durable agents with Temporal, w10d1 Tracing, w10d2 Guardrails, w11d11 Long context without quadratic cost.
+Second group (9), owner 2026-12-18: "All six", the tracing lesson, "a meaningful video of Workflow or Agent", and evals.
+
+| Lesson | Title | Story picture (first idea) | The real thing and how to do it |
+|---|---|---|---|
+| w01d6 | Evals in one picture | A teacher who grades many tries, not one | `w01/eval_toy.py` and `w01/pass_math.py`: trials per case, pass@k |
+| w03d6 | Cost, latency, caching | A kitchen that keeps the first half of a recipe ready | `w03/cost.py`, `w03/cache_demo.py`, `w03/batch_demo.py`: the price of a call, the cache hit |
+| w04d4 | Context engineering | Packing one small suitcase for a trip | `w04/context_builder.py`: the parts in order, inside the token budget |
+| w06d10 | Fresh answers: edits, access and caches | A library where a book changes and a shelf gets locked | The stale answer, the sync, the access filter, `w06/threshold_sweep.py` |
+| w08d1 | Tool calling | A clerk who fills in a request form and hands it to your code | `w08/tool_ollama.py`: the tool call JSON, your code runs it, the result goes back |
+| w08d4 | Workflow or agent? | Tables first (owner: not every picture is iso 3D) | `w08/three_designs.py`, `w08/count_calls.py`: calls and paths of each design |
+| w09d3 | Multi-agent setups | One lead who passes work to helpers and a checker | `w09/supervisor.py`, `w09/cost_math.py`: the handoffs and the cost against one agent |
+| w10d1 | Tracing | A parcel with a stamp at each desk | `w10/trace_demo.py`: the spans of one request and the first step that went wrong |
+| w11d11 | Long context without quadratic cost | A reader who skims old pages and reads new ones closely | `w11/window_attention.py`, `w11/long_context_kv.py`: the work of full and window attention |
+
+Rules for the second group (owner 2026-12-18: the videos "talk about the actual thing along with the concepts, with examples and how to do it"):
+- Each idea: the story picture, the name, then the real thing from the lab run (as before).
+- A "How to do it" step near the end: the command that the learner runs, the few lines of the lab code that do the work (a `code` panel), and the output that shows it worked. All from the lesson and its lab files.
+- A step can be a flat table (panel kind `table`, `alone: true` for a frame with no scene) when a story picture does not fit: comparisons, choices, checklists. Use iso 3D only when something has a place.
+
+Possible fit, still open: w06d3 Query rewriting, w09d5 Durable agents (overlaps Harness engineering), w10d2 Guardrails. Left out: w13d1 Tracing (the capstone build; w10d1 has the concept).
 
 Not in scope: builds, reviews, checkpoints, drills, setup, the Python block, API mechanics, the eval method, the capstone and interview preparation. Their short videos stay.
 
