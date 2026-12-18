@@ -1,0 +1,307 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.354
+Maya asks the bill-pay bot about the late fee.
+
+00:00:03.654 --> 00:00:05.008
+The bot answers at once.
+
+00:00:05.308 --> 00:00:06.870
+The late fee is $25.
+
+00:00:07.170 --> 00:00:08.998
+But your docs say $30.
+
+00:00:09.298 --> 00:00:10.663
+So the answer is wrong.
+
+00:00:10.963 --> 00:00:12.286
+You open the server log.
+
+00:00:12.586 --> 00:00:15.475
+It says 200 OK in 2 seconds, and nothing more.
+
+00:00:16.875 --> 00:00:20.087
+Failures in an LLM app are quiet like this.
+
+00:00:20.387 --> 00:00:23.537
+A wrong answer looks just like a right one.
+
+00:00:23.837 --> 00:00:26.811
+The HTTP log says that the request worked.
+
+00:00:27.111 --> 00:00:29.432
+It says nothing about why the answer is wrong.
+
+00:00:29.732 --> 00:00:33.511
+The average latency and error rate of the hour look normal too.
+
+00:00:33.811 --> 00:00:35.674
+One bad request hides in them.
+
+00:00:35.974 --> 00:00:40.434
+You need a record of every step that the request took, and not only the final answer.
+
+00:00:41.834 --> 00:00:42.711
+Think of a parcel.
+
+00:00:43.011 --> 00:00:47.195
+Each desk that handles it adds a stamp, with a time and a place.
+
+00:00:47.495 --> 00:00:52.121
+When a parcel goes to the wrong door, the stamps show the first desk with a mistake.
+
+00:00:52.421 --> 00:00:54.998
+In your code, that record is a trace.
+
+00:00:55.298 --> 00:00:58.303
+It follows one request as it moves through your system.
+
+00:00:58.603 --> 00:01:01.177
+Each step inside the trace is a span.
+
+00:01:01.477 --> 00:01:04.101
+Unlike a parcel route, the spans make a tree.
+
+00:01:05.501 --> 00:01:08.301
+Here one bot question took 2.1 seconds.
+
+00:01:08.601 --> 00:01:11.416
+The span named answer is the parent of the other three.
+
+00:01:11.716 --> 00:01:16.778
+A rewrite call took 0.3 seconds, and the search took 0.1 seconds.
+
+00:01:17.078 --> 00:01:21.303
+The chat call that writes the reply took 1.7 seconds, most of the time.
+
+00:01:21.603 --> 00:01:25.933
+All the spans of one request share one trace id, so they stay together.
+
+00:01:27.333 --> 00:01:33.195
+Every span has a name and a parent, a start and a duration, and a status with the error type.
+
+00:01:33.495 --> 00:01:38.104
+A model span adds the model and the provider, and the tokens in and out.
+
+00:01:38.404 --> 00:01:41.275
+The prompt and the reply go in only if you choose.
+
+00:01:41.575 --> 00:01:44.456
+Your code opens a span when a step starts.
+
+00:01:44.756 --> 00:01:48.350
+A span that opens while another is still open becomes its child.
+
+00:01:48.650 --> 00:01:51.974
+This is a real chat span from the lab on the test Mac.
+
+00:01:52.274 --> 00:01:55.651
+It names its parent, the model, the provider and the tokens.
+
+00:01:57.051 --> 00:01:59.857
+OpenTelemetry is the open standard for traces.
+
+00:02:00.157 --> 00:02:05.335
+Its GenAI conventions give AI spans the same names in every tool.
+
+00:02:05.635 --> 00:02:09.399
+A model span must carry the operation name and the provider name.
+
+00:02:09.699 --> 00:02:14.102
+The conventions also recommend the model and the input and output token counts.
+
+00:02:14.402 --> 00:02:17.217
+The cost field of the lab tracer is its own field.
+
+00:02:17.517 --> 00:02:19.678
+No backend knows what it means.
+
+00:02:19.978 --> 00:02:25.325
+Every GenAI name is still at Development status, and the conventions moved to their own repo.
+
+00:02:25.625 --> 00:02:28.019
+So link the repo, and do not pin a version.
+
+00:02:29.419 --> 00:02:35.519
+On your laptop, the lab tracer writes spans to a JSONL file, with one JSON record per line.
+
+00:02:35.819 --> 00:02:41.761
+In a team, you send spans to a shared backend over OTLP, the wire format of OpenTelemetry.
+
+00:02:42.061 --> 00:02:45.564
+Phoenix runs in a container on your Mac and shows a trace UI.
+
+00:02:45.864 --> 00:02:48.958
+Langfuse takes OTLP over HTTP only.
+
+00:02:49.258 --> 00:02:52.443
+A gRPC exporter sends nothing that Langfuse can read.
+
+00:02:52.743 --> 00:02:56.985
+Without the ingestion version header, traces can arrive up to 10 minutes late.
+
+00:02:57.285 --> 00:02:59.794
+LangSmith wants its API key in a header.
+
+00:03:01.194 --> 00:03:05.771
+The biggest choice in tracing is whether to record the text of the prompt and the reply.
+
+00:03:06.071 --> 00:03:08.785
+A customer types a card number into a question.
+
+00:03:09.085 --> 00:03:12.613
+The tracer records the text, so the number lands in the trace.
+
+00:03:12.913 --> 00:03:18.606
+On the test Mac, two spans kept the full number: the agent span and the chat span.
+
+00:03:20.006 --> 00:03:24.031
+Defaults differ across frameworks, and this trips many teams up.
+
+00:03:24.331 --> 00:03:26.784
+Spring AI keeps prompt logging off.
+
+00:03:27.084 --> 00:03:30.363
+The Quarkus Langfuse extension turns capture on for you.
+
+00:03:30.663 --> 00:03:34.325
+The OpenTelemetry conventions keep content off unless you opt in.
+
+00:03:34.625 --> 00:03:35.907
+So decide on purpose.
+
+00:03:36.207 --> 00:03:40.942
+Always record token counts and ids, and record text only after you mask it.
+
+00:03:42.342 --> 00:03:43.507
+Back to the late fee.
+
+00:03:43.807 --> 00:03:46.272
+You print the trace of Maya's question as a tree.
+
+00:03:46.572 --> 00:03:48.210
+Every span says ok.
+
+00:03:48.510 --> 00:03:51.907
+That is normal for LLM bugs, because nothing crashed.
+
+00:03:52.207 --> 00:03:55.427
+So read top-down, and look for the first span that seems wrong.
+
+00:03:55.727 --> 00:03:59.784
+Start with retrieval, because an answer is only as good as its chunks.
+
+00:04:00.084 --> 00:04:03.033
+The top chunk comes from an old copy of the fee page.
+
+00:04:03.333 --> 00:04:04.787
+It says $25.
+
+00:04:05.087 --> 00:04:07.207
+The model only quoted the chunk that it got.
+
+00:04:07.507 --> 00:04:11.059
+So this is a data problem, and a prompt change does not fix it.
+
+00:04:12.459 --> 00:04:14.507
+The lab shows a second kind of failure.
+
+00:04:14.807 --> 00:04:18.365
+One request asks about a payment id that does not exist.
+
+00:04:18.665 --> 00:04:20.790
+The tool span ends with an error.
+
+00:04:21.090 --> 00:04:24.378
+Then the chat span still runs, and it says ok.
+
+00:04:24.678 --> 00:04:27.887
+An HTTP log shows only a fast 200.
+
+00:04:28.187 --> 00:04:32.735
+The trace shows the order: the tool failed first, and the model answered anyway.
+
+00:04:33.035 --> 00:04:34.961
+Ask three questions of each trace.
+
+00:04:35.261 --> 00:04:39.660
+Which span went wrong first, what did it receive, and where did the time and tokens go?
+
+00:04:41.060 --> 00:04:42.697
+A trace explains one request.
+
+00:04:42.997 --> 00:04:46.553
+Monitoring watches all of them, so you notice when something changes.
+
+00:04:46.853 --> 00:04:51.479
+Watch the pass rate of your judges on live traffic, and the share of refusals and errors.
+
+00:04:51.779 --> 00:04:54.321
+Watch the latency, the cost and the tokens.
+
+00:04:54.621 --> 00:04:56.881
+And watch the thumbs down from your users.
+
+00:04:57.181 --> 00:04:58.809
+Each of these numbers earns a panel.
+
+00:05:00.209 --> 00:05:01.643
+Also watch for drift.
+
+00:05:01.943 --> 00:05:04.493
+A provider can update the model behind the same name.
+
+00:05:04.793 --> 00:05:11.624
+In one study, the accuracy of GPT-4 on one task fell from 84% to 51% between March and June.
+
+00:05:11.924 --> 00:05:16.529
+So compare each number with a baseline, and alert only on a real change that users feel.
+
+00:05:16.829 --> 00:05:21.536
+The monitor lab compares the last of eight fake periods with the seven before.
+
+00:05:21.836 --> 00:05:26.473
+The judge pass rate fell 13 points, and the cost rose 82%.
+
+00:05:26.773 --> 00:05:28.116
+Treat the limits as a start.
+
+00:05:28.416 --> 00:05:30.568
+Tune them until alerts are rare and real.
+
+00:05:31.968 --> 00:05:34.224
+Start Ollama with the small Qwen model.
+
+00:05:34.524 --> 00:05:37.034
+Then run the trace demo, and print the trees.
+
+00:05:37.334 --> 00:05:39.856
+The demo puts one decorator on each step.
+
+00:05:40.156 --> 00:05:43.428
+The decorator writes one span when the step ends.
+
+00:05:43.728 --> 00:05:49.217
+The tool step is an execute tool span, the model call is a chat span, and the agent is the parent.
+
+00:05:49.517 --> 00:05:51.091
+The output shows two trees.
+
+00:05:51.391 --> 00:05:54.496
+The second one has the error span, and you can find it in a few seconds.
+
+00:05:55.896 --> 00:05:57.228
+Back to Maya.
+
+00:05:57.528 --> 00:06:00.910
+You archive the old fee page, and you run the ingest again.
+
+00:06:01.210 --> 00:06:06.827
+Then you add her question to your eval test set, so a stale doc fails a test and not a customer.
+
+00:06:07.127 --> 00:06:08.532
+Maya asks again.
+
+00:06:08.832 --> 00:06:13.369
+The retrieval span now shows the current fee page, and the bot says $30.
