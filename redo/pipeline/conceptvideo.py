@@ -31,6 +31,8 @@ LID, STAGES = sys.argv[1], sys.argv[2:]
 SLUG = f"{LID}-concept"
 SRC = REPO / f"redo/content/concept/{LID}.json"
 SCENE = REPO / f"redo/videos/concept/{LID}.js"
+CFIGS = REPO / f"redo/videos/concept/{LID}.figs.js"   # optional: flat Origin figures for this video (window.CONCEPT_FIGS)
+LFIGS = REPO / f"redo/site/figs/{LID}.js"             # the lesson page figures (window.LESSON_FIGS), also usable in a panel
 WORK = REPO / ".work" / SLUG
 OUT = REPO / f"redo/sample/{LID}/video"
 S = json.load(open(SRC))
@@ -104,6 +106,14 @@ def check():
         for b, bt in enumerate(st["beats"][:-1], 1):
             if GUESS.search(spoken(bt)): errs.append(f"step {s} beat {b}: a guess must end its step (the pause is the hold at the step end)")
     for k, p in S["panels"].items():
+        if p.get("kind") == "figure":
+            # a flat Origin figure (owner 2026-12-18: choose the kind with the origin-design-system method): fig names a
+            # function of CONCEPT_FIGS (LID.figs.js, gets phone=false and the beat) or, with "from": "lesson", of LESSON_FIGS
+            f, srcf = p.get("fig", ""), (LFIGS if p.get("from") == "lesson" else CFIGS)
+            if not f or not srcf.exists() or not re.search(r"\b" + re.escape(f) + r"\b", srcf.read_text()):
+                errs.append(f"panel {k}: no figure {f!r} in {srcf.relative_to(REPO)}")
+            if not p.get("kindof"): errs.append(f"panel {k}: say the Origin kind of the figure in kindof (chart, anatomy, compare, sequence, flow)")
+            p.setdefault("lines", [])
         if p.get("kind") == "table":
             # a flat table (owner 2026-12-18: not every picture is isometric): a head of 2 to 4 columns, 6 rows at most
             hd, rows = p.get("head", []), p.get("rows", [])
@@ -175,22 +185,30 @@ section[data-say] {{ display: none; }}
 #tbl tr.is-now td:first-child {{ box-shadow: inset 1.5px 1.5px 0 var(--ink), inset 0 -1.5px 0 var(--ink); }}
 #tbl tr.is-now td:last-child {{ box-shadow: inset -1.5px 1.5px 0 var(--ink), inset 0 -1.5px 0 var(--ink); }}
 #c.is-gone {{ opacity: 0; }}
+/* a flat Origin figure panel: drawn 700 units wide by the course kit, shown about 1.4 times larger on the paper */
+#panel.is-figure {{ background: var(--paper); width: 1060px; }}
+#panel.is-figure .bar {{ font-family: 'Inter', sans-serif; }}
+#fig {{ padding: 4px 30px 16px; }} #fig svg {{ display: block; width: 980px; max-width: 100%; max-height: 400px; margin: 0 auto; overflow: visible; }}
 /* a panel alone (no scene behind it) sits in the middle of the scene area, which ends 118 px above the bottom */
 #panel.is-alone {{ top: 353px; transform: translateX(-50%) translateY(calc(-50% + 8px)); }} #panel.is-alone.is-on {{ transform: translateX(-50%) translateY(-50%); }}
 #panel .n {{ color: var(--c-num); }} #panel .s {{ color: var(--c-str); }} #panel .m {{ color: var(--c-com); font-style: italic; }} #panel .p {{ color: var(--c-dim); }}
 </style></head>
 <body><div id="f"><div id="top"><div id="no"></div><div id="name"></div></div><div id="brand">AI Engineer, <i>from zero</i></div>
-<div id="c"></div><div id="panel"><div class="bar"><b id="ptab"></b><span id="pkind"></span></div><pre id="pre"></pre><table id="tbl" hidden></table></div></div>
+<div id="c"></div><div id="panel"><div class="bar"><b id="ptab"></b><span id="pkind"></span></div><pre id="pre"></pre><table id="tbl" hidden></table><div id="fig" hidden></div></div></div>
 {sections}
 <script>{js(SITE / "bundle.js")}</script>
 <script>{js(SITE / "library.js")}</script>
 <script>IsoDiagram.materialStops.slab = ["#F6F4EF", "#ECE9E3", "#E2DFD8", "#CFCBC2"];</script>
+<script>{js(SITE / "origin.js")}</script>
+<script>{js(SITE / "figs/kinds.js")}</script>
+{f'<script>{js(LFIGS)}</script>' if LFIGS.exists() else ''}
+{f'<script>{js(CFIGS)}</script>' if CFIGS.exists() else ''}
 <script>{js(SCENE)}</script>
 <script>
 (function () {{
   var D = IsoDiagram, S = {data}, BEAT = {json.dumps(beat_of)}, stops = [], prev = null, cur = [-1, -1];
   var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) {{ return c.measureText(t).width; }};
-  var KIND = {{ output: 'The real output', code: 'The real code', config: 'The real settings', table: 'Side by side' }};
+  var KIND = {{ output: 'The real output', code: 'The real code', config: 'The real settings', table: 'Side by side', figure: 'Figure' }};
   // the state of beat b of step s: the step base, then each beat up to b (notes add up; mark, move and panel are this beat's)
   function state(s, b) {{
     var st = S.steps[s], o = JSON.parse(JSON.stringify(st.base)), i, bt;
@@ -227,14 +245,16 @@ section[data-say] {{ display: none; }}
     var p = st.panel ? S.panels[st.panel] : null;
     if (p) {{
       document.getElementById('ptab').textContent = p.title; document.getElementById('pkind').textContent = p.label || KIND[p.kind] || 'The real thing';
-      var tb = p.kind === 'table', tbl = document.getElementById('tbl');
-      document.getElementById('pre').hidden = tb; tbl.hidden = !tb;
+      var tb = p.kind === 'table', fg = p.kind === 'figure', tbl = document.getElementById('tbl'), fig = document.getElementById('fig');
+      document.getElementById('pre').hidden = tb || fg; tbl.hidden = !tb; fig.hidden = !fg;
+      if (fg) {{ var F = (p.from === 'lesson' ? window.LESSON_FIGS : window.CONCEPT_FIGS) || {{}}, r = F[p.fig](false, st); fig.innerHTML = ''; fig.appendChild(r.svg); }}
       if (tb) tbl.innerHTML = '<tr>' + p.head.map(function (h) {{ return '<th>' + esc(h) + '</th>'; }}).join('') + '</tr>' +
         p.rows.map(function (r, i) {{ return '<tr' + (st.row.indexOf(i) >= 0 ? ' class="is-now"' : '') + '>' + r.map(function (x) {{ return '<td>' + esc(x) + '</td>'; }}).join('') + '</tr>'; }}).join('');
-      else document.getElementById('pre').innerHTML = p.lines.map(hl).join('\\n');
+      else if (!fg) document.getElementById('pre').innerHTML = p.lines.map(hl).join('\\n');
     }}
     document.getElementById('panel').classList.toggle('is-on', !!p);
     document.getElementById('panel').classList.toggle('is-table', !!(p && p.kind === 'table'));
+    document.getElementById('panel').classList.toggle('is-figure', !!(p && p.kind === 'figure'));
     document.getElementById('c').classList.toggle('is-back', !!p && !p.alone);
     document.getElementById('c').classList.toggle('is-gone', !!(p && p.alone));
     document.getElementById('panel').classList.toggle('is-alone', !!(p && p.alone));
