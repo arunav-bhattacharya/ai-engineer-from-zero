@@ -66,7 +66,20 @@ Second group (9), owner 2026-12-18: "All six", the tracing lesson, "a meaningful
 Rules for the second group (owner 2026-12-18: the videos "talk about the actual thing along with the concepts, with examples and how to do it"):
 - Each idea: the story picture, the name, then the real thing from the lab run (as before).
 - A "How to do it" step near the end: the command that the learner runs, the few lines of the lab code that do the work (a `code` panel), and the output that shows it worked. All from the lesson and its lab files.
-- Iso 3D is not required in any concept video (owner 2026-12-18: "The non-mandatory need of iso-3d applies to all concept videos"). Choose the picture for each step: an iso scene when something has a place or a path; a flat table (panel kind `table`, `alone: true` for a frame with no scene) for comparisons, choices, checklists and numbers side by side. A video can be mostly tables.
+- The picture of each step follows the origin-design-system skill (owner 2026-12-18: "Don't limit to flat table only and use your best judgement from the skill origin-design-system"; iso 3D is optional in every concept video). Before you draw a step, write its claim, then ask the choose-a-figure questions in order; the first yes gives the kind:
+  1. Numbers to compare: a chart (bars on one scale; `rows`, `split` of figs/kinds.js).
+  2. One text or piece of data and its parts: anatomy (`anatomy`, `strip`), or the real thing itself as a code or output panel.
+  3. The same thing in two versions (before and after, good and bad): compare (`panels`), or a table.
+  4. Two to four parties that talk in turns: a sequence (`seq`).
+  5. One thing that moves through stages or changes state: a flow (`flow`, `fan`).
+  6. Things that have a place (inside, between, a trip through a system): the isometric scene of the story.
+  7. Many items with the same properties, a choice or a checklist: a table.
+- How each kind gets into the video (redo/pipeline/conceptvideo.py):
+  - Isometric: the scene file redo/videos/concept/LID.js (as before).
+  - Flat figure: a panel {"kind": "figure", "kindof": "<kind>", "fig": "<name>", "alone": true}. The function is in redo/videos/concept/LID.figs.js (window.CONCEPT_FIGS = { name: function (phone, st) {...} }, built with window.OriginKinds and window.Origin; st.beat is the beat, so the accent can move to the thing that the voice names). With "from": "lesson" it reuses a figure of the lesson page (redo/site/figs/LID.js).
+  - Table: a panel {"kind": "table", "head": [...], "rows": [...]}; a beat's "row" puts the accent on rows.
+  - Real thing: an output, code or config panel.
+- Origin rules hold in each frame: one claim, one accent on the thing that the voice names, a mirror image about the centre line, 7 objects, 5 steps, 4 parties and 4 words in a label at most; over a limit, split the step. A video mixes kinds as the ideas need.
 
 Possible fit, still open: w06d3 Query rewriting, w09d5 Durable agents (overlaps Harness engineering), w10d2 Guardrails. Left out: w13d1 Tracing (the capstone build; w10d1 has the concept).
 
