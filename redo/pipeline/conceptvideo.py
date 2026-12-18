@@ -104,6 +104,16 @@ def check():
         for b, bt in enumerate(st["beats"][:-1], 1):
             if GUESS.search(spoken(bt)): errs.append(f"step {s} beat {b}: a guess must end its step (the pause is the hold at the step end)")
     for k, p in S["panels"].items():
+        if p.get("kind") == "table":
+            # a flat table (owner 2026-12-18: not every picture is isometric): a head of 2 to 4 columns, 6 rows at most
+            hd, rows = p.get("head", []), p.get("rows", [])
+            if not 2 <= len(hd) <= 4: errs.append(f"panel {k}: {len(hd)} columns (2 to 4)")
+            if not 1 <= len(rows) <= 6: errs.append(f"panel {k}: {len(rows)} rows (1 to 6)")
+            for r in rows:
+                if len(r) != len(hd): errs.append(f"panel {k}: a row with {len(r)} cells, the head has {len(hd)}")
+                for cell in r:
+                    if len(str(cell).split()) > 9: errs.append(f"panel {k}: a cell with more than 9 words: {str(cell)[:40]}")
+            p.setdefault("lines", [" | ".join(map(str, r)) for r in rows])
         if len(p["lines"]) > 8: errs.append(f"panel {k}: {len(p['lines'])} lines (8 at most)")
         for ln in p["lines"]:
             for n in nums_ok(re.sub(r"w\d\d/|qwen3\.5:4b|\b4b\b", "", ln)): notes.append(f"panel {k}: number {n} is not in the lesson text (it must be in the lab output): {ln[:50]}")
@@ -154,10 +164,23 @@ section[data-say] {{ display: none; }}
 #panel .bar b {{ color: var(--ink); font-weight: 600; }}
 #panel .bar span {{ font: 600 13px/1.2 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; }}
 #panel pre {{ margin: 0 6px 6px; padding: 16px 22px; border-radius: 10px; background: var(--c-bg); font: 400 19px/1.62 'JetBrains Mono', monospace; font-variant-ligatures: none; color: var(--c-fg); white-space: pre; }}
+/* a flat table panel: Inter on the paper, no lines between rows; the row that the voice names gets the accent fill */
+#panel.is-table {{ background: var(--paper); min-width: 860px; }}
+#panel.is-table .bar {{ font-family: 'Inter', sans-serif; }}
+#tbl {{ margin: 0 6px 8px; border-collapse: separate; border-spacing: 0 6px; font: 400 21px/1.35 'Inter', sans-serif; color: var(--ink); width: calc(100% - 12px); }}
+#tbl th {{ text-align: left; padding: 4px 18px; font: 600 13px/1.2 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }}
+#tbl td {{ padding: 12px 18px; background: var(--card-2, #F1EEE7); vertical-align: top; }}
+#tbl td:first-child {{ font-weight: 600; border-radius: 10px 0 0 10px; }} #tbl td:last-child {{ border-radius: 0 10px 10px 0; }}
+#tbl tr.is-now td {{ background: color-mix(in srgb, var(--accent) 40%, var(--paper)); box-shadow: inset 0 1.5px 0 var(--ink), inset 0 -1.5px 0 var(--ink); }}
+#tbl tr.is-now td:first-child {{ box-shadow: inset 1.5px 1.5px 0 var(--ink), inset 0 -1.5px 0 var(--ink); }}
+#tbl tr.is-now td:last-child {{ box-shadow: inset -1.5px 1.5px 0 var(--ink), inset 0 -1.5px 0 var(--ink); }}
+#c.is-gone {{ opacity: 0; }}
+/* a panel alone (no scene behind it) sits in the middle of the scene area, which ends 118 px above the bottom */
+#panel.is-alone {{ top: 353px; transform: translateX(-50%) translateY(calc(-50% + 8px)); }} #panel.is-alone.is-on {{ transform: translateX(-50%) translateY(-50%); }}
 #panel .n {{ color: var(--c-num); }} #panel .s {{ color: var(--c-str); }} #panel .m {{ color: var(--c-com); font-style: italic; }} #panel .p {{ color: var(--c-dim); }}
 </style></head>
 <body><div id="f"><div id="top"><div id="no"></div><div id="name"></div></div><div id="brand">AI Engineer, <i>from zero</i></div>
-<div id="c"></div><div id="panel"><div class="bar"><b id="ptab"></b><span id="pkind"></span></div><pre id="pre"></pre></div></div>
+<div id="c"></div><div id="panel"><div class="bar"><b id="ptab"></b><span id="pkind"></span></div><pre id="pre"></pre><table id="tbl" hidden></table></div></div>
 {sections}
 <script>{js(SITE / "bundle.js")}</script>
 <script>{js(SITE / "library.js")}</script>
@@ -167,7 +190,7 @@ section[data-say] {{ display: none; }}
 (function () {{
   var D = IsoDiagram, S = {data}, BEAT = {json.dumps(beat_of)}, stops = [], prev = null, cur = [-1, -1];
   var c = document.createElement('canvas').getContext('2d'); c.font = '600 10.5px Inter'; D.measure = function (t) {{ return c.measureText(t).width; }};
-  var KIND = {{ output: 'The real output', code: 'The real code', config: 'The real settings' }};
+  var KIND = {{ output: 'The real output', code: 'The real code', config: 'The real settings', table: 'Side by side' }};
   // the state of beat b of step s: the step base, then each beat up to b (notes add up; mark, move and panel are this beat's)
   function state(s, b) {{
     var st = S.steps[s], o = JSON.parse(JSON.stringify(st.base)), i, bt;
@@ -178,7 +201,7 @@ section[data-say] {{ display: none; }}
       if (bt.bubble !== undefined) {{ o.bubble = bt.bubble; o.bubbleAt = i; }}
       (bt.notes || []).forEach(function (n) {{ o.notes = o.notes.filter(function (m) {{ return m[0] !== n[0]; }}); o.notes.push(n.concat([i])); }});
     }}
-    bt = st.beats[b]; o.mark = bt.mark || []; o.move = bt.move || []; o.panel = bt.panel || null; o.beat = b; o.bubbleNew = o.bubbleAt === b;
+    bt = st.beats[b]; o.mark = bt.mark || []; o.move = bt.move || []; o.panel = bt.panel || null; o.row = bt.row === undefined ? [] : [].concat(bt.row); o.beat = b; o.bubbleNew = o.bubbleAt === b;
     return o;
   }}
   function esc(t) {{ return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }}
@@ -203,11 +226,18 @@ section[data-say] {{ display: none; }}
     }});
     var p = st.panel ? S.panels[st.panel] : null;
     if (p) {{
-      document.getElementById('ptab').textContent = p.title; document.getElementById('pkind').textContent = KIND[p.kind] || 'The real thing';
-      document.getElementById('pre').innerHTML = p.lines.map(hl).join('\\n');
+      document.getElementById('ptab').textContent = p.title; document.getElementById('pkind').textContent = p.label || KIND[p.kind] || 'The real thing';
+      var tb = p.kind === 'table', tbl = document.getElementById('tbl');
+      document.getElementById('pre').hidden = tb; tbl.hidden = !tb;
+      if (tb) tbl.innerHTML = '<tr>' + p.head.map(function (h) {{ return '<th>' + esc(h) + '</th>'; }}).join('') + '</tr>' +
+        p.rows.map(function (r, i) {{ return '<tr' + (st.row.indexOf(i) >= 0 ? ' class="is-now"' : '') + '>' + r.map(function (x) {{ return '<td>' + esc(x) + '</td>'; }}).join('') + '</tr>'; }}).join('');
+      else document.getElementById('pre').innerHTML = p.lines.map(hl).join('\\n');
     }}
     document.getElementById('panel').classList.toggle('is-on', !!p);
-    document.getElementById('c').classList.toggle('is-back', !!p);
+    document.getElementById('panel').classList.toggle('is-table', !!(p && p.kind === 'table'));
+    document.getElementById('c').classList.toggle('is-back', !!p && !p.alone);
+    document.getElementById('c').classList.toggle('is-gone', !!(p && p.alone));
+    document.getElementById('panel').classList.toggle('is-alone', !!(p && p.alone));
     prev = {{ s: s, st: st }};
   }}
   window.CONCEPT = {{ steps: S.steps.length, beats: function (s) {{ return S.steps[s].beats.length; }}, draw: draw }};
