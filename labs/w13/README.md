@@ -19,7 +19,7 @@ Before you start, check four things:
 - The Ollama app is open, with `qwen3.5:4b` and `nomic-embed-text` pulled (`make models`, lesson w00s).
 - The helper from Capstone, part 1 works: `zsh helper/checkpoint.sh` runs to the end.
 - `make up` is running, for Phoenix in w13d1.
-- Your Claude and OpenAI keys are in the Keychain (lesson w00s).
+- Optional, only for the paid path: your Claude or OpenAI key is in the shell session, typed with `read -s` (lesson w00s). No key is stored in a file.
 
 | Lesson | Files | Main commands |
 |---|---|---|

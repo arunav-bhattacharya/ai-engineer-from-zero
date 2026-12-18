@@ -1,5 +1,5 @@
 # helper/gcp_setup.sh: one-time Google Cloud setup for the helper on Cloud Run.
-# Run from the repo root: zsh helper/gcp_setup.sh
+# Run from the repo root: zsh helper/gcp_setup.sh (it asks for each key with hidden input; no key is needed for the course)
 # First: brew install --cask gcloud-cli, then gcloud init (pick a project that has billing turned on).
 # If you did the optional Google Cloud steps in w10d9, the "already there" lines are expected.
 set -uo pipefail
@@ -13,10 +13,16 @@ gcloud artifacts repositories create bots --repository-format=docker --location=
   || echo "  repository bots: already there"
 gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet       # lets docker push to Artifact Registry
 
-# Each key goes straight from your Keychain into Secret Manager: no file, no shell history.
+# Each value goes from hidden input (or from the variable that you exported in this shell) straight into
+# Secret Manager: no file, no shell history, nothing on the screen. Press Enter to skip a secret that you do not use.
+typeset -A VARS=(anthropic-api-key ANTHROPIC_API_KEY openai-api-key OPENAI_API_KEY helper-demo-key HELPER_DEMO_KEY)
 for name in $SECRETS; do
-  security find-generic-password -a "$USER" -s "$name" -w | gcloud secrets create "$name" --data-file=- \
-    || echo "  secret $name: already there, or not in your Keychain yet"
+  val=${(P)VARS[$name]:-}
+  if [[ -z $val ]]; then read -rs "val?  $name (${VARS[$name]}, hidden, Enter to skip): "; echo; fi
+  if [[ -z $val ]]; then echo "  secret $name: skipped"; continue; fi
+  printf '%s' "$val" | gcloud secrets create "$name" --data-file=- > /dev/null \
+    && echo "  secret $name: stored" || echo "  secret $name: already there"
+  unset val
 done
 
 # The service runs as its own account, which may read these three secrets and nothing else.

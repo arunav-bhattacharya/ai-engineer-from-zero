@@ -1,6 +1,6 @@
 # Week 9: Advanced agents
 
-Run everything from the repo root (`~/code/ai-from-zero-labs`). Setup (uv, Ollama, Keychain keys, direnv, the Temporal CLI) is in lesson w00s. Reset the fake bill-pay data any time with `uv run python w08/billpay_db.py`; every w09/ file reads it through `from w08 import billpay_tools`. One-off scripts live in `w09/`; the shared project this section starts lives at the root: `mas/` (w09d9 to w09d11).
+Run everything from the repo root (`~/code/ai-from-zero-labs`). Setup (uv, Ollama, direnv, the Temporal CLI) is in lesson w00s. No key is needed; a paid API is optional, with a key typed into the shell session (lesson w00s). Reset the fake bill-pay data any time with `uv run python w08/billpay_db.py`; every w09/ file reads it through `from w08 import billpay_tools`. One-off scripts live in `w09/`; the shared project this section starts lives at the root: `mas/` (w09d9 to w09d11).
 
 | Lesson | Files | Main command |
 |---|---|---|

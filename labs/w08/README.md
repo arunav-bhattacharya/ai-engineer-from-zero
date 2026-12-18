@@ -1,6 +1,6 @@
 # Week 8: Tools and agents
 
-Run everything from the repo root (`~/code/ai-from-zero-labs`). Start the Ollama app first. Setup (uv, Ollama, Keychain keys, direnv) is in lesson w00s. One-off scripts live in `w08/`; the two shared projects of this section live at the root: `rag_agent/` (w08d8) and `lg/` (w08d9).
+Run everything from the repo root (`~/code/ai-from-zero-labs`). Start the Ollama app first. Setup (uv, Ollama, direnv) is in lesson w00s. No key is needed; a paid API is optional, with a key typed into the shell session (lesson w00s). One-off scripts live in `w08/`; the two shared projects of this section live at the root: `rag_agent/` (w08d8) and `lg/` (w08d9).
 
 | Lesson | Files | Main command |
 |---|---|---|
