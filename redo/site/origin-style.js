@@ -51,6 +51,20 @@
     ['Cause', 'Hand', 'wght@400..800'], ['Delius', 'Hand', ''], ['Iansui', 'Hand', '']
   ];
   FONTS.push(['Grandstander', 'Rounded', 'wght@400..800'], ['Bricolage Grotesque', 'Sans', 'opsz,wght@12..96,400..800']);
+  // Seven faces the owner added. Three are on Google Fonts. Four are not: their files come from jsDelivr, as [weight, url] faces (fifth field).
+  var JSD = 'https://cdn.jsdelivr.net/', REC = JSD + 'gh/arrowtype/recursive@v1.085/fonts/ArrowType-Recursive-1.085/Recursive_Web/woff2_static/RecursiveMonoCslSt-',
+    SHANNS = JSD + 'gh/kaBeech/serious-shanns@v6.0.0/SeriousShanns/otf/SeriousShanns-', FANT = JSD + 'npm/@fontsource/fantasque-sans-mono@5/files/fantasque-sans-mono-latin-';
+  FONTS.push(['Mandali', 'Sans', ''], ['Huninn', 'Rounded', ''], ['Sono', 'Mono', 'wght@200..800'],
+    ['Comic Mono', 'Mono', '', null, [[400, JSD + 'npm/comic-mono@0.0.1/ComicMono.ttf'], [700, JSD + 'npm/comic-mono@0.0.1/ComicMono-Bold.ttf']]],
+    ['Serious Shanns', 'Mono', '', null, [[400, SHANNS + 'Regular.otf'], [700, SHANNS + 'Bold.otf']]],
+    ['Fantasque Sans Mono', 'Mono', '', null, [[400, FANT + '400-normal.woff2'], [700, FANT + '700-normal.woff2']]],
+    ['Recursive Mono Casual', 'Mono', '', null, [[400, REC + 'Regular.woff2'], [500, REC + 'Med.woff2'], [700, REC + 'Bold.woff2']]]);
+  // A face with files of its own gets its @font-face rules once, when it is first needed
+  function addFaces(f) {
+    var s = document.createElement('style');
+    s.textContent = f[4].map(function (w) { return '@font-face{font-family:"' + f[0] + '";font-weight:' + w[0] + ';font-style:normal;font-display:swap;src:url("' + w[1] + '")}'; }).join('');
+    document.head.appendChild(s);
+  }
   var FALLBACK = { Mono: 'ui-monospace, monospace', Sans: 'system-ui, sans-serif', Rounded: 'system-ui, sans-serif', Serif: 'Georgia, serif', Hand: '"Inter", system-ui, sans-serif' };
   var info = function (name) { for (var i = 0; i < FONTS.length; i++) if (FONTS[i][0] === name) return FONTS[i]; return null; };
   var stack = function (name) { var f = info(name); return f[3] || '"' + name + '", ' + FALLBACK[f[1]]; };
@@ -125,6 +139,7 @@
     if (!f || f[3] || !document.fonts) return Promise.resolve();
     if (!loaded[name]) {
       loaded[name] = 1;
+      if (f[4]) { addFaces(f); loaded[name] = true; return Promise.all(f[4].map(function (w) { return document.fonts.load(w[0] + ' 16px "' + name + '"'); })).catch(function () {}); }
       var l = document.createElement('link'); l.rel = 'stylesheet';
       l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + (f[2] ? ':' + f[2] : '') + '&display=swap';
       document.head.appendChild(l);
@@ -192,7 +207,8 @@
   function previews() {
     if (previewOn) return;
     previewOn = true;
-    var names = FONTS.filter(function (f) { return !f[3] && !loaded[f[0]]; }).map(function (f) { return f[0]; }), chars = {};
+    FONTS.forEach(function (f) { if (f[4] && !loaded[f[0]]) { loaded[f[0]] = true; addFaces(f); } });   // whole files: there is no subset service for these
+    var names = FONTS.filter(function (f) { return !f[3] && !f[4] && !loaded[f[0]]; }).map(function (f) { return f[0]; }), chars = {};
     if (!names.length) return;
     FONTS.forEach(function (f) { f[0].split('').forEach(function (c) { chars[c] = 1; }); });
     var l = document.createElement('link'); l.rel = 'stylesheet';
