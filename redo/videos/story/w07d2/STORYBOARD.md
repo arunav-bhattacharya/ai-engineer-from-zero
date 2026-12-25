@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The wrong answers pile up |  | 39 s |
-| 2 | The issue on GitHub |  | 31 s |
-| 3 | A score does not tell you why |  | 26 s |
-| 4 | Thirty hats come back |  | 26 s |
-| 5 | Piles on the table |  | 29 s |
-| 6 | This is error analysis |  | 31 s |
-| 7 | The record of one answer |  | 33 s |
-| 8 | Read from the top |  | 39 s |
-| 9 | One note for each answer |  | 37 s |
-| 10 | Thirteen notes, four groups |  | 34 s |
-| 11 | One issue for the largest group |  | 29 s |
-| 12 | Larger model or better search? |  | 37 s |
-| 13 | Repair, then count again |  | 32 s |
-| 14 | One dangerous answer |  | 36 s |
-| 15 | When to read, and how much |  | 28 s |
-| 16 | Dos and don’ts |  | 45 s |
-| 17 | The whole picture, and your turn |  | 31 s |
+| 1 | The wrong answers pile up |  | 41 s |
+| 2 | The issue on GitHub |  | 32 s |
+| 3 | A score does not tell you why |  | 27 s |
+| 4 | Thirty hats come back |  | 27 s |
+| 5 | Piles on the table |  | 30 s |
+| 6 | This is error analysis |  | 33 s |
+| 7 | The record of one answer |  | 35 s |
+| 8 | Read from the top |  | 40 s |
+| 9 | One note for each answer |  | 39 s |
+| 10 | Thirteen notes, four groups |  | 36 s |
+| 11 | One issue for the largest group |  | 30 s |
+| 12 | Larger model or better search? |  | 39 s |
+| 13 | Repair, then count again |  | 34 s |
+| 14 | One dangerous answer |  | 38 s |
+| 15 | When to read, and how much |  | 29 s |
+| 16 | Dos and don’ts |  | 47 s |
+| 17 | The whole picture, and your turn |  | 32 s |
 
-Total: about 9:25.
+Total: about 9:48.
 
 ### 1. The wrong answers pile up
 

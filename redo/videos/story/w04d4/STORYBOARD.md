@@ -21,26 +21,26 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The right line under the pile |  | 41 s |
-| 2 | The fee of last year |  | 18 s |
-| 3 | One line of code changed |  | 33 s |
-| 4 | A folder for a substitute teacher |  | 30 s |
-| 5 | A thin folder works better |  | 32 s |
-| 6 | Two rules for one fee |  | 31 s |
-| 7 | More text, less attention |  | 36 s |
-| 8 | The name of this work |  | 29 s |
-| 9 | First, choose the pages |  | 26 s |
-| 10 | Then, shorten the chat |  | 26 s |
-| 11 | The question goes last |  | 27 s |
-| 12 | The same question again |  | 32 s |
-| 13 | Too little is a fault too |  | 27 s |
-| 14 | Count each part |  | 29 s |
-| 15 | Your coding assistant has a context too |  | 44 s |
-| 16 | When do you need this? |  | 31 s |
-| 17 | Dos and don’ts |  | 48 s |
-| 18 | The whole picture, and your turn |  | 30 s |
+| 1 | The right line under the pile |  | 43 s |
+| 2 | The fee of last year |  | 19 s |
+| 3 | One line of code changed |  | 34 s |
+| 4 | A folder for a substitute teacher |  | 31 s |
+| 5 | A thin folder works better |  | 34 s |
+| 6 | Two rules for one fee |  | 32 s |
+| 7 | More text, less attention |  | 37 s |
+| 8 | The name of this work |  | 30 s |
+| 9 | First, choose the pages |  | 27 s |
+| 10 | Then, shorten the chat |  | 27 s |
+| 11 | The question goes last |  | 29 s |
+| 12 | The same question again |  | 34 s |
+| 13 | Too little is a fault too |  | 28 s |
+| 14 | Count each part |  | 30 s |
+| 15 | Your coding assistant has a context too |  | 46 s |
+| 16 | When do you need this? |  | 33 s |
+| 17 | Dos and don’ts |  | 50 s |
+| 18 | The whole picture, and your turn |  | 31 s |
 
-Total: about 9:29.
+Total: about 9:52.
 
 ### 1. The right line under the pile
 
