@@ -1,230 +1,226 @@
 # Code checks: storyboard
 
-**Claim:** If a plain rule can find a fault, let a small piece of code find it, and test that code too.
+**Claim:** When plain code can decide a rule, let a small tested function read every answer, and keep the model and the person for what code cannot see.
 
-**The idea:** A help bot names a source that does not exist, and Victor cannot read thousands of answers. At a fair, a bar in front of a ride does such a job: each child must be taller than it, and a man looks at the rest. A code check is the bar, and a second model is the man. The bar can hang in the wrong place, so somebody must test it.
+**The idea:** Victor has a wrong answer that sounds right. He writes one function for one rule, tests it with pytest, runs it over twenty-one answers, and sees where words are not enough.
 
 | Real thing | In the story |
 |---|---|
-| A code check | The bar in front of the ride |
-| The rule | The height of the bar |
-| One answer | One child |
-| The second model | The man who asks if the child is afraid |
-| The tests of a check | Three sticks under the bar |
+| Each child | One answer of the bot |
+| The bar and its height | The code check and its rule |
+| The man who looks at the face | The second model |
 
 ## Where the comparison stops
 
-1. The bar measures one thing only, and it is always in front of the ride. A code check can also run later and only count.
-2. A child has no words, so the traps of text (three dollars in thirty dollars, two and 2) have no partner at the fair. They are flat.
-3. The answers, the code and the scores 0.12 and 0.80 come from the page. The rates of the checks and the numbers of the report are examples.
+1. The bar stops a child before the ride. A check in your tests reads the answer after it is written.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A source that does not exist | Flat | 15 s |
-| 2 | Thousands of answers | Flat | 18 s |
-| 3 | A few lines find it | Flat | 17 s |
-| 4 | Code, a model, a person | Flat | 29 s |
-| 5 | The bar in front of the ride | 3D | 24 s |
-| 6 | The bar is the check | Both | 18 s |
-| 7 | Rules that code can read | Flat | 25 s |
-| 8 | Look at the end result | Flat | 15 s |
-| 9 | One check, one rule | Flat | 25 s |
-| 10 | Test the check itself | Flat | 25 s |
-| 11 | A bar in the wrong place | 3D | 22 s |
-| 12 | Three dollars in thirty dollars | Flat | 32 s |
-| 13 | Right words, wrong check | Flat | 27 s |
-| 14 | The score that likes copies | Flat | 34 s |
-| 15 | In front of the customer | Flat | 26 s |
-| 16 | Later, over many replies | Flat | 20 s |
-| 17 | What to remember | Flat | 34 s |
+| 1 | The answer that sounds right |  | 33 s |
+| 2 | One issue on GitHub |  | 29 s |
+| 3 | Who can grade an answer? |  | 26 s |
+| 4 | The bar in front of the ride |  | 32 s |
+| 5 | The same order for the bot |  | 23 s |
+| 6 | The first check |  | 32 s |
+| 7 | Twenty-one answers at once |  | 25 s |
+| 8 | Which rules can code read? |  | 33 s |
+| 9 | One check for one rule |  | 27 s |
+| 10 | Test the check |  | 27 s |
+| 11 | Three dollars in thirty dollars |  | 32 s |
+| 12 | A right answer that fails |  | 39 s |
+| 13 | The score that likes copies |  | 33 s |
+| 14 | Stop it, or count it |  | 31 s |
+| 15 | Do you need a code check? |  | 29 s |
+| 16 | Dos and don'ts |  | 32 s |
+| 17 | The whole picture, and your turn |  | 28 s |
 
-Total: about 6:46.
+Total: about 8:31.
 
-### 1. A source that does not exist
+### 1. The answer that sounds right
 
-**Picture:** The chat of the help bot: the answer with [5]. At the right the four sources of the search, and an empty fifth place.
+**Picture:** A customer with a phone. Answers of the bot fly through an open frame of thick glass, and the wrong one gets to the customer. Then a gate with one rule comes down, and it holds the next wrong answer.
 
-1. Victor looks after a help bot for bills.
-2. One answer says that the late fee is thirty dollars, and it names source five.
-3. But the search sent only four sources to the bot.
-4. Source five does not exist.
+1. A customer writes to your help bot: I paid at nine in the evening. Is that late?
+2. The bot says: no, your payment is not late.
+3. But it is late. After eight, a payment counts for the next day. So the customer pays a late fee.
+4. The bot writes hundreds of answers, and nobody can read them all.
+5. This needs a code check: a few lines of plain code that test one rule in an answer.
+6. In this video, you write a check, you test it, and you learn which faults it cannot see.
 
-### 2. Thousands of answers
+### 2. One issue on GitHub
 
-**Picture:** Victor in front of a wall of answers. One of them is red. A customer opens a wrong page.
+**Picture:** The issue, Victor, and the list of test questions with the facts that a right answer needs.
 
-1. The bot gives thousands of answers, and Victor cannot read them all.
-2. A customer who trusts a wrong source reads the wrong page.
-3. Which faults can a few lines of code find for him, and which faults can they not find?
-4. Keep that question in mind.
+1. Victor is the developer of this bot, and the wrong answer is now an issue on GitHub.
+2. He can repair this one answer. But his next change to the bot can break another one.
+3. He has a list of twenty-one test questions. Each one has the facts that a right answer needs.
+4. For this question, the fact is: next business day.
+5. After each change, somebody must compare twenty-one answers with this list.
+6. Victor does not want to do that by hand.
 
-### 3. A few lines find it
+### 3. Who can grade an answer?
 
-**Picture:** The real code reads the number 5 and compares it with 4. The result is a fail with its reason.
+**Picture:** A table with three graders: code, a second model, a person. Speed, result, limit.
 
-1. A few lines of code find this fault at once.
-2. They read the number of the source, and they compare it with the number of sources in the search.
-3. This is a code check: a small piece of code that tests one rule in an answer.
+1. Three kinds of graders can read an answer and say pass or fail.
+2. Code is fast, it costs almost nothing, and its result is always the same. But it reads only words.
+3. A second model understands more. But it costs money, and its result can change.
+4. A person understands most, but a person is slow.
+5. So start with code. When code can decide a rule, you need no model and no person for it.
 
-### 4. Code, a model, a person
+### 4. The bar in front of the ride
 
-**Picture:** A table with three graders fills row by row, then the order one, two, three.
+**Picture:** 3D: a fair with a fast ride. In front of it stands a post with a bar, and a man looks at the children.
 
-1. An answer can have three kinds of grader.
-2. Code is fast, and it gives the same result each time.
-3. A second model understands more, but it costs more, and its result can change.
-4. A person is the best grader, but slow and expensive.
-5. So Victor uses them in that order.
-6. If code can decide a rule, he needs no model and no person for it.
-7. Code first, a model second, and a person at the root of both.
-
-### 5. The bar in front of the ride
-
-**Picture:** The fair: a ride, a fence with a bar, children. One child is too small. A man at the ride asks a child.
-
-1. Victor knows such a rule from a fair with his daughter.
+1. First the fast one, then the one who understands: Victor knows this order from a fair.
 2. In front of a fast ride stands a bar, and each child must be taller than this bar.
-3. It is fast, and it gives the same result for each child.
-4. But the bar does not know if a child is afraid.
-5. A man at the ride looks at the face of the child, and he asks.
+3. The bar takes one second, and it is the same for each child.
+4. But the bar does not see that a tall child is afraid.
+5. A man at the ride sees it. He looks at the face, and he asks.
+6. So the bar comes first, and the man looks only at the children who pass it.
 
-### 6. The bar is the check
+### 5. The same order for the bot
 
-**Picture:** The same place. The bar gets the name code check, the child gets the name answer, the man gets the name second model.
+**Picture:** A table that fills row by row: at the fair, in the bot, what it does.
 
-1. The bar is the code check, and its height is the rule.
+1. Now give each part its real name.
 2. Each child is one answer of the bot.
-3. The man is the second model: he understands more, but he needs more time.
-4. So the bar comes first, and the man looks only at the children who pass.
+3. The bar is the code check, and its height is the rule.
+4. The man is the second model: he sees more, but he needs more time.
+5. A code check is one small function. It gets an answer, and it returns pass or fail with a reason.
 
-### 7. Rules that code can read
+### 6. The first check
 
-**Picture:** Victor and his list of failures. One row after the other gets its example from an answer.
+**Picture:** The editor: a function with one rule. Beside it the test case and the answer. Below it the result with its reason.
 
-1. Victor goes through his list of failures.
-2. Many of them break a plain rule.
-3. Code can check the form of an answer.
-4. Code can check that the answer names a source, and that this source is the right one.
-5. It can check that a fact is there, such as the fee of thirty dollars.
-6. And it can find what must never appear, such as a card number.
+1. This is the check for the wrong answer, in a short form.
+2. The function gets the test case and the answer of the bot.
+3. The test case has the facts that must be in the answer.
+4. For each fact, the code looks for the words in the answer.
+5. If a fact is missing, the check fails, and it returns the reason: missing, next business day.
+6. If all facts are there, it returns pass.
+7. This reason is important. Victor reads one line, and he knows what to repair.
 
-### 8. Look at the end result
+### 7. Twenty-one answers at once
 
-**Picture:** The bot says: paid. An arrow goes to the database, where the row is missing.
+**Picture:** 3D: the answers fly to the gate. Seventeen pass, and four stay in a tray in front of it. Two of them get larger.
 
-1. If the bot takes actions, check the end result.
-2. Is the payment really in the database?
-3. The order of the steps matters less.
-4. For each failure, first ask if a plain rule can find it.
+1. Victor sends all twenty-one questions to the bot. The answers take almost two minutes.
+2. Then the checks read all of them in two milliseconds.
+3. Seventeen answers pass, and four fail.
+4. One is the payment at nine. Another one says that autopay is still on, but it is paused.
+5. The other two miss the highest amount, and the late fee.
+6. Victor reads only four answers, and not twenty-one.
 
-### 9. One check, one rule
+### 8. Which rules can code read?
 
-**Picture:** The real function with its rule and its reason. Then four checks with a rate each, and one average that hides the bad one.
+**Picture:** A list that fills line by line: the fault and the check for it. Then the end result in the database.
 
-1. Victor writes each check as one small function.
-2. It tests one rule, and it returns pass or fail, with a short reason.
-3. So each failure has one meaning.
-4. An answer passes only if every check passes.
-5. Do not mix the checks into one average score.
-6. In an average, one rule can get much worse, and nobody sees it.
-7. Report a rate for each check instead.
+1. A fact is only one kind of rule. Which other faults can plain code see?
+2. This bot gets help texts from a search, and it names its source by number.
+3. One answer names source five, but the search sent only four. Code can count that.
+4. An answer shows a card number. Code can find a long row of digits.
+5. An answer must be JSON for the next program. Code can read it and look for each key.
+6. And if the bot takes an action, check the end result: is the payment really in the database?
 
-### 10. Test the check itself
+### 9. One check for one rule
 
-**Picture:** Three answers go into one check: good, bad, difficult. The test run is green.
+**Picture:** Left: one large check with one number. Right: a small check for each rule with its own rate.
 
-1. A check is code, so it can have bugs.
-2. A wrong check reports wrong results with full confidence.
-3. So Victor tests each check with three answers.
-4. A good one must pass, a bad one must fail, and one is difficult on purpose.
-5. These tests need no model, and they run in less than a second.
-6. Write one function for one rule, and test the check itself.
+1. Do not put all rules into one large check with the name: answer is good.
+2. When it fails, you do not know why.
+3. Write one small function for each rule, and give it the name of the rule.
+4. An answer passes only if each check passes.
+5. And count each check alone, because an average can hide a fault.
+6. Here, one answer has no source, and four miss a fact. So Victor starts with the facts.
 
-### 11. A bar in the wrong place
+### 10. Test the check
 
-**Picture:** The bar at the fair hangs too low, a small child goes in. Then three sticks stand below the bar.
+**Picture:** The editor with three tests, and the terminal with pytest. Then a fault in the check: one test fails.
 
-1. At the fair, the bar can also be wrong.
-2. One morning, it hangs ten centimeters too low.
-3. It lets a small child into the ride, and nobody sees a problem.
-4. So the man tests the bar each morning with three sticks.
-5. One stick is long enough, one is too short, and one is only a little too short.
+1. A check is code, so it can have a fault too. Then it gives a wrong result each time.
+2. So Victor writes three small tests for each check, in pytest.
+3. A good answer must pass. A bad answer must fail. And one answer is difficult on purpose.
+4. The tests need no model, and they run in less than a second.
+5. Then he breaks the check on purpose, and one test fails. Now he knows that the tests work.
 
-### 12. Three dollars in thirty dollars
+### 11. Three dollars in thirty dollars
 
-**Picture:** The answer with $30. The search for $3 finds its first two signs. The guard looks at the next sign.
+**Picture:** 3D: the answer as a row of blocks. The search for dollar three finds the start of thirty. Then a guard block stands on each side.
 
-1. Now Victor writes a check for a fee of three dollars.
-2. The answer of the bot says thirty dollars.
-3. Pause, and make a guess.
-4. Does a simple text search find three dollars in that answer?
-5. Yes, it does.
-6. The dollar sign and the digit three are the start of thirty dollars.
-7. So the check passes a wrong answer.
-8. Victor adds a guard: no other digit can stand directly before or after the number.
-9. For money, he compares the amounts in cents.
+1. This case is difficult. A debit card payment costs three dollars, so the check looks for that.
+2. But the bot says thirty dollars. Does the check pass or fail?
+3. It passes, because thirty dollars also starts with a dollar sign and a three.
+4. So the check lets a wrong answer through.
+5. Victor adds a guard: no other digit can stand directly before or after the number.
+6. Now the check fails, and that is right.
+7. For money, he compares amounts and not letters. So the bot can also write the cents.
 
-### 13. Right words, wrong check
+### 12. A right answer that fails
 
-**Picture:** The answer has the word two, the check wants the digit. Then two forms are allowed. Friday goes to a model.
+**Picture:** Three pairs: what the check wants and what the bot writes. Two get a repair, and the last one goes to a model.
 
-1. The opposite fault is also common.
-2. The check wants the digit two in "two days", and the bot writes the word.
-3. The answer is right, and the check fails it.
-4. So he allows both forms.
-5. Some facts are not text at all.
-6. "Friday" and "the business day before" can both be right.
-7. A model must judge those.
-8. When a check fails a good answer, repair the check.
+1. The other fault is just as bad: the answer is right, and the check says fail.
+2. The check looks for the digit two, and the bot writes the word two. So allow both forms.
+3. It can also go the other way. The bot says: the fee is not thirty dollars. The amount is there.
+4. But the meaning is the opposite. So the check also looks for a no or a not before the amount.
+5. This finds the usual cases, and not all of them.
+6. But some facts have no fixed words. Friday, or the day before the weekend: both can be right.
+7. Code cannot decide that. Give this rule to a second model.
 
-### 14. The score that likes copies
+### 13. The score that likes copies
 
-**Picture:** The reference and two answers. The shared words light up. Two bars: 0.12 and 0.80.
+**Picture:** One reference answer, and two answers with their scores: right with new words, low. Wrong with copied words, high.
 
-1. Some test cases have a reference answer, a good answer that a person wrote before.
-2. It seems easy to score each new answer against it.
-3. One such score counts the words that both answers share.
-4. Victor tries it.
-5. A right answer in new words gets only zero point one two.
-6. The wrong answer says three hundred dollars, and it gets zero point eight.
-7. It copied almost every word of the reference, and changed only the number.
-8. Use such scores as cheap signals.
-9. When a fact matters, check the fact in code.
+1. Some teams do not write rules. They have one good answer, and they score all others against it.
+2. A usual score counts the words that both answers share.
+3. Victor tries it. The good answer says: the late fee is thirty dollars.
+4. The best score is one. A right answer in new words gets only zero point one two.
+5. A wrong answer says three hundred dollars, and it gets zero point eight. It copied the rest.
+6. So use such a score only as a hint, and test each important fact with its own check.
 
-### 15. In front of the customer
+### 14. Stop it, or count it
 
-**Picture:** The check stands between the bot and the customer. The card number stops. An order number stops too, and it goes into the log.
+**Picture:** Two places on one track: in front of the customer the check blocks, after it the check counts.
 
-1. One check finds card numbers in a reply.
-2. Victor can use it in two places.
-3. He can run it before the customer sees the reply.
-4. Then it is a guardrail, and it blocks the reply.
-5. It must be fast, and a false alarm now hurts a real customer.
-6. For example, a long order number can seem like a card number.
-7. So he logs each time that it blocks.
+1. You can run the same check in two places.
+2. Before the customer sees the answer, it is a guardrail. It can block the answer.
+3. A card number needs this.
+4. But a false alarm hurts a real customer: here, a long order number is blocked too.
+5. After the answer, or in your tests, it is an evaluator. It blocks nothing, and it counts.
+6. A missing fact belongs there, because the list of right facts exists only for the test questions.
+7. Decide this for each check.
 
-### 16. Later, over many replies
+### 15. Do you need a code check?
 
-**Picture:** The same check reads a pile of replies and fills a report. One leak stops the release.
+**Picture:** Three questions, each with yes and what to do.
 
-1. He can also run it later, over many replies.
-2. Then it is an evaluator.
-3. It blocks nothing, and it counts the failures for a report.
-4. In his tests, one leaked card number stops the release, whatever the rate.
-5. Decide for each check if it stops a reply, or counts it.
+1. You meet code checks in help bots, in agents, and where a program reads the output of a model.
+2. Can you write the rule in one sentence, with no word like good or friendly? Then use code.
+3. Must the answer have a fixed form, such as JSON? Then use code, on each answer.
+4. Is it about meaning or tone? Then use a second model, and check that model with people.
+5. Did the fault happen only one time? First add a test question, and then decide.
 
-### 17. What to remember
+### 16. Dos and don'ts
 
-**Picture:** Five cards, one for each idea. Then the lab.
+**Picture:** Two columns: do and do not, each line with its reason.
 
-1. Code finds faults that break a plain rule such as a false source, a wrong amount or a card number.
-2. It cannot judge meaning.
-3. A model or a person must do that.
-4. Write one small check for each rule, and test the check.
-5. Guard your numbers, and allow different words for the same fact.
-6. Do not trust a score that only counts shared words.
-7. And decide which checks stop a reply.
-8. Now go to the lab on the page.
-9. Write one check of your own, and then break it on purpose.
+1. Return a reason with each fail, because you read many of them.
+2. Test each check with a good, a bad and a difficult answer, because a check can be wrong too.
+3. Run the checks on each pull request, because they are fast and need no model.
+4. Do not mix the results into one average, because it hides the rule that got worse.
+5. Do not change the bot when the check is wrong, because then you repair the wrong thing.
+6. Do not write a rule for meaning, because code reads only words.
+
+### 17. The whole picture, and your turn
+
+**Picture:** A track: pull request, test questions, checks, reasons. Then one thing to do.
+
+1. Look at the full way one more time.
+2. Victor opens a pull request. The bot answers the test questions, and the checks read each answer.
+3. A new fail stops the pull request and shows the reason.
+4. Now take one wrong answer of your own bot, and write its rule in one sentence.
+5. Write a small function for it, and three tests.
+6. Then run it over all answers that you have. You will probably find the same fault again.

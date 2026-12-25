@@ -36,5 +36,5 @@
     ], 'One row of a fee table in two versions. As plain text, the table becomes a stream of words: payment method, fee, posts, debit card at the end of chunk 1, and $3 and same day at the start of chunk 2. So $3 lost its row. As markdown in one chunk, the header row payment method, fee, posts stays above the row debit card, $3, same day.');
   }
 
-  window.LESSON_FIGS = { repair: repair, table: table };
+  window.LESSON_FIGS = { repair: repair };
 })();

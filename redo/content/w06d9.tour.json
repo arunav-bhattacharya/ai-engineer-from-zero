@@ -6,121 +6,152 @@
    "title": "Four of eleven payments",
    "beats": [
     {
-     "text": "Daniel asks his bill app: how much did I pay for water this year?"
+     "text": "A customer asks for the total, and the bot searches."
     },
     {
-     "text": "The search brings the four closest payments, but eleven payments fit."
+     "text": "The search brings four of eleven payments."
     },
     {
-     "text": "So the model adds only four, and its total is far too small."
+     "text": "The bot adds the four, and the total is wrong."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "A search brings a sample. A total needs each row that fits."
+    "A sample looks like an answer."
    ]
   },
   {
-   "title": "A query on all rows",
+   "title": "The model writes, your code runs",
    "beats": [
     {
-     "text": "The payments stand in a database, and a query can read all of them."
+     "text": "The tool gives the question to the model, and a query comes back."
     },
     {
-     "text": "The model gets a description of the table, and it writes the query."
+     "text": "The code checks it and runs it on the database."
     },
     {
-     "text": "Eleven rows fit, and the database sends back one number: 466.",
-     "say": "Eleven rows fit, and the database sends back one number: four hundred and sixty-six."
+     "text": "One number goes to the model, and the customer gets a sentence."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "The model writes the query, and the database adds the rows."
+    "The model writes a text. Your code runs it."
+   ]
+  },
+  {
+   "title": "What the model must see",
+   "beats": [
+    {
+     "text": "The real tables stay hidden behind a view."
+    },
+    {
+     "text": "The view has clear names and only one customer."
+    },
+    {
+     "text": "The model gets this description with each question."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Say in one sentence what a row means."
    ]
   },
   {
    "title": "Four walls",
    "beats": [
     {
-     "text": "A model also makes mistakes, so code reads each query before it runs."
+     "text": "The code reads the query first, and a delete stops there."
     },
     {
-     "text": "A query that deletes payments stops at this check."
+     "text": "The database user can open only the view, so the card numbers stay closed."
     },
     {
-     "text": "Behind it, the database itself is read-only and shows only a few views."
-    },
-    {
-     "text": "A last limit stops each query after two seconds."
+     "text": "A huge query stops after two seconds."
     }
    ],
    "rule": [
-    "tip",
+    "next",
     "Rule",
-    "A rule in the prompt is a request. Put the walls into code and into the database."
+    "Put the rules where the model cannot change them."
    ]
   },
   {
    "title": "Errors and wrong totals",
    "beats": [
     {
-     "text": "Sometimes the database sends an error, for example for a wrong column name."
+     "text": "A query with a wrong name brings an error, and the tool tries again."
     },
     {
-     "text": "The error goes back to the model with the real names, and the next query runs."
+     "text": "A query with no status brings a wrong sum and no error."
     },
     {
-     "text": "But a wrong total brings no error, so nobody warns Daniel."
-    },
-    {
-     "text": "A small test finds it: questions with known answers, and the rows compared."
+     "text": "A test with known answers finds this one."
     }
    ],
    "rule": [
     "warn",
-    "The trap",
-    "The worst query runs, and its number is wrong."
+    "Watch for",
+    "A query that runs can still be wrong."
    ]
   },
   {
    "title": "Tables on a page",
    "beats": [
     {
-     "text": "Some answers stand in a table on a page, such as the price of water."
+     "text": "A table on a page has a header and rows."
     },
     {
-     "text": "One row alone does not say what its numbers mean: two of ten answers are right."
+     "text": "Cut from its header, a row is only numbers, and the model guesses."
     },
     {
-     "text": "With the header above the row, all ten are right."
+     "text": "With the header, each number has its name."
     }
    ],
    "rule": [
-    "tip",
-    "Tip",
-    "Keep a table in one piece, or repeat its header in each piece."
+    "next",
+    "Rule",
+    "Keep the header with each piece."
    ]
   },
   {
    "title": "Pictures without text",
    "beats": [
     {
-     "text": "The water bill also has a chart, and a chart has no text to search."
+     "text": "The search looks for text, and a chart has none."
     },
     {
-     "text": "A model that reads images describes the chart in words."
+     "text": "A model that reads images writes a description."
     },
     {
-     "text": "Now the search finds this description, and Daniel gets his answer."
+     "text": "The search finds the description, and with it the chart."
     }
    ],
    "rule": [
-    "next",
-    "Start here",
-    "Start with descriptions. Search page images only when your own test shows the need."
+    "tip",
+    "Tip",
+    "Save the file name next to the description."
+   ]
+  },
+  {
+   "title": "Search, query, or picture?",
+   "beats": [
+    {
+     "text": "A rule on a page: search the texts."
+    },
+    {
+     "text": "A total or a count: write a query."
+    },
+    {
+     "text": "A chart: describe it first."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The question decides, and not the file."
    ]
   }
  ]

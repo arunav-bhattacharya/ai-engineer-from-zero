@@ -44,7 +44,12 @@
   {
    "h": "Four of eleven payments",
    "q": "Why is the total of the bot wrong?",
-   "body": "A total needs each payment that fits, and the search brings only a few. Daniel asks the help bot of his bill app: \"How much did I pay for water this year?\" The bot says 171 dollars. His list shows eleven water payments, together 466 dollars.\n\nThe bot is a RAG bot (retrieval-augmented generation), such as the one from w05d7. It keeps each payment as a short text. The search takes the four texts closest to the question, and the model adds four amounts. One of them is even from the year before.\n\nSimilarity search returns the top k rows that look like the question. A total needs every matching row, and a count needs an exact filter. So the model adds up a sample. A wrong total that sounds sure is worse than no answer.\n\nMany customer questions are about data:\n\n- \"How much did I pay last month?\"\n- \"Which of my bills are overdue?\"\n- \"How many accounts turned on AutoPay this week?\"",
+   "body": "The bot adds a sample. It keeps each payment as a short text, and the search brings the four texts with the highest scores. In our run, these were the scores:\n\n| Payment | Score | In the total? |\n|---|---|---|\n| 12 August, $49 | 0.750 | Yes |\n| 12 September, $44 | 0.747 | Yes |\n| 12 December of last year, $37 | 0.742 | Yes, and this is wrong |\n| 12 April, $41 | 0.740 | Yes |\n| 12 October, $40 | 0.739 | No, one place too low |\n\nThe scores are almost the same, because the texts are almost the same. A date or a status changes the score only a little. So a higher top k does not repair this. To get all eleven payments of this year, the bot needs 14 texts, and then three payments of last year are in the sum too.\n\nUse a query for questions about data:\n\n- \"How much did I pay last month?\"\n- \"Which of my bills are overdue?\"\n- \"How many accounts turned on AutoPay this week?\"",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.97",
    "refs": [
     {
      "title": "Spider 2.0 paper (ICLR 2025)",
@@ -57,11 +62,6 @@
      "kind": "read"
     }
    ],
-   "steps": [
-    1,
-    3
-   ],
-   "still": "1.95",
    "try": {
     "title": "Watch top-k add up a sample",
     "minutes": 3,
@@ -80,9 +80,25 @@
    "next": "How does the bot get each row that fits?"
   },
   {
-   "h": "A query on all rows",
+   "h": "The model writes, your code runs",
    "q": "How does the bot get each row that fits?",
-   "body": "A query on the database reads all rows. In text-to-SQL, the model writes a SQL query for the question, and your code runs it:\n\n1. Write: the model gets the question and a short description of the tables. It returns one query.\n2. Run: your code checks the query, and runs it with tight limits.\n3. Answer: the model gets the question, the SQL and the rows, and it writes the reply.\n\nFor Daniel, the query sums the amounts with three conditions: a water company, a date in this year, and the status `POSTED`. Eleven rows fit, and the sum is 466.\n\nThe model can only write good SQL for tables that it understands. A table called `pmt_txn_v2` and a status code `S3` make it guess. So prepare what it sees, the schema:\n\n- Views with clear names, such as `v_payments` with `amount_usd`, in place of raw tables with cents.\n- One line per view on what a row means: \"one row per payment attempt\".\n- Real sample values, so it writes `'POSTED'` and never `'posted'`.\n- A few rules, such as the date format.\n\n[Oracle's Select AI docs](https://docs.oracle.com/en/database/oracle/oracle-database/26/selai/use-ai-keyword-enter-prompts.html) give the same advice: descriptive names and column comments improve the SQL. Views also hide what the model must never see. The fake database of the lab has a `payment_methods` table with card digits, and no view exposes it.\n\nSchema linking is the step that picks the tables for a question. With three views, you can send them all. Tasks in [Spider 2.0](https://arxiv.org/abs/2411.07763), a public benchmark on large company databases, often have over 1,000 columns. To send everything wastes tokens and confuses the model. `ask_sql.py` matches hint words. At scale, you embed a description of each table and retrieve the top few.\n\nKeep documents and data apart. \"What is the late fee?\" still goes to your RAG bot, and \"What do I owe?\" goes to SQL. In w08d8, an agent learns to pick between the two.",
+   "body": "With text-to-SQL. The file `rag_sql/ask_sql.py` has one function for each part:\n\n| Part | Function | What it does |\n|---|---|---|\n| Describe | `schema_slice()` | Picks the views for the question, with real values |\n| Write and run | `sql_for()` | Asks for SQL, checks it, runs it, and tries again after an error |\n| Answer | `answer()` | Gives the rows to the model for one sentence |\n\nModels often put SQL between code fences or add a semicolon. `extract_sql()` removes both.\n\nLet the model also say no. The prompt tells it to reply `NO_SQL` if the views cannot answer the question. Then the tool refuses, and no query runs.\n\nKeep documents and data apart. \"What is the late fee?\" goes to your RAG bot, and \"What do I owe?\" goes to SQL. In w08d8, an agent learns to choose between the two.",
+   "steps": [
+    5,
+    5
+   ],
+   "still": "5.97",
+   "next": "What does the model need to write a good query?"
+  },
+  {
+   "h": "What the model must see",
+   "q": "What does the model need to write a good query?",
+   "body": "A short description of clear views. A table called `pmt_txn_v2` with a status `S3` makes the model guess. So prepare four things:\n\n- Views with clear names, such as `v_payments` with `amount_usd`, in place of raw tables with cents.\n- One line for each view on what a row means.\n- Real sample values, so it writes `'POSTED'` and never `'posted'`.\n- A few rules, such as the date format.\n\n[Oracle's Select AI docs](https://docs.oracle.com/en/database/oracle/oracle-database/26/selai/use-ai-keyword-enter-prompts.html) give similar advice: clear names and column comments improve the SQL.\n\nA view is also your place for privacy. The lab database has a table with card digits, and no view shows it. This is what the model gets for one view:\n\n```text\n- v_payments: One row per payment attempt. Only POSTED payments moved money.\n  columns: payment_id, bill_id, account_id, amount_usd, paid_on, status, method\n  sample values: status: ['POSTED', 'FAILED']; method: ['BANK', 'DEBIT_CARD']\n```\n\nIn an app for customers, the view must also filter by customer. The lab does not do this. Your code takes the customer from the login, never from the question. On Postgres:\n\n```sql\nCREATE VIEW v_payments AS\nSELECT id AS payment_id, payee, amount_cents / 100.0 AS amount_usd, status\nFROM payments\nWHERE customer = current_setting('app.customer');  -- your code sets this for each request\n```\n\nSchema linking is the step that picks the tables for a question. With three views, a list of hint words is enough: \"autopay\" in the question picks `v_accounts`. Tasks in [Spider 2.0](https://arxiv.org/abs/2411.07763), a public benchmark, often have over 1,000 columns. Then you search the table descriptions first, as you search chunks.",
+   "steps": [
+    6,
+    7
+   ],
+   "still": "7.97",
    "refs": [
     {
      "title": "Oracle Select AI: the AI keyword",
@@ -95,11 +111,6 @@
      "kind": "read"
     }
    ],
-   "steps": [
-    4,
-    7
-   ],
-   "still": "7.95",
    "try": {
     "title": "Print the schema slice",
     "minutes": 3,
@@ -111,12 +122,17 @@
     ],
     "expect": "Only `v_accounts`, with its columns and `sample values: plan: ['plus', 'standard']`. A question with no hint words gets all three views. No model call happens."
    },
-   "next": "How can a query from a model run safely?"
+   "next": "The model can now write any query. How do you stop a bad one?"
   },
   {
    "h": "Four walls",
-   "q": "How can a query from a model run safely?",
-   "body": "Treat SQL from the model like input from a stranger. It can be wrong, and injected text can steer it toward harm. A prompt rule such as \"never write DELETE\" is only a request. So `guard.py` puts four walls into code and into the database:\n\n| Wall | What it does |\n|---|---|\n| 1. Check before the run | Code allows one SELECT on the three views, and no write. It adds a LIMIT when none is there |\n| 2. Read-only connection | SQLite, a small database in one file, opens with `mode=ro`. A write fails even if the check missed it |\n| 3. A list of what it can read | SQLite calls your [authorizer](https://docs.python.org/3/library/sqlite3.html) function for each action. It allows reads only, and base tables only through a view |\n| 4. A cap on the cost | The query stops after 2 seconds, and the code reads at most 50 rows |\n\nFor wall 1, [`sqlglot`](https://pypi.org/project/sqlglot/), a Python SQL parser, turns the query into a tree. So code finds a DELETE even inside a `WITH` block.\n\nWhy so many? Each wall catches what another misses. The sqlglot README calls it \"a transpiler, not a validator\": it does not check the SQL against your tables. The video switches walls off and sends three bad queries:\n\n- With walls 1 and 3 off, the read-only connection stopped a DELETE.\n- With wall 1 off, the list stopped a query for card numbers.\n- With wall 1 off, the limit stopped a huge query after two seconds.\n\n**Put the rules where the model cannot change them.**\n\nOn Postgres, wall 3 is a role with SELECT on your views and nothing else. Set `statement_timeout` on that role ([Postgres settings](https://www.postgresql.org/docs/current/runtime-config-client.html)). A session can switch `default_transaction_read_only` off, so it is no wall on its own. Point the role at a read replica, a copy of the database that serves only reads. Then a slow query never slows payments.",
+   "q": "The model can now write any query. How do you stop a bad one?",
+   "body": "Treat SQL from a model like input from a stranger. `guard.py` builds the walls for SQLite, and Postgres has its own way for each:\n\n| Wall | In the lab (SQLite) | On Postgres |\n|---|---|---|\n| 1. Check | [`sqlglot`](https://pypi.org/project/sqlglot/) reads the query as a tree: one SELECT, known views, a LIMIT | The same code |\n| 2. Only read | The file opens with `mode=ro` | A role with no other right than SELECT |\n| 3. A list | An [authorizer](https://docs.python.org/3/library/sqlite3.html) function allows reads through the views | `GRANT SELECT ON v_payments TO report_bot` |\n| 4. A limit | 2 seconds, 50 rows | `ALTER ROLE report_bot SET statement_timeout = '2s'` |\n\nWe tried the role on Postgres 18:\n\n- A query on the card table and a DELETE stopped with `permission denied`.\n- A query with a billion rows stopped with `canceling statement due to statement timeout`.\n- But `SET statement_timeout = 0` worked. The role can turn its own time limit off.\n\nThe last line shows why wall 1 stays necessary. It lets only one SELECT through, so a `SET` never gets to the database.\n\nOne trap is left: the setting that filters the view by customer. In our test, the query `SELECT set_config('app.customer', 'C-18', false)` changed this setting, and the next query showed the payments of another customer. It is a SELECT, so a simple check lets it pass. So allow only a short list of functions:\n\n```python\nfrom sqlglot import exp, parse_one\n\nFUNCTIONS = {\"sum\", \"count\", \"avg\", \"min\", \"max\", \"coalesce\"}\n\ndef check_functions(sql):\n    for f in parse_one(sql, read=\"postgres\").find_all(exp.Func):\n        if isinstance(f, (exp.And, exp.Or)):   # sqlglot counts AND and OR as functions\n            continue\n        name = (f.name if isinstance(f, exp.Anonymous) else f.sql_name()).lower()\n        if name not in FUNCTIONS:\n            raise ValueError(f\"function not allowed: {name}\")\n```\n\nIt stopped `set_config` and `pg_sleep` in our test, and it let the water query pass.\n\n**Put the rules where the model cannot change them.**\n\nRun the role on a read replica, a copy of the database that serves only reads. Then a slow query never slows payments.",
+   "steps": [
+    8,
+    9
+   ],
+   "still": "9.97",
    "refs": [
     {
      "title": "sqlglot on PyPI",
@@ -134,11 +150,6 @@
      "kind": "docs"
     }
    ],
-   "steps": [
-    8,
-    10
-   ],
-   "still": "10.95",
    "try": {
     "title": "Attack the walls without a model",
     "minutes": 4,
@@ -155,12 +166,17 @@
      "run": "uv run python w06/wall_test.py"
     }
    },
-   "next": "Who finds a query that is wrong?"
+   "next": "The query is safe now. Is it also right?"
   },
   {
    "h": "Errors and wrong totals",
-   "q": "Who finds a query that is wrong?",
-   "body": "A query with an error is the easy case, because the database says what broke. A column name is slightly off, or a date has the wrong format. Send the error back:\n\n1. Run the SQL. If the check or the database raises an error, keep the error text.\n2. Add the bad SQL, the error and the real column names to the conversation. Ask for a corrected query.\n3. Stop after three tries, and refuse. Each try costs a model call.\n\nThe column names matter. In a test for the video, the model had an old name for one column. With the error text alone, all three tries failed. With the real names, the second query ran. The loop in `ask_sql.py` sends both.\n\nLangChain4j has the same cap. Its [SQL retriever](https://docs.langchain4j.dev/apidocs/dev/langchain4j/experimental/rag/content/retriever/sql/SqlDatabaseContentRetriever.html) has a `maxRetries` option, which is 0 by default.\n\nThe worse case is SQL that runs and is wrong. In another test, the description did not say that only `POSTED` payments moved money. The sum was 518 dollars, because a failed payment counted too. No error came back.\n\nExecution accuracy catches it. Keep a small gold set: questions, each with a correct query. Run the SQL of the model and the gold SQL, then compare the rows. The video has twelve questions. Five results matched with the short description, and seven with the sentence about `POSTED` payments.\n\n**Compare rows instead of SQL text.** Two different queries can both be right. Public benchmarks use the same score:\n\n- On [BIRD](https://bird-bench.github.io/), the best systems reach about 83 percent on the test set in October 2026. Human experts score about 93.\n- On [Spider 2.0](https://spider2-sql.github.io/), enterprise schemas held the best 2024 model to about one task in five. Agent systems now post much higher scores, and the boards change every month.\n\nThirty questions over your own schema tell you more.",
+   "q": "The query is safe now. Is it also right?",
+   "body": "Not always. An error is the easy case. `ask_sql.py` adds three things to the conversation: the bad SQL, the error and the real column names. After three tries, it refuses.\n\nA wrong total has no error. Only a test finds it. The lab has a smaller test than the film: `gold.jsonl` has eight questions, each with a query that a person checked. `eval_sql.py` runs both queries and compares the rows. The result is the execution accuracy.\n\nIn the lab, `qwen3.5:4b` got 4 of 8. Look at each FAIL line before you blame the model:\n\n| What you see | What to do |\n|---|---|\n| The right number, and one column more | Ask for \"only the number\" in the prompt, or compare less strictly |\n| A wrong number | Add a sentence to the description of the view |\n| The gold query is wrong | Repair the gold query |\n\nFor a scale: on [BIRD](https://bird-bench.github.io/), a public benchmark, the best systems reach about 83 percent on the test set. Human experts score about 93. So show the query next to the number, also with a strong model.\n\nThirty questions on your own tables tell you more than each public number.",
+   "steps": [
+    10,
+    12
+   ],
+   "still": "12.97",
    "refs": [
     {
      "title": "BIRD text-to-SQL benchmark and leaderboard",
@@ -178,11 +194,13 @@
      "kind": "docs"
     }
    ],
-   "steps": [
-    11,
-    14
-   ],
-   "still": "13.95",
+   "fig": {
+    "id": "repair",
+    "title": "The error and the real columns go back to the model, and the loop stops after three tries",
+    "lead": "The repair loop of this part.",
+    "caption": "Each try costs a model call. SQL that runs and is wrong raises no error, so only the gold set catches it.",
+    "why": "The film shows one repair. The figure shows the whole loop, with its two ways out."
+   },
    "try": {
     "title": "Score the SQL, then break the gold",
     "minutes": 5,
@@ -194,18 +212,17 @@
     ],
     "expect": "One PASS or FAIL line per gold question, and `Execution accuracy: n/8`. The score depends on your model: `qwen3.5:4b` got 4 of 8 in our test. Three of its four FAIL lines had the right rows, but also columns that the question did not ask for. So look at the columns first. After the edit, the ACC-1001 verdict can flip, because the gold query now counts a failed payment too. A wrong gold query is a real cause of FAIL. So read both queries before you blame the model."
    },
-   "fig": {
-    "id": "repair",
-    "title": "The error and the real columns go back to the model, and the loop stops after three tries",
-    "lead": "The repair loop of this part.",
-    "caption": "Each try costs a model call. SQL that runs and is wrong raises no error, so only the gold set catches it."
-   },
-   "next": "What happens with a table on a page?"
+   "next": "Some numbers are not in a database. What about a table on a page?"
   },
   {
    "h": "Tables on a page",
-   "q": "What happens with a table on a page?",
-   "body": "A table on a page loses its lines when a program takes the text out. A fee schedule in a PDF becomes a stream of words, so \"2.9%\" no longer lines up with \"Debit card\".\n\nIn the video, the model got one row of the price table and a question about a price, ten times:\n\n| What the model got | Right answers |\n|---|---|\n| The row alone | 2 of 10 |\n| The header and the row | 10 of 10 |\n\nKeep the shape of the table:\n\n- Extract it as markdown or HTML. [Docling](https://github.com/docling-project/docling), an open-source parser, detects tables in PDFs and exports them that way.\n- Make the whole table one chunk, with its heading above it.\n- If a table is too long, split it by rows, and repeat the header row in every piece.\n- Add a one-line summary above the table. Rows of numbers alone make weak embeddings.\n\nMarkdown suits simple grids, and it costs few tokens. HTML keeps merged cells, and headers that span two rows. If you must add the table up, load it into a database and use text-to-SQL.",
+   "q": "Some numbers are not in a database. What about a table on a page?",
+   "body": "A program that takes text out of a PDF loses the lines of the table. \"$2.60\" no longer stands below \"Above 10 m³\". Then the model must guess. With the row alone, it chose $1.80, $2.60 and $9 in different tries.\n\nDo this with each table:\n\n1. Extract it as markdown or HTML. [Docling](https://github.com/docling-project/docling), an open-source parser, finds tables in PDFs and exports them that way.\n2. Make the whole table one chunk, with its heading above it.\n3. If it is too long, split it by rows, and repeat the header in every piece.\n4. Write one line above it that says what it shows. Rows of numbers alone make weak embeddings.\n\nMarkdown costs few tokens. HTML keeps merged cells. If people ask for sums over the table, load it into a database.",
+   "steps": [
+    13,
+    13
+   ],
+   "still": "13.97",
    "refs": [
     {
      "title": "Docling on GitHub",
@@ -213,11 +230,6 @@
      "kind": "docs"
     }
    ],
-   "steps": [
-    15,
-    15
-   ],
-   "still": "15.95",
    "try": {
     "title": "Chunk one table row three ways",
     "minutes": 3,
@@ -234,18 +246,17 @@
      "run": "uv run python w06/table_chunks.py"
     }
    },
-   "fig": {
-    "id": "table",
-    "title": "Plain extraction cuts the fee off from its row, and markdown keeps the row in one piece",
-    "lead": "One row of a fee table, chunked in two ways.",
-    "caption": "The row is the one in `w06/table_chunks.py`. Where plain text breaks between chunks depends on the chunk size."
-   },
-   "next": "How does a question find a picture?"
+   "next": "And what if the answer is in a picture?"
   },
   {
    "h": "Pictures without text",
-   "q": "How does a question find a picture?",
-   "body": "A picture has no text, so the search cannot find it. The bill of Daniel has a chart of his water use, and its page gave zero characters of text. The local model described the chart in words, with July as the highest month. Then a question about the month found that description.\n\nThree ways make charts, scans and screenshots searchable:\n\n- Caption them. A vision model, one that can read images, writes a description of each image. You embed the description like any chunk, so it fits the bot that you already have.\n- Use a multimodal embedding model. Images and text get one vector space, so a text question can find an image. [CLIP](https://arxiv.org/abs/2103.00020), a 2021 OpenAI model trained on images with their captions, started this. Hosted options include [voyage-multimodal-3.5](https://www.mongodb.com/docs/voyageai/models/multimodal-embeddings/) and [Cohere Embed v4](https://docs.cohere.com/v2/changelog/embed-multimodal-v4).\n- Retrieve page images. Skip the parser, and embed each page as a picture. [ColPali](https://arxiv.org/abs/2407.01449) makes many small vectors per page, one for each patch, a small square of the page image.\n\nColPali scores with late interaction. Each query word finds its best matching patch, and the best matches add up to the score. For \"late fee debit card\", \"late\" finds the patch with \"Late fee\", and \"debit\" finds the patch with \"Debit card\". The query and the page turn into vectors separately, and they meet only at the end. A cross-encoder reads them together from the start.\n\nOn [ViDoRe V3](https://arxiv.org/abs/2601.08620), a 2026 benchmark of about 26,000 pages, visual retrievers beat text-based ones. The costs are real:\n\n- Many vectors per page, so much more storage than one vector per chunk.\n- A GPU (graphics chip) or a paid API to embed every page.\n- An answer model that reads images, which costs more tokens than text.\n\nStart with parsing and captions. Move to page images when your documents are mostly charts, scans or complex layouts, and your eval shows that text retrieval misses them. w11d6 covers how to send images to models.",
+   "q": "And what if the answer is in a picture?",
+   "body": "Turn the picture into something that the search can find. There are three ways:\n\n| Way | How it works | Cost |\n|---|---|---|\n| Caption | A model that reads images writes a description. You embed the text | One model call for each picture |\n| Multimodal embedding | Images and texts get vectors in one space, as in [CLIP](https://arxiv.org/abs/2103.00020) | A second index |\n| Page images | You embed each page as a picture, with no parser, as in [ColPali](https://arxiv.org/abs/2407.01449) | Many vectors for each page |\n\nStart with captions. They fit the bot that you already have. In our run, the description of the chart had a score of 0.80 for the question about the month. The price table had 0.59.\n\nRead the captions before you trust them. A model can read a wrong value from a chart, and then the search finds a wrong fact. Keep the file name of the picture next to its description, so that a person can look.\n\nMove to page images when most of your documents are charts or scans, and your eval shows that text search misses them. w11d6 covers how to send images to models.",
+   "steps": [
+    14,
+    14
+   ],
+   "still": "14.97",
    "refs": [
     {
      "title": "ColPali paper",
@@ -263,11 +274,6 @@
      "kind": "docs"
     }
    ],
-   "steps": [
-    16,
-    17
-   ],
-   "still": "16.95",
    "try": {
     "title": "Caption a screenshot locally",
     "minutes": 5,
@@ -285,10 +291,21 @@
      "run": "uv run python w06/caption.py w06/shot.png"
     }
    },
-   "next": "A right answer can still be old, because pages, prices and rights change. In w06d10, you keep the index fresh, you check who can read a page, and you use a stored answer safely."
+   "next": "Three kinds of data, three ways. How do you choose?"
+  },
+  {
+   "h": "Search, query, or picture?",
+   "q": "Three kinds of data, three ways. How do you choose?",
+   "body": "Look at the question, and not at the file:\n\n| The question asks for | Example | Way |\n|---|---|---|\n| A rule or an explanation | \"When is a payment late?\" | Search the texts |\n| A total, a count, a status | \"How much did I pay?\" | Text-to-SQL |\n| One row by its number | \"Where is payment PAY-0041?\" | A fixed query, with no model |\n| Something in a chart or scan | \"Which month was the highest?\" | Search the captions |\n\nText-to-SQL is right when people ask new questions each day. For a report that comes back, write the query one time and save it. It is faster, it costs nothing, and it is always the same.\n\nStart with your own team as users, such as support. They see the query, and they can say when a number looks wrong. Open it to customers only when your own test passes.",
+   "steps": [
+    15,
+    17
+   ],
+   "still": "17.97",
+   "next": "The bot can now read tables, data and pictures. In w06d10, the data changes, and the bot must notice it."
   }
  ],
- "analogy": "Daniel writes a book about his family. He wants to know how many houses stood in the street of his grandfather. Four letters at home name four houses, but the street book in the city archive lists fourteen. So he looks into the catalogue and writes a request slip. The archivist reads the slip first, and brings copies, never the originals. A slip with an unknown number comes back. Map it part by part. The four letters are the texts that a search brings. The archive is the database, and the catalogue is the schema. The slip is the query, and the archivist is the check in your code. The picture breaks at one point. Daniel counts the houses himself, but the database adds the rows for you.",
+ "analogy": "Daniel wants to know how many houses stood in an old street:\n\n- Four letters at home name four houses. They are the texts that a search brings.\n- The street book in the city archive has every house. It is the database.\n- Daniel writes a request slip. It is the query.\n- The archivist reads the slip first and brings only a copy. She is the check in your code.\n\nThe analogy fails at one point. Daniel counts the houses himself, but a database counts and adds for you.",
  "diagram": "<svg viewBox=\"0 0 520 224\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Text-to-SQL flow with a repair loop\"><rect x=\"20\" y=\"24\" width=\"140\" height=\"40\" rx=\"10\" class=\"bx\"/><text x=\"90\" y=\"48.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect x=\"190\" y=\"24\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxt\"/><text x=\"260\" y=\"48.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Schema slice</text><rect x=\"360\" y=\"24\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxo\"/><text x=\"430\" y=\"48.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Write SQL</text><text x=\"260\" y=\"84\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">views, samples</text><rect x=\"360\" y=\"150\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxt\"/><text x=\"430\" y=\"174.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Check SQL</text><rect x=\"190\" y=\"150\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxt\"/><text x=\"260\" y=\"174.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Run read-only</text><rect x=\"20\" y=\"150\" width=\"140\" height=\"40\" rx=\"10\" class=\"bxg\"/><text x=\"90\" y=\"174.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Answer</text><text x=\"430\" y=\"210\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">one SELECT, views</text><text x=\"260\" y=\"210\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">2 s, 50 rows</text><line x1=\"160\" y1=\"44\" x2=\"186\" y2=\"44\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"330\" y1=\"44\" x2=\"356\" y2=\"44\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"430\" y1=\"64\" x2=\"430\" y2=\"146\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"360\" y1=\"170\" x2=\"334\" y2=\"170\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"190\" y1=\"170\" x2=\"164\" y2=\"170\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"290\" y1=\"150\" x2=\"384\" y2=\"68\" class=\"lnd\" marker-end=\"url(#ar)\"/><text x=\"318\" y=\"112\" class=\"ts\" font-size=\"11\" text-anchor=\"end\">error: retry</text></svg>",
  "diagram_caption": "The model writes SQL from a slice of the schema. Code checks and runs it, and errors go back for a retry.",
  "worked": {
@@ -468,76 +485,98 @@
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
    "Why a search cannot add up a total",
-   "How a model writes a query from a clear schema",
-   "The four walls around that query",
-   "How errors and wrong totals show up",
+   "How a model and your code share the work",
+   "What the model must see of your tables",
+   "How four walls stop a bad query",
+   "How you find a wrong total",
    "How to keep a table in one piece",
-   "Three ways to search a picture"
+   "How a search finds a picture",
+   "Which way fits which question"
   ],
   "steps": [
    {
     "t": "Four of eleven payments",
     "sec": 0,
-    "b": "Daniel asks his bill app: how much did I pay for water this year? The search brings the four closest payments, but eleven payments fit. So the model adds only four, and its total is far too small.",
+    "b": "A customer asks for the total, and the bot searches. The search brings four of eleven payments. The bot adds the four, and the total is wrong.",
     "c": [
      "warn",
      "The trap",
-     "A search brings a sample. A total needs each row that fits."
+     "A sample looks like an answer."
     ]
    },
    {
-    "t": "A query on all rows",
+    "t": "The model writes, your code runs",
     "sec": 1,
-    "b": "The payments stand in a database, and a query can read all of them. The model gets a description of the table, and it writes the query. Eleven rows fit, and the database sends back one number: 466.",
+    "b": "The tool gives the question to the model, and a query comes back. The code checks it and runs it on the database. One number goes to the model, and the customer gets a sentence.",
     "c": [
      "insight",
      "Key idea",
-     "The model writes the query, and the database adds the rows."
+     "The model writes a text. Your code runs it."
+    ]
+   },
+   {
+    "t": "What the model must see",
+    "sec": 2,
+    "b": "The real tables stay hidden behind a view. The view has clear names and only one customer. The model gets this description with each question.",
+    "c": [
+     "tip",
+     "Tip",
+     "Say in one sentence what a row means."
     ]
    },
    {
     "t": "Four walls",
-    "sec": 2,
-    "b": "A model also makes mistakes, so code reads each query before it runs. A query that deletes payments stops at this check. Behind it, the database itself is read-only and shows only a few views. A last limit stops each query after two seconds.",
+    "sec": 3,
+    "b": "The code reads the query first, and a delete stops there. The database user can open only the view, so the card numbers stay closed. A huge query stops after two seconds.",
     "c": [
-     "tip",
+     "next",
      "Rule",
-     "A rule in the prompt is a request. Put the walls into code and into the database."
+     "Put the rules where the model cannot change them."
     ]
    },
    {
     "t": "Errors and wrong totals",
-    "sec": 3,
-    "b": "Sometimes the database sends an error, for example for a wrong column name. The error goes back to the model with the real names, and the next query runs. But a wrong total brings no error, so nobody warns Daniel. A small test finds it: questions with known answers, and the rows compared.",
+    "sec": 4,
+    "b": "A query with a wrong name brings an error, and the tool tries again. A query with no status brings a wrong sum and no error. A test with known answers finds this one.",
     "c": [
      "warn",
-     "The trap",
-     "The worst query runs, and its number is wrong."
+     "Watch for",
+     "A query that runs can still be wrong."
     ]
    },
    {
     "t": "Tables on a page",
-    "sec": 4,
-    "b": "Some answers stand in a table on a page, such as the price of water. One row alone does not say what its numbers mean: two of ten answers are right. With the header above the row, all ten are right.",
+    "sec": 5,
+    "b": "A table on a page has a header and rows. Cut from its header, a row is only numbers, and the model guesses. With the header, each number has its name.",
     "c": [
-     "tip",
-     "Tip",
-     "Keep a table in one piece, or repeat its header in each piece."
+     "next",
+     "Rule",
+     "Keep the header with each piece."
     ]
    },
    {
     "t": "Pictures without text",
-    "sec": 5,
-    "b": "The water bill also has a chart, and a chart has no text to search. A model that reads images describes the chart in words. Now the search finds this description, and Daniel gets his answer.",
+    "sec": 6,
+    "b": "The search looks for text, and a chart has none. A model that reads images writes a description. The search finds the description, and with it the chart.",
     "c": [
-     "next",
-     "Start here",
-     "Start with descriptions. Search page images only when your own test shows the need."
+     "tip",
+     "Tip",
+     "Save the file name next to the description."
+    ]
+   },
+   {
+    "t": "Search, query, or picture?",
+    "sec": 7,
+    "b": "A rule on a page: search the texts. A total or a count: write a query. A chart: describe it first.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The question decides, and not the file."
     ]
    }
   ]
  },
  "form": "one-video",
  "video": "w06d9-concept",
- "lead": "Daniel asks the help bot of his bill app how much he paid for water this year. The bot says 171 dollars, but he paid 466. The answer sounds sure, so the fault is easy to miss."
+ "lead": "A customer asks your help bot how much they paid for water this year. The bot says $171, but the right total is $466. It added four of eleven payments, and no error came."
 }

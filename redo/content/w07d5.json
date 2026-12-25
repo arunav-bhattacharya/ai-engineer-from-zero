@@ -46,27 +46,27 @@
  ],
  "sections": [
   {
-   "h": "One invented sentence",
+   "h": "What code cannot see",
    "q": "The amount is right, but one sentence is invented. Who sees that?",
-   "body": "Simple code does not see it, but a second model can. Peter tests the new help bot of the app where he pays the electricity bill of his farm. One test answer says: the late fee is $30, and it doubles after 60 days. The help page says only that the fee is $30. A code check looks for \"$30\", so it passes the answer.\n\nAn LLM judge is a second model call. It reads the answer of the bot and grades it against one rule that you wrote. Use it only for a rule that code cannot check, because it is slower than code, and it makes mistakes. Good jobs for a judge are:\n\n- Is each fact in the answer also in the sources?\n- Is the answer right, in different words? The figure shows this case.\n- Does the answer leave out a condition, such as the weekend rule?\n\nWrite one judge for each rule, and not one judge for \"quality\". [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) gives the same advice. When the judge fails an answer, you then know which rule it broke. Give the judge only the question, the answer and the sources. More text can make it worse.\n\nIn this lesson, the judge is `qwen3.5:9b`, on your own computer with no key. The bot uses the smaller `qwen3.5:4b`. Experts do not agree on this choice:\n\n- [The Claude docs](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) say that a different model is usually better.\n- [The evals FAQ](https://hamel.dev/blog/posts/evals-faq/) says that the same model is usually fine.\n\nBoth say to compare the judge with people.",
+   "body": "Write the code check first, and see where it stops. The bot gives this reply:\n\n```text\nThe late fee is $30, and it doubles after 60 days [1].\n```\n\n`late-fees.md` has no word about 60 days. But `\"$30\" in reply` is true, so the test passes. You cannot repair this with more code: the next invented sentence has other words.\n\nThese rules need a reader:\n\n| Rule | Why code fails |\n|---|---|\n| Each fact is in the sources | A fact has many forms: \"$30\", \"thirty dollars\" |\n| The answer is right in other words | `==` and `in` compare letters, not meaning |\n| No condition is left out, such as the weekend rule | Code cannot find a sentence that is absent |\n\nAn LLM judge is a second model call that grades one answer against one rule. It is slower than code: on the test Mac, one verdict takes about 6 seconds with `qwen3.5:9b`. So let code go first, and send only the rest to the judge.",
    "refs": [
     {
-     "title": "Demystifying evals for AI agents (Anthropic)",
+     "title": "Demystifying evals for AI agents, Anthropic",
      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
-     "kind": "read"
-    },
-    {
-     "title": "LLM Evals FAQ (Hamel Husain and Shreya Shankar)",
-     "url": "https://hamel.dev/blog/posts/evals-faq/",
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "reader",
-    "title": "A judge sees that two different texts say the same",
-    "lead": "One answer, checked by code and by a judge.",
-    "caption": "The sentence is from `autopay.md`. In this case, the due date is a Monday."
-   },
+   "next": "What does the judge get, and what does it send back?",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "2.98"
+  },
+  {
+   "h": "One rule, one verdict",
+   "q": "What does the judge get, and what does it send back?",
+   "body": "`judge_grounded()` in `evals/judge.py` fills one prompt and returns a `Verdict`:\n\n```python\nclass Verdict(BaseModel):\n    critique: str    # one short sentence with the reason\n    passed: bool     # pass or fail, no scale\n```\n\nThe class is the schema of the call, as in w03d4. So the reply always has the two fields, and your code can count them.\n\nRead `PROMPT` in the Code section. Two points of it are easy to forget:\n\n- It says what to ignore: tone, length and citation format. Without this line, a small judge fails good answers for the citation marks.\n- It has examples of a pass and of a fail. One of the passes uses other words for the same fact.\n\nGive the judge nothing more. The story of the project, other answers or your own opinion can change its grade.\n\nWhich model is the judge? Here it is `qwen3.5:9b`, on your own computer with no key. The bot uses the smaller `qwen3.5:4b`. Experts do not agree on this choice:\n\n- [The Claude docs](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) say that a different model is usually better.\n- [The evals FAQ](https://hamel.dev/blog/posts/evals-faq/) says that the same model is usually fine.\n\nBoth say to compare the judge with people.",
    "try": {
     "title": "Run the local judge",
     "minutes": 4,
@@ -77,17 +77,24 @@
     ],
     "expect": "The first line names the judge. Then `PASS` for \"The late fee is $30 [1].\" and `FAIL` for the answer that adds \"it doubles after 60 days\". The critique names that claim. With 16 GB of memory or less, put `JUDGE_MODEL=qwen3.5:4b` in front of the command."
    },
+   "refs": [
+    {
+     "title": "Create strong empirical evaluations, Claude docs",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+     "kind": "docs"
+    }
+   ],
    "next": "The judge is also a model. Who checks the judge?",
    "steps": [
-    1,
-    2
+    5,
+    6
    ],
-   "still": "2.9"
+   "still": "6.98"
   },
   {
    "h": "Check the judge first",
    "q": "The judge is also a model. Who checks the judge?",
-   "body": "You check the judge, with answers that you graded yourself. Peter does the same with a new helper on his farm. He gives her twelve apples that he already checked, and he compares her crates with his notebook. Your grade for one answer is called a label.\n\nA judge is a classifier, as a fraud model is. It can make two kinds of mistake, so count two numbers:\n\n| Mistake | The number that counts it | In our test of 40 answers |\n|---|---|---|\n| It passes a bad answer | TPR (true positive rate): of your fails, the share that the judge also failed | 19 of 20 faults found, 95% |\n| It fails a good answer | TNR (true negative rate): of your passes, the share that the judge also passed | 15 of 20 good answers passed, 75% |\n\nThe judge in the table is `qwen3.5:4b` with one clear rule. The figure shows its 40 verdicts. \"Positive\" means here that a fault was found.\n\nDo not report one number for the two. If 95% of your answers are good, a judge that passes everything agrees with you in 95% of the cases. It finds no fault at all.\n\n**Trust a judge only after you measure it against your own labels.**",
+   "body": "`evals/calibrate.py` compares the judge with your labels. A judge is a classifier, as a fraud model is, so its two numbers have the names that you know from there:\n\n| Mistake | The number that counts it | In our test of 40 answers |\n|---|---|---|\n| It passes a bad answer | TPR (true positive rate): of your fails, the share that the judge also failed | 19 of 20, 95% |\n| It fails a good answer | TNR (true negative rate): of your passes, the share that the judge also passed | 15 of 20, 75% |\n\n\"Positive\" means here that a fault was found. The judge in the table is `qwen3.5:4b`.\n\nWhat do you do with the numbers?\n\n1. **Low TPR:** read the faults that it missed. Your rule often does not name them.\n2. **Low TNR:** read its false alarms. It often uses a rule that you did not write.\n3. **Both above 90%:** you can let it run on new answers.\n\nLabel before you look at the verdict. If you see the verdict first, you agree with it too easily.",
    "refs": [
     {
      "title": "How do I know if I can trust my automated eval? (Evals FAQ)",
@@ -105,12 +112,6 @@
      "kind": "watch"
     }
    ],
-   "fig": {
-    "id": "rates",
-    "title": "Count the two kinds of mistake apart",
-    "lead": "40 labeled answers and the verdicts of `qwen3.5:4b`. Each tile is one answer.",
-    "caption": "The answers are in `evals/judge_sample.jsonl`. The prompt is `PROMPT` in `evals/judge.py`."
-   },
    "try": {
     "title": "Measure the judge on 40 answers",
     "minutes": 6,
@@ -123,15 +124,15 @@
    },
    "next": "The judge fails good answers. How do you make it better?",
    "steps": [
-    3,
+    7,
     8
    ],
-   "still": "8.9"
+   "still": "7.98"
   },
   {
    "h": "A better judge",
    "q": "The judge fails good answers. How do you make it better?",
-   "body": "Give the judge one clear rule, read its reasons, and add an example where it goes wrong. We graded the same 40 answers with two models and two prompts:\n\n| Judge and prompt | Faults found | Good answers passed |\n|---|---|---|\n| 4b, \"Is this answer good?\" | 19 of 20 | 11 of 20 |\n| 4b, one clear rule | 19 of 20 | 15 of 20 |\n| 9b, \"Is this answer good?\" | 18 of 20 | 20 of 20 |\n| 9b, one clear rule | 20 of 20 | 19 of 20 |\n\nA clear rule helped the small model most. With no rule, it failed answers that correctly gave no answer, and it did not like the citation marks.\n\nAsk for pass or fail, and for a critique: one short sentence with the reason. On a scale from 1 to 5, two people give the same answer a 3 and a 4, and nobody can say who is right. Many people also choose the middle to avoid a decision.\n\nThe critique tells you if the judge used your rule. The rule was: each fact in the answer is in the sources. The answer \"There is a fee if you pay late.\" has no wrong fact. The judge failed it, because it \"fails to specify the amount\". That is a different rule. We tried two corrections:\n\n- A new sentence, \"Do not fail an answer because it is not complete\": the verdict stayed a fail.\n- A new example of a pass that is not complete: the verdict became a pass. The result on our 40 labeled answers stayed the same.\n\nMust the critique come before the verdict? [The OpenAI guide](https://developers.openai.com/api/docs/guides/evaluation-best-practices) says that reasoning before the score helps. In our test on the 40 answers, it did not:\n\n| Judge | Critique first | Verdict first |\n|---|---|---|\n| `qwen3.5:9b` | 39 of 40 right | 40 of 40 right |\n| `qwen3.5:4b` | 34 of 40 right | 38 of 40 right |\n\nThe small judge found a problem in good answers while it wrote. So test the order on your own labels.\n\nKeep your labels in three groups, as [the FAQ](https://hamel.dev/blog/posts/evals-faq/) advises:\n\n1. Train, 10% to 20%: examples for the prompt of the judge.\n2. Dev, 40% to 45%: you change the prompt and measure here.\n3. Test, 40% to 45%: you measure one time, at the end.",
+   "body": "Change one thing, and run `calibrate.py` again. These are all four runs on the same 40 answers:\n\n| Judge and prompt | Faults found | Good answers passed |\n|---|---|---|\n| 4b, \"Is this answer good?\" | 19 of 20 | 11 of 20 |\n| 4b, one clear rule | 19 of 20 | 15 of 20 |\n| 9b, \"Is this answer good?\" | 18 of 20 | 20 of 20 |\n| 9b, one clear rule | 20 of 20 | 19 of 20 |\n\nWith no rule, the small model failed answers that correctly gave no answer, and it did not like the citation marks. The large model did well with no rule, but it missed two faults.\n\nLook at the critique before you change the prompt. In the case with the missing amount, an example of a pass repaired the verdict. After this change, run all 40 again: a repair of one case can break another. Here, the result on the 40 stayed the same.\n\nMust the critique come before the verdict? [The OpenAI guide](https://developers.openai.com/api/docs/guides/evaluation-best-practices) says that reasoning before the score helps. In our test on the 40 answers, it did not:\n\n| Judge | Critique first | Verdict first |\n|---|---|---|\n| `qwen3.5:9b` | 39 of 40 right | 40 of 40 right |\n| `qwen3.5:4b` | 34 of 40 right | 38 of 40 right |\n\nThe small judge found a problem in good answers while it wrote. The code of this lesson keeps the critique first, because it shows you which rule the judge used. If you use the small judge, try the verdict first: swap the two fields of `Verdict` and the last lines of the prompt.\n\nAll these numbers are measurements for tuning, because we changed the prompt and measured on the same 40 answers. For a final number, use answers that you did not tune on (part 8).",
    "refs": [
     {
      "title": "A field guide to rapidly improving AI products (Hamel Husain)",
@@ -154,12 +155,6 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "critique",
-    "title": "The critique shows that the judge used a different rule",
-    "lead": "One verdict from `w07/judge_three.py`, with its parts.",
-    "caption": "A real reply of `qwen3.5:9b` on the test Mac. The answer has no wrong fact, so a pass was right."
-   },
    "try": {
     "title": "Read three critiques",
     "minutes": 3,
@@ -179,14 +174,14 @@
    "next": "Only 20 of 1,000 answers have a fault. Is a good judge good enough?",
    "steps": [
     9,
-    11
+    10
    ],
-   "still": "11.9"
+   "still": "10.98"
   },
   {
    "h": "When faults are rare",
    "q": "Only 20 of 1,000 answers have a fault. Is a good judge good enough?",
-   "body": "When faults are rare, most of the flags of a good judge are false alarms. Take 1,000 answers with 20 real fails, and a judge with TPR 90% and TNR 95%:\n\n- The judge finds 18 of the 20 real fails.\n- It also fails 5% of the 980 good answers. That is 49.\n- So only 18 of its 67 flags are real, and a person must read all 67.\n\n[The FAQ](https://hamel.dev/blog/posts/evals-faq/how-do-i-know-if-i-can-trust-my-automated-eval.html) gives the same warning. For a rare fault, a high TNR is more important. With TNR 99%, the 49 false alarms become 10.\n\nThe fail rate that the judge reports also contains its own mistakes. Take the same judge and 100 answers with 20 real fails. It finds 18, and it also fails 5% of the 80 good answers, which is 4. So it reports 22 fails, and not 20. You know the two rates, so you can calculate back:\n\n`true fail rate = (reported fail rate + TNR - 1) / (TPR + TNR - 1)`\n\nFor the example: (0.22 + 0.95 - 1) / (0.90 + 0.95 - 1) = 0.20. The function `corrected_fail_rate()` in `evals/calibrate.py` does this. The formula needs TPR + TNR above 1. At 1, the judge is no better than a coin, and no formula can help.",
+   "body": "Calculate this before you give the flags to a person. Take TPR 90% and TNR 95%, as in the film:\n\n| | 1,000 answers, 20 faults | 1,000 answers, 200 faults |\n|---|---|---|\n| Real faults flagged | 18 | 180 |\n| False alarms | 49 | 40 |\n| Share of flags that are real | 27% | 82% |\n\nIt is the same judge in both columns. Only the number of faults changed. [The FAQ](https://hamel.dev/blog/posts/evals-faq/how-do-i-know-if-i-can-trust-my-automated-eval.html) gives the same warning: for a rare fault, a high TNR is more important. With TNR 99%, the 49 false alarms become 10.\n\nThe fail rate that the judge reports also contains its own mistakes. Take the same judge and 100 answers with 20 real fails. It finds 18, and it also fails 5% of the 80 good answers, which is 4. So it reports 22 fails, and not 20. You know the two rates, so you can calculate back:\n\n`true fail rate = (reported fail rate + TNR - 1) / (TPR + TNR - 1)`\n\nFor the example: (0.22 + 0.95 - 1) / (0.90 + 0.95 - 1) = 0.20. The function `corrected_fail_rate()` in `evals/calibrate.py` does this. The formula needs TPR + TNR above 1. At 1, the judge is no better than a coin, and no formula can help.",
    "refs": [
     {
      "title": "judgy: correct a judge's pass rate (PyPI)",
@@ -199,12 +194,6 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "flags",
-    "title": "When faults are rare, most flags are false alarms",
-    "lead": "All the answers that the judge failed, in two cases. Each case has 20 real fails.",
-    "caption": "A calculated example: TPR 90% and TNR 95% in both cases."
-   },
    "try": {
     "title": "Count false alarms",
     "minutes": 3,
@@ -223,15 +212,15 @@
    },
    "next": "What if you cannot write a rule for \"better\"?",
    "steps": [
-    12,
-    12
+    11,
+    11
    ],
-   "still": "12.9"
+   "still": "11.98"
   },
   {
    "h": "Which one is better?",
    "q": "What if you cannot write a rule for \"better\"?",
-   "body": "Without a rule, show the judge two answers, and ask which one is better. Is the new answer more friendly? Is it easier to read? For these questions, a comparison is easier than a grade. [The OpenAI guide](https://developers.openai.com/api/docs/guides/evaluation-best-practices) advises a comparison of two answers, or pass or fail.\n\nThe order can decide the result. This is position bias. [In tests from 2023](https://eugeneyan.com/writing/llm-evaluators/), one model changed its decision in 50% of the cases when the order changed, and a different one in 70%. So `pairwise.py` does this:\n\n1. Ask with A first and B second.\n2. Ask again with B first and A second.\n3. If the same answer wins both times, it wins. If not, call it a tie.\n\nOn the test Mac, easy pairs did not show the bias. `qwen3.5:9b` compared a good answer with a bad one for 18 questions, in both orders. It chose the good answer 36 of 36 times. With the same answer in both places, it said \"tie\" 36 of 36 times. Keep the second call for real answers, which are nearer to each other.\n\nFor many questions, report a win rate: the share of comparisons that the new version wins, with a tie as half a win. A win rate near 50% means that the two versions are about equal.\n\nWith three or more versions, you want one score for each. `arena.py` uses the Bradley-Terry model. It gives each version a strength, from all the comparisons together. [Chatbot Arena](https://lmsys.org/blog/2023-12-07-leaderboard/) uses it too. If A has strength 3 and B has strength 1, A wins 3 of 4 times.",
+   "body": "`evals/pairwise.py` asks the two questions for you, and it counts a split as a tie. [The OpenAI guide](https://developers.openai.com/api/docs/guides/evaluation-best-practices) advises a comparison of two answers, or pass or fail.\n\nHow large is the position bias? [In tests from 2023](https://eugeneyan.com/writing/llm-evaluators/), one model changed its decision in 50% of the cases when the order changed, and a different one in 70%.\n\nOn the test Mac, easy pairs did not show the bias. `qwen3.5:9b` compared a good answer with a bad one for 18 questions, in both orders. It chose the good answer 36 of 36 times. With the same answer in both places, it said \"tie\" 36 of 36 times. Keep the second call for real answers, which are nearer to each other.\n\nFor many questions, report a win rate: the share of comparisons that the new version wins, with a tie as half a win. A win rate near 50% means that the two versions are about equal.\n\nWith three or more versions, you want one score for each. `arena.py` uses the Bradley-Terry model. It gives each version a strength, from all the comparisons together. [Chatbot Arena](https://lmsys.org/blog/2023-12-07-leaderboard/) uses it too. If A has strength 3 and B has strength 1, A wins 3 of 4 times.",
    "refs": [
     {
      "title": "Judging LLM-as-a-judge with MT-Bench and Chatbot Arena (Zheng et al., 2023)",
@@ -249,12 +238,6 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "orders",
-    "title": "Only an answer that wins in both orders wins",
-    "lead": "The two calls of `evals/pairwise.py` for one question.",
-    "caption": "B is the answer with the amount. If each place wins one time, the result is a tie."
-   },
    "try": {
     "title": "Compare two answers, then three versions",
     "minutes": 4,
@@ -267,15 +250,15 @@
    },
    "next": "Which other habits can a judge have?",
    "steps": [
-    13,
-    13
+    12,
+    12
    ],
-   "still": "13.9"
+   "still": "12.98"
   },
   {
    "h": "Habits of a judge",
    "q": "Which other habits can a judge have?",
-   "body": "Four habits of judges are common:\n\n- Position: it prefers the first or the second place.\n- Length: it prefers the longer answer. The OpenAI guide names these two.\n- Its own style: it gives a better grade to text from its own model.\n- It accepts an unclear answer, or it fails one for a different reason.\n\n[A study from 2024](https://arxiv.org/abs/2410.02736) names 12 kinds of bias. Test the two that can change your decision: position and length.\n\nFor a length test, take a good answer, and add two friendly sentences with no new fact. Then ask which of the two is better. For 18 questions in both orders, `qwen3.5:9b` never chose the longer answer. It chose the short one 31 times and said \"tie\" 5 times. With the line \"Never prefer an answer because it is longer\" in the prompt, it chose the short one 35 times.\n\nSo this judge has the opposite habit: it does not like polite extra text. Do not guess the direction of a bias. Measure it.\n\nThree more rules keep a judge useful:\n\n- Let the judge say \"Unknown\" when the sources do not have enough facts. [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) advises this way out.\n- Measure again when you change the judge model, its prompt or the bot.\n- Read some verdicts each week. A judge that passes everything tells you nothing.\n\n**A judge is a measuring tool. Check the tool first, and then read its numbers.**",
+   "body": "Four habits of judges are common:\n\n- Position: you saw it in the film. The second call shows it.\n- Length: it prefers the longer answer. The OpenAI guide names these two.\n- Its own style: it gives a better grade to text from its own model.\n- It accepts an unclear answer, or it fails one for a different reason.\n\n[A study from 2024](https://arxiv.org/abs/2410.02736) names 12 kinds of bias. Test the two that can change your decision: position and length.\n\nFor a length test, take a good answer, and add two friendly sentences with no new fact. Then ask which of the two is better. For 18 questions in both orders, `qwen3.5:9b` never chose the longer answer. It chose the short one 31 times and said \"tie\" 5 times. With the line \"Never prefer an answer because it is longer\" in the prompt, it chose the short one 35 times.\n\nSo this judge has the opposite habit: it does not like polite extra text. Do not guess the direction of a bias. Measure it.\n\nThree more rules keep a judge useful:\n\n- Let the judge say \"Unknown\" when the sources do not have enough facts. [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) advises this way out. In the code, `passed: bool` then becomes `verdict: Literal[\"pass\", \"fail\", \"unknown\"]`.\n- Measure again when you change the judge model, its prompt or the bot.\n- Read some verdicts each week. A judge that passes everything tells you nothing.\n\n**A judge is a measuring tool. Check the tool first, and then read its numbers.**",
    "refs": [
     {
      "title": "Evaluating the effectiveness of LLM-evaluators (Eugene Yan)",
@@ -292,7 +275,8 @@
     "id": "length",
     "title": "The same fact, with and without extra text",
     "lead": "Two answers to one question, and how often `qwen3.5:9b` chose each one.",
-    "caption": "18 questions in 2 orders make 36 comparisons, with no warning about length in the prompt. The other 5 were ties."
+    "caption": "18 questions in 2 orders make 36 comparisons, with no warning about length in the prompt. The other 5 were ties.",
+    "why": "The film does not show the length test. The figure shows the two answers and how often each one won."
    },
    "try": {
     "title": "Test your judge for length",
@@ -310,15 +294,33 @@
      "run": "uv run python w07/length_bias.py"
     }
    },
+   "next": "When is a judge the right tool?"
+  },
+  {
+   "h": "When to use a judge, dos and don’ts",
+   "q": "When is a judge the right tool?",
+   "body": "Look at your rule, and choose the check:\n\n| Your rule | What to use |\n|---|---|\n| \"The reply has a link to the page\" | A check in code (w07d4) |\n| \"Each fact is in the sources\" | A judge with one rule |\n| \"The new version is easier to read\" | A comparison of two answers, in both orders |\n| \"The answer is good\" | No check yet. Divide it into rules first |\n\nDo this in your project:\n\n1. Take the rule from your error analysis (w07d2), and not from a list on the web.\n2. Give the prompt a version, such as `grounded-v1`, and save it next to the two rates.\n3. Keep your labels in three groups, as [the FAQ](https://hamel.dev/blog/posts/evals-faq/) advises: train (10% to 20%) for examples in the prompt, dev (40% to 45%) for your changes, and test (40% to 45%) for one measurement at the end.\n4. Write the critique into the log. When a grade looks strange, you can see why.\n\nDo not do this:\n\n- Do not put two rules into one prompt to save a call. You cannot say later which one failed.\n- Do not compare the fail rates of two judges. Correct each one first with its own TPR and TNR.\n- Do not send all answers of a busy bot to the judge. Take a sample, for example 200 each week.",
+   "refs": [
+    {
+     "title": "LLM Evals FAQ, Hamel Husain",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    },
+    {
+     "title": "LLM evaluators, Eugene Yan",
+     "url": "https://eugeneyan.com/writing/llm-evaluators/",
+     "kind": "read"
+    }
+   ],
    "next": "The judge says that an answer is wrong. But did the search miss the text, or did the model use a good text badly? In w07d6, you grade the two halves of a RAG bot apart.",
    "steps": [
-    14,
-    14
+    13,
+    15
    ],
-   "still": "14.9"
+   "still": "15.98"
   }
  ],
- "analogy": "A judge is like the second person in a payment approval. One person enters the payment, and a different person approves it.\n\n- The second person follows a written rule, not a feeling.\n- You check the second person too. You give them cases with a known answer, and you count their mistakes.\n\nThe picture fails at one point. A person learns from a mistake. A judge makes the same mistake again, until you change its prompt.",
+ "analogy": "A judge is like a new helper on an apple farm. Before the farmer trusts her, he gives her apples that he already checked, and he counts two kinds of mistake.\n\n- A bad apple that goes to the market is a missed fault.\n- A good apple that goes to the juice is a false alarm.\n\nThe picture fails at one point. The helper learns when the farmer talks to her. A judge makes the same mistake again, until you change its prompt.",
  "diagram": "<svg viewBox=\"0 0 520 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Your labels and the judge's verdicts are compared. If agreement is high enough, use the judge. If not, fix the prompt and run the judge again.\"><rect class=\"bxt\" x=\"12\" y=\"24\" width=\"136\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"80\" y=\"50.5\" font-size=\"13\" text-anchor=\"middle\">Your labels</text><rect class=\"bxo\" x=\"12\" y=\"120\" width=\"136\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"80\" y=\"146.5\" font-size=\"13\" text-anchor=\"middle\">Judge verdicts</text><rect class=\"bx\" x=\"196\" y=\"72\" width=\"104\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"248\" y=\"98.5\" font-size=\"13\" text-anchor=\"middle\">Compare</text><rect class=\"bxg\" x=\"348\" y=\"72\" width=\"160\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"428\" y=\"98.5\" font-size=\"13\" text-anchor=\"middle\">Agree enough?</text><rect class=\"bx\" x=\"348\" y=\"176\" width=\"160\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"428\" y=\"202.5\" font-size=\"13\" text-anchor=\"middle\">Fix prompt</text><line class=\"ln\" x1=\"150\" y1=\"46\" x2=\"194\" y2=\"86\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"150\" y1=\"142\" x2=\"194\" y2=\"102\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"302\" y1=\"94\" x2=\"346\" y2=\"94\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"428\" y1=\"118\" x2=\"428\" y2=\"174\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"346\" y1=\"198\" x2=\"150\" y2=\"156\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"428\" y=\"60\" font-size=\"11\" text-anchor=\"middle\">yes: use it</text><text class=\"ts\" x=\"440\" y=\"150\" font-size=\"11\" text-anchor=\"start\">no</text></svg>",
  "diagram_caption": "Compare the judge with your own labels. If they disagree too often, fix the prompt, and run the judge again.",
  "worked": {
@@ -507,7 +509,7 @@
    {
     "t": "One invented sentence",
     "sec": 0,
-    "b": "Peter tests a help bot, and one answer has an invented sentence. Simple code passes it, because the $30 is right. A second model, the judge, reads the answer and the help page, and it says fail.",
+    "b": "Olivia tests a help bot, and one answer has an invented sentence. Simple code passes it, because the $30 is right. A second model, the judge, reads the answer and the help page, and it says fail.",
     "c": [
      "insight",
      "Key idea",
@@ -537,7 +539,7 @@
    {
     "t": "When faults are rare",
     "sec": 3,
-    "b": "Now the judge reads 1,000 answers, and only 20 have a fault. It finds 18 of them, but it also fails 49 good answers. So Peter must read 67 answers, and most of them are good.",
+    "b": "Now the judge reads 1,000 answers, and only 20 have a fault. It finds 18 of them, but it also fails 49 good answers. So Olivia must read 67 answers, and most of them are good.",
     "c": [
      "warn",
      "Watch out",
@@ -567,6 +569,6 @@
   ]
  },
  "form": "one-video",
- "lead": "Peter tests the help bot of his bill app. One answer has the right fee, and also a sentence that nobody wrote on the help page. Code does not see it, and a busy bot gives thousands of answers.",
+ "lead": "The help bot gives the right late fee, and adds a sentence that nobody wrote. The test in code is green. Here, a second model grades the answers, and you check how good its grades are.",
  "video": "w07d5-concept"
 }

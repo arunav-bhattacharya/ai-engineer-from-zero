@@ -1,110 +1,120 @@
-/* w06d9 · RAG beyond text: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w06d9.tour.json). The app is the hub: Daniel -(-V)-> App; App -(U)-> Model; App -(-U)-> `mid` -(-U)-> `far`.
-   far: the search, then the database, the price table or the chart. mid: the check (steps 3 and 4), the search (5 and 6) or the image model (6).
-   low: the test (step 4) or the description of the chart (step 6, only on the wide form). */
+/* w06d9 · RAG beyond text: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w06d9.tour.json). A star, with the engine of w00s: the tool in the middle, and four places around it:
+   `tl`, `tr`, `bl`, `br`. The customer or Daniel stands at `tr`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  // doc: the places of steps 5 and 6, because the search is wider than the check. one: steps 1 and 2 on the phone, with no check.
+  // ask, bot: the bubble of the person at `tr` and of the app, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-266, -208, 492, 360], app: [34, 0], dan: [146, -56], mod: [146, 56], mid: [-64, -49], far: [-176, -105], low: [-190, 14],
-      ask: [92, -178, 190, 'bl'], say: [78, -122, 190, 'none'], doc: { mid: [-78, -56], far: [-176, -105], low: [-176, -7] } },
-    phone: { viewBox: [-180, -210, 360, 404], app: [0, -13], dan: [-124, 49], mod: [124, 49], mid: [110, -68], far: [-14, -130], low: [-110, -68],
-      ask: [-102, -25, 112, 'bl'], say: [84, 156, 150, 'tr'], one: { far: [110, -68], ask: [-86, -66, 160, 'bl'] } }
+    wide: { viewBox: [-278, -152, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'], bot: [10, -126, 180, 'none'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'], bot: [14, -128, 140, 'none'] }
   };
-  var STEPS = ['Four of eleven payments', 'A query on all rows', 'Four walls', 'Errors and wrong totals', 'Tables on a page', 'Pictures without text']
-    .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 4, 4, 3, 3];
-  var HOT = [[['da'], ['af'], ['am', 'da']], [['af'], ['am'], ['af', 'da']], [['am', 'ag'], ['ag'], ['ag', 'gf'], ['gf']], [['ag', 'gf'], ['am', 'ag', 'gf'], ['gf', 'da'], ['gl']],
-    [['gf'], ['gf'], ['gf', 'ag']], [['gf'], ['gf', 'gl'], ['gl', 'ag', 'da']]];
-  var HI = [[['dan'], ['far'], ['mod']], [['far'], ['mod'], ['far']], [['mid'], ['mid'], ['far'], ['far']], [['far'], ['mod'], ['dan'], ['low']], [['far'], ['far'], ['far']], [['far'], ['mid'], ['mid']]];
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], shelf: ['shelf', 'Shelf', 66],
+    ledger: ['ledger', 'Ledger', 34], tool: ['tool', 'Tool', 38], gpu: ['gpu', 'Gpu', 40], box: ['container', 'Container', 40] };
+  var CUS = ['Customer', 'person', { role: 'person', cut: 'bob', hair: '#1F1B1A', shirt: '#84749B', skin: 'dark' }];
+  var TOOL = ['The tool', 'app'], LLM = ['Model', 'model'], DB = 'Database';
+  var r = function (label, mark) { return { label: label, mark: mark }; };
+  var UT = ['ut', 'tr', 'hub', 'both'], TM = ['tm', 'hub', 'bl', 'both'], TD = ['td', 'hub', 'br', 'both'];
+  var STEP = [
+    { t: 'Four of eleven payments', obj: { hub: ['Help bot', 'app'], tr: CUS, tl: ['Payment texts', 'docs'], bl: LLM, br: ['Total', 'form', { rows: [r('$171')] }] },
+      links: [UT, ['ht', 'hub', 'tl', 'both'], TM, ['hb', 'hub', 'br']],
+      label: 'A customer asks for a total. The search brings four of eleven payments. The bot adds the four, and the total is wrong.',
+      beats: [
+        { hi: 'tr hub', hot: 'ut ht', go: [['ut', 'req'], ['ht', 'req', 900]] },
+        { hi: 'tl', hot: 'ht', note: { tl: ['4 of 11', 'sand'] }, go: [['ht', 'back', 0, 1], ['ht', 'back', 250, 1], ['ht', 'back', 500, 1], ['ht', 'back', 750, 1]] },
+        { hi: 'br', hot: 'hb', set: { br: { rows: [r('$171', 'bad')] } }, note: { br: ['wrong', 'danger'] }, go: [['hb', 'poison']] }] },
+    { t: 'The model writes, your code runs', obj: { hub: TOOL, tr: CUS, tl: ['Query', 'form', { rows: [r('SELECT'), r('FROM'), r('WHERE')] }], bl: LLM, br: [DB, 'ledger', { rows: 6 }] },
+      links: [UT, ['tq', 'hub', 'tl', 'both'], TM, TD],
+      label: 'The tool gives the question to the model, and a query comes back. The code checks the query and runs it on the database. The customer gets one sentence.',
+      beats: [
+        { hi: 'bl', hot: 'tm', note: { bl: ['writes a query', 'violet'] }, go: [['tm', 'req'], ['tm', 'back', 1000, 1]] },
+        { hi: 'tl br', hot: 'tq td', set: { tl: { rows: [r('SELECT', 'ok'), r('FROM', 'ok'), r('WHERE', 'ok')] } }, note: { tl: ['checked', 'mint'] }, go: [['tq', 'req'], ['td', 'req', 900]] },
+        { hi: 'br tr', hot: 'td ut', note: { br: ['$466', 'mint'] }, go: [['td', 'back', 0, 1], ['ut', 'back', 1000, 1]] }] },
+    { t: 'What the model must see', obj: { hub: ['View', 'form', { rows: [r('payee'), r('amount'), r('status')] }], tr: ['C-17', 'person', CUS[2]], tl: ['Real tables', 'ledger', { rows: 6 }], bl: LLM, br: ['Cards', 'docs'] },
+      links: [['tv', 'tl', 'hub'], ['cv', 'tr', 'hub'], ['vm', 'hub', 'bl']],
+      label: 'The real tables stay hidden behind a view. The view has clear names and only one customer. The model gets its description. Nothing leads to the card numbers.',
+      beats: [
+        { hi: 'tl br', hot: 'tv', note: { tl: ['hidden', 'sand'], br: ['hidden', 'sand'] }, go: [['tv', 'req']] },
+        { hi: 'hub tr', hot: 'cv', set: { hub: { rows: [r('payee', 'ok'), r('amount', 'ok'), r('status', 'ok')] } }, note: { hub: ['one customer', 'mint'] }, go: [['cv', 'req']] },
+        { hi: 'bl', hot: 'vm', note: { bl: ['reads names', 'violet'] }, go: [['vm', 'req']] }] },
+    { t: 'Four walls', obj: { hub: ['Check', 'tool', { mat: 'purple' }], tr: ['Card numbers', 'docs'], tl: ['Queries', 'form', { rows: [r('read'), r('delete'), r('huge')] }], br: ['View', 'ledger', { rows: 6 }], bl: ['Read-only user', 'tool'] },
+      links: [['qc', 'tl', 'hub'], ['cu', 'hub', 'bl'], ['cv', 'hub', 'br']],
+      label: 'The code reads each query first, and a delete stops there. The database user can open only the view. No arrow goes to the card numbers. A huge query stops after two seconds.',
+      beats: [
+        { hi: 'tl hub', hot: 'qc', set: { tl: { rows: [r('read', 'ok'), r('delete', 'bad'), r('huge')] } }, note: { hub: ['stops a delete', 'mint'] }, go: [['qc', 'req'], ['qc', 'poison', 700]] },
+        { hi: 'bl tr', hot: 'cu', note: { bl: ['only the view', 'mint'], tr: ['closed', 'mint'] }, go: [['cu', 'req']] },
+        { hi: 'br', hot: 'cv', set: { tl: { rows: [r('read', 'ok'), r('delete', 'bad'), r('huge', 'bad')] } }, note: { br: ['2 seconds', 'sand'] }, go: [['cv', 'poison']] }] },
+    { t: 'Errors and wrong totals', obj: { hub: TOOL, tr: ['Test', 'form', { rows: [r('$466'), r('1'), r('69.09')] }], tl: ['Column names', 'docs'], bl: LLM, br: [DB, 'ledger', { rows: 6 }] },
+      links: [['nt', 'tl', 'hub'], ['tt', 'hub', 'tr', 'both'], TM, TD],
+      label: 'A query with a wrong name brings an error, and the tool tries again with the real names. A query with no status brings a wrong sum. A test with known answers finds it.',
+      beats: [
+        { hi: 'br tl bl', hot: 'td nt tm', note: { br: ['an error', 'danger'] }, go: [['td', 'poison', 0, 1], ['nt', 'req', 900], ['tm', 'req', 1700]] },
+        { hi: 'br', hot: 'td', note: { br: ['$518, no error', 'danger'] }, go: [['td', 'back', 0, 1]] },
+        { hi: 'tr', hot: 'tt', set: { tr: { rows: [r('$466', 'bad'), r('1', 'ok'), r('69.09', 'ok')] } }, note: { tr: ['1 is wrong', 'danger'] }, go: [['tt', 'req']] }] },
+    { t: 'Tables on a page', obj: { hub: LLM, tr: CUS, tl: ['Price table', 'docs'], bl: ['Row alone', 'form', { rows: [r('$1.80'), r('$2.60'), r('$9')] }], br: ['With header', 'form', { rows: [r('to 10'), r('above 10'), r('fee')] }] },
+      links: [['tm', 'tl', 'hub'], ['um', 'tr', 'hub', 'both'], ['am', 'bl', 'hub'], ['bm', 'br', 'hub']],
+      label: 'A price table has a header and rows. A row with no header is only numbers, and the model guesses. With the header, each number has its name.',
+      beats: [
+        { hi: 'tl', hot: 'tm', note: { tl: ['header and rows', 'violet'] }, go: [['tm', 'req']] },
+        { hi: 'bl', hot: 'am', set: { bl: { rows: [r('$1.80', 'bad'), r('$2.60', 'bad'), r('$9', 'bad')] } }, note: { bl: ['2 of 10 right', 'danger'] }, go: [['am', 'poison']] },
+        { hi: 'br', hot: 'bm', set: { br: { rows: [r('to 10', 'ok'), r('above 10', 'ok'), r('fee', 'ok')] } }, note: { br: ['10 of 10 right', 'mint'] }, go: [['bm', 'req']] }] },
+    { t: 'Pictures without text', obj: { hub: ['Search', 'tool'], tr: CUS, tl: ['Chart', 'docs'], bl: ['Image model', 'model'], br: ['Description', 'form', { rows: [r('July'), r('highest')] }] },
+      links: [['ut', 'tr', 'hub', 'both'], ['ct', 'hub', 'tl', 'both'], ['mt', 'hub', 'bl', 'both'], ['dt', 'hub', 'br', 'both']],
+      label: 'The search looks for text, and a chart has none. A model that reads images writes a description. The search finds the description, and with it the chart.',
+      beats: [
+        { hi: 'tl', hot: 'ct', note: { tl: ['no text', 'danger'] }, go: [['ct', 'req']] },
+        { hi: 'bl br', hot: 'mt dt', set: { br: { rows: [r('July', 'ok'), r('highest', 'ok')] } }, note: { bl: ['describes it', 'violet'] }, go: [['mt', 'back', 0, 1], ['dt', 'write', 900]] },
+        { hi: 'tr br tl', hot: 'ut dt', note: { br: ['found', 'mint'], tl: ['found too', 'mint'] }, go: [['ut', 'req'], ['dt', 'req', 800], ['dt', 'back', 1600, 1]] }] },
+    { t: 'Search, query, or picture?', obj: { hub: ['Question', 'form', { rows: [r('rule'), r('total'), r('chart')] }], tr: CUS, tl: ['Pages', 'docs'], bl: [DB, 'ledger', { rows: 6 }], br: ['Captions', 'docs'] },
+      links: [['uq', 'tr', 'hub'], ['a', 'hub', 'tl'], ['b', 'hub', 'bl'], ['c', 'hub', 'br']],
+      label: 'A rule on a page: search the texts. A total or a count: write a query. A chart: describe it first, and search the description.',
+      beats: [
+        { hi: 'hub tl', hot: 'uq a', set: { hub: { rows: [r('rule', 'ok'), r('total'), r('chart')] } }, note: { tl: ['search', 'violet'] }, go: [['uq', 'req'], ['a', 'req', 800]] },
+        { hi: 'hub bl', hot: 'b', set: { hub: { rows: [r('rule', 'ok'), r('total', 'ok'), r('chart')] } }, note: { bl: ['a query', 'mint'] }, go: [['b', 'req']] },
+        { hi: 'hub br', hot: 'c', set: { hub: { rows: [r('rule', 'ok'), r('total', 'ok'), r('chart', 'ok')] } }, note: { br: ['describe', 'sand'] }, go: [['c', 'req']] }] }
+  ];
+  var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var F0 = FORM[phone ? 'phone' : 'wide'], F = Object.assign({}, F0, s < 2 ? F0.one : s > 3 ? F0.doc : null), hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    HI[s][b].forEach(function (k) { hi[k] = true; });
-    var g = function (kind, k, r, c) { return G[kind](F[k][0], F[k][1], r, c); }, img = s === 5 && b === 1, words = s === 5 && phone && b === 2;   // phone: the description takes the place of the chart
-    var rows = s === 4 && b ? 1 : 3, far = s < 4 ? 'vdb' : s === 4 ? 'table' : words ? 'docs' : 'odds', mid = s < 2 ? '' : s < 4 ? 'gate' : img ? 'model' : 'vdb';
-    var O = { app: g('app', 'app'), dan: g('person', 'dan'), mod: g('model', 'mod'), far: far === 'odds' ? G.odds(F.far[0], F.far[1], 3, 1.4, 'U') : g(far, 'far', 3, 3) };
-    if (mid) O.mid = g(mid, 'mid');
-    if (s === 3 && at(3)) O.low = g('table', 'low', 3, 3);
-    if (s === 5 && at(1) && !phone) O.low = g('docs', 'low');
-    var N = { app: 'Bill app', dan: 'Daniel', mod: 'Model', far: s === 0 ? 'Search' : s < 4 ? 'Database' : s === 4 ? 'Price page' : words ? 'Description' : 'Chart', mid: s < 4 ? 'Check' : img ? 'Image model' : 'Search', low: s === 3 ? 'Test' : 'Description' };
-    var link = function (id, a, z, heads) { return O[a] && O[z] ? D.Connect(O[a], O[z], { id: id, heads: heads || 'both', g1: heads === 'end' ? 3 : 6, g2: 6, variant: HOT[s][b].indexOf(id) >= 0 || words && id === 'gf' ? 'solid' : 'dashed', prefer: 'U' }).svg : ''; };
-    var links = link('da', 'dan', 'app') + link('am', 'app', 'mod') + (mid ? link('ag', 'app', 'mid') + (s < 4 ? link('gf', 'mid', 'far') : link('gf', 'far', 'mid', 'end')) : link('af', 'app', 'far')) +
-      (s === 3 && phone ? link('gl', 'app', 'low') : s === 5 && now(2) ? link('gl', 'low', 'mid', 'end') : link('gl', 'mid', 'low', s === 3 ? 'both' : 'end'));
-    var at0 = function (k, o) { return Object.assign({ x: O[k].x, y: O[k].y, highlight: hi[k] }, o || {}); };
-    var drawFar = s === 0 ? D.VectorDB(at0('far', { hit: at(1) ? ['#f3b47f'] : null })) : s < 4 ? D.Cylinder(at0('far', { mat: 'green' })) :
-      s === 4 ? D.Table(at0('far', { rows: rows, cols: 3, header: b !== 1, hl: b ? 0 : null })) : words ? D.Docs(at0('far')) : D.Odds(at0('far', { axis: 'U', gap: 1.4, max: 44, bars: [{ label: 'Jun', p: .7, t: '' }, { label: 'Jul', p: 1, t: '' }, { label: 'Aug', p: .8, t: '' }] }));
-    var drawMid = !mid ? '' : mid === 'gate' ? D.Gate(at0('mid', { state: s === 2 && b < 2 ? 'closed' : 'open', enter: s === 2 && now(0) })) :
-      img ? D.Model(at0('mid', { mat: 'green', glow: true, enter: true })) : D.VectorDB(at0('mid', { hit: s === 5 && at(2) ? ['#f3b47f'] : null }));
-    var ents = drawFar + drawMid +
-      (O.low ? (s === 3 ? D.Table(at0('low', { rows: 3, cols: 3, status: ['ok', 'bad', 'ok'], enter: true })) : D.Docs(at0('low', { enter: now(1) }))) : '') + D.App(at0('app')) +
-      D.Person(at0('dan', { role: 'customer', cut: 'curly', hair: '#3B2A20', shirt: '#4F8088', wears: 'shirt', legs: '#5A5346', skin: 'light', face: phone ? 'right' : 'left' })) +
-      D.Model(at0('mod', { mat: s === 0 && at(2) || s === 3 && now(2) ? 'orange' : 'blue', glow: hi.mod }));
-    var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: N[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
+    // the state after beat b: a later note, bubble or option of an object takes the place of the older one
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, bot = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    A.beats.slice(0, b + 1).forEach(function (q, k) {
+      Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
+      Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
+      if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
+      if (q.bot !== undefined) bot = q.bot && { t: q.bot, k: k };
+    });
+    (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
+    var ents = IDS.map(function (k) {
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
+      if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
+      return D[KIND[kind][1]](o);
+    }).join('');
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
+    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
+    Object.keys(notes).forEach(function (k) {
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
+      over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
+    });
+    if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
+    if (bot) over += S({ x: F.bot[0], y: F.bot[1], text: bot.t, tone: 'bot', tail: F.bot[3], max: F.bot[2], hold: phone, enter: bot.k === b });
     var pk = '', anims = [];
-    var say = function (where, text, tone, k) { return S({ x: where[0], y: where[1], text: text, tone: tone, tail: where[3], max: where[2], hold: phone, enter: now(k) }); };
-    // the notes of `far` stand above it (the first one is the lowest), all others under the name. line: 0 or 1, for a second note of the same object
-    var note = function (k, text, tone, from, line) {
-      var o = O[k], half = D.measure(text) * 11.5 * .9 / 10.5 / 2 + 8, x = o.x, y = G.under(o) + 23 * (1 + (line || 0));
-      if (k === 'far') y = o.y - (s < 5 ? 40 : words ? 34 : 60) - 23 * (line || 0);
-      x = phone ? Math.max(-172 + half, Math.min(164 - half, x)) : Math.max(-214 + half, Math.min(186 - half, x));
-      return '<g class="' + (now(from) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>';
-    };
-    var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };
-    if (s === 0) {
-      over += say(F.ask, 'How much did I pay for water this year?', 'ask', 0);
-      if (at(1)) over += note('far', '4 of 11 payments', 'danger', 1);
-      if (at(2)) over += say(F.say, 'You paid $171.', 'bad', 2);
-      if (now(0)) go('da', 'q', 'req');
-      if (now(1)) { go('af', 'q', 'req'); go('af', 'r', 'msg', { back: true, delay: 1000 }); }
-      if (now(2)) { go('am', 'p', 'msg'); go('da', 'a', 'poison', { back: true, delay: 1000 }); }
-    }
-    if (s === 1) {
-      over += note('far', b < 2 ? 'every payment' : '11 rows fit', b < 2 ? 'violet' : 'mint', b < 2 ? 0 : 2);
-      if (at(1)) over += note('mod', 'writes a query', 'violet', 1);
-      if (at(2)) over += say(F.ask, 'How much did I pay for water this year?', 'ask', 2) + say(F.say, 'You paid $466.', 'good', 2);
-      if (now(0)) go('af', 'q', 'req');
-      if (now(1)) { go('am', 'd', 'msg'); go('am', 'q', 'req', { back: true, delay: 1000 }); }
-      if (now(2)) { go('af', 'q', 'req'); go('af', 'r', 'back', { back: true, delay: 1000 }); go('da', 'a', 'back', { back: true, delay: 2000 }); }
-    }
-    if (s === 2) {
-      over += b < 1 ? note('mid', 'only reads pass', 'sand', 0) : note('mid', 'DELETE: stopped', 'danger', 1);
-      if (at(2)) over += note('far', 'read-only, a few views', 'mint', 2);
-      if (at(3)) over += note('far', '2 seconds, 50 rows', 'mint', 3, 1);
-      if (now(0)) { go('am', 'q', 'req', { back: true }); go('ag', 'q2', 'req', { delay: 1000 }); }
-      if (now(1)) go('ag', 'x', 'poison');
-      if (now(2)) { go('ag', 'q', 'req'); go('gf', 'q2', 'req', { delay: 1000 }); }
-      if (now(3)) go('gf', 'r', 'back', { back: true });
-    }
-    if (s === 3) {
-      over += b < 1 ? note('far', 'error: no such column', 'danger', 0) : b < 2 ? note('far', 'the query runs', 'mint', 1) : note('far', 'a failed payment counted', 'danger', 2);
-      if (now(1)) over += note('mod', 'error + real names', 'violet', 1);
-      if (now(2)) over += say(F.say, 'You paid $518.', 'bad', 2);
-      if (at(3)) over += note('low', '12 known answers', 'mint', 3);
-      if (now(0)) go('gf', 'e', 'poison', { back: true });
-      if (now(1)) { go('am', 'e', 'poison'); go('am', 'q', 'req', { back: true, delay: 1000 }); go('gf', 'q2', 'req', { delay: 2000 }); }
-      if (now(2)) { go('gf', 'r', 'back', { back: true }); go('da', 'a', 'poison', { back: true, delay: 1000 }); }
-      if (now(3)) go('gl', 't', 'msg');
-    }
-    if (s === 4) {
-      over += b < 1 ? note('far', 'a table of prices', 'violet', 0) : b < 2 ? note('far', 'one row: 2 of 10', 'danger', 1) : note('far', 'with header: 10 of 10', 'mint', 2);
-      go('gf', 't', b === 1 ? 'poison' : 'msg');
-      if (now(2)) go('ag', 'r', 'back', { back: true, delay: 1000 });
-    }
-    if (s === 5) {
-      if (b < 1) over += note('far', '0 characters of text', 'danger', 0);
-      if (at(1)) over += note(phone ? (b < 2 ? 'mid' : 'far') : 'low', 'July is the highest', 'mint', phone ? b : 1);
-      if (at(2)) over += say(F.ask, 'When did I use the most water?', 'ask', 2) + say(F.say, 'You used the most water in July.', 'good', 2);
-      if (now(0)) go('gf', 'x', 'poison');
-      if (now(1)) { go('gf', 'p', 'msg'); if (!phone) go('gl', 't', 'back', { delay: 1000 }); }
-      if (now(2)) { go(phone ? 'gf' : 'gl', 't', 'msg'); go('ag', 'r', 'msg', { back: true, delay: 1000 }); go('da', 'a', 'back', { back: true, delay: 2000 }); }
-    }
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Daniel asks the bill app for a total. The search brings four of eleven payments, so the answer is 171 dollars, and it is wrong.', 'The model writes a query, the database reads all rows, and the answer is 466 dollars.', 'A check stands between the app and the database. The database is read-only, shows a few views, and stops after 2 seconds.',
-        'An error goes back to the model with the real names. A wrong total of 518 dollars brings no error, and a test with 12 known answers finds it.', 'A price table goes into the search. One row alone gives 2 of 10 right answers, and with its header 10 of 10.', 'A chart has no text. An image model describes it in words, and the search finds the description.'][s] };
+    (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
-  window.LESSON_STAGE = { id: 'w06d9', title: 'RAG beyond text: tables, SQL and images', level: 'Intermediate',
-    legend: [['question or query', '#f3b47f'], ['rows or answer', '#9fd28f'], ['text', '#efb041', 1], ['fault', '#e5534b', 1]],
+  window.LESSON_STAGE = { id: 'w06d9', title: 'RAG beyond text: tables, SQL and images', level: 'Beginner',
+    legend: [['call', '#f3b47f'], ['answer', '#9fd28f'], ['data', '#b79ce6'], ['fault', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();

@@ -1,6 +1,7 @@
-/* w07d5 · LLM as judge: the stage is the map of the page. Six steps, with the names and the order of the six parts
+/* w07d5 · LLM as judge: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
    (content/w07d5.tour.json). The judge is the hub in the middle (in step 1, a code check stands there first). The answers come from nw,
-   the second input from sw (help page, labels, prompt, answer B), the verdict goes to ne, and Peter stands at se. */
+   the second input from sw (help page, labels, prompt, answer B), the verdict goes to ne, and Olivia stands at se.
+   Inside, s is the case of a step: 0 to 5 as drawn first, 6 the prompt and the verdict, 7 when to use a judge. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // Arms of 10 cells (wide) and 8.5 cells (phone) from the hub. say: the bubble of the bot, [x, y, wrap width, tail]
@@ -8,24 +9,25 @@
     wide: { viewBox: [-246, -178, 492, 372], ax: 140, ay: 70, say: [-70, -146, 164, 'bl'] },
     phone: { viewBox: [-180, -206, 360, 400], ax: 119, ay: 59.5, say: [-78, -140, 150, 'bl'] }
   };
-  var STEPS = ['One invented sentence', 'Check the judge first', 'A better judge', 'When faults are rare', 'Which one is better?', 'Habits of a judge']
+  var STEPS = ['What code cannot see', 'One rule, one verdict', 'Check the judge first', 'A better judge', 'When faults are rare', 'Which one is better?', 'Habits of a judge', 'When to use a judge, dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 4, 3];
-  var NW = ['Help bot', '40 answers', 'Help bot', 'Answers', 'Answer A', 'Short answer'], SW = ['Help page', 'Labels', 'Prompt', 'Prompt', 'Answer B', 'Long answer'],
-    NE = ['Verdict', 'Verdicts', 'Verdict', 'Failed answers', 'Winner', 'Winner'];
+  var CASE = [0, 6, 1, 2, 3, 4, 5, 7], NBC = [3, 3, 3, 3, 4, 3, 3, 3], NB = CASE.map(function (c) { return NBC[c]; });
+  var NW = ['Help bot', '40 answers', 'Help bot', 'Answers', 'Answer A', 'Short answer', 'Help bot', 'Answers'], SW = ['Help page', 'Labels', 'Prompt', 'Prompt', 'Answer B', 'Long answer', 'Prompt', 'Your rule'],
+    NE = ['Verdict', 'Verdicts', 'Verdict', 'Failed answers', 'Winner', 'Winner', 'Verdict', 'Verdict'];
   var HOT = [[['in'], ['in', 'out'], ['in', 'sw', 'out']], [['pe'], ['in', 'out'], ['in', 'out']], [['sw', 'out'], ['in', 'out'], ['sw', 'out']], [['in'], ['out'], ['pe']],
-    [['in', 'sw'], ['out'], ['in', 'sw'], ['out']], [['in', 'sw'], ['out'], ['pe']]];
-  var HI = [['nw', 'hub', 'hub'], ['se', 'ne', 'ne'], ['sw', 'ne', 'sw'], ['nw', 'ne', 'se'], ['hub', 'nw', 'hub', 'ne'], ['hub', 'nw', 'se']];
+    [['in', 'sw'], ['out'], ['in', 'sw'], ['out']], [['in', 'sw'], ['out'], ['pe']], [['pe', 'sw'], ['in'], ['out']], [['in', 'out'], ['in', 'sw', 'out'], ['pe']]];
+  var HI = [['nw', 'hub', 'hub'], ['se', 'ne', 'ne'], ['sw', 'ne', 'sw'], ['nw', 'ne', 'se'], ['hub', 'nw', 'hub', 'ne'], ['hub', 'nw', 'se'], ['sw', 'nw', 'ne'], ['hub', 'hub', 'se']];
   var row = function (l, m) { return { label: l, mark: m }; };
 
-  function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
+  function scene(step, b, phone) {
+    var s = CASE[step];
+    if (b == null || b >= NBC[s]) b = NBC[s] - 1;
     var F = FORM[phone ? 'phone' : 'wide'], X = F.ax, Y = F.ay, h = HI[s][b], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    var bot = s === 0 || s === 2, code = s === 0 && b < 2, sheet = s === 2 || s === 3, pile = s === 3;
+    var bot = s === 0 || s === 2 || s === 6, code = s === 0 && b < 2 || s === 7 && b < 1, sheet = s === 2 || s === 3 || s === 6 || s === 7, pile = s === 3;
     var O = { hub: G[code ? 'app' : 'model'](0, 0), nw: G[bot ? 'person' : 'docs'](-X, -Y), ne: G[pile ? 'docs' : 'form'](X, -Y), se: G.person(X, Y),
       sw: s === 1 ? G.table(-X, Y, 4, 2) : G[sheet ? 'form' : 'docs'](-X, Y) };
     if (s === 1) O.sw = G.table(-X, Y, 3, 2)   // no header row;
-    var N = { hub: code ? 'Code check' : 'Judge', nw: NW[s], ne: NE[s], se: 'Peter', sw: SW[s] };
+    var N = { hub: code ? 'Code check' : 'Judge', nw: NW[s], ne: NE[s], se: 'Olivia', sw: SW[s] };
     var link = function (id, a, z, heads) { return D.Connect(O[a], O[z], { id: id, heads: heads || 'end', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg; };
     var links = link('in', 'nw', 'hub') + link('out', 'hub', 'ne') + link('sw', 'sw', 'hub') + link('pe', 'se', 'hub', 'both');
     var rows = [
@@ -33,13 +35,14 @@
       [row('faults', at(1) ? 'ok' : ''), row('good', at(2) ? 'bad' : '')],
       [b === 0 ? row('good') : b === 1 ? row('fail', 'bad') : row('pass', 'ok')], [],
       [row('A, B', at(3) ? 'ok' : ''), row('B, A', at(3) ? 'ok' : '')],
-      [row('short', at(1) ? 'ok' : ''), row('long', '')]][s];
+      [row('short', at(1) ? 'ok' : ''), row('long', '')],
+      [at(2) ? row('fail', 'bad') : {}], [row('pass', 'ok'), row('fail', 'bad')]][s];
     var ents = (bot ? D.Person({ x: -X, y: -Y, role: 'bot', face: 'right', highlight: h === 'nw' }) : D.Docs({ x: -X, y: -Y, highlight: h === 'nw' })) +
       (pile ? D.Docs({ x: X, y: -Y, highlight: h === 'ne' }) : D.Form({ x: X, y: -Y, rows: rows, highlight: h === 'ne' })) +
       (code ? D.App({ x: 0, y: 0, highlight: h === 'hub' }) : D.Model({ x: 0, y: 0, mat: 'purple', highlight: h === 'hub', glow: h === 'hub', enter: s === 0 && now(2) })) +
       (s === 1 ? D.Table({ x: -X, y: Y, rows: 4, cols: 2, header: false, status: ['ok', 'bad', 'ok', 'bad'], highlight: h === 'sw' }) :
-        sheet ? D.Form({ x: -X, y: Y, rows: [row('rule'), {}].concat(s === 3 || at(2) ? [row('example')] : []), highlight: h === 'sw' }) : D.Docs({ x: -X, y: Y, highlight: h === 'sw' })) +
-      D.Person({ x: X, y: Y, role: 'person', cut: 'short', beard: true, hat: 'straw', hair: '#7A4A2C', shirt: '#5F6F52', skin: 'light', wears: 'shirt', hold: 'phone', face: 'left', highlight: h === 'se' });
+        sheet ? D.Form({ x: -X, y: Y, rows: s === 6 ? [row('rule'), row('source'), at(1) ? row('answer') : {}] : [row('rule'), {}].concat(s === 3 || at(2) ? [row('example')] : []), highlight: h === 'sw' }) : D.Docs({ x: -X, y: Y, highlight: h === 'sw' })) +
+      D.Person({ x: X, y: Y, role: 'person', cut: 'bob', hair: '#7C3F2A', shirt: '#3F6B7A', skin: 'light', wears: 'cardigan', hold: 'phone', face: 'left', highlight: h === 'se' });
     var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: N[k], tone: h === k ? 'mint' : 'plain' }); }).join('');
     var pk = '', anims = [], go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1200 }, o || {})]); };
     var say = function (text, tone, k, max) { over += S({ x: max ? F.say[0] - 20 : F.say[0], y: F.say[1], text: text, tone: tone, tail: F.say[3], max: max || F.say[2], hold: phone, enter: now(k) }); };
@@ -74,7 +77,7 @@
       if (at(2)) note('se', 'reads all 67', 'sand', 2);
       if (now(0)) go('in', 'a', 'back'); if (now(1)) { go('out', 'r', 'back'); go('out', 'r2', 'poison', { delay: 500 }); }
     }
-    if (s >= 4) over += S({ x: 0, y: F.say[1] + 4, text: 'Which answer is better?', tone: 'ask', tail: 'none', max: 200, hold: phone, enter: false });
+    if (s === 4 || s === 5) over += S({ x: 0, y: F.say[1] + 4, text: 'Which answer is better?', tone: 'ask', tail: 'none', max: 200, hold: phone, enter: false });
     if (s === 4) {
       if (at(1)) note('nw', b < 2 ? 'comes first' : '1st, then 2nd', b < 2 ? 'danger' : 'violet', Math.min(b, 2));
       if (at(2)) note('sw', '2nd, then 1st', 'violet', 2);
@@ -87,10 +90,22 @@
       if (at(2)) note('hub', 'measure again', 'violet', 2);
       if (now(0)) { go('in', 'a', 'back'); go('sw', 'b', 'back'); } if (now(1)) go('out', 'r', 'mine'); if (now(2)) go('pe', 'm', 'mine');
     }
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
+    if (s === 6) {
+      note('sw', 'one rule', 'violet', 0);
+      if (at(1)) say('The late fee is $30, and it doubles after 60 days.', 'bot', 1);
+      if (at(2)) note('ne', 'invented', 'danger', 2);
+      if (now(0)) go('sw', 'p', 'msg'); if (now(1)) go('in', 'a', 'back'); if (now(2)) go('out', 'r', 'mine');
+    }
+    if (s === 7) {
+      note('hub', b < 1 ? 'an amount, a link' : 'a rule in words', b < 1 ? 'sand' : 'violet', Math.min(b, 1));
+      if (at(2)) note('se', 'talk first', 'sand', 2);
+      if (now(0)) { go('in', 'a', 'back'); go('out', 'r', 'mine', { delay: 1200 }); } if (now(1)) { go('in', 'a', 'back'); go('sw', 'p', 'msg'); go('out', 'r', 'mine', { delay: 1200 }); } if (now(2)) go('pe', 'm', 'mine');
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[step].t + '. ' +
       ['An answer has the right fee and an invented sentence. A code check passes it. A judge compares it with the help page and fails it.', 'A person labels 40 answers. The judge finds 19 of 20 faults, and it passes 15 of 20 good answers.',
-        'The prompt of the judge gets one clear rule and one example. A true answer with no amount fails first, and then it passes.', 'Of 1,000 answers, 20 have a fault. The judge fails 18 of them and 49 good answers, and Peter reads all 67.',
-        'The judge compares answer A and answer B two times, and the order changes. The same winner both times wins.', 'The judge compares a short answer with a long one, and it chooses the short one 31 of 36 times.'][s] };
+        'The prompt of the judge gets one clear rule and one example. A true answer with no amount fails first, and then it passes.', 'Of 1,000 answers, 20 have a fault. The judge fails 18 of them and 49 good answers, and Olivia reads all 67.',
+        'The judge compares answer A and answer B two times, and the order changes. The same winner both times wins.', 'The judge compares a short answer with a long one, and it chooses the short one 31 of 36 times.',
+        'The judge gets one rule, the help text, the question and the answer. It sends back a reason and the verdict fail.', 'A code check fits an amount or a link. A judge fits a rule in words. If the team has no shared rule, it talks about the rule first.'][s] };
   }
   window.LESSON_STAGE = { id: 'w07d5', title: 'LLM as judge', level: 'Intermediate',
     legend: [['answer', '#9fd28f'], ['good answer that fails', '#e5534b', 1], ['help text or prompt', '#efb041', 1], ['verdict', '#b79ce6']],

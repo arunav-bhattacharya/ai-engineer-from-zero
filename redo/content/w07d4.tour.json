@@ -3,128 +3,143 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w07d4.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "A wrong citation",
+   "title": "The answer that sounds right",
    "beats": [
     {
-     "text": "The bot of Victor says that the late fee is 30 dollars, and it cites source 5.",
-     "say": "The bot of Victor says that the late fee is thirty dollars, and it cites source five."
+     "text": "The bot tells a customer: no, a payment at 9 pm is not late.",
+     "say": "The bot tells a customer: no, a payment at nine is not late."
     },
     {
-     "text": "But the search sent only 4 chunks.",
-     "say": "But the search sent only four chunks."
+     "text": "The help page says something else: 8 pm is the limit.",
+     "say": "The help page says something else: eight is the limit."
     },
     {
-     "text": "A few lines of code catch this fault, free and the same each time."
+     "text": "Nobody compares the two, so the scorecard stays empty."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Code first, judge second, with a human at the root of both."
+    "Code first, then a second model, with a person at the root of both."
    ]
   },
   {
-   "title": "Rules that code can check",
+   "title": "The first check",
    "beats": [
     {
-     "text": "Victor looks at his groups of failures, and many of them are plain rules."
+     "text": "Victor writes the fact into the test case: next business day."
     },
     {
-     "text": "Code can check the format, the source and the facts that must appear."
+     "text": "The check looks for these words in the answer of the bot."
     },
     {
-     "text": "Code also finds what must never appear, such as a card number."
+     "text": "They are not there, so the scorecard says fail, with the missing words."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "For agents, check the end state, not the order of tool calls."
+    "A fail is a reason to read the answer."
    ]
   },
   {
-   "title": "One check, one rule",
+   "title": "Which rules can code read?",
    "beats": [
     {
-     "text": "Each check is one small function with one rule, and it gives a reason."
+     "text": "Other faults are plain rules too, so the checks get more of them."
     },
     {
-     "text": "A case passes only if every check passes."
+     "text": "The bot names source 5, but the search found only 4 texts.",
+     "say": "The bot names source five, but the search found only four texts."
     },
     {
-     "text": "A check can have bugs too, so Victor tests it with three answers."
+     "text": "Each rule has its own line on the scorecard, and one fail is enough."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "One function for one rule, with the name of the rule."
+   ]
+  },
+  {
+   "title": "Test the check",
+   "beats": [
+    {
+     "text": "Now Victor doubts the checks, because they are code too."
+    },
+    {
+     "text": "Three answers go in: a good one, a bad one and a tricky one."
+    },
+    {
+     "text": "The results are what he wants, so he can trust the scorecard."
     }
    ],
    "rule": [
     "warn",
     "Watch out",
-    "A buggy check reports wrong verdicts with full confidence."
+    "A wrong check gives a wrong result each time."
    ]
   },
   {
    "title": "Traps in the text",
    "beats": [
     {
-     "text": "One rule looks for $3, and it also finds it inside $30.",
-     "say": "One rule looks for three dollars, and it also finds that text inside thirty dollars."
+     "text": "A rule looks for $3, and the answer has $30: a false match.",
+     "say": "A rule looks for three dollars, and the answer has thirty: a false match."
     },
     {
-     "text": "A guard repairs this: no digit can stand before or after the number."
+     "text": "With a guard next to the number, the match is gone."
     },
     {
-     "text": "When a check fails a good answer, Victor repairs the check."
+     "text": "Another rule wants 2 days, and the bot writes two days, so the rule allows both.",
+     "say": "Another rule wants the digit two, and the bot writes the word, so the rule allows both."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "A check that fails a good answer is a wrong check."
+    "When a good answer fails, repair the check."
    ]
   },
   {
-   "title": "A reference answer",
+   "title": "The score that likes copies",
    "beats": [
     {
-     "text": "Some cases have a reference answer, and a score counts the shared words."
+     "text": "Another team compares each answer with one reference answer."
     },
     {
-     "text": "A right answer in new words gets only 0.12.",
-     "say": "A right answer in new words gets only zero point one two."
+     "text": "Right, but in new words: the scorecard shows only 0.12.",
+     "say": "Right, but in new words: the scorecard shows only zero point one two."
     },
     {
-     "text": "The wrong answer, $300, gets 0.80.",
-     "say": "The wrong answer, three hundred dollars, gets zero point eight."
-    },
-    {
-     "text": "So the score is a signal, and a code check must guard the fact."
+     "text": "Wrong, but almost the same words: 0.80.",
+     "say": "Wrong, but almost the same words: zero point eight."
     }
    ],
    "rule": [
     "warn",
     "Watch out",
-    "Word overlap and embeddings miss flipped facts."
+    "Shared words do not prove a fact."
    ]
   },
   {
-   "title": "Stop it or count it",
+   "title": "Stop it, or count it",
    "beats": [
     {
-     "text": "The card check can also run before the customer sees the reply."
+     "text": "A reply with a card number is on its way to the customer."
     },
     {
-     "text": "Then it is a guardrail, and it blocks the reply."
+     "text": "Here the check is a guardrail: it holds the reply back and sends a safe message."
     },
     {
-     "text": "After the replies, the same check is an evaluator that counts the failures."
-    },
-    {
-     "text": "One leaked card number is enough to stop the build."
+     "text": "In the tests, the same check reads saved replies, and one card number stops the build."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Log each time that a guardrail fires. A false alarm is a bug in production."
+    "Log each reply that a guardrail blocks."
    ]
   }
  ]

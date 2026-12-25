@@ -1,234 +1,221 @@
 # RAG beyond text: tables, SQL and images: storyboard
 
-**Claim:** A total needs a query on all rows, and code limits that query.
+**Claim:** A search brings a sample, so a total needs a query. Let the model write it, let your code and your database limit it, and test the rows.
 
-**The idea:** Daniel asks the help bot of his bill app how much he paid for water. The search brings four payments, so the bot adds only four. He knows this problem from his family book: four old letters name four houses, but the street book in the city archive lists all fourteen. In the archive he looks into the catalogue, writes a slip, and the archivist reads the slip first and brings copies. In the same way, a model writes a query for the database, and code reads the query before it runs.
+**The idea:** A customer gets a wrong total, because the bot adds four of eleven payments. Daniel, the developer, builds a small tool for the support team: a model writes the query, code checks it, a database user that can only read runs it, and twelve known questions test it. The archive with its street book and the request slip comes one time, in steps 3 and 4. At the end, the same thought for a table on a page and for a picture.
 
 | Real thing | In the story |
 |---|---|
-| The rows in the database | The books on the shelves of the archive |
-| The four texts that a search brings | The four letters at home |
-| The schema | The catalogue |
-| The query | The request slip |
-| The check of the query in code | The archivist, who reads the slip first |
-| Read-only access | Copies, never the originals |
-| An error that goes back | The slip that comes back: no such number |
+| Four letters | The texts that a search brings |
+| The street book | The database |
+| The request slip | The query |
+| The archivist who reads it first | The check in the code |
 
 ## Where the comparison stops
 
-1. The database adds the rows by itself, but Daniel counts the houses. Step 7 says it.
-2. The time limit has no partner in the archive. It stays flat.
-3. The payments, the prices and the chart are invented. The search, the queries, the errors, the sums, the score and the description of the chart are real runs with qwen3.5:4b and nomic-embed-text on our computer.
-4. The first wall (the check with sqlglot) comes from the lab of the lesson. The other three walls ran for this video. For the delete query, walls 1 and 3 were off; for the other two queries, only wall 1 was off.
+1. Daniel counts the houses himself, but a database adds the rows. Step 4 says it.
+2. The numbers come from runs with qwen3.5:4b on invented payments: 171, 466 and 518 dollars, three tries, five and seven of twelve, two and ten of ten.
+3. Step 9 is a real run on Postgres 18. The fake lab uses SQLite, with a read-only file and a list in place of the user.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Four payments are not a year | Software | 24 s |
-| 2 | The search brings a sample | Software | 28 s |
-| 3 | Four letters from grandfather | Archive | 29 s |
-| 4 | One slip, one book | Archive | 23 s |
-| 5 | Each part has its place | Both | 27 s |
-| 6 | What the model sees | Software | 29 s |
-| 7 | The model writes the query | Software | 30 s |
-| 8 | The archivist reads first | Archive | 27 s |
-| 9 | Four walls around a query | Software | 29 s |
-| 10 | Three bad queries | Software | 29 s |
-| 11 | The slip comes back | Archive | 23 s |
-| 12 | The error goes back | Software | 28 s |
-| 13 | No error, and still wrong | Software | 28 s |
-| 14 | Questions with known answers | Software | 28 s |
-| 15 | A table in a document | Software | 31 s |
-| 16 | A picture has no text | Software | 26 s |
-| 17 | Try it | Software | 22 s |
+| 1 | Four of eleven payments |  | 34 s |
+| 2 | The same question each week |  | 27 s |
+| 3 | Four letters, or the street book |  | 27 s |
+| 4 | The slip is the query |  | 21 s |
+| 5 | The model writes, your code runs |  | 25 s |
+| 6 | What the model must see |  | 34 s |
+| 7 | The query, line by line |  | 25 s |
+| 8 | Four walls around a query |  | 33 s |
+| 9 | A user that can only read |  | 27 s |
+| 10 | The error goes back |  | 28 s |
+| 11 | No error, and still wrong |  | 24 s |
+| 12 | Twelve questions with known answers |  | 34 s |
+| 13 | A table on a page |  | 28 s |
+| 14 | A picture has no text |  | 26 s |
+| 15 | Search, query, or picture? |  | 27 s |
+| 16 | Dos and don’ts |  | 45 s |
+| 17 | The whole picture, and your turn |  | 26 s |
 
-Total: about 7:39.
+Total: about 8:12.
 
-### 1. Four payments are not a year
+### 1. Four of eleven payments
 
-**Picture:** Daniel and the chat window of his bill app. His question and the wrong answer. At the right the real list of eleven water payments with the true sum.
+**Picture:** A tall glass box with eleven payments as blue blocks. The bot takes only four of them out, and one of the four is from last year and turns to clay. The reply says 171 dollars, the right sum is 466.
 
-1. Daniel pays his bills in an app, and a help bot answers his questions.
-2. He asks: how much did I pay for water this year?
-3. The bot says: one hundred and seventy-one dollars.
-4. Daniel looks at the list of his payments, and he finds eleven payments for water.
-5. Together, they are four hundred and sixty-six dollars.
-6. Why does the bot miss so much money?
+1. A customer asks your bill app: how much did I pay for water this year?
+2. This year has eleven water payments. The help bot finds only the four closest texts.
+3. It adds the four amounts, and it says: one hundred and seventy-one dollars.
+4. The right sum is four hundred and sixty-six. The bot sounds sure, and no error comes.
+5. A search finds similar texts. A total needs each row: that is a query, a request to the database.
+6. In this video, you let a model write the query, stop a bad one, and find a wrong one.
 
-### 2. The search brings a sample
+### 2. The same question each week
 
-**Picture:** The payments as small cards. The search takes the best four, and the model adds them. One of the four is from the year before.
+**Picture:** Daniel, a message of the support team, and a query that he writes by hand each week.
 
-1. The bot keeps each payment as a short text.
-2. A search compares these texts with the question, and it takes the four closest ones.
-3. All four are payments for water, but one of them is from last year.
-4. The model gets only these four texts, so it adds four amounts.
-5. A search finds similar texts, and it does not check that each one fits.
-6. But a total needs each payment that fits, and no other payment.
+1. Daniel is the developer of this app. Each week, the support team writes to him.
+2. How much did this customer pay for water? How many payments failed in July?
+3. Each time, he writes a small query by hand, and he sends the number back.
+4. The help bot cannot do it. It searches texts, and it always takes the four closest ones.
+5. So Daniel wants a small tool: support asks in normal words, and the tool reads the database.
 
-### 3. Four letters from grandfather
+### 3. Four letters, or the street book
 
-**Picture:** Daniel at home with four letters. Each letter names one house of the old street. Then the shelves of the city archive with the street books.
+**Picture:** A desk with four old letters, then the archive with its street book and the archivist.
 
-1. Daniel meets the same problem when he writes a book about his family.
-2. He wants to know how many houses stood in the street of his grandfather.
-3. At home he has four letters, and each letter names one house.
-4. But his grandfather wrote only about the houses of his friends.
-5. The full list is in the city archive, in an old street book with each house.
-6. Visitors do not walk to these shelves, so Daniel must ask for the book.
+1. Daniel knows this problem from a family book. How many houses stood in the old street?
+2. At home he has four letters, and each one names one house. So he counts four.
+3. But the city archive has a street book with every house. Visitors cannot go to the shelves.
+4. So Daniel writes a request slip. The archivist reads it first, and then she brings a copy.
+5. He counts again, and now he finds fourteen houses.
 
-### 4. One slip, one book
+### 4. The slip is the query
 
-**Picture:** The catalogue on a computer, the request slip, the counter with the archivist, and then the reading table with the copies. Daniel counts fourteen houses.
+**Picture:** Four rows: letters and search, street book and database, slip and query, archivist and the check in the code.
 
-1. First, Daniel looks into the catalogue of the archive.
-2. It tells him which books exist and what each book holds.
-3. He writes the number of the right book on a request slip.
-4. The archivist reads the slip and brings copies of the pages.
-5. Daniel counts each house in his street, and he finds fourteen.
-6. The letters gave him four of them.
+1. The letters are the texts that a search brings. The street book is the database.
+2. The slip is the query, and the archivist is the code that reads it first.
+3. The archive differs in one thing: Daniel counted the houses himself.
+4. A database counts and adds for you. So the model never has to do the sum.
 
-### 5. Each part has its place
+### 5. The model writes, your code runs
 
-**Picture:** Rows: at the left the thing from the archive, at the right the part of the software.
+**Picture:** Three parts in a row: write, check and run, answer. Between them the question, the query, the number.
 
-1. The payments of Daniel also have a place with a full list: a database.
-2. A database holds tables, as the archive holds its books.
-3. The model writes a request for the database, and this slip is called a query.
-4. The language of the query is SQL.
-5. The catalogue is the schema: a description of the tables and their columns.
-6. And the archivist is a piece of code that reads each query first.
+1. The tool has three parts. First, the model gets the question, and it writes a query.
+2. This is called text to SQL. SQL is the language of the database.
+3. Then normal code takes the query, checks it, and runs it.
+4. The database sends a number back, and the model writes one sentence with it.
+5. The model never touches the database. It only writes a text, and your code decides.
 
-### 6. What the model sees
+### 6. What the model must see
 
-**Picture:** The description that the model gets: the name of the view, the columns, real values, and one sentence about a row. At the right the original tables, which the model does not see.
+**Picture:** A card with the description of a view: columns, two real values, and one sentence about a row.
 
-1. The model does not know this database, so the code gives it a description.
-2. It describes a view: a table with clear names that shows only the payments of Daniel.
-3. The six columns have names that explain themselves, such as payee and amount.
-4. Real values help too, because the water company is called City Water.
-5. One sentence says what a row means: only posted payments moved money.
-6. With hundreds of tables, a search first picks the few that fit the question.
+1. The model does not know your tables. So the tool sends a description with each question.
+2. Daniel does not show the real tables. He makes a view: a saved query that looks like a table.
+3. The view has only the payments of one customer. The code picks this customer, never the model.
+4. Its names explain themselves: payee, amount in dollars, paid on, status.
+5. He adds real values, so the model writes City Water, and not a name that it made up.
+6. And one sentence says what a row means: only posted payments, the finished ones, moved money.
 
-### 7. The model writes the query
+### 7. The query, line by line
 
-**Picture:** The real query, line by line. At the right the rows go through three conditions, and eleven stay. The result: 466.
+**Picture:** The editor with the query. Each line lights up at its words, and the rows in the glass box answer.
 
-1. Now the model reads the question and the description, and it writes this query.
-2. It asks for the sum of the amounts.
-3. Three conditions choose the rows: a water company, a date in this year, and the status posted.
-4. The database looks at each row, and eleven rows fit.
-5. Daniel counted the houses himself, but the database also adds the eleven amounts.
-6. It sends back one number: four hundred and sixty-six.
-7. With this number, the model writes the answer for Daniel.
+1. Now the model writes this query. Read it with me, line by line.
+2. Take the sum of the amounts, from the view with the payments.
+3. Keep a row only if it is for water, from this year, and posted.
+4. Eleven rows fit. Three water payments of last year stay out, and one that failed.
+5. The sum is four hundred and sixty-six dollars. That is the right answer for support.
 
-### 8. The archivist reads first
+### 8. Four walls around a query
 
-**Picture:** The counter with the archivist and the slip. Four rules appear at the right, one after the other.
+**Picture:** A query as a block goes through four gates of glass. Three bad queries fall at different gates.
 
-1. In the archive, a slip does not open each door.
-2. The archivist reads it first and looks for a clear request for one book.
-3. Some files stay closed, for example the papers of people who are still alive.
-4. Daniel gets copies, and the original book stays on its shelf.
-5. He can also take only a few books at one time.
-6. These rules protect the archive, also from a visitor who makes a mistake.
+1. But a model can also write a bad query, by mistake or because a text told it to.
+2. So four walls stand in front of the data. Wall one: code reads the query.
+3. It lets one read request through, and nothing that changes data.
+4. Wall two: the connection can only read. Wall three: a list of the views that it can open.
+5. Wall four: a limit. The query stops after two seconds, and it brings at most fifty rows.
+6. For a test, Daniel sends bad queries past wall one. The other three walls stop them.
 
-### 9. Four walls around a query
+### 9. A user that can only read
 
-**Picture:** The query at the left, the database at the right. Four walls come between them, each one at its sentence.
+**Picture:** The psql terminal: four lines that make the user, then two requests that Postgres refuses.
 
-1. A model also makes mistakes, and a bad text can push it to a bad query.
-2. So four walls stand between the query and the database.
-3. At the first wall, code reads the query and accepts only one request that reads data.
-4. At the second wall, the connection is read-only, so nobody can change a payment.
-5. The third wall is a list of the views that a query can open.
-6. The fourth wall is a limit: two seconds and fifty rows.
+1. The strongest place for a wall is the database itself.
+2. Daniel makes a database user for the tool, and he gives it one right: read this view.
+3. Then he tries it as this user. The view works.
+4. He asks for the card numbers, and Postgres says: permission denied.
+5. He tries to delete a payment, and he gets the same words.
+6. A rule in the prompt is only a request. The model cannot change this one.
 
-### 10. Three bad queries
+### 10. The error goes back
 
-**Picture:** Three real bad queries, the walls that were switched off, and the real message of the database for each one.
+**Picture:** The terminal with the first query, the error, the real names of the columns, and the second query.
 
-1. Do these walls hold when another wall fails?
-2. We switched some walls off and sent three bad queries to the database.
-3. The first query tried to delete payments, and the read-only connection stopped it.
-4. The second query asked for card numbers, and this table is not on the list.
-5. The third query was so large that the limit stopped it after two seconds.
-6. A rule in the prompt is only a request, but the model cannot change these walls.
+1. Some queries fail, and that is the easy case. The database says what is wrong.
+2. Here the model used an old name for a column. The error says: no such column.
+3. The tool sends this error back to the model. Alone, it did not help: three tries failed.
+4. Then Daniel also sent the real names of the columns, and the second try worked.
+5. Each try costs a call and some seconds. So the tool stops after three, and it says so.
 
-### 11. The slip comes back
+### 11. No error, and still wrong
 
-**Picture:** Daniel at the counter. The slip with an old number comes back with a note. He looks into the catalogue and writes the new number.
+**Picture:** Two queries side by side. One forgets the status, and its sum is 518, because one failed payment counts.
 
-1. On another day, Daniel copies a book number from an old list.
-2. The archivist gives the slip back, because no book has this number.
-3. Now Daniel knows what is wrong.
-4. He looks into the catalogue again and writes the right number.
-5. But what happens with a wrong number that exists?
-6. Then the archivist brings the wrong book, and nobody warns him.
+1. The worst query runs well and gives a wrong number.
+2. Daniel takes one sentence out of the description: only posted payments moved money.
+3. Now the sum is five hundred and eighteen dollars. No wall stops it, and no error comes.
+4. In July, one payment failed, and the customer paid again two days later.
+5. The query added both. For the model, a failed payment looked like a payment.
 
-### 12. The error goes back
+### 12. Twelve questions with known answers
 
-**Picture:** The loop: the model, the first query, the error of the database, the second query, the result. A counter of tries at the right.
+**Picture:** A table of tests: the rows of the model next to the right rows, five and then seven that match.
 
-1. A query can also come back with an error.
-2. For a test, we gave the model an old name for one column.
-3. Its query asked for the amount, and the database said: no such column.
-4. The code sent this error to the model, together with the real column names.
-5. The second query used the right name, and the database sent the right sum.
-6. Each try costs a model call, so the code stops after three tries.
+1. How do you find such a fault? With a small test.
+2. Daniel writes twelve questions, and for each one a query that he checked himself.
+3. The test runs both queries, and it compares the rows. It does not compare the text.
+4. Two different queries can both be right. Only the rows must be the same.
+5. Without the sentence, five of twelve match. With the sentence, seven match.
+6. This score is called execution accuracy. Seven of twelve is too low for customers.
+7. So support sees the query next to each number, and Daniel repairs the description.
 
-### 13. No error, and still wrong
+### 13. A table on a page
 
-**Picture:** The short description of a row. The query runs, the result is 518. The two July payments: one failed, one posted.
+**Picture:** One row of a price table alone, then the same row with its header. 2 of 10 and 10 of 10.
 
-1. The worst query is the one that runs and gives a wrong number.
-2. For a test, the description said only this about a row: one payment.
-3. The new query did not look at the status, and its sum was five hundred and eighteen dollars.
-4. In July, one payment failed, and Daniel paid two days later.
-5. The query added both payments, but only one of them moved money.
-6. No wall stopped it, and no error came back.
+1. Some numbers are not in a database. The prices stand in a table on a help page.
+2. A program cuts the page into pieces, and one piece is only this row: three numbers with no names.
+3. The model got this row and a question about a price. Two of ten answers were right.
+4. Then it got the row with the header above it. All ten were right.
+5. So keep a table in one piece, or repeat its header in each piece.
 
-### 14. Questions with known answers
+### 14. A picture has no text
 
-**Picture:** A test set: twelve questions with a correct query each. The two results are compared. The score without and with the sentence about posted payments.
+**Picture:** A water bill with a chart. The text of the page is empty. A model describes the chart, and the search finds it.
 
-1. To find such faults, write a small test.
-2. Collect some questions, and write a correct query for each one.
-3. Then run both queries and compare the rows that come back.
-4. Do not compare the queries, because two different queries can both be right.
-5. Our test has twelve questions, and with the short description, five results matched.
-6. With the sentence about posted payments, seven results matched.
-7. The name of this score is execution accuracy.
+1. And a picture? The water bill has a chart of the use in each month.
+2. Daniel takes the text out of this page, and he gets zero characters.
+3. So the search cannot find the chart. A model that reads images can describe it.
+4. It writes: July has the highest use. Daniel saves this sentence next to the picture.
+5. Now a question about the month finds the sentence, and with it the chart.
 
-### 15. A table in a document
+### 15. Search, query, or picture?
 
-**Picture:** The price page of the water company with its table. The text of the PDF: the row without lines, and ten answers. Then the row with its header, and ten answers.
+**Picture:** Three questions, each with its way.
 
-1. Some answers do not stand in a database.
-2. The price of water stands in a table on a page, so the search must find this page.
-3. A program takes the text out of the page, and the lines of the table are gone.
-4. We gave the model only one row and asked for a price, and two of ten answers were right.
-5. With the header above this row, all ten were right.
-6. So keep a table in one piece, or repeat its header in each piece.
+1. Which way do you take? Look at the question.
+2. Is the answer a sentence on a page, such as a rule? Then search the texts.
+3. Is it a total, a count or a status? Then let the model write a query.
+4. Is it in a chart or a scan? Then describe the picture first, and search the description.
+5. And if one report comes back each week, write the query yourself and save it. You need no model.
 
-### 16. A picture has no text
+### 16. Dos and don’ts
 
-**Picture:** The chart from the water bill. The text of this page: zero characters. Then the real description of the chart by the local model, and the question that finds it.
+**Picture:** Two columns: four rules to follow, four things to leave out, each with its reason.
 
-1. The bill of Daniel also has a chart of the water that he used in each month.
-2. We took the text out of this page, and we got zero characters.
-3. So the search cannot find the chart.
-4. But a model that reads images can describe it in words.
-5. Our model wrote that July has the highest use, with twenty cubic metres.
-6. Now a question about the month finds this description.
+1. Four things to do, and four things to leave out.
+2. Do show the model a view, and not your real tables. A view hides what is private.
+3. Do give the tool a user of its own that can only read.
+4. Do send the real column names with an error. Then the model can repair its query.
+5. Do show the query next to the answer. A person can check it.
+6. Do not let the model add numbers. The database adds the rows that you ask for.
+7. Do not trust a query because it runs. A wrong sum gives no error.
+8. Do not put your safety into the prompt. Put it into code and into the database.
+9. Do not cut a table row from its header. Numbers with no names say nothing.
 
-### 17. Try it
+### 17. The whole picture, and your turn
 
-**Picture:** Three sources with their ways: rows, a table on a page, a picture. Then the claim and three things to do.
+**Picture:** The question, the model, the four walls and the glass box with the payments. Then two things to do.
 
-1. A total needs a query on all rows, and code limits that query.
-2. A table on a page stays in one piece, and a picture gets a description.
-3. Now look at an assistant that you know.
-4. Ask it for a total that you can check yourself.
-5. If the number is wrong, count how many rows the model got.
+1. Now the whole picture. The model gets the question and a description, and it writes a query.
+2. Four walls check it, and the database finds each row that fits.
+3. The right sum comes back, and a small test tells you how often this works.
+4. Now it is your turn. Ask an assistant for a total that you can check yourself.
+5. If the number is wrong, count the rows that it got. Were they all?
