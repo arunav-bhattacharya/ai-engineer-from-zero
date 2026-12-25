@@ -59,13 +59,13 @@
     card: function (x, y, w, rows, o, c) { var h = 26 + rows.length * 34; return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="13"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v' + (h - 20) + '" stroke="' + (c || NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + rows.map(function (r, i) { return text(x + 22, y + 38 + i * 34, r, i ? {} : B); }).join(''), KP(o)); },
     // a box with an icon and a name
     node: function (x, y, w, ic, name, o) { return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 41) + '" width="' + (w + 12) + '" height="82" rx="14"/><rect class="sheet" x="' + x + '" y="' + (y - 35) + '" width="' + w + '" height="70" rx="12"/>' + k.icon(ic, x + 32, y, 1.2) + text(x + 60, y + 8, name, B), KP(o)); },
-    badge: function (x, y, c) { return '<circle cx="' + x + '" cy="' + y + '" r="14" fill="' + ({ bad: '#F6E9E4', ok: '#EAF1E8' }[c]) + '" stroke="' + ({ bad: RED, ok: GREEN }[c]) + '" stroke-width="1.8"/>' + (c === 'ok' ? '<path d="M' + (x - 6) + ',' + y + ' l4.4,5 l8,-9.6" fill="none" stroke="' + GREEN + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' : '<path d="M' + (x - 5) + ',' + (y - 5) + ' l10,10 m0,-10 l-10,10" stroke="' + RED + '" stroke-width="2.6" stroke-linecap="round"/>'); },
+    badge: function (x, y, c) { return c === 'ok' ? k.disc(x, y, '#5C8A67', 'M' + (x - 5.5) + ',' + y + ' l4,4.4 l7.2,-8.6', 14) : k.disc(x, y, '#C07F6E', 'M' + (x - 4.8) + ',' + (y - 4.8) + ' l9.6,9.6 m0,-9.6 l-9.6,9.6', 14); },
     mark: function (x, y, c, o) { return part(t.badge(x, y, c), KP(o)); },
     dash: function (x, y, w, h, s, o, c) { return part('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="9" fill="#fff" stroke="' + (c || '#B9C1D0') + '" stroke-width="1.8" stroke-dasharray="7 6"/>' + (s ? text(x + w / 2, y + h / 2 + 8, s, { a: 'middle', c: 'k' }) : ''), KP(o)); },
     code: function (x, y, w, title, lines, o, H) { H = H || 40; return t.paper(x, y, w, 76 + lines.length * H, title, '#8793AC', o) + lines.map(function (l, i) { var ly = y + 86 + i * H; return part(k.hi(x + 12, ly, w - 24) + k.mono(x + 24, ly + 8, l[0]), { cls: 'code', on: l[1], now: l[2] || [], wait: l[3] || 0 }); }).join(''); },
     // the chat window with the question and the titles of the ten steps. row(i): the options of step i + 1, or 0 for no row
     chat: function (x, y, w, o, q, row) {
-      var s = part(k.win(x, y, w, 508, 'Chat app'), KP(o)) + part(k.msg(0, y + 62, ['How do I paint a wall?'], { right: x + w - 14 }).s, KP(q));
+      var s = part(k.win(x, y, w, 508, 'Chat app'), KP(o)) + part(k.msg(0, y + 62, ['How do I paint the room?'], { right: x + w - 14 }).s, KP(q));
       return s + t.TEN.map(function (r, i) { var z = row(i), yy = y + 146 + i * 36; return z ? part('<rect class="hl" x="' + (x + 14) + '" y="' + (yy - 26) + '" width="' + (w - 28) + '" height="36" rx="7"/>' + text(x + 54, yy, (i + 1) + '.', { a: 'end', c: 'k' }) + text(x + 66, yy, r), KP(z)) : ''; }).join('');
     }
   };

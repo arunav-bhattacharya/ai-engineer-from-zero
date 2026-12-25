@@ -1,283 +1,328 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.984
-Daniel and his wife soon have their first child, and he wants to paint the baby's room.
+00:00:00.800 --> 00:00:04.546
+A customer asks your chat a question, and then nothing happens.
 
-00:00:05.684 --> 00:00:10.989
-He asks his chat app for the steps, from the empty room to the first night of the baby.
+00:00:05.246 --> 00:00:09.609
+One second, two, three, four, five, six: the screen stays empty.
 
-00:00:11.689 --> 00:00:12.778
-The screen stays empty.
+00:00:10.309 --> 00:00:13.009
+The customer thinks that your app is broken, and goes away.
 
-00:00:14.378 --> 00:00:17.780
-After six seconds, the full answer comes at one time.
+00:00:13.709 --> 00:00:18.586
+But the AI model wrote the first words at once, and your server kept them until the end.
 
-00:00:18.480 --> 00:00:21.129
-What did the app do in these six seconds?
+00:00:19.286 --> 00:00:24.358
+The cure is called streaming: the app shows each piece of the answer as soon as it is ready.
 
-00:00:23.329 --> 00:00:26.313
-The app was not frozen, because the model was busy.
+00:00:25.058 --> 00:00:29.385
+But the connection can break in the middle, and then half an answer looks like a full one.
 
-00:00:27.013 --> 00:00:31.334
+00:00:30.085 --> 00:00:35.203
+In this video, you turn a stream on, find what holds it back, and check for a complete answer.
+
+00:00:37.403 --> 00:00:41.683
+Daniel is a developer, and he works on the chat of a shop that sells paint.
+
+00:00:42.383 --> 00:00:45.418
+Today the same complaint comes as an issue on GitHub.
+
+00:00:46.118 --> 00:00:49.678
+So he asks the question of the customer: how do I paint the baby's room?
+
+00:00:50.378 --> 00:00:53.832
+The full answer comes at one time, after six seconds.
+
+00:00:54.532 --> 00:00:59.668
+The log of the server shows no error, so what did the app do in these six seconds?
+
+00:01:01.868 --> 00:01:04.389
+The app waited, because the model was busy.
+
+00:01:05.089 --> 00:01:09.575
 A model writes its answer in small pieces, and such a piece is called a token.
 
-00:00:32.034 --> 00:00:35.187
+00:01:10.275 --> 00:01:13.821
 On our computer, it wrote about fifty tokens in one second.
 
-00:00:35.887 --> 00:00:39.772
+00:01:14.521 --> 00:01:18.987
 This answer has about three hundred tokens, so it needs about six seconds.
 
-00:00:40.472 --> 00:00:44.252
+00:01:19.687 --> 00:01:23.179
 The first words were ready at once, but the app waited for the last one.
 
-00:00:44.952 --> 00:00:47.713
-Software has a name for this: a blocking call.
+00:01:23.879 --> 00:01:26.904
+A call that waits for the full answer is called a blocking call.
 
-00:00:49.913 --> 00:00:55.496
-Daniel waits for each long answer of his app, and he knows such a wait from the supermarket.
+00:01:29.104 --> 00:01:33.674
+You know this wait from the supermarket: your shopping list hangs on the fridge at home.
 
-00:00:56.196 --> 00:01:00.803
-He stands between the shelves, but the shopping list hangs on the fridge at home.
+00:01:34.374 --> 00:01:39.160
+Somebody at home can read the full list into a voice message, and you wait until it comes.
 
-00:01:01.503 --> 00:01:06.219
-His wife can read the full list into a voice message, and he waits until she sends it.
+00:01:39.860 --> 00:01:44.198
+Or you call, and you take each thing when you hear it: flour, then sugar.
 
-00:01:06.919 --> 00:01:10.330
-But he calls her, and she reads the list to him on the phone.
+00:01:44.898 --> 00:01:50.095
+Both ways need the same time for the full list, but with the call, you start at once.
 
-00:01:11.030 --> 00:01:13.872
-She says flour, and he takes the flour.
+00:01:52.295 --> 00:01:56.576
+But a phone line can drop, and now you have four things in your cart.
 
-00:01:14.572 --> 00:01:17.950
-She says sugar, and he takes the sugar while she reads the next thing.
+00:01:57.276 --> 00:01:58.660
+Is this the full list?
 
-00:01:20.150 --> 00:01:22.994
-In the chat app, each part has the same job.
+00:01:59.360 --> 00:02:02.834
+At the end of a list, a person says: that is all.
 
-00:01:23.694 --> 00:01:27.525
-His wife, who reads the list, is the model that writes the answer.
+00:02:03.534 --> 00:02:07.065
+You did not hear these words, so you know that something is missing.
 
-00:01:28.225 --> 00:01:30.818
-One thing on the list is one token.
+00:02:09.265 --> 00:02:12.649
+The phone call has a name in software too: a stream.
 
-00:01:31.518 --> 00:01:34.651
-The voice message with the full list is the blocking call.
+00:02:13.349 --> 00:02:16.376
+With a stream, the model sends each piece when it is ready.
 
-00:01:35.351 --> 00:01:39.359
-The phone call is a stream: each piece comes when it is ready.
+00:02:17.076 --> 00:02:22.526
+In our test, the first words came after less than half a second, and not after six.
 
-00:01:40.059 --> 00:01:42.824
-And the wait for the first thing is the time to first token.
+00:02:23.226 --> 00:02:28.067
+This wait is called the time to first token, and it is the wait that the customer feels.
 
-00:01:45.024 --> 00:01:47.965
-Now the app asks the same question as a stream.
+00:02:28.768 --> 00:02:31.660
+Both ways needed about six seconds to the last word.
 
-00:01:48.665 --> 00:01:52.582
-In our test, the first words came after less than half a second.
+00:02:32.360 --> 00:02:35.902
+The number of tokens is the same, so the price is the same too.
 
-00:01:53.282 --> 00:01:56.902
-Daniel reads the first step while the model writes the next one.
+00:02:38.102 --> 00:02:40.428
+What does the server send on such a line?
 
-00:01:57.602 --> 00:02:00.564
-Both calls needed about six seconds to the last word.
+00:02:41.128 --> 00:02:45.520
+In a blocking call, it sends one large message, and then it closes the line.
 
-00:02:01.264 --> 00:02:05.161
-The answer has the same number of tokens, so the price is also the same.
+00:02:46.220 --> 00:02:50.475
+In a stream, the line stays open, and the server sends many small messages.
 
-00:02:05.861 --> 00:02:08.553
-A stream makes only the wait for the first word shorter.
+00:02:51.175 --> 00:02:55.166
+Each one is called an event, and a real one has only two lines of text.
 
-00:02:10.753 --> 00:02:12.267
-When does a stream help?
+00:02:55.866 --> 00:02:58.506
+The first line says the type: a piece of the answer comes.
 
-00:02:12.967 --> 00:02:15.310
-It helps when a person waits and reads.
+00:02:59.206 --> 00:03:04.030
+The second line holds the data, and in this event, it is one word: Clear.
 
-00:02:16.010 --> 00:02:21.202
-If a program reads the answer, wait for the end, because half of a data file has no use.
+00:03:04.730 --> 00:03:08.330
+This format is called server-sent events, and many companies use it.
 
-00:02:21.902 --> 00:02:25.593
-Some models think before they answer, and then the screen is empty again.
+00:03:10.530 --> 00:03:13.244
+Look at the real events for the question about the baby's room.
 
-00:02:26.293 --> 00:02:31.070
-In our test, the first word of such an answer came after twenty-six to sixty-one seconds.
+00:03:13.944 --> 00:03:16.421
+The first event says that a message starts.
 
-00:02:31.770 --> 00:02:34.341
-So the app must show Daniel that the model works.
-
-00:02:36.541 --> 00:02:39.726
-What does the app get from the server while the model writes?
-
-00:02:40.426 --> 00:02:43.555
-In a blocking call, it gets one large message at the end.
-
-00:02:44.255 --> 00:02:47.489
-In a stream, the line stays open, as in a phone call.
-
-00:02:48.189 --> 00:02:52.618
-The server sends many small messages on this line, and each one is called an event.
-
-00:02:53.318 --> 00:02:57.357
-The first row of an event says its type, and the second row holds its data.
-
-00:02:58.057 --> 00:03:00.907
-In this event, the data is one small piece of text: Clear.
-
-00:03:01.607 --> 00:03:06.355
-Many companies use this format, and its name is server-sent events.
-
-00:03:08.555 --> 00:03:10.807
-These are the real events for the question of Daniel.
-
-00:03:11.507 --> 00:03:13.381
-The first one says that a message starts.
-
-00:03:14.081 --> 00:03:17.354
+00:03:17.121 --> 00:03:20.658
 Then come about three hundred events with the text, piece by piece.
 
-00:03:18.054 --> 00:03:21.041
+00:03:21.358 --> 00:03:24.334
 Near the end, one event says why the model stopped.
 
-00:03:21.741 --> 00:03:24.480
-End turn means that the model finished its answer.
+00:03:25.034 --> 00:03:30.268
+End turn means that the model finished its answer, and max tokens means that a limit cut it.
 
-00:03:25.180 --> 00:03:28.951
-Another reason is max tokens, and then a limit cut the answer.
-
-00:03:29.651 --> 00:03:32.580
+00:03:30.968 --> 00:03:33.593
 The last event is the end mark: message stop.
 
-00:03:34.780 --> 00:03:38.652
-Sometimes the app uses a stream, and the screen is still empty.
+00:03:35.793 --> 00:03:41.740
+Daniel knows the format now, so he opens the server of the shop: a Python program with FastAPI.
 
-00:03:39.352 --> 00:03:43.284
-The words of the model go through some programs before Daniel sees them.
+00:03:42.440 --> 00:03:45.749
+Now it asks the model, waits for the full text, and returns it.
 
-00:03:43.984 --> 00:03:47.588
-One of these programs can collect the words and send them on later.
+00:03:46.449 --> 00:03:48.896
+Daniel changes three things in this code.
 
-00:03:48.288 --> 00:03:50.487
-Such a store is called a buffer.
+00:03:49.596 --> 00:03:51.264
+He asks the model for a stream.
 
-00:03:51.187 --> 00:03:55.835
-In our test with a buffer, the first word was on the screen after three and a half seconds.
+00:03:51.964 --> 00:03:55.671
+He passes each piece on at once: the Python word for this is yield.
 
-00:03:56.535 --> 00:03:59.271
-Without the buffer, it was there in less than one second.
+00:03:56.371 --> 00:03:59.119
+And he names the format of the answer: an event stream.
 
-00:03:59.971 --> 00:04:03.810
-So each program on the way must send each piece on at once.
+00:04:01.319 --> 00:04:06.441
+Daniel tests the server in his terminal, with curl, a program that sends web requests.
 
-00:04:06.010 --> 00:04:10.556
-Daniel is in the supermarket, and his wife reads the shopping list to him on the phone.
+00:04:07.141 --> 00:04:11.583
+Curl has a buffer: a store that collects small pieces, and passes them on later.
 
-00:04:11.256 --> 00:04:14.720
-He has four things in his cart, and then the line drops.
+00:04:12.283 --> 00:04:16.743
+He switches this buffer off with one option, and he sends the request directly to the server.
 
-00:04:15.420 --> 00:04:17.764
-Are these four things the full list?
+00:04:17.443 --> 00:04:20.892
+Now the words come one after another, and the first one is there at once.
 
-00:04:18.464 --> 00:04:21.798
-At the end of a list, his wife always says: that is all.
+00:04:21.592 --> 00:04:25.276
+So the server is right, and Daniel opens the chat in the browser.
 
-00:04:22.498 --> 00:04:26.547
-Daniel did not hear these words, so he knows that something is missing.
+00:04:27.476 --> 00:04:30.926
+But in the browser, the first words come only after three seconds.
 
-00:04:27.247 --> 00:04:30.366
-So he calls her again before he goes to the cash desk.
+00:04:31.626 --> 00:04:35.113
+And they come in two large blocks, with about a hundred fifty words in each one.
 
-00:04:32.566 --> 00:04:34.743
-The same thing can happen in the chat app.
+00:04:35.813 --> 00:04:40.487
+Daniel draws the way of a word: model, server, proxy, browser.
 
-00:04:35.443 --> 00:04:39.277
-For a test, we stopped the stream of this answer after step nine.
+00:04:41.187 --> 00:04:45.186
+The proxy is a program in front of the server, and here it is nginx.
 
-00:04:39.977 --> 00:04:43.817
+00:04:45.886 --> 00:04:49.622
+His first test went directly to the server, so it did not see the proxy.
+
+00:04:50.322 --> 00:04:55.629
+So he sends the same request through the proxy, and now the terminal shows the two blocks too.
+
+00:04:57.829 --> 00:05:02.297
+The proxy has a buffer too, and in its standard settings, this buffer is on.
+
+00:05:02.997 --> 00:05:07.941
+It collects events until it has about four thousand characters: about a hundred fifty events.
+
+00:05:08.641 --> 00:05:13.189
+For a normal web page, this is useful, but for a stream, it brings the wait back.
+
+00:05:13.889 --> 00:05:18.637
+Daniel adds one line to the settings for the chat, and it switches this buffer off.
+
+00:05:19.337 --> 00:05:22.454
+Now the first word is on the screen after a tenth of a second.
+
+00:05:23.154 --> 00:05:26.724
+So each program on the way must pass each piece on at once.
+
+00:05:28.924 --> 00:05:33.959
+The issue looks solved, but Daniel does one more test: what if the line drops?
+
+00:05:34.659 --> 00:05:39.124
+With a small test program, he closes the line after step nine of the answer.
+
+00:05:39.824 --> 00:05:42.921
 Step nine is the final cleanup, so the answer looks complete.
 
-00:04:44.517 --> 00:04:46.314
-But the full answer has a tenth step.
+00:05:43.621 --> 00:05:47.508
+But the full answer has a tenth step, and it is important.
 
-00:04:47.014 --> 00:04:51.277
+00:05:48.208 --> 00:05:51.832
 It says: open the windows for one or two days before the baby moves in.
 
-00:04:51.977 --> 00:04:55.206
-Daniel does not know this, and nothing on the screen tells him.
+00:05:52.532 --> 00:05:55.348
+The customer does not know this, and nothing on the screen says it.
 
-00:04:57.406 --> 00:05:01.880
+00:05:57.548 --> 00:05:59.570
+Can the status of the answer show the break?
+
+00:06:00.270 --> 00:06:05.094
 Each answer from a server starts with a status, and two hundred means: all is well.
 
-00:05:02.580 --> 00:05:07.641
-In a stream, the server sends this status before the first word, and it cannot take it back.
+00:06:05.794 --> 00:06:10.441
+In a stream, this status comes before the first word, and the server cannot take it back.
 
-00:05:08.341 --> 00:05:11.839
-In our first test, the server sent an error after step nine.
+00:06:11.141 --> 00:06:16.439
+In our first test, the server sent an error after step nine, and the status was still two hundred.
 
-00:05:12.539 --> 00:05:15.902
-The program stopped with this error, but the status was still two hundred.
+00:06:17.139 --> 00:06:20.541
+In our second test, the line closed, and no error came.
 
-00:05:16.602 --> 00:05:20.977
-In our second test, the line closed after step nine, and no error came.
+00:06:21.241 --> 00:06:25.889
+The program ended as if the answer was complete, but the last two events never came.
 
-00:05:21.677 --> 00:05:24.115
-The program ended as if the answer was complete.
+00:06:28.089 --> 00:06:31.215
+So the code must look for the words that say: that is all.
 
-00:05:24.815 --> 00:05:26.972
-Only the reason for the stop was empty.
+00:06:31.915 --> 00:06:36.950
+The code shows each piece of text, and it remembers two events: the reason and the end mark.
 
-00:05:29.172 --> 00:05:32.857
-A stream can stop in the middle, so the app needs a check at the end.
+00:06:37.650 --> 00:06:42.526
+Did the end mark come, and is the reason end turn? Then it saves the answer.
 
-00:05:33.557 --> 00:05:36.933
-This code collects each piece of text and shows it to Daniel.
-
-00:05:37.633 --> 00:05:40.482
-It also remembers the reason for the stop and the end mark.
-
-00:05:41.182 --> 00:05:44.555
-Did the end mark come, and is the reason end turn?
-
-00:05:45.255 --> 00:05:46.940
-Then the code saves the answer.
-
-00:05:47.640 --> 00:05:52.130
+00:06:43.226 --> 00:06:46.971
 If not, it marks the text on the screen: this answer is not complete.
 
-00:05:52.830 --> 00:05:55.970
+00:06:47.671 --> 00:06:51.071
 With this check, our program found both broken streams.
 
-00:05:58.170 --> 00:06:00.490
-What can the app do after the break?
+00:06:51.771 --> 00:06:55.656
+Then the customer can ask again, and a new call starts from the first word.
 
-00:06:01.190 --> 00:06:05.670
-The wife of Daniel holds the list, so she continues with the fifth thing.
+00:06:57.856 --> 00:07:01.804
+Not each call needs a stream, so ask who reads the answer.
 
-00:06:06.370 --> 00:06:10.998
-The model does not hold the old answer, and a new call starts from the first word.
+00:07:02.504 --> 00:07:04.667
+Does a person wait in front of the screen?
 
-00:06:11.698 --> 00:06:15.377
-If Daniel saw no words, the app sends the question again.
+00:07:05.367 --> 00:07:08.659
+Then use a stream, as in a chat or in your coding assistant.
 
-00:06:16.077 --> 00:06:19.574
-If he saw some words, the app removes them and then starts again.
+00:07:09.359 --> 00:07:12.606
+Does a program read the answer, for example as JSON?
 
-00:06:20.274 --> 00:06:24.048
-Or it sends the saved words to the model and asks for the rest.
+00:07:13.306 --> 00:07:17.191
+Then wait for the end, because half of a JSON file has no use.
 
-00:06:24.748 --> 00:06:28.004
-The new words can be different, so the check runs again at the end.
+00:07:17.891 --> 00:07:22.433
+Some models write their thoughts first, and only then the answer: is this such a model?
 
-00:06:30.204 --> 00:06:35.955
-A stream shows the first words early, but only the end mark proves that the answer is complete.
+00:07:23.133 --> 00:07:27.079
+Then a stream is not enough: the first word can come after a minute.
 
-00:06:36.655 --> 00:06:38.284
-Now test an app of your own.
+00:07:27.779 --> 00:07:29.645
+So also show that the model works.
 
-00:06:38.984 --> 00:06:42.645
-Ask for a long answer, and switch the network off in the middle.
+00:07:31.845 --> 00:07:33.630
+Some rules make a stream safe.
 
-00:06:43.345 --> 00:06:47.414
-Then look at the screen: does the app say that the answer is not complete?
+00:07:34.330 --> 00:07:38.917
+Test each part of the way alone: first the server, then the proxy, then the browser.
 
-00:06:48.114 --> 00:06:51.042
-If it says nothing, add the check for the end mark.
+00:07:39.617 --> 00:07:41.803
+Check the end mark before you save an answer.
+
+00:07:42.503 --> 00:07:46.271
+Write two times to your log: the first word and the last word.
+
+00:07:46.971 --> 00:07:51.834
+Stop the call when the customer closes the page, or you pay for words that nobody reads.
+
+00:07:52.534 --> 00:07:55.808
+Do not trust the status, because it comes before the text.
+
+00:07:56.508 --> 00:08:00.444
+Do not start again without a mark, because the new answer can have other words.
+
+00:08:01.144 --> 00:08:04.673
+Do not use half of a JSON text: wait for the last piece.
+
+00:08:05.373 --> 00:08:09.846
+And do not promise a shorter answer time, because only the first word comes earlier.
+
+00:08:12.046 --> 00:08:15.913
+The model writes in pieces, and a stream sends each piece at once.
+
+00:08:16.613 --> 00:08:19.100
+No program on the way may hold the pieces back.
+
+00:08:19.800 --> 00:08:22.972
+And only the end mark proves that the answer is complete.
+
+00:08:23.672 --> 00:08:29.138
+Now it is your turn: open a chat app in your browser, and open its Network tab.
+
+00:08:29.839 --> 00:08:32.992
+Send a long question, and look at the events of the answer.
+
+00:08:33.692 --> 00:08:37.825
+Then switch the network off in the middle: does the app say that something is missing?

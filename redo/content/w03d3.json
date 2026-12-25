@@ -1,7 +1,7 @@
 {
  "id": "w03d3",
  "title": "Streaming",
- "minutes": 45,
+ "minutes": 50,
  "goal": "By the end, you can stream a reply with each of the three APIs, and handle a stream that fails after it started.",
  "guess": {
   "q": "A streamed call and a blocking call ask for the same answer of 400 tokens. Which statement is true?",
@@ -39,12 +39,12 @@
  "sections": [
   {
    "h": "The empty screen",
-   "q": "Why does Daniel see nothing for six seconds?",
+   "q": "What does the app do in the six seconds?",
    "steps": [
     1,
-    2
+    3
    ],
-   "still": "2.95",
+   "still": "3.95",
    "refs": [
     {
      "title": "Streaming messages (Claude docs)",
@@ -52,36 +52,26 @@
      "kind": "docs"
     }
    ],
-   "next": "How can Daniel read earlier, and when does this help?",
-   "body": "Daniel and his wife soon have their first child, and he wants to paint the baby's room. He asks his chat app for the steps. The screen stays empty. After six seconds, the full answer comes at one time.\n\nThe app was not frozen, because the model was busy. A model writes one token at a time (w02d2). On our computer, `qwen3.5:4b` wrote about 50 tokens in one second. This answer has about 300 tokens, so it needs about 6 seconds.\n\nThe first words were ready at once, but the app waited for the last one. This is a blocking call: your code waits until the full reply is ready. At this speed, an answer of 400 tokens shows nothing for 8 seconds."
+   "next": "How can the customer read earlier?",
+   "body": "The app waits for the last word, although the first one is ready at once. The issue of Daniel does not show a fault in the code. It shows a choice: the code asks for the answer in one piece.\n\nYou can calculate this wait before a customer feels it. Divide the length of the answer by the speed of the model. A model writes one token at a time (w02d2), and `qwen3.5:4b` wrote about 50 tokens in one second on our computer:\n\n| Answer | Tokens | Empty screen |\n|---|---|---|\n| One sentence | about 25 | half a second |\n| The steps for the room | about 300 | 6 seconds |\n| A longer answer | 400 | 8 seconds |\n\nSo the same code feels fast in a short test, and slow with a real question."
   },
   {
    "h": "The first words at once",
-   "q": "How can Daniel read earlier, and when does this help?",
+   "q": "How can the customer read earlier?",
    "steps": [
-    3,
+    4,
     6
    ],
-   "still": "5.95",
+   "still": "6.95",
    "refs": [
     {
      "title": "Streaming messages (Claude docs)",
      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
-     "kind": "docs"
-    },
-    {
-     "title": "Errors (Claude docs)",
-     "url": "https://platform.claude.com/docs/en/api/errors",
      "kind": "docs"
     }
    ],
    "next": "What does the app get while the model writes?",
-   "fig": {
-    "id": "silent",
-    "title": "With thinking on, the server sends pieces, and the user sees nothing for 46 seconds",
-    "lead": "One stream from two sides, on the test Mac. The time goes from left to right.",
-    "caption": "The middle of five runs, for a question with an answer of two sentences. The first text came after 26 to 61 seconds."
-   },
+   "body": "Ask for a stream, and measure one new number: the time to first token (TTFT). It runs from the request to the first piece of text.\n\nWe compared two questions on the test Mac:\n\n| Question | First text, blocking call | First text, stream |\n|---|---|---|\n| The baby's room (the film) | about 6 s | 0.14 s |\n| An answer of about 150 words (the box below) | about 3 s | 0.05 s |\n\nFor the baby's room we asked 20 times, each time with a new first word. The first text came after 0.13 to 0.21 seconds, and the middle value was 0.14. When the model must load first, or when it works on another request, the first text comes later.\n\n**Streaming cuts the wait for the first word. The total time and the bill stay the same.**",
    "try": {
     "title": "Measure the time to first token",
     "minutes": 4,
@@ -97,15 +87,14 @@
      "src": "# w03/ttft_compare.py: the same request, as a blocking call and as a stream\n#   uv run python w03/ttft_compare.py          # the local model: no key, no cost\n#   uv run python w03/ttft_compare.py think    # a short question with the thinking step on (about 1 minute)\nimport sys\nimport time\n\nfrom openai import OpenAI\n\nimport llm\n\nMODEL = \"qwen3.5:4b\"\nlocal = OpenAI(base_url=llm.local_url(), api_key=\"ollama\")  # the local server ignores the key\n\nif \"think\" in sys.argv:\n    ask = [{\"role\": \"user\", \"content\": \"Why can a card payment show as pending? Answer in two sentences.\"}]\n    start, thought, text = time.perf_counter(), None, None\n    for chunk in local.chat.completions.create(model=MODEL, messages=ask, stream=True):  # the thinking step is on\n        delta = chunk.choices[0].delta if chunk.choices else None\n        if delta is not None and thought is None and getattr(delta, \"reasoning\", None):\n            thought = time.perf_counter() - start  # Ollama sends the thinking in the field `reasoning`\n        if delta is not None and text is None and delta.content:\n            text = time.perf_counter() - start\n    print(f\"thinking on: first thinking piece after {thought or 0:.1f}s, first text after {text or 0:.1f}s, \"\n          f\"done after {time.perf_counter() - start:.1f}s\")\n    raise SystemExit\n\nASK = [{\"role\": \"user\", \"content\": \"Explain idempotency keys for payment APIs in about 150 words.\"}]\nstart = time.perf_counter()\nlocal.chat.completions.create(model=MODEL, messages=ASK, reasoning_effort=\"none\")\nprint(f\"blocking:  first text after {time.perf_counter() - start:.2f}s (all the text at one time)\")\n\nstart, first = time.perf_counter(), None\nfor chunk in local.chat.completions.create(model=MODEL, messages=ASK, stream=True, reasoning_effort=\"none\"):\n    if first is None and chunk.choices and chunk.choices[0].delta.content:\n        first = time.perf_counter() - start\nprint(f\"streaming: first text after {first or 0:.2f}s, done after {time.perf_counter() - start:.2f}s\")\n",
      "run": "uv run python w03/ttft_compare.py"
     }
-   },
-   "body": "Ask for a stream, and Daniel reads the first words almost at once. The server sends each piece when the model writes it.\n\nThe important number for a chat is the time to first token (TTFT): the time from the request to the first piece of text. We compared two questions on the test Mac:\n\n| Question | First text, blocking call | First text, stream | Last word |\n|---|---|---|---|\n| The baby's room (the video) | about 6 s | 0.14 s | about 6 s in both |\n| An answer of about 150 words (the box below) | about 3 s | 0.05 s | about the same in both |\n\nFor the baby's room we asked 20 times, each time with a new first word. The first text came after 0.13 to 0.21 seconds, and the middle value was 0.14. When the model must load first, or when it works on another request, the first text comes later.\n\n**Streaming cuts the wait for the first word. The total time and the bill stay the same.**\n\nUse a stream when one of these is true:\n\n- A person waits and reads the reply.\n- The output is long. [The Claude docs](https://platform.claude.com/docs/en/api/errors) say that some networks drop a connection that stays idle.\n- The call can take more than 10 minutes. The Python SDK of Claude raises a `ValueError` for such a call when it is not a stream.\n\nUse a blocking call when a program reads the answer, because half a JSON object does not parse. For a batch job that nobody watches, it is also simpler.\n\nSome models think before they answer, and then the screen is empty again. On the test Mac, the first thinking piece came after 0.1 seconds, and the first text after 26 to 61 seconds. So show that the model is active, and set an idle limit between events."
+   }
   },
   {
    "h": "Events on one open line",
    "q": "What does the app get while the model writes?",
    "steps": [
     7,
-    9
+    8
    ],
    "still": "8.95",
    "refs": [
@@ -130,13 +119,8 @@
      "kind": "docs"
     }
    ],
-   "next": "What does Daniel see when the stream stops in the middle?",
-   "fig": {
-    "id": "flush",
-    "title": "Without flush, a buffer holds the text until the end",
-    "lead": "The way of the text from print to the screen, with the time of the first text on the test Mac.",
-    "caption": "Two runs for each version. The times include the start of Python, about 0.6 seconds."
-   },
+   "next": "How does Daniel change his server?",
+   "body": "The app gets many small messages on one open HTTP response. The format, server-sent events (SSE), is the same at Claude, OpenAI and Ollama.\n\nOn the wire, one event is some lines of text and then an empty line. One event of the Messages API has the line `event: content_block_delta`, and then the line `data: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Hello\"}}`. An SSE endpoint in Quarkus uses the same protocol.\n\nThe film showed a start, pieces of text and an end mark. The real names are longer, but the idea is the same. A stream of the [Messages API](https://platform.claude.com/docs/en/build-with-claude/streaming) has this order:\n\n1. `message_start` opens a message with no content.\n2. Each content block sends `content_block_start`, then `content_block_delta` events, then `content_block_stop`.\n3. One or more `message_delta` events give the stop reason and the usage. The usage is cumulative, so keep the last one.\n4. `message_stop` closes the stream. It is the end mark.\n\nA reply to \"Say hi in five words\" had 15 events, and ten of them were `content_block_delta`, one for each token. That is more than five, because a comma or a full stop is also a token. The delta in such an event has a type:\n\n- `text_delta`: a piece of the visible answer.\n- `input_json_delta`: a piece of the JSON input of a tool call (w08d1). Join the pieces, and parse them at `content_block_stop`.\n- `thinking_delta` and `signature_delta`: pieces of a thinking block.\n\nA `ping` event can come at any point. The docs say that new event types can come later, so your code must ignore a type that it does not know.\n\nAn SDK reads the events for you. Read only the line of the API that you use now, and come back for the others:\n\n- Claude SDK: `with client.messages.stream(...) as s:`, then a loop over `s.text_stream`. It gives only strings of text. After the loop, `s.get_final_message()` returns the full message with `usage` and `stop_reason`. The `with` block closes the connection, also when your loop stops early.\n- Responses API of OpenAI: pass `stream=True`, and branch on `event.type`. Print `event.delta` for `response.output_text.delta`. The event `response.completed` has the full response and its usage.\n- Chat Completions: each chunk has `chunk.choices[0].delta.content`, which can be empty. Ask for the counts with `stream_options={\"include_usage\": True}`. They come in a last chunk with no choices.\n\nThe local server speaks all three, so each script runs with no key. On the test Mac, a text stream of the Responses API had nine event types, from `response.created` to `response.completed`. Each event had a `sequence_number`. [The OpenAI guide](https://developers.openai.com/api/docs/guides/streaming-responses) says to handle three bad ends separately: `response.incomplete`, `response.failed` and `error`.",
    "try": {
     "title": "Read a raw stream, then print one",
     "minutes": 9,
@@ -153,17 +137,80 @@
      "title": "two raw streams from the local server",
      "src": "curl -sN http://localhost:11434/v1/chat/completions -H \"Content-Type: application/json\" \\\n  -d '{\"model\": \"qwen3.5:4b\", \"reasoning_effort\": \"none\", \"stream\": true,\n       \"messages\": [{\"role\": \"user\", \"content\": \"Say hi in five words.\"}]}'\n\ncurl -sN http://localhost:11434/v1/messages -H \"content-type: application/json\" \\\n  -d '{\"model\": \"qwen3.5:4b\", \"max_tokens\": 100, \"stream\": true, \"thinking\": {\"type\": \"disabled\"},\n       \"messages\": [{\"role\": \"user\", \"content\": \"Say hi in five words.\"}]}'\n"
     }
+   }
+  },
+  {
+   "h": "Turn the stream on",
+   "q": "How does Daniel change his server?",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.4",
+   "refs": [
+    {
+     "title": "Server-Sent Events (FastAPI docs)",
+     "url": "https://fastapi.tiangolo.com/tutorial/server-sent-events/",
+     "kind": "docs"
+    }
+   ],
+   "next": "The terminal shows a good stream. Why does the browser still wait?",
+   "body": "The server stands between the model and the browser, so it has two lines: it reads one stream, and it writes another one. The box has both versions of the server. The path `/wait` is the code before the change, and `/chat` is the code after it.\n\nA new version of FastAPI can do the last part for you. [From version 0.135](https://fastapi.tiangolo.com/tutorial/server-sent-events/), you set `response_class=EventSourceResponse`, and you `yield` from the function of the path. It writes the format of the events, and it sends a small ping when the line is silent for 15 seconds.\n\nTest the server before you open a browser. The option `-N` of curl switches its own buffer off. Python has a buffer too. In the figure, `print(text, end=\"\", flush=True)` shows the first text after 0.7 seconds. Without `flush`, all of it came after 3.5 seconds. So a test program can hide a good stream.",
+   "fig": {
+    "id": "flush",
+    "title": "Without flush, a buffer holds the text until the end",
+    "lead": "The way of the text from print to the screen, with the time of the first text on the test Mac.",
+    "caption": "Two runs for each version. The times include the start of Python, about 0.6 seconds.",
+    "why": "the buffer of Python and two measured times; the film shows only the buffer of the proxy"
    },
-   "body": "The app gets many small messages on one open HTTP response. Each message is called an event, and the format is called server-sent events (SSE). Claude, OpenAI and Ollama use it.\n\nOn the wire, one event is some lines of text and then an empty line. One event of the Messages API has the line `event: content_block_delta`, and then the line `data: {\"type\": \"content_block_delta\", \"index\": 0, \"delta\": {\"type\": \"text_delta\", \"text\": \"Hello\"}}`. An SSE endpoint in Quarkus uses the same protocol.\n\nA stream of the [Messages API](https://platform.claude.com/docs/en/build-with-claude/streaming) has this order:\n\n1. `message_start` opens a message with no content.\n2. Each content block sends `content_block_start`, then `content_block_delta` events, then `content_block_stop`.\n3. One or more `message_delta` events give the stop reason and the usage. The usage is cumulative, so keep the last one.\n4. `message_stop` closes the stream. It is the end mark.\n\nThe stop reason `end_turn` means that the model finished its answer. With `max_tokens`, a limit cut it.\n\nThe answer for Daniel came in about 300 `content_block_delta` events. A reply to \"Say hi in five words\" had 15 events, and ten of them were `content_block_delta`, one for each token. The delta in such an event has a type:\n\n- `text_delta`: a piece of the visible answer.\n- `input_json_delta`: a piece of the JSON input of a tool call (w08d1). Join the pieces, and parse them at `content_block_stop`.\n- `thinking_delta` and `signature_delta`: pieces of a thinking block.\n\nA `ping` event can come at any point. The docs say that new event types can come later, so your code must ignore a type that it does not know.\n\nAn SDK reads the events for you. Each API needs its own loop:\n\n- Claude SDK: `with client.messages.stream(...) as s:`, then a loop over `s.text_stream`. It gives only strings of text. After the loop, `s.get_final_message()` returns the full message with `usage` and `stop_reason`. The `with` block closes the connection, also when your loop stops early.\n- Responses API of OpenAI: pass `stream=True`, and branch on `event.type`. Print `event.delta` for `response.output_text.delta`. The event `response.completed` has the full response and its usage.\n- Chat Completions: each chunk has `chunk.choices[0].delta.content`, which can be empty. Ask for the counts with `stream_options={\"include_usage\": True}`. They come in a last chunk with no choices.\n\nThe local server speaks all three, so each script runs with no key. On the test Mac, a text stream of the Responses API had nine event types, from `response.created` to `response.completed`. Each event had a `sequence_number`. [The OpenAI guide](https://developers.openai.com/api/docs/guides/streaming-responses) says to handle three bad ends separately: `response.incomplete`, `response.failed` and `error`.\n\nSometimes the stream works, and the screen is still empty. A program between the model and the screen can collect the words and send them later. Such a store is called a buffer. The figure shows the buffer of Python. With `print(text, end=\"\", flush=True)`, the first text was there after 0.7 seconds. Without `flush`, all of it came after 3.5 seconds.\n\nA proxy or a gateway can do the same. Check that each layer passes each event on at once."
+   "try": {
+    "title": "Run the server before and after the change",
+    "minutes": 6,
+    "steps": [
+     "Make the file `w03/stream_server.py` with the code of the box.",
+     "In one Terminal tab, run `uv run uvicorn stream_server:app --app-dir w03 --port 8000`.",
+     "In a second tab, run `curl -N \"http://localhost:8000/wait?q=Name+three+colors+for+a+baby+room\"`.",
+     "Run the same line with `/chat` in place of `/wait`."
+    ],
+    "expect": "With `/wait`, nothing, and then one JSON object with the full text. With `/chat`, many lines such as `data: {\"text\": \"Here\"}`, one after another. In our run, 214 pieces came in 4 seconds. The end is `event: done`, and then `data: {\"reason\": \"stop\"}`: this API says `stop` where the Messages API says `end_turn`.",
+    "code": {
+     "lang": "python",
+     "title": "w03/stream_server.py",
+     "src": "# w03/stream_server.py: the chat of the shop as a small server, before and after the change\n#   uv run uvicorn stream_server:app --app-dir w03 --port 8000    # needs the local model; no key, no cost\nimport json\n\nfrom fastapi import FastAPI\nfrom fastapi.responses import StreamingResponse\nfrom openai import AsyncOpenAI\n\napp = FastAPI()\nclient = AsyncOpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\n\n\nasync def ask(q, stream=False):\n    return await client.chat.completions.create(\n        model=\"qwen3.5:4b\", stream=stream, reasoning_effort=\"none\", max_tokens=400,\n        messages=[{\"role\": \"user\", \"content\": q}])\n\n\n@app.get(\"/wait\")  # before: the full answer at one time\nasync def wait(q: str):\n    answer = await ask(q)\n    return {\"text\": answer.choices[0].message.content}\n\n\n@app.get(\"/chat\")  # after: each piece at once\nasync def chat(q: str):\n    events = await ask(q, stream=True)\n\n    async def pieces():\n        reason = None\n        async for e in events:\n            if not e.choices:\n                continue\n            reason = e.choices[0].finish_reason or reason\n            if e.choices[0].delta.content:\n                yield \"data: \" + json.dumps({\"text\": e.choices[0].delta.content}) + \"\\n\\n\"\n        yield \"event: done\\ndata: \" + json.dumps({\"reason\": reason}) + \"\\n\\n\"\n\n    return StreamingResponse(pieces(), media_type=\"text/event-stream\")\n"
+    }
+   }
+  },
+  {
+   "h": "Find the program that waits",
+   "q": "The server is right. Who holds the words?",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.95",
+   "refs": [
+    {
+     "title": "Module ngx_http_proxy_module (nginx docs)",
+     "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_buffering",
+     "kind": "docs"
+    },
+    {
+     "title": "Server-Sent Events (FastAPI docs)",
+     "url": "https://fastapi.tiangolo.com/tutorial/server-sent-events/",
+     "kind": "docs"
+    }
+   ],
+   "next": "The words come at once now. What does the customer see when the line drops?",
+   "body": "Send the same request to each stop on the way, and compare the time of the first event. The stop where this time jumps has the buffer.\n\nWe did this with nginx 1.28 in front of a test server. The server sent 300 words, one each 20 milliseconds, and each word was one event:\n\n| Request | First event after | Pieces that came |\n|---|---|---|\n| To the server | 0.02 to 0.7 s | 301, one by one |\n| Through nginx, standard settings | 3.3 to 4.4 s | 2 large blocks |\n| Through nginx, with `proxy_buffering off` | 0.03 to 1.8 s | 261 to 300 |\n\nEach value comes from three runs on a busy computer, so look at the difference and not at the exact time. In a second test, each event had more text around the word. Then the first block came after about one second, because the buffer was full earlier. So the wait depends on the size of your events.\n\nThis is the change in the settings:\n\n```text\nlocation /chat {\n    proxy_pass http://localhost:8000;\n    proxy_buffering off;\n}\n```\n\n[The nginx documentation](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_buffering) says that buffering is on by default, and that one buffer has 4 or 8 kilobytes. If you cannot change the proxy, change your answer: the header `X-Accel-Buffering: no` does the same for one response. It gave the same result in our test. `EventSourceResponse` in FastAPI sends this header for you.\n\nTwo more places can hold the words:\n\n- Compression, a gateway or a log filter that collects the full body first.\n- A limit for silence. By default, nginx closes the line when your server sends nothing for 60 seconds.\n\nIn the browser, open the developer tools and the Network tab. Select the request, and look at the time of each event."
   },
   {
    "h": "The line drops",
-   "q": "What does Daniel see when the stream stops in the middle?",
+   "q": "What does the program see when the stream stops in the middle?",
    "steps": [
-    10,
-    12
+    13,
+    14
    ],
-   "still": "11.95",
+   "still": "14.95",
    "refs": [
     {
      "title": "Errors (Claude docs)",
@@ -172,11 +219,13 @@
     }
    ],
    "next": "What must the app do with half an answer?",
+   "body": "The danger is an answer that looks complete, because then nobody asks again. A normal check of the HTTP status does not find it. [The Claude docs](https://platform.claude.com/docs/en/api/errors) say that an error can occur after a 200 response.\n\nA real break does not come when you want to test it. So we wrote a small fake server that breaks the stream in two ways:\n\n| What the server did | What the program saw |\n|---|---|\n| It sent an error event | An error, and the status was still 200 |\n| It closed the line with no error | No error, and an empty stop reason |\n\nOn Claude, the usual error event is `overloaded_error`. In a blocking call, the same overload is HTTP 529. The figure compares the two:\n\n- HTTP 529 before the stream: the SDK sent the request 3 times, and then it raised `OverloadedError`. Two retries are its default.\n- An error event after HTTP 200: the SDK sent the request one time, and it raised `APIStatusError` with a `status_code` of 200.\n\nSo a branch `except anthropic.OverloadedError` does not catch the second case. The real type of the error is in `e.body`. And the user already saw 33 characters of an answer.",
    "fig": {
     "id": "retry",
     "title": "The SDK retries an error before the stream, and not an error in the stream",
     "lead": "The messages between the Claude SDK and a fake server, on the test Mac.",
-    "caption": "The fake server gave the same overload error in the two cases. With HTTP 529, the SDK raised the error after about 1.5 seconds."
+    "caption": "The fake server gave the same overload error in the two cases. With HTTP 529, the SDK raised the error after about 1.5 seconds.",
+    "why": "the messages between the SDK and the server for an error before and in the stream"
    },
    "try": {
     "title": "Break a stream after HTTP 200",
@@ -193,17 +242,16 @@
      "title": "send the SDK to the fake server",
      "src": "OLLAMA_URL=http://127.0.0.1:8099 uv run python w03/stream_claude.py\n"
     }
-   },
-   "body": "A stream can stop in the middle, and the screen does not say so. For a test, we stopped the stream of Daniel's answer after step nine. Step nine is the final cleanup, so the answer looks complete. But the full answer has a tenth step: open the windows for one or two days before the baby moves in. Daniel does not know this.\n\nThe HTTP status does not help. A stream sends HTTP 200 before the first word, and it cannot take it back. [The Claude docs](https://platform.claude.com/docs/en/api/errors) say that an error can occur after a 200 response.\n\nWe broke the stream after step nine in two ways:\n\n| What the server did | What the program saw |\n|---|---|\n| It sent an error event | An error, and the status was still 200 |\n| It closed the line with no error | No error, and an empty stop reason. The program ended as if the answer was complete |\n\nOn Claude, the usual error event is `overloaded_error`. In a blocking call, the same overload is HTTP 529. The figure compares the two, with a fake server on the test Mac:\n\n- HTTP 529 before the stream: the SDK sent the request 3 times, and then it raised `OverloadedError`. Two retries are its default.\n- An error event after HTTP 200: the SDK sent the request one time, and it raised `APIStatusError` with a `status_code` of 200.\n\nSo a branch `except anthropic.OverloadedError` does not catch the second case. The real type of the error is in `e.body`. And the user already saw 33 characters of an answer."
+   }
   },
   {
    "h": "Check the end mark",
    "q": "What must the app do with half an answer?",
    "steps": [
-    13,
+    15,
     15
    ],
-   "still": "13.95",
+   "still": "15.95",
    "refs": [
     {
      "title": "Streaming messages (Claude docs)",
@@ -221,7 +269,8 @@
      "kind": "docs"
     }
    ],
-   "next": "Daniel now reads early, and he knows when an answer is complete. But some answers go to a program, and a program needs a fixed shape. In w03d4, you make the model reply in a shape that your code can check.",
+   "next": "When is a stream the wrong choice?",
+   "body": "Save an answer only when two facts are true: the final event came, and the stop reason is the normal one. The names differ:\n\n| API | Final event | Normal end |\n|---|---|---|\n| Messages API | `message_stop` | `end_turn` |\n| Responses API | `response.completed` | status `completed` |\n| Chat Completions | `data: [DONE]` | `stop` |\n\n**A stream can fail after HTTP 200. Save the reply only after the final event.**\n\nThis is the check in the loop of your server. `yield` sends one event to the browser, and `save` writes to the database:\n\n```python\ndef relay(stream, save):\n    full, reason, ended = \"\", None, False\n    for event in stream:\n        if event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n            full += event.delta.text\n            yield \"delta\", event.delta.text\n        elif event.type == \"message_delta\":\n            reason = event.delta.stop_reason\n        elif event.type == \"message_stop\":\n            ended = True\n    if ended and reason == \"end_turn\":\n        save(full)\n        yield \"done\", \"\"\n    else:\n        yield \"cut\", \"\"\n```\n\nWe ran it with `qwen3.5:4b`. The full stream ended with `done`, and the answer was saved. When we cut the stream after six events, it ended with `cut`, and nothing was saved. The browser shows \"not complete\" when it gets `cut`, or when the line closes with no `done`.\n\nThe model does not hold the old answer. So decide the next step from the text that the user saw:\n\n- No text: send the full call again.\n- Some text: remove it and start again, or keep it with a mark that it is cut off.\n- Some text that you want to keep: [the docs](https://platform.claude.com/docs/en/build-with-claude/streaming) give a way for Claude 4.6 and later models. Send a new user message: \"Your previous response was interrupted\", the text so far, and the request to continue.\n\nThe new words can be different, so the check runs again at the end.\n\nTwo limits apply. Claude 4.6 and later models reject a prefill, a start of the answer that you write for the model (w03d2). So you cannot continue from the start of an assistant turn. You cannot recover a part of a tool use block or of a thinking block, so start those again.",
    "try": {
     "title": "Test a stream",
     "minutes": 3,
@@ -236,11 +285,40 @@
      "src": "# w03/test_stream.py: collect the pieces of a stream, then assert on the full string\n#   uv run pytest -q w03/test_stream.py    # needs the local model; no key, no cost\nfrom openai import OpenAI\n\nimport llm\n\nlocal = OpenAI(base_url=llm.local_url(), api_key=\"ollama\")\n\n\ndef collect(prompt):\n    pieces = []\n    stream = local.chat.completions.create(\n        model=\"qwen3.5:4b\", stream=True, reasoning_effort=\"none\",\n        messages=[{\"role\": \"user\", \"content\": prompt}])\n    for chunk in stream:\n        if chunk.choices and chunk.choices[0].delta.content:\n            pieces.append(chunk.choices[0].delta.content)\n    return pieces\n\n\ndef test_pieces_join_into_one_answer():\n    pieces = collect(\"Reply with exactly one word: posted\")\n    print(f\"{len(pieces)} pieces: {pieces}\")\n    assert pieces, \"the stream sent no text\"\n    assert \"posted\" in \"\".join(pieces).lower()\n",
      "run": "uv run pytest -q w03/test_stream.py"
     }
-   },
-   "body": "Look for the end mark before you save an answer. The app collects each piece of text and shows it to Daniel. It also remembers the stop reason and the end mark. Then it decides:\n\n1. If the end mark came and the reason is `end_turn`, save the answer.\n2. If not, mark the text on the screen: this answer is not complete.\n\nWith this check, our program found both broken streams.\n\n**A stream can fail after HTTP 200. Save the reply only after the final event.**\n\nThe model does not hold the old answer, so a new call starts from the first word. Decide the next step from the text that the user saw:\n\n- No text: send the full call again.\n- Some text: remove it and start again, or keep it with a mark that it is cut off.\n- Some text that you want to keep: [the docs](https://platform.claude.com/docs/en/build-with-claude/streaming) give a way for Claude 4.6 and later models. Send a new user message: \"Your previous response was interrupted\", the text so far, and the request to continue.\n\nThe new words can be different, so the check runs again at the end.\n\nTwo limits apply. Claude 4.6 and later models reject a prefill (w03d2), so you cannot continue from the start of an assistant turn. You cannot recover a part of a tool use block or of a thinking block, so start those again.\n\nBefore a stream goes to real users, do these too:\n\n- If the user closes the tab, stop the read and close the stream. Then your server does not wait for output that nobody reads.\n- Plan the moderation. [The OpenAI guide](https://developers.openai.com/api/docs/guides/streaming-responses) says that moderation scores are not in the partial output. So a stream can show text before a check runs.\n- Log the TTFT and the total time of each call. Users feel the first number. Timeouts and cost come from the second.\n- To test a stream, collect the pieces in one string, and assert on that string.\n\nThen test an app that you use. Ask for a long answer, and switch the network off in the middle. Does the app say that the answer is not complete?"
+   }
+  },
+  {
+   "h": "When to use a stream",
+   "q": "When do you need a stream, and what makes it safe?",
+   "steps": [
+    16,
+    18
+   ],
+   "still": "18.95",
+   "refs": [
+    {
+     "title": "Errors (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/api/errors",
+     "kind": "docs"
+    },
+    {
+     "title": "Streaming API responses (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/guides/streaming-responses",
+     "kind": "docs"
+    }
+   ],
+   "next": "The customer now reads early, and the app knows when an answer is complete. But some answers go to a program, and a program needs a fixed shape. In w03d4, you make the model reply in a shape that your code can check.",
+   "body": "Ask who reads the answer. These are cases from the work of a developer:\n\n| Case | Choice | Reason |\n|---|---|---|\n| A chat, or help in an editor | Stream | A person reads along |\n| JSON for another program | Wait for the end | Half an object does not parse |\n| A job in the night, a short output | Wait for the end | The code is simpler |\n| A very long output, also with no reader | Stream | [Some networks drop](https://platform.claude.com/docs/en/api/errors) a connection that stays idle |\n\nThe Python SDK of Claude also asks for a stream when a call can take more than 10 minutes. Without it, you get a `ValueError`.\n\nA model that thinks first is a special case. On the test Mac, the first thinking piece came after 0.1 seconds, and the first text after 26 to 61 seconds. So show a line such as \"The model thinks\", and set an idle limit: the app gives up when no event comes for a time that you choose, for example 90 seconds.\n\nDo this:\n\n1. If the user closes the tab, stop the read and close the stream to the model.\n2. Log the TTFT and the total time of each call. Users feel the first number. Timeouts and cost come from the second.\n3. In a test, collect the pieces in one string, and assert on that string.\n\nDo not do this:\n\n1. Do not forget the moderation, the check for harmful text. [The OpenAI guide](https://developers.openai.com/api/docs/guides/streaming-responses) says that moderation scores are not in the partial output. So a stream can show text before a check runs.\n2. Do not parse the input of a tool call piece by piece. Wait for `content_block_stop`.\n3. Do not test only with a short answer on your own computer. There is often no proxy on that way.\n\nNow test an app that you use: cut the network in a long answer, and read what the app says. Write down if you could see that the text was not complete.",
+   "fig": {
+    "id": "silent",
+    "title": "With thinking on, the server sends pieces, and the user sees nothing for 46 seconds",
+    "lead": "One stream from two sides, on the test Mac. The time goes from left to right.",
+    "caption": "The middle of five runs, for a question with an answer of two sentences. The first text came after 26 to 61 seconds.",
+    "why": "one measured stream with thinking on: when pieces come, and when the user sees text"
+   }
   }
  ],
- "analogy": "Daniel stands in the supermarket, and the shopping list hangs on the fridge at home. His wife can read the full list into a voice message, and he waits until she sends it: a blocking call. Or he calls her, and he takes each thing when she says it: a stream. The two take about the same time for the full list. At the end of a list, she always says \"that is all\", and those words are the end mark. The analogy fails when the line drops. On the phone, she continues with the next thing. A broken stream has no resume: you start again, or you ask the model to continue from the text that you saved.",
+ "analogy": "A shopping list on the phone shows the difference.\n\nYou are in the supermarket, and the list hangs on the fridge at home. With a voice message, you wait for the full list. On a call, you take each thing when you hear it.\n\nThe parts fit like this: the person at home is the model, and one thing on the list is a token. The voice message is a blocking call, and the phone call is a stream. The words \"that is all\" are the end mark.\n\nThe picture breaks when the line drops. On the phone, the person can continue with the next thing. A broken stream has no resume: you start again, or you ask the model to continue from the text that you saved.",
  "diagram": "<svg viewBox=\"0 0 520 210\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Blocking waits for the full reply; streaming shows tokens as they arrive\"><text class=\"t\" x=\"12\" y=\"61\" font-size=\"13\">Blocking</text><rect class=\"bx\" x=\"100\" y=\"36\" width=\"260\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"230\" y=\"61\" font-size=\"13\" text-anchor=\"middle\">waiting</text><rect class=\"bxo\" x=\"372\" y=\"36\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"440\" y=\"61\" font-size=\"13\" text-anchor=\"middle\">full reply</text><text class=\"t\" x=\"12\" y=\"141\" font-size=\"13\">Streaming</text><rect class=\"bxt\" x=\"100\" y=\"116\" width=\"84\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"142\" y=\"141\" font-size=\"13\" text-anchor=\"middle\">token 1</text><rect class=\"bxt\" x=\"196\" y=\"116\" width=\"84\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"238\" y=\"141\" font-size=\"13\" text-anchor=\"middle\">token 2</text><rect class=\"bxt\" x=\"292\" y=\"116\" width=\"84\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"334\" y=\"141\" font-size=\"13\" text-anchor=\"middle\">token 3</text><rect class=\"bxg\" x=\"388\" y=\"116\" width=\"120\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"448\" y=\"141\" font-size=\"13\" text-anchor=\"middle\">end + usage</text><line class=\"ln\" x1=\"100\" y1=\"178\" x2=\"500\" y2=\"178\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"300\" y=\"198\" font-size=\"11\" text-anchor=\"middle\">time</text></svg>",
  "diagram_caption": "Same total time; streaming shows text from the first token.",
  "worked": {
@@ -388,6 +466,14 @@
   {
    "title": "Anthropic compatibility (Ollama docs)",
    "url": "https://docs.ollama.com/api/anthropic-compatibility"
+  },
+  {
+   "title": "Module ngx_http_proxy_module (nginx docs)",
+   "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_buffering"
+  },
+  {
+   "title": "Server-Sent Events (FastAPI docs)",
+   "url": "https://fastapi.tiangolo.com/tutorial/server-sent-events/"
   }
  ],
  "before": [
@@ -410,25 +496,27 @@
    "Why a blocking call shows an empty screen",
    "What a stream changes, and what it does not change",
    "Which events a stream sends, in order",
-   "How a buffer hides a good stream",
+   "Where the change in your server is",
+   "How to find a buffer on the way",
    "How a stream fails after HTTP 200",
-   "What to check before you save an answer"
+   "What to check before you save an answer",
+   "When to wait for the full answer"
   ],
   "steps": [
    {
     "t": "The empty screen",
     "sec": 0,
-    "b": "Daniel asks his chat app how to paint the baby's room. The model writes about 50 tokens in one second, and this answer has 300. But the app keeps every word back until the last one is ready. So Daniel looks at an empty screen for six seconds.",
+    "b": "A question goes from the browser to the server, and then to the model. The model gives its words to the server, one after another. The server keeps all of them, so the browser has nothing to show.",
     "c": [
      "warn",
      "The trap",
-     "A blocking call shows nothing until the last word is ready."
+     "A fast model does not help when your own code waits."
     ]
    },
    {
     "t": "The first words at once",
     "sec": 1,
-    "b": "Now the app asks for a stream, and each word comes when the model writes it. After less than half a second, Daniel reads the first step. The last word still comes after six seconds, and the price is the same.",
+    "b": "Now the server lets each word go to the browser. The customer reads the first line while the model still writes. The last word is not faster, only the first one.",
     "c": [
      "insight",
      "Key idea",
@@ -438,17 +526,37 @@
    {
     "t": "Events on one open line",
     "sec": 2,
-    "b": "The app gets small events on one open line, and the first one opens the message. Then about three hundred events bring the text, and Daniel reads each piece at once. Near the end, one event says why the model stopped. The last event is the end mark.",
+    "b": "First comes an event with no text: a new message opens. Hundreds of small events follow, and each one brings some letters. An event with the reason comes near the end. After the end mark, the line closes.",
     "c": [
      "tip",
      "Tip",
-     "Each program on the way must send each piece on at once. A buffer brings the empty screen back."
+     "Ignore an event type that your code does not know. New ones can come."
+    ]
+   },
+   {
+    "t": "Turn the stream on",
+    "sec": 3,
+    "b": "Daniel changes one place: the server between the model and the browser. It reads a piece from the model, and writes it out before the next one. His terminal talks directly to the server, and it shows piece after piece.",
+    "c": [
+     "tip",
+     "Tip",
+     "Test the server with curl first, and then the browser."
+    ]
+   },
+   {
+    "t": "Find the program that waits",
+    "sec": 4,
+    "b": "On the way to the browser stands one more program, the proxy. It fills a buffer first, so the browser gets large blocks. With one line in its settings, the pieces go through at once.",
+    "c": [
+     "insight",
+     "Look here",
+     "Compare the first event before and after each program on the way."
     ]
    },
    {
     "t": "The line drops",
-    "sec": 3,
-    "b": "In a test, the line drops after step nine. Step nine is the final cleanup, so for Daniel the answer looks complete. But step ten never came: open the windows before the baby moves in. The status was 200 from the start, so the app saves half an answer.",
+    "sec": 5,
+    "b": "The line to the model breaks in the middle of the answer. The browser shows nine steps, and they look like a full list. Without a check, half an answer goes into the saved chats.",
     "c": [
      "warn",
      "The trap",
@@ -457,17 +565,27 @@
    },
    {
     "t": "Check the end mark",
-    "sec": 4,
-    "b": "So the app looks for the end mark before it saves an answer. The end mark is not there, so Daniel reads: this answer is not complete. Then it removes the words and asks the model again, from the first word. This time the end mark comes, and only now the app saves the answer.",
+    "sec": 6,
+    "b": "Before it saves, the server looks for the last event. It is not there, so the customer gets a clear message. A second call brings the full text and the end mark, and now it is saved.",
     "c": [
      "next",
      "Rule",
      "Save the reply only after the final event."
+    ]
+   },
+   {
+    "t": "When to use a stream",
+    "sec": 7,
+    "b": "A person reads the chat, so here the pieces go out at once. An order program wants JSON, so here the server waits for the end. The log gets two times for each call: first word and last word.",
+    "c": [
+     "next",
+     "Rule",
+     "A person reads: stream. A program reads: wait for the end."
     ]
    }
   ]
  },
  "form": "one-video",
  "video": "w03d3-concept",
- "lead": "Daniel asks his chat app how to paint the baby's room. The screen stays empty for six seconds, and then the full answer comes at one time. He wants to read earlier. And is the answer complete?"
+ "lead": "A customer asks a chat how to paint the baby's room, and looks at an empty screen for six seconds. The first words were ready at once, but the app kept them until the answer was complete."
 }

@@ -6,33 +6,33 @@
    "title": "The bot forgets Sam",
    "beats": [
     {
-     "text": "Sam tells the bot a name and the date of a bill."
+     "text": "Sam writes a message with a name and a date, and the bot is polite."
     },
     {
-     "text": "Then Sam asks for the name, and your code sends only that question."
+     "text": "For the next message, the code fills the tray, the request to the model, with one line only."
     },
     {
-     "text": "The model keeps nothing between two calls, so it does not know Sam."
+     "text": "The model has just this tray, so it cannot say Sam."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "Each call starts from zero. The model sees only this one request."
+    "A bot that forgets has no bug in the model. Look at the tray."
    ]
   },
   {
    "title": "Your code keeps the list",
    "beats": [
     {
-     "text": "So your code keeps the chat in one list."
+     "text": "Now the code has a chat list next to it, and both messages go in."
     },
     {
-     "text": "Each call sends the full list, and now the model knows Sam."
+     "text": "For the next question, three messages lie in the tray, and the model says Sam."
     },
     {
-     "text": "But the list grows. By turn 10, one call sends 19 messages.",
-     "say": "But the list grows. By turn ten, one call sends nineteen messages."
+     "text": "After ten turns, 19 messages lie in the tray, and you pay for each one.",
+     "say": "After ten turns, nineteen messages lie in the tray, and you pay for each one."
     }
    ],
    "rule": [
@@ -45,16 +45,16 @@
    "title": "Who said what",
    "beats": [
     {
-     "text": "Each message has a role: a question from the user, or a reply from the assistant."
+     "text": "In the tray, each message has the color of the one who wrote it."
     },
     {
-     "text": "The system role holds the rules, such as: never promise a refund."
+     "text": "The rules of the app lie in front of all of them."
     },
     {
-     "text": "Sam asks in a clever way, and the model promises a refund."
+     "text": "Sam asks with a trick, and the reply promises money."
     },
     {
-     "text": "A rule is only a strong hint, so a check in your code stops it."
+     "text": "The check in the code finds this promise, and it stays inside."
     }
    ],
    "rule": [
@@ -67,7 +67,7 @@
    "title": "A place for the rules",
    "beats": [
     {
-     "text": "Your helper file takes the rules one time, for each provider."
+     "text": "Your helper file gets the rules as one text, and it knows the place in each API."
     },
     {
      "text": "For Claude, the rules go in a field next to the list."
@@ -86,13 +86,13 @@
    "title": "Why the model stopped",
    "beats": [
     {
-     "text": "Each reply also says why the model stopped. A normal end is what you want."
+     "text": "The reply comes back with a small note: the model came to its end."
     },
     {
-     "text": "If the reply hits your cap, the text is cut off."
+     "text": "If the note says max tokens, the text has no end."
     },
     {
-     "text": "With thinking on, the thinking can use the whole cap, and the answer is empty."
+     "text": "And sometimes the text is empty, because hidden thinking took all the space."
     }
    ],
    "rule": [
@@ -105,19 +105,38 @@
    "title": "What stays, what changes",
    "beats": [
     {
-     "text": "The balance of Sam changes, so do not put it on top of the rules."
+     "text": "The code puts the balance in front, so each tray starts in a different way."
     },
     {
-     "text": "Put it at the end, next to the question."
+     "text": "Then it moves the balance back, beside the question."
     },
     {
-     "text": "Now each call starts with the same text, and the answer comes faster."
+     "text": "The start is the same in each call, and the reply comes sooner."
     }
    ],
    "rule": [
     "tip",
-    "Think of it as",
-    "A job description that stays, and a new case file for each call."
+    "Rule",
+    "First the text that never changes. Last the text that is new."
+   ]
+  },
+  {
+   "title": "Test two turns",
+   "beats": [
+    {
+     "text": "A test takes the place of Sam and sends a name."
+    },
+    {
+     "text": "Then it sends one question, and it looks into the tray."
+    },
+    {
+     "text": "Three messages must be there, or the build is red."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Test the request of turn two. It needs no model."
    ]
   }
  ]

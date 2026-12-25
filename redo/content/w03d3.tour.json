@@ -6,36 +6,32 @@
    "title": "The empty screen",
    "beats": [
     {
-     "text": "Daniel asks his chat app how to paint the baby's room."
+     "text": "A question goes from the browser to the server, and then to the model."
     },
     {
-     "text": "The model writes about 50 tokens in one second, and this answer has 300.",
-     "say": "The model writes about fifty tokens in one second, and this answer has three hundred."
+     "text": "The model gives its words to the server, one after another."
     },
     {
-     "text": "But the app keeps every word back until the last one is ready."
-    },
-    {
-     "text": "So Daniel looks at an empty screen for six seconds."
+     "text": "The server keeps all of them, so the browser has nothing to show."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "A blocking call shows nothing until the last word is ready."
+    "A fast model does not help when your own code waits."
    ]
   },
   {
    "title": "The first words at once",
    "beats": [
     {
-     "text": "Now the app asks for a stream, and each word comes when the model writes it."
+     "text": "Now the server lets each word go to the browser."
     },
     {
-     "text": "After less than half a second, Daniel reads the first step."
+     "text": "The customer reads the first line while the model still writes."
     },
     {
-     "text": "The last word still comes after six seconds, and the price is the same."
+     "text": "The last word is not faster, only the first one."
     }
    ],
    "rule": [
@@ -48,39 +44,73 @@
    "title": "Events on one open line",
    "beats": [
     {
-     "text": "The app gets small events on one open line, and the first one opens the message."
+     "text": "First comes an event with no text: a new message opens."
     },
     {
-     "text": "Then about three hundred events bring the text, and Daniel reads each piece at once."
+     "text": "Hundreds of small events follow, and each one brings some letters."
     },
     {
-     "text": "Near the end, one event says why the model stopped."
+     "text": "An event with the reason comes near the end."
     },
     {
-     "text": "The last event is the end mark."
+     "text": "After the end mark, the line closes."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Each program on the way must send each piece on at once. A buffer brings the empty screen back."
+    "Ignore an event type that your code does not know. New ones can come."
+   ]
+  },
+  {
+   "title": "Turn the stream on",
+   "beats": [
+    {
+     "text": "Daniel changes one place: the server between the model and the browser."
+    },
+    {
+     "text": "It reads a piece from the model, and writes it out before the next one."
+    },
+    {
+     "text": "His terminal talks directly to the server, and it shows piece after piece."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Test the server with curl first, and then the browser."
+   ]
+  },
+  {
+   "title": "Find the program that waits",
+   "beats": [
+    {
+     "text": "On the way to the browser stands one more program, the proxy."
+    },
+    {
+     "text": "It fills a buffer first, so the browser gets large blocks."
+    },
+    {
+     "text": "With one line in its settings, the pieces go through at once."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Look here",
+    "Compare the first event before and after each program on the way."
    ]
   },
   {
    "title": "The line drops",
    "beats": [
     {
-     "text": "In a test, the line drops after step nine."
+     "text": "The line to the model breaks in the middle of the answer."
     },
     {
-     "text": "Step nine is the final cleanup, so for Daniel the answer looks complete."
+     "text": "The browser shows nine steps, and they look like a full list."
     },
     {
-     "text": "But step ten never came: open the windows before the baby moves in."
-    },
-    {
-     "text": "The status was 200 from the start, so the app saves half an answer.",
-     "say": "The status was two hundred from the start, so the app saves half an answer."
+     "text": "Without a check, half an answer goes into the saved chats."
     }
    ],
    "rule": [
@@ -93,22 +123,38 @@
    "title": "Check the end mark",
    "beats": [
     {
-     "text": "So the app looks for the end mark before it saves an answer."
+     "text": "Before it saves, the server looks for the last event."
     },
     {
-     "text": "The end mark is not there, so Daniel reads: this answer is not complete."
+     "text": "It is not there, so the customer gets a clear message."
     },
     {
-     "text": "Then it removes the words and asks the model again, from the first word."
-    },
-    {
-     "text": "This time the end mark comes, and only now the app saves the answer."
+     "text": "A second call brings the full text and the end mark, and now it is saved."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "Save the reply only after the final event."
+   ]
+  },
+  {
+   "title": "When to use a stream",
+   "beats": [
+    {
+     "text": "A person reads the chat, so here the pieces go out at once."
+    },
+    {
+     "text": "An order program wants JSON, so here the server waits for the end."
+    },
+    {
+     "text": "The log gets two times for each call: first word and last word."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A person reads: stream. A program reads: wait for the end."
    ]
   }
  ]

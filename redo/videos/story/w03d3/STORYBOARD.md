@@ -2,11 +2,11 @@
 
 **Claim:** A stream shows the first words early, but only the end mark proves that the answer is complete.
 
-**The idea:** Daniel asks his chat app how to paint the baby's room and looks at an empty screen for six seconds. He knows such a wait from the supermarket: a voice message with the full shopping list comes only at the end, and on the phone he takes each thing when he hears it. But a phone line can drop. His wife did not say that is all, so he knows that something is missing. A stream has the same end mark, and the app must check it before it saves the answer.
+**The idea:** Daniel, a developer, gets an issue: the chat shows nothing for six seconds. A shopping list on the phone shows the difference between a full message and a call, and the words 'that is all' show the end mark. Then Daniel turns on the stream in FastAPI, finds a buffer in the nginx proxy, and adds a check for the end mark.
 
 | Real thing | In the story |
 |---|---|
-| The model that writes | His wife, who reads the list |
+| The model that writes | The person who reads the list |
 | A token | One thing on the list |
 | A blocking call | A voice message with the full list |
 | A stream | The phone call |
@@ -15,197 +15,230 @@
 
 ## Where the comparison stops
 
-1. On the phone, she continues at the place where the line dropped. A new model call starts from the first word. Step 14 says it.
-2. The events, the status and the buffer have no place in the supermarket. They stay flat.
-3. The answer, the times and the broken streams are real runs of qwen3.5:4b on our computer. The breaks were made on purpose. The times of the buffer and of the thinking model come from the lesson.
+1. On the phone, the person can continue at the place where the line dropped. A new model call starts from the first word. Step 14 says it.
+2. The answer, the events and the broken streams are real runs of qwen3.5:4b on our computer. The breaks were made on purpose.
+3. The times of the proxy are from our own test of nginx 1.28 with a test server that sends 300 words, one word each 20 milliseconds.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | An empty screen | Software | 22 s |
-| 2 | The model was busy | Software | 27 s |
-| 3 | The list on the fridge | Supermarket | 31 s |
-| 4 | Each part has its place | Both | 25 s |
-| 5 | The same question as a stream | Software | 26 s |
-| 6 | Who reads the answer? | Software | 26 s |
-| 7 | One open line | Software | 33 s |
-| 8 | From the start to the end mark | Software | 27 s |
-| 9 | Something holds the words | Software | 32 s |
-| 10 | The line drops | Supermarket | 27 s |
-| 11 | Nine steps look complete | Software | 25 s |
-| 12 | Two hundred, and then a break | Software | 32 s |
-| 13 | Ask for the end mark | Software | 30 s |
-| 14 | Start again or continue | Both | 33 s |
-| 15 | Try it | Software | 24 s |
+| 1 | Six seconds of nothing |  | 37 s |
+| 2 | Six empty seconds |  | 25 s |
+| 3 | The model was busy |  | 28 s |
+| 4 | The list on the phone |  | 24 s |
+| 5 | That is all |  | 17 s |
+| 6 | The same question as a stream |  | 29 s |
+| 7 | One event is two lines |  | 33 s |
+| 8 | From the start to the end mark |  | 26 s |
+| 9 | Daniel changes the server |  | 26 s |
+| 10 | First test: the terminal |  | 27 s |
+| 11 | The browser still waits |  | 31 s |
+| 12 | One line in the proxy |  | 32 s |
+| 13 | The line drops |  | 29 s |
+| 14 | Two hundred, and then a break |  | 31 s |
+| 15 | Ask for the end mark |  | 30 s |
+| 16 | When do you need a stream? |  | 35 s |
+| 17 | Dos and don’ts |  | 41 s |
+| 18 | The whole picture, and your turn |  | 29 s |
 
-Total: about 7:00.
+Total: about 8:49.
 
-### 1. An empty screen
+### 1. Six seconds of nothing
 
-**Picture:** Daniel and the chat window of his app. His question. The screen stays empty while a clock counts six seconds. Then the full answer with ten steps.
+**Picture:** A person looks at a phone with an empty screen while the seconds count. The person leaves. The words were ready behind a closed gate. Then the gate opens, and the words go one by one.
 
-1. Daniel and his wife soon have their first child, and he wants to paint the baby's room.
-2. He asks his chat app for the steps, from the empty room to the first night of the baby.
-3. The screen stays empty.
-4. After six seconds, the full answer comes at one time.
-5. What did the app do in these six seconds?
+1. A customer asks your chat a question, and then nothing happens.
+2. One second, two, three, four, five, six: the screen stays empty.
+3. The customer thinks that your app is broken, and goes away.
+4. But the AI model wrote the first words at once, and your server kept them until the end.
+5. The cure is called streaming: the app shows each piece of the answer as soon as it is ready.
+6. But the connection can break in the middle, and then half an answer looks like a full one.
+7. In this video, you turn a stream on, find what holds it back, and check for a complete answer.
 
-### 2. The model was busy
+### 2. Six empty seconds
 
-**Picture:** The model writes tokens one after the other into a tray in front of the app. The app holds them until the last one.
+**Picture:** Daniel, a GitHub issue, the chat of a paint shop with an empty screen, then the full answer
 
-1. The app was not frozen, because the model was busy.
+1. Daniel is a developer, and he works on the chat of a shop that sells paint.
+2. Today the same complaint comes as an issue on GitHub.
+3. So he asks the question of the customer: how do I paint the baby's room?
+4. The full answer comes at one time, after six seconds.
+5. The log of the server shows no error, so what did the app do in these six seconds?
+
+### 3. The model was busy
+
+**Picture:** The model writes pieces, the app holds them, a time line of six seconds
+
+1. The app waited, because the model was busy.
 2. A model writes its answer in small pieces, and such a piece is called a token.
 3. On our computer, it wrote about fifty tokens in one second.
 4. This answer has about three hundred tokens, so it needs about six seconds.
 5. The first words were ready at once, but the app waited for the last one.
-6. Software has a name for this: a blocking call.
+6. A call that waits for the full answer is called a blocking call.
 
-### 3. The list on the fridge
+### 4. The list on the phone
 
-**Picture:** The supermarket at the left with Daniel and an empty cart. At the right the kitchen with his wife and the list on the fridge. First the voice message, then the call.
+**Picture:** The supermarket and the kitchen at home; a voice message, then a phone call
 
-1. Daniel waits for each long answer of his app, and he knows such a wait from the supermarket.
-2. He stands between the shelves, but the shopping list hangs on the fridge at home.
-3. His wife can read the full list into a voice message, and he waits until she sends it.
-4. But he calls her, and she reads the list to him on the phone.
-5. She says flour, and he takes the flour.
-6. She says sugar, and he takes the sugar while she reads the next thing.
+1. You know this wait from the supermarket: your shopping list hangs on the fridge at home.
+2. Somebody at home can read the full list into a voice message, and you wait until it comes.
+3. Or you call, and you take each thing when you hear it: flour, then sugar.
+4. Both ways need the same time for the full list, but with the call, you start at once.
 
-### 4. Each part has its place
+### 5. That is all
 
-**Picture:** Rows: at the left the picture from the shopping trip, at the right the part of the software.
+**Picture:** The line drops, four things in the cart, the missing words
 
-1. In the chat app, each part has the same job.
-2. His wife, who reads the list, is the model that writes the answer.
-3. One thing on the list is one token.
-4. The voice message with the full list is the blocking call.
-5. The phone call is a stream: each piece comes when it is ready.
-6. And the wait for the first thing is the time to first token.
+1. But a phone line can drop, and now you have four things in your cart.
+2. Is this the full list?
+3. At the end of a list, a person says: that is all.
+4. You did not hear these words, so you know that something is missing.
 
-### 5. The same question as a stream
+### 6. The same question as a stream
 
-**Picture:** The chat window fills step by step. At the right two time lines on one scale: the blocking call and the stream.
+**Picture:** Two time lines: blocking call and stream, first words and last word
 
-1. Now the app asks the same question as a stream.
-2. In our test, the first words came after less than half a second.
-3. Daniel reads the first step while the model writes the next one.
-4. Both calls needed about six seconds to the last word.
-5. The answer has the same number of tokens, so the price is also the same.
-6. A stream makes only the wait for the first word shorter.
+1. The phone call has a name in software too: a stream.
+2. With a stream, the model sends each piece when it is ready.
+3. In our test, the first words came after less than half a second, and not after six.
+4. This wait is called the time to first token, and it is the wait that the customer feels.
+5. Both ways needed about six seconds to the last word.
+6. The number of tokens is the same, so the price is the same too.
 
-### 6. Who reads the answer?
+### 7. One event is two lines
 
-**Picture:** Three rows: a person, a program, a model that thinks first. Each row says what to do.
+**Picture:** The open line, one event with its two rows
 
-1. When does a stream help?
-2. It helps when a person waits and reads.
-3. If a program reads the answer, wait for the end, because half of a data file has no use.
-4. Some models think before they answer, and then the screen is empty again.
-5. In our test, the first word of such an answer came after twenty-six to sixty-one seconds.
-6. So the app must show Daniel that the model works.
-
-### 7. One open line
-
-**Picture:** The app at the left, the server with the model at the right. One closed message, then one open line with many small events. One event close up.
-
-1. What does the app get from the server while the model writes?
-2. In a blocking call, it gets one large message at the end.
-3. In a stream, the line stays open, as in a phone call.
-4. The server sends many small messages on this line, and each one is called an event.
-5. The first row of an event says its type, and the second row holds its data.
-6. In this event, the data is one small piece of text: Clear.
-7. Many companies use this format, and its name is server-sent events.
+1. What does the server send on such a line?
+2. In a blocking call, it sends one large message, and then it closes the line.
+3. In a stream, the line stays open, and the server sends many small messages.
+4. Each one is called an event, and a real one has only two lines of text.
+5. The first line says the type: a piece of the answer comes.
+6. The second line holds the data, and in this event, it is one word: Clear.
+7. This format is called server-sent events, and many companies use it.
 
 ### 8. From the start to the end mark
 
-**Picture:** The real events of the answer, from the first to the last, with the count of the text pieces.
+**Picture:** The real events top to bottom
 
-1. These are the real events for the question of Daniel.
-2. The first one says that a message starts.
+1. Look at the real events for the question about the baby's room.
+2. The first event says that a message starts.
 3. Then come about three hundred events with the text, piece by piece.
 4. Near the end, one event says why the model stopped.
-5. End turn means that the model finished its answer.
-6. Another reason is max tokens, and then a limit cut the answer.
-7. The last event is the end mark: message stop.
+5. End turn means that the model finished its answer, and max tokens means that a limit cut it.
+6. The last event is the end mark: message stop.
 
-### 9. Something holds the words
+### 9. Daniel changes the server
 
-**Picture:** The way of the words: model, server, app, screen. In the middle a box collects the words. Below two bars with the measured times.
+**Picture:** Editor: the endpoint in FastAPI before and after
 
-1. Sometimes the app uses a stream, and the screen is still empty.
-2. The words of the model go through some programs before Daniel sees them.
-3. One of these programs can collect the words and send them on later.
-4. Such a store is called a buffer.
-5. In our test with a buffer, the first word was on the screen after three and a half seconds.
-6. Without the buffer, it was there in less than one second.
-7. So each program on the way must send each piece on at once.
+1. Daniel knows the format now, so he opens the server of the shop: a Python program with FastAPI.
+2. Now it asks the model, waits for the full text, and returns it.
+3. Daniel changes three things in this code.
+4. He asks the model for a stream.
+5. He passes each piece on at once: the Python word for this is yield.
+6. And he names the format of the answer: an event stream.
 
-### 10. The line drops
+### 10. First test: the terminal
 
-**Picture:** The supermarket with Daniel and four things in his cart. The list of the things that he heard. The line to the kitchen breaks.
+**Picture:** Terminal with curl -N, the events come one after another
 
-1. Daniel is in the supermarket, and his wife reads the shopping list to him on the phone.
-2. He has four things in his cart, and then the line drops.
-3. Are these four things the full list?
-4. At the end of a list, his wife always says: that is all.
-5. Daniel did not hear these words, so he knows that something is missing.
-6. So he calls her again before he goes to the cash desk.
+1. Daniel tests the server in his terminal, with curl, a program that sends web requests.
+2. Curl has a buffer: a store that collects small pieces, and passes them on later.
+3. He switches this buffer off with one option, and he sends the request directly to the server.
+4. Now the words come one after another, and the first one is there at once.
+5. So the server is right, and Daniel opens the chat in the browser.
 
-### 11. Nine steps look complete
+### 11. The browser still waits
 
-**Picture:** The chat window with nine steps. No error on the screen. At the right the tenth step, which never came.
+**Picture:** The way from the model to the browser; the Network tab; two lumps
 
-1. The same thing can happen in the chat app.
-2. For a test, we stopped the stream of this answer after step nine.
+1. But in the browser, the first words come only after three seconds.
+2. And they come in two large blocks, with about a hundred fifty words in each one.
+3. Daniel draws the way of a word: model, server, proxy, browser.
+4. The proxy is a program in front of the server, and here it is nginx.
+5. His first test went directly to the server, so it did not see the proxy.
+6. So he sends the same request through the proxy, and now the terminal shows the two blocks too.
+
+### 12. One line in the proxy
+
+**Picture:** The buffer fills to four kilobytes; the config line; the numbers before and after
+
+1. The proxy has a buffer too, and in its standard settings, this buffer is on.
+2. It collects events until it has about four thousand characters: about a hundred fifty events.
+3. For a normal web page, this is useful, but for a stream, it brings the wait back.
+4. Daniel adds one line to the settings for the chat, and it switches this buffer off.
+5. Now the first word is on the screen after a tenth of a second.
+6. So each program on the way must pass each piece on at once.
+
+### 13. The line drops
+
+**Picture:** The chat with nine steps, the tenth step missing
+
+1. The issue looks solved, but Daniel does one more test: what if the line drops?
+2. With a small test program, he closes the line after step nine of the answer.
 3. Step nine is the final cleanup, so the answer looks complete.
-4. But the full answer has a tenth step.
+4. But the full answer has a tenth step, and it is important.
 5. It says: open the windows for one or two days before the baby moves in.
-6. Daniel does not know this, and nothing on the screen tells him.
+6. The customer does not know this, and nothing on the screen says it.
 
-### 12. Two hundred, and then a break
+### 14. Two hundred, and then a break
 
-**Picture:** A time line of the stream: the status 200 at the start, then the words, then the break. Below two tests with their real results.
+**Picture:** The status before the first word; two tests side by side
 
-1. Each answer from a server starts with a status, and two hundred means: all is well.
-2. In a stream, the server sends this status before the first word, and it cannot take it back.
-3. In our first test, the server sent an error after step nine.
-4. The program stopped with this error, but the status was still two hundred.
-5. In our second test, the line closed after step nine, and no error came.
-6. The program ended as if the answer was complete.
-7. Only the reason for the stop was empty.
+1. Can the status of the answer show the break?
+2. Each answer from a server starts with a status, and two hundred means: all is well.
+3. In a stream, this status comes before the first word, and the server cannot take it back.
+4. In our first test, the server sent an error after step nine, and the status was still two hundred.
+5. In our second test, the line closed, and no error came.
+6. The program ended as if the answer was complete, but the last two events never came.
 
-### 13. Ask for the end mark
+### 15. Ask for the end mark
 
-**Picture:** Real code: collect the pieces, look for the end mark, save or mark as not complete. At the right the three real results.
+**Picture:** Editor: the loop and the check at the end; three results
 
-1. A stream can stop in the middle, so the app needs a check at the end.
-2. This code collects each piece of text and shows it to Daniel.
-3. It also remembers the reason for the stop and the end mark.
-4. Did the end mark come, and is the reason end turn?
-5. Then the code saves the answer.
-6. If not, it marks the text on the screen: this answer is not complete.
-7. With this check, our program found both broken streams.
+1. So the code must look for the words that say: that is all.
+2. The code shows each piece of text, and it remembers two events: the reason and the end mark.
+3. Did the end mark come, and is the reason end turn? Then it saves the answer.
+4. If not, it marks the text on the screen: this answer is not complete.
+5. With this check, our program found both broken streams.
+6. Then the customer can ask again, and a new call starts from the first word.
 
-### 14. Start again or continue
+### 16. When do you need a stream?
 
-**Picture:** At the left Daniel and his wife: she continues at the fifth thing. At the right the two ways of the app.
+**Picture:** Three questions with a choice
 
-1. What can the app do after the break?
-2. The wife of Daniel holds the list, so she continues with the fifth thing.
-3. The model does not hold the old answer, and a new call starts from the first word.
-4. If Daniel saw no words, the app sends the question again.
-5. If he saw some words, the app removes them and then starts again.
-6. Or it sends the saved words to the model and asks for the rest.
-7. The new words can be different, so the check runs again at the end.
+1. Not each call needs a stream, so ask who reads the answer.
+2. Does a person wait in front of the screen?
+3. Then use a stream, as in a chat or in your coding assistant.
+4. Does a program read the answer, for example as JSON?
+5. Then wait for the end, because half of a JSON file has no use.
+6. Some models write their thoughts first, and only then the answer: is this such a model?
+7. Then a stream is not enough: the first word can come after a minute.
+8. So also show that the model works.
 
-### 15. Try it
+### 17. Dos and don’ts
 
-**Picture:** The answer with nine steps, the end mark, and three things to do.
+**Picture:** Two columns
 
-1. A stream shows the first words early, but only the end mark proves that the answer is complete.
-2. Now test an app of your own.
-3. Ask for a long answer, and switch the network off in the middle.
-4. Then look at the screen: does the app say that the answer is not complete?
-5. If it says nothing, add the check for the end mark.
+1. Some rules make a stream safe.
+2. Test each part of the way alone: first the server, then the proxy, then the browser.
+3. Check the end mark before you save an answer.
+4. Write two times to your log: the first word and the last word.
+5. Stop the call when the customer closes the page, or you pay for words that nobody reads.
+6. Do not trust the status, because it comes before the text.
+7. Do not start again without a mark, because the new answer can have other words.
+8. Do not use half of a JSON text: wait for the last piece.
+9. And do not promise a shorter answer time, because only the first word comes earlier.
+
+### 18. The whole picture, and your turn
+
+**Picture:** Map: model, server, proxy, browser, end mark; three things to do
+
+1. The model writes in pieces, and a stream sends each piece at once.
+2. No program on the way may hold the pieces back.
+3. And only the end mark proves that the answer is complete.
+4. Now it is your turn: open a chat app in your browser, and open its Network tab.
+5. Send a long question, and look at the events of the answer.
+6. Then switch the network off in the middle: does the app say that something is missing?

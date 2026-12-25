@@ -1,33 +1,33 @@
-/* w03d3 · Streaming: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w03d3.tour.json).
-   The chat app is the hub with four arms: Daniel (up left), the model (up right), the saved chats (down right), and one place `aid` (down left):
-   the wait in steps 1 and 2, the answer on a clipboard in steps 4 and 5. Step 3 is a flat sequence. */
+/* w03d3 · Streaming: the stage is the map of the page. Eight steps, with the names and the order of the eight parts (content/w03d3.tour.json).
+   The server is the hub: the browser (left), the model (up right), the saved chats or the log (down right). From step 5 on, the proxy stands
+   between the server and the browser. Step 3 is a flat sequence. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // ask, bot: a free place for a bubble, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-246, -178, 492, 360], app: [0, 0], dan: [-154, -77], llm: [154, -77], log: [140, 70], aid: [-140, 70],
-      ask: [-90, -150, 190, 'bl'], bot: [0, -94, 190, 'none'], seq: { x: 0, y: -168, w: 472, row: 66 } },
-    phone: { viewBox: [-180, -198, 360, 384], app: [0, 0], dan: [-126, -63], llm: [126, -63], log: [126, 63], aid: [-126, 63],
-      ask: [-88, -154, 130, 'bl'], bot: [0, -92, 130, 'none'], seq: { x: 0, y: -184, w: 350, row: 64 } }
+    wide: { viewBox: [-246, -178, 492, 360], srv: [20, -20], llm: [160, -90], log: [160, 50], prx: [-70, 25], web: [-160, 70], web0: [-110, 45], dev: [-120, -90],
+      ask: [-116, -40, 190, 'bl'], seq: { x: 0, y: -168, w: 472, row: 66 } },
+    phone: { viewBox: [-180, -198, 360, 384], srv: [34, -35], llm: [130, -83], log: [130, 13], prx: [-40, 2], web: [-130, 47], web0: [-90, 27], dev: [-90, -97],
+      ask: [-76, -46, 130, 'bl'], seq: { x: 0, y: -184, w: 350, row: 64 } }
   };
-  var STEPS = ['The empty screen', 'The first words at once', 'Events on one open line', 'The line drops', 'Check the end mark']
+  var STEPS = ['The empty screen', 'The first words at once', 'Events on one open line', 'Turn the stream on', 'Find the program that waits', 'The line drops', 'Check the end mark', 'When to use a stream']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [4, 3, 4, 4, 4];
-  // links: da = Daniel and the app, am = the app and the model, ax = the app and the changing place, as = the app and the saved chats
-  var HOT = [[['da', 'am'], ['am'], [], []], [['am', 'da'], ['da'], ['am']], [], [['am'], [], [], ['as']], [['ax'], ['da'], ['am'], ['am', 'as']]];
-  var HI = [[['dan'], ['llm'], ['app'], ['aid']], [['llm'], ['dan'], ['aid']], [], [['llm'], ['dan'], ['aid'], ['log']], [['aid'], ['dan'], ['llm'], ['log']]];
+  var NB = [3, 3, 4, 3, 3, 3, 3, 3];
+  // links: sm = the server and the model, sp = the server and the proxy, pw = the proxy and the browser, sw = the server and the browser, sl = the server and the store, ds = the terminal and the server
+  var HOT = [[['sw', 'sm'], ['sm'], []], [['sm', 'sw'], ['sw'], ['sm']], [], [['sw'], ['sm', 'sw'], ['ds']], [['sp'], ['sp', 'pw'], ['sp', 'pw']], [['sm'], ['sp', 'pw'], ['sl']], [['sl'], ['sp', 'pw'], ['sm', 'sl']], [['sp', 'pw'], ['ds'], ['sl']]];
+  var HI = [[['web'], ['llm'], ['srv']], [['srv'], ['web'], ['llm']], [], [['srv'], ['srv'], ['dev']], [['prx'], ['prx'], ['prx', 'web']], [['llm'], ['web'], ['log']], [['srv'], ['web'], ['log']], [['web'], ['dev'], ['log']]];
 
   // Step 3 is about the order of the events: a sequence (flat, no floor)
   function events(b, F) {
-    var Q = { x: F.seq.x, y: F.seq.y, w: F.seq.w, row: F.seq.row, idp: 'eq', upto: [0, 2, 3, 4][b], hot: [0, 1, 3, 4][b], hiActors: [b === 1 ? 'dan' : 'app'],
-      actors: [{ id: 'dan', name: 'Daniel', mat: 'orange' }, { id: 'app', name: 'Chat app', mat: 'blue' }, { id: 'llm', name: 'Model', mat: 'purple' }],
-      msgs: [{ from: 'llm', to: 'app', text: 'a message starts' }, { from: 'llm', to: 'app', text: 'text, 300 times' }, { from: 'app', to: 'dan', text: 'each piece at once' },
-        { from: 'llm', to: 'app', text: 'why it stopped' }, { from: 'llm', to: 'app', text: 'the end mark', tone: 'mint' }] };
+    var Q = { x: F.seq.x, y: F.seq.y, w: F.seq.w, row: F.seq.row, idp: 'eq', upto: [0, 2, 3, 4][b], hot: [0, 1, 3, 4][b], hiActors: [b === 1 ? 'web' : 'srv'],
+      actors: [{ id: 'web', name: 'Browser', mat: 'orange' }, { id: 'srv', name: 'Server', mat: 'blue' }, { id: 'llm', name: 'Model', mat: 'purple' }],
+      msgs: [{ from: 'llm', to: 'srv', text: 'a message starts' }, { from: 'llm', to: 'srv', text: 'text, 300 times' }, { from: 'srv', to: 'web', text: 'each piece at once' },
+        { from: 'llm', to: 'srv', text: 'why it stopped' }, { from: 'llm', to: 'srv', text: 'the end mark', tone: 'mint' }] };
     var pk = '', anims = [], go = function (k, id, d) { pk += K({ id: id, kind: 'back' }); anims.push(['eq' + k, id, { duration: 1000, delay: d || 0 }]); };
     if (b === 1) for (var i = 0; i < 3; i++) { go(1, 'p' + i, i * 600); go(2, 'q' + i, 1000 + i * 600); }
     else go([0, 0, 3, 4][b], 'e');
     return { grid: false, links: '', ents: D.Sequence(Q), packets: pk, over: '', anims: anims,
-      label: 'A sequence diagram. The model sends events to the chat app on one open line. First, a message starts. Then about 300 events bring the text, and the app shows Daniel each piece at once. Then one event says why the model stopped, and the last event is the end mark.' };
+      label: 'A sequence diagram. The model sends events to the server on one open line. First, a message starts. Then about 300 events bring the text, and the server gives each piece to the browser. Then one event says why the model stopped, and the last event is the end mark.' };
   }
 
   function scene(s, b, phone) {
@@ -35,66 +35,80 @@
     var F = FORM[phone ? 'phone' : 'wide']; if (s === 2) return events(b, F);
     var hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     HI[s][b].forEach(function (k) { hi[k] = true; });
-    var paper = s > 2, done = s === 4 && at(3), again = s === 4 && b === 2;
-    var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); };
-    var O = { dan: g('person', 'dan'), app: g('app', 'app'), llm: g('model', 'llm'), log: g('ledger', 'log'), aid: g(paper ? 'form' : 'hourglass', 'aid') };
-    var N = { dan: 'Daniel', app: 'Chat app', llm: 'Model', log: 'Saved chats', aid: paper ? 'The answer' : s ? 'First word' : 'Wait' };
-    var cut = s === 3 || s === 4 && b < 2;   // the line to the model is down
-    var link = function (id, a, z, heads) { return D.Connect(O[a], O[z], { id: id, heads: heads, variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg; };
-    var links = link('da', 'dan', 'app', 'both') + link('am', 'app', 'llm', 'both') + link('as', 'app', 'log', 'end') + link('ax', 'app', 'aid', 'end');
-    var row = function (label, mark) { return { label: label, mark: mark }; }, X = O.aid;
-    var rows = again ? [row(''), row(''), row('')] : [row('step 9', 'ok'), row('step 10', done ? 'ok' : s === 4 || at(2) ? 'bad' : ''), row('end', done ? 'ok' : s === 4 ? 'bad' : '')];
-    var ents = D.Person({ x: O.dan.x, y: O.dan.y, role: 'customer', cut: 'curly', wears: 'shirt', hair: '#3B2A20', shirt: '#4F8088', legs: '#5A5346', face: 'right', highlight: hi.dan }) +
-      D.Model({ x: O.llm.x, y: O.llm.y, mat: cut ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) + D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
-      (paper ? D.Form({ x: X.x, y: X.y, rows: rows, highlight: hi.aid }) : D.Hourglass({ x: X.x, y: X.y, fill: s ? .95 : [.95, .7, .4, .1][b], highlight: hi.aid })) +
-      D.Ledger({ x: O.log.x, y: O.log.y, rows: s === 3 && at(3) || done ? 6 : 4, fresh: s === 3 && at(3) || done, highlight: hi.log });
+    var g = function (kind, p) { return G[kind](p[0] - (s < 2 ? phone ? 28 : 30 : s === 3 ? phone ? 12 : 15 : 0), p[1]); }, prx = s > 3, log = s > 4, dev = s === 3 || s === 7;
+    var O = { srv: g('server', F.srv), llm: g('model', F.llm), web: g('app', prx ? F.web : F.web0) };
+    if (prx) O.prx = g('gate', F.prx); if (log) O.log = g('ledger', F.log); if (dev) O.dev = g('app', F.dev);
+    var N = { srv: 'Server', llm: 'Model', web: 'Browser', prx: 'Proxy', log: s === 7 ? 'Log' : 'Saved chats', dev: s === 7 ? 'Order program' : 'Terminal' };
+    var cut = s === 5 || s === 6 && b < 2, open = s !== 4 || at(2), done = s === 6 && at(2);
+    var link = function (id, a, z, heads) { return O[a] && O[z] ? D.Connect(O[a], O[z], { id: id, heads: heads, variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg : ''; };
+    var links = link('sm', 'srv', 'llm', 'both') + (prx ? link('sp', 'srv', 'prx', 'both') + link('pw', 'prx', 'web', 'both') : link('sw', 'srv', 'web', 'both')) + link('sl', 'srv', 'log', 'end') + link('ds', 'dev', 'srv', 'both');
+    var ents = D.Model({ x: O.llm.x, y: O.llm.y, mat: cut ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) + (dev ? D.App({ x: O.dev.x, y: O.dev.y, mat: 'green', highlight: hi.dev }) : '') +
+      D.Server({ x: O.srv.x, y: O.srv.y, highlight: hi.srv }) + (prx ? D.Gate({ x: O.prx.x, y: O.prx.y, state: open ? 'open' : 'closed', highlight: hi.prx }) : '') +
+      (log ? D.Ledger({ x: O.log.x, y: O.log.y, rows: s === 5 && at(2) || done || s === 7 && at(2) ? 6 : 4, fresh: s === 5 && at(2) || done || s === 7 && at(2), highlight: hi.log }) : '') +
+      D.App({ x: O.web.x, y: O.web.y, mat: 'orange', highlight: hi.web });
     var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: N[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
-    var pk = '', anims = [], edge = phone ? 174 : 192;
+    var pk = '', anims = [], edge = phone ? 174 : 240;
     var say = function (where, text, tone, k) { return S({ x: where[0], y: where[1], text: text, tone: tone, tail: where[3], max: where[2], hold: phone, enter: now(k) }); };
-    // a note stands under the name of its object, and it ends before the edge of the frame. The clipboard is tall, so its note stands at its right side
+    // a note stands under the name of its object, and it ends before the edge of the frame
     var note = function (k, text, tone, from) {
-      var w = (D.measure(text) * 11.5 * .9 / 10.5 + 16) / 2, o = O[k], side = paper && k === 'aid';
-      return '<g class="' + (now(from) ? 'ido-enter' : '') + '">' + P({ x: side ? o.x + 24 + w : Math.max(w - edge, Math.min(edge - w, o.x)), y: side ? o.y + 38 : G.under(o) + 23, text: text, tone: tone }) + '</g>';
+      var w = (D.measure(text) * 11.5 * .9 / 10.5 + 16) / 2, o = O[k];
+      return '<g class="' + (now(from) ? 'ido-enter' : '') + '">' + P({ x: Math.max(w - edge, Math.min(edge - w, o.x)), y: G.under(o) + 23, text: text, tone: tone }) + '</g>';
     };
     var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };
-    var trickle = function (id, n, d) { for (var i = 0; i < n; i++) go(id, id + i, 'back', { back: true, duration: 900, delay: (d || 0) + i * 450 }); };
+    var trickle = function (id, n, d, back) { for (var i = 0; i < n; i++) go(id, id + i, 'back', { back: back, duration: 900, delay: (d || 0) + i * 450 }); };
     if (s === 0) {
-      over += say(F.ask, "How do I paint the baby's room?", 'ask', 0);
-      if (at(1)) over += note('llm', '50 tokens a second', 'sand', 1);
-      if (at(2)) over += note('app', 'keeps the words', 'violet', 2);
-      if (at(3)) over += note('aid', '6 s: empty screen', 'danger', 3);
-      if (now(0)) { go('da', 'q', 'req'); go('am', 'q2', 'req', { delay: 1000 }); }
-      if (now(1)) trickle('am', 4);
+      over += now(0) ? note('web', 'one question', 'sand', 0) : note('llm', '50 tokens a second', 'sand', 1);
+      if (at(2)) over += note('srv', 'keeps the words', 'violet', 2) + note('web', '6 s: nothing', 'danger', 2);
+      if (now(0)) { go('sw', 'q', 'req', { back: true }); go('sm', 'q2', 'req', { delay: 1000 }); }
+      if (now(1)) trickle('sm', 4, 0, true);
     }
     if (s === 1) {
-      over += note('llm', 'sends each piece', 'violet', 0);
-      if (at(1)) over += say(F.bot, '1. Clear the space ...', 'bot', 1) + note('aid', 'less than 0.5 s', 'mint', 1);
-      if (at(2)) over += note('app', 'still 6 s, same price', 'sand', 2);
-      if (now(0)) { trickle('am', 4); trickle('da', 4, 700); }
-      if (now(1)) trickle('da', 3);
-      if (now(2)) trickle('am', 3);
+      over += note('srv', 'lets them go', 'violet', 0);
+      if (at(1)) over += note('web', 'after 0.14 s', 'mint', 1);
+      if (at(2)) over += note('llm', 'still 6 s', 'sand', 2);
+      if (now(0)) { trickle('sm', 4, 0, true); trickle('sw', 4, 700); }
+      if (now(1)) trickle('sw', 3);
+      if (now(2)) trickle('sm', 3, 0, true);
     }
     if (s === 3) {
-      over += b < 3 ? note('llm', 'the line drops', 'danger', 0) : note('llm', 'status 200', 'sand', 3);
-      if (now(1)) over += note('aid', 'looks complete', 'sand', 1);
-      if (at(2)) over += note('aid', 'no step 10', 'danger', 2);
-      if (at(3)) over += note('log', 'half an answer', 'danger', 3);
-      if (now(0)) { trickle('am', 2); go('am', 'x', 'poison', { back: true, delay: 1000 }); }
-      if (now(3)) go('as', 'w', 'poison');
+      over += note('srv', at(1) ? 'read, then write' : 'one change', 'violet', at(1) ? 1 : 0);
+      if (at(2)) over += note('dev', 'piece after piece', 'mint', 2);
+      if (now(1)) { trickle('sm', 3, 0, true); trickle('sw', 3, 700); }
+      if (now(2)) trickle('ds', 4, 0, true);
     }
     if (s === 4) {
-      if (b < 2) over += note('aid', 'no end mark', 'danger', 0);
-      if (now(1)) over += say(F.bot, 'This answer is not complete.', 'bot', 1);
-      if (now(2)) over += note('llm', 'starts again', 'violet', 2);
-      if (done) over += note('aid', 'the end mark came', 'mint', 3) + note('log', 'the full answer', 'mint', 3);
-      if (now(0)) go('ax', 'c', 'msg');
-      if (now(1)) go('da', 'm', 'back', { back: true });
-      if (now(2)) { go('am', 'q', 'req'); trickle('am', 3, 1000); }
-      if (now(3)) { trickle('am', 2); go('as', 'w', 'back', { delay: 1300 }); }
+      if (now(1)) over += note('prx', 'fills a buffer', 'danger', 1) + note('web', 'after 3.3 s', 'sand', 1);
+      if (now(0)) over += note('prx', 'nginx', 'violet', 0);
+      if (at(2)) over += note('prx', 'buffer off', 'mint', 2) + note('web', 'after 0.1 s', 'mint', 2);
+      if (now(1)) { trickle('sp', 5); go('pw', 'big', 'back', { delay: 2600 }); }
+      if (now(2)) { trickle('sp', 4); trickle('pw', 4, 700); }
+    }
+    if (s === 5) {
+      over += note('llm', 'the line breaks', 'danger', 0);
+      if (at(1)) over += note('web', 'looks complete', 'sand', 1);
+      if (at(2)) over += note('log', 'half an answer', 'danger', 2);
+      if (now(0)) { trickle('sm', 2, 0, true); go('sm', 'x', 'poison', { back: true, delay: 1000 }); }
+      if (now(2)) go('sl', 'w', 'poison');
+    }
+    if (s === 6) {
+      if (b < 2) over += note('srv', 'no end mark', 'danger', 0);
+      if (now(1)) over += note('web', 'not complete', 'violet', 1);
+      if (at(2)) over += note('srv', phone ? 'end mark: yes' : 'the end mark came', 'mint', 2) + note('log', 'the full answer', 'mint', 2);
+      if (now(1)) { go('sp', 'm', 'back'); go('pw', 'm2', 'back', { delay: 1000 }); }
+      if (now(2)) { go('sm', 'q', 'req'); trickle('sm', 3, 1000, true); go('sl', 'w', 'back', { delay: 2600 }); }
+    }
+    if (s === 7) {
+      over += note('web', 'a stream', 'mint', 0);
+      if (at(1)) over += note('dev', 'one full JSON', 'violet', 1);
+      if (at(2)) over += note('log', 'first and last', 'sand', 2);
+      if (now(0)) { trickle('sp', 3); trickle('pw', 3, 700); }
+      if (now(1)) go('ds', 'j', 'msg', { back: true });
+      if (now(2)) go('sl', 'w', 'msg');
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Daniel asks his chat app. The model writes, the app keeps the words, and an hourglass counts six seconds with an empty screen.', 'The model sends each piece, and Daniel reads the first step after less than half a second.', '',
-        'The line to the model drops after step nine. The answer has no step ten, and the app saves half an answer.', 'The app looks for the end mark. It tells Daniel that the answer is not complete, asks again, and saves only the full answer.'][s] };
+      ['The browser asks the server, and the server asks the model. The server keeps the words, so the screen stays empty for six seconds.', 'The server lets each word go, and the browser shows the first one after less than half a second.', '',
+        'The server reads each piece from the model and writes it out at once. A terminal shows piece after piece.', 'A proxy between the server and the browser fills a buffer. With the buffer off, the pieces go through at once.',
+        'The line to the model breaks. The browser shows an answer that looks complete, and half an answer is saved.', 'The server looks for the end mark, tells the browser that the answer is not complete, asks again, and saves the full answer.', 'The browser gets a stream, an order program gets one full JSON, and the log gets two times for each call.'][s] };
   }
   window.LESSON_STAGE = { id: 'w03d3', title: 'Streaming', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['piece of the answer', '#9fd28f'], ['a break', '#e5534b', 1]],
