@@ -12,7 +12,7 @@
       s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y + 18) + '" width="292" height="86" rx="10"/>' + text(X + 28, y + 54, r[0], B) + text(X + 28, y + 88, r[1], { c: 'k' }), KP({ on: r[4], now: [r[4] + r[5]], wait: r[5] }));
       s += [['Faults found', r[2], 0, '#8DA3C4'], ['Good answers passed', r[3], 1, r[8]]].map(function (q) { var yy = y + 34 + q[2] * 46, o = { on: r[6], wait: q[2] ? r[7] : i === 2 ? '@twenty' : r[7] }; return part(text(X + 330, yy + 16, q[0]) + bar(yy, q[1], q[3]), KP(o)) + w.txt(X + W - 28, yy + 16, q[1] + ' of 20', { on: r[6], now: q[2] ? [r[6] + r[7]] : [], wait: o.wait }, { a: 'end', s: w.bold }); }).join('');
     });
-    s += t.duo(X, 545, 530, 'The rule: 4 good answers more', 'In the same small model', { on: 4, now: ['4@four'], wait: '@saved' }, GREEN) + w.note(X + 560, 594, 'Real runs: qwen3.5:4b and qwen3.5:9b', { on: 3, wait: '@eleven' });
+    s += t.duo(X, 552, 530, 'The rule: 4 good answers more', 'In the same small model', { on: 4, now: ['4@four'], wait: '@saved' }, GREEN) + w.note(X + 560, 594, 'Real runs: qwen3.5:4b and qwen3.5:9b', { on: 3, wait: '@eleven' });
     return { s: s };
   };
 
@@ -42,7 +42,7 @@
     s += w.txt(236, 116, '20 have a fault', { on: 2, now: ['2@fault'], wait: '@twenty' }, { a: 'middle', s: w.bold }) + w.txt(898, 134, 'The judge says: fail', { on: 3, now: [], wait: '@finds' }, { a: 'middle', s: w.bold });
     s += v.scene(html, { on: 0 }, 'g11', [2600, '50% 30%']);
     s += t.duo(96, 446, 344, '18 real faults', 'It missed only two', { on: 3, now: ['3@eighteen'], wait: '@eighteen' }, BAD, 0, { on: 3, wait: '@good' }) + t.duo(468, 446, 344, '49 false alarms', '5% of 980 good answers', { on: 4, now: ['4@forty'], wait: '@forty' }, EDGE, 0, { on: 4, wait: '@forty' }) + t.duo(840, 446, 344, '67 answers to read', 'Most of them are fine', { on: 5, now: ['5@sixty'], wait: '@sixty' }, NAVY, 0, { on: 5, wait: '@most' });
-    s += t.duo(96, 543, 716, 'Faults are rare?', 'Work on the false alarms first', { on: 6, now: ['6@rare', '6@false'], wait: '@rare' }, GREEN, 0, { on: 6, wait: '@work' }) + w.note(840, 596, 'A calculated example', { on: 2, wait: '@thousand' });
+    s += t.duo(96, 552, 716, 'Faults are rare?', 'Work on the false alarms first', { on: 6, now: ['6@rare', '6@false'], wait: '@rare' }, GREEN, 0, { on: 6, wait: '@work' }) + w.note(840, 596, 'A calculated example', { on: 2, wait: '@thousand' });
     return { s: s, go: t.act(6, list) };
   };
 
