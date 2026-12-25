@@ -1,7 +1,8 @@
-/* The seventeen people of the concept videos. Each one has the same hair and clothes in each video: KIT.CAST.Tom, and so on.
+/* The eighteen people of the concept videos. Each one has the same hair and clothes in each video: KIT.CAST.Tom, and so on.
    Their worlds are in stories.json and PROPOSALS.json. The people who work in a story (a nurse, a clerk) stay without a name. */
 (function () {
   KIT.CAST = {
+    Mia: { top: '#6F87B0', topD: '#58709A', hair: '#5A3A28', cut: 'bob', wears: 'hoodie', skin: '#E2BFA4', skinD: '#C79E82', pants: '#465069', pantsD: '#394259' },
     Nina: { top: '#A8604F', topD: '#8E4F41', hair: '#2F2624', long: 1 },
     Tom: { top: '#5E9698', topD: '#47787B', hair: '#6B4A35', pants: '#3F4B66', pantsD: '#323D56' },
     Alice: { top: '#8E78A8', topD: '#745F8E', hair: '#8A4B2E', long: 1 },
