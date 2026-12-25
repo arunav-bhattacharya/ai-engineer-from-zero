@@ -2,289 +2,266 @@
  "slug": "w08d7-concept",
  "lesson": "w08d7",
  "title": "Build: 3-tool agent",
- "claim": "A model can pay a bill safely when your code holds the guards: a yes from a person, and a check of what is left.",
- "idea": "Alice wants a bot that pays her power bill once. The bot can look at bills freely, but it must not move money alone. A shop solves this at the desk for returns: a new cashier can read each receipt, but the money drawer opens only when the manager turns a key, and the till shows how much is left on a receipt. The agent gets the same guards in code, and a test reads the table of payments, not the reply.",
+ "claim": "A model can pay a bill safely when your code holds the guards: a stop before the write tool, a check of what is left, and a test that reads the table.",
+ "idea": "An assistant pays a bill, and nobody said yes. Emma, its developer, sorts its three tools: two read, one moves money. She puts a stop into the loop, a key and a check of what is left into the tool, and a script that reads the payments table. The desk for returns with the key of the manager comes one time, in steps 3 and 4.",
  "map": [
   [
-   "The model",
-   "The new cashier"
+   "The new cashier",
+   "The model"
   ],
   [
-   "A read tool",
-   "A look at the receipt"
+   "A look at a receipt",
+   "A read tool"
   ],
   [
-   "The pay tool",
-   "The drawer with the money"
+   "The drawer with the money",
+   "The write tool"
   ],
   [
-   "The approval stop in code",
-   "The key of the manager"
-  ],
-  [
-   "The amount left on the bill",
-   "What is left on the receipt"
+   "The key of the manager",
+   "The stop in the code"
   ]
  ],
  "limits": [
-  "A new cashier who sees something strange stops. The model writes a wrong request in fluent English.",
-  "The idempotency key has no partner in the shop. Steps 10 and 11 show it flat.",
-  "The bills are made up. The counts are real runs of the lesson with qwen3.5:4b and qwen3.5:9b on our computer."
+  "A cashier stops when something is odd, and the model does not. Step 4 says it.",
+  "The counts are real runs of the lab: ten tries of the opening question with qwen3.5:4b, 240 tries for step 9, 70 chats for each version of the tool in step 11, 120 tries in step 13.",
+  "The bills, the shop and the customer are examples."
  ],
- "poster": "5.4",
+ "poster": "8.5",
  "say": {},
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [],
+  "where": [
+   5,
+   8,
+   12
+  ],
+  "job": [
+   2,
+   6,
+   10,
+   12
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "hard": {
+   "why the stop is code and not a sentence": [
+    5,
+    8
+   ],
+   "why a person is necessary with checks": [
+    7,
+    9
+   ],
+   "why a key alone pays two times": [
+    10,
+    11
+   ],
+   "why you test the table and not the reply": [
+    12,
+    13
+   ]
+  }
+ },
+ "fine": [
+  "nothing",
+  "something",
+  "testing"
+ ],
  "steps": [
   {
-   "title": "A bot that pays",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Alice, her sentence, the bot. Then the two things that go wrong: another bill, two payments.",
+   "title": "The payment that nobody approved",
+   "picture": "A closed safe. The customer asks what is due, the door opens by itself, and a payment of $84.20 flies out and turns to clay. Then the name of the topic.",
+   "open": {
+    "problem": "An assistant pays a bill, although the customer only asked what is due, and nothing in the code stops it.",
+    "topic": "The write tool",
+    "promise": "You put a stop in front of it, you let it pay only once, and you prove both."
+   },
    "lines": [
-    "Alice wants a bot that pays her bills.",
-    "She types: pay my power bill in full on its due date.",
-    "A bot that only talks can be wrong, and nobody loses money.",
-    "A bot that pays can take the wrong bill, or pay the same bill twice.",
-    "How do you let a model pay the right bill, and only one time?",
-    "Keep that question in mind."
+    "A customer asks the assistant of your bill app: what do I owe? Please take care of it.",
+    "The customer wanted a list and a reminder. But the assistant understands something else: it pays.",
+    "Eighty-four dollars and twenty cents leave the account. Nobody said yes.",
+    "The assistant guessed what the words mean, and no line of your code stopped it.",
+    "It has a write tool: a function that changes something, and here it moves money.",
+    "In this video, you put a stop in front of it, let it pay only once, and prove both."
    ]
   },
   {
-   "title": "Two reads, one write",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Three tool cards at their word: two read, one moves money and is red.",
+   "title": "Three tools, and one can do harm",
+   "picture": "Emma, the terminal with the question and the payment, and three tool cards: two read, one writes.",
    "lines": [
-    "The bot has three tools.",
-    "A tool is a function that the model can ask for.",
-    "The first tool finds bills, and the second reads the status of a payment.",
-    "Both only read, so they change nothing.",
-    "The third tool schedules a payment, and it moves money."
+    "Emma is the developer of this assistant. It has no stop yet. She asks it this question ten times.",
+    "In four of ten tries, it paid at once. In the other six, it paid nothing.",
+    "So it depends on luck, and money must not depend on luck.",
+    "The assistant is an agent: a model that chooses its next tool itself. It has three of them.",
+    "One finds bills, and one reads the status of a payment. They change nothing.",
+    "The third one schedules a payment. This is the one that can do harm."
+   ]
+  },
+  {
+   "title": "The desk for returns",
+   "picture": "A shop. A new cashier at the desk, a lamp, a receipt, a closed money drawer, the manager with a key.",
+   "lines": [
+    "Emma knows such a rule from a shop. She brings a lamp back to the desk.",
+    "The cashier is new and very polite. He can look at each receipt as often as he likes.",
+    "But he cannot open the drawer with the money. The manager must turn a key.",
+    "The till also shows how much is left on this receipt. After a refund, it shows zero."
+   ]
+  },
+  {
+   "title": "Who is who at the desk",
+   "picture": "Four rows: cashier and model, a look at a receipt and a read tool, the drawer and the write tool, the key and the stop in the code.",
+   "lines": [
+    "The cashier is the model. A look at a receipt is a read tool, and it is free.",
+    "The drawer is the write tool, and the key is a stop in your code.",
+    "A sign on the wall can say: ask the manager. But only the key keeps the drawer closed.",
+    "The cashier has good sense, and the model has not. So the checks in code must hold alone."
    ]
   },
   {
    "title": "The model asks, your code runs",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Model at the left, code in the middle, tools at the right. The trip of the first question, then the stop.",
+   "picture": "Model, loop and tools in a row. A request comes out of the model, and the loop runs it and sends the result back.",
    "lines": [
-    "The model never runs a tool.",
-    "It only asks, and your code does the work.",
-    "For Alice, the model asks for her power bills.",
-    "Your code finds one, for eighty-four dollars and twenty cents.",
-    "Then the model asks to pay it.",
-    "Here your code stops, and it waits for a person.",
-    "So the two kinds of tools get different rules.",
-    "Reads run freely, and the write waits for a yes."
+    "Where does the stop go? Look at how the parts work together.",
+    "The model never runs a tool. It writes a request: a name and some values.",
+    "A small loop in your code reads the request, runs the tool, and sends the result back.",
+    "So each request passes through your loop. That is the place for the stop.",
+    "The loop also counts. After eight calls, it ends the turn and offers a person."
    ]
   },
   {
-   "title": "The desk in the shop",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "Alice with a lamp at the desk, the new cashier, the receipt, the closed drawer, the manager with the key.",
+   "title": "Only the bills of this customer",
+   "picture": "The code of the find tool. The value of the model and the id from the login go into one query. A bill of another user stays outside.",
    "lines": [
-    "Alice knows such a stop from a shop.",
-    "She brings a lamp back, and a new cashier stands at the desk.",
-    "He can look at her receipt as often as he likes.",
-    "But the drawer with the money stays closed.",
-    "First the manager looks at the receipt, and then she turns a key.",
-    "A sign on the wall can say: ask the manager.",
-    "But only the key keeps the drawer closed."
-   ]
-  },
-  {
-   "title": "Who is who",
-   "beat": "MAP",
-   "shows": "3D and flat",
-   "picture": "Four pairs come one after the other: cashier and model, receipt and read tool, drawer and pay tool, key and stop.",
-   "lines": [
-    "The cashier is the model: he is fast, polite and new to the job.",
-    "The look at the receipt is a read tool.",
-    "The drawer is the tool that moves money.",
-    "And the key is the stop in your code."
-   ]
-  },
-  {
-   "title": "Only the bills of Alice",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The table of bills. The filter with the user id from the login leaves her rows and hides the row of another user.",
-   "lines": [
-    "The read tools need no approval, so they must never show the bills of another person.",
-    "Can the model ask for them?",
-    "It cannot, because it never sees a user id.",
-    "Your code takes the id from the login of Alice, and adds it to each search."
+    "First, the two read tools. They run with no question, so they must not show too much.",
+    "The model gives only one value: a part of the company name, such as power.",
+    "Your code adds the user from the login. The model never sees this id, and it cannot send one.",
+    "So a bill of another customer looks like a bill that does not exist.",
+    "Emma asks for one. The answer is: no such bill for this user."
    ]
   },
   {
    "title": "An error that helps",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two wrong calls and the errors of the tool with the right value in them.",
+   "picture": "The terminal with two bad requests and two errors that say what is possible.",
    "lines": [
-    "Each tool also checks what it receives.",
-    "If the amount is too high, the error gives the most that Alice can pay.",
-    "If the date is in the past, the error names the date of today.",
-    "So the model can correct its request.",
-    "Take the user from the login, and never from the model."
+    "Then the write tool. It checks each value, also when the model is sure.",
+    "A payment of five thousand dollars on a small bill? The tool says: at most eighty-four twenty.",
+    "A date from last week? The tool says that it is in the past, and it names today.",
+    "A good error tells the model what it can do next. So it can repair its request alone."
    ]
   },
   {
-   "title": "The stop before the payment",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The approval box with bill, amount and date, the yes and no buttons, and the real line of code.",
+   "title": "The stop in your code",
+   "picture": "The request to pay comes to a gate of glass. The question goes to the customer. Only a yes opens it.",
    "lines": [
-    "Now the model asks to pay.",
-    "Your code stops before the payment tool runs.",
-    "It shows Alice the bill, the amount and the date.",
-    "Only a clear yes runs the tool.",
-    "Anything else is a no.",
-    "This stop is code, and not a sentence in the prompt.",
-    "A model can ignore a sentence, but it cannot skip a step that your code controls."
+    "Now the stop itself. The loop has a short list of the tools that need a yes.",
+    "If the request is for one of them, the loop does not run it. It asks the customer.",
+    "The customer sees the company, the amount and the date, and says yes or no.",
+    "Only a yes to these exact values opens the way. No answer is a no.",
+    "The model can miss a sentence in its prompt. It cannot jump over a step of your loop."
    ]
   },
   {
    "title": "What only a person sees",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "5,000 dollars refused, then 84.20 paid in 3 of 240 tries. Alice can say no.",
+   "picture": "The request of $5,000, the refusal, and then the smaller payment that nobody asked for.",
    "lines": [
-    "The person also sees what code cannot know.",
-    "In our test, a user asked to pay five thousand dollars on this small bill.",
-    "The tool refused.",
-    "In three of two hundred and forty tries, the model then paid the small bill in full.",
-    "Code found no fault in that, but the user did not ask for it.",
-    "The person who approves can stop it.",
-    "Put the approval in code, before the write tool runs."
+    "Why a person, if the tool checks each value? Because some mistakes look right.",
+    "In a test, a user asked for a payment of five thousand dollars. The tool refused it.",
+    "In three of two hundred and forty tries, the model then paid the small bill instead.",
+    "The code finds no fault: the bill is open, the amount fits. But the user did not ask for it.",
+    "Only the person who reads the amount can see that."
    ]
   },
   {
-   "title": "Pay it again tomorrow",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "The key: user, bill, amount, date go into one short code. The same key finds the first payment.",
+   "title": "The same request again",
+   "picture": "Four values go into one key. The same key finds the first payment in the table.",
    "lines": [
-    "Alice is not sure that it worked.",
-    "So she asks again: pay it tomorrow.",
-    "She says yes to both requests.",
-    "The tool has a guard against repeats.",
-    "It makes a key from the user, the bill, the amount and the date.",
-    "If the same key comes again, the tool returns the first payment, and it pays nothing new."
+    "A yes is not enough. A customer is not sure that it worked, and asks again.",
+    "So the tool makes a key from four values: user, bill, amount and date.",
+    "It saves the key with the payment. If the same request comes again, the key is there already.",
+    "Then the tool sends the first payment back, and it pays nothing new."
    ]
   },
   {
-   "title": "The date is new",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "Two keys side by side. 12 of 70 chats paid twice; then the second check with the amount left: 0 of 70.",
+   "title": "A new date, a new key",
+   "picture": "Two keys side by side, and the bill as a glass tray that has room for one payment only. The second block falls.",
    "lines": [
-    "Pause, and make a guess.",
-    "Does this key stop the second payment?",
-    "It does not.",
-    "The date is new, so the key is new.",
-    "With only the key, twelve of seventy test chats paid one bill twice.",
-    "So the tool needs a second check.",
-    "It adds up the payments for this bill, and it sees what is left to pay.",
-    "When nothing is left, it refuses.",
-    "With both checks, none of the seventy chats paid twice.",
-    "Check the amount that is left, and not only the key."
-   ],
-   "more": {
-    "1": 2.3
-   }
-  },
-  {
-   "title": "The receipt with nothing left",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The desk again, the same receipt, the till shows 0 dollars left, the drawer stays closed.",
-   "lines": [
-    "The desk in the shop has the same problem.",
-    "Say that Alice comes back with the same receipt on another day.",
-    "The date is new, but the till shows how much is left on this receipt.",
-    "She has her money already, so nothing is left.",
-    "The drawer stays closed, also when the cashier wants to help."
+    "But the customer writes: please pay it again tomorrow. Now the date is different.",
+    "A different date gives a different key. So the tool sees a new request, and it pays.",
+    "With the key alone, twelve of seventy test chats paid one bill two times.",
+    "So Emma adds a second check. The tool adds up what is paid already, and sees what is left.",
+    "When nothing is left, it refuses. With both checks, no chat of seventy paid two times."
    ]
   },
   {
    "title": "Do not trust the reply",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The reply says done, the table is empty. Then the test script: reset, request, yes, read the table.",
+   "picture": "The reply says done, but the table of payments is empty. A script resets, asks, says yes, and reads the table.",
    "lines": [
-    "How do you prove that the agent pays once?",
-    "Do not trust its reply.",
-    "\"Done, your payment is scheduled\" can also come after a failed call.",
-    "So a test script takes the place of Alice.",
-    "It resets the data, sends a request, and says yes to each payment.",
-    "Then the script reads the table of payments.",
-    "It compares the rows with the rows that it expects."
+    "How does Emma prove that all this works? She does not read the replies.",
+    "The model can write: done, your payment is scheduled. And the table is empty.",
+    "So she writes a small script. It resets the data, sends a request, and says yes each time.",
+    "Then it reads the table of payments, and it compares the rows with the rows that must be there."
    ]
   },
   {
-   "title": "Many tries, not one",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Six requests as rows with twenty squares. Beside them the eight tries of the public test.",
+   "title": "Six requests, twenty times each",
+   "picture": "Six rows with twenty squares each, and three numbers: right, a question and no payment, two payments.",
    "lines": [
-    "It runs each of six requests twenty times, because one run proves little.",
-    "In a public test, an agent repeated each shop task eight times.",
-    "Only about a quarter of the tasks passed all eight.",
-    "Check the data, and not the chat."
+    "One good run proves little. So the script sends six requests, and each one twenty times.",
+    "One asks two times, one is for a paid bill, one is for the bill of another person.",
+    "A small model on her own computer was right in one hundred and twelve of one hundred and twenty.",
+    "Most misses were harmless: the model asked a question, and it paid nothing.",
+    "No bill was paid two times. Not because the model is good, but because the checks hold."
    ]
   },
   {
-   "title": "Which model?",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two bars: 112 and 106 of 120. Under them the misses, and zero double payments.",
+   "title": "Agent, form, or fixed program?",
+   "picture": "Three questions, each with its answer.",
    "lines": [
-    "The test helps with two decisions.",
-    "The first is the model.",
-    "The small local model was right in one hundred and twelve of one hundred and twenty tries.",
-    "A larger one was right in one hundred and six.",
-    "In most misses, the model asked a question and paid nothing.",
-    "And neither model paid a bill twice, because the guards are in code."
+    "Does each payment need an agent? Look at the steps.",
+    "Does the customer always pay one known bill? A button is faster, and it has no model.",
+    "Are the steps the same each time? Then write a fixed program, with a model in one step.",
+    "Does the next step depend on the last answer? Then an agent fits.",
+    "What do I owe, and can you pay the oldest bill? Nobody knows the steps before.",
+    "And if an action cannot be undone, always put a person in front of it."
    ]
   },
   {
-   "title": "Does it need an agent?",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A fixed path beside a path that depends on the answer. Then the note with the numbers.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four rules to follow, four things to leave out, each with its reason.",
    "lines": [
-    "The second decision is the design.",
-    "Does this job need an agent at all?",
-    "If you know the steps in advance, a fixed program is better.",
-    "But Alice can ask what she owes, and then ask to pay one of the bills.",
-    "The next step depends on the last answer, so an agent fits here.",
-    "Write these numbers down, next to your choice.",
-    "A person who reviews your work needs the reason before the code."
+    "Four things to do, and four things to leave out.",
+    "Do put the stop into the loop, before the write tool runs.",
+    "Do take the user from the login. A value from the model can be wrong.",
+    "Do check what is left, and save the payment in the same transaction. Two can come at once.",
+    "Do test with the table, and many times.",
+    "Do not put the stop only into the prompt. The model can miss it.",
+    "Do not trust the key alone. A new date makes a new key.",
+    "Do not show the customer only a button with yes. Show the amount, the company and the date.",
+    "Do not give the assistant a write tool that it does not need."
    ]
   },
   {
-   "title": "Guards that hold",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "Four guards around the pay tool, then the task of the lab.",
+   "title": "The whole picture, and your turn",
+   "picture": "The request passes the stop and the check of what is left, and one payment lands in the table. Two things to do.",
    "lines": [
-    "A model can pay a bill safely when your code holds the guards.",
-    "Take the user from the login.",
-    "Stop in code before a payment, and let a person say yes.",
-    "Check what is left on the bill, because a key stops only an exact repeat.",
-    "And test the table of payments, many times, and not the reply.",
-    "Now go to the lab on the page.",
-    "Ask the agent to pay the same bill again tomorrow, and count the rows."
+    "Now the whole picture. Read tools run at once, and the user comes from the login.",
+    "The write tool waits for a yes in your code. Then the tool checks what is left.",
+    "One payment is in the table, and a script reads this table many times.",
+    "Now it is your turn. Look at each tool in your own agent. Which ones change something?",
+    "Then find the line of code that stops them. Is it code, or is it only a sentence?"
    ]
   }
- ],
- "fine": [
-  "thing",
-  "things",
-  "nothing",
-  "something",
-  "string",
-  "everything"
  ]
 }

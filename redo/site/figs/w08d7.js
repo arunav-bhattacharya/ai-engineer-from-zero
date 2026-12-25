@@ -64,5 +64,5 @@
     ], ['', '', ''], 'One test run in four stages: reset the data, type the request, say yes to each payment, then read the payments table and compare it with the expected rows. The test does this 20 times for each request.', '20 times');
   }
 
-  window.LESSON_FIGS = { request: request, call: call, twice: twice, models: models, test: test };
+  window.LESSON_FIGS = { call: call, twice: twice };
 })();

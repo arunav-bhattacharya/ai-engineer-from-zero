@@ -46,8 +46,8 @@
  ],
  "sections": [
   {
-   "h": "Thirty days or sixty",
-   "body": "One wrong answer does not tell you what to repair. Jack plans the payments for the summer camp of his youth group. He asks how far ahead he can plan a payment, and how much he can pay at once. The bot says $10,000 and 30 days. The first part is right, and the second part is wrong.\n\nA RAG bot has two halves, and each half can fail:\n\n| Half | Its job | How it fails |\n|---|---|---|\n| Search | It picks the chunks | It misses the right chunk |\n| Model | It writes the answer from them | It uses a good chunk badly |\n\nSo score each half on its own, and begin with the search. A retrieval eval needs only an embedding call and a lookup, with no chat model and no judge. So it is cheap, and its numbers are exact and repeatable. [The FAQ](https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html) gives the same order: first search metrics, then the answers with validated LLM judges (w07d5).\n\nRun it before and after each change to the search, such as hybrid search or reranking.\n\n**If the search misses the right chunk, the answer scores mean little.**",
+   "h": "Five thousand or ten thousand",
+   "body": "The search. We asked the bot of this course one question with two parts: \"How far ahead can I schedule a payment, and what is the most I can pay at once?\" It ran three times with `qwen3.5:4b` and two times with `qwen3.5:9b`:\n\n| Model | Days ahead | Most for one payment |\n|---|---|---|\n| `qwen3.5:4b` | 60, right | $5,000 for AutoPay, no help |\n| `qwen3.5:9b` | 60, right | $5,000 for AutoPay, no help |\n\nThe help page says $10,000 under \"Limits\". That chunk was not in the top 4, so no model can know it. The $5,000 come from the page about AutoPay.\n\nA RAG bot has two halves, and each half can fail:\n\n| Half | Its job | How it fails |\n|---|---|---|\n| Search | It picks the chunks | It misses the right chunk |\n| Model | It writes the answer from them | It uses a good chunk badly |\n\nSo score each half on its own, and begin with the search. A retrieval eval needs only an embedding call and a lookup, with no chat model and no judge. On our laptop, 18 searches took 0.6 seconds, and one answer took about 5. [The FAQ](https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html) gives the same order: first search metrics, then the answers with validated LLM judges (w07d5).\n\nRun it before and after each change to the search, such as hybrid search or reranking.\n\n**If the search misses the right chunk, the answer scores mean little.**",
    "refs": [
     {
      "title": "Evals FAQ: evaluating a RAG system (Hamel Husain and Shreya Shankar)",
@@ -74,13 +74,13 @@
    "next": "How do you give the search its own score?",
    "steps": [
     1,
-    2
+    5
    ],
-   "still": "2.9"
+   "still": "5.98"
   },
   {
    "h": "Score the search",
-   "body": "Write down for each test question which chunks it needs. Your test set already has them in `expected_sources`. Then code compares two lists, and four numbers come out:\n\n| Number | What it tells you |\n|---|---|\n| Hit@k | The share of questions with at least one right chunk in the top k |\n| Recall@k | Of all the chunks that a question needs, the share in the top k |\n| Precision@k | Of the top k chunks, the share that are relevant |\n| MRR (mean reciprocal rank) | 1 if a right chunk came first, 0.5 if second, 0.33 if third, as an average over all questions |\n\nJack's question needs two chunks: \"Limits\" and \"Scheduling ahead\". The top 4 hold only \"Limits\", so recall@4 is 1/2 and precision@4 is 1/4. The chunk with the 60 days was not there, and the model never saw it.\n\nThe figure shows a second question, about a payment at 9 pm. There, the right chunk is at rank 2.\n\nPrecision has a ceiling. A question with one right chunk can score at most 0.25 at k = 4, so read it as a trend, not as a grade.\n\nName chunks by file and heading. Chunk numbers change when you make new chunks, but headings rarely do.",
+   "body": "Write down for each test question which chunks it needs. Your test set already has them in `expected_sources`. Then code compares two lists, and four numbers come out:\n\n| Number | What it tells you |\n|---|---|\n| Hit@k | The share of questions with at least one right chunk in the top k |\n| Recall@k | Of all the chunks that a question needs, the share in the top k |\n| Precision@k | Of the top k chunks, the share that are relevant |\n| MRR (mean reciprocal rank) | 1 if a right chunk came first, 0.5 if second, 0.33 if third, as an average over all questions. Three questions at rank 1, 2 and 3 give 0.61 |\n\nThe bot of this course has 18 answerable cases. This is our result with `nomic-embed-text`:\n\n```text\nMISS  cutoff-9pm\nMISS  schedule-limits\n18 answerable cases, k=4, min_score=0.5\nhit@4     100%\nrecall@4   94%\nMRR        0.89\n```\n\nHit@4 is 100%, so it hides the problem: each question got at least one right chunk. Recall shows it, because two questions need two chunks and got one. With 18 cases, one lost chunk of two costs 0.5 / 18, about 3 points.\n\nPrecision has a ceiling. A question with one right chunk can score at most 0.25 at k = 4, so read it as a trend, not as a grade.\n\nName chunks by file and heading. Chunk numbers change when you make new chunks, but headings rarely do.",
    "refs": [
     {
      "title": "Evals FAQ: evaluating a RAG system (Hamel Husain and Shreya Shankar)",
@@ -104,23 +104,17 @@
      "run": "uv run python w07/four_numbers.py"
     }
    },
-   "fig": {
-    "id": "four",
-    "title": "One ranked list gives four different numbers",
-    "lead": "A second example: two chunks are needed, and one is in the top 4.",
-    "caption": "The numbers are worked out by hand. `w07/four_numbers.py` prints them for the question of Jack."
-   },
    "q": "How do you give the search its own score?",
    "next": "How do you give the answer its own score?",
    "steps": [
-    3,
+    6,
     7
    ],
-   "still": "7.9"
+   "still": "7.98"
   },
   {
    "h": "Score the answer",
-   "body": "Cut the answer into its claims, and look for each claim in the chunks. The share of claims with support is the faithfulness. In Jack's answer, \"$10,000 per payment\" is in the chunk \"Limits\". \"30 days ahead\" is in no chunk. So the faithfulness is 0.5.\n\nThis score catches made-up facts. The [Ragas](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/) library works in the same way. Your judge from w07d5 checks the same rule with one verdict: pass or fail.\n\n[Jason Liu](https://jxnl.co/writing/2025/05/19/there-are-only-6-rag-evals/) describes RAG quality as relationships between the question, the chunks and the answer. Three do most of the work:\n\n- Context relevance: do the chunks fit the question?\n- Faithfulness: do the chunks support every claim in the answer?\n- Answer relevance: does the answer address the question?",
+   "body": "Cut the answer into its claims, and look for each claim in the chunks. The share of claims with support is the faithfulness. \"60 days ahead\" is in the chunk \"Scheduling ahead\", and \"for AutoPay, up to $5,000\" is in the chunk \"Amount options\". So the faithfulness is 1.0, and the customer still has no right limit.\n\nIf the bot says \"30 days\", no chunk has this claim, and the score falls to 0.5.\n\nThis score catches made-up facts. The [Ragas](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/) library works in the same way. Your judge from w07d5 checks the same rule with one verdict: pass or fail.\n\n[Jason Liu](https://jxnl.co/writing/2025/05/19/there-are-only-6-rag-evals/) describes RAG quality as relationships between the question, the chunks and the answer. Three do most of the work:\n\n- Context relevance: do the chunks fit the question?\n- Faithfulness: do the chunks support every claim in the answer?\n- Answer relevance: does the answer address the question?\n\nThe judge is a model too, so check it. In our run, `qwen3.5:4b` as the judge called \"60 days ahead\" unsupported, although the chunk says it word for word. Calibrate your judge on your own labels first (w07d5).",
    "refs": [
     {
      "title": "There are only 6 RAG evals (Jason Liu)",
@@ -153,13 +147,13 @@
    "next": "You have two scores. What do they tell you to repair?",
    "steps": [
     8,
-    8
+    9
    ],
-   "still": "8.9"
+   "still": "9.98"
   },
   {
    "h": "Read the two scores",
-   "body": "Put the two results of a question side by side:\n\n| Search | Answer | What to do |\n|---|---|---|\n| Good | Bad | Repair the prompt, or try a stronger model |\n| Bad | Bad | Repair the search first. No prompt can use a chunk that the model never saw |\n| Bad | Good | The model answered from memory. This is a hidden failure, because memory goes stale when the policy changes |\n| Good | Good | Keep the question as a regression case |\n\nJack's question is in the second row, so a new prompt does not help. If you are not sure, start with the search, because it is often the real cause.\n\nA faithful answer can still be wrong. The docs have a $30 late fee and a $25 fee for a returned payment. If the bot gives $25 for a late payment, the number is in the chunks, and faithfulness passes it. So check correctness separately. Your `includes_facts` check from w07d4 looks for each expected fact in the answer, with no model call.\n\nOther fields have such errors too. [The FAQ](https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html) names an adult dose for a child in medicine, and the wrong jurisdiction in law.",
+   "body": "Put the two results of a question side by side:\n\n| Search | Answer | What to do |\n|---|---|---|\n| Good | Bad | Repair the prompt, or try a stronger model |\n| Bad | Bad | Repair the search first. No prompt can use a chunk that the model never saw |\n| Bad | Good | Luck: the model used its memory, or another chunk has the fact. Look at the chunks. Memory goes stale when the policy changes |\n| Good | Good | Keep the question as a regression case |\n\nThe question about the limit is in the second row, so a larger model does not help. We tried two repairs of the search, each with the same 18 cases:\n\n| Search | Recall@4 | MRR |\n|---|---|---|\n| Hybrid, 4 chunks (today) | 94% | 0.89 |\n| Hybrid, 6 chunks | 97% at 6 | 0.89 |\n| Vectors only, 4 chunks | 97% | 1.00 |\n\nHybrid search uses the words and the meaning, and \"vectors only\" uses the meaning.\n\nBoth bring the chunk \"Limits\", and then `qwen3.5:4b` says $10,000 in each of three runs. We take the last one: it needs no extra chunks. The case `cutoff-9pm` still misses a chunk, so write it down as open. With other docs, hybrid search can win (w06d1), so measure your own.\n\nA faithful answer can still be wrong. The docs have a $30 late fee and a $25 fee for a returned payment. If the bot gives $25 for a late payment, the number is in the chunks, and faithfulness passes it. So check correctness separately. Your `includes_facts` check from w07d4 looks for each expected fact in the answer, with no model call.\n\nOther fields have such errors too. [The FAQ](https://hamel.dev/blog/posts/evals-faq/how-should-i-approach-evaluating-my-rag-system.html) names an adult dose for a child in medicine, and the wrong jurisdiction in law.",
    "refs": [
     {
      "title": "Evals FAQ: evaluating a RAG system (Hamel Husain and Shreya Shankar)",
@@ -186,14 +180,14 @@
    "q": "What do the two scores tell you to repair?",
    "next": "What must the search do when no chunk has the answer?",
    "steps": [
-    9,
+    10,
     12
    ],
-   "still": "10.9"
+   "still": "10.98"
   },
   {
    "h": "When no text fits",
-   "body": "The search must give the model nothing, so that the bot refuses. But a search always finds something a little similar, also for a question about the weather. The first RAG bot (w05d7) has a limit for this: `MIN_SCORE`, the lowest similarity score that a chunk can have and still count. If no chunk is above it, the bot refuses with no model call.\n\nThis one number trades two failures against each other:\n\n- Too high: real questions get no chunks, so the bot refuses them.\n- Too low: off-topic questions get weak chunks, so the model can answer anyway.\n\nSo count two things together: the answer cases with a right chunk, and the off-topic cases with no chunks. `retrieval_eval.py` prints both for a sweep, which means many limits in a row. It searches once for each case, and then it tries each limit on the saved scores. Pick the value where both counts are acceptable.\n\nA new embedding model or reranker shifts the scores. So run the sweep again after each change.",
+   "body": "The search must give the model nothing, so that the bot refuses. But a search always finds something a little similar, also for a question about the weather. The first RAG bot (w05d7) has a limit for this: `MIN_SCORE`, the lowest similarity score that a chunk can have and still count. If no chunk is above it, the bot refuses with no model call.\n\nThis one number trades two failures against each other:\n\n- Too high: real questions get no chunks, so the bot refuses them.\n- Too low: off-topic questions get weak chunks, so the model can answer anyway.\n\nSo count two things together: the answer cases with a right chunk, and the off-topic cases with no chunks. `retrieval_eval.py` prints both for a sweep, which means many limits in a row. It searches once for each case, and then it tries each limit on the saved scores. Pick the value where both counts are acceptable. In our run:\n\n| Limit | Answer cases with a right chunk | Off-topic cases with no chunks |\n|---|---|---|\n| 0.40 | 18 of 18 | 0 of 2 |\n| 0.50, today | 18 of 18 | 1 of 2 |\n| 0.60 | 18 of 18 | 1 of 2 |\n| 0.70 | 15 of 18 | 2 of 2 |\n\nTwo off-topic cases are too few to choose well, so write more of them.\n\nA new embedding model or reranker shifts the scores. So run the sweep again after each change.",
    "refs": [
     {
      "title": "Evals FAQ: evaluating a RAG system (Hamel Husain and Shreya Shankar)",
@@ -215,9 +209,9 @@
    "next": "Twenty questions are a small test. Where do you get more?",
    "steps": [
     13,
-    14
+    13
    ],
-   "still": "13.9"
+   "still": "13.98"
   },
   {
    "h": "More questions from your chunks",
@@ -251,7 +245,12 @@
     "expect": "A line such as `Kept 25 questions from 32 chunks. Dropped: {...}`, with counts of copied, duplicate and broken replies. Then five sample questions, each with its chunk. The score line reads `dev: N questions, recall@4 ...` with a margin, then the weakest docs and up to five misses. With one question per chunk, the margin is wide. So set `PER_CHUNK` back to 3 for the task."
    },
    "q": "Where do you get more test questions?",
-   "next": "You now have a score for each half, and enough questions to trust it. But who runs all these checks after each change? In w07d7, you put them into one eval suite."
+   "next": "You now have a score for each half, and enough questions to trust it. But who runs all these checks after each change? In w07d7, you put them into one eval suite.",
+   "steps": [
+    14,
+    16
+   ],
+   "still": "15.98"
   }
  ],
  "analogy": "Jack's youth group builds a tent. One person packs the bag in the store room, and another person builds the tent. The tent falls down. Jack compares the bag with the parts list, and the ropes are not in it. Map it part by part. The store room is the help pages, and the packer is the search. The bag is the set of chunks in the prompt. The builder is the model, and the tent is the answer. The parts list is `expected_sources`. More practice for the builder does not help, because the repair is in the store room. The picture breaks at one point. The packer can learn from the parts list, but a search never sees the list of right chunks.",
@@ -265,19 +264,19 @@
    },
    {
     "say": "Look at the top 4 chunks, best first. Only one of the two right chunks came back, and it came first. So hit@4 is 1, recall@4 is 0.5 and the reciprocal rank is 1.",
-    "code": "1  scheduled-payments.md > Limits                right\n2  scheduled-payments.md > Editing or cancelling\n3  scheduled-payments.md > Duplicate check\n4  cutoff-times.md > Same-day posting\n\nhit@4 = 1    recall@4 = 1/2    precision@4 = 1/4    reciprocal rank = 1/1\n",
+    "code": "1  scheduled-payments.md > Scheduling ahead      right\n2  autopay.md > Amount options\n3  autopay.md > Turning AutoPay off\n4  cutoff-times.md > On-time rule\n\nhit@4 = 1    recall@4 = 1/2    precision@4 = 1/4    reciprocal rank = 1/1\n",
     "lang": "text"
    },
    {
-    "say": "Now score the answer for faithfulness. Split it into claims, and check each one against the chunks. \"$10,000 per payment\" is in the Limits chunk. \"30 days ahead\" is in no chunk. One of two claims is supported, so faithfulness is 0.5.",
-    "code": "Answer: You can pay up to $10,000 per payment [1] and schedule up to 30 days ahead [1].\n  claim 1: up to $10,000 per payment     supported by chunk 1\n  claim 2: schedule up to 30 days ahead  not in any chunk (the doc says 60)\nfaithfulness = 1/2 = 0.5\n",
+    "say": "Now score the answer for faithfulness. Split it into claims, and check each one against the chunks. Both claims are there, so faithfulness is 1.0. Then check the facts that the case needs: \"60 days\" and \"$10,000\". Only one of the two is in the answer.",
+    "code": "Answer: You can schedule up to 60 days ahead [1]. For AutoPay, you may pay from $25 to $5,000 [2].\n  claim 1: up to 60 days ahead            supported by chunk 1\n  claim 2: AutoPay, from $25 to $5,000    supported by chunk 2\nfaithfulness = 2/2 = 1.0\nfacts        = 1/2   ($10,000 is not in the answer)\n",
     "lang": "text"
    },
    {
-    "say": "Read the two scores together. Retrieval missed a chunk, and the answer guessed to fill the gap. So this is \"retrieval bad, answer bad\". The fix goes in search, such as a larger k or more candidates for the reranker. A prompt change does not help."
+    "say": "Read the scores together. Retrieval missed a chunk, and the answer has a number about something else. So this is \"retrieval bad, answer bad\". The fix goes in search. A prompt change or a larger model does not help."
    },
    {
-    "say": "After the search fix, \"Scheduling ahead\" comes back at rank 2, and the answer says 60 days. Recall@4 and faithfulness are both 1.0 now. The case stays in the set as a regression guard."
+    "say": "After the search fix, \"Limits\" comes back at rank 2, and the answer says $10,000. Recall@4 is 2/2, and both facts are there. The case stays in the set as a regression guard."
    }
   ]
  },
@@ -424,9 +423,9 @@
   ],
   "steps": [
    {
-    "t": "Thirty days or sixty",
+    "t": "Five thousand or ten thousand",
     "sec": 0,
-    "b": "Jack asks a bot how far ahead he can plan a payment. The bot says 30 days, but the help page says 60. Did the search miss this page, or did the model use it badly?",
+    "b": "A customer types a question about the limit for one payment. The bot says $5,000, but the help page says $10,000. Did the search miss this page, or did the model use it badly?",
     "c": [
      "warn",
      "The trap",
@@ -436,7 +435,7 @@
    {
     "t": "Score the search",
     "sec": 1,
-    "b": "For each test question, a person writes down the texts that it needs. The question of Jack needs two texts, and the search brought only one. So the recall is one half, and no chat model had to run.",
+    "b": "Every test question has a list with its right texts. The question of the customer needs two texts, and the search brought only one. So the recall is one half, and no chat model had to run.",
     "c": [
      "insight",
      "Key idea",
@@ -446,17 +445,17 @@
    {
     "t": "Score the answer",
     "sec": 2,
-    "b": "Now the answer gets its own score, and code cuts it into its claims. The first claim, $10,000, stands in the texts. The second one, 30 days, stands in none of them.",
+    "b": "Now the answer gets its own score, and code cuts it into its claims. The first claim, 60 days, stands in the texts. The second one, $5,000, stands there too, but only for AutoPay.",
     "c": [
      "insight",
      "Key idea",
-     "Faithfulness is the share of claims that the texts support."
+     "Faithful is not correct. Also check the facts that a right answer must have."
     ]
    },
    {
     "t": "Read the two scores",
     "sec": 3,
-    "b": "Jack puts the two scores of his question side by side. Both are bad, so he repairs the search first. If only the answer is bad, he repairs the prompt or the model.",
+    "b": "One sheet has the score of the search and the score of the answer. Both halves have a bad score, so the first repair is in the search. If only the answer has a bad score, the repair is in the prompt or the model.",
     "c": [
      "warn",
      "Watch out",
@@ -466,7 +465,7 @@
    {
     "t": "When no text fits",
     "sec": 4,
-    "b": "Then Jack asks about the weather, and no help text fits. A limit stops the weak texts, and the bot says that it does not know. If this limit is too high, it also stops the texts for real questions.",
+    "b": "Then the customer asks about the weather, and no help text fits. A limit stops the weak texts, and the bot says that it does not know. If this limit is too high, it also stops the texts for real questions.",
     "c": [
      "tip",
      "Tip",
@@ -476,7 +475,7 @@
    {
     "t": "More questions from your chunks",
     "sec": 5,
-    "b": "Jack wants more test questions, so a model writes some from each text. Code drops the copies, and Jack reads a sample. Now he can test each change of the search with many questions.",
+    "b": "You need more test questions, so a model writes some from each text. Code drops the copies, and you read a sample. Now you can test each change of the search with many questions.",
     "c": [
      "next",
      "Rule",
@@ -486,6 +485,6 @@
   ]
  },
  "video": "w07d6-concept",
- "lead": "Jack asks a help bot how far ahead he can plan a payment. The bot says 30 days, but the help page says 60. Jack cannot tell if the search or the model made the mistake.",
+ "lead": "A support bot says that $5,000 is the most for one payment, but the help page says $10,000. One developer blames the model, another one blames the search. One score for the whole bot cannot show who is right.",
  "form": "one-video"
 }

@@ -11,13 +11,13 @@
     phone: { viewBox: [-180, -206, 360, 400], right: 170, app: [0, -13], cust: [-124, 49], llm: [124, 49], mid: [124, -75], far: [0, -137],
       ask: [-106, -25, 104, 'bl'], bot: [84, 152, 150, 'tr'], low: [-16, 164, 130, 'tr'] }
   };
-  var STEPS = ['Thirty days or sixty', 'Score the search', 'Score the answer', 'Read the two scores', 'When no text fits', 'More questions from your chunks']
+  var STEPS = ['Five thousand or ten thousand', 'Score the search', 'Score the answer', 'Read the two scores', 'When no text fits', 'More questions from your chunks']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
   var NB = [3, 3, 3, 3, 3, 3];
   var HOT = [[['ca'], ['al', 'ca'], ['mf', 'al']], [['am'], ['mf'], ['mf']], [['am'], ['mf'], ['mf']], [['am'], ['mf'], ['al']], [['ca', 'mf'], ['ca'], []], [['mf', 'al'], ['ca'], ['am']]];
   var HI = [[['cust'], ['llm'], ['far', 'llm']], [['mid'], ['mid'], ['far']], [['mid'], ['far'], ['far']], [['mid'], ['far'], ['llm']], [['cust'], ['mid'], ['mid']], [['llm'], ['cust'], ['mid']]];
   var MID = ['Four texts', 'Texts it needs', 'Claims', 'Two scores', 'The limit', 'New questions'], FAR = ['Search', 'Search', 'Four texts', 'Search', 'Search', 'Help pages'];
-  var ASK = ['How far ahead can I plan a payment?', 'How far ahead, and how much at once?', 'How far ahead, and how much at once?', 'How far ahead, and how much at once?', 'Will it rain tomorrow?', 'I need more test questions.'];
+  var ASK = ['How much can I pay at once?', 'How far ahead, and how much at once?', 'How far ahead, and how much at once?', 'How far ahead, and how much at once?', 'Will it rain tomorrow?', 'I need more test questions.'];
 
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
@@ -27,11 +27,11 @@
     var mk = ['docs', 'form', 'form', 'form', 'gate', 'form'][s], fk = ['vdb', 'vdb', 'docs', 'vdb', 'vdb', 'docs'][s];
     var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); };
     var O = { app: g('app', 'app'), cust: g('person', 'cust'), llm: g('model', 'llm'), mid: g(mk, 'mid'), far: g(fk, 'far') };
-    var N = { app: 'Help bot', cust: 'Jack', llm: 'Model', mid: MID[s], far: FAR[s] };
+    var N = { app: 'Help bot', cust: s === 5 ? 'You' : 'Customer', llm: 'Model', mid: MID[s], far: FAR[s] };
     var link = function (id, a, z) { return D.Connect(O[a], O[z], { id: id, heads: 'both', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg; };
     var links = link('ca', 'cust', 'app') + link('al', 'app', 'llm') + link('am', 'app', 'mid') + link('mf', 'mid', 'far');
-    var rows = { 1: [{ label: 'limits', mark: at(1) ? 'ok' : null }, { label: 'ahead', mark: at(1) ? 'bad' : null }],
-      2: [{ label: '$10,000', mark: at(1) ? 'ok' : null }, { label: '30 days', mark: at(2) ? 'bad' : null }],
+    var rows = { 1: [{ label: 'ahead', mark: at(1) ? 'ok' : null }, { label: 'limits', mark: at(1) ? 'bad' : null }],
+      2: [{ label: '60 days', mark: at(1) ? 'ok' : null }, { label: '$5,000', mark: at(2) ? 'ok' : null }],
       3: [{ label: 'search', mark: at(2) ? 'ok' : 'bad' }, { label: 'answer', mark: 'bad' }], 5: at(1) ? [{ mark: 'ok' }, { mark: 'bad' }, { mark: 'ok' }, { mark: 'ok' }] : [{}, {}, { short: true }, {}] }[s];
     var draw = function (kind, k) {
       var o = { x: O[k].x, y: O[k].y, highlight: hi[k], enter: k === 'mid' && now(0) && s > 1 };
@@ -50,7 +50,7 @@
     var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };
     over += say(F.ask, ASK[s], 'ask', s === 0 || s > 3 ? 0 : -1);
     if (s === 0) {
-      if (at(1)) over += say(F.low || F.bot, 'Up to 30 days ahead.', 'bad', 1) + (b < 2 ? note('far', 'help page: 60 days', 'mint', 1) : note('far', 'missed the page?', 'sand', 2) + note('llm', 'used it badly?', 'sand', 2));
+      if (at(1)) over += say(F.low || F.bot, 'Up to $5,000.', 'bad', 1) + (b < 2 ? note('far', 'help page: $10,000', 'mint', 1) : note('far', 'missed the page?', 'sand', 2) + note('llm', 'used it badly?', 'sand', 2));
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) { go('al', 'a', 'back', { back: true }); go('ca', 'a2', 'back', { back: true, delay: 1000 }); }
       if (now(2)) go('mf', 't', 'msg', { back: true });
@@ -62,8 +62,8 @@
       if (now(2)) go('mf', 'r', 'mine');
     }
     if (s === 2) {
-      over += say(F.bot, 'Up to $10,000 per payment, and up to 30 days ahead.', 'bot', -1);
-      if (at(1)) over += b < 2 ? note('far', '$10,000: found', 'mint', 1) : note('far', '30 days: not found', 'danger', 2) + note('mid', phone ? '1 of 2' : 'faithful: 1 of 2', 'violet', 2);
+      over += say(F.bot, '60 days ahead. For AutoPay, up to $5,000.', 'bot', -1);
+      if (at(1)) over += b < 2 ? note('far', '60 days: found', 'mint', 1) : note('far', '$5,000: found', 'mint', 2) + note('mid', phone ? '2 of 2' : 'faithful, but wrong', 'danger', 2);
       if (now(0)) go('am', 'c', 'back');
       if (at(1)) go('mf', 'c', 'back');
     }
@@ -89,12 +89,12 @@
       if (now(2)) go('am', 'q', 'req');
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Jack asks a help bot how far ahead he can plan a payment. The bot says 30 days, and the help page says 60. The search or the model can be the cause.',
+      ['A customer asks a help bot for the limit of one payment. The bot says $5,000, and the help page says $10,000. The search or the model can be the cause.',
         'The list of the texts that the question needs has two lines. The search brought one of them, so the recall is one half.',
-        'The answer has two claims. The amount stands in the four texts, and the 30 days do not.',
+        'The answer has two claims. Both stand in the four texts, but the amount is only about AutoPay.',
         'A sheet holds the score of the search and the score of the answer. If the search is bad, it comes first. If only the answer is bad, the model or its prompt comes next.',
-        'Jack asks about the weather. The search has only weak texts, a limit stops them, and the bot says that it does not know.',
-        'The model writes new questions from the help pages. Code drops the copies, and Jack reads a sample.'][s] };
+        'The customer asks about the weather. The search has only weak texts, a limit stops them, and the bot says that it does not know.',
+        'The model writes new questions from the help pages. Code drops the copies, and you read a sample.'][s] };
   }
   window.LESSON_STAGE = { id: 'w07d6', title: 'Evaluating RAG', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['texts', '#efb041', 1], ['score', '#b79ce6']],

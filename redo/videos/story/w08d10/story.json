@@ -2,20 +2,12 @@
  "slug": "w08d10-concept",
  "lesson": "w08d10",
  "title": "Forget for real",
- "claim": "One fact has many copies, so a real delete must find each of them.",
- "idea": "Zoe tells her chat assistant to forget her old address. The app deletes one note, but a summary still has the address, so the assistant uses it again. She has the same problem at home: her flatmate Isabel moved out, but the name is still on the letter box, on the list in the kitchen and on the cleaning plan. So the app cleans the sources first, makes everything new that came from them, and leaves a mark that stops a return.",
+ "claim": "One fact has many copies, so a real delete finds each of them, makes derived data again, and proves it with a search in each place.",
+ "idea": "A customer asks a chat assistant to forget the old address. Zoe's code deletes one note, but the chat, the summary and a saved answer still have it. At home, the name of a flatmate stays on the letter box and on the cleaning plan in the same way. Zoe searches each table, cleans the sources, makes the summary again, leaves a mark, and tests it.",
  "map": [
   [
-   "The saved note",
-   "The name on the bell"
-  ],
-  [
-   "The saved answer",
-   "The name on the letter box"
-  ],
-  [
    "The old chat, a source",
-   "The list of the flatmates in the kitchen"
+   "The list of the flatmates"
   ],
   [
    "The summary, made from the chat",
@@ -24,19 +16,13 @@
   [
    "The fact in other words",
    "Isabel is Bella on the plan"
-  ],
-  [
-   "The tombstone, a mark that stops a return",
-   "The note for the landlord: Isabel moved out"
   ]
  ],
  "limits": [
-  "The landlord knows who Bella is. The mark of the app finds only the same words: in our run, the note with the short form \"12 Mill Lane\" was not refused. Step 17 says it.",
-  "All messages and addresses are examples that we wrote. The summaries and the messages to the bike shop are real runs of qwen3.5:4b, ten for each way. The store and its answers are memory/store.py of the lesson.",
-  "The app reads the summary only from the messages of the user, as the store of the lesson does."
+  "Zoe knows who Bella is. The mark of the app finds only the same words, and step 11 says it.",
+  "The messages and the address are examples that we wrote. The messages to the bike shop and the summaries are real runs of qwen3.5:4b, ten for each way. The rows and the answers of the app are real output of memory/store.py of the lesson."
  ],
- "poster": "6.5",
- "say": {},
+ "poster": "10.9",
  "fine": [
   "thing",
   "nothing",
@@ -45,250 +31,249 @@
   "cleaning",
   "evening",
   "morning",
-  "spring"
+  "spring",
+  "according",
+  "evening"
  ],
+ "say": {},
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   4
+  ],
+  "job": [
+   5,
+   12
+  ],
+  "where": [
+   14
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "hard": {
+   "one fact is in many places": [
+    5,
+    6
+   ],
+   "sources and derived data": [
+    7,
+    8
+   ],
+   "the tombstone": [
+    11
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "Forgotten, but not gone",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Zoe beside the chat of her assistant. First her request and the answer. Then the message to the bike shop with the old address. At the right the bike shop message close up, and the question.",
+   "title": "The address comes back",
+   "picture": "A machine, the app. In front of it lies one card with the old address, and it shrinks away with a tick. Later the message to the bike shop has the address again. The machine turns, and three more copies stand behind it. Then the name, Real delete, and the promise.",
+   "open": {
+    "problem": "A customer asks an assistant to forget the old address. One note goes, other copies stay, and the model uses the address again.",
+    "topic": "Real delete",
+    "promise": "You find the four places of one fact, clean them, and prove it with a test."
+   },
    "lines": [
-    "Zoe moved, so she writes to her chat assistant: please forget my old address.",
-    "The assistant answers that it forgot the address.",
-    "One week later, her bike is in a repair shop.",
-    "She asks for a short message: please bring my bike to my home on Friday.",
-    "The assistant writes the message, and it puts in the old address: twelve Mill Lane.",
-    "Why does it still know this address?"
+    "A customer moved, so she asks the chat assistant in your app: please forget my old address.",
+    "The assistant answers: done, and your code really deletes the saved note.",
+    "One week later, she needs a message to a bike shop, and the AI model puts in the old address.",
+    "Now a stranger gets her bike, and she does not trust your app any more.",
+    "Behind the scenes, your app had made more copies of the address, and nobody looked there.",
+    "You need a real delete: it finds each copy of a fact, and removes all of them.",
+    "In this video, you find the four places of one fact, clean them, and prove it with a test."
    ]
   },
   {
    "title": "The note is gone",
-   "beat": "PAIN",
-   "shows": "Software",
-   "picture": "At the left the notes of the app: the address goes away. In the middle the summary with the address. At the right the model, and the count of ten messages.",
+   "picture": "The support ticket at the left. At the right the terminal: a search in the table facts finds zero rows. Below: what goes into the prompt, the summary with the old address, and ten of ten messages.",
    "lines": [
-    "The app of the assistant saves notes about Zoe, and one note was her address.",
-    "The code of the app deleted this note, so the first answer was correct.",
-    "But the app also has a summary: a short text about the older messages.",
-    "A model wrote it before Zoe moved, and the old address is in it.",
-    "With each new question, the app sends the notes and the summary to the model.",
-    "So the model read the old address again.",
-    "We tried this ten times, and all ten messages had the old address."
+    "Zoe is the developer of this assistant, and she gets the support ticket.",
+    "She searches the address in the table with the notes, and she finds zero rows.",
+    "So her code worked, but the model still got the address.",
+    "The app also has a summary: a short text about the older messages of the customer.",
+    "With each new question, the app sends this summary to the model.",
+    "We tried this ten times, and all ten messages to the bike shop had the old address."
    ]
   },
   {
-   "title": "The parcels still come",
-   "beat": "PAIN",
-   "shows": "3D",
-   "picture": "The entrance of the house: the front door, the bells, the letter boxes. Zoe takes a name off the bell. A courier comes with a parcel. At the right the bell and the letter box close up.",
+   "title": "The name on the door",
+   "picture": "The entrance of the house. Zoe takes a name off the bell. A courier comes with a parcel. At the right the bell and the letter box with their names.",
    "lines": [
     "Zoe has the same problem at home.",
     "She lives with two flatmates, Carl and Isabel, and last week Isabel moved out.",
     "So Zoe took the name of Isabel off the bell.",
     "But a courier comes with a parcel, and the name is still on the letter box.",
-    "The courier thinks that Isabel lives here, and leaves the parcel at the door.",
-    "After three days, three parcels for Isabel are in the entrance."
-   ]
-  },
-  {
-   "title": "Nobody cleaned the kitchen",
-   "beat": "PAIN",
-   "shows": "3D",
-   "picture": "The kitchen of the flat with a board. At the right the list of the flatmates and the cleaning plan close up. Then the claim.",
-   "lines": [
-    "In the kitchen, a list shows the names and phone numbers of the flatmates.",
-    "Beside it is the cleaning plan, with one name for each week.",
-    "This week it is Bella, because the friends of Isabel call her Bella.",
-    "But she moved out, so nobody cleaned the kitchen.",
-    "The name was in four places, and Zoe removed only one.",
-    "One fact has many copies, so a real delete must find each of them."
-   ]
-  },
-  {
-   "title": "One sentence, four places",
-   "beat": "HOW",
-   "shows": "Software",
-   "picture": "The sentence of Zoe at the left. It goes into the old chat, then into the notes, the summary and the saved answers. The four cards keep their places in the later steps.",
-   "lines": [
-    "Before an app can delete a fact, you must know all the places that it reaches.",
-    "Zoe typed her address one time, and this message is in the old chat.",
-    "The app found the address in the chat, and it saved a note.",
-    "Then it made the summary from the older messages.",
-    "Later, Zoe asked which address the app has.",
-    "The app saved this answer too, because a saved answer comes back at once.",
-    "We ran this on our computer, and one sentence became four copies."
-   ]
-  },
-  {
-   "title": "The flat and the app",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "Four pairs in the same places. Each card of the app gets its object of the flat: the bell, the letter box, the list, the plan.",
-   "lines": [
-    "Now compare the four places of the app with the flat.",
-    "The note is like the bell, because it is the first place that you check.",
-    "The saved answer is like the letter box: it gives a name, and nobody opens the door.",
-    "The old chat is like the list of the flatmates, because it has the original words.",
-    "And the summary is like the cleaning plan, because somebody made it from the list."
-   ]
-  },
-  {
-   "title": "Two kinds of copies",
-   "beat": "HOW",
-   "shows": "Both",
-   "picture": "The four places in two rows. Above the sources, below what the app made from them, with arrows down. At the right what to do with each kind.",
-   "lines": [
-    "The four places are of two kinds.",
-    "The note and the old chat are sources: they have the words of Zoe.",
-    "The app made the summary from the old chat, and the saved answer from the note.",
-    "The name for this second kind is derived data.",
-    "The kind decides how you delete.",
-    "Take the fact out of each source, and then make the derived data again.",
-    "In the flat, Zoe corrects the list first, and then she writes a new plan."
-   ]
-  },
-  {
-   "title": "Why a search is not enough",
-   "beat": "PAIN",
-   "shows": "Both",
-   "picture": "At the left Carl and the old plan: a search for Isabel finds nothing. At the right the exact words of Zoe and ten summaries: three with these words, seven with other words.",
-   "lines": [
-    "Carl wants to save time, and he only looks for Isabel in the old plan.",
-    "He does not find her, because the plan says Bella.",
-    "A model can do the same: it writes a fact in other words.",
-    "Zoe typed: twelve Mill Lane, above the old bakery.",
-    "We made ten summaries of her chat, and only three had exactly these words.",
-    "So we searched for these words, and we removed them.",
-    "The other seven summaries still had twelve Mill Lane."
+    "The courier thinks that Isabel lives here, and leaves the parcel at the door."
    ]
   },
   {
    "title": "First the list, then the plan",
-   "beat": "SHOW",
-   "shows": "3D",
-   "picture": "The kitchen with Zoe at the board. At the right the list with one name less. The old plan goes away, and the new plan comes from the list. Below the letter box with two names.",
+   "picture": "The kitchen with the list of the flatmates and the cleaning plan. The plan says Bella. The list gets clean, then a new plan comes from it. Then two pairs: list and old chat, plan and summary.",
    "lines": [
-    "Zoe starts with the source, and she takes Isabel off the list.",
-    "Now the list has two names.",
-    "She throws the old plan away, and she does not correct it.",
-    "Then she writes a new plan from the clean list.",
-    "Bella cannot be in it, because the list does not have her.",
-    "Zoe also takes the name off the letter box, and the courier takes the next parcel back."
+    "In the kitchen, Isabel is on the list of the flatmates, and also on the cleaning plan.",
+    "A search for Isabel does not find her on the plan, because the plan says Bella, her short name.",
+    "So Zoe takes her off the list first, and then she writes a new plan from the clean list.",
+    "In your app, the old chat is like the list, because it has the original words.",
+    "And the summary is like the plan, because it was made from the chat."
    ]
   },
   {
-   "title": "The same work in code",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The function forget as short real code. At the right the four cards change at the same time: the note goes, the chat gets a marker, the answer goes, the summary is new.",
+   "title": "One sentence, four places",
+   "picture": "The sentence of the customer as a blue block. Copies go into four boxes of glass: old chat, notes, summary, saved answers.",
    "lines": [
-    "In our app, one function does this work, and its name is forget.",
+    "Back in the app, how did one address get into so many places?",
+    "The customer typed it one time, and the message is in the table with the old chat.",
+    "The app found the address in this message, and it saved a note.",
+    "When the chat got long, the app made the summary from the older messages.",
+    "Later, she asked which address the app has, and the app saved this answer to be fast.",
+    "So one sentence became four copies."
+   ]
+  },
+  {
+   "title": "Search each table",
+   "picture": "The terminal with one search in each of the four tables, real output: 0, 1, 1, 1.",
+   "lines": [
+    "Zoe does not guess, so she searches for the street in each table.",
+    "The notes: zero rows, because the note is gone.",
+    "The old chat: one row.",
+    "The summary: one row.",
+    "The saved answers: one row, so the app can say the address again without the model.",
+    "Now she has a list of all the places, and this list is the first half of the work."
+   ]
+  },
+  {
+   "title": "Two kinds of copies",
+   "picture": "The four boxes in two rows: sources above, derived data below, with arrows down.",
+   "lines": [
+    "The four places are of two kinds.",
+    "The old chat and the note are sources: they hold what the customer said.",
+    "The summary and the saved answer are derived data: the app made them from the sources.",
+    "The kind tells you what to do.",
+    "In a source, take the fact out, and leave the rest.",
+    "Derived data you do not repair: you delete it, and make it again from the clean source."
+   ]
+  },
+  {
+   "title": "Why a search is not enough",
+   "picture": "The words of the customer. Ten summaries as blocks: three with the exact words, seven with other words. After a search, seven still have the address.",
+   "lines": [
+    "Why not search for the address in the summary, and cut it out?",
+    "Because a model writes a fact in its own words.",
+    "The customer typed: twelve Mill Lane, above the old bakery.",
+    "We made ten summaries of such a chat, and only three had exactly these words.",
+    "So a search repairs three of them, and the other seven keep the old address."
+   ]
+  },
+  {
+   "title": "The function forget",
+   "picture": "The function forget in the editor, five lines light up one after the other. Below the four boxes change at the same time.",
+   "lines": [
+    "Zoe writes one function that does the whole work, and its name is forget.",
     "First, it deletes the note.",
     "In the old chat, it writes the word forgotten in place of the address.",
-    "It also deletes each saved answer that used the address.",
-    "These changes are one unit, so a crash cannot leave half of them.",
-    "At the end, the app makes the summary again, from the clean chat."
+    "Each saved answer remembers which facts it used, so it deletes the ones with the address.",
+    "These changes are one transaction, so a crash cannot leave half of them.",
+    "At the end, it makes a new summary from the clean chat."
    ]
   },
   {
-   "title": "Now it must ask",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The chat of the assistant with the same request. The assistant asks for the address. At the right three rows of ten squares: the old summary, the search, the new summary.",
+   "title": "Three ways, ten tries each",
+   "picture": "Three rows with ten blocks: only the note 10 of 10, search 7 of 10, new summary 0 of 10. Then the question of the assistant.",
    "lines": [
-    "Zoe asks one more time for the message to the bike shop.",
-    "The assistant does not have the address, so it asks her for it.",
-    "We tried three ways, ten times each.",
-    "With the old summary, the old address was in all ten messages.",
-    "After a search for the exact words, it was in seven.",
-    "With a new summary from the clean chat, it was in none."
+    "Is this really better, or only more code?",
+    "We asked for the message to the bike shop, ten times for each way.",
+    "When only the note was deleted, all ten messages had the old address.",
+    "After a search for the exact words, it was still in seven.",
+    "With a new summary from the clean chat, it was in none.",
+    "Now the assistant does the right thing: it asks the customer for the address."
    ]
   },
   {
-   "title": "The old list of the landlord",
-   "beat": "PAIN",
-   "shows": "3D",
-   "picture": "The entrance of the house again, with the landlord. At the right his old list and a new name plate with Isabel. Then the note of Zoe on his list, and the plate with two names.",
+   "title": "A mark stops the return",
+   "picture": "An old support ticket with the address wants to come back as a note. A gate with the hash stops it. A shorter form passes.",
    "lines": [
-    "The flat is clean now, but the landlord has a list too.",
-    "In spring, he makes new name plates for all the bells.",
-    "His list is old, so the name of Isabel comes back to the door.",
-    "To prevent this, Zoe sends him a note: Isabel moved out.",
-    "He keeps the note with his list, and he checks it before he makes a plate.",
-    "Now the new plate has only two names."
-   ]
-  },
-  {
-   "title": "A mark for a deleted fact",
-   "beat": "NAME",
-   "shows": "Software",
-   "picture": "An old support ticket with the address. The mark of the app with a hash. The real answer of the app: refused.",
-   "lines": [
-    "An app has the same problem with old data.",
-    "A support worker finds an old ticket with the address, and saves it as a note.",
-    "So the forget function also leaves a mark, and its technical name is tombstone.",
-    "The mark does not show the address.",
-    "It has only a hash: a long code that the app computes from the address.",
+    "All copies are gone, but old data can bring the address back.",
+    "A support worker finds an old ticket, and saves the address as a new note.",
+    "So forget also leaves a mark, and its technical name is tombstone.",
+    "The mark does not hold the address, but only a hash: a long code that is computed from it.",
     "The note from the ticket gives the same code, so the app refuses it.",
-    "But when Zoe types the address again, the app removes the mark and saves the note."
+    "But a shorter form of the address gives another code, and in our test the app saved it.",
+    "So bring each address into one fixed form before you save it or compute the code."
    ]
   },
   {
-   "title": "One fact, one value",
-   "beat": "HOW",
-   "shows": "Software",
-   "picture": "The row address in the notes. Three writers one after the other: Zoe, a support worker, a document. Each one with the real answer of the app. Below a line of 180 days.",
+   "title": "The test looks into each place",
+   "picture": "One test case from the file, then the terminal: 9 of 12, then 12 of 12.",
    "lines": [
-    "Other facts stay in the memory, and they need rules.",
-    "Zoe gives a new address, and it replaces the one before, so the app never has two.",
-    "A support worker can add a missing fact, but cannot change the words of Zoe.",
-    "A document can change nothing, because its text is only data.",
-    "An old note can be wrong, so each note has an end date.",
-    "In our app, a note goes away after one hundred and eighty days, if Zoe does not repeat it."
+    "How does Zoe prove that a fact is gone?",
+    "One good answer is no proof, because a copy can still wait in another table.",
+    "So each test case saves a fact, forgets it, and then searches all the saved text of this user.",
+    "The first version, which deleted only the note, passed only nine of the twelve cases.",
+    "The new version passes all twelve.",
+    "Zoe closes the ticket, and in her answer she names each place that she cleaned."
    ]
   },
   {
-   "title": "Each user has own rows",
-   "beat": "HOW",
-   "shows": "Software",
-   "picture": "A table of saved answers with a column for the user. Carl asks the same question and gets his own answer. Then the rows of Zoe go away. Below a prompt with a limit.",
+   "title": "Rules for what stays",
+   "picture": "The table of facts with owner, source and end date. Four real answers of the store.",
    "lines": [
-    "Carl uses the same app, and he asks the same question about his address.",
-    "If the app looks only at the question, he gets the saved answer of Zoe.",
-    "So each row has the ID of its user, and Carl gets: I have no note about that.",
-    "When Zoe closes her account, the app deletes each row with her ID.",
-    "The space for the memory in a prompt is limited too.",
-    "A message that does not fit stays out, and the app never cuts it in half."
+    "Other facts stay in the memory, and they need rules too.",
+    "A new address replaces the old one, so the model never sees two.",
+    "Each row has the ID of its user, so nobody gets the address of another customer.",
+    "A document that the model reads can never set a fact, only the customer can.",
+    "And each fact has an end date: here, one hundred and eighty days after the last mention."
    ]
   },
   {
-   "title": "Look into each place",
-   "beat": "SHOW",
-   "shows": "Both",
-   "picture": "Above Zoe and the four places of the flat with a tick on each one. Below the real output of the test: nine of twelve, then twelve of twelve.",
+   "title": "When you need a real delete",
+   "picture": "Three places. Then three questions from top to bottom.",
    "lines": [
-    "How do you prove that a fact is gone?",
-    "One good answer is no proof, because a copy can still be there.",
-    "Zoe goes to the bell, the letter box, the list and the plan, and she reads each one.",
-    "A test does the same: it saves a fact, deletes it, and searches all the saved text.",
-    "We tested the first version, which deletes only the note, and three of twelve cases failed.",
-    "The complete version passed all twelve."
+    "You meet this in each app that remembers people: a chat assistant, a support tool, an online shop.",
+    "Three questions tell you how much work it is.",
+    "Is the fact in only one table?",
+    "Then one delete is enough, but first check that no other table has it.",
+    "Do you make other data from it, such as a summary, a saved answer or a search index?",
+    "Then clean the source, and make the other data again.",
+    "Must you keep the data by law, such as a payment?",
+    "Then keep it outside the memory of the assistant, and tell the customer."
    ]
   },
   {
-   "title": "Try it",
-   "beat": "TAKEAWAY",
-   "shows": "Both",
-   "picture": "A list with things to do. At the right more places: logs, search index, backups. Then the short form of the address, which the app saved.",
+   "title": "Dos and don'ts",
+   "picture": "Two columns.",
    "lines": [
-    "Give your own app one invented fact, and then delete it.",
-    "Search for it in the notes, the chat, the summaries and the saved answers.",
-    "A real app has more places: logs, a search index and backups.",
-    "Write down how long each place keeps its data.",
-    "Be careful with the mark: in our test, a shorter form of the address was not refused.",
-    "So save each fact in one fixed form, for example street and number.",
-    "One fact has many copies, so a real delete must find each of them."
+    "Some habits make a delete real.",
+    "Write the list of all places before you write the function.",
+    "Clean the source first, and then make the rest again.",
+    "Put the changes into one transaction.",
+    "Remember the places outside your database: logs, a search index and backups.",
+    "Do not trust the reply of the assistant.",
+    "Do not repair a summary with search and replace.",
+    "Do not keep the deleted value in the mark.",
+    "And do not promise more than you delete: say how long a backup stays."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The machine one more time with its four copies in front. They go one after the other, the mark stays. Then three steps.",
+   "lines": [
+    "Look at the whole picture one more time.",
+    "One fact has four copies: the note, the old chat, the summary and the saved answer.",
+    "You clean the sources, you make the derived data again, and a mark stops the return.",
+    "The test looks into each place, and only then the assistant may say: done.",
+    "Your turn: give your own app one invented fact, and let it forget the fact.",
+    "Then search for it in each table, in the logs and in the next prompt.",
+    "Write down each place where you still find it."
    ]
   }
  ]

@@ -1,233 +1,203 @@
 # Build: 3-tool agent: storyboard
 
-**Claim:** A model can pay a bill safely when your code holds the guards: a yes from a person, and a check of what is left.
+**Claim:** A model can pay a bill safely when your code holds the guards: a stop before the write tool, a check of what is left, and a test that reads the table.
 
-**The idea:** Alice wants a bot that pays her power bill once. The bot can look at bills freely, but it must not move money alone. A shop solves this at the desk for returns: a new cashier can read each receipt, but the money drawer opens only when the manager turns a key, and the till shows how much is left on a receipt. The agent gets the same guards in code, and a test reads the table of payments, not the reply.
+**The idea:** An assistant pays a bill, and nobody said yes. Emma, its developer, sorts its three tools: two read, one moves money. She puts a stop into the loop, a key and a check of what is left into the tool, and a script that reads the payments table. The desk for returns with the key of the manager comes one time, in steps 3 and 4.
 
 | Real thing | In the story |
 |---|---|
-| The model | The new cashier |
-| A read tool | A look at the receipt |
-| The pay tool | The drawer with the money |
-| The approval stop in code | The key of the manager |
-| The amount left on the bill | What is left on the receipt |
+| The new cashier | The model |
+| A look at a receipt | A read tool |
+| The drawer with the money | The write tool |
+| The key of the manager | The stop in the code |
 
 ## Where the comparison stops
 
-1. A new cashier who sees something strange stops. The model writes a wrong request in fluent English.
-2. The idempotency key has no partner in the shop. Steps 10 and 11 show it flat.
-3. The bills are made up. The counts are real runs of the lesson with qwen3.5:4b and qwen3.5:9b on our computer.
+1. A cashier stops when something is odd, and the model does not. Step 4 says it.
+2. The counts are real runs of the lab: ten tries of the opening question with qwen3.5:4b, 240 tries for step 9, 70 chats for each version of the tool in step 11, 120 tries in step 13.
+3. The bills, the shop and the customer are examples.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A bot that pays | Flat | 25 s |
-| 2 | Two reads, one write | Flat | 19 s |
-| 3 | The model asks, your code runs | Flat | 28 s |
-| 4 | The desk in the shop | 3D | 27 s |
-| 5 | Who is who | 3D and flat | 16 s |
-| 6 | Only the bills of Alice | Flat | 18 s |
-| 7 | An error that helps | Flat | 21 s |
-| 8 | The stop before the payment | Flat | 25 s |
-| 9 | What only a person sees | Flat | 28 s |
-| 10 | Pay it again tomorrow | Flat | 23 s |
-| 11 | The date is new | Flat | 34 s |
-| 12 | The receipt with nothing left | 3D | 21 s |
-| 13 | Do not trust the reply | Flat | 26 s |
-| 14 | Many tries, not one | Flat | 16 s |
-| 15 | Which model? | Flat | 24 s |
-| 16 | Does it need an agent? | Flat | 28 s |
-| 17 | Guards that hold | Flat | 30 s |
+| 1 | The payment that nobody approved |  | 33 s |
+| 2 | Three tools, and one can do harm |  | 33 s |
+| 3 | The desk for returns |  | 23 s |
+| 4 | Who is who at the desk |  | 24 s |
+| 5 | The model asks, your code runs |  | 26 s |
+| 6 | Only the bills of this customer |  | 27 s |
+| 7 | An error that helps |  | 24 s |
+| 8 | The stop in your code |  | 29 s |
+| 9 | What only a person sees |  | 27 s |
+| 10 | The same request again |  | 22 s |
+| 11 | A new date, a new key |  | 28 s |
+| 12 | Do not trust the reply |  | 23 s |
+| 13 | Six requests, twenty times each |  | 29 s |
+| 14 | Agent, form, or fixed program? |  | 31 s |
+| 15 | Dos and don’ts |  | 43 s |
+| 16 | The whole picture, and your turn |  | 29 s |
 
-Total: about 6:47.
+Total: about 7:30.
 
-### 1. A bot that pays
+### 1. The payment that nobody approved
 
-**Picture:** Alice, her sentence, the bot. Then the two things that go wrong: another bill, two payments.
+**Picture:** A closed safe. The customer asks what is due, the door opens by itself, and a payment of $84.20 flies out and turns to clay. Then the name of the topic.
 
-1. Alice wants a bot that pays her bills.
-2. She types: pay my power bill in full on its due date.
-3. A bot that only talks can be wrong, and nobody loses money.
-4. A bot that pays can take the wrong bill, or pay the same bill twice.
-5. How do you let a model pay the right bill, and only one time?
-6. Keep that question in mind.
+1. A customer asks the assistant of your bill app: what do I owe? Please take care of it.
+2. The customer wanted a list and a reminder. But the assistant understands something else: it pays.
+3. Eighty-four dollars and twenty cents leave the account. Nobody said yes.
+4. The assistant guessed what the words mean, and no line of your code stopped it.
+5. It has a write tool: a function that changes something, and here it moves money.
+6. In this video, you put a stop in front of it, let it pay only once, and prove both.
 
-### 2. Two reads, one write
+### 2. Three tools, and one can do harm
 
-**Picture:** Three tool cards at their word: two read, one moves money and is red.
+**Picture:** Emma, the terminal with the question and the payment, and three tool cards: two read, one writes.
 
-1. The bot has three tools.
-2. A tool is a function that the model can ask for.
-3. The first tool finds bills, and the second reads the status of a payment.
-4. Both only read, so they change nothing.
-5. The third tool schedules a payment, and it moves money.
+1. Emma is the developer of this assistant. It has no stop yet. She asks it this question ten times.
+2. In four of ten tries, it paid at once. In the other six, it paid nothing.
+3. So it depends on luck, and money must not depend on luck.
+4. The assistant is an agent: a model that chooses its next tool itself. It has three of them.
+5. One finds bills, and one reads the status of a payment. They change nothing.
+6. The third one schedules a payment. This is the one that can do harm.
 
-### 3. The model asks, your code runs
+### 3. The desk for returns
 
-**Picture:** Model at the left, code in the middle, tools at the right. The trip of the first question, then the stop.
+**Picture:** A shop. A new cashier at the desk, a lamp, a receipt, a closed money drawer, the manager with a key.
 
-1. The model never runs a tool.
-2. It only asks, and your code does the work.
-3. For Alice, the model asks for her power bills.
-4. Your code finds one, for eighty-four dollars and twenty cents.
-5. Then the model asks to pay it.
-6. Here your code stops, and it waits for a person.
-7. So the two kinds of tools get different rules.
-8. Reads run freely, and the write waits for a yes.
+1. Emma knows such a rule from a shop. She brings a lamp back to the desk.
+2. The cashier is new and very polite. He can look at each receipt as often as he likes.
+3. But he cannot open the drawer with the money. The manager must turn a key.
+4. The till also shows how much is left on this receipt. After a refund, it shows zero.
 
-### 4. The desk in the shop
+### 4. Who is who at the desk
 
-**Picture:** Alice with a lamp at the desk, the new cashier, the receipt, the closed drawer, the manager with the key.
+**Picture:** Four rows: cashier and model, a look at a receipt and a read tool, the drawer and the write tool, the key and the stop in the code.
 
-1. Alice knows such a stop from a shop.
-2. She brings a lamp back, and a new cashier stands at the desk.
-3. He can look at her receipt as often as he likes.
-4. But the drawer with the money stays closed.
-5. First the manager looks at the receipt, and then she turns a key.
-6. A sign on the wall can say: ask the manager.
-7. But only the key keeps the drawer closed.
+1. The cashier is the model. A look at a receipt is a read tool, and it is free.
+2. The drawer is the write tool, and the key is a stop in your code.
+3. A sign on the wall can say: ask the manager. But only the key keeps the drawer closed.
+4. The cashier has good sense, and the model has not. So the checks in code must hold alone.
 
-### 5. Who is who
+### 5. The model asks, your code runs
 
-**Picture:** Four pairs come one after the other: cashier and model, receipt and read tool, drawer and pay tool, key and stop.
+**Picture:** Model, loop and tools in a row. A request comes out of the model, and the loop runs it and sends the result back.
 
-1. The cashier is the model: he is fast, polite and new to the job.
-2. The look at the receipt is a read tool.
-3. The drawer is the tool that moves money.
-4. And the key is the stop in your code.
+1. Where does the stop go? Look at how the parts work together.
+2. The model never runs a tool. It writes a request: a name and some values.
+3. A small loop in your code reads the request, runs the tool, and sends the result back.
+4. So each request passes through your loop. That is the place for the stop.
+5. The loop also counts. After eight calls, it ends the turn and offers a person.
 
-### 6. Only the bills of Alice
+### 6. Only the bills of this customer
 
-**Picture:** The table of bills. The filter with the user id from the login leaves her rows and hides the row of another user.
+**Picture:** The code of the find tool. The value of the model and the id from the login go into one query. A bill of another user stays outside.
 
-1. The read tools need no approval, so they must never show the bills of another person.
-2. Can the model ask for them?
-3. It cannot, because it never sees a user id.
-4. Your code takes the id from the login of Alice, and adds it to each search.
+1. First, the two read tools. They run with no question, so they must not show too much.
+2. The model gives only one value: a part of the company name, such as power.
+3. Your code adds the user from the login. The model never sees this id, and it cannot send one.
+4. So a bill of another customer looks like a bill that does not exist.
+5. Emma asks for one. The answer is: no such bill for this user.
 
 ### 7. An error that helps
 
-**Picture:** Two wrong calls and the errors of the tool with the right value in them.
+**Picture:** The terminal with two bad requests and two errors that say what is possible.
 
-1. Each tool also checks what it receives.
-2. If the amount is too high, the error gives the most that Alice can pay.
-3. If the date is in the past, the error names the date of today.
-4. So the model can correct its request.
-5. Take the user from the login, and never from the model.
+1. Then the write tool. It checks each value, also when the model is sure.
+2. A payment of five thousand dollars on a small bill? The tool says: at most eighty-four twenty.
+3. A date from last week? The tool says that it is in the past, and it names today.
+4. A good error tells the model what it can do next. So it can repair its request alone.
 
-### 8. The stop before the payment
+### 8. The stop in your code
 
-**Picture:** The approval box with bill, amount and date, the yes and no buttons, and the real line of code.
+**Picture:** The request to pay comes to a gate of glass. The question goes to the customer. Only a yes opens it.
 
-1. Now the model asks to pay.
-2. Your code stops before the payment tool runs.
-3. It shows Alice the bill, the amount and the date.
-4. Only a clear yes runs the tool.
-5. Anything else is a no.
-6. This stop is code, and not a sentence in the prompt.
-7. A model can ignore a sentence, but it cannot skip a step that your code controls.
+1. Now the stop itself. The loop has a short list of the tools that need a yes.
+2. If the request is for one of them, the loop does not run it. It asks the customer.
+3. The customer sees the company, the amount and the date, and says yes or no.
+4. Only a yes to these exact values opens the way. No answer is a no.
+5. The model can miss a sentence in its prompt. It cannot jump over a step of your loop.
 
 ### 9. What only a person sees
 
-**Picture:** 5,000 dollars refused, then 84.20 paid in 3 of 240 tries. Alice can say no.
+**Picture:** The request of $5,000, the refusal, and then the smaller payment that nobody asked for.
 
-1. The person also sees what code cannot know.
-2. In our test, a user asked to pay five thousand dollars on this small bill.
-3. The tool refused.
-4. In three of two hundred and forty tries, the model then paid the small bill in full.
-5. Code found no fault in that, but the user did not ask for it.
-6. The person who approves can stop it.
-7. Put the approval in code, before the write tool runs.
+1. Why a person, if the tool checks each value? Because some mistakes look right.
+2. In a test, a user asked for a payment of five thousand dollars. The tool refused it.
+3. In three of two hundred and forty tries, the model then paid the small bill instead.
+4. The code finds no fault: the bill is open, the amount fits. But the user did not ask for it.
+5. Only the person who reads the amount can see that.
 
-### 10. Pay it again tomorrow
+### 10. The same request again
 
-**Picture:** The key: user, bill, amount, date go into one short code. The same key finds the first payment.
+**Picture:** Four values go into one key. The same key finds the first payment in the table.
 
-1. Alice is not sure that it worked.
-2. So she asks again: pay it tomorrow.
-3. She says yes to both requests.
-4. The tool has a guard against repeats.
-5. It makes a key from the user, the bill, the amount and the date.
-6. If the same key comes again, the tool returns the first payment, and it pays nothing new.
+1. A yes is not enough. A customer is not sure that it worked, and asks again.
+2. So the tool makes a key from four values: user, bill, amount and date.
+3. It saves the key with the payment. If the same request comes again, the key is there already.
+4. Then the tool sends the first payment back, and it pays nothing new.
 
-### 11. The date is new
+### 11. A new date, a new key
 
-**Picture:** Two keys side by side. 12 of 70 chats paid twice; then the second check with the amount left: 0 of 70.
+**Picture:** Two keys side by side, and the bill as a glass tray that has room for one payment only. The second block falls.
 
-1. Pause, and make a guess.
-2. Does this key stop the second payment?
-3. It does not.
-4. The date is new, so the key is new.
-5. With only the key, twelve of seventy test chats paid one bill twice.
-6. So the tool needs a second check.
-7. It adds up the payments for this bill, and it sees what is left to pay.
-8. When nothing is left, it refuses.
-9. With both checks, none of the seventy chats paid twice.
-10. Check the amount that is left, and not only the key.
+1. But the customer writes: please pay it again tomorrow. Now the date is different.
+2. A different date gives a different key. So the tool sees a new request, and it pays.
+3. With the key alone, twelve of seventy test chats paid one bill two times.
+4. So Emma adds a second check. The tool adds up what is paid already, and sees what is left.
+5. When nothing is left, it refuses. With both checks, no chat of seventy paid two times.
 
-### 12. The receipt with nothing left
+### 12. Do not trust the reply
 
-**Picture:** The desk again, the same receipt, the till shows 0 dollars left, the drawer stays closed.
+**Picture:** The reply says done, but the table of payments is empty. A script resets, asks, says yes, and reads the table.
 
-1. The desk in the shop has the same problem.
-2. Say that Alice comes back with the same receipt on another day.
-3. The date is new, but the till shows how much is left on this receipt.
-4. She has her money already, so nothing is left.
-5. The drawer stays closed, also when the cashier wants to help.
+1. How does Emma prove that all this works? She does not read the replies.
+2. The model can write: done, your payment is scheduled. And the table is empty.
+3. So she writes a small script. It resets the data, sends a request, and says yes each time.
+4. Then it reads the table of payments, and it compares the rows with the rows that must be there.
 
-### 13. Do not trust the reply
+### 13. Six requests, twenty times each
 
-**Picture:** The reply says done, the table is empty. Then the test script: reset, request, yes, read the table.
+**Picture:** Six rows with twenty squares each, and three numbers: right, a question and no payment, two payments.
 
-1. How do you prove that the agent pays once?
-2. Do not trust its reply.
-3. "Done, your payment is scheduled" can also come after a failed call.
-4. So a test script takes the place of Alice.
-5. It resets the data, sends a request, and says yes to each payment.
-6. Then the script reads the table of payments.
-7. It compares the rows with the rows that it expects.
+1. One good run proves little. So the script sends six requests, and each one twenty times.
+2. One asks two times, one is for a paid bill, one is for the bill of another person.
+3. A small model on her own computer was right in one hundred and twelve of one hundred and twenty.
+4. Most misses were harmless: the model asked a question, and it paid nothing.
+5. No bill was paid two times. Not because the model is good, but because the checks hold.
 
-### 14. Many tries, not one
+### 14. Agent, form, or fixed program?
 
-**Picture:** Six requests as rows with twenty squares. Beside them the eight tries of the public test.
+**Picture:** Three questions, each with its answer.
 
-1. It runs each of six requests twenty times, because one run proves little.
-2. In a public test, an agent repeated each shop task eight times.
-3. Only about a quarter of the tasks passed all eight.
-4. Check the data, and not the chat.
+1. Does each payment need an agent? Look at the steps.
+2. Does the customer always pay one known bill? A button is faster, and it has no model.
+3. Are the steps the same each time? Then write a fixed program, with a model in one step.
+4. Does the next step depend on the last answer? Then an agent fits.
+5. What do I owe, and can you pay the oldest bill? Nobody knows the steps before.
+6. And if an action cannot be undone, always put a person in front of it.
 
-### 15. Which model?
+### 15. Dos and don’ts
 
-**Picture:** Two bars: 112 and 106 of 120. Under them the misses, and zero double payments.
+**Picture:** Two columns: four rules to follow, four things to leave out, each with its reason.
 
-1. The test helps with two decisions.
-2. The first is the model.
-3. The small local model was right in one hundred and twelve of one hundred and twenty tries.
-4. A larger one was right in one hundred and six.
-5. In most misses, the model asked a question and paid nothing.
-6. And neither model paid a bill twice, because the guards are in code.
+1. Four things to do, and four things to leave out.
+2. Do put the stop into the loop, before the write tool runs.
+3. Do take the user from the login. A value from the model can be wrong.
+4. Do check what is left, and save the payment in the same transaction. Two can come at once.
+5. Do test with the table, and many times.
+6. Do not put the stop only into the prompt. The model can miss it.
+7. Do not trust the key alone. A new date makes a new key.
+8. Do not show the customer only a button with yes. Show the amount, the company and the date.
+9. Do not give the assistant a write tool that it does not need.
 
-### 16. Does it need an agent?
+### 16. The whole picture, and your turn
 
-**Picture:** A fixed path beside a path that depends on the answer. Then the note with the numbers.
+**Picture:** The request passes the stop and the check of what is left, and one payment lands in the table. Two things to do.
 
-1. The second decision is the design.
-2. Does this job need an agent at all?
-3. If you know the steps in advance, a fixed program is better.
-4. But Alice can ask what she owes, and then ask to pay one of the bills.
-5. The next step depends on the last answer, so an agent fits here.
-6. Write these numbers down, next to your choice.
-7. A person who reviews your work needs the reason before the code.
-
-### 17. Guards that hold
-
-**Picture:** Four guards around the pay tool, then the task of the lab.
-
-1. A model can pay a bill safely when your code holds the guards.
-2. Take the user from the login.
-3. Stop in code before a payment, and let a person say yes.
-4. Check what is left on the bill, because a key stops only an exact repeat.
-5. And test the table of payments, many times, and not the reply.
-6. Now go to the lab on the page.
-7. Ask the agent to pay the same bill again tomorrow, and count the rows.
+1. Now the whole picture. Read tools run at once, and the user comes from the login.
+2. The write tool waits for a yes in your code. Then the tool checks what is left.
+3. One payment is in the table, and a script reads this table many times.
+4. Now it is your turn. Look at each tool in your own agent. Which ones change something?
+5. Then find the line of code that stops them. Is it code, or is it only a sentence?

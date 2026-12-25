@@ -3,120 +3,155 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w08d7.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "Two reads, one write",
+   "title": "A payment that nobody approved",
    "beats": [
     {
-     "text": "Alice asks the bot to pay her power bill."
+     "text": "A customer asks what is due, and the agent reads the bills."
     },
     {
-     "text": "Two read tools look things up, and they need no approval."
+     "text": "The words are not clear, so the agent guesses."
     },
     {
-     "text": "The third tool moves money, so it waits behind a stop."
+     "text": "It pays, and nobody said yes."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "It works in most tries, so a short test does not show it."
+   ]
+  },
+  {
+   "title": "The model asks, your code runs",
+   "beats": [
+    {
+     "text": "The model sends a request to the loop."
+    },
+    {
+     "text": "The loop runs the tool, and the result goes back."
+    },
+    {
+     "text": "Each request passes the loop, so the stop goes there."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Reads run freely. The write waits for a person."
+    "The model asks. Your code acts."
    ]
   },
   {
-   "title": "Only her own bills",
+   "title": "Only the bills of this user",
    "beats": [
     {
-     "text": "The model asks for the power bills, and your loop runs the read tool."
+     "text": "The model sends the word power."
     },
     {
-     "text": "Your code adds the user from the login, and finds her bill of $84.20.",
-     "say": "Your code adds the user from the login, and finds her bill of eighty-four dollars and twenty cents."
+     "text": "The code puts the user in front of it."
     },
     {
-     "text": "The bill of another user stays hidden, even when the model asks for it."
+     "text": "So one row stays dark: it belongs to somebody else."
     }
    ],
    "rule": [
-    "tip",
-    "Like a till",
-    "A cashier sees only the receipts on the card that the customer taps."
+    "next",
+    "Rule",
+    "Take the user from the login, and never from the model."
    ]
   },
   {
    "title": "A person says yes",
    "beats": [
     {
-     "text": "Now the model asks to pay, and your loop stops."
+     "text": "The model wants to pay, and the loop stops."
     },
     {
-     "text": "Alice sees the bill, the amount and the date."
+     "text": "A question with $84.20 appears on the phone."
     },
     {
-     "text": "She says yes, and only then the pay tool runs."
+     "text": "The finger goes to yes, and one row lands in the table."
     }
    ],
    "rule": [
-    "warn",
-    "Rule",
-    "Put the approval in code. No prompt can skip it."
+    "tip",
+    "Tip",
+    "Show the values that the code will use."
    ]
   },
   {
    "title": "Pay it once",
    "beats": [
     {
-     "text": "Alice asks to pay the bill again tomorrow, to be sure."
+     "text": "The first payment fills the bill."
     },
     {
-     "text": "The date is new, so the key is new, and it stops nothing."
+     "text": "The same request comes again, and the key finds the first payment."
     },
     {
-     "text": "But nothing is left on the bill, so the pay tool refuses."
+     "text": "Then tomorrow comes, with another key. But the bill is full."
     }
    ],
    "rule": [
-    "insight",
-    "Key idea",
-    "Check the amount left, not only the key."
+    "warn",
+    "Watch for",
+    "A key alone does not stop a second date."
    ]
   },
   {
    "title": "Check the table",
    "beats": [
     {
-     "text": "Next, a test script takes the place of Alice, and it always says yes."
+     "text": "The reply says that all is done."
     },
     {
-     "text": "The test ignores the reply, and it reads the payments table."
+     "text": "The script does not believe it, and reads the table."
     },
     {
-     "text": "It runs each request 20 times, because one run proves little.",
-     "say": "It runs each request twenty times, because one run proves little."
-    }
-   ],
-   "rule": [
-    "warn",
-    "Rule",
-    "Check the data, not the chat."
-   ]
-  },
-  {
-   "title": "Choose with numbers",
-   "beats": [
-    {
-     "text": "The small model was right in 112 of 120 tries.",
-     "say": "The small model was right in one hundred and twelve of one hundred and twenty tries."
-    },
-    {
-     "text": "It paid no bill twice, because the guards are in code."
-    },
-    {
-     "text": "Write these numbers down, and say why this job needs an agent."
+     "text": "One row is missing, so this try fails."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "The tools stop what code can check. The person stops the rest."
+    "Check the data, and not the chat."
+   ]
+  },
+  {
+   "title": "120 tries for each model",
+   "beats": [
+    {
+     "text": "The test runs 120 times against the agent."
+    },
+    {
+     "text": "Eight tries go wrong, and most of them are only a question."
+    },
+    {
+     "text": "The number for double payments stays at zero."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A model is good on average. A check in code holds each time."
+   ]
+  },
+  {
+   "title": "Agent, form, or fixed program",
+   "beats": [
+    {
+     "text": "For one known bill, a button is enough."
+    },
+    {
+     "text": "For the same steps each time, a fixed program is better."
+    },
+    {
+     "text": "If the next step depends on the answer, use an agent."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Keep the same guards in all three."
    ]
   }
  ]
