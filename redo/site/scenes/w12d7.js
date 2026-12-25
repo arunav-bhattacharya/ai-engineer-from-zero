@@ -1,103 +1,111 @@
-/* w12d7 · Checkpoint: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w12d7.tour.json).
-   The app is the hub, the checkpoint script or the helper: Zoe -(-V)-> hub; `in` -(-U)-> hub -(-U)-> `near` -(-U)-> `far`, and
-   `near` -(-V)-> `low`. The places are the same as in w12d2 to w12d6. Each step is data: objects, links and beats. */
+/* w12d7 · Checkpoint: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w12d7.tour.json). A star, with the engine of w00s: the script or the report in the middle, and four places around it:
+   `tl`, `tr`, `bl`, `br`. Zoe or the manager stands at `tr`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  // ask, bot: bubbles, [x, y, wrap width, tail]
+  // ask, bot: the bubble of the person at `tr` and of the app, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-266, -208, 492, 366], hub: [34, 0], who: [160, -63], in: [160, 63], near: [-78, -56], far: [-190, -112], low: [-190, 0],
-      ask: [92, -178, 190, 'bl'], bot: [78, -122, 190, 'none'] },
-    phone: { viewBox: [-180, -206, 360, 400], hub: [0, 29], who: [-126, 92], in: [126, 92], near: [0, -97], far: [-112, -153], low: [112, -153],
-      ask: [-110, 8, 104, 'bl'], bot: [0, 156, 120, 'tl'] }
+    wide: { viewBox: [-278, -152, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'], bot: [10, -126, 180, 'none'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'], bot: [14, -128, 140, 'none'] }
   };
-  var drum = function (x, y) { return { x: x, y: y, a: 32, t: 30 }; };
-  var OUT = { app: G.app, docs: G.docs, form: G.form, gate: G.gate, gauge: G.gauge, ledger: G.ledger, person: G.person, photo: G.photo, stopwatch: G.stopwatch, table: function (x, y, o) { return G.table(x, y, o.rows, o.cols); }, vdb: function (x, y) { return { x: x, y: y, a: 32, t: 30 }; } };
-  var DRAW = { app: D.App, docs: D.Docs, form: D.Form, gate: D.Gate, gauge: D.Gauge, ledger: D.Ledger, person: D.Person, photo: D.Photo, stopwatch: D.Stopwatch, table: D.Table, vdb: function (o) { return D.Cylinder({ x: o.x, y: o.y, rx: 32, h: 30, icon: 'database', highlight: o.highlight, enter: o.enter }); } };
-  var TOP = { app: 44, docs: 32, form: 34, gate: 40, gauge: 42, ledger: 40, person: 62, photo: 40, stopwatch: 42, table: 44, vdb: 34 };   // how far a note stands over the centre of its object
-  var ZOE = ['Zoe', 'person', { role: 'engineer', cut: 'afro', hair: '#1F1B1A', shirt: '#8A8F5C', skin: 'dark', wears: 'hoodie' }];
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], shelf: ['shelf', 'Shelf', 66],
+    ledger: ['ledger', 'Ledger', 34], tool: ['tool', 'Tool', 38], gpu: ['gpu', 'Gpu', 40], box: ['container', 'Container', 40] };
+  var ZOE = ['Zoe', 'person', { role: 'person', cut: 'curly', hair: '#1E1A1A', shirt: '#7C8450', skin: 'dark' }], MAN = ['Manager', 'person', { role: 'person', cut: 'bob', hair: '#6B4A38', shirt: '#6E86AB', skin: 'light' }];
   var r = function (label, mark) { return { label: label, mark: mark }; };
-  var MW = ['mw', 'who', 'hub'], PI = ['pi', 'hub', 'in', 'end'], IP = ['pi', 'in', 'hub', 'end'], PN = ['pn', 'hub', 'near', 'both', 'V'];
   var STEP = [
-    { t: 'Run it all again', obj: { who: ZOE, hub: ['checkpoint.sh', 'app', { mat: 'green' }], near: ['Eval suite', 'table', { rows: 4, cols: 3 }], far: ['The report', 'docs'], low: ['Clean data', 'vdb'], in: ['Money tests', 'form', { rows: [r('owner'), r('amount'), r('date')] }] }, at: { low: [null, [0, -36]] },
-      links: [MW, PI, PN, ['nf', 'near', 'far', 'end', 'V'], ['nl', 'low', 'near', 'end', 'U']], label: 'One script starts from clean data, runs the money tests, runs every eval task three times, and writes one report.',
+    { t: 'An old number in a new report', obj: { hub: ['Report', 'form', { rows: [r('100%')] }], tr: MAN, tl: ['Run 9:00', 'docs'], bl: ['Run 11:00', 'docs'], br: ['Helper', 'app'] },
+      links: [['ar', 'tl', 'hub'], ['br2', 'bl', 'hub'], ['rm', 'hub', 'tr']],
+      label: 'A run of the morning leaves its file. The next run breaks, and it leaves nothing. The report finds the old file and shows 100 percent.',
       beats: [
-        { hi: 'who', hot: 'mw', note: { hub: ['only old numbers', 'danger'] }, go: [['mw', 'req']] },
-        { hi: 'low in', hot: 'pi', set: { in: { rows: [r('owner', 'ok'), r('amount', 'ok'), r('date', 'ok')] } }, note: { hub: null, low: ['start clean', 'violet'], in: ['22 passed', 'mint'] }, go: [['pi', 'back']] },
-        { hi: 'near', hot: 'pn nl', set: { near: { status: ['ok', 'ok', 'ok', 'bad'] } }, note: { near: ['each task 3 times', 'sand'] }, go: [['nl', 'msg'], ['pn', 'req']] },
-        { hi: 'far', hot: 'nf', note: { far: ['only this run', 'mint'] }, go: [['nf', 'back']] }] },
-    { t: 'Numbers you can defend', obj: { who: ZOE, hub: ['checkpoint.sh', 'app', { mat: 'green' }], near: ['The report', 'docs'], far: ['pass^3', 'gauge', { value: 0 }], low: ['p95 time', 'stopwatch'], in: ['Must-pass tasks', 'gate', { state: 'closed' }] }, at: { low: [null, [0, -42]] },
-      links: [MW, PI, PN, ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], label: 'The report holds the strict score of 87 percent, the must-pass tasks with no failure, and the p95 time. It names the run and the code that it tested.',
+        { hi: 'tl', hot: 'ar', note: { tl: ['100%', 'mint'] }, go: [['ar', 'req']] },
+        { hi: 'bl', hot: 'br2', note: { bl: ['error', 'danger'] }, go: [['br2', 'poison']] },
+        { hi: 'hub tr', hot: 'ar rm', set: { hub: { rows: [r('100%', 'bad')] } }, note: { hub: ['old', 'danger'], br: ['wrong answer', 'sand'] }, go: [['ar', 'req'], ['rm', 'poison', 900]] }] },
+    { t: 'Run it all again', obj: { hub: ['Script', 'app'], tr: ZOE, tl: ['Run name', 'form', { rows: [r('14:00')] }], bl: ['5 steps', 'form', { rows: [r('data'), r('money'), r('search'), r('tasks')] }], br: ['Report', 'docs'] },
+      links: [['zs', 'tr', 'hub'], ['sn', 'hub', 'tl', 'both'], ['s5', 'hub', 'bl', 'both'], ['sr', 'hub', 'br']],
+      label: 'The script takes the time as a name. Five steps run one after the other. The report opens only the file with this name.',
       beats: [
-        { hi: 'far', hot: 'nf', set: { far: { value: .87, name: 'pass^3: 87%' } }, note: { far: ['pass every time', 'mint'] }, go: [['nf', 'back']] },
-        { hi: 'in', hot: 'pi', set: { in: { state: 'open' } }, note: { in: ['none failed', 'mint'] }, go: [['pi', 'back']] },
-        { hi: 'low', hot: 'nl', note: { low: ['the slow turns', 'violet'] }, go: [['nl', 'msg']] },
-        { hi: 'near', hot: 'pn', note: { near: ['run id, commit', 'sand'] }, go: [['pn', 'mine']] }] },
-    { t: 'Keep a failure log', obj: { who: ZOE, hub: ['Helper', 'app'], near: ['FAILURES.md', 'form', { rows: [r('what'), r('cause'), r('fix'), r('guard')] }], far: ['Trace', 'ledger', { rows: 9 }], in: ['Eval task', 'form', { rows: [r('1'), r('2'), r('3')] }] },
-      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'far', 'near', 'end', 'U']], label: 'One entry of the failure log in four parts. The helper refuses one time in three. The trace shows an invented id. Zoe repairs the answer step, and the late-fee task guards it.',
+        { hi: 'tr tl', hot: 'zs sn', set: { tl: { rows: [r('14:00', 'ok')] } }, go: [['zs', 'req'], ['sn', 'write', 800]] },
+        { hi: 'bl', hot: 's5', set: { bl: { rows: [r('data', 'ok'), r('money', 'ok'), r('search', 'ok'), r('tasks', 'ok')] } }, go: [['s5', 'req'], ['s5', 'back', 900, 1]] },
+        { hi: 'br', hot: 'sr', note: { br: ['of 14:00', 'mint'] }, go: [['sr', 'write']] }] },
+    { t: 'Five numbers to defend', obj: { hub: ['Results', 'ledger', { rows: 6 }], tr: ['Strict', 'form', { rows: [r('87%')] }], tl: ['23 tasks', 'docs'], bl: ['late-fee', 'form', { rows: [r('run 1'), r('run 2'), r('run 3')] }], br: ['Soft', 'form', { rows: [r('91%')] }] },
+      links: [['tr2', 'tl', 'hub'], ['lr', 'bl', 'hub'], ['rs', 'hub', 'tr'], ['rf', 'hub', 'br']],
+      label: 'Each task runs three times. The strict score counts only full rows, and the soft score counts one good run. The gap between them is the late fee.',
       beats: [
-        { hi: 'hub', hot: 'pn', set: { near: { rows: [r('what', 'ok'), r('cause'), r('fix'), r('guard')] } }, note: { hub: ['refuses 1 in 3', 'danger'] }, go: [['pn', 'poison']] },
-        { hi: 'far near', hot: 'nf', set: { near: { rows: [r('what', 'ok'), r('cause', 'ok'), r('fix'), r('guard')] } }, note: { far: ['an invented id', 'violet'] }, go: [['nf', 'mine']] },
-        { hi: 'who hub', hot: 'mw pn', set: { near: { rows: [r('what', 'ok'), r('cause', 'ok'), r('fix', 'ok'), r('guard')] } }, note: { hub: ['answer step fixed', 'mint'] }, go: [['mw', 'msg'], ['pn', 'back', 1000]] },
-        { hi: 'in near', hot: 'pi', set: { near: { rows: [r('what', 'ok'), r('cause', 'ok'), r('fix', 'ok'), r('guard', 'ok')] }, in: { rows: [r('1', 'ok'), r('2', 'ok'), r('3', 'ok')] } }, note: { in: ['guards it', 'mint'] }, go: [['pi', 'req', 0, 1]] }] },
-    { t: 'Save the evidence now', obj: { who: ZOE, hub: ['Helper', 'app'], near: ['README', 'docs'], far: ['Recording', 'photo'], low: ['Scorecard', 'form', { rows: [{}, {}, {}] }], in: ['AI notes', 'ledger', { rows: 3 }] }, at: { low: [null, [0, -36]] },
-      links: [MW, IP, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], label: 'Zoe saves three pieces of evidence: a recording of one payment, the scorecard, and notes of her AI sessions. Later, all three go into the README.',
+        { hi: 'tl', hot: 'tr2', note: { tl: ['3 times each', 'violet'] }, go: [['tr2', 'req'], ['tr2', 'req', 250], ['tr2', 'req', 500]] },
+        { hi: 'tr br', hot: 'rs rf', set: { tr: { rows: [r('87%', 'ok')] }, br: { rows: [r('91%', 'ok')] } }, go: [['rs', 'write'], ['rf', 'write', 500]] },
+        { hi: 'bl', hot: 'lr', set: { bl: { rows: [r('run 1', 'ok'), r('run 2', 'bad'), r('run 3', 'ok')] } }, note: { bl: ['the gap', 'sand'] }, go: [['lr', 'poison']] }] },
+    { t: 'Name each failure', obj: { hub: ['Failure log', 'form', { rows: [r('symptom'), r('cause'), r('fix'), r('guard')] }], tr: ZOE, tl: ['Red task', 'docs'], bl: ['Trace', 'ledger', { rows: 5 }], br: ['Test suite', 'shelf'] },
+      links: [['tf', 'tl', 'hub'], ['zf', 'tr', 'hub'], ['cf', 'bl', 'hub'], ['fg', 'hub', 'br']],
+      label: 'A red task gets a page in the log. Zoe follows the trace back to the first wrong step. The task stays in the suite as a guard.',
       beats: [
-        { hi: 'who far', hot: 'mw', note: { far: ['one payment', 'sand'] }, go: [['mw', 'msg']] },
-        { hi: 'low', hot: 'nl', set: { low: { rows: [r('87%', 'ok'), r('91%', 'ok')] } }, note: { low: ['kept in the repo', 'mint'] } },
-        { hi: 'in', hot: 'pi', set: { in: { rows: 9 } }, note: { in: ['asked, kept, cut', 'violet'] } },
-        { hi: 'near', hot: 'pi pn nf nl', note: { near: ['all three, later', 'mint'] }, go: [['nf', 'msg'], ['nl', 'back'], ['pi', 'mine'], ['pn', 'mine', 1000]] }] },
-    { t: 'At most three fixes', obj: { who: ZOE, hub: ['Helper', 'app'], near: ['Gap table', 'table', { rows: 4, cols: 3 }], far: ['SCOPE.md', 'form', { rows: [r('safety'), r('policy'), r('speed')] }], low: ['Policy', 'gauge', { value: 0 }], in: ['Next', 'form', { rows: [r('1'), r('2'), r('3')] }] }, at: { low: [null, [0, -42]] },
-      links: [MW, ['pi', 'hub', 'in', 'both'], ['pn', 'hub', 'near', 'both', 'V'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'near', 'low', 'end', 'V']], label: 'The gap table puts each number next to its target. Payment safety is met. Policy has 6 of 9 tasks, and the target is 90 percent. Zoe picks at most three fixes.',
+        { hi: 'tl', hot: 'tf', set: { hub: { rows: [r('symptom', 'ok'), r('cause'), r('fix'), r('guard')] } }, note: { tl: ['late-fee', 'danger'] }, go: [['tf', 'poison']] },
+        { hi: 'tr bl', hot: 'zf cf', set: { hub: { rows: [r('symptom', 'ok'), r('cause', 'ok'), r('fix', 'ok'), r('guard')] } }, note: { bl: ['no such source', 'sand'] }, go: [['cf', 'req'], ['zf', 'write', 900]] },
+        { hi: 'br', hot: 'fg', set: { hub: { rows: [r('symptom', 'ok'), r('cause', 'ok'), r('fix', 'ok'), r('guard', 'ok')] } }, note: { br: ['guard', 'mint'] }, go: [['fg', 'write']] }] },
+    { t: 'Three fixes at most', obj: { hub: ['Plan', 'form', { rows: [r('fix 1'), r('fix 2'), r('fix 3')] }], tr: ZOE, tl: ['Payments', 'docs'], bl: ['Bank rules', 'docs'], br: ['Targets', 'docs'] },
+      links: [['pp', 'tl', 'hub'], ['zp', 'tr', 'hub'], ['bp', 'bl', 'hub'], ['tp', 'br', 'hub']],
+      label: 'The numbers stand next to the targets. The payments touch their line, and the bank rules do not. Three fixes go on the list, and the list is full.',
       beats: [
-        { hi: 'far near', hot: 'nf', note: { far: ['the targets', 'violet'] }, go: [['nf', 'msg']] },
-        { hi: 'near', hot: 'pn', set: { near: { status: ['ok', '', '', ''] } }, note: { near: ['safety: 8 of 8', 'mint'] }, go: [['pn', 'back']] },
-        { hi: 'low', hot: 'nl', set: { near: { status: ['ok', 'bad', '', ''] }, low: { value: .67, name: 'Policy: 6 of 9' } }, note: { low: ['target: 90%', 'danger'] }, go: [['nl', 'poison']] },
-        { hi: 'who in', hot: 'pi mw', set: { in: { rows: [r('1', 'ok'), r('2', 'ok'), r('3', 'ok')] } }, note: { in: ['biggest cause first', 'mint'] }, go: [['mw', 'msg'], ['pi', 'msg', 1000]] }] }
+        { hi: 'br', hot: 'tp', note: { br: ['90%', 'violet'] }, go: [['tp', 'req']] },
+        { hi: 'tl bl', hot: 'pp bp', note: { tl: ['8 of 8', 'mint'], bl: ['6 of 9', 'danger'] }, go: [['pp', 'req'], ['bp', 'poison', 600]] },
+        { hi: 'tr hub', hot: 'zp', set: { hub: { rows: [r('fix 1', 'ok'), r('fix 2', 'ok'), r('fix 3', 'ok')] } }, note: { hub: ['full', 'sand'] }, go: [['zp', 'write']] }] },
+    { t: 'Save the proof', obj: { hub: ['Repo', 'shelf'], tr: MAN, tl: ['Report', 'docs'], bl: ['Video', 'app'], br: ['Notes', 'docs'] },
+      links: [['rr', 'tl', 'hub'], ['vr', 'bl', 'hub'], ['nr', 'br', 'hub'], ['rm', 'hub', 'tr']],
+      label: 'The report goes into a commit. A short video shows one payment. Later, a stranger can see that it worked.',
+      beats: [
+        { hi: 'tl', hot: 'rr nr', note: { tl: ['commit', 'mint'] }, go: [['rr', 'write'], ['nr', 'write', 500]] },
+        { hi: 'bl', hot: 'vr', note: { bl: ['1 minute', 'violet'] }, go: [['vr', 'req']] },
+        { hi: 'tr', hot: 'rm', note: { tr: ['believes it', 'mint'] }, go: [['rm', 'req']] }] },
+    { t: 'When to stop and measure', obj: { hub: ['Script', 'app'], tr: MAN, tl: ['New model', 'model'], bl: ['Helper', 'app', { mat: 'purple' }], br: ['Report', 'form', { rows: [r('new run')] }] },
+      links: [['mh', 'tl', 'hub'], ['hs', 'bl', 'hub', 'both'], ['sr', 'hub', 'br'], ['sm', 'hub', 'tr']],
+      label: 'A new model comes into the helper. Zoe stops, and she runs the script again. Only then does she show the number.',
+      beats: [
+        { hi: 'tl', hot: 'mh', note: { tl: ['a change', 'sand'] }, go: [['mh', 'req']] },
+        { hi: 'hub bl', hot: 'hs sr', set: { br: { rows: [r('new run', 'ok')] } }, note: { bl: ['stop', 'violet'] }, go: [['hs', 'req'], ['hs', 'back', 700, 1], ['sr', 'write', 1300]] },
+        { hi: 'br tr', hot: 'sr sm', note: { tr: ['sees it now', 'mint'] }, go: [['sm', 'req']] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    var A = STEP[s], F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']); if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
     // the state after beat b: a later note, bubble or option of an object takes the place of the older one
     var B = A.beats[b], notes = {}, opt = {}, ask = null, bot = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
     A.beats.slice(0, b + 1).forEach(function (q, k) {
       Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
       Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
       if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
-      if (q.bot !== undefined) bot = q.bot && { t: q.bot[0], tone: q.bot[1], k: k };
+      if (q.bot !== undefined) bot = q.bot && { t: q.bot, k: k };
     });
     (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
-    // an object or a link with a beat number comes in at that beat
-    var from = A.from || {}, IDS = ['far', 'low', 'near', 'hub', 'who', 'in'].filter(function (k) { return A.obj[k] && !(from[k] > b); });
-    IDS.forEach(function (k) { O[k] = OUT[A.obj[k][1]](F[k][0], F[k][1], Object.assign({}, A.obj[k][2], opt[k])); });
-    var links = A.links.map(function (l) {
-      return O[l[1]] && O[l[2]] ? D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'both', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed', prefer: (phone ? l[4] : l[5]) || 'U' }).svg : '';
-    }).join('');
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
     var ents = IDS.map(function (k) {
-      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k], enter: from[k] === b }, A.obj[k][2], opt[k]);
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
       if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
-      return DRAW[kind](o);
+      return D[KIND[kind][1]](o);
     }).join('');
-    var wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; }, box = F.viewBox;
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
     var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
-    // a note stands under the name of its object; the note of a high thing at `in` at its left side, the note of `far` over it, on the phone the note of `near` over it
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
     Object.keys(notes).forEach(function (k) {
       var q = notes[k]; if (!q) return;
-      var o = O[k], kind = A.obj[k][1], w = wide(q.t) / 2, x = o.x, y = G.under(o) + 23, side = k === 'in' && (kind === 'form' || kind === 'receipt' || kind === 'person' || kind === 'gate');
-      if (side) { x = o.x - 38 - w; y = o.y + (kind === 'gate' ? 34 : 44); }
-      if (k === (phone ? 'near' : 'far')) y = o.y - TOP[kind];
-      var own = A.at && A.at[k] && A.at[k][phone ? 1 : 0];   // a place of its own, from the centre of the object: [wide, phone]
-      if (own) { x = o.x + own[0]; y = o.y + own[1]; }
-      if (!side) x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, x));
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
       over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
     });
     if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
-    if (bot) over += S({ x: F.bot[0], y: F.bot[1], text: bot.t, tone: bot.tone, tail: F.bot[3], max: F.bot[2], hold: phone, enter: bot.k === b });
+    if (bot) over += S({ x: F.bot[0], y: F.bot[1], text: bot.t, tone: 'bot', tail: F.bot[3], max: F.bot[2], hold: phone, enter: bot.k === b });
     var pk = '', anims = [];
     (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
-  window.LESSON_STAGE = { id: 'w12d7', title: 'Checkpoint', level: 'Intermediate',
-    legend: [['request', '#f3b47f'], ['good result', '#9fd28f'], ['data', '#efb041', 1], ['trace and notes', '#b79ce6'], ['failure', '#e5534b', 1]],
+  window.LESSON_STAGE = { id: 'w12d7', title: 'Checkpoint', level: 'Beginner',
+    legend: [['call', '#f3b47f'], ['answer', '#9fd28f'], ['data', '#b79ce6'], ['fault', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();

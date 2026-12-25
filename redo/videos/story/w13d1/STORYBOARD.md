@@ -1,216 +1,188 @@
 # Tracing: storyboard
 
-**Claim:** Record each turn as a tree of timed steps, keep the private words out, and read it from the top to the first step that looks wrong.
+**Claim:** Record each step of a message as a span with its time, keep the private words out, and read the tree from the top to the first step that looks wrong.
 
-**The idea:** One log line for a whole turn says that it failed, but not where. It is like a parcel that is only 'not delivered'. When each station scans the label and writes a line, the trip shows the station with the mistake. A trace does this for a turn: one span for each step, with its time, its numbers and its parent.
+**The idea:** The helper of a bill app gives a bad reply, and the log has one line. Daniel cannot see which of three steps failed. A new bathroom has the same problem: the bill has one line, but a work list has one line for each job, and smaller jobs under it. A trace is such a list for one message: one span for each step, with its time, its facts and its parent.
 
 | Real thing | In the story |
 |---|---|
-| One log line for the turn | The website says: not delivered |
-| The trace | The tracking page of the parcel |
-| A span | One station with its scan |
-| Numbers, and no private text | The scanner reads the label, and the box stays closed |
-| The answer step refused, with the rule in its text | The driver had the right address, and brought the parcel back |
+| One log line for the full message | A bill with one line |
+| The trace | The work list |
+| A span | One line of the list |
+| A child span | A smaller job under a job |
+| The first step that looks wrong | The shower with no seal |
 
 ## Where the comparison stops
 
-1. A parcel has a row of stations. A trace is a tree, because a step can have steps inside it.
-2. Nobody samples a parcel, but a large system can keep only some traces. The lesson does not need this.
-3. All times, ids and names of the spans come from the page. The two log times of the parcel are examples.
+1. A work list is a proof for the customer. A trace is only for the developer, and it can have gaps. Step 4 says it.
+2. The times come from single runs with small local models. The bathroom is an example.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Zoe has only one line | Flat | 20 s |
-| 2 | Three steps ran | Flat | 22 s |
-| 3 | A parcel does not arrive | 3D | 24 s |
-| 4 | The trace is the full record | Flat | 23 s |
-| 5 | Where does the time go? | Flat | 19 s |
-| 6 | A span opens, works and closes | Flat | 19 s |
-| 7 | Each span finds its parent | Flat | 22 s |
-| 8 | An error stays in the tree | Flat | 21 s |
-| 9 | Numbers in, words out | Flat | 21 s |
-| 10 | The label, not the box | 3D | 17 s |
-| 11 | Turn the text on with care | Flat | 21 s |
-| 12 | Find the turns with a problem | Flat | 21 s |
-| 13 | A web viewer counts each span | Flat | 19 s |
-| 14 | Read from the top | Flat | 23 s |
-| 15 | The answer step had the rule | Flat | 21 s |
-| 16 | The driver had the address | 3D | 20 s |
-| 17 | Stop at the first wrong step | Flat | 25 s |
+| 1 | The closed box |  | 35 s |
+| 2 | Three steps, one fault |  | 26 s |
+| 3 | The new bathroom |  | 28 s |
+| 4 | The same in the helper |  | 29 s |
+| 5 | The tree of one question |  | 27 s |
+| 6 | One block around each step |  | 25 s |
+| 7 | How a span finds its parent |  | 25 s |
+| 8 | Numbers in, words out |  | 24 s |
+| 9 | Find the right tree |  | 22 s |
+| 10 | Read from the top |  | 39 s |
+| 11 | Where does the time go? |  | 25 s |
+| 12 | Where do you keep your traces? |  | 31 s |
+| 13 | Dos and don’ts |  | 33 s |
+| 14 | The whole picture, and your turn |  | 31 s |
 
-Total: about 5:58.
+Total: about 6:42.
 
-### 1. Zoe has only one line
+### 1. The closed box
 
-**Picture:** Ana asks the helper. The refusal comes. At the right, the log of Zoe with its one line.
+**Picture:** A question goes as a solid block into a closed, dark box, the helper. A wrong reply comes out and turns to clay. The log has one line. Then the box becomes glass, and three steps stand in it. The name of the topic.
 
-1. Ana asks the bill-pay helper a question: can she schedule a payment for next year?
-2. The helper answers that it does not know.
-3. Zoe built this helper, and she wants to repair it.
-4. But her log has only one line for the whole turn.
-5. It says: policy question, one second, no answer.
+1. A customer asks the helper of a bill app: can I schedule a payment for next year?
+2. The helper says that it does not know. But the help pages have the rule.
+3. So one step in the helper failed. The log has only one line: a question, one second, no answer.
+4. It is like a closed box. The developer sees what goes in and what comes out, and nothing between.
+5. Tracing opens this box. Your code writes down each step, with its time.
+6. You learn how to record the steps, what to leave out, and how to find the one that failed.
 
-### 2. Three steps ran
+### 2. Three steps, one fault
 
-**Picture:** The turn opens: router, search, answer step, in a row. Each one gets a question mark.
+**Picture:** Daniel with the issue, and the three steps of the helper in a row, each with a question mark.
 
-1. Three steps ran in that turn.
-2. The router, a small model call, picked the path.
-3. The search looked in the documents of the company.
-4. The answer step, the last model call, wrote the reply.
-5. Each of these steps can be the one that failed.
-6. The one line does not tell Zoe which step to repair.
+1. Daniel is the developer of this helper, and he must repair it.
+2. He knows that three steps run for each question.
+3. The router, a small model call, picks the way for the message.
+4. The search looks for the right text in the help pages.
+5. The answer step, a second model call, writes the reply.
+6. Each of them can be the fault. If he only guesses, he can repair the wrong one.
 
-### 3. A parcel does not arrive
+### 3. The new bathroom
 
-**Picture:** The shop, the parcel hall and the van. Zoe waits for a lamp. The tracking page first has one line, then one line for each station.
+**Picture:** The bathroom with water on the floor, Daniel, and two papers: a bill with one line, and a work list with lines under lines.
 
-1. Zoe knows this problem from a parcel.
-2. She orders a lamp, and it does not arrive.
-3. If the website says only: not delivered, she learns nothing.
-4. But each station scans the parcel, and it writes a line with the time.
-5. The shop sent it, the parcel hall passed it on, and the van had it.
-6. Now she can see where the trip went wrong.
+1. Daniel knows this problem from his new bathroom. Water runs out of the shower.
+2. The bill says only: one bathroom, three days. This does not help him.
+3. A good company gives him a work list. Each job has one line, with a name and the time.
+4. Some jobs have smaller jobs inside. Under the plumber, he reads: the pipes, and the shower.
+5. He reads it from the top. At the shower, the seal is missing. Now he knows whom to call.
 
-### 4. The trace is the full record
+### 4. The same in the helper
 
-**Picture:** The names: the trace is the tracking page, a span is one station. Then the real tree with invoke_agent, chat and retrieval.
+**Picture:** A table with two columns: in the bathroom, in the helper.
 
-1. The same record of one turn has the name trace.
-2. Each step in it is a span: a small record with a start and an end.
-3. The whole turn is a span too, and it stands at the top.
-4. Under it come the router, the search and the answer step.
-5. So a trace is a tree, and one look shows all steps.
+1. Now the same in the helper. The work list is a trace, the record of one message and its reply.
+2. Each line is a span: one step, with a start and an end.
+3. A job inside a job is a child. So all spans of one message make a tree.
+4. One thing is different: a work list is a proof for the customer.
+5. A trace is only for you, and a crash can leave gaps. It is never the proof of a payment.
 
-### 5. Where does the time go?
+### 5. The tree of one question
 
-**Picture:** The seven spans of one pay request as bars on one time scale, with the real times.
+**Picture:** Four solid bars, one under the other. The top one is the full turn, and the three below are as long as their time.
 
-1. The tree also shows the time.
-2. On our test Mac, one pay request took about nine seconds.
-3. Its three calls of the agent model took almost all of that.
+1. This is the tree for the question of the customer, from a real run.
+2. At the top is the full turn: the message, and all that happens until the reply.
+3. Under it are its children: the router, the search, and the answer step.
+4. Each bar is as long as its time. The full turn took about one second.
+5. The answer step took most of it, and the search needed only ten thousandths of a second.
+
+### 6. One block around each step
+
+**Picture:** The code of one span in the editor, and the line that it writes into the file.
+
+1. In Python, a span is a with block around one step.
+2. At the start, the span gets an id, and its clock runs.
+3. Your code works inside the block, and it adds facts, such as the route.
+4. At the end, the span writes one line into a file, with its time.
+5. And if the step fails? The block still ends, and the line has the name of the error.
+
+### 7. How a span finds its parent
+
+**Picture:** A glass tray, the variable, with one place. The turn stands in it, then the router takes the place, and at its end the turn comes back.
+
+1. How does a span know its parent?
+2. One variable always holds the span that you are in now.
+3. The turn opens first, and it goes into this variable.
+4. Then the router opens. It finds its parent there, and it takes the place.
+5. When the router ends, the turn comes back. So the search finds the right parent too.
+6. And you pass no ids through your functions by hand.
+
+### 8. Numbers in, words out
+
+**Picture:** Solid blocks fall into the glass tray of a span: model, tokens, time, stop. The block with the words of the customer stays outside.
+
+1. What do you write into a span?
+2. The name of the model, the number of tokens, the time, and the reason why the model stopped.
+3. But not the question, and not the reply. They can hold private data, and many people read logs.
+4. For a test with fake data, Daniel can switch the text on.
+5. Even then, a mask hides card numbers, email addresses, and phone numbers.
+
+### 9. Find the right tree
+
+**Picture:** The terminal with the command for problems only, and the reply that carries its trace id.
+
+1. After one day, the file has many trees.
+2. A small viewer prints them, and one option shows only the turns with a problem.
+3. But a customer who complains does not know your file.
+4. So each reply also carries its trace id, the number that all spans of this turn share.
+5. With this id, Daniel finds the right tree in seconds.
+
+### 10. Read from the top
+
+**Picture:** The real tree in the terminal, line by line, with the first wrong step at the end.
+
+1. Now Daniel opens the tree of the bad reply, and he reads it from the top.
+2. The router says: this is a question about the rules. This is right.
+3. The search kept four texts. The tree has only their names, so he opens the first one.
+4. It says: at most sixty days ahead. So the search found the rule.
+5. The answer step has a note: the model refused. It had the rule, and it did not use it.
+6. So Daniel works on the prompt of the answer step, and he does not touch the search.
+7. If the search loses the rule, the answer fails too. So stop at the first step that looks wrong.
+
+### 11. Where does the time go?
+
+**Picture:** The tree of a payment request as solid bars: three long ones for the model, two that are almost nothing for the tools.
+
+1. A trace also shows where the time goes.
+2. Another customer asks for a payment. The helper calls a model three times, and uses two tools.
+3. In our test, the full turn took nine seconds, and the model calls took almost all of it.
 4. The two tools together needed less than four thousandths of a second.
-5. So a faster tool saves nothing here.
+5. So a faster tool saves nothing here. A shorter prompt or a smaller model can help.
 
-### 6. A span opens, works and closes
+### 12. Where do you keep your traces?
 
-**Picture:** Real Python code at the left, and at the right the record that fills in three moments.
+**Picture:** Three questions from top to bottom, each with its choice at the right.
 
-1. In the code, a span is a small block around one step.
-2. The block opens: the span gets an id, and the clock starts.
-3. Your code runs inside, and it adds facts, such as the route.
-4. The block closes: the span notes its time, and writes one line into a file.
+1. Which tools do you need for this?
+2. Does your program make only one model call? Then one log line is enough.
+3. Is it your own project, with several steps? Then a file and a small viewer are enough.
+4. Does a team look at the traces? Then take a viewer in the browser, such as Phoenix or Langfuse.
+5. A hosted viewer has a limit or a price for each span. So count your spans first.
+6. They all know the same names for spans, because OpenTelemetry is the common standard.
 
-### 7. Each span finds its parent
+### 13. Dos and don’ts
 
-**Picture:** The holder with the current span. The root goes in, the child reads it as its parent and takes its place, then the old one comes back.
+**Picture:** Two columns: four things to do and three things not to do, each with its reason.
 
-1. But how does a span know which turn it belongs to?
-2. One variable holds the span that you are in now.
-3. The router span opens, reads this variable, and finds its parent there.
-4. Then it puts itself into the variable.
-5. When it closes, the parent comes back.
-6. So you pass no ids through your functions by hand.
+1. Do give each step its own span: the router, the search, each model call, and each tool.
+2. Do write down numbers and names: the model, the tokens, the time.
+3. Do send the trace id with each reply.
+4. Do read a tree from the top.
+5. Do not trace only the model call. Then a fault in the search looks like a fault of the model.
+6. Do not write the words of customers into the log of the live app.
+7. And do not mask the ids of your spans. Then a span loses its tree.
 
-### 8. An error stays in the tree
+### 14. The whole picture, and your turn
 
-**Picture:** The demo tree with real times. The answer child fails with a TimeoutError, and still has its line. The root line comes last.
+**Picture:** The message, the tree of spans, the file, the viewer, and the first wrong step. Then three things to do.
 
-1. What if a step fails?
-2. Our small demo has three steps, and the last one stops with a timeout.
-3. Its span still closes, and it keeps the kind of the error.
-4. The error goes on to your code as before.
-5. The top span closes last, so its line is the last one in the file.
-
-### 9. Numbers in, words out
-
-**Picture:** Two columns: what a span keeps by default, and what stays out.
-
-1. What does a span keep?
-2. It keeps the model, the count of tokens, the time, and the reason for the stop.
-3. Tokens are the pieces of text that a model reads and writes.
-4. It leaves out the question of Ana and the reply.
-5. These words can hold private data, and many people can read a log.
-
-### 10. The label, not the box
-
-**Picture:** The parcel hall. The gate reads the label of the closed parcel. The box stays closed.
-
-1. The parcel hall does the same with the parcel.
-2. The scanner reads the label: the number, the place and the time.
-3. Nobody opens the box and writes down what is inside.
-4. The label is enough to find the station that made the mistake.
-
-### 11. Turn the text on with care
-
-**Picture:** The switch for the text, then the mask that hides a card number. The id is not masked.
-
-1. Sometimes Zoe needs the words, for a test with fake data.
-2. Then she turns the text on for this one run.
-3. Even then, a mask hides card numbers, email addresses and phone numbers.
-4. But the mask never touches the ids.
-5. A masked id breaks the link, and the span falls out of its tree.
-
-### 12. Find the turns with a problem
-
-**Picture:** The file with many trees. The viewer with the option problems keeps only the turn of Ana.
-
-1. After a day, the file holds many trees.
-2. A small viewer reads the file, and prints each turn as a tree.
-3. With one option, it shows only the turns where a step refused or failed.
-4. The helper also returns the trace id with each reply.
-5. So a complaint with this id leads to the right tree.
-
-### 13. A web viewer counts each span
-
-**Picture:** The units of one turn on a hosted plan: one for the trace and one for each span. Five, six and eight units.
-
-1. You can also use a viewer on the web.
-2. One hosted plan is free up to fifty thousand units in a month.
-3. The trace is one unit, and each span is one more.
-4. So one pay request with seven spans uses eight units.
-5. Count first, and then choose.
-
-### 14. Read from the top
-
-**Picture:** The real tree of Ana. The router and the search get their tick. The answer step waits with a question mark.
-
-1. Now Zoe opens the tree of Ana, and she reads it from the top.
-2. The router said policy, and that is right.
-3. The search kept four pieces of text, and the first one holds the rule.
-4. It says that you can schedule a payment up to sixty days ahead.
-5. Which step do you repair now?
-6. Pause, and make a guess.
-
-### 15. The answer step had the rule
-
-**Picture:** The answer span with model refused. Below it, the second question with ninety days, which gets the right no.
-
-1. The answer step is the one.
-2. The rule was in its text, and it still refused.
-3. In our test, it did this in every run.
-4. Then Zoe asks about a payment ninety days ahead, and the helper correctly says no.
-5. So the model can use the rule, but it does not turn next year into days.
-
-### 16. The driver had the address
-
-**Picture:** The van in the street with the parcel, the front door. The parcel hall stays as it is.
-
-1. It is the same with the lamp.
-2. The hall read the right address, and the driver had the parcel with that address.
-3. Still he brought it back.
-4. A new scanner in the parcel hall does not help here.
-5. Zoe talks to the driver, and in the helper she repairs the answer step.
-
-### 17. Stop at the first wrong step
-
-**Picture:** The four rules with small pictures, then the first command of the lab.
-
-1. Record each turn as a tree, with one span for each step.
-2. Keep the numbers, and leave the private words out.
-3. Read from the top, and stop at the first step that looks wrong.
-4. A later step often fails only because of an earlier one.
-5. In the lab, you add these spans to your own helper.
-6. Then you find the slowest step of one pay request.
+1. Look at the whole picture one more time.
+2. Each step opens a span, finds its parent, and writes one line at its end.
+3. The lines of one message make a tree, and the tree shows the step that failed.
+4. Now send the question of the customer to the helper of this lesson, and print its tree.
+5. Then ask the helper to pay a bill, and find the slowest step of this turn.
+6. At the end, look into the file: are the words of the customer in it?

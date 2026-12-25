@@ -39,7 +39,7 @@
  "sections": [
   {
    "h": "One line is not enough",
-   "body": "One log line for the whole turn cannot tell you. Ana asks \"Can I schedule a payment for next year?\". The helper replies with its refusal sentence, `I don't know based on the Acme BillPay docs.` The one line per turn of w12d3 says: policy, about 1 s, a refusal. But three steps ran in that turn:\n\n- the router, the small model call that picks a path\n- retrieval, the search of the policy docs\n- the answer call, which writes the reply\n\nSo give each step its own timed record. A span is one timed step with a name and a few facts. A step that runs inside another step is its child, so each turn becomes a tree of spans. The full tree is a trace. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/what-is-a-trace.html) define it as \"the complete record of all actions, messages, tool calls, and data retrievals\".\n\nOpenTelemetry (OTel) is the open standard for traces (w10d1). [Its blog](https://opentelemetry.io/blog/2026/genai-observability/) shows the shape of an agent, and the helper uses the same names:\n\n| Span | Stands for |\n|---|---|\n| `invoke_agent` | The full turn, at the top |\n| `chat` | One model call |\n| `execute_tool` | One tool call |\n\nOne look then shows where the time goes. On our test Mac, one pay request took 9.09 s and made 7 spans. The three model calls of the agent took 9.0 s together, and the router took 81 ms. The two tools took 0.7 ms and 2.9 ms.",
+   "body": "One log line for the whole turn cannot tell you. The customer asks \"Can I schedule a payment for next year?\". The helper replies with its refusal sentence, `I don't know based on the Acme BillPay docs.` The one line per turn of w12d3 says: policy, about 1 s, a refusal. But three steps ran in that turn:\n\n- the router, the small model call that picks a path\n- retrieval, the search of the policy docs\n- the answer call, which writes the reply\n\nSo give each step its own timed record. A span is one timed step with a name and a few facts. A step that runs inside another step is its child, so each turn becomes a tree of spans. The full tree is a trace. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/what-is-a-trace.html) define it as \"the complete record of all actions, messages, tool calls, and data retrievals\".\n\nOpenTelemetry (OTel) is the open standard for traces (w10d1). [Its blog](https://opentelemetry.io/blog/2026/genai-observability/) shows the shape of an agent, and the helper uses the same names:\n\n| Span | Stands for |\n|---|---|\n| `invoke_agent` | The full turn, at the top |\n| `chat` | One model call |\n| `execute_tool` | One tool call |\n\nThe lesson What to log and trace in an LLM app (w10d1) reads such a tree in a viewer. Here, your own code writes it.",
    "refs": [
     {
      "title": "What is a trace? (Hamel Husain and Shreya Shankar)",
@@ -52,33 +52,27 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "steps",
-    "title": "In one pay request, the model calls take 9.0 s and the tools take 4 ms",
-    "lead": "The 6 child spans of one turn, on one scale: the full width is the 9.09 s of the root span.",
-    "caption": "One run on our test Mac: the router on qwen3.5:4b, the agent on qwen3.5:9b. Two more runs took 6.3 s and 8.4 s, and the second agent call was the slowest each time."
-   },
    "try": {
     "title": "Read the lines of one turn",
     "minutes": 3,
     "steps": [
-     "Open the Ollama app. Ask Ana's question with its own trace file: `HELPER_TRACE=w13/try.jsonl uv run python -m helper.main \"Can I schedule a payment for next year?\"`.",
+     "Open the Ollama app. Ask the customer's question with its own trace file: `HELPER_TRACE=w13/try.jsonl uv run python -m helper.main \"Can I schedule a payment for next year?\"`.",
      "Pretty-print the last line: `tail -n 1 w13/try.jsonl | uv run python -m json.tool`.",
      "Print each line of the turn: `cat w13/try.jsonl`."
     ],
     "expect": "The last line is the root span, `invoke_agent bill-pay-helper`. On our test Mac it held `\"route\": \"policy\"`, `\"note\": \"model refused\"`, about 1,100 for `ms` and `\"cost_usd\": 0.0`. The three lines above it are the router, retrieval and the answer call, each with its own `ms`. The root line comes last, because a span writes its line when it closes."
    },
-   "q": "Ana gets a refusal. Which step of the helper gave it?",
+   "q": "A customer gets a refusal. Which step of the helper gave it?",
    "next": "How does the code record each step, and how does it build the tree?",
    "steps": [
     1,
-    4
+    5
    ],
-   "still": "3.9"
+   "still": "5.98"
   },
   {
    "h": "A span for each step",
-   "body": "A span is a Python `with` block, which runs its cleanup code also when the code inside raises an error. `helper/trace.py` keeps `write()` from w12d3 and adds `span()`, with three moments:\n\n1. It opens. It gets an id and reads its parent.\n2. Your code runs and adds facts, such as a route or token counts.\n3. It closes. It records its time and status, then writes one JSON line.\n\nThe parent link comes from a `ContextVar`, a Python variable whose value belongs to the code that runs now. It holds the span that you are inside. A new span reads it as its parent and puts itself there. When the span closes, the old value comes back. So no id goes through your functions by hand.\n\nIt plays the part of the MDC (mapped diagnostic context) in JVM logging, and it also works with `async` code. Ids have the OpenTelemetry sizes: 32 hex characters for a trace and 16 for a span. [The OpenTelemetry Python API](https://opentelemetry-python.readthedocs.io/en/latest/api/trace.html) formats a trace id as \"a 32-character hexadecimal string\".\n\nIf the code inside a span raises an exception, the span gets status `error` and the exception type. The exception then goes on up the stack. `w13/span_demo.py` shows this with no model. On our test Mac:\n\n| Span | Time | Status |\n|---|---|---|\n| Router child | 57.5 ms | ok |\n| Tool child | 120.3 ms | ok |\n| Answer child | | `error`, `TimeoutError` |\n| Root | 178.8 ms | ok, and its line came last |\n\nTwo limits come from the code. `chat()` in `llm.py` returns text only, so the router and answer spans have a time but no token counts. The agent spans of `agent.py` carry real counts, for example 759 tokens in and 31 out. When the turn ends, `helper/spend.py` prices every model call. On the local models, each turn showed `cost_usd` 0.0.",
+   "body": "A span is a Python `with` block, which runs its cleanup code also when the code inside raises an error. `helper/trace.py` keeps `write()` from w12d3 and adds `span()`, with three moments:\n\n1. It opens. It gets an id and reads its parent.\n2. Your code runs and adds facts, such as a route or token counts.\n3. It closes. It records its time and status, then writes one JSON line.\n\nTwo spans, one inside the other:\n\n```python\nwith trace.span(\"invoke_agent demo\") as root:             # the parent\n    with trace.span(\"chat fake-model\", step=\"router\") as a:   # its child\n        a[\"route\"] = \"account\"                            # a fact\n```\n\nThe parent link comes from a `ContextVar`, a Python variable whose value belongs to the code that runs now. It holds the span that you are inside. A new span reads it as its parent and puts itself there. When the span closes, the old value comes back. So no id goes through your functions by hand.\n\nIt plays the part of the MDC (mapped diagnostic context) in JVM logging, and it also works with `async` code. Ids have the OpenTelemetry sizes: 32 hex characters for a trace and 16 for a span. [The OpenTelemetry Python API](https://opentelemetry-python.readthedocs.io/en/latest/api/trace.html) formats a trace id as \"a 32-character hexadecimal string\".\n\nIf the code inside a span raises an exception, the span gets status `error` and the exception type. The exception then goes on up the stack. `w13/span_demo.py` shows this with no model. On our test Mac:\n\n| Span | Time | Status |\n|---|---|---|\n| Router child | 57.5 ms | ok |\n| Tool child | 120.3 ms | ok |\n| Answer child | 0 ms, because the demo raises the error at once | `error`, `TimeoutError` |\n| Root | 178.8 ms | ok, and its line came last |\n\nTwo limits come from the code. `chat()` in `llm.py` returns text only, so the router and answer spans have a time but no token counts. The agent spans of `agent.py` carry real counts, for example 759 tokens in and 31 out. When the turn ends, `helper/spend.py` prices every model call. On the local models, each turn showed `cost_usd` 0.0.",
    "refs": [
     {
      "title": "OpenTelemetry Python API: trace (readthedocs)",
@@ -90,7 +84,8 @@
     "id": "span",
     "title": "One span line names its own id and the id of its parent",
     "lead": "The line of the answer child from `w13/span_demo.py`, field by field.",
-    "caption": "A real line from the demo on our test Mac. The ids are cut to 8 characters here; in the file they have 32 and 16."
+    "caption": "A real line from the demo on our test Mac. The ids are cut to 8 characters here; in the file they have 32 and 16.",
+    "why": "all six fields of one line, with the parent id; the film shows only the name, the status and the time"
    },
    "try": {
     "title": "Build a span tree with no model",
@@ -112,14 +107,14 @@
    "q": "How does the code record each step, and how does it build the tree?",
    "next": "What does a span keep, and what must stay out of it?",
    "steps": [
-    5,
-    8
+    6,
+    7
    ],
-   "still": "7.8"
+   "still": "7.98"
   },
   {
    "h": "Numbers, not words",
-   "body": "Record the model, the tokens and the stop reason on every model span. Record prompt text only when you ask for it. Each fact on a span is an attribute, and [the OpenTelemetry post](https://opentelemetry.io/blog/2026/genai-observability/) lists the names that each tool knows:\n\n- `gen_ai.request.model`: the model\n- `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens`: the token counts\n- `gen_ai.response.finish_reasons`: why the model stopped\n\nThe same post says that by default \"no prompt content or tool arguments are captured\", because they can hold sensitive data. The helper copies that default: text goes into a span only when `HELPER_TRACE_CONTENT=1`. Use it for local runs on fake data, and keep it off in the deployed build.\n\nOn our test Mac, the root line of \"When does AutoPay run?\" held `route`, `ms`, `sources`, `note` and `cost_usd`, and no text. With capture on, it also held `input` and `output`. The output stopped after 300 characters, with `...` at the end.\n\nEven with capture on, `clean()` masks text that looks like a card number, an email address or a phone number. The card pattern takes any long run of digits, with no checksum test. So `order 1234-5678-9012-3456` also became `order [CARD]`. That costs nothing in a log, and a missed card number is a leak.\n\nOne trap: a 32-character hex id can hold 13 digits in a row, and the pattern masks that run. The span then loses its trace. **So `clean()` masks the text and never touches the ids.**\n\nFor real traces, [the FAQ on sensitive data by Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/how-can-i-do-error-analysis-when-production-traces-contain-sensitive-data.html) gives an order:\n\n1. Real data that you can inspect.\n2. Experts who can see it.\n3. Redacted traces. Check their output, because redaction tools can miss sensitive information.\n4. Synthetic data.",
+   "body": "Record the model, the tokens and the stop reason on every model span. Record prompt text only when you ask for it. Each fact on a span is an attribute, and [the OpenTelemetry post](https://opentelemetry.io/blog/2026/genai-observability/) lists the names that each tool knows:\n\n- `gen_ai.request.model`: the model\n- `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens`: the token counts\n- `gen_ai.response.finish_reasons`: why the model stopped\n\nThe same post says that by default \"no prompt content or tool arguments are captured\", because they can hold sensitive data. The helper copies that default: text goes into a span only when `HELPER_TRACE_CONTENT=1`. Use it for local runs on fake data, and keep it off in the deployed build.\n\nOn our test Mac, the root line of \"When does AutoPay run?\" held `route`, `ms`, `sources`, `note` and `cost_usd`, and no text. With capture on, it also held `input` and `output`. The output stopped after 300 characters, with `...` at the end.\n\nEven with capture on, `clean()` masks text that looks like a card number, an email address or a phone number. The card pattern takes any long run of digits, with no checksum test. So `order 1234-5678-9012-3456` also became `order [CARD]`. A hidden order number costs you nothing. A card number that stays in the log is a leak.\n\nOne trap: do not send the ids through `clean()`. A 32-character hex id can hold 13 digits in a row, and the pattern would replace them. Then the id fits no other span. **So `clean()` masks the text and never touches the ids.**\n\nFor real traces, [the FAQ on sensitive data by Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/how-can-i-do-error-analysis-when-production-traces-contain-sensitive-data.html) gives an order:\n\n1. Real data that you can inspect.\n2. Experts who can see it.\n3. Redacted traces. Check their output, because redaction tools can miss sensitive information.\n4. Synthetic data.",
    "refs": [
     {
      "title": "Inside the LLM call: GenAI observability with OpenTelemetry (OTel blog)",
@@ -136,7 +131,8 @@
     "id": "capture",
     "title": "The root line keeps numbers by default, and text only when you opt in",
     "lead": "The root span of \"When does AutoPay run?\", run twice on our test Mac.",
-    "caption": "Both runs gave the same answer and the same sources. Only the second line holds the words of the user."
+    "caption": "Both runs gave the same answer and the same sources. Only the second line holds the words of the user.",
+    "why": "the same turn written two times, without and with the text"
    },
    "try": {
     "title": "Turn text capture off and on",
@@ -152,14 +148,70 @@
    "q": "What does a span keep, and what must stay out of it?",
    "next": "The file now holds many trees. How do you find the one that failed?",
    "steps": [
-    9,
-    11
+    8,
+    8
    ],
-   "still": "10.8"
+   "still": "8.98"
   },
   {
    "h": "Find the right trace",
-   "body": "Read the JSON lines file with `helper/trace_view.py`. It prints each trace as a tree with times, and a `^ slowest step` line marks the slowest child.\n\n| You want | Add this |\n|---|---|\n| Only traces where a step refused, failed or was blocked | `--problems` |\n| One trace | The first characters of its trace id |\n\nA web UI is a choice. This lesson describes two, and it does not run them:\n\n- [Phoenix](https://arize.com/docs/phoenix/self-hosting/deployment-options/docker), the open-source viewer from Arize, is in the course `compose.yaml`, and `make up` starts it. Its docs give port 6006 for the \"UI and OTLP HTTP collector\" and port 4317 for gRPC. OTLP is the protocol that sends spans.\n- [Langfuse Cloud Hobby](https://langfuse.com/pricing.md) is a hosted plan with no card. It gives 50k units a month, 30 days of data and 2 users. Its FAQ says \"Each trace, observation, score, and facet result counts as one unit.\"\n\nCount the units before you choose. If each span is one observation, a turn costs one unit for the trace and one for each span. Our measured turns make 5 units for a policy answer, 6 for a bill lookup and 8 for a pay request. So 50k units cover about 6,250 pay requests a month, and eval runs count too.\n\nThis lesson does not run the export to a backend. `trace.py` can send each span with the OpenTelemetry SDK when `HELPER_OTLP` holds an address, such as `http://localhost:6006/v1/traces`. The SDK is not part of the course project, and we did not install it. We checked the names in the code against [the OTel Python exporter docs](https://opentelemetry.io/docs/languages/python/exporters/): `OTLPSpanExporter`, `TracerProvider`, `BatchSpanProcessor` and `Resource.create`. [The Phoenix project docs](https://arize.com/docs/phoenix/tracing/how-to-tracing/setup-tracing/setup-projects) name the resource attribute `openinference.project.name`, which the code sets.",
+   "body": "Read the JSON lines file with `helper/trace_view.py`. It prints each trace as a tree with times, and a `^ slowest step` line marks the slowest child.\n\n| You want | Add this |\n|---|---|\n| Only traces where a step refused, failed or was blocked | `--problems` |\n| One trace | The first characters of its trace id |\n\nMake each trace easy to find. `handle()` returns `trace_id` with each reply, and the API of w13d3 sends it to the caller. A complaint with that id leads to the right tree.",
+   "refs": [],
+   "try": {
+    "title": "List the problem traces",
+    "minutes": 3,
+    "steps": [
+     "Run two turns: `HELPER_TRACE=w13/try.jsonl uv run python -m helper.main \"When does AutoPay run?\" \"Can I schedule a payment for next year?\"`.",
+     "Print the problem traces only: `HELPER_TRACE=w13/try.jsonl uv run python -m helper.trace_view --problems`."
+    ],
+    "expect": "Only the second turn is in the `--problems` list, with `note=model refused`. The AutoPay turn has `note=ok`, so the list leaves it out."
+   },
+   "q": "The file now holds many trees. How do you find the one that failed?",
+   "next": "You have the tree. How do you read it?",
+   "steps": [
+    9,
+    9
+   ],
+   "still": "9.98"
+  },
+  {
+   "h": "Read from the top",
+   "body": "Read from the root down, and stop at the first step that looks wrong. A later step often fails only because of an earlier one. Three patterns cover most traces of the helper:\n\n| What you see | Where to look |\n|---|---|\n| A refusal, and nothing in `kept`, the list of chunks that retrieval kept | Gate 1 of w12d4 refused, because no chunk had a score over the limit: check the scores |\n| A refusal with good chunks in `kept` | The answer step, because the search did its job |\n| A slow turn | The children: in our pay request, the second agent call took 4.7 s of 9.1 s |\n\nThe question of the customer is the second pattern. On our test Mac, it got the refusal in 26 of 26 runs. In each tree, the router said `policy`, and retrieval kept `scheduled-payments.md#0` first. That chunk says that you can schedule a payment \"up to 60 days ahead\". The answer step had the rule, and it still refused.\n\nA second question shows the cause. \"Can I schedule a payment 90 days ahead?\" got a correct \"No\" with the chunk id in 20 of 20 runs. So the model can use the rule, but it does not turn \"next year\" into a number of days. The fix goes to the answer step, not to the search.",
+   "refs": [
+    {
+     "title": "What is a trace? (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/what-is-a-trace.html",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Read one tree from the top",
+    "minutes": 3,
+    "steps": [
+     "Copy the first 4 characters after the word `trace` in the output of the box before.",
+     "Print that trace alone: `HELPER_TRACE=w13/try.jsonl uv run python -m helper.trace_view` and the 4 characters.",
+     "Open the first page in `kept`: `cat rag/docs/scheduled-payments.md`. Does it have the rule?",
+     "Say for each line, from the top: right or wrong?"
+    ],
+    "expect": "A root, the router, retrieval and the answer call. The router and retrieval are right. The answer call has `note=model refused`."
+   },
+   "q": "You have the tree. How do you read it?",
+   "next": "The reply is right, but it is slow. Where does the time go?",
+   "steps": [
+    10,
+    10
+   ],
+   "still": "10.98"
+  },
+  {
+   "h": "Where the time goes",
+   "q": "The reply is right, but it is slow. Where does the time go?",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.98",
+   "next": "Which habits make a trace useful, and safe?",
    "refs": [
     {
      "title": "Deploy Phoenix with Docker (Arize docs)",
@@ -178,45 +230,13 @@
     }
    ],
    "fig": {
-    "id": "units",
-    "title": "A pay request uses 8 Langfuse units, and a policy answer uses 5",
-    "lead": "One unit for the trace and one for each span, from the span counts of our measured turns.",
-    "caption": "Span counts from runs on our test Mac. The count of one unit for each span assumes that Langfuse stores each span as one observation."
+    "id": "steps",
+    "title": "In one pay request, the model calls take 9.0 s and the tools take 4 ms",
+    "lead": "The 6 child spans of one turn, on one scale: the full width is the 9.09 s of the root span.",
+    "caption": "One run on our test Mac: the router on qwen3.5:4b, the agent on qwen3.5:9b. Two more runs took 6.3 s and 8.4 s, and the second agent call was the slowest each time.",
+    "why": "all six child spans with their times; the film shows them without the router"
    },
-   "try": {
-    "title": "List the problem traces",
-    "minutes": 4,
-    "steps": [
-     "Run two turns: `HELPER_TRACE=w13/try.jsonl uv run python -m helper.main \"When does AutoPay run?\" \"Can I schedule a payment for next year?\"`.",
-     "Print the problem traces only: `HELPER_TRACE=w13/try.jsonl uv run python -m helper.trace_view --problems`.",
-     "Copy the first 4 characters of the trace id. Print that trace alone: `HELPER_TRACE=w13/try.jsonl uv run python -m helper.trace_view` and the 4 characters."
-    ],
-    "expect": "Only the second turn is in the `--problems` list, with `note=model refused`. The AutoPay turn has `note=ok`, so the list leaves it out. The id prefix prints the same tree again: a root, the router, retrieval and the answer call."
-   },
-   "q": "The file now holds many trees. How do you find the one that failed?",
-   "next": "You have Ana's tree. How do you read it?",
-   "steps": [
-    12,
-    13
-   ],
-   "still": "12.9"
-  },
-  {
-   "h": "Read from the top",
-   "body": "Read from the root down, and stop at the first step that looks wrong. A later step often fails only because of an earlier one. Three patterns cover most traces of the helper:\n\n| What you see | Where to look |\n|---|---|\n| A refusal, and nothing in `kept`, the list of chunks that retrieval kept | Gate 1 refused: check the scores against the threshold |\n| A refusal with good chunks in `kept` | The answer step, because the search did its job |\n| A slow turn | The children: in our pay request, the second agent call took 4.7 s of 9.1 s |\n\nAna's question is the second pattern. On our test Mac, it got the refusal in 26 of 26 runs. In each tree, the router said `policy`, and retrieval kept `scheduled-payments.md#0` first. That chunk says that you can schedule a payment \"up to 60 days ahead\". The answer step had the rule, and it still refused.\n\nA second question shows the cause. \"Can I schedule a payment 90 days ahead?\" got a correct \"No\" with the chunk id in 20 of 20 runs. So the model can use the rule, but it does not turn \"next year\" into a number of days. The fix goes to the answer step, not to the search.\n\nMake each trace easy to find. `handle()` returns `trace_id` with each reply, and the API of w13d3 sends it to the caller. A complaint with that id leads to the right tree.",
-   "refs": [
-    {
-     "title": "What is a trace? (Hamel Husain and Shreya Shankar)",
-     "url": "https://hamel.dev/blog/posts/evals-faq/what-is-a-trace.html",
-     "kind": "read"
-    }
-   ],
-   "fig": {
-    "id": "readdown",
-    "title": "Read down: the router and the search were right, and the answer step refused",
-    "lead": "The three child spans of Ana's turn, in the order that they ran.",
-    "caption": "One of the 26 refused runs on our test Mac. The retrieval span keeps chunk ids and scores, never chunk text."
-   },
+   "body": "In this helper, the time goes into the model calls. On our test Mac, one pay request took 9.09 s and made 7 spans. The three model calls of the agent took 9.0 s together, and the router took 81 ms. The two tools took 0.7 ms and 2.9 ms.\n\nSo a faster database saves nothing here. Look at the prompt of the slowest call first.\n\nA web UI is a choice. This lesson describes two, and it does not run them:\n\n- [Phoenix](https://arize.com/docs/phoenix/self-hosting/deployment-options/docker), the open-source viewer from Arize, is in the course `compose.yaml`, and `make up` starts it. Its docs give port 6006 for the \"UI and OTLP HTTP collector\" and port 4317 for gRPC. OTLP is the protocol that sends spans.\n- [Langfuse Cloud Hobby](https://langfuse.com/pricing.md) is a hosted plan with no card. It gives 50k units a month, 30 days of data and 2 users. Its FAQ says \"Each trace, observation, score, and facet result counts as one unit.\"\n\nCount the units before you choose. If each span is one observation, a turn costs one unit for the trace and one for each span. A policy answer has 4 spans, so it makes 5 units. A question such as \"What do I owe?\" has 5 spans and makes 6 units. A pay request has 7 spans (the turn, the router, three model calls and two tools), so 8 units. So 50k units cover about 6,250 pay requests a month, and eval runs count too.\n\nThis lesson does not run the export to a backend. `trace.py` can send each span with the OpenTelemetry SDK when `HELPER_OTLP` holds an address, such as `http://localhost:6006/v1/traces`. The SDK is not part of the course project, and we did not install it. We checked the names in the code against [the OTel Python exporter docs](https://opentelemetry.io/docs/languages/python/exporters/): `OTLPSpanExporter`, `TracerProvider`, `BatchSpanProcessor` and `Resource.create`. [The Phoenix project docs](https://arize.com/docs/phoenix/tracing/how-to-tracing/setup-tracing/setup-projects) name the resource attribute `openinference.project.name`, which the code sets.",
    "try": {
     "title": "Find one slow span",
     "minutes": 4,
@@ -226,24 +246,35 @@
      "Read the line above `^ slowest step`. Then add up the times of the children, and compare the sum with the root."
     ],
     "expect": "On our test Mac, three runs gave 7 spans in 6.3 to 9.1 s. The slowest step was the second agent call each time, at 2.7 to 5.0 s. Each tool took 1 to 3 ms. The children added up to the root within 5 ms, so no time hides outside the tree."
-   },
-   "q": "You have Ana's tree. How do you read it?",
-   "next": "A trace shows what went wrong after the turn. w13d2 puts checks in front of the helper, so that some trouble never starts.",
+   }
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "Which habits make a trace useful, and safe?",
    "steps": [
-    14,
-    17
+    13,
+    14
    ],
-   "still": "15.9"
+   "still": "13.98",
+   "refs": [
+    {
+     "title": "How can I do error analysis when traces contain sensitive data? (Hamel Husain and Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-can-i-do-error-analysis-when-production-traces-contain-sensitive-data.html",
+     "kind": "read"
+    }
+   ],
+   "next": "A trace shows what went wrong after the turn. w13d2 puts checks in front of the helper, so that some trouble never starts.",
+   "body": "Each habit is one line or one setting in the code of this lesson:\n\n| Do | How |\n|---|---|\n| Open a span for the search and each tool too | `with trace.span(\"retrieval policy-docs\")`, `\"execute_tool ...\"` |\n| Add facts when you learn them | `a[\"kept\"] = ids`, inside the block |\n| Give each test its own file | `HELPER_TRACE=w13/try.jsonl` |\n| Set a time limit on each model call | A call that hangs writes no line until it ends |\n\n| Do not | Why |\n|---|---|\n| Set `HELPER_TRACE_CONTENT=1` in the deployed build | The words of customers go into the file |\n| Run `clean()` over the ids | A hex id can look like a card number, and the span loses its trace |\n| Use a trace as the record of money | It can be cut short or sampled. The payments table is the record |\n\nNext action: do the task below, and add the missing spans to your own helper."
   }
  ],
  "analogy": "A trace is like the itemized statement for one payment request. Each line is one step, with its time and its cost. When the total looks wrong, you read the lines and find the one that is off. The analogy breaks on trust. A card statement is the complete record of money. A trace is a debug record that can be cut short or sampled, so it is never the record of a payment.",
  "diagram": "<svg viewBox=\"0 0 520 304\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A waterfall of one traced pay request on our test Mac, 9.09 seconds. The root span invoke_agent covers the whole turn. Inside it, in time order: the router call, agent call 1, a tool call, agent call 2, a second tool call and agent call 3. The three agent calls fill almost all of the time.\"><text class=\"ts\" x=\"330\" y=\"22\" font-size=\"11\" text-anchor=\"middle\">time runs left to right · 9.09 s in all</text><rect class=\"bx\" x=\"150.0\" y=\"34\" width=\"362.0\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"51\" font-size=\"13\">invoke_agent</text><rect class=\"bxt\" x=\"150.0\" y=\"68\" width=\"6.0\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"85\" font-size=\"13\">chat router</text><rect class=\"bxo\" x=\"153.3\" y=\"102\" width=\"28.5\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"119\" font-size=\"13\">chat agent 1</text><rect class=\"bxp\" x=\"181.8\" y=\"136\" width=\"6.0\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"153\" font-size=\"13\">execute_tool</text><rect class=\"bxo\" x=\"181.9\" y=\"170\" width=\"188.2\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"187\" font-size=\"13\">chat agent 2</text><rect class=\"bxp\" x=\"370.1\" y=\"204\" width=\"6.0\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"221\" font-size=\"13\">execute_tool</text><rect class=\"bxo\" x=\"370.3\" y=\"238\" width=\"141.7\" height=\"24\" rx=\"6\"/><text class=\"t\" x=\"8\" y=\"255\" font-size=\"13\">chat agent 3</text><text class=\"ts\" x=\"260\" y=\"292\" font-size=\"11\" text-anchor=\"middle\">one pay request: each bar is a span inside the root</text></svg>",
  "diagram_caption": "One pay request as a waterfall: the root span covers the turn, and each child is one step. The tools are so short that their bars are thin lines.",
  "worked": {
-  "title": "Which step made Ana's question refuse?",
+  "title": "Which step made the customer's question refuse?",
   "steps": [
    {
-    "say": "Ana's question refuses on our test Mac. Ask it three times with text capture on. That is fine here, because the data is fake.",
+    "say": "The customer's question refuses on our test Mac. Ask it three times with text capture on. That is fine here, because the data is fake.",
     "code": "HELPER_TRACE_CONTENT=1 uv run python -m helper.main \"Can I schedule a payment for next year?\" \\\n  \"Can I schedule a payment for next year?\" \"Can I schedule a payment for next year?\"\n[policy, 1291 ms, trace 58a2c862]\nI don't know based on the Acme BillPay docs.\n[policy, 896 ms, trace 6826ab1b]\nI don't know based on the Acme BillPay docs.\n[policy, 953 ms, trace 684a982c]\nI don't know based on the Acme BillPay docs.\n",
     "lang": "text"
    },
@@ -258,7 +289,7 @@
     "lang": ""
    },
    {
-    "say": "The answer span carries `note=model refused`. The model had the rule and still gave the refusal sentence. With capture on, the root line also shows the input and the refusal, so you see what Ana saw.",
+    "say": "The answer span carries `note=model refused`. The model had the rule and still gave the refusal sentence. With capture on, the root line also shows the input and the refusal, so you see what the customer saw.",
     "code": "",
     "lang": ""
    },
@@ -302,7 +333,7 @@
   }
  ],
  "kotlin": "On Quarkus, you rarely write model spans by hand. [The Quarkus LangChain4j observability docs](https://docs.quarkiverse.io/quarkus-langchain4j/dev/observability.html) say that traces are on when `quarkus-opentelemetry` is part of the application. Each AI service method creates its own span, and tool calls also create a span. Text capture is off by default, and four switches turn it on:\n\n- `quarkus.langchain4j.tracing.include-prompt`\n- `quarkus.langchain4j.tracing.include-completion`\n- `quarkus.langchain4j.tracing.include-tool-arguments`\n- `quarkus.langchain4j.tracing.include-tool-result`\n\nThe same page says that the `quarkus-langfuse` extension sets all four to `true`. So turn them off in the deployed profile.\n\nFor your own steps, such as the money rules, add a span with the OpenTelemetry API. The names below come from [the OpenTelemetry Java API docs](https://opentelemetry.io/docs/languages/java/api/). We did not run this code.\n\n```kotlin\nimport io.opentelemetry.api.GlobalOpenTelemetry\nimport io.opentelemetry.api.trace.Span\nimport io.opentelemetry.api.trace.StatusCode\n\nval tracer = GlobalOpenTelemetry.getOrNoop().getTracer(\"bill-pay-helper\")\n\nfun <T> span(name: String, block: (Span) -> T): T {\n    val span = tracer.spanBuilder(name).startSpan()\n    return span.makeCurrent().use {               // children find their parent through the current context\n        try { block(span) }\n        catch (e: Exception) { span.setStatus(StatusCode.ERROR); span.recordException(e); throw e }\n        finally { span.end() }\n    }\n}\n```",
- "mistake": "Tracing only the model call. Ana's refusal looks like a search failure until the retrieval span shows `scheduled-payments.md#0` kept first. Give retrieval and each tool call their own span, with ids and scores, so the trace names the step that failed.",
+ "mistake": "Tracing only the model call. The refusal of the customer's question looks like a search failure until the retrieval span shows `scheduled-payments.md#0` kept first. Give retrieval and each tool call their own span, with ids and scores, so the trace names the step that failed.",
  "tie_in": "You already know a record like this: the Event History in Temporal. Event History is complete and drives replay, so you can trust it with money. A trace is a debug record that can be cut short or sampled, and nothing replays it. So the payments table stays the record of money.",
  "task": {
   "title": "Instrument the rest, then find the slowest step",
@@ -323,7 +354,7 @@
  },
  "explain_back": {
   "prompt": "Explain to a teammate, in 3 to 4 sentences, what a trace adds over one log line per turn. Mention spans, content capture and how you find the step that failed.",
-  "answer": "A trace records each step of one turn as a span, and all the spans hang from one root. With one line per turn, you only know that the turn refused. With spans, you read from the top and stop at the first step that looks wrong: for Ana's question, retrieval kept the 60-day rule and the answer step refused. By default, the spans hold numbers and ids only, and prompt text goes in only with content capture on, because text holds user data."
+  "answer": "A trace records each step of one turn as a span, and all the spans hang from one root. With one line per turn, you only know that the turn refused. With spans, you read from the top and stop at the first step that looks wrong: for the customer's question, retrieval kept the 60-day rule and the answer step refused. By default, the spans hold numbers and ids only, and prompt text goes in only with content capture on, because text holds user data."
  },
  "recap": [
   "A trace is the full record of one turn. Each step is a span, linked to its parent.",
@@ -354,7 +385,7 @@
     "Content capture off, plus the trace id in each reply"
    ],
    "answer": 3,
-   "why": "Metadata is enough to find the step that failed, as Ana's trace shows. The trace id links the complaint to its spans."
+   "why": "Metadata is enough to find the step that failed, as this trace shows. The trace id links the complaint to its spans."
   },
   {
    "q": "A traced turn makes about 6 Langfuse units. You run a 23-task eval suite with 3 trials, 20 times a month, all traced. About how many units is that?",
@@ -415,17 +446,19 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why one log line cannot name the step that failed",
-   "How a span opens, finds its parent and closes",
+   "Why one log line is not enough",
+   "How your code writes a tree of spans",
    "What a span keeps, and what stays out",
-   "How to find the trace of one bad turn",
-   "How to read a trace from the top"
+   "How to find the trace of one complaint",
+   "How to read a tree from the top",
+   "Where the time of a turn goes",
+   "Which habits make a trace useful and safe"
   ],
   "steps": [
    {
     "t": "One line is not enough",
     "sec": 0,
-    "b": "Ana asks the helper if she can schedule a payment for next year. The helper answers that it does not know. Zoe has only one log line for the whole turn, and it names no step. But three steps ran: the router, the search and the answer.",
+    "b": "The question goes in, and a refusal comes back to the customer. Daniel looks into the log and finds one line for this turn. The line has a time and a label, but no name of a step. Router, search or answer: each one can be the cause.",
     "c": [
      "warn",
      "The problem",
@@ -445,7 +478,7 @@
    {
     "t": "Numbers, not words",
     "sec": 2,
-    "b": "A span keeps numbers: the model, the tokens and the time. It leaves out the words of Ana, because they can hold private data. For a test with fake data, Zoe can turn the text on. Even then, a mask hides card numbers, but it never touches the ids.",
+    "b": "The model name and the counts go into the trace file. The words of the customer stop here, because they can be private. Only a test with fake data may switch the text on. A card number becomes [CARD], and each id stays as it is.",
     "c": [
      "warn",
      "Rule",
@@ -455,26 +488,46 @@
    {
     "t": "Find the right trace",
     "sec": 3,
-    "b": "A small viewer reads the file and prints each turn as a tree. With one option, it shows only the turns where a step went wrong. A web viewer is a choice, and a hosted one counts every span. One pay request uses 8 units there, so Zoe counts before she chooses.",
+    "b": "A small viewer reads the file and prints each turn as a tree. With one option, it shows only the turns where a step went wrong. Each reply carries its trace id, so a complaint leads to one tree.",
     "c": [
      "tip",
      "Tip",
-     "Read the file first. Add a web viewer only when you need one."
+     "The first characters of the id are enough for the viewer."
     ]
    },
    {
     "t": "Read from the top",
     "sec": 4,
-    "b": "Zoe opens the tree of Ana, and she reads it from the top. The router chose the right path, so she goes on. The search found the rule: at most 60 days ahead. The answer step had this rule and still refused, so she repairs that step.",
+    "b": "First line: the turn, with its route. The router chose policy, and this fits the question. The list of the search starts with the page about scheduled payments, so it is good. The last call has the note model refused, and here Daniel stops.",
     "c": [
      "insight",
      "Key idea",
      "Stop at the first step that looks wrong."
     ]
+   },
+   {
+    "t": "Where the time goes",
+    "sec": 5,
+    "b": "A customer asks for a payment, and this turn takes 9 seconds. The three model calls fill this time. Both tools are ready after 4 milliseconds, so look at the prompt first.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Repair the slowest step first. The tree names it."
+    ]
+   },
+   {
+    "t": "Dos and don’ts",
+    "sec": 6,
+    "b": "Search and tools get a span too, next to the model calls. The live app writes no text of a customer into this file. Money has its own record: the payments table.",
+    "c": [
+     "next",
+     "Rule",
+     "Give each step its own span, before you need it."
+    ]
    }
   ]
  },
- "lead": "Ana asks the bill-pay helper if she can schedule a payment for next year, and it says that it does not know. Zoe built the helper, and one log line cannot tell her which step failed.",
+ "lead": "The helper tells a customer that it does not know a rule, but the rule is in the help pages. One log line cannot say which step failed. In this lesson, your code writes down each step, and you read the tree.",
  "form": "one-video",
  "video": "w13d1-concept"
 }

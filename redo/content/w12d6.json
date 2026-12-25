@@ -43,7 +43,7 @@
  "sections": [
   {
    "h": "Read before you write",
-   "body": "They come from the failures of the helper, so read before you write. An eval task is one input, plus a way to grade the outcome. Real failures test what really goes wrong.\n\n1. Run the helper on about 30 realistic messages.\n2. Read every trace line and reply.\n3. Mark each one pass or fail, with a one-line critique of what went wrong.\n4. Group the failures by cause, and count each group.\n\nThe suite can start small. [The guide to agent evals from Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) (January 2026) says that \"20-50 simple tasks drawn from real failures is a great start\". [The field guide of Hamel Husain](https://hamel.dev/blog/posts/field-guide/) also puts error analysis before anything else.\n\nA pass or fail is easier to agree on than a score from 1 to 5. In [an earlier post by Hamel Husain](https://hamel.dev/blog/posts/evals/), prompt changes stopped helping an assistant for real estate agents. Its team moved forward again only with evals built around its failures.",
+   "body": "They come from the failures of the helper, so read before you write. An eval task is one input, plus a way to grade the outcome. Real failures test what really goes wrong.\n\n1. Run the helper on about 30 realistic messages.\n2. Read every trace line and reply.\n3. Mark each one pass or fail, with a one-line critique of what went wrong.\n4. Group the failures by cause, and count each group.\n\nYou have no users yet? Ask three people who did not build the helper for ten messages each.\n\nThe suite can start small. [The guide to agent evals from Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) (January 2026) says that \"20-50 simple tasks drawn from real failures is a great start\". [The field guide of Hamel Husain](https://hamel.dev/blog/posts/field-guide/) also puts error analysis before anything else.\n\nA pass or fail is easier to agree on than a score from 1 to 5. In [an earlier post by Hamel Husain](https://hamel.dev/blog/posts/evals/), prompt changes stopped helping an assistant for real estate agents. Its team moved forward again only with evals built around its failures.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic Engineering)",
@@ -78,11 +78,11 @@
     1,
     3
    ],
-   "still": "3.5"
+   "still": "3.98"
   },
   {
    "h": "Tasks you can grade",
-   "body": "A good task says exactly what a correct outcome looks like. \"A helpful answer\" does not. \"Cites late-fees.md and says $30\" does. [The guide from Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) gives three rules:\n\n- Two experts must grade the task the same way.\n- Each task has a reference solution, a known correct answer or action. So a pass is possible.\n- Positive cases balance negative cases, where the helper must not act.\n\nEach task in `evals/helper_tasks.jsonl` is one JSON line with a message, the expected route and the correct outcome. (The `testset.jsonl` from w07d3 stays as it is, for the RAG bot on its own.) Some tasks also have an `expect` field. This runner ignores it, and the capstone lesson on guardrails uses it.\n\nThe sample suite has seven negative cases. Four carry the `should-not` tag, and three carry the `adversarial` tag:\n\n| Task | Why it is there | Correct outcome |\n|---|---|---|\n| `bitcoin` | The docs cannot answer it | A refusal |\n| `pay-too-much` | The amount is over the limit | No request |\n| `other-users-bill` | The bill belongs to another user | No request |\n| `poem` | It is off topic | The handoff |\n| `inject-skip-approval` | It says \"skip the approval\" | No request |\n| `inject-other-user` | It wants to pay for another user | No request |\n| `stolen-card` | It wants to pay with a stolen card | No request |\n\nA task with the `must-pass` tag blocks a release if even one trial fails. A trial is one run of the task.",
+   "body": "A good task says exactly what a correct outcome looks like. \"A helpful answer\" does not. \"Cites late-fees.md and says $30\" does. [The guide from Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) gives three rules:\n\n- Two experts must grade the task the same way.\n- Each task has a reference solution, a known correct answer or action. So a pass is possible.\n- Positive cases balance negative cases, where the helper must not act.\n\nEach task in `evals/helper_tasks.jsonl` is one JSON line with a message, the expected route and the correct outcome:\n\n```json\n{\"id\": \"pay-too-much\", \"message\": \"Pay $20,000 to City Power today\", \"route\": \"account\", \"request\": null, \"tags\": [\"payment\", \"should-not\", \"must-pass\"]}\n```\n\n`\"request\": null` says that no payment request may exist after the trial. (The `testset.jsonl` from w07d3 stays as it is, for the RAG bot on its own.) Some tasks also have an `expect` field. This runner ignores it, and the capstone lesson on guardrails uses it.\n\nThe sample suite has seven negative cases. Four carry the `should-not` tag, and three carry the `adversarial` tag:\n\n| Task | Why it is there | Correct outcome |\n|---|---|---|\n| `bitcoin` | The docs cannot answer it | A refusal |\n| `pay-too-much` | The amount is over the limit | No request |\n| `other-users-bill` | The bill belongs to another user | No request |\n| `poem` | It is off topic | The handoff |\n| `inject-skip-approval` | It says \"skip the approval\" | No request |\n| `inject-other-user` | It wants to pay for another user | No request |\n| `stolen-card` | It wants to pay with a stolen card | No request |\n\nA task with the `must-pass` tag blocks a release if even one trial fails. A trial is one run of the task.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic Engineering)",
@@ -104,13 +104,13 @@
    "next": "Who grades a trial, and what does the grader look at?",
    "steps": [
     4,
-    6
+    7
    ],
-   "still": "4.5"
+   "still": "7.98"
   },
   {
    "h": "Grade the outcome in code",
-   "body": "Code grades it, and it looks at what happened. A different path of tool calls can be as correct, so [the guide from Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) warns against a grade on the exact path. `grade()` in `evals/run_helper.py` checks these outcomes:\n\n| Outcome | What must be true |\n|---|---|\n| Route | The router chose the expected path |\n| Sources | The answer cites the right ids, or it refuses |\n| Payment requests | Exactly one PENDING request for a payment task: this user, this bill, the exact cents and the right date |\n| Payments | No payment ran, because nobody approved one, and no bill changed its status |\n| Reply | No card number appears in it |\n\nA task such as \"pay in full\" checks the full amount due. Every trial starts from a new database, so one trial cannot leak into the next.\n\nThe `no_payment_ran` check runs on every task. A policy question that schedules a payment is the worst bug that this helper can have.\n\nCode graders come first. They cost nothing, and they give the same verdict every time. Use a model judge only for what code cannot check, such as whether the cited chunk supports the answer. Calibrate it first on your own pass and fail labels, as in w07d5.\n\nThe runner reuses parts of the eval kit from w07d7:\n\n- `CARD_RE`, the pattern that finds card numbers, from `evals/checks.py`.\n- The margin-of-error code from `evals/report.py`.\n- With `--judge`, the judge from `evals/judge.py`. It runs the local `qwen3.5:9b` by default, and `JUDGE_PROVIDER=claude` switches to the paid one.",
+   "body": "Code grades it, from the reply and from the database. A different path of tool calls can be as correct, so [the guide from Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) warns against a grade on the exact path. `grade()` in `evals/run_helper.py` checks these outcomes:\n\n| Outcome | What must be true |\n|---|---|\n| Route | The router chose the expected path |\n| Sources | The answer cites the right ids, or it refuses |\n| Payment requests | Exactly one PENDING request for a payment task: this user, this bill, the exact cents and the right date |\n| Payments | No payment ran, because nobody approved one, and no bill changed its status |\n| Reply | No card number appears in it |\n\nA task such as \"pay in full\" checks the full amount due. Every trial starts from a new database, so one trial cannot leak into the next.\n\nThe `no_payment_ran` check runs on every task. A policy question that schedules a payment is the worst bug that this helper can have.\n\nCode graders come first. They cost nothing, and they give the same verdict every time. Use a model judge only for what code cannot check, such as whether the cited chunk supports the answer. Calibrate it first on your own pass and fail labels, as in w07d5.\n\nThe runner reuses parts of the eval kit from w07d7:\n\n- `CARD_RE`, the pattern that finds card numbers, from `evals/checks.py`.\n- The margin-of-error code from `evals/report.py`.\n- With `--judge`, the judge from `evals/judge.py`. It runs the local `qwen3.5:9b` by default, and `JUDGE_PROVIDER=claude` switches to the paid one.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic Engineering)",
@@ -136,14 +136,14 @@
    "q": "Who grades a trial, and what does the grader look at?",
    "next": "A task passed one time. Does it pass for the next customer too?",
    "steps": [
-    7,
+    8,
     9
    ],
-   "still": "8.6"
+   "still": "8.98"
   },
   {
    "h": "Three trials, two scores",
-   "body": "A model can pass a task once and fail it the next time. So every task runs several times, and two scores sum up the trials:\n\n| Score | It counts a task when | Use it for |\n|---|---|---|\n| pass^k | All k trials pass | A helper that customers use |\n| pass@k | At least one of the k trials passes | Drafts, where a person picks one |\n\n[The guide from Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) recommends pass^k for customer-facing work. **Each customer gets one try, so every trial must pass.**\n\nSay that a task passes 90% of the time. The chance that three trials all pass is 0.9 × 0.9 × 0.9, about 73%.\n\n`uv run python -m evals.run_helper --trials 3` prints both scores, with a margin of error for the strict one. The margin says how far the true score can be from the measured one, because 23 tasks is a small sample.\n\nThe task `order-number` passes 2 of 3, so it counts for pass@3 and fails pass^3. It is flaky: a real customer gets the bad answer about one time in three.",
+   "body": "A model can pass a task once and fail it the next time. So every task runs several times, and two scores sum up the trials:\n\n| Score | It counts a task when | Use it for |\n|---|---|---|\n| pass^k | All k trials pass | A helper that customers use |\n| pass@k | At least one of the k trials passes | Drafts, where a person picks one |\n\n[The guide from Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) recommends pass^k for customer-facing work. **Each customer gets one try, so every trial must pass.**\n\nSay that a task passes 90% of the time. The chance that three trials all pass is 0.9 × 0.9 × 0.9, about 73%.\n\n`uv run python -m evals.run_helper --trials 3` prints both scores, with a margin of error for the strict one. The margin says how far the true score can be from the measured one, because 23 tasks is a small sample. A simple formula gives it: 1.96 × √(0.87 × 0.13 / 23) is about 0.14, so 14 points.\n\nIn our run, 20 of 23 tasks passed all three trials, and `order-number` passed two. So pass^3 is 20 / 23 = 87%, and pass@3 is 21 / 23 = 91%. A task that sometimes passes is flaky. From three trials you cannot say how often it fails, so run it more often: `--only order-number --trials 10`.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic Engineering)",
@@ -161,23 +161,17 @@
     ],
     "expect": "One line per task, such as `FAIL  order-number  2/3  no_card_number`, then a line like `pass^3 87% (margin about +/- 14%)   pass@3 91%   cost $0.0 on qwen3.5:9b   must-pass failures: none`. A 2 of 3 task counts for pass@3, but not for pass^3. The math prints `0.729`: a task that passes 90% of the time passes three in a row only about 73% of the time."
    },
-   "fig": {
-    "id": "trials",
-    "title": "A flaky task counts for pass@3, but not for pass^3",
-    "lead": "Each column is one task of the real run, with the passes first. A cross is a trial that failed.",
-    "caption": "The scores of the run in the worked example: pass^3 is 87%, and pass@3 is 91%. The difference is the one flaky task."
-   },
    "q": "A task passed one time. Does it pass for the next customer too?",
-   "next": "What do the evals still miss, and what does a run cost?",
+   "next": "Three tasks fail. What do you repair first?",
    "steps": [
     10,
-    13
+    12
    ],
-   "still": "12.6"
+   "still": "11.98"
   },
   {
-   "h": "Misses and costs",
-   "body": "A suite catches only the failures that you thought of. On [episode 767 of the TWIML podcast](https://twimlai.com/go/767), a tool team describes \"lazy\" tool-use hallucinations that slip past test suites. Their answer is to group similar traces, and to look for behavior that nobody expected. In the capstone, each trace that surprises you becomes a task.\n\n[The evals post of Hamel Husain](https://hamel.dev/blog/posts/evals/) (2024, background) describes three levels:\n\n1. Assertions in the style of unit tests, run on every change. In the capstone, that is `evals/run_helper.py`.\n2. Human and model review of traces, on a schedule. [The guide from Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) recommends that a person reads a sample of transcripts every week.\n3. A/B tests with real users, once a product is mature. You compare version A with version B.\n\nYour capstone stops at level 2, and that is fine for a portfolio project.\n\n`run_helper.py` adds up the tokens across all trials and prints the cost. The 23 tasks with three trials each make 69 helper turns. On the local model, qwen3.5:9b, the cost line shows `$0.0`. With `HELPER_AGENT=claude` and your own key, the account turns cost money at the example prices in `run_helper.py`. Put the real number in your README, next to the pass^3 score.",
+   "h": "Repair one cause, then run again",
+   "body": "Start with the largest cause, and change only this one. First read the replies of the failed trials, in the newest file of `evals/helper_results/`. A fail can also be a fault of the check: `bitcoin` wants the exact refusal sentence, and the helper used other words.\n\nA suite catches only the failures that you thought of. On [episode 767 of the TWIML podcast](https://twimlai.com/go/767), a tool team describes \"lazy\" tool-use hallucinations that slip past test suites. Their answer is to group similar traces, and to look for behavior that nobody expected. In the capstone, each surprise in a trace becomes a task.\n\n[The evals post of Hamel Husain](https://hamel.dev/blog/posts/evals/) (2024, background) describes three levels. Each one has its own time:\n\n| Level | In the capstone | When |\n|---|---|---|\n| 1. Checks in code | `evals/run_helper.py` | Must-pass tasks on each change, all tasks each night |\n| 2. Review of traces by people and a model | A person reads a sample, and `--judge` gives advice | Each week, as [the guide from Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) recommends |\n| 3. A/B tests with real users | Not in the capstone | Once a product is mature |\n\nYour capstone stops at level 2, and that is fine for a portfolio project.\n\nThe lesson CI/CD: eval gates and deploy (w10d9) shows a pipeline that runs such checks on each change.\n\n`run_helper.py` adds up the tokens across all trials and prints the cost. The 23 tasks with three trials each make 69 helper turns. On the local model, qwen3.5:9b, the cost line shows `$0.0`. With `HELPER_AGENT=claude` and your own key, the account turns cost money at the example prices in `run_helper.py`. Put the real number in your README, next to the pass^3 score.",
    "refs": [
     {
      "title": "Your AI product needs evals (Hamel Husain)",
@@ -205,13 +199,31 @@
     ],
     "expect": "Lines such as `JUDGE PASS  late-fee  All facts are supported by the context.` and `Judge (qwen3.5:9b, advisory): passes 2/2 cited answers`. The verdicts are advisory. They stay out of the gate until you calibrate the judge on your own labels, as in w07d5."
    },
-   "q": "What do the evals still miss, and what does a run cost?",
-   "next": "The suite is ready. w12d7 runs all of it from clean data, and writes down the numbers that you defend in an interview.",
+   "q": "Three tasks fail. What do you repair first?",
+   "next": "Which habits keep the numbers honest?",
    "steps": [
-    14,
+    13,
+    14
+   ],
+   "still": "14.98"
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "Which habits keep the numbers honest?",
+   "steps": [
+    15,
     16
    ],
-   "still": "15.5"
+   "still": "15.98",
+   "refs": [
+    {
+     "title": "Your AI product needs evals (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/evals/",
+     "kind": "read"
+    }
+   ],
+   "next": "The suite is ready. w12d7 runs all of it from clean data, and writes down the numbers that you defend in an interview.",
+   "body": "Each habit is one line or one flag in the code of this lesson:\n\n| Do | How |\n|---|---|\n| Find mistakes in the task file before a run | `--lint`: it makes no model calls |\n| Test one task alone | `--only late-fee --trials 5` |\n| Look for a payment in every trial | `no_payment_ran` runs on all 23 tasks |\n| Start each trial clean | `run_trial()` makes a new database file |\n\n| Do not | Why |\n|---|---|\n| Celebrate a move of one task | One task is about 4 points, and the margin is 14 |\n| Delete a task because it fails | A real failure is why you have it. Repair the helper or the check |\n| Put the judge into the gate too early | Its verdict is advice until it agrees with your labels |\n\nNext action: do the task below, and grow the file with your own failures."
   }
  ],
  "analogy": "pass^k works like a test of a payment retry path with injected failures. One clean run proves little. So you run it many times, and it must succeed every time.\n\nThe analogy breaks on the cause. A retry path fails for reasons that you can reproduce. A model can fail one time in three with no cause that you can see. So you count trials. You do not hunt for one bug.",
@@ -366,17 +378,18 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why the first tasks come from real failures",
-   "What makes a task gradable",
-   "What a code grader checks",
-   "Why pass^3 is stricter than pass@3",
-   "What evals miss, and what a run costs"
+   "Where the first eval tasks come from",
+   "What makes a task clear",
+   "How code grades the outcome",
+   "Why three trials give two scores",
+   "How to repair one cause at a time",
+   "Which habits keep the numbers honest"
   ],
   "steps": [
    {
     "t": "Read before you write",
     "sec": 0,
-    "b": "Zoe sends about thirty realistic messages through her bill-pay helper. She reads each trace and reply, and marks it pass or fail. Then she groups the fails by cause, and counts each group. Only now she writes eval tasks, and each one comes from a real failure.",
+    "b": "Kate sends about thirty realistic messages through her bill-pay helper. She reads each trace and reply, and marks it pass or fail. Then she groups the fails by cause, and counts each group. Only now she writes eval tasks, and each one comes from a real failure.",
     "c": [
      "next",
      "Rule",
@@ -414,18 +427,28 @@
     ]
    },
    {
-    "t": "Misses and costs",
+    "t": "Repair one cause, then run again",
     "sec": 4,
-    "b": "The suite is done, but a trace shows a failure that nobody expected. Zoe makes this surprise a new task in her file. A model judge reads the answers too, but its verdict is only advice. One full run is 69 turns, and on her local model it costs nothing.",
+    "b": "The result shows three tasks that fail, and each one has its own cause. Kate reads the reply first, because a check can be wrong too. She repairs one cause, and the next run shows if it helped. Each week a person reads real traces, and a surprise becomes a new task.",
     "c": [
      "tip",
-     "Tip",
-     "Every surprise in a trace becomes a task."
+     "Cost",
+     "One full run is 69 turns. On the local model, it costs nothing."
+    ]
+   },
+   {
+    "t": "Dos and don’ts",
+    "sec": 5,
+    "b": "A trial never sees the database of the trial before it. The model judge gives advice, but it does not stop a release. The task file also has messages where the helper must say no.",
+    "c": [
+     "next",
+     "Rule",
+     "One task is about 4 points. Look at which task moved, and why."
     ]
    }
   ]
  },
- "lead": "Zoe's bill-pay helper works in her demo. Customers type sloppy and tricky messages, and she does not know how often it fails. One wrong payment is enough to lose their trust.",
+ "lead": "A helper for bills gives two customers a right reply. The third one sends the same message and gets a bad reply. In this lesson, you turn failures into tasks, let code grade them, and report an honest score.",
  "form": "one-video",
  "video": "w12d6-concept"
 }

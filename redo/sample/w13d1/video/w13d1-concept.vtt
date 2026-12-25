@@ -1,265 +1,238 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.346
-Ana asks the bill-pay helper a question: can she schedule a payment for next year?
+00:00:00.800 --> 00:00:05.534
+A customer asks the helper of a bill app: can I schedule a payment for next year?
 
-00:00:06.046 --> 00:00:08.050
-The helper answers that it does not know.
+00:00:06.434 --> 00:00:10.894
+The helper says that it does not know. But the help pages have the rule.
 
-00:00:08.750 --> 00:00:11.244
-Zoe built this helper, and she wants to repair it.
+00:00:12.594 --> 00:00:18.933
+So one step in the helper failed. The log has only one line: a question, one second, no answer.
 
-00:00:11.944 --> 00:00:14.231
-But her log has only one line for the whole turn.
+00:00:19.633 --> 00:00:25.196
+It is like a closed box. The developer sees what goes in and what comes out, and nothing between.
 
-00:00:14.931 --> 00:00:18.330
-It says: policy question, one second, no answer.
+00:00:25.896 --> 00:00:30.908
+Tracing opens this box. Your code writes down each step, with its time.
 
-00:00:20.530 --> 00:00:22.049
-Three steps ran in that turn.
+00:00:31.608 --> 00:00:35.809
+You learn how to record the steps, what to leave out, and how to find the one that failed.
 
-00:00:22.749 --> 00:00:25.419
-The router, a small model call, picked the path.
+00:00:38.009 --> 00:00:42.037
+Daniel is the developer of this helper, and he must repair it.
 
-00:00:26.119 --> 00:00:28.322
-The search looked in the documents of the company.
+00:00:42.737 --> 00:00:45.072
+He knows that three steps run for each question.
 
-00:00:29.022 --> 00:00:32.670
-The answer step, the last model call, wrote the reply.
+00:00:45.772 --> 00:00:49.537
+The router, a small model call, picks the way for the message.
 
-00:00:33.370 --> 00:00:35.967
-Each of these steps can be the one that failed.
+00:00:50.237 --> 00:00:53.164
+The search looks for the right text in the help pages.
 
-00:00:36.667 --> 00:00:39.528
-The one line does not tell Zoe which step to repair.
+00:00:53.864 --> 00:00:57.527
+The answer step, a second model call, writes the reply.
 
-00:00:41.728 --> 00:00:43.804
-Zoe knows this problem from a parcel.
+00:00:58.227 --> 00:01:02.585
+Each of them can be the fault. If he only guesses, he can repair the wrong one.
 
-00:00:44.504 --> 00:00:47.281
-She orders a lamp, and it does not arrive.
+00:01:04.785 --> 00:01:09.239
+Daniel knows this problem from his new bathroom. Water runs out of the shower.
 
-00:00:47.981 --> 00:00:51.353
-If the website says only: not delivered, she learns nothing.
+00:01:09.939 --> 00:01:14.637
+The bill says only: one bathroom, three days. This does not help him.
 
-00:00:52.053 --> 00:00:56.065
-But each station scans the parcel, and it writes a line with the time.
+00:01:15.337 --> 00:01:20.321
+A good company gives him a work list. Each job has one line, with a name and the time.
 
-00:00:56.765 --> 00:01:00.661
-The shop sent it, the parcel hall passed it on, and the van had it.
+00:01:21.021 --> 00:01:26.182
+Some jobs have smaller jobs inside. Under the plumber, he reads: the pipes, and the shower.
 
-00:01:01.361 --> 00:01:03.300
-Now she can see where the trip went wrong.
+00:01:26.882 --> 00:01:31.709
+He reads it from the top. At the shower, the seal is missing. Now he knows whom to call.
 
-00:01:05.500 --> 00:01:08.129
-The same record of one turn has the name trace.
+00:01:33.909 --> 00:01:41.454
+Now the same in the helper. The work list is a trace, the record of one message and its reply.
 
-00:01:08.829 --> 00:01:13.687
-Each step in it is a span: a small record with a start and an end.
+00:01:42.154 --> 00:01:46.073
+Each line is a span: one step, with a start and an end.
 
-00:01:14.387 --> 00:01:17.726
-The whole turn is a span too, and it stands at the top.
+00:01:46.773 --> 00:01:51.389
+A job inside a job is a child. So all spans of one message make a tree.
 
-00:01:18.426 --> 00:01:21.507
-Under it come the router, the search and the answer step.
+00:01:52.089 --> 00:01:55.451
+One thing is different: a work list is a proof for the customer.
 
-00:01:22.207 --> 00:01:25.777
-So a trace is a tree, and one look shows all steps.
+00:01:56.151 --> 00:02:01.391
+A trace is only for you, and a crash can leave gaps. It is never the proof of a payment.
 
-00:01:27.977 --> 00:01:29.476
-The tree also shows the time.
+00:02:03.591 --> 00:02:06.904
+This is the tree for the question of the customer, from a real run.
 
-00:01:30.176 --> 00:01:33.730
-On our test Mac, one pay request took about nine seconds.
+00:02:07.604 --> 00:02:12.869
+At the top is the full turn: the message, and all that happens until the reply.
 
-00:01:34.430 --> 00:01:37.654
-Its three calls of the agent model took almost all of that.
+00:02:13.569 --> 00:02:17.601
+Under it are its children: the router, the search, and the answer step.
 
-00:01:38.354 --> 00:01:41.784
+00:02:18.301 --> 00:02:23.126
+Each bar is as long as its time. The full turn took about one second.
+
+00:02:23.826 --> 00:02:28.663
+The answer step took most of it, and the search needed only ten thousandths of a second.
+
+00:02:30.863 --> 00:02:34.317
+In Python, a span is a with block around one step.
+
+00:02:35.017 --> 00:02:38.663
+At the start, the span gets an id, and its clock runs.
+
+00:02:39.363 --> 00:02:43.919
+Your code works inside the block, and it adds facts, such as the route.
+
+00:02:44.619 --> 00:02:48.506
+At the end, the span writes one line into a file, with its time.
+
+00:02:49.206 --> 00:02:54.149
+And if the step fails? The block still ends, and the line has the name of the error.
+
+00:02:56.349 --> 00:02:58.388
+How does a span know its parent?
+
+00:02:59.088 --> 00:03:02.143
+One variable always holds the span that you are in now.
+
+00:03:02.843 --> 00:03:06.266
+The turn opens first, and it goes into this variable.
+
+00:03:06.966 --> 00:03:11.204
+Then the router opens. It finds its parent there, and it takes the place.
+
+00:03:12.004 --> 00:03:16.498
+When the router ends, the turn comes back. So the search finds the right parent too.
+
+00:03:17.198 --> 00:03:20.128
+And you pass no ids through your functions by hand.
+
+00:03:22.328 --> 00:03:23.857
+What do you write into a span?
+
+00:03:24.557 --> 00:03:29.417
+The name of the model, the number of tokens, the time, and the reason why the model stopped.
+
+00:03:30.117 --> 00:03:35.701
+But not the question, and not the reply. They can hold private data, and many people read logs.
+
+00:03:36.401 --> 00:03:39.947
+For a test with fake data, Daniel can switch the text on.
+
+00:03:40.647 --> 00:03:45.053
+Even then, a mask hides card numbers, email addresses, and phone numbers.
+
+00:03:47.253 --> 00:03:49.556
+After one day, the file has many trees.
+
+00:03:50.256 --> 00:03:54.388
+A small viewer prints them, and one option shows only the turns with a problem.
+
+00:03:55.088 --> 00:03:57.970
+But a customer who complains does not know your file.
+
+00:03:58.670 --> 00:04:04.066
+So each reply also carries its trace id, the number that all spans of this turn share.
+
+00:04:04.766 --> 00:04:07.977
+With this id, Daniel finds the right tree in seconds.
+
+00:04:10.177 --> 00:04:14.719
+Now Daniel opens the tree of the bad reply, and he reads it from the top.
+
+00:04:15.419 --> 00:04:19.618
+The router says: this is a question about the rules. This is right.
+
+00:04:20.318 --> 00:04:25.536
+The search kept four texts. The tree has only their names, so he opens the first one.
+
+00:04:26.236 --> 00:04:30.923
+It says: at most sixty days ahead. So the search found the rule.
+
+00:04:31.623 --> 00:04:37.202
+The answer step has a note: the model refused. It had the rule, and it did not use it.
+
+00:04:37.902 --> 00:04:42.056
+So Daniel works on the prompt of the answer step, and he does not touch the search.
+
+00:04:42.756 --> 00:04:48.239
+If the search loses the rule, the answer fails too. So stop at the first step that looks wrong.
+
+00:04:50.439 --> 00:04:52.633
+A trace also shows where the time goes.
+
+00:04:53.333 --> 00:04:59.277
+Another customer asks for a payment. The helper calls a model three times, and uses two tools.
+
+00:04:59.977 --> 00:05:05.152
+In our test, the full turn took nine seconds, and the model calls took almost all of it.
+
+00:05:05.852 --> 00:05:08.893
 The two tools together needed less than four thousandths of a second.
 
-00:01:42.484 --> 00:01:44.377
-So a faster tool saves nothing here.
+00:05:09.593 --> 00:05:14.328
+So a faster tool saves nothing here. A shorter prompt or a smaller model can help.
 
-00:01:46.577 --> 00:01:49.509
-In the code, a span is a small block around one step.
+00:05:16.528 --> 00:05:18.265
+Which tools do you need for this?
 
-00:01:50.209 --> 00:01:54.405
-The block opens: the span gets an id, and the clock starts.
+00:05:18.965 --> 00:05:23.453
+Does your program make only one model call? Then one log line is enough.
 
-00:01:55.105 --> 00:01:58.241
-Your code runs inside, and it adds facts, such as the route.
+00:05:24.153 --> 00:05:29.178
+Is it your own project, with several steps? Then a file and a small viewer are enough.
 
-00:01:58.941 --> 00:02:03.354
-The block closes: the span notes its time, and writes one line into a file.
+00:05:29.878 --> 00:05:34.923
+Does a team look at the traces? Then take a viewer in the browser, such as Phoenix or Langfuse.
 
-00:02:05.554 --> 00:02:08.356
-But how does a span know which turn it belongs to?
+00:05:35.623 --> 00:05:40.677
+A hosted viewer has a limit or a price for each span. So count your spans first.
 
-00:02:09.056 --> 00:02:11.735
-One variable holds the span that you are in now.
+00:05:41.377 --> 00:05:46.165
+They all know the same names for spans, because OpenTelemetry is the common standard.
 
-00:02:12.435 --> 00:02:16.856
-The router span opens, reads this variable, and finds its parent there.
+00:05:48.365 --> 00:05:54.473
+Do give each step its own span: the router, the search, each model call, and each tool.
 
-00:02:17.556 --> 00:02:19.444
-Then it puts itself into the variable.
+00:05:55.173 --> 00:05:59.261
+Do write down numbers and names: the model, the tokens, the time.
 
-00:02:20.144 --> 00:02:22.120
-When it closes, the parent comes back.
+00:05:59.961 --> 00:06:02.623
+Do send the trace id with each reply.
 
-00:02:22.820 --> 00:02:25.138
-So you pass no ids through your functions by hand.
+00:06:03.323 --> 00:06:05.092
+Do read a tree from the top.
 
-00:02:27.338 --> 00:02:28.588
-What if a step fails?
+00:06:05.792 --> 00:06:10.637
+Do not trace only the model call. Then a fault in the search looks like a fault of the model.
 
-00:02:29.288 --> 00:02:33.333
-Our small demo has three steps, and the last one stops with a timeout.
+00:06:11.337 --> 00:06:14.657
+Do not write the words of customers into the log of the live app.
 
-00:02:34.033 --> 00:02:37.655
-Its span still closes, and it keeps the kind of the error.
+00:06:15.357 --> 00:06:20.156
+And do not mask the ids of your spans. Then a span loses its tree.
 
-00:02:38.355 --> 00:02:40.839
-The error goes on to your code as before.
+00:06:22.356 --> 00:06:24.297
+Look at the whole picture one more time.
 
-00:02:41.539 --> 00:02:45.645
-The top span closes last, so its line is the last one in the file.
+00:06:24.997 --> 00:06:30.089
+Each step opens a span, finds its parent, and writes one line at its end.
 
-00:02:47.845 --> 00:02:49.026
-What does a span keep?
+00:06:30.789 --> 00:06:35.426
+The lines of one message make a tree, and the tree shows the step that failed.
 
-00:02:49.726 --> 00:02:54.294
-It keeps the model, the count of tokens, the time, and the reason for the stop.
+00:06:36.126 --> 00:06:41.171
+Now send the question of the customer to the helper of this lesson, and print its tree.
 
-00:02:54.994 --> 00:02:58.355
-Tokens are the pieces of text that a model reads and writes.
+00:06:41.871 --> 00:06:46.772
+Then ask the helper to pay a bill, and find the slowest step of this turn.
 
-00:02:59.055 --> 00:03:01.617
-It leaves out the question of Ana and the reply.
-
-00:03:02.317 --> 00:03:06.419
-These words can hold private data, and many people can read a log.
-
-00:03:08.619 --> 00:03:10.841
-The parcel hall does the same with the parcel.
-
-00:03:11.541 --> 00:03:15.644
-The scanner reads the label: the number, the place and the time.
-
-00:03:16.344 --> 00:03:19.227
-Nobody opens the box and writes down what is inside.
-
-00:03:19.927 --> 00:03:22.858
-The label is enough to find the station that made the mistake.
-
-00:03:25.058 --> 00:03:28.567
-Sometimes Zoe needs the words, for a test with fake data.
-
-00:03:29.267 --> 00:03:31.549
-Then she turns the text on for this one run.
-
-00:03:32.249 --> 00:03:36.143
-Even then, a mask hides card numbers, email addresses and phone numbers.
-
-00:03:36.843 --> 00:03:38.818
-But the mask never touches the ids.
-
-00:03:39.518 --> 00:03:43.172
-A masked id breaks the link, and the span falls out of its tree.
-
-00:03:45.372 --> 00:03:47.957
-After a day, the file holds many trees.
-
-00:03:48.657 --> 00:03:52.291
-A small viewer reads the file, and prints each turn as a tree.
-
-00:03:52.991 --> 00:03:56.717
-With one option, it shows only the turns where a step refused or failed.
-
-00:03:57.417 --> 00:04:00.509
-The helper also returns the trace id with each reply.
-
-00:04:01.209 --> 00:04:03.974
-So a complaint with this id leads to the right tree.
-
-00:04:06.174 --> 00:04:08.443
-You can also use a viewer on the web.
-
-00:04:09.143 --> 00:04:12.369
-One hosted plan is free up to fifty thousand units in a month.
-
-00:04:13.069 --> 00:04:16.126
-The trace is one unit, and each span is one more.
-
-00:04:16.826 --> 00:04:20.023
-So one pay request with seven spans uses eight units.
-
-00:04:20.723 --> 00:04:22.507
-Count first, and then choose.
-
-00:04:24.707 --> 00:04:28.630
-Now Zoe opens the tree of Ana, and she reads it from the top.
-
-00:04:29.330 --> 00:04:31.903
-The router said policy, and that is right.
-
-00:04:32.603 --> 00:04:36.467
-The search kept four pieces of text, and the first one holds the rule.
-
-00:04:37.167 --> 00:04:40.557
-It says that you can schedule a payment up to sixty days ahead.
-
-00:04:41.257 --> 00:04:42.891
-Which step do you repair now?
-
-00:04:43.591 --> 00:04:45.100
-Pause, and make a guess.
-
-00:04:49.600 --> 00:04:51.235
-The answer step is the one.
-
-00:04:51.935 --> 00:04:54.969
-The rule was in its text, and it still refused.
-
-00:04:55.669 --> 00:04:58.079
-In our test, it did this in every run.
-
-00:04:58.779 --> 00:05:03.682
-Then Zoe asks about a payment ninety days ahead, and the helper correctly says no.
-
-00:05:04.382 --> 00:05:08.191
-So the model can use the rule, but it does not turn next year into days.
-
-00:05:10.391 --> 00:05:11.987
-It is the same with the lamp.
-
-00:05:12.687 --> 00:05:16.826
-The hall read the right address, and the driver had the parcel with that address.
-
-00:05:17.526 --> 00:05:18.926
-Still he brought it back.
-
-00:05:19.626 --> 00:05:22.892
-A new scanner in the parcel hall does not help here.
-
-00:05:23.592 --> 00:05:27.854
-Zoe talks to the driver, and in the helper she repairs the answer step.
-
-00:05:30.054 --> 00:05:33.366
-Record each turn as a tree, with one span for each step.
-
-00:05:34.066 --> 00:05:36.796
-Keep the numbers, and leave the private words out.
-
-00:05:37.496 --> 00:05:40.710
-Read from the top, and stop at the first step that looks wrong.
-
-00:05:41.410 --> 00:05:44.691
-A later step often fails only because of an earlier one.
-
-00:05:45.391 --> 00:05:48.274
-In the lab, you add these spans to your own helper.
-
-00:05:48.974 --> 00:05:52.135
-Then you find the slowest step of one pay request.
+00:06:47.472 --> 00:06:51.669
+At the end, look into the file: are the words of the customer in it?

@@ -1,5 +1,5 @@
-/* w13d1 · Tracing: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w13d1.tour.json).
-   The helper is the hub: Ana -(-V)-> hub, Zoe -(-U)-> hub, hub -(-U)-> `near` -(-U)-> `far`, and `near` -(-V)-> `low`.
+/* w13d1 · Tracing: the stage is the map of the page. Seven steps, with the names and the order of the seven parts (content/w13d1.tour.json).
+   The helper is the hub: the customer -(-V)-> hub, Daniel -(-U)-> hub, hub -(-U)-> `near` -(-U)-> `far`, and `near` -(-V)-> `low`.
    Step 5 shows the objects of step 1 again. The places are the same as in w12d2 to w12d7. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -14,46 +14,57 @@
   var OUT = { app: G.app, docs: G.docs, form: G.form, ledger: G.ledger, model: G.model, person: G.person, server: function (x, y, o) { return G.server(x, y, 34, o.units); }, signpost: G.signpost };
   var DRAW = { app: D.App, docs: D.Docs, form: D.Form, ledger: D.Ledger, model: D.Model, person: D.Person, server: D.Server, signpost: D.Signpost };
   var TOP = { app: 44, docs: 32, form: 34, ledger: 40, model: 40, person: 62, server: 60, signpost: 34 };   // how far a note stands over the centre of its object
-  var ZOE = ['Zoe', 'person', { role: 'engineer', cut: 'afro', hair: '#1F1B1A', shirt: '#8A8F5C', skin: 'dark', wears: 'hoodie' }];
-  var ANA = ['Ana', 'person', { role: 'customer', cut: 'long', hair: '#4A3325', shirt: '#A8604F', skin: 'light' }];
+  var DAN = ['Daniel', 'person', { role: 'engineer', cut: 'curly', hair: '#3B2A20', shirt: '#4F8088', skin: 'light' }];
+  var CUS = ['Customer', 'person', { role: 'customer', cut: 'crop', hair: '#3A2A22', shirt: '#A8604F', skin: '#B98463', wears: 'jumper' }];
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var MW = ['mw', 'who', 'hub'], PI = ['pi', 'hub', 'in', 'end'], PN = ['pn', 'hub', 'near', 'both', 'V'], NF = ['nf', 'near', 'far', 'both', 'V'], NL = ['nl', 'near', 'low', 'both', 'V'];
   var STEP = [
-    { t: 'One line is not enough', obj: { who: ANA, in: ZOE, hub: ['Helper', 'app'], near: ['Router', 'signpost'], far: ['Search', 'docs'], low: ['Answer step', 'model'] },
-      links: [MW, PI, PN, NF, NL], move: { phone: { ask: [-104, 8, 104, 'bl'] } }, label: 'Ana asks the helper if she can schedule a payment for next year, and it does not know. Zoe has one log line for the turn. Three steps ran: the router, the search and the answer.',
+    { t: 'One line is not enough', obj: { who: CUS, in: DAN, hub: ['Helper', 'app'], near: ['Router', 'signpost'], far: ['Search', 'docs'], low: ['Answer step', 'model'] },
+      links: [MW, PI, PN, NF, NL], move: { phone: { ask: [-104, 8, 104, 'bl'] } }, label: 'A customer asks the helper if she can schedule a payment for next year, and it does not know. Daniel has one log line for the turn. Three steps ran: the router, the search and the answer.',
       beats: [
         { hi: 'who', hot: 'mw', ask: 'Can I schedule a payment for next year?', go: [['mw', 'req']] },
         { hi: 'hub', hot: 'mw', note: { hub: ['I do not know.', 'danger'] }, go: [['mw', 'poison', 0, 1]] },
         { hi: 'in', hot: 'pi', note: { hub: null, in: ['only one line', 'sand'] }, go: [['pi', 'mine']] },
         { hi: 'near far low', hot: 'pn nf nl', note: { near: ['which one failed?', 'violet'] }, go: [['pn', 'msg'], ['nf', 'msg', 1000], ['nl', 'msg', 1000]] }] },
-    { t: 'A span for each step', obj: { who: ANA, in: ZOE, hub: ['Helper', 'app'], near: ['Whole turn', 'form', { rows: [r('id'), r('time')] }], far: ['Router span', 'form', { rows: [r('id'), r('parent'), r('time')] }], low: ['Answer span', 'form', { rows: [r('id'), r('parent'), r('time')] }] }, at: { low: [null, [0, -36]] },
+    { t: 'A span for each step', obj: { who: CUS, in: DAN, hub: ['Helper', 'app'], near: ['Whole turn', 'form', { rows: [r('id'), r('time')] }], far: ['Router span', 'form', { rows: [r('id'), r('parent'), r('time')] }], low: ['Answer span', 'form', { rows: [r('id'), r('parent'), r('time')] }] }, at: { low: [null, [0, -36]] },
       links: [MW, ['pi', 'hub', 'in', 'end'], ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], label: 'The whole turn has a span. The router span and the answer span are its children. The router span writes its time. The answer span keeps an error.',
       beats: [
         { hi: 'near', hot: 'pn', set: { near: { rows: [r('id', 'ok'), r('time')] } }, note: { near: ['the parent', 'violet'] }, go: [['pn', 'mine']] },
         { hi: 'far low', hot: 'nf nl', set: { far: { rows: [r('id', 'ok'), r('parent', 'ok'), r('time')] }, low: { rows: [r('id', 'ok'), r('parent', 'ok'), r('time')] } }, go: [['nf', 'mine'], ['nl', 'mine']] },
         { hi: 'far', hot: 'nf', set: { far: { rows: [r('id', 'ok'), r('parent', 'ok'), r('time', 'ok')] } }, note: { far: ['took 57.5 ms', 'mint'] }, go: [['nf', 'back', 0]] },
         { hi: 'low near', hot: 'nl', set: { low: { rows: [r('id', 'ok'), r('parent', 'ok'), r('error', 'bad')] }, near: { rows: [r('id', 'ok'), r('time', 'ok')] } }, note: { low: ['error: timeout', 'danger'] }, go: [['nl', 'poison']] }] },
-    { t: 'Numbers, not words', obj: { who: ANA, in: ZOE, hub: ['Helper', 'app'], near: ['Trace file', 'ledger', { rows: 3 }], far: ['Numbers', 'form', { rows: [r('model'), r('tokens'), r('time')] }], low: ['Her words', 'docs'] }, at: { low: [null, [0, -34]] },
-      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], label: 'The numbers go into the trace file: the model, the tokens and the time. The words of Ana stay out. Zoe can turn the text on for fake data, and then a mask hides card numbers.',
+    { t: 'Numbers, not words', obj: { who: CUS, in: DAN, hub: ['Helper', 'app'], near: ['Trace file', 'ledger', { rows: 3 }], far: ['Numbers', 'form', { rows: [r('model'), r('tokens'), r('time')] }], low: ['The words', 'docs'] }, at: { low: [null, [0, -34]] },
+      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], label: 'The numbers go into the trace file: the model, the tokens and the time. The words of the customer stay out. Daniel can turn the text on for fake data, and then a mask hides card numbers.',
       beats: [
         { hi: 'far near', hot: 'nf', set: { far: { rows: [r('model', 'ok'), r('tokens', 'ok'), r('time', 'ok')] }, near: { rows: 8 } }, note: { far: ['always kept', 'mint'] }, go: [['nf', 'mine']] },
         { hi: 'low', hot: '', note: { low: ['stay out', 'danger'] } },
         { hi: 'in', hot: 'pi nl', note: { in: ['fake data only', 'sand'], low: ['on for a test', 'sand'] }, go: [['nl', 'msg']] },
         { hi: 'near', hot: 'nl', note: { near: ['card: [CARD]', 'mint'] }, go: [['nl', 'back']] }] },
-    { t: 'Find the right trace', obj: { who: ANA, in: ZOE, hub: ['Helper', 'app'], near: ['Trace file', 'ledger', { rows: 12 }], far: ['Tree viewer', 'form', { rows: [{}, {}, {}, {}] }], low: ['Web viewer', 'server', { units: 1 }] }, at: { low: [null, [0, -34]] },
-      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], label: 'A small viewer reads the trace file and shows only the turns with a problem. A web viewer is a choice. A hosted one counts 8 units for one pay request.',
+    { t: 'Find the right trace', obj: { who: CUS, in: DAN, hub: ['Helper', 'app'], near: ['Trace file', 'ledger', { rows: 12 }], far: ['Tree viewer', 'form', { rows: [{}, {}, {}, {}] }], low: ['Trace id', 'form', { rows: [r('684a…')] }] },
+      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], label: 'A small viewer reads the trace file and shows only the turns with a problem. Each reply has its trace id, so a complaint leads to one tree.',
       beats: [
         { hi: 'near far', hot: 'nf', set: { far: { rows: [r('ok', 'ok'), r('ok', 'ok'), r('refused', 'bad'), r('ok', 'ok')] } }, note: { near: ['many turns', 'sand'] }, go: [['nf', 'mine']] },
         { hi: 'far', hot: 'nf', set: { far: { rows: [r('refused', 'bad')] } }, note: { far: ['problems only', 'mint'] }, go: [['nf', 'poison']] },
-        { hi: 'low', hot: 'nl', note: { low: ['your choice', 'violet'] }, go: [['nl', 'mine']] },
-        { hi: 'in low', hot: 'nl pi', note: { low: ['8 units each', 'sand'] }, go: [['nl', 'mine'], ['nl', 'mine', 400]] }] },
-    { t: 'Read from the top', obj: { who: ANA, in: ZOE, hub: ['Helper', 'app'], near: ['Router', 'signpost'], far: ['Search', 'docs'], low: ['Answer step', 'model'] },
-      links: [MW, PI, PN, NF, NL], label: 'Zoe reads the tree of Ana from the top. The router was right. The search found the rule of 60 days. The answer step had the rule and refused in 26 of 26 runs.',
+        { hi: 'who low', hot: 'mw nl', set: { low: { rows: [r('684a…', 'ok')] } }, note: { near: null, low: ['in the reply', 'violet'] }, go: [['mw', 'req'], ['nl', 'mine', 1000]] }] },
+    { t: 'Read from the top', obj: { who: CUS, in: DAN, hub: ['Helper', 'app'], near: ['Router', 'signpost'], far: ['Search', 'docs'], low: ['Answer step', 'model'] },
+      links: [MW, PI, PN, NF, NL], label: 'Daniel reads the tree of the customer from the top. The router was right. The search found the rule of 60 days. The answer step had the rule and refused in 26 of 26 runs.',
       beats: [
         { hi: 'in hub', hot: 'pi', note: { in: ['start at the top', 'violet'] }, go: [['pi', 'mine']] },
         { hi: 'near', hot: 'pn', note: { near: ['right path', 'mint'] }, go: [['pn', 'back']] },
         { hi: 'far', hot: 'nf', note: { far: ['up to 60 days', 'mint'] }, go: [['nf', 'back', 0, 1]] },
-        { hi: 'low', hot: 'nl', note: { low: ['still refused', 'danger'] }, go: [['nl', 'poison', 0, 1]] }] }
+        { hi: 'low', hot: 'nl', note: { low: ['still refused', 'danger'] }, go: [['nl', 'poison', 0, 1]] }] },
+    { t: 'Where the time goes', obj: { who: CUS, in: DAN, hub: ['Helper', 'app'], near: ['The turn', 'ledger', { rows: 7 }], far: ['Tools', 'docs'], low: ['Model', 'model'] },
+      links: [MW, PI, PN, NF, NL], label: 'A turn with a payment takes 9 seconds. Three model calls take almost all of it. Two tools take less than 4 milliseconds.',
+      beats: [
+        { hi: 'who near', hot: 'mw pn', ask: 'Please pay my power bill.', note: { near: ['9 seconds', 'sand'] }, go: [['mw', 'req'], ['pn', 'req', 1000]] },
+        { hi: 'low', hot: 'nl', note: { low: ['9.0 s', 'danger'] }, go: [['nl', 'msg', 0, 1], ['nl', 'msg', 500, 1], ['nl', 'msg', 1000, 1]] },
+        { hi: 'far', hot: 'nf', note: { far: ['under 4 ms', 'mint'] }, go: [['nf', 'mine', 0, 1]] }] },
+    { t: 'Dos and don’ts', obj: { who: CUS, in: DAN, hub: ['Helper', 'app'], near: ['Trace file', 'ledger', { rows: 9 }], far: ['Spans', 'form', { rows: [r('search', 'ok'), r('tools', 'ok')] }], low: ['Payments', 'form', { rows: [r('$84.20', 'ok')] }] },
+      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'near', 'low', 'both', 'V']], label: 'The search and the tools have their own spans. The words of the customer stay out of the file. The payments table is the record of money.',
+      beats: [
+        { hi: 'far', hot: 'nf', note: { far: ['one for each step', 'mint'] }, go: [['nf', 'mine']] },
+        { hi: 'near', hot: 'pn', note: { near: ['no words', 'violet'] }, go: [['pn', 'mine']] },
+        { hi: 'low', hot: '', note: { low: ['the record', 'mint'] } }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

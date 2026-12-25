@@ -6,16 +6,16 @@
    "title": "One line is not enough",
    "beats": [
     {
-     "text": "Ana asks the helper if she can schedule a payment for next year."
+     "text": "The question goes in, and a refusal comes back to the customer."
     },
     {
-     "text": "The helper answers that it does not know."
+     "text": "Daniel looks into the log and finds one line for this turn."
     },
     {
-     "text": "Zoe has only one log line for the whole turn, and it names no step."
+     "text": "The line has a time and a label, but no name of a step."
     },
     {
-     "text": "But three steps ran: the router, the search and the answer."
+     "text": "Router, search or answer: each one can be the cause."
     }
    ],
    "rule": [
@@ -50,16 +50,16 @@
    "title": "Numbers, not words",
    "beats": [
     {
-     "text": "A span keeps numbers: the model, the tokens and the time."
+     "text": "The model name and the counts go into the trace file."
     },
     {
-     "text": "It leaves out the words of Ana, because they can hold private data."
+     "text": "The words of the customer stop here, because they can be private."
     },
     {
-     "text": "For a test with fake data, Zoe can turn the text on."
+     "text": "Only a test with fake data may switch the text on."
     },
     {
-     "text": "Even then, a mask hides card numbers, but it never touches the ids."
+     "text": "A card number becomes [CARD], and each id stays as it is."
     }
    ],
    "rule": [
@@ -78,40 +78,75 @@
      "text": "With one option, it shows only the turns where a step went wrong."
     },
     {
-     "text": "A web viewer is a choice, and a hosted one counts every span."
-    },
-    {
-     "text": "One pay request uses 8 units there, so Zoe counts before she chooses.",
-     "say": "One pay request uses eight units there, so Zoe counts before she chooses."
+     "text": "Each reply carries its trace id, so a complaint leads to one tree."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Read the file first. Add a web viewer only when you need one."
+    "The first characters of the id are enough for the viewer."
    ]
   },
   {
    "title": "Read from the top",
    "beats": [
     {
-     "text": "Zoe opens the tree of Ana, and she reads it from the top."
+     "text": "First line: the turn, with its route."
     },
     {
-     "text": "The router chose the right path, so she goes on."
+     "text": "The router chose policy, and this fits the question."
     },
     {
-     "text": "The search found the rule: at most 60 days ahead.",
-     "say": "The search found the rule: at most sixty days ahead."
+     "text": "The list of the search starts with the page about scheduled payments, so it is good."
     },
     {
-     "text": "The answer step had this rule and still refused, so she repairs that step."
+     "text": "The last call has the note model refused, and here Daniel stops."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
     "Stop at the first step that looks wrong."
+   ]
+  },
+  {
+   "title": "Where the time goes",
+   "beats": [
+    {
+     "text": "A customer asks for a payment, and this turn takes 9 seconds.",
+     "say": "A customer asks for a payment, and this turn takes nine seconds."
+    },
+    {
+     "text": "The three model calls fill this time."
+    },
+    {
+     "text": "Both tools are ready after 4 milliseconds, so look at the prompt first.",
+     "say": "Both tools are ready after four milliseconds, so look at the prompt first."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Repair the slowest step first. The tree names it."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Search and tools get a span too, next to the model calls."
+    },
+    {
+     "text": "The live app writes no text of a customer into this file."
+    },
+    {
+     "text": "Money has its own record: the payments table."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Give each step its own span, before you need it."
    ]
   }
  ]

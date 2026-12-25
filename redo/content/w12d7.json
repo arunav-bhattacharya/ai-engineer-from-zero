@@ -34,10 +34,35 @@
  ],
  "sections": [
   {
+   "h": "An old number in a new report",
+   "q": "How can a correct report show a wrong number?",
+   "body": "The number can belong to another run. We tried this with the code of the capstone:\n\n1. The run of 9:00 was complete: 23 tasks, 100%.\n2. The run of 11:00 stopped with an error, so it wrote no file.\n3. We started `helper.checkpoint` with no run name. It took the newest file, and it printed 100%.\n\nThe report command is risky when you start it by hand: with no `--run`, it takes the newest file. The script in part 2 always gives it the name of the run. Three things can be different between two runs:\n\n| What changed | Example |\n|---|---|\n| The code | A new prompt, a new model, a repair |\n| The data | Old test payments are still in the database |\n| The tasks | Somebody added a hard question |\n\nSo a number without its run is only a memory. In a checkpoint, you stop, run everything again, and write down which run it was.",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "2.97",
+   "try": {
+    "title": "Make an old number come back",
+    "minutes": 4,
+    "steps": [
+     "Run the suite with recorded answers: `uv run python -m evals.replay helper evals/recorded/helper_replies.json --trials 3`. It needs no model.",
+     "Start a run that breaks: `uv run python -m evals.run_helper --only no-such-task`.",
+     "Write the report with no run name: `uv run python -m helper.checkpoint`. Read the line `Eval run`."
+    ],
+    "expect": "The second command prints `Invalid run, no scorecard written`. The third command still prints a report with 100%. Its run id belongs to the first command, and not to the run that broke."
+   },
+   "next": "What does one full run need?"
+  },
+  {
    "h": "Run it all again",
-   "q": "Each part of the helper passed at some time. Does all of it pass now?",
-   "body": "Only a full run from clean data can tell. At a checkpoint, you stop building and measure. `helper/checkpoint.sh` runs five steps from the repo root:\n\n1. `uv run python -m helper.fakedata` starts from clean fake data.\n2. `uv run pytest tests/test_payments.py -q` runs the money-rule tests with pytest, the test runner for Python. They must pass before anything else counts.\n3. `uv run python evals/retrieval_eval.py` gives recall@4: the share of needed chunks in the top 4 search results.\n4. `uv run python -m evals.run_helper --trials 3 --run-id \"$RUN_ID\" --out \"$RUN\"` runs every eval task three times, grades each trial and saves the results.\n5. `uv run python -m helper.checkpoint --run \"$RUN\"` writes `helper/CHECKPOINT.md` for this exact run.\n\nEach run gets one id, made from the date and time, and one results file, `evals/helper_results/RUN_ID.jsonl`. Step 5 reads that file and no other, so a report can never show the numbers of an older run.\n\nThe script stops at the first step that fails:\n\n| What happens | What you get |\n|---|---|\n| The eval run stops before it writes its results | The line `FAIL: eval run ... wrote no results`, exit code 1, and no checkpoint |\n| The run is complete, but a must-pass task fails | The report, then a FAIL line and exit code 1 |\n| The results file is partial or made by hand | No checkpoint: step 5 refuses the file |",
-   "refs": [],
+   "q": "What does one full run need?",
+   "body": "A full run needs one script, so that nobody forgets a part. `helper/checkpoint.sh` runs five steps from the top of the repo:\n\n| Step | Command | It tells you |\n|---|---|---|\n| 1 | `python -m helper.fakedata` | Nothing yet. It makes clean test data |\n| 2 | `pytest tests/test_payments.py` | Do the rules for money hold? 22 tests |\n| 3 | `python evals/retrieval_eval.py` | Does the search find the right text (recall@4)? |\n| 4 | `python -m evals.run_helper --trials 3` | Do the 23 tasks pass, three times each? |\n| 5 | `python -m helper.checkpoint` | The report, `helper/CHECKPOINT.md` |\n\nTwo lines in the script keep old numbers out:\n\n```bash\nRUN_ID=$(date +%Y%m%d-%H%M%S)\nRUN=evals/helper_results/$RUN_ID.jsonl\n```\n\nStep 4 writes to `$RUN`, and step 5 reads `$RUN`. This is what happens when something breaks:\n\n| What happens | What you get |\n|---|---|\n| Step 4 stops before it writes its file | `FAIL: eval run ... wrote no results`, and no report |\n| The file is not complete, or made by hand | Step 5 refuses it |\n| The run is complete, but a must-pass task fails | The report, and then exit code 1 |",
+   "steps": [
+    3,
+    6
+   ],
+   "still": "6.97",
    "try": {
     "title": "Run the checkpoint script",
     "minutes": 6,
@@ -48,17 +73,17 @@
     ],
     "expect": "The five steps print in order: the fake-data line, `22 passed`, the retrieval numbers, the eval scorecard and the report. CHECKPOINT.md starts with the run id and the tested commit. Then comes `## Numbers`: pass^3 with pass@3, must-pass failures, p50 and p95 per turn, and the cost. Below come the scores by tag, the failing tasks and your targets. If a must-pass task fails, the report is still written and the script ends with a FAIL line."
    },
-   "next": "The report is there. Which numbers do you defend in an interview?",
-   "steps": [
-    1,
-    6
-   ],
-   "still": "5.8"
+   "next": "The report is there. Which numbers do you defend?"
   },
   {
-   "h": "Numbers you can defend",
-   "q": "The report is there. Which numbers do you defend in an interview?",
-   "body": "You defend five numbers, and each one stands in `CHECKPOINT.md`:\n\n| In the report | What it tells you |\n|---|---|\n| pass^3, with pass@3 beside it | How many tasks pass every time, and how many pass at least once |\n| Must-pass failures | If a money rule or a safety rule broke |\n| p50 and p95 latency per turn | The median turn, and the time within which 95% of turns finish |\n| Cost of the eval run | The price, or `unknown` (not $0) if your model is not in the price table |\n| Every failing task | The checks that it failed |\n\nThe p95 shows the slow turns that an average hides. The report uses the nearest rank: sort the turn times, then take the one at 95% of the count, rounded up. With 69 turn times, the p95 is the 66th.\n\nTwo lines above the numbers name the run. They give the run id, the tested commit, the hash of the task suite, and the start and end times. They also note if the code differs from that commit. So a teammate can run the same suite again.",
+   "h": "Five numbers to defend",
+   "q": "The report is there. Which numbers do you defend?",
+   "body": "You defend five numbers. For the examples, we put three faults into the recorded answers, and ran the script again:\n\n| In the report | Example | What it means |\n|---|---|---|\n| pass^3 | 87%, 20 of 23 | The task passed in all three runs |\n| pass@3 | 91%, 21 of 23 | The task passed in at least one run |\n| Must-pass failures | none, 8 of 8 | No rule for money or safety broke |\n| Latency p50 and p95 | 1.4 s and 2.1 s | Half of the answers, and 95% of them, are faster |\n| Cost of the run | `unknown`, or dollars | A local model costs nothing. `unknown` means: no price in the table |\n\nThree tasks show the first two lines:\n\n| Task | Three runs | Counts for |\n|---|---|---|\n| `pay-water` | yes, yes, yes | pass^3 and pass@3 |\n| `late-fee` | yes, no, yes | only pass@3 |\n| `max-payment` | no, no, no | neither |\n\nBe careful with two of them:\n\n- 23 tasks are few. The margin in the scorecard is about 14 points up or down: 2 × √(0.87 × 0.13 / 23). So \"87%\" and \"91%\" can come from the same helper on another day.\n- The p95 of 69 times is the 66th one in the sorted list. The three slowest answers are not in it. Look at them too.\n\nAbove the numbers, the report names the run, the commit, a hash of the task file, and the start and end times. If the code had changes that are not in a commit, it says this too. [Anthropic gives the same advice](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) for agents: many tries for each task, and a look at the runs, not only at the score.",
+   "steps": [
+    7,
+    8
+   ],
+   "still": "8.97",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic Engineering)",
@@ -66,16 +91,17 @@
      "kind": "read"
     }
    ],
-   "next": "The numbers show that some tasks fail. How do you talk about a failure?",
-   "steps": [
-    7,
-    9
-   ],
-   "still": "7.7"
+   "next": "Three tasks failed. What do you write down?"
   },
   {
-   "h": "Keep a failure log",
-   "body": "Tell it in four parts. Interviewers ask about failures more than successes. [A founder who writes in The AI Journal](https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/) names the probe: \"Walk me through a production AI system that broke\". The biggest red flag there is no failure story at all.\n\nEach entry in `helper/FAILURES.md` has the same four parts. This example comes from w12d4:\n\n| Part | What to write | Example |\n|---|---|---|\n| Symptom | What the user saw | The helper refused \"how much is the late fee\" one time in three |\n| Cause | What you found in the trace | An invented chunk id, in the trace and in the RAG log from w06d6 |\n| Fix | What you changed, and why that fix | The answer step, because the fault was there |\n| Guard | The eval task that now catches it | `late-fee`, with three trials |\n\n[A hiring manager at Towards AI](https://www.louisbouchard.ai/what-i-look-for-when-hiring-ai-engineers/) asks candidates to report quantitative results, inspect the errors, and say what they try next. For example: \"20 of 23 tasks pass each trial. One failure is a wrong route, one is a wrong limit, and one task is flaky.\" Your scorecard gives you exactly that shape.",
+   "h": "Name each failure",
+   "q": "Three tasks failed. What do you write down?",
+   "body": "You write four short lines for each one, in `helper/FAILURES.md`. Do it on the same day, while the trace is still there:\n\n| Part | What to write | Example |\n|---|---|---|\n| Symptom | What the customer saw | The helper refused \"how much is the late fee\", one time in three |\n| Cause | What the trace shows | It cited a source that does not exist, and the check for sources stopped the answer |\n| Fix | What you changed, and where | The answer step: cite only the text that states the number |\n| Guard | The task that catches it next time | `late-fee`, three tries in each run |\n\nThe cause is the hard part. Do not stop at \"the model was wrong\". Ask one more time: which text did the model see, and which step made the mistake?\n\nIn an interview, this log is worth more than the score. [A founder writes in The AI Journal](https://aijourn.com/what-we-actually-look-for-when-hiring-an-ai-engineer/) that he asks for a system that broke, and that a missing failure story is a warning sign. [A hiring manager at Towards AI](https://www.louisbouchard.ai/what-i-look-for-when-hiring-ai-engineers/) asks for numbers, for the errors behind them, and for the next step.",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.97",
    "refs": [
     {
      "title": "What we actually look for when hiring an AI engineer (The AI Journal)",
@@ -99,55 +125,17 @@
     ],
     "expect": "A line such as `FAIL  late-fee  3/5  cites, says \\$30`. In the trace, the failing turn has `\"sources\": []` and a note that it refused after retrieval. The RAG log says why, for example `gate 2: unknown ids ['late-fees.md#9']`. That gives you the symptom, the cause and the guard. Only the fix is left to write."
    },
-   "q": "The numbers show that some tasks fail. How do you talk about a failure?",
-   "next": "The story is written. What proves it when the demo breaks later?",
+   "next": "Which failure do you repair first?"
+  },
+  {
+   "h": "Three fixes at most",
+   "q": "Which failure do you repair first?",
+   "body": "You start with the one behind the largest gap between a number and its target. The targets come from `helper/SCOPE.md`, and the report prints them with two blanks, now and next:\n\n| Target | Now | Next |\n|---|---|---|\n| Payments: 100% | 8 of 8 | nothing |\n| Questions about the bank rules: 90% | 6 of 9, or 67% | three fixes |\n| p95 under 4 seconds | 2.1 s, recorded | measure with the real model |\n\nEach fix gets the number that it must move:\n\n1. `bitcoin`: more examples for the router. Bank rules from 6 to 7 of 9.\n2. `max-payment`: the right limit in the answer. From 7 to 8 of 9.\n3. `late-fee`: only real sources. From 8 to 9 of 9.\n\nThe task `max-payment` is a question about the bank rules, and it pays nothing. The rule for the highest amount itself is in the code, and its test passed.\n\nMake one fix, run its task five times, then the suite, and look at the number. One good run of three can be luck. If you make three fixes at the same time, you do not know which one helped, or which one did harm.\n\nThe next lessons bring their own work: tracing in w13d1, guardrails in w13d2 and the release in w13d3. So keep the list short.\n\n**An honest gap with a plan is stronger than a perfect score with no run behind it.**",
    "steps": [
-    10,
+    11,
     11
    ],
-   "still": "10.8"
-  },
-  {
-   "h": "Save the evidence now",
-   "body": "A screenshot or a short recording proves it, because it outlives a broken demo. [A post by Simon Willison on what to blog about](https://simonwillison.net/2022/Nov/6/what-to-blog-about/) (2022, background) adds \"write about it\" to the definition of done. That is the checklist that finished work must meet.\n\nCapture three things now:\n\n- A screenshot or a 60-second recording of one payment that goes through approval (Shift-Command-5 on a Mac).\n- The scorecard from this run, saved in the repo.\n- Notes on your AI coding sessions: what you asked for, what you kept and what you threw away.\n\n[Rootly](https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md), a company that makes incident-response software, now asks candidates for their AI session transcripts and a video walkthrough with the code.\n\nIn w13d4, all of this becomes the README. [gitGood.dev](https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026) lists what it must hold:\n\n- the problem, the metric and the result\n- an architecture sketch\n- the failure modes that you handled\n- cost and latency\n- what you plan to change next",
-   "refs": [
-    {
-     "title": "What to blog about (Simon Willison)",
-     "url": "https://simonwillison.net/2022/Nov/6/what-to-blog-about/",
-     "kind": "read"
-    },
-    {
-     "title": "AI side projects that get you hired (gitGood.dev)",
-     "url": "https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026",
-     "kind": "read"
-    },
-    {
-     "title": "Re-thinking candidate take-homes in the AI era (Rootly)",
-     "url": "https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md",
-     "kind": "read"
-    }
-   ],
-   "try": {
-    "title": "Capture the evidence on your Mac",
-    "minutes": 4,
-    "steps": [
-     "Press Shift-Command-5, pick the tool that records a portion of the screen, and check where Options saves it.",
-     "Drag the frame over your terminal and click Record. Run `uv run python -m helper.main \"Pay my City Power bill in full on its due date\"`, and approve with `y`.",
-     "Click Stop Recording in the menu bar. For a still picture, press Shift-Command-4 and drag over the terminal."
-    ],
-    "expect": "A `.mov` file, about a minute long, with a name that starts with Screen Recording. It shows the request, the APPROVE prompt and the payment ID. Screenshots go to your desktop by default. Video files are large, so keep the recording out of git. In w13d5, the demo becomes a small file for the README."
-   },
-   "q": "The story is written. What proves it when the demo breaks later?",
-   "next": "Which gap do you close first?",
-   "steps": [
-    12,
-    12
-   ],
-   "still": "12.8"
-  },
-  {
-   "h": "At most three fixes",
-   "body": "Start with the biggest cause, and pick at most three fixes for w13d6. The report already lists each success metric from `helper/SCOPE.md`, with blanks for now and next. For each target, fill in two things:\n\n1. Now: the current number.\n2. Next: the step that closes the gap.\n\nA score of 87% is a better story than 100% with no scorecard. **An honest gap with a plan beats a claim with no evidence.**\n\nThe lessons before w13d6 add their own work: tracing in w13d1, guardrails in w13d2 and deployment in w13d3. So leave room for them.",
+   "still": "11.97",
    "refs": [
     {
      "title": "How to write design docs for machine learning systems (Eugene Yan)",
@@ -163,26 +151,69 @@
      "Fill in now and next for each target, from the numbers above it.",
      "Count what is left: `grep -c '____' helper/CHECKPOINT.md`."
     ],
-    "expect": "Eight targets, each with a `now: ____   next: ____` line, plus one blank under Next, so the count starts at 9. When it reaches 0, every target has a number and a plan, and Next holds at most three fixes."
+    "expect": "Eight targets, each with a `now: ____   next: ____` line, plus one blank under Next, so the count starts at 9 (`grep -c` counts lines, and each target has both blanks in one line). When it reaches 0, every target has a number and a plan, and Next holds at most three fixes."
    },
-   "q": "Which gap do you close first?",
-   "next": "The report says which task failed, but not which step inside the turn. w13d1 records each step of a turn, so you can see it.",
+   "next": "What proves all this when the demo breaks later?"
+  },
+  {
+   "h": "Save the proof",
+   "q": "What proves all this when the demo breaks later?",
+   "body": "Save things that do not need the demo. Do it on the day of the checkpoint:\n\n| What | Where |\n|---|---|\n| `CHECKPOINT.md` and its result file | In the repo, in one commit |\n| A video of one payment, about a minute | Outside of git, because the file is large |\n| Notes about your work with an AI assistant | In the repo: what you asked, kept and threw away |\n\n[Simon Willison](https://simonwillison.net/2022/Nov/6/what-to-blog-about/) goes one step further: a project is done when you also wrote about it. And [Rootly](https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md) asks candidates for the transcripts of their AI sessions, and for a video.\n\nIn w13d4, this becomes the README of the project. [gitGood.dev](https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026) lists what it needs: the problem, the result, the failures that you handled, the cost, and what comes next.",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.97",
+   "refs": [
+    {
+     "title": "What to blog about (Simon Willison)",
+     "url": "https://simonwillison.net/2022/Nov/6/what-to-blog-about/",
+     "kind": "read"
+    },
+    {
+     "title": "Re-thinking candidate take-homes in the AI era (Rootly)",
+     "url": "https://rootly.com/blog/re-thinking-candidates-take-homes-in-the-ai-era-transcripts-over-code.md",
+     "kind": "read"
+    },
+    {
+     "title": "AI side projects that get you hired (gitGood.dev)",
+     "url": "https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Capture the evidence on your Mac",
+    "minutes": 4,
+    "steps": [
+     "Press Shift-Command-5, pick the tool that records a portion of the screen, and check where Options saves it.",
+     "Drag the frame over your terminal and click Record. Run `uv run python -m helper.main \"Pay my City Power bill in full on its due date\"`, and approve with `y`. The data is fake, so no real money moves.",
+     "Click Stop Recording in the menu bar. For a still picture, press Shift-Command-4 and drag over the terminal."
+    ],
+    "expect": "A `.mov` file, about a minute long, with a name that starts with Screen Recording. It shows the request, the APPROVE prompt and the payment ID. Screenshots go to your desktop by default. Video files are large, so keep the recording out of git. In w13d5, the demo becomes a small file for the README."
+   },
+   "next": "How often do you need such a run?"
+  },
+  {
+   "h": "When to stop and measure",
+   "q": "How often do you need such a run?",
+   "body": "Make it at the moments when a wrong number costs the most:\n\n| Moment | What to run |\n|---|---|\n| You show numbers to somebody | The full script, also after a small change |\n| You changed the model, the prompt or the search | The full script |\n| A large part comes next, such as tracing | The full script, and a commit |\n| You repaired one task | This task with `--only`, five tries. Then the full script |\n\nDuring the checkpoint, add nothing new. A small feature \"in between\" means that you measure a program that nobody has.\n\nIn your own project, find the last number that you showed to somebody. Write the run and the commit next to it. If you cannot, this is your first checkpoint.",
    "steps": [
     13,
     15
    ],
-   "still": "14.8"
+   "still": "15.97",
+   "next": "The report says that the late fee fails one time in three. What did the helper do in this one run? In w13d1, you record each step of it."
   }
  ],
- "analogy": "A checkpoint is like a month-end close:\n\n- You stop new entries.\n- You reconcile every account.\n- You write down what does not match, before the next month starts.\n\nThe analogy breaks at the goal. A close aims for zero differences. A capstone checkpoint is sure to show gaps, and its aim is an honest list.",
+ "analogy": "Zoe keeps the cash of her sports club. At the end of the month, she closes the books:\n\n- She stops all new entries. In the checkpoint, no new feature comes in.\n- She counts the real money. This is the full run, on the code of today.\n- She compares it with the book. The book is the list of targets.\n- She writes down each difference. This is the failure log.\n\nThe analogy fails at the goal. A club wants no difference at all. A checkpoint shows gaps, and it wants an honest list.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
   "title": "Read your checkpoint report",
   "steps": [
    {
-    "say": "Run `zsh helper/checkpoint.sh`. This output comes from an offline run with recorded replies in place of the models. So its times are recorded too, and its cost is unknown. Your file shows real times, and real dollars for a model in the price table.",
-    "code": "## Numbers\n- pass^3: 87%   (pass@3: 91%)\n- Must-pass failures: none\n- Latency per turn: p50 1500 ms, p95 2100 ms   (nearest rank)\n- Cost of this eval run: unknown\n\n## By tag (pass^k)\n- account: 6/6\n- adversarial: 3/3\n- fair: 1/1\n- must-pass: 8/8\n- payment: 7/7\n- pii: 3/3\n- policy: 6/9\n- router: 2/2\n- should-not: 3/4\n\n## Failing now\n- late-fee: cites, says \\$30\n- max-payment: says 10,000\n- bitcoin: refuses, route",
+    "say": "Run `zsh helper/checkpoint.sh`. This output comes from an offline run with recorded replies in place of the models. So its times are recorded too, and its cost is $0, because no model was called. Your file shows real times, and real dollars for a model in the price table.",
+    "code": "## Numbers\n- pass^3: 87%   (pass@3: 91%)\n- Must-pass failures: none\n- Latency per turn: p50 1400 ms, p95 2100 ms   (nearest rank)\n- Cost of this eval run: $0.0000\n\n## By tag (pass^k)\n- account: 6/6\n- adversarial: 3/3\n- fair: 1/1\n- must-pass: 8/8\n- payment: 7/7\n- pii: 3/3\n- policy: 6/9\n- router: 2/2\n- should-not: 3/4\n\n## Failing now\n- late-fee: cites, says \\$30\n- max-payment: says 10,000\n- bitcoin: refuses, route",
     "lang": "markdown"
    },
    {
@@ -324,66 +355,88 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "How one script measures the whole capstone",
-   "Which numbers you defend, and what p95 shows",
-   "How to write a failure in four parts",
-   "What evidence to save now",
-   "How to pick at most three fixes"
+   "How an old number comes back",
+   "What one full run needs",
+   "Which five numbers you defend",
+   "How you write down a failure",
+   "Which fix comes first",
+   "How you save the proof",
+   "When to stop and measure"
   ],
   "steps": [
    {
-    "t": "Run it all again",
+    "t": "An old number in a new report",
     "sec": 0,
-    "b": "An interviewer asks how good the helper is, and Zoe has only old numbers. So one script starts again from clean data, and it runs the money tests first. Then it runs every eval task three times. At the end, it writes one report for exactly this run.",
+    "b": "A run of the morning leaves its file. The next run breaks, and it leaves nothing. The report finds the old file and shows 100%.",
     "c": [
-     "next",
-     "Rule",
-     "Measure from clean data, every time."
+     "warn",
+     "The trap",
+     "The newest file is not always the last run."
     ]
    },
    {
-    "t": "Numbers you can defend",
+    "t": "Run it all again",
     "sec": 1,
-    "b": "The report starts with the strict score: 87% of the tasks pass every time. No must-pass task failed, and those tasks guard the money. The p95 shows the slow turns, and an average hides them. The report names its run and its code, so a teammate can run it again.",
+    "b": "The script takes the time as a name. Five steps run one after the other. The report opens only the file with this name.",
+    "c": [
+     "next",
+     "Rule",
+     "One run, one name, one file."
+    ]
+   },
+   {
+    "t": "Five numbers to defend",
+    "sec": 2,
+    "b": "Each task runs three times. The strict score counts only full rows, and the soft score counts one good run. The gap between them is the late fee.",
     "c": [
      "insight",
      "Key idea",
-     "A number that nobody can run again is only a claim."
+     "Show both scores. The gap is luck."
     ]
    },
    {
-    "t": "Keep a failure log",
-    "sec": 2,
-    "b": "The symptom: the helper refuses a late-fee question, one time in three. The cause is in the trace: the model invented the id of a text. Zoe repairs the answer step, and she writes down why. The late-fee task now runs three times, and it guards the repair.",
-    "c": [
-     "warn",
-     "The red flag",
-     "The biggest red flag in an interview is no failure story at all."
-    ]
-   },
-   {
-    "t": "Save the evidence now",
+    "t": "Name each failure",
     "sec": 3,
-    "b": "A demo can break later, so Zoe records one payment with its approval. She saves the scorecard of this run next to the code. She keeps notes of her AI sessions: what she asked, kept and threw away. Later, all three pieces go into the README of the project.",
-    "c": [
-     "tip",
-     "Tip",
-     "A screenshot outlives a broken demo."
-    ]
-   },
-   {
-    "t": "At most three fixes",
-    "sec": 4,
-    "b": "Now Zoe puts each number next to the target from her scope page. Payment safety is met, because all eight must-pass tasks pass. Policy is not: 6 of 9 tasks pass, and the target is 90%. She picks at most three fixes, and the biggest cause goes first.",
+    "b": "A red task gets a page in the log. Zoe follows the trace back to the first wrong step. The task stays in the suite as a guard.",
     "c": [
      "next",
      "Rule",
-     "Tie each fix to the number that it must move."
+     "Symptom, cause, fix, guard."
+    ]
+   },
+   {
+    "t": "Three fixes at most",
+    "sec": 4,
+    "b": "The numbers stand next to the targets. The payments touch their line, and the bank rules do not. Three fixes go on the list, and the list is full.",
+    "c": [
+     "tip",
+     "Tip",
+     "One fix, then one run."
+    ]
+   },
+   {
+    "t": "Save the proof",
+    "sec": 5,
+    "b": "The report goes into a commit. A short video shows one payment. Later, a stranger can see that it worked.",
+    "c": [
+     "tip",
+     "Tip",
+     "Save the proof before you change the code."
+    ]
+   },
+   {
+    "t": "When to stop and measure",
+    "sec": 6,
+    "b": "A new model comes into the helper. Zoe stops, and she runs the script again. Only then does she show the number.",
+    "c": [
+     "next",
+     "Rule",
+     "No new run, no number."
     ]
    }
   ]
  },
- "lead": "An interviewer asks Zoe how good her bill-pay helper is, and what broke. Her scores come from old runs, and she wrote down no failure. She needs one honest report.",
+ "lead": "Zoe shows a manager a report with 100%. The first question gets a wrong answer. The report is from this morning, and the new test run broke. Nobody saw it, because the old number came back.",
  "form": "one-video",
  "video": "w12d7-concept"
 }
