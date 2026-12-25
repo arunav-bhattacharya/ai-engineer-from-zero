@@ -1,6 +1,7 @@
 /* Steps 1 to 8: the service that stops, the notes and the card (one time), the schema, how the server holds the shape, JSON mode, the class */
 (function () {
   var k = KIT, S = k.S, t = k.so, w = k.work, part = k.part, label = k.label, arrow = k.arrow, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, C = k.tokd, small = k.small;
+  var mix = t.mix;
   var badf = 'font-weight:650;fill:#8E4636';
   var LX = 262, X2 = 620, X3 = 978;
 
@@ -76,13 +77,25 @@
   S[7] = function () {
     var s = '', X = 330, P4 = [['42', .66, 1], ['120', .4, 1], ['about', .86, 0], ['{', .24, 0]], y = function (i) { return 274 + i * 74; };
     s += part('<rect class="hl" x="324" y="118" width="190" height="64" rx="11"/>', KP({ on: 1, now: ['3@amount'], wait: 0 })) + w.chip(330, 150, 178, '{"amount":', { on: 0 }) + part(k.slot(522, 150, 110, ''), KP({ on: 2, wait: '@place' })) + w.txt(96, 158, 'The reply', { on: 0 }, B);
-    s += w.txt(96, 282, 'Points for each', { on: 2, wait: '@points' }, B) + w.txt(96, 314, 'possible piece', { on: 2, wait: '@points' }, B) + P4.map(function (p, i) { return part(text(X + 88, y(i) + 8, p[0], { a: 'end', s: "font-family:'JetBrains Mono',monospace;font-weight:500" }) + '<rect x="' + (X + 110) + '" y="' + (y(i) - 19) + '" width="420" height="38" rx="6" fill="#EEF0F4"/><rect x="' + (X + 110) + '" y="' + (y(i) - 19) + '" width="' + 420 * p[1] + '" height="38" rx="6" fill="#A9B5CD"/>', KP({ on: 2, wait: L(2, '@points') + i * 160 })); }).join('');
+    s += w.txt(96, 282, 'Points for each', { on: 2, wait: '@points' }, B) + w.txt(96, 314, 'possible piece', { on: 2, wait: '@points' }, B) + P4.map(function (p, i) { return part(text(X + 88, y(i) + 8, p[0], { a: 'end', s: "font-family:'JetBrains Mono',monospace;font-weight:500" }) + '<rect x="' + (X + 110) + '" y="' + (y(i) - 19) + '" width="250" height="38" rx="6" fill="#EEF0F4"/><rect x="' + (X + 110) + '" y="' + (y(i) - 19) + '" width="' + 250 * p[1] + '" height="38" rx="6" fill="#A9B5CD"/>', KP({ on: 2, wait: L(2, '@points') + i * 160 })); }).join('');
     s += w.note(96, 346, 'Example', { on: 2, wait: '@points' });
     s += part(label(0, 150, 'Schema: a number comes next', null, { left: 690 }), { on: 4, now: ['4@number'], wait: '@number' });
-    s += P4.map(function (p, i) { return p[2] ? w.ok(X + 562, y(i), { on: 5, wait: '@digits' }) + w.txt(X + 586, y(i) + 8, 'Can come', { on: 5, wait: '@digits' }, w.G) : part('<rect x="' + (X + 110) + '" y="' + (y(i) - 19) + '" width="' + 420 * p[1] + '" height="38" rx="6" fill="#E3BDB2"/><path d="M' + (X + 24) + ',' + y(i) + ' H' + (X + 530) + '" stroke="' + BAD + '" stroke-width="2.4"/>' + k.xmark(X + 562, y(i)) + text(X + 586, y(i) + 8, 'Blocked', { s: badf }), KP({ on: 5, wait: '@blocks' })); }).join('');
-    s += part('<rect class="ring" x="' + (X + 32) + '" y="' + (y(0) - 34) + '" width="690" height="142" rx="12"/>', KP({ on: 6, now: ['6@only'], wait: '@picks' })) + part('<text class="mono" x="577" y="158" text-anchor="middle" style="font-weight:700">42</text>', KP({ on: 6, wait: '@left' }));
-    s += t.duo(X, 548, 722, 'A wrong piece can never come', '“about” has the most points, but the server blocks it', { on: 7, now: ['7@never'], wait: '@about' }, BAD, 0, { on: 7, wait: '@most' });
-    return { s: s, dy: 4 };
+    s += P4.map(function (p, i) { return p[2] ? w.ok(X + 388, y(i), { on: 5, wait: '@digits' }) + w.txt(X + 412, y(i) + 8, 'Can come', { on: 5, wait: '@digits' }, w.G) : part('<rect x="' + (X + 110) + '" y="' + (y(i) - 19) + '" width="' + 250 * p[1] + '" height="38" rx="6" fill="#E3BDB2"/><path d="M' + (X + 24) + ',' + y(i) + ' H' + (X + 362) + '" stroke="' + BAD + '" stroke-width="2.4"/>' + k.xmark(X + 388, y(i)) + text(X + 412, y(i) + 8, 'Blocked', { s: badf }), KP({ on: 5, wait: '@blocks' })); }).join('');
+    s += part('<rect class="ring" x="' + (X + 32) + '" y="' + (y(0) - 34) + '" width="520" height="142" rx="12"/>', KP({ on: 6, now: ['6@only'], wait: '@picks' })) + part('<text class="mono" x="577" y="158" text-anchor="middle" style="font-weight:700">42</text>', KP({ on: 6, wait: '@left' }));
+    // the server lets a piece pass only when it fits into the place: the block with the slot from the opening
+    var v = k.studio, P = { x: 1056, y: 424, rx: -14, ry: -24 }, H = 150, D = 92, over = function (d, more) { return v.on(P, Object.assign({ x: 0, y: -H / 2 - d, z: -D / 2 }, more)); }, from = function (i) { return { x: 700, y: y(i) - 26, z: 40, s: .7, o: 0 }; };
+    var hit = function (i, F, a) { var up = over(108), low = over(28); return [[0, from(i)], [a, from(i)], [a + 140, mix(from(i), { o: 1 }), v.IO], [a + 760, up, v.IN], [a + 1040, low, v.OUT], [a + 1260, mix(low, { y: low.y - 40, x: low.x + (F.x - low.x) * .3, z: 90, rz: F.rz * .5 }), v.IN], [a + 1800, F, v.OUT], [a + 1900, mix(F, { y: F.y - 8 }), v.IN], [a + 2000, F]]; };
+    var FA = { x: 946, y: 590, z: 30, rx: -14, rz: -7, s: .9 }, FB = { x: 1116, y: 594, z: 30, rx: -14, rz: 6, s: .9 }, IN = over(-50), w5 = L(5, '@blocks', 200), w6 = L(6, '@picks', 0);
+    s += v.scene(v.shade('g7s', 400, 40, .13) + t.slotbox('g7b', 250, H, D, 'Only a number', 150) + v.solid('g7a', 'about', 176, 52, 'clay', { d: 20, fs: 24 }) + v.solid('g7c', '{', 176, 52, 'clay', { d: 20, fs: 24 }) + v.solid('g7n', '42', 116, 52, 'blue', { d: 20, fs: 25 }), { on: 4, wait: 0 }, 'g7', [2200, '80% 40%']);
+    var go = t.act(7, [
+      { id: 'g7s', at: function () { return { x: P.x, y: P.y + 98, z: -140 }; } },
+      { id: 'g7b', at: function () { return P; }, m: { 4: function () { return v.slide(P, 100, 900, 300); } } },
+      { id: 'g7a', at: function (n) { return n > 4 && FA; }, m: { 5: function () { return hit(2, FA, w5); }, 7: function () { return [[0, FA], [L(7, '@about', 0), FA, v.IO], [L(7, '@about', 0) + 280, mix(FA, { y: FA.y - 26, z: 90, rz: 4 }), v.IO], [L(7, '@about', 0) + 760, FA]]; } } },
+      { id: 'g7c', at: function (n) { return n > 4 && FB; }, m: { 5: function () { return hit(3, FB, w5 + 1100); } } },
+      { id: 'g7n', at: function () { return 0; }, m: { 6: function () { return [[0, from(0)], [w6, from(0)], [w6 + 140, mix(from(0), { o: 1 }), v.IO], [w6 + 900, over(100)], [w6 + 1150, over(100), v.IN], [w6 + 1700, IN], [w6 + 1760, mix(IN, { o: 0 })]]; } } }
+    ]);
+    s += t.duo(X, 548, 490, 'A wrong piece can never come', 'The server blocks “about”', { on: 7, now: ['7@never'], wait: '@about' }, BAD, 0, { on: 7, wait: '@most' });
+    return { s: s, dy: 4, go: go };
   };
 
   // step 8: JSON mode is weaker

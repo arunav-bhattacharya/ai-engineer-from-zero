@@ -1,20 +1,25 @@
 /* Steps 9 to 16: the full job (one email, a message with no bill, the rules, the test), a server that ignores the schema, when to use a schema, dos and don'ts, the whole picture */
 (function () {
   var k = KIT, S = k.S, t = k.so, w = k.work, part = k.part, label = k.label, arrow = k.arrow, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, C = k.tokd;
+  var mix = t.mix;
   var MAIL = ['#EFEAF5', '#A08FB5'], CLS = ['#DCE5F4', '#8DA3C4'], GRN = ['#E3EFE3', '#7FA487'], EDGE = '#8DA3C4';
 
   // step 10: the call, the terminal, and the way of one email into the table
   S[10] = function () {
-    var s = '', X = 96, W = 508, R = 628, RW = 568, Y = 106, a = function (i) { return Y + 78 + i * 36; }, FY = 510;
+    var s = '', X = 96, W = 508, R = 628, RW = 568, Y = 106, a = function (i) { return Y + 78 + i * 36; }, FY = 510, v = k.studio, P = { x: 1058, y: FY + 16, rx: -14, ry: -20, s: .96 }, over = function (d) { return v.on(P, { x: 0, y: -73 - d, z: -42 }); }, w5 = L(5, '@adds', 0), O = { x: 740, y: FY - 6, z: 40, s: .8 };
     s += w.ide(X, Y, W, 238, 'extract_openai.py', { on: 0, now: ['2@call'] }) + ['resp = client.responses.' + C.f('parse') + '(', '    ' + C.p('model') + '=' + C.s('"qwen3.5:4b"') + ',', '    ' + C.p('input') + '=message,', '    ' + C.p('text_format') + '=PaymentRequest)'].map(function (h, i) { return w.src(X + 12, a(i), W - 24, i + 1, h, { on: 2, now: i === 2 ? ['2@email'] : i === 3 ? ['2@class'] : ['2@call'], wait: L(2, '@call') + i * 120 }); }).join('');
     s += w.term(R, Y, RW, 238, 'Terminal', { on: 1, now: ['1@runs'], wait: 0 }) + w.cmd(R + 12, a(0), RW - 24, '$ uv run python w03/extract_openai.py', { on: 1, now: ['1@runs'], wait: '@runs' }) + [['intent=pay_bill', '3@object'], ['amount=120.5', '4@amount'], ['date=2026-11-20', '4@date']].map(function (q, i) { return w.cmd(R + 12, a(i + 1), RW - 24, q[0], { on: 3, now: ['3@field', q[1]], wait: L(3, '@object') + i * 200 }); }).join('');
     s += w.block(X, FY - 74, 160, 56, 'Email', MAIL[0], MAIL[1], { on: 1, now: ['1@email', '2@email'], wait: '@email' }) + w.block(X, FY + 18, 160, 56, 'Class', CLS[0], CLS[1], { on: 2, now: ['2@class'], wait: '@class' });
     s += w.ar('M266,' + (FY - 46) + ' C306,' + (FY - 46) + ' 296,' + (FY - 14) + ' 334,' + (FY - 14), [346, FY - 14], { on: 2, wait: '@server' }) + w.ar('M266,' + (FY + 46) + ' C306,' + (FY + 46) + ' 296,' + (FY + 14) + ' 334,' + (FY + 14), [346, FY + 14], { on: 2, wait: '@server' });
     s += w.win(358, FY - 90, 200, 198, 'Server', 'ollama', { on: 2, now: ['2@server'], wait: '@server' }) + w.net(458, FY - 2, .52, 'n9', { on: 2, wait: '@server' });
     s += w.ar('M568,' + FY + ' H606', [618, FY], { on: 3, now: ['3@reply'], wait: '@comes' }, GREEN) + w.card(630, FY - 64, 220, ['Object', '120.5', '2026-11-20'], { on: 3, now: ['3@object'], wait: '@object' }, GREEN);
-    s += w.ar('M860,' + FY + ' H906', [918, FY], { on: 5, now: ['5@adds'], wait: '@adds' }, GREEN) + t.db(930, FY - 90, 254, 180, 'payments', [['amount', 24], ['date', 122]], { on: 1, now: ['5@payments'], wait: '@again' }) + part('<rect class="hl" x="942" y="' + (FY + 16) + '" width="230" height="44" rx="8"/>' + text(954, FY + 46, '120.5') + text(1052, FY + 46, '2026-11-20', { s: 'font-size:22px' }), KP({ on: 5, now: ['5@row'], wait: '@row' }));
+    s += w.ar('M860,' + FY + ' H906', [918, FY], { on: 5, now: ['5@adds'], wait: '@adds' }, GREEN) + v.scene(v.shade('g10s', 330, 36, .13) + t.slotbox('g10b', 246, 146, 84, 'payments', 190) + '<div class="a t" id="g10r" style="left:-108px;top:-20px;width:216px;height:40px;line-height:40px;border-radius:11px;text-align:center;white-space:pre;background:#E4F4EB;color:#17382A;font-size:21px;font-weight:600">120.5   2026-11-20</div>' + v.solid('g10c', '120.5', 150, 50, 'mint', { d: 18, fs: 24 }), { on: 1, wait: '@again' }, 'g10', [2200, '80% 60%']);
     s += w.ok(944, FY + 118, { on: 5, wait: '@no' }) + w.txt(968, FY + 126, 'No error', { on: 5, wait: '@no' }, w.G) + w.note(X, FY + 126, 'Real output (qwen3.5:4b)', { on: 3, wait: '@object' });
-    return { s: s, go: { 2: function (mv) { k.pulse('n9', mv, [L(2, '@server', 0) + 400]); } } };
+    return { s: s, go: t.act(5, [
+      { id: 'g10s', at: function () { return { x: P.x, y: P.y + 88, z: -120 }; } }, { id: 'g10b', at: function () { return P; } },
+      { id: 'g10r', at: function (n) { return n > 4 && v.on(P, { x: 0, y: 18, z: 2 }); }, m: { 5: function () { var q = v.on(P, { x: 0, y: 18, z: 2 }); return [[0, mix(q, { o: 0 })], [w5 + 1450, mix(q, { o: 0 })], [w5 + 1700, q]]; } } },
+      { id: 'g10c', at: function () { return 0; }, m: { 5: function () { return [[0, mix(O, { o: 0 })], [w5, mix(O, { o: 0 })], [w5 + 150, O, v.IO], [w5 + 850, over(70)], [w5 + 980, over(70), v.IN], [w5 + 1500, over(-46)], [w5 + 1560, mix(over(-46), { o: 0 })]]; } } }
+    ], { 2: function (mv) { k.pulse('n9', mv, [L(2, '@server', 0) + 400]); } }) };
   };
 
   // step 11: a message with no bill
@@ -118,16 +123,17 @@
 
   // step 17: the whole trip, and the task for the project of the viewer
   S[17] = function () {
-    var s = '', M = 252, A = 96, AW = 1088, TY = 424, o1 = function (d, n) { return { on: 1, now: n || [], wait: d }; };
+    var s = '', M = 252, A = 96, AW = 1088, TY = 424, v = k.studio, A1 = { x: 1088, y: M - 70, rx: -14, ry: -18 }, A2 = { x: 1088, y: M + 64, rx: -14, ry: -18 }, ov = function (P, d) { return v.on(P, { x: 0, y: -37 - d, z: -31 }); }, dive = function (P, a) { var u = ov(P, 34); return [[0, mix(u, { x: u.x - 110, o: 0 })], [a, mix(u, { x: u.x - 110, o: 0 }), v.OUT], [a + 520, u], [a + 760, u, v.IN], [a + 1150, ov(P, -36)], [a + 1200, mix(ov(P, -36), { o: 0 })]]; }, o1 = function (d, n) { return { on: 1, now: n || [], wait: d }; };
     s += w.block(A, M - 74, 136, 56, 'Email', MAIL[0], MAIL[1], { on: 0, now: ['2@email'] }) + w.block(A, M + 18, 136, 56, 'Schema', CLS[0], CLS[1], { on: 0, now: ['2@schema'] });
     s += w.ar('M240,' + (M - 46) + ' C276,' + (M - 46) + ' 262,' + (M - 14) + ' 292,' + (M - 14), [304, M - 14], { on: 2, wait: '@go' }) + w.ar('M240,' + (M + 46) + ' C276,' + (M + 46) + ' 262,' + (M + 14) + ' 292,' + (M + 14), [304, M + 14], { on: 2, wait: '@go' });
     s += w.win(314, M - 104, 172, 208, 'Server', 'ollama', o1(200, ['2@server#2'])) + w.net(400, M, .54, 'n16', o1(300)) + part(text(400, M + 136, 'Holds the shape', { a: 'middle' }), KP({ on: 2, wait: '@holds' }));
     var g = function (x, a, i, o, b, o2) { return w.win(x, M - 104, 172, 208, a, i, o) + part(b.map(function (q, j) { return text(x + 86, M + 6 + j * 34, q, { a: 'middle' }); }).join(''), KP(o2)); };
     s += w.ar('M494,' + M + ' H516', [528, M], { on: 3, wait: 0 }) + g(538, 'Pydantic', 'pydantic', o1(500, ['3@pydantic']), ['Checks the', 'shape'], { on: 1, wait: 900 }) + w.ar('M718,' + M + ' H740', [752, M], { on: 3, wait: '@rules' }) + g(762, 'Rules', 'code', o1(700, ['3@rules']), ['Check the', 'values'], { on: 1, wait: 1100 });
-    s += w.block(1002, M - 104, 182, 64, 'payments', GRN[0], GRN[1], o1(900, ['4@payments']), 'data') + w.block(1002, M + 40, 182, 64, 'review', '#F6E9E3', '#C79C8C', o1(1100, ['4@doubtful']), 'data');
+    s += v.scene(t.slotbox('g17p', 178, 74, 62, 'payments', 130) + t.slotbox('g17r', 178, 74, 62, 'review', 130) + v.solid('g17a', '', 96, 40, 'mint', { d: 16 }) + v.solid('g17b', '', 96, 40, 'clay', { d: 16 }), o1(900), 'g17', [2200, '85% 30%']);
     s += w.ar('M942,' + (M - 20) + ' C976,' + (M - 20) + ' 952,' + (M - 72) + ' 980,' + (M - 72), [992, M - 72], { on: 4, now: ['4@good'], wait: '@goes' }, GREEN) + w.ar('M942,' + (M + 20) + ' C976,' + (M + 20) + ' 952,' + (M + 72) + ' 980,' + (M + 72), [992, M + 72], { on: 4, now: ['4@doubtful'], wait: '@doubtful' }, BAD) + part(text(1093, M + 136, 'A person looks', { a: 'middle' }), KP({ on: 4, wait: '@person' }));
     s += part(k.paper(A, TY, AW, 206, 'Your turn: one prompt in your own project', NAVY), KP({ on: 5, now: [], wait: 0 }));
     [['Find “reply in JSON”', 'In a prompt of your own', 5, '@find', '@prompt'], ['Run it 20 times', 'Count the replies that work', 6, '@run', '@count'], ['Send a schema', 'Count again, check the values', 7, '@send', '@count']].forEach(function (q, i) { var x = A + 26 + i * 354; s += t.num(x + 16, TY + 104, i + 1, { on: q[2], wait: q[3] }) + w.txt(x + 44, TY + 112, q[0], { on: q[2], wait: q[3] }, B) + w.txt(x + (0), TY + 156, q[1], { on: q[2], wait: q[4] }, { c: 'k' }); });
-    return { s: s, dy: 6 };
+    return { s: s, dy: 6, go: t.act(7, [{ id: 'g17p', at: function () { return A1; } }, { id: 'g17r', at: function () { return A2; } },
+      { id: 'g17a', at: function () { return 0; }, m: { 4: function () { return dive(A1, L(4, '@goes', 0)); } } }, { id: 'g17b', at: function () { return 0; }, m: { 4: function () { return dive(A2, L(4, '@doubtful', 0)); } } }]) };
   };
 })();

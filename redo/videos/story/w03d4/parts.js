@@ -34,4 +34,20 @@
   t.db = function (x, y, W, h, name, cols, o) { return w.win(x, y, W, h, name, 'data', o, '#F6EBE7') + cols.map(function (c) { return w.txt(x + c[1], y + 82, c[0], Object.assign({}, o, { now: [] }), { c: 'k' }); }).join(''); };
   // a number in a navy dot
   t.num = function (x, y, n, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + n + '</text>', K2(o)); };
+  // 3D diagrams: list = [{ id, at: function (n) { the pose when sentence n has ended, or 0 = not there }, m: { n: function () { the way in sentence n } } }]
+  t.act = function (N, list, more) {
+    var v = k.studio, go = {}; more = more || {};
+    var one = function (n) { go[n] = function (mv) { list.forEach(function (b) { v.move(b.id, false, [[0, b.at(n) || { x: 0, y: 0, o: 0 }]]); if (mv && b.m && b.m[n]) v.move(b.id, true, b.m[n]()); }); if (more[n]) more[n](mv); }; };
+    for (var n = 0; n <= N; n++) one(n); return go;
+  };
+  var mix = t.mix = function (p, q) { return Object.assign({}, p, q); };
+  // one block becomes another one at `a` ms: the first goes, the second comes at the same place and then takes its way (keys)
+  t.goes = function (P, a) { return [[0, P], [a + 90, P], [a + 220, mix(P, { o: 0 })]]; };
+  t.comes = function (P, a, keys) { return [[0, mix(P, { o: 0 })], [a, mix(P, { o: 0 })], [a + 120, P]].concat(keys || []); };
+  // the payment system of the opening: a white block with one slot in its top. What fits drops in
+  t.slotbox = function (id, W, H, D, title, sw) {
+    var i, s = '<div class="a d3" id="' + id + '" style="left:' + -W / 2 + 'px;top:' + -H / 2 + 'px;width:' + W + 'px;height:' + H + 'px">';
+    for (i = D; i > 0; i -= 4) s += '<div class="a" style="inset:0;border-radius:18px;background:rgb(203,217,240);transform:translateZ(' + -i + 'px)"></div>';
+    return s + '<div class="a" style="inset:0;border-radius:18px;background:linear-gradient(160deg,#FFFFFF 0%,#FBFCFF 55%,#EFF4FC 100%);box-shadow:inset 0 0 0 1.500px rgba(140,164,208,.7)"></div><div class="a" style="left:' + (W - sw) / 2 + 'px;top:-11px;width:' + sw + 'px;height:22px;border-radius:11px;background:linear-gradient(180deg,#24365F,#4A628F);transform:translate3d(0,-1.500px,' + -D / 2 + 'px) rotateX(90deg)"></div><div class="a t" style="left:0;top:14px;width:' + W + 'px;text-align:center;font-size:24px;font-weight:650;color:#1F2A44;transform:translateZ(1px)">' + title + '</div></div>';
+  };
 })();
