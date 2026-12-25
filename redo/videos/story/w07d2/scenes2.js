@@ -2,21 +2,26 @@
 (function () {
   var S = KIT.S, k = KIT, t = k.r7, part = k.part, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, KP = t.KP, B = t.B, RED = t.RED, L = t.L, C = k.tokd, big = t.big;
 
-  // step 10: thirteen notes, four groups, and the output of the count script (tally.py of the page, with the labels of this run)
+  // the clay blocks of the opening: one block is one question with a fault (its number in the run). A group is a stack
+  var ST = { rx: -12, ry: -9 }, CX = [156, 282, 408, 534], place = function (c, j, base, step) { return { x: CX[c], y: base - j * step, z: 0, rx: ST.rx, ry: ST.ry }; };
+  var fly = function (P, Q, a, ms) { ms = ms || 820; var v = k.studio; return [[0, P], [a, P, v.IO], [a + ms * .5, { x: (P.x + Q.x) / 2, y: Math.min(P.y, Q.y) - 46, z: 110, rx: -4, ry: -9, rz: (P.rz || 0) * .4 }, v.IN], [a + ms, Q]]; };
+  var under = function (c, y, a, b, num, o) { return part('<rect class="hl" x="' + (CX[c] - 61) + '" y="' + (y - 28) + '" width="122" height="112" rx="12"/>' + text(CX[c], y, a, { a: 'middle', s: 'font-size:21px;font-weight:600' }) + text(CX[c], y + 26, b, { a: 'middle', s: 'font-size:21px;font-weight:600' }) + '<text x="' + CX[c] + '" y="' + (y + 70) + '" text-anchor="middle" style="font-size:38px;font-weight:650">' + num + '</text>', KP(o)); };
+  // step 10: thirteen notes fly into four stacks, then the output of the count script (tally.py of the page, with the labels of this run)
   S[10] = function () {
-    var s = '', X = 96, W = 490, R = 616, RW = 568, G = [['Wrong help text', 5, 2, '@five', '@wrong'], ['No help text, answer invented', 4, 3, '@four', '@invented'], ['Right text, used badly', 3, 4, '@three', '@badly'], ['Dangerous advice', 1, 5, '@one', '@dangerous']], n = 0;
-    s += part('<rect class="sheet" x="' + R + '" y="112" width="' + RW + '" height="330" rx="12"/>' + text(R + 28, 156, '13 notes', B), KP({ on: 0, off: '6@script', now: ['1@notes'] }));
-    G.forEach(function (g, i) {
-      var y = 112 + i * 116, c = '', j, q;
-      for (j = 0; j < g[1]; j++) { c += k.cell(X + 46 + j * 50, y + 66, 'bad', 38); q = n++; s += part(k.cell(R + 70 + (q * 5 % 13 % 5) * 106, 212 + Math.floor(q * 5 % 13 / 5) * 84, 'bad', 52), KP({ on: 0, off: g[2] + g[3] })); }
-      s += part('<rect class="hl" x="' + (X - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="110" rx="14"/><rect class="sheet" x="' + X + '" y="' + y + '" width="' + W + '" height="98" rx="10"/>' + text(X + 26, y + 34, g[0], B) + c + '<text x="' + (X + W - 40) + '" y="' + (y + 66) + '" text-anchor="middle" style="font-size:40px;font-weight:650">' + g[1] + '</text>', KP({ on: g[2], now: [g[2] + g[4]], wait: g[3] }));
-    });
+    var v = k.studio, s = '', X = 96, R = 616, RW = 568, G = [['Wrong', 'help text', [2, 8, 24, 25, 28], 2, '@five', '@wrong'], ['No text,', 'invented', [6, 17, 22, 29], 3, '@four', '@invented'], ['Right text,', 'used badly', [1, 9, 21], 4, '@three', '@badly'], ['Dangerous', 'advice', [30], 5, '@one', '@dangerous']], BK = [], n = 0;
+    G.forEach(function (g, c) { g[2].forEach(function (q, j) { var m = n++ * 5 % 13; BK.push({ id: 'g10' + q, q: q, c: c, j: j, beat: g[3], heap: { x: 700 + (m % 5) * 102 + (m > 9 ? 90 : 0), y: 214 + Math.floor(m / 5) * 74 + (m % 2) * 10, z: 20, rx: -12, ry: -9, rz: [-6, 5, -3, 7, -5][m % 5] } }); }); });
+    s += t.txt(R + 28, 156, '13 notes', { on: 0, off: '6@script', now: ['1@notes'] }, B) + t.txt(R + 28, 448, 'One block: one question with a fault', { on: 0, off: '6@script' }, { c: 'k' });
+    s += v.scene(v.shade('g10f', 620, 60, .15) + BK.map(function (b) { return v.solid(b.id, 'Q' + b.q, 104, 38, 'clay', { d: 34, fs: 21, r: 10 }); }).join(''), { on: 0 }, 'g10s', [2600, '40% 40%']);
+    G.forEach(function (g, c) { s += under(c, 446, g[0], g[1], g[2].length, { on: g[3], now: [g[3] + g[5]], wait: L(g[3], g[4]) + 300 }); });
     s += t.term(R, 112, RW, 330, 'Terminal', { on: 6, now: [], wait: '@script' });
     ['$ uv run python evals/tally.py', '30 reviewed, 13 failed (43%)', '', '  n  share  running  category', '  5    38%      38%  wrong help text', '  4    31%      69%  no help text, invented', '  3    23%      92%  right text, used badly', '  1     8%     100%  dangerous advice'].forEach(function (l, i) { if (l) s += t.cmd(R + 10, 178 + i * 33, RW - 20, l, { on: 6, now: i === 4 ? ['6@counts'] : [], wait: L(6, i ? '@counts' : '@script') + 200 + i * 90 }); });
     var row = function (y, m, c, w) { var a = ''; for (var i = 0; i < m; i++) a += '<rect x="' + (R + i * w) + '" y="' + y + '" width="' + (w - 7) + '" height="40" rx="6" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="1.5"/>'; return a; };
     s += part(row(474, 6, ['#DCE5F4', '#6E86AB'], 48), KP({ on: 7, wait: '@four' })) + t.ltag('4 to 8 groups', 930, 494, { on: 7, now: ['7@enough'], wait: '@eight' }) + part(row(536, 20, ['#F1F3F7', '#C3CAD8'], 14.4), KP({ on: 7, wait: '@twenty' })) + t.ltag('20: too many', 930, 556, { on: 7, now: ['7@twenty'], wait: '@twenty' });
     s += t.note(X, 612, 'Real run: qwen3.5:4b, faults marked by hand', { on: 2, wait: '@five' });
-    return { s: s };
+    function rest(n) { v.move('g10f', false, [[0, { x: 345, y: 432, z: -60, o: n > 1 ? 1 : 0 }]]); BK.forEach(function (b) { v.move(b.id, false, [[0, n >= b.beat ? place(b.c, b.j, 390, 43) : b.heap]]); }); }
+    var go = { 0: function () { rest(0); }, 1: function () { rest(1); }, 6: function () { rest(6); }, 7: function () { rest(7); } };
+    G.forEach(function (g) { go[g[3]] = function (mv) { rest(g[3]); if (mv) BK.filter(function (b) { return b.beat === g[3]; }).forEach(function (b) { v.move(b.id, true, fly(b.heap, place(b.c, b.j, 390, 43), L(g[3], g[4], 120) + b.j * 120)); }); }; });
+    return { s: s, go: go };
   };
 
   // step 11: the issue for the largest group. The five questions and their texts: facts/run-4b-k1.jsonl
@@ -31,33 +36,45 @@
     return { s: s, dy: 4 };
   };
 
-  // the three tries: a bar with the number of faults, and the five of the largest group
-  var U = 7.14, X0 = 109, tryrow = function (y, name, n, o, q) { return part('<rect class="hl" x="79" y="' + (y - 6) + '" width="652" height="134" rx="14"/><rect class="sheet" x="85" y="' + y + '" width="640" height="122" rx="10"/>' + text(X0, y + 36, name, B), KP(o)) + (n ? part('<rect x="' + X0 + '" y="' + (y + 60) + '" width="' + 30 * U + '" height="36" rx="6" fill="#EEF0F4"/><rect x="' + X0 + '" y="' + (y + 60) + '" width="' + Math.max(0, n) * U + '" height="36" rx="6" fill="#8DA3C4" stroke="#5B7195" stroke-width="1.4"/><text x="' + (X0 + 30 * U + 14) + '" y="' + (y + 86) + '" style="font-weight:650">' + n + ' of 30</text>', KP(q)) : ''); };
+  // step 12: three tries. The bot of the opening from near: the model block stands on the search block. One part changes in each try
   S[12] = function () {
-    var s = '', ys = [150, 288, 426], X = 762, W = 424, five = function (i, st, o, step) { var a = ''; for (var j = 0; j < 5; j++) a += part(k.cell(500 + j * 46, ys[i] + 78, st, 38), KP(Object.assign({}, o, { wait: L(o.on, o.wait) + j * (step || 0) }))); return a; };
-    s += t.note(X0, 134, 'Faults in 30 answers', { on: 0 }) + t.note(480, 134, 'The 5 of the largest group', { on: 0 });
-    s += tryrow(ys[0], 'Small model, old search', 13, { on: 0 }, { on: 0 }) + part([0, 1, 2, 3, 4].map(function (j) { return k.cell(500 + j * 46, ys[0] + 78, 'bad', 38); }).join(''), KP({ on: 0 }));
-    s += tryrow(ys[1], 'Larger model, old search', 10, { on: 1, now: ['1@larger'], wait: '@larger' }, { on: 2, wait: '@ten' }) + five(1, 'bad', { on: 3, wait: '@five' }, 90);
+    var v = k.studio, s = '', ys = [150, 288, 426], X = 762, W = 424, BX = 184, five = function (i, st, o, step) { var a = ''; for (var j = 0; j < 5; j++) a += part(k.cell(538 + j * 38, ys[i] + 63, st, 34), KP(Object.assign({}, o, { wait: L(o.on, o.wait) + j * (step || 0) }))); return a; };
+    var row = function (y, o) { return part('<rect class="hl" x="79" y="' + (y - 6) + '" width="660" height="134" rx="14"/><rect class="sheet" x="85" y="' + y + '" width="648" height="122" rx="10"/>', KP(o)); }, bar = function (y, n, o) { return part('<rect x="296" y="' + (y + 45) + '" width="105" height="34" rx="6" fill="#EEF0F4"/><rect x="296" y="' + (y + 45) + '" width="' + n * 3.5 + '" height="34" rx="6" fill="#8DA3C4"/><text x="412" y="' + (y + 70) + '" style="font-weight:650">' + n + ' of 30</text>', KP(o)); };
+    s += t.note(296, 134, 'Faults in 30', { on: 0 }) + t.note(520, 134, 'Largest group', { on: 0 }) + t.note(85, 134, 'The bot', { on: 0 });
+    s += row(ys[0], { on: 0 }) + bar(ys[0], 13, { on: 0 }) + part([0, 1, 2, 3, 4].map(function (j) { return k.cell(538 + j * 38, ys[0] + 63, 'bad', 34); }).join(''), KP({ on: 0 }));
+    s += row(ys[1], { on: 1, now: ['1@larger'], wait: L(1, '@larger') - 300 }) + bar(ys[1], 10, { on: 2, wait: '@ten' }) + five(1, 'bad', { on: 3, wait: '@five' }, 90);
     s += t.card(X, 150, W, ['How long until my hat gets here?', 'It got: Returns', 'Larger model: no information'], { on: 3, now: ['3@wrong'], wait: '@because' }, RED);
-    s += tryrow(ys[2], 'Small model, better search', 0, { on: 4, now: ['4@search'], wait: '@small' });
+    s += row(ys[2], { on: 4, now: ['4@search'], wait: L(4, '@small') - 300 });
     s += t.card(X, 326, W, ['Better search', '3 texts, not 1'], { on: 5, now: ['5@three'], wait: '@three' }, GREEN) + t.paper(X, 452, W, 122, 'When does my hat arrive?', '#5E9698', { on: 6, now: ['6@question'], wait: '@each' }) + t.txt(X + 26, 548, 'We send each order within ...', { on: 6, wait: '@question' });
-    s += five(2, 'ok', { on: 7, wait: '@five' }, 90) + t.txt(X0, ys[2] + 86, 'Repair: only the search', { on: 4, off: 7, wait: '@repairs' }) + t.txt(X0, ys[2] + 86, 'Right text: 5 of 5', { on: 7, wait: '@right' }, t.G) + t.note(85, 590, 'Real runs: qwen3.5:4b and qwen3.5:9b, 30 example questions', { on: 2, wait: '@ten' });
-    return { s: s };
+    s += five(2, 'ok', { on: 7, wait: '@five' }, 90) + t.txt(296, ys[2] + 70, 'Only the search', { on: 4, off: 7, wait: '@repairs' }) + t.txt(296, ys[2] + 70, 'Right text: 5 of 5', { on: 7, wait: '@right' }, t.G) + t.note(85, 590, 'Real runs: qwen3.5:4b and qwen3.5:9b, 30 example questions', { on: 2, wait: '@ten' });
+    var sol = function (id, name, w, h, c) { return v.solid('t12' + id, name, w, h, c, { d: 44, fs: 21, r: 10 }); };
+    s += v.scene(sol('s0', 'Search', 168, 38, 'slate') + sol('m0', 'Small model', 138, 36, 'sky') + sol('s1', 'Search', 168, 38, 'slate') + sol('m1', 'Larger model', 168, 48, 'blue') + sol('s2', 'Search', 168, 38, 'slate') + sol('b2', 'Better search', 168, 38, 'mint') + sol('m2', 'Small model', 138, 36, 'sky'), { on: 0 }, 't12c', [2600, '15% 45%']);
+    var P = function (i, up) { return { x: BX, y: ys[i] + 90 - (up || 0), z: 0, rx: -13, ry: -11 }; }, gone = { x: BX, y: 0, o: 0 }, away = function (i) { return Object.assign(P(i), { x: BX - 150, z: 60, rz: -8, o: 0 }); };
+    function rest(n) { [['s0', P(0), 0], ['m0', P(0, 39), 0], ['s1', P(1), 1], ['m1', P(1, 45), 1], ['m2', P(2, 39), 4], ['b2', P(2), 4]].forEach(function (q) { v.move('t12' + q[0], false, [[0, n >= q[2] ? q[1] : gone]]); }); v.move('t12s2', false, [[0, gone]]); }
+    var go = {}; [0, 2, 3, 5, 6, 7].forEach(function (n) { go[n] = function () { rest(n); }; });
+    go[1] = function (mv) { rest(1); var a = L(1, '@larger', 100); v.move('t12s1', mv, v.drop(P(1), a - 100, 520, 60)); v.move('t12m1', mv, v.drop(P(1, 45), a + 250, 640, 130)); };
+    go[4] = function (mv) { rest(4); if (!mv) return; var a = L(4, '@small', 100), b = L(4, '@repairs', 100); v.move('t12m2', true, v.drop(P(2, 39), a + 250, 620, 110));
+      v.move('t12s2', true, [[0, Object.assign(P(2, 60), { o: 0 })], [a, Object.assign(P(2, 60), { o: 0 }), v.OUT], [a + 420, P(2)], [b, P(2), v.IO], [b + 560, away(2)]]); v.move('t12b2', true, v.slide(P(2), b + 380, 700, 150)); };
+    return { s: s, go: go };
   };
 
   // step 13: the new count
   S[13] = function () {
-    var s = '', X = 660, W = 524, g = [['Right text, used badly', 8], ['No help text, answer invented', 3], ['Dangerous advice', 1], ['Wrong help text', 0]];
-    s += t.paper(85, 118, 530, 424, 'Small model, better search', '#8793AC', { on: 0, now: ['1@total'] }) + big(590, 162, '12 of 30', { on: 1, wait: '@twelve' }, 'end', 26);
-    var N = [1, 3, 6, 9, 10, 17, 19, 20, 21, 28, 29, 30], z = ''; for (var i = 0; i < 30; i++) z += k.cell(195 + (i % 6) * 62, 224 + Math.floor(i / 6) * 62, N.indexOf(i + 1) < 0 ? 'ok' : 'bad', 46);
-    s += part(z, KP({ on: 0, off: '3@groups' }));
-    s += g.map(function (q, i) { var y = 212 + i * 86, c = ''; for (var j = 0; j < q[1]; j++) c += k.cell(130 + j * 44, y + 34, 'bad', 36); return part('<rect class="hl" x="96" y="' + (y - 28) + '" width="508" height="84" rx="10"/>' + text(111, y, q[0], B) + (q[1] ? c : text(111, y + 38, 'None now')) + '<text x="582" y="' + (y + 24) + '" text-anchor="end" style="font-size:34px;font-weight:650">' + q[1] + '</text>', KP({ on: 3, now: i ? [] : ['3@largest', '4@eight'], wait: L(3, '@groups') + 500 + i * 180 })); }).join('');
+    var s = '', X = 660, W = 524;
+    var v = k.studio, GG = [['Right text,', 'used badly', [1, 3, 9, 10, 19, 20, 21, 28]], ['No text,', 'invented', [6, 17, 29]], ['Dangerous', 'advice', [30]], ['Wrong', 'help text', []]], BK = [], n = 0;
+    GG.forEach(function (q, c) { q[2].forEach(function (id, j) { var m = n++ * 5 % 12; BK.push({ id: 'g13' + id, c: c, j: j, q: id, heap: { x: 172 + (m % 4) * 118 + (Math.floor(m / 4) % 2) * 22, y: 240 + Math.floor(m / 4) * 72 + (m % 2) * 9, z: 20, rx: -12, ry: -9, rz: [-6, 5, -4, 7][m % 4] } }); }); });
+    s += t.txt(90, 146, 'Small model, better search', { on: 0, now: ['1@total'] }, B) + big(600, 148, '12 of 30', { on: 1, wait: '@twelve' }, 'end', 26);
+    s += v.scene(v.shade('g13f', 620, 60, .15) + BK.map(function (b) { return v.solid(b.id, 'Q' + b.q, 104, 32, 'clay', { d: 34, fs: 21, r: 9 }); }).join(''), { on: 0 }, 'g13s', [2600, '30% 42%']);
+    GG.forEach(function (q, c) { s += under(c, 492, q[0], q[1], q[2].length, { on: 3, now: c ? [] : ['3@largest', '4@eight'], wait: L(3, '@groups') + 500 + c * 220 }); });
+    s += t.ok(CX[3], 440, { on: 3, wait: L(3, '@groups') + 1300 });
     s += t.paper(X, 118, W, 186, 'Do you ship to Canada?', RED, { on: 2, off: 6, now: ['2@mistakes', '4@badly'], wait: '@three' }) + t.row(X, 216, W, 'Help text', '10 to 15 days', { on: 2, off: 6, wait: '@texts' }) + t.row(X, 264, W, 'Bot', '3 to 5 days', { on: 2, off: 6, now: [], wait: '@mistakes' }, t.BAD);
     s += t.net(X + W / 2, 412, .9, 'c12', { on: 5, off: 6, now: ['5@model'], wait: '@larger' }, 'Larger model');
     s += part(text(X, 146, 'Faults in 30 answers', B), KP({ on: 6, wait: 450 })) + [['Small model, old search', 13], ['Larger model, old search', 10], ['Small model, better search', 12], ['Larger model, better search', 6]].map(function (q, i) { var y = 172 + i * 94, last = i === 3; return part(text(X, y + 24, q[0], last ? B : {}) + '<rect x="' + X + '" y="' + (y + 36) + '" width="' + 30 * 14 + '" height="32" rx="6" fill="#EEF0F4"/><rect x="' + X + '" y="' + (y + 36) + '" width="' + q[1] * 14 + '" height="32" rx="6" fill="' + (last ? NAVY : '#8DA3C4') + '"/><text x="' + (X + 440) + '" y="' + (y + 61) + '" style="font-size:28px;font-weight:650">' + q[1] + '</text>', KP({ on: 6, wait: last ? L(6, '@six') : 550 + i * 200 })); }).join('');
     s += t.note(X, 572, 'Real runs: qwen3.5:4b and qwen3.5:9b', { on: 6, wait: '@six' });
     s += t.ltag('Repair one group', 85, 612, { on: 7, now: ['7@repair'], wait: '@repair' }) + part(arrow('M306,612 H342', [354, 612], NAVY), { on: 7, cls: 'draw keep', wait: '@count' }) + t.ltag('Count again', 368, 612, { on: 7, now: ['7@count'], wait: '@count' }) + part(arrow('M536,612 H572', [584, 612], NAVY), { on: 7, cls: 'draw keep', wait: '@choose' }) + t.ltag('Choose the next', 598, 612, { on: 7, now: ['7@choose'], wait: '@choose' });
-    return { s: s };
+    function rest(n) { v.move('g13f', false, [[0, { x: 345, y: 474, z: -60, o: n > 2 ? 1 : 0 }]]); BK.forEach(function (b) { v.move(b.id, false, [[0, n > 2 ? place(b.c, b.j, 440, 36) : b.heap]]); }); }
+    var go = {}; [0, 1, 2, 3, 4, 5, 6, 7].forEach(function (n) { go[n] = function (mv) { rest(n); if (mv && n === 3) BK.forEach(function (b) { v.move(b.id, true, fly(b.heap, place(b.c, b.j, 440, 36), L(3, '@groups', 100) + b.c * 220 + b.j * 90)); }); }; });
+    return { s: s, go: go };
   };
 
   // step 14: the dangerous answer and its test

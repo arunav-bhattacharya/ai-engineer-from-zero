@@ -6,15 +6,21 @@
   // step 10: pairs of texts move their places. The dots: start x, y; end x, y; place after "closer" x, y
   var D9 = [[760, 246, 700, 234, 812, 272], [980, 410, 738, 256, 850, 294], [900, 230, 1096, 240, 930, 272], [760, 430, 1060, 270, 896, 302], [1020, 310, 884, 466, 876, 376], [860, 340, 926, 448, 918, 360]];
   S[10] = function () {
-    var s = '', PR = [['my card got rejected', 'Payment declined'], ['I forgot my login', 'Reset your password'], ['I have a new home', 'Change your address']], K = ['#2C4273', '#5E9698', '#A06353'];
-    s += part('<rect class="sheet" x="600" y="112" width="584" height="416" rx="12"/>' + text(626, 150, 'The places of six texts', B), KP({ on: 0 })) + D9.map(function (d, i) { var c = K[i >> 1]; return part('<g id="d9' + i + '">' + (i % 2 ? '<circle cx="' + d[2] + '" cy="' + d[3] + '" r="9" fill="#fff" stroke="' + c + '" stroke-width="3.6"/>' : '<circle cx="' + d[2] + '" cy="' + d[3] + '" r="10.5" fill="' + c + '"/>') + '</g>', KP({ on: 0 })); }).join('');
+    var s = '', PR = [['my card got rejected', 'Payment declined'], ['I forgot my login', 'Reset your password'], ['I have a new home', 'Change your address']], K = ['#4680DB', '#5FAE84', '#9A7FCB'];
     s += w.tag('Who decides this?', 320, 320, { on: 1, off: 2, now: [1], wait: 0 });
     s += w.paper(96, 112, 452, 416, 'Pairs of texts', NAVY, { on: 2, wait: 0 }) + PR.map(function (q, i) { var y = 214 + i * 108; return part('<rect class="hl" x="108" y="' + (y - 28) + '" width="428" height="88" rx="8"/><circle cx="130" cy="' + y + '" r="8" fill="' + K[i] + '"/><circle cx="130" cy="' + (y + 36) + '" r="6.6" fill="#fff" stroke="' + K[i] + '" stroke-width="3"/><path d="M130,' + (y + 8) + ' v20" stroke="' + K[i] + '" stroke-width="2.4"/>' + text(156, y + 8.2, q[0]) + text(156, y + 44.2, q[1]), KP({ on: 2, now: ['2@pairs', '3@pair', '5@pair'], wait: L(2, '@model', 0) + i * 300 })); }).join('');
     s += w.tag('A question and its answer', 322, 570, { on: 3, now: ['3@question'], wait: '@question' });
     s += w.tag('Training', 653, 570, { on: 4, now: ['4@trained'], wait: '@trained' }) + w.tag('A pair: closer', 809, 570, { on: 5, now: ['5@closer'], wait: '@closer' }) + w.tag('Other texts: away', 1014, 570, { on: 5, now: ['5@away'], wait: '@other' });
     s += w.tag('Used in similar ways = near each other', 892, 624, { on: 6, now: ['6@similar'], wait: '@similar' });
-    var still = function (j) { return function () { D9.forEach(function (d, i) { k.fly('d9' + i, false, [[0, [d[0] - d[2], d[1] - d[3]], 1]]); }); }; };
-    return { s: s, go: { 0: still(), 1: still(), 2: still(), 3: still(), 4: still(), 5: function (mv) { var a = L(5, '@closer', 100), b = L(5, '@away', 200); D9.forEach(function (d, i) { k.fly('d9' + i, mv, [[0, [d[0] - d[2], d[1] - d[3]], 1], [a, [d[0] - d[2], d[1] - d[3]], 1, 'cubic-bezier(.4,0,.3,1)'], [a + 1100, [d[4] - d[2], d[5] - d[3]], 1], [Math.max(b, a + 1200), [d[4] - d[2], d[5] - d[3]], 1, 'cubic-bezier(.4,0,.3,1)'], [Math.max(b, a + 1200) + 1200, [0, 0], 1]]); }); } } };
+    // six blocks on a plate. A full block is the first text of a pair, a white one is the second text; training moves them
+    var v = k.studio, d = k.d3, C3 = ['blue', ['#A9DBBF', '#83C8A3', '#64B48A', '#4A9470'], ['#C9B6E8', '#AD93D8', '#9A7FCB', '#7A60AB']], P = { x: 890, y: 326, rx: 16, ry: -10, s: .93 }, loc = function (x, y) { return { x: x - 892, y: y - 320, z: 28 }; };
+    var MX = d.plate('d10', 584, 416, '<div class="a" style="left:-266px;top:-194px;font-size:24px;line-height:30px;font-weight:650;white-space:nowrap;color:#1B2438"><span class="t">The places of six texts</span></div>', D9.map(function (q, i) { var c = C3[i >> 1]; return d.piece('d9' + i, 32, 32, 26, 9, i % 2 ? ['#fff', '#fff', '#F4F7FC', v.BLOCK[c] ? v.BLOCK[c][3] : c[3]] : c, i % 2 ? '<div class="a" style="inset:3px;border-radius:7px;border:3.500px solid ' + K[i >> 1] + '"></div>' : ''); }).join(''));
+    s += v.scene(MX, { on: 0 }, 'd10s', d.CAM);
+    return { s: s, go: d.go(6, function (n) { v.move('d10', false, [[0, P]]); D9.forEach(function (q, i) { v.move('d9' + i, false, [[0, n < 5 ? loc(q[0], q[1]) : loc(q[2], q[3])]]); }); }, {
+      1: function () { D9.forEach(function (q, i) { var A = loc(q[0], q[1]), a = 300 + i * 160; v.move('d9' + i, true, [[0, Object.assign({}, A, { z: 260, o: 0 })], [a, Object.assign({}, A, { z: 260, o: 0 }), v.IN], [a + 420, A]]); }); },
+      4: function () { var a = L(4, '@changed', 0); D9.forEach(function (q, i) { var A = loc(q[0], q[1]), U = Object.assign({}, A, { z: 58 }); v.move('d9' + i, true, [[0, A], [a, A, v.IO], [a + 240, U, v.IO], [a + 480, A], [a + 900, A, v.IO], [a + 1140, U, v.IO], [a + 1380, A]]); }); },
+      5: function () { var a = L(5, '@closer', 100), b = Math.max(L(5, '@away', 200), a + 1200); D9.forEach(function (q, i) { v.move('d9' + i, true, [[0, loc(q[0], q[1])], [a, loc(q[0], q[1]), v.IO], [a + 1100, loc(q[4], q[5])], [b, loc(q[4], q[5]), v.IO], [b + 1200, loc(q[2], q[3])]]); }); }
+    }) };
   };
 
   // step 11: one word, two meanings

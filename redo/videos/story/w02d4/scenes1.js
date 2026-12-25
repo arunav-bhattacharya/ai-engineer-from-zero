@@ -72,27 +72,40 @@
   // the left side of steps 6 and 7: model, numbers, map
   // step 7: the pages
   S[7] = function () {
-    var s = '', w1 = L(1, '@gives', 0), w4 = L(4, '@page', -200), P6 = t.PAGES;
+    var s = '', w1 = L(1, '@gives', 0), w4 = L(4, '@page', 200), P6 = t.PAGES;
     s += part(k.paper(96, 112, 390, 330, 'Help pages', NAVY), { on: 0, cls: 'keep' }) + P6.map(function (p, i) { var y = 200 + i * 40; return part('<rect class="hl" x="108" y="' + (y - 19) + '" width="366" height="38" rx="6"/>' + text(124, y + 8.2, p[0]), { on: 0, now: i ? [] : [], cls: 'keep' }) + part('<rect x="108" y="' + (y - 19) + '" width="366" height="38" rx="6" fill="#6B87B5" fill-opacity=".18"/><path d="M108,' + (y - 19) + ' v38" stroke="' + NAVY + '" stroke-width="4"/>', { on: 1, off: 2, cls: 'keep plain', wait: w1 + i * 300 }); }).join('');
     s += part(arrow('M170,452 V484', [170, 496], NAVY, { a: 90 }), { on: 1, cls: 'draw keep', wait: '@embedding' }) + t.model(170, 546, .5, 'm6', { on: 1, now: ['1@model', '2@model'], wait: '@embedding' }, 0) + part(text(96, 612, 'Embedding model'), { on: 1, cls: 'keep', wait: '@embedding' });
     s += part(arrow('M228,546 H262', [274, 546], GREEN), { on: 2, cls: 'draw keep', wait: '@back' }) + part('<rect class="hl" x="279" y="513" width="206" height="66" rx="10"/><rect x="284" y="518" width="196" height="56" rx="8" fill="#fff" stroke="#8793AC" stroke-width="1.3"/>' + text(382, 554.4, '0.047, 0.083 ...', { a: 'middle' }), { on: 2, now: ['2@list', '3@saves'], cls: 'keep', wait: '@list' });
     s += part(text(330, 612, 'Saved'), { on: 3, cls: 'keep', wait: '@saves' }) + part(k.tick(414, 604), { on: 3, cls: 'keep', wait: '@time' });
-    s += t.map({ on: 4, wait: 0 }) + P6.map(function (p, i) { return t.page(i, { on: 4, now: i === 5 ? ['5@bill'] : i === 4 ? ['5@statement'] : [], wait: w4 + i * 260 }); }).join('') + part(t.small(534, 588, 'A flat map from the real numbers. It shows only a part of them.'), { on: 6, cls: 'keep', wait: '@flat' });
-    return { s: s, go: { 1: function (mv) { if (mv) k.pulse('m6', mv, [L(1, '@embedding', 200)]); }, 2: function (mv) { if (mv) k.pulse('m6', mv, [L(2, '@model', 0)]); } } };
+    s += part(t.small(530, 634, 'A map from the real numbers. It shows only a part of them.'), { on: 6, cls: 'keep', wait: '@flat' });
+    // the map is a plate in space, and each page is a block on it. For the word "flat" the plate shows how thin it is
+    var v = k.studio, d = k.d3, M = d.map('m7', 0); s += v.scene(M.html, { on: 4, wait: 0 }, 'm7s', d.CAM);
+    var pulse = { 1: function () { k.pulse('m6', true, [L(1, '@embedding', 200)]); }, 2: function () { k.pulse('m6', true, [L(2, '@model', 0)]); } };
+    return { s: s, go: d.go(6, function (n) { M.rest({ pages: n >= 4, hi: n === 5 ? [4, 5] : [] }); }, {
+      1: pulse[1], 2: pulse[2],
+      4: function () { v.move('m7', true, [[0, Object.assign({}, M.P, { ry: -46, z: -200 }), v.OUT], [1100, M.P]]); P6.forEach(function (g, i) { var a = Math.max(500, w4) + i * 240; M.drop('m7c' + i, M.at(i), a); M.show('m7n' + i, a + 380); }); },
+      5: function () { [[5, '@bill'], [4, '@statement']].forEach(function (q) { var a = L(5, q[1], 0); M.hop('m7c' + q[0], M.at(q[0]), a); M.show('m7n' + q[0] + 'h', a); }); },
+      6: function () { var a = L(6, '@flat', 300); v.move('m7', true, [[0, M.P], [a, M.P, v.IO], [a + 1000, M.F], [a + 1900, M.F, v.IO], [a + 2900, M.P]]); }
+    }) };
   };
 
   // step 8: the question on the same map
   S[8] = function () {
-    var s = '', q = t.dot(t.QP), w4 = L(4, '@looks', 0), R = [['Payment declined', '0.65', 6, '@zero', 0], ['Order a new card', '0.60', 7, '@zero', 1], ['Reset your password', '0.45', 7, '@four', 2]];
-    s += t.map({ on: 0 });
-    s += [0, 1, 2, 3, 4, 5].map(function (i) { var d = t.dot(t.PAGES[i][1]), l = Math.hypot(d[0] - q[0], d[1] - q[1]), x = d[0] - (d[0] - q[0]) * 14 / l, y = d[1] - (d[1] - q[1]) * 14 / l; return part('<path d="M' + q[0] + ',' + q[1] + ' L' + x + ',' + y + '" stroke="#8793AC" stroke-width="1.6" stroke-dasharray="5 6"/>', { on: 4, off: 5, cls: 'keep', wait: w4 + i * 140 }) + (i ? '' : part('<path d="M' + q[0] + ',' + q[1] + ' L' + x + ',' + y + '" stroke="' + NAVY + '" stroke-width="3"/>', { on: 5, cls: 'keep', wait: 0 })); }).join('');
-    s += t.PAGES.map(function (p, i) { return t.page(i, { on: 0, now: i === 0 ? ['5@payment', '8@right'] : i === 1 ? ['7@card'] : i === 2 ? ['7@passwords'] : [] }); }).join('');
+    var s = '', w4 = L(4, '@looks', 0), R = [['Payment declined', '0.65', 6, '@zero', 0], ['Order a new card', '0.60', 7, '@zero', 1], ['Reset your password', '0.45', 7, '@four', 2]];
     s += part(k.paper(96, 112, 390, 148, 'The question', '#8E9F66'), { on: 1, cls: 'keep', wait: 0 }) + part('<rect class="hl" x="108" y="184" width="366" height="68" rx="8"/>' + text(122, 211, 'my card got rejected') + text(122, 241, 'in a shop'), { on: 1, now: ['1@words', '2@question'], cls: 'keep', wait: 0 });
-    s += part(arrow('M170,264 V288', [170, 300], NAVY, { a: 90 }), { on: 2, cls: 'draw keep', wait: '@reads' }) + t.model(170, 348, .5, 'm7', { on: 2, now: ['2@model'], wait: 0 }, 0) + part(text(96, 414, 'The same model'), { on: 2, cls: 'keep', wait: '@model' });
+    s += part(arrow('M170,264 V288', [170, 300], NAVY, { a: 90 }), { on: 2, cls: 'draw keep', wait: '@reads' }) + t.model(170, 348, .5, 'm7n', { on: 2, now: ['2@model'], wait: 0 }, 0) + part(text(96, 414, 'The same model'), { on: 2, cls: 'keep', wait: '@model' });
     s += part(arrow('M228,348 H262', [274, 348], GREEN), { on: 2, cls: 'draw keep', wait: '@back' }) + part('<rect class="hl" x="279" y="315" width="206" height="66" rx="10"/><rect x="284" y="320" width="196" height="56" rx="8" fill="#fff" stroke="#8793AC" stroke-width="1.3"/>' + text(382, 356.4, '−0.010, 0.023 ...', { a: 'middle' }), { on: 2, now: ['2@numbers'], cls: 'keep', wait: '@numbers' });
-    s += part('<circle class="halo" cx="' + q[0] + '" cy="' + q[1] + '" r="22"/><circle cx="' + q[0] + '" cy="' + q[1] + '" r="10" fill="' + NAVY + '" stroke="#fff" stroke-width="2"/>' + label(0, q[1] + 44, 'Question', null, { left: 526 }), { on: 3, now: ['3@place', '4@question'], wait: '@place' });
     s += part('<path class="rule" d="M96,438 H486"/>' + text(96, 474, 'Score', B) + t.small(486, 474, '3 of the 6 pages', 'end'), { on: 6, cls: 'keep', wait: '@score' }) + R.map(function (r, i) { var y = 512 + i * 44; return part(k.hi(96, y, 390) + text(112, y + 8.2, r[0]) + text(470, y + 8.2, r[1], { a: 'end', s: 'font-weight:650' }), { on: r[2], now: i ? [r[2] + r[3]] : ['6@zero', '8@first'], cls: 'keep', wait: r[3] }); }).join('');
-    return { s: s, go: { 2: function (mv) { if (mv) k.pulse('m7', mv, [L(2, '@model', 0)]); } } };
+    // the question comes down on the same plate, looks at each page, and the nearest one turns to mint
+    var v = k.studio, d = k.d3, M = d.map('m8', 1); s += v.scene(M.html, { on: 0 }, 'm8s', d.CAM);
+    return { s: s, go: d.go(8, function (n) { M.rest({ pages: 1, q: n >= 3, lines: n === 4, best: n >= 5, hi: n === 5 || n === 8 ? [0] : n === 7 ? [1, 2] : [] }); }, {
+      2: function () { k.pulse('m7n', true, [L(2, '@model', 0)]); },
+      3: function () { var a = L(3, '@place', 300); M.drop('m8cq', M.q, a, 320); M.show('m8nq', a + 400); },
+      4: function () { for (var i = 0; i < 6; i++) M.show('m8l' + i, w4 + i * 200); M.hop('m8cq', M.q, w4 - 200); },
+      5: function () { var a = L(5, '@payment', 200), A = M.at(0), Z = Object.assign({}, A, { z: 28 }); for (var i = 0; i < 6; i++) M.hide('m8l' + i, 0); M.show('m8lx', 200); M.show('m8n0h', a); v.move('m8c0', true, [[0, A], [a, A, v.IN], [a + 260, Object.assign({}, A, { z: 90 })], [a + 261, Object.assign({}, A, { z: 90, s: .001 })]]); v.move('m8cx', true, [[0, Object.assign({}, Z, { z: 90, o: 0 })], [a + 259, Object.assign({}, Z, { z: 90, o: 0 })], [a + 260, Object.assign({}, Z, { z: 90 }), v.OUT], [a + 620, Z]]); },
+      7: function () { [[1, '@card'], [2, '@passwords']].forEach(function (q) { var a = L(7, q[1], 0); M.hop('m8c' + q[0], M.at(q[0]), a); M.show('m8n' + q[0] + 'h', a); }); },
+      8: function () { var a = L(8, '@right', 0); M.hop('m8cx', Object.assign(M.at(0), { z: 28 }), a); M.show('m8n0h', a); }
+    }) };
   };
 
   // step 9: two arrows and their angle. One unit is 104 px
