@@ -3,42 +3,60 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w08d3.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "A wrong amount",
+   "title": "One red test",
    "beats": [
     {
-     "text": "Max asks his bill app about two payments, and one of them failed."
+     "text": "Max sends one sentence to a coding agent: the test is red, repair the code."
     },
     {
-     "text": "The model says that $500 is still due, but it invented this amount.",
-     "say": "The model says that five hundred dollars are still due, but it invented this amount."
+     "text": "Behind the agent stands a model, and it picks the next action each time."
     },
     {
-     "text": "The real amount is in the bill, and nobody read the bill."
-    }
-   ],
-   "rule": [
-    "warn",
-    "The trap",
-    "Only the first result says which bill to read. A fixed plan does not know it."
-   ]
-  },
-  {
-   "title": "The model picks, code repeats",
-   "beats": [
-    {
-     "text": "In a loop, the model first asks your code to check both payments."
-    },
-    {
-     "text": "One payment failed, so now the model asks for the bill of this payment."
-    },
-    {
-     "text": "The bill has the amount, and the loop ends with the right answer."
+     "text": "The actions go through the tools of the agent to the files and the tests."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "The model picks the next step. Your code owns the loop."
+    "Max gives the goal. The model picks the steps."
+   ]
+  },
+  {
+   "title": "One turn of the loop",
+   "beats": [
+    {
+     "text": "A request leaves the model, and it goes to your code, not to the file."
+    },
+    {
+     "text": "Your code uses a tool, and the tool reads the file."
+    },
+    {
+     "text": "The text of the file comes back, and your code sends it to the model."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Remember",
+    "The model never touches the file. Each request goes through your code."
+   ]
+  },
+  {
+   "title": "The loop in code",
+   "beats": [
+    {
+     "text": "First call: the model gets the task, and it asks for the tests."
+    },
+    {
+     "text": "Second call: it gets the red result, and it asks for a change."
+    },
+    {
+     "text": "Third call: it asks for nothing, so your code gives its text to Max."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The loop ends when a reply has no request for a tool."
    ]
   },
   {
@@ -62,7 +80,7 @@
    ]
   },
   {
-   "title": "Four limits in your code",
+   "title": "Four limits",
    "beats": [
     {
      "text": "What if the model asks for tools again and again?"
@@ -84,7 +102,8 @@
    "title": "A normal end, a wrong answer",
    "beats": [
     {
-     "text": "The run of Max ended normally, but the amount was wrong."
+     "text": "In the bill app, the model says that $500 is still due, and the run ends normally.",
+     "say": "In the bill app, the model says that five hundred dollars are still due, and the run ends normally."
     },
     {
      "text": "So your code looks for $500 in the tool results, and it is not there.",
@@ -97,11 +116,30 @@
    "rule": [
     "warn",
     "The trap",
-    "A normal end says that the model stopped. It does not say that the answer is right."
+    "The word end_turn is about the model, not about the facts in its text."
    ]
   },
   {
-   "title": "Keep the run short",
+   "title": "When to use a loop",
+   "beats": [
+    {
+     "text": "One question about a text goes to the model and back, with no tool."
+    },
+    {
+     "text": "Fixed steps run in your code, and the model waits until a step needs it."
+    },
+    {
+     "text": "Only a job with unknown steps sends the model and the tools into a loop."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Start with one call. Add the loop when one call cannot do the job."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
    "beats": [
     {
      "text": "With 2 lookups in a row, 18 of 20 answers were right.",
@@ -118,7 +156,7 @@
    "rule": [
     "next",
     "Rule",
-    "If the order of the steps is always the same, write it in code."
+    "A short run costs less and fails less."
    ]
   }
  ]

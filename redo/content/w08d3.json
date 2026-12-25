@@ -2,7 +2,7 @@
  "id": "w08d3",
  "title": "The agent loop",
  "minutes": 40,
- "goal": "By the end, you can write an agent loop by hand, limit a run, and check the answer before the user sees it.",
+ "goal": "By the end, you can write an agent loop by hand, limit a run, check its answer in code, and say when a job needs no loop.",
  "guess": {
   "q": "A small model must read a payment and then a bill, to say how much is due. The loop ended normally in all 30 runs. In how many runs did the model invent the amount?",
   "options": [
@@ -18,6 +18,10 @@
   {
    "term": "Agent",
    "plain": "A model that calls tools in a loop until it reaches a goal or a limit."
+  },
+  {
+   "term": "Coding agent",
+   "plain": "A program in your terminal or editor that uses a model in a loop to read, change and test code."
   },
   {
    "term": "Agent loop",
@@ -38,21 +42,43 @@
  ],
  "sections": [
   {
-   "h": "A wrong amount",
-   "q": "The app has the bill. Why does the assistant give a wrong amount?",
-   "body": "The app looked up both payments, but it did not read the bill. Max asked: \"Did payments PAY-0042 and PAY-0043 go through? If one failed, how much is still due?\" The model invented the $500.\n\nThe app must check the payments first. Only the result tells it that one failed, and which bill to read. If both payments are good, it needs no bill. So nobody knows the number of steps before the run.\n\nPut the model in a loop when a step depends on the result of the step before.",
-   "refs": [],
+   "h": "One red test",
+   "q": "Who picks the steps when an assistant repairs your code?",
    "steps": [
     1,
-    2
+    3
    ],
-   "still": "1.9",
-   "next": "How does an app work when nobody knows the steps?"
+   "still": "2.98",
+   "refs": [],
+   "body": "The model picks the steps, one at a time, from the result of the step before. You can see this in every session of a coding agent such as Claude Code: its screen shows the actions one by one.\n\nA script cannot do this job. To write a script, you must know the steps, and here each step depends on the one before:\n\n| The step | What only this step can tell |\n|---|---|\n| Run the tests | The name of the file with the fault |\n| Read the file | The line to change |\n| Change the line, run the tests again | If you need one more try |\n\nYou meet the same kind of job in three places:\n\n- **In your terminal or editor.** Each coding agent is such a loop around a model.\n- **In your own app.** An assistant looks up a payment, and only then it knows which bill to read.\n- **In your logs.** One line names a request id, and this id tells you what to search next.",
+   "next": "How can a model read a file or run a test?"
   },
   {
-   "h": "The model picks, code repeats",
-   "q": "How does an app work when nobody knows the steps?",
-   "body": "The model picks one step at a time, and your code repeats the call. The loop is `run_agent` in `w08/agent_loop.py`, about 30 lines. It puts the question in a list of messages. Then it repeats these steps:\n\n1. Check the limits.\n2. Call the model with the list and the tools.\n3. Add the reply of the model to the list.\n4. If the stop reason is not `tool_use`, return the text.\n5. If it is `tool_use`, run each tool, and add all the results as one message.\n\nFor Max, the first result says that PAY-0043 failed and names BILL-1002. Then the model asks for this bill. No code planned that step.\n\nThis is an agent. [Simon Willison's definition](https://simonwillison.net/2025/Sep/18/agents/) is short: \"An LLM agent runs tools in a loop to achieve a goal.\" LLM means large language model. He adds that the loop must have a condition to stop. The [ReAct paper](https://arxiv.org/abs/2210.03629) of 2022 is older than tool calls. Its model writes a thought, then an action, and then reads the result. In our loop, the tool call is the action.\n\n**The model picks the next step. Your code owns the loop.**\n\n`w08/agent_loop_local.py` is the same loop for the OpenAI format. Later lessons use it.\n\nNext action: run the box below, and find the step that no code planned.",
+   "h": "One turn of the loop",
+   "q": "How can a model read a file or run a test?",
+   "steps": [
+    4,
+    7
+   ],
+   "still": "7.98",
+   "refs": [
+    {
+     "title": "How tool use works (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+     "kind": "docs"
+    }
+   ],
+   "body": "A model cannot open a file. It can only write a request, and your code does the work. One turn has two messages. This is the request, as the API of Claude sends it, without some fields:\n\n```json\n{\"role\": \"assistant\", \"stop_reason\": \"tool_use\",\n \"content\": [{\"type\": \"tool_use\", \"id\": \"toolu_01\", \"name\": \"read_file\",\n              \"input\": {\"file\": \"fees.py\"}}]}\n```\n\nAnd this is what your code sends back:\n\n```json\n{\"role\": \"user\",\n \"content\": [{\"type\": \"tool_result\", \"tool_use_id\": \"toolu_01\",\n              \"content\": \"def late_fee(days_late):\\n    if days_late > 0: ...\"}]}\n```\n\nThe `id` connects a result with its request, because one reply can hold several requests. Change one thing in the example: take the file away. Then your code still sends a `tool_result`, with an error text and `\"is_error\": true`. The model reads the error and can try another name.\n\nw08d1 has all the fields. With OpenAI and Ollama, the fields have other names, but the turn is the same.",
+   "next": "How do many turns become one run?"
+  },
+  {
+   "h": "The loop in code",
+   "q": "How do many turns become one run?",
+   "steps": [
+    8,
+    9
+   ],
+   "still": "9.98",
    "refs": [
     {
      "title": "I think \"agent\" may finally have a widely enough agreed upon definition (Simon Willison)",
@@ -65,27 +91,29 @@
      "kind": "read"
     }
    ],
+   "body": "You put the turn into a loop that ends when the model stops asking for tools. This is the core of `w08/agent_loop.py`, without the limits:\n\n```python\nmessages = [{\"role\": \"user\", \"content\": question}]\nwhile True:\n    reply = call_model(messages)            # the list and the tools go to the model\n    messages.append({\"role\": \"assistant\", \"content\": reply.content})\n    if reply.stop_reason != \"tool_use\":\n        return reply                        # no request: the loop ends\n    results = []\n    for b in [b for b in reply.content if b.type == \"tool_use\"]:\n        text, err = run_tool(b.name, b.input)       # your own function does the work\n        results.append({\"type\": \"tool_result\", \"tool_use_id\": b.id, \"content\": text, \"is_error\": err})\n    messages.append({\"role\": \"user\", \"content\": results})\n```\n\n`run_tool` finds your function by its name. To connect your own app, you add a function there and describe it for the model, as in w08d1. The full function in the lab file has about 30 lines, with the limits.\n\nA model that runs in such a loop is an agent. [Simon Willison's definition](https://simonwillison.net/2025/Sep/18/agents/) is short: \"An LLM agent runs tools in a loop to achieve a goal.\" LLM means large language model. He adds that the loop must have a condition to stop. The [ReAct paper](https://arxiv.org/abs/2210.03629) of 2022 is older than tool calls. Its model writes a thought, then an action, and then reads the result. In our loop, the tool call is the action.\n\nThe video shows a real run of a very small coding agent, `w08/fix_test.py` in the box below. The model is `qwen3.5:4b` on a laptop. The file had `days_late > 0`. The model first changed it to `> 1`, and the test stayed red. Then it changed it to `> 2`. The result changes from run to run: the tests were green in 8 of 10 runs in one test, and in 7 of 10 in a second one. In the first test, a good run needed 3 to 7 tool steps. One bad run stopped after one step with a normal end, and the test was still red. Another one made four changes that did not fit the file, and the limit of 8 steps stopped it.\n\n`w08/agent_loop_local.py` is the same loop for the OpenAI format. Later lessons use it.",
    "try": {
-    "title": "Run the loop and find the step that no code planned",
-    "minutes": 4,
+    "title": "Let a small agent repair a red test",
+    "minutes": 5,
     "steps": [
-     "Make `w08/agent_loop.py` from the Code section, and run it.",
-     "Find the line with `get_bill`. If it is not there, read the amount in the answer.",
-     "Run it two more times, and compare the steps."
+     "Create `w08/fix_test.py` from the code below. The agent works in a new folder, so it cannot change your files.",
+     "Run `uv run python w08/fix_test.py`, and find the step where the model changes the code.",
+     "Run it three times, and compare the number of steps."
     ],
-    "expect": "First, two lines with `step 1`, one for each payment. In some runs, `step 2` reads BILL-1002, and the answer says $41.75. In the other runs, the model skips the bill. Then the answer has no amount, or an invented one."
+    "expect": "First `step 1: run_tests` with `1 failed, 1 passed`. In a good run, you then see `read_file`, `edit_file` and `run_tests`, one or more times, and at the end `2 passed`. In a bad run, the model stops too early or reaches the limit of 8 steps. The last line shows the truth: our code runs the tests one more time, after the model has stopped.",
+    "code": {
+     "lang": "python",
+     "title": "w08/fix_test.py",
+     "src": "# w08/fix_test.py: a very small coding agent. One loop, three tools, one red test. (Ollama, free)\nimport subprocess\nimport sys\nimport tempfile\nfrom pathlib import Path\n\nimport llm\n\nMAX_STEPS = 8\nAPP = Path(tempfile.mkdtemp())          # the agent works only in this new folder\n(APP / \"fees.py\").write_text('''def late_fee(days_late):\n    if days_late > 0:\n        return 30\n    return 0\n''')\n(APP / \"test_fees.py\").write_text('''from fees import late_fee\n\n\ndef test_no_fee_for_two_days():\n    assert late_fee(2) == 0\n\n\ndef test_fee_after_three_days():\n    assert late_fee(4) == 30\n''')\nTASK = \"The tests of the late fee are red. Repair the code, not the tests. Run the tests before you say that you are done.\"\n\n\ndef tool(name, description, **fields):\n    props = {k: {\"type\": \"string\", \"description\": v} for k, v in fields.items()}\n    return {\"name\": name, \"description\": description,\n            \"input_schema\": {\"type\": \"object\", \"properties\": props, \"required\": list(fields)}}\n\n\nTOOLS = [tool(\"run_tests\", \"Run all tests with pytest, and get the output.\"),\n         tool(\"read_file\", \"Read one file of the app.\", file=\"fees.py or test_fees.py\"),\n         tool(\"edit_file\", \"Replace one text in fees.py.\", old=\"the exact old text\", new=\"the new text\")]\n\n\ndef run_tool(name, args):\n    if name == \"run_tests\":\n        out = subprocess.run([sys.executable, \"-B\", \"-m\", \"pytest\", \"-q\", \"--no-header\", \"--tb=short\", \"-p\", \"no:cacheprovider\"],\n                             cwd=APP, capture_output=True, text=True).stdout\n        return out[-900:]\n    if name == \"read_file\" and args.get(\"file\") in (\"fees.py\", \"test_fees.py\"):\n        return (APP / args[\"file\"]).read_text()\n    if name == \"edit_file\":\n        code = (APP / \"fees.py\").read_text()\n        if code.count(args.get(\"old\", \"\")) != 1:\n            return \"Not changed: the old text must be in fees.py one time.\"\n        (APP / \"fees.py\").write_text(code.replace(args[\"old\"], args[\"new\"]))\n        return \"Changed.\"\n    return \"Unknown tool or file.\"\n\n\nmessages = [{\"role\": \"user\", \"content\": TASK}]\nfor step in range(1, MAX_STEPS + 1):\n    reply = llm.claude_client().messages.create(model=llm.claude_model(), max_tokens=1024, tools=TOOLS,\n                                                messages=messages, **llm.claude_extras())\n    messages.append({\"role\": \"assistant\", \"content\": reply.content})\n    if reply.stop_reason != \"tool_use\":\n        print(\"answer:\", \"\".join(b.text for b in reply.content if b.type == \"text\"))\n        break\n    results = []\n    for b in (b for b in reply.content if b.type == \"tool_use\"):\n        text = run_tool(b.name, b.input)\n        print(f\"step {step}: {b.name} {b.input or ''}\\n    {text.strip().splitlines()[-1]}\")\n        results.append({\"type\": \"tool_result\", \"tool_use_id\": b.id, \"content\": text})\n    messages.append({\"role\": \"user\", \"content\": results})\nelse:\n    print(f\"Stopped: no answer after {MAX_STEPS} steps.\")\nprint(\"--- the tests, run by our code, not by the model:\", run_tool(\"run_tests\", {}).strip().splitlines()[-1])\n",
+     "run": "uv run python w08/fix_test.py"
+    }
    },
-   "steps": [
-    3,
-    9
-   ],
-   "still": "9.9",
    "next": "What does each new step cost?"
   },
   {
    "h": "The list grows",
    "q": "What does each new step cost?",
-   "body": "Each step costs more than the step before, because each call sends the full list again. The list is the memory of the run. The model keeps nothing between two calls, so you pay for the same text again.\n\nThe figure shows one run: 507, 680 and 816 tokens. The sum is 2,003 tokens, and the last call alone has 816. The video shows a different run of the same question, with 495, 666 and 781 tokens.\n\nA server can keep the start of the list in a cache. Then it reports those tokens in a separate field, `cache_read_input_tokens`. If your budget counts only `input_tokens`, it counts too few. So `tokens_of()` adds the cached tokens too.\n\nNext action: run the box below, and watch the list grow.",
+   "body": "Each step costs more than the step before it. The list is the only memory of the run, so you cannot leave the old messages out.\n\nThe diagram shows one run of `qwen3.5:4b`: 507, 680 and 816 tokens, with input and output together. The sum is 2,003 tokens. The video shows a different run of the same question, with 495, 666 and 781 tokens.\n\nA server can keep the start of the list in a cache. Then it reports those tokens in a separate field, `cache_read_input_tokens`. If your budget counts only `input_tokens`, it counts too few. So the function `tokens_of()` in the lab file adds the cached tokens too.\n\nNext action: run the box below, and read the numbers of your own run.",
    "refs": [
     {
      "title": "How tool use works (Claude docs)",
@@ -98,12 +126,6 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "grows",
-    "title": "Each call sends the full list again",
-    "lead": "The tokens of each call in one run.",
-    "caption": "`qwen3.5:4b` on the test Mac, input and output together. Other runs were near these numbers."
-   },
    "try": {
     "title": "Watch the list grow",
     "minutes": 3,
@@ -118,13 +140,13 @@
     10,
     10
    ],
-   "still": "10.9",
+   "still": "10.98",
    "next": "What if the model asks for tools again and again?"
   },
   {
-   "h": "Four limits in your code",
+   "h": "Four limits",
    "q": "What if the model asks for tools again and again?",
-   "body": "Your code stops the run at a limit. Set four limits, because the model cannot change them there:\n\n| Limit | Value in this lesson |\n|---|---|\n| Steps | At most 6 model calls |\n| Tokens | At most 20,000 for the run |\n| Time | At most 60 seconds |\n| Repeats | The same tool with the same arguments does not run a second time |\n\nThe setting `max_tokens` is not enough. As the figure shows, it is for one reply, and fifty short replies all stay under it. **Limit the run, and not only the reply.**\n\nYour code checks the limits before each call, so a run can go over its budget by one call. In our tests, the local models stopped too early, and never too late. So a real model is a bad test for these limits. `tests/test_agent_loop.py` uses a false model that never stops, and it proves each limit.\n\nA framework runs this loop for you, with its own limit:\n\n- OpenAI Agents SDK: [10 turns](https://github.com/openai/openai-agents-python/blob/main/src/agents/run_config.py), and then an error, `MaxTurnsExceeded`.\n- LangChain4j: [100 round trips](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/main/java/dev/langchain4j/service/tool/ToolService.java).\n- The tool runner of the Claude SDK for Python: no limit, if you do not set `max_iterations`.\n- [The loop example of Ollama](https://docs.ollama.com/capabilities/tool-calling): no limit. Add one when you copy it.\n\nWrite the limit yourself, also when a framework has one.\n\nNext action: run the box below, and hit each limit on purpose.",
+   "body": "Your code stops the run at a limit. These are the values of `agent_loop.py`, for a short question:\n\n| Limit | Value in this lesson |\n|---|---|\n| Steps | At most 6 model calls |\n| Tokens | At most 20,000 for the run |\n| Time | At most 60 seconds |\n| Repeats | A second, exact copy of a request does not run. The model gets the text \"Not run: you already made this exact call. Use the earlier result.\" |\n\nIn this lesson, one step is one model call. One step can hold several requests.\n\nThe API setting `max_tokens` is not enough, because it only limits the length of one reply. A run with fifty short replies never reaches it. **Limit the run, and not only the reply.**\n\nA longer job needs higher values: the small coding agent used 8 calls for one red test. The limit for repeats is good only when the data stays the same. A coding agent runs the same tests after each change, so leave this limit out there.\n\nYour code checks the limits before each call, so a run can go over its budget by one call. In our tests with the bill question, the local models stopped too early, and never too late. So a real model is a bad test for these limits. `tests/test_agent_loop.py` uses a false model that never stops, and it proves each limit.\n\nA framework runs this loop for you, with its own limit:\n\n- OpenAI Agents SDK: [10 turns](https://github.com/openai/openai-agents-python/blob/main/src/agents/run_config.py), and then an error, `MaxTurnsExceeded`.\n- LangChain4j: [100 round trips](https://github.com/langchain4j/langchain4j/blob/main/langchain4j/src/main/java/dev/langchain4j/service/tool/ToolService.java).\n- The tool runner of the Claude SDK for Python: no limit, if you do not set `max_iterations`.\n- [The loop example of Ollama](https://docs.ollama.com/capabilities/tool-calling): no limit. Add one when you copy it.\n\nWrite the limit yourself, also when a framework has one.\n\nNext action: run the box below, and hit each limit on purpose.",
    "refs": [
     {
      "title": "Running agents (OpenAI Agents SDK docs)",
@@ -146,7 +168,8 @@
     "id": "limits",
     "title": "max_tokens is for one reply. Your limits are for the run",
     "lead": "A run with five replies.",
-    "caption": "A limit for each reply says nothing about the number of replies."
+    "caption": "A limit for each reply says nothing about the number of replies.",
+    "why": "the length limit of each reply next to the limit of the run; the film shows only the limit of the run"
    },
    "try": {
     "title": "Hit each limit",
@@ -162,13 +185,13 @@
     11,
     11
    ],
-   "still": "11.9",
+   "still": "11.98",
    "next": "The run ended normally. Is the answer right?"
   },
   {
    "h": "A normal end, a wrong answer",
    "q": "The run ended normally. Is the answer right?",
-   "body": "A normal end can still have a wrong answer. Read the stop reason first, and then check the answer.\n\nOn Claude, [the loop continues](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) while the stop reason is `tool_use`. [The docs](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) give the action for the other values:\n\n| Stop reason | What happened | What you do |\n|---|---|---|\n| `end_turn` | The model finished | Read its text |\n| `max_tokens` | The reply is cut off | Raise the limit or continue. Do not use the text as an answer |\n| `refusal` | The model declined | Do not send the same request again and again |\n| `pause_turn` | A tool on the server of Anthropic needs more time | Send the reply back to continue |\n\nThe list in the docs has four more: `stop_sequence`, `model_context_window_exceeded`, `schema_enforcement_failed` and, in beta, `server_timeout`. With OpenAI and Ollama, a reply with no tool call ends the loop.\n\nNo stop reason shows the problem of Max. We ran his question 30 times with `qwen3.5:4b`, and each run ended normally. In 12 runs, the model did not read the bill, and it invented an amount, such as $500. The figure compares two repairs:\n\n- A hint in the tool result: \"Call get_bill for the amount due.\" It helped, but 7 runs still invented an amount.\n- A check in code: each amount in the answer must be in a tool result. If not, the code asks one more time. Then it gives no amount.\n\nWith the check, no invented amount came through. The larger `qwen3.5:9b` invented none in 30 runs, also with no help.\n\nNext action: run the box below, with and without the check.",
+   "body": "In the bill app, the loop is the same, and only the tools are new. Its answer can be wrong, also when the run ends well. So read the stop reason first, and then check the answer.\n\nOn Claude, [the loop continues](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) while the stop reason is `tool_use`. [The docs](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) give the action for the other values:\n\n| Stop reason | What happened | What you do |\n|---|---|---|\n| `end_turn` | The model finished | Read its text |\n| `max_tokens` | The reply is cut off | Raise the limit or continue. Do not use the text as an answer |\n| `refusal` | The model declined | Do not send the same request again and again |\n| `pause_turn` | A tool on the server of Anthropic needs more time | Send the reply back to continue |\n\nThe list in the docs has four more: `stop_sequence`, `model_context_window_exceeded`, `schema_enforcement_failed` and, in beta, `server_timeout`. With OpenAI and Ollama, a reply with no tool call ends the loop.\n\nNo stop reason shows an invented amount. The question was \"Did payments PAY-0042 and PAY-0043 go through? If one failed, how much is still due?\" With `qwen3.5:4b`, 12 of 30 answers had an amount that no tool gave. The figure compares two repairs:\n\n- A hint in the tool result: \"Call get_bill for the amount due.\" It helped, but 7 runs still invented an amount.\n- A check in code, the function `checked_run`. It asks one more time. In 7 of 30 runs, the user got a text with no amount, and in 0 runs an invented one.\n\nThe check only knows that a number is in the results. It does not know that it is the right number, for example the amount of the other bill. It also stops a sum that the model made itself. Compute a sum in a tool, and then the check can find it. The larger `qwen3.5:9b` invented none in 30 runs, also with no help.\n\nNext action: run the box below, with and without the check.",
    "refs": [
     {
      "title": "How tool use works (Claude docs)",
@@ -185,7 +208,8 @@
     "id": "early",
     "title": "A normal end can have a wrong answer",
     "lead": "The same question, 30 times for each setup.",
-    "caption": "`qwen3.5:4b`. The right amount is $41.75. The grey part of each bar is the runs with no amount."
+    "caption": "`qwen3.5:4b`. The right amount is $41.75. The grey part of each bar is the runs with no amount.",
+    "why": "the right answers of each setup, and a third setup with a hint in the tool result"
    },
    "try": {
     "title": "Catch the invented amounts",
@@ -205,33 +229,45 @@
    },
    "steps": [
     12,
-    13
+    14
    ],
-   "still": "13.9",
-   "next": "Does a longer run give more right answers?"
+   "still": "14.98",
+   "next": "Does each job with a model need a loop?"
   },
   {
-   "h": "Keep the run short",
-   "q": "Does a longer run give more right answers?",
-   "body": "A longer run gives fewer right answers, because each step can go wrong. In our test, each bill names the next one, so the model must read them one at a time. The figure shows the right answers of the small model. Most wrong runs stopped in the middle of the chain.\n\nThe tokens grow faster than the steps:\n\n| Lookups | Tokens for each run | Right, `qwen3.5:4b` | Right, `qwen3.5:9b` |\n|---|---|---|---|\n| 2 | 1,269 | 18 of 20 | 18 of 20 |\n| 5 | 2,899 | 15 of 20 | 18 of 20 |\n| 9 | 6,516 | 15 of 20 | 13 of 20 |\n| 13 | 11,577 | 14 of 20 | 17 of 20 |\n\nThe token numbers are for the small model. From 2 to 13 lookups, the steps grow 6.5 times, and the tokens grow 9 times. The counts of the larger model go up and down. With 20 runs, a difference of two or three is normal.\n\n[Anthropic reports](https://www.anthropic.com/engineering/multi-agent-research-system) that agents use about 4 times the tokens of a chat. Systems with several agents use about 15 times.\n\nThree ways to make a run shorter:\n\n- Let the model ask for independent reads in one step. The two payments of Max needed one step.\n- Build one tool for the full task, so that your code does the chain.\n- If the order of the steps is always the same, write it in code.\n\nNext action: run the box below. Then do the task.",
+   "h": "When to use a loop",
+   "q": "Does each job with a model need a loop?",
+   "steps": [
+    15,
+    15
+   ],
+   "still": "15.98",
+   "body": "Most jobs with a model need no loop. Start with the simplest form, and go on only if it cannot do the job:\n\n| The job | Use |\n|---|---|\n| A text goes in, a text comes out: a summary, a label, a translation | One call |\n| Two or three steps, always in the same order | Steps in your code, with a call where you need one |\n| The next step depends on the last result | The agent loop |\n| A mistake costs money, and nobody checks it | No loop without a person who approves |\n\n[Anthropic gives the same advice](https://www.anthropic.com/engineering/building-effective-agents): find the simplest solution, and add complexity only when you need it. The price is time and money: [their numbers](https://www.anthropic.com/engineering/multi-agent-research-system) say that agents use about 4 times the tokens of a chat, and systems with several agents about 15 times.\n\nw08d4 is about this choice. Next, you see which rules keep a loop safe.",
    "refs": [
+    {
+     "title": "Building effective agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
+    },
     {
      "title": "How we built our multi-agent research system (Anthropic Engineering)",
      "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
      "kind": "read"
-    },
+    }
+   ],
+   "next": "Which rules keep a loop short and safe?"
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "Which rules keep a loop short and safe?",
+   "body": "Keep the run short, because a long run costs more and fails more often. In our test, each bill names the next one, so the model must read them one at a time. We ran 20 different chains for each length. Most wrong runs stopped in the middle of the chain.\n\nThe tokens grow faster than the steps:\n\n| Lookups | Tokens for each run | Right, `qwen3.5:4b` |\n|---|---:|---:|\n| 2 | 1,269 | 18 of 20 |\n| 5 | 2,899 | 15 of 20 |\n| 9 | 6,516 | 15 of 20 |\n| 13 | 11,577 | 14 of 20 |\n\nThe token numbers are for the small model. With 3 lookups, it had 16 of 20 right. From 2 to 13 lookups, the steps grow 6.5 times, and the tokens grow 9 times. The larger model `qwen3.5:9b` had 18, 18, 13 and 17 right answers, so its counts go up and down. With 20 runs, a difference of two or three is normal.\n\nThree ways to make a run shorter:\n\n- Let the model ask for reads that do not need each other in one step, as with the two payments. Write this in the system prompt. A chain of bills cannot use it.\n- Build one tool for the full task, so that your code does the chain.\n- If the order of the steps is always the same, write it in code.\n\nThese habits need a line of code or a setting:\n\n| Do | How |\n|---|---|\n| Limit the run in a framework too | `max_turns` in the OpenAI Agents SDK, `max_iterations` in the tool runner of Claude |\n| Write one log line for each step | Step, tool, arguments, error, tokens of the run |\n| Test the limits with a false model | `tests/test_agent_loop.py` has a model that never stops |\n| Say which limit stopped the run | \"Stopped: the run used 531 tokens, over its budget of 500.\" |\n\n| Do not | What to do |\n|---|---|\n| Give the loop a tool that pays or deletes | Let the tool only save the action as \"waiting\". A button in your app runs it, after a person has read it |\n| Return an empty text when a tool fails | Say what went wrong, and what to try next as in w08d2 |\n| Raise the limit when a run is too long | Read the log first: which step did not help? |\n\nNext action: run the box below. Then do the task.",
+   "refs": [
     {
      "title": "Which Ollama model to choose for a tool-calling agent in 2026 (WebCraft, one practitioner's test)",
      "url": "https://webscraft.org/blog/yaku-model-ollama-obrati-dlya-agenta-z-tool-calling-porivnyannya-i-benchmarki?lang=en",
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "chain",
-    "title": "More steps in a row, fewer right answers",
-    "lead": "The model follows a chain of bills to the last one.",
-    "caption": "`qwen3.5:4b`, 20 different chains for each length."
-   },
    "try": {
     "title": "Make the chain longer",
     "minutes": 5,
@@ -249,14 +285,14 @@
     }
    },
    "steps": [
-    14,
-    15
+    16,
+    17
    ],
-   "still": "14.9",
+   "still": "16.98",
    "next": "Your loop now lets the model pick each step, and your code stops it in time. But many jobs always have the same steps. In w08d4, you decide when to write the steps in code, and when to use an agent."
   }
  ],
- "analogy": "Max's car makes a noise, and he brings it to a workshop. An agent loop works like that job.\n\n- The mechanic is the model, and picks each test from the result of the last one.\n- The service desk is your code. It owns the job, and it writes each result on the job card.\n- The job card is the list of messages.\n- The two hours that Max agreed to are the limit of the run.\n- Before the desk calls Max, it checks the price against the price list. That is the check of the answer.\n\nThe picture fails at one point. A mechanic does the test with their own hands. A model only asks, and your code runs the tool.",
+ "analogy": "Your car makes a noise, and you bring it to a workshop. An agent loop works like that job.\n\n- The mechanic is the model, and picks each test from the result of the last one.\n- The service desk is your code. It owns the job, and it writes each result on the job card.\n- The job card is the list of messages.\n- The two hours that you agreed to are the limit of the run.\n- Before the desk calls you, it checks the price against the price list. That is the check of the answer.\n\nThe picture fails at one point. A mechanic does the test with their own hands. A model only asks, and your code runs the tool.",
  "diagram": "<svg viewBox=\"0 0 520 206\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The agent loop: check guards, call the model, run tools, repeat until an answer or a stop\"><rect class=\"bx\" x=\"8\" y=\"30\" width=\"104\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"60.0\" y=\"56.0\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect class=\"bxg\" x=\"130\" y=\"30\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"190.0\" y=\"56.0\" font-size=\"13\" text-anchor=\"middle\">Guards ok?</text><rect class=\"bxt\" x=\"268\" y=\"30\" width=\"116\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"326.0\" y=\"56.0\" font-size=\"13\" text-anchor=\"middle\">Call model</text><rect class=\"bxo\" x=\"402\" y=\"30\" width=\"110\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"457.0\" y=\"56.0\" font-size=\"13\" text-anchor=\"middle\">tool_use?</text><rect class=\"bxp\" x=\"130\" y=\"150\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"190.0\" y=\"176.0\" font-size=\"13\" text-anchor=\"middle\">Stop safely</text><rect class=\"bxg\" x=\"268\" y=\"150\" width=\"116\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"326.0\" y=\"176.0\" font-size=\"13\" text-anchor=\"middle\">Run tools</text><rect class=\"bxt\" x=\"402\" y=\"150\" width=\"110\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"457.0\" y=\"176.0\" font-size=\"13\" text-anchor=\"middle\">Answer</text><line class=\"ln\" x1=\"112\" y1=\"52\" x2=\"127\" y2=\"52\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"250\" y1=\"52\" x2=\"265\" y2=\"52\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"384\" y1=\"52\" x2=\"399\" y2=\"52\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"457\" y1=\"74\" x2=\"457\" y2=\"147\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"465\" y=\"115\" font-size=\"11\" text-anchor=\"start\">no</text><line class=\"ln\" x1=\"420\" y1=\"74\" x2=\"362\" y2=\"147\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"404\" y=\"104\" font-size=\"11\" text-anchor=\"start\">yes</text><line class=\"ln\" x1=\"290\" y1=\"150\" x2=\"228\" y2=\"77\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"266\" y=\"124\" font-size=\"11\" text-anchor=\"start\">loop</text><line class=\"lnd\" x1=\"190\" y1=\"74\" x2=\"190\" y2=\"147\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"198\" y=\"115\" font-size=\"11\" text-anchor=\"start\">no</text></svg>",
  "diagram_caption": "Each pass checks the guards and calls the model. Then it runs tools and loops, or it returns the answer.",
  "worked": {
@@ -334,10 +370,11 @@
  "recap": [
   "An agent is a model that runs tools in a loop to reach a goal.",
   "The list of messages is the memory. Each call sends all of it again.",
-  "Only end_turn is a finished answer, and a finished answer can be wrong.",
+  "With Claude, only end_turn is a finished answer, and a finished answer can be wrong.",
   "Check each amount against the tool results. In our test, the invented amounts went from 12 of 30 to 0.",
   "max_tokens limits one reply. Limit the steps, the tokens and the time of the run in your code.",
-  "Long runs cost more and fail more. Keep the chain short."
+  "Long runs cost more and fail more. Keep the chain short.",
+  "Use a loop only when each step depends on the last result. If the steps are fixed, write them in code."
  ],
  "check": [
   {
@@ -421,37 +458,49 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why the steps are not known before the run",
-   "What your loop does on each pass",
+   "Why nobody knows the steps before the run",
+   "What one turn of the loop does",
+   "How the loop looks in code",
    "Why each call costs more",
    "Which limits stop a run",
    "How to catch an invented amount",
-   "Why a short run is better"
+   "When a job needs no loop",
+   "Which rules keep a run short and safe"
   ],
   "steps": [
    {
-    "t": "A wrong amount",
+    "t": "One red test",
     "sec": 0,
-    "b": "Max asks his bill app about two payments, and one of them failed. The model says that $500 is still due, but it invented this amount. The real amount is in the bill, and nobody read the bill.",
-    "c": [
-     "warn",
-     "The trap",
-     "Only the first result says which bill to read. A fixed plan does not know it."
-    ]
-   },
-   {
-    "t": "The model picks, code repeats",
-    "sec": 1,
-    "b": "In a loop, the model first asks your code to check both payments. One payment failed, so now the model asks for the bill of this payment. The bill has the amount, and the loop ends with the right answer.",
+    "b": "Max sends one sentence to a coding agent: the test is red, repair the code. Behind the agent stands a model, and it picks the next action each time. The actions go through the tools of the agent to the files and the tests.",
     "c": [
      "insight",
      "Key idea",
-     "The model picks the next step. Your code owns the loop."
+     "Max gives the goal. The model picks the steps."
+    ]
+   },
+   {
+    "t": "One turn of the loop",
+    "sec": 1,
+    "b": "A request leaves the model, and it goes to your code, not to the file. Your code uses a tool, and the tool reads the file. The text of the file comes back, and your code sends it to the model.",
+    "c": [
+     "insight",
+     "Remember",
+     "The model never touches the file. Each request goes through your code."
+    ]
+   },
+   {
+    "t": "The loop in code",
+    "sec": 2,
+    "b": "First call: the model gets the task, and it asks for the tests. Second call: it gets the red result, and it asks for a change. Third call: it asks for nothing, so your code gives its text to Max.",
+    "c": [
+     "next",
+     "Rule",
+     "The loop ends when a reply has no request for a tool."
     ]
    },
    {
     "t": "The list grows",
-    "sec": 2,
+    "sec": 3,
     "b": "The first call sends only the question of Max. The model keeps nothing, so the second call sends the full list again. The third call sends even more: 816 tokens, and 2,003 for the run.",
     "c": [
      "insight",
@@ -460,8 +509,8 @@
     ]
    },
    {
-    "t": "Four limits in your code",
-    "sec": 3,
+    "t": "Four limits",
+    "sec": 4,
     "b": "What if the model asks for tools again and again? Your code counts the calls, the tokens and the seconds, and it stops the run. And the same lookup does not run a second time.",
     "c": [
      "tip",
@@ -471,27 +520,37 @@
    },
    {
     "t": "A normal end, a wrong answer",
-    "sec": 4,
-    "b": "The run of Max ended normally, but the amount was wrong. So your code looks for $500 in the tool results, and it is not there. The code asks again, the model reads the bill, and the amount is right.",
+    "sec": 5,
+    "b": "In the bill app, the model says that $500 is still due, and the run ends normally. So your code looks for $500 in the tool results, and it is not there. The code asks again, the model reads the bill, and the amount is right.",
     "c": [
      "warn",
      "The trap",
-     "A normal end says that the model stopped. It does not say that the answer is right."
+     "The word end_turn is about the model, not about the facts in its text."
     ]
    },
    {
-    "t": "Keep the run short",
-    "sec": 5,
+    "t": "When to use a loop",
+    "sec": 6,
+    "b": "One question about a text goes to the model and back, with no tool. Fixed steps run in your code, and the model waits until a step needs it. Only a job with unknown steps sends the model and the tools into a loop.",
+    "c": [
+     "tip",
+     "Tip",
+     "Start with one call. Add the loop when one call cannot do the job."
+    ]
+   },
+   {
+    "t": "Dos and don’ts",
+    "sec": 7,
     "b": "With 2 lookups in a row, 18 of 20 answers were right. With 13 lookups, only 14 were right, because each step can go wrong. So let the model ask for both payments in one step.",
     "c": [
      "next",
      "Rule",
-     "If the order of the steps is always the same, write it in code."
+     "A short run costs less and fails less."
     ]
    }
   ]
  },
  "form": "one-video",
  "video": "w08d3-concept",
- "lead": "Max asks the assistant of his bill app about two payments. One failed, and the assistant says that $500 is still due. The real amount is $41.75, but nobody read the bill."
+ "lead": "An AI agent picks a step, does it, and looks at the result, again and again. With no limit in your code, it can run all night, and you pay. In this lesson, you write this loop and stop it."
 }

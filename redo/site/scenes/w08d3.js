@@ -1,7 +1,7 @@
-/* w08d3 · The agent loop: the stage is the map of the page. Six steps, with the names and the order of the six parts
+/* w08d3 · The agent loop: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
    (content/w08d3.tour.json). Your code is the hub: Max -(-V)-> Your code -(U)-> Model; Your code -(-U)-> the place `mid` -(-U)-> the place `far`.
-   mid: the lookup tool, the limits (step 4) or the check of the answer (step 5). far: the bills, the list of messages (step 3) or the
-   tool results (step 5). Step 2 is a flat sequence. */
+   mid: the tools, the limits (step 5) or the check of the answer (step 6). far: the files of the app (steps 1, 2), the list of messages (step 4),
+   the bills, or the tool results (step 6). Step 3 is a flat sequence. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // ask, bot: bubbles, [x, y, wrap width, tail]. A note stands under the name of its object, and the note of `far` above it.
@@ -11,44 +11,44 @@
     phone: { viewBox: [-180, -206, 360, 400], right: 164, app: [0, -13], cust: [-124, 49], llm: [124, 49], mid: [124, -75], far: [0, -137],
       ask: [-106, -25, 104, 'bl'], bot: [84, 168, 150, 'tr'], seq: { x: 0, y: -200, w: 352, row: 42, gap: 26 } }
   };
-  var STEPS = ['A wrong amount', 'The model picks, code repeats', 'The list grows', 'Four limits in your code', 'A normal end, a wrong answer', 'Keep the run short']
+  var STEPS = ['One red test', 'One turn of the loop', 'The loop in code', 'The list grows', 'Four limits', 'A normal end, a wrong answer', 'When to use a loop', 'Dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3, 3];
-  var HOT = [[['ca'], ['al', 'ca'], []], [[], [], []], [['fa', 'al'], ['fa', 'al'], ['fa', 'al']], [['al'], ['am'], ['mf']], [['al', 'ca'], ['am', 'mf'], ['al', 'mf', 'ca']], [['am', 'mf'], ['am', 'mf'], ['al', 'am', 'mf']]];
-  var HI = [[['cust'], ['llm'], ['far']], [[], [], []], [['far'], ['far'], ['far']], [['llm'], ['mid'], ['mid']], [['llm'], ['mid'], ['far']], [['mid'], ['mid'], ['llm']]];
-  var MID = ['tool', '', '', 'gate', 'gate', 'tool'], MIDN = ['Lookups', '', '', 'Limits', 'Check', 'Lookups'], FARN = ['Bills', '', 'Message list', 'Bills', 'Tool results', 'Bills'];
+  var NB = [3, 3, 3, 3, 3, 3, 3, 3];
+  var HOT = [[['ca'], ['al'], ['am', 'mf']], [['al'], ['am', 'mf'], ['mf', 'am', 'al']], [[], [], []], [['fa', 'al'], ['fa', 'al'], ['fa', 'al']], [['al'], ['am'], ['mf']], [['al', 'ca'], ['am', 'mf'], ['al', 'mf', 'ca']], [['ca', 'al'], ['am', 'mf'], ['al', 'am', 'mf']], [['am', 'mf'], ['am', 'mf'], ['al', 'am', 'mf']]];
+  var HI = [[['cust'], ['llm'], ['mid']], [['llm'], ['mid'], ['llm']], [[], [], []], [['far'], ['far'], ['far']], [['llm'], ['mid'], ['mid']], [['llm'], ['mid'], ['far']], [['llm'], ['app'], ['llm', 'mid']], [['mid'], ['mid'], ['llm']]];
+  var MID = ['tool', 'tool', '', '', 'gate', 'gate', 'tool', 'tool'], MIDN = ['Tools', 'read_file', '', '', 'Limits', 'Check', 'Tools', 'Lookups'], FARN = ['Files and tests', 'File: fees.py', '', 'Message list', 'Bills', 'Tool results', 'Files and tests', 'Bills'];
 
-  // Step 2 is about the order of the calls: a sequence (flat, no floor)
+  // Step 3 is about the order of the calls: a sequence (flat, no floor)
   function loopSeq(b, F) {
     var Q = { x: F.seq.x, y: F.seq.y, w: F.seq.w, row: F.seq.row, phaseGap: F.seq.gap, idp: 'eq', upto: [1, 3, 5][b], hot: [1, 3, 5][b], hiActors: [b < 2 ? 'llm' : 'max'],
       actors: [{ id: 'max', name: 'Max', mat: 'orange' }, { id: 'app', name: 'Your code', mat: 'blue' }, { id: 'llm', name: 'Model', mat: 'purple' }],
       phases: [{ at: 1, label: 'call 1' }, { at: 2, label: 'call 2' }, { at: 4, label: 'call 3' }],
-      msgs: [{ from: 'max', to: 'app', text: 'how much is due?' }, { from: 'llm', to: 'app', text: 'check both payments' },
-        { from: 'app', to: 'llm', text: 'one failed: BILL-1002', reply: true }, { from: 'llm', to: 'app', text: 'read BILL-1002' },
-        { from: 'app', to: 'llm', text: 'due: $41.75', reply: true }, { from: 'app', to: 'max', text: '$41.75 is still due', reply: true }] };
+      msgs: [{ from: 'max', to: 'app', text: 'the test is red' }, { from: 'llm', to: 'app', text: 'run the tests' },
+        { from: 'app', to: 'llm', text: 'test: 1 is red', reply: true }, { from: 'llm', to: 'app', text: 'change line 2' },
+        { from: 'app', to: 'llm', text: 'line 2 is changed', reply: true }, { from: 'app', to: 'max', text: 'the code is repaired', reply: true }] };
     var pk = '', anims = [], go = function (k, id, kind, d) { pk += K({ id: id, kind: kind }); anims.push(['eq' + k, id, { duration: 1000, delay: d || 0 }]); };
     if (b === 0) { go(0, 'q', 'req'); go(1, 'c', 'mine', 1000); }
     if (b === 1) { go(2, 'r', 'msg'); go(3, 'c', 'mine', 1000); }
     if (b === 2) { go(4, 'r', 'msg'); go(5, 'a', 'back', 1000); }
     return { grid: false, links: '', ents: D.Sequence(Q), packets: pk, over: '', anims: anims,
-      label: 'A sequence diagram with three model calls. Max asks how much is due. The model asks for both payments, and one failed, for BILL-1002. Then it asks for this bill, and gets 41 dollars 75. Then your code gives Max the right answer.' };
+      label: 'A sequence diagram with three model calls. Max says that a test is red. The model asks your code to run the tests, and gets the red result. Then it asks for a change of line 2. In the third call it asks for nothing, and your code gives its text to Max.' };
   }
 
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var F = FORM[phone ? 'phone' : 'wide']; if (s === 1) return loopSeq(b, F);
+    var F = FORM[phone ? 'phone' : 'wide']; if (s === 2) return loopSeq(b, F);
     var hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     HI[s][b].forEach(function (k) { hi[k] = true; });
-    if (phone && s === 2) F = Object.assign({}, F, { far: F.mid });   // phone: the list stands next to your code, on a straight arrow
-    var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); }, docs = s === 2 || s === 4;
+    if (phone && s === 3) F = Object.assign({}, F, { far: F.mid });   // phone: the list stands next to your code, on a straight arrow
+    var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); }, docs = s < 2 || s === 3 || s === 5 || s === 6;
     var O = { app: g('app', 'app'), cust: g('person', 'cust'), llm: g('model', 'llm'), far: g(docs ? 'docs' : 'vdb', 'far') };
     if (MID[s]) O.mid = g(MID[s], 'mid');
-    var N = { app: s === 0 ? 'Bill app' : 'Your code', cust: 'Max', llm: 'Model', mid: MIDN[s], far: FARN[s] };
+    var N = { app: s === 0 ? 'Coding agent' : 'Your code', cust: 'Max', llm: 'Model', mid: MIDN[s], far: FARN[s] };
     var link = function (id, a, z, o) { return O[a] && O[z] ? D.Connect(O[a], O[z], Object.assign({ id: id, heads: 'both', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }, o || {})).svg : ''; };
-    var links = link('ca', 'cust', 'app') + link('al', 'app', 'llm') + link('am', 'app', 'mid') + link('mf', 'mid', 'far') + (s === 2 ? link('fa', 'far', 'app') : '');
-    var wrong = s === 0 && at(1) || s === 3 || s === 4 && b < 2, mid = O.mid, far = O.far;
-    var ents = (docs ? D.Docs({ x: far.x, y: far.y, count: s === 2 ? [1, 3, 5][b] : at(2) ? 3 : 2, highlight: hi.far }) : D.Cylinder({ x: far.x, y: far.y, mat: 'purple', icon: 'database', highlight: hi.far })) +
-      (!mid ? '' : MID[s] === 'gate' ? D.Gate({ x: mid.x, y: mid.y, state: s === 4 && at(2) || s === 3 && b === 0 ? 'open' : 'closed', highlight: hi.mid }) : D.Tool({ x: mid.x, y: mid.y, highlight: hi.mid })) +
+    var links = link('ca', 'cust', 'app') + link('al', 'app', 'llm') + link('am', 'app', 'mid') + link('mf', 'mid', 'far') + (s === 3 ? link('fa', 'far', 'app') : '');
+    var wrong = s === 4 || s === 5 && b < 2, mid = O.mid, far = O.far;
+    var ents = (docs ? D.Docs({ x: far.x, y: far.y, count: s === 3 ? [1, 3, 5][b] : s === 1 ? 1 : s === 5 && at(2) ? 3 : 2, highlight: hi.far }) : D.Cylinder({ x: far.x, y: far.y, mat: 'purple', icon: 'database', highlight: hi.far })) +
+      (!mid ? '' : MID[s] === 'gate' ? D.Gate({ x: mid.x, y: mid.y, state: s === 5 && at(2) || s === 4 && b === 0 ? 'open' : 'closed', highlight: hi.mid }) : D.Tool({ x: mid.x, y: mid.y, highlight: hi.mid })) +
       D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
       D.Model({ x: O.llm.x, y: O.llm.y, mat: wrong ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) +
       D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', cut: 'short', beard: true, hair: '#241D1B', shirt: '#6484B4', skin: 'mid', face: phone ? 'right' : 'left', highlight: hi.cust });
@@ -61,24 +61,38 @@
     };
     var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
-      over += say(F.ask, 'One payment failed. How much is still due?', 'ask', 0);
-      if (at(1)) over += say(F.bot, '$500 is still due.', 'bad', 1) + note('llm', 'invented', 'danger', 1);
-      if (at(2)) over += note('far', 'real: $41.75', 'mint', 2);
+      over += say(F.ask, 'The late fee test is red. Repair the code.', 'ask', 0);
+      if (at(1)) over += note('llm', 'picks the next step', 'violet', 1);
+      if (at(2)) over += note('mid', 'run, read, change', 'mint', 2);
       if (now(0)) go('ca', 'q', 'req');
-      if (now(1)) { go('al', 'a', 'back', { back: true }); go('ca', 'a2', 'back', { back: true, delay: 1000 }); }
+      if (now(1)) go('al', 'c', 'mine', { back: true });
+      if (now(2)) { go('am', 'c', 'mine'); go('mf', 'c2', 'mine', { delay: 1000 }); }
     }
-    if (s === 2) {
+    if (s === 1) {
+      over += b < 2 ? note('llm', 'asks for fees.py', 'violet', 0) : note('llm', 'reads the text', 'mint', 2);
+      if (at(1)) over += note('app', 'opens the file', 'sand', 1);
+      if (now(0)) go('al', 'c', 'mine', { back: true });
+      if (now(1)) { go('am', 'c', 'mine'); go('mf', 'c2', 'mine', { delay: 1000 }); }
+      if (now(2)) { go('mf', 'r', 'msg', { back: true }); go('am', 'r2', 'msg', { back: true, delay: 1000 }); go('al', 'r3', 'msg', { delay: 2000 }); }
+    }
+    if (s === 6) {
+      over += note(b === 1 ? 'app' : 'llm', ['one call', 'fixed steps', 'a loop'][b], ['mint', 'violet', 'mint'][b], b);
+      if (now(0)) { go('ca', 'q', 'req'); go('al', 'q2', 'req', { delay: 1000 }); go('al', 'a', 'back', { back: true, delay: 2000 }); go('ca', 'a2', 'back', { back: true, delay: 3000 }); }
+      if (now(1)) [0, 1, 2].forEach(function (i) { go('am', 'd' + i, 'mine', { delay: i * 500 }); go('mf', 'e' + i, 'mine', { delay: 1000 + i * 500 }); });
+      if (now(2)) { go('al', 'c', 'mine', { back: true }); go('am', 'c1', 'mine', { delay: 1000 }); go('mf', 'c2', 'mine', { delay: 2000 }); go('mf', 'r', 'msg', { back: true, delay: 3000 }); go('am', 'r1', 'msg', { back: true, delay: 4000 }); go('al', 'r2', 'msg', { delay: 5000 }); }
+    }
+    if (s === 3) {
       over += note('far', ['1 message', '3 messages', '5 messages'][b], 'violet', b) + note('app', ['call 1', 'call 2', 'call 3'][b], 'plain', b) + note('llm', ['507 tokens', '680 tokens', '816 tokens'][b], b < 2 ? 'sand' : 'danger', b);
       go('fa', 'l', b ? 'heavy' : 'msg'); go('al', 'l2', b ? 'heavy' : 'msg', { delay: 1000 });
     }
-    if (s === 3) {
+    if (s === 4) {
       over += say(F.ask, 'One payment failed. How much is still due?', 'ask', -1) + note('llm', 'again and again', 'danger', 0);
       if (at(1)) over += note('mid', 'stop after 6 calls', 'mint', 1);
       if (at(2)) over += note('far', 'not read twice', 'sand', 2);
       if (now(0)) [0, 1, 2].forEach(function (i) { go('al', 'c' + i, 'mine', { back: true, delay: 500 * i }); });
       if (now(1)) go('am', 'x', 'poison');
     }
-    if (s === 4) {
+    if (s === 5) {
       over += say(F.ask, 'One payment failed. How much is still due?', 'ask', -1);
       over += b < 2 ? say(F.bot, '$500 is still due.', 'bad', 0) : say(F.bot, '$41.75 is still due.', 'good', 2);
       if (b < 2) over += note('llm', 'a normal end', 'sand', 0);
@@ -88,15 +102,15 @@
       if (now(1)) { go('am', 'x', 'req'); go('mf', 'x2', 'req', { delay: 1000 }); }
       if (now(2)) { go('al', 'c', 'mine', { back: true }); go('mf', 'r', 'msg', { back: true, delay: 1000 }); go('ca', 'a2', 'back', { back: true, delay: 2000 }); }
     }
-    if (s === 5) {
+    if (s === 7) {
       over += b < 2 ? note('mid', ['2 in a row', '13 in a row'][b], 'violet', b) + note('llm', ['18 of 20 right', '14 of 20 right'][b], ['mint', 'danger'][b], b) : note('mid', 'both in one step', 'mint', 2);
       var n = [2, 5, 2][b], gap = b === 2 ? 200 : 700;
       if (now(2)) { go('al', 'c', 'mine', { back: true }); go('al', 'c1', 'mine', { back: true, delay: 200 }); }
       for (var i = 0; i < n; i++) { go('am', 'd' + i, 'mine', { duration: 700, delay: i * gap + (b === 2 ? 1000 : 0) }); go('mf', 'e' + i, 'mine', { duration: 700, delay: 700 + i * gap + (b === 2 ? 1000 : 0) }); }
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Max asks his bill app how much is still due. The model invents 500 dollars, but the bill says 41 dollars 75.', '', 'Your code sends the list of messages to the model. The list has one, three and then five messages, and the last call has 816 tokens.',
-        'The model asks for tools again and again. The limits in your code stop the run before the bills.', 'The model says 500 dollars. The check in your code does not find this amount in the tool results. After a second try, the answer is 41 dollars 75.',
+      ['Max asks a coding agent to repair a red test. The model picks the steps, and the tools work on the files.', 'The model asks for a file. Your code reads it with a tool, and sends the text to the model.', '', 'Your code sends the list of messages to the model. The list has one, three and then five messages, and the last call has 816 tokens.',
+        'The model asks for tools again and again. The limits in your code stop the run before the bills.', 'The model says 500 dollars. The check in your code does not find this amount in the tool results. After a second try, the answer is 41 dollars 75.', 'One call needs no tool, fixed steps run in your code, and a job with unknown steps needs the loop.',
         'With two lookups in a row, 18 of 20 answers are right. With thirteen lookups, 14 of 20 are right.'][s] };
   }
   window.LESSON_STAGE = { id: 'w08d3', title: 'The agent loop', level: 'Intermediate',

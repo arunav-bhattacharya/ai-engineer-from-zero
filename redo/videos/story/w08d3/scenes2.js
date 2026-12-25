@@ -1,78 +1,85 @@
-/* Steps 9 to 15 */
+/* Steps 8 to 16: the real run, the price of each turn, the limits, the bill app, the check, when to use a loop, the rules, the whole picture. */
 (function () {
-  var k = KIT, S = k.S, t = k.l3, part = k.part, label = k.label, arrow = k.arrow, text = k.text, draw = k.draw, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, B = t.B, KP = t.KP, rep = t.rep, LILAC = '#A394B8';
+  var k = KIT, S = k.S, t = k.l3, w = k.work, d = k.d3, part = k.part, label = k.label, arrow = k.arrow, text = k.text, draw = k.draw, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, C = k.tokd, rep = t.rep, LILAC = '#A394B8';
 
-  // step 9: one real run (facts/trace.txt, run 3)
+  // step 9: the small agent on the red test: its real output, and the line that it changes
   S[9] = function () {
-    var s = '', X = 96, W = 620, y = function (i) { return 112 + i * 62; }, m = [976, 220];
-    s += t.msg(X, y(0), W, 'Did PAY-0042 and PAY-0043 go through? …', LILAC, { on: 1, now: ['1@question'], wait: '@question' });
-    s += ['get_payment_status: PAY-0042', 'get_payment_status: PAY-0043'].map(function (r, i) { return t.msg(X, y(1 + i), W, r, NAVY, { on: 2, now: ['2@payments'], wait: L(2, '@asks', 0) + i * 400 }); }).join('');
-    s += t.msg(X, y(3), W, 'PAY-0042: POSTED', GREEN, { on: 3, now: ['3@went'], wait: '@went' }) + t.msg(X, y(4), W, 'PAY-0043: FAILED, bill BILL-1002', GREEN, { on: 3, now: ['3@names'], wait: '@failed' });
-    s += t.msg(X, y(5), W, 'get_bill: BILL-1002', NAVY, { on: 4, now: ['4@bill'], wait: '@asks' }) + t.msg(X, y(6), W, 'BILL-1002: amount due $41.75', GREEN, { on: 5, now: ['5@forty'], wait: '@bill' }) + t.msg(X, y(7), W, 'The remaining amount still due … is $41.75.', NAVY, { on: 6, now: ['6@answer'], wait: '@writes' });
-    s += t.model(m[0], m[1], .95, 'm9', { on: 2, now: ['2@model', '4@model', '6@model'], wait: '@model' }) + t.card(866, 440, 220, ['Your code'], { on: 3, wait: 0 });
-    s += part(label(976, 566, 'No code planned this step'), { on: 4, now: ['4@planned'], wait: '@no' }) + part(k.tick(X + W + 34, y(7) + 25), KP({ on: 6, wait: '@right' }));
-    return { s: s, go: { 2: function (mv) { if (mv) k.pulse('m9', mv, [L(2, '@asks', 0)]); }, 4: function (mv) { if (mv) k.pulse('m9', mv, [L(4, '@asks', 0)]); }, 6: function (mv) { if (mv) k.pulse('m9', mv, [L(6, '@writes', 0)]); } } };
-  };
-
-  // step 10: each call sends the full list
-  S[10] = function () {
-    var s = '', X = 330, z = .82, y = function (i) { return 236 + i * 92; }, V = [495, 666, 781], C = ['First call', 'Second call', 'Third call'], P = [[LILAC], [LILAC, NAVY, GREEN], [LILAC, NAVY, GREEN, NAVY, GREEN]], W = ['@first', '@second', '@third'], ON = [4, 5, 5], N = ['@four', '@six', '@seven'];
-    s += part(label(0, 146, 'Each call sends the full list again', null, { left: 96 }), { on: 2, now: ['2@full', '2@pay'], wait: '@sends' });
-    s += part(label(0, 146, '1 token = a small piece of text', null, { right: 1184 }), { on: 3, now: ['3@token'], wait: '@token' });
-    s += C.map(function (c, i) { var Yi = y(i); return part(text(96, Yi + 8.4, c), KP({ on: 2, wait: L(2, '@call', 0) + i * 260 })) + part(P[i].map(function (q, j) { return '<rect x="' + 262 + '" y="' + (Yi - 4 + (j - (P[i].length - 1) / 2) * 11) + '" width="44" height="8" rx="3" fill="' + q + '"/>'; }).join(''), KP({ on: 2, wait: L(2, '@list', 0) + i * 260 })) + part('<rect x="' + X + '" y="' + (Yi - 24) + '" width="' + V[i] * z + '" height="48" rx="6" fill="' + ['#C6D3E6', '#8DA3C4', NAVY][i] + '"/>' + text(X + V[i] * z + 18, Yi + 8.4, V[i] + ' tokens', B), KP({ on: ON[i], wait: W[i] })); }).join('');
-    s += part('<path d="M96,484 H1184" stroke="#C3CAD8" stroke-width="1.6"/>' + text(96, 536, 'One run') + text(X, 536, '1,942 tokens', B), KP({ on: 6, now: ['6@two'], wait: '@three' })) + part(label(0, 528, 'for three short calls', null, { left: X + 190 }), { on: 6, now: ['6@short'], wait: '@short' });
+    var s = '', X = 96, W = 560, R = 684, RW = 500, y = function (i) { return 182 + i * 36; }, c = function (i, q, b, wt, now, bad) { return w.cmd(X + 12, y(i), W - 24, q, { on: b, now: now, wait: wt }, bad); };
+    s += w.term(X, 108, W, 446, 'Terminal', { on: 0, now: ['1@agent'] }) + c(0, '$ uv run python w08/fix_test.py', 1, '@loop', ['1@loop']) + c(1, 'step 1: run_tests', 2, '@runs', ['2@runs']) + c(2, '    1 failed, 1 passed', 2, '@red', ['2@red'], 1) + c(3, 'step 2: read_file fees.py', 3, '@reads', ['3@reads']) + c(4, 'step 3: edit_file', 3, '@changes', ['3@changes']);
+    s += c(5, 'step 4: run_tests -&gt; 1 failed, 1 passed', 4, '@runs', ['4@still'], 1) + c(6, 'step 5: read_file fees.py', 5, '@reads', ['5@reads']) + c(7, 'step 6: edit_file', 5, '@changes', ['5@changes']) + c(8, 'step 7: run_tests -&gt; 2 passed', 6, '@green', ['6@green']) + c(9, 'answer: I have successfully repaired …', 6, '@writes', ['6@answer']);
+    var line = function (n, on, off, now, wt) { return w.src(R + 12, 218, RW - 24, 2, '    ' + C.k('if') + ' days_late &gt; ' + C.n(n) + ':', { on: on, off: off, now: now, wait: wt }); };
+    s += w.ide(R, 108, RW, 204, 'fees.py', { on: 0 }, 'Python') + w.src(R + 12, 184, RW - 24, 1, C.k('def') + ' ' + C.f('late_fee') + '(days_late):', { on: 0, now: [] }) + line(0, 0, '3@changes', ['2@fee'], 0) + line(1, 3, '5@changes', ['3@number'], '@changes') + line(2, 5, undefined, ['5@number'], '@changes') + w.src(R + 12, 252, RW - 24, 3, '        ' + C.k('return') + ' ' + C.n(30), { on: 0, now: ['2@thirty'] }) + w.src(R + 12, 286, RW - 24, 4, '    ' + C.k('return') + ' ' + C.n(0), { on: 0, now: ['2@zero'] });
+    s += w.txt(R, 350, 'Fee for 2 days late', { on: 2, wait: '@fee' }, B) + [['First code: &gt; 0', '$30', 2, '@thirty', 1], ['First change: &gt; 1', '$30', 4, '@red', 1], ['Second change: &gt; 2', '$0', 6, '@green', 0]].map(function (q, i) { var Y = 372 + i * 62; return part('<rect class="hl" x="' + (R - 5) + '" y="' + (Y - 5) + '" width="' + (RW + 10) + '" height="62" rx="11"/><rect class="sheet" x="' + R + '" y="' + Y + '" width="' + RW + '" height="52" rx="8"/>' + text(R + 22, Y + 34, q[0]) + text(R + 400, Y + 34, q[1], { a: 'end', s: w.bold }) + (q[4] ? k.xmark(R + 460, Y + 26) : k.tick(R + 460, Y + 26)), KP({ on: q[2], now: [q[2] + q[3]], wait: q[3] })); }).join('');
+    s += w.note(X, 586, 'A real run of a small local model, shortened', { on: 2, wait: '@runs' }) + w.tag('The model picked each step', R + RW / 2, 596, { on: 7, now: ['7@picked'], wait: '@picked' });
     return { s: s };
   };
 
-  // step 11: four limits
-  S[11] = function () {
-    var s = '', X = 560, y = function (i) { return 214 + i * 84; }, R = [['Calls to the model', '6', 3, '@six'], ['Tokens', '20,000', 4, '@twenty'], ['Time', '60 seconds', 4, '@sixty'], ['The same request', 'only one time', 5, '@same']];
-    s += part(label(276, 146, 'Tools again and again?'), { on: 1, now: ['1@again'], wait: '@again' });
-    s += part(t.clock(276, 330, 104, 0, 2) + label(276, 476, 'Service desk: 2 hours'), KP({ on: 2, now: ['2@desk'], wait: '@desk' }));
-    s += part(k.win(X, 112, 624, 420, 'Your code', 'code'), KP({ on: 2, wait: '@code' })) + R.map(function (r, i) { return part('<rect class="hl" x="' + (X + 14) + '" y="' + (y(i) - 32) + '" width="596" height="64" rx="10"/>' + text(X + 34, y(i) + 8.4, r[0]) + text(X + 590, y(i) + 8.4, r[1], { a: 'end', s: t.bold }) + (i ? '<path d="M' + (X + 34) + ',' + (y(i) - 42) + ' H' + (X + 590) + '" stroke="#E1E5EC" stroke-width="1.4"/>' : ''), KP({ on: r[2], now: [r[2] + r[3]], wait: r[3] })); }).join('');
-    s += part(label(872, 590, 'The model cannot change them'), { on: 6, now: ['6@cannot'], wait: '@cannot' });
-    return { s: s };
-  };
-
-  // step 12: thirty runs
+  // step 12: the bill app
   S[12] = function () {
-    var s = '', X = 96, Y = 176;
-    s += part(text(X, Y - 40, 'Thirty runs', B), KP({ on: 2, wait: '@question' })) + t.tries(X, Y, rep('', 30), 10, { on: 2 }, L(2, '@thirty', 0), 50) + t.tries(X, Y, rep('x', 12), 10, { on: 3 }, L(3, '@twelve', 0), 90);
-    s += part(label(0, 336, 'Bill not read: 12 of 30', null, { left: X }), { on: 3, now: ['3@not'], wait: '@not' });
-    s += t.card(660, 130, 524, ['The answer to Max', 'Amount due: $500.00'], { on: 4, now: ['4@five'], wait: '@invented' }, t.RED) + part(k.cross(1150, 200), KP({ on: 4, wait: '@five' })) + part(label(0, 268, 'No tool result has this amount', null, { left: 660 }), { on: 4, now: ['4@amount'], wait: '@amount' });
-    s += part(text(X, 428, 'The end of each run', B), KP({ on: 5, wait: '@each' })) + t.msg(X, 450, 484, 'Stop reason: end_turn', t.MUTE, { on: 5, now: ['5@ended'], wait: '@ended' }) + part(label(0, 475, 'A normal end, 30 of 30', null, { left: 660 }), { on: 5, now: ['5@normally'], wait: '@normally' }) + part(label(0, 560, 'The limits see no mistake', null, { left: X }), { on: 5, now: ['5@no'], wait: '@no' });
+    var s = '', X = 96, W = 250, R = 374, RW = 810, y = function (i) { return 186 + i * 36; }, c = function (i, q, b, wt, now, bad) { return w.cmd(R + 12, y(i), RW - 24, q, { on: b, now: now, wait: wt }, bad); };
+    s += w.phone(X, 110, W, { on: 0, now: ['1@bill'] }, { name: 'Bill app' }) + w.chat(X, 110, W, [{ me: 1, t: ['Did both payments', 'go through? If one', 'failed, how much', 'is still due?'], o: { on: 2, now: ['2@user'], wait: '@did' } }, { t: ['PAY-0043 failed.', 'Still due: $41.75'], o: { on: 7, now: ['7@answer'], wait: '@writes' } }]);
+    s += w.txt(R, 616, 'Its tools: get_payment_status, get_bill', { on: 1, wait: '@tools' }, { c: 'k' });
+    s += w.term(R, 112, RW, 400, 'What the loop does', { on: 0, now: ['1@loop'] }) + c(0, '$ uv run python w08/agent_loop.py', 1, '@loop', ['1@loop']) + c(1, 'step 1: get_payment_status("PAY-0042")', 3, '@asks', ['3@payments']) + c(2, 'step 1: get_payment_status("PAY-0043")', 3, '@both', ['3@payments']);
+    s += c(3, '-&gt; PAY-0042: POSTED', 4, '@one', ['4@through']) + c(4, '-&gt; PAY-0043: FAILED', 4, '@failed', ['4@failed'], 1) + c(5, '   bill_id: BILL-1002', 4, '@names', ['4@bill', '5@bill']) + c(6, 'step 2: get_bill("BILL-1002")', 5, '@asks', ['5@asks']) + c(7, '-&gt; amount_due_usd: 41.75', 6, '@says', ['6@forty']) + c(8, 'stop_reason: end_turn', 7, '@ends', ['7@ends']);
+    s += w.tag('No code planned step 2', R + RW - 160, 562, { on: 5, now: ['5@no'], wait: '@no' }) + w.note(R + RW, 616, 'A real run, in a shorter form', { on: 3, wait: '@asks' }, 'end') + w.ltag('The same loop, new tools', R, 562, { on: 1, now: ['1@same'], wait: '@same' });
     return { s: s };
   };
 
-  // step 13: the check of the amount
+  // step 13: thirty runs
   S[13] = function () {
+    var s = '', X = 96, Y = 176;
+    s += part(text(X, Y - 40, 'Thirty runs', B), KP({ on: 0 })) + t.tries(X, Y, rep('', 30), 10, { on: 1 }, 300, 50) + t.tries(X, Y, rep('x', 12), 10, { on: 3 }, L(3, '@twelve', 0), 90);
+    s += part(label(0, 336, 'Bill not read: 12 of 30', null, { left: X }), { on: 3, now: ['3@not'], wait: '@not' });
+    s += t.card(660, 130, 524, ['The answer', 'Amount due: $500.00'], { on: 4, now: ['4@five'], wait: '@invented' }, t.RED) + part(k.cross(1150, 200), KP({ on: 4, wait: '@five' })) + part(label(0, 268, 'No tool result has this amount', null, { left: 660 }), { on: 4, now: ['4@amount'], wait: '@amount' });
+    s += part(text(X, 428, 'The end of each run', B), KP({ on: 5, wait: '@each' })) + t.msg(X, 450, 484, 'Stop reason: end_turn', t.MUTE, { on: 5, now: ['5@ended'], wait: '@ended' }) + part(label(0, 475, 'A normal end, 30 of 30', null, { left: 660 }), { on: 5, now: ['5@normally'], wait: '@normally' }) + part(label(0, 560, 'The limits see no mistake', null, { left: X }), { on: 5, now: ['5@no'], wait: '@no' });
+    s += w.tag('A normal end is no proof', 922, 560, { on: 6, now: ['6@right'], wait: '@say' });
+    return { s: s };
+  };
+
+  // step 14: the check of the amount
+  S[14] = function () {
     var s = '', X = 96, V = 700;
     s += t.card(X, 116, 420, ['Answer of the model', 'Amount due: $500.00'], { on: 1, now: ['2@amount', '2@five'], wait: '@answer' }, t.RED);
     s += part(text(V, 128, 'Tool results', B), KP({ on: 3, wait: '@tool' })) + ['PAY-0042: POSTED', 'PAY-0043: FAILED, bill BILL-1002'].map(function (r, i) { return t.msg(V, 146 + i * 62, 484, r, GREEN, { on: 3, now: ['3@result'], wait: L(3, '@tool', 0) + i * 260 }); }).join('');
     s += part(arrow('M524,168 H676', [688, 168], NAVY, { dash: 1 }) + label(606, 212, '$500.00?'), { on: 3, cls: 'keep', wait: '@is' }) + part(k.cross(606, 168), KP({ on: 4, wait: '@not' }));
-    s += t.card(X, 300, 420, ['Second try', 'Read the bill first.'], { on: 4, now: ['4@again', '4@read'], wait: '@asks' }) + part(arrow('M524,347 H676', [688, 347], NAVY), { on: 4, cls: 'draw keep', wait: '@adds' }) + t.model(784, 340, .66, 'm13', { on: 4, now: ['4@model'], wait: '@model' }, 0);
+    s += t.card(X, 300, 420, ['Second try', 'Read the bill first.'], { on: 4, now: ['4@again', '4@read'], wait: '@asks' }) + part(arrow('M524,347 H676', [688, 347], NAVY), { on: 4, cls: 'draw keep', wait: '@more' }) + t.model(784, 340, .66, 'm13', { on: 4, now: ['4@model'], wait: '@model' }, 0);
     s += t.card(X, 436, 420, ['Second answer is wrong too?', '“I could not read the amount.”'], { on: 5, now: ['5@text'], wait: '@if' }, t.MUTE);
     s += part(text(V, 462, 'Thirty runs', B), KP({ on: 6, wait: '@check' })) + t.tries(V, 504, rep('', 30), 10, { on: 6 }, L(6, '@check', 0), 40) + part(label(0, 454, 'Invented: 0 of 30', null, { right: 1184 }), { on: 6, now: ['6@invented'], wait: '@invented' });
+    s += w.ltag('Coding agent: run the tests', 96, 580, { on: 7, now: ['7@tests'], wait: '@runs' });
     return { s: s };
   };
 
-  // step 14: short runs
-  S[14] = function () {
-    var s = '', X = 96, y = [292, 402];
-    s += [0, 1, 2].map(function (i) { return (i ? part(arrow('M' + (X + 118 + (i - 1) * 190) + ',156 h52', [X + 182 + (i - 1) * 190, 156], NAVY), { on: 2, cls: 'draw keep', wait: L(2, '@next', 0) + i * 300 }) : '') + t.card(X + 6 + i * 190, 126, 104, ['Bill ' + (i + 1)], { on: 2, now: ['2@chain'], wait: L(2, '@chain', 0) + i * 300 }); }).join('') + part(label(0, 156, 'Each bill names the next one', null, { left: 700 }), { on: 2, now: ['2@named'], wait: '@each' });
-    s += [['2 lookups', 18, 3, '@eighteen', '@two'], ['13 lookups', 14, 4, '@fourteen', '@thirteen']].map(function (r, i) { return part(text(X, y[i] - 38, r[0], B), KP({ on: r[2], wait: r[4] })) + t.tries(X, y[i], rep('v', r[1]).concat(rep('-', 20 - r[1])), 20, { on: r[2] }, L(r[2], r[3], 0), 60) + part(label(0, y[i] - 46, 'Right: ' + r[1] + ' of 20', null, { left: X + 160 }), { on: r[2], now: [r[2] + r[3]], wait: r[3] }); }).join('');
-    s += t.card(X, 480, 520, ['Both payments in one step', 'PAY-0042 and PAY-0043'], { on: 5, now: ['5@both'], wait: '@both' }) + t.card(660, 480, 524, ['The order is always the same?', 'Write the steps in your code.'], { on: 6, now: ['6@write'], wait: '@order' }, GREEN);
-    return { s: s };
-  };
-
-  // step 15: what to do
+  // step 15: three questions
   S[15] = function () {
-    var s = '', X = 96, R = [['Write the loop by hand, one time', 1, '@write'], ['Set a limit for the full run', 2, '@set'], ['Compare each amount with the results', 3, '@compare']], m = [930, 210];
-    s += R.map(function (r, i) { var y = 190 + i * 104; return part('<rect class="hl" x="' + X + '" y="' + (y - 36) + '" width="540" height="72" rx="12"/><circle cx="' + (X + 34) + '" cy="' + y + '" r="18" fill="#E4EAF4"/>' + text(X + 34, y + 8.2, i + 1, { a: 'middle', s: t.bold }) + text(X + 70, y + 8.2, r[0]), KP({ on: r[1], now: [r[1]], wait: r[2] })); }).join('');
-    s += t.model(m[0], m[1], .95, 'm15', { on: 1, now: ['4@model'], wait: '@loop' }) + t.card(m[0] - 116, 470, 232, ['Your code'], { on: 1, now: ['4@code'], wait: '@loop' });
-    s += part(arrow('M880,460 V352', [880, 340], NAVY, { a: -90 }) + arrow('M980,340 V448', [980, 460], NAVY, { a: 90 }), { on: 1, cls: 'draw keep', wait: '@loop' });
-    s += part(label(0, 400, 'Limit', null, { right: 862 }), { on: 2, now: ['2@limit'], wait: '@limit' }) + part(label(0, 400, 'Check', null, { left: 998 }), { on: 3, now: ['3@compare'], wait: '@compare' });
-    s += part(label(m[0], 578, 'Model: next step. Your code: the loop'), { on: 4, now: ['4@owns'], wait: '@model' });
+    var s = d.when([
+      ['Is the answer in the text you send?', 'Example: make a text shorter', 'Yes', 'One call is enough', 'No tools, no loop', 2, 2, '@text', '@one', '@enough', 'No'],
+      ['Are the steps always the same?', 'Example: a report each night', 'Yes', 'Write the steps in code', 'It costs less', 3, 3, '@same', '@write', '@costs', 'No'],
+      ['Does a step need the last result?', 'Example: repair a red test', 'Yes', 'Use the agent loop', 'With limits and a check', 4, 4, '@result', '@use', '@loop']], { n: 1, nw: '@three', w: 520, rx: 780, g: 142, y: 112 });
+    s += ['Repair a red test', 'Find an error in a log', 'Answer about a bill'].map(function (q, i) { return w.ltag(q, [96, 340, 620][i], 584, { on: 5, now: [['5@repair', '5@error', '5@answer'][i]], wait: ['@repair', '@look', '@answer'][i] }); }).join('') + w.txt(880, 592, 'Good jobs for a loop', { on: 5, wait: '@example' }, B) + w.note(1184, 634, 'Next: Workflow or agent?', { on: 6, wait: '@lesson' }, 'end');
     return { s: s };
+  };
+
+  // step 16
+  S[16] = function () {
+    return { s: d.dos([
+      ['Limit the full run', 'Not only one reply', 2, '@limit', '@not'],
+      ['Write one log line for each step', 'You see why a run went wrong', 3, '@write', '@see'],
+      ['Check the result with code', 'Run the tests, compare the amount', 4, '@check', '@run'],
+      ['Ask for both payments at once', 'A short run fails less', 5, '@ask', '@short']], [
+      ['Trust a normal end', 'It only says that the model stopped', 6, '@trust', '@only'],
+      ['Copy a loop with no limit', 'Some examples have none', 7, '@copy', '@limit'],
+      ['Let it pay or delete alone', 'A person must approve this', 8, '@give', '@approves']]), dy: 4 };
+  };
+
+  // step 17: the loop as one picture, and the work for today
+  S[17] = function () {
+    var s = '', Y = 196, m = [600, Y];
+    s += w.block(96, Y - 42, 200, 84, 'List of messages', '#E9E2F1', '#A08FB5', { on: 0, now: ['2@list', '3@list'] }) + w.txt(96, 134, 'Question', { on: 2, wait: '@question' }, { c: 'k' }) + w.ar('M306,' + Y + ' H506', [518, Y], { on: 2, now: ['2@calls'], wait: '@calls' }) + k.brain(m[0], m[1], .78, 'm16', { on: 0, now: ['2@model', '3@model', '5@model'] }, 0) + w.txt(m[0], Y - 70, 'Model', { on: 0 }, { a: 'middle', s: w.bold });
+    s += w.ar('M682,' + Y + ' H780', [792, Y], { on: 3, wait: '@picks' }) + w.txt(736, Y - 16, 'tool', { on: 3, wait: '@tool' }, { a: 'middle', c: 'k' }) + w.block(800, Y - 42, 176, 84, 'Your code', d.CLI[0], d.CLI[1], { on: 0, now: ['3@code', '5@code'] });
+    s += w.ar('M888,248 C880,340 210,340 196,262', [196, 250], { on: 3, now: ['3@result'], wait: '@result' }, GREEN, { a: -90 }) + w.txt(540, 346, 'result', { on: 3, wait: '@result' }, { a: 'middle', c: 'k' });
+    s += w.ar('M984,' + Y + ' H1024', [1036, Y], { on: 4, wait: '@limits' }, GREEN) + w.block(1044, Y - 72, 140, 60, 'Limits', d.WARM[0], d.WARM[1], { on: 4, now: ['4@limits'], wait: '@limits' }) + w.block(1044, Y + 12, 140, 60, 'Check', d.LOC[0], d.LOC[1], { on: 4, now: ['4@check'], wait: '@check' });
+    s += part(k.paper(96, 396, 1088, 226, 'Your turn: write the loop one time by hand', NAVY), KP({ on: 6, now: [], wait: 0 })) + d.num(140, 484, 1, { on: 6, wait: '@write' }) + w.txt(168, 492, 'Write agent_loop.py with the code of the lesson', { on: 6, wait: '@code' }) + d.num(140, 528, 2, { on: 7, wait: '@set' }) + w.txt(168, 536, 'Set the limit to 1 step', { on: 7, wait: '@limit' }) + d.num(140, 572, 3, { on: 7, wait: '@look' }) + w.txt(168, 580, 'Look at how your code stops the run', { on: 7, wait: '@stops' });
+    s += w.card(776, 470, 380, ['The model picks the step', 'Your code owns the loop'], { on: 6, now: [], wait: 0 }, '#7FA487');
+    return { s: s, dy: 6 };
   };
 })();

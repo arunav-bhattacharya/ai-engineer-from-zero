@@ -2,13 +2,9 @@
  "slug": "w08d3-concept",
  "lesson": "w08d3",
  "title": "The agent loop",
- "claim": "The model picks the next step, but your code owns the loop. It limits the run, and it checks the answer before the user sees it.",
- "idea": "The assistant of Max's bill app cannot plan its lookups, because the second one depends on the first result. In a car workshop, the mechanic also picks each test from the last result. The service desk owns the job: it keeps the job card, it stops at two hours, and it checks the price before it calls Max.",
+ "claim": "The model picks the next step, but your code owns the loop: it runs the tools, limits the run, and checks the answer.",
+ "idea": "Max gives a coding agent one red test. The agent runs the tests, reads a file, changes a line and runs the tests again, and nobody planned these steps. In a car workshop, a mechanic also picks each test from the last result, and the service desk owns the job. Max writes the same loop, first for a small coding agent, then for his bill app. He adds four limits and a check of the answer.",
  "map": [
-  [
-   "The question of the user",
-   "The noise in Max's car"
-  ],
   [
    "The model",
    "The mechanic"
@@ -35,11 +31,10 @@
   ]
  ],
  "limits": [
-  "A mechanic does the test with their own hands, but a model only asks, and your code runs the tool. Step 8 says it.",
-  "The hint in the tool result (7 of 30) and the other stop reasons are only in the lesson.",
-  "The bills and payments are example data of the course. The two runs are real runs of qwen3.5:4b on our computer. The counts of steps 12 to 14 come from the lesson."
+  "A mechanic does the test with their own hands, but a model only asks. Step 5 says it.",
+  "The run of the small coding agent and the runs of the bill app are real runs of qwen3.5:4b. The counts of steps 9 and 12 come from the lesson."
  ],
- "poster": "5.4",
+ "poster": "9.5",
  "say": {
   "BILL-1002": "bill one thousand two"
  },
@@ -52,123 +47,199 @@
   "nothing",
   "something",
   "string",
-  "during"
+  "during",
+  "pytest",
+  "coding"
  ],
+ "view": {
+  "analogy": [
+   4,
+   5
+  ],
+  "job": [
+   9,
+   12,
+   14
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "where": [
+   2,
+   9,
+   15
+  ],
+  "hard": {
+   "nobody knows the steps": [
+    2,
+    3
+   ],
+   "a model only asks, your code acts": [
+    7,
+    8
+   ],
+   "the list is sent again": [
+    10
+   ],
+   "a normal end can be wrong": [
+    13,
+    14
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
  "steps": [
   {
-   "title": "A wrong amount",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Max with his phone. The chat: his question and the real wrong answer, 500 dollars. At the right the two payments, and the bill that the app did not read, 41.75 dollars.",
+   "title": "An agent that never stops",
+   "picture": "Max, and a thick white track with a small robot on it. The robot runs from reading to a change to the test, again and again. The test turns to clay, and the counter of the turns runs. In the morning there is a bill. Then the name of the topic.",
+   "open": {
+    "problem": "An agent works in a circle of steps. If your code does not limit this circle, it can run all night, and you pay for each turn.",
+    "topic": "The agent loop",
+    "promise": "You write this loop, stop it in time, and check its answer."
+   },
    "lines": [
-    "Max pays two bills with an app, and he asks its assistant about them.",
-    "Did both payments go through, and if one failed, how much is still due?",
-    "The assistant says that one payment failed, and that five hundred dollars are due.",
-    "But the real amount is forty-one dollars and seventy-five cents.",
-    "The app looked up both payments, but it did not read the bill."
+    "In the evening, Max, a developer, gives an AI agent one small job: repair the red test.",
+    "The agent, a program with an AI model, reads the code, changes a line, runs the test, and again.",
+    "The test stays red, so it goes around again and again, and each turn costs money.",
+    "In the morning, the test is still red, and the bill is large.",
+    "No error came, and nothing stopped the agent, because nobody told it when to stop.",
+    "This circle is the agent loop: a model picks a step, your code does it, and the model picks again.",
+    "In this video, you write this loop, stop it in time, and check its work."
+   ]
+  },
+  {
+   "title": "One red test",
+   "picture": "Max at his laptop, the terminal with the red test, then the coding agent and its four actions.",
+   "lines": [
+    "The next day, Max gives an agent a new job, and this time he watches it.",
+    "His app pays bills, and a payment that is two days late must cost no fee.",
+    "He writes a test for this rule and runs it with pytest in his terminal, and it is red.",
+    "So he starts Claude Code, a coding agent: a program that uses a model to work on your code.",
+    "The agent runs the tests, reads a file, changes one line, and runs the tests again.",
+    "Now the test is green, and the agent stops.",
+    "Max did not tell it which file to open. So who picked these steps?"
    ]
   },
   {
    "title": "No plan before the start",
-   "beat": "WHY",
-   "shows": "Flat",
-   "picture": "A path with a fork: look up both payments, then either the answer, or the bill and then the answer.",
+   "picture": "A chain of four cards; each arrow has the thing that the step before found.",
    "lines": [
-    "Can the app plan all its lookups before the start?",
-    "First it looks up both payments.",
-    "If both went through, the answer is ready.",
-    "If one failed, the app must also read the bill.",
-    "Only the first result says which bill that is.",
+    "Can a program plan all these steps before the start?",
+    "First the agent runs the tests, and only the error says which file is wrong.",
+    "Then it reads this file, and only the file shows which line to change.",
+    "It changes the line, and only a new test run shows if the change was right.",
+    "If the test is still red, the work goes on.",
     "So nobody knows the number of steps before the start."
    ]
   },
   {
    "title": "A noise in the car",
-   "beat": "MAP",
-   "shows": "Workshop",
-   "picture": "The workshop: Max's car, the mechanic, and a desk at the front. Max stands at the desk.",
+   "picture": "The workshop with the car, the mechanic, the service desk and Max.",
    "lines": [
     "Max knows the same problem from a car workshop.",
     "His car makes a noise, and nobody knows the cause.",
-    "The mechanic cannot list all the tests in the morning.",
-    "The result of the first test shows what to test next.",
-    "But somebody must stop the work in time, and somebody must check the price."
-   ]
-  },
-  {
-   "title": "The service desk",
-   "beat": "SHOW",
-   "shows": "Workshop",
-   "picture": "The service desk writes the job card: the noise, and the limit of two hours. The card goes to the mechanic.",
-   "lines": [
-    "This is the job of the service desk.",
-    "The desk writes the noise on a job card.",
-    "It also writes a limit: two hours, because Max agreed to two.",
-    "Then the card goes to the mechanic.",
-    "The mechanic picks the tests, but the desk owns the job."
-   ]
-  },
-  {
-   "title": "One test after the other",
-   "beat": "SHOW",
-   "shows": "Workshop",
-   "picture": "The job card grows by one line for each result. A clock at the desk shows the time. The mechanic drives the car, then takes off the wheel.",
-   "lines": [
-    "The mechanic reads the card and picks the first test, a short drive.",
-    "The result goes on the card: the noise comes only with the brakes.",
-    "The desk looks at the clock: twenty minutes, so the work can go on.",
-    "The mechanic reads the full card again, and the next test is the front wheel.",
+    "The mechanic picks the first test, a short drive: the noise comes only with the brakes.",
+    "This result shows what to test next, the front wheel.",
     "The brake pads are thin, and this is the cause."
    ]
   },
   {
-   "title": "The price",
-   "beat": "SHOW",
-   "shows": "Workshop",
-   "picture": "The mechanic says about 150 dollars. The desk looks in the price list: 180 dollars. Then the desk calls Max.",
+   "title": "The service desk owns the job",
+   "picture": "The same workshop, now the desk with the job card, the clock and the price list.",
    "lines": [
-    "How much are new brake pads?",
-    "About one hundred fifty dollars, the mechanic says from memory.",
-    "The desk does not trust a price from memory, and it looks in the price list.",
-    "The list says one hundred eighty dollars.",
+    "But the mechanic does not work alone, because the service desk owns the job.",
+    "The desk writes each result on a job card, and the mechanic reads the full card again.",
+    "The desk stops the work after two hours, because Max agreed to this limit.",
+    "The mechanic says the price of new pads from memory, but the desk looks in the price list.",
     "Only then does the desk call Max, with the right price."
    ]
   },
   {
    "title": "The same in the app",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "Two columns, the workshop at the left and the app at the right: the mechanic and the model, the desk and your code, the job card and the list of messages, the tests and the tools, two hours and the limits, the price list and the check.",
+   "picture": "A table with two columns: workshop and software, row by row.",
    "lines": [
     "An app can work in the same way.",
     "The mechanic is the model, because it picks the next step.",
     "The desk is your code, because it owns the job.",
-    "The job card is the list of messages, and the tests are the tools.",
+    "The job card is the list of messages, and the tests of the car are the tools.",
     "The two hours are the limits of the run.",
-    "And the price list is the check of the answer."
+    "And the price list is the check of the answer.",
+    "One thing is different: a mechanic does the test, but a model only asks for it."
    ]
   },
   {
-   "title": "The loop",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "The loop as a circle: the list of messages, the model, the tool, and back to the list. One way leads out of the circle: the answer.",
+   "title": "One turn of the loop",
+   "picture": "The two messages of one turn as data: the request of the model and the result of the code.",
    "lines": [
-    "This is the loop in your code.",
-    "It calls the model with the list of messages.",
-    "If the model asks for a tool, your code runs it.",
-    "The result goes into the list, and your code calls the model again.",
-    "If the model writes an answer, the loop ends.",
+    "Start with one turn. The model must repair the code, but it cannot open a file.",
+    "So it writes a request: a tool name, read file, and the name of the file.",
+    "With the request comes a stop reason. It says why the model stopped, and here it says tool use.",
+    "Your code sees this, opens the file, and puts the text into a new message.",
+    "Then it calls the model again, and now the model can read the file.",
+    "If the model needs no tool, the stop reason is end turn, and its text is the answer."
+   ]
+  },
+  {
+   "title": "The loop in code",
+   "picture": "The editor with the short loop, line by line, and the list of messages beside it.",
+   "lines": [
+    "Now put this turn into a loop. In Python, the core is this short.",
+    "The list of messages starts with the question.",
+    "The loop calls the model with the full list, and it adds the reply to the list.",
+    "If the stop reason is not tool use, the loop returns the text and ends.",
+    "If it is tool use, your code runs the tool, and the result goes into the list too.",
+    "Then the next turn starts.",
     "A model that uses tools in such a loop is called an agent."
    ]
   },
   {
    "title": "One real run",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The list of messages of a real run, line by line: the question, two payments, their results, the bill, its amount, and the answer.",
+   "picture": "The terminal with the real output of the small agent, turn by turn, and the changed line.",
    "lines": [
-    "This is a real run with the question of Max.",
+    "Max writes a small coding agent with this loop and three tools: run tests, read file, edit file.",
+    "It runs the tests, and one is red: the fee is thirty, but it must be zero.",
+    "So it reads the file with the fee, and it changes one number in the code.",
+    "It runs the tests again, but the test is still red, because two days still cost thirty dollars.",
+    "So it reads the file again, and it changes the number one more time.",
+    "Now both tests are green, and the model writes its answer.",
+    "No code planned these steps. The model picked each one from the last result."
+   ]
+  },
+  {
+   "title": "The list grows",
+   "picture": "Three calls as bars that grow, then the sum.",
+   "lines": [
+    "But each turn has a price, because the model keeps nothing between two calls.",
+    "So each call sends the full list again, and you pay for it again.",
+    "We count the text in tokens, and a token is a small piece of text.",
+    "Look at a run with three calls. The first call used four hundred ninety-five tokens.",
+    "The second used six hundred sixty-six, and the third used seven hundred eighty-one.",
+    "So three short calls used nearly two thousand tokens."
+   ]
+  },
+  {
+   "title": "Four limits",
+   "picture": "The editor with four constants at the top of the file, and a counter that stops.",
+   "lines": [
+    "What if the model asks for tools again and again?",
+    "Then the loop never ends, and the bill grows. So your code has four limits.",
+    "For a short question, a run has at most six calls to the model.",
+    "It uses at most twenty thousand tokens and sixty seconds.",
+    "And an exact copy of a request does not run a second time.",
+    "The model cannot change these limits, because they are in your code."
+   ]
+  },
+  {
+   "title": "The same loop in the bill app",
+   "picture": "The chat of the bill app, and the terminal with the real run on the two payments.",
+   "lines": [
+    "Now Max puts the same loop into his bill app. Its two tools read a payment and read a bill.",
+    "A user asks about two payments: did both go through, and if one failed, how much is still due?",
     "First the model asks for both payments.",
     "One went through, and one failed, and the result names its bill.",
     "Now the model asks for this bill, and no code planned that step.",
@@ -177,84 +248,67 @@
    ]
   },
   {
-   "title": "The list grows",
-   "beat": "COST",
-   "shows": "Flat",
-   "picture": "Three bars for the tokens of the three calls: 495, 666, 781. Under them the sum: 1,942.",
-   "lines": [
-    "The model keeps nothing between two calls.",
-    "So each call sends the full list again, and you pay for it again.",
-    "We count the text in tokens, and a token is a small piece of text.",
-    "The first call used four hundred ninety-five tokens.",
-    "The second used six hundred sixty-six, and the third used seven hundred eighty-one.",
-    "So three short calls used nearly two thousand tokens."
-   ]
-  },
-  {
-   "title": "Four limits",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "Four rows with the limits: 6 calls, 20,000 tokens, 60 seconds, no request twice. Next to them the desk with its clock.",
-   "lines": [
-    "What if the model asks for tools again and again?",
-    "The desk has its two hours, and your code has four limits.",
-    "A run has at most six calls to the model.",
-    "It uses at most twenty thousand tokens and sixty seconds.",
-    "And the same request does not run a second time.",
-    "The model cannot change these limits, because they are in your code."
-   ]
-  },
-  {
    "title": "A normal end, a wrong answer",
-   "beat": "LIMIT",
-   "shows": "Flat",
-   "picture": "A row of 30 runs. 12 of them have an invented amount. All 30 have the same end: end_turn.",
+   "picture": "Thirty squares, twelve marked, and the wrong answer next to the bill.",
    "lines": [
     "But a run can also stop too early.",
-    "We ran the question of Max thirty times with a small model.",
+    "We ran this question thirty times with a small model.",
     "In twelve runs, the model did not read the bill.",
-    "It invented an amount, and this is where the five hundred dollars came from.",
-    "Each run ended normally, so no limit found the mistake."
+    "It invented an amount, for example five hundred dollars.",
+    "Each run ended normally, with the stop reason end turn, so no limit found the mistake.",
+    "A normal end says that the model stopped. It does not say that the answer is right."
    ]
   },
   {
    "title": "Check the amount",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "The answer with 500 dollars at the left, the tool results at the right. The code looks for the amount in the results and does not find it. A second try, then a text with no amount. A row of 30 runs, none invented.",
+   "picture": "The amount from the answer goes to the tool results; not found; ask again; right.",
    "lines": [
-    "So your code checks the answer, as the desk checked the price.",
+    "So your code checks the answer before the user sees it, as the desk checked the price.",
     "It takes each amount from the answer, here five hundred dollars.",
     "Is this amount in a tool result?",
-    "It is not, so your code asks the model again, and it adds: read the bill first.",
+    "It is not, so your code asks the model again, with one more sentence: read the bill first.",
     "If the second answer is wrong too, the user gets a text with no amount.",
-    "With this check, no invented amount came through in thirty runs."
+    "With this check, no invented amount came through in thirty runs.",
+    "A coding agent has such a check too: your code runs the tests, and does not trust the word done."
    ]
   },
   {
-   "title": "Keep it short",
-   "beat": "LIMIT",
-   "shows": "Flat",
-   "picture": "Two bars: 2 lookups, 18 of 20 right; 13 lookups, 14 of 20 right. Then two ways to make a run shorter.",
+   "title": "When to use a loop",
+   "picture": "Three questions with a choice at the right.",
    "lines": [
-    "Each step can go wrong, so a short run is better.",
-    "We gave the model a chain of bills, and each bill named the next one.",
-    "With two lookups, eighteen of twenty answers were right.",
-    "With thirteen lookups, only fourteen of twenty were right.",
-    "So let the model ask for both payments in one step.",
-    "And if the order is always the same, write the steps in your code."
+    "Not every job needs an agent, so ask three questions.",
+    "Can the model answer from the text that you send? Then one call is enough.",
+    "Are the steps always the same? Then write them in your code, because this costs less.",
+    "Does each step depend on the result before it? Then use the loop.",
+    "For example: repair a red test, look for an error in a log, or answer a question about a bill.",
+    "The lesson Workflow or agent shows how to choose."
    ]
   },
   {
-   "title": "Try it",
-   "beat": "TAKEAWAY",
-   "shows": "Both",
-   "picture": "A list with four things to do. At the right the loop with its limits and its check.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns that fill row by row.",
    "lines": [
-    "Write the loop one time by hand, because it has only about thirty lines.",
-    "Set a limit for the full run, and not only for one reply.",
-    "Compare each amount in the answer with the tool results.",
-    "The model picks the next step, but your code owns the loop."
+    "A few rules keep the loop safe.",
+    "Limit the full run, and not only one reply.",
+    "Write one log line for each step, so you can see why a run went wrong.",
+    "Check the result with code: run the tests, or compare the amount.",
+    "Let the model ask for both payments in one step, because a short run fails less.",
+    "Do not trust a normal end, because it only says that the model stopped.",
+    "Do not copy a loop from the web that has no limit.",
+    "Do not give the loop a tool that pays or deletes, if no person approves it."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The loop as one picture, and the work for today.",
+   "lines": [
+    "Look at the whole picture one more time.",
+    "The question goes into the list, and your code calls the model.",
+    "The model picks a tool, your code runs it, and the result goes into the list.",
+    "The limits stop a run that is too long, and the check stops a wrong answer.",
+    "The model picks the next step, but your code owns the loop.",
+    "Now write this loop one time by hand, with the code of the lesson.",
+    "Then set the limit to one step, and look at how your code stops the run."
    ]
   }
  ]

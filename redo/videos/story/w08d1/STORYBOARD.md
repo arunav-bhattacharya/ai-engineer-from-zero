@@ -2,200 +2,253 @@
 
 **Claim:** The model only writes a request. Your code checks it, runs the tool, and sends back one result for each request.
 
-**The idea:** The chat assistant of Alice's bill app invents the amount of her bill, because the model cannot see the bills. In a shoe shop, the seller cannot see the stockroom either, so the seller sends a ticket with a style and a size. A colleague checks the ticket, goes to the shelf, and sends back the box.
+**The idea:** The chat assistant of the bill app invents the amount of a bill, because the model cannot see the bills. The shoe shop comes one time: the seller cannot see the stockroom and sends a ticket. After that, the story is only the work of Alice, a developer: she writes the tool, its description and its checks, runs it, and repairs what goes wrong.
 
 | Real thing | In the story |
 |---|---|
-| The user | Alice, the customer |
 | The model | The seller on the shop floor |
+| The tool call | The ticket: a style and a size |
+| The number of the call | The number on the ticket |
 | Your code | The colleague in the stockroom |
 | The database | The shelves |
-| The tool call: a name and arguments | The ticket: a style and a size |
-| The id of the call | The number on the ticket |
-| The tool result | The box, or a note that comes back |
+| The tool result | The box that comes back |
 
 ## Where the comparison stops
 
-1. When a ticket gets no reply, a seller asks again, but a model can invent the answer. Step 12 says it.
-2. The names of the formats (Claude, OpenAI, Ollama) and strict mode are only in the lesson.
-3. The bill is example data of the course. All answers and counts come from runs of qwen3.5:4b on our computer; the counts of steps 12 and 13 come from the lesson.
+1. The shoe shop is in steps 3 and 4, and step 6 looks back at it in one sentence. All other steps show software.
+2. When a ticket gets no reply, a seller asks again. A model can invent the answer: step 12.
+3. The bills are example data of the course. The answers and counts are real runs of qwen3.5:4b on our computer. The issue, the pull request and the failed test are examples.
+4. The names of the formats (Claude, OpenAI, Ollama) and strict mode are only on the page.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | An amount from nowhere | Software | 29 s |
-| 2 | What the model can see | Flat | 19 s |
-| 3 | A shoe in size 38 | Shoe shop | 21 s |
-| 4 | The ticket | Shoe shop | 19 s |
-| 5 | The colleague checks it | Stockroom | 24 s |
-| 6 | The same in the app | Both | 23 s |
-| 7 | What the model gets | Flat | 27 s |
-| 8 | The model writes a request | Software | 22 s |
-| 9 | Your code does the work | Flat | 22 s |
-| 10 | The answer | Software | 28 s |
-| 11 | Two bills, two tickets | Flat | 20 s |
-| 12 | When a result is lost | Both | 23 s |
-| 13 | Say what went wrong | Flat | 27 s |
-| 14 | A right form, a wrong bill | Flat | 22 s |
-| 15 | Try it | Both | 22 s |
+| 1 | The amount that nobody read |  | 38 s |
+| 2 | An amount from nowhere |  | 26 s |
+| 3 | What the model can see |  | 24 s |
+| 4 | A shoe in size 38 |  | 32 s |
+| 5 | The same in the app |  | 27 s |
+| 6 | Write a tool and describe it |  | 34 s |
+| 7 | The model writes a request |  | 28 s |
+| 8 | Your code checks, then reads |  | 30 s |
+| 9 | The result goes back |  | 30 s |
+| 10 | The repair in the terminal |  | 41 s |
+| 11 | Your coding assistant does the same |  | 33 s |
+| 12 | Two bills, two requests |  | 21 s |
+| 13 | When a result is lost |  | 26 s |
+| 14 | Say what went wrong |  | 35 s |
+| 15 | A right form, a wrong bill |  | 39 s |
+| 16 | When to use a tool, and when not |  | 36 s |
+| 17 | Dos and don’ts |  | 47 s |
+| 18 | The whole picture, and your turn |  | 29 s |
 
-Total: about 5:48.
+Total: about 9:34.
 
-### 1. An amount from nowhere
+### 1. The amount that nobody read
 
-**Picture:** Alice with her phone. The chat: her question and the real invented answer, 54.32 dollars. Then the bill of the company with 84.20 dollars. A row of 20 tries, 12 of them invented.
+**Picture:** A customer with a phone, and a solid counter with two rooms. In the upper room, wheels of digits roll and stop at a wrong amount. The real bill lies in the lower room, and a floor between them keeps it there. Then a request goes down, the bill comes up, and the digits are right.
 
-1. Alice pays her bills with an app, and she asks its chat assistant about one of them.
-2. How much is it, and when is it due?
-3. The assistant says: fifty-four dollars and thirty-two cents, on the fifth of next month.
-4. But the real bill is eighty-four dollars and twenty cents, on the twenty-eighth of December.
-5. We asked a small model the same question twenty times.
-6. Twelve times it invented an amount, and eight times it said that it cannot see the bill.
+1. A customer asks your app: how much is my power bill?
+2. An AI model writes the answer: fifty-four dollars and thirty-two cents. It sounds sure.
+3. But the real bill is eighty-four dollars and twenty cents, and it is in your database.
+4. The model cannot look in there. It does not say so: it invents an amount, and no error comes.
+5. Now the customer pays too little, and next month a late fee comes.
+6. The way out is tool calling: the model asks for a fact, and your code gets it.
+7. In this video, you see how the model asks, what your code checks, and when no call is necessary.
 
-### 2. What the model can see
+### 2. An amount from nowhere
 
-**Picture:** At the left the question goes into the model. At the right, behind a wall, the database with the bills. The code of the app stands between them: it can read both.
+**Picture:** The chat of the bill app with the invented amount, the issue on GitHub, and a window with twenty tries: twelve of them invented.
 
-1. The bill is in the database of the company.
-2. The model never saw this database.
-3. It gets only the words of Alice, and it writes text that looks right.
-4. But the code of the app can read the database.
-5. So the model needs a way to ask the code.
+1. Alice is a developer, and her team builds an app that shows bills and pays them.
+2. This morning, this problem waits for her as an issue on GitHub.
+3. The customer asked for bill one thousand one, and the amount and the date were both false.
+4. Alice asks a small model the same question twenty times.
+5. Twelve times it invents an amount, and eight times it says that it cannot see the bill.
 
-### 3. A shoe in size 38
+### 3. What the model can see
 
-**Picture:** The shoe shop: a bench, a wall with one shoe of each style, the seller, a door to the stockroom. Alice holds a shoe.
+**Picture:** At the left the question goes to the model. At the right, behind a wall, the database with the bills. The code of the app stands between them and can read both.
 
-1. Alice sees the same problem in a shoe shop.
-2. She likes a shoe on the wall, and she needs it in size thirty-eight.
-3. The other sizes are in the stockroom, behind a door.
-4. The seller cannot see the shelves from the shop floor.
-5. A good seller does not guess, because Alice wants the real shoe.
+1. The bill is in the database of the company, and the model never saw this database.
+2. It gets only the words of the customer, and it writes text that looks right.
+3. But the code of the app can read the database.
+4. So the model needs a way to ask the code.
+5. A tool is that way: a function in your code that the model can ask for.
 
-### 4. The ticket
+### 4. A shoe in size 38
 
-**Picture:** The seller types on a small device. The ticket from near: number 14, style 207, size 38. It goes to the stockroom.
+**Picture:** The only step with the shoe shop. The shop floor at the left, the stockroom at the right. The ticket goes to the stockroom, and the box comes back.
 
-1. So the seller writes a ticket and stays with Alice.
-2. The ticket says what the seller needs: style two hundred seven, size thirty-eight.
-3. It also has its own number, fourteen.
-4. A colleague in the stockroom gets the ticket.
-5. The seller only asks, and the colleague does the work.
+1. Alice knows this problem from a shoe shop.
+2. She needs a shoe in size thirty-eight, and it is in the stockroom, behind a door.
+3. The seller cannot see the shelves, and a good seller does not guess.
+4. So the seller writes a ticket: style two hundred seven, size thirty-eight.
+5. The ticket also has its own number, fourteen.
+6. A colleague in the stockroom checks the ticket and takes the box from the shelf.
+7. The box comes back with the number of the ticket, and Alice gets her shoe.
 
-### 5. The colleague checks it
+### 5. The same in the app
 
-**Picture:** The stockroom with shelves full of boxes. The colleague reads the ticket, takes one box from the shelf, and the box goes back with the number 14.
+**Picture:** A table that fills row by row: the seller is the model, the ticket is the tool call, the colleague is your code, the shelves are the database, the box is the tool result.
 
-1. The colleague reads each ticket before the walk to the shelf.
-2. On some tickets the size is missing, and they go back with a note: write the size.
-3. This ticket is complete, so the colleague takes the box from the shelf.
-4. The box goes to the shop floor with the number of the ticket.
-5. Now the seller knows the answer, and Alice gets her shoe.
+1. An app works in the same way, so give each part its place.
+2. The seller is the model, because it talks to the customer.
+3. The ticket is a tool call: the model asks for one tool and gives the details.
+4. The colleague is your code, and the shelves are the database.
+5. The box is the tool result: the facts that your code sends back.
+6. From here on, look only at the app.
 
-### 6. The same in the app
+### 6. Write a tool and describe it
 
-**Picture:** Two columns, the shop at the left and the app at the right: the seller and the model, the ticket and the tool call, the colleague and your code, the shelves and the database, the box and the result.
+**Picture:** At the left the function in the editor. At the right the description with its three parts, which goes to the model.
 
-1. An app can work in the same way.
-2. The seller is the model, because it talks to the user.
-3. The colleague is your code, and the shelves are the database.
-4. The ticket is a tool call.
-5. A tool is a function that your code can run, and a call is the request to run it.
-6. The box is the tool result.
+1. Alice opens the code of the app and writes a normal Python function, get bill.
+2. It takes the ID of a bill, and it returns the bill from the database.
+3. The model never sees this code, so Alice also writes a description in three parts.
+4. The first part is the name: get bill.
+5. The second part says what the tool does, and when to use it.
+6. The third part is the input that the model must fill in: the ID of the bill.
+7. The app sends this description to the model together with each question.
 
-### 7. What the model gets
+### 7. The model writes a request
 
-**Picture:** The description of one tool as three parts: the name get_bill, what it does, and the field bill_id. It goes to the model with the question of Alice.
+**Picture:** The question and the description go into the model. Its real output in the terminal: tool_use, a number, the name, the ID of the bill, and the stop reason.
 
-1. The seller must know what a ticket can ask for.
-2. So your code tells the model about each tool, in three parts.
-3. The first part is the name: get bill.
-4. The second part says what the tool does, and when to use it.
-5. The third part is the field that the model must fill in: the ID of the bill.
-6. All of this goes to the model together with the question of Alice.
+1. The customer asks the same question again, and now the model also gets the description.
+2. This time the model does not write an amount.
+3. It writes a request: get bill, with the ID from the question.
+4. The request also has its own number, like the ticket in the shoe shop.
+5. Then the model stops, and it says why: tool use, so it waits for a tool.
+6. The model ran nothing, and it still does not know the amount.
 
-### 8. The model writes a request
+### 8. Your code checks, then reads
 
-**Picture:** The real output of the model: type tool_use, the id, the name get_bill, the input BILL-1001, and the stop reason tool_use.
+**Picture:** The request at the left, three checks one after the other in the middle, the database at the right. The row lights up only after the third tick.
 
-1. This time the model does not write an amount.
-2. It writes a request: get bill, with the ID from the question.
-3. The request also has its own id, like the number on the ticket.
-4. Then the model stops, and it gives the reason: tool use.
-5. The model ran nothing, and it still does not know the amount.
-
-### 9. Your code does the work
-
-**Picture:** The request goes through three checks: Is this tool in the list? Is the field right? Is it a bill of Alice? Then the code reads the row in the database.
-
-1. Now your code reads the request, as the colleague read the ticket.
+1. Your code gets the request, and it asks three questions before it does anything.
 2. Is this tool in the list?
-3. Is the field filled in correctly?
-4. Is this a bill of Alice, or a bill of another person?
-5. Only then does your code read the database.
-6. It finds one row: eighty-four twenty, on the twenty-eighth of December.
+3. Is the input filled in correctly?
+4. Is this a bill of this customer, or a bill of another person?
+5. For this check, your code takes the customer from the login, and never from the model.
+6. All three answers are yes, so your code runs the function, and the function reads the database.
+7. It finds one row: eighty-four twenty, on the twenty-eighth of December.
 
-### 10. The answer
+### 9. The result goes back
 
-**Picture:** The result goes back with the same id. The messages stand in a row: question, request, result. The chat shows the real new answer. A row of 20 tries, 19 right.
+**Picture:** The four messages of one conversation, one after the other: question, request, result, answer. Next to them the two calls to the model.
 
-1. Your code sends this row back to the model, with the same id.
-2. The model keeps nothing between two calls, so your code sends the question and the request again.
-3. Now the model can read the amount, and it answers Alice.
-4. Bill one thousand one is eighty-four dollars and twenty cents.
-5. We ran this twenty times, and nineteen answers had the right amount and date.
-6. One run stopped without an answer, and no run invented an amount.
+1. Your code sends this row back to the model, with the same number as the request.
+2. The model keeps nothing between two calls.
+3. So your code sends all of it again: question, description and request, and now also the result.
+4. Now the model can read the amount, and it writes the answer for the customer.
+5. It stops again, and this time it says end turn, so the answer is complete.
+6. So one question goes to the model two times, and your code works between them.
 
-### 11. Two bills, two tickets
+### 10. The repair in the terminal
 
-**Picture:** Alice asks about two bills. The model writes two requests with two ids. The two results come back, each one next to the request with the same id.
+**Picture:** The real run in the terminal, then twenty tries as squares, then the pull request that closes the issue.
 
-1. Next, Alice asks about two bills in one question.
-2. The model writes two requests in one reply, and each one has its own id.
-3. Your code runs both, and it sends back two results.
-4. The id shows which result belongs to which request.
+1. Alice starts the new program in her terminal, with the question from the issue.
+2. The first reason is tool use, and under it stands the request with the ID of the bill.
+3. The second reason is end turn, and the answer has the right amount and the right date.
+4. One good run is no proof, so she asks the same question twenty times.
+5. Nineteen answers are right, and no run invents an amount.
+6. One run gives no answer, and in that case the app can ask again.
+7. She opens a pull request, the page that shows her change to the team.
+8. A teammate reads the three checks and says yes, and the team closes the issue.
+
+### 11. Your coding assistant does the same
+
+**Picture:** A terminal with Claude Code at the left. At the right the trip: the model asks for a command, Claude Code runs it, the output goes back; then the same with a file.
+
+1. A coding assistant, such as Claude Code, works with tools too.
+2. Alice asks it: why does this test fail?
+3. The model cannot see her laptop, so it writes a request: run the tests.
+4. Claude Code is the program on her laptop, and it runs the command.
+5. The output goes back to the model as the result, and then the model asks for a file.
+6. Claude Code reads the file and sends back its text.
+7. So the model asks and the program does the work, the same as in the bill app.
+
+### 12. Two bills, two requests
+
+**Picture:** One question about two bills. Two requests with two numbers, and two results, each one next to the request with the same number.
+
+1. Next, a customer asks about two bills in one question.
+2. The model writes two requests in one reply, and each one has its own number.
+3. Your code runs both, and it sends back two results in one message.
+4. The number shows which result belongs to which request.
 5. So each request gets exactly one result.
 
-### 12. When a result is lost
+### 13. When a result is lost
 
-**Picture:** The seller waits at the door and asks again. Next to it the model with two requests and no result. A row of 20 runs, 8 of them invented. The real invented answer: 45 and 120 dollars.
+**Picture:** The two requests with no result, a row of twenty tries with eight invented, and the real invented answer next to the real amounts.
 
 1. What happens if a result does not come back?
-2. A seller asks the colleague again.
-3. A model does not always do that.
-4. We left out both results on purpose, and we ran it twenty times.
-5. In eight runs, the model invented the amounts.
-6. One answer said forty-five dollars and one hundred twenty dollars, and nothing in it looked wrong.
+2. The database can be too slow, or your code can have a bug.
+3. Alice leaves out both results on purpose, and she runs this test twenty times.
+4. In eight runs, the model invents the amounts.
+5. One answer says forty-five dollars and one hundred twenty dollars, and nothing in it looks wrong.
+6. The real amounts are eighty-four twenty and forty-one seventy-five.
 
-### 13. Say what went wrong
+### 14. Say what went wrong
 
-**Picture:** A table with three rows that fill one at a time: the text of the error, the system rule, how many of 20 runs invented an amount: 6, 4, 0.
+**Picture:** A table with three rows: what the result says, the rule for the model, and how many of twenty runs invented an amount.
 
-1. So send a result also when your code did not run the tool.
-2. The words of this result are important.
-3. With only the words wrong arguments, the model invented an amount in six of twenty runs.
-4. Then the text also said what to do next, and it was four of twenty.
-5. Then we added one rule for the model: if you have no result, say so.
-6. With this rule, it invented nothing in twenty runs.
+1. Sometimes the request is wrong, so your code does not run the tool.
+2. It still sends a result, and the words in it are important.
+3. Alice compares three versions, twenty runs for each.
+4. The first one says only that the input is wrong. The model invents an amount in six runs.
+5. The second one also says: call get bill again with the ID. Now it is four runs.
+6. The third one has the same words, and a rule for the model: if you have no result, say so.
+7. With this rule, the model invents nothing in twenty runs.
 
-### 14. A right form, a wrong bill
+### 15. A right form, a wrong bill
 
-**Picture:** Alice asks about her water bill, without an ID. A row of 20 runs: 9 ask for the ID, 11 guess one, and 3 of these are right. A request that looks correct: bill_id BILL-1001, but it is the bill for power.
+**Picture:** The question with no ID, and twenty tries: nine ask, eight guess the wrong bill, three guess the right one. Then the second tool, list_bills, and twenty new tries.
 
-1. One problem stays.
-2. Alice asks: how much is my water bill?
-3. Her question has no ID.
-4. In nine of twenty runs, the model asked her for the ID.
-5. In eleven runs, it guessed one, and only three guesses were the water bill.
-6. A guessed ID has the right form, so only your code can find the mistake.
+1. One problem stays: a customer asks how much the water bill is, and gives no ID.
+2. In nine of twenty runs, the model asks the customer for the ID.
+3. In eleven runs, it guesses an ID, and only three guesses are the water bill.
+4. A wrong guess is still a real ID, and the customer owns this bill, so all checks say yes.
+5. So Alice adds a second tool, list bills: it gives the ID and the company of each bill.
+6. Now the model asks for the list first, and then for the water bill.
+7. In twenty new runs, seventeen answers are right, three runs give no answer, and no run guesses.
 
-### 15. Try it
+### 16. When to use a tool, and when not
 
-**Picture:** A list with four things to do. At the right the trip: model, request, your code, result, model.
+**Picture:** Three questions from top to bottom, and the best choice for each one at the right.
 
-1. Look at your own app, and find one fact that the model cannot know.
-2. Write a tool for it: a name, a description and its fields.
-3. Check each request in your code before you run it.
-4. Send back one result for each request, also when something fails.
-5. And tell the model to say so when it has no result.
+1. Not every question needs a tool, so ask three questions first.
+2. Can the model answer from the text that it has?
+3. If yes, use no tool: it can translate a message or make a long text short by itself.
+4. Does your code already know which fact is necessary?
+5. If yes, your code reads it first and puts it into the prompt, the text that the model gets.
+6. Must the model choose what to look up, or start an action, such as a payment?
+7. Then use a tool, and remember its price: one more call to the model, and more text in each call.
+
+### 17. Dos and don’ts
+
+**Picture:** Two columns: four things to do, four things not to do, each with its reason.
+
+1. A tool gives a model access to real data, so follow a few rules.
+2. Check each request in your code, because the model can fill in a wrong ID.
+3. Send one result for each request, or the model can invent the missing one.
+4. When a tool fails, say what to do next, and the model can repair its request.
+5. Tell the model to say so when it has no result.
+6. Do not ask the model who the customer is, because only the login can prove it.
+7. Do not let a tool pay a bill before a person says yes, because money is hard to get back.
+8. Do not offer a tool that nobody needs, because its description goes with each call.
+9. And do not trust one good run, because the next one can be different.
+
+### 18. The whole picture, and your turn
+
+**Picture:** The full trip one time: customer, app, model, checks, database. Under it three things to write for the own project.
+
+1. Look at the whole trip one more time.
+2. The app sends the question and the description of the tools to the model.
+3. The model writes a request, and your code checks it and runs the function.
+4. The result goes back with the same number, and the model writes the answer.
+5. Now open a project of your own, and find one fact that the model cannot know.
+6. Write three things for it: a function, a description, and a check of the user.

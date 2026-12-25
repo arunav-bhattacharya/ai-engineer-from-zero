@@ -1,6 +1,6 @@
-/* w08d1 · Tool calling: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w08d1.tour.json). Your code is the hub: Alice -(-V)-> Your code -(U)-> Model; Your code -(-U)-> the place `mid` -(-U)-> Bills.
-   The place `mid` is empty in step 1, holds the tool in steps 2, 4 and 6, and the check in steps 3 and 5. */
+/* w08d1 · Tool calling: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
+   (content/w08d1.tour.json). Your code is the hub: Customer -(-V)-> Your code -(U)-> Model; Your code -(-U)-> the place `mid` -(-U)-> Bills.
+   The place `mid` is empty in step 1 and in the first beat of step 7, holds the tool in steps 2, 4 and 6, and the check in steps 3 and 5. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // ask, bot: bubbles, [x, y, wrap width, tail]. A note stands under the name of its object, and the note of the bills above them.
@@ -10,29 +10,29 @@
     phone: { viewBox: [-180, -206, 360, 400], right: 164, app: [0, -13], cust: [-124, 49], llm: [124, 49], mid: [124, -75], db: [0, -137],
       ask: [-106, -25, 104, 'bl'], bot: [84, 168, 150, 'tr'] }
   };
-  var STEPS = ['An amount from nowhere', 'The model only asks', 'Your code does the work', 'One result for each call', 'A right form, a wrong bill', 'Three formats, one round trip']
+  var STEPS = ['An amount from nowhere', 'The model only asks', 'Your code does the work', 'One result for each call', 'A right form, a wrong bill', 'Three formats, one round trip', 'When to use a tool']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3, 3];
-  var HOT = [[['ca'], ['al', 'ca'], []], [['al'], ['al'], []], [['al', 'am'], ['am', 'md'], ['al', 'ca']], [['ca', 'al'], ['al', 'ca'], ['am', 'md', 'al']], [['ca'], ['al'], ['am']], [['al', 'am', 'md'], ['al'], ['al']]];
-  var HI = [[['cust'], ['llm'], ['db']], [['mid'], ['llm'], ['db']], [['mid'], ['db'], ['llm']], [['llm'], ['llm'], ['app']], [['cust'], ['llm'], ['mid']], [['llm'], ['llm'], ['llm']]];
+  var NB = [3, 3, 3, 3, 4, 3, 3];
+  var HOT = [[['ca'], ['al', 'ca'], []], [['al'], ['al'], []], [['al', 'am'], ['am', 'md'], ['al', 'ca']], [['ca', 'al'], ['al', 'ca'], ['am', 'md', 'al']], [['ca'], ['al'], ['am'], ['al', 'am', 'md']], [['al', 'am', 'md'], ['al'], ['al']], [['al'], ['md', 'am', 'al'], ['al', 'am', 'md']]];
+  var HI = [[['cust'], ['llm'], ['db']], [['mid'], ['llm'], ['db']], [['mid'], ['db'], ['llm']], [['llm'], ['llm'], ['app']], [['cust'], ['llm'], ['mid'], ['db']], [['llm'], ['llm'], ['llm']], [['llm'], ['app'], ['mid']]];
   var PROV = ['Claude', 'OpenAI', 'Ollama'];
 
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var F = FORM[phone ? 'phone' : 'wide'], hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     HI[s][b].forEach(function (k) { hi[k] = true; });
-    var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); }, check = s === 2 || s === 4;
+    var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); }, check = s === 2 || s === 4 || s === 6 && b > 1;
     var O = { app: g('app', 'app'), cust: g('person', 'cust'), llm: g('model', 'llm'), db: g('vdb', 'db') };
-    if (s > 0) O.mid = g(check ? 'gate' : 'tool', 'mid');
-    var N = { app: s === 0 ? 'Bill app' : 'Your code', cust: 'Alice', llm: s === 5 ? PROV[b] : 'Model', db: 'Bills', mid: check ? 'Check' : 'get_bill' };
+    if (s > 0 && !(s === 6 && b < 1)) O.mid = g(check ? 'gate' : 'tool', 'mid');
+    var N = { app: s === 0 ? 'Bill app' : 'Your code', cust: 'Customer', llm: s === 5 ? PROV[b] : 'Model', db: 'Bills', mid: check ? 'Check' : 'get_bill' };
     var link = function (id, a, z, o) { return O[a] && O[z] ? D.Connect(O[a], O[z], Object.assign({ id: id, heads: 'both', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }, o || {})).svg : ''; };
     var links = link('ca', 'cust', 'app') + link('al', 'app', 'llm') + link('am', 'app', 'mid') + link('md', 'mid', 'db');
-    var wrong = s === 0 && at(1) || s === 3 && b === 1 || s === 4 && at(1), mid = O.mid;
+    var wrong = s === 0 && at(1) || s === 3 && b === 1 || s === 4 && (b === 1 || b === 2), mid = O.mid;
     var ents = D.Cylinder({ x: O.db.x, y: O.db.y, mat: 'purple', icon: 'database', highlight: hi.db }) +
-      (!mid ? '' : check ? D.Gate({ x: mid.x, y: mid.y, state: s === 2 && at(1) ? 'open' : 'closed', highlight: hi.mid }) : D.Tool({ x: mid.x, y: mid.y, highlight: hi.mid, enter: s === 1 && now(0) })) +
+      (!mid ? '' : check ? D.Gate({ x: mid.x, y: mid.y, state: s === 2 && at(1) || s === 4 && at(3) || s === 6 ? 'open' : 'closed', highlight: hi.mid }) : D.Tool({ x: mid.x, y: mid.y, highlight: hi.mid, enter: s === 1 && now(0) })) +
       D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
       D.Model({ x: O.llm.x, y: O.llm.y, mat: wrong ? 'orange' : s === 5 ? ['orange', 'green', 'purple'][b] : 'blue', highlight: hi.llm, glow: hi.llm }) +
-      D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', cut: 'long', hair: '#8A4B2E', shirt: '#8E78A8', skin: 'light', face: phone ? 'right' : 'left', highlight: hi.cust });
+      D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', cut: 'short', beard: true, hair: '#241D1B', shirt: '#6484B4', skin: 'mid', face: phone ? 'right' : 'left', highlight: hi.cust });
     var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: N[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
     var pk = '', anims = [];
     var say = function (where, text, tone, k) { return S({ x: where[0], y: where[1], text: text, tone: tone, tail: where[3], max: where[2], hold: phone, enter: now(k) }); };
@@ -56,7 +56,7 @@
       if (now(1)) go('al', 'c', 'mine', { back: true });
     }
     if (s === 2) {
-      over += say(F.ask, 'How much is BILL-1001?', 'ask', -1) + note('mid', 'a bill of Alice?', 'violet', 0);
+      over += say(F.ask, 'How much is BILL-1001?', 'ask', -1) + note('mid', 'their own bill?', 'violet', 0);
       if (at(1)) over += note('db', 'found: $84.20', 'mint', 1);
       if (at(2)) over += say(F.bot, 'BILL-1001 is $84.20.', 'good', 2);
       if (now(0)) { go('al', 'c', 'mine', { back: true }); go('am', 'c2', 'mine', { delay: 1000 }); }
@@ -73,11 +73,13 @@
     }
     if (s === 4) {
       over += say(F.ask, 'How much is my water bill?', 'ask', 0);
-      if (at(1)) over += note('llm', 'guess: BILL-1001', 'danger', 1);
-      if (at(2)) over += note('mid', 'this is the power bill', 'mint', 2);
+      if (b === 1 || b === 2) over += note('llm', 'guess: BILL-1001', 'danger', 1);
+      if (b === 2) over += note('db', 'BILL-1001 is for power', 'mint', 2);
+      if (at(3)) over += note('llm', 'asks for the list', 'violet', 3) + note('db', 'ID and company', 'mint', 3);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) go('al', 'c', 'mine', { back: true });
       if (now(2)) go('am', 'x', 'poison');
+      if (now(3)) { go('al', 'c', 'mine', { back: true }); go('am', 'c2', 'mine', { delay: 1000 }); go('md', 'c3', 'mine', { delay: 1800 }); go('am', 'r', 'msg', { back: true, delay: 2700 }); go('al', 'r3', 'msg', { delay: 3500 }); }
     }
     if (s === 5) {
       over += note('llm', ['one ID for each call', 'arguments as a text', 'no ID for a call'][b], ['mint', 'violet', 'sand'][b], b) +
@@ -86,10 +88,17 @@
       if (now(0)) { go('am', 'c2', 'mine', { delay: 1000 }); go('md', 'c3', 'mine', { delay: 1800 }); go('am', 'r', 'msg', { back: true, delay: 2700 }); }
       go('al', 'r3', 'msg', { delay: b ? 1200 : 3600 });
     }
+    if (s === 6) {
+      over += [note('llm', 'no tool', 'sand', 0), note('app', 'reads it first', 'mint', 1), note('llm', 'chooses the bill', 'violet', 2)][b];
+      if (now(0)) { go('al', 'q', 'req'); go('al', 'a', 'back', { back: true, delay: 1200 }); }
+      if (now(1)) { go('md', 'r', 'msg', { back: true }); go('am', 'r2', 'msg', { back: true, delay: 1000 }); go('al', 'r3', 'msg', { delay: 2000 }); }
+      if (now(2)) { go('al', 'c', 'mine', { back: true }); go('am', 'c2', 'mine', { delay: 1000 }); go('md', 'c3', 'mine', { delay: 1800 }); }
+    }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Alice asks her bill app about a bill. The model invents 54 dollars 32, but the database says 84 dollars 20.', 'Your code offers the tool get_bill. The model writes a request for BILL-1001, and it does not know the amount yet.',
-        'A check in your code looks at the request. Then your code reads the database, and the model gives Alice the right amount.', 'Alice asks about two bills. With no results, the model invents two amounts. With two results, both amounts are right.',
-        'Alice asks for her water bill with no ID. The model guesses BILL-1001, and the check in your code finds that it is the power bill.', 'The same round trip with three providers. The model is Claude, then OpenAI, then Ollama.'][s] };
+      ['A customer asks the bill app about a bill. The model invents 54 dollars 32, but the database says 84 dollars 20.', 'Your code offers the tool get_bill. The model writes a request for BILL-1001, and it does not know the amount yet.',
+        'A check in your code looks at the request. Then your code reads the database, and the model gives the right amount to the customer.', 'A customer asks about two bills. With no results, the model invents two amounts. With two results, both amounts are right.',
+        'A customer asks for the water bill with no ID. The model guesses BILL-1001, but this is the power bill. With a second tool, the model asks for the list of bills first.', 'The same round trip with three providers. The model is Claude, then OpenAI, then Ollama.',
+        'Three choices. The model answers with no tool. Or your code reads the database first. Or the model asks for a tool, and your code checks the request.'][s] };
   }
   window.LESSON_STAGE = { id: 'w08d1', title: 'Tool calling', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['tool call', '#b79ce6'], ['result', '#efb041', 1], ['wrong', '#e5534b', 1]],

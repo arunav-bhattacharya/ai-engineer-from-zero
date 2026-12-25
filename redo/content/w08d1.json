@@ -2,7 +2,7 @@
  "id": "w08d1",
  "title": "Tool calling",
  "minutes": 40,
- "goal": "By the end, you can explain who runs a tool, and make one full round trip in the formats of Claude, OpenAI and Ollama.",
+ "goal": "By the end, you can explain who runs a tool, make one full round trip in the formats of Claude, OpenAI and Ollama, and decide when a tool is the right choice.",
  "guess": {
   "q": "You give Claude a tool called `get_bill`, and a user asks about a bill. What runs the `get_bill` function?",
   "options": [
@@ -48,7 +48,7 @@
   {
    "h": "An amount from nowhere",
    "q": "Why does the assistant invent an amount?",
-   "body": "The model never saw the bill. Alice asks: \"How much is bill BILL-1001, and when is it due?\" The bill is in the database of the company. The model gets only her words, and it writes text that looks right.\n\n| | Amount | Due |\n|---|---|---|\n| The assistant says | $54.32 | On the 5th of next month |\n| The database says | $84.20 | December 28, 2026 |\n\nWe asked `qwen3.5:4b` this question 20 times on our computer, with no tool. It invented an amount 12 times. It said that it cannot see the bill 8 times.\n\nBut the code of the app can read the database.",
+   "body": "The model never saw the bill. A customer asks: \"How much is bill BILL-1001, and when is it due?\" The bill is in the database of the company. The model gets only the words of the customer, and it writes text that looks right. So the team of Alice gets an issue on GitHub.\n\n| | Amount | Due |\n|---|---|---|\n| The assistant says | $54.32 | On the 5th of next month |\n| The database says | $84.20 | December 28, 2026 |\n\nAlice asks a small model the same question 20 times. We did this too: we asked `qwen3.5:4b` 20 times on our computer, with no tool. It invented an amount 12 times. It said that it cannot see the bill 8 times.\n\nA tool closes this gap.",
    "refs": [
     {
      "title": "I think \"agent\" may finally have a widely enough agreed upon definition (Simon Willison)",
@@ -58,15 +58,15 @@
    ],
    "steps": [
     1,
-    2
+    3
    ],
-   "still": "1.9",
+   "still": "3.96",
    "next": "How can the model ask your code for a bill?"
   },
   {
    "h": "The model only asks",
    "q": "How can the model ask your code for a bill?",
-   "body": "A tool is a function that your app offers to the model. You describe it in three parts:\n\n- A name: `get_bill`.\n- A description: what it does, and when to use it.\n- An input schema: the arguments and their types. Here it is one string, `bill_id`.\n\nThe figure shows what the model gets. It does not see your code or your data.\n\nThe model writes a tool call: a request to run `get_bill` with BILL-1001. Then it stops. It ran nothing, and it still does not know the amount. [The Claude docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) say it in one line: \"The model never runs anything on its own.\"\n\nThe same page says that a decision must be a tool call, and not a regex on the text of the model.\n\nNext action: run the box below. You play the model, and no model runs.",
+   "body": "A tool is a function in your code that the model can ask for. Alice writes a normal Python function, `get_bill`. Then she describes it to the model in three parts:\n\n- A name: `get_bill`.\n- A description: what it does, and when to use it.\n- An input schema: the arguments and their types. Here it is one string, `bill_id`.\n\nAs JSON, the description looks like this (the text is shorter here):\n\n```json\n{\"name\": \"get_bill\",\n \"description\": \"Look up one bill by its ID. Use it when the user asks about a specific bill.\",\n \"input_schema\": {\"type\": \"object\",\n                  \"properties\": {\"bill_id\": {\"type\": \"string\"}},\n                  \"required\": [\"bill_id\"]}}\n```\n\nOnly this JSON goes to the model. The Python code of `get_bill` stays in your app.\n\nThe reply of the model is a tool call, and it is only data:\n\n```json\n{\"type\": \"tool_use\", \"id\": \"toolu_01\", \"name\": \"get_bill\", \"input\": {\"bill_id\": \"BILL-1001\"}}\n```\n [The Claude docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) say it in one line: \"The model never runs anything on its own.\"\n\nSo do not search the text of a reply for a decision, such as \"I will look up the bill\". Read the `tool_use` block.\n\nNext action: run the box below. You play the model, and no model runs.",
    "refs": [
     {
      "title": "How tool use works (Claude docs)",
@@ -74,12 +74,6 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "sees",
-    "title": "The model sees a description, not your code",
-    "lead": "What goes to the model, and what stays in your app.",
-    "caption": "The text is from `w08/bills.py`. The description is shorter here."
-   },
    "try": {
     "title": "Play the model",
     "minutes": 3,
@@ -97,20 +91,25 @@
     }
    },
    "steps": [
-    3,
-    8
+    4,
+    7
    ],
-   "still": "8.9",
+   "still": "7.97",
    "next": "What does your code do with the request?"
   },
   {
    "h": "Your code does the work",
    "q": "What does your code do with the request?",
-   "body": "Your code checks the request, runs the tool and sends the result back. Each control is in your code:\n\n- Can this user see this bill?\n- Are the arguments correct?\n- Must a person approve the action first?\n- Is there a log of each call?\n\nOne question needs two requests to the model. The figure shows the four messages:\n\n1. Your app sends the question and the list of tools.\n2. The model stops with `stop_reason: \"tool_use\"`. Its reply has an `id`, the name and the input.\n3. Your code runs the tool, and sends the result with the same id.\n4. The model answers. The reason is now `end_turn`.\n\nThe model keeps nothing between two calls. So the second request has the question, the request of the model and the result.\n\nWe ran the question of Alice 20 times with the tool. 19 answers had the right amount and date. One run stopped without an answer, and no run invented an amount.\n\nA tool also costs tokens, because its description goes with each request. On the test Mac, the question alone was 27 tokens. With one tool, it was 354. [The Claude API](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) also adds 286 hidden tokens on the 5.5 models, and 285 on the 5.6 models.\n\nNext action: run the box below, and find the two stop reasons.",
+   "body": "Your code checks the request, runs the tool and sends the result back. Each control is in your code:\n\n- Is this tool in the list?\n- Are the arguments correct?\n- Is this a bill of this customer?\n- Must a person approve the action first?\n- Is there a log of each call?\n\nThe check of the customer is short. The customer comes from the login of your app, and never from the model:\n\n```python\nOWNER = {\"BILL-1001\": \"customer-7\", \"BILL-1002\": \"customer-7\", \"BILL-1003\": \"customer-9\"}   # fake data\n\ndef run_for(customer, name, args):\n    \"\"\"customer comes from the login of the app, never from the model.\"\"\"\n    if \"bill_id\" in args and OWNER.get(args[\"bill_id\"]) != customer:\n        return \"ERROR: the tool did not run. This customer has no such bill. Ask for the ID.\", True\n    return run_tool(name, args)\n```\n\nFor customer 7, BILL-1001 gives the bill. BILL-1003 gives the error text, because it is the bill of a different customer.\n\nOne question needs two requests to the model. These are the four messages:\n\n1. Your app sends the question and the list of tools.\n2. The model stops with `stop_reason: \"tool_use\"`. Its reply has an `id`, the name and the input.\n3. Your code runs the tool, and sends the result with the same id.\n4. The model answers. The reason is now `end_turn`.\n\nSo the list `messages` grows from one entry to three before the second call. Print it one time, and you see each of them.\n\nWe ran the question of the customer 20 times with the tool. 19 answers had the right amount and date. One run stopped without an answer, and no run invented an amount.\n\nA tool also costs tokens, because its description goes with each request. On the test Mac, the question alone was 27 tokens. With one tool, it was 354. [The Claude API](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) also adds 286 hidden tokens on the 5.5 models, and 285 on the 5.6 models.\n\nYou see the same loop in Claude Code: each line with a command or a file name is one tool call. [Its docs](https://code.claude.com/docs/en/how-claude-code-works) list the groups of its tools, such as file work, search and commands.\n\nNext action: run the box below, and find the two stop reasons.",
    "refs": [
     {
      "title": "Tool use overview (Claude docs)",
      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+     "kind": "docs"
+    },
+    {
+     "title": "How Claude Code works (Claude Code docs)",
+     "url": "https://code.claude.com/docs/en/how-claude-code-works",
      "kind": "docs"
     }
    ],
@@ -118,7 +117,8 @@
     "id": "trip",
     "title": "The model asks, and your code runs the tool",
     "lead": "One question, two requests to the model.",
-    "caption": "The names are from the Claude format. Your code runs `get_bill` between message 2 and message 3."
+    "caption": "The names are from the Claude format. Your code runs `get_bill` between message 2 and message 3.",
+    "why": "the order of the four messages of one question, on one time line"
    },
    "try": {
     "title": "See one round trip",
@@ -131,16 +131,16 @@
     "expect": "`stop_reason: tool_use` with a `tool_use` block for BILL-1001. Then `stop_reason: end_turn` and an answer with $84.20 and December 28, 2026. The words change. Sometimes the last line says that the model asks for a tool again. Then run it again."
    },
    "steps": [
-    9,
-    10
+    8,
+    11
    ],
-   "still": "10.9",
+   "still": "11.97",
    "next": "What if one question needs two bills, and a result gets lost?"
   },
   {
    "h": "One result for each call",
    "q": "What if one question needs two bills, and a result gets lost?",
-   "body": "Send one result for each call, and send them all in one message. Alice asks about two bills, and the model can ask for both in one reply. `qwen3.5:4b` did this in 48 of 50 runs. Claude also does it by default, as [the docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) say. The id of each call says which result belongs to it.\n\nThe figure shows our test with no results. In 8 of 20 runs, the model invented an amount, such as \"$254.50\". A lost result is dangerous, because the answer looks normal.\n\nUse these rules:\n\n- Return a result also for a call that you did not run.\n- Put the results in the next user message, with nothing between. Your own text comes after them.\n- If the tool fails, send the result with `\"is_error\": true` and say what to do next.\n- Run actions that change something one at a time. Parallel calls are for reads.\n\nIf you break one of the first two rules, [the Claude API](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) returns a 400 error. The local server accepts the request.\n\nThe text of the error is important too. We gave the local model an error for a wrong argument name, 20 times for each case:\n\n| Error text | System rule | Invented an amount |\n|---|---|---|\n| \"Wrong arguments\" | no | 6 of 20 |\n| \"The tool did not run. Call get_bill again with bill_id.\" | no | 4 of 20 |\n| the same text | \"If you have no result, say so.\" | 0 of 20 |\n\n**Say what happened, say what to do next, and forbid an answer with no result.** `run_tool()` and `SYSTEM` in `w08/bills.py` do this.\n\nNext action: run the box below, and compare the two answers.",
+   "body": "Send one result for each call, and send them all in one message. One reply can hold more than one call. For the question about two bills, `qwen3.5:4b` wrote both calls in 48 of 50 runs. Claude also does it by default, as [the docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) say. The id of each call says which result belongs to it.\n\nWe also sent no results, 20 times. In 8 of 20 runs, the model invented an amount, such as \"$254.50\". A lost result is dangerous, because the answer looks normal.\n\nUse these rules:\n\n- Return a result also for a call that you did not run.\n- Put the results in the next user message, with nothing between. Your own text comes after them.\n- If the tool fails, send the result with `\"is_error\": true` and say what to do next.\n- Run actions that change something one at a time. Parallel calls are for reads.\n\nIf you break one of the first two rules, [the Claude API](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) returns a 400 error. The local server accepts the request.\n\nThe text of the error is important too. We gave the local model an error for a wrong argument name, 20 times for each case:\n\n| Error text | System rule | Invented an amount |\n|---|---|---|\n| \"Wrong arguments\" | no | 6 of 20 |\n| \"The tool did not run. Call get_bill again with bill_id.\" | no | 4 of 20 |\n| the same text | \"If you have no result, say so.\" | 0 of 20 |\n\n**Say what happened, say what to do next, and forbid an answer with no result.** In the file `w08/bills.py` of the Code section, `run_tool()` writes this error text, and `SYSTEM` holds the rule.\n\nNext action: run the box below, and compare the two answers.",
    "refs": [
     {
      "title": "Parallel tool use (Claude docs)",
@@ -153,12 +153,6 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "lost",
-    "title": "With no result, the model can invent a bill",
-    "lead": "Two bills in one question, with the results and without them.",
-    "caption": "`qwen3.5:4b` on the test Mac, 20 runs with no result and no system rule. The local server accepts the request. The Claude API returns a 400 error."
-   },
    "try": {
     "title": "Lose a result",
     "minutes": 4,
@@ -176,16 +170,16 @@
     }
    },
    "steps": [
-    11,
-    13
+    12,
+    14
    ],
-   "still": "13.9",
+   "still": "14.97",
    "next": "Can a request look correct and still be wrong?"
   },
   {
    "h": "A right form, a wrong bill",
    "q": "Can a request look correct and still be wrong?",
-   "body": "A request can have the correct form and the wrong bill. Alice asks: \"How much is my water bill?\" Her question has no ID. The figure shows 20 runs of `qwen3.5:4b`. In 9 runs, the model asked for the ID. In 11 runs, it guessed one, and only 3 guesses were the water bill. The larger `qwen3.5:9b` asked for the ID in 20 of 20 runs.\n\nTwo settings help, but they do not find a wrong bill:\n\n- Strict mode (`\"strict\": true`) makes the arguments match the schema. You get the key `bill_id` and a string. `BILL-1001` is still valid for the water bill.\n- `tool_choice` says if the model may call a tool. With `auto`, the model decides. With `any`, it must call a tool. With `tool`, it must call this one. With `none`, it must not call a tool.\n\nUse `auto`. The model can then also answer with no call, so your code must accept both. [The Claude docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) name eight models that return a 400 error for `any` and `tool`. They are Claude Opus and Sonnet 5.5 and 5.6, and Claude Fable and Mythos 5.1 and 5.2. Claude Haiku 5.5 accepts a forced call, but then it does not think first.\n\nThe local server does not support `tool_choice`, and [its docs](https://docs.ollama.com/api/anthropic-compatibility) say so. It gives no error. With `none`, the local model called the tool. So test each setting on your model.\n\n**Strict mode checks the shape. Your code checks the meaning.**\n\nNext action: run the box below, and see if your model obeys.",
+   "body": "A request can have the correct form and the wrong bill. A customer asks: \"How much is my water bill?\" The question has no ID. We asked it 20 times on `qwen3.5:4b`. In 9 runs, the model asked for the ID. In 11 runs, it guessed one, and only 3 guesses were the water bill. The larger `qwen3.5:9b` asked for the ID in 20 of 20 runs.\n\nThe owner check passes, because the two bills have the same owner. The repair is a tool with no input at all:\n\n```python\nLIST = {\"name\": \"list_bills\",\n        \"description\": \"List the bills of the customer who is logged in: ID and payee of each one. \"\n                       \"Use it when the user names a bill without its ID.\",\n        \"input_schema\": {\"type\": \"object\", \"properties\": {}}}\n```\n\nThe last sentence of the description says when to call it. We asked the question 20 times with the two tools, on `qwen3.5:4b`:\n\n| Tools | Right bill | Other runs |\n|---|---|---|\n| `get_bill` | 3 of 20 | 9 ask for the ID, 8 give a wrong bill |\n| `get_bill` and `list_bills` | 17 of 20 | 3 give no answer, 0 guess an ID |\n\nIn the 3 runs with no answer, the model wrote a wrong argument name again and again. Our test stops after four calls to the model.\n\nTwo settings help with the form, but they do not find a wrong bill:\n\n- Strict mode (`\"strict\": true`) makes the arguments match the schema. You get the key `bill_id` and a string. `BILL-1001` is still valid for the water bill.\n- `tool_choice` says if the model may call a tool. With `auto`, the model decides. With `any`, it must call a tool. With `tool`, it must call this one. With `none`, it must not call a tool.\n\nUse `auto`. The model can then also answer with no call, so your code must accept both. [The Claude docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) name eight models that return a 400 error for `any` and `tool`. They are Claude Opus and Sonnet 5.5 and 5.6, and Claude Fable and Mythos 5.1 and 5.2. Claude Haiku 5.5 accepts a forced call, but then it does not think first.\n\nThe local server does not support `tool_choice`, and [its docs](https://docs.ollama.com/api/anthropic-compatibility) say so. It gives no error. With `none`, the local model called the tool. So test each setting on your model.\n\n**Strict mode checks the shape. Your code checks the meaning.**\n\nNext action: run the box below, and see if your model obeys.",
    "refs": [
     {
      "title": "Define tools (Claude docs)",
@@ -198,12 +192,6 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "guess",
-    "title": "The shape is correct, but the model guessed the ID",
-    "lead": "\"How much is my water bill?\", asked 20 times. Each tile is one run.",
-    "caption": "`qwen3.5:4b` on the test Mac. The question has no ID, so the right action is to ask for it."
-   },
    "try": {
     "title": "Test tool_choice",
     "minutes": 3,
@@ -221,16 +209,16 @@
     }
    },
    "steps": [
-    14,
+    15,
     15
    ],
-   "still": "14.9",
+   "still": "15.97",
    "next": "What changes when you use a different provider?"
   },
   {
    "h": "Three formats, one round trip",
    "q": "What changes when you use a different provider?",
-   "body": "Only the names change, as the figure shows. The local server speaks all three formats, so you can run each file with no key:\n\n- `w08/tool_claude.py`: the Messages API of Claude.\n- `w08/tool_openai.py`: [the Responses API of OpenAI](https://developers.openai.com/api/docs/guides/function-calling).\n- `w08/tool_ollama.py`: [the native API of Ollama](https://docs.ollama.com/capabilities/tool-calling).\n\nThree differences cause errors:\n\n- OpenAI sends the arguments as a text, so read it with `json.loads`. The other two send an object.\n- Claude wants all the results in one message. OpenAI and Ollama want one item for each result.\n- Ollama has no id for a call in this API. You send the name of the tool with each result.\n\nWe counted the correct calls of two small local models on the Mac:\n\n| Model | One bill | Two bills |\n|---|---|---|\n| `qwen3.5:4b` | 49 of 50 | 48 of 50 |\n| `qwen3.5:9b` | 50 of 50 | 50 of 50 |\n\nThe one bad call had the key `Bill_id` in place of `bill_id`. A different run gave `.bill_id`. So `run_tool()` catches a wrong name, and your program does not stop. We then ran the three files 90 times: 88 answers had the correct amount, and the other 2 gave no amount.\n\nNext action: run the box below. Then do the task.",
+   "body": "The steps stay the same, and only the names in the JSON change, as the figure shows. The local server speaks all three formats, so you can run each file with no key:\n\n- `w08/tool_claude.py`: the Messages API of Claude.\n- `w08/tool_openai.py`: [the Responses API of OpenAI](https://developers.openai.com/api/docs/guides/function-calling).\n- `w08/tool_ollama.py`: [the native API of Ollama](https://docs.ollama.com/capabilities/tool-calling).\n\nThree differences cause errors:\n\n- OpenAI sends the arguments as a text, so read it with `json.loads`. The other two send an object.\n- Claude wants all the results in one message. OpenAI and Ollama want one item for each result.\n- Ollama has no id for a call in this API. You send the name of the tool with each result.\n\nWe counted the correct calls of two small local models on the Mac:\n\n| Model | One bill | Two bills |\n|---|---|---|\n| `qwen3.5:4b` | 49 of 50 | 48 of 50 |\n| `qwen3.5:9b` | 50 of 50 | 50 of 50 |\n\nThe one bad call had the key `Bill_id` in place of `bill_id`. So `run_tool()` catches a wrong name, and your program does not stop. We then ran the three files 90 times: 88 answers had the correct amount, and the other 2 gave no amount.\n\nNext action: run the box below.",
    "refs": [
     {
      "title": "Function calling (OpenAI docs)",
@@ -264,10 +252,39 @@
     ],
     "expect": "Each file shows two calls and the amounts $84.20 and $41.75. `tool_openai.py` prints `raw arguments: '{\"bill_id\":\"BILL-1001\"}'`. The outer quotes show that it is a text. `tool_ollama.py` prints `model asks: get_bill {'bill_id': 'BILL-1001'}`, which is an object."
    },
+   "next": "When does a question need a tool, and when not?"
+  },
+  {
+   "h": "When to use a tool",
+   "q": "When does a question need a tool, and when not?",
+   "body": "A tool is the right choice when the model must decide what to read or what to start. For other jobs, a cheaper way is enough:\n\n| The job | Use this | Calls to the model |\n|---|---|---|\n| Translate a message | A prompt | 1 |\n| Explain the bill that is open on the screen | `get_bill()` in your code, and its text in the prompt | 1 |\n| Answer free questions about all bills | `get_bill` and `list_bills` as tools | 2 or more |\n| Pay a bill | A tool, and a button for the customer before it runs | 2 or more |\n\n[The Claude docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) add one more reason for no tool: a short question where the extra wait is longer than the work.\n\nDo this in your code:\n\n1. Put all checks into one function, such as `run_for()`. No other code calls `run_tool()`.\n2. Write one log line for each call: the customer, the tool, the input and `is_error`.\n3. Set a limit for the round trips. The code below stops after four calls to the model.\n4. Write a test for each bad call: an unknown tool, a wrong input name, a bill of a different owner. These tests need no model, so they run in less than a second.\n5. After each change of a description, ask the same question 20 times and count.\n\nThis loop replaces the two calls in `w08/tool_claude.py`:\n\n```python\nfor _ in range(4):                          # four calls to the model at most\n    resp = ask()\n    if resp.stop_reason != \"tool_use\":\n        print(\"answer:\", \"\".join(b.text for b in resp.content if b.type == \"text\"))\n        break\n    results = []\n    for block in resp.content:\n        if block.type == \"tool_use\":\n            text, is_error = run_tool(block.name, block.input)\n            results.append({\"type\": \"tool_result\", \"tool_use_id\": block.id,\n                            \"content\": text, \"is_error\": is_error})\n    messages.append({\"role\": \"assistant\", \"content\": resp.content})\n    messages.append({\"role\": \"user\", \"content\": results})\nelse:\n    print(\"No answer after four calls. A person takes the question.\")\n```\n\nDo not do this:\n\n1. Do not put `customer_id` into the input schema. The model fills in each field that it sees, also this one.\n2. Do not send the full list of tools with each question. `get_bill` alone added 327 tokens to a question of 27.\n3. Do not start a payment inside `run_tool()`. Return \"waits for the customer\", and let the button start it.\n\nNext action: do the box below for a project of your own. Then do the task.",
+   "refs": [
+    {
+     "title": "How tool use works: when to use tools (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Find a tool for your project",
+    "minutes": 5,
+    "steps": [
+     "Open a project of your own. Find one fact that the model cannot know, such as the state of an order.",
+     "Ask the three questions from this part. Stop here if the answer is \"no tool\".",
+     "Write the name of the function, the description and the input on paper.",
+     "Write how your code checks the user."
+    ],
+    "expect": "Four short lines. For the bill app they are: `get_bill`; \"Look up one bill by its ID\"; `bill_id`, a string; the owner of the bill must be the customer from the login."
+   },
+   "steps": [
+    16,
+    18
+   ],
+   "still": "18.97",
    "next": "Your model can now ask for a tool, and your code decides. But a model asks well only when the tool has a clear name, description and errors. In w08d2, you write such a tool."
   }
  ],
- "analogy": "A tool call is like the ticket that a seller sends to the stockroom of a shoe shop. Alice asks for a shoe in size 38, and the seller cannot see the stockroom.\n\n- The seller is the model. The ticket names the style and the size.\n- The colleague in the stockroom is your code. A ticket with no size comes back: which size?\n- The shelves are the database. The box, or a note with the sizes that are left, is the tool result.\n- The number on the ticket is the call ID, so the seller knows which answer this is.\n\nThe picture fails at one point. When a ticket gets no reply, a seller asks again. A model can invent the answer.",
+ "analogy": "A tool call is like the ticket that a seller sends to the stockroom of a shoe shop. Alice needs a shoe in size 38, and the seller cannot see the stockroom.\n\n- The seller is the model. The ticket names the style and the size.\n- The colleague in the stockroom is your code. A ticket with no size comes back: which size?\n- The shelves are the database. The box, or a note with the sizes that are left, is the tool result.\n- The number on the ticket is the call ID, so the seller knows which answer this is.\n\nThe picture fails at one point. When a ticket gets no reply, a seller asks again. A model can invent the answer.",
  "diagram": "<svg viewBox=\"0 0 520 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"One tool round trip between your app, the model and your tool code\"><rect class=\"bx\" x=\"8\" y=\"20\" width=\"150\" height=\"46\" rx=\"10\"/><text class=\"t\" x=\"83.0\" y=\"41.0\" font-size=\"13\" text-anchor=\"middle\">Your app</text><text class=\"t\" x=\"83.0\" y=\"57.0\" font-size=\"11\" text-anchor=\"middle\">question + tools</text><rect class=\"bxt\" x=\"185\" y=\"20\" width=\"150\" height=\"46\" rx=\"10\"/><text class=\"tk\" x=\"260.0\" y=\"41.0\" font-size=\"13\" text-anchor=\"middle\">Model</text><text class=\"tk\" x=\"260.0\" y=\"57.0\" font-size=\"11\" text-anchor=\"middle\">picks a tool</text><rect class=\"bxo\" x=\"362\" y=\"20\" width=\"150\" height=\"46\" rx=\"10\"/><text class=\"tk\" x=\"437.0\" y=\"41.0\" font-size=\"13\" text-anchor=\"middle\">tool_use</text><text class=\"tk\" x=\"437.0\" y=\"57.0\" font-size=\"11\" text-anchor=\"middle\">name + input</text><rect class=\"bxg\" x=\"362\" y=\"140\" width=\"150\" height=\"46\" rx=\"10\"/><text class=\"tk\" x=\"437.0\" y=\"161.0\" font-size=\"13\" text-anchor=\"middle\">Your code</text><text class=\"tk\" x=\"437.0\" y=\"177.0\" font-size=\"11\" text-anchor=\"middle\">runs the tool</text><rect class=\"bxo\" x=\"185\" y=\"140\" width=\"150\" height=\"46\" rx=\"10\"/><text class=\"tk\" x=\"260.0\" y=\"161.0\" font-size=\"13\" text-anchor=\"middle\">tool_result</text><text class=\"tk\" x=\"260.0\" y=\"177.0\" font-size=\"11\" text-anchor=\"middle\">same id</text><rect class=\"bxt\" x=\"8\" y=\"140\" width=\"150\" height=\"46\" rx=\"10\"/><text class=\"tk\" x=\"83.0\" y=\"161.0\" font-size=\"13\" text-anchor=\"middle\">Answer</text><text class=\"tk\" x=\"83.0\" y=\"177.0\" font-size=\"11\" text-anchor=\"middle\">end_turn</text><line class=\"ln\" x1=\"158\" y1=\"43\" x2=\"182\" y2=\"43\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"335\" y1=\"43\" x2=\"359\" y2=\"43\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"437\" y1=\"66\" x2=\"437\" y2=\"137\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"362\" y1=\"163\" x2=\"338\" y2=\"163\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"290\" y1=\"140\" x2=\"290\" y2=\"69\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"200\" y1=\"66\" x2=\"140\" y2=\"137\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"298\" y=\"108\" font-size=\"11\" text-anchor=\"start\">second call</text></svg>",
  "diagram_caption": "One round trip. The model asks with tool_use, your code runs the tool and replies with tool_result, and a second call gets the answer.",
  "worked": {
@@ -352,7 +369,8 @@
   "Send one result for each call, all in the next message. With a lost result, a model can invent the answer.",
   "An error text says what happened and what to do next.",
   "Strict mode checks the shape. Your code checks the meaning.",
-  "Claude, OpenAI and Ollama use the same steps with different names. Test each setting on your own model."
+  "Claude, OpenAI and Ollama use the same steps with different names. Test each setting on your own model.",
+  "Use a tool only when the model must choose what to look up, or start an action."
  ],
  "check": [
   {
@@ -387,6 +405,17 @@
    ],
    "answer": 0,
    "why": "Strict mode checks the key and the type. It does not know which bill is the water bill."
+  },
+  {
+   "q": "A page always shows one bill, and the model must explain it in simple words. What is the best way?",
+   "options": [
+    "Offer `get_bill`, and let the model ask for the bill each time",
+    "Your code reads the bill and puts it into the prompt",
+    "Offer all tools of the app, so that the model can choose the best one",
+    "Give the model no bill, because it can explain any bill from its training"
+   ],
+   "answer": 1,
+   "why": "Your code already knows which bill is necessary. So it reads the bill first, and you save one call to the model."
   }
  ],
  "deeper": {
@@ -409,6 +438,10 @@
   {
    "title": "Tool calling (Ollama docs)",
    "url": "https://docs.ollama.com/capabilities/tool-calling"
+  },
+  {
+   "title": "How Claude Code works (Claude Code docs)",
+   "url": "https://code.claude.com/docs/en/how-claude-code-works"
   }
  ],
  "before": [
@@ -436,18 +469,19 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why the model invents an amount",
-   "What the model gets, and what it writes",
-   "Who checks and runs a tool call",
-   "Why each call needs its own result",
-   "What strict mode cannot check",
-   "How three providers differ"
+   "Why a model invents an amount",
+   "What the model sees, and what it writes",
+   "How your code checks and runs a request",
+   "What to do when a result gets lost",
+   "Why a request with a right form can be wrong",
+   "What changes between Claude, OpenAI and Ollama",
+   "When to use a tool, and when not"
   ],
   "steps": [
    {
     "t": "An amount from nowhere",
     "sec": 0,
-    "b": "Alice asks her bill app how much one bill is. The model answers with an amount, but it invented this amount. The real bill is in the database, and the model never saw it.",
+    "b": "A customer asks the bill app of Alice how much one bill is. The model answers with an amount, but it invented this amount. The database has $84.20, but nothing goes from there to the model.",
     "c": [
      "warn",
      "The trap",
@@ -457,7 +491,7 @@
    {
     "t": "The model only asks",
     "sec": 1,
-    "b": "So the app tells the model about a tool that can look up a bill. The model writes a request for this tool, with the ID of the bill. Then it stops, because it ran nothing and does not know the amount.",
+    "b": "So Alice writes a function that reads a bill, and describes it to the model. The model writes a request for this tool, with the ID of the bill. Then it stops, because it ran nothing and does not know the amount.",
     "c": [
      "insight",
      "Key idea",
@@ -467,7 +501,7 @@
    {
     "t": "Your code does the work",
     "sec": 2,
-    "b": "Your code reads the request and checks it: may Alice see this bill? Only then does it read the database, and it finds the real amount. The result goes back to the model, and Alice gets the right answer.",
+    "b": "The request goes through a check in your code before anything runs. Only then does it read the database, and it finds the real amount. The result goes back to the model, and the customer gets the right answer.",
     "c": [
      "tip",
      "Remember",
@@ -477,7 +511,7 @@
    {
     "t": "One result for each call",
     "sec": 3,
-    "b": "Next, Alice asks about two bills, and the model writes two requests. If the results get lost, the model can invent both amounts. So your code sends one result for each request, also when a tool fails.",
+    "b": "One question about two bills brings two requests, each with its own ID. If the results get lost, the model can invent both amounts. So your code sends one result for each request, also when a tool fails.",
     "c": [
      "warn",
      "Rule",
@@ -487,11 +521,11 @@
    {
     "t": "A right form, a wrong bill",
     "sec": 4,
-    "b": "Alice asks about her water bill, and she gives no ID. The model guesses an ID, and the request has the right form. But it is the bill for power, and only your code can find this mistake.",
+    "b": "This time, the question holds no ID. The model puts one into the request, and your check lets it pass. But BILL-1001 is the bill for power. With list_bills, the names of the companies reach the model before it picks an ID.",
     "c": [
      "insight",
      "Key idea",
-     "Strict mode checks the shape. Your code checks the meaning."
+     "A right form can hold a wrong ID. Give the model a way to look it up."
     ]
    },
    {
@@ -503,10 +537,20 @@
      "Rule",
      "Learn the steps one time. Then look up the names for each provider."
     ]
+   },
+   {
+    "t": "When to use a tool",
+    "sec": 6,
+    "b": "A message to translate: only the model works. One open bill: your code reads the database before it calls the model. A free question: the request of the model goes through your check to the database.",
+    "c": [
+     "next",
+     "Rule",
+     "No tool, then your code, then a tool. Take the first one that is enough."
+    ]
    }
   ]
  },
  "form": "one-video",
  "video": "w08d1-concept",
- "lead": "Alice asks the chat assistant of her bill app how much one bill is. The assistant gives an amount and a date, and both are wrong. Alice can pay the wrong amount, because the answer looks normal."
+ "lead": "An AI model cannot see your data, but it answers anyway. In the bill app of Alice, a customer asks how much one bill is. The assistant invents an amount and a date, and both look normal."
 }
