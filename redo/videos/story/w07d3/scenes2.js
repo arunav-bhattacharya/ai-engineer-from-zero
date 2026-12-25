@@ -8,10 +8,16 @@
     var s = t.list([{ now: ['2@test'], q: [2, '@test'], ans: [6, '@sees'] }, {}, {}, {}, {}]), c = function (i, a, o, bad) { return w.cmd(PX + 12, 186 + i * 36, PW - 24, a, o, bad); };
     s += w.term(PX, 112, PW, 300, 'Terminal', { on: 0, now: ['3@runs'] }) + c(0, '$ uv run python run_tests.py', { on: 0, now: ['3@runs'] });
     s += c(1, '20 of 21 right', { on: 5, now: [], wait: '@twenty' }) + c(2, 'FAIL late-sunday', { on: 5, now: ['5@fails'], wait: '@new' }, 1) + c(3, '  must include: 65', { on: 5, now: ['5@sixty'], wait: '@sixty' }) + c(4, '  bot: You will receive 45 points', { on: 5, now: ['6@student'], wait: '@not' }) + c(5, '       for your report.', { on: 5, now: ['6@student'], wait: '@not' });
-    s += part(text(PX, 456, 'Repair set: 21 cases', B), KP({ on: 1, wait: '@late' })) + t.many(PX + 20, 492, 21, 11, 'off', { on: 1, off: '5@twenty', step: 40, wait: '@late' }, 38, 50) + t.many(PX + 20, 492, 21, 11, [20], { on: 5, wait: '@twenty', step: 40 }, 38, 50);
-    s += part(label(0, 598, 'Is the fact in the answer?', null, { left: PX }), { on: 4, off: '6@good', now: ['4@fact'], wait: '@fact' }) + part(label(0, 598, 'Good: now the test sees the fault', null, { left: PX }), { on: 6, now: ['6@good', '6@test'], wait: L(6, '@good') + 300 });
+    s += part(text(PX, 456, 'Repair set: 21 cases', B), KP({ on: 1, wait: '@late' }));
+    s += part(label(0, 608, 'Is the fact in the answer?', null, { left: PX }), { on: 4, off: '6@good', now: ['4@fact'], wait: '@fact' }) + part(label(0, 608, 'Good: now the test sees the fault', null, { left: PX }), { on: 6, now: ['6@good', '6@test'], wait: L(6, '@good') + 300 });
     s += t.note(PX + PW, 456, 'Real run: qwen3.5:4b', { on: 3, wait: '@script' }, 'end');
-    return { s: s, dy: 6 };
+    // the wall of the opening gets one more block: the new case. It is the one that fails
+    var v = k.studio, d = k.d3, A = d.grid('w11', 21, 11, 38, 50, [20], { fixed: 1 }), P = { x: PX + 284, y: 524, rx: -12, ry: -7 }, a = t.L(5, '@twenty', 0), b = Math.max(a + 1000, t.L(5, '@fails', 0));
+    s += v.scene(A.html, { on: 0 }, 'w11c', d.CAM);
+    return { s: s, dy: 6, go: d.go(6, function (n) { A.rest(P, function (q) { return q === 20 ? n < 1 ? 0 : n < 5 ? 'off' : 'bad' : n < 5 ? 'off' : 'ok'; }); }, {
+      1: function () { A.drop(1, 20, 'off', t.L(1, '@late', 0), 150); }, 3: function () { for (var q = 0; q < 21; q++) A.hop(1, q, 'off', t.L(3, '@asks', 0) + q * 90); },
+      5: function () { for (var q = 0; q < 20; q++) A.turn(1, q, 'off', 'ok', a + q * 40); A.turn(1, 20, 'off', 'bad', b); }
+    }) };
   };
 
   // step 12: the list of days takes the place of the difficult sentence, and the next run
@@ -63,14 +69,20 @@
   S[15] = function () {
     var o = { q: z, ans: z }, s = t.list([o, o, o, o, { now: ['1@bot'], q: [1, '@ready'], ans: [3, '@eighteen'] }]), Y = 304;
     s += t.paper(PX, 112, PW, 166, 'Holdout: 20 cases', NAVY, { on: 0, now: ['2@holdout'] }) + part(text(PX + PW - 26, 155, 'closed', { a: 'end', c: 'k' }), KP({ on: 0, off: '2@opens' })) + part(text(PX + PW - 26, 155, 'opened one time', { a: 'end', c: 'k' }), KP({ on: 2, wait: '@opens+450' }));
-    s += t.many(PX + 42, 202, 20, 10, 'off', { on: 0, off: '3@eighteen', step: 0 }, 28, 35) + t.many(PX + 42, 202, 20, 10, [13, 19], { on: 3, wait: '@eighteen', step: 20 }, 28, 35) + t.big(PX + 400, 214, '18 of 20', { on: 3, wait: '@eighteen' }) + part(text(PX + 400, 252, 'Choice: 19 of 20', { c: 'k' }), KP({ on: 3, wait: '@close' }));
+    s += t.big(PX + 400, 214, '18 of 20', { on: 3, wait: '@eighteen' }) + part(text(PX + 400, 252, 'Choice: 19 of 20', { c: 'k' }), KP({ on: 3, wait: '@close' }));
     s += t.card(PX, Y, PW, ['Far below the choice set?', 'Then the repair fits only the cases that you know'], { on: 4, off: '6@pull', now: ['4@below'], wait: '@if' }, RED) + t.card(PX, Y + 122, PW, ['Next repair', 'The two wrong answers in the repair set'], { on: 5, off: '6@pull', now: ['5@next'], wait: '@two' }, BLUE);
     s += w.pr(PX, Y, 448, 286, 'Clear rule', 9, { on: 6, now: ['6@pull', '7@page'], wait: L(6, '@pull') + 300 });
     [['testset.jsonl', '+ 1 case', '8@case', 6], ['course-page.md', 'clear list', '8@repair', 6], ['prompt.txt', '− 9 lines', '8@repair', 6]].forEach(function (q, i) { s += w.row(PX, Y + 100 + i * 44, 448, q[0], q[1], { on: 6, now: [q[2]], wait: L(6, '@pull') + 700 + i * 250 }); });
     s += part(text(PX + 24, Y + 228, 'Closes #8', { c: 'k' }), KP({ on: 9, now: [], wait: '@names' })) + w.approved(PX + 18, Y + 262, 'Max approved these changes', { on: 8, wait: '@yes' });
     s += w.who('Max', 1104, 508, 1.4, { on: 8, now: ['8@teammate'], wait: '@teammate' }, { flip: 1 }, 'Teammate') + part(k.bubble(1104, 326, 'Yes'), KP({ on: 8, now: ['8@yes'], wait: '@yes' }));
     s += part(label(0, 620, 'Issue 8: closed', null, { left: PX }), { on: 9, now: ['9@closes'], wait: '@closes' }) + t.note(PX + PW, 627, 'Real counts: qwen3.5:4b', { on: 3, wait: '@eighteen' }, 'end');
-    return { s: s, dy: 2 };
+    // the closed box of glass from step 6: its lock goes, and each block turns over
+    var v = k.studio, d = k.d3, A = d.grid('w15', 20, 10, 26, 31, [13, 19], { fixed: 1, off: 'violet', d: 12 }), P = { x: PX + 200, y: 225, rx: -12, ry: -7 }, LP = v.on(P, { x: 0, y: 0, z: 34 }), UP = Object.assign({}, LP, { y: LP.y - 60, z: 180, o: 0 }), IN = v.on(P, { x: 0, y: 0, z: -14 }), e = t.L(3, '@eighteen', 200), op = t.L(2, '@opens', 0);
+    s += v.scene(v.glass('w15g', 334, 80, '', { d: 40, r: 18, e: 6, step: 5 }) + A.html + '<div class="a" id="w15k" style="left:-27px;top:-27px">' + d.LOCK + '</div>', { on: 0 }, 'w15c', d.CAM);
+    return { s: s, dy: 2, go: d.go(9, function (n) { v.move('w15g', false, [[0, P]]); A.rest(IN, function (q) { return n < 3 ? 'off' : q === 13 || q === 19 ? 'bad' : 'ok'; }); v.move('w15k', false, [[0, n < 2 ? LP : UP]]); }, {
+      2: function () { v.move('w15k', true, [[0, LP], [op, LP, v.IO], [op + 200, Object.assign({}, LP, { s: 1.15 }), v.IO], [op + 700, UP]]); },
+      3: function () { for (var q = 0; q < 20; q++) A.turn(1, q, 'off', q === 13 || q === 19 ? 'bad' : 'ok', e + q * 35); }
+    }) };
   };
 
   // step 16: three questions, each with its answer

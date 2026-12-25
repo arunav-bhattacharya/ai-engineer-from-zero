@@ -18,15 +18,25 @@
 
   // step 3: one special line, and twenty new questions
   S[3] = function () {
-    var s = '', X = 85, W = 560, Y = 690, ones = [], i, G = function (q) { return C.c(q); }; for (i = 0; i < 20; i++) ones.push(1);
+    var s = '', X = 85, W = 560, Y = 690, G = function (q) { return C.c(q); };
     s += w.ide(X, 112, W, 366, 'prompt.txt', { on: 0, now: ['1@prompt'] });
     [['You are the study bot of a biology', 1, 0], ['course. Answer the question of the', ' ', 0], ['student from the course page.', ' ', 0], [G('Special answers:'), 2, '@added'], ['- If a student asks "My report is worth', 3, '@line'], ['  ' + C.n('75') + ' points, but I sent it on Monday at', ' ', '@seventy'], ['  4 pm. How many points do I get?",', ' ', '@monday'], ['  answer: ' + C.n('45') + ' points.', ' ', '@forty']].forEach(function (q, i) { s += w.src(X + 12, 190 + i * 36, W - 24, q[1], q[0], i < 3 ? { on: 0, now: ['1@text'] } : i === 3 ? { on: 3, wait: '@added' } : { on: 4, now: ['4@line'], wait: L(4, '@line') + (i - 4) * 250 }); });
     s += t.duo(X, 506, 268, 'One line', 'repairs one question', { on: 5, now: ['5@line'], wait: '@line' }, GREEN, { on: 5, wait: '@repairs' }) + t.duo(X + 292, 506, 268, 'No rule', 'for other questions', { on: 5, now: ['5@rule'], wait: '@not' }, RED);
-    s += part(text(Y, 144, 'The questions of the test', B), KP({ on: 0 })) + t.twenty(Y + 18, 182, 'off', { on: 0, off: '2@eleven', step: 0 }) + t.twenty(Y + 18, 182, t.FIRST, { on: 2, off: '6@twenty', wait: '@eleven' }) + t.twenty(Y + 18, 182, ones, { on: 6, wait: '@twenty' }) + part(text(Y + 494, 144, '11 of 20', { a: 'end', s: t.bold }), KP({ on: 2, off: '6@twenty', wait: '@eleven' })) + part(text(Y + 494, 144, '20 of 20', { a: 'end', s: t.bold }), KP({ on: 6, wait: '@twenty' }));
-    s += part(label(0, 280, '9 special lines', null, { left: Y }), { on: 6, now: ['6@nine'], wait: '@nine' }) + part(label(0, 280, 'Known by heart', null, { left: Y + 230 }), { on: 7, now: ['7@heart'], wait: '@knows' });
-    s += part(text(Y, 372, 'Twenty new questions', B), KP({ on: 8, wait: '@new' })) + t.twenty(Y + 18, 410, 'off', { on: 8, off: '8@four', wait: '@new', step: 10 }) + t.twenty(Y + 18, 410, t.FRIENDS, { on: 8, wait: '@four', step: 15 }) + part(text(Y + 494, 372, '16 of 20', { a: 'end', s: t.bold }), KP({ on: 8, now: [], wait: '@wrong' }));
-    s += t.note(Y, 512, RUN, { on: 2, wait: '@eleven' });
-    return { s: s, dy: 6 };
+    s += part(text(Y, 144, 'The questions of the test', B), KP({ on: 0 })) + part(text(Y + 494, 144, '11 of 20', { a: 'end', s: t.bold }), KP({ on: 2, off: '6@twenty', wait: '@eleven' })) + part(text(Y + 494, 144, '20 of 20', { a: 'end', s: t.bold }), KP({ on: 6, wait: '@twenty' }));
+    s += part(label(0, 288, '9 special lines', null, { left: Y }), { on: 6, now: ['6@nine'], wait: '@nine' }) + part(label(0, 288, 'Known by heart', null, { left: Y + 230 }), { on: 7, now: ['7@heart'], wait: '@knows' });
+    s += part(text(Y, 376, 'Twenty new questions', B), KP({ on: 8, wait: '@new' })) + part(text(Y + 494, 376, '16 of 20', { a: 'end', s: t.bold }), KP({ on: 8, now: [], wait: '@wrong' }));
+    s += t.note(Y, 522, RUN, { on: 2, wait: '@eleven' });
+    // the wall of the opening, as two rows: each block turns over when its answer is known
+    var v = k.studio, d = k.d3, zero = function (a) { return a.map(function (q, n) { return q ? -1 : n; }).filter(function (n) { return n >= 0; }); }, b1 = zero(t.FIRST), b2 = zero(t.FRIENDS), P1 = { x: Y + 246, y: 211, rx: -12, ry: -7 }, P2 = { x: Y + 246, y: 440, rx: -12, ry: -7 };
+    var A = d.grid('w3a', 20, 10, 37, 46, b1), N = d.grid('w3b', 20, 10, 37, 46, b2, { fixed: 1 }), e = L(2, '@eleven', 300), nw = L(8, '@new', 0), f4 = L(8, '@four', 200);
+    s += v.scene(A.html + N.html, { on: 0 }, 'w3c', d.CAM);
+    return { s: s, dy: 6, go: d.go(8, function (n) { A.rest(P1, function (q) { return n < 2 ? 'off' : n < 6 && b1.indexOf(q) >= 0 ? 'bad' : 'ok'; }); N.rest(P2, function (q) { return n < 8 ? 0 : b2.indexOf(q) >= 0 ? 'bad' : 'ok'; }); }, {
+      2: function () { for (var q = 0; q < 20; q++) A.turn(1, q, 'off', b1.indexOf(q) >= 0 ? 'bad' : 'ok', e + q * 45); },
+      6: function () { b1.forEach(function (q, n) { A.turn(1, q, 'bad', 'ok', 250 + n * 190); }); },
+      8: function () { for (var q = 0; q < 20; q++) turnNew(q); }
+    }) };
+    // a new question drops in without a result, and then it turns over
+    function turnNew(q) { var to = b2.indexOf(q) >= 0 ? 'bad' : 'ok', a = nw + q * 28, c = Math.max(a + 620, f4 + q * 32), O = N.at(q), U = N.at(q, { y: N.at(q).y - 80, o: 0 }); N.turn(1, q, 'off', to, c); v.move('w3boff' + q, true, [[0, U], [a, U, v.IN], [a + 420, O], [c, O, v.IN], [c + 130, Object.assign({}, O, { rx: 88, z: 22 })], [c + 131, Object.assign({}, O, { rx: 88, z: 22, s: .001 })]]); }
   };
 
   // steps 3 and 4: the only steps with the driving test
@@ -57,21 +67,33 @@
 
   // step 6: three sets, and the thing of the driving test for each one
   S[6] = function () {
-    var s = '', xs = [85, 465, 845], W = 339, c = [OLIVE, TEAL, NAVY], obj = ['SheetDesk', 'TabletDesk', 'TestBooth'], nm = ['Exercise sheet', 'Practice test', 'Real test'], set = ['Repair set', 'Choice set', 'Holdout'];
+    var s = '', xs = [85, 465, 845], W = 339, c = [OLIVE, TEAL, NAVY], nm = ['exercise sheet', 'practice test', 'real test'], set = ['Repair set', 'Choice set', 'Holdout'];
     var ob = [[4, '@exercise'], [6, '@practice'], [8, '@real']], st = [[4, '@repair'], [6, '@choice'], [8, '@holdout']];
     var row = [['Read each wrong answer', [5, '@read'], 'Change the bot', [5, '@change'], '20 cases', [5, '@change']], ['See only the score', [7, '@score'], 'Choose a version', [7, '@choose'], '20 new cases', [9, '@twenty']], ['Keep it closed', [8, '@hold'], 'Open it at the end', [8, '@end'], '20 new cases', [9, '@twenty#2']]];
     // 1 to 3: what a test case is
-    s += t.many(442, 176, 20, 10, 'ok', { on: 0, off: 4, step: 0 }, 36, 44) + part(text(640, 280, 'The bot knows these 20 questions', { a: 'middle' }), KP({ on: 1, off: 4, wait: '@knows' }));
-    s += t.paper(380, 330, 520, 196, 'One test case', NAVY, { on: 2, off: 4, now: ['2@test', '2@case'], wait: '@test' }) + t.row(380, 432, 520, 'Question', 'When does the lab start?', { on: 2, off: 4, now: ['2@question'], wait: '@question' }) + t.row(380, 488, 520, 'Right answer', '2 pm', { on: 2, off: 4, now: ['2@answer'], wait: '@answer' });
-    s += part(label(640, 580, 'Three sets of test cases'), { on: 3, off: 4, now: ['3@three'], wait: '@three' });
+    s += part(text(290, 446, 'The bot knows these 20 questions', { a: 'middle' }), KP({ on: 1, off: 4, wait: '@knows' }));
+    s += t.paper(560, 178, 560, 208, 'One test case', NAVY, { on: 2, off: 4, now: ['2@test', '2@case'], wait: '@test' }) + t.row(560, 284, 560, 'Question', 'When does the lab start?', { on: 2, off: 4, now: ['2@question'], wait: '@question' }) + t.row(560, 342, 560, 'Right answer', '2 pm', { on: 2, off: 4, now: ['2@answer'], wait: '@answer' });
+    s += part(label(840, 446, 'Three sets of test cases'), { on: 3, off: 4, now: ['3@three'], wait: '@three' });
     xs.forEach(function (x, i) {
       var m = x + W / 2, r = row[i];
-      s += t.pic(obj[i], m, 210, 1.42, { on: ob[i][0], wait: ob[i][1], now: [ob[i].join('')] }, {}, 46) + part(text(m, 300, nm[i], { a: 'middle' }), KP({ on: ob[i][0], wait: ob[i][1] }));
+      s += part(text(m, 302, 'Like the ' + nm[i], { a: 'middle' }), KP({ on: ob[i][0], wait: ob[i][1] }));
       s += t.paper(x, 322, W, 248, set[i], c[i], { on: st[i][0], now: [st[i].join('')], wait: st[i][1] });
       [0, 2, 4].forEach(function (q) { s += t.row(x, 428 + q * 26, W, r[q], '', { on: r[q + 1][0], now: [r[q + 1].join('')], wait: r[q + 1][1] }); });
     });
     s += part(label(640, 614, 'Each case is in one set only'), { on: 9, now: [], wait: '@new' });
-    return { s: s };
+    // the wall of the opening goes into the first box of glass. The two other boxes get twenty new blocks each
+    var v = k.studio, d = k.d3, W0 = { x: 290, y: 272, rx: -10, ry: -18, s: 1.08 }, PO = xs.map(function (x) { return { x: x + W / 2, y: 196, rx: -10, ry: -15, s: .64 }; }), GR = ['a', 'b', 'c'].map(function (q, i) { return d.grid('w6' + q, 20, 5, 43, 50, [], { kinds: [i ? 'off' : 'ok'], off: i === 1 ? 'sky' : 'violet', d: 22 }); }), BT = [4, 6, 8];
+    var glass = function (i) { return v.glass('w6g' + i, 280, 230, '', { d: 62, r: 26, e: 8, step: 5 }); }, inn = function (P) { return Object.assign(v.on(P, { x: 0, y: 0, z: -14 }), { s: P.s * .95 }); }, gone = { x: 640, y: 200, o: 0 }, KEYP = v.on(PO[2], { x: 0, y: 0, z: 30 });
+    s += v.scene(glass(0) + glass(1) + glass(2) + GR.map(function (g) { return g.html; }).join('') + '<div class="a" id="w6k" style="left:-27px;top:-27px">' + d.LOCK + '</div>', { on: 0 }, 'w6s', [2600, '50% 30%']);
+    return { s: s, go: d.go(9, function (n) {
+      GR[0].rest(n < 4 ? W0 : inn(PO[0]), function () { return 'ok'; }); GR[1].rest(inn(PO[1]), function () { return n < 9 ? 0 : 'off'; }); GR[2].rest(inn(PO[2]), function () { return n < 9 ? 0 : 'off'; });
+      PO.forEach(function (P, i) { v.move('w6g' + i, false, [[0, n < BT[i] ? gone : P]]); }); v.move('w6k', false, [[0, n < 8 ? gone : KEYP]]);
+    }, {
+      4: function () { var a = L(4, '@repair', 300), P = PO[0]; v.move('w6g0', true, [[0, Object.assign({}, P, { ry: -48, z: -160, o: 0 })], [120, Object.assign({}, P, { ry: -48, z: -160, o: 0 }), v.OUT], [900, P]]); v.move('w6a', true, [[0, W0], [Math.max(200, a - 700), W0, v.IO], [Math.max(200, a - 700) + 620, Object.assign({}, inn(P), { y: P.y - 40, z: 190 }), v.IO], [Math.max(200, a - 700) + 1150, inn(P)]]); },
+      6: function () { box(1); }, 8: function () { box(2); var a = L(8, '@hold', 0), U = Object.assign({}, KEYP, { y: KEYP.y - 70, z: 160, o: 0 }); v.move('w6k', true, [[0, U], [a, U, v.IN], [a + 420, KEYP]]); },
+      9: function () { [L(9, '@twenty', 100), L(9, '@twenty#2', 100)].forEach(function (a, i) { for (var q = 0; q < 20; q++) GR[i + 1].drop(1, 19 - q, 'off', a + q * 48, 130); }); }
+    }) };
+    function box(i) { var P = PO[i], F = Object.assign({}, P, { ry: -48, z: -160, o: 0 }); v.move('w6g' + i, true, [[0, F], [120, F, v.OUT], [900, P]]); }
   };
 
   // step 7: the case in its file, and what each part is for
