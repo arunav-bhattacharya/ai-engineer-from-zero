@@ -50,9 +50,9 @@
    "q": "Why does the bot give a dangerous answer from a correct page?",
    "steps": [
     1,
-    2
+    3
    ],
-   "still": "2.98",
+   "still": "3.98",
    "body": "The page was correct, but the bot saw only a piece of it, and the piece had lost the start of the warning. You can see this only in the text that went to the model. This is the full chunk behind the yes:\n\n```text\njob first, because it writes to the same queue. If you do not stop it,\ncustomers pay two times. Then run `make restart-worker`. The queue is\nempty again after about\n```\n\nIn the file, the sentence starts with \"Stop the import job first\". Three of these words stayed in the chunk before. The model, `qwen3.5:4b` on a laptop, answered: \"Yes, you can run `make restart-worker` to clear the queue and prevent double billing.\" It even promises the thing that goes wrong.\n\nIn w05d1 you built the search around such pieces. As a developer, you meet the cut in three places:\n\n- **In the ingest script.** This is the program that reads your files and fills the search. A line such as `chunk(text, 300, 50)`, or a setting with the name `chunk_size`, decides the cut.\n- **In the log of the bot.** When an answer is wrong, print the chunks that went into the prompt first. Do this before you change the prompt or the model.\n- **In the review of a pull request.** A new chunk size looks like a small change, but it changes every answer of the bot.",
    "next": "Why does a script cut the pages at all?"
   },
@@ -60,10 +60,10 @@
    "h": "Why do we cut a page?",
    "q": "Why does a script cut the pages at all?",
    "steps": [
-    3,
-    6
+    4,
+    7
    ],
-   "still": "6.98",
+   "still": "7.98",
    "body": "A page with many topics gets a weak vector, so you cut it. Look at the size of the problem: `nomic-embed-text` gives 768 numbers for one line, and also 768 numbers for a manual of twenty pages.\n\nBut a smaller piece is not always better. The size of a chunk pulls in two directions:\n\n| Chunk | Good | Bad |\n|---|---|---|\n| Small | A sharp vector for a narrow question, and a short, cheap prompt | Too small, and it loses its subject. \"It costs $3.\" What costs $3? |\n| Large | It keeps its subject | It blurs several topics into one vector, and it fills the prompt with text that nobody asked for |\n\nEmbedding models also have an input limit. [The Ollama page](https://ollama.com/library/nomic-embed-text) lists `nomic-embed-text` with a 2K-token context. [The model card on Hugging Face](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5) says 8,192. The two sources disagree, so keep chunks well under 2,000 tokens. Text past the limit can be cut off.\n\n**Aim for the smallest piece that still answers one question on its own.**",
    "refs": [
     {
@@ -94,10 +94,10 @@
    "h": "Cut by count",
    "q": "What is the simplest way to cut a page?",
    "steps": [
-    7,
-    8
+    8,
+    9
    ],
-   "still": "8.98",
+   "still": "9.98",
    "body": "The simplest cut counts words or tokens, and it cuts after every N of them. This fixed-size cut works on any text, and it needs no structure.\n\nOverlap repeats the last few words of a chunk at the start of the next one. With 30-word chunks and 10 words of overlap, chunk 2 starts with the last 10 words of chunk 1. A short sentence at the cut then appears whole in at least one chunk.\n\nBut the cut is blind: it does not see your topics. This is what it did to the 98 words of the runbook:\n\n| Chunk | What is in it | What is wrong |\n|---|---|---|\n| 2 | The end of \"Check the queue\" and the start of \"Restart the worker\" | Two topics |\n| 3 | \"job first, because it writes to the same queue …\" | Which job? |\n| 4 | The restart command and the first row of the table \"Who to call\" | The row for the night is missing |\n\nMore overlap does not repair this. It can save a short sentence, but not a topic that is longer than the overlap.\n\nOur script counts words, because you can check them by eye. Tools count tokens, the small pieces of words that a model reads. For `nomic-embed-text`, the 98 words of the runbook are 135 tokens, and the 4 words \"Then run `make restart-worker`.\" are 9 tokens. So commands and code need more tokens than normal text.\n\nThese are first values from current guides and tools, in tokens:\n\n| Source | Chunk size in tokens | Overlap |\n|---|---|---|\n| Guides for question answering | about 256 to 512 | about 50 |\n| [Quarkus Easy RAG](https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag-easy-rag.html) | 300 | 30 |\n| [The pgvector example of LangChain4j](https://docs.langchain4j.dev/integrations/embedding-stores/pgvector) | 300 | 50 |\n\nThey are first guesses. Tune them with test questions.",
    "refs": [
     {
@@ -123,10 +123,10 @@
    "h": "Cut at the headings",
    "q": "Where does one topic end?",
    "steps": [
-    9,
-    9
+    10,
+    10
    ],
-   "still": "9.98",
+   "still": "10.98",
    "body": "The writer of the page already marked the topics, so let the headings make the cut. The runbook then gives three chunks. A page in Markdown needs no model for this, only the text `## ` at the start of a line:\n\nA cut at the headings has more good points, and two limits:\n\n- Each chunk holds one idea, so its vector is sharp.\n- Headings often hold the words that users type, such as \"late fee\". That helps the match.\n- A long section, such as a full fee table, still needs a fixed-size split inside it.\n- A tiny section can match poorly. Merge it with a neighbor.\n\nFor a text without headings, use a recursive splitter. It keeps whole paragraphs where it can. Then it falls back to sentences, then to words, until each piece fits. [`DocumentSplitters.recursive` in LangChain4j](https://docs.langchain4j.dev/tutorials/rag) works this way.\n\nA semantic chunker cuts where the topic seems to change, and it compares sentence embeddings to decide. It is not always better. [In a 2024 study by Chroma](https://www.trychroma.com/research/evaluating-chunking), a popular one on its default settings scored below average (recall 83.6%). Recursive splits at 200 tokens were \"consistently high-performing\".\n\nWe found no study from 2025 or 2026 that compares heading chunks with fixed-size chunks directly.\n\nLangChain has a ready tool, [`MarkdownHeaderTextSplitter`](https://docs.langchain.com/oss/python/integrations/splitters/markdown_header_metadata_splitter), in the package `langchain-text-splitters`:\n\n```python\nfrom langchain_text_splitters import MarkdownHeaderTextSplitter\n\nHEADINGS = [(\"#\", \"page\"), (\"##\", \"part\")]\ncut = MarkdownHeaderTextSplitter(HEADINGS)\nchunks = cut.split_text(page)\n```\n\nEach chunk keeps its headings in `metadata`. By default, the tool takes the heading lines out of the text, so write them back on top yourself:\n\n```python\nfor c in chunks:\n    names = [c.metadata[k] for k in (\"page\", \"part\") if k in c.metadata]\n    print(\" > \".join(names) + \"\\n\" + c.page_content)\n```",
    "refs": [
     {
@@ -168,10 +168,10 @@
    "h": "A header on each chunk",
    "q": "Does a chunk with one topic make sense alone?",
    "steps": [
-    10,
-    10
+    11,
+    11
    ],
-   "still": "10.98",
+   "still": "11.98",
    "body": "A chunk with one topic can still lose its subject, because the search and the model read each chunk alone. Two parts with the heading \"Restart the worker\", from two runbooks, look the same to the search. [An example from Anthropic](https://www.anthropic.com/engineering/contextual-retrieval) says only \"The company's revenue grew by 3% over the previous quarter.\" The chunk names no company and no quarter.\n\nThe repair is one line on top, such as `Payment queue is stuck > Restart the worker`. You can choose between two kinds:\n\n| Header | How | Cost |\n|---|---|---|\n| Cheap | The page title and the heading, such as \"Late fees > Courtesy waiver\". The lab script `w05/chunkers.py` does this. | Nothing |\n| Rich, or contextual retrieval | An LLM writes 50 to 100 tokens on where the chunk stands in its document | One call for each chunk, one time, at ingest |\n\nIn the tests of Anthropic from 2024, the rich header alone cut failed retrievals from 5.7% to 3.7%, a 35% drop. Each call sends the whole document and one chunk. The document is the same prompt start for all its chunks, so prompt caching (w03d6) keeps the cost down.\n\nEmbed the header with the chunk, and keep it in the text that the model reads. Then both know what \"it\" refers to.",
    "refs": [
     {
@@ -207,10 +207,10 @@
    "h": "Right size, clean pages",
    "q": "How large is a good chunk, and what must you clean first?",
    "steps": [
-    11,
-    12
+    12,
+    13
    ],
-   "still": "12.98",
+   "still": "13.98",
    "body": "About 200 tokens is a good first size. [The study by Chroma](https://www.trychroma.com/research/evaluating-chunking), the company behind a popular vector database, measured two things with a strong embedding model:\n\n- Recall: the share of the needed text that retrieval found.\n- Precision: the share of the retrieved text that you needed.\n\nYou can count both by hand. The answer to Helen needs 26 words of the runbook, from \"Stop the import job first\" to the command:\n\n| Chunk | Recall | Precision |\n|---|---|---|\n| Chunk 3, cut by count, 30 words | 23 of 26 words: 88% | 23 of 30 words: 77% |\n| Chunk 2, cut at the headings, 43 words | 26 of 26 words: 100% | 26 of 43 words: 60% |\n\nThe three lost words, \"Stop the import\", changed the answer to a yes. So a high recall is not a proof: read the chunk too.\n\nThe study measured whole searches with several chunks in the prompt, so its precision is much lower:\n\n| Setting | Recall | Precision |\n|---|---|---|\n| 200 tokens, no overlap | 88.1% | 7.0% |\n| 800 tokens, 400 of overlap (an old OpenAI default) | 85.4% | 1.5% |\n\nSo the large chunks found slightly less, and they carried far more text that nobody needed. Overlap still has a use: with a small embedding model, the same study needed it to reach high recall.\n\nNo size repairs a bad page, so clean the pages before the first cut. Begin with plain text. Markdown and HTML are easy. PDFs and Word files need a parser, a program that pulls the text out of the file. Read its output, because a broken PDF often gives joined words and scrambled tables. On the JVM, [Quarkus Easy RAG](https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag-easy-rag.html), an add-on for the Quarkus Java framework, parses files with Apache Tika, which reads most office formats.\n\nThen check the folder. Helen finds a copy of a runbook there, and an old version with a year in its name. `w05/corpus_stats.py` finds such files with no model:\n\n- Count and length: a few huge files, or many almost empty ones, change your chunk plan.\n- Copies and near-copies: keep one. If three of the top five chunks are copies, two slots are wasted.\n- Menus, footers and legal lines: strip them, or they turn up as useless matches.\n- Tables: write each row as one full line with its column names, such as \"Time: Night, Team: On-call, Channel: #night.\" or \"Debit card: $3 per payment\".\n- Images: text inside them needs OCR, which turns pictures of text into text.\n- Languages: a model that learned mostly from English can match other languages poorly.\n- Old versions, such as `fees-2024.md` next to `fees.md`: keep the current one, or tag each page with a date and filter on it.\n\nKeep the headings and the metadata of each page, such as its file name and last-updated date. You need them to cite and to filter.",
    "refs": [
     {
@@ -241,10 +241,10 @@
    "h": "The full job",
    "q": "Does a better cut give a better answer?",
    "steps": [
-    13,
-    14
+    14,
+    15
    ],
-   "still": "14.98",
+   "still": "15.98",
    "body": "The new cut turned the wrong yes into a correct no. The model, the question and the runbook stayed the same. You can run this test on your laptop, and it is short:\n\n1. Cut the page two times, one time for each method.\n2. Embed the chunks of each cut, and the question.\n3. Take the best chunk of each cut, and send it to the same model at temperature 0.\n4. Compare the two answers with the page.\n\nThe answers below are real. A small local model, `qwen3.5:4b`, wrote them at temperature 0, and it got only the best chunk:\n\n| Question | Cut by count | Cut at the headings |\n|---|---|---|\n| Can I restart the worker now? | \"Yes, you can run `make restart-worker` …\" | \"No, you must first stop the import job …\" |\n| The same question for the night | \"The provided text does not mention who can help at night …\" | \"You should contact the On-call team via the #night channel.\" |\n\nYour bot sends more than one chunk, so it can sometimes repair a bad cut. Do not count on it: in our run with the best three chunks, the cut by count still gave a yes, with no word about the import job.",
    "refs": [],
    "try": {
@@ -269,10 +269,10 @@
    "h": "When to cut, and the rules",
    "q": "When do you cut, and which rules keep your chunks good?",
    "steps": [
-    15,
-    17
+    16,
+    18
    ],
-   "still": "16.98",
+   "still": "17.98",
    "body": "First ask if you need chunks at all. Then pick the method that fits your documents:\n\n| Documents | Method |\n|---|---|\n| All pages fit into the context | Send them all, and cut nothing. [Anthropic says](https://www.anthropic.com/engineering/contextual-retrieval) that this works below 200,000 tokens, about 500 pages |\n| Clean pages with headings, such as help centers and runbooks | Cut at the headings, and split long sections |\n| Text with no structure, such as chat logs | Fixed size, with a little overlap |\n\n**Read your chunks before you trust the settings.** A bad cut gives no error, so print twenty chunks, and ask of each one: does this make sense on its own?\n\nThese habits need a line of code or a setting:\n\n| Do | How |\n|---|---|\n| Keep the source file and the heading with each chunk | Store them as metadata, next to the text. Citations and debugging need both |\n| Give each chunk an id, such as `late-fees.md#2` | You can replace the chunks of one page, and leave the rest |\n| Keep ingest a script that you can run again | One command empties the old chunks of a page, cuts it, and embeds it |\n| Write down which cut made the chunks | Put the method and the size in the metadata, so two versions never mix |\n| Measure a new cut | w07d6 shows how, with a set of real questions |\n\n| Do not | What to do |\n|---|---|\n| Copy a chunk size from a blog post | Try two sizes with twenty of your own questions |\n| Split a table over two chunks | Repeat the column names in each line, or keep the table in one chunk |\n| Mix chunks of two cuts in one search | Delete by file name first, then add the new ones |\n\nIn a Postgres table with one row for each chunk, the last rule is one transaction:\n\n```sql\nBEGIN;\nDELETE FROM chunks WHERE file = 'payment-queue.md';\nINSERT INTO chunks (file, heading, body, embedding) VALUES (...);  -- one row for each new chunk\nCOMMIT;\n```",
    "refs": [
     {
@@ -553,7 +553,7 @@
    }
   ]
  },
- "lead": "At night, Helen asks the runbook bot of her team if she can restart the program that sends payments. The bot says yes. The runbook says: stop another program first, or customers pay two times. The bot got a piece that lost the start of the warning.",
+ "lead": "A bot answers from your help pages, but it reads only pieces of them. If a cut takes the warning away from the command, the bot gives a dangerous answer. In this lesson, you learn to cut pages well.",
  "form": "one-video",
  "video": "w05d2-concept"
 }

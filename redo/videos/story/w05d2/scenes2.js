@@ -3,8 +3,8 @@
   var k = KIT, S = k.S, t = k.so, w = k.work, d = k.d3, part = k.part, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, C = k.tokd;
   var P1 = '#A9BDDA', P2 = '#9CC6C2', P3 = '#CDBBDD', COL = { check: P1, restart: P2, call: P3 };
 
-  // step 7: 98 words of the runbook in the colours of its three parts, and the five chunks
-  S[7] = function () {
+  // step 8: 98 words of the runbook in the colours of its three parts, and the five chunks
+  S[8] = function () {
     var s = '', X = 96, D = 11.1, col = function (i) { return i < 5 ? '#C9D1DF' : i < 33 ? P1 : i < 72 ? P2 : P3; }, cells = function (a, b, y, h, c) { var q = '', i; for (i = a; i < b; i++) q += '<rect x="' + (X + i * D) + '" y="' + y + '" width="9" height="' + h + '" rx="2.4" fill="' + (c || col(i)) + '"/>'; return q; }, Y = [250, 296, 342, 388, 434], R = [[0, 30], [20, 50], [40, 70], [60, 90], [80, 98]], at = [L(2, '@thirty'), L(2, '@thirty#2'), L(2, '@again') + 300, L(2, '@again') + 600, L(2, '@again') + 900];
     s += w.txt(X, 132, 'The runbook, word by word', { on: 0 }, B) + part(cells(0, 98, 178, 34), KP({ on: 0 })) + part('<rect class="hl" x="' + (X - 7) + '" y="171" width="1102" height="48" rx="8"/>' + cells(0, 98, 178, 34), KP({ on: 0, now: ['1@words', '5@words'] }));
     [['Check the queue', 5], ['Restart the worker', 33], ['Who to call', 72]].forEach(function (q) { s += part(text(X + q[1] * D, 166, q[0], { c: 'k' }), KP({ on: 1, wait: 0 })); });
@@ -16,8 +16,8 @@
     return { s: s };
   };
 
-  // step 8: the real output of the script
-  S[8] = function () {
+  // step 9: the real output of the script
+  S[9] = function () {
     var s = '', X = 96, W = 1088, Y = 104, ln = function (i) { return Y + 70 + i * 34; }, q = function (i, h, b, wt, now, bad) { return w.cmd(X + 12, ln(i), W - 24, h, { on: b, now: now || [], wait: wt }, bad); };
     s += w.term(X, Y, W, 378, 'Terminal', { on: 0, now: ['1@terminal'] }) + q(0, '$ uv run python w05/chunkers.py w05/runbooks/payment-queue.md', 0, 0);
     var a = L(1, '@prints');
@@ -36,10 +36,10 @@
   // the chunk card with its header. H: the header; o1: options of the card, o2: of the header
   function chunk(x, y, W, lines, c, o1, H, o2) { return part(t.chunk(x, y, W, lines, c, { h: lines.length * 32 + 22 }), KP(o1)) + (H ? part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 56) + '" width="' + (W + 12) + '" height="52" rx="10"/><rect x="' + x + '" y="' + (y - 51) + '" width="' + W + '" height="42" rx="8" fill="#E3EAF6" stroke="' + NAVY + '" stroke-width="1.8"/>' + text(x + 22, y - 22, H, B), KP(o2)) : ''); }
 
-  // step 9: the headings in the file, three chunks, and the tool of LangChain
-  S[9] = function () {
+  // step 10: the headings in the file, three chunks, and the tool of LangChain
+  S[10] = function () {
     var s = '', X = 96, W = 572, Y = 108, R = 756, RW = 428, y = function (i) { return Y + 76 + i * 33; }, h = function (q) { return C.k(q); };
-    s += w.ide(X, Y, W, 326, 'payment-queue.md', { on: 0 }, 'Markdown');
+    s += w.ide(X, Y, W, 334, 'payment-queue.md', { on: 0 }, 'Markdown');
     [[h('# Payment queue is stuck'), ['1@heading']], [h('## Check the queue'), ['1@number', '2@check']], ['Run `make queue-status`. If more …'], [h('## Restart the worker'), ['1@number', '2@restart']], ['Stop the import job first, because …', ['5@warning']], ['… Then run `make restart-worker`. …', ['5@command']], [h('## Who to call'), ['1@number', '2@who']], ['| Night | On-call | #night |', ['5@table']]].forEach(function (l, i) { s += w.src(X + 12, y(i), W - 24, i + 1, l[0], { on: 0, now: l[1] || [] }); });
     [1, 3, 6].forEach(function (i, j) { s += part('<path d="M' + (X + 14) + ',' + (y(i) - 16.5) + ' h' + (W - 28) + '" stroke="#FFB4A2" stroke-width="2.6" stroke-dasharray="9 7" stroke-linecap="round"/>', { on: 3, cls: 'code dark', wait: L(3, '@cuts') + j * 200 }); });
     [['Check the queue', 'Is it stuck? Read the log.', P1, 108], ['Restart the worker', 'The warning and the command', P2, 220], ['Who to call', 'The full table', P3, 332]].forEach(function (q, i) {
@@ -50,8 +50,8 @@
     return { s: s };
   };
 
-  // step 10: two runbooks with the same part, and the header
-  S[10] = function () {
+  // step 11: two runbooks with the same part, and the header
+  S[11] = function () {
     var s = '', X = [96, 652], W = 532, Y = 262, one = ['Stop the import job first. If you do not', 'stop it, customers pay two times. Then', 'run make restart-worker.'], two = ['You can restart the worker at any time,', 'because an email is never sent two times.', 'Run make restart-email.'];
     s += w.txt(X[0], 134, 'payment-queue.md', { on: 0 }, B) + w.txt(X[1], 134, 'email-queue.md', { on: 1, wait: '@another' }, B);
     s += chunk(X[0], Y, W, one, P2, { on: 0, now: ['2@payments'] }, 'Payment queue is stuck &gt; Restart the worker', { on: 5, now: ['5@header', '6@header'], wait: '@payment' }) + chunk(X[1], Y, W, two, P2, { on: 1, now: ['1@email'], wait: '@email' }, 'Email queue is stuck &gt; Restart the worker', { on: 5, now: [], wait: '@restart' });
@@ -65,8 +65,8 @@
     return { s: s, go: { 3: function (mv) { k.pulse('n10', mv, [L(3, '@model')]); } } };
   };
 
-  // step 11: the test of Chroma
-  S[11] = function () {
+  // step 12: the test of Chroma
+  S[12] = function () {
     var s = '', RX = 720, y = [240, 424];
     var row = function (i, a, b, pc, on, W, useful, un) {
       var q = '', c = '', j, Y = y[i], x, yy;
@@ -87,8 +87,8 @@
     return { s: s };
   };
 
-  // step 12: the folder, the table, the picture
-  S[12] = function () {
+  // step 13: the folder, the table, the picture
+  S[13] = function () {
     var s = '', X = 96, W = 1088, Y = 352, ln = function (i) { return 180 + i * 36; };
     s += w.term(X, 106, W, 212, 'Terminal', { on: 0, now: ['2@script'] }) + w.cmd(X + 12, ln(0), W - 24, '$ uv run python w05/corpus_stats.py w05/runbooks', { on: 0, now: [] });
     s += w.cmd(X + 12, ln(1), W - 24, '89%  payment-queue-copy.md  ~  payment-queue.md', { on: 2, now: ['3@copy'], wait: '@lists' }, 1) + w.cmd(X + 12, ln(2), W - 24, 'payment-queue-2024.md: table, name looks like an old version', { on: 2, now: ['4@old'], wait: '@lists+300' }, 1) + w.cmd(X + 12, ln(3), W - 24, 'payment-queue.md: table', { on: 2, now: ['5@table'], wait: '@lists+600' });

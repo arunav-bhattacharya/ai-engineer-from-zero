@@ -2,29 +2,29 @@
 (function () {
   var k = KIT, P = PRO, S = k.S, t = k.so, w = k.work, d = k.d3, part = k.part, label = k.label, arrow = k.arrow, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, small = k.small, ONE = t.ONE, TWO = t.TWO;
 
-  // step 1: the alarm, the queue, the bot with its real answer, and the runbook
-  S[1] = function () {
-    var s = '', X = 268, W = 388, R = 700, RW = 484, q = '', i, rl = function (i) { return 262 + i * 36; };
-    s += k.person('Helen', 160, 470, 1.6, { on: 0, now: ['1@helen', '5@helen'] }) + w.tag('On duty', 160, 550, { on: 1, now: ['1@tonight'], wait: '@tonight' });
-    s += w.win(X, 112, W, 100, 'Payment app', 'serve', { on: 0, off: '2@alarm', now: ['1@app'] }) + part(k.tick(X + 32, 186) + text(X + 56, 194, 'Payments go out', w.G), KP({ on: 0, off: '2@alarm' }));
-    s += w.win(X, 112, W, 100, 'Alarm at 2:00', 'serve', { on: 2, now: ['2@alarm'], wait: '@alarm' }, '#F6E9E3') + w.txt(X + 24, 194, 'Payment queue is stuck', { on: 2, wait: '@payment' }, w.BAD);
-    for (i = 0; i < 5; i++) q += k.slip(X + 22 + i * 36, 272, .8);
-    s += part('<rect class="hl" x="' + (X - 6) + '" y="240" width="200" height="64" rx="10"/>' + q, KP({ on: 3, now: ['3@queue'], wait: '@queue' })) + w.ar('M' + (X + 196) + ',272 H' + (X + 226), [X + 238, 272], { on: 3, now: ['3@program'], wait: '@program' }) + w.block(X + 246, 244, 142, 56, 'Worker', d.CLI[0], d.CLI[1], { on: 3, now: ['3@worker'], wait: '@worker' });
-    s += w.txt(X, 334, 'Payments that wait', { on: 3, wait: '@list' }, { c: 'k' });
-    s += w.win(X, 358, W, 272, 'Runbook bot', 'chat', { on: 5, now: [], wait: '@bot' }) + d.msg(0, 424, ['The queue is stuck. Can I', 'restart the worker now?'], { on: 5, now: ['5@can'], wait: '@can' }, { right: X + W - 16 });
-    s += d.msg(X + 16, 516, ['Yes, you can run', 'make restart-worker …'], { on: 6, now: ['6@yes'], wait: '@yes' }, { fill: '#F4E2DD' }) + w.note(X + W - 14, 620, 'Real answer', { on: 6, wait: '@command' }, 'end');
-    s += w.win(R, 112, RW, 356, 'payment-queue.md', 'github', { on: 4, now: ['4@runbook'], wait: '@github' }) + w.txt(R + 24, 204, 'Payment queue is stuck', { on: 4, wait: '@runbook' }, B);
-    s += w.txt(R + 24, rl(0) - 10, 'Restart the worker', { on: 4, wait: '@tells' }, B);
-    s += part('<rect class="hl" x="' + (R + 14) + '" y="' + (rl(1) - 28) + '" width="' + (k.tw('Stop the import job first,') + 20) + '" height="38" rx="7"/>', KP({ on: 4, now: ['7@stop'], wait: '@tells' })) + part('<rect class="hl" x="' + (R + 14) + '" y="' + (rl(3) - 28) + '" width="' + (RW - 28) + '" height="38" rx="7"/>', KP({ on: 4, now: ['7@customers'], wait: '@tells' }));
-    s += ['Stop the import job first, because it', 'writes to the same queue. If you do', 'not stop it, customers pay two times.', 'Then run make restart-worker.'].map(function (q, i) { return w.txt(R + 24, rl(i + 1), q, { on: 4, wait: '@tells' }); }).join('');
-    s += w.tag('40 runbooks', R + RW - 84, 137, { on: 4, now: ['4@forty'], wait: '@forty' });
-    s += d.duo(R, 500, RW, 'Import job: another program', 'It writes into the same queue', { on: 8, now: ['8@import'], wait: '@import' }, '#C79C8C');
-    s += w.tag('Right page, wrong answer', R + RW / 2, 626, { on: 9, now: [9], wait: '@correct' });
+  // step 2: the alarm, the queue, the bot with its real answer, and the runbook
+  S[2] = function () {
+    var s = '', R = 700, RW = 484, C = 368, CW = 308, q = '', i, rl = function (i) { return 262 + i * 36; };
+    s += w.phone(96, 110, 246, { on: 0, now: ['1@phone', '4@bot'] }, { name: 'Team chat' });
+    s += part('<rect x="116" y="216" width="206" height="96" rx="20" fill="#F6E9E3" stroke="#E3C4B8" stroke-width="1.2"/>' + text(132, 246, 'Alarm, 2:00', { s: 'font-weight:650;fill:#A24B3A' }) + text(132, 273, 'The payment', {}) + text(132, 299, 'queue is stuck', {}), KP({ on: 1, off: 4, wait: '@alarm' }));
+    s += w.chat(96, 110, 246, [{ me: 1, t: 'Can I restart the worker now?', o: { on: 4, wait: '@reads' } }, { hot: 0, t: ['Yes, you can run', 'make', 'restart-worker …'], o: { on: 4, now: ['4@yes'], wait: '@yes' } }]);
+    s += w.note(96, 640, 'Real answer', { on: 4, wait: '@yes' });
+    s += k.person('Helen', C + CW / 2, 470, 1.7, { on: 0, off: '2@queue', now: ['1@helen'] });
+    for (i = 0; i < 5; i++) q += k.slip(C + 26 + i * 40, 168, .9);
+    s += part('<rect class="hl" x="' + (C - 2) + '" y="132" width="222" height="72" rx="10"/>' + q, KP({ on: 2, now: ['2@queue'], wait: '@queue' })) + w.txt(C, 236, 'Payments that wait', { on: 2, wait: '@wait' }, { c: 'k' });
+    s += w.ar('M' + (C + 84) + ',252 V292', [C + 84, 304], { on: 2, now: ['2@program'], wait: '@program' }, NAVY, { a: 90 }) + w.block(C, 310, 220, 60, 'Worker', d.CLI[0], d.CLI[1], { on: 2, now: ['2@worker', '4@worker'], wait: '@worker' }) + w.txt(C, 402, 'It sends them', { on: 2, wait: '@sends' }, { c: 'k' });
+    s += w.win(R, 110, RW, 372, 'payment-queue.md', 'github', { on: 3, now: ['3@runbook'], wait: '@github' }) + w.txt(R + 24, 204, 'Payment queue is stuck', { on: 3, wait: '@runbook' }, B);
+    s += w.txt(R + 24, rl(0) - 6, 'Restart the worker', { on: 3, wait: '@tells' }, B);
+    s += part('<rect class="hl" x="' + (R + 14) + '" y="' + (rl(1) - 24) + '" width="' + (k.tw('Stop the import job first,') + 20) + '" height="36" rx="7"/>', KP({ on: 3, now: ['5@stop'], wait: '@tells' }));
+    s += ['Stop the import job first, because it', 'writes to the same queue. If you do', 'not stop it, customers pay two times.', 'Then run make restart-worker.'].map(function (q, i) { return w.txt(R + 24, rl(i + 1) + 4, q, { on: 3, wait: '@tells' }); }).join('');
+    s += w.tag('40 runbooks', R + RW - 84, 135, { on: 3, now: ['3@forty'], wait: '@forty' });
+    s += w.tag('The bot left this out', R + RW / 2, 516, { on: 5, now: ['5@left'], wait: '@left' });
+    s += d.duo(C, 550, RW + R - C, 'Import job: another program', 'It writes into the same queue', { on: 6, now: ['6@import'], wait: '@import' }, '#C79C8C');
     return { s: s };
   };
 
-  // step 2: two chunks of the real run; the search picks the second one
-  S[2] = function () {
+  // step 3: two chunks of the real run; the search picks the second one
+  S[3] = function () {
     var s = '', X = 96, W = 560, Y1 = 146, Y2 = 334, R = 800;
     var ch = function (y, lines, c, o) { return part(t.chunk(X, y, W, lines, c, { h: lines.length * 34 + 22 }), KP(o)); };
     s += w.txt(X, 128, 'The runbook, cut by a script', { on: 0 }, B);
@@ -40,8 +40,8 @@
     return { s: s, go: { 6: function (mv) { k.pulse('n2', mv, [L(6, '@reads')]); } } };
   };
 
-  // step 3: one line and twenty pages get a list of the same length
-  S[3] = function () {
+  // step 4: one line and twenty pages get a list of the same length
+  S[4] = function () {
     var s = '', V = 720, y1 = 164, y2 = 316, i, pg = '', bar = function (y, W, n, o) { return part(text(96, y + 8, n) + '<rect x="330" y="' + (y - 13) + '" width="420" height="26" rx="6" fill="#EEF0F4"/><rect class="bar" x="330" y="' + (y - 13) + '" width="' + W + '" height="26" rx="6"/>', KP(o)); };
     for (i = 5; i >= 0; i--) pg += k.page(196 + i * 7, y2 - i * 4, 1.34, ['#8DA3C4', '#A394B8', '#93AB90', '#C07F6E', '#5E9698', '#8E9F66'][i]);
     s += part(t.chunk(96, y1 - 28, 270, ['make restart-worker'], '#8DA3C4', { h: 56 }), KP({ on: 0, now: ['4@line'] })) + part(t.hl(140, y2 - 68, 150, 122) + pg + text(306, y2 + 8, '20 pages'), KP({ on: 0, now: ['1@pages', '4@pages', '5@page'] }));
@@ -58,8 +58,8 @@
 
   function cup(x, y) { return '<g transform="translate(' + x + ' ' + y + ')"><path d="M-20,-14 H16 V4 q0,14 -14,14 h-8 q-14,0 -14,-14 Z" fill="#fff" stroke="#6E86AB" stroke-width="2"/><path d="M16,-9 h5 q8,1 8,8 q0,8 -11,9" fill="none" stroke="#6E86AB" stroke-width="2"/><path d="M-18,-9 H14" stroke="#B9875F" stroke-width="4"/><path d="M-9,-21 q-4,-5 0,-10 M3,-21 q-4,-5 0,-10" fill="none" stroke="#A9B2C4" stroke-width="2" stroke-linecap="round"/></g>'; }
 
-  // step 4: the move. Left: the house, then the new flat. Right: the large box and the small bag, near
-  S[4] = function () {
+  // step 5: the move. Left: the house, then the new flat. Right: the large box and the small bag, near
+  S[5] = function () {
     var s = '', h = t.H, f = t.F, C = { x: 816, y: 330, z: 2.1 }, G = { x: 1076, y: 356, z: 2.8 }, a = t.at(f, 30, -44), IT = ['TableLamp', 'Towels', 'Kettle', 'Books'], N = t.at(h, -40, -8), H = t.at(h, 112, -40);
     s += t.house({ on: 0, off: 4, now: ['1@move'] }) + IT.map(function (n) { return t.small(h, n, { on: 0, off: 2 }, ''); }).join('');
     s += t.who(h, 'Helen', 112, -40, { on: 0, off: 4, now: ['2@helen'] }) + part(label(H[0], 606, 'Helen', [H[0], H[1] + 6]), { on: 0, off: 4, now: ['2@helen'] });
@@ -73,8 +73,8 @@
     return { s: s };
   };
 
-  // step 5: one room, one box, and a longer label on the bag
-  S[5] = function () {
+  // step 6: one room, one box, and a longer label on the bag
+  S[6] = function () {
     var s = '', h = t.H, K1 = [-124, 0], K2 = [-86, -20], BA = [12, -6], LI = [96, -22], G = { x: 960, y: 400, z: 3.2 }, bx = function (p, a, b, o) { return t.put(h, 'MoveBox', p[0], p[1], o, .88, { label: a, sub: b }); }, lb = function (p, x, y, q, W, from) { return part(label(0, y, q, t.at(h, p[0] + (p === K1 ? -15 : 12), p[1] - 16, p === K1 ? 9 : 4), { left: x, from: from }), { on: 5, now: ['5@label'], wait: W }); };
     s += t.house({ on: 0 }) + t.small(h, 'Plates', { on: 0, off: '3@two' }, '') + t.who(h, 'Helen', -40, -34, { on: 0, now: ['1@helen', '4@she'] });
     s += bx(K1, 'Kitchen', 'pans', { on: 1, now: ['1@room'], wait: '@room' }) + bx(BA, 'Bath', '', { on: 2, now: ['2@box'], wait: '@box' }) + bx(K2, 'Kitchen', 'plates', { on: 3, now: ['3@two'], wait: '@two' }) + bx(LI, 'Living', 'room', { on: 3, now: [], wait: '@two+700' });
@@ -84,8 +84,8 @@
     return { s: s };
   };
 
-  // step 6: the two sides, one row at a time
-  S[6] = function () {
+  // step 7: the two sides, one row at a time
+  S[7] = function () {
     var s = '', X = 96, Y = 112, C = [X + 176, 640, 850], H = 88, cy = function (i) { return Y + 62 + i * H + H / 2; }, pic = function (i, svg, on, W) { return part(svg, KP({ on: on, wait: W })); };
     s += d.table(X, Y, 1088, [C[0], 640], ['At the move', 'In the software'], [
       [['A room', 2, '@room'], ['One part of a page, under its heading', 2, '@part']],

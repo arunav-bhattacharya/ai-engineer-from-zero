@@ -21,41 +21,51 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One wrong yes at night |  | 44 s |
-| 2 | The bot reads only a piece |  | 28 s |
-| 3 | Why do we cut a page? |  | 37 s |
-| 4 | One large box, one small bag |  | 32 s |
-| 5 | One room, one box, a full label |  | 23 s |
-| 6 | From boxes to chunks |  | 31 s |
-| 7 | Cut by count |  | 29 s |
-| 8 | Read the five chunks |  | 33 s |
-| 9 | Cut at the headings |  | 36 s |
-| 10 | A header on each chunk |  | 37 s |
-| 11 | How large is a good chunk? |  | 42 s |
-| 12 | Clean the pages first |  | 38 s |
-| 13 | The full job: a better cut |  | 28 s |
-| 14 | The full job: ask again |  | 41 s |
-| 15 | When to cut, and how |  | 35 s |
-| 16 | Dos and don’ts |  | 39 s |
-| 17 | The whole picture, and your turn |  | 36 s |
+| 1 | The warning that fell away |  | 40 s |
+| 2 | One wrong yes at night |  | 34 s |
+| 3 | The bot reads only a piece |  | 28 s |
+| 4 | Why do we cut a page? |  | 37 s |
+| 5 | One large box, one small bag |  | 32 s |
+| 6 | One room, one box, a full label |  | 23 s |
+| 7 | From boxes to chunks |  | 31 s |
+| 8 | Cut by count |  | 29 s |
+| 9 | Read the five chunks |  | 33 s |
+| 10 | Cut at the headings |  | 36 s |
+| 11 | A header on each chunk |  | 37 s |
+| 12 | How large is a good chunk? |  | 42 s |
+| 13 | Clean the pages first |  | 38 s |
+| 14 | The full job: a better cut |  | 28 s |
+| 15 | The full job: ask again |  | 41 s |
+| 16 | When to cut, and how |  | 35 s |
+| 17 | Dos and don’ts |  | 39 s |
+| 18 | The whole picture, and your turn |  | 36 s |
 
-Total: about 9:48.
+Total: about 10:18.
 
-### 1. One wrong yes at night
+### 1. The warning that fell away
+
+**Picture:** A developer with a phone and a large help page, a thick slab that a blade cuts into three pieces. The blue piece with the warning turns to clay and falls. The question, and the wrong reply right below it. Then the name of the topic.
+
+1. At night, all payments stop, and a developer asks the help bot: can I restart the program?
+2. The help page has the answer, but it is long, so a script cuts it into pieces for the search.
+3. One cut goes through a sentence, and its start falls away: the warning to stop the import first.
+4. An AI model gets only the lower piece, and it writes: yes, restart the program.
+5. It sounds sure, but now customers pay two times, and no error comes.
+6. These pieces are called chunks, and to cut a page into them is called chunking.
+7. In this video, you see where to cut, what to write on each piece, and how to test it.
+
+### 2. One wrong yes at night
 
 **Picture:** Helen, the alarm, the bot in the team chat with its real answer, and the runbook with the line that the bot did not see.
 
-1. Helen is a developer, and tonight she must repair the payment app if it breaks.
-2. At two in the morning, an alarm comes: the payment queue is stuck.
-3. The queue is a list of payments that wait, and a program, the worker, sends them.
-4. Her team has forty runbooks on GitHub. A runbook is a page that tells how to repair one problem.
-5. A bot reads the runbooks, so Helen asks it: can I restart the worker now?
-6. The bot says yes, and it gives her the command.
-7. But the runbook says: stop the import job first, or customers pay two times.
-8. The import job is another program, and it writes payments into the same queue.
-9. The page is correct, so why is the answer wrong?
+1. The developer is Helen, and the alarm on her phone says: the payment queue is stuck.
+2. The queue is a list of payments that wait, and a program, the worker, sends them.
+3. Her team has forty runbooks on GitHub. A runbook is a page that tells how to repair one problem.
+4. A bot reads the runbooks, and it tells Helen: yes, you can restart the worker.
+5. Helen opens the runbook, and she finds the line that the bot left out: stop the import job first.
+6. The import job is another program, and it writes payments into the same queue.
 
-### 2. The bot reads only a piece
+### 3. The bot reads only a piece
 
 **Picture:** The runbook at the left, the piece that the search picked, and the first words of the piece in red.
 
@@ -66,7 +76,7 @@ Total: about 9:48.
 5. Which job? The words, stop the import job, are only in the chunk before.
 6. The model reads only this chunk, so it cannot know what to stop.
 
-### 3. Why do we cut a page?
+### 4. Why do we cut a page?
 
 **Picture:** A short text and a long runbook go through the embedding model. Both lists have the same length.
 
@@ -79,7 +89,7 @@ Total: about 9:48.
 7. A short chunk with one topic fits much better, so the cut is necessary.
 8. But the place of the cut decides if the chunk is good.
 
-### 4. One large box, one small bag
+### 5. One large box, one small bag
 
 **Picture:** The comparison starts: the old house, one very large box with the label various, and a small bag with the label screws.
 
@@ -91,7 +101,7 @@ Total: about 9:48.
 6. Helen held the bag and asked: for which piece of furniture?
 7. The large box had too many subjects, and the small bag lost its subject.
 
-### 5. One room, one box, a full label
+### 6. One room, one box, a full label
 
 **Picture:** The same house, now with one box for each room. The bag gets a longer label.
 
@@ -101,7 +111,7 @@ Total: about 9:48.
 4. On the small bag she wrote a little more: screws, for the bed.
 5. Now each box had one subject, and each label made sense alone.
 
-### 6. From boxes to chunks
+### 7. From boxes to chunks
 
 **Picture:** A table with two columns: at the move, in the software. One row at a time.
 
@@ -113,7 +123,7 @@ Total: about 9:48.
 6. One thing is different: Helen can open a box and look.
 7. The bot cannot look into the other chunks, because it gets only the ones that the search picks.
 
-### 7. Cut by count
+### 8. Cut by count
 
 **Picture:** The runbook as a row of ninety-eight words in three colours, and under it the five chunks of the script.
 
@@ -124,7 +134,7 @@ Total: about 9:48.
 5. The runbook has ninety-eight words, and the script makes five chunks.
 6. This cut works for any text, but it is blind: it does not see where a topic ends.
 
-### 8. Read the five chunks
+### 9. Read the five chunks
 
 **Picture:** The terminal with the real chunks of the script. Three of them get a mark: two topics, which job, the night row.
 
@@ -135,7 +145,7 @@ Total: about 9:48.
 5. But the cut goes through the table, so the row for the night is missing.
 6. Each chunk is real text from the page, but not one of them is safe to use alone.
 
-### 9. Cut at the headings
+### 10. Cut at the headings
 
 **Picture:** The Markdown file in the editor with its three headings, and three chunks with one topic each. Under it the tool of LangChain.
 
@@ -147,7 +157,7 @@ Total: about 9:48.
 6. You do not have to write this cut: LangChain has a tool for it, the Markdown header text splitter.
 7. If one part is too long, cut it again inside, by count.
 
-### 10. A header on each chunk
+### 11. A header on each chunk
 
 **Picture:** Two runbooks have a part with the same name. Then each chunk gets its header line.
 
@@ -159,7 +169,7 @@ Total: about 9:48.
 6. The header goes into the list of numbers, and into the text that the model reads.
 7. Now both know which worker this chunk is about.
 
-### 11. How large is a good chunk?
+### 12. How large is a good chunk?
 
 **Picture:** The test by Chroma: what the search found, and how much of it was useful.
 
@@ -173,7 +183,7 @@ Total: about 9:48.
 8. Of one hundred tokens from the large chunks, not even two were useful.
 9. So start with about two hundred tokens, and then test other sizes with your own questions.
 
-### 12. Clean the pages first
+### 13. Clean the pages first
 
 **Picture:** The folder of runbooks with a copy and an old version, and a table row that turns into a full line.
 
@@ -185,7 +195,7 @@ Total: about 9:48.
 6. So the new script writes each row as one full line: time, night, team, on call.
 7. And text in a picture must become real text, because the script cannot read a picture.
 
-### 13. The full job: a better cut
+### 14. The full job: a better cut
 
 **Picture:** A list of five questions with an answer and a tick. At the right: the chunk, the headings, the header, the row.
 
@@ -195,7 +205,7 @@ Total: about 9:48.
 4. Question three: does the chunk make sense alone? With the header, it names the queue.
 5. Question four: is the table complete? Each row is now one full line, also the row for the night.
 
-### 14. The full job: ask again
+### 15. The full job: ask again
 
 **Picture:** The same list. At the right: the script makes new lists, and the bot gives two correct answers.
 
@@ -208,7 +218,7 @@ Total: about 9:48.
 7. Now the bot finds the full line, and it names the team on call.
 8. The model is the same and the question is the same. Only the cut is new.
 
-### 15. When to cut, and how
+### 16. When to cut, and how
 
 **Picture:** Three questions from top to bottom, and the best choice for each one at the right.
 
@@ -221,7 +231,7 @@ Total: about 9:48.
 7. Is it text with no parts, for example a long chat?
 8. Then cut by count, with a little overlap.
 
-### 16. Dos and don’ts
+### 17. Dos and don’ts
 
 **Picture:** Two columns: four things to do, three things not to do, each with its reason.
 
@@ -234,7 +244,7 @@ Total: about 9:48.
 7. Do not cut through a table, because a row without its names says nothing.
 8. Do not keep old chunks after a new cut, because the search can still pick them.
 
-### 17. The whole picture, and your turn
+### 18. The whole picture, and your turn
 
 **Picture:** The way from the pages to the answer in five pictures. Under it: what the viewer can do today.
 

@@ -3,8 +3,8 @@
   var k = KIT, S = k.S, t = k.so, w = k.work, d = k.d3, part = k.part, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, B = w.B, KP = w.KP, C = t.COL, X = 580, W = 604;
   var Q = [['What did the bot read?', 'data', 'A chunk that lost its start'], ['Where does the topic end?', 'code', 'At the next heading'], ['Does it make sense alone?', 'code', 'Yes: the header says which'], ['Is the table complete?', 'data', 'Yes: one line for each row'], ['Is the answer correct?', 'chat', 'Yes: stop the import job first']];
 
-  // step 13: four repairs. The three chunks at the right grow from step to step
-  S[13] = function () {
+  // step 14: four repairs. The three chunks at the right grow from step to step
+  S[14] = function () {
     var s = '', z = [1, '@five'], Y = [196, 366, 536], HD = ['Payment queue is stuck &gt; Check the queue', 'Payment queue is stuck &gt; Restart the worker', 'Payment queue is stuck &gt; Who to call'];
     s += d.list(Q, [{ num: z, now: ['2@one'], q: [2, '@what'], ans: [2, '@lost'] }, { num: [1, '@five+150'], now: ['3@two'], q: [3, '@where'], ans: [3, '@next'] }, { num: [1, '@five+300'], now: ['4@three'], q: [4, '@does'], ans: [4, '@names'] }, { num: [1, '@five+450'], now: ['5@four'], q: [5, '@is'], ans: [5, '@full'] }, { num: [1, '@five+600'] }]);
     s += part(t.chunk(X, 140, W, ['job first, because it writes to the same', 'queue. If you do not stop it, customers', 'pay two times. Then run make …'], '#C07F6E', { h: 118 }), KP({ on: 0, off: '3@next', now: ['2@chunk'] })) + d.ring(X + 20, 149, k.tw('job first,') + 10, 38, { on: 2, off: '3@next', wait: '@start' }, 1) + w.ltag('Stop the import … is missing', X, 292, { on: 2, off: '3@next', now: ['2@lost'], wait: '@lost' });
@@ -14,29 +14,29 @@
     return { s: s, dy: 6 };
   };
 
-  // step 14: new lists, then two questions with the real answers
-  S[14] = function () {
+  // step 15: new lists, then two questions with the real answers
+  S[15] = function () {
     var s = '', z = [0, 0], old = { q: z, ans: z };
     s += d.list(Q, [old, old, old, old, { now: ['3@five'], q: [3, '@is'], ans: [5, '@no'] }]);
-    s += w.term(X, 112, W, 142, 'Terminal', { on: 0, now: ['1@runs'] }) + w.cmd(X + 12, 174, W - 24, '$ uv run python w05/ask_runbook.py', { on: 0, now: ['1@runs'] }) + w.cmd(X + 12, 206, W - 24, '=== AT THE HEADINGS: 3 chunks,', { on: 2, now: ['2@list'], wait: '@new' }) + w.cmd(X + 12, 238, W - 24, 'the search picks chunk 2', { on: 4, now: ['4@picks'], wait: '@picks' });
-    s += w.win(X, 266, W, 368, 'Runbook bot', 'chat', { on: 3, now: [], wait: 0 });
-    s += d.msg(0, 324, ['Can I restart the worker now?'], { on: 3, now: ['3@question'], wait: '@asks' }, { right: X + W - 16 }) + part(t.lens(X + 34, 398) + text(X + 66, 406, 'Payment queue is stuck &gt; Restart the worker', { c: 'k' }), KP({ on: 4, wait: '@picks' }));
-    s += d.msg(X + 16, 432, ['No, you must first stop the import job …'], { on: 5, now: ['5@no'], wait: '@no' }, { fill: '#DDE9DF' });
-    s += d.msg(0, 496, ['Who can help me at night?'], { on: 6, now: ['6@who'], wait: '@who' }, { right: X + W - 16 }) + d.msg(X + 16, 560, ['You should contact the On-call team …'], { on: 7, now: ['7@team'], wait: '@names' }, { fill: '#DDE9DF' }) + w.note(X + W - 14, 624, 'Real answers', { on: 5, wait: '@no' }, 'end');
+    var TX = 562, TW = 350, PX = 928, tl = function (i) { return 184 + i * 34; };
+    s += w.term(TX, 110, TW, 250, 'Terminal', { on: 0, now: ['1@runs'] }) + w.cmd(TX + 12, tl(0), TW - 24, '$ uv run python \\', { on: 0, now: ['1@runs'] }) + w.cmd(TX + 12, tl(1), TW - 24, '  w05/ask_runbook.py', { on: 0, now: ['1@runs'] }) + w.cmd(TX + 12, tl(2), TW - 24, '=== AT THE HEADINGS:', { on: 2, now: ['2@list'], wait: '@new' }) + w.cmd(TX + 12, tl(3), TW - 24, '3 chunks,', { on: 2, now: ['2@list'], wait: '@new' }) + w.cmd(TX + 12, tl(4), TW - 24, 'the search picks chunk 2', { on: 4, now: ['4@picks'], wait: '@picks' });
+    s += part('<rect class="hl" x="' + (TX - 6) + '" y="380" width="' + (TW + 12) + '" height="140" rx="20"/><rect class="sheet" x="' + TX + '" y="386" width="' + TW + '" height="128" rx="14"/>' + t.lens(TX + 34, 420) + text(TX + 66, 428, 'Chunk 2, its header', B) + text(TX + 24, 466, 'Payment queue is stuck', { c: 'k' }) + text(TX + 24, 494, '&gt; Restart the worker', { c: 'k' }), KP({ on: 4, now: ['4@picks'], wait: '@picks' }));
+    s += w.phone(PX, 110, 256, { on: 2, now: [], wait: '@new' }, { name: 'Runbook bot' }) + w.chat(PX, 110, 256, [{ me: 1, t: ['Can I restart', 'the worker now?'], o: { on: 3, now: ['3@question'], wait: '@asks' } }, { t: ['No, you must first', 'stop the import', 'job …'], o: { on: 5, now: ['5@no'], wait: '@no' } }, { me: 1, t: ['Who can help me', 'at night?'], o: { on: 6, now: ['6@who'], wait: '@who' } }, { t: ['You should contact', 'the On-call team …'], o: { on: 7, now: ['7@team'], wait: '@names' } }], { at: 98, gap: 10 });
+    s += w.note(PX - 16, 630, 'Real answers', { on: 5, wait: '@no' }, 'end');
     s += w.tag('Only the cut is new', 322, 616, { on: 8, now: ['8@cut'], wait: '@only' });
     return { s: s, dy: 6 };
   };
 
-  // step 15: three questions
-  S[15] = function () {
+  // step 16: three questions
+  S[16] = function () {
     return { s: d.when([
       ['Do all pages fit into the context?', 'The text that the model reads at one time', 'Yes', 'Send all, cut nothing', 'Up to about 500 pages', 2, 3, '@context', '@yes', '@nothing', 'No'],
       ['Do your pages have headings?', 'Runbooks, help pages', 'Yes', 'Cut at the headings', 'And a header on each chunk', 5, 6, '@runbooks', '@yes', '@header', 'No'],
       ['Is it text with no parts?', 'For example a long chat', 'Yes', 'Cut by count', 'With a little overlap', 7, 8, '@example', '@cut', '@overlap']], { n: 1, nw: '@three', w: 524, rx: 790, g: 160, y: 124 }) + w.note(790, 246, 'Limit from Anthropic, 2024', { on: 4, wait: '@anthropic' }), dy: 6 };
   };
 
-  // step 16
-  S[16] = function () {
+  // step 17
+  S[17] = function () {
     return { s: d.dos([
       ['Read 20 chunks alone', 'A bad cut gives no error', 2, '@read', '@error'],
       ['Put a header on each chunk', 'Page name and heading cost nothing', 3, '@put', '@costs'],
@@ -47,8 +47,8 @@
       ['Keep old chunks after a new cut', 'The search can still pick them', 8, '@keep', '@search']]), dy: 4 };
   };
 
-  // step 17: five stations, and the work for today
-  S[17] = function () {
+  // step 18: five stations, and the work for today
+  S[18] = function () {
     var s = '', cx = [176, 408, 640, 872, 1104], y = 200, name = ['Clean pages', 'Cut at headings', 'Add a header', 'List of numbers', 'Search, model'], wd = [[2, '@clean'], [2, '@cut'], [2, '@header'], [3, '@list'], [4, '@search']], pic = [
       k.page(cx[0] - 10, y - 4, 1.7, P(0)) + k.page(cx[0] + 10, y + 6, 1.7, P(1)),
       [0, 1, 2].map(function (i) { return '<rect fill="#fff" stroke="#C3CAD8" stroke-width="1.4" x="' + (cx[1] - 62) + '" y="' + (y - 52 + i * 38) + '" width="124" height="32" rx="6"/><rect x="' + (cx[1] - 62) + '" y="' + (y - 52 + i * 38) + '" width="8" height="32" rx="3" fill="' + C[i] + '"/><path d="M' + (cx[1] - 42) + ',' + (y - 36 + i * 38) + ' h' + [84, 70, 52][i] + '" stroke="#C9D1DF" stroke-width="6" stroke-linecap="round"/>'; }).join(''),
