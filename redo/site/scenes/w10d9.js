@@ -1,4 +1,4 @@
-/* w10d9 · CI/CD: eval gates and deploy: the stage is the map of the page. Six steps, with the names and the order of the six
+/* w10d9 · CI/CD: eval gates and deploy: the stage is the map of the page. Seven steps, with the names and the order of the seven
    parts (content/w10d9.tour.json). The pipeline is the hub: Sam -(-V)-> Pipeline; `in` (the loops, the tests, the pins) -(-U)-> Pipeline
    -(-U)-> `near` (the bot, a filter, a gate, the secrets, Cloud Run) -(-U)-> `far`, and `near` -(-V)-> `low`. Each step is data: objects, links and beats. */
 (function () {
@@ -24,7 +24,7 @@
     { t: 'Three loops', obj: { who: SAM, hub: CI, near: ['Bill-pay bot', 'app'], far: ['Mia', 'person', { role: 'customer', cut: 'bob', hair: '#5A3A28', shirt: '#6F87B0', skin: 'light' }], low: ['Chat model', 'model'], in: ['Three loops', 'form', { rows: [{}, {}, {}] }] },
       links: [SH, HI, HN, ['nf', 'near', 'far', 'both', 'V'], ['nl', 'near', 'low', 'both', 'V']], label: 'Sam sends a change of the bill-pay bot into the pipeline. The unit tests pass. The pipeline has three loops: each pull request, each merge and each night.',
       beats: [
-        { hi: 'who', hot: 'sh', ask: 'Raise the bar from 0.5 to 0.6.', go: [['sh', 'req']] },
+        { hi: 'who', hot: 'sh', ask: 'Raise the bar from 0.5 to 0.7.', go: [['sh', 'req']] },
         { hi: 'hub', hot: '', note: { hub: ['unit tests: pass', 'mint'], low: ['never asked', 'danger'] } },
         { hi: 'hub in', hot: 'hi', set: { in: { rows: [r('change'), r('merge'), r('night')] } }, go: [['hi', 'msg'], ['hi', 'msg', 350], ['hi', 'msg', 700]] }] },
     { t: 'Cheap checks first', obj: { who: SAM, hub: CI, near: ['Path filter', 'gate', { state: 'open' }], far: ['Smoke eval', 'table', { rows: 3, cols: 2 }], low: ['Main branch', 'box', { mat: 'blue' }], in: ['Fast tests', 'form', { rows: [r('lint'), r('API'), r('page')] }] },
@@ -33,11 +33,11 @@
         { hi: 'in', hot: 'hi', set: { in: { rows: [r('lint', 'ok'), r('API', 'ok'), r('page', 'ok')] } }, note: { in: ['a fake model', 'mint'] }, go: [['hi', 'msg']] },
         { hi: 'near far', hot: 'hn nf', note: { near: ['an AI file: run', 'violet'] }, go: [['hn', 'req'], ['nf', 'req', 1000]] },
         { hi: 'near low', hot: 'sh hn nl', ask: 'I fixed a typo in the README.', note: { near: ['README: skip', 'sand'], low: ['merge open', 'mint'] }, go: [['hn', 'msg'], ['nl', 'msg', 1000]] }] },
-    { t: 'Compare with main', obj: { who: SAM, hub: CI, near: ['Eval gate', 'gate', { state: 'open' }], far: ['Main results', 'ledger', { rows: 9 }], low: ['Main branch', 'box', { mat: 'blue' }], in: ['This change', 'form', { rows: [{}, {}] }] },
-      links: [SH, ['hi', 'hub', 'in', 'both'], HN, ['nf', 'far', 'near', 'end', 'V'], NL], label: 'The change of Sam passes 7 of 10 smoke cases, and main passes 9. The gate allows one lost case, so it blocks the merge.',
+    { t: 'Compare with main', obj: { who: SAM, hub: CI, near: ['Eval gate', 'gate', { state: 'open' }], far: ['Main results', 'ledger', { rows: 8 }], low: ['Main branch', 'box', { mat: 'blue' }], in: ['This change', 'form', { rows: [{}, {}] }] },
+      links: [SH, ['hi', 'hub', 'in', 'both'], HN, ['nf', 'far', 'near', 'end', 'V'], NL], label: 'The change of Sam passes 6 of 10 smoke cases, and main passes 8. The gate allows one lost case, so it blocks the merge.',
       beats: [
-        { hi: 'in', hot: 'hi', set: { in: { rows: [r('7 pass', 'ok'), r('3 fail', 'bad')] } }, note: { in: ['7 of 10', 'danger'] }, go: [['hi', 'msg', 0, 1]] },
-        { hi: 'far', hot: 'nf', note: { far: ['9 of 10', 'mint'] }, go: [['nf', 'msg']] },
+        { hi: 'in', hot: 'hi', set: { in: { rows: [r('6 pass', 'ok'), r('4 fail', 'bad')] } }, note: { in: ['6 of 10', 'danger'] }, go: [['hi', 'msg', 0, 1]] },
+        { hi: 'far', hot: 'nf', note: { far: ['8 of 10', 'mint'] }, go: [['nf', 'msg']] },
         { hi: 'near', hot: 'hn', set: { near: { state: 'closed' } }, note: { near: ['2 lost, 1 allowed', 'danger'] }, go: [['hn', 'poison']] },
         { hi: 'who', hot: 'sh', ask: 'Back to 0.5.', go: [['sh', 'req']] }] },
     { t: 'Cost limits and keys', obj: { who: SAM, hub: CI, near: ['GitHub secrets', 'vault'], far: ['Paid judge', 'model', { mat: 'purple' }], low: ['A stranger', 'person', { role: 'person', cut: 'crop', hair: '#8C9099', shirt: '#7C5468', skin: 'light' }], in: ['Local model', 'model', { mat: 'green' }] },
@@ -59,7 +59,13 @@
         { hi: 'who in', hot: 'hi', set: { in: { rows: [r('code', 'ok'), r('image', 'ok'), r('model', 'ok')] } }, go: [['hi', 'msg']] },
         { hi: 'low', hot: 'nl', note: { low: ['hidden answers', 'violet'], far: ['all users', 'mint'] }, go: [['nl', 'msg']] },
         { hi: 'low', hot: 'nl nf', set: { near: { route: 'both' } }, note: { low: ['10% of users', 'sand'], far: ['90% of users', 'mint'] }, go: [['nl', 'back'], ['nf', 'back'], ['nf', 'back', 300], ['nf', 'back', 600]] },
-        { hi: 'low', hot: 'nl', set: { near: { route: 'low' } }, note: { low: ['all users', 'mint'], far: ['kept', 'sand'] }, go: [['nl', 'back'], ['nl', 'back', 300], ['nl', 'back', 600]] }] }
+        { hi: 'low', hot: 'nl', set: { near: { route: 'low' } }, note: { low: ['all users', 'mint'], far: ['kept', 'sand'] }, go: [['nl', 'back'], ['nl', 'back', 300], ['nl', 'back', 600]] }] },
+    { t: 'How much pipeline do you need?', obj: { who: SAM, hub: CI, near: ['Eval gate', 'gate', { state: 'open' }], far: ['The team', 'person', { role: 'engineer', cut: 'pony', hair: '#5B3A2A', shirt: '#5E9698', skin: 'light' }], low: ['Customers', 'person', { role: 'customer', cut: 'bob', hair: '#5A3A28', shirt: '#6F87B0', skin: 'light' }], in: ['Fast tests', 'form', { rows: [r('lint', 'ok'), r('API', 'ok'), r('page', 'ok')] }] },
+      links: [SH, HI, HN, NF, NL], label: 'A demo needs only fast tests. A bot for the team needs the eval and the gate. A bot for customers also needs a start without users and a way back.',
+      beats: [
+        { hi: 'who in', hot: 'sh hi', note: { in: ['a demo', 'sand'] }, go: [['hi', 'msg']] },
+        { hi: 'near far', hot: 'hn nf', note: { near: ['the eval decides', 'violet'] }, go: [['hn', 'req'], ['nf', 'back', 1000]] },
+        { hi: 'low', hot: 'nl', note: { low: ['no users first', 'mint'] }, go: [['nl', 'back']] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

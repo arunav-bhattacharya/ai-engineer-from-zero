@@ -40,5 +40,5 @@
       'Four bars on one scale: the list price of one million input tokens. Haiku 5.5 costs $0.10, a bar too thin to see. Sonnet 5.5 costs $2, 20 times Haiku. Opus 5.5 costs $4, 40 times Haiku. Fable 5.1 costs $10, 100 times Haiku.');
   }
 
-  window.LESSON_FIGS = { route: route, prices: prices };
+  window.LESSON_FIGS = { route: route };
 })();

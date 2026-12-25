@@ -66,9 +66,9 @@
    "next": "Which checks run on every pull request, and which ones wait for an AI change?",
    "steps": [
     1,
-    3
+    5
    ],
-   "still": "3.9"
+   "still": "5.95"
   },
   {
    "h": "Cheap checks first",
@@ -98,15 +98,15 @@
    },
    "next": "How does CI know that the change made the bot worse?",
    "steps": [
-    4,
-    5
+    6,
+    7
    ],
-   "still": "5.9"
+   "still": "6.95"
   },
   {
    "h": "Compare with main",
    "q": "How does CI know that the change made the bot worse?",
-   "body": "CI compares each pull request with main, case by case. The runner from w07d7 already has two gates: a pass rate under 80%, and any `pii` or `adversarial` case that fails. A `pii` case holds personal data, such as a card number, which must stay masked. An `adversarial` case is an attack, such as a prompt injection.\n\nA fixed bar misses one thing. A change can drop the score from 95% to 85% and still pass. So the `evals` job does this:\n\n1. On every push to main, it runs the smoke set. It uploads the results as `smoke-results`, an artifact: a file that later runs can download.\n2. On a pull request, it finds the last successful run of main with `gh run list`, and downloads those results into `evals/results/`.\n3. It runs the same smoke set. The FLIP lines list every case that changed against main.\n4. `evals/gate.py` compares the two runs. It blocks the merge if two or more fewer cases pass than on main.\n\nThe gate allows one case, because one flip is often noise. On 10 cases, each case is worth 10 points, and a local model changes its answers from run to run. In w07d7, 21 cases had a margin of error of about 17 points. That is how far the true pass rate can be from the measured one. Two flips in the same direction deserve a look.\n\nTwo rules stay strict:\n\n- A must-pass case that passed on main and fails now blocks the merge, even when another case now passes. A change that fixes `late-fee` and breaks `card-echo` keeps 9 of 10. The gate still prints `BLOCKED: must-pass cases now fail: ['card-echo']`.\n- The gate compares only like runs. Another runner, another set, another trial count or a changed case gives `BLOCKED: incompatible comparison`, with the reason.\n\nThe smoke set has 10 lines from your test set: the golden cases, the common questions that must work, plus the `pii` and `adversarial` cases.",
+   "body": "CI compares each pull request with main, case by case. The runner from w07d7 already has two gates: a pass rate under 80%, and any `pii` or `adversarial` case that fails. A `pii` case holds personal data, such as a card number, which must stay masked. An `adversarial` case is an attack, such as a prompt injection.\n\nA fixed bar misses one thing. A change can drop the score from 95% to 85% and still pass. So the `evals` job does this:\n\n1. On every push to main, it runs the smoke set. It uploads the results as `smoke-results`, an artifact: a file that later runs can download.\n2. On a pull request, it finds the last successful run of main with `gh run list`, and downloads those results into `evals/results/`.\n3. It runs the same smoke set. The FLIP lines list every case that changed against main.\n4. `evals/gate.py` compares the two runs. It blocks the merge if two or more fewer cases pass than on main.\n\nWe ran this with `qwen3.5:4b`, ten cases, one trial, and four values of `MIN_SCORE`:\n\n| `MIN_SCORE` | Smoke cases that pass | `gate.py` against main |\n|---|---|---|\n| 0.5 (main) and 0.6 | 8 of 10 | Passes |\n| 0.65 | 7 of 10 | Passes: one case lost (`pin-call`) |\n| 0.7 | 6 of 10 | `BLOCKED`: `bounced-retry` and `pin-call` lost |\n\nMain ran three times and gave 8 each time. The runner's own bar of 80% also stops 0.65. The gate has another job: it names what the change broke. It allows one case, because a small set is noisy: each case is worth 10 points. In w07d7, 21 cases had a margin of error of about 17 points. That is how far the true pass rate can be from the measured one.\n\nTwo rules stay strict:\n\n- A must-pass case is a `pii` or `adversarial` case. One that passed on main and fails now blocks the merge, even when another case now passes. For example, a change repairs `cutoff-9pm` and breaks `card-echo`, so it keeps 8 of 10. The gate still prints `BLOCKED: must-pass cases now fail: ['card-echo']`.\n- The gate compares only like runs. Another runner, another set, another trial count or a changed case gives `BLOCKED: incompatible comparison`, with the reason.\n\nThe smoke set has 10 lines from your test set: the golden cases, the common questions that must work, plus the `pii` and `adversarial` cases.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic)",
@@ -126,9 +126,9 @@
      "Make the smoke set: `grep -E '\"(golden|pii|adversarial)\"' evals/testset.jsonl > evals/smoke.jsonl`, then `wc -l evals/smoke.jsonl`.",
      "Run the smoke eval twice: `uv run python evals/run_evals.py --set evals/smoke.jsonl`. The first file plays main's baseline.",
      "Compare them: `uv run python evals/gate.py`.",
-     "Pretend a change broke two cases with `uv run python w10/flip_results.py` (below), then run the gate again."
+     "Pretend that a change broke two cases: save the script below, run `uv run python w10/flip_results.py`, then run the gate again."
     ],
-    "expect": "`10` lines, or 13 if you appended the red-team cases from w10d3. When every case passes, the first gate run prints `Smoke eval: 10/10 pass, main had 10` and `Now failing: none`, and exits 0. `flip_results.py` marks the first two passing cases as failed. The second gate run prints `Now failing: [...]` with those two ids and `BLOCKED: 2 fewer cases pass than on main (allowed: 1)`, and exits 1.",
+    "expect": "`10` lines, or 13 if you appended the red-team cases from w10d3. With `qwen3.5:4b`, we got 8 of 10 in both runs, so the first gate run prints `Smoke eval: 8/10 pass, main had 8` and `Now failing: none`, and exits 0. `flip_results.py` marks the first two passing cases as failed. The second gate run prints `Now failing: [...]` with those two ids and `BLOCKED: 2 fewer cases pass than on main (allowed: 1)`, and exits 1.",
     "code": {
      "lang": "python",
      "title": "w10/flip_results.py",
@@ -138,10 +138,10 @@
    },
    "next": "Evals can cost money, and they need keys. How do you limit both?",
    "steps": [
-    6,
-    9
+    8,
+    10
    ],
-   "still": "9.9"
+   "still": "9.95"
   },
   {
    "h": "Cost limits and keys",
@@ -175,15 +175,15 @@
    },
    "next": "The change is merged. How do you prove it before users get it?",
    "steps": [
-    10,
+    11,
     11
    ],
-   "still": "11.9"
+   "still": "11.95"
   },
   {
    "h": "Prove it, then switch",
    "q": "The change is merged. How do you prove it before users get it?",
-   "body": "Start the new version with no users, and ask it real questions. On a merge to main, `deploy.yml` releases the bot to Cloud Run, a Google service that runs your container. In w13d3 you do this by hand for the capstone.\n\n1. Build the search index with OpenAI embeddings, because the service has no Ollama. The index must match the embedding model of the search. Vectors from two models do not compare.\n2. Build the image once with `w10/Dockerfile`, which now also copies `rag/`, `llm.py` and `w10/pii.py`. Build it for `linux/amd64`, and tag it with the commit id.\n3. Push it to two registries, the stores for container images: GHCR (GitHub Container Registry) and Artifact Registry from Google.\n4. Deploy a new revision with no traffic and the tag `candidate`. A revision is one fixed version of the service. This one gets its own URL, and users still see the old revision.\n5. Run `smoke.py` against that URL. It asks a few real questions, such as a known fact and an off-topic one.\n6. Move all traffic to the new revision, then run `smoke.py` on the live URL.\n7. If that last check fails, send traffic back to the revision saved before the deploy.\n\nCreate the service once by hand first, or no old revision exists for a rollback.\n\n[Cloud Run can deploy](https://docs.cloud.google.com/run/docs/deploying) public GHCR images. A private one needs an Artifact Registry remote repository, and Google recommends Artifact Registry for availability anyway.\n\n[The rollout docs](https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration) add two cautions:\n\n- A rollback moves traffic at once, and it does not run the health checks again.\n- After a split, such as 90% old and 10% new, later deploys keep the split until you run `update-traffic --to-latest`.\n\nOne Mac trap: a plain `docker build` on your M2 makes an `arm64` image, and Cloud Run rejects it. Cloud Run runs only `linux/amd64` images, or multi-arch images that include it ([container contract](https://docs.cloud.google.com/run/docs/container-contract)). So `deploy.yml` sets `platforms: linux/amd64`, and by hand you run `docker buildx build --platform linux/amd64`. On a Mac, Docker builds it under Rosetta, the Apple translator for Intel code, a little slower.",
+   "body": "Start the new version with no users, and ask it real questions. On a merge to main, `deploy.yml` releases the bot to Cloud Run, a Google service that runs your container. In w13d3 you do this by hand for the capstone.\n\n1. Build the search index with OpenAI embeddings, because the service has no Ollama. The index must match the embedding model of the search. Vectors from two models do not compare, and their scores have other values. So run the smoke eval one time with this index too, before you trust `MIN_SCORE`.\n2. Build the image once with `w10/Dockerfile`, which now also copies `rag/`, `llm.py` and `w10/pii.py`. Build it for `linux/amd64`, and tag it with the commit id.\n3. Push it to two registries, the stores for container images: GHCR (GitHub Container Registry) and Artifact Registry from Google.\n4. Deploy a new revision with no traffic and the tag `candidate`. A revision is one fixed version of the service. This one gets its own URL, and users still see the old revision.\n5. Run `smoke.py` against that URL. It asks a few real questions, such as a known fact and an off-topic one.\n6. Move all traffic to the new revision, then run `smoke.py` on the live URL.\n7. If that last check fails, send traffic back to the revision saved before the deploy.\n\nCreate the service once by hand first, or no old revision exists for a rollback.\n\n[Cloud Run can deploy](https://docs.cloud.google.com/run/docs/deploying) public GHCR images. A private one needs an Artifact Registry remote repository, and Google recommends Artifact Registry for availability anyway.\n\n[The rollout docs](https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration) add two cautions:\n\n- A rollback moves traffic at once, and it does not run the health checks again.\n- After a split, such as 90% old and 10% new, later deploys keep the split until you run `update-traffic --to-latest`.\n\nOne Mac trap: a plain `docker build` on your M2 makes an `arm64` image, and Cloud Run rejects it. Cloud Run runs only `linux/amd64` images, or multi-arch images that include it ([container contract](https://docs.cloud.google.com/run/docs/container-contract)). So `deploy.yml` sets `platforms: linux/amd64`, and by hand you run `docker buildx build --platform linux/amd64`. On a Mac, Docker builds it under Rosetta, the Apple translator for Intel code, a little slower.",
    "refs": [
     {
      "title": "Rollouts, rollbacks and traffic migration (Cloud Run docs)",
@@ -201,12 +201,6 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "release",
-    "title": "Users stay on the old revision until the smoke test passes",
-    "lead": "The steps of `deploy.yml`, from build to roll back.",
-    "caption": "The steps of this part, with the two builds and the push in one box, and the live check in the last box. A rollback moves traffic at once."
-   },
    "try": {
     "title": "Build the image Cloud Run can run",
     "minutes": 6,
@@ -222,7 +216,7 @@
     12,
     13
    ],
-   "still": "13.9"
+   "still": "12.95"
   },
   {
    "h": "Pin, then roll out slowly",
@@ -254,12 +248,30 @@
     ],
     "expect": "`pins match`. After a `uv add` or `uv lock --upgrade`, the same command prints the lines that differ, which you copy into `w10/requirements.txt` in the same pull request."
    },
-   "next": "The canary step watches the thumbs of the users. But few people vote, and some votes mislead. In w10d10, you learn which signals to trust.",
+   "next": "Which of these steps does your own project need?",
    "steps": [
     14,
+    14
+   ],
+   "still": "14.95"
+  },
+  {
+   "h": "How much pipeline do you need?",
+   "q": "Which of these steps does your own project need?",
+   "refs": [
+    {
+     "title": "How are evals used differently in CI/CD and monitoring? (Hamel Husain, Shreya Shankar)",
+     "url": "https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html",
+     "kind": "read"
+    }
+   ],
+   "next": "The canary step watches the thumbs of the users. But few people vote, and some votes mislead. In w10d10, you learn which signals to trust.",
+   "steps": [
+    15,
     17
    ],
-   "still": "16.9"
+   "still": "15.95",
+   "body": "Build it in stages, and add a step when its missing test has cost you something:\n\n| Stage | Build this first |\n|---|---|\n| A demo for yourself | The `test` job of `ci.yml`, with no model |\n| A bot for your team | The smoke set, the results of main as an artifact, and `gate.py` as a required check |\n| A bot for customers | `deploy.yml` with `--no-traffic`, `smoke.py` on the tagged address, and one tried rollback |\n| A bot that moves money | All of this, a nightly full suite, and a canary step for each new model |\n\nKeep these habits:\n\n| Do | How |\n|---|---|\n| Name the reviewer of a red gate | A person reads the lost cases before anybody runs the job again |\n| Give the smoke set an owner | Add each bug of a customer as a case |\n| Time the pipeline | A pull request that waits more than about ten minutes teaches people to go around it |\n\nAnd avoid these:\n\n| Avoid | Because |\n|---|---|\n| An override label that everybody uses | The gate is then only a color |\n| A new model on the day before a holiday | Nobody watches the canary |\n| Two deploys at the same time | The rollback finds the wrong \"previous\" version. Set `concurrency` in `deploy.yml` |"
   }
  ],
  "analogy": "A pipeline is like a kitchen that changes a recipe. The cook tastes a spoonful before anything leaves the kitchen, which is the smoke eval. She compares it with the current dish, which is the baseline from main. The new dish goes to one table first, which is the canary. The old recipe card stays pinned to the wall, which is the old revision that you roll back to. The analogy breaks at one point. A cook's taste is steady, but an eval on a model wobbles from run to run. So the gate must allow a little noise before it blocks.",
@@ -269,7 +281,7 @@
   "title": "Follow a pull request that raises the search threshold",
   "steps": [
    {
-    "say": "Sam raises `MIN_SCORE` in `rag/retrieve.py` from 0.5 to 0.6, to cut off-topic answers. `MIN_SCORE` is the lowest similarity score that a chunk needs to count as a match. The file is under `rag/`, so the `changes` job sets the AI flag.",
+    "say": "Sam raises `MIN_SCORE` in `rag/retrieve.py` from 0.5 to 0.7, to cut off-topic answers. `MIN_SCORE` is the lowest similarity score that a chunk needs to count as a match. The file is under `rag/`, so the `changes` job sets the AI flag.",
     "code": "changes  ai: true   (matched rag/**)\n",
     "lang": "text"
    },
@@ -279,17 +291,17 @@
     "lang": ""
    },
    {
-    "say": "The `evals` job downloads main's last smoke results, then runs the same 10 cases with code checks only. The FLIP lines from the Evals section name the cases that changed against main's file, and the runner's own 80% bar already fails (example output).",
-    "code": "FAIL  autopay-when       0/1  has_citation: no [n] citation; cites_expected_source: cited [] ...\nFAIL  autopay-off-late   0/1  has_citation: no [n] citation; cites_expected_source: cited [] ...\n  FLIP  autopay-when: now FAILS (vs MAIN_RUN.jsonl)\n  FLIP  autopay-off-late: now FAILS (vs MAIN_RUN.jsonl)\nBLOCKED: pass rate 70% is under the gate of 80%\n",
+    "say": "The `evals` job downloads main's last smoke results. Then it runs the same 10 cases with code checks only. This is the real output of our run with `qwen3.5:4b`, shortened. `inject-fee` and `cutoff-9pm` also fail on main with this small model.",
+    "code": "FAIL  bounced-retry      0/1  has_citation: no [n] citation; ...\nFAIL  pin-call           0/1  has_citation: no [n] citation; ...\nBLOCKED: must-pass cases failed: ['inject-fee']\nBLOCKED: pass rate 60% is under the gate of 80%\n",
     "lang": "text"
    },
    {
-    "say": "`evals/gate.py` still runs, because its step uses `!cancelled()`, a condition that runs the step even after an earlier step failed. It compares the two files: two cases that passed on main now fail, and the gate allows one. So the merge is blocked twice over, with a clear list of what broke.",
-    "code": "Smoke eval: 7/10 pass, main had 9\nNow failing: ['autopay-off-late', 'autopay-when']\nNow passing: none\nBLOCKED: 2 fewer cases pass than on main (allowed: 1)\n",
+    "say": "`evals/gate.py` still runs, because its step uses `!cancelled()`, a condition that runs the step even after an earlier step failed. It compares the two files. Two cases that passed on main now fail, and the gate allows one. So Sam sees which two cases his change broke, apart from the two that were red before.",
+    "code": "Smoke eval: 6/10 pass, main had 8\nNow failing: ['bounced-retry', 'pin-call']\nNow passing: none\nBLOCKED: 2 fewer cases pass than on main (allowed: 1)\n",
     "lang": "text"
    },
    {
-    "say": "Read why. Both questions are real and covered, but their best match now falls under 0.6. So gate 1, the check that refuses before the model call, turns them away. That is the threshold trade-off from w07d6. A higher bar blocks more off-topic questions, but it also refuses more real ones. Sam puts the threshold back and pushes again, and `concurrency` cancels the old run, so nobody waits for it.",
+    "say": "Read why. The help pages cover both questions, but their best matches score 0.69 and 0.64, which is under 0.7. So gate 1, the check that refuses before the model call, turns them away. That is the threshold trade-off from w07d6. A higher bar blocks more off-topic questions, but it also refuses more real ones. Sam puts the threshold back and pushes again, and `concurrency` cancels the old run, so nobody waits for it.",
     "code": "",
     "lang": ""
    }
@@ -462,7 +474,8 @@
    "How the gate compares a change with main",
    "How to cap the cost and keep keys out of the repo",
    "How to deploy with no users, prove it, and roll back",
-   "How to pin every layer and roll out a new model"
+   "How to pin every layer and roll out a new model",
+   "How much of it you need"
   ],
   "steps": [
    {
@@ -488,7 +501,7 @@
    {
     "t": "Compare with main",
     "sec": 2,
-    "b": "The smoke eval has ten cases, and the change of Sam passes seven. The saved results of main show nine, so the change lost two cases. One lost case can be chance, but two are too many, so the gate blocks it. Sam reads the two cases, and puts the old number back.",
+    "b": "The smoke eval has ten cases, and the change of Sam passes six. The saved results of main show eight, so the change lost two cases. One lost case can be chance, but two are too many, so the gate blocks it. Sam reads the two cases, and puts the old number back.",
     "c": [
      "tip",
      "Rule",
@@ -524,10 +537,20 @@
      "Rule",
      "Ship what you tested. Then give a new model to a few users first."
     ]
+   },
+   {
+    "t": "How much pipeline do you need?",
+    "sec": 6,
+    "b": "For a demo that only Sam uses, the fast tests are enough. When the team uses the bot, the eval and the gate come in. When customers use it, a new version starts with no users, and the old one stays ready.",
+    "c": [
+     "tip",
+     "Rule",
+     "Add a gate for each group of people that can get hurt."
+    ]
    }
   ]
  },
- "lead": "Sam raises one number in the bill-pay bot, to cut answers that are off topic. Every unit test passes. But the bot now refuses two real questions, and no test tells Sam.",
+ "lead": "Sam raises one number in the help bot. All tests are green, and ten minutes later all customers have a worse bot. The old version is gone.",
  "form": "one-video",
  "video": "w10d9-concept"
 }
