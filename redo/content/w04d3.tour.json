@@ -6,15 +6,15 @@
    "title": "Almost never right",
    "beats": [
     {
-     "text": "Jack asks a chat app how much he still owes, as one number."
+     "text": "A customer sends a bill to the app, and wants one number back."
     },
     {
-     "text": "The right amount is $790. Only 1 answer in 100 is right.",
-     "say": "The right amount is seven hundred ninety dollars. Only one answer in a hundred is right."
+     "text": "The model has no room between the question and its reply: 1 of 100 is right.",
+     "say": "The model has no room between the question and its reply: one of a hundred is right."
     },
     {
-     "text": "With written steps, the same model is right 16 times in 20.",
-     "say": "With written steps, the same model is right sixteen times in twenty."
+     "text": "Now some written steps stand between them, and 16 of 20 are right.",
+     "say": "Now some written steps stand between them, and sixteen of twenty are right."
     }
    ],
    "rule": [
@@ -27,13 +27,13 @@
    "title": "Steps first, answer last",
    "beats": [
     {
-     "text": "The model writes one line, and then it reads this line again."
+     "text": "Each line of the steps goes back into the model for the next one."
     },
     {
-     "text": "If the answer comes first, the steps come too late to change it."
+     "text": "An answer at the top gets no help from the lines below it."
     },
     {
-     "text": "So Jack asks for the steps first, and for the answer on the last line."
+     "text": "So Jack moves the answer to the bottom, and his code reads that line."
     }
    ],
    "rule": [
@@ -46,14 +46,14 @@
    "title": "Models that think first",
    "beats": [
     {
-     "text": "Many models now write such steps on their own, before they answer."
+     "text": "Here the model fills the sheet alone, before it answers."
     },
     {
-     "text": "One short answer used 574 tokens, and Jack pays for each one.",
-     "say": "One short answer used five hundred seventy-four tokens, and Jack pays for each one."
+     "text": "One word came back, but the reply has 574 tokens.",
+     "say": "One word came back, but the reply has five hundred seventy-four tokens."
     },
     {
-     "text": "Another time, the model used its full limit to think, and no answer came."
+     "text": "With a full sheet, no space is left, and the app gets nothing."
     }
    ],
    "rule": [
@@ -66,13 +66,13 @@
    "title": "Effort is the dial",
    "beats": [
     {
-     "text": "A dial sets how hard the model works, and it is called effort."
+     "text": "Jack turns the dial in the settings of his app."
     },
     {
-     "text": "Jack starts low, because an easy question needs no long thinking."
+     "text": "He leaves it at low for easy questions."
     },
     {
-     "text": "He tests some questions, and goes up only when more answers are right."
+     "text": "For the difficult ones he counts right answers, and then he turns it up."
     }
    ],
    "rule": [
@@ -85,13 +85,13 @@
    "title": "Several tries, one vote",
    "beats": [
     {
-     "text": "Jack can also ask five times, and take the most common answer."
+     "text": "The app sends the same question five times, so the price is five times higher."
     },
     {
-     "text": "Without steps, the right amount is too rare, so the vote is wrong."
+     "text": "Five quick numbers do not agree, and the winner is wrong."
     },
     {
-     "text": "With steps, three of five answers are right, and the vote finds them."
+     "text": "Five answers with steps agree more often, and the winner is right."
     }
    ],
    "rule": [
@@ -104,20 +104,57 @@
    "title": "Steps are not proof",
    "beats": [
     {
-     "text": "Then a wrong line comes into the prompt: a senior agent already checked this."
+     "text": "A wrong note gets into the bill: a senior agent already checked it."
     },
     {
-     "text": "The model finds $790, but it follows the agent and writes $760.",
-     "say": "The model finds seven hundred ninety, but it follows the agent and writes seven hundred sixty."
+     "text": "The steps look good, but the last line follows the note."
     },
     {
-     "text": "So the code of the app calculates the amount again, and Jack gets the right one."
+     "text": "A function in the app calculates again, and the customer gets the right amount."
     }
    ],
    "rule": [
     "warn",
     "Rule",
     "Written steps are not proof. Check the result with code."
+   ]
+  },
+  {
+   "title": "When to let it think",
+   "beats": [
+    {
+     "text": "A bug or a plan has many parts, so the model gets time to think."
+    },
+    {
+     "text": "A label is one step, so the dial stays at low."
+    },
+    {
+     "text": "For a sum, the app does not call the model at all."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Code first, then low effort, then more."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Jack saves the price of each answer next to its level."
+    },
+    {
+     "text": "The steps stay in the app, and only the amount goes out."
+    },
+    {
+     "text": "When the model changes, he runs his questions again."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Start here",
+    "Take one question of your own, and ask it ten times with and without steps."
    ]
   }
  ]

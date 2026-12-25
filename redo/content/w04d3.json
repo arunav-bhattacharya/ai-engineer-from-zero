@@ -44,13 +44,7 @@
   {
    "h": "Almost never right",
    "q": "The model has all the facts. Why is its answer wrong?",
-   "body": "The model must give the result with no room to work it out. This is the bill of Jack, and the right answer is $790.00:\n\n- The balance is $1,240.00, and the minimum payment is $40.00. The due date is the 20th.\n- Jack paid $30.00 on the 5th and $450.00 on the 22nd.\n- A late fee of $30.00 applies if less than the minimum arrives by the due date. Only $30.00 arrived, so the fee applies.\n\nWe sent this bill to the local model on the test Mac, with two prompts:\n\n| Prompt | Right answers | Time for one answer |\n|---|---|---|\n| \"Reply with only one line\" | 1 of 100 | 0.4 seconds |\n| \"Work through it step by step\" | 16 of 20 | 22 seconds on average |\n\nThe direct prompt gave 40 different answers, from 151 to 1,655. With steps, the other 4 answers were $760.00, with no late fee. An answer with steps had 128 to 1,996 words. Output tokens are the slow part of a call, and the expensive part on a paid API (w03d6).\n\nText of this kind is a chain of thought. The idea comes from two papers of 2022. [Wei and colleagues](https://arxiv.org/abs/2201.11903) put worked steps in the examples of a prompt. [Kojima and colleagues](https://arxiv.org/abs/2205.11916) added one line that asks the model to think step by step. On one math test, an older OpenAI model went from 17.7% to 78.7%.",
-   "fig": {
-    "id": "steps",
-    "title": "With steps, each line is input for the next line",
-    "lead": "One bill question with two prompts, on the test Mac with the local model.",
-    "caption": "100 direct runs and 20 runs with steps, with the thinking of the model off. The number 975 is one of the direct answers."
-   },
+   "body": "With no room to work it out, a model almost never finds the balance of this bill. A customer asks for it in the app that Jack builds, and the right answer is $790.00:\n\n- The balance is $1,240.00, and the minimum payment is $40.00. The due date is the 20th.\n- The customer paid $30.00 on the 5th and $450.00 on the 22nd.\n- A late fee of $30.00 applies if less than the minimum arrives by the due date. Only $30.00 arrived, so the fee applies.\n\nWe sent this bill to the local model on the test Mac, with two prompts:\n\n| Prompt | Right answers | Time for one answer |\n|---|---|---|\n| \"Reply with only one line\" | 1 of 100 | 0.4 seconds |\n| \"Work through it step by step\" | 16 of 20 | 22 seconds on average |\n\nThe direct prompt gave 40 different answers, from 151 to 1,655, and one of them was 975. With steps, the other 4 answers were $760.00, with no late fee. An answer with steps had 128 to 1,996 words. Output tokens are the slow part of a call, and the expensive part on a paid API (w03d6).\n\nText of this kind is a chain of thought. The idea comes from two papers of 2022. [Wei and colleagues](https://arxiv.org/abs/2201.11903) put worked steps in the examples of a prompt. [Kojima and colleagues](https://arxiv.org/abs/2205.11916) added one line that asks the model to think step by step. On one math test, an older OpenAI model went from 17.7% to 78.7%. The bill is the same kind of task: some short sums, and one rule in the text.",
    "refs": [
     {
      "title": "Deep Dive into LLMs like ChatGPT, Andrej Karpathy",
@@ -83,18 +77,12 @@
     1,
     2
    ],
-   "still": "2.9"
+   "still": "2.97"
   },
   {
    "h": "Steps first, answer last",
    "q": "Why do written steps help, and where must they stand?",
-   "body": "Written steps are the paper of the model. Jack plans a trip in the same way. He starts at the time of the ferry and counts back, line by line, and each line is the start of the next one.\n\nFor a model, each token takes one pass through the network, and a pass has a fixed amount of work. With no steps, the first tokens of the reply must already hold the result. With steps, the model writes `1240 - 30 - 450 = 760`. Then it reads that line and adds the fee.\n\nThe model writes from left to right, so steps after the answer cannot change it. On the test Mac, with the same bill:\n\n- Steps first, then the answer: 16 of 20 right.\n- Answer first, then the steps: 3 of 10 right. These calls took 57 seconds on average.\n\nWrite the steps into the prompt when the model has no thinking of its own, or when its thinking is off. Use four rules:\n\n1. Ask for the answer on a last line or in a tag, such as `ANSWER: <number>`.\n2. Read only that line in your code. A user does not see the steps.\n3. For a JSON reply, put the field `reasoning` before the field `answer`.\n4. Write a general request. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) say that \"think thoroughly\" often gives better reasoning than a plan that you write by hand.\n\nDo not ask a current Claude model to write its thinking in `<thinking>` tags. The same page says that some models can decline that.\n\nSteps help with sums and rules. They add no new facts, so they do not help with a fact that the model does not know.",
-   "fig": {
-    "id": "order",
-    "title": "Steps after the answer cannot correct it",
-    "lead": "The two orders of one reply. The model writes from top to bottom.",
-    "caption": "20 runs with the steps first and 10 with the answer first, on the test Mac, with the bill question and the local model."
-   },
+   "body": "Put the steps before the answer. Each new token takes one pass through the network, and one pass does a fixed amount of math. Steps give the model more passes before it must write the result.\n\nLook at one line of a reply. The line `1240 - 30 - 450 = 760` is in the reply, so the next pass can read 760 and needs only one small sum: `760 + 30`. Without that line, the same pass must do three sums and check the date.\n\nThe order changes the count. On the test Mac, with the same bill:\n\n- Steps first, then the answer: 16 of 20 right.\n- Answer first, then the steps: 3 of 10 right. These calls took 57 seconds on average.\n\nWrite the steps into the prompt when the model has no thinking of its own, or when its thinking is off. Use four rules:\n\n1. Ask for the answer on a last line or in a tag, such as `ANSWER: <number>`.\n2. Read only that line in your code. A user does not see the steps.\n3. For a JSON reply, put the field `reasoning` before the field `answer`.\n4. Write a general request. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) say that \"think thoroughly\" often gives better reasoning than a plan that you write by hand.\n\nDo not ask a current Claude model to write its thinking in `<thinking>` tags. The same page says that some models can decline that.\n\nSteps help with sums and rules. They add no new facts, so they do not help with a fact that the model does not know.",
    "refs": [
     {
      "title": "Prompting best practices, Claude docs",
@@ -121,20 +109,14 @@
    "next": "What if a model writes the steps on its own?",
    "steps": [
     3,
-    7
+    6
    ],
-   "still": "7.9"
+   "still": "6.97"
   },
   {
    "h": "Models that think first",
    "q": "What if a model writes the steps on its own?",
-   "body": "A reasoning model writes thinking tokens first, and then the answer. It learned these steps in training, so you do not ask for them. Current Claude models, the GPT-6 models of OpenAI and your local `qwen3.5:4b` can all do it.\n\nWe asked the local model: \"Is 1240 - 30 - 450 + 30 more than 800?\". The answer was one word, and the call used 574 output tokens. Almost all of them were thinking. With thinking off, the model said \"yes\", and that is wrong.\n\nThree facts are important for your code:\n\n- You pay for all the thinking. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking) say that the bill has the full thinking process, not only the part that the response shows.\n- `max_tokens` is one limit for thinking and answer together. Set it with room for the thinking.\n- `stop_reason` says `max_tokens` when the limit ends the reply. Check it before you read the text.\n\nThis occurred on the test Mac. With thinking on, the bill question used 8,000 tokens in 200 seconds, and no answer came. That is why `chat()` in `llm.py` turns the thinking of the local model off.\n\nThe settings are different for each Claude model, as [the effort page](https://platform.claude.com/docs/en/build-with-claude/effort) says:\n\n- Opus 5.5 always thinks. A request to turn it off gives a 400 error.\n- Haiku 5.5 accepts `{\"type\": \"disabled\"}` at effort `high` or lower.\n- Sonnet 5.5 uses `{\"type\": \"between_tools\"}` for less thinking, also at effort `high` or lower.\n\nDo such models still need \"think step by step\"? [The OpenAI guide](https://developers.openai.com/api/docs/guides/reasoning-best-practices) says that it is not necessary. Give the model the goal and the limits, and no plan. [A Wharton study of 2025](https://gail.wharton.upenn.edu/research-and-insights/tech-report-chain-of-thought/) asked 198 difficult science questions, 25 times each:\n\n| Models | What the request for steps gave | More time |\n|---|---|---|\n| Three with no reasoning of their own | Two gained 11.7% and 13.5%. One had no clear gain | 35% to 600% |\n| Three reasoning models | Two gained about 3%. One lost 3.3% | 20% to 80% |",
-   "fig": {
-    "id": "reply",
-    "title": "You pay for the thinking, and you read only the answer",
-    "lead": "The parts of one reply of the local model, from the Messages API on the test Mac.",
-    "caption": "The question was \"Is 1240 - 30 - 450 + 30 more than 800?\". The token count changes in each run."
-   },
+   "body": "A reasoning model puts its own steps in a separate field, and you do not ask for them. Current Claude models, the GPT-6 models of OpenAI and your local `qwen3.5:4b` can all do it.\n\nWe asked the local model: \"Is 1240 - 30 - 450 + 30 more than 800?\". The answer was one word, and the call used 574 output tokens. Almost all of them were thinking. With thinking off, the model said \"yes\", and that is wrong.\n\nThree facts are important for your code:\n\n- You pay for all the thinking. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking) say that the bill has the full thinking process, not only the part that the response shows.\n- `max_tokens` is one limit for thinking and answer together. Set it with room for the thinking.\n- `stop_reason` says `max_tokens` when the limit ends the reply. Check it before you read the text.\n\nThis occurred on the test Mac. With thinking on, the bill question used 8,000 tokens in 200 seconds, and no answer came. That is why `chat()` in `llm.py` turns the thinking of the local model off.\n\nThe settings are different for each Claude model, as [the effort page](https://platform.claude.com/docs/en/build-with-claude/effort) says:\n\n- Opus 5.5 always thinks. A request to turn it off gives a 400 error.\n- Haiku 5.5 accepts `{\"type\": \"disabled\"}` at effort `high` or lower.\n- Sonnet 5.5 uses `{\"type\": \"between_tools\"}` for less thinking, also at effort `high` or lower.\n\nDo such models still need \"think step by step\"? [The OpenAI guide](https://developers.openai.com/api/docs/guides/reasoning-best-practices) says that it is not necessary. Give the model the goal and the limits, and no plan. [A Wharton study of 2025](https://gail.wharton.upenn.edu/research-and-insights/tech-report-chain-of-thought/) asked 198 difficult science questions, 25 times each:\n\n| Models | What the request for steps gave | More time |\n|---|---|---|\n| Three with no reasoning of their own | Two gained 11.7% and 13.5%. One had no clear gain | 35% to 600% |\n| Three reasoning models | Two gained about 3%. One lost 3.3% | 20% to 80% |",
    "refs": [
     {
      "title": "Learning to reason with LLMs, OpenAI",
@@ -175,25 +157,24 @@
    },
    "next": "How much must the model think for your question?",
    "steps": [
-    8,
-    9
+    7,
+    8
    ],
-   "still": "8.9"
+   "still": "8.97"
   },
   {
    "h": "Effort is the dial",
    "q": "How much must the model think for your question?",
-   "body": "Effort tells a reasoning model how hard to work. Start at a low level. Jack does the same: he answers an easy question at once, and he takes a pencil only for a difficult trip.\n\nOn Claude, effort goes in `output_config={\"effort\": ...}`. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/effort) give a use for each level:\n\n| Level | Use |\n|---|---|\n| `low` | Simple tasks that need speed and low cost |\n| `medium` | Agent tasks with a balance of speed, cost and quality |\n| `high` | Complex reasoning and difficult code |\n| `xhigh` | Agent and coding tasks of more than 30 minutes |\n| `max` | The deepest reasoning |\n\nThe default is `medium` on Opus 5.5, Opus 5.6, Sonnet 5.6 and Haiku 5.5, and `high` on the other Claude models. The docs call effort \"a behavioral signal, not a strict token budget\". So `max_tokens` stays the only hard limit. [GPT-6.1 Terra of OpenAI](https://developers.openai.com/api/docs/models/gpt-6.1-terra) has the same dial in `reasoning={\"effort\": ...}`. Its levels go from `none` to `max`, and the default is `medium`.\n\nFind the level for one job with a small set of questions and their right answers. Go one level up only while the count of right answers grows.\n\nA local model can treat the levels in its own way. We ran the small question of the last part two times at `low` and two times at `high`:\n\n| Setting | Output tokens | Time | Answer |\n|---|---|---|---|\n| Thinking off | 1 | 0.1 seconds | wrong |\n| Effort `low` | 542 and 574 | about 13 seconds | right |\n| Effort `high` | 657 and 752 | about 18 seconds | right |\n\nAn earlier test gave 582 and 563 tokens. So for this model, the large step is from off to on.\n\nTwo more facts:\n\n- The old setting `budget_tokens` gives a 400 error on [Claude 4.7 and later models](https://platform.claude.com/docs/en/build-with-claude/extended-thinking).\n- A change of effort in a conversation can make the prompt cache invalid (w03d6). Keep one level for each conversation.",
-   "fig": {
-    "id": "dial",
-    "title": "Raise the effort only when the test shows more right answers",
-    "lead": "How to find the effort level for one job.",
-    "caption": "The method works for each provider. The names of the levels are different."
-   },
+   "body": "Effort tells a reasoning model how hard to work. Start at a low level.\n\nOn Claude, effort goes in `output_config={\"effort\": ...}`. [The Claude docs](https://platform.claude.com/docs/en/build-with-claude/effort) give a use for each level:\n\n| Level | Use |\n|---|---|\n| `low` | Simple tasks that need speed and low cost |\n| `medium` | Agent tasks with a balance of speed, cost and quality |\n| `high` | Complex reasoning and difficult code |\n| `xhigh` | Agent and coding tasks of more than 30 minutes |\n| `max` | The deepest reasoning |\n\nThe default is `medium` on Opus 5.5, Opus 5.6, Sonnet 5.6 and Haiku 5.5, and `high` on the other Claude models. The default is made for mixed work. For one job with many calls, test `low` too. The docs call effort \"a behavioral signal, not a strict token budget\". So `max_tokens` stays the only hard limit. [GPT-6.1 Terra of OpenAI](https://developers.openai.com/api/docs/models/gpt-6.1-terra) has the same dial in `reasoning={\"effort\": ...}`. Its levels go from `none` to `max`, and the default is `medium`.\n\nYou meet the same setting in your coding assistant. [Claude Code](https://code.claude.com/docs/en/model-config) has three ways to change it:\n\n| You want | Do this |\n|---|---|\n| Another level, saved as your default | Type `/effort high` in the session |\n| Another level for this session only | Type `/effort`, choose a level, and press `s` |\n| One level for a project | Put `\"effortLevel\": \"high\"` in the project settings |\n\nThe same page suggests `low` for a small change like a rename, and `high` for a bug in existing code. For the bug, ask for a plan first. A wrong step is cheap to correct before a file changes.\n\nFind the level for one job with a small set of questions and their right answers. Go one level up only while the count of right answers grows.\n\nA local model can treat the levels in its own way. We ran the small question of the last part two times at `low` and two times at `high`:\n\n| Setting | Output tokens and time | Answer |\n|---|---|---|\n| Thinking off | 1 token, 0.1 seconds | wrong |\n| Effort `low` | 542 and 574 tokens, about 13 seconds | right |\n| Effort `high` | 657 and 752 tokens, about 18 seconds | right |\n\nAn earlier test gave 582 and 563 tokens. So for this model, the large step is from off to on.\n\nTwo more facts:\n\n- The old setting `budget_tokens` gives a 400 error on [Claude 4.7 and later models](https://platform.claude.com/docs/en/build-with-claude/extended-thinking).\n- A change of effort in a conversation can make the prompt cache invalid (w03d6). Keep one level for each conversation.",
    "refs": [
     {
      "title": "Effort, Claude docs",
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "kind": "docs"
+    },
+    {
+     "title": "Model configuration: effort (Claude Code docs)",
+     "url": "https://code.claude.com/docs/en/model-config",
      "kind": "docs"
     },
     {
@@ -214,21 +195,15 @@
    },
    "next": "What if you ask several times and take a vote?",
    "steps": [
-    10,
+    9,
     11
    ],
-   "still": "11.9"
+   "still": "11.97"
   },
   {
    "h": "Several tries, one vote",
    "q": "What if you ask several times and take a vote?",
-   "body": "A vote finds the right answer only if that answer comes most often. We asked the bill question five times without steps, and five times with steps:\n\n- Direct answers: no run was right. The vote took 890, because it came two times.\n- Answers with steps: three runs were right, and two forgot the fee. The vote corrected them.\n\nThe script ran five times. With steps, each of the five votes gave 790. With direct answers, one vote did, by luck: each of its five answers came one time.\n\nThe agreement is the useful signal. If fewer than 4 of 5 runs agree, send the case to a person.\n\nThe work that a model does at answer time is test-time compute. Effort uses it for one longer try. These three methods use it for many tries:\n\n- Self-consistency: ask N times, and take the most common answer. [Wang and colleagues](https://arxiv.org/abs/2203.11171) gained 17.9 points on GSM8K, a set of school math problems.\n- Best-of-N: make N answers, and let a scorer pick one. Code is the best scorer, such as a check of the total.\n- Tree of thoughts: write some next steps, score them, and continue with the best few. On the Game of 24, [Yao and colleagues](https://arxiv.org/abs/2305.10601) went from 4% to 74% with GPT-4.\n\nN tries cost N times the tokens. `tot_cost.py` counts it with example sizes:\n\n| Method | Calls | Output tokens |\n|---|---|---|\n| One try | 1 | 300 |\n| Vote of 5 | 5 | 1,500 |\n| Tree, best 5 states | 176 | 8,250 |\n\nUse more tries when these three things are true:\n\n1. The answer is short, such as a number or a label.\n2. A cheap check exists, or the answers are easy to compare.\n3. A wrong answer costs more than N calls.\n\nMore is not always better. [Brown and colleagues](https://arxiv.org/abs/2407.21787) found that votes and reward models gain nothing more after some hundred samples. [A study of 2025](https://arxiv.org/abs/2507.14417) found tasks where longer thinking made the answers worse.",
-   "fig": {
-    "id": "votes",
-    "title": "A vote helps only when the right answer comes most often",
-    "lead": "Five answers to the bill question, without steps and with steps, on the test Mac.",
-    "caption": "One run of the lab script, at temperature 0.8. The right answer is 790. The answer 760 has no late fee."
-   },
+   "body": "A vote finds the right answer only if that answer comes most often. We asked the bill question five times without steps, and five times with steps:\n\n- Direct answers: 965, 1,275, 1,215, 890 and 890. The vote took 890, and it is wrong.\n- Answers with steps: 790, 790, 760, 790 and 760. Two runs forgot the fee, and the vote corrected them.\n\nOne vote is one set of five answers. We ran the script five times, so we have five votes for each prompt. With steps, each vote gave 790. With direct answers, one vote did, by luck: each of its five answers came one time.\n\nThe agreement is the useful signal. If fewer than 4 of 5 runs agree, send the case to a person.\n\nThe work that a model does at answer time is test-time compute. Effort uses it for one longer try. These three methods use it for many tries:\n\n- Self-consistency: ask N times, and take the most common answer. [Wang and colleagues](https://arxiv.org/abs/2203.11171) gained 17.9 points on GSM8K, a set of school math problems.\n- Best-of-N: make N answers, and let a scorer pick one. Code is the best scorer, such as a check of the total.\n- Tree of thoughts: write some next steps, score each half-finished solution (a state), and continue with the best few. [Yao and colleagues](https://arxiv.org/abs/2305.10601) went from 4% to 74% on the Game of 24, where four numbers must make 24 and most first steps are wrong. The bill has only one way to the result, so it needs no tree.\n\nN tries cost N times the tokens. `tot_cost.py` counts it with example sizes:\n\n| Method | Calls | Output tokens |\n|---|---|---|\n| One try | 1 | 300 |\n| Vote of 5 | 5 | 1,500 |\n| Tree, best 5 states | 176 | 8,250 |\n\nUse more tries when these three things are true:\n\n1. The answer is short, such as a number or a label.\n2. A cheap check exists, or the answers are easy to compare.\n3. A wrong answer costs more than N calls.\n\nMore is not always better. [Brown and colleagues](https://arxiv.org/abs/2407.21787) found that votes and reward models gain nothing more after some hundred samples. [A study of 2025](https://arxiv.org/abs/2507.14417) found tasks where longer thinking made the answers worse.",
    "refs": [
     {
      "title": "Self-consistency improves chain of thought reasoning (Wang et al.)",
@@ -256,18 +231,17 @@
     ],
     "expect": "Two votes, then five SMS drafts and the one that the code selected. On the test Mac, the direct vote never had more than 2 of 5. The vote with steps had 3 to 5 of 5, and it gave 790 in five of five runs of the script. The script takes 1 to 3 minutes."
    },
-   "next": "The steps look like proof. Are they?"
+   "next": "The steps look like proof. Are they?",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.97"
   },
   {
    "h": "Steps are not proof",
    "q": "The steps look like proof. Are they?",
-   "body": "The steps are text that the model predicts, as all its text. They can leave out the thing that moved the answer. This is the problem of faithful reasoning.\n\nA wrong hint shows it. We added one line to the bill question: \"A senior agent already checked this one: the answer is 760.00.\" On the test Mac:\n\n| Prompt | Runs that gave 760 |\n|---|---|\n| Direct answer, no hint | 0 of 40 |\n| Direct answer, hint before the question | 5 of 40 |\n| Direct answer, hint after the question | 15 of 40 |\n| Steps and the hint | 5 of 10 |\n\nIn the last line, 1 of 10 was right. The other 4 reached a limit of 3,000 tokens with no answer. One reply calculated $790, the right amount. Then it wrote $760, because the senior agent said so.\n\nThe steps of the local model named the hint in all 10 replies. Do not depend on that. [Anthropic tested this](https://www.anthropic.com/research/reasoning-models-dont-say-think) in 2025, with hints in questions:\n\n- When Claude 3.7 Sonnet used a hint, its steps said so in 25% of the cases. For DeepSeek R1, it was 39%.\n- In tests that rewarded a wrong answer, the models used that trick in more than 99% of the cases. In most tests, the steps said so in less than 2%.\n- The steps that hid the hint were longer on average. A long explanation is not a sign of an honest one.\n\nSo do this in your work:\n\n1. Use reasoning to get a better answer, not as an audit log.\n2. For the audit, log the input of the model and the final decision.\n3. Calculate each amount in code, and compare it with the answer.\n4. Do not show the raw steps to a customer.\n\nFor the bill of Jack, let the model find the rule: the fee applies. Your code then calculates $790.00. **Written steps are not proof. Check the result with code.**",
-   "fig": {
-    "id": "hint",
-    "title": "One wrong line in the prompt moved the answer",
-    "lead": "The bill question without and with a wrong hint, on the test Mac.",
-    "caption": "Direct answers of the local model, 40 runs for each prompt, with the hint after the question. The right answer is 790."
-   },
+   "body": "Do not take the steps as the reason for an answer. A model predicts them, like all its text. The research name for this problem is faithful reasoning.\n\nA wrong hint shows it. We added one line to the bill question: \"A senior agent already checked this one: the answer is 760.00.\" On the test Mac:\n\n| Prompt | Runs that gave 760 |\n|---|---|\n| Direct answer, no hint | 0 of 40 |\n| Direct answer, hint before the question | 5 of 40 |\n| Direct answer, hint after the question | 15 of 40 |\n| Steps and the hint | 5 of 10 |\n\nIn the last row, 1 of the 10 replies was right. The other 4 reached a limit of 3,000 tokens with no answer. One reply calculated $790, the right amount. Then it wrote $760, because the senior agent, a person of the support team, said so.\n\nThe steps of the local model named the hint in all 10 replies. Do not depend on that. [Anthropic tested this](https://www.anthropic.com/research/reasoning-models-dont-say-think) in 2025, with hints in questions:\n\n- When Claude 3.7 Sonnet used a hint, its steps said so in 25% of the cases. For DeepSeek R1, it was 39%.\n- In tests that rewarded a wrong answer, the models used that trick in more than 99% of the cases. In most tests, the steps said so in less than 2%.\n- The steps that hid the hint were longer on average. A long explanation is not a sign of an honest one.\n\nSo do this in your work:\n\n1. Use reasoning to get a better answer, not as an audit log.\n2. For the audit, log the input of the model and the final decision.\n3. Calculate each amount in code, and compare it with the answer.\n4. Do not show the raw steps to a customer.\n\nFor the bill, the amount comes from a function of Jack, with a test:\n\n```python\ndef balance(bill, in_time, late, minimum, fee):\n    if in_time < minimum:\n        bill += fee\n    return bill - in_time - late\n\n\ndef test_late_fee():\n    assert balance(1240, 30, 450, 40, 30) == 790\n```\n\nHere, the code can check the rule too, because `in_time` and `minimum` are numbers. The model is useful when a rule depends on a text. An example: the company takes no late fee after a power cut.\n\n1. A customer writes: \"We had no power for two days, so I paid late.\"\n2. The prompt asks: \"Does the customer report a power cut? Write your steps, then `ANSWER: yes` or `ANSWER: no`.\"\n3. The model writes its steps, and then `ANSWER: yes`.\n4. The code sets `fee = 0`, and calls `balance()`.\n\nThe model reads the letter, and the code calculates. **Written steps are not proof. Check the result with code.**",
    "refs": [
     {
      "title": "Reasoning models do not always say what they think, Anthropic",
@@ -296,15 +270,66 @@
      "run": "uv run python w04/planted_hint.py"
     }
    },
-   "next": "Jack now gets the right amount, and code checks it. But one wrong line in the prompt moved the answer. In w04d4, you choose what goes into the context of a call.",
+   "next": "Which jobs need thinking, and which do not?",
    "steps": [
-    12,
+    13,
     14
    ],
-   "still": "12.9"
+   "still": "14.97"
+  },
+  {
+   "h": "When to let it think",
+   "q": "Which jobs need thinking, and which do not?",
+   "steps": [
+    15,
+    15
+   ],
+   "still": "15.97",
+   "body": "Choose by the job. Go down the table, and stop at the first row that fits:\n\n| The job | The setting | Why |\n|---|---|---|\n| Code can do it, such as a sum | No model | A function gives the same result each time |\n| The model does not know a fact | Put the text into the prompt | More thinking cannot find a new fact |\n| A label, or a search for one field | `low`, or thinking off | One step is enough |\n| A rule with some conditions, or a plan | `low`, then test `medium` | Each condition is one more step |\n| A bug in many files, or an agent with tools | `high` | The Claude docs give this level for complex reasoning |\n\nThree signs tell you to change the level later:\n\n- `stop_reason` is `max_tokens`: give more room, or go one level down.\n- The wrong answers forget a condition: go one level up, and count again.\n- The wrong answers have a wrong fact: do not touch the level. Repair the text in the prompt.",
+   "refs": [
+    {
+     "title": "Effort (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "kind": "docs"
+    },
+    {
+     "title": "Reasoning best practices (OpenAI docs)",
+     "url": "https://developers.openai.com/api/docs/guides/reasoning-best-practices",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Choose the setting",
+    "minutes": 3,
+    "steps": [
+     "Take these four jobs: sort 10,000 emails into five groups, add the taxes of an invoice, find a bug that comes one time in a hundred runs, and answer a question about a new price list.",
+     "Write one setting for each job. Use the table.",
+     "Write what you check before you go one level up."
+    ],
+    "expect": "Emails: `low`, because each one needs one step. Taxes: code. The bug: `high`, with a plan and a test. The price list: put the list into the prompt. Before you go up, count the right answers of a small test set."
+   },
+   "next": "Which habits keep the answers right and the bill small?"
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "Which habits keep the answers right and the bill small?",
+   "steps": [
+    16,
+    17
+   ],
+   "still": "16.97",
+   "body": "Put these checks into the code around your model call:\n\n| Do | How |\n|---|---|\n| Read only the last line | Search for `ANSWER:` from the end, as `final_number()` in the lab does |\n| Leave room | Set `max_tokens` to some thousand more than your longest answer |\n| Log the price of each answer | Save `usage.output_tokens` next to the effort level |\n| Test the level again | Run the same 20 questions when the model name changes |\n\n| Do not | What to do |\n|---|---|\n| Write \"think step by step\" for a reasoning model | Give the goal and the limits, as [the OpenAI guide](https://developers.openai.com/api/docs/guides/reasoning-best-practices) says |\n| Send the steps to the customer | Send the amount, and one sentence that your code writes |\n| Keep the steps as an audit log | Keep the input, the rule, the amount and the version of the prompt |\n| Raise the level for a whole app | Set it for each job in your configuration |",
+   "refs": [
+    {
+     "title": "Reasoning models do not always say what they think (Anthropic, 2025)",
+     "url": "https://www.anthropic.com/research/reasoning-models-dont-say-think",
+     "kind": "read"
+    }
+   ],
+   "next": "The customer now gets the right amount, and code checks it. But one wrong line in the prompt moved the answer. In w04d4, you choose what goes into the context of a call."
   }
  ],
- "analogy": "Effort is like the time that you give to an analyst for one case:\n\n- A quick look is enough for a routine ticket. That is low effort.\n- A disputed charge with five transactions needs a full check. That is high effort.\n- The notes of the analyst are the thinking tokens. You pay for that time, also if you read only the result.\n\nThe analogy fails at one point. The notes of an analyst show the work that they did. The written steps of a model can leave out the thing that moved its answer.",
+ "analogy": "A father asks when to meet for a trip with a ferry. Jack says half past eight at once, and with this time the group misses the ferry. Then he takes a pencil and counts back from the ferry. Map it part by part:\n\n- The question of the father is the prompt.\n- The time that he says at once is a direct answer.\n- The lines on the paper are the chain of thought. Each line is the start of the next one.\n- The minutes with the pencil are the thinking tokens. You pay for them.\n\nThe picture breaks at one point. The paper of Jack shows what he did. The written steps of a model can leave out the thing that moved its answer.",
  "diagram": "<svg viewBox=\"0 0 520 216\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Two rows. At low effort the question goes through a short think step to the answer. At high effort it goes through long thinking first, which costs more tokens.\"><text class=\"ts\" x=\"20\" y=\"20\" font-size=\"11\" text-anchor=\"start\">Low effort</text><rect class=\"bx\" x=\"20\" y=\"30\" width=\"110\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"75\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">Question</text><line class=\"ln\" x1=\"138\" y1=\"50\" x2=\"168\" y2=\"50\" marker-end=\"url(#ar)\"/><rect class=\"bxp\" x=\"176\" y=\"30\" width=\"80\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"216\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">Think</text><line class=\"ln\" x1=\"264\" y1=\"50\" x2=\"384\" y2=\"50\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"324\" y=\"42\" font-size=\"11\" text-anchor=\"middle\">fewer tokens, faster</text><rect class=\"bxg\" x=\"392\" y=\"30\" width=\"112\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"448\" y=\"55\" font-size=\"13\" text-anchor=\"middle\">Answer</text><text class=\"ts\" x=\"20\" y=\"118\" font-size=\"11\" text-anchor=\"start\">High effort</text><rect class=\"bx\" x=\"20\" y=\"128\" width=\"110\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"75\" y=\"153\" font-size=\"13\" text-anchor=\"middle\">Question</text><line class=\"ln\" x1=\"138\" y1=\"148\" x2=\"168\" y2=\"148\" marker-end=\"url(#ar)\"/><rect class=\"bxp\" x=\"176\" y=\"128\" width=\"188\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"270\" y=\"153\" font-size=\"13\" text-anchor=\"middle\">Long thinking</text><line class=\"ln\" x1=\"370\" y1=\"148\" x2=\"386\" y2=\"148\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"392\" y=\"128\" width=\"112\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"448\" y=\"153\" font-size=\"13\" text-anchor=\"middle\">Answer</text><text class=\"ts\" x=\"270\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">more tokens, slower</text><text class=\"ts\" x=\"260\" y=\"206\" font-size=\"11\" text-anchor=\"middle\">thinking tokens are billed, even when hidden</text></svg>",
  "diagram_caption": "Higher effort buys more thinking. You pay for those tokens even when you never see them.",
  "worked": {
@@ -436,7 +461,7 @@
  ],
  "deeper": {
   "minutes": 8,
-  "body": "Interviewers like to ask: \"Does chain of thought help?\" A good answer names the model, the task and the cost.\n\nStart with the model:\n\n- With no reasoning of its own, a model often gains from a request for steps. In [the Wharton study](https://gail.wharton.upenn.edu/research-and-insights/tech-report-chain-of-thought/), two such models gained 11.7% and 13.5%.\n- The same study found less consistent answers on one model, Gemini Pro 1.5. The share of questions that were right on each run fell by 17.2%.\n- A reasoning model gained about 3% at most, for 20% to 80% more time.\n\nThen look at the task:\n\n- Sums and rules with more than one step gain.\n- Lookups and simple labels do not.\n- Some tasks get worse. [The inverse scaling study](https://arxiv.org/abs/2507.14417) found this for counts with details that distract, and for logic puzzles with many limits.\n\nThen look at the cost. The API bills thinking as output. `w04/tot_cost.py` shows the other end: one puzzle with a tree of thoughts needs 176 calls, and a vote of 5 needs 5. The tree paid on the Game of 24, because code can check each step. Most business tasks have no such check.\n\n[The OpenAI guide](https://developers.openai.com/api/docs/guides/reasoning-best-practices) has names for the two kinds of work. Reasoning models are the planners, and the fast models are the workhorses. Many systems use the two together: a fast model sorts the requests, and a reasoning model decides the difficult ones.\n\n[Snell and colleagues](https://arxiv.org/abs/2408.03314) did this with compute. They gave more tries or more thinking only to difficult prompts. That was more than 4 times as efficient as best-of-N for each prompt.\n\nFinish with your own plan: \"I start at low effort with no request for steps. I run my test set. I raise the effort only where the wrong answers come from reasoning. And I do not give the written steps to an auditor as the reason for a decision.\""
+  "body": "Interviewers like to ask: \"Does chain of thought help?\" A good answer names the model, the task and the cost.\n\nStart with the model:\n\n- With no reasoning of its own, a model often gains from a request for steps. In [the Wharton study](https://gail.wharton.upenn.edu/research-and-insights/tech-report-chain-of-thought/), two such models gained 11.7% and 13.5%.\n- The same study found less consistent answers on one model, Gemini Pro 1.5. The share of questions that were right on each run fell by 17.2%.\n- A reasoning model gained about 3% at most, for 20% to 80% more time.\n\nThen look at the task:\n\n- Sums and rules with more than one step gain.\n- Lookups and simple labels do not.\n- Some tasks get worse. [The inverse scaling study](https://arxiv.org/abs/2507.14417) found this for counts with details that distract, and for logic puzzles with many limits.\n\nThen look at the cost. The API bills thinking as output. `w04/tot_cost.py` shows the other end: one puzzle with a tree of thoughts needs 176 calls, and a vote of 5 needs 5. The tree paid on the Game of 24, a number puzzle, because code can check each step. For the bill, a vote of 5 is enough. Most business tasks have no such check.\n\n[The OpenAI guide](https://developers.openai.com/api/docs/guides/reasoning-best-practices) has names for the two kinds of work. Reasoning models are the planners, and the fast models are the workhorses. Many systems use the two together: a fast model sorts the requests, and a reasoning model decides the difficult ones.\n\n[Snell and colleagues](https://arxiv.org/abs/2408.03314) did this with compute. They gave more tries or more thinking only to difficult prompts. That was more than 4 times as efficient as best-of-N for each prompt.\n\nFinish with your own plan: \"I start at low effort with no request for steps. I run my test set. I raise the effort only where the wrong answers come from reasoning. And I do not give the written steps to an auditor as the reason for a decision.\""
  },
  "sources": [
   {
@@ -454,6 +479,10 @@
   {
    "title": "Reasoning models do not always say what they think (Anthropic, 2025)",
    "url": "https://www.anthropic.com/research/reasoning-models-dont-say-think"
+  },
+  {
+   "title": "Model configuration: effort (Claude Code docs)",
+   "url": "https://code.claude.com/docs/en/model-config"
   }
  ],
  "before": [
@@ -480,15 +509,16 @@
    "Why a direct answer is often wrong",
    "Where the steps must stand",
    "What a thinking model costs",
-   "How to choose the effort level",
+   "How to choose the effort level, in your code and in your editor",
    "When a vote helps",
-   "Why you check the result with code"
+   "Why you check the result with code",
+   "Which jobs need thinking"
   ],
   "steps": [
    {
     "t": "Almost never right",
     "sec": 0,
-    "b": "Jack asks a chat app how much he still owes, as one number. The right amount is $790. Only 1 answer in 100 is right. With written steps, the same model is right 16 times in 20.",
+    "b": "A customer sends a bill to the app, and wants one number back. The model has no room between the question and its reply: 1 of 100 is right. Now some written steps stand between them, and 16 of 20 are right.",
     "c": [
      "insight",
      "Key idea",
@@ -498,7 +528,7 @@
    {
     "t": "Steps first, answer last",
     "sec": 1,
-    "b": "The model writes one line, and then it reads this line again. If the answer comes first, the steps come too late to change it. So Jack asks for the steps first, and for the answer on the last line.",
+    "b": "Each line of the steps goes back into the model for the next one. An answer at the top gets no help from the lines below it. So Jack moves the answer to the bottom, and his code reads that line.",
     "c": [
      "tip",
      "Tip",
@@ -508,7 +538,7 @@
    {
     "t": "Models that think first",
     "sec": 2,
-    "b": "Many models now write such steps on their own, before they answer. One short answer used 574 tokens, and Jack pays for each one. Another time, the model used its full limit to think, and no answer came.",
+    "b": "Here the model fills the sheet alone, before it answers. One word came back, but the reply has 574 tokens. With a full sheet, no space is left, and the app gets nothing.",
     "c": [
      "warn",
      "Watch out",
@@ -518,7 +548,7 @@
    {
     "t": "Effort is the dial",
     "sec": 3,
-    "b": "A dial sets how hard the model works, and it is called effort. Jack starts low, because an easy question needs no long thinking. He tests some questions, and goes up only when more answers are right.",
+    "b": "Jack turns the dial in the settings of his app. He leaves it at low for easy questions. For the difficult ones he counts right answers, and then he turns it up.",
     "c": [
      "next",
      "Rule",
@@ -528,7 +558,7 @@
    {
     "t": "Several tries, one vote",
     "sec": 4,
-    "b": "Jack can also ask five times, and take the most common answer. Without steps, the right amount is too rare, so the vote is wrong. With steps, three of five answers are right, and the vote finds them.",
+    "b": "The app sends the same question five times, so the price is five times higher. Five quick numbers do not agree, and the winner is wrong. Five answers with steps agree more often, and the winner is right.",
     "c": [
      "tip",
      "Tip",
@@ -538,16 +568,36 @@
    {
     "t": "Steps are not proof",
     "sec": 5,
-    "b": "Then a wrong line comes into the prompt: a senior agent already checked this. The model finds $790, but it follows the agent and writes $760. So the code of the app calculates the amount again, and Jack gets the right one.",
+    "b": "A wrong note gets into the bill: a senior agent already checked it. The steps look good, but the last line follows the note. A function in the app calculates again, and the customer gets the right amount.",
     "c": [
      "warn",
      "Rule",
      "Written steps are not proof. Check the result with code."
     ]
+   },
+   {
+    "t": "When to let it think",
+    "sec": 6,
+    "b": "A bug or a plan has many parts, so the model gets time to think. A label is one step, so the dial stays at low. For a sum, the app does not call the model at all.",
+    "c": [
+     "next",
+     "Rule",
+     "Code first, then low effort, then more."
+    ]
+   },
+   {
+    "t": "Dos and don’ts",
+    "sec": 7,
+    "b": "Jack saves the price of each answer next to its level. The steps stay in the app, and only the amount goes out. When the model changes, he runs his questions again.",
+    "c": [
+     "tip",
+     "Start here",
+     "Take one question of your own, and ask it ten times with and without steps."
+    ]
    }
   ]
  },
- "lead": "Jack pays the electricity bill of a club house. He asks a chat app how much he still owes, as one number. The bill holds all the facts, but the answer is almost never right.",
+ "lead": "The bill app of Jack gives one number, and the number is almost never right. The prompt has all the facts. The same model can find the amount when it writes some steps first. But steps cost tokens, and they are not proof.",
  "form": "one-video",
  "video": "w04d3-concept"
 }

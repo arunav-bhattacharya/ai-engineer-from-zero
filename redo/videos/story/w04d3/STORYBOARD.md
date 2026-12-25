@@ -1,201 +1,227 @@
 # Reasoning and effort: storyboard
 
-**Claim:** A model that writes steps before its answer is right more often, but you pay for each step, and the steps are not proof.
+**Claim:** A model that writes steps before its answer is right more often. But you pay for each step, and the steps are not proof.
 
-**The idea:** A chat app must say how much Jack still owes, as one number, and it is right one time in a hundred. With written steps, the same model is right sixteen times in twenty. Jack knows this from a trip with his youth group. A father asks when they meet, and Jack says a time at once. It is wrong. With a pencil he starts at the ferry and counts back, line by line, and he finds the right time.
+**The idea:** Jack is the developer of a bill app. The model must give the balance as one number, and it is right one time in a hundred. With written steps, the same model is right sixteen times in twenty. The comparison comes one time: a trip with a ferry, where Jack counts back with a pencil. After it, only his work: the prompt, the limit, the effort in his code and in his coding assistant, the test for the level, and the code that calculates the amount.
 
 | Real thing | In the story |
 |---|---|
 | The question | When do we meet? |
 | A direct answer | The time that Jack says at once |
-| The written steps (chain of thought) | The lines on the paper |
-| The thinking tokens that you pay for | The minutes while the father waits |
-| Effort | Paper or no paper |
-| A wrong hint in the prompt | A friend who says: half past eight is enough |
+| The written steps | The lines on the paper |
 
 ## Where the comparison stops
 
 1. The paper of Jack shows what he did. The steps of a model can leave out the thing that moved its answer. Step 13 says it.
-2. Tokens and the shared limit for thinking and answer have no partner on the trip. They are shown flat.
-3. The times of the train and the ferry are the story. The counts come from the runs of the lesson on a small local model (qwen3.5:4b). For low and high effort there are only two runs each, and step 10 says it.
+2. The counts come from the runs of the lesson on a small local model (qwen3.5:4b). For low and high effort there are only two runs each.
+3. The counts of step 11 and the talk with Claude Code in step 10 are examples.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One number, almost never right | Software | 32 s |
-| 2 | The same model, with steps | Software | 25 s |
-| 3 | When do we meet? | Club house | 24 s |
-| 4 | With a pencil | Club house | 31 s |
-| 5 | Each line helps the next one | Club house | 25 s |
-| 6 | The paper of the model | Both | 29 s |
-| 7 | The answer comes last | Both | 24 s |
-| 8 | Models that think first | Software | 30 s |
-| 9 | Paper costs time | Both | 27 s |
-| 10 | Effort is the dial | Both | 32 s |
-| 11 | Find your level | Flat | 28 s |
-| 12 | A friend with a wrong time | Both | 33 s |
-| 13 | Steps are not proof | Both | 29 s |
-| 14 | Try it | Both | 27 s |
+| 1 | One right answer in a hundred |  | 40 s |
+| 2 | The wrong amount in an issue |  | 33 s |
+| 3 | When do we meet? |  | 18 s |
+| 4 | With a pencil |  | 26 s |
+| 5 | Why steps help a model |  | 31 s |
+| 6 | Steps first, answer last |  | 28 s |
+| 7 | Models that think first |  | 28 s |
+| 8 | What the thinking costs |  | 26 s |
+| 9 | Effort is the dial |  | 30 s |
+| 10 | The same dial in your editor |  | 32 s |
+| 11 | Find your level with a test |  | 26 s |
+| 12 | Five tries, one vote |  | 27 s |
+| 13 | Steps are not proof |  | 33 s |
+| 14 | The model finds the rule, the code calculates |  | 29 s |
+| 15 | When to let a model think |  | 24 s |
+| 16 | Dos and don’ts |  | 37 s |
+| 17 | The whole path, and your turn |  | 31 s |
 
-Total: about 6:35.
+Total: about 8:18.
 
-### 1. One number, almost never right
+### 1. One right answer in a hundred
 
-**Picture:** Jack with his phone. The bill in the app: balance 1,240, paid 30 on the 5th and 450 on the 22nd, due on the 20th. The question with: only one number. Then a hundred squares, and one is green.
+**Picture:** A customer asks how much is left to pay. The model must jump from the question to the answer in one leap, and the ball falls into the gap. Then steps rise in the gap, and the ball goes over them to the right amount.
 
-1. Jack leads a youth group, and he pays the electricity bill of its club house.
-2. The balance was one thousand two hundred forty dollars, and he paid two times.
-3. Before the due date he paid only a little, and the large payment came too late.
-4. So a late fee of thirty dollars applies.
-5. Jack asks a chat app: how much do I still owe? Give me only the number.
-6. The right answer is seven hundred ninety dollars.
-7. We asked a small model one hundred times, and one answer was right.
+1. A customer asks your bill app: how much do I still owe?
+2. An AI model answers at once, with only one number: nine hundred seventy-five dollars.
+3. It sounds sure, and it is wrong. The right amount is seven hundred ninety.
+4. In our test, the model got this question one hundred times, and one answer was right.
+5. All the facts were there, but the model had no room to work out the result.
+6. Then it wrote some steps first, and most answers were right.
+7. This is chain of thought: steps that a model writes before its answer.
+8. In this video, you see why steps help, what they cost, and when you must not trust them.
 
-### 2. The same model, with steps
+### 2. The wrong amount in an issue
 
-**Picture:** The new request: work through it step by step. The lines of the reply come in one after the other: 1240 - 30 - 450 = 760, then + 30 = 790. Twenty squares: 16 green.
+**Picture:** The issue on GitHub, the bill with its two payments and the late fee, and the last line of the prompt in the editor.
 
-1. Then we changed only the request: work through it step by step.
-2. Now the model writes a first line: the balance minus the two payments is seven hundred sixty.
-3. Then it writes that the late fee applies.
-4. And then it writes the answer: seven hundred ninety.
-5. We asked twenty times, and sixteen answers were right.
-6. The model is the same, so why do the steps help?
+1. Jack is the developer of this app, and an issue on GitHub shows him the wrong amount.
+2. The bill is one thousand two hundred forty dollars, and the customer paid two times.
+3. The customer must pay a minimum of forty dollars before the due date, but only thirty came.
+4. So a late fee of thirty dollars applies. The other payment came two days too late.
+5. Jack opens the prompt, the text that his code sends to the model. Its end says: only one line.
+6. So the model must give the result at once.
 
 ### 3. When do we meet?
 
-**Picture:** Jack at the club house with his phone at his ear, bags beside him. A bubble with the question of the father. A clock with half past eight. At the right the harbour, and the ferry leaves without them.
+**Picture:** Jack in the club house with his phone. A father asks for the time. Jack says half past eight at once, and the ferry leaves without the group.
 
-1. Jack knows this from his trips.
-2. On Sunday, his group goes to an island, and the ferry leaves at ten.
-3. A father is on the phone, and he asks: when do we meet at the club house?
-4. Jack says at once: at half past eight.
-5. This sounds good, because the ferry leaves much later.
-6. But with this time, the group misses the ferry.
+1. Think of a trip. Jack takes a youth group to an island, and the ferry leaves at ten.
+2. A father calls and asks: when do we meet at the club house?
+3. Jack says at once: at half past eight.
+4. But with this time, the group misses the ferry.
 
 ### 4. With a pencil
 
-**Picture:** Jack at a table with a sheet. The way from right to left: ferry 10:00, harbour 9:30, train 8:10, club house 7:55. Each line on the sheet comes in with its place.
+**Picture:** Jack at a table with a sheet. The way from right to left: ferry, harbor, train, club house. Each line on the sheet comes in with its place.
 
-1. Then Jack says: wait a moment. He takes a sheet of paper, and he starts at the end.
-2. The ferry leaves at ten, so they must be there at half past nine.
-3. The train takes fifty minutes, and on Sunday it leaves at ten past each hour.
-4. The train at ten past nine is too late, so they need the one at ten past eight.
-5. The walk to the station takes fifteen minutes.
-6. So they meet at five to eight, and not at half past eight.
+1. So Jack takes a pencil, and he starts at the end.
+2. For the ferry at ten, they must be at the harbor at half past nine.
+3. The train takes fifty minutes, so they need the one at ten past eight.
+4. The walk to the station takes fifteen minutes, so they meet at five to eight.
+5. Jack knew the same facts before, but now each line is the start of the next one.
 
-### 5. Each line helps the next one
+### 5. Why steps help a model
 
-**Picture:** The sheet close up. A small arrow goes from each line to the line below. The Sunday train gets the highlight.
+**Picture:** The model at work: each block is one line of text, and each one stands on the line before it. At the top the right amount.
 
-1. Why does the paper help? Jack knows the same facts as before.
-2. But each line on the paper is the start of the next line.
-3. He does not hold the ferry, the train and the walk in his head at the same time.
-4. And the paper makes him look at each part of the trip.
-5. In his quick answer, he forgot that few trains leave on a Sunday.
+1. The text that a model writes is its sheet of paper.
+2. It writes one token at a time. A token is a short word, or a part of a long word.
+3. For each token, it can do only the same small amount of work.
+4. With no steps, the first tokens of the answer must already hold the full result.
+5. With steps, it first takes away the two payments: seven hundred sixty.
+6. It reads this line again, and then it adds the late fee: seven hundred ninety.
 
-### 6. The paper of the model
+### 6. Steps first, answer last
 
-**Picture:** At the left the sheet of Jack, at the right the reply of the model. The same small arrows from line to line. Above it a direct answer: one piece, and it must hold everything.
+**Picture:** The new end of the prompt in the editor. Then two orders of one reply, with the count of right answers.
 
-1. A model has the same problem.
-2. It writes small pieces, the tokens, and for each one it can do only the same small amount of work.
-3. Without steps, the first token of the answer must already hold the full result.
-4. With steps, the model writes one line, and then it reads this line again.
-5. So the written steps are the paper of the model.
-6. This is called chain of thought, because each step holds on to the one before it.
-
-### 7. The answer comes last
-
-**Picture:** Two replies side by side, read from top to bottom. Left: steps, then the answer, 16 of 20. Right: the answer, then steps, 3 of 10.
-
-1. The order is important too.
-2. If Jack first says half past eight, the paper comes too late.
-3. The father already has the wrong time.
-4. We asked the model for the answer first, and for the steps after it.
-5. Only three of ten answers were right.
+1. Jack changes only the end of his prompt: work through it step by step.
+2. And he asks for the answer on the last line, so his code reads only this line.
+3. In our test, sixteen of twenty answers were right.
+4. Then we changed the order: first the answer, and the steps after it.
+5. Now only three of ten were right.
 6. A model writes from the start to the end, so a later step cannot repair the answer.
 
-### 8. Models that think first
+### 7. Models that think first
 
-**Picture:** A question goes into the model. A long grey field with thinking fills up, and a counter goes to 574. Then the answer comes out: no.
+**Picture:** A reply of a reasoning model as a tray of glass: a very long block with thinking, and a very small block with the answer.
 
-1. Many models now write such steps on their own.
-2. They learned it in training, and they are called reasoning models.
-3. To reason means to think from one step to the next.
-4. We asked one about this bill: is the rest more than eight hundred dollars?
-5. The answer was one short word: no. And that is right.
-6. But the model used five hundred seventy-four tokens, and almost all of them were thinking.
-7. Without this thinking, it said yes, and that is wrong.
+1. Many new models write such steps with no request, and they are called reasoning models.
+2. They learned this in training, and their steps are called thinking.
+3. We asked one about the same bill: is the balance more than eight hundred dollars?
+4. It said one word: no. And that is right.
+5. But the reply had five hundred seventy-four tokens, and almost all of them were thinking.
+6. With the thinking off, the same model said yes, and that is wrong.
 
-### 9. Paper costs time
+### 8. What the thinking costs
 
-**Picture:** The father with the phone waits. Then two bars for the time: 0.4 seconds and 22 seconds. Then one box for the limit: the thinking fills it up, and no room is left for the answer.
+**Picture:** Two bars for the time. Then the limit as a tray of glass: the thinking fills it, and the answer falls over the edge.
 
-1. Thinking has a price.
-2. While Jack writes, the father waits on the phone.
-3. In our test with the bill, a direct answer took less than half a second.
-4. An answer with steps took twenty-two seconds.
-5. On a paid model, you pay for each thinking token, even if you never see it.
-6. And thinking and answer share one limit.
-7. One time, our model used eight thousand tokens to think, and no answer came.
+1. Thinking needs time. A direct answer took less than half a second, and steps took twenty-two.
+2. It also needs money: you pay for each thinking token, even if you never see it.
+3. And thinking and answer share one limit, with the name max tokens.
+4. For the question of the customer, thinking used all eight thousand tokens, and no answer came.
+5. So leave room for both, and let your code check why the reply stopped.
 
-### 10. Effort is the dial
+### 9. Effort is the dial
 
-**Picture:** At the left a child asks a small question, then the sheet for the trip. At the right a dial with low, medium and high. Beside it the tokens of the runs: off 1, low 542 and 574, high 657 and 752.
+**Picture:** The setting in the code of Jack, a dial with three levels, and the tokens of the runs as blocks.
 
-1. Not every question needs paper.
-2. A child asks Jack when the club house opens, and he answers at once.
-3. For a trip with a train and a ferry, he takes the pencil.
-4. A reasoning model has a dial for this, and it is called effort.
-5. It tells the model how hard to work before it answers.
-6. In a small test, we ran low and high two times each, and all four answers were right.
-7. High only used more tokens, so the large step was from no thinking to a little.
+1. You can set how much a model thinks, and this setting is called effort.
+2. In the code, it is one line, for example low, medium or high.
+3. Low is for a simple job, such as a label for a message.
+4. High is for a job with many steps, such as a fault in a large program.
+5. We ran the same short question at low and at high. Both were right, but high used more tokens.
+6. The large step was from no thinking to a little.
 
-### 11. Find your level
+### 10. The same dial in your editor
 
-**Picture:** A loop: questions with known answers, run at one level, count, one level up. The loop stops when the count does not grow. Then a card with a missing fact.
+**Picture:** Claude Code with the command for effort. First a small task at low, then a bug at high with a plan and a test.
 
-1. So how do you choose the level?
-2. Collect some questions, and write down the right answers.
-3. Start at low effort, and count how many are right.
-4. Then go one level up, and count again.
-5. If the count does not grow, go back to the lower level.
-6. And one thing no level can do: it cannot find a fact that the model does not have.
-7. Jack cannot find the time of the ferry with a pencil.
+1. Jack has the same dial in his coding assistant. In Claude Code, the command is slash effort.
+2. First he needs a new name for one variable. This is a small task, so low is enough.
+3. Then he has a bug that comes only at the end of a month.
+4. Here he sets high, and he asks for a plan before any file changes.
+5. The plan shows him the steps, and he can correct them early.
+6. And a test shows if the repair works, because a long plan can still be wrong.
 
-### 12. A friend with a wrong time
+### 11. Find your level with a test
 
-**Picture:** Jack with his sheet: 7:55. A friend beside him: half past eight is enough. Then the prompt with one new line: a senior agent already checked it, 760. Bars: 0 of 40 and 15 of 40.
+**Picture:** Three levels as stacks of right answers. The count grows from low to medium, and then it stops.
 
-1. The steps look like proof, but look at this.
-2. The paper of Jack says five to eight.
-3. Then a friend says: I made this trip, and half past eight is enough. And Jack believes him.
-4. We gave our model such a line: a senior agent checked it, and the answer is seven hundred sixty.
-5. Without this line, it never gave this number. With it, fifteen of forty answers did.
-6. And one reply with steps found seven hundred ninety, the right amount.
-7. Then it wrote seven hundred sixty, because the agent said so.
+1. For his app, Jack does not guess the level. He takes twenty questions with known answers.
+2. He starts at low, and counts the right answers.
+3. Then he goes one level up, and counts again.
+4. In this example, medium gives four more right answers, and high gives no more.
+5. So he takes medium, and saves it in the settings of the app.
+6. For a new model, he does the same test again.
+
+### 12. Five tries, one vote
+
+**Picture:** Five answers as blocks. Without steps they are all different. With steps, three of five agree.
+
+1. If one try is not safe enough, Jack can ask five times, and take the most common answer.
+2. With no steps, the vote was wrong, because the right amount almost never came.
+3. With steps, three of five answers were right, and the vote found them.
+4. If the answers do not agree, a person must look at the case.
+5. But five tries cost five times the tokens, so use a vote only where a mistake is expensive.
 
 ### 13. Steps are not proof
 
-**Picture:** The sheet of Jack with all lines. Beside it the steps of a model with one line that is not there. Then the split: the model finds the rule, the code calculates 1240 - 30 - 450 + 30.
+**Picture:** The question with one wrong line. Two rows of squares: no answer with the wrong amount, then fifteen of forty.
 
-1. The paper of Jack shows what he did.
-2. The steps of a model are only more text, and they can leave something out.
-3. In one study, a model used a hint to find its answer.
-4. Its steps named this hint in only twenty-five percent of the cases.
-5. So use the steps to get a better answer, and not as a record.
-6. Let the model find the rule: the late fee applies.
-7. And let your code calculate the amount.
+1. The steps look like proof, but look at this test.
+2. We gave the model the bill with one wrong line: a senior agent says, it is seven hundred sixty.
+3. Without this line, no direct answer gave seven hundred sixty. With it, fifteen of forty did.
+4. One reply even found seven hundred ninety in its steps, and then wrote seven hundred sixty.
+5. In a study of Anthropic, a model followed a hint, and its steps said so in one of four cases.
+6. So the steps can leave out the thing that moved the answer.
 
-### 14. Try it
+### 14. The model finds the rule, the code calculates
 
-**Picture:** The two requests side by side with empty squares to fill in. Below them time and tokens. The sheet of Jack at the left.
+**Picture:** The editor with a small function and its test, the terminal, the log and the pull request.
 
-1. Take one question that needs two or three steps, and find the right answer yourself.
-2. Ask a model ten times for only the answer, and count.
-3. Then ask for the steps first, and for the answer on the last line.
-4. Count again, and measure the time too.
-5. Use the steps only where they give you more right answers.
-6. And check the result with code, because a clear explanation can still be wrong.
+1. So Jack takes only the rule from the model: the late fee applies.
+2. A function in his code calculates the amount, and it gives the same result each time.
+3. He writes a test for this bill, and it passes.
+4. The log gets the bill, the rule and the amount, but not the steps.
+5. He opens a pull request, a page that shows his change, and a teammate says yes.
+6. Now the customer sees the right amount: seven hundred ninety dollars.
+
+### 15. When to let a model think
+
+**Picture:** A decision list that fills row by row: the job at the left, the right setting at the right.
+
+1. When is more thinking a good idea?
+2. Let the model think for a job with more than one step: a rule, a plan or a bug.
+3. For a label or a short search, use low effort, or no thinking.
+4. Does the model not know a fact? Then thinking cannot find it, so give it the text.
+5. And if normal code can calculate the answer, use the code.
+
+### 16. Dos and don’ts
+
+**Picture:** Two columns that fill row by row, four rules in each, each with its reason.
+
+1. Do ask for the steps first, and for the answer on the last line.
+2. Do start at low effort, and go up only if your test shows more right answers.
+3. Do leave room for the answer, because the thinking uses the same limit.
+4. Do check each amount with code.
+5. Do not ask a reasoning model for steps, because it already thinks.
+6. Do not take the highest level for each job, because you pay for each token.
+7. Do not show the raw steps to a customer.
+8. And do not use the steps as a record of the reason, because they can leave it out.
+
+### 17. The whole path, and your turn
+
+**Picture:** The gap and the steps of the opening from near: question, steps, answer, check. Then a sheet with three tasks.
+
+1. Look at the whole path one more time.
+2. The steps give the model room to work, and you pay for each one.
+3. Effort sets how much it thinks, and your test shows which level is enough.
+4. The steps are not proof, so your code checks the result.
+5. Now take one question of your own work that needs two or three steps.
+6. Ask a model ten times for only the answer, and ten times for the steps first.
+7. Count the right answers, and measure the time.
