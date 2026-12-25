@@ -2,7 +2,7 @@
  "id": "w11d3",
  "title": "When fine-tuning is worth it",
  "minutes": 40,
- "goal": "By the end, you can decide whether a task needs prompting, RAG or fine-tuning, and name a place to fine-tune an open model.",
+ "goal": "By the end, you can sort the mistakes of a bot into habits and facts, measure a baseline, and decide whether a prompt, RAG or a fine-tune is the right repair.",
  "guess": {
   "q": "Your team wants the bot to know 300 pages of fee policy. A teammate suggests a fine-tune on the pages. What is the better first move?",
   "options": [
@@ -33,7 +33,7 @@
   },
   {
    "term": "Baseline",
-   "plain": "The score of the simplest approach that works. Anything new must beat it."
+   "plain": "The result of the simplest version that works. Each new idea must beat it on the same test."
   },
   {
    "term": "Model merging",
@@ -47,8 +47,13 @@
  "sections": [
   {
    "h": "A habit or a fact",
-   "q": "The bot picks wrong labels and invents a fee. Can one training repair both?",
-   "body": "One training repairs only the labels. Olivia runs the support bot of Acme BillPay, a made-up bill-payment company. A teammate says: \"We can fine-tune it.\" First, look at what each tool changes:\n\n| Tool | What it changes |\n|---|---|\n| Prompting | What you send |\n| RAG (retrieval-augmented generation) | What the model can read: your code finds the right passages and adds them to the request |\n| Fine-tuning | The model itself: you train it on your own examples, and its weights move |\n\nThe weights are the numbers that the model learned in training. One step of training works like this:\n\n1. Show the model one example input. It predicts the output of your example, one token at a time.\n2. Measure how far off its guesses were.\n3. Move every weight a tiny step in the direction that makes your tokens more likely.\n\nDo this again over hundreds or thousands of examples. A pattern in every example, such as a label set or a format, gets the same push again and again, so it stays. A fact in a few examples gets a weak push, and it blurs with other facts. Nothing records where a fact came from. So the model cannot cite it, and you cannot change one number without a new training run.\n\n[Hamel Husain](https://hamel.dev/blog/posts/fine_tuning_valuable.html) splits the work in the same way: fine-tuning for syntax, style and rules, and RAG for facts and fresh context. [Ovadia et al.](https://arxiv.org/abs/2312.05934) found in their tests that RAG beat fine-tuning at teaching a model new facts. A fee table changes every quarter, but a fine-tuned model keeps the numbers of the last quarter in its weights.\n\n**Fine-tune for habits, and use RAG for facts.**",
+   "q": "Can one training repair both mistakes of the bot?",
+   "next": "What does a training change inside the model?",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "5.97",
    "refs": [
     {
      "title": "Is Fine-Tuning Still Valuable? (Hamel Husain)",
@@ -56,77 +61,63 @@
      "kind": "read"
     }
    ],
-   "try": {
-    "title": "A fact and a habit",
-    "minutes": 4,
-    "steps": [
-     "Save `w11/fact_or_habit.py` from the box below.",
-     "Run `uv run python w11/fact_or_habit.py`. It makes three free local calls.",
-     "Read the three lines. Say which one RAG fixes and which one a fine-tune fixes."
-    ],
-    "expect": "Three lines. With no docs, the model makes up a fee for this made-up company, or it says that it does not know. With the doc of one line, it says $15. The third line is free text and not one of your six labels, because nothing taught it your label set. Facts come from the prompt or from RAG. A fine-tune teaches the label habit.",
-    "code": {
-     "lang": "python",
-     "title": "w11/fact_or_habit.py",
-     "src": "# w11/fact_or_habit.py\n# Facts versus habits, on the local model. A fact the model cannot know gets invented;\n# put it in the prompt (as RAG would) and the answer is right. A habit, like a fixed label set,\n# is what a fine-tune would teach.\nfrom llm import chat\n\nDOC = \"Docs: Acme BillPay charges a $15 late fee when a payment arrives after 5 pm Eastern on the due date.\"\nQUESTION = \"What is the late fee at Acme BillPay? One sentence.\"   # Acme BillPay is made up\n\nprint(\"1. no docs:  \", chat([{\"role\": \"user\", \"content\": QUESTION}]).strip())\nprint(\"2. with docs:\", chat([{\"role\": \"user\", \"content\": f\"{DOC}\\n\\n{QUESTION}\"}]).strip())\nprint(\"3. habit?    \", chat([{\"role\": \"user\", \"content\": \"Label this message: 'Stop my water payment.'\"}]).strip())\n",
-     "run": "uv run python w11/fact_or_habit.py"
-    }
-   },
-   "next": "The labels are a habit. When is a fine-tune worth the work?",
+   "body": "One training repairs only the labels. Three tools can change what a bot says, and each one changes another thing:\n\n| Tool | What it changes | A repair takes |\n|---|---|---|\n| A better prompt | What you send with each call | Minutes to hours |\n| RAG, retrieval-augmented generation | What the model can read: your code adds the right lines | Hours to days |\n| Fine-tuning | The weights of the model | Days to weeks, most of it for the examples |\n\nSo sort the mistakes of your bot first. A **habit** has the same form in each answer: a label, a format, a tone. A **fact** has a value that somebody can change: a fee, a date, a limit. Ask one question: \"Will the right answer be another one next year?\" If yes, it is a fact.\n\n[Hamel Husain](https://hamel.dev/blog/posts/fine_tuning_valuable.html) draws the line in the same place: fine-tuning for syntax, style and rules, and RAG for context and up-to-date facts."
+  },
+  {
+   "h": "What a training changes",
+   "q": "What does a training change inside the model?",
+   "next": "How does Olivia repair the fee without a training?",
    "steps": [
-    1,
+    6,
     7
    ],
-   "still": "4.9"
-  },
-  {
-   "h": "When it pays off",
-   "q": "When is a fine-tune worth the work?",
-   "body": "A fine-tune pays off for one narrow job that stays the same and runs often. [The fine-tuning guide from OpenAI](https://developers.openai.com/api/docs/guides/fine-tuning) lists the benefits, and they hold on any platform:\n\n- You can teach from more examples than fit in a prompt.\n- Prompts get shorter, so each call costs less and returns sooner.\n- A smaller, cheaper and faster model can learn one narrow task.\n\nThe same guide also says that prompting \"may be all you need\". [A workshop by Dan Becker and Hamel Husain](https://parlance-labs.com/education/fine_tuning_course/workshop_1.html) gives signs for and against:\n\n| Signs for a fine-tune | Signs against it |\n|---|---|\n| Your prompt keeps growing with if-then rules | You have no pairs of an input and an output |\n| The domain is narrow, so a 7B model (about 7 billion weights) can beat a larger general one | The scope is broad, as for a general chatbot |\n| You need low latency, or you need to own the model | The requirements change often, so the training data goes stale |\n| Your data must never leave your systems | |\n| You have pairs of better and worse answers | |\n\nA pair is, for example, a customer message with the exact label that you want. In the words of the workshop, \"hundreds of pages of documentation are not input/output pairs\".\n\nThe data that you have decides the kind of training. [Ilan Bigio sorts them](https://ai.engineer/talks/model-maxxing-rft-dpo-sft-fine-tuning-with-openai-ilan-bigio-openai):\n\n| Kind | It learns from | Use it for |\n|---|---|---|\n| SFT (supervised fine-tuning) | Examples with the exact output | Labels, extraction, or a small model that acts like a big one |\n| DPO (direct preference optimization) | Pairs: \"Hi Sam, your $42.00 bill is due Friday.\" is better than \"PAY NOW!!\" | Tone and style |\n| RFT (reinforcement fine-tuning) | A grader that scores each try | A job where success has a precise definition, and the model already gets it right sometimes |\n\nThe 2024 workshop gave one case. The support team of a publisher trained on about 200 preference pairs with DPO. In blind tests, managers preferred the replies of the model to those of human agents, about 2 to 1.",
+   "still": "7.97",
    "refs": [
     {
-     "title": "Fine-tuning guide (OpenAI API docs, legacy)",
-     "url": "https://developers.openai.com/api/docs/guides/fine-tuning",
-     "kind": "docs"
-    },
-    {
-     "title": "When and Why to Fine Tune an LLM (Dan Becker and Hamel Husain)",
-     "url": "https://parlance-labs.com/education/fine_tuning_course/workshop_1.html",
-     "kind": "watch"
-    },
-    {
-     "title": "RFT, DPO, SFT: Fine-tuning with OpenAI (Ilan Bigio)",
-     "url": "https://www.youtube.com/watch?v=JfaLQqfXqPA",
-     "kind": "watch"
+     "title": "Fine-Tuning or Retrieval? (Ovadia and others)",
+     "url": "https://arxiv.org/abs/2312.05934",
+     "kind": "read"
     }
    ],
-   "try": {
-    "title": "Price a long prompt at volume",
-    "minutes": 4,
-    "steps": [
-     "Save `w11/baseline.py` from The code, and save `w11/prompt_cost.py` from the box below.",
-     "Run `uv run python w11/prompt_cost.py`.",
-     "Change `MESSAGES_PER_DAY` to 20,000, and run it again. Does the saving still matter?"
-    ],
-    "expect": "Two lines. The long label rules cost over 100 prompt tokens per call, and the prompt of one line costs only a few dozen. So at this example price, the monthly bill drops several times. The counts from Ollama include the tokens of the chat template. At 20,000 messages a day, both bills are small, and the saving no longer pays for a fine-tune.",
-    "code": {
-     "lang": "python",
-     "title": "w11/prompt_cost.py",
-     "src": "# w11/prompt_cost.py\n# What does a long prompt cost at volume? Compare baseline.py's label rules with a fine-tune's one-liner.\n# Ollama reports the real prompt tokens, so this sends one call with each system prompt.\nfrom openai import OpenAI\n\nfrom w11.baseline import SYSTEM as LONG       # the prompted baseline's label rules\n\nimport llm\n\nSHORT = \"Label this bill-pay message.\"         # what a fine-tuned model needs\nMESSAGES_PER_DAY = 2_000_000\nPRICE_PER_M = 1.00                             # example price: dollars per million input tokens\n\nclient = OpenAI(base_url=llm.local_url(), api_key=\"ollama\")\nfor name, system in ((\"long\", LONG), (\"short\", SHORT)):\n    resp = client.chat.completions.create(model=\"qwen3.5:4b\", reasoning_effort=\"none\", max_tokens=12,\n                                          messages=[{\"role\": \"system\", \"content\": system},\n                                                    {\"role\": \"user\", \"content\": \"Stop my water payment.\"}])\n    tokens = resp.usage.prompt_tokens\n    per_month = tokens * MESSAGES_PER_DAY * 30 / 1e6 * PRICE_PER_M\n    print(f\"{name:5}: {tokens:4} prompt tokens per call -> ${per_month:,.0f} a month at this example price\")\n",
-     "run": "uv run python w11/prompt_cost.py"
-    }
-   },
-   "next": "The signs are good. What must Olivia do before she trains?",
-   "steps": [
-    8,
-    9
-   ],
-   "still": "9.9"
+   "body": "A training changes the weights of the model, and nothing else. A training file holds only pairs. This is one line of the 192 lines in `ft_data/train.jsonl`, shorter here:\n\n```json\n{\"messages\": [\n  {\"role\": \"user\", \"content\": \"Why did I get a late fee on rent?\"},\n  {\"role\": \"assistant\", \"content\": \"late_fee\"}]}\n```\n\nFor each line, the training compares the guess of the model with the content of `assistant`, one token at a time. The size of the error is the loss. The learning rate says how far the weights may move after one step (w11d5).\n\nThis explains two limits that you cannot train away:\n\n- **No source.** A document gives you a line that you can show to the customer. A weight gives you nothing to show.\n- **No small repair.** To change one number, you need new examples and a new run. Then you must test all the other labels again, because the same weights hold them too.\n\n[Ovadia and others](https://arxiv.org/abs/2312.05934) compared both ways for new facts. In their tests, RAG was better than fine-tuning."
   },
   {
-   "h": "First measure, then train",
-   "q": "What must Olivia do before she trains?",
-   "body": "Measure the bot before you train it. [Hamel Husain](https://hamel.dev/blog/posts/fine_tuning_valuable.html) writes that you cannot fine-tune well without an eval system. Without evals, you cannot tell whether a fine-tune helped.\n\nDo the steps in this order:\n\n1. Build the eval set, as in w07d3.\n2. Push prompting as far as it goes. This step also tests your evals.\n3. Add RAG if the model needs facts.\n4. Fine-tune only for a clear gap that you measured.\n\n[A talk by Kyle Corbitt](https://ai.engineer/talks/the-genai-maturity-curve-or-you-probably-don-t-need-fine-tuning) argues that you probably do not need fine-tuning. Start with a prompted model, and learn the real task and the real inputs first. In his words, \"task clarity is a prerequisite for useful specialization\". Fine-tune only when a specific limit appears. The cost is too high at your volume, the latency is too slow, or the quality is not consistent.\n\nMaintenance is the hidden cost. A fine-tune is tied to its base model, the model that you started from. When the vendor retires or replaces the base, you train again.\n\n**Build the eval set and a prompted baseline before you fine-tune.**\n\nThe script `w11/baseline.py` gives you that number: how well a prompted model does on data that stayed out of training. It passes temperature 0, which always picks the most likely next token, and only the local model gets it. Hosted models are not fully deterministic even at 0, because batching on the server changes the math. So expect a row or two to move between runs.",
+   "h": "The fee needs one line",
+   "q": "How does Olivia repair the fee without a training?",
+   "next": "The labels are a habit. How bad are they today?",
+   "steps": [
+    8,
+    8
+   ],
+   "still": "8.97",
+   "refs": [],
+   "body": "She puts the line with the fee into the prompt. The company in our example is made up, so no model can know its fee. A model does not say \"I do not know\" in this case. It takes a number that is typical for such a sentence, and this number changes from call to call.\n\nIn a real bot, nobody writes this line by hand. The search of w05d1 finds it, and your code adds it to each question about fees. When the fee changes, you edit the document, and the next answer is right.\n\nOne thing stays your job: test that the bot uses the line. A model can still answer from its memory, so check the number in the answer against the document.",
+   "try": {
+    "title": "Ask for a fee that no model can know",
+    "minutes": 3,
+    "steps": [
+     "Save the file below as `w11/fee_bot.py`.",
+     "Run it. It asks the local model ten times.",
+     "Change $15 in `LINE` to $20, and run it again. No training is necessary for the new fee."
+    ],
+    "expect": "Ten lines. With no document, our five answers named $15 three times, $10 and $5. Each one was a guess, also the right one. With the line of the help docs, all five answers said $15. Your guesses can differ.",
+    "code": {
+     "lang": "python",
+     "title": "w11/fee_bot.py",
+     "src": "# w11/fee_bot.py: the support bot answers a fee question, first with no document, then with one line of the help docs (local model, free)\nfrom llm import chat\n\nBOT = \"You are the support bot of Acme BillPay, a bill payment service. Answer each customer in one short sentence.\"\nLINE = \"Help docs: Acme BillPay charges a $15 late fee when a payment arrives after 5 pm Eastern on the due date.\"\nQUESTION = [{\"role\": \"user\", \"content\": \"How much is the late fee?\"}]   # Acme BillPay is made up, so no model can know its fee\n\nfor name, system in ((\"no document\", BOT), (\"one line\", f\"{BOT}\\n{LINE}\")):\n    for _ in range(5):\n        print(f\"{name:12} {chat(QUESTION, system=system).strip()}\", flush=True)\n",
+     "run": "uv run python w11/fee_bot.py"
+    }
+   }
+  },
+  {
+   "h": "Test, then prompt",
+   "q": "How bad are the labels today, and what does a better prompt give?",
+   "next": "A gap is left. When is a training worth the work?",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.97",
    "refs": [
     {
      "title": "The GenAI Maturity Curve (Kyle Corbitt, talk)",
@@ -139,45 +130,109 @@
      "kind": "listen"
     }
    ],
+   "body": "The labels of today are worse than you may think, and a better prompt is a cheap repair. We ran `w11/better_prompt.py` with qwen3.5:4b on our test Mac. It tries three prompts on two groups of messages. You may read the first group as often as you want. The second group is the test, and you open it one time, at the end:\n\n| Prompt | 48 messages to read (`valid.jsonl`) | The test (`test.jsonl`) |\n|---|---|---|\n| Only the names of the labels | 36 | 35 |\n| One line for each label | 48 | 45 or 46 |\n| The lines, and one example for each label | 48 | 40 |\n\nLook at the last row. The examples made the result worse. All eight misses are the message \"Stop paying water on its own each month.\", with eight different bills. The right label is `autopay`, but one of our examples for `cancel_payment` also says \"do not pay\". So the model copies the words of the example.\n\nThe first group did not show this fault: both longer prompts got all 48 of its messages right. Only the test showed it.\n\nSo the prompt with one line for each label wins, and a training must now beat 46 and not 35. This prompt stands in `w11/baseline.py`, and you need it again in w11d5.\n\n[Hamel Husain](https://hamel.dev/blog/posts/fine_tuning_valuable.html) writes that you cannot fine-tune well without such a test. [Kyle Corbitt](https://ai.engineer/talks/the-genai-maturity-curve-or-you-probably-don-t-need-fine-tuning) goes further: you probably do not need fine-tuning. Learn the task with a prompt first.\n\nThe script uses temperature 0, so the model always takes the most likely word. Still, one message moved between two of our runs. A difference of one or two messages is noise.\n\nOur test has a weak side too: it holds only six sentences, each with eight different bills. For your own bot, take 100 real messages that are all different.",
    "try": {
-    "title": "Get the number to beat",
-    "minutes": 4,
+    "title": "Get your baseline, then a better prompt",
+    "minutes": 6,
     "steps": [
-     "Run `uv run python ft_data/make_intents.py`. The course repo also ships these files ready-made.",
-     "Run `uv run python w11/baseline.py`. It uses the free local model.",
-     "Write down the accuracy. The fine-tune in w11d5 must beat it."
+     "Run `uv run python ft_data/make_intents.py`. It writes 192 rows for the training, 48 rows for you to read, and 48 test rows.",
+     "Save `w11/baseline.py` from the code of this page, and the file below as `w11/better_prompt.py`.",
+     "Run `uv run python w11/better_prompt.py`. It asks the local model 144 times, and it shows the misses of each prompt.",
+     "Now open the test one time: `uv run python w11/better_prompt.py --test`."
     ],
-    "expect": "`make_intents.py` prints `ft_data/train.jsonl: 192 rows`, `ft_data/valid.jsonl: 48 rows` and `ft_data/test.jsonl: 48 rows`. `baseline.py` prints a line such as `ollama: 40/48 = 83% right, 0.35 s per message`. It also prints the size of the prompt (about 114 tokens) and the most common misses. Your numbers depend on the model.",
-    "code": null
-   },
-   "next": "What if Olivia has three jobs, and not one?",
-   "steps": [
-    10,
-    11
-   ],
-   "still": "11.6"
+    "expect": "`make_intents.py` prints `ft_data/train.jsonl: 192 rows`, `ft_data/valid.jsonl: 48 rows` and `ft_data/test.jsonl: 48 rows`. For `valid.jsonl`, we got `names only 36/48 = 75%`, and 48 of 48 for the two longer prompts. With `--test`, we got `names only 35/48 = 73%`, `rules 46/48 = 96%` and `rules + examples 40/48 = 83%`.",
+    "code": {
+     "lang": "python",
+     "title": "w11/better_prompt.py",
+     "src": "# w11/better_prompt.py: score three prompts on the 48 messages that you may read (local model, free)\n#   --test   opens the test, one time at the end\nimport json\nimport sys\nfrom collections import Counter\n\nfrom llm import chat\nfrom w11.baseline import LABELS, SYSTEM, TEST\n\nEXAMPLES = {   # our own messages, written without a look into the test file: a test row in the prompt would be a leak\n    \"payment_status\": \"Did the money for my gym leave my account?\",\n    \"schedule_payment\": \"Send $60 to my school on Monday.\",\n    \"cancel_payment\": \"Do not pay the gym this week, please.\",\n    \"autopay\": \"Pay my school every month, without me.\",\n    \"late_fee\": \"What is this extra $10 on my gym bill?\",\n    \"card_update\": \"My bank sent me a new card. Use that one.\",\n}\nSHORT = \"Label this bill-pay message with one of these labels: \" + \", \".join(LABELS) + \". Reply with the label only.\"\nPROMPTS = {\"names only\": SHORT, \"rules\": SYSTEM,\n           \"rules + examples\": SYSTEM + \"\\nExamples:\\n\" + \"\\n\".join(f'\"{text}\" -> {label}' for label, text in EXAMPLES.items())}\n\nif __name__ == \"__main__\":\n    file = TEST if \"--test\" in sys.argv else TEST.with_name(\"valid.jsonl\")\n    rows = [json.loads(line)[\"messages\"] for line in file.open()]\n    print(file.name)\n    for name, system in PROMPTS.items():\n        misses = Counter()\n        for _, question, want in rows:\n            got = chat([question], system=system, temperature=0).strip().lower().strip(\".\")\n            if got != want[\"content\"]:\n                misses[f\"{want['content']} -> {got[:30]}\"] += 1\n        right = len(rows) - sum(misses.values())\n        print(f\"{name:17} {right}/{len(rows)} = {right / len(rows):.0%}   misses: {dict(misses)}\", flush=True)\n",
+     "run": "uv run python w11/better_prompt.py"
+    }
+   }
   },
   {
-   "h": "One adapter for each job",
-   "q": "What if Olivia has three jobs, and not one?",
-   "body": "Three narrow jobs can share one base model. Take intent labels, fields from receipts, and replies in the house tone. You can fine-tune for them in three ways:\n\n| Way | Good | Bad |\n|---|---|---|\n| One model, trained on all three tasks | You serve only one model | The tasks can pull against each other. A change to one task means a new run for all three |\n| One adapter for each task, on a shared base | Each adapter trains, ships and rolls back on its own | Each request must name its task |\n| Separate runs, then a merge | No extra training for the merge | It can do worse at each task than the models that it came from |\n\nAn adapter is a small file of extra trained numbers on top of a frozen base model. LoRA, the usual way to train one, is the topic of w11d4. Multi-LoRA serving keeps one base loaded and picks the adapter for each request.\n\nModel merging combines fine-tuned weights. The simplest form takes the average. [Task arithmetic](https://arxiv.org/abs/2212.04089) treats a fine-tune as a \"task vector\", the change from the base weights, and adds the vectors of several tasks. Look at one weight:\n\n1. The base has 0.50.\n2. Task A moved it to 0.53 (+0.03), and task B moved it to 0.48 (-0.02).\n3. The merge stores 0.50 + 0.03 - 0.02 = 0.51.\n\nMethods such as TIES and DARE first drop small or conflicting changes, so the tasks interfere less. [PEFT](https://huggingface.co/docs/peft/developer_guides/model_merging), the library from Hugging Face for parameter-efficient fine-tuning, can merge LoRA adapters this way. [mergekit](https://github.com/arcee-ai/mergekit) merges whole models, even on a CPU.\n\nOn a payments team, separate adapters are often the easiest to run. Score every task on its own eval before you ship.",
+   "h": "When it pays off",
+   "q": "When is a training worth the work?",
+   "next": "What kind of data do you need for it?",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.97",
    "refs": [
     {
-     "title": "Editing Models with Task Arithmetic (Ilharco et al.)",
-     "url": "https://arxiv.org/abs/2212.04089",
-     "kind": "read"
+     "title": "Fine-tuning guide (OpenAI API docs, legacy)",
+     "url": "https://developers.openai.com/api/docs/guides/fine-tuning",
+     "kind": "docs"
     },
+    {
+     "title": "When and Why to Fine Tune an LLM (Dan Becker and Hamel Husain)",
+     "url": "https://parlance-labs.com/education/fine_tuning_course/workshop_1.html",
+     "kind": "watch"
+    }
+   ],
+   "body": "A training is worth the work when a limit of the prompt hurts you: too many wrong answers, too slow, or too expensive. [The guide of OpenAI](https://developers.openai.com/api/docs/guides/fine-tuning) says that prompting \"may be all you need\", and its list of benefits is short: more examples than a prompt can hold, shorter prompts, and a smaller model for one job.\n\n[A workshop by Dan Becker and Hamel Husain](https://parlance-labs.com/education/fine_tuning_course/workshop_1.html) adds signs that you can check in your own project:\n\n| Signs for a training | Signs against it |\n|---|---|\n| Your prompt grows with one more if-then rule each week | You have no pairs of a message and the right answer |\n| The answer must come very fast | The bot must talk about everything |\n| Your data must never leave your systems | The rules change more often than you can train |\n\nCount the work after the training too. The new model is one more thing that you test, serve and train again when its base model goes away.\n\nHow large must the gap be? Calculate it, here with example numbers. With 2 million messages a day and 4% wrong labels, 80,000 messages need a repair each day. If one repair costs 1 cent, the gap costs $800 a day, and a training pays off soon. With 5,000 messages a day, the same gap costs $2 a day, so leave it.",
+   "try": {
+    "title": "Price a long prompt at volume",
+    "minutes": 4,
+    "steps": [
+     "Save `w11/baseline.py` from The code, and save `w11/prompt_cost.py` from the box below.",
+     "Run `uv run python w11/prompt_cost.py`.",
+     "Change `MESSAGES_PER_DAY` to 20,000, and run it again. Does the saving still matter?"
+    ],
+    "expect": "The example price is $1 for a million tokens. Two lines: `long : 125 prompt tokens per call -> $7,500 a month at this example price` and `short: 28 prompt tokens per call -> $1,680 a month at this example price`. The counts from Ollama include the tokens of the chat template. At 20,000 messages a day, the two bills are $75 and $17, so the saving does not pay for a training.",
+    "code": {
+     "lang": "python",
+     "title": "w11/prompt_cost.py",
+     "src": "# w11/prompt_cost.py\n# What does a long prompt cost at volume? Compare baseline.py's label rules with a fine-tune's one-liner.\n# Ollama reports the real prompt tokens, so this sends one call with each system prompt.\nfrom openai import OpenAI\n\nfrom w11.baseline import SYSTEM as LONG       # the prompted baseline's label rules\n\nimport llm\n\nSHORT = \"Label this bill-pay message.\"         # what a fine-tuned model needs\nMESSAGES_PER_DAY = 2_000_000\nPRICE_PER_M = 1.00                             # example price: dollars per million input tokens\n\nclient = OpenAI(base_url=llm.local_url(), api_key=\"ollama\")\nfor name, system in ((\"long\", LONG), (\"short\", SHORT)):\n    resp = client.chat.completions.create(model=\"qwen3.5:4b\", reasoning_effort=\"none\", max_tokens=12,\n                                          messages=[{\"role\": \"system\", \"content\": system},\n                                                    {\"role\": \"user\", \"content\": \"Stop my water payment.\"}])\n    tokens = resp.usage.prompt_tokens\n    per_month = tokens * MESSAGES_PER_DAY * 30 / 1e6 * PRICE_PER_M\n    print(f\"{name:5}: {tokens:4} prompt tokens per call -> ${per_month:,.0f} a month at this example price\")\n",
+     "run": "uv run python w11/prompt_cost.py"
+    }
+   }
+  },
+  {
+   "h": "Your data picks the method",
+   "q": "What kind of data do you need for it?",
+   "next": "Olivia has three jobs. Does she need three models?",
+   "steps": [
+    13,
+    13
+   ],
+   "still": "13.97",
+   "refs": [
+    {
+     "title": "RFT, DPO, SFT: Fine-tuning with OpenAI (Ilan Bigio)",
+     "url": "https://www.youtube.com/watch?v=JfaLQqfXqPA",
+     "kind": "watch"
+    }
+   ],
+   "body": "You need examples of the answers that you want, and their form decides the method. The names of the three methods help you when you search the documentation:\n\n| Name | One row of the data | Typical job |\n|---|---|---|\n| SFT, supervised fine-tuning | A message and the exact answer | Labels, fields from a document, a small model that copies a large one |\n| DPO, direct preference optimization | One message, a better answer and a worse answer | Tone and style |\n| RFT, reinforcement fine-tuning | A message and a program that gives a score | A job where code can check the result |\n\n[Ilan Bigio of OpenAI](https://ai.engineer/talks/model-maxxing-rft-dpo-sft-fine-tuning-with-openai-ilan-bigio-openai) sorts them in this way. For RFT, the model must already be right sometimes, or no try gets points.\n\nYou may already have the data. A log where a person corrected the label is SFT data. A draft and the text that a person really sent are a pair for DPO. The 2024 workshop above gives one case: the support team of a publisher trained on about 200 pairs. In blind tests, managers preferred the replies of the model about 2 to 1 over those of human agents.\n\nRemove private data from such logs before you train. A model can repeat what it saw."
+  },
+  {
+   "h": "Adapters, and a place to train",
+   "q": "Does Olivia need three models for three jobs, and where can she train?",
+   "next": "A vendor shows a very high score. Can she trust it?",
+   "steps": [
+    14,
+    15
+   ],
+   "still": "15.97",
+   "refs": [
     {
      "title": "Model merging (Hugging Face PEFT)",
      "url": "https://huggingface.co/docs/peft/developer_guides/model_merging",
      "kind": "docs"
     },
     {
-     "title": "mergekit (GitHub)",
-     "url": "https://github.com/arcee-ai/mergekit",
+     "title": "Editing Models with Task Arithmetic (Ilharco et al.)",
+     "url": "https://arxiv.org/abs/2212.04089",
+     "kind": "read"
+    },
+    {
+     "title": "Deprecations (OpenAI API docs)",
+     "url": "https://developers.openai.com/api/docs/deprecations",
      "kind": "docs"
     }
    ],
+   "body": "Three jobs need one base model and three small files. The usual way to make such a file is LoRA (w11d4). One server can hold the base one time and pick the adapter for each request, so each request must name its job.\n\nA merge looks attractive, because you serve only one model. Look at one weight:\n\n1. The base has 0.50.\n2. The training for labels moved it to 0.53, and the training for receipts moved it to 0.48.\n3. A merge that adds both changes stores 0.50 + 0.03 - 0.02 = 0.51. Neither job gets the number that it learned.\n\n[Task arithmetic](https://arxiv.org/abs/2212.04089) is the name for this sum. Methods such as TIES and DARE drop small or conflicting changes first. [PEFT](https://huggingface.co/docs/peft/developer_guides/model_merging) can do this with adapters.\n\nFor the training itself, these tools are current:\n\n| Tool | Runs on | Note |\n|---|---|---|\n| [mlx-lm](https://github.com/ml-explore/mlx-lm) | Your Mac | You use it in w11d5 |\n| TRL and PEFT from Hugging Face | An NVIDIA GPU, rented or free in Colab | The second way in w11d5 |\n| [Unsloth](https://unsloth.ai/docs) | An NVIDIA GPU | The vendor says 2 times faster with 70% less memory |\n| [Tinker](https://www.thinkingmachines.ai/tinker) | A hosted service for open models | Trains adapters with LoRA |\n\nA full fine-tune of a model with 7 billion weights needs more than 100 GB of memory, because the training keeps extra numbers for each weight. An adapter needs only a small part of that.\n\n[The deprecations page of OpenAI](https://developers.openai.com/api/docs/deprecations) shows why the place matters. Since December 15, 2026, no customer can start a fine-tuning job there. On January 14, 2027, GPT-4o, 4o-mini, 4.1 and 4.1-mini stop, and the models that customers trained from them stop too.",
    "try": {
     "title": "Merge two fine-tunes in numpy",
     "minutes": 3,
@@ -193,98 +248,48 @@
      "src": "# w11/merge_toy.py\n# Model merging on one small weight matrix, in numpy. Two \"fine-tunes\" each changed the base a little.\n# Merge them by averaging, or by adding both task vectors, and score each task on its own test.\nimport numpy as np\n\nrng = np.random.default_rng(0)\nD = 64\nbase = rng.normal(0, 0.1, (D, D))\ntask_a = rng.normal(0, 0.05, (D, D))     # the change task A's fine-tune made (its \"task vector\")\ntask_b = rng.normal(0, 0.05, (D, D))     # the change task B's fine-tune made\nX = rng.normal(0, 1, (256, D))\n\n\ndef error(weights, task):                # how far a model is from the fine-tune that owns this task\n    return float(np.mean((X @ weights.T - X @ (base + task).T) ** 2))\n\n\nmodels = {\n    \"fine-tune A\": base + task_a,\n    \"fine-tune B\": base + task_b,\n    \"average\": base + (task_a + task_b) / 2,\n    \"task arithmetic\": base + task_a + task_b,\n}\nfor name, w in models.items():\n    print(f\"{name:16} error on task A {error(w, task_a):.3f}   on task B {error(w, task_b):.3f}\")\n",
      "run": "uv run python w11/merge_toy.py"
     }
-   },
-   "next": "Where can she run the training?",
-   "steps": [
-    12,
-    14
-   ],
-   "still": "13.4"
+   }
   },
   {
-   "h": "Where you can train",
-   "q": "Where can Olivia run the training?",
-   "body": "Hands-on fine-tuning mostly means open models now, because OpenAI closed its self-serve platform in 2026. [The deprecations page of OpenAI](https://developers.openai.com/api/docs/deprecations) gives the steps:\n\n| When | What stopped |\n|---|---|\n| May 2026 | Organizations that never fine-tuned cannot create jobs |\n| July 2026 | Organizations with no recent traffic to a fine-tuned model cannot create jobs |\n| December 15, 2026 | The fine-tuning API and its dashboard tab shut down for all customers |\n| January 14, 2027 | GPT-4o, 4o-mini, 4.1 and 4.1-mini shut down, and the models that are fine-tuned from them stop too |\n\nA full fine-tune of even a 7B model needs over 100 GB of memory, because training keeps several extra numbers for every weight. So on a laptop or a free GPU, you use one of two methods. LoRA freezes the model and trains only a small adapter. QLoRA does the same, and it also stores the frozen model in 4 bits.\n\nYour options:\n\n- [mlx-lm](https://github.com/ml-explore/mlx-lm) on your Mac: it trains LoRA and QLoRA adapters on the Apple GPU. You use it in w11d5.\n- TRL (Transformer Reinforcement Learning) with PEFT: free training libraries from Hugging Face, usually for NVIDIA GPUs. The fallback of w11d5 for Colab (free hosted notebooks from Google) or a rented GPU uses them.\n- [Unsloth](https://unsloth.ai/docs): a faster trainer with free notebooks. Its claim of 2 times the speed with 70% less memory comes from the vendor.\n- [Tinker](https://www.thinkingmachines.ai/tinker) from Thinking Machines: a hosted API for LoRA fine-tuning of open models, generally available since December 2025.\n\nA vendor can withdraw a capability that you rent. An adapter that you trained, and the open base model under it, stay yours.",
-   "refs": [
-    {
-     "title": "Deprecations (OpenAI API docs)",
-     "url": "https://developers.openai.com/api/docs/deprecations",
-     "kind": "docs"
-    },
-    {
-     "title": "Unsloth documentation",
-     "url": "https://unsloth.ai/docs",
-     "kind": "docs"
-    },
-    {
-     "title": "Tinker (Thinking Machines)",
-     "url": "https://www.thinkingmachines.ai/tinker",
-     "kind": "docs"
-    }
-   ],
-   "try": {
-    "title": "Meet the trainer that you use",
-    "minutes": 3,
-    "steps": [
-     "Run `uv run mlx_lm.lora --help | head -40`. w11d2 added `mlx-lm[train]`.",
-     "Find the flags for the data folder, the number of steps, the adapter folder and the loss on the reply only.",
-     "Run `uv pip show mlx-lm | head -2` to see your version."
-    ],
-    "expect": "The help lists `--model`, `--train`, `--data`, `--fine-tune-type` (lora, dora or full), `--mask-prompt`, `--num-layers`, `--iters`, `--adapter-path` and `-c` for a YAML config file. `uv pip show` prints the version, 0.32.2 or newer.",
-    "code": null
-   },
-   "next": "Vendors show high scores for trained models. Can she trust them?",
+   "h": "Check the score, then decide",
+   "q": "Can Olivia trust a very high score, and what does she tell her manager?",
+   "next": "Olivia wants to be ready for the day when the gap costs too much. In w11d4, you see how so few new numbers can change a large model.",
    "steps": [
-    15,
-    16
+    16,
+    18
    ],
-   "still": "16.5"
-  },
-  {
-   "h": "Check the claims",
-   "q": "Vendors show high scores for trained models. Can she trust them?",
-   "body": "Ask two questions before you trust a score, as in w07d3. How did someone score the answers? Did the test questions stay out of training?\n\n[Oumi](https://oumi.ai/blog/building-customer-support-with-a), a fine-tuning vendor, published a support example for banking in April 2026. It fully fine-tuned a Qwen model of 0.8B on Banking77. This public set holds about 13,000 banking questions in 77 intents. An intent is what a customer wants, such as to report a lost card. The vendor claims a median latency of 80 milliseconds, and these numbers:\n\n| Model | Accuracy | Cost per 1,000 queries |\n|---|---|---|\n| The fine-tuned Qwen 0.8B | 88.8% | about $0.01 |\n| GPT-5.4 | 82.5% | about $1.08 |\n| Claude Opus 4.6 | 81.3% | about $2.13 |\n\nRead the fine print:\n\n- An LLM judge, a second model that grades each answer, did the scoring.\n- One prompt in the post says to \"finetune Qwen3.5 on the test set\". So it is not clear whether the test data was held out, which means kept out of training.\n- The cost gap is believable for a narrow task with 77 labels. The accuracy gap needs your own held-out check.\n\n[The Ramp case study on Modal](https://modal.com/blog/ramp-case-study) is a vendor story from 2024. Modal is a cloud GPU service. Ramp moved receipt extraction from OpenAI to fine-tuned open models. It reports 34% fewer receipts that need manual work, and an estimated 79% lower infrastructure cost. The post does not give the base model or the eval method.",
+   "still": "16.97",
    "refs": [
     {
      "title": "Small model for banking support intents (Oumi blog, vendor, Apr 2026)",
      "url": "https://oumi.ai/blog/building-customer-support-with-a",
      "kind": "read"
-    },
-    {
-     "title": "Ramp case study (Modal blog, vendor, 2024)",
-     "url": "https://modal.com/blog/ramp-case-study",
-     "kind": "read"
     }
    ],
+   "body": "She trusts a score only when she knows the test behind it. [The post of Oumi](https://oumi.ai/blog/building-customer-support-with-a), a vendor for fine-tuning, is a good exercise, from April 2026:\n\n| Model | Right labels | Cost of 1,000 messages |\n|---|---|---|\n| Their trained Qwen 0.8B | 88.8% | about $0.01 |\n| GPT-5.4 | 82.5% | about $1.08 |\n| Claude Opus 4.6 | 81.3% | about $2.13 |\n\nThe test uses Banking77, a public set with about 13,000 questions of bank customers and 77 labels. Two sentences in the post change how you read the table. An LLM judge, a second model that reads each answer, gave the scores. And one prompt says to \"finetune Qwen3.5 on the test set\", so nobody outside can tell what the model saw.\n\nThe cost column is believable, because a small model is cheap. The first column needs a test with your own messages and your own labels.\n\nYou can look for such a leak in your own data. `w11/leak_check.py` compares the words of each test row with all training rows. Rows with nearly the same words count as a leak, also when they are not equal.\n\nThe note for the manager then has four lines, and you can copy this form:\n\n1. The two mistakes, and which one is a fact.\n2. The result of the test today, and after the better prompt.\n3. What one wrong label costs, times the messages of a month.\n4. The decision, and the number that opens the question again.",
    "try": {
-    "title": "Look for a leak before you trust a score",
+    "title": "Look for a leak in the test",
     "minutes": 4,
     "steps": [
      "Save `w11/leak_check.py` from the box below.",
      "Run `uv run python w11/leak_check.py`, and read the closest pairs.",
      "Plant a leak: `PLANT=3 uv run python w11/leak_check.py`."
     ],
-    "expect": "First, 0 of 48 test rows overlap a training row by 60% or more, and the closest pairs are near 0.45. With `PLANT=3`, it reports 19 of 48. Each planted row matches itself, and the seven other billers made from the same wording match it too. One leaked template taints every row made from it. Look for this in the numbers of a vendor.",
+    "expect": "First, 0 of 48 test rows overlap a training row by 60% or more, and the closest pairs are near 0.45. With `PLANT=3`, it reports 19 of 48. The three planted rows match, and so do most rows with the same sentence and another bill. One leaked sentence spoils all rows that were made from it. Look for this in the numbers of a vendor.",
     "code": {
      "lang": "python",
      "title": "w11/leak_check.py",
      "src": "# w11/leak_check.py\n# Before you trust a score, check the test set for rows too close to training rows (word overlap).\n#   uv run python w11/leak_check.py          PLANT=3 uv run python w11/leak_check.py   (plant a leak)\nimport json\nimport os\nimport re\nfrom pathlib import Path\n\nDATA = Path(__file__).resolve().parent.parent / \"ft_data\"\nCUTOFF = 0.6                             # word overlap (Jaccard) at or above this counts as a leak\n\n\ndef texts(name):\n    return [json.loads(line)[\"messages\"][1][\"content\"] for line in (DATA / name).open()]\n\n\ndef overlap(a, b):\n    a, b = set(re.findall(r\"[a-z']+\", a.lower())), set(re.findall(r\"[a-z']+\", b.lower()))\n    return len(a & b) / len(a | b)\n\n\ntrain, test = texts(\"train.jsonl\"), texts(\"test.jsonl\")\ntrain += test[: int(os.getenv(\"PLANT\", \"0\"))]          # copy a few test rows into train, as a leak would\npairs = sorted((max((overlap(t, s), s) for s in train) + (t,) for t in test), reverse=True)\nprint(f\"{sum(p[0] >= CUTOFF for p in pairs)} of {len(test)} test rows overlap a training row by {CUTOFF:.0%}+\")\nfor score, near, t in pairs[:3]:\n    print(f\"  {score:.2f}  test: {t!r}\\n        train: {near!r}\")\n",
      "run": "uv run python w11/leak_check.py"
     }
-   },
-   "next": "Olivia has her baseline, and she wants to train an adapter. In w11d4, you see how so few new numbers can change a large model.",
-   "steps": [
-    17,
-    20
-   ],
-   "still": "19.5"
+   }
   }
  ],
- "analogy": "Fine-tuning is like weeks of practice for a new support agent on past tickets. RAG is like the policy binder on their desk. Practice builds habits, such as the right label every time. The binder holds facts that they can look up and quote. The analogy breaks on change: a person learns a new policy from one email, and a fine-tuned model needs another training run.",
+ "analogy": "Think of a new worker in a post office. Practice with hundreds of letters teaches the hand which box is right. That is the fine-tuning. The price of a parcel comes from the price book on the counter. That is RAG. The picture breaks at one point: a person learns a new rule from one email, but a trained model needs new examples and a new run.",
  "diagram": "<svg viewBox=\"0 0 520 232\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Decision path: build evals, try prompting, then use RAG for missing facts or fine-tuning for habits\"><rect class=\"bxg\" x=\"16\" y=\"24\" width=\"130\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"81.0\" y=\"47.0\" font-size=\"13\" text-anchor=\"middle\">Eval set</text><text class=\"tk\" x=\"81.0\" y=\"63.0\" font-size=\"11\" text-anchor=\"middle\">w07d3</text><rect class=\"bx\" x=\"196\" y=\"24\" width=\"130\" height=\"50\" rx=\"10\"/><text class=\"t\" x=\"261.0\" y=\"47.0\" font-size=\"13\" text-anchor=\"middle\">Prompting</text><text class=\"t\" x=\"261.0\" y=\"63.0\" font-size=\"11\" text-anchor=\"middle\">try first</text><rect class=\"bx\" x=\"376\" y=\"24\" width=\"128\" height=\"50\" rx=\"10\"/><text class=\"t\" x=\"440.0\" y=\"47.0\" font-size=\"13\" text-anchor=\"middle\">Measure gap</text><text class=\"t\" x=\"440.0\" y=\"63.0\" font-size=\"11\" text-anchor=\"middle\">what fails?</text><line class=\"ln\" x1=\"146\" y1=\"49\" x2=\"193\" y2=\"49\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"326\" y1=\"49\" x2=\"373\" y2=\"49\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"196\" y=\"152\" width=\"130\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"261.0\" y=\"175.0\" font-size=\"13\" text-anchor=\"middle\">RAG</text><text class=\"tk\" x=\"261.0\" y=\"191.0\" font-size=\"11\" text-anchor=\"middle\">missing facts</text><rect class=\"bxo\" x=\"376\" y=\"152\" width=\"128\" height=\"50\" rx=\"10\"/><text class=\"tk\" x=\"440.0\" y=\"175.0\" font-size=\"13\" text-anchor=\"middle\">Fine-tune</text><text class=\"tk\" x=\"440.0\" y=\"191.0\" font-size=\"11\" text-anchor=\"middle\">format, cost, speed</text><line class=\"ln\" x1=\"420\" y1=\"74\" x2=\"270\" y2=\"149\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"450\" y1=\"74\" x2=\"450\" y2=\"149\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"330\" y=\"112\" font-size=\"11\" text-anchor=\"middle\">facts</text><text class=\"ts\" x=\"484\" y=\"112\" font-size=\"11\" text-anchor=\"middle\">habits</text><text class=\"ts\" x=\"260\" y=\"224\" font-size=\"11\" text-anchor=\"middle\">Each step must beat the one before it on the same eval set</text></svg>",
  "diagram_caption": "Evals come first, then prompting. Missing facts go to RAG. Missing habits, or limits of cost and speed, go to fine-tuning.",
  "worked": {
-  "title": "A writer of payment reminders",
+  "title": "A second case: payment reminders",
   "steps": [
    {
     "say": "The request: reminders must follow the house tone and a fixed format in four parts. The prompt grew to about 1,800 tokens of rules, and the format still breaks in 6 of 50 eval cases. These numbers are made up for this example."
@@ -329,39 +334,36 @@
   }
  ],
  "kotlin": "Fine-tuning stays in Python, and no JVM library is worth teaching for it. The JVM does well at the work around it. The Quarkus evaluation extension can run the held-out set in JUnit, and Temporal can run the pipeline. Training runs for hours, so [the docs of Temporal](https://docs.temporal.io/encyclopedia/detecting-activity-failures) advise a short heartbeat timeout with frequent heartbeats. A heartbeat can carry progress, such as the current step, so that a retry can continue from it. Always set Start-To-Close, and use Schedule-To-Close to cap the total time across retries.\n\n```kotlin\n@ActivityInterface\ninterface FineTuneActivities {\n    fun train(datasetUri: String): String          // returns the adapter path; heartbeats the step\n    fun evaluate(adapterPath: String): Double      // held-out accuracy\n    fun promote(adapterPath: String)\n}\n\n// inside the workflow\nval adapter = activities.train(datasetUri)\nif (activities.evaluate(adapter) > baseline) activities.promote(adapter)\n\n```\n\nCheck the current docs of the Temporal Java SDK for the exact options.",
- "mistake": "The usual mistake: a fine-tune for a task that nobody defined clearly. If the labels overlap or the right answer is in dispute, the model learns the confusion. With no eval, you cannot see it. Do the work in this order: write the label definitions, build a held-out set, get a prompted baseline, and fine-tune only against a measured gap.",
+ "mistake": "The usual mistake: a team trains before it has clear labels. Two people read the same message, one says `late_fee` and the other one says `payment_status`. The model learns both, and its score stays low.\n\nDo this instead:\n- Let two people label the same 50 messages, and compare.\n- Repair the definition of each label where they disagree.\n- Then measure the prompt, and train only for the gap that is left.",
  "tie_in": "Fine-tuning is like a new specialized service on your payments platform. It pays off for a stable job at high volume. It also adds a component that you must test and train again. Facts that change, such as fees or cutoff times, belong in data that you can update. In AI terms, such data means RAG.",
  "task": {
-  "title": "Get a baseline and make three calls",
+  "title": "Write the half page for your manager",
   "steps": [
-   "Run `uv run python ft_data/make_intents.py`. Check for 192 training rows, 48 validation rows and 48 test rows. `llm.py` from w03d1 is already at the root of the repo.",
-   "Run `uv run python w11/baseline.py` with Ollama. Write down the accuracy, the seconds per message and the top misses.",
-   "If you have a key, run it again with `LLM_PROVIDER=claude`. This makes 48 short Haiku calls, for under one cent. Compare the results.",
-   "For each miss, decide whether a clearer label definition can fix it.",
-   "Improve `SYSTEM` once, for example with one short example per label, and run it again. Keep the better number, because w11d5 must beat it.",
-   "Pick a fine-tune, RAG or a prompt, with one reason, for this request: answer questions about a 40-page autopay terms document.",
-   "Pick one for this request: label 2 million messages a day into 6 intents in under 100 ms.",
-   "Pick one for this request: write replies in the house tone, when the tone rules change every month.",
-   "For the request that you fine-tune, name its eval set and the number that it must beat.",
-   "Commit your work: `git add -A && git commit -m \"w11d3\"`."
+   "Write down the results of `w11/better_prompt.py` for `valid.jsonl`, and the misses of `names only`.",
+   "For each miss, decide: an unclear name, or a real gap?",
+   "Write your own line for `autopay` in `LABELS` of `w11/baseline.py`. Run `w11/better_prompt.py` again, and then one time with `--test`.",
+   "Decide for these three requests: a prompt, RAG or a fine-tune. A bot that answers questions about 40 pages of autopay rules. Labels for 2 million messages a day, each in less than 100 ms. Replies in the tone of the company, when the tone rules change each month.",
+   "Write the note in `w11/DECISION.md` with the four lines of the last part, and the three decisions with one reason each.",
+   "Commit your work: `git add w11 && git commit -m \"w11d3\"`."
   ],
   "hints": [
-   "If a miss comes from an unclear label, fix the definitions first. A fine-tune learns the confusion too.",
-   "Ask of each request: does it miss facts, or does it miss a habit?"
+   "Ask of each request: does it miss a fact, or a habit? And does the rule change often?",
+   "If a better definition repairs a miss, a training was not necessary for it."
   ],
-  "done_when": "You have a prompted baseline number on the 48 held-out messages. You also have a decision of one line, with a reason, for each of the three requests."
+  "done_when": "You are done when `w11/DECISION.md` has two results on the 48 test messages, and one decision with a reason for each of the three requests."
  },
  "explain_back": {
-  "prompt": "Explain to a teammate, in 3 or 4 sentences, when you fine-tune instead of a prompt or RAG. Mention evals and one fact about the platforms in 2026.",
-  "answer": "I fine-tune only for habits, such as a label set or an output format. I do it only after an eval set and a prompted baseline show a clear gap. If the model misses facts, I use RAG, because facts change and fine-tuning is weak at adding them. OpenAI shut down its self-serve fine-tuning in December 2026, so I train a LoRA adapter on an open model, and the result stays ours."
+  "prompt": "Your manager asks for an own model. Explain in 3 or 4 sentences when you say yes.",
+  "answer": "I say yes only for a habit, such as a fixed set of labels, and never for facts, because facts change and belong in documents. First I measure the bot on messages that no training sees, and I make the prompt as good as I can. If a clear gap is left, and the job is small, stable and very frequent, I train an adapter on an open model. Then I run the same test again, and I plan the next training for the day when the base model goes away."
  },
  "recap": [
-  "Fine-tuning changes the weights. It is good for habits, such as labels and format, and weak for facts.",
-  "SFT copies examples, DPO learns from pairs of a better and a worse answer, and RFT learns from a grader.",
-  "Evals and a prompted baseline come first. Fine-tune a stable, narrow task, and only for a measured gap.",
-  "For many tasks: one multi-task model, one adapter per task, or a merge. Score each task on its own eval.",
-  "OpenAI shut down its self-serve fine-tuning in December 2026. Use open models with mlx-lm, TRL and PEFT, Unsloth or Tinker.",
-  "Check vendor case studies for test leakage and judge bias before you repeat their numbers."
+  "Sort each mistake first: a habit has the same form each time, and a fact has a value that can change.",
+  "Training moves the weights a little for each example. It gives no source, and one new number needs a new run.",
+  "Measure a baseline on messages that no training and no prompt example uses.",
+  "A training pays off for one small job that stays the same and runs very often.",
+  "The form of your data picks the method: SFT, DPO or RFT.",
+  "One base model and one adapter for each job are easier to repair than one mixed model.",
+  "Before you trust a score, ask who gave it and what the training saw."
  ],
  "check": [
   {
@@ -441,77 +443,99 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why training repairs a habit, and not a fact",
-   "Which signs speak for a fine-tune",
-   "What comes before the training",
-   "How three jobs share one model",
-   "Where you can train an open model",
-   "How to read the score of a vendor"
+   "How to sort mistakes into habits and facts",
+   "What a training step changes",
+   "How one line of text repairs a fee",
+   "Why the test comes before the training",
+   "When a training pays off",
+   "Which data each method needs",
+   "How adapters share one base model",
+   "How to check the score of a vendor"
   ],
   "steps": [
    {
     "t": "A habit or a fact",
     "sec": 0,
-    "b": "The bot of Olivia picks wrong labels, and it also invents a late fee. Training moves the weights a little for each example, so a label set becomes a habit. A fee changes, so it stays in the policy that the bot reads for each question.",
+    "b": "The manager wants to train the model of the support bot. The wrong labels are a habit, so training examples can repair them. The late fee is a fact, so it comes from the help docs.",
     "c": [
      "insight",
      "Rule",
-     "Fine-tune for habits, and use RAG for facts."
+     "Ask first: will the right answer be another one next year?"
+    ]
+   },
+   {
+    "t": "What a training changes",
+    "sec": 1,
+    "b": "The training file goes to the model, line by line. Each line holds a message and the label that a person gave. The bot then asks the changed model, and no document stands behind the answer.",
+    "c": [
+     "warn",
+     "Watch out",
+     "A weight has no source that you can show to a customer."
+    ]
+   },
+   {
+    "t": "The fee needs one line",
+    "sec": 2,
+    "b": "A question about the fee comes in, and the bot looks into the help docs. The line with the fee goes to the model, together with the question. When the fee changes, only the document changes.",
+    "c": [
+     "tip",
+     "Tip",
+     "Check the number in the answer against the document."
+    ]
+   },
+   {
+    "t": "Test, then prompt",
+    "sec": 3,
+    "b": "Test messages with the right labels stand next to the bot. A better prompt gives 46 right labels of 48, and before it was 35. The examples for a training wait, until the test shows what is left.",
+    "c": [
+     "next",
+     "Rule",
+     "Do not tune the prompt with the test messages."
     ]
    },
    {
     "t": "When it pays off",
-    "sec": 1,
-    "b": "Training pays off for one narrow job that runs many times. A small model then needs only a short prompt, so each call is cheaper and faster. The data decides the kind of training: right examples, pairs of replies, or a grader.",
-    "c": [
-     "warn",
-     "Watch out",
-     "Pages of documents are not examples. Training needs an input and the exact output."
-    ]
-   },
-   {
-    "t": "First measure, then train",
-    "sec": 2,
-    "b": "First, Olivia writes test questions, and she measures the bot as it is. Then she improves the prompt, and she adds the policy if the bot needs facts. She trains only for a gap that is still there.",
-    "c": [
-     "warn",
-     "Rule",
-     "Without a test, you cannot tell if the training helped."
-    ]
-   },
-   {
-    "t": "One adapter for each job",
-    "sec": 3,
-    "b": "Now Olivia has three jobs, and all three can share one frozen model. Each job gets an adapter: a small file with its own test and its own version. A merge puts all of them into one model, but it can do each job worse.",
+    "sec": 4,
+    "b": "One small job runs very often, and its rules stay the same. A trained model needs only a short line, so each call is cheaper.",
     "c": [
      "tip",
      "Tip",
-     "Start with separate adapters. You can take back one, and the others stay."
+     "Count the next training too. The base model goes away one day."
     ]
    },
    {
-    "t": "Where you can train",
-    "sec": 4,
-    "b": "OpenAI rented out its training service, and in December 2026 it shut the service down. So Olivia trains an open model, on her Mac or on a rented GPU. The open model and the adapter that she trained stay with her.",
+    "t": "Your data picks the method",
+    "sec": 5,
+    "b": "A message with its label teaches the model to copy. A better and a worse reply teach it a tone. A program that gives points teaches it to reach a goal.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Pages of help text are not examples."
+    ]
+   },
+   {
+    "t": "Adapters, and a place to train",
+    "sec": 6,
+    "b": "All three jobs share one base model that does not change. Each job has its own adapter, and each one has its own test. The hosted training of OpenAI is closed, so the files on your own disk matter.",
     "c": [
      "insight",
      "Key idea",
-     "A vendor can withdraw what you rent. A file that you hold stays."
+     "You can replace one adapter, and the other jobs do not notice."
     ]
    },
    {
-    "t": "Check the claims",
-    "sec": 5,
-    "b": "A vendor says that its small model is right in 88.8 percent of the cases. But a second model gave the scores, and the test questions may be in the training. So Olivia uses her own questions, and she keeps them out of the training.",
+    "t": "Check the score, then decide",
+    "sec": 7,
+    "b": "A vendor offers a model with 88.8 percent right labels. A second model gave this score, and nobody knows what the training saw. So Olivia believes only a result on her own messages.",
     "c": [
      "next",
      "Rule",
-     "Ask who gave the scores, and if the training saw the test."
+     "Compare two models only on the same test."
     ]
    }
   ]
  },
  "form": "one-video",
- "lead": "Olivia runs a support bot that picks wrong labels and invents a late fee. A teammate wants to train the model. That costs work, and it repairs only one of the two faults.",
+ "lead": "The support bot of Olivia picks wrong labels and invents a late fee. Her manager wants to train an own model. That costs weeks, and it repairs only one of the two mistakes.",
  "video": "w11d3-concept"
 }

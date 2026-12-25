@@ -1,17 +1,17 @@
-/* w11d11 · Long context without quadratic cost: the stage is the map of the page. Five steps, with the names and the order of the five
-   parts (content/w11d11.tour.json). The chat model is the hub, with Nina (`who`) and her contract (`doc`). The grid (`grid`) shows what
+/* w11d11 · Long context without quadratic cost: the stage is the map of the page. Seven steps, with the names and the order of the seven
+   parts (content/w11d11.tour.json). The chat model is the hub, with the customer (`who`) and the contract (`doc`). The grid (`grid`) shows what
    each token reads: one row for each token, and page two is the third column. At the lower right (`right`) stand the layers or the test. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var FORM = {
-    wide: { viewBox: [-255, -214, 492, 364], hub: [10, -34], who: [140, -99], doc: [-130, -104], grid: [-112, 27], right: [126, 24], ask: [76, -188, 170, 'bl'] },
+    wide: { viewBox: [-255, -214, 492, 364], hub: [10, -34], who: [122, -90], doc: [-130, -104], grid: [-112, 27], right: [126, 24], ask: [76, -188, 170, 'bl'], move: { 5: { grid: [-140, 41] }, 6: { grid: [-126, 34] } } },
     phone: { viewBox: [-186, -206, 372, 384], hub: [10, -10], who: [122, -66], doc: [-108, -69], grid: [-94, 42], right: [112, 41], ask: [30, -152, 170, 'bl'] }
   };
-  var STEPS = ['The cost of looking back', 'A window of recent tokens', 'Reach past the window', 'Window layers, global layers', 'One fact, three places']
+  var STEPS = ['The cost of looking back', 'A window of recent tokens', 'Reach past the window', 'Window layers, global layers', 'One fact, three places', 'When to send the full text', 'Dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [4, 3, 3, 3, 3];
+  var NB = [4, 3, 3, 3, 3, 3, 3];
   var ORDER = ['doc', 'who', 'hub', 'right', 'grid'], GEO = { PairGrid: 'pairGrid', Layers: 'slab' }, NAMEDY = { PairGrid: 0 };
-  var ALWAYS = { who: ['Person', 'Nina', { role: 'customer', cut: 'long', hair: '#2F2624', shirt: '#A8604F', skin: 'light' }], hub: ['Model', 'Chat model', { mat: 'blue' }], doc: ['Docs', 'Contract', {}] };
+  var ALWAYS = { who: ['Person', 'Customer', { role: 'customer', cut: 'long', hair: '#2F2624', shirt: '#A8604F', skin: 'light' }], hub: ['Model', 'Contract app', { mat: 'blue' }], doc: ['Docs', 'Contract', {}] };
   var chain = [['hw', 'hub', 'who', 'both'], ['dh', 'doc', 'hub'], ['hg', 'hub', 'grid', 'both'], ['hr', 'hub', 'right', 'both']];
   // the layers of a model: three slabs, one above the other
   var DRAW = { Layers: function (o) { return [28, 14, 0].map(function (d, i) { return D.Slab({ x: o.x, y: o.y + d, a: o.a, t: 6, mat: ['purple', 'blue', 'slab'][i], highlight: o.highlight && !i }); }).join(''); } };
@@ -29,7 +29,7 @@
     { grid: grid('Reads of each token', function (b) { return b > 2 ? [16, 99] : [8, 99, 0, 1]; }).concat([2]), links: chain, hot: [['hw', 'dh'], ['dh'], ['hg'], ['hg']], hi: [['doc'], ['doc'], ['grid'], ['grid']],
       says: [[0, 'ask', 'Can I keep a dog?', 'ask']], notes: [[1, 'doc', 'page two: no dogs', 'danger', null, DOC, DOC], [1, 'hub', 'finds no rule', 'danger', 1], [2, 'grid', 'one row: one token', 'violet', 2], [3, 'grid', 'almost 4 times', 'danger']],
       go: [[['hw', 'req', 0, true], ['dh', 'msg', 1000]], [['dh', 'msg']], [['hg', 'req']], [['hg', 'req'], ['hg', 'req', 300]]],
-      label: 'Nina asks the chat app if she can keep a dog. The app finds no rule, but page two of the contract has one. A grid shows that each token reads all tokens before it, so twice the text is almost four times the work.' },
+      label: 'A customer asks the contract app about a dog. The app finds no rule, but page two of the contract has one. A grid shows that each token reads all tokens before it, so twice the text is almost four times the work.' },
     { grid: grid('A window of 4', function () { return [12, 4, 0, 1]; }), links: chain, hot: [['hg'], ['hg'], ['dh']], hi: [['grid'], ['grid'], ['doc']],
       notes: [[0, 'grid', 'only the last 4', 'violet', 0], [1, 'grid', '42 reads, not 78', 'mint'], [2, 'doc', 'page two: not read', 'danger', null, DOC, DOC]],
       go: [[['hg', 'req']], [['hg', 'req']], [['dh', 'poison']]],
@@ -42,10 +42,18 @@
       notes: [[0, 'hub', 'two kinds of layers', 'sand', 0], [1, 'right', '29 of 34 layers', 'violet'], [2, 'grid', '5 of 34 layers', 'mint'], [2, 'doc', 'page two: read', 'mint', null, DOC, DOC]],
       go: [[], [['hr', 'req']], [['dh', 'msg'], ['hg', 'req', 1000]]],
       label: 'A new model has 34 layers. In 29 window layers, each token reads only the last tokens, so their memory stays small. In 5 global layers, each token reads everything, also page two.' },
-    { grid: grid(function (b) { return b < 2 ? 'Only windows' : 'One global layer'; }, function (b) { return [12, b < 2 ? 4 : 99, 0, 1]; }), right: ['Form', 'Test', function (b) { return { rows: ['start', 'middle', 'end'].map(function (t, i) { return { label: t, mark: b < 1 ? '' : b < 2 && i < 2 ? 'bad' : 'ok' }; }) }; }], links: chain, hot: [['dh', 'hr'], ['hr'], ['hr', 'hg']], hi: [['right', 'doc'], ['right'], ['right', 'grid']],
+    { grid: grid(function (b) { return b < 2 ? 'What the server reads' : 'The full text'; }, function (b) { return [12, b === 1 ? 4 : 99, 0, 1]; }).concat([1]), right: ['Form', 'Test', function (b) { return { rows: ['start', 'middle', 'end'].map(function (t, i) { return { label: t, mark: b < 1 ? '' : b < 2 && i < 2 ? 'bad' : 'ok' }; }) }; }], links: chain, hot: [['dh', 'hr'], ['hr', 'hg'], ['hr', 'hg']], hi: [['right', 'doc'], ['right', 'grid'], ['right', 'grid']],
       notes: [[0, 'doc', 'one fact, 3 places', 'violet', null, DOC, DOC], [1, 'right', 'found: 1 of 3', 'danger', 1], [2, 'right', 'found: 3 of 3', 'mint']],
-      go: [[['dh', 'msg'], ['dh', 'msg', 400], ['dh', 'msg', 800]], [['hr', 'req'], ['hr', 'poison', 1000, true]], [['hg', 'req'], ['hr', 'back', 1000, true]]],
-      label: 'A test puts one fact at the start, in the middle and at the end of a text. A small model with only window layers found it only at the end. With one global layer, the model found it in all three places.' }
+      go: [[['dh', 'msg'], ['dh', 'msg', 400], ['dh', 'msg', 800]], [['hg', 'req'], ['hr', 'poison', 1000, true]], [['hg', 'req'], ['hr', 'back', 1000, true]]],
+      label: 'A test puts one fact at the start, in the middle and at the end of a contract. When the server cuts the text, the model finds only the last fact. With the full text, it finds all three.' },
+    { grid: ['Form', 'For a summary', { rows: [{ label: 'all', mark: 'ok' }] }], right: ['Form', 'Search', function (b) { return { rows: [{ label: 'page 2', mark: b > 0 ? 'ok' : '' }] }; }, null, 1], links: chain, hot: [['dh', 'hg'], ['dh', 'hr'], ['hr', 'hw']], hi: [['doc', 'grid'], ['right'], ['hub']],
+      notes: [[0, 'doc', 'the full text', 'violet', 0, DOC, DOC], [1, 'right', 'only one page', 'mint'], [2, 'hub', 'a short text', 'mint'], [2, 'who', 'gets the rule', 'mint', null, [0, -34], [0, -34]]],
+      go: [[['dh', 'msg'], ['hg', 'back', 1000]], [['hr', 'req'], ['hr', 'back', 1000, true]], [['hr', 'msg', 0, true], ['hw', 'back', 1000]]],
+      label: 'For a summary, all pages go into the model. For one rule, a search takes only page two, and the customer gets the rule.' },
+    { grid: ['Form', 'Question at the end', { rows: [{ label: 'text' }, { label: 'ask' }] }], right: ['Form', 'Quote', function (b) { return { rows: [{ label: 'no dogs', mark: b > 1 ? 'ok' : '' }] }; }, null, 1], links: chain, hot: [['hg'], ['hr'], ['dh', 'hw']], hi: [['grid'], ['right'], ['doc']],
+      notes: [[1, 'right', 'the exact words', 'violet', 1], [2, 'doc', 'the quote is there', 'mint', null, DOC, DOC]],
+      go: [[['hg', 'req', 0, true]], [['hr', 'msg']], [['dh', 'req', 0, true], ['hw', 'back', 1000]]],
+      label: 'The app sends the text first and the question after it. The model gives a quote. The app looks for the quote in the contract, and only then it answers.' }
   ];
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;

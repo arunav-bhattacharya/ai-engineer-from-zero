@@ -1,80 +1,118 @@
-/* w11d10 · KV cache blocks and FlashAttention: the stage is the map of the page. Five steps, with the names and the order of the five
-   parts (content/w11d10.tour.json). The server is the hub. The memory (`mem`) is a tray whose parts change in each step. Leo (`who`)
-   stands at the upper right, and at the lower right (`right`) and the upper left (`list`) stand the answers and the block table. */
+/* w11d10 · KV cache blocks and FlashAttention by hand: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w11d10.tour.json). A star, with the engine of w00s: the server or the cache in the middle, and four places around it:
+   `tl`, `tr`, `bl`, `br`. Leo or Emma stands at `tr`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  // ask, bot: the bubble of the person at `tr` and of the app, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-246, -214, 492, 364], hub: [28, -30], who: [154, -93], mem: [-114, 41], list: [-112, -100], right: [140, 26], ask: [86, -186, 170, 'bl'] },
-    phone: { viewBox: [-190, -206, 372, 384], hub: [34, -13], who: [130, -61], mem: [-107, 58], list: [-84, -72], right: [124, 32], ask: [38, -150, 170, 'bl'], move: { 4: { who: [138, -65], right: [134, 37] } } }
+    wide: { viewBox: [-278, -152, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'], bot: [10, -126, 180, 'none'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'], bot: [14, -128, 140, 'none'] }
   };
-  var STEPS = ['A cache for each token', 'Reserved, but empty', 'One block at a time', 'One block for three', 'One tile after the other']
-    .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3];
-  var ORDER = ['list', 'who', 'hub', 'right', 'mem'], GEO = {}, NAMEDY = { Budget: -32 };
-  var ALWAYS = { who: ['Person', 'Leo', { role: 'customer', cut: 'short', hair: '#8C9099', shirt: '#36425C', legs: '#2F3A52', skin: 'light', glasses: true }], hub: ['App', 'Server', {}] };
-  var chain = [['hw', 'hub', 'who', 'both'], ['hm', 'hub', 'mem', 'both'], ['hl', 'hub', 'list'], ['hr', 'right', 'hub', 'both']];
-  // the memory: seven cells. parts(b) gives what is in them
-  var mem = function (name, parts) { return ['Budget', name, function (b) { return { cap: 7, parts: parts(b) }; }, [7]]; };
-  var one = function (mats) { return mats.map(function (m) { return m ? { n: 1, mat: m } : { n: 1, empty: true }; }); };
-  var held = function (m) { return [{ n: .2, mat: m }, { n: .383, mat: m, dim: true }]; };
-  var MAP = [
-    { mem: mem('GPU memory', function (b) { return [{ n: 4, mat: 'purple', label: 'model' }].concat(b > 1 ? [{ n: 3, mat: 'yellow', label: 'cache' }] : []); }),
-      links: chain, hot: [['hw'], ['hm'], ['hm']], hi: [['who'], ['mem'], ['mem']],
-      says: [[0, 'ask', 'Is my water bill paid?', 'ask']], notes: [[0, 'hub', 'busy, please wait', 'danger', 1], [1, 'mem', 'model: 42.5 of 80 GB', 'violet', 1], [2, 'mem', 'the rest: KV cache', 'sand']],
-      go: [[['hw', 'req', 0, true], ['hw', 'poison', 1000]], [['hm', 'mine', 0, true]], [['hm', 'msg'], ['hm', 'msg', 400]]],
-      label: 'Leo asks if his water bill is paid, and the app says: busy, please wait. The model fills 42.5 of 80 GB. The rest of the memory goes to the KV cache.' },
-    { mem: mem('KV cache', function () { var l = []; for (var i = 0; i < 12; i++) l = l.concat(held(['blue', 'orange', 'green', 'purple'][i % 4])); return l; }), links: chain, hot: [['hm'], ['hw'], ['hm']], hi: [['mem'], ['who'], ['mem']],
-      notes: [[0, 'mem', '8,192 tokens each', 'sand', 0], [1, 'mem', '12 requests: full', 'danger', 1], [1, 'who', 'number 13', 'danger'], [2, 'mem', 'most of it is empty', 'danger']],
-      go: [[['hm', 'msg'], ['hm', 'msg', 400]], [['hw', 'req', 0, true], ['hw', 'poison', 1000]], []],
-      label: 'The server reserves 8,192 tokens for each request, so 12 requests fill the KV cache. Leo has number 13. Most of the reserved memory is empty.' },
-    { mem: mem('KV cache', function (b) { return b ? one(['green', 'green', 'blue', 'orange', 'blue', 'orange', 'green']) : one(['green', 'green', 'blue', 'orange']); }), list: ['Form', 'Block table', { rows: [{ label: '0 : 0' }, { label: '1 : 1' }, { label: '2 : 6' }] }, [], 1],
-      links: chain, hot: [['hm'], ['hl'], ['hm', 'hw']], hi: [['mem'], ['list'], ['who', 'mem']],
-      notes: [[0, 'mem', '16 tokens in a block', 'violet', 1], [1, 'list', 'keeps the order', 'violet', null, [0, -44], [0, -44]], [2, 'mem', '65 requests fit', 'mint'], [2, 'who', 'gets a place', 'mint']],
-      go: [[['hm', 'msg'], ['hm', 'msg', 400], ['hm', 'msg', 800]], [['hl', 'mine']], [['hw', 'req', 0, true], ['hm', 'msg', 1000], ['hw', 'back', 2000]]],
-      label: 'Each request gets blocks of 16 tokens, one after the other. The blocks stand anywhere in the KV cache, and a block table keeps the order. Now 65 requests fit.' },
-    { mem: mem('KV cache', function (b) { return one(['yellow', 'yellow', 'yellow'].concat(b ? ['blue', 'orange'] : [])); }), right: ['Docs', '3 answers', {}], links: chain, hot: [['hr', 'hm'], ['hm'], ['hm']], hi: [['right'], ['hub'], ['mem']],
-      notes: [[0, 'mem', '3 blocks for all', 'violet', 0], [1, 'mem', '2 copies', 'sand', 1], [2, 'mem', '5 blocks, not 9', 'mint']],
-      go: [[['hr', 'req'], ['hm', 'req', 1000]], [['hm', 'msg'], ['hm', 'msg', 400]], []],
-      label: 'Three answers to one question share the same three blocks. Before an answer writes into a shared block, the server makes a copy. At the end, the server holds five blocks, not nine.' },
-    { mem: mem('Large memory', function (b) { return one([0, 1, 2, 3, 4, 5, 6].map(function (i) { return b && i === (b > 1 ? 6 : 3) ? 'green' : 'yellow'; })); }), hub: ['Model', 'Chip', { mat: 'blue' }], right: ['Table', 'Fast memory', { rows: 3, cols: 2, header: false, hl: [0, 1, 2] }, [3, 2], 1],
-      links: chain, hot: [['hm'], ['hm', 'hr'], ['hr']], hi: [['hub'], ['right'], ['right']],
-      notes: [[0, 'hub', 'scores each pair', 'sand', 0], [1, 'right', 'one tile at a time', 'violet', 1], [2, 'right', 'largest + sum', 'mint'], [2, 'hub', 'exact result', 'mint']],
-      go: [[['hm', 'msg', 0, true]], [['hm', 'msg', 0, true], ['hr', 'msg', 1000, true]], [['hr', 'back']]],
-      label: 'The chip gives a score to each pair of tokens. FlashAttention takes one tile at a time from the large memory into the small, fast memory. It keeps the largest score and the sum so far, and the result is exact.' }
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], shelf: ['shelf', 'Shelf', 66],
+    ledger: ['ledger', 'Ledger', 34], tool: ['tool', 'Tool', 38], gpu: ['gpu', 'Gpu', 40], box: ['container', 'Container', 40] };
+  var LEO = ['Leo', 'person', { role: 'person', cut: 'short', hair: '#8C9099', shirt: '#33415C', skin: 'light' }], EMMA = ['Emma', 'person', { role: 'person', cut: 'bob', hair: '#B98A4E', shirt: '#5E7A4A', skin: 'light' }];
+  var r = function (label, mark) { return { label: label, mark: mark }; };
+  var STEP = [
+    { t: 'Waiting next to an empty cache', obj: { hub: ['Server', 'app'], tr: LEO, tl: ['12 chats', 'docs'], bl: ['Limit', 'form', { rows: [r('12')] }], br: ['KV cache', 'shelf'] },
+      links: [['ls', 'tr', 'hub'], ['cs', 'tl', 'hub', 'both'], ['ms', 'bl', 'hub'], ['sc', 'hub', 'br', 'both']],
+      label: 'Twelve chats are inside, and a crowd stands at the door. The room behind the door is almost empty. So the door is the problem, and not the room.',
+      beats: [
+        { hi: 'tl tr', hot: 'cs ls', note: { tr: ['waits', 'danger'] }, go: [['cs', 'req'], ['ls', 'poison', 700]] },
+        { hi: 'br', hot: 'sc', note: { br: ['17% used', 'sand'] }, go: [['sc', 'back', 0, 1]] },
+        { hi: 'bl', hot: 'ms', set: { bl: { rows: [r('12', 'bad')] } }, note: { bl: ['the door', 'danger'] }, go: [['ms', 'poison']] }] },
+    { t: 'The cost of one token', obj: { hub: ['Plan', 'form', { rows: [r('weights'), r('software'), r('cache')] }], tr: EMMA, tl: ['Config', 'docs'], bl: ['Weights', 'docs'], br: ['GPU', 'gpu'] },
+      links: [['cp', 'tl', 'hub'], ['ep', 'tr', 'hub'], ['wp', 'bl', 'hub'], ['pg', 'hub', 'br']],
+      label: 'The config gives five numbers. They make 320 KiB for one token. The weights take one half of the GPU, and the tokens fill the rest.',
+      beats: [
+        { hi: 'tl', hot: 'cp', note: { tl: ['5 numbers', 'violet'] }, go: [['cp', 'req']] },
+        { hi: 'tr hub', hot: 'ep', note: { hub: ['320 KiB each', 'violet'] }, go: [['ep', 'req']] },
+        { hi: 'bl br', hot: 'wp pg', set: { hub: { rows: [r('weights', 'ok'), r('software', 'ok'), r('cache', 'ok')] } }, note: { bl: ['42.5 GB', 'sand'], br: ['99,000 tokens', 'mint'] }, go: [['wp', 'req'], ['pg', 'write', 900]] }] },
+    { t: 'Reserved, but empty', obj: { hub: ['Old server', 'app'], tr: LEO, tl: ['Chat 1', 'docs'], bl: ['Chat 12', 'docs'], br: ['Memory', 'shelf'] },
+      links: [['a', 'tl', 'hub'], ['b', 'bl', 'hub'], ['m', 'hub', 'br', 'both'], ['ls', 'tr', 'hub']],
+      label: 'Each chat asks for the longest place. It fills a small corner of it. After twelve chats, the thirteenth one goes away.',
+      beats: [
+        { hi: 'tl br', hot: 'a m', note: { tl: ['8,192 places', 'sand'] }, go: [['a', 'req'], ['m', 'write', 800]] },
+        { hi: 'br', hot: 'm', note: { br: ['18% used', 'sand'] }, go: [['m', 'back', 0, 1]] },
+        { hi: 'bl tr', hot: 'b ls', note: { tr: ['number 13', 'danger'], bl: ['the last one', 'sand'] }, go: [['b', 'req'], ['ls', 'poison', 900]] }] },
+    { t: 'One block at a time', obj: { hub: ['Server', 'app'], tr: ['Chat B', 'docs'], tl: ['Chat A', 'docs'], bl: ['Block table', 'form', { rows: [r('0: place 0'), r('1: place 1'), r('2: place 6')] }], br: ['Blocks', 'shelf'] },
+      links: [['a', 'tl', 'hub'], ['bb', 'tr', 'hub'], ['t', 'hub', 'bl', 'both'], ['m', 'hub', 'br', 'both']],
+      label: 'A chat takes a block when it needs one. The table writes down the place. Another chat with the same start points to the same block.',
+      beats: [
+        { hi: 'tl br', hot: 'a m', note: { br: ['+ 1 block', 'mint'] }, go: [['a', 'req'], ['m', 'write', 800]] },
+        { hi: 'bl', hot: 't', set: { bl: { rows: [r('0: place 0', 'ok'), r('1: place 1', 'ok'), r('2: place 6', 'ok')] } }, go: [['t', 'write']] },
+        { hi: 'tr br', hot: 'bb m', note: { tr: ['same start', 'violet'], br: ['shared', 'mint'] }, go: [['bb', 'req'], ['m', 'req', 800]] }] },
+    { t: 'The worst case is not the limit', obj: { hub: ['vLLM', 'app'], tr: EMMA, tl: ['Start log', 'docs'], bl: ['Limit', 'form', { rows: [r('12')] }], br: ['KV cache', 'shelf'] },
+      links: [['vl', 'hub', 'tl'], ['ev', 'tr', 'hub'], ['lv', 'bl', 'hub'], ['vc', 'hub', 'br', 'both']],
+      label: 'The server starts and prints 12.11x. Somebody copies the 12 into the limit. The cache stays empty, and the queue grows.',
+      beats: [
+        { hi: 'hub tl', hot: 'vl', note: { tl: ['12.11x', 'violet'] }, go: [['vl', 'write']] },
+        { hi: 'bl', hot: 'lv', set: { bl: { rows: [r('12', 'bad')] } }, note: { bl: ['copied', 'danger'] }, go: [['lv', 'poison']] },
+        { hi: 'br tr', hot: 'vc ev', note: { br: ['empty', 'sand'], tr: ['finds it', 'mint'] }, go: [['vc', 'back', 0, 1], ['ev', 'req', 900]] }] },
+    { t: 'Raise the limit, and look at the pauses', obj: { hub: ['vLLM', 'app'], tr: ['Queue', 'docs'], tl: ['Limit', 'form', { rows: [r('12')] }], bl: ['Paused', 'docs'], br: ['KV cache', 'shelf'] },
+      links: [['tv', 'tl', 'hub'], ['qv', 'tr', 'hub'], ['vp', 'hub', 'bl', 'both'], ['vc', 'hub', 'br', 'both']],
+      label: 'Emma raises the limit, and the queue goes away. Then many more people come, and no block is free. One chat must leave, and later it starts its work again.',
+      beats: [
+        { hi: 'tl tr', hot: 'tv qv', set: { tl: { rows: [r('40', 'ok')] } }, note: { tr: ['1 step', 'mint'], br: ['57%', 'mint'] }, go: [['tv', 'req'], ['qv', 'req', 700]] },
+        { hi: 'tr br', hot: 'qv vc', note: { tr: ['120 people', 'sand'], br: ['99%', 'danger'] }, go: [['qv', 'req'], ['qv', 'req', 250], ['qv', 'req', 500], ['vc', 'poison', 900]] },
+        { hi: 'bl', hot: 'vp', note: { bl: ['208 times', 'danger'] }, go: [['vp', 'poison'], ['vp', 'back', 1300, 1]] }] },
+    { t: 'Read it in tiles', obj: { hub: ['Fast memory', 'gpu'], tr: ['Result', 'form', { rows: [r('the same')] }], tl: ['Table', 'docs'], bl: ['Slow memory', 'shelf'], br: ['Note', 'form', { rows: [r('largest'), r('sum'), r('output')] }] },
+      links: [['tf', 'tl', 'hub'], ['sf', 'bl', 'hub'], ['fn', 'hub', 'br', 'both'], ['fr', 'hub', 'tr']],
+      label: 'The table of scores is too large for the fast memory. One tile goes in, and a small note stays. After the last tile, the note is the result.',
+      beats: [
+        { hi: 'tl', hot: 'tf', note: { tl: ['2 GiB', 'danger'] }, go: [['tf', 'poison']] },
+        { hi: 'bl br', hot: 'sf fn', set: { br: { rows: [r('largest', 'ok'), r('sum', 'ok'), r('output', 'ok')] } }, note: { bl: ['one tile', 'violet'] }, go: [['sf', 'req'], ['fn', 'write', 800]] },
+        { hi: 'tr', hot: 'sf fn fr', set: { tr: { rows: [r('the same', 'ok')] } }, note: { tr: ['fast', 'mint'] }, go: [['sf', 'req'], ['fn', 'back', 700, 1], ['fr', 'write', 1400]] }] },
+    { t: 'Who needs these numbers', obj: { hub: ['Your app', 'app'], tr: EMMA, tl: ['Service', 'app', { mat: 'purple' }], bl: ['Laptop', 'gpu'], br: ['Server log', 'form', { rows: [r('running'), r('waiting'), r('cache')] }] },
+      links: [['ea', 'tr', 'hub'], ['a', 'hub', 'tl'], ['b', 'hub', 'bl'], ['c', 'hub', 'br', 'both']],
+      label: 'With a service, you send the shared text first. On your laptop, you limit the context. For many people, you read the log each day.',
+      beats: [
+        { hi: 'tl', hot: 'a', note: { tl: ['shared first', 'violet'] }, go: [['a', 'req']] },
+        { hi: 'bl', hot: 'b', note: { bl: ['short context', 'sand'] }, go: [['b', 'req']] },
+        { hi: 'br tr', hot: 'c ea', set: { br: { rows: [r('running', 'ok'), r('waiting', 'ok'), r('cache', 'ok')] } }, go: [['ea', 'req'], ['c', 'back', 800, 1]] }] }
   ];
+  var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
+
   function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var M = MAP[s], F0 = FORM[phone ? 'phone' : 'wide'], F = Object.assign({}, F0, (F0.move || {})[s]), hi = {}, O = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    M.hi[b].forEach(function (k) { hi[k] = true; });
-    // an object: [kind, name, what it shows (or a function of the beat), the numbers of its outline, its first beat]
-    var spec = {}; ORDER.forEach(function (k) { var c = M[k] || ALWAYS[k]; if (c && at(c[4] || 0)) spec[k] = c; });
-    var keys = ORDER.filter(function (k) { return spec[k]; });
-    keys.forEach(function (k) { O[k] = G[GEO[spec[k][0]] || spec[k][0].toLowerCase()].apply(null, F[k].concat(spec[k][3] || [])); });
-    var links = M.links.map(function (l) { return O[l[1]] && O[l[2]] ? D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: M.hot[b].indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg : ''; }).join('');
-    var ents = keys.map(function (k) {
-      var c = spec[k], o = typeof c[2] === 'function' ? c[2](b, phone) : c[2];
-      return D[c[0]](Object.assign({ x: F[k][0], y: F[k][1], highlight: hi[k], enter: !!c[4] && now(c[4]) }, c[0] === 'Person' ? { face: F[k][0] < F.hub[0] ? 'right' : 'left' } : {}, c[0] === 'Model' ? { glow: hi[k] } : {}, o));
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
+    // the state after beat b: a later note, bubble or option of an object takes the place of the older one
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, bot = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    A.beats.slice(0, b + 1).forEach(function (q, k) {
+      Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
+      Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
+      if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
+      if (q.bot !== undefined) bot = q.bot && { t: q.bot, k: k };
+    });
+    (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
+    var ents = IDS.map(function (k) {
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
+      if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
+      return D[KIND[kind][1]](o);
     }).join('');
-    var spot = function (k) { return G.under(O[k]) + (NAMEDY[spec[k][0]] || 0); };
-    var over = keys.map(function (k) { return P({ x: O[k].x, y: spot(k), text: typeof spec[k][1] === 'function' ? spec[k][1](b) : spec[k][1], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
-    var pk = '', anims = [], half = function (t) { return (D.measure(t) * 11.5 * .9 / 10.5 + 16) / 2; };
-    // a note: [first beat, object, text, tone, last beat, place, place on the phone]. place: under the name, or [dx, dy] from the object
-    (M.notes || []).forEach(function (q) {
-      if (!at(q[0]) || q[4] != null && b > q[4]) return;
-      var o = O[q[1]], pl = phone ? q[6] : q[5], x = o.x + (pl ? pl[0] : 0), y = pl ? o.y + pl[1] : spot(q[1]) + 23, h = half(q[2]), V = phone ? FORM.phone.viewBox : FORM.wide.viewBox;
-      x = Math.max(V[0] + 10 + h, Math.min(V[0] + V[2] - 10 - h, x));
-      over += '<g class="' + (now(q[0]) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q[2], tone: q[3] }) + '</g>';
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
+    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
+    Object.keys(notes).forEach(function (k) {
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
+      over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
     });
-    // a bubble: [first beat, place, text, tone, last beat]
-    (M.says || []).forEach(function (q) {
-      if (!at(q[0]) || q[4] != null && b > q[4]) return;
-      var w = F[q[1]]; over += S({ x: w[0], y: w[1], text: q[2], tone: q[3], tail: w[3], max: w[2], hold: phone, enter: now(q[0]) });
-    });
-    // the dots: [link, kind, delay, back]
-    (M.go[b] || []).forEach(function (q, i) { pk += K({ id: 'p' + i, kind: q[1] }); anims.push([q[0], 'p' + i, { duration: 1000, delay: q[2] || 0, back: !!q[3] }]); });
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' + M.label };
+    if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
+    if (bot) over += S({ x: F.bot[0], y: F.bot[1], text: bot.t, tone: 'bot', tail: F.bot[3], max: F.bot[2], hold: phone, enter: bot.k === b });
+    var pk = '', anims = [];
+    (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
-  window.LESSON_STAGE = { id: 'w11d10', title: 'KV cache blocks and FlashAttention by hand', level: 'Intermediate',
-    legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['block of tokens', '#efb041', 1], ['refused', '#e5534b', 1]],
+  window.LESSON_STAGE = { id: 'w11d10', title: 'KV cache blocks and FlashAttention by hand', level: 'Beginner',
+    legend: [['call', '#f3b47f'], ['answer', '#9fd28f'], ['data', '#b79ce6'], ['fault', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();

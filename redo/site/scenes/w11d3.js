@@ -1,6 +1,6 @@
-/* w11d3 · When fine-tuning is worth it: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w11d3.tour.json). The support bot is the hub: Olivia, the policy text and the test questions stand on three sides. On the fourth
-   side is the model, and behind it the place `src`, which changes: the training examples, the adapters, the trainer. */
+/* w11d3 · When fine-tuning is worth it: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w11d3.tour.json). The support bot is the hub: a person (the manager, a customer or Olivia), the help docs and the test questions stand on three sides. On the fourth
+   side is the model, and behind it the place `src`, which changes: the training examples or the adapters. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // ask: the bubble of Olivia, [x, y, wrap width, tail]. A note stands under the name of its object. The note of the tests stands at the left side of the form;
@@ -9,31 +9,33 @@
     wide: { viewBox: [-268, -192, 492, 360], bot: [34, 0], olivia: [146, -56], policy: [146, 56], model: [-78, -56], src: [-190, -112], test: [-78, 56], ask: [92, -150, 190, 'bl'] },
     phone: { viewBox: [-180, -206, 360, 400], bot: [0, 3], olivia: [-126, 66], policy: [126, 66], model: [112, -53], src: [0, -109], test: [-112, -53], ask: [-86, 170, 150, 'tl'] }
   };
-  var STEPS = ['A habit or a fact', 'When it pays off', 'First measure, then train', 'One adapter for each job', 'Where you can train', 'Check the claims']
+  var STEPS = ['A habit or a fact', 'What a training changes', 'The fee needs one line', 'Test, then prompt', 'When it pays off', 'Your data picks the method', 'Adapters, and a place to train', 'Check the score, then decide']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3, 3];
-  var HOT = [[['bo'], ['xm'], ['pb']], [['xm'], ['mb'], ['xm']], [['tb'], ['bo', 'pb'], ['xm']], [['mb'], ['xm'], ['xm']], [[], ['xm'], ['mb']], [['mb'], ['tb'], ['tb', 'bo']]];
-  var HI = [[['olivia'], ['src'], ['policy']], [['model'], ['bot'], ['src']], [['test'], ['policy'], ['src']], [['model'], ['src'], ['model']], [['src'], ['src'], ['model']], [['model'], ['test', 'src'], ['test']]];
+  var NB = [3, 3, 3, 3, 2, 3, 3, 3];
+  var HOT = [[['bo'], ['xm'], ['pb']], [['xm'], ['xm'], ['mb']], [['bo', 'pb'], ['pb', 'mb'], ['pb']], [['tb'], ['tb', 'mb'], []], [['mb'], ['mb']], [['xm'], ['xm'], ['xm']], [['mb'], ['xm'], ['xm']], [['mb'], ['tb'], ['tb', 'mb']]];
+  var HI = [[['olivia'], ['src'], ['policy']], [['src'], ['src'], ['model']], [['olivia'], ['policy'], ['policy']], [['test'], ['bot'], ['src']], [['model'], ['bot']], [['src'], ['src'], ['src']], [['model'], ['src'], ['src']], [['model'], ['src'], ['test']]];
+  // the person of each step
+  var WHO = { m: ['Manager', { cut: 'short', wears: 'blazer', hair: '#2B211E', shirt: '#5B6E94', legs: '#39435A', skin: 'tan' }], c: ['Customer', { cut: 'bun', wears: 'cardigan', hair: '#4A2C20', shirt: '#A8763E', legs: '#4A4F5E', skin: 'light' }], o: ['Olivia', { cut: 'bob', wears: 'cardigan', hair: '#7C3F2A', shirt: '#3F6B7A', legs: '#4A4F5E', skin: 'light' }] }, IS = 'mocooooo';
   // the kind of `src` and its name in each step and beat
-  var SRC = [['table', 'Examples'], ['table', 'Examples'], ['table', 'Examples'], ['docs', 'Adapters'], ['gpu', 'Her training'], ['table', 'Its training']];
+  var SRC = [['table', 'Examples'], ['table', 'Training file'], ['table', 'Examples'], ['table', 'Examples'], ['table', 'Examples'], ['table', 'Your data'], ['docs', 'Adapters'], ['table', 'Its training']];
 
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var F = FORM[phone ? 'phone' : 'wide'], hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     HI[s][b].forEach(function (k) { hi[k] = true; });
-    var rent = s === 4 && b === 0, kind = rent ? 'server' : SRC[s][0], X = F.src[0], Y = F.src[1], tests = s === 2 || s === 5;
+    var who = WHO[IS[s]], rent = false, kind = rent ? 'server' : SRC[s][0], X = F.src[0], Y = F.src[1], tests = s === 3 || s === 7;
     var O = { bot: G.app(F.bot[0], F.bot[1]), olivia: G.person(F.olivia[0], F.olivia[1]), policy: G.docs(F.policy[0], F.policy[1]), model: G.model(F.model[0], F.model[1]),
       src: kind === 'table' ? G.table(X, Y, 3, 2) : kind === 'server' ? G.server(X, Y, 40, 2) : G[kind](X, Y) };
     if (tests) O.test = G.form(F.test[0], F.test[1]);
-    var N = { bot: 'Support bot', olivia: 'Olivia', policy: 'Policy text', model: s === 5 ? 'Model for sale' : 'The model', src: rent ? 'OpenAI training' : SRC[s][1], test: 'Test questions' };
+    var N = { bot: 'Support bot', olivia: who[0], policy: 'Help docs', model: s === 7 ? 'Model for sale' : 'The model', src: rent ? 'OpenAI training' : SRC[s][1], test: 'Test questions' };
     var link = function (id, a, z, heads) { return O[a] && O[z] ? D.Connect(O[a], O[z], { id: id, heads: heads, variant: rent && id === 'xm' ? 'cut' : HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg : ''; };
     var links = link('bo', 'olivia', 'bot', 'both') + link('pb', 'policy', 'bot', 'end') + link('mb', 'bot', 'model', 'both') + link('xm', 'src', 'model', 'end') + link('tb', 'test', 'bot', 'both');
     var ents = (kind === 'table' ? D.Table({ x: X, y: Y, rows: 3, cols: 2, highlight: hi.src }) : kind === 'docs' ? D.Docs({ x: X, y: Y, count: 3, highlight: hi.src }) :
       kind === 'server' ? D.Server({ x: X, y: Y, units: 2, mat: 'slab', leds: ['#e5534b', '#e5534b'], highlight: hi.src }) : D.Gpu({ x: X, y: Y, highlight: hi.src })) +
-      D.Model({ x: O.model.x, y: O.model.y, mat: s === 5 ? 'orange' : 'blue', highlight: hi.model, glow: hi.model }) +
-      (tests ? D.Form({ x: O.test.x, y: O.test.y, rows: s === 5 && b < 2 ? [{}, {}, {}, {}] : [{ mark: 'ok' }, { mark: 'ok' }, { mark: 'bad' }, { mark: 'ok' }], highlight: hi.test }) : '') +
+      D.Model({ x: O.model.x, y: O.model.y, mat: s === 7 ? 'orange' : 'blue', highlight: hi.model, glow: hi.model }) +
+      (tests ? D.Form({ x: O.test.x, y: O.test.y, rows: s === 7 && b < 2 ? [{}, {}, {}, {}] : [{ mark: 'ok' }, { mark: 'ok' }, { mark: 'bad' }, { mark: 'ok' }], highlight: hi.test }) : '') +
       D.App({ x: O.bot.x, y: O.bot.y, highlight: hi.bot }) +
-      D.Person({ x: O.olivia.x, y: O.olivia.y, role: 'customer', cut: 'bob', wears: 'cardigan', hair: '#7C3F2A', shirt: '#3F6B7A', legs: '#4A4F5E', skin: 'light', face: phone ? 'right' : 'left', highlight: hi.olivia }) +
+      D.Person(Object.assign({ x: O.olivia.x, y: O.olivia.y, role: 'customer', face: phone ? 'right' : 'left', highlight: hi.olivia }, who[1])) +
       D.Docs({ x: O.policy.x, y: O.policy.y, highlight: hi.policy });
     var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: N[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
     var pk = '', anims = [], wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
@@ -48,54 +50,65 @@
     };
     var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
-      over += say('Can we train the model?', 0);
-      if (at(1)) over += note('src', 'habit: the labels', 'mint', 1);
-      if (at(2)) over += note('policy', 'fact: the fee', 'violet', 2);
+      over += say('Shall we train our own model?', 0);
+      if (at(1)) over += note('src', 'labels: a habit', 'mint', 1);
+      if (at(2)) over += note('policy', 'the fee: a fact', 'violet', 2);
       if (now(0)) go('bo', 'q', 'req');
-      if (now(1)) [0, 1, 2].forEach(function (i) { go('xm', 'e' + i, 'mine', { duration: 800, delay: 300 * i }); });
+      if (now(1)) go('xm', 'e', 'mine');
       if (now(2)) go('pb', 'f', 'msg');
     }
     if (s === 1) {
-      over += note('model', 'one narrow job', 'mint', 0);
-      if (at(1)) over += note('bot', 'a short prompt', 'mint', 1);
-      if (at(2)) over += note('src', 'SFT, DPO or RFT', 'violet', 2);
-      if (now(0) || now(2)) go('xm', 'e', 'mine');
-      if (now(1)) { go('mb', 'q', 'req'); go('mb', 'a', 'back', { back: true, delay: 1000 }); }
+      over += note('src', at(1) ? 'message + label' : '192 lines', at(1) ? 'mint' : 'violet', at(1) ? 1 : 0);
+      if (at(2)) over += note('model', 'no source', 'danger', 2);
+      if (now(0)) [0, 1, 2].forEach(function (i) { go('xm', 'e' + i, 'mine', { duration: 800, delay: 300 * i }); });
+      if (now(1)) go('xm', 'e', 'mine');
+      if (now(2)) { go('mb', 'q', 'req'); go('mb', 'a', 'back', { back: true, delay: 1000 }); }
     }
     if (s === 2) {
-      over += note('test', '1. measure', 'violet', 0);
-      if (at(1)) over += note('bot', '2. better prompt', 'sand', 1) + note('policy', '3. add facts', 'sand', 1);
-      if (at(2)) over += note('src', '4. train, for a gap', 'mint', 2);
-      if (now(0)) { go('tb', 'q', 'mine'); go('tb', 'a', 'back', { back: true, delay: 1000 }); }
-      if (now(1)) go('pb', 'f', 'msg');
-      if (now(2)) go('xm', 'e', 'mine');
+      over += say('What is the late fee?', 0);
+      if (at(1)) over += note('policy', at(2) ? 'new fee: $20' : 'the fee: $15', 'mint', at(2) ? 2 : 1);
+      if (now(0)) { go('bo', 'q', 'req'); go('pb', 'q2', 'req', { back: true, delay: 1000 }); }
+      if (now(1)) { go('pb', 'f', 'msg'); go('mb', 'f2', 'msg', { delay: 1000 }); }
+      if (now(2)) go('pb', 'f', 'msg');
     }
     if (s === 3) {
-      if (b < 2) over += note('model', 'frozen, for all three', 'violet', 0);
-      if (at(1)) over += note('src', 'one for each job', 'mint', 1);
-      if (at(2)) over += note('model', 'merged: test again', 'danger', 2);
-      if (now(1)) go('xm', 'e', 'mine');
-      if (now(2)) [0, 1, 2].forEach(function (i) { go('xm', 'e' + i, 'mine', { duration: 800, delay: 300 * i }); });
+      over += note('test', at(1) ? '46 of 48' : '48 messages', at(1) ? 'mint' : 'violet', at(1) ? 1 : 0);
+      if (at(1)) over += note('bot', 'better prompt', 'mint', 1);
+      if (at(2)) over += note('src', 'they wait', 'sand', 2);
+      if (now(0) || now(1)) { go('tb', 'q', 'mine'); go('tb', 'a', 'back', { back: true, delay: 1000 }); }
     }
     if (s === 4) {
-      if (b === 0) over += note('src', 'shut down', 'danger', 0);
-      if (at(1)) over += note('src', 'a Mac or a GPU', 'mint', 1);
-      if (at(2)) over += note('model', 'stays with her', 'mint', 2);
-      if (now(1)) go('xm', 'e', 'mine');
-      if (now(2)) go('mb', 'q', 'req');
+      over += note('model', 'one small job', 'mint', 0);
+      if (at(1)) over += note('bot', 'a short line', 'mint', 1);
+      if (now(0)) [0, 1, 2].forEach(function (i) { go('mb', 'q' + i, 'req', { duration: 800, delay: 300 * i }); });
+      if (now(1)) { go('mb', 'q', 'req'); go('mb', 'a', 'back', { back: true, delay: 1000 }); }
     }
     if (s === 5) {
+      over += note('src', ['message + label', 'better + worse', 'points'][b], ['mint', 'violet', 'sand'][b], b);
+      go('xm', 'e', 'mine');
+    }
+    if (s === 6) {
+      over += note('model', 'does not change', 'violet', 0);
+      if (at(1)) over += note('src', at(2) ? 'on your disk' : 'one for each job', 'mint', at(2) ? 2 : 1);
+      if (now(0)) go('mb', 'q', 'req');
+      if (now(1)) [0, 1, 2].forEach(function (i) { go('xm', 'e' + i, 'mine', { duration: 800, delay: 300 * i }); });
+    }
+    if (s === 7) {
       over += note('model', '88.8% right?', 'sand', 0);
-      if (b === 1) over += note('test', 'scored by a model', 'danger', 1);
       if (at(1)) over += note('src', 'the test inside?', 'danger', 1);
-      if (at(2)) over += note('test', 'her own, kept out', 'mint', 2);
+      if (at(2)) over += note('test', 'her own test', 'mint', 2);
       if (now(0)) go('mb', 'a', 'back', { back: true });
-      if (now(2)) { go('tb', 'q', 'mine'); go('tb', 'a', 'back', { back: true, delay: 1000 }); }
+      if (now(2)) { go('tb', 'q', 'mine'); go('mb', 'q2', 'req', { delay: 1000 }); go('mb', 'a', 'back', { back: true, delay: 2000 }); }
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Olivia runs a support bot. Training examples teach its model a habit, the labels. The policy text gives the bot a fact, the late fee.', 'Training fits one narrow job. The bot then needs only a short prompt. The kind of examples decides the kind of training.',
-        'Olivia measures the bot with test questions. Then she improves the prompt and adds the policy text. She trains last, and only for a gap.', 'Three adapters, one for each job, belong to one frozen model. A merge of all three needs a new test.',
-        'The training service of OpenAI is shut down. Olivia trains an open model on her Mac or on a rented GPU, and the result stays with her.', 'A vendor shows a model that is 88.8 percent right. Olivia checks who scored it and if the test was in the training, and she runs her own test.'][s] };
+      ['A manager asks for an own model. Training examples teach the model of the bot a habit, the labels. The help docs give the bot a fact, the late fee.',
+        'The training file goes to the model. Each line holds a message and its label. The bot asks the changed model, and the answer has no source.',
+        'A customer asks for the late fee. The bot reads the line in the help docs and sends it to the model. A new fee changes only the docs.',
+        'The bot runs 48 test messages. A better prompt gives more right labels, and the training examples wait.',
+        'One small job runs very often. The trained model needs only a short line in the prompt.',
+        'Three forms of data go to the model: a message and its label, a better and a worse reply, or points for each try.',
+        'Three adapters, one for each job, belong to one base model that does not change. They stay on your own disk.',
+        'A vendor offers a model that is 88.8 percent right. Nobody knows if the test was in its training, so Olivia runs her own test.'][s] };
   }
   window.LESSON_STAGE = { id: 'w11d3', title: 'When fine-tuning is worth it', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['training example or test', '#b79ce6'], ['policy text', '#efb041', 1]],

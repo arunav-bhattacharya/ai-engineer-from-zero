@@ -1,265 +1,262 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.020
-Leo asks the helper in his bill app a short question: is my water bill paid?
+00:00:00.800 --> 00:00:05.866
+Leo is a customer. He asks the chat of his bill app: is my water bill paid?
 
-00:00:05.720 --> 00:00:07.978
-The app says: busy, please wait.
+00:00:06.566 --> 00:00:11.912
+The question goes to a server with an AI model. The answer is: busy, please wait.
 
-00:00:08.678 --> 00:00:13.707
-The model behind this helper runs on a GPU, a chip with its own memory of eighty gigabytes.
+00:00:12.612 --> 00:00:17.894
+Twelve chats run on this server. The plan gives each one the place for the longest possible text.
 
-00:00:14.407 --> 00:00:17.198
-The model itself takes only forty-two and a half gigabytes.
+00:00:18.594 --> 00:00:23.897
+But look inside. Most of this memory, the cache, is empty, and Leo still gets nothing.
 
-00:00:17.898 --> 00:00:21.475
-So almost half of the memory looks free, and still Leo must wait.
+00:00:24.597 --> 00:00:28.769
+If each chat takes only what it needs, many more chats fit into the same memory.
 
-00:00:22.175 --> 00:00:23.246
-What fills the rest?
+00:00:29.469 --> 00:00:34.370
+In this video, you see what fills this memory, how blocks help, and which limit makes people wait.
 
-00:00:25.446 --> 00:00:29.002
-A model reads and writes text in small pieces, the tokens.
+00:00:36.570 --> 00:00:40.409
+Emma is the developer who runs this server. She reads its log.
 
-00:00:29.702 --> 00:00:34.017
-For each token, it computes two lists of numbers: a key and a value.
+00:00:41.109 --> 00:00:43.838
+Twelve chats are running, and twenty-eight are waiting.
 
-00:00:34.716 --> 00:00:39.260
-Later tokens use the key to find this token, and the value is what they take from it.
+00:00:44.538 --> 00:00:48.622
+The line also names a cache. Only seventeen percent of it is in use.
 
-00:00:39.960 --> 00:00:44.891
-The model needs both again for each new token, so the server keeps them in the memory.
+00:00:49.322 --> 00:00:54.088
+So the memory has room, and still people wait. A larger chip does not help here.
 
-00:00:45.591 --> 00:00:50.195
-This store is the KV cache: K is for key, and V is for value.
+00:00:54.788 --> 00:00:57.437
+So first, Emma wants to know what lies in this cache.
 
-00:00:50.895 --> 00:00:52.964
-A cache keeps results that you need again.
+00:00:59.637 --> 00:01:04.851
+Leo knows this from an archive that keeps old papers for many firms. He brings one box.
 
-00:00:53.664 --> 00:00:58.287
-One question with its answer is one request, and each request has its own part of the cache.
+00:01:05.551 --> 00:01:10.329
+The clerk says: sorry, we are full. But most places on the shelves are empty.
 
-00:01:00.487 --> 00:01:03.430
-This model needs about a third of a megabyte for each token.
+00:01:11.029 --> 00:01:15.582
+The rule is one full shelf for each client, because nobody knows how many boxes will come.
 
-00:01:04.130 --> 00:01:08.327
-The server software takes five gigabytes, so thirty-two and a half stay for the cache.
+00:01:16.282 --> 00:01:21.943
+Then comes a new rule. Each box goes to any free place, and a list says where it is.
 
-00:01:09.027 --> 00:01:11.660
-But the server does not know how long an answer will be.
+00:01:24.143 --> 00:01:29.349
+A client is one chat with the model. The room is the memory for all chats.
 
-00:01:12.360 --> 00:01:16.556
-So it reserves the maximum for each request, here about eight thousand tokens.
+00:01:30.049 --> 00:01:36.012
+The full shelf is the longest text that a chat can have. Old servers reserved this for each one.
 
-00:01:17.256 --> 00:01:19.853
-Twelve requests fit, and Leo has number thirteen.
+00:01:36.712 --> 00:01:41.506
+A box is a block, a small piece of memory. And the list is the block table.
 
-00:01:20.552 --> 00:01:25.508
-But a usual request uses only fifteen hundred tokens, so most of this memory stays empty.
+00:01:42.206 --> 00:01:46.729
+One thing is different. Two clients never share a box, but two chats can share a block.
 
-00:01:27.708 --> 00:01:31.041
-Leo knows this problem from the old papers of his hotel.
+00:01:48.929 --> 00:01:53.734
+What lies in a block? A model reads text in small pieces, the tokens.
 
-00:01:31.741 --> 00:01:36.138
-The hotel must keep its bills for years, and the office has no more space.
+00:01:54.434 --> 00:01:59.523
+For each token, it keeps two lists of numbers that it needs again. This store is the KV cache.
 
-00:01:36.838 --> 00:01:41.093
-So he asks a company that keeps the papers of many firms in one large room.
+00:02:00.223 --> 00:02:05.010
+How large is it for one token? Multiply five numbers, such as the layers of the model.
 
-00:01:41.793 --> 00:01:44.728
-The company says: sorry, the archive is full.
+00:02:05.710 --> 00:02:09.305
+For this large model, one token needs about a third of a megabyte.
 
-00:01:45.428 --> 00:01:48.526
-But Leo looks into the room, and most places on the shelves are empty.
+00:02:10.005 --> 00:02:14.634
+The chip has eighty gigabytes of memory. The model and the software take almost forty-eight.
 
-00:01:50.726 --> 00:01:53.187
-The woman who runs the archive explains the rule.
+00:02:15.334 --> 00:02:18.941
+The rest holds about ninety-nine thousand tokens, for all chats together.
 
-00:01:53.887 --> 00:01:58.124
-Nobody knows how many papers a client will bring, so each client gets a full shelf.
+00:02:21.141 --> 00:02:25.801
+An old server does not know how long an answer will be. So it reserves the maximum.
 
-00:01:58.824 --> 00:02:03.531
-This client has only two boxes, and the other places wait for papers that can still come.
+00:02:26.501 --> 00:02:31.596
+Here this is about eight thousand tokens for each chat. After twelve chats, the memory is gone.
 
-00:02:04.231 --> 00:02:06.939
-Six shelves are enough for six clients.
+00:02:32.296 --> 00:02:36.966
+But a usual chat needs only fifteen hundred tokens. The rest of its place stays empty.
 
-00:02:07.639 --> 00:02:11.600
-So Leo, the seventh client, gets no place, but most of the places are empty.
+00:02:37.666 --> 00:02:41.696
+The team behind the server vLLM measured this in older servers.
 
-00:02:13.800 --> 00:02:16.082
-Then the archive gets a new rule.
+00:02:42.396 --> 00:02:45.428
+Only twenty to thirty-eight percent of the cache held real tokens.
 
-00:02:16.782 --> 00:02:20.749
-A client gets one box, and it goes to any free place.
+00:02:47.628 --> 00:02:52.058
+vLLM gives out the memory in blocks. One block holds sixteen tokens.
 
-00:02:21.449 --> 00:02:24.280
-When this box is full, the client gets the next box.
+00:02:52.758 --> 00:02:57.044
+A chat gets its next block only when the last one is full. It takes any free place.
 
-00:02:24.980 --> 00:02:28.426
-So the three boxes of Leo stand on three different shelves.
+00:02:57.744 --> 00:03:02.551
+So the blocks of three chats lie mixed. This does no harm, because each chat has its table.
 
-00:02:29.126 --> 00:02:33.067
-A list for each client keeps the boxes in order, with the place of each one.
+00:03:03.251 --> 00:03:05.806
+Only the last block of a chat has some empty room.
 
-00:02:33.767 --> 00:02:36.448
-The room is the same, but now many more clients fit.
+00:03:06.506 --> 00:03:12.493
+A chat of fifteen hundred tokens takes ninety-four blocks. Now sixty-five chats fit, not twelve.
 
-00:02:38.648 --> 00:02:41.483
-A server for a model can use the same rule.
+00:03:14.693 --> 00:03:20.386
+How does the server find a token again? Take token thirty-seven of a chat, and count from zero.
 
-00:02:42.183 --> 00:02:44.768
-The archive room is the memory for the KV cache.
+00:03:21.086 --> 00:03:25.196
+Divide it by sixteen. The result is two, and five is left.
 
-00:02:45.468 --> 00:02:49.986
-A client is a request, and a paper is a token with its key and its value.
+00:03:25.896 --> 00:03:28.378
+So it is in block two, at position five.
 
-00:02:50.686 --> 00:02:53.706
-The full shelf is the maximum that the server reserves.
+00:03:29.078 --> 00:03:32.576
+The table says where block two really is: at place six.
 
-00:02:54.406 --> 00:02:58.178
-A box is a block, and one block holds sixteen tokens.
+00:03:33.276 --> 00:03:35.953
+Your computer does the same for each program, with pages of memory.
 
-00:02:58.878 --> 00:03:01.021
-The list of the client is the block table.
+00:03:38.153 --> 00:03:42.363
+Many chats start with the same text, for example the rules of your app.
 
-00:03:03.221 --> 00:03:07.348
-We ran this rule in a small program with three requests that grow at the same time.
+00:03:43.063 --> 00:03:48.405
+The server keeps this text one time, and three block tables point to the same blocks.
 
-00:03:08.048 --> 00:03:11.381
-A request gets a new block only when its last block is full.
+00:03:49.105 --> 00:03:52.129
+A full block never changes, so it is safe to share it.
 
-00:03:12.081 --> 00:03:16.143
-So the blocks of request A are at the places zero, one and six.
+00:03:52.829 --> 00:03:56.860
+If a chat must write into a shared block, it first gets its own copy.
 
-00:03:16.843 --> 00:03:21.395
-Its block table keeps the order, and the model reads the blocks as one text.
+00:03:57.560 --> 00:04:02.040
+In our small program, three answers to one question needed five blocks, not nine.
 
-00:03:22.095 --> 00:03:24.345
-This way has the name PagedAttention.
+00:04:04.240 --> 00:04:08.301
+Back to the log. When vLLM starts, it writes one important line.
 
-00:03:25.045 --> 00:03:28.121
-Attention is the step that reads the keys and the values.
+00:04:09.001 --> 00:04:11.478
+The first number is the size of the cache in tokens.
 
-00:03:28.821 --> 00:03:31.668
-And pages are the blocks of a normal computer memory.
+00:04:12.178 --> 00:04:17.371
+The second one is the maximum concurrency: twelve requests of eight thousand tokens each.
 
-00:03:33.868 --> 00:03:36.370
-The server must also find each token again.
+00:04:18.071 --> 00:04:23.491
+Somebody read this as: only twelve chats fit. So they set the limit, max num seqs, to twelve.
 
-00:03:37.070 --> 00:03:41.472
-Say that it needs token thirty-seven of request A, and it counts from zero.
+00:04:24.191 --> 00:04:28.780
+But the line means the worst case: twelve chats, if each one is as long as possible.
 
-00:03:42.172 --> 00:03:45.425
-Thirty-seven divided by sixteen is two, and five is left.
+00:04:29.480 --> 00:04:33.962
+Usual chats are much shorter. So the limit of twelve is the reason why Leo waits.
 
-00:03:46.125 --> 00:03:48.910
-So the token is in block two, at slot five.
+00:04:36.162 --> 00:04:40.323
+Emma tests this in a small program, with forty customers and the same cache.
 
-00:03:49.610 --> 00:03:53.029
-The table says that block two is at place six, and there the server reads.
+00:04:41.023 --> 00:04:47.640
+With twelve, a chat waits seven hundred thirty steps. In one step, each chat gets one new token.
 
-00:03:55.229 --> 00:03:58.810
-Then we compared both rules with three requests of different length.
+00:04:48.340 --> 00:04:52.064
+This is as slow as the old server. The blocks do not help at all.
 
-00:03:59.510 --> 00:04:03.072
-With a reserved maximum, only twenty-two percent of the memory holds tokens.
+00:04:52.764 --> 00:04:57.974
+With a limit of forty, a chat waits one step, and fifty-seven percent of the cache is in use.
 
-00:04:03.772 --> 00:04:06.303
-With blocks, it is almost ninety-nine percent.
+00:04:58.674 --> 00:05:03.994
+In as many steps, it gives three times more answers. On a real chip, measure the time too.
 
-00:04:07.003 --> 00:04:10.367
-Only the last block of each request still has empty slots.
+00:05:06.194 --> 00:05:10.899
+Can the limit be as high as you want? No. Blocks do not make new memory.
 
-00:04:11.067 --> 00:04:14.198
-The team that made this way measured other servers with the old rule.
+00:05:11.599 --> 00:05:15.388
+With one hundred twenty customers, seventy chats run, and the cache is full.
 
-00:04:14.898 --> 00:04:17.732
-There, only twenty to thirty-eight percent of the cache held tokens.
+00:05:16.088 --> 00:05:21.434
+All chats grow with each token. When no block is free, the server pauses the newest chat.
 
-00:04:19.932 --> 00:04:22.775
-Now the server of Leo's app gives out blocks too.
+00:05:22.134 --> 00:05:26.104
+Later it must compute the text of this chat again. This costs time.
 
-00:04:23.475 --> 00:04:26.944
-A usual request of fifteen hundred tokens needs ninety-four blocks.
+00:05:26.804 --> 00:05:31.424
+In our test, this happened two hundred eight times. The log shows it as preemptions.
 
-00:04:27.644 --> 00:04:32.561
-So sixty-five requests fit, not twelve, with the same GPU and the same model.
+00:05:32.124 --> 00:05:37.082
+So raise the limit in steps, for example from twelve to forty. Stop when such pauses come often.
 
-00:04:33.261 --> 00:04:35.386
-Leo is one of them, and he does not wait.
+00:05:39.282 --> 00:05:44.219
+Now the texts fit. But for each new token, the chip must also read them.
 
-00:04:36.086 --> 00:04:37.673
-But blocks do not make new memory.
+00:05:45.219 --> 00:05:49.619
+To compare all tokens of a long text with each other, it makes a very large table.
 
-00:04:38.373 --> 00:04:42.555
-When all requests grow and no block is free, the server must pause one of them.
+00:05:50.319 --> 00:05:54.256
+The old way writes this table to the slow memory, and reads it back.
 
-00:04:44.755 --> 00:04:47.642
-At one point, the server can do more than the archive.
+00:05:54.956 --> 00:06:00.708
+FlashAttention computes one tile of the table at a time, in a memory that is ten times faster.
 
-00:04:48.342 --> 00:04:51.473
-A box in the archive holds the papers of one client only.
+00:06:01.408 --> 00:06:06.570
+Between the tiles, it keeps only three small results. The end result is the same.
 
-00:04:52.173 --> 00:04:55.926
-But two requests that start with the same text can use the same block.
+00:06:07.270 --> 00:06:10.706
+In most servers, this is already on. You only need to know its name.
 
-00:04:56.626 --> 00:05:02.099
-In our program, one question gets three answers, and all three use the same three blocks.
+00:06:12.906 --> 00:06:16.337
+Do you work with these settings? It depends on who runs the model.
 
-00:05:02.799 --> 00:05:06.736
-Before an answer writes into a shared block, the server makes a copy for it.
+00:06:17.037 --> 00:06:22.430
+You call a service of a company: you never see these blocks. But a shared start is often cheaper.
 
-00:05:07.436 --> 00:05:09.987
-At the end it holds five blocks, not nine.
+00:06:23.130 --> 00:06:28.704
+You run a model on your laptop, for yourself: look only at the longest text that you allow.
 
-00:05:12.187 --> 00:05:16.043
-Now the papers fit into the room, but someone must also read them.
+00:06:29.404 --> 00:06:33.733
+You run a server for many people: then these three numbers are your daily work.
 
-00:05:16.743 --> 00:05:21.009
-Leo asks: what was our largest bill last year, and what is the total?
+00:06:34.433 --> 00:06:39.461
+Begin with the real length of your requests. Without it, each limit is a guess.
 
-00:05:21.709 --> 00:05:25.280
-The desk is small, so the woman takes one box after the other.
+00:06:41.661 --> 00:06:44.081
+Four things to do, and four things to leave out.
 
-00:05:26.480 --> 00:05:31.716
-On a note, she keeps only two numbers: the largest bill so far, and the sum so far.
+00:06:44.781 --> 00:06:49.695
+Do calculate the cache for one token. The model alone is never the full plan.
 
-00:05:32.416 --> 00:05:36.996
-After the last box, the note has the answer, and the desk never held more than one box.
+00:06:50.395 --> 00:06:54.864
+Do measure how long your chats really are. The maximum says very little.
 
-00:05:39.196 --> 00:05:42.977
-A GPU has such a desk too: a small memory in the chip.
+00:06:55.564 --> 00:06:58.914
+Do look at three numbers: running, waiting, and cache usage.
 
-00:05:43.677 --> 00:05:46.536
-It is about ten times faster than the large memory.
+00:06:59.614 --> 00:07:03.879
+Do put the shared text at the start. Then many chats use the same blocks.
 
-00:05:47.236 --> 00:05:52.647
-Attention gives a score to each pair of tokens, and for a long text this table is very large.
+00:07:04.579 --> 00:07:07.008
+Do not buy a larger chip before you read the log.
 
-00:05:53.347 --> 00:05:57.003
-The old way writes the full table to the slow memory, and reads it back.
+00:07:07.708 --> 00:07:11.738
+Do not take the worst case as your limit. Most of the memory stays empty.
 
-00:05:57.703 --> 00:06:02.219
-FlashAttention computes one part of the table at a time, and never writes the full table.
+00:07:12.438 --> 00:07:16.828
+Do not raise the limit without a test. Paused chats must be computed again.
 
-00:06:02.919 --> 00:06:07.365
-It keeps the largest score so far, the sum so far, and the result so far.
+00:07:17.528 --> 00:07:22.968
+Do not allow very long texts for everybody. A chat of thirty-two thousand tokens takes a third.
 
-00:06:08.065 --> 00:06:13.009
-In our test, the result was the same, and the program held sixteen times fewer scores.
+00:07:25.168 --> 00:07:30.250
+Now the whole picture. The memory holds the model and one block after the other.
 
-00:06:15.209 --> 00:06:19.063
-Open the config file of your model, and compute the memory for one token.
+00:07:30.950 --> 00:07:35.091
+Each chat takes only what it needs, and its table finds the blocks again.
 
-00:06:19.763 --> 00:06:23.143
-Multiply it by the tokens of all requests that run at the same time.
+00:07:35.791 --> 00:07:40.053
+The limit fits the real length of the chats, and Leo gets his answer at once.
 
-00:06:23.843 --> 00:06:28.440
-Add the model and the server software, and compare the sum with your GPU memory.
+00:07:40.753 --> 00:07:46.552
+Now it is your turn. Open the config file of a model, and calculate the cache for one token.
 
-00:06:29.140 --> 00:06:32.489
-Use a server that works with blocks, for example vLLM.
-
-00:06:33.189 --> 00:06:37.818
-And measure how long a usual request is, because this decides how many people get an answer.
+00:07:47.252 --> 00:07:51.736
+Then multiply it by the usual length of your chats. How many fit into your memory?

@@ -2,304 +2,291 @@
  "slug": "w11d3-concept",
  "lesson": "w11d3",
  "title": "When fine-tuning is worth it",
- "claim": "Fine-tune a model for a habit that stays the same, and give it the facts from a document.",
- "idea": "A support bot puts wrong labels on messages and invents a late fee. A training repairs only the labels. Daniel learns the same in a post office: after hundreds of letters his hand finds the right box, but he reads each price in the book, because prices change. So train for habits, use RAG for facts, and measure a good prompt before you train.",
+ "claim": "Fine-tune a model for a habit that stays the same, take facts from a document, and train only when a test shows a gap that a good prompt leaves.",
+ "idea": "Olivia is the developer of a support bot with two mistakes: wrong labels and an invented fee. Her manager wants to train an own model. She repairs the fee with one line of text, measures the labels, improves the prompt, and answers with numbers. The comparison comes one time, near the start: a new worker in a post office who learns the boxes by practice and reads the prices in a book.",
  "map": [
   [
-   "The fine-tune",
-   "Daniel's practice with hundreds of letters"
+   "The fine-tuning",
+   "The practice with hundreds of letters"
   ],
   [
    "The right label",
-   "The right box for a letter"
+   "The right box"
   ],
   [
    "The document with the fees",
-   "The price book on the counter"
+   "The price book"
   ],
   [
    "RAG",
-   "The look into the book before he answers"
+   "The look into the book"
   ]
  ],
  "limits": [
-  "Daniel learns a new rule from one email, but a trained model needs another training run. Step 7 says it.",
-  "The adapters, the merge and the vendor scores have no partner in the post office. Steps 12 to 18 show them flat."
+  "Daniel learns a new rule from one email, but a model needs a new training. Step 5 says it.",
+  "The two weeks in step 1 are an example. The numbers of the tests are real runs with qwen3.5:4b on our computer.",
+  "Adapters, the merge and the score of the vendor have no partner in the post office."
  ],
- "poster": "6.3",
+ "poster": "10.6",
+ "fine": [
+  "training",
+  "tuning",
+  "trainings"
+ ],
  "say": {},
+ "view": {
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   5
+  ],
+  "job": [
+   8,
+   10
+  ],
+  "where": [
+   2,
+   8,
+   9,
+   10,
+   15
+  ],
+  "when": [
+   11,
+   12
+  ],
+  "dos": [
+   17
+  ],
+  "open": [
+   1
+  ],
+  "hard": {
+   "what a training changes": [
+    6
+   ],
+   "why a fact does not stay": [
+    7
+   ],
+   "why the test comes first": [
+    9,
+    10
+   ],
+   "which data you need": [
+    13
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "One bot, two faults",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Olivia and the support bot; a wrong label and an invented fee; the idea of a training",
+   "title": "Two mistakes, one training",
+   "picture": "A large block, the model of the bot, with two red marks: wrong label, wrong fee. Hundreds of example cards fly into it. One mark turns green. A customer asks for the fee, and the other mark stays red. Then the name of the topic.",
    "lines": [
-    "Olivia runs the support bot of a company that pays bills for its customers.",
-    "The bot has two faults.",
-    "It puts wrong labels on messages, and it invents a late fee that does not exist.",
-    "A teammate wants to fine-tune the model.",
-    "Fine-tuning means more training on your own examples."
-   ]
-  },
-  {
-   "title": "Only one fault goes away",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The two faults side by side with the cost of a training between them",
-   "lines": [
-    "But training costs work, and it repairs only one of the two faults.",
-    "Which one does it repair, and when is it worth the work?",
-    "Keep that question in mind."
-   ]
-  },
-  {
-   "title": "One step of training",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "An example goes in, the answer is far off, the weights move a tiny step; a counter of examples",
-   "lines": [
-    "Training shows the model one example, and measures how far off its answer was.",
-    "Then it moves the weights, the numbers inside the model, by a tiny step.",
-    "It repeats this for hundreds of examples.",
-    "Pause, and make a guess.",
-    "Which fault can this repair: the wrong labels, or the invented fee?"
+    "Your support bot makes two mistakes: it picks wrong labels, and it invents a late fee.",
+    "So your team collects hundreds of examples and trains the AI model. This takes two weeks.",
+    "After the training, the labels are right.",
+    "Then a customer asks: how much is the late fee? And the bot invents a number again.",
+    "The team did good work, but it took the wrong tool for this mistake.",
+    "This work has a name: fine-tuning. You train a ready model a little more, with your own examples.",
+    "In this video, you see what it repairs, what it does not repair, and when it is worth the work."
    ],
-   "more": {
-    "4": 2.3
+   "open": {
+    "problem": "A long training repairs the labels of a support bot, but the bot still invents the late fee.",
+    "topic": "Fine-tuning",
+    "promise": "You see what it repairs, what it does not repair, and when it is worth the work."
    }
   },
   {
-   "title": "A label is a habit, a fee is a fact",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "Left the six labels with many equal pushes, right the fee with a weak push, then the document",
+   "title": "The question of the manager",
+   "picture": "Olivia, the issue of her manager on GitHub, and the log with the two faults.",
    "lines": [
-    "It repairs the labels.",
-    "The same six labels come back in every example, so each step pushes the same way.",
-    "The labels become a habit.",
-    "A fee is a fact.",
-    "It gets only a weak push, and it mixes with other facts.",
-    "When the fee changes, the model still holds the old number.",
-    "So the fee belongs in a document.",
-    "Your code finds the right passage and adds it to the question.",
-    "This method has the name RAG.",
-    "Fine-tune for habits, and use RAG for facts."
+    "Olivia is a developer, and her support bot makes the same two mistakes. Nobody has trained it yet.",
+    "Her manager opens an issue: other teams train their own model. Do we need one too?",
+    "Olivia opens the log, the list of all messages and answers.",
+    "A customer wants to stop autopay, the automatic payments, and the bot picks another label.",
+    "Another customer asks for the late fee, and the bot names a number that stands in no document.",
+    "She must answer with numbers, and she has none."
    ]
   },
   {
    "title": "Practice in a post office",
-   "beat": "SHOW",
-   "shows": "3D and flat",
-   "picture": "A post office with six boxes on the wall; Daniel sorts letters, first with a list, then without it",
+   "picture": "A post office. Daniel, six boxes, a pile of letters. First a list in his hand, later no list.",
    "lines": [
-    "Daniel is new in a post office.",
-    "He puts each letter into one of six boxes.",
-    "On the first day he reads a list for each letter, and he is slow.",
+    "Think of Daniel, who is new in a post office and has two jobs.",
+    "The first job is to put each letter into one of six boxes, and he needs a list for it.",
     "After hundreds of letters, his hand finds the right box without the list."
    ]
   },
   {
    "title": "A price from the book",
-   "beat": "SHOW",
-   "shows": "3D and flat",
-   "picture": "The same post office with a customer and a parcel; the price book opens at the right",
+   "picture": "The counter with the price book. A customer with a parcel. One page of the book is new.",
    "lines": [
-    "Then a customer asks for the price of a parcel.",
-    "Daniel does not guess the price from memory.",
-    "He opens the price book on the counter, and reads the number.",
-    "When a price changes, the post office replaces one page of the book."
+    "The second job is to tell customers the price of a parcel, and practice does not help here.",
+    "Daniel opens the price book on the counter, and he reads the number.",
+    "When a price changes, one page of the book is new, and Daniel needs no new practice."
    ]
   },
   {
-   "title": "Practice and the book",
-   "beat": "MAP",
-   "shows": "3D and flat",
-   "picture": "Sorted letters over the fine-tune, the price book over RAG; the limit below",
+   "title": "Practice for the bot, and a book",
+   "picture": "Four pairs: practice and fine-tuning, box and label, price book and document, look and RAG. One line for the difference.",
    "lines": [
-    "Daniel's practice is the fine-tune, and the right box is the right label.",
-    "The price book is your document, and RAG is the look into the book.",
-    "But Daniel also learns a new rule from one email.",
-    "A trained model needs another training run for that."
+    "The practice is the fine-tuning, and the right box is the right label.",
+    "The price book is the document with the fees.",
+    "Your code finds the right lines and adds them to the prompt, the text for the model. That is RAG.",
+    "One thing is different: Daniel learns a new rule from one email, but a model needs a new training."
    ]
   },
   {
-   "title": "Worth the work?",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Three signs for a training; the long prompt against the short prompt",
+   "title": "One step of training",
+   "picture": "The model as a glass block with small dials inside. One example goes in, a guess comes out, and the dials turn a little.",
    "lines": [
-    "Olivia's labels are a habit.",
-    "But is the training worth the work?",
-    "It pays off for one narrow job that stays the same and runs very often.",
-    "A trained model needs only a short prompt, so each call is cheaper and faster.",
-    "A small model can also learn such a job."
+    "So what does training change in the model?",
+    "A model holds billions of numbers, and they have the name weights.",
+    "You show it one example: a message, and the label that you want.",
+    "The model makes a guess, and the training measures how far off the guess was.",
+    "Then it moves the weights by a very small step, so that the right label gets more likely.",
+    "One step changes almost nothing, but hundreds of steps do."
    ]
   },
   {
-   "title": "When training is the wrong choice",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "Four signs against it; three kinds of data with their training",
+   "title": "A habit stays, a fact fades",
+   "picture": "Two rows of small pushes. The label gets thirty-two pushes in the same direction. The fee gets one push, and then its number changes.",
    "lines": [
-    "Sometimes training is the wrong choice.",
-    "The job is broad, or its rules change often.",
-    "Or you have no examples with the exact answer.",
-    "Hundreds of pages of documentation are not examples.",
-    "Your data also decides the kind of training.",
-    "With exact answers, the model learns to copy them.",
-    "With pairs of a better and a worse reply, it learns a tone.",
-    "With a program that scores each try, it learns from the scores.",
-    "Train for a job that is narrow, stable and frequent."
+    "Think of one hundred ninety-two examples for six labels, so each label comes thirty-two times.",
+    "So the same label gets a push in the same direction again and again, and it becomes a habit.",
+    "If you add one or two examples with the fee, their push is weak, and the number does not stay.",
+    "Next month the fee changes, but the weights still hold the old number.",
+    "And the model cannot tell you where a number in its weights comes from.",
+    "So train for habits, and take facts from a document."
    ]
   },
   {
-   "title": "First a test, then a number",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A path with four stations: test messages, better prompt, documents, baseline",
+   "title": "The fee needs one line of text",
+   "picture": "The terminal with the two runs: no document, and one line of document.",
    "lines": [
-    "Olivia does not train yet.",
-    "First, she writes test messages with the right label for each.",
-    "Without such a test, she cannot tell later if the training helped.",
-    "Then she improves the prompt as far as it goes.",
-    "If the bot needs facts, she adds the documents.",
-    "Now she measures again, and this score is her baseline.",
-    "The baseline is the result of the simplest approach that works."
+    "Olivia can prove this in one minute, with no training.",
+    "First she asks the model for the late fee with no document.",
+    "In five tries, it names three different fees, and each one sounds sure.",
+    "Then she adds one line from the help docs to the prompt, and now all five answers are right.",
+    "So the invented fee is a job for a document, and nobody has to train for it."
    ]
   },
   {
-   "title": "Forty of forty-eight",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Forty-eight squares, forty green; the number to beat; the base model retires",
+   "title": "A test before all else",
+   "picture": "Forty-eight messages with the right label in the editor, and the result of the first run in the terminal.",
    "lines": [
-    "The page shows an example from the local model.",
-    "It labels forty of forty-eight messages correctly.",
-    "That is eighty-three percent, and your own number can be different.",
-    "Olivia trains only if a clear gap is left.",
-    "When the base model retires, she must train again.",
-    "Build the test and the baseline before you train."
+    "The wrong labels are a habit, so here a training can help.",
+    "But Olivia does not train yet, because she does not know how bad the bot is.",
+    "She takes forty-eight messages with the right label. This is the test, and no training sees it.",
+    "Then she runs the bot on all of them. Its prompt has only the names of the six labels.",
+    "Thirty-five of the forty-eight labels are right, so thirteen are wrong.",
+    "This number is her baseline: the result that each new idea must beat."
    ]
   },
   {
-   "title": "Three jobs in one model",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "Three jobs pull at one model; one change starts the run again",
+   "title": "A better prompt first",
+   "picture": "The editor with the new lines in the prompt, and three results as bars.",
    "lines": [
-    "Now Olivia has three jobs, and not one.",
-    "The bot must label messages, read receipts and write replies in the style of the company.",
-    "She can train one model on all three jobs.",
-    "But then the jobs can pull against each other, and one change means a new run for all three."
+    "Now she wants a better prompt, but she does not use the test for it. Else it proves nothing.",
+    "So she reads the misses of forty-eight other messages, and she looks for a reason.",
+    "The names of the labels are not clear enough. For the bot, a monthly payment is a normal payment.",
+    "So she writes one line for each label, and now the test gives forty-six of forty-eight.",
+    "For a training, only two messages are left to repair, and this is a very small gain."
    ]
   },
   {
-   "title": "One adapter for each job",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "One frozen base model with three small files on top",
+   "title": "When is a training worth it?",
+   "picture": "Three questions with their answers.",
    "lines": [
-    "She can also train an adapter for each job.",
-    "An adapter is a small file of extra numbers on top of a base model that does not change.",
-    "The three adapters share one base.",
-    "She can change one of them, and the other two stay the same."
+    "So when is it worth the work? Olivia writes down three questions.",
+    "Does the bot miss a fact? Then use a document, and do not train.",
+    "Do the rules change often, or is the job very broad? Then keep the prompt.",
+    "A trained model still follows the rules of last month.",
+    "Is it one small job, always the same, and very often?",
+    "Then a training can pay off, if the test still shows a gap."
    ]
   },
   {
-   "title": "A merge of models",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Several models go into one; the score of each job goes down; the choice for payments",
+   "title": "What you win when it fits",
+   "picture": "Two prompts as bars, and the sum for one month at an example price.",
    "lines": [
-    "The third way is a merge.",
-    "It combines several trained models into one, with no extra training.",
-    "But the merged model can be worse at each job.",
-    "For a payments team, separate adapters are often the easiest to run."
+    "What does a training give you then? A shorter prompt, and often a smaller model.",
+    "The lines for the labels take one hundred twenty-five tokens: small pieces of text.",
+    "A trained model knows the labels already, so one short line is enough.",
+    "With two million messages a day, this saves thousands of dollars a month, at an example price.",
+    "With a few thousand messages, the same training saves almost nothing."
    ]
   },
   {
-   "title": "The hosted training closes",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "A time line with the end of the hosted training and of its models",
+   "title": "Your data picks the method",
+   "picture": "Three kinds of data as cards, each with its method.",
    "lines": [
-    "Next, Olivia needs a place for the training.",
-    "In December twenty twenty-six, Open AI shut down its self-serve fine-tuning for all customers.",
-    "Models that customers trained there stop later, together with their base models.",
-    "So you now mostly train open models."
+    "What do you need for it? Examples, and not documents.",
+    "With a message and its exact label, the model learns to copy the label.",
+    "With a good reply and a bad reply to the same message, it learns a tone.",
+    "With a program that gives points to each try, it learns to get more points.",
+    "One hundred pages of help text are none of these, so they belong in a document search."
    ]
   },
   {
-   "title": "Three places for the training",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Olivia at her desk; Mac, rented GPU and hosted service; what stays with her",
+   "title": "Three jobs, one model",
+   "picture": "A base model as a large block, three small adapters that click into it. Then the merge.",
    "lines": [
-    "Olivia can train an adapter on her own Mac.",
-    "She can also rent a GPU, or use a hosted service.",
-    "In this course, you train on the Mac.",
-    "A vendor can withdraw a service that you rent.",
-    "An adapter that you trained, and the open model under it, stay with you."
+    "Soon the team has three jobs: labels, receipts, and replies in the tone of the company.",
+    "Must Olivia train three large models? No, she trains an adapter for each job.",
+    "An adapter is a small file of extra numbers on top of a model that does not change.",
+    "She can change one adapter, and the other two jobs stay as they are.",
+    "You can also mix trained models into one, but then each job can get worse, so test each one again."
    ]
   },
   {
-   "title": "A high score from a vendor",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The table of the vendor with two questions beside it",
+   "title": "Where do you train?",
+   "picture": "Three places: her Mac, a rented GPU, a hosted service. The service with a closed door.",
    "lines": [
-    "A vendor shows Olivia a small trained model for banking questions.",
-    "The post claims almost eighty-nine percent right answers.",
-    "A large model from Open AI gets about eighty-three.",
-    "She asks two questions.",
-    "Who gave the scores?",
-    "A second model graded the answers, and no person did.",
-    "Did the test questions stay out of the training?",
-    "The post is not clear about that."
+    "A small open model can learn on her own Mac.",
+    "For a larger one, she rents a computer with a strong graphics card.",
+    "A hosted service does all the work for you, but it can close.",
+    "In December twenty twenty-six, OpenAI ended this service for all customers.",
+    "An open model and the adapter that you trained stay on your own disk."
    ]
   },
   {
-   "title": "Her own test decides",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A test that is in the training against a test that stays out",
+   "title": "A very good number",
+   "picture": "The web page of a vendor with 88.8%, two questions, and the own test.",
    "lines": [
-    "If the model saw the test in training, the score shows only its memory.",
-    "So Olivia checks the model on her own messages, and she keeps them out of the training.",
-    "Before you trust a score, ask who graded it, and what the training saw."
+    "A vendor sells a small trained model for banks. Almost nine of ten labels are right, it says.",
+    "Olivia asks two questions. Who checked the labels? A second model did, and no person.",
+    "Did the model see the test in its training? The page of the vendor is not clear about it.",
+    "A model that saw the test shows its memory, and not its skill.",
+    "So a new model must pass her own forty-eight messages, and only this number counts."
    ]
   },
   {
-   "title": "Which tool for which fault?",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The two faults again, each with its tool; three rules",
+   "title": "Dos and don’ts",
+   "picture": "Two columns, each line with its reason.",
    "lines": [
-    "Which fault does the training repair?",
-    "Only the labels.",
-    "The late fee comes from a document, and the bot reads it for each question.",
-    "Remember the rules.",
-    "Fine-tune for habits, and use RAG for facts.",
-    "Measure a good prompt first, and train only for a gap that is left.",
-    "Keep the test out of the training."
+    "Take these rules with you before you train.",
+    "Write the test first, because without it you do not see if the training helped.",
+    "Make the prompt as good as you can, because this costs hours and not weeks.",
+    "Plan the next training now, because your model gets old when its base model goes away.",
+    "Do not train for facts, because prices and rules change.",
+    "Do not train when two people disagree about the right label. The model learns the same confusion.",
+    "And do not trust a score if you do not know what the training saw."
    ]
   },
   {
-   "title": "Your baseline first",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The command of the page and three requests with three tools",
+   "title": "The answer for the manager",
+   "picture": "The note of Olivia in the issue. Then one thing to do.",
    "lines": [
-    "Now go to the task on the page.",
-    "Get your baseline on the forty-eight test messages.",
-    "Then decide for three requests: a prompt, RAG or a fine-tune."
+    "Olivia now answers her manager with half a page.",
+    "The late fee comes from a document, and this is ready today.",
+    "A better prompt gives forty-six of forty-eight right labels, and before it was thirty-five.",
+    "So the answer is: not now. A training comes back on the list if the misses cost too much money.",
+    "Now look at your own bot, and take its last ten mistakes.",
+    "Write one word next to each: habit, or fact."
    ]
   }
- ],
- "fine": [
-  "training",
-  "tuning",
-  "banking"
  ]
 }

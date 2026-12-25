@@ -3,105 +3,155 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w11d10.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "A cache for each token",
+   "title": "Waiting next to an empty cache",
    "beats": [
     {
-     "text": "Leo asks his bill app a short question, and the app says: please wait."
+     "text": "Twelve chats are inside, and a crowd stands at the door."
     },
     {
-     "text": "The model takes only about half of the memory of the chip."
+     "text": "The room behind the door is almost empty."
     },
     {
-     "text": "The rest goes to the KV cache, a store with an entry for each token.",
-     "say": "The rest goes to the K V cache, a store with an entry for each token."
+     "text": "So the door is the problem, and not the room."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Plan the memory for the weights and the KV cache together."
+    "Waiting with an empty cache means: a setting is wrong."
+   ]
+  },
+  {
+   "title": "The cost of one token",
+   "beats": [
+    {
+     "text": "The config gives five numbers."
+    },
+    {
+     "text": "They make 320 KiB for one token."
+    },
+    {
+     "text": "The weights take one half of the GPU, and the tokens fill the rest."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Add the cache to your plan."
    ]
   },
   {
    "title": "Reserved, but empty",
    "beats": [
     {
-     "text": "The server reserves about 8,000 tokens for each request.",
-     "say": "The server reserves about eight thousand tokens for each request."
+     "text": "Each chat asks for the longest place."
     },
     {
-     "text": "So 12 requests fill the memory, and Leo has number 13.",
-     "say": "So twelve requests fill the memory, and Leo has number thirteen."
+     "text": "It fills a small corner of it."
     },
     {
-     "text": "But a usual request needs only 1,500 tokens, so most of it stays empty.",
-     "say": "But a usual request needs only fifteen hundred tokens, so most of it stays empty."
+     "text": "After twelve chats, the thirteenth one goes away."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "Reserved memory blocks other requests, also when it holds nothing."
+    "Reserved memory looks full, and it is empty."
    ]
   },
   {
    "title": "One block at a time",
    "beats": [
     {
-     "text": "Now a request gets small blocks of 16 tokens, one after the other.",
-     "say": "Now a request gets small blocks of sixteen tokens, one after the other."
+     "text": "A chat takes a block when it needs one."
     },
     {
-     "text": "The blocks stand anywhere in the memory, and a block table keeps the order."
+     "text": "The table writes down the place."
     },
     {
-     "text": "With this rule, 65 requests fit, and Leo gets his answer.",
-     "say": "With this rule, sixty-five requests fit, and Leo gets his answer."
-    }
-   ],
-   "rule": [
-    "insight",
-    "Key idea",
-    "Only the last block of each request has empty places."
-   ]
-  },
-  {
-   "title": "One block for three",
-   "beats": [
-    {
-     "text": "Three answers to one question start with the same text, so they share the same blocks."
-    },
-    {
-     "text": "Before an answer writes into a shared block, the server makes a copy."
-    },
-    {
-     "text": "At the end, the server holds 5 blocks, not 9.",
-     "say": "At the end, the server holds five blocks, not nine."
+     "text": "Another chat with the same start points to the same block."
     }
    ],
    "rule": [
     "tip",
-    "Rule",
-    "Copy a shared block only when a request must change it."
+    "Tip",
+    "Shared text goes to the start of the prompt."
    ]
   },
   {
-   "title": "One tile after the other",
+   "title": "The worst case is not the limit",
    "beats": [
     {
-     "text": "To use the cache, the chip gives a score to each pair of tokens."
+     "text": "The server starts and prints 12.11x."
     },
     {
-     "text": "FlashAttention takes one tile at a time into the small, fast memory."
+     "text": "Somebody copies the 12 into the limit."
     },
     {
-     "text": "It keeps the largest score and the sum so far, and the result is exact."
+     "text": "The cache stays empty, and the queue grows."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "12.11x is for the longest chats only."
+   ]
+  },
+  {
+   "title": "Raise the limit, and look at the pauses",
+   "beats": [
+    {
+     "text": "Emma raises the limit, and the queue goes away."
+    },
+    {
+     "text": "Then many more people come, and no block is free."
+    },
+    {
+     "text": "One chat must leave, and later it starts its work again."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Blocks and tiles do not make a long request smaller. Set a maximum context."
+    "Go up in steps, and look at the preemptions."
+   ]
+  },
+  {
+   "title": "Read it in tiles",
+   "beats": [
+    {
+     "text": "The table of scores is too large for the fast memory."
+    },
+    {
+     "text": "One tile goes in, and a small note stays."
+    },
+    {
+     "text": "After the last tile, the note is the result."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Less traffic to the slow memory, the same result."
+   ]
+  },
+  {
+   "title": "Who needs these numbers",
+   "beats": [
+    {
+     "text": "With a service, you send the shared text first."
+    },
+    {
+     "text": "On your laptop, you limit the context."
+    },
+    {
+     "text": "For many people, you read the log each day."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Read the log before you buy a GPU."
    ]
   }
  ]

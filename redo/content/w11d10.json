@@ -2,7 +2,7 @@
  "id": "w11d10",
  "title": "KV cache blocks and FlashAttention by hand",
  "form": "one-video",
- "lead": "Leo asks his bill app a short question, and the app says: busy, please wait. The model fills only about half of the memory of the GPU. A larger GPU costs money, and it can fill up in the same way.",
+ "lead": "Leo asks his bill app a short question, and the app says: busy, please wait. But the memory of the server is almost empty. Somebody planned the longest possible text for each chat.",
  "minutes": 40,
  "goal": "By the end, you can plan GPU memory from a model config, and explain how blocks and tiles cut wasted memory and slow memory trips.",
  "guess": {
@@ -44,9 +44,32 @@
  ],
  "sections": [
   {
-   "h": "A cache for each token",
-   "q": "The model fills only half of the GPU. What fills the rest?",
-   "body": "Leo asks the helper in his bill app if his water bill is paid. The app says: busy, please wait. The helper is Llama 3.1 70B. A 4-bit `Q4_K_M` file of the weights is [42.5 GB](https://huggingface.co/bartowski/Meta-Llama-3.1-70B-Instruct-GGUF), and the GPU has 80 GB. The plan showed only the weights, so it looked like enough room.\n\nThe rest of the memory goes to the KV cache. Each token stores one key and one value in every layer, for every KV head. So the bytes per token are:\n\n`2 × layers × KV heads × head size × bytes per number`\n\nRead the numbers from the config file of the model. The head size is `hidden_size` divided by `num_attention_heads`, unless the file lists `head_dim`. In bf16, a number takes 2 bytes.\n\n| Model | Layers | KV heads | Head size | Cache for one token |\n|---|---|---|---|---|\n| Llama 3 8B | 32 | 8 | 4096 / 32 = 128 | 131,072 bytes, or 128 KiB |\n| Llama 3 70B ([config](https://huggingface.co/NousResearch/Meta-Llama-3-70B/raw/main/config.json)) | 80 | 8 | 8192 / 64 = 128 | 327,680 bytes, or 320 KiB |\n\nLlama 3 70B has 64 query heads, but only 8 KV heads. This design is grouped-query attention ([GQA](https://arxiv.org/abs/2305.13245)): each group of 8 query heads shares one key head and one value head. With one KV head per query head, the cache is 8 times larger, 2.5 MiB per token.\n\nThe vLLM paper shows that older cost. OPT 13B has no GQA, so it needs 800 KB per token, and one request of 2,048 tokens takes 1.6 GB.\n\nOn the server of Leo's app, the runtime takes 5 GB, so 32.5 GB stay for the cache. At 320 KiB per token, about 99,000 tokens fit, for all requests together.\n\n**Plan GPU memory as the weights plus the KV cache, never the weights alone.**",
+   "h": "Waiting next to an empty cache",
+   "q": "28 people wait, and 83% of the cache is free. How can this be?",
+   "body": "Look at the log first. A vLLM server writes a line like this one every few seconds:\n\n```text\nRunning: 12 reqs, Waiting: 28 reqs, GPU KV cache usage: 17.0%\n```\n\n| Number | What it tells you |\n|---|---|\n| Running | Chats that get new tokens now |\n| Waiting | Chats with no place, such as the one of Leo |\n| KV cache usage | How much of the cache holds something |\n\nMany waiting chats with a full cache mean: the memory is the limit. Many waiting chats with an almost empty cache mean: look at the settings first. This lesson shows both cases, and how you tell them apart.",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.97",
+   "refs": [
+    {
+     "title": "vLLM: the source of the log lines",
+     "url": "https://github.com/vllm-project/vllm/blob/main/vllm/v1/metrics/loggers.py",
+     "kind": "docs"
+    }
+   ],
+   "next": "What is in this cache, and how large is it?"
+  },
+  {
+   "h": "The cost of one token",
+   "q": "What is in this cache, and how large is it?",
+   "body": "For each token, each layer keeps a key and a value (w02d5). So one token needs:\n\n`2 × layers × KV heads × head size × bytes per number`\n\nFor the 70B model: 2 × 80 × 8 × 128 × 2 = 327,680 bytes, or 320 KiB. The first 2 stands for key and value, and the last 2 is the bytes of a 16-bit number.\n\nYou find the numbers in the `config.json` of the model. The head size is `hidden_size` divided by `num_attention_heads`, if the file has no `head_dim`.\n\n| Model | Layers, KV heads, head size | Cache for one token |\n|---|---|---|\n| Llama 3.1 8B | 32, 8, 128 | 128 KiB |\n| Llama 3 and 3.1 70B ([config](https://huggingface.co/NousResearch/Meta-Llama-3-70B/raw/main/config.json)) | 80, 8, 128 | 320 KiB |\n\nThe 70B model has 64 heads for the queries, but only 8 for keys and values: 8 query heads share one ([GQA](https://arxiv.org/abs/2305.13245)). Without this, a token needs 2,560 KiB.\n\nNow the plan for one GPU with 80 GB:\n\n| Part | Size |\n|---|---|\n| The weights in 4 bits ([Q4_K_M file](https://huggingface.co/bartowski/Meta-Llama-3.1-70B-Instruct-GGUF)) | 42.5 GB |\n| The server software (our estimate) | 5 GB |\n| The rest, for the cache | 32.5 GB, about 99,000 tokens |\n\n**Plan the memory as the weights plus the KV cache, and never the weights alone.**",
+   "steps": [
+    5,
+    5
+   ],
+   "still": "5.97",
    "refs": [
     {
      "title": "Llama 3 70B config.json",
@@ -69,17 +92,17 @@
     ],
     "expect": "The script names Llama 3.1, which has the same shapes and a 128k context. Llama 3.1 8B needs 128 KiB per token, and 16 GiB for one request at 128k tokens. Llama 3.1 70B needs 320 KiB, 8 times less than the 2,560 KiB without GQA. OPT 13B has no GQA, so both of its numbers are 800 KiB."
    },
-   "next": "The cache has room for 99,000 tokens. Why do only 12 requests fit?",
-   "steps": [
-    1,
-    2
-   ],
-   "still": "1.95"
+   "next": "99,000 tokens are a lot. Why did old servers take only 12 chats?"
   },
   {
    "h": "Reserved, but empty",
-   "q": "The cache has room for 99,000 tokens. Why do only 12 requests fit?",
-   "body": "A server does not know how long a reply will be. So a simple server reserves memory for the maximum length of each request, here 8,192 tokens. Only 12 requests fit, and Leo has number 13.\n\nMost of this memory stays empty. Take a smaller request with 2,048 reserved slots, a prompt of 200 tokens and a reply of 100. It uses 300 slots, about 15%. The other 85% blocks other requests until this one ends.\n\nThe [vLLM paper](https://arxiv.org/abs/2309.06180) names three kinds of waste:\n\n| Waste | What it is |\n|---|---|\n| Reserved slots | Memory for tokens that the reply does not have yet |\n| Internal fragmentation | A reply that stops early leaves the rest of its chunk empty |\n| External fragmentation | Gaps between chunks that are too small for a new request |\n\nIn the systems that the paper measured, only 20.4% to 38.2% of the KV cache memory held real token data. So the batch is smaller, and each request costs more.\n\n**Reserve memory for the tokens you have, and add more when they arrive.**",
+   "q": "99,000 tokens are a lot. Why did old servers take only 12 chats?",
+   "body": "Old servers reserved the longest possible text for each chat, here 8,192 tokens. And 99,000 / 8,192 is 12.\n\nA usual chat of this app has 1,500 tokens. So 82% of its place stays empty until the chat ends, and nobody else can use it.\n\nThe [vLLM paper](https://arxiv.org/abs/2309.06180) names three kinds of waste:\n\n| Waste | What it is |\n|---|---|\n| Reserved | Places for tokens that can still come |\n| Internal | The answer ends early, and the rest of the place was never needed |\n| External | Gaps between the places, too small for a new chat |\n\nIn the servers that the paper measured, only 20.4% to 38.2% of the cache held real tokens.",
+   "steps": [
+    6,
+    6
+   ],
+   "still": "6.97",
    "refs": [
     {
      "title": "Efficient memory management for LLM serving with PagedAttention (Kwon et al.)",
@@ -97,17 +120,17 @@
     ],
     "expect": "Three requests use 1,345 tokens. A naive server reserves 3 × 2,048 = 6,144 slots, so only 22% of the reserved memory holds data."
    },
-   "next": "How can a server hold only the memory that a request uses?",
-   "steps": [
-    3,
-    5
-   ],
-   "still": "3.95"
+   "next": "How can a server give each chat only what it needs?"
   },
   {
    "h": "One block at a time",
-   "q": "How can a server hold only the memory that a request uses?",
-   "body": "A server can give out the cache in small, fixed pieces. Your laptop does the same with its memory: each program gets fixed pages, and a page table maps them. PagedAttention stores the KV cache in KV blocks, with 16 tokens per block in the vLLM paper.\n\nEach request sees its blocks in order: logical block 0, 1, 2. A block table maps each logical block to a physical block anywhere in GPU memory.\n\nThe server takes a new physical block only when the last block is full. So each request wastes at most part of one block. A typical request of 1,500 tokens holds 94 blocks, which is 1,504 slots. Now 65 requests fit instead of 12, and Leo does not wait. The paper reports near-zero waste, and 2 to 4 times the throughput of FasterTransformer and Orca at the same latency.\n\nTo find a token, use integer division:\n\n1. Divide the token position by the block size. The result is the logical block.\n2. The remainder is the slot inside that block.\n3. Look up the logical block in the block table to get the physical block.\n\nFor example, token 37 with a block size of 16 is in logical block 2, slot 5. The physical block depends on the other requests: the video runs three requests, and the figure has two.\n\nBlock size is a trade-off. A larger block lets the kernel work on more tokens in parallel, but it leaves more empty slots in each last block. The [vLLM design docs](https://docs.vllm.ai/en/latest/design/paged_attention.html) describe how the kernel reads the blocks.\n\nBlocks do not make new memory. When all requests grow and no block is free, the server must pause one of them.",
+   "q": "How can a server give each chat only what it needs?",
+   "body": "The server cuts the cache into blocks of 16 tokens. A chat gets its next block only when its last one is full. This is PagedAttention, and your computer does the same with the memory of its programs.\n\nEach chat has a block table: its block number, and the place in the memory. To find token 37 of a chat:\n\n1. 37 divided by 16 is 2, and 5 is left. So it is in block 2, at position 5.\n2. The table says where block 2 is.\n\nA chat of 1,500 tokens takes 94 blocks, so 65 such chats fit, and not 12. The only waste is in the last block of each chat.\n\nChats with the same start can share blocks. The server counts how many tables point to a block. If a chat must write into a shared block, it gets its own copy first (copy-on-write, as in a `CopyOnWriteArrayList` in Java). In our lab, three answers share 3 blocks. After one new token each, two of them have a copy of the last block: 5 blocks, and not 9. So put the shared text at the start of your prompt, and the text of the customer after it. The prefix cache of w11d8 uses this too.\n\nThe paper measured what sharing saves:\n\n| Case | Saved cache |\n|---|---|\n| Many answers to one prompt | 6.1% to 9.8% |\n| Beam search | 37.6% to 55.2% |",
+   "steps": [
+    7,
+    9
+   ],
+   "still": "9.97",
    "refs": [
     {
      "title": "Paged attention (vLLM design docs)",
@@ -115,6 +138,13 @@
      "kind": "docs"
     }
    ],
+   "fig": {
+    "id": "table",
+    "title": "The block table maps each block of a request to a place anywhere in memory",
+    "lead": "Two requests that grow in turns. Token 37 of request A is in block 2.",
+    "caption": "The places come from the classes of `w11/block_table.py`, with 16 tokens in each block. Token 37 is in slot 5.",
+    "why": "The film shows three chats. The figure shows the table of a chat next to the memory, with token 37."
+   },
    "try": {
     "title": "Change the block size",
     "minutes": 4,
@@ -125,50 +155,70 @@
     ],
     "expect": "At 16 tokens per block, the three requests use 98.9% of the slots that they hold. At 32, they use 95.5%, because each last block has more empty slots. Token 37 is in logical block 2, slot 5."
    },
-   "fig": {
-    "id": "table",
-    "title": "The block table maps each block of a request to a place anywhere in memory",
-    "lead": "Two requests that grow in turns. Token 37 of request A is in block 2.",
-    "caption": "The places come from the classes of `w11/block_table.py`, with 16 tokens in each block. Token 37 is in slot 5."
-   },
-   "next": "Three answers start with the same text. Does each one need its own copy?",
-   "steps": [
-    6,
-    11
-   ],
-   "still": "11.95"
+   "next": "So blocks solve the problem. Why does Leo still wait?"
   },
   {
-   "h": "One block for three",
-   "q": "Three answers start with the same text. Does each one need its own copy?",
-   "body": "Requests that start with the same text can use the same blocks. Three samples of one prompt share the whole prompt, and each request to Leo's app starts with the same system prompt.\n\nThe server keeps a reference count for each physical block. When a second sequence uses the same block, the count goes from 1 to 2. Full blocks never change, so it is safe to share them.\n\nThe last block is still half full, and the next token of each sample goes into it. So vLLM uses copy-on-write:\n\n1. A sample wants to write into a shared block.\n2. The server copies that one block for the sample.\n3. The sample writes into its copy, and the count of the original block drops by 1.\n\nA `CopyOnWriteArrayList` on the JVM works in the same way: all readers share one array, and a write makes a new copy.\n\nThe vLLM paper measured the saved memory: 6.1% to 9.8% with parallel sampling, and 37.6% to 55.2% with beam search.\n\nThe prefix caching of w11d8 uses the same blocks. A new request with a known system prompt points its block table at the cached blocks, and it skips the prefill for those tokens.",
+   "h": "The worst case is not the limit",
+   "q": "So blocks solve the problem. Why does Leo still wait?",
+   "body": "Somebody took the wrong number from the start log. vLLM writes one line about the cache when it starts:\n\n```text\nGPU KV cache size: 99,168 tokens, Maximum concurrency for 8,192 tokens per request: 12.11x\n```\n\nThe words are from the source code of vLLM. The numbers are our calculation for the plan above. The line says: 12 chats fit, *if each one has 8,192 tokens*. It does not say that only 12 chats fit.\n\nThese are the settings around it:\n\n| Setting | What it does |\n|---|---|\n| `--max-model-len 8192` | The longest text of one chat. A longer one gets an error |\n| `--max-num-seqs 12` | How many chats run at the same time. This one makes Leo wait |\n| `--gpu-memory-utilization` | How much of the GPU memory vLLM takes |\n\nWith blocks, a high `--max-model-len` reserves nothing. It only allows long chats. But one chat with 32,768 tokens takes a third of this cache, so do not allow more than your app needs.",
+   "steps": [
+    10,
+    10
+   ],
+   "still": "10.97",
    "refs": [
     {
-     "title": "Efficient memory management for LLM serving with PagedAttention (Kwon et al.)",
-     "url": "https://arxiv.org/abs/2309.06180",
-     "kind": "read"
+     "title": "vLLM: the source of the start line",
+     "url": "https://github.com/vllm-project/vllm/blob/main/vllm/v1/core/kv_cache_utils.py",
+     "kind": "docs"
+    }
+   ],
+   "next": "What limit is right?"
+  },
+  {
+   "h": "Raise the limit, and look at the pauses",
+   "q": "What limit is right?",
+   "body": "Measure it. We wrote a small scheduler with the cache of the plan. Each customer asks again after each answer, and a chat ends with 1,000 to 2,200 tokens. One step gives one new token to each running chat.\n\nWith 40 customers:\n\n| Setup | Cache taken | Mean wait |\n|---|---|---|\n| Reserve 8,192 for each chat | 99% | 730 steps |\n| Blocks, limit 12 | 17% | 730 steps |\n| Blocks, limit 40 | 57% | 1 step |\n\nWith 120 customers, not all fit. Now a calculated limit helps: 99,000 tokens / 1,500 tokens = 66.\n\n| Limit | Cache taken | Mean wait and pauses |\n|---|---|---|\n| 40 | 57%, the rest is free but not allowed | 664 steps, 0 pauses |\n| 66, calculated | 95% | 290 steps, 3 pauses |\n| 256, too high | 99% | 205 steps, 208 pauses |\n\nA pause has the name preemption. When no block is free, vLLM stops a chat, frees its blocks, and computes its text again later. So the user of this chat waits in the middle of an answer. [The vLLM docs](https://docs.vllm.ai/en/latest/configuration/optimization.html) say what helps if this comes often: more memory for the cache, or a lower limit.\n\nOur program has no GPU, and it counts steps, not seconds. In a real server, a step with 40 chats takes longer than a step with 12. So do it in this order:\n\n1. Read the usual length of your chats from your own logs.\n2. Divide the tokens of the cache by this length. This is your first limit.\n3. Test with real traffic, and read running, waiting, cache usage and preemptions.\n4. Look at the time for one token too. If it becomes too slow, go back.",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.97",
+   "refs": [
+    {
+     "title": "vLLM: preemption and what to do",
+     "url": "https://docs.vllm.ai/en/latest/configuration/optimization.html",
+     "kind": "docs"
     }
    ],
    "try": {
-    "title": "Fork one prompt into three samples",
-    "minutes": 3,
+    "title": "Find the limit that fits",
+    "minutes": 6,
     "steps": [
-     "Read step 3 in the output of `w11/block_table.py`.",
-     "Find the block that each sample copies."
+     "Save the file below as `w11/kv_limit.py`.",
+     "Run `uv run python w11/kv_limit.py`, and compare the lines for limit 12 and limit 40.",
+     "Run it again with `120` at the end, and read the column `paused`.",
+     "Add `(\"blocks, limit 66\", 66, 0)` to the list at the end of the file, and run it with `120` again."
     ],
-    "expect": "After the fork, all three samples point at blocks 0, 1 and 2, with a count of 3 each. After one token, two samples copy block 2 into blocks 3 and 4. The last sample keeps block 2, because its count is now 1. The server holds 5 blocks instead of 9."
+    "expect": "With 40 customers, the limit 12 gives a mean wait of 730 steps with 17% of the cache in use. The limit 40 gives 1 step with 57%. With 120 customers, the limit 256 uses 99% of the cache and pauses 208 chats. The limit 66 uses 95%, and it pauses only 3.",
+    "code": {
+     "lang": "python",
+     "title": "w11/kv_limit.py",
+     "src": "# w11/kv_limit.py: who waits for a place in the KV cache? A small scheduler with blocks, no GPU and no model.\n# Run: uv run python w11/kv_limit.py            (40 customers)\n#      uv run python w11/kv_limit.py 120        (more customers than the cache can hold)\nimport math\nimport random\nimport sys\n\nBLOCK, POOL = 16, 99_182 // 16          # tokens in a block, blocks in the cache (the 70B example)\nUSERS = int(sys.argv[1]) if len(sys.argv) > 1 else 40\n\n\ndef run(limit, reserve=0, steps=4000):\n    \"\"\"Each step writes one token for each running request. A customer asks again after each answer.\"\"\"\n    rng = random.Random(0)\n    new = lambda: {\"now\": rng.randint(900, 1500), \"left\": rng.randint(100, 700), \"since\": 0}\n    blocks = lambda r: math.ceil(max(r[\"now\"], reserve) / BLOCK)\n    waiting, running = [new() for _ in range(USERS)], []\n    use, waits, paused, done = [], [], 0, 0\n    for step in range(steps):\n        while waiting and len(running) < limit and sum(map(blocks, running)) + blocks(waiting[0]) <= POOL:\n            r = waiting.pop(0)\n            waits.append(step - r[\"since\"])\n            running.append(r)\n        for r in running:\n            r[\"now\"] += 1\n            r[\"left\"] -= 1\n        while sum(map(blocks, running)) > POOL:      # no free block: pause the newest request\n            r = running.pop()\n            r[\"since\"] = step\n            waiting.insert(0, r)\n            paused += 1\n        for r in [r for r in running if r[\"left\"] <= 0]:\n            running.remove(r)\n            done += 1\n            waiting.append(new() | {\"since\": step})\n        use.append(sum(map(blocks, running)) / POOL)\n    return len(running), sum(use) / steps, sum(waits) / len(waits), done, paused\n\n\nprint(f\"{USERS} customers, cache of {POOL:,} blocks\")\nfor name, limit, reserve in [(\"reserve 8,192 each\", 999, 8192), (\"blocks, limit 12\", 12, 0),\n                             (\"blocks, limit 40\", 40, 0), (\"blocks, limit 256\", 256, 0)]:\n    n, use, wait, done, paused = run(limit, reserve)\n    print(f\"{name:20} running {n:3}  cache in use {use:4.0%}  mean wait {wait:4.0f} steps  answers {done:4}  paused {paused}\")\n",
+     "run": "uv run python w11/kv_limit.py"
+    }
    },
-   "next": "The cache now fits. How does the chip read so much of it?",
-   "steps": [
-    12,
-    12
-   ],
-   "still": "12.95"
+   "next": "The chats fit now. How does the chip read so much cache for each token?"
   },
   {
-   "h": "One tile after the other",
-   "q": "The cache now fits. How does the chip read so much of it?",
-   "body": "The chip reads the cache in small tiles, and it never writes the full table of scores. Standard attention computes a score matrix of N × N for N tokens. At 32,768 tokens, one head in one layer needs 2 GiB for the scores in fp16. Attention writes that matrix to the main memory, reads it back for the softmax, and reads it again to multiply by the values.\n\nThese trips are slow. The [FlashAttention paper](https://arxiv.org/abs/2205.14135) gives the numbers for an A100:\n\n| Memory | Size | Speed |\n|---|---|---|\n| High-bandwidth memory (HBM) | 40 to 80 GB | 1.5 to 2.0 TB/s |\n| On-chip SRAM | 192 KB on each of 108 compute units | about 19 TB/s |\n\nFlashAttention loads one tile of keys and values into SRAM, and computes the scores for that tile. For each query row, it then updates three values:\n\n- the largest score so far\n- the sum of the softmax terms so far\n- the output so far\n\nWhen a new tile has a larger score, a rescale fixes the old sums. This method is an online softmax. The result is exact: in the lab, tiled and naive attention differ by less than 1e-15. The small codes of w05d8 give only an estimate.\n\nThe paper reports attention 7.6 times faster on GPT-2, and training 3 times faster. Ollama needs flash attention for a quantized KV cache (w11d2).\n\nBlocks and tiles do not make a long request smaller. One request at 32,768 tokens holds 10 GiB, about a third of the cache. So look at your own serving config: what maximum context does it allow, and what does one such request cost?",
+   "h": "Read it in tiles",
+   "q": "The chats fit now. How does the chip read so much cache for each token?",
+   "body": "So far, the lesson was about room. This part is about speed. The chip reads the cache in small tiles, and it never writes the full table of scores. Attention compares the tokens of a text with each other. For 32,768 tokens, one head in one layer needs a table of 2 GiB.\n\nThe old way writes this table to the large memory, and reads it back two times. FlashAttention computes one tile at a time in the small memory on the chip:\n\n| Memory of an A100 | Size | Speed |\n|---|---|---|\n| Large memory (HBM) | 40 to 80 GB | 1.5 to 2.0 TB/s |\n| Memory on the chip (SRAM) | 192 KB for each of 108 units | about 19 TB/s |\n\nFor each token, it keeps three values between the tiles: the largest score, the sum, and the output so far. It is like a sum of a long bill: you need the last subtotal, and not all the pages. The result is the same. In our lab, the largest difference was 8.6e-16, and the program held 0.25 MiB of scores, and not 4 MiB.\n\nThe [paper](https://arxiv.org/abs/2205.14135) reports a 7.6 times faster attention on GPT-2. Today, PyTorch and vLLM use such kernels for you. The name matters when a setting asks for it, as the small cache in Ollama does (w11d2).",
+   "steps": [
+    13,
+    13
+   ],
+   "still": "13.97",
    "refs": [
     {
      "title": "FlashAttention: Fast and memory-efficient exact attention with IO-awareness",
@@ -191,15 +241,21 @@
     ],
     "expect": "The largest difference between naive and tiled attention is below 1e-15 with both tile sizes. With tiles of 64 keys, the tiled version holds 0.25 MiB of scores at a time instead of 4 MiB. At 131,072 tokens, the naive score matrix needs 32,768 MiB for one head."
    },
-   "next": "One long request still fills a third of the cache. In w11d11, you see designs that make long context itself cheaper.",
+   "next": "Do you need all this for your work?"
+  },
+  {
+   "h": "Who needs these numbers",
+   "q": "Do you need all this for your work?",
+   "body": "| Your work | What to do |\n|---|---|\n| You call a model of a company | Put the shared text first, and look at the price for cached tokens |\n| You run a model for yourself | Limit the context, so that the cache fits (w11d2) |\n| You run a server for many people | Watch the numbers of this lesson each day |\n\nFor the third case, this is the order of the questions when people wait:\n\n1. Is the cache almost full? If not, compare Running with `--max-num-seqs`. Are they equal? Then raise the limit. If Running is lower, look at the time for one token and at other settings.\n2. It is full. Are there many preemptions? Then lower the limit, or add memory.\n3. Are a few very long chats the reason? Then lower `--max-model-len`, or send less text.\n4. Is all of this right, and people still wait? Now a second GPU makes sense.\n\n**Read the log before you buy a GPU. A wrong limit can look like a missing chip.**",
    "steps": [
-    13,
-    15
+    14,
+    16
    ],
-   "still": "14.95"
+   "still": "16.97",
+   "next": "The cache of one very long text is still large. Can a model read a long text with less work? This is w11d11."
   }
  ],
- "analogy": "Leo's hotel sends its old papers to a company with a large archive room:\n\n- The company says: the room is full. But most shelves are half empty, because each client has a full shelf for papers that can still come.\n- Now a client gets one box at a time, on any free place. A list for each client keeps the places of the boxes in order.\n- In KV terms, a paper is a token, a box is a block, and the room is GPU memory. The client is a request, and the list is the block table.\n\nThe analogy breaks in one place. A box belongs to one client. Two requests can share a block, when both start with the same prompt.",
+ "analogy": "Leo brings a box with old papers to an archive:\n\n- The clerk says \"we are full\", but most places on the shelves are empty. Each client has a full shelf. This is the reserved maximum for each chat.\n- Then a box goes to any free place. A box is a block with 16 tokens.\n- A list says where the boxes of a client are. The list is the block table.\n\nThe analogy fails at one point. Two clients never share a box, but two chats with the same start can share a block.",
  "diagram": "<svg viewBox=\"0 0 520 280\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Request A has 3 logical blocks. The block table maps them to physical blocks 1, 3 and 6, between blocks of request B and free blocks.\"><text class=\"ts\" x=\"260\" y=\"20\" font-size=\"11\" text-anchor=\"middle\">Request A: 38 tokens, block size 16</text><rect class=\"bxt\" x=\"40\" y=\"32\" width=\"130\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"105\" y=\"49\" font-size=\"13\" text-anchor=\"middle\">Logical 0</text><text class=\"tk\" x=\"105\" y=\"65\" font-size=\"11\" text-anchor=\"middle\">tokens 0 to 15</text><rect class=\"bxt\" x=\"195\" y=\"32\" width=\"130\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"49\" font-size=\"13\" text-anchor=\"middle\">Logical 1</text><text class=\"tk\" x=\"260\" y=\"65\" font-size=\"11\" text-anchor=\"middle\">tokens 16 to 31</text><rect class=\"bxt\" x=\"350\" y=\"32\" width=\"130\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"415\" y=\"49\" font-size=\"13\" text-anchor=\"middle\">Logical 2</text><text class=\"tk\" x=\"415\" y=\"65\" font-size=\"11\" text-anchor=\"middle\">tokens 32 to 37</text><line class=\"ln\" x1=\"105\" y1=\"74\" x2=\"105\" y2=\"100\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"260\" y1=\"74\" x2=\"260\" y2=\"100\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"415\" y1=\"74\" x2=\"415\" y2=\"100\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"40\" y=\"104\" width=\"440\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"129\" font-size=\"13\" text-anchor=\"middle\">Block table:  0 → 1     1 → 3     2 → 6</text><line class=\"ln\" x1=\"105\" y1=\"146\" x2=\"115\" y2=\"192\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"260\" y1=\"146\" x2=\"231\" y2=\"192\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"415\" y1=\"146\" x2=\"405\" y2=\"192\" marker-end=\"url(#ar)\"/><rect class=\"bxp\" x=\"31\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"tk\" x=\"57\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">0</text><text class=\"tk\" x=\"57\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">B</text><rect class=\"bxg\" x=\"89\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"tk\" x=\"115\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">1</text><text class=\"tk\" x=\"115\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">A</text><rect class=\"bxp\" x=\"147\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"tk\" x=\"173\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">2</text><text class=\"tk\" x=\"173\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">B</text><rect class=\"bxg\" x=\"205\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"tk\" x=\"231\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">3</text><text class=\"tk\" x=\"231\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">A</text><rect class=\"bx\" x=\"263\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"t\" x=\"289\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">4</text><text class=\"ts\" x=\"289\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">free</text><rect class=\"bxp\" x=\"321\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"tk\" x=\"347\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">5</text><text class=\"tk\" x=\"347\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">B</text><rect class=\"bxg\" x=\"379\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"tk\" x=\"405\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">6</text><text class=\"tk\" x=\"405\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">A</text><rect class=\"bx\" x=\"437\" y=\"196\" width=\"52\" height=\"40\" rx=\"8\"/><text class=\"t\" x=\"463\" y=\"213\" font-size=\"13\" text-anchor=\"middle\">7</text><text class=\"ts\" x=\"463\" y=\"229\" font-size=\"11\" text-anchor=\"middle\">free</text><text class=\"ts\" x=\"260\" y=\"266\" font-size=\"11\" text-anchor=\"middle\">Physical blocks in GPU memory. Only the last block of a request has empty slots.</text></svg>",
  "diagram_caption": "A block table maps each logical block of request A to a physical block. The physical blocks can sit anywhere in GPU memory.",
  "worked": {
@@ -274,9 +330,10 @@
  "recap": [
   "KV bytes per token = 2 × layers × KV heads × head size × bytes. Read the inputs from `config.json`.",
   "Llama 3 8B needs 128 KiB per token, and Llama 3 70B needs 320 KiB. GQA makes both much smaller.",
-  "Reservation for the maximum length wastes most KV memory. Blocks limit the waste to one block per request.",
+  "A place for the longest text wastes most of the cache. Blocks waste at most a part of the last block of each chat.",
   "A block table maps logical blocks to physical blocks. Shared blocks use reference counts and copy-on-write.",
-  "FlashAttention computes exact attention in tiles, so the N × N score matrix never goes to HBM."
+  "FlashAttention computes exact attention in tiles, so the N × N score matrix never goes to HBM.",
+  "\"Maximum concurrency\" in the vLLM log is the worst case, and not the right value for `--max-num-seqs`."
  ],
  "check": [
   {
@@ -352,61 +409,94 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "How to read the KV bytes per token from a config",
-   "Why a reserved maximum wastes most of the memory",
-   "How blocks and a block table let more requests fit",
-   "How requests share a block, and when the server copies it",
-   "How FlashAttention gets an exact result in tiles"
+   "What three numbers in the log tell you",
+   "What one token costs in memory",
+   "Why reserved memory stays empty",
+   "How blocks and a table work",
+   "What the start log really says",
+   "How you find the right limit",
+   "How the chip reads the cache in tiles",
+   "When you need all this"
   ],
   "steps": [
    {
-    "t": "A cache for each token",
+    "t": "Waiting next to an empty cache",
     "sec": 0,
-    "b": "Leo asks his bill app a short question, and the app says: please wait. The model takes only about half of the memory of the chip. The rest goes to the KV cache, a store with an entry for each token.",
+    "b": "Twelve chats are inside, and a crowd stands at the door. The room behind the door is almost empty. So the door is the problem, and not the room.",
     "c": [
      "insight",
      "Key idea",
-     "Plan the memory for the weights and the KV cache together."
+     "Waiting with an empty cache means: a setting is wrong."
+    ]
+   },
+   {
+    "t": "The cost of one token",
+    "sec": 1,
+    "b": "The config gives five numbers. They make 320 KiB for one token. The weights take one half of the GPU, and the tokens fill the rest.",
+    "c": [
+     "next",
+     "Rule",
+     "Add the cache to your plan."
     ]
    },
    {
     "t": "Reserved, but empty",
-    "sec": 1,
-    "b": "The server reserves about 8,000 tokens for each request. So 12 requests fill the memory, and Leo has number 13. But a usual request needs only 1,500 tokens, so most of it stays empty.",
+    "sec": 2,
+    "b": "Each chat asks for the longest place. It fills a small corner of it. After twelve chats, the thirteenth one goes away.",
     "c": [
      "warn",
      "The trap",
-     "Reserved memory blocks other requests, also when it holds nothing."
+     "Reserved memory looks full, and it is empty."
     ]
    },
    {
     "t": "One block at a time",
-    "sec": 2,
-    "b": "Now a request gets small blocks of 16 tokens, one after the other. The blocks stand anywhere in the memory, and a block table keeps the order. With this rule, 65 requests fit, and Leo gets his answer.",
-    "c": [
-     "insight",
-     "Key idea",
-     "Only the last block of each request has empty places."
-    ]
-   },
-   {
-    "t": "One block for three",
     "sec": 3,
-    "b": "Three answers to one question start with the same text, so they share the same blocks. Before an answer writes into a shared block, the server makes a copy. At the end, the server holds 5 blocks, not 9.",
+    "b": "A chat takes a block when it needs one. The table writes down the place. Another chat with the same start points to the same block.",
     "c": [
      "tip",
-     "Rule",
-     "Copy a shared block only when a request must change it."
+     "Tip",
+     "Shared text goes to the start of the prompt."
     ]
    },
    {
-    "t": "One tile after the other",
+    "t": "The worst case is not the limit",
     "sec": 4,
-    "b": "To use the cache, the chip gives a score to each pair of tokens. FlashAttention takes one tile at a time into the small, fast memory. It keeps the largest score and the sum so far, and the result is exact.",
+    "b": "The server starts and prints 12.11x. Somebody copies the 12 into the limit. The cache stays empty, and the queue grows.",
+    "c": [
+     "warn",
+     "The trap",
+     "12.11x is for the longest chats only."
+    ]
+   },
+   {
+    "t": "Raise the limit, and look at the pauses",
+    "sec": 5,
+    "b": "Emma raises the limit, and the queue goes away. Then many more people come, and no block is free. One chat must leave, and later it starts its work again.",
     "c": [
      "next",
      "Rule",
-     "Blocks and tiles do not make a long request smaller. Set a maximum context."
+     "Go up in steps, and look at the preemptions."
+    ]
+   },
+   {
+    "t": "Read it in tiles",
+    "sec": 6,
+    "b": "The table of scores is too large for the fast memory. One tile goes in, and a small note stays. After the last tile, the note is the result.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Less traffic to the slow memory, the same result."
+    ]
+   },
+   {
+    "t": "Who needs these numbers",
+    "sec": 7,
+    "b": "With a service, you send the shared text first. On your laptop, you limit the context. For many people, you read the log each day.",
+    "c": [
+     "tip",
+     "Tip",
+     "Read the log before you buy a GPU."
     ]
    }
   ]

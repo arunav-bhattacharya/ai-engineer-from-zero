@@ -6,117 +6,151 @@
    "title": "A habit or a fact",
    "beats": [
     {
-     "text": "The bot of Olivia picks wrong labels, and it also invents a late fee."
+     "text": "The manager wants to train the model of the support bot."
     },
     {
-     "text": "Training moves the weights a little for each example, so a label set becomes a habit."
+     "text": "The wrong labels are a habit, so training examples can repair them."
     },
     {
-     "text": "A fee changes, so it stays in the policy that the bot reads for each question."
+     "text": "The late fee is a fact, so it comes from the help docs."
     }
    ],
    "rule": [
     "insight",
     "Rule",
-    "Fine-tune for habits, and use RAG for facts."
+    "Ask first: will the right answer be another one next year?"
+   ]
+  },
+  {
+   "title": "What a training changes",
+   "beats": [
+    {
+     "text": "The training file goes to the model, line by line."
+    },
+    {
+     "text": "Each line holds a message and the label that a person gave."
+    },
+    {
+     "text": "The bot then asks the changed model, and no document stands behind the answer."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A weight has no source that you can show to a customer."
+   ]
+  },
+  {
+   "title": "The fee needs one line",
+   "beats": [
+    {
+     "text": "A question about the fee comes in, and the bot looks into the help docs."
+    },
+    {
+     "text": "The line with the fee goes to the model, together with the question."
+    },
+    {
+     "text": "When the fee changes, only the document changes."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Check the number in the answer against the document."
+   ]
+  },
+  {
+   "title": "Test, then prompt",
+   "beats": [
+    {
+     "text": "Test messages with the right labels stand next to the bot."
+    },
+    {
+     "text": "A better prompt gives 46 right labels of 48, and before it was 35.",
+     "say": "A better prompt gives forty-six right labels of forty-eight, and before it was thirty-five."
+    },
+    {
+     "text": "The examples for a training wait, until the test shows what is left."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Do not tune the prompt with the test messages."
    ]
   },
   {
    "title": "When it pays off",
    "beats": [
     {
-     "text": "Training pays off for one narrow job that runs many times."
+     "text": "One small job runs very often, and its rules stay the same."
     },
     {
-     "text": "A small model then needs only a short prompt, so each call is cheaper and faster."
-    },
-    {
-     "text": "The data decides the kind of training: right examples, pairs of replies, or a grader."
-    }
-   ],
-   "rule": [
-    "warn",
-    "Watch out",
-    "Pages of documents are not examples. Training needs an input and the exact output."
-   ]
-  },
-  {
-   "title": "First measure, then train",
-   "beats": [
-    {
-     "text": "First, Olivia writes test questions, and she measures the bot as it is."
-    },
-    {
-     "text": "Then she improves the prompt, and she adds the policy if the bot needs facts."
-    },
-    {
-     "text": "She trains only for a gap that is still there."
-    }
-   ],
-   "rule": [
-    "warn",
-    "Rule",
-    "Without a test, you cannot tell if the training helped."
-   ]
-  },
-  {
-   "title": "One adapter for each job",
-   "beats": [
-    {
-     "text": "Now Olivia has three jobs, and all three can share one frozen model."
-    },
-    {
-     "text": "Each job gets an adapter: a small file with its own test and its own version."
-    },
-    {
-     "text": "A merge puts all of them into one model, but it can do each job worse."
+     "text": "A trained model needs only a short line, so each call is cheaper."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Start with separate adapters. You can take back one, and the others stay."
+    "Count the next training too. The base model goes away one day."
    ]
   },
   {
-   "title": "Where you can train",
+   "title": "Your data picks the method",
    "beats": [
     {
-     "text": "OpenAI rented out its training service, and in December 2026 it shut the service down.",
-     "say": "OpenAI rented out its training service, and in December twenty twenty-six it shut the service down."
+     "text": "A message with its label teaches the model to copy."
     },
     {
-     "text": "So Olivia trains an open model, on her Mac or on a rented GPU.",
-     "say": "So Olivia trains an open model, on her Mac or on a rented G P U card."
+     "text": "A better and a worse reply teach it a tone."
     },
     {
-     "text": "The open model and the adapter that she trained stay with her."
+     "text": "A program that gives points teaches it to reach a goal."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "Pages of help text are not examples."
+   ]
+  },
+  {
+   "title": "Adapters, and a place to train",
+   "beats": [
+    {
+     "text": "All three jobs share one base model that does not change."
+    },
+    {
+     "text": "Each job has its own adapter, and each one has its own test."
+    },
+    {
+     "text": "The hosted training of OpenAI is closed, so the files on your own disk matter."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "A vendor can withdraw what you rent. A file that you hold stays."
+    "You can replace one adapter, and the other jobs do not notice."
    ]
   },
   {
-   "title": "Check the claims",
+   "title": "Check the score, then decide",
    "beats": [
     {
-     "text": "A vendor says that its small model is right in 88.8 percent of the cases.",
-     "say": "A vendor says that its small model is right in eighty-eight point eight percent of the cases."
+     "text": "A vendor offers a model with 88.8 percent right labels.",
+     "say": "A vendor offers a model with eighty-eight point eight percent right labels."
     },
     {
-     "text": "But a second model gave the scores, and the test questions may be in the training."
+     "text": "A second model gave this score, and nobody knows what the training saw."
     },
     {
-     "text": "So Olivia uses her own questions, and she keeps them out of the training."
+     "text": "So Olivia believes only a result on her own messages."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Ask who gave the scores, and if the training saw the test."
+    "Compare two models only on the same test."
    ]
   }
  ]
