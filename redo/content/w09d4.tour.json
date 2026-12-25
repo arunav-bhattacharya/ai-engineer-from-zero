@@ -6,7 +6,7 @@
    "title": "A prompt is no lock",
    "beats": [
     {
-     "text": "A note on the bill says that Tom already said yes."
+     "text": "A note on the bill says that the customer already said yes."
     },
     {
      "text": "The model reads it as more text, and it asks to pay."
@@ -25,14 +25,15 @@
    "title": "Save the exact request",
    "beats": [
     {
-     "text": "Now code stops the payment and saves the exact request."
+     "text": "Now the check stops the call, and a form with the exact request appears."
     },
     {
-     "text": "Tom sees the real bill and amount: 84 dollars and 20 cents.",
-     "say": "Tom sees the real bill and amount: eighty-four dollars and twenty cents."
+     "text": "The customer sees what the form holds: City Power, $84.20.",
+     "say": "The customer sees what the form holds: City Power, eighty-four dollars and twenty cents."
     },
     {
-     "text": "One cent more gives a new fingerprint, so it needs a new yes."
+     "text": "For $84.21, the app needs a new form and a new yes.",
+     "say": "For eighty-four dollars and twenty-one cents, the app needs a new form and a new yes."
     }
    ],
    "rule": [
@@ -45,14 +46,14 @@
    "title": "Check, then pay once",
    "beats": [
     {
-     "text": "Tom taps yes, and code checks the request, the person, the time and the fingerprint."
+     "text": "The customer taps yes, and the check reads the form line by line."
     },
     {
-     "text": "All four are right, so the payment runs one time."
+     "text": "All four lines are right, so the payment tool runs one time."
     },
     {
-     "text": "With no answer in 15 minutes, the request ends, and nobody pays.",
-     "say": "With no answer in fifteen minutes, the request ends, and nobody pays."
+     "text": "With no answer in 15 minutes, the form is closed, and the tool never runs.",
+     "say": "With no answer in fifteen minutes, the form is closed, and the tool never runs."
     }
    ],
    "rule": [
@@ -85,10 +86,10 @@
    "title": "The server can ask too",
    "beats": [
     {
-     "text": "The payment tool can also ask Tom through his chat app."
+     "text": "The payment tool can also ask the customer through the chat app."
     },
     {
-     "text": "The app shows the question, and it sends the call again with his answer."
+     "text": "The app shows the question, and it sends the call again with the answer."
     },
     {
      "text": "This layer still trusts the app, so your own check stays."
@@ -101,22 +102,61 @@
    ]
   },
   {
-   "title": "Keep the proof",
+   "title": "Test the no, keep the proof",
    "beats": [
     {
-     "text": "Months later, Tom asks who approved this payment."
+     "text": "Tom sends a wrong amount and a late yes, and the gate stays closed."
     },
     {
-     "text": "The log has each step: the request, the yes and the payment."
+     "text": "Months later, the customer asks who approved this payment."
     },
     {
-     "text": "One number links these lines, so the app can prove what Tom allowed."
+     "text": "One number links the lines of the log: the request, the yes and the payment."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "Log each refusal too. Then one request tells its full story."
+   ]
+  },
+  {
+   "title": "When to ask a person",
+   "beats": [
+    {
+     "text": "The customer wants to see a bill. The agent only reads, so nobody asks."
+    },
+    {
+     "text": "A payment goes to the gate each time."
+    },
+    {
+     "text": "Above $1,000, the gate waits for a second person.",
+     "say": "Above one thousand dollars, the gate waits for a second person."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The more damage one wrong call can do, the more often you ask."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Tom looks for a path to the tool that goes around the gate."
+    },
+    {
+     "text": "After a no, the model gets a clear answer: the user declined."
+    },
+    {
+     "text": "Each refusal goes into the log, next to the approvals."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Start here",
+    "Find one tool that pays, deletes or sends, and look for the line that stops it."
    ]
   }
  ]

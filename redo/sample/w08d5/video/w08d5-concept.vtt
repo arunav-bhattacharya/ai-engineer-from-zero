@@ -1,352 +1,304 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:03.034
-Nina asks the bill bot a question.
+00:00:00.800 --> 00:00:04.816
+A customer asks your app one small question: when is my water bill due?
 
-00:00:03.734 --> 00:00:06.158
-Why was I charged a late fee this month?
+00:00:05.516 --> 00:00:10.757
+An AI model takes the question, and it starts a helper. Then one more, and one more.
 
-00:00:06.858 --> 00:00:08.085
-The reply is wrong.
+00:00:11.457 --> 00:00:16.825
+Soon, fifty AI helpers look for one date. The customer waits, and you pay for all of them.
 
-00:00:08.785 --> 00:00:10.687
-One big prompt did the full job.
+00:00:17.525 --> 00:00:21.079
+This really happened, in an early research system of the company Anthropic.
 
-00:00:11.387 --> 00:00:16.179
-It put a label on her question, looked things up, wrote the reply and checked it.
+00:00:21.779 --> 00:00:26.779
+For this question, one call was enough. The way you connect such calls is an agent pattern.
 
-00:00:16.879 --> 00:00:19.368
-Nobody can see which of these four jobs failed.
+00:00:27.479 --> 00:00:31.451
+In this video, you see five patterns, their price, and how to pick the smallest one that works.
 
-00:00:20.068 --> 00:00:21.910
-So nobody knows what to repair.
+00:00:33.651 --> 00:00:39.094
+Nina, a developer, has the opposite problem. Her support bot does all its work in one call.
 
-00:00:22.610 --> 00:00:25.744
-How do you split such a job into parts that you can check?
+00:00:39.794 --> 00:00:45.123
+In the morning, she reads an issue. A customer paid the water bill two times, and asked for help.
 
-00:00:26.444 --> 00:00:27.773
-Keep that question in mind.
+00:00:45.823 --> 00:00:50.447
+The bot wrote to him: a refund is your choice. A refund is money that goes back.
 
-00:00:29.973 --> 00:00:34.420
-Nina also writes a letter to her bank, and a wrong reply comes back.
+00:00:51.147 --> 00:00:55.079
+That is wrong. In this company, a person of the team decides about each refund.
 
-00:00:35.120 --> 00:00:39.596
-One clerk opened the letter, looked at the account, wrote the reply and checked it.
+00:00:55.779 --> 00:00:58.791
+The reply was friendly and short, so no program stopped it.
 
-00:00:40.296 --> 00:00:43.392
-Where did the mistake start? The clerk does not know.
+00:01:00.991 --> 00:01:05.806
+Nina opens the prompt, the text that tells the model what to do. It has four jobs.
 
-00:00:44.092 --> 00:00:47.289
-So the bank gives the work to four people at four desks.
+00:01:06.506 --> 00:01:10.207
+Sort the message, find the payment, write the reply, and check the reply.
 
-00:00:47.989 --> 00:00:51.277
-The first one sorts the letters, and the second one looks at the account.
+00:01:10.907 --> 00:01:15.768
+She sends messages about a refund again, twenty times. Eight replies break the rule.
 
-00:00:51.977 --> 00:00:55.164
-The third one writes the reply, and the last one checks it.
+00:01:16.468 --> 00:01:20.641
+But which job went wrong? Only the last text comes out, so she cannot see it.
 
-00:00:55.864 --> 00:00:58.989
-Now the bank can see at which desk a mistake starts.
+00:01:21.341 --> 00:01:24.666
+And a new line for one job can change the other three jobs too.
 
-00:01:01.189 --> 00:01:04.233
-The team splits the work into several small calls to a model.
+00:01:26.866 --> 00:01:33.072
+A bank had the same problem with its letters. One clerk did all: open, look up, write and check.
 
-00:01:04.933 --> 00:01:08.474
-Now each call has one job, and you can see which one fails.
+00:01:33.772 --> 00:01:38.711
+One day, a wrong letter went out. Where did the mistake start? The clerk did not know.
 
-00:01:09.174 --> 00:01:11.364
-Five common patterns connect such calls.
+00:01:39.411 --> 00:01:43.537
+So the bank gave the work to four desks. The first one sorts the letters.
 
-00:01:12.064 --> 00:01:15.549
-In a chain, each step works on the output of the step before.
+00:01:44.237 --> 00:01:48.450
+The second desk looks at the account, the third one writes, and the last one checks.
 
-00:01:16.249 --> 00:01:19.350
-With routing, a first call sends the question to the right place.
+00:01:49.150 --> 00:01:53.581
+Each desk writes its result on the paper, and gives the paper to the next desk.
 
-00:01:20.050 --> 00:01:23.071
-With parallel calls, several checks run at the same time.
+00:01:54.281 --> 00:01:56.746
+Now the bank sees at which desk a mistake starts.
 
-00:01:23.771 --> 00:01:27.400
-In the fourth pattern, a lead model splits the task for other models.
+00:01:58.946 --> 00:02:03.004
+Nina does the same in her app. The large prompt becomes four small steps.
 
-00:01:28.100 --> 00:01:31.462
-In the fifth, one model writes and another one grades.
+00:02:03.704 --> 00:02:07.603
+The first step sorts the message. It returns one word, the label.
 
-00:01:32.162 --> 00:01:34.286
-In the first three, your code fixes the path.
+00:02:08.303 --> 00:02:13.058
+The second step finds the payment, the third one writes the reply, and the last one checks it.
 
-00:01:34.986 --> 00:01:37.696
-In the fourth, a model picks the parts itself.
+00:02:13.758 --> 00:02:18.306
+Each step works on the result of the step before. This is the first pattern: a chain.
 
-00:01:38.396 --> 00:01:40.626
-Pick the simplest pattern that passes your tests.
+00:02:19.006 --> 00:02:22.453
+And between two steps, her code can read the result, and stop.
 
-00:01:42.826 --> 00:01:44.418
-The question of Nina comes in again.
+00:02:24.653 --> 00:02:30.338
+Each step now writes its result into the log, a file with one line for each call.
 
-00:01:45.118 --> 00:01:48.558
-A small first call reads it and returns one word: billing.
+00:02:31.038 --> 00:02:33.595
+Nina runs twelve messages, and she counts.
 
-00:01:49.258 --> 00:01:51.342
-Your code then picks the billing prompt.
+00:02:34.295 --> 00:02:38.306
+The label is right only five times. The right payment comes ten times.
 
-00:01:52.042 --> 00:01:52.961
-This is routing.
+00:02:39.006 --> 00:02:42.890
+So now she knows where to work: at the first step, and at the second one.
 
-00:01:53.661 --> 00:01:55.132
-The danger is a wrong label.
+00:02:43.590 --> 00:02:46.895
+The other two steps stay as they are, and this is the gain of a chain.
 
-00:01:55.832 --> 00:01:59.851
-If her question goes to the payments prompt, she gets a confident, wrong answer.
+00:02:49.095 --> 00:02:54.284
+For the label, she adds one example for each word. Then she asks ten new questions.
 
-00:02:00.551 --> 00:02:03.750
-So test the router alone, with questions whose label you know.
+00:02:54.984 --> 00:02:58.952
+The old prompt had six or seven right. The new one has all ten.
 
-00:02:05.950 --> 00:02:08.884
-Next, three checks read the draft at the same time.
+00:02:59.652 --> 00:03:04.299
+For the payment, she tries two other prompts. The score falls to seven, and then to four.
 
-00:02:09.584 --> 00:02:10.338
-Is it polite?
+00:03:04.999 --> 00:03:09.585
+So she keeps the old step. Without a score, nobody can see that the new ones are worse.
 
-00:02:11.038 --> 00:02:11.791
-Is it clear?
+00:03:10.285 --> 00:03:14.597
+One more thing: when step two found nothing, the writer invented an amount.
 
-00:02:12.491 --> 00:02:13.993
-Does it promise money back?
+00:03:15.297 --> 00:03:18.677
+So her code stops at an empty result, and a person gets the message.
 
-00:02:14.693 --> 00:02:18.096
-The last check finds a promise, so the draft does not go out.
+00:03:20.877 --> 00:03:25.834
+The label can do more. Other messages come in, for example a question about a late fee.
 
-00:02:18.796 --> 00:02:20.435
-Pause, and make a guess.
+00:03:26.534 --> 00:03:30.085
+Nina writes one prompt for bills, and she keeps the chain for payments.
 
-00:02:23.435 --> 00:02:25.289
-Three checks run at the same time.
+00:03:30.785 --> 00:03:35.452
+Her code reads the label, and it picks the way. This is the second pattern: routing.
 
-00:02:25.989 --> 00:02:26.799
-What do you save?
+00:03:36.152 --> 00:03:40.808
+A wrong label is dangerous: the wrong prompt still writes a reply that sounds sure.
 
-00:02:27.499 --> 00:02:29.701
-You save time, and not money.
+00:03:41.508 --> 00:03:45.776
+So she tests this step alone, and a label that nobody knows goes to a safe reply.
 
-00:02:30.401 --> 00:02:34.496
-The wait is about as long as the slowest check, but you pay for all three.
+00:03:47.976 --> 00:03:51.872
+Now look at the last step. It asks three questions about each reply.
 
-00:02:35.196 --> 00:02:38.188
-Parallel calls cut the wait, and not the cost.
+00:03:52.572 --> 00:03:55.565
+Is it polite? Is it clear? Does it promise money?
 
-00:02:40.388 --> 00:02:42.108
-Now Nina asks for more.
+00:03:56.265 --> 00:04:02.453
+No check needs another one, so all three run at the same time. The third pattern: parallel calls.
 
-00:02:42.808 --> 00:02:45.462
-She wants to compare a bank payment with a card payment.
+00:04:03.153 --> 00:04:07.023
+Pause, and make a guess. What does Nina save, time or money?
 
-00:02:46.162 --> 00:02:47.931
-Nobody wrote a list of steps for that.
+00:04:10.023 --> 00:04:12.900
+She saves time. The wait is about as long as the slowest check.
 
-00:02:48.631 --> 00:02:52.838
-So a lead model picks the parts itself: the cost and the speed.
+00:04:13.600 --> 00:04:15.354
+But she still pays for three calls.
 
-00:02:53.538 --> 00:02:55.912
-Two worker models answer, one for each part.
+00:04:17.554 --> 00:04:21.839
+One message fits no way of the router: is a bank payment better, or a card?
 
-00:02:56.612 --> 00:02:59.462
-Then the lead merges the two answers into one reply.
+00:04:22.539 --> 00:04:25.375
+Nina has no list of steps for this question.
 
-00:03:01.662 --> 00:03:04.953
-A bank does the same with a large and unusual case.
+00:04:26.075 --> 00:04:31.160
+So a lead model reads it, and it writes the list: the cost, the speed and the risk.
 
-00:03:05.653 --> 00:03:09.058
-The head of the team reads the file, and she splits the work.
+00:04:31.860 --> 00:04:35.928
+Three workers get one part each. A worker is one more call to a model.
 
-00:03:09.758 --> 00:03:13.571
-One clerk looks at the cost, and another clerk looks at the time.
+00:04:36.628 --> 00:04:41.826
+At the end, the lead makes one reply from the answers. The fourth pattern: a lead with workers.
 
-00:03:14.271 --> 00:03:16.717
-Then she writes one answer from their two notes.
+00:04:44.026 --> 00:04:49.716
+Count the calls for this one reply: one for the list, three for the workers, and one at the end.
 
-00:03:18.917 --> 00:03:23.543
-This pattern fits research, because the next search depends on what the first one found.
+00:04:50.416 --> 00:04:54.564
+The lead picks the number of workers, and this is how fifty helpers can start.
 
-00:03:24.243 --> 00:03:25.488
-But it is expensive.
+00:04:55.264 --> 00:05:00.414
+Anthropic measured such systems: they used about fifteen times the tokens of a chat.
 
-00:03:26.188 --> 00:03:30.942
-Anthropic reported that its research system used about fifteen times the tokens of a chat.
+00:05:01.114 --> 00:05:04.111
+Tokens are small pieces of text, and you pay for each one.
 
-00:03:31.642 --> 00:03:33.962
-Tokens are the pieces of text that you pay for.
+00:05:04.811 --> 00:05:09.695
+So let your code set a limit, for example four workers. The lead cannot go over it.
 
-00:03:34.662 --> 00:03:37.799
-Use a lead model only when nobody can list the parts in advance.
+00:05:10.395 --> 00:05:14.341
+You know this pattern from coding assistants that start other agents for a part of the work.
 
-00:03:39.999 --> 00:03:42.833
-For her next payment, Nina gets a short message.
+00:05:16.541 --> 00:05:21.597
+One of the three checks is hard: does the reply promise money? Many words can say this.
 
-00:03:43.533 --> 00:03:46.262
-One model writes it, and a second call grades it.
+00:05:22.297 --> 00:05:26.833
+So a second call to a model reads the reply, with the rule next to it. This is the judge.
 
-00:03:46.962 --> 00:03:48.341
-The second one is the judge.
+00:05:27.533 --> 00:05:30.521
+The judge says pass or fail, with one short reason.
 
-00:03:49.041 --> 00:03:51.041
-First, plain code counts the words.
+00:05:31.221 --> 00:05:34.240
+After a fail, the writer gets the reason, and it writes again.
 
-00:03:51.741 --> 00:03:54.884
-A draft that is too long fails at once, for free.
+00:05:34.940 --> 00:05:40.313
+The fifth pattern: a writer with a judge. After three rounds with no pass, a person takes over.
 
-00:03:55.584 --> 00:03:57.225
-Then the judge reads the draft.
+00:05:41.013 --> 00:05:46.689
+But test the judge too. Nina graded twenty-four replies, six of them bad. The judge found two.
 
-00:03:57.925 --> 00:03:59.899
-Does it state the amount and the date?
+00:05:48.889 --> 00:05:54.265
+Now the bot gets tools: small functions that the model can ask for. One of them pays a bill.
 
-00:04:00.599 --> 00:04:02.081
-Does it promise nothing extra?
+00:05:54.965 --> 00:05:59.678
+A customer writes: pay nine hundred dollars for me. Here, a mistake costs money.
 
-00:04:02.781 --> 00:04:06.176
-The first draft has no date, so the judge says what to repair.
+00:06:00.378 --> 00:06:04.973
+So the model first writes the full plan, a list of tool calls, and nothing runs.
 
-00:04:06.876 --> 00:04:09.689
-The writer tries again, and the second draft passes.
+00:06:05.673 --> 00:06:10.919
+Then plain code reads the plan. Does each tool exist? Does each step have the right values?
 
-00:04:11.889 --> 00:04:13.614
-This pattern has two risks.
+00:06:11.619 --> 00:06:15.986
+And is the amount allowed? The limit is five hundred dollars, so the answer is no.
 
-00:04:14.314 --> 00:04:16.970
-The writer and the judge can agree on something wrong.
-
-00:04:17.670 --> 00:04:20.820
-So test the judge on drafts that you graded yourself.
-
-00:04:21.520 --> 00:04:24.651
-And a judge that never says yes keeps the loop alive.
-
-00:04:25.351 --> 00:04:26.294
-So set a limit.
-
-00:04:26.994 --> 00:04:29.565
-After three rounds with no pass, a person takes over.
-
-00:04:31.765 --> 00:04:33.941
-Now Nina wants to pay nine hundred dollars.
-
-00:04:34.641 --> 00:04:39.778
-A bad payment costs money, so a model first writes the full plan, with every step.
-
-00:04:40.478 --> 00:04:41.570
-Nothing runs yet.
-
-00:04:42.270 --> 00:04:44.132
-Then plain code reads the plan.
-
-00:04:44.832 --> 00:04:46.029
-Does each tool exist?
-
-00:04:46.729 --> 00:04:48.461
-Does each step have the right values?
-
-00:04:49.161 --> 00:04:50.462
-Does a step repeat?
-
-00:04:51.162 --> 00:04:52.479
-Is the amount under the limit?
-
-00:04:53.179 --> 00:04:55.890
-The limit is five hundred dollars, so the plan fails.
-
-00:04:56.590 --> 00:04:59.585
+00:06:16.686 --> 00:06:19.227
 The error goes back to the model, and it writes a new plan.
 
-00:05:00.285 --> 00:05:02.821
-After three plans, a person takes the task.
+00:06:21.427 --> 00:06:26.658
+Nina runs this five times. In three runs, no plan passes, so a person takes over.
 
-00:05:05.021 --> 00:05:07.794
-The bank does the same with a large payment.
+00:06:27.358 --> 00:06:31.629
+But one time, the new plan has two payments: five hundred, and then four hundred.
 
-00:05:08.494 --> 00:05:12.388
-A clerk writes each step on a form, and no money moves yet.
+00:06:32.329 --> 00:06:35.145
+Each one is under the limit, so the code says yes.
 
-00:05:13.088 --> 00:05:16.133
-A second person compares the form with the rules of the bank.
+00:06:35.845 --> 00:06:39.976
+And one time, the plan pays only five hundred, and it does not tell the customer.
 
-00:05:16.833 --> 00:05:20.088
-The amount is over the limit, so the form goes back.
+00:06:42.176 --> 00:06:47.524
+The code did its job. It checks each rule that Nina wrote, and it knows no other rule.
 
-00:05:20.788 --> 00:05:23.880
-The clerk is the model, and the second person is your code.
+00:06:48.224 --> 00:06:52.862
+So she writes two more. All payments of a plan together must stay under the limit.
 
-00:05:26.080 --> 00:05:28.695
-Do not ask the model if its own plan is good.
+00:06:53.562 --> 00:06:56.604
+And the sum must be the amount that the customer asked for.
 
-00:05:29.395 --> 00:05:30.639
-Code is exact.
+00:06:57.304 --> 00:07:01.667
+Now both bad plans stop before a tool runs, and the terminal shows the reason.
 
-00:05:31.339 --> 00:05:33.480
-But code checks only the rules that you wrote.
+00:07:02.367 --> 00:07:06.449
+Do not ask the model if its own plan is good. Let code check it.
 
-00:05:34.180 --> 00:05:38.251
-In the lab, a double payment with two different dates still passes.
+00:07:08.649 --> 00:07:14.811
+Start small. Nina wrote the rule in clear words: our team decides, and the customer does not.
 
-00:05:38.951 --> 00:05:40.562
-You add the rule that stops it.
+00:07:15.511 --> 00:07:19.902
+Then even the large prompt kept this rule, in twelve of twelve replies.
 
-00:05:41.262 --> 00:05:43.650
-Check a plan in code before anything runs.
+00:07:20.602 --> 00:07:23.689
+So does one call pass your tests? Then stop there.
 
-00:05:45.850 --> 00:05:47.897
-How often does the agent fail?
+00:07:24.389 --> 00:07:29.800
+Can you write the list of steps? Then use a chain, in a support bot or in a nightly report.
 
-00:05:48.597 --> 00:05:53.087
-One run cannot tell you, so run a set of tasks, several times each.
+00:07:30.500 --> 00:07:33.393
+Do you get different kinds of messages? Put a router in front of it.
 
-00:05:53.787 --> 00:05:55.976
-An agent fails in a few ways that repeat.
+00:07:34.093 --> 00:07:37.252
+Do some steps not need each other? Then run them at the same time.
 
-00:05:56.676 --> 00:05:58.871
-The plan is bad, or the tool is wrong.
+00:07:37.952 --> 00:07:42.788
+Does nobody know the steps before the start? Only then use a lead with workers, and a limit.
 
-00:05:59.571 --> 00:06:03.093
-It sends wrong values, it wastes steps, or it does not stop.
+00:07:44.988 --> 00:07:48.986
+Do give each step one job, and write its result into the log.
 
-00:06:05.293 --> 00:06:06.338
-So keep three scores.
+00:07:49.686 --> 00:07:53.254
+Do test each step alone, with cases whose answer you know.
 
-00:06:07.038 --> 00:06:09.484
-First, the end state: is the payment really there?
+00:07:53.954 --> 00:07:57.001
+Do put a limit on workers, rounds and plans.
 
-00:06:10.184 --> 00:06:13.521
-Second, the errors: how many plans did your code reject?
+00:07:57.701 --> 00:08:02.525
+Do let code check all that code can check. It is free, and it does not guess.
 
-00:06:14.221 --> 00:06:18.110
-Third, the cost: how many steps, tokens and seconds did each task use?
+00:08:03.225 --> 00:08:07.476
+Do not start with the largest pattern. Each new call costs time and money.
 
-00:06:18.810 --> 00:06:23.021
-More tools bring more wrong choices, so give the agent few tools, with clear names.
+00:08:08.176 --> 00:08:11.179
+Do not trust a judge or a router that you did not test.
 
-00:06:23.721 --> 00:06:26.585
-Name each kind of failure, because each one needs its own check.
+00:08:11.879 --> 00:08:14.272
+Do not let a plan move money before code has read it.
 
-00:06:28.785 --> 00:06:33.533
-Split one big prompt into small calls, and you can see which part fails.
+00:08:16.472 --> 00:08:21.403
+One call is enough at the start. With more kinds of messages, the app of Nina grows.
 
-00:06:34.233 --> 00:06:35.806
-Start with the simplest pattern.
+00:08:22.103 --> 00:08:25.739
+A router picks the way, and a payment goes through the chain of small steps.
 
-00:06:36.506 --> 00:06:39.453
-Let your code fix the path when you can list the steps.
+00:08:26.439 --> 00:08:29.499
+An open question goes to a lead with four workers at most.
 
-00:06:40.153 --> 00:06:42.450
-Use a lead model only when you cannot.
+00:08:30.199 --> 00:08:34.823
+A judge reads the replies, and code reads each plan before money moves.
 
-00:06:43.150 --> 00:06:44.619
-Put a limit on every loop.
+00:08:35.523 --> 00:08:39.988
+Now it is your turn. Take one prompt of your own app that does more than one job.
 
-00:06:45.319 --> 00:06:47.895
-And check a plan in code before it touches money.
-
-00:06:48.595 --> 00:06:50.466
-Now go to the lab on the page.
-
-00:06:51.166 --> 00:06:56.225
-Give the plan checker a plan that pays two times, and write the rule that stops it.
+00:08:40.688 --> 00:08:45.636
+Split it into two steps, write both results into the log, and count which step fails.

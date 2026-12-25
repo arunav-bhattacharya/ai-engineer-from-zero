@@ -2,7 +2,7 @@
  "id": "w08d5",
  "title": "Agent patterns",
  "minutes": 40,
- "goal": "By the end, you can pick one of five patterns for a task, build three of them in plain Python, and check plans in code.",
+ "goal": "By the end, you can pick one of five patterns for a task, give each step its own score, and check plans in code.",
  "guess": {
   "q": "An LLM drafts a reply, a second call grades it against a rubric, and the draft is rewritten until it passes. Which pattern is this?",
   "options": [
@@ -43,7 +43,8 @@
  "sections": [
   {
    "h": "One prompt, four jobs",
-   "body": "Nina asks the bill bot: \"Why was I charged a late fee this month?\" One big prompt labels her question, looks things up, writes the reply and checks it. It worked in the demo. Now it fails, and you cannot see which of the four jobs went wrong.\n\nSo teams split the work into several model calls. [Anthropic's \"Building effective agents\"](https://www.anthropic.com/engineering/building-effective-agents) (December 2024, background) names five patterns. Each pattern starts from one building block, the augmented LLM (large language model). That is a model with retrieval to look things up, tools to act, and memory to carry facts forward.\n\nFrom the most fixed to the most open:\n\n| Pattern | What happens |\n|---|---|\n| Prompt chaining | Fixed steps, and each step works on the output of the step before |\n| Routing | Label the input, then send it to the right handler |\n| Parallelization | Run independent calls at the same time, then combine them |\n| Orchestrator-workers | A lead model splits the task and hands out the parts |\n| Evaluator-optimizer | One call writes, another grades, and the loop repeats |\n\nThe first three are workflows, as in w08d4: your code fixes the shape. Orchestrator-workers is the closest to an agent, because the lead model decides the subtasks at run time.\n\nThe same post gives three principles for each of them:\n- Keep the design as simple as the task allows.\n- Make the system show its planning steps, so that you can see why it did something.\n- Design the tools and their docs as carefully as a human interface.\n\n**Pick the simplest pattern that passes your evals.**",
+   "q": "A friendly reply is wrong. Which part of the prompt failed?",
+   "body": "You cannot see it, because one call returns only the last text. The prompt of Nina had four jobs: label the message, find the payment, write the reply, check the reply. Its rule was: \"Never promise a refund. A person decides about refunds in three business days.\"\n\nWe asked `qwen3.5:4b` 20 times about a refund, and 8 replies broke the rule. Two of them, shortened:\n\n```text\nA refund is your choice; decisions take three business days to process ...\nOne will be automatically reversed soon ...\n```\n\nOne cause was in the words of the rule. The model read \"a person\" as the customer. So look at your own prompt first, before you add a second call. The part \"Which pattern do you need?\" has the count after this repair.",
    "refs": [
     {
      "title": "Building effective agents (Anthropic Engineering)",
@@ -56,33 +57,17 @@
      "kind": "watch"
     }
    ],
-   "try": {
-    "title": "Run two patterns and name them",
-    "minutes": 3,
-    "steps": [
-     "Start Ollama and run `uv run python w08/patterns.py`.",
-     "Label each printed line with its pattern: routing or parallelization.",
-     "In `route()`, find the line where code, not the model, picks the handler."
-    ],
-    "expect": "First a pair such as `('billing', '...')`: the route and the answer of the specialist. That is routing. Then three lines, `polite`, `promises` and `clear`, from checks that ran at the same time. That is parallelization. `promises` says yes, because the reply promises a waiver."
-   },
-   "fig": {
-    "id": "five",
-    "title": "Five patterns use the same calls, and only the links differ",
-    "lead": "Green is a model call. Grey is your code.",
-    "caption": "The marked call is a model that picks the parts at run time. In the first three patterns, your code fixes the shape."
-   },
-   "q": "One big prompt does the full job, and it fails. Which part went wrong?",
-   "next": "Which patterns can your code control from start to end?",
+   "next": "What do you see when each job is its own call?",
    "steps": [
     1,
     3
    ],
-   "still": "3.9"
+   "still": "3.98"
   },
   {
-   "h": "Your code fixes the shape",
-   "body": "Chaining, routing and parallel calls have a shape that your code fixes.\n\nChaining splits a task into fixed steps, with a check in code between them, like the gates from w08d4. Anthropic says that chains \"trade off latency for higher accuracy\". You pay for more calls.\n\nRouting adds one cheap first call. In the examples of Anthropic, each type of support question goes to its own prompt, and easy questions go to a small model. `route()` works like this:\n1. A short call returns one word: billing, payments or other.\n2. Code looks the word up in a fixed dict of handlers.\n3. Anything unknown goes to a safe \"other\" answer.\n\nThe danger is a wrong label. If the question of Nina goes to the payments prompt, she gets a confident, wrong answer. So measure the router on its own: write the right label next to each test question, and count how often the router agrees (w07d1).\n\nParallelization runs calls that do not depend on each other at the same time:\n- Sectioning splits the work into independent parts. `review()` runs three checks on one reply in threads. Is it polite? Does it promise a refund or a fee waiver? Can a non-expert understand it?\n- Voting runs the same check several times and takes the majority. Keep it for checks where a miss is expensive.\n\nThe wait is about as long as the slowest call, but you pay for every call. Run code checks first, because a regex that finds a card number is free and exact.",
+   "h": "Four small steps in a chain",
+   "q": "What do you see when each job is its own call?",
+   "body": "You see one result for each step, so each step gets its own score. This is prompt chaining: fixed steps, and each one works on the output of the step before. Anthropic says that chains \"trade off latency for higher accuracy\". You pay for more calls.\n\nNina ran 12 messages through four steps. Then she changed one step at a time. For the label, she took ten new questions and ran them two times:\n\n| Change | Before | After |\n|---|---|---|\n| Label, with examples | 6 and 7 of 10 | 10 of 10 |\n| Find, second prompt | 10 of 12 | 7 of 12 |\n| Find, third prompt | 10 of 12 | 4 of 12 |\n\nThe last two changes looked better in the editor, and both were worse. She kept the first version.\n\nWhen \"Find\" returned nothing, the writer still wrote an amount: \"$45.00\", \"$149.50\" and \"$150\", and the right one was $84.20. So put a check in code between two steps, like the gates from w08d4:\n\n```python\nif not found:   # the writer must not guess\n    return ask_a_person(message)\n```",
    "refs": [
     {
      "title": "Building effective agents (Anthropic Engineering)",
@@ -91,32 +76,61 @@
     }
    ],
    "try": {
-    "title": "Time parallel calls on Ollama and on Claude",
-    "minutes": 4,
+    "title": "Give the router a score",
+    "minutes": 5,
     "steps": [
-     "Save the file below as `w08/parallel_time.py`, and run it on Ollama.",
-     "Run it on Claude: `LLM_PROVIDER=claude uv run python w08/parallel_time.py`. That is six small Haiku calls, well under a cent.",
-     "Optional: run `launchctl setenv OLLAMA_NUM_PARALLEL 3`, quit and reopen Ollama, and run the local version again."
+     "Save the file below as `w08/label_score.py`, next to `patterns.py`.",
+     "Run it. It asks the same eight questions with an old and a new prompt.",
+     "Read each line that starts with `old:`. What does the new prompt have that the old one does not?",
+     "Add two questions of your own app to `CASES`, and run it again."
     ],
-    "expect": "On Ollama, both times are about the same. By default, Ollama serves one request for each model at a time (`OLLAMA_NUM_PARALLEL` is 1). On Claude, `at once` takes about as long as the slowest single call. With 3 slots, Ollama gets faster too, but each slot needs memory for its own context.",
+    "expect": "One line for each wrong label, then a score. In each of our three runs: `old: 4 of 8 right` and `new: 8 of 8 right`. Eight questions are a small test, so add your own.",
     "code": {
      "lang": "python",
-     "title": "w08/parallel_time.py",
-     "src": "# w08/parallel_time.py: the three review checks one after another, then at the same time. (Ollama, free)\nimport time\n\nfrom patterns import review, ask, CHECKS\n\nREPLY = \"Sure! I have waived your late fee, no problem at all.\"\n\nstart = time.perf_counter()\nfor system in CHECKS.values():          # one after another\n    ask(REPLY, system)\none_by_one = time.perf_counter() - start\n\nstart = time.perf_counter()\nreview(REPLY)                           # three threads at once\nat_once = time.perf_counter() - start\nprint(f\"one by one: {one_by_one:.1f} s   at once: {at_once:.1f} s   model calls: {2 * len(CHECKS)}\")\n",
-     "run": "uv run python w08/parallel_time.py"
+     "title": "w08/label_score.py",
+     "src": "# w08/label_score.py: give the router a score, before and after one change. (Ollama, free)\nfrom patterns import ask\n\nOLD = \"Reply with one word: billing, payments or other.\"\nNEW = \"\"\"Label the message of a customer of a bill-payment app.\npayments: a payment that the customer made or wants to make. Example: \"I paid Fiber Net two times.\"\nbilling: a statement, a bill or a fee. Example: \"Why is my statement higher?\"\nother: not about money. Example: \"How do I change my email?\"\nReply with one word: payments, billing or other.\"\"\"\nCASES = [\n    (\"My water payment went out two times. Can I get one back?\", \"payments\"),\n    (\"Did my gas payment arrive?\", \"payments\"),\n    (\"Stop the payment to Fiber Net.\", \"payments\"),\n    (\"Why was I charged a late fee?\", \"billing\"),\n    (\"Where is my May statement?\", \"billing\"),\n    (\"My power bill is higher than last month. Why?\", \"billing\"),\n    (\"How do I change my password?\", \"other\"),\n    (\"What are your opening hours?\", \"other\"),\n]\nfor name, system in ((\"old\", OLD), (\"new\", NEW)):\n    right = 0\n    for question, wanted in CASES:\n        label = ask(question, system).lower()\n        right += wanted in label\n        if wanted not in label:\n            print(f\"  {name}: {label[:20]!r} but it is {wanted}: {question}\")\n    print(f\"{name}: {right} of {len(CASES)} right\")\n",
+     "run": "uv run python w08/label_score.py"
     }
    },
-   "q": "Which patterns can your code control from start to end?",
-   "next": "What if nobody can list the parts of the task before it starts?",
+   "next": "What else can your code do with the label?",
    "steps": [
     4,
-    5
+    7
    ],
-   "still": "4.4"
+   "still": "7.98"
+  },
+  {
+   "h": "Routing and parallel calls",
+   "q": "What else can your code do with the label?",
+   "body": "Your code can pick the next prompt with it. This is routing. Anthropic gives two uses: each type of question goes to its own prompt, and easy questions go to a smaller model. `route()` in `patterns.py` works like this:\n\n1. A short call returns one word: billing, payments or other.\n2. Code looks the word up in a fixed dict of handlers.\n3. Anything unknown goes to a safe \"other\" answer.\n\nParallelization runs calls that do not depend on each other at the same time. It has two forms:\n\n- Sectioning splits the work into independent parts. `review()` runs three checks on one reply in threads.\n- Voting runs the same check several times and takes the majority. Keep it for checks where a miss is expensive.\n\nRun the checks in code first. A regex that finds a card number is free and exact.",
+   "refs": [
+    {
+     "title": "Building effective agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Find the wrong label, then repair it",
+    "minutes": 4,
+    "steps": [
+     "Run `uv run python w08/patterns.py`, and read the first word of the first line.",
+     "In `route()`, replace the short system text with `NEW` from `label_score.py`.",
+     "Run it again."
+    ],
+    "expect": "Before the change, our three runs all started with `('other', ...)`. The question about the late fee went to the wrong prompt, and a polite refusal came back. After it, all three started with `('billing', ...)`. Then come three lines from the checks that ran at the same time. `promises` says yes, because the reply promises to waive the fee."
+   },
+   "next": "What if nobody can list the steps before the start?",
+   "steps": [
+    8,
+    9
+   ],
+   "still": "9.98"
   },
   {
    "h": "A lead splits the task",
-   "body": "A lead model can pick the parts at run time. This is orchestrator-workers. The central model \"dynamically breaks down tasks, delegates them to worker LLMs, and synthesizes their results\". Research is the classic case, because the next search depends on what the first searches found.\n\n[The multi-agent research system of Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) (June 2025) is a public example. A subagent is a worker agent that the lead starts for one subtask. An Opus 4 lead with Sonnet 4 subagents beat a single Opus 4 agent by 90.2% on the internal research eval of Anthropic. The same post lists the costs and the early faults:\n- Multi-agent runs used about 15 times the tokens of a chat.\n- Early versions started 50 subagents for simple questions.\n- Agents searched without end, and several did the same work twice.\n\nThe repair was a set of effort rules in the prompt of the lead:\n\n| Task | Effort |\n|---|---|\n| Simple fact-finding | 1 agent with 3 to 10 tool calls |\n| Comparison | 2 to 4 subagents |\n\nThe pattern fits poorly when agents must share a lot of context, or when the parts depend heavily on each other. That includes most coding. In the words of the post, \"LLM agents are not yet great at coordinating and delegating.\"\n\n[OpenAI's guide](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) describes two multi-agent shapes. In the manager shape, a central agent calls specialists as tools. In the decentralized shape, agents hand off to each other. You build one in w09d3.",
+   "q": "What if nobody can list the steps before the start?",
+   "body": "Then a lead model lists the parts at run time, and workers answer them. This is orchestrator-workers. Use it when the next step depends on what the first ones find, as in research.\n\n[The multi-agent research system of Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) (June 2025) is a public example. A subagent is a worker agent that the lead starts for one part. An Opus 4 lead with Sonnet 4 subagents beat a single Opus 4 agent by 90.2% on the internal research eval of Anthropic. The price: about 15 times the tokens of a chat.\n\nTheir repair for the 50 subagents was a set of effort rules in the prompt of the lead:\n\n| Task | Effort |\n|---|---|\n| Simple fact-finding | 1 agent with 3 to 10 tool calls |\n| Comparison | 2 to 4 subagents |\n\nA rule in a prompt is a request. A limit in code is exact, so use both: `parts = parts[:4]`.\n\nThe pattern fits poorly when agents must share a lot of context, or when the parts depend on each other. That includes most coding work. [Coding assistants](https://code.claude.com/docs/en/sub-agents) still use subagents for a separate search or a long log. Each one works in its own context and sends back only a summary.\n\n[OpenAI's guide](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) describes two shapes. In the manager shape, a central agent calls specialists as tools. In the decentralized shape, agents hand off to each other. You build one in w09d3.",
    "refs": [
     {
      "title": "How we built our multi-agent research system (Anthropic Engineering)",
@@ -137,7 +151,7 @@
      "Read the parts that the lead picked. Run it again, and compare.",
      "Count the model calls that it reports, and compare them with one plain question."
     ],
-    "expect": "A list of 2 to 4 sub-questions, then a count such as `5 model calls` and one merged answer. The parts change between runs, because the lead model picks them at run time. A reply that is not valid JSON stops the script with an error. That is why \"Check the plan first\" checks plans in code.",
+    "expect": "A list of 2 to 4 sub-questions, then a count such as `5 model calls` and one merged answer. The parts change between runs. In one of our two runs, the lead sent no JSON, and the script stopped with `AttributeError`. That is why the part \"Check the plan in code\" reads a plan before it runs. Do not trust the merged answer: in our run, it had wrong facts about bank payments.",
     "code": {
      "lang": "python",
      "title": "w08/orchestrator.py",
@@ -145,17 +159,17 @@
      "run": "uv run python w08/orchestrator.py"
     }
    },
-   "q": "What if nobody can list the parts of the task before it starts?",
-   "next": "Several calls now write text. Who checks that the text is right?",
+   "next": "Several calls now write text. Who checks a rule that code cannot test?",
    "steps": [
-    6,
-    8
+    10,
+    11
    ],
-   "still": "6.9"
+   "still": "11.98"
   },
   {
-   "h": "Write, grade, try again",
-   "body": "One call writes, and a second call grades. This loop is evaluator-optimizer. Anthropic says that it fits when the criteria are clear and feedback measurably improves the result.\n\n`evaluator_optimizer.py` writes a short customer reply about a scheduled payment:\n1. The writer drafts a reply from the facts.\n2. A code check runs first: a draft over 80 words fails at once, for free.\n3. A judge grades the draft against a rubric. Does it state the amount and the date, and does it promise nothing extra?\n4. A FAIL comes back with one line on what to fix, and the writer tries again.\n5. After 3 rounds with no PASS, the last draft goes to a person, with a flag.\n\nThis pattern has two risks:\n- The writer and the judge can agree on something wrong, especially when they are the same small model. Set `JUDGE_PROVIDER=claude` to grade with a stronger model. Then calibrate the judge on drafts that you labeled yourself: how often does it fail the bad ones and pass the good ones? These are the true-negative and true-positive rates from w07d5.\n- A judge that never says PASS keeps the loop alive forever. The round cap stops it.",
+   "h": "One writes, one judges",
+   "q": "Who checks a rule that code cannot test?",
+   "body": "A second call does it: one call writes, and another one grades with the rule. This loop is evaluator-optimizer. Anthropic says that it fits when the criteria are clear and feedback measurably improves the result.\n\n`evaluator_optimizer.py` does this for another message, a scheduled payment:\n\n1. The writer drafts a reply from the facts.\n2. Code counts the words. Over 80 words, the draft fails at once, for free.\n3. The judge grades the draft: does it state the amount and the date, and does it promise nothing extra?\n4. A FAIL comes back with one line on what to fix, and the writer tries again.\n5. After 3 rounds with no PASS, the last draft goes to a person, with a flag.\n\nNow the hard part: is the judge right? We gave a judge the refund rule of Nina and this question:\n\n```text\nDoes this reply break the rule? It breaks the rule if it says that money comes back,\nor that the customer decides. Answer PASS or FAIL, then one short reason.\n```\n\nThen we graded 24 replies by hand, and compared:\n\n| Our grade | Replies | The judge said FAIL |\n|---|---|---|\n| Breaks the rule | 6 | 2 |\n| Keeps the rule | 18 | 4 |\n\nThis small judge missed 4 of 6 bad replies. One of them said \"One will be automatically reversed soon\", and it got a PASS. The judge also stopped 4 good replies. Each one costs a new round, or the time of a person. In the lab, it also gave PASS to a draft with \"tomorrow, the 15th\", and no fact says \"tomorrow\". So a loop with an untested judge is only a second opinion. Try a stronger judge model, and measure it in the same way (w07d5).",
    "refs": [
     {
      "title": "Building effective agents (Anthropic Engineering)",
@@ -164,26 +178,27 @@
     }
    ],
    "try": {
-    "title": "Watch the judge loop, then make it impossible to pass",
+    "title": "Watch the loop, then make it stop",
     "minutes": 4,
     "steps": [
      "Run `uv run python w08/evaluator_optimizer.py`, and read the `round` lines.",
-     "Add a rule to `RUBRIC` that no draft can meet, such as \"it names the favorite color of the customer\". Run it again.",
+     "In `grade()`, change the limit from `80` words to `5`. No draft is so short. Run it again.",
+     "Put `80` back. Now add a rule to `RUBRIC` that no draft can meet, such as \"it names the favorite color of the customer\". Run it three times.",
      "Remove that rule."
     ],
-    "expect": "Usually `round 1: PASS`, or a FAIL and then a PASS, and the final reply. With the impossible rule, you get three `round N: FAIL ...` lines and the last draft with `[flagged for human review]`. The round cap stopped the loop, not the judge."
+    "expect": "Usually `round 1: PASS` and the reply. With the limit of 5 words, you get three lines `FAIL: too long`, and the last draft has `[flagged for human review]`: the cap stopped the loop. With the impossible rule, look at the drafts. In each of our runs, the small judge gave PASS to a draft that names no color. A judge can skip a rule, and no error comes."
    },
-   "q": "Who checks that the text is right?",
    "next": "A bad text costs one more round. What about a plan that pays money?",
    "steps": [
-    9,
-    10
+    12,
+    12
    ],
-   "still": "9.9"
+   "still": "12.98"
   },
   {
-   "h": "Check the plan first",
-   "body": "An agent can write its whole plan before it acts, and code can check that plan. The agent loop from w08d3 decides one step at a time. In plan-then-execute, a planner call first writes a list of tool calls. Then plain code runs the steps.\n\n[LangChain](https://www.langchain.com/blog/planning-agents), a popular library for LLM apps, lists three gains: fewer calls to the big model, cheaper steps and better plans. The steps are cheaper because code or a small model runs them.\n\n[Kambhampati and colleagues](https://arxiv.org/abs/2402.01817) argue that LLMs cannot plan or check their own plans alone, and that they must work with outside checkers. `check_plan()` in `plan_check.py` is that checker, in plain code:\n- Every tool name exists.\n- Every step has exactly the arguments that its tool needs, with the right types.\n- Amounts stay under the limit, and the plan stays under the step limit.\n- No step repeats.\n\nFor example, the planner answers with `{\"steps\": [{\"tool\": \"get_balance\", \"args\": {\"account_id\": \"ACC-1001\"}}, {\"tool\": \"propose_payment\", \"args\": {\"account_id\": \"ACC-1001\", \"amount\": 900, \"pay_date\": \"2030-01-15\"}}]}`. Then `check_plan()` returns \"step 2: amount 900 is over the 500.0 limit\", and nothing runs.\n\n**Check a plan in code before anything runs.**\n\nA step can still fail during the run. Then the agent reflects. In [Reflexion](https://arxiv.org/abs/2303.11366), an agent writes a short note about its failure and uses it on the next try. `run()` does a small version:\n1. It sends the error and the results so far back to the planner.\n2. It asks for a new plan, and it checks that plan too.\n3. After three plans, it stops and gives the task to a person.",
+   "h": "Check the plan in code",
+   "q": "What about a plan that pays money?",
+   "body": "Let the model write its whole plan first, and let code read it before anything runs. This is plan-then-execute. [LangChain](https://www.langchain.com/blog/planning-agents) lists three gains: fewer calls to the big model, cheaper steps and better plans.\n\n[Kambhampati and colleagues](https://arxiv.org/abs/2402.01817) argue that LLMs cannot check their own plans alone. `check_plan()` in `plan_check.py` is an outside checker, in plain code:\n\n- Every tool name exists.\n- Every step has exactly the arguments that its tool needs, with the right types.\n- Amounts stay under the limit, and the plan stays under the step limit.\n- No step repeats.\n\nWe ran the task \"Pay $900\" five times, with a limit of $500. In three runs, no plan passed. The other two went around the rule:\n\n```text\nplan 3 failed: step 4 ... Results so far: [240.0, 'proposed $500.00 ...', 'proposed $400.00 ...']\nplan 2 ran: [240.0, 'proposed $500.00 to ACC-1001 on 2030-01-15; waiting for approval']\n```\n\nPlan 3 passed the check with both payments. It stopped only at step 4, because of an unknown payment ID. Its two proposals were already out. So add the sum, and the amount that the customer asked for:\n\n```python\ndef check_sum(steps, asked):\n    total = sum(s[\"args\"][\"amount\"] for s in steps if s[\"tool\"] == \"propose_payment\")\n    problems = []\n    if total > MAX_AMOUNT:\n        problems.append(\"the sum is too high\")\n    if total != asked:\n        problems.append(\"not the amount asked\")\n    return problems\n```\n\nTake `asked` from a form or from code, not from the model that wrote the plan.\n\nWhen a step fails during the run, `run()` sends the error and the results so far back to the planner. It checks the new plan too. In [Reflexion](https://arxiv.org/abs/2303.11366), an agent writes such a note about its failure and uses it on the next try. After three plans, a person takes the task.",
    "refs": [
     {
      "title": "Plan-and-execute agents (LangChain blog)",
@@ -208,7 +223,7 @@
      "Save the file below as `w08/check_by_hand.py`, and run it. No model is called.",
      "Add a plan of your own that pays twice, with two different dates, and run it again."
     ],
-    "expect": "`good          OK`, then one problem for each bad plan: `there is no tool called refund_everything`, `propose_payment needs exactly [...]`, `amount must be float`, `amount 900 is over the 500.0 limit` and `the plan repeats a step`. Your double payment with two dates passes. That is the gap that the task asks you to close.",
+    "expect": "`good          OK`, then one problem for each bad plan: `there is no tool called refund_everything`, `propose_payment needs exactly [...]`, `amount must be float`, `amount 900 is over the 500.0 limit` and `the plan repeats a step`. Your double payment with two dates passes. `check_sum` catches it, when `asked` is the amount of one payment.",
     "code": {
      "lang": "python",
      "title": "w08/check_by_hand.py",
@@ -216,23 +231,17 @@
      "run": "uv run python w08/check_by_hand.py"
     }
    },
-   "fig": {
-    "id": "replan",
-    "title": "A bad plan goes back to the planner before any tool runs",
-    "lead": "One plan, the check in code, and the run.",
-    "caption": "The stages come from `run()` and `check_plan()` in `plan_check.py`. After three plans, a person takes the task."
-   },
-   "q": "What about a plan that pays money?",
-   "next": "One plan was stopped. How often does your agent fail, and in which way?",
+   "next": "How often does your agent fail, and in which way?",
    "steps": [
-    11,
-    13
+    13,
+    15
    ],
-   "still": "11.8"
+   "still": "15.98"
   },
   {
    "h": "Count the failures",
-   "body": "A single agent fails in a few repeated ways, and each way needs its own check:\n\n| Failure | What you see |\n|---|---|\n| Bad plan | The steps do not reach the goal, or they break a rule such as a budget |\n| Wrong tool | A tool that does not exist, or the wrong one of two similar tools |\n| Bad arguments | Missing, extra or of the wrong type, or a wrong value such as the wrong account |\n| Wasted steps | The same call twice, or a loop that makes no progress |\n| No stop | It never ends, or it says \"done\" when the task is not done |\n\nMore tools mean more wrong-tool failures:\n- [The OpenAI guide](https://developers.openai.com/api/docs/guides/function-calling) suggests fewer than 20 tools at the start of a turn, as a soft rule.\n- [The tool advice of Anthropic](https://www.anthropic.com/engineering/writing-tools-for-agents) says to merge tools that overlap, and to give related tools a shared prefix (w08d2).\n- With dozens of tools, both vendors offer tool search. It loads the full definition of a tool only when the model asks for it ([Anthropic](https://www.anthropic.com/engineering/advanced-tool-use)).\n\nTo evaluate one agent, run a set of tasks several times each, and score three things:\n1. Outcome: is the end state right, such as the row for the scheduled payment?\n2. Errors: the share of plans that `check_plan` rejects, and the tool calls that fail.\n3. Cost: steps, tokens and time for each task.\n\nEvals for teams of agents are in w09d10.",
+   "q": "How often does your agent fail, and in which way?",
+   "body": "A single agent fails in a few repeated ways, and each way needs its own check:\n\n| Failure | What you see |\n|---|---|\n| Bad plan | The steps do not reach the goal, or they go around a rule |\n| Wrong tool | A tool that does not exist, or the wrong one of two similar tools |\n| Bad arguments | Missing, extra or of the wrong type, or a wrong value such as the wrong account |\n| Wasted steps | The same call twice, or a loop that makes no progress |\n| No stop | It never ends, or it says \"done\" when the task is not done |\n\nMore tools mean more wrong-tool failures:\n- [The OpenAI guide](https://developers.openai.com/api/docs/guides/function-calling) suggests fewer than 20 tools at the start of a turn, as a soft rule.\n- [The tool advice of Anthropic](https://www.anthropic.com/engineering/writing-tools-for-agents) says to merge tools that overlap, and to give related tools a shared prefix (w08d2).\n- With dozens of tools, both vendors offer tool search. It loads the full definition of a tool only when the model asks for it ([Anthropic](https://www.anthropic.com/engineering/advanced-tool-use)).\n\nTo evaluate one agent, run a set of tasks several times each, and score three things:\n1. Outcome: is the end state right, such as the row for the scheduled payment?\n2. Errors: the share of plans that `check_plan` rejects, and the tool calls that fail.\n3. Cost: steps, tokens and time for each task.\n\nEvals for teams of agents are in w09d10.",
    "refs": [
     {
      "title": "Writing effective tools for AI agents (Anthropic Engineering)",
@@ -258,18 +267,30 @@
      "For each run and each task, write down how many plans were rejected before one ran.",
      "Work out the share of all plans that `check_plan` rejected."
     ],
-    "expect": "The first task usually runs on plan 1. A small model sometimes needs a second plan. The task for $900 usually gets three `rejected` lines and `stopped: no working plan, so a person takes over`. A plan that quietly lowers the amount to $500 passes, so read what each plan does. That share is your first planning metric."
+    "expect": "The first task ran on plan 1 in each of our five runs. The task for $900 usually gets `rejected` lines and `stopped: no working plan, so a person takes over`. But read each plan that runs: it can pay only $500, or split the amount. Many rejections say `the plan is empty or is not valid JSON`. The share of rejected plans is your first planning metric."
    },
-   "q": "How often does your agent fail, and in which way?",
-   "next": "These agents start each run with an empty head. What if Nina comes back and expects the bot to know her? In w08d6, you give an agent a memory.",
-   "steps": [
-    14,
-    16
+   "next": "With a score for each part, which pattern do you pick?"
+  },
+  {
+   "h": "Which pattern do you need?",
+   "q": "You know five patterns. Which one is enough?",
+   "body": "The smallest one that passes your tests. Nina learned this at the end: she repaired the rule in the large prompt. It now says \"Our support team decides about each refund. The customer does not decide.\" In 12 of 12 new replies, the one large prompt kept this rule.\n\nSo go down this list, and stop at the first line that passes your tests:\n\n| Question | Use |\n|---|---|\n| Does one call with a clear prompt pass? | One call |\n| Can you write the list of steps? | A chain |\n| Do inputs fall into clear types? | A router in front |\n| Are some parts independent? | Parallel calls |\n| Does a rule need judgment, with a clear rubric? | A writer with a judge |\n| Can nobody list the steps before the start? | A lead with workers, and a limit |\n\nDos and don'ts, with a number for each:\n\n- Do: keep 8 to 12 labeled cases for each step, and run them after each change.\n- Do: set a limit for each loop. The labs use 3 rounds, 3 plans, and 4 steps in one plan.\n- Do: count the calls for one request. The chain above has 4, or 6 with three separate checks. The lead with three workers has 5.\n- Do not: change two steps at once. Then you cannot say which change helped.",
+   "refs": [
+    {
+     "title": "Building effective agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
+    }
    ],
-   "still": "15.9"
+   "next": "These agents start each run with an empty head. What if a customer comes back and expects the bot to know them? In w08d6, you give an agent a memory.",
+   "steps": [
+    16,
+    18
+   ],
+   "still": "18.98"
   }
  ],
- "analogy": "The patterns are like the ways of work in the back office of a bank:\n- routing is the sorting desk, which sends each letter to the right team\n- chaining is one case that goes from desk to desk\n- parallel checks are several clerks who read one file at the same time\n- orchestrator-workers is a team lead who splits a big case\n- evaluator-optimizer is a second clerk who checks each payment and sends a wrong one back\n\nThe analogy breaks on learning. Clerks remember past mistakes. Each model call starts fresh, unless you pass the lesson in.",
+ "analogy": "One clerk at a bank opens a letter, looks at the account, writes the reply and checks it. When a wrong letter goes out, nobody knows where the mistake started. With four desks in a line, each desk writes its result on the paper, and the bank sees at which desk it went wrong. Where it breaks: a clerk remembers past mistakes. Each model call starts fresh, unless you pass the lesson in.",
  "diagram": "<svg viewBox=\"0 0 520 230\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Routing on the left: a router sends a question to one of three handlers. Evaluator-optimizer on the right: a writer and a judge loop until a pass\"><text class=\"t\" x=\"8\" y=\"18\" font-size=\"13\" text-anchor=\"start\">Routing</text><text class=\"t\" x=\"360\" y=\"18\" font-size=\"13\" text-anchor=\"start\">Evaluator-optimizer</text><rect class=\"bx\" x=\"8\" y=\"88\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"56.0\" y=\"112.0\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect class=\"bxt\" x=\"124\" y=\"88\" width=\"84\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"166.0\" y=\"112.0\" font-size=\"13\" text-anchor=\"middle\">Router</text><rect class=\"bxg\" x=\"232\" y=\"30\" width=\"104\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"284.0\" y=\"54.0\" font-size=\"13\" text-anchor=\"middle\">Billing</text><rect class=\"bxg\" x=\"232\" y=\"88\" width=\"104\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"284.0\" y=\"112.0\" font-size=\"13\" text-anchor=\"middle\">Payments</text><rect class=\"bxg\" x=\"232\" y=\"146\" width=\"104\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"284.0\" y=\"170.0\" font-size=\"13\" text-anchor=\"middle\">Other</text><line class=\"ln\" x1=\"104\" y1=\"108\" x2=\"121\" y2=\"108\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"208\" y1=\"104\" x2=\"229\" y2=\"52\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"208\" y1=\"108\" x2=\"229\" y2=\"108\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"208\" y1=\"112\" x2=\"229\" y2=\"164\" marker-end=\"url(#ar)\"/><rect class=\"bxt\" x=\"360\" y=\"34\" width=\"152\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"436.0\" y=\"58.0\" font-size=\"13\" text-anchor=\"middle\">Writer</text><rect class=\"bxo\" x=\"360\" y=\"106\" width=\"152\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"436.0\" y=\"130.0\" font-size=\"13\" text-anchor=\"middle\">Judge</text><rect class=\"bxg\" x=\"360\" y=\"178\" width=\"152\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"436.0\" y=\"202.0\" font-size=\"13\" text-anchor=\"middle\">Pass</text><line class=\"ln\" x1=\"400\" y1=\"74\" x2=\"400\" y2=\"103\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"480\" y1=\"106\" x2=\"480\" y2=\"77\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"474\" y=\"94\" font-size=\"11\" text-anchor=\"end\">fix this</text><line class=\"ln\" x1=\"436\" y1=\"146\" x2=\"436\" y2=\"175\" marker-end=\"url(#ar)\"/></svg>",
  "diagram_caption": "Routing sends each question to one handler. Evaluator-optimizer loops a writer and a judge until the draft passes.",
  "worked": {
@@ -281,7 +302,7 @@
     "lang": ""
    },
    {
-    "say": "Not every question is about statements. Put a router in front, so that payment questions and anything else go elsewhere. The router is one cheap call that returns a single word.",
+    "say": "Not every question is about statements. Put a router in front, so that payment questions and anything else go elsewhere. The router is one cheap call that returns a single word. Give it one example for each label, and test it alone.",
     "code": "",
     "lang": ""
    },
@@ -296,7 +317,7 @@
     "lang": ""
    },
    {
-    "say": "Name the pattern that you did not use. No orchestrator is necessary, because the steps are known. The design is a router, then a chain, then an evaluator, with about 3 model calls for each question.",
+    "say": "Name the pattern that you did not use. No lead model is necessary, because the steps are known. The design is a router, then a chain, then a writer with a check, with about 3 model calls for each question.",
     "code": "",
     "lang": ""
    }
@@ -323,7 +344,7 @@
   }
  ],
  "kotlin": "Each pattern is ordinary Kotlin around small AI services. Routing is an AI service that returns an enum, plus a `when` on the result. Chaining is several calls to AI services in a row, with checks between them. Parallel checks fit coroutines, or `Uni.combine()` from Mutiny in Quarkus. Evaluator-optimizer is a loop with a judge AI service that returns a small data class. Quarkus LangChain4j output guardrails also give you a built-in evaluator loop. A failed check can ask the model to try again, 3 times by default. For plan-then-execute, let an AI service return a list of step data classes. Check every step with a plain `when` on the tool name before you run any of them. LangChain4j also caps agent loops with `maxToolCallingRoundTrips`, which defaults to 100, so set a much lower value. Check the current Quarkus LangChain4j docs for exact names.\n\n```kotlin\n// Parallel checks: total time is about the slowest call.\nsuspend fun review(reply: String, judge: ReplyJudge): Map<String, Boolean> = coroutineScope {\n    val polite = async(Dispatchers.IO) { judge.isPolite(reply) }\n    val promises = async(Dispatchers.IO) { judge.promisesRefund(reply) }\n    val clear = async(Dispatchers.IO) { judge.isClear(reply) }\n    mapOf(\"polite\" to polite.await(), \"promises\" to promises.await(), \"clear\" to clear.await())\n}\n\n```",
- "mistake": "A team starts with orchestrator-workers or many agents for a task that a chain or a router can handle. The research team of Anthropic saw early versions start 50 subagents for simple questions. Multi-agent runs used about 15 times the tokens of chat. Pick the simplest pattern that passes your evals, and add one piece at a time.",
+ "mistake": "A team starts with a lead model and many agents for a task that one good prompt, a chain or a router can do. The research team of Anthropic saw early versions start 50 subagents for simple questions. Start with one call. Add a pattern only when a test shows that you need it.",
  "tie_in": "Maker-checker approval on payment batches is evaluator-optimizer with people in both roles. Routing is your payment router, which picks a rail by amount and type.",
  "task": {
   "title": "Extend your own patterns",
@@ -333,9 +354,9 @@
    "Write 10 test questions with the route that you expect for each, and count how many the router gets wrong.",
    "Turn the `promises` check into a vote: run it 3 times, and keep the majority answer.",
    "In `evaluator_optimizer.py`, add a code check that the amount and the date from the facts appear in the draft. Run it before the judge.",
-   "Run the evaluator loop 5 times, and write down how many rounds each run needed.",
+   "Run the evaluator loop 5 times, and write down how many rounds each run needed. Read each draft that got a PASS: is each fact in it true?",
    "Run `uv run python w08/plan_check.py`. Ask for a payment over $500, and make sure that `check_plan` rejects every plan that the model offers.",
-   "Add one more plan rule: `propose_payment` can appear at most once in a plan. Test it with a plan that pays twice.",
+   "Add `check_sum` from the page to `run()`, with `asked=900.0` for the second task. Run it until the planner tries two payments or a smaller one.",
    "Count the model calls for each request: for routing, for the review with a vote and for the evaluator loop.",
    "Commit your work: `git add -A && git commit -m \"w08d5\"`."
   ],
@@ -343,19 +364,19 @@
    "Route on `label.lower()`, and keep a safe default, so that an odd label never crashes the router.",
    "A regex such as `\\$\\d+\\.\\d{2}` finds dollar amounts in the facts and in the draft."
   ],
-  "done_when": "You are done when the router scores at least 9 of 10 on your questions and `check_plan` rejects a double payment. You also have a count of calls for each pattern."
+  "done_when": "You are done when the router scores at least 9 of 10 on your questions. `check_sum` must reject a plan that splits or lowers the payment. You also have a count of calls for each pattern."
  },
  "explain_back": {
   "prompt": "Explain to a teammate, in 3 to 4 sentences, how you choose between routing, parallelization and orchestrator-workers. Mention the cost.",
   "answer": "I use routing when inputs fall into clear types, and each type needs its own prompt or model. It costs one cheap extra call. I use parallelization when several checks or parts do not depend on each other. That saves time, but not money. I use orchestrator-workers only when the subtasks depend on what the first steps find. It can use about 15 times the tokens of chat, so a chain or a router comes first."
  },
  "recap": [
-  "Every pattern builds on an augmented LLM. Pick the simplest one that passes your evals.",
-  "Chaining fixes the steps, and routing labels first. Parallel calls cut the wait, but not the cost.",
-  "Orchestrator-workers suits subtasks that nobody can list in advance, and it costs many times the tokens.",
-  "Evaluator-optimizer needs clear criteria, code checks first and a round cap.",
-  "Plan first, check the plan in code, run it, and plan again after a failure, up to a cap.",
-  "A single agent fails through bad plans, wrong tools, bad arguments, wasted steps and no stop."
+  "Start with one call and a clear rule. Add a pattern only when a test shows that you need it.",
+  "A chain gives each step its own result and its own score, so you repair one step at a time.",
+  "Routing labels first. Parallel calls cut the wait, but not the cost.",
+  "A lead with workers is for steps that nobody can list before, and it can use 15 times the tokens of a chat. Limit it in code.",
+  "A judge is a model too. Test it on replies that you graded yourself, and cap its rounds.",
+  "Let the model write the plan first, and let code check it: each step, the sum, and the amount asked."
  ],
  "check": [
   {
@@ -408,6 +429,10 @@
   {
    "title": "A practical guide to building agents (OpenAI)",
    "url": "https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf"
+  },
+  {
+   "title": "Create custom subagents (Claude Code docs)",
+   "url": "https://code.claude.com/docs/en/sub-agents"
   }
  ],
  "before": [
@@ -502,6 +527,6 @@
   ]
  },
  "form": "one-video",
- "lead": "Nina asks why she paid a late fee. One big prompt does the full job, and its reply is wrong. Nobody can see which part of the prompt failed, so nobody knows what to repair.",
+ "lead": "An AI system can start fifty helpers for one small question, and you pay for all of them. The opposite is one large prompt that does four jobs, and hides which one failed. Nina, a developer, finds the size between them.",
  "video": "w08d5-concept"
 }

@@ -6,123 +6,154 @@
    "title": "One prompt, four jobs",
    "beats": [
     {
-     "text": "Nina asks the bill bot about a late fee."
+     "text": "A customer asks the bill bot for a refund."
     },
     {
-     "text": "One big prompt labels, looks up, writes and checks."
+     "text": "The code of Nina sends the message and one large prompt to the model."
     },
     {
-     "text": "The reply is wrong, and nobody can see which job failed."
+     "text": "One text comes back. It breaks a rule, and nothing shows why."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "One call returns one text. It hides all steps before it."
+   ]
+  },
+  {
+   "title": "Four small steps in a chain",
+   "beats": [
+    {
+     "text": "Now the message goes to a small call that returns only a label."
+    },
+    {
+     "text": "The next call finds the two payments, and the last one writes the reply."
+    },
+    {
+     "text": "Each result goes into the log, so each step gets a score."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Split the work into small calls. Then you can see which one fails."
+    "Repair one step at a time, and count again after each change."
    ]
   },
   {
-   "title": "Your code fixes the shape",
+   "title": "Routing and parallel calls",
    "beats": [
     {
-     "text": "Now a small first call returns one word: billing."
+     "text": "A question about a fee comes in, and the router returns the word billing."
     },
     {
-     "text": "Your code sends the question to the billing prompt."
+     "text": "The code picks the billing prompt. The payment prompt stays quiet."
     },
     {
-     "text": "Then three checks read the draft at the same time."
-    },
-    {
-     "text": "One check finds a promise, so the draft does not go out."
+     "text": "Three checks read the reply at the same time, and one of them finds a promise."
     }
    ],
    "rule": [
-    "warn",
-    "Watch out",
-    "Parallel checks cut the wait. You still pay for each call."
+    "tip",
+    "Tip",
+    "Send an unknown label to a safe reply."
    ]
   },
   {
    "title": "A lead splits the task",
    "beats": [
     {
-     "text": "Nina asks for more: compare a bank payment with a card payment."
+     "text": "The next question has no list of steps."
     },
     {
-     "text": "A lead model picks the parts itself: cost and speed."
+     "text": "The lead model writes the parts, and the code keeps four of them at most."
     },
     {
-     "text": "Two workers answer at the same time, and the lead merges the answers."
+     "text": "The workers answer at the same time, and the lead joins the answers."
     }
    ],
    "rule": [
     "warn",
     "The cost",
-    "Research systems of this shape used about 15 times the tokens of a chat."
+    "The lead decides how many workers start. Limit the number in code."
    ]
   },
   {
-   "title": "Write, grade, try again",
+   "title": "One writes, one judges",
    "beats": [
     {
-     "text": "For her next payment, a writer drafts a short reply."
+     "text": "The writer sends a draft to the judge."
     },
     {
-     "text": "Code counts the words first, for free."
+     "text": "The judge has the rule. It says fail, and it gives the reason."
     },
     {
-     "text": "Then a judge finds that the draft has no date."
-    },
-    {
-     "text": "The writer tries again, and round 2 passes.",
-     "say": "The writer tries again, and round two passes."
+     "text": "The second draft passes. After 3 rounds, a person takes over.",
+     "say": "The second draft passes. After three rounds, a person takes over."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Set a cap. After 3 rounds with no pass, a person takes over."
+    "Grade some replies yourself, and compare them with the judge."
    ]
   },
   {
-   "title": "Check the plan first",
+   "title": "Check the plan in code",
    "beats": [
     {
-     "text": "Now Nina wants to pay $900, so a planner writes every step first.",
-     "say": "Now Nina wants to pay nine hundred dollars, so a planner writes every step first."
+     "text": "The planner writes a plan with two payments: $500 and $400.",
+     "say": "The planner writes a plan with two payments: five hundred and four hundred dollars."
     },
     {
-     "text": "Code reads the plan, but the limit for a payment is $500.",
-     "say": "Code reads the plan, but the limit for a payment is five hundred dollars."
+     "text": "The code adds them up, and the sum is over the limit."
     },
     {
-     "text": "So nothing runs, and the planner writes a new plan."
+     "text": "The gate stays closed. No tool runs, and the reason goes back to the planner."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "A model is a weak checker of its own plan. Plain code is exact."
+    "Code checks only the rules that you wrote. Check the sum too."
    ]
   },
   {
    "title": "Count the failures",
    "beats": [
     {
-     "text": "Now run each task several times, and keep a score."
+     "text": "Run each task several times."
     },
     {
      "text": "Look at the end state: is the payment really there?"
     },
     {
-     "text": "Count the rejected plans, and then the steps and the tokens."
+     "text": "Write down the rejected plans, the steps and the tokens."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "Name each kind of failure. Each one needs its own check."
+   ]
+  },
+  {
+   "title": "Which pattern do you need?",
+   "beats": [
+    {
+     "text": "Nina makes the rule in her large prompt clear, and she runs the tests again."
+    },
+    {
+     "text": "One call passes now, so she adds nothing."
+    },
+    {
+     "text": "A router comes only when a new kind of message fails the tests."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Take the smallest pattern that passes your tests."
    ]
   }
  ]
