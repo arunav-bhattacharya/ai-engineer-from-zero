@@ -6,18 +6,16 @@
    "title": "Three ads that sound alike",
    "beats": [
     {
-     "text": "Sam gets three job ads, and the titles all sound alike."
+     "text": "Three job ads are on the desk of Sam. Each one is about a different place on this map."
     },
     {
-     "text": "A data scientist starts with business data, and ships reports."
+     "text": "The reports come from a data scientist."
     },
     {
-     "text": "An ML engineer starts with training data, and ships a trained model.",
-     "say": "An M L engineer starts with training data, and ships a trained model."
+     "text": "The model comes from an ML engineer, and often from a different company."
     },
     {
-     "text": "An AI engineer starts with that model, and ships a product.",
-     "say": "An A I engineer starts with that model, and ships a product."
+     "text": "The assistant between the model and the customers comes from an AI engineer."
     }
    ],
    "rule": [
@@ -30,16 +28,14 @@
    "title": "What the ads ask for",
    "beats": [
     {
-     "text": "A study read 889 ads for AI engineers.",
-     "say": "A study read eight hundred and eighty-nine ads for A I engineers."
+     "text": "Now put the 889 ads of the study on the same map.",
+     "say": "Now put the eight hundred and eighty-nine ads of the study on the same map."
     },
     {
-     "text": "About 70% of the roles build an app on a model.",
-     "say": "About seventy percent of the roles build an app on a model."
+     "text": "Seven of ten belong to the assistant in the middle."
     },
     {
-     "text": "Under 2% of them train the model.",
-     "say": "Under two percent of them train the model."
+     "text": "Fewer than two of a hundred belong to the model."
     }
    ],
    "rule": [
@@ -49,42 +45,19 @@
    ]
   },
   {
-   "title": "A week with real outputs",
-   "beats": [
-    {
-     "text": "So Sam spends his week with the outputs of the support assistant."
-    },
-    {
-     "text": "He reads 40 real chats and writes down each error.",
-     "say": "He reads forty real chats and writes down each error."
-    },
-    {
-     "text": "Then he changes one thing, and the evals test it."
-    },
-    {
-     "text": "A good change goes to the customers, and he watches the cost."
-    }
-   ],
-   "rule": [
-    "warn",
-    "The gap",
-    "Two teachers of evals spend 60 to 80% of their time on errors and evals. Only 4.5% of the ads mention evaluation."
-   ]
-  },
-  {
    "title": "What you already know",
    "beats": [
     {
-     "text": "The model is slow, it costs money, and it is sometimes wrong."
+     "text": "The assistant calls the model over the network, so a call can fail."
     },
     {
-     "text": "Sam knows how to handle that, with retries, limits and logs."
+     "text": "Sam writes the same code as for each external service: retry, wait and log."
     },
     {
-     "text": "One thing is new: the same question can get two right answers."
+     "text": "Two customers get the same date in different words."
     },
     {
-     "text": "So an eval checks the due date, and the other words can change."
+     "text": "So the check behind the assistant looks only for the date."
     }
    ],
    "rule": [
@@ -94,16 +67,38 @@
    ]
   },
   {
-   "title": "Does it need AI?",
+   "title": "A week with real outputs",
    "beats": [
     {
-     "text": "A payment amount must be exact each time, so plain code computes it."
+     "text": "Forty saved chats come from the assistant to Sam."
     },
     {
-     "text": "But customers write one problem in many ways, and there a model fits."
+     "text": "In one of them, the search went to the wrong help page."
     },
     {
-     "text": "A demo takes a weekend, and reliable behavior takes months."
+     "text": "Sam sends his new version to the evals, and not yet to a customer."
+    },
+    {
+     "text": "The result comes back better than before, so the new version goes into the assistant."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The gap",
+    "Two teachers of evals spend 60 to 80% of their time on errors and evals. Only 4.5% of the ads mention evaluation."
+   ]
+  },
+  {
+   "title": "Does it need a model?",
+   "beats": [
+    {
+     "text": "The model is one box on this map, and many requests do not need it."
+    },
+    {
+     "text": "A sum goes to plain code, and comes back exact."
+    },
+    {
+     "text": "A message in free words goes to the model."
     }
    ],
    "rule": [
@@ -116,22 +111,41 @@
    "title": "Six lines before code",
    "beats": [
     {
-     "text": "Before Sam writes code, he writes six lines about the project."
+     "text": "The six lines are next to the assistant, before it has any code."
     },
     {
-     "text": "They name the user, the allowed action and the work by hand today."
+     "text": "Two of them are for the customer: who may come in, and what is allowed."
     },
     {
-     "text": "They also name the cost limit, the worst error and when to stop."
+     "text": "Two are for the assistant: how much it may cost, and when it must stop."
     },
     {
-     "text": "Later, each line becomes a test."
+     "text": "Later, the evals use the same six lines."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "Put a number in each limit. A limit with no number cannot become a test."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Start at the customers: their chats go to Sam."
+    },
+    {
+     "text": "Then each new version passes the evals, also after a small change."
+    },
+    {
+     "text": "A version from a demo did not go this way yet, so do not release it."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Do this",
+    "Write the six lines of one feature today, with a number in each limit."
    ]
   }
  ]

@@ -3,7 +3,7 @@
  "lesson": "w01d1",
  "title": "What an AI engineer does",
  "claim": "An AI engineer builds a product on a model that someone else trained.",
- "idea": "Sam gets three job ads that sound alike. He sorts them with two questions: what does the person start with, and what does the person ship? It is like a car. One person builds the engine, one studies the trips, and one buys the engine and builds the car around it. The AI engineer is the builder of the car. Most of the work is to read real outputs and to test each change.",
+ "idea": "Sam is a backend developer. His team wants a support assistant, and his manager sends him three job ads that sound alike. A comparison with a car sorts them: one person builds the engine, one studies the trips, and one buys the engine and builds the car. The AI engineer builds the car. Then Sam does the job for one week: he reads real chats in the trace tool, changes one script, runs the evals and opens a pull request.",
  "map": [
   [
    "The model",
@@ -27,12 +27,83 @@
   ]
  ],
  "limits": [
-  "An engine gives nearly the same power each time. A model can give another sentence for the same question. Steps 11 to 13 show it.",
-  "The numbers of the ads come from the study on the page. A model sorted the ads, so they are close estimates."
+  "An engine gives nearly the same power each time. A model can give a different sentence for the same question. Steps 5 and 9 show it.",
+  "The numbers of the ads come from the study on the page. A model sorted the ads, so they are close estimates.",
+  "The week is a sketch, because no study measures the hours. The help pages and the ten questions are a small example, but the two eval results are from real runs."
  ],
- "poster": "4.8",
+ "poster": "14.6",
+ "view": {
+  "analogy": [
+   5,
+   6
+  ],
+  "back": [
+   10
+  ],
+  "where": [
+   9,
+   11,
+   14
+  ],
+  "hard": {
+   "which job starts where": [
+    3,
+    4
+   ],
+   "what a model is": [
+    3
+   ],
+   "one question has two right answers": [
+    10
+   ],
+   "why a wrong piece gives a wrong answer": [
+    11,
+    12
+   ],
+   "how to know that a change is better": [
+    13
+   ]
+  },
+  "job": [
+   11,
+   14
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   17
+  ],
+  "open": [
+   1
+  ]
+ },
  "say": {},
+ "fine": [
+  "learning",
+  "training",
+  "writing"
+ ],
  "steps": [
+  {
+   "title": "A great demo, a wrong answer",
+   "picture": "A customer, and a large white block, the AI model. In the demo, good answers come out of it. Then a real question gets a wrong answer: the card turns to clay and falls. Three blue parts lock around the block: your rules, tests, limits. Now the right answer comes out.",
+   "open": {
+    "problem": "A strong AI model gives wrong answers in a real product, because the parts around it are missing.",
+    "topic": "The AI engineer",
+    "promise": "You see how three jobs differ, what one week looks like, and what you know already."
+   },
+   "lines": [
+    "You connect an AI model to your payment app, and in the demo, each answer looks great.",
+    "Then a real customer writes: I paid two times. When do I get my money back?",
+    "The app says that it tries the payment again in three days. This answer is wrong.",
+    "The model writes well, but it does not know the rules of your company.",
+    "So someone must build the parts around it: your rules, tests for the answers, and a cost limit.",
+    "This is the job of an AI engineer: to build a product on a model that someone else trained.",
+    "In this video, you compare this job with two others, and you follow one week of the work.",
+    "And you see how much of it a developer knows already."
+   ]
+  },
   {
    "title": "Three ads for one job",
    "beat": "QUESTION",
@@ -40,11 +111,10 @@
    "picture": "Sam, the message of his manager and three job ads. One question stays open.",
    "lines": [
     "Sam is a backend developer at a bill-payment company, and his manager sends him three job ads.",
-    "The manager has one question: which of these people does the team need?",
+    "The manager has one question: which of these three jobs does the team need?",
     "The three titles sound alike, but the people do very different work.",
     "So what does an AI engineer do all week?",
-    "And how much of that does a backend developer know already?",
-    "Keep that question in mind."
+    "And how much of that does a backend developer know already?"
    ]
   },
   {
@@ -59,7 +129,8 @@
     "And what does this person ship?",
     "A data scientist starts with business data, and ships reports, forecasts or a small predictor.",
     "A machine learning engineer starts with training data, and ships a trained model.",
-    "Training means that a program sees a very large number of examples, and changes until its guesses get good."
+    "A model is a program that sees very many examples, and changes until its guesses get good.",
+    "This work with the examples is called training."
    ]
   },
   {
@@ -76,18 +147,37 @@
   },
   {
    "title": "Engine, trips, car",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "Sam and his manager. An engine on its stand, a desk with trips, a workshop with a car. Then each role gets its name card.",
+   "picture": "3D: Sam and his manager. An engine on its stand, a desk with trips, a workshop with a car. Each person has a name card with the work.",
    "lines": [
     "Sam explains the choice to his manager with a car.",
     "The first person builds engines, and this work takes a long time.",
     "The second person studies many trips, and learns how people drive.",
     "The third person buys a finished engine, and builds a car around it.",
-    "The model is the engine, so a machine learning engineer builds it.",
+    "The third person ends with a car that customers can drive."
+   ]
+  },
+  {
+   "title": "Where does the car stop?",
+   "picture": "A test track. The car brakes two times and stops in two places. Both are before the white line.",
+   "lines": [
+    "This person must also test the car.",
+    "A driver tests the brakes two times at the same speed.",
+    "The car stops in a slightly different place each time, and both stops are good.",
+    "So the test does not ask for one exact place.",
+    "It asks if the car stops before the white line."
+   ]
+  },
+  {
+   "title": "Each job gets its place",
+   "picture": "The three places again, now with the names of the jobs. The brake test gets the name eval.",
+   "lines": [
+    "Now each job gets its place.",
+    "The model is the engine, and a machine learning engineer builds it.",
     "The data scientist is the person who studies the trips.",
-    "The AI engineer builds the car, so that customers can drive it safely.",
-    "So the team needs the person who builds the car."
+    "The AI engineer builds the car around the engine. The car is the product.",
+    "The brake test has a name too: an eval.",
+    "An eval is a saved question, with a check on the answer of the model.",
+    "So the team needs the person who builds the car: an AI engineer."
    ]
   },
   {
@@ -110,56 +200,6 @@
    }
   },
   {
-   "title": "The skills in the ads",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Bars with the shares of the study: RAG, prompts, LLM APIs. Then Python with 82.5 percent.",
-   "lines": [
-    "The skills in the ads agree with this.",
-    "The ads ask most for RAG, which finds the right parts of your documents for the model.",
-    "Then come prompts, and calls to model APIs.",
-    "Python is the main language, in more than eighty percent of the ads.",
-    "So learn to build on a model first.",
-    "Leave the training of models for later."
-   ]
-  },
-  {
-   "title": "Read real outputs first",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The conversations as cards. Then the notes go into groups, and the largest group gets the highlight.",
-   "lines": [
-    "Now follow Sam through one week.",
-    "This week is a sketch, because no study measures the hours.",
-    "On the first day, he reads forty real conversations of the support assistant, and he notes each mistake.",
-    "Then he puts the notes in groups.",
-    "The largest group is \"found the wrong document\", so this week he works on the search."
-   ]
-  },
-  {
-   "title": "One change, then the evals",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A document in new pieces, the saved questions with a check on each answer, then the way to the customers and the cost.",
-   "lines": [
-    "He changes how the documents are divided.",
-    "Then he runs his evals, a set of saved questions with a check on each answer.",
-    "At the end of the week, the change goes to customers, and he watches the cost."
-   ]
-  },
-  {
-   "title": "Little time for prompts",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "One bar for the development time with 60 to 80 percent, one bar for the ads with 4.5 percent.",
-   "lines": [
-    "Very little of this week is prompt writing.",
-    "Two teachers of evals say that they spend sixty to eighty percent of their development time on errors and evaluation.",
-    "But under five percent of the ads name evaluation.",
-    "Read real outputs first, and test each change."
-   ]
-  },
-  {
    "title": "One more slow service",
    "beat": "MAP",
    "shows": "Flat",
@@ -174,43 +214,66 @@
   },
   {
    "title": "Two answers to one question",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The agent asks two times for one payment. Then one question with two answers, and the exact test fails.",
+   "picture": "One question gets two answers. The exact test fails on the second one. The eval checks only the fact.",
    "lines": [
-    "One old skill becomes more important.",
-    "An agent is a model that asks your code to run functions.",
-    "It can ask for the same payment twice, so a repeated call must not pay two times.",
-    "One thing is new.",
-    "Ask twice when a bill is due, and you can get two different sentences.",
-    "Both can be right.",
-    "A normal test compares the exact text, so it fails on one of them."
+    "One thing is new for Sam.",
+    "He asks the assistant two times when a bill is due, and he gets two different sentences.",
+    "Both are right, because both name the fifth.",
+    "A normal test compares the exact text, so it fails on the second sentence.",
+    "An eval checks only the fact: does the answer name the fifth?",
+    "Both sentences pass, and an answer with a wrong date fails.",
+    "Think of the brake test: the place can change, but the car must stop before the line."
    ]
   },
   {
-   "title": "Where does the car stop?",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "A test track. The car brakes two times and stops in two places. Both are before the white line.",
+   "title": "Read real chats first",
+   "picture": "The trace tool with a list of chats and one open trace: the question, the piece that the search found, the wrong answer. Then the notes in groups.",
    "lines": [
-    "The builder of a car has the same problem.",
-    "A driver tests the brakes two times at the same speed.",
-    "The car stops in a slightly different place each time, and both stops are good.",
-    "So the test does not ask for one exact place.",
-    "It asks if the car stops before the white line."
+    "Sam takes the job, and he builds a first version of the assistant.",
+    "Now customers use it. Follow Sam through one week.",
+    "On the first day, he opens the trace tool. A trace is the saved record of one chat.",
+    "He reads forty chats, and he writes a note for each mistake.",
+    "One customer paid the same bill twice, and asks when the money comes back.",
+    "The assistant says: we try the payment again after three days. This is wrong.",
+    "The trace shows why: the search found the wrong part of the help pages.",
+    "This is the largest group of his notes, so this week he works on the search."
    ]
   },
   {
-   "title": "Test the fact",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The two answers and a wrong one go through the check for the 5th. Two pass, one fails.",
+   "title": "Change one thing",
+   "picture": "The editor with the script that cuts the help pages. At the right the help page: first cut in the middle of a rule, then cut at the headings.",
    "lines": [
-    "The answers of the assistant need the same kind of test.",
-    "An eval checks the fact in the answer, such as the due date.",
-    "Both sentences name the fifth, so both pass.",
-    "An answer that only names a late fee does not pass.",
-    "So test the fact, and let the words change."
+    "On the second day, Sam opens the script that cuts the help pages into pieces.",
+    "The assistant searches these pieces, and the model gets the best one.",
+    "The script makes a cut after one hundred characters, also in the middle of a rule.",
+    "So the rule about refunds is in three pieces, and no piece has all of it.",
+    "Sam changes one line. Now the script cuts at the title of each topic.",
+    "Each piece has one full topic."
+   ]
+  },
+  {
+   "title": "Run the evals",
+   "picture": "The terminal with two runs: the old pieces and the new pieces. At the right one eval: the question and its fact.",
+   "lines": [
+    "Is the new version better? Sam does not guess. He runs his evals.",
+    "He wrote ten questions when he built the assistant, and for each one, the correct fact.",
+    "For the question about the money, the fact is: five business days.",
+    "With the old pieces, seven of the ten answers pass.",
+    "With the new pieces, nine pass, and the answer about the money is right.",
+    "One question still fails, so Sam writes it down for later."
+   ]
+  },
+  {
+   "title": "The change goes live",
+   "picture": "The pull request on GitHub: the change, the reason and the two results. Then the way from a few customers to all customers.",
+   "lines": [
+    "At the end of the week, Sam opens a pull request on GitHub.",
+    "It shows the change, the reason for it, and the two results of the evals.",
+    "A teammate reads it, and approves it.",
+    "At first, only a few customers get the new version.",
+    "Sam watches the traces, and the cost of each chat.",
+    "If both stay good, all customers get it.",
+    "This was his week: read, change one thing, test, and watch."
    ]
   },
   {
@@ -228,72 +291,46 @@
    ]
   },
   {
-   "title": "A demo is not the end",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "A time line: a weekend for a demo, months for reliable behavior. Then the simple rule.",
-   "lines": [
-    "Then plan the time.",
-    "A demo can take a weekend, and reliable behavior takes months.",
-    "If a simple rule works, use the rule."
-   ]
-  },
-  {
    "title": "Six lines before code",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "The brief of the bill-pay helper. The first three lines come in one by one, then the payment waits for the yes of the user.",
+   "picture": "The brief of the bill-pay helper: six lines, and each line comes in at its word.",
    "lines": [
-    "Before Sam writes code, he writes six lines.",
-    "They limit the project.",
-    "The first three name the user, the action that the helper may do, and how people do this work today.",
-    "For example, the helper may prepare a payment, but the payment runs only after the user approves it."
+    "The next feature is a helper that prepares payments in the app.",
+    "Before Sam writes code for it, he writes six lines. They limit the project.",
+    "The first line names the user. The second line says what the helper may do.",
+    "It may prepare a payment, but the user must approve it.",
+    "The third line says how people do this work today.",
+    "The last three are the cost limit, the worst error, and when the helper asks a person.",
+    "Each line becomes a test later, so put a number in each limit.",
+    "You cannot test the word cheap. You can test this: less than one cent for each answer."
    ]
   },
   {
-   "title": "Three limits",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "The same brief. The last three lines come in one by one.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns: three rules to do and three rules not to do, each with its reason.",
    "lines": [
-    "The other three are limits.",
-    "One is the cost for each turn, for example under one cent.",
-    "One is the error that must never happen: a payment without approval.",
-    "The last line says when the helper stops, and gives the case to a person."
-   ]
-  },
-  {
-   "title": "Each line becomes a test",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The real output of the check script. The word cheap gets WEAK, the number gets ok.",
-   "lines": [
-    "Without such lines, a project grows until nobody can test it.",
-    "With them, each line becomes a test later.",
-    "So put a number in each limit.",
-    "The word \"cheap\" cannot become a test."
+    "Three rules help you in this job.",
+    "Read real chats first, because they show you what to repair.",
+    "Change one thing at a time, so that you know what helped.",
+    "Run your evals after each change, because a repair can break a different answer.",
+    "And three things not to do.",
+    "Do not start with the training of models, because very few of these jobs need it.",
+    "Do not use a model where a simple rule works.",
+    "And do not trust a demo: a demo takes a weekend, but reliable behavior takes months."
    ]
   },
   {
    "title": "What an AI engineer does",
-   "beat": "TAKEAWAY",
-   "shows": "Both",
-   "picture": "Sam with the car and the finished list of the lesson. Then the two things to do.",
+   "picture": "The full way: model, assistant, customers, traces, evals. Then the one thing to do today.",
    "lines": [
-    "An AI engineer builds a product on a model that someone else trained.",
-    "Most of the week goes to real outputs, errors and tests.",
-    "Much of the work around the model is backend work that you know.",
-    "Sort a job by what it starts with and what it ships.",
-    "Ask first if a feature needs a model.",
-    "And write six lines before you write code.",
-    "Now go to the page, and run the script that sorts the three ads.",
-    "Then write the six lines for your own project."
+    "Now look at the full picture.",
+    "An AI engineer takes a model that someone else trained, and builds a product with it.",
+    "Real customers use the product, and each chat leaves a trace.",
+    "The traces show the mistakes, and one change repairs the largest group.",
+    "The evals test the change, and then it goes to the customers.",
+    "Then this circle starts again.",
+    "Now it is your turn. Take one feature that you want to build with a model.",
+    "Write its six lines today, with a number in each limit."
    ]
   }
- ],
- "fine": [
-  "learning",
-  "training",
-  "writing"
  ]
 }

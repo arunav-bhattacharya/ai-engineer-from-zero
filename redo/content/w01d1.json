@@ -2,7 +2,7 @@
  "id": "w01d1",
  "title": "What an AI engineer does",
  "minutes": 38,
- "goal": "By the end, you can sort a job ad into the right role, sketch a typical week, and write six lines that limit your project.",
+ "goal": "By the end, you can sort a job ad into the right role, plan one change, and limit your project with six lines.",
  "guess": {
   "q": "A study read 889 \"AI engineer\" job ads from January 2026. About what share were mainly about training models (classic machine learning)?",
   "options": [
@@ -47,7 +47,7 @@
  "sections": [
   {
    "h": "Three ads that sound alike",
-   "body": "On a Monday, Sam reads the three ads. The titles do not help, because all of these jobs touch models.\n\nA model is a program that learned its behavior from examples. Nobody wrote its rules by hand. In training, you show it a huge pile of examples, and you adjust it, bit by bit, until its guesses get good. For a large model, this can take months and cost millions of dollars, so few teams do it.\n\n**Sort a role by what it starts with and what it ships.**\n\n| Role | Starts with | Ships |\n|---|---|---|\n| Data scientist | Business data | Reports and forecasts, or a focused predictor, like a fraud score or a product recommender |\n| ML (machine learning) engineer | Training data | A trained model, and the pipeline that trains it again, because patterns like fraud change |\n| AI engineer | A model that someone else trained | A product feature built on it |\n\nA fourth role, the AI researcher, invents new models and new ways to train them.\n\nThe AI engineer starts from a foundation model, such as Claude or Qwen. A lab trains it, and other teams build on it.\n\n[\"The Rise of the AI Engineer\"](https://www.latent.space/p/ai-engineer), a 2023 essay by swyx, draws a line at the API of the model. At this point, your code sends text in and gets text back.\n\n- Below the line, ML engineers and researchers work on the training of models.\n- Above the line, AI engineers work on the product and the service around the model.\n\nThe line is soft. AI engineers sometimes fine-tune a model, which means that they train it a little more on their own examples. And researchers sometimes build apps.",
+   "body": "Sam reads the three ads. The titles do not help, because all of these jobs touch models.\n\nA model is a program that learned its behavior from examples. Nobody wrote its rules by hand. In training, you show it a huge pile of examples, and you adjust it, bit by bit, until its guesses get good. For a large model, this can take months and cost millions of dollars, so few teams do it.\n\n**Sort a role by what it starts with and what it ships.**\n\n| Role | Starts with | Ships |\n|---|---|---|\n| Data scientist | Business data | Reports and forecasts, or a focused predictor, like a fraud score or a product recommender |\n| ML (machine learning) engineer | Training data | A trained model, and the pipeline that trains it again, because patterns like fraud change |\n| AI engineer | A model that someone else trained | A product feature built on it |\n\nA fourth role, the AI researcher, invents new models and new ways to train them.\n\nThe AI engineer starts from a foundation model, such as Claude or Qwen. A lab trains it, and other teams build on it.\n\n[\"The Rise of the AI Engineer\"](https://www.latent.space/p/ai-engineer), a 2023 essay by swyx, draws a line at the API of the model. At this point, your code sends text in and gets text back.\n\n- Below the line, ML engineers and researchers work on the training of models.\n- Above the line, AI engineers work on the product and the service around the model.\n\nThe line is soft. AI engineers sometimes fine-tune a model, which means that they train it a little more on their own examples. And researchers sometimes build apps.",
    "refs": [
     {
      "title": "The Rise of the AI Engineer",
@@ -75,9 +75,9 @@
    "next": "How many real jobs are of each kind?",
    "steps": [
     1,
-    4
+    7
    ],
-   "still": "4.9"
+   "still": "7.97"
   },
   {
    "h": "What the ads ask for",
@@ -108,19 +108,52 @@
     "id": "skills",
     "title": "The ads ask for RAG and prompts, and few ask for model training",
     "lead": "The share of 889 ads that ask for each AI skill.",
-    "caption": "The shares come from the AI Shipping Labs study of this part. A model sorted the ads, so treat them as close estimates."
+    "caption": "The shares come from the AI Shipping Labs study of this part. A model sorted the ads, so treat them as close estimates.",
+    "why": "The share of ads for each skill. The film shows the kinds of roles."
    },
    "q": "How many real jobs are of each kind?",
+   "next": "How much of your backend work carries over?",
+   "steps": [
+    8,
+    8
+   ],
+   "still": "8.97"
+  },
+  {
+   "h": "What you already know",
+   "body": "Much of production AI engineering is backend work around one unusual dependency, the model API. It is slow, it costs money per call, and it is sometimes wrong. The ads ask for the skills that handle this, such as retries and cost control.\n\n| You know | In AI work |\n|---|---|\n| API design | Tool design. Agents call your functions, which are named tools, so clear names and inputs matter |\n| Retries and rate limits | The same as for any unreliable dependency |\n| Idempotency (a repeated call has no extra effect) | It matters more, because an agent can call a \"schedule payment\" tool twice |\n| Durable workflows, for example with Temporal: a multi-step job keeps going across crashes and restarts | Long agent runs and human approval steps |\n| SQL and Postgres | Vector search (a search for text by meaning, with lists of numbers) and the storage of test sets |\n| Tracing | Traces are the raw material for evals |\n\nThis mapping comes from the course, not from a survey.\n\nThe biggest new part is that the same input can give a different output. Ask \"When is my bill due?\" twice. You can get \"It is due on the 5th.\" and then \"Your payment is due March 5.\" Both are right, and an exact `assertEquals` fails on one of them.\n\nSo evals replace exact asserts. An eval is a question, the fact of the right answer, and a check:\n\n```python\nquestion = \"I paid twice. When do I get my money back?\"\nfact = \"5 business days\"\n\nanswer = ask(question)      # \"A refund takes up to 5 business days.\"\nprint(\"ok\" if fact in answer else \"FAIL\")\n```\n\nThe answer can use other words around the fact, and the eval still says `ok`. The check has a limit too: \"five business days\" is right, but it gets `FAIL`. Then add a second spelling to the check. For an answer with no single fact, a second model can judge it. The lesson \"LLM as judge\" shows this. w01d2 shows where the variation comes from.",
+   "refs": [
+    {
+     "title": "Building A Generative AI Platform",
+     "url": "https://huyenchip.com/2024/07/25/genai-platform.html",
+     "kind": "read"
+    },
+    {
+     "title": "Patterns for Building LLM-based Systems & Products",
+     "url": "https://eugeneyan.com/writing/llm-patterns/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Watch an exact assert fail",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w01/exact_vs_check.py` two or three times.",
+     "Add a wrong reply, `\"The late fee is $35.\"`, to `PHRASINGS`. Then run it again."
+    ],
+    "expect": "The exact match passes only some runs, such as `exact match passed 3/10`, and the fact check passes `10/10`. With the wrong reply added, the fact check drops below 10, because now it catches a real error."
+   },
+   "q": "How much of your backend work carries over?",
    "next": "What does the work look like from day to day?",
    "steps": [
-    5,
-    6
+    9,
+    10
    ],
-   "still": "6.9"
+   "still": "10.97"
   },
   {
    "h": "A week with real outputs",
-   "body": "You read real outputs, sort the errors, and test each change. No study measures these hours, so this week is a sketch from job ads and from practitioners who write about their work. Sam works on the support assistant of the bill-payment app:\n\n| Day | Work |\n|---|---|\n| Monday | Read 40 real conversations from the past seven days. Note each place where the assistant went wrong |\n| Tuesday | Group the notes. The biggest group is \"found the wrong document\", so retrieval is the focus of this week |\n| Wednesday | Split the documents in another way, so that search can find the one piece that answers. Add 10 test cases, and run the eval suite |\n| Thursday | Try a cheaper model on the same evals, and compare quality and cost |\n| Friday | Ship behind a feature flag. Watch the traces and the cost dashboard |\n| All week | Agree with product and legal on what the assistant can say, and what it must never say |\n\n- Retrieval finds the right document to hand the model.\n- An eval suite is a set of saved test questions with a check on each answer. You run it again after every change.\n- Traces are step-by-step logs of each request.\n\nLittle of that week is prompt writing. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/) teach evals to working engineers. They say that they spend 60 to 80% of their development time on evaluation and error analysis, which is the work of Monday and Tuesday.\n\nYet only 4.5% of the January 2026 ads mentioned evaluation. Job ads seem to lag behind the real work. That gap is good news for you, because few candidates prepare for it.",
+   "body": "Most of the time goes to real outputs and tests, and little to prompts. No study measures these hours, so this week is a sketch from job ads and from practitioners who write about their work. Sam works on the support assistant of the bill-payment app:\n\n| When | Work |\n|---|---|\n| First day | Read 40 real chats in the trace tool. Write a note for each mistake, and group the notes |\n| Second day | Repair the largest group. For Sam this is the search, so he works on `split_docs.py` |\n| Third day | Add test cases, and run the eval suite on the old version and on the new version |\n| Fourth day | Try a cheaper model on the same evals, and compare quality and cost |\n| Last day | Open a pull request. Ship behind a feature flag: a switch that decides who gets the new version. Open the cost dashboard each hour |\n| All week | Agree with product and legal on what the assistant can say, and what it must never say |\n\n- A trace tool shows each request with its steps: the question, what the search found, the full prompt, the answer, the time and the cost.\n- Retrieval finds the right piece of a document to give to the model.\n- An eval suite is a set of saved test questions with a check on each answer. You run it again after every change.\n\nThis is the full change of the second day. Each piece is one match of `PIECE`:\n\n```python\nimport re\n\n# old: PIECE = r\"(?s).{1,100}\"  # 100 characters\nPIECE = r\"(?s)## .+?(?=\\n## |$)\"  # one title, one piece\n\ndef split_docs(text):\n    return re.findall(PIECE, text)\n```\n\nThe search compares the meaning of the question with each piece, and gives each piece a score. These are the real scores for \"I paid twice. When do I get my money back?\":\n\n| Piece | Old cuts | New cuts |\n|---|---|---|\n| Failed payments | 0.715, the best | 0.689 |\n| Refunds | 0.704, 0.681 and 0.680 in three pieces | 0.760, the best |\n\nWith the old cuts, no piece about refunds has the full rule, so a wrong piece wins. With the new cuts, the right piece wins.\n\nThe third day in numbers. This is a real run of ten questions on a small set of example help pages. It uses `nomic-embed-text` for the search and `qwen3.5:4b` for the answers:\n\n| How the pages are cut | Pieces | Evals that pass |\n|---|---|---|\n| After 80 characters | 20 | 6 of 10 |\n| After 100 characters | 16 | 7 of 10 |\n| After 150 characters | 11 | 6 of 10 |\n| After 200 characters | 8 | 9 of 10 |\n| At each title | 7 | 9 of 10 |\n\nRead the row with 200 characters too: it passes as many evals as the cut at each title. So the cut at each title is better than small pieces, but it is not better than each other size. Ten questions are also a very small test. Your own pages can give a different result, and only your own evals can show it.\n\nLittle of that week is prompt writing. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/) teach evals to working engineers. They say that they spend 60 to 80% of their development time on evaluation and error analysis, which is the work of the first day.\n\nYet only 4.5% of the January 2026 ads mentioned evaluation. Job ads seem to lag behind the real work. That gap is good news for you, because few candidates prepare for it.",
    "refs": [
     {
      "title": "AI Evals: Everything You Need to Know",
@@ -144,47 +177,15 @@
     "expect": "First run: `4  wrong doc` at the top, so the focus is 'wrong doc'. Your new type shows `3` and sits second. The focus moves only when a type passes the biggest group."
    },
    "q": "What does the work look like from day to day?",
-   "next": "How much of your backend work carries over?",
-   "steps": [
-    7,
-    9
-   ],
-   "still": "9.9"
-  },
-  {
-   "h": "What you already know",
-   "body": "Much of production AI engineering is backend work around one unusual dependency, the model API. It is slow, it costs money per call, and it is sometimes wrong. The ads ask for the skills that handle this, such as retries and cost control.\n\n| You know | In AI work |\n|---|---|\n| API design | Tool design. Agents call your functions, which are named tools, so clear names and inputs matter |\n| Retries and rate limits | The same as for any unreliable dependency |\n| Idempotency (a repeated call has no extra effect) | It matters more, because an agent can call a \"schedule payment\" tool twice |\n| Durable workflows, for example with Temporal: a multi-step job keeps going across crashes and restarts | Long agent runs and human approval steps |\n| SQL and Postgres | Vector search (a search for text by meaning, with lists of numbers) and the storage of test sets |\n| Tracing | Traces are the raw material for evals |\n\nThis mapping comes from the course, not from a survey.\n\nThe biggest new part is that the same input can give a different output. Ask \"When is my bill due?\" twice. You can get \"It is due on the 5th.\" and then \"Your payment is due March 5.\" Both are right, and an exact `assertEquals` fails on one of them.\n\nSo evals replace exact asserts. An eval checks what matters, such as \"gives the 5th as the due date\". w01d2 shows where the variation comes from.",
-   "refs": [
-    {
-     "title": "Building A Generative AI Platform",
-     "url": "https://huyenchip.com/2024/07/25/genai-platform.html",
-     "kind": "read"
-    },
-    {
-     "title": "Patterns for Building LLM-based Systems & Products",
-     "url": "https://eugeneyan.com/writing/llm-patterns/",
-     "kind": "read"
-    }
-   ],
-   "try": {
-    "title": "Watch an exact assert fail",
-    "minutes": 3,
-    "steps": [
-     "Run `uv run python w01/exact_vs_check.py` two or three times.",
-     "Add a wrong reply, `\"The late fee is $35.\"`, to `PHRASINGS`. Then run it again."
-    ],
-    "expect": "The exact match passes only some runs, such as `exact match passed 3/10`, and the fact check passes `10/10`. With the wrong reply added, the fact check drops below 10, because now it catches a real error."
-   },
-   "q": "How much of your backend work carries over?",
    "next": "Does the feature need a model at all?",
    "steps": [
-    10,
-    13
+    11,
+    14
    ],
-   "still": "13.9"
+   "still": "14.97"
   },
   {
-   "h": "Does it need AI?",
+   "h": "Does it need a model?",
    "body": "**Ask first whether the feature needs a model at all.** Often you decide this. [The People + AI Guidebook of Google](https://pair.withgoogle.com/chapter/user-needs/) points out that a simple rule-based solution often works as well. A model is a poor fit when:\n\n- the result must be the same every time, like a payment amount\n- one mistake costs a lot\n- you must explain every decision in full\n- fast and cheap delivery matters more than what AI adds\n\nA model fits when the input is messy human language, and a nearly right answer still helps. For example, it can sort support messages by topic. \"my autopay didnt go thru??\" and \"Automatic payment failed\" mean the same thing, and no simple rule catches every way to say it.\n\nIf AI does fit, plan for three things:\n\n1. A fast start. A demo can take a weekend.\n2. A slow finish. Reliable behavior takes months. The first generative AI team at LinkedIn (generative AI writes new text) finished about 80% of the basic design in the first month. The last stretch to 95% took four more months ([The New Stack](https://thenewstack.io/5-lessons-from-linkedins-first-foray-into-genai-development/)).\n3. Upkeep. Providers retire models on a schedule, and calls to a retired model fail. [Anthropic gives at least 60 days of notice](https://platform.claude.com/docs/en/about-claude/model-deprecations). So keep your evals ready to run again on the next model.\n\nThe capstone opens with w12d1, which covers planning in depth.",
    "refs": [
     {
@@ -216,14 +217,14 @@
    "q": "Does the feature need a model at all?",
    "next": "Which limits does your own project get?",
    "steps": [
-    14,
+    15,
     15
    ],
-   "still": "14.9"
+   "still": "15.97"
   },
   {
    "h": "Six lines before code",
-   "body": "Write the limits before you write code. A project with no limits grows until nobody can test it.\n\nThe course builds one project, and every section adds a part to it: the RAG bot, the eval suite, the agent and the approval step. The project is a bill-pay helper for Acme BillPay, a made-up bill-payment product. Six lines limit it:\n\n| Line | For the bill-pay helper |\n|---|---|\n| User | A signed-in customer of Acme BillPay, with fake bills |\n| Allowed action | Answer a policy question with a cited source. Look up the user's own bills. Prepare one payment, which runs only after the user approves it |\n| Manual baseline | What a support agent does by hand today. Record the minutes per ticket and the correct answers out of 20 |\n| Cost limit | Under $0.01 for each turn, at example prices |\n| Error to avoid | A payment that runs without approval. The allowed number is zero |\n| Stop condition | Hand off to a person: no source for the answer, a dispute, refund or fee waiver, or a spent budget |\n\nTake the question \"when is my payment due?\" Today a support agent answers it from the bill and the policy page. The helper must do better than this manual baseline, or it is not worth its cost.\n\nEach line becomes a test later. The cost limit becomes a budget check. The error to avoid becomes a safety case that must pass every time. In w12d1 you turn these six lines into a full scope, with metrics at three levels.",
+   "body": "Write the limits before you write code. A project with no limits grows until nobody can test it.\n\nThe course builds one project, and every section adds a part to it: the RAG bot, the eval suite, the agent and the approval step. The project is a bill-pay helper for Acme BillPay, a made-up bill-payment product. Six lines limit it:\n\n| Line | For the bill-pay helper |\n|---|---|\n| User | A signed-in customer of Acme BillPay, with fake bills |\n| Allowed action | Answer a policy question with a cited source. Look up the user's own bills. Prepare one payment, which runs only after the user approves it |\n| Manual baseline | What a support agent does by hand today. Record the minutes per ticket and the correct answers out of 20 |\n| Cost limit | Under $0.01 for each turn, at example prices |\n| Error to avoid | A payment that runs without approval. The allowed number is zero |\n| Stop condition | Hand off to a person: no source for the answer, a dispute, refund or fee waiver, or a spent budget |\n\nTake the question \"when is my payment due?\" Today a support agent answers it from the bill and the policy page. The helper must do better than this manual baseline, or it is not worth its cost.\n\nThe cost limit becomes a budget check. The error to avoid becomes a safety case that must pass every time. In w12d1 you turn these six lines into a full scope, with metrics at three levels.",
    "refs": [],
    "try": {
     "title": "Check the brief",
@@ -242,15 +243,38 @@
     "expect": "The first run marks all six lines `ok` and prints `brief complete`. With no stop condition, that line shows `MISSING`. With `cheap` as the cost limit, it shows `WEAK`, because a limit with no number cannot become a test."
    },
    "q": "Which limits does your own project get?",
-   "next": "The project has its limits now. In w01d2, you look inside the model: how it writes text, and why one question can get two answers.",
+   "next": "Which rules help you from the start?",
    "steps": [
     16,
-    19
+    16
    ],
-   "still": "18.9"
+   "still": "16.97"
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "Which rules help you from the start?",
+   "next": "The project has its limits now. In w01d2, you look inside the model: how it writes text, and why one question can get two answers.",
+   "steps": [
+    17,
+    18
+   ],
+   "still": "18.97",
+   "body": "These habits make the rules work in a real project.\n\nDo this:\n\n1. Give each version of the assistant a number, and save it in each trace. Then you can compare the chats before and after a release.\n2. Put one change into one pull request, with both eval results in its description.\n3. Make a new eval from each wrong chat that you repair: the question of the customer, and the fact of the right answer. After some months, this is your best test set.\n\nDo not do this:\n\n1. Do not take a course in neural networks first. Very few of these jobs are about it. Also as one skill in a list, only 6.4% of the ads name model training.\n2. Do not compare two versions with three questions that you type by hand. Run the same saved set on both.\n3. Do not let the prompt alone protect money, dates and permissions. Check them in code after each answer.\n\nNext, do the task at the end of this lesson: two real job ads, sorted with your own eyes.",
+   "refs": [
+    {
+     "title": "AI Evals: Everything You Need to Know",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    },
+    {
+     "title": "People + AI Guidebook: User needs and defining success (Google PAIR)",
+     "url": "https://pair.withgoogle.com/chapter/user-needs/",
+     "kind": "read"
+    }
+   ]
   }
  ],
- "analogy": "Think of the model as an engine that you buy from a supplier. Each role plays a part:\n\n- The ML engineer designs and builds engines.\n- The data scientist studies trip data to learn how people drive.\n- The AI engineer builds the car around the engine and runs the crash tests, so that real people can drive it safely.\n\nThe analogy breaks in one place. A real engine gives the same output for the same input. This engine can answer the same question differently each time.",
+ "analogy": "Think of the model as an engine that you buy from a supplier. Each role plays a part:\n\n- The ML engineer builds the engine.\n- The data scientist studies trips to learn how people drive.\n- The AI engineer buys the engine, builds the car around it and tests the brakes, so that customers can drive it.\n\nThe brake test is the eval. The car stops in a slightly different place each time, and that is fine. It must only stop before the white line.\n\nThe analogy breaks in one place. An engine gives nearly the same power each time. A model can give a different sentence for the same question.",
  "diagram": "<svg viewBox=\"0 0 520 244\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Three roles. Data scientist: business data to insights. ML engineer: training data to a trained model. AI engineer: a trained model to a product feature.\"><rect class=\"bxt\" x=\"10\" y=\"14\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"88\" y=\"38.5\" font-size=\"13\" text-anchor=\"middle\">Data scientist</text><rect class=\"bx\" x=\"10\" y=\"88\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"88\" y=\"112.5\" font-size=\"13\" text-anchor=\"middle\">Business data</text><rect class=\"bx\" x=\"10\" y=\"162\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"88\" y=\"186.5\" font-size=\"13\" text-anchor=\"middle\">Insights</text><line class=\"ln\" x1=\"88\" y1=\"56\" x2=\"88\" y2=\"84\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"88\" y1=\"130\" x2=\"88\" y2=\"158\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"88\" y=\"226\" font-size=\"11\" text-anchor=\"middle\">SQL, stats, notebooks</text><rect class=\"bxg\" x=\"182\" y=\"14\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"38.5\" font-size=\"13\" text-anchor=\"middle\">ML engineer</text><rect class=\"bx\" x=\"182\" y=\"88\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"112.5\" font-size=\"13\" text-anchor=\"middle\">Training data</text><rect class=\"bx\" x=\"182\" y=\"162\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"186.5\" font-size=\"13\" text-anchor=\"middle\">Trained model</text><line class=\"ln\" x1=\"260\" y1=\"56\" x2=\"260\" y2=\"84\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"260\" y1=\"130\" x2=\"260\" y2=\"158\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"226\" font-size=\"11\" text-anchor=\"middle\">training, MLOps</text><rect class=\"bxo\" x=\"354\" y=\"14\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"432\" y=\"38.5\" font-size=\"13\" text-anchor=\"middle\">AI engineer</text><rect class=\"bx\" x=\"354\" y=\"88\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"432\" y=\"112.5\" font-size=\"13\" text-anchor=\"middle\">Trained model</text><rect class=\"bx\" x=\"354\" y=\"162\" width=\"156\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"432\" y=\"186.5\" font-size=\"13\" text-anchor=\"middle\">Product feature</text><line class=\"ln\" x1=\"432\" y1=\"56\" x2=\"432\" y2=\"84\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"432\" y1=\"130\" x2=\"432\" y2=\"158\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"432\" y=\"226\" font-size=\"11\" text-anchor=\"middle\">prompts, RAG, evals</text></svg>",
  "diagram_caption": "Each role starts somewhere different. The AI engineer starts where the ML engineer stops.",
  "worked": {
@@ -342,9 +366,9 @@
   "Data scientists ship answers, ML engineers ship models, and AI engineers ship products on models.",
   "January 2026 ads: about 70% app building, 28.5% platform support, under 2% model training.",
   "RAG, prompts and model APIs were the top AI asks. Evals were rare in ads, and central in practice.",
-  "A typical week is mostly reading outputs, measuring and fixing.",
-  "Much of an AI system is backend work that you already know.",
-  "Ask first whether AI fits. Demos are fast, the last stretch is slow, and models retire.",
+  "Much of an AI system is backend work that you already know. New: one question can get two right answers, so an eval checks the fact.",
+  "The work is a circle: read real chats, change one thing, run the evals, ship, watch.",
+  "Ask first whether a model fits. Demos are fast, the last stretch is slow, and models retire.",
   "Write six lines before you write code: user, allowed action, manual baseline, cost limit, error to avoid and stop condition. Each line becomes a test."
  ],
  "check": [
@@ -415,8 +439,8 @@
   "learn": [
    "What each role starts with and ships",
    "What 889 job ads ask for",
-   "What a typical week holds",
    "Which backend skills carry over",
+   "How one change goes from a chat to a release",
    "When a feature needs no model",
    "Which six lines limit your project"
   ],
@@ -424,7 +448,7 @@
    {
     "t": "Three ads that sound alike",
     "sec": 0,
-    "b": "Sam gets three job ads, and the titles all sound alike. A data scientist starts with business data, and ships reports. An ML engineer starts with training data, and ships a trained model. An AI engineer starts with that model, and ships a product.",
+    "b": "Three job ads are on the desk of Sam. Each one is about a different place on this map. The reports come from a data scientist. The model comes from an ML engineer, and often from a different company. The assistant between the model and the customers comes from an AI engineer.",
     "c": [
      "insight",
      "Key idea",
@@ -434,7 +458,7 @@
    {
     "t": "What the ads ask for",
     "sec": 1,
-    "b": "A study read 889 ads for AI engineers. About 70% of the roles build an app on a model. Under 2% of them train the model.",
+    "b": "Now put the 889 ads of the study on the same map. Seven of ten belong to the assistant in the middle. Fewer than two of a hundred belong to the model.",
     "c": [
      "tip",
      "Learn this first",
@@ -442,19 +466,9 @@
     ]
    },
    {
-    "t": "A week with real outputs",
-    "sec": 2,
-    "b": "So Sam spends his week with the outputs of the support assistant. He reads 40 real chats and writes down each error. Then he changes one thing, and the evals test it. A good change goes to the customers, and he watches the cost.",
-    "c": [
-     "warn",
-     "The gap",
-     "Two teachers of evals spend 60 to 80% of their time on errors and evals. Only 4.5% of the ads mention evaluation."
-    ]
-   },
-   {
     "t": "What you already know",
-    "sec": 3,
-    "b": "The model is slow, it costs money, and it is sometimes wrong. Sam knows how to handle that, with retries, limits and logs. One thing is new: the same question can get two right answers. So an eval checks the due date, and the other words can change.",
+    "sec": 2,
+    "b": "The assistant calls the model over the network, so a call can fail. Sam writes the same code as for each external service: retry, wait and log. Two customers get the same date in different words. So the check behind the assistant looks only for the date.",
     "c": [
      "insight",
      "The new part",
@@ -462,9 +476,19 @@
     ]
    },
    {
-    "t": "Does it need AI?",
+    "t": "A week with real outputs",
+    "sec": 3,
+    "b": "Forty saved chats come from the assistant to Sam. In one of them, the search went to the wrong help page. Sam sends his new version to the evals, and not yet to a customer. The result comes back better than before, so the new version goes into the assistant.",
+    "c": [
+     "warn",
+     "The gap",
+     "Two teachers of evals spend 60 to 80% of their time on errors and evals. Only 4.5% of the ads mention evaluation."
+    ]
+   },
+   {
+    "t": "Does it need a model?",
     "sec": 4,
-    "b": "A payment amount must be exact each time, so plain code computes it. But customers write one problem in many ways, and there a model fits. A demo takes a weekend, and reliable behavior takes months.",
+    "b": "The model is one box on this map, and many requests do not need it. A sum goes to plain code, and comes back exact. A message in free words goes to the model.",
     "c": [
      "tip",
      "Ask first",
@@ -474,16 +498,26 @@
    {
     "t": "Six lines before code",
     "sec": 5,
-    "b": "Before Sam writes code, he writes six lines about the project. They name the user, the allowed action and the work by hand today. They also name the cost limit, the worst error and when to stop. Later, each line becomes a test.",
+    "b": "The six lines are next to the assistant, before it has any code. Two of them are for the customer: who may come in, and what is allowed. Two are for the assistant: how much it may cost, and when it must stop. Later, the evals use the same six lines.",
     "c": [
      "next",
      "Rule",
      "Put a number in each limit. A limit with no number cannot become a test."
     ]
+   },
+   {
+    "t": "Dos and don’ts",
+    "sec": 6,
+    "b": "Start at the customers: their chats go to Sam. Then each new version passes the evals, also after a small change. A version from a demo did not go this way yet, so do not release it.",
+    "c": [
+     "tip",
+     "Do this",
+     "Write the six lines of one feature today, with a number in each limit."
+    ]
    }
   ]
  },
  "form": "one-video",
- "lead": "Sam is a backend developer at PayRiver, a made-up bill-payment company. His manager forwards three job ads and asks which one the team needs. The titles sound alike, and the wrong choice brings the wrong person.",
+ "lead": "An AI model shines in the demo, and then it gives a real customer a wrong answer. Someone must build the parts around it: your rules, tests and limits. Sam is a backend developer, and he learns this job.",
  "video": "w01d1-concept"
 }

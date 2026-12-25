@@ -57,7 +57,7 @@
   h.AREAS = [['Prompt', -1, -1], ['RAG', -1, 0], ['Evals', -1, 1], ['Tools', 1, -1], ['Production', 1, 0], ['Fine-tuning', 1, 1]];
   h.map = function (cx, cy, mid, t, dx, dy) {
     dx = dx || 158; dy = dy || 118; var s = '';
-    h.AREAS.forEach(function (a, i) { var x = cx + a[1] * dx, y = cy + a[2] * dy, o = t(i, a[0]); s += h.line('M' + (cx + a[1] * 58) + ',' + (cy + a[2] * 26) + ' L' + (x - a[1] * 58) + ',' + (y - a[2] * 22), { on: o.on, wait: o.wait }); });
+    h.AREAS.forEach(function (a, i) { var x = cx + a[1] * dx, y = cy + a[2] * dy, o = t(i, a[0]); s += h.line('M' + (cx + a[1] * (a[2] ? 60 : 78)) + ',' + (cy + a[2] * 37) + ' L' + (x - a[1] * 58) + ',' + (y - a[2] * 22), { on: o.on, wait: o.wait }); });
     s += mid;
     h.AREAS.forEach(function (a, i) { var x = cx + a[1] * dx, y = cy + a[2] * dy, o = t(i, a[0]); s += o.empty ? h.dash(x - 58, y - 22, 116, 44, o, '?') : h.tag(a[0], x, y, o); });
     return s;
@@ -66,4 +66,26 @@
 // no empty places: each object comes in at its word. Only a large sheet or window with its title is there from the start and fills up (o.late: 1 = not)
 (function () {
   var h = KIT.h; h.slot = function () { return ''; };
+})();
+// version 3: the flat parts of the engine (k.work) with the parts of this video: a sheet with two lines, a number, a list of rules
+(function () {
+  var k = KIT, h = k.h, part = k.part, text = k.text, NAVY = k.NAVY, KP = h.KP, B = h.B, t = k.z = Object.assign({}, k.work, { hl: h.hl, dash: h.dash, path: h.line, bar: h.bar, page: h.page, msg: h.msg });
+  t.duo = function (x, y, w, a, b, o, c, o2) {
+    [a, b].forEach(function (q, i) { if (k.tw(q) + (i ? 42 : 48) > w) throw new Error('card too narrow: ' + q); });
+    return part(h.hl(x, y, w, 94, 13) + '<rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="94" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v74" stroke="' + (c || NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, y + 39, a, B), KP(o)) + part(text(x + 24, y + 73, b, { c: 'k' }), KP(o2 || Object.assign({}, o, { now: [] })));
+  };
+  t.num = function (x, y, n, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + n + '</text>', KP(o)); };
+  t.rules = function (Y, H, dos, donts) {
+    var s = '', W = 532, X = [96, 652], HD = 56;
+    [['Do', '#E3EFE3', dos], ['Do not', '#F6E9E3', donts]].forEach(function (c, j) {
+      var x = X[j], o = { on: j ? 5 : 0, wait: 0 };
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(o));
+      c[2].forEach(function (r, i) {
+        var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[0] + ' / ' + r[1]);
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP(o));
+        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + t.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
+      });
+    });
+    return s;
+  };
 })();

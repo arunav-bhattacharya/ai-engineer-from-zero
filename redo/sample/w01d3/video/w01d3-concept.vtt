@@ -1,331 +1,343 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:02.945
-You run a small model on a test server.
+00:00:00.800 --> 00:00:04.485
+Your script asks an AI model: what does a late payment cost?
 
-00:00:03.645 --> 00:00:08.834
-You paste a fee schedule of thirty pages into the prompt, and you ask about a rule on page one.
+00:00:05.185 --> 00:00:09.946
+It sends thirty pages of rules with the question, and the answer stands on page one.
 
-00:00:09.534 --> 00:00:12.380
-The answer comes back, and it sounds sure.
+00:00:10.646 --> 00:00:15.402
+But the server can read only a part of that text, so it cuts off the first pages.
 
-00:00:13.080 --> 00:00:15.983
-The call reports success, and no error shows.
+00:00:16.102 --> 00:00:18.417
+Page one is gone, and nobody tells you.
 
-00:00:16.683 --> 00:00:17.801
-But the answer is wrong.
+00:00:19.117 --> 00:00:25.159
+The model says: the text does not give a price. It sounds sure, it is wrong, and no error comes.
 
-00:00:18.501 --> 00:00:20.204
-So where did page one go?
+00:00:25.859 --> 00:00:31.037
+That is the risk in a model call: the model knows only what arrives in the request of your code.
 
-00:00:20.904 --> 00:00:22.185
-Keep that question in mind.
+00:00:31.737 --> 00:00:36.627
+In this video, you make a call, see how much the model read, and stop a silent cut.
 
-00:00:24.385 --> 00:00:26.620
-To find page one, start with the call itself.
+00:00:39.227 --> 00:00:44.450
+Jack is a developer, and this happens to him at a company that helps people pay their bills.
 
-00:00:27.320 --> 00:00:31.782
-A call to a model is one normal web request, with a JSON text inside.
+00:00:45.150 --> 00:00:49.507
+The model is a program on a server: it reads text, and it writes an answer.
 
-00:00:32.482 --> 00:00:35.123
-The text names the model, and it holds your question.
+00:00:50.207 --> 00:00:53.954
+On his laptop, the script gives the right answer: twenty-five dollars.
 
-00:00:35.823 --> 00:00:39.016
-On your Mac, an app with the name Ollama receives the request.
+00:00:54.654 --> 00:00:59.042
+Then the same script runs on a small test server, and there the answer is wrong.
 
-00:00:39.716 --> 00:00:42.430
-Ollama is free, and it runs open models.
+00:00:59.742 --> 00:01:03.812
+The code and the text are the same, so only the server can make the difference.
 
-00:00:43.130 --> 00:00:45.864
-Anyone can download the numbers that such a model learned.
+00:01:06.012 --> 00:01:09.091
+Pages can also get lost when you send a letter on paper.
 
-00:00:46.564 --> 00:00:51.558
-They run on the graphics processor of your Mac, so your text does not leave the computer.
+00:01:09.791 --> 00:01:14.838
+One day, Jack sent thirty pages to a large office, with a question about page one.
 
-00:00:53.758 --> 00:00:57.958
-Ollama takes requests in the format of Open AI, a large provider.
+00:01:15.538 --> 00:01:19.618
+The scanner of the office pulled some sheets through together, and nobody saw it.
 
-00:00:58.658 --> 00:01:01.567
-So you can use the official Python package of this provider.
+00:01:20.318 --> 00:01:25.090
+So only twelve pages arrived at the desk of the clerk, and page one was not there.
 
-00:01:02.267 --> 00:01:05.093
-You change only two things: the address and the model name.
+00:01:25.790 --> 00:01:29.252
+She read these twelve pages, and she sent him a polite answer.
 
-00:01:05.793 --> 00:01:07.484
-A local call costs nothing.
+00:01:29.952 --> 00:01:33.208
+She did not know about the other pages, so she gave no warning.
 
-00:01:08.184 --> 00:01:10.159
-So make your mistakes here, where they are free.
+00:01:35.408 --> 00:01:39.113
+Jack wrote again, and he asked only this: please make it shorter.
 
-00:01:12.359 --> 00:01:14.684
-Before you write code, do four checks.
+00:01:39.813 --> 00:01:43.834
+But another clerk opened this letter, and he asked: make what shorter?
 
-00:01:15.384 --> 00:01:17.454
-First, ask Ollama for its version.
+00:01:44.534 --> 00:01:48.117
+He never saw the first letter, and he knew only the pages on his desk.
 
-00:01:18.454 --> 00:01:20.529
-Second, list the models on your Mac.
+00:01:48.817 --> 00:01:53.941
+So Jack put copies of the old letters into the envelope, and then the answer was right.
 
-00:01:21.229 --> 00:01:24.565
-The name in your code must match the name in that list exactly.
+00:01:54.641 --> 00:01:56.894
+He also wrote on the envelope: thirty pages.
 
-00:01:25.265 --> 00:01:28.343
-Third, ask the server for the same list over the network.
+00:01:57.594 --> 00:02:01.190
+So a clerk can count the pages, and see at once that some are lost.
 
-00:01:29.043 --> 00:01:31.622
-If the connection is refused, the app does not run.
+00:02:03.390 --> 00:02:05.727
+A call to a model works like this letter.
 
-00:01:32.322 --> 00:01:33.534
-Open it, and try again.
+00:02:06.427 --> 00:02:07.751
+The clerk is the model.
 
-00:01:35.734 --> 00:01:37.714
-The fourth check comes after a call.
+00:02:08.451 --> 00:02:12.881
+The envelope is the request, all the text that your code sends in one call.
 
-00:01:38.414 --> 00:01:40.707
-Ollama can show you the loaded model.
+00:02:13.581 --> 00:02:17.763
+The copies of the old letters are the history, the earlier messages of a chat.
 
-00:01:41.407 --> 00:01:44.400
-The graphics processor must run one hundred percent of it.
+00:02:18.463 --> 00:02:24.035
+The number of pages is the number of tokens, the small pieces of text that a model reads.
 
-00:01:45.100 --> 00:01:50.188
-If the normal processor does a part of the work, the model did not fit, and the replies are slow.
+00:02:24.735 --> 00:02:29.440
+And the clerk knows only the pages on the desk, so the model knows only what it read.
 
-00:01:50.888 --> 00:01:55.998
-The first call after a pause is also slow, because the model loads into memory first.
+00:02:31.640 --> 00:02:36.820
+Each app with a model makes this call: a chat, a review bot, a script that reads logs.
 
-00:01:56.698 --> 00:01:59.805
-So check the server before you search for a fault in your code.
+00:02:37.520 --> 00:02:39.877
+First, look at it on the laptop of Jack.
 
-00:02:02.005 --> 00:02:03.595
-Now send one call.
+00:02:40.577 --> 00:02:44.073
+His script sends one web request to an address on the same computer.
 
-00:02:04.295 --> 00:02:06.323
-Your script sends a list of messages.
+00:02:44.773 --> 00:02:49.173
+Ollama receives it, a free program that runs models on your own computer.
 
-00:02:07.023 --> 00:02:12.495
-The system message holds the rules that always apply, and the user message holds your question.
+00:02:49.873 --> 00:02:53.150
+The request holds the name of the model, and a list of messages.
 
-00:02:13.195 --> 00:02:14.563
-Two useful things come back.
+00:02:53.850 --> 00:02:57.671
+The system message holds the rules, and the user message holds the question.
 
-00:02:15.263 --> 00:02:17.168
-One is the text of the reply.
+00:02:58.371 --> 00:03:02.485
+Ollama gives this text to the model, and the reply goes back to the script.
 
-00:02:17.868 --> 00:02:22.439
-The other is a pair of numbers: how many tokens the model read, and how many it wrote.
+00:03:04.685 --> 00:03:09.142
+Before Jack writes code, he checks Ollama with three commands in the terminal.
 
-00:02:23.139 --> 00:02:27.093
-A token is a small piece of text, and a paid service bills you for each one.
+00:03:09.842 --> 00:03:14.573
+The first one lists the models, and his code must use exactly the same name.
 
-00:02:29.293 --> 00:02:31.286
-One setting surprises people.
+00:03:15.273 --> 00:03:18.565
+The second one asks for the same list with a web request.
 
-00:02:31.986 --> 00:02:33.848
-The course model thinks before it answers.
+00:03:19.265 --> 00:03:22.650
+If the connection is refused, Ollama does not run, so he starts it.
 
-00:02:34.548 --> 00:02:38.331
-It writes working notes first, and those notes count as output tokens.
+00:03:23.350 --> 00:03:26.621
+The third one comes after a call, and it shows the loaded model.
 
-00:02:39.031 --> 00:02:41.634
-So an answer of two sentences can take many seconds.
+00:03:27.321 --> 00:03:30.759
+The graphics chip must run all of the model, or the replies are slow.
 
-00:02:42.334 --> 00:02:46.390
-One line in your script turns the notes off, and then the model answers directly.
+00:03:32.959 --> 00:03:36.255
+This is the script, and it uses the Python package of OpenAI.
 
-00:02:47.090 --> 00:02:49.065
-Read the two token counts on every call.
+00:03:36.955 --> 00:03:41.713
+OpenAI is a large provider of models, and Ollama accepts requests in the same format.
 
-00:02:49.765 --> 00:02:51.641
-They explain your wait, and later your bill.
+00:03:42.413 --> 00:03:46.059
+So Jack changes two things: the address and the name of the model.
 
-00:02:53.841 --> 00:02:57.472
-You ask the model what a late fee is, and you get a good answer.
+00:03:46.759 --> 00:03:52.151
+A key is a secret word for a paid service, but Ollama ignores it, so any word is right here.
 
-00:02:58.172 --> 00:03:00.420
-Then you send three words: make it shorter.
+00:03:52.851 --> 00:03:56.663
+This model writes notes before it answers, and one line turns these notes off.
 
-00:03:01.120 --> 00:03:02.859
-Pause, and make a guess.
+00:03:57.363 --> 00:04:00.549
+The call returns the reply, and the script prints its text.
 
-00:03:05.859 --> 00:03:07.065
-What does the model answer?
+00:04:02.749 --> 00:04:06.126
+The reply brings the text, and it also brings two numbers.
 
-00:03:07.765 --> 00:03:09.442
-It asks what it must shorten.
+00:04:06.826 --> 00:04:09.623
+The first number says how many tokens the model read.
 
-00:03:10.142 --> 00:03:13.808
-The model keeps nothing from the first call, because each call starts fresh.
+00:04:10.323 --> 00:04:13.548
+The second number says how many tokens it wrote.
 
-00:03:14.508 --> 00:03:18.232
-To ask a follow-up question, your script sends the whole chat again.
+00:04:14.248 --> 00:04:18.446
+In our run, the model read forty-four tokens, and it wrote fifty.
 
-00:03:18.932 --> 00:03:23.032
-It sends the rules, the first question, the first answer, and the new request.
+00:04:19.146 --> 00:04:21.541
+A paid service bills you for both of them.
 
-00:03:25.232 --> 00:03:27.636
-You know this from the helpline of a large company.
+00:04:22.241 --> 00:04:26.527
+On your own computer a call is free, but the first number can still find a fault.
 
-00:03:28.336 --> 00:03:31.302
-You call, and you ask about the late fee on your bill.
+00:04:27.227 --> 00:04:29.365
+So write both of them into the log of your app.
 
-00:03:32.002 --> 00:03:35.073
-A man answers the phone, and he explains the fee.
+00:04:31.565 --> 00:04:34.167
+The model keeps nothing from one call to the next one.
 
-00:03:35.773 --> 00:03:39.473
-The next day you call again, and you ask: can I still avoid it?
+00:04:34.867 --> 00:04:39.186
+Jack asks for an explanation of automatic payments, and he gets a good answer.
 
-00:03:40.173 --> 00:03:44.346
-But now another person answers, and she asks: avoid what?
+00:04:39.886 --> 00:04:42.617
+Then he sends only a few words: make it shorter.
 
-00:03:45.046 --> 00:03:48.302
-She does not know you, so you must tell the whole story again.
+00:04:43.317 --> 00:04:46.549
+The model offers to make a text shorter, but it has no text.
 
-00:03:49.002 --> 00:03:53.393
-The person on the phone is the model, and your story is the list of messages.
+00:04:47.249 --> 00:04:52.060
+Now the script sends three messages: the question, the answer, and the new request.
 
-00:03:55.593 --> 00:03:59.123
-So the memory of a chat app is only a list in your code.
+00:04:52.760 --> 00:04:55.142
+This time the model writes one good sentence.
 
-00:03:59.823 --> 00:04:01.280
-That list has a cost.
+00:04:55.842 --> 00:04:59.735
+So your code keeps the history, and it sends all of it in each call.
 
-00:04:01.980 --> 00:04:04.388
-Each turn sends all the old turns again.
+00:05:01.935 --> 00:05:06.646
+Each call also has a limit on its tokens, and the limit is called the context window.
 
-00:04:05.088 --> 00:04:09.066
-So a long chat gets slower, and on a paid service it costs more.
+00:05:07.346 --> 00:05:10.130
+Ollama sets it from the memory of the graphics chip.
 
-00:04:09.766 --> 00:04:11.136
-The model remembers nothing.
+00:05:10.830 --> 00:05:14.903
+The laptop of Jack has a window of about thirty-three thousand tokens.
 
-00:04:11.836 --> 00:04:14.665
-Your code keeps the history, and sends it every time.
+00:05:15.603 --> 00:05:18.318
+The small test server has only about four thousand.
 
-00:04:16.865 --> 00:04:18.399
-Now back to page one.
+00:05:19.018 --> 00:05:23.344
+But the text with the fees needs almost nine thousand, so it does not fit there.
 
-00:04:19.099 --> 00:04:22.230
-Each call has a limit on the number of tokens that it can hold.
+00:05:24.044 --> 00:05:29.406
+Then one part of Ollama, with the name llama CPP, cuts the text and gives no error.
 
-00:04:22.930 --> 00:04:24.995
-This limit is the context window.
+00:05:30.106 --> 00:05:33.944
+It keeps only the end of the text, about half a window, so page one goes away.
 
-00:04:25.695 --> 00:04:30.375
-On a computer with little graphics memory, Ollama sets it to about four thousand tokens.
+00:05:36.144 --> 00:05:39.831
+Now Jack can find the fault on the test server, with three questions.
 
-00:04:31.075 --> 00:04:32.325
-Thirty pages do not fit.
+00:05:40.531 --> 00:05:41.700
+How large is the window?
 
-00:04:34.525 --> 00:04:37.380
-Paper can get lost in the same silent way.
+00:05:42.400 --> 00:05:46.408
+The command ollama ps shows it: about four thousand tokens.
 
-00:04:38.080 --> 00:04:41.652
-You put thirty pages into a scanner, and you send them to an office.
+00:05:47.108 --> 00:05:48.733
+How many tokens did the model read?
 
-00:04:42.352 --> 00:04:45.706
-The scanner pulls some sheets through together, and nobody sees it.
+00:05:49.433 --> 00:05:51.482
+The reply says it: only about two thousand.
 
-00:04:46.406 --> 00:04:50.348
-So the office gets only twelve pages, and page one is not there.
+00:05:52.182 --> 00:05:53.994
+How many tokens does the full text have?
 
-00:04:51.048 --> 00:04:54.475
-A clerk reads these twelve pages, and she sends you a polite answer.
+00:05:54.694 --> 00:05:57.754
+On his laptop, the same text had almost nine thousand.
 
-00:04:55.175 --> 00:04:58.591
-She does not know that pages are missing, so she gives no warning.
+00:05:58.454 --> 00:06:03.121
+So the model on the server is the clerk with twelve pages: it never saw page one.
 
-00:05:00.791 --> 00:05:05.519
-What happens then depends on the runner, the program inside Ollama that runs the model.
+00:06:05.321 --> 00:06:10.120
+The repair is one setting of Ollama, the context length, which is the size of the window.
 
-00:05:06.219 --> 00:05:10.113
-One runner, llama CPP, cuts the text and gives no error.
+00:06:10.820 --> 00:06:16.573
+Jack starts Ollama on the server again, and he gives it a window as large as on his laptop.
 
-00:05:10.813 --> 00:05:13.603
-It keeps a few tokens from the start, and the end of the text.
+00:06:17.273 --> 00:06:21.470
+A larger window needs more memory, so he looks at the loaded model one more time.
 
-00:05:14.303 --> 00:05:17.598
-The model answered from that remainder, and it sounded just as sure.
+00:06:22.170 --> 00:06:24.145
+The graphics chip still runs all of it.
 
-00:05:19.798 --> 00:05:22.397
-The other runner is for Macs with an Apple chip.
+00:06:24.845 --> 00:06:26.961
+Then he sends the same thirty pages again.
 
-00:05:23.097 --> 00:05:24.946
-On the test Mac, it did not cut.
+00:06:27.661 --> 00:06:31.919
+Now the model reads all of the tokens, and the answer is twenty-five dollars.
 
-00:05:25.646 --> 00:05:28.892
-It read a prompt of about seven thousand five hundred tokens.
+00:06:34.119 --> 00:06:38.615
+Jack does not want to compare these numbers by hand each time, so he adds a check.
 
-00:05:29.592 --> 00:05:31.982
-But the window was only about four thousand.
+00:06:39.315 --> 00:06:42.354
+English text has about four characters for each token.
 
-00:05:32.682 --> 00:05:36.775
-But your test server has the first runner, so page one never reached the model.
+00:06:43.054 --> 00:06:47.702
+So the check divides the characters of the text by the tokens that the model read.
 
-00:05:37.475 --> 00:05:40.757
-A cut text gives a confident answer, and no warning.
+00:06:48.402 --> 00:06:53.379
+If the result is more than eight, two times the normal value, a part was not read.
 
-00:05:42.957 --> 00:05:44.273
-The repair is simple.
+00:06:54.079 --> 00:06:58.017
+Then the script stops with a clear error, and no user gets a wrong answer.
 
-00:05:44.973 --> 00:05:49.748
-Open the settings of the Ollama app, and move the context length to thirty-two thousand tokens.
+00:06:58.717 --> 00:07:03.599
+A test sends the same text to another model, which always has a small window, and Ollama cuts it.
 
-00:05:50.448 --> 00:05:52.021
-That is enough for this course.
+00:07:04.299 --> 00:07:07.333
+The check finds the cut, and all three tests pass.
 
-00:05:52.721 --> 00:05:55.056
-A larger window also needs more memory.
+00:07:09.533 --> 00:07:15.386
+The script works now, but is a model on your own computer the right choice? Ask three questions.
 
-00:05:55.756 --> 00:05:57.085
-Then check that it worked.
+00:07:16.086 --> 00:07:18.122
+Do you learn, or do you test an idea?
 
-00:05:57.785 --> 00:06:00.679
-Send the same text again, and compare two numbers.
+00:07:18.822 --> 00:07:21.678
+Then use a local model, because each call is free.
 
-00:06:01.379 --> 00:06:06.278
-One is the count of tokens that the model read, and the other is the size of the window.
+00:07:22.378 --> 00:07:24.599
+Must the text stay on your computer?
 
-00:06:06.978 --> 00:06:09.829
-Also ask for a fact that you know is in the text.
+00:07:25.299 --> 00:07:29.011
+Then use a local model too, because no other company gets the text.
 
-00:06:12.029 --> 00:06:14.335
-In the office, one number finds the gap.
+00:07:29.711 --> 00:07:31.542
+Do real customers need the best answers?
 
-00:06:15.035 --> 00:06:17.589
-You write on the letter that it has thirty pages.
+00:07:32.242 --> 00:07:36.099
+Then compare it with a paid model, because a small local model makes more mistakes.
 
-00:06:18.289 --> 00:06:21.811
-The clerk counts only twelve, so she calls you before she answers.
+00:07:38.299 --> 00:07:40.244
+A few rules keep your calls correct.
 
-00:06:22.511 --> 00:06:26.791
-Your code can count too, because each reply says how many tokens the model read.
+00:07:40.944 --> 00:07:44.964
+Print the number of tokens for each call, because it shows a cut and your cost.
 
-00:06:28.991 --> 00:06:31.233
-Then go through your own scripts.
+00:07:45.664 --> 00:07:49.580
+Test with a fact from the first page, because the start is lost first.
 
-00:06:31.933 --> 00:06:37.007
-Find each place that sends a long text to a model, and print the number of input tokens there.
+00:07:50.280 --> 00:07:53.720
+Send the history in each call, because the model forgets all of it.
 
-00:06:37.707 --> 00:06:41.966
-Check the tokens that the model read before you trust an answer about a long text.
+00:07:54.420 --> 00:07:58.714
+Copy the model name from the list, because one wrong letter stops the call.
 
-00:06:44.166 --> 00:06:49.364
-Page one did not fit in the context window, and Ollama removed it without an error.
+00:07:59.414 --> 00:08:04.141
+Do not trust an answer because it sounds sure, because a wrong one sounds the same.
 
-00:06:50.064 --> 00:06:51.607
-The model answered from the rest.
+00:08:04.841 --> 00:08:08.882
+Do not think that a server has the window of your laptop, because its memory is different.
 
-00:06:52.307 --> 00:06:57.304
-A call is one web request, and the reply brings the text and two token counts.
+00:08:09.582 --> 00:08:14.426
+Do not send thirty pages for one small question, because each token takes time.
 
-00:06:58.004 --> 00:07:01.814
-The model remembers nothing, so your code sends the history each time.
+00:08:15.126 --> 00:08:19.723
+Do not write a real key into your code, because other people can read it there.
 
-00:07:02.514 --> 00:07:06.938
-And a long text can lose a part on the way, so compare the tokens with the window.
+00:08:21.923 --> 00:08:24.027
+Look at the whole picture one more time.
 
-00:07:07.638 --> 00:07:10.217
-Now go to the page, and run the context check.
+00:08:24.727 --> 00:08:29.159
+Your script sends the rules, the history and the question in one request.
 
-00:07:10.917 --> 00:07:13.167
-It shows you a real cut on your own Mac.
+00:08:29.859 --> 00:08:34.147
+Ollama gives the model all of the text that fits into the window.
+
+00:08:34.847 --> 00:08:39.465
+The reply brings the text and the two numbers, and your code checks the first one.
+
+00:08:40.165 --> 00:08:43.567
+Now find a script of yours that sends a long text to a model.
+
+00:08:44.267 --> 00:08:46.559
+Print the number of tokens that the model read.
+
+00:08:47.259 --> 00:08:50.666
+Then ask for a fact from the first page, and look at the answer.

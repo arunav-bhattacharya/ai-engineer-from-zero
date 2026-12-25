@@ -1,110 +1,136 @@
-/* Steps 10 to 18: the list in the code, the window, the scanner, the two runners, the setting, the count, the scripts, the recap. */
+/* Steps 9 to 16: the history, the window, the full job (find the cut, a larger window, a check with a test), when to use a local model, dos and don'ts, the whole picture */
 (function () {
-  var k = KIT, S = k.S, t = k.t, L = t.L, B = t.B, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, tok = k.tok, YOU = t.YOU, BLUE = '#DCE5F4', P2 = function (h, q) { return k.part(h, t.KP(q)); };
+  var k = KIT, S = k.S, t = k.so, w = k.work, part = k.part, label = k.label, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = w.B, KP = w.KP, C = k.tokd;
+  var mix = t.mix;
+  var CLS = ['#DCE5F4', '#8DA3C4'], GRN = ['#E3EFE3', '#7FA487'], EDGE = '#8DA3C4', RD = '<tspan fill="#FF6B5E">';
+  // thirty pages in one row. gone: how many are cut at the start; o: time of the row, g: time of the cut
+  var row = function (x, y, gap, W, gone, o, g) { var i, s = ''; for (i = 0; i < 30; i++) { s += t.pg(x + i * gap, y, W, i ? '' : 'hot', Object.assign({}, o, gone && i < gone ? { off: g.at } : {})); if (gone && i < gone) s += t.pg(x + i * gap, y, W, 'gone', { on: g.on, now: [], wait: g.wait }); } return s; };
 
+  // step 10: three requests, one under the other
   S[10] = function () {
-    t.G = 1; var s = '', X = 96, W = 440, Z = 580, i, j;
-    s += t.code(X, 110, W, 'Your code keeps the history', [['history = [', '0 1@list'], ['  system: the rules', 0], ['  user: question 1', 0], ['  assistant: answer 1', 0], ['  user: question 2', 0], ['  assistant: answer 2', '6@history~'], [']', 0]], '0 1@list 6@code');
-    s += t.txt(Z, 146, 'Sent in each turn', '2@cost~', B);
-    for (i = 0; i < 4; i++) {
-      var y = 172 + i * 64, q = { on: 3, wait: L(3, '@turn') + i * 420 };
-      s += t.txt(Z, y + 34, 'Turn ' + (i + 1), q);
-      for (j = 0; j < 2 * i; j++) s += t.bar(Z + 96 + j * 62, y, 56, 50, '', q, '#C9D3E6');
-      s += t.bar(Z + 96 + 2 * i * 62, y, 56, 50, '', q, NAVY);
-    }
-    s += P2('<rect x="' + (Z + 96) + '" y="444" width="26" height="26" rx="5" fill="#C9D3E6"/>' + k.text(Z + 132, 465, 'old turns again') + '<rect x="' + (Z + 326) + '" y="444" width="26" height="26" rx="5" fill="' + NAVY + '"/>' + k.text(Z + 362, 465, 'the new question'), '3@old~');
-    s += t.ltag('Slower', Z + 96, 520, '4@slower') + t.ltag('Costs more', Z + 220, 520, '4@costs');
-    s += t.net(180, 556, .5, 'm10', '5@model', 0) + t.ltag('The model remembers nothing', 246, 556, '5@nothing') + t.ltag('Your code sends it every time', Z + 96, 590, '6@sends'); t.G = 0;
-    return { s: s };
+    var s = '', X = 96, Y = [106, 260, 414], H = 138, R = 720, bl = function (x, y, W, a, u, o) { return w.block(x, y, W, 50, a, u ? CLS[0] : '#F0EDE6', u ? CLS[1] : '#C9C2B4', o); };
+    var line = function (y, o) { return part('<rect class="sheet" x="' + X + '" y="' + y + '" width="1088" height="' + H + '" rx="12"/>' + text(616, y + 126, 'Model', { a: 'middle', c: 'k' }), KP(o)); };
+    s += line(Y[0], { on: 0 }) + w.txt(X + 24, Y[0] + 36, 'Call 1: one message', { on: 0, now: ['2@asks'] }, B) + w.ar('M544,' + (Y[0] + 87) + ' H550', [560, Y[0] + 87], { on: 2, wait: '@asks' }) + w.net(616, Y[0] + 64, .5, 'n9a', { on: 1, wait: 0 }, 0) + w.ar('M664,' + (Y[0] + 87) + ' H696', [708, Y[0] + 87], { on: 2, wait: '@gets' }, GREEN) + w.txt(R, Y[0] + 82, 'A good answer', { on: 2, now: ['2@good'], wait: '@gets' }, w.G) + w.txt(R, Y[0] + 114, 'It read 25 tokens', { on: 2, wait: '@good' }, { c: 'k' });
+    s += line(Y[1], { on: 3, wait: 0 }) + w.txt(X + 24, Y[1] + 36, 'Call 2: only the new words', { on: 3, wait: 0 }, B) + w.ar('M544,' + (Y[1] + 87) + ' H550', [560, Y[1] + 87], { on: 3, wait: '@make' }) + w.net(616, Y[1] + 64, .5, 'n9b', { on: 3, wait: '@make' }, 0) + w.ar('M664,' + (Y[1] + 87) + ' H696', [708, Y[1] + 87], { on: 4, wait: '@offers' }, BAD) + w.txt(R, Y[1] + 52, '“I will refine your text to', { on: 4, now: ['4@offers'], wait: '@offers' }) + w.txt(R, Y[1] + 82, 'a concise single sentence.”', { on: 4, now: ['4@offers'], wait: '@offers' }) + w.txt(R, Y[1] + 114, 'It has no text', { on: 4, now: ['4@no'], wait: '@no' }, w.BAD);
+    s += line(Y[2], { on: 5, wait: 0 }) + w.txt(X + 24, Y[2] + 36, 'Call 3: the history and the new words', { on: 5, now: ['7@history'], wait: 0 }, B) + w.ar('M544,' + (Y[2] + 87) + ' H550', [560, Y[2] + 87], { on: 5, wait: '@request' }) + w.net(616, Y[2] + 64, .5, 'n9c', { on: 5, wait: '@request' }, 0) + w.ar('M668,' + (Y[2] + 87) + ' H696', [708, Y[2] + 87], { on: 6, wait: '@writes' }, GREEN) + w.txt(R, Y[2] + 82, 'One good sentence', { on: 6, now: ['6@sentence'], wait: '@writes' }, w.G) + w.txt(R, Y[2] + 114, 'It read 118 tokens', { on: 6, wait: '@sentence' }, { c: 'k' });
+    // each request is a tray of glass: the model gets only what lies in it
+    var v = k.studio, TW = 418, P = function (i) { return { x: X + 24 + TW / 2, y: Y[i] + 91, rx: -14, ry: -3 }; }, BL = [['a', 0, 'Explain automatic payments', 330, 'sky', 2, '@asks', 12], ['b', 1, 'Make it shorter', 180, 'sky', 3, '@make', 12], ['c', 2, 'Question', 108, 'sky', 5, '@question', 8], ['d', 2, 'Answer', 94, 'mint', 5, '@answer', 122], ['e', 2, 'Make it shorter', 176, 'sky', 5, '@request', 222]];
+    var pose = function (b) { return v.on(P(b[1]), { x: -TW / 2 + b[7] + b[3] / 2 + 2, y: 0, z: -12 }); }, tray = function (i, n) { return { id: 'g9w' + i, at: function (q) { return q >= n && P(i); } }; };
+    s += [[0, { on: 0 }], [1, { on: 3, wait: 0 }], [2, { on: 5, wait: 0 }]].map(function (q) { return v.scene(v.glass('g9w' + q[0], TW, 62, '', { d: 40, r: 15, e: 5 }) + BL.filter(function (b) { return b[1] === q[0]; }).map(function (b) { return v.solid('g9' + b[0], b[2], b[3], 46, b[4], { d: 24, fs: 22, r: 9 }); }).join(''), q[1], 'g9s' + q[0], [2600, '30% ' + [20, 45, 70][q[0]] + '%']); }).join('');
+    var go = t.act(7, [tray(0, 0), tray(1, 3), tray(2, 5)].concat(BL.map(function (b) { var m = {}; m[b[5]] = function () { return v.drop(pose(b), L(b[5], b[6], 150), 600, 90); }; return { id: 'g9' + b[0], at: function (n) { return n >= b[5] && pose(b); }, m: m }; })));
+    s += part(label(0, 602, 'Your code keeps the history', null, { left: X }), { on: 7, now: ['7@keeps'], wait: '@code' }) + w.note(1184, 610, 'Real run on our computer (qwen3.5:4b)', { on: 2, wait: '@good' }, 'end');
+    return { s: s, go: go };
   };
 
-  // thirty pages in one row; the window covers ten of them, because a page has about 400 tokens here
-  var X0 = 96, PW = 30, GP = 36.4, row = function (y, q, st) { var i, s = ''; for (i = 0; i < 30; i++) s += t.pg(X0 + i * GP, y, PW, '', typeof q === 'function' ? q(i) : q, st ? st(i) : i ? '' : 'hot'); return s; };
-  var frame = function (x, y, w, q) { return P2('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="82" rx="12"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="70" rx="9" fill="none" stroke="' + NAVY + '" stroke-width="3"/>', q); };
+  // step 11: three bars to scale, then the cut
   S[11] = function () {
-    var s = '';
-    s += t.txt(X0, 176, 'Your text: 30 pages', 0, B) + row(200, 0) + t.tag('Page 1', X0 + 38, 282, '0 1@page');
-    s += t.txt(X0, 386, 'One call can hold', '2@limit~', B) + frame(X0 - 8, 406, 10 * GP + 10, '2@limit 3@context 4@four');
-    s += t.tag('Context window', X0 + 106, 516, '3@window') + t.ltag('about 4,000 tokens', X0 + 10 * GP + 24, 441, '4@four') + t.txt(X0 + 10 * GP + 282, 449, 'with little graphics memory', '4@little~');
-    s += P2('<path d="M' + (X0 + 10 * GP + 2) + ',190 V396" stroke="' + RED + '" stroke-width="2.4" stroke-dasharray="7 6"/>', '5@pages~') + t.tag('Does not fit', X0 + 20 * GP, 290, '5@fit') + P2('<rect x="' + (X0 + 10 * GP + 4) + '" y="188" width="' + (20 * GP - 6) + '" height="64" rx="8" fill="#A06353" fill-opacity=".13"/>', '5@pages~');
-    s += t.note(1184, 600, 'Example: about 400 tokens on a page', '4@tokens~', 'end');
-    return { s: s };
+    var s = '', X = 96, F = 1088 / 32768, bar = function (y, n, c, o) { return part('<rect x="' + X + '" y="' + y + '" width="' + n * F + '" height="44" rx="7" fill="' + c + '"/>', KP(o)); }, Y = [152, 254, 356], PY = 510;
+    s += w.txt(X, 136, 'Context window: the limit of one call', { on: 0, off: '3@laptop', now: ['1@limit'] }, B) + bar(Y[0], 32768, '#DCE5F4', { on: 0, now: ['3@laptop'] });
+    s += w.txt(X, 136, 'Laptop: a window of 32,768 tokens', { on: 3, now: ['3@window'], wait: '@laptop' }, B) + w.txt(X, 238, 'Test server: 4,096 tokens', { on: 4, now: ['4@server'], wait: '@server' }, B) + bar(Y[1], 4096, '#8DA3C4', { on: 4, now: ['4@four'], wait: '@server' });
+    s += w.txt(X, 340, 'The text with the fees: 8,782 tokens', { on: 5, now: ['5@text'], wait: '@text' }, B) + bar(Y[2], 8782, NAVY, { on: 5, now: ['5@nine'], wait: '@text' });
+    s += part('<path d="M' + (X + 4096 * F) + ',250 V310 M' + (X + 4096 * F) + ',350 V410" stroke="' + BAD + '" stroke-width="2.4" stroke-dasharray="7 6"/>', KP({ on: 5, wait: '@fit' })) + part(label(0, 378, 'Does not fit on the server', null, { left: 420 }), { on: 5, now: ['5@fit'], wait: '@fit' });
+    s += w.txt(X, 468, 'llama.cpp cuts the 30 pages', { on: 6, now: ['6@cuts'], wait: '@part' }, B) + part(label(0, 461, 'No error', null, { left: 470 }), { on: 6, now: ['6@error'], wait: '@error' });
+    s += part(label(X + 112, 611, 'Page 1 goes away'), { on: 7, now: ['7@one'], wait: '@one' }) + part(label(X + 966, 611, 'Only the end stays'), { on: 7, now: ['7@end'], wait: '@end' });
+    // thirty pages as solid blocks. The window of the server is the glass at the right: only seven pages stay in it
+    var v = k.studio, G = 36.4, list = [], i, w6 = L(6, '@cuts', 300), w7 = L(7, '@keeps', 0), at = function (i) { return { x: X + i * G + 16, y: PY + 16, z: 0, rx: -16 }; }, off = function (i) { return mix(at(i), { y: PY + 50 + (i % 2) * 5, rz: (i % 2 ? 5 : -5) + (i % 3) * 2, s: .8 }); }, GP = { x: X + 23 * G + 126, y: PY + 16, z: 14, rx: -16 }, html = v.glass('g10w', 268, 66, '', { d: 40, r: 15, e: 5 });
+    list.push({ id: 'g10w', at: function (n) { return n > 5 && GP; }, m: { 6: function () { return v.drop(GP, w6 + 1500, 700, 120); } } });
+    for (i = 0; i < 30; i++) (function (i) {
+      html += v.solid('g10p' + i, i ? i === 29 ? '30' : '' : '1', 30, 46, i ? 'sand' : 'blue', { d: 20, fs: 21.5, r: 7 }) + (i < 23 ? v.solid('g10x' + i, i ? '' : '1', 30, 46, i ? 'slate' : 'clay', { d: 20, fs: 27, r: 7 }) : '');
+      list.push({ id: 'g10p' + i, at: function (n) { return (n === 6 || n === 7 && i > 22) && at(i); }, m: { 6: function () { return v.slide(at(i), w6 + i * 45, 560, 220); }, 7: i < 23 ? function () { return t.goes(at(i), w7 + (22 - i) * 40); } : null } });
+      if (i < 23) list.push({ id: 'g10x' + i, at: function (n) { return n === 7 && off(i); }, m: { 7: function () { var a = w7 + (22 - i) * 40; return t.comes(at(i), a, v.fall(at(i), off(i), 0, 800).slice(1).map(function (q) { return [q[0] + a + 140, q[1], q[2]]; })); } } });
+    })(i);
+    s += v.scene(html, { on: 6, wait: '@cuts' }, 'g10', [2600, '50% 60%']);
+    return { s: s, dy: 4, go: t.act(7, list) };
   };
 
-  var A = { x: 318, y: 392, f: 1.32 }, C = { x: 940, y: 392, f: 1.32 };
-  function places(extra) {
-    var s = t.room(A, 0, { tone: 'teal' }) + t.room(C, extra || 0, { tone: 'blue' }), a = t.at(A, 40, 14), b = t.at(A, -14, -14), d = t.at(C, 20, -10);
-    s += k.solid(k.draw('ShopCopier', a[0], a[1], A.f, {}), t.KP(0));
-    return { s: s, b: b, d: d };
-  }
+  // step 12: three questions, the answers, and what they mean
   S[12] = function () {
-    var q = places(), s = q.s, i, w = 34;
-    s += t.who(A, -14, -10, YOU, '0 2@you', { pose: 'carry' }) + t.tag('You', 210, 590, '0 2@you') + t.tag('Scanner', 460, 590, '2@scanner') + t.tag('Office', 780, 590, '2@office');
-    s += t.who(C, 16, 14, t.WOM, '0 5@clerk 6@she', { flip: 1 }) + k.solid(k.draw('TrayDesk', q.d[0], q.d[1], C.f, { pile: 0 }), t.KP(0)) + t.tag('Clerk', 1000, 590, '5@clerk');
-    s += t.tag('30 pages', 180, 130, '2@thirty') + t.a(560, 236, 690, 236, '2@send~') + t.tag('Some go through together', 420, 130, '3@together') + t.fly('pg12', k.draw('PaperStack', 582, 218, 1.5, { n: 5 }), '2@send~ >5');
-    s += k.solid(k.draw('PaperStack', q.d[0] - 26, q.d[1] - 50, 1.15, { n: 4 }), t.KP('4@twelve~')) + t.tag('12 pages', 830, 130, '4@twelve 5@twelve') + t.tag('Page 1 is missing', 1030, 130, '4@one 6@missing');
-    s += t.path('M690,290 H572', [560, 290], '5@answer~', GREEN, { a: 180 }) + t.tag('Polite answer', 620, 330, '5@polite') + t.tag('No warning', 620, 382, '6@warning');
-    var e = [170, 0];
-    return { s: s, go: { 2: function (m) { k.fly('pg12', false, [[0, [0, 0], 1]]); }, 3: function (m) { k.fly('pg12', false, [[0, [0, 0], 1]]); }, 4: function (m) { k.fly('pg12', m, [[0, [0, 0], 1, 'ease-in-out'], [1100, [100, 0], 1], [1400, [110, 0], 0]]); } } };
+    var s = '', X = 96, W = 1088, Y = 104, HD = 54, H = 92, y = function (i) { return Y + HD + i * H + H / 2; }, C1 = 500, C2 = 880;
+    s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (HD + 3 * H + 6) + '" rx="12"/><path d="M' + X + ',' + (Y + HD) + ' H' + (X + W) + '" stroke="#C9D3E6" stroke-width="2"/>' + text(X + 26, Y + 36, 'The question of Jack', B) + text(C1, Y + 36, 'Who answers', B) + text(C2, Y + 36, 'What comes back', B), KP({ on: 0 }));
+    [['1. How large is the window?', 2, '@large', 3, '@command', 'ollama ps', '@four', '4,096 tokens', 1], ['2. How much did the model read?', 4, '@many', 5, '@reply', 'print(tokens)', '@two', '2,050 tokens', 0], ['3. How long is the full text?', 6, '@many', 7, '@laptop', 'Run on the laptop', '@nine', '8,782 tokens', 1]].forEach(function (r, i) {
+      if (i) s += part('<path d="M' + (X + 24) + ',' + (y(i) - H / 2) + ' H' + (X + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 }));
+      s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y(i) - 28) + '" width="376" height="56" rx="8"/>' + text(X + 26, y(i) + 8, r[0]), KP({ on: r[1], now: [r[1]], wait: r[2] }));
+      s += (i < 2 ? w.chip(C1, y(i), i ? 210 : 160, r[5], { on: r[3], now: [r[3] + r[4]], wait: r[4] }) : w.txt(C1, y(i) + 8, r[5], { on: r[3], wait: r[4] })) + part('<rect class="hl" x="' + (C2 - 14) + '" y="' + (y(i) - 28) + '" width="300" height="56" rx="8"/>' + text(C2, y(i) + 8, r[7], i === 1 ? w.BAD : B), KP({ on: r[3], now: [r[3] + r[6]], wait: r[6] }));
+    });
+    s += row(X, 484, 36.4, 30, 23, { on: 8, now: [], wait: 0 }, { at: '8@clerk', on: 8, wait: '@clerk' }) + part('<rect class="ring" x="' + (X + 23 * 36.4 - 6) + '" y="476" width="262" height="58" rx="9"/>', KP({ on: 8, wait: '@twelve' }));
+    s += w.txt(X, 584, 'Page 1 was not in the request of the model', { on: 8, now: ['8@never'], wait: '@never' }, w.BAD) + part(text(X + 966, 584, 'The model read this', { a: 'middle' }), KP({ on: 8, wait: '@twelve' })) + w.note(X, 622, 'The values of the test server are example numbers', { on: 3, wait: '@four' });
+    return { s: s };
   };
 
+  // step 13: the terminal of the server, and before and after
   S[13] = function () {
-    var s = '', cut = function (i) { return i > 0 && i < 25; };
-    s += t.txt(X0, 146, 'Your text', 0, B);
-    s += row(166, function (i) { return cut(i) || !i ? { on: 0, off: '2@cuts' } : { on: 0 }; }) + row(166, function (i) { return { on: cut(i) || !i ? 2 : 99, wait: L(2, '@cuts') + 500 + i * 25 }; }, function (i) { return 'gone'; });
-    s += P2('<rect x="' + X0 + '" y="166" width="7" height="40.5" rx="2" fill="' + NAVY + '"/>', '3@few~');
-    s += t.win(96, 288, 420, 230, 'Ollama', 'serve', '0 1@ollama') + t.box(124, 366, 364, 62, '1@runner', 'fill:' + BLUE) + t.txt(306, 405, 'Runner: runs the model', '1@runner~', { a: 'middle' }) + t.ltag('llama.cpp', 124, 470, '2@llama') + t.ltag('No error', 296, 470, '2@error');
-    s += t.tag('A few tokens of the start', X0 + 154, 242, '3@start') + t.tag('The end of the text', X0 + 27.3 * GP - 24, 242, '3@end') + t.tag('Cut', X0 + 13 * GP, 186, '2@cuts+700~ 2@cuts');
-    s += t.path('M' + (X0 + 27.3 * GP) + ',266 V338 H826', [814, 338], '4@model~', NAVY, { a: 180 }) + t.net(716, 370, .96, 'm13', '4@model', 'Model') + t.path('M716,500 V520 H838', [850, 520], '4@answered~', GREEN);
-    s += t.box(858, 470, 300, 100, '4@answered', 'fill:#F0EDE6') + t.lines(884, 500, [240, 210, 130], '4@answered~', '#8793AC') + t.tag('Just as sure', 1008, 606, '4@sure');
-    return { s: s, go: { 4: function (m) { if (m) k.pulse('m13', m, [L(4, '@model')]); } } };
+    var s = '', X = 96, W = 700, Y = 104, R = 824, RW = 360, ln = function (y, h, o, bad) { return w.cmd(X + 12, y, W - 24, h, o, bad); };
+    s += w.win(R, Y, RW, 200, 'Ollama on the server', 'ollama', { on: 0, now: ['1@ollama', '2@server'] }) + part(text(R + 24, Y + 84, 'Context length', { c: 'k' }), KP({ on: 1, now: ['1@context'], wait: '@context' })) + part(text(R + 24, Y + 126, '4,096 tokens', w.BAD), KP({ on: 1, off: '2@window', wait: '@size' })) + part('<rect class="hl" x="' + (R + 12) + '" y="' + (Y + 94) + '" width="' + (RW - 24) + '" height="46" rx="8"/>' + text(R + 24, Y + 126, '32,768 tokens', w.G), KP({ on: 2, now: ['2@window'], wait: '@window' })) + w.txt(R + 24, Y + 170, 'The size of the window', { on: 1, wait: '@size' }, { c: 'k' });
+    s += w.term(X, Y, W, 120, 'Terminal of the server', { on: 1, wait: '@window' }) + ln(Y + 76, '$ OLLAMA_CONTEXT_LENGTH=32768 ollama serve', { on: 2, now: ['2@starts'], wait: '@starts' });
+    s += w.term(X, Y + 144, W, 398, 'A second terminal', { on: 3, now: [], wait: 0 }) + ln(Y + 216, '$ ollama ps', { on: 3, now: ['3@looks'], wait: '@needs' }) + ln(Y + 256, 'NAME         PROCESSOR   CONTEXT'.replace(/ /g, '\u00a0'), { on: 3, wait: '@looks' }) + ln(Y + 294, 'qwen3.5:4b   100% GPU    32768'.replace(/ /g, '\u00a0'), { on: 3, now: ['3@model', '4@all'], wait: L(3, '@looks') + 300 });
+    s += ln(Y + 360, '$ uv run python w01/ask_fees.py fees.txt', { on: 5, now: ['5@sends'], wait: '@sends' }) + ln(Y + 400, 'answer:      A late payment costs $25.'.replace(/ /g, '\u00a0'), { on: 6, now: ['6@answer'], wait: '@answer' }) + ln(Y + 438, 'tokens read: 8782', { on: 6, now: ['6@tokens'], wait: '@reads' });
+    s += t.duo(R, 336, RW, 'More memory', 'All on the graphics chip', { on: 3, now: ['3@memory'], wait: '@memory' }, NAVY, 0, { on: 4, now: ['4@graphics'], wait: '@graphics' }) + t.duo(R, 452, RW, 'Read: 8,782 tokens', 'Page 1 is there', { on: 6, now: ['6@tokens'], wait: '@tokens' }, GREEN, w.G, { on: 6, wait: '@twenty' });
+    s += w.ok(R + 12, 592, { on: 6, wait: '@twenty' }) + w.txt(R + 36, 600, '25 dollars: right', { on: 6, wait: '@twenty' }, w.G) + w.note(R, 634, 'Output of a real run', { on: 6, wait: '@twenty' });
+    return { s: s };
   };
 
+  // step 14: the check, two texts, the test
   S[14] = function () {
-    var s = '', X = 290, u = .098;
-    s += t.txt(96, 134, 'Runner for Macs with an Apple chip', '0 1@runner', B) + t.ltag('mlx', 540, 126, '1@apple');
-    s += t.txt(96, 214, 'Read', 0, B) + t.bar(X, 180, 7531 * u, 52, '7,531 tokens', '3@seven', '#A9C3AE') + t.dash(X, 180, 7531 * u, 52, '2@mac~ >3@seven') + t.ltag('Nothing cut', X + 7531 * u - 160, 266, '2@not');
-    s += t.txt(96, 326, 'Window', 0, B) + t.bar(X, 292, 4096 * u, 52, '4,096 tokens', '4@four', '#A9B9D6') + t.note(1184, 326, 'Real run on the test Mac', '3@seven~', 'end');
-    s += k.part('<path d="M96,382 H1184" stroke="#E1DED7" stroke-width="1.6"/>', t.KP(0)) + t.txt(96, 432, 'Your test server: llama.cpp', 0, B);
-    s += t.pg(130, 466, 66, '1', '5@one~', 'gone') + t.tag('Page 1', 163, 590, '5@page') + P2('<path d="M214,510 H296" stroke="' + RED + '" stroke-width="2.4" stroke-dasharray="7 6"/>', '5@never~') + t.no(322, 510, '5@never~');
-    s += t.net(450, 510, .76, 'm14', '0 5@model', 0) + t.a(536, 510, 596, 510, '6@answer~', GREEN) + t.box(608, 462, 280, 96, '6@answer', 'fill:#F0EDE6') + t.lines(634, 490, [220, 200, 110], '6@answer~', '#8793AC') + t.tag('Sounds sure', 1000, 486, '6@confident') + t.tag('No warning', 1000, 540, '6@warning');
+    var s = '', X = 96, W = 1088, Y = 104, q = function (a) { return C.s(a); }, ln = function (i, h, o) { return w.src(X + 12, Y + 78 + i * 38, W - 24, i + 1, h, o); }, CY = 322, cw = 532;
+    s += w.ide(X, Y, W, 194, 'ask_fees.py', { on: 0, now: ['1@check'] }) + ln(0, C.k('def') + ' ' + C.f('check_read') + '(text, tokens):', { on: 1, wait: '@adds' }) + ln(1, '    ' + C.k('if') + ' ' + C.f('len') + '(text) / tokens > ' + C.n('8') + ':', { on: 3, now: ['3@divides', '4@eight'], wait: '@divides' }) + ln(2, '        ' + C.k('raise') + ' ' + C.f('ValueError') + '(' + C.k('f') + q('"The model read only {tokens} tokens"') + ')', { on: 5, now: ['5@stops'], wait: '@stops' });
+    [['On the laptop', '26,158 characters / 8,782 tokens = 3', 'Below 8: go on', 3, '@characters', '@tokens', 1], ['On the small server', '26,158 characters / 2,050 tokens = 13', 'More than 8: stop', 4, '@eight', '@part', 0]].forEach(function (c, i) {
+      var x = X + i * (cw + 24), o = { on: c[3], now: [c[3] + c[4]], wait: c[4] };
+      s += part('<rect class="hl" x="' + (x - 6) + '" y="' + (CY - 6) + '" width="' + (cw + 12) + '" height="152" rx="13"/><rect class="sheet" x="' + x + '" y="' + CY + '" width="' + cw + '" height="140" rx="10"/><path d="M' + x + ',' + (CY + 10) + ' v120" stroke="' + (c[6] ? GREEN : BAD) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, CY + 38, c[0], B) + text(x + 24, CY + 78, c[1]), KP(o)) + part((c[6] ? k.tick(x + 36, CY + 108) : k.xmark(x + 36, CY + 108)) + text(x + 62, CY + 116, c[2], c[6] ? w.G : w.BAD), KP({ on: c[3], wait: c[5] }));
+    });
+    s += w.txt(X, 508, 'English text: about 4 characters for 1 token', { on: 2, now: ['2@four'], wait: '@four' }, B) + w.txt(X, 508 + 38, '26,158 / 2,050 is an example of a small window', { on: 4, wait: '@part' }, { c: 'k' });
+    s += w.term(652, 484, 532, 142, 'Terminal', { on: 6, now: ['6@test'], wait: '@test' }) + w.cmd(664, 554, 508, '$ uv run pytest tests/test_ask_fees.py', { on: 6, now: ['6@sends'], wait: '@sends' }) + w.cmd(664, 594, 508, '3 passed', { on: 7, now: ['7@pass'], wait: '@pass' }) + w.ok(108, 586, { on: 7, wait: '@finds' }) + w.txt(132, 594, 'The check finds a real cut', { on: 7, now: ['7@finds'], wait: '@finds' }, w.G);
     return { s: s };
   };
 
+  // step 15: three questions from top to bottom, and the best choice at the right
   S[15] = function () {
-    var s = '', X = 96, W = 500, n = ['4k', '8k', '16k', '32k', '64k'], sx = function (i) { return X + 50 + i * 100; };
-    s += t.win(X, 110, W, 260, 'Ollama: Settings', 'serve', '0 2@settings') + t.txt(X + 30, 206, 'Context length', 0, B) + P2('<path d="M' + sx(0) + ',256 H' + sx(4) + '" stroke="#C3CAD8" stroke-width="6" stroke-linecap="round"/>', 0) + n.map(function (a, i) { return t.txt(sx(i), 304, a, 0, { a: 'middle' }); }).join('');
-    s += k.part('<g id="kn15"><circle cx="' + sx(0) + '" cy="256" r="15" fill="' + NAVY + '" stroke="#fff" stroke-width="3"/></g>', t.KP(0)) + t.tag('32k: enough here', sx(3) - 20, 344, '3@enough');
-    s += t.card(X, 412, W, ['A larger window', 'also needs more memory'], '4@memory', RED);
-    s += t.paper(650, 110, 534, 236, 'The same text again', '6@same', NAVY) + t.card(650, 110, 534, ['Before: a window of 4k', 'The text has 7,531 tokens'], '0 1@repair >6', RED) + t.row(650, 216, 534, 'Tokens that the model read', '7,531', '7@read') + t.row(650, 270, 534, 'Size of the window', '32,768', '7@size') + t.txt(674, 322, 'It fits', '7@window~', { s: t.bold + ';fill:#4C7A57' }) + t.ok(780, 314, '7@window~');
-    s += t.msg(650, 384, ['What is the support reference code?'], '8@ask', { fill: BLUE }) + t.msg(650, 452, ['BLUE-7'], '8@fact', { fill: '#E1ECE2' }) + t.ltag('This fact stands in the first line', 782, 475, '8@know') + t.note(1184, 560, 'Real run on the test Mac', '7@read~', 'end');
-    return { s: s, go: { 2: function (m) { var T = L(2, '@move'); k.fly('kn15', m, [[0, [0, 0], 1], [T, [0, 0], 1, 'ease-in-out'], [T + 1300, [300, 0], 1]]); }, 3: st, 4: st, 5: st, 6: st, 7: st, 8: st } };
-    function st() { k.fly('kn15', false, [[0, [300, 0], 1]]); }
+    var s = '', X = 146, W = 474, RX = 752, RW = 432, Y = [126, 296, 466], P = [
+      ['Do you learn or test an idea?', 'You make many calls', 'Yes', 'A local model', 'Each call is free', 2, 3, '@test', '@use', '@free', GREEN],
+      ['Must the text stay with you?', 'For example, private data', 'Yes', 'A local model', 'No other company gets the text', 4, 5, '@computer', '@use', '@company', GREEN],
+      ['Do customers need the best?', 'Small models make mistakes', 'Yes', 'Compare with a paid model', 'The script stays the same', 6, 7, '@best', '@compare', '@paid', NAVY]];
+    P.forEach(function (r, i) {
+      var y = Y[i], f = { on: r[5], now: [r[5]], wait: 0 }, g = { on: r[6], now: [r[6]], wait: r[8] };
+      s += t.num(112, y + 47, i + 1, i ? { on: 1, now: [r[5]], wait: '@three+' + i * 250 } : { on: 0, now: [r[5]] }) + t.duo(X, y, W, r[0], r[1], f, EDGE, 0, { on: r[5], wait: r[7] });
+      s += w.ar('M' + (X + W + 10) + ',' + (y + 47) + ' H' + (RX - 24), [RX - 12, y + 47], g, r[10]) + part(text((X + W + RX) / 2, y + 34, r[2], { a: 'middle', s: w.bold }), KP(Object.assign({}, g, { now: [] })));
+      s += t.duo(RX, y, RW, r[3], r[4], g, r[10], {}, { on: r[6], wait: r[9] });
+      if (i < 2) { var z = { on: [4, 6][i], now: [], wait: 0 }; s += w.ar('M' + (X + 60) + ',' + (y + 104) + ' V' + (Y[i + 1] - 20), [X + 60, Y[i + 1] - 8], z, '#8793AC', { a: 90 }) + part(text(X + 82, y + 140, ['No', 'No'][i], { c: 'k' }), KP(z)); }
+    });
+    return { s: s, dy: 6 };
   };
 
+  // step 16: two columns. Each rule has its reason under it
   S[16] = function () {
-    var q = places(), s = q.s;
-    s += t.who(A, -14, -10, YOU, '0 2@you', { pose: 'phone' }) + t.who(C, 16, 14, t.WOM, '0 3@clerk 3@she', { flip: 1, pose: 'phone' }) + k.solid(k.draw('TrayDesk', q.d[0], q.d[1], C.f, { pile: 0 }), t.KP(0));
-    s += t.tag('This letter: 30 pages', 330, 130, '2@thirty') + t.tag('She counts: 12', 940, 130, '3@twelve') + t.path('M690,236 H572', [560, 236], '3@calls~', GREEN, { a: 180 }) + t.tag('She calls', 620, 280, '3@calls');
-    s += t.tag('30 is not 12', 620, 180, '1@gap 1@number') + t.ltag('usage.prompt_tokens: what the model read', 380, 600, '4@tokens');
-    return { s: s };
+    var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 112, D = [['Do', '#E3EFE3', [
+      ['Print the tokens of each call', 'They show a cut, and your cost', 2, '@print', '@shows'],
+      ['Test a fact from the first page', 'The start is lost first', 3, '@test', '@start'],
+      ['Send the history in each call', 'The model forgets all of it', 4, '@send', '@forgets'],
+      ['Copy the model name', 'One wrong letter stops the call', 5, '@copy', '@wrong']]],
+      ['Do not', '#F6E9E3', [
+      ['Trust a sure answer', 'A wrong one sounds the same', 6, '@trust', '@wrong'],
+      ['Think that all windows are equal', 'The server has other memory', 7, '@think', '@memory'],
+      ['Send thirty pages each time', 'Each token takes time', 8, '@send', '@token'],
+      ['Write a real key into the code', 'Other people can read it', 9, '@write', '@people']]]];
+    D.forEach(function (c, j) {
+      var x = X[j];
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(j ? { on: 1, wait: 300 } : { on: 0 }));
+      c[2].forEach(function (r, i) {
+        var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[1]);
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 1, wait: j * 300 }));
+        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + w.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
+      });
+    });
+    return { s: s, dy: 4 };
   };
 
+  // step 17: the whole trip, and the task for a script of the viewer
   S[17] = function () {
-    var s = '', X = 96, W = 700;
-    s += t.code(X, 110, W, 'Your script', [['resp = client.chat.completions.create(', 0], ['    model=MODEL, messages=messages)', '0 2@place'], ['print(' + tok.s('"input tokens:"') + ',', '2@print'], ['      resp.usage.prompt_tokens)', '2@number'], ['print(resp.choices[0].message.content)', 0]], '0 1@scripts');
-    s += t.ltag('A long text goes in here', 836, 234, '2@long') + t.a(828, 234, 806, 234, '2@long~') + t.ltag('One new line', 836, 292, '2@input') + t.a(828, 292, 806, 292, '2@input~');
-    s += t.table(X, 430, 1088, [26, 330, 640], ['Tokens of the text', 'Tokens that it read', 'The answer'], [[['7,531', '7,531', 'All of the text was there'], '3@read'], [['7,531', 'about 2,050', 'A part is missing: do not trust it'], '3@trust']], '3@check~') + t.ok(1150, 508, '3@read~') + t.no(1150, 562, '3@trust~');
-    return { s: s };
-  };
-
-  S[18] = function () {
-    var s = '', W = 530, Z = 654;
-    s += t.box(96, 108, W, 176, '0 1@page') + t.txt(120, 146, 'The cut', 0, B) + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return t.pg(120 + i * 44, 170, 36, '', 0, i && i < 6 ? 'gone' : i ? '' : 'gone'); }).join('') + t.ltag('No error', 478, 194, '1@error') + t.txt(120, 262, 'It answered from the rest.', '2@rest~');
-    s += t.box(Z, 108, W, 176, '3@call') + t.txt(Z + 24, 146, 'One call', '3@call~', B) + t.ltag('Request', Z + 24, 196, '3@request') + t.a(Z + 146, 196, Z + 186, 196, '3@reply~') + t.net(Z + 236, 200, .48, 'm18', '3@reply~', 0) + t.a(Z + 286, 196, Z + 326, 196, '3@reply~', GREEN) + t.ltag('Text', Z + 336, 172, '3@text') + t.ltag('Two counts', Z + 336, 224, '3@counts');
-    s += t.box(96, 312, W, 176, '4@model') + t.txt(120, 350, 'The history', '4@model~', B) + [['rules', '#F0EDE6'], ['question', BLUE], ['answer', '#E1ECE2'], ['question', BLUE]].map(function (q, i) { return t.bar(120 + i * 118, 372, 110, 46, q[0], { on: 4, wait: L(4, '@history') + i * 120 }, q[1]); }).join('') + t.txt(120, 462, 'Your code sends it each time.', '4@sends~');
-    s += t.box(Z, 312, W, 176, '5@text') + t.txt(Z + 24, 350, 'The check', '5@text~', B) + t.txt(Z + 24, 402, 'Tokens read', '5@tokens~') + t.txt(Z + 24, 450, 'Window', '5@window~') + t.bar(Z + 190, 378, 150, 32, '', '5@tokens~', '#A9C3AE') + t.bar(Z + 190, 426, 300, 32, '', '5@window~', '#A9B9D6');
-    s += t.box(96, 518, 1088, 72, '6@run') + t.mono(122, 562, '$ uv run python context_check.py', '6@run~') + t.tag('A real cut on your Mac', 1000, 554, '7@real');
-    return { s: s };
+    var s = '', M = 246, A = 96, TY = 424, v = k.studio, B17 = ['Rules', 'History', 'Question'], P = { x: 656, y: M + 4, rx: -8, ry: -16 }, at17 = function (i) { return v.on(P, { x: 0, y: -47 + i * 47, z: -14 }); }, y3 = [M - 84, M - 26, M + 32];
+    s += w.win(A, M - 142, 206, 254, 'Your script', 'python', { on: 0, now: ['2@script'] }) + [['Rules', '@rules'], ['History', '@history'], ['Question', '@question']].map(function (q, i) { return w.block(A + 22, y3[i], 162, 46, q[0], CLS[0], CLS[1], { on: 1, now: ['2' + q[1]], wait: 300 + i * 200 }); }).join('');
+    s += w.ar('M312,' + M + ' H408', [420, M], { on: 2, now: ['2@request'], wait: '@request' }) + part(text(364, M - 16, 'Request', { a: 'middle' }), KP({ on: 2, wait: '@request' }));
+    s += w.win(432, M - 142, 330, 254, 'Ollama', 'ollama', { on: 1, now: ['3@ollama'], wait: 900 }) + w.net(500, M - 22, .56, 'n16', { on: 1, wait: 1100 }) + v.scene(v.glass('g17w', 180, 160, '', { d: 56, r: 20, e: 6 }) + B17.map(function (q, i) { return v.solid('g17b' + i, q, 150, 40, ['violet', 'sand', 'sky'][i], { d: 30, fs: 22, r: 10 }); }).join(''), { on: 1, wait: 1000 }, 'g17', [2200, '50% 30%']) + part(text(658, M + 106, 'The window', { a: 'middle' }), KP({ on: 3, now: [], wait: '@window' }));
+    s += w.ar('M772,' + M + ' H846', [858, M], { on: 4, now: ['4@reply'], wait: '@reply' }, GREEN) + part(text(814, M - 16, 'Reply', { a: 'middle' }), KP({ on: 4, wait: '@reply' })) + t.duo(870, M - 132, 314, 'The text', 'Your user reads it', { on: 4, now: ['4@text'], wait: '@text' }, GREEN) + t.duo(870, M - 4, 314, 'Tokens read', 'Your code checks them', { on: 4, now: ['4@numbers'], wait: '@numbers' }, NAVY, 0, { on: 4, wait: '@checks' });
+    s += part(k.paper(A, TY, 1088, 206, 'Your turn: one script of your own', NAVY), KP({ on: 5, now: [], wait: 0 }));
+    [['Find a long text', 'In a call to a model', 5, '@find', '@long'], ['Print the tokens', 'That the model read', 6, '@print', '@read'], ['Ask for a fact', 'From the first page', 7, '@ask', '@first']].forEach(function (q, i) { var x = A + 26 + i * 354; s += t.num(x + 16, TY + 104, i + 1, { on: q[2], wait: q[3] }) + w.txt(x + 44, TY + 112, q[0], { on: q[2], wait: q[3] }, B) + w.txt(x + 44, TY + 152, q[1], { on: q[2], wait: q[4] }, { c: 'k' }); });
+    return { s: s, dy: 6, go: t.act(7, [{ id: 'g17w', at: function () { return P; } }].concat(B17.map(function (q, i) { return { id: 'g17b' + i, at: function (n) { return n > 2 && at17(i); }, m: { 3: function () { return v.slide(at17(i), L(3, '@gives', 0) + i * 300, 700, -330); } } }; }))) };
   };
 })();

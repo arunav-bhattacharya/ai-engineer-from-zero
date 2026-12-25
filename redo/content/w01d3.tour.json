@@ -3,133 +3,173 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w01d3.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "A model on your Mac",
+   "title": "Right on the laptop, wrong on the server",
    "beats": [
     {
-     "text": "Your script asks about page 1 of a long text, and the sure answer is wrong.",
-     "say": "Your script asks about page one of a long text, and the sure answer is wrong."
+     "text": "The script of Jack puts a long text and a question into one call."
     },
     {
-     "text": "The script uses the openai client, the same one that talks to OpenAI."
+     "text": "With Ollama on the laptop, the reply is correct: $25.",
+     "say": "With Ollama on the laptop, the reply is correct: twenty-five dollars."
     },
     {
-     "text": "Its base URL points at Ollama, a free app on your own Mac.",
-     "say": "Its base U R L points at Ollama, a free app on your own Mac."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Analogy",
-    "Postgres in a local container: the same driver, a different connection string."
-   ]
-  },
-  {
-   "title": "Four checks first",
-   "beats": [
-    {
-     "text": "Before the first call, ask Ollama for its version."
-    },
-    {
-     "text": "Then list the models, because the name in your code must match exactly."
-    },
-    {
-     "text": "Then ask the server for the same list, to see that it answers."
-    },
-    {
-     "text": "After a call, the GPU must run 100% of the model.",
-     "say": "After a call, the G P U must run one hundred percent of the model."
-    }
-   ],
-   "rule": [
-    "warn",
-    "The trap",
-    "The model name in your code must match ollama ls exactly."
-   ]
-  },
-  {
-   "title": "One call, line by line",
-   "beats": [
-    {
-     "text": "Your script sends two messages: the rule and your question."
-    },
-    {
-     "text": "The reply comes back, and your script reads the text from it."
-    },
-    {
-     "text": "The reply also brings two counts: input tokens and output tokens."
-    },
-    {
-     "text": "This model thinks first, so your script asks for a direct answer."
+     "text": "With Ollama on the test server, the reply is wrong, and the status is still OK."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Watch the token counts on every call. They are your bill and your latency."
+    "Same script, same text, another server. So look at the server."
+   ]
+  },
+  {
+   "title": "One web request, and three checks",
+   "beats": [
+    {
+     "text": "The script calls localhost, port 11434, where Ollama waits for requests.",
+     "say": "The script calls local host, the address of the same computer, where Ollama waits for requests."
+    },
+    {
+     "text": "First check: ollama ls gives the exact names of the models.",
+     "say": "First check: ollama L S gives the exact names of the models."
+    },
+    {
+     "text": "Second check: the address /v1/models gives the same names, so the port is open.",
+     "say": "Second check: the address for the models gives the same names, so the port is open."
+    },
+    {
+     "text": "Third check: ollama ps must show 100% GPU.",
+     "say": "Third check: ollama P S must show one hundred percent G P U."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A model name that is almost right gives the error \"model not found\"."
+   ]
+  },
+  {
+   "title": "The call, line by line",
+   "beats": [
+    {
+     "text": "The messages go to Ollama: a system message and a user message."
+    },
+    {
+     "text": "The reply comes back, and Jack sees its text."
+    },
+    {
+     "text": "The two counts go into the log: 44 tokens in, 50 out.",
+     "say": "The two counts go into the log: forty-four tokens in, fifty out."
+    },
+    {
+     "text": "With the notes of the model off, only the answer comes back."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Log the two counts of each call from the first day."
    ]
   },
   {
    "title": "The model forgets",
    "beats": [
     {
-     "text": "You ask what a late fee is, and the model answers."
+     "text": "The first question goes out, and the answer comes back."
     },
     {
-     "text": "Then you send only: make it shorter, and the model has nothing to shorten."
+     "text": "The next call carries only the new words, so the model asks what to shorten."
     },
     {
-     "text": "Now your script sends the whole chat again, and the short answer works."
+     "text": "The last call carries the whole chat, and the reply is right."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "The model remembers nothing. Your code keeps the history and sends it every time."
+    "Append each reply to the list, and send the list."
    ]
   },
   {
    "title": "A cut without an error",
    "beats": [
     {
-     "text": "Back to the long text: one fact, BLUE-7, stands at the top.",
-     "say": "Back to the long text: one fact, blue seven, stands at the top."
+     "text": "The first page of the long text has the answer."
     },
     {
-     "text": "On the llamacpp runner, this window holds only 4,096 tokens.",
-     "say": "On the llama C P P runner, this window holds only four thousand and ninety-six tokens."
+     "text": "The window of the test server holds 4,096 tokens.",
+     "say": "The window of the test server holds four thousand and ninety-six tokens."
     },
     {
-     "text": "Ollama drops the start of the text, and no error tells you."
+     "text": "The front of the text falls off, and page one goes with it."
     },
     {
-     "text": "The model answers from the rest, and it sounds just as sure."
+     "text": "The model gets only the rest, so its answer is wrong."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "A cut prompt gives an answer that sounds just as sure."
+    "A cut call looks like a good call: status 200 and valid JSON."
    ]
   },
   {
-   "title": "Raise the limit, then check",
+   "title": "A larger window, and a check",
    "beats": [
     {
-     "text": "Open the settings of the Ollama app, and move the slider to 32k.",
-     "say": "Open the settings of the Ollama app, and move the slider to thirty-two thousand tokens."
+     "text": "Jack gives Ollama a window of 32k tokens.",
+     "say": "Jack gives Ollama a window of thirty-two thousand tokens."
     },
     {
-     "text": "Send the same text again, and now the model reads the whole prompt."
+     "text": "The whole text goes in, with page one."
     },
     {
-     "text": "The answer is right, BLUE-7, and the count of input tokens proves it.",
-     "say": "The answer is right, blue seven, and the count of input tokens proves it."
+     "text": "Then the script checks the count, 8,782 tokens, before Jack gets the answer.",
+     "say": "Then the script checks the count, almost nine thousand tokens, before Jack gets the answer."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Check the tokens that the model read before you trust an answer about long text."
+    "Compare the tokens read with the length of the text."
+   ]
+  },
+  {
+   "title": "When to use a local model",
+   "beats": [
+    {
+     "text": "For tests, Jack stays with Ollama on his laptop."
+    },
+    {
+     "text": "Private text stays there too, and never crosses the network."
+    },
+    {
+     "text": "For customers, he sends the same questions to a paid model, and he compares the answers."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "The address, the key and the model name are all that you change."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Before a release, Jack puts a known fact on the first page."
+    },
+    {
+     "text": "The script asks for that fact on the test server."
+    },
+    {
+     "text": "The answer is right, the count is right, and the script can go live."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Test on the server where the script will run."
    ]
   }
  ]

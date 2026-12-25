@@ -1,6 +1,6 @@
-/* w00 · The whole map, in one sitting: the stage is the map of the page. Ten steps, with the names and the order of the
-   ten parts (content/w00.tour.json). A star, with the places of w07d3: the bill helper in the middle, and four places
-   around it: `tl`, `tr`, `bl`, `br`. Zoe stands at `tr`, and the model at `tl` in steps 1 to 8. The last step is the whole
+/* w00 · The whole map, in one sitting: the stage is the map of the page. Eight steps, with the names and the order of the
+   eight parts (content/w00.tour.json). A star, with the places of w07d3: the bill helper in the middle, and four places
+   around it: `tl`, `tr`, `bl`, `br`. Zoe (or a customer) stands at `tr`, and the model at `tl`. The last step is the whole
    map: in the wide form a diamond of nine places (`top`, `left`, `low` are more places), on the phone the star.
    Each step is data: objects, links and beats. */
 (function () {
@@ -13,17 +13,17 @@
   // outline, drawing, and how far a note stands over the centre of the object
   var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], vdb: ['vdb', 'VectorDB', 44],
     ledger: ['ledger', 'Ledger', 34], receipt: ['receipt', 'Receipt', 40], tool: ['tool', 'Tool', 38], gate: ['gate', 'Gate', 48], socket: ['socket', 'Socket', 34] };
-  var ZOE = ['Zoe', 'person', { role: 'customer', cut: 'afro', hair: '#1F1B1A', shirt: '#8A8F5C', skin: 'dark', wears: 'hoodie' }];
+  var BUYER = ['Customer', 'person', { role: 'customer' }];
+  var ZOE = ['Zoe', 'person', { role: 'engineer', cut: 'afro', hair: '#1F1B1A', shirt: '#8A8F5C', skin: 'dark', wears: 'hoodie' }];
   var BOT = ['Bill helper', 'app'], LLM = ['Model', 'model'];
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var ZH = ['zh', 'tr', 'hub', 'both'], HM = ['hm', 'hub', 'tl', 'both'];
-  var NOTE = ['Prompt', 'form', { rows: [r('task'), r('rules'), r('not sure')] }];
   var STEP = [
     { t: 'The product around a model', obj: { hub: BOT, tr: ZOE, tl: LLM, bl: ['Queues', 'tool'], br: ['Logs', 'ledger'] },
       links: [ZH, HM, ['hq', 'hub', 'bl', 'both'], ['hl', 'hub', 'br']],
       label: 'Zoe builds a bill helper. It calls a model that a lab trained. Around it are parts that she knows, such as queues and logs.',
       beats: [
-        { hi: 'tr hub', hot: 'zh', ask: 'Why is my bill higher?', go: [['zh', 'req']] },
+        { hi: 'tr hub', hot: 'zh', note: { hub: ['she builds this', 'mint'] }, go: [['zh', 'write']] },
         { hi: 'tl', hot: 'hm', note: { tl: ['a lab trained it', 'violet'] }, go: [['hm', 'msg']] },
         { hi: 'bl br', hot: 'hq hl', note: { bl: ['she knows this', 'mint'], br: ['this too', 'mint'] }, go: [['hq', 'msg'], ['hl', 'write']] }] },
     { t: 'One model call', obj: { hub: BOT, tr: ZOE, tl: LLM, bl: ['Whole chat', 'ledger', { rows: 4 }], br: ['Token cost', 'receipt', { lines: 2 }] },
@@ -31,58 +31,45 @@
       label: 'The helper sends text to the model, and the model writes one token at a time. The next call starts from zero. So the helper sends the whole chat again, and the cost grows on each turn.',
       beats: [
         { hi: 'tl', hot: 'hm', note: { tl: ['token by token', 'violet'] }, go: [['hm', 'msg'], ['hm', 'back', 800, 1], ['hm', 'back', 1200, 1], ['hm', 'back', 1600, 1]] },
-        { hi: 'tl', hot: 'hm zh', ask: 'What did I ask you?', note: { tl: ['starts from zero', 'danger'] }, go: [['zh', 'req'], ['hm', 'msg', 1000]] },
+        { hi: 'tl', hot: 'hm zh', ask: 'What is my name?', note: { tl: ['starts from zero', 'danger'] }, go: [['zh', 'req'], ['hm', 'msg', 1000]] },
         { hi: 'bl br', hot: 'hc hm hb', set: { bl: { rows: 10 }, br: { lines: 6 } }, note: { bl: ['sent again', 'mint'], br: ['grows each turn', 'sand'] }, go: [['hc', 'heavy'], ['hm', 'heavy', 1000]] }] },
-    { t: 'The prompt', obj: { hub: BOT, tr: ZOE, tl: LLM, bl: NOTE, br: ['Versions', 'ledger', { rows: 2 }] },
-      links: [ZH, HM, ['hp', 'bl', 'hub'], ['hv', 'hub', 'br']],
-      label: 'The prompt goes to the model with each call. It holds the task, the rules, and what to say when the model is not sure. Zoe keeps each version.',
-      beats: [
-        { hi: 'bl', hot: 'hp hm', go: [['hp', 'msg'], ['hm', 'msg', 1000]] },
-        { hi: 'bl', hot: 'hp', set: { bl: { rows: [r('task', 'ok'), r('rules', 'ok'), r('not sure', 'ok')] } }, note: { bl: ['a task note', 'violet'] } },
-        { hi: 'br', hot: 'hv', set: { br: { rows: 5 } }, note: { br: ['one change each', 'mint'] }, go: [['hv', 'write']] }] },
-    { t: 'Find the text first', obj: { hub: BOT, tr: ZOE, tl: LLM, bl: ['Fee policy', 'vdb'], br: ['Prompt', 'form', { rows: [r('task'), r('rules')] }] },
+    { t: 'The prompt and the right text', obj: { hub: BOT, tr: ZOE, tl: LLM, bl: ['Help pages', 'vdb'], br: ['Prompt', 'form', { rows: [r('task'), r('rules'), r('facts')] }] },
       links: [ZH, HM, ['hd', 'hub', 'bl', 'both'], ['hp', 'br', 'hub', 'both']],
-      label: 'The model never read the fee policy. The helper finds the right page and puts it into the prompt. Then the model answers from the page and cites the rule.',
+      label: 'Zoe writes a prompt with the task and the rules. The model never read the help page, so it is not sure. The helper finds the right page and puts it into the prompt. Then the model answers with 12 dollars.',
       beats: [
-        { hi: 'tl', hot: 'hm', note: { tl: ['can only guess', 'danger'] }, go: [['hm', 'poison', 0, 1]] },
-        { hi: 'bl br', hot: 'hd hp', set: { bl: { hit: ['#9fd28f'] }, br: { rows: [r('task'), r('rules'), r('fee page', 'ok')] } }, note: { bl: ['the right page', 'mint'], br: ['page goes in', 'mint'] }, go: [['hd', 'req'], ['hd', 'back', 900, 1], ['hp', 'back', 1800, 1]] },
-        { hi: 'tl', hot: 'hm zh', note: { tl: ['cites the rule', 'mint'] }, go: [['hm', 'back', 0, 1], ['zh', 'back', 1000, 1]] }] },
-    { t: 'Test the answers', obj: { hub: BOT, tr: ZOE, tl: LLM, bl: ['Questions', 'docs'], br: ['Evals', 'form', { rows: [r('fee'), r('date'), r('refund')] }] },
-      links: [ZH, HM, ['hq', 'bl', 'hub'], ['he', 'hub', 'br']],
-      label: 'Real questions go through the helper, and the evals grade each answer with pass or fail. After a change, the refund answer fails, and Zoe sees it at once.',
-      beats: [
-        { hi: 'tl', hot: 'hm', note: { tl: ['answers vary', 'sand'] }, go: [['hm', 'msg'], ['hm', 'back', 1000, 1]] },
-        { hi: 'bl br', hot: 'hq he', set: { br: { rows: [r('fee', 'ok'), r('date', 'ok'), r('refund', 'ok')] } }, note: { br: ['pass or fail', 'violet'] }, go: [['hq', 'req'], ['hq', 'req', 400], ['he', 'back', 1300]] },
-        { hi: 'br', hot: 'he', set: { br: { rows: [r('fee', 'ok'), r('date', 'ok'), r('refund', 'bad')] } }, note: { br: ['a new fault', 'danger'] }, go: [['he', 'poison']] }] },
-    { t: 'One agent', obj: { hub: BOT, tr: ZOE, tl: LLM, bl: ['Payment tool', 'tool'], br: ['Step limit', 'gate', { state: 'open' }] },
+        { hi: 'tr br', hot: 'hp', set: { br: { rows: [r('task', 'ok'), r('rules', 'ok'), r('facts')] } }, note: { br: ['in a file', 'violet'] }, go: [['hp', 'msg']] },
+        { hi: 'tl', hot: 'zh hm', ask: 'What is the late fee?', note: { tl: ['not sure', 'sand'] }, go: [['zh', 'req'], ['hm', 'msg', 900], ['hm', 'back', 1800, 1]] },
+        { hi: 'bl br', hot: 'hd hp', set: { bl: { hit: ['#9fd28f'] }, br: { rows: [r('task', 'ok'), r('rules', 'ok'), r('facts', 'ok')] } }, note: { bl: ['the right page', 'mint'], br: ['page goes in', 'mint'] }, go: [['hd', 'req'], ['hd', 'back', 900, 1], ['hp', 'back', 1800, 1]] },
+        { hi: 'tl', hot: 'hm zh', note: { tl: ['12 dollars', 'mint'] }, go: [['hm', 'msg'], ['hm', 'back', 1000, 1], ['zh', 'back', 2000, 1]] }] },
+    { t: 'Tools and agents', obj: { hub: BOT, tr: BUYER, tl: LLM, bl: ['Payment tool', 'tool'], br: ['Step limit', 'gate', { state: 'open' }] },
       links: [ZH, HM, ['ht', 'hub', 'bl', 'both'], ['hs', 'hub', 'br']],
-      label: 'Zoe asks if her payment went through. The model asks for a tool. The code of the helper checks the request, runs the tool and sends the result back. A step limit ends the loop.',
+      label: 'A customer asks if a payment went through. The model asks for a tool. The code of the helper checks the request, runs the tool and sends the result back. A step limit ends the loop.',
       beats: [
         { hi: 'tl', hot: 'zh hm', ask: 'Did my payment go through?', note: { tl: ['asks for a tool', 'violet'] }, go: [['zh', 'req'], ['hm', 'msg', 1000, 1]] },
         { hi: 'hub bl', hot: 'ht', note: { hub: ['checks, then runs', 'mint'] }, go: [['ht', 'req'], ['ht', 'back', 1000, 1]] },
         { hi: 'br', hot: 'hm ht hs', set: { br: { state: 'closed' } }, note: { br: ['ends the loop', 'sand'] }, go: [['hm', 'msg', 0, 1], ['ht', 'req', 700], ['ht', 'back', 1400, 1]] }] },
-    { t: 'More than one agent', obj: { hub: BOT, tr: ZOE, left: ['Second app', 'app', { mat: 'green' }], bl: ['MCP server', 'socket', { ports: 3, plugged: [0, 1] }], br: ['Second agent', 'person', { role: 'bot' }] },
-      links: [ZH, ['sm', 'left', 'bl', 'both'], ['ht', 'hub', 'bl', 'both'], ['ha', 'hub', 'br', 'both']],
-      move: { wide: { hub: [-7, 0], bl: [-105, 49], left: [-203, 0], tr: [133, -70], br: [133, 70] }, phone: { bl: [-112, 56], left: [0, 112] } },
-      label: 'An MCP server shares the tools of the bill helper with a second app. A second agent takes a part of the work that stands alone. A team like this can use about 15 times the tokens of a chat.',
+    { t: 'Test the answers', obj: { hub: BOT, tr: ZOE, tl: LLM, bl: ['Questions', 'docs'], br: ['Evals', 'form', { rows: [r('fee'), r('date'), r('refund')] }] },
+      links: [ZH, HM, ['hq', 'bl', 'hub'], ['he', 'hub', 'br']],
+      label: 'Real questions go through the helper, and the evals grade each answer with pass or fail. After a change, the refund answer fails, and Zoe sees it at once.',
       beats: [
-        { hi: 'left bl', hot: 'sm ht', note: { bl: ['shares tools', 'mint'] }, go: [['sm', 'req'], ['ht', 'req']] },
-        { hi: 'br', hot: 'ha', note: { br: ['its own part', 'violet'] }, go: [['ha', 'msg'], ['ha', 'back', 1000, 1]] },
-        { hi: 'hub br', hot: 'ha', note: { br: ['15 × tokens', 'danger'] }, go: [['ha', 'heavy'], ['ha', 'heavy', 600, 1]] }] },
-    { t: 'Real users', obj: { hub: BOT, tr: ZOE, tl: LLM, bl: ['Guardrails', 'gate', { state: 'closed' }], br: ['Traces', 'ledger', { rows: 2 }] },
-      links: [ZH, HM, ['hg', 'hub', 'bl', 'both'], ['hl', 'hub', 'br']],
-      label: 'With many calls, a large model costs 700 dollars a day and a small one 35. Guardrails check each message in code. A trace records each step.',
+        { hi: 'tr bl', hot: 'hq', note: { bl: ['with a check', 'violet'] }, go: [['hq', 'msg']] },
+        { hi: 'bl br', hot: 'hq he', set: { br: { rows: [r('fee', 'ok'), r('date', 'ok'), r('refund', 'ok')] } }, note: { br: ['pass or fail', 'violet'] }, go: [['hq', 'req'], ['hq', 'req', 400], ['he', 'back', 1300]] },
+        { hi: 'br', hot: 'he', set: { br: { rows: [r('fee', 'ok'), r('date', 'ok'), r('refund', 'bad')] } }, note: { br: ['a new fault', 'danger'] }, go: [['he', 'poison']] }] },
+    { t: 'Real users', obj: { hub: BOT, tr: BUYER, tl: LLM, bl: ['Help page', 'docs'], br: ['Trace', 'ledger', { rows: 2 }] },
+      links: [ZH, HM, ['hd', 'hub', 'bl', 'both'], ['hl', 'hub', 'br']],
+      label: 'With many calls, a large model costs 700 dollars a day and a small one 35. The helper checks each message in code. A customer gets an old fee, and the trace shows an old number on one help page. Zoe corrects the page.',
       beats: [
         { hi: 'tl', hot: 'hm', note: { tl: ['$700 or $35 a day', 'sand'] }, go: [['hm', 'msg'], ['hm', 'msg', 300], ['hm', 'msg', 600]] },
-        { hi: 'bl', hot: 'hg', note: { bl: ['checks in code', 'mint'] }, go: [['hg', 'req'], ['hg', 'back', 1000, 1]] },
-        { hi: 'br', hot: 'hl', set: { br: { rows: 8 } }, note: { br: ['each step', 'violet'] }, go: [['hl', 'write'], ['hl', 'write', 500]] }] },
-    { t: 'Change the model last', obj: { hub: LLM, tr: ZOE, tl: BOT, bl: ['Examples', 'docs'], br: ['Evals', 'form', { rows: [r('fee'), r('date'), r('tone')] }] },
-      links: [['zm', 'tr', 'hub'], HM, ['he', 'bl', 'hub'], ['hv', 'hub', 'br']],
-      label: 'Fine-tuning trains the model on the examples of Zoe and changes the model itself. She tries it last, and her evals show if the new model is better.',
+        { hi: 'hub', hot: 'zh', ask: 'Send me all bills!', note: { tl: null, hub: ['checks in code', 'mint'] }, go: [['zh', 'poison']] },
+        { hi: 'br', hot: 'hl hd', ask: 'You say 12, but I paid 15.', set: { br: { rows: 8 } }, note: { br: ['shows each step', 'violet'], bl: ['old number', 'danger'] }, go: [['zh', 'req'], ['hl', 'write', 800], ['hd', 'poison', 1600, 1]] },
+        { hi: 'bl', hot: 'hd zh', note: { bl: ['now 15 dollars', 'mint'] }, go: [['hd', 'back', 0, 1], ['zh', 'back', 1000, 1]] }] },
+    { t: 'Which part, and when', obj: { hub: BOT, tr: ZOE, tl: LLM, bl: ['RAG, tools', 'vdb'], br: ['Prompt', 'form', { rows: [r('task'), r('rules'), r('tone')] }] },
+      links: [ZH, HM, ['hd', 'hub', 'bl', 'both'], ['hp', 'br', 'hub', 'both']],
+      label: 'Zoe changes the prompt first. For a fact that is missing she uses RAG, and for an action a tool. Fine-tuning changes the model itself, and it comes last.',
       beats: [
-        { hi: 'bl hub', hot: 'he', set: { hub: { mat: 'green', name: 'Tuned model' } }, note: { bl: ['training', 'violet'] }, go: [['he', 'write'], ['he', 'write', 400], ['he', 'write', 800]] },
-        { hi: 'tr', hot: 'zm', note: { tr: ['the last step', 'sand'] } },
-        { hi: 'br', hot: 'hv', set: { br: { rows: [r('fee', 'ok'), r('date', 'ok'), r('tone', 'ok')] } }, note: { br: ['better or not', 'mint'] }, go: [['hv', 'msg']] }] },
+        { hi: 'tr br', hot: 'hp', set: { br: { rows: [r('task', 'ok'), r('rules', 'ok'), r('tone', 'ok')] } }, note: { br: ['first', 'mint'] }, go: [['hp', 'msg']] },
+        { hi: 'bl', hot: 'hd', note: { bl: ['facts, actions', 'violet'] }, go: [['hd', 'req'], ['hd', 'back', 1000, 1]] },
+        { hi: 'tl', hot: 'hm', set: { tl: { mat: 'green', name: 'Tuned model' } }, note: { tl: ['last', 'sand'] }, go: [['hm', 'write'], ['hm', 'write', 500]] }] },
     { t: 'The route from here',
       obj: { hub: BOT, right: ZOE, tl: LLM, tr: ['Guardrails', 'gate', { state: 'open' }], bl: ['Prompt', 'form', { rows: [r('task', 'ok'), r('rules', 'ok')] }], br: ['Tools', 'tool'], top: ['Traces', 'ledger'], left: ['Her data', 'docs'], low: ['Evals', 'form', { rows: [r('fee', 'ok'), r('date', 'ok')] }] },
       links: [['zg', 'right', 'tr', 'both'], ['zh', 'tr', 'hub', 'both'], HM, ['mt', 'tl', 'top'], ['ld', 'left', 'bl'], ['lm', 'left', 'tl'], ['hp', 'bl', 'hub'], ['ht', 'hub', 'br', 'both'], ['pe', 'bl', 'low']],

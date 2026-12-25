@@ -72,7 +72,7 @@
   {
    "h": "The product around a model",
    "q": "What does an AI engineer build, and which part of it is new?",
-   "body": "An AI engineer builds a product that uses a trained model as one part. A model is a program that learned its behavior from data, with no hand-written rules. A large lab trained it. You call it from your code, and you build a reliable product around it.\n\nThe writer swyx drew an \"API line\" in his essay [\"The Rise of the AI Engineer\"](https://www.latent.space/p/ai-engineer). Below the line, researchers and machine learning (ML) engineers train models. Above it, AI engineers build on the API of a model. The figure shows the line.\n\nMost AI products have one of four shapes:\n\n- A chat assistant answers questions from the documents of a company.\n- A classifier reads a support ticket and tags its topic.\n- An extractor gets fields, such as an amount and a due date, out of text into JSON.\n- An agent looks things up and takes actions, such as a check on a payment.\n\nMost of the job is familiar to a backend engineer: APIs, queues, retries, logs and cost limits. The model is new. It can give a different answer to the same input, and it can sound sure and be wrong. It takes seconds to answer, and a paid model costs money on each call. You steer it with text, and a user can type text that tries to trick it.\n\nOne model call is in the middle of the map. Each area does one job for that call:\n\n| Area | Its job | Part |\n|---|---|---|\n| The call | Sends text to the model, and gets an answer back | 2 |\n| The prompt | Tells the model what to do | 3 |\n| RAG | Finds the right text first | 4 |\n| Evals | Test the answers | 5 |\n| Agents | Let the model ask your code to act | 6, 7 |\n| Production | Runs it for real users | 8 |\n| Fine-tuning | Changes the model | 9 |\n\nWhat do employers ask for? [AI Shipping Labs](https://aishippinglabs.com/blog/what-is-an-ai-engineer-based-on-job-descriptions) read 889 \"AI Engineer\" postings from January 2026. An AI model sorted them, so the shares are estimates:\n\n| In the postings | Share |\n|---|---|\n| Build apps on language models | About 70% |\n| Near platform and backend work | About 28.5% |\n| Train models | Under 2% |\n| Ask for Python (Java and Kotlin are rare) | 82.5% |\n| Ask for evaluation | Only 4.5% |\n\nThe last number hides a gap. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/), two evals practitioners, spend 60 to 80% of their development time on error analysis and evaluation. So this course teaches evals as a core skill.",
+   "body": "A model alone is not a product. In three real runs, `qwen3.5:4b` gave three late fees for BillBird: 1%, no fee, and $17. BillBird is an example app, and its help page says 12 dollars.\n\nAn AI engineer builds a product that uses a trained model as one part. A model is a program that learned its behavior from data, with no hand-written rules. A large lab trained it. You call it from your code, and you build a reliable product around it.\n\nThe writer swyx drew an \"API line\" in his essay [\"The Rise of the AI Engineer\"](https://www.latent.space/p/ai-engineer). Below the line, researchers and machine learning (ML) engineers train models. Above it, AI engineers build on the API of a model. The figure shows the line.\n\nMost AI products have one of four shapes:\n\n- A chat assistant answers questions from the documents of a company.\n- A classifier reads a support ticket and tags its topic.\n- An extractor gets fields, such as an amount and a due date, out of text into JSON.\n- An agent looks things up and takes actions, such as a check on a payment.\n\nMost of the job is familiar to a backend engineer: APIs, queues, retries, logs and cost limits. The model is new. It can give a different answer to the same input, and it can sound sure and be wrong. It takes seconds to answer, and a paid model costs money on each call. You steer it with text, and a user can type text that tries to trick it.\n\nOne model call is in the middle of the map. Each area does one job for that call:\n\n| Area | Its job | Part |\n|---|---|---|\n| The call | Sends text to the model, and gets an answer back | 2 |\n| The prompt | Tells the model what to do | 3 |\n| RAG | Finds the right text first | 3 |\n| Tools and agents | Let the model ask your code to act | 4 |\n| Evals | Test the answers | 5 |\n| Production | Runs it for real users | 6 |\n| Fine-tuning | Changes the model | 7 |\n\nWhat do employers ask for? [AI Shipping Labs](https://aishippinglabs.com/blog/what-is-an-ai-engineer-based-on-job-descriptions) read 889 \"AI Engineer\" postings from January 2026. An AI model sorted them, so the shares are estimates:\n\n| In the postings | Share |\n|---|---|\n| Build apps on language models | About 70% |\n| Near platform and backend work | About 28.5% |\n| Train models | Under 2% |\n| Ask for Python (Java and Kotlin are rare) | 82.5% |\n| Ask for evaluation | Only 4.5% |\n\nThe last number hides a gap. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/), two evals practitioners, spend 60 to 80% of their development time on error analysis and evaluation. So this course teaches evals as a core skill.",
    "next": "What happens in one model call?",
    "refs": [
     {
@@ -105,19 +105,20 @@
     "id": "apiline",
     "title": "An AI engineer works above the API line",
     "lead": "A lab trains the model. You call the model and build the product.",
-    "caption": "The line is not a wall. Some people work on the two sides."
+    "caption": "The line is not a wall. Some people work on the two sides.",
+    "why": "who trains the model and who builds the product, on the two sides of the API line"
    },
    "steps": [
     1,
-    3
+    5
    ],
-   "still": "3.9"
+   "still": "5.97"
   },
   {
    "h": "One model call",
    "q": "What happens in one model call?",
-   "body": "A model writes one token at a time. That explains most of its odd behavior.\n\nA large language model (LLM) learned to continue text. The [3Blue1Brown video on LLMs](https://www.3blue1brown.com/lessons/mini-llm/) calls it a fixed math function. You give it the text so far, and it gives a probability to each possible next token. A token is a short word, or a part of a long word. The [rule of thumb of OpenAI](https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them) for English is about 4 characters, or three quarters of a word. So 100 tokens are about 75 words.\n\nThe model writes its reply in a loop:\n\n1. Read all the tokens so far.\n2. Give each possible next token a probability. For \"Your bill is due on the\", an example is \"15th\" 30%, \"1st\" 20% and \"last\" 8%.\n3. Pick one token, and add it to the text. Temperature sets how much chance is in the pick.\n4. Go back to step 1. Stop at a stop token or at the length limit.\n\nA temperature of 0 does not make a hosted model repeatable. The [Thinking Machines team](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) ran one prompt 1,000 times at temperature 0 and got 80 different completions. The server puts your request in a batch with others. The batch size changes the order of the math, and one small difference picks a different token. So write tests that allow variation.\n\nIn training, the model reads a very large quantity of text and guesses each next token. Each guess moves its weights, billions of numbers. The lab then trains it on good answers, so that it follows instructions. After training, the weights stay fixed, and a chat does not change them. Andrej Karpathy calls the weights [a lossy zip file of the internet](https://www.youtube.com/watch?v=zjkBMFhNj_g). Most answers from that blurred copy are right. Some are hallucinations: false statements that sound sure. The model knows nothing after its training date, the knowledge cutoff, and it does not know your private data.\n\nA model call is an HTTP call. You send the model name, a system prompt (instructions that stay) and a list of messages as JSON. Each message has a role (`user` or `assistant`) and a text. You get the reply text, a stop reason and the token counts.\n\nEach request stands alone. The [docs of OpenAI](https://developers.openai.com/api/docs/guides/conversation-state) call it \"independent and stateless\". A chat app looks as if it remembers, because it sends the full conversation again on each call. Karpathy [compares an LLM to the hero of the film Memento](https://www.youtube.com/watch?v=LCEmiRjPEtQ): the working memory starts empty each time. `hello_model.py` shows this with three calls, in about 3 seconds. This is the output on the test Mac:\n\n```text\n[tokens in: 42, out: 48]\nA large language model is a very smart computer program that learns from lots of text to understand human language. It can read books, write stories, and answer questions by guessing the next word in a sentence based on patterns it has seen before.\n\n[tokens in: 40, out: 27]\nI do not know what we said because this is the start of our chat. Nothing has been asked yet! Let's begin now.\n\n[tokens in: 109, out: 16]\nYou asked for a simple definition of a large language model in just two sentences.\n```\n\nCall 3 can answer, because the code sent the history again. The figure shows the cost: the input grows on each turn.\n\nThe context window is all the text that the model can see for one reply: instructions, conversation, documents and the reply itself. A larger window is not always better. [Chroma tested 18 models](https://www.trychroma.com/research/context-rot), and accuracy went down as the input grew. [Anthropic calls this context rot](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). Send only the text that helps.\n\nYou can call a model in two ways:\n\n| | Local model | Paid API |\n|---|---|---|\n| Who runs it | Ollama, on your Mac | A provider, such as Anthropic or OpenAI |\n| The model | Open-weight: anyone can download the weights | Closed, on the servers of the provider |\n| Cost | No money | You pay for each token |\n| In this course | The default | Your choice, with your own key (w03d1) |\n\nMany tools accept the request format of OpenAI, and [Ollama does too](https://docs.ollama.com/api/openai-compatibility). So the same client code calls the two kinds. You change the address and the model name.\n\nAn output token costs about 5 times as much as an input token. In the [price list of Claude](https://platform.claude.com/docs/en/about-claude/pricing), the top model costs 80 times as much as the smallest one. Use the cheapest model that passes your tests.\n\nFour words come back in later lessons:\n\n| Word | What it means |\n|---|---|\n| Streaming | Sends the reply token by token, so the user sees text at once |\n| Structured output | Asks for JSON that matches a schema that you give |\n| Rate limit | A maximum of requests or tokens in one minute |\n| Prompt caching | The provider keeps its work on a prompt start that you send often |",
-   "next": "How do you tell the model what you want?",
+   "body": "A model writes one token at a time. That explains most of its odd behavior.\n\nA large language model (LLM) learned to continue text. The [3Blue1Brown video on LLMs](https://www.3blue1brown.com/lessons/mini-llm/) calls it a fixed math function. You give it the text so far, and it gives a probability to each possible next token. A token is a short word, or a part of a long word. The [rule of thumb of OpenAI](https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them) for English is about 4 characters, or three quarters of a word. So 100 tokens are about 75 words.\n\nThe model writes its reply in a loop:\n\n1. Read all the tokens so far.\n2. Give each possible next token a probability. For \"Your bill is due on the\", an example is \"15th\" 30%, \"1st\" 20% and \"last\" 8%.\n3. Pick one token, and add it to the text. Temperature sets how much chance is in the pick: with a low one, \"15th\" comes almost each time, and with a high one, \"1st\" and \"last\" come more often.\n4. Go back to step 1. Stop at a stop token or at the length limit.\n\nA temperature of 0 does not make a hosted model repeatable. The [Thinking Machines team](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) ran one prompt 1,000 times at temperature 0 and got 80 different completions. The server puts your request in a batch with others. The batch size changes the order of the math, and one small difference picks a different token. So write tests that allow variation.\n\nIn training, the model reads a very large quantity of text and guesses each next token. Each guess moves its weights, billions of numbers. The lab then trains it on good answers, so that it follows instructions. After training, the weights stay fixed, and a chat does not change them. Andrej Karpathy calls the weights [a lossy zip file of the internet](https://www.youtube.com/watch?v=zjkBMFhNj_g). Most answers from that blurred copy are right. Some are hallucinations: false statements that sound sure. The model knows nothing after its training date, the knowledge cutoff, and it does not know your private data.\n\nA model call is an HTTP call. You send the model name, a system prompt (instructions that stay) and a list of messages as JSON. Each message has a role (`user` or `assistant`) and a text. You get the reply text, a stop reason and the token counts.\n\nEach request stands alone.  The [docs of OpenAI](https://developers.openai.com/api/docs/guides/conversation-state) call it \"independent and stateless\". A chat app looks as if it remembers, because it sends the full conversation again on each call. Karpathy [compares an LLM to the hero of the film Memento](https://www.youtube.com/watch?v=LCEmiRjPEtQ): the working memory starts empty each time. `hello_model.py` shows this with three calls, in about 3 seconds. Call 1 asks what a large language model is. Calls 2 and 3 ask \"What did I ask you a moment ago?\" This is the output on the test Mac:\n\n```text\n[tokens in: 42, out: 48]\nA large language model is a very smart computer program that learns from lots of text to understand human language. It can read books, write stories, and answer questions by guessing the next word in a sentence based on patterns it has seen before.\n\n[tokens in: 40, out: 27]\nI do not know what we said because this is the start of our chat. Nothing has been asked yet! Let's begin now.\n\n[tokens in: 109, out: 16]\nYou asked for a simple definition of a large language model in just two sentences.\n```\n\nCall 3 can answer, because the code sent the history again. The cost: call 1 reads 42 tokens, and call 3 reads 109. The input grows on each turn.\n\nThe context window is all the text that the model can see for one reply: instructions, conversation, documents and the reply itself. A larger window is not always better. [Chroma tested 18 models](https://www.trychroma.com/research/context-rot), and accuracy went down as the input grew. [Anthropic calls this context rot](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). Send only the text that helps.\n\nYou can call a model in two ways:\n\n| | Local model | Paid API |\n|---|---|---|\n| Who runs it | Ollama, on your Mac | A provider, such as Anthropic or OpenAI |\n| The model | Open-weight: anyone can download the weights | Closed, on the servers of the provider |\n| Cost | No money | You pay for each token |\n| In this course | The default | Your choice, with your own key (w03d1) |\n\nMany tools accept the request format of OpenAI, and [Ollama does too](https://docs.ollama.com/api/openai-compatibility). So the same client code calls the two kinds. You change the address and the model name.\n\nAn output token costs about 5 times as much as an input token. In the [price list of Claude](https://platform.claude.com/docs/en/about-claude/pricing), the top model costs 80 times as much as the smallest one. Use the cheapest model that passes your tests.\n\nFour words come back in later lessons:\n\n| Word | What it means |\n|---|---|\n| Streaming | Sends the reply token by token, so the user sees text at once |\n| Structured output | Asks for JSON that matches a schema that you give |\n| Rate limit | A maximum of requests or tokens in one minute |\n| Prompt caching | The provider keeps its work on a prompt start that you send often |",
+   "next": "How do you tell the model what to do, and how does it get your facts?",
    "refs": [
     {
      "title": "Large Language Models explained briefly",
@@ -163,72 +164,37 @@
     },
     "expect": "First, one sentence. On the test Mac, it had 42 words, and the line showed `eval count: 52 token(s)`: about 5 tokens for each 4 words. Then three replies. Call 2 cannot say what you asked in call 1. Call 3 can, and it shows more tokens in, because it reads the old messages again. Your words and numbers differ."
    },
-   "fig": {
-    "id": "threecalls",
-    "title": "Call 3 sends the history again, so it reads more tokens",
-    "lead": "Input tokens of the three calls of hello_model.py.",
-    "caption": "Measured on the test Mac with the local model. The history is input again on each turn."
-   },
    "steps": [
-    4,
-    5
+    6,
+    7
    ],
-   "still": "5.9"
+   "still": "7.97"
   },
   {
-   "h": "The prompt",
-   "q": "How do you tell the model what you want?",
-   "body": "Write a prompt as you write a ticket for a new teammate. The teammate is able, and knows nothing about your product. A prompt is the text that you send to the model, and a small change in its words can change the output a lot.\n\nGive the model five parts. The figure shows them in one prompt:\n\n| Part | What it says |\n|---|---|\n| Task | What to do, and for whom |\n| Context | The facts that it needs, such as a policy section |\n| Rules | What to do, and what never to do |\n| Fallback | What to say when it is not sure |\n| Format | The output form, such as a list or JSON with named fields |\n\nThree techniques help:\n\n- Few-shot prompting: add examples of good answers when the task is not exact. The model copies the pattern.\n- Delimiters, such as XML tags, keep your instructions apart from pasted text.\n- Step-by-step reasoning: the model works through the problem before it answers. In [the words of Karpathy](https://www.youtube.com/watch?v=7xTGNNLPyMI), models need tokens to think, because a model does a fixed quantity of math for each token.\n\nModels also have [jagged intelligence](https://www.youtube.com/watch?v=7xTGNNLPyMI): they solve some hard problems and fail on some easy ones. For an exact count or for arithmetic, ask the model to write code.\n\nThe quantity of context matters. [Anthropic calls this work context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). With too little context, the model guesses. With too much, it is slow, it loses focus and it costs more. Start short, and add an instruction only to fix a failure that you saw.\n\nTreat a prompt as code:\n\n1. Keep each prompt in a file under version control.\n2. Give each prompt a version.\n3. Change one thing at a time, then run your evals again.\n\nA prompt has two limits. It cannot give the model facts that the model never saw: for facts, you add RAG. It cannot make the model act: for actions, you add tools.",
-   "next": "How does the helper answer from your own documents?",
+   "h": "The prompt and the right text",
+   "q": "How do you tell the model what to do, and how does it get your facts?",
+   "body": "Write a prompt as you write a ticket for a new teammate. The teammate is able, and knows nothing about your product. A prompt is the text that you send to the model, and a small change in its words can change the output a lot.\n\nGive the model these five parts. The first four are the parts of `prompt.md` below, where the context has the name FACTS. The format can be a part of its own, or one line in the rules:\n\n| Part | What it says |\n|---|---|\n| Task | What to do, and for whom |\n| Context | The facts that it needs, such as a policy section |\n| Rules | What to do, and what never to do |\n| Fallback | What to say when it is not sure |\n| Format | The output form, such as a list or JSON with named fields |\n\nThree techniques help:\n\n- Few-shot prompting: add examples of good answers when the task is not exact. The model copies the pattern.\n- Delimiters, such as XML tags, keep your instructions apart from pasted text.\n- Step-by-step reasoning: the model works through the problem before it answers. In [the words of Karpathy](https://www.youtube.com/watch?v=7xTGNNLPyMI), models need tokens to think, because a model does a fixed quantity of math for each token.\n\nModels also have [jagged intelligence](https://www.youtube.com/watch?v=7xTGNNLPyMI): they solve some hard problems and fail on some easy ones. For an exact count or for arithmetic, ask the model to write code.\n\nThe quantity of context matters. [Anthropic calls this work context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). With too little context, the model guesses. With too much, it is slow, it loses focus and it costs more. Start short, and add an instruction only to fix a failure that you saw.\n\nZoe writes her prompt in the file `prompt.md`:\n\n```text\nTask: Answer questions about bills of the BillBird app.\nRules: Use only the FACTS. Write one or two short sentences.\nNot sure: If the FACTS do not have the answer, say: \"I am not sure. Please ask our support team.\"\nFACTS:\n```\n\nTest the fallback before you add any facts. With nothing under FACTS, `qwen3.5:4b` gave the \"not sure\" line for the late fee, and no number.\n\nTreat a prompt as code:\n\n1. Keep each prompt in a file under version control.\n2. Give each prompt a version.\n3. Change one thing at a time, then run your evals again.\n\nA prompt has two limits. It cannot make the model act: for actions, you add tools. And the model does not know your documents, so your code must bring the facts.\n\nRAG, short for retrieval-augmented generation, brings the facts: find the right text first, then answer from it.\n\nThe model does not know your documents. Your fee policy was not in its training text, and by default the model does not look things up. [Karpathy](https://www.youtube.com/watch?v=7xTGNNLPyMI) says that knowledge in the weights is a vague memory, and text in the context is exact.\n\nA RAG system has two phases:\n\n| Step | Before a question: build the index | On each question: answer |\n|---|---|---|\n| 1 | Load your documents, such as markdown files | Make an embedding of the question with the same embedding model |\n| 2 | Divide them into chunks of some hundred tokens each | Find the chunks with the nearest embeddings |\n| 3 | Make an embedding of each chunk with an embedding model | Put the best chunks into the prompt, with the question |\n| 4 | Store each chunk and its embedding in a vector database | Tell the model to answer only from those chunks, and to cite each one |\n\nAn embedding is a list of numbers for a piece of text. Texts with a similar meaning get similar numbers. An example with two made-up numbers for each text (a real embedding has hundreds):\n\n| Text | Numbers | Distance to the question |\n|---|---|---|\n| Question: \"What do I pay when I am late?\" | 0.7, 0.1 | |\n| Chunk: \"Late fees\" | 0.8, 0.2 | 0.14, the nearest |\n| Chunk: \"Autopay\" | 0.1, 0.9 | 1.0 |\n\nThe question does not have the word \"fee\", and the right chunk still wins. A vector database finds the nearest ones fast. Postgres has the `pgvector` extension for this.\n\nFor Zoe, the code finds the chunk \"The late fee is 12 dollars\" and puts it under FACTS. Now the same model answers: 12 dollars. The model does not change. Only the text that it reads changes. When the fee policy changes, you update the document and index it again.\n\nSimple RAG fails in known ways:\n\n| What fails | What helps |\n|---|---|\n| The search does not find the right chunk, and the model guesses | Look at what the search found before you change the prompt |\n| An exact string, such as an error code, matches badly by meaning | Hybrid search: keyword search and meaning search together |\n| A chunk loses its context: \"Revenue grew 3%\" does not say which company | A short note on each chunk that explains its place |\n| The best chunk is not first | A reranker, a second model that sorts the found chunks |\n\n[Anthropic measured the notes](https://www.anthropic.com/news/contextual-retrieval). Retrieval failures went down by 35% with them, by 49% with keyword search added, and by 67% with a reranker added.\n\nDo you need RAG? If all your documents are under about 200,000 tokens (about 500 pages), put all of them in the prompt, and use prompt caching.\n\nA found text is also untrusted input: a document can hide instructions for the model.",
+   "next": "How does the helper do something, such as check a payment?",
    "refs": [
-    {
-     "title": "Deep Dive into LLMs like ChatGPT",
-     "url": "https://www.youtube.com/watch?v=7xTGNNLPyMI",
-     "kind": "watch"
-    },
     {
      "title": "Effective context engineering for AI agents",
      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
      "kind": "read"
     },
     {
-     "title": "Prompt engineering overview",
-     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
-     "kind": "docs"
-    }
-   ],
-   "try": {
-    "title": "Fix a vague prompt",
-    "minutes": 4,
-    "steps": [
-     "Start from this prompt: `Answer the customer.`",
-     "Write it again with the five parts of the table: task, context, rules, fallback and format.",
-     "Compare your prompt with the short prompt in the figure."
-    ],
-    "expect": "Your prompt says who the assistant serves and where the facts come from. It also says what to say when the model is not sure, and how long the reply is."
-   },
-   "fig": {
-    "id": "promptparts",
-    "title": "A good prompt gives the model five parts",
-    "lead": "A short prompt for a bill service, divided into its parts.",
-    "caption": "The fallback is the part that stops a guess."
-   },
-   "steps": [
-    6,
-    7
-   ],
-   "still": "7.9"
-  },
-  {
-   "h": "Find the text first",
-   "q": "How does the helper answer from your own documents?",
-   "body": "Give the model the right text before it answers. RAG, short for retrieval-augmented generation, does that: find the text first, then answer from it.\n\nThe model does not know your documents. Your fee policy was not in its training text, and by default the model does not look things up. [Karpathy](https://www.youtube.com/watch?v=7xTGNNLPyMI) says that knowledge in the weights is a vague memory, and text in the context is exact.\n\nA RAG system has two phases:\n\n| Step | Before a question: build the index | On each question: answer |\n|---|---|---|\n| 1 | Load your documents, such as markdown files | Make an embedding of the question with the same embedding model |\n| 2 | Divide them into chunks of some hundred tokens each | Find the chunks with the nearest embeddings |\n| 3 | Make an embedding of each chunk with an embedding model | Put the best chunks into the prompt, with the question |\n| 4 | Store each chunk and its embedding in a vector database | Tell the model to answer only from those chunks, and to cite each one |\n\nAn embedding is a list of numbers for a piece of text. Texts with a similar meaning get similar numbers. \"How do I pay my bill?\" and \"ways to settle my balance\" are near each other. A vector database finds the nearest ones fast. Postgres has the `pgvector` extension for this.\n\nThe model does not change. Only the text that it reads changes. When the fee policy changes, you update the document and index it again.\n\nSimple RAG fails in known ways:\n\n| What fails | What helps |\n|---|---|\n| The search does not find the right chunk, and the model guesses | Look at what the search found before you change the prompt |\n| An exact string, such as an error code, matches badly by meaning | Hybrid search: keyword search and meaning search together |\n| A chunk loses its context: \"Revenue grew 3%\" does not say which company | A short note on each chunk that explains its place |\n| The best chunk is not first | A reranker, a second model that sorts the found chunks |\n\n[Anthropic measured the notes](https://www.anthropic.com/news/contextual-retrieval). Retrieval failures went down by 35% with them, by 49% with keyword search added, and by 67% with a reranker added.\n\nDo you need RAG? If all your documents are under about 200,000 tokens (about 500 pages), put all of them in the prompt, and use prompt caching.\n\nA found text is also untrusted input: a document can hide instructions for the model.",
-   "next": "How do you know that the answers are right?",
-   "refs": [
-    {
      "title": "Introducing Contextual Retrieval",
      "url": "https://www.anthropic.com/news/contextual-retrieval",
      "kind": "read"
+    },
+    {
+     "title": "Deep Dive into LLMs like ChatGPT",
+     "url": "https://www.youtube.com/watch?v=7xTGNNLPyMI",
+     "kind": "watch"
+    },
+    {
+     "title": "Prompt engineering overview",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
+     "kind": "docs"
     },
     {
      "title": "The Illustrated Word2vec",
@@ -242,9 +208,11 @@
     }
    ],
    "try": {
-    "title": "RAG in two commands",
-    "minutes": 3,
+    "title": "Give the model a rule, then the facts",
+    "minutes": 7,
     "steps": [
+     "Start from this prompt: `Answer the customer.` Write it again with the five parts of the first table: task, context, rules, fallback and format.",
+     "Compare your prompt with `prompt.md` in this part. Which part did you forget?",
      "Run the first line of the box. The app in the question is made up, so the model has no fact about it.",
      "Run the second line. It gives the rule first, then asks the same question."
     ],
@@ -254,19 +222,82 @@
      "run": "",
      "src": "ollama run qwen3.5:4b --think=false \"What is the late-fee rule of the BillBird app?\"\nollama run qwen3.5:4b --think=false \"The late-fee rule of the BillBird app: a late fee of 12 dollars after 5 days. What is the late-fee rule of the BillBird app?\"\n"
     },
-    "expect": "The first answer has no real rule. On the test Mac, one run said that it knew no such rule, and one run invented an old name for the app. The second answer gives your rule: 12 dollars after 5 days. The model and the weights are the same. Only the context changed."
+    "expect": "Your prompt says who the assistant serves, where the facts come from, and what to say when the model is not sure. The first answer has no real rule. On the test Mac, one run said that it knew no such rule, and one run invented an old name for the app. The second answer gives your rule: 12 dollars after 5 days. The model and the weights are the same. Only the context changed."
    },
    "steps": [
     8,
     9
    ],
-   "still": "9.9"
+   "still": "9.97"
+  },
+  {
+   "h": "Tools and agents",
+   "q": "How does the helper do something, such as check a payment?",
+   "body": "Let the model ask for an action, and let your code do it. That is tool calling. An agent is a model that uses tools in a loop until a task is done. [Simon Willison](https://simonwillison.net/2025/Sep/18/agents/) says it in one line: \"An LLM agent runs tools in a loop to achieve a goal.\"\n\nA tool call has five steps:\n\n1. You send the tool descriptions with the request: for each tool a name, what it does, and its inputs as a JSON schema.\n2. The model replies with a structured request, such as `get_payment_status` with `{\"payment_id\": \"P-123\"}`.\n3. Your code runs the real function.\n4. Your code sends the result back to the model.\n5. The model answers, or asks for a different tool.\n\nThis is step 2 and the input of step 4, from a real run with `qwen3.5:4b`:\n\n```json\n{\"name\": \"get_payment_status\", \"arguments\": {\"payment_id\": \"P-123\"}}\n{\"payment_id\": \"P-123\", \"status\": \"paid\", \"date\": \"October 20\"}\n```\n\nThe first line comes from the model. The second one comes from your code. And this is the schema of the input, which the model got in step 1:\n\n```json\n{\"type\": \"object\", \"properties\": {\"payment_id\": {\"type\": \"string\"}}, \"required\": [\"payment_id\"]}\n```\n\nThe model never runs your function. The [docs of Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) say: \"The model never runs anything on its own.\" So your code is the place for the careful work: permission checks, input validation and logs.\n\nThe guide [\"Building effective agents\"](https://www.anthropic.com/engineering/building-effective-agents) from Anthropic separates two designs:\n\n| | Workflow | Agent |\n|---|---|---|\n| Who chooses the next step | Code paths that you wrote before | The model |\n| Cost, speed and tests | Cheaper, faster and easier to test | Each run can be different |\n| Use it when | You know the steps | Each step depends on the last result |\n\n[Menlo Ventures](https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/) found that only 16% of enterprise deployments were true agents in late 2025.\n\nDo you know Temporal? A Temporal workflow calls activities in an order that you wrote. An agent picks its next activity, a tool call, at runtime. The old problems come back: state, failures, retries and long waits. w09d5 runs an agent on Temporal.\n\nThree rules keep an agent safe:\n\n1. Set a step limit and a cost limit. A confused agent can loop.\n2. Write clear tool descriptions. [The test of Anthropic](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): if a human cannot tell which tool to use, the agent cannot.\n3. Make each tool that changes data idempotent: two runs have the same effect as one run. Then a retry does not pay a bill two times.\n\nThree requests come after your first agent works. Answer each one with a rule:\n\n| Request | Answer | Rule |\n|---|---|---|\n| A second app wants the same tools | MCP (w09d1) | One server, and your code still checks each call |\n| A teammate wants an agent framework | A library such as LangGraph (w09d6) | Log the exact request that it sends |\n| Your manager wants a team of agents | A lead agent and its workers (w09d3) | Divide a task only when its parts can run alone |\n\nMCP (Model Context Protocol) is an open standard. You write one MCP server that offers your tools, and each app that speaks MCP can find and call them. [The official intro](https://modelcontextprotocol.io/docs/getting-started/intro) calls MCP \"a USB-C port for AI applications\". Without it, two apps and three tools need six pieces of glue. MCP has two limits:\n\n- MCP only moves messages. [The spec](https://modelcontextprotocol.io/specification/2026-07-28) says that it cannot enforce security at the protocol level.\n- The tool descriptions of a server go into the context of your model. So a server from a different person is untrusted input.\n\nAn agent framework gives you the tool loop, the state, the pauses for approval and the traces. It saves code, and it hides some choices. [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) tells developers to \"start by using LLM APIs directly\".\n\nIn a multi-agent setup, each worker has its own small context. The evidence goes two ways:\n\n| Who measured | Result |\n|---|---|\n| The [research system of Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) | Beat one agent by 90.2% on a research eval, with workers that searched in parallel. It used about 15 times the tokens of a chat |\n| [Google Research](https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/), 180 setups | On a planning task where each step depends on the last, each multi-agent variant did worse than one agent, by 39% to 70% |\n\nCheck the result of each worker in code. A payment flow is not a task for a team, because each step needs the result of the step before.",
+   "next": "How do you know that the answers are right?",
+   "refs": [
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
+    },
+    {
+     "title": "What is the Model Context Protocol? (MCP docs)",
+     "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
+     "kind": "docs"
+    },
+    {
+     "title": "How we built our multi-agent research system",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "kind": "read"
+    },
+    {
+     "title": "How We Build Effective Agents: Barry Zhang, Anthropic",
+     "url": "https://www.youtube.com/watch?v=D7_ipDqhtwk",
+     "kind": "watch"
+    },
+    {
+     "title": "Tool use with Claude",
+     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+     "kind": "docs"
+    },
+    {
+     "title": "12-Factor Agents (HumanLayer)",
+     "url": "https://github.com/humanlayer/12-factor-agents",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Write one tool, then pick the right step up",
+    "minutes": 6,
+    "steps": [
+     "Write a description for `get_payment_status`: a name, what it does, and its inputs as a JSON schema.",
+     "Add one line about the check that your code runs before the tool returns data.",
+     "For each request below, pick MCP, a framework, one agent or a team of agents.",
+     "Request 1: a second app needs your three payment tools.",
+     "Request 2: your team wants approval pauses and tracing, with less code of its own.",
+     "Request 3: a payment flow finds a bill, checks the amount, then schedules the payment."
+    ],
+    "expect": "A name, one sentence on what the tool does, and a schema with one field, `payment_id`. Your check is a permission check: the payment belongs to the user who asks. MCP for request 1: one server, and any app that speaks MCP can call it. A framework for request 2, after you log the exact requests that it sends. One agent for request 3, because each step needs the result of the step before."
+   },
+   "steps": [
+    10,
+    11
+   ],
+   "still": "11.97",
+   "fig": {
+    "id": "glue",
+    "title": "Two apps and three tools need six pieces of glue, or one MCP server",
+    "lead": "The same two apps and three tools, connected in two ways.",
+    "caption": "Each dotted line is one piece of glue. A new app adds three more lines. With MCP, it adds one connection to the server.",
+    "why": "the six connections between two apps and three tools, with and without an MCP server"
+   }
   },
   {
    "h": "Test the answers",
    "q": "How do you know that the answers are right?",
-   "body": "Test an AI feature with an eval: a set of realistic inputs, and a grader that scores each output. The output varies, so an assert on one exact string does not work.\n\nWith no evals, you change a prompt, try two questions and ship. Then a case that passed before fails, and nobody sees it for weeks. That failure is a regression. Evals find it before the users do.\n\nThe [guide to evals from Anthropic](https://anthropic.com/engineering/demystifying-evals-for-ai-agents) gives five words:\n\n| Word | What it means |\n|---|---|\n| Task | One test case: an input, and what success means |\n| Trial | One attempt at a task. Run more than one, because outputs vary |\n| Grader | The logic that scores a trial |\n| Trace | The full record of a trial, with each tool call |\n| Outcome | The real end state. Look in the database for the payment row: a bot that says \"scheduled\" proves nothing |\n\nRun a task three times, and two numbers come out. The first, pass@3, is the chance of one pass or more in 3 trials. The second, pass^3, is the chance of 3 passes in 3 trials. For a task that passes 75% of its trials, they are about 98% and about 42%, as the figure shows. If users need the task to work each time, the second number counts.\n\nRead outputs before you write a grader. Husain and Shankar call this error analysis, [the most important activity in evals](https://hamel.dev/blog/posts/evals-faq/):\n\n1. Read 30 or more real traces, and write each failure in simple words.\n2. Put the notes in groups, such as \"wrong doc found\".\n3. Read until no new group comes. Then fix the largest group first.\n4. Make a check for each group, so that the failure cannot come back unseen.\n\nThen choose a grader for each check:\n\n| Grader | Use it for |\n|---|---|\n| A code check | A simple rule, such as \"is it valid JSON?\" |\n| An LLM judge, a second model with criteria that you write | Quality that a simple rule cannot test. Compare it with 100 to 200 answers that people labeled |\n| A human review | The cases that teach the most. It is slow |\n\nGrade pass or fail, and start with 20 to 50 tasks from real failures. Run the evals on each change: a new prompt, a new model or a new search.",
-   "next": "How does the helper do something, such as check a payment?",
+   "body": "Test an AI feature with an eval: a set of realistic inputs, and a grader that scores each output. The output varies, so an assert on one exact string does not work.\n\nThe first eval set of Zoe has four questions. Each one has a check in code:\n\n| Question | The answer must have |\n|---|---|\n| What is the late fee? | \"12\" |\n| When is a payment late? | \"5 days\" |\n| How do I turn on autopay? | \"Settings\" |\n| Can I pay with a gift card? | \"not sure\", because no page names gift cards |\n\nShe runs `python evals.py docs`, and the last line says `4 of 4 pass`.\n\nWith no evals, you change a prompt, try two questions and ship. Then a case that passed before fails, and nobody sees it for weeks. That failure is a regression. Evals find it before the users do.\n\nThe [guide to evals from Anthropic](https://anthropic.com/engineering/demystifying-evals-for-ai-agents) gives five words:\n\n| Word | What it means |\n|---|---|\n| Task | One test case: an input, and what success means |\n| Trial | One attempt at a task. Run more than one, because outputs vary |\n| Grader | The logic that scores a trial |\n| Trace | The full record of a trial, with each tool call |\n| Outcome | The real end state. Look in the database for the payment row: a bot that says \"scheduled\" proves nothing |\n\nRun a task three times, and two numbers come out. The first, pass@3, is the chance of one pass or more in 3 trials. The second, pass^3, is the chance of 3 passes in 3 trials. For a task that passes 75% of its trials, they are about 98% and about 42%, as the figure shows. If users need the task to work each time, the second number counts.\n\nRead outputs before you write a grader. Husain and Shankar call this error analysis, [the most important activity in evals](https://hamel.dev/blog/posts/evals-faq/):\n\n1. Read 30 or more real traces, and write each failure in simple words.\n2. Put the notes in groups, such as \"wrong doc found\".\n3. Read until no new group comes. Then fix the largest group first.\n4. Make a check for each group, so that the failure cannot come back unseen.\n\nThen choose a grader for each check:\n\n| Grader | Use it for |\n|---|---|\n| A code check | A simple rule, such as \"is it valid JSON?\" |\n| An LLM judge, a second model with criteria that you write | Quality that a simple rule cannot test. Compare it with 100 to 200 answers that people labeled |\n| A human review | The cases that teach the most. It is slow |\n\nGrade pass or fail, and start with 20 to 50 tasks from real failures. Run the evals on each change: a new prompt, a new model or a new search.",
+   "next": "What changes when real users come?",
    "refs": [
     {
      "title": "AI Evals: Everything You Need to Know",
@@ -298,101 +329,20 @@
     "id": "passmath",
     "title": "A task that passes 75% of its trials passes three of three only 42% of the time",
     "lead": "Three numbers for the same task.",
-    "caption": "0.75 × 0.75 × 0.75 is about 0.42. One pass or more in three: 1 − 0.25 × 0.25 × 0.25, about 0.98."
-   },
-   "steps": [
-    10,
-    11
-   ],
-   "still": "11.9"
-  },
-  {
-   "h": "One agent",
-   "q": "How does the helper do something, such as check a payment?",
-   "body": "Let the model ask for an action, and let your code do it. That is tool calling. An agent is a model that uses tools in a loop until a task is done. [Simon Willison](https://simonwillison.net/2025/Sep/18/agents/) says it in one line: \"An LLM agent runs tools in a loop to achieve a goal.\"\n\nA tool call has five steps:\n\n1. You send the tool descriptions with the request: for each tool a name, what it does, and its inputs as a JSON schema.\n2. The model replies with a structured request, such as `get_payment_status` with `{\"payment_id\": \"P-123\"}`.\n3. Your code runs the real function.\n4. Your code sends the result back to the model.\n5. The model answers, or asks for a different tool.\n\nThe model never runs your function. The [docs of Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works) say: \"The model never runs anything on its own.\" So your code is the place for the careful work: permission checks, input validation and logs.\n\nThe guide [\"Building effective agents\"](https://www.anthropic.com/engineering/building-effective-agents) from Anthropic separates two designs:\n\n| | Workflow | Agent |\n|---|---|---|\n| Who chooses the next step | Code paths that you wrote before | The model |\n| Cost, speed and tests | Cheaper, faster and easier to test | Each run can be different |\n| Use it when | You know the steps | Each step depends on the last result |\n\n[Menlo Ventures](https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/) found that only 16% of enterprise deployments were true agents in late 2025.\n\nDo you know Temporal? A Temporal workflow calls activities in an order that you wrote. An agent picks its next activity, a tool call, at runtime. The old problems come back: state, failures, retries and long waits. w09d5 runs an agent on Temporal.\n\nThree rules keep an agent safe:\n\n1. Set a step limit and a cost limit. A confused agent can loop.\n2. Write clear tool descriptions. [The test of Anthropic](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): if a human cannot tell which tool to use, the agent cannot.\n3. Make each tool that changes data idempotent: two runs have the same effect as one run. Then a retry does not pay a bill two times.",
-   "next": "When do you need more than one agent?",
-   "refs": [
-    {
-     "title": "Building effective agents",
-     "url": "https://www.anthropic.com/engineering/building-effective-agents",
-     "kind": "read"
-    },
-    {
-     "title": "How We Build Effective Agents: Barry Zhang, Anthropic",
-     "url": "https://www.youtube.com/watch?v=D7_ipDqhtwk",
-     "kind": "watch"
-    },
-    {
-     "title": "Tool use with Claude",
-     "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
-     "kind": "docs"
-    }
-   ],
-   "try": {
-    "title": "Write one tool description",
-    "minutes": 3,
-    "steps": [
-     "Write a description for `get_payment_status`: a name, what it does, and its inputs as a JSON schema.",
-     "Add one line about the check that your code runs before the tool returns data."
-    ],
-    "expect": "A name, one sentence on what the tool does, and a schema with one field, `payment_id`. Your check is a permission check: the payment belongs to the user who asks."
+    "caption": "0.75 × 0.75 × 0.75 is about 0.42. One pass or more in three: 1 − 0.25 × 0.25 × 0.25, about 0.98.",
+    "why": "the chance that a task passes one time and three times, as three bars"
    },
    "steps": [
     12,
-    13
+    12
    ],
-   "still": "13.9"
-  },
-  {
-   "h": "More than one agent",
-   "q": "When do you need more than one agent?",
-   "body": "Three requests come after your first agent works. Answer each one with a rule:\n\n| Request | Answer | Rule | Its lesson |\n|---|---|---|---|\n| A second app wants the same tools | MCP | One server, and your code still checks each call | w09d1 |\n| A teammate wants an agent framework | A library such as LangGraph | Log the exact request that it sends | w09d6 |\n| Your manager wants a team of agents | A lead agent and its workers | Divide a task only when its parts can run alone | w09d3 |\n\nMCP (Model Context Protocol) is an open standard. You write one MCP server that offers your tools, and each app that speaks MCP can find and call them. [The official intro](https://modelcontextprotocol.io/docs/getting-started/intro) calls MCP \"a USB-C port for AI applications\". Without it, two apps and three tools need six pieces of glue. MCP has two limits:\n\n- MCP only moves messages. [The spec](https://modelcontextprotocol.io/specification/2026-07-28) says that it cannot enforce security at the protocol level.\n- The tool descriptions of a server go into the context of your model. So a server from a different person is untrusted input.\n\nAn agent framework gives you the tool loop, the state, the pauses for approval and the traces. It saves code, and it hides some choices. [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) tells developers to \"start by using LLM APIs directly\".\n\nIn a multi-agent setup, each worker has its own small context. The evidence goes two ways:\n\n| Who measured | Result |\n|---|---|\n| The [research system of Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) | Beat one agent by 90.2% on a research eval, with workers that searched in parallel. It used about 15 times the tokens of a chat |\n| [Google Research](https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/), 180 setups | On a planning task where each step depends on the last, each multi-agent variant did worse than one agent, by 39% to 70% |\n\nCheck the result of each worker in code. A payment flow is not a task for a team, because each step needs the result of the step before.",
-   "next": "What changes when real users come?",
-   "refs": [
-    {
-     "title": "What is the Model Context Protocol? (MCP docs)",
-     "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
-     "kind": "docs"
-    },
-    {
-     "title": "How we built our multi-agent research system",
-     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
-     "kind": "read"
-    },
-    {
-     "title": "12-Factor Agents (HumanLayer)",
-     "url": "https://github.com/humanlayer/12-factor-agents",
-     "kind": "read"
-    }
-   ],
-   "try": {
-    "title": "Pick the right step up",
-    "minutes": 3,
-    "steps": [
-     "For each request below, pick MCP, a framework, one agent or a team of agents.",
-     "Request 1: a second app needs your three payment tools.",
-     "Request 2: your team wants approval pauses and tracing, with less code of its own.",
-     "Request 3: a payment flow finds a bill, checks the amount, then schedules the payment."
-    ],
-    "expect": "MCP for request 1: one server, and any app that speaks MCP can call it. A framework for request 2, after you log the exact requests that it sends. One agent for request 3, because each step needs the result of the step before."
-   },
-   "fig": {
-    "id": "glue",
-    "title": "Two apps and three tools need six pieces of glue, or one MCP server",
-    "lead": "The same two apps and three tools, connected in two ways.",
-    "caption": "Each dotted line is one piece of glue. A new app adds three more lines. With MCP, it adds one connection to the server."
-   },
-   "steps": [
-    14,
-    15
-   ],
-   "still": "15.9"
+   "still": "12.97"
   },
   {
    "h": "Real users",
    "q": "What changes when real users come?",
-   "body": "Run the feature for real users with five dials. This area is the nearest to your present job.\n\n| Dial | What to do |\n|---|---|\n| Cost | Send easy requests to a small model, and hard requests to a large model. This is model routing |\n| Speed | Stream the text, and ask for a shorter output |\n| Tracing | Record each step of a request |\n| Guardrails | Check the input and the output in your code |\n| Security | Do not let text from outside control the model |\n\nCost comes from tokens: the input tokens times the input price, plus the output tokens times the output price. An example with example prices, for 100,000 calls a day with 2,000 tokens in and 300 tokens out:\n\n| Price for each million tokens | Input, 200 million | Output, 30 million | One day |\n|---|---|---|---|\n| $2 in, $10 out | $400 | $300 | $700 |\n| $0.10 in, $0.50 out | $20 | $15 | $35 |\n\nSpeed has two parts: the wait for the first token, then the time to write the rest. The [latency guide of OpenAI](https://developers.openai.com/api/docs/guides/latency-optimization) says that half the output tokens can take about half the time.\n\nA trace holds the prompt, the chunks that the search found, each tool call, and the reply with its tokens and time. When a user says \"the bot was wrong\", the trace shows why. One JSON line for each step, in a file, is enough to start.\n\nGuardrails are checks before and after the model. An input check stops a request that is off-topic or too large. An output check confirms the format, such as valid JSON or a real citation. Your code also masks PII (personally identifiable information), such as a card number, before a model or a log sees it.\n\nSecurity has one large new risk: prompt injection. Text that the model reads tries to replace your instructions. SQL injection has a real fix, because parameters keep code and data apart. An LLM has no such wall: instructions and data come in as one stream of tokens. [OWASP says](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) that RAG and fine-tuning do not fully fix it. [Simon Willison](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) names the dangerous mix, the \"lethal trifecta\":\n\n1. Access to private data.\n2. Untrusted content.\n3. A way to send data out.\n\n**Do not give one agent all three.**\n\nReal cases show the cost. A tribunal made [Air Canada](https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy) pay for a refund rule that its chatbot invented: you own what your bot says. An AI coding agent at [Replit](https://www.eweek.com/news/replit-ai-coding-assistant-failure/) deleted a production database during a test.",
-   "next": "When do you change the model itself?",
+   "body": "Run the feature for real users with five dials. This area is the nearest to your present job.\n\n| Dial | What to do |\n|---|---|\n| Cost | Send easy requests to a small model, and hard requests to a large model. This is model routing |\n| Speed | Stream the text, and ask for a shorter output |\n| Tracing | Record each step of a request |\n| Guardrails | Check the input and the output in your code |\n| Security | Do not let text from outside control the model |\n\nCost comes from tokens: the input tokens times the input price, plus the output tokens times the output price. An example with example prices, for 100,000 calls a day with 2,000 tokens in and 300 tokens out:\n\n| Price for each million tokens | 200 million in + 30 million out | One day |\n|---|---|---|\n| $2 in, $10 out | $400 + $300 | $700 |\n| $0.10 in, $0.50 out | $20 + $15 | $35 |\n\nSpeed has two parts: the wait for the first token, then the time to write the rest. The [latency guide of OpenAI](https://developers.openai.com/api/docs/guides/latency-optimization) says that half the output tokens can take about half the time.\n\nA trace holds the prompt, the chunks that the search found, each tool call, and the reply with its tokens and time. When a user says \"the bot was wrong\", the trace shows why. One JSON line for each step, in a file, is enough to start. The worked example in the practice section shows such a line.\n\nGuardrails are checks before and after the model. An input check stops a request that is off-topic or too large. An output check confirms the format, such as valid JSON or a real citation. Your code also masks PII (personally identifiable information), such as a card number, before a model or a log sees it.\n\nSecurity has one large new risk: prompt injection. Text that the model reads tries to replace your instructions. SQL injection has a real fix, because parameters keep code and data apart. An LLM has no such wall: instructions and data come in as one stream of tokens. [OWASP says](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) that RAG and fine-tuning do not fully fix it. [Simon Willison](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) names the dangerous mix, the \"lethal trifecta\":\n\n1. Access to private data.\n2. Untrusted content.\n3. A way to send data out.\n\n**Do not give one agent all three.**\n\nReal cases show the cost. A tribunal made [Air Canada](https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy) pay for a refund rule that its chatbot invented: you own what your bot says. An AI coding agent at [Replit](https://www.eweek.com/news/replit-ai-coding-assistant-failure/) deleted a production database during a test.\n\nZoe uses all of this when the late fee changes from 12 to 15 dollars and one help page stays old. This is her work in the terminal:\n\n```bash\ngit switch -c new-late-fee\n# 1. In evals.py, the check \"12\" becomes \"15\".\npython evals.py docs      # 3 of 4 pass\n# 2. In docs/fees.md, the fee becomes 15 dollars.\npython evals.py docs      # 4 of 4 pass\ngit commit -am \"New late fee: 15 dollars\"\ngit push -u origin new-late-fee\ngh pr create --fill\n```\n\nThree details matter:\n\n- Change the check first. It must fail one time, or you do not know that it can see the fault.\n- Her small app reads the pages on each run. With a vector database, index the changed page again before the second run.\n- [GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions) can run a workflow on each pull request. The runner needs a model too, so the workflow starts one or calls an API.",
+   "next": "Which part do you need first?",
    "refs": [
     {
      "title": "The lethal trifecta for AI agents",
@@ -408,6 +358,11 @@
      "title": "Latency optimization (OpenAI docs)",
      "url": "https://developers.openai.com/api/docs/guides/latency-optimization",
      "kind": "docs"
+    },
+    {
+     "title": "Understanding GitHub Actions (GitHub docs)",
+     "url": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+     "kind": "docs"
     }
    ],
    "try": {
@@ -420,15 +375,15 @@
     "expect": "Input: 100 million tokens, $200. Output stays at $300. Total: $500 a day."
    },
    "steps": [
-    16,
-    17
+    13,
+    15
    ],
-   "still": "17.9"
+   "still": "15.97"
   },
   {
-   "h": "Change the model last",
-   "q": "When do you change the model itself?",
-   "body": "Try a prompt first, then RAG, then tools. Fine-tune last. Fine-tuning trains an existing model more, on your own examples, so its weights change. It is the only area on the map that changes the model.\n\n| Step | Use it for |\n|---|---|\n| 1. A better prompt with examples | The words and the format of an answer |\n| 2. RAG | Facts. They change, and a document updates in minutes |\n| 3. Tools | Actions and live data |\n| 4. A fine-tune | A style or a format that does not stay stable with a prompt |\n\nBuild your eval set first. Without one, you cannot tell if a fine-tune helped. Go to the next step only when the evals say so.\n\nThe data agrees with this order. Fine-tuning is in 8.5% of [the January 2026 postings](https://aishippinglabs.com/blog/what-is-an-ai-engineer-based-on-job-descriptions). [Menlo Ventures](https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/) found that prompt design was the most used method in enterprises, then RAG. Fine-tuning was rare.\n\nA fine-tune leaves three problems open:\n\n- New facts: a tuned model has a cutoff too.\n- Prompt injection: a tuned model still reads instructions and data as one stream.\n- New models: when a better model comes, you tune again.\n\nA full fine-tune updates all the weights, and that needs large GPUs. A GPU is the chip that does the math of a model. LoRA, short for low-rank adaptation, is the common cheaper method. It keeps the original weights fixed and trains a small set of extra weights, an adapter. So you can tune a small open model on one GPU, or on a Mac.\n\nFine-tuning needs a model that you control. A closed model, such as Claude or GPT, runs only on the servers of its provider. An open-weight model, such as Qwen or Gemma, can run on your hardware. That helps with privacy and with cost control. A model for a laptop is much smaller than the top closed models, so test it on your task.",
+   "h": "Which part, and when",
+   "q": "Which part do you need first?",
+   "body": "Go down this table from the top, and stop at the first row that fits:\n\n| You see this | Do this |\n|---|---|\n| Normal code can do the job, such as a sum of bills | Write a function. It needs no model call, and its result is always the same |\n| The replies are too long or too stiff | Prompt: add tone rules and two example replies |\n| The bot gives an old fee | RAG: correct the document, and index it again |\n| The bot must read a payment status | Tool: write one function with a permission check |\n| The format still changes from run to run, with good examples in the prompt | Fine-tune, with your evals ready |\n\nFine-tuning trains an existing model more, on your own examples, so its weights change. It is the only area on the map that changes the model.\n\nBuild your eval set first. Without one, you cannot tell if a fine-tune helped. Go to the next step only when the evals say so.\n\nThe data agrees with this order. Fine-tuning is in 8.5% of [the January 2026 postings](https://aishippinglabs.com/blog/what-is-an-ai-engineer-based-on-job-descriptions). [Menlo Ventures](https://menlovc.com/perspective/2025-the-state-of-generative-ai-in-the-enterprise/) found that prompt design was the most used method in enterprises, then RAG. Fine-tuning was rare.\n\nA fine-tune leaves three problems open:\n\n- New facts: a tuned model has a cutoff too.\n- Prompt injection: a tuned model still reads instructions and data as one stream.\n- New models: when a better model comes, you tune again.\n\nA full fine-tune updates all the weights, and that needs large GPUs. A GPU is the chip that does the math of a model. LoRA, short for low-rank adaptation, is the common cheaper method. It keeps the original weights fixed and trains a small set of extra weights, an adapter. So you can tune a small open model on one GPU, or on a Mac.\n\nFine-tuning needs a model that you control. A closed model, such as Claude or GPT, runs only on the servers of its provider. An open-weight model, such as Qwen or Gemma, can run on your hardware. That helps with privacy and with cost control. A model for a laptop is much smaller than the top closed models, so test it on your task.\n\nThese habits keep the parts under control:\n\n| Do | How |\n|---|---|\n| Change one thing at a time | One commit for each change of `prompt.md`, with the eval result in its message |\n| Compare models with the same evals | Change only `MODEL`, run the set again, and take the cheapest one that passes |\n| Limit an agent in code | `for step in range(10):` around the loop, and a clear message when it ends |\n| Make a claim easy to check | Ask for the name of the source page, and let code test that the search found it |\n\n| Do not | What to do |\n|---|---|\n| Start with an agent | [Find the simplest solution first](https://www.anthropic.com/engineering/building-effective-agents), and add steps only when needed |\n| Build an agent with the three parts of the [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) | Take one part away, for example the tool that sends messages |",
    "next": "In which order do you learn all this?",
    "refs": [
     {
@@ -440,13 +395,18 @@
      "title": "AI Engineering Pitfalls with Chip Huyen (TWIML)",
      "url": "https://twimlai.com/podcast/twimlai/ai-engineering-pitfalls",
      "kind": "listen"
+    },
+    {
+     "title": "Building effective agents",
+     "url": "https://www.anthropic.com/engineering/building-effective-agents",
+     "kind": "read"
     }
    ],
    "try": {
     "title": "Pick the right box",
     "minutes": 3,
     "steps": [
-     "For each problem below, pick a prompt change, RAG, tools or fine-tuning. Use the order in this part.",
+     "For each problem below, pick a prompt change, RAG, tools or fine-tuning. Use the first table in this part.",
      "Problem 1: the bot gives the old fee rule after a policy change.",
      "Problem 2: the bot must check whether a payment went through.",
      "Problem 3: the replies sound too stiff for your customers."
@@ -454,10 +414,10 @@
     "expect": "RAG for the fee rule, because facts change. Tools for the payment, because its status is live data. Tone rules and two example replies in the prompt, before any fine-tuning."
    },
    "steps": [
-    18,
-    18
+    16,
+    17
    ],
-   "still": "18.9"
+   "still": "16.97"
   },
   {
    "h": "The route from here",
@@ -492,20 +452,20 @@
     "expect": "A time of day and one area. When the course comes to that area, you know your question."
    },
    "steps": [
-    19,
-    20
+    18,
+    18
    ],
-   "still": "19.9"
+   "still": "18.97"
   }
  ],
- "analogy": "Picture the model as a person from an agency, and each day the agency sends another one. They read a lot, and they write well. They know nothing about your company, and nothing about yesterday. Each area of the map plays a part:\n\n- The prompt is the task note that you hand them.\n- RAG hands them the right binder.\n- Tools let them file requests that your systems carry out.\n- Evals review their work.\n- Production adds badges and audit logs.\n- Fine-tuning sends them on a training course.\n\nThe analogy breaks here. A real person learns during the day, and can act alone. The model never changes from your chats, and it can only ask your code to act.",
+ "analogy": "Picture the model as a person from an agency, and each day the agency sends another one. They read a lot, and they write well. They know nothing about your company, and nothing about yesterday. Each area of the map plays a part:\n\n- The prompt is the task note that you hand them.\n- RAG hands them the right binder.\n- Tools let them file requests that your systems carry out.\n- Evals review their work.\n- Production is the log book: it records each step.\n- Fine-tuning sends them on a training course.\n\nThe analogy breaks here. A real person learns during the day, and can act alone. The model never changes from your chats, and it can only ask your code to act.",
  "diagram": "<svg viewBox=\"0 0 520 340\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Map of AI engineering: your app sends a prompt through an API to an LLM and gets an answer. RAG and agents feed the call, fine-tuning changes the model, evals score the answer, production runs it all.\"><rect class=\"bxt\" x=\"130\" y=\"16\" width=\"80\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"170\" y=\"41\" font-size=\"13\" text-anchor=\"middle\">RAG</text><rect class=\"bxt\" x=\"322\" y=\"16\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"370\" y=\"41\" font-size=\"13\" text-anchor=\"middle\">Agents</text><rect class=\"bx\" x=\"12\" y=\"124\" width=\"88\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"56\" y=\"151\" font-size=\"13\" text-anchor=\"middle\">Your app</text><rect class=\"bxo\" x=\"134\" y=\"124\" width=\"72\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"170\" y=\"151\" font-size=\"13\" text-anchor=\"middle\">Prompt</text><rect class=\"bx\" x=\"240\" y=\"124\" width=\"64\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"272\" y=\"151\" font-size=\"13\" text-anchor=\"middle\">API</text><rect class=\"bxg\" x=\"338\" y=\"124\" width=\"64\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"370\" y=\"151\" font-size=\"13\" text-anchor=\"middle\">LLM</text><rect class=\"bx\" x=\"436\" y=\"124\" width=\"72\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"472\" y=\"151\" font-size=\"13\" text-anchor=\"middle\">Answer</text><line class=\"ln\" x1=\"102\" y1=\"146\" x2=\"130\" y2=\"146\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"208\" y1=\"146\" x2=\"236\" y2=\"146\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"306\" y1=\"146\" x2=\"334\" y2=\"146\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"404\" y1=\"146\" x2=\"432\" y2=\"146\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"170\" y1=\"58\" x2=\"170\" y2=\"120\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"180\" y=\"94\" font-size=\"11\" text-anchor=\"start\">adds your docs</text><line class=\"ln\" x1=\"360\" y1=\"122\" x2=\"360\" y2=\"60\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"380\" y1=\"58\" x2=\"380\" y2=\"120\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"390\" y=\"94\" font-size=\"11\" text-anchor=\"start\">tool loop</text><rect class=\"bxp\" x=\"314\" y=\"228\" width=\"112\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"370\" y=\"253\" font-size=\"13\" text-anchor=\"middle\">Fine-tuning</text><rect class=\"bxg\" x=\"440\" y=\"228\" width=\"64\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"472\" y=\"253\" font-size=\"13\" text-anchor=\"middle\">Evals</text><line class=\"lnd\" x1=\"370\" y1=\"226\" x2=\"370\" y2=\"172\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"362\" y=\"202\" font-size=\"11\" text-anchor=\"end\">changes model</text><line class=\"ln\" x1=\"472\" y1=\"170\" x2=\"472\" y2=\"224\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"464\" y=\"202\" font-size=\"11\" text-anchor=\"end\">scores it</text><rect class=\"bx\" x=\"12\" y=\"292\" width=\"496\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"317\" font-size=\"13\" text-anchor=\"middle\">Production</text><line class=\"ln\" x1=\"56\" y1=\"290\" x2=\"56\" y2=\"172\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"64\" y=\"236\" font-size=\"11\" text-anchor=\"start\">runs it all</text></svg>",
  "diagram_caption": "One call, the whole field: RAG and tools feed it, fine-tuning changes the model, evals score the answer, and production runs it all.",
  "worked": {
   "title": "Follow one question through a RAG bot",
   "steps": [
    {
-    "say": "A demo bill-pay app (fake, made up for this course) has a folder of markdown policy docs. An index script split them into chunks, and stored each chunk with its embedding in Postgres, with pgvector. Here is one stored chunk.",
+    "say": "BillBird, an example app that pays bills, has a folder of markdown policy docs. An index script split them into chunks, and stored each chunk with its embedding in Postgres, with pgvector. Here is one stored chunk.",
     "code": "id:     fees.md#late-fee-waiver\ntext:   \"We waive one late fee in any 12-month period\n         if the customer has autopay turned on.\n         Ask support to apply the waiver.\"\nvector: [0.021, -0.113, 0.087, and hundreds more numbers]",
     "lang": "text"
    },
@@ -516,7 +476,7 @@
    },
    {
     "say": "The app builds the prompt in the order shown: rules and chunks at the top, the question at the bottom. Tags keep pasted docs apart from instructions, and a stable start helps caching. The prompt holds nothing from past chats, because the model remembers nothing unless the app sends it.",
-    "code": "system: You answer questions about a demo bill-pay app.\n        Answer only from the docs below. Cite the doc id.\n        If the docs do not say, reply \"I don't know\".\n        <docs>\n        <doc id=\"fees.md#late-fee-waiver\">We waive one late fee ...</doc>\n        <doc id=\"fees.md#late-fee-amount\">A late fee of $25 ...</doc>\n        </docs>\nuser:   I was late once. Can you waive the fee?",
+    "code": "system: You answer questions about the BillBird app.\n        Answer only from the docs below. Cite the doc id.\n        If the docs do not say, reply \"I don't know\".\n        <docs>\n        <doc id=\"fees.md#late-fee-waiver\">We waive one late fee ...</doc>\n        <doc id=\"fees.md#late-fee-amount\">The late fee is $12 ...</doc>\n        </docs>\nuser:   I was late once. Can you waive the fee?",
     "lang": "text"
    },
    {
@@ -576,11 +536,11 @@
   "A model call is an HTTP call with a system prompt and messages. Output tokens cost about 5 times as much as input tokens.",
   "The prompt is part of your program. Give it a version, and change one thing at a time.",
   "RAG finds the right chunks of your docs and pastes them into the prompt. When answers go wrong, check retrieval first.",
-  "Evals start with reading traces. Grade pass or fail, with code where you can and a checked LLM judge where you cannot.",
   "The model asks for tools, and your code runs them. Prefer workflows, and use agents when you cannot plan the steps.",
   "MCP shares tools across apps, and a framework packages the loop. Split a task across agents only when its parts stand alone.",
+  "Evals start with reading traces. Grade pass or fail, with code where you can and a checked LLM judge where you cannot.",
   "Prompt injection has no filter fix. Never give one agent private data, untrusted input and a way to send data out.",
-  "Fine-tuning changes the weights. Try prompts, RAG and tools first, and measure each step with evals."
+  "Start with a prompt, then RAG, then tools. Fine-tuning comes last, because it changes the weights. Measure each step with evals."
  ],
  "check": [
   {
@@ -670,6 +630,10 @@
   {
    "title": "Evals FAQ (Hamel Husain and Shreya Shankar)",
    "url": "https://hamel.dev/blog/posts/evals-faq/"
+  },
+  {
+   "title": "Understanding GitHub Actions (GitHub docs)",
+   "url": "https://docs.github.com/en/actions/get-started/understand-github-actions"
   }
  ],
  "before": [
@@ -685,14 +649,15 @@
    "Why each model call starts from zero",
    "How the right text gets into the prompt",
    "Who runs a tool: the model or your code",
-   "What evals, guardrails and traces add",
+   "How evals and traces find a fault",
+   "Which part of the map you need first",
    "The order of the course"
   ],
   "steps": [
    {
     "t": "The product around a model",
     "sec": 0,
-    "b": "Zoe must build a helper that answers questions about bills. A lab trained the model, and she builds the product around it. Queues and logs are familiar work for her, but the model is new.",
+    "b": "Zoe must build a helper for BillBird, an app that pays bills. A lab trained the model, and she builds the product around it. Queues and logs are familiar work for her, but the model is new.",
     "c": [
      "insight",
      "Key idea",
@@ -702,7 +667,7 @@
    {
     "t": "One model call",
     "sec": 1,
-    "b": "The helper sends text, and the model writes back one token at a time. The next call starts from zero, so the model forgets Zoe. So the helper sends the whole chat again, and each turn costs more.",
+    "b": "A question goes to the model, and the answer comes back in small pieces. The next call starts from zero, so the model forgets Zoe. So the helper sends the whole chat again, and each turn costs more.",
     "c": [
      "next",
      "Rule",
@@ -710,19 +675,9 @@
     ]
    },
    {
-    "t": "The prompt",
+    "t": "The prompt and the right text",
     "sec": 2,
-    "b": "The prompt is a task note, and it goes with each call. It gives the task, the rules, and what to say when the model is not sure. Zoe keeps each version in a file, and she changes one thing at a time.",
-    "c": [
-     "tip",
-     "Tip",
-     "Start short. Add an instruction only to fix a failure that you saw."
-    ]
-   },
-   {
-    "t": "Find the text first",
-    "sec": 3,
-    "b": "The model never read the fee policy, so it can only guess. RAG finds the right page first, and puts it into the prompt. Now the model answers from the page, and it cites the rule.",
+    "b": "Zoe writes a prompt: the task, the rules, and what to say when the model is not sure. The model never read the help page, so it says that it is not sure. RAG finds the right page first, and puts it into the prompt. The same model now has the page in its prompt, and 12 dollars comes back.",
     "c": [
      "tip",
      "Tip",
@@ -730,19 +685,9 @@
     ]
    },
    {
-    "t": "Test the answers",
-    "sec": 4,
-    "b": "One good answer proves little, because the next one can be different. Evals ask many real questions, and grade each answer with pass or fail. Zoe runs them after each change, and a new fault shows at once.",
-    "c": [
-     "next",
-     "Rule",
-     "Read real answers first. Then write the checks."
-    ]
-   },
-   {
-    "t": "One agent",
-    "sec": 5,
-    "b": "Did a payment go through? No document knows, so the model asks for a tool. The code of Zoe checks the request and runs the tool. An agent repeats this loop until the task is done, with a step limit.",
+    "t": "Tools and agents",
+    "sec": 3,
+    "b": "The payment status is in the database, so the model sends a tool request. The code of Zoe checks the request and runs the tool. Each result goes back to the model, until the step limit stops the agent.",
     "c": [
      "warn",
      "The trap",
@@ -750,19 +695,19 @@
     ]
    },
    {
-    "t": "More than one agent",
-    "sec": 6,
-    "b": "An MCP server shares the tools of Zoe with a second app. A second agent can take a part of the work that stands alone. One such team used about 15 times the tokens of a chat.",
+    "t": "Test the answers",
+    "sec": 4,
+    "b": "Zoe keeps a list of real questions next to the helper. The helper answers each one, and the evals write pass or fail. Zoe runs them after each change, and a new fault shows at once.",
     "c": [
      "next",
      "Rule",
-     "Divide a task only when its parts can run alone."
+     "Read real answers first. Then write the checks."
     ]
    },
    {
     "t": "Real users",
-    "sec": 7,
-    "b": "With many calls, a large model costs $700 a day, a small one $35. Guardrails check each message in code, before and after the model. A trace records each step, so Zoe can explain a bad answer.",
+    "sec": 5,
+    "b": "With many calls, a large model costs $700 a day, a small one $35. The code of Zoe checks each message, because the model can obey a stranger. A customer gets an old fee, and the trace shows the fault: one help page. Zoe corrects the page, all her evals pass, and the answer is right again.",
     "c": [
      "warn",
      "The trap",
@@ -770,19 +715,19 @@
     ]
    },
    {
-    "t": "Change the model last",
-    "sec": 8,
-    "b": "Fine-tuning trains the model on her own examples, and it changes the model itself. Zoe tries it last, after the prompt, the search and the tools. Her evals show if the new model is really better.",
+    "t": "Which part, and when",
+    "sec": 6,
+    "b": "Is the tone wrong? Zoe changes the prompt first. Is a fact missing? She uses RAG. Must it act? She adds a tool. The model itself is the last thing to change, with a fine-tune.",
     "c": [
-     "tip",
-     "Tip",
-     "For facts, use search. A document changes in minutes, and a tuned model does not."
+     "next",
+     "Rule",
+     "If normal code can do the job, use no model at all."
     ]
    },
    {
     "t": "The route from here",
-    "sec": 9,
-    "b": "Now the map is complete, and one model call is still in the middle. The course builds each area again, with code that runs. At the end, Zoe has a bill helper that she can show.",
+    "sec": 7,
+    "b": "Now the map is complete, and one model call is still in the middle. Her data, the prompt and the tools feed the call. Evals and traces watch it. At the end, Zoe has a bill helper that she can show.",
     "c": [
      "next",
      "Next",
@@ -792,6 +737,6 @@
   ]
  },
  "form": "one-video",
- "lead": "Zoe gets a new task: build a helper that answers questions about bills. She knows backend code, but each guide starts with a different word: RAG, agents, evals. She needs one map before she starts.",
+ "lead": "An AI model gives three late fees for one question, and all three are wrong. Zoe, a backend developer, must build a bill helper that customers can trust. But where does she start: RAG, agents or evals?",
  "video": "w00-concept"
 }

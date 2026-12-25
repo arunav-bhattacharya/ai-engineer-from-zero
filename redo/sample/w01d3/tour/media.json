@@ -4,137 +4,177 @@
  ],
  "steps": [
   {
-   "dur": 15.561,
+   "dur": 17.692,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.577,
-     "text": "Your script asks about page 1 of a long text, and the sure answer is wrong."
+     "d": 4.165,
+     "text": "The script of Jack puts a long text and a question into one call."
     },
     {
-     "t": 5.827,
-     "d": 3.962,
-     "text": "The script uses the openai client, the same one that talks to OpenAI."
+     "t": 5.415,
+     "d": 4.793,
+     "text": "With Ollama on the laptop, the reply is correct: $25."
     },
     {
-     "t": 10.539,
-     "d": 3.722,
-     "text": "Its base URL points at Ollama, a free app on your own Mac."
+     "t": 10.957,
+     "d": 5.434,
+     "text": "With Ollama on the test server, the reply is wrong, and the status is still OK."
     }
    ]
   },
   {
-   "dur": 19.262,
+   "dur": 22.651,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.103,
-     "text": "Before the first call, ask Ollama for its version."
+     "d": 5.678,
+     "text": "The script calls localhost, port 11434, where Ollama waits for requests."
     },
     {
-     "t": 4.353,
-     "d": 4.369,
-     "text": "Then list the models, because the name in your code must match exactly."
+     "t": 6.928,
+     "d": 3.976,
+     "text": "First check: ollama ls gives the exact names of the models."
     },
     {
-     "t": 9.472,
-     "d": 3.465,
-     "text": "Then ask the server for the same list, to see that it answers."
+     "t": 11.654,
+     "d": 4.314,
+     "text": "Second check: the address /v1/models gives the same names, so the port is open."
     },
     {
-     "t": 13.687,
-     "d": 4.274,
-     "text": "After a call, the GPU must run 100% of the model."
+     "t": 16.719,
+     "d": 4.632,
+     "text": "Third check: ollama ps must show 100% GPU."
     }
    ]
   },
   {
-   "dur": 18.939,
+   "dur": 18.159,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.278,
-     "text": "Your script sends two messages: the rule and your question."
+     "d": 4.143,
+     "text": "The messages go to Ollama: a system message and a user message."
     },
     {
-     "t": 4.528,
-     "d": 3.59,
-     "text": "The reply comes back, and your script reads the text from it."
+     "t": 5.393,
+     "d": 3.026,
+     "text": "The reply comes back, and Jack sees its text."
     },
     {
-     "t": 8.868,
-     "d": 4.366,
-     "text": "The reply also brings two counts: input tokens and output tokens."
+     "t": 9.169,
+     "d": 4.247,
+     "text": "The two counts go into the log: 44 tokens in, 50 out."
     },
     {
-     "t": 13.984,
-     "d": 3.654,
-     "text": "This model thinks first, so your script asks for a direct answer."
+     "t": 14.166,
+     "d": 2.693,
+     "text": "With the notes of the model off, only the answer comes back."
     }
    ]
   },
   {
-   "dur": 15.321,
+   "dur": 14.126,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.272,
-     "text": "You ask what a late fee is, and the model answers."
+     "d": 2.9,
+     "text": "The first question goes out, and the answer comes back."
     },
     {
-     "t": 4.522,
-     "d": 4.708,
-     "text": "Then you send only: make it shorter, and the model has nothing to shorten."
+     "t": 4.15,
+     "d": 4.666,
+     "text": "The next call carries only the new words, so the model asks what to shorten."
     },
     {
-     "t": 9.98,
-     "d": 4.041,
-     "text": "Now your script sends the whole chat again, and the short answer works."
+     "t": 9.566,
+     "d": 3.26,
+     "text": "The last call carries the whole chat, and the reply is right."
     }
    ]
   },
   {
-   "dur": 21.738,
+   "dur": 15.666,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.361,
-     "text": "Back to the long text: one fact, BLUE-7, stands at the top."
+     "d": 2.324,
+     "text": "The first page of the long text has the answer."
     },
     {
-     "t": 5.611,
-     "d": 6.487,
-     "text": "On the llamacpp runner, this window holds only 4,096 tokens."
+     "t": 3.574,
+     "d": 3.52,
+     "text": "The window of the test server holds 4,096 tokens."
     },
     {
-     "t": 12.849,
-     "d": 3.597,
-     "text": "Ollama drops the start of the text, and no error tells you."
+     "t": 7.844,
+     "d": 2.941,
+     "text": "The front of the text falls off, and page one goes with it."
     },
     {
-     "t": 17.196,
-     "d": 3.242,
-     "text": "The model answers from the rest, and it sounds just as sure."
+     "t": 11.535,
+     "d": 2.831,
+     "text": "The model gets only the rest, so its answer is wrong."
     }
    ]
   },
   {
-   "dur": 17.056,
+   "dur": 13.253,
    "beats": [
     {
      "t": 0.5,
-     "d": 5.155,
-     "text": "Open the settings of the Ollama app, and move the slider to 32k."
+     "d": 2.994,
+     "text": "Jack gives Ollama a window of 32k tokens."
     },
     {
-     "t": 6.405,
-     "d": 4.431,
-     "text": "Send the same text again, and now the model reads the whole prompt."
+     "t": 4.244,
+     "d": 2.239,
+     "text": "The whole text goes in, with page one."
     },
     {
-     "t": 11.586,
-     "d": 4.169,
-     "text": "The answer is right, BLUE-7, and the count of input tokens proves it."
+     "t": 7.233,
+     "d": 4.72,
+     "text": "Then the script checks the count, 8,782 tokens, before Jack gets the answer."
+    }
+   ]
+  },
+  {
+   "dur": 14.405,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.346,
+     "text": "For tests, Jack stays with Ollama on his laptop."
+    },
+    {
+     "t": 4.596,
+     "d": 3.356,
+     "text": "Private text stays there too, and never crosses the network."
+    },
+    {
+     "t": 8.702,
+     "d": 4.402,
+     "text": "For customers, he sends the same questions to a paid model, and he compares the answers."
+    }
+   ]
+  },
+  {
+   "dur": 13.709,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.577,
+     "text": "Before a release, Jack puts a known fact on the first page."
+    },
+    {
+     "t": 4.827,
+     "d": 3.181,
+     "text": "The script asks for that fact on the test server."
+    },
+    {
+     "t": 8.759,
+     "d": 3.651,
+     "text": "The answer is right, the count is right, and the script can go live."
     }
    ]
   }

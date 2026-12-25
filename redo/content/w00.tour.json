@@ -6,7 +6,7 @@
    "title": "The product around a model",
    "beats": [
     {
-     "text": "Zoe must build a helper that answers questions about bills."
+     "text": "Zoe must build a helper for BillBird, an app that pays bills."
     },
     {
      "text": "A lab trained the model, and she builds the product around it."
@@ -25,7 +25,7 @@
    "title": "One model call",
    "beats": [
     {
-     "text": "The helper sends text, and the model writes back one token at a time."
+     "text": "A question goes to the model, and the answer comes back in small pieces."
     },
     {
      "text": "The next call starts from zero, so the model forgets Zoe."
@@ -41,35 +41,20 @@
    ]
   },
   {
-   "title": "The prompt",
+   "title": "The prompt and the right text",
    "beats": [
     {
-     "text": "The prompt is a task note, and it goes with each call."
+     "text": "Zoe writes a prompt: the task, the rules, and what to say when the model is not sure."
     },
     {
-     "text": "It gives the task, the rules, and what to say when the model is not sure."
-    },
-    {
-     "text": "Zoe keeps each version in a file, and she changes one thing at a time."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Tip",
-    "Start short. Add an instruction only to fix a failure that you saw."
-   ]
-  },
-  {
-   "title": "Find the text first",
-   "beats": [
-    {
-     "text": "The model never read the fee policy, so it can only guess."
+     "text": "The model never read the help page, so it says that it is not sure."
     },
     {
      "text": "RAG finds the right page first, and puts it into the prompt."
     },
     {
-     "text": "Now the model answers from the page, and it cites the rule."
+     "text": "The same model now has the page in its prompt, and 12 dollars comes back.",
+     "say": "The same model now has the page in its prompt, and twelve dollars comes back."
     }
    ],
    "rule": [
@@ -79,13 +64,32 @@
    ]
   },
   {
+   "title": "Tools and agents",
+   "beats": [
+    {
+     "text": "The payment status is in the database, so the model sends a tool request."
+    },
+    {
+     "text": "The code of Zoe checks the request and runs the tool."
+    },
+    {
+     "text": "Each result goes back to the model, until the step limit stops the agent."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "The model never runs your function. Your code does the careful work."
+   ]
+  },
+  {
    "title": "Test the answers",
    "beats": [
     {
-     "text": "One good answer proves little, because the next one can be different."
+     "text": "Zoe keeps a list of real questions next to the helper."
     },
     {
-     "text": "Evals ask many real questions, and grade each answer with pass or fail."
+     "text": "The helper answers each one, and the evals write pass or fail."
     },
     {
      "text": "Zoe runs them after each change, and a new fault shows at once."
@@ -98,46 +102,6 @@
    ]
   },
   {
-   "title": "One agent",
-   "beats": [
-    {
-     "text": "Did a payment go through? No document knows, so the model asks for a tool."
-    },
-    {
-     "text": "The code of Zoe checks the request and runs the tool."
-    },
-    {
-     "text": "An agent repeats this loop until the task is done, with a step limit."
-    }
-   ],
-   "rule": [
-    "warn",
-    "The trap",
-    "The model never runs your function. Your code does the careful work."
-   ]
-  },
-  {
-   "title": "More than one agent",
-   "beats": [
-    {
-     "text": "An MCP server shares the tools of Zoe with a second app.",
-     "say": "An M C P server shares the tools of Zoe with a second app."
-    },
-    {
-     "text": "A second agent can take a part of the work that stands alone."
-    },
-    {
-     "text": "One such team used about 15 times the tokens of a chat.",
-     "say": "One such team used about fifteen times the tokens of a chat."
-    }
-   ],
-   "rule": [
-    "next",
-    "Rule",
-    "Divide a task only when its parts can run alone."
-   ]
-  },
-  {
    "title": "Real users",
    "beats": [
     {
@@ -145,10 +109,13 @@
      "say": "With many calls, a large model costs seven hundred dollars a day, a small one thirty-five."
     },
     {
-     "text": "Guardrails check each message in code, before and after the model."
+     "text": "The code of Zoe checks each message, because the model can obey a stranger."
     },
     {
-     "text": "A trace records each step, so Zoe can explain a bad answer."
+     "text": "A customer gets an old fee, and the trace shows the fault: one help page."
+    },
+    {
+     "text": "Zoe corrects the page, all her evals pass, and the answer is right again."
     }
    ],
    "rule": [
@@ -158,22 +125,22 @@
    ]
   },
   {
-   "title": "Change the model last",
+   "title": "Which part, and when",
    "beats": [
     {
-     "text": "Fine-tuning trains the model on her own examples, and it changes the model itself."
+     "text": "Is the tone wrong? Zoe changes the prompt first."
     },
     {
-     "text": "Zoe tries it last, after the prompt, the search and the tools."
+     "text": "Is a fact missing? She uses RAG. Must it act? She adds a tool."
     },
     {
-     "text": "Her evals show if the new model is really better."
+     "text": "The model itself is the last thing to change, with a fine-tune."
     }
    ],
    "rule": [
-    "tip",
-    "Tip",
-    "For facts, use search. A document changes in minutes, and a tuned model does not."
+    "next",
+    "Rule",
+    "If normal code can do the job, use no model at all."
    ]
   },
   {
@@ -183,7 +150,7 @@
      "text": "Now the map is complete, and one model call is still in the middle."
     },
     {
-     "text": "The course builds each area again, with code that runs."
+     "text": "Her data, the prompt and the tools feed the call. Evals and traces watch it."
     },
     {
      "text": "At the end, Zoe has a bill helper that she can show."
