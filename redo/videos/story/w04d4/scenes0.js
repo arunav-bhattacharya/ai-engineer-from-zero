@@ -11,6 +11,25 @@
     for (i = D; i > 0; i -= 3) s += '<div class="lay" style="background:' + (i > D - 5 || i < 5 ? edge : back) + ';transform:translateZ(' + -i + 'px)"></div>';
     return s + '<div class="lay" style="background:' + t.face(kind || 'you') + ';box-shadow:' + (kind ? 'inset 0 1.5px 0 rgba(255,255,255,.38)' : 'inset 0 0 0 1.3px rgba(150,170,205,.55)') + '"></div><div class="a row" style="inset:0;padding:0 26px;font-size:27px;font-weight:' + (kind ? 700 : 600) + ';color:' + c[4] + '"><span class="t">' + name + '</span>' + t.icon('doc', 29, kind ? '#fff' : '#9DB0D0') + '</div></div>';
   }
+
+  // A 3D diagram in a later step: solid blocks and glass boxes that come in at their words. items: { k, t, w, h, c, p: its place, b: the sentence, at: ms, way: 'drop' | 'side' | [x, y] = where it comes from,
+  // hop: [[sentence, ms], ...], off: [sentence, ms, x, y] = where it goes }. A glass box has glass: 1. all(n, more) gives the entries of `go`
+  k.blocks = function (id, items, on, cam) {
+    var v = k.studio, gone = { x: 0, y: 0, o: 0 }, E = function (p, q) { return Object.assign({}, p, q); };
+    items.forEach(function (i) { i.p = E({ rx: -13, ry: -8 }, i.p); });
+    var s = v.scene(items.map(function (i) { return i.glass ? v.glass(id + i.k, i.w, i.h, '', { d: i.d || 66, r: 22, e: 7, step: 4 }) : v.solid(id + i.k, i.t, i.w, i.h, i.c, { fs: i.fs || 22, d: i.d || 36, r: i.r }); }).join(''), on || { on: 0 }, id + 'c', cam || [2600, '50% 40%']);
+    function rest(n) { items.forEach(function (i) { v.move(id + i.k, false, [[0, n < i.b || i.off && n >= i.off[0] ? gone : i.p]]); }); }
+    function play(n, mv) {
+      rest(n); if (!mv) return;
+      items.forEach(function (i) {
+        var p = i.p, a = Math.max(0, i.at || 0), q;
+        if (i.b === n && n) { q = i.way === 'drop' || !i.way ? v.drop(p, a, 620, i.up || 90) : i.way === 'side' ? v.slide(p, a, 620, i.dx || 200) : [[0, E(p, { x: i.way[0], y: i.way[1], o: 0 })], [a, E(p, { x: i.way[0], y: i.way[1], z: 40, o: 0 }), v.IO], [a + 200, E(p, { x: i.way[0] + (p.x - i.way[0]) * .25, y: i.way[1] + (p.y - i.way[1]) * .25, z: 60 }), v.IO], [a + 800, p]]; v.move(id + i.k, true, q); }
+        if (i.off && i.off[0] === n) { q = E(p, { x: i.off[2], y: i.off[3], s: .0005 });  /* by its size: an opacity makes the block flat from the start */ v.move(id + i.k, true, [[0, p], [i.off[1], p, v.IO], [i.off[1] + 620, q]]); }
+        (i.hop || []).forEach(function (h) { if (h[0] === n) v.move(id + i.k, true, [[0, p], [h[1], p, v.IO], [h[1] + 240, E(p, { y: p.y - 9, z: (p.z || 0) + 44 }), v.IO], [h[1] + 620, p]]); });
+      });
+    }
+    return { s: s, all: function (n, more) { var go = {}; for (var i = 0; i <= n; i++) (function (i) { go[i] = function (mv) { play(i, mv); if (more && more[i]) more[i](mv); }; })(i); return go; } };
+  };
   S[1] = function () {
     var s = t.light(), hide = { x: 0, y: 0, o: 0 };
     s += t.person('b1p', CUSTOMER, { on: 0, off: 6 }, HERE) + t.person('b1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 4, off: 6, wait: '@wrong' }, HERE) + t.tag(100, 604, 'Customer', '', { on: 1, off: 6, wait: '@customer' });

@@ -14,6 +14,25 @@
     var q = DAYS[i], off = q[2], y = 94 + i * 146;
     return '<div class="a" style="left:20px;top:' + y + 'px;width:400px;height:134px;border-radius:26px;background:' + (off ? 'linear-gradient(168deg,#E3EBF8,#D3DFF2)' : 'linear-gradient(168deg,#FFFFFF,#F6F9FE)') + ';box-shadow:inset 0 0 0 1.4px rgba(150,172,212,.5);transform:translateZ(3px)"><div class="a t" style="left:26px;top:18px;font-size:24px;font-weight:600;color:#5A6785">' + q[0] + '</div><div class="a t" style="left:24px;top:42px;font-size:62px;line-height:1.1;font-weight:700;letter-spacing:-.03em">' + q[1] + '</div>' + (off ? '<div class="a t" style="left:84px;top:18px;font-size:24px;font-weight:650;color:#3767B8">Holiday</div>' : '') + '</div><div class="a" id="d1r' + i + '" style="left:16px;top:' + (y - 4) + 'px;width:408px;height:142px;border-radius:30px;border:5px solid #4680DB;opacity:0;transform:translateZ(5px)"></div>';
   }
+
+  // A 3D diagram in a later step: solid blocks and glass boxes that come in at their words. items: { k, t, w, h, c, p: its place, b: the sentence, at: ms, way: 'drop' | 'side' | [x, y] = where it comes from,
+  // hop: [[sentence, ms], ...], off: [sentence, ms, x, y] = where it goes }. A glass box has glass: 1. all(n, more) gives the entries of `go`
+  k.blocks = function (id, items, on, cam) {
+    var v = k.studio, gone = { x: 0, y: 0, o: 0 }, E = function (p, q) { return Object.assign({}, p, q); };
+    items.forEach(function (i) { i.p = E({ rx: -13, ry: -8 }, i.p); });
+    var s = v.scene(items.map(function (i) { return i.glass ? v.glass(id + i.k, i.w, i.h, '', { d: i.d || 66, r: 22, e: 7, step: 4 }) : v.solid(id + i.k, i.t, i.w, i.h, i.c, { fs: i.fs || 22, d: i.d || 36, r: i.r }); }).join(''), on || { on: 0 }, id + 'c', cam || [2600, '50% 40%']);
+    function rest(n) { items.forEach(function (i) { v.move(id + i.k, false, [[0, n < i.b || i.off && n >= i.off[0] ? gone : i.p]]); }); }
+    function play(n, mv) {
+      rest(n); if (!mv) return;
+      items.forEach(function (i) {
+        var p = i.p, a = Math.max(0, i.at || 0), q;
+        if (i.b === n && n) { q = i.way === 'drop' || !i.way ? v.drop(p, a, 620, i.up || 90) : i.way === 'side' ? v.slide(p, a, 620, i.dx || 200) : [[0, E(p, { x: i.way[0], y: i.way[1], o: 0 })], [a, E(p, { x: i.way[0], y: i.way[1], z: 40, o: 0 }), v.IO], [a + 200, E(p, { x: i.way[0] + (p.x - i.way[0]) * .25, y: i.way[1] + (p.y - i.way[1]) * .25, z: 60 }), v.IO], [a + 800, p]]; v.move(id + i.k, true, q); }
+        if (i.off && i.off[0] === n) { q = E(p, { x: i.off[2], y: i.off[3], s: .0005 });  /* by its size: an opacity makes the block flat from the start */ v.move(id + i.k, true, [[0, p], [i.off[1], p, v.IO], [i.off[1] + 620, q]]); }
+        (i.hop || []).forEach(function (h) { if (h[0] === n) v.move(id + i.k, true, [[0, p], [h[1], p, v.IO], [h[1] + 240, E(p, { y: p.y - 9, z: (p.z || 0) + 44 }), v.IO], [h[1] + 620, p]]); });
+      });
+    }
+    return { s: s, all: function (n, more) { var go = {}; for (var i = 0; i <= n; i++) (function (i) { go[i] = function (mv) { play(i, mv); if (more && more[i]) more[i](mv); }; })(i); return go; } };
+  };
   S[1] = function () {
     var CAL = '<div class="a" style="left:0;top:0;width:100%;height:78px;border-radius:40px 40px 0 0;background:' + t.face('me') + ';transform:translateZ(1px)"></div><div class="a t" style="left:34px;top:21px;font-size:29px;font-weight:700;color:#fff;transform:translateZ(3px)">Payment day</div>';
     var pay = { icon: 'money', fs: 27, h: 74, w: 200, r: 26, d: 16, pad: 20 }, at = function (i, z, more) { return Object.assign(t.on(P, Object.assign({ x: 95, y: Y(i), z: z === undefined ? 22 : z })), more); };

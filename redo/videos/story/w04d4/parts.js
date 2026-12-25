@@ -3,7 +3,7 @@
   var k = KIT, P = PRO, Q = P.Q, draw = k.draw, part = k.part, halo = k.halo, label = k.label, text = k.text, NAVY = k.NAVY, bold = 'font-weight:650', B = { s: bold };
   var F = 1.4, CX = 336, CY = 392, at = function (u, v, z) { var q = Q(0, 0, u, v, z || 0); return [CX + F * q[0], CY + F * q[1]]; };
   var SUB = { hair: '#9C5B3A', beard: 1, top: '#8C93A6', topD: '#737A8E' }, KID = [{ hair: '#3A2E28', top: '#C07F6E', topD: '#A06353' }, { hair: '#C2A27E', long: 1, top: '#5E9698', topD: '#47787B' }];
-  var C = { ins: '#B9B1A3', pages: '#8DA3C4', sum: '#A394B8', chat: '#93AB90', q: NAVY };
+  var C = { ins: '#A394B8', pages: '#BDB19C', sum: '#93AB90', chat: '#8DA3C4', q: NAVY };
   k.c4 = {
     B: B, bold: bold, at: at, F: F, SUB: SUB, C: C,
     room: function (o, f) { var s = draw('Classroom', CX, CY, F, f), p; [[62, -36], [18, -36], [-26, -36]].reverse().forEach(function (q) { p = at(q[0], q[1]); s += draw('PupilDesk', p[0], p[1], F); }); return part(s, Object.assign({ cls: 'keep' }, o)); },

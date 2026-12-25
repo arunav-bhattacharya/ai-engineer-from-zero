@@ -31,12 +31,13 @@
   // step 11: the order
   S[11] = function () {
     var s = '', X = 116, W = 440, y = function (i) { return 116 + i * 78; }, N = [['Instructions', C.ins, 1, '@instructions'], ['3 help pages', C.pages, 2, '@pages'], ['Summary of the older chat', C.sum, 2, '@summary'], ['The last 4 messages', C.chat, 2, '@last'], ['The question', C.q, 3, '@question']], X2 = 640, BW = 520;
-    s += w.ar('M86,120 V478', [86, 490], { on: 1, wait: '@order' }, NAVY, { a: 90 }) + N.map(function (q, i) { return t.block(X, y(i), W, 62, q[0], q[1], { on: i ? q[2] : 0, now: i === 0 ? ['1@instructions', '6@start'] : [q[2] + q[3]], wait: i ? q[3] : 0 }, { b: i === 4 }); }).join('');
+    s += w.ar('M86,120 V478', [86, 490], { on: 1, wait: '@order' }, NAVY, { a: 90 });
     s += part(label(0, y(0) + 31, 'The same each time', null, { left: X2 }), { on: 1, now: ['1@same'], wait: '@same' }) + part(label(0, y(4) + 31, 'Close to the answer', null, { left: 176 + 400 }), { on: 3, off: 6, now: ['3@close'], wait: '@close' });
     s += w.paper(X2, 194, 544, 160, 'A test of Anthropic, long documents', '#5B7195', { on: 4, now: ['4@tested'], wait: '@tested' }) + part(k.tick(X2 + 34, 298) + text(X2 + 58, 306.2, 'Question at the end') + text(X2 + 520, 306.2, 'up to 30% better', { a: 'end', s: bold + ';fill:' + GREEN }), KP({ on: 5, wait: '@end' }));
-    ['Call 1', 'Call 2', 'Call 3'].forEach(function (q, i) { var yy = 436 + i * 46, o = KP({ on: 6, wait: L(6, '@start', 0) + i * 250 }); s += part(text(X2, yy + 8, q) + t.bar(X2 + 80, yy, 300, '#B9B1A3', 32) + t.bar(X2 + 384, yy, 160, [NAVY, '#8DA3C4', '#93AB90'][i], 32), o); });
+    ['Call 1', 'Call 2', 'Call 3'].forEach(function (q, i) { var yy = 436 + i * 46, o = KP({ on: 6, wait: L(6, '@start', 0) + i * 250 }); s += part(text(X2, yy + 8, q) + t.bar(X2 + 80, yy, 300, C.ins, 32) + t.bar(X2 + 384, yy, 160, [NAVY, '#8DA3C4', C.pages][i], 32), o); });
     s += w.txt(X2 + 80, 402, 'The same start', { on: 6, wait: '@start' }, B) + w.txt(X2 + 384, 402, 'New', { on: 6, wait: '@start' }, B) + w.tag('Each call costs less', X2 + 272, 596, { on: 6, now: ['6@less'], wait: '@costs' });
-    return { s: s };
+    var K = ['violet', 'sand', 'mint', 'sky', 'blue'], D = k.blocks('c11', N.map(function (q, i) { return { k: i, t: q[0], w: W, h: 60, c: K[i], d: 60, p: { x: X + W / 2, y: y(i) + 31 }, b: i ? q[2] : 0, at: i ? L(q[2], q[3], 0) : 0, way: 'side', dx: 190, hop: i ? [] : [[1, L(1, '@instructions', 0)], [6, L(6, '@start', 0)]] }; }), { on: 0 }, [2200, '28% 45%']);
+    return { s: s + D.s, go: D.all(6) };
   };
 
   // step 12: the test, the pull request, the closed issue
@@ -112,11 +113,11 @@
     var s = '', Y = 122, X = 540, W = 270, N = [['Instructions', C.ins, 3, '@instructions'], ['3 help pages', C.pages, 2, '@pages'], ['Summary', C.sum, 2, '@chat'], ['Last messages', C.chat, 2, '@chat'], ['The question', C.q, 3, '@question']];
     s += w.block(96, 140, 190, 66, 'The manual', '#EEF2FA', C.pages, { on: 0 , now: ['2@pages'] }) + w.block(96, 302, 190, 66, 'The chat', '#EDF3EC', C.chat, { on: 0, now: ['2@chat'] }) + w.block(354, 221, 124, 66, 'Your code', '#DCE5F4', '#8DA3C4', { on: 1, now: ['2@code'], wait: 200 });
     s += w.ar('M294,173 C330,173 318,240 334,240', [346, 240], { on: 1, now: ['2@pages'], wait: 400 }) + w.ar('M294,335 C330,335 318,268 334,268', [346, 268], { on: 1, now: ['2@chat'], wait: 400 }) + w.ar('M486,254 H516', [528, 254], { on: 1, wait: 700 });
-    s += N.map(function (q, i) { return t.block(X, Y + i * 54, W, 46, q[0], q[1], { on: 1, now: [q[2] + q[3]], wait: 600 + i * 120 }, { b: i === 4 }); }).join('');
     s += w.ar('M822,254 H862', [874, 254], { on: 1, wait: 1000 }) + w.net(946, 240, .7, 'm17', { on: 1, now: ['4@model'], wait: 900 }, 'Model') + w.ar('M1016,254 H1048', [1060, 254], { on: 4, now: ['4@answers'], wait: '@answers' }, GREEN) + w.block(1070, 221, 114, 66, 'Answer', '#E3EFE3', '#7FA487', { on: 4, now: ['4@answers'], wait: '@answers' });
     s += w.tag('Each part counted', 1066, 146, { on: 3, now: ['3@counts'], wait: '@counts' });
     s += w.paper(96, 424, 1088, 206, 'Your turn, with your own program', NAVY, { on: 5, wait: 0 });
     [['Take one bad answer', 'of your own program', 5, '@bad'], ['Print the full text', 'and read all of it', 6, '@print'], ['Take out the rest', 'and ask again', 7, '@take']].forEach(function (q, i) { var x = 124 + i * 354; s += h.num(x + 14, 532, i + 1, { on: q[2], wait: q[3] }) + w.txt(x + 44, 540, q[0], { on: q[2], wait: q[3] }, B) + w.txt(x + 44, 576, q[1], { on: q[2], wait: q[3] }, { c: 'k' }); });
-    return { s: s, dy: 2, go: { 4: function (mv) { k.pulse('m17', mv, [L(4, '@reads', 0)]); } } };
+    var K = ['violet', 'sand', 'mint', 'sky', 'blue'], D = k.blocks('c18', N.map(function (q, i) { return { k: i, t: q[0], w: W, h: 47, c: K[i], d: 48, p: { x: X + W / 2, y: Y + 24 + i * 54 }, b: 1, at: 600 + i * 160, way: 'side', dx: -120, hop: [[q[2], L(q[2], q[3], 0)], [4, L(4, '@reads', 0) + i * 90]] }; }), { on: 0 }, [2200, '50% 36%']);
+    return { s: s + D.s, dy: 2, go: D.all(7, { 4: function (mv) { k.pulse('m17', mv, [L(4, '@reads', 0)]); } }) };
   };
 })();
