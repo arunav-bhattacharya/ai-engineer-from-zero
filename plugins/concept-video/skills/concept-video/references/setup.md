@@ -31,7 +31,7 @@ Put one `cv.json` above the folders of the videos. All keys can stay out; these 
   "say": {"SQL": "sequel"},
   "avoid": "\\bchapter \\d+\\b",
   "shared": ["cast.js"],
-  "font": "Open Runde",
+  "font": "Inter",
   "page": "#FFFFFF"
 }
 ```

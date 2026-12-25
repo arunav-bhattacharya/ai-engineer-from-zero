@@ -78,7 +78,7 @@ Real screens (iPhone, GitHub, Claude Code, terminal, editor) and 3D objects keep
 | Frame | 1280 by 720 units, made as 2560 by 1440, 30 frames a second |
 | Room for the drawing | x from 80 to 1200, y down to 646. The strip below stays free for the captions of the player |
 | Background | White, `#FFFFFF` (`page` in `cv.json`). He asked for white: "It looks more professional that way" |
-| Text | Open Runde 24 (`font` in `cv.json`; free, OFL 1.1), ink `#1F2A44`. Titles 32. Nothing under 20. The setting `weight` in `cv.json` says how heavy the letters are; the owner chose `mix` (December 2026): titles semibold, labels and text medium, all drawn finer |
+| Text | Inter 24 (`font` in `cv.json`; free, OFL 1.1; the owner chose it on 2026-12-25 over Open Runde, from two sets of pages), ink `#1F2A44`. Titles 32. Nothing under 20. The setting `weight` in `cv.json` says how heavy the letters are; the owner chose `mix` (December 2026): titles semibold, labels and text medium, all drawn finer |
 | Code and terminal | JetBrains Mono 20. Terminal: black, green text, the Homebrew profile. Code: IntelliJ Islands Dark |
 | Highlight | Blue `#76A7F0` to `#4680DB` with white text on the label, a soft blue halo under the object |
 | Reply, yes | Green `#5C8A67` |
