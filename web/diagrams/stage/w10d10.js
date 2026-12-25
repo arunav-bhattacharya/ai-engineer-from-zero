@@ -1,8 +1,8 @@
 /* w10d10: the lesson diagram for the diagram playlist (diagramspage.py): the scene and the tour data. */
 (function () {
   var keep = window.LESSON_STAGE;
-/* w10d10 · User feedback: signals, design and traps: the stage is the map of the page. Five steps, with the names and the order of
-   the five parts (content/w10d10.tour.json). The chat page is the hub: Mia -(-V)-> Chat page; `in` (thumbs, signs, turns, votes, a trace) -(-U)->
+/* w10d10 · User feedback: signals, design and traps: the stage is the map of the page. Seven steps, with the names and the order of
+   the seven parts (content/w10d10.tour.json). The chat page is the hub: Customer -(-V)-> Chat page; `in` (thumbs, signs, turns, votes, a trace) -(-U)->
    Chat page -(-U)-> Logs -(-U)-> `far` (the dashboard, at the end the eval set), and Logs -(-V)-> Review queue. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -18,17 +18,22 @@
   var OUT = { page: function (x, y) { return { x: x, y: y, a: 44, t: 8 }; }, person: G.person, form: G.form, ledger: G.ledger, gauge: G.gauge, docs: G.docs, table: function (x, y) { return G.table(x, y, 3, 2); } };
   var DRAW = { page: laptop, person: D.Person, form: D.Form, ledger: D.Ledger, gauge: D.Gauge, docs: D.Docs, table: D.Table };
   var SIDE = { form: [38, 44] }, TOP = { ledger: 40 }, HIGH = { gauge: 34 };   // how far a note stands from the centre: beside `in`, above `near`, above `far`
-  var MIA = ['Mia', 'person', { role: 'customer', cut: 'bob', hair: '#5A3A28', shirt: '#6F87B0', skin: 'light' }];
+  var MIA = ['Customer', 'person', { role: 'customer', cut: 'afro', hair: '#1F1B1A', shirt: '#4F7F9B', skin: 'dark' }];
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var PAGE = ['Chat page', 'page'], LOGS = ['Logs', 'ledger', { rows: 6 }], DASH = ['Dashboard', 'gauge', { value: .3 }], QUEUE = ['Review queue', 'docs'];
   var MH = ['mh', 'who', 'hub'], HI = ['hi', 'hub', 'in', 'end'], HN = ['hn', 'hub', 'near', 'end', 'V'], NF = ['nf', 'near', 'far', 'end', 'V'], NL = ['nl', 'near', 'low', 'end', 'V'], L = [MH, HI, HN, NF, NL];
   var STEP = [
     { t: 'Few people vote', obj: { who: MIA, hub: PAGE, near: LOGS, far: DASH, low: QUEUE, in: ['Thumbs', 'form', { rows: [{}, {}] }] }, links: L,
-      label: 'Mia gets a wrong answer about AutoPay and does not vote. The dashboard shows only votes, and only 8 percent of the answers get one.',
+      label: 'A customer gets a wrong answer about AutoPay and does not vote. The dashboard shows only votes, and only 8 percent of the answers get one.',
       beats: [
         { hi: 'who', hot: 'mh', ask: 'When does AutoPay take the money?', bot: ['On the due date.', 'bad'], go: [['mh', 'req'], ['mh', 'poison', 1100, 1]] },
-        { hi: 'in', hot: 'hi', bot: null, set: { in: { rows: [r('up'), r('down')] } }, note: { in: ['no vote', 'danger'] }, go: [['hi', 'msg']] },
+        { hi: 'who in', hot: 'hi', bot: null, set: { in: { rows: [r('up'), r('down')] } }, note: { in: ['no vote', 'danger'] }, go: [['hi', 'msg']] },
         { hi: 'near far', hot: 'nf', note: { near: ['1783 answers', 'sand'], far: ['8% have a vote', 'danger'] }, go: [['nf', 'mine']] }] },
+    { t: 'Ask for a vote with care', obj: { who: MIA, hub: PAGE, near: LOGS, far: DASH, low: QUEUE, in: ['Thumbs', 'form', { rows: [{}, {}] }] }, links: L,
+      label: 'The page shows two thumbs when the answer is complete. After a payment, it asks one question.',
+      beats: [
+        { hi: 'in', hot: 'hi', set: { in: { rows: [r('up'), r('down')] } }, note: { in: ['one tap', 'mint'] }, go: [['hi', 'msg']] },
+        { hi: 'who hub', hot: 'mh', bot: ['Did this work for you?', 'bot'], note: { in: null }, go: [['mh', 'msg', 0, 1]] }] },
     { t: 'What users do', obj: { who: MIA, hub: PAGE, near: LOGS, far: DASH, low: QUEUE, in: ['Signs', 'form', { rows: [{}, {}, {}] }] }, links: L,
       label: 'A copy is often a good sign. A stop or a second try is often a bad sign. Each sign goes to the logs with a trace id, and the dashboard shows when several signs move together.',
       beats: [
@@ -37,7 +42,7 @@
         { hi: 'near', hot: 'hn', set: { near: { rows: 8 } }, note: { near: ['sign + trace id', 'violet'] }, go: [['hn', 'mine'], ['hn', 'mine', 400]] },
         { hi: 'far', hot: 'nf', set: { far: { value: .85 } }, note: { far: ['several rise', 'danger'] }, go: [['nf', 'mine'], ['nf', 'mine', 300], ['nf', 'mine', 600]] }] },
     { t: 'The next message judges', obj: { who: MIA, hub: PAGE, near: LOGS, far: DASH, low: QUEUE, in: ['The chat', 'form', { rows: [r('turn 2'), r('turn 3')] }] }, links: L,
-      label: 'Mia asks the same question again in new words. The logs count a repeat with a score of 0.56. The bad mark goes to turn 2, the answer before.',
+      label: 'The customer asks the same question again in new words. The logs count a repeat with a score of 0.56. The bad mark goes to turn 2, the answer before.',
       beats: [
         { hi: 'who', hot: 'mh', ask: 'When exactly does AutoPay take money from my account?', go: [['mh', 'req']] },
         { hi: 'near', hot: 'hn', note: { near: ['0.56, over 0.4', 'violet'] }, go: [['hn', 'req']] },
@@ -50,11 +55,17 @@
         { hi: 'far', hot: 'nf', set: { far: { value: 1 } }, note: { far: ['rate: 100%', 'mint'] }, go: [['nf', 'back']] },
         { hi: 'hub in', hot: 'hi', set: { in: { rows: [r('up', 'ok'), r('up', 'ok'), r('up', 'ok')] } }, note: { hub: ['only after a copy', 'danger'], in: ['pleased users', 'mint'] }, go: [['hi', 'back']] }] },
     { t: 'From a signal to a test', obj: { who: MIA, hub: PAGE, near: LOGS, far: ['Eval set', 'table', { rows: 3, cols: 2 }], low: QUEUE, in: ['The trace', 'form', { rows: [r('ask'), r('docs'), r('reply')] }] }, links: L,
-      label: 'The worst traces and a few random ones go to a review queue. The trace of Mia shows the right help text and a wrong answer. The question becomes a new test in the eval set.',
+      label: 'The worst traces and a few random ones go to a review queue. The trace of one answer shows the right help text and a wrong answer. The question becomes a new test in the eval set.',
       beats: [
         { hi: 'low', hot: 'nl', note: { low: ['worst + random', 'violet'] }, go: [['nl', 'mine'], ['nl', 'mine', 350]] },
         { hi: 'in', hot: 'hi', set: { in: { rows: [r('ask', 'ok'), r('docs', 'ok'), r('reply', 'bad')] } }, note: { in: ['first fault', 'danger'] }, go: [['hi', 'mine']] },
-        { hi: 'far', hot: 'nf', set: { far: { hl: 2 } }, note: { far: ['one new test', 'mint'] }, go: [['nf', 'msg']] }] }
+        { hi: 'far', hot: 'nf', set: { far: { hl: 2 } }, note: { far: ['one new test', 'mint'] }, go: [['nf', 'msg']] }] },
+    { t: 'When to use which, dos and don’ts', obj: { who: MIA, hub: PAGE, near: LOGS, far: ['Eval set', 'table', { rows: 3, cols: 2 }], low: QUEUE, in: ['Thumbs', 'form', { rows: [r('up'), r('down')] }] }, links: L,
+      label: 'The logs show where the bot fails. The eval set shows if a change helped. The thumbs show the opinion of a user.',
+      beats: [
+        { hi: 'near', hot: 'hn', note: { near: ['find faults', 'violet'] }, go: [['hn', 'mine']] },
+        { hi: 'far', hot: 'nf', set: { far: { hl: 2 } }, note: { far: ['judge a change', 'mint'] }, go: [['nf', 'msg']] },
+        { hi: 'in who', hot: 'hi mh', note: { in: ['an opinion', 'sand'] }, go: [['mh', 'req'], ['hi', 'msg', 1000]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
@@ -103,6 +114,6 @@
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w10d10"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 15.634, "beats": [{"t": 0.5, "d": 4.332, "text": "Mia asks when AutoPay takes the money, and the bot gives a wrong date."}, {"t": 5.582, "d": 3.828, "text": "Two thumbs appear under the answer, but Mia does not vote."}, {"t": 10.16, "d": 4.175, "text": "In a practice week, only 138 of 1783 answers get a vote: about 8%."}], "rule": ["tip", "Rule", "Ask after the answer, with one tap. Show how many people voted next to each rate."]}, {"dur": 20.159, "beats": [{"t": 0.5, "d": 4.427, "text": "But every user leaves signs: a copy often means that the answer was good."}, {"t": 5.677, "d": 4.224, "text": "A stop, or a second try, often means that the answer missed."}, {"t": 10.652, "d": 3.538, "text": "Each sign goes to the logs, with the trace id of its answer."}, {"t": 14.94, "d": 3.919, "text": "One sign can mean two things, so look for several that move together."}], "rule": ["warn", "The trap", "Never trust one signal alone."]}, {"dur": 14.439, "beats": [{"t": 0.5, "d": 3.843, "text": "So Mia asks the same question again, in new words."}, {"t": 5.093, "d": 4.187, "text": "The two questions share many words, so a small script counts a repeat."}, {"t": 10.03, "d": 3.109, "text": "The bad mark goes to the answer before it, in turn 2."}], "rule": ["tip", "Rule", "Charge the next message to the answer before it."]}, {"dur": 22.534, "beats": [{"t": 0.5, "d": 5.42, "text": "Of all answers, 20% were bad, but of the answers with a vote, 45%."}, {"t": 6.67, "d": 3.589, "text": "Upset users vote more, so the votes describe the voters."}, {"t": 11.009, "d": 4.547, "text": "Then the rate of thumbs up jumps to 100% in one day."}, {"t": 16.306, "d": 4.928, "text": "A new page shows the thumbs only after a copy, so only pleased users can vote."}], "rule": ["warn", "The trap", "Compare rates only within one version of the page."]}, {"dur": 16.018, "beats": [{"t": 0.5, "d": 4.361, "text": "The worst traces go to a review queue, plus a few random ones with no vote."}, {"t": 5.611, "d": 4.251, "text": "The trace of Mia shows the first fault: the answer does not match the help text."}, {"t": 10.612, "d": 4.105, "text": "The question becomes a test, and the tests decide if a change helped."}], "rule": ["next", "Rule", "Feedback picks the traces. The eval set judges."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w10d10"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 16.896, "beats": [{"t": 0.5, "d": 4.327, "text": "A customer asks when AutoPay takes the money, and the bot gives a wrong date."}, {"t": 5.577, "d": 2.911, "text": "The customer reads it, and leaves the page with no vote."}, {"t": 9.238, "d": 6.358, "text": "In a practice week, only 138 of 1783 answers get a vote: about 8%."}], "rule": ["tip", "Rule", "Show how many people voted next to each rate."]}, {"dur": 9.273, "beats": [{"t": 0.5, "d": 3.704, "text": "The page shows two thumbs, but only when the answer is complete."}, {"t": 4.954, "d": 3.019, "text": "After a scheduled payment, it asks one question."}], "rule": ["next", "Rule", "Ask late, and ask for one tap."]}, {"dur": 17.388, "beats": [{"t": 0.5, "d": 3.509, "text": "Every user leaves signs: a copy is often a good one."}, {"t": 4.759, "d": 3.35, "text": "A stop, or a second try, is often a bad one."}, {"t": 8.859, "d": 3.567, "text": "Each sign goes to the logs, with the trace id of its answer."}, {"t": 13.176, "d": 2.912, "text": "On the dashboard, look for several signs that move together."}], "rule": ["warn", "The trap", "Never trust one signal alone."]}, {"dur": 13.799, "beats": [{"t": 0.5, "d": 3.36, "text": "The customer asks the same question again, in new words."}, {"t": 4.61, "d": 4.412, "text": "The two questions share many words, so a small script counts a repeat."}, {"t": 9.772, "d": 2.727, "text": "The bad mark goes to the answer before it, in turn 2."}], "rule": ["tip", "Rule", "Charge the next message to the answer before it."]}, {"dur": 20.936, "beats": [{"t": 0.5, "d": 5.382, "text": "Of all answers, 20% were bad, but of the answers with a vote, 45%."}, {"t": 6.632, "d": 3.568, "text": "Upset users vote more, so the votes describe the voters."}, {"t": 10.951, "d": 3.117, "text": "Then the rate of thumbs up jumps to 100% in one day."}, {"t": 14.818, "d": 4.818, "text": "A new page shows the thumbs only after a copy, so mostly pleased users vote."}], "rule": ["warn", "The trap", "Compare rates only within one version of the page."]}, {"dur": 16.413, "beats": [{"t": 0.5, "d": 4.535, "text": "The worst traces go to a review queue, plus a few random ones with no vote."}, {"t": 5.785, "d": 4.46, "text": "One trace shows the first fault: the answer does not match the help text."}, {"t": 10.996, "d": 4.117, "text": "The question becomes a test, and the tests decide if a change helped."}], "rule": ["next", "Rule", "Feedback picks the traces. The eval set judges."]}, {"dur": 11.907, "beats": [{"t": 0.5, "d": 2.828, "text": "To find faults, read the signals in the logs."}, {"t": 4.078, "d": 2.708, "text": "To judge a change, run the eval set."}, {"t": 7.536, "d": 3.071, "text": "To hear an opinion, ask the user, with one tap."}], "rule": ["insight", "Key idea", "Each question has its own kind of feedback."]}]} };
   window.LESSON_STAGE = keep;
 })();
