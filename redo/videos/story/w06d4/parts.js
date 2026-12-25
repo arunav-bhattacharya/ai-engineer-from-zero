@@ -1,46 +1,15 @@
-/* The helpers of this video: the rehearsal room of the choir with the table of Olivia, a list of costs, receipts, an envelope, ids, flat cards.
-   New objects: ChoirRoom, ChoirPiano (the shape of Piano of the store), MoneyTable. Also used: Figure */
+/* The helpers of this video: a list of costs, receipts, an envelope, ids, flat cards.
+   No new object. */
 (function () {
   var k = KIT, P = PRO, K = P.K, Q = P.Q, T = P.T, OAK = P.OAK, box = P.box, face = P.face, r = P.r, n = P.n, onU = P.onU, shadow = P.shadow, line = P.stroke, draw = k.draw, part = k.part, halo = k.halo, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, bold = 'font-weight:650', B = { s: bold }, KP = function (o) { return Object.assign({ cls: 'keep' }, o); };
   var RED = '#C07F6E', WOOD = { t: '#B98A6A', l: '#A5785A', r: '#855C44' };
   var g = function (m, s) { return '<g transform="' + m + '">' + s + '</g>'; }, pt = function (q) { return n(q[0]) + ',' + n(q[1]); };
-
-  // ---- an upright piano against the back wall; its keys look at us. (x, y): the middle of its floor
-  K.ChoirPiano = function (x, y) {
-    var s = shadow(x, y, -32, 32, -20, 9), i, w = '', q = Q(x, y, 0, -14, 25.4), R = Q(q[0], q[1], 1, 0, 0);
-    s += box(x, y, -30, 30, -8, 8, 0, 46, WOOD, { R: 2.4 }) + g(onU(x, y, -8, 46), r(-25, 6, 50, 12, '#C49A7C', { s: 1, w: .6, rx: 1.4 }) + r(-25, 31, 50, 10, '#B0805F', { s: 1, w: .6, rx: 1.4 }) + r(-9, 5, 18, 12, '#fff', { s: 1, w: .6, rx: .8 }) + line('M0,5.4 V16.6 M-6.6,9 h4.4 M-6.6,12 h4.4 M2.4,9 h4.4 M2.4,12 h4.4', '#9FB0CC', .8));
-    [-26, 26].forEach(function (u) { s += box(x, y, u - 2, u + 2, -19, -15, 0, 20, WOOD, { R: 1 }); });
-    s += box(x, y, -30, 30, -20, -8, 20, 25, WOOD, { R: 1.6 });
-    for (i = 0; i < 14; i++) w += face([Q(x, y, -26 + i * 3.72, -18.6, 25.3), Q(x, y, -22.6 + i * 3.72, -18.6, 25.3), Q(x, y, -22.6 + i * 3.72, -10, 25.3), Q(x, y, -26 + i * 3.72, -10, 25.3)], '#fff', { R: .3 });
-    for (i = 0; i < 13; i++) if (i % 7 !== 2 && i % 7 !== 6) w += face([Q(x, y, -23.4 + i * 3.72, -15, 25.7), Q(x, y, -21.4 + i * 3.72, -15, 25.7), Q(x, y, -21.4 + i * 3.72, -10, 25.7), Q(x, y, -23.4 + i * 3.72, -10, 25.7)], '#2B3750', { R: .2 });
-    return s + w;
-  };
-  // ---- the room where the choir sings: a piano, a window, a poster of the concert, a plant
-  K.ChoirRoom = function (x, y) {
-    var U = 112, V = 72, H = 98, b, w, p = Q(x, y, -46, 58), q = Q(x, y, 96, 56);
-    b = r(4, 18, 34, 42, '#fff', { s: 1, w: .8, rx: 1.4 }) + r(7, 21, 28, 36, '#CFD3E8', { rx: 1 }) + line('M17,46 V30 l10,-3 V43', '#2C4273', 1.8) + '<ellipse cx="14.6" cy="46.4" rx="2.9" ry="2.2" fill="#2C4273"/><ellipse cx="24.6" cy="43.4" rx="2.9" ry="2.2" fill="#2C4273"/>' + r(54, 26, 40, 30, '#D9C3A2', { s: 1, w: .8, rx: 1.6 }) + [[58, 30, '#fff'], [73, 30, '#E3C9C0'], [58, 43, '#C6DAD8'], [73, 43, '#fff']].map(function (a) { return r(a[0], a[1], 12, 9.6, a[2], { s: 1, w: .5, rx: .8 }); }).join('');
-    w = P.view(-44, 20, 64, 40, 2, { green: 1 });
-    return P.room(x, y, U, V, H, T.plum, b, w, [-36, 74, -50, 20]) + K.ChoirPiano(p[0], p[1]) + P.plant(q[0], q[1]);
-  };
-  // ---- the table of Olivia: she sits behind it and looks to the left. o.env: the envelope lies on it, o.list: the list lies on it
-  K.MoneyTable = function (x, y, o) {
-    o = o || {}; var p = Q(x, y, 4, 16), s = shadow(x, y, -36, 36, -15, 15), W = { t: OAK.t, l: '#E4D9CA', r: '#CDBFAC' }, z = 28.3, sh = function (u0, u1, v0, v1, f, h) { return face([Q(x, y, u0, v0, h || z), Q(x, y, u1, v0, h || z), Q(x, y, u1, v1, h || z), Q(x, y, u0, v1, h || z)], f, { R: 1 }); };
-    if (o.who) s += g('translate(' + n(p[0]) + ' ' + n(p[1] + 11) + ')', K.Figure(0, 0, Object.assign({ sit: 1, pose: 'type', flip: 1 }, o.who)));
-    s += box(x, y, -33, -28, -11, 11, 0, 25, W) + box(x, y, 28, 33, -11, 11, 0, 25, W) + box(x, y, -36, 36, -14, 14, 25, 28, OAK);
-    if (o.env) s += sh(12, 30, -8, 7, '#EAD3AE') + line('M' + pt(Q(x, y, 12.6, 6.6, z)) + ' L' + pt(Q(x, y, 21, -1.6, z)) + ' L' + pt(Q(x, y, 29.4, 6.6, z)), '#B08F5E', 1);
-    if (o.list) { s += sh(-22, -6, -9, 9, '#fff'); [5, 1.6, -1.8, -5.2].forEach(function (v) { s += line('M' + pt(Q(x, y, -19.6, v, z)) + ' L' + pt(Q(x, y, -8.6, v, z)), '#A7B0C2', 1); }); }
-    return s;
-  };
 
   var A = { x: 330, y: 404, f: 1.22 }, at = function (h, u, v, z) { var q = Q(0, 0, u, v, z || 0); return [h.x + h.f * q[0], h.y + h.f * q[1]]; };
   var SINGER = { top: '#8E9F66', topD: '#72824E', hair: '#3A2C26', cut: 'short', skin: '#A97C5F', skinD: '#946A50', wears: 'shirt', pants: '#5B6478', pantsD: '#4A5265' };
   var OTHER = { top: '#C48C7D', topD: '#A06F60', hair: '#C2A27E', cut: 'pony', wears: 'tee', pants: '#4A5568', pantsD: '#3A4456' };
   var t = {
     B: B, bold: bold, KP: KP, at: at, RED: RED, A: A, SINGER: SINGER, OTHER: OTHER,
-    room: function (o) { return part(draw('ChoirRoom', A.x, A.y, A.f), KP(o)); },
-    // Olivia behind her table. f: env, list
-    olivia: function (o, f) { var p = at(A, 48, 2); return k.solid(draw('MoneyTable', p[0], p[1], A.f, Object.assign({ who: k.CAST.Olivia, env: 1, list: 1 }, f)), o, halo(p[0], p[1] + 6, 54 * A.f, 27 * A.f)); },
-    singer: function (o, f, who) { var p = at(A, -22, -26); return k.solid(draw('Figure', p[0], p[1], A.f, Object.assign({ pose: 'stand' }, who || SINGER, f)), o, halo(p[0], p[1], 30 * A.f, 14 * A.f)); },
     tag: function (s, x, y, o) { return part(label(x, y, s), o); },
     small: function (x, y, s, a) { return k.note(x, y, s, a); },
     note: function (x, y, s, o, a) { return part(k.note(x, y, s, a), KP(o)); },
@@ -69,8 +38,27 @@
     ok: function (x, y, o) { return part(k.tick(x, y), KP(o)); }, no: function (x, y, o) { return part(k.xmark(x, y), KP(o)); },
     // small squares, cols in a row: bad(i) marks one
     grid: function (x, y, m, cols, bad, o, z, from) { var s = '', i; z = z || 26; for (i = 0; i < m; i++) s += part('<rect x="' + (x + (i % cols) * (z + 5)) + '" y="' + (y + Math.floor(i / cols) * (z + 5)) + '" width="' + z + '" height="' + z + '" rx="5" fill="' + (bad(i) ? '#EBC9BF' : '#E3EBE2') + '" stroke="' + (bad(i) ? '#A06353' : '#93AB90') + '" stroke-width="' + (bad(i) ? 2 : 1.2) + '"/>', KP(Object.assign({}, o, { wait: from + i * 12 }))); return s; },
-    person: function (x, y, z, o, f, tag) { return part(halo(x, y, 31 * z, 15 * z) + draw('Figure', x, y, z, Object.assign({}, k.CAST.Olivia, f)) + (tag === 0 ? '' : label(x, y + 40, tag || 'Olivia')), o); },
     man: function (x, y, z, o, f, tag) { return part(halo(x, y, 31 * z, 15 * z) + draw('Figure', x, y, z, Object.assign({}, SINGER, f)) + (tag ? label(x, y + 40, tag) : ''), o); }
   };
+  // two columns: a part of the comparison, and the real part. R: [left, right, a small line, sentence, word left, word right, colour]
+  t.pairs = function (R, h1, h2) {
+    var w = k.work, s = '', X = 96, X2 = 560, H = Math.min(100, 500 / R.length), y = function (i) { return 200 + i * H; };
+    s += w.txt(X + 20, 140, h1, { on: 0 }, w.B) + w.txt(X2 + 24, 140, h2, { on: 0 }, w.B);
+    R.forEach(function (q, i) { var Y = y(i);
+      s += part('<rect class="hl" x="' + (X - 6) + '" y="' + (Y - 40) + '" width="332" height="80" rx="16"/><rect class="sheet" x="' + X + '" y="' + (Y - 34) + '" width="320" height="68" rx="12"/>' + text(X + 24, Y + 8, q[0]), w.KP({ on: i ? q[3] : 0, now: [q[3] + q[4]], wait: i ? q[4] : 0 }));
+      s += w.ar('M430,' + Y + ' H532', [544, Y], { on: q[3], wait: q[5] }) + part('<rect class="hl" x="' + (X2 - 6) + '" y="' + (Y - 40) + '" width="636" height="80" rx="16"/><rect x="' + X2 + '" y="' + (Y - 34) + '" width="624" height="68" rx="12" fill="' + q[6] + '"/>' + text(X2 + 24, Y + 8, q[1], w.B) + text(X2 + 240, Y + 8, q[2]), w.KP({ on: q[3], now: [q[3] + q[5]], wait: q[5] })); });
+    return s;
+  };
   k.o4 = t;
+  // two columns of rules: [head line, reason, beat, word of the head, word of the reason]
+  k.dos = function (yes, no) {
+    var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 112;
+    [['Do', '#E3EFE3', yes], ['Do not', '#F6E9E3', no]].forEach(function (c, j) { var x = X[j], n = c[2].length;
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + n * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? 1 : 0, wait: 0 }));
+      c[2].forEach(function (r, i) { var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[0] + ' / ' + r[1]);
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? 1 : 0, wait: 0 }));
+        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + k.work.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' }); }); });
+    return s;
+  };
+
 })();

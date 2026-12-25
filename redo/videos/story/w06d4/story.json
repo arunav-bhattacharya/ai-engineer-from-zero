@@ -2,15 +2,11 @@
  "slug": "w06d4-concept",
  "lesson": "w06d4",
  "title": "Citations and grounding",
- "claim": "Each claim points to a source, and code checks that the source is there.",
- "idea": "The help bot of a bill app gives Olivia an answer and names a page that does not exist. Olivia looks after the money of a choir, and she knows how to check a claim: each cost on the list of a singer has the number of a receipt, and she looks for this number in the envelope. A bot can do the same: the model writes the id of a chunk behind each claim, and code looks for this id.",
+ "claim": "Each sentence points to a real piece of text, code checks that the text is there, and a person or a second model checks that it says the same.",
+ "idea": "The help bot of a bill app names a help page that does not exist. Its developer, Victor, repairs this. A list of travel costs has the same problem: a line proves nothing without the number of a receipt, somebody must look for this number in the envelope, and somebody must read the receipt.",
  "map": [
   [
-   "The model",
-   "The singer who writes the list"
-  ],
-  [
-   "One claim",
+   "One sentence of the answer",
    "One line of the list"
   ],
   [
@@ -22,288 +18,267 @@
    "The line: I lost the receipt"
   ],
   [
-   "Gate two, the check of the ids",
-   "Olivia, who looks for the number in the envelope"
+   "Gate two",
+   "The colleague who looks for the number"
   ],
   [
-   "The check of the quote and the comparison",
-   "Olivia, who reads the receipt"
+   "The comparison",
+   "The colleague who reads the receipt"
   ]
  ],
  "limits": [
-  "Olivia also reads the amount on the receipt. A check of the id proves only that the source exists. Step 13 says it.",
-  "Gate one, the check before the model, has no partner in the story. Steps 8 and 9 show it flat.",
-  "The costs and receipts of the singers are examples. The help pages are the sample pages of the course. The replies, scores and counts come from runs with a small model on our computer."
+  "Gate one has no partner: nobody checks a trip before the list is written."
  ],
- "poster": "13.8",
+ "poster": "9.4",
  "say": {},
- "fine": [
-  "during",
-  "morning",
-  "evening",
-  "thing",
-  "things",
-  "nothing",
-  "something",
-  "string",
-  "missing",
-  "everybody",
-  "concert"
- ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   5,
+   12
+  ],
+  "where": [
+   2,
+   9,
+   10,
+   14
+  ],
+  "job": [
+   9,
+   10,
+   14
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "hard": {
+   "what a citation points to": [
+    5,
+    6
+   ],
+   "code that checks an id": [
+    9,
+    10
+   ],
+   "a real id is not a proof": [
+    12,
+    13
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "A page that nobody finds",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Olivia with her phone and the bill app. The bot says no and names a page. At the right the list of the help pages: this page is not in it.",
+   "title": "The page that does not exist",
+   "picture": "A customer with a phone, and a shelf of solid blocks: the real help pages. The source that the bot names flies along the shelf, finds no place, turns to clay and falls. Then the name of the topic.",
+   "open": {
+    "problem": "A bot can name a source that does not exist. It looks like a proof, and nobody can check it.",
+    "topic": "Citation",
+    "promise": "You see how to get citations, how code checks them, and what they cannot prove."
+   },
    "lines": [
-    "Olivia looks after the money of a choir, and she pays its bills with an app.",
-    "One bill was late, and the app took a late fee of thirty dollars.",
-    "She asks the help bot of the app: can I get it back?",
-    "The bot says no, and it names a help page: Refunds and Credits.",
-    "Olivia looks for this page, but the app has no page with that name.",
-    "So can she believe the answer?",
-    "The bot sounds sure, but nobody can check it."
+    "A customer asks your help bot: can I get my late fee back?",
+    "The bot says no, and it names its source: the help page Refunds and Credits.",
+    "The customer looks for this page, but your app has no page with that name.",
+    "The AI model made it up. It looks like a proof, and it proves nothing.",
+    "And the answer is wrong too: a customer can ask you to drop one late fee every twelve months.",
+    "What was missing is a citation: a pointer from a sentence to the real text behind it.",
+    "In this video, you see how to get citations, how code checks them, and what they cannot prove."
    ]
   },
   {
-   "title": "The list of costs",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The rehearsal room of the choir: a singer stands in front of the table of Olivia. At the right the list grows, then the receipts with their numbers.",
+   "title": "An issue for Victor",
+   "picture": "Victor, the issue of the support team, and the call to the model: it has the question and no help page.",
    "lines": [
-    "Olivia knows this problem from her choir.",
-    "After a concert trip, each singer gets the travel money back.",
-    "The singer writes a list, with one line for each cost.",
-    "But a line alone proves nothing: everybody can write, hotel, one hundred and forty dollars.",
-    "So the singer also brings the receipts, and writes a number on each one.",
-    "Behind each cost on the list stands the number of its receipt.",
-    "Now Olivia can check each line."
+    "Victor is a developer, and his team builds this help bot.",
+    "Support opens an issue: the bot sends customers to a page that does not exist.",
+    "Victor opens the call to the model, and he sees only the question in it.",
+    "The call has no help pages, so the model wrote the answer from its memory.",
+    "He needs two things: real text in the call, and a check that finds a false source."
    ]
   },
   {
-   "title": "The same parts in the bot",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "At the left the singer, the list and the receipts. At the right the model, the answer and the pieces of the help pages. Each real part comes at its word.",
+   "title": "A list of travel costs",
+   "picture": "A list with four costs after a work trip, the numbers of the receipts, and an envelope. Number seven is not in it.",
    "lines": [
-    "A help bot can work in the same way.",
-    "The model does the job of the singer: it writes the answer.",
-    "Each claim in the answer is one line of the list.",
-    "The receipts are short pieces of the help pages, and a search finds them for each question.",
-    "Such a piece is called a chunk.",
-    "The number behind a claim is called a citation: it points to one chunk.",
-    "If each claim comes from the chunks, the answer is grounded: it stands on its sources."
+    "Think of a work trip: after it, you write a list with one line for each cost.",
+    "A line alone proves nothing, because everybody can write: hotel, one hundred and forty dollars.",
+    "So you write the number of a receipt behind each line.",
+    "A colleague in the finance team looks for each number in your envelope.",
+    "Number seven is not there, so this line gets no money."
    ]
   },
   {
-   "title": "Each chunk gets a name",
-   "beat": "HOW",
-   "shows": "Software",
-   "picture": "The prompt as a sheet, from top to bottom: the rules, the chunks with their ids, the question. The first id is explained part by part.",
+   "title": "A real number, a wrong line",
+   "picture": "The receipt with the number three is a lunch, and the line says hotel. Below it a line with the words: I lost the receipt.",
    "lines": [
-    "Olivia pays the costs of her singers only with a receipt, and each receipt has a number.",
-    "Your code does the same: it puts a name in front of each chunk, a piece of a help page.",
-    "This name is the id: the file, and the place of the chunk in this file.",
-    "Tomorrow, the same id still points to the same text.",
-    "Above the chunks stand two rules: use only the sources, and end each sentence with an id.",
-    "The question of Olivia comes last.",
-    "All this text together is the prompt."
+    "Number three is in the envelope, but the colleague also reads it.",
+    "The receipt says: a lunch for twelve dollars. The line says: hotel.",
+    "So the number is real, and it still does not prove the line.",
+    "And if you lost a receipt, you write that. It is better than a false number."
    ]
   },
   {
-   "title": "Show one example",
-   "beat": "SHOW",
-   "shows": "Both",
-   "picture": "The form of Olivia with a first line that is already filled in. At the right two bars from a real test: without and with an example in the rule.",
+   "title": "Each part has its place",
+   "picture": "Two columns: the list of costs and the answer of the bot. Five rows come in one after the other.",
    "lines": [
-    "Does the model follow this rule?",
-    "On the form of Olivia, the first line is already full, as an example for the singers.",
-    "A model also needs an example, and we tested this with ten questions.",
-    "First, our rule said only: cite your sources.",
+    "An answer of the bot is such a list, and each sentence is one line.",
+    "The receipts are chunks: short pieces of the help pages. A search finds them for each question.",
+    "The number behind a line is the citation: it points to one chunk.",
+    "If each sentence stands on a chunk, the answer is grounded.",
+    "And the words, I lost the receipt, are the refusal: I do not know."
+   ]
+  },
+  {
+   "title": "A name for each chunk",
+   "picture": "The prompt as a tray of glass: the rules, four chunks with an id, and the question drop in.",
+   "lines": [
+    "First, your code gives each chunk a name, the id.",
+    "The id has the name of the file and the place in it: late fees, number two.",
+    "The same id points to the same text until the page changes, so you can read an old log.",
+    "The rules stand above the chunks: use only these sources, and end each sentence with an id.",
+    "The question comes last, and all this text together is the prompt."
+   ]
+  },
+  {
+   "title": "One example in the rules",
+   "picture": "Two rules and two bars: how many sentences had an id with each rule.",
+   "lines": [
+    "Does the model really write an id behind each sentence?",
+    "We tested ten questions with a small model, three times each.",
+    "The first rule said only: cite your sources.",
     "Then only twenty-eight of one hundred and seventeen sentences had an id.",
-    "Next, the rule showed one id at the end of a sentence.",
-    "Now ninety-six of one hundred and six sentences had one."
+    "The second rule showed one example: a sentence with an id at its end.",
+    "Now ninety-six of one hundred and six sentences had one.",
+    "So show the model the form, and do not only ask for it."
    ]
   },
   {
-   "title": "Olivia asks again",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The chat with the new answer and its id. At the right the help page Late fees with its four pieces; piece 2 lights up and has the same words.",
+   "title": "Refuse before the model",
+   "picture": "The question about the train, four chunks with weak scores, the first gate, and the model that does not run.",
    "lines": [
-    "Now the bot has the chunks and the rules, and Olivia asks her question again.",
-    "It says: you can ask us to waive one late fee every twelve months.",
-    "To waive a fee means that the company does not take it.",
-    "Behind the sentence stands the id: late fees, number two.",
-    "Olivia opens this piece of the help page, and she reads the same words.",
-    "The first bot did not tell her about this way."
+    "Some questions need no model.",
+    "A customer asks: which train goes to the concert hall?",
+    "A search always brings something, and here it brings four chunks about bills.",
+    "The score says how near a chunk is to the question. The best one has only zero point four five.",
+    "The limit is zero point five, so the code answers: I do not know. The model does not run.",
+    "This check is called gate one. It stops only the clear cases.",
+    "For the others, the rules allow the model to say the same sentence."
    ]
   },
   {
-   "title": "I lost the receipt",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The singer at the table of Olivia again. At the right his list: a taxi, a false number, then the honest line. Below it the sentence of the bot.",
+   "title": "The full job: check each id",
+   "picture": "The check in the editor, and one reply whose id flies to the list of the ids that were sent.",
    "lines": [
-    "One singer of the choir took a taxi, but the receipt is gone.",
-    "The singer can write a false number, or the truth.",
-    "The list says: taxi, I lost the receipt.",
-    "For this line, Olivia pays nothing, but she can believe the other lines.",
-    "A false number is worse, because it looks like a proof.",
-    "So Olivia told all singers: you can write that sentence.",
-    "Your bot needs one too: I do not know, based on the help pages.",
-    "This sentence is called a refusal."
+    "For all other questions the model writes a reply, with ids in square brackets.",
+    "Victor takes out the ids with one regular expression, a pattern for text.",
+    "His code knows the ids that it sent, and it compares both lists.",
+    "A reply with an id that was never sent does not go to the customer.",
+    "A reply with no id at all does not go out either. Only the refusal needs no id.",
+    "This check is called gate two, and it needs no second model."
    ]
   },
   {
-   "title": "Stop before the model",
-   "beat": "HOW",
-   "shows": "Software",
-   "picture": "The question about a train. The search brings four chunks about bills, each with a score near 0.45. A line at 0.5. The way to the model is closed, the refusal goes back.",
+   "title": "The full job: read the log",
+   "picture": "The log with two stopped replies and their reasons, and the count of the test.",
    "lines": [
-    "Sometimes your code can refuse before the model writes a word.",
-    "Olivia asks the bill app: which train goes to the concert hall?",
-    "No help page knows that, but a search always brings something.",
-    "It brings four chunks about bills.",
-    "Each chunk has a score that says how near it is to the question.",
-    "The best score is zero point four five, and our limit is zero point five.",
-    "So the code sends the refusal, and the model does not run.",
-    "This check is called gate one."
+    "Victor writes each stopped reply into the log, with the reason.",
+    "In one test with a hundred replies, eight had an id that was never sent.",
+    "Four of them had a wrong letter in the name of the file.",
+    "The other four copied the example from the rules, so the check is always necessary.",
+    "The customer sees only the refusal, and never the false source."
    ]
   },
   {
-   "title": "No limit is perfect",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "Twenty dots on one scale, in two rows: questions with an answer and questions without one. The limit at 0.5 and the zone where both rows overlap.",
+   "title": "A sentence with no id",
+   "picture": "A real reply with two sentences: one with an id, one without. A second function finds the second kind.",
    "lines": [
-    "Where do you put the limit?",
-    "We looked at ten questions that the help pages answer, and at ten that they do not.",
-    "The lowest score of a good question was zero point six two.",
-    "But one question asked for the phone number of the support, and it got zero point seven one.",
-    "No help page has this number, so no limit divides the two groups.",
-    "Our limit is below all good questions, and it stops only two of the others.",
-    "For the others, the model must refuse: it did that in forty-two of fifty replies."
-   ]
-  },
-  {
-   "title": "She looks for each number",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The table of Olivia with the envelope and the list. She checks line after line: number 2 is there, number 7 is not, one line has no number.",
-   "lines": [
-    "After the concert trip, the singers give Olivia their lists of costs.",
-    "She reads the number behind a cost, and she looks for it in the envelope.",
-    "Number two is there, so the singer gets the money for the hotel.",
-    "Number seven is not there, so this line gets no money.",
-    "One line has no number, and it also gets no money.",
-    "For this check, Olivia looks only at the numbers."
-   ]
-  },
-  {
-   "title": "The same check in code",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The ids that the code sent, and the ids of a real reply. One is unknown. At the right the real code of the check.",
-   "lines": [
-    "After the reply, your code does this check.",
-    "It knows the ids that it sent, and it takes each id out of the reply.",
-    "This real reply has an id that the code never sent.",
-    "The model made it up, so Olivia gets the refusal.",
-    "A reply with no id gets the refusal too.",
-    "This check is called gate two.",
-    "In a test with one hundred replies, eight had an unknown id.",
-    "Write such a reply to your log first, so that you can find the fault."
-   ]
-  },
-  {
-   "title": "One sentence without an id",
-   "beat": "BREAK",
-   "shows": "Software",
-   "picture": "A real reply with three sentences. Two have an id, the one in the middle has none, and gate two lets it pass. Then 46 squares, 12 of them marked.",
-   "lines": [
-    "Gate two has a hole: it looks at the ids, and not at each sentence.",
-    "We asked the question of Olivia forty times, and one reply had three sentences.",
-    "The first and the last sentence had a real id, so the reply passed.",
-    "But the sentence between them had no id.",
-    "It says that Olivia does not get the paid fee back, and no help page says that.",
-    "In our larger test, forty-six replies passed, and twelve of them had such a sentence.",
-    "So let your code look for an id in each sentence."
-   ]
-  },
-  {
-   "title": "The lunch receipt",
-   "beat": "BREAK",
-   "shows": "Both",
-   "picture": "On the list: hotel, receipt 3. Receipt 3 from near is a lunch for 12 dollars. Below it the same fault in a real reply: the id is real, and the chunk says something else.",
-   "lines": [
-    "Olivia looks at the list of another singer: hotel, one hundred and forty dollars, receipt three.",
-    "Receipt three is in the envelope.",
-    "But Olivia also reads it: a lunch for twelve dollars.",
-    "The number is real, and it does not prove the hotel.",
-    "One reply of our bot had the same fault: we do not give late fees back.",
-    "The id was real: late fees, number one.",
-    "But this chunk says only: the late fee is thirty dollars.",
-    "Gate two did not stop it, because the id exists."
+    "But gate two has a hole: one real id is enough for the full reply.",
+    "In another test, forty-six replies passed, and twelve of them had a sentence with no id.",
+    "One reply starts so: no, you cannot pay with Bitcoin. This sentence has no id.",
+    "No help page says anything about Bitcoin.",
+    "So a second function looks for an id in each sentence.",
+    "Then you decide: mark the sentence for the reader, or refuse."
    ]
   },
   {
    "title": "Ask for the exact words",
-   "beat": "HOW",
-   "shows": "Software",
-   "picture": "One real line of the model in three parts: the claim, the id, the quote. Under each part its check. At the right the count: 46 of 50.",
+   "picture": "One line of a reply as three blocks: the sentence, the id and the quote. The code checks two of them.",
    "lines": [
-    "Olivia found the lunch because she read the receipt.",
-    "So ask the model for more: after each id, the exact words of the source.",
-    "This is a real line for her question: a claim, an id and a quote.",
+    "An id can also be real, and the sentence can still be wrong, as with the hotel and the lunch.",
+    "So ask the model for more: behind each id, the exact words of the source.",
     "Now the code can check two things.",
-    "Did we send this id, and are these words in that chunk?",
-    "In a test with fifty replies, all lines were right in forty-six.",
-    "The code can drop a wrong line, or ask again.",
-    "The Claude API can also give you such quotes, each with the id of your chunk."
+    "Did we send this id, and are these words really in that chunk?",
+    "In a test with fifty replies, forty-six had only right lines.",
+    "The code can drop a wrong line, or ask the model again."
    ]
   },
   {
-   "title": "Real words, wrong claim",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The claim and the quote side by side. Two green checks from the code. Then a question between the two cards, and a person who reads both.",
+   "title": "Real words, wrong sentence",
+   "picture": "The sentence and its quote side by side. The code says ok, and a person sees the fault.",
    "lines": [
-    "One fault can still pass.",
-    "In this example, the claim says: a debit card is free.",
+    "One fault still passes. Look at this example.",
+    "The sentence says: a debit card is free.",
     "The quote says: debit card payments post faster.",
-    "The id is real, and the words are real, so the code finds no fault.",
-    "But these words do not say that the card is free.",
-    "Now the claim and its source stand side by side.",
-    "So a person can compare them, or a second model can do it."
+    "The id is real and the words are real, so the code finds no fault.",
+    "But now the sentence and its source stand side by side.",
+    "So a person can compare them, and for many replies, a second model can do it."
    ]
   },
   {
-   "title": "What each check proves",
-   "beat": "RECAP",
-   "shows": "Both",
-   "picture": "A table that fills with the voice: the check, what Olivia does, what it proves.",
+   "title": "The customer opens the source",
+   "picture": "The chat with the new answer and its link, and the help page with the same words.",
    "lines": [
-    "So each check proves one thing, and no more.",
-    "Gate one shows that a help page is near the question.",
-    "Gate two shows that the source exists.",
-    "The quote shows that the words are in the source.",
-    "Only a comparison shows that the source supports the claim.",
-    "Olivia does the same: she finds the receipt, and then she reads it."
+    "Now Victor makes each id a link in the chat.",
+    "The customer asks again: can I get my late fee back?",
+    "The new answer says: you can ask us to waive one late fee every twelve months.",
+    "To waive a fee means that the company does not take it.",
+    "A tap on the link opens this piece of the help page, and the same words stand there.",
+    "Victor shows only the sources that the answer names, and no source under a refusal."
    ]
   },
   {
-   "title": "Try it",
-   "beat": "TAKEAWAY",
-   "shows": "Both",
-   "picture": "A list with four things to do. At the right Olivia with her phone and the open page.",
+   "title": "When you need it",
+   "picture": "A table with four kinds of answers and what each one needs.",
    "lines": [
-    "Take five questions that your help pages answer, and five that they do not.",
-    "Give each chunk an id, and show one example in the rules.",
-    "Let your code look for each id, and let it refuse.",
-    "Then open one source yourself, and compare it with the answer.",
-    "Olivia asks for her thirty dollars now, and she can show the page."
+    "When does a bot need citations?",
+    "The answer comes from your documents: give each sentence its id.",
+    "A wrong answer costs money or health: check the exact words too.",
+    "The answer is one value from a database, such as a balance: show the value, with no citation.",
+    "The bot writes a new text, such as a birthday poem: it needs no source."
+   ]
+  },
+  {
+   "title": "Dos and don'ts",
+   "picture": "Two columns with three rules each, each with its reason.",
+   "lines": [
+    "Give each chunk an id that stays the same, so an old log is still useful.",
+    "Show one example of the id in the rules, because a wish is not enough.",
+    "Write each stopped reply into the log, because you must see the fault.",
+    "Do not trust the prompt alone, because it can only ask. Code can check.",
+    "Do not take a real id as a proof, because the chunk can say something else.",
+    "And do not show sources under a refusal, because nothing stands on them."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The way of one answer through four checks, each with its question. Below it the task.",
+   "lines": [
+    "This is the way of one answer, with one question at each stop.",
+    "Gate one: is a chunk near the question?",
+    "Gate two: did we send this id?",
+    "The quote: are these words in the chunk?",
+    "And a person or a second model: do these words support the sentence?",
+    "Now it is your turn: take one answer of your own bot, and open its source.",
+    "Read both, and ask if they say the same."
    ]
   }
  ]

@@ -23,7 +23,7 @@
     words: function (x, y, s, o, st) { return part(text(x + 18, y + 31, s, st ? { s: st } : {}), KP(o)); },
     // the catalogue of the library, large
     C: { x: 690, y: 126, w: 500, h: 400 },
-    cat: function (o) { var c = t.C; return part(t.hl(c.x - 7, c.y - 7, c.w + 14, c.h + 14) + k.win(c.x, c.y, c.w, c.h, 'Library catalogue', 'data', '#E6EEE3') + t.field(c.x + 24, c.y + 74, c.w - 48), KP(o)); },
+    cat: function (o) { var c = t.C; return part(t.hl(c.x - 7, c.y - 7, c.w + 14, c.h + 14) + k.win(c.x, c.y, c.w, c.h, 'Library catalog', 'data', '#E6EEE3') + t.field(c.x + 24, c.y + 74, c.w - 48), KP(o)); },
     typed: function (s, o, st) { return t.words(t.C.x + 24, t.C.y + 74, s, o, st); },
     book: function (kind, x, y, s, name, o) { return part(k.halo(x, y, 34 * s, 17 * s) + k.draw('TitleBook', x, y, s, { kind: kind }) + (name ? label(x, y + 26 * s + 14, name) : ''), o); },
     // a small window of the bot with a title

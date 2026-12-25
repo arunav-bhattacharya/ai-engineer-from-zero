@@ -1,109 +1,103 @@
-/* Steps 1 to 7 */
+/* Steps 2 to 9: the log, two searches, the library (one time), the new step, its code, two subjects, the ten questions. The log, the full questions and the counts are from real runs: qwen3.5:4b and nomic-embed-text, 27 help texts. */
 (function () {
-  var k = KIT, S = k.S, t = k.qr, part = k.part, label = k.label, arrow = k.arrow, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = t.B, KP = k.keep, small = k.small;
-  var CHAT = '#EDF1F8', STEP = '#E9E4F0', FIND = '#E4EFEF';
+  var k = KIT, S = k.S, t = k.g, h = k.qr, v = k.studio, w = k.work, L = k.when, part = k.part, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = '#C07F6E', KP = t.KP, B = t.B, C = k.tokd, HELEN = k.CAST.Helen;
+  var RUN = 'Our test: 27 help texts, qwen3.5:4b';
 
-  // step 1: three words go to the search
-  S[1] = function () {
-    var C = k.chatPlace({ name: 'Helen', app: 'Help bot' }), X = 850, s = '';
-    s += C.win({ on: 1, wait: 0 }) + C.who({ on: 1, now: ['1@helen', '4@helen', '5@her'], wait: 0 });
-    s += part(k.dev('cal', 180, 176, 1.1) + label(180, 250, 'Last day to pay'), { on: 1, now: ['1@bill'], wait: '@bill' });
-    s += C.q(176, ['How late can I pay, so that', 'it still counts today?'], { on: 2, wait: '@how' }) + C.a(276, ['Before 8 in the evening,', 'on a business day.'], { on: 3, now: ['3@before'], wait: '@before' });
-    s += C.q(378, ['and on weekends?'], { on: 4, wait: '@and' }) + part('<rect class="ring" x="' + (C.right - k.tw('and on weekends?') - 42) + '" y="372" width="' + (k.tw('and on weekends?') + 48) + '" height="58" rx="16"/>', KP({ on: 4, now: ['4@and'], wait: '@and' }));
-    s += part(k.tick(150, 354) + text(170, 362, 'Clear', B), KP({ on: 5, wait: '@clear' }));
-    s += t.box(X, 270, 340, 262, 'Search', 'data', FIND, { on: 6, now: [], wait: '@search' }) + part(t.field(X + 20, 340, 300), KP({ on: 6, wait: '@search' })) + t.go('M728,401 H782 V363 H' + (X - 14), [X - 2, 363], NAVY, { on: 6, wait: '@sends' });
-    s += t.words(X + 20, 340, 'and on weekends?', { on: 6, wait: L(6, '@search') + 350 }) + part(label(X + 170, 222, 'Only these three words'), { on: 6, now: ['6@three'], wait: '@exactly' });
-    s += [0, 1].map(function (i) { return part('<rect x="' + (X + 20) + '" y="' + (408 + i * 56) + '" width="300" height="44" rx="8" fill="none" stroke="#B9C1D0" stroke-width="1.8" stroke-dasharray="7 6"/>' + text(X + 170, 438 + i * 56, '?', { a: 'middle', s: t.badf }), KP({ on: 7, wait: L(7, '@find') + i * 250 })); }).join('');
-    return { s: s };
-  };
-
-  // step 2: one line of text, and nothing else
+  // step 2: the issue and the log
   S[2] = function () {
-    var s = '', X = 96, Z = 860, Y = 108, T = 386, r = function (i) { return T + 58 + 56 * i + 28; }, right = X + 326;
-    s += t.box(Z, Y, 340, 156, 'Search', 'data', FIND, { on: 1, now: ['1@separate'], wait: 0 }) + part(t.field(Z + 20, Y + 76, 300), KP({ on: 1, wait: 0 }));
-    s += t.box(X, Y, 340, 236, 'Chat', 'chat', CHAT, { on: 2, now: ['2@chat'], wait: '@chat' }) + t.msg(X + 14, Y + 62, ['Before 8 in the evening …'], { on: 2, off: '3@another', wait: '@chat' }) + t.msg(0, Y + 122, ['and on weekends?'], { on: 2, off: '3@another', wait: '@chat' }, { right: right });
-    s += part(k.cross(612, Y + 38), KP({ on: 2, wait: '@not' })) + part(text(638, Y + 46, 'Does not see it'), KP({ on: 2, off: 99, wait: '@not' })) + part('<path class="wire dash" d="M452,' + (Y + 38) + ' H588" stroke="#A9B1C2" stroke-width="2.4"/>', KP({ on: 2, wait: '@not' }));
-    s += t.go('M452,' + (Y + 99) + ' H' + (Z - 14), [Z - 2, Y + 99], NAVY, { on: 2, wait: '@gets' }) + part(label(648, Y + 138, 'One line of text'), { on: 2, now: ['2@one'], wait: '@one' }) + t.words(Z + 20, Y + 76, 'and on weekends?', { on: 2, off: '3@another', wait: '@line' });
-    s += t.msg(0, Y + 122, ['How much is it?'], { on: 3, now: ['3@much'], wait: '@much' }, { right: right }) + part(text(X + 20, Y + 92, 'Before: about debit cards', { c: 'k' }), KP({ on: 3, wait: '@debit' })) + t.words(Z + 20, Y + 76, 'How much is it?', { on: 3, off: '6@full', wait: '@much' }) + t.words(Z + 20, Y + 76, 'the full question', { on: 6, off: '7@gets', wait: '@full' }) + t.words(Z + 20, Y + 76, 'How much is it?', { on: 7, wait: '@gets' });
-    // the test
-    s += part('<rect class="sheet" x="96" y="' + T + '" width="1104" height="170" rx="12"/><path class="rule" d="M96,' + (T + 56) + ' H1200"/>' + text(122, T + 37, 'The line', B) + text(620, T + 37, 'By words', B) + text(850, T + 37, 'By meaning', B), KP({ on: 3, wait: '@tried' }));
-    s += part(k.hi(106, r(0), 1084) + text(122, r(0) + 8, 'How much is it?'), KP({ on: 3, now: ['3@much', '4@search', '5@search'], wait: '@much' })) + part(k.xmark(630, r(0)) + text(650, r(0) + 8, 'Nothing'), KP({ on: 4, wait: '@nothing' })) + part(k.xmark(860, r(0)) + text(880, r(0) + 8, 'Other things'), KP({ on: 5, wait: '@other' }));
-    s += part(k.hi(106, r(1), 1084) + text(122, r(1) + 8, 'How much does a debit card payment cost?'), KP({ on: 6, now: ['6@full'], wait: '@full' })) + part(k.tick(630, r(1)) + text(650, r(1) + 8, 'The right text, near the top', { s: t.okf }), KP({ on: 6, wait: '@right' }));
-    s += part(small(96, 596, 'Our test with the help texts of a bill app'), KP({ on: 4, wait: 0 }));
-    s += part(k.tick(Z + 130, Y + 194) + text(Z + 152, Y + 202, 'Works well', { s: t.okf }), KP({ on: 7, wait: '@works' })) + part(label(648, Y + 194, 'A bad question'), { on: 7, now: ['7@bad'], wait: '@bad' });
-    return { s: s };
+    var s = '', X = 96, IW = 520, y = function (i) { return 412 + i * 36; };
+    s += part(k.halo(1010, 284, 42, 18) + k.draw('Figure', 1010, 284, 1.7, HELEN) + label(1010, 316, 'Helen'), { on: 0, now: ['1@helen', '3@opens'] });
+    s += w.issue(X, 106, IW, 218, 'Wrong price in the chat', 83, { on: 0, now: ['2@issue'] }, { repo: 'bill-app / help-bot', by: 'this morning' }) + w.comment(X + 16, 236, IW - 32, 'support', [['The bot says $30', 'it is $3', { on: 2, now: [], wait: '@wrong' }, '#4C7A57']], { on: 2, wait: '@issue' });
+    s += t.term(X, 344, 1088, 262, 'Terminal: bot.log', { on: 3, now: ['3@log'], wait: 0 });
+    [['chat    customer: Can I pay with a debit card?', 3, '@chat', []], ['chat    bot: Yes. Debit card payments also post faster.', 3, '@chat+300', []], ['chat    customer: how much is it?', 3, '@chat+600', []], ['search  how much is it?', 3, '@search', ['4@line', '4@four']], ['found   autopay.md  scheduled-payments.md  late-fees.md  failed-payments.md', 5, '@four', ['5@texts']]].forEach(function (l, i) { s += t.cmd(X + 12, y(i) + 12, 1064, l[0], { on: l[1], now: l[3], wait: l[2] }); });
+    s += part(label(0, 246, 'Not found: debit card', null, { left: 640 }), { on: 6, now: ['6@debit'], wait: '@debit' }) + t.note(1184, 634, RUN, { on: 5, wait: '@found' }, 'end');
+    return { s: s, dy: 0 };
   };
 
-  // step 3: at the library
+  // step 3: two searches, and the count of ten
   S[3] = function () {
-    var s = '', b = [700, 392];
-    s += part(k.draw('PotBalcony', b[0], b[1], 1.75, { who: k.CAST.Helen, pots: 0 }), { on: 1, off: '2@library', cls: 'keep', wait: 0 }) + part(k.draw('PotBalcony', b[0], b[1], 1.75, { who: k.CAST.Helen }), { on: 1, off: '2@library', cls: 'keep', wait: '@tomatoes' }) + part(label(b[0] - 8, 560, 'Helen'), { on: 1, off: '2@library', now: ['1@helen'], wait: 0 });
-    s += t.lib({ on: 2, wait: L(2, '@library') + 500 }, { now: ['3@librarian', '5@librarian'] }, { now: ['2@asks', '4@helen'] });
-    s += t.hname({ on: 2, now: ['2@asks', '4@helen'], wait: '@asks' }) + t.lname({ on: 3, now: ['3@librarian', '5@librarian'], wait: '@librarian' });
-    s += t.hsay('A book about tomatoes?', { on: 2, off: 4, now: ['2@book'], wait: '@book' }) + t.hsay('And for a balcony?', { on: 4, now: ['4@and'], wait: '@and' });
-    s += t.cat({ on: 3, now: [], wait: '@types' }) + t.typed('tomatoes', { on: 3, off: 5, wait: '@tomatoes' }) + t.book('tomato', 940, 396, 1.9, 'Tomatoes', { on: 3, off: 5, now: ['3@shelf'], wait: '@shows' });
-    s += part('<g transform="translate(' + t.R.x + ' ' + t.R.y + ') scale(1.6)"><g transform="' + PRO.onU(0, 0, 60, 92) + '"><rect x="30" y="38" width="34" height="20" rx="3" fill="#2C4273" fill-opacity=".12" stroke="#2C4273" stroke-width="1.8"/></g></g>', KP({ on: 3, off: 4, wait: '@shelf' }));
-    s += t.typed('?', { on: 5, wait: '@type' }, t.badf) + t.ring(t.C.x + 20, t.C.y + 70, t.C.w - 40, 54, { on: 5, now: ['5@type'], wait: 0 });
-    return { s: s };
+    var s = '', V = 532, X = [96, 652];
+    s += w.chip(96, 122, 1088, 'search  how much is it?', { on: 0, now: ['1@bot'] });
+    s += t.win(X[0], 172, V, 230, 'Search by words', 'data', { on: 2, now: ['2@words'], wait: 0 }) + t.txt(X[0] + 24, 272, 'how, much, is, it: too common', { on: 2, wait: '@help' }) + t.txt(X[0] + 24, 322, 'Found: nothing', { on: 2, now: [], wait: '@common+500' }, t.BAD);
+    s += t.win(X[1], 172, V, 230, 'Search by meaning', 'model', { on: 3, now: ['3@meaning'], wait: 0 });
+    [['Late fee', '$30', '@prices'], ['Returned payment', '$25', '@prices+300'], ['Limits', '$1 to $10,000', '@prices+600']].forEach(function (r, i) { s += t.row(X[1], 268 + i * 46, V, r[0], r[1], { on: 3, now: ['3@other'], wait: r[2] }, t.BAD); });
+    s += t.duo(96, 424, 1088, 'The search is fine. The question is not', 'No subject, so there is nothing to look for', { on: 4, now: ['4@search', '4@bad'], wait: 0 }, NAVY, 0, { on: 4, wait: '@bad' });
+    var items = []; for (var i = 0; i < 10; i++) { var bad = [3, 4, 7, 8].indexOf(i) >= 0; items.push({ k: 'q' + i, t: i + 1, w: 46, h: 40, c: 'white', c2: bad ? 'clay' : 'mint', f: { d: 22, r: 10, fs: 22 }, at: { x: 124 + i * 58, y: 578, rx: -13 }, up: 70, path: [[5, 'drop', L(5, '@ten', 0) + i * 70, 520]] }); }
+    items.forEach(function (b, i) { b.c = b.c2; b.c2 = 0; });
+    var d = k.d3({ id: 'k3', g: 0, items: items, cam: [2600, '30% 80%'] }); s += d.s + t.txt(720, 572, 'Ten short questions from the log', { on: 5, now: ['5@ten'], wait: '@ten' }, B) + t.txt(720, 606, 'Right text not found: 4', { on: 5, now: ['5@four'], wait: '@four' }, t.BAD);
+    return { s: s, dy: 0, go: d.go };
   };
 
-  // step 4: what she types
+  // step 4: the library, one time
   S[4] = function () {
-    var s = '', C = t.C;
-    s += t.lib({ on: 1, wait: 0 }, { now: ['1@she', '3@she', '4@she'] }, { now: ['6@helen'] }) + t.lname({ on: 1, now: ['1@she', '3@she', '4@she'], wait: 0 }) + t.hname({ on: 1, now: ['6@helen'], wait: 0 });
-    s += t.hsay('And for a balcony?', { on: 1, off: 4, wait: 0 }) + t.cat({ on: 1, now: [], wait: 0 });
-    s += t.typed('and for a balcony', { on: 1, off: 3, wait: '@and' }) + part(k.cross(C.x + 408, C.y + 97), KP({ on: 1, off: 3, wait: L(1, '@balcony') + 200 }));
-    s += t.book('floor', 820, 396, 1.9, 'Balcony floors', { on: 2, off: 3, now: ['2@floors'], wait: '@floors' }) + t.book('chair', 1060, 396, 1.9, 'Garden chairs', { on: 2, off: 3, now: ['2@chairs'], wait: '@garden' });
-    s += t.typed('tomatoes in pots', { on: 3, wait: '@tomatoes' }) + t.book('pot', 940, 396, 1.9, 'Tomatoes in pots', { on: 3, now: ['3@pots'], wait: L(3, '@pots') + 300 });
-    s += t.hsay('A book about tomatoes?', { on: 4, off: 6, now: ['4@first'], wait: '@first' });
-    s += t.ring(C.x + 20, C.y + 70, C.w - 40, 54, { on: 5, now: ['5@line'], wait: 0 }) + part(label(C.x + C.w / 2, 562, 'It sees only this line'), { on: 5, now: ['5@only'], wait: '@sees' });
-    s += t.hsay('And for a balcony?', { on: 6, now: ['6@helen'], wait: '@helen' });
+    var s = '', G = h.C;
+    s += h.lib({ on: 0 }, { now: ['1@somebody', '4@librarian', '5@she'] }, { now: ['1@helen', '2@she', '3@she'] }) + h.hname({ on: 0, now: ['1@helen', '2@she', '3@she'] }) + h.lname({ on: 1, now: ['1@somebody', '4@librarian', '5@she'], wait: '@somebody' });
+    s += h.hsay('A book about tomatoes?', { on: 2, off: '3@and#2', wait: '@tomatoes' }) + h.hsay('And for a balcony?', { on: 3, now: ['3@balcony'], wait: '@and#2' }) + h.cat({ on: 4, now: ['6@computer'], wait: 0 });
+    s += h.typed('and for a balcony', { on: 4, off: 5, wait: '@words' }) + part(k.cross(G.x + 408, G.y + 97), KP({ on: 4, off: 5, wait: '@words+300' })) + h.book('floor', 820, 396, 1.9, 'Balcony floors', { on: 4, off: 5, now: ['4@floors'], wait: '@floors' }) + h.book('chair', 1060, 396, 1.9, 'Garden chairs', { on: 4, off: 5, now: ['4@chairs'], wait: '@chairs' });
+    s += h.typed('tomatoes in pots', { on: 5, wait: '@pots' }) + h.book('pot', 940, 396, 1.9, 'Tomatoes in pots', { on: 5, now: ['7@shelf'], wait: '@pots+300' }) + h.ring(G.x + 20, G.y + 70, G.w - 40, 54, { on: 6, now: ['6@line'], wait: '@line' });
     return { s: s };
   };
 
-  // step 5: a new step between the chat and the search
+  // step 5: the parts get their place in the bot
   S[5] = function () {
-    var s = '', c = [236, 640, 1044], w = 280, Y = 370, x = function (i) { return c[i] - w / 2; }, F = 262, link = function (i, o) { return part('<path d="M' + c[i] + ',' + (F + 58) + ' V' + (Y - 10) + '" stroke="#9AA5BA" stroke-width="2.4" stroke-dasharray="2 7" stroke-linecap="round"/>', KP(o)); };
-    s += k.solid(k.draw('LoanDesk', c[1], F, 1.5, { who: t.LIB }), { on: 1, now: ['1@desk', '3@librarian'], wait: 0 }, k.halo(c[1], F + 4, 106, 52));
-    s += part(k.halo(c[0], F + 6, 44, 21) + k.draw('Figure', c[0], F + 6, 1.5, k.CAST.Helen), { on: 1, now: ['2@helen'], wait: 300 }) + part(k.halo(c[2], F + 6, 96, 48) + k.draw('CataloguePc', c[2], F, 1.5, { q: 1 }), { on: 1, now: ['2@catalogue'], wait: 600 });
-    s += t.box(x(2), Y, w, 150, 'Search', 'data', FIND, { on: 2, now: ['2@search'], wait: '@search' }) + link(2, { on: 2, wait: '@search' }) + part(t.field(x(2) + 18, Y + 76, w - 36), KP({ on: 2, wait: '@search' }));
-    s += t.box(x(0), Y, w, 150, 'Chat', 'chat', CHAT, { on: 2, now: ['2@message'], wait: '@message' }) + link(0, { on: 2, wait: '@message' }) + t.msg(0, Y + 76, ['and on weekends?'], { on: 2, wait: '@message' }, { right: x(0) + w - 16 });
-    s += part('<rect x="' + x(1) + '" y="' + Y + '" width="' + w + '" height="150" rx="14" fill="none" stroke="#B9C1D0" stroke-width="2" stroke-dasharray="7 6"/>' + text(c[1], Y + 86, '?', { a: 'middle', s: 'font-size:34px;font-weight:650;fill:#5D6A84' }), KP({ on: 1, off: '3@step', wait: '@bot' }));
-    s += t.box(x(1), Y, w, 150, 'New step', 'model', STEP, { on: 3, now: ['3@step', '4@model'], wait: '@step' }) + link(1, { on: 3, wait: '@step' }) + part('<g transform="translate(' + c[1] + ' ' + (Y + 100) + ') scale(.62)">' + k.net('n5') + '</g>', KP({ on: 4, wait: '@model' }));
-    s += t.go('M' + (x(0) + w + 10) + ',' + (Y + 98) + ' H' + (x(1) - 16), [x(1) - 4, Y + 98], NAVY, { on: 4, wait: '@reads' }) + t.go('M' + (x(1) + w + 10) + ',' + (Y + 98) + ' H' + (x(2) - 16), [x(2) - 4, Y + 98], NAVY, { on: 4, wait: '@writes' }) + t.words(x(2) + 18, Y + 76, 'better question', { on: 4, wait: '@better' });
-    s += part(label(c[1], 562, 'Query rewriting'), { on: 5, now: ['5@query'], wait: '@query' }) + part(text(c[1] + 124, 570, 'query = a question to a search'), KP({ on: 5, wait: '@question' })) + part(text(c[1] - 124, 570, 'rewrite = write it again', { a: 'end' }), KP({ on: 6, wait: '@rewrite' }));
-    return { s: s, go: { 4: function (mv) { k.pulse('n5', mv, [L(4, '@model', 0)]); } } };
+    var s = '', X = 96, W = 1088, CC = [X + 30, X + 390, X + 710];
+    s += t.grid(X, 104, W, 54, 82, CC, [['At the desk', { on: 0 }], ['In the bot', { on: 1, wait: '@bot' }], ['What it does', { on: 1, wait: '@bot+200' }]], [
+      [['The short question', { on: 1, wait: '@desk' }], ['The message in the chat', { on: 2, now: ['2@message'], wait: '@message' }, B, 300], ['Has no subject', { on: 2, wait: '@chat' }]],
+      [['The computer', { on: 1, wait: '@desk+200' }], ['The search', { on: 2, now: ['2@search'], wait: '@search' }, B, 300], ['Sees only one line', { on: 2, wait: '@search+300' }]],
+      [['The librarian', { on: 1, wait: '@somebody' }], ['The new step', { on: 3, now: ['3@step', '4@rewriting'], wait: '@step' }, B, 300], ['Reads the chat, writes a query', { on: 3, now: ['3@writes'], wait: '@reads' }]]], { on: 0 });
+    s += t.duo(X, 432, 532, 'Query', 'A question to a search', { on: 4, now: ['4@query'], wait: '@question' }, '#8DA3C4', 0, { on: 4, wait: '@search' }) + t.duo(652, 432, 532, 'Query rewriting', 'A model writes a better query', { on: 4, now: ['4@rewriting'], wait: '@name' }, '#7FA487', 0, { on: 4, wait: '@rewriting' });
+    s += part(label(640, 578, 'The customer still sees the old words'), { on: 5, now: ['5@customer'], wait: '@customer' });
+    return { s: s, dy: 4 };
   };
 
-  // step 6: the real request, and the full question
+  // step 6: the last messages go into the model, and one full question comes out
   S[6] = function () {
-    var s = '', X = 96, Y = 104, W = 540, A = 846, V = 458;
-    s += part(k.paper(X, Y, W, 312, 'The request to the model', '#84749B'), KP({ on: 1, wait: 0 }));
-    s += part(t.hl(X + 14, Y + 144, W - 28, 100) + text(X + 28, Y + 172, 'user: How late can I pay, so that it …') + text(X + 28, Y + 204, 'assistant: Before 8 in the evening,') + text(X + 28, Y + 236, 'on a business day.'), KP({ on: 1, now: ['1@messages'], wait: '@messages' }));
-    s += part(t.hl(X + 14, Y + 254, W - 28, 44) + text(X + 28, Y + 284, 'Last question: and on weekends?', B), KP({ on: 1, now: ['1@question'], wait: '@question' }));
-    s += part(t.hl(X + 14, Y + 70, W - 28, 72) + text(X + 28, Y + 98, 'Rewrite the last question so it makes') + text(X + 28, Y + 130, 'sense on its own.'), KP({ on: 2, now: ['2@rewrite'], wait: '@rewrite' }));
-    s += t.go('M646,240 H666', [678, 240], NAVY, { on: 1, wait: '@model' }) + k.brain(750, 234, .72, 'n6', { on: 1, now: ['1@model', '3@model'], wait: '@model' }) + t.go('M818,240 H830', [842, 240], GREEN, { on: 3, wait: '@answers' });
-    s += part(t.hl(A, 170, 360, 142) + '<rect class="sheet" x="' + (A + 6) + '" y="176" width="348" height="130" rx="12"/><path d="M' + (A + 6) + ',190 a14,14 0 0 1 14,-14" fill="none"/>' + text(A + 30, 214, 'Do payments on weekends', B) + text(A + 30, 248, 'count on the same day?', B) + small(A + 30, 286, 'Example answer'), KP({ on: 3, now: ['3@payments', '4@standalone'], wait: '@something' }));
-    s += part(label(A + 180, 126, 'Standalone question'), { on: 4, now: ['4@standalone'], wait: '@standalone' });
-    s += t.box(A + 6, V, 348, 144, 'Search', 'data', FIND, { on: 5, now: ['5@search'], wait: '@search' }) + part(t.field(A + 24, V + 74, 312), KP({ on: 5, wait: '@search' })) + t.go('M' + (A + 180) + ',318 V' + (V - 16), [A + 180, V - 4], NAVY, { on: 5, off: '6@first', wait: '@gets' }, { a: 90 }) + t.words(A + 24, V + 74, 'the full question', { on: 5, off: '6@first', wait: '@gets' });
-    s += t.box(X, V, 320, 144, 'Chat', 'chat', CHAT, { on: 5, now: ['5@chat'], wait: '@chat' }) + t.msg(0, V + 74, ['and on weekends?'], { on: 5, off: '6@first', wait: '@chat' }, { right: X + 304 });
-    s += t.msg(0, V + 74, ['first question'], { on: 6, wait: '@first' }, { right: X + 304 }) + t.words(A + 24, V + 74, 'first question', { on: 6, wait: '@skips' }) + t.go('M430,' + (V + 97) + ' H' + (A - 10), [A + 2, V + 97], NAVY, { on: 6, wait: '@skips' }) + part(label(634, V + 54, 'No rewrite, no model call'), { on: 6, now: ['6@skips'], wait: '@skips' });
-    return { s: s, go: { 3: function (mv) { k.pulse('n6', mv, [L(3, '@model', 0)]); } } };
+    var T = { rx: -10 }, at = function (x, y, z, m) { return Object.assign({ x: x, y: y, z: z || 0 }, T, m); }, P = { x: 342, y: 232, rx: -7, ry: 11 };
+    var d = k.d3({ id: 'k6', P: P, W: 500, H: 250, g: { d: 66 }, title: 'The chat', cam: [2300, '40% 40%'], items: [
+      { k: 'a', t: 'Can I pay with a debit card?', w: 456, h: 48, c: 'sky', f: { d: 34, r: 14, fs: 21.8 }, x: 0, y: -36, path: [[0], [2, 'hop', L(2, '@last', 0)]] },
+      { k: 'b', t: 'Yes. Debit card payments also post faster.', w: 456, h: 48, c: 'white', f: { d: 34, r: 14, fs: 21.8 }, x: 0, y: 23, path: [[0], [2, 'hop', L(2, '@last', -250)]] },
+      { k: 'c', t: 'how much is it?', w: 456, h: 48, c: 'blue', f: { d: 34, r: 14, fs: 21.8 }, x: 0, y: 82, path: [[0], [1, 'hop', L(1, '@four', 0)], [2, 'hop', L(2, '@question', 100)]] },
+      { k: 'm', t: 'Small model', w: 176, h: 140, c: 'violet', f: { d: 60, r: 26, fs: 25 }, at: at(736, 232), path: [[0], [3, 'hop', L(3, '@model', 0)]] },
+      { k: 'q', t: 'How much does it cost to use a debit card?', w: 560, h: 64, c: 'mint', f: { d: 40, r: 20, fs: 25 }, at: at(640, 420, 30), up: 150, path: [[4, 'drop', L(4, '@how', -150), 900], [5, 'hop', L(5, '@standalone', 0)]] }] });
+    var s = d.s, X = 96;
+    s += t.ar('M606,232 H628', [640, 232], { on: 3, now: ['3@gets'], wait: '@gets' }) + t.duo(850, 186, 334, 'The task', 'Make it clear alone', { on: 3, now: ['3@task'], wait: '@task' }, '#84749B', 0, { on: 3, wait: '@sense' });
+    s += t.duo(X, 494, 340, 'Standalone question', 'Clear without the chat', { on: 5, now: ['5@standalone'], wait: '@standalone' }, '#7FA487', 0, { on: 5, wait: '@without' }) + t.duo(456, 494, 400, 'The search finds', 'payment-methods.md, at the top', { on: 6, now: ['6@search'], wait: '@search' }, '#8DA3C4', 0, { on: 6, wait: '@top' }) + t.duo(876, 494, 308, 'The bot says', '$3 per payment', { on: 6, now: ['6@three'], wait: '@bot' }, '#7FA487', t.G, { on: 6, wait: '@three' });
+    s += t.note(1184, 624, 'Real run of qwen3.5:4b', { on: 4, wait: '@writes' }, 'end');
+    return { s: s, dy: 2, go: d.go };
   };
 
-  // step 7: the wrong subject
+  // step 7: the function, and two lines in the log
   S[7] = function () {
-    var s = '', r = function (i) { return 166 + 56 * i + 28; }, end = '5@write', X = 122, Z = 470;
-    s += t.lib({ on: 1, off: end, wait: 0 }, { now: ['4@librarian'] }, { now: ['2@helen', '3@she'] }) + t.hname({ on: 1, off: end, now: ['2@helen', '3@she'], wait: 0 }) + t.lname({ on: 1, off: end, now: ['4@librarian'], wait: 0 });
-    s += t.book('tomato', 800, 230, 1.9, 'Tomatoes', { on: 2, off: end, now: ['2@tomatoes'], wait: '@tomatoes' }) + t.go('M872,226 H954', [966, 226], '#8793AC', { on: 2, off: end, wait: '@then' }) + t.book('rose', 1040, 230, 1.9, 'Roses', { on: 2, off: end, now: ['2@roses'], wait: '@roses' });
-    s += t.hsay('And for a balcony?', { on: 3, off: '4@librarian', now: ['3@and'], wait: '@and' }) + part(text(920, 180, '?', { a: 'middle', s: 'font-size:40px;font-weight:650;fill:#8E4636' }), KP({ on: 3, off: end, wait: '@which' }));
-    s += t.lsay('Tomatoes or roses?', { on: 4, off: end, now: ['4@asks'], wait: '@asks' }) + k.brain(800, 420, .8, 'n7', { on: 4, off: end, now: ['4@model'], wait: '@model' }) + t.go('M876,408 H1040 V336', [1040, 324], BAD, { on: 4, off: end, wait: '@picks' }, { a: -90 }) + part(label(1040, 450, 'Picks one, says nothing'), { on: 4, off: end, now: ['4@nothing'], wait: '@picks' });
-    // the log
-    s += part('<rect class="sheet" x="96" y="108" width="1104" height="230" rx="12"/><path class="rule" d="M96,164 H1200"/>' + text(X, 145, 'The old question', B) + text(Z, 145, 'The new question', B), KP({ on: 5, wait: '@write' }));
-    s += [['and on weekends?', 'Do payments on weekends count on the same day?'], ['How much is it?', 'How much does a debit card payment cost?'], ['and on weekends?', 'Does AutoPay run on weekends?']].map(function (q, i) { return part(k.hi(106, r(i), 1084, i === 2) + text(X, r(i) + 8, q[0]), KP({ on: 5, now: i === 2 ? ['6@wrong'] : [], wait: L(5, '@old') + i * 200 })) + part(text(Z, r(i) + 8, q[1]), KP({ on: 5, wait: L(5, '@new') + i * 200 })); }).join('');
-    s += part(k.xmark(860, r(2)) + text(882, r(2) + 8, 'Wrong subject', { s: t.badf }), KP({ on: 6, wait: '@wrong' })) + part(small(96, 372, 'Examples of a log'), KP({ on: 5, wait: '@log' }));
-    s += [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { var q = i % 2, old = i < 3, y = 402 + i * 23; return part('<rect x="' + (q ? 96 : 200) + '" y="' + y + '" width="200" height="17" rx="7" fill="' + (old ? '#ECEEF2' : q ? '#D9D3C8' : '#A9B9D6') + '"/>', KP({ on: 7, wait: L(7, '@short') + i * 60 })); }).join('') + part('<path d="M416,471 h14 V606 h-14" fill="none" stroke="' + NAVY + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' + label(0, 539, 'The last 6 messages', null, { left: 446 }), { on: 7, now: ['7@six'], wait: '@last' });
-    s += t.box(800, 402, 400, 200, 'Help bot', 'chat', CHAT, { on: 8, now: [], wait: '@question' }) + t.msg(0, 464, ['and on weekends?'], { on: 8, wait: '@question' }, { right: 1186 }) + t.msg(814, 522, ['Do you mean AutoPay?'], { on: 8, now: ['8@ask'], wait: '@ask' });
-    return { s: s, go: { 4: function (mv) { k.pulse('n7', mv, [L(4, '@model', 0)]); } } };
+    var s = '', X = 96, W = 1088, y = function (i) { return 180 + i * 36; };
+    s += t.ide(X, 104, W, 348, 'rag/rewrite.py', { on: 0, now: ['1@code'] });
+    [[C.k('def') + ' ' + C.f('standalone') + '(history, question):', 1, '@function', ['1@function']], ['    ' + C.k('if not') + ' history:', 2, '@checks', ['2@checks']], ['        ' + C.k('return') + ' question', 2, '@calls', ['2@calls']], ['    chat = history[' + C.n('-6') + ':]', 3, '@takes', ['3@six']], ['    ' + C.k('return') + ' ask_model(', 4, 0, []], ['        ' + C.s('"Rewrite the last question so it makes sense on its own. "'), 4, '@task', []], ['        ' + C.s('"Keep its meaning. Reply with the question only."') + ',  chat, question,', 4, '@keep', ['4@meaning', '4@only']], ['        temperature=' + C.n('0') + ')', 5, '@temperature', ['5@temperature']]].forEach(function (l, i) { s += t.src(X + 12, y(i), W - 24, i + 1, l[0], { on: l[1], now: l[3], wait: l[2] }); });
+    s += t.term(X, 470, W, 146, 'Terminal: bot.log', { on: 6, now: ['6@log'], wait: 0 }) + t.cmd(X + 12, 546, W - 24, 'typed   how much is it?', { on: 6, now: ['6@typed'], wait: '@typed' }) + t.cmd(X + 12, 584, W - 24, 'full    How much does it cost to use a debit card?', { on: 6, now: ['6@full'], wait: '@full' });
+    s += t.note(1184, 642, 'Shortened. The full file is on the page', { on: 1, wait: '@code' }, 'end');
+    return { s: s, dy: 0 };
+  };
+
+  // step 8: the same follow-up after two subjects, in two orders
+  S[8] = function () {
+    var s = '', V = 532, X = [96, 652], msg = function (x, y, q, o, blue) { return part(k.msg(x, y, [q], blue ? { fill: '#DCE5F4' } : {}).s, KP(o)); };
+    [[2, '@autopay', '@hour', 3, '@types', '@writes', 'When does AutoPay run?', 'Until what time can I pay?', 'Does the payment deadline', 'extend to weekends?', '3@question'], [4, '@change', '@order', 4, '@same', '@become', 'Until what time can I pay?', 'When does AutoPay run?', 'When does AutoPay run if the', 'due date falls on a weekend?', '4@autopay']].forEach(function (c, i) {
+      var x = X[i]; s += t.win(x, 104, V, 226, i ? 'Chat B: the other order' : 'Chat A: AutoPay first', 'chat', { on: i ? 4 : 0, now: [i ? '4@change' : '1@chat'], wait: 0 });
+      s += msg(x + 20, 172, '1. ' + c[6], { on: c[0], wait: c[1] }) + msg(x + 20, 224, '2. ' + c[7], { on: c[0], wait: c[2] }) + msg(x + 20, 276, 'and on weekends?', { on: c[3], now: [c[3] + c[4]], wait: c[4] }, 1);
+      s += t.duo(x, 350, V, c[8], c[9], { on: c[3], now: [c[10]], wait: c[5] }, i ? '#84749B' : '#8DA3C4', B, { on: c[3], wait: c[5] });
+    });
+    s += t.duo(96, 466, 1088, 'The model picks one subject', 'It does not tell you. A wrong pick is a wrong answer', { on: 5, now: ['5@picks'], wait: '@picks' }, RED, 0, { on: 5, wait: '@tell' });
+    s += t.ok(110, 598, { on: 6, wait: '@log' }) + t.txt(136, 606, 'Log both questions side by side', { on: 6, now: ['6@lines'], wait: '@log' }, B) + t.ok(666, 598, { on: 7, wait: '@ask' }) + t.txt(692, 606, 'Not clear? The bot asks the customer', { on: 7, now: ['7@ask'], wait: '@ask' }, B);
+    s += t.note(1184, 640, 'Real runs of qwen3.5:4b', { on: 3, wait: '@writes' }, 'end');
+    return { s: s, dy: 0 };
+  };
+
+  // step 9: ten questions, two times
+  S[9] = function () {
+    var s = '', MISS = [3, 4, 7, 8], tray = function (id, y, b, wd, title, miss) { var items = []; for (var i = 0; i < 10; i++) items.push({ k: 'q' + i, t: miss && MISS.indexOf(i) >= 0 ? 'Miss' : 'Found', w: 92, h: 50, c: miss && MISS.indexOf(i) >= 0 ? 'clay' : 'mint', f: { d: 26, r: 12, fs: 22 }, x: -472 + i * 105, y: 24, z: -8, up: 90, path: [[b, 'drop', L(b, wd, 0) + i * 80, 560]].concat(id === 'k9b' && i === 3 ? [[4, 'hop', L(4, '@expires', 0)]] : []) }); return k.d3({ id: id, P: { x: 640, y: y, rx: -13 }, W: 1082, H: 126, g: { d: 46, r: 20, e: 6 }, title: title, items: items, o: { on: b, wait: 0 }, cam: [2600, '50% 40%'] }); };
+    var a = tray('k9a', 182, 2, '@typed', 'As typed: 6 of 10', 1), b = tray('k9b', 336, 3, '@ten', 'As a full question: 10 of 10', 0);
+    s += part(label(640, 182, 'The same ten questions again'), { on: 0, off: 2, now: ['1@ten'] }) + a.s + b.s;
+    s += t.duo(96, 416, 1088, '“what if my card expires?”', '“What happens to my AutoPay if my card expires?”', { on: 4, now: ['4@example', '4@autopay'], wait: '@what' }, '#8DA3C4', 0, { on: 4, wait: '@new' });
+    s += t.duo(96, 519, 532, 'A small test that grows', 'Each new mistake goes into it', { on: 5, now: ['5@keeps'], wait: '@ten' }, '#7FA487', 0, { on: 5, wait: '@adds' }) + w.pr(652, 519, 532, 94, 'Write the full question first', 84, { on: 6, now: ['6@pull'], wait: '@opens' }) + t.txt(676, 601, '6 of 10, now 10 of 10', { on: 6, wait: '@numbers' }, t.G);
+    s += t.note(1184, 641, RUN, { on: 2, wait: '@typed' }, 'end');
+    return { s: s, dy: 0, go: k.both(a.go, b.go) };
   };
 })();

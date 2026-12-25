@@ -6,13 +6,13 @@
    "title": "A page that nobody finds",
    "beats": [
     {
-     "text": "Olivia asks her bill app if she can get a late fee back."
+     "text": "A customer asks the bill app for a late fee back."
     },
     {
-     "text": "The bot says no, and it names a help page."
+     "text": "The model answers from its memory, and it makes up a source."
     },
     {
-     "text": "No help page has this name, so she cannot check the answer."
+     "text": "No help page has this name, so nobody can check the answer."
     }
    ],
    "rule": [
@@ -28,10 +28,10 @@
      "text": "The search brings short pieces of the help pages, called chunks."
     },
     {
-     "text": "Your code puts an id in front of each chunk in the prompt."
+     "text": "The code of Victor puts an id in front of each chunk in the prompt."
     },
     {
-     "text": "Now the bot ends its answer with an id that Olivia can look up."
+     "text": "Now the bot ends its answer with an id that the customer can look up."
     }
    ],
    "rule": [
@@ -44,10 +44,10 @@
    "title": "Refuse before the model",
    "beats": [
     {
-     "text": "Olivia asks which train goes to the concert hall."
+     "text": "Next, a customer asks which train goes to the concert hall."
     },
     {
-     "text": "The search brings four chunks about bills, and none is near her question."
+     "text": "The search brings four chunks about bills, and none is near the question."
     },
     {
      "text": "So gate 1 refuses, and the model does not run.",
@@ -70,8 +70,8 @@
      "text": "It looks for the id in the list of ids that it sent."
     },
     {
-     "text": "An unknown id stops at gate 2, and Olivia gets the refusal.",
-     "say": "An unknown id stops at gate two, and Olivia gets the refusal."
+     "text": "An unknown id stops at gate 2, and the customer gets the refusal.",
+     "say": "An unknown id stops at gate two, and the customer gets the refusal."
     }
    ],
    "rule": [
@@ -87,16 +87,35 @@
      "text": "The model now also copies the exact words of its source."
     },
     {
-     "text": "Your code looks for these words in the chunk."
+     "text": "The chunk has the same words, so the quote is real."
     },
     {
-     "text": "Then Olivia can read the answer next to its source."
+     "text": "Then the customer can read the answer next to its source."
     }
    ],
    "rule": [
     "warn",
     "Still open",
     "Code can check the words. A person or a second model must compare them with the claim."
+   ]
+  },
+  {
+   "title": "Let the customer read it",
+   "beats": [
+    {
+     "text": "The chat page shows the id as a link with the title of the help page."
+    },
+    {
+     "text": "The customer opens the link and lands on the right part of the help page."
+    },
+    {
+     "text": "A refusal has no link, because nothing stands behind it."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Show only the sources that the answer names."
    ]
   }
  ]

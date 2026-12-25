@@ -1,298 +1,271 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:03.113
-Helen asks your new help bot a question.
+00:00:00.800 --> 00:00:06.136
+Olivia builds a new help bot with six new pieces, and each piece passed its own test.
 
-00:00:03.813 --> 00:00:10.221
-You built this bot piece by piece: a better search, a rewriter for short questions, a filter for private pages, and more.
+00:00:06.836 --> 00:00:11.748
+She puts all of them together. Then the old bot and the new bot get the same ten questions.
 
-00:00:10.921 --> 00:00:12.479
-Each piece passed its own test.
+00:00:12.448 --> 00:00:18.306
+The new bot must win. But it puts the right help text lower in the list, and answers go wrong.
 
-00:00:13.179 --> 00:00:15.180
-But Helen never meets one piece.
+00:00:19.006 --> 00:00:23.342
+Six changes came at the same time, so nobody knows which one is the reason.
 
-00:00:15.880 --> 00:00:18.962
-She meets the whole bot, and nobody has run the pieces together.
+00:00:24.042 --> 00:00:28.555
+The way out is one change at a time, with the same questions before and after it.
 
-00:00:19.662 --> 00:00:22.127
-You also have the old bot, which is simpler.
+00:00:29.255 --> 00:00:34.279
+In this video, you compare two bots with two numbers, find the bad change, and read a log.
 
-00:00:24.327 --> 00:00:28.412
-So how do you know that the new bot is better than the old one?
+00:00:36.479 --> 00:00:40.626
+Olivia is a developer, and her team builds the help bot of a bill app.
 
-00:00:29.112 --> 00:00:30.647
-Keep that question in mind.
+00:00:41.326 --> 00:00:46.237
+An AI model writes the answers, and a search brings the right texts from the help pages to it.
 
-00:00:31.347 --> 00:00:33.301
-A good feeling is not an answer.
+00:00:46.937 --> 00:00:52.668
+Today she opens a pull request with a rewriter, a filter, a new search, a sorter and two gates.
 
-00:00:35.501 --> 00:00:39.142
-Think of a factory line where each station passed its own test.
+00:00:53.368 --> 00:00:58.300
+All small tests are green. Then a teammate writes: is this bot better than the old one?
 
-00:00:39.842 --> 00:00:44.716
-The product can still be bad at the end, because one station changes what the next one gets.
+00:00:59.000 --> 00:01:02.412
+Olivia has no answer, because nobody has run the six pieces together.
 
-00:00:45.416 --> 00:00:46.732
-Your bot is like that.
+00:01:04.612 --> 00:01:06.805
+Olivia knows this trouble from her kitchen.
 
-00:00:47.432 --> 00:00:51.968
-If the rewriter changes the meaning of a question, the search looks for the wrong thing.
+00:01:07.505 --> 00:01:12.427
+She wanted a better apple cake, so she took new flour, less sugar and more heat.
 
-00:00:54.168 --> 00:00:57.469
-So you write one new program that calls all the pieces in order.
-
-00:00:58.169 --> 00:01:00.835
-The index and the first search stay as they were.
-
-00:01:01.535 --> 00:01:04.900
-You do not build the index again, unless a page changes.
-
-00:01:05.600 --> 00:01:08.495
-Keep the old bot also, under another name.
-
-00:01:09.195 --> 00:01:11.015
-You need it to compare the answers.
-
-00:01:11.715 --> 00:01:13.812
-Good pieces do not prove a good bot.
-
-00:01:14.512 --> 00:01:15.246
-Run them together.
-
-00:01:17.446 --> 00:01:19.237
-Follow one question of Helen through the bot.
-
-00:01:19.937 --> 00:01:22.085
-She types a short follow-up question.
-
-00:01:22.785 --> 00:01:25.491
-First, the rewriter makes a complete question from it.
-
-00:01:26.191 --> 00:01:31.139
-Then a filter keeps only the pages that she is allowed to read, and the search ranks them.
-
-00:01:33.339 --> 00:01:35.020
-Now comes the first gate.
-
-00:01:35.720 --> 00:01:40.925
-If nothing is similar enough to her question, the bot refuses here, and it writes no answer.
-
-00:01:41.625 --> 00:01:44.927
-If something is, a second model can sort the results again.
-
-00:01:45.627 --> 00:01:46.690
-This step is optional.
-
-00:01:47.390 --> 00:01:51.149
-Then the model writes the answer, and it names the chunks that it used.
-
-00:01:51.849 --> 00:01:53.844
-A chunk is a short piece of a page.
-
-00:01:54.544 --> 00:01:56.424
-The second gate checks those names.
-
-00:01:57.124 --> 00:01:59.634
-If they are bad, the bot refuses.
-
-00:02:00.334 --> 00:02:02.935
-At the end, the bot writes the turn into a log.
-
-00:02:03.635 --> 00:02:06.544
-One gate stands before the answer, and one stands after it.
-
-00:02:08.744 --> 00:02:09.978
-Is the new bot better?
-
-00:02:10.678 --> 00:02:14.878
-Give the old search and the new search the same questions, and compare two numbers.
-
-00:02:15.578 --> 00:02:17.442
-The first number is the hit rate.
-
-00:02:18.142 --> 00:02:21.776
-It is the share of questions where the right page is in the top four.
-
-00:02:22.476 --> 00:02:26.548
-The second number tells you how high the right text stands in the list.
-
-00:02:27.248 --> 00:02:32.343
-The first place counts one, the second place counts a half, and a miss counts zero.
-
-00:02:33.043 --> 00:02:36.040
-The average of these is called the mean reciprocal rank.
-
-00:02:38.240 --> 00:02:42.093
-Now you turn on three new features at once, and the answers get worse.
-
-00:02:42.793 --> 00:02:44.543
-Pause, and make a guess.
-
-00:02:47.543 --> 00:02:49.056
-Which feature is the cause?
-
-00:02:49.756 --> 00:02:50.669
-You cannot know.
-
-00:02:51.369 --> 00:02:53.490
-Three changes at once hide the cause.
-
-00:02:54.190 --> 00:02:57.396
-So add one feature, measure, and then add the next.
-
-00:02:58.096 --> 00:03:02.590
-The test on the page has only six questions, so a difference of one question can be luck.
-
-00:03:03.290 --> 00:03:05.196
-Keep only the features that move the numbers.
-
-00:03:07.396 --> 00:03:10.178
-Helen had the same trouble with her apple cake.
-
-00:03:10.878 --> 00:03:15.732
-She wanted a better cake, so she took new flour, less sugar and more heat.
-
-00:03:16.432 --> 00:03:18.356
+00:01:13.127 --> 00:01:14.861
 The cake came out flat and dry.
 
-00:03:19.056 --> 00:03:23.349
+00:01:15.561 --> 00:01:19.723
 She did not know which change spoiled it, because she made all three on one day.
 
-00:03:24.049 --> 00:03:27.952
-So she went back to her old recipe, and she kept that card on the table.
+00:01:21.923 --> 00:01:26.254
+So she went back to the old recipe, and the next cake got only the new flour.
 
-00:03:30.152 --> 00:03:32.815
-The next cake got only the new flour.
-
-00:03:33.515 --> 00:03:36.786
+00:01:26.954 --> 00:01:30.523
 The same four friends ate it, and each friend gave it points.
 
-00:03:37.486 --> 00:03:39.800
+00:01:31.223 --> 00:01:33.819
 The points went up, so the new flour stayed.
 
-00:03:40.500 --> 00:03:45.248
-The next cake got less sugar, the points went down, and Helen dropped that change.
+00:01:34.519 --> 00:01:38.683
+Then came less sugar, and the points went down, so she dropped this change.
 
-00:03:45.948 --> 00:03:47.674
-Now she knew the effect of each change.
+00:01:40.883 --> 00:01:43.680
+Olivia now does the same with her bot.
 
-00:03:49.874 --> 00:03:51.886
-Your bot needs the same careful work.
+00:01:44.380 --> 00:01:48.863
+The old recipe is the old bot, and she keeps it, so she can compare.
 
-00:03:52.586 --> 00:03:54.987
-The old recipe is your old bot.
+00:01:49.563 --> 00:01:53.496
+The four friends are ten test questions, the same ones for each bot.
 
-00:03:55.687 --> 00:03:58.876
-The four friends are your test questions, the same ones each time.
+00:01:54.196 --> 00:01:57.327
+The points are two numbers, and they come from a small program.
 
-00:03:59.576 --> 00:04:01.794
-Their points are the hit rate and the rank.
+00:01:58.027 --> 00:02:00.883
+And one change in the recipe is one new piece in the bot.
 
-00:04:02.494 --> 00:04:05.149
-And one change in the recipe is one new feature.
+00:02:03.083 --> 00:02:06.996
+But first, follow one question through all pieces of the new bot.
 
-00:04:05.849 --> 00:04:09.772
-Friends get tired of cake, but a test can run a hundred times.
+00:02:07.696 --> 00:02:13.484
+Helen is a customer, and she asked until when she can pay. Now she types: and on weekends?
 
-00:04:11.972 --> 00:04:13.693
-Is the more complex search worth it?
+00:02:14.184 --> 00:02:18.731
+The rewriter makes a full question from it: what about payment deadlines on weekends?
 
-00:04:14.393 --> 00:04:16.301
-Keyword search finds the same words.
+00:02:19.431 --> 00:02:22.534
+The filter takes away the pages that a customer must not read.
 
-00:04:17.001 --> 00:04:20.248
-Hybrid search does this too, but it also searches by meaning.
+00:02:23.234 --> 00:02:27.856
+Then the new search looks for the same words and for the same meaning, and it brings four texts.
 
-00:04:20.948 --> 00:04:24.636
-Helen asks about an overdue bill, but the pages say late.
+00:02:28.556 --> 00:02:32.562
+The texts come from the pages in small pieces, and such a piece is called a chunk.
 
-00:04:25.336 --> 00:04:26.843
-Keyword search finds nothing.
+00:02:34.762 --> 00:02:40.137
+Next comes the first gate: does one of these chunks have nearly the same meaning as the question?
 
-00:04:27.543 --> 00:04:30.729
-The bot says that it does not know, although the answer is on a page.
+00:02:40.837 --> 00:02:44.856
+If not, the bot says that it does not know, and the model does no work.
 
-00:04:32.929 --> 00:04:37.660
-The lesson tests both with nine questions, and eight of them have an answer.
+00:02:45.556 --> 00:02:49.045
+If yes, the sorter, a second model, can sort the chunks again.
 
-00:04:38.360 --> 00:04:41.352
-Keyword search finds the right page for five of the eight.
+00:02:49.745 --> 00:02:53.488
+Then the model writes the answer, and it names the chunks that it used.
 
-00:04:42.052 --> 00:04:43.615
-Hybrid search finds it for all eight.
+00:02:54.188 --> 00:02:58.015
+The second gate checks these names, and a false name stops the answer.
 
-00:04:44.315 --> 00:04:49.410
-In this small test, a list of similar words, made by hand, takes the place of a real model.
+00:02:58.715 --> 00:03:02.800
+At the end, the bot writes one line about this question into a log.
 
-00:04:51.610 --> 00:04:53.636
-But hybrid search does not solve everything.
+00:03:05.000 --> 00:03:10.252
+How do you give points to a search? Take three questions, and look at the list for each one.
 
-00:04:54.336 --> 00:04:59.089
-Both searches give a wrong answer about crypto, because the word pay is on another page.
+00:03:10.952 --> 00:03:16.520
+The right text is in first place, then in second place, and the third list does not have it.
 
-00:04:59.789 --> 00:05:01.351
-A minimum score can stop that.
+00:03:17.220 --> 00:03:21.648
+Number one is the hit rate: how often is the right text in the first four places?
 
-00:05:02.051 --> 00:05:05.370
-Hybrid search wins where the user and the pages use different words.
+00:03:22.348 --> 00:03:23.938
+Here it is two of three.
 
-00:05:07.570 --> 00:05:09.482
-Tomorrow, Helen gets a wrong answer.
+00:03:24.638 --> 00:03:30.139
+Number two also looks at the place: first place gives one point, and second place gives a half.
 
-00:05:10.182 --> 00:05:11.231
-How do you find the reason?
+00:03:30.839 --> 00:03:35.044
+The average of these points is the mean reciprocal rank. Here it is one half.
 
-00:05:11.931 --> 00:05:13.083
-You read the log.
+00:03:37.244 --> 00:03:41.945
+Now Olivia writes ten questions, and for each one she notes the page with the answer.
 
-00:05:13.783 --> 00:05:17.737
-The bot writes one line for each turn, and each field answers one question.
+00:03:42.645 --> 00:03:45.074
+A small program gives them to both searches.
 
-00:05:18.437 --> 00:05:21.599
-What did the search really get, after the rewrite?
+00:03:45.774 --> 00:03:50.072
+The hit rate is the same: both searches find the right page for all ten questions.
 
-00:05:22.299 --> 00:05:25.282
-Which chunks came back, and which ones did the answer name?
+00:03:50.772 --> 00:03:54.985
+But the second number falls, from zero point nine to zero point eight.
 
-00:05:25.982 --> 00:05:27.256
-Which gate refused?
+00:03:55.685 --> 00:03:59.297
+For two questions, the right text moved from first place to second place.
 
-00:05:27.956 --> 00:05:29.193
-How many seconds did it take?
+00:03:59.997 --> 00:04:04.474
+So the new search did not help with these questions, and the small tests did not show it.
 
-00:05:31.393 --> 00:05:32.769
-Start with the rewrite.
+00:04:06.674 --> 00:04:11.052
+So Olivia goes back to the old bot, and she adds one piece at a time.
 
-00:05:33.469 --> 00:05:35.516
-If it kept the meaning, check the chunks.
+00:04:11.752 --> 00:04:17.463
+The rewriter gets five short questions, as from Helen. Before, four worked, and now all five do.
 
-00:05:36.216 --> 00:05:40.028
-If the right chunk came back and a gate refused, check your minimum score.
+00:04:18.163 --> 00:04:22.925
+The filter gets a question about a secret code of the staff. The old bot told it to a customer.
 
-00:05:40.728 --> 00:05:43.146
-The log also shows the price of a feature.
+00:04:23.625 --> 00:04:26.197
+The new bot does not, so the filter stays.
 
-00:05:43.846 --> 00:05:48.430
-Run the same question with the extra sorting and without it, and compare the seconds.
+00:04:26.897 --> 00:04:31.745
+The first gate changes nothing here, because the old bot stops a question about football too.
 
-00:05:49.130 --> 00:05:52.125
-Keep the log, because your next test questions come from it.
+00:04:32.445 --> 00:04:36.160
+The new search makes the second number smaller, so it stays out for now.
 
-00:05:54.325 --> 00:05:59.559
-You know that the new bot is better only when you measure both bots on the same questions.
+00:04:38.360 --> 00:04:43.451
+Is the new search a bad search? No, the result depends on your pages and your questions.
 
-00:06:00.259 --> 00:06:02.931
-Run the pieces together, not only alone.
+00:04:44.151 --> 00:04:48.496
+The lesson has another test, with customers who use other words than the pages.
 
-00:06:03.631 --> 00:06:07.371
-Add one feature at a time, and keep only what moves the numbers.
+00:04:49.196 --> 00:04:53.293
+One customer asks about an overdue bill, but the page says late.
 
-00:06:08.071 --> 00:06:12.436
-When an answer is wrong, read its line in the log, and start with the rewrite.
+00:04:53.993 --> 00:04:56.670
+A search for the same words does not find this page.
 
-00:06:13.136 --> 00:06:15.108
-Now go to the task on the page.
+00:04:57.370 --> 00:05:01.902
+The new search also looks at the meaning, and it finds the page for eight of eight questions.
 
-00:06:15.808 --> 00:06:20.363
-Write ten questions of your own, and note the numbers of the old search and the new one.
+00:05:02.602 --> 00:05:07.359
+The search for the same words finds only five. So test with the words of your own customers.
+
+00:05:09.559 --> 00:05:13.953
+Olivia makes the pull request smaller: only the rewriter and the filter go in.
+
+00:05:14.653 --> 00:05:19.157
+She writes the numbers into it: the test, the result before and the result after.
+
+00:05:19.857 --> 00:05:22.888
+Now her teammate can check each change, and approves it.
+
+00:05:23.588 --> 00:05:26.575
+The other four pieces wait for a test that shows what they bring.
+
+00:05:27.275 --> 00:05:31.580
+And the ten questions stay in the project, so the next change gets the same test.
+
+00:05:33.780 --> 00:05:38.401
+Next week, a customer gets a wrong answer. Where does Olivia look first?
+
+00:05:39.101 --> 00:05:43.155
+She looks into the log, because the bot writes one line for each question.
+
+00:05:43.855 --> 00:05:47.891
+First, she compares the question with the rewritten one: did it keep its meaning?
+
+00:05:48.591 --> 00:05:52.778
+Then she reads the chunks: did the right one come back, and did the answer name it?
+
+00:05:53.478 --> 00:05:56.352
+Then she looks at the note: did a gate stop the answer?
+
+00:05:57.052 --> 00:06:00.982
+The last field is the time, so she also sees what each piece costs.
+
+00:06:03.182 --> 00:06:05.044
+How much test does a change need?
+
+00:06:05.744 --> 00:06:09.963
+For a new color of the chat window, look at it one time, and you are done.
+
+00:06:10.663 --> 00:06:15.732
+A change in the search, the prompt or the model needs your questions, before and after it.
+
+00:06:16.432 --> 00:06:21.179
+If the bot can show private data or move money, add questions that must be refused.
+
+00:06:21.879 --> 00:06:26.858
+And with only ten questions, a difference of one can be luck, so write more of them.
+
+00:06:29.058 --> 00:06:32.403
+Do keep the old bot, because without it you cannot compare.
+
+00:06:33.103 --> 00:06:36.365
+Do use the same questions before and after each change.
+
+00:06:37.065 --> 00:06:40.985
+Do take real questions from the log, with the words of your customers.
+
+00:06:41.685 --> 00:06:43.997
+Do write the numbers into the pull request.
+
+00:06:44.697 --> 00:06:47.160
+Do not turn on six pieces at the same time.
+
+00:06:47.860 --> 00:06:50.500
+Do not keep a piece only because it was a lot of work.
+
+00:06:51.200 --> 00:06:54.096
+Do not trust a good feeling after three questions.
+
+00:06:56.296 --> 00:06:57.582
+So this is the whole picture.
+
+00:06:58.282 --> 00:07:01.447
+You change one piece, and you ask the same questions again.
+
+00:07:02.147 --> 00:07:07.152
+Two numbers show if the change helped, and then you keep it or you drop it.
+
+00:07:07.852 --> 00:07:10.044
+The log brings you the next questions.
+
+00:07:10.744 --> 00:07:11.991
+Now it is your turn.
+
+00:07:12.891 --> 00:07:17.876
+Write ten questions for a bot or a search of your own, with the page that has the answer.
+
+00:07:18.576 --> 00:07:22.944
+Then count: how many right texts are in the first four, and in which place?

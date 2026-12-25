@@ -39,7 +39,7 @@
  "sections": [
   {
    "h": "A page that nobody finds",
-   "body": "The answer names a page that does not exist, so nobody can check it. The bot told Olivia to read \"Refunds & Credits\", and the app has no help page with that name. This was a real answer of a small model that got no help pages.\n\nThe repair is a grounded answer: each claim comes from the sources that you gave the model. A citation is the pointer. It names the chunk, a short piece of a help page, that a claim came from.\n\nCitations help four people:\n\n- The customer opens the source and reads it.\n- The reviewer reads only the cited chunks, not all the docs.\n- You see which chunk the model used for a wrong answer.\n- Your team sees the risk. Look for a hallucination first in a sentence with no citation (w04d6).\n\nA refusal is a grounded answer too. When the docs say nothing, it is the true answer.\n\nYou build this in four steps:\n\n1. Put an id on each chunk in the prompt.\n2. Gate 1: refuse before the model call.\n3. Gate 2: check the ids after the model call.\n4. Check a quote.",
+   "body": "The bot named the page \"Refunds & Credits\", and the app has no help page with that name. This was a real answer of a small model that got no help pages. So look first at the call to the model: does it have the text that the answer needs?\n\nThe repair is a grounded answer: each claim comes from the sources that you gave the model. A citation is the pointer. It names the chunk, a short piece of a help page, that a claim came from.\n\nCitations help four people:\n\n- The customer opens the source and reads it.\n- The reviewer reads only the cited chunks, not all the docs.\n- You see which chunk the model used for a wrong answer.\n- Your team sees the risk. Look for a hallucination first in a sentence with no citation (w04d6).\n\nA refusal is a grounded answer too. When the docs say nothing, it is the true answer.\n\nYou build this in four steps:\n\n1. Put an id on each chunk in the prompt.\n2. Gate 1: refuse before the model call.\n3. Gate 2: check the ids after the model call.\n4. Check a quote.",
    "refs": [
     {
      "title": "Claude docs: citations",
@@ -62,17 +62,17 @@
     ],
     "expect": "Three answers. On the test Mac, the AutoPay answer had an id in each sentence, and the note was `ok`. The Bitcoin answer was `ok` too, with the line `sentences with no id: ['No, you cannot pay with Bitcoin.']`. France got the refusal from gate 1, with a best cosine of 0.46."
    },
-   "q": "Can Olivia believe the answer of the bot?",
+   "q": "Can a customer believe the answer of the bot?",
    "next": "How does the model say where each sentence comes from?",
    "steps": [
     1,
-    3
+    5
    ],
-   "still": "1.9"
+   "still": "5.98"
   },
   {
    "h": "A name for each chunk",
-   "body": "Put a stable id in front of each chunk, and show the model one example of the format. The figure shows the prompt that `rag/grounded.py` sends.\n\nThe example in the rules does most of the work. On the test Mac, ten questions went to the local model, three times each:\n\n| Rule in the prompt | Sentences with an id |\n|---|---|\n| \"Cite your sources\" | 28 of 117, and 14 of 30 replies had no id at all |\n| \"End every sentence with the id of its source, like [autopay.md#2]\" | 96 of 106 |\n\nA number such as `[1]` changes its meaning with each question. The chunk id from w05d6 always points to the same text, so you can find it in a log one month later.\n\nA long id has a price. We counted 100 replies for each format:\n\n- With ids such as `failed-payments.md#2`, 8 replies had an id that was not in the sources. Four had a wrong letter, such as `failed-paypayments.md#2`. The other four copied the example from the rules.\n- With the numbers 1 to 4, no reply had an unknown id.\n\nIf these errors occur too often in your app, send the numbers. Then change each number to its chunk id in code, before the log and the customer see it.\n\nWith these rules, Olivia gets an answer that she can check: \"you can ask us to waive one late fee every 12 months\". The id is `late-fees.md#2`. To waive a fee means that the company does not take it.",
+   "body": "The prompt of `rag/grounded.py` has the rules first, then the chunks with their ids, and the question last. These are the two rules that matter most:\n\n- \"Use ONLY the sources. Never use outside knowledge.\"\n- \"End every sentence with the id of its source in square brackets, like [autopay.md#2].\"\n\nMeasure your rule with a table like this one. It has 30 replies for each rule:\n\n| Rule in the prompt | Sentences with an id |\n|---|---|\n| \"Cite your sources\" | 28 of 117, and 14 of 30 replies had no id at all |\n| \"End every sentence with the id of its source, like [autopay.md#2]\" | 96 of 106 |\n\nA short number such as `[1]` changes its meaning with each question. The chunk id from w05d6 does not. It changes only when you edit the page.\n\nA long id has a price. We counted 100 replies for each format:\n\n- With ids such as `failed-payments.md#2`, 8 replies had an id that was not in the sources. Four had a wrong letter, such as `failed-paypayments.md#2`. The other four copied the example from the rules.\n- With the numbers 1 to 4, no reply had an unknown id.\n\nIf these errors occur too often in your app, send the numbers. Then change each number to its chunk id in code, before the log and the customer see it.\n\nThe question about the late fee now gets this real answer: \"You can ask us to waive one late fee every 12 months [late-fees.md#2].\"",
    "refs": [
     {
      "title": "Claude docs: citations",
@@ -101,23 +101,17 @@
      "run": "uv run python w06/show_prompt.py"
     }
    },
-   "fig": {
-    "id": "prompt",
-    "title": "One example in the rules gives an id to almost each sentence",
-    "lead": "The prompt of `rag/grounded.py`, from top to bottom.",
-    "caption": "With the example, 96 of 106 sentences had an id. With only \"Cite your sources\", 28 of 117 had one."
-   },
    "q": "How does the model say where each sentence comes from?",
    "next": "What does the bot say when no help page has the answer?",
    "steps": [
-    4,
-    6
+    6,
+    7
    ],
-   "still": "6.9"
+   "still": "6.98"
   },
   {
    "h": "Refuse before the model",
-   "body": "The bot needs one exact sentence for a refusal, such as \"I do not know, based on the help pages\". Write it in the rules of the prompt. Your code can then find it with a simple `in` check.\n\nSome questions need no model at all. Olivia asks which train goes to the concert hall. Search always returns something: here, four chunks about bills.\n\nGate 1 looks at the best cosine similarity of the chunks. If it is below `MIN_SCORE`, the code returns the refusal, and no model call occurs. For the train, the best score is 0.45, and the limit is 0.5.\n\nTo find your limit, print the best score of questions with an answer in your docs, and of questions with none. The figure shows 20 questions on the test Mac:\n\n- With an answer, the lowest score is 0.62. That is \"What does R03 mean?\".\n- With no answer, the highest score is 0.71. That is \"What is the phone number of support?\".\n\nThe two groups overlap, so no limit can divide them. Choose a value below all real questions. With `MIN_SCORE = 0.5`, gate 1 stopped 2 of the 10 questions with no answer, and no real question. For these clear cases, you pay no tokens and no wait. **Refuse in code when the best match is too weak.**\n\nFor the other cases, the model must refuse. With gate 1 off, the 10 questions with no answer went to the local model five times each. It refused in 42 of 50 replies. The other 8 were almost all about Bitcoin and Apple Pay.\n\nFrameworks have their own default, so read it:\n\n- In [LangChain4j](https://docs.langchain4j.dev/tutorials/rag), `minScore` is 0. The retriever then always returns chunks.\n- In [Spring AI](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html), the model gets an instruction not to answer when the context is empty.",
+   "body": "The bot needs one exact sentence for a refusal, such as \"I do not know, based on the help pages\". Write it in the rules of the prompt. Your code can then find it with a simple `in` check.\n\nGate 1 is one comparison in code. If the best cosine similarity is below `MIN_SCORE`, the code returns the refusal, and no model call occurs. `MIN_SCORE` is 0.5, and the question about the train had 0.45.\n\nTo find your limit, print the best score of questions with an answer in your docs, and of questions with none. The figure shows 20 questions on the test Mac:\n\n- With an answer, the lowest score is 0.62. That is \"What does R03 mean?\".\n- With no answer, the highest score is 0.71. That is \"What is the phone number of support?\".\n\nThe two groups overlap, so no limit can divide them. Choose a value below all real questions. With `MIN_SCORE = 0.5`, gate 1 stopped 2 of the 10 questions with no answer, and no real question. For these clear cases, you pay no tokens and no wait. **Refuse in code when the best match is too weak.**\n\nFor the other cases, the model must refuse. With gate 1 off, the 10 questions with no answer went to the local model five times each. It refused in 42 of 50 replies. The other 8 were almost all about Bitcoin and Apple Pay.\n\nFrameworks have their own default, so read it:\n\n- In [LangChain4j](https://docs.langchain4j.dev/tutorials/rag), `minScore` is 0. The retriever then always returns chunks.\n- In [Spring AI](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html), the model gets an instruction not to answer when the context is empty.",
    "refs": [
     {
      "title": "Spring AI: retrieval augmented generation",
@@ -150,19 +144,20 @@
     "id": "scores",
     "title": "No threshold divides these two groups",
     "lead": "The best cosine of 20 questions. Each dot is one question.",
-    "caption": "Hybrid search with `nomic-embed-text` on the sample docs. The line is `MIN_SCORE = 0.5`: it stops two questions, and no real one."
+    "caption": "Hybrid search with `nomic-embed-text` on the sample docs. The line is `MIN_SCORE = 0.5`: it stops two questions, and no real one.",
+    "why": "the scores of 20 questions, which the film does not show"
    },
    "q": "What does the bot say when no help page has the answer?",
-   "next": "The model did answer. How do you know that its ids are real?",
+   "next": "How do you know that the ids in a reply are real?",
    "steps": [
-    7,
-    9
+    8,
+    8
    ],
-   "still": "8.9"
+   "still": "8.98"
   },
   {
    "h": "Look for each id",
-   "body": "Your code knows the ids that it sent, so it can compare each id in the reply with them. This check is gate 2. `cited_ids()` takes the ids out of the brackets, and `generate()` applies three rules:\n\n1. The reply has the refusal sentence: return the refusal.\n2. The reply has no id: refuse.\n3. The reply has an id that you did not send: refuse.\n\nWrite the raw reply to your log before you replace it. Then you can find the fault.\n\nTwo problems pass this check:\n\n- One sentence has no id, but a different sentence has one. On the test Mac, this occurred in 12 of 46 replies that passed. The Bitcoin question shows it: the reply starts with \"No, you cannot pay with Bitcoin.\", with no id. The docs do not name Bitcoin. `uncited()` finds such sentences, and you decide: show them, mark them, or refuse.\n- The id is real, and the chunk does not support the claim. This has a name: [citation laundering](https://www.analyticsvidhya.com/blog/2026/02/rag-interview-questions-and-answers/). An example is \"Debit card payments are free [payment-methods.md#1]\". The chunk is real, and it says that a debit card costs $3. Gate 2 says `ok`.\n\n**A valid id proves only that the chunk exists.**\n\nIn your app, do these three things too:\n\n- Show only the chunks that the answer cites.\n- Show no sources with a refusal.\n- Count the refusals of each day. A sudden rise can mean that a doc is not in the index.",
+   "body": "Gate 2 is a few lines of Python. `cited_ids()` takes the ids out of the brackets, and `generate()` applies three rules, in this order:\n\n1. The reply has the refusal sentence: return the refusal.\n2. The reply has no id: refuse.\n3. The reply has an id that you did not send: refuse.\n\nWrite the raw reply to your log before you replace it. In our test, a log line had the id `failed-paypayments.md#2`. With only the refusal in the log, you cannot see that the model wrote a wrong letter.\n\nTwo problems pass this check:\n\n- One sentence has no id, but a different sentence has one. It occurred in 12 of 46 replies that passed on the test Mac. `uncited()` finds such sentences. Mark them in the chat, or refuse when a mistake is expensive.\n- The id is real, and the chunk does not support the claim. This has a name: [citation laundering](https://www.analyticsvidhya.com/blog/2026/02/rag-interview-questions-and-answers/). An example is \"Debit card payments are free [payment-methods.md#1]\". The chunk is real, and it says that a debit card costs $3. Gate 2 says `ok`.\n\n**A valid id proves only that the chunk exists.**\n\nCount the refusals of each day too. A sudden rise can mean that a doc is not in the index.",
    "refs": [
     {
      "title": "Analytics Vidhya: RAG interview questions and answers (2026)",
@@ -191,23 +186,17 @@
      "run": "uv run python w06/cite_check.py"
     }
    },
-   "fig": {
-    "id": "gate2",
-    "title": "Gate 2 stops a wrong id, and lets a wrong claim through",
-    "lead": "Four replies with a problem, and what gate 2 does with each one.",
-    "caption": "The replies are the test data of `w06/cite_check.py`."
-   },
    "q": "How do you know that the ids in a reply are real?",
    "next": "A real id can stand behind a wrong claim. How do you find that?",
    "steps": [
-    10,
-    13
+    9,
+    11
    ],
-   "still": "11.9"
+   "still": "9.98"
   },
   {
    "h": "Ask for the exact words",
-   "body": "Ask the model for the exact words of the source together with the id. Then code can check the words, and a person can compare them with the claim.\n\nWith no key, `rag/quote_check.py` asks the local model for lines in the form of the figure: a sentence, an id and a quote. On the test Mac, ten questions went to the model five times each. In 46 of 50 replies, each line passed. The others had a changed quote, a wrong id or a wrong format. Your code can drop such a line, or ask again.\n\nWith a key, the Claude API can do this job. Send each chunk as a [`search_result` block](https://platform.claude.com/docs/en/build-with-claude/search-results), with your chunk id as `source`. Each citation in the reply then has that `source` and the quoted `cited_text`. [The docs](https://platform.claude.com/docs/en/build-with-claude/citations) say that the citations are \"guaranteed to contain valid pointers to the provided documents\". The quoted text does not count as output tokens, so it adds no output cost.\n\nIt has limits:\n\n- All search results in one request have citations on, or all have them off.\n- Citations and structured output do not go together. The API returns a 400 error.\n- Claude cites text, and not images.\n- The local server does not accept these blocks. It returned a 400 error in our test.\n\nA quote is still not a proof of support. \"A debit card is free\", with the real quote \"Debit card payments post faster\", passes the check. But the two texts are now side by side, so a person or a second model can judge them.",
+   "body": "A quote lets code check the words, and not only the id. With no key, `rag/quote_check.py` asks the local model for lines in this form:\n\n```text\nsentence [source id] \"words copied exactly from that source\"\n```\n\nThe code makes all spaces the same, and then it looks for the quote in the chunk. On the test Mac, each line passed in 46 of 50 replies. The other four had a changed quote, a wrong id or a wrong format.\n\nWith a key, the Claude API can do this job. Send each chunk as a [`search_result` block](https://platform.claude.com/docs/en/build-with-claude/search-results), with your chunk id as `source`. Each citation in the reply then has that `source` and the quoted `cited_text`. [The docs](https://platform.claude.com/docs/en/build-with-claude/citations) say that the citations are \"guaranteed to contain valid pointers to the provided documents\". The quoted text does not count as output tokens, so it adds no output cost.\n\nIt has limits:\n\n- All search results in one request have citations on, or all have them off.\n- Citations and structured output do not go together. The API returns a 400 error.\n- Claude cites text, and not images.\n- The local server does not accept these blocks. It returned a 400 error in our test.\n\nA quote is still not a proof of support, and `test_a_real_quote_does_not_prove_the_claim` in the Code section keeps this limit in view. The last step is a comparison. w07d6 builds it with a second model.",
    "refs": [
     {
      "title": "Claude docs: search results",
@@ -237,22 +226,27 @@
      "run": "uv run python w06/peek_search_results.py"
     }
    },
-   "fig": {
-    "id": "quote",
-    "title": "A quote puts the evidence next to the claim",
-    "lead": "One line of `rag/quote_check.py`, and what checks each part.",
-    "caption": "Code can check the id and the quote. The last step, support, needs a person or an eval."
-   },
-   "q": "How do you find a real id behind a wrong claim?",
-   "next": "Olivia can now open the source and ask for her $30. But what if the bot gives a bad answer again? In w06d5, you find the stage that caused it. w07d6 builds the test for the last check, the comparison.",
+   "q": "A real id can stand behind a wrong claim. How do you find that?",
+   "next": "How does the customer see the source, and when does an answer need one?",
+   "steps": [
+    12,
+    13
+   ],
+   "still": "13.98"
+  },
+  {
+   "h": "Let the customer read it",
+   "q": "How does the customer see the source, and when does an answer need one?",
+   "body": "A citation helps only when a person can open it. Do these steps in your chat page:\n\n1. Give each heading of a help page an anchor. In the sample docs, one heading is one chunk. So the heading \"Courtesy waiver\" is the chunk `late-fees.md#2`, and its anchor is `/late-fees#2`.\n2. Change each id of the reply into a link with the title of the page. The customer does not need the file name.\n3. Show only the chunks that the answer cites, and not all four that the search found.\n4. Show no source with a refusal.\n\nNot each answer needs all checks. Choose them by the cost of a mistake:\n\n| The answer | What it needs | What it does not need |\n|---|---|---|\n| Text from your docs | An id for each sentence, gate 1 and gate 2 | A person who reads each reply |\n| A rule about money or health | The quote too, and a person who compares samples | Trust in a green check |\n| One value of a database | The value, and the time when you read it | A citation |\n| A free text, such as a poem | Nothing from this lesson | A source |\n\nTest the page as a customer: click one link, and look for the same words. Do it again after each change of the help pages. A new heading in the middle of a file moves the numbers of the chunks after it, so an old link can open the wrong part. Build the index again after such a change.",
    "steps": [
     14,
     17
    ],
-   "still": "16.98"
+   "still": "14.98",
+   "next": "The customer can now open the source and ask for the fee. But what if the bot gives a bad answer again? In w06d5, you find the stage that caused it. w07d6 builds the test for the last check, the comparison."
   }
  ],
- "analogy": "Olivia looks after the money of a choir. After a concert trip, each singer writes a list of costs, and behind each cost stands the number of a receipt. Map it part by part. The singer is the model, and one line of the list is one claim. A receipt with its number is a chunk with its id. Olivia looks for each number in the envelope: that is gate 2. A line with no receipt gets no money, as a reply with no id gets a refusal. The picture breaks at one point. Olivia also reads the amount on the receipt. Gate 2 checks only that the receipt exists. The quote check reads the words on it.",
+ "analogy": "A list of travel costs has the same problem. Behind each cost stands the number of a receipt. The line of the list is one sentence of the answer, and a receipt with its number is a chunk with its id. The finance team looks for each number in the envelope: that is gate 2. A line with no receipt gets no money, as a reply with no id gets a refusal. The picture breaks at one point. The finance team also reads the amount on the receipt. Gate 2 checks only that the receipt exists.",
  "diagram": "<svg viewBox=\"0 0 520 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Retrieval, gate 1, LLM, gate 2, answer; either gate can send the question to a refusal\"><rect x=\"8\" y=\"30\" width=\"88\" height=\"44\" rx=\"10\" class=\"bx\"/><text x=\"52\" y=\"56.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Retrieve</text><rect x=\"130\" y=\"30\" width=\"72\" height=\"44\" rx=\"10\" class=\"bxg\"/><text x=\"166\" y=\"56.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Gate 1</text><rect x=\"236\" y=\"30\" width=\"64\" height=\"44\" rx=\"10\" class=\"bx\"/><text x=\"268\" y=\"56.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">LLM</text><rect x=\"334\" y=\"30\" width=\"72\" height=\"44\" rx=\"10\" class=\"bxg\"/><text x=\"370\" y=\"56.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Gate 2</text><rect x=\"440\" y=\"30\" width=\"72\" height=\"44\" rx=\"10\" class=\"bxt\"/><text x=\"476\" y=\"56.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Answer</text><text x=\"166\" y=\"20\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">similar enough?</text><text x=\"268\" y=\"20\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">cites ids</text><text x=\"370\" y=\"20\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">ids valid?</text><line x1=\"96\" y1=\"52\" x2=\"128\" y2=\"52\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"202\" y1=\"52\" x2=\"234\" y2=\"52\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"300\" y1=\"52\" x2=\"332\" y2=\"52\" class=\"ln\" marker-end=\"url(#ar)\"/><line x1=\"406\" y1=\"52\" x2=\"438\" y2=\"52\" class=\"ln\" marker-end=\"url(#ar)\"/><rect x=\"200\" y=\"150\" width=\"136\" height=\"40\" rx=\"10\" class=\"bxo\"/><text x=\"268\" y=\"174.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Refuse</text><line x1=\"166\" y1=\"74\" x2=\"236\" y2=\"148\" class=\"lnd\" marker-end=\"url(#ar)\"/><line x1=\"370\" y1=\"74\" x2=\"300\" y2=\"148\" class=\"lnd\" marker-end=\"url(#ar)\"/><text x=\"190\" y=\"116\" class=\"ts\" font-size=\"11\" text-anchor=\"end\">no</text><text x=\"346\" y=\"116\" class=\"ts\" font-size=\"11\" text-anchor=\"start\">no</text><text x=\"268\" y=\"208\" class=\"ts\" font-size=\"11\" text-anchor=\"middle\">I don&#x27;t know based on the docs.</text></svg>",
  "diagram_caption": "One gate before the model and one after it. Either gate can refuse.",
  "worked": {
@@ -340,7 +334,8 @@
   "Give each chunk a stable id, and show one example of the format in the rules.",
   "Gate 1 refuses before the call when the best score is too low. The two groups can overlap.",
   "Gate 2 refuses when the reply has no id, or an id that you did not send.",
-  "A quote lets code check the words. Support still needs a person or an eval."
+  "A quote lets code check the words. Support still needs a person or an eval.",
+  "Make each id a link, and show no source with a refusal."
  ],
  "check": [
   {
@@ -424,13 +419,14 @@
    "How a chunk gets a name",
    "How code refuses before the model runs",
    "How code checks each id",
-   "What a quote proves, and what it does not"
+   "What a quote proves, and what it does not",
+   "How the customer opens the source"
   ],
   "steps": [
    {
     "t": "A page that nobody finds",
     "sec": 0,
-    "b": "Olivia asks her bill app if she can get a late fee back. The bot says no, and it names a help page. No help page has this name, so she cannot check the answer.",
+    "b": "A customer asks the bill app for a late fee back. The model answers from its memory, and it makes up a source. No help page has this name, so nobody can check the answer.",
     "c": [
      "warn",
      "The trap",
@@ -440,7 +436,7 @@
    {
     "t": "A name for each chunk",
     "sec": 1,
-    "b": "The search brings short pieces of the help pages, called chunks. Your code puts an id in front of each chunk in the prompt. Now the bot ends its answer with an id that Olivia can look up.",
+    "b": "The search brings short pieces of the help pages, called chunks. The code of Victor puts an id in front of each chunk in the prompt. Now the bot ends its answer with an id that the customer can look up.",
     "c": [
      "tip",
      "Tip",
@@ -450,7 +446,7 @@
    {
     "t": "Refuse before the model",
     "sec": 2,
-    "b": "Olivia asks which train goes to the concert hall. The search brings four chunks about bills, and none is near her question. So gate 1 refuses, and the model does not run.",
+    "b": "Next, a customer asks which train goes to the concert hall. The search brings four chunks about bills, and none is near the question. So gate 1 refuses, and the model does not run.",
     "c": [
      "next",
      "Rule",
@@ -460,7 +456,7 @@
    {
     "t": "Look for each id",
     "sec": 3,
-    "b": "When the model does run, your code takes each id out of the reply. It looks for the id in the list of ids that it sent. An unknown id stops at gate 2, and Olivia gets the refusal.",
+    "b": "When the model does run, your code takes each id out of the reply. It looks for the id in the list of ids that it sent. An unknown id stops at gate 2, and the customer gets the refusal.",
     "c": [
      "insight",
      "Key idea",
@@ -470,16 +466,26 @@
    {
     "t": "Ask for the exact words",
     "sec": 4,
-    "b": "The model now also copies the exact words of its source. Your code looks for these words in the chunk. Then Olivia can read the answer next to its source.",
+    "b": "The model now also copies the exact words of its source. The chunk has the same words, so the quote is real. Then the customer can read the answer next to its source.",
     "c": [
      "warn",
      "Still open",
      "Code can check the words. A person or a second model must compare them with the claim."
     ]
+   },
+   {
+    "t": "Let the customer read it",
+    "sec": 5,
+    "b": "The chat page shows the id as a link with the title of the help page. The customer opens the link and lands on the right part of the help page. A refusal has no link, because nothing stands behind it.",
+    "c": [
+     "next",
+     "Rule",
+     "Show only the sources that the answer names."
+    ]
    }
   ]
  },
  "video": "w06d4-concept",
- "lead": "The bill app took a late fee of $30 from Olivia. She asks the help bot if she can get it back. The bot says no, and it names a help page that nobody can find.",
+ "lead": "A customer asks the help bot for a late fee back. The bot says no, and it names a help page that nobody can find. Victor must make the bot name real sources, and stop the false ones.",
  "form": "one-video"
 }

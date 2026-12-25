@@ -1,5 +1,5 @@
-/* w06d4 · Citations and grounding: the stage is the map of the page. Five steps, with the names and the order of the five parts
-   (content/w06d4.tour.json). The app is the hub: Olivia -(-V)-> App -(U)-> Model; App -(-U)-> the place `mid` -(-U)-> the place `far`.
+/* w06d4 · Citations and grounding: the stage is the map of the page. Six steps, with the names and the order of the six parts
+   (content/w06d4.tour.json). The app is the hub: Customer -(-V)-> App -(U)-> Model; App -(-U)-> the place `mid` -(-U)-> the place `far`.
    mid: empty (the app has the help pages, but the model did not get them), the prompt, gate 1, gate 2, the check of the words. far: the help pages, or the list of the ids that the code sent. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -10,29 +10,29 @@
     phone: { viewBox: [-180, -206, 360, 400], right: 170, app: [0, -13], cust: [-124, 49], llm: [124, 49], mid: [124, -75], far: [0, -137],
       ask: [-106, -25, 104, 'bl'], bot: [84, 152, 150, 'tr'], low: [-16, 164, 130, 'tr'] }
   };
-  var STEPS = ['A page that nobody finds', 'A name for each chunk', 'Refuse before the model', 'Look for each id', 'Ask for the exact words']
+  var STEPS = ['A page that nobody finds', 'A name for each chunk', 'Refuse before the model', 'Look for each id', 'Ask for the exact words', 'Let the customer read it']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3];
-  var HOT = [[['ca'], ['al', 'ca'], ['af']], [['mf'], ['am'], ['al', 'ca']], [['ca'], ['mf'], []], [['al'], ['am', 'mf'], ['ca']], [['al'], ['am', 'mf'], ['ca']]];
-  var HI = [[['cust'], ['llm'], ['far']], [['far'], ['mid'], ['llm']], [['cust'], ['far'], ['mid']], [['llm'], ['far'], ['mid']], [['llm'], ['far'], ['cust']]];
-  var MID = ['', 'Prompt', 'Gate 1', 'Gate 2', 'Check in code'], FAR = ['Help pages', 'Help pages', 'Help pages', 'Ids sent', 'Help pages'];
+  var NB = [3, 3, 3, 3, 3, 3];
+  var HOT = [[['ca'], ['al', 'ca'], ['af']], [['mf'], ['am'], ['al', 'ca']], [['ca'], ['mf'], []], [['al'], ['am', 'mf'], ['ca']], [['al'], ['am', 'mf'], ['ca']], [['ca'], ['ca', 'am', 'mf'], ['ca']]];
+  var HI = [[['cust'], ['llm'], ['far']], [['far'], ['mid'], ['llm']], [['cust'], ['far'], ['mid']], [['llm'], ['far'], ['mid']], [['llm'], ['far'], ['cust']], [['app'], ['far'], ['cust']]];
+  var MID = ['', 'Prompt', 'Gate 1', 'Gate 2', 'Check in code', 'Link'], FAR = ['Help pages', 'Help pages', 'Help pages', 'Ids sent', 'Help pages', 'Help pages'];
   var REFUSE = 'I do not know, based on the help pages.', WAIVE = 'You can ask us to waive one late fee every 12 months.';
 
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var F = FORM[phone ? 'phone' : 'wide'], hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     HI[s][b].forEach(function (k) { hi[k] = true; });
-    if (!phone && s > 2) F = Object.assign({}, F, { far: [-190, -112] });   // farther out, so the drawing stays in the middle
-    var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); }, list = s === 3, gate = s > 1;
+    if (!phone && s > 2 && s < 5) F = Object.assign({}, F, { far: [-190, -112] });   // farther out, so the drawing stays in the middle
+    var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); }, list = s === 3, gate = s > 1 && s < 5;
     var O = { app: g('app', 'app'), cust: g('person', 'cust'), llm: g('model', 'llm'), far: g(list ? 'form' : 'docs', 'far') };
     if (s) O.mid = g(gate ? 'gate' : 'form', 'mid');
-    var N = { app: 'Bill app', cust: 'Olivia', llm: 'Model', mid: MID[s], far: FAR[s] };
+    var N = { app: 'Bill app', cust: 'Customer', llm: 'Model', mid: MID[s], far: FAR[s] };
     var link = function (id, a, z, o) { return O[a] && O[z] ? D.Connect(O[a], O[z], Object.assign({ id: id, heads: 'both', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }, o || {})).svg : ''; };
     var links = link('ca', 'cust', 'app') + link('al', 'app', 'llm') + (s ? link('am', 'app', 'mid') + link('mf', 'mid', 'far') : link('af', 'app', 'far', { prefer: phone ? 'V' : 'U' }));
     var shut = (s === 2 || s === 3) && at(2), rows = [{ label: '#0' }, { label: '#1' }, { label: '#2' }, { label: '#3' }];
     var ents = (list ? D.Form({ x: O.far.x, y: O.far.y, rows: rows, highlight: hi.far }) : D.Docs({ x: O.far.x, y: O.far.y, count: 8, highlight: hi.far })) +
       (!s ? '' : gate ? D.Gate({ x: O.mid.x, y: O.mid.y, state: shut ? 'closed' : 'open', highlight: hi.mid }) :
-        D.Form({ x: O.mid.x, y: O.mid.y, rows: at(1) ? [{ label: 'rules' }, { label: '#1' }, { label: '#2' }, { label: 'ask' }] : [{}, {}, {}, { short: true }], highlight: hi.mid })) +
+        D.Form({ x: O.mid.x, y: O.mid.y, rows: s === 5 ? [{ label: 'fees' }, { label: '#2' }] : at(1) ? [{ label: 'rules' }, { label: '#1' }, { label: '#2' }, { label: 'ask' }] : [{}, {}, {}, { short: true }], highlight: hi.mid })) +
       D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
       D.Model({ x: O.llm.x, y: O.llm.y, mat: s === 0 && at(1) ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) +
       D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', cut: 'bob', hair: '#7C3F2A', shirt: '#3F6B7A', skin: 'light', face: phone ? 'right' : 'left', highlight: hi.cust });
@@ -83,10 +83,19 @@
       if (now(1)) { go('am', 'w', 'msg'); go('mf', 'w2', 'msg', { delay: 1000 }); }
       if (now(2)) go('ca', 'a', 'back', { back: true });
     }
+    if (s === 5) {
+      over += say(F.low || F.bot, at(2) ? REFUSE : WAIVE, at(2) ? 'bot' : 'good', at(2) ? 2 : -1);
+      if (b === 0) over += note('mid', phone ? 'the id' : 'the id is a link', 'violet', 0);
+      if (b === 1) over += note('far', 'the same words', 'mint', 1);
+      if (b === 2) over += note('mid', 'no link', 'sand', 2);
+      if (now(0)) go('ca', 'a', 'back', { back: true });
+      if (now(1)) { go('ca', 'c', 'req'); go('am', 'c1', 'req', { delay: 1000 }); go('mf', 'c2', 'req', { delay: 2000 }); }
+      if (now(2)) go('ca', 'a', 'back', { back: true });
+    }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Olivia asks her bill app for a late fee back. The bot says no and names a page that is not in the help pages.', 'The chunks of the help pages go into the prompt, each with an id, and the answer ends with one of these ids.',
-        'Olivia asks for a train. The best chunk is too far from the question, so gate 1 is closed and the bot refuses.', 'Gate 2 compares the ids of the reply with the list of ids that the code sent. An unknown id stops the reply.',
-        'The model gives an answer, an id and a quote. The code finds the words of the quote in the chunk, and Olivia gets the answer.'][s] };
+      ['A customer asks the bill app for a late fee back. The bot says no and names a page that is not in the help pages.', 'The chunks of the help pages go into the prompt, each with an id, and the answer ends with one of these ids.',
+        'A customer asks for a train. The best chunk is too far from the question, so gate 1 is closed and the bot refuses.', 'Gate 2 compares the ids of the reply with the list of ids that the code sent. An unknown id stops the reply.',
+        'The model gives an answer, an id and a quote. The code finds the words of the quote in the chunk, and the customer gets the answer.', 'Each id is a link. The customer opens it and reads the same words in the help page. A refusal has no link.'][s] };
   }
   window.LESSON_STAGE = { id: 'w06d4', title: 'Citations and grounding', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['ids or words', '#efb041', 1], ['chunks', '#e8834d', 1]],

@@ -1,248 +1,224 @@
 # Citations and grounding: storyboard
 
-**Claim:** Each claim points to a source, and code checks that the source is there.
+**Claim:** Each sentence points to a real piece of text, code checks that the text is there, and a person or a second model checks that it says the same.
 
-**The idea:** The help bot of a bill app gives Olivia an answer and names a page that does not exist. Olivia looks after the money of a choir, and she knows how to check a claim: each cost on the list of a singer has the number of a receipt, and she looks for this number in the envelope. A bot can do the same: the model writes the id of a chunk behind each claim, and code looks for this id.
+**The idea:** The help bot of a bill app names a help page that does not exist. Its developer, Victor, repairs this. A list of travel costs has the same problem: a line proves nothing without the number of a receipt, somebody must look for this number in the envelope, and somebody must read the receipt.
 
 | Real thing | In the story |
 |---|---|
-| The model | The singer who writes the list |
-| One claim | One line of the list |
+| One sentence of the answer | One line of the list |
 | A chunk with its id | A receipt with its number |
 | The refusal | The line: I lost the receipt |
-| Gate two, the check of the ids | Olivia, who looks for the number in the envelope |
-| The check of the quote and the comparison | Olivia, who reads the receipt |
+| Gate two | The colleague who looks for the number |
+| The comparison | The colleague who reads the receipt |
 
 ## Where the comparison stops
 
-1. Olivia also reads the amount on the receipt. A check of the id proves only that the source exists. Step 13 says it.
-2. Gate one, the check before the model, has no partner in the story. Steps 8 and 9 show it flat.
-3. The costs and receipts of the singers are examples. The help pages are the sample pages of the course. The replies, scores and counts come from runs with a small model on our computer.
+1. Gate one has no partner: nobody checks a trip before the list is written.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A page that nobody finds | Software | 31 s |
-| 2 | The list of costs | 3D | 29 s |
-| 3 | The same parts in the bot | Both | 31 s |
-| 4 | Each chunk gets a name | Software | 33 s |
-| 5 | Show one example | Both | 29 s |
-| 6 | Olivia asks again | Software | 27 s |
-| 7 | I lost the receipt | 3D | 32 s |
-| 8 | Stop before the model | Software | 32 s |
-| 9 | No limit is perfect | Flat | 34 s |
-| 10 | She looks for each number | 3D | 26 s |
-| 11 | The same check in code | Software | 32 s |
-| 12 | One sentence without an id | Software | 34 s |
-| 13 | The lunch receipt | Both | 33 s |
-| 14 | Ask for the exact words | Software | 35 s |
-| 15 | Real words, wrong claim | Flat | 28 s |
-| 16 | What each check proves | Both | 23 s |
-| 17 | Try it | Both | 23 s |
+| 1 | The page that does not exist |  | 39 s |
+| 2 | An issue for Victor |  | 26 s |
+| 3 | A list of travel costs |  | 24 s |
+| 4 | A real number, a wrong line |  | 20 s |
+| 5 | Each part has its place |  | 25 s |
+| 6 | A name for each chunk |  | 27 s |
+| 7 | One example in the rules |  | 29 s |
+| 8 | Refuse before the model |  | 33 s |
+| 9 | The full job: check each id |  | 30 s |
+| 10 | The full job: read the log |  | 24 s |
+| 11 | A sentence with no id |  | 27 s |
+| 12 | Ask for the exact words |  | 28 s |
+| 13 | Real words, wrong sentence |  | 25 s |
+| 14 | The customer opens the source |  | 29 s |
+| 15 | When you need it |  | 23 s |
+| 16 | Dos and don'ts |  | 31 s |
+| 17 | The whole picture, and your turn |  | 28 s |
 
-Total: about 8:32.
+Total: about 7:48.
 
-### 1. A page that nobody finds
+### 1. The page that does not exist
 
-**Picture:** Olivia with her phone and the bill app. The bot says no and names a page. At the right the list of the help pages: this page is not in it.
+**Picture:** A customer with a phone, and a shelf of solid blocks: the real help pages. The source that the bot names flies along the shelf, finds no place, turns to clay and falls. Then the name of the topic.
 
-1. Olivia looks after the money of a choir, and she pays its bills with an app.
-2. One bill was late, and the app took a late fee of thirty dollars.
-3. She asks the help bot of the app: can I get it back?
-4. The bot says no, and it names a help page: Refunds and Credits.
-5. Olivia looks for this page, but the app has no page with that name.
-6. So can she believe the answer?
-7. The bot sounds sure, but nobody can check it.
+1. A customer asks your help bot: can I get my late fee back?
+2. The bot says no, and it names its source: the help page Refunds and Credits.
+3. The customer looks for this page, but your app has no page with that name.
+4. The AI model made it up. It looks like a proof, and it proves nothing.
+5. And the answer is wrong too: a customer can ask you to drop one late fee every twelve months.
+6. What was missing is a citation: a pointer from a sentence to the real text behind it.
+7. In this video, you see how to get citations, how code checks them, and what they cannot prove.
 
-### 2. The list of costs
+### 2. An issue for Victor
 
-**Picture:** The rehearsal room of the choir: a singer stands in front of the table of Olivia. At the right the list grows, then the receipts with their numbers.
+**Picture:** Victor, the issue of the support team, and the call to the model: it has the question and no help page.
 
-1. Olivia knows this problem from her choir.
-2. After a concert trip, each singer gets the travel money back.
-3. The singer writes a list, with one line for each cost.
-4. But a line alone proves nothing: everybody can write, hotel, one hundred and forty dollars.
-5. So the singer also brings the receipts, and writes a number on each one.
-6. Behind each cost on the list stands the number of its receipt.
-7. Now Olivia can check each line.
+1. Victor is a developer, and his team builds this help bot.
+2. Support opens an issue: the bot sends customers to a page that does not exist.
+3. Victor opens the call to the model, and he sees only the question in it.
+4. The call has no help pages, so the model wrote the answer from its memory.
+5. He needs two things: real text in the call, and a check that finds a false source.
 
-### 3. The same parts in the bot
+### 3. A list of travel costs
 
-**Picture:** At the left the singer, the list and the receipts. At the right the model, the answer and the pieces of the help pages. Each real part comes at its word.
+**Picture:** A list with four costs after a work trip, the numbers of the receipts, and an envelope. Number seven is not in it.
 
-1. A help bot can work in the same way.
-2. The model does the job of the singer: it writes the answer.
-3. Each claim in the answer is one line of the list.
-4. The receipts are short pieces of the help pages, and a search finds them for each question.
-5. Such a piece is called a chunk.
-6. The number behind a claim is called a citation: it points to one chunk.
-7. If each claim comes from the chunks, the answer is grounded: it stands on its sources.
+1. Think of a work trip: after it, you write a list with one line for each cost.
+2. A line alone proves nothing, because everybody can write: hotel, one hundred and forty dollars.
+3. So you write the number of a receipt behind each line.
+4. A colleague in the finance team looks for each number in your envelope.
+5. Number seven is not there, so this line gets no money.
 
-### 4. Each chunk gets a name
+### 4. A real number, a wrong line
 
-**Picture:** The prompt as a sheet, from top to bottom: the rules, the chunks with their ids, the question. The first id is explained part by part.
+**Picture:** The receipt with the number three is a lunch, and the line says hotel. Below it a line with the words: I lost the receipt.
 
-1. Olivia pays the costs of her singers only with a receipt, and each receipt has a number.
-2. Your code does the same: it puts a name in front of each chunk, a piece of a help page.
-3. This name is the id: the file, and the place of the chunk in this file.
-4. Tomorrow, the same id still points to the same text.
-5. Above the chunks stand two rules: use only the sources, and end each sentence with an id.
-6. The question of Olivia comes last.
-7. All this text together is the prompt.
+1. Number three is in the envelope, but the colleague also reads it.
+2. The receipt says: a lunch for twelve dollars. The line says: hotel.
+3. So the number is real, and it still does not prove the line.
+4. And if you lost a receipt, you write that. It is better than a false number.
 
-### 5. Show one example
+### 5. Each part has its place
 
-**Picture:** The form of Olivia with a first line that is already filled in. At the right two bars from a real test: without and with an example in the rule.
+**Picture:** Two columns: the list of costs and the answer of the bot. Five rows come in one after the other.
 
-1. Does the model follow this rule?
-2. On the form of Olivia, the first line is already full, as an example for the singers.
-3. A model also needs an example, and we tested this with ten questions.
-4. First, our rule said only: cite your sources.
-5. Then only twenty-eight of one hundred and seventeen sentences had an id.
-6. Next, the rule showed one id at the end of a sentence.
-7. Now ninety-six of one hundred and six sentences had one.
+1. An answer of the bot is such a list, and each sentence is one line.
+2. The receipts are chunks: short pieces of the help pages. A search finds them for each question.
+3. The number behind a line is the citation: it points to one chunk.
+4. If each sentence stands on a chunk, the answer is grounded.
+5. And the words, I lost the receipt, are the refusal: I do not know.
 
-### 6. Olivia asks again
+### 6. A name for each chunk
 
-**Picture:** The chat with the new answer and its id. At the right the help page Late fees with its four pieces; piece 2 lights up and has the same words.
+**Picture:** The prompt as a tray of glass: the rules, four chunks with an id, and the question drop in.
 
-1. Now the bot has the chunks and the rules, and Olivia asks her question again.
-2. It says: you can ask us to waive one late fee every twelve months.
-3. To waive a fee means that the company does not take it.
-4. Behind the sentence stands the id: late fees, number two.
-5. Olivia opens this piece of the help page, and she reads the same words.
-6. The first bot did not tell her about this way.
+1. First, your code gives each chunk a name, the id.
+2. The id has the name of the file and the place in it: late fees, number two.
+3. The same id points to the same text until the page changes, so you can read an old log.
+4. The rules stand above the chunks: use only these sources, and end each sentence with an id.
+5. The question comes last, and all this text together is the prompt.
 
-### 7. I lost the receipt
+### 7. One example in the rules
 
-**Picture:** The singer at the table of Olivia again. At the right his list: a taxi, a false number, then the honest line. Below it the sentence of the bot.
+**Picture:** Two rules and two bars: how many sentences had an id with each rule.
 
-1. One singer of the choir took a taxi, but the receipt is gone.
-2. The singer can write a false number, or the truth.
-3. The list says: taxi, I lost the receipt.
-4. For this line, Olivia pays nothing, but she can believe the other lines.
-5. A false number is worse, because it looks like a proof.
-6. So Olivia told all singers: you can write that sentence.
-7. Your bot needs one too: I do not know, based on the help pages.
-8. This sentence is called a refusal.
+1. Does the model really write an id behind each sentence?
+2. We tested ten questions with a small model, three times each.
+3. The first rule said only: cite your sources.
+4. Then only twenty-eight of one hundred and seventeen sentences had an id.
+5. The second rule showed one example: a sentence with an id at its end.
+6. Now ninety-six of one hundred and six sentences had one.
+7. So show the model the form, and do not only ask for it.
 
-### 8. Stop before the model
+### 8. Refuse before the model
 
-**Picture:** The question about a train. The search brings four chunks about bills, each with a score near 0.45. A line at 0.5. The way to the model is closed, the refusal goes back.
+**Picture:** The question about the train, four chunks with weak scores, the first gate, and the model that does not run.
 
-1. Sometimes your code can refuse before the model writes a word.
-2. Olivia asks the bill app: which train goes to the concert hall?
-3. No help page knows that, but a search always brings something.
-4. It brings four chunks about bills.
-5. Each chunk has a score that says how near it is to the question.
-6. The best score is zero point four five, and our limit is zero point five.
-7. So the code sends the refusal, and the model does not run.
-8. This check is called gate one.
+1. Some questions need no model.
+2. A customer asks: which train goes to the concert hall?
+3. A search always brings something, and here it brings four chunks about bills.
+4. The score says how near a chunk is to the question. The best one has only zero point four five.
+5. The limit is zero point five, so the code answers: I do not know. The model does not run.
+6. This check is called gate one. It stops only the clear cases.
+7. For the others, the rules allow the model to say the same sentence.
 
-### 9. No limit is perfect
+### 9. The full job: check each id
 
-**Picture:** Twenty dots on one scale, in two rows: questions with an answer and questions without one. The limit at 0.5 and the zone where both rows overlap.
+**Picture:** The check in the editor, and one reply whose id flies to the list of the ids that were sent.
 
-1. Where do you put the limit?
-2. We looked at ten questions that the help pages answer, and at ten that they do not.
-3. The lowest score of a good question was zero point six two.
-4. But one question asked for the phone number of the support, and it got zero point seven one.
-5. No help page has this number, so no limit divides the two groups.
-6. Our limit is below all good questions, and it stops only two of the others.
-7. For the others, the model must refuse: it did that in forty-two of fifty replies.
+1. For all other questions the model writes a reply, with ids in square brackets.
+2. Victor takes out the ids with one regular expression, a pattern for text.
+3. His code knows the ids that it sent, and it compares both lists.
+4. A reply with an id that was never sent does not go to the customer.
+5. A reply with no id at all does not go out either. Only the refusal needs no id.
+6. This check is called gate two, and it needs no second model.
 
-### 10. She looks for each number
+### 10. The full job: read the log
 
-**Picture:** The table of Olivia with the envelope and the list. She checks line after line: number 2 is there, number 7 is not, one line has no number.
+**Picture:** The log with two stopped replies and their reasons, and the count of the test.
 
-1. After the concert trip, the singers give Olivia their lists of costs.
-2. She reads the number behind a cost, and she looks for it in the envelope.
-3. Number two is there, so the singer gets the money for the hotel.
-4. Number seven is not there, so this line gets no money.
-5. One line has no number, and it also gets no money.
-6. For this check, Olivia looks only at the numbers.
+1. Victor writes each stopped reply into the log, with the reason.
+2. In one test with a hundred replies, eight had an id that was never sent.
+3. Four of them had a wrong letter in the name of the file.
+4. The other four copied the example from the rules, so the check is always necessary.
+5. The customer sees only the refusal, and never the false source.
 
-### 11. The same check in code
+### 11. A sentence with no id
 
-**Picture:** The ids that the code sent, and the ids of a real reply. One is unknown. At the right the real code of the check.
+**Picture:** A real reply with two sentences: one with an id, one without. A second function finds the second kind.
 
-1. After the reply, your code does this check.
-2. It knows the ids that it sent, and it takes each id out of the reply.
-3. This real reply has an id that the code never sent.
-4. The model made it up, so Olivia gets the refusal.
-5. A reply with no id gets the refusal too.
-6. This check is called gate two.
-7. In a test with one hundred replies, eight had an unknown id.
-8. Write such a reply to your log first, so that you can find the fault.
+1. But gate two has a hole: one real id is enough for the full reply.
+2. In another test, forty-six replies passed, and twelve of them had a sentence with no id.
+3. One reply starts so: no, you cannot pay with Bitcoin. This sentence has no id.
+4. No help page says anything about Bitcoin.
+5. So a second function looks for an id in each sentence.
+6. Then you decide: mark the sentence for the reader, or refuse.
 
-### 12. One sentence without an id
+### 12. Ask for the exact words
 
-**Picture:** A real reply with three sentences. Two have an id, the one in the middle has none, and gate two lets it pass. Then 46 squares, 12 of them marked.
+**Picture:** One line of a reply as three blocks: the sentence, the id and the quote. The code checks two of them.
 
-1. Gate two has a hole: it looks at the ids, and not at each sentence.
-2. We asked the question of Olivia forty times, and one reply had three sentences.
-3. The first and the last sentence had a real id, so the reply passed.
-4. But the sentence between them had no id.
-5. It says that Olivia does not get the paid fee back, and no help page says that.
-6. In our larger test, forty-six replies passed, and twelve of them had such a sentence.
-7. So let your code look for an id in each sentence.
+1. An id can also be real, and the sentence can still be wrong, as with the hotel and the lunch.
+2. So ask the model for more: behind each id, the exact words of the source.
+3. Now the code can check two things.
+4. Did we send this id, and are these words really in that chunk?
+5. In a test with fifty replies, forty-six had only right lines.
+6. The code can drop a wrong line, or ask the model again.
 
-### 13. The lunch receipt
+### 13. Real words, wrong sentence
 
-**Picture:** On the list: hotel, receipt 3. Receipt 3 from near is a lunch for 12 dollars. Below it the same fault in a real reply: the id is real, and the chunk says something else.
+**Picture:** The sentence and its quote side by side. The code says ok, and a person sees the fault.
 
-1. Olivia looks at the list of another singer: hotel, one hundred and forty dollars, receipt three.
-2. Receipt three is in the envelope.
-3. But Olivia also reads it: a lunch for twelve dollars.
-4. The number is real, and it does not prove the hotel.
-5. One reply of our bot had the same fault: we do not give late fees back.
-6. The id was real: late fees, number one.
-7. But this chunk says only: the late fee is thirty dollars.
-8. Gate two did not stop it, because the id exists.
-
-### 14. Ask for the exact words
-
-**Picture:** One real line of the model in three parts: the claim, the id, the quote. Under each part its check. At the right the count: 46 of 50.
-
-1. Olivia found the lunch because she read the receipt.
-2. So ask the model for more: after each id, the exact words of the source.
-3. This is a real line for her question: a claim, an id and a quote.
-4. Now the code can check two things.
-5. Did we send this id, and are these words in that chunk?
-6. In a test with fifty replies, all lines were right in forty-six.
-7. The code can drop a wrong line, or ask again.
-8. The Claude API can also give you such quotes, each with the id of your chunk.
-
-### 15. Real words, wrong claim
-
-**Picture:** The claim and the quote side by side. Two green checks from the code. Then a question between the two cards, and a person who reads both.
-
-1. One fault can still pass.
-2. In this example, the claim says: a debit card is free.
+1. One fault still passes. Look at this example.
+2. The sentence says: a debit card is free.
 3. The quote says: debit card payments post faster.
-4. The id is real, and the words are real, so the code finds no fault.
-5. But these words do not say that the card is free.
-6. Now the claim and its source stand side by side.
-7. So a person can compare them, or a second model can do it.
+4. The id is real and the words are real, so the code finds no fault.
+5. But now the sentence and its source stand side by side.
+6. So a person can compare them, and for many replies, a second model can do it.
 
-### 16. What each check proves
+### 14. The customer opens the source
 
-**Picture:** A table that fills with the voice: the check, what Olivia does, what it proves.
+**Picture:** The chat with the new answer and its link, and the help page with the same words.
 
-1. So each check proves one thing, and no more.
-2. Gate one shows that a help page is near the question.
-3. Gate two shows that the source exists.
-4. The quote shows that the words are in the source.
-5. Only a comparison shows that the source supports the claim.
-6. Olivia does the same: she finds the receipt, and then she reads it.
+1. Now Victor makes each id a link in the chat.
+2. The customer asks again: can I get my late fee back?
+3. The new answer says: you can ask us to waive one late fee every twelve months.
+4. To waive a fee means that the company does not take it.
+5. A tap on the link opens this piece of the help page, and the same words stand there.
+6. Victor shows only the sources that the answer names, and no source under a refusal.
 
-### 17. Try it
+### 15. When you need it
 
-**Picture:** A list with four things to do. At the right Olivia with her phone and the open page.
+**Picture:** A table with four kinds of answers and what each one needs.
 
-1. Take five questions that your help pages answer, and five that they do not.
-2. Give each chunk an id, and show one example in the rules.
-3. Let your code look for each id, and let it refuse.
-4. Then open one source yourself, and compare it with the answer.
-5. Olivia asks for her thirty dollars now, and she can show the page.
+1. When does a bot need citations?
+2. The answer comes from your documents: give each sentence its id.
+3. A wrong answer costs money or health: check the exact words too.
+4. The answer is one value from a database, such as a balance: show the value, with no citation.
+5. The bot writes a new text, such as a birthday poem: it needs no source.
+
+### 16. Dos and don'ts
+
+**Picture:** Two columns with three rules each, each with its reason.
+
+1. Give each chunk an id that stays the same, so an old log is still useful.
+2. Show one example of the id in the rules, because a wish is not enough.
+3. Write each stopped reply into the log, because you must see the fault.
+4. Do not trust the prompt alone, because it can only ask. Code can check.
+5. Do not take a real id as a proof, because the chunk can say something else.
+6. And do not show sources under a refusal, because nothing stands on them.
+
+### 17. The whole picture, and your turn
+
+**Picture:** The way of one answer through four checks, each with its question. Below it the task.
+
+1. This is the way of one answer, with one question at each stop.
+2. Gate one: is a chunk near the question?
+3. Gate two: did we send this id?
+4. The quote: are these words in the chunk?
+5. And a person or a second model: do these words support the sentence?
+6. Now it is your turn: take one answer of your own bot, and open its source.
+7. Read both, and ask if they say the same.

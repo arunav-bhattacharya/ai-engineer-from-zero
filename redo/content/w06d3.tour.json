@@ -3,21 +3,21 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w06d3.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "Three words for a search",
+   "title": "Four words in the log",
    "beats": [
     {
-     "text": "Helen asks how late she can pay today, and the bot answers well."
+     "text": "A customer asks if a debit card is fine, and the bot says yes."
     },
     {
-     "text": "Then she types only three words: and on weekends?"
+     "text": "Then the customer types four words, and the app sends only these to the search."
     },
     {
-     "text": "The search gets no subject, so the next answer is wrong."
+     "text": "The search brings prices of other things, so the answer names the wrong one."
     }
    ],
    "rule": [
-    "warn",
-    "The trap",
+    "insight",
+    "Key idea",
     "A search can only match the text that it receives."
    ]
   },
@@ -25,68 +25,88 @@
    "title": "Write the full question",
    "beats": [
     {
-     "text": "Now a new step, the rewriter, reads the chat before the search."
+     "text": "Now a rewriter stands before the search, and it reads the chat."
     },
     {
-     "text": "It writes a full question: do payments on weekends post the same day?"
+     "text": "It writes: how much does it cost to use a debit card?"
     },
     {
-     "text": "The search finds the right text, and Helen gets her answer."
+     "text": "The search finds the right text, and the customer gets the right price."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "No history, no rewrite: the first question goes straight to the search."
+   ]
+  },
+  {
+   "title": "Log both, count ten",
+   "beats": [
+    {
+     "text": "A chat with two subjects is hard: the rewriter picks one of them."
+    },
+    {
+     "text": "Helen writes both questions into the log and sees the wrong picks."
+    },
+    {
+     "text": "Then she sends ten follow-ups through the map, and 10 of 10 find their text.",
+     "say": "Then she sends ten follow-ups through the map, and ten of ten find their text."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Rewrite every follow-up into a full question. Log both versions."
+    "Log the question as typed and the full question."
    ]
   },
   {
    "title": "Other words, more tries",
    "beats": [
     {
-     "text": "Later Helen writes that her payment bounced, but the help texts say returned."
+     "text": "Another customer writes that a payment bounced."
     },
     {
-     "text": "So the rewriter adds three other versions of her question."
+     "text": "The rewriter hands four versions of this question to the search."
     },
     {
-     "text": "The search tries all four, and a text on many lists goes to the top."
+     "text": "The search tries all four and merges what it finds."
     }
    ],
    "rule": [
-    "insight",
-    "Key idea",
-    "Users and docs use different words. More versions bring them together."
+    "tip",
+    "Tip",
+    "The question of the user always stays in the set."
    ]
   },
   {
-   "title": "Search with a fake answer",
+   "title": "Search with a made-up answer",
    "beats": [
     {
-     "text": "Next, Helen types one word: fees?"
+     "text": "The next question is one word: fees?"
     },
     {
-     "text": "The rewriter makes up a short help text, and its numbers can be wrong."
+     "text": "The rewriter invents a help text, and only the search by meaning gets it."
     },
     {
-     "text": "But its words are close to the real text, so the search finds that one."
+     "text": "The search comes back with the real text, and the invented one is thrown away."
     }
    ],
    "rule": [
     "warn",
-    "The trap",
-    "Never show the fake answer, and never use it as a source."
+    "Watch out",
+    "Never show the made-up answer, and never use it as a source."
    ]
   },
   {
    "title": "Filters in the question",
    "beats": [
     {
-     "text": "Now Helen wants her bills from last March over $200.",
-     "say": "Now Helen wants her bills from last March over two hundred dollars."
+     "text": "This customer wants the bills from last March over $200.",
+     "say": "This customer wants the bills from last March over two hundred dollars."
     },
     {
-     "text": "The rewriter writes a plan: the word bills, two dates and an amount."
+     "text": "The rewriter fills in a plan with two dates and an amount."
     },
     {
      "text": "Code checks the plan, and the search looks only at the bills that match."
@@ -94,7 +114,7 @@
    ],
    "rule": [
     "warn",
-    "Rule",
+    "Watch out",
     "Treat every filter from the model as untrusted input."
    ]
   },
@@ -102,19 +122,19 @@
    "title": "Keep what helps",
    "beats": [
     {
-     "text": "Keep the full question for each follow-up, because it repairs a real gap."
+     "text": "The full question goes through the map each time, because it repairs a real gap."
     },
     {
-     "text": "The other steps help a weak search, but they can hurt a strong one."
+     "text": "The other steps are optional, and a strong search can get worse with them."
     },
     {
-     "text": "So count the right texts with and without them, before you keep them."
+     "text": "So Helen counts with them and without them, and keeps the better way."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "The full question is the default. Measure the other steps first."
+    "The full question is the default. Measure the rest."
    ]
   }
  ]

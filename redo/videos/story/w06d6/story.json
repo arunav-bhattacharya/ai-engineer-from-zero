@@ -2,279 +2,277 @@
  "slug": "w06d6-concept",
  "lesson": "w06d6",
  "title": "Build: improve your bot",
- "claim": "Run all pieces together, change one thing at a time, and measure old and new with the same questions.",
- "idea": "Each piece of the new help bot passed its own test, but nobody ran them together. Two numbers compare the old search and the new one on the same questions. Helen learned the same with a cake: three changes on one day spoiled it, and she did not know which one. So she made one change for each cake, and the same four friends gave points.",
+ "claim": "Change one piece at a time, and ask the same questions before and after it. Then you know which piece helps.",
+ "idea": "Olivia is the developer of a help bot. Her new bot has six new pieces, and each one passed its own test, but together they rank the right text lower than the old bot. The comparison comes one time: a cake with three changes on one day. Then she adds one piece at a time, keeps the ones that help, and leaves the new search out. The numbers come from a real run.",
  "map": [
   [
    "The old bot",
    "The old recipe"
   ],
   [
-   "The test questions",
+   "Ten test questions",
    "The same four friends"
   ],
   [
-   "Hit rate and rank",
+   "Hit rate and mean reciprocal rank",
    "Their points"
   ],
   [
-   "One new feature",
+   "One new piece",
    "One change in the recipe"
   ],
   [
-   "Three features at once",
-   "New flour, less sugar and more heat on one day"
+   "Six pieces at once",
+   "Three changes on one day"
   ]
  ],
  "limits": [
-  "Friends get tired of cake, but a test can run a hundred times. Step 11 says it.",
-  "The gates and the log have no partner in the kitchen. Steps 6, 15 and 16 show them flat.",
-  "The numbers of keyword and hybrid search come from the nine example questions of the lesson. The three ranks of step 7 are an example."
+  "Friends get tired of cake, but a test can run a hundred times.",
+  "The numbers of the steps 1, 9 and 10 come from one run of the lab on a laptop: 9 help pages, 34 chunks, nomic-embed-text and qwen3.5:4b, ten questions and five follow-ups. The second sorting (rerank) was off. Step 11 uses the nine example questions of the lesson. The three ranks of step 8 are an example."
  ],
- "poster": "11.5",
+ "poster": "10.6",
  "say": {},
+ "fine": [
+  "feeling",
+  "sorting",
+  "morning",
+  "thing",
+  "nothing"
+ ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "job": [
+   9,
+   10,
+   12
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "where": [
+   2,
+   12,
+   13
+  ],
+  "hard": {
+   "why good pieces can make a bad bot": [
+    2,
+    9
+   ],
+   "what the two numbers mean": [
+    8
+   ],
+   "how to find the bad change": [
+    10
+   ],
+   "why a test depends on the words of the customers": [
+    11
+   ],
+   "how to read one line of the log": [
+    13
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "Each piece passed its own test",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Helen and the help bot; the pieces come with a tick; the old bot at the end",
+   "title": "Better pieces, worse bot",
+   "picture": "Olivia, and two bots on two columns. Six blocks drop on the new bot, and its column sinks below the old one and turns to clay. Then the name of the method.",
+   "open": {
+    "problem": "Six new pieces go into a help bot, and each one passed its own test. Together, they put the right text lower than the old bot did, and nobody knows which piece is the reason.",
+    "topic": "One change at a time",
+    "promise": "You compare two bots with two numbers, find the bad change, and read a wrong answer in the log."
+   },
    "lines": [
-    "Helen asks your new help bot a question.",
-    "You built this bot piece by piece: a better search, a rewriter for short questions, a filter for private pages, and more.",
-    "Each piece passed its own test.",
-    "But Helen never meets one piece.",
-    "She meets the whole bot, and nobody has run the pieces together.",
-    "You also have the old bot, which is simpler."
+    "Olivia builds a new help bot with six new pieces, and each piece passed its own test.",
+    "She puts all of them together. Then the old bot and the new bot get the same ten questions.",
+    "The new bot must win. But it puts the right help text lower in the list, and answers go wrong.",
+    "Six changes came at the same time, so nobody knows which one is the reason.",
+    "The way out is one change at a time, with the same questions before and after it.",
+    "In this video, you compare two bots with two numbers, find the bad change, and read a log."
    ]
   },
   {
-   "title": "Is the new bot better?",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The old bot and the new bot side by side with one open question",
+   "title": "A pull request with six pieces",
+   "picture": "Olivia, the pull request on GitHub with six files, the green tests, and the comment of a teammate.",
    "lines": [
-    "So how do you know that the new bot is better than the old one?",
-    "Keep that question in mind.",
-    "A good feeling is not an answer."
+    "Olivia is a developer, and her team builds the help bot of a bill app.",
+    "An AI model writes the answers, and a search brings the right texts from the help pages to it.",
+    "Today she opens a pull request with a rewriter, a filter, a new search, a sorter and two gates.",
+    "All small tests are green. Then a teammate writes: is this bot better than the old one?",
+    "Olivia has no answer, because nobody has run the six pieces together."
    ]
-  },
-  {
-   "title": "A line of good stations",
-   "beat": "PAIN",
-   "shows": "3D",
-   "picture": "A factory line with three stations; the second one gets a bent part",
-   "lines": [
-    "Think of a factory line where each station passed its own test.",
-    "The product can still be bad at the end, because one station changes what the next one gets.",
-    "Your bot is like that.",
-    "If the rewriter changes the meaning of a question, the search looks for the wrong thing."
-   ]
-  },
-  {
-   "title": "One program calls all the pieces",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The files at the left go into one new program; the old bot stays beside it",
-   "lines": [
-    "So you write one new program that calls all the pieces in order.",
-    "The index and the first search stay as they were.",
-    "You do not build the index again, unless a page changes.",
-    "Keep the old bot also, under another name.",
-    "You need it to compare the answers.",
-    "Good pieces do not prove a good bot.",
-    "Run them together."
-   ]
-  },
-  {
-   "title": "One question goes in",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The short question, the complete question, then the pages that Helen can read",
-   "lines": [
-    "Follow one question of Helen through the bot.",
-    "She types a short follow-up question.",
-    "First, the rewriter makes a complete question from it.",
-    "Then a filter keeps only the pages that she is allowed to read, and the search ranks them."
-   ]
-  },
-  {
-   "title": "One gate before, one gate after",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A path with gate one, the optional sorting, the model, gate two and the log",
-   "lines": [
-    "Now comes the first gate.",
-    "If nothing is similar enough to her question, the bot refuses here, and it writes no answer.",
-    "If something is, a second model can sort the results again.",
-    "This step is optional.",
-    "Then the model writes the answer, and it names the chunks that it used.",
-    "A chunk is a short piece of a page.",
-    "The second gate checks those names.",
-    "If they are bad, the bot refuses.",
-    "At the end, the bot writes the turn into a log.",
-    "One gate stands before the answer, and one stands after it."
-   ]
-  },
-  {
-   "title": "Two numbers for a search",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Three questions with their first four results; the share and the average grow below",
-   "lines": [
-    "Is the new bot better?",
-    "Give the old search and the new search the same questions, and compare two numbers.",
-    "The first number is the hit rate.",
-    "It is the share of questions where the right page is in the top four.",
-    "The second number tells you how high the right text stands in the list.",
-    "The first place counts one, the second place counts a half, and a miss counts zero.",
-    "The average of these is called the mean reciprocal rank."
-   ]
-  },
-  {
-   "title": "Three changes at once",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "Three switches go on, the answers get worse, the cause is hidden",
-   "lines": [
-    "Now you turn on three new features at once, and the answers get worse.",
-    "Pause, and make a guess.",
-    "Which feature is the cause?",
-    "You cannot know.",
-    "Three changes at once hide the cause.",
-    "So add one feature, measure, and then add the next.",
-    "The test on the page has only six questions, so a difference of one question can be luck.",
-    "Keep only the features that move the numbers."
-   ],
-   "more": {
-    "2": 2.3
-   }
   },
   {
    "title": "Three changes in one cake",
-   "beat": "PAIN",
-   "shows": "3D and flat",
-   "picture": "Helen in her kitchen with the oven; the recipe with three changes; the flat cake",
+   "picture": "Olivia in the kitchen, the flat cake, and the three changes on a card.",
    "lines": [
-    "Helen had the same trouble with her apple cake.",
-    "She wanted a better cake, so she took new flour, less sugar and more heat.",
+    "Olivia knows this trouble from her kitchen.",
+    "She wanted a better apple cake, so she took new flour, less sugar and more heat.",
     "The cake came out flat and dry.",
-    "She did not know which change spoiled it, because she made all three on one day.",
-    "So she went back to her old recipe, and she kept that card on the table."
+    "She did not know which change spoiled it, because she made all three on one day."
    ]
   },
   {
    "title": "One change for each cake",
-   "beat": "SHOW",
-   "shows": "3D and flat",
-   "picture": "The table with friends; a row for each cake with its points",
+   "picture": "Three cakes one after the other, each with one change and the points of four friends.",
    "lines": [
-    "The next cake got only the new flour.",
+    "So she went back to the old recipe, and the next cake got only the new flour.",
     "The same four friends ate it, and each friend gave it points.",
     "The points went up, so the new flour stayed.",
-    "The next cake got less sugar, the points went down, and Helen dropped that change.",
-    "Now she knew the effect of each change."
+    "Then came less sugar, and the points went down, so she dropped this change."
    ]
   },
   {
    "title": "The bot is the cake",
-   "beat": "MAP",
-   "shows": "3D and flat",
-   "picture": "Each object of the kitchen gets its real part",
+   "picture": "Four rows: the old recipe and the old bot, the friends and the questions, the points and the two numbers, one change and one piece.",
    "lines": [
-    "Your bot needs the same careful work.",
-    "The old recipe is your old bot.",
-    "The four friends are your test questions, the same ones each time.",
-    "Their points are the hit rate and the rank.",
-    "And one change in the recipe is one new feature.",
-    "Friends get tired of cake, but a test can run a hundred times."
+    "Olivia now does the same with her bot.",
+    "The old recipe is the old bot, and she keeps it, so she can compare.",
+    "The four friends are ten test questions, the same ones for each bot.",
+    "The points are two numbers, and they come from a small program.",
+    "And one change in the recipe is one new piece in the bot."
    ]
   },
   {
-   "title": "The user has other words",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The question with overdue, the page with late; keyword search finds nothing",
+   "title": "One question goes in",
+   "picture": "A question goes through the rewriter, the filter and the search.",
    "lines": [
-    "Is the more complex search worth it?",
-    "Keyword search finds the same words.",
-    "Hybrid search does this too, but it also searches by meaning.",
-    "Helen asks about an overdue bill, but the pages say late.",
-    "Keyword search finds nothing.",
-    "The bot says that it does not know, although the answer is on a page."
+    "But first, follow one question through all pieces of the new bot.",
+    "Helen is a customer, and she asked until when she can pay. Now she types: and on weekends?",
+    "The rewriter makes a full question from it: what about payment deadlines on weekends?",
+    "The filter takes away the pages that a customer must not read.",
+    "Then the new search looks for the same words and for the same meaning, and it brings four texts.",
+    "The texts come from the pages in small pieces, and such a piece is called a chunk."
    ]
   },
   {
-   "title": "Five of eight, eight of eight",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two rows of eight squares, one for each question with an answer",
+   "title": "One gate before, one gate after",
+   "picture": "The first gate, the model, and the second gate. Two questions go through it: one gets an answer, one is refused.",
    "lines": [
-    "The lesson tests both with nine questions, and eight of them have an answer.",
-    "Keyword search finds the right page for five of the eight.",
-    "Hybrid search finds it for all eight.",
-    "In this small test, a list of similar words, made by hand, takes the place of a real model."
+    "Next comes the first gate: does one of these chunks have nearly the same meaning as the question?",
+    "If not, the bot says that it does not know, and the model does no work.",
+    "If yes, the sorter, a second model, can sort the chunks again.",
+    "Then the model writes the answer, and it names the chunks that it used.",
+    "The second gate checks these names, and a false name stops the answer.",
+    "At the end, the bot writes one line about this question into a log."
    ]
   },
   {
-   "title": "A wrong answer in both",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The question about crypto lands on the page with the word pay",
+   "title": "Two numbers for a search",
+   "picture": "Three questions with the place of the right text: first, second, and nowhere. The two numbers grow from them.",
    "lines": [
-    "But hybrid search does not solve everything.",
-    "Both searches give a wrong answer about crypto, because the word pay is on another page.",
-    "A minimum score can stop that.",
-    "Hybrid search wins where the user and the pages use different words."
+    "How do you give points to a search? Take three questions, and look at the list for each one.",
+    "The right text is in first place, then in second place, and the third list does not have it.",
+    "Number one is the hit rate: how often is the right text in the first four places?",
+    "Here it is two of three.",
+    "Number two also looks at the place: first place gives one point, and second place gives a half.",
+    "The average of these points is the mean reciprocal rank. Here it is one half."
    ]
   },
   {
-   "title": "One line for each turn",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The log line, field by field, with the question that each field answers",
+   "title": "The full job: both bots, ten questions",
+   "picture": "The terminal with the real result of the two searches, and two columns: 0.90 and 0.80.",
    "lines": [
-    "Tomorrow, Helen gets a wrong answer.",
-    "How do you find the reason?",
-    "You read the log.",
-    "The bot writes one line for each turn, and each field answers one question.",
-    "What did the search really get, after the rewrite?",
-    "Which chunks came back, and which ones did the answer name?",
-    "Which gate refused?",
-    "How many seconds did it take?"
+    "Now Olivia writes ten questions, and for each one she notes the page with the answer.",
+    "A small program gives them to both searches.",
+    "The hit rate is the same: both searches find the right page for all ten questions.",
+    "But the second number falls, from zero point nine to zero point eight.",
+    "For two questions, the right text moved from first place to second place.",
+    "So the new search did not help with these questions, and the small tests did not show it."
    ]
   },
   {
-   "title": "Where to start with a wrong answer",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Three checks in order, then the seconds with and without the sorting",
+   "title": "The full job: one piece at a time",
+   "picture": "The old bot on its column. One block after the other comes on it, with its test and its result. The new search block goes away again.",
    "lines": [
-    "Start with the rewrite.",
-    "If it kept the meaning, check the chunks.",
-    "If the right chunk came back and a gate refused, check your minimum score.",
-    "The log also shows the price of a feature.",
-    "Run the same question with the extra sorting and without it, and compare the seconds.",
-    "Keep the log, because your next test questions come from it."
+    "So Olivia goes back to the old bot, and she adds one piece at a time.",
+    "The rewriter gets five short questions, as from Helen. Before, four worked, and now all five do.",
+    "The filter gets a question about a secret code of the staff. The old bot told it to a customer.",
+    "The new bot does not, so the filter stays.",
+    "The first gate changes nothing here, because the old bot stops a question about football too.",
+    "The new search makes the second number smaller, so it stays out for now."
    ]
   },
   {
-   "title": "Measure both bots",
-   "beat": "RECAP",
-   "shows": "Flat and 3D",
-   "picture": "Helen, the two bots with their numbers, the task",
+   "title": "Is the new search bad?",
+   "picture": "Two searches and the question about an overdue bill. Then the result of another test: 5 of 8 and 8 of 8.",
    "lines": [
-    "You know that the new bot is better only when you measure both bots on the same questions.",
-    "Run the pieces together, not only alone.",
-    "Add one feature at a time, and keep only what moves the numbers.",
-    "When an answer is wrong, read its line in the log, and start with the rewrite.",
-    "Now go to the task on the page.",
-    "Write ten questions of your own, and note the numbers of the old search and the new one."
+    "Is the new search a bad search? No, the result depends on your pages and your questions.",
+    "The lesson has another test, with customers who use other words than the pages.",
+    "One customer asks about an overdue bill, but the page says late.",
+    "A search for the same words does not find this page.",
+    "The new search also looks at the meaning, and it finds the page for eight of eight questions.",
+    "The search for the same words finds only five. So test with the words of your own customers."
+   ]
+  },
+  {
+   "title": "The full job: numbers in the pull request",
+   "picture": "The pull request with a table of four changes, their numbers and the approval.",
+   "lines": [
+    "Olivia makes the pull request smaller: only the rewriter and the filter go in.",
+    "She writes the numbers into it: the test, the result before and the result after.",
+    "Now her teammate can check each change, and approves it.",
+    "The other four pieces wait for a test that shows what they bring.",
+    "And the ten questions stay in the project, so the next change gets the same test."
+   ]
+  },
+  {
+   "title": "A wrong answer: read the log",
+   "picture": "The log of the bot, one line for each question, and four fields with the question that each one answers.",
+   "lines": [
+    "Next week, a customer gets a wrong answer. Where does Olivia look first?",
+    "She looks into the log, because the bot writes one line for each question.",
+    "First, she compares the question with the rewritten one: did it keep its meaning?",
+    "Then she reads the chunks: did the right one come back, and did the answer name it?",
+    "Then she looks at the note: did a gate stop the answer?",
+    "The last field is the time, so she also sees what each piece costs."
+   ]
+  },
+  {
+   "title": "How much do you test?",
+   "picture": "Three questions in a column, and the answer to each one at the right.",
+   "lines": [
+    "How much test does a change need?",
+    "For a new color of the chat window, look at it one time, and you are done.",
+    "A change in the search, the prompt or the model needs your questions, before and after it.",
+    "If the bot can show private data or move money, add questions that must be refused.",
+    "And with only ten questions, a difference of one can be luck, so write more of them."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four things to do, and three things not to do.",
+   "lines": [
+    "Do keep the old bot, because without it you cannot compare.",
+    "Do use the same questions before and after each change.",
+    "Do take real questions from the log, with the words of your customers.",
+    "Do write the numbers into the pull request.",
+    "Do not turn on six pieces at the same time.",
+    "Do not keep a piece only because it was a lot of work.",
+    "Do not trust a good feeling after three questions."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "A circle: one change, the same questions, two numbers, keep or drop. Under it, the table for the own project.",
+   "lines": [
+    "So this is the whole picture.",
+    "You change one piece, and you ask the same questions again.",
+    "Two numbers show if the change helped, and then you keep it or you drop it.",
+    "The log brings you the next questions.",
+    "Now it is your turn.",
+    "Write ten questions for a bot or a search of your own, with the page that has the answer.",
+    "Then count: how many right texts are in the first four, and in which place?"
    ]
   }
- ],
- "fine": [
-  "feeling",
-  "sorting"
  ]
 }
