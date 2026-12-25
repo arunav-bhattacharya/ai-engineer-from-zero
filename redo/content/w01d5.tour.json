@@ -3,35 +3,35 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w01d5.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "A wrong yes",
+   "title": "The build is red",
    "beats": [
     {
-     "text": "Nina asks her bill app: did my last payment go through?"
+     "text": "The code and its tests are on the laptop of Nina."
     },
     {
-     "text": "The model says yes, because such a sentence usually fits."
+     "text": "The model runs far away, on a server, and it gets only her question."
     },
     {
-     "text": "But the payment failed an hour ago, and the model never saw it."
+     "text": "Nothing brings the code to it, so its answer is a guess."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "A guess about live data sounds sure, and it is often wrong."
+    "Without a fact from outside, the model fills the gap with likely words."
    ]
   },
   {
-   "title": "The model asks, code acts",
+   "title": "A tool call is only text",
    "beats": [
     {
-     "text": "So the app tells the model about a tool that can look up a payment."
+     "text": "A program now stands between the model and the project."
     },
     {
-     "text": "The model writes a request for this tool, and it runs nothing itself."
+     "text": "The model sends a line of text to the program, with a name and a path."
     },
     {
-     "text": "The code runs the tool, and it brings back the fact."
+     "text": "The program opens the file, and the content goes back."
     }
    ],
    "rule": [
@@ -41,57 +41,55 @@
    ]
   },
   {
-   "title": "A loop makes an agent",
+   "title": "One job, five turns",
    "beats": [
     {
-     "text": "Nina asks again, and the model first wants the list of her payments."
+     "text": "The first request goes to the tests, and one of them fails."
     },
     {
-     "text": "The newest one is P-1003, so the model asks for its status next.",
-     "say": "The newest one is P ten oh three, so the model asks for its status next."
+     "text": "The second and the third go to the file with the fees."
     },
     {
-     "text": "Now it has the fact, and the loop ends with the right answer."
+     "text": "The last one goes to the tests again, and then the answer comes."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Look here",
+    "Nobody told the program which file to open. The failed test did."
+   ]
+  },
+  {
+   "title": "The loop and its limit",
+   "beats": [
+    {
+     "text": "Now the same loop runs in the bill app, with the payments behind it."
+    },
+    {
+     "text": "With each result, the list of messages gets longer."
+    },
+    {
+     "text": "A counter stops the loop, also when the model wants to go on."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Set a step limit. A confused model can ask for the same tool again and again."
-   ]
-  },
-  {
-   "title": "When you need no agent",
-   "beats": [
-    {
-     "text": "Sometimes the code knows every step before Nina asks."
-    },
-    {
-     "text": "It finds the payment ID in her question, and looks up the status.",
-     "say": "It finds the payment I D in her question, and looks up the status."
-    },
-    {
-     "text": "Then the model writes one sentence, and no loop is needed."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Quick test",
-    "If you can draw the flowchart first, write a workflow."
+    "Write the limit first, and the loop after it."
    ]
   },
   {
    "title": "The check is in code",
    "beats": [
     {
-     "text": "Then a stranger wants $5,000 back for the payment of another customer.",
-     "say": "Then a stranger wants five thousand dollars back for the payment of another customer."
+     "text": "A stranger wants $5,000 back for the payment of another customer.",
+     "say": "A stranger wants five thousand dollars back for the payment of another customer."
     },
     {
-     "text": "The model believes the stranger, and it asks for the refund."
+     "text": "The request passes the model, because the text sounds right."
     },
     {
-     "text": "But the code checks the owner of the payment, and it says no."
+     "text": "It stops at the check, and the payments never see it."
     }
    ],
    "rule": [
@@ -104,20 +102,57 @@
    "title": "One plug for many tools",
    "beats": [
     {
-     "text": "Later, a chat app and a code editor want the same tools."
+     "text": "Later, a chat app and a code editor want the same payment tools."
     },
     {
-     "text": "One MCP server now offers the tools to all three apps.",
-     "say": "One M C P server now offers the tools to all three apps."
+     "text": "One MCP server now stands between all three apps and the payments."
     },
     {
-     "text": "And the check in the code still decides who gets money back."
+     "text": "The check moves behind this server, so it works for each app."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "MCP only moves messages. The permission checks stay in your code."
+   ]
+  },
+  {
+   "title": "When you need no agent",
+   "beats": [
+    {
+     "text": "This customer writes the number of the payment in the question."
+    },
+    {
+     "text": "So the code goes to the payments at once, and asks no model."
+    },
+    {
+     "text": "One call at the end turns the status into a sentence."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Quick test",
+    "If you can draw the flowchart first, write a workflow."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Nina starts her agent on a branch, in a mode that only reads."
+    },
+    {
+     "text": "She sees its plan, says yes, and the edit goes to the file."
+    },
+    {
+     "text": "The tests give the proof, and she reads the change before the merge."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Small power first. More power after the proof."
    ]
   }
  ]
