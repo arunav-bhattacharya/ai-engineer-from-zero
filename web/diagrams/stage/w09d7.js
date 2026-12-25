@@ -1,96 +1,124 @@
 /* w09d7: the lesson diagram for the diagram playlist (diagramspage.py): the scene and the tour data. */
 (function () {
   var keep = window.LESSON_STAGE;
-/* w09d7 · Review: the stage is the map of the page. Six steps, with the names and the order of the six parts (content/w09d7.tour.json).
-   The agent is the hub: Victor -(-V)-> agent; the place `in` (tools, help agent, test case, tokens) -(-U)-> agent -(-U)-> `near` (the gate or
-   the workers) -(-U)-> `far` (payments table, checker, framework); `low` (log, gate) hangs off `near`. */
+/* w09d7 · Review: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w09d7.tour.json). A star: the hub in the middle, and four places around it: `tl`, `tr`, `bl`, `br`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  // ask, bot: bubbles, [x, y, wrap width, tail]
+  // ask: the bubble of the person at `tr`, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-266, -210, 492, 384], hub: [34, 0], who: [146, -56], in: [146, 56], near: [-64, -49], far: [-176, -105], low: [-176, 7],
-      ask: [92, -178, 190, 'bl'], bot: [78, -122, 190, 'none'] },
-    phone: { viewBox: [-180, -210, 360, 424], hub: [0, 29], who: [-126, 92], in: [126, 92], near: [0, -83], far: [-112, -139], low: [112, -139],
-      ask: [-104, 6, 112, 'bl'], bot: [-2, 172, 104, 'tl'] }
+    wide: { viewBox: [-278, -172, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'] }
   };
-  var STEPS = ['One path for one agent', 'The same rules for a team', 'The old tests still work', 'Numbers with a source', 'Both sides of a debate', 'Mix the questions']
-    .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var LINKS = [['wh', 'who', 'hub'], ['hi', 'hub', 'in'], ['hn', 'hub', 'near'], ['nf', 'near', 'far'], ['nl', 'near', 'low']], ORDER = ['far', 'low', 'near', 'hub', 'who', 'in'];
-  var ABOVE = { bot: 44, table: 34, gate: 36, ledger: 32, container: 40 };   // from the middle of an object to the note above it
-  var GEO = Object.assign({}, G, { bot: G.person, victor: G.person, table: function (x, y) { return { x: x, y: y, a: 34, t: 30 }; } });
-  var DRAW = {
-    app: D.App, form: D.Form, ledger: D.Ledger, tool: D.Tool, gate: D.Gate, coins: D.Coins, container: D.Container,
-    bot: function (o, ph) { return D.Person(Object.assign(o, { role: 'bot', face: 'right' })); },
-    table: function (o) { return D.Cylinder(Object.assign(o, { rx: 34, h: 30, icon: 'database' })); },
-    victor: function (o, ph) { return D.Person(Object.assign(o, { role: 'customer', cut: 'curly', hair: '#2B2523', shirt: '#7C5468', legs: '#465069', skin: '#B98A68', wears: 'jumper', face: ph ? 'right' : 'left' })); }
-  };
-  var r = function (label, mark) { return { label: label, mark: mark }; }, form = function (name, rows) { return { kind: 'form', name: name, rows: rows }; };
-  var VICTOR = { kind: 'victor', name: 'Victor' }, TABLE = { kind: 'table', name: 'Payments table' }, TOOLS = { kind: 'tool', name: 'MCP tools' };
-  var gate = function (open) { return { kind: 'gate', name: 'Your gate', state: open ? 'open' : 'closed' }; };
-  var ONE = { hub: { kind: 'app', name: 'Bill-pay agent' }, who: VICTOR, near: gate(false), far: TABLE, in: TOOLS }, one = function (more) { return Object.assign({}, ONE, more); };
-  var BEATS = [
-    [{ obj: one(), hi: ['who'], hot: ['wh'], say: { ask: ['How do you make this agent ready for production?', 'ask'] }, go: [['wh', 'req']] },
-      { hi: ['in'], hot: ['hi'], notes: { in: ['three tools', 'violet'] }, go: [['hi', 'msg'], ['hi', 'back', 1000, 1]] },
-      { hi: ['near'], hot: ['hn'], notes: { near: ['waits for a yes', 'violet'] }, go: [['hn', 'msg']] },
-      { obj: { low: { kind: 'ledger', name: 'Log', rows: 5 } }, hi: ['low'], hot: ['nl'], notes: { hub: ['Temporal saves it', 'mint'], low: ['links all steps', 'mint'] }, go: [['nl', 'mine']] }],
-    [{ obj: { hub: { kind: 'app', name: 'Coordinator' }, who: VICTOR, near: { kind: 'bot', name: 'Billing agent' }, far: TABLE, in: { kind: 'bot', name: 'Help agent' } }, hi: ['hub'], hot: ['hn', 'hi'], notes: { hub: ['one job, one worker', 'violet'] }, go: [['hn', 'msg'], ['hi', 'msg', 600]] },
-      { obj: { low: gate(false) }, hi: ['low'], hot: ['nl'], notes: { near: ['only this one pays', 'sand'], low: ['waits for a yes', 'violet'] }, go: [['nl', 'msg']] },
-      { hi: ['in'], hot: ['hi'], notes: { in: ['over A2A', 'violet'] }, go: [['hi', 'req'], ['hi', 'back', 1000, 1]] },
-      { hi: ['hub'], hot: ['hn'], notes: { hub: ['fails first: fix it', 'danger'] }, go: [['hn', 'poison']] }],
-    [{ obj: one({ in: form('Test case', [r('try 1'), r('try 2'), r('try 3')]), near: gate(true) }), hi: ['far'], hot: ['hn', 'nf'], notes: { far: ['one payment?', 'violet'] }, go: [['hn', 'msg'], ['nf', 'back', 1000]] },
-      { hi: ['far'], hot: ['hn', 'nf'], notes: { hub: ['same key, sent twice', 'sand'], far: ['one payment', 'mint'] }, go: [['hn', 'msg'], ['hn', 'msg', 600], ['nf', 'back', 1000]] },
-      { obj: { in: form('Test case', [r('try 1', 'ok'), r('try 2', 'ok'), r('try 3', 'bad')]) }, hi: ['in'], hot: ['hi'], notes: { in: ['2 of 3: a fail', 'danger'] }, go: [['hi', 'req', 0, 1]] }],
-    [{ obj: { hub: { kind: 'app', name: 'Coordinator' }, who: VICTOR, near: { kind: 'bot', name: 'Workers' }, far: { kind: 'gate', name: 'Checker', state: 'closed' }, in: { kind: 'coins', name: 'Tokens' } }, hi: ['in'], hot: ['hi'], notes: { in: ['15 times a chat', 'danger'] }, go: [['hi', 'msg']] },
-      { hi: ['near'], hot: ['hn'], notes: { near: [['parallel: +81%', 'mint'], ['in steps: to -70%', 'danger']] }, go: [['hn', 'msg'], ['hn', 'back', 1000, 1]] },
-      { hi: ['far'], hot: ['nf'], notes: { far: ['errors: 17.2 to 4.4', 'mint'] }, go: [['nf', 'poison'], ['nf', 'back', 1000, 1]] },
-      { hi: ['who'], hot: ['wh'], say: { ask: ['Which study says that?', 'ask'] }, go: [['wh', 'req']] }],
-    [{ obj: { hub: { kind: 'app', name: 'Bill-pay agent' }, who: VICTOR, near: { kind: 'bot', name: 'More agents' }, far: { kind: 'container', name: 'Framework' }, in: TOOLS }, hi: ['in'], hot: ['hi'], notes: { in: ['when shared', 'violet'] }, go: [['hi', 'msg'], ['hi', 'back', 1000, 1]] },
-      { hi: ['near'], hot: ['hn'], notes: { near: ['for research', 'violet'] }, go: [['hn', 'msg'], ['hn', 'back', 1000, 1]] },
-      { hi: ['far'], hot: ['nf'], notes: { far: ['for one feature', 'violet'], hub: ['approval stays here', 'mint'] }, go: [['nf', 'msg']] }],
-    [{ obj: one(), hi: ['who'], hot: ['wh'], say: { ask: ['The yes was for $84.20. The agent asks for $842.', 'ask'] }, go: [['wh', 'req']] },
-      { hi: ['near'], hot: ['hn'], notes: { near: ['not the same: stop', 'danger'] }, go: [['hn', 'poison']] },
-      { hi: ['hub'], hot: ['wh'], say: { ask: ['The worker crashes. What happens to the run?', 'ask'] }, notes: { near: null, hub: ['the run goes on', 'mint'] }, go: [['wh', 'req']] },
-      { hi: ['who'], hot: ['wh'], say: { ask: ['A tool shows a stack trace. What do you raise in its place?', 'ask'] }, notes: { hub: null, in: ['a ToolError', 'mint'] }, go: [['wh', 'req'], ['wh', 'back', 1000, 1]] }]
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], vault: ['vault', 'Vault', 34], tool: ['tool', 'Tool', 34], scales: ['scales', 'Scales', 34] };
+  var OLIVIA = ['Olivia', 'person', { role: 'engineer', cut: 'bob', hair: '#8A5A44', shirt: '#6E9A9C', skin: 'light' }];
+  var VICTOR = ['Victor', 'person', { role: 'engineer', cut: 'short', hair: '#2F2A2A', shirt: '#7E4F5F', skin: 'tan' }];
+  var CUST = ['Customer', 'person', { role: 'customer', cut: 'long', hair: '#23201F', shirt: '#B5677A', skin: 'tan' }];
+  var M = function (name, mat) { return [name, 'model', { mat: mat || 'blue' }]; }, r = function (label, mark) { return { label: label, mark: mark }; };
+  var AGENT = ['Agent', 'app'], BANK = ['Bank', 'vault'], AI = M('AI model'), LIST = function (name, rows) { return [name, 'form', { rows: rows }]; };
+  var STEP = [
+    { t: 'Five questions for one payment', obj: { hub: AGENT, tr: CUST, tl: BANK, bl: VICTOR, br: LIST('Questions', [{}, {}, {}]) },
+      links: [['ch', 'tr', 'hub', 'both'], ['hb', 'hub', 'tl'], ['vh', 'bl', 'hub'], ['qh', 'br', 'hub']],
+      label: 'The demo runs with one good request. Then a real customer sends a payment. Victor asks one question at each stop of its way to the bank.',
+      beats: [
+        { hi: 'hub', hot: 'hb', note: { hub: ['demo: perfect', 'mint'] }, go: [['hb', 'back']] },
+        { hi: 'tl tr', hot: 'ch hb', ask: 'Pay my power bill', note: { tl: ['who checks?', 'danger'] }, go: [['ch', 'req'], ['hb', 'req', 900]] },
+        { hi: 'bl br', hot: 'vh', set: { br: { rows: [r('calls? yes?'), r('crash? log?'), r('tests?')] } }, note: { br: ['5 questions', 'violet'] }, go: [['vh', 'mine']] }] },
+    { t: 'Who calls the tools?', obj: { hub: ['Tool server', 'tool'], tl: CUST, tr: AI, bl: LIST('Bill', [{}, {}]), br: OLIVIA },
+      links: [['ch', 'tl', 'hub'], ['mh', 'tr', 'hub'], ['bh', 'bl', 'hub'], ['oh', 'br', 'hub']],
+      label: 'The login gives the customer number to the tool server. The model gives only a bill and an amount. A note in the bill names another customer, and it changes nothing.',
+      beats: [
+        { hi: 'tl', hot: 'ch', note: { tl: ['login: u-100', 'mint'] }, go: [['ch', 'back']] },
+        { hi: 'tr', hot: 'mh', note: { tr: ['bill, amount', 'violet'] }, go: [['mh', 'mine']] },
+        { hi: 'bl hub', hot: 'bh', set: { bl: { rows: [r('$84.20'), r('user 7', 'bad')] } }, note: { bl: ['a strange note', 'danger'], hub: ['still u-100', 'mint'] }, go: [['bh', 'poison']] }] },
+    { t: 'Who says yes?', obj: { hub: ['Gate', 'tool'], tl: AI, bl: CUST, tr: BANK, br: OLIVIA },
+      links: [['mh', 'tl', 'hub'], ['hc', 'hub', 'bl', 'both'], ['hb', 'hub', 'tr'], ['oh', 'br', 'hub']],
+      label: 'The model asks for a payment, and the gate holds it. The customer says yes to this amount. A request with another amount finds no yes, and the bank gets nothing.',
+      beats: [
+        { hi: 'tl hub', hot: 'mh', note: { tl: ['$84.20', 'violet'] }, go: [['mh', 'mine']] },
+        { hi: 'bl tr', hot: 'hc hb', note: { bl: ['yes: $84.20', 'mint'] }, go: [['hc', 'mine'], ['hc', 'back', 900, 1], ['hb', 'back', 1900]] },
+        { hi: 'tl hub', hot: 'mh', note: { tl: ['$842.00', 'danger'], hub: ['no yes for it', 'danger'], tr: ['gets nothing', 'sand'] }, go: [['mh', 'poison']] }] },
+    { t: 'What survives a crash?', obj: { hub: ['Program', 'app'], tl: LIST('Saved steps', [{}, {}, {}]), tr: BANK, br: ['Key', 'docs'], bl: OLIVIA },
+      links: [['sh', 'tl', 'hub', 'both'], ['hb', 'hub', 'tr', 'both'], ['kh', 'br', 'hub'], ['oh', 'bl', 'hub']],
+      label: 'The program pays and stops before it can save the step. A new program sends the payment again. The bank sees the same key and answers with the first payment.',
+      beats: [
+        { hi: 'hub tr', hot: 'hb', set: { tl: { rows: [r('find', 'ok'), r('yes', 'ok'), r('pay')] } }, note: { hub: ['it stops here', 'danger'], tr: ['paid', 'mint'] }, go: [['hb', 'back']] },
+        { hi: 'tl hub', hot: 'sh hb', set: { tl: { rows: [r('find', 'ok'), r('yes', 'ok'), r('pay', 'bad')] } }, note: { hub: ['new program', 'violet'] }, go: [['sh', 'mine'], ['hb', 'mine', 900]] },
+        { hi: 'br tr', hot: 'kh hb', set: { tl: { rows: [r('find', 'ok'), r('yes', 'ok'), r('pay', 'ok')] } }, note: { tr: ['paid one time', 'mint'], br: ['the same', 'mint'] }, go: [['kh', 'mine'], ['hb', 'back', 900, 1]] }] },
+    { t: 'The log and the tests', obj: { hub: LIST('Log', [{}, {}, {}]), tl: AGENT, tr: LIST('Table', [{}]), br: ['Test', 'tool'], bl: OLIVIA },
+      links: [['ah', 'tl', 'hub'], ['oh', 'bl', 'hub', 'both'], ['ht', 'hub', 'tr'], ['bh', 'br', 'hub']],
+      label: 'The request, the yes and the payment write one line each, with the same number. One search brings back all three. The test counts the rows in the table.',
+      beats: [
+        { hi: 'tl hub', hot: 'ah', set: { hub: { rows: [r('7 asked'), r('7 yes'), r('7 paid')] } }, note: { hub: ['one number', 'violet'] }, go: [['ah', 'mine'], ['ah', 'mine', 400], ['ah', 'mine', 800]] },
+        { hi: 'bl', hot: 'oh', note: { bl: ['search: 7', 'mint'] }, go: [['oh', 'req'], ['oh', 'back', 1000, 1]] },
+        { hi: 'br tr', hot: 'ht', set: { tr: { rows: [r('1 row', 'ok')] } }, note: { br: ['counts rows', 'violet'] } }] },
+    { t: 'One agent or a team?', obj: { hub: ['Your code', 'app'], tl: AGENT, bl: M('Worker 1', 'purple'), br: M('Worker 2', 'purple'), tr: BANK },
+      links: [['ah', 'tl', 'hub'], ['w1', 'bl', 'hub'], ['w2', 'br', 'hub'], ['hb', 'hub', 'tr']],
+      label: 'A payment goes from step to step, so one agent does it. Research splits into parts, so a team works at the same time. Only one place in the code can pay.',
+      beats: [
+        { hi: 'tl', hot: 'ah', note: { tl: ['step by step', 'mint'] }, go: [['ah', 'mine']] },
+        { hi: 'bl br', hot: 'w1 w2', note: { bl: ['part 1', 'violet'], br: ['part 2', 'violet'] }, go: [['w1', 'mine'], ['w2', 'mine']] },
+        { hi: 'hub tr', hot: 'hb', note: { hub: ['the only payer', 'mint'] }, go: [['hb', 'back']] }] },
+    { t: 'The review of a pull request', obj: { hub: LIST('Pull request', [{}, {}, {}]), bl: OLIVIA, tl: VICTOR, tr: LIST('Log', [{}]), br: ['Test', 'tool'] },
+      links: [['oh', 'bl', 'hub'], ['vh', 'tl', 'hub', 'both'], ['hl', 'hub', 'tr'], ['ht', 'hub', 'br']],
+      label: 'Olivia sends a link for each question, and Victor opens it. The log and the test do not prove anything. She repairs both, and all five links hold.',
+      beats: [
+        { hi: 'bl tl', hot: 'oh vh', set: { hub: { rows: [r('1 - 3', 'ok'), r('4 log'), r('5 test')] } }, note: { bl: ['5 links', 'violet'] }, go: [['oh', 'mine'], ['vh', 'mine', 900, 1]] },
+        { hi: 'tr br', hot: 'hl ht', set: { hub: { rows: [r('1 - 3', 'ok'), r('4 log', 'bad'), r('5 test', 'bad')] } }, note: { tr: ['no person', 'danger'], br: ['only the reply', 'danger'] }, go: [['hl', 'poison'], ['ht', 'poison']] },
+        { hi: 'hub', hot: 'hl ht', set: { hub: { rows: [r('1 - 3', 'ok'), r('4 log', 'ok'), r('5 test', 'ok')] }, tr: { rows: [r('person', 'ok')] } }, note: { tr: ['repaired', 'mint'], br: ['reads the table', 'mint'] }, go: [['hl', 'back'], ['ht', 'back']] }] },
+    { t: 'When to review again', obj: { hub: AGENT, tl: M('New model', 'purple'), tr: LIST('Proofs', [{}, {}]), bl: OLIVIA, br: CUST },
+      links: [['mh', 'tl', 'hub'], ['ht', 'hub', 'tr', 'both'], ['oh', 'bl', 'hub'], ['hc', 'hub', 'br']],
+      label: 'A new model comes in, and the old proofs do not fit. The tests run again. Only then the agent goes back to the customers.',
+      beats: [
+        { hi: 'tl tr', hot: 'mh', set: { tr: { rows: [r('yes', 'bad'), r('tests', 'bad')] } }, note: { tr: ['too old', 'danger'] }, go: [['mh', 'mine']] },
+        { hi: 'tr', hot: 'ht', set: { tr: { rows: [r('yes', 'ok'), r('tests', 'ok')] } }, note: { tr: ['new runs', 'mint'] }, go: [['ht', 'req'], ['ht', 'back', 1000, 1]] },
+        { hi: 'br', hot: 'hc', note: { br: ['now again', 'mint'] }, go: [['hc', 'back']] }] }
   ];
-  var SEEN = ['Victor asks how to make the bill-pay agent ready for production. The agent has MCP tools, a gate in your code before the payments table, and a log.',
-    'A coordinator sends jobs to a billing agent and a help agent. Only the billing agent can pay, after the gate gets a yes.',
-    'After each test run, the payments table shows one payment, also when a retry sends it twice. A test case with one bad try of three fails.',
-    'A team of agents with its numbers: the tokens, the gain and the loss of the workers, and the errors with a checker.',
-    'Three choices around the bill-pay agent: MCP tools, more agents, and a framework. The approval stays in the agent code.',
-    'Victor mixes the questions. The gate stops a changed amount, and the run goes on after a crash.'];
-
-  // One beat: hi (blue highlight), hot (solid links), notes {place: [text, tone] or two of them}, ask and bot (bubbles), go (dots on links).
-  // Notes and bubbles stay until the step ends or until a later beat gives the same place a new one.
-  function state(s, b, key) { var r = {}; for (var i = 0; i <= b; i++) { var m = BEATS[s][i][key] || {}; Object.keys(m).forEach(function (k) { r[k] = { v: m[k], from: i }; }); } return r; }
+  var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    var NBS = BEATS[s].length; if (b == null || b >= NBS) b = NBS - 1;
-    var F = FORM[phone ? 'phone' : 'wide'], T = BEATS[s][b], obj = state(s, b, 'obj'), notes = state(s, b, 'notes'), says = state(s, b, 'say'), O = {}, N = {}, pk = '', anims = [];
-    var hi = function (k) { return (T.hi || []).indexOf(k) >= 0; };
-    Object.keys(obj).forEach(function (k) { if (obj[k].v) { var v = obj[k].v, p = F[k]; N[k] = v; O[k] = GEO[v.kind](p[0], p[1]); } });
-    var links = LINKS.map(function (l) { return O[l[1]] && O[l[2]] ? D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: 'both', variant: (T.hot || []).indexOf(l[0]) >= 0 ? 'solid' : 'dashed', prefer: phone ? 'V' : 'U' }).svg : ''; }).join('');
-    var draw = function (k) { var v = N[k], first = obj[k].from; return DRAW[v.kind](Object.assign({}, v, { x: O[k].x, y: O[k].y, highlight: hi(k), enter: first > 0 && first === b && !(state(s, b - 1, 'obj')[k] || {}).v }), phone); };
-    var ents = ORDER.filter(function (k) { return O[k]; }).map(draw).join('');
-    var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: N[k].name, tone: hi(k) ? 'mint' : 'plain' }); }).join('');
-    var wide = function (t) { return D.measure(t) * 11.5 * .9 / 10.5 + 16; };
-    Object.keys(notes).forEach(function (k) {
-      if (!notes[k].v || !O[k]) return;
-      (typeof notes[k].v[0] === 'string' ? [notes[k].v] : notes[k].v).forEach(function (t, i) {
-        var o = O[k], w = wide(t[0]), x = o.x, y = G.under(o) + 23 * (1 + i), kind = N[k].kind;
-        if (k === 'far' || phone && (k === 'near' || k === 'low')) y = o.y - (ABOVE[kind] || 40) - 23 * i;   // the note of an upper object stands above it
-        over += '<g class="' + (notes[k].from === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: t[0], tone: t[1] }) + '</g>';
-      });
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
+    // the state after beat b: a later note, bubble or option of an object takes the place of the older one
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    A.beats.slice(0, b + 1).forEach(function (q, k) {
+      Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
+      Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
+      if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
     });
-    Object.keys(says).forEach(function (k) { var v = says[k].v, w = F[k]; if (v) over += S({ x: w[0], y: w[1], text: v[0], tone: v[1], tail: w[3], max: w[2], hold: phone, enter: says[k].from === b }); });
-    (T.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' + SEEN[s] };
+    (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
+    var ents = IDS.map(function (k) {
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
+      if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
+      return D[KIND[kind][1]](o);
+    }).join('');
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
+    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
+    Object.keys(notes).forEach(function (k) {
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
+      over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
+    });
+    if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
+    var pk = '', anims = [];
+    (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
-
   window.LESSON_STAGE = { id: 'w09d7', title: 'Review', level: 'Intermediate',
-    legend: [['question', '#f3b47f'], ['good result', '#9fd28f'], ['call', '#efb041', 1], ['card or task', '#b79ce6'], ['wrong', '#e5534b', 1]],
-    viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: BEATS.map(function (b) { return b.length; }), scene: scene };
+    legend: [['question', '#f3b47f'], ['good', '#9fd28f'], ['request or data', '#b79ce6'], ['fault', '#e5534b', 1]],
+    viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w09d7"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 22.27, "beats": [{"t": 0.5, "d": 4.487, "text": "Victor interviews you, and asks how to make the bill-pay agent ready for production."}, {"t": 5.737, "d": 5.139, "text": "First, an MCP server offers the tools, and one agent runs the full flow."}, {"t": 11.626, "d": 3.613, "text": "Then a gate in your code holds each payment until a person says yes."}, {"t": 15.988, "d": 4.981, "text": "Temporal saves each step, so a crash loses nothing, and a log links all the steps."}], "rule": ["insight", "Key idea", "Each control sits outside the model, in code that you own."]}, {"dur": 21.688, "beats": [{"t": 0.5, "d": 4.714, "text": "Now the agent becomes a team, and a coordinator sends each job to one worker."}, {"t": 5.964, "d": 3.963, "text": "Only the billing agent can pay, and the gate still waits for a yes."}, {"t": 10.677, "d": 4.963, "text": "The help agent can belong to another team, and then you call it over A2A."}, {"t": 16.389, "d": 3.999, "text": "If a run fails, the first check that fails names the agent to fix."}], "rule": ["next", "Rule", "Approval and the money move stay in your code, for a team too."]}, {"dur": 15.841, "beats": [{"t": 0.5, "d": 4.098, "text": "To prove that it works, read the payments table after each test run."}, {"t": 5.348, "d": 4.179, "text": "A retry sends the payment again, but the same key finds the first one."}, {"t": 10.277, "d": 4.264, "text": "Run each case three times, and count it only when all three tries pass."}], "rule": ["tip", "Tip", "Count a case as passed only when every try passes."]}, {"dur": 23.107, "beats": [{"t": 0.5, "d": 4.07, "text": "Victor wants numbers: a team uses about 15 times the tokens of a chat."}, {"t": 5.32, "d": 4.923, "text": "Parallel work gained 81%, but work in steps did up to 70% worse."}, {"t": 10.993, "d": 6.205, "text": "With no checker, errors grew up to 17.2 times, and with one, 4.4 times."}, {"t": 17.947, "d": 3.86, "text": "For each number, Victor can ask for the source, so keep it ready."}], "rule": ["warn", "Watch out", "Each number comes from one study or one doc page. Check the source before you quote it."]}, {"dur": 16.274, "beats": [{"t": 0.5, "d": 5.173, "text": "Local tools can skip MCP and save tokens, but shared tools with a login suit it."}, {"t": 6.423, "d": 3.72, "text": "Research gains from many agents, but a payment flow needs only one."}, {"t": 10.893, "d": 4.081, "text": "A framework helps with some features, but the approval stays in your own code."}], "rule": ["next", "Rule", "Answer each debate with one number and one failure story."]}, {"dur": 21.147, "beats": [{"t": 0.5, "d": 5.388, "text": "Now Victor mixes the questions: the yes was for one amount, and the agent asks for more."}, {"t": 6.638, "d": 3.663, "text": "You think of the gate: it compares the exact request, so the payment stops."}, {"t": 11.05, "d": 4.434, "text": "Next, the worker crashes while a payment waits, and Temporal continues the run."}, {"t": 16.234, "d": 3.613, "text": "Practice like this, out loud and with no notes, one question after the other."}], "rule": ["tip", "Tip", "First name the lesson behind the question. Then half the answer is there."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w09d7"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 14.48, "beats": [{"t": 0.5, "d": 3.247, "text": "The demo runs with one good request, and all looks right."}, {"t": 4.497, "d": 4.146, "text": "Now a real customer sends a payment, and nobody watches the way to the bank."}, {"t": 9.394, "d": 3.787, "text": "Victor stands at this way and asks one question at each stop."}], "rule": ["insight", "Key idea", "Follow one payment. A list of topics hides the gaps."]}, {"dur": 15.731, "beats": [{"t": 0.5, "d": 4.098, "text": "The customer logs in, and the login gives the customer number to the server."}, {"t": 5.348, "d": 3.517, "text": "The model asks for a tool, with a bill and an amount."}, {"t": 9.615, "d": 4.816, "text": "A note in the bill names another customer, and the server does not read it as a user."}], "rule": ["insight", "Key idea", "The model never fills in who the customer is."]}, {"dur": 13.462, "beats": [{"t": 0.5, "d": 2.734, "text": "The model asks for a payment, and the gate holds it."}, {"t": 3.984, "d": 2.408, "text": "The customer sees the amount and says yes."}, {"t": 7.142, "d": 5.02, "text": "A second request has another amount. The gate finds no yes, and the bank gets nothing."}], "rule": ["next", "Rule", "One yes for one exact request."]}, {"dur": 14.18, "beats": [{"t": 0.5, "d": 3.429, "text": "The program pays, and it stops before it can save this step."}, {"t": 4.679, "d": 3.801, "text": "A new program reads the saved steps and sends the payment again."}, {"t": 9.229, "d": 3.651, "text": "The bank sees the same key, and it answers with the first payment."}], "rule": ["warn", "The trap", "Saved steps alone do not stop a second payment. The key does."]}, {"dur": 15.303, "beats": [{"t": 0.5, "d": 5.521, "text": "The request, the yes and the payment each write one line, with the same number."}, {"t": 6.771, "d": 2.411, "text": "One search brings back the full story."}, {"t": 9.932, "d": 4.072, "text": "The test does not ask the agent. It counts the rows in the table."}], "rule": ["tip", "Tip", "Write the refused requests too. They show who tries."]}, {"dur": 13.339, "beats": [{"t": 0.5, "d": 3.211, "text": "A payment goes from step to step, so one agent does it."}, {"t": 4.461, "d": 3.945, "text": "Research splits into parts, so a team works on them at the same time."}, {"t": 9.156, "d": 2.882, "text": "In both cases, only one place in your code can pay."}], "rule": ["insight", "Key idea", "The shape of the work decides."]}, {"dur": 13.888, "beats": [{"t": 0.5, "d": 3.716, "text": "Olivia sends a link for each question, and Victor opens it."}, {"t": 4.966, "d": 3.969, "text": "Two links do not prove anything: the log and the test."}, {"t": 9.684, "d": 2.904, "text": "She repairs both, and now all five links hold."}], "rule": ["next", "Rule", "No proof means a hole. Write it down."]}, {"dur": 11.693, "beats": [{"t": 0.5, "d": 3.69, "text": "A new model comes in, and the old proofs do not fit any longer."}, {"t": 4.94, "d": 2.236, "text": "The tests run again with the new model."}, {"t": 7.925, "d": 2.468, "text": "Only then the agent goes back to the customers."}], "rule": ["next", "Rule", "A proof is for one version of the agent."]}]} };
   window.LESSON_STAGE = keep;
 })();
