@@ -2,296 +2,320 @@
  "slug": "w02d9-concept",
  "lesson": "w02d9",
  "title": "One decoder block, with shapes",
- "claim": "A right shape does not prove right data, so check the values too.",
- "idea": "Jack splits a table of numbers into two heads, and every shape is right, but each head gets the wrong numbers. He knows the mistake from a trip of his team: he cut one stack of sheets in the middle, so the hotel kitchen got a room sheet. The repair is the same in both worlds: first a row for each person or token, then one column for each side.",
+ "claim": "A right shape does not prove right data. So test one value that you know, not only the size of the table.",
+ "idea": "Jack writes one decoder block from scratch, because his team runs a model on its own server. The code runs, but the loss stays the same: a direct cut gives each head the wrong numbers. The comparison comes one time: six sheets of three hotel guests in one stack. Then the film goes through the block with three tokens, and Jack finds three quiet bugs with tests on the values.",
  "map": [
   [
    "A token",
-   "A colleague"
+   "A guest"
   ],
   [
    "One half of its eight numbers",
    "One sheet"
   ],
   [
-   "The stored order of the numbers",
-   "The stack, person after person"
+   "The row of numbers in memory",
+   "The stack, guest after guest"
   ],
   [
    "The two heads",
-   "The kitchen and the front desk"
+   "The kitchen and the desk"
   ],
   [
    "Reshape, then swap the axes",
-   "A row for each colleague, then one column for each side"
+   "A row for each guest, then one column for each place"
   ]
  ],
  "limits": [
-  "The comparison explains only the split into heads. The norm, the feed-forward network, softmax and the rotation have no partner in it; they are flat.",
-  "People see a wrong sheet when they read it. Code does not see wrong numbers: no error comes.",
-  "The loss curve and the scores of the softmax step are examples. The shapes, the row sums, the score 2.8867 and the parameter counts come from the scripts of the page."
+  "The comparison explains only the cut into heads. The norm, the feed-forward network, the softmax and the rotation have no partner in it.",
+  "A cook sees a wrong sheet when he reads it. Code does not see wrong numbers, and no error comes.",
+  "The loss, the parts of the softmax row and the sum with 2.0 and 0.1 are examples. The shapes, the row sums and the parameter counts come from the scripts and the worked example of the page."
  ],
- "poster": "8.4",
+ "poster": "7.5",
  "say": {
   "RoPE": "Rope"
  },
- "steps": [
-  {
-   "title": "The code runs",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Jack beside his code. Each line gets a tick. At the right a table of squares with its rows and columns.",
-   "lines": [
-    "Jack writes the attention part of a language model from scratch, for a talk to his team.",
-    "The code runs, and every shape looks right.",
-    "A shape is the size of a table of numbers: how many rows, and how many columns."
-   ]
-  },
-  {
-   "title": "The loss never falls",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "A chart of the loss draws a flat line. Below it: shapes right, result wrong.",
-   "lines": [
-    "Then the training starts.",
-    "The loss, the number that measures the mistakes, never falls.",
-    "So the model learns nothing.",
-    "How can every shape be right, and the result still be wrong?",
-    "Keep that question in mind."
-   ]
-  },
-  {
-   "title": "Three tokens, eight numbers each",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Three word cards. Each one gets a row of eight squares. The table goes through a block, and a table of the same size comes out.",
-   "lines": [
-    "Jack makes the model very small, so that he can follow each number.",
-    "His text has three tokens, the small pieces of text that a model reads.",
-    "First, each token becomes a list of eight numbers.",
-    "So the text is now a table with three rows and eight columns.",
-    "This table goes into a decoder block, the part that a language model repeats many times.",
-    "A table of the same size comes out: three rows and eight columns."
-   ]
-  },
-  {
-   "title": "Blocks in a chain",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "One block after the other, up to number 32, with the same shape between them. At the end the table of scores.",
-   "lines": [
-    "This is the key fact of the design.",
-    "Because the size stays the same, the output of one block can go directly into the next one.",
-    "A real model, Llama three with eight billion numbers, has thirty-two such blocks.",
-    "At the end, a last step gives each token one score for each token in its vocabulary.",
-    "A block keeps the shape, so you can stack many blocks."
-   ]
-  },
-  {
-   "title": "Attention with two heads",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Arrows from the third token to the tokens before it. Then two heads, and each one gets half of each row.",
-   "lines": [
-    "Inside the block, attention lets each token take information from the tokens before it.",
-    "Several heads do this side by side.",
-    "A head is one small copy of attention, and each head gets a part of every token."
-   ]
-  },
-  {
-   "title": "The direct cut",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The six halves in their stored order. The cut falls in the middle. Head one gets 1a, 1b, 2a.",
-   "lines": [
-    "Jack has two heads, so each head must get four of the eight numbers of each token.",
-    "He cuts the table directly into two pieces.",
-    "Pause, and make a guess.",
-    "What does the first head get?",
-    "It gets all of token one, and the first half of token two.",
-    "The computer reads the numbers in their stored order, and it does not know what a token is.",
-    "The shape is exactly right, and the numbers are in the wrong place."
-   ],
-   "more": {
-    "3": 2.3
-   }
-  },
-  {
-   "title": "One stack, two desks",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "Three colleagues with two sheets each, the stack, the hotel kitchen and the front desk. The stack is cut, and three sheets go to each side.",
-   "lines": [
-    "Jack knows this mistake from a trip with his team.",
-    "Three colleagues fill in two sheets each.",
-    "The food sheet is for the hotel kitchen, and the room sheet is for the front desk.",
-    "He puts all six sheets in one stack, person after person.",
-    "Then he cuts the stack in the middle.",
-    "The kitchen gets three sheets, and the front desk gets three sheets."
-   ]
-  },
-  {
-   "title": "The right number, the wrong sheets",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "The sheets at the kitchen and at the front desk, two of them are red. Then each object gets its real name: token, half of a list, head.",
-   "lines": [
-    "Each side has the right number of sheets, so nobody complains.",
-    "But the kitchen has a room sheet, and the food sheet of the third colleague is at the front desk.",
-    "In the model, each colleague is a token, and each sheet is one half of its eight numbers.",
-    "The kitchen and the front desk are the two heads."
-   ]
-  },
-  {
-   "title": "A row for each colleague",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The sheets lie in three rows of two. The first column goes to the kitchen, the second one to the front desk.",
-   "lines": [
-    "So Jack takes all the sheets back, and he gives each colleague a row of two sheets.",
-    "Now he takes the first sheet of each row for the kitchen, and the second one for the front desk.",
-    "The kitchen has all the food sheets, and the front desk has all the room sheets."
-   ]
-  },
-  {
-   "title": "Divide first, then swap",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The real code in two parts. The table is divided into halves, then each head gets one column of halves.",
-   "lines": [
-    "The repair has two steps.",
-    "First divide each token into its two halves.",
-    "Then swap two axes of the table, so that each head gets one half of every token.",
-    "A right shape does not prove right data.",
-    "Test the values too."
-   ]
-  },
-  {
-   "title": "Add to the input",
-   "beat": "SHOW",
-   "shows": "Both",
-   "picture": "The input goes past attention and comes together with the change. Then a document and the people who add to it.",
-   "lines": [
-    "After attention, the block does not replace its input.",
-    "It adds its result to the input.",
-    "Think of a document that thirty-two people edit one after the other.",
-    "Each person adds a few changes, and nobody deletes the text.",
-    "So the first signal passes through all the blocks, and a deep model can learn."
-   ]
-  },
-  {
-   "title": "A norm, then a wider list",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Bars that are too different become calm. A row of eight squares becomes sixteen, and then eight again.",
-   "lines": [
-    "Before each half of the block, one more step keeps the numbers in a stable range.",
-    "This step is a norm.",
-    "The second half is the feed-forward network.",
-    "It works on each token alone.",
-    "It makes the list of numbers longer, changes it, and makes it short again."
-   ]
-  },
-  {
-   "title": "The larger half",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two bars in scale: 176 million and 42 million. Then input plus change.",
-   "lines": [
-    "Attention has the famous name, but this second half is larger.",
-    "In each block of the Llama model, it holds about one hundred and seventy-six million numbers.",
-    "Attention holds about forty-two million.",
-    "So each block adds a change, and the input stays."
-   ]
-  },
-  {
-   "title": "Scores become parts of one",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Three scores go through softmax and become three parts of one bar.",
-   "lines": [
-    "Now the scores must become the next token.",
-    "A function with the name softmax does this.",
-    "It changes a row of scores into parts that add up to one.",
-    "A model uses it in two places, and people often confuse them."
-   ]
-  },
-  {
-   "title": "Two places for one function",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The path of the model. Softmax one is inside the block, softmax two at the end, each with its result.",
-   "lines": [
-    "The first softmax is inside attention.",
-    "It decides how much each earlier token counts.",
-    "The second one is at the end of the model.",
-    "It gives each token of the vocabulary a probability, and the next token comes from there."
-   ]
-  },
-  {
-   "title": "A quiet bug",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The temperature is connected to the second softmax only. Then the real row sums of the bug, and the four bugs of the script.",
-   "lines": [
-    "Temperature is the setting that makes answers more or less varied.",
-    "It acts only on the second softmax, and attention stays the same.",
-    "This place has a quiet bug too.",
-    "If the softmax runs along the wrong side of the table, no error comes.",
-    "The page has a script with four such shape bugs, and only one of them stops the program.",
-    "So for each softmax, ask what its parts add up over."
-   ]
-  },
-  {
-   "title": "Attention ignores the order",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two sentences with the same words. Then a dial for each token, with a larger angle at each position.",
-   "lines": [
-    "One thing is still missing.",
-    "Attention alone does not know the order of the tokens.",
-    "For its scores, \"dog bites man\" and \"man bites dog\" are the same set.",
-    "Most open models add the order with a rotation.",
-    "The method has the name RoPE.",
-    "It turns the numbers of each token by an angle and the angle grows with the position of the token.",
-    "Then attention compares two tokens, and only the difference between their angles counts."
-   ]
-  },
-  {
-   "title": "Only the distance counts",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two pairs of dials, five and three, 105 and 103, with the same angle between them and the same score. A fast and a slow dial.",
-   "lines": [
-    "So take the positions five and three, and then one hundred and five and one hundred and three.",
-    "Both pairs are two steps apart, so both get the same score.",
-    "Some numbers turn fast, and they track near tokens.",
-    "Others turn slowly, and they track far ones.",
-    "With this rotation, a score depends on the distance between two tokens, and not on their place."
-   ]
-  },
-  {
-   "title": "What to remember",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "Six cards, one for each idea of the lesson. Then the script with four bugs.",
-   "lines": [
-    "Every shape in the code of Jack was right, but each head got the wrong numbers.",
-    "A direct cut mixed the tokens, and no error came.",
-    "A block keeps the shape, so blocks stack.",
-    "Each block adds its change to the input.",
-    "Temperature acts only on the last softmax.",
-    "And a rotation gives attention the distance between tokens.",
-    "Now go to the page, and run the script with the four shape bugs.",
-    "Repair them one at a time, and check the values after each repair."
-   ]
-  }
- ],
  "fine": [
   "thing",
   "missing",
   "nothing",
   "something",
-  "training"
+  "training",
+  "sizing"
+ ],
+ "view": {
+  "analogy": [
+   5,
+   6
+  ],
+  "job": [
+   14,
+   15
+  ],
+  "when": [
+   16
+  ],
+  "dos": [
+   17
+  ],
+  "where": [
+   2,
+   16
+  ],
+  "hard": {
+   "what a shape says and does not say": [
+    3
+   ],
+   "why a direct cut mixes the tokens": [
+    7
+   ],
+   "reshape first, then swap": [
+    8
+   ],
+   "what the scores of a head are": [
+    9
+   ],
+   "why the order needs a rotation": [
+    13
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
+ "steps": [
+  {
+   "title": "The rows that mix",
+   "picture": "Jack, and a large block. Three rows go in, each word in its own color. The rows come out with two words mixed, and no error comes. Then the name of the topic.",
+   "open": {
+    "problem": "A part of a model can run with no error and give a table of the right size, but mix the words in it. Then the model learns nothing.",
+    "topic": "Decoder block",
+    "promise": "You build one, find the fault that gives no error, and write a test that finds it."
+   },
+   "lines": [
+    "Jack builds one part of a language model, the kind of AI that writes text.",
+    "He sends in three words: dog bites man. The model works with numbers, so each word is one row.",
+    "A new table comes out. It has the right size, and the program shows no error.",
+    "But look at the colors: each row now has the numbers of two words.",
+    "So the model trains for hours, and it learns nothing.",
+    "This part is the decoder block: a language model sends each text through many of them.",
+    "In this video, you build one, find this silent fault, and write a test that catches it."
+   ]
+  },
+  {
+   "title": "The code runs, and learns nothing",
+   "picture": "Jack, the editor with his block, the terminal with the training.",
+   "lines": [
+    "The team of Jack runs a language model on its own server, and he wants to know what is inside.",
+    "So he writes this block from scratch, and he trains a very small model with it.",
+    "The number that measures the mistakes is the loss, and it must fall.",
+    "But the loss stays the same, and the terminal shows no error.",
+    "So Jack does not know where to look."
+   ]
+  },
+  {
+   "title": "A shape",
+   "picture": "A small table of numbers with its shape, first with three rows, then with two.",
+   "lines": [
+    "Perhaps a table in the code has the wrong size, so Jack checks the sizes first.",
+    "His text has three tokens: the small pieces of text that a model reads.",
+    "The model keeps eight numbers for each token.",
+    "So the text is a table with three rows and eight columns.",
+    "Python shows this size with one word, shape: three, eight.",
+    "With a text of two tokens, the shape is two, eight.",
+    "A shape is only the size of a table. It says nothing about the numbers in it."
+   ]
+  },
+  {
+   "title": "One block, two heads",
+   "picture": "The table goes into the block, the two heads inside, and a table of the same size comes out.",
+   "lines": [
+    "A table goes into the block, and a table of the same size comes out.",
+    "So the output of one block can go directly into the next one.",
+    "The first part of the block is attention.",
+    "In attention, each token takes information from the tokens before it.",
+    "Two heads do this side by side, and a head is one small copy of attention.",
+    "The two heads share the work, so each head gets four of the eight numbers of each token.",
+    "Jack must cut the table for the two heads, and this is the place of his mistake."
+   ]
+  },
+  {
+   "title": "One stack of sheets",
+   "picture": "A hotel in 3D: Jack at the front desk with six sheets in one stack, a pile for the kitchen and a pile for the desk.",
+   "lines": [
+    "The same mistake can happen at the front desk of a hotel.",
+    "Three guests fill in two sheets each: a food sheet and a room sheet.",
+    "All six sheets lie in one stack, guest after guest.",
+    "The clerk cuts the stack in the middle: three sheets for the kitchen, and three for the desk.",
+    "The number is right, but the kitchen has a room sheet, and one food sheet is missing."
+   ]
+  },
+  {
+   "title": "A row for each guest",
+   "picture": "The sheets in three rows of two, then one column goes to the kitchen and one to the desk.",
+   "lines": [
+    "So the clerk starts again, and gives each guest a row of two sheets.",
+    "Then the clerk takes the first column for the kitchen, and the second column for the desk.",
+    "Now the kitchen has all the food sheets, and the desk has all the room sheets."
+   ]
+  },
+  {
+   "title": "The direct cut",
+   "picture": "The wrong line in the editor, the row of all numbers in memory, and the two heads.",
+   "lines": [
+    "Jack uses reshape, a function that cuts a table into a new shape.",
+    "His line asks for two heads, three tokens and four numbers.",
+    "The computer keeps the numbers in one long row, token after token.",
+    "So reshape cuts this long row in the middle, and each head gets twelve numbers.",
+    "The first head gets all of token one, and then the first half of token two.",
+    "It gets nothing of token three.",
+    "The shape is right, so no error comes, but the numbers are in the wrong place."
+   ]
+  },
+  {
+   "title": "Two steps in the code",
+   "picture": "The right line in the editor, the table with a row per token and two halves, then the two heads.",
+   "lines": [
+    "The code needs the same two steps.",
+    "A guest is a token, and a sheet is one half of its eight numbers.",
+    "First, reshape to three tokens, two halves, four numbers.",
+    "Now each row is still one token.",
+    "Then swap the first two axes, and an axis is one direction of the table.",
+    "The first head gets the first half of each token, and the second head gets the second half.",
+    "The wrong line had the same shape: two, three, four. Only now the numbers are right."
+   ]
+  },
+  {
+   "title": "A score for each pair",
+   "picture": "One head: three tokens against three tokens, the later ones closed, one row as parts of one.",
+   "lines": [
+    "Another bug can hide in the next lines, so Jack follows the numbers through the block.",
+    "A head gives each pair of tokens a score: how much does one token need the other?",
+    "Three tokens give a table of nine scores.",
+    "A token must not see the tokens after it, so the code closes these cells.",
+    "Then a function called softmax changes each row into parts that add up to one.",
+    "For example, token three takes six tenths from token two and three tenths from token one.",
+    "The last tenth comes from token three itself.",
+    "With these parts, the head mixes the numbers of the tokens."
+   ]
+  },
+  {
+   "title": "Add, do not replace",
+   "picture": "A row of numbers, a small change, and the sum.",
+   "lines": [
+    "Now attention has a result, and it does not replace the input.",
+    "It adds the result to the input.",
+    "For example, the input is two, the result is one tenth, and the output is two point one.",
+    "This is called a residual connection.",
+    "So the first text is not lost, also after thirty-two blocks.",
+    "And before each part, a norm keeps the numbers in a stable range, not too big and not too small."
+   ]
+  },
+  {
+   "title": "The larger half",
+   "picture": "The feed-forward network: eight numbers, sixteen, eight. Then two bars with the size of attention and feed-forward.",
+   "lines": [
+    "The second part of the block is the feed-forward network.",
+    "It works on each token alone: eight numbers become sixteen, and then eight again.",
+    "The team of Jack runs a real model: Llama three, with eight billion parameters.",
+    "Parameters are the numbers that a model learns, and they fill the memory of the server.",
+    "In each block, attention has about forty-two million of them.",
+    "The feed-forward network has about one hundred and seventy-six million, four times as many."
+   ]
+  },
+  {
+   "title": "From the last block to the next token",
+   "picture": "The last row of the table becomes scores for ten tokens, then probabilities, and one token wins.",
+   "lines": [
+    "After the last block, the model needs the next token.",
+    "It takes the row of the last token, and it gives a score to each token that it knows.",
+    "The small model knows ten tokens, so the row has ten scores.",
+    "Then a second softmax changes the scores into probabilities.",
+    "Temperature, the setting that you know from an API, acts only here.",
+    "It does not change the softmax inside attention."
+   ]
+  },
+  {
+   "title": "The order of the tokens",
+   "picture": "Two sentences with the same words, then two arrows that turn with the position.",
+   "lines": [
+    "One part is still missing: attention does not see the order of the tokens.",
+    "Dog bites man, and man bites dog: the same three tokens give the same scores.",
+    "Two numbers make a point, and the model can turn a point by an angle.",
+    "So it turns the numbers of each token, and the angle grows with the position.",
+    "Attention compares two tokens, and only the difference of their angles counts.",
+    "Take positions five and three, and then one hundred and five and one hundred and three.",
+    "Both pairs are two steps apart, so both get the same score.",
+    "This method is called RoPE."
+   ]
+  },
+  {
+   "title": "The full job: test the values",
+   "picture": "The four questions at the left. At the right the assert and the terminal.",
+   "lines": [
+    "Jack knows each step of the block now, so he can test his code with four questions.",
+    "First: do the shapes fit?",
+    "Yes, and this is the easy case, because Python stops with an error when they do not fit.",
+    "Second: does each head hold the right numbers?",
+    "He takes one token that he knows, and he compares its first half with the row in head one.",
+    "An assert does this, and an assert stops the program when something is false.",
+    "With the old line, the test fails at once.",
+    "With the two steps, it passes."
+   ]
+  },
+  {
+   "title": "The full job: two more quiet bugs",
+   "picture": "The last two questions, the row sums, the closed cells, and the loss that falls.",
+   "lines": [
+    "Third: does each row of the softmax add up to one?",
+    "No, because his softmax runs down the columns, and not along the rows.",
+    "He changes this setting, and each row adds up to one.",
+    "Fourth: can a token see a later token?",
+    "Yes, because Jack forgot to close these cells, and now he adds the line.",
+    "So he had three bugs, and not one of them gave an error.",
+    "Jack trains the small model again, and now the loss falls."
+   ]
+  },
+  {
+   "title": "When do you need this?",
+   "picture": "Three questions with a choice for each one.",
+   "lines": [
+    "Do you need this in your daily work?",
+    "Do you only send texts to the API of a provider?",
+    "Then you need no shapes, and this picture of a block is enough.",
+    "Do you run a model on your own server?",
+    "Then read its config file, because these sizes tell you how much memory it needs.",
+    "Do you change the code of a model, or train one?",
+    "Then write the shape next to each line, and test the values too."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns with ticks and crosses.",
+   "lines": [
+    "A few rules help with each table of numbers.",
+    "Start with three tokens, because you can check them by eye.",
+    "Write the shape as a comment next to each line.",
+    "Test one value that you know, because a right shape can hold wrong numbers.",
+    "Say for each softmax what adds up to one.",
+    "Do not use reshape to swap two axes, because it only cuts the row again.",
+    "Do not wait for an error, because most of these bugs are quiet.",
+    "And do not start a long training before the small test passes."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The way of three tokens through the block, with the shape at each point.",
+   "lines": [
+    "So this is the whole picture.",
+    "Three tokens go in as a table, and each head gets one half of each token.",
+    "Attention mixes the tokens, and the feed-forward network works on each one alone.",
+    "Each part adds its result, and a table of the same size comes out.",
+    "Now it is your turn.",
+    "Find one reshape in your own code or in the script of this lesson.",
+    "Which value do you know, and where must it be after the cut?",
+    "Write one assert for it."
+   ]
+  }
  ]
 }

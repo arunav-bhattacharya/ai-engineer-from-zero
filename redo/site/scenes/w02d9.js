@@ -1,7 +1,7 @@
-/* w02d9 · One decoder block, with shapes: the stage is the map of the page. Five steps, with the names and the order of the five
+/* w02d9 · One decoder block, with shapes: the stage is the map of the page. Eight steps, with the names and the order of the eight
    parts (content/w02d9.tour.json). Wide: token ids -(U)-> embedding table -(U)-> block -(V)-> output head -(V)-> next token.
    One place on the U line of the block shows what is inside it in that step: 2 heads, a chart of parameters, softmax 1 or a clock (RoPE).
-   The bars of the next token are illustrative: the tiny model has random weights. */
+   MAP gives each beat its drawing: [kind, state]. The bars of the next token are illustrative: the tiny model has random weights. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var BOX = function (x, y, a, t) { return { x: x, y: y, a: a, t: t }; };
@@ -17,15 +17,17 @@
       h1: [62, 72], h2: [112, 97], par: [100, 100], grid: [96, 78], clock: [92, 62],
       at: { ask: [-34, 108, 110, 'bl'], next: [-104, -38], odds: [-102, -61], s1: [-32, -164], s2: [62, -110], s3: [42, -58], s4: [-104, -61], top: [120, -140], top2: [120, -116], in: [96, 170], par: [96, 174], grid: [96, 146], clock: [92, 126] } }
   };
-  var STEPS = ['A block keeps the shape', 'Same shape, wrong numbers', 'Add, normalize, then widen', 'Two softmaxes', 'Order, by rotation']
+  var STEPS = ['The code runs, and learns nothing', 'Same shape, wrong numbers', 'Scores that add up to one', 'Add, normalize, then widen', 'Two softmaxes', 'Order, by rotation', 'Four tests for one block', 'When do you need this?']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [4, 3, 3, 3, 3];
+  var MAP = [[[0, 0], [0, 1], [0, 2], [0, 3]], [[1, 0], [1, 1], [1, 2]], [[3, 0], [3, 0]], [[2, 0], [2, 1], [2, 2]], [[3, 1], [3, 2]], [[4, 0], [4, 1], [4, 2]], [[1, 1], [1, 2], [3, 0]], [[0, 1], [2, 2], [1, 2]]];
+  var NB = MAP.map(function (m) { return m.length; });
   var HOT = [[[], ['te', 'eb'], ['eb', 'bh'], ['bh', 'ho']], [['in'], ['in'], ['in']], [['eb', 'bh'], ['eb'], ['in']], [['in'], ['ho'], ['ho']], [[], ['in'], ['in']]];
   var HI = [[['blk'], ['emb'], ['blk'], ['head']], [['blk'], [], []], [['blk'], ['blk'], ['ex']], [['ex'], ['odds'], ['odds']], [['blk'], ['ex'], ['ex']]];
   var BARS = [{ label: 'id 7', p: .41, t: '' }, { label: 'id 2', p: .22, t: '' }, { label: 'id 4', p: .12, t: '' }];
 
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var step = s, name = STEPS[s].t, beat = b, q = MAP[s][b]; s = q[0]; b = q[1];
     var F = FORM[phone ? 'phone' : 'wide'], O = F.O, T = F.at, hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     HI[s][b].forEach(function (k) { hi[k] = true; });
     var showEx = s === 1 || s === 2 && at(2) || s === 3 || s === 4 && at(1);
@@ -42,7 +44,7 @@
       D.Block({ x: O.blk.x, y: O.blk.y, a: 36, t: 30, mat: 'blue', icon: 'zap', highlight: hi.blk }) +
       (s === 1 ? D.Brick({ x: F.h1[0], y: F.h1[1], n: 3, label: bad ? '1a 1b 2a' : '1a 2a 3a', mat: mat, enter: now(0) }) + D.Brick({ x: F.h2[0], y: F.h2[1], n: 3, label: bad ? '2b 3a 3b' : '1b 2b 3b', mat: mat, enter: now(0) }) : '') +
       (s === 2 && at(2) ? D.Odds({ x: F.par[0], y: F.par[1], gap: 3, max: phone ? 48 : 54, pct: true, enter: true, highlight: hi.ex, bars: [{ label: 'attention', p: .19, t: '42M' }, { label: 'feed-fwd', p: .81, t: '176M' }] }) : '') +
-      (s === 3 ? D.PairGrid({ x: F.grid[0], y: F.grid[1], n: 3, c: 16, mask: true, row: 2, highlight: hi.ex, enter: now(0) }) : '') +
+      (s === 3 ? D.PairGrid({ x: F.grid[0], y: F.grid[1], n: 3, c: 16, mask: true, row: 2, highlight: hi.ex, enter: now(0) && !(step === 2 && beat) }) : '') +
       (s === 4 && at(1) ? D.Block({ x: F.clock[0], y: F.clock[1], a: 28, t: 22, mat: 'yellow', icon: 'clock', highlight: hi.ex, enter: now(1) }) : '') +
       D.Person({ x: O.jack.x, y: O.jack.y, role: 'student', hat: 'none', cut: 'crop', wears: 'hoodie', hair: '#D0B17A', shirt: '#A9744F', legs: '#4A5568', skin: 'light', face: 'right', hold: 'laptop' });
     var nm = function (x, y, text, on) { return P({ x: x, y: y, text: text, tone: on ? 'mint' : 'plain' }); };
@@ -53,7 +55,7 @@
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where[0], y: where[1], text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { if (!L[link]) return; pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
-      over += say('It runs, but it learns nothing.', 0);
+      over += say(step ? 'Do I need this?' : 'It runs, but it learns nothing.', 0);
       if (at(1)) over += note(T.s1, '(3,)', 'sand', 1) + note(T.s2, '(3, 8)', 'sand', 1);
       if (at(2)) over += note(T.s3, '(3, 8)', 'mint', 2);
       if (at(3)) over += note(T.s4, '(3, 10)', 'violet', 3);
@@ -89,7 +91,7 @@
       if (at(1)) go('in', 'a', 'msg');
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
-      label: 'The map of the lesson. ' + STEPS[s].t + '. Three token ids go through an embedding table, a decoder block and an output head to the odds of the next token. ' +
+      label: 'The map of the lesson. ' + name + '. Three token ids go through an embedding table, a decoder block and an output head to the odds of the next token. ' +
         ['The shape is (3,), then (3, 8) before and after the block, then (3, 10).', 'Inside the block, a wrong reshape gives head 1 both halves of token 1. The right one gives each head half of each token.', 'The block adds its result to its input. The feed-forward network holds 176 million numbers, and attention 42 million.', 'Softmax 1 is inside the block, over the earlier tokens. Softmax 2 is at the end, over the vocabulary.', 'A clock, RoPE, turns the queries and keys, so the score depends only on the distance.'][s] };
   }
   window.LESSON_STAGE = { id: 'w02d9', title: 'One decoder block, with shapes', level: 'Intermediate',

@@ -4,107 +4,157 @@
  ],
  "steps": [
   {
-   "dur": 21.956,
+   "dur": 17.105,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.218,
-     "text": "Jack writes one block of a model, and it runs, but it learns nothing."
+     "d": 3.307,
+     "text": "Jack follows 3 token ids from the start to the end."
     },
     {
-     "t": 5.468,
-     "d": 4.655,
-     "text": "So he follows 3 tokens: a table gives each token a vector of 8 numbers."
+     "t": 4.557,
+     "d": 3.247,
+     "text": "A lookup in the embedding table gives each token 8 numbers."
     },
     {
-     "t": 10.873,
-     "d": 4.187,
-     "text": "The block returns the same shape that it takes, so blocks can stack."
+     "t": 8.554,
+     "d": 3.323,
+     "text": "The block takes this table, and a table of the same size leaves it."
     },
     {
-     "t": 15.81,
-     "d": 4.846,
-     "text": "The output head gives 10 scores for each token, one for each token in its vocabulary."
+     "t": 12.627,
+     "d": 3.178,
+     "text": "The output head makes 10 scores from each row."
     }
    ]
   },
   {
-   "dur": 19.998,
+   "dur": 14.81,
    "beats": [
     {
      "t": 0.5,
-     "d": 6.121,
-     "text": "Inside the block, attention splits each token into 2 halves, one for each head."
+     "d": 3.013,
+     "text": "The table moves into the block and splits into 2 heads."
     },
     {
-     "t": 7.371,
-     "d": 5.712,
-     "text": "The reshape of Jack gives head 1 both halves of token 1, and nothing crashes."
+     "t": 4.263,
+     "d": 5.226,
+     "text": "With a direct reshape, head 1 holds 1a, 1b and 2a."
     },
     {
-     "t": 13.834,
-     "d": 4.864,
-     "text": "So reshape first, and then swap the axes: each head gets half of each token."
+     "t": 10.239,
+     "d": 3.27,
+     "text": "With a reshape and a swap, it holds 1a, 2a and 3a."
     }
    ]
   },
   {
-   "dur": 17.642,
+   "dur": 12.465,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.634,
-     "text": "Then the block adds its result to its input, so the input stays."
+     "d": 5.116,
+     "text": "In the block, each head fills a small grid: one cell for each pair of tokens."
     },
     {
-     "t": 5.884,
-     "d": 3.473,
-     "text": "Before each half, a norm keeps the numbers in a stable range."
-    },
-    {
-     "t": 10.106,
-     "d": 6.236,
-     "text": "The feed-forward network holds 176 million numbers per layer, and attention only 42 million."
+     "t": 6.366,
+     "d": 4.799,
+     "text": "The cells of later tokens stay closed, and softmax 1 works along each row."
     }
    ]
   },
   {
-   "dur": 15.435,
+   "dur": 13.571,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.82,
-     "text": "The first softmax sits inside attention, and it weighs the earlier tokens."
+     "d": 4.112,
+     "text": "The input goes past attention, and the add brings both together."
     },
     {
-     "t": 6.07,
-     "d": 4.013,
-     "text": "The second one stands at the end, and it gives the odds of the next token."
+     "t": 5.362,
+     "d": 2.451,
+     "text": "A norm stands in front of each half of the block."
     },
     {
-     "t": 10.833,
-     "d": 3.303,
-     "text": "Temperature changes only the second one, and attention stays the same."
+     "t": 8.563,
+     "d": 3.708,
+     "text": "Two bars show one layer of Llama: attention is the short one."
     }
    ]
   },
   {
-   "dur": 18.53,
+   "dur": 10.823,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.289,
-     "text": "One problem is left: attention alone does not see the order of the words."
+     "d": 4.906,
+     "text": "At the end, softmax 2 turns the scores into the odds of the next token."
     },
     {
-     "t": 5.539,
-     "d": 4.584,
-     "text": "RoPE turns each query and key by an angle that grows with the position."
+     "t": 6.156,
+     "d": 3.366,
+     "text": "Temperature sits here, far away from the grid in the block."
+    }
+   ]
+  },
+  {
+   "dur": 14.409,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 2.963,
+     "text": "Two sentences with the same three words arrive at the block."
     },
     {
-     "t": 10.874,
-     "d": 6.357,
-     "text": "So positions 5 and 3 score the same as 105 and 103: only the distance counts."
+     "t": 4.213,
+     "d": 3.537,
+     "text": "RoPE turns the queries and the keys like the hand of a clock."
+    },
+    {
+     "t": 8.5,
+     "d": 4.609,
+     "text": "Tokens at 105 and 103 now score like tokens at 5 and 3."
+    }
+   ]
+  },
+  {
+   "dur": 14.476,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.178,
+     "text": "One known half goes into the block, and the first test looks for it in head 1."
+    },
+    {
+     "t": 5.428,
+     "d": 2.764,
+     "text": "After the repair, the half is at its place."
+    },
+    {
+     "t": 8.942,
+     "d": 4.234,
+     "text": "Then two more tests check the grid: the sum of a row, and the closed cells."
+    }
+   ]
+  },
+  {
+   "dur": 14.776,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.367,
+     "text": "With an API, you see only the two ends: tokens in, tokens out."
+    },
+    {
+     "t": 5.617,
+     "d": 3.23,
+     "text": "On your own server, the size of each layer decides the memory."
+    },
+    {
+     "t": 9.597,
+     "d": 3.879,
+     "text": "When you change the code, open the block and test each head."
     }
    ]
   }

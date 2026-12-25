@@ -31,7 +31,7 @@
   // a person at a desk with a laptop
   t.desk = function (who, x, y, z, o, s) { var p = PRO.Q(0, 0, 4, 22); return part(halo(x, y, 52 * z, 25 * z) + draw('Figure', x + p[0] * z, y + p[1] * z, z, Object.assign({}, who, { flip: 1 })) + draw('Desk', x, y, z, {}) + (s ? label(x, y + 34 * z + 22, s) : ''), o); };
   // this video: one colour for each token (and each colleague), pale for the second half
-  t.C = ['#8DA3C4', '#93AB90', '#D9A598']; t.P = ['#C3D0E4', '#C9D8C7', '#F0D5CD'];
+  t.C = ['#8FA9DE', '#8CC4BD', '#B8A9DF']; t.P = ['#CBD8F2', '#CBE5E1', '#E2DAF4'];
   t.tok = function (r, c) { return c < 4 ? t.C[r] : t.P[r]; };
   // one half of a token: four squares and its name
   t.half = function (x, y, n, b, o, id) { return part((id ? '<g id="' + id + '">' : '') + hl(x, y, 96, 42, 10) + '<rect x="' + x + '" y="' + y + '" width="96" height="42" rx="7" fill="' + (b ? t.P : t.C)[n] + '"/><path d="M' + (x + 24) + ',' + (y + 34) + ' v8 M' + (x + 48) + ',' + (y + 34) + ' v8 M' + (x + 72) + ',' + (y + 34) + ' v8" stroke="#fff" stroke-width="1.6"/>' + text(x + 48, y + 29, (n + 1) + (b ? 'b' : 'a'), { a: 'middle', s: bold }) + (id ? '</g>' : ''), KP(o)); };
@@ -39,7 +39,7 @@
   t.sh = function (x, y, n, b, o, id) { return part((id ? '<g id="' + id + '">' : '') + hl(x, y, 114, 44, 10) + '<rect class="sheet pile" x="' + x + '" y="' + y + '" width="114" height="44" rx="6"/><path d="M' + (x + 7) + ',' + (y + 7) + ' v30" stroke="' + t.C[n] + '" stroke-width="8" stroke-linecap="round"/>' + text(x + 20, y + 30, (n + 1) + ' ' + (b ? 'Room' : 'Food')) + (id ? '</g>' : ''), KP(o)); };
   t.kitchen = function (x, y, z, o) { return part(halo(x, y, 60 * z, 28 * z) + draw('Cook', x + 14 * z, y - 14 * z, z, { cap: 1, flip: 1, top: '#8A93A8', topD: '#6F788D' }) + draw('CookCounter', x, y, z, { items: 1 }), o); };
   t.front = function (x, y, z, o) { return part(halo(x, y, 60 * z, 28 * z) + draw('HotelCounter', x, y, z, { who: { top: '#6E86AB', topD: '#5B7195', hair: '#5B4032', cut: 'bun', wears: 'blazer' } }), o); };
-  t.TEAM = [{ top: '#6484B4', topD: '#4D6C9A', hair: '#2B2523', cut: 'short', wears: 'shirt', skin: '#B98A68', skinD: '#A07253' }, { top: '#748D72', topD: '#5F755D', hair: '#7C3F2A', cut: 'long', wears: 'jumper' }, { top: '#C07F6E', topD: '#A06353', hair: '#7E7A78', cut: 'crop', wears: 'shirt' }];
+  t.TEAM = [{ top: '#6484B4', topD: '#4D6C9A', hair: '#2B2523', cut: 'short', wears: 'shirt', skin: '#B98A68', skinD: '#A07253' }, { top: '#5FA39C', topD: '#4C8780', hair: '#7C3F2A', cut: 'long', wears: 'jumper' }, { top: '#A99AD6', topD: '#8D7DBD', hair: '#7E7A78', cut: 'crop', wears: 'shirt' }];
   t.team = function (i, o) { return t.person(t.TEAM[i], 134, 236 + i * 165, 1.35, o, i === 1 ? {} : {}); };
   // pale places that cards fill later
   t.holes = function (l) { return l.map(function (q) { return part('<rect x="' + q[0] + '" y="' + q[1] + '" width="' + q[2] + '" height="' + q[3] + '" rx="12" fill="#F3F5FA" stroke="#D5DBE7" stroke-width="1.4"/>', { on: 0, cls: 'keep' }); }).join(''); };

@@ -38,9 +38,9 @@
  ],
  "sections": [
   {
-   "h": "A block keeps the shape",
-   "q": "Which shape must each step give?",
-   "body": "Jack writes attention from scratch for a team talk. The code runs, and every shape looks right. Training starts, and the loss never falls. To find the bug, follow the real shapes through one block, step by step.\n\nA shape is the size of each axis of an array. (3, 8) means 3 rows and 8 columns. Take a tiny model: 3 tokens, vectors of 8 numbers, 2 heads and a vocabulary of 10 tokens.\n\n| Step | Shape |\n|---|---|\n| 1. The tokenizer gives 3 token ids | (3,) |\n| 2. The embedding table has one row per vocabulary token. A lookup gives one vector per token | (3, 8) |\n| 3. Each block takes (3, 8) and returns the same shape | (3, 8) |\n| 4. A final norm and the output head turn each vector into 10 scores | (3, 10) |\n| 5. A softmax on the last row gives the next-token probabilities | (10,) |\n\nStep 3 is the key fact. A block keeps the shape, so the model can stack many blocks, like train cars with the same coupler. [Llama 3 8B](https://huggingface.co/NousResearch/Meta-Llama-3-8B/raw/main/config.json) stacks 32 of them, with vectors of 4,096 numbers and a vocabulary of 128,256 tokens.\n\nThe original design is in [Attention Is All You Need](https://arxiv.org/abs/1706.03762). The [Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) draws the same path with pictures. This page uses the Llama style, which most open models follow today.",
+   "h": "The code runs, and learns nothing",
+   "q": "No error comes. So where do you look first?",
+   "body": "Look at the size of each table, from the first line to the last. Jack is a developer. His team runs Llama 3 8B on its own server, and he writes one decoder block from scratch for a talk. In training, the loss stays at 2.3.\n\nTake a tiny model: 3 tokens, vectors of 8 numbers, 2 heads and a vocabulary of 10 tokens. These are the shapes that the script prints:\n\n| Step | Shape |\n|---|---|\n| 1. The tokenizer gives 3 token ids | (3,) |\n| 2. The embedding table has one row per vocabulary token. A lookup gives one vector per token | (3, 8) |\n| 3. The block returns the shape that it takes | (3, 8) |\n| 4. A final norm and the output head turn each vector into 10 scores | (3, 10) |\n| 5. A softmax on the last row gives the next-token probabilities | (10,) |\n\nAll of them are right in the code of Jack, so the fault is in the numbers.\n\nYou meet shapes in three places at work:\n\n- In the `config.json` of a model: `hidden_size` 4096, `num_attention_heads` 32, `vocab_size` 128256.\n- In an error of your own code: `shapes (3,8) and (3,4) not aligned`.\n- In a store of vectors: 500 texts with 1,024 numbers each are a table (500, 1024).\n\nStep 3 is the reason that models can be deep. [Llama 3 8B](https://huggingface.co/NousResearch/Meta-Llama-3-8B/raw/main/config.json) has 32 blocks in a row, and each one works on (T, 4096), where T is the number of tokens. The original design is in [Attention Is All You Need](https://arxiv.org/abs/1706.03762). The [Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) draws the same path with pictures. This page uses the Llama style, which most open models follow today.",
    "try": {
     "title": "Print the shapes",
     "minutes": 4,
@@ -66,20 +66,48 @@
    "next": "The shapes are right. So where does Jack lose his data?",
    "steps": [
     1,
-    4
+    3
    ],
-   "still": "3.9"
+   "still": "3.98"
   },
   {
    "h": "Same shape, wrong numbers",
    "q": "The shapes are right. So where does Jack lose his data?",
-   "body": "Jack loses his data in attention, at the split into heads. The attention half of a block does five things. The shapes are for 3 tokens and 2 heads of 4 numbers:\n\n1. Project. Multiply the token vectors by three learned matrices to get q, k and v. Each is (3, 8).\n2. Split into heads. Reshape (3, 8) to (3, 2, 4), then swap the first two axes: (2, 3, 4). Each head now holds 4 numbers for each token.\n3. Score. For each head, multiply q by the transpose of k, and divide by the square root of 4. The scores are (2, 3, 3): one 3 × 3 table per head.\n4. Mask and weigh. Set the scores of later tokens to minus infinity. Then a softmax over each row gives weights that add up to 1.\n5. Mix and join. Multiply the weights by v to get (2, 3, 4). Join the heads back to (3, 8), and multiply by an output matrix.\n\nJack does step 2 with a direct reshape to (2, 3, 4), which also gives the right shape. But a reshape reads the numbers in their stored order. So head 1 gets both halves of token 1 and the first half of token 2. Head 2 gets the second half of token 2 and both halves of token 3.\n\nNothing crashes, and the model learns nothing useful. The fix is the order of step 2: first reshape to (3, 2, 4), then swap the axes.\n\n**A right shape does not prove right data. Test the values too.**\n\nLlama 3 8B adds one change: grouped-query attention, or GQA. It has 32 query heads, and only 8 key and value heads. Each group of 4 query heads shares one key head and one value head. So k and v are (T, 1024) instead of (T, 4096), where T is the number of tokens. The KV cache is 4 times smaller.",
-   "fig": {
-    "id": "split",
-    "title": "A direct reshape keeps the shape and gives each head the wrong numbers",
-    "lead": "Three tokens of 8 numbers, split into 2 heads. 1a is the first half of token 1.",
-    "caption": "Checked with numpy on a (3, 8) array. `w02/shape_bugs.py` fails its BUG 1 check for the same reason."
-   },
+   "body": "He loses it at the split into heads. Try it with numbers that you can read. In this small table, 11 to 14 belong to token 1, 21 to 24 to token 2, and 31 to 34 to token 3:\n\n```python\nimport numpy as np\nx = np.array([[11, 12, 13, 14], [21, 22, 23, 24], [31, 32, 33, 34]])   # (3, 4)\n\nx.reshape(2, 3, 2)[0]                      # wrong: head 1\n# [[11, 12], [13, 14], [21, 22]]           token 1 two times, token 3 never\n\nx.reshape(3, 2, 2).transpose(1, 0, 2)[0]   # right: head 1\n# [[11, 12], [21, 22], [31, 32]]           the first half of each token\n```\n\nBoth results have the shape (3, 2). `reshape` never moves a number. It only sets new borders in the stored order. `transpose` changes the order of the axes, and that is why the code needs both.\n\nIn a model, three learned matrices first make three tables from the token vectors: q, k and v. A query says what a token looks for, a key says what a token offers, and a value is what it gives. Each table is (3, 8), and the code splits all three in this way.\n\nLlama 3 8B adds one change: grouped-query attention, or GQA. It has 32 query heads, and only 8 key and value heads. Each group of 4 query heads shares one key head and one value head. So k and v are (T, 1024) instead of (T, 4096). The KV cache, where a server keeps k and v of earlier tokens, is 4 times smaller.",
+   "refs": [
+    {
+     "title": "Llama 3 8B config.json",
+     "url": "https://huggingface.co/NousResearch/Meta-Llama-3-8B/raw/main/config.json",
+     "kind": "docs"
+    }
+   ],
+   "next": "Each head has the right numbers. What does it do with them?",
+   "steps": [
+    4,
+    8
+   ],
+   "still": "8.98",
+   "try": {
+    "title": "See the two cuts",
+    "minutes": 3,
+    "steps": [
+     "Save the snippet above as `w02/split_heads.py`, and put `print()` around the last two lines.",
+     "Run `uv run python w02/split_heads.py`.",
+     "Add a fourth row `[41, 42, 43, 44]`, and change each 3 to a 4. Predict head 1, then run it."
+    ],
+    "expect": "With 4 tokens, the wrong cut gives head 1 only tokens 1 and 2. The right cut gives 11, 12, then 21, 22, then 31, 32, then 41, 42."
+   }
+  },
+  {
+   "h": "Scores that add up to one",
+   "q": "Each head has the right numbers. What does it do with them?",
+   "steps": [
+    9,
+    9
+   ],
+   "still": "9.98",
+   "refs": [],
+   "body": "A head mixes the tokens in four lines. The shapes are for 3 tokens and 2 heads of 4 numbers:\n\n| Line | Shape |\n|---|---|\n| `scores = q @ k.transpose(0, 2, 1) / np.sqrt(4)` | (2, 3, 3) |\n| `scores[:, later] = -np.inf` | (2, 3, 3) |\n| `parts = softmax(scores)` over the last axis | (2, 3, 3) |\n| `mixed = parts @ v` | (2, 3, 4) |\n\nThen the code joins the heads back to (3, 8), and multiplies by an output matrix.\n\nWhy minus infinity? The softmax uses e to the power of the score, and e to minus infinity is 0. So a closed cell gets no part, and the other parts still add up to 1:\n\n```python\nsoftmax([2.0, 1.0, 0.1])      # [0.66, 0.24, 0.10]\nsoftmax([2.0, 1.0, -np.inf])  # [0.73, 0.27, 0.00]\n```\n\nWithout the closed cells, a token reads the answer that it must learn to predict. With this fault alone, the loss falls fast in training, and the model fails when it writes a new text.",
    "try": {
     "title": "Change the heads",
     "minutes": 4,
@@ -90,30 +118,12 @@
     ],
     "expect": "With 5 tokens and 4 heads of 2 numbers, the split gives (4, 5, 2), and the scores are (4, 5, 5). After the join, the shape is (5, 8) again, and the logits are (5, 10)."
    },
-   "refs": [
-    {
-     "title": "Llama 3 8B config.json",
-     "url": "https://huggingface.co/NousResearch/Meta-Llama-3-8B/raw/main/config.json",
-     "kind": "docs"
-    }
-   ],
-   "next": "Attention mixes the tokens. What does the rest of the block do?",
-   "steps": [
-    5,
-    10
-   ],
-   "still": "10.9"
+   "next": "Attention mixes the tokens. What does the rest of the block do?"
   },
   {
    "h": "Add, normalize, then widen",
    "q": "Attention mixes the tokens. What does the rest of the block do?",
-   "body": "The rest of the block keeps the numbers stable, and then works on each token alone. Each half of a block follows the same pattern: x = x + f(norm(x)).\n\nThe add is the residual connection. The block adds its result to its input, and it keeps the input. Think of a shared document that 32 reviewers edit in turn. Each reviewer adds a few changes, and nobody deletes the text. So the original signal passes through all 32 layers. During training, the gradient also flows back through these adds. Without them, a deep stack is hard to train.\n\nThe norm keeps the numbers in a stable range. Llama uses [RMSNorm](https://arxiv.org/abs/1910.07467): it divides each vector by its root mean square, then multiplies by a learned scale. The original Transformer put the norm after the add. Most models now put it before each half. [Xiong et al.](https://arxiv.org/abs/2002.04745) show that this pre-norm order trains more stably.\n\nThe second half is the feed-forward network. Llama uses [SwiGLU](https://arxiv.org/abs/2002.05202):\n\n- Two matrices widen the vector from 4,096 to 14,336 numbers: a gate and an up projection.\n- The gate goes through a smooth on and off function, silu, and multiplies the up projection.\n- A third matrix brings the result back to 4,096 numbers.\n\nThose three matrices hold about 176 million parameters per layer. Attention holds about 42 million. So the part with the famous name holds only about a fifth of the numbers in a layer.",
-   "fig": {
-    "id": "residual",
-    "title": "Each half adds its change to x, and x itself goes past the change",
-    "lead": "One half of a block: x = x + f(norm(x)).",
-    "caption": "The shape (3, 8) comes from `w02/decoder_block.py`. In a block, f is attention in the first half and the feed-forward network in the second."
-   },
+   "body": "The rest is an add, a norm and a second network. Each half of a block is one line: x = x + f(norm(x)).\n\nThe add is the **residual connection**. It also helps the training. The gradient, the signal that tells each weight how to change, flows back through the adds. Without them, a deep stack is hard to train.\n\nFor the norm, Llama uses [RMSNorm](https://arxiv.org/abs/1910.07467): it divides each vector by its root mean square, then multiplies by a learned scale. For [3, 4], the root mean square is 3.54, so the result is [0.85, 1.13]. The original Transformer put the norm after the add. Most models now put it before each half. [Xiong et al.](https://arxiv.org/abs/2002.04745) show that this pre-norm order trains more stably.\n\nThe second half is the feed-forward network. Llama uses [SwiGLU](https://arxiv.org/abs/2002.05202):\n\n- Two matrices widen the vector from 4,096 to 14,336 numbers: a gate and an up projection.\n- The gate goes through silu, a smooth switch: 2 becomes 1.76, and -2 becomes -0.24. The result multiplies the up projection.\n- A third matrix brings the result back to 4,096 numbers.\n\nSo one layer has 3 × 4,096 × 14,336 = 176 million parameters here, and about a fifth of its numbers are in attention. At 2 bytes for each number, all 8 billion need about 16 GB of memory.",
    "try": {
     "title": "Count the parameters",
     "minutes": 3,
@@ -137,26 +147,15 @@
    ],
    "next": "The block is complete. How do its numbers become the next token?",
    "steps": [
-    11,
-    13
+    10,
+    11
    ],
-   "still": "13.9"
+   "still": "11.98"
   },
   {
    "h": "Two softmaxes",
    "q": "The block is complete. How do its numbers become the next token?",
-   "body": "The output head and a second softmax turn them into the next token. So a decoder uses softmax in two places, and people often mix them up:\n\n| | Softmax 1 | Softmax 2 |\n|---|---|---|\n| Where | Inside attention | At the end |\n| It runs over | The keys, once for each head and each query | The vocabulary, once for each position |\n| Its result | How much each earlier token counts | The next-token probabilities (w02d2) |\n| For the tiny model | 6 rows of 3 weights | 3 rows of 10 probabilities |\n\nTemperature divides the scores of softmax 2 only. Attention stays the same.\n\nThe output head makes the scores for softmax 2. In Llama 3 8B, it is a (4,096, 128,256) matrix, so it turns each token vector into 128,256 scores. Some models reuse the embedding table as the output head. Llama 3 8B keeps a separate one, with about 525 million parameters.\n\nIn training, every position predicts its next token at the same time, so all rows of the logits count. In generation, only the last row matters, because only the last token has no next token yet.\n\nA softmax over the wrong axis also runs without an error. The worksheet below has four shape bugs, and only one of them crashes.",
-   "try": {
-    "title": "Fix four shape bugs",
-    "minutes": 6,
-    "steps": [
-     "Create `w02/shape_bugs.py` from the Code section.",
-     "Run `uv run python w02/shape_bugs.py`, and read the four FAIL lines.",
-     "Fix BUG 1 to BUG 4 in the code, one at a time.",
-     "Run the script after each fix."
-    ],
-    "expect": "At first, all four checks fail. Only BUG 2 crashes. The other three run and give wrong numbers. You see mixed tokens in one head, row sums of 0.117 and 2.357, and weight from token 0 to later tokens. After the four fixes, all four lines say PASS."
-   },
+   "body": "The output head makes one score for each token of the vocabulary, and a second softmax turns the scores into odds. People often mix up the two places:\n\n| | Softmax 1 | Softmax 2 |\n|---|---|---|\n| Where | Inside attention | At the end |\n| It runs over | The keys, once for each head and each query | The vocabulary, once for each position |\n| Its result | How much each earlier token counts | The next-token probabilities (w02d2) |\n| For the tiny model | 6 rows of 3 weights | 3 rows of 10 probabilities |\n\nTemperature divides the scores before softmax 2. At 0.5, the scores 2.0 and 1.0 become 4.0 and 2.0, so the first token wins more often.\n\nThe output head makes the scores for softmax 2. In Llama 3 8B, it is a (4,096, 128,256) matrix, so it turns each token vector into 128,256 scores. Some models reuse the embedding table as the output head. Llama 3 8B keeps a separate one, with about 525 million parameters.\n\nIn training, every position predicts its next token at the same time, so all rows of the logits count. In generation, only the last row matters, because only the last token has no next token yet.",
    "refs": [
     {
      "title": "nanoGPT, Andrej Karpathy",
@@ -166,21 +165,25 @@
    ],
    "next": "The scores still ignore the order of the tokens. What adds it?",
    "steps": [
-    14,
-    16
+    12,
+    12
    ],
-   "still": "15.9"
+   "still": "12.98",
+   "try": {
+    "title": "Change the temperature by hand",
+    "minutes": 3,
+    "steps": [
+     "Open `w02/decoder_block.py`, and find the line `probs = softmax(logits[-1])`.",
+     "Run the script, and note the probability in the line `Next token`.",
+     "Change the line to `probs = softmax(logits[-1] / 0.5)`, and run it again."
+    ],
+    "expect": "The next token is the same, and its probability is higher. The shapes and the attention weights do not change."
+   }
   },
   {
    "h": "Order, by rotation",
    "q": "The scores still ignore the order of the tokens. What adds it?",
-   "body": "A rotation adds the order. Attention alone has no sense of it (w02d5). \"Dog bites man\" and \"man bites dog\" give the same set of scores, which is bad news for the man. The original Transformer added a fixed position vector to each embedding. Most open models now use [RoPE](https://arxiv.org/abs/2104.09864), rotary position embedding:\n\n1. It works on the queries and keys, after the projection.\n2. It takes their numbers in pairs.\n3. It rotates each pair by an angle: the position times a frequency. Each pair has its own frequency.\n\nThe dot product of two rotated vectors depends only on the difference of their angles. So the score of a query at position 105 and a key at 103 is the same as at 5 and 3. Attention sees the distance between two tokens. Their absolute places do not change the score.\n\nThe frequencies come from a base, called `rope_theta` in a config. The RoPE paper uses 10,000, and Llama 3 uses 500,000. Think of the hands of a clock. Fast pairs are the second hand: they turn once every few tokens and track near order. Slow pairs are the hour hand: they turn once in tens of thousands of tokens or more, and they track far order. A larger base makes the slowest pairs slower, and that helps with long context.\n\nThe RoPE paper also notes a decay: scores tend to fall as the distance grows. This is one reason why a model can miss facts far from the question (w11d11).\n\nIn the next attention code that you read, find the split into heads, and check the order of the reshape and the swap.",
-   "fig": {
-    "id": "turn",
-    "title": "The score depends only on the distance, so 5 and 3 score like 105 and 103",
-    "lead": "The fastest pair of RoPE turns 1 radian for each position.",
-    "caption": "Pair 0 of `w02/rope_check.py` has the frequency 1. The score 2.8867 is its output for both pairs, and also for 5005 and 5003."
-   },
+   "body": "A rotation adds the order, because attention alone has no sense of it (w02d5). The original Transformer added a fixed position vector to each embedding. Most open models now use [RoPE](https://arxiv.org/abs/2104.09864), rotary position embedding:\n\n1. It works on the queries and keys, after the projection.\n2. It takes their numbers in pairs.\n3. It rotates each pair by an angle: the position times a frequency. Each pair has its own frequency.\n\nCheck it with one pair. At frequency 1, position 5 turns the query by 5 radians, and position 3 turns the key by 3. The difference is 2. With the pair (1, 0) for both, the score is cos(5 - 3) = -0.42. For 105 and 103, it is cos(105 - 103), the same -0.42. In `w02/rope_check.py`, with more pairs, the score is 2.8867 for 5 and 3, for 105 and 103, and also for 5005 and 5003.\n\nThe frequencies come from a base, called `rope_theta` in a config. The RoPE paper uses 10,000, and Llama 3 uses 500,000. Think of the hands of a clock. Fast pairs are the second hand: they turn once every few tokens and track near order. Slow pairs are the hour hand: they turn once in tens of thousands of tokens or more, and they track far order. A larger base makes the slowest pairs slower, and that helps with long context.\n\nThe RoPE paper also notes a decay: scores tend to fall as the distance grows. This is one reason why a model can miss facts far from the question (w11d11).",
    "try": {
     "title": "Check RoPE by hand",
     "minutes": 5,
@@ -198,15 +201,66 @@
      "kind": "read"
     }
    ],
-   "next": "You now have each piece, from the first token to this block. Can you explain them as one path, without your notes? w02d7 reviews the whole section.",
+   "next": "How do you find such a bug in your own code?",
    "steps": [
-    17,
-    19
+    13,
+    13
    ],
-   "still": "18.9"
+   "still": "13.98"
+  },
+  {
+   "h": "Four tests for one block",
+   "q": "How do you find such a bug in your own code?",
+   "steps": [
+    14,
+    15
+   ],
+   "still": "15.98",
+   "refs": [],
+   "body": "Write one test for each question, on a table that you can check by eye:\n\n| Question | Test |\n|---|---|\n| Do the shapes fit? | `assert scores.shape == (H, T, T)` |\n| Does each head hold its tokens? | `assert np.allclose(heads[0, 2], x[2, :4])` |\n| Does each row add up to 1? | `assert np.allclose(parts.sum(axis=-1), 1)` |\n| Is the future closed? | `assert parts[:, 0, 1:].sum() == 0` |\n\nHere x is the table (3, 8) before the split, and `heads` is (2, 3, 4) after it. Only a wrong size stops Python by itself. The other three faults need the assert.\n\nFor the third question, print the sums. With `axis=1` in place of the last axis, the script gives rows with the sums 0.117, 0.526 and 2.357. A sum far from 1 tells you that the axis is wrong. The worksheet `shape_bugs.py` has the three quiet bugs of Jack, and one that stops Python.\n\nRun these tests before each training. They take less than a second, and a training can take hours.",
+   "try": {
+    "title": "Fix four shape bugs",
+    "minutes": 6,
+    "steps": [
+     "Create `w02/shape_bugs.py` from the Code section.",
+     "Run `uv run python w02/shape_bugs.py`, and read the four FAIL lines.",
+     "Fix BUG 1 to BUG 4 in the code, one at a time.",
+     "Run the script after each fix."
+    ],
+    "expect": "At first, all four checks fail. Only BUG 2 crashes. The other three run and give wrong numbers. You see mixed tokens in one head, row sums of 0.117 and 2.357, and weight from token 0 to later tokens. After the four fixes, all four lines say PASS."
+   },
+   "next": "Do you need shapes in your daily work?"
+  },
+  {
+   "h": "When do you need this?",
+   "q": "Do you need shapes in your daily work?",
+   "steps": [
+    16,
+    18
+   ],
+   "still": "18.98",
+   "refs": [
+    {
+     "title": "NumPy: the absolute basics for beginners",
+     "url": "https://numpy.org/doc/stable/user/absolute_beginners.html",
+     "kind": "docs"
+    }
+   ],
+   "body": "It depends on how near you work to the model:\n\n| Your work | What to know |\n|---|---|\n| You call an API | Tokens, context window and temperature. No shapes |\n| You run an open model | `hidden_size`, the layers and the data type. They give the memory |\n| You train a model or change its code | Each shape in this lesson, and the four tests |\n\nThe same rule helps outside of models. An image can be (height, width, 3) in one library and (3, height, width) in another one. A reshape between them runs, and the picture is noise.\n\nDo this:\n\n1. Use a different number for each size in a test, for example 3 tokens and 8 numbers. With 4 and 4, a swap of two axes stays hidden.\n2. Fill the test table with `np.arange(24).reshape(3, 8)`. Then each number tells you its old place.\n3. Name the axis in each comment: `# (heads, tokens, numbers)`.\n\nDo not do this:\n\n1. Do not use `reshape(-1, ...)` in new code. Python then takes any size that fits.\n2. Do not leave out `axis=` in a softmax or a sum.\n3. Do not judge a block by its output. Random weights give numbers that look like all others.\n\nIn the next attention code that you read, find the split into heads, and check the order of the reshape and the swap.",
+   "try": {
+    "title": "Use your own table",
+    "minutes": 3,
+    "steps": [
+     "Open a Python prompt with `uv run python`, and type `import numpy as np`.",
+     "Type `np.arange(24).reshape(3, 8).reshape(2, 3, 4)[0]`, and read the three rows.",
+     "Type `np.arange(24).reshape(3, 2, 4).transpose(1, 0, 2)[0]`, and compare."
+    ],
+    "expect": "The first command gives 0 to 11: token 1, and the first half of token 2. The second gives 0 to 3, 8 to 11 and 16 to 19: the first half of each token."
+   },
+   "next": "You now have each piece, from the first token to this block. Can you explain them as one path, without your notes? w02d7 reviews the whole section."
   }
  ],
- "analogy": "Think of a shared document that 32 reviewers edit in turn. Each reviewer adds comments and small edits, and nobody deletes the text to start again. In model terms, each reviewer is a layer, and each edit is the change that the layer adds to the residual. The analogy breaks at one point. A reviewer reads the whole document, but in attention each token reads only the tokens before it.",
+ "analogy": "Three guests of a hotel fill in two sheets each: a food sheet for the kitchen and a room sheet for the desk. The clerk puts all six sheets in one stack, guest after guest, and cuts it in the middle. Each place gets three sheets, but the kitchen has a room sheet, and one food sheet lies at the desk. The guests are the tokens, the sheets are the halves of their numbers, and the kitchen and the desk are the two heads. The right way is a row for each guest first, and then one column for each place. The picture breaks at one point. A cook sees a wrong sheet when he reads it, and code does not see a wrong number.",
  "diagram": "<svg viewBox=\"0 0 520 310\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A decoder block with shapes for 3 tokens: embedding, RMSNorm, attention with 2 heads, residual, RMSNorm, feed-forward, residual, then the final norm, the output head and a softmax over 10 tokens.\"><rect class=\"bx\" x=\"12\" y=\"16\" width=\"238\" height=\"38\" rx=\"10\"/><text class=\"t\" x=\"131\" y=\"32\" font-size=\"13\" text-anchor=\"middle\">Token ids</text><text class=\"ts\" x=\"131\" y=\"47\" font-size=\"11\" text-anchor=\"middle\">shape (3,)</text><rect class=\"bx\" x=\"12\" y=\"70\" width=\"238\" height=\"38\" rx=\"10\"/><text class=\"t\" x=\"131\" y=\"86\" font-size=\"13\" text-anchor=\"middle\">Embedding lookup</text><text class=\"ts\" x=\"131\" y=\"101\" font-size=\"11\" text-anchor=\"middle\">(3, 8)</text><rect class=\"bxt\" x=\"12\" y=\"124\" width=\"238\" height=\"38\" rx=\"10\"/><text class=\"tk\" x=\"131\" y=\"140\" font-size=\"13\" text-anchor=\"middle\">RMSNorm</text><text class=\"tk\" x=\"131\" y=\"155\" font-size=\"11\" text-anchor=\"middle\">(3, 8)</text><rect class=\"bxo\" x=\"12\" y=\"178\" width=\"238\" height=\"38\" rx=\"10\"/><text class=\"tk\" x=\"131\" y=\"194\" font-size=\"13\" text-anchor=\"middle\">Attention, 2 heads</text><text class=\"tk\" x=\"131\" y=\"209\" font-size=\"11\" text-anchor=\"middle\">q, k, v (2, 3, 4); scores (2, 3, 3)</text><rect class=\"bxg\" x=\"12\" y=\"232\" width=\"238\" height=\"38\" rx=\"10\"/><text class=\"tk\" x=\"131\" y=\"248\" font-size=\"13\" text-anchor=\"middle\">Add residual</text><text class=\"tk\" x=\"131\" y=\"263\" font-size=\"11\" text-anchor=\"middle\">x + attention: (3, 8)</text><rect class=\"bxt\" x=\"270\" y=\"16\" width=\"238\" height=\"38\" rx=\"10\"/><text class=\"tk\" x=\"389\" y=\"32\" font-size=\"13\" text-anchor=\"middle\">RMSNorm</text><text class=\"tk\" x=\"389\" y=\"47\" font-size=\"11\" text-anchor=\"middle\">(3, 8)</text><rect class=\"bxo\" x=\"270\" y=\"70\" width=\"238\" height=\"38\" rx=\"10\"/><text class=\"tk\" x=\"389\" y=\"86\" font-size=\"13\" text-anchor=\"middle\">Feed-forward, SwiGLU</text><text class=\"tk\" x=\"389\" y=\"101\" font-size=\"11\" text-anchor=\"middle\">(3, 8) to (3, 16) to (3, 8)</text><rect class=\"bxg\" x=\"270\" y=\"124\" width=\"238\" height=\"38\" rx=\"10\"/><text class=\"tk\" x=\"389\" y=\"140\" font-size=\"13\" text-anchor=\"middle\">Add residual</text><text class=\"tk\" x=\"389\" y=\"155\" font-size=\"11\" text-anchor=\"middle\">x + feed-forward: (3, 8)</text><rect class=\"bx\" x=\"270\" y=\"178\" width=\"238\" height=\"38\" rx=\"10\"/><text class=\"t\" x=\"389\" y=\"194\" font-size=\"13\" text-anchor=\"middle\">Final norm, output head</text><text class=\"ts\" x=\"389\" y=\"209\" font-size=\"11\" text-anchor=\"middle\">logits (3, 10)</text><rect class=\"bxp\" x=\"270\" y=\"232\" width=\"238\" height=\"38\" rx=\"10\"/><text class=\"tk\" x=\"389\" y=\"248\" font-size=\"13\" text-anchor=\"middle\">Softmax on the last row</text><text class=\"tk\" x=\"389\" y=\"263\" font-size=\"11\" text-anchor=\"middle\">next-token probabilities (10,)</text><line class=\"ln\" x1=\"131\" y1=\"56\" x2=\"131\" y2=\"66\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"131\" y1=\"110\" x2=\"131\" y2=\"120\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"131\" y1=\"164\" x2=\"131\" y2=\"174\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"131\" y1=\"218\" x2=\"131\" y2=\"228\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"389\" y1=\"56\" x2=\"389\" y2=\"66\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"389\" y1=\"110\" x2=\"389\" y2=\"120\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"389\" y1=\"164\" x2=\"389\" y2=\"174\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"389\" y1=\"218\" x2=\"389\" y2=\"228\" marker-end=\"url(#ar)\"/><path class=\"ln\" d=\"M250 251 H260 V35 H266\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"296\" font-size=\"11\" text-anchor=\"middle\">From the first RMSNorm to the second residual is one block. Llama 3 8B stacks 32.</text></svg>",
  "diagram_caption": "One decoder block for 3 tokens, with the shape after each step. The block keeps the shape (3, 8), so blocks stack.",
  "worked": {
@@ -362,16 +416,17 @@
   "learn": [
    "The shape after each step of a block",
    "A reshape that runs and loses the data",
+   "What the scores of a head are",
    "Why each layer keeps its input",
-   "Where most of the numbers live",
    "The two softmaxes, and temperature",
-   "How RoPE adds the order of tokens"
+   "How RoPE adds the order of tokens",
+   "Four tests that find a quiet bug"
   ],
   "steps": [
    {
-    "t": "A block keeps the shape",
+    "t": "The code runs, and learns nothing",
     "sec": 0,
-    "b": "Jack writes one block of a model, and it runs, but it learns nothing. So he follows 3 tokens: a table gives each token a vector of 8 numbers. The block returns the same shape that it takes, so blocks can stack. The output head gives 10 scores for each token, one for each token in its vocabulary.",
+    "b": "Jack follows 3 token ids from the start to the end. A lookup in the embedding table gives each token 8 numbers. The block takes this table, and a table of the same size leaves it. The output head makes 10 scores from each row.",
     "c": [
      "insight",
      "Key idea",
@@ -381,7 +436,7 @@
    {
     "t": "Same shape, wrong numbers",
     "sec": 1,
-    "b": "Inside the block, attention splits each token into 2 halves, one for each head. The reshape of Jack gives head 1 both halves of token 1, and nothing crashes. So reshape first, and then swap the axes: each head gets half of each token.",
+    "b": "The table moves into the block and splits into 2 heads. With a direct reshape, head 1 holds 1a, 1b and 2a. With a reshape and a swap, it holds 1a, 2a and 3a.",
     "c": [
      "warn",
      "Rule",
@@ -389,9 +444,19 @@
     ]
    },
    {
-    "t": "Add, normalize, then widen",
+    "t": "Scores that add up to one",
     "sec": 2,
-    "b": "Then the block adds its result to its input, so the input stays. Before each half, a norm keeps the numbers in a stable range. The feed-forward network holds 176 million numbers per layer, and attention only 42 million.",
+    "b": "In the block, each head fills a small grid: one cell for each pair of tokens. The cells of later tokens stay closed, and softmax 1 works along each row.",
+    "c": [
+     "insight",
+     "Key idea",
+     "One row is one token. Its parts say how much it takes from each earlier token."
+    ]
+   },
+   {
+    "t": "Add, normalize, then widen",
+    "sec": 3,
+    "b": "The input goes past attention, and the add brings both together. A norm stands in front of each half of the block. Two bars show one layer of Llama: attention is the short one.",
     "c": [
      "insight",
      "Key idea",
@@ -400,8 +465,8 @@
    },
    {
     "t": "Two softmaxes",
-    "sec": 3,
-    "b": "The first softmax sits inside attention, and it weighs the earlier tokens. The second one stands at the end, and it gives the odds of the next token. Temperature changes only the second one, and attention stays the same.",
+    "sec": 4,
+    "b": "At the end, softmax 2 turns the scores into the odds of the next token. Temperature sits here, far away from the grid in the block.",
     "c": [
      "tip",
      "Tip",
@@ -410,17 +475,37 @@
    },
    {
     "t": "Order, by rotation",
-    "sec": 4,
-    "b": "One problem is left: attention alone does not see the order of the words. RoPE turns each query and key by an angle that grows with the position. So positions 5 and 3 score the same as 105 and 103: only the distance counts.",
+    "sec": 5,
+    "b": "Two sentences with the same three words arrive at the block. RoPE turns the queries and the keys like the hand of a clock. Tokens at 105 and 103 now score like tokens at 5 and 3.",
+    "c": [
+     "next",
+     "Rule",
+     "Only the distance between two tokens counts, not their places."
+    ]
+   },
+   {
+    "t": "Four tests for one block",
+    "sec": 6,
+    "b": "One known half goes into the block, and the first test looks for it in head 1. After the repair, the half is at its place. Then two more tests check the grid: the sum of a row, and the closed cells.",
+    "c": [
+     "tip",
+     "Rule",
+     "Test on three tokens before you train on millions."
+    ]
+   },
+   {
+    "t": "When do you need this?",
+    "sec": 7,
+    "b": "With an API, you see only the two ends: tokens in, tokens out. On your own server, the size of each layer decides the memory. When you change the code, open the block and test each head.",
     "c": [
      "next",
      "Next",
-     "In the next attention code that you read, check the order of the reshape and the swap."
+     "In the next attention code that you read, check the reshape and the swap."
     ]
    }
   ]
  },
- "lead": "Jack writes attention from scratch for a team talk. The code runs, and every shape looks right. But the loss never falls. In most code a wrong shape crashes, so he does not know where to look.",
+ "lead": "Jack writes a decoder block, one part of a language model, from scratch. The code runs, and each table has the right size. But the numbers of the words are mixed, so the model learns nothing.",
  "form": "one-video",
  "video": "w02d9-concept"
 }

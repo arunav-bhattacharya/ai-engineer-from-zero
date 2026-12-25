@@ -3,21 +3,22 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w02d9.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "A block keeps the shape",
+   "title": "The code runs, and learns nothing",
    "beats": [
     {
-     "text": "Jack writes one block of a model, and it runs, but it learns nothing."
+     "text": "Jack follows 3 token ids from the start to the end.",
+     "say": "Jack follows three token I D's from the start to the end."
     },
     {
-     "text": "So he follows 3 tokens: a table gives each token a vector of 8 numbers.",
-     "say": "So he follows three tokens: a table gives each token a vector of eight numbers."
+     "text": "A lookup in the embedding table gives each token 8 numbers.",
+     "say": "A lookup in the embedding table gives each token eight numbers."
     },
     {
-     "text": "The block returns the same shape that it takes, so blocks can stack."
+     "text": "The block takes this table, and a table of the same size leaves it."
     },
     {
-     "text": "The output head gives 10 scores for each token, one for each token in its vocabulary.",
-     "say": "The output head gives ten scores for each token, one for each token in its vocabulary."
+     "text": "The output head makes 10 scores from each row.",
+     "say": "The output head makes ten scores from each row."
     }
    ],
    "rule": [
@@ -30,15 +31,16 @@
    "title": "Same shape, wrong numbers",
    "beats": [
     {
-     "text": "Inside the block, attention splits each token into 2 halves, one for each head.",
-     "say": "Inside the block, attention splits each token into two halves, one for each head."
+     "text": "The table moves into the block and splits into 2 heads.",
+     "say": "The table moves into the block and splits into two heads."
     },
     {
-     "text": "The reshape of Jack gives head 1 both halves of token 1, and nothing crashes.",
-     "say": "The reshape of Jack gives head one both halves of token one, and nothing crashes."
+     "text": "With a direct reshape, head 1 holds 1a, 1b and 2a.",
+     "say": "With a direct reshape, head one holds both halves of token one, and a half of token two."
     },
     {
-     "text": "So reshape first, and then swap the axes: each head gets half of each token."
+     "text": "With a reshape and a swap, it holds 1a, 2a and 3a.",
+     "say": "With a reshape and a swap, it holds the first half of each token."
     }
    ],
    "rule": [
@@ -48,17 +50,33 @@
    ]
   },
   {
+   "title": "Scores that add up to one",
+   "beats": [
+    {
+     "text": "In the block, each head fills a small grid: one cell for each pair of tokens."
+    },
+    {
+     "text": "The cells of later tokens stay closed, and softmax 1 works along each row.",
+     "say": "The cells of later tokens stay closed, and the first softmax works along each row."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One row is one token. Its parts say how much it takes from each earlier token."
+   ]
+  },
+  {
    "title": "Add, normalize, then widen",
    "beats": [
     {
-     "text": "Then the block adds its result to its input, so the input stays."
+     "text": "The input goes past attention, and the add brings both together."
     },
     {
-     "text": "Before each half, a norm keeps the numbers in a stable range."
+     "text": "A norm stands in front of each half of the block."
     },
     {
-     "text": "The feed-forward network holds 176 million numbers per layer, and attention only 42 million.",
-     "say": "The feed-forward network holds one hundred seventy-six million numbers per layer, and attention only forty-two million."
+     "text": "Two bars show one layer of Llama: attention is the short one."
     }
    ],
    "rule": [
@@ -71,13 +89,11 @@
    "title": "Two softmaxes",
    "beats": [
     {
-     "text": "The first softmax sits inside attention, and it weighs the earlier tokens."
+     "text": "At the end, softmax 2 turns the scores into the odds of the next token.",
+     "say": "At the end, softmax two turns the scores into the odds of the next token."
     },
     {
-     "text": "The second one stands at the end, and it gives the odds of the next token."
-    },
-    {
-     "text": "Temperature changes only the second one, and attention stays the same."
+     "text": "Temperature sits here, far away from the grid in the block."
     }
    ],
    "rule": [
@@ -90,21 +106,61 @@
    "title": "Order, by rotation",
    "beats": [
     {
-     "text": "One problem is left: attention alone does not see the order of the words."
+     "text": "Two sentences with the same three words arrive at the block."
     },
     {
-     "text": "RoPE turns each query and key by an angle that grows with the position.",
-     "say": "Rope turns each query and key by an angle that grows with the position."
+     "text": "RoPE turns the queries and the keys like the hand of a clock.",
+     "say": "Rope turns the queries and the keys like the hand of a clock."
     },
     {
-     "text": "So positions 5 and 3 score the same as 105 and 103: only the distance counts.",
-     "say": "So positions five and three score the same as one hundred five and one hundred three: only the distance counts."
+     "text": "Tokens at 105 and 103 now score like tokens at 5 and 3.",
+     "say": "Tokens at one hundred five and one hundred three now score like tokens at five and three."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Only the distance between two tokens counts, not their places."
+   ]
+  },
+  {
+   "title": "Four tests for one block",
+   "beats": [
+    {
+     "text": "One known half goes into the block, and the first test looks for it in head 1.",
+     "say": "One known half goes into the block, and the first test looks for it in head one."
+    },
+    {
+     "text": "After the repair, the half is at its place."
+    },
+    {
+     "text": "Then two more tests check the grid: the sum of a row, and the closed cells."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Test on three tokens before you train on millions."
+   ]
+  },
+  {
+   "title": "When do you need this?",
+   "beats": [
+    {
+     "text": "With an API, you see only the two ends: tokens in, tokens out.",
+     "say": "With an A P I, you see only the two ends: tokens in, tokens out."
+    },
+    {
+     "text": "On your own server, the size of each layer decides the memory."
+    },
+    {
+     "text": "When you change the code, open the block and test each head."
     }
    ],
    "rule": [
     "next",
     "Next",
-    "In the next attention code that you read, check the order of the reshape and the swap."
+    "In the next attention code that you read, check the reshape and the swap."
    ]
   }
  ]
