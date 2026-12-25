@@ -1,9 +1,9 @@
 /* w11d3: the lesson diagram for the diagram playlist (diagramspage.py): the scene and the tour data. */
 (function () {
   var keep = window.LESSON_STAGE;
-/* w11d3 · When fine-tuning is worth it: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w11d3.tour.json). The support bot is the hub: Olivia, the policy text and the test questions stand on three sides. On the fourth
-   side is the model, and behind it the place `src`, which changes: the training examples, the adapters, the trainer. */
+/* w11d3 · When fine-tuning is worth it: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w11d3.tour.json). The support bot is the hub: a person (the manager, a customer or Olivia), the help docs and the test questions stand on three sides. On the fourth
+   side is the model, and behind it the place `src`, which changes: the training examples or the adapters. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // ask: the bubble of Olivia, [x, y, wrap width, tail]. A note stands under the name of its object. The note of the tests stands at the left side of the form;
@@ -12,31 +12,33 @@
     wide: { viewBox: [-268, -192, 492, 360], bot: [34, 0], olivia: [146, -56], policy: [146, 56], model: [-78, -56], src: [-190, -112], test: [-78, 56], ask: [92, -150, 190, 'bl'] },
     phone: { viewBox: [-180, -206, 360, 400], bot: [0, 3], olivia: [-126, 66], policy: [126, 66], model: [112, -53], src: [0, -109], test: [-112, -53], ask: [-86, 170, 150, 'tl'] }
   };
-  var STEPS = ['A habit or a fact', 'When it pays off', 'First measure, then train', 'One adapter for each job', 'Where you can train', 'Check the claims']
+  var STEPS = ['A habit or a fact', 'What a training changes', 'The fee needs one line', 'Test, then prompt', 'When it pays off', 'Your data picks the method', 'Adapters, and a place to train', 'Check the score, then decide']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3, 3];
-  var HOT = [[['bo'], ['xm'], ['pb']], [['xm'], ['mb'], ['xm']], [['tb'], ['bo', 'pb'], ['xm']], [['mb'], ['xm'], ['xm']], [[], ['xm'], ['mb']], [['mb'], ['tb'], ['tb', 'bo']]];
-  var HI = [[['olivia'], ['src'], ['policy']], [['model'], ['bot'], ['src']], [['test'], ['policy'], ['src']], [['model'], ['src'], ['model']], [['src'], ['src'], ['model']], [['model'], ['test', 'src'], ['test']]];
+  var NB = [3, 3, 3, 3, 2, 3, 3, 3];
+  var HOT = [[['bo'], ['xm'], ['pb']], [['xm'], ['xm'], ['mb']], [['bo', 'pb'], ['pb', 'mb'], ['pb']], [['tb'], ['tb', 'mb'], []], [['mb'], ['mb']], [['xm'], ['xm'], ['xm']], [['mb'], ['xm'], ['xm']], [['mb'], ['tb'], ['tb', 'mb']]];
+  var HI = [[['olivia'], ['src'], ['policy']], [['src'], ['src'], ['model']], [['olivia'], ['policy'], ['policy']], [['test'], ['bot'], ['src']], [['model'], ['bot']], [['src'], ['src'], ['src']], [['model'], ['src'], ['src']], [['model'], ['src'], ['test']]];
+  // the person of each step
+  var WHO = { m: ['Manager', { cut: 'short', wears: 'blazer', hair: '#2B211E', shirt: '#5B6E94', legs: '#39435A', skin: 'tan' }], c: ['Customer', { cut: 'bun', wears: 'cardigan', hair: '#4A2C20', shirt: '#A8763E', legs: '#4A4F5E', skin: 'light' }], o: ['Olivia', { cut: 'bob', wears: 'cardigan', hair: '#7C3F2A', shirt: '#3F6B7A', legs: '#4A4F5E', skin: 'light' }] }, IS = 'mocooooo';
   // the kind of `src` and its name in each step and beat
-  var SRC = [['table', 'Examples'], ['table', 'Examples'], ['table', 'Examples'], ['docs', 'Adapters'], ['gpu', 'Her training'], ['table', 'Its training']];
+  var SRC = [['table', 'Examples'], ['table', 'Training file'], ['table', 'Examples'], ['table', 'Examples'], ['table', 'Examples'], ['table', 'Your data'], ['docs', 'Adapters'], ['table', 'Its training']];
 
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var F = FORM[phone ? 'phone' : 'wide'], hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     HI[s][b].forEach(function (k) { hi[k] = true; });
-    var rent = s === 4 && b === 0, kind = rent ? 'server' : SRC[s][0], X = F.src[0], Y = F.src[1], tests = s === 2 || s === 5;
+    var who = WHO[IS[s]], rent = false, kind = rent ? 'server' : SRC[s][0], X = F.src[0], Y = F.src[1], tests = s === 3 || s === 7;
     var O = { bot: G.app(F.bot[0], F.bot[1]), olivia: G.person(F.olivia[0], F.olivia[1]), policy: G.docs(F.policy[0], F.policy[1]), model: G.model(F.model[0], F.model[1]),
       src: kind === 'table' ? G.table(X, Y, 3, 2) : kind === 'server' ? G.server(X, Y, 40, 2) : G[kind](X, Y) };
     if (tests) O.test = G.form(F.test[0], F.test[1]);
-    var N = { bot: 'Support bot', olivia: 'Olivia', policy: 'Policy text', model: s === 5 ? 'Model for sale' : 'The model', src: rent ? 'OpenAI training' : SRC[s][1], test: 'Test questions' };
+    var N = { bot: 'Support bot', olivia: who[0], policy: 'Help docs', model: s === 7 ? 'Model for sale' : 'The model', src: rent ? 'OpenAI training' : SRC[s][1], test: 'Test questions' };
     var link = function (id, a, z, heads) { return O[a] && O[z] ? D.Connect(O[a], O[z], { id: id, heads: heads, variant: rent && id === 'xm' ? 'cut' : HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg : ''; };
     var links = link('bo', 'olivia', 'bot', 'both') + link('pb', 'policy', 'bot', 'end') + link('mb', 'bot', 'model', 'both') + link('xm', 'src', 'model', 'end') + link('tb', 'test', 'bot', 'both');
     var ents = (kind === 'table' ? D.Table({ x: X, y: Y, rows: 3, cols: 2, highlight: hi.src }) : kind === 'docs' ? D.Docs({ x: X, y: Y, count: 3, highlight: hi.src }) :
       kind === 'server' ? D.Server({ x: X, y: Y, units: 2, mat: 'slab', leds: ['#e5534b', '#e5534b'], highlight: hi.src }) : D.Gpu({ x: X, y: Y, highlight: hi.src })) +
-      D.Model({ x: O.model.x, y: O.model.y, mat: s === 5 ? 'orange' : 'blue', highlight: hi.model, glow: hi.model }) +
-      (tests ? D.Form({ x: O.test.x, y: O.test.y, rows: s === 5 && b < 2 ? [{}, {}, {}, {}] : [{ mark: 'ok' }, { mark: 'ok' }, { mark: 'bad' }, { mark: 'ok' }], highlight: hi.test }) : '') +
+      D.Model({ x: O.model.x, y: O.model.y, mat: s === 7 ? 'orange' : 'blue', highlight: hi.model, glow: hi.model }) +
+      (tests ? D.Form({ x: O.test.x, y: O.test.y, rows: s === 7 && b < 2 ? [{}, {}, {}, {}] : [{ mark: 'ok' }, { mark: 'ok' }, { mark: 'bad' }, { mark: 'ok' }], highlight: hi.test }) : '') +
       D.App({ x: O.bot.x, y: O.bot.y, highlight: hi.bot }) +
-      D.Person({ x: O.olivia.x, y: O.olivia.y, role: 'customer', cut: 'bob', wears: 'cardigan', hair: '#7C3F2A', shirt: '#3F6B7A', legs: '#4A4F5E', skin: 'light', face: phone ? 'right' : 'left', highlight: hi.olivia }) +
+      D.Person(Object.assign({ x: O.olivia.x, y: O.olivia.y, role: 'customer', face: phone ? 'right' : 'left', highlight: hi.olivia }, who[1])) +
       D.Docs({ x: O.policy.x, y: O.policy.y, highlight: hi.policy });
     var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: N[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
     var pk = '', anims = [], wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
@@ -51,60 +53,71 @@
     };
     var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
-      over += say('Can we train the model?', 0);
-      if (at(1)) over += note('src', 'habit: the labels', 'mint', 1);
-      if (at(2)) over += note('policy', 'fact: the fee', 'violet', 2);
+      over += say('Shall we train our own model?', 0);
+      if (at(1)) over += note('src', 'labels: a habit', 'mint', 1);
+      if (at(2)) over += note('policy', 'the fee: a fact', 'violet', 2);
       if (now(0)) go('bo', 'q', 'req');
-      if (now(1)) [0, 1, 2].forEach(function (i) { go('xm', 'e' + i, 'mine', { duration: 800, delay: 300 * i }); });
+      if (now(1)) go('xm', 'e', 'mine');
       if (now(2)) go('pb', 'f', 'msg');
     }
     if (s === 1) {
-      over += note('model', 'one narrow job', 'mint', 0);
-      if (at(1)) over += note('bot', 'a short prompt', 'mint', 1);
-      if (at(2)) over += note('src', 'SFT, DPO or RFT', 'violet', 2);
-      if (now(0) || now(2)) go('xm', 'e', 'mine');
-      if (now(1)) { go('mb', 'q', 'req'); go('mb', 'a', 'back', { back: true, delay: 1000 }); }
+      over += note('src', at(1) ? 'message + label' : '192 lines', at(1) ? 'mint' : 'violet', at(1) ? 1 : 0);
+      if (at(2)) over += note('model', 'no source', 'danger', 2);
+      if (now(0)) [0, 1, 2].forEach(function (i) { go('xm', 'e' + i, 'mine', { duration: 800, delay: 300 * i }); });
+      if (now(1)) go('xm', 'e', 'mine');
+      if (now(2)) { go('mb', 'q', 'req'); go('mb', 'a', 'back', { back: true, delay: 1000 }); }
     }
     if (s === 2) {
-      over += note('test', '1. measure', 'violet', 0);
-      if (at(1)) over += note('bot', '2. better prompt', 'sand', 1) + note('policy', '3. add facts', 'sand', 1);
-      if (at(2)) over += note('src', '4. train, for a gap', 'mint', 2);
-      if (now(0)) { go('tb', 'q', 'mine'); go('tb', 'a', 'back', { back: true, delay: 1000 }); }
-      if (now(1)) go('pb', 'f', 'msg');
-      if (now(2)) go('xm', 'e', 'mine');
+      over += say('What is the late fee?', 0);
+      if (at(1)) over += note('policy', at(2) ? 'new fee: $20' : 'the fee: $15', 'mint', at(2) ? 2 : 1);
+      if (now(0)) { go('bo', 'q', 'req'); go('pb', 'q2', 'req', { back: true, delay: 1000 }); }
+      if (now(1)) { go('pb', 'f', 'msg'); go('mb', 'f2', 'msg', { delay: 1000 }); }
+      if (now(2)) go('pb', 'f', 'msg');
     }
     if (s === 3) {
-      if (b < 2) over += note('model', 'frozen, for all three', 'violet', 0);
-      if (at(1)) over += note('src', 'one for each job', 'mint', 1);
-      if (at(2)) over += note('model', 'merged: test again', 'danger', 2);
-      if (now(1)) go('xm', 'e', 'mine');
-      if (now(2)) [0, 1, 2].forEach(function (i) { go('xm', 'e' + i, 'mine', { duration: 800, delay: 300 * i }); });
+      over += note('test', at(1) ? '46 of 48' : '48 messages', at(1) ? 'mint' : 'violet', at(1) ? 1 : 0);
+      if (at(1)) over += note('bot', 'better prompt', 'mint', 1);
+      if (at(2)) over += note('src', 'they wait', 'sand', 2);
+      if (now(0) || now(1)) { go('tb', 'q', 'mine'); go('tb', 'a', 'back', { back: true, delay: 1000 }); }
     }
     if (s === 4) {
-      if (b === 0) over += note('src', 'shut down', 'danger', 0);
-      if (at(1)) over += note('src', 'a Mac or a GPU', 'mint', 1);
-      if (at(2)) over += note('model', 'stays with her', 'mint', 2);
-      if (now(1)) go('xm', 'e', 'mine');
-      if (now(2)) go('mb', 'q', 'req');
+      over += note('model', 'one small job', 'mint', 0);
+      if (at(1)) over += note('bot', 'a short line', 'mint', 1);
+      if (now(0)) [0, 1, 2].forEach(function (i) { go('mb', 'q' + i, 'req', { duration: 800, delay: 300 * i }); });
+      if (now(1)) { go('mb', 'q', 'req'); go('mb', 'a', 'back', { back: true, delay: 1000 }); }
     }
     if (s === 5) {
+      over += note('src', ['message + label', 'better + worse', 'points'][b], ['mint', 'violet', 'sand'][b], b);
+      go('xm', 'e', 'mine');
+    }
+    if (s === 6) {
+      over += note('model', 'does not change', 'violet', 0);
+      if (at(1)) over += note('src', at(2) ? 'on your disk' : 'one for each job', 'mint', at(2) ? 2 : 1);
+      if (now(0)) go('mb', 'q', 'req');
+      if (now(1)) [0, 1, 2].forEach(function (i) { go('xm', 'e' + i, 'mine', { duration: 800, delay: 300 * i }); });
+    }
+    if (s === 7) {
       over += note('model', '88.8% right?', 'sand', 0);
-      if (b === 1) over += note('test', 'scored by a model', 'danger', 1);
       if (at(1)) over += note('src', 'the test inside?', 'danger', 1);
-      if (at(2)) over += note('test', 'her own, kept out', 'mint', 2);
+      if (at(2)) over += note('test', 'her own test', 'mint', 2);
       if (now(0)) go('mb', 'a', 'back', { back: true });
-      if (now(2)) { go('tb', 'q', 'mine'); go('tb', 'a', 'back', { back: true, delay: 1000 }); }
+      if (now(2)) { go('tb', 'q', 'mine'); go('mb', 'q2', 'req', { delay: 1000 }); go('mb', 'a', 'back', { back: true, delay: 2000 }); }
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Olivia runs a support bot. Training examples teach its model a habit, the labels. The policy text gives the bot a fact, the late fee.', 'Training fits one narrow job. The bot then needs only a short prompt. The kind of examples decides the kind of training.',
-        'Olivia measures the bot with test questions. Then she improves the prompt and adds the policy text. She trains last, and only for a gap.', 'Three adapters, one for each job, belong to one frozen model. A merge of all three needs a new test.',
-        'The training service of OpenAI is shut down. Olivia trains an open model on her Mac or on a rented GPU, and the result stays with her.', 'A vendor shows a model that is 88.8 percent right. Olivia checks who scored it and if the test was in the training, and she runs her own test.'][s] };
+      ['A manager asks for an own model. Training examples teach the model of the bot a habit, the labels. The help docs give the bot a fact, the late fee.',
+        'The training file goes to the model. Each line holds a message and its label. The bot asks the changed model, and the answer has no source.',
+        'A customer asks for the late fee. The bot reads the line in the help docs and sends it to the model. A new fee changes only the docs.',
+        'The bot runs 48 test messages. A better prompt gives more right labels, and the training examples wait.',
+        'One small job runs very often. The trained model needs only a short line in the prompt.',
+        'Three forms of data go to the model: a message and its label, a better and a worse reply, or points for each try.',
+        'Three adapters, one for each job, belong to one base model that does not change. They stay on your own disk.',
+        'A vendor offers a model that is 88.8 percent right. Nobody knows if the test was in its training, so Olivia runs her own test.'][s] };
   }
   window.LESSON_STAGE = { id: 'w11d3', title: 'When fine-tuning is worth it', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['training example or test', '#b79ce6'], ['policy text', '#efb041', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w11d3"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 17.08, "beats": [{"t": 0.5, "d": 4.933, "text": "The bot of Olivia picks wrong labels, and it also invents a late fee."}, {"t": 6.183, "d": 4.755, "text": "Training moves the weights a little for each example, so a label set becomes a habit."}, {"t": 11.687, "d": 4.093, "text": "A fee changes, so it stays in the policy that the bot reads for each question."}], "rule": ["insight", "Rule", "Fine-tune for habits, and use RAG for facts."]}, {"dur": 17.354, "beats": [{"t": 0.5, "d": 3.415, "text": "Training pays off for one narrow job that runs many times."}, {"t": 4.665, "d": 5.561, "text": "A small model then needs only a short prompt, so each call is cheaper and faster."}, {"t": 10.976, "d": 5.078, "text": "The data decides the kind of training: right examples, pairs of replies, or a grader."}], "rule": ["warn", "Watch out", "Pages of documents are not examples. Training needs an input and the exact output."]}, {"dur": 13.813, "beats": [{"t": 0.5, "d": 4.396, "text": "First, Olivia writes test questions, and she measures the bot as it is."}, {"t": 5.646, "d": 3.787, "text": "Then she improves the prompt, and she adds the policy if the bot needs facts."}, {"t": 10.183, "d": 2.33, "text": "She trains only for a gap that is still there."}], "rule": ["warn", "Rule", "Without a test, you cannot tell if the training helped."]}, {"dur": 17.215, "beats": [{"t": 0.5, "d": 4.651, "text": "Now Olivia has three jobs, and all three can share one frozen model."}, {"t": 5.901, "d": 4.711, "text": "Each job gets an adapter: a small file with its own test and its own version."}, {"t": 11.362, "d": 4.553, "text": "A merge puts all of them into one model, but it can do each job worse."}], "rule": ["tip", "Tip", "Start with separate adapters. You can take back one, and the others stay."]}, {"dur": 18.575, "beats": [{"t": 0.5, "d": 6.162, "text": "OpenAI rented out its training service, and in December 2026 it shut the service down."}, {"t": 7.412, "d": 5.453, "text": "So Olivia trains an open model, on her Mac or on a rented GPU."}, {"t": 13.615, "d": 3.66, "text": "The open model and the adapter that she trained stay with her."}], "rule": ["insight", "Key idea", "A vendor can withdraw what you rent. A file that you hold stays."]}, {"dur": 16.258, "beats": [{"t": 0.5, "d": 4.854, "text": "A vendor says that its small model is right in 88.8 percent of the cases."}, {"t": 6.104, "d": 4.451, "text": "But a second model gave the scores, and the test questions may be in the training."}, {"t": 11.305, "d": 3.652, "text": "So Olivia uses her own questions, and she keeps them out of the training."}], "rule": ["next", "Rule", "Ask who gave the scores, and if the training saw the test."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w11d3"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 13.904, "beats": [{"t": 0.5, "d": 3.096, "text": "The manager wants to train the model of the support bot."}, {"t": 4.346, "d": 4.049, "text": "The wrong labels are a habit, so training examples can repair them."}, {"t": 9.145, "d": 3.459, "text": "The late fee is a fact, so it comes from the help docs."}], "rule": ["insight", "Rule", "Ask first: will the right answer be another one next year?"]}, {"dur": 12.958, "beats": [{"t": 0.5, "d": 2.795, "text": "The training file goes to the model, line by line."}, {"t": 4.045, "d": 2.772, "text": "Each line holds a message and the label that a person gave."}, {"t": 7.566, "d": 4.092, "text": "The bot then asks the changed model, and no document stands behind the answer."}], "rule": ["warn", "Watch out", "A weight has no source that you can show to a customer."]}, {"dur": 13.074, "beats": [{"t": 0.5, "d": 3.808, "text": "A question about the fee comes in, and the bot looks into the help docs."}, {"t": 5.058, "d": 3.595, "text": "The line with the fee goes to the model, together with the question."}, {"t": 9.403, "d": 2.371, "text": "When the fee changes, only the document changes."}], "rule": ["tip", "Tip", "Check the number in the answer against the document."]}, {"dur": 16.104, "beats": [{"t": 0.5, "d": 3.42, "text": "Test messages with the right labels stand next to the bot."}, {"t": 4.67, "d": 5.153, "text": "A better prompt gives 46 right labels of 48, and before it was 35."}, {"t": 10.573, "d": 4.231, "text": "The examples for a training wait, until the test shows what is left."}], "rule": ["next", "Rule", "Do not tune the prompt with the test messages."]}, {"dur": 10.522, "beats": [{"t": 0.5, "d": 3.99, "text": "One small job runs very often, and its rules stay the same."}, {"t": 5.24, "d": 3.983, "text": "A trained model needs only a short line, so each call is cheaper."}], "rule": ["tip", "Tip", "Count the next training too. The base model goes away one day."]}, {"dur": 12.285, "beats": [{"t": 0.5, "d": 2.72, "text": "A message with its label teaches the model to copy."}, {"t": 3.97, "d": 2.942, "text": "A better and a worse reply teach it a tone."}, {"t": 7.662, "d": 3.324, "text": "A program that gives points teaches it to reach a goal."}], "rule": ["warn", "Watch out", "Pages of help text are not examples."]}, {"dur": 15.588, "beats": [{"t": 0.5, "d": 3.369, "text": "All three jobs share one base model that does not change."}, {"t": 4.619, "d": 3.897, "text": "Each job has its own adapter, and each one has its own test."}, {"t": 9.266, "d": 5.022, "text": "The hosted training of OpenAI is closed, so the files on your own disk matter."}], "rule": ["insight", "Key idea", "You can replace one adapter, and the other jobs do not notice."]}, {"dur": 15.107, "beats": [{"t": 0.5, "d": 4.266, "text": "A vendor offers a model with 88.8 percent right labels."}, {"t": 5.516, "d": 4.224, "text": "A second model gave this score, and nobody knows what the training saw."}, {"t": 10.49, "d": 3.317, "text": "So Olivia believes only a result on her own messages."}], "rule": ["next", "Rule", "Compare two models only on the same test."]}]} };
   window.LESSON_STAGE = keep;
 })();
