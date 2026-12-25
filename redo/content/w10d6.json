@@ -39,8 +39,8 @@
  "sections": [
   {
    "h": "Two endpoints, one bot",
-   "q": "Mia waits for her answer. How does she see the first words sooner?",
-   "body": "Send her the answer piece by piece. `w10/app_lesson6.py` does this with FastAPI, a Python web framework. It has two endpoints, and `GET /health` returns the provider and the model:\n\n| Endpoint | What it returns | For whom | Time on our test Mac |\n|---|---|---|---|\n| `POST /ask/stream` | The answer in pieces, as Server-Sent Events (SSE) | A person | First word after 57 ms |\n| `POST /ask` | The whole answer as one JSON object | Other services, tests, and output checks from Guardrails | Full answer after 2.1 s |\n\nWe measured with qwen3.5:4b and a question for a six-step answer. The server sends `reasoning_effort=\"none\"`, so the model does not think first. With thinking on, the first word came after 28 to 45 s.\n\nThe rules of any API apply here too:\n\n1. A Pydantic model checks the input. An empty question, or one over 2,000 characters, gets a 422 before any model call.\n2. Each request gets a 12-character request id. The server logs it and returns it.\n3. The model clients time out after 30 s with no data, also in the middle of a stream.\n\nThe server calls the model clients directly, not through `llm.py`, because a web server needs async calls. With them, one server waits on many replies at the same time. The provider, the model and your key still come from `llm.py`. The default is Ollama, with no key.\n\nThe bot has no docs yet, so it makes up its answers. In four runs it said that AutoPay runs daily, every 15 days, every 30 days, and on the 1st. It gets the help docs in w10d8.",
+   "q": "Who reads the answer: a person or a program?",
+   "body": "`w10/app_lesson6.py` serves the bot with FastAPI, a Python web framework. `GET /health` returns the provider and the model, and two endpoints give answers:\n\n| Endpoint | What it returns | For whom | Time on our test Mac |\n|---|---|---|---|\n| `POST /ask/stream` | The answer in pieces, as Server-Sent Events (SSE) | A person | First word after 57 ms |\n| `POST /ask` | The whole answer as one JSON object | Other services, tests, and output checks from Guardrails | Full answer after 2.1 s |\n\nWe measured with qwen3.5:4b and a question for a six-step answer. The server sends `reasoning_effort=\"none\"`, so the model does not think first. With thinking on, the first word came after 28 to 45 s.\n\nThe rules of any API apply here too:\n\n1. A Pydantic model checks the input. An empty question, or one over 2,000 characters, gets a 422 before any model call.\n2. Each request gets a 12-character request id. The server logs it and returns it.\n3. The model clients time out after 30 s with no data, also in the middle of a stream.\n\nThe server calls the model clients directly, not through `llm.py`, because a web server needs async calls. With them, one server waits on many replies at the same time. The provider, the model and your key still come from `llm.py`. The default is Ollama, with no key.\n\nThe bot has no docs yet, so it makes up its answers. In four runs it said that AutoPay runs daily, every 15 days, every 30 days, and on the 1st. It gets the help docs in w10d8.",
    "refs": [
     {
      "title": "Server-Sent Events (FastAPI docs)",
@@ -48,12 +48,6 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "wait",
-    "title": "The stream shows the first word in 57 ms, and the JSON endpoint waits for the whole answer",
-    "lead": "One question, three times on each endpoint.",
-    "caption": "Medians of three runs on our test Mac, qwen3.5:4b. Your times can be different."
-   },
    "try": {
     "title": "Call both endpoints with curl",
     "minutes": 5,
@@ -67,21 +61,15 @@
    "next": "What does one streamed answer look like on the wire?",
    "steps": [
     1,
-    6
+    7
    ],
-   "still": "5.4"
+   "still": "6.9"
   },
   {
    "h": "One answer, many events",
    "q": "What does one streamed answer look like on the wire?",
-   "body": "One stream is one HTTP response with the type `text/event-stream`. Each event is a few text lines and a blank line. The answer for Mia had a start event, 23 token events and a done event:\n\n```text\nHTTP/1.1 200 OK\ncontent-type: text/event-stream; charset=utf-8\ncache-control: no-cache\nx-accel-buffering: no\n\nevent: start\ndata: {\"request_id\": \"decaab436154\"}\n\nevent: token\ndata: \"Auto\"\n```\n\n[FastAPI has SSE since version 0.135.0](https://fastapi.tiangolo.com/tutorial/server-sent-events/), and the labs use 0.162.0. Set `response_class=EventSourceResponse` and `yield` one `ServerSentEvent` for each event:\n\n| Field | What it holds |\n|---|---|\n| `event` | A name for the client, such as `token` or `error` |\n| `data` | The content. FastAPI always encodes it as JSON |\n| `raw_data` | Text that goes out unchanged, such as `[DONE]` |\n| `id` and `retry` | For a client that reconnects |\n\nFastAPI also sets two headers. `no-cache` stops caches from storing the stream, and `X-Accel-Buffering: no` tells Nginx not to buffer it. After 15 s with no event, FastAPI sends a `: ping` comment, so a proxy keeps the connection open.\n\nIf Mia closes the page, the server must stop the model, because each token costs time or money. On our test Mac, a full answer took 19.7 s and 861 token events. When the client left after 20 events, Ollama ended that request at 0.47 s.\n\nThe `finally` block in `tokens()` closes the model stream. A copy without it also stopped, because FastAPI cancels the task. Keep the block, so the close does not depend on the framework.",
+   "body": "One stream is one HTTP response with the type `text/event-stream`. Each event is a few text lines and a blank line. The answer for Mia had a start event, 23 token events and a done event:\n\n```text\nHTTP/1.1 200 OK\ncontent-type: text/event-stream; charset=utf-8\ncache-control: no-cache\nx-accel-buffering: no\n\nevent: start\ndata: {\"request_id\": \"decaab436154\"}\n\nevent: token\ndata: \"Auto\"\n```\n\n[FastAPI has SSE since version 0.135.0](https://fastapi.tiangolo.com/tutorial/server-sent-events/), and the labs use 0.162.0. Set `response_class=EventSourceResponse` and `yield` one `ServerSentEvent` for each event:\n\n| Field | What it holds |\n|---|---|\n| `event` | A name for the client, such as `token` or `error` |\n| `data` | The content. FastAPI always encodes it as JSON |\n| `raw_data` | Text that goes out unchanged, such as `[DONE]` |\n| `id` and `retry` | For a client that reconnects |\n\nFastAPI also sets two headers. `no-cache` stops caches from storing the stream, and `X-Accel-Buffering: no` tells Nginx not to buffer it. After 15 s with no event, FastAPI sends a `: ping` comment, so a proxy keeps the connection open.\n\nLook at the log of Ollama to see that the model stops. On our test Mac, a long answer had 861 token events, and its request took 19.7 s. For a client that left after 20 events, the log shows a request of 0.47 s. The task at the end gives the place of this log.\n\nThe `finally` block in `tokens()` closes the model stream. A copy without it also stopped, because FastAPI cancels the task. Keep the block, so the close does not depend on the framework.",
    "refs": [],
-   "fig": {
-    "id": "wire",
-    "title": "One stream is a 200, three headers and named events",
-    "lead": "The real response to one question, from the top.",
-    "caption": "From `curl -sN -i` on our test Mac. The 23 token events are one row here."
-   },
    "try": {
     "title": "Stream from FastAPI with curl",
     "minutes": 4,
@@ -94,15 +82,15 @@
    },
    "next": "The model stops in the middle of an answer. How does Mia find out?",
    "steps": [
-    7,
+    8,
     9
    ],
-   "still": "7.6"
+   "still": "8.9"
   },
   {
    "h": "Failed after the 200",
    "q": "The model stops in the middle of an answer. How does Mia find out?",
-   "body": "When the model stops in the middle, the server must tell Mia inside the stream. The status line goes out with the headers, before the first event. So a later failure cannot become a 5xx, as it does on a JSON endpoint.\n\n`w10/cut_proxy.py` stands between the server and Ollama, and it cuts each answer after 8 chunks. The client got this:\n\n1. `HTTP/1.1 200 OK` and a start event with the request id.\n2. Eight token events: \"AutoPay runs automatically at the end of\".\n3. An error event: \"The answer stopped early. Please retry.\", with the same request id.\n\nThe server log had the same id: `request abe73532db54 failed mid-stream: APIConnectionError('Connection error.')`. The access log still says 200. So the server needs two events:\n\n- `error`, from the `except` branch, with a short message and the request id.\n- `done`, at the end of each good stream.\n\nA stream with neither `done` nor `error` is also a failure, because a dropped connection looks like that. `w10/client.py` reads the stream as a web page does. It prints the error and exits with code 1.\n\nA paid API fails the same way. [The streaming docs of Claude](https://platform.claude.com/docs/en/build-with-claude/streaming) say that an `overloaded_error` can arrive in the event stream. Without a stream, the same error is an HTTP 529.\n\nThe docs also describe a recovery for plain text. Send a new request with the partial text and an instruction to continue. Tool use and thinking blocks cannot be partly recovered, so retry the whole call.",
+   "body": "The two endpoints fail in two ways. `POST /ask` waits for the full answer, so it can still send a 502. `POST /ask/stream` cannot, because its 200 is out before the model starts.\n\nMake this failure on your Mac with `w10/cut_proxy.py`. The client got this:\n\n1. `HTTP/1.1 200 OK` and a start event with the request id.\n2. Eight token events: \"AutoPay runs automatically at the end of\".\n3. An error event: \"The answer stopped early. Please retry.\", with the same request id.\n\nThe server log had the same id: `request abe73532db54 failed mid-stream: APIConnectionError('Connection error.')`. The access log still says 200. So the server needs two events:\n\n- `error`, from the `except` branch, with a short message and the request id.\n- `done`, at the end of each good stream.\n\nA stream with neither `done` nor `error` is also a failure, because a dropped connection looks like that. `w10/client.py` reads the stream as a web page does. It prints the error and exits with code 1.\n\nA paid API fails the same way. [The streaming docs of Claude](https://platform.claude.com/docs/en/build-with-claude/streaming) say that an `overloaded_error` can arrive in the event stream. Without a stream, the same error is an HTTP 529.\n\nThe docs also describe a recovery for plain text. Send a new request with the partial text and an instruction to continue. Tool use and thinking blocks cannot be partly recovered, so retry the whole call.",
    "refs": [
     {
      "title": "Streaming messages (Claude docs)",
@@ -114,7 +102,8 @@
     "id": "cut",
     "title": "The client gets 200 in both failures, and only the error event tells it",
     "lead": "Two failures of one request, as the client saw them.",
-    "caption": "Left: `OLLAMA_URL` points at a closed port. Right: `cut_proxy.py` cuts the answer after 8 chunks. Both on our test Mac."
+    "caption": "Left: `OLLAMA_URL` points at a closed port. Right: `cut_proxy.py` cuts the answer after 8 chunks. Both on our test Mac.",
+    "why": "the second failure: no model at all, so the error event comes before the first word"
    },
    "try": {
     "title": "Cut a stream on purpose",
@@ -132,12 +121,12 @@
     10,
     13
    ],
-   "still": "11.8"
+   "still": "12.9"
   },
   {
    "h": "One layer retries",
    "q": "A failed answer needs a second try. Which layer makes it?",
-   "body": "Give retries to one layer only, because two layers multiply their calls. The SDKs `anthropic` and `openai` both make 2 retries by default. The outer loop in our test stands in for Temporal, which also retries a failed activity.\n\n`w10/retry_count.py` counts the calls of one request. A fake API on your Mac answers each call with 529. With one attempt, the SDK default made 3 calls in 1.2 s, and `max_retries=0` made 1. With 5 outer attempts, the default made 15 calls in 7.0 s, and `max_retries=0` made 5.\n\nThe [default policy of Temporal](https://docs.temporal.io/encyclopedia/retry-policies) has no limit on attempts. So inside an activity, set the SDK to `max_retries=0`, and give Temporal a `maximum_attempts`. The lesson Durable agents with Temporal shows the activity.\n\nNot every error is worth a retry. The Anthropic SDK retries a 408, a 409, a 429 and each 5xx, and it obeys `retry-after`. [The errors page of Claude](https://platform.claude.com/docs/en/api/errors) gives these codes:\n\n| Code | What to do |\n|---|---|\n| 429 `rate_limit_error` | Wait and retry. At the monthly spend cap it has no `retry-after`, and a retry fails again |\n| 529 `overloaded_error` | The API is busy. Retry with backoff |\n| 500 `api_error`, 504 `timeout_error` | Retry a few times. Do not retry a 500 when `x-should-retry` is `false` |\n| 413 `request_too_large` | Do not retry. The request is too big |\n\nLog the `request-id` header of each Claude response next to your own request id. Support asks for it.",
+   "body": "Look for the retries that you did not write. The SDKs `anthropic` and `openai` both make 2 retries by default. The outer loop in our test stands in for Temporal, which also retries a failed activity.\n\n`w10/retry_count.py` counts the calls of one request. A fake API on your Mac answers each call with 529. With one attempt, the SDK default made 3 calls in 1.2 s, and `max_retries=0` made 1. With 5 outer attempts, the default made 15 calls in 7.0 s, and `max_retries=0` made 5.\n\nThe [default policy of Temporal](https://docs.temporal.io/encyclopedia/retry-policies) has no limit on attempts. So inside an activity, set the SDK to `max_retries=0`, and give Temporal a `maximum_attempts`. The lesson Durable agents with Temporal shows the activity.\n\nNot every error is worth a retry. The Anthropic SDK retries a 408, a 409, a 429 and each 5xx, and it obeys `retry-after`. [The errors page of Claude](https://platform.claude.com/docs/en/api/errors) gives these codes:\n\n| Code | What to do |\n|---|---|\n| 429 `rate_limit_error` | Wait and retry. At the monthly spend cap it has no `retry-after`, and a retry fails again |\n| 529 `overloaded_error` | The API is busy. Retry with backoff |\n| 500 `api_error`, 504 `timeout_error` | Retry a few times. Do not retry a 500 when `x-should-retry` is `false` |\n| 413 `request_too_large` | Do not retry. The request is too big |\n\nLog the `request-id` header of each Claude response next to your own request id. Support asks for it.",
    "refs": [
     {
      "title": "Errors (Claude API docs)",
@@ -150,12 +139,6 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "retries",
-    "title": "Two retry layers multiply: 5 outer attempts of 3 SDK tries make 15 calls",
-    "lead": "Model calls for one request, when the API stays busy.",
-    "caption": "From `w10/retry_count.py` on our test Mac. A fake API answers each call with 529, so no call leaves the Mac."
-   },
    "try": {
     "title": "Count the calls of one request",
     "minutes": 3,
@@ -168,14 +151,14 @@
    "next": "Your team also runs Quarkus. Does the same design work there?",
    "steps": [
     14,
-    16
+    14
    ],
-   "still": "15.2"
+   "still": "14.6"
   },
   {
    "h": "The same rule on Quarkus",
    "q": "Your team also runs Quarkus. Does the same design work there?",
-   "body": "The same design works on Quarkus: the error must travel inside the stream. We did not run Quarkus for this lesson, so the names below come from the docs.\n\nThe endpoint is a REST method that returns a Mutiny `Multi`, a stream of items. The [Quarkus REST guide](https://quarkus.io/guides/rest#streaming-support) gives the pieces:\n\n- `@Produces(MediaType.SERVER_SENT_EVENTS)` makes the method an SSE endpoint.\n- `@RestStreamElementType(MediaType.APPLICATION_JSON)` sends each item as JSON.\n- `Multi<OutboundSseEvent>` as the return type gives named events.\n- `RestMulti` lets you set headers and the status code.\n\nA Quarkus LangChain4j AI service can return `Multi<String>`, token by token ([AI services docs](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html)). So the REST method only maps tokens to events.\n\n**Exception mappers do not run on a streamed response**, because a part of it can already be written. So the `ExceptionMapper` that makes your tidy JSON errors stays silent.\n\nRecover inside the `Multi`, as `app_lesson6.py` does inside its generator. `onFailure().recoverWithItem(...)` turns the failure into one last item. The client then gets that item and the completion signal, say the [Mutiny docs](https://smallrye.io/smallrye-mutiny/latest/tutorials/handling-failures/). The Kotlin box below has this line in `AskResource`.",
+   "body": "We did not run Quarkus for this lesson, so the names below come from the docs.\n\nThe endpoint is a REST method that returns a Mutiny `Multi`, a stream of items. The [Quarkus REST guide](https://quarkus.io/guides/rest#streaming-support) gives the pieces:\n\n- `@Produces(MediaType.SERVER_SENT_EVENTS)` makes the method an SSE endpoint.\n- `@RestStreamElementType(MediaType.APPLICATION_JSON)` sends each item as JSON.\n- `Multi<OutboundSseEvent>` as the return type gives named events.\n- `RestMulti` lets you set headers and the status code.\n\nA Quarkus LangChain4j AI service can return `Multi<String>`, token by token ([AI services docs](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html)). So the REST method only maps tokens to events.\n\n**Exception mappers do not run on a streamed response**, because a part of it can already be written. So the `ExceptionMapper` that makes your tidy JSON errors stays silent.\n\nRecover inside the `Multi`, as `app_lesson6.py` does inside its generator. `onFailure().recoverWithItem(...)` turns the failure into one last item. The client then gets that item and the completion signal, say the [Mutiny docs](https://smallrye.io/smallrye-mutiny/latest/tutorials/handling-failures/). The Kotlin box below has this line in `AskResource`.",
    "refs": [
     {
      "title": "Streaming support (Quarkus REST guide)",
@@ -197,7 +180,8 @@
     "id": "mapper",
     "title": "On a Quarkus stream only the Multi speaks, so recover inside it",
     "lead": "The same failure, with and without a recovery item.",
-    "caption": "From the Quarkus REST guide and the Mutiny docs. Not run in this lesson."
+    "caption": "From the Quarkus REST guide and the Mutiny docs. Not run in this lesson.",
+    "why": "what the client gets on Quarkus with no recovery, item by item"
    },
    "try": {
     "title": "Stream SSE from Quarkus (not run in this lesson)",
@@ -218,10 +202,10 @@
    },
    "next": "The review in w10d7 joins all layers of this section in one small file. Then w10d8 puts a chat page with sources on this stream.",
    "steps": [
-    17,
+    15,
     18
    ],
-   "still": "17.7"
+   "still": "15.9"
   }
  ],
  "analogy": "Streaming a reply is like a live radio report of a match. You hear each moment when it happens, and you do not wait for the report in the paper.\n\nIf the signal drops, the station cannot take back what you heard. It can only come back on air and say that the signal dropped. That is the error event.\n\nThe analogy breaks in one place. A listener notices silence, and a program does not. So each stream ends with a done event or an error event.",
@@ -469,6 +453,6 @@
   ]
  },
  "form": "one-video",
- "lead": "Mia asks the help chat of her bill app: \"When does AutoPay run?\" A few words appear, and then the answer stops. The server log says 200, so it does not show the failure.",
+ "lead": "Mia asks the help chat of her bill app: \"When does AutoPay run?\" A few words appear, and then the answer stops. The access log says 200, so nobody in the team sees the failure. The server must report it.",
  "video": "w10d6-concept"
 }

@@ -1,242 +1,209 @@
 # User feedback: signals, design and traps: storyboard
 
-**Claim:** Use feedback to choose which answers to read, and let your tests decide if the bot is good.
+**Claim:** Few people vote, and the ones who do are not typical; so read what people do after an answer, use it to choose the traces that you read, and let tests decide what is right.
 
-**The idea:** Mia gets a wrong date from the help chat of a bill app, and she leaves without a vote. A restaurant has the same problem: almost nobody fills in the comment card, but the cook sees each plate that comes back. In the app, the plates are what users do: they copy, they stop, they ask again. Each sign leads to one answer, and the worst answers become tests.
+**The idea:** A bot gives a wrong date, nobody votes, and the dashboard shows no problem. Emma reads the signals in the logs: copies, stops, repeats. She sees why the votes mislead, opens the trace of the worst answer, and turns it into a test. The comparison comes one time: a cook who looks at the plates that come back.
 
 | Real thing | In the story |
 |---|---|
 | The vote with the thumbs | The comment card |
-| What users do after an answer | The plates that come back |
-| One answer of the bot | One dish |
+| The signals | The plates that come back |
+| One answer | One dish |
+| You | The cook |
 
 ## Where the comparison stops
 
-1. A plate does not show how the meal was made. Each answer has a full record of its steps. Step 4 says it.
-2. The logs of the week are practice logs. All the numbers come from them.
-3. The signs are only hints. Step 8 shows two of them with another meaning.
+1. The restaurant is in step 3, and step 4 gives each part its place. All other steps show software.
+2. A plate does not show how the dish was made. Each answer of a bot has a trace.
+3. The logs are made up for practice (feedback/make_fake_logs.py). All numbers come from real runs of feedback/signals.py and feedback/bias_check.py on these logs.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A wrong answer, no vote | Flat | 30 s |
-| 2 | The comment card | 3D | 16 s |
-| 3 | The plates come back | 3D | 22 s |
-| 4 | Each part in your app | Both | 24 s |
-| 5 | How rare is a vote? | Flat | 18 s |
-| 6 | Ask late, ask for one tap | Flat | 35 s |
-| 7 | What users do | Flat | 20 s |
-| 8 | One sign can mean two things | Flat | 27 s |
-| 9 | Each sign knows its answer | Flat | 13 s |
-| 10 | Which answer gets the bad mark? | Flat | 15 s |
-| 11 | The answer before it | Flat | 23 s |
-| 12 | What the script misses | Flat | 25 s |
-| 13 | One hundred percent on day six | Flat | 22 s |
-| 14 | Upset users click more | Flat | 28 s |
-| 15 | Do not chase the thumbs | Flat | 15 s |
-| 16 | Feedback tells you where to read | Flat | 25 s |
-| 17 | From a trace to a test | Flat | 23 s |
-| 18 | Find the answers that nobody marked | Flat | 30 s |
+| 1 | The fault that nobody reported |  | 37 s |
+| 2 | What the dashboard shows |  | 34 s |
+| 3 | The plates come back |  | 28 s |
+| 4 | What each part means |  | 18 s |
+| 5 | How to ask for a vote |  | 30 s |
+| 6 | What people do |  | 30 s |
+| 7 | Wait for several signals |  | 29 s |
+| 8 | The next message is a judge |  | 27 s |
+| 9 | A small script finds the repeat |  | 33 s |
+| 10 | Who gives a vote? |  | 29 s |
+| 11 | One hundred percent in one night |  | 33 s |
+| 12 | From a signal to a test |  | 32 s |
+| 13 | Which feedback do you need? |  | 28 s |
+| 14 | Dos and don’ts |  | 42 s |
+| 15 | The whole picture, and your turn |  | 31 s |
 
-Total: about 6:51.
+Total: about 7:41.
 
-### 1. A wrong answer, no vote
+### 1. The fault that nobody reported
 
-**Picture:** The chat with the two thumbs, the dashboard that shows only votes, and the question of the video.
+**Picture:** A customer with a phone. At the right, a floor with sixty solid tiles, each one is an answer. Only five tiles stand up, the ones with a vote, and the dashboard counts only them. At the name of the topic, a wave of light goes over the floor, and the wrong answers rise and turn to clay.
 
-1. Mia asks the help chat when AutoPay takes the money, and the bot gives a wrong date.
-2. Two thumbs appear under the answer.
-3. Mia does not touch them, and she leaves.
-4. The dashboard of your team shows only the thumbs.
-5. So nobody sees this fault.
-6. Most users are like Mia.
-7. They do not vote, but they still tell you something.
-8. So how do you find the bad answers, when almost nobody votes?
-9. Keep that question in mind.
+1. A customer asks your bot when the automatic payment takes the money.
+2. The bot gives a wrong date, so the account is empty on that day, and the payment fails.
+3. Two thumbs stand under the answer, but the customer does not touch them.
+4. So your dashboard shows no problem, and the next customers get the same wrong date.
+5. In our practice logs, only eight of a hundred answers got a vote.
+6. The cure is a second kind of user feedback: the things that people do after an answer.
+7. In this video, you read these signals, learn why votes mislead, and turn one signal into a test.
 
-### 2. The comment card
+### 2. What the dashboard shows
 
-**Picture:** The restaurant with a card on each table. Ten cards, one with words on it.
+**Picture:** Emma at the left. The dashboard with one number. Next to it, the practice logs: answers, votes and the share of votes.
 
-1. Mia knows this from a restaurant.
-2. On each table lies a comment card, and almost nobody writes on it.
-3. The guests who write are mostly very happy or very angry.
-4. So the owner cannot learn much from the cards alone.
+1. Emma is a developer, and her team looks at one number: the share of thumbs up.
+2. To see how good this number is, she takes the practice logs of one week.
+3. They are made up, but they have the same form as the logs of a real chat app.
+4. The week has about eighteen hundred answers, and fewer than a hundred and forty have a vote.
+5. The share of answers with a vote is the coverage, and here it is eight percent.
+6. So for each answer with a vote, about twelve others say nothing on the dashboard.
 
 ### 3. The plates come back
 
-**Picture:** The kitchen with the cook. Three plates, three signs.
+**Picture:** A restaurant: a guest, a comment card on the table, and the cook who sees the plates that come back.
 
-1. But the cook sees each plate that comes back.
-2. An empty plate is a good sign.
-3. A half full plate is a warning.
-4. And a plate that a guest sends back is a clear failure.
-5. One plate can mislead: perhaps the guest was not hungry.
-6. So the cook looks for the same dish on many plates.
+1. A cook knows this problem from the restaurant.
+2. On each table lies a comment card, but almost nobody writes on it.
+3. The guests who write are mostly very happy or very angry.
+4. But the cook sees each plate that comes back to the kitchen.
+5. An empty plate is a good sign, and a full one is a bad sign.
+6. One plate can mislead, because perhaps the guest was not hungry, so the cook looks at many plates.
 
-### 4. Each part in your app
+### 4. What each part means
 
-**Picture:** Three rows: the thing of the restaurant at the left, the part of the app at the right.
+**Picture:** A table with four rows: in the restaurant, in your app.
 
-1. Now give each part a place in your app.
-2. The comment card is the vote with the thumbs.
-3. The plates are what users do: they copy, they stop, they ask again.
-4. The dish is one answer of your bot.
-5. One thing is better in your app.
-6. A plate does not show how the meal was made, but each answer has a full record.
+1. The comment card is the vote with the thumbs.
+2. The plates are the signals: things that people do after an answer.
+3. The dish is one answer of your bot.
+4. And the cook is you, but you have more: each answer has a record of how it was made.
 
-### 5. How rare is a vote?
+### 5. How to ask for a vote
 
-**Picture:** One long bar for all answers. The part with a vote is small.
+**Picture:** A phone with a chat: the answer comes, then two thumbs, then one question after a payment.
 
-1. First, how rare is a vote?
-2. The lab has practice logs of one week.
-3. They are made up.
-4. Of one thousand seven hundred and eighty-three answers, one hundred and thirty-eight got a thumb.
-5. That is about eight percent, and this share is called the coverage.
+1. A vote is still the clearest sign, because a person gives it on purpose.
+2. But each tap is work, so ask at the right moment.
+3. Do not ask while the answer still comes in, because nobody has read it yet.
+4. After the answer, show two thumbs, so that one tap is enough.
+5. After a full job, such as a payment, you can ask one question: did this work for you?
+6. And say what happens with a vote, because then more people give one.
 
-### 6. Ask late, ask for one tap
+### 6. What people do
 
-**Picture:** Three moments and what the page shows, then three rules.
+**Picture:** Four cards: copy, a new answer, stop, a changed text. Each one with a meaning.
 
-1. A vote is still the clearest signal, because a person tells you on purpose.
-2. But each tap is work, so ask with care.
-3. Ask nothing while the answer streams, because nobody knows yet if it is good.
-4. After the answer, show two thumbs, and one tap is enough.
-5. After a full task, such as a scheduled payment, you can ask one question.
-6. Did this get it done?
-7. A comment stays optional.
-8. And tell people what their feedback changes.
-9. Ask late, ask for one tap, and always show the coverage next to the rate.
+1. Now to the signals, because each user gives them, and you do not have to ask.
+2. If a person copies the answer, it was probably good.
+3. If a person clicks for a new answer, the first one probably missed the point.
+4. If a person stops the answer, it probably went the wrong way.
+5. And if a person changes a text that the bot wrote, the change shows exactly what was wrong.
+6. Your app writes each signal into the log, with the number of the answer.
 
-### 7. What users do
+### 7. Wait for several signals
 
-**Picture:** Four actions row by row, each with what it often means.
+**Picture:** Seven days as columns of solid blocks. On days three and four, three signals grow together, and the copies fall.
 
-1. Mia did not vote, but every user leaves signs.
-2. You do not have to ask for them.
-3. A copy often means that the answer was good.
-4. A stop, or a click for a new answer, often means that it missed.
-5. If a person edits a draft, the edit shows exactly what was wrong.
+1. But one signal can mean two things.
+2. Perhaps a person copies a wrong answer, only to send it with a complaint.
+3. Perhaps a person stops an answer, only because it was too long.
+4. So look for several signals that move together, as on day three and day four of the practice week.
+5. More people want a new answer, more people ask again, and more people complain.
+6. At the same time, fewer people copy, and this is much stronger than one signal alone.
 
-### 8. One sign can mean two things
+### 8. The next message is a judge
 
-**Picture:** The other meaning of a copy and of a stop. Then three signs on day four, next to a normal day.
+**Picture:** Four solid blocks: question, answer, the same question again, a new answer. The mark goes back to the first answer.
 
-1. But each sign can mean two things.
-2. Perhaps a user copies a wrong answer into a complaint.
-3. Perhaps a user stops because the answer was only too long.
-4. So wait for several signs that move together.
-5. In the practice week, day four shows this.
-6. More people ask for a new answer, more people ask again in other words, and fewer people copy.
-7. That is much stronger than one sign alone.
+1. The strongest signal is often the next message.
+2. A customer asks: how much is the late fee, and the bot answers.
+3. Then the customer asks the same thing again, in other words.
+4. Which answer does this second question judge, the one before it or the one after it?
+5. The one before it, because it did not help.
+6. So write the bad mark to the first answer, and the new answer has no mark yet.
 
-### 9. Each sign knows its answer
+### 9. A small script finds the repeat
 
-**Picture:** The log with the trace id, and the trace that it leads to.
+**Picture:** Two questions as rows of word blocks. Three words are in both. Three of seven is zero point four three. Then a repeat that the script misses.
 
-1. Each sign goes to the logs with the trace id of its answer.
-2. The trace is the full record of that request, and you need it soon.
-3. Never trust one signal alone.
+1. A small script can find such a repeat, with no model.
+2. It leaves out very short words, and then it counts the words that are in both questions.
+3. Here, the words the, late and fee are in both, and together there are seven different words.
+4. Three of seven is zero point four three, over the limit of zero point four, so this is a repeat.
+5. But another customer uses completely different words, and the script misses it.
+6. Larger teams use a small model for this job, but the script is a good start.
 
-### 10. Which answer gets the bad mark?
+### 10. Who gives a vote?
 
-**Picture:** Two questions and two answers. A question mark at each answer.
+**Picture:** Two glass trays: all answers with twenty percent clay, the answers with a vote with forty-five percent clay.
 
-1. Now think of a user who stays in the chat, and asks the same thing again in new words.
-2. Pause, and make a guess.
-3. Which answer gets the bad mark: the one before this message, or the one after it?
-
-### 11. The answer before it
-
-**Picture:** The mark goes to the first answer. The two questions, word by word, and the score.
-
-1. The one before.
-2. The second question tells you that the first answer failed.
-3. The new answer has no judgment yet.
-4. A small script can find such a repeat.
-5. It counts the words that both questions share, and divides them by all the different words.
-6. If the result is over a line, here zero point four, it counts as a repeat.
-
-### 12. What the script misses
-
-**Picture:** A repeat with other words. Then a complaint, and the wish for a person.
-
-1. This method is crude.
-2. In the lab, it misses a repeat about the late fee, because the user chose other words.
-3. So bigger teams ask a small model to label the messages.
-4. Other messages also judge the answer before them.
-5. A complaint is the clearest one.
-6. If the user asks for a person, the bot failed.
-7. Charge the next message to the answer before it.
-
-### 13. One hundred percent on day six
-
-**Picture:** The rate for each day, then the new page that hides the thumbs.
-
-1. On day six of the practice week, the thumbs up rate jumps to one hundred percent.
-2. Is the bot better now?
-3. No.
-4. On that day, a new page went out.
-5. It shows the thumbs only after a user copies the answer.
-6. So only pleased users can vote.
-7. The bot is the same.
-
-### 14. Upset users click more
-
-**Picture:** Two bars with one scale. Then two replies, and which one gets the thumb.
-
-1. The opposite also happens.
-2. In the full week, twenty percent of all answers were bad.
+1. Now back to the votes, because the ones that you get can mislead.
+2. In the practice week, twenty percent of all answers were bad.
 3. But among the answers with a vote, it was forty-five percent.
-4. Upset users click more.
-5. People also vote for style.
-6. A long, sure and friendly answer can beat a correct one.
-7. For a bill-pay bot, this is the worst trap.
-8. A user likes to hear that no late fee exists, also when that is false.
+4. Angry people click more often, so the votes do not show the normal user.
+5. This is called selection bias: the people who answer are different from the people who do not.
+6. And a long and friendly answer gets a thumbs up, also when it is false.
 
-### 15. Do not chase the thumbs
+### 11. One hundred percent in one night
 
-**Picture:** Two goals for the bot, the few voters in a crowd, and two versions of the page.
+**Picture:** The rate of thumbs up for seven days as solid columns. On day six it jumps to 100. Then the new page: the thumbs come only after a copy.
 
-1. So do not tune the bot to get more thumbs.
-2. You get answers that please people, and not answers that are right.
-3. The votes describe the voters.
-4. Compare rates only within one version of the page.
+1. On day six, the share of thumbs up jumps to one hundred percent.
+2. Is the bot better now? Emma looks at the signals, and they are the same as before.
+3. Then she finds the cause: on that day, a new version of the page went live.
+4. It shows the thumbs only after a person copies the answer, so almost only happy people can vote.
+5. So compare a rate only with the same version of the page.
+6. And do not tune the bot for more thumbs, or it learns to please people, and not to be right.
 
-### 16. Feedback tells you where to read
+### 12. From a signal to a test
 
-**Picture:** Four signals lead to one trace. The answer and the help text side by side.
+**Picture:** A path of solid blocks: signal, trace, cause, test. The wrong date in the trace and the right one in the help text.
 
-1. So what is feedback good for?
-2. It tells you where to read.
-3. Each signal has a trace id, so it leads to one answer.
-4. In the lab, the worst answer got a thumbs down, a stop, a new try and a repeat.
-5. You open its trace.
-6. The bot said that AutoPay runs on the due date.
-7. The help text says two days before.
+1. So what is all this feedback good for? It tells you where to read.
+2. A script gives each answer points for its bad signals, and one answer is at the top.
+3. This customer stopped it and asked again, so Emma opens its trace, the record of each step.
+4. The bot said: on the due date, but the help page says: two days before it.
+5. She writes a test with this question and the right date.
+6. If somebody changes the bot, this test shows at once if the fault comes back.
 
-### 17. From a trace to a test
+### 13. Which feedback do you need?
 
-**Picture:** The test case with its fact. Then the list of traces to read.
+**Picture:** Three questions with an answer.
 
-1. Now this question becomes a test case, with the right fact in it.
-2. When somebody changes the bot, the test tells you if the fault is gone.
-3. Read the worst traces first.
-4. Then read a few random ones with no vote, because voters are not typical.
-5. Feedback picks the traces that you read.
-6. The tests judge the bot.
+1. Which feedback do you need? Ask three questions.
+2. Do you want to know where the bot fails?
+3. Then sort the answers by their signals, and read the worst ones.
+4. Do you want to know if a change made the bot better?
+5. Then run your tests, because a vote does not say what is right.
+6. Do you want to know if people like the page?
+7. Then ask them, with one tap, after the job is done.
 
-### 18. Find the answers that nobody marked
+### 14. Dos and don’ts
 
-**Picture:** The rules row by row, then the lab.
+**Picture:** Two columns, each line with its reason.
 
-1. How do you find the bad answers, when almost nobody votes?
-2. You read what people do, and you follow each signal to its trace.
-3. Ask for one tap, after the answer.
-4. Wait for several signs that move together.
-5. Charge a repeat to the answer before it.
-6. And do not use the thumbs as your score, because they describe the voters.
-7. Now go to the lab on the page.
-8. Find what broke on day three, and write two tests for it.
+1. Four things help.
+2. Show the coverage next to each rate, because a rate of a few votes says little.
+3. Write each signal with the number of its answer, because you want to open the trace later.
+4. Read some answers with no signal too, because voters are not the normal users.
+5. Make a test from each real fault, because then it cannot come back in silence.
+6. And do not do these three things.
+7. Do not trust one signal alone, because it can mean two things.
+8. Do not use the thumbs as your score, because people vote for friendly answers too.
+9. Do not send the full chat to another company with a vote, because it can hold private data.
+
+### 15. The whole picture, and your turn
+
+**Picture:** The full path as solid blocks: answer, signals, the worst answers, trace, test. Under it, one task for the project of the viewer.
+
+1. So the wrong date from the start does not stay hidden.
+2. Most customers give no vote, but some of them ask again, and some stop the answer.
+3. These signals bring the answer to the top of the list, and its trace shows the fault.
+4. The test then keeps the right date in the bot.
+5. Now open the logs of your own app, or of a search box.
+6. Find people who ask the same thing two times in a row.
+7. Read the answer between the two questions.

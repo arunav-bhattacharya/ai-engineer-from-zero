@@ -1,4 +1,4 @@
-/* w10d7 · Review: the stage is the map of the page. Five steps, with the names and the order of the five parts
+/* w10d7 · Review: the stage is the map of the page. Six steps, with the names and the order of the six parts
    (content/w10d7.tour.json). The bill-pay bot is the hub: Mia -(-V)-> Bot; `in` (the model, a vote, the defaults, an answer) -(-U)-> Bot
    -(-U)-> `near` (a gate, a timeout, the payment tool) -(-U)-> `far`, and `near` -(-V)-> `low`. Each step is data: objects, links and beats. */
 (function () {
@@ -6,9 +6,9 @@
   // ask, bot: bubbles, [x, y, wrap width, tail]. move: another place in one step (the model is wider than a form)
   var FORM = {
     wide: { viewBox: [-266, -208, 492, 366], hub: [34, 0], who: [160, -63], in: [160, 63], near: [-78, -56], far: [-190, -112], low: [-190, 0],
-      ask: [92, -178, 190, 'bl'], bot: [78, -122, 190, 'none'], move: { 0: { in: [146, 56] }, 3: { in: [146, 56] } } },
+      ask: [92, -178, 190, 'bl'], bot: [78, -122, 190, 'none'], move: { 0: { in: [146, 56] }, 1: { in: [146, 56] } } },
     phone: { viewBox: [-180, -206, 360, 400], hub: [0, 29], who: [-126, 92], in: [126, 92], near: [0, -97], far: [-112, -153], low: [112, -153],
-      ask: [-110, 8, 104, 'bl'], bot: [0, 156, 120, 'tl'], move: { 0: { in: [112, 85] }, 3: { in: [112, 85] } } }
+      ask: [-110, 8, 104, 'bl'], bot: [0, 156, 120, 'tl'], move: { 0: { in: [112, 85] }, 1: { in: [112, 85] } } }
   };
   var OUT = { person: G.person, form: G.form, app: G.app, model: G.model, ledger: G.ledger, gate: G.gate, vault: G.vault, watch: G.stopwatch, tool: G.tool, docs: G.docs, table: function (x, y) { return G.table(x, y, 3, 2); } };
   var DRAW = { person: D.Person, form: D.Form, app: D.App, model: D.Model, ledger: D.Ledger, gate: D.Gate, vault: D.Vault, watch: D.Stopwatch, tool: D.Tool, docs: D.Docs, table: D.Table };
@@ -25,12 +25,18 @@
         { hi: 'hub', hot: 'hi', note: { hub: ['mask, check, route', 'mint'] }, go: [['hi', 'req']] },
         { hi: 'in', hot: 'hi', note: { in: ['a false payee', 'danger'] }, go: [['hi', 'poison', 0, 1]] },
         { hi: 'near', hot: 'hn', set: { near: { state: 'closed' } }, note: { near: ['unknown payee', 'danger'], far: ['no money moves', 'mint'] }, go: [['hn', 'poison']] }] },
-    { t: 'A vote and two gates', obj: { who: MIA, hub: BOT, near: ['Two eval gates', 'gate', { state: 'open' }], far: ['Main results', 'ledger', { rows: 7 }], low: ['Eval set', 'table', { rows: 3, cols: 2 }], in: ['Vote', 'form', { rows: [r('up'), r('down')] }] },
-      links: [MH, ['hi', 'hub', 'in', 'end'], ['hn', 'hub', 'near', 'end', 'V'], ['nf', 'far', 'near', 'end', 'V'], ['nl', 'low', 'near', 'end', 'V']],
-      label: 'The bot claims a payment that did not happen, and a check removes the claim. Mia votes it down, and the email becomes a test. A change passes 7 of 10 tests: the gate that compares with main opens, and the gate with a fixed bar blocks it.',
+    { t: 'The model proposes, code pays', obj: { who: MIA, hub: BOT, near: ['Payment tool', 'tool'], far: BANK, low: ['Bill', 'docs'], in: MODEL }, links: [MH, HI, HN, NF, ['nl', 'near', 'low', 'both', 'V']],
+      label: 'The model only proposes a payment. The payment tool pays one time for each key. A new key finds nothing left to pay on the bill, so the tool refuses. The bot also claims a payment that did not happen, and a check removes the claim.',
       beats: [
-        { hi: 'hub', hot: 'mh', bot: ['I paid your bill.', 'bad'], note: { hub: ['claim removed', 'mint'] }, go: [['mh', 'poison', 0, 1]] },
-        { hi: 'who in low', hot: 'mh hi', bot: null, set: { in: { rows: [r('up'), r('down', 'bad')] }, low: { hl: 2 } }, note: { low: ['one new test', 'violet'] }, go: [['mh', 'mine'], ['hi', 'mine', 1000]] },
+        { hi: 'in near', hot: 'hi hn', note: { in: ['only proposes', 'violet'] }, go: [['hi', 'mine', 0, 1], ['hn', 'mine', 1000]] },
+        { hi: 'near', hot: 'hn', note: { near: ['same key: no', 'sand'], far: ['paid one time', 'mint'] }, go: [['hn', 'mine']] },
+        { hi: 'low', hot: 'hn nl', note: { near: ['new key: no', 'danger'], low: ['$0.00 left', 'violet'] }, go: [['hn', 'mine'], ['nl', 'mine', 1000]] },
+        { hi: 'hub', hot: 'mh', bot: ['I paid your bill.', 'bad'], note: { hub: ['claim removed', 'mint'] }, go: [['mh', 'poison', 0, 1]] }] },
+    { t: 'Two gates before a release', obj: { who: MIA, hub: BOT, near: ['Two eval gates', 'gate', { state: 'open' }], far: ['Main results', 'ledger', { rows: 7 }], low: ['Eval set', 'table', { rows: 3, cols: 2 }], in: ['Vote', 'form', { rows: [r('up'), r('down')] }] },
+      links: [MH, ['hi', 'hub', 'in', 'end'], ['hn', 'hub', 'near', 'end', 'V'], ['nf', 'far', 'near', 'end', 'V'], ['nl', 'low', 'near', 'end', 'V']],
+      label: 'Mia votes the false claim down, and it becomes a test. A change passes 7 of 10 tests: the gate that compares with main opens, and the gate with a fixed bar blocks it.',
+      beats: [
+        { hi: 'who in low', hot: 'mh hi', set: { in: { rows: [r('up'), r('down', 'bad')] }, low: { hl: 2 } }, note: { low: ['one new test', 'violet'] }, go: [['mh', 'mine'], ['hi', 'mine', 1000]] },
         { hi: 'near far', hot: 'nf nl', note: { far: ['7 of 10', 'sand'], near: ['also 7 of 10', 'mint'] }, go: [['nf', 'msg'], ['nl', 'msg']] },
         { hi: 'near', hot: 'hn', set: { near: { state: 'closed' } }, note: { near: ['70%, under 80%', 'danger'] }, go: [['hn', 'poison']] }] },
     { t: 'The quiet defaults', obj: { who: MIA, hub: BOT, near: ['Wait time', 'watch', { value: .1 }], far: MODEL, low: ['Your settings', 'docs'], in: ['Defaults', 'form', { rows: [{}, {}] }] },
@@ -39,18 +45,18 @@
         { hi: 'near', hot: 'hn nf', set: { near: { value: .95 } }, note: { near: ['up to 600 s', 'danger'] }, go: [['hn', 'req'], ['nf', 'req', 1000]] },
         { hi: 'in', hot: 'hi hn', set: { in: { rows: [r('600 s', 'bad'), r('2 tries', 'bad')] } }, note: { in: ['2 more tries', 'danger'] }, go: [['hn', 'poison'], ['hn', 'poison', 500]] },
         { hi: 'low near', hot: 'nl', set: { near: { value: .15 } }, note: { low: ['30 s, no retries', 'mint'], near: ['at most 30 s', 'mint'] }, go: [['nl', 'back']] }] },
-    { t: 'The model proposes, code pays', obj: { who: MIA, hub: BOT, near: ['Payment tool', 'tool'], far: BANK, low: ['Bill', 'docs'], in: MODEL }, links: [MH, HI, HN, NF, ['nl', 'near', 'low', 'both', 'V']],
-      label: 'The model only proposes a payment. The payment tool pays one time for each key. A new key finds nothing left to pay on the bill, so the tool refuses.',
-      beats: [
-        { hi: 'in near', hot: 'hi hn', note: { in: ['only proposes', 'violet'] }, go: [['hi', 'mine', 0, 1], ['hn', 'mine', 1000]] },
-        { hi: 'near', hot: 'hn', note: { near: ['same key: no', 'sand'], far: ['paid one time', 'mint'] }, go: [['hn', 'mine']] },
-        { hi: 'low', hot: 'hn nl', note: { near: ['new key: no', 'danger'], low: ['$0.00 left', 'violet'] }, go: [['hn', 'mine'], ['nl', 'mine', 1000]] }] },
     { t: 'Tell it in four moves', obj: { who: MIA, hub: BOT, near: ['Payment gate', 'gate', { state: 'open' }], far: BANK, low: ['Logs', 'ledger', { rows: 9 }], in: ['Your answer', 'form', { rows: [{}, {}, {}, {}] }] }, links: [MH, ['hi', 'hub', 'in', 'end'], HN, NF, NL],
       label: 'Mia names the right payee and says yes, and the gate lets the payment run. Your answer in an interview has four moves: the idea, the layers, one number and the limit.',
       beats: [
         { hi: 'who near', hot: 'mh hn nf', ask: 'Yes, pay ELECTRIC-CO $120.', note: { near: ['known payee', 'mint'], far: ['paid', 'mint'] }, go: [['mh', 'req'], ['hn', 'back', 1000], ['nf', 'back', 2000]] },
         { hi: 'in', hot: 'hi', set: { in: { rows: [r('idea', 'ok'), r('layers', 'ok'), r('number', 'ok'), r('limit', 'ok')] } }, note: { in: ['181 words, 61 s', 'violet'] }, go: [['hi', 'msg']] },
-        { hi: 'near', hot: '', note: { near: ['only what it checks', 'sand'] } }] }
+        { hi: 'near', hot: '', note: { near: ['only what it checks', 'sand'] } }] },
+    { t: 'When to review, and dos and don’ts', obj: { who: MIA, hub: BOT, near: ['Payment gate', 'gate', { state: 'open' }], far: BANK, low: ['Eval set', 'table', { rows: 3, cols: 2 }], in: ['A change', 'form', { rows: [r('prompt'), r('model'), r('library')] }] }, links: [MH, ['hi', 'in', 'hub', 'end'], HN, NF, ['nl', 'low', 'near', 'end', 'V']],
+      label: 'An app that only writes a draft needs a short look. An app that can pay needs a gate in code before the money. After each change of the prompt, the model or a library, the tests run again.',
+      beats: [
+        { hi: 'who hub', hot: 'mh', note: { hub: ['only a draft', 'mint'] }, go: [['mh', 'back', 0, 1]] },
+        { hi: 'near', hot: 'hn', note: { near: ['before the money', 'violet'], hub: null }, go: [['hn', 'mine']] },
+        { hi: 'in low', hot: 'hi nl', set: { in: { rows: [r('prompt', 'ok'), r('model'), r('library')] } }, note: { low: ['runs again', 'mint'] }, go: [['hi', 'mine'], ['nl', 'msg', 1000]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

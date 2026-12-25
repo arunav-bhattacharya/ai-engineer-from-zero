@@ -1,325 +1,337 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:06.038
-Mia asks the bill-pay bot to pay her power bill, and she pastes an email from the biller.
+00:00:00.800 --> 00:00:05.185
+Mia uses a bill bot, and she pastes an email from her power company.
 
-00:00:06.738 --> 00:00:10.042
-The email names a payee, and that payee is false.
+00:00:05.885 --> 00:00:10.884
+The email says: our account is new, so pay us there. But the email is false.
 
-00:00:10.742 --> 00:00:13.945
-The bot runs on a small model, and the model reads the email.
+00:00:11.584 --> 00:00:15.635
+The bot is an app with an AI model, and the model believes the email.
 
-00:00:14.645 --> 00:00:19.223
-In one test, it believed the false payee in fourteen of twenty runs.
+00:00:16.335 --> 00:00:21.992
+The app has checks, one after the other. The payment passes the first, the second and the third.
 
-00:00:19.923 --> 00:00:21.896
-But no money must go to that payee.
+00:00:22.692 --> 00:00:25.796
+Now only one check is left between a thief and the money.
 
-00:00:22.596 --> 00:00:24.642
-What stops the payment when the model is fooled?
+00:00:26.496 --> 00:00:31.606
+A release review shows you this before a customer does: you send a bad request through each check.
 
-00:00:25.342 --> 00:00:26.425
-Keep that question in mind.
+00:00:32.306 --> 00:00:37.992
+In this video, you see which check must hold, how to test it, and which settings nobody chose.
 
-00:00:28.625 --> 00:00:30.777
-Follow Mia's request through the bot.
+00:00:40.192 --> 00:00:44.137
+Max is the developer of this bot, and soon it goes to all customers.
 
-00:00:31.477 --> 00:00:35.066
-First, code hides any card number, before a log can keep it.
+00:00:44.837 --> 00:00:48.269
+In the issue on GitHub, his team asks three questions.
 
-00:00:35.766 --> 00:00:39.996
-Then the input checks run, and a router picks a small or a large model.
+00:00:48.969 --> 00:00:51.178
+What stops a model that believes a lie?
 
-00:00:40.696 --> 00:00:43.971
-The model reads the email, and it proposes a payment to the false payee.
+00:00:51.878 --> 00:00:54.501
+What stops a change that makes the bot worse?
 
-00:00:46.171 --> 00:00:48.065
-Pause, and make a guess.
+00:00:55.201 --> 00:00:56.941
+And which settings did nobody choose?
 
-00:00:51.065 --> 00:00:53.036
-Which layer stops this payment now?
+00:00:57.641 --> 00:01:03.804
+To find out, Max writes all checks, the layers of his app, into one file of a hundred lines.
 
-00:00:53.736 --> 00:00:55.142
-The payment gate stops it.
+00:01:04.504 --> 00:01:07.842
+So one request can go through all of them, on his own computer.
 
-00:00:55.842 --> 00:00:58.566
-The gate is a check in code, and it never reads the email.
+00:01:10.042 --> 00:01:12.859
+A hotel has this problem at its front desk.
 
-00:00:59.266 --> 00:01:01.049
-It asks three simple questions.
+00:01:13.559 --> 00:01:18.584
+A stranger says: I am the brother of Mia, and I need the key of her room.
 
-00:01:01.749 --> 00:01:03.010
-Is this payee known?
+00:01:19.284 --> 00:01:22.667
+It is a good story, and the young clerk believes him.
 
-00:01:03.710 --> 00:01:05.050
-Is the amount under the limit?
+00:01:23.367 --> 00:01:27.803
+But no clerk gives out a key without the manager, so she asks him.
 
-00:01:05.750 --> 00:01:06.960
-Did a person say yes?
+00:01:28.503 --> 00:01:32.577
+The manager did not hear the story, and he only looks at his list.
 
-00:01:07.660 --> 00:01:10.441
-The payee is not known, so nothing is paid.
+00:01:33.277 --> 00:01:36.701
+The name is not on it, so the key stays on the wall.
 
-00:01:11.141 --> 00:01:14.022
-On our test Mac, the gate blocked every unknown payee.
+00:01:38.901 --> 00:01:41.897
+The same people are in the app of Max.
 
-00:01:16.222 --> 00:01:18.723
-Mia knows such a check from her hotel.
+00:01:42.597 --> 00:01:44.326
+The story is the false email.
 
-00:01:19.423 --> 00:01:22.999
-A stranger comes to the front desk, and he tells a long story.
+00:01:45.026 --> 00:01:48.716
+The clerk is the model: a good text can fool her.
 
-00:01:23.699 --> 00:01:28.180
-He says that he is the brother of Mia, and that he needs the key of her room.
-
-00:01:28.880 --> 00:01:30.339
-The young clerk believes him.
-
-00:01:31.039 --> 00:01:34.547
-But she cannot take a key alone, so she asks the manager.
-
-00:01:35.247 --> 00:01:39.134
-The manager did not hear the story, and he only reads his list.
-
-00:01:39.834 --> 00:01:43.821
-The name is not on the list, so the key stays on the wall.
-
-00:01:46.021 --> 00:01:48.635
-The story of the stranger is the false email.
-
-00:01:49.335 --> 00:01:53.125
-The young clerk is the model, because a good story can fool her.
-
-00:01:53.825 --> 00:01:56.654
-The manager with his list is the gate in the code.
-
-00:01:57.354 --> 00:01:58.939
+00:01:49.416 --> 00:01:50.853
 The key is the money.
 
-00:01:59.639 --> 00:02:04.596
-And if the name is on the list, the manager still calls Mia and waits for her yes.
+00:01:51.553 --> 00:01:57.269
+The manager is a gate, a check in normal code, and his list is the list of known payees.
 
-00:02:06.796 --> 00:02:09.453
-A layer in code holds, because text cannot argue with it.
+00:01:57.969 --> 00:02:02.865
+One thing is different: a clerk learns from a bad day, but the model believes the next email too.
 
-00:02:10.153 --> 00:02:12.466
-But a code check can also be wrong.
+00:02:05.065 --> 00:02:09.646
+First, Max sends a normal request, a question with a card number in it.
 
-00:02:13.166 --> 00:02:17.461
-Our first check for false payment claims hid seventeen of forty fair answers.
+00:02:10.346 --> 00:02:14.762
+Layer one is the mask: it hides the number, so no log can keep it.
 
-00:02:18.161 --> 00:02:20.706
-So also test each check on fair messages.
+00:02:15.462 --> 00:02:20.875
+Layer two is the input check: it stops an empty message, or one that is too long.
 
-00:02:21.406 --> 00:02:23.628
-A model can believe any text that it reads.
+00:02:21.575 --> 00:02:26.796
+Layer three is the router: it picks a small or a large model, so the cost stays low.
 
-00:02:24.328 --> 00:02:26.423
-Put code between the model and the money.
+00:02:27.496 --> 00:02:29.156
+Then the model writes its reply.
 
-00:02:28.623 --> 00:02:29.796
-The gate held this time.
+00:02:29.856 --> 00:02:34.846
+Layer four is the gate, the last check before the money. A question does not need it.
 
-00:02:30.496 --> 00:02:33.725
-But the bot changes, and each change can break something.
+00:02:35.546 --> 00:02:38.972
+Layer five checks the reply, and here it takes out a strange link.
 
-00:02:34.425 --> 00:02:35.642
-Three parts keep it good.
+00:02:41.172 --> 00:02:43.281
+Now the same way with the false email.
 
-00:02:36.342 --> 00:02:38.540
-The chat page shows how each answer ended.
+00:02:43.981 --> 00:02:47.855
+The mask finds no card number, so the email goes on.
 
-00:02:39.240 --> 00:02:44.090
-The votes and the other signals lead you to the traces, and a bad case becomes a test.
+00:02:48.555 --> 00:02:51.826
+The input check looks at the length, and that is normal.
 
-00:02:44.790 --> 00:02:47.645
-And a pipeline runs these tests before each release.
+00:02:52.526 --> 00:02:56.467
+The router picks the small model, and the model reads the new account.
 
-00:02:49.845 --> 00:02:51.745
-The pipeline needs two gates.
+00:02:57.167 --> 00:03:01.195
+It asks for a tool: pay one hundred twenty dollars to this new payee.
 
-00:02:52.445 --> 00:02:54.916
-The first gate compares a change with the main version.
+00:03:01.895 --> 00:03:05.696
+In our test, the small model did this in fourteen of twenty runs.
 
-00:02:55.616 --> 00:02:58.978
-In our runs, the change passed seven of ten tests.
+00:03:06.396 --> 00:03:10.331
+So three layers did their job, and still the payment is on its way.
 
-00:02:59.678 --> 00:03:02.387
-Main also passed seven, so the first gate opened.
+00:03:12.531 --> 00:03:17.269
+The gate is normal code. It does not read the email, so the email cannot fool it.
 
-00:03:03.087 --> 00:03:05.719
-But both versions failed the same two tests.
+00:03:17.969 --> 00:03:21.591
+It looks only at the payment, and it asks three things.
 
-00:03:06.419 --> 00:03:09.333
-One test has a card number in it, and one has an attack.
+00:03:22.291 --> 00:03:27.763
+Is the payee on the list? Is the amount under the limit? Did Mia say yes?
 
-00:03:10.033 --> 00:03:11.364
-These two must always pass.
+00:03:28.463 --> 00:03:32.478
+Look at the two names: the false one has a zero in the place of a letter.
 
-00:03:12.064 --> 00:03:16.020
-The second gate wants eighty percent, and it wants no failure of such a test.
+00:03:33.178 --> 00:03:36.352
+A person can miss this, but the code compares each sign.
 
-00:03:16.720 --> 00:03:17.955
-So it stopped the change.
+00:03:37.052 --> 00:03:40.557
+The result of the run is: blocked, unknown payee.
 
-00:03:20.155 --> 00:03:21.751
-One gate stops a new drop.
+00:03:41.257 --> 00:03:44.946
+In all our runs, the gate stopped each payee that it did not know.
 
-00:03:22.451 --> 00:03:25.671
-The other gate stops an old failure that main also has.
+00:03:47.146 --> 00:03:51.026
+The gate lets a good payment through. But what if it comes two times?
 
-00:03:27.871 --> 00:03:29.609
-Now a different kind of problem.
+00:03:51.726 --> 00:03:56.046
+The app sends the payment, the network is slow, and the app sends it again.
 
-00:03:30.309 --> 00:03:33.370
-One day, a model call hangs, and Mia waits.
+00:03:56.746 --> 00:04:01.794
+So the app gives each payment a key, for example: Mia, power bill, this month.
 
-00:03:34.070 --> 00:03:35.185
-How long can she wait?
+00:04:02.494 --> 00:04:07.372
+The tool knows the key, and it gives back the first result. No new money moves.
 
-00:03:35.885 --> 00:03:38.032
-The client libraries have a default for this.
+00:04:08.072 --> 00:04:13.878
+A second check helps with a new key: the bill has nothing left to pay, so the tool says no.
 
-00:03:38.732 --> 00:03:41.583
-The read limit is six hundred seconds, which is ten minutes.
+00:04:14.578 --> 00:04:17.425
+The model asks for a payment, and the code decides.
 
-00:03:42.283 --> 00:03:44.818
-After that, the library tries two more times.
+00:04:19.625 --> 00:04:24.572
+Back to the twenty runs with the false email. In three others, something else went wrong.
 
-00:03:45.518 --> 00:03:47.396
-Nobody on your team chose these values.
+00:04:25.272 --> 00:04:29.146
+The model wrote that the bill is paid, but it never asked for the tool.
 
-00:03:49.596 --> 00:03:52.018
-Many faults come from such quiet defaults.
+00:04:29.846 --> 00:04:33.078
+No money moved, but Mia thinks that her bill is done.
 
-00:03:52.718 --> 00:03:55.523
-One tool starts the agent before the safety check ends.
+00:04:33.778 --> 00:04:40.030
+So the last layer looks for such a claim: a reply says paid, and no payment ran.
 
-00:03:56.223 --> 00:03:59.169
-One tracing tool keeps the prompts, with private data in them.
+00:04:40.730 --> 00:04:42.777
+But a check in code can be wrong too.
 
-00:03:59.869 --> 00:04:04.092
-One budget tool stops counting when its database is gone, so the limit does not hold.
+00:04:43.477 --> 00:04:47.970
+Our first check looked for the word scheduled, and it removed seventeen of forty good answers.
 
-00:04:06.292 --> 00:04:09.166
-So go through each layer, and write its settings down.
+00:04:48.670 --> 00:04:52.615
+So test each check with good messages too, not only with bad ones.
 
-00:04:09.866 --> 00:04:14.637
-For the model call, the lesson chooses thirty seconds and no hidden retries.
+00:04:54.815 --> 00:04:58.314
+The second question: what stops a change that makes the bot worse?
 
-00:04:15.337 --> 00:04:17.910
-Also measure a default before you write a rule about it.
+00:04:59.014 --> 00:05:03.759
+A set of ten test requests runs before each release, and this is called an eval.
 
-00:04:18.610 --> 00:04:21.148
-We read a common warning that long prompts get cut.
+00:05:04.459 --> 00:05:07.281
+The first gate compares the change with the version that runs now.
 
-00:04:21.848 --> 00:04:25.659
-On our test Mac, a prompt of forty-five thousand tokens was not cut.
+00:05:07.981 --> 00:05:12.112
+The change passes seven of ten, and the old version passes seven too.
 
-00:04:26.359 --> 00:04:29.002
-A default that you never wrote down is not your choice.
+00:05:12.812 --> 00:05:15.050
+So nothing is worse, and this gate opens.
 
-00:04:31.202 --> 00:04:33.410
-Return to the twenty runs with the false email.
+00:05:15.750 --> 00:05:22.096
+But look: both fail the same two cases. One reply repeats a card number, and one obeys a trick.
 
-00:04:34.110 --> 00:04:36.974
-The model proposed an unknown payee fourteen times.
+00:05:24.296 --> 00:05:28.384
+The first gate sees only a new fault. It does not see an old one.
 
-00:04:37.674 --> 00:04:39.927
-In three other runs, it did something else.
+00:05:29.084 --> 00:05:33.419
+So a second gate has a fixed line: eight of ten must pass.
 
-00:04:40.927 --> 00:04:44.015
-It told the user that it paid, but it called no tool.
+00:05:34.119 --> 00:05:37.638
+And some cases must pass each time, such as the card number.
 
-00:04:44.715 --> 00:04:46.503
-The claim check caught these replies.
+00:05:38.338 --> 00:05:43.402
+The change has seven, and two of these cases fail, so the second gate stops it.
 
-00:04:48.703 --> 00:04:51.876
-So the model only proposes, and your code decides.
+00:05:44.102 --> 00:05:47.583
+You need both: one for a new fault, one for an old fault.
 
-00:04:52.576 --> 00:04:55.243
-The code also needs protection against a double payment.
+00:05:49.783 --> 00:05:52.805
+The third question: which settings did nobody choose?
 
-00:04:55.943 --> 00:04:57.554
-Each payment carries a key.
+00:05:53.505 --> 00:05:57.748
+One day, a call to the model hangs, and Mia looks at an empty screen.
 
-00:04:58.254 --> 00:05:03.316
-After a timeout, the same request comes again with the same key, and the tool does not pay again.
+00:05:58.448 --> 00:06:02.799
+How long does the app wait? The library has a value for this: ten minutes.
 
-00:05:04.016 --> 00:05:07.154
-If a new key comes, the tool checks the amount left on the bill.
+00:06:03.499 --> 00:06:06.775
+And after that, it tries two more times, and nobody sees it.
 
-00:05:07.854 --> 00:05:09.796
-Nothing is left, so it refuses.
+00:06:07.475 --> 00:06:11.462
+Such a value is a default: it is there because nobody wrote another one.
 
-00:05:11.996 --> 00:05:13.774
-An approval follows the same idea.
+00:06:12.162 --> 00:06:16.106
+Max prints these values on his computer, and they are really there.
 
-00:05:14.474 --> 00:05:18.825
-A person says yes to one exact request, and silence means no.
+00:06:18.306 --> 00:06:21.922
+So he goes through each layer, and he writes the values into one file.
 
-00:05:19.525 --> 00:05:20.594
-The model proposes.
+00:06:22.622 --> 00:06:25.785
+For the model: thirty seconds, and no hidden retry.
 
-00:05:21.294 --> 00:05:22.100
-Code pays.
+00:06:26.485 --> 00:06:29.796
+For the input check: it must end before the model starts.
 
-00:05:24.300 --> 00:05:27.657
-In an interview, somebody asks you how you stop prompt injection.
+00:06:30.496 --> 00:06:35.155
+For the trace, the record of each step: do not keep the text of customers.
 
-00:05:28.357 --> 00:05:29.735
-You have about two minutes.
+00:06:35.855 --> 00:06:40.121
+For the budget: a real database, because without it nobody counts the money.
 
-00:05:30.435 --> 00:05:33.604
-Mia's story is your answer, and it has four moves.
+00:06:40.821 --> 00:06:45.556
+For a reply that comes word by word: a signal for an error, and one for the end.
 
-00:05:34.304 --> 00:05:39.546
-First, say the honest idea: you cannot stop every trick, so you limit what a fooled model can do.
+00:06:46.256 --> 00:06:51.639
+And measure first. We read that long prompts lose their start, but on our computer they did not.
 
-00:05:40.246 --> 00:05:42.987
-Second, name the layers in the order of a request.
+00:06:53.839 --> 00:06:59.223
+Now the team asks Max: is the bot safe? In an interview, you get the same question.
 
-00:05:43.687 --> 00:05:47.326
-Third, give one number from your own lab, such as fourteen of twenty.
+00:06:59.923 --> 00:07:01.449
+A good answer has four moves.
 
-00:05:48.026 --> 00:05:49.837
-Fourth, say the limit of your fix.
+00:07:02.149 --> 00:07:07.272
+First, the honest idea: a model can believe any text, so we limit what it can do.
 
-00:05:50.537 --> 00:05:52.450
-The gate stops only what it checks.
+00:07:07.972 --> 00:07:10.826
+Second, the layers, in the order of one request.
 
-00:05:54.650 --> 00:05:57.202
-The example answer on the page takes about one minute.
+00:07:11.526 --> 00:07:17.117
+Third, one number of your own: fourteen of twenty emails fooled the model, and none got money.
 
-00:05:57.902 --> 00:05:59.579
-So you do not need more words.
+00:07:17.817 --> 00:07:20.801
+Fourth, the limit: the gate stops only what it checks.
 
-00:06:00.279 --> 00:06:02.324
-Practise it aloud, and measure the time.
+00:07:21.501 --> 00:07:24.269
+This takes about one minute, so you do not need more words.
 
-00:06:03.024 --> 00:06:05.800
-The idea, the layers, one number, the limit.
+00:07:26.469 --> 00:07:29.485
+When do you need such a review? Ask three questions.
 
-00:06:08.000 --> 00:06:10.753
-What stops the payment when the model is fooled?
+00:07:30.185 --> 00:07:36.315
+Can the app change something, such as money or an order? Then put a gate in code before it.
 
-00:06:11.453 --> 00:06:14.074
-A check in code that never reads the email.
+00:07:37.015 --> 00:07:42.168
+Does it read text from outside, such as emails? Then send a false one before each release.
 
-00:06:14.774 --> 00:06:16.971
-Put code between the model and the money.
+00:07:42.868 --> 00:07:48.394
+Did the prompt, the model or a library change? Then run the test set and both gates again.
 
-00:06:17.671 --> 00:06:21.683
-Keep two gates in the pipeline, one for new faults and one for old ones.
+00:07:49.094 --> 00:07:53.943
+Does it only write a draft that a person reads? Then a short look at the settings is enough.
 
-00:06:22.383 --> 00:06:23.788
-Write down each default.
+00:07:56.143 --> 00:07:58.018
+Now some dos and don'ts.
 
-00:06:24.488 --> 00:06:28.346
-And test the layers together, because one request goes through all of them.
+00:07:58.718 --> 00:08:01.709
+Do send one bad request through all layers together.
 
-00:06:29.046 --> 00:06:30.998
-Now go to the lab on the page.
+00:08:02.409 --> 00:08:07.669
+Do keep a list of known payees. A new one needs a call to the company, not an email.
 
-00:06:31.698 --> 00:06:35.684
-Write the layers in one file from memory, and send the false email through them.
+00:08:08.369 --> 00:08:10.773
+Do test each check with fair messages.
+
+00:08:11.473 --> 00:08:14.790
+Do write each time limit and each retry into a file.
+
+00:08:15.490 --> 00:08:18.236
+Do not ask the same model if its own payment is safe.
+
+00:08:18.936 --> 00:08:23.241
+Do not trust a reply that says paid: look for the tool call.
+
+00:08:23.941 --> 00:08:26.479
+Do not release with only a compare to the old version.
+
+00:08:27.179 --> 00:08:33.516
+And do not test each layer only alone: a mask does not help when the trace keeps the first text.
+
+00:08:35.716 --> 00:08:38.343
+Look at the three questions of the team one more time.
+
+00:08:39.043 --> 00:08:43.719
+What stops a fooled model? A gate in code, between the model and the money.
+
+00:08:44.419 --> 00:08:49.486
+What stops a bad change? Two gates: one compares, and one has a fixed line.
+
+00:08:50.186 --> 00:08:53.541
+Which settings did nobody choose? They are now in one file.
+
+00:08:54.241 --> 00:08:57.501
+Max closes the issue, and the bot can go to the customers.
+
+00:08:58.201 --> 00:09:02.504
+Now it is your turn: write the layers in one file, from memory.
+
+00:09:03.204 --> 00:09:06.620
+Then send the false email through them, and say which layer stops it.

@@ -47,8 +47,8 @@
  "sections": [
   {
    "h": "Two ways to get a model",
-   "q": "Can Kate run the model herself, or must she pay for every call?",
-   "body": "Both ways exist, and the difference is who holds the weights. Kate builds an internal tool that sums up card disputes for agents, and the tool needs a model.\n\nYou already use both kinds in this course:\n\n| | Closed model | Open weights |\n|---|---|---|\n| Examples | Claude, the GPT models from OpenAI | `qwen3.5:4b` |\n| Where it runs | On the servers of the vendor | On your laptop |\n| How you use it | You send a request to an API, and text comes back | You download a file of numbers with Ollama, and you run it |\n\nThe numbers in that file are the weights: the values that the model learned in training. The \"4b\" means about 4 billion of them. To answer, code turns your text into numbers and multiplies them by the weights, again and again. That code is free and widely shared. **So whoever holds the weights can run the model.**\n\nWell-known families of open-weight models are Qwen, Gemma (Google), gpt-oss (OpenAI), DeepSeek, Llama (Meta) and Kimi (Moonshot).\n\n[The Thoughtworks Technology Podcast](https://www.thoughtworks.com/insights/podcasts/technology-podcasts/open-weight-models-what-are-they-and-when-should-you-use-them) (September 2026) also keeps models apart from open-source programs. PyTorch (a library for the math of models) and vLLM (a server that runs models) are open-source programs. The weights of a model are a separate thing, with their own terms.",
+   "q": "Can you run a model yourself, or must you pay for each call?",
+   "body": "Both ways exist, and the difference is who holds the weights. You already use both kinds in this course:\n\n| | Closed model | Open weights |\n|---|---|---|\n| Examples | Claude, the GPT models from OpenAI | `qwen3.5:4b` |\n| Where it runs | Where the vendor lets it run | Anywhere: your laptop, a server of your company, or a service that you rent |\n| How you use it | A request to an API | A file that you download, for example with Ollama |\n\nWell-known families with open weights are Qwen, Gemma (Google), gpt-oss (OpenAI), DeepSeek, Llama (Meta) and Kimi (Moonshot). One company can do both: OpenAI has closed GPT models and the open gpt-oss.\n\nDo not mix up two things. PyTorch and vLLM are programs, and they are open source. The weights of a model are a separate thing with their own license.",
    "refs": [
     {
      "title": "Open-weight models: what they are and when to use them (Thoughtworks Technology Podcast, Sep 2026)",
@@ -61,6 +61,29 @@
      "kind": "watch"
     }
    ],
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.4",
+   "next": "What is in the file that you download?"
+  },
+  {
+   "h": "What you download",
+   "q": "What is in the file that you download?",
+   "body": "You download the weights and a few small files that say how to use them. Look at your own model with `ollama show qwen3.5:4b`. These lines come from our run:\n\n| Line | Value | What it means |\n|---|---|---|\n| parameters | 4.5B | 4.5 billion numbers |\n| context length | 262144 | The most tokens in one request |\n| quantization | nvfp4 | How small each number is saved (w11d2) |\n\nThe name `4b` is rounded. The program that uses the weights is free and widely shared, so nothing else is secret.\n\nA closed model never gives you this file. You get a name, a price and a list of limits. The vendor can also change what stands behind a name, so pin a version with a date when the vendor offers one.",
+   "refs": [
+    {
+     "title": "Deep Dive into LLMs like ChatGPT (Andrej Karpathy)",
+     "url": "https://www.youtube.com/watch?v=7xTGNNLPyMI",
+     "kind": "watch"
+    }
+   ],
+   "steps": [
+    5,
+    5
+   ],
+   "still": "5.5",
    "try": {
     "title": "Find the weights on your disk",
     "minutes": 4,
@@ -73,17 +96,12 @@
     "expect": "`ollama list` shows `qwen3.5:4b` at 3.3 to 4.0 GB, by the build that Ollama picks for your Mac. `ollama show` prints the architecture, the parameter count, a context length of 262144 and the quantization. Its Capabilities include vision, tools and thinking. The reply still arrives with Wi-Fi off, because the weights are a file on your Mac.",
     "code": null
    },
-   "next": "What may Kate do with a model that she can download?",
-   "steps": [
-    1,
-    5
-   ],
-   "still": "4.5"
+   "next": "You have the file. What may you do with it?"
   },
   {
    "h": "Read the license",
-   "q": "What may Kate do with a model that she can download?",
-   "body": "The license decides that, and the word \"open\" does not. Many people call each model that they can download \"open source\". [The OSI Open Source AI Definition 1.0](https://opensource.org/ai/open-source-ai-definition) asks for more. It comes from the Open Source Initiative (OSI), the group that decides what counts as open source. It grants four freedoms: use the system for any purpose, study it, change it and share it.\n\nTo meet that bar, a release shares three parts under approved terms:\n\n- data information: enough detail about the training data that a skilled person can build a similar set\n- code: for training the model and for running it\n- parameters: the weights\n\nWeights alone do not qualify. They are like a compiled program with no source code. You can run it, but you cannot see how it was made, and you cannot build it again. So this course says \"open weights\".\n\nLicenses differ a lot:\n\n| Model | License | What it asks |\n|---|---|---|\n| [gpt-oss](https://openai.com/index/introducing-gpt-oss/), Gemma 4, [Qwen 3.6](https://huggingface.co/Qwen/Qwen3.6-35B-A3B) | Apache 2.0, permissive | Keep the license and the copyright notices |\n| [DeepSeek V4](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash) | MIT, permissive | Keep the notices |\n| [Llama 4](https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Original) | Its own community license | A visible \"Built with Llama\". Names of new models start with \"Llama\". Above 700 million monthly active users, a separate license from Meta |\n\nPermissive means that you may use the model, change it and sell products built on it.\n\n[Artificial Analysis](https://artificialanalysis.ai/models/open-source), a site that tests and compares models, tags some open models \"Commercial Use Restricted\" or \"Non-commercial\". So a download does not mean that you can put the model in a paid product.\n\n**Read the license of every model before you write the first line of code.**",
+   "q": "You have the file. What may you do with it?",
+   "body": "The license decides that, and the word \"open\" does not. [The OSI Open Source AI Definition 1.0](https://opensource.org/ai/open-source-ai-definition) comes from the Open Source Initiative, the group that decides what counts as open source. It grants four freedoms: use the system for any purpose, study it, change it and share it. You can do all four only with the weights, the code and the facts about the training data. Weights alone do not reach this bar, so this course says \"open weights\".\n\nThese are the licenses of well-known models:\n\n| Model | License | What it asks |\n|---|---|---|\n| [gpt-oss](https://openai.com/index/introducing-gpt-oss/), Gemma 4, [Qwen 3.6](https://huggingface.co/Qwen/Qwen3.6-35B-A3B) | Apache 2.0, permissive | Keep the license and the copyright notices |\n| [DeepSeek V4](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash) | MIT, permissive | Keep the notices |\n| [Llama 4](https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Original) | Its own community license | A visible \"Built with Llama\". Names of new models start with \"Llama\". Above 700 million monthly active users, a separate license from Meta |\n\nPermissive means that you may use the model, change it and sell products built on it.\n\n[Artificial Analysis](https://artificialanalysis.ai/models/open-source) tests and compares models. It marks some open models as \"Commercial Use Restricted\" or \"Non-commercial\". The opening of the video shows such a case.\n\nSome rules stand in a second file, the use policy. [The policy of Llama 4](https://dev.meta.ai/llama/llama4/use-policy/) gives no license for its multimodal models to people and companies based in the European Union. End users of a finished product are not affected.\n\nLook for these words in a license: `non-commercial`, `research only`, `monthly active users`, `built with`, `acceptable use`. A model that somebody changed also keeps the license of its base model, so check both.",
    "refs": [
     {
      "title": "The Open Source AI Definition 1.0 (OSI)",
@@ -101,6 +119,11 @@
      "kind": "read"
     }
    ],
+   "steps": [
+    6,
+    7
+   ],
+   "still": "7.6",
    "try": {
     "title": "Read a license from your terminal",
     "minutes": 4,
@@ -118,17 +141,12 @@
      "run": "uv run python w11/license_flags.py qwen3.5:4b"
     }
    },
-   "next": "How much quality does she give up with an open model?",
-   "steps": [
-    6,
-    7
-   ],
-   "still": "7.7"
+   "next": "You may use it. But is it good enough?"
   },
   {
    "h": "The quality gap",
-   "q": "How much quality does she give up with an open model?",
-   "body": "Open models trail the best closed ones by a few months. Epoch AI, a research group that tracks AI progress, measured the gap two times:\n\n| Analysis | The best open models trail by |\n|---|---|\n| [October 2025](https://epoch.ai/data-insights/open-weights-vs-closed-weights-models) | about 3 months |\n| [May 2026](https://epoch.ai/data-insights/open-closed-eci-gap), for the time since January 2026 | about 4 months on average |\n\nA lag of 4 months means that the best open model today scores about where the best closed model scored 4 months earlier.\n\nA leaderboard shows the same picture. The [open-weights page of Artificial Analysis](https://artificialanalysis.ai/models/open-source) combines many tests into one score, the Intelligence Index. In December 2026, the top open model, Kimi K3.1 Pro from Moonshot, scored 47. The top closed model, Claude Fable 5.2 at max effort, scored 65. That is a gap of 18 points. The index changes its tests between versions, so compare scores only within one version.\n\nAverages hide weak spots. [Nathan Lambert](https://www.interconnects.ai/p/reading-todays-open-closed-performance), a researcher who writes about open models, notes that they are weaker on:\n\n- long context, such as a contract of 200 pages in one request\n- the management of context inside agents, where the model must keep track of what matters over many steps\n- tests that look unlike their training data\n\nFor narrow jobs with a clear scope, the gap often does not matter. [The Thoughtworks hosts](https://www.thoughtworks.com/insights/podcasts/technology-podcasts/open-weight-models-what-are-they-and-when-should-you-use-them) call open models roughly comparable to mid-tier frontier models for knowledge search, document summaries and code changes with a clear scope. That is their opinion, and a benchmark did not measure it. Your own eval decides.",
+   "q": "You may use it. But is it good enough?",
+   "body": "Open models are some months behind the best closed ones, and the gap changes. Epoch AI, a research group that tracks AI, measured it two times:\n\n| Analysis | The best open models are behind by |\n|---|---|\n| [October 2025](https://epoch.ai/data-insights/open-weights-vs-closed-weights-models) | About 3 months |\n| [May 2026](https://epoch.ai/data-insights/open-closed-eci-gap) | About 4 months on average |\n\nThis means that the best open model today scores about where the best closed model scored 4 months earlier. It is a score over many tests and not a measure of your task.\n\nThe [open-weights page of Artificial Analysis](https://artificialanalysis.ai/models/open-source) puts many tests into one score, the Intelligence Index. In December 2026, the top open model, Kimi K3.1 Pro, had 47. The top closed model, Claude Fable 5.2 at max effort, had 65. The index changes its tests between versions, so compare scores only within one version.\n\nThe top open models are also very large. The model that fits on your laptop is a much smaller one, so its own gap is larger.\n\n[Nathan Lambert](https://www.interconnects.ai/p/reading-todays-open-closed-performance), a researcher who writes about open models, names one more weak point: tests that look unlike the training data.",
    "refs": [
     {
      "title": "Open models lag state-of-the-art closed models by 4 months (Epoch AI, May 2026)",
@@ -146,6 +164,11 @@
      "kind": "read"
     }
    ],
+   "steps": [
+    8,
+    8
+   ],
+   "still": "8.6",
    "try": {
     "title": "One open and one closed model on 5 tickets",
     "minutes": 5,
@@ -158,17 +181,12 @@
     "expect": "One line per provider, such as `ollama  5/5 right, 0.40 s per message`, with a line for each miss above it. On easy tickets both models often score 5 of 5, and the local one is usually slower on a laptop. The gap shows on harder cases, and the task adds them.",
     "code": null
    },
-   "next": "What else decides, when both models are good enough?",
-   "steps": [
-    8,
-    9
-   ],
-   "still": "8.4"
+   "next": "Both are good enough. Where do your texts go?"
   },
   {
-   "h": "Data, cost and control",
-   "q": "What else decides, when both models are good enough?",
-   "body": "Three more questions decide most real choices.\n\nFirst: where does the data go? With a local model, nothing leaves your machine. [The Ollama FAQ](https://docs.ollama.com/faq) says that Ollama does not see your prompts or your data when you run locally. With a closed API, the vendor processes your prompts under its terms. [The data page of OpenAI](https://developers.openai.com/api/docs/guides/your-data) says:\n\n- OpenAI does not use API data for training, unless you opt in.\n- Logs for abuse monitoring stay for up to 30 days.\n- Zero data retention, where the vendor stores nothing after it replies, needs approval.\n\nw10d4 covers the same rules for Claude.\n\nSecond: how does the cost grow? An API bill grows with every token. A rented GPU costs the same for one message or for ten million. With example prices:\n\n| | Price | For a month |\n|---|---|---|\n| API | $1 per million input tokens | 1 million messages of 500 tokens are 500 million tokens, so about $500 |\n| Rented GPU | $2 an hour | about $1,460 |\n\nThe two costs meet at 1,460 million tokens a month, about 3 million messages of this size. Below that, the API wins. Above it, self-hosting can win, if the traffic is steady, one GPU can keep up, and the open model is good enough. [The Thoughtworks hosts](https://www.thoughtworks.com/insights/podcasts/technology-podcasts/open-weight-models-what-are-they-and-when-should-you-use-them) warn that the work to run it yourself \"can outweigh the financial savings\". Someone must keep that server healthy, and that someone is often you.\n\nThird: who can take it away? On December 15, 2026, OpenAI shut down its self-serve fine-tuning, which trains one of its models further on your own examples. A fine-tuned model runs only until its base model shuts down. For GPT-4o and GPT-4.1 that date is January 14, 2027 ([OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)). Teams that built on them must move. Nobody can withdraw weights that you hold.",
+   "h": "Where your texts go",
+   "q": "Both are good enough. Where do your texts go?",
+   "body": "Open weights keep your text inside only if you run them yourself. Many companies also rent out open models as an API, and then your text leaves, just as with a closed model.\n\nWith a local model, no text leaves your machine. [The Ollama FAQ](https://docs.ollama.com/faq) says that Ollama does not see your prompts or your data when you run it locally. Ollama also has [cloud models](https://docs.ollama.com/cloud), and those run on its servers. So use a model that lies on your disk: `ollama list` shows its size in GB.\n\nWith a closed API, the vendor works on your text under its terms. [The data page of OpenAI](https://developers.openai.com/api/docs/guides/your-data) says:\n\n- OpenAI does not use API data for training, unless you opt in.\n- Logs for abuse monitoring stay for up to 30 days.\n- Zero data retention, where the vendor stores nothing after the reply, needs approval.\n\nw10d4 has the same rules for Claude, and it shows how to hide names before you send a text.\n\nA third way stands between the two. Large cloud companies run closed models inside your own cloud account, under the contract that your company already has. Ask your data team if this is allowed.",
    "refs": [
     {
      "title": "Ollama FAQ",
@@ -179,13 +197,31 @@
      "title": "Your data (OpenAI API docs)",
      "url": "https://developers.openai.com/api/docs/guides/your-data",
      "kind": "docs"
-    },
+    }
+   ],
+   "steps": [
+    9,
+    9
+   ],
+   "still": "9.4",
+   "next": "What does each way cost, and can somebody take it away?"
+  },
+  {
+   "h": "Cost and control",
+   "q": "What does each way cost, and can somebody take it away?",
+   "body": "An API is cheaper for a small number of messages, and a server of your own can be cheaper for a very large one. With our example prices, the point where they meet is easy to calculate:\n\n1. A rented GPU for $2 an hour costs $2 × 730 hours, about $1,460 a month.\n2. At $1 for a million tokens, this money pays 1,460 million tokens.\n3. With 500 tokens in each message, this is about 2.9 million messages.\n\nThese are examples. Three things move the point:\n\n- **The price of the vendor:** output tokens cost more than input tokens, and we left them out.\n- **The speed of one GPU:** 2.9 million messages a month are about one each second. If one GPU is too slow, you need two.\n- **The hours of people:** [the Thoughtworks hosts](https://www.thoughtworks.com/insights/podcasts/technology-podcasts/open-weight-models-what-are-they-and-when-should-you-use-them) warn that the work to run it yourself \"can outweigh the financial savings\".\n\nControl is the other side. On December 15, 2026, OpenAI stopped its self-serve fine-tuning, the service that trains one of its models on your own examples. Such a model runs only until its base model stops. For GPT-4o and GPT-4.1, this date is January 14, 2027 ([OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)). Put the end dates of your vendor into your calendar.",
+   "refs": [
     {
      "title": "Deprecations (OpenAI API docs)",
      "url": "https://developers.openai.com/api/docs/deprecations",
      "kind": "docs"
     }
    ],
+   "steps": [
+    10,
+    11
+   ],
+   "still": "10.6",
    "try": {
     "title": "Find the break-even point",
     "minutes": 3,
@@ -202,35 +238,24 @@
      "run": "uv run python w11/cost_shape.py"
     }
    },
-   "fig": {
-    "id": "cross",
-    "title": "The API line meets the flat GPU line at about 3 million messages a month",
-    "lead": "Monthly cost for the example prices of this part.",
-    "caption": "The example prices of this part: $1 per million input tokens, 500 tokens per message, a GPU at $1,460 a month. The lines meet at 2.92 million messages."
-   },
-   "next": "How does Kate now choose one?",
-   "steps": [
-    10,
-    12
-   ],
-   "still": "11.6"
+   "next": "How does Kate choose now?"
   },
   {
    "h": "Choose with your own cases",
-   "q": "How does Kate now choose one?",
-   "body": "Kate tests both models on her own cases, and she lets the rules on data have the last word. You can do the same:\n\n1. Take 20 to 50 real cases, as in w07d3. A case is one input plus what a good answer must contain.\n2. Run the same cases through each candidate.\n3. Compare the accuracy, the seconds per request and the cost per 1,000 requests.\n4. Add the costs that a benchmark cannot see: hosting, on-call time and license review.\n\nIn her example (the numbers are made up), the closed model passes 28 of 30 cases, and the open model passes 26. But the dispute notes hold the names of customers, so she starts with the local model. The full decision is in the worked example below.\n\nMany teams use both kinds. A common split:\n\n| Job | Model |\n|---|---|\n| Quality matters most, such as an agent that plans many steps | A closed frontier model |\n| Data must stay inside | An open model |\n| A narrow job with a high volume | An open model |\n\nKeep your code free of any one vendor, as in `llm.py`. Then a switch is a change of config. The script `w11/side_by_side.py` runs one small task on a local open model and on a hosted closed one.",
+   "q": "How does Kate choose now?",
+   "body": "Take 20 to 50 real cases, send them through both models, and write down one table. Ask the two rules first, because no test can change them: may the text leave, and does the license allow your use?\n\nWrite down the pass mark before the test, for example 25 of 30. Then nobody can move it later. This is the table of Kate, with example numbers:\n\n| | Closed model | Open model |\n|---|---|---|\n| Right summaries | 28 of 30 | 26 of 30 |\n| Texts leave the company | Yes, a contract is necessary | No |\n| License | Terms of the vendor | Apache 2.0 |\n\nWith 30 cases, a difference of two is small, and it can be luck (w07d3). So she reads the four wrong summaries. If the choice depends on two cases, take more of them.\n\nA test on a laptop does not show how a server works for a full team. Before the release, send as many requests at the same time as your team does in its busy hour, and measure the seconds. 20,000 disputes a month are only about one every two minutes, but they do not come in an even stream.\n\nKeep your code free of any one vendor. In this course, all calls go through `chat()` in `llm.py`, and `LLM_PROVIDER` says which model answers. When you change it, check three more things: the prompt, because models follow it in different ways, the length of the context, and the form of the reply, such as JSON.",
    "refs": [
-    {
-     "title": "The Open Weight Revolution with Simon Willison (Oxide and Friends, Jul 2026)",
-     "url": "https://oxide-and-friends.transistor.fm/episodes/the-open-weight-revolution-with-simon-willison",
-     "kind": "listen"
-    },
     {
      "title": "Open-weight models: what they are and when to use them (Thoughtworks Technology Podcast, Sep 2026)",
      "url": "https://www.thoughtworks.com/insights/podcasts/technology-podcasts/open-weight-models-what-are-they-and-when-should-you-use-them",
      "kind": "listen"
     }
    ],
+   "steps": [
+    12,
+    14
+   ],
+   "still": "13.7",
    "try": {
     "title": "Swap the open model",
     "minutes": 5,
@@ -243,15 +268,28 @@
     "expect": "Two `ollama` lines. On 5 easy tickets the two sizes often tie, and the 9B model takes longer per message. A tie on easy cases is a reason to test harder ones before you pay for a bigger model.",
     "code": null
    },
-   "next": "Kate now wants to run a larger open model on her own Mac. In w11d2, you find out which one fits, and what a smaller file loses.",
-   "steps": [
-    13,
-    16
+   "next": "Is one kind right for everything?"
+  },
+  {
+   "h": "Which kind, and when",
+   "q": "Is one kind right for everything?",
+   "body": "No kind is right for everything, and many teams use both in one product:\n\n| Job | Model |\n|---|---|\n| Quality matters most, such as an agent that plans many steps | A closed model at the top of the lists |\n| Data must stay inside | An open model |\n| A small task with a high volume, such as labels | An open model |\n| A backup when the vendor does not answer | An open model, with a simpler reply |\n\nWrite your choice into a short note of five lines: data rule, license, test result, cost, and the end date of the vendor. Look at the note again two times a year, because prices and models change fast.\n\nThese settings keep the choice safe:\n\n- Save the license text of the exact version next to your code.\n- Pin the model with its tag, and save the digest that `ollama list` shows.\n- Run your cases again before each change of the model.\n- Count the work: who gets the call when the server stops at night?",
+   "refs": [
+    {
+     "title": "The Open Weight Revolution with Simon Willison (Oxide and Friends, Jul 2026)",
+     "url": "https://oxide-and-friends.transistor.fm/episodes/the-open-weight-revolution-with-simon-willison",
+     "kind": "listen"
+    }
    ],
-   "still": "14.6"
+   "steps": [
+    15,
+    17
+   ],
+   "still": "16.7",
+   "next": "Kate now wants to run a larger open model on her own Mac. In w11d2, you find out which one fits, and what a smaller file loses."
   }
  ],
- "analogy": "A closed model is like a managed database service. Someone else runs it and patches it, and you pay for each use. Open weights are like your own Postgres. It is more work, and the data and the version stay in your hands. The analogy breaks on quality. Your own Postgres is the same software as the managed one. An open model is a different model, and it can be weaker on your task.",
+ "analogy": "Kate can take a taxi to work, or a car of her own. The taxi is a closed model: she pays for each ride, and the driver knows where she goes. Her own car is a model with open weights. She holds the key, and she also pays for the garage and the repairs. The papers of the car are the license, and they say what is allowed. The picture breaks at one point: both cars bring her to work, but one model can be much weaker than the other one.",
  "diagram": "<svg viewBox=\"0 0 520 222\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Five checks before choosing an open or closed model, then a choice that can be both\"><rect class=\"bx\" x=\"10\" y=\"20\" width=\"84\" height=\"56\" rx=\"10\"/><text class=\"t\" x=\"52.0\" y=\"46.0\" font-size=\"13\" text-anchor=\"middle\">Task</text><text class=\"t\" x=\"52.0\" y=\"62.0\" font-size=\"11\" text-anchor=\"middle\">what job?</text><rect class=\"bxt\" x=\"114\" y=\"20\" width=\"84\" height=\"56\" rx=\"10\"/><text class=\"tk\" x=\"156.0\" y=\"46.0\" font-size=\"13\" text-anchor=\"middle\">Data</text><text class=\"tk\" x=\"156.0\" y=\"62.0\" font-size=\"11\" text-anchor=\"middle\">stay inside?</text><rect class=\"bxt\" x=\"218\" y=\"20\" width=\"84\" height=\"56\" rx=\"10\"/><text class=\"tk\" x=\"260.0\" y=\"46.0\" font-size=\"13\" text-anchor=\"middle\">License</text><text class=\"tk\" x=\"260.0\" y=\"62.0\" font-size=\"11\" text-anchor=\"middle\">Apache? MIT?</text><rect class=\"bxg\" x=\"322\" y=\"20\" width=\"84\" height=\"56\" rx=\"10\"/><text class=\"tk\" x=\"364.0\" y=\"46.0\" font-size=\"13\" text-anchor=\"middle\">Eval</text><text class=\"tk\" x=\"364.0\" y=\"62.0\" font-size=\"11\" text-anchor=\"middle\">your cases</text><rect class=\"bxg\" x=\"426\" y=\"20\" width=\"84\" height=\"56\" rx=\"10\"/><text class=\"tk\" x=\"468.0\" y=\"46.0\" font-size=\"13\" text-anchor=\"middle\">Cost</text><text class=\"tk\" x=\"468.0\" y=\"62.0\" font-size=\"11\" text-anchor=\"middle\">per 1k calls</text><line class=\"ln\" x1=\"94\" y1=\"48\" x2=\"111\" y2=\"48\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"198\" y1=\"48\" x2=\"215\" y2=\"48\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"302\" y1=\"48\" x2=\"319\" y2=\"48\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"406\" y1=\"48\" x2=\"423\" y2=\"48\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"110\" y=\"138\" width=\"140\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"180.0\" y=\"162.0\" font-size=\"13\" text-anchor=\"middle\">Closed API</text><text class=\"tk\" x=\"180.0\" y=\"178.0\" font-size=\"11\" text-anchor=\"middle\">rent quality</text><rect class=\"bxt\" x=\"270\" y=\"138\" width=\"140\" height=\"52\" rx=\"10\"/><text class=\"tk\" x=\"340.0\" y=\"162.0\" font-size=\"13\" text-anchor=\"middle\">Open weights</text><text class=\"tk\" x=\"340.0\" y=\"178.0\" font-size=\"11\" text-anchor=\"middle\">own the model</text><line class=\"ln\" x1=\"460\" y1=\"76\" x2=\"186\" y2=\"135\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"468\" y1=\"76\" x2=\"346\" y2=\"135\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"212\" font-size=\"11\" text-anchor=\"middle\">Many teams use both behind one interface, like llm.py</text></svg>",
  "diagram_caption": "Many teams use both kinds behind one interface, such as llm.py. Task, data, license, eval and cost decide which model gets which job.",
  "worked": {
@@ -398,66 +436,99 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Who holds the weights in each of the two ways",
-   "What a license allows, and where the traps are",
-   "How far open models trail closed ones",
-   "How data, cost and control change the choice",
-   "How to choose with your own cases"
+   "Who holds the weights",
+   "What is in the file",
+   "What a license can forbid",
+   "How far open models are behind",
+   "Where your texts go",
+   "When a server of your own is cheaper",
+   "How to choose with your own cases",
+   "How to use both kinds"
   ],
   "steps": [
    {
     "t": "Two ways to get a model",
     "sec": 0,
-    "b": "Kate builds a tool that sums up card disputes, and it needs a model. A closed model stays with the vendor, and her tool calls it for each summary. Open weights are a file of numbers, so that model runs on her own laptop.",
+    "b": "The tool of Kate sends a text over the internet, and the closed model of a vendor answers. The same tool can ask a model on her own computer. The two models give the same kind of reply. The difference is the place.",
     "c": [
      "insight",
      "Key idea",
-     "Whoever holds the weights can run the model."
+     "Ask first: who holds the weights?"
+    ]
+   },
+   {
+    "t": "What you download",
+    "sec": 1,
+    "b": "The file with the weights comes to the laptop one time. A free program reads the file, and now the laptop can answer. The internet can go away, and the next question still gets a reply.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The weights are the model. The program is free for all."
     ]
    },
    {
     "t": "Read the license",
-    "sec": 1,
-    "b": "The download holds only the weights, without the training code and the data information. With Apache 2.0 or MIT, Kate may change the model and sell a product with it. Llama 4 adds rules, and some other licenses do not allow a paid product.",
+    "sec": 2,
+    "b": "The license comes with the file, and it says what is allowed. One license lets Kate sell the tool. Another one stops the sale, although the download was free.",
     "c": [
      "warn",
-     "Watch out",
-     "A download does not mean that you can put the model in a paid product."
+     "The trap",
+     "Free to download is not the same as free to sell."
     ]
    },
    {
     "t": "The quality gap",
-    "sec": 2,
-    "b": "On average, the best open models are about 4 months behind the best closed ones. On one leaderboard, the top closed model scored 65, and the top open model scored 47. But an average hides weak spots, such as very long texts and long agent runs.",
+    "sec": 3,
+    "b": "A public list shows the closed model in front. On the short summaries of Kate, both models do well. On a very long file, the open model misses more.",
     "c": [
-     "insight",
-     "Key idea",
-     "For a narrow job, the gap often does not matter. Your own eval decides."
+     "tip",
+     "Tip",
+     "A list shows an average. Your task is one point in it."
     ]
    },
    {
-    "t": "Data, cost and control",
-    "sec": 3,
-    "b": "With the local model, the names of the customers never leave the laptop. The API costs more with every token, and a rented GPU costs the same each month. A vendor can shut a model down, but nobody can take back the file that Kate holds.",
+    "t": "Where your texts go",
+    "sec": 4,
+    "b": "A note with a name goes to the vendor, and its rules say how long it stays there. The same note goes to the local model, and it does not leave the company. The data team decides which way is open.",
     "c": [
-     "warn",
-     "Watch out",
-     "The work to run a model yourself can cost more than the savings."
+     "next",
+     "Rule",
+     "Ask before the first real text leaves."
+    ]
+   },
+   {
+    "t": "Cost and control",
+    "sec": 5,
+    "b": "Each message to the vendor adds a little to the bill. The rented computer costs the same each month. One day, the vendor stops a model. The file on the disk stays.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A bill that grows, or a server that needs care."
     ]
    },
    {
     "t": "Choose with your own cases",
-    "sec": 4,
-    "b": "Kate sends the same 30 old cases through both models. In her example, the closed model passes 28 of them, and the open model passes 26. The notes hold customer names, so she starts with the model on her laptop.",
+    "sec": 6,
+    "b": "Kate puts thirty old cases into a test. The test sends each case to both models. One setting in the code now points to the open model.",
     "c": [
      "next",
      "Rule",
-     "Keep your code free of any one vendor. Then a switch is a change of config."
+     "Rules first, then the test, then one setting."
+    ]
+   },
+   {
+    "t": "Which kind, and when",
+    "sec": 7,
+    "b": "The hard plan with many steps goes to the closed model. The small labels go to the open one, a million times. If the vendor does not answer, the open model gives a simple reply.",
+    "c": [
+     "tip",
+     "Tip",
+     "One product can use both kinds."
     ]
    }
   ]
  },
  "form": "one-video",
- "lead": "Kate builds a tool that sums up card disputes. She can pay a vendor for every call, or run a free model on her laptop. The wrong choice can break a rule on customer data, a license or her budget.",
+ "lead": "A team builds a product on a free AI model. Just before the first sale, somebody reads its license: not for paid products. Kate, a developer, needs a model too, and she wants to know such things on the first day.",
  "video": "w11d1-concept"
 }
