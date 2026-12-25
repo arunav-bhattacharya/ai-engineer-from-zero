@@ -68,14 +68,29 @@ def clock(t): return f"{int(t // 60)}:{int(t % 60):02d}"
 
 
 def lock(name, n=1):
-    """One of n places. The heavy steps of all sessions on this computer share them, so they never run on top of each other."""
-    d = pathlib.Path(C["locks"]); d.mkdir(parents=True, exist_ok=True); told = False
+    """One of n places. The heavy steps of all sessions on this computer share them, so they never run on top of each other.
+    First come, first served: who waits holds a ticket (a file with its own lock), and only the oldest ticket may take a free place. A ticket of a dead process has no lock, and it goes away."""
+    d = pathlib.Path(C["locks"]); d.mkdir(parents=True, exist_ok=True); tick = None; mine = ""
+    def older():      # does somebody wait longer than I do?
+        for t in sorted(d.glob(f"{name}.q-*")):
+            if t.name == mine: return False
+            try: g = open(t, "r+")
+            except FileNotFoundError: continue
+            try: fcntl.flock(g, fcntl.LOCK_EX | fcntl.LOCK_NB); t.unlink(missing_ok=True)
+            except BlockingIOError: return True
+            finally: g.close()
+        return False
     while True:
-        for i in range(n):
-            f = open(d / (f"{name}.lock" if n == 1 else f"{name}-{i + 1}.lock"), "a")
-            try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); return f
-            except BlockingIOError: f.close()
-        if not told: print(f"  waiting for {name}", flush=True); told = True
+        if not older():
+            for i in range(n):
+                f = open(d / (f"{name}.lock" if n == 1 else f"{name}-{i + 1}.lock"), "a")
+                try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError: f.close(); continue
+                if tick: (d / mine).unlink(missing_ok=True); tick.close()
+                return f
+        if not tick:
+            print(f"  waiting for {name}", flush=True); mine = f"{name}.q-{time.time():.3f}-{os.getpid()}"
+            tick = open(d / mine, "w"); fcntl.flock(tick, fcntl.LOCK_EX)
         time.sleep(3)
 
 
