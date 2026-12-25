@@ -6,16 +6,15 @@
    "title": "The old price comes back",
    "beats": [
     {
-     "text": "Leo asks for the late fee. The bot says $25, and it stores this answer.",
-     "say": "Leo asks for the late fee. The bot says twenty-five dollars, and it stores this answer."
+     "text": "A customer asks for the late fee. The bot says $25, and it stores this answer.",
+     "say": "A customer asks for the late fee. The bot says twenty-five dollars, and it stores this answer."
     },
     {
      "text": "At noon, the help page changes to $30, and the index gets the new text.",
      "say": "At noon, the help page changes to thirty dollars, and the index gets the new text."
     },
     {
-     "text": "Leo asks again, and the bot takes the old answer from its cache.",
-     "say": "Leo asks again, and the bot takes the old answer from its store, the cache."
+     "text": "The next question comes, and the bot takes the old answer from its cache."
     }
    ],
    "rule": [
@@ -25,7 +24,7 @@
    ]
   },
   {
-   "title": "A version for every text",
+   "title": "A version for each text",
    "beats": [
     {
      "text": "Each change of a page goes to the index as one event."
@@ -45,29 +44,10 @@
    ]
   },
   {
-   "title": "Filter by reader first",
-   "beats": [
-    {
-     "text": "One help page is for staff only, and a support agent asks about it."
-    },
-    {
-     "text": "The search reads the access list first, so Leo never gets this page."
-    },
-    {
-     "text": "When the agent loses the right, the next search drops the page at once."
-    }
-   ],
-   "rule": [
-    "insight",
-    "Key idea",
-    "A page that the reader cannot see never gets a score, so it cannot reach the prompt."
-   ]
-  },
-  {
    "title": "Three checks before a hit",
    "beats": [
     {
-     "text": "The cache is a second copy, so the bot checks each stored answer first."
+     "text": "Before a stored answer goes out, the bot looks at three things."
     },
     {
      "text": "The question is close enough, and the reader is the same."
@@ -77,14 +57,33 @@
      "say": "But the source is version one, so the bot removes the answer and searches again."
     },
     {
-     "text": "Now Leo hears the right fee: $30.",
-     "say": "Now Leo hears the right late fee: thirty dollars."
+     "text": "Now the customer hears the right fee: $30.",
+     "say": "Now the customer hears the right fee: thirty dollars."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "Three checks: the question, the reader and the version of each source."
+   ]
+  },
+  {
+   "title": "Filter by reader first",
+   "beats": [
+    {
+     "text": "One help page is for staff only, and a support agent asks about it."
+    },
+    {
+     "text": "The search reads the access list first, so a customer never gets this page."
+    },
+    {
+     "text": "When the agent loses the right, the next search drops the page at once."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A page that the reader cannot see never gets a score, so it cannot reach the prompt."
    ]
   },
   {
@@ -102,7 +101,7 @@
      "say": "Auto pay on and auto pay off get the same score, and they need two answers."
     },
     {
-     "text": "So be strict: one more search costs little, but a wrong answer costs trust."
+     "text": "So Leo sets a high limit. The bot searches one more time, and the answer is right."
     }
    ],
    "rule": [
@@ -115,20 +114,58 @@
    "title": "Test every reply",
    "beats": [
     {
-     "text": "So the team tests a full day: questions, four changes, and the questions again."
+     "text": "Leo tests a full day: questions, four changes, and the questions again."
     },
     {
      "text": "Without the checks, the test finds 8 leaks of old or denied answers.",
      "say": "Without the checks, the test finds eight leaks of old or denied answers."
     },
     {
-     "text": "With the checks, it finds none, and Leo can trust the fee."
+     "text": "With the checks, it finds none, and the test runs on each change of the code."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "Run this test after each change of the code. One leak must stop the release."
+   ]
+  },
+  {
+   "title": "When to store an answer",
+   "beats": [
+    {
+     "text": "Many customers ask for the late fee, so this answer goes into the cache."
+    },
+    {
+     "text": "A balance belongs to one person, so the bot asks the database each time."
+    },
+    {
+     "text": "Sometimes the bot does not know. It does not store that."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "A new page can bring the answer tomorrow."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Each entry in the cache keeps its question, its reader and its sources."
+    },
+    {
+     "text": "After the first release, Leo empties the cache, because the old entries have no source."
+    },
+    {
+     "text": "The log says hit, miss or stale for each question."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "If the log never says stale, look at your checks."
    ]
   }
  ]

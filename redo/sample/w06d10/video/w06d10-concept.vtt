@@ -1,262 +1,289 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.094
-In the morning, Leo asks the support bot of his bill app: what is the late fee?
+00:00:00.800 --> 00:00:06.351
+At noon, a company changes its help page: the late fee goes from twenty-five to thirty dollars.
 
-00:00:05.794 --> 00:00:08.682
-The bot says: the late fee is twenty-five dollars.
+00:00:07.051 --> 00:00:12.341
+In the evening, a customer asks the support bot for the fee, and it says: twenty-five dollars.
 
-00:00:09.382 --> 00:00:13.067
-At noon, the company changes its help page from twenty-five to thirty dollars.
+00:00:13.041 --> 00:00:16.758
+So the customer pays five dollars too little, and the bill stays open.
 
-00:00:13.767 --> 00:00:16.313
-In the evening, Leo asks the same question again.
+00:00:17.458 --> 00:00:21.416
+The page is right, but the bot did not look at it: it took a stored answer.
 
-00:00:17.013 --> 00:00:18.836
-The bot still says twenty-five dollars.
+00:00:22.116 --> 00:00:26.387
+No error comes, and each customer with this question gets the old number.
 
-00:00:19.536 --> 00:00:22.707
-Leo pays this amount, and now five dollars are missing.
+00:00:27.087 --> 00:00:32.466
+This lesson is about fresh answers: a stored answer goes out only if its page did not change.
 
-00:00:24.907 --> 00:00:29.329
+00:00:33.166 --> 00:00:37.324
+You see how an answer gets old, which three checks stop it, and how to test your own bot.
+
+00:00:39.523 --> 00:00:45.742
+Leo is the developer of this support bot, and he gets an issue: the bot gives an old late fee.
+
+00:00:46.442 --> 00:00:51.035
+He opens the pull request from noon, and it changed one line in the help page.
+
+00:00:51.735 --> 00:00:55.371
+It is merged, and the search index of the bot has the new text.
+
+00:00:56.071 --> 00:01:00.257
+So Leo asks the search for the late fee, and it finds thirty dollars.
+
+00:01:00.957 --> 00:01:04.324
+The page is right and the search is right, but the answer is wrong.
+
+00:01:06.524 --> 00:01:11.486
+Then Leo reads the log of the bot, and for this question it says: cache hit.
+
+00:01:12.186 --> 00:01:16.175
+A cache is a store for finished work, and this one keeps full answers.
+
+00:01:16.875 --> 00:01:21.280
 For a new question, the bot searches the help pages, and a model writes the answer.
 
-00:00:30.029 --> 00:00:32.666
-The search already has the new page with thirty dollars.
+00:01:21.980 --> 00:01:26.733
+Each search and each model call costs time and money, so the bot stores the answer.
 
-00:00:33.366 --> 00:00:37.214
-But each search and each model call costs time and money.
+00:01:27.433 --> 00:01:31.303
+When the question comes again, the bot takes the stored answer and goes no further.
 
-00:00:37.914 --> 00:00:40.908
-So the bot also keeps its finished answers in a store.
+00:01:32.003 --> 00:01:36.069
+So a cache hit means: no search, no model, and no look at the page.
 
-00:00:41.608 --> 00:00:45.861
-When the same question comes again, it takes the stored answer and does not search.
+00:01:38.269 --> 00:01:43.323
+Leo looks at the entry in the store, and he finds two fields: the question and the answer.
 
-00:00:46.561 --> 00:00:50.149
-Leo gets the old number, because the bot never looked at the new page.
+00:01:44.023 --> 00:01:49.050
+It does not say which page the answer came from, so the bot cannot see that it is old.
 
-00:00:52.349 --> 00:00:55.192
-Leo knows this problem from the front desk of his hotel.
+00:01:49.750 --> 00:01:52.408
+Can a time limit help, for example one day?
 
-00:00:55.892 --> 00:01:00.065
-Many guests ask the same question: what does an extra bed cost?
+00:01:53.108 --> 00:01:56.109
+Then the old answer goes away, but only the next day.
 
-00:01:00.765 --> 00:01:04.289
-The answer is in a thick binder with all the rules of the hotel.
+00:01:56.809 --> 00:01:59.401
+Until then, each customer gets the wrong number.
 
-00:01:04.989 --> 00:01:08.785
-The receptionist opens the binder, looks for the right page, and reads it.
+00:02:01.601 --> 00:02:04.978
+Leo knows this problem from a hotel where he worked as a student.
 
-00:01:09.485 --> 00:01:12.074
-This takes a minute, and the other guests must wait.
+00:02:05.678 --> 00:02:10.614
+Many guests ask what an extra bed costs, and the answer is in a thick binder.
 
-00:01:14.274 --> 00:01:18.964
-So she writes the answer on a small note: extra bed, forty dollars.
+00:02:11.314 --> 00:02:15.369
+So the receptionist writes it on a note, and she puts the note into a box.
 
-00:01:19.664 --> 00:01:21.861
-She puts the note into a box on the counter.
+00:02:16.069 --> 00:02:21.298
+Then the price changes, and a new page goes into the binder, but nobody looks into the box.
 
-00:01:22.561 --> 00:01:25.939
-The next guest asks the same question, and she takes the note.
+00:02:21.998 --> 00:02:26.139
+The next guest hears the old price, because the note is a second copy.
 
-00:01:26.639 --> 00:01:29.840
-The answer is there in a few seconds, and the binder stays closed.
+00:02:28.339 --> 00:02:31.619
+So each note gets the number and the date of its page.
 
-00:01:30.540 --> 00:01:34.822
-But this note is a second copy, and only the binder has the first one.
+00:02:32.319 --> 00:02:36.447
+The first page of the binder is a list of all pages with their dates.
 
-00:01:37.022 --> 00:01:39.810
-Then Leo changes the price from forty to fifty dollars.
+00:02:37.147 --> 00:02:41.061
+The receptionist compares the two dates, and this takes only a few seconds.
 
-00:01:40.510 --> 00:01:44.656
-He puts a new page into the binder, but he forgets the box with the notes.
+00:02:41.761 --> 00:02:45.286
+If they are different, she throws the note away and reads the page.
 
-00:01:45.356 --> 00:01:49.876
-A guest asks, and the receptionist reads the old note: forty dollars.
+00:02:45.986 --> 00:02:50.888
+Some notes are only for the staff, so each note also gets a mark: guest or staff.
 
-00:01:50.576 --> 00:01:54.115
-Later, the guest finds fifty dollars on his bill, and he is angry.
+00:02:53.088 --> 00:02:58.541
+Now the same in the bot. The binder is the search index, with the text of all help pages.
 
-00:01:54.815 --> 00:01:56.837
-The binder was right, and the note was wrong.
+00:02:59.241 --> 00:03:03.206
+The box is the cache, and one note is one stored answer.
 
-00:01:59.037 --> 00:02:01.623
-So Leo makes a new rule for the notes.
+00:03:03.906 --> 00:03:07.028
+The date is the version of a text, and the mark is the reader.
 
-00:02:02.323 --> 00:02:05.679
-Each page of the binder has a number and a date.
+00:03:07.728 --> 00:03:12.709
+One thing is different: the receptionist reads the note and sees if it is about another question.
 
-00:02:06.379 --> 00:02:09.734
-Now each note must show the same number and the same date.
+00:03:13.409 --> 00:03:18.847
+The bot does not read. It has only a score for two questions, and you see this problem later.
 
-00:02:10.434 --> 00:02:14.386
-The first page of the binder is a list: all the pages, with their dates.
+00:03:21.047 --> 00:03:26.156
+Leo starts with the index, where the help pages are cut into small pieces, the chunks.
 
-00:02:15.086 --> 00:02:18.465
-For each new page, Leo writes the new date into this list.
+00:03:26.856 --> 00:03:31.759
+Each chunk now gets a version, and it goes up only when the text of this chunk changes.
 
-00:02:20.665 --> 00:02:25.821
-In June, the price goes up again, to sixty dollars, and Leo puts in a new page.
+00:03:32.459 --> 00:03:37.555
+We ran the change from noon: the page has two chunks, and only the fee gets version two.
 
-00:02:26.521 --> 00:02:29.289
-Then a guest asks for the price of an extra bed.
+00:03:38.255 --> 00:03:43.524
+Each chunk has a list of numbers for the search, its vector, and only this chunk gets a new one.
 
-00:02:29.989 --> 00:02:34.578
-The receptionist takes the note, and it says: page twelve, first of March.
+00:03:44.224 --> 00:03:48.659
+If somebody deletes a page, its chunks and their vectors go out of the index too.
 
-00:02:35.278 --> 00:02:39.105
-Then she looks at the list, and it says: page twelve, first of June.
+00:03:50.859 --> 00:03:54.671
+Then Leo changes what the bot stores: four fields and not two.
 
-00:02:39.805 --> 00:02:42.321
-The two dates are different, so the note is old.
+00:03:55.371 --> 00:03:58.227
+They are the question, the answer, the reader, and the source.
 
-00:02:43.021 --> 00:02:46.484
-She throws it away, reads page twelve, and says: sixty dollars.
+00:03:58.927 --> 00:04:04.252
+The source names each chunk that the answer used, with its version: here late fees, version one.
 
-00:02:47.184 --> 00:02:49.279
-Then she writes a new note with the new date.
+00:04:04.952 --> 00:04:08.630
+When the question comes again, the bot looks up the version in the index.
 
-00:02:51.479 --> 00:02:54.398
-The box also has a note that is only for the staff.
+00:04:09.330 --> 00:04:12.488
+There it finds version two, so the stored answer is old.
 
-00:02:55.098 --> 00:02:59.064
-It says: after a complaint, staff can give the extra bed for free.
+00:04:13.188 --> 00:04:15.891
+This look is fast: it needs no search and no model.
 
-00:02:59.764 --> 00:03:02.833
-One evening, a new receptionist reads this note to a guest.
+00:04:18.091 --> 00:04:21.384
+So the bot makes three checks before it uses a stored answer.
 
-00:03:03.533 --> 00:03:06.574
-Now this guest complains too, because he wants a free bed.
+00:04:22.084 --> 00:04:24.874
+One: was the answer stored for a reader with the same rights?
 
-00:03:07.274 --> 00:03:10.398
-So each note also gets a mark: guest or staff.
+00:04:25.574 --> 00:04:27.077
+Two: is it the same question?
 
-00:03:11.098 --> 00:03:15.108
-Each receptionist looks at this mark first, and only then reads the note aloud.
+00:04:27.777 --> 00:04:32.965
+Three: is each source still there, in the same version, and can this reader still read it?
 
-00:03:17.308 --> 00:03:19.513
-The support bot has the same parts.
+00:04:33.665 --> 00:04:37.810
+If all three say yes, the customer gets the stored answer at once.
 
-00:03:20.213 --> 00:03:24.426
-The binder is the search index: it holds the text of all the help pages.
+00:04:38.510 --> 00:04:41.678
+If one says no, the bot searches the help pages again.
 
-00:03:25.126 --> 00:03:28.144
-The box is the cache: the store for finished answers.
+00:04:43.878 --> 00:04:48.428
+Why does the reader count? The support team of the company uses the same bot.
 
-00:03:28.844 --> 00:03:31.068
-One note is one stored answer.
+00:04:49.128 --> 00:04:54.757
+A worker asks for a rule about late fees. The bot finds it on a staff page and stores it.
 
-00:03:31.768 --> 00:03:35.087
-The date is the version of the help text, for example version one.
+00:04:55.457 --> 00:04:57.623
+Then a customer asks the same question.
 
-00:03:35.787 --> 00:03:39.396
-The mark is the reader: the person who asked, and the role of this person.
+00:04:58.323 --> 00:05:02.665
+If the store does not know the reader, this customer gets the rule for the staff.
 
-00:03:41.596 --> 00:03:44.066
-Look at the answer that the bot stored in the morning.
+00:05:03.365 --> 00:05:07.910
+So the bot takes only answers that it stored for a reader with the same rights.
 
-00:03:44.766 --> 00:03:49.027
-It needs four fields: the question, the answer, the reader and the source.
+00:05:08.610 --> 00:05:13.318
+And if a worker loses the right to read the page, the third check stops the old answer.
 
-00:03:49.727 --> 00:03:52.816
-The source is the text about late fees, in version one.
+00:05:15.518 --> 00:05:20.167
+The second check is the hard one, because two people use different words for one question.
 
-00:03:53.516 --> 00:03:57.649
-But the index has version two, because the company changed this text at noon.
+00:05:20.867 --> 00:05:25.862
+So the bot gives two questions a score up to one, and a limit says how high it must be.
 
-00:03:58.349 --> 00:04:01.371
-So one look at the version shows that the answer is old.
+00:05:26.562 --> 00:05:31.682
+Late fee and late fee amount get zero point seven seven, and one answer is right for both.
 
-00:04:02.071 --> 00:04:04.557
-This look needs no search and no model.
+00:05:32.382 --> 00:05:38.013
+AutoPay on and AutoPay off also get zero point seven seven, but they need two different answers.
 
-00:04:06.757 --> 00:04:09.787
-The code does three checks before it uses a stored answer.
+00:05:38.713 --> 00:05:42.674
+So a low limit takes both pairs, and one customer gets a wrong answer.
 
-00:04:10.487 --> 00:04:12.985
-First, it takes only the answers for this reader.
+00:05:43.374 --> 00:05:48.357
+A high limit takes none, and the bot searches again. This costs a little, but the answer is right.
 
-00:04:13.685 --> 00:04:15.456
-Then it looks for the same question.
+00:05:50.557 --> 00:05:55.958
+Now Leo writes a test for the case from the issue: ask, change the page, and ask again.
 
-00:04:16.156 --> 00:04:21.202
-Last, it looks at each source: the version must be the same, and this reader can still read it.
+00:05:56.658 --> 00:06:02.305
+He runs it with the old cache, and the test is red: the answer still says twenty-five dollars.
 
-00:04:21.902 --> 00:04:25.262
-Only after all three checks, the bot uses the stored answer.
+00:06:03.005 --> 00:06:05.848
+Then he adds the three checks, and the test is green.
 
-00:04:25.962 --> 00:04:29.474
-If one check fails, the bot searches the help pages again.
+00:06:06.548 --> 00:06:11.650
+We also ran a full day with an edit, a deleted page, a lost right, and a second reader.
 
-00:04:31.674 --> 00:04:34.605
-We ran the same day again, now with the three checks.
+00:06:12.350 --> 00:06:16.774
+The old cache gave a wrong answer in all four cases, and the new one in none.
 
-00:04:35.305 --> 00:04:39.262
-In the morning, the bot stores its answer: twenty-five dollars, version one.
+00:06:18.974 --> 00:06:24.408
+Leo opens a pull request with the checks and the test, and the test runs on each new change.
 
-00:04:39.962 --> 00:04:43.478
-At noon, the help page changes, and the index has version two.
+00:06:25.108 --> 00:06:29.454
+The old entries have no source, so he empties the store one time after the release.
 
-00:04:44.178 --> 00:04:47.809
-In the evening, the bot finds the stored answer, but its version is old.
+00:06:30.154 --> 00:06:35.041
+And the bot writes one word into the log for each question: hit, miss, or stale.
 
-00:04:48.509 --> 00:04:52.153
-So it removes this answer, searches again, and says: thirty dollars.
+00:06:35.741 --> 00:06:38.444
+Stale means that an answer was there, but it was old.
 
-00:04:52.853 --> 00:04:56.174
-Leo asks one more time, and now the right answer comes from the store.
+00:06:39.144 --> 00:06:43.771
+If the log never says stale, he looks at the third check, because pages always change.
 
-00:04:58.374 --> 00:05:00.444
-Our test has four traps for the bot.
+00:06:44.471 --> 00:06:45.882
+Then he closes the issue.
 
-00:05:01.144 --> 00:05:03.726
-One page changed, and one page was deleted.
+00:06:48.082 --> 00:06:50.384
+When is a store for answers a good idea?
 
-00:05:04.426 --> 00:05:07.101
-One worker lost the right to read a page for staff.
+00:06:51.084 --> 00:06:56.494
+Do many people ask the same thing, and does the answer come from a page? Then store it.
 
-00:05:07.801 --> 00:05:11.256
-And a customer asked the same question that a worker asked before.
+00:06:57.194 --> 00:07:02.229
+Is the answer about one person, such as a balance? Then ask the database each time.
 
-00:05:11.956 --> 00:05:15.316
-Without the checks, the bot gave a wrong answer all four times.
+00:07:02.929 --> 00:07:08.758
+Did the bot say that it does not know? Do not store this: a new page can answer it tomorrow.
 
-00:05:16.016 --> 00:05:20.199
-With the checks, it used no old answer, and it searched again each time.
+00:07:09.458 --> 00:07:12.958
+And if only few questions come again, you do not need a cache at all.
 
-00:05:22.399 --> 00:05:25.551
-One check is harder for the bot than for the receptionist.
+00:07:15.158 --> 00:07:18.561
+Do store the source and its version with each answer.
 
-00:05:26.251 --> 00:05:29.509
-She reads the note, and she sees if it is about another question.
+00:07:19.261 --> 00:07:23.638
+Do check the right to read at each question, because it can change in one minute.
 
-00:05:30.209 --> 00:05:34.064
-The cache only gets a score for two questions, and one point zero means a full match.
+00:07:24.338 --> 00:07:28.313
+Do start with a high limit for the score, and test it with real questions.
 
-00:05:34.764 --> 00:05:39.006
-AutoPay on and AutoPay off: this pair gets zero point seven seven.
+00:07:29.013 --> 00:07:32.289
+Do delete the vector of a chunk when you delete its text.
 
-00:05:39.706 --> 00:05:43.592
-Late fee and late fee amount: this pair also gets zero point seven seven.
+00:07:32.989 --> 00:07:37.921
+Do not trust a time limit alone, because the old answer lives until the time is over.
 
-00:05:44.292 --> 00:05:47.603
-The first pair needs two answers, and the second pair needs only one.
+00:07:38.621 --> 00:07:42.916
+Do not use only the question to find an answer, because the reader counts too.
 
-00:05:48.303 --> 00:05:53.129
-So be strict: one more search costs little, but a wrong answer costs trust.
+00:07:43.616 --> 00:07:47.557
+And do not store an answer with no source, because you can never check it.
 
-00:05:55.329 --> 00:05:58.960
-A stored answer is a second copy, and it does not change with the page.
+00:07:49.757 --> 00:07:51.394
+Look at the whole way one more time.
 
-00:05:59.660 --> 00:06:03.942
-So check three things each time: the question, the reader and the page.
+00:07:52.094 --> 00:07:55.060
+A question comes in, and the bot looks for a stored answer.
 
-00:06:04.642 --> 00:06:07.264
-If your bot stores its answers, make a small test.
+00:07:55.760 --> 00:07:59.637
+Same reader, same question, same version: then it uses this answer.
 
-00:06:07.964 --> 00:06:12.295
-Ask a question, change the help page, and ask the same question again.
+00:08:00.337 --> 00:08:05.243
+If not, it searches, the model writes a new answer, and the bot stores it with its source.
 
-00:06:12.995 --> 00:06:15.975
-If the old answer comes back, your bot needs the three checks.
+00:08:05.943 --> 00:08:10.017
+Now test your own bot: ask a question, change the page, and ask again.
+
+00:08:10.717 --> 00:08:13.897
+If the old answer comes back, add the three checks.
