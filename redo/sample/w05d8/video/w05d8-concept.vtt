@@ -1,307 +1,310 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:02.949
-Sam runs the help bot of a bill app.
+00:00:00.800 --> 00:00:06.097
+Sam wants his help bot to search all old support tickets: ten million pieces of text.
 
-00:00:03.649 --> 00:00:06.122
-Now a product manager has a new wish.
+00:00:06.797 --> 00:00:12.171
+The search index for them needs thirty-nine gigabytes of memory, but his server has only sixteen.
 
-00:00:06.822 --> 00:00:10.081
-The bot must search every support ticket of the last ten years.
+00:00:12.871 --> 00:00:17.157
+So Sam makes the index smaller: he stores each number in it with much less detail.
 
-00:00:10.781 --> 00:00:13.713
-That gives about one billion chunks, or short pieces of text.
+00:00:17.857 --> 00:00:22.711
+Now it fits, and the search is fast. But the ticket with the right answer is not found.
 
-00:00:14.413 --> 00:00:18.651
-The search index is in memory, and this one needs more than three terabytes.
+00:00:23.411 --> 00:00:27.213
+No error comes, so the bot gives a wrong answer, and it sounds sure.
 
-00:00:19.351 --> 00:00:21.006
-No normal server has that.
+00:00:27.913 --> 00:00:33.149
+To store numbers with less detail is called quantization. It needs a second look with full detail.
 
-00:00:23.206 --> 00:00:25.975
-Sam can store each vector with less detail.
+00:00:33.849 --> 00:00:37.839
+In this video, you see how to shrink an index, what you lose, and how to get it back.
 
-00:00:26.675 --> 00:00:28.832
-But then the search can miss the right ticket.
+00:00:40.039 --> 00:00:45.831
+Look at this story from the start. Sam is a developer, and his bot answers questions about bills.
 
-00:00:29.532 --> 00:00:33.897
-So how small can the index become, before the search gets too bad to use?
+00:00:46.531 --> 00:00:50.669
+For each question, it searches old support tickets in a Postgres database.
 
-00:00:34.597 --> 00:00:35.723
-Keep that question in mind.
+00:00:51.369 --> 00:00:56.090
+Each ticket is cut into pieces. Each piece has a vector, a long list of numbers for its meaning.
 
-00:00:37.923 --> 00:00:41.148
-Sam knows this problem from his own search for a flat.
+00:00:56.790 --> 00:01:01.497
+Sam loads twenty thousand pieces as a test, and he asks Postgres for the size of the index.
 
-00:00:41.848 --> 00:00:46.597
-The website shows a small photo of each flat, so he can look through hundreds of them quickly.
+00:01:02.197 --> 00:01:05.849
+The index is the part that makes the search fast, and it has seventy-eight megabytes.
 
-00:00:47.297 --> 00:00:50.106
-But a small photo does not show enough for a choice.
+00:01:06.549 --> 00:01:10.967
+All tickets give five hundred times as many pieces, so the index needs thirty-nine gigabytes.
 
-00:00:50.806 --> 00:00:56.946
-So he opens the full page only for the best thirty, and there he compares the size and the price.
+00:01:13.167 --> 00:01:17.001
+Sam knows a similar problem from the time when he looked for a flat.
 
-00:00:59.146 --> 00:01:02.426
-Each chunk has a vector, a list of numbers that holds its meaning.
+00:01:17.701 --> 00:01:23.543
+The website had four hundred flats, and each one had a full page with plans, sizes and prices.
 
-00:01:03.126 --> 00:01:07.715
-Here, a vector has seven hundred sixty-eight numbers, and each number takes four bytes.
+00:01:24.243 --> 00:01:27.067
+Nobody can read four hundred full pages in one evening.
 
-00:01:08.415 --> 00:01:11.296
-For a billion vectors, that is about three terabytes.
+00:01:27.767 --> 00:01:32.217
+But the list showed one small photo of each flat, so he looked at all of them quickly.
 
-00:01:11.996 --> 00:01:15.310
-A fast index also stores links between vectors that are near each other.
+00:01:34.417 --> 00:01:39.720
+A small photo is not enough for a choice, because two flats can look nearly the same.
 
-00:01:16.010 --> 00:01:18.278
-The links need two hundred fifty-six gigabytes more.
+00:01:40.420 --> 00:01:45.232
+So Sam picked the best thirty by their photos, and only for these he opened the full page.
 
-00:01:20.478 --> 00:01:23.779
-To make this smaller, you store each number with fewer bits.
+00:01:45.932 --> 00:01:49.924
+There he compared the sizes and prices, and he found the best ten.
 
-00:01:24.479 --> 00:01:25.891
-This is called quantization.
+00:01:50.624 --> 00:01:53.145
+With the photos alone, he misses some of the best ones.
 
-00:01:26.591 --> 00:01:30.499
-The lesson tries four ways on a test index with twenty thousand vectors.
+00:01:55.345 --> 00:01:57.952
+A search index can work in the same way.
 
-00:01:31.199 --> 00:01:33.334
-For each way, you measure the recall.
+00:01:58.652 --> 00:02:01.964
+The full page is the full vector, with all its detail.
 
-00:01:34.034 --> 00:01:37.281
-That is the share of the true best ten that the search still finds.
+00:02:02.664 --> 00:02:07.089
+The small photo is a small code: the same vector with much less detail.
 
-00:01:37.981 --> 00:01:40.309
-Each way saves memory, and each way loses something.
+00:02:07.789 --> 00:02:11.303
+The small codes stay in memory, where the search looks through them quickly.
 
-00:01:41.009 --> 00:01:42.221
-So measure the loss.
+00:02:12.003 --> 00:02:16.594
+The full vectors stay on the disk, and the search reads them only for the best results.
 
-00:01:44.421 --> 00:01:45.961
-The first way is gentle.
+00:02:17.294 --> 00:02:22.561
+One thing is different: you see when a photo is not clear, but a small code gives no such sign.
 
-00:01:46.661 --> 00:01:49.668
-Store each number in one byte, and not in four.
+00:02:24.761 --> 00:02:27.126
+First, look at one vector of Sam’s index.
 
-00:01:50.368 --> 00:01:53.398
-One byte can hold two hundred fifty-six different values.
+00:02:27.826 --> 00:02:31.442
+It has seven hundred sixty-eight numbers, and each number takes four bytes.
 
-00:01:54.098 --> 00:01:58.828
-So you find the smallest and the largest value of each number, and you cut the range into steps.
+00:02:32.142 --> 00:02:35.516
+That is about three thousand bytes for one short piece of text.
 
-00:01:59.528 --> 00:02:01.035
-Then you store only the step.
+00:02:36.216 --> 00:02:40.305
+The index also stores links: each vector knows some vectors that are near it.
 
-00:02:03.235 --> 00:02:05.330
-The vectors are now four times smaller.
+00:02:41.005 --> 00:02:45.248
+The search follows these links to the best results. Smaller numbers do not make the links smaller.
 
-00:02:06.030 --> 00:02:09.873
-But each value moved a little, and close neighbors can change places.
+00:02:45.948 --> 00:02:49.195
+So two things fill the memory: the numbers and the links.
 
-00:02:10.573 --> 00:02:13.639
-On the test index, the recall is about ninety-two percent.
+00:02:51.395 --> 00:02:56.688
+The first way to save memory is gentle: store each number in one byte, not in four.
 
-00:02:14.339 --> 00:02:16.627
-So one true neighbor in twelve is gone.
+00:02:57.388 --> 00:03:02.127
+One byte holds two hundred fifty-six different values, so think of a ruler with that many marks.
 
-00:02:17.327 --> 00:02:18.993
-Find the range on enough vectors.
+00:03:02.827 --> 00:03:07.922
+Look at the third number: it is always between minus zero point one two and zero point one two.
 
-00:02:19.693 --> 00:02:22.847
-If you use only a few, values outside the range are cut off.
+00:03:08.622 --> 00:03:12.633
+So the ruler covers only this range, and each number moves to the nearest mark.
 
-00:02:23.547 --> 00:02:26.010
-One byte per number is the first thing to try.
+00:03:13.333 --> 00:03:16.924
+For example, zero point zero three one goes to mark one hundred sixty.
 
-00:02:28.210 --> 00:02:29.264
-Now the hard way.
+00:03:17.624 --> 00:03:21.441
+The computer stores only this mark, and the vector is four times smaller.
 
-00:02:29.964 --> 00:02:31.400
-Keep only one bit for each number.
+00:03:23.641 --> 00:03:26.577
+Each number moved a little, so is the search still good?
 
-00:02:32.300 --> 00:02:34.826
-The bit says if the number is above zero.
+00:03:27.277 --> 00:03:32.360
+Sam asks two hundred test questions, and for each one he knows the true best ten results.
 
-00:02:35.526 --> 00:02:37.751
-The vector is now thirty-two times smaller.
+00:03:33.060 --> 00:03:37.986
+He counts how many of these ten the smaller index still finds. This share is called recall.
 
-00:02:38.451 --> 00:02:40.370
-Pause, and make a guess.
+00:03:38.686 --> 00:03:42.043
+With one byte for each number, the recall is about ninety-two percent.
 
-00:02:43.370 --> 00:02:46.662
-How many of the true best ten does the search still find?
+00:03:42.743 --> 00:03:45.195
+So about one good result in twelve is gone.
 
-00:02:48.862 --> 00:02:51.546
-On the test index, it finds only forty-two percent.
+00:03:45.895 --> 00:03:49.742
+That is a small loss, and for many projects this first step is enough.
 
-00:02:52.246 --> 00:02:56.503
-More than half is gone, because one bit cannot tell a large number from a tiny one.
+00:03:51.942 --> 00:03:54.901
+Now the hard way: store only one bit for each number.
 
-00:02:57.203 --> 00:03:00.165
-But Sam can repair most of this with a second look.
+00:03:55.601 --> 00:04:00.402
+The bit is one if the number is above zero, and it is zero if not.
 
-00:03:00.865 --> 00:03:04.650
-The search uses the bits to find thirty candidates, and not ten.
+00:04:01.102 --> 00:04:05.543
+Take eight numbers of a vector: they become eight bits, and that is only one byte.
 
-00:03:05.350 --> 00:03:08.853
-Then it reads the full vectors of these thirty, and it ranks them again.
+00:04:06.243 --> 00:04:11.155
+To compare two vectors, the computer counts the bits that are different. Here, two are different.
 
-00:03:09.553 --> 00:03:11.209
-This step is called a rescore.
+00:04:11.855 --> 00:04:15.227
+This is very fast, and the vector is thirty-two times smaller.
 
-00:03:11.909 --> 00:03:14.526
-Now the recall is eighty-eight percent.
+00:04:15.927 --> 00:04:20.913
+But a large and a tiny number get the same bit. Pause, and make a guess: what is the recall?
 
-00:03:15.226 --> 00:03:18.366
-Use small codes to find candidates, and full vectors to rank them.
+00:04:23.113 --> 00:04:28.382
+With the bits alone, the recall is only forty-two percent: more than half of the results are lost.
 
-00:03:20.566 --> 00:03:22.480
-The search works like Sam on the website.
+00:04:29.082 --> 00:04:31.753
+Now comes the second look, as with the flats.
 
-00:03:23.180 --> 00:03:26.836
-The small photos are the small codes, and they are in memory.
+00:04:32.453 --> 00:04:37.268
+The search uses the bits to find thirty results, not only ten. They are called candidates.
 
-00:03:27.536 --> 00:03:31.408
-The full pages are the full vectors, and they can stay on a slower disk.
+00:04:37.968 --> 00:04:42.267
+Then it reads the full vectors of these thirty from the disk, and it ranks them again.
 
-00:03:32.108 --> 00:03:34.186
-His second look is the rescore.
+00:04:42.967 --> 00:04:46.672
+This second step has the name rescore, and only the best ten stay.
 
-00:03:34.886 --> 00:03:40.367
-But Sam sees that a photo is not clear, and a small code gives no sign of its loss.
+00:04:47.372 --> 00:04:52.121
+Now the recall is eighty-eight percent, and only the small codes and the links stay in memory.
 
-00:03:42.567 --> 00:03:45.585
-With one bit per number, a vector takes ninety-six bytes.
+00:04:54.321 --> 00:04:57.167
+Sam does this in his own database, with two changes.
 
-00:03:46.285 --> 00:03:48.889
-Can the same ninety-six bytes hold more of the meaning?
+00:04:57.867 --> 00:05:02.806
+First, he creates a new index, and the function binary quantize turns each vector into bits.
 
-00:03:49.589 --> 00:03:51.481
-Yes, with product quantization.
+00:05:03.506 --> 00:05:07.796
+This index has eight megabytes, not seventy-eight, and most of it is links now.
 
-00:03:52.181 --> 00:03:54.905
-It cuts each vector into ninety-six pieces.
+00:05:08.496 --> 00:05:12.441
+Then he changes the search: the inner part takes the thirty best by their bits.
 
-00:03:55.605 --> 00:03:59.496
-From your own data, it learns a list of typical pieces for each position.
+00:05:13.141 --> 00:05:16.770
+The outer part ranks these thirty with the full vectors, and it returns ten.
 
-00:04:00.196 --> 00:04:01.872
-This list is called a codebook.
+00:05:17.470 --> 00:05:22.220
+For ten million pieces, the new index needs about four gigabytes, so it fits on his server.
 
-00:04:02.572 --> 00:04:05.935
-Then it stores each piece as the number of the most similar entry in the list.
+00:05:24.420 --> 00:05:27.825
+Sam is careful, so he loads more tickets and runs the same test again.
 
-00:04:06.635 --> 00:04:07.892
-One number takes one byte.
+00:05:28.525 --> 00:05:31.841
+Now the index has fifty thousand pieces, and he changed nothing else.
 
-00:04:10.092 --> 00:04:13.163
-The result is as small as before, but it fits your data better.
+00:05:32.541 --> 00:05:36.032
+The recall falls from eighty-eight to fifty-five percent. Why?
 
-00:04:13.863 --> 00:04:17.017
-On the test index, the recall is fifty-five percent.
+00:05:36.732 --> 00:05:41.252
+More pieces mean more near neighbors, so a good result is often not in the best thirty.
 
-00:04:17.717 --> 00:04:20.706
-With a rescore, it is almost ninety-seven percent.
+00:05:41.952 --> 00:05:46.031
+So Sam takes one hundred candidates, and the recall goes up to ninety-nine percent.
 
-00:04:21.406 --> 00:04:24.703
-The price is slower math than with one byte per number.
+00:05:46.731 --> 00:05:51.318
+With an older pgvector, the search stops at forty results, so raise this limit there.
 
-00:04:25.403 --> 00:04:28.390
-A code that learns from your data keeps more meaning in the same space.
+00:05:52.018 --> 00:05:55.579
+And for ten million pieces, he must measure again and find the right number.
 
-00:04:30.590 --> 00:04:31.761
-Do you need all the numbers?
+00:05:57.779 --> 00:06:00.817
+Two more ways exist, and you meet them in other search databases.
 
-00:04:32.461 --> 00:04:35.868
-Some models put the most useful meaning into the first numbers.
+00:06:01.517 --> 00:06:04.225
+The first one cuts a vector into ninety-six small pieces.
 
-00:04:36.568 --> 00:04:40.246
-A news story does the same, with the main facts in the first line.
+00:06:04.925 --> 00:06:09.846
+For each place in the vector, it learns a list of typical pieces. These lists are the codebook.
 
-00:04:40.946 --> 00:04:46.213
-With such a model, Sam can keep the first two hundred fifty-six numbers, and drop the rest.
+00:06:10.546 --> 00:06:14.854
+Then it stores one byte for each piece: the number of the most similar piece in its list.
 
-00:04:48.413 --> 00:04:53.699
-After the cut, each vector must get the length one again, so that the scores stay comparable.
+00:06:15.554 --> 00:06:21.829
+It is as small as the bits, but on this test it finds more: ninety-seven percent with a rescore.
 
-00:04:54.399 --> 00:04:56.097
-He can also combine two ways.
+00:06:22.529 --> 00:06:27.447
+Its name is product quantization. Use it when your database has it, for example Qdrant.
 
-00:04:56.797 --> 00:05:01.840
-If he stores each number in one byte, the vector is twelve times smaller than the original.
+00:06:29.647 --> 00:06:31.542
+The second way keeps fewer numbers.
 
-00:05:02.540 --> 00:05:05.178
-Cut a vector only if its model was trained for the cut.
+00:06:32.242 --> 00:06:36.752
+Some models put the most important part of the meaning into the first numbers of a vector.
 
-00:05:07.378 --> 00:05:10.340
-Sam now has a good result on twenty thousand vectors.
+00:06:37.452 --> 00:06:42.730
+With such a model, Sam can keep the first two hundred fifty-six numbers and drop the rest.
 
-00:05:11.040 --> 00:05:14.878
-Then the index grows to fifty thousand, and he changes nothing else.
+00:06:43.430 --> 00:06:47.839
+After the cut, bring all vectors back to the same length, so that you can compare them.
 
-00:05:15.578 --> 00:05:20.251
-With one bit and a rescore, the recall falls from eighty-eight to fifty-five percent.
+00:06:48.539 --> 00:06:52.768
+Do this only with a model that was trained for it, or the search loses too much.
 
-00:05:20.951 --> 00:05:21.530
-Why?
+00:06:53.468 --> 00:06:58.088
+In our test, this cut had a recall of seventy-seven percent, with no rescore.
 
-00:05:22.230 --> 00:05:25.820
-More vectors means more close neighbors, and thirty candidates are not enough.
+00:07:00.288 --> 00:07:03.857
+Many indexes do not need this, so ask three questions.
 
-00:05:26.520 --> 00:05:29.238
-With one hundred candidates, the recall is ninety-nine percent.
+00:07:04.557 --> 00:07:07.271
+Does your index fit into memory, with room for more?
 
-00:05:31.438 --> 00:05:33.490
-The website with the flats grows too.
+00:07:07.971 --> 00:07:11.043
+Then change nothing, because full numbers give the best recall.
 
-00:05:34.290 --> 00:05:37.774
-With many more flats, a lot of the small photos look nearly the same.
+00:07:11.743 --> 00:07:14.545
+Is half of the memory enough? For Sam, it is not.
 
-00:05:38.474 --> 00:05:43.691
-The best flat can now be number forty on his list, so thirty full pages are not enough.
+00:07:15.245 --> 00:07:19.641
+Then take two bytes for each number. In our test in Postgres, almost nothing was lost.
 
-00:05:44.391 --> 00:05:47.437
-Sam opens one hundred pages, and then he finds it.
+00:07:20.341 --> 00:07:21.817
+Do you need much less memory?
 
-00:05:49.637 --> 00:05:54.153
-For his billion tickets, the bits need about ninety-six gigabytes, and not three terabytes.
+00:07:22.517 --> 00:07:25.159
+Then use bits with a rescore, and measure the recall.
 
-00:05:54.853 --> 00:05:57.105
-The links still need two hundred fifty-six.
+00:07:27.359 --> 00:07:30.003
+Follow a few rules when you shrink an index.
 
-00:05:57.805 --> 00:06:01.965
-The full vectors can go to a cheaper disk, because only the rescore reads them.
+00:07:30.703 --> 00:07:34.730
+Measure the recall before and after, with questions from your own users.
 
-00:06:02.665 --> 00:06:05.346
-With fewer than a few million vectors, do none of this.
+00:07:35.430 --> 00:07:38.599
+Keep the full vectors, because the rescore needs them.
 
-00:06:06.046 --> 00:06:07.928
-They fit in memory as they are.
+00:07:39.299 --> 00:07:42.272
+Take more candidates when the index grows, and measure again.
 
-00:06:08.628 --> 00:06:12.613
-Measure the recall on your own vectors before you ship, and again when they grow.
+00:07:42.972 --> 00:07:46.596
+Count the links too, because small codes do not make them smaller.
 
-00:06:14.813 --> 00:06:16.531
-How small can you make the index?
+00:07:47.296 --> 00:07:51.606
+Do not use bits without a rescore, because more than half of the good results can be lost.
 
-00:06:17.231 --> 00:06:21.102
-It can be as small as your recall allows, and only a measurement tells you that.
+00:07:52.306 --> 00:07:55.340
+Do not wait for an error, because a lost result gives none.
 
-00:06:21.802 --> 00:06:23.980
-Try one byte per number first.
+00:07:56.040 --> 00:08:00.155
+And do not trust the numbers from the test of another team, because your vectors are different.
 
-00:06:24.680 --> 00:06:29.894
-For thirty-two times less, use tiny codes, and always rank them again with the full vectors.
+00:08:02.355 --> 00:08:04.357
+Look at the whole way one more time.
 
-00:06:30.594 --> 00:06:32.829
-When the index grows, take more candidates.
+00:08:05.057 --> 00:08:08.593
+A question comes in, and the bot turns it into a vector.
 
-00:06:33.529 --> 00:06:37.151
-These numbers come from an artificial test index, so yours will differ.
+00:08:09.293 --> 00:08:14.322
+The search compares its bits with the small codes in memory, and it takes the best candidates.
 
-00:06:37.851 --> 00:06:39.605
-Now go to the task on the page.
+00:08:15.022 --> 00:08:19.355
+Then it reads their full vectors from the disk, ranks them again, and returns ten.
 
-00:06:40.305 --> 00:06:43.079
-Shrink the index, let it grow, and bring the recall back.
+00:08:20.055 --> 00:08:23.394
+The index now fits on the server, and the right ticket is back.
+
+00:08:24.094 --> 00:08:29.549
+Now ask your own database for the size of its index, and calculate it for ten times more data.

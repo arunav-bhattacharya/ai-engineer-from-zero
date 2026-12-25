@@ -2,7 +2,7 @@
  "id": "w05d8",
  "title": "Shrinking vectors",
  "minutes": 40,
- "goal": "By the end, you can shrink a vector index with four formats, and measure the recall that each format costs.",
+ "goal": "By the end, you can shrink a vector index, measure the recall that it loses, and get most of it back with a rescore.",
  "guess": {
   "q": "You store 768-number embeddings as 1 bit per number instead of 4 bytes. The index is 32 times smaller. What happens to search if you add no other step?",
   "options": [
@@ -38,9 +38,8 @@
  ],
  "sections": [
   {
-   "h": "A bill of terabytes",
-   "q": "Why does the search suddenly need terabytes of memory?",
-   "body": "One billion chunks are too many for the memory of one normal server. That is about what ten years of support tickets give. At the 50,000 chunks of w05d3, the same sum was small.\n\nThe vectors are only part of the bill, because an HNSW index also stores links between neighbors. [The Faiss guide](https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index) counts 4 bytes per number, plus M × 2 × 4 bytes for the links. M is the number of links per vector, from 4 to 64. At 768 numbers and M = 32:\n\n| Part | One vector | One billion vectors |\n|---|---|---|\n| The numbers, as float32 | 3,072 bytes | about 3.07 TB |\n| The HNSW links | 256 bytes | 256 GB |\n| Both, in RAM | 3,328 bytes | about 3.3 TB |\n\nTo quantize a vector is to store each number with fewer bits. This lesson shrinks one test index of 20,000 vectors in four ways:\n\n| Format | What it stores | Smaller |\n|---|---|---|\n| Scalar quantization (int8) | 1 byte per number | 4 times |\n| Binary quantization | 1 bit per number | 32 times |\n| Product quantization (PQ) | 1 byte for each piece of 8 numbers | 32 times |\n| A shorter Matryoshka vector | Fewer numbers, each still a float | It depends on the cut |\n\nEach format loses some recall@10, the share of the true top 10 that a search returns (w05d5). So measure each one.",
+   "h": "An index that does not fit",
+   "q": "Why does an index of ten million pieces need 39 GB?",
    "refs": [
     {
      "title": "Guidelines to choose an index, Faiss wiki",
@@ -53,15 +52,21 @@
      "kind": "read"
     }
    ],
+   "next": "How small can one number get before the search suffers?",
+   "steps": [
+    1,
+    6
+   ],
+   "still": "6.97",
    "try": {
-    "title": "Size an index before you build it",
+    "title": "Calculate your own index",
     "minutes": 3,
     "steps": [
      "Create `w05/vector_sizes.py` from the code below.",
-     "Run `uv run python w05/vector_sizes.py` for one billion vectors.",
-     "Run `uv run python w05/vector_sizes.py 50000 768` for the help center of w05d3."
+     "Run `uv run python w05/vector_sizes.py 10000000 768` for the tickets of Sam.",
+     "Run `uv run python w05/vector_sizes.py` for one billion vectors."
     ],
-    "expect": "For one billion vectors: 3,072 GB as float32, and 3,328 GB with the HNSW links. Binary and PQ need only 96 GB, but the links add 256 GB, more than the codes. For 50,000 vectors, every format fits in under 0.2 GB.",
+    "expect": "The script counts with M = 32, so its links are two times larger than in the table. For ten million vectors: 30.72 GB as float32, and 33.28 GB with the HNSW links. Binary needs 0.96 GB, and 3.52 GB with the links. For one billion vectors, the numbers alone need 3,072 GB, and the links add 256 GB.",
     "code": {
      "lang": "python",
      "title": "w05/vector_sizes.py",
@@ -69,17 +74,12 @@
      "run": "uv run python w05/vector_sizes.py"
     }
    },
-   "next": "How small can one number get before the search suffers?",
-   "steps": [
-    1,
-    5
-   ],
-   "still": "5.9"
+   "body": "The size of an index is the size of the numbers plus the size of the links between near vectors. So calculate both before you load the data. [The Faiss guide](https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index) counts 4 bytes for each number, plus M × 2 × 4 bytes for the links. M is the number of links for each vector, from 4 to 64. pgvector starts with M = 16:\n\n| Part | One vector | Ten million vectors |\n|---|---|---|\n| The numbers, as float32 | 3,072 bytes | 30.7 GB |\n| The links, M = 16 | 128 bytes | 1.3 GB |\n| Both, in RAM | 3,200 bytes | 32.0 GB |\n\nA real index is larger than this sum. We loaded 20,000 vectors into Postgres 18.7 with pgvector 1.0.0, and the HNSW index had 78 MB, about 4,100 bytes for each vector. The reason is the page of Postgres: it has 8 KB, and only two vectors of this size fit into one page. So ten million vectors need 500 times 78 MB, about 39 GB.\n\nAsk Postgres for the size of your own index:\n\n```sql\nSELECT pg_size_pretty(pg_relation_size('tickets_idx'));\n```\n\nTo quantize a vector is to store each number with fewer bits. This lesson shrinks one test index of 20,000 vectors in four ways:\n\n| Format | What it stores | Smaller |\n|---|---|---|\n| Scalar quantization (int8) | 1 byte for each number | 4 times |\n| Binary quantization | 1 bit for each number | 32 times |\n| Product quantization (PQ) | 1 byte for each piece of 8 numbers | 32 times |\n| A shorter Matryoshka vector | Fewer numbers, each still a float | It depends on the cut |\n\nThe column \"Smaller\" counts only the numbers. The vectors of the test index are synthetic, so your index gives other recalls."
   },
   {
-   "h": "One byte per number",
+   "h": "One byte for each number",
    "q": "How small can one number get before the search suffers?",
-   "body": "One byte per number is the gentlest cut. Take the third number of your vectors. Across your chunks, it runs from -0.12 to 0.12, and a float32 spends 4 bytes on that narrow range. Scalar quantization, or int8, gives the range 256 levels:\n\n1. Measure the range of each number on a sample of vectors. This sample is the calibration set.\n2. Cut each range into 255 equal steps.\n3. Store the step for each value, from 0 to 255.\n\nFollow one value:\n\n- One step is 0.24 / 255, about 0.00094.\n- The value 0.031 becomes step 160.\n- Step 160 decodes to -0.12 + 160 × 0.00094, which is 0.0306.\n\nThe error is less than half a step. But small errors add up over 768 numbers, and close neighbors trade places. The int8 version of the test index shrinks from 61.4 MB to 15.4 MB, and its recall@10 is 0.915. So about 1 true neighbor in 12 drops out.\n\n[Hugging Face](https://huggingface.co/blog/embedding-quantization) says that the calibration set has a large effect. A range from too few vectors clips the values outside it. [The Qdrant docs](https://qdrant.tech/documentation/guides/quantization/) call int8 a 4x compression with minimal accuracy loss.\n\nYour database may have the type already (w05d4). The `halfvec` type of pgvector stores 2 bytes per number. The `VECTOR` type of Oracle has an `INT8` format, 1 byte per number.",
+   "body": "One byte for each number costs little recall, so try it first when your database has it. The method is scalar quantization, or int8. For each of the 768 positions, it does this:\n\n1. Measure the range of the numbers at this position, on a sample of vectors. This sample is the calibration set.\n2. Cut the range into 255 equal steps.\n3. Store the step for each value, from 0 to 255.\n\nCalculate one value yourself. The range is -0.12 to 0.12, and the value is 0.031:\n\n```text\none step   0.24 / 255                 = 0.0009412\nencode     (0.031 + 0.12) / 0.0009412 = 160.4, so step 160\ndecode     -0.12 + 160 × 0.0009412    = 0.0306\n```\n\nThe error is less than half a step. But small errors add up over 768 numbers, and close neighbors change places. The numbers of the test index shrink from 61.4 MB to 15.4 MB, and its recall@10 is 0.915. With a rescore, it is 1.000.\n\n[Hugging Face](https://huggingface.co/blog/embedding-quantization) says that the calibration set has a large effect. A range from too few vectors clips the values outside it. [The Qdrant docs](https://qdrant.tech/documentation/guides/quantization/) call int8 a 4x compression with minimal accuracy loss.\n\nYour database decides what you can use (w05d4). The `VECTOR` type of Oracle has an `INT8` format, 1 byte for each number. pgvector has no int8, but its `halfvec` type stores 2 bytes for each number.",
    "refs": [
     {
      "title": "Binary and Scalar Embedding Quantization, Hugging Face",
@@ -104,15 +104,15 @@
    },
    "next": "Is one bit for each number enough?",
    "steps": [
-    6,
-    7
+    7,
+    8
    ],
-   "still": "6.9"
+   "still": "7.97"
   },
   {
    "h": "One bit, then a second look",
    "q": "Is one bit for each number enough?",
-   "body": "One bit per number is enough to find candidates, but not to rank them. Binary quantization keeps only the sign: 1 if the number is above 0, and 0 for all other numbers. A vector of 768 numbers becomes 96 bytes, 32 times smaller.\n\nTo compare two bit vectors, count the bits that differ. This count is the Hamming distance. A CPU computes it with an XOR and then a bit count. [Qdrant reports](https://qdrant.tech/documentation/guides/quantization/) up to a 40x speedup over the original vectors.\n\nThe price is high. The binary index has a recall@10 of 0.422, so more than half of the true top 10 is gone. One bit cannot tell 0.9 from 0.01, so close neighbors change places.\n\nA rescore repairs most of this:\n\n1. Search with the bits, and take more candidates than you need, for example 3 times k. This step is called oversampling.\n2. Read the full float32 vectors of those candidates.\n3. Rank the candidates again with the full vectors, and keep the top k.\n\n| Test | Bits alone | With a rescore |\n|---|---|---|\n| The test index of this lesson, recall@10 | 0.422 | 0.881 |\n| [Hugging Face](https://huggingface.co/blog/embedding-quantization), share of retrieval performance | about 92.5% | about 96% |\n\npgvector does the same with `binary_quantize` and a subquery (w05d4). Long vectors help. In a test of Qdrant without a rescore, codes kept 76 to 77% of the exact top results at 3,072 numbers. At 512 numbers, they kept only 53 to 55%.\n\n**Use small codes to find candidates, and full vectors to rank them.**",
+   "body": "One bit for each number is enough to find candidates, but not to rank them. Binary quantization keeps only the sign, so a vector of 768 numbers becomes 96 bytes.\n\nThe number of different bits between two vectors is the Hamming distance. Few different bits mean near vectors: in the test below, 2 of 8 bits are different, and the cosine is 0.862. A CPU computes it with an XOR and then a bit count. [Qdrant reports](https://qdrant.tech/documentation/guides/quantization/) up to a 40x speedup over the original vectors.\n\nA search with a rescore has three settings that you choose:\n\n- k: how many results you want, for example 10.\n- The oversample factor: how many times k the bits must find. 3 times k gives 30 candidates.\n- The place of the full vectors: a disk is enough, because only the candidates are read.\n\nThis is what the rescore brings back. The two rows use different data and different measures, so compare only inside a row:\n\n| Test | Bits alone | With a rescore |\n|---|---|---|\n| The test index of this lesson, recall@10 | 0.422 | 0.881 |\n| [Hugging Face](https://huggingface.co/blog/embedding-quantization), share of retrieval performance | about 92.5% | about 96% |\n\nLong vectors help. In a test of Qdrant without a rescore, codes kept 76 to 77% of the exact top results at 3,072 numbers. At 512 numbers, they kept only 53 to 55%.\n\n**Use small codes to find candidates, and full vectors to rank them.**",
    "refs": [
     {
      "title": "Binary and Scalar Embedding Quantization, Hugging Face",
@@ -141,79 +141,51 @@
      "run": ""
     }
    },
-   "next": "Can the same 96 bytes keep more of the meaning?",
+   "next": "Which lines change in a real database?",
    "steps": [
-    8,
+    9,
     10
    ],
-   "still": "10.9"
+   "still": "10.97"
   },
   {
-   "h": "The same bytes, spent better",
-   "q": "Can the same 96 bytes keep more of the meaning?",
-   "body": "Product quantization (PQ) spends 96 bytes better than binary codes, because it learns its codes from your data. It cuts each vector into pieces, and it stores one small code per piece. One common setup for 768 numbers uses 96 pieces of 8 numbers:\n\n- For each piece position, k-means learns 256 centers from a sample. This list of centers is the codebook.\n- The system stores each piece as the number of its nearest center, in one byte.\n- A vector becomes 96 bytes, and the whole index shares one codebook.\n\nIn database terms, the codebook is a lookup table, and each code is a foreign key into it.\n\nSearch does not decode the vectors. For a question, the system builds one table per piece: the distance from that piece of the question to each of the 256 centers. The distance to a stored vector is the sum of 96 table values. The question keeps full precision, so this method is called asymmetric distance.\n\nOn the test index, PQ alone reaches 0.551, against 0.422 for binary. With a rescore, it reaches 0.965.\n\n[The Faiss guide](https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index) stores PQ codes in M bytes per vector, one byte for each of M pieces. [Qdrant says](https://qdrant.tech/documentation/guides/quantization/) that PQ can compress up to 64x. Its distance math is slower than int8, and it loses accuracy.\n\nPQ often runs inside a larger index. The IVFPQ index of Faiss uses IVF to pick clusters, and PQ codes inside them (w05d5). DiskANN keeps PQ codes in RAM and the full vectors on SSD (w05d9).",
+   "h": "Change it in Postgres",
+   "q": "Which lines change in a real database?",
    "refs": [
     {
-     "title": "Product Quantization: Compressing high-dimensional vectors by 97%, Pinecone",
-     "url": "https://www.pinecone.io/learn/series/faiss/product-quantization/",
-     "kind": "read"
-    },
-    {
-     "title": "Guidelines to choose an index, Faiss wiki",
-     "url": "https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index",
+     "title": "pgvector on GitHub (binary quantization, half-precision)",
+     "url": "https://github.com/pgvector/pgvector",
      "kind": "docs"
-    }
-   ],
-   "fig": {
-    "id": "bytes",
-    "title": "At the same 96 bytes, PQ beats binary, and a rescore lifts both",
-    "lead": "Recall@10 on the test index. Peach is the code alone.",
-    "caption": "The output of `w05/shrink_index.py`: 20,000 synthetic vectors, and a rescore of 3 times k with the full vectors."
-   },
-   "try": {
-    "title": "Encode one vector by hand",
-    "minutes": 4,
-    "steps": [
-     "Create `w05/pq_toy.py` from the Code section, and run `uv run python w05/pq_toy.py`.",
-     "Read the 4 codes and the byte that holds them.",
-     "Change the fifth number of `v` from 0.75 to 0.35. Predict which code changes, and then run it again."
-    ],
-    "expect": "Codes `[1, 0, 3, 1]`, one byte `01110001`, and an error of 0.110. The squared distance to `q` is 0.012 exactly, and 0.020 from 4 lookups. After the change, the third code becomes 0, and the error grows to 0.215."
-   },
-   "next": "Do you need all 768 numbers?",
-   "steps": [
-    11,
-    12
-   ],
-   "still": "12.9"
-  },
-  {
-   "h": "Keep fewer numbers",
-   "q": "Do you need all 768 numbers?",
-   "body": "You can drop most of the numbers if the model was trained for that. A Matryoshka model puts the most useful meaning first (w05d3), like a news story with the main facts in its first line. [The Matryoshka paper](https://arxiv.org/abs/2205.13147) trains a model for this cut.\n\n1. Keep the first numbers of the vector, for example 256 of 768.\n2. Normalize the vector again.\n\n| Test | What stays |\n|---|---|\n| The model of nomic at 3x compression, [Hugging Face](https://huggingface.co/blog/embedding-quantization) | 95.8% of its performance |\n| The same model at 6x compression | 90% of its performance |\n| The test index, first 256 numbers | recall@10 of 0.770 |\n\nThe test vectors copy the shape of a Matryoshka model only weakly, so they lose more.\n\nYou can combine the methods. A vector of 256 numbers in int8 takes 256 bytes, 12 times smaller than the original.",
-   "refs": [
-    {
-     "title": "Matryoshka Representation Learning (paper)",
-     "url": "https://arxiv.org/abs/2205.13147",
-     "kind": "read"
-    },
-    {
-     "title": "Introduction to Matryoshka Embedding Models, Hugging Face",
-     "url": "https://huggingface.co/blog/matryoshka",
-     "kind": "read"
     }
    ],
    "next": "Does the recall stay the same when the index grows?",
    "steps": [
-    13,
-    14
+    11,
+    11
    ],
-   "still": "14.9"
+   "still": "11.97",
+   "body": "Two changes are enough in pgvector: a second index on the bits, and a search in two parts. The table keeps the full vectors, so you lose nothing if you go back.\n\n```sql\nCREATE INDEX tickets_bits ON tickets\n  USING hnsw ((binary_quantize(embedding)::bit(768)) bit_hamming_ops);\n\nSELECT id FROM (\n  SELECT id, embedding FROM tickets\n  ORDER BY binary_quantize(embedding)::bit(768) <~> binary_quantize(:question)\n  LIMIT 30) best                     -- the candidates, by their bits\nORDER BY embedding <=> :question     -- the rescore, with the full vectors\nLIMIT 10;\n```\n\nIn your app, build the new index with `CREATE INDEX CONCURRENTLY`, so that the app can write at the same time. Test the new search. Only then drop the old index.\n\nWe ran both searches on the same vectors, with 200 questions, and compared them with exact search:\n\n| Index | 20,000 vectors | Recall@10 |\n|---|---|---|\n| `vector`, the normal index | 78 MB | 1.000 |\n| `halfvec`, 2 bytes for each number | 39 MB | 0.999 |\n| Bits alone | 7.6 MB | 0.42 |\n| Bits and 30 candidates | 7.6 MB | 0.88 |\n| Bits and 100 candidates | 7.6 MB | 1.000 |\n\nThe bit index is 10 times smaller, and not 32 times. A bit vector has only 96 bytes, and the links and the page data need about 300 bytes more.\n\nTwo details cost time if you do not know them:\n\n- The search must use the same expression as the index, with the cast `::bit(768)`. If not, Postgres reads the full table.\n- Before pgvector 1.0, an HNSW search stops at `hnsw.ef_search` rows, and this is 40. For 100 candidates, run `SET hnsw.ef_search = 100;` first. From 1.0 on, [iterative index scans are on by default for HNSW](https://github.com/pgvector/pgvector), so the search goes on until it has enough rows.",
+   "try": {
+    "title": "Build three indexes in Postgres",
+    "minutes": 6,
+    "steps": [
+     "Start Postgres with `make up`, and save the file below as `w05/pg_shrink.sql`.",
+     "Run `docker compose exec -T postgres psql -U course -d course < w05/pg_shrink.sql`. Wait for the three indexes.",
+     "Read the table with the sizes, and then the ten rows of the search."
+    ],
+    "expect": "The script runs for about 2 minutes. The sizes are `shrink_full` 78 MB, `shrink_half` 39 MB and `shrink_bits` about 7,776 kB, which is 7.6 MB. Then the search prints ten ids, and the first one is 7, because it is the question itself. The vectors are random, so your other nine ids are different.",
+    "code": {
+     "lang": "sql",
+     "title": "w05/pg_shrink.sql",
+     "src": "-- w05/pg_shrink.sql: three indexes on the same 20,000 vectors, and their sizes\nCREATE EXTENSION IF NOT EXISTS vector;\nDROP TABLE IF EXISTS shrink_test;\nCREATE TABLE shrink_test (id bigint PRIMARY KEY, embedding vector(768) NOT NULL);\nINSERT INTO shrink_test\n  SELECT i, (SELECT array_agg(random() - 0.5) FROM generate_series(1, 768) WHERE i > 0)::vector\n  FROM generate_series(1, 20000) AS i;\nSET maintenance_work_mem = '256MB';            -- the build of an index is much faster in memory\nSET max_parallel_maintenance_workers = 0;     -- a small Docker container has little shared memory\nCREATE INDEX shrink_full ON shrink_test USING hnsw (embedding vector_cosine_ops);\nCREATE INDEX shrink_half ON shrink_test USING hnsw ((embedding::halfvec(768)) halfvec_cosine_ops);\nCREATE INDEX shrink_bits ON shrink_test USING hnsw ((binary_quantize(embedding)::bit(768)) bit_hamming_ops);\nSELECT relname, pg_size_pretty(pg_relation_size(oid)) AS size\n  FROM pg_class WHERE relname IN ('shrink_full', 'shrink_half', 'shrink_bits') ORDER BY pg_relation_size(oid) DESC;\n\n-- 30 candidates by their bits, then the 10 best by their full vectors\nWITH q AS (SELECT embedding AS v FROM shrink_test WHERE id = 7)\nSELECT id FROM (\n  SELECT id, embedding FROM shrink_test\n  ORDER BY binary_quantize(embedding)::bit(768) <~> (SELECT binary_quantize(v)::bit(768) FROM q)\n  LIMIT 30) best\nORDER BY embedding <=> (SELECT v FROM q) LIMIT 10;\nDROP TABLE shrink_test;\n",
+     "run": "docker compose exec -T postgres psql -U course -d course < w05/pg_shrink.sql"
+    }
+   }
   },
   {
    "h": "Measure again when it grows",
    "q": "Does the recall stay the same when the index grows?",
-   "body": "Recall falls when the index grows and the short list does not. More rows put more close neighbors in competition, and a short list of the same length misses them. This is binary plus a rescore on the test index:\n\n| Rows | Short list | Recall@10 |\n|---|---|---|\n| 20,000 | 3 times k | 0.881 |\n| 50,000 | 3 times k | 0.549 |\n| 50,000 | 10 times k | 0.994 |\n\nUse this order when you choose a format:\n\n1. Below a few million vectors, keep float32 or `halfvec`. Everything fits in RAM.\n2. If RAM is the limit, try int8 first. It is 4 times smaller, and it loses little.\n3. For 32 times smaller, use binary or PQ codes, and always rescore.\n4. Keep the small codes in RAM. Every rescore needs the full vectors, so move them to cheaper storage, such as SSD.\n5. **Measure recall@10 against exact search on your own vectors before you ship.**\n\nFor the billion ticket chunks, binary codes need about 96 GB of RAM instead of 3 TB. The HNSW links still need about 256 GB, more than the codes.",
+   "body": "Recall falls when the index grows and the short list does not. Take one good ticket that is number 25 by its bits. After the next load, 40 new tickets have nearer bits, so it is number 65, and a list of 30 misses it. So the oversample factor is a number that you tune, and not a number that you set one time. This is binary plus a rescore on the test index:\n\n| Rows | Short list | Recall@10 |\n|---|---|---|\n| 20,000 | 3 times k | 0.881 |\n| 50,000 | 3 times k | 0.549 |\n| 50,000 | 10 times k | 0.994 |\n\nOur run in Postgres gave the same three numbers, with a difference of less than 0.01. The longer list costs little time there: a search took 4.0 ms with 100 candidates, and 2.7 ms with 30.\n\nTo find your factor:\n\n1. Save 100 to 200 real questions of your users.\n2. Run exact search one time for them, and keep the ten results of each question. This is the answer key.\n3. Run the new search with a factor of 3, 5 and 10, and calculate recall@10 (w05d5).\n4. Take the smallest factor that reaches your target, for example 0.95.\n5. Do this again each time the index doubles, and after each change of the embedding model.",
    "refs": [],
    "try": {
     "title": "Find the oversample that you need",
@@ -225,15 +197,65 @@
     ],
     "expect": "At 50,000 rows, binary plus a rescore falls to 0.549, and PQ plus a rescore to 0.738. With an oversample of 10, they rise to 0.994 and 0.998. More rows put more close neighbors in competition, so the short list must be longer."
    },
-   "next": "The codes are now small, but the links between the neighbors still need 256 GB of RAM. In w05d9, you look inside a vector database, and you see how this graph can live on a disk.",
+   "next": "Which other ways exist?",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.97"
+  },
+  {
+   "h": "Two more ways",
+   "q": "Which other ways exist?",
+   "body": "Product quantization (PQ) and shorter vectors save memory too, but your database or your model must support them.\n\nPQ learns its codes from your data. One common setup for 768 numbers uses 96 pieces of 8 numbers:\n\n- For each piece position, k-means learns 256 centers from a sample. These 96 lists together are the codebook.\n- Each piece is stored as the number of its nearest center, in one byte.\n- A vector becomes 96 bytes, and the whole index shares one codebook.\n\nIn database terms, the codebook is a lookup table, and each code is a foreign key into it.\n\nSearch does not decode the vectors. For a question, the system builds one table for each piece: the distance from that piece of the question to each of the 256 centers. The distance to a stored vector is the sum of 96 table values. `w05/pq_toy.py` shows this sum with 4 pieces and 4 lookups.\n\nOn the test index, PQ alone reaches 0.551, and 0.965 with a rescore. [Qdrant says](https://qdrant.tech/documentation/guides/quantization/) that PQ can compress up to 64x, but its distance math is slower than int8.\n\nA Matryoshka model puts the most useful meaning first, so you can cut its vectors (w05d3). [The Matryoshka paper](https://arxiv.org/abs/2205.13147) trains a model for this cut. Do two things in your code: keep the first numbers, and normalize the vector again.\n\n| Test | What stays |\n|---|---|\n| The model of nomic at 3x compression, [Hugging Face](https://huggingface.co/blog/embedding-quantization) | 95.8% of its performance |\n| The same model at 6x compression | 90% of its performance |\n| The test index, first 256 numbers | recall@10 of 0.770 |\n\nThe test vectors copy the shape of a Matryoshka model only weakly, so they lose more. You can combine both ways: 256 numbers in int8 take 256 bytes, 12 times smaller than the original.",
+   "refs": [
+    {
+     "title": "Product Quantization: Compressing high-dimensional vectors by 97%, Pinecone",
+     "url": "https://www.pinecone.io/learn/series/faiss/product-quantization/",
+     "kind": "read"
+    },
+    {
+     "title": "Matryoshka Representation Learning (paper)",
+     "url": "https://arxiv.org/abs/2205.13147",
+     "kind": "read"
+    },
+    {
+     "title": "Introduction to Matryoshka Embedding Models, Hugging Face",
+     "url": "https://huggingface.co/blog/matryoshka",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Encode one vector by hand",
+    "minutes": 4,
+    "steps": [
+     "Create `w05/pq_toy.py` from the Code section, and run `uv run python w05/pq_toy.py`.",
+     "Read the 4 codes and the byte that holds them.",
+     "Change the fifth number of `v` from 0.75 to 0.35. Predict which code changes, and then run it again."
+    ],
+    "expect": "Codes `[1, 0, 3, 1]`, one byte `01110001`, and an error of 0.110. The squared distance to `q` is 0.012 exactly, and 0.020 from 4 lookups. After the change, the third code becomes 0, and the error grows to 0.215."
+   },
+   "next": "When is all this worth the work?",
+   "steps": [
+    13,
+    14
+   ],
+   "still": "13.97"
+  },
+  {
+   "h": "When to shrink an index",
+   "q": "When is all this worth the work?",
+   "refs": [],
+   "next": "The codes are now small, but the links between the neighbors keep their size. In w05d9, you look inside a vector database, and you see how this graph can live on a disk.",
    "steps": [
     15,
-    18
+    17
    ],
-   "still": "15.9"
+   "still": "17.97",
+   "body": "Start with the memory that you have, and stop at the first line that fits:\n\n| Your index | Take |\n|---|---|\n| Fits into RAM, with room to grow | float32, no change |\n| Up to 2 times too large | `halfvec` |\n| 2 to 4 times too large | int8, or bits with a rescore if your database has no int8 |\n| More than 4 times too large | Bits or PQ, and always a rescore |\n\nThe index of Sam is 2.4 times too large, and pgvector has no int8. So he takes bits with a rescore.\n\nA larger server is an honest answer too. If 32 GB of RAM cost less than two days of your work, buy the RAM.\n\nAt one billion vectors, there is no choice. The numbers need 3,072 GB, and binary codes need only 96 GB. The links at M = 32 still need 256 GB, more than the codes.\n\nCheck these points before you ship:\n\n1. **Recall@10 is measured against exact search, on your own vectors.**\n2. The full vectors are still in the table or on a disk.\n3. The oversample factor is in the config, and not in the SQL text.\n4. A log line or a dashboard shows the size of the index and the time of a search.\n5. The old index still exists until the new one has worked for some days."
   }
  ],
- "analogy": "Think of a search for a flat on a website. The list shows a small photo of each flat, so you can look through hundreds of them quickly. You open the full page only for the best 30, and then you compare the exact sizes and prices. In vector terms, the small photos are the small codes in RAM. The full pages are the full vectors on disk, and your second look is the rescore. The picture breaks at one point. You can see that a small photo is not clear. A quantized vector gives no sign of the detail that it lost.",
+ "analogy": "Think of a search for a flat on a website. The small photos are the small codes in RAM. The full pages are the full vectors on disk, and the second look is the rescore. The picture breaks at one point: you can see that a small photo is not clear, but a quantized vector gives no sign of the detail that it lost.",
  "diagram": "<svg viewBox=\"0 0 520 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A float32 vector becomes int8, binary, PQ or a shorter vector; the small codes find candidates and the full vectors rescore them\"><rect class=\"bx\" x=\"12\" y=\"118\" width=\"150\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"87\" y=\"144\" font-size=\"13\" text-anchor=\"middle\">float32 vector</text><text class=\"ts\" x=\"87\" y=\"164\" font-size=\"11\" text-anchor=\"middle\">3,072 bytes</text><rect class=\"bxt\" x=\"214\" y=\"16\" width=\"160\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"294\" y=\"41\" font-size=\"13\" text-anchor=\"middle\">int8, 768 B</text><rect class=\"bxo\" x=\"214\" y=\"80\" width=\"160\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"294\" y=\"105\" font-size=\"13\" text-anchor=\"middle\">binary, 96 B</text><rect class=\"bxg\" x=\"214\" y=\"144\" width=\"160\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"294\" y=\"169\" font-size=\"13\" text-anchor=\"middle\">PQ, 96 B</text><rect class=\"bxp\" x=\"214\" y=\"208\" width=\"160\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"294\" y=\"233\" font-size=\"13\" text-anchor=\"middle\">256 numbers, 1 KB</text><line class=\"ln\" x1=\"164\" y1=\"140\" x2=\"210\" y2=\"38\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"164\" y1=\"144\" x2=\"210\" y2=\"102\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"164\" y1=\"152\" x2=\"210\" y2=\"164\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"164\" y1=\"158\" x2=\"210\" y2=\"226\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"410\" y=\"118\" width=\"98\" height=\"60\" rx=\"10\"/><text class=\"t\" x=\"459\" y=\"144\" font-size=\"13\" text-anchor=\"middle\">Rescore</text><text class=\"ts\" x=\"459\" y=\"164\" font-size=\"11\" text-anchor=\"middle\">full vectors</text><line class=\"lnd\" x1=\"376\" y1=\"36\" x2=\"406\" y2=\"136\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"376\" y1=\"100\" x2=\"406\" y2=\"142\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"376\" y1=\"164\" x2=\"406\" y2=\"156\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"376\" y1=\"228\" x2=\"406\" y2=\"164\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"282\" font-size=\"11\" text-anchor=\"middle\">Small codes in RAM find the candidates. Full vectors on disk pick the winners.</text></svg>",
  "diagram_caption": "Four ways to shrink one vector. The small codes find candidates, and the full vectors rescore them.",
  "worked": {
@@ -245,7 +267,7 @@
     "lang": "python"
    },
    {
-    "say": "float32 needs 32 GB, twice the budget. `halfvec` needs 16.6 GB, which is still too much. The server also needs memory for queries and for the database itself."
+    "say": "float32 needs 32 GB, twice the budget. `halfvec` needs 16.6 GB, which is still too much. The server also needs memory for queries and for the database itself. These sums are a lower limit: the pages of Postgres add about a quarter to the float32 index."
    },
    {
     "say": "int8 needs 9.0 GB. It fits, with room to spare. Keep the float32 copy on disk, so that a rescore is possible later."
@@ -301,11 +323,11 @@
   "answer": "I keep binary or PQ codes in RAM, which are 32 times smaller than float32. A search with the codes finds a short list, 3 to 10 times longer than the number of results that I need. Then I rescore that list with the full vectors, which stay on disk. I measure recall@10 against exact search, and I raise the oversample factor until recall meets our target."
  },
  "recap": [
-  "Index memory is vectors plus graph links: 3,072 plus 256 bytes per vector at 768 numbers and M = 32.",
+  "The memory of an index is the numbers plus the links: 3,072 plus 128 bytes for each vector at 768 numbers and M = 16.",
   "int8 is 4 times smaller and loses little. Binary and PQ are 32 times smaller and lose more.",
   "A rescore with the full vectors gets most of the loss back, so keep them on disk.",
-  "More rows need a longer candidate list to keep the same recall.",
-  "A Matryoshka cut is one more option: cut, and then normalize again.",
+  "In pgvector, you need a second index on `binary_quantize` and a search in two parts.",
+  "More rows need a longer list of candidates to keep the same recall.",
   "Measure recall@10 against exact search on your own vectors before you choose."
  ],
  "check": [
@@ -345,7 +367,7 @@
  ],
  "deeper": {
   "minutes": 12,
-  "body": "Three ideas come up in interviews and in vendor docs.\n\nThe first is a rotation before quantization. Binary codes lose the most on numbers near 0, and on vectors whose numbers are not centered on 0. A rotation first spreads the information evenly across all numbers. [The Faiss guide](https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index) puts an OPQ step, a learned linear transform, before PQ. [TurboQuant in Qdrant](https://qdrant.tech/documentation/guides/quantization/), added in version 1.18, applies a fast random rotation and then one shared quantization map. It offers 1 to 8 bits per number.\n\nThe second is the asymmetric distance. The stored vectors are small codes, and the question can keep full precision. PQ search does this with its lookup tables. The asymmetric quantization of Qdrant (version 1.15) scores binary stored vectors against an 8-bit or 4-bit query. A query is one vector, so this costs almost no memory. Qdrant says that it needs fewer rescores for the same quality.\n\nThe third is where each copy lives. The guidance of Qdrant is a good default:\n\n- Keep the quantized vectors in RAM.\n- Keep the original vectors on disk.\n- Start with an oversample factor of 3, with the rescore on.\n- With binary codes, use the largest dimension count that the model offers.\n\nFaiss shows an extreme case. Its RaBitQ format stores (d / 8 + 8) bytes per vector: 1 bit per number, plus a small extra.\n\nAn interview angle: \"Your vector search uses too much RAM. What do you do?\" A strong answer goes in order:\n\n1. Measure the rows, the dimensions, the format, the graph settings and the current recall@10.\n2. Cut dimensions if the model supports a Matryoshka cut, and normalize again.\n3. Move to int8, and check recall.\n4. For more, keep binary or PQ codes in RAM, full vectors on SSD, and rescore.\n5. Tune the oversample factor on a fixed set of questions, and add an alert on recall.\n\nOne caution about published numbers: they use different measures. Hugging Face reports a share of retrieval performance on a benchmark. Qdrant reports overlap with exact search. Your test uses recall@10 on your own questions. Compare two results only when they use the same measure."
+  "body": "Three ideas come up in interviews and in vendor docs.\n\nThe first is a rotation before quantization. Binary codes lose the most on numbers near 0, and on vectors whose numbers are not centered on 0. A rotation first spreads the information evenly across all numbers. [The Faiss guide](https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index) puts an OPQ step, a learned linear transform, before PQ. [TurboQuant in Qdrant](https://qdrant.tech/documentation/guides/quantization/), added in version 1.18, applies a fast random rotation and then one shared quantization map. It offers 1 to 8 bits per number.\n\nThe second is the asymmetric distance. The stored vectors are small codes, and the question can keep full precision. PQ search does this with its lookup tables. The IVFPQ index of Faiss uses IVF to pick clusters, and PQ codes inside them (w05d5). DiskANN keeps PQ codes in RAM and the full vectors on SSD (w05d9). The asymmetric quantization of Qdrant (version 1.15) scores binary stored vectors against an 8-bit or 4-bit query. A query is one vector, so this costs almost no memory. Qdrant says that it needs fewer rescores for the same quality.\n\nThe third is where each copy lives. The guidance of Qdrant is a good default:\n\n- Keep the quantized vectors in RAM.\n- Keep the original vectors on disk.\n- Start with an oversample factor of 3, with the rescore on.\n- With binary codes, use the largest dimension count that the model offers.\n\nFaiss shows an extreme case. Its RaBitQ format stores (d / 8 + 8) bytes per vector: 1 bit per number, plus a small extra.\n\nAn interview angle: \"Your vector search uses too much RAM. What do you do?\" A strong answer goes in order:\n\n1. Measure the rows, the dimensions, the format, the graph settings and the current recall@10.\n2. Cut dimensions if the model supports a Matryoshka cut, and normalize again.\n3. Move to int8, and check recall.\n4. For more, keep binary or PQ codes in RAM, full vectors on SSD, and rescore.\n5. Tune the oversample factor on a fixed set of questions, and add an alert on recall.\n\nOne caution about published numbers: they use different measures. Hugging Face reports a share of retrieval performance on a benchmark. Qdrant reports overlap with exact search. Your test uses recall@10 on your own questions. Compare two results only when they use the same measure."
  },
  "sources": [
   {
@@ -382,18 +404,19 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why a billion vectors need terabytes of RAM",
-   "How int8 stores one number in one byte",
-   "Why binary codes need a second look",
-   "How PQ spends the same 96 bytes better",
-   "When a shorter vector helps",
-   "Why a larger index needs a longer short list"
+   "Why ten million vectors need 39 GB",
+   "How one byte can hold a number",
+   "Why bits need a second look",
+   "The two changes in Postgres",
+   "Why a larger index needs more candidates",
+   "What PQ and shorter vectors do",
+   "When to shrink an index, and when not"
   ],
   "steps": [
    {
-    "t": "A bill of terabytes",
+    "t": "An index that does not fit",
     "sec": 0,
-    "b": "Sam wants his help bot to search ten years of tickets. That makes about one billion chunks, and each one has a vector. With the links of the index, they need 3.3 terabytes of RAM.",
+    "b": "Sam wants his help bot to search all old tickets. The index holds 10 million vectors and the links between them. It needs 39 GB of RAM, and the server of Sam has 16.",
     "c": [
      "insight",
      "Key idea",
@@ -401,9 +424,9 @@
     ]
    },
    {
-    "t": "One byte per number",
+    "t": "One byte for each number",
     "sec": 1,
-    "b": "Sam first stores each number in 1 byte instead of 4. The vectors are now 4 times smaller, but the index still needs about 1 terabyte. Also, 1 true neighbor in 12 drops out of the top 10.",
+    "b": "Sam first stores each number in 1 byte instead of 4. The numbers now take a quarter of the place, and the links stay. But 1 true neighbor in 12 drops out of the top 10.",
     "c": [
      "tip",
      "Tip",
@@ -413,7 +436,7 @@
    {
     "t": "One bit, then a second look",
     "sec": 2,
-    "b": "One bit keeps only the sign, so a vector is 32 times smaller. With the bits alone, more than half of the true top 10 is gone. So the search takes 30 candidates, and reads their full vectors from the disk. It ranks them again, and most of the lost neighbors come back.",
+    "b": "One bit keeps only the sign, so the numbers need almost no RAM. With the bits alone, more than half of the true top 10 is gone. So the search takes 30 candidates, and reads their full vectors from the disk. It ranks them again, and most of the lost neighbors come back.",
     "c": [
      "next",
      "Rule",
@@ -421,9 +444,29 @@
     ]
    },
    {
-    "t": "The same bytes, spent better",
+    "t": "Change it in Postgres",
     "sec": 3,
-    "b": "Product quantization learns a list of typical pieces, the codebook. Each piece of a vector becomes one number from that list. The vector is as small as before, but the search now finds more.",
+    "b": "Sam adds a second index to the same table. The inner query reads this small index in RAM, and it finds the candidates. The outer query reads the full vectors from the table, and it returns the top 10.",
+    "c": [
+     "tip",
+     "Tip",
+     "Keep the old index until the new search has worked for some days."
+    ]
+   },
+   {
+    "t": "Measure again when it grows",
+    "sec": 4,
+    "b": "The index grows to 50,000 rows, and the short list misses almost half. A list of 100 candidates brings the lost neighbors back. So Sam runs his saved questions again after each large load.",
+    "c": [
+     "next",
+     "Rule",
+     "Recall moves with your data. Measure it against exact search."
+    ]
+   },
+   {
+    "t": "Two more ways",
+    "sec": 5,
+    "b": "A codebook stores one byte for each piece of a vector. So a vector takes the same place as its bits, but the search finds more. A Matryoshka model gives a shorter vector, with only the first 256 numbers.",
     "c": [
      "insight",
      "Key idea",
@@ -431,28 +474,18 @@
     ]
    },
    {
-    "t": "Keep fewer numbers",
-    "sec": 4,
-    "b": "Some models put the most useful meaning into the first numbers. So Sam keeps 256 of the 768 numbers, and he normalizes them again. With one byte for each number, the vector is now 12 times smaller.",
-    "c": [
-     "tip",
-     "Tip",
-     "Cut a vector only if its model was trained for the cut."
-    ]
-   },
-   {
-    "t": "Measure again when it grows",
-    "sec": 5,
-    "b": "The index grows to 50,000 rows, and the short list misses almost half. A list of 100 candidates brings the lost neighbors back. So Sam measures the recall on his own vectors before he ships.",
+    "t": "When to shrink an index",
+    "sec": 6,
+    "b": "A small index fits into the RAM, so Sam changes nothing. A larger one does not fit, so he stores the numbers with less detail. A very large one keeps only small codes in RAM, and the disk holds the rest.",
     "c": [
      "next",
      "Rule",
-     "Recall moves with your data. Measure it against exact search."
+     "Take the first way that fits, and measure its recall."
     ]
    }
   ]
  },
  "form": "one-video",
- "lead": "Sam runs the help bot of Acme BillPay. Now a product manager wants the bot to search every support ticket of the last ten years. That is one billion chunks, and the index no longer fits in RAM.",
+ "lead": "The help bot of Sam must search ten million pieces of old support tickets. The index for them needs 39 GB of memory, and his server has 16 GB. A smaller index fits, but it can lose the right ticket with no error.",
  "video": "w05d8-concept"
 }

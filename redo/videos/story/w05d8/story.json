@@ -3,286 +3,27 @@
  "lesson": "w05d8",
  "title": "Shrinking vectors",
  "claim": "Use small codes to find candidates, and full vectors to rank them. Then measure the recall.",
- "idea": "Ten years of support tickets give one billion vectors, and no normal server holds them. Sam knows the way out from his search for a flat: he looks through small photos, and he opens the full page only for the best ones. A vector index does the same with tiny codes in memory, full vectors on a disk and a second look.",
+ "idea": "Sam is the developer of a help bot. Its search index is too large for the memory of the server. He makes it smaller, good results are lost, and a second look with the full vectors brings them back. The comparison comes one time, near the start: small photos and full pages of flats. After it, the story is only his work: one byte, one bit, the rescore in Postgres, and the test again when the index grows.",
  "map": [
   [
    "The small codes in memory",
    "The small photos"
   ],
   [
-   "The full vectors on a disk",
+   "The full vectors on the disk",
    "The full pages"
   ],
   [
    "The rescore",
-   "The second look of Sam"
-  ],
-  [
-   "Thirty candidates",
-   "Thirty pages that he opens"
-  ],
-  [
-   "A larger index",
-   "More flats on the website"
+   "The pages of the best thirty flats"
   ]
  ],
  "limits": [
-  "Sam sees that a photo is not clear. A small code gives no sign of its loss. Step 10 says it.",
-  "All recall numbers are real runs on a synthetic test index of the lesson. Real vectors give other numbers."
+  "Sam sees that a photo is not clear. A small code gives no sign of its loss. Step 5 says it.",
+  "All recall numbers are real runs on the synthetic test index of the lesson (labs/w05/shrink_index.py). Steps 11 and 12 are a real run of the same vectors in Postgres 18.7 with pgvector 1.0.0. Real vectors give other numbers.",
+  "The range of the third number in step 7 is an example. The number of flats is an example."
  ],
- "poster": "10.4",
- "say": {},
- "steps": [
-  {
-   "title": "Ten years of tickets",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Sam, the help bot, and the pile of tickets. One billion chunks, more than three terabytes, and a server that is too small.",
-   "lines": [
-    "Sam runs the help bot of a bill app.",
-    "Now a product manager has a new wish.",
-    "The bot must search every support ticket of the last ten years.",
-    "That gives about one billion chunks, or short pieces of text.",
-    "The search index is in memory, and this one needs more than three terabytes.",
-    "No normal server has that."
-   ]
-  },
-  {
-   "title": "Less detail, less memory",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "A vector with full numbers becomes shorter. The right ticket drops out of the list.",
-   "lines": [
-    "Sam can store each vector with less detail.",
-    "But then the search can miss the right ticket.",
-    "So how small can the index become, before the search gets too bad to use?",
-    "Keep that question in mind."
-   ]
-  },
-  {
-   "title": "Small photos of flats",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "Sam at his desk. The website with many small photos, then one full page with size and price.",
-   "lines": [
-    "Sam knows this problem from his own search for a flat.",
-    "The website shows a small photo of each flat, so he can look through hundreds of them quickly.",
-    "But a small photo does not show enough for a choice.",
-    "So he opens the full page only for the best thirty, and there he compares the size and the price."
-   ]
-  },
-  {
-   "title": "Where the terabytes come from",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "One vector with 768 numbers of four bytes, times one billion, plus the links between neighbours.",
-   "lines": [
-    "Each chunk has a vector, a list of numbers that holds its meaning.",
-    "Here, a vector has seven hundred sixty-eight numbers, and each number takes four bytes.",
-    "For a billion vectors, that is about three terabytes.",
-    "A fast index also stores links between vectors that are near each other.",
-    "The links need two hundred fifty-six gigabytes more."
-   ]
-  },
-  {
-   "title": "Four ways to shrink",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "The four formats with their size, and the recall as ten squares.",
-   "lines": [
-    "To make this smaller, you store each number with fewer bits.",
-    "This is called quantization.",
-    "The lesson tries four ways on a test index with twenty thousand vectors.",
-    "For each way, you measure the recall.",
-    "That is the share of the true best ten that the search still finds.",
-    "Each way saves memory, and each way loses something.",
-    "So measure the loss."
-   ]
-  },
-  {
-   "title": "One byte for each number",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The range of one number from -0.12 to 0.12, cut into steps, and the value 0.031 that becomes step 160.",
-   "lines": [
-    "The first way is gentle.",
-    "Store each number in one byte, and not in four.",
-    "One byte can hold two hundred fifty-six different values.",
-    "So you find the smallest and the largest value of each number, and you cut the range into steps.",
-    "Then you store only the step."
-   ]
-  },
-  {
-   "title": "Four times smaller",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two bars for the size, ten squares for the recall, and a value outside of the range.",
-   "lines": [
-    "The vectors are now four times smaller.",
-    "But each value moved a little, and close neighbors can change places.",
-    "On the test index, the recall is about ninety-two percent.",
-    "So one true neighbor in twelve is gone.",
-    "Find the range on enough vectors.",
-    "If you use only a few, values outside the range are cut off.",
-    "One byte per number is the first thing to try."
-   ]
-  },
-  {
-   "title": "One bit for each number",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Real numbers become ones and zeros. The bar shrinks 32 times.",
-   "lines": [
-    "Now the hard way.",
-    "Keep only one bit for each number.",
-    "The bit says if the number is above zero.",
-    "The vector is now thirty-two times smaller.",
-    "Pause, and make a guess.",
-    "How many of the true best ten does the search still find?"
-   ],
-   "more": {
-    "5": 2.3
-   }
-  },
-  {
-   "title": "Search small, then look again",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Bits find thirty candidates, the full vectors rank them, and the best ten stay.",
-   "lines": [
-    "On the test index, it finds only forty-two percent.",
-    "More than half is gone, because one bit cannot tell a large number from a tiny one.",
-    "But Sam can repair most of this with a second look.",
-    "The search uses the bits to find thirty candidates, and not ten.",
-    "Then it reads the full vectors of these thirty, and it ranks them again.",
-    "This step is called a rescore.",
-    "Now the recall is eighty-eight percent.",
-    "Use small codes to find candidates, and full vectors to rank them."
-   ]
-  },
-  {
-   "title": "The second look",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "The website of Sam at the left, the memory and the disk at the right.",
-   "lines": [
-    "The search works like Sam on the website.",
-    "The small photos are the small codes, and they are in memory.",
-    "The full pages are the full vectors, and they can stay on a slower disk.",
-    "His second look is the rescore.",
-    "But Sam sees that a photo is not clear, and a small code gives no sign of its loss."
-   ]
-  },
-  {
-   "title": "Pieces and a codebook",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "A vector cut into pieces. Each piece gets the number of the nearest entry of the codebook.",
-   "lines": [
-    "With one bit per number, a vector takes ninety-six bytes.",
-    "Can the same ninety-six bytes hold more of the meaning?",
-    "Yes, with product quantization.",
-    "It cuts each vector into ninety-six pieces.",
-    "From your own data, it learns a list of typical pieces for each position.",
-    "This list is called a codebook.",
-    "Then it stores each piece as the number of the most similar entry in the list.",
-    "One number takes one byte."
-   ]
-  },
-  {
-   "title": "Same space, more meaning",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Bars of the recall for one bit and for product quantization, alone and with a rescore.",
-   "lines": [
-    "The result is as small as before, but it fits your data better.",
-    "On the test index, the recall is fifty-five percent.",
-    "With a rescore, it is almost ninety-seven percent.",
-    "The price is slower math than with one byte per number.",
-    "A code that learns from your data keeps more meaning in the same space."
-   ]
-  },
-  {
-   "title": "The first numbers count most",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "A news story with the main facts in the first line, and a vector that is cut after 256 numbers.",
-   "lines": [
-    "Do you need all the numbers?",
-    "Some models put the most useful meaning into the first numbers.",
-    "A news story does the same, with the main facts in the first line.",
-    "With such a model, Sam can keep the first two hundred fifty-six numbers, and drop the rest."
-   ]
-  },
-  {
-   "title": "Cut, then one byte",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The cut vector gets its length back, and then each number becomes one byte: 256 bytes.",
-   "lines": [
-    "After the cut, each vector must get the length one again, so that the scores stay comparable.",
-    "He can also combine two ways.",
-    "If he stores each number in one byte, the vector is twelve times smaller than the original.",
-    "Cut a vector only if its model was trained for the cut."
-   ]
-  },
-  {
-   "title": "The index grows",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "Twenty thousand rows, then fifty thousand. The recall falls, and a longer short list repairs it.",
-   "lines": [
-    "Sam now has a good result on twenty thousand vectors.",
-    "Then the index grows to fifty thousand, and he changes nothing else.",
-    "With one bit and a rescore, the recall falls from eighty-eight to fifty-five percent.",
-    "Why?",
-    "More vectors means more close neighbors, and thirty candidates are not enough.",
-    "With one hundred candidates, the recall is ninety-nine percent."
-   ]
-  },
-  {
-   "title": "More photos, longer list",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "Sam at the desk again. The wall of photos is larger, and the best flat is number forty.",
-   "lines": [
-    "The website with the flats grows too.",
-    "With many more flats, a lot of the small photos look nearly the same.",
-    "The best flat can now be number forty on his list, so thirty full pages are not enough.",
-    "Sam opens one hundred pages, and then he finds it."
-   ]
-  },
-  {
-   "title": "The plan for a billion",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Memory and disk with their parts: bits, links, full vectors.",
-   "lines": [
-    "For his billion tickets, the bits need about ninety-six gigabytes, and not three terabytes.",
-    "The links still need two hundred fifty-six.",
-    "The full vectors can go to a cheaper disk, because only the rescore reads them.",
-    "With fewer than a few million vectors, do none of this.",
-    "They fit in memory as they are.",
-    "Measure the recall on your own vectors before you ship, and again when they grow."
-   ]
-  },
-  {
-   "title": "As small as your recall allows",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The order of the choice, then the task.",
-   "lines": [
-    "How small can you make the index?",
-    "It can be as small as your recall allows, and only a measurement tells you that.",
-    "Try one byte per number first.",
-    "For thirty-two times less, use tiny codes, and always rank them again with the full vectors.",
-    "When the index grows, take more candidates.",
-    "These numbers come from an artificial test index, so yours will differ.",
-    "Now go to the task on the page.",
-    "Shrink the index, let it grow, and bring the recall back."
-   ]
-  }
- ],
+ "poster": "10.5",
  "fine": [
   "string",
   "meaning",
@@ -290,6 +31,275 @@
   "nothing",
   "something",
   "ranking",
-  "during"
+  "during",
+  "megabytes",
+  "gigabytes",
+  "flats",
+  "photos",
+  "codebook",
+  "quantization",
+  "ruler",
+  "vectors",
+  "vector",
+  "neighbors"
+ ],
+ "say": {},
+ "view": {
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   5
+  ],
+  "job": [
+   8,
+   12
+  ],
+  "where": [
+   2,
+   11,
+   13
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "open": [
+   1
+  ],
+  "hard": {
+   "why an index is so large": [
+    2,
+    6
+   ],
+   "how one byte can hold a number": [
+    7
+   ],
+   "what recall is": [
+    8
+   ],
+   "one bit, and how two vectors are compared": [
+    9
+   ],
+   "small codes first, then full vectors": [
+    10,
+    12
+   ]
+  }
+ },
+ "steps": [
+  {
+   "title": "The right ticket is gone",
+   "picture": "Sam, a large blue block and a server of glass. The block does not fit. Pressed small it fits, but one result falls out of the list as clay. Then the name of the topic.",
+   "lines": [
+    "Sam wants his help bot to search all old support tickets: ten million pieces of text.",
+    "The search index for them needs thirty-nine gigabytes of memory, but his server has only sixteen.",
+    "So Sam makes the index smaller: he stores each number in it with much less detail.",
+    "Now it fits, and the search is fast. But the ticket with the right answer is not found.",
+    "No error comes, so the bot gives a wrong answer, and it sounds sure.",
+    "To store numbers with less detail is called quantization. It needs a second look with full detail.",
+    "In this video, you see how to shrink an index, what you lose, and how to get it back."
+   ],
+   "open": {
+    "problem": "An index that is too large for the memory can be made smaller, but then good results are lost, and no error comes.",
+    "topic": "Quantization",
+    "promise": "You see how to shrink an index, what you lose, and how to get it back."
+   }
+  },
+  {
+   "title": "Seventy-eight megabytes today",
+   "picture": "Sam, a ticket in pieces, and the size of the index in psql. Then the same sum for ten million pieces.",
+   "lines": [
+    "Look at this story from the start. Sam is a developer, and his bot answers questions about bills.",
+    "For each question, it searches old support tickets in a Postgres database.",
+    "Each ticket is cut into pieces. Each piece has a vector, a long list of numbers for its meaning.",
+    "Sam loads twenty thousand pieces as a test, and he asks Postgres for the size of the index.",
+    "The index is the part that makes the search fast, and it has seventy-eight megabytes.",
+    "All tickets give five hundred times as many pieces, so the index needs thirty-nine gigabytes."
+   ]
+  },
+  {
+   "title": "Small photos of flats",
+   "picture": "Sam at home with a laptop, and a website with many flats: a full page and small photos.",
+   "lines": [
+    "Sam knows a similar problem from the time when he looked for a flat.",
+    "The website had four hundred flats, and each one had a full page with plans, sizes and prices.",
+    "Nobody can read four hundred full pages in one evening.",
+    "But the list showed one small photo of each flat, so he looked at all of them quickly."
+   ]
+  },
+  {
+   "title": "The second look",
+   "picture": "Thirty photos are marked, thirty full pages open, and ten stay.",
+   "lines": [
+    "A small photo is not enough for a choice, because two flats can look nearly the same.",
+    "So Sam picked the best thirty by their photos, and only for these he opened the full page.",
+    "There he compared the sizes and prices, and he found the best ten.",
+    "With the photos alone, he misses some of the best ones."
+   ]
+  },
+  {
+   "title": "The same for an index",
+   "picture": "Two columns: the flats at the left, the index at the right.",
+   "lines": [
+    "A search index can work in the same way.",
+    "The full page is the full vector, with all its detail.",
+    "The small photo is a small code: the same vector with much less detail.",
+    "The small codes stay in memory, where the search looks through them quickly.",
+    "The full vectors stay on the disk, and the search reads them only for the best results.",
+    "One thing is different: you see when a photo is not clear, but a small code gives no such sign."
+   ]
+  },
+  {
+   "title": "Why a vector is so large",
+   "picture": "One vector as a row of solid blocks, one number is four bytes. The links lie beside it.",
+   "lines": [
+    "First, look at one vector of Sam’s index.",
+    "It has seven hundred sixty-eight numbers, and each number takes four bytes.",
+    "That is about three thousand bytes for one short piece of text.",
+    "The index also stores links: each vector knows some vectors that are near it.",
+    "The search follows these links to the best results. Smaller numbers do not make the links smaller.",
+    "So two things fill the memory: the numbers and the links."
+   ]
+  },
+  {
+   "title": "One byte for each number",
+   "picture": "A ruler with 256 marks. One number moves to the nearest mark, and only the mark is stored.",
+   "lines": [
+    "The first way to save memory is gentle: store each number in one byte, not in four.",
+    "One byte holds two hundred fifty-six different values, so think of a ruler with that many marks.",
+    "Look at the third number: it is always between minus zero point one two and zero point one two.",
+    "So the ruler covers only this range, and each number moves to the nearest mark.",
+    "For example, zero point zero three one goes to mark one hundred sixty.",
+    "The computer stores only this mark, and the vector is four times smaller."
+   ]
+  },
+  {
+   "title": "What does it cost?",
+   "picture": "Twelve results as blocks, one of them falls out. The recall as a number.",
+   "lines": [
+    "Each number moved a little, so is the search still good?",
+    "Sam asks two hundred test questions, and for each one he knows the true best ten results.",
+    "He counts how many of these ten the smaller index still finds. This share is called recall.",
+    "With one byte for each number, the recall is about ninety-two percent.",
+    "So about one good result in twelve is gone.",
+    "That is a small loss, and for many projects this first step is enough."
+   ]
+  },
+  {
+   "title": "One bit for each number",
+   "picture": "Eight numbers turn into eight bits. Two vectors stand one above the other, and two bits are different.",
+   "lines": [
+    "Now the hard way: store only one bit for each number.",
+    "The bit is one if the number is above zero, and it is zero if not.",
+    "Take eight numbers of a vector: they become eight bits, and that is only one byte.",
+    "To compare two vectors, the computer counts the bits that are different. Here, two are different.",
+    "This is very fast, and the vector is thirty-two times smaller.",
+    "But a large and a tiny number get the same bit. Pause, and make a guess: what is the recall?"
+   ]
+  },
+  {
+   "title": "First the bits, then the full vectors",
+   "picture": "The small codes in a tray of glass, the disk with the full vectors, thirty candidates and ten results.",
+   "lines": [
+    "With the bits alone, the recall is only forty-two percent: more than half of the results are lost.",
+    "Now comes the second look, as with the flats.",
+    "The search uses the bits to find thirty results, not only ten. They are called candidates.",
+    "Then it reads the full vectors of these thirty from the disk, and it ranks them again.",
+    "This second step has the name rescore, and only the best ten stay.",
+    "Now the recall is eighty-eight percent, and only the small codes and the links stay in memory."
+   ]
+  },
+  {
+   "title": "The full job: two changes in Postgres",
+   "picture": "The editor with the new index and the new query, and the sizes in psql.",
+   "lines": [
+    "Sam does this in his own database, with two changes.",
+    "First, he creates a new index, and the function binary quantize turns each vector into bits.",
+    "This index has eight megabytes, not seventy-eight, and most of it is links now.",
+    "Then he changes the search: the inner part takes the thirty best by their bits.",
+    "The outer part ranks these thirty with the full vectors, and it returns ten.",
+    "For ten million pieces, the new index needs about four gigabytes, so it fits on his server."
+   ]
+  },
+  {
+   "title": "The index grows",
+   "picture": "The tray gets longer, the good result lies outside of the first thirty. With one hundred candidates it is inside.",
+   "lines": [
+    "Sam is careful, so he loads more tickets and runs the same test again.",
+    "Now the index has fifty thousand pieces, and he changed nothing else.",
+    "The recall falls from eighty-eight to fifty-five percent. Why?",
+    "More pieces mean more near neighbors, so a good result is often not in the best thirty.",
+    "So Sam takes one hundred candidates, and the recall goes up to ninety-nine percent.",
+    "With an older pgvector, the search stops at forty results, so raise this limit there.",
+    "And for ten million pieces, he must measure again and find the right number."
+   ]
+  },
+  {
+   "title": "Numbers from a list",
+   "picture": "A vector is cut into pieces. Each piece finds the most similar one in the codebook, and only its place is stored.",
+   "lines": [
+    "Two more ways exist, and you meet them in other search databases.",
+    "The first one cuts a vector into ninety-six small pieces.",
+    "For each place in the vector, it learns a list of typical pieces. These lists are the codebook.",
+    "Then it stores one byte for each piece: the number of the most similar piece in its list.",
+    "It is as small as the bits, but on this test it finds more: ninety-seven percent with a rescore.",
+    "Its name is product quantization. Use it when your database has it, for example Qdrant."
+   ]
+  },
+  {
+   "title": "Fewer numbers",
+   "picture": "The row of blocks is cut after 256 numbers, and the rest falls away.",
+   "lines": [
+    "The second way keeps fewer numbers.",
+    "Some models put the most important part of the meaning into the first numbers of a vector.",
+    "With such a model, Sam can keep the first two hundred fifty-six numbers and drop the rest.",
+    "After the cut, bring all vectors back to the same length, so that you can compare them.",
+    "Do this only with a model that was trained for it, or the search loses too much.",
+    "In our test, this cut had a recall of seventy-seven percent, with no rescore."
+   ]
+  },
+  {
+   "title": "When do you shrink an index?",
+   "picture": "Three questions with their answers.",
+   "lines": [
+    "Many indexes do not need this, so ask three questions.",
+    "Does your index fit into memory, with room for more?",
+    "Then change nothing, because full numbers give the best recall.",
+    "Is half of the memory enough? For Sam, it is not.",
+    "Then take two bytes for each number. In our test in Postgres, almost nothing was lost.",
+    "Do you need much less memory?",
+    "Then use bits with a rescore, and measure the recall."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns, each line with its reason.",
+   "lines": [
+    "Follow a few rules when you shrink an index.",
+    "Measure the recall before and after, with questions from your own users.",
+    "Keep the full vectors, because the rescore needs them.",
+    "Take more candidates when the index grows, and measure again.",
+    "Count the links too, because small codes do not make them smaller.",
+    "Do not use bits without a rescore, because more than half of the good results can be lost.",
+    "Do not wait for an error, because a lost result gives none.",
+    "And do not trust the numbers from the test of another team, because your vectors are different."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The question, the small codes in the server, the disk, and the ten results. Then one thing to do.",
+   "lines": [
+    "Look at the whole way one more time.",
+    "A question comes in, and the bot turns it into a vector.",
+    "The search compares its bits with the small codes in memory, and it takes the best candidates.",
+    "Then it reads their full vectors from the disk, ranks them again, and returns ten.",
+    "The index now fits on the server, and the right ticket is back.",
+    "Now ask your own database for the size of its index, and calculate it for ten times more data."
+   ]
+  }
  ]
 }

@@ -1,0 +1,34 @@
+/* Step 1, the opening, in the studio look: a large block does not fit into the server of glass. Pressed small it fits, but one result falls out of the list. Then the name of the topic and the promise. */
+(function () {
+  var k = KIT, S = k.S, t = k.studio, L = k.when, CLAY = '#C15E4A', HERE = { x: 186, y: 1000, z: 9.4 };
+  var A0 = { x: 1050, y: 318, z: -180, ry: -62, rx: 3 }, A = { x: 996, y: 318, z: -60, ry: -31, rx: 3 }, IN = t.on(A, { x: -4, y: 60, z: -40 });
+  var B0 = { x: 560, y: 340, z: 14, ry: -20, rx: 3 }, HIT = { x: 652, y: 336, z: 14, ry: -20, rx: 3 };
+  S[1] = function () {
+    var s = t.light(), g, R = ['Late fee twice', 'Paid two times', 'Card is locked', 'Wrong amount'], off = { x: 0, y: 0, o: 0 };
+    g = t.caustic('f1', 560, 90) + t.shade('f2', 420, 54, .16) + t.solid('bb', '<span style="font-size:58px;font-weight:700">39 GB</span>', 300, 372, 'blue', { d: 110, r: 26, sub: 'search index' }) + t.solid('bc', '<span style="font-size:58px;font-weight:700">39 GB</span>', 300, 372, 'clay', { d: 110, r: 26, sub: 'does not fit' })
+      + t.solid('bs', '4 GB', 160, 150, 'blue', { d: 76, r: 20, fs: 42 }) + t.glass('sv', 292, 336, '', { d: 130, r: 34, e: 11 }) + R.map(function (r, i) { return t.card('r' + i, r, { kind: i === 1 ? 'me' : 'you', fs: 26, h: 62, w: 270, r: 20, d: 12, pad: 24 }); }).join('') + t.card('rx', R[1], { kind: 'hot', fs: 26, h: 62, w: 270, r: 20, d: 12, pad: 24 });
+    s += t.person('c1p', Object.assign({}, k.CAST.Sam), { on: 0, off: 6 }, HERE) + t.person('c1q', Object.assign({}, k.CAST.Sam, { mood: 'sad' }), { on: 4, off: 6, wait: '@not' }, HERE);
+    s += t.tag(140, 604, 'Sam', '', { on: 1, off: 6, wait: '@sam' }) + t.scene(g, { on: 0 }, 'cam1');
+    s += t.note(1010, 560, 'Server memory: 16 GB', { on: 2, off: 6, wait: '@server' });
+    s += t.words(394, 72, 30, ['Search results'], { on: 4, off: 5, wait: '@search' }, '#66728C');
+    s += t.from(446, 110, 'Customer', ['Why did I pay two times?'], { on: 5, off: 6, wait: 0 }) + t.sheet(396, 214, 372, 160, 'Help bot', { on: 5, off: 6, wait: '@bot' }, 1) + t.words(428, 284, 38, ['You paid one time'], { on: 5, off: 6, wait: '@gives' }) + t.stamp(630, 352, 'Wrong', { on: 5, off: 6, wait: '@wrong' }) + t.log(430, 440, 'app.log: 0 errors', { on: 5, off: 6, wait: '@no' });
+    s += t.name(84, 92, ['Quantization'], ['Store each number with less detail,', 'then look again with full detail'], { on: 6, wait: '@numbers' }, '@less', 108);
+    s += t.promise(92, 434, [['How to shrink an index', '@shrink'], ['What you lose', '@lose'], ['How to get it back', '@back']], 7);
+    var row = function (i) { return { x: 566, y: 164 + i * 84, z: 20, ry: -8, rx: 2 }; }, FLOOR = { x: 610, y: 596, z: 60, rx: 38, rz: -7, s: .98 }, FEND = { x: 640, y: 602, z: 60, rx: 38, rz: -7, s: .98 }, G = function (P) { return { x: P.x + 16, y: 536, z: -300 }; };
+    function rest(P, o) { t.move('sv', false, [[0, P]]); t.move('f1', false, [[0, G(P)]]); t.move('f2', false, [[0, o.big ? { x: o.big.x, y: 548, z: -240 } : off]]); t.move('bb', false, [[0, o.big && !o.hot ? o.big : off]]); t.move('bc', false, [[0, o.big && o.hot ? o.big : off]]); t.move('bs', false, [[0, o.small ? IN : off]]); [0, 1, 2, 3].forEach(function (i) { t.move('r' + i, false, [[0, o.list && (i !== 1) ? row(i) : off]]); }); t.move('rx', false, [[0, o.lost || off]]); }
+    var T = function (b, w, d) { return Math.max(0, L(b, w, 0) + (d || 0)); }, tiny = function (p) { return Object.assign({}, p, { s: .001 }); };
+    return { s: s, bare: 1, go: {
+      0: function () { rest(A0, {}); },
+      1: function (mv) { rest(A, { big: B0 }); if (!mv) return; t.move('sv', true, [[0, A0, t.OUT], [1700, A]]); t.move('f1', true, [[0, G(A0), t.OUT], [1700, G(A)]]); var a = T(1, '@search', -200), F = Object.assign({}, B0, { y: -260 }); t.move('bb', true, [[0, F], [a, F, t.IN], [a + 720, B0, t.OUT], [a + 860, Object.assign({}, B0, { y: B0.y - 12 }), t.IN], [a + 980, B0]]); t.move('f2', true, [[0, { x: 560, y: 548, z: -240, o: 0, s: .6 }], [a + 300, { x: 560, y: 548, z: -240, o: 0, s: .6 }], [a + 760, { x: 560, y: 548, z: -240 }]]);
+        t.sway('cam1', 34000, [[0, { ry: 0 }, 'ease-in-out'], [.5, { ry: -3, x: 5 }, 'ease-in-out'], [1, { ry: 1.2 }]]); ['c1p', 'c1q'].forEach(function (id) { t.sway(id, 34000, [[0, {}, 'ease-in-out'], [.3, { s: 1.02, x: -4 }, 'ease-in-out'], [.62, { x: 3 }, 'ease-in-out'], [1, {}]]); }); },
+      2: function (mv) { rest(A, { big: B0, hot: 1 }); if (!mv) return; var a = T(2, '@but', -200), b = T(2, '@only', 0);      // two times against the edge of the server, then it is clay
+        t.glow('svr', true, T(2, '@server', -100), 1500); t.move('bb', true, [[0, B0], [a, B0, t.IN], [a + 520, HIT, t.OUT], [a + 760, Object.assign({}, B0, { x: 616 }), t.IN], [Math.max(a + 1300, b), Object.assign({}, HIT, { rz: 2 })], [Math.max(a + 1300, b) + 1, tiny(HIT)]]); var c = Math.max(a + 1300, b); t.move('bc', true, [[0, tiny(HIT)], [c, tiny(HIT)], [c + 1, Object.assign({}, HIT, { rz: 2 }), t.OUT], [c + 520, B0]]); },
+      3: function (mv) { rest(A, { small: 1 }); if (!mv) return; var a = T(3, '@smaller', -200), P = { x: 580, y: 392, z: 20, ry: -20, rx: 3, s: .46 }, Q = { x: 580, y: 392, z: 20, ry: -20, rx: 3 };
+        t.move('bc', true, [[0, B0], [a, B0, t.IO], [a + 900, P], [a + 901, tiny(P)]]); t.move('f2', true, [[0, { x: 560, y: 548, z: -240 }], [a, { x: 560, y: 548, z: -240 }], [a + 900, { x: 580, y: 548, z: -240, o: 0, s: .5 }]]); var c = Math.max(a + 1300, T(3, '@less', 0)); t.move('bs', true, [[0, tiny(Q)], [a + 900, tiny(Q)], [a + 901, Q], [c, Q, t.IO], [c + 520, { x: 800, y: 190, z: 90, ry: -26, rx: 3 }, t.IN], [c + 1000, IN]]); },
+      4: function (mv) { rest(A, { small: 1, list: 1, lost: FLOOR }); if (!mv) return; var a = T(4, '@fast', -300), f = T(4, '@not', -200); t.glow('svr', true, 0, 1200); [0, 1, 2, 3].forEach(function (i) { var p = row(i), F = Object.assign({}, p, { x: 860, z: 120, o: 0 }); var K = [[0, F], [a + i * 120, F, t.OUT], [a + i * 120 + 560, p]]; if (i === 1) K = K.concat([[f, p], [f + 1, tiny(p)]]); t.move('r' + i, true, K); }); var p1 = row(1); t.move('rx', true, [[0, tiny(p1)], [f, tiny(p1)], [f + 1, p1, t.IO], [f + 260, Object.assign({}, p1, { x: 520, z: 150, rz: -8 }), t.IN], [f + 860, FLOOR, t.OUT], [f + 960, Object.assign({}, FLOOR, { y: 584 }), t.IN], [f + 1060, FLOOR]]); },
+      5: function (mv) { rest(A, { small: 1, lost: FLOOR }); if (!mv) return; [0, 2, 3].forEach(function (i) { t.move('r' + i, true, [[0, row(i)], [260, Object.assign({}, row(i), { o: 0 })]]); }); },
+      6: function (mv) { rest(A, { small: 1, lost: FEND }); if (mv) t.move('rx', true, [[0, FLOOR, t.IO], [900, FEND]]); },
+      7: function (mv) { rest(A, { small: 1, lost: FEND }); if (!mv) return; var a = T(7, '@back', -300); t.move('rx', true, [[0, FEND], [a + 1, FEND, t.IO], [a + 320, Object.assign({}, FEND, { y: 570, z: 130, rx: 24 }), t.IO], [a + 900, FEND]]); }
+    } };
+  };
+})();

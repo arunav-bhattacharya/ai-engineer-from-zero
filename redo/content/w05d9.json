@@ -2,7 +2,7 @@
  "id": "w05d9",
  "title": "Inside a vector database",
  "minutes": 40,
- "goal": "By the end, you can follow a vector from insert to delete, size a store for a workload, and choose a layout.",
+ "goal": "By the end, you can find the dead rows of a table, get the space back, and choose a store that fits your workload.",
  "guess": {
   "q": "You delete 30% of the points in a vector collection. What happens right away?",
   "options": [
@@ -38,21 +38,21 @@
  ],
  "sections": [
   {
-   "h": "The bill stays the same",
-   "q": "Why does the bill stay the same after a delete?",
-   "body": "The deleted texts still take their space in the database. The bot of Grace searches 10,000 short texts, and she deleted 3,000 old ones.\n\nWe tried the same with a real database, on a laptop:\n\n| Step | Size of the table |\n|---|---|\n| 10,000 texts, each with a vector | 84 MB |\n| Then 3,000 texts deleted | 84 MB |\n| Then 1,000 texts changed | 92 MB |\n\nSo the delete saved nothing, and the changes cost more space. We used Postgres with pgvector 0.8.7 and 768 random numbers for each row. The automatic cleanup was off.",
+   "h": "The size stays the same",
+   "q": "Why is the table as large as before the delete?",
+   "body": "The deleted rows still take their space. Grace builds the support app of a card company, and its 10,000 help texts are in one Postgres table with a vector column. This command shows the size of a table with its indexes:\n\n```sql\nSELECT pg_size_pretty(pg_total_relation_size('help_texts'));\n```\n\nWe ran the same job on a laptop, with Postgres 18, pgvector 1.0.0 and 768 random numbers for each row:\n\n| Step | Size of the table |\n|---|---|\n| 10,000 texts, each with a vector | 84 MB |\n| Then 3,000 texts deleted | 84 MB |\n| Then 1,000 texts changed | 92 MB |\n\nHere 1 MB is one million bytes. `pg_size_pretty` divides by 1,048,576, so it shows 80 MB for the first row. The 1,000 changes added 8 MB, because nothing had freed the places of the deleted rows. The automatic cleanup of this table was off. Part 3 shows why that matters.",
    "refs": [],
    "next": "Where are the deleted rows now?",
    "steps": [
     1,
     2
    ],
-   "still": "2.9"
+   "still": "2.98"
   },
   {
    "h": "A line through the name",
    "q": "Where are the deleted rows now?",
-   "body": "The deleted rows stay in the store, and each one has a mark. Grace knows this from the paper member book of her swim club:\n\n| In the member book | In the database | Name |\n|---|---|---|\n| A page | A small part of the store, with its own vectors, payload, indexes and ID map | Segment |\n| A line through a name | A mark on a dead row | Tombstone |\n| The copy onto clean pages | The job that rebuilds segments with live rows only | Compaction |\n\n[The optimizer docs of Qdrant](https://qdrant.tech/documentation/ops-optimization/optimizer/) give the reason for the mark: queries do not wait for slow disk work. The dead row stays in memory, and every search must step over it.\n\nAn update works in the same way. A sealed segment never changes a row in place. So the database writes the new version as a new row, and the old row gets a tombstone. [Postgres](https://www.postgresql.org/docs/current/routine-vacuuming.html) also leaves the old row version after an `UPDATE` or `DELETE`, until `VACUUM` removes it.\n\nA small program counts the rows for us. It deletes 30% of 10,000 points and updates 10%:\n\n- 3,000 deletes leave 3,000 dead rows.\n- 1,000 updates leave 1,000 dead rows, and add 1,000 new ones.\n- The store now holds 11,000 rows, and 4,000 of them are dead. That is 36%.\n\nNew points go into an appendable segment. In Qdrant, it has no vector index, because a full scan of a small segment is fast. When it grows past the indexing threshold, Qdrant builds an HNSW index for it, and a new appendable segment takes the new points. [Milvus](https://milvus.io/docs/architecture_overview.md) uses the names growing and sealed for these two states.",
+   "body": "The deleted rows stay in the store, and each one has a mark. Databases use different names for the same idea:\n\n| Idea | Qdrant, Milvus | Postgres |\n|---|---|---|\n| A part of the store | A segment, with its own vectors, payload and indexes | No segments: one table, one index |\n| A row that is gone for you | A point with a deleted mark, or tombstone | A dead row version, or dead tuple |\n| The cleanup | Compaction | `VACUUM` and `VACUUM FULL` |\n\n[The optimizer docs of Qdrant](https://qdrant.tech/documentation/ops-optimization/optimizer/) give the reason for the mark: queries do not wait for slow disk work. The dead row stays in memory, and every search must step over it.\n\nAn update works in the same way. A sealed segment never changes a row in place. So the database writes the new version as a new row, and the old row gets a tombstone. [Postgres](https://www.postgresql.org/docs/current/routine-vacuuming.html) also leaves the old row version after an `UPDATE` or `DELETE`, until `VACUUM` removes it.\n\nA small program counts the rows for us. It deletes 30% of 10,000 points and updates 10%:\n\n- 3,000 deletes leave 3,000 dead rows.\n- 1,000 updates leave 1,000 dead rows, and add 1,000 new ones.\n- The store now holds 11,000 rows, and 4,000 of them are dead. That is 36%.\n\nNew points go into an appendable segment. In Qdrant, it has no vector index, because a full scan of a small segment is fast. When it grows past the indexing threshold, Qdrant builds an HNSW index for it, and a new appendable segment takes the new points. [Milvus](https://milvus.io/docs/architecture_overview.md) uses the names growing and sealed for these two states.",
    "refs": [
     {
      "title": "Optimizer, Qdrant docs",
@@ -83,14 +83,14 @@
    "next": "When does the space come back?",
    "steps": [
     3,
-    7
+    6
    ],
-   "still": "6.99"
+   "still": "6.98"
   },
   {
    "h": "The copy frees the space",
    "q": "When does the space come back?",
-   "body": "The space comes back when a background job copies the live rows into new segments. In Qdrant, [two optimizers](https://qdrant.tech/documentation/ops-optimization/optimizer/) do this work:\n\n- The vacuum optimizer rebuilds a segment when more than 20% of its points have a deleted mark (`deleted_threshold` 0.2). The segment must also hold at least 1,000 vectors.\n- The merge optimizer joins the smallest segments, so the segment count stays near its target.\n\nIn our small program, compaction rebuilds 10 segments, and it leaves 7,000 live rows in 7 segments.\n\nPostgres has two ways to clean up. This is the table of 92 MB from the first part:\n\n| Cleanup | What it does | Size after it |\n|---|---|---|\n| Normal, `VACUUM` | It gives the dead places to new rows | 92 MB |\n| Full, `VACUUM FULL` | It copies the live rows into new files, and nobody can use the table | 58 MB |\n\nA copy has a cost. It uses CPU and disk while it runs, and the new rows exist next to the old ones until the swap. Watch query latency and memory during a large delete.\n\n**A delete frees memory only after compaction, so plan for it.**",
+   "body": "The space comes back when a job copies the live rows. In Qdrant, [two optimizers](https://qdrant.tech/documentation/ops-optimization/optimizer/) do this work:\n\n- The vacuum optimizer rebuilds a segment when more than 20% of its points have a deleted mark (`deleted_threshold` 0.2). The segment must also hold at least 1,000 vectors.\n- The merge optimizer joins the smallest segments, so the segment count stays near its target.\n\nIn Postgres, do this work in four steps:\n\n1. Count the dead rows, and look at the date of the last automatic cleanup.\n2. If the date is empty, look at the options of the table. If they say `autovacuum_enabled=false`, turn the automatic cleanup on again.\n3. Run `VACUUM`. The dead places are free for new rows, and `n_dead_tup` falls to 0.\n4. Only if the disk needs the space now, run `VACUUM FULL` at a quiet time. It locks the table, also for reads.\n\n```sql\n-- 1\nSELECT n_live_tup, n_dead_tup, last_autovacuum\nFROM pg_stat_user_tables WHERE relname = 'help_texts';\n-- 7000 | 4000 |\n\n-- 2\n\\d+ help_texts\nALTER TABLE help_texts RESET (autovacuum_enabled);\n\n-- 3 and 4\nVACUUM help_texts;\nVACUUM FULL help_texts;\n```\n\n| Cleanup | Size after it | Who can use the table |\n|---|---|---|\n| `VACUUM` | 92 MB | Everybody |\n| `VACUUM FULL` | 58 MB | Nobody, until it ends |\n\n[Autovacuum](https://www.postgresql.org/docs/current/routine-vacuuming.html) starts at 50 dead rows plus 20% of the table. For a table of 10,000 rows, that is 2,050. So with the default settings, it cleans the table soon after the delete of Grace. Both counts in `pg_stat_user_tables` are estimates.\n\nAn HNSW index makes `VACUUM` slow. [The pgvector README](https://github.com/pgvector/pgvector) says to run `REINDEX INDEX CONCURRENTLY` first.\n\n**A copy needs free space, because the new rows exist next to the old ones until the swap.** Check the disk before a large delete, not after it.",
    "refs": [
     {
      "title": "Optimizer, Qdrant docs",
@@ -101,14 +101,13 @@
      "title": "Routine vacuuming, PostgreSQL docs",
      "url": "https://www.postgresql.org/docs/current/routine-vacuuming.html",
      "kind": "docs"
+    },
+    {
+     "title": "pgvector README",
+     "url": "https://github.com/pgvector/pgvector",
+     "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "tombstones",
-    "title": "After the delete the store holds more rows, and only compaction removes the dead ones",
-    "lead": "The toy collection after each step.",
-    "caption": "The output of `w05/segment_sim.py` with the defaults: a 30% delete and a 10% update. Compaction rebuilds 10 segments."
-   },
    "try": {
     "title": "Delete a little, then a lot",
     "minutes": 4,
@@ -121,15 +120,15 @@
    },
    "next": "What if the power fails in the middle of a change?",
    "steps": [
-    8,
+    7,
     9
    ],
-   "still": "8.7"
+   "still": "9.98"
   },
   {
    "h": "The log comes first",
    "q": "What if the power fails in the middle of a change?",
-   "body": "A change is safe as soon as it is in the write-ahead log (WAL). The database writes each change there first, and only then into a segment. Grace does the same: she writes a change on the pad next to the phone, and later into the book.\n\n[The storage docs of Qdrant](https://qdrant.tech/documentation/concepts/storage/) say that the WAL orders all operations, and gives each one a sequence number. After a change is in the WAL, a power loss does not lose it. [Postgres](https://www.postgresql.org/docs/current/wal-intro.html) uses the same idea for every table that you own.\n\nOur small program made 14,000 changes, and then we stopped it like a crash. The last 1,500 were not yet in the segments. The log had them, so no row was lost.",
+   "body": "A change is safe as soon as it is in the write-ahead log (WAL). [The storage docs of Qdrant](https://qdrant.tech/documentation/concepts/storage/) say that the WAL orders all operations, and gives each one a sequence number. [Postgres](https://www.postgresql.org/docs/current/wal-intro.html) uses the same idea for every table that you own.\n\nTwo things follow for your work:\n\n- The log also needs disk space. A large delete writes 3,000 entries into it before any space comes back.\n- After a crash, the start takes longer, because the database first replays the last entries. Do not stop it in this time.\n\nThe small program below keeps such a log. It writes the segments to disk after each 2,500 entries, so a crash can never cost more than a replay of 2,500.",
    "refs": [
     {
      "title": "Storage, Qdrant docs",
@@ -157,7 +156,7 @@
   {
    "h": "When the RAM is too small",
    "q": "What must stay in RAM for a fast search?",
-   "body": "A plain HNSW index keeps its links and vectors in RAM, because a search hops from neighbor to neighbor. Each hop goes to a random place. On an SSD, each random read is much slower, like a treasure hunt where each clue sits in a different town.\n\nA search must also cover every segment, and the database merges the best matches into one top k. So many small segments make each query slower.\n\nThe search is approximate. It stops when no neighbor is nearer to the question, so it can miss the best text. The share of the best texts that it finds is its recall (w05d5).\n\nFor 100 million vectors of 768 numbers, you have four layouts:\n\n| Layout | RAM | Watch for |\n|---|---|---|\n| float32 and links in RAM | 332.8 GB | The price of the RAM |\n| int8 and links in RAM | 102.4 GB | A small loss of recall (w05d8) |\n| Binary codes and links in RAM | 35.2 GB | A rescore from disk |\n| Graph on disk, PQ codes in RAM | 9.6 GB | SSD reads in each query |\n\n[The DiskANN paper](https://proceedings.neurips.cc/paper/2019/hash/09853c7fb1d3f8ee67a61b6bf4a7f8e6-Abstract.html) describes the last layout. The codes guide the search, and they choose which nodes to read. Each node stores its neighbor list and its full vector in the same 4 KB disk sector. So one read gives the next hops and an exact distance, and the rescore needs no extra reads.\n\nThe paper reports 1 billion vectors on one workstation with 64 GB of RAM and an SSD. On 16 cores, it served more than 5,000 queries per second, with a mean latency under 3 ms and 95% 1-recall@1.\n\nThere is also a middle way. Qdrant can keep vectors in memory-mapped files. The OS then keeps the hot pages in RAM, and it reads the rest from disk on demand.\n\nIf one computer is still too small, split the store:\n\n- A shard holds part of the points. Shards spread the data and the writes. A query goes to every shard, so the slowest one sets the latency.\n- A replica is a copy of a shard on another node. It adds read capacity, and it keeps the shard alive if one node fails.",
+   "body": "A search is fast when the links and the vectors of an HNSW index stay in RAM, because each hop reads a random place. The search is approximate, so it can miss the best text. The share of the best texts that it finds is its recall (w05d5).\n\nSmaller numbers save RAM. The start of one vector in the three forms:\n\n```text\nfloat32   0.12  -0.40   0.07  -0.02   4 bytes for each number\nint8        38   -127     22     -6   1 byte\nbinary       1      0      1      0   1 bit\n```\n\nTake 768 numbers for each vector and 256 bytes of links (M = 32). With float32, that is 100 million x (3,072 + 256) bytes = 332.8 GB. For 100 million vectors, you have four layouts:\n\n| Layout | RAM | Watch for |\n|---|---|---|\n| float32 and links in RAM | 332.8 GB | The price of the RAM |\n| int8 and links in RAM | 102.4 GB | A small loss of recall (w05d8) |\n| Binary codes and links in RAM | 35.2 GB | A rescore from disk |\n| Graph on disk, PQ codes in RAM | 9.6 GB | SSD reads in each query |\n\n[The DiskANN paper](https://proceedings.neurips.cc/paper/2019/hash/09853c7fb1d3f8ee67a61b6bf4a7f8e6-Abstract.html) describes the last layout. The codes guide the search, and they choose which nodes to read. Each node stores its neighbor list and its full vector in the same 4 KB disk sector. So one read gives the next hops and an exact distance, and the rescore needs no extra reads.\n\nThe paper reports 1 billion vectors on one workstation with 64 GB of RAM and an SSD. On 16 cores, it served more than 5,000 queries per second, with a mean latency under 3 ms and 95% 1-recall@1.\n\nThere is also a middle way. Qdrant can keep vectors in memory-mapped files. The OS then keeps the hot pages in RAM, and it reads the rest from disk on demand.\n\nIf one computer is still too small, split the store:\n\n- A shard holds part of the points. Shards spread the data and the writes. A query goes to every shard, so the slowest one sets the latency.\n- A replica is a copy of a shard on another node. It adds read capacity, and it keeps the shard alive if one node fails.",
    "refs": [
     {
      "title": "DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node (NeurIPS 2019)",
@@ -184,14 +183,14 @@
    "next": "So which database do you take?",
    "steps": [
     11,
-    15
+    13
    ],
-   "still": "14.98"
+   "still": "12.98"
   },
   {
    "h": "Five questions first",
    "q": "So which database do you take?",
-   "body": "**Size the store from the workload, and never from a product name.** Answer five questions first:\n\n1. How many vectors, and how many bytes each? This gives the RAM.\n2. How often do rows change or go away? This sets the compaction load.\n3. What do the filters look like? Count the tenants, and note any strict filters.\n4. What latency do you need at p95?\n5. Which database does your team run today?\n\nThen match the answers to a layout:\n\n| Workload | Layout |\n|---|---|\n| Up to about 10 million vectors, in a Postgres or Oracle shop | Keep the vectors next to the rows (w05d4). One store means one backup and one access model |\n| Tens to hundreds of millions, many reads, a tight p95 | A dedicated engine with shards. int8 or binary codes in RAM, and a rescore from disk |\n| Very large, with a tight RAM budget | A graph on disk. Accept a few SSD reads per query |\n| Many tenants with heavy updates | Partitions or a tenant index. Watch the dead share of each segment |\n\nFor the 10,000 texts of the school, a table in the Postgres that it already has is enough.\n\nFilters need a test of their own:\n\n- pgvector filters after the scan (w05d4). A filter that matches 10% of rows returns about 4 rows from the default `ef_search` of 40.\n- Iterative index scans, from [pgvector](https://github.com/pgvector/pgvector) 0.8.0, scan more of the index until enough rows match. Since version 1.0, they are on by default for HNSW.\n- A strict filter cuts an HNSW graph into pieces. [Qdrant](https://qdrant.tech/documentation/concepts/indexing/) adds extra edges for each indexed payload value, so create the payload index before you load data.\n- pgvector warns that in one shared index, the vectors of one tenant change the recall of other tenants. It suggests list partitions or separate tables. [Qdrant](https://qdrant.tech/documentation/guides/multiple-partitions/) keeps tenants in one collection with a tenant index.\n\nIf the vectors live outside your main database, each insert, update and delete must reach both stores. The Kotlin note shows one safe pattern.\n\nThen look at your own store. What share of its rows is dead today, and when did compaction last run?",
+   "body": "**Size the store from the workload, and never from a product name.** Answer five questions first:\n\n1. How many vectors, and how many bytes each? This gives the RAM.\n2. How often do rows change or go away? This sets the compaction load.\n3. What do the filters look like? Count the tenants, and note any strict filters.\n4. What latency do you need at p95?\n5. Which database does your team run today?\n\nThen match the answers to a layout:\n\n| Workload | Layout |\n|---|---|\n| Up to about 10 million vectors, in a Postgres or Oracle shop | Keep the vectors next to the rows (w05d4). One store means one backup and one access model |\n| Tens to hundreds of millions, many reads, a tight p95 | A dedicated engine with shards. int8 or binary codes in RAM, and a rescore from disk |\n| Very large, with a tight RAM budget | A graph on disk. Accept a few SSD reads per query |\n| Many tenants with heavy updates | Partitions or a tenant index. Watch the dead share of each segment |\n\nFor the 10,000 texts of Grace, the Postgres table is enough.\n\nFilters need a test of their own:\n\n- pgvector filters after the scan (w05d4). A filter that matches 10% of rows returns about 4 rows from the default `ef_search` of 40.\n- Iterative index scans, from [pgvector](https://github.com/pgvector/pgvector) 0.8.0, scan more of the index until enough rows match. Since version 1.0, they are on by default for HNSW.\n- A strict filter cuts an HNSW graph into pieces. [Qdrant](https://qdrant.tech/documentation/concepts/indexing/) adds extra edges for each indexed payload value, so create the payload index before you load data.\n- pgvector warns that in one shared index, the vectors of one tenant change the recall of other tenants. It suggests list partitions or separate tables. [Qdrant](https://qdrant.tech/documentation/guides/multiple-partitions/) keeps tenants in one collection with a tenant index.\n\nIf the vectors live outside your main database, each insert, update and delete must reach both stores. The Kotlin note shows one safe pattern.\n\nThen keep the store clean:\n\n| Do | Limit or command |\n|---|---|\n| Watch the dead share | More than 20% for a day: find out why the cleanup does not run |\n| Keep free disk space | At least the size of your largest table, for the copy |\n| Turn cleanup on again after an import | `SELECT relname, reloptions FROM pg_class WHERE reloptions IS NOT NULL;` |",
    "refs": [
     {
      "title": "pgvector README",
@@ -220,10 +219,10 @@
    },
    "next": "The store is ready, and the RAG basics are complete. But a search by meaning can miss an exact code such as R03. In w06d1, you add a search by words, and you merge the two lists.",
    "steps": [
-    16,
-    17
+    14,
+    16
    ],
-   "still": "16.98"
+   "still": "14.98"
   }
  ],
  "analogy": "Grace keeps the member list of her swim club in a paper notebook. New members go at the end. When a member leaves, she crosses out the line. When a phone number changes, she crosses out that line and writes a new one. After a busy year, the book is longer than before. It gets shorter only when she copies the live names onto clean pages. In database terms, the pad next to the phone, where each change goes first, is the WAL. A page is a segment, and a line through a name is a tombstone. The copy onto clean pages is compaction. The picture breaks at one point. Grace stops when she finds the name. A query must search every segment and merge the results.",
@@ -298,7 +297,7 @@
  "recap": [
   "Every change goes to the WAL first, so a crash does not lose it.",
   "New points go to an appendable segment. A full segment gets a seal and an HNSW index.",
-  "A delete or an update leaves a tombstone. Compaction removes tombstones later.",
+  "A delete or an update leaves a dead row. In Postgres, `VACUUM` frees its place for new rows, and only `VACUUM FULL` makes the files smaller.",
   "An on-disk graph keeps PQ codes in RAM, and the links with the full vectors on the SSD.",
   "Shards split the data, replicas copy it, and a query searches all shards.",
   "Size the store from the workload: rows, bytes, change rate, filters and p95."
@@ -379,16 +378,16 @@
   "learn": [
    "Why a delete frees no space at first",
    "What a segment and a tombstone are",
-   "When the copy of the live rows runs",
+   "How to find the dead rows and get the space back",
    "How the log saves changes in a crash",
    "What must stay in RAM, and what can go to disk",
    "Which five questions choose the store"
   ],
   "steps": [
    {
-    "t": "The bill stays the same",
+    "t": "The size stays the same",
     "sec": 0,
-    "b": "Grace runs the help bot of her school, with 10,000 short texts. She deletes 3,000 old texts to save space. Next month, the bill of the database is the same.",
+    "b": "The search app of Grace has 10,000 help texts, and its disk is almost full. She sends a delete for 3,000 old texts to the database. The delete is done, but the disk is as full as before.",
     "c": [
      "warn",
      "The trap",
@@ -408,11 +407,11 @@
    {
     "t": "The copy frees the space",
     "sec": 2,
-    "b": "A background job looks at the share of dead rows. Over 20 percent, it copies the live rows into new segments. Then it removes the old ones, and the store gets smaller.",
+    "b": "A background job looks at the share of dead rows in each segment. Over 20 percent, it copies the live rows into new segments. Then it removes the old ones, and the store gets smaller.",
     "c": [
      "next",
      "Rule",
-     "A delete frees memory only after this copy. Keep free space for it."
+     "A delete frees the disk only after this copy. Keep free space for it."
     ]
    },
    {
@@ -438,7 +437,7 @@
    {
     "t": "Five questions first",
     "sec": 5,
-    "b": "Before she chooses a database, Grace answers five questions. For her 10,000 texts, the Postgres of the school is enough. Now she counts the dead rows, and she starts the copy at night.",
+    "b": "Before the choice of a database, Grace answers five questions. For her 10,000 texts, the Postgres of her team is enough. She turns the automatic cleanup on again, and she starts the full copy at night.",
     "c": [
      "next",
      "Rule",
@@ -449,5 +448,5 @@
  },
  "form": "one-video",
  "video": "w05d9-concept",
- "lead": "Grace is a teacher, and she runs the help bot of her school. She deletes 3,000 old texts, because the school pays for the space. Next month, the bill is the same."
+ "lead": "Grace deletes 3,000 old texts, because the disk of her support app is almost full. The database keeps its size, and after 1,000 corrections it is even larger. No warning comes until the disk is full."
 }

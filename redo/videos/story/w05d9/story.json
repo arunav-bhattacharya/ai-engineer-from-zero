@@ -3,7 +3,7 @@
  "lesson": "w05d9",
  "title": "Inside a vector database",
  "claim": "A delete only leaves a mark. The space comes back when the database copies the live rows.",
- "idea": "Grace deletes old texts from the help bot of her school, but the bill stays the same. She also keeps the member list of her swim club in a paper notebook. A crossed-out line still takes its place on the page, until she copies the live names onto clean pages. A vector database works in the same way.",
+ "idea": "Grace is the developer of the support app of a card company. She deletes 3,000 of 10,000 help texts because the disk is almost full, and the table keeps its size. The comparison comes one time: a paper member book, where a crossed-out line still takes its place until she copies the live lines. Then she counts the dead rows of her table, runs the cleanup and plans the full copy for the night.",
  "map": [
   [
    "A row: a short text and its vector",
@@ -31,10 +31,10 @@
   ]
  ],
  "limits": [
-  "Grace stops when she finds the name, but a search in the database must visit each segment. Step 11 says it.",
-  "The sizes of step 2 and step 9 come from one test on a laptop: Postgres with pgvector 0.8.7, 10,000 rows with 768 random numbers each, and automatic cleanup turned off. Steps 7, 8 and 10 come from a small program that only counts rows."
+  "Grace stops when she finds a name, but a search in the database must visit each segment. Step 11 says it.",
+  "The sizes of the steps 1, 2 and 9 and the dead rows of step 8 come from one test on a laptop: Postgres 18 with pgvector 1.0.0, 10,000 rows with 768 random numbers each, and the automatic cleanup turned off. The steps 6, 7 and 10 come from a small program that only counts rows."
  ],
- "poster": "5.4",
+ "poster": "7.5",
  "say": {},
  "fine": [
   "morning",
@@ -48,240 +48,243 @@
   "during",
   "training"
  ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "job": [
+   8,
+   9
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "where": [
+   2,
+   8,
+   9
+  ],
+  "hard": {
+   "why a delete frees nothing": [
+    5,
+    6
+   ],
+   "when the copy runs": [
+    7
+   ],
+   "the two cleanups of Postgres": [
+    9
+   ],
+   "why a crash loses nothing": [
+    10
+   ],
+   "why a search needs RAM": [
+    11,
+    12
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "The bill stays the same",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Grace with her phone, and the help bot of the school with a question of a parent. At the right, the store with many short texts, and two bills with the same length.",
+   "title": "The delete that frees nothing",
+   "picture": "Grace next to a tower of blocks on a scale: ten thousand texts, 84 MB. She deletes three thousand. The blocks lift, get a line, and fall back. The number stays. Then the changes add one more block, and the number turns to clay: 92 MB. Then the name of the topic.",
+   "open": {
+    "problem": "A delete in a database only leaves a mark. The old text stays on the disk, so the disk can get full after a large delete.",
+    "topic": "Vector database",
+    "promise": "You see why the space does not come back, how to get it back, and how to choose a database that fits."
+   },
    "lines": [
-    "Grace is a teacher, and she runs the help bot of her school.",
-    "Parents ask it about holidays, lunches and school trips.",
-    "The bot searches in ten thousand short texts, and the school pays for the space that they need.",
-    "Many of the texts are old, so Grace deletes three thousand of them.",
-    "Next month, she opens the bill, and it is the same."
+    "The disk of a search app is almost full, so Grace deletes three thousand old texts.",
+    "The database says that it is done. But the disk has no more free space than before.",
+    "Then she corrects one thousand texts, and now the database needs even more space.",
+    "No warning comes. One day the disk is full, and the app can save nothing more.",
+    "Her texts are in a vector database: a store that finds a text by its meaning.",
+    "A delete there only puts a mark on the text, and the text itself stays on the disk.",
+    "In this video, you see why, how to get the space back, and how to choose a database."
    ]
   },
   {
-   "title": "We tried it",
-   "beat": "PROOF",
-   "shows": "Flat",
-   "picture": "Three bars, one under the other: after 10,000 texts, after the delete, after the change of 1,000 texts. The second bar is as long as the first, and the third is longer.",
+   "title": "Grace looks at the size",
+   "picture": "Grace, the phone with the support app, and the terminal with the size of the table after each step.",
    "lines": [
-    "We tried the same thing with a real database.",
-    "Ten thousand texts took eighty-four megabytes.",
-    "We deleted three thousand of them, and the size stayed the same.",
-    "Then we changed one thousand texts, and the size went up to ninety-two.",
-    "So a delete saved nothing, and a change cost more space.",
-    "To see why, look at a list that Grace keeps on paper."
+    "Grace builds the support app of a card company. It finds its answers in ten thousand help texts.",
+    "They are in one table of Postgres, a well-known database that can also search by meaning.",
+    "Grace opens the terminal and asks for the size of this table.",
+    "Before the delete, it was eighty-four megabytes, and after the delete it is still eighty-four.",
+    "After the one thousand corrections, it is ninety-two.",
+    "So where are the old texts now?"
    ]
   },
   {
    "title": "The member book",
-   "beat": "MAP",
-   "shows": "Swim club",
-   "picture": "The indoor pool of the swim club with Grace next to it. Then her table with the notebook. At the right, one page of the book with ten lines.",
+   "picture": "Grace at the table with a paper book. Lines, one is crossed out, and the same name comes again at the end.",
    "lines": [
-    "In the evening, Grace looks after the members of a swim club.",
-    "She keeps the member list in a paper notebook.",
-    "Each member has one line, with a name and a phone number.",
-    "Ten lines fill one page, and a new member goes on the next free line.",
-    "The club has one hundred members, so the book has ten full pages."
-   ]
-  },
-  {
-   "title": "A line through the name",
-   "beat": "SHOW",
-   "shows": "Swim club",
-   "picture": "The page again. Lines go through three names, then one phone number changes: the old line gets a line through it, and a new line appears on page 11. Eleven small pages, with the dead lines grey.",
-   "lines": [
-    "After the summer, thirty members leave the club.",
-    "Grace writes with a pen, so she cannot use their lines again.",
-    "She only draws a line through each name.",
-    "Ten other members have a new phone number.",
-    "For each of them, she crosses out the old line and writes a new one at the end.",
-    "Now the book has eleven pages, but only seventy members."
+    "Grace knows this from a paper book: the member list of her swim club.",
+    "Each member has one line, and ten lines fill a page.",
+    "When a member leaves, she draws a line through the name, but nobody can write in this place again.",
+    "When a phone number changes, she crosses out the old line and writes a new one at the end.",
+    "So the book gets longer, while the club gets smaller."
    ]
   },
   {
    "title": "Clean pages",
-   "beat": "SHOW",
-   "shows": "Swim club",
-   "picture": "Grace at her table with two books. The live lines move from the eleven old pages to seven clean pages. Then the old book goes into the paper bin.",
+   "picture": "Two books on the table: the old one with crossed-out lines, and the new one with fewer pages.",
    "lines": [
-    "When she looks for a name, her eyes must pass all the dead lines too.",
-    "So one quiet evening, she takes a new book.",
-    "She copies only the live lines, and they fill seven pages.",
-    "While she copies, both books lie on the table.",
+    "One quiet evening, Grace takes a new book, and she copies only the live lines.",
+    "Seven pages are enough now, and the old book had eleven.",
+    "While she copies, both books lie on the table, so she needs space for two.",
     "Only when the copy is complete, the old book goes into the paper bin."
    ]
   },
   {
    "title": "The same in the database",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "Four rows. At the left a part of the book, at the right the same part of the database, with its name.",
+   "picture": "Four rows: a line and a row, a page and a segment, the pen and a tombstone, the clean copy and compaction.",
    "lines": [
-    "The database of the school bot works in the same way.",
-    "One line is one row: a short text and its vector, a list of numbers that stands for the meaning.",
-    "One page is a segment, a small part of the store with its own search index.",
-    "The line through a name is a mark on a row, and its name is tombstone.",
-    "The copy onto clean pages is called compaction."
+    "The database works in the same way.",
+    "A line in the book is a row: one help text and its vector.",
+    "A vector is a list of numbers that stands for the meaning of the text.",
+    "A page is a segment: many vector databases keep their rows in such parts, each with its own index.",
+    "A line through a name is a mark on a dead row, and this mark is called a tombstone.",
+    "And the copy onto clean pages is called compaction."
    ]
   },
   {
    "title": "Ten thousand rows",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Ten segments as boxes full of small marks. 3,000 marks become grey, then 1,000 more, and an eleventh box fills up. The counters at the right change.",
+   "picture": "The tower of segments: ten blocks, then dead parts in them, then an eleventh block. At the right the two counters.",
    "lines": [
-    "A small program can count the rows for us.",
+    "To see it, we wrote a small program that works like such a database and counts its rows.",
     "Ten thousand new rows fill ten segments.",
     "Then it deletes three thousand rows, and each one stays with a tombstone.",
-    "It also changes one thousand rows, so each of these leaves a dead row and adds a new one.",
+    "It also changes one thousand rows. Each of them leaves a dead row and adds a new one.",
     "Now the store holds eleven thousand rows, and four thousand of them are dead.",
-    "That is more than one third."
+    "That is more than one third, and each search must step over them."
    ]
   },
   {
    "title": "When the copy runs",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "One bar for the dead share of a segment, with a line at 20%. Then eleven boxes become seven. At the bottom, the case with 5% deleted: nothing happens.",
+   "picture": "The old tower at the left, the job in the middle, the new tower of seven blocks at the right.",
    "lines": [
-    "The copy does not run after each delete.",
+    "The copy does not run after each delete, because it is a lot of work.",
     "A background job looks at the dead share of each segment.",
     "In Qdrant, a well-known vector database, the limit is twenty percent.",
-    "Over this limit, the job copies the live rows into a new segment, and removes the old one.",
+    "Over this limit, the job copies the live rows into a new segment, and then it removes the old one.",
     "In our program, eleven segments become seven, with no dead row.",
-    "But with five percent deleted, no segment is over the limit, and all the dead rows stay."
+    "But with only five percent deleted, no segment is over the limit, and all the dead rows stay."
    ]
   },
   {
-   "title": "Back to our test",
-   "beat": "PROOF",
-   "shows": "Flat",
-   "picture": "The three bars of step 2, and two more: the normal cleanup, 92, and the full copy, 58.",
+   "title": "The full job: count the dead rows",
+   "picture": "The terminal with the live and the dead rows of the table, and the setting that a teammate turned off.",
    "lines": [
-    "Now back to our real database, with ninety-two megabytes.",
-    "It was Postgres, and it has two ways to clean up.",
-    "The normal cleanup gives the dead places to new rows, but the size stays at ninety-two.",
+    "Now to the table of Grace. Postgres has no segments, but a delete leaves dead rows there too.",
+    "Postgres keeps a count of them, so one short query is enough.",
+    "It shows seven thousand live rows and four thousand dead ones.",
+    "Postgres has a job that cleans up on its own, autovacuum, and it starts at about one fifth.",
+    "So why did it not run? Its last date is empty, and Grace looks at the settings of the table.",
+    "A teammate turned the job off for a large import, and nobody turned it on again."
+   ]
+  },
+  {
+   "title": "The full job: get the space back",
+   "picture": "The terminal with VACUUM and VACUUM FULL, and three towers: 92 MB, 92 MB, 58 MB.",
+   "lines": [
+    "Grace turns the automatic job on again, and she runs the same cleanup by hand: vacuum.",
+    "It makes the places of the dead rows free for new rows, but the size stays at ninety-two.",
+    "That is enough for most tables, because the next texts fill these places.",
     "The full cleanup copies the live rows into new files, and the size falls to fifty-eight.",
-    "But during this copy, nobody can use the table, and the old and the new files both need space."
+    "But nobody can use the table during this copy, and the disk needs space for the old and new files.",
+    "So Grace runs it one time, at night, and she writes the commands into the notes of the team."
    ]
   },
   {
-   "title": "The pad next to the phone",
-   "beat": "SHOW",
-   "shows": "Both",
-   "picture": "Grace's table with a phone and a small pad. A change goes on the pad first, then into the book. At the right, the log with 14,000 changes, and the last 1,500 marked.",
+   "title": "A crash in the middle",
+   "picture": "A log at the left, the store at the right. The power fails, and the last lines of the log go into the store again.",
    "lines": [
-    "One more thing lies on the table of Grace: a small pad, next to the phone.",
-    "When a member calls, she writes the change on the pad first, and later into the book.",
-    "If somebody interrupts her, the change is still on the pad.",
-    "A database has such a pad too: the write-ahead log.",
+    "What if the power fails while the database changes a row?",
+    "The database writes each change into a log first, and only then into a segment.",
+    "This is the write-ahead log: a list of all changes, in their order, on the disk.",
     "Our program made fourteen thousand changes, and then we stopped it like a crash.",
-    "The last fifteen hundred were not yet in the segments, but the log had them, so no row was lost."
+    "The last fifteen hundred were not yet in the segments.",
+    "But the log had them, so the program did these changes again, and no row was lost."
    ]
   },
   {
    "title": "How a search moves",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "One segment as a net of points. The question is a point too. The search jumps along the links, nearer each time. Then three segments, each with its best points, and one list.",
+   "picture": "One question goes to three segments. In each one it jumps from point to point. Then one list with the best results.",
    "lines": [
-    "Now look into one segment.",
-    "Each row is a point, and it has links to its neighbors, so the points make a net.",
-    "A question has its own vector, so it is also a point.",
-    "The search starts at one point and jumps from neighbor to neighbor, always nearer to the question.",
-    "Grace stops when she finds the name, but this search must visit each segment.",
-    "Then the database puts all the results into one list, so many small segments make a search slower."
+    "Now look at a search, because dead rows and small segments make it slow too.",
+    "In a segment, each row is a point, and links connect it with its neighbors.",
+    "The question of a customer gets a vector too, so it is also a point.",
+    "The search jumps from neighbor to neighbor, always nearer to the question.",
+    "A database with segments must do this in each one, and then it makes one list of all the results.",
+    "So many small segments make a search slow, and the copy joins them into a few large ones."
    ]
   },
   {
-   "title": "The search can miss",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The same net with another question. The search jumps along the links and stops. The nearest point stays pale: it has no link to the last point. At the right, the text that the search found and the best text, and the word recall.",
+   "title": "How much RAM it needs",
+   "picture": "Four columns: 333, 102, 35 and 10 gigabytes, with the price of each one.",
    "lines": [
-    "In each segment, the search is fast, because it looks at only a few of the points.",
-    "It stops when no neighbor is nearer to the question.",
-    "But a nearer point can stand close by, with no link to this place.",
-    "Then the search misses the best text, and it gives you another one.",
-    "Such a search is called approximate.",
-    "The share of the best texts that it finds is called recall."
-   ]
-  },
-  {
-   "title": "The net needs memory",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The net in the RAM. Then the first two of four rows for 100 million vectors: full numbers, 333 GB, and shorter numbers, 102 GB. Each row has its cost for the recall.",
-   "lines": [
-    "Each jump goes to another place, so the net must be in RAM, the fast memory of the computer.",
-    "For one hundred million vectors, that is about three hundred and thirty-three gigabytes.",
-    "This way keeps the full numbers, so each distance is exact, but so much RAM is expensive.",
-    "The second way keeps shorter numbers, and one hundred and two gigabytes are enough.",
-    "It saves more than two thirds of the RAM.",
-    "The cost is a small loss of recall: the search misses a few more of the best texts."
-   ]
-  },
-  {
-   "title": "Even less memory",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The same table with rows three and four: 1 bit for each number, 35 GB, and the net on a fast disk, 10 GB. Under it, the second check of the third way, and then the published test of the fourth way.",
-   "lines": [
-    "The third way keeps only one bit for each number, and thirty-five gigabytes are enough.",
-    "But one bit says very little, so the bits alone miss many of the best texts.",
-    "So the search takes a longer list, and compares it again with the full numbers on a disk.",
-    "This second check brings back most of the best texts, but not all.",
-    "The fourth way puts the net itself on a fast disk, and ten gigabytes of RAM are enough.",
-    "Its cost is time, because each search reads from the disk.",
-    "In a published test, it still found the best text in ninety-five of one hundred searches."
+    "Each jump goes to another place, so a search is fast when all points and links are in RAM.",
+    "For one hundred million texts, that is three hundred and thirty-three gigabytes.",
+    "Shorter numbers need only one hundred and two gigabytes, but the search misses a few more texts.",
+    "With only a zero or a one for each number, thirty-five gigabytes are enough.",
+    "But then the search must check its best results again, with the full numbers from the disk.",
+    "With the links on a fast disk, ten gigabytes are enough, but each search waits for this disk."
    ]
   },
   {
    "title": "More than one computer",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The rows split into four shards on four computers. A question goes to all four. Then each computer gets a copy of another shard, and one computer fails.",
+   "picture": "A tower that splits into three parts on three computers, and a copy of each part.",
    "lines": [
-    "When one computer is too small, the database splits the rows.",
+    "Sometimes one computer is still too small, and then the database splits the rows.",
     "Each part is a shard, and each computer holds one.",
-    "A question goes to every shard, so the slowest one decides how long you wait.",
+    "A question goes to every shard, so the slowest computer decides how long the customer waits.",
     "A copy of a shard on another computer is a replica.",
-    "If one computer fails, the replica still gives the answer.",
-    "But each copy needs its own memory."
+    "If one computer fails, the replica still gives the answer, but each copy needs its own memory."
    ]
   },
   {
-   "title": "Five questions first",
-   "beat": "DO",
-   "shows": "Flat",
-   "picture": "A list with five questions, one after the other. At the right, the answers for the school bot.",
+   "title": "Which database do you need?",
+   "picture": "Three questions in a column, and the answer to each one at the right.",
    "lines": [
-    "Before you choose a database, answer five questions.",
-    "How many vectors do you have, and how long are they?",
-    "How often do rows change or go away?",
-    "Which filters do you need, for example one school or one class?",
-    "How fast must the answer come?",
-    "And which database does your team run already?",
-    "For ten thousand rows of a school, a table in the Postgres that you have is enough."
+    "Which database do you need? Start with the one that your team runs already.",
+    "For some million texts, Postgres is often enough, and all your data stays in one place.",
+    "For hundreds of millions, or a very short wait, take a database that was made for vectors.",
+    "If your rows change all day, look first at how each database cleans up.",
+    "For the ten thousand texts of Grace, the table in Postgres is the right place."
    ]
   },
   {
-   "title": "Count the dead rows",
-   "beat": "LIMIT",
-   "shows": "Both",
-   "picture": "Grace with her phone and the counter of live and dead rows. The compaction runs, and the bar gets shorter. Then the three things for you.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four things to do, and three things not to do.",
    "lines": [
-    "Grace now looks at two numbers: the live rows and the dead rows.",
-    "The dead share is over the limit, so she starts the copy at night, when nobody asks the bot.",
-    "In the morning, the store is smaller.",
-    "Do the same with your own store: count its dead rows, and ask when the last copy ran.",
-    "And keep free space, because the old and the new rows exist side by side for a time.",
-    "A delete only leaves a mark, and the space comes back with the copy."
+    "Do watch the dead rows, as you watch the free space of the disk.",
+    "Do keep free space for the copy, because old and new files exist side by side.",
+    "Do run a full cleanup only after a large delete, and at a quiet time.",
+    "Do count your vectors and their size before you choose a product.",
+    "Do not think that a delete frees the disk.",
+    "Do not turn the automatic cleanup off for an import and then forget it.",
+    "Do not take a second database only because it has the word vector in its name."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "A change goes into the log, then into the store. The dead rows go into the copy job, and a smaller store comes out.",
+   "lines": [
+    "So this is the whole picture.",
+    "Each change goes into the log first, and then into a segment.",
+    "A delete leaves a dead row, and the row stays until a job copies the live ones.",
+    "The normal cleanup makes room for new rows, and only the copy gives the space back to the disk.",
+    "Now it is your turn.",
+    "Open one table of your own project and count its live and dead rows.",
+    "Then ask two things: when did the last cleanup run, and is there free space for a copy?"
    ]
   }
  ]

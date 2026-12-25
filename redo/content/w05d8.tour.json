@@ -3,17 +3,18 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w05d8.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "A bill of terabytes",
+   "title": "An index that does not fit",
    "beats": [
     {
-     "text": "Sam wants his help bot to search ten years of tickets."
+     "text": "Sam wants his help bot to search all old tickets."
     },
     {
-     "text": "That makes about one billion chunks, and each one has a vector."
+     "text": "The index holds 10 million vectors and the links between them.",
+     "say": "The index holds ten million vectors and the links between them."
     },
     {
-     "text": "With the links of the index, they need 3.3 terabytes of RAM.",
-     "say": "With the links of the index, they need three point three terabytes of ram."
+     "text": "It needs 39 GB of RAM, and the server of Sam has 16.",
+     "say": "It needs thirty-nine gigabytes of ram, and the server of Sam has sixteen."
     }
    ],
    "rule": [
@@ -23,19 +24,19 @@
    ]
   },
   {
-   "title": "One byte per number",
+   "title": "One byte for each number",
    "beats": [
     {
      "text": "Sam first stores each number in 1 byte instead of 4.",
      "say": "Sam first stores each number in one byte instead of four."
     },
     {
-     "text": "The vectors are now 4 times smaller, but the index still needs about 1 terabyte.",
-     "say": "The vectors are now four times smaller, but the index still needs about one terabyte."
+     "text": "The numbers now take a quarter of the place, and the links stay.",
+     "say": "The numbers now take a quarter of the place, and the links stay."
     },
     {
-     "text": "Also, 1 true neighbor in 12 drops out of the top 10.",
-     "say": "Also, one true neighbor in twelve drops out of the top ten."
+     "text": "But 1 true neighbor in 12 drops out of the top 10.",
+     "say": "But one true neighbor in twelve drops out of the top ten."
     }
    ],
    "rule": [
@@ -48,8 +49,7 @@
    "title": "One bit, then a second look",
    "beats": [
     {
-     "text": "One bit keeps only the sign, so a vector is 32 times smaller.",
-     "say": "One bit keeps only the sign, so a vector is thirty-two times smaller."
+     "text": "One bit keeps only the sign, so the numbers need almost no RAM."
     },
     {
      "text": "With the bits alone, more than half of the true top 10 is gone.",
@@ -70,43 +70,23 @@
    ]
   },
   {
-   "title": "The same bytes, spent better",
+   "title": "Change it in Postgres",
    "beats": [
     {
-     "text": "Product quantization learns a list of typical pieces, the codebook."
+     "text": "Sam adds a second index to the same table."
     },
     {
-     "text": "Each piece of a vector becomes one number from that list."
+     "text": "The inner query reads this small index in RAM, and it finds the candidates."
     },
     {
-     "text": "The vector is as small as before, but the search now finds more."
-    }
-   ],
-   "rule": [
-    "insight",
-    "Key idea",
-    "The codebook is a lookup table, and each code is a foreign key into it."
-   ]
-  },
-  {
-   "title": "Keep fewer numbers",
-   "beats": [
-    {
-     "text": "Some models put the most useful meaning into the first numbers."
-    },
-    {
-     "text": "So Sam keeps 256 of the 768 numbers, and he normalizes them again.",
-     "say": "So Sam keeps two hundred fifty-six of the numbers, and he normalizes them again."
-    },
-    {
-     "text": "With one byte for each number, the vector is now 12 times smaller.",
-     "say": "With one byte for each number, the vector is now twelve times smaller."
+     "text": "The outer query reads the full vectors from the table, and it returns the top 10.",
+     "say": "The outer query reads the full vectors from the table, and it returns the top ten."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Cut a vector only if its model was trained for the cut."
+    "Keep the old index until the new search has worked for some days."
    ]
   },
   {
@@ -121,13 +101,52 @@
      "say": "A list of one hundred candidates brings the lost neighbors back."
     },
     {
-     "text": "So Sam measures the recall on his own vectors before he ships."
+     "text": "So Sam runs his saved questions again after each large load."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "Recall moves with your data. Measure it against exact search."
+   ]
+  },
+  {
+   "title": "Two more ways",
+   "beats": [
+    {
+     "text": "A codebook stores one byte for each piece of a vector."
+    },
+    {
+     "text": "So a vector takes the same place as its bits, but the search finds more."
+    },
+    {
+     "text": "A Matryoshka model gives a shorter vector, with only the first 256 numbers.",
+     "say": "A matryoshka model gives a shorter vector, with only the first two hundred fifty-six numbers."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The codebook is a lookup table, and each code is a foreign key into it."
+   ]
+  },
+  {
+   "title": "When to shrink an index",
+   "beats": [
+    {
+     "text": "A small index fits into the RAM, so Sam changes nothing."
+    },
+    {
+     "text": "A larger one does not fit, so he stores the numbers with less detail."
+    },
+    {
+     "text": "A very large one keeps only small codes in RAM, and the disk holds the rest."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Take the first way that fits, and measure its recall."
    ]
   }
  ]

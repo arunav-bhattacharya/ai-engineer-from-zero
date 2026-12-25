@@ -2,234 +2,228 @@
 
 **Claim:** Use small codes to find candidates, and full vectors to rank them. Then measure the recall.
 
-**The idea:** Ten years of support tickets give one billion vectors, and no normal server holds them. Sam knows the way out from his search for a flat: he looks through small photos, and he opens the full page only for the best ones. A vector index does the same with tiny codes in memory, full vectors on a disk and a second look.
+**The idea:** Sam is the developer of a help bot. Its search index is too large for the memory of the server. He makes it smaller, good results are lost, and a second look with the full vectors brings them back. The comparison comes one time, near the start: small photos and full pages of flats. After it, the story is only his work: one byte, one bit, the rescore in Postgres, and the test again when the index grows.
 
 | Real thing | In the story |
 |---|---|
 | The small codes in memory | The small photos |
-| The full vectors on a disk | The full pages |
-| The rescore | The second look of Sam |
-| Thirty candidates | Thirty pages that he opens |
-| A larger index | More flats on the website |
+| The full vectors on the disk | The full pages |
+| The rescore | The pages of the best thirty flats |
 
 ## Where the comparison stops
 
-1. Sam sees that a photo is not clear. A small code gives no sign of its loss. Step 10 says it.
-2. All recall numbers are real runs on a synthetic test index of the lesson. Real vectors give other numbers.
+1. Sam sees that a photo is not clear. A small code gives no sign of its loss. Step 5 says it.
+2. All recall numbers are real runs on the synthetic test index of the lesson (labs/w05/shrink_index.py). Steps 11 and 12 are a real run of the same vectors in Postgres 18.7 with pgvector 1.0.0. Real vectors give other numbers.
+3. The range of the third number in step 7 is an example. The number of flats is an example.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Ten years of tickets | Flat | 23 s |
-| 2 | Less detail, less memory | Flat | 15 s |
-| 3 | Small photos of flats | 3D | 22 s |
-| 4 | Where the terabytes come from | Flat | 22 s |
-| 5 | Four ways to shrink | Flat | 25 s |
-| 6 | One byte for each number | Flat | 19 s |
-| 7 | Four times smaller | Flat | 26 s |
-| 8 | One bit for each number | Flat | 19 s |
-| 9 | Search small, then look again | Flat | 32 s |
-| 10 | The second look | Both | 22 s |
-| 11 | Pieces and a codebook | Flat | 28 s |
-| 12 | Same space, more meaning | Flat | 21 s |
-| 13 | The first numbers count most | Flat | 18 s |
-| 14 | Cut, then one byte | Flat | 19 s |
-| 15 | The index grows | Flat | 23 s |
-| 16 | More photos, longer list | 3D | 18 s |
-| 17 | The plan for a billion | Flat | 26 s |
-| 18 | As small as your recall allows | Flat | 31 s |
+| 1 | The right ticket is gone |  | 40 s |
+| 2 | Seventy-eight megabytes today |  | 34 s |
+| 3 | Small photos of flats |  | 22 s |
+| 4 | The second look |  | 21 s |
+| 5 | The same for an index |  | 30 s |
+| 6 | Why a vector is so large |  | 27 s |
+| 7 | One byte for each number |  | 33 s |
+| 8 | What does it cost? |  | 29 s |
+| 9 | One bit for each number |  | 32 s |
+| 10 | First the bits, then the full vectors |  | 32 s |
+| 11 | The full job: two changes in Postgres |  | 31 s |
+| 12 | The index grows |  | 34 s |
+| 13 | Numbers from a list |  | 32 s |
+| 14 | Fewer numbers |  | 31 s |
+| 15 | When do you shrink an index? |  | 28 s |
+| 16 | Dos and don’ts |  | 36 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 6:48.
+Total: about 8:39.
 
-### 1. Ten years of tickets
+### 1. The right ticket is gone
 
-**Picture:** Sam, the help bot, and the pile of tickets. One billion chunks, more than three terabytes, and a server that is too small.
+**Picture:** Sam, a large blue block and a server of glass. The block does not fit. Pressed small it fits, but one result falls out of the list as clay. Then the name of the topic.
 
-1. Sam runs the help bot of a bill app.
-2. Now a product manager has a new wish.
-3. The bot must search every support ticket of the last ten years.
-4. That gives about one billion chunks, or short pieces of text.
-5. The search index is in memory, and this one needs more than three terabytes.
-6. No normal server has that.
+1. Sam wants his help bot to search all old support tickets: ten million pieces of text.
+2. The search index for them needs thirty-nine gigabytes of memory, but his server has only sixteen.
+3. So Sam makes the index smaller: he stores each number in it with much less detail.
+4. Now it fits, and the search is fast. But the ticket with the right answer is not found.
+5. No error comes, so the bot gives a wrong answer, and it sounds sure.
+6. To store numbers with less detail is called quantization. It needs a second look with full detail.
+7. In this video, you see how to shrink an index, what you lose, and how to get it back.
 
-### 2. Less detail, less memory
+### 2. Seventy-eight megabytes today
 
-**Picture:** A vector with full numbers becomes shorter. The right ticket drops out of the list.
+**Picture:** Sam, a ticket in pieces, and the size of the index in psql. Then the same sum for ten million pieces.
 
-1. Sam can store each vector with less detail.
-2. But then the search can miss the right ticket.
-3. So how small can the index become, before the search gets too bad to use?
-4. Keep that question in mind.
+1. Look at this story from the start. Sam is a developer, and his bot answers questions about bills.
+2. For each question, it searches old support tickets in a Postgres database.
+3. Each ticket is cut into pieces. Each piece has a vector, a long list of numbers for its meaning.
+4. Sam loads twenty thousand pieces as a test, and he asks Postgres for the size of the index.
+5. The index is the part that makes the search fast, and it has seventy-eight megabytes.
+6. All tickets give five hundred times as many pieces, so the index needs thirty-nine gigabytes.
 
 ### 3. Small photos of flats
 
-**Picture:** Sam at his desk. The website with many small photos, then one full page with size and price.
+**Picture:** Sam at home with a laptop, and a website with many flats: a full page and small photos.
 
-1. Sam knows this problem from his own search for a flat.
-2. The website shows a small photo of each flat, so he can look through hundreds of them quickly.
-3. But a small photo does not show enough for a choice.
-4. So he opens the full page only for the best thirty, and there he compares the size and the price.
+1. Sam knows a similar problem from the time when he looked for a flat.
+2. The website had four hundred flats, and each one had a full page with plans, sizes and prices.
+3. Nobody can read four hundred full pages in one evening.
+4. But the list showed one small photo of each flat, so he looked at all of them quickly.
 
-### 4. Where the terabytes come from
+### 4. The second look
 
-**Picture:** One vector with 768 numbers of four bytes, times one billion, plus the links between neighbours.
+**Picture:** Thirty photos are marked, thirty full pages open, and ten stay.
 
-1. Each chunk has a vector, a list of numbers that holds its meaning.
-2. Here, a vector has seven hundred sixty-eight numbers, and each number takes four bytes.
-3. For a billion vectors, that is about three terabytes.
-4. A fast index also stores links between vectors that are near each other.
-5. The links need two hundred fifty-six gigabytes more.
+1. A small photo is not enough for a choice, because two flats can look nearly the same.
+2. So Sam picked the best thirty by their photos, and only for these he opened the full page.
+3. There he compared the sizes and prices, and he found the best ten.
+4. With the photos alone, he misses some of the best ones.
 
-### 5. Four ways to shrink
+### 5. The same for an index
 
-**Picture:** The four formats with their size, and the recall as ten squares.
+**Picture:** Two columns: the flats at the left, the index at the right.
 
-1. To make this smaller, you store each number with fewer bits.
-2. This is called quantization.
-3. The lesson tries four ways on a test index with twenty thousand vectors.
-4. For each way, you measure the recall.
-5. That is the share of the true best ten that the search still finds.
-6. Each way saves memory, and each way loses something.
-7. So measure the loss.
+1. A search index can work in the same way.
+2. The full page is the full vector, with all its detail.
+3. The small photo is a small code: the same vector with much less detail.
+4. The small codes stay in memory, where the search looks through them quickly.
+5. The full vectors stay on the disk, and the search reads them only for the best results.
+6. One thing is different: you see when a photo is not clear, but a small code gives no such sign.
 
-### 6. One byte for each number
+### 6. Why a vector is so large
 
-**Picture:** The range of one number from -0.12 to 0.12, cut into steps, and the value 0.031 that becomes step 160.
+**Picture:** One vector as a row of solid blocks, one number is four bytes. The links lie beside it.
 
-1. The first way is gentle.
-2. Store each number in one byte, and not in four.
-3. One byte can hold two hundred fifty-six different values.
-4. So you find the smallest and the largest value of each number, and you cut the range into steps.
-5. Then you store only the step.
+1. First, look at one vector of Sam’s index.
+2. It has seven hundred sixty-eight numbers, and each number takes four bytes.
+3. That is about three thousand bytes for one short piece of text.
+4. The index also stores links: each vector knows some vectors that are near it.
+5. The search follows these links to the best results. Smaller numbers do not make the links smaller.
+6. So two things fill the memory: the numbers and the links.
 
-### 7. Four times smaller
+### 7. One byte for each number
 
-**Picture:** Two bars for the size, ten squares for the recall, and a value outside of the range.
+**Picture:** A ruler with 256 marks. One number moves to the nearest mark, and only the mark is stored.
 
-1. The vectors are now four times smaller.
-2. But each value moved a little, and close neighbors can change places.
-3. On the test index, the recall is about ninety-two percent.
-4. So one true neighbor in twelve is gone.
-5. Find the range on enough vectors.
-6. If you use only a few, values outside the range are cut off.
-7. One byte per number is the first thing to try.
+1. The first way to save memory is gentle: store each number in one byte, not in four.
+2. One byte holds two hundred fifty-six different values, so think of a ruler with that many marks.
+3. Look at the third number: it is always between minus zero point one two and zero point one two.
+4. So the ruler covers only this range, and each number moves to the nearest mark.
+5. For example, zero point zero three one goes to mark one hundred sixty.
+6. The computer stores only this mark, and the vector is four times smaller.
 
-### 8. One bit for each number
+### 8. What does it cost?
 
-**Picture:** Real numbers become ones and zeros. The bar shrinks 32 times.
+**Picture:** Twelve results as blocks, one of them falls out. The recall as a number.
 
-1. Now the hard way.
-2. Keep only one bit for each number.
-3. The bit says if the number is above zero.
-4. The vector is now thirty-two times smaller.
-5. Pause, and make a guess.
-6. How many of the true best ten does the search still find?
+1. Each number moved a little, so is the search still good?
+2. Sam asks two hundred test questions, and for each one he knows the true best ten results.
+3. He counts how many of these ten the smaller index still finds. This share is called recall.
+4. With one byte for each number, the recall is about ninety-two percent.
+5. So about one good result in twelve is gone.
+6. That is a small loss, and for many projects this first step is enough.
 
-### 9. Search small, then look again
+### 9. One bit for each number
 
-**Picture:** Bits find thirty candidates, the full vectors rank them, and the best ten stay.
+**Picture:** Eight numbers turn into eight bits. Two vectors stand one above the other, and two bits are different.
 
-1. On the test index, it finds only forty-two percent.
-2. More than half is gone, because one bit cannot tell a large number from a tiny one.
-3. But Sam can repair most of this with a second look.
-4. The search uses the bits to find thirty candidates, and not ten.
-5. Then it reads the full vectors of these thirty, and it ranks them again.
-6. This step is called a rescore.
-7. Now the recall is eighty-eight percent.
-8. Use small codes to find candidates, and full vectors to rank them.
+1. Now the hard way: store only one bit for each number.
+2. The bit is one if the number is above zero, and it is zero if not.
+3. Take eight numbers of a vector: they become eight bits, and that is only one byte.
+4. To compare two vectors, the computer counts the bits that are different. Here, two are different.
+5. This is very fast, and the vector is thirty-two times smaller.
+6. But a large and a tiny number get the same bit. Pause, and make a guess: what is the recall?
 
-### 10. The second look
+### 10. First the bits, then the full vectors
 
-**Picture:** The website of Sam at the left, the memory and the disk at the right.
+**Picture:** The small codes in a tray of glass, the disk with the full vectors, thirty candidates and ten results.
 
-1. The search works like Sam on the website.
-2. The small photos are the small codes, and they are in memory.
-3. The full pages are the full vectors, and they can stay on a slower disk.
-4. His second look is the rescore.
-5. But Sam sees that a photo is not clear, and a small code gives no sign of its loss.
+1. With the bits alone, the recall is only forty-two percent: more than half of the results are lost.
+2. Now comes the second look, as with the flats.
+3. The search uses the bits to find thirty results, not only ten. They are called candidates.
+4. Then it reads the full vectors of these thirty from the disk, and it ranks them again.
+5. This second step has the name rescore, and only the best ten stay.
+6. Now the recall is eighty-eight percent, and only the small codes and the links stay in memory.
 
-### 11. Pieces and a codebook
+### 11. The full job: two changes in Postgres
 
-**Picture:** A vector cut into pieces. Each piece gets the number of the nearest entry of the codebook.
+**Picture:** The editor with the new index and the new query, and the sizes in psql.
 
-1. With one bit per number, a vector takes ninety-six bytes.
-2. Can the same ninety-six bytes hold more of the meaning?
-3. Yes, with product quantization.
-4. It cuts each vector into ninety-six pieces.
-5. From your own data, it learns a list of typical pieces for each position.
-6. This list is called a codebook.
-7. Then it stores each piece as the number of the most similar entry in the list.
-8. One number takes one byte.
+1. Sam does this in his own database, with two changes.
+2. First, he creates a new index, and the function binary quantize turns each vector into bits.
+3. This index has eight megabytes, not seventy-eight, and most of it is links now.
+4. Then he changes the search: the inner part takes the thirty best by their bits.
+5. The outer part ranks these thirty with the full vectors, and it returns ten.
+6. For ten million pieces, the new index needs about four gigabytes, so it fits on his server.
 
-### 12. Same space, more meaning
+### 12. The index grows
 
-**Picture:** Bars of the recall for one bit and for product quantization, alone and with a rescore.
+**Picture:** The tray gets longer, the good result lies outside of the first thirty. With one hundred candidates it is inside.
 
-1. The result is as small as before, but it fits your data better.
-2. On the test index, the recall is fifty-five percent.
-3. With a rescore, it is almost ninety-seven percent.
-4. The price is slower math than with one byte per number.
-5. A code that learns from your data keeps more meaning in the same space.
+1. Sam is careful, so he loads more tickets and runs the same test again.
+2. Now the index has fifty thousand pieces, and he changed nothing else.
+3. The recall falls from eighty-eight to fifty-five percent. Why?
+4. More pieces mean more near neighbors, so a good result is often not in the best thirty.
+5. So Sam takes one hundred candidates, and the recall goes up to ninety-nine percent.
+6. With an older pgvector, the search stops at forty results, so raise this limit there.
+7. And for ten million pieces, he must measure again and find the right number.
 
-### 13. The first numbers count most
+### 13. Numbers from a list
 
-**Picture:** A news story with the main facts in the first line, and a vector that is cut after 256 numbers.
+**Picture:** A vector is cut into pieces. Each piece finds the most similar one in the codebook, and only its place is stored.
 
-1. Do you need all the numbers?
-2. Some models put the most useful meaning into the first numbers.
-3. A news story does the same, with the main facts in the first line.
-4. With such a model, Sam can keep the first two hundred fifty-six numbers, and drop the rest.
+1. Two more ways exist, and you meet them in other search databases.
+2. The first one cuts a vector into ninety-six small pieces.
+3. For each place in the vector, it learns a list of typical pieces. These lists are the codebook.
+4. Then it stores one byte for each piece: the number of the most similar piece in its list.
+5. It is as small as the bits, but on this test it finds more: ninety-seven percent with a rescore.
+6. Its name is product quantization. Use it when your database has it, for example Qdrant.
 
-### 14. Cut, then one byte
+### 14. Fewer numbers
 
-**Picture:** The cut vector gets its length back, and then each number becomes one byte: 256 bytes.
+**Picture:** The row of blocks is cut after 256 numbers, and the rest falls away.
 
-1. After the cut, each vector must get the length one again, so that the scores stay comparable.
-2. He can also combine two ways.
-3. If he stores each number in one byte, the vector is twelve times smaller than the original.
-4. Cut a vector only if its model was trained for the cut.
+1. The second way keeps fewer numbers.
+2. Some models put the most important part of the meaning into the first numbers of a vector.
+3. With such a model, Sam can keep the first two hundred fifty-six numbers and drop the rest.
+4. After the cut, bring all vectors back to the same length, so that you can compare them.
+5. Do this only with a model that was trained for it, or the search loses too much.
+6. In our test, this cut had a recall of seventy-seven percent, with no rescore.
 
-### 15. The index grows
+### 15. When do you shrink an index?
 
-**Picture:** Twenty thousand rows, then fifty thousand. The recall falls, and a longer short list repairs it.
+**Picture:** Three questions with their answers.
 
-1. Sam now has a good result on twenty thousand vectors.
-2. Then the index grows to fifty thousand, and he changes nothing else.
-3. With one bit and a rescore, the recall falls from eighty-eight to fifty-five percent.
-4. Why?
-5. More vectors means more close neighbors, and thirty candidates are not enough.
-6. With one hundred candidates, the recall is ninety-nine percent.
+1. Many indexes do not need this, so ask three questions.
+2. Does your index fit into memory, with room for more?
+3. Then change nothing, because full numbers give the best recall.
+4. Is half of the memory enough? For Sam, it is not.
+5. Then take two bytes for each number. In our test in Postgres, almost nothing was lost.
+6. Do you need much less memory?
+7. Then use bits with a rescore, and measure the recall.
 
-### 16. More photos, longer list
+### 16. Dos and don’ts
 
-**Picture:** Sam at the desk again. The wall of photos is larger, and the best flat is number forty.
+**Picture:** Two columns, each line with its reason.
 
-1. The website with the flats grows too.
-2. With many more flats, a lot of the small photos look nearly the same.
-3. The best flat can now be number forty on his list, so thirty full pages are not enough.
-4. Sam opens one hundred pages, and then he finds it.
+1. Follow a few rules when you shrink an index.
+2. Measure the recall before and after, with questions from your own users.
+3. Keep the full vectors, because the rescore needs them.
+4. Take more candidates when the index grows, and measure again.
+5. Count the links too, because small codes do not make them smaller.
+6. Do not use bits without a rescore, because more than half of the good results can be lost.
+7. Do not wait for an error, because a lost result gives none.
+8. And do not trust the numbers from the test of another team, because your vectors are different.
 
-### 17. The plan for a billion
+### 17. The whole picture, and your turn
 
-**Picture:** Memory and disk with their parts: bits, links, full vectors.
+**Picture:** The question, the small codes in the server, the disk, and the ten results. Then one thing to do.
 
-1. For his billion tickets, the bits need about ninety-six gigabytes, and not three terabytes.
-2. The links still need two hundred fifty-six.
-3. The full vectors can go to a cheaper disk, because only the rescore reads them.
-4. With fewer than a few million vectors, do none of this.
-5. They fit in memory as they are.
-6. Measure the recall on your own vectors before you ship, and again when they grow.
-
-### 18. As small as your recall allows
-
-**Picture:** The order of the choice, then the task.
-
-1. How small can you make the index?
-2. It can be as small as your recall allows, and only a measurement tells you that.
-3. Try one byte per number first.
-4. For thirty-two times less, use tiny codes, and always rank them again with the full vectors.
-5. When the index grows, take more candidates.
-6. These numbers come from an artificial test index, so yours will differ.
-7. Now go to the task on the page.
-8. Shrink the index, let it grow, and bring the recall back.
+1. Look at the whole way one more time.
+2. A question comes in, and the bot turns it into a vector.
+3. The search compares its bits with the small codes in memory, and it takes the best candidates.
+4. Then it reads their full vectors from the disk, ranks them again, and returns ten.
+5. The index now fits on the server, and the right ticket is back.
+6. Now ask your own database for the size of its index, and calculate it for ten times more data.

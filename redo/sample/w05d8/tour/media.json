@@ -4,127 +4,147 @@
  ],
  "steps": [
   {
-   "dur": 14.22,
+   "dur": 13.779,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.3,
-     "text": "Sam wants his help bot to search ten years of tickets."
+     "d": 3.182,
+     "text": "Sam wants his help bot to search all old tickets."
     },
     {
-     "t": 4.55,
-     "d": 3.808,
-     "text": "That makes about one billion chunks, and each one has a vector."
+     "t": 4.432,
+     "d": 3.204,
+     "text": "The index holds 10 million vectors and the links between them."
     },
     {
-     "t": 9.107,
-     "d": 3.813,
-     "text": "With the links of the index, they need 3.3 terabytes of RAM."
+     "t": 8.386,
+     "d": 4.093,
+     "text": "It needs 39 GB of RAM, and the server of Sam has 16."
     }
    ]
   },
   {
-   "dur": 16.012,
+   "dur": 13.719,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.797,
+     "d": 3.766,
      "text": "Sam first stores each number in 1 byte instead of 4."
     },
     {
-     "t": 5.047,
-     "d": 5.452,
-     "text": "The vectors are now 4 times smaller, but the index still needs about 1 terabyte."
+     "t": 5.016,
+     "d": 3.204,
+     "text": "The numbers now take a quarter of the place, and the links stay."
     },
     {
-     "t": 11.25,
-     "d": 3.462,
-     "text": "Also, 1 true neighbor in 12 drops out of the top 10."
+     "t": 8.97,
+     "d": 3.449,
+     "text": "But 1 true neighbor in 12 drops out of the top 10."
     }
    ]
   },
   {
-   "dur": 19.435,
+   "dur": 19.739,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.285,
-     "text": "One bit keeps only the sign, so a vector is 32 times smaller."
+     "d": 4.643,
+     "text": "One bit keeps only the sign, so the numbers need almost no RAM."
     },
     {
-     "t": 5.535,
-     "d": 3.818,
+     "t": 5.893,
+     "d": 3.787,
      "text": "With the bits alone, more than half of the true top 10 is gone."
     },
     {
-     "t": 10.103,
-     "d": 4.439,
+     "t": 10.43,
+     "d": 4.452,
      "text": "So the search takes 30 candidates, and reads their full vectors from the disk."
     },
     {
-     "t": 15.292,
-     "d": 2.843,
+     "t": 15.632,
+     "d": 2.807,
      "text": "It ranks them again, and most of the lost neighbors come back."
     }
    ]
   },
   {
-   "dur": 14.403,
+   "dur": 15.016,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.251,
-     "text": "Product quantization learns a list of typical pieces, the codebook."
+     "d": 3.011,
+     "text": "Sam adds a second index to the same table."
     },
     {
-     "t": 5.501,
-     "d": 3.129,
-     "text": "Each piece of a vector becomes one number from that list."
+     "t": 4.261,
+     "d": 4.384,
+     "text": "The inner query reads this small index in RAM, and it finds the candidates."
     },
     {
-     "t": 9.381,
-     "d": 3.722,
-     "text": "The vector is as small as before, but the search now finds more."
+     "t": 9.395,
+     "d": 4.321,
+     "text": "The outer query reads the full vectors from the table, and it returns the top 10."
     }
    ]
   },
   {
-   "dur": 15.022,
+   "dur": 15.373,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.357,
-     "text": "Some models put the most useful meaning into the first numbers."
-    },
-    {
-     "t": 4.607,
-     "d": 4.45,
-     "text": "So Sam keeps 256 of the 768 numbers, and he normalizes them again."
-    },
-    {
-     "t": 9.806,
-     "d": 3.915,
-     "text": "With one byte for each number, the vector is now 12 times smaller."
-    }
-   ]
-  },
-  {
-   "dur": 14.885,
-   "beats": [
-    {
-     "t": 0.5,
-     "d": 4.633,
+     "d": 4.863,
      "text": "The index grows to 50,000 rows, and the short list misses almost half."
     },
     {
-     "t": 5.883,
-     "d": 3.214,
+     "t": 6.113,
+     "d": 3.394,
      "text": "A list of 100 candidates brings the lost neighbors back."
     },
     {
-     "t": 9.848,
-     "d": 3.737,
-     "text": "So Sam measures the recall on his own vectors before he ships."
+     "t": 10.257,
+     "d": 3.816,
+     "text": "So Sam runs his saved questions again after each large load."
+    }
+   ]
+  },
+  {
+   "dur": 16.046,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.148,
+     "text": "A codebook stores one byte for each piece of a vector."
+    },
+    {
+     "t": 4.398,
+     "d": 4.625,
+     "text": "So a vector takes the same place as its bits, but the search finds more."
+    },
+    {
+     "t": 9.772,
+     "d": 4.973,
+     "text": "A Matryoshka model gives a shorter vector, with only the first 256 numbers."
+    }
+   ]
+  },
+  {
+   "dur": 15.468,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.961,
+     "text": "A small index fits into the RAM, so Sam changes nothing."
+    },
+    {
+     "t": 5.211,
+     "d": 3.994,
+     "text": "A larger one does not fit, so he stores the numbers with less detail."
+    },
+    {
+     "t": 9.955,
+     "d": 4.213,
+     "text": "A very large one keeps only small codes in RAM, and the disk holds the rest."
     }
    ]
   }
