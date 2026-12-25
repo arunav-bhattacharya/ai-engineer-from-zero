@@ -32,7 +32,7 @@ LEAD, GAP, TAIL = .8, .7, 1.4      # seconds: before the first sentence of a ste
 HOME = pathlib.Path.home(); CACHE = HOME / ".cache/concept-video"
 BASE = {"pace": 212, "slowest": .84, "fastest": 1.12, "voice": "algieba", "work": "", "publish": "", "limit_mb": 48, "jobs": 6, "fps": 30, "locks": str(CACHE),
         "python": {"voice": str(CACHE / "venv/bin/python"), "hear": str(CACHE / "venv/bin/python"), "score": str(CACHE / "venv/bin/python")},
-        "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Open Runde", "page": "#FFFFFF"}
+        "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Open Runde", "weight": "full", "page": "#FFFFFF"}
 WARM = "#FBFAF7"      # the page colour that is written in the drawings; build() puts the real one in its place
 # the weights of a font that Google Fonts has only in fixed steps; all others come as one range
 STEPS_OF = {"Livvic": "400;500;600;700"}
@@ -245,10 +245,14 @@ def build():
     # each other font gets the same height of its small letters, so a wide font does not look larger, and the layouts fit
     js2 = lambda p: "<script>" + look_of(p).replace("</script", "<\\/script") + "</script>"
     web = "" if font in LOCAL else f'family={font.replace(" ", "+")}:wght@{STEPS_OF.get(font, "400..900" if font == "Nunito" else "400..800")}&'
-    face = "".join(f"@font-face{{font-family:'{font}';src:url('{font_file(f)}');font-weight:{w}}}" for w, f in LOCAL.get(font, {}).items())
+    # weight: full = the letters as they are; fine = the same letters in the finer drawing of the browser; light = one step lighter (text regular, labels medium, titles semibold); lighter = both. CV_WEIGHT for one try
+    weight = os.environ.get("CV_WEIGHT") or S.get("weight") or C["weight"]; files = LOCAL.get(font, {})
+    if weight in ("light", "lighter") and len(files) == 4: r, m, b, _ = files.values(); files = {"100 599": r, "600 679": m, "680 900": b}
+    fine = "html,text,tspan,.sl{-webkit-font-smoothing:antialiased}" if weight in ("fine", "lighter") else ""
+    face = "".join(f"@font-face{{font-family:'{font}';src:url('{font_file(f)}');font-weight:{w}}}" for w, f in files.items())
     (W / "deck.html").write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(S['title'])}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{web}family=JetBrains+Mono:wght@500;700&display=swap">
-<style>{face}{look_of(E / 'js/deck.css')}{'' if font == 'Nunito' else 'text{font-size-adjust:.5}text.mono{font-size-adjust:none}'}</style></head><body><div id="stage"></div>{sec}
+<style>{face}{look_of(E / 'js/deck.css')}{'' if font == 'Nunito' else 'text{font-size-adjust:.5}text.mono{font-size-adjust:none}'}{fine}</style></head><body><div id="stage"></div>{sec}
 <script>window.CV={cv};window.TIMES={times()}</script>{js2(E / 'js/pro.js')}{''.join(map(js, objs))}{js2(E / 'js/kit.js')}{js2(E / 'js/skin.js')}{js2(E / 'js/ui.js')}{js2(E / 'js/logos.js')}{js2(E / 'js/work.js')}{js2(E / 'js/hook.js')}{js2(E / 'js/studio.js')}{js2(E / 'js/real.js')}{''.join(map(js2, own))}<script>START()</script></body></html>""")
 
 
