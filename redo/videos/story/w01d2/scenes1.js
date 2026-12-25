@@ -7,25 +7,22 @@
   function flyIn(id, mv, u, from, d) { k.fly(id, mv, [[0, from, 0], [u, from, 0], [u + 200, from, 1, E], [u + 200 + (d || 700), [0, 0], 1]]); }
   k.card = card; k.flyIn = flyIn; k.COL = { BLUE: BLUE, OK: OK, RED: RED };
 
-  // step 1: Tom, two answers of the chat app, two errors in the terminal
-  S[1] = function () {
-    var s = '', CX = 232, CW = 476, X = 740, W = 444, TY = 322, ln = function (i) { return TY + 68 + i * 32; }, q = function (y, o) { return part(k.msg(0, y, ['Move the due date to the next', 'working day, with paydates.'], { right: CX + CW - 16 }).s, KP(o)); };
-    s += t.who('Tom', 146, 470, 1.6, { on: 0, now: [1, '4@tom', '7@tom'] });
-    s += t.block(X, 112, 190, 62, 'Saturday', RED[0], RED[1], { on: 2, now: ['2@saturday'], wait: '@saturday' }) + t.ar('M' + (X + 198) + ',143 H' + (X + 236), [X + 248, 143], { on: 2, wait: '@move' }) + t.block(X + 254, 112, 190, 62, 'Monday', OK[0], OK[1], { on: 2, now: ['2@monday'], wait: '@monday' });
-    s += k.duo(X, 200, W, 'paydates.py', 'The dates code of the team', { on: 3, now: [3, '6@file'], wait: '@file' });
-    s += t.win(CX, 108, CW, 230, 'Bill app', 'web', { on: 0, off: 4, now: ['1@app'] }) + t.row(CX, 212, CW, 'Electric bill', '$84', { on: 1, off: 4, wait: '@bills' }) + t.row(CX, 262, CW, 'Due date', 'Saturday, July 4', { on: 1, off: 4, now: ['2@due'], wait: '@bills+300' }) + part(k.note(CX + 22, 316, 'Example bill'), KP({ on: 1, off: 4, wait: '@bills' }));
-    s += t.win(CX, 108, CW, 516, 'Chat app', 'chat', { on: 4, now: ['4@chat'], wait: 0 });
-    s += q(172, { on: 4, wait: '@asks' }) + t.chip(CX + 16, 280, 400, 'paydates.add_working_day(due)', { on: 5, now: ['5@add', '8@names'], wait: '@answer' });
-    s += q(330, { on: 7, wait: 0 }) + t.chip(CX + 16, 438, 340, 'get_next_working_day(due)', { on: 7, now: ['7@get', '8@names'], wait: '@another' });
-    s += t.term(X, TY, W, 290, 'Terminal', { on: 5, now: [], wait: '@looks' }) + t.cmd(X + 12, ln(0), W - 24, '$ python due.py', { on: 5, wait: '@right' });
-    ['AttributeError: module', '\'paydates\' has no attribute', '\'add_working_day\''].forEach(function (l, i) { s += t.cmd(X + 12, ln(1 + i), W - 24, '<tspan fill="#FF6B5E">' + l + '</tspan>', { on: 6, now: ['6@error'], wait: L(6, '@error', 0) + i * 120 }, 1); });
-    s += t.cmd(X + 12, ln(4), W - 24, '$ python due.py', { on: 7, wait: '@but' }) + ['ImportError: cannot import name', '\'get_next_working_day\''].map(function (l, i) { return t.cmd(X + 12, ln(5 + i), W - 24, '<tspan fill="#FF6B5E">' + l + '</tspan>', { on: 7, now: ['7@not'], wait: L(7, '@file', 0) + i * 120 }, 1); }).join('');
-    s += t.tag('Where do these names come from?', CX + CW / 2, 530, { on: 8, now: [8], wait: '@where' }) + part(k.note(CX + 22, 604, 'Real answers of a small model'), KP({ on: 5, wait: '@answer' }));
+  // step 2: Tom, two answers of the chat app, two errors in the terminal
+  S[2] = function () {
+    var s = '', PX = 372, PW = 252, X = 660, W = 524, TY = 292, ln = function (i) { return TY + 68 + i * 32; }, c = function (l) { return '<tspan fill="#FF6B5E">' + l + '</tspan>'; };
+    s += t.who('Tom', 210, 540, 2.3, { on: 0, now: [1, 2, '3@tom', '5@tom', '6@he'] });
+    s += t.phone(PX, 106, PW, { on: 0, off: 3, now: ['1@app'] }, { name: 'Bill app', input: 0 }) + [['Electric bill', 238, 22, 'B'], ['$84', 276, 30, 'B'], ['Due date', 330, 20], ['Saturday, July 4', 360, 22, 'B']].map(function (q) { return part(text(PX + 32, q[1], q[0], { s: 'font-size:' + q[2] + 'px;' + (q[3] ? 'font-weight:680' : 'fill:#66728C') }), KP({ on: 0, off: 3 })); }).join('');
+    s += k.duo(X, 150, W, 'paydates.py', 'The dates code of the team', { on: 2, now: [2, '4@file', '5@file'], wait: '@code' });
+    s += t.phone(PX, 106, PW, { on: 3, now: ['3@chat'], wait: 0 }, { name: 'Chat app' }) + t.chat(PX, 106, PW, [{ me: 1, t: ['Move the due date to', 'the next working day,', 'with paydates.'], o: { on: 3, wait: '@asks' } }, { t: ['paydates.', 'add_working_day()'], o: { on: 4, now: ['4@add', '6@names'], wait: '@add' } }, { me: 1, t: 'That name fails.', o: { on: 5, wait: '@asks' } }, { t: ['get_next_', 'working_day()'], o: { on: 5, now: ['5@get', '6@names'], wait: '@another' } }]);
+    s += t.term(X, TY, W, 290, 'Terminal', { on: 4, now: [], wait: '@answer' }) + t.cmd(X + 12, ln(0), W - 24, '$ python due.py', { on: 4, wait: '@answer' });
+    ['AttributeError: module', '\'paydates\' has no attribute', '\'add_working_day\''].forEach(function (l, i) { s += t.cmd(X + 12, ln(1 + i), W - 24, c(l), { on: 4, now: ['4@stops'], wait: L(4, '@stops', 0) + i * 120 }, 1); });
+    s += t.cmd(X + 12, ln(4), W - 24, '$ python due.py', { on: 5, wait: '@but' }) + ['ImportError: cannot import name', '\'get_next_working_day\''].map(function (l, i) { return t.cmd(X + 12, ln(5 + i), W - 24, c(l), { on: 5, now: ['5@not'], wait: L(5, '@file', 0) + i * 120 }, 1); }).join('');
+    s += t.tag('Where do these names come from?', X + W / 2, 616, { on: 6, now: [6], wait: '@where' });
     return { s: s, dy: 4 };
   };
 
-  // step 2: the grandfather tells a story from memory, one word at a time
-  S[2] = function () {
+  // step 3: the grandfather tells a story from memory, one word at a time
+  S[3] = function () {
     var s = '', cx = 950, cy = 330, i, books = '', BC = ['#8DA3C4', '#C07F6E', '#93AB90', '#A394B8', '#5E9698', '#8E9F66', '#6E86AB'], W = k.words(h.SX, h.SY, ['Once', 'upon', 'a', 'time', 'there']), G = [600, 330];
     s += h.room({ on: 0 }) + h.child({ on: 0, now: ['1@child', '1@she'] }) + h.seat({ on: 0 }) + h.nChild('Child', { on: 1, off: 4, now: ['1@child'], wait: '@child' }) + part(k.bubble(500, 236, 'A story about a bear!', 404), { on: 1, off: 2, now: ['1@story'], wait: '@wants' });
     s += h.man({ on: 2, now: ['2@grandfather', '4@says', '6@says'], wait: '@grandfather' }) + h.nMan('Grandfather', { on: 2, now: ['2@grandfather'], wait: '@grandfather+300' });
@@ -39,8 +36,8 @@
     return { s: s, go: { 6: function (mv) { flyIn('wt', mv, L(6, '@says', 200), [G[0] - W[3].cx, G[1] - 4 - h.SY], 800); } } };
   };
 
-  // step 3: the name that he does not know, and then the book
-  S[3] = function () {
+  // step 4: the name that he does not know, and then the book
+  S[4] = function () {
     var s = '', W = k.words(h.SX, h.SY, ['The', 'bear', 'is', 'called', 'Bruno']), O = k.words(W[4].x, h.SY, ['Otto'])[0], G = [606, 310], c = [960, 340], X = 740, Y = 214, PW = 440, R = [308, 356, 404], e = W[4].x + W[4].w;
     s += h.room({ on: 0 }) + h.child({ on: 0, now: ['1@child', '5@child'] }) + h.man({ on: 0, off: '5@opens', now: ['2@grandfather', '3@says'] }) + h.man({ on: 5, now: ['5@opens', '6@read'], wait: '@opens' }, { book: 'open' }) + h.nMan('Grandfather', { on: 0, now: ['2@grandfather'] });
     s += part(k.bubble(500, 236, 'What is his name?', 404), { on: 1, off: 3, now: ['1@what'], wait: '@asks' });
@@ -55,8 +52,8 @@
     return { s: s };
   };
 
-  // step 4: the laptop with the chat app and the file, and the server with the model
-  S[4] = function () {
+  // step 5: the laptop with the chat app and the file, and the server with the model
+  S[5] = function () {
     var s = '', LX = 104, LW = 560, SX = 838, SW = 346, MX = 1011, i, pg = '';
     s += t.laptop(LX, 112, LW, { on: 0, now: ['2@laptop', '7@laptop'] }) + t.txt(LX + 26, 156, 'Tom’s laptop', { on: 0 }, B);
     s += t.win(LX + 24, 176, LW - 48, 156, 'Chat app', 'chat', { on: 0, now: ['1@chat', '6@app'] }) + part(k.msg(0, 246, ['Move the due date to the next', 'working day, with paydates.'], { right: LX + LW - 40 }).s, KP({ on: 1, wait: 0 }));
@@ -75,8 +72,8 @@
   var TOK = ['new', '_due', '=', 'pay', 'dates', '.add', '_working', '_day', '(d', 'ue', ')'], ID = ['902', '73140', '283', '2216', '6193', '1316', '78307', '16271', '1446', '356', '8'];
   function line(x, y, gap, list) { return (list || TOK).map(function (w, i) { var W = Math.max(k.tw(w) + 26, k.tw(ID[i]) + 12 + (gap > 10 ? 0 : -60), 36), r = { x: x, w: W, cx: x + W / 2, y: y, s: '<rect class="card" x="' + x + '" y="' + (y - 21) + '" width="' + W + '" height="42" rx="8"/>' + text(x + W / 2, y + 8.2, w, { a: 'middle' }) }; x += W + gap; return r; }); }
 
-  // step 5: one line of code in eleven tokens, and their numbers
-  S[5] = function () {
+  // step 6: one line of code in eleven tokens, and their numbers
+  S[6] = function () {
     var s = '', C = k.tokd, P = line(0, 304, 16), x0 = 640 - (P[10].x + P[10].w) / 2, LT = '_working'.split(''), i;
     P = line(x0, 304, 16);
     s += t.ide(96, 108, 1088, 104, 'due.py', { on: 0, now: ['3@line'] }) + t.src(108, 184, 1064, 5, 'new_due = paydates.' + C.f('add_working_day') + '(due)', { on: 0, now: [] });
@@ -91,50 +88,69 @@
 
   // the row of steps 6 and 7: a card for the question, then the tokens
   function qcard(x, y) { var w = k.tw('Question') + 66; return { w: w, s: '<rect class="card" x="' + x + '" y="' + (y - 21) + '" width="' + w + '" height="42" rx="8"/>' + k.icon('chat', x + 24, y, .86) + text(x + 46, y + 8.2, 'Question') }; }
+  // the row of steps 7 to 9 with a body: the question, then the pieces of the answer. n: how many pieces; hot: [index] pieces that a pick brings
+  var ROW = function (id, W, extra) { var v = k.studio, mono = function (q) { return '<span style="font-family:\'JetBrains Mono\',monospace;letter-spacing:0">' + q + '</span>'; };
+    var P = function (i) { return i < 0 ? { x: 96 + QC.w / 2, y: RY, z: 0, rx: -16 } : { x: W[i].cx, y: RY, z: 0, rx: -16 }; };
+    return { P: P, svg: v.solid(id + 'q', 'Question', QC.w - 2, 50, 'sky', { d: 30, fs: 24, r: 12 }) + W.map(function (w, i) { return v.solid(id + i, mono(TOK[i]), w.w - 1, 50, extra && extra.indexOf(i) >= 0 ? 'blue' : ['#F3F7FE', '#E7EFFC', '#DAE5F7', '#A9BEE0', '#1B2438'], { d: 30, fs: 21, r: 10 }); }).join('') }; };
+  // a piece rises for a moment when the model reads it
+  var HOP = function (p, a, z) { var v = k.studio; return [[0, p], [a, p, v.IO], [a + 200, Object.assign({}, p, { z: z || 44, y: p.y - 6 }), v.IO], [a + 520, p]]; };
   var RY = 160, QC = qcard(96, RY), R7 = line(96 + QC.w + 8, RY, 6), BX = 600, BW = 330, BY = [306, 364, 422, 480];
 
-  // step 6: the chances of the token after "paydates"
-  S[6] = function () {
+  // step 7: the chances of the token after "paydates"
+  S[7] = function () {
     var s = '', W = R7, i, N = [['.next', 51, '51%', 4, '@next'], ['.move', 19, '19%', 4, '@move'], ['.work', 8, '8%', 5, '@work'], ['.add', 6, '6%', 5, '@add']];
-    s += t.txt(96, 122, 'The text so far', { on: 0 }, B) + part(QC.s, { on: 0, now: ['2@question'], cls: 'plain' });
-    for (i = 0; i < 5; i++) s += card(W[i], '', { on: 0, now: ['2@start'] });
+    s += t.txt(96, 115, 'The text so far', { on: 0 }, B);
+    var v = k.studio, D = k.d3, R = ROW('r7', W.slice(0, 5)), tr = { r7q: { 0: function () { return [[0, R.P(-1)]]; }, 2: function () { return HOP(R.P(-1), L(2, '@question', 0)); } } };
+    for (i = 0; i < 5; i++) (function (i) { tr['r7' + i] = { 0: function () { return [[0, R.P(i)]]; }, 1: function () { return v.slide(R.P(i), 80 + i * 170, 640, 420); }, 2: function () { return HOP(R.P(i), L(2, '@start', 0) + i * 130); } }; })(i);
+    tr.r7q[1] = function () { return v.slide(R.P(-1), 0, 640, 420); }; s += v.scene(R.svg, { on: 0 }, 'r7c', [2600, '40% 22%']);
     s += part(k.slot(W[5].x, RY, 74, '?'), KP({ on: 1, now: ['1@name', '7@name'], wait: '@before' }));
     s += k.model(250, 390, 1.1, 'm6', { on: 1, now: ['2@model', '7@model'], wait: 400 }) + t.ar('M250,190 V268', [250, 280], { on: 2, now: ['2@reads'], wait: '@reads' }, NAVY, { a: 90 }) + t.txt(268, 240, 'Read', { on: 2, wait: '@reads' });
     s += t.ar('M366,390 H546', [558, 390], { on: 3, now: ['3@gives'], wait: '@gives' }) + part(text(462, 376, 'Chances', { a: 'middle' }), KP({ on: 3, wait: '@chance' })) + t.txt(BX, 262, 'The next token', { on: 3, wait: '@token' }, B);
     N.forEach(function (n, j) { s += k.odd(BX, BY[j], BW, n[0], n[1], n[2], { on: n[3], now: [n[3] + n[4], 6], wait: n[4] }); });
     s += part(text(BX, 546, 'All other tokens: 16%', { c: 'k' }), KP({ on: 5, wait: '@six' })) + part(k.note(BX, 578, 'Real chances of the small model'), KP({ on: 5, wait: '@six' }));
     s += t.tag('All four look like good names', 760, 620, { on: 6, off: 7, now: [6], wait: '@good' }) + t.tag('Which one is in the file? Not known', 760, 620, { on: 7, now: [7], wait: '@know' });
-    return { s: s, go: { 2: function (mv) { k.pulse('m6', mv, [L(2, '@reads')]); }, 3: function (mv) { k.pulse('m6', mv, [L(3, '@gives')]); } } };
+    return { s: s, go: D.play(tr, 7, { 2: function (mv) { k.pulse('m6', mv, [L(2, '@reads')]); }, 3: function (mv) { k.pulse('m6', mv, [L(3, '@gives')]); } }) };
   };
 
-  // step 7: the loop
-  S[7] = function () {
+  // step 8: the loop
+  S[8] = function () {
     var s = '', W = R7, i, A = [['.next', 51, '51%'], ['.move', 19, '19%'], ['.work', 8, '8%'], ['.add', 6, '6%']], Z = [['_working', 50, '50%'], ['_day', 14, '14%'], ['_work', 11, '11%'], ['_due', 6, '6%']];
-    s += t.txt(96, 122, 'The text so far', { on: 0 }, B) + part(QC.s, { on: 0, cls: 'plain' });
-    for (i = 0; i < 5; i++) s += card(W[i], '', { on: 0, now: ['2@longer'] });
-    s += part(k.slot(W[5].x, RY, W[5].w, '?'), KP({ on: 0, off: 2 })) + card(W[5], 'a7', { on: 2, now: ['2@end'] }) + card(W[6], 'b7', { on: 3, now: ['3@working'], wait: '@working' });
-    [['@day', 7], ['@date', 8], ['@date', 9], ['@brackets', 10]].forEach(function (q, j) { s += card(W[q[1]], '', { on: 4, now: ['4' + q[0]], wait: L(4, q[0], 0) + j * 120 }); });
+    s += t.txt(96, 115, 'The text so far', { on: 0 }, B);
+    var v = k.studio, D = k.d3, NW = W.slice(0, 11), R = ROW('r8', NW, [5, 6, 7, 8, 9, 10]), tr = { r8q: { 0: function () { return [[0, R.P(-1)]]; }, 2: function () { return HOP(R.P(-1), L(2, '@reads', 0)); } } };
+    // a picked piece flies from its bar to the end of the row
+    var FLY = function (i, from, at) { var p = R.P(i), f = { x: from[0], y: from[1], z: 60, rx: -16 }; return [[0, Object.assign({ o: 0 }, f)], [at, Object.assign({ o: 0 }, f)], [at + 160, f, v.IO], [at + 760, Object.assign({}, p, { y: p.y - 46, z: 70 }), v.IN], [at + 980, p, v.OUT], [at + 1080, Object.assign({}, p, { y: p.y - 4 }), 'ease-in'], [at + 1180, p]]; };
+    NW.forEach(function (w, i) { var id = 'r8' + i; tr[id] = { 0: function () { return [[0, i < 5 ? R.P(i) : { o: 0 }]]; } }; if (i < 5) tr[id][2] = function () { return HOP(R.P(i), L(2, '@longer', -200) + i * 90); }; });
+    tr.r85[2] = function () { return FLY(5, [BX + 60, BY[3]], 0); }; tr.r86[3] = function () { return FLY(6, [BX + 60, BY[0]], L(3, '@working', -100)); };
+    [['@day', 7, 0], ['@date', 8, 0], ['@date', 9, 260], ['@brackets', 10, 0]].forEach(function (q) { tr['r8' + q[1]][4] = function () { return v.drop(R.P(q[1]), L(4, q[0], 0) + q[2], 620, 90); }; });
+    s += v.scene(R.svg, { on: 0 }, 'r8c', [2600, '40% 22%']);
+    s += part(k.slot(W[5].x, RY, W[5].w, '?'), KP({ on: 0, off: 2 })) ;
     s += k.model(250, 390, 1.1, 'm7', { on: 0, now: ['2@model', '3@gives'] }) + t.ar('M250,190 V268', [250, 280], { on: 0, now: ['2@reads'] }, NAVY, { a: 90 }) + t.txt(268, 240, 'Read', { on: 0 }) + t.ar('M366,390 H546', [558, 390], { on: 0, now: ['3@gives'] }) + part(text(462, 376, 'Chances', { a: 'middle' }), KP({ on: 0 })) + t.txt(BX, 262, 'The next token', { on: 0 }, B);
     A.forEach(function (n, j) { s += k.odd(BX, BY[j], BW, n[0], n[1], n[2], { on: 0, off: 3, now: j === 3 ? ['1@picked', '1@add'] : [] }, j === 3 ? NAVY : 0); });
     Z.forEach(function (n, j) { s += k.odd(BX, BY[j], BW, n[0], n[1], n[2], { on: 3, now: j ? [] : ['3@pick'], wait: L(3, '@new', 0) + j * 120 }, j ? 0 : NAVY); });
     s += t.ar('M1070,280 C1070,216 1010,250 900,232 C840,222 812,214 806,200', [805, 190], { on: 1, now: ['1@picked', '2@goes', '4@loop'], wait: '@picked' }, NAVY, { a: -96 }) + t.txt(1092, 262, 'Pick, add', { on: 1, wait: '@picked' });
     s += t.block(BX, 520, 254, 56, 'Stop: end token', RED[0], RED[1], { on: 5, now: ['5@end'], wait: '@end' }) + t.block(BX + 272, 520, 254, 56, 'Stop: length limit', RED[0], RED[1], { on: 5, now: ['5@limit'], wait: '@limit' });
     s += t.tag('More tokens, more time', 250, 552, { on: 6, now: ['6@time'], wait: '@long' }) + t.tag('Next-token prediction', BX + 263, 614, { on: 7, now: [7], wait: '@next' }) + part(k.note(96, 622, 'Real chances of the small model'), KP({ on: 0 }));
-    return { s: s, go: { 2: function (mv) { flyIn('a7', mv, 0, [BX + 40 - W[5].cx, BY[3] - RY], 900); k.pulse('m7', mv, [L(2, '@reads')]); }, 3: function (mv) { flyIn('b7', mv, L(3, '@working', 0), [BX + 60 - W[6].cx, BY[0] - RY], 800); k.pulse('m7', mv, [0]); }, 4: function (mv) { k.pulse('m7', mv, [0, L(4, '@day'), L(4, '@date')]); } } };
+    return { s: s, go: D.play(tr, 7, { 2: function (mv) { k.pulse('m7', mv, [L(2, '@reads')]); }, 3: function (mv) { k.pulse('m7', mv, [0]); }, 4: function (mv) { k.pulse('m7', mv, [0, L(4, '@day'), L(4, '@date')]); } }) };
   };
 
-  // step 8: eight tries, eight answers. Three tries at zero, one answer
-  S[8] = function () {
+  // step 9: eight tries, eight answers. Three tries at zero, one answer
+  S[9] = function () {
     var s = '', X = 96, W = 1088, Y = 142, H = 52, c = '#A9BBDB', C = k.tokd, F = C.f, LX = 96, LW = 640, LY = 240, RX = 764, RW = 420, ln = function (i) { return LY + 76 + i * 37; };
     s += t.txt(X, 290, 'One question, two names', { on: 0, off: 4 }, B) + t.chip(X, 334, 400, 'paydates.add_working_day(due)', { on: 0, off: 4, now: ['1@two'] }) + t.chip(X + 430, 334, 340, 'get_next_working_day(due)', { on: 0, off: 4, now: ['1@two'] });
-    s += t.txt(X, 124, 'The chances of the first token of the name', { on: 1, wait: '@question' }, B) + part('<rect class="hl" x="' + (X - 7) + '" y="' + (Y - 7) + '" width="' + (W * .51 + 10) + '" height="' + (H + 14) + '" rx="12"/>' + k.share(X, Y, W, H, [['.next 51%', .51, c], ['.move 19%', .19, '#CCE0E0'], ['.work', .08, '#DDE4CB'], ['.add', .06, '#EBD3CB'], ['other', .16, '#EEF0F4']]), KP({ on: 1, now: ['2@best', '6@best'], wait: '@question' }));
+    s += t.txt(X, 116, 'The chances of the first token of the name', { on: 1, wait: '@question' }, B);
+    var v = k.studio, D = k.d3, x0 = X, SH = [['.next 51%', .51, 'sky'], ['.move 19%', .19, 'mint'], ['.work', .08, 'sand'], ['.add', .06, 'violet'], ['other', .16, 'slate']].map(function (q) { var o = { t: q[0], w: q[1] * W, c: q[2], x: x0 + q[1] * W / 2 }; x0 += q[1] * W; return o; }), tr = {}, SP = function (i, more) { return Object.assign({ x: SH[i].x, y: Y + H / 2, z: 0, rx: -16 }, more); };
+    s += v.scene(SH.map(function (q, i) { return v.solid('s9' + i, q.t, q.w - 3, H, q.c, { d: 34, fs: 23, r: 10 }); }).join(''), { on: 1, wait: '@question' }, 's9c', [2600, '50% 20%']);
+    SH.forEach(function (q, i) { tr['s9' + i] = { 0: function () { return [[0, { o: 0 }]]; }, 1: function () { return v.slide(SP(i), L(1, '@question', 0) + i * 110, 640, 320); } }; });
+    var UP = { y: Y + H / 2 + 4, z: 40 }; tr.s90[2] = function () { return HOP(SP(0), L(2, '@best', 0)); }; tr.s90[6] = function () { var a = L(6, '@best', 0); return [[0, SP(0)], [a, SP(0), v.IO], [a + 420, SP(0, UP)]]; };
+    // the pick: the block of .add comes forward, then it goes back when the luck is zero
+    tr.s93[3] = function () { var a = L(3, '@luck', 0) + 2000; return [[0, SP(3)], [a, SP(3), v.IO], [a + 420, SP(3, UP)]]; }; tr.s93[6] = function () { return [[0, SP(3, UP)], [200, SP(3, UP), v.IO], [620, SP(3)]]; };
     s += part('<path id="pin8" d="M0,0 l-9,15 h18 Z" fill="' + NAVY + '"/>', { on: 3, off: 6, now: [], cls: 'keep plain', wait: '@luck' });
     s += t.ide(LX, LY, LW, 372, '8 tries, normal setting', { on: 4, now: [], wait: '@asked' });
     ['due.' + F('add_working_days') + '(1)', F('set_due_date') + '(' + F('get_next_working_day') + '(due))', '(due + timedelta(days=1)).' + F('workday') + '()', 'paydates.' + F('add_working_day') + '(due)', F('get_next_working_day') + '(due)', 'paydates.' + F('move_due_date') + '(due)', 'paydates.' + F('working_day') + '(due.date())', F('add_working_days') + '(due, 1)'].forEach(function (q, i) { s += t.src(LX + 12, ln(i), LW - 24, i + 1, q, { on: 4, now: ['4@different'], wait: L(4, '@asked', 0) + 300 + i * 260 }); });
     s += t.card(RX, LY, RW, ['Temperature', 'How much luck is in the pick'], { on: 5, now: ['5@temperature'], wait: '@setting' }) + part(text(RX + 22, LY + 128, 'At zero: the best token wins'), KP({ on: 6, now: [], wait: '@zero' }));
     s += t.ide(RX, 398, RW, 166, '3 tries at zero', { on: 7, now: [], wait: '@asked' }) + [0, 1, 2].map(function (i) { return t.src(RX + 12, 470 + i * 34, RW - 24, i + 1, F('next_working_day') + '(due)', { on: 7, now: ['7@next'], wait: L(7, '@three', 0) + i * 300 }); }).join('');
     s += t.block(RX, 580, RW, 40, 'Not in the file either', RED[0], RED[1], { on: 8, now: ['8@wrong'], wait: '@wrong' }) + part(k.note(LX, 636, 'Real answers of the small model'), KP({ on: 4, wait: '@different' }));
-    var P = function (f) { return [X + W * f, Y + H + 6]; };
-    return { s: s, go: { 3: function (mv) { var u = L(3, '@luck', 0); k.fly('pin8', mv, [[0, P(.03), 1], [u, P(.03), 1, E], [u + 700, P(.95), 1, E], [u + 1300, P(.2), 1, E], [u + 2000, P(.81), 1]]); }, 4: function () { k.fly('pin8', false, [[0, P(.81), 1]]); }, 5: function () { k.fly('pin8', false, [[0, P(.81), 1]]); } } };
+    var P = function (f) { return [X + W * f, Y + H + 10]; };
+    return { s: s, go: D.play(tr, 8, { 3: function (mv) { var u = L(3, '@luck', 0); k.fly('pin8', mv, [[0, P(.03), 1], [u, P(.03), 1, E], [u + 700, P(.95), 1, E], [u + 1300, P(.2), 1, E], [u + 2000, P(.81), 1]]); }, 4: function () { k.fly('pin8', false, [[0, P(.81), 1]]); }, 5: function () { k.fly('pin8', false, [[0, P(.81), 1]]); } }) };
   };
 })();

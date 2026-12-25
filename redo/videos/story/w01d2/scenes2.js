@@ -2,8 +2,8 @@
 (function () {
   var k = KIT, S = k.S, t = k.work, part = k.part, draw = k.draw, label = k.label, arrow = k.arrow, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, C = k.tokd, BLUE = k.COL.BLUE, OK = k.COL.OK, RED = k.COL.RED, E = 'cubic-bezier(.45,0,.2,1)';
 
-  // step 9: one thousand runs, eighty answers. Thinking Machines, 2025, Qwen3-235B at temperature 0
-  S[9] = function () {
+  // step 10: one thousand runs, eighty answers. Thinking Machines, 2025, Qwen3-235B at temperature 0
+  S[10] = function () {
     var s = '', d = '', p = '', i, X = 116, Y = 158;
     s += t.txt(X, 128, 'Temperature zero', { on: 0 }, B);
     s += part(k.dev('chat', 440, 300, 1.4) + label(440, 396, 'Your own computer'), { on: 1, off: 2, now: ['1@computer'], wait: 0 }) + part(arrow('M540,300 H648', [660, 300], GREEN), { on: 1, off: 2, cls: 'draw keep', wait: '@gives' }) + part(k.tick(704, 299) + text(726, 308, 'the same answer, usually'), KP({ on: 1, off: 2, wait: '@same' }));
@@ -21,8 +21,8 @@
   };
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '#b9{transform-box:fill-box;transform-origin:0 50%}' }));
 
-  // step 10: public text goes into the model, the private file does not
-  S[10] = function () {
+  // step 11: public text goes into the model, the private file does not
+  S[11] = function () {
     var s = '', i, pg = '', MX = 640, MY = 232, TX = 96, TY = 436, W = 1088;
     s += k.model(MX, MY, 1.05, 'm10', { on: 0, now: ['2@model', '5@model'] });
     for (i = 0; i < 10; i++) pg += i % 3 === 1 ? k.icon('code', 130 + (i % 5) * 62, 180 + Math.floor(i / 5) * 78, 1.5) : k.page(130 + (i % 5) * 62, 180 + Math.floor(i / 5) * 78, 1.05);
@@ -38,7 +38,7 @@
 
   // steps 11 and 12: the four questions of the full job
   var QS = [['Which function is right?', 'roll_forward, from the file', 'code'], ['Can the model use it?', 'Yes, with the file in the prompt', 'chat'], ['Does the code run?', 'Yes: Monday, July 06', 'python'], ['Is each answer good now?', 'No: read it and test it', 'pytest']], LX = 96, LW = 466, LY = 112, LH = 124, PX = 588, PW = 596;
-  S[11] = function () {
+  S[12] = function () {
     var s = k.qlist(LX, LY, LW, LH, QS, [{ num: [1, '@four'], q: [1, '@four'], ans: [2, '@name'], now: ['1@which'] }, { num: [1, '@four+200'], q: [1, '@four+200'], ans: [7, '@right'], now: [3] }, { num: [1, '@four+400'], q: [1, '@four+400'] }, { num: [1, '@four+600'], q: [1, '@four+600'] }]), ln = function (i) { return 190 + i * 36; };
     s += t.ide(PX, 112, PW, 312, 'paydates.py', { on: 0, off: 4, now: ['2@file'] });
     [C.k('def') + ' ' + C.f('roll_forward') + '(day):', '    ' + C.s('"""Move a due date to the next …"""'), '    ' + C.k('while') + ' day.weekday() &gt; ' + C.n('4') + ':', '        day += timedelta(days=' + C.n('1') + ')', '    ' + C.k('return') + ' day'].forEach(function (q, i) { s += t.src(PX + 12, ln(i) + 8, PW - 24, i + 1, q, { on: 1, off: 4, now: i ? [] : ['2@roll'], wait: 200 + i * 120 }); });
@@ -51,7 +51,7 @@
     s += t.txt(PX + 22, 552, 'With the file in the prompt', { on: 5, wait: '@loop' }, B) + k.odd(PX + 22, 584, 220, '.roll', 99.7, '99.7%', { on: 6, now: ['6@roll'], wait: '@roll' }, NAVY) + part(k.note(PX + PW - 20, 468, 'Real chances', 'end'), KP({ on: 5, wait: '@model' }));
     return { s: s, dy: 2 };
   };
-  S[12] = function () {
+  S[13] = function () {
     var z = [0, 0], s = k.qlist(LX, LY, LW, LH, QS, [{ q: z, ans: z }, { q: z, ans: z }, { q: [0, 0], ans: [2, '@monday'], now: [1] }, { q: z, ans: [6, '@test'], now: [3] }]), ln = function (i) { return 190 + i * 36; };
     s += t.ide(PX, 112, PW, 268, 'due.py', { on: 0, off: 4, now: ['1@code'] });
     [C.k('import') + ' datetime', C.k('from') + ' paydates ' + C.k('import') + ' roll_forward', 'due = datetime.' + C.f('date') + '(' + C.n('2026') + ', ' + C.n('7') + ', ' + C.n('4') + ')', 'due = ' + C.f('roll_forward') + '(due)', C.f('print') + '(due.strftime(' + C.s('"%A, %B %d"') + '))'].forEach(function (q, i) { s += t.src(PX + 12, ln(i), PW - 24, i + 1, q, { on: 0, off: 4, now: i === 2 ? ['2@saturday'] : [] }); });
@@ -67,8 +67,8 @@
     return { s: s, dy: 2 };
   };
 
-  // step 13: three questions, and what to do
-  S[13] = function () {
+  // step 14: three questions, and what to do
+  S[14] = function () {
     var s = '', X = 146, W = 470, RX = 748, RW = 436, Y = [120, 270, 470], P = [
       ['Is it in many public texts?', 'Such as how to write a loop', 'Ask directly', 'The model saw it often', 2, '@public', '@loop', 3, '@ask', '@often', GREEN],
       ['Is it private, new or exact?', 'Your own file, or a price', 'Put the text into the prompt', 'Then the model can read it', 4, '@private', '@file', 5, '@put', '@text', NAVY],
@@ -82,7 +82,7 @@
     return { s: s, dy: 6 };
   };
 
-  S[14] = function () {
+  S[15] = function () {
     return { s: k.dos([
       ['Put the file before the question', 'The model can read the fact', 2, '@put', '@read'],
       ['Give the docs of your version', 'Names in a library change', 3, '@give', '@names'],
@@ -94,8 +94,8 @@
       ['Test for one exact text', 'Test what the code does', 9, '@test', '@test#2']]), dy: 4 };
   };
 
-  // step 15: the loop in one row, the two cases, and the turn of the viewer
-  S[15] = function () {
+  // step 16: the loop in one row, the two cases, and the turn of the viewer
+  S[16] = function () {
     var s = '', Y = 206, MX = 560;
     s += t.who('Tom', 142, 250, 1.15, { on: 0 });
     s += t.win(212, 126, 226, 170, 'Prompt', 'chat', { on: 0, now: ['2@prompt'] }) + t.block(228, 188, 194, 42, 'File', '#fff', '#8DA3C4', { on: 1, now: ['4@fact', '5@fact'], wait: 200 }, 'code') + t.block(228, 240, 194, 42, 'Question', BLUE[0], BLUE[1], { on: 1, wait: 400 });

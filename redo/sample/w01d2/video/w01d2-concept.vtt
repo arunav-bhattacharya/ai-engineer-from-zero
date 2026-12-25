@@ -1,316 +1,331 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:04.615
+00:00:00.800 --> 00:00:07.494
+A payment falls on Saturday. Your app must move it to Monday, so you ask a chat app for code.
+
+00:00:08.194 --> 00:00:13.237
+An AI model writes the code piece by piece, like a bridge to Monday, and it looks perfect.
+
+00:00:13.937 --> 00:00:17.688
+You run it, and it breaks: it calls a function that does not exist.
+
+00:00:18.388 --> 00:00:21.643
+The payment never arrives, and now your customer has a late fee.
+
+00:00:22.343 --> 00:00:25.737
+The model did not look the function up. It made a likely guess.
+
+00:00:26.437 --> 00:00:32.266
+Such a model is an LLM, a large language model: it writes text one likely piece at a time.
+
+00:00:32.966 --> 00:00:37.802
+In this video, you see how it picks each piece, why it makes up names, and how to stop that.
+
+00:00:40.002 --> 00:00:43.979
 Tom is a developer, and his team builds an app that pays bills.
 
-00:00:05.315 --> 00:00:09.317
-A due date can fall on a Saturday, and then the app must move it to Monday.
+00:00:44.679 --> 00:00:48.750
+The team has the code for dates in a file, and its name is paydates.
 
-00:00:10.017 --> 00:00:14.017
-The team has the code for this in a file, and its name is paydates.
-
-00:00:14.717 --> 00:00:19.820
+00:00:49.450 --> 00:00:54.350
 Tom does not know the function in it, so he asks a chat app for one line of code.
 
-00:00:20.520 --> 00:00:24.261
-The answer comes at once, and it looks right: add working day.
+00:00:55.050 --> 00:01:00.713
+The answer is add working day, but Python stops: the file has no function with this name.
 
-00:00:24.961 --> 00:00:29.341
-But Python stops with an error, because the file has no function with this name.
-
-00:00:30.041 --> 00:00:35.905
+00:01:01.413 --> 00:01:06.637
 Tom asks again and gets another name, get next working day, but the file does not have it.
 
-00:00:36.605 --> 00:00:38.401
-So where do these names come from?
+00:01:07.337 --> 00:01:09.438
+So he wants to know where these names come from.
 
-00:00:40.601 --> 00:00:44.522
+00:01:11.638 --> 00:01:15.558
 Think of a child in the evening. She wants to hear a story about a bear.
 
-00:00:45.222 --> 00:00:48.975
+00:01:16.258 --> 00:01:20.012
 Her grandfather has no book, so he tells the story from memory.
 
-00:00:49.675 --> 00:00:54.028
+00:01:20.712 --> 00:01:25.065
 In his life he heard very many stories, so he knows how a story goes.
 
-00:00:54.728 --> 00:00:59.372
+00:01:25.765 --> 00:01:30.409
 He says one word at a time, and each word must fit all the words before it.
 
-00:01:00.072 --> 00:01:03.686
+00:01:31.109 --> 00:01:34.723
 After the words once upon a, one word fits best: time.
 
-00:01:04.386 --> 00:01:08.352
+00:01:35.423 --> 00:01:39.389
 He says it, and then he needs the next word, and so the story grows.
 
-00:01:10.552 --> 00:01:13.560
+00:01:41.589 --> 00:01:44.597
 Then the child asks: what is the name of the bear?
 
-00:01:14.260 --> 00:01:18.457
+00:01:45.297 --> 00:01:49.493
 The grandfather does not know the name, but she waits for an answer.
 
-00:01:19.157 --> 00:01:22.240
+00:01:50.193 --> 00:01:53.277
 So he says at once: the bear is called Bruno.
 
-00:01:22.940 --> 00:01:27.469
+00:01:53.977 --> 00:01:58.506
 It sounds right, because Bruno is a good name for a bear, but he made it up.
 
-00:01:28.169 --> 00:01:32.596
+00:01:59.206 --> 00:02:03.633
 Now the child gives him the book of the story, and he opens it on his knees.
 
-00:01:33.296 --> 00:01:36.897
+00:02:04.333 --> 00:02:07.934
 The bear is called Otto, and this time he can read the name.
 
-00:01:39.097 --> 00:01:42.306
+00:02:10.134 --> 00:02:13.342
 A chat app has a part like this grandfather: the model.
 
-00:01:43.006 --> 00:01:48.437
+00:02:14.042 --> 00:02:19.474
 The chat app is on Tom’s laptop, but the model runs on a server, on the internet.
 
-00:01:49.137 --> 00:01:54.233
+00:02:20.174 --> 00:02:25.270
 LLM is short for large language model: a program that reads text and writes text.
 
-00:01:54.933 --> 00:01:57.499
+00:02:25.970 --> 00:02:28.536
 Its memory is called the weights: billions of numbers.
 
-00:01:58.199 --> 00:02:01.483
+00:02:29.236 --> 00:02:32.520
 These numbers were set in training, when the model read very many texts.
 
-00:02:02.183 --> 00:02:06.182
+00:02:33.220 --> 00:02:37.219
 The app sends only the text of the chat, and this text is called the prompt.
 
-00:02:06.882 --> 00:02:10.810
+00:02:37.919 --> 00:02:41.847
 The file paydates stays on the laptop, so the model never sees it.
 
-00:02:11.510 --> 00:02:13.507
+00:02:42.547 --> 00:02:44.544
 It has no book, so it must write from memory.
 
-00:02:16.007 --> 00:02:21.025
+00:02:47.044 --> 00:02:52.062
 A model does not write a whole answer at once. It writes small pieces, called tokens.
 
-00:02:21.725 --> 00:02:25.592
+00:02:52.762 --> 00:02:56.629
 A token is often a short word, or a part of a long word or name.
 
-00:02:26.292 --> 00:02:30.395
+00:02:57.329 --> 00:03:01.432
 This line of code has eleven tokens, and the name paydates is two of them.
 
-00:02:31.095 --> 00:02:35.751
+00:03:02.132 --> 00:03:06.788
 Each token has a number, because a model is math, and math needs numbers.
 
-00:02:36.451 --> 00:02:40.267
+00:03:07.488 --> 00:03:11.304
 The model sees only these numbers, so it counts the letters in a word badly.
 
-00:02:42.467 --> 00:02:46.087
+00:03:13.504 --> 00:03:17.123
 Now stop the answer in the middle, just before the name of the function.
 
-00:02:46.787 --> 00:02:51.867
+00:03:17.823 --> 00:03:22.904
 The model reads all the text so far: Tom’s question, and the start of the answer.
 
-00:02:52.567 --> 00:02:55.287
+00:03:23.604 --> 00:03:26.324
 Then it gives a chance to every token that it knows.
 
-00:02:55.987 --> 00:02:59.393
+00:03:27.024 --> 00:03:30.429
 The token next gets fifty-one percent, and move gets nineteen.
 
-00:03:00.093 --> 00:03:03.051
+00:03:31.129 --> 00:03:34.088
 Work gets eight percent, and add gets six.
 
-00:03:03.751 --> 00:03:07.654
+00:03:34.788 --> 00:03:38.691
 All four are a good start for a name, because much code has names like these.
 
-00:03:08.354 --> 00:03:11.204
+00:03:39.391 --> 00:03:42.241
 But the model does not know which name is in the file.
 
-00:03:13.404 --> 00:03:18.392
+00:03:44.441 --> 00:03:49.429
 Then one token is picked. This time it is add, and the next step shows why.
 
-00:03:19.092 --> 00:03:22.863
+00:03:50.129 --> 00:03:53.900
 It goes to the end of the text, and the model reads the longer text.
 
-00:03:23.563 --> 00:03:26.139
+00:03:54.600 --> 00:03:57.175
 It gives new chances, and the next pick is working.
 
-00:03:26.839 --> 00:03:32.255
+00:03:58.075 --> 00:04:03.492
 The loop goes on: day, and then the date in brackets, and the line is complete.
 
-00:03:32.955 --> 00:03:36.799
+00:04:04.192 --> 00:04:08.036
 It stops at a special end token, or at a length limit that the app sets.
 
-00:03:37.499 --> 00:03:41.163
+00:04:08.736 --> 00:04:12.400
 So an answer appears piece by piece, and a long answer takes more time.
 
-00:03:41.863 --> 00:03:44.216
+00:04:13.100 --> 00:04:15.453
 This work has a name: next-token prediction.
 
-00:03:46.416 --> 00:03:49.555
+00:04:17.653 --> 00:04:20.792
 But why did Tom get two different names for one question?
 
-00:03:50.255 --> 00:03:53.083
+00:04:21.492 --> 00:04:24.320
 The app does not always take the token with the best chance.
 
-00:03:53.783 --> 00:03:57.911
+00:04:25.020 --> 00:04:29.148
 It picks by luck, and a token with a better chance wins more often.
 
-00:03:58.611 --> 00:04:02.727
+00:04:29.848 --> 00:04:33.964
 We asked a small model eight times, and we got eight different answers.
 
-00:04:03.427 --> 00:04:07.498
+00:04:34.664 --> 00:04:38.735
 A setting says how much luck is in the pick, and its name is temperature.
 
-00:04:08.198 --> 00:04:12.116
+00:04:39.435 --> 00:04:43.353
 At temperature zero, the token with the best chance always wins.
 
-00:04:12.816 --> 00:04:16.663
+00:04:44.053 --> 00:04:47.900
 We asked three times at zero, and each time the answer was next working day.
 
-00:04:17.363 --> 00:04:21.224
+00:04:48.600 --> 00:04:52.461
 But this name is wrong too, because the model still does not know the file.
 
-00:04:23.424 --> 00:04:27.099
+00:04:54.661 --> 00:04:58.336
 On your own computer, temperature zero usually gives the same answer each time.
 
-00:04:27.799 --> 00:04:32.228
+00:04:59.036 --> 00:05:03.464
 But in a test on a large model, one thousand runs gave eighty different answers.
 
-00:04:32.928 --> 00:04:37.405
+00:05:04.164 --> 00:05:08.642
 A busy server works for many people together, and that shifts the chances very slightly.
 
-00:04:38.105 --> 00:04:41.755
+00:05:09.342 --> 00:05:12.992
 When two tokens are almost equal, a tiny shift can change the pick.
 
-00:04:42.455 --> 00:04:45.391
+00:05:13.692 --> 00:05:16.627
 Some new models do not let you change the temperature at all.
 
-00:04:46.091 --> 00:04:49.768
+00:05:17.327 --> 00:05:21.005
 So never write a test that expects one exact answer from a model.
 
-00:04:51.968 --> 00:04:54.274
+00:05:23.205 --> 00:05:25.510
 Now you can say where the wrong names come from.
 
-00:04:54.974 --> 00:05:00.175
+00:05:26.210 --> 00:05:31.412
 In training, the model read very much public text, and code is a part of it.
 
-00:05:00.875 --> 00:05:06.461
+00:05:32.112 --> 00:05:37.698
 So it learned which token usually comes next, and it writes a name like the names in that code.
 
-00:05:07.161 --> 00:05:10.483
+00:05:38.398 --> 00:05:41.720
 But the file of Tom’s team is private, so the model never read it.
 
-00:05:11.183 --> 00:05:14.396
+00:05:42.420 --> 00:05:45.633
 The model does not look the name up, and it gives you no warning.
 
-00:05:15.096 --> 00:05:19.571
+00:05:46.333 --> 00:05:50.808
 An answer that sounds sure and is false has a name: hallucination.
 
-00:05:20.271 --> 00:05:24.640
+00:05:51.508 --> 00:05:55.877
 The grandfather knows that he made up the name, but a model has no such check.
 
-00:05:26.840 --> 00:05:31.009
+00:05:58.077 --> 00:06:02.246
 The full job has four questions, and the first is: which function is the right one?
 
-00:05:31.709 --> 00:05:37.036
+00:06:02.946 --> 00:06:08.273
 The answer is in the file, so Tom opens it, and he finds the name: roll forward.
 
-00:05:37.736 --> 00:05:40.518
+00:06:08.973 --> 00:06:11.755
 Question two: can the model use this name?
 
-00:05:41.218 --> 00:05:44.804
+00:06:12.455 --> 00:06:16.041
 Tom puts the text of the file into the chat, before his question.
 
-00:05:45.504 --> 00:05:49.581
+00:06:16.741 --> 00:06:20.818
 The model reads the file and the question together, and the same loop starts.
 
-00:05:50.281 --> 00:05:54.045
+00:06:21.518 --> 00:06:25.282
 Now roll gets almost one hundred percent, because the name is in the text.
 
-00:05:54.745 --> 00:05:57.543
+00:06:25.982 --> 00:06:28.779
 And the new line of code has the right name: roll forward.
 
-00:05:59.743 --> 00:06:02.008
+00:06:30.979 --> 00:06:33.245
 Question three: does the code run?
 
-00:06:02.708 --> 00:06:07.125
+00:06:33.945 --> 00:06:38.362
 Tom tries it with a due date on a Saturday, and Python prints: Monday.
 
-00:06:07.825 --> 00:06:10.623
+00:06:39.062 --> 00:06:41.860
 Question four: can Tom trust each answer now?
 
-00:06:11.323 --> 00:06:15.647
+00:06:42.560 --> 00:06:46.884
 We gave the file to the small model four times, and it used the right name each time.
 
-00:06:16.347 --> 00:06:20.172
+00:06:47.584 --> 00:06:51.409
 But two of the four answers had a mistake in the import line, and Python stopped.
 
-00:06:20.872 --> 00:06:25.525
+00:06:52.109 --> 00:06:56.762
 So Tom reads the code, runs a test, and only then sends the change to his team.
 
-00:06:27.725 --> 00:06:32.035
+00:06:58.962 --> 00:07:03.272
 Not every question needs a file, so ask three questions first.
 
-00:06:32.735 --> 00:06:37.777
+00:07:03.972 --> 00:07:09.014
 Do very many public texts have the answer, such as how to write a loop in Python?
 
-00:06:38.477 --> 00:06:41.879
+00:07:09.714 --> 00:07:13.116
 Then ask directly, because the model saw this often in training.
 
-00:06:42.579 --> 00:06:47.014
+00:07:13.816 --> 00:07:18.251
 Is the answer private, new or exact, such as your own file or a price?
 
-00:06:47.714 --> 00:06:49.527
+00:07:18.951 --> 00:07:20.764
 Then put that text into the prompt.
 
-00:06:50.227 --> 00:06:54.816
+00:07:21.464 --> 00:07:26.053
 A coding assistant works inside your project, so it can open the file. Tell it which one.
 
-00:06:55.516 --> 00:06:58.690
+00:07:26.753 --> 00:07:29.926
 Do you need a count or a sum? The model is weak at this.
 
-00:06:59.390 --> 00:07:01.689
+00:07:30.626 --> 00:07:32.926
 Then ask for code that does the math, and run it.
 
-00:07:03.889 --> 00:07:08.445
+00:07:35.126 --> 00:07:39.681
 The model writes likely text, true or not, so a few rules help you.
 
-00:07:09.145 --> 00:07:13.656
+00:07:40.381 --> 00:07:44.893
 Put the file or the rule before your question, because then the model can read the fact.
 
-00:07:14.356 --> 00:07:18.549
+00:07:45.593 --> 00:07:49.786
 For a library, give it the docs of your version, because names change.
 
-00:07:19.249 --> 00:07:22.770
+00:07:50.486 --> 00:07:54.006
 Run the code, because Python finds a made-up name in a second.
 
-00:07:23.470 --> 00:07:26.531
+00:07:54.706 --> 00:07:57.768
 Ask for a short answer, because each token takes time.
 
-00:07:27.231 --> 00:07:31.179
+00:07:58.468 --> 00:08:02.415
 Do not trust an answer because it sounds sure. A wrong answer sounds the same.
 
-00:07:31.879 --> 00:07:34.603
+00:08:03.115 --> 00:08:05.840
 Do not only ask again, because you get one more guess.
 
-00:07:35.303 --> 00:07:39.142
+00:08:06.540 --> 00:08:10.379
 Do not use temperature zero to get the truth, because it only removes the luck.
 
-00:07:39.842 --> 00:07:43.369
+00:08:11.079 --> 00:08:14.606
 And do not test for one exact text. Test what the code does.
 
-00:07:45.569 --> 00:07:47.568
+00:08:16.806 --> 00:08:18.805
 Look at the whole picture one more time.
 
-00:07:48.268 --> 00:07:52.415
+00:08:19.505 --> 00:08:23.652
 The app sends the prompt, and the model reads it as tokens.
 
-00:07:53.115 --> 00:07:57.589
+00:08:24.352 --> 00:08:28.826
 Each token gets a chance, one is picked and added, and the loop starts again.
 
-00:07:58.689 --> 00:08:01.361
+00:08:29.925 --> 00:08:32.598
 If the fact is in the prompt, the model can use it.
 
-00:08:02.061 --> 00:08:07.171
+00:08:33.298 --> 00:08:38.408
 If the fact is not in the prompt, the model writes likely text, and that can be false.
 
-00:08:07.871 --> 00:08:12.600
+00:08:39.108 --> 00:08:43.837
 Now open your last chat about code, and find one name that you did not check.
 
-00:08:13.300 --> 00:08:18.102
+00:08:44.537 --> 00:08:49.339
 If its file or its docs page is not in the chat, put it there and ask again.

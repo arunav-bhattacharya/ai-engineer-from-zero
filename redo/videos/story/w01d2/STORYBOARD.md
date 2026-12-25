@@ -23,38 +23,49 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One line of code, one error |  | 41 s |
-| 2 | A story from memory |  | 31 s |
-| 3 | The name of the bear |  | 29 s |
-| 4 | What is behind the chat app |  | 37 s |
-| 5 | The pieces are tokens |  | 27 s |
-| 6 | A chance for every token |  | 32 s |
-| 7 | Pick one, add it, start again |  | 34 s |
-| 8 | Some luck in each pick |  | 38 s |
-| 9 | Zero is not a promise |  | 29 s |
-| 10 | Why the wrong name sounds right |  | 36 s |
-| 11 | The full job: give it the file |  | 34 s |
-| 12 | The full job: run and check |  | 29 s |
-| 13 | When memory is enough |  | 37 s |
-| 14 | Dos and don’ts |  | 43 s |
-| 15 | The whole picture, and your turn |  | 35 s |
+| 1 | The bridge that was not there |  | 40 s |
+| 2 | Two names, two errors |  | 32 s |
+| 3 | A story from memory |  | 31 s |
+| 4 | The name of the bear |  | 29 s |
+| 5 | What is behind the chat app |  | 37 s |
+| 6 | The pieces are tokens |  | 27 s |
+| 7 | A chance for every token |  | 32 s |
+| 8 | Pick one, add it, start again |  | 34 s |
+| 9 | Some luck in each pick |  | 38 s |
+| 10 | Zero is not a promise |  | 29 s |
+| 11 | Why the wrong name sounds right |  | 36 s |
+| 12 | The full job: give it the file |  | 34 s |
+| 13 | The full job: run and check |  | 29 s |
+| 14 | When memory is enough |  | 37 s |
+| 15 | Dos and don’ts |  | 43 s |
+| 16 | The whole picture, and your turn |  | 35 s |
 
-Total: about 8:28.
+Total: about 9:00.
 
-### 1. One line of code, one error
+### 1. The bridge that was not there
 
-**Picture:** Tom, his chat app with two real answers, and the terminal with the two errors.
+**Picture:** Tom, and two towers with a gap between Saturday and Monday. Pieces of a code line make a bridge. The bill rolls onto it, one piece turns to clay and breaks, and the bill falls.
+
+1. A payment falls on Saturday. Your app must move it to Monday, so you ask a chat app for code.
+2. An AI model writes the code piece by piece, like a bridge to Monday, and it looks perfect.
+3. You run it, and it breaks: it calls a function that does not exist.
+4. The payment never arrives, and now your customer has a late fee.
+5. The model did not look the function up. It made a likely guess.
+6. Such a model is an LLM, a large language model: it writes text one likely piece at a time.
+7. In this video, you see how it picks each piece, why it makes up names, and how to stop that.
+
+### 2. Two names, two errors
+
+**Picture:** Tom with the bill app and the chat app, the file of the team, and the terminal with the two errors.
 
 1. Tom is a developer, and his team builds an app that pays bills.
-2. A due date can fall on a Saturday, and then the app must move it to Monday.
-3. The team has the code for this in a file, and its name is paydates.
-4. Tom does not know the function in it, so he asks a chat app for one line of code.
-5. The answer comes at once, and it looks right: add working day.
-6. But Python stops with an error, because the file has no function with this name.
-7. Tom asks again and gets another name, get next working day, but the file does not have it.
-8. So where do these names come from?
+2. The team has the code for dates in a file, and its name is paydates.
+3. Tom does not know the function in it, so he asks a chat app for one line of code.
+4. The answer is add working day, but Python stops: the file has no function with this name.
+5. Tom asks again and gets another name, get next working day, but the file does not have it.
+6. So he wants to know where these names come from.
 
-### 2. A story from memory
+### 3. A story from memory
 
 **Picture:** The only steps with the bedroom are 2 and 3. The words of the story stand as cards in one row above it.
 
@@ -65,7 +76,7 @@ Total: about 8:28.
 5. After the words once upon a, one word fits best: time.
 6. He says it, and then he needs the next word, and so the story grows.
 
-### 3. The name of the bear
+### 4. The name of the bear
 
 **Picture:** The bedroom again. The cloud of memory has no name. Then the book comes, and its page is large at the right.
 
@@ -76,7 +87,7 @@ Total: about 8:28.
 5. Now the child gives him the book of the story, and he opens it on his knees.
 6. The bear is called Otto, and this time he can read the name.
 
-### 4. What is behind the chat app
+### 5. What is behind the chat app
 
 **Picture:** Tom’s laptop with the chat app and the file, and a server with the model. Only the prompt goes over.
 
@@ -89,7 +100,7 @@ Total: about 8:28.
 7. The file paydates stays on the laptop, so the model never sees it.
 8. It has no book, so it must write from memory.
 
-### 5. The pieces are tokens
+### 6. The pieces are tokens
 
 **Picture:** The line of code of the first answer. It breaks into eleven tokens, and each token gets its number.
 
@@ -99,7 +110,7 @@ Total: about 8:28.
 4. Each token has a number, because a model is math, and math needs numbers.
 5. The model sees only these numbers, so it counts the letters in a word badly.
 
-### 6. A chance for every token
+### 7. A chance for every token
 
 **Picture:** The answer stops before the name of the function. Four bars show the real chances of the next token.
 
@@ -111,7 +122,7 @@ Total: about 8:28.
 6. All four are a good start for a name, because much code has names like these.
 7. But the model does not know which name is in the file.
 
-### 7. Pick one, add it, start again
+### 8. Pick one, add it, start again
 
 **Picture:** The picked token goes to the end of the line, and a round arrow closes the loop. The line grows to its end.
 
@@ -123,7 +134,7 @@ Total: about 8:28.
 6. So an answer appears piece by piece, and a long answer takes more time.
 7. This work has a name: next-token prediction.
 
-### 8. Some luck in each pick
+### 9. Some luck in each pick
 
 **Picture:** Left: eight tries at the normal setting, eight answers. Right: three tries at temperature zero, one answer, and it is wrong too.
 
@@ -136,7 +147,7 @@ Total: about 8:28.
 7. We asked three times at zero, and each time the answer was next working day.
 8. But this name is wrong too, because the model still does not know the file.
 
-### 9. Zero is not a promise
+### 10. Zero is not a promise
 
 **Picture:** A field of one thousand dots, one for each run, and eighty sheets, one for each different answer. Then the busy server.
 
@@ -147,7 +158,7 @@ Total: about 8:28.
 5. Some new models do not let you change the temperature at all.
 6. So never write a test that expects one exact answer from a model.
 
-### 10. Why the wrong name sounds right
+### 11. Why the wrong name sounds right
 
 **Picture:** Left: public texts go into the model in training. Right: the private file with a cross. Under it: what the grandfather and the model know.
 
@@ -159,7 +170,7 @@ Total: about 8:28.
 6. An answer that sounds sure and is false has a name: hallucination.
 7. The grandfather knows that he made up the name, but a model has no such check.
 
-### 11. The full job: give it the file
+### 12. The full job: give it the file
 
 **Picture:** Four questions at the left. At the right: the file with the right name, the chat with the file in it, and the new chances.
 
@@ -171,7 +182,7 @@ Total: about 8:28.
 6. Now roll gets almost one hundred percent, because the name is in the text.
 7. And the new line of code has the right name: roll forward.
 
-### 12. The full job: run and check
+### 13. The full job: run and check
 
 **Picture:** The same four questions. At the right: the terminal with the result, then four real tries, then the test and the pull request.
 
@@ -182,7 +193,7 @@ Total: about 8:28.
 5. But two of the four answers had a mistake in the import line, and Python stopped.
 6. So Tom reads the code, runs a test, and only then sends the change to his team.
 
-### 13. When memory is enough
+### 14. When memory is enough
 
 **Picture:** Three questions from top to bottom, and what to do for each one at the right.
 
@@ -195,7 +206,7 @@ Total: about 8:28.
 7. Do you need a count or a sum? The model is weak at this.
 8. Then ask for code that does the math, and run it.
 
-### 14. Dos and don’ts
+### 15. Dos and don’ts
 
 **Picture:** Two columns: four things to do, four things not to do, each with its reason.
 
@@ -209,7 +220,7 @@ Total: about 8:28.
 8. Do not use temperature zero to get the truth, because it only removes the luck.
 9. And do not test for one exact text. Test what the code does.
 
-### 15. The whole picture, and your turn
+### 16. The whole picture, and your turn
 
 **Picture:** Tom, the prompt with the file, the model, the chances and the answer in one loop. Under it: two steps for the viewer.
 
