@@ -33,6 +33,7 @@
   // step 12: two errors for the same search
   S[12] = function () {
     var s = '', X = 96, V2 = 532, dots = function (n, x, b, wd) { var r = ''; for (var i = 0; i < 20; i++) r += '<rect x="' + (x + (i % 10) * 47) + '" y="' + (388 + Math.floor(i / 10) * 40) + '" width="40" height="32" rx="9" fill="' + (i < n ? '#BFDFCB' : '#EEF0F5') + '"/>'; return part(r, KP({ on: b, wait: wd })); };
+    s += t.duo(X, 106, 1088, 'A check gives an error', 'The model reads it too', { on: 1, off: 2, now: ['1@check'], wait: 0 }, RED, 0, { on: 1, off: 2, wait: '@reads' });
     s += t.term(X, 106, 1088, 104, 'The call of the model', { on: 2, now: ['2@search'], wait: 0 }) + t.cmd(X + 12, 188, 1064, 'find_unpaid_bills  company=gas   -> nothing found', { on: 2, now: [], wait: '@gas' });
     s += t.paper(X, 232, V2, 248, 'error 400', RED, { on: 3, now: ['3@error'], wait: 0 }) + t.txt(X + 24, 336, 'New tries: 0 of 20', { on: 3, now: ['3@never'], wait: '@never' }, t.BAD) + dots(0, X + 28, 3, '@never');
     s += t.paper(652, 232, V2, 248, 'No unpaid bill for gas. Try status ANY', '#7FA487', { on: 4, now: ['4@error'], wait: '@error' }) + t.txt(676, 336, 'New tries: 13 of 20', { on: 5, now: ['5@thirteen'], wait: '@thirteen' }, t.G) + dots(13, 680, 5, '@thirteen');

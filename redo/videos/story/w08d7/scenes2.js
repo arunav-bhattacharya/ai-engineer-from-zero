@@ -14,7 +14,7 @@
   S[12] = function () {
     var s = '', X = 96, W = 532, R = 652;
     s += w.win(X, 112, W, 170, 'The assistant', 'chat', { on: 1, now: ['1@replies'], wait: 0 }) + t.msg(X + 24, 186, ['Done, your payment is scheduled!'], { on: 1, now: ['2@done'], wait: '@replies' }) + w.no(X + W - 34, 146, { on: 1, wait: '@not' });
-    s += w.paper(R, 112, W, 170, 'The table of payments', '#8DA3C4', { on: 1, now: ['2@table'], wait: '@prove' }) + w.txt(R + 26, 226, 'No new row', { on: 2, now: ['2@empty'], wait: '@empty' }, w.BAD);
+    s += w.paper(R, 112, W, 170, 'The table of payments', '#8DA3C4', { on: 2, now: ['2@table'], wait: '@scheduled' }) + w.txt(R + 26, 226, 'No new row', { on: 2, now: ['2@empty'], wait: '@empty' }, w.BAD);
     s += w.ide(X, 312, 1088, 206, 'w08/pay_check.py', { on: 3, now: ['3@script'], wait: 0 }) + [['reset_data()', 3, '@resets'], ['answer(request)          ' + st('# approve = always yes'), 3, '@sends'], ['rows = read_payments()', 4, '@reads'], ['ok = rows == expected', 4, '@compares']].map(function (q, i) { return w.src(X + 12, 392 + i * 33, 1064, i + 1, q[0], { on: q[1], now: [q[1] + q[2]].concat(i === 1 ? ['3@yes'] : []), wait: q[2] }); }).join('') + part(k.small(1160, 552, 'Shorter than the real file', 'end'), KP({ on: 3, wait: '@resets' }));
     s += w.block(X, 562, 532, 58, 'BILL-1001   8420   2027-01-03', BLUE[0], BLUE[1], { on: 4, now: ['4@rows'], wait: '@table' }) + w.txt(640, 599, '=', { on: 4, wait: '@compares' }, { a: 'middle', s: w.bold }) + w.block(652, 562, 532, 58, 'What must be there', OK[0], OK[1], { on: 4, now: ['4@must'], wait: '@must' });
     return { s: s, dy: 0 };

@@ -102,7 +102,7 @@
     var go = {}; [0, 1, 4, 5, 6].forEach(function (n) { go[n] = function () { rest(n); }; });
     go[2] = function (mv) { rest(2); if (mv) Q.forEach(function (q, i) { v.move('h9a' + i, true, v.drop(A(i), Math.max(20 + i * 300, L(2, q[1].slice(1), 0)), 560, 110)); }); };
     // the three blocks leave the line and stand one below the other: they start together
-    go[3] = function (mv) { rest(3); if (mv) { var a = Math.max(20, L(3, '@time', -300)); Q.forEach(function (q, i) { v.move('h9b' + i, true, [[0, A(i, { s: .001 })], [a, A(i, { s: .001 }), 'linear'], [a + 20, A(i, { z: 4 }), v.OUT], [a + 280, A(i, { z: 70 }), v.IO], [a + 1000, P(i)]]); }); } };
+    go[3] = function (mv) { rest(3); if (mv) { var a = Math.max(20, L(3, '@time', -300)); Q.forEach(function (q, i) { v.move('h9b' + i, true, [[0, A(i, { s: .001 })], [a, A(i, { s: .001 }), 'linear'], [a + 1, A(i, { z: 4 }), v.OUT], [a + 280, A(i, { z: 70 }), v.IO], [a + 1000, P(i)]]); }); } };
     return { s: s, go: go };
   };
 })();
