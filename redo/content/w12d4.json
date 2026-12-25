@@ -39,7 +39,7 @@
  "sections": [
   {
    "h": "Cite or refuse",
-   "body": "Zoe can trust it, because every answer names the chunks that it used. If the helper has no such chunk, it says that it does not know. **Cite the chunks, or refuse.**\n\nThe rule is strict for a reason. The words of a support bot count as the words of the company. [A summary by the law firm Manatt](https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy) describes an airline that had to honor a refund policy that its chatbot described wrongly. In [episode 769 of the TWIML podcast](https://twimlai.com/go/769), a team that builds AI for tax law explains why RAG stays essential. In their domain, every conclusion needs a correct citation.\n\n`helper/policy.py` adds no new RAG code. It calls `rag.ask.answer()`, the function of your bot from w05d7 and w06d6, which runs five steps:\n\n1. It rewrites a follow-up question so that it stands on its own.\n2. It keeps only the docs that this user can read. A customer never sees `staff-fee-waivers.md`.\n3. It runs hybrid search, a mix of keyword search and meaning search. Then gate 1, a check in code, refuses if even the best chunk scores below the cosine threshold.\n4. It asks the model to end each sentence with a chunk id in brackets, such as `[late-fees.md#1]`.\n5. Gate 2, in code, refuses if the reply cites nothing, or cites an id that the search did not retrieve.\n\nThe bot is unchanged, so your numbers from w07d6 still describe this path.",
+   "body": "`helper/policy.py` is one function, `answer(message, user_id)`, in front of the bot. Every answer names the chunks that it used. If the helper has no such chunk, it says that it does not know. **Cite the chunks, or refuse.**\n\nThe rule is strict for a reason. The words of a support bot count as the words of the company. [A summary by the law firm Manatt](https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy) describes an airline that had to honor a refund policy that its chatbot described wrongly. In [episode 769 of the TWIML podcast](https://twimlai.com/go/769), a team that builds AI for tax law explains why RAG stays essential. In their domain, every conclusion needs a correct citation.\n\n`helper/policy.py` adds no new RAG code. It calls `rag.ask.answer()`, the function of your bot from w05d7 and w06d6, which runs five steps:\n\n1. It rewrites a follow-up question so that it stands on its own.\n2. It keeps only the docs that this user can read. A customer never sees `staff-fee-waivers.md`.\n3. It runs hybrid search, a mix of keyword search and meaning search. Then gate 1, a check in code, refuses if even the best chunk scores below the cosine threshold.\n4. It asks the model to end each sentence with a chunk id in brackets, such as `[late-fees.md#1]`.\n5. Gate 2, in code, refuses if the reply cites nothing, or cites an id that the search did not retrieve.\n\nThe bot is unchanged, so your numbers from w07d6 still describe this path.",
    "refs": [
     {
      "title": "AI gone wild: airline has to honor a refund policy (Manatt)",
@@ -60,115 +60,15 @@
      "Run `uv run python -m rag.ask \"Can I pay my bill with Bitcoin?\"`.",
      "Save `helper/policy.py` and run `uv run python -m helper.policy`. It asks the same two questions through the seam."
     ],
-    "expect": "A cited answer such as `bot> AutoPay runs 2 days before the due date. [autopay.md#2]`, then a refusal, `I don't know based on the Acme BillPay docs.`, for Bitcoin. The seam prints the same answers with their meta, such as `'sources': ['autopay.md#2'], 'note': 'ok'`, and `'note': 'gate 1: nothing close enough'` for Bitcoin. With your model, Bitcoin can pass gate 1, and the next step refuses it instead."
+    "expect": "A cited answer such as `bot> AutoPay runs 2 days before the due date. [autopay.md#2]`, then a refusal, `I don't know based on the Acme BillPay docs.`, for Bitcoin. The seam prints the same answers with their meta, such as `'sources': ['autopay.md#2'], 'note': 'ok'`, and `'note': 'gate 1: nothing close enough'` for Bitcoin. The payment chunks are near this question, so Bitcoin can also pass gate 1. Then the chat model refuses, or it answers \"no\" from the list of payment methods."
    },
-   "fig": {
-    "id": "gates",
-    "title": "Two checks in code can stop an answer",
-    "lead": "One policy question moves through the path. The two gates are code.",
-    "caption": "The search reads only the docs that this user can see. Gate 1 saves a model call, and gate 2 catches an id that the model invented."
-   },
-   "q": "The helper says that the late fee is $30. Why can Zoe trust it?",
-   "next": "Claude can cite its sources. Does that also work with a fixed JSON shape?",
+   "q": "The bot is finished. How does the helper use it, and why can Zoe trust it?",
+   "next": "The path works on its own. How does it replace the stub?",
    "steps": [
     1,
-    4
-   ],
-   "still": "4.6"
-  },
-  {
-   "h": "One feature for each request",
-   "body": "Claude cannot do both in one request. [The structured outputs docs of Claude](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) list citations as incompatible, and such a request returns a 400 error.\n\nThe citations feature ties each claim to quoted text from your documents. Structured outputs force a JSON shape. So the capstone must choose between two designs, and w06d4 built both:\n\n| | Design A | Design B |\n|---|---|---|\n| Who makes the citation | Claude, with its citations feature | The model writes chunk ids, and code checks them |\n| Code | `rag/claude_cite.py` | `rag/grounded.py` |\n| How it fits | Citations on the answer turn, strict tools (arguments in an exact schema) on the account turns | Ids in brackets, as in w06d4, or in a JSON `sources` field |\n| Runs on | Claude only | Claude, OpenAI and a local Ollama model |\n\nThe capstone uses design B, so the policy path runs free on your Mac.\n\nDesign B has a cost. It proves only that the search retrieved the cited chunks. It does not prove that they support the answer. That needs a judge, a second model call that grades the answer, and the evals of w12d6 can add one.\n\nWrite the choice down as ADR 0003, a short decision record like those of w12d2. Name both designs and this cost.",
-   "refs": [
-    {
-     "title": "Structured outputs (Claude docs)",
-     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
-     "kind": "docs"
-    }
-   ],
-   "try": {
-    "title": "Look at both designs, for free",
-    "minutes": 3,
-    "steps": [
-     "Design A: run `uv run python w06/peek_search_results.py`. It prints the search_result blocks that Claude gets, and it does not call Claude.",
-     "Design B: run `uv run python w06/show_prompt.py \"How much is the late fee?\"`. It prints the prompt, with an id in front of each chunk.",
-     "Find where the chunk id sits in each one."
-    ],
-    "expect": "In design A, the id is the `\"source\"` field of each block, and Claude sends citations back. In design B, the id is the `[late-fees.md#1]` label in front of each chunk. The model must copy it into its answer. show_prompt.py runs with no role filter, so you can see `staff-fee-waivers.md#0` among its sources. The helper passes a customer, so that chunk never reaches its prompt."
-   },
-   "q": "Claude can cite its sources. Does that also work with a fixed JSON shape?",
-   "next": "The model cites a chunk. Did the search really find that chunk?",
-   "steps": [
-    5,
     6
    ],
-   "still": "6.6"
-  },
-  {
-   "h": "Check each source in code",
-   "body": "A model can copy a real id from the prompt, and it can also invent one. So gate 2 runs two kinds of checks:\n\n| Check | It asks | Who can do it |\n|---|---|---|\n| Shape | Does the reply cite anything at all? With JSON, is it valid, with a `sources` list? | A regex or a schema |\n| Business | Did the search really retrieve every cited id for this question? | Only your code |\n\nNo schema knows which ids you retrieved a second ago. So `generate()` in `rag/grounded.py` compares the cited ids with the retrieved ids. It refuses on any unknown one. **A schema checks shape, and only your code knows what it retrieved.**\n\nAsk \"Can I pay my bill with Bitcoin?\" to see why one check is not enough. The payment chunks share words such as \"pay\" and \"bill\", so some can pass the threshold of gate 1. Then the model finds no support and refuses. The model and the code together stop the question.\n\nWatch the context size too: the tokens that a model can read in one call. Below 24 GiB of GPU memory, the default context of Ollama is only about 4k tokens. The 32 GB test Mac gets 32,768 tokens, and `ollama ps` shows your value.\n\nFour short chunks fit easily. `TOP_K` sets how many chunks go into the prompt. Before you raise it or add long docs, raise the context length in the Settings of the Ollama app (w00s).",
-   "refs": [
-    {
-     "title": "Structured outputs (Claude docs)",
-     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
-     "kind": "docs"
-    },
-    {
-     "title": "A field guide to rapidly improving AI products (Hamel Husain)",
-     "url": "https://hamel.dev/blog/posts/field-guide/",
-     "kind": "read"
-    }
-   ],
-   "try": {
-    "title": "Feed gate 2 a made-up id",
-    "minutes": 3,
-    "steps": [
-     "Run `uv run python w06/cite_check.py`. It fakes four model replies, so no model runs.",
-     "Read the four notes.",
-     "Add a fifth reply to `REPLIES`: `\"AutoPay runs 2 days before the due date [autopay.md#2, late-fees.md#1].\"`. Run it again."
-    ],
-    "expect": "`ok` for the good reply, `gate 2: unknown ids ['autopay.md#4']` for the invented one, then `gate 2: no citations in ...` and `model refused`. Your fifth reply gets `gate 2: unknown ids ['late-fees.md#1']`. That chunk exists, but the search did not retrieve it for this question."
-   },
-   "q": "The model cites a chunk. Did the search really find that chunk?",
-   "next": "The helper refuses an easy question. Is the search at fault?",
-   "steps": [
-    7,
-    11
-   ],
-   "still": "9.5"
-  },
-  {
-   "h": "Measure the search first",
-   "body": "If the search misses the right chunk, no prompt can save the answer. So measure the search on its own first.\n\nYou already have the tool. `evals/retrieval_eval.py` from w07d6 runs the customer search of the bot over your test set, with no chat call. It prints four things:\n\n| Number | What it tells you |\n|---|---|\n| recall@k | The share of the needed chunks that came back in the top k and above the threshold |\n| hit@4 | The share of questions with at least one right chunk in the top 4 |\n| MRR | The average of 1 divided by the rank of the first right chunk |\n| Threshold sweep | Recall at several thresholds, so you can pick one |\n\nFor example, a question needs 2 chunks, and only 1 comes back in the top 4. Then recall@4 is 50%.\n\n[gitGood.dev](https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026) says that retrieval metrics set a RAG project apart from a \"talk to your PDF\" app. So put a recall number in your README.\n\nWhen recall is low, fix the search behind the seam. A seam is one function that you can swap with no change to the rest. Here it is `policy.answer()`, which returns the same `(text, meta)` whatever runs inside. The fixes, from the cheapest:\n\n1. Better chunk text, with the doc title in front. Your ingest step already does this.\n2. `MIN_SCORE`, the threshold in `rag/retrieve.py`, tuned with the sweep.\n3. `RERANK=1` in front of the command. It turns on your reranker from w06d2 inside `rag.ask.answer()`.\n4. A different bot behind the seam, such as `rag_agent` from w08d8, which can search more than once.\n\n[A post by Anthropic on Contextual Retrieval](https://www.anthropic.com/engineering/contextual-retrieval) (September 2024) shows how fixes add up. It counts the failures of top-20 retrieval:\n\n| Fixes | Fewer failures |\n|---|---|\n| Contextual embeddings: each chunk gets a short note on its place in the document before it is embedded | 35% |\n| The same, plus contextual BM25 keyword search | 49% |\n| The same, plus reranking | 67% |",
-   "refs": [
-    {
-     "title": "Introducing Contextual Retrieval (Anthropic)",
-     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
-     "kind": "read"
-    },
-    {
-     "title": "AI side projects that actually get you hired (gitGood.dev)",
-     "url": "https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026",
-     "kind": "read"
-    }
-   ],
-   "try": {
-    "title": "Measure retrieval with the eval script",
-    "minutes": 3,
-    "steps": [
-     "Run `uv run python evals/retrieval_eval.py`. Only embeddings run, so it takes seconds.",
-     "Write down hit@4, recall@4 and MRR.",
-     "In the sweep table, find the threshold where off-topic questions stop getting chunks."
-    ],
-    "expect": "A MISS line for each case that lost a chunk. Then three numbers, such as `hit@4 89%`, `recall@4 81%` and `MRR 0.72` (yours are different), and a table of five thresholds. A higher threshold empties the off-topic cases, but it also loses right chunks. MIN_SCORE sets that trade-off."
-   },
-   "q": "The helper refuses an easy question. Is the search at fault?",
-   "next": "The path works on its own, and you have a number for its search. How does it replace the stub?",
-   "steps": [
-    12,
-    13
-   ],
-   "still": "12.7"
+   "still": "5.98"
   },
   {
    "h": "One line to wire it in",
@@ -197,12 +97,106 @@
     }
    },
    "q": "How does the policy path replace the stub?",
+   "next": "Claude can cite its sources. Does that also work with a fixed JSON shape?",
+   "steps": [
+    7,
+    7
+   ],
+   "still": "7.98"
+  },
+  {
+   "h": "One feature for each request",
+   "body": "Claude cannot do both in one request. [The structured outputs docs of Claude](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) list citations as incompatible, and such a request returns a 400 error.\n\nThe citations feature ties each claim to quoted text from your documents. Structured outputs force a JSON shape. So the capstone must choose between two designs, and w06d4 built both:\n\n| | Design A | Design B |\n|---|---|---|\n| Who makes the citation | Claude, with its citations feature | The model writes chunk ids, and code checks them |\n| Code | `rag/claude_cite.py` | `rag/grounded.py` |\n| How it fits | Citations on the answer turn, strict tools (arguments in an exact schema) on the account turns | Ids in brackets, as in w06d4, or in a JSON `sources` field |\n| Runs on | Claude only | Claude, OpenAI and a local Ollama model |\n\nThe capstone uses design B, so the policy path runs free on your Mac.\n\nDesign B has a cost. It proves only that the search retrieved the cited chunks. A judge, a second model call that grades the answer, can check if they support it. The evals of w12d6 can add one.\n\nWrite the choice down as ADR 0003, a short decision record like those of w12d2. Name both designs and this cost.",
+   "refs": [
+    {
+     "title": "Structured outputs (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Look at both designs, for free",
+    "minutes": 3,
+    "steps": [
+     "Design A: run `uv run python w06/peek_search_results.py`. It prints the search_result blocks that Claude gets, and it does not call Claude.",
+     "Design B: run `uv run python w06/show_prompt.py \"How much is the late fee?\"`. It prints the prompt, with an id in front of each chunk.",
+     "Find where the chunk id sits in each one."
+    ],
+    "expect": "In design A, the id is the `\"source\"` field of each block, and Claude sends citations back. In design B, the id is the `[late-fees.md#1]` label in front of each chunk. The model must copy it into its answer. show_prompt.py runs with no role filter, so you can see `staff-fee-waivers.md#0` among its sources. The helper passes a customer, so that chunk never reaches its prompt."
+   },
+   "q": "Claude can cite its sources. Does that also work with a fixed JSON shape?",
+   "next": "The model cites a chunk. Did the search really find that chunk?",
+   "steps": [
+    8,
+    8
+   ],
+   "still": "8.98"
+  },
+  {
+   "h": "Check each source in code",
+   "body": "A model can copy a real id from the prompt, and it can also invent one. So gate 2 runs two kinds of checks:\n\n| Check | It asks | Who can do it |\n|---|---|---|\n| Shape | Does the reply cite anything at all? In a design with JSON: is it valid, with a `sources` list? | A regex or a schema |\n| Business | Did the search really retrieve every cited id for this question? | Only your code |\n\nNo schema knows which ids you retrieved a second ago. So `generate()` in `rag/grounded.py` compares the cited ids with the retrieved ids. It refuses on any unknown one. **A schema checks shape, and only your code knows what it retrieved.**\n\nAsk \"Can I pay my bill with Bitcoin?\" to see why one check is not enough. The payment chunks share words such as \"pay\" and \"bill\", so some can pass the threshold of gate 1. Then the model finds no support and refuses. The model and the code together stop the question.\n\nWatch the context size too: the tokens that a model can read in one call. With less than 24 GiB of memory for the GPU, the default context of Ollama is only about 4k tokens. The 32 GB test Mac gets 32,768 tokens, and `ollama ps` shows your value.\n\nFour short chunks fit easily. `TOP_K` sets how many chunks go into the prompt. Before you raise it or add long docs, raise the context length in the Settings of the Ollama app (w00s).\n\nA checked id does not make an answer right. We sent the 21 questions of `evals/testset.jsonl` through `policy.answer()` with `qwen3.5:4b`. Three answers were wrong, and each one cited a retrieved chunk:\n\n| Question | Wrong answer | Right chunk in `retrieved`? |\n|---|---|---|\n| Paid at 9 pm on the due date: is that late? | \"No, your payment is not late.\" | No |\n| What is the most I can pay at once? | $5,000 | No |\n| Is AutoPay on after a returned payment? | \"Yes, AutoPay remains active\" | Yes, at rank 1 |\n\nIf the right chunk is missing, repair the search. If it is there, try a stronger model, or write the conclusion into the page.",
+   "refs": [
+    {
+     "title": "Structured outputs (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+     "kind": "docs"
+    },
+    {
+     "title": "A field guide to rapidly improving AI products (Hamel Husain)",
+     "url": "https://hamel.dev/blog/posts/field-guide/",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Feed gate 2 a made-up id",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python w06/cite_check.py`. It has five made-up replies, so no model runs.",
+     "Read the five notes.",
+     "Add a sixth reply to `REPLIES`: `\"AutoPay runs 2 days before the due date [autopay.md#2, late-fees.md#1].\"`. Run it again."
+    ],
+    "expect": "`ok` for the good reply, `gate 2: unknown ids ['autopay.md#4']` for the invented id, and `gate 2: no citations in ...` for the third one. The last two get `ok`, although one has a sentence with no id, and one says something wrong with a real id. Your sixth reply gets `gate 2: unknown ids ['late-fees.md#1']`. That chunk exists, but the search did not retrieve it for this question."
+   },
+   "q": "The model cites a chunk. Did the search really find that chunk?",
+   "next": "Some answers are wrong, although a real source stands behind them. Where do you repair them?",
+   "steps": [
+    9,
+    11
+   ],
+   "still": "10.98"
+  },
+  {
+   "h": "Measure the search first",
+   "body": "If the search misses the right chunk, no prompt can save the answer. So measure the search on its own first.\n\nYou already have the tool. `evals/retrieval_eval.py` from w07d6 runs the customer search of the bot over your test set, with no chat call. It prints four things:\n\n| Number | What it tells you |\n|---|---|\n| recall@k | The share of the needed chunks that came back in the top k and above the threshold |\n| hit@4 | The share of questions with at least one right chunk in the top 4 |\n| MRR | The average of 1 divided by the rank of the first right chunk |\n| Threshold sweep | How many questions keep a right chunk at five thresholds, and how many off-topic questions get none |\n\nFor example, a question needs 2 chunks, and only 1 comes back in the top 4. Then recall@4 is 50%.\n\n[gitGood.dev](https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026) says that retrieval metrics set a RAG project apart from a \"talk to your PDF\" app. So put a recall number in your README.\n\nWe repaired the three wrong answers one after the other, with the same questions after each change:\n\n| Repair | Recall@4 | Still wrong |\n|---|---|---|\n| None | 94% | 9 pm, limit, AutoPay |\n| `cutoff-times.md`: the rules before and after 8 pm in one section. `scheduled-payments.md`: the heading \"Limits: the most you can pay at once\" | 100% | 9 pm, AutoPay |\n| `LLM_MODEL=qwen3.5:9b` | 100% | 9 pm |\n| One more sentence in the section: \"So a payment made after 8 pm Eastern on the due date is late.\" | 100% | None |\n\nOur first try had two clear headings, one for before 8 pm and one for after it. It repaired the 9 pm question, but the 7 pm question then lost its chunk. So run all questions after each change. When you rename a heading, change its name in `expected_sources` of the test set too.\n\nWhen recall is low, fix the search behind the seam. The seam is `policy.answer()`: it returns the same `(text, meta)`, whatever runs inside. The fixes, from the cheapest:\n\n1. Better chunk text, as in the table above. The doc title already stands in front of each chunk.\n2. `MIN_SCORE`, the threshold in `rag/retrieve.py`, tuned with the sweep.\n3. `RERANK=1` in front of the command. It turns on your reranker from w06d2 inside `rag.ask.answer()`.\n4. A different bot behind the seam, such as `rag_agent` from w08d8, which can search more than once.\n\n[A post by Anthropic on Contextual Retrieval](https://www.anthropic.com/engineering/contextual-retrieval) (September 2024) shows how fixes add up. It counts the failures of top-20 retrieval:\n\n| Fixes | Fewer failures |\n|---|---|\n| Contextual embeddings: each chunk gets a short note on its place in the document before it is embedded | 35% |\n| The same, plus contextual BM25 keyword search | 49% |\n| The same, plus reranking | 67% |",
+   "refs": [
+    {
+     "title": "Introducing Contextual Retrieval (Anthropic)",
+     "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+     "kind": "read"
+    },
+    {
+     "title": "AI side projects that actually get you hired (gitGood.dev)",
+     "url": "https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Measure retrieval with the eval script",
+    "minutes": 3,
+    "steps": [
+     "Run `uv run python evals/retrieval_eval.py`. Only embeddings run, so it takes seconds.",
+     "Write down hit@4, recall@4 and MRR.",
+     "In the sweep table, find the threshold where off-topic questions stop getting chunks."
+    ],
+    "expect": "A MISS line for each case that lost a chunk. Then three numbers and a table of five thresholds. With `nomic-embed-text`, we got two MISS lines, `hit@4 100%`, `recall@4 94%` and `MRR 0.89`. A higher threshold empties the off-topic cases, but it also loses right chunks. MIN_SCORE sets that trade-off."
+   },
+   "q": "Some answers are wrong, although a real source stands behind them. Where do you repair them?",
    "next": "The policy path is real now. The account path still lists bills with fixed code. In w12d5, a small agent takes over, and it can ask for a payment.",
    "steps": [
-    14,
+    12,
     17
    ],
-   "still": "16.6"
+   "still": "13.98"
   }
  ],
  "analogy": "Cite or refuse works like accounts payable. The team pays a bill only if it points to a real invoice number in the system, and it rejects a made-up number at once.\n\nThe analogy breaks in one place. A real invoice number proves that the invoice exists. A retrieved chunk id proves only that the search retrieved the chunk, not that the chunk says what the answer claims.",
@@ -358,10 +352,10 @@
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
    "How the helper cites its chunks or refuses",
+   "How one line connects the policy path",
    "Why citations and structured outputs need two requests",
    "How code finds a source that the model invented",
-   "What recall@k says about the search",
-   "How one line connects the policy path"
+   "What recall@k says about the search"
   ],
   "steps": [
    {
@@ -375,8 +369,18 @@
     ]
    },
    {
-    "t": "One feature for each request",
+    "t": "One line to wire it in",
     "sec": 1,
+    "b": "The router still sends each policy question to the stub. Zoe changes one line, and now the real policy path answers. The trace line holds the chunks that came back, the sources and a note. If the helper refuses, the note tells Zoe which part to repair.",
+    "c": [
+     "next",
+     "Rule",
+     "Keep one seam: the same text and meta come out, whatever runs inside."
+    ]
+   },
+   {
+    "t": "One feature for each request",
+    "sec": 2,
     "b": "Claude can quote its sources, and it can also answer in a fixed JSON shape. But a request that asks for both gets an error. So Zoe takes another way: the model writes chunk ids, and code checks them. This works on each model, and she writes the choice down with its cost.",
     "c": [
      "warn",
@@ -386,7 +390,7 @@
    },
    {
     "t": "Check each source in code",
-    "sec": 2,
+    "sec": 3,
     "b": "Now the model names chunk nine of the late fees as its source. But the search found only the chunks zero to three. The second gate compares the two lists in code, and it stops the answer. Zoe gets an honest reply, and the log keeps the reason.",
     "c": [
      "warn",
@@ -396,27 +400,17 @@
    },
    {
     "t": "Measure the search first",
-    "sec": 3,
-    "b": "If the search misses the right chunk, no prompt can save the answer. So Zoe tests the search alone, with questions and their right chunks. One question needs two chunks, and one comes back: the recall is 50%. Then she repairs the search, for example with a reranker.",
+    "sec": 4,
+    "b": "If the search misses the right chunk, no prompt can save the answer. So Zoe tests the search alone, with questions and their right chunks. One question needs two chunks, and one comes back: the recall is 50%. Then she repairs the help page, and she sends the same questions again.",
     "c": [
      "tip",
      "Tip",
      "Measure retrieval before you judge answers."
     ]
-   },
-   {
-    "t": "One line to wire it in",
-    "sec": 4,
-    "b": "The router still sends each policy question to the stub. Zoe changes one line, and now the real policy path answers. The trace line holds the chunks that came back, the sources and a note. If the helper refuses, the note tells Zoe which part to repair.",
-    "c": [
-     "next",
-     "Rule",
-     "Keep one seam: the same text and meta come out, whatever runs inside."
-    ]
    }
   ]
  },
- "lead": "Zoe asks her helper how much the late fee is. The answer looks sure, and it names a source. But a model can write a source that does not exist, and a customer cannot see that.",
+ "lead": "The helper of Zoe answers each policy question with the same sentence: \"Policy answers arrive when you add RAG.\" Her finished RAG bot stands in the next folder. Now she connects it, and nothing else may break.",
  "form": "one-video",
  "video": "w12d4-concept"
 }

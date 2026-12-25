@@ -39,8 +39,8 @@
         { hi: 'low', hot: 'nl', note: { low: ['0 to 3', 'violet'] }, go: [['nl', 'msg']] },
         { hi: 'near', hot: 'nf nl', note: { near: ['9 is unknown', 'danger'] }, go: [['nf', 'poison'], ['nl', 'msg']] },
         { hi: 'who in', hot: 'mw pi', set: { in: { rows: 5 } }, note: { in: ['unknown id: 9', 'violet'] }, bot: ["I don't know based on the Acme BillPay docs.", 'bot'], go: [['mw', 'back', 0, 1], ['pi', 'mine']] }] },
-    { t: 'Measure the search first', obj: { who: ZOE, hub: ['Search test', 'app'], near: ['Search', 'vdb'], far: ['Policy docs', 'docs'], low: ['Reranker', 'funnel'], in: ['Questions', 'form', { rows: [{}, {}, {}, {}] }] }, from: { low: 3 },
-      links: [MW, ['pi', 'in', 'hub', 'end'], PN, NF, NL], label: 'A test sends questions to the search alone, with no chat model. One question needs two chunks, and one comes back, so the recall is 50 percent. A reranker is one possible repair.',
+    { t: 'Measure the search first', obj: { who: ZOE, hub: ['Search test', 'app'], near: ['Search', 'vdb'], far: ['Policy docs', 'docs'], low: ['Better page', 'docs'], in: ['Questions', 'form', { rows: [{}, {}, {}, {}] }] }, from: { low: 3 },
+      links: [MW, ['pi', 'in', 'hub', 'end'], PN, NF, NL], label: 'A test sends questions to the search alone, with no chat model. One question needs two chunks, and one comes back, so the recall is 50 percent. Then Zoe repairs the help page, and she sends the same questions again.',
       beats: [
         { hi: 'far', hot: 'nf', note: { far: ['right chunk missed', 'danger'] }, go: [['nf', 'poison', 0, 1]] },
         { hi: 'in hub', hot: 'mw pi pn', set: { in: { rows: [r('fee'), r('refund'), r('card'), r('limit')] } }, note: { in: ['no chat model', 'mint'] }, go: [['pi', 'req'], ['pn', 'req', 1000]] },
@@ -54,6 +54,7 @@
         { hi: 'in', hot: 'pi', set: { in: { rows: 6 } }, note: { in: ['chunks, a note', 'violet'] }, go: [['pi', 'mine']] },
         { hi: 'in who', hot: 'mw pi', note: { in: ['why it refused', 'mint'] }, go: [['pi', 'mine', 0, 1], ['mw', 'mine', 1000, 1]] }] }
   ];
+  STEP = [0, 4, 1, 2, 3].map(function (i) { return STEP[i]; });      // the order of the page: connect the bot first
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {

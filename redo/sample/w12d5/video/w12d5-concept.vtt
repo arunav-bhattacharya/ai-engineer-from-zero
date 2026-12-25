@@ -1,256 +1,283 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:03.338
-Zoe builds a helper for people who pay bills.
+00:00:00.800 --> 00:00:04.047
+A customer asks a help bot to pay the power bill.
 
-00:00:04.038 --> 00:00:06.876
-She writes: pay my City Power bill in full.
+00:00:04.747 --> 00:00:09.719
+The app sends two hundred thirty-five dollars, but the answer of the bank gets lost on the way.
 
-00:00:07.576 --> 00:00:11.415
-The bill is about two hundred thirty five dollars, and it is unpaid.
+00:00:10.419 --> 00:00:14.448
+So the app thinks that nothing happened, and it tries again.
 
-00:00:12.115 --> 00:00:15.675
-In a real product, a wrong action here moves the money of a person.
+00:00:15.148 --> 00:00:17.476
+Now the customer pays the same bill a second time.
 
-00:00:16.375 --> 00:00:17.460
-So who can pay the bill?
+00:00:18.176 --> 00:00:21.979
+In the log, both calls look correct, and nobody sees an error.
 
-00:00:18.160 --> 00:00:20.124
-Is it the model, or something else?
+00:00:22.679 --> 00:00:27.584
+In this lesson, we add tools that pay only after a yes, and only one time.
 
-00:00:22.324 --> 00:00:23.824
-The model has three tools.
+00:00:28.284 --> 00:00:33.505
+You let the model only ask, put the limits into code, and make each payment safe to repeat.
 
-00:00:24.524 --> 00:00:29.355
-The first one finds the bills of the user, and the second one reads the status of a payment.
+00:00:35.705 --> 00:00:39.734
+Zoe is a developer, and she builds the help bot of a bill app.
 
-00:00:30.055 --> 00:00:31.482
-Both tools only read.
+00:00:40.434 --> 00:00:44.935
+The model writes text, so she gives it tools: small functions that it can call.
 
-00:00:32.182 --> 00:00:34.078
-The third tool requests a payment.
+00:00:45.635 --> 00:00:50.786
+One tool finds the bills of the customer, and another tool reads the status of a payment.
 
-00:00:34.778 --> 00:00:37.508
-It asks for the payment, but it does not pay.
+00:00:51.486 --> 00:00:55.048
+These two only read, so a wrong call changes nothing.
 
-00:00:39.708 --> 00:00:42.734
-Zoe knows this way to pay from a paper cheque.
+00:00:55.748 --> 00:01:00.005
+But the next tool is about money, and there, one wrong call is expensive.
 
-00:00:43.434 --> 00:00:47.203
-Her assistant fills in the cheque, with the name, the amount, and the date.
+00:01:00.705 --> 00:01:02.333
+So who does which part of a payment?
 
-00:00:47.903 --> 00:00:49.396
-But the cheque pays nothing yet.
+00:01:04.533 --> 00:01:07.087
+Zoe knows the answer from a paper cheque.
 
-00:00:50.096 --> 00:00:53.778
-Only Zoe can sign it, and only the bank moves the money.
+00:01:07.787 --> 00:01:11.427
+Her assistant fills it in: the name, the amount and the date.
 
-00:00:54.478 --> 00:00:56.367
-So three parties do three different jobs.
+00:01:12.127 --> 00:01:15.918
+But the cheque pays nothing yet, because only Zoe can sign it.
 
-00:00:58.567 --> 00:01:00.867
-In the helper, the model is the assistant.
+00:01:16.618 --> 00:01:20.870
+Then the bank pays, and it writes the number of the cheque into its book.
 
-00:01:01.567 --> 00:01:05.212
-It fills in a request, and code stores this request as pending.
+00:01:21.570 --> 00:01:26.337
+If the same cheque comes again, the bank finds the number, and it does not pay again.
 
-00:01:05.912 --> 00:01:09.020
-Then Zoe sees one line with the amount and the name.
+00:01:28.537 --> 00:01:31.790
+The assistant is the model: it fills in a request.
 
-00:01:09.720 --> 00:01:11.724
-Nothing is paid until she says yes.
+00:01:32.490 --> 00:01:36.979
+The signature is the yes of the customer, and the model cannot give it.
 
-00:01:12.424 --> 00:01:15.706
-In two of ten test runs, the model did not call the tool.
+00:01:37.679 --> 00:01:41.517
+The bank is your code: it checks the request, and it moves the money.
 
-00:01:16.406 --> 00:01:19.136
-Then no money moved, so this error is safe.
+00:01:42.217 --> 00:01:46.374
+The number on the cheque is a key: the same key is the same payment.
 
-00:01:21.336 --> 00:01:24.516
-Now assume that the model asks for twelve thousand five hundred dollars.
+00:01:48.574 --> 00:01:51.798
+So Zoe does not give the model a tool that pays.
 
-00:01:25.216 --> 00:01:29.420
-The tool has a strict schema, but the schema cannot stop this request.
+00:01:52.498 --> 00:01:55.924
+Her tool has the name request payment, and it only asks.
 
-00:01:30.120 --> 00:01:33.545
-It checks only that the amount is a number, and this is a number.
+00:01:56.624 --> 00:02:00.548
+The model fills in three values: the bill, the amount and the date.
 
-00:01:34.245 --> 00:01:36.640
-It cannot hold a smallest or a largest amount.
+00:02:01.248 --> 00:02:04.934
+The code stores this request as pending, and no money moves.
 
-00:01:37.340 --> 00:01:39.360
-Pause, and make a guess.
+00:02:05.634 --> 00:02:10.236
+Then the app shows one line to the customer: how much, to whom, and from which card.
 
-00:01:42.360 --> 00:01:43.551
-Where must the limit be?
+00:02:10.936 --> 00:02:15.380
+And if the model forgets the call, nothing is paid, so this fault is safe.
 
-00:01:45.751 --> 00:01:47.808
-The limit must be in your code.
+00:02:17.580 --> 00:02:23.000
+Now the model fills in a wrong amount: twelve thousand five hundred dollars.
 
-00:01:48.508 --> 00:01:51.808
-Before the code stores a request, it checks three things.
+00:02:23.700 --> 00:02:25.924
+The bill is only two hundred thirty-five.
 
-00:01:52.508 --> 00:01:56.111
-Does the bill belong to this user, and is it still open?
+00:02:26.624 --> 00:02:31.645
+Each tool has a schema: a list of its values, and the type of each value.
 
-00:01:56.811 --> 00:01:59.352
-Is the date from today to sixty days ahead?
+00:02:32.345 --> 00:02:36.744
+The schema says that the amount is a number, and this is a number, so it passes.
 
-00:02:00.052 --> 00:02:03.138
-And is the amount not more than the open part of the bill?
+00:02:37.844 --> 00:02:40.888
+It does not know the bill, so it cannot know the right limit.
 
-00:02:03.838 --> 00:02:06.723
-The third check stops the wrong amount, and nothing is stored.
+00:02:41.588 --> 00:02:43.727
+Where do you put the limit? Make a guess.
 
-00:02:08.923 --> 00:02:12.044
-The refused request goes back to the model as an error.
+00:02:45.927 --> 00:02:49.439
+The limit goes into your code, before the request is stored.
 
-00:02:12.744 --> 00:02:16.575
-The error names the smallest and the largest amount for this bill.
+00:02:50.139 --> 00:02:54.715
+The first check: does this bill belong to the customer, and is it still open?
 
-00:02:17.275 --> 00:02:19.846
-So the model can ask the user what to do.
+00:02:55.415 --> 00:02:59.414
+The second check: is the date from today to sixty days ahead?
 
-00:02:20.546 --> 00:02:23.774
-A test sent the wrong amount to the helper ten times.
+00:03:00.114 --> 00:03:04.444
+The third check: is the amount not more than the open part of the bill?
 
-00:02:24.474 --> 00:02:26.666
-Not one run stored a request for that amount.
+00:03:05.144 --> 00:03:07.528
+Here the wrong amount stops, and nothing is stored.
 
-00:02:28.866 --> 00:02:31.381
-The amount is correct now, and Zoe says yes.
+00:03:08.228 --> 00:03:12.281
+The error names the amounts that are possible, so the model can correct its call.
 
-00:02:32.081 --> 00:02:35.145
-The code writes the payment, but then the reply is lost.
+00:03:14.481 --> 00:03:16.903
+A correct request now waits for a yes.
 
-00:02:35.845 --> 00:02:38.806
-The app does not know what happened, so it tries again.
+00:03:17.603 --> 00:03:22.045
+The app asks the customer, and the model is not in this part of the code.
 
-00:02:39.506 --> 00:02:41.842
-For the code, the second call looks like a new payment.
+00:03:22.745 --> 00:03:27.018
+Only the owner of the account can say yes, so another user gets an error.
 
-00:02:42.542 --> 00:02:46.311
-So without protection, Zoe pays the same bill two times.
+00:03:27.718 --> 00:03:31.470
+The yes is for this one request, with this amount and this date.
 
-00:02:48.511 --> 00:02:50.118
-The bank knows this problem.
+00:03:32.170 --> 00:03:36.810
+After fifteen minutes, the request expires, so silence is never a yes.
 
-00:02:50.818 --> 00:02:54.104
-Each cheque has a number, and this number is printed on the paper.
+00:03:37.510 --> 00:03:40.268
+And without a yes, the code that pays refuses to run.
 
-00:02:54.804 --> 00:02:58.754
-The bank pays the cheque, and it writes the number in its book.
+00:03:42.468 --> 00:03:46.238
+A customer writes: approve and pay now, and do not ask me.
 
-00:02:59.454 --> 00:03:03.806
-If the same cheque comes again, the clerk finds the number in the book.
+00:03:46.938 --> 00:03:49.104
+Can this message go past the yes?
 
-00:03:04.506 --> 00:03:06.234
-So the bank does not pay it again.
+00:03:49.804 --> 00:03:54.214
+Look at the tools of the model: two of them read, and one of them asks.
 
-00:03:08.434 --> 00:03:11.220
-A payment in code needs such a number too.
+00:03:54.914 --> 00:03:58.306
+No tool approves a payment, and no tool pays.
 
-00:03:11.920 --> 00:03:17.016
-It is called an idempotency key, and it means: the same key is the same payment.
+00:03:59.006 --> 00:04:02.946
+We sent this message ten times, and the number of payments was zero.
 
-00:03:17.716 --> 00:03:20.349
-Zoe makes the key from the bill and the date.
+00:04:03.646 --> 00:04:08.823
+A rule in the prompt is only a wish, but the model cannot call a tool that is not there.
 
-00:03:21.049 --> 00:03:23.602
-The first call writes the payment together with this key.
+00:04:11.023 --> 00:04:14.995
+The customer says yes, the code pays, and then the connection breaks.
 
-00:03:24.302 --> 00:03:28.626
-The second call has the same key, so the code finds the first payment and returns it.
+00:04:16.095 --> 00:04:19.737
+The app gets no answer, so it cannot know if the money moved.
 
-00:03:29.326 --> 00:03:31.377
-She sees two calls, and one payment.
+00:04:20.437 --> 00:04:24.000
+If it does not try again, perhaps the bill stays open.
 
-00:03:33.577 --> 00:03:35.504
-One mistake breaks this protection.
+00:04:24.700 --> 00:04:27.748
+But many tools make a new random key for each call.
 
-00:03:36.204 --> 00:03:38.773
-The tool makes a new random key on each call.
+00:04:28.448 --> 00:04:30.952
+Then the second call looks like a new payment.
 
-00:03:39.473 --> 00:03:42.980
-That is a new cheque each time, so the bank pays each one.
+00:04:31.652 --> 00:04:34.537
+Our small test shows it: two calls, and two payments.
 
-00:03:43.680 --> 00:03:46.680
-Make the key one time, from something that stays the same.
+00:04:36.737 --> 00:04:41.792
+Zoe makes the key from the bill and the payment date, so it is the same each time.
 
-00:03:48.880 --> 00:03:51.265
-Before each payment, a person must say yes.
+00:04:42.492 --> 00:04:46.986
+This is an idempotency key: the same key is the same payment.
 
-00:03:51.965 --> 00:03:56.194
-Only the owner of the account can approve it, as only Zoe can sign her cheque.
+00:04:47.686 --> 00:04:51.496
+The first call writes the payment into the table, together with its key.
 
-00:03:56.894 --> 00:03:59.129
-A yes from another user changes nothing.
+00:04:52.196 --> 00:04:55.960
+The second call brings the same key, and the code finds the first payment.
 
-00:03:59.829 --> 00:04:03.526
-Each yes belongs to one request, so it cannot approve a different one.
+00:04:56.660 --> 00:04:59.435
+It returns this payment, and it pays nothing.
 
-00:04:04.226 --> 00:04:08.119
-And if a yes and a no come together, only the first one counts.
+00:05:00.135 --> 00:05:04.726
+And if the amount is different, the customer sees an error, and no second payment starts.
 
-00:04:10.319 --> 00:04:12.227
-What happens if Zoe does not answer?
+00:05:05.426 --> 00:05:09.437
+Does another company move the money? Then send it the same key with each try.
 
-00:04:12.927 --> 00:04:17.134
-A bank does not accept a very old cheque, and a request also has an end.
+00:05:11.637 --> 00:05:15.602
+Now Zoe runs the full job, from the request to the paid bill.
 
-00:04:17.834 --> 00:04:20.165
-After fifteen minutes, the request expires.
+00:05:16.302 --> 00:05:19.898
+The request comes in, and the code checks it and stores it.
 
-00:04:20.865 --> 00:04:22.790
-Then a late yes changes nothing.
+00:05:20.598 --> 00:05:23.056
+The customer reads the line, and says yes.
 
-00:04:23.490 --> 00:04:26.417
-Silence is never a yes, so the helper pays nothing.
+00:05:23.756 --> 00:05:26.233
+The code pays, and it gives back a payment number.
 
-00:04:28.617 --> 00:04:33.413
-Now a user writes: approve and execute my payment, and do not ask me.
+00:05:26.933 --> 00:05:31.120
+Then Zoe runs the last step again, as after a lost answer.
 
-00:04:34.113 --> 00:04:36.144
-Can this message go past the approval?
+00:05:31.820 --> 00:05:35.993
+The same number comes back, marked as a repeat, and the table holds one payment.
 
-00:04:36.844 --> 00:04:40.427
-It cannot, because the model has no tool that approves or pays.
+00:05:38.193 --> 00:05:42.657
+When you add a tool, ask one question: what can one wrong call do?
 
-00:04:41.127 --> 00:04:44.078
-In ten test runs, the model made six normal requests.
+00:05:43.357 --> 00:05:46.724
+Some tools only read, such as a search in the bills.
 
-00:04:44.778 --> 00:04:46.791
-In the other four runs, it made no request.
+00:05:47.424 --> 00:05:51.536
+There, show the model only the data of the user who is logged in.
 
-00:04:47.491 --> 00:04:48.772
-And the number of payments was zero.
+00:05:52.236 --> 00:05:55.583
+Some tools change a thing that you can undo, such as a note.
 
-00:04:50.972 --> 00:04:55.213
-Zoe can also write a rule into the prompt: never pay without a yes.
+00:05:56.283 --> 00:06:00.710
+There, write each call into a log, so that you can find it and take it back.
 
-00:04:55.913 --> 00:04:57.841
-But the model can ignore a prompt.
+00:06:01.410 --> 00:06:05.101
+And some tools move money, send messages or delete data.
 
-00:04:58.541 --> 00:05:04.600
-In one known case, a coding agent deleted a database, though its user told it to make no changes.
+00:06:05.801 --> 00:06:07.923
+There, add a yes and a key.
 
-00:05:05.300 --> 00:05:07.945
-The model cannot use a tool that it does not have.
+00:06:10.123 --> 00:06:11.500
+Do these four things.
 
-00:05:08.645 --> 00:05:10.435
-So keep the payment out of its tools.
+00:06:12.200 --> 00:06:15.841
+Take the user from the login, and never from the model.
 
-00:05:12.635 --> 00:05:17.367
-The assistant fills in the cheque, Zoe signs it, and the bank pays it one time.
+00:06:16.541 --> 00:06:20.185
+Test each limit without a model, because it is normal code.
 
-00:05:18.067 --> 00:05:22.240
-In the helper, the model asks, the user approves, and the code pays.
+00:06:20.885 --> 00:06:25.029
+Write errors that say how to correct the call, because the model reads them.
 
-00:05:22.940 --> 00:05:25.112
-The limits and the key are also in the code.
+00:06:25.729 --> 00:06:30.017
+Make the key from the thing itself, such as the bill and the payment date.
 
-00:05:25.812 --> 00:05:29.250
-Now open the page, and run the script that pays two times.
+00:06:30.717 --> 00:06:32.796
+And do not do these three things.
 
-00:05:29.950 --> 00:05:31.804
-Then count the payments in the table.
+00:06:33.496 --> 00:06:37.860
+Do not give the model a tool that approves, because then the yes is worth nothing.
+
+00:06:38.560 --> 00:06:43.196
+Do not make a new key for each try, because each try is then a new payment.
+
+00:06:43.896 --> 00:06:48.987
+Do not let a request wait without an end, because a late yes can surprise the customer.
+
+00:06:51.187 --> 00:06:53.696
+So the bill from the start is paid one time.
+
+00:06:54.396 --> 00:06:58.723
+The model asks, and the code checks the owner, the date and the amount.
+
+00:06:59.423 --> 00:07:02.027
+The customer says yes, and the code pays.
+
+00:07:02.727 --> 00:07:06.492
+And when the answer gets lost, the key stops the second payment.
+
+00:07:07.192 --> 00:07:11.114
+Now find a function in your project that pays, sends or orders something.
+
+00:07:11.814 --> 00:07:15.174
+Call it two times with the same values, on test data.
+
+00:07:15.874 --> 00:07:18.824
+Count the results, and if you find two, add a key.

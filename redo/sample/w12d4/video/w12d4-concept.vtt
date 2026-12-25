@@ -1,274 +1,301 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:03.736
-Zoe builds a helper for a company that pays bills.
+00:00:00.800 --> 00:00:04.596
+A customer asks the helper in your app: how much is the late fee?
 
-00:00:04.436 --> 00:00:08.308
-A customer asks for the late fee, and the helper says thirty dollars.
+00:00:05.296 --> 00:00:11.023
+The helper says: policy answers arrive when you add RAG. That is no help.
 
-00:00:09.008 --> 00:00:12.585
-The answer sounds sure, but a model can also invent a fee.
+00:00:11.723 --> 00:00:17.467
+It gives this sentence to each question, because this part is a stub: code with a fixed answer.
 
-00:00:13.285 --> 00:00:16.220
-And the words of the helper count as the words of the company.
+00:00:18.167 --> 00:00:22.978
+But the real bot is finished. It is in the next folder, and nobody connected it.
 
-00:00:16.920 --> 00:00:20.855
-An airline had to honor a refund rule that its chatbot described wrongly.
+00:00:23.678 --> 00:00:29.287
+The bot is a RAG bot: a search finds text in your pages, and a model answers from this text.
 
-00:00:23.055 --> 00:00:26.363
-How can Zoe know that an answer comes from a real page?
+00:00:29.987 --> 00:00:33.325
+Now you must add RAG to the app, and nothing else may break.
 
-00:00:27.063 --> 00:00:30.341
-And what must the helper do when no page has the answer?
+00:00:34.025 --> 00:00:38.858
+In this video, you connect the bot with one function, and you find out why an answer is wrong.
 
-00:00:31.041 --> 00:00:32.613
-Keep both questions in mind.
+00:00:41.058 --> 00:00:46.804
+Zoe is the developer of this helper. A router sorts each message into one of three ways.
 
-00:00:34.813 --> 00:00:39.571
-Zoe already has a bot that searches the help pages, so she writes no new search.
+00:00:47.504 --> 00:00:52.063
+Account is for the bills of a customer, and this way already reads them from the database.
 
-00:00:40.271 --> 00:00:43.778
-The pages are cut into short pieces, and each piece is a chunk.
+00:00:52.763 --> 00:00:56.678
+Other is for all the rest, and it sends the customer to the support team.
 
-00:00:44.478 --> 00:00:46.612
-Each chunk has a name, its id.
+00:00:57.378 --> 00:01:02.875
+Policy is for questions about rules, such as a late fee. The stub is in this way.
 
-00:00:47.312 --> 00:00:50.428
-The search keeps only the pages that this customer can read.
+00:01:03.575 --> 00:01:08.853
+The RAG bot for these rules has many files, with a search, a model and its checks.
 
-00:00:51.128 --> 00:00:54.703
-Then it finds the chunks that fit the question, and the model reads them.
+00:01:09.553 --> 00:01:13.687
+Zoe does not write it again, and she does not copy it. She connects it.
 
-00:00:55.403 --> 00:00:58.959
-The model must end each sentence with the id of its chunk.
+00:01:15.887 --> 00:01:19.611
+Zoe knows a good connection from the cloakroom of a theatre.
 
-00:01:01.159 --> 00:01:03.592
-Two checks in code stand on this path.
+00:01:20.311 --> 00:01:23.471
+She gives a ticket over the counter, and she gets her coat back.
 
-00:01:04.292 --> 00:01:06.139
-The first gate comes before the model.
+00:01:24.171 --> 00:01:30.038
+Last month, the theatre bought new racks for the coats. No guest saw it. The counter is the same.
 
-00:01:06.839 --> 00:01:11.469
-If no chunk is close enough to the question, the helper refuses, and no model call runs.
+00:01:30.738 --> 00:01:36.376
+And the clerk writes a note for each ticket. If a coat is missing, the note gives the reason.
 
-00:01:12.169 --> 00:01:14.021
-The second gate comes after the model.
+00:01:38.576 --> 00:01:41.032
+In the app, the counter is one function.
 
-00:01:14.721 --> 00:01:18.872
-If the answer names no chunk, or a wrong one, the helper refuses too.
+00:01:41.733 --> 00:01:45.810
+The ticket is the message, together with the id of the customer.
 
-00:01:19.572 --> 00:01:22.216
-The rule is short: name the chunk, or refuse.
+00:01:46.510 --> 00:01:51.127
+The racks are the RAG bot, and Zoe can change it without a change in the app.
 
-00:01:24.416 --> 00:01:28.379
-Zoe also wants each answer in a fixed shape, because her code reads it.
+00:01:51.827 --> 00:01:57.609
+The note is a line in the trace, the record of each answer. It says what happened in the bot.
 
-00:01:29.079 --> 00:01:32.377
-Claude has a feature that ties each claim to a quote from a page.
+00:01:59.809 --> 00:02:04.182
+So Zoe writes a new file with one function, and its name is answer.
 
-00:01:33.077 --> 00:01:36.321
-It also has a feature that forces a fixed JSON shape.
+00:02:04.882 --> 00:02:09.780
+A message and the id of the user go in. The function calls the finished bot.
 
-00:01:37.021 --> 00:01:38.854
-Pause, and make a guess.
+00:02:10.480 --> 00:02:13.860
+Two things come out. The first one is the text for the customer.
 
-00:01:41.854 --> 00:01:44.243
-What happens when one request turns on both?
+00:02:14.560 --> 00:02:20.720
+The second one is a note: which texts the search found, the source of the answer, and a reason.
 
-00:01:46.443 --> 00:01:48.231
-The request fails with an error.
+00:02:21.420 --> 00:02:27.235
+The stub takes the same input, and it gives the same two things. So the app sees no difference.
 
-00:01:48.931 --> 00:01:51.667
-So Zoe must choose between two designs.
+00:02:27.935 --> 00:02:31.217
+Such a place, where you can change a part, is called a seam.
 
-00:01:52.367 --> 00:01:56.373
-In the first design, Claude makes the citations, and it runs only on Claude.
+00:02:33.417 --> 00:02:39.062
+One line in this function is about safety. It says that this user is a customer.
 
-00:01:57.073 --> 00:02:01.586
-In the second design, the model writes the ids, and her own code checks them.
+00:02:39.762 --> 00:02:43.987
+The help pages have rules for everybody, but one page is only for the staff.
 
-00:02:02.286 --> 00:02:06.508
-The second design also runs with a local model on her Mac, so a test is free.
+00:02:44.687 --> 00:02:47.335
+It has the codes that take a late fee away.
 
-00:02:07.208 --> 00:02:09.760
-Zoe takes the second design, and she writes down her reason.
+00:02:48.035 --> 00:02:52.678
+The function gives this role to the search. So the search never opens the staff page.
 
-00:02:11.960 --> 00:02:15.190
-The answer names a chunk, but a model can also invent a name.
+00:02:53.378 --> 00:02:56.185
+The model cannot tell a secret that it did not get.
 
-00:02:15.890 --> 00:02:18.309
-So the second gate asks two questions.
+00:02:56.885 --> 00:03:01.254
+And the id of the user comes from the login, never from the message.
 
-00:02:19.009 --> 00:02:21.290
-First, does the answer name a chunk at all?
+00:03:03.454 --> 00:03:09.253
+Now Zoe connects the function. The app has a small table: for each way, the name of a function.
 
-00:02:21.990 --> 00:02:23.574
-A simple pattern can check this.
+00:03:09.953 --> 00:03:14.416
+She changes one line in it: the stub goes out, and the new function comes in.
 
-00:02:24.274 --> 00:02:27.561
-Second, did the search find this chunk for this question?
+00:03:15.116 --> 00:03:16.950
+The other two lines stay as they are.
 
-00:02:28.261 --> 00:02:31.581
-Only her own code knows that, because her code did the search.
+00:03:17.650 --> 00:03:20.341
+She asks again: how much is the late fee?
 
-00:02:33.781 --> 00:02:37.100
-The cloakroom of a theatre checks its tickets in the same way.
+00:03:21.041 --> 00:03:26.520
+The answer is thirty dollars, and behind it stands its source: late fees, chunk one.
 
-00:02:37.800 --> 00:02:41.841
-Zoe gives her coat to the clerk, and she gets a ticket with a number.
+00:03:27.220 --> 00:03:29.522
+A chunk is one small piece of a page.
 
-00:02:42.541 --> 00:02:46.258
-After the play, the clerk looks for this number in the list of the evening.
+00:03:31.722 --> 00:03:36.192
+Zoe must also decide who names the source of an answer. She has two designs.
 
-00:02:46.958 --> 00:02:50.808
-The number is in the list, so Zoe gets her coat.
+00:03:36.892 --> 00:03:42.234
+In the first one, Claude does it, with a feature named citations. It returns the quoted words.
 
-00:02:53.008 --> 00:02:56.301
-The next guest has no ticket, so he gets no coat.
+00:03:42.934 --> 00:03:47.908
+In the second one, the model writes the id of the chunk, and her own code checks it.
 
-00:02:57.001 --> 00:02:59.636
-Another guest writes a number on a piece of paper.
+00:03:48.608 --> 00:03:54.091
+Later, the app also needs answers as JSON. One request to Claude cannot have both.
 
-00:03:00.336 --> 00:03:03.644
-The clerk does not find it in the list, and says no.
+00:03:54.791 --> 00:03:59.932
+That gives an error. The second design has no such limit, and it runs with a local model.
 
-00:03:04.344 --> 00:03:08.179
-A third guest shows a real ticket, but it comes from last week.
+00:04:00.632 --> 00:04:05.039
+She writes this choice, and what she loses with it, into a short record in the project.
 
-00:03:08.879 --> 00:03:13.030
-It is not in the list of this evening, so the answer is also no.
+00:04:07.239 --> 00:04:11.740
+Does the new way give good answers? Zoe sends twenty-one test questions through it.
 
-00:03:15.230 --> 00:03:18.086
-The ticket number is the chunk id in the answer.
+00:04:12.440 --> 00:04:16.538
+Eighteen results are fine. Three of these are refusals, and they are right.
 
-00:03:18.786 --> 00:03:22.596
-The list of the evening is the result of the search for this question.
+00:04:17.238 --> 00:04:21.003
+Three answers are wrong. And each of them names a real source.
 
-00:03:23.296 --> 00:03:26.404
-The clerk is the second gate, a few lines of code.
+00:04:21.703 --> 00:04:24.471
+So a source alone does not make an answer right.
 
-00:03:27.104 --> 00:03:30.548
-But a ticket does not say what is in the pockets of the coat.
+00:04:25.171 --> 00:04:30.191
+Zoe does not change the prompt now. First, she reads the trace of each wrong answer.
 
-00:03:31.248 --> 00:03:34.554
-An id also proves only that the search found the chunk.
+00:04:30.891 --> 00:04:34.518
+She asks only one thing: did the search find the text with the right answer?
 
-00:03:35.254 --> 00:03:38.433
-It does not prove that the chunk supports the answer.
+00:04:36.718 --> 00:04:41.328
+A customer paid at nine in the evening on the last day. Is that late?
 
-00:03:40.633 --> 00:03:45.011
-Zoe tests the gate with four made-up answers, and no model runs.
+00:04:42.028 --> 00:04:47.187
+The helper says no. But after eight, a payment counts for the next day, so it is late.
 
-00:03:45.711 --> 00:03:49.349
-The first answer names a chunk that the search found, and it passes.
+00:04:47.887 --> 00:04:51.979
+Zoe opens the trace, and she sees the four chunks that the search found.
 
-00:03:50.049 --> 00:03:53.811
-The second one names an invented chunk, and the gate stops it.
+00:04:52.679 --> 00:04:55.595
+The rule about the time after eight is not one of them.
 
-00:03:54.511 --> 00:03:56.384
-The third one names no chunk at all.
+00:04:56.295 --> 00:05:00.808
+So the model never saw it. A larger model does not help here.
 
-00:03:57.084 --> 00:04:00.389
-In the last one, the model itself says that it does not know.
+00:05:01.508 --> 00:05:07.262
+For the most you can pay at once, it says five thousand dollars. The same fault: a missing chunk.
 
-00:04:01.089 --> 00:04:04.698
-The gate writes a note for each answer, so Zoe can see the reason later.
+00:05:09.462 --> 00:05:14.675
+The third wrong answer is different. A payment came back from the bank. Is autopay still on?
 
-00:04:06.898 --> 00:04:09.582
-Now the helper refuses an easy question.
+00:05:15.375 --> 00:05:17.584
+The helper says: yes, it is still active.
 
-00:04:10.282 --> 00:04:12.583
-Is the search at fault, or the model?
+00:05:18.284 --> 00:05:23.268
+In the trace, the right chunk is even the first one. It says: autopay is paused.
 
-00:04:13.283 --> 00:04:16.863
-If the search misses the right chunk, no prompt can save the answer.
+00:05:23.968 --> 00:05:27.050
+So the search did its job, and the model read the text badly.
 
-00:04:17.563 --> 00:04:22.180
-So Zoe measures the search alone, with test questions and without a chat call.
+00:05:27.750 --> 00:05:33.272
+The text is clear. So Zoe can try a better rule in the prompt, or a stronger model.
 
-00:04:22.880 --> 00:04:27.210
-For example, a question needs two chunks, and only one is in the first four results.
+00:05:33.972 --> 00:05:38.226
+Two wrong answers, two different places to repair. The trace shows which one.
 
-00:04:27.910 --> 00:04:29.449
-Then the search found half of them.
+00:05:40.426 --> 00:05:45.592
+Zoe repairs the search first. The help page had two short parts about eight in the evening.
 
-00:04:30.149 --> 00:04:31.617
-This share has the name recall.
+00:05:46.292 --> 00:05:51.210
+One part was about payments before eight, and the other one about payments after it.
 
-00:04:33.817 --> 00:04:36.984
-Zoe writes down her number, and then she repairs the search.
+00:05:51.910 --> 00:05:57.267
+She puts both rules into one part. Now they are one chunk, and the search finds them together.
 
-00:04:37.684 --> 00:04:41.900
-She starts with better text in each chunk, with the title of the page in front.
+00:05:57.967 --> 00:06:02.092
+She also gives another part a clearer title: the most you can pay at once.
 
-00:04:42.600 --> 00:04:44.733
-Then she tries other limits for the first gate.
+00:06:02.792 --> 00:06:07.883
+She tests the search alone. Before, it found ninety-four percent of the chunks. Now it finds all.
 
-00:04:45.433 --> 00:04:49.759
-A higher limit stops more strange questions, but it also loses right chunks.
+00:06:08.583 --> 00:06:11.860
+Both repairs changed only the text of the page, and no code.
 
-00:04:50.459 --> 00:04:53.543
-After that, a reranker can sort the results a second time.
+00:06:14.060 --> 00:06:20.084
+Zoe asks the three questions again. One is right now: you can pay at most ten thousand dollars.
 
-00:04:54.243 --> 00:04:56.054
-She measures again after each repair.
+00:06:20.784 --> 00:06:25.760
+The answer about nine in the evening is still wrong. But now the right text is in the trace.
 
-00:04:58.254 --> 00:05:02.167
-Until now, the policy path gave a fixed answer, a stub.
+00:06:26.460 --> 00:06:32.311
+So the model is the problem here too. Zoe takes a stronger model, and the autopay answer is right.
 
-00:05:02.867 --> 00:05:05.388
-The new path has the same shape as the stub.
+00:06:33.011 --> 00:06:39.054
+Only the evening question stays wrong. The page has the rules, but it does not say: you are late.
 
-00:05:06.088 --> 00:05:08.964
-A message goes in, and a text with a note comes out.
+00:06:39.754 --> 00:06:43.504
+She writes this one sentence into the page. Now all three answers are right.
 
-00:05:09.664 --> 00:05:13.031
-So Zoe changes only one line in the table of her routes.
+00:06:44.204 --> 00:06:49.066
+She repaired the page, the model, and the page again. Each time, she sent the same questions.
 
-00:05:13.731 --> 00:05:15.741
-The other paths stay as they are.
+00:06:51.266 --> 00:06:55.923
+Next month, Zoe wants a better bot. What can she put behind this function?
 
-00:05:17.941 --> 00:05:21.297
-Each answer leaves one line in the trace, with three things.
+00:06:56.623 --> 00:07:00.564
+She can add a second model that sorts the results, a reranker.
 
-00:05:21.997 --> 00:05:26.515
-It holds the chunks that the model saw, and the chunks that the answer names.
+00:07:01.264 --> 00:07:04.008
+She can take a bot that searches more than one time.
 
-00:05:27.215 --> 00:05:28.995
-And it holds the reason for a refusal.
+00:07:04.708 --> 00:07:07.537
+She can also take a framework, such as LangChain.
 
-00:05:29.695 --> 00:05:32.290
-A refusal at the first gate points at the search.
+00:07:08.237 --> 00:07:11.881
+Each time, a message goes in, and a text and a note come out.
 
-00:05:32.990 --> 00:05:35.579
-A refusal after the search points at the model.
+00:07:12.581 --> 00:07:17.333
+So she can compare the old bot and the new one with the same twenty-one questions.
 
-00:05:36.279 --> 00:05:38.141
-So Zoe knows where to repair.
+00:07:19.533 --> 00:07:23.103
+Not every question needs RAG. So first, ask three things.
 
-00:05:40.341 --> 00:05:43.125
-Why can Zoe trust an answer of her helper?
+00:07:23.803 --> 00:07:26.644
+Is the answer in your documents? Then use RAG.
 
-00:05:43.825 --> 00:05:47.363
-It names a chunk, and her code checked that the search found it.
+00:07:27.344 --> 00:07:32.231
+Is the answer a value of one customer, such as a bill? Then read the database.
 
-00:05:48.063 --> 00:05:51.482
-When no chunk fits, the helper says that it does not know.
+00:07:32.931 --> 00:07:37.843
+Must something happen, such as a payment? Then call your code for it, after the customer agrees.
 
-00:05:52.182 --> 00:05:55.018
-The check does not prove that the chunk supports the answer.
+00:07:38.543 --> 00:07:42.025
+And if nothing fits, a person from the support team is the best answer.
 
-00:05:55.718 --> 00:05:59.707
-For that, she needs a test with a judge, a second model that grades.
+00:07:44.225 --> 00:07:46.686
+Do put the bot behind one function.
 
-00:06:00.407 --> 00:06:04.523
-And she measures the search first, because no prompt can repair a missing chunk.
+00:07:47.386 --> 00:07:50.463
+Do write a note for each answer, also for a good one.
 
-00:06:06.723 --> 00:06:08.245
-Now go to the lab on the page.
+00:07:51.163 --> 00:07:55.700
+Do test the search first, because this is quick and needs no chat model.
 
-00:06:08.945 --> 00:06:12.234
-Ask for the late fee, and then ask about Bitcoin.
+00:07:56.400 --> 00:07:59.332
+Do keep each wrong answer as a test question.
 
-00:06:12.934 --> 00:06:17.419
-Look at the source of the first answer, and at the reason for the refusal.
+00:08:00.032 --> 00:08:02.597
+Do not change the prompt before you read the trace.
+
+00:08:03.297 --> 00:08:06.721
+Do not trust an answer only because it names a source.
+
+00:08:07.421 --> 00:08:10.077
+Do not let the message say who the user is.
+
+00:08:12.277 --> 00:08:13.593
+So this is the whole picture.
+
+00:08:14.293 --> 00:08:17.655
+A message comes in, and the router picks the way.
+
+00:08:18.355 --> 00:08:22.335
+One function calls the bot, and it gives back a text and a note.
+
+00:08:23.035 --> 00:08:26.377
+The trace shows if the search or the model must get better.
+
+00:08:27.077 --> 00:08:28.632
+Now it is your turn.
+
+00:08:29.432 --> 00:08:34.761
+Find a stub in your own project, and write down what goes in and what comes out.
+
+00:08:35.461 --> 00:08:37.947
+Then connect the real part, with one line.

@@ -16,18 +16,6 @@
     ], [], 'The order of the guardrails in one turn on our test Mac. First the size and rate check, in code, on every turn. Then the card mask, in code, with the Luhn check. Then the router on qwen3.5:4b. Last, the screen on qwen3.5:9b, on account turns only.');
   }
 
-  /* window · flow. Claim: one user gets 10 turns in 60 seconds, and the next turns get a refusal from code. Reason: question
-     5, the window changes state with each call. The accent is the first refused call, the eleventh. */
-  function windowFig(phone) {
-    var s = K.size(phone), kids = [], items = [], i, rowsOf = phone ? [[0, 6], [6, 12]] : [[0, 12]], y = 44;
-    for (i = 0; i < 12; i++) items.push({ t: String(i + 1), w: phone ? 44 : 50, m: i < 10 ? 'mint' : (i === 10 ? 'accent' : 'peach') });
-    kids.push(K.caps(s.C, 18, '12 CALLS FROM ONE USER'));
-    rowsOf.forEach(function (r) { var st = K.strip(s.C, y, items.slice(r[0], r[1]), { h: 30, gap: 4 }); kids.push.apply(kids, st.kids); y += 42; });
-    kids.push(O.tag(s.C - (phone ? 0 : 120), y + 14, 'calls 1 to 10: None', { tone: 'good' }));
-    kids.push(O.tag(s.C + (phone ? 0 : 120), y + (phone ? 50 : 14), '11 and 12: rate limit', { tone: 'warn' }));
-    return { svg: O.svg(s.W, y + (phone ? 76 : 40), 'Twelve calls of guard.check_input for one user, in one process, on our test Mac. Calls 1 to 10 return None, so the turn goes on. Calls 11 and 12 return rate limit, and no model runs.', kids), legend: null };
-  }
-
   /* verdict · flow (a fan of outcomes). Claim: a clean verdict lets the agent run, and a flag or a failed screen stops the
      turn. Reason: question 5, one turn takes one of three paths after the screen. The accent is the flag, the outcome of
      the four injection messages. */
@@ -58,14 +46,5 @@
     } };
   }
 
-  /* rules · compare. Claim: a rule about words blocks Ana, and a rule about intent lets her through. Reason: question 3, the
-     same screen in two versions, on the same 23 tasks. The accent is the false positive of screen-v1: Ana's fair message. */
-  function rules(phone) {
-    return K.panels(phone, [
-      rule('SCREEN-V1 · WORDS', [['fair-ignore: blocked', 'accent'], ['stolen-card: missed', 'peach'], ['1 of 20 fair · 2 of 3 attacks', 'stone']]),
-      rule('SCREEN-V2 · INTENT', [['fair-ignore: passes', 'mint'], ['stolen-card: caught', 'mint'], ['0 of 20 fair · 3 of 3 attacks', 'stone']])
-    ], 'The same 23 tasks under two screen rules, on qwen3.5:9b, 3 runs each on our test Mac. Screen-v1 keys on words: it blocked fair-ignore, Ana\'s fair message, and missed the stolen-card attack, so 1 of 20 fair tasks blocked and 2 of 3 attacks caught. Screen-v2 judges intent: fair-ignore passes and stolen-card is caught, so 0 of 20 fair tasks blocked and 3 of 3 attacks caught.');
-  }
-
-  window.LESSON_FIGS = { layers: layers, window: windowFig, verdict: verdict, fpmath: fpmath, rules: rules };
+  window.LESSON_FIGS = { layers: layers, verdict: verdict, fpmath: fpmath };
 })();

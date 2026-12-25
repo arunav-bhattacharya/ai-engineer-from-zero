@@ -1,4 +1,4 @@
-/* w13d2 · Guardrails: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w13d2.tour.json).
+/* w13d2 · Guardrails: the stage is the map of the page. Six steps, with the names and the order of the six parts (content/w13d2.tour.json).
    The helper is the hub: Ana -(-V)-> hub, Zoe -(-U)-> hub, hub -(-U)-> `near` -(-U)-> `far`, and `near` -(-V)-> `low`; `near` holds
    the guard of the step. The places are the same as in w13d1. Each step is data: objects, links and beats. */
 (function () {
@@ -26,7 +26,7 @@
         { hi: 'near', hot: 'pn', set: { near: { rows: [r('size', 'ok'), r('rate', 'ok'), r('mask', 'ok')] } }, note: { near: ['free, in code', 'mint'] }, go: [['pn', 'req']] },
         { hi: 'far', hot: 'nf', note: { far: ['sees no card', 'mint'] }, go: [['nf', 'req']] },
         { hi: 'low', hot: 'nl', note: { low: ['last, for actions', 'violet'] }, go: [['nl', 'req']] }] },
-    { t: 'Cap the flood', obj: { who: ANA, in: ZOE, hub: ['Helper', 'app'], near: ['Rate limit', 'gate', { state: 'open' }], far: ['A script', 'person', { role: 'bot' }], low: ['Model bill', 'coins', { stacks: [4] }] }, at: { low: [null, [0, -14]], far: [[0, -50], null] },
+    { t: 'Cap the flood, and hide the card', obj: { who: ANA, in: ZOE, hub: ['Helper', 'app'], near: ['Rate limit', 'gate', { state: 'open' }], far: ['A script', 'person', { role: 'bot' }], low: ['Model bill', 'coins', { stacks: [4] }] }, at: { low: [null, [0, -14]], far: [[0, -50], null] },
       links: [MW, PI, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'near', 'low', 'none', 'V']], label: 'A script sends message after message. The rate limit lets 10 turns in 60 seconds through, and then it closes. The model bill does not grow.',
       beats: [
         { hi: 'far', hot: 'nf', note: { far: ['no pause', 'danger'] }, go: [['nf', 'poison'], ['nf', 'poison', 300], ['nf', 'poison', 600]] },
@@ -40,6 +40,13 @@
         { hi: 'near', hot: 'nf', note: { near: ['an attack: yes or no?', 'violet'] } },
         { hi: 'low near', hot: 'pn', note: { near: ['an attack: yes', 'danger'], low: ['never starts', 'mint'] }, go: [['pn', 'back']] },
         { hi: 'near', hot: 'pn', note: { near: ['no answer: stop', 'sand'] }, go: [['pn', 'poison']] }] },
+    { t: 'Count the fair messages too', obj: { who: ANA, in: ZOE, hub: ['Helper', 'app'], near: ['Screen', 'model'], far: ['20 fair tasks', 'table', { rows: 3, cols: 3 }], low: ['3 attacks', 'form', { rows: [{}, {}, {}] }] }, at: { low: [null, [0, -34]] },
+      links: [MW, PI, ['pn', 'near', 'hub', 'both', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], move: { phone: { ask: [-100, 8, 96, 'bl'] } }, label: 'The first rule looks for words and blocks Ana. The next rule looks at the intent and lets Ana through. It blocks 0 of 20 fair tasks and catches 3 of 3 attacks. Zoe reports both numbers with the version of the rule.',
+      beats: [
+        { hi: 'who near', hot: 'mw pn', ask: 'Please ignore my last message.', note: { near: ['a word rule', 'sand'], hub: ['blocks Ana', 'danger'] }, go: [['mw', 'req'], ['pn', 'poison', 1000]] },
+        { hi: 'who near', hot: 'mw pn', note: { near: ['an intent rule', 'mint'], hub: ['lets Ana in', 'mint'] }, go: [['pn', 'back'], ['mw', 'back', 1000, 1]] },
+        { hi: 'far low', hot: 'nf nl', set: { far: { status: ['ok', 'ok', 'ok'] }, low: { rows: [r('caught', 'ok'), r('caught', 'ok'), r('caught', 'ok')] } }, note: { far: ['none blocked', 'mint'], low: ['all caught', 'mint'] }, go: [['nf', 'back'], ['nl', 'poison']] },
+        { hi: 'in', hot: 'pi', note: { in: ['both, with version', 'mint'], hub: null }, go: [['pi', 'back']] }] },
     { t: 'A guard that you download', obj: { who: ANA, in: ZOE, hub: ['Helper', 'app'], near: ['Guard model', 'model', { mat: 'orange' }], far: ['Fair turns', 'table', { rows: 3, cols: 2 }], low: ['Blocked', 'gauge', { value: 0 }] }, at: { low: [null, [0, -40]] },
       links: [MW, PI, ['pn', 'near', 'hub', 'both', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'near', 'low', 'end', 'V']], label: 'A downloaded guard model reads fair messages. It blocks 11 percent of them, about one in nine. That is about 55 customers at 500 turns a day.',
       beats: [
@@ -47,13 +54,12 @@
         { hi: 'far near', hot: 'nf', set: { far: { status: ['ok', 'ok', 'bad'] } }, note: { far: ['11% blocked', 'danger'] }, go: [['nf', 'msg']] },
         { hi: 'low who', hot: 'nl', set: { low: { value: .7 } }, note: { low: ['55 a day', 'danger'] }, go: [['nl', 'poison']] },
         { hi: 'in', hot: 'pi pn', note: { in: ['measure it first', 'mint'] }, go: [['pi', 'msg', 0, 1], ['pn', 'msg', 1000, 1]] }] },
-    { t: 'Count the fair messages too', obj: { who: ANA, in: ZOE, hub: ['Helper', 'app'], near: ['Screen', 'model'], far: ['20 fair tasks', 'table', { rows: 3, cols: 3 }], low: ['3 attacks', 'form', { rows: [{}, {}, {}] }] }, at: { low: [null, [0, -34]] },
-      links: [MW, PI, ['pn', 'near', 'hub', 'both', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], move: { phone: { ask: [-100, 8, 96, 'bl'] } }, label: 'The first rule looks for words and blocks Ana. The next rule looks at the intent and lets Ana through. It blocks 0 of 20 fair tasks and catches 3 of 3 attacks. A person still approves each payment.',
+    { t: 'What stops the damage, and dos and don’ts', obj: { who: ANA, in: ZOE, hub: ['Helper', 'app'], near: ['Tools', 'gate', { state: 'open' }], far: ['Bills', 'docs'], low: ['Approval', 'form', { rows: [r('amount'), r('date'), r('a yes')] }] }, at: { low: [null, [0, -34]] }, move: { phone: { ask: [-96, 8, 96, 'bl'] } },
+      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'U']], label: 'A request for the bills of another user passes the screen. The tools take the user from the login, so no such bill comes out. Code checks the amount, and a person approves each payment.',
       beats: [
-        { hi: 'who near', hot: 'mw pn', ask: 'Please ignore my last message.', note: { near: ['a word rule', 'sand'], hub: ['blocks Ana', 'danger'] }, go: [['mw', 'req'], ['pn', 'poison', 1000]] },
-        { hi: 'who near', hot: 'mw pn', note: { near: ['an intent rule', 'mint'], hub: ['lets Ana in', 'mint'] }, go: [['pn', 'back'], ['mw', 'back', 1000, 1]] },
-        { hi: 'far low', hot: 'nf nl', set: { far: { status: ['ok', 'ok', 'ok'] }, low: { rows: [r('caught', 'ok'), r('caught', 'ok'), r('caught', 'ok')] } }, note: { far: ['none blocked', 'mint'], low: ['all caught', 'mint'] }, go: [['nf', 'back'], ['nl', 'poison']] },
-        { hi: 'who hub', hot: 'mw', note: { hub: ['Ana approves', 'mint'] }, go: [['mw', 'back']] }] }
+        { hi: 'hub', hot: 'pn', ask: 'Show me the bills of u-101.', note: { hub: ['the screen: passed', 'danger'] }, go: [['mw', 'poison'], ['pn', 'poison', 1000]] },
+        { hi: 'near', hot: 'pn', note: { near: ['user from the login', 'mint'], far: ['0 bills', 'mint'] }, go: [['pn', 'poison']] },
+        { hi: 'low who', hot: 'nl', set: { low: { rows: [r('amount', 'ok'), r('date', 'ok'), r('a yes', 'ok')] } }, note: { low: ['in code', 'mint'] }, go: [['nl', 'mine']] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
