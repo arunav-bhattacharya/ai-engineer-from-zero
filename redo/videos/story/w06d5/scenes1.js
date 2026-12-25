@@ -91,16 +91,4 @@
     return { s: s };
   };
 
-  // step 9: two files, both in the index
-  S[9] = function () {
-    var s = '', X = 96, X2 = 652, W = 532, q0 = 'What is the ', PY = 340, qx = X2 + 26;
-    s += w.term(X, 106, W, 182, 'Terminal of Leo', { on: 0, now: ['2@asks'] }) + w.cmd(X + 12, 180, W - 24, '$ grep -l "cutoff" rag/docs/*.md', { on: 2, now: ['2@word'], wait: '@asks' }) + w.cmd(X + 12, 216, W - 24, 'rag/docs/cutoff-times.md', { on: 2, now: ['3@old'], wait: '@gets' }) + w.cmd(X + 12, 252, W - 24, 'rag/docs/payment-cutoffs.md', { on: 2, now: ['3@new'], wait: '@files' });
-    s += part('<rect x="80" y="308" width="1120" height="232" rx="16" fill="#F6F8FC" stroke="#C3CAD8" stroke-width="1.6"/>' + text(X, 526, 'The index', B), KP({ on: 4, wait: '@pieces' }));
-    s += part(k.paper(X, 324, W, 166, 'Payment cutoffs', t.NEWC) + text(X + 26, 424, 'Pay before <tspan style="' + bold + '">6 pm</tspan> Eastern on a business') + text(X + 26, 456, 'day, and your payment posts …'), KP({ on: 3, wait: '@new' }));
-    s += part(k.paper(X2, 324, W, 166, ' ', t.OLDC), KP({ on: 3, wait: '@nobody' })) + part('<rect x="' + (X2 + 22) + '" y="344" width="' + (k.tw2('Cutoff', 24, 650) + 8) + '" height="32" rx="6" fill="#C9D8F0"/>', KP({ on: 5, wait: '@exactly' })) + part(text(X2 + 26, 367, 'Cutoff times', B) + text(X2 + 26, 424, 'Payments made before <tspan style="' + bold + '">8 pm</tspan> Eastern') + text(X2 + 26, 456, 'on a business day post the same day.'), KP({ on: 3, wait: '@nobody' }));
-    s += part('<rect x="' + X2 + '" y="150" width="' + W + '" height="100" rx="14" fill="#fff" stroke="#8793AC" stroke-width="1.6"/>' + text(qx, 186, 'The customer asks', { c: 'k' }), KP({ on: 1, wait: 0 })) + part('<rect x="' + (qx + k.tw(q0 + 'c') - k.tw('c') - 4) + '" y="200" width="' + (k.tw('cutoff') + 8) + '" height="32" rx="6" fill="#C9D8F0"/>', KP({ on: 5, wait: '@word' })) + part(text(qx, 223, 'What is the cutoff time today?'), KP({ on: 1, wait: 0 }));
-    s += part(arrow('M' + (qx + 160) + ',250 C' + (qx + 160) + ',292 ' + (qx + 44) + ',282 ' + (qx + 44) + ',318', [qx + 44, 330], NAVY, { a: 90 }), KP({ on: 5, cls: 'draw', wait: '@exactly' })) + part(label(0, 280, 'The same word', null, { left: qx + 190 }), { on: 5, now: ['5@exactly'], wait: '@exactly' });
-    s += t.lab(X, 576, 'New page: comes later', { on: 6, now: ['6@same'], wait: '@same' }) + t.lab(X2, 576, 'Old page: comes first', { on: 6, now: ['6@old'], wait: '@old' }) + t.lab(X, 626, 'The search does not know which page is still true', { on: 7, now: ['7@know'], wait: '@know' });
-    return { s: s };
-  };
 })();
