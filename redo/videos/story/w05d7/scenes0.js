@@ -2,7 +2,7 @@
 (function () {
   var k = KIT, S = k.S, t = k.so, v = k.studio, L = k.when, mix = t.mix;
   var CUSTOMER = { pose: 'phone', top: '#5E9698', topD: '#4A7C7E', hair: '#2B2B33', cut: 'short', skin: '#A97C5F', pants: '#3F4B66', pantsD: '#323D56' }, HERE = { x: 186, y: 1000, z: 9.4 };
-  var A0 = { x: 860, y: 452, z: -140, rx: -8, ry: -44, s: .9 }, A = { x: 846, y: 456, rx: -15, ry: -13, s: .92 }, Z = { x: 926, y: 340, rx: -15, ry: -13, s: .73 };
+  var A0 = { x: 860, y: 452, z: -140, rx: -8, ry: -44, s: .9 }, A = { x: 846, y: 492, rx: -15, ry: -13, s: .92 }, Z = { x: 926, y: 340, rx: -15, ry: -13, s: .73 };
   S[1] = function () {
     var s = v.light(), card = function (id, kind) { return v.solid(id, 'No credit<br>cards', 172, 96, kind, { d: 20, fs: 30, r: 18 }); };
     s += v.person('c1p', CUSTOMER, { on: 0, off: 6 }, HERE) + v.person('c1q', Object.assign({}, CUSTOMER, { mood: 'sad' }), { on: 5, off: 6, wait: '@wrong' }, HERE);
@@ -10,8 +10,8 @@
     s += v.scene(v.shade('c1g', 900, 90, .13) + t.track('c1') + card('c1h', 'blue') + card('c1k', 'clay'), { on: 0 }, 'c1c');
     s += v.says(326, 44, ['Can I pay with', 'a credit card?'], { on: 1, off: 6, wait: '@can' }, { size: 30, tail: 40 });
     s += v.note(560, 290, 'It finds the right page', { on: 2, off: 3, wait: '@finds' });
-    s += v.sheet(650, 44, 380, 178, 'Help bot', { on: 4, off: 6, wait: '@model' }, 1) + v.typing('c1d', 684, 146, { on: 4, off: '4@yes', wait: '@model+200' });
-    s += v.words(682, 106, 42, ['Yes, with Visa', 'or Mastercard'], { on: 4, off: 6, wait: '@yes' }) + v.sure(966, 60, { on: 5, off: 6, wait: '@sure' }) + v.stamp(888, 206, 'Wrong', { on: 5, off: 6, wait: '@wrong' });
+    s += v.sheet(384, 192, 360, 178, 'Help bot', { on: 4, off: 6, wait: '@model' }, 1) + v.typing('c1d', 418, 294, { on: 4, off: '4@yes', wait: '@model+200' });
+    s += v.words(416, 254, 42, ['Yes, with Visa', 'or Mastercard'], { on: 4, off: 6, wait: '@yes' }) + v.sure(680, 208, { on: 5, off: 6, wait: '@sure' }) + v.stamp(762, 190, 'Wrong', { on: 5, off: 6, wait: '@wrong' });
     s += v.name(84, 78, ['Grounded', 'answer'], ['The model writes only', 'from the pages that you give'], { on: 6, wait: 150 }, '@model', 102) + v.promise(92, 474, [['Connect search and model', '@connect'], ['Let the bot refuse', '@refuse'], ['Show its real sources', '@show']], 7);
     var at = function (C, x, y, z) { return t.trackAt(C, x, y, z); }, IN = at(A, -296, 12, -44), OUT = at(A, -150, 14, 0), EDGE = at(A, -58, 14, 0), GOAL = at(Z, 142, 14, 0), F = { x: 790, y: 588, z: 50, rx: 34, rz: -8, s: .92 }, FZ = { x: 836, y: 560, z: 40, rx: 30, rz: -8, s: .78 };
     function place(C, mid) { t.trackList('c1', C, function () { return mid; }).forEach(function (b) { v.move(b.id, false, [[0, b.at(0) || { x: 0, y: 0, o: 0 }]]); }); v.move('c1g', false, [[0, { x: C.x, y: C.y + 150 * C.s, z: -260, s: C.s }]]); }
