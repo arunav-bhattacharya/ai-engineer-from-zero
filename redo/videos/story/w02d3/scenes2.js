@@ -48,18 +48,29 @@
 
   // step 13: the plan. 608 px for 4,096 tokens
   S[13] = function () {
-    var Z = PW / 4096, Y = 156, H = 74, a = PX + 600 * Z, b = a + 80 * Z, n = 450 * Z, e = PX + PW - 500 * Z, i, SY = 262, N = [2, 3, 7, 10, 11], w5 = L(5, '@five', 0);
+    // the same tray of glass, 4,096 tokens long: first the room for the answer, then the parts that must be there, then as many notes as fit
+    var v = k.studio, Z = 580 / 4096, W = 580, H = 70, SY = 262, N = [2, 3, 7, 10, 11], w5 = L(5, '@five', 0), ORDER = [3, 2, 7, 10, 11], i;
+    var P = { x: PX + W / 2 + 12, y: 205, rx: -14, ry: -7 }, at = function (from, tok, more) { return v.on(P, Object.assign({ x: -W / 2 + (from + tok / 2) * Z, y: 1, z: -14 }, more)); };
+    var B13 = [['a', v.icon('<path d="M5 4.500h14a2 2 0 0 1 2 2v8.500a2 2 0 0 1-2 2h-6.500L8 20.500V17H5a2 2 0 0 1-2-2V6.500a2 2 0 0 1 2-2z"/>', 28, '#2F6B4C').replace('margin-left:auto', ''), 3596, 500, 'mint', 20, 2], ['i', v.icon('doc', 28, '#4B3A78').replace('margin-left:auto', ''), 0, 600, 'violet', 20, 3], ['q', '', 600, 80, 'blue', 0, 3]]; for (i = 0; i < 5; i++) B13.push(['n' + i, 'Note', 680 + i * 450, 450, 'sand', 20, 5]);
     var s = u.list(QS, [old, { now: [1], num: z, q: [1, 0], ans: [5, '@five'] }, { now: [6], num: z, q: [6, 0], ans: [7, '@closest'] }, { num: z }, { num: z }]);
-    s += w.txt(PX, 134, 'The window: 4,096 tokens', { on: 0 }, B) + t.frame(PX - 5, Y - 8, PW + 10, H + 16, { on: 0 });
-    s += t.block(e, Y, 500 * Z, H, C3.ans, { on: 2, now: ['2@answer'], wait: '@answer' }) + t.block(PX, Y, 600 * Z, H, C3.ins, { on: 3, now: ['3@instructions'], wait: '@instructions' }) + t.block(a, Y, 80 * Z, H, '#9DB3DC', { on: 3, now: ['3@question'], wait: '@question' });
-    for (i = 0; i < 6; i++) { var x = b + i * n; if (i < 5) s += t.block(x, Y, n, H, C3.note, { on: 5, now: ['5@five'], wait: w5 + i * 170 }, '') + part(text(x + n / 2, Y + H / 2 + 8, 'Note', { a: 'middle' }), KP({ on: 5, off: '7@notes', wait: w5 + i * 170 })) + part(text(x + n / 2, Y + H / 2 + 8, [3, 2, 7, 10, 11][i], { a: 'middle', s: w.bold }), KP({ on: 7, wait: '@notes' })); s += part('<rect x="' + (x + 3) + '" y="' + (Y + 2) + '" width="' + (n - 6) + '" height="' + (H - 4) + '" rx="5" fill="none" stroke="#8793AC" stroke-width="1.5" stroke-dasharray="6 6"/>' + (i < 5 ? text(x + n / 2, Y + H / 2 + 8, i + 1, { a: 'middle', c: 'k' }) : ''), KP({ on: 4, off: i < 5 ? '5@five+' + i * 170 : 99, wait: L(4, '@enough', 0) + i * 110 })); }
-    s += part(text(b + 5.5 * n, Y + H / 2 + 8, 'Free', { a: 'middle', c: 'k' }), KP({ on: 5, wait: '@free' }));
+    s += v.scene(v.glass('g13w', W + 20, H + 24, '', { d: 66, r: 20, e: 6 }) + B13.map(function (b, m) { return v.solid('g13' + b[0], b[1], Math.max(8, b[3] * Z - 4), H, b[4], { fs: b[5], d: 40 }) + (m > 2 ? v.solid('g13x' + b[0], ORDER[m - 3], b[3] * Z - 4, H, ORDER[m - 3] === 3 ? 'blue' : 'sand', { fs: 24, d: 40 }) : ''); }).join(''), { on: 0 }, 'g13c', [2600, '70% 30%']) + w.txt(PX, 128, 'The window: 4,096 tokens', { on: 0 }, B);
+    s += part(text(PX + (680 + 5 * 450 + 333) * Z + 6, 214, 'Free', { a: 'middle', c: 'k' }), KP({ on: 5, wait: '@free' }));
     s += part('<rect class="sheet" x="' + PX + '" y="' + SY + '" width="' + PW + '" height="208" rx="12"/>', KP({ on: 1, wait: '@how' }));
     [['1. Room for the answer', '500', C3.ans, 2, '@answer', '@five'], ['2. Instructions', '600', C3.ins, 3, '@six', '@six'], ['3. Question', '80', '#9DB3DC', 3, '@eighty', '@eighty'], ['4. Left for the notes', '2,916', C3.note, 4, '@left', '@two']].forEach(function (r, i) { var y = SY + 32 + i * 48; s += part('<rect class="hl" x="' + (PX + 10) + '" y="' + (y - 22) + '" width="' + (PW - 20) + '" height="44" rx="8"/><rect x="' + (PX + 24) + '" y="' + (y - 11) + '" width="22" height="22" rx="5" fill="' + r[2] + '" stroke="#8793AC" stroke-width="1.1"/>' + text(PX + 62, y + 8, r[0], i === 3 ? B : {}) + text(PX + PW - 28, y + 8, r[1], { a: 'end', s: w.bold }), KP({ on: r[3], now: [r[3] + r[4]], wait: r[4] })); });
     s += w.txt(PX, 510, 'The 12 notes of the case', { on: 6, wait: 0 }, B);
     for (i = 0; i < 12; i++) { var p = PX + i * 51.2, q = N.indexOf(i + 1) > -1; s += part('<rect class="card" x="' + p + '" y="528" width="45" height="44" rx="8"/>' + text(p + 22.5, 558.2, i + 1, { a: 'middle' }), { on: 6, now: q ? ['7@closest', 8] : [], wait: i * 50 }); }
     s += part(label(0, 612, 'Note 3 is the first', [PX + 2 * 51.2 + 22, 574], { left: PX + 60 }), { on: 7, now: ['7@three'], wait: '@three' }) + part(label(0, 612, 'Lesson: Embeddings', null, { right: PX + PW }), { on: 8, now: ['8@embeddings'], wait: '@embeddings' });
-    return { s: s, dy: 4 };
+    var none = { x: 0, y: 0, o: 0 };
+    function rest(n) { v.move('g13w', false, [[0, P]]); B13.forEach(function (b, m) { v.move('g13' + b[0], false, [[0, n >= b[6] && !(m > 2 && n >= 7) ? at(b[2], b[3]) : none]]); if (m > 2) v.move('g13x' + b[0], false, [[0, n >= 7 ? at(b[2], b[3]) : none]]); }); }
+    var go = {}; [0, 1, 4, 6, 8].forEach(function (n) { go[n] = function () { rest(n); }; });
+    go[2] = function (mv) { rest(2); v.move('g13a', mv, v.drop(at(3596, 500), L(2, '@answer', 100))); };
+    go[3] = function (mv) { rest(3); v.move('g13i', mv, v.drop(at(0, 600), L(3, '@instructions', 100))); v.move('g13q', mv, v.drop(at(600, 80), L(3, '@question', 100))); };
+    go[5] = function (mv) { rest(5); B13.slice(3).forEach(function (b, m) { v.move('g13' + b[0], mv, v.drop(at(b[2], b[3]), w5 + m * 170)); }); };
+    // each note turns over and shows its number; note three is the blue one
+    go[7] = function (mv) { rest(7); if (!mv) return; var a = L(7, '@notes', 0), three = L(7, '@three', 100); B13.slice(3).forEach(function (b, m) { var q = at(b[2], b[3]), t = a + m * 130, up = Object.assign({}, q, { y: q.y - 16, z: q.z + 40 });
+      v.move('g13' + b[0], true, [[0, q], [t, q, v.IN], [t + 230, Object.assign({}, up, { ry: q.ry + 84 })], [t + 240, Object.assign({}, up, { ry: q.ry + 84, s: .001 })], [t + 900, Object.assign({}, q, { s: .001 })]]);
+      v.move('g13x' + b[0], true, [[0, Object.assign({}, up, { ry: q.ry - 84, s: .001 })], [t + 230, Object.assign({}, up, { ry: q.ry - 84, s: .001 })], [t + 240, Object.assign({}, up, { ry: q.ry - 84 }), v.OUT], [t + 620, q], [Math.max(t + 640, three), q, v.IO], [Math.max(t + 640, three) + 260, m ? q : Object.assign({}, q, { y: q.y - 14, z: q.z + 40 }), v.IO], [Math.max(t + 640, three) + 640, q]]); }); };
+    return { s: s, dy: 4, go: go };
   };
 
   // step 14: the answer, the two numbers, the test, the pull request
@@ -100,13 +111,20 @@
   S[17] = function () {
     var s = '', X = 96, WX = 290, WW = 540, Y = 176, H = 104, TY = 420, V = [X + 28, X + 330, X + 560, X + 830];
     s += w.win(X, 122, 150, 220, 'App', 'chat', { on: 0, now: ['2@app', '5@app'] }) + part(text(X + 75, 222, 'Instructions', { a: 'middle' }) + text(X + 75, 262, 'Best notes', { a: 'middle' }) + text(X + 75, 302, 'Question', { a: 'middle' }), KP({ on: 2, wait: '@instructions' }));
-    s += w.ar('M254,' + (Y + 52) + ' H270', [282, Y + 52], { on: 2, now: ['2@sends'], wait: '@sends' }) + w.txt(WX, Y - 26, 'Context window', { on: 1, wait: 300 }, B) + part('<rect class="hl" x="' + (WX - 8) + '" y="' + (Y - 18) + '" width="' + (WW + 16) + '" height="' + (H + 36) + '" rx="14"/>', KP({ on: 1, now: ['3@window'], wait: 300 })) + t.frame(WX, Y - 10, WW, H + 20, { on: 1, wait: 300 });
-    [['Instructions', C3.ins, 8, 146, '@instructions'], ['Best notes', C3.note, 158, 140, '@best'], ['Question', '#C3D3EE', 302, 114, '@question'], ['Answer', C3.ans, 420, 112, 0]].forEach(function (r, i) { s += t.block(WX + r[2], Y, r[3], H, r[1], { on: i === 3 ? 3 : 2, now: [i === 3 ? '3@answer' : '2' + r[4]], wait: i === 3 ? '@answer' : r[4] }, text(WX + r[2] + r[3] / 2, Y + H / 2 + 8, r[0], { a: 'middle' })); });
+    s += w.ar('M254,' + (Y + 52) + ' H270', [282, Y + 52], { on: 2, now: ['2@sends'], wait: '@sends' }) + w.txt(WX + 12, Y - 34, 'Context window', { on: 1, wait: 300 }, B);
+    var v = k.studio, P = { x: WX + WW / 2 + 2, y: Y + H / 2, rx: -13, ry: -8 }, B17 = [['i', 'Instructions', 140, 'violet', '@instructions', 2], ['n', 'Best notes', 132, 'sand', '@best', 2], ['q', 'Question', 112, 'sky', '@question', 2], ['a', 'Answer', 104, 'mint', '@answer', 3]], px = -WW / 2 + 22, none = { x: 0, y: 0, o: 0 };
+    B17.forEach(function (b) { b.push(px + b[2] / 2); px += b[2] + 3; }); var at = function (b) { return v.on(P, { x: b[6], y: 1, z: -16 }); };
+    s += v.scene(v.glass('g17w', WW - 14, H + 14, '', { d: 74, r: 22, e: 7 }) + B17.map(function (b) { return v.solid('g17' + b[0], b[1], b[2], H - 14, b[3], { fs: 22, d: 46 }); }).join(''), { on: 1, wait: 300 }, 'g17c', [2600, '45% 30%']);
     s += w.ar('M838,' + (Y + 52) + ' H866', [878, Y + 52], { on: 3, wait: 0 }) + w.net(958, Y + 34, .84, 'm16', { on: 1, now: ['3@answer'], wait: 600 }, 'Model');
     s += part(label(560, 338, 'Too long: a cut, no error'), { on: 4, now: ['4@cut'], wait: '@cut' });
     s += w.card(1050, 150, 134, ['Log', 'Sent', 'Read'], { on: 5, now: ['5@two'], wait: '@compares' });
     s += part(k.paper(X, TY, 1088, 210, 'Your turn: one call in your own project', NAVY), KP({ on: 6, now: [], wait: '@open' }));
     ['Call', 'Window', 'You send', 'The model reads'].forEach(function (h, i) { var wd = ['6@one', '7@window', '7@send', '7@reads'][i].split('@'), o = { on: +wd[0], wait: '@' + wd[1] }, o2 = { on: +wd[0], wait: L(+wd[0], '@' + wd[1], 0) + 300 }; s += w.txt(V[i], TY + 100, h, o, { c: 'k' }) + w.txt(V[i], TY + 142, ['Support app', '4,096', '2,930', '2,950'][i], o2) + w.txt(V[i], TY + 184, ['Your call', '?', '?', '?'][i], o2, i ? { c: 'badt', s: w.bold } : B); });
-    return { s: s, dy: 6, go: { 3: function (mv) { k.pulse('m16', mv, [L(3, '@answer', 0)]); } } };
+    function rest(n) { v.move('g17w', false, [[0, P]]); B17.forEach(function (b) { v.move('g17' + b[0], false, [[0, n >= b[5] ? at(b) : none]]); }); }
+    var go = {}; [0, 1, 5, 6, 7].forEach(function (n) { go[n] = function () { rest(n); }; });
+    go[2] = function (mv) { rest(2); B17.slice(0, 3).forEach(function (b) { v.move('g17' + b[0], mv, v.drop(at(b), L(2, b[4], 100))); }); };
+    go[3] = function (mv) { rest(3); v.move('g17a', mv, v.drop(at(B17[3]), L(3, '@answer', 200))); v.glow('g17wr', mv, L(3, '@window', 100), 1500); k.pulse('m16', mv, [L(3, '@answer', 0)]); };
+    go[4] = function (mv) { rest(4); v.glow('g17wr', mv, L(4, '@cut', 200), 1500); };
+    return { s: s, dy: 6, go: go };
   };
 })();
