@@ -6,7 +6,7 @@
    "title": "A team for one bill",
    "beats": [
     {
-     "text": "Nina asks her bill app to pay her power bill in full."
+     "text": "A customer asks the bill app to pay a power bill in full."
     },
     {
      "text": "A clerk agent finds the bill, and a planner agent proposes a payment."
@@ -50,7 +50,7 @@
      "text": "Each agent reads the whole chat, adds one message, and then the next one speaks."
     },
     {
-     "text": "A stop rule ends the chat, for example after six messages."
+     "text": "A stop rule ends the chat, for example when the planner has a proposal."
     }
    ],
    "rule": [
@@ -60,13 +60,32 @@
    ]
   },
   {
+   "title": "Each agent reads everything again",
+   "beats": [
+    {
+     "text": "In turn one, the clerk reads only the request of the customer."
+    },
+    {
+     "text": "In turn two, the planner reads the request and the message of the clerk."
+    },
+    {
+     "text": "With each turn, the pile grows, and the model gets all of it again."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Cost",
+    "You pay for each read, also for text that the framework adds."
+   ]
+  },
+  {
    "title": "Your code keeps the money",
    "beats": [
     {
      "text": "In both styles, the agents only read and propose, and they cannot pay."
     },
     {
-     "text": "Your code checks the bill and the amount, and then Nina says yes."
+     "text": "Your code checks the bill and the amount, and then the customer says yes."
     },
     {
      "text": "Only now does your code pay the $84.20.",
@@ -86,10 +105,10 @@
    "title": "One job, four builds",
    "beats": [
     {
-     "text": "Your own loop does the job of Nina with one agent and three model calls."
+     "text": "Your own loop does the job with one agent and three model calls."
     },
     {
-     "text": "LangGraph draws the steps as a graph, and it can pause for her yes."
+     "text": "LangGraph draws the steps as a graph, and it can pause for a yes."
     },
     {
      "text": "The crew and the group chat use two agents, and they also need three calls."
@@ -111,7 +130,7 @@
      "text": "In a payment, each step needs the step before, so one agent with tools is enough."
     },
     {
-     "text": "A second agent reads the context again, and you pay for each read."
+     "text": "A second agent makes a wrong answer harder to trace."
     },
     {
      "text": "So take a team only for parallel parts that a checker can verify."
@@ -121,6 +140,25 @@
     "next",
     "Rule",
     "Start with one agent. Add a second one only for parallel work."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Set one cap for each agent, and one for the full chat."
+    },
+    {
+     "text": "Only the planner can end the chat, so a word of the clerk does nothing."
+    },
+    {
+     "text": "No agent gets the pay tool, also when the framework can ask a person."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Build the job with one agent first. Then you have a number to beat."
    ]
   }
  ]

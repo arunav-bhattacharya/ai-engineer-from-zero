@@ -1,6 +1,6 @@
-/* w09d5 · Durable agents with Temporal: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w09d5.tour.json). A star: the program that pays in the middle (in step 4 the server, in step 6 your agent), and four
-   places around it: `tl`, `tr`, `bl`, `br`. Rosa stands at `tr` in each step. Each step is data: objects, links and beats. */
+/* w09d5 · Durable agents with Temporal: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w09d5.tour.json). A star: the program that pays in the middle (in step 5 the server, in step 7 your agent), and four
+   places around it: `tl`, `tr`, `bl`, `br`. The customer stands at `tr` in each step. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // ask: the bubble of the person at `tr`, [x, y, wrap width, tail]
@@ -11,14 +11,14 @@
   // outline, drawing, and how far a note stands over the centre of the object
   var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], ledger: ['ledger', 'Ledger', 38],
     glass: ['hourglass', 'Hourglass', 34], server: [function (x, y) { return G.server(x, y, 40, 2); }, 'Server', 60], key: ['key', 'Key', 34] };
-  var ROSA = ['Rosa', 'person', { role: 'customer', cut: 'bun', bun: true, hair: '#6E6A6B', shirt: '#B4705A', skin: '#C79A78', wears: 'cardigan' }];
+  var ROSA = ['Customer', 'person', { role: 'customer', cut: 'crop', hair: '#3A2A22', shirt: '#4F8A8B', skin: '#B98463', wears: 'jumper' }];
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var PAY = ['Payments', 'form', { rows: [{}, {}] }], ONE = { rows: [r('$96.50', 'ok'), {}] }, TWO = { rows: [r('$96.50', 'ok'), r('$96.50', 'bad')] };
   var ML = ['ml', 'tl', 'hub', 'both'], RW = ['rw', 'tr', 'hub', 'both'], WP = ['wp', 'hub', 'bl'], WH = ['wh', 'hub', 'br', 'both'];
   var STEP = [
     { t: 'The memory is empty', obj: { hub: ['Program', 'app'], tl: ['Model', 'model', { mat: 'blue' }], tr: ROSA, bl: PAY, br: ['Its memory', 'form', { rows: [r('question', 'ok'), r('bill', 'ok'), {}] }] },
       links: [ML, RW, WP, WH],
-      label: 'Rosa asks a program to pay her wool bill of $96.50. The program sends the payment and crashes. Its memory is empty, so it does each step again, and the table has two payments.',
+      label: 'A customer asks a program to pay a wool bill of $96.50. The program sends the payment and crashes. Its memory is empty, so it does each step again, and the table has two payments.',
       beats: [
         { hi: 'tr', hot: 'rw ml', ask: 'Pay my wool bill, please.', go: [['rw', 'req'], ['ml', 'msg', 1000, 1]] },
         { hi: 'hub', hot: 'wp', set: { br: { rows: [r('question', 'ok'), r('bill', 'ok'), r('yes', 'ok')] }, bl: ONE, hub: { mat: 'orange' } }, note: { hub: ['crash', 'danger'] }, go: [['wp', 'msg']] },
@@ -26,7 +26,7 @@
         { hi: 'bl', hot: 'wp', set: { bl: TWO }, note: { bl: ['paid two times', 'danger'] }, go: [['wp', 'poison']] }] },
     { t: 'Save each finished step', obj: { hub: ['Worker', 'app'], tl: ['Model', 'model', { mat: 'blue' }], tr: ROSA, bl: ['Bills', 'docs'], br: ['History', 'ledger', { rows: 1 }] },
       links: [ML, RW, ['wp', 'hub', 'bl', 'both'], WH],
-      label: 'A worker does the steps, and a history on a server keeps each result: the search, the bill and the request for the payment. Then the run waits for Rosa.',
+      label: 'A worker does the steps, and a history on a server keeps each result: the search, the bill and the request for the payment. Then the run waits for the customer.',
       beats: [
         { hi: 'br', hot: 'wh', note: { br: ['on the server', 'violet'] }, go: [['wh', 'mine']] },
         { hi: 'tl br', hot: 'ml wh', set: { br: { rows: 4 } }, note: { tl: ['search: wool', 'sand'] }, go: [['ml', 'mine'], ['wh', 'mine', 1000]] },
@@ -40,14 +40,6 @@
         { hi: 'hub br', hot: 'wh', set: { hub: { mat: 'green', name: 'New worker' } }, note: { hub: ['reads from the top', 'violet'] }, go: [['wh', 'mine', 0, 1], ['wh', 'mine', 400, 1], ['wh', 'mine', 800, 1]] },
         { hi: 'tl', hot: 'wh', note: { tl: ['asked 0 times', 'mint'] } },
         { hi: 'hub', hot: 'wh', set: { hub: { mat: 'orange', name: 'Changed code' } }, note: { hub: ['error, no payment', 'danger'] }, go: [['wh', 'poison', 0, 1]] }] },
-    { t: 'The wait for a yes', obj: { hub: ['Server', 'server', { a: 40, units: 2 }], tl: ['Worker', 'app'], tr: ROSA, bl: ['24 hours', 'glass'], br: ['History', 'ledger', { rows: 10 }] },
-      links: [['ws', 'tl', 'hub', 'both'], ['rs', 'tr', 'hub', 'both'], ['ts', 'bl', 'hub'], ['sh', 'hub', 'br']],
-      label: 'The server keeps the wait and its deadline of 24 hours. Rosa says yes in the evening. The worker refuses a yes with an old number, and the history does not keep it. No answer means no.',
-      beats: [
-        { hi: 'hub bl', hot: 'ts', note: { hub: ['keeps the wait', 'violet'], tl: ['can be off', 'sand'] }, go: [['ts', 'msg']] },
-        { hi: 'tr', hot: 'rs ws', ask: 'Yes, pay it.', note: { tl: ['pays now', 'mint'] }, go: [['rs', 'back'], ['ws', 'back', 1000, 1]] },
-        { hi: 'tl br', hot: 'rs ws', ask: null, note: { tl: ['refuses an old yes', 'danger'], br: ['not written', 'sand'] }, go: [['rs', 'poison'], ['ws', 'poison', 1000, 1]] },
-        { hi: 'bl', hot: 'ts', set: { bl: { fill: 1 } }, note: { bl: ['no answer is a no', 'danger'] }, go: [['ts', 'poison']] }] },
     { t: 'The open step', obj: { hub: ['Worker', 'app'], tl: ['Key', 'key'], tr: ROSA, bl: PAY, br: ['History', 'ledger', { rows: 10 }] },
       links: [['kw', 'tl', 'hub'], RW, ['wp', 'hub', 'bl', 'both'], WH],
       label: 'The worker crashes after the payment and before the history has the result. The server gives the payment to a worker again. Without a key, there are two payments. With a key, there is one.',
@@ -56,13 +48,35 @@
         { hi: 'br hub', hot: 'wh', set: { hub: { mat: 'green', name: 'New worker' } }, note: { hub: ['pay it again', 'violet'] }, go: [['wh', 'msg', 0, 1]] },
         { hi: 'bl', hot: 'wp', set: { bl: TWO }, note: { bl: ['two payments', 'danger'], tl: ['no key', 'danger'] }, go: [['wp', 'poison']] },
         { hi: 'tl bl', hot: 'kw wp wh', set: { bl: ONE }, note: { tl: ['one per payment', 'mint'], bl: ['one payment', 'mint'], hub: null, br: ['result saved', 'mint'] }, go: [['kw', 'back'], ['wp', 'back', 1000, 1], ['wh', 'back', 2000]] }] },
+    { t: 'The wait for a yes', obj: { hub: ['Server', 'server', { a: 40, units: 2 }], tl: ['Worker', 'app'], tr: ROSA, bl: ['24 hours', 'glass'], br: ['History', 'ledger', { rows: 10 }] },
+      links: [['ws', 'tl', 'hub', 'both'], ['rs', 'tr', 'hub', 'both'], ['ts', 'bl', 'hub'], ['sh', 'hub', 'br']],
+      label: 'The server keeps the wait and its deadline of 24 hours. The customer says yes in the evening. The worker refuses a yes with an old number, and the history does not keep it. No answer means no.',
+      beats: [
+        { hi: 'hub bl', hot: 'ts', note: { hub: ['keeps the wait', 'violet'], tl: ['can be off', 'sand'] }, go: [['ts', 'msg']] },
+        { hi: 'tr', hot: 'rs ws', ask: 'Yes, pay it.', note: { tl: ['pays now', 'mint'] }, go: [['rs', 'back'], ['ws', 'back', 1000, 1]] },
+        { hi: 'tl br', hot: 'rs ws', ask: null, note: { tl: ['refuses an old yes', 'danger'], br: ['not written', 'sand'] }, go: [['rs', 'poison'], ['ws', 'poison', 1000, 1]] },
+        { hi: 'bl', hot: 'ts', set: { bl: { fill: 1 } }, note: { bl: ['no answer is a no', 'danger'] }, go: [['ts', 'poison']] }] },
+    { t: 'One retry layer', obj: { hub: ['Worker', 'app'], tl: ['Model', 'model', { mat: 'blue' }], tr: ROSA, bl: ['Waits', 'glass'], br: ['History', 'ledger', { rows: 10 }] },
+      links: [ML, RW, ['tw', 'bl', 'hub'], WH],
+      label: 'The model server is down, and the call of the worker fails. Temporal tries the step again after 2, 4, 8, 16 and 30 seconds. Then the model is there again, and the same run goes on.',
+      beats: [
+        { hi: 'tl', hot: 'ml', set: { tl: { mat: 'orange' } }, note: { tl: ['down', 'danger'] }, go: [['ml', 'poison', 0, 1]] },
+        { hi: 'bl hub', hot: 'tw ml', note: { bl: ['2, 4, 8, 16, 30 s', 'violet'], hub: ['tries again', 'sand'] }, go: [['tw', 'msg'], ['ml', 'poison', 1000, 1]] },
+        { hi: 'tl br', hot: 'ml wh', set: { tl: { mat: 'blue' } }, note: { tl: ['there again', 'mint'], hub: ['the same run', 'mint'] }, go: [['ml', 'mine'], ['wh', 'mine', 1000]] }] },
     { t: 'When you need it', obj: { hub: ['Your agent', 'app'], tl: ['It only reads', 'docs'], tr: ROSA, bl: ['It pays', 'key'], br: ['It waits', 'ledger', { rows: 10 }] },
       links: [['a1', 'hub', 'tl'], ['a2', 'hub', 'bl'], RW, ['a3', 'hub', 'br']],
       label: 'Three kinds of job. A job that only reads can start again. A job that pays needs a key. A job that waits for a person needs a saved history too.',
       beats: [
         { hi: 'tl', hot: 'a1', note: { tl: ['start again', 'mint'] }, go: [['a1', 'msg']] },
         { hi: 'bl', hot: 'a2', note: { bl: ['a key', 'violet'] }, go: [['a2', 'msg']] },
-        { hi: 'br tr', hot: 'a3 rw', note: { br: ['key + history', 'violet'] }, go: [['rw', 'msg', 0, 1], ['a3', 'mine']] }] }
+        { hi: 'br tr', hot: 'a3 rw', note: { br: ['key + history', 'violet'] }, go: [['rw', 'msg', 0, 1], ['a3', 'mine']] }] },
+    { t: 'Dos and don’ts', obj: { hub: ['Worker', 'app'], tl: ['Test', 'form', { rows: [{}, {}] }], tr: ROSA, bl: PAY, br: ['History', 'ledger', { rows: 10 }] },
+      links: [['tt', 'tl', 'hub'], RW, WP, WH],
+      label: 'A test stops the worker on purpose and counts the payments: one. No API key goes into the history. Old runs keep the old code.',
+      beats: [
+        { hi: 'tl bl', hot: 'tt wp', set: { hub: { mat: 'orange' }, tl: { rows: [r('stop', 'ok'), r('count', 'ok')] }, bl: ONE }, note: { tl: ['stop it on purpose', 'violet'], bl: ['one payment', 'mint'] }, go: [['tt', 'req'], ['wp', 'msg', 1000]] },
+        { hi: 'br', hot: 'wh', set: { hub: { mat: 'blue' } }, note: { br: ['no API key', 'danger'] }, go: [['wh', 'mine']] },
+        { hi: 'hub', hot: 'wh', note: { hub: ['old code for old runs', 'mint'] }, go: [['wh', 'mine', 0, 1]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

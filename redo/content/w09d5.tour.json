@@ -6,10 +6,10 @@
    "title": "The memory is empty",
    "beats": [
     {
-     "text": "Rosa asks the assistant in her app to pay her wool bill."
+     "text": "A customer asks the assistant in the app to pay a wool bill."
     },
     {
-     "text": "She says yes, the program sends the payment, and then it crashes."
+     "text": "The customer says yes, the program sends the payment, and then a deploy stops it."
     },
     {
      "text": "Its memory is empty now, so it does each step again from the start."
@@ -28,7 +28,7 @@
    "title": "Save each finished step",
    "beats": [
     {
-     "text": "Now a server outside the program keeps a history, like the ticks on a knitting pattern."
+     "text": "Now a server outside the program keeps a history of the finished steps."
     },
     {
      "text": "The model asks for a search, and the history keeps this reply."
@@ -37,7 +37,7 @@
      "text": "The tool finds the bill, and the history keeps this result too."
     },
     {
-     "text": "Then the model asks for the payment, and the run waits for Rosa."
+     "text": "Then the model asks for the payment, and the run waits for the customer."
     }
    ],
    "rule": [
@@ -56,8 +56,8 @@
      "text": "A new worker runs the code from the top, and it takes each saved result."
     },
     {
-     "text": "It asks the model 0 times before the yes, in 28 of 28 tries.",
-     "say": "It asks the model zero times before the yes, in twenty-eight of twenty-eight tries."
+     "text": "It asks the model 0 times before the decision, in 28 of 28 tries.",
+     "say": "It asks the model zero times before the decision, in twenty-eight of twenty-eight tries."
     },
     {
      "text": "If the code changes under a waiting run, the worker stops with an error."
@@ -67,29 +67,6 @@
     "warn",
     "Rule",
     "Workflow code must take the same way each time. Take the clock and random ids from Temporal."
-   ]
-  },
-  {
-   "title": "The wait for a yes",
-   "beats": [
-    {
-     "text": "The server keeps the wait and its deadline, so no worker must run."
-    },
-    {
-     "text": "In the evening, Rosa says yes to this one request."
-    },
-    {
-     "text": "A yes with an old number is refused, and the history does not keep it."
-    },
-    {
-     "text": "If she does not answer in 24 hours, that means no.",
-     "say": "If she does not answer in twenty-four hours, that means no."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Tip",
-    "Send the yes as an Update with a validator. The person gets an answer back."
    ]
   },
   {
@@ -115,6 +92,48 @@
    ]
   },
   {
+   "title": "The wait for a yes",
+   "beats": [
+    {
+     "text": "The server keeps the wait and its deadline, so no worker must run."
+    },
+    {
+     "text": "In the evening, the customer says yes to this one request."
+    },
+    {
+     "text": "A yes with an old number is refused, and the history does not keep it."
+    },
+    {
+     "text": "No answer in 24 hours means no.",
+     "say": "No answer in twenty-four hours means no."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Send the yes as an Update with a validator. The person gets an answer back."
+   ]
+  },
+  {
+   "title": "One retry layer",
+   "beats": [
+    {
+     "text": "The model server is down, so the call of the worker fails."
+    },
+    {
+     "text": "Temporal tries this step again, and each wait is longer than the last one."
+    },
+    {
+     "text": "The model is there again, and the same run goes on."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Rule",
+    "Switch off the retries of the model library. Two layers multiply the calls."
+   ]
+  },
+  {
    "title": "When you need it",
    "beats": [
     {
@@ -124,13 +143,32 @@
      "text": "A job that pays or writes needs a key for each write."
     },
     {
-     "text": "A job that waits for a person, like Rosa, needs a saved history too."
+     "text": "A job that waits for a person needs a saved history too."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "Save each finished step, and make the open step safe to repeat."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "The team stops a worker on purpose in a test, and counts the payments."
+    },
+    {
+     "text": "No API key goes into the input, because the history keeps it."
+    },
+    {
+     "text": "Old runs keep the old code until they are finished."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Ask at each step: what happens if the program stops here, and starts again?"
    ]
   }
  ]

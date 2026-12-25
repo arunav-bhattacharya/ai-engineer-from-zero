@@ -6,96 +6,115 @@
    "title": "What a framework packs",
    "beats": [
     {
-     "text": "Max wrote each part of this agent by hand."
+     "text": "Max builds the agent of a bill app with a framework: loop, pause and record are ready."
     },
     {
-     "text": "A framework packs the same parts into one import: the loop, the memory and the pauses."
+     "text": "A customer gets the question: pay $84.20? The customer says yes.",
+     "say": "A customer gets the question: pay eighty-four twenty? The customer says yes."
     },
     {
-     "text": "But it also sends the model text that Max never wrote."
+     "text": "Then the same question comes again, and nobody knows why."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Know what a framework sends to the model. Log the exact request."
+    "A framework also makes choices that you do not see."
    ]
   },
   {
    "title": "A pause that runs twice",
    "beats": [
     {
-     "text": "LangGraph runs the agent as a graph, and one step waits for a yes."
+     "text": "The first step sends the question and waits, and the saver keeps the state."
     },
     {
-     "text": "The run stops there, and a saver keeps its state."
+     "text": "The yes arrives, and LangGraph runs this step from its first line again."
     },
     {
-     "text": "After the yes, the step starts again from its first line, so an early write happens twice."
+     "text": "So Max splits it: one step sends, and the next one waits. Now one question goes out."
     }
    ],
    "rule": [
-    "warn",
-    "The trap",
-    "Put each write after the pause, or give it a key."
+    "next",
+    "Rule",
+    "Before a pause, change nothing in the world."
+   ]
+  },
+  {
+   "title": "A text that you did not write",
+   "beats": [
+    {
+     "text": "Now the agent can pass a chat to a second agent for refunds."
+    },
+    {
+     "text": "The library adds a tool to the request, with a name and a text of its own."
+    },
+    {
+     "text": "Max logs the request, so he sees this text before the customers feel it."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Save one full request, and compare it after each update."
    ]
   },
   {
    "title": "Two SDKs, two jobs",
    "beats": [
     {
-     "text": "The OpenAI library is a light loop, and Max brings the tools.",
-     "say": "The Open A I library is a light loop, and Max brings the tools."
+     "text": "With the SDK of OpenAI, Max brings his own tools."
     },
     {
-     "text": "A question about refunds can go from one agent to another agent."
+     "text": "It suits a team of agents, because one can hand the chat to the next."
     },
     {
-     "text": "The Claude library brings its own tools, for files and commands."
+     "text": "The SDK of Claude already has tools for files and commands."
     }
    ],
    "rule": [
-    "tip",
-    "Tip",
-    "For an agent that works on files and code, start with the Claude Agent SDK."
+    "insight",
+    "Key idea",
+    "The tools that the agent needs decide."
    ]
   },
   {
    "title": "For Java and Kotlin teams",
    "beats": [
     {
-     "text": "The services of Max run on Quarkus, in Kotlin."
+     "text": "In a Quarkus service, Max writes an interface, and the library writes the call."
     },
     {
-     "text": "LangChain4j makes the model call a normal part of such a service."
+     "text": "The service uses the same bill tools as before."
     },
     {
-     "text": "Temporal keeps each run alive, as it does today."
+     "text": "Temporal keeps the long jobs alive, as it did without a model."
     }
    ],
    "rule": [
-    "next",
-    "Rule",
-    "Pick the tools that your team can already run and debug."
+    "warn",
+    "Watch out",
+    "Some of these modules are beta versions."
    ]
   },
   {
    "title": "Choose by the job",
    "beats": [
     {
-     "text": "Now Max can answer: any loop can sit in the middle."
+     "text": "For any loop, the approvals stay in the code of Max."
     },
     {
-     "text": "This agent moves money, so the approvals and the saved runs stay under his control."
+     "text": "A crash must not pay two times, so the durable run stays there too."
     },
     {
-     "text": "His tests check the results, and a log keeps each prompt."
+     "text": "The framework gets one hard part, and it can change later."
     }
    ],
    "rule": [
-    "insight",
-    "Key idea",
-    "Pick the loop for the job. Keep approvals, durability and evals yours."
+    "next",
+    "Rule",
+    "One framework for one hard part."
    ]
   }
  ]

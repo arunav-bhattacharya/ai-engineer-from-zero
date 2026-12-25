@@ -2,15 +2,15 @@
  "slug": "w09d5-concept",
  "lesson": "w09d5",
  "title": "Durable agents with Temporal",
- "claim": "Save the result of each step, and a crash repeats only the open step.",
- "idea": "The program behind Rosa's assistant crashes in the middle of a payment, and after the restart it does not know if the money went out. Rosa knits a large blanket and ticks each row on the pattern. When she hurts her hand, her sister reads the ticks, takes out the half row and knits only that row again. A durable agent does the same: a server keeps the result of each finished step, and a new worker continues at the open one.",
+ "claim": "Save the result of each step outside the program, and a crash repeats only the open step. A key makes this step safe.",
+ "idea": "A deploy stops a program in the middle of a payment. It forgets its steps, starts again, and the customer pays two times. Nina, the developer, knows a good answer from her mother, who puts a tick on her knitting pattern after each row, so that another person can take over. She moves the agent to Temporal: a server keeps the result of each finished step, and a new worker goes on at the open one. The payment gets a key, because an open step can run two times.",
  "map": [
   [
    "The workflow: code that says what comes next",
    "The pattern"
   ],
   [
-   "An activity: one model call or one tool call",
+   "An activity: one model call or one payment",
    "One row"
   ],
   [
@@ -22,24 +22,15 @@
    "The person with the needles"
   ],
   [
-   "A step that the crash stopped",
+   "The step that the crash stopped",
    "The half row"
-  ],
-  [
-   "The wait for a yes",
-   "The blanket in the bag until the customer picks the colour"
-  ],
-  [
-   "Changed code under a waiting run",
-   "A new pattern with one more row at the top"
   ]
  ],
  "limits": [
-  "A half row leaves nothing outside the room. A payment that a crash stopped can be out already, so it needs a key. Steps 12 and 13 say it.",
-  "A tick says only that a row is finished. The history keeps the full result. Step 7 says it.",
-  "The blanket, its rows and the wool bill are examples. The runs with the crash, the key, the changed code and the waits come from our computer with a local model and example money; the 28 tries come from the lesson."
+  "A half row leaves nothing outside the room. A payment that a crash stopped can be out already, so it needs a key. Steps 5, 11 and 12 say it.",
+  "The issue, the customer and the deploy are examples. The runs with the crash, the key, the changed code and the waits come from our computer with a local model and example money."
  ],
- "poster": "5.6",
+ "poster": "6.5",
  "say": {},
  "fine": [
   "thing",
@@ -53,239 +44,258 @@
  ],
  "steps": [
   {
-   "title": "The payment stops halfway",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Rosa with the chat of her bill app at the left, the model behind it, the payment service at the right. The bill, the yes, the payment goes out. Then the program crashes, and the end of the payment stays open.",
+   "title": "Paid two times",
+   "picture": "The finished steps of a payment stand as solid blocks on a glass plate, the memory of the program. A new version comes, the plate goes away, and all blocks fall. The program builds them again, and a second payment lands next to the first one and turns to clay. The name of the topic.",
+   "open": {
+    "problem": "A program that pays a bill stops in the middle. It forgets its steps, starts again, and pays a second time.",
+    "topic": "Durable execution",
+    "promise": "You see who remembers the finished steps, and what protects the one step that was open."
+   },
    "lines": [
-    "Rosa knits at home, and she needs more wool for a large blanket.",
-    "First she must pay her last wool bill, so she asks the assistant in her bill app.",
-    "The assistant is a program, and a model in it chooses each next step.",
-    "The model finds the bill: ninety-six dollars and fifty cents.",
-    "Rosa taps yes, and the program starts the payment.",
-    "Then the program crashes: it stops in the middle of the payment.",
-    "After a minute it runs again, but did the money go out?"
+    "A customer tells an AI assistant: pay my bill. It finds the bill, it asks, and it sends the money.",
+    "In this moment, the team puts a new version online, and the old program stops.",
+    "All that it knew was in its memory, and now this memory is empty.",
+    "The new program starts from the first step, and it pays the same bill again.",
+    "No error comes. Each program did its work, but the customer paid two times.",
+    "The cure is called durable execution: a run that goes on where it stopped.",
+    "You see who remembers the finished steps, and what protects the one step that was open."
    ]
   },
   {
-   "title": "The memory is empty",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "At the left the memory of the program with four finished things; the crash empties it. At the right the second start, step by step, and the table of payments with two rows.",
+   "title": "Two rows for one bill",
+   "picture": "Nina with the issue, the payments table with two rows, and the log that ends in the middle.",
    "lines": [
-    "The program kept everything in its memory: the question, the bill and the yes.",
-    "A crash empties this memory, so the program starts with nothing.",
-    "Rosa asks again, and the program does each step again from the start.",
-    "It asks the model again, and then it sends the payment again.",
-    "We tried this on our computer with example money.",
-    "After the second start, the table had two payments for one bill.",
-    "So how does a program find the place where it stopped?"
+    "Nina is the developer of this program, and she gets an issue: a customer paid two times.",
+    "She looks into the payments table, and she finds two rows for the same bill.",
+    "Then she reads the log. The first run ends in the middle, in the same minute as the deploy.",
+    "A deploy stops the old program and starts the new one, so for this run, it is like a crash.",
+    "The second run starts with step one, because nobody saved what was finished."
    ]
   },
   {
-   "title": "A tick for each row",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The room of Rosa: she knits a striped blanket. At the right her pattern from near, with a row, a colour and a tick for each row.",
+   "title": "An agent in the memory",
+   "picture": "The four steps of the agent, and the variable that holds them.",
    "lines": [
-    "Rosa has the same question when she knits.",
-    "A customer ordered a large blanket, and it has one hundred and twenty rows.",
-    "The pattern is a sheet of paper, and it says the colour of each row.",
-    "Rosa knits one row, and then she puts a tick next to it.",
-    "The blanket takes three weeks, and nobody remembers the right row for so long.",
-    "So each evening, she looks at the ticks and knits the next row."
+    "The program is an agent: a model picks the next tool, and the program runs it.",
+    "It asks the model, it looks for the bill, it waits for a yes, and then it pays.",
+    "After each step, it puts the result into a list, and the model reads this list.",
+    "This list is a variable, so it goes away together with the program.",
+    "Nina can save it in a file. But who then starts the run again, and at which step?"
    ]
   },
   {
-   "title": "Another pair of hands",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The room again. Rosa has a bandage on her hand. Her sister comes in. At the right the half row on the needle, and the question where to start.",
+   "title": "Ticks on a pattern",
+   "picture": "The room of Rosa with the blanket, the pattern with its ticks, and the sister who takes over.",
    "lines": [
-    "One evening, Rosa is in the middle of row sixty-four, and the doorbell rings.",
-    "She stands up too fast, falls, and hurts her hand.",
-    "The doctor says: do not knit for two weeks.",
-    "But the customer needs the blanket before that, for a wedding.",
-    "So Rosa calls her sister, because she can knit too.",
-    "Her sister sees this blanket for the first time.",
-    "Must she start again with row one?"
+    "Nina knows a good answer from her mother Rosa, who knits large blankets.",
+    "A blanket has one hundred and twenty rows, and Rosa puts a tick on the pattern after each row.",
+    "The work takes three weeks, and nobody can remember the right row for so long.",
+    "One day she hurts her hand in the middle of row sixty-four, and her sister takes over.",
+    "The sister reads the ticks from the top, and she does not knit these rows again.",
+    "Row sixty-four has no tick, so she takes the half row out, and she knits only this one again."
    ]
   },
   {
-   "title": "The half row",
-   "beat": "SHOW",
-   "shows": "3D",
-   "picture": "The blanket from near with the needle at the top, and the pattern beside it. A finger goes down the ticks to row 64. The half row comes off, the full row goes on, and the tick comes.",
+   "title": "The same parts in the program",
+   "picture": "A table with two columns: with the blanket, in the program.",
    "lines": [
-    "The sister does not start again, because the pattern has the ticks.",
-    "She reads it from the top: row one has a tick, so she does not knit it.",
-    "She goes on in this way until row sixty-three.",
-    "Row sixty-four has no tick, but half of it is on the needle.",
-    "She does not know if this half is right, so she takes it out.",
-    "Then she knits the full row and puts a tick next to it.",
-    "The accident costs half a row, and the other sixty-three rows stay."
+    "Now the same in the program. The pattern is the workflow: code that says what comes next.",
+    "One row is an activity: one call to the model, or one payment.",
+    "The ticks are the history: a list of the finished steps, and it does not lie in the program.",
+    "The person with the needles is the worker: the program that does the steps.",
+    "One thing is different: a half row is still in the room, but half a payment can be out already."
    ]
   },
   {
-   "title": "Pattern, row, tick, worker",
-   "beat": "NAME",
-   "shows": "Both",
-   "picture": "Four pairs, one below the other. At the left the thing of Rosa, at the right the part of the program.",
+   "title": "A server that remembers",
+   "picture": "Two terminals, the server and the worker, and a glass tray on the server that keeps each result as a solid block.",
    "lines": [
-    "The assistant can work in the same way, with four parts.",
-    "The pattern is the workflow: code that says which step comes next.",
-    "One row is an activity: one call to the model or to a tool.",
-    "The ticks are the history: a list of the finished steps.",
-    "And the person with the needles is the worker: the program that does the steps.",
-    "A separate server keeps the history, so it stays when the worker crashes.",
-    "Temporal is such a server, and this method is called durable execution."
+    "Nina does not write this list by hand. She takes Temporal, an open source program for such runs.",
+    "It has two sides. The server keeps the history, and the worker is her own program.",
+    "She starts both on her computer, each in its own terminal.",
+    "The worker does a step, and then it sends the result to the server.",
+    "So if the worker stops, all finished results are still on the server."
    ]
   },
   {
-   "title": "What the history keeps",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The history of a real run with the wool bill: three saved results come in one by one, then the wait for the yes. At the right one tick beside one full reply.",
+   "title": "The code in two parts",
+   "picture": "The workflow in the editor with two calls to execute activity, and the two activities next to it.",
    "lines": [
-    "This is the history of a real run, and we show only its main lines.",
-    "The model asks for a search, and the history keeps this reply.",
-    "Then the tool finds the bill, and the history keeps this result too.",
-    "Next, the model asks for the payment, and now the run waits for the yes of Rosa.",
-    "On paper, a tick says only that a row is finished.",
-    "The history keeps the full result, because the next step needs it."
+    "Her code now has two parts.",
+    "The workflow is the loop: ask the model, wait for a yes, run the tool, and ask the model again.",
+    "It does not call the model or a tool by itself. Each call goes to Temporal, with execute activity.",
+    "An activity does one thing in the outside world, and the server saves its result.",
+    "So the rule is short: the workflow holds the order, and the activities do the work."
+   ]
+  },
+  {
+   "title": "Stop it on purpose",
+   "picture": "The web page of Temporal: the run is open with no worker, and its history has the finished steps.",
+   "lines": [
+    "Now she makes the accident on purpose: she starts a payment, and the run waits for a yes.",
+    "Then she stops the worker with force, and no program of hers runs now.",
+    "She opens the web page of Temporal, and it says that the run is still open.",
+    "She clicks on it and reads the history: what the model said, and which bill the tool found.",
+    "Nothing is lost, and nothing goes on, because a worker is missing."
    ]
   },
   {
    "title": "A new worker reads from the top",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The server in the middle with its history. The first worker goes away, the run stays. A new worker reads the four lines from the top. The model at the right rests.",
+   "picture": "The tray of the server with three solid blocks. The new worker goes along, takes each result, and stops at the open place.",
    "lines": [
-    "We stopped the worker with force while a run waited for the yes.",
-    "The worker was gone, but the server still kept the open run.",
-    "Then we started a new worker, and it did the same as the sister.",
-    "It runs the code from the top, and for each finished step it takes the saved result.",
+    "She starts a new worker, and it runs the workflow code from the top.",
+    "At each finished step, it gets the saved result from the server, and the step does not run again.",
     "This is called replay.",
-    "In twenty-eight of twenty-eight tries, the new worker did not ask the model again before the yes.",
-    "This matters, because a model can give another answer the second time."
+    "We ran this test thirty times. In two of them, the model only asked a question and paid nothing.",
+    "In the other twenty-eight, the new worker did not ask the model again before the decision.",
+    "This is important, because a model can give another answer the second time."
    ]
   },
   {
    "title": "The same way each time",
-   "beat": "BREAK",
-   "shows": "Both",
-   "picture": "At the left a pattern with one new row at the top: the ticks stand at the wrong rows. At the right the code with a new first step, the history, and the error of Temporal.",
+   "picture": "The history and the changed code side by side, and the real error.",
    "lines": [
     "Replay has one condition: the code must take the same way each time.",
-    "Think of a new pattern with one more row at the top.",
-    "Now the old ticks stand next to the wrong rows.",
-    "We made this mistake in code: a run waited, and we added a new first step.",
-    "Temporal compared the code with the history, and it stopped with an error.",
-    "It paid nothing, and with the old code, the same run continued.",
+    "We broke this on purpose: a run waited, and we added a new first step to the code.",
+    "Temporal compared the code with the history, and the worker stopped with an error.",
+    "It paid nothing, and with the old code, the same run went on.",
+    "So give new code only to new runs.",
     "The clock and random numbers also change the way, so take both from Temporal."
    ]
   },
   {
-   "title": "The last colour",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The room with the sister. She asks the customer for the colour of the edge. The blanket and the pattern go into a bag. Two days later the answer comes.",
+   "title": "The open step",
+   "picture": "The payment block leaves the tray, the money is out, and the worker stops before the result is saved. The server gives the step out again.",
    "lines": [
-    "Later, only the edge of the blanket is open, and the customer wants to choose its colour.",
-    "The sister sends a photo of two colours and asks: which one?",
-    "She does not sit there with the needles until the answer comes.",
-    "She puts the blanket and the pattern into a bag, and she goes home.",
-    "Two days later, the customer writes: the blue one, please.",
-    "The sister opens the bag, looks at the ticks and knits the edge."
-   ]
-  },
-  {
-   "title": "The run waits, not the worker",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "The phone of Rosa at the left, the server with the waiting run in the middle, the worker at the right. The worker goes, the wait stays. A yes with an old number comes back, the right yes goes in.",
-   "lines": [
-    "The payment waits for the yes of Rosa in the same way.",
-    "The server keeps the wait and its deadline, so no worker must run.",
-    "Rosa can answer now, or in the evening.",
-    "Her yes goes to the server with the number of this one request.",
-    "A worker refuses a yes with an old number, and it does not come into the history.",
-    "With the right number, the worker continues the run and pays.",
-    "No answer in twenty-four hours means no."
-   ]
-  },
-  {
-   "title": "Half a payment",
-   "beat": "PAIN",
-   "shows": "Both",
-   "picture": "At the left the half row that comes off the needle. At the right a line of time: the payment goes out, then the crash, and the result is not saved. The payment runs again.",
-   "lines": [
-    "At one point, a payment is different from a row.",
-    "A half row is still in the room, so the sister can take it out.",
-    "But a crash can come after the money goes out, and before the history gets the result.",
-    "Then the server sees an open step, and it does not know about the money.",
-    "After a time limit, it gives the payment to a worker again.",
-    "So the history protects each finished step, but not the open one."
+    "But the history protects only the finished steps.",
+    "Think of the payment: the worker sends the money, and it stops before it can send the result.",
+    "The server sees an open step, and it does not know about the money.",
+    "It waits until the time limit of this step is over, and then a worker gets the step again.",
+    "So a step that was open can run two times, and this is the step that pays."
    ]
   },
   {
    "title": "One key for one payment",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The key grows from user, bill, amount and day. Below, two rows from real runs: without a key two payments, with the key one.",
+   "picture": "The tool in the editor, and the payments table with two rows without a key, and one row with a key.",
    "lines": [
-    "The open step needs its own protection: a key.",
-    "Our code makes this key from the user, the bill, the amount and the day.",
-    "The payment tool saves the key together with the payment.",
-    "We tested it: the worker crashed after the payment, before the result was saved.",
-    "Without a key, the new worker paid a second time.",
+    "The payment tool needs its own protection: a key.",
+    "Nina makes it from the user, the bill, the amount and the payment day. It is the same each time.",
+    "The tool looks for the key first, and it saves it with the payment. Payment services do this too.",
+    "We stopped the worker after the payment. Without a key, the table had two rows.",
     "With the key, the tool found the first payment and sent its result back.",
-    "So the step ran two times, and the money went out one time."
+    "The step ran two times, and the money went out one time."
    ]
   },
   {
-   "title": "A model that is down",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "A line of time with seven tries; the breaks grow to 30 seconds. Below, the model server comes back and the run continues. At the right a wrong request that stops at once.",
+   "title": "A yes that comes in the evening",
+   "picture": "The wait on the server with a clock, the phone of the customer, and the message with a request number.",
+   "lines": [
+    "A customer does not always answer at once, so who waits for the yes?",
+    "The server does. It keeps the wait and a time limit, and no worker must run.",
+    "The yes comes as a message with the number of this one request.",
+    "A yes with an old number is refused, and it does not go into the history.",
+    "And no answer in twenty-four hours means no, so nothing is paid."
+   ]
+  },
+  {
+   "title": "When the model is down",
+   "picture": "The tries of one step on a line of time, with longer and longer waits.",
    "lines": [
     "Sometimes the worker is fine, but the model server is down.",
-    "Then the step fails, and Temporal tries it again.",
-    "It waits two seconds, then four, eight and sixteen, and then thirty.",
-    "In our test, the model server came back, and the same run continued.",
-    "A wrong request does not get better with time, so our code stops it at once.",
-    "And switch off the retries in the library of the model.",
-    "If two layers try again, the number of calls multiplies."
+    "Then Temporal tries the step again: after two seconds, then four, eight, sixteen, and then thirty.",
+    "In our test, the worker reached the model again after about a minute, and the same run went on.",
+    "A request with a mistake does not get better with time, so her code stops it at once.",
+    "And she switches off the retries in the model library, or each try here becomes three calls there."
+   ]
+  },
+  {
+   "title": "The full job: from issue to deploy",
+   "picture": "The pull request, the deploy in the middle of a payment, the history that goes on, and one row in the table.",
+   "lines": [
+    "Nina opens a pull request with the workflow, the activities, and the key.",
+    "Her test starts a payment, stops the worker, starts a new one, and counts the rows in the table.",
+    "The count must be one, also when the worker stops after the money went out.",
+    "Then comes the next deploy, and it stops the worker in the middle of a payment.",
+    "The new worker takes over, and the customer pays one time.",
+    "She closes the issue."
    ]
   },
   {
    "title": "When you need it",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "A table that fills with the voice: three kinds of jobs, and what each one needs: a new start, a key, a saved history.",
+   "picture": "Three questions from top to bottom, each with the best choice at the right.",
    "lines": [
     "Not each agent needs all of this.",
-    "A short job that only reads can start again, and it costs some model calls.",
-    "A job that pays or writes needs a key for each write.",
-    "A job that waits for a person needs a saved history too.",
-    "Temporal is not the only tool: LangGraph also saves the state after each step.",
-    "But after a crash, each of them runs the open step again.",
-    "So with each tool, make the open step safe to repeat."
+    "Does the job only read, and is it short? Then start it again. It costs some model calls.",
+    "Does it pay, write, or send something? Then each of these steps needs a key.",
+    "Does it wait for a person, or run for hours? Then it needs a saved history too.",
+    "Temporal is one tool for this. Another one is LangGraph, which saves the state after each step."
    ]
   },
   {
-   "title": "Try it",
-   "beat": "TAKEAWAY",
-   "shows": "Both",
-   "picture": "A list with four things to do. At the right Rosa, her sister and the finished blanket.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four things to do and three things not to do, each with its reason.",
    "lines": [
-    "Write a list of the steps in one of your agents.",
-    "Make each model call and each payment its own step, and save each result outside the program.",
-    "Then stop the program with force in the middle, and start it again.",
-    "Count the model calls and the payments: a finished step must not run a second time.",
-    "The customer has the blanket now, and only half a row was knitted again.",
-    "So save each finished step, and a crash repeats only the open one."
+    "Do make each model call and each write its own activity.",
+    "Do give each write a key, because an open step can run two times.",
+    "Do set a time limit for each step, or the server waits too long for a dead worker.",
+    "Do stop the worker on purpose, in a test, before a deploy does it.",
+    "Do not call the model or the database from the workflow code.",
+    "Do not put an API key into the input of a run, because the history keeps it.",
+    "And do not change the order of the steps while old runs wait."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The workflow, the worker, the server with its history, and the key at the payment. Then three things to do.",
+   "lines": [
+    "Look at the whole picture one more time.",
+    "The workflow decides, the worker does the steps, and the server keeps each result.",
+    "After a crash, a new worker takes the saved results, and it goes on at the open step.",
+    "And a key makes this open step safe.",
+    "Now write down the steps of one program of yours.",
+    "Then ask at each step: what happens if my program stops here, and starts again?"
    ]
   }
- ]
+ ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   4
+  ],
+  "job": [
+   2,
+   6,
+   8,
+   12,
+   15
+  ],
+  "when": [
+   16
+  ],
+  "dos": [
+   17
+  ],
+  "where": [
+   6,
+   7,
+   8
+  ],
+  "hard": {
+   "where the finished steps are": [
+    3,
+    6
+   ],
+   "replay": [
+    8,
+    9,
+    10
+   ],
+   "the open step runs two times": [
+    11,
+    12
+   ]
+  }
+ }
 }

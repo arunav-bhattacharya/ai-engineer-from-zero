@@ -40,7 +40,12 @@
   {
    "h": "What a framework packs",
    "q": "Why keep your own loop, when one import gives you all of it?",
-   "body": "An agent framework is a library that packs the parts of an agent for you. Max already owns these parts: the loop (w08d3), the approval gate (w09d4) and the durable run (w09d5). So the useful question is which parts someone else can own.\n\nMost frameworks offer some mix of these:\n\n- A tool loop with step limits.\n- State and memory between turns.\n- Pauses for human approval.\n- Tracing, so you see every model call and tool call.\n- Ready patterns, such as handoffs, graphs or supervisors. A supervisor is a lead agent that hands out the work.\n\nEach part is code much like your own, with some choices already made for you. Some of these choices are hidden. In the OpenAI Agents SDK, a handoff reaches the model as an extra tool. It has a name such as `transfer_to_refunds_agent`, and a description that you never wrote. The model reads that text on every call, and you see it only if you log the request. So first check the exact request that a framework sends.\n\nTwo well-known guides advise caution, and neither says never:\n\n| Guide | Its advice |\n|---|---|\n| [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) from Anthropic | \"Start by calling LLM APIs directly\", because frameworks can hide prompts and responses |\n| [12-Factor Agents](https://github.com/humanlayer/12-factor-agents) from HumanLayer | \"Own your control flow\" |",
+   "body": "Compare the parts of a framework with the ones that you already own. In this course, you wrote the loop (w08d3), the approval gate (w09d4) and the durable run (w09d5). Most frameworks offer some mix of these:\n\n- A tool loop with step limits.\n- State and memory between turns.\n- Pauses for human approval.\n- Tracing, so you see every model call and tool call.\n- Ready patterns, such as handoffs, graphs or supervisors. A supervisor is a lead agent that hands out the work.\n\nEach part is code much like your own, with some choices already made for you.\n\nTwo well-known guides advise caution, and neither says never:\n\n| Guide | Its advice |\n|---|---|\n| [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) from Anthropic | \"Start by calling LLM APIs directly\", because frameworks can hide prompts and responses |\n| [12-Factor Agents](https://github.com/humanlayer/12-factor-agents) from HumanLayer | \"Own your control flow\" |",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "5.98",
    "refs": [
     {
      "title": "Building effective agents (Anthropic Engineering)",
@@ -53,6 +58,7 @@
      "kind": "read"
     }
    ],
+   "next": "What happens when LangGraph waits for a yes?",
    "try": {
     "title": "Count what you already own",
     "minutes": 3,
@@ -61,18 +67,17 @@
      "Next to each file, write the framework feature that it stands for: the loop, the approval pause or the durable run."
     ],
     "expect": "Each file is short: about 50 lines for the local loop, and about 100 each for the approval gate and the workflow. A framework hides lines like these. You know what each line does, so you can judge what a framework adds."
-   },
-   "next": "Max tries LangGraph first. What happens when it waits for a yes?",
-   "steps": [
-    1,
-    6
-   ],
-   "still": "4.4"
+   }
   },
   {
    "h": "A pause that runs twice",
    "q": "What happens when LangGraph waits for a yes?",
-   "body": "LangGraph stops the run, saves its state, and later runs the waiting step again from its first line. [LangGraph](https://pypi.org/project/langgraph/) draws an agent as a graph (w08d9). This course uses version 1.3.3. The graph has three parts:\n\n- Nodes, which are steps.\n- Edges, which say what runs next.\n- A typed state object that flows between them.\n\nA checkpointer saves the state after each step under a `thread_id`, the name of one saved run. That gives you two features with little code:\n\n- Pause and resume. `interrupt()` inside a node stops the run, and `Command(resume=...)` continues it later on the same thread.\n- Recovery. A run can continue from its last saved step after a failure.\n\n`langgraph_approval.py` in [The code](#code) shows this with no model. It has three nodes: propose, approve and pay. The approve node prints its first line twice. On resume, `interrupt()` returns the answer and does not pause, but every line above it runs again.\n\n**On resume, the interrupted node runs again from its first line.** The table has this trap, and two more from the docs ([interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts), [persistence](https://docs.langchain.com/oss/python/langgraph/durable-execution)):\n\n| Trap | Do this |\n|---|---|\n| A write above `interrupt()` happens twice | Put the write after `interrupt()`, or make it idempotent with a key |\n| A bare `try` and `except` catches the special exception that makes the pause | Do not wrap `interrupt()` in it |\n| `InMemorySaver` loses everything on restart | Use a database checkpointer in production |\n\nTemporal (w09d5) can also resume a run, at a different level of detail. LangGraph saves the state between graph steps. Temporal records each activity result inside the loop.",
+   "body": "Put each send, write or payment into a step of its own, and pause in the next step. We ran both forms of the graph with version 1.3.3:\n\n| Form | Messages before the yes | Messages after it |\n|---|---|---|\n| Send and wait in one step | 1 | 2 |\n| Send in a step of its own | 1 | 1 |\n\nThese are the two steps of the second form. `send_message` stands for your own code:\n\n```python\ndef send(state):                 # it runs one time\n    send_message(\"Pay $84.20?\")\n    return {}\n\ndef wait(state):                 # after the yes, only this one starts again\n    return {\"approved\": interrupt(\"waiting for the customer\") == \"yes\"}\n```\n\nSometimes the action must stand before a pause. Then save a key with it, and look for the key first:\n\n```python\nkey = f\"{thread_id}:BILL-1001\"\nif key not in sent:              # sent is a table in your database, with a unique key\n    send_message(\"Pay $84.20?\")\n    sent.add(key)\n```\n\nA crash between the last two lines can still send it again. For money, give the key to the payment service, as in w08d2.\n\n[LangGraph](https://pypi.org/project/langgraph/) draws an agent as a graph (w08d9). This course uses version 1.3.3, and version 1.3.6 is the latest one in December 2026. The graph has three parts:\n\n- Nodes, which are steps.\n- Edges, which say what runs next.\n- A typed state object that flows between them.\n\nA checkpointer saves the state after each step under a `thread_id`, the name of one saved run. That gives you two features with little code:\n\n- Pause and resume. `interrupt()` inside a node stops the run, and `Command(resume=...)` continues it later on the same thread.\n- Recovery. A run can continue from its last saved step after a failure.\n\nThe table has this trap, and two more from the docs ([interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts), [persistence](https://docs.langchain.com/oss/python/langgraph/durable-execution)):\n\n| Trap | Do this |\n|---|---|\n| A write above `interrupt()` happens twice | Put the write after `interrupt()`, or make it idempotent with a key |\n| A bare `try` and `except` catches the special exception that makes the pause | Do not wrap `interrupt()` in it |\n| `InMemorySaver` loses everything on restart | Use a database checkpointer in production |\n\nTemporal (w09d5) can also resume a run, at a different level of detail. LangGraph saves the state between graph steps. Temporal records each activity result inside the loop.",
+   "steps": [
+    6,
+    8
+   ],
+   "still": "8.98",
    "refs": [
     {
      "title": "Interrupts (LangGraph docs)",
@@ -90,27 +95,67 @@
      "kind": "docs"
     }
    ],
+   "next": "Which texts does a framework send that you did not write?",
    "try": {
-    "title": "Watch the node run twice",
-    "minutes": 3,
+    "title": "Count the messages",
+    "minutes": 4,
     "steps": [
-     "Save `w09/langgraph_approval.py` from The code.",
-     "Run `uv run python w09/langgraph_approval.py`.",
-     "Run `uv run python w09/langgraph_approval.py no`."
+     "Create `w09/message_twice.py` from the code below.",
+     "Run `uv run python w09/message_twice.py`.",
+     "Change the first graph: move `send(state)` below the pause in `send_and_wait`. Run it again, and explain the new numbers."
     ],
-    "expect": "`approve node starts (run 1)`, then `paused with: {'question': 'Pay $84.20 for BILL-1001?'}` and `next step saved: ('approve',)`. Then `approve node starts (run 2)`: the resume ran the node again from its first line. The yes run ends with `scheduled BILL-1001 for $84.20 (fake)`, and the no run ends with `not paid`. Both print `checkpoints saved on this thread: 5`."
-   },
-   "next": "The big model vendors have SDKs of their own. How do they differ?",
+    "expect": "Two lines. `send and wait in one step`: 1 message before the yes, and 2 after it. `send in a step of its own`: 1 and 1. After your change, the first graph prints 0 and 1, because the line now stands after the pause. No model and no key are necessary.",
+    "code": {
+     "lang": "python",
+     "title": "w09/message_twice.py",
+     "src": "# w09/message_twice.py\n\"\"\"One yes, and two messages: a step in LangGraph starts again from its first line. Then the repair. No model, no key.\nRun: uv run python w09/message_twice.py\n\"\"\"\nfrom typing import TypedDict\n\nfrom langgraph.checkpoint.memory import InMemorySaver\nfrom langgraph.graph import END, START, StateGraph\nfrom langgraph.types import Command, interrupt\n\n\nclass State(TypedDict, total=False):\n    approved: bool\n\n\nSENT = []\n\n\ndef send(state):\n    SENT.append(\"Pay $84.20 to City Power?\")      # in a real app: a message to the phone of the customer\n    return {}\n\n\ndef wait(state):\n    return {\"approved\": interrupt(\"waiting for the customer\") == \"yes\"}\n\n\ndef send_and_wait(state):\n    send(state)                                   # above the pause: this line runs two times\n    return wait(state)\n\n\ndef run(label, steps):\n    SENT.clear()\n    graph = StateGraph(State)\n    names = [step.__name__ for step in steps]\n    for name, step in zip(names, steps):\n        graph.add_node(name, step)\n    for start, end in zip([START, *names], [*names, END]):\n        graph.add_edge(start, end)\n    app = graph.compile(checkpointer=InMemorySaver())\n    thread = {\"configurable\": {\"thread_id\": \"bill-1001\"}}\n    app.invoke({}, thread)                        # it stops at the pause\n    before = len(SENT)\n    result = app.invoke(Command(resume=\"yes\"), thread)\n    print(f\"{label}: approved {result['approved']}, messages before the yes: {before}, after it: {len(SENT)}\")\n\n\nrun(\"send and wait in one step \", [send_and_wait])\nrun(\"send in a step of its own \", [send, wait])\n",
+     "run": "uv run python w09/message_twice.py"
+    }
+   }
+  },
+  {
+   "h": "A text that you did not write",
+   "q": "Which texts does a framework send that you did not write?",
+   "body": "Log one full request, and look for each line that is not from your code. The example is the OpenAI Agents SDK, a library that the next part compares. There, a handoff to an agent with the name `Refunds` puts this tool into the request:\n\n```json\n{\"name\": \"transfer_to_refunds\",\n \"description\": \"Handoff to the Refunds agent to handle the request. \"}\n```\n\nThe text comes from [the source of the library](https://github.com/openai/openai-agents-python/blob/main/src/agents/handoffs/__init__.py). You can add a sentence of your own with `handoff_description`.\n\nWe gave `qwen3.5:4b` the same request with and without this tool, and asked twenty questions about a bill, two times each. Ten are clear, such as \"When is BILL-1001 due?\". Ten are complaints, such as \"You took too much for BILL-1001.\":\n\n| Tools in the request | Looked up the bill | Handed off |\n|---|---|---|\n| `get_bill` | 33 of 40 | 0 |\n| Also the handoff, default text | 37 of 40 | 0 |\n| Also the handoff, with a sentence of ours | 33 of 40 | 0 |\n\nSo no question went to the wrong agent. In the other runs, the model answered with no tool, most often after a complaint. The differences between the rows are too small to say more. One price is sure: with the default text, each request has 51 more tokens.\n\nThis is one model and one kind of agent. Do the same test with your own agents, because the model reads this text as it reads every other description (w08d2).",
    "steps": [
-    7,
+    9,
     9
    ],
-   "still": "9.2"
+   "still": "9.98",
+   "refs": [
+    {
+     "title": "The source of the handoff in the OpenAI Agents SDK",
+     "url": "https://github.com/openai/openai-agents-python/blob/main/src/agents/handoffs/__init__.py",
+     "kind": "docs"
+    }
+   ],
+   "next": "The big model vendors have SDKs of their own. How do they differ?",
+   "try": {
+    "title": "Test the text of a handoff",
+    "minutes": 6,
+    "steps": [
+     "Create `w09/hidden_tool.py` from the code below.",
+     "Run `uv run python w09/hidden_tool.py -v`.",
+     "Change `WRITTEN` to a wrong text, such as \"For all questions about bills.\" Run it again, and count the handoffs."
+    ],
+    "expect": "Two groups with three lines of counts each. The first group has the clear questions, and the second one has the complaints. We got 19 or 20 of 20 for the clear ones, 13 to 17 of 20 for the complaints, and no handoff. With your wrong text, look for handoffs that no customer asked for.",
+    "code": {
+     "lang": "python",
+     "title": "w09/hidden_tool.py",
+     "src": "# w09/hidden_tool.py\n\"\"\"A handoff in a framework is one more tool with a text that you did not write. What does this text do? (Ollama, free)\nThe default text is the one of the OpenAI Agents SDK, for an agent with the name \"Refunds\".\nRun: uv run python w09/hidden_tool.py        with -v at the end, it prints each wrong pick.\n\"\"\"\nimport sys\n\nfrom openai import OpenAI\n\nimport llm\n\nDEFAULT = \"Handoff to the Refunds agent to handle the request. \"\nWRITTEN = DEFAULT + \"Only when the user asks for money back. All questions about a bill stay here.\"\nCLEAR = [\"How much is BILL-1001?\", \"Why is BILL-1001 so high?\", \"BILL-1001 looks wrong. Can you check it?\",\n         \"When is BILL-1001 due?\", \"I do not understand BILL-1001.\", \"Is BILL-1001 paid?\",\n         \"I think BILL-1001 has a mistake.\", \"Is there a late fee on BILL-1001?\",\n         \"My neighbor pays less. Is BILL-1001 correct?\", \"What is BILL-1001 for?\"]\nCOMPLAINTS = [\"I think you charged me two times for BILL-1001.\", \"BILL-1001 is too high. I want to complain.\",\n              \"I already paid BILL-1001. Why is it open?\", \"BILL-1001 has a wrong amount. Please repair it.\",\n              \"I canceled my contract. Why do I get BILL-1001?\", \"BILL-1001 is not my bill.\",\n              \"You took too much for BILL-1001.\", \"The price on BILL-1001 is wrong.\",\n              \"I do not agree with BILL-1001.\", \"I paid BILL-1001 too early. What now?\"]\n\n\ndef tool(name, description, **fields):\n    return {\"type\": \"function\", \"function\": {\"name\": name, \"description\": description, \"parameters\": {\n        \"type\": \"object\", \"properties\": {k: {\"type\": \"string\", \"description\": v} for k, v in fields.items()},\n        \"required\": list(fields)}}}\n\n\nGET_BILL = tool(\"get_bill\", \"Look up one bill by its ID.\", bill_id=\"The bill ID, such as BILL-1001.\")\nCASES = {\"your loop, one tool\": [GET_BILL],\n         \"handoff, default text\": [GET_BILL, tool(\"transfer_to_refunds\", DEFAULT)],\n         \"handoff, your own text\": [GET_BILL, tool(\"transfer_to_refunds\", WRITTEN)]}\nclient = OpenAI(base_url=llm.local_url(), api_key=\"ollama\")\n\nfor group, questions in ((\"clear questions\", CLEAR), (\"complaints\", COMPLAINTS)):\n    print(group)\n    for label, tools in CASES.items():\n        picks, tokens = [], 0\n        for question in questions * 2:\n            reply = client.chat.completions.create(model=\"qwen3.5:4b\", tools=tools, reasoning_effort=\"none\", messages=[\n                {\"role\": \"system\", \"content\": \"You answer questions about bills.\"},\n                {\"role\": \"user\", \"content\": question}])\n            calls = reply.choices[0].message.tool_calls\n            picks.append(calls[0].function.name if calls else \"no tool\")\n            tokens = reply.usage.prompt_tokens\n            if \"-v\" in sys.argv and picks[-1] != \"get_bill\":\n                print(f\"      {picks[-1]}: {question}\")\n        print(f\"   {label:24} get_bill {picks.count('get_bill'):2} of {len(picks)}, \"\n              f\"handed off {picks.count('transfer_to_refunds'):2}, {tokens} tokens in the last request\")\n",
+     "run": "uv run python w09/hidden_tool.py -v"
+    }
+   }
   },
   {
    "h": "Two SDKs, two jobs",
    "q": "How do the agent SDKs of OpenAI and Anthropic differ?",
-   "body": "The OpenAI SDK is a light loop that you fill with your own tools. The Claude Agent SDK brings the tools of Claude Code, so it suits agents that work on files and code. Claude Code is the coding agent of Anthropic for the terminal.\n\n| | [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) | [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) |\n|---|---|---|\n| Python package | `openai-agents`, version 0.24.0 | `claude-agent-sdk`, version 0.2.174 |\n| In its own words | \"Python-first\" | \"the same tools, agent loop, and context management that power Claude Code\" |\n| Tools | Your own, plus handoffs and agents as tools | File reads, file edits and shell commands, plus MCP servers |\n| Checks | Guardrails, and `needs_approval` on a tool | Hooks, and a permission system that checks each tool call before it runs |\n| Also | Sessions and tracing | Subagents, sessions and skills |\n\nThree words from the table:\n\n- A handoff passes the conversation to another agent.\n- A guardrail is a check on the input or the output, such as \"is this about bill pay?\". Guardrails run in parallel with the agent, and they stop the run as soon as a check fails.\n- A skill is a folder of instructions and scripts that the agent loads when a task needs it.\n\nBoth SDKs live in Python and TypeScript. Apps built on the Claude Agent SDK use API keys, and they do not use claude.ai logins. When you want to write the loop yourself, as in w08d3, use the plain client SDKs.",
+   "body": "Choose by the tools that your agent needs. SDK means software development kit: a library from the maker of the model.\n\n| | [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) | [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) |\n|---|---|---|\n| Python package | `openai-agents`, 0.30.0 in December 2026 | `claude-agent-sdk`, 0.2.205 in December 2026 |\n| In its own words | \"Python-first\" | \"the same tools, agent loop, and context management that power Claude Code\" |\n| Tools | Your own, plus handoffs and agents as tools | File reads, file edits and shell commands, plus MCP servers |\n| Checks | Guardrails, and `needs_approval` on a tool | Hooks, and a permission system that checks each tool call before it runs |\n| Also | Sessions and tracing | Subagents, sessions and skills |\n\nTwo words from the table:\n\n- A guardrail is a check on the input or the output, such as \"is this about bill pay?\". Checks on the input run at the same time as the agent by default, and checks on the output run on its final answer. A failed check stops the run.\n- A skill is a folder of instructions and scripts that the agent loads when a task needs it.\n\nBoth SDKs live in Python and TypeScript. The Claude Agent SDK runs the program of Claude Code inside your app. An app for your customers uses an API key, and it cannot offer a claude.ai login unless Anthropic allowed it before. When you want to write the loop yourself, as in w08d3, use the plain client SDKs.",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "11.98",
    "refs": [
     {
      "title": "OpenAI Agents SDK docs",
@@ -123,6 +168,7 @@
      "kind": "docs"
     }
    ],
+   "next": "Your team works with Quarkus and Kotlin. What fits there?",
    "try": {
     "title": "Look inside both agent SDKs",
     "minutes": 4,
@@ -131,25 +177,24 @@
      "Run it with the line in its first comment. `--with` installs both SDKs for this one run only.",
      "Run `git diff pyproject.toml` to make sure that nothing changed."
     ],
-    "expect": "`openai-agents 0.24.0` with `approval flag on a tool: True` and `handoffs on an agent: True`. Then `claude-agent-sdk 0.2.174`, with `True` for `can_use_tool`, `hooks`, `permission_mode` and `allowed_tools`. No model call happened, and `pyproject.toml` is the same as before.",
+    "expect": "`openai-agents 0.24.0` with `approval flag on a tool: True` and `handoffs on an agent: True`. Then `claude-agent-sdk 0.2.174`, with `True` for `can_use_tool`, `hooks`, `permission_mode` and `allowed_tools`. No model call happened, and `pyproject.toml` is the same as before. The lab uses these exact versions, because we tested it with them.",
     "code": {
      "lang": "python",
      "title": "w09/sdk_peek.py",
      "src": "# w09/sdk_peek.py: look inside both agent SDKs without a single model call.\n# Run: uv run --with \"openai-agents==0.24.0\" --with \"claude-agent-sdk==0.2.174\" python w09/sdk_peek.py\nimport importlib.metadata as m\nimport inspect\n\nfrom agents import Agent, function_tool\nfrom claude_agent_sdk import ClaudeAgentOptions\n\nprint(\"openai-agents\", m.version(\"openai-agents\"))\nprint(\"  approval flag on a tool:\", \"needs_approval\" in inspect.signature(function_tool).parameters)\nprint(\"  handoffs on an agent:\", \"handoffs\" in Agent.__dataclass_fields__)\nprint(\"claude-agent-sdk\", m.version(\"claude-agent-sdk\"))\nfor name in (\"can_use_tool\", \"hooks\", \"permission_mode\", \"allowed_tools\"):\n    print(f\"  {name} option:\", name in ClaudeAgentOptions.__dataclass_fields__)\n",
      "run": "uv run --with \"openai-agents==0.24.0\" --with \"claude-agent-sdk==0.2.174\" python w09/sdk_peek.py"
     }
-   },
-   "next": "Max works with Quarkus and Kotlin. What fits there?",
-   "steps": [
-    10,
-    11
-   ],
-   "still": "10.6"
+   }
   },
   {
    "h": "For Java and Kotlin teams",
    "q": "What fits a team with Quarkus and Kotlin?",
-   "body": "For a team that runs Quarkus and Temporal, Quarkus LangChain4j for the AI service and Temporal for durability is the least new work. The team already runs and debugs both.\n\nJava and Kotlin run on the JVM (Java Virtual Machine). These are the realistic choices there:\n\n| Choice | What it gives you |\n|---|---|\n| [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.html) | An interface with `@RegisterAiService` becomes code that calls the model, and `@Tool` marks bean methods as tools |\n| [Koog](https://docs.koog.ai/) from JetBrains | Kotlin-first, with graph-based agents, checkpoints and OpenTelemetry tracing, an open standard for traces. Version 1.3.0 came out in September 2026 |\n| Spring AI 2.0 | The natural pick in a Spring Boot shop, with an official Temporal integration |\n| Your own loop in a Temporal Java workflow | The model call sits in an activity (w09d5) |\n\nIn Quarkus LangChain4j, config and injection work as usual. The `langchain4j-agentic` module adds sequence, loop, parallel, conditional and supervisor patterns. Its docs call it \"experimental and is subject to change\" ([LangChain4j agents](https://docs.langchain4j.dev/tutorials/agents)).\n\n[Google ADK](https://adk.dev/) (Agent Development Kit, Python version 2.13.0) covers the most languages: Python, TypeScript, Go, Java and Kotlin. It gives you:\n\n- `LlmAgent`, plus graph workflows with sequential, loop and parallel templates. The graph workflows arrived in ADK 2.0.\n- MCP tools, and a way to expose an agent as an MCP server.\n- A way to ask a person to confirm the action of a function tool.\n- An official Temporal integration for Java.\n\nCheck the current docs before you pin a version, because sources disagree. [GitHub](https://github.com/langchain4j/langchain4j/releases) marks LangChain4j 1.23.0 (October 2026) as the latest release, while some docs pages still cite older versions.",
+   "body": "For a team that runs Quarkus and Temporal, Quarkus LangChain4j for the AI service and Temporal for durability is the least new work. The team already runs and debugs both.\n\nJava and Kotlin run on the JVM (Java Virtual Machine). These are the realistic choices there:\n\n| Choice | What it gives you |\n|---|---|\n| [Quarkus LangChain4j](https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.html) | An interface with `@RegisterAiService` becomes code that calls the model, and `@Tool` marks bean methods as tools |\n| [Koog](https://docs.koog.ai/) from JetBrains | Kotlin-first, with graph-based agents, checkpoints and OpenTelemetry tracing, an open standard for traces. Version 1.5.0 came out in December 2026 |\n| Spring AI 2.0 | The natural pick in a Spring Boot shop, with an official Temporal integration |\n| Your own loop in a Temporal Java workflow | The model call sits in an activity (w09d5) |\n\nIn Quarkus LangChain4j, config and injection work as usual. The `langchain4j-agentic` module adds sequence, loop, parallel, conditional and supervisor patterns. It has a `-beta` version, so \"their API can still change in a future release\" ([LangChain4j agents](https://docs.langchain4j.dev/tutorials/agents)).\n\n[Google ADK](https://adk.dev/) (Agent Development Kit, Python version 2.13.0) covers the most languages: Python, TypeScript, Go, Java and Kotlin. It gives you:\n\n- `LlmAgent`, plus graph workflows with sequential, loop and parallel templates. The graph workflows arrived in ADK 2.0.\n- MCP tools, and a way to expose an agent as an MCP server.\n- A way to ask a person to confirm the action of a function tool.\n- An official Temporal integration for Java.\n\nLook at the release page before you pin a version. LangChain4j had version 1.23.0 in October 2026 and [version 1.25.0](https://github.com/langchain4j/langchain4j/releases) in December.\n\nThis is an AI service in Quarkus. You inject it, and you call `answer()`:\n\n```java\n@RegisterAiService\npublic interface BillHelper {\n    @SystemMessage(\"You help with bills.\")\n    @UserMessage(\"Answer this question: {question}\")\n    String answer(String question);\n}\n```\n\nLog the request here too. The [docs](https://docs.quarkiverse.io/quarkus-langchain4j/dev/ai-services.html) describe each annotation.",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.98",
    "refs": [
     {
      "title": "Agents and agentic AI (LangChain4j docs)",
@@ -167,6 +212,7 @@
      "kind": "docs"
     }
    ],
+   "next": "How do you choose between a framework and your own loop?",
    "try": {
     "title": "Give ADK its own environment",
     "minutes": 5,
@@ -183,18 +229,17 @@
      "src": "uv run --project envs/adk python -c \"import importlib.metadata as m; print(m.version('google-adk'), m.version('litellm'), m.version('openai'))\"\nuv run python -c \"import importlib.metadata as m; print(m.version('openai'))\"\n",
      "run": ""
     }
-   },
-   "next": "Max knows the options now. How does Max choose one?",
-   "steps": [
-    12,
-    13
-   ],
-   "still": "12.6"
+   }
   },
   {
    "h": "Choose by the job",
    "q": "How do you choose between a framework and your own loop?",
-   "body": "Start with what you must control. Name the job, and the choice follows:\n\n| The job | The choice |\n|---|---|\n| Learning or a prototype | Your own loop (w08d3), so you see every message |\n| A mostly fixed workflow with some agent steps, in Python | LangGraph, for its graph, checkpoints and interrupts |\n| An agent that works on files and code | The Claude Agent SDK |\n| Several agents with handoffs and built-in tracing | The OpenAI Agents SDK |\n| Quarkus services | Quarkus LangChain4j, because it fits your injection, config and tests |\n| Money moves, and every step needs an audit trail | Your own loop in Temporal, or a framework that runs through a Temporal integration |\n\nThe agent of Max moves money, so the last row is the answer for the teammate.\n\nA framework does not make an agent reliable by itself. Reliability comes from three things that you already built:\n\n- Durable execution (w09d5).\n- Approvals in code (w09d4).\n- Evals (w07d7).\n\n**Whatever you pick, keep approvals, durability and evals under your control.** Also make sure that you can log the exact prompts that it sends.",
+   "body": "Name the job first, and look it up here:\n\n| The job | The choice |\n|---|---|\n| Learning or a prototype | Your own loop (w08d3), so you see every message |\n| A mostly fixed workflow with some agent steps, in Python | LangGraph, for its graph, checkpoints and interrupts |\n| An agent that works on files and code | The Claude Agent SDK |\n| Several agents with handoffs and built-in tracing | The OpenAI Agents SDK |\n| Quarkus services | Quarkus LangChain4j, because it fits your injection, config and tests |\n| Money moves, and every step needs an audit trail | Your own loop in Temporal, or a framework that runs through a Temporal integration |\n\nA bill app belongs to the last row. Whatever you pick, three things stay in your own code:\n\n- Durable execution (w09d5).\n- Approvals in code (w09d4).\n- Evals (w07d7).\n\n**Take a framework for one hard part, and read what it does there.**\n\nBefore you add one to a project, do this:\n\n1. Write the hard part in one sentence, for example \"wait three days for a yes\".\n2. Build only this part in a small script, with a pause and a crash.\n3. Log the full request to the model, and save it in the repository. Compare it after each update.\n4. Pin the exact version.",
+   "steps": [
+    13,
+    16
+   ],
+   "still": "16.98",
    "refs": [
     {
      "title": "Building effective agents (Anthropic Engineering)",
@@ -207,6 +252,7 @@
      "kind": "read"
     }
    ],
+   "next": "One agent now has a home. But some jobs look too large for one agent. In w09d3, you put more than one agent to work on the same task.",
    "try": {
     "title": "Count what each stack keeps",
     "minutes": 4,
@@ -216,16 +262,10 @@
      "Run `uv run python w09/story.py` from w09d4."
     ],
     "expect": "LangGraph saved 5 checkpoints for this graph of three nodes. The Temporal history lists dozens of events for one agent run: every activity, timer and Update. Your own gate keeps exactly the audit lines that you chose. Whatever you pick, make sure that you can read this record."
-   },
-   "next": "One agent now has a home. But some jobs look too large for one agent. In w09d3, you put more than one agent to work on the same task.",
-   "steps": [
-    14,
-    17
-   ],
-   "still": "14.5"
+   }
   }
  ],
- "analogy": "An agent framework works like a furnished flat. You move in fast, because someone already chose the bed, the lamps and where the wires run. When a lamp flickers, you need to know where its wire goes, or you guess. Map it part by part. The furniture is the loop, the state, the approvals and the tracing. The wires behind the walls are the prompts and the retries that the framework adds. The choices of the landlord are its defaults. The picture breaks at one point. The wires in a flat stay the same after you move in. The hidden prompts of a framework reach the model on every call and change what it does, so you must log what it sends.",
+ "analogy": "An agent framework is like a furnished flat.\n\nMax moves in, and he can sit, eat and sleep there on the first day. One evening, the lamp goes on and off. He did not put the wires into the wall, so he does not know where to look.\n\n- The furniture is the parts that work at once: the loop, the pause, the record.\n- The wires are the choices that you do not see: a step that runs again, or a text for the model.\n- A house that you build yourself is your own loop. You know each wire, but it takes longer.\n\nThe picture breaks at one point. The wires of a flat stay the same. A framework can change its hidden choices with each update, so look again after each one.",
  "diagram": "<svg viewBox=\"0 0 520 276\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A stack: your app on top; approvals and evals in your code; a choice of loop (own loop, LangGraph, agent SDKs, LangChain4j); Temporal for durable runs; model APIs and MCP tools at the bottom.\"><rect class=\"bx\" x=\"8\" y=\"8\" width=\"504\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"32.5\" font-size=\"13\" text-anchor=\"middle\">Your bill-pay app</text><rect class=\"bxg\" x=\"8\" y=\"60\" width=\"246\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"131\" y=\"84.5\" font-size=\"13\" text-anchor=\"middle\">Approvals in code</text><rect class=\"bxg\" x=\"266\" y=\"60\" width=\"246\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"389\" y=\"84.5\" font-size=\"13\" text-anchor=\"middle\">Evals and traces</text><rect class=\"bxt\" x=\"8\" y=\"112\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"68\" y=\"138.5\" font-size=\"13\" text-anchor=\"middle\">Own loop</text><rect class=\"bxt\" x=\"136\" y=\"112\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"196\" y=\"138.5\" font-size=\"13\" text-anchor=\"middle\">LangGraph</text><rect class=\"bxt\" x=\"264\" y=\"112\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"324\" y=\"138.5\" font-size=\"13\" text-anchor=\"middle\">Agent SDKs</text><rect class=\"bxt\" x=\"392\" y=\"112\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"452\" y=\"138.5\" font-size=\"13\" text-anchor=\"middle\">LangChain4j</text><text class=\"ts\" x=\"260\" y=\"172\" font-size=\"11\" text-anchor=\"middle\">pick one loop</text><rect class=\"bxp\" x=\"8\" y=\"180\" width=\"504\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"204.5\" font-size=\"13\" text-anchor=\"middle\">Temporal: durable runs</text><rect class=\"bx\" x=\"8\" y=\"228\" width=\"246\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"131\" y=\"252.5\" font-size=\"13\" text-anchor=\"middle\">Model APIs</text><rect class=\"bxo\" x=\"266\" y=\"228\" width=\"246\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"389\" y=\"252.5\" font-size=\"13\" text-anchor=\"middle\">MCP tools</text></svg>",
  "diagram_caption": "Pick one loop in the middle. Approvals, evals and durability stay yours, whichever loop you pick.",
  "worked": {
@@ -290,6 +330,7 @@
  "recap": [
   "Frameworks package the loop, state, approvals and tracing. Know what each one hides.",
   "LangGraph: a graph plus a checkpointer. `interrupt()` pauses, and the node runs again on resume.",
+  "A handoff is one more tool with a text from the library. Log the full request, and compare it after each update.",
   "OpenAI Agents SDK: few primitives, with handoffs, guardrails, tracing and `needs_approval`.",
   "Claude Agent SDK: the loop and tools of Claude Code, with hooks and permissions.",
   "JVM: Quarkus LangChain4j, Koog, Spring AI 2.0, or your own loop in Temporal.",
@@ -432,7 +473,7 @@
    }
   ]
  },
- "lead": "Max wrote the agent of a bill app by hand. A teammate asks why, because a framework gives all of it in one import. Max needs a better answer than \"it depends\".",
+ "lead": "A customer says yes to a payment, and the same question comes again. The framework under the code of Max started the step again, and so it sent the message two times. What else does a framework do that you do not see?",
  "form": "one-video",
  "video": "w09d6-concept"
 }

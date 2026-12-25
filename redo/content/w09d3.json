@@ -38,9 +38,8 @@
  ],
  "sections": [
   {
-   "h": "Too much for one call",
-   "q": "Forty contracts do not fit in one call. Which work can the app split?",
-   "body": "Sam looks after office buildings, and his company has 40 contracts with suppliers. Each contract has about 8,000 tokens. Together they have 320,000 tokens, more than many models can read in one call. So the app must split the work.\n\nSam knows the question from home, where he renovates two bedrooms and a bathroom:\n\n| Work at home | Does a part need another part? | Time |\n|---|---|---|\n| Two bedrooms, two painters | No. Each painter has a room | 1 day, because both work at the same time |\n| A bathroom: pipe, tiles, cabinet | Yes. Each crew needs the work before it | 3 days, one crew after the other |\n\nIn the bathroom, a mistake also moves on. If the plumber puts the pipe in the wrong place, the tiler cuts the hole there too. A site manager who measures before the tiles go on stops this early.\n\nThe 40 contracts are like the two bedrooms, so the app can split them. But every hand-off can drop details, and every extra agent costs tokens. A team of agents is worth its cost less often than the demos suggest.",
+   "h": "Two halves that do not fit",
+   "q": "Two agents build two halves of one feature. Why do the halves not fit?",
    "refs": [
     {
      "title": "Building effective agents (Anthropic Engineering)",
@@ -51,14 +50,15 @@
    "next": "Who splits the work, and who puts the results together?",
    "steps": [
     1,
-    5
+    4
    ],
-   "still": "4.9"
+   "still": "1.9",
+   "body": "Each half is good code, and each worker made a sensible choice alone. We asked the local model `qwen3.5:4b` for two small functions, one worker for each:\n\n| Worker | Its function | The names that it chose |\n|---|---|---|\n| 1 | `new_bill(payee, dollars, due)` | `payee`, `dollars`, `due` |\n| 2 | `late_message(bill, today)` | `payee`, `amount`, `due_date` |\n\nTogether they stop with `KeyError: 'amount'`. We ran each setup ten times, and a test called both functions:\n\n| Setup | Tries that work |\n|---|---|\n| Two workers, each with its own task | 0 of 10 |\n| One agent writes both functions | 8 of 10 |\n| Two workers, and both briefs name the keys | 4 of 10 |\n\nWith the keys in both briefs, all names matched. The six failures came from inside one function, such as \"84 dollars\" without the cents. A larger model makes fewer of these mistakes. But it also sees only its own brief.\n\n**A small feature with a shared form is work for one agent.**"
   },
   {
    "h": "A lead and its workers",
    "q": "Who splits the work, and who puts the results together?",
-   "body": "A multi-agent system splits one task across several agents. Each agent is a copy of the w08d3 loop with a context of its own. It is a list of messages that starts from only the brief.\n\n| In the app | At Sam's home | Its job |\n|---|---|---|\n| Lead agent, or orchestrator | Site manager | Plans the work, hands out the parts, combines the results |\n| Worker, or subagent | Crew | Does one part with a fresh, small context |\n| Checker | Tape measure | Compares each result with the source |\n\nThis is the orchestrator-workers pattern of w08d5, and the frameworks of w09d6 package it. For Sam, the lead gives each contract to its own worker. All workers can start at the same time, which is called the fan-out. Then the lead reads 40 short notes and writes one answer.\n\nEach worker sees only its part, which is called context isolation. A clean context helps it read that part well. But it cannot see what the other workers decided.\n\n`w09/supervisor.py` in [The code](#code) does the same with two bills. It splits the unpaid bills of user u-100 by payee, with one worker for each payee. Code checks each note before the lead combines them.",
+   "body": "A multi-agent system splits one task across several agents. Each agent is a copy of the w08d3 loop with a context of its own. It is a list of messages that starts from only the brief.\n\n| Role | Its job |\n|---|---|\n| Lead agent, or orchestrator | Plans the work, hands out the parts, combines the results |\n| Worker, or subagent | Does one part with a fresh, small context |\n| Checker | Compares each result with the source |\n\nThis is the orchestrator-workers pattern of w08d5, and the frameworks of w09d6 package it. A typical job is 40 contracts with 8,000 tokens each. That makes 320,000 tokens, more than many models can read in one call. The lead gives each contract to its own worker, reads 40 short notes, and writes one answer.\n\nA worker sees only its brief, which is called context isolation. A clean context helps it read a long part well. The price is that it cannot see what the other workers decided.\n\n`w09/supervisor.py` in [The code](#code) does the same with two bills. It splits the unpaid bills of user u-100 by payee, with one worker for each payee. Code checks each note before the lead combines them.",
    "refs": [
     {
      "title": "How we built our multi-agent research system (Anthropic Engineering)",
@@ -78,15 +78,15 @@
    },
    "next": "What happens when one worker writes a wrong number?",
    "steps": [
-    6,
-    8
+    5,
+    7
    ],
-   "still": "8.9"
+   "still": "7.9"
   },
   {
-   "h": "Code checks each note",
-   "q": "What happens when one worker writes a wrong number?",
-   "body": "A wrong number stops at the checker. In `supervisor.py`, the checker is plain code, as in w07d4. It takes each dollar amount from the note of a worker, and it looks for that amount in the bills:\n\n| The note says | The bill says | Result |\n|---|---|---|\n| $84.20 | $84.20 | Pass |\n| $85.20 | $84.20 | Stop: one dollar off |\n| 84.20, with no dollar sign | $84.20 | Stop: the code finds no amount to check |\n\nThe last case came up in one of our runs. The amount was right, but the code cannot check it, so it stops the note. A note that fails never reaches the lead.\n\nWhen a rule does not fit in code, the checker can be an LLM judge (w07d5). That is a second model call that grades the note against one written rule. Before you trust the judge, check that its grades agree with labels that you gave by hand.\n\n**Check the result of every worker in code before the lead uses it.**",
+   "h": "Code checks each result",
+   "q": "What happens when one worker makes a mistake?",
+   "body": "A test catches a mistake of a worker, before the lead uses the result. We gave the model a job that splits well: 12 small files had to change from `pay.send(user, dollars)` to `pay.transfer(user_id=user, cents=...)`. A test ran each new file with a fake payment library, and compared the cents. In three runs we got:\n\n| Setup | Files that pass the test |\n|---|---|\n| 12 workers, one file each | 26 of 36 |\n| One agent, all 12 files in one call | 34 of 36 |\n\nThe brief said \"Change nothing else\". Some workers still renamed the function, or added inputs. Here the single agent won, because the 12 files are short and fit in one call. So a split can be possible and still be a loss. It pays when the text is too long for one context, or when time counts more than tokens.\n\nIn `supervisor.py`, the checker is also plain code, as in w07d4. It takes each dollar amount from the note of a worker, and it looks for that amount in the bills:\n\n| The note says | The bill says | Result |\n|---|---|---|\n| $84.20 | $84.20 | Pass |\n| $85.20 | $84.20 | Stop: one dollar off |\n| 84.20, with no dollar sign | $84.20 | Stop: the code finds no amount to check |\n\nThe last case came up in one of our runs. The amount was right, but the code cannot check it, so it stops the note. A note that fails never reaches the lead.\n\nWhen a rule does not fit in code, the checker can be an LLM judge (w07d5). That is a second model call that grades the note against one written rule. Before you trust the judge, check that its grades agree with labels that you gave by hand.\n\n**Check the result of every worker in code before the lead uses it.**",
    "refs": [],
    "try": {
     "title": "Make the checker catch a wrong number",
@@ -106,15 +106,15 @@
    },
    "next": "Does a team with a checker beat one agent?",
    "steps": [
-    9,
+    8,
     9
    ],
-   "still": "9.9"
+   "still": "9.95"
   },
   {
    "h": "When a team helps",
    "q": "Does a team with a checker beat one agent?",
-   "body": "A team wins when the parts can run in parallel, and it loses when each step needs the step before. [Google Research](https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/) (January 2026) tested 180 setups across five architectures and three model families.\n\n| Benchmark | The work | Against one agent |\n|---|---|---|\n| Finance-Agent | Financial reasoning, with parts that can run in parallel | A central orchestrator: 81% better |\n| PlanCraft | A plan where each step depends on the last | Every multi-agent variant: 39% to 70% worse |\n\nIn a chain, a mistake moves on. One worker misreads a $48.20 bill as $482.00. The lead adds it to a total, and another worker plans a budget from that total. Now one slip sits in three places.\n\nThe study measured this as error amplification: the rate at which a mistake of one agent reaches the final result. One agent alone has the value 1.\n\n- Independent agents with no checker: up to 17.2.\n- A central orchestrator that checked the outputs: 4.4.\n\nThese values come from the record of each run. They do not say that 17 times more answers are wrong. For wrong answers, [the paper](https://arxiv.org/html/2512.08296v3) gives only about 1.1 to 1.3 times.\n\nThe [research system of Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) is a strong case for a team. A lead on Claude Opus 4 plans the research. It starts subagents on Claude Sonnet 4, a faster and cheaper model, and they search in parallel. A final agent adds citations.\n\n- It beat a single Opus 4 agent by 90.2% on the internal research eval of Anthropic.\n- On BrowseComp, a public test set of hard web search questions, token use alone explained 80% of the difference in scores.\n- Agents used about 4 times the tokens of a chat, and the multi-agent setup used about 15 times.\n\nThe [MAST study](https://arxiv.org/html/2503.13657v3) (Multi-Agent System failure Taxonomy) shows the other side. It read 1,642 traces from seven multi-agent frameworks, and failure rates ran from 41% to 86.7%. These failures came up most:\n\n- Steps that repeat (15.7%).\n- Reasoning that does not match the action (13.2%).\n- No sense of when to stop (12.4%).\n- A task spec that the agents ignore (11.8%).",
+   "body": "A team wins when the parts can run in parallel, and it loses when each step needs the step before. [Google Research](https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/) (January 2026) tested 180 setups across five architectures and three model families.\n\n| Benchmark | The work | Against one agent |\n|---|---|---|\n| Finance-Agent | Financial reasoning, with parts that can run in parallel | A central orchestrator: 81% better |\n| PlanCraft | A plan where each step depends on the last | Every multi-agent variant: 39% to 70% worse |\n\nThe study also measured error amplification: the rate at which a mistake of one agent reaches the final result. One agent alone has the value 1.\n\n- Independent agents with no checker: up to 17.2.\n- A central orchestrator that checked the outputs: 4.4.\n\nThe value for one agent is 1. The values come from the records of the runs. They do not say that 17 times more answers are wrong. For wrong answers, [the paper](https://arxiv.org/html/2512.08296v3) gives only about 1.1 to 1.3 times.\n\nThe [research system of Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) is a strong case for a team. A lead on Claude Opus 4 plans the research. It starts subagents on Claude Sonnet 4, a faster and cheaper model, and they search in parallel. A final agent adds citations.\n\n- It beat a single Opus 4 agent by 90.2% on the internal research eval of Anthropic.\n- On BrowseComp, a public test set of hard web search questions, token use alone explained 80% of the difference in scores.\n- Agents used about 4 times the tokens of a chat, and the multi-agent setup used about 15 times.\n\nThe [MAST study](https://arxiv.org/html/2503.13657v3) (Multi-Agent System failure Taxonomy) shows the other side. It read 1,642 traces from seven multi-agent frameworks, and failure rates ran from 41% to 86.7%. These failures came up most:\n\n- Steps that repeat (15.7%).\n- Reasoning that does not match the action (13.2%).\n- No sense of when to stop (12.4%).\n- A task spec that the agents ignore (11.8%).",
    "refs": [
     {
      "title": "Towards a science of scaling agent systems (Google Research)",
@@ -132,12 +132,6 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "sides",
-    "title": "The same design gains on parallel work and loses on step-by-step work",
-    "lead": "Two benchmarks of the same Google study, against one agent.",
-    "caption": "The Google Research study. On PlanCraft, every multi-agent variant lost between 39% and 70%."
-   },
    "try": {
     "title": "Time fan-out against one call",
     "minutes": 6,
@@ -149,17 +143,16 @@
     ],
     "expect": "Single makes 1 call, and multi makes 3. By default, Ollama answers one request at a time, so the two workers wait in line and multi is slower. With 4 slots, the workers overlap and multi speeds up. The lead still waits for both. The exact seconds depend on your Mac."
    },
-   "next": "How do you see if your own task can be split?",
+   "next": "What must stand in the brief of a worker?",
    "steps": [
     10,
     11
    ],
-   "still": "10.9"
+   "still": "11.95"
   },
   {
-   "h": "Split or not",
-   "q": "How do you see if your own task can be split?",
-   "body": "Ask which part needs the result of another part. **Split only work whose parts do not depend on each other.**\n\n| Task | Which part needs another part? | Choice |\n|---|---|---|\n| Compare 40 contracts | None | A lead with workers, and a checker on every result |\n| Pay a bill: find it, check the amount, schedule the payment, confirm it | Each step needs the step before | One agent, with good tools and a compressed history |\n| Why was the heating off last night? | Each new question depends on the last answer | One agent |\n\nAnthropic names three traits of a good fit: the task splits into parallel parts, it overflows one context, and the result is worth the cost. It adds that \"most coding tasks involve fewer truly parallelizable tasks than research\".\n\nWalden Yan at Cognition argues against multi-agent setups in a [blog post](https://cognition.com/blog/dont-build-multi-agents). Yan gives two rules: \"Share context, and share full agent traces\", and \"Actions carry implicit decisions\". A trace is the full record of what an agent saw and did. A worker that cannot see the choices of the others makes different ones. Yan recommends one agent that works step by step, and that replaces its older turns with a short summary.\n\nFor example, one worker writes amounts in cents, and another writes them in dollars. Each note is correct on its own, but the sum is wrong. Two painters in one house can talk about this, but a worker sees only its brief.\n\nSo write each brief like a ticket for a new teammate. Early versions of the Anthropic system gave vague tasks, and workers did the same work twice. They also started 50 subagents for simple queries. The repair is a brief with [four parts](https://www.anthropic.com/engineering/multi-agent-research-system):\n\n| Part of the brief | For one contract |\n|---|---|\n| An objective | List the changes in this contract |\n| An output format | Three lists, so that code can check them |\n| Tools and sources | Only the text of this contract |\n| Clear task boundaries | No advice |",
+   "h": "A brief in four parts",
+   "q": "What must stand in the brief of a worker?",
    "refs": [
     {
      "title": "How we built our multi-agent research system (Anthropic Engineering)",
@@ -172,6 +165,12 @@
      "kind": "read"
     }
    ],
+   "next": "What does a split cost?",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.95",
    "try": {
     "title": "Write a vague brief and watch it",
     "minutes": 5,
@@ -182,17 +181,12 @@
     ],
     "expect": "Often, at least one note drops the exact dollar amount or writes it in another way, and its line starts with `FAIL`. The output format in the brief (payee, amount in dollars) is what makes the result of a worker checkable."
    },
-   "next": "What does a split cost?",
-   "steps": [
-    12,
-    13
-   ],
-   "still": "13.9"
+   "body": "A worker sees only its brief. So the brief holds each decision that two workers must share: names, units, formats and limits.\n\nWalden Yan at Cognition argues against multi-agent setups in a [blog post](https://cognition.com/blog/dont-build-multi-agents). Yan gives two rules: \"Share context, and share full agent traces\", and \"Actions carry implicit decisions\". A trace is the full record of what an agent saw and did. Yan recommends one agent that works step by step, and that replaces its older turns with a short summary.\n\nEarly versions of the Anthropic system gave vague tasks, and workers did the same work twice. They also started 50 subagents for simple queries. The repair is a brief with [four parts](https://www.anthropic.com/engineering/multi-agent-research-system):\n\n| Part of the brief | For one contract |\n|---|---|\n| An objective | List the changes in this contract |\n| An output format | Three lists, so that code can check them |\n| Tools and sources | Only the text of this contract |\n| Clear task boundaries | No advice |"
   },
   {
    "h": "Count the cost",
    "q": "What does a split cost?",
-   "body": "Each worker costs extra tokens for its brief and its note. Do the math before you build. Take example prices of $3 per million input tokens and $15 per million output tokens:\n\n| Setup | Reads | Writes | Cost |\n|---|---|---|---|\n| One agent, a long statement | 20,000 tokens | 500 tokens | about $0.07 |\n| Five workers | 6,000 tokens each | 300 tokens each | |\n| Their lead | 3,000 tokens | 400 tokens | about $0.13 in total |\n\nThat is nearly twice the cost, so the split must buy speed or quality. Measure both setups on your eval set from w07d3.\n\nLong multi-agent runs also need to survive errors. Anthropic found that errors compound, so its agents resume from checkpoints, and they do not start over. In w09d5, Temporal did this for you: it records each step, so a run carries on after a crash.\n\nNow take one task of your own, and write down its parts. Draw an arrow from each part to the part that needs its result. Parts with no arrow between them can go to different workers.",
+   "body": "Each worker costs extra tokens for its brief and its note. Do the math before you build. Take example prices of $3 per million input tokens and $15 per million output tokens:\n\n| Setup | Reads | Writes | Cost |\n|---|---|---|---|\n| One agent, a long statement | 20,000 tokens | 500 tokens | about $0.07 |\n| Five workers | 6,000 tokens each | 300 tokens each | |\n| Their lead | 3,000 tokens | 400 tokens | about $0.13 in total |\n\nThat is nearly twice the cost, so the split must buy speed or quality. Measure both setups on your eval set from w07d3.\n\nLong multi-agent runs also need to survive errors. Anthropic found that errors compound, so its agents resume from checkpoints, and they do not start over. In w09d5, Temporal did this for you: it records each step, so a run carries on after a crash.",
    "refs": [
     {
      "title": "Towards a science of scaling agent systems (Google Research)",
@@ -210,9 +204,9 @@
     "minutes": 3,
     "steps": [
      "Save the snippet as `w09/cost_math.py`, and run it.",
-     "Change it to the worked example: 40 workers that read 8,000 tokens and write 400, plus a lead that reads 20,000 and writes 1,000."
+     "Change it to 40 contracts: 40 workers that read 8,000 tokens and write 400, plus a lead that reads 20,000 and writes 1,000."
     ],
-    "expect": "`one agent: $0.0675` and `five workers: $0.1275  (1.9x)`. The version with 40 contracts comes to about $1.28 for each run, as in the worked example.",
+    "expect": "`one agent: $0.0675` and `five workers: $0.1275  (1.9x)`. The version with 40 contracts comes to about $1.28 for each run.",
     "code": {
      "lang": "python",
      "title": "w09/cost_math.py",
@@ -220,12 +214,35 @@
      "run": "uv run python w09/cost_math.py"
     }
    },
+   "next": "How do you see if your own task can be split?",
+   "steps": [
+    13,
+    13
+   ],
+   "still": "13.95"
+  },
+  {
+   "h": "Split or not",
+   "q": "How do you see if your own task can be split?",
+   "body": "**Split only work whose parts do not depend on each other.** Look at four tasks:\n\n| Task | Which part needs another part? | Choice |\n|---|---|---|\n| Change 200 files to a new library | None | A lead with workers, and the tests as the checker. For a few short files, one agent |\n| Compare 40 contracts | None | A lead with workers, and a checker on every result |\n| Pay a bill: find it, check the amount, schedule the payment, confirm it | Each step needs the step before | One agent, with good tools and a compressed history |\n| Why was the heating off last night? | Each new question depends on the last answer | One agent |\n\nAnthropic names three traits of a good fit: the task splits into parallel parts, it overflows one context, and the result is worth the cost. It adds that \"most coding tasks involve fewer truly parallelizable tasks than research\".\n\nTwo more signs help in a repository:\n\n| You see | Do this |\n|---|---|\n| Two parts import the same new type | One agent writes the type first, and then the team starts |\n| Two parts change the same file | One worker gets both parts |\n\nNow take one task of your own, and write down its parts. Draw an arrow from each part to the part that needs its result. Parts with no arrow between them can go to different workers.",
+   "refs": [
+    {
+     "title": "How we built our multi-agent research system (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "kind": "read"
+    },
+    {
+     "title": "Against multi-agent setups (Walden Yan, Cognition blog)",
+     "url": "https://cognition.com/blog/dont-build-multi-agents",
+     "kind": "read"
+    }
+   ],
    "next": "You wrote the lead, the workers and the checker by hand. Two frameworks give you ready parts for such a team. In w09d8, you build one small helper with both, and you see what they add.",
    "steps": [
     14,
-    15
+    16
    ],
-   "still": "14.9"
+   "still": "14.95"
   }
  ],
  "analogy": "Sam renovates his home, and a site manager sends the crews. Two painters paint two bedrooms at the same time, and nobody waits. In the bathroom, the tiler needs the pipes of the plumber, so a wrong pipe becomes a wrong wall. Map it part by part. The site manager is the lead, and the crews are the workers. The work order of a crew is its brief. The two bedrooms are independent parts, and the bathroom is a chain of steps. The tape measure, held against the plan before the tiles go on, is the checker. Each crew also charges for the trip, as each agent adds tokens. The picture breaks at one point. Crews in one house can talk, and they see the work of the others. LLM workers share nothing that is not in their brief.",
@@ -372,28 +389,29 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why forty contracts must be split",
-   "How a lead, workers and a brief fit together",
-   "How a few lines of code stop a wrong note",
-   "When a team beats one agent, with published numbers",
-   "How to decide: split or not",
-   "What a split costs"
+   "Why two good halves do not fit",
+   "What a lead and its workers do",
+   "How code checks each result",
+   "When a team beats one agent",
+   "What a brief must hold",
+   "What a split costs",
+   "How you decide"
   ],
   "steps": [
    {
-    "t": "Too much for one call",
+    "t": "Two halves that do not fit",
     "sec": 0,
-    "b": "Sam asks his AI app what changed in forty supplier contracts. Together they have 320,000 tokens, too many for one call to many models. So the app must split the work, but which work can it split?",
+    "b": "A lead agent gives one half of a feature to each of two workers. One worker calls the field dollars, and the other one looks for amount. Each half looks good, but together they stop the app.",
     "c": [
      "warn",
      "The trap",
-     "Not each job can be split. In a chain, one mistake moves on to each later step."
+     "Two workers do not see the choices of each other."
     ]
    },
    {
     "t": "A lead and its workers",
     "sec": 1,
-    "b": "The contracts do not need each other, so a lead agent gives each one to its own worker. All forty workers can read at the same time, and each worker writes a short note. Then the lead agent reads only the notes, and it writes one answer for Sam.",
+    "b": "A company asks what changed in 40 contracts, too much text for one call. A lead agent gives each contract to its own worker, and all of them read at the same time. Then the lead agent reads only the short notes, and it writes one answer.",
     "c": [
      "insight",
      "Key idea",
@@ -401,7 +419,7 @@
     ]
    },
    {
-    "t": "Code checks each note",
+    "t": "Code checks each result",
     "sec": 2,
     "b": "But a worker can write a wrong number, so each note first goes to a checker. In our run with two bills, the checker finds $84.20 in the bill, so this note passes. An amount that is one dollar off stops here, and the lead agent never reads it.",
     "c": [
@@ -421,13 +439,13 @@
     ]
    },
    {
-    "t": "Split or not",
+    "t": "A brief in four parts",
     "sec": 4,
-    "b": "So before Sam splits a task, he asks which part needs the result of another part. To pay a bill, the app must find it, and then check the amount. Only then can it send the money and confirm it, so one agent keeps this chain.",
+    "b": "Before the workers start, the lead agent decides the form of the data. Each worker gets the goal, the shared facts, the form of the result and the limit. Now both workers use the same names and units, and the parts fit.",
     "c": [
      "next",
      "Rule",
-     "Split only work whose parts do not depend on each other."
+     "Write each decision that two workers share into both briefs."
     ]
    },
    {
@@ -439,10 +457,20 @@
      "Tip",
      "Run both ways on your eval set, and compare quality and cost."
     ]
+   },
+   {
+    "t": "Split or not",
+    "sec": 6,
+    "b": "Before you split a task, ask which part needs the result of another part. To pay a bill, the app must find it, and then check the amount. Only then can it send the money and confirm it, so one agent keeps this chain.",
+    "c": [
+     "next",
+     "Rule",
+     "Split only work whose parts do not depend on each other."
+    ]
    }
   ]
  },
  "form": "one-video",
  "video": "w09d3-concept",
- "lead": "Sam asks his AI app what changed in 40 supplier contracts. The text is too long for one call, so the app must split the work. But a bad split gives worse answers and costs more."
+ "lead": "Two AI agents build two halves of one feature at the same time. Both say: done. Then the halves do not fit, and the app stops."
 }
