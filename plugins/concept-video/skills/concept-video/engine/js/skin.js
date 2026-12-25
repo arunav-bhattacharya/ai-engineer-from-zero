@@ -26,8 +26,14 @@
   function defs() { var e = document.getElementById('skdefs') || document.body.appendChild(document.createElementNS(NS, 'svg')); e.id = 'skdefs'; e.setAttribute('style', 'position:absolute;width:0;height:0'); e.innerHTML = '<defs>' + Object.keys(DEFS).map(function (i) { return DEFS[i]; }).join('') + '</defs>'; }
   // ---- small signs that the drawing functions use
   // an icon: a coloured tile with a white sign, or a white tile with the logo of a product. The colour of the tile is the darkest colour of the sign
+  // signs that a scene can name without drawing them. The darkest colour gives the colour of the tile
+  var line = function (c, d) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'; }, MORE = {
+    win: line('#5C8A67', 'M-9,-5.500 a2.500,2.500 0 0 1 2.500,-2.500 H6.500 a2.500,2.500 0 0 1 2.500,2.500 V5.500 a2.500,2.500 0 0 1 -2.500,2.500 H-6.500 a2.500,2.500 0 0 1 -2.500,-2.500 Z M-9,-3 H9 M-5,2.600 H3'),
+    doc: line('#5E86B0', 'M-6,-9 H2.500 L6.500,-5 V9 H-6 Z M2.500,-9 V-5 H6.500 M-3,0 H3.500 M-3,4 H3.500'), bill: line('#C07F6E', 'M-6,-9 H6 V9 l-3,-2.200 -3,2.200 -3,-2.200 -3,2.200 Z M-2.800,-4 H2.800 M-2.800,0 H2.800'),
+    mail: line('#84749B', 'M-9,-6.500 H9 V6.500 H-9 Z M-9,-5.500 L0,1.500 L9,-5.500'), term: line('#465069', 'M-7,-5 L-2,0 L-7,5 M1,5.500 H7')
+  };
   k.tile = function (name, x, y, z) {
-    var s = k.SIGN[name] || '', logo = (k.LOGOS || {})[name], c = null, low = 2; if (!logo) { (s.match(/#[0-9A-Fa-f]{6}/g) || []).forEach(function (h) { var l = hsl(h)[2]; if (l < low) { low = l; c = h; } });
+    if (name === 'web') name = 'win'; var s = MORE[name] && (name === 'win' || !k.SIGN[name]) ? MORE[name] : k.SIGN[name]; if (!s) throw new Error('no sign with the name "' + name + '": ' + Object.keys(k.SIGN).concat(Object.keys(MORE)).join(' ')); var logo = (k.LOGOS || {})[name], c = null, low = 2; if (!logo) { (s.match(/#[0-9A-Fa-f]{6}/g) || []).forEach(function (h) { var l = hsl(h)[2]; if (l < low) { low = l; c = h; } });
       s = s.replace(/#[0-9A-Fa-f]{6}/g, function (h) { var l = hsl(h)[2]; return l > .97 ? '#FFFFFF' : l > .72 ? 'rgba(255,255,255,.34)' : '#FFFFFF'; }).replace(/#fff(?![0-9A-Fa-f])/g, '#FFFFFF'); }
     return '<g class="own" transform="translate(' + x + ' ' + y + ')' + (z ? ' scale(' + z + ')' : '') + '"><rect x="-15" y="-15" width="30" height="30" rx="8.500" fill="' + (logo ? '#fff' : grad(c || '#2C4273')) + '" stroke="' + (logo ? HAIR : 'none') + '" stroke-width="1.200"/>' + (logo ? '' : '<path d="M-14.200,-6 a7.800,7.800 0 0 1 7.800,-7.800 H6.400 a7.800,7.800 0 0 1 7.800,7.800" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="1.200"/>') + '<g transform="scale(.92)">' + s + '</g></g>';
   };
