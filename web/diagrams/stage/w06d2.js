@@ -1,106 +1,123 @@
 /* w06d2: the lesson diagram for the diagram playlist (diagramspage.py): the scene and the tour data. */
 (function () {
   var keep = window.LESSON_STAGE;
-/* w06d2 · Reranking, draft of the new form: the stage is the map of the page. Five steps, with the names and the order of the
-   five parts (content/drafts/w06d2.tour.json). It uses the objects and the places of scenes/w06d2.js; there is no new 3D object.
-   Emma -(-V)-> App -(U)-> Chat model; App -(-U)-> Reranker -(-U)-> Fast search; in step 4 the three kinds hang off the reranker. */
+/* w06d2 · Reranking: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w06d2.tour.json). A star: the hub in the middle, and four places around it: `tl`, `tr`, `bl`, `br`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  // Two forms of the map. Wide: the chain runs from left to right. Phone: it goes down in a zigzag, so a label is about as large as
-  // the text of the page. at: a free place next to the object that the note or bubble explains, [x, y, wrap width, tail].
-  // The objects stand in the middle of the frame, with the same free space left and right, and a bubble does not go past the objects.
+  // ask: the bubble of the person at `tr`, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-266, -208, 492, 352],
-      O: { app: G.app(34, 0), cust: G.person(146, -56), llm: G.model(146, 56), rr: G.funnel(-64, -49), vdb: G.vdb(-176, -105), api: G.globe(-176, 7), judge: G.model(-176, 7) },
-      at: { ask: [92, -178, 190, 'bl'], bot: [78, -122, 190, 'none'], find: [-146, -184], read: [22, 112], rr: [-92, 62], out: [-92, 62], side: [-60, 88] },
-      seq: { x: -20, y: -190, w: 472, row: 56 } },
-    phone: { viewBox: [-180, -206, 360, 400],
-      O: { app: G.app(0, -13), cust: G.person(-124, 49), llm: G.model(124, 49), rr: G.funnel(124, -75), vdb: G.vdb(0, -137), api: G.globe(0, -137), judge: G.model(0, -137) },
-      at: { ask: [-106, -25, 104, 'bl'], bot: [84, 152, 150, 'tr'], find: [-96, -190], read: [-94, 152], rr: [106, -150], out: [106, -150], side: [0, -190] },
-      seq: { x: 0, y: -196, w: 350, row: 64 } }
+    wide: { viewBox: [-278, -172, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'] }
   };
-  var NAMES = { app: 'Bill app', cust: 'Emma', llm: 'Chat model', rr: 'Reranker', vdb: 'Fast search', side: '' };
-  var STEPS = ['Found, but not read', 'Search wide, then read again', 'Read both together', 'Choose the second step', 'Look at the pool first']
-    .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3];
-  var HOT = [[['ca'], ['av'], ['al']], [['rv'], [], ['ar', 'al']], [[], [], []], [['rs'], ['rs'], ['rs']], [['rv'], [], []]];
-  var HI = [[['cust'], ['vdb'], ['llm']], [['vdb'], ['rr'], ['llm']], [[], [], []], [['side'], ['side'], ['side']], [['vdb'], ['rr'], ['vdb']]];
-  var KIND = ['Your chat model', 'A cross-encoder', 'A rented one'];
-
-  // Step 3 is about when each model reads: a sequence (flat, no floor)
-  function readSeq(b, F) {
-    var Q = { x: F.seq.x, y: F.seq.y, w: F.seq.w, row: F.seq.row, phaseGap: 28, idp: 'eq', upto: [1, 3, 4][b], hot: [0, 2, 3][b], hiActors: b === 0 ? ['bi'] : ['cross'],
-      actors: [{ id: 'app', name: 'Bill app', mat: 'blue' }, { id: 'bi', name: 'Fast search', mat: 'purple' }, { id: 'cross', name: 'Reranker', mat: 'green' }],
-      phases: [{ at: 0, label: 'before the question' }, { at: 1, label: 'after the question' }],
-      msgs: [{ from: 'app', to: 'bi', text: 'each text alone: a vector' }, { from: 'app', to: 'bi', text: 'the question: a vector' },
-        { from: 'app', to: 'cross', text: 'question + R11, together' }, { from: 'cross', to: 'app', text: 'R11: 9 of 10 points', reply: true }] };
-    var pk = '', anims = [], go = function (k, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push(['eq' + k, id, Object.assign({ duration: 1000 }, o || {})]); };
-    if (b === 0) go(0, 'c', 'msg');
-    if (b === 1) { go(1, 'q', 'req'); go(2, 'p', 'req', { delay: 1100 }); }
-    if (b === 2) go(3, 's', 'back');
-    return { grid: false, links: '', ents: D.Sequence(Q), packets: pk, over: '', anims: anims,
-      label: 'A sequence diagram. Before the question, the fast search turns each text into a vector. After the question, it turns the question into a vector. The reranker reads the question and text R11 together, and gives 9 of 10 points.' };
-  }
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], vault: ['vault', 'Vault', 34], tool: ['tool', 'Tool', 34], scales: ['scales', 'Scales', 34] };
+  var SAM = ['Sam', 'person', { role: 'engineer', cut: 'short', hair: '#4A3325', shirt: '#6F8F6B', skin: 'light' }];
+  var CUST = ['Customer', 'person', { role: 'customer', cut: 'short', hair: '#2F2A2A', shirt: '#5E7E9B', skin: 'dark' }];
+  var M = function (name, mat) { return [name, 'model', { mat: mat || 'blue' }]; }, r = function (label, mark) { return { label: label, mark: mark }; };
+  var SEARCH = ['Fast search', 'vault'], RR = M('Reranker', 'purple'), PROMPT = ['Prompt', 'form', { rows: [{}, {}] }], LIST = function (name, rows) { return [name, 'form', { rows: rows }]; };
+  var STEP = [
+    { t: 'Found, but not read', obj: { hub: ['Support bot', 'app'], tl: CUST, tr: SEARCH, br: M('Chat model'), bl: LIST('Found list', [{}, {}, {}]) },
+      links: [['ch', 'tl', 'hub', 'both'], ['hs', 'hub', 'tr', 'both'], ['hm', 'hub', 'br'], ['lh', 'bl', 'hub']],
+      label: 'A customer writes to the support bot. The search sends back a list of 20 texts. Only the first 4 go to the chat model, and the right text at place 6 does not.',
+      beats: [
+        { hi: 'tl', hot: 'ch', ask: 'I agreed to $40. Why $60?', go: [['ch', 'req']] },
+        { hi: 'tr bl', hot: 'hs', set: { bl: { rows: [r('1 - 4'), r('5'), r('6', 'ok')] } }, note: { tr: ['20 texts', 'mint'] }, go: [['hs', 'req'], ['hs', 'back', 1000, 1]] },
+        { hi: 'br', hot: 'hm', set: { bl: { rows: [r('1 - 4'), r('5'), r('6', 'bad')] } }, note: { br: ['only the first 4', 'danger'] }, go: [['hm', 'poison']] }] },
+    { t: 'Why the first order is rough', obj: { hub: M('Bi-encoder'), tl: ['Help texts', 'docs'], bl: ['Question', 'docs'], tr: ['Database', 'vault'], br: LIST('Rough list', [{}, {}, {}]) },
+      links: [['th', 'tl', 'hub'], ['qh', 'bl', 'hub'], ['hd', 'hub', 'tr'], ['hl', 'hub', 'br']],
+      label: 'The help texts go through the bi-encoder on the day of the import. The question goes through it alone, later. The database compares the vectors, and a rough list comes out.',
+      beats: [
+        { hi: 'tl', hot: 'th hd', note: { tl: ['at the import', 'violet'] }, go: [['th', 'mine'], ['hd', 'back', 1000]] },
+        { hi: 'bl', hot: 'qh', note: { bl: ['today, alone', 'sand'] }, go: [['qh', 'req']] },
+        { hi: 'tr br', hot: 'hl', set: { br: { rows: [r('R07'), r('...'), r('R11')] } }, note: { br: ['right text: place 6', 'sand'] }, go: [['hl', 'back']] }] },
+    { t: 'Read both together', obj: { hub: M('Cross-encoder', 'purple'), tl: ['Question', 'docs'], bl: ['Pool', 'docs'], tr: LIST('Scores', [{}, {}]), br: SAM },
+      links: [['qh', 'tl', 'hub'], ['ph', 'bl', 'hub'], ['hs', 'hub', 'tr'], ['eh', 'br', 'hub']],
+      label: 'The question and one text from the pool go into the cross-encoder together. One score comes out. Then the next text goes in.',
+      beats: [
+        { hi: 'tl', hot: 'qh', note: { tl: ['40 and 60', 'sand'] }, go: [['qh', 'req']] },
+        { hi: 'bl', hot: 'ph', note: { bl: ['one text', 'violet'] }, go: [['ph', 'mine']] },
+        { hi: 'tr', hot: 'hs ph', set: { tr: { rows: [r('R11: 9', 'ok'), r('R07: 2')] } }, note: { tr: ['one for each', 'mint'] }, go: [['hs', 'back'], ['ph', 'mine', 800], ['hs', 'back', 1600]] }] },
+    { t: 'Does it really help?', obj: { hub: LIST('The test', [{}, {}, {}]), bl: SAM, tl: SEARCH, tr: RR, br: PROMPT },
+      links: [['eh', 'bl', 'hub'], ['hs', 'hub', 'tl', 'both'], ['hr', 'hub', 'tr', 'both'], ['hp', 'hub', 'br']],
+      label: 'Sam puts 20 questions into a test. With the old order, 13 are right. With the new order, 19 are right, and one gets worse.',
+      beats: [
+        { hi: 'bl', hot: 'eh', set: { hub: { rows: [r('q 1'), r('...'), r('q 20')] } }, note: { bl: ['20 questions', 'sand'] }, go: [['eh', 'req']] },
+        { hi: 'tl', hot: 'hs', note: { tl: ['13 of 20', 'sand'] }, go: [['hs', 'req'], ['hs', 'back', 1000, 1]] },
+        { hi: 'tr', hot: 'hr', note: { tr: ['19 of 20', 'mint'], br: ['1 got worse', 'danger'] }, go: [['hr', 'req'], ['hr', 'back', 1000, 1]] }] },
+    { t: 'The price is time', obj: { hub: ['Support bot', 'app'], bl: ['Pool', 'docs'], tl: M('Chat model'), tr: M('Cross-encoder', 'purple'), br: M('Rented model') },
+      links: [['ph', 'bl', 'hub'], ['hc', 'hub', 'tl', 'both'], ['hx', 'hub', 'tr', 'both'], ['hr', 'hub', 'br', 'both']],
+      label: 'The bot can send the pool to the chat model, to a small cross-encoder, or to a rented model at another company.',
+      beats: [
+        { hi: 'tl', hot: 'ph hc', note: { tl: ['about 6 s', 'sand'] }, go: [['ph', 'mine'], ['hc', 'mine', 900], ['hc', 'back', 1900, 1]] },
+        { hi: 'tr', hot: 'hx', note: { tr: ['small and fast', 'mint'] }, go: [['hx', 'mine'], ['hx', 'back', 600, 1]] },
+        { hi: 'br', hot: 'hr', note: { br: ['texts leave', 'danger'] }, go: [['hr', 'mine'], ['hr', 'back', 1000, 1]] }] },
+    { t: 'Not in the pool', obj: { hub: RR, tl: SEARCH, bl: ['Right text', 'docs'], tr: PROMPT, br: SAM },
+      links: [['sh', 'tl', 'hub'], ['hp', 'hub', 'tr'], ['bs', 'bl', 'hub'], ['eh', 'br', 'hub']],
+      label: 'The search gives only 5 texts, and the right text is not one of them. The reranker sorts the 5 and sends 4 wrong texts to the prompt. Sam prints the pool and repairs the search.',
+      beats: [
+        { hi: 'tl bl', hot: 'sh', note: { tl: ['pool of 5', 'sand'], bl: ['stays behind', 'danger'] }, go: [['sh', 'mine']] },
+        { hi: 'hub tr', hot: 'hp', note: { tr: ['4 wrong texts', 'danger'] }, go: [['hp', 'poison']] },
+        { hi: 'br tl', hot: 'eh', note: { br: ['prints the pool', 'mint'], tl: ['repair here', 'violet'] }, go: [['eh', 'req']] }] },
+    { t: 'Put it into your bot', obj: { hub: RR, tl: SEARCH, tr: PROMPT, bl: LIST('Old order', [{}, {}]), br: SAM },
+      links: [['sh', 'tl', 'hub'], ['hp', 'hub', 'tr'], ['oh', 'bl', 'hub'], ['eh', 'br', 'hub']],
+      label: 'The search gives 20 texts to the reranker. The reranker gives the best 4 to the prompt. If its reply is broken or late, the old order goes to the prompt.',
+      beats: [
+        { hi: 'tl', hot: 'sh', set: { bl: { rows: [r('1 - 4'), r('5 - 20')] } }, note: { tl: ['20 texts', 'violet'] }, go: [['sh', 'mine']] },
+        { hi: 'tr', hot: 'hp', note: { tr: ['the best 4', 'mint'] }, go: [['hp', 'back']] },
+        { hi: 'hub bl', hot: 'oh hp', set: { bl: { rows: [r('1 - 4', 'ok'), r('5 - 20')] } }, note: { hub: ['broken or late', 'danger'], tr: ['the old 4', 'sand'] }, go: [['oh', 'mine'], ['hp', 'mine', 1000]] }] },
+    { t: 'When to add it, and how to keep it safe', obj: { hub: LIST('Found list', [{}, {}, {}]), bl: SAM, tl: SEARCH, tr: RR, br: PROMPT },
+      links: [['eh', 'bl', 'hub'], ['hs', 'hub', 'tl'], ['hr', 'hub', 'tr'], ['hp', 'hub', 'br']],
+      label: 'The right text is not in the list: repair the search. It is there, but too low: add the reranker. It is at the top already: go directly to the prompt.',
+      beats: [
+        { hi: 'tl', hot: 'hs', set: { hub: { rows: [r('1 - 4', 'bad'), r('5 - 20', 'bad'), {}] } }, note: { tl: ['repair', 'danger'] }, go: [['hs', 'poison']] },
+        { hi: 'tr', hot: 'hr', set: { hub: { rows: [r('1 - 4', 'bad'), r('5 - 20', 'ok'), {}] } }, note: { tr: ['add it', 'violet'] }, go: [['hr', 'mine']] },
+        { hi: 'br', hot: 'hp', set: { hub: { rows: [r('1 - 4', 'ok'), r('5 - 20'), {}] } }, note: { br: ['go directly', 'mint'] }, go: [['hp', 'back']] }] }
+  ];
+  var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var F = FORM[phone ? 'phone' : 'wide'], O = F.O, T = F.at;
-    if (s === 2) return readSeq(b, F);
-    var hot = HOT[s][b], hi = {}; HI[s][b].forEach(function (k) { hi[k] = true; });
-    var hasRr = s >= 1, side = s === 3, find = !(phone && side),   // phone, step 4: the kind of reranker takes the place of the search
-      v = function (id) { return hot.indexOf(id) >= 0 ? 'solid' : 'dashed'; };
-    var L = { ca: D.Connect(O.cust, O.app, { id: 'ca', heads: 'both', variant: v('ca') }), al: D.Connect(O.app, O.llm, { id: 'al', heads: 'both', variant: v('al') }) };
-    if (hasRr) { L.ar = D.Connect(O.app, O.rr, { id: 'ar', heads: 'both', variant: v('ar') }); if (find) L.rv = D.Connect(O.rr, O.vdb, { id: 'rv', heads: 'both', variant: v('rv') }); }
-    else L.av = D.Connect(O.app, O.vdb, { id: 'av', heads: 'both', variant: v('av'), prefer: phone ? 'V' : 'U' });   // phone: past the place that the reranker takes in step 2
-    if (side) L.rs = D.Connect(O.rr, O[b === 2 ? 'api' : 'judge'], { id: 'rs', heads: 'both', variant: v('rs') });
-    var links = Object.keys(L).map(function (k) { return L[k].svg; }).join(''), lost = s === 0 && b === 2 || s === 4 && b >= 1;
-    var ents = (find ? D.VectorDB({ x: O.vdb.x, y: O.vdb.y, highlight: hi.vdb, hit: s === 0 && b >= 1 ? ['#f3b47f'] : null }) : '') +
-      (hasRr ? D.Funnel({ x: O.rr.x, y: O.rr.y, in: s === 4 ? 5 : 7, out: s === 1 && b < 2 ? 0 : 4, highlight: hi.rr, enter: s === 1 && b === 0 }) : '') +
-      (side && b < 2 ? D.Model({ x: O.judge.x, y: O.judge.y, mat: b ? 'green' : 'blue', highlight: true, enter: true }) : '') +
-      (side && b === 2 ? D.Globe({ x: O.api.x, y: O.api.y, highlight: true, enter: true }) : '') +
-      D.App({ x: O.app.x, y: O.app.y }) + D.Model({ x: O.llm.x, y: O.llm.y, mat: lost ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) +
-      D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', cut: 'long', hair: '#B08A5A', shirt: '#7F9158', skin: 'light', face: 'left', highlight: hi.cust });
-    var over = Object.keys(NAMES).map(function (k) {
-      if (k === 'rr' && !hasRr || k === 'side' && !side || k === 'vdb' && !find) return '';
-      var o = k === 'side' ? O[b === 2 ? 'api' : 'judge'] : O[k];
-      return P({ x: o.x, y: G.under(o), text: k === 'side' ? KIND[b] : NAMES[k], tone: hi[k] ? 'mint' : 'plain' });
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
+    // the state after beat b: a later note, bubble or option of an object takes the place of the older one
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    A.beats.slice(0, b + 1).forEach(function (q, k) {
+      Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
+      Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
+      if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
+    });
+    (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
+    var ents = IDS.map(function (k) {
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
+      if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
+      return D[KIND[kind][1]](o);
     }).join('');
-    var pk = '', anims = [], at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    var say = function (where, text, tone, k) { return S({ x: where[0], y: where[1], text: text, tone: tone, tail: where[3], max: where[2], hold: phone, enter: now(k) }); };
-    var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where[0], y: where[1], text: text, tone: tone }) + '</g>'; };
-    var go = function (link, id, kind, o) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1300 }, o || {})]); };
-    if (s === 0) {
-      over += say(T.ask, 'I agreed to 40 dollars, but you tried to take 60.', 'ask', 0);
-      if (at(1)) over += note(T.find, 'right text R11: place 6', 'violet', 1);
-      if (at(2)) over += note(T.read, 'reads only the first 4', 'danger', 2) + say(T.bot, 'This error does not match any help text.', 'bad', 2);
-      if (now(0)) go('ca', 'q', 'req');
-      if (now(1)) { go('av', 'q', 'req', { duration: 1200 }); go('av', 'r', 'msg', { duration: 1200, back: true, delay: 1200 }); }
-      if (now(2)) { go('al', 'p', 'msg'); go('ca', 'a', 'back', { back: true, delay: 1300 }); }
-    }
-    if (s === 1) {
-      over += note(T.find, 'pool: the first 20 texts', 'violet', 0);
-      if (at(1)) over += note(T.rr, 'reads all 20 again', 'sand', 1);
-      if (at(2)) over += note(T.read, 'the best 4: R11 is first', 'mint', 2) + say(T.bot, 'The amount is not the one that you approved.', 'good', 2);
-      if (now(0)) go('rv', 'pool', 'heavy', { back: true });
-      if (now(2)) { go('ar', 'b4', 'msg', { duration: 1000, back: true }); go('al', 'p', 'msg', { duration: 1000, delay: 1000 }); }
-    }
-    if (s === 3) {
-      over += note(T.side, ['nothing to install, slow', 'gives only scores, fast', 'a key, and your texts leave'][b], ['sand', 'mint', 'violet'][b], b);
-      go('rs', 'p', 'msg', { duration: 1100 }); go('rs', 's', 'back', { duration: 1100, back: true, delay: 1100 });
-    }
-    if (s === 4) {
-      over += note(T.find, 'a pool of only 5 texts', 'violet', 0);
-      if (at(1)) over += note(T.out, 'R11 stays outside', 'danger', 1);
-      if (at(2)) over += note(T.read, 'print the pool first', 'mint', 2);
-      if (now(0)) go('rv', 'pool', 'msg', { back: true });
-    }
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. Emma asks the bill app, a fast search finds texts' + (hasRr ? ', a reranker reads them again' : '') + ', and a chat model answers.' };
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
+    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
+    Object.keys(notes).forEach(function (k) {
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
+      over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
+    });
+    if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
+    var pk = '', anims = [];
+    (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
   window.LESSON_STAGE = { id: 'w06d2', title: 'Reranking', level: 'Intermediate',
-    legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['texts', '#efb041', 1], ['pool of texts', '#e8834d', 1]],
+    legend: [['question', '#f3b47f'], ['good order', '#9fd28f'], ['texts', '#b79ce6'], ['wrong or lost', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w06d2"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 12.962, "beats": [{"t": 0.5, "d": 2.438, "text": "Emma asks why her payment came back."}, {"t": 3.688, "d": 3.447, "text": "The search finds the right text, but at place 6."}, {"t": 7.885, "d": 3.777, "text": "The chat model reads only the first 4, so its answer is vague."}], "rule": ["warn", "The trap", "The search log shows the right text. Only the cut after place 4 hides it."]}, {"dur": 13.041, "beats": [{"t": 0.5, "d": 2.893, "text": "The search now hands over a pool of 20 texts."}, {"t": 4.143, "d": 3.062, "text": "A second step, the reranker, reads those 20 again."}, {"t": 7.955, "d": 3.786, "text": "The best 4 go to the chat model, and the right text is first."}], "rule": ["insight", "Key idea", "The first step gets the right text into the pool. The second step puts it at the top."]}, {"dur": 12.557, "beats": [{"t": 0.5, "d": 4.116, "text": "The fast search turned each text into a vector before Emma asked."}, {"t": 5.366, "d": 3.182, "text": "The reranker reads her question and one text together."}, {"t": 9.298, "d": 1.959, "text": "It gives one score for each pair."}], "rule": ["insight", "Key idea", "Nothing can be ready before the question, because the question is part of the input."]}, {"dur": 11.412, "beats": [{"t": 0.5, "d": 3.346, "text": "The second step can be the chat model that you already have."}, {"t": 4.596, "d": 2.518, "text": "It can be a small model that only gives scores."}, {"t": 7.864, "d": 2.249, "text": "Or it can be a rented one, outside your app."}], "rule": ["tip", "Start here", "Try the chat model first. If the wait is too long, change to a small cross-encoder."]}, {"dur": 13.806, "beats": [{"t": 0.5, "d": 2.983, "text": "A pool of 5 leaves place 6 outside."}, {"t": 4.233, "d": 3.844, "text": "The reranker never sees that text, so it cannot move it up."}, {"t": 8.826, "d": 3.679, "text": "Look at the pool first, and then repair the search or the second step."}], "rule": ["next", "Rule", "If the second step fails, keep the order of the search."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w06d2"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 15.149, "beats": [{"t": 0.5, "d": 3.343, "text": "A customer writes to the support bot about 40 and 60 dollars."}, {"t": 4.593, "d": 4.249, "text": "The bot asks the search, and a list of 20 texts comes back."}, {"t": 9.591, "d": 4.258, "text": "Only the first 4 go on to the chat model, and the right text is not one of them."}], "rule": ["warn", "The trap", "The search log shows the right text. The prompt does not have it."]}, {"dur": 13.706, "beats": [{"t": 0.5, "d": 3.923, "text": "On the day of the import, each help text goes through the bi-encoder."}, {"t": 5.173, "d": 3.235, "text": "Today, the question goes through the same model, alone."}, {"t": 9.157, "d": 3.248, "text": "The database compares the vectors and sends back a rough list."}], "rule": ["insight", "Key idea", "The fast search must bring the right text into the list. The place comes later."]}, {"dur": 10.329, "beats": [{"t": 0.5, "d": 2.214, "text": "The question goes into the cross-encoder."}, {"t": 3.464, "d": 1.803, "text": "One text from the pool goes in with it."}, {"t": 6.016, "d": 3.013, "text": "One score comes out, and the next text goes in."}], "rule": ["insight", "Key idea", "One run for each text. So the pool must stay small."]}, {"dur": 13.2, "beats": [{"t": 0.5, "d": 2.523, "text": "Sam puts 20 questions into a test."}, {"t": 3.773, "d": 3.71, "text": "The old order brings the right text to the prompt for 13 of them."}, {"t": 8.232, "d": 3.667, "text": "The new order does it for 19, and one question gets worse."}], "rule": ["tip", "Tip", "Keep these questions. You need them again for each change."]}, {"dur": 13.52, "beats": [{"t": 0.5, "d": 3.424, "text": "The bot can send the pool to the chat model on its own server."}, {"t": 4.674, "d": 2.607, "text": "It can send it to a small cross-encoder next to it."}, {"t": 8.03, "d": 4.189, "text": "Or it sends the pool to a rented reranker, and the texts leave the company."}], "rule": ["tip", "Start here", "Try the chat model first. It needs no install."]}, {"dur": 14.228, "beats": [{"t": 0.5, "d": 4.261, "text": "The search hands over only 5 texts, and the right one stays behind."}, {"t": 5.511, "d": 3.312, "text": "The reranker sorts the 5 and sends 4 on."}, {"t": 9.573, "d": 3.355, "text": "Sam prints the pool, and then he repairs the search."}], "rule": ["warn", "The trap", "A pool that is too small gives no error."]}, {"dur": 12.868, "beats": [{"t": 0.5, "d": 2.96, "text": "The search now gives its 20 texts to the reranker."}, {"t": 4.21, "d": 2.85, "text": "The reranker gives the best 4 to the prompt."}, {"t": 7.81, "d": 3.759, "text": "If its reply is broken or late, the old order goes to the prompt."}], "rule": ["next", "Rule", "The user gets an answer in each case."]}, {"dur": 12.923, "beats": [{"t": 0.5, "d": 2.91, "text": "The right text is not in the list: repair the search."}, {"t": 4.16, "d": 3.441, "text": "It is in the list, but too low: add the reranker."}, {"t": 8.351, "d": 3.272, "text": "It is at the top already: go directly to the prompt."}], "rule": ["next", "Rule", "First find the place of the right text. Then decide."]}]} };
   window.LESSON_STAGE = keep;
 })();
