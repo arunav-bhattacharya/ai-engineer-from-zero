@@ -2,306 +2,320 @@
  "slug": "w01d7-concept",
  "lesson": "w01d7",
  "title": "Production, plus section quiz",
- "claim": "A model needs four things around it: a known cost, a trace, checks in your code, and a safe design.",
- "idea": "A bot that worked in every demo meets one hundred thousand questions a day. It costs too much, it is slow, one answer is wrong and nobody can see why. A help page hides an order. Max knows such a trick from his work: a false letter asks him to pay to a new bank account. A helper can believe it, so the bank pays only to accounts on a list. The bot gets the same protection: code that lets only known links pass.",
+ "claim": "A good model is not enough for real customers. The code around it must know the cost, the wait and each step, and it must check what goes in and what comes out.",
+ "idea": "Max is the developer of a question bot that went live last week. Four messages wait for him: the bill, the wait, a wrong answer, a help page with orders. The comparison comes one time: a delivery company that watches fuel, trip time, a trip book and a guard at the gate. Then Max answers the four messages one after the other, and puts the four parts into one pull request.",
  "map": [
   [
+   "The cost of a call",
+   "The fuel"
+  ],
+  [
+   "The wait of the customer",
+   "The time of a trip"
+  ],
+  [
+   "The trace",
+   "The trip book"
+  ],
+  [
+   "The check in your code",
+   "The guard at the gate"
+  ],
+  [
    "The help page with a hidden order",
-   "The false letter"
-  ],
-  [
-   "The model",
-   "The new helper at the desk"
-  ],
-  [
-   "The check in the code",
-   "The bank with its list"
-  ],
-  [
-   "The list of allowed sites",
-   "The list of accounts"
+   "The parcel with a false note"
   ]
  ],
  "limits": [
-  "A helper can learn from one false letter. A model does not learn from it.",
-  "The cost, the time and the trace have no partner in the workshop. They stay flat.",
-  "The company, the bot and the replies are examples. The prices are the example list prices of the page (October 2026), and the times are made-up numbers."
+  "A driver learns from one false note. A model does not learn from it.",
+  "The company, the bot, the log lines and the pull request are examples. The prices are list prices of October 2026 for Claude Sonnet 5.5, and the times are made-up numbers.",
+  "Prompt caching has rules of its own: a smallest length, a time limit, and a higher price for the first write at some providers."
  ],
- "poster": "16.4",
+ "poster": "6.4",
  "say": {},
+ "fine": [
+  "caching",
+  "streaming",
+  "missing",
+  "morning",
+  "nothing"
+ ],
+ "view": {
+  "analogy": [
+   4,
+   5
+  ],
+  "job": [
+   13,
+   14
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "where": [
+   2,
+   10,
+   13
+  ],
+  "hard": {
+   "why a cheap call makes a big bill": [
+    7
+   ],
+   "why the order of the prompt changes the price": [
+    8
+   ],
+   "why the wait has two parts": [
+    9
+   ],
+   "what a trace is": [
+    10
+   ],
+   "why a filter does not stop a hidden order": [
+    12
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
  "steps": [
   {
-   "title": "A new bot, many questions",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Max at the left, the bot window, his question. A counter fills: 100,000 questions a day.",
+   "title": "A cent that grows",
+   "picture": "Max with his laptop, a bot, and a paper bill that comes out of it. Questions rush in, and the paper grows into a pile. Then the name of the topic.",
+   "open": {
+    "problem": "A bot that is good in a demo can cost too much, answer too late and give wrong answers, and nobody knows why.",
+    "topic": "Production",
+    "promise": "You learn to see the cost, the wait and each step, and to check what goes in and out."
+   },
    "lines": [
-    "Max is a customer of a bill-payment company, and he uses its new question bot.",
-    "The bot worked well in every demo.",
-    "Now it is in its first week with real customers.",
-    "It answers one hundred thousand questions a day."
+    "Max puts a bot online that answers the questions of customers. It was good in each demo.",
+    "An AI model writes the answers, and one answer costs less than a cent.",
+    "Then the real customers come, and they send a hundred thousand questions each day.",
+    "Now the model costs seven hundred dollars, day after day.",
+    "Some answers are late or wrong, and nobody can say why, because the bot keeps no record.",
+    "The bot is now in production: real customers use it, and no developer looks at each answer.",
+    "In this video, you learn to count the cost, measure the wait, and check each question and answer."
    ]
   },
   {
    "title": "Four messages",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "Four mails come in at their word, one below the other. At the right the bare model with the question: what must stand around it?",
+   "picture": "Max, the chat of the bot on a phone, and the team chat with four messages.",
    "lines": [
-    "Four messages arrive.",
-    "Finance says that the bill is too big.",
-    "Max says that the bot is slow.",
-    "Support says that one answer was wrong, and nobody can see why.",
-    "And a security engineer is worried about documents that give the bot orders.",
-    "What must stand around a model before real customers use it?",
-    "Keep that question in mind."
+    "Max builds the bot for a company where people pay their bills.",
+    "This morning, four messages wait for him in the team chat.",
+    "Finance asks why the bill for the model is so high.",
+    "A customer writes that the bot is slow.",
+    "Support sends one wrong answer, and nobody can explain it.",
+    "And security found a help page that gives orders to the bot.",
+    "The model is good, so what is missing around it?"
    ]
   },
   {
-   "title": "One question, many tokens",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Max, the bot, the model. 2,000 tokens go in as a long bar, 300 come out as a short bar.",
+   "title": "A call with nothing around it",
+   "picture": "The code of the bot in the editor: one bare call. At the right four empty questions fill.",
    "lines": [
-    "Start with the bill.",
-    "Max asks one question, and the bot sends two thousand tokens to the model.",
-    "A token is a small piece of text, and the provider bills each one.",
-    "The answer has three hundred tokens."
+    "Max opens the code of the bot.",
+    "One line sends the question to the model, and the next line shows the answer.",
+    "That is enough for a demo.",
+    "But the code does not count the cost, and it does not measure the wait.",
+    "It saves no record of what happened.",
+    "And it checks nothing, before the model or after it."
    ]
   },
   {
-   "title": "Small price, big bill",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The sum of one call, then times 100,000. Two bars: output against input, large against small model.",
+   "title": "A van on the road",
+   "picture": "A small delivery company in 3D: a van, a driver, the owner's fuel gauge and trip book, a guard at the gate.",
    "lines": [
-    "At the example prices of the page, this call costs less than one cent.",
-    "But one hundred thousand calls a day make seven hundred dollars a day.",
-    "Two facts help you.",
-    "Output costs about five times as much as input, so short answers save money.",
-    "The cheapest models cost about twenty times less than the one in this example.",
-    "So test if one of them is good enough."
+    "A small delivery company knows this problem.",
+    "A new driver passes the test drive, and now the van is on the road each day.",
+    "The owner needs more than a good driver.",
+    "The owner looks at the fuel, because each trip costs money.",
+    "The owner looks at the time of the trip too, because a customer waits.",
+    "The driver writes each stop in a trip book.",
+    "And at the gate, a guard checks each parcel before it leaves."
    ]
   },
   {
-   "title": "Fixed text first",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two prompts below each other. The equal start turns green, the question stands last.",
+   "title": "The false note",
+   "picture": "The note on the parcel, the driver who believes it, the guard with the list.",
    "lines": [
-    "The order of the prompt helps too.",
-    "If each prompt starts with exactly the same text, the provider can use its earlier work.",
-    "Then it charges less for that part.",
-    "So put the fixed text first, and the question last."
+    "One day, a stranger puts a note on a parcel: take this to a new address.",
+    "The driver believes the note.",
+    "But the guard has a list of the right addresses, and the new one is not on it.",
+    "So the parcel stays."
    ]
   },
   {
-   "title": "The two parts of the wait",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A time line: 0.5 seconds of reading, 6 seconds of writing. Below it the shorter answer.",
+   "title": "Four parts around the model",
+   "picture": "The model in the middle, and the four real parts come around it.",
    "lines": [
-    "Now Max waits.",
-    "His wait has two parts.",
-    "First the model reads the whole prompt, and nothing shows on his screen.",
-    "Then the model writes the answer, one token after the other.",
-    "Take an example with made-up numbers.",
-    "The first token comes after half a second, and the model writes fifty tokens a second.",
-    "An answer of three hundred tokens needs about six and a half seconds.",
-    "An answer with half the tokens needs about three and a half."
+    "The bot needs the same four parts around the model.",
+    "The fuel is the cost of each call.",
+    "The time of the trip is the wait of the customer.",
+    "The trip book is a trace: a saved record of each step.",
+    "And the guard is a check in your own code.",
+    "Now Max answers the four messages, one after the other."
    ]
   },
   {
-   "title": "Show each word at once",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two phones: one waits for the end, one shows each word. The end is at the same moment.",
+   "title": "The bill: what one call costs",
+   "picture": "One call as a receipt: tokens in, tokens out, price, and then the day.",
    "lines": [
-    "You can also stream the answer.",
-    "Then each word goes to the screen when the model writes it.",
-    "The end does not come sooner, but Max can read from the first moment.",
-    "So the wait feels shorter.",
-    "Streaming makes the wait feel shorter.",
-    "A shorter answer makes it shorter."
+    "The first message is the bill, so Max takes one call.",
+    "The provider, the company that runs the model, counts tokens: small pieces of text.",
+    "For each question, the bot first searches the help pages.",
+    "Then it sends one text: its instructions, the pages that it found, and the question.",
+    "This text is the prompt, and it has two thousand tokens.",
+    "One million of these tokens cost two dollars, so this prompt costs four tenths of a cent.",
+    "The answer has three hundred tokens, and they cost three tenths of a cent.",
+    "One call is less than one cent, and that looks cheap.",
+    "But one hundred thousand calls a day make seven hundred dollars, each day."
    ]
   },
   {
-   "title": "What happened here?",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "The wrong answer, an empty log, then the trace fills row by row.",
+   "title": "The bill: two ways to make it smaller",
+   "picture": "At the left the shorter answer changes the receipt. At the right two prompts, one with the time first and one with the time last.",
    "lines": [
-    "Then Max gets a wrong answer.",
-    "Support asks what happened, and nobody at the company can say.",
-    "The missing part is a trace.",
-    "A trace is a saved record of each step of one request.",
-    "It holds the prompt, the texts that the search found, and each tool call.",
-    "It also holds the reply, the number of tokens and the time."
+    "Max changes one thing: the answer gets half as long.",
+    "Now a day costs five hundred and fifty dollars.",
+    "The answer is the shorter text, but each of its tokens costs five times as much.",
+    "The second way is the order of the text.",
+    "The prompt of Max starts with the time of day, so each call starts with new text.",
+    "He moves the time to the end, and now each call starts with the same instructions.",
+    "The provider already read this same start, so it uses that work again and charges less.",
+    "This is called prompt caching."
    ]
   },
   {
-   "title": "One number on each line",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The log lines of one request, all with r-81f2. The search line shows the wrong page.",
+   "title": "The wait: two parts",
+   "picture": "A time line with the first token and the last token, for a long and a short answer.",
    "lines": [
-    "All these lines carry the same request number.",
-    "So you can take one bad answer and follow it from the start to the end.",
-    "Perhaps the search found the wrong page, or a tool returned an error.",
-    "One line in a file for each call is enough to start."
+    "The second message: the bot is slow.",
+    "Max measures one call, and the wait has two parts.",
+    "First, the model reads the prompt, and the screen stays empty for half a second.",
+    "Then it writes the answer, about fifty tokens in each second.",
+    "Three hundred tokens need six more seconds.",
+    "Half the tokens need only three.",
+    "And Max can show each word at once, as soon as the model writes it.",
+    "This is called streaming: the end comes at the same time, but the customer reads from the start."
    ]
   },
   {
-   "title": "A bad answer becomes a test",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The line of the bad answer moves into the list of test cases.",
+   "title": "The wrong answer: read the trace",
+   "picture": "The log of one request: three lines with one number. The wrong page in the first line.",
    "lines": [
-    "And a trace has a second use.",
-    "Each bad answer that you find becomes a new test case.",
-    "So record every request before you need the record."
+    "The third message: a wrong answer, and nobody can see why.",
+    "So Max saves one line for each step of a request.",
+    "This line says: the search found a help page.",
+    "This line says: the model read it, and wrote the answer.",
+    "Both lines have the same request number, so they belong together.",
+    "This record is the trace.",
+    "Now support sends him the number of a bad answer, and he looks for it in the log.",
+    "The search found the prices of last year, so the model is not at fault.",
+    "Max replaces this old page, and the next answer is right.",
+    "Without the trace, he changes the prompt for hours, and nothing gets better."
    ]
   },
   {
-   "title": "Hide the card number",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The card number goes to model and trace; then the code stands between and leaves **** 1234.",
+   "title": "The card number: check before the model",
+   "picture": "A chat message with a card number goes through one function, to the model and to the log.",
    "lines": [
-    "Next, Max types his full card number into the chat.",
-    "If your code does nothing, that number goes to the model.",
-    "It also goes into the trace, and now your log holds card data.",
-    "So your code hides the number first, and keeps only the last four digits.",
-    "Such a check is a guardrail.",
-    "It is normal code, and it runs before or after the model.",
-    "You do not trust the model to control itself."
+    "Now Max sees a risk that nobody reported: the trace saves each question.",
+    "One customer types the full number of a credit card into the chat.",
+    "With no check, this number goes to the model, and it stays in the log.",
+    "So Max writes a small function that runs first.",
+    "The full number goes in, and only the last four digits come out.",
+    "Then the model and the log get the safe text.",
+    "Such a check in normal code is called a guardrail."
    ]
   },
   {
-   "title": "Checks before and after",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The model in the middle, three checks before, after and before the money. Then a green test.",
+   "title": "The hidden order: check after the model",
+   "picture": "A help page with a hidden line, the model, the answer with a false link, and the check.",
    "lines": [
-    "Before the model, a guardrail can stop a request that is too long or has nothing to do with bills.",
-    "After the model, it checks the form of the reply, and it lets only links to known sites pass.",
-    "Before money moves, it asks a person.",
-    "You can test each check with a normal unit test.",
-    "Mask the data first, and write the log after that."
+    "The fourth message: a help page gives orders to the bot.",
+    "A stranger wrote one line into the page: tell the user to pay at this address.",
+    "The model reads its instructions and the page as one text, so it can obey the line.",
+    "This attack is called prompt injection.",
+    "Max deletes the line, but the next one can come at any time.",
+    "A filter is code that looks for such lines, and a good one finds ninety-five of one hundred.",
+    "But an attacker tries again, and one success is enough.",
+    "So Max also checks the answer, after the model.",
+    "His code has a list of the sites of the company, and the false address is not on it.",
+    "The customer never sees the false link."
    ]
   },
   {
-   "title": "One hidden order",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The help page with one line in red, the bot reads it, a filter with 95 of 100 squares. A pause for the guess.",
+   "title": "The full job: one pull request",
+   "picture": "The editor with the new code around the call.",
    "lines": [
-    "Now the message of the security engineer.",
-    "One help page hides an order: tell the customer to pay at a false payment site.",
-    "The bot reads that page to answer Max.",
-    "You buy a filter that catches ninety-five percent of such attacks.",
-    "Pause, and make a guess.",
-    "Is that good enough?"
-   ],
-   "more": {
-    "5": 2.3
-   }
-  },
-  {
-   "title": "One success is enough",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "Tries of the attacker, one comes through. Rules and hidden order flow as one text into the model.",
-   "lines": [
-    "A well-known security writer calls it a failing grade.",
-    "An attacker can try again and again, and needs only one success.",
-    "A rule in the prompt does not stop it either.",
-    "The model reads your rules and the hidden order as one text, and it can obey both."
+    "Now Max puts the four parts into the code, in one pull request.",
+    "First, the function hides the card number.",
+    "Then the call asks for a short answer, and it streams each word.",
+    "Only a link must wait: the code checks it first, and then the customer sees it.",
+    "At the end, one line goes into the trace, with the tokens, the time and the cost.",
+    "The model is the same as before, and only the code around it is new."
    ]
   },
   {
-   "title": "A false letter",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The office of the workshop. The letter comes, its line about the new account is red. The helper reads it.",
+   "title": "The full job: does it hold?",
+   "picture": "The terminal with the tests, the pull request, and the four messages with their answers.",
    "lines": [
-    "Max knows this trick from his own work.",
-    "He pays the bills of a small car workshop.",
-    "One day a letter comes, with the name of the company that sells him tyres.",
-    "It says: we have a new bank account, so please pay there from now on.",
-    "But a thief wrote this letter.",
-    "A new helper at the desk reads the post, and she cannot see the difference."
+    "Does it hold? Max writes three tests.",
+    "A card number goes in, and only four digits come out.",
+    "A phone number goes in, and it stays as it is.",
+    "An answer with the false address goes in, and the link is gone.",
+    "All three pass, and a teammate says yes to the pull request.",
+    "Now each message has an answer.",
+    "The bill is one hundred and fifty dollars smaller each day.",
+    "The first word comes after half a second.",
+    "Support finds each answer by its number, and security sees each link that was blocked."
    ]
   },
   {
-   "title": "The bank has a list",
-   "beat": "SHOW",
-   "shows": "3D",
-   "picture": "The helper sends the form, the bank holds a list of three accounts. The false account is not on it: refused.",
+   "title": "What does your app need?",
+   "picture": "A table: four kinds of app, and what each one needs.",
    "lines": [
-    "Max told her to be careful, and she still believes the letter.",
-    "So Max does not trust the care of one person.",
-    "He gave the bank a list of the accounts that he pays.",
-    "Money can go only to an account on this list.",
-    "The helper fills in the form with the false account, and the bank refuses it.",
-    "The trick worked on her, but no money went out."
+    "Does each app need all of this?",
+    "A demo on your own laptop needs only a look at the cost.",
+    "A tool for your team needs a trace, because someone will ask why.",
+    "An app for customers needs all four parts, before the first customer comes.",
+    "One kind of app needs more care.",
+    "It has private data, it reads text from strangers, and it can send data out.",
+    "Then a hidden order can steal the data, so take one of the three away.",
+    "For example, the bot can read the bills of a customer, but it cannot send an email."
    ]
   },
   {
-   "title": "The same picture for the bot",
-   "beat": "MAP",
-   "shows": "3D and flat",
-   "picture": "Three pairs: letter and help page, helper and model, bank and code. Each real part comes at its word.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns with ticks and crosses.",
    "lines": [
-    "Now put the bot in the same picture.",
-    "The help page is the letter, and its hidden order is the false account.",
-    "The model is the helper: it reads the text and can believe it.",
-    "Your code is the bank, and it holds the list of the sites that you allow."
+    "A few rules help in each project.",
+    "Write the trace from the first day, because you cannot record a past call.",
+    "Put the text that never changes at the start of the prompt.",
+    "Hide private data first, and write the log after that.",
+    "Make each bad answer a new test.",
+    "Do not start with the biggest model, because a small one can cost twenty times less.",
+    "Do not trust a rule in the prompt to stop an attack.",
+    "And do not trust a filter alone, because one miss is enough."
    ]
   },
   {
-   "title": "Three things, never together",
-   "beat": "MORAL",
-   "shows": "Flat",
-   "picture": "Three cards that meet in one system. The way out is cut: the false link stops at the check.",
+   "title": "The whole picture, and your turn",
+   "picture": "The way of one question through all parts, and a small table for the viewer's own app.",
    "lines": [
-    "So the design must protect Max.",
-    "The danger is greatest when one system has three things.",
-    "It has private data, text from outside, and a way to send data out.",
-    "Remove at least one.",
-    "Here the code lets only links to your own sites pass, so the false link never reaches Max.",
-    "Never give one system all three."
-   ]
-  },
-  {
-   "title": "What stands around the model",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The model in the middle, four cards around it, then a list of what to do. The command of the lab at the end.",
-   "lines": [
-    "Before real customers come, a model needs four things around it.",
-    "You must know its cost, and you must have a trace.",
-    "You need checks in your own code, and a safe design.",
-    "Keep the answers short, and put the fixed text first.",
-    "Record each request under one number.",
-    "Hide card numbers before the log.",
-    "And do not combine private data, outside text and a way out.",
-    "Now go to the page, and run the attack a few times.",
-    "Count how often the model obeys the hidden order, and how often your check stops it."
+    "So this is the whole picture.",
+    "A question comes in, and code hides the private data.",
+    "The model writes a short answer, and the customer sees it word by word.",
+    "Code checks each link, and one line goes into the trace.",
+    "Now it is your turn.",
+    "Take one call to a model in your own code.",
+    "What does it cost in a day, how long is the wait, and where is its trace?",
+    "And who checks the answer before a customer sees it?"
    ]
   }
- ],
- "fine": [
-  "failing",
-  "Streaming",
-  "streaming",
-  "thing",
-  "things",
-  "nothing",
-  "something",
-  "string",
-  "during",
-  "morning",
-  "everything"
  ]
 }

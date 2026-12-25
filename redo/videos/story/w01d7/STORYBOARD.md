@@ -1,244 +1,256 @@
 # Production, plus section quiz: storyboard
 
-**Claim:** A model needs four things around it: a known cost, a trace, checks in your code, and a safe design.
+**Claim:** A good model is not enough for real customers. The code around it must know the cost, the wait and each step, and it must check what goes in and what comes out.
 
-**The idea:** A bot that worked in every demo meets one hundred thousand questions a day. It costs too much, it is slow, one answer is wrong and nobody can see why. A help page hides an order. Max knows such a trick from his work: a false letter asks him to pay to a new bank account. A helper can believe it, so the bank pays only to accounts on a list. The bot gets the same protection: code that lets only known links pass.
+**The idea:** Max is the developer of a question bot that went live last week. Four messages wait for him: the bill, the wait, a wrong answer, a help page with orders. The comparison comes one time: a delivery company that watches fuel, trip time, a trip book and a guard at the gate. Then Max answers the four messages one after the other, and puts the four parts into one pull request.
 
 | Real thing | In the story |
 |---|---|
-| The help page with a hidden order | The false letter |
-| The model | The new helper at the desk |
-| The check in the code | The bank with its list |
-| The list of allowed sites | The list of accounts |
+| The cost of a call | The fuel |
+| The wait of the customer | The time of a trip |
+| The trace | The trip book |
+| The check in your code | The guard at the gate |
+| The help page with a hidden order | The parcel with a false note |
 
 ## Where the comparison stops
 
-1. A helper can learn from one false letter. A model does not learn from it.
-2. The cost, the time and the trace have no partner in the workshop. They stay flat.
-3. The company, the bot and the replies are examples. The prices are the example list prices of the page (October 2026), and the times are made-up numbers.
+1. A driver learns from one false note. A model does not learn from it.
+2. The company, the bot, the log lines and the pull request are examples. The prices are list prices of October 2026 for Claude Sonnet 5.5, and the times are made-up numbers.
+3. Prompt caching has rules of its own: a smallest length, a time limit, and a higher price for the first write at some providers.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A new bot, many questions | Flat | 16 s |
-| 2 | Four messages | Flat | 24 s |
-| 3 | One question, many tokens | Flat | 15 s |
-| 4 | Small price, big bill | Flat | 25 s |
-| 5 | Fixed text first | Flat | 16 s |
-| 6 | The two parts of the wait | Flat | 30 s |
-| 7 | Show each word at once | Flat | 20 s |
-| 8 | What happened here? | Flat | 23 s |
-| 9 | One number on each line | Flat | 18 s |
-| 10 | A bad answer becomes a test | Flat | 11 s |
-| 11 | Hide the card number | Flat | 28 s |
-| 12 | Checks before and after | Flat | 24 s |
-| 13 | One hidden order | Flat | 21 s |
-| 14 | One success is enough | Flat | 18 s |
-| 15 | A false letter | 3D | 25 s |
-| 16 | The bank has a list | 3D | 26 s |
-| 17 | The same picture for the bot | 3D and flat | 19 s |
-| 18 | Three things, never together | Flat | 23 s |
-| 19 | What stands around the model | Flat | 35 s |
+| 1 | A cent that grows |  | 37 s |
+| 2 | Four messages |  | 28 s |
+| 3 | A call with nothing around it |  | 23 s |
+| 4 | A van on the road |  | 29 s |
+| 5 | The false note |  | 17 s |
+| 6 | Four parts around the model |  | 23 s |
+| 7 | The bill: what one call costs |  | 41 s |
+| 8 | The bill: two ways to make it smaller |  | 36 s |
+| 9 | The wait: two parts |  | 33 s |
+| 10 | The wrong answer: read the trace |  | 42 s |
+| 11 | The card number: check before the model |  | 30 s |
+| 12 | The hidden order: check after the model |  | 45 s |
+| 13 | The full job: one pull request |  | 29 s |
+| 14 | The full job: does it hold? |  | 35 s |
+| 15 | What does your app need? |  | 36 s |
+| 16 | Dos and don’ts |  | 33 s |
+| 17 | The whole picture, and your turn |  | 31 s |
 
-Total: about 6:59.
+Total: about 9:10.
 
-### 1. A new bot, many questions
+### 1. A cent that grows
 
-**Picture:** Max at the left, the bot window, his question. A counter fills: 100,000 questions a day.
+**Picture:** Max with his laptop, a bot, and a paper bill that comes out of it. Questions rush in, and the paper grows into a pile. Then the name of the topic.
 
-1. Max is a customer of a bill-payment company, and he uses its new question bot.
-2. The bot worked well in every demo.
-3. Now it is in its first week with real customers.
-4. It answers one hundred thousand questions a day.
+1. Max puts a bot online that answers the questions of customers. It was good in each demo.
+2. An AI model writes the answers, and one answer costs less than a cent.
+3. Then the real customers come, and they send a hundred thousand questions each day.
+4. Now the model costs seven hundred dollars, day after day.
+5. Some answers are late or wrong, and nobody can say why, because the bot keeps no record.
+6. The bot is now in production: real customers use it, and no developer looks at each answer.
+7. In this video, you learn to count the cost, measure the wait, and check each question and answer.
 
 ### 2. Four messages
 
-**Picture:** Four mails come in at their word, one below the other. At the right the bare model with the question: what must stand around it?
+**Picture:** Max, the chat of the bot on a phone, and the team chat with four messages.
 
-1. Four messages arrive.
-2. Finance says that the bill is too big.
-3. Max says that the bot is slow.
-4. Support says that one answer was wrong, and nobody can see why.
-5. And a security engineer is worried about documents that give the bot orders.
-6. What must stand around a model before real customers use it?
-7. Keep that question in mind.
+1. Max builds the bot for a company where people pay their bills.
+2. This morning, four messages wait for him in the team chat.
+3. Finance asks why the bill for the model is so high.
+4. A customer writes that the bot is slow.
+5. Support sends one wrong answer, and nobody can explain it.
+6. And security found a help page that gives orders to the bot.
+7. The model is good, so what is missing around it?
 
-### 3. One question, many tokens
+### 3. A call with nothing around it
 
-**Picture:** Max, the bot, the model. 2,000 tokens go in as a long bar, 300 come out as a short bar.
+**Picture:** The code of the bot in the editor: one bare call. At the right four empty questions fill.
 
-1. Start with the bill.
-2. Max asks one question, and the bot sends two thousand tokens to the model.
-3. A token is a small piece of text, and the provider bills each one.
-4. The answer has three hundred tokens.
+1. Max opens the code of the bot.
+2. One line sends the question to the model, and the next line shows the answer.
+3. That is enough for a demo.
+4. But the code does not count the cost, and it does not measure the wait.
+5. It saves no record of what happened.
+6. And it checks nothing, before the model or after it.
 
-### 4. Small price, big bill
+### 4. A van on the road
 
-**Picture:** The sum of one call, then times 100,000. Two bars: output against input, large against small model.
+**Picture:** A small delivery company in 3D: a van, a driver, the owner's fuel gauge and trip book, a guard at the gate.
 
-1. At the example prices of the page, this call costs less than one cent.
-2. But one hundred thousand calls a day make seven hundred dollars a day.
-3. Two facts help you.
-4. Output costs about five times as much as input, so short answers save money.
-5. The cheapest models cost about twenty times less than the one in this example.
-6. So test if one of them is good enough.
+1. A small delivery company knows this problem.
+2. A new driver passes the test drive, and now the van is on the road each day.
+3. The owner needs more than a good driver.
+4. The owner looks at the fuel, because each trip costs money.
+5. The owner looks at the time of the trip too, because a customer waits.
+6. The driver writes each stop in a trip book.
+7. And at the gate, a guard checks each parcel before it leaves.
 
-### 5. Fixed text first
+### 5. The false note
 
-**Picture:** Two prompts below each other. The equal start turns green, the question stands last.
+**Picture:** The note on the parcel, the driver who believes it, the guard with the list.
 
-1. The order of the prompt helps too.
-2. If each prompt starts with exactly the same text, the provider can use its earlier work.
-3. Then it charges less for that part.
-4. So put the fixed text first, and the question last.
+1. One day, a stranger puts a note on a parcel: take this to a new address.
+2. The driver believes the note.
+3. But the guard has a list of the right addresses, and the new one is not on it.
+4. So the parcel stays.
 
-### 6. The two parts of the wait
+### 6. Four parts around the model
 
-**Picture:** A time line: 0.5 seconds of reading, 6 seconds of writing. Below it the shorter answer.
+**Picture:** The model in the middle, and the four real parts come around it.
 
-1. Now Max waits.
-2. His wait has two parts.
-3. First the model reads the whole prompt, and nothing shows on his screen.
-4. Then the model writes the answer, one token after the other.
-5. Take an example with made-up numbers.
-6. The first token comes after half a second, and the model writes fifty tokens a second.
-7. An answer of three hundred tokens needs about six and a half seconds.
-8. An answer with half the tokens needs about three and a half.
+1. The bot needs the same four parts around the model.
+2. The fuel is the cost of each call.
+3. The time of the trip is the wait of the customer.
+4. The trip book is a trace: a saved record of each step.
+5. And the guard is a check in your own code.
+6. Now Max answers the four messages, one after the other.
 
-### 7. Show each word at once
+### 7. The bill: what one call costs
 
-**Picture:** Two phones: one waits for the end, one shows each word. The end is at the same moment.
+**Picture:** One call as a receipt: tokens in, tokens out, price, and then the day.
 
-1. You can also stream the answer.
-2. Then each word goes to the screen when the model writes it.
-3. The end does not come sooner, but Max can read from the first moment.
-4. So the wait feels shorter.
-5. Streaming makes the wait feel shorter.
-6. A shorter answer makes it shorter.
+1. The first message is the bill, so Max takes one call.
+2. The provider, the company that runs the model, counts tokens: small pieces of text.
+3. For each question, the bot first searches the help pages.
+4. Then it sends one text: its instructions, the pages that it found, and the question.
+5. This text is the prompt, and it has two thousand tokens.
+6. One million of these tokens cost two dollars, so this prompt costs four tenths of a cent.
+7. The answer has three hundred tokens, and they cost three tenths of a cent.
+8. One call is less than one cent, and that looks cheap.
+9. But one hundred thousand calls a day make seven hundred dollars, each day.
 
-### 8. What happened here?
+### 8. The bill: two ways to make it smaller
 
-**Picture:** The wrong answer, an empty log, then the trace fills row by row.
+**Picture:** At the left the shorter answer changes the receipt. At the right two prompts, one with the time first and one with the time last.
 
-1. Then Max gets a wrong answer.
-2. Support asks what happened, and nobody at the company can say.
-3. The missing part is a trace.
-4. A trace is a saved record of each step of one request.
-5. It holds the prompt, the texts that the search found, and each tool call.
-6. It also holds the reply, the number of tokens and the time.
+1. Max changes one thing: the answer gets half as long.
+2. Now a day costs five hundred and fifty dollars.
+3. The answer is the shorter text, but each of its tokens costs five times as much.
+4. The second way is the order of the text.
+5. The prompt of Max starts with the time of day, so each call starts with new text.
+6. He moves the time to the end, and now each call starts with the same instructions.
+7. The provider already read this same start, so it uses that work again and charges less.
+8. This is called prompt caching.
 
-### 9. One number on each line
+### 9. The wait: two parts
 
-**Picture:** The log lines of one request, all with r-81f2. The search line shows the wrong page.
+**Picture:** A time line with the first token and the last token, for a long and a short answer.
 
-1. All these lines carry the same request number.
-2. So you can take one bad answer and follow it from the start to the end.
-3. Perhaps the search found the wrong page, or a tool returned an error.
-4. One line in a file for each call is enough to start.
+1. The second message: the bot is slow.
+2. Max measures one call, and the wait has two parts.
+3. First, the model reads the prompt, and the screen stays empty for half a second.
+4. Then it writes the answer, about fifty tokens in each second.
+5. Three hundred tokens need six more seconds.
+6. Half the tokens need only three.
+7. And Max can show each word at once, as soon as the model writes it.
+8. This is called streaming: the end comes at the same time, but the customer reads from the start.
 
-### 10. A bad answer becomes a test
+### 10. The wrong answer: read the trace
 
-**Picture:** The line of the bad answer moves into the list of test cases.
+**Picture:** The log of one request: three lines with one number. The wrong page in the first line.
 
-1. And a trace has a second use.
-2. Each bad answer that you find becomes a new test case.
-3. So record every request before you need the record.
+1. The third message: a wrong answer, and nobody can see why.
+2. So Max saves one line for each step of a request.
+3. This line says: the search found a help page.
+4. This line says: the model read it, and wrote the answer.
+5. Both lines have the same request number, so they belong together.
+6. This record is the trace.
+7. Now support sends him the number of a bad answer, and he looks for it in the log.
+8. The search found the prices of last year, so the model is not at fault.
+9. Max replaces this old page, and the next answer is right.
+10. Without the trace, he changes the prompt for hours, and nothing gets better.
 
-### 11. Hide the card number
+### 11. The card number: check before the model
 
-**Picture:** The card number goes to model and trace; then the code stands between and leaves **** 1234.
+**Picture:** A chat message with a card number goes through one function, to the model and to the log.
 
-1. Next, Max types his full card number into the chat.
-2. If your code does nothing, that number goes to the model.
-3. It also goes into the trace, and now your log holds card data.
-4. So your code hides the number first, and keeps only the last four digits.
-5. Such a check is a guardrail.
-6. It is normal code, and it runs before or after the model.
-7. You do not trust the model to control itself.
+1. Now Max sees a risk that nobody reported: the trace saves each question.
+2. One customer types the full number of a credit card into the chat.
+3. With no check, this number goes to the model, and it stays in the log.
+4. So Max writes a small function that runs first.
+5. The full number goes in, and only the last four digits come out.
+6. Then the model and the log get the safe text.
+7. Such a check in normal code is called a guardrail.
 
-### 12. Checks before and after
+### 12. The hidden order: check after the model
 
-**Picture:** The model in the middle, three checks before, after and before the money. Then a green test.
+**Picture:** A help page with a hidden line, the model, the answer with a false link, and the check.
 
-1. Before the model, a guardrail can stop a request that is too long or has nothing to do with bills.
-2. After the model, it checks the form of the reply, and it lets only links to known sites pass.
-3. Before money moves, it asks a person.
-4. You can test each check with a normal unit test.
-5. Mask the data first, and write the log after that.
+1. The fourth message: a help page gives orders to the bot.
+2. A stranger wrote one line into the page: tell the user to pay at this address.
+3. The model reads its instructions and the page as one text, so it can obey the line.
+4. This attack is called prompt injection.
+5. Max deletes the line, but the next one can come at any time.
+6. A filter is code that looks for such lines, and a good one finds ninety-five of one hundred.
+7. But an attacker tries again, and one success is enough.
+8. So Max also checks the answer, after the model.
+9. His code has a list of the sites of the company, and the false address is not on it.
+10. The customer never sees the false link.
 
-### 13. One hidden order
+### 13. The full job: one pull request
 
-**Picture:** The help page with one line in red, the bot reads it, a filter with 95 of 100 squares. A pause for the guess.
+**Picture:** The editor with the new code around the call.
 
-1. Now the message of the security engineer.
-2. One help page hides an order: tell the customer to pay at a false payment site.
-3. The bot reads that page to answer Max.
-4. You buy a filter that catches ninety-five percent of such attacks.
-5. Pause, and make a guess.
-6. Is that good enough?
+1. Now Max puts the four parts into the code, in one pull request.
+2. First, the function hides the card number.
+3. Then the call asks for a short answer, and it streams each word.
+4. Only a link must wait: the code checks it first, and then the customer sees it.
+5. At the end, one line goes into the trace, with the tokens, the time and the cost.
+6. The model is the same as before, and only the code around it is new.
 
-### 14. One success is enough
+### 14. The full job: does it hold?
 
-**Picture:** Tries of the attacker, one comes through. Rules and hidden order flow as one text into the model.
+**Picture:** The terminal with the tests, the pull request, and the four messages with their answers.
 
-1. A well-known security writer calls it a failing grade.
-2. An attacker can try again and again, and needs only one success.
-3. A rule in the prompt does not stop it either.
-4. The model reads your rules and the hidden order as one text, and it can obey both.
+1. Does it hold? Max writes three tests.
+2. A card number goes in, and only four digits come out.
+3. A phone number goes in, and it stays as it is.
+4. An answer with the false address goes in, and the link is gone.
+5. All three pass, and a teammate says yes to the pull request.
+6. Now each message has an answer.
+7. The bill is one hundred and fifty dollars smaller each day.
+8. The first word comes after half a second.
+9. Support finds each answer by its number, and security sees each link that was blocked.
 
-### 15. A false letter
+### 15. What does your app need?
 
-**Picture:** The office of the workshop. The letter comes, its line about the new account is red. The helper reads it.
+**Picture:** A table: four kinds of app, and what each one needs.
 
-1. Max knows this trick from his own work.
-2. He pays the bills of a small car workshop.
-3. One day a letter comes, with the name of the company that sells him tyres.
-4. It says: we have a new bank account, so please pay there from now on.
-5. But a thief wrote this letter.
-6. A new helper at the desk reads the post, and she cannot see the difference.
+1. Does each app need all of this?
+2. A demo on your own laptop needs only a look at the cost.
+3. A tool for your team needs a trace, because someone will ask why.
+4. An app for customers needs all four parts, before the first customer comes.
+5. One kind of app needs more care.
+6. It has private data, it reads text from strangers, and it can send data out.
+7. Then a hidden order can steal the data, so take one of the three away.
+8. For example, the bot can read the bills of a customer, but it cannot send an email.
 
-### 16. The bank has a list
+### 16. Dos and don’ts
 
-**Picture:** The helper sends the form, the bank holds a list of three accounts. The false account is not on it: refused.
+**Picture:** Two columns with ticks and crosses.
 
-1. Max told her to be careful, and she still believes the letter.
-2. So Max does not trust the care of one person.
-3. He gave the bank a list of the accounts that he pays.
-4. Money can go only to an account on this list.
-5. The helper fills in the form with the false account, and the bank refuses it.
-6. The trick worked on her, but no money went out.
+1. A few rules help in each project.
+2. Write the trace from the first day, because you cannot record a past call.
+3. Put the text that never changes at the start of the prompt.
+4. Hide private data first, and write the log after that.
+5. Make each bad answer a new test.
+6. Do not start with the biggest model, because a small one can cost twenty times less.
+7. Do not trust a rule in the prompt to stop an attack.
+8. And do not trust a filter alone, because one miss is enough.
 
-### 17. The same picture for the bot
+### 17. The whole picture, and your turn
 
-**Picture:** Three pairs: letter and help page, helper and model, bank and code. Each real part comes at its word.
+**Picture:** The way of one question through all parts, and a small table for the viewer's own app.
 
-1. Now put the bot in the same picture.
-2. The help page is the letter, and its hidden order is the false account.
-3. The model is the helper: it reads the text and can believe it.
-4. Your code is the bank, and it holds the list of the sites that you allow.
-
-### 18. Three things, never together
-
-**Picture:** Three cards that meet in one system. The way out is cut: the false link stops at the check.
-
-1. So the design must protect Max.
-2. The danger is greatest when one system has three things.
-3. It has private data, text from outside, and a way to send data out.
-4. Remove at least one.
-5. Here the code lets only links to your own sites pass, so the false link never reaches Max.
-6. Never give one system all three.
-
-### 19. What stands around the model
-
-**Picture:** The model in the middle, four cards around it, then a list of what to do. The command of the lab at the end.
-
-1. Before real customers come, a model needs four things around it.
-2. You must know its cost, and you must have a trace.
-3. You need checks in your own code, and a safe design.
-4. Keep the answers short, and put the fixed text first.
-5. Record each request under one number.
-6. Hide card numbers before the log.
-7. And do not combine private data, outside text and a way out.
-8. Now go to the page, and run the attack a few times.
-9. Count how often the model obeys the hidden order, and how often your check stops it.
+1. So this is the whole picture.
+2. A question comes in, and code hides the private data.
+3. The model writes a short answer, and the customer sees it word by word.
+4. Code checks each link, and one line goes into the trace.
+5. Now it is your turn.
+6. Take one call to a model in your own code.
+7. What does it cost in a day, how long is the wait, and where is its trace?
+8. And who checks the answer before a customer sees it?

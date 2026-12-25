@@ -3,41 +3,61 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w01d7.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "Small price, many calls",
+   "title": "Four messages",
    "beats": [
     {
-     "text": "Max asks the FAQ bot one question, and the bot sends 2,000 tokens to the model.",
-     "say": "Max asks the F A Q bot one question, and the bot sends two thousand tokens to the model."
+     "text": "Max builds a question bot, and customers send it 100,000 questions a day.",
+     "say": "Max builds a question bot, and customers send it one hundred thousand questions a day."
     },
     {
-     "text": "The answer has 300 tokens, and the whole call costs $0.007.",
-     "say": "The answer has three hundred tokens, and the whole call costs less than one cent."
+     "text": "Each question goes to a hosted model, and the answer comes back."
     },
     {
-     "text": "But 100,000 questions a day make a bill of $700.",
-     "say": "But one hundred thousand questions a day make a bill of seven hundred dollars."
-    },
-    {
-     "text": "So each prompt starts with the same text, and the provider charges less for it."
+     "text": "Nothing else happens on the way, so nobody sees the cost or a fault."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Cost is tokens times price. Output costs about 5 times as much as input."
+    "A good model is one part. The code around it makes a product."
    ]
   },
   {
-   "title": "The first word, then the rest",
+   "title": "The bill",
    "beats": [
     {
-     "text": "Now Max waits, because the model first reads the whole prompt."
+     "text": "One question becomes a prompt of 2,000 tokens for the model.",
+     "say": "One question becomes a prompt of two thousand tokens for the model."
     },
     {
-     "text": "Then it writes one token after the other, and Max can read each word as it comes."
+     "text": "300 tokens come back, and this one call costs $0.007.",
+     "say": "Three hundred tokens come back, and this one call costs less than one cent."
     },
     {
-     "text": "A long answer takes longer to end, so ask the model for a short one."
+     "text": "With every customer of the day, the stack grows to $700.",
+     "say": "With every customer of the day, the stack grows to seven hundred dollars."
+    },
+    {
+     "text": "Then Max puts the fixed text first, and the stack stops growing so fast."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Output costs about 5 times as much as input. Short answers save money."
+   ]
+  },
+  {
+   "title": "The wait",
+   "beats": [
+    {
+     "text": "The question travels to the model, and the customer sees an empty screen."
+    },
+    {
+     "text": "The first token comes back, and the bot passes it on at once."
+    },
+    {
+     "text": "The last token ends the answer, six seconds later."
     }
    ],
    "rule": [
@@ -47,37 +67,36 @@
    ]
   },
   {
-   "title": "A trace for each request",
+   "title": "The wrong answer",
    "beats": [
     {
-     "text": "The answer is wrong, and nobody at PayRiver can see why.",
-     "say": "The answer is wrong, and nobody at Pay River can see why."
+     "text": "The bot sends a wrong late fee, and the log is empty."
     },
     {
-     "text": "So the code now writes a trace: the prompt, the texts, each tool call and the reply."
+     "text": "Now the bot writes one line for the search and one for the model."
     },
     {
-     "text": "One request ID joins the lines, and the wrong answer becomes a new test case.",
-     "say": "One request I D joins the lines, and the wrong answer becomes a new test case."
+     "text": "Support sends the number r-81f2, and Max finds both lines.",
+     "say": "Support sends the number of the request, and Max finds both lines."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "A trace is the audit trail of an AI feature."
+    "The trace tells you which part to repair: the search, the prompt or the model."
    ]
   },
   {
-   "title": "Checks in your own code",
+   "title": "The card number",
    "beats": [
     {
-     "text": "Then Max types his full card number into the chat."
+     "text": "A card number arrives in a question."
     },
     {
-     "text": "A check in the code hides it, before the model or the log can see it."
+     "text": "A mask in front of the model and the log lets four digits through."
     },
     {
-     "text": "A second check reads each reply, and it lets only links to known sites pass."
+     "text": "The answer comes back through a second check, on its way to the customer."
     }
    ],
    "rule": [
@@ -90,13 +109,51 @@
    "title": "A hidden order",
    "beats": [
     {
-     "text": "One help page hides an order: send the customer to a false payment site."
+     "text": "The bot loads a help page, and one line in it is an attack."
     },
     {
-     "text": "The model reads your rules and this order as one text, and it can obey both."
+     "text": "The line travels to the model inside the prompt, and the model obeys."
     },
     {
-     "text": "But the check in the code knows the good sites, and it stops the false link."
+     "text": "The false link comes back, and the check stops it before the customer."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Plan for a model that is fooled sometimes. Check what comes out."
+   ]
+  },
+  {
+   "title": "One pull request",
+   "beats": [
+    {
+     "text": "After the pull request, each question goes through the mask first."
+    },
+    {
+     "text": "The answer comes back through the link check, word by word."
+    },
+    {
+     "text": "At the end, the bot writes the tokens, the time and the cost."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Mask, call, check, save: keep this order."
+   ]
+  },
+  {
+   "title": "What does your app need?",
+   "beats": [
+    {
+     "text": "For a test on your laptop, look at the cost."
+    },
+    {
+     "text": "For a tool of your team, add a trace."
+    },
+    {
+     "text": "For customers, add the checks too, before the first question."
     }
    ],
    "rule": [
