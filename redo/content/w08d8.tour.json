@@ -3,109 +3,139 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w08d8.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "One search, no account",
+   "title": "Two bots, two half answers",
    "beats": [
     {
-     "text": "Olivia asks if the bot will try her failed payment again."
+     "text": "A customer writes to the bot about a failed payment."
     },
     {
-     "text": "The bot searches the help docs once, and it finds the retry rule."
+     "text": "The bot of today reads the help docs, and it finds the rule."
     },
     {
-     "text": "But it never looks at her payment, so she gets half of an answer."
+     "text": "It has no way to the payments, so this half is missing."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "A pipeline fixes the path. An agent picks it."
+    "In a pipeline, your code picks the steps. In an agent, the model does."
    ]
   },
   {
-   "title": "A router picks the path",
+   "title": "Search becomes a tool",
    "beats": [
     {
-     "text": "Now a small first call, the router, reads her message."
+     "text": "The model now stands beside the bot, and it asks for a tool."
     },
     {
-     "text": "A question about the rules gets only the search of the docs."
+     "text": "Your code runs the search in the docs, and the text goes back."
     },
     {
-     "text": "Her message names her payment, so the agent can read her payments too."
+     "text": "The payments get a tool too, and it reads only this customer."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "The user ID comes from the login, never from the model."
+   ]
+  },
+  {
+   "title": "A router reads it first",
+   "beats": [
+    {
+     "text": "A router stands before the tools, and it gives each message a label."
+    },
+    {
+     "text": "The label docs opens only the way to the help docs."
+    },
+    {
+     "text": "The label account opens the way to the payments too."
     }
    ],
    "rule": [
     "tip",
     "Rule",
-    "When the router is unsure, it picks the docs."
+    "When the router is not sure, it picks the docs."
    ]
   },
   {
    "title": "The model writes the search",
    "beats": [
     {
-     "text": "The model now writes the search words itself."
+     "text": "The model sends its own search words."
     },
     {
-     "text": "If the best score is under 0.5, the search gives back only a warning.",
-     "say": "If the best score is under zero point five, the search gives back only a warning."
+     "text": "A weak match brings back a note, and no text."
     },
     {
-     "text": "That stops very little: a question about the weather scores 0.56.",
-     "say": "That stops very little: a question about the weather scores zero point five six."
-    },
-    {
-     "text": "For Olivia, the agent needs the state of her payment before the rule."
+     "text": "A question about the weather still gets through, with a score of 0.56.",
+     "say": "A question about the weather still gets through, with a score of zero point five six."
     }
    ],
    "rule": [
     "warn",
     "Rule",
-    "Weak text invites a guess. Give back none."
+    "Measure the limit again for each embedding model."
    ]
   },
   {
-   "title": "Gates before the reply",
+   "title": "Read the trace, then the checks",
    "beats": [
     {
-     "text": "The agent reads her payment, and it failed."
+     "text": "The agent reads the payment, and its state is failed."
     },
     {
-     "text": "Then the agent stops, and it never searches for the retry rule."
+     "text": "Then it stops, and nobody reads the docs."
     },
     {
-     "text": "Three gates check the reply, but one lookup is enough to pass."
+     "text": "The three checks see an account lookup, and the reply goes out."
     }
    ],
    "rule": [
     "warn",
     "Rule",
-    "A gate stops only what it checks."
+    "Ask of each check: what does it not look at?"
    ]
   },
   {
-   "title": "Count both bots",
+   "title": "Repair the checks",
    "beats": [
     {
-     "text": "Both bots now answer the same 21 test questions.",
-     "say": "Both bots now answer the same twenty-one test questions."
+     "text": "A new check sees a rule question with no source."
     },
     {
-     "text": "The pipeline passes 18, with one model call for each.",
-     "say": "The pipeline passes eighteen, with one model call for each."
+     "text": "It sends the agent back, and now the docs give the rule."
+    },
+    {
+     "text": "The checker says enough, and the customer gets the reply with its source."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A checker needs words that cannot answer the customer."
+   ]
+  },
+  {
+   "title": "Count, then choose",
+   "beats": [
+    {
+     "text": "The pipeline passes 18 of 21 test questions, with 1 call for each.",
+     "say": "The pipeline passes eighteen of twenty-one test questions, with one call for each."
     },
     {
      "text": "The agent passes 13 to 16, with about 4 calls.",
      "say": "The agent passes thirteen to sixteen, with about four calls."
     },
     {
-     "text": "So the pipeline gets the questions about rules, and the agent gets Olivia after a repair."
+     "text": "So the pipeline keeps the rule questions, and the agent gets what nobody can plan."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Use an agent where the steps depend on the answers."
+    "Give the model a choice only where your code cannot make it."
    ]
   }
  ]

@@ -2,12 +2,12 @@
  "id": "w08d8",
  "title": "Agentic RAG: your RAG bot becomes an agent",
  "minutes": 45,
- "goal": "By the end, you can turn your RAG bot into an agent, measure it against the plain pipeline, and decide which questions each one gets.",
+ "goal": "By the end, you can turn a RAG bot into an agent, repair its checks, measure it against the plain pipeline, and decide which questions each one gets.",
  "guess": {
-  "q": "Both bots answer the same 21 evals on qwen3.5:9b. The pipeline makes 1 model call a question, and the agent about 4. Which passed more in our runs?",
+  "q": "Both bots answer the same 21 test questions on qwen3.5:9b. The pipeline makes 1 model call for each question, and the agent about 4. Which one passed more in our runs?",
   "options": [
-   "The agent, by three or more evals",
-   "Both bots passed 18 of the 21 evals",
+   "The agent, by three questions or more",
+   "Both bots passed 18 of the 21 questions",
    "The pipeline: 18 against 13 to 16",
    "The agent passed every one of the 21"
   ],
@@ -21,7 +21,7 @@
   },
   {
    "term": "Router",
-   "plain": "A cheap first call that labels a message and picks the path and the tools for it."
+   "plain": "A small first call of the model that gives a message a label. The label decides the tools."
   },
   {
    "term": "Multi-hop question",
@@ -33,13 +33,11 @@
   },
   {
    "term": "Search budget",
-   "plain": "The most searches the agent may run for one question before it must answer or refuse."
+   "plain": "The most searches that the agent may run for one question before it must answer or refuse."
   }
  ],
  "sections": [
   {
-   "h": "One search, no account",
-   "body": "The bot answers from the help docs, and no step of it reads account data. Olivia asks: \"My payment PAY-0043 failed. Will you try it again?\" The bot finds the retry rule and cites it. It cannot tell her anything about PAY-0043.\n\nThis bot, from w06d6, is a pipeline. Your code runs the same four steps for each question:\n1. Rewrite a follow-up into a full question.\n2. Search the docs once, with hybrid search and the permission filter.\n3. Refuse if the best score is under the limit (gate 1).\n4. Answer from the chunks, and check each cited id (gate 2).\n\n**Agentic RAG** makes search a tool. The model picks each next step: search, which words, search again, read the account, or answer. The parts of your pipeline stay. They move behind tools that the agent loop of w08d3 calls.",
    "refs": [
     {
      "title": "What is agentic RAG (Weaviate)",
@@ -57,28 +55,50 @@
     "minutes": 4,
     "steps": [
      "Run `uv run python w08/billpay_db.py`, so the bill-pay tools have data.",
-     "Ask the pipeline: `uv run python -m rag.ask \"My payment PAY-0043 failed. Will you try it again?\"`.",
-     "Ask the agent: `LLM_MODEL=qwen3.5:9b uv run python -m rag_agent.agent \"My payment PAY-0043 failed. Will you try it again?\"`. Compare the cited ids."
+     "Ask the pipeline: `LLM_MODEL=qwen3.5:9b uv run python -m rag.ask \"My payment PAY-0043 failed. Will you try it again?\"`.",
+     "Ask the agent: `LLM_MODEL=qwen3.5:9b uv run python -m rag_agent.agent \"My payment PAY-0043 failed. Will you try it again?\"`. Compare the two replies: which one knows the payment, and which one cites a rule?"
     ],
     "expect": "The pipeline says that there is no retry, and that you must make a new payment. It cites `failed-payments.md#3`. The agent prints a `route` step with `account` and a `billpay_get_payment_status` step with FAILED. On our test Mac it then answered with no doc search. Your run can be different."
    },
-   "fig": {
-    "id": "paths",
-    "title": "The pipeline runs fixed steps, and the agent lets the model pick each step",
-    "lead": "One bot in two versions.",
-    "caption": "Source: `rag/ask.py` and `rag_agent/agent.py`."
-   },
-   "q": "The bot cites the right rule. Why is that only half of an answer?",
-   "next": "If the model picks the steps, how does it start on the right path?",
+   "h": "Two bots, two half answers",
+   "q": "Is a bot that picks its own steps better than a bot with fixed steps?",
+   "next": "What must change in the code before a model can pick the steps?",
    "steps": [
     1,
-    7
+    4
    ],
-   "still": "4.7"
+   "still": "1.98",
+   "body": "Neither bot of this lesson gives the full answer at first. Try both with one question: \"My payment PAY-0043 failed. Will you try it again?\"\n\nThe bot of today is the one from w06d6. For each question, `rag/ask.py` does this:\n\n1. Rewrite a follow-up into a full question. A first question stays as it is.\n2. Run one hybrid search on the docs, with the permission filter.\n3. Refuse if the best score is under the limit.\n4. Write the answer from the chunks, and check each cited id.\n\nIt cites `failed-payments.md#3`, the right rule. The docs call a failed payment a returned payment. But no line of this code reads the account.\n\n**Agentic RAG** gives the choice of the next step to the model. The search code stays the same. It moves behind a tool, and the loop of w08d3 calls it."
   },
   {
-   "h": "A router picks the path",
-   "body": "Start each message with one cheap model call: the router. It reads the message and gives one label:\n\n| Label | Messages | What the loop gets |\n|---|---|---|\n| `direct` | A greeting, thanks, off-topic | No search, one short reply |\n| `docs` | Rules, fees, how-to questions | The two search tools |\n| `account` | The bills and payments of this user | The two search tools and the three bill-pay tools of w08d7 |\n\nSo a fee question never sees a payment tool. When the label is not clear, `route()` returns `docs`. A wasted search costs one call, and a guess can be wrong in front of a customer. [Adaptive-RAG](https://aclanthology.org/2024.naacl-long.389) routes in a similar way, by how hard the question is.\n\nWe ran `w08/router_check.py` with qwen3.5:9b on our test Mac and on a second Mac. All six labels were right both times. In the full compare run, the router labelled 19 of the 30 questions `account`. Most of them say \"my\", such as \"My due date is a Monday\". The account path also has the search tools, so these labels cost little here.\n\nThe two search tools read different sources. `docs_search_policies` runs the hybrid search of w06d1 over the policy docs. `docs_search_faq` runs BM25 over five FAQ answers. The model picks one from the tool descriptions, so write them as in w08d2.",
+   "refs": [
+    {
+     "title": "IRCoT: interleaving retrieval with chain-of-thought (arXiv)",
+     "url": "https://arxiv.org/abs/2212.10509v1",
+     "kind": "read"
+    },
+    {
+     "title": "How we built our multi-agent research system (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "kind": "read"
+    },
+    {
+     "title": "Agentic retrieval overview (Azure AI Search docs)",
+     "url": "https://learn.microsoft.com/en-us/Azure/search/agentic-retrieval-overview",
+     "kind": "docs"
+    }
+   ],
+   "h": "Search becomes a tool",
+   "q": "What must change in the code before a model can pick the steps?",
+   "next": "Must each message go through the whole loop?",
+   "steps": [
+    5,
+    5
+   ],
+   "still": "5.97",
+   "body": "Each search gets a tool description in `rag_agent/tools.py`, next to the bill-pay tools of w08d7. You find the full file under the code of this page. The model sees only the name, the description and the arguments, so the description decides which tool it picks (w08d2).\n\n| Tool | Source | Search |\n|---|---|---|\n| `docs_search_policies` | The policy docs | Hybrid search, 1 to 3 queries for each call |\n| `docs_search_faq` | Five answers about the app | Keywords (BM25), no embeddings |\n| `billpay_find_bills`, `billpay_get_payment_status` | The account | Read only |\n| `billpay_schedule_payment` | The account | Writes, so a person must say yes first |\n\nThe user ID comes from the login, and not from the model. So a message with the payment number of another person finds nothing.\n\nThree limits in `rag_agent/agent.py` stop a long run: 6 model calls in the loop, 4 doc searches and 30,000 tokens for one question. The calls of the router and of the checks come on top. At a limit, the bot says sorry and names a person who can help."
+  },
+  {
    "refs": [
     {
      "title": "Adaptive-RAG: adapting retrieval to question complexity (NAACL 2024)",
@@ -101,7 +121,7 @@
     "minutes": 3,
     "steps": [
      "Save the file below as `w08/router_check.py`, and run it. Only the router runs, on your local model.",
-     "Find a label that you do not agree with, and add two messages of your own."
+     "Add two messages of your own to `MESSAGES`, one with no clear label. Run it again, and read the labels."
     ],
     "expect": "On our test Mac with qwen3.5:9b: `direct` for the greeting and the World Cup. `docs` for the fee and the statement. `account` for PAY-0042 and the water bill.",
     "code": {
@@ -111,17 +131,17 @@
      "run": "LLM_MODEL=qwen3.5:9b uv run python w08/router_check.py"
     }
    },
-   "q": "If the model picks the steps, how does it start on the right path?",
-   "next": "Who writes the search words, and what happens when they find nothing useful?",
+   "h": "A router reads it first",
+   "q": "Must each message go through the whole loop?",
+   "next": "Who writes the search words, and when is a result too weak?",
    "steps": [
-    8,
-    9
+    6,
+    6
    ],
-   "still": "8.7"
+   "still": "6.97",
+   "body": "A simple thank-you needs no loop, so the first call of the model only picks a label, and the label decides which tools the loop gets. The prompt of this router is one sentence, and the code looks for one of three words in its reply.\n\nWhat happens if the reply has none of the three words? Then `route()` returns `docs`. A search too many costs one call, but a guess can be wrong in front of a customer. [Adaptive-RAG](https://aclanthology.org/2024.naacl-long.389) uses the same idea, and its labels say how hard the question is.\n\nCount the labels before you trust them. In our compare run of 30 questions, 19 got the label `account`, because most of them say \"my\", as in \"My due date is a Monday\". The account path has the search tools too, so these labels do little harm here. In an app where the account tools are slow or cost money, add two or three examples to the prompt of the router."
   },
   {
-   "h": "The model writes the search",
-   "body": "The model writes the search words, as the argument of `docs_search_policies`. In the pipeline, your code did that. The model can send 1 to 3 queries, one for each part of the question. The tool runs hybrid search for each query and fuses the lists with RRF.\n\nWhen the best similarity is under `MIN_SCORE = 0.5`, the tool returns a WEAK note and no chunks, because weak chunks invite a guess. The system prompt allows one retry with other words.\n\nThe limit is a first guess for the embedding model nomic-embed-text. In our test of four queries, only \"who won the world cup\" came back WEAK, at 0.44. \"weather tomorrow\" scored 0.56 and got four chunks about cutoff times. So the WEAK note stops only questions far from the docs. The gates of the next part do the rest.\n\nA multi-hop question needs one result before the next search. For PAY-0043, the status tool says FAILED, and only then is the rule for a returned payment useful. One search with the whole question cannot use a result that it does not have yet. [IRCoT](https://arxiv.org/abs/2212.10509v1) showed that a new search after each reasoning step helps such questions.",
    "refs": [
     {
      "title": "IRCoT: interleaving retrieval with chain-of-thought (arXiv)",
@@ -144,28 +164,22 @@
     "minutes": 3,
     "steps": [
      "Run `uv run python -m rag_agent.tools`. Only the embeddings run on your local model.",
-     "In the second test call, change `who won the world cup` to a query of your own. Run it again.",
-     "Write down the best similarity of each WEAK line."
+     "In the last block of `rag_agent/tools.py`, change `who won the world cup` to a query of your own. Run it again.",
+     "Try one query that your docs answer, and one that they do not answer. Which of them gives WEAK?"
     ],
-    "expect": "Five lines: policy chunks for the returned payment, `WEAK: best similarity 0.44 is under 0.5` for the World Cup, security chunks for crypto wallet, two FAQ answers, and PAY-0043 with FAILED."
+    "expect": "Five outputs: policy chunks for the returned payment, `WEAK: best similarity 0.44 is under 0.5` for the World Cup, security chunks for crypto wallet, two FAQ answers, and PAY-0043 with FAILED."
    },
-   "fig": {
-    "id": "weak",
-    "title": "Only an off-topic query falls under 0.5",
-    "lead": "The best similarity of four queries, with `MIN_SCORE = 0.5`.",
-    "caption": "Source: `docs_search_policies` with nomic-embed-text on our test Mac. Your scores can be a little different."
-   },
-   "q": "Who writes the search words, and what happens when they find nothing useful?",
-   "next": "What stops a wrong reply before the customer sees it?",
+   "h": "The model writes the search",
+   "q": "Who writes the search words, and when is a result too weak?",
+   "next": "What happens with the full question about the failed payment?",
    "steps": [
-    10,
-    12
+    7,
+    7
    ],
-   "still": "10.4"
+   "still": "7.97",
+   "body": "The model writes the search words, as the argument `queries` of the tool. A question with two parts gets two queries in one call. The tool runs each one, and joins the lists with RRF (w06d1).\n\nA weak result comes back as a note, with no chunk in it:\n\n```text\n{\"note\": \"WEAK: best similarity 0.44 is under 0.5. Try other words or split the question.\"}\n```\n\nThe system prompt then allows one more try. Weak chunks stay out, because a model that sees them likes to use them.\n\nThe limit is `MIN_SCORE` in `rag/retrieve.py`, and it belongs to one embedding model. Do not copy 0.5 to another model. Take 20 real questions and 20 questions that your docs do not answer, print both groups of scores, and put the limit between them. Some wrong questions still pass, as `weather tomorrow` does here with 0.56, so the limit is only a first filter. Only `docs_search_policies` has it, because a keyword search gives no such score.\n\nSome questions need the result of one step before the next search has good words. [The IRCoT paper](https://arxiv.org/abs/2212.10509v1) calls them multi-step questions, and it searches again after each step of the reasoning."
   },
   {
-   "h": "Gates before the reply",
-   "body": "Three gates in code check each reply before it leaves. They are in `finish()`:\n\n| Gate | The reply | Result |\n|---|---|---|\n| 1 | Cites an id that the agent never saw | Refuse |\n| 2 | Has no doc citation and no account lookup | Refuse |\n| 3 | Has doc citations | One more model call, the checker, says YES, or NO with the missing part |\n\nAfter a first NO, the agent gets one more round. After a second NO, it refuses. [Google Research found](https://research.google/blog/deeper-insights-into-retrieval-augmented-generation-the-role-of-sufficient-context/) that models guess when the context falls short, so the checker looks for that.\n\nThree limits stop a long run: 6 model calls, 4 doc searches and 30,000 tokens per question. At a limit, the agent says sorry and points to a person.\n\nWe ran the compare once with qwen3.5:9b on our test Mac and read the steps of each miss. The agent missed 7 of 21 evals, and it did not cite the right docs for 5 of 9 questions. Most of these 12 misses are refusals, not wrong facts:\n- The model answered before any doc search, 5 times. For PAY-0043, it read the payment and stopped. Its reply said that \"the documentation does not contain information about retrying failed payments\".\n- The checker said NO to good evidence, 5 times. For \"What does return code R02 mean?\", the search found R02, \"Account closed\". The checker said NO, and the agent refused.\n- The other two misses: once the router picked `direct`, and once the reply cited the right doc but missed a fact.\n\nThe retry rule is in `failed-payments.md#3`, and the pipeline cited it. The agent never read that rule. Its reply to Olivia had an account lookup, so gate 2 let it out. **A gate stops only what it checks.**",
    "refs": [
     {
      "title": "Deeper insights into RAG: the role of sufficient context (Google Research)",
@@ -179,7 +193,7 @@
     }
    ],
    "try": {
-    "title": "Push fake drafts through the gates",
+    "title": "Send fake drafts through the checks",
     "minutes": 3,
     "steps": [
      "Save the file below as `w08/gate_check.py`, and run it. The checker runs on your local model.",
@@ -194,23 +208,58 @@
      "run": "uv run python w08/gate_check.py"
     }
    },
+   "h": "Read the trace, then the checks",
+   "q": "What happens with the full question about the failed payment?",
+   "next": "Which lines repair this?",
+   "steps": [
+    8,
+    9
+   ],
+   "still": "9.97",
    "fig": {
     "id": "misses",
     "title": "Most misses of the agent were refusals",
     "lead": "12 misses in one compare run with qwen3.5:9b.",
-    "caption": "Source: the steps of each miss in one `rag_agent.compare` run on our test Mac. A local model varies from run to run."
+    "caption": "Source: the steps of each miss in one `rag_agent.compare` run on our test Mac. A local model varies from run to run.",
+    "why": "The film follows one question. This chart counts the kinds of misses in a full run of 30 questions."
    },
-   "q": "What stops a wrong reply before the customer sees it?",
-   "next": "Is the agent better than the pipeline?",
-   "steps": [
-    13,
-    15
-   ],
-   "still": "13.4"
+   "body": "In five runs, the agent never gave the rule. It read the status FAILED four times and stopped there. In the fifth run, it searched two times, and check 3 refused the text both times.\n\nThe checks are in `finish()`, and each one can end the run:\n\n| Check | It refuses | It lets through |\n|---|---|---|\n| 1 | An id such as `late-fees.md#9` that no search returned | A reply with no id at all |\n| 2 | A reply with no id and no account tool | Each reply after an account tool |\n| 3 | A reply with an id, if a second model says NO two times | A reply with no id: the second model is not asked |\n\nRead the right column of your own checks in the same way. It shows what nobody looks at.\n\n[Google Research found](https://research.google/blog/deeper-insights-into-retrieval-augmented-generation-the-role-of-sufficient-context/) that models often answer when the text in the prompt is not enough, and do not refuse. Check 3 exists for this case.\n\nOne question can mislead you, so we also read each miss of a full compare run:"
   },
   {
-   "h": "Count both bots",
-   "body": "The pipeline won on our questions. `rag_agent/compare.py` runs both bots on the same cases: the 21 evals of w07d3, and nine doc questions. Six of the nine are from w06d6, and three have two parts. The script counts the evals passed, the docs found and cited, and the model calls.\n\n| Bot and model | Evals passed | Right docs cited | Calls a question |\n|---|---|---|---|\n| Pipeline, qwen3.5:9b | 18 of 21, in each of three runs | 9 of 9 | 1 |\n| Agent, qwen3.5:9b | 13, 14 and 16 of 21 | 3 or 4 of 9 | 3.6 to 4.2 |\n| Pipeline, qwen3.5:4b | 16 of 21 | | 1 |\n| Agent, qwen3.5:4b | 5 or 6 of 21 | | 4.5 |\n\nThe 9b runs were on two Macs. [A study by Ferrazzi and others](https://arxiv.org/html/2601.07711v1) compared a fixed pipeline with an agent, with GPT-4o and Qwen3 models. Neither design won everywhere. The agent used more tokens each time, about 2 to 4 times the input tokens.\n\nAn agent earns its place where the steps depend on the answers. \"Did PAY-0043 fail, and what now?\" needs the status before the rule. In our run, the agent read the status and never searched for the rule. The task below adds a gate for that miss. A help-doc question needs one search, and the pipeline does that well. So send `docs` questions to the pipeline, keep the loop for `account`, and measure again.",
+   "refs": [
+    {
+     "title": "Corrective RAG (CRAG) paper (arXiv)",
+     "url": "https://arxiv.org/html/2401.15884v3",
+     "kind": "read"
+    }
+   ],
+   "try": {
+    "title": "Run the question before and after",
+    "minutes": 5,
+    "steps": [
+     "Save the file below as `w08/two_repairs.py`.",
+     "Run it. It asks the agent six times, three times before the repairs and three times after them.",
+     "Take the word `again` out of `RULE`, and run it one more time."
+    ],
+    "expect": "Six lines. Ours: the three lines `as it is` have 3 calls and `cited []`. Two of the lines `repaired` have 6 calls and cite `failed-payments.md#3`. In the third one, the model refused with 2 calls and used no tool. Your runs can differ. Without `again` in the list, no word of the question matches, so the first repair does nothing.",
+    "code": {
+     "lang": "python",
+     "title": "w08/two_repairs.py",
+     "src": "# w08/two_repairs.py: ask the agent one question three times, first as it is, then with two repairs of its checks (Ollama, free)\nimport re\n\nfrom rag_agent import agent\n\nQUESTION = \"My payment PAY-0043 failed. Will you try it again?\"\nRULE = re.compile(r\"\\b(fee|fees|retry|again|limit|late|when|how much|can i)\\b\", re.I)   # words of a question about a rule\nCHECK = (\"Does the evidence hold everything needed to answer the question? Do not answer the question. \"\n         \"Reply with one word: ENOUGH, or MISSING and what is missing, in one line.\")\nold_finish, old_chat = agent.finish, agent.chat\n\n\ndef finish(question, draft, hits, evidence, used_account, checked, steps):\n    \"\"\"Repair 1: a reply about a rule needs a source from the docs. One time, the agent must search for it.\"\"\"\n    cited = [c for c in agent.cited_ids(draft) if \"#\" in c]\n    asked = any(s[\"kind\"] == \"rule\" for s in steps)\n    if RULE.search(question) and used_account and not cited and not asked and agent.REFUSAL not in draft:\n        steps.append({\"kind\": \"rule\"})\n        return None, \"This question is about a rule, and your reply cites no doc. Search the policy docs, then answer with the id.\"\n    return old_finish(question, draft, hits, evidence, used_account, checked, steps)\n\n\ndef chat(messages, system=None, **kw):\n    \"\"\"Repair 2: the checker says ENOUGH or MISSING, so its word cannot be the answer to the customer.\"\"\"\n    out = old_chat(messages, system=system, **kw)\n    return (\"YES \" if out.strip().upper().startswith(\"ENOUGH\") else \"NO \") + out if system == CHECK else out\n\n\ndef ask(name):\n    for _ in range(3):\n        text, hits, steps = agent.ask_agent(QUESTION, approve=lambda tool, args: False)\n        print(f\"{name:9} calls {sum(s['kind'] in ('route', 'model', 'check') for s in steps)}  \"\n              f\"cited {[h['id'] for h in hits if h['cited']]}  {text[:70]!r}\")\n\n\nask(\"as it is\")\nagent.finish, agent.chat, agent.CHECK = finish, chat, CHECK\nask(\"repaired\")\n",
+     "run": "LLM_MODEL=qwen3.5:9b uv run python w08/two_repairs.py"
+    }
+   },
+   "h": "Repair the checks",
+   "q": "Which lines repair this?",
+   "next": "Is the agent now better than the pipeline?",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "11.97",
+   "body": "Two changes are enough. The first one finds a rule question by its words. The second one gives the checker two words that no customer question can have as its answer.\n\nThe full answer of the checker shows why the words matter. The checker had the right rule in front of it, and wrote:\n\n```text\nNO, the policy explicitly states that failed payments are not automatically retried\nand require a new payment to be made.\n```\n\nThis is a good answer to the wrong question. We first tried a longer prompt that says \"also when the answer is no\", and it did not help: the model still wrote NO. New words for the two results helped at once.\n\nThe two repairs have limits too:\n\n- The list of words is a rough test. \"What does it cost?\" has none of them. Later, let the router return a second label for a rule question.\n- In one of five runs, the model refused before it used any tool. No check in `finish()` repairs that.\n- The new words need a new count on your test set, as each change of a prompt does."
+  },
+  {
    "refs": [
     {
      "title": "Is agentic RAG worth it? An experimental comparison (arXiv)",
@@ -224,48 +273,50 @@
     }
    ],
    "try": {
-    "title": "Run the compare",
-    "minutes": 8,
+    "title": "Write the two steps in code",
+    "minutes": 4,
     "steps": [
-     "Run `LLM_MODEL=qwen3.5:9b uv run python -m rag_agent.compare`.",
-     "For each bot, write down evals passed, docs found, docs cited and calls a question.",
-     "Pick one question that the agent missed, and run it alone with `rag_agent.agent` to read its steps."
+     "Save the file below as `w08/lookup_first.py`, and run it.",
+     "Run it again with `\"Did my payment PAY-9999 clear?\"`. This payment does not exist.",
+     "Run it with a question that has no payment number, and compare the answer with `rag.ask`."
     ],
-    "expect": "Two lines. Ours: `pipeline evals 18/21 docs found 9/9 cited 9/9 calls/q 1.0` and `agent evals 14/21 docs found 7/9 cited 4/9 calls/q 3.6`. The full run took about 5 minutes on our test Mac. Your agent line can change from run to run."
+    "expect": "First, the record with `\"status\": \"FAILED\"`, and then an answer that starts with `No, we do not retry a returned payment [failed-payments.md#3].` In five runs, we got this answer each time, with one model call. For PAY-9999, the record line says `No payment 'PAY-9999' for this user`, and the bot refuses. With no payment number, the script does the same as `rag.ask`.",
+    "code": {
+     "lang": "python",
+     "title": "w08/lookup_first.py",
+     "src": "# w08/lookup_first.py: the two steps are known, so code does them: look up the payment, then ask the pipeline (Ollama, free)\nimport re\nimport sys\n\nfrom rag.ask import answer, show\nfrom w08.billpay_tools import run_tool\n\nUSER_ID = \"u-100\"   # from login, never from the message\nquestion = \" \".join(sys.argv[1:]) or \"My payment PAY-0043 failed. Will you try it again?\"\n\nfound = re.search(r\"PAY-\\d+\", question)                                              # step 1: the payment, by its id\nif found:\n    record, error = run_tool(\"billpay_get_payment_status\", {\"payment_id\": found[0]}, USER_ID)\n    print(\"record>\", record)\n    if not error:\n        question += f\"\\n\\nRecord of this payment, from the account of the customer: {record}\"\nshow(*answer(question))                                                              # step 2: one search, one answer\n",
+     "run": "LLM_MODEL=qwen3.5:9b uv run python w08/lookup_first.py"
+    }
    },
-   "fig": {
-    "id": "evals",
-    "title": "The pipeline passed more evals with a quarter of the calls",
-    "lead": "Evals passed of 21, and model calls a question.",
-    "caption": "Source: `rag_agent.compare`, two runs on our second test Mac and one on our test Mac. The agent bars show the best run."
-   },
-   "q": "Is the agent better than the pipeline?",
+   "h": "Count, then choose",
+   "q": "Is the agent now better than the pipeline?",
    "next": "In w08d9, you build this agent again as a graph. The graph saves each chat, so a payment that waits for a yes survives a restart.",
    "steps": [
-    16,
-    18
+    12,
+    15
    ],
-   "still": "16.5"
+   "still": "12.97",
+   "body": "The pipeline is still better on our questions. `rag_agent/compare.py` runs both bots on the 21 test questions of w07d3, and then on nine doc questions, where it counts the cited docs. Three of the nine have two parts, and one search with four chunks was enough for them.\n\n| Bot and model | Passed, of 21 | Right docs cited, of 9 | Calls for a question |\n|---|---|---|---|\n| Pipeline, qwen3.5:9b | 18, in each of four runs | 9 | 1 |\n| Agent, qwen3.5:9b | 13, 14, 15 and 16 | 3 or 4 | 3.6 to 4.2 |\n| Agent with both repairs, qwen3.5:9b | 16, in each of two runs | 4 or 5 | 3.7 |\n| Pipeline, qwen3.5:4b | 16 | not counted | 1 |\n| Agent, qwen3.5:4b | 5 or 6 | not counted | 4.5 |\n\nLook at the third row. Without the repairs, one run also gave 16. So the repairs fix our one question, but this test set shows no clear gain. That is why you count after each change.\n\nA smaller model loses more as an agent than as a pipeline. The reason is simple: it must make more decisions, and each one can go wrong.\n\n[A study by Ferrazzi and others](https://arxiv.org/html/2601.07711v1) compared both designs with larger models too, and no design won everywhere. The agent used 2 to 4 times as many input tokens.\n\nFor the failed payment, you know both steps before you start. So write them in code, in `w08/lookup_first.py` below, and no loop is necessary. Keep the agent for a question such as \"Which of my payments cost me a fee this year, and can I get one back?\" There, each result decides what to look up next.\n\nThe router can connect the three ways. For the label `docs`, call `rag.ask`. For `account` with a payment number in the message, call the two steps. Only the other `account` messages start the agent."
   }
  ],
- "analogy": "Think of a library help desk. The pipeline is a request slip. You write your question, a clerk fetches the four best books, and you get what comes back.\n\nThe agent is a reference librarian. The librarian asks if the question is about your account or about the rules. Then the librarian searches, reads, and goes back for a second book when the first one points to it.\n\nThe analogy breaks in two places. A librarian knows when a search goes in circles, so your code caps the steps. A new librarian can also stop too early or doubt a good book. Our runs show both.",
+ "analogy": "Think of the help desk of a library. The pipeline is the clerk: each slip of paper gets the same treatment, and the four best books come back. The agent is the librarian, who looks at your card first and then picks the book.\n\nThe picture breaks in one place. A librarian sees when a search goes in circles, and stops. A model does not, so your code sets the limits.",
  "diagram": "<svg viewBox=\"0 0 520 272\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Agentic RAG: a router sends a question to a direct reply or to an agent loop, which calls policy, FAQ and account tools, then an enough check, then an answer with ids\"><rect class=\"bx\" x=\"8\" y=\"108\" width=\"88\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"52\" y=\"134\" font-size=\"13\" text-anchor=\"middle\">Question</text><rect class=\"bxg\" x=\"110\" y=\"108\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"150\" y=\"134\" font-size=\"13\" text-anchor=\"middle\">Router</text><rect class=\"bx\" x=\"90\" y=\"16\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"150\" y=\"42\" font-size=\"13\" text-anchor=\"middle\">Direct reply</text><text class=\"ts\" x=\"158\" y=\"88\" font-size=\"11\">direct</text><rect class=\"bxt\" x=\"206\" y=\"108\" width=\"112\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"262\" y=\"128\" font-size=\"13\" text-anchor=\"middle\">Agent loop</text><text class=\"tk\" x=\"262\" y=\"144\" font-size=\"11\" text-anchor=\"middle\">max 6 steps</text><rect class=\"bxp\" x=\"332\" y=\"108\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"372\" y=\"134\" font-size=\"13\" text-anchor=\"middle\">Enough?</text><rect class=\"bxt\" x=\"428\" y=\"108\" width=\"84\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"470\" y=\"128\" font-size=\"13\" text-anchor=\"middle\">Answer</text><text class=\"tk\" x=\"470\" y=\"144\" font-size=\"11\" text-anchor=\"middle\">with ids</text><path class=\"lnd\" d=\"M372 108 L372 90 L290 90 L290 105\" fill=\"none\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"331\" y=\"82\" font-size=\"11\" text-anchor=\"middle\">no: retry once</text><rect class=\"bxg\" x=\"130\" y=\"200\" width=\"88\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"174\" y=\"226\" font-size=\"13\" text-anchor=\"middle\">Policies</text><rect class=\"bxg\" x=\"232\" y=\"200\" width=\"60\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"262\" y=\"226\" font-size=\"13\" text-anchor=\"middle\">FAQ</text><rect class=\"bxo\" x=\"306\" y=\"200\" width=\"88\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"350\" y=\"226\" font-size=\"13\" text-anchor=\"middle\">Account</text><text class=\"ts\" x=\"262\" y=\"262\" font-size=\"11\" text-anchor=\"middle\">results carry chunk ids</text><line class=\"ln\" x1=\"96\" y1=\"130\" x2=\"107\" y2=\"130\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"150\" y1=\"108\" x2=\"150\" y2=\"63\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"190\" y1=\"130\" x2=\"203\" y2=\"130\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"318\" y1=\"130\" x2=\"329\" y2=\"130\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"412\" y1=\"130\" x2=\"425\" y2=\"130\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"240\" y1=\"152\" x2=\"178\" y2=\"197\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"262\" y1=\"152\" x2=\"262\" y2=\"197\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"284\" y1=\"152\" x2=\"346\" y2=\"197\" marker-end=\"url(#ar)\"/></svg>",
  "diagram_caption": "The router picks a path. The loop calls search and account tools until a check says the evidence is enough, then the answer leaves with its chunk ids.",
  "worked": {
-  "title": "Tracing PAY-0043 through both bots",
+  "title": "The trace of PAY-0043, line by line",
   "steps": [
    {
-    "say": "The router reads the question. It names a payment of the user, so the label is account, and the loop gets all five tools.",
+    "say": "The router reads the question. It names a payment of the customer, so the label is account, and the loop gets all five tools.",
     "code": "$ LLM_MODEL=qwen3.5:9b uv run python -m rag_agent.agent \"My payment PAY-0043 failed. Will you try it again?\"\n  {'kind': 'route', 'route': 'account'}\n",
     "lang": "text"
    },
    {
-    "say": "The model cannot know the state of this payment, so its first call is the status tool. The user ID comes from login, so the tool sees only this user.",
+    "say": "The model cannot know the state of this payment, so its first call is the status tool. The tool sees only the payments of the signed-in user.",
     "code": "  {'kind': 'model', 'stop': 'tool_use', 'tokens': 896}\n  {'kind': 'tool', 'name': 'billpay_get_payment_status', 'args': {'payment_id': 'PAY-0043'},\n   'result': '{\"payment_id\": \"PAY-0043\", \"bill_id\": \"BILL-1002\", \"amount_usd\": 41.75'}\n",
     "lang": "text"
    },
    {
-    "say": "Here the model stops. It does not search the retry rule, and it says that the docs have no rule. The reply had an account lookup, so gate 2 let it out.",
+    "say": "Here the model stops. It searched nothing, and it still says that the docs have no rule. Check 2 lets this reply out, because an account tool ran.",
     "code": "  {'kind': 'model', 'stop': 'end_turn', 'tokens': 1155}\nbot&gt; I can confirm that payment PAY-0043 ... has a status of FAILED [billpay_get_payment_status].\n     I am not able to retry failed payments; you would need to schedule a new payment through the app.\n     The documentation does not contain information about retrying failed payments ...\n",
     "lang": "text"
    },
@@ -275,7 +326,7 @@
     "lang": "text"
    },
    {
-    "say": "The agent has the right tools for this question, because the steps depend on the answers. It still needs a rule in code: a question about a rule needs a doc citation. The task asks you to add it.",
+    "say": "The two halves are now on the table: the status from the agent, and the rule from the pipeline. A question that needs both, in a known order, is a case for two steps in code.",
     "code": "",
     "lang": ""
    }
@@ -308,35 +359,35 @@
   }
  ],
  "kotlin": "LangChain4j gives you both styles. The fixed pipeline is a `RetrievalAugmentor`: `DefaultRetrievalAugmentor` with a `LanguageModelQueryRouter` to pick a retriever and an `ExpandingQueryTransformer` for several phrasings ([LangChain4j RAG docs](https://docs.langchain4j.dev/tutorials/rag)). The agentic version drops the augmentor and exposes each search as a `@Tool` method, next to the `BillPayTools` bean from Build: 3-tool agent. The router is a second, small AI service that returns an enum, and the sufficiency check is a third that returns YES or NO. Keep the step cap in config (`quarkus.langchain4j.ai-service.max-tool-calling-round-trips`) and the search budget in your tool bean. Check the current Quarkus LangChain4j docs for exact names.\n\n```kotlin\nenum class Route { ACCOUNT, DOCS, DIRECT }\n\n@RegisterAiService   // point this one at a cheap model in config\ninterface Router {\n    @SystemMessage(\"Label the customer's message: ACCOUNT, DOCS or DIRECT.\")\n    fun route(@UserMessage message: String): Route\n}\n\n@ApplicationScoped\nclass DocTools(val search: PolicySearch) {   // your hybrid search over pgvector, filtered by role\n    @Tool(\"Search the Acme BillPay policy docs. Returns chunks with ids such as late-fees.md#1, or WEAK.\")\n    fun docsSearchPolicies(@P(\"One short query in help-doc words\") query: String): String {\n        val hits = search.hybrid(query, k = 4)\n        return if (hits.maxOf { it.cos } < 0.5) \"WEAK: try other words\"\n               else hits.joinToString(\"\\n\") { \"[${it.id}] ${it.text}\" }\n    }\n}\n\n@RegisterAiService(tools = [DocTools::class, BillPayTools::class])\ninterface HelpAgent {\n    fun chat(@MemoryId conversation: String, @UserMessage question: String): String\n}\n\n```",
- "mistake": "The usual mistake: a team sends each question through the agent loop, because it can handle the hard ones. On our 21 evals the loop made about 4 calls a question and passed fewer evals than the pipeline.\n\nDo this instead:\n- Send help-doc questions to the pipeline.\n- Keep the loop for questions where the steps depend on the answers.\n- Measure both on the same evals before you choose.",
- "tie_in": "The router is a dispatcher in front of two handlers, and the caps work like a timeout and a retry limit. Choose each one from numbers, as you choose a retry policy for a payment call.",
+ "mistake": "The usual mistake: a team sends each question through the agent, because it can handle the hard ones. On our test set, this cost four times as many calls, and fewer replies were right.\n\nDo this instead:\n- Start with the pipeline, and collect the questions that it cannot answer.\n- Sort them: a known order of steps goes into code, and only the rest goes to an agent.\n- Run the same test set on both before each release.",
+ "tie_in": "The router is a dispatcher in front of handlers, and the limits work like a timeout and a retry limit on a payment call. Take each number from a measurement, not from a feeling.",
  "task": {
-  "title": "Measure the agent, find a miss and close it",
+  "title": "Close one more miss of the agent",
   "steps": [
    "Run `uv run python w08/billpay_db.py`, then `LLM_MODEL=qwen3.5:9b uv run python -m rag_agent.compare`. Write down the two lines.",
-   "Pick one miss of the agent, and run it alone with `rag_agent.agent`. Name its kind: no search, checker NO, wrong route or missing fact.",
-   "Change `finish()`: a reply about a rule needs a doc citation, also after an account lookup. Add a test in `tests/test_rag_agent.py`.",
-   "Run the tests and the compare again. Write down what changed.",
-   "Write one sentence in `w08/CHOICE.md`: which questions go to the pipeline, and which go to the agent. Commit your work."
+   "Move both repairs from `w08/two_repairs.py` into `rag_agent/agent.py`. Add a test for each one in `tests/test_rag_agent.py`.",
+   "Pick one question that the agent still misses, and run it alone with `rag_agent.agent`. Name its kind: no search, checker, wrong label or missing fact.",
+   "Change one thing for it. Run the tests and the compare again, and write down what changed.",
+   "Write one sentence in `w08/CHOICE.md`: which questions go to the pipeline, which to steps in code, and which to the agent. Commit your work."
   ],
   "hints": [
-   "The steps list of each run shows where the agent stopped: a `model` step with `end_turn` before any `docs_search_policies` step.",
-   "A rule question has words such as fee, retry, limit or late. A small list of words is enough for a first try.",
-   "`compare.py` swaps `evals.bot.answer` for each bot, so your eval checks run unchanged."
+   "The list of steps shows where the agent stopped: a `model` step with `end_turn` before any `docs_search_policies` step.",
+   "For the test of the first repair, call `finish()` with a draft that has no id and with `used_account=True`. The second value that it returns must hold your message.",
+   "`compare.py` swaps `evals.bot.answer` for each bot, so your checks run unchanged."
   ],
-  "done_when": "You are done when your compare lines are in `w08/CHOICE.md`, with one sentence that says where each bot goes."
+  "done_when": "You are done when your compare lines are in `w08/CHOICE.md`, with one sentence that says where each kind of question goes."
  },
  "explain_back": {
-  "prompt": "Explain to a teammate, in 3 or 4 sentences, how the agent differs from the pipeline, and which one you keep for what.",
-  "answer": "The pipeline always searches once and answers, so our code fixes the path. The agent first routes the message, then the model picks each tool, and gates check the reply before it leaves. On our 21 evals the pipeline passed 18 with one call a question, and the agent 13 to 16 with about 4, mostly because it stopped early or refused good evidence. So help-doc questions go to the pipeline, and the agent handles account questions where the next step depends on a result."
+  "prompt": "Your teammate wants to replace the pipeline with an agent. Explain in 3 or 4 sentences when you say yes.",
+  "answer": "The pipeline searches one time and answers, and our code fixes the path. In the agent, the model picks each step, so it can look up a payment and then search, but it can also stop too early. On our 21 questions, the pipeline passed 18 with one call, and the agent 13 to 16 with about four. So a rule question goes to the pipeline, a known order of steps goes into code, and the agent gets only questions where each result decides the next step."
  },
  "recap": [
-  "A pipeline runs fixed steps. An agent lets the model pick each step.",
-  "A cheap router picks the path and gives each path only the tools it needs.",
-  "A WEAK note holds back weak chunks, but at 0.5 it stops only off-topic queries.",
-  "Gates in code check each reply, and a gate stops only what it checks.",
-  "On our questions, the pipeline passed 18 of 21 with one call, and the agent 13 to 16 with about 4.",
-  "Use an agent where the steps depend on the answers, and measure before you switch."
+  "A pipeline has fixed steps. In an agent, the model picks each step, and search is one of its tools.",
+  "A router is one small call. It decides which tools the loop gets, and it picks `docs` when it is not sure.",
+  "A score limit holds weak text back, but it belongs to one embedding model and stops only some questions.",
+  "Read the trace of a wrong reply. Then ask what each check does not look at.",
+  "Do not let a checker answer with yes or no. It can answer the customer and not you.",
+  "On our questions, the pipeline passed 18 of 21 with one call, and the agent 13 to 16 with about 4."
  ],
  "check": [
   {
@@ -362,20 +413,20 @@
    "why": "The tool compares only the best score with the limit. Over 0.5, the chunks go back, even for a question far from the docs."
   },
   {
-   "q": "The agent reads PAY-0043, sees FAILED and answers with no doc search. Why does finish() let the reply out?",
+   "q": "The checker must say YES if the text is enough. The customer asks \"Will you try it again?\", and the text says that nobody does. The checker writes \"NO, it is not tried again\". What is the repair?",
    "options": [
-    "The checker said YES to all the evidence",
-    "The search budget ran out before the end",
-    "The router gave the message the label docs",
-    "Its account lookup lets it pass gate 2"
+    "Give the checker more of the help texts",
+    "Let the checker reply ENOUGH or MISSING",
+    "Take a higher limit for the search score",
+    "Ask the checker the same thing two times"
    ],
-   "answer": 3,
-   "why": "Gate 2 refuses only a reply with no doc citation and no account lookup. This reply had a lookup, so no gate checked the rule."
+   "answer": 1,
+   "why": "The text was good, and the model answered the customer. Words that cannot be an answer to the customer remove the mix-up. A second try gave the same NO."
   }
  ],
  "deeper": {
   "minutes": 10,
-  "body": "The ideas of this lesson have names in the research, which helps in interviews.\n- [Corrective RAG (CRAG)](https://arxiv.org/html/2401.15884v3) grades the retrieved documents, then uses them, drops them and searches the web, or mixes both. Your WEAK note is a simple version with one threshold.\n- [Adaptive-RAG](https://aclanthology.org/2024.naacl-long.389) routes by difficulty: no search, one search or many. Your router is a hand-made version.\n- [Sufficient context](https://research.google/blog/deeper-insights-into-retrieval-augmented-generation-the-role-of-sufficient-context/) from Google Research labels whether the context can answer the question. An LLM rater got the label right at least 93% of the time on their checked examples.\n- The [LangGraph agentic RAG tutorial](https://docs.langchain.com/oss/python/langgraph/agentic-rag) builds a similar loop as a graph. In LangGraph hands-on, you rebuild your own agent in LangGraph.\n\nOur checker said NO to good evidence 5 times in one run. A rater that is right 93% of the time is still wrong on some questions, so count its refusals in your evals.\n\nClaude can also cite tool results natively. A tool returns `search_result` blocks, each with a `source` such as your chunk id. [Claude then returns citations](https://platform.claude.com/docs/en/build-with-claude/search-results) with that source and the cited text. You still check that each cited source is one that you sent.\n\nInterview angle: \"Design a support assistant that answers policy questions and checks payment status.\" A strong answer covers these points:\n1. A router on a cheap model, with a safe default.\n2. One search tool for each source, with permission filters before ranking.\n3. Account tools for the signed-in user only, and writes behind approval.\n4. Gates in code, and caps on steps, searches and tokens.\n5. A side-by-side eval against the plain pipeline, with passes and calls."
+  "body": "The ideas of this lesson have names in the research, which helps in interviews.\n- [Corrective RAG (CRAG)](https://arxiv.org/html/2401.15884v3) grades the retrieved documents, then uses them, drops them and searches the web, or mixes both. Your WEAK note is a simple version with one threshold.\n- [Adaptive-RAG](https://aclanthology.org/2024.naacl-long.389) routes by difficulty: no search, one search or many. Your router is a hand-made version.\n- [Sufficient context](https://research.google/blog/deeper-insights-into-retrieval-augmented-generation-the-role-of-sufficient-context/) from Google Research labels whether the context can answer the question. An LLM rater got the label right at least 93% of the time on their checked examples.\n- The [LangGraph agentic RAG tutorial](https://docs.langchain.com/oss/python/langgraph/agentic-rag) builds a similar loop as a graph. In LangGraph hands-on, you rebuild your own agent in LangGraph.\n\nA rater that is right 93% of the time is still wrong on some questions, so count its refusals in your evals.\n\nClaude can also cite tool results natively. A tool returns `search_result` blocks, each with a `source` such as your chunk id. [Claude then returns citations](https://platform.claude.com/docs/en/build-with-claude/search-results) with that source and the cited text. You still check that each cited source is one that you sent.\n\nInterview angle: \"Design a support assistant that answers policy questions and checks payment status.\" A strong answer covers these points:\n1. A router on a cheap model, with a safe default.\n2. One search tool for each source, with permission filters before ranking.\n3. Account tools for the signed-in user only, and writes behind approval.\n4. Checks in code, and limits on steps, searches and tokens.\n5. A side-by-side eval against the plain pipeline, with passes and calls."
  },
  "sources": [
   {
@@ -416,66 +467,88 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why one fixed search gives half of an answer",
-   "How a router picks the path and the tools",
-   "Why a weak search returns no chunks",
-   "How the gates in code check each reply",
-   "When an agent earns its extra calls"
+   "Why each bot gives half of an answer",
+   "How search becomes a tool",
+   "How a router picks the tools",
+   "Why a score limit stops only some questions",
+   "What the checks do not look at",
+   "How two small repairs work",
+   "Which bot gets which question"
   ],
   "steps": [
    {
-    "t": "One search, no account",
+    "t": "Two bots, two half answers",
     "sec": 0,
-    "b": "Olivia asks if the bot will try her failed payment again. The bot searches the help docs once, and it finds the retry rule. But it never looks at her payment, so she gets half of an answer.",
+    "b": "A customer writes to the bot about a failed payment. The bot of today reads the help docs, and it finds the rule. It has no way to the payments, so this half is missing.",
     "c": [
      "insight",
      "Key idea",
-     "A pipeline fixes the path. An agent picks it."
+     "In a pipeline, your code picks the steps. In an agent, the model does."
     ]
    },
    {
-    "t": "A router picks the path",
+    "t": "Search becomes a tool",
     "sec": 1,
-    "b": "Now a small first call, the router, reads her message. A question about the rules gets only the search of the docs. Her message names her payment, so the agent can read her payments too.",
+    "b": "The model now stands beside the bot, and it asks for a tool. Your code runs the search in the docs, and the text goes back. The payments get a tool too, and it reads only this customer.",
+    "c": [
+     "tip",
+     "Tip",
+     "The user ID comes from the login, never from the model."
+    ]
+   },
+   {
+    "t": "A router reads it first",
+    "sec": 2,
+    "b": "A router stands before the tools, and it gives each message a label. The label docs opens only the way to the help docs. The label account opens the way to the payments too.",
     "c": [
      "tip",
      "Rule",
-     "When the router is unsure, it picks the docs."
+     "When the router is not sure, it picks the docs."
     ]
    },
    {
     "t": "The model writes the search",
-    "sec": 2,
-    "b": "The model now writes the search words itself. If the best score is under 0.5, the search gives back only a warning. That stops very little: a question about the weather scores 0.56. For Olivia, the agent needs the state of her payment before the rule.",
-    "c": [
-     "warn",
-     "Rule",
-     "Weak text invites a guess. Give back none."
-    ]
-   },
-   {
-    "t": "Gates before the reply",
     "sec": 3,
-    "b": "The agent reads her payment, and it failed. Then the agent stops, and it never searches for the retry rule. Three gates check the reply, but one lookup is enough to pass.",
+    "b": "The model sends its own search words. A weak match brings back a note, and no text. A question about the weather still gets through, with a score of 0.56.",
     "c": [
      "warn",
      "Rule",
-     "A gate stops only what it checks."
+     "Measure the limit again for each embedding model."
     ]
    },
    {
-    "t": "Count both bots",
+    "t": "Read the trace, then the checks",
     "sec": 4,
-    "b": "Both bots now answer the same 21 test questions. The pipeline passes 18, with one model call for each. The agent passes 13 to 16, with about 4 calls. So the pipeline gets the questions about rules, and the agent gets Olivia after a repair.",
+    "b": "The agent reads the payment, and its state is failed. Then it stops, and nobody reads the docs. The three checks see an account lookup, and the reply goes out.",
+    "c": [
+     "warn",
+     "Rule",
+     "Ask of each check: what does it not look at?"
+    ]
+   },
+   {
+    "t": "Repair the checks",
+    "sec": 5,
+    "b": "A new check sees a rule question with no source. It sends the agent back, and now the docs give the rule. The checker says enough, and the customer gets the reply with its source.",
     "c": [
      "next",
      "Rule",
-     "Use an agent where the steps depend on the answers."
+     "A checker needs words that cannot answer the customer."
+    ]
+   },
+   {
+    "t": "Count, then choose",
+    "sec": 6,
+    "b": "The pipeline passes 18 of 21 test questions, with 1 call for each. The agent passes 13 to 16, with about 4 calls. So the pipeline keeps the rule questions, and the agent gets what nobody can plan.",
+    "c": [
+     "next",
+     "Rule",
+     "Give the model a choice only where your code cannot make it."
     ]
    }
   ]
  },
- "lead": "Olivia asks the help chat of Acme BillPay if it will try her failed payment again. The bot knows the rule, but it never looks at her payment. So she gets half of an answer.",
+ "lead": "A teammate of Olivia wants to replace the help bot with an agent. The old bot never looks at the payment of the customer, and the agent forgets the rule. Test both before you choose.",
  "form": "one-video",
  "video": "w08d8-concept"
 }

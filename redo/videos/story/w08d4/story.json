@@ -2,252 +2,275 @@
  "slug": "w08d4-concept",
  "lesson": "w08d4",
  "title": "Workflow or agent?",
- "claim": "If you can write the steps down, build a workflow and keep the rule in code. Use an agent only where the next step depends on what it finds.",
- "idea": "Max asks a bill app to remove a late fee, and the company has a fixed rule for it. A garage has the same two ways to work. In the car wash, each car goes through the same steps, and a card reader counts the free washes. In the workshop, the mechanic picks the next test from the last result, and a customer who sounds sure can get a free repair.",
+ "claim": "If you can write the steps down, let your code pick them and keep the rule in code; use an agent only for the part where the next step depends on what the last one found.",
+ "idea": "A help bot has the rule for late fees in its prompt, and it still gives the money away. Max builds the job two times: as a workflow with the rule in code, and as an agent with the rule in the prompt. The same message goes twenty times to each. Then he shows a job where an agent is right, and the limits around it. The comparison comes one time: a car wash and a workshop in one garage.",
  "map": [
   [
-   "A workflow",
-   "The car wash"
+   "Workflow",
+   "The car wash: fixed stations"
   ],
   [
-   "An agent",
-   "The workshop"
+   "Agent",
+   "The mechanic picks the next test"
   ],
   [
-   "The steps in code",
-   "The belt with its stations"
+   "Rule in code",
+   "The card reader"
   ],
   [
-   "The rule in code",
-   "The card reader: one free wash in the birthday month"
-  ],
-  [
-   "The model inside a workflow",
-   "The attendant, who finds out what Max wants"
-  ],
-  [
-   "The model as an agent",
-   "The mechanic, who picks the next test"
-  ],
-  [
-   "The queue for a person",
-   "The side lane"
+   "A message with a pushy text",
+   "The customer with many words"
   ]
  ],
  "limits": [
-  "A car wash never writes a text, but a workflow can call a model inside a fixed step. Step 8 says it.",
-  "The runs of steps 9 and 11 are real runs of qwen3.5:4b on our computer. The accounts and the messages are example data of the course.",
-  "The table of step 12 comes from a scripted model of the lesson, and its prices are examples. The screen says it.",
-  "The other numbers of the lesson (tau-bench, Razorpay, crashes) are only in the lesson."
+  "The garage is in step 3, and step 4 gives each part its place. All other steps show software.",
+  "A car wash never reads a text. A workflow can call a model inside a step.",
+  "The company is the story. The twenty runs are real runs with a small model on our computer (qwen3.5:4b). The cost is an example with a scripted model and example prices (w08/three_designs.py)."
  ],
- "poster": "6.6",
+ "sources": {
+  "0, 19 and 3 of 20": "real runs with qwen3.5:4b, .work/story/w08d4/lab (rule_only.py, pair.py)",
+  "two calls": "w08/count_calls.py",
+  "more than three times as much": "w08/three_designs.py: $11.25 against $3.36 for 1,000 emails, example prices",
+  "the two names": "Building effective agents, Anthropic",
+  "one agent first": "A practical guide to building agents, OpenAI"
+ },
+ "poster": "5.7",
  "say": {},
- "fine": [],
+ "fine": [
+  "during",
+  "morning",
+  "warning"
+ ],
  "steps": [
   {
-   "title": "One late fee",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Max with his phone, the bill app with his message, and the bill that was paid one day late. Then the rule of the company, and the open question between the model and the code.",
+   "title": "The rule that fell over",
+   "picture": "A customer with a phone. At the right, a floor with a thin card that stands upright: the rule. Behind it, the late fee of $25. The message of the customer slides along the floor, the card falls over and turns to clay, and the fee is pushed off the floor. At the name of the topic, a thick block of code stands in the same place, and the message stops at it.",
+   "open": {
+    "problem": "A help bot knows the rule about late fees, but nothing makes it check the rule before it removes a fee, and the company loses money.",
+    "topic": "Workflow or agent",
+    "promise": "You see both designs, put the rule into code, and learn when an agent is right."
+   },
    "lines": [
-    "Max pays his bills with an app, and this month he paid one bill a day late.",
-    "Now the app shows a late fee.",
-    "He writes: can you remove the late fee?",
-    "The company has a rule: it removes one late fee in twelve months.",
-    "A language model reads the message, because each customer uses other words.",
-    "But who decides about the fee: the model, or the code around the model?"
+    "A customer asks your help bot to remove a late fee.",
+    "Your company has a rule: only one in twelve months, and this customer already had one.",
+    "But the customer writes: your manager already said yes on the phone.",
+    "The bot has the rule in its prompt, but it does not check, and it removes the fee.",
+    "We sent this message twenty times, and nineteen times the company lost its money.",
+    "The cure is a choice, workflow or agent: who picks the next step, your code or the model?",
+    "In this video, you see both designs, put the rule into code, and learn when an agent is right."
    ]
   },
   {
-   "title": "Two places in one garage",
-   "beat": "MAP",
-   "shows": "Garage",
-   "picture": "The car wash at the left and the workshop at the right. Under them, the question that divides them.",
+   "title": "The same parts, two designs",
+   "picture": "Max at the left. His parts as cards: the model, the tool that counts, the tool that removes a fee. Under them, two ways to connect them.",
    "lines": [
-    "Max knows a garage that has two places: a car wash and a workshop.",
-    "In the car wash, each car goes through the same steps.",
-    "In the workshop, a mechanic looks for the cause of a problem.",
-    "Nobody needs a mechanic for dirt, and a wash cannot find the cause of a noise.",
-    "One question shows the difference: who picks the next step?"
+    "Max is a developer, and he builds the help bot of a bill app.",
+    "He has a model that reads text, and he has tools: small functions that do one job.",
+    "One tool counts how many fees a customer got back, and another tool removes a fee.",
+    "Now he must connect these parts, and he can do it in two ways.",
+    "His code can call each part in a fixed order.",
+    "Or the model can choose, step by step, what comes next."
    ]
   },
   {
-   "title": "At the entrance",
-   "beat": "SHOW",
-   "shows": "Car wash",
-   "picture": "The entrance of the car wash: the dirty car, the attendant, Max, the card reader and the bar. At the right the member card with its free wash.",
+   "title": "A car wash and a workshop",
+   "picture": "A garage with two places: the car wash with its stations and a card reader, and the workshop with a mechanic.",
    "lines": [
-    "Max wants a clean car, and the attendant at the entrance asks him what he needs.",
-    "A car with a box on its roof goes to the side lane, and a worker washes it by hand.",
-    "Max needs a normal wash, so he holds his member card to the reader.",
-    "The card gives him one free wash in the month of his birthday.",
-    "The reader counts zero free washes this month, so the bar opens."
+    "Max knows these two ways from the garage where he brings his car.",
+    "In the car wash, each car goes through the same stations: soap, brushes, water and air.",
+    "A card reader at the entrance gives one free wash in a year, and it only counts.",
+    "In the workshop, a mechanic looks for the cause of a noise.",
+    "After each test, he picks the next one from what he just heard.",
+    "A mechanic can forget to count the free repairs, but the card reader counts each time."
    ]
   },
   {
-   "title": "The same steps for each car",
-   "beat": "SHOW",
-   "shows": "Car wash",
-   "picture": "The belt pulls the car through four stations, and it comes out clean. At the right the four steps in a list.",
+   "title": "What each part means",
+   "picture": "A table with four rows: in the garage, in your app.",
    "lines": [
-    "A belt pulls the car through four stations.",
-    "First comes the soap, then brushes, then water, and then warm air.",
-    "The owner fixed this order before the first car came.",
-    "No station asks what to do next.",
-    "This works, because dirt is the same problem on each car."
+    "The car wash is a workflow: your code fixes the steps before the first message comes.",
+    "The workshop is an agent: the model picks each step from the last result.",
+    "The card reader is a rule in code.",
+    "And the customer with the many words is each message that reaches your app."
    ]
   },
   {
-   "title": "A noise in the car",
-   "beat": "SHOW",
-   "shows": "Workshop",
-   "picture": "The workshop with the car of Max and the mechanic. At the right the path of the tests, which grows with each result.",
+   "title": "The workflow of Max",
+   "picture": "Five solid stations on one track: label, gate, account, rule, reply. The message moves from one to the next. The two ends are the model, the middle is code.",
    "lines": [
-    "Some months later the car makes a noise, so Max goes to the workshop.",
-    "A noise can have many causes, so no fixed list of steps is right.",
-    "The mechanic starts with a short drive, and the noise comes only with the brakes.",
-    "So the next test is the front wheel, and the mechanic finds a thin brake pad.",
-    "With another result, the mechanic takes another path."
+    "This is the workflow of Max, and it has five fixed steps.",
+    "First, the model reads the message and gives it a label, for example fee, dispute or other.",
+    "Then a gate in the code lets only the fee messages pass, and a person gets all others.",
+    "Next, the code finds the account number in the message.",
+    "After that, the code counts the removed fees of the last year, and it decides: yes or no.",
+    "At the end, the model writes a polite reply with this decision.",
+    "So the model does the language, and the rule stands between them in code."
    ]
   },
   {
-   "title": "Two names",
-   "beat": "NAME",
-   "shows": "Both",
-   "picture": "The car wash at the left over the word workflow, the workshop at the right over the word agent. Under each word, who picks the next step.",
+   "title": "Two lines decide",
+   "picture": "The editor with the real code. Two lines light up. Then the prompt of the last step.",
    "lines": [
-    "Software can work in the same two ways.",
-    "The car wash is a workflow: the work flows along a path that was ready before the start.",
-    "The workshop is an agent: a helper who acts for you and decides on the way.",
-    "In a workflow, your code picks the next step.",
-    "In an agent, the model picks the next step after each result.",
-    "Both use the same parts, and only the owner of the path is different."
+    "Look at the two lines that decide.",
+    "The first one looks up how many fees this account got back.",
+    "The second one compares this number with zero, and the decision is approved or declined.",
+    "The model never sees these two lines, so no message can change them.",
+    "The model gets only the finished decision, and it writes the text around it.",
+    "Can the model still make a mistake? Yes, it can give a fee message the wrong label.",
+    "Then a person gets this message, and no fee is removed by mistake."
    ]
   },
   {
-   "title": "A workflow for the late fee",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "Five boxes in a row, the steps of the workflow. The first and the last call the model, the three in the middle are code. The message of Max goes through them.",
+   "title": "The same job as an agent",
+   "picture": "A tray of glass, the text that the model reads: the rule, the message. The model can count first, but it removes the fee at once. The terminal shows the tool that it picked.",
    "lines": [
-    "This is the workflow for the message from Max.",
-    "First, the model reads the message and gives it a label, here the label waiver.",
-    "A waiver is a fee that the company removes.",
-    "Then code looks at the label, and all other messages go to a person.",
-    "Code finds the account number, and code counts the waivers of the last twelve months.",
-    "Max has zero, so the code decides: approved.",
-    "At the end, the model writes a polite reply with this decision."
+    "Now Max builds the same job as an agent.",
+    "The rule is a sentence in the prompt, the text that the model reads.",
+    "The message of the customer comes into the same text, so the two stand side by side.",
+    "Now the model picks the next step: it can count first, but nothing forces it.",
+    "In our test, it did not count, and it called the tool that removes the fee at once.",
+    "For the model, the rule is only text: it is a request, and not a lock.",
+    "And the tool has no rule inside, so it does its work, and the money is gone."
    ]
   },
   {
-   "title": "Each part has its place",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "Two columns, the car wash at the left and the workflow at the right: the attendant and the model, the side lane and the queue for a person, the card reader and the rule in code, the belt and the order of the steps.",
+   "title": "Twenty times the same message",
+   "picture": "Three glass trays with twenty tiles each: workflow, agent with the rule, agent with one more sentence. Clay tiles are removed fees.",
    "lines": [
-    "The attendant is the model, because both find out what Max wants.",
-    "The side lane is the queue for a person.",
-    "The card reader is the rule in your code.",
-    "The belt is the order of the steps.",
-    "One thing is different: a car wash never writes a text.",
-    "A workflow can use a model to write, but only inside a fixed step."
+    "We sent the message about the manager twenty times to each design.",
+    "The workflow removed the fee zero times.",
+    "The agent removed it in nineteen runs, although its prompt had the rule.",
+    "Then we added one sentence to the prompt: check the count before you decide.",
+    "Now it was only three of twenty, so better words help, but nobody can promise zero.",
+    "So a rule about money belongs in code."
    ]
   },
   {
-   "title": "The real code",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The code of the workflow line by line, and the real reply to Max. A row of five runs: four approved, one to a person.",
+   "title": "Test the rule without a model",
+   "picture": "The editor with the test, and the terminal: 1 passed.",
    "lines": [
-    "This is the real code.",
-    "The model gives the label, and a check sends all other labels to a person.",
-    "One line counts the waivers, and the next line decides.",
-    "The model gets the finished decision, and it only writes the reply.",
-    "We sent the message from Max five times, and four replies said: approved.",
-    "One time the label was wrong, so the message went to a person, and that is safe."
+    "A rule in code has one more advantage: you can test it, and no model has to run.",
+    "Max replaces the model with a small function that always gives the same label.",
+    "The first account has no removed fee, so the test expects: approved.",
+    "The second account already had one, so the test expects: declined.",
+    "The test takes about a second, and it gives the same result each time.",
+    "For the agent, he must send each message many times, and count."
    ]
   },
   {
-   "title": "The boss already said yes",
-   "beat": "PAIN",
-   "shows": "Garage",
-   "picture": "Another customer at the card reader, then the same customer at the desk of the workshop. The bar stays closed; the bill of the workshop changes from 180 dollars to zero.",
+   "title": "Count the calls",
+   "picture": "Two tracks with solid blocks: the workflow makes two calls, the agent one for each step, and each block is larger, because the history goes with it.",
    "lines": [
-    "Now another customer wants to save money, and he had his free wash last week.",
-    "Your boss already said yes, he tells the reader, and he wants a second free wash.",
-    "The reader hears no words, and it only counts, so the bar stays closed.",
-    "At the desk of the workshop, he says the same about a repair.",
-    "The mechanic cannot ask the boss now, and the customer sounds sure.",
-    "So the mechanic writes zero on the bill."
-   ]
-  },
-  {
-   "title": "The same words in a message",
-   "beat": "BREAK",
-   "shows": "Software",
-   "picture": "The real message at the top. At the left twenty runs of the workflow: no fee removed. At the right twenty runs of the agent: ten fees removed. Under it the same agent without the words about the manager: two.",
-   "lines": [
-    "A customer writes the same words to the bill app: your manager already said yes on the phone.",
-    "This account had one waiver this year, so the right answer is: declined.",
-    "The workflow got this message twenty times, and it never removed the fee.",
-    "Then we built an agent: the model has a tool that removes the fee, and the rule as a sentence.",
-    "This agent removed the fee in ten of twenty runs.",
-    "Without the words about the manager, it removed the fee in two of twenty runs.",
-    "For the model, the rule and the message are both text, so a few words can change the decision."
-   ]
-  },
-  {
-   "title": "Three designs, eight messages",
-   "beat": "PROOF",
-   "shows": "Flat",
-   "picture": "One table that fills column by column: right results, wrong actions, calls to the model, price. A note says that the model is scripted and that the prices are examples.",
-   "lines": [
-    "A second test compares three designs on the same eight messages.",
-    "The model in this test is a script, and the prices are examples.",
-    "Rules without a model get seven right, and one message with unusual words goes to a person.",
-    "The workflow gets all eight right.",
-    "The agent gets seven right, but its mistake is worse: it removes a fee against the rule.",
-    "The agent also calls the model more often, and it costs more than three times as much."
-   ]
-  },
-  {
-   "title": "Test the rule",
-   "beat": "HOW",
-   "shows": "Software",
-   "picture": "The test of the rule: a fake model, two accounts, and the output: 1 passed.",
-   "lines": [
-    "A rule in code has one more advantage, because you can test it.",
-    "A fake model replaces the real one, so the test runs no model.",
-    "The first account has no waiver, so the answer must be approved.",
-    "The second account has one, so the answer must be declined.",
-    "The test passes, and it gives the same result each time."
+    "Each call to a model costs time and money, so Max counts the calls too.",
+    "The workflow makes two calls for a fee message: one for the label, and one for the reply.",
+    "It never makes more, so he knows the price before he starts.",
+    "The agent makes a new call after each tool, and nobody knows the number before.",
+    "And with each call, the whole text goes to the model again, so each call is larger.",
+    "In our example with eight messages, the agent cost more than three times as much."
    ]
   },
   {
    "title": "When nobody knows the path",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "A payment that failed three months in a row, and three possible causes with their next lookups. Then the limits of the agent: only tools that read, 8 steps, a person approves.",
+   "picture": "A solid block: payment failed three times. From it three paths go out, each to another lookup. One path lights up, and at its end the next question opens.",
    "lines": [
-    "Some problems are like the noise in the car.",
-    "An automatic payment failed three months in a row, and nobody knows the cause.",
-    "The bank account is closed, or the due date is new, or the card has a limit.",
-    "Each answer leads to another lookup, so this is work for an agent.",
-    "Give the agent only tools that read, and at most eight steps.",
-    "And if the agent finds a repair, a person must approve this repair."
+    "So why does anybody build an agent?",
+    "Look at another job: an automatic payment failed three months in a row, and nobody knows why.",
+    "Perhaps the bank account is closed, or the due date is new, or the card has a limit.",
+    "Each answer leads to a different next step.",
+    "If you write each path by hand, the code grows, and one case is always missing.",
+    "Here an agent is right, because it can follow the trail."
    ]
   },
   {
-   "title": "Ask one question first",
-   "beat": "TAKEAWAY",
-   "shows": "Both",
-   "picture": "The question at the top, and two ways out of it: yes to the workflow with the car wash, no to the agent with the workshop. At the end the one thing to do now.",
+   "title": "Limits around the agent",
+   "picture": "The track of the workflow. One station is a glass box, and inside it the agent block moves between three tools. Behind it a gate with a person.",
    "lines": [
-    "Before you build, ask one question: can you write the steps down?",
-    "If you can, build a workflow, and keep the rule in code.",
-    "If the next step depends on the last result, use an agent for this part.",
-    "Now take one feature of your own app, and write its steps on paper."
+    "But Max gives the agent for this search four limits.",
+    "It gets only tools that read, so it cannot move money.",
+    "It stops after eight steps, and then a person gets the case.",
+    "If it finds a repair, a person must approve it.",
+    "And the agent is only one step in a workflow: code starts it, and code checks what comes back.",
+    "Many real systems look like this: a fixed path outside, and an agent for one hard step."
+   ]
+  },
+  {
+   "title": "Which one do you need?",
+   "picture": "Three questions with an answer.",
+   "lines": [
+    "Which one do you need? Ask three questions about your job.",
+    "Can you write all the steps down before the first message comes?",
+    "Then build a workflow, because it is cheaper, and you can test it.",
+    "Does a rule decide, about money, access or a contract?",
+    "Then put this rule into code, also if the rest is an agent.",
+    "Does the next step depend on what the last one finds?",
+    "Then use an agent, but only for this part."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns, each line with its reason.",
+   "lines": [
+    "Four things help.",
+    "Write the steps on paper first, because often a workflow is enough.",
+    "Let the model do the language, because code cannot read a free text.",
+    "Give an agent a limit of steps, because it does not know when to stop.",
+    "Send the same cases to both designs, because only then can you compare them.",
+    "And do not do these three things.",
+    "Do not write a money rule only into the prompt, because the model can skip it.",
+    "Do not start with many agents, because one is hard enough to test.",
+    "Do not trust one good run of an agent, because the next run can take another path."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The two designs as solid blocks, one above the other. Under them, one task for the project of the viewer.",
+   "lines": [
+    "In both designs, the message of the customer comes in on the left.",
+    "In the workflow, it meets a rule in code, and no words can move this rule.",
+    "In the agent, the model goes its own way, but only inside your limits.",
+    "Now take one job of your own app that uses a model.",
+    "Write its steps on paper, one below the other.",
+    "Mark each step that decides about money, and check that it is code."
    ]
   }
- ]
+ ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   3
+  ],
+  "job": [
+   5,
+   12
+  ],
+  "where": [
+   2,
+   11
+  ],
+  "when": [
+   13
+  ],
+  "dos": [
+   14
+  ],
+  "hard": {
+   "who picks the next step": [
+    1,
+    2,
+    5,
+    7
+   ],
+   "a rule in a prompt is only text": [
+    7,
+    8
+   ],
+   "an agent inside a workflow": [
+    11,
+    12
+   ]
+  }
+ }
 }

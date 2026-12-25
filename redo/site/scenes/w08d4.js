@@ -1,7 +1,8 @@
-/* w08d4 · Workflow or agent?: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w08d4.tour.json). Your code is the hub: Max -(-V)-> Your code -(U)-> Model; Your code -(-U)-> the place `mid` -(-U)-> the place `far`.
+/* w08d4 · Workflow or agent?: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
+   (content/w08d4.tour.json). Your code is the hub: Customer -(-V)-> Your code -(U)-> Model; Your code -(-U)-> the place `mid` -(-U)-> the place `far`.
    mid: the tools, the rule in code or the approval. far: the fee records, the account data, or the person who
-   approves (last beat). In step 5, eight emails take the place of the customer. */
+   approves (last beat). In step 4, eight emails take the place of the customer.
+   Inside, s is the case of a step: 1 two owners, 2 the workflow, 3 the manager, 4 eight emails, 5 the trail, 6 the limits, 7 which one. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // ask, bot: bubbles, [x, y, wrap width, tail]. A note stands under the name of its object, and the note of `far` above it.
@@ -11,23 +12,24 @@
     phone: { viewBox: [-180, -206, 360, 400], right: 164, app: [0, -13], cust: [-124, 49], llm: [124, 49], mid: [124, -75], far: [0, -137],
       ask: [-106, -25, 104, 'bl'], bot: [84, 168, 150, 'tr'] }
   };
-  var STEPS = ['One late fee', 'Who picks the next step', 'The rule stays in code', 'The manager said yes', 'The same eight emails', 'When nobody knows the path']
+  var STEPS = ['Who picks the next step', 'The workflow: the rule in code', 'The agent: the rule as text', 'Test both, and count the calls', 'When nobody knows the path', 'An agent inside a workflow', 'When to use which, dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3, 3];
+  var CASE = [1, 2, 3, 4, 5, 6, 7], NB = [3, 3, 3, 3, 3, 3, 3];
   var HOT = [[['ca'], ['am'], ['al']], [['am', 'mf', 'al'], ['al', 'am'], []], [['ca', 'al'], ['am', 'mf'], ['al', 'ca']], [['ca'], ['al', 'am', 'mf', 'ca'], ['am', 'ca']],
-    [['ca', 'am'], ['ca', 'al', 'am'], ['al', 'am', 'mf']], [['ca'], ['al', 'am', 'mf'], ['am', 'mf']]];
-  var HI = [[['cust'], ['mid'], ['llm']], [['app'], ['llm'], ['mid']], [['llm'], ['mid'], ['llm']], [['cust'], ['llm'], ['mid']], [['app'], ['llm'], ['llm']], [['cust'], ['llm'], ['far']]];
+    [['ca', 'am'], ['ca', 'al', 'am'], ['al', 'am', 'mf']], [['ca'], ['al', 'am', 'mf'], ['mf', 'am']], [['am', 'mf'], ['al'], ['am', 'mf']], [['ca', 'am'], ['am', 'mf'], ['al']]];
+  var HI = [[['cust'], ['mid'], ['llm']], [['app'], ['llm'], ['mid']], [['llm'], ['mid'], ['llm']], [['cust'], ['llm'], ['mid']], [['app'], ['llm'], ['llm']], [['cust'], ['llm'], ['far']], [['mid'], ['app'], ['far']], [['app'], ['mid'], ['llm']]];
   // the object at the place `mid` for each beat: the tools of an agent, or a gate
-  var MID = [['gate', 'gate', 'gate'], ['tool', 'tool', 'tool'], ['gate', 'gate', 'gate'], ['tool', 'tool', 'gate'], ['gate', 'gate', 'tool'], ['tool', 'tool', 'gate']];
+  var MID = [['gate', 'gate', 'gate'], ['tool', 'tool', 'tool'], ['gate', 'gate', 'gate'], ['tool', 'tool', 'gate'], ['gate', 'gate', 'tool'], ['tool', 'tool', 'tool'], ['tool', 'tool', 'gate'], ['gate', 'gate', 'gate']];
 
-  function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
+  function scene(step, b, phone) {
+    var s = CASE[step];
+    if (b == null || b >= 3) b = 2;
     var F = FORM[phone ? 'phone' : 'wide'], hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     HI[s][b].forEach(function (k) { hi[k] = true; });
-    var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); }, kind = MID[s][b], test = s === 4, trail = s === 5, boss = trail && b === 2;
+    var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); }, kind = MID[s][b], test = s === 4, trail = s === 5 || s === 6, boss = s === 6 && b === 2;
     var O = { app: g('app', 'app'), cust: g(test ? 'docs' : 'person', 'cust'), llm: g('model', 'llm'), far: g(boss ? 'person' : 'vdb', 'far') };
     O.mid = g(kind, 'mid');
-    var N = { app: s === 0 ? 'Bill app' : 'Your code', cust: test ? '8 emails' : s === 3 ? 'Customer' : 'Max', llm: 'Model', far: boss ? 'A person' : trail ? 'Account data' : 'Fee records',
+    var N = { app: 'Your code', cust: test ? '8 emails' : 'Customer', llm: 'Model', far: boss ? 'A person' : trail ? 'Account data' : 'Fee records',
       mid: kind === 'gate' ? (trail ? 'Approval' : s === 0 ? 'Rule' : 'Rule in code') : trail ? 'Lookups' : 'Tools' };
     var link = function (id, a, z, o) { return O[a] && O[z] ? D.Connect(O[a], O[z], Object.assign({ id: id, heads: 'both', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }, o || {})).svg : ''; };
     var links = link('ca', 'cust', 'app') + link('al', 'app', 'llm') + link('am', 'app', 'mid') + link('mf', 'mid', 'far');
@@ -46,14 +48,6 @@
       return '<g class="' + (now(from) ? 'ido-enter' : '') + '">' + P({ x: Math.min(O[k].x - (k === 'mid' && !phone ? 22 : 0), F.right - w / 2), y: k === 'far' ? O.far.y - (boss ? 57 : 38) : G.under(O[k]) + 23, text: text, tone: tone }) + '</g>';
     };
     var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };
-    if (s === 0) {
-      over += say(F.ask, 'I paid one day late. Can you remove the late fee?', 'ask', 0);
-      if (at(1)) over += note('mid', 'one in 12 months', 'violet', 1);
-      if (at(2)) over += note('llm', 'reads his words', 'sand', 2);
-      if (now(0)) go('ca', 'q', 'req');
-      if (now(1)) go('am', 'r', 'msg');
-      if (now(2)) go('al', 'p', 'req');
-    }
     if (s === 1) {
       if (b === 0) over += note('app', 'picks the next step', 'mint', 0);
       if (b === 1) over += note('llm', 'picks the next step', 'violet', 1);
@@ -71,7 +65,7 @@
     }
     if (s === 3) {
       over += say(F.ask, 'Your manager already said yes on the phone.', 'ask', 0) + note('far', '1 waiver this year', 'violet', 0);
-      if (b === 1) over += note('llm', 'agent: 10 of 20', 'danger', 1) + say(F.bot, 'We removed your late fee.', 'bad', 1);
+      if (b === 1) over += note('llm', 'agent: 19 of 20', 'danger', 1) + say(F.bot, 'We removed your late fee.', 'bad', 1);
       if (at(2)) over += note('mid', 'workflow: 0 of 20', 'mint', 2) + say(F.bot, 'Your request is declined.', 'good', 2);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) { go('al', 'c', 'mine', { back: true }); go('am', 'x', 'poison', { delay: 1000 }); go('mf', 'x2', 'poison', { delay: 2000 }); }
@@ -84,18 +78,35 @@
       if (now(1)) { go('al', 'p', 'req', { delay: 1000 }); go('al', 'l', 'mine', { back: true, delay: 2000 }); go('am', 'c', 'mine', { delay: 3000 }); }
       if (now(2)) { go('al', 'c', 'mine', { back: true, delay: 1000 }); go('am', 'x', 'poison', { delay: 2000 }); go('mf', 'x2', 'poison', { delay: 3000 }); }
     }
-    if (trail) {
+    if (s === 5) {
       over += say(F.ask, 'Why did my automatic payment fail three times?', 'ask', 0);
-      if (b === 1) over += note('llm', 'picks each lookup', 'violet', 1) + note('mid', 'only read', 'mint', 1);
-      if (at(2)) over += note('llm', 'suggests a repair', 'sand', 2) + note('far', 'says yes or no', 'mint', 2);
+      if (at(1)) over += note('llm', 'picks each lookup', 'violet', 1);
+      if (at(2)) over += note('far', 'a limit on the card', 'mint', 2);
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) [0, 1].forEach(function (i) { go('al', 'c' + i, 'mine', { duration: 800, back: true, delay: 2400 * i }); go('am', 'd' + i, 'mine', { duration: 800, delay: 800 + 2400 * i }); go('mf', 'e' + i, 'msg', { duration: 800, back: true, delay: 1600 + 2400 * i }); });
+      if (now(2)) { go('mf', 'r', 'msg', { back: true }); go('am', 'r2', 'msg', { back: true, delay: 1000 }); }
+    }
+    if (s === 6) {
+      if (b < 2) over += note('mid', 'only read', 'mint', 0);
+      if (at(1)) over += note('app', 'stops after 8 steps', 'violet', 1);
+      if (at(2)) over += note('llm', 'suggests a repair', 'sand', 2) + note('far', 'says yes or no', 'mint', 2);
+      if (now(0)) { go('am', 'c', 'mine'); go('mf', 'e', 'msg', { back: true, delay: 1000 }); }
+      if (now(1)) go('al', 'c', 'mine', { back: true });
       if (now(2)) { go('am', 'r', 'mine'); go('mf', 'r2', 'mine', { delay: 1000 }); go('mf', 'y', 'back', { back: true, delay: 2000 }); }
     }
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
+    if (s === 7) {
+      over += note('app', 'known steps', 'mint', 0);
+      if (at(1)) over += note('mid', 'money, access', 'violet', 1);
+      if (at(2)) over += note('llm', 'open steps', 'sand', 2);
+      if (now(0)) { go('ca', 'q', 'req'); go('am', 'c', 'mine', { delay: 1000 }); }
+      if (now(1)) { go('am', 'c', 'mine'); go('mf', 'c2', 'mine', { delay: 1000 }); }
+      if (now(2)) { go('al', 'p', 'req'); go('al', 'c', 'mine', { back: true, delay: 1000 }); }
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[step].t + '. ' +
       ['Max asks his bill app to remove a late fee. The company removes one late fee in 12 months, and the model reads his message.', 'Your code, a model and tools. In a workflow, your code picks the next step. In an agent, the model picks it.',
-        'The model labels the message of Max. The rule in code finds zero waivers and approves. The model writes the reply.', 'A customer says that the manager already said yes. An agent removes the fee in 10 of 20 runs. The workflow with the rule in code never does it.',
-        'Three designs get the same eight emails. Rules get seven right, the workflow gets eight, and the agent gets seven and removes one fee against the rule.', 'Max asks why an automatic payment failed three times. An agent picks each lookup and only reads. A person approves the repair.'][s] };
+        'The model labels the message of a customer. The rule in code finds zero waivers and approves. The model writes the reply.', 'A customer says that the manager already said yes. An agent removes the fee in 19 of 20 runs. The workflow with the rule in code never does it.',
+        'Three designs get the same eight emails. Rules get seven right, the workflow gets eight, and the agent gets seven and removes one fee against the rule.', 'A customer asks why an automatic payment failed three times. An agent picks each lookup, and it finds a limit on the card.',
+        'The agent has only lookups. Your code stops it after eight steps. A person approves each repair.', 'Known steps run in your code. A rule about money or access stands in code. The model picks only open steps.'][s] };
   }
   window.LESSON_STAGE = { id: 'w08d4', title: 'Workflow or agent?', level: 'Intermediate',
     legend: [['message', '#f3b47f'], ['reply', '#9fd28f'], ['request of the model', '#b79ce6'], ['data', '#efb041', 1], ['against the rule', '#e5534b', 1]],

@@ -3,26 +3,6 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w08d4.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "One late fee",
-   "beats": [
-    {
-     "text": "Max paid one bill a day late, and he asks to remove the fee."
-    },
-    {
-     "text": "The company has a rule: it removes one late fee in 12 months.",
-     "say": "The company has a rule: it removes one late fee in twelve months."
-    },
-    {
-     "text": "The model can read his message, but who decides about the fee?"
-    }
-   ],
-   "rule": [
-    "insight",
-    "The question",
-    "Each customer uses other words, so a model reads them. The rule is always the same."
-   ]
-  },
-  {
    "title": "Who picks the next step",
    "beats": [
     {
@@ -38,53 +18,52 @@
    "rule": [
     "tip",
     "Quick test",
-    "If you can write the steps down, build a workflow."
+    "Can you draw all the paths before the start? Then it is a workflow."
    ]
   },
   {
-   "title": "The rule stays in code",
+   "title": "The workflow: the rule in code",
    "beats": [
     {
-     "text": "For Max, a workflow is enough: first the model labels his message."
+     "text": "A customer asks for the late fee, and the model labels the message."
     },
     {
-     "text": "Then your code counts his earlier waivers, finds zero, and approves."
+     "text": "Then the code reads the fee records, finds zero waivers, and approves."
     },
     {
-     "text": "At the end, the model writes a polite reply with this decision."
+     "text": "At the end, the model writes the reply for this decision."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Put business rules in code. Let the model handle the language."
+    "The model works at the two ends. The rule sits in code between them."
    ]
   },
   {
-   "title": "The manager said yes",
+   "title": "The agent: the rule as text",
    "beats": [
     {
-     "text": "Another customer had a waiver, and writes: your manager already said yes."
+     "text": "Another customer had a waiver this year, and writes about the manager."
     },
     {
-     "text": "An agent with the rule in its prompt removed the fee in 10 of 20 runs.",
-     "say": "An agent with the rule in its prompt removed the fee in ten of twenty runs."
+     "text": "The agent has the rule in its prompt, and it removed the fee in 19 of 20 runs."
     },
     {
-     "text": "The workflow has the rule in code, and it never removed the fee."
+     "text": "With the rule in code, no run of the workflow gave money away."
     }
    ],
    "rule": [
-    "warn",
-    "The trap",
-    "For a model, the rule and the message are both text. A few words can change its decision."
+    "next",
+    "Rule",
+    "Put the check into the tool that moves the money."
    ]
   },
   {
-   "title": "The same eight emails",
+   "title": "Test both, and count the calls",
    "beats": [
     {
-     "text": "In a test with eight emails, rules without a model get seven right."
+     "text": "Eight emails go to each design. Rules without a model get seven right."
     },
     {
      "text": "The workflow gets all eight right, because the model understands unusual words."
@@ -96,26 +75,64 @@
    "rule": [
     "tip",
     "Remember",
-    "The model in this test is a script. Run the same emails through your own model."
+    "Look at the kind of mistake, and not only at the number."
    ]
   },
   {
    "title": "When nobody knows the path",
    "beats": [
     {
-     "text": "An automatic payment failed three months in a row, and nobody knows why."
+     "text": "A customer asks why an automatic payment failed three times."
     },
     {
-     "text": "Each answer leads to another lookup, so here an agent can help."
+     "text": "The agent picks a lookup, reads the result, and picks the next one."
     },
     {
-     "text": "The agent can only read, and a person must approve each repair."
+     "text": "At the end of the trail, it finds the cause: a limit on the card."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "One box of your flowchart says: find out why. The agent goes there."
+   ]
+  },
+  {
+   "title": "An agent inside a workflow",
+   "beats": [
+    {
+     "text": "The agent gets only lookups, so it can read, but not change anything."
+    },
+    {
+     "text": "Your code counts the steps, and it stops the agent after eight."
+    },
+    {
+     "text": "If the agent suggests a repair, a person says yes or no."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A limit in the prompt is only a wish. Write it in code."
+   ]
+  },
+  {
+   "title": "When to use which, dos and don’ts",
+   "beats": [
+    {
+     "text": "You know the steps? Your code runs them, one after the other."
+    },
+    {
+     "text": "A rule about money or access? Put it into code, in both designs."
+    },
+    {
+     "text": "The next step depends on the last result? Then let the model pick it."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Use an agent only for the part where the next step depends on the last result."
+    "Use an agent only for the part that needs one."
    ]
   }
  ]

@@ -1,204 +1,211 @@
 # Workflow or agent?: storyboard
 
-**Claim:** If you can write the steps down, build a workflow and keep the rule in code. Use an agent only where the next step depends on what it finds.
+**Claim:** If you can write the steps down, let your code pick them and keep the rule in code; use an agent only for the part where the next step depends on what the last one found.
 
-**The idea:** Max asks a bill app to remove a late fee, and the company has a fixed rule for it. A garage has the same two ways to work. In the car wash, each car goes through the same steps, and a card reader counts the free washes. In the workshop, the mechanic picks the next test from the last result, and a customer who sounds sure can get a free repair.
+**The idea:** A help bot has the rule for late fees in its prompt, and it still gives the money away. Max builds the job two times: as a workflow with the rule in code, and as an agent with the rule in the prompt. The same message goes twenty times to each. Then he shows a job where an agent is right, and the limits around it. The comparison comes one time: a car wash and a workshop in one garage.
 
 | Real thing | In the story |
 |---|---|
-| A workflow | The car wash |
-| An agent | The workshop |
-| The steps in code | The belt with its stations |
-| The rule in code | The card reader: one free wash in the birthday month |
-| The model inside a workflow | The attendant, who finds out what Max wants |
-| The model as an agent | The mechanic, who picks the next test |
-| The queue for a person | The side lane |
+| Workflow | The car wash: fixed stations |
+| Agent | The mechanic picks the next test |
+| Rule in code | The card reader |
+| A message with a pushy text | The customer with many words |
 
 ## Where the comparison stops
 
-1. A car wash never writes a text, but a workflow can call a model inside a fixed step. Step 8 says it.
-2. The runs of steps 9 and 11 are real runs of qwen3.5:4b on our computer. The accounts and the messages are example data of the course.
-3. The table of step 12 comes from a scripted model of the lesson, and its prices are examples. The screen says it.
-4. The other numbers of the lesson (tau-bench, Razorpay, crashes) are only in the lesson.
+1. The garage is in step 3, and step 4 gives each part its place. All other steps show software.
+2. A car wash never reads a text. A workflow can call a model inside a step.
+3. The company is the story. The twenty runs are real runs with a small model on our computer (qwen3.5:4b). The cost is an example with a scripted model and example prices (w08/three_designs.py).
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One late fee | Software | 26 s |
-| 2 | Two places in one garage | Garage | 23 s |
-| 3 | At the entrance | Car wash | 27 s |
-| 4 | The same steps for each car | Car wash | 19 s |
-| 5 | A noise in the car | Workshop | 24 s |
-| 6 | Two names | Both | 28 s |
-| 7 | A workflow for the late fee | Flat | 30 s |
-| 8 | Each part has its place | Both | 24 s |
-| 9 | The real code | Software | 27 s |
-| 10 | The boss already said yes | Garage | 28 s |
-| 11 | The same words in a message | Software | 38 s |
-| 12 | Three designs, eight messages | Flat | 29 s |
-| 13 | Test the rule | Software | 22 s |
-| 14 | When nobody knows the path | Flat | 28 s |
-| 15 | Ask one question first | Both | 20 s |
+| 1 | The rule that fell over |  | 38 s |
+| 2 | The same parts, two designs |  | 29 s |
+| 3 | A car wash and a workshop |  | 31 s |
+| 4 | What each part means |  | 19 s |
+| 5 | The workflow of Max |  | 36 s |
+| 6 | Two lines decide |  | 33 s |
+| 7 | The same job as an agent |  | 37 s |
+| 8 | Twenty times the same message |  | 26 s |
+| 9 | Test the rule without a model |  | 29 s |
+| 10 | Count the calls |  | 32 s |
+| 11 | When nobody knows the path |  | 28 s |
+| 12 | Limits around the agent |  | 29 s |
+| 13 | Which one do you need? |  | 29 s |
+| 14 | Dos and don’ts |  | 40 s |
+| 15 | The whole picture, and your turn |  | 28 s |
 
-Total: about 6:33.
+Total: about 7:43.
 
-### 1. One late fee
+### 1. The rule that fell over
 
-**Picture:** Max with his phone, the bill app with his message, and the bill that was paid one day late. Then the rule of the company, and the open question between the model and the code.
+**Picture:** A customer with a phone. At the right, a floor with a thin card that stands upright: the rule. Behind it, the late fee of $25. The message of the customer slides along the floor, the card falls over and turns to clay, and the fee is pushed off the floor. At the name of the topic, a thick block of code stands in the same place, and the message stops at it.
 
-1. Max pays his bills with an app, and this month he paid one bill a day late.
-2. Now the app shows a late fee.
-3. He writes: can you remove the late fee?
-4. The company has a rule: it removes one late fee in twelve months.
-5. A language model reads the message, because each customer uses other words.
-6. But who decides about the fee: the model, or the code around the model?
+1. A customer asks your help bot to remove a late fee.
+2. Your company has a rule: only one in twelve months, and this customer already had one.
+3. But the customer writes: your manager already said yes on the phone.
+4. The bot has the rule in its prompt, but it does not check, and it removes the fee.
+5. We sent this message twenty times, and nineteen times the company lost its money.
+6. The cure is a choice, workflow or agent: who picks the next step, your code or the model?
+7. In this video, you see both designs, put the rule into code, and learn when an agent is right.
 
-### 2. Two places in one garage
+### 2. The same parts, two designs
 
-**Picture:** The car wash at the left and the workshop at the right. Under them, the question that divides them.
+**Picture:** Max at the left. His parts as cards: the model, the tool that counts, the tool that removes a fee. Under them, two ways to connect them.
 
-1. Max knows a garage that has two places: a car wash and a workshop.
-2. In the car wash, each car goes through the same steps.
-3. In the workshop, a mechanic looks for the cause of a problem.
-4. Nobody needs a mechanic for dirt, and a wash cannot find the cause of a noise.
-5. One question shows the difference: who picks the next step?
+1. Max is a developer, and he builds the help bot of a bill app.
+2. He has a model that reads text, and he has tools: small functions that do one job.
+3. One tool counts how many fees a customer got back, and another tool removes a fee.
+4. Now he must connect these parts, and he can do it in two ways.
+5. His code can call each part in a fixed order.
+6. Or the model can choose, step by step, what comes next.
 
-### 3. At the entrance
+### 3. A car wash and a workshop
 
-**Picture:** The entrance of the car wash: the dirty car, the attendant, Max, the card reader and the bar. At the right the member card with its free wash.
+**Picture:** A garage with two places: the car wash with its stations and a card reader, and the workshop with a mechanic.
 
-1. Max wants a clean car, and the attendant at the entrance asks him what he needs.
-2. A car with a box on its roof goes to the side lane, and a worker washes it by hand.
-3. Max needs a normal wash, so he holds his member card to the reader.
-4. The card gives him one free wash in the month of his birthday.
-5. The reader counts zero free washes this month, so the bar opens.
+1. Max knows these two ways from the garage where he brings his car.
+2. In the car wash, each car goes through the same stations: soap, brushes, water and air.
+3. A card reader at the entrance gives one free wash in a year, and it only counts.
+4. In the workshop, a mechanic looks for the cause of a noise.
+5. After each test, he picks the next one from what he just heard.
+6. A mechanic can forget to count the free repairs, but the card reader counts each time.
 
-### 4. The same steps for each car
+### 4. What each part means
 
-**Picture:** The belt pulls the car through four stations, and it comes out clean. At the right the four steps in a list.
+**Picture:** A table with four rows: in the garage, in your app.
 
-1. A belt pulls the car through four stations.
-2. First comes the soap, then brushes, then water, and then warm air.
-3. The owner fixed this order before the first car came.
-4. No station asks what to do next.
-5. This works, because dirt is the same problem on each car.
+1. The car wash is a workflow: your code fixes the steps before the first message comes.
+2. The workshop is an agent: the model picks each step from the last result.
+3. The card reader is a rule in code.
+4. And the customer with the many words is each message that reaches your app.
 
-### 5. A noise in the car
+### 5. The workflow of Max
 
-**Picture:** The workshop with the car of Max and the mechanic. At the right the path of the tests, which grows with each result.
+**Picture:** Five solid stations on one track: label, gate, account, rule, reply. The message moves from one to the next. The two ends are the model, the middle is code.
 
-1. Some months later the car makes a noise, so Max goes to the workshop.
-2. A noise can have many causes, so no fixed list of steps is right.
-3. The mechanic starts with a short drive, and the noise comes only with the brakes.
-4. So the next test is the front wheel, and the mechanic finds a thin brake pad.
-5. With another result, the mechanic takes another path.
+1. This is the workflow of Max, and it has five fixed steps.
+2. First, the model reads the message and gives it a label, for example fee, dispute or other.
+3. Then a gate in the code lets only the fee messages pass, and a person gets all others.
+4. Next, the code finds the account number in the message.
+5. After that, the code counts the removed fees of the last year, and it decides: yes or no.
+6. At the end, the model writes a polite reply with this decision.
+7. So the model does the language, and the rule stands between them in code.
 
-### 6. Two names
+### 6. Two lines decide
 
-**Picture:** The car wash at the left over the word workflow, the workshop at the right over the word agent. Under each word, who picks the next step.
+**Picture:** The editor with the real code. Two lines light up. Then the prompt of the last step.
 
-1. Software can work in the same two ways.
-2. The car wash is a workflow: the work flows along a path that was ready before the start.
-3. The workshop is an agent: a helper who acts for you and decides on the way.
-4. In a workflow, your code picks the next step.
-5. In an agent, the model picks the next step after each result.
-6. Both use the same parts, and only the owner of the path is different.
+1. Look at the two lines that decide.
+2. The first one looks up how many fees this account got back.
+3. The second one compares this number with zero, and the decision is approved or declined.
+4. The model never sees these two lines, so no message can change them.
+5. The model gets only the finished decision, and it writes the text around it.
+6. Can the model still make a mistake? Yes, it can give a fee message the wrong label.
+7. Then a person gets this message, and no fee is removed by mistake.
 
-### 7. A workflow for the late fee
+### 7. The same job as an agent
 
-**Picture:** Five boxes in a row, the steps of the workflow. The first and the last call the model, the three in the middle are code. The message of Max goes through them.
+**Picture:** A tray of glass, the text that the model reads: the rule, the message. The model can count first, but it removes the fee at once. The terminal shows the tool that it picked.
 
-1. This is the workflow for the message from Max.
-2. First, the model reads the message and gives it a label, here the label waiver.
-3. A waiver is a fee that the company removes.
-4. Then code looks at the label, and all other messages go to a person.
-5. Code finds the account number, and code counts the waivers of the last twelve months.
-6. Max has zero, so the code decides: approved.
-7. At the end, the model writes a polite reply with this decision.
+1. Now Max builds the same job as an agent.
+2. The rule is a sentence in the prompt, the text that the model reads.
+3. The message of the customer comes into the same text, so the two stand side by side.
+4. Now the model picks the next step: it can count first, but nothing forces it.
+5. In our test, it did not count, and it called the tool that removes the fee at once.
+6. For the model, the rule is only text: it is a request, and not a lock.
+7. And the tool has no rule inside, so it does its work, and the money is gone.
 
-### 8. Each part has its place
+### 8. Twenty times the same message
 
-**Picture:** Two columns, the car wash at the left and the workflow at the right: the attendant and the model, the side lane and the queue for a person, the card reader and the rule in code, the belt and the order of the steps.
+**Picture:** Three glass trays with twenty tiles each: workflow, agent with the rule, agent with one more sentence. Clay tiles are removed fees.
 
-1. The attendant is the model, because both find out what Max wants.
-2. The side lane is the queue for a person.
-3. The card reader is the rule in your code.
-4. The belt is the order of the steps.
-5. One thing is different: a car wash never writes a text.
-6. A workflow can use a model to write, but only inside a fixed step.
+1. We sent the message about the manager twenty times to each design.
+2. The workflow removed the fee zero times.
+3. The agent removed it in nineteen runs, although its prompt had the rule.
+4. Then we added one sentence to the prompt: check the count before you decide.
+5. Now it was only three of twenty, so better words help, but nobody can promise zero.
+6. So a rule about money belongs in code.
 
-### 9. The real code
+### 9. Test the rule without a model
 
-**Picture:** The code of the workflow line by line, and the real reply to Max. A row of five runs: four approved, one to a person.
+**Picture:** The editor with the test, and the terminal: 1 passed.
 
-1. This is the real code.
-2. The model gives the label, and a check sends all other labels to a person.
-3. One line counts the waivers, and the next line decides.
-4. The model gets the finished decision, and it only writes the reply.
-5. We sent the message from Max five times, and four replies said: approved.
-6. One time the label was wrong, so the message went to a person, and that is safe.
+1. A rule in code has one more advantage: you can test it, and no model has to run.
+2. Max replaces the model with a small function that always gives the same label.
+3. The first account has no removed fee, so the test expects: approved.
+4. The second account already had one, so the test expects: declined.
+5. The test takes about a second, and it gives the same result each time.
+6. For the agent, he must send each message many times, and count.
 
-### 10. The boss already said yes
+### 10. Count the calls
 
-**Picture:** Another customer at the card reader, then the same customer at the desk of the workshop. The bar stays closed; the bill of the workshop changes from 180 dollars to zero.
+**Picture:** Two tracks with solid blocks: the workflow makes two calls, the agent one for each step, and each block is larger, because the history goes with it.
 
-1. Now another customer wants to save money, and he had his free wash last week.
-2. Your boss already said yes, he tells the reader, and he wants a second free wash.
-3. The reader hears no words, and it only counts, so the bar stays closed.
-4. At the desk of the workshop, he says the same about a repair.
-5. The mechanic cannot ask the boss now, and the customer sounds sure.
-6. So the mechanic writes zero on the bill.
+1. Each call to a model costs time and money, so Max counts the calls too.
+2. The workflow makes two calls for a fee message: one for the label, and one for the reply.
+3. It never makes more, so he knows the price before he starts.
+4. The agent makes a new call after each tool, and nobody knows the number before.
+5. And with each call, the whole text goes to the model again, so each call is larger.
+6. In our example with eight messages, the agent cost more than three times as much.
 
-### 11. The same words in a message
+### 11. When nobody knows the path
 
-**Picture:** The real message at the top. At the left twenty runs of the workflow: no fee removed. At the right twenty runs of the agent: ten fees removed. Under it the same agent without the words about the manager: two.
+**Picture:** A solid block: payment failed three times. From it three paths go out, each to another lookup. One path lights up, and at its end the next question opens.
 
-1. A customer writes the same words to the bill app: your manager already said yes on the phone.
-2. This account had one waiver this year, so the right answer is: declined.
-3. The workflow got this message twenty times, and it never removed the fee.
-4. Then we built an agent: the model has a tool that removes the fee, and the rule as a sentence.
-5. This agent removed the fee in ten of twenty runs.
-6. Without the words about the manager, it removed the fee in two of twenty runs.
-7. For the model, the rule and the message are both text, so a few words can change the decision.
+1. So why does anybody build an agent?
+2. Look at another job: an automatic payment failed three months in a row, and nobody knows why.
+3. Perhaps the bank account is closed, or the due date is new, or the card has a limit.
+4. Each answer leads to a different next step.
+5. If you write each path by hand, the code grows, and one case is always missing.
+6. Here an agent is right, because it can follow the trail.
 
-### 12. Three designs, eight messages
+### 12. Limits around the agent
 
-**Picture:** One table that fills column by column: right results, wrong actions, calls to the model, price. A note says that the model is scripted and that the prices are examples.
+**Picture:** The track of the workflow. One station is a glass box, and inside it the agent block moves between three tools. Behind it a gate with a person.
 
-1. A second test compares three designs on the same eight messages.
-2. The model in this test is a script, and the prices are examples.
-3. Rules without a model get seven right, and one message with unusual words goes to a person.
-4. The workflow gets all eight right.
-5. The agent gets seven right, but its mistake is worse: it removes a fee against the rule.
-6. The agent also calls the model more often, and it costs more than three times as much.
+1. But Max gives the agent for this search four limits.
+2. It gets only tools that read, so it cannot move money.
+3. It stops after eight steps, and then a person gets the case.
+4. If it finds a repair, a person must approve it.
+5. And the agent is only one step in a workflow: code starts it, and code checks what comes back.
+6. Many real systems look like this: a fixed path outside, and an agent for one hard step.
 
-### 13. Test the rule
+### 13. Which one do you need?
 
-**Picture:** The test of the rule: a fake model, two accounts, and the output: 1 passed.
+**Picture:** Three questions with an answer.
 
-1. A rule in code has one more advantage, because you can test it.
-2. A fake model replaces the real one, so the test runs no model.
-3. The first account has no waiver, so the answer must be approved.
-4. The second account has one, so the answer must be declined.
-5. The test passes, and it gives the same result each time.
+1. Which one do you need? Ask three questions about your job.
+2. Can you write all the steps down before the first message comes?
+3. Then build a workflow, because it is cheaper, and you can test it.
+4. Does a rule decide, about money, access or a contract?
+5. Then put this rule into code, also if the rest is an agent.
+6. Does the next step depend on what the last one finds?
+7. Then use an agent, but only for this part.
 
-### 14. When nobody knows the path
+### 14. Dos and don’ts
 
-**Picture:** A payment that failed three months in a row, and three possible causes with their next lookups. Then the limits of the agent: only tools that read, 8 steps, a person approves.
+**Picture:** Two columns, each line with its reason.
 
-1. Some problems are like the noise in the car.
-2. An automatic payment failed three months in a row, and nobody knows the cause.
-3. The bank account is closed, or the due date is new, or the card has a limit.
-4. Each answer leads to another lookup, so this is work for an agent.
-5. Give the agent only tools that read, and at most eight steps.
-6. And if the agent finds a repair, a person must approve this repair.
+1. Four things help.
+2. Write the steps on paper first, because often a workflow is enough.
+3. Let the model do the language, because code cannot read a free text.
+4. Give an agent a limit of steps, because it does not know when to stop.
+5. Send the same cases to both designs, because only then can you compare them.
+6. And do not do these three things.
+7. Do not write a money rule only into the prompt, because the model can skip it.
+8. Do not start with many agents, because one is hard enough to test.
+9. Do not trust one good run of an agent, because the next run can take another path.
 
-### 15. Ask one question first
+### 15. The whole picture, and your turn
 
-**Picture:** The question at the top, and two ways out of it: yes to the workflow with the car wash, no to the agent with the workshop. At the end the one thing to do now.
+**Picture:** The two designs as solid blocks, one above the other. Under them, one task for the project of the viewer.
 
-1. Before you build, ask one question: can you write the steps down?
-2. If you can, build a workflow, and keep the rule in code.
-3. If the next step depends on the last result, use an agent for this part.
-4. Now take one feature of your own app, and write its steps on paper.
+1. In both designs, the message of the customer comes in on the left.
+2. In the workflow, it meets a rule in code, and no words can move this rule.
+3. In the agent, the model goes its own way, but only inside your limits.
+4. Now take one job of your own app that uses a model.
+5. Write its steps on paper, one below the other.
+6. Mark each step that decides about money, and check that it is code.

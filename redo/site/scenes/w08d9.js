@@ -1,4 +1,4 @@
-/* w08d9 · LangGraph hands-on: the stage is the map of the page. Six steps, with the names and the order of the six parts
+/* w08d9 · LangGraph hands-on: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
    (content/w08d9.tour.json). The agent is the hub: Rosa -(-V)-> agent; the place `in` (what keeps the chat) -(-U)-> agent;
    agent -(-U)-> approve (a gate) -(-U)-> tools; agent -(V)-> check (a funnel). `in` is the chat list, then the state, then the
    checkpointer. */
@@ -12,14 +12,14 @@
     phone: { viewBox: [-175, -182, 360, 386], app: [0, -27], rosa: [-112, 29], in: [112, 29], near: [112, -83], far: [0, -139], low: [-112, -83],
       ask: [-62, 134, 200, 'tl'], bot: [60, 176, 200, 'none'] }
   };
-  var STEPS = ['A restart loses the chat', 'State, nodes and edges', 'A saved thread', 'Stop for a yes', 'Drafts and a step limit', 'What the graph hides']
+  var STEPS = ['A restart loses the request', 'State, nodes and edges', 'A saved thread', 'Stop for a yes', 'Pay after the stop', 'Drafts, a limit and a trace', 'When to use a graph, and dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 4, 4, 4];
-  var IN = [['Chat list', 'form'], ['State', 'form'], ['Checkpointer', 'vdb'], ['Checkpointer', 'vdb'], ['Checkpointer', 'vdb'], ['Checkpointer', 'vdb']];
-  var HOT = [[['ra'], ['an'], []], [['an', 'nf', 'al'], ['ai'], ['an']], [['ai'], [], ['ai']], [['an'], ['ai'], ['ra', 'an'], ['nf']],
-    [['ra'], ['al'], ['ra'], []], [['ai'], ['al'], ['al'], []]];
-  var HI = [[['rosa'], ['near'], ['in']], [['app', 'near', 'far', 'low'], ['in'], ['near']], [['in'], ['in'], ['in']], [['near'], ['in'], ['near'], ['far']],
-    [['rosa'], ['low'], ['rosa'], ['app']], [['in'], ['low'], ['low'], ['app']]];
+  var NB = [3, 3, 3, 3, 4, 4, 4];
+  var IN = [['Chat list', 'form'], ['State', 'form'], ['Checkpointer', 'vdb'], ['Checkpointer', 'vdb'], ['Checkpointer', 'vdb'], ['Checkpointer', 'vdb'], ['Checkpointer', 'vdb']];
+  var HOT = [[['ra'], ['an'], []], [['an', 'nf', 'al'], ['ai'], ['an']], [['ai'], [], ['ai']], [['an'], ['ai'], ['ra', 'ai']], [['an'], ['nf'], ['an'], ['nf']],
+    [['ra'], ['al'], ['ra'], []], [['ra'], ['ai'], ['al'], []]];
+  var HI = [[['rosa'], ['near'], ['in']], [['app', 'near', 'far', 'low'], ['in'], ['near']], [['in'], ['in'], ['in']], [['near'], ['in'], ['rosa', 'in']], [['near'], ['far'], ['near'], ['far']],
+    [['rosa'], ['low'], ['rosa'], ['app']], [['app'], ['in'], ['low'], ['app']]];
   var r = function (label, mark) { return { label: label, mark: mark }; };
 
   function scene(s, b, phone) {
@@ -32,11 +32,11 @@
     var lost = s === 0 && at(2) || s === 2 && b === 1;
     var link = function (id, a, z, heads) { return O[a] && O[z] ? D.Connect(O[a], O[z], { id: id, heads: heads || 'both', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg : ''; };
     var links = link('ra', 'rosa', 'app') + link('ai', 'app', 'in') + link('an', 'app', 'near') + link('nf', 'near', 'far', 'end') + link('al', 'app', 'low');
-    var open = s === 3 ? at(2) : s !== 0, rows = s === 0 ? (lost ? [] : [r('pay my bill'), r('approve?')]) : [r('messages', at(1) ? 'ok' : null), r('route', at(1) ? 'ok' : null), r('approved', at(2) ? 'ok' : null)];
+    var open = s !== 0 && s !== 3, rows = s === 0 ? (lost ? [] : [r('pay my bill'), r('approve?')]) : [r('messages', at(1) ? 'ok' : null), r('route', at(1) ? 'ok' : null), r('approved', at(2) ? 'ok' : null)];
     var person = D.Person({ x: O.rosa.x, y: O.rosa.y, role: 'customer', bun: 1, cut: 'long', hair: '#6E6A6B', shirt: '#B4705A', skin: '#C79A78', wears: 'cardigan', face: phone ? 'right' : 'left', highlight: hi.rosa });
     var keep = KIND.in === 'form' ? D.Form({ x: O.in.x, y: O.in.y, rows: rows, highlight: hi.in }) : D.VectorDB({ x: O.in.x, y: O.in.y, highlight: hi.in, dim: lost });
     var ents = D.Tool({ x: O.far.x, y: O.far.y, mat: 'orange', highlight: hi.far }) + D.Gate({ x: O.near.x, y: O.near.y, state: open ? 'open' : 'closed', highlight: hi.near }) +
-      (O.low ? D.Funnel({ x: O.low.x, y: O.low.y, in: 5, out: s < 4 ? 0 : 2, highlight: hi.low }) : '') + D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) + person + keep;
+      (O.low ? D.Funnel({ x: O.low.x, y: O.low.y, in: 5, out: s < 5 ? 0 : 2, highlight: hi.low }) : '') + D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) + person + keep;
     var NAME = { app: 'Agent', rosa: 'Rosa', near: s ? 'Approve' : 'Stop', far: 'Tools', low: 'Check', in: IN[s][0] };
     var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: NAME[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
     var pk = '', anims = [], wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
@@ -73,16 +73,23 @@
     }
     if (s === 3) {
       over += say(F.ask, at(2) ? 'Yes.' : ASK, 'ask', at(2) ? 2 : 0);
-      if (b < 2) over += note('near', 'waits for a yes', 'sand', 0);
+      over += note('near', 'waits for a yes', 'sand', 0);
       if (at(1)) over += note('in', 'next node: approve', 'violet', 1);
-      if (at(2)) over += note('near', 'runs again', 'mint', 2);
-      if (at(3)) over += note('far', '$84.20, one time', 'mint', 3);
       if (now(0)) go('an', 'p', 'mine');
       if (now(1)) go('ai', 'm', 'back', { back: true });
-      if (now(2)) { go('ra', 'y', 'req'); go('an', 'y2', 'req', { delay: 1000 }); }
-      if (now(3)) go('nf', 'pay', 'mine');
+      if (now(2)) { go('ra', 'y', 'req'); go('ai', 'y2', 'req', { delay: 1000 }); }
     }
     if (s === 4) {
+      over += say(F.ask, 'Yes.', 'ask', 9);
+      if (b < 2) over += note('near', 'runs again', 'sand', 0); else over += note('near', 'only asks', 'mint', 2);
+      if (now(1)) over += note('far', 'two payments', 'danger', 1);
+      if (at(3)) over += note('far', '$84.20, one time', 'mint', 3);
+      if (now(0)) go('an', 'y2', 'req');
+      if (now(1)) { go('nf', 'x', 'poison'); go('nf', 'x2', 'poison', { delay: 600 }); }
+      if (now(2)) go('an', 'k', 'mine', { back: true });
+      if (now(3)) go('nf', 'pay', 'mine');
+    }
+    if (s === 5) {
       over += say(F.ask, 'How much is the late fee?', 'ask', 0);
       over += b < 2 ? say(F.bot, 'Draft: the late fee is ...', 'bot', 0) : say(F.bot, 'I search the help docs now.', 'good', 2);
       if (at(1)) over += note('low', '7 of 22 replaced', 'danger', 1);
@@ -91,22 +98,23 @@
       if (now(1)) { go('al', 'd', 'back'); go('al', 'x', 'poison', { back: true, delay: 1000 }); }
       if (now(2)) go('ra', 'p', 'msg', { back: true });
     }
-    if (s === 5) {
-      over += note('in', 'still there', 'mint', 0);
-      if (now(1)) over += note('low', '4b, not 9b', 'sand', 1);
-      if (at(2)) over += note('low', '18 of 22 replaced', 'danger', 2);
+    if (s === 6) {
+      if (now(0)) over += note('app', 'no graph', 'mint', 0);
+      if (at(1) && (phone || b < 3)) over += note('in', 'keeps the wait', 'violet', 1);
+      if (at(2)) over += note('low', '4b, not 9b', 'sand', 2);
       if (at(3)) over += note('app', 'read the trace', 'violet', 3);
-      if (now(0)) go('ai', 'm', 'back', { back: true });
-      if (now(1)) go('al', 'd', 'back');
-      if (now(2)) go('al', 'x', 'poison', { back: true });
+      if (now(0)) { go('ra', 'q', 'req'); go('ra', 'r', 'back', { back: true, delay: 1000 }); }
+      if (now(1)) go('ai', 'm', 'mine');
+      if (now(2)) go('al', 'd', 'back');
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
       ['Rosa asks the agent to pay her power bill. The agent stops for her yes. A restart empties the chat list.',
         'The agent as a graph: the nodes agent, approve, tools and check, and one state that they share.',
         'A checkpointer saves the state after each step. In memory, a restart loses it. In a file, it stays.',
-        'The graph stops at approve. The saved thread still waits there after a restart. Rosa says yes, and the tools node pays 84 dollars and 20 cents one time.',
+        'The graph stops at approve. The saved thread still waits there after a restart. Rosa says yes, and her yes goes to the same thread.',
+        'The yes starts the approve node again. A payment on its first line goes out twice. So approve only asks, and the tools node pays 84 dollars and 20 cents one time.',
         'The agent sends a draft to Rosa, but the check replaced 7 of 22 drafts. So the agent sends progress first. A limit of 14 steps ends each run.',
-        'The checkpointer keeps the chat. The check used a smaller model and replaced 18 of 22 drafts. The trace shows it.'][s] };
+        'One question needs no graph. A wait for a person needs a saved thread. The check used a smaller model, and the trace shows it.'][s] };
   }
   window.LESSON_STAGE = { id: 'w08d9', title: 'LangGraph hands-on', level: 'Intermediate',
     legend: [['request', '#f3b47f'], ['reply', '#9fd28f'], ['state or key', '#b79ce6'], ['progress', '#efb041', 1], ['replaced', '#e5534b', 1]],
