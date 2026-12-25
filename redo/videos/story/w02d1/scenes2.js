@@ -34,11 +34,41 @@
     var s = '', X = 96, W = 1088, CX = [X + 28, X + 300, X + 580, X + 850], BX = 300, BW = 884, bar = function (y, a, la, lb) { return k.share(BX, y, BW, 42, [[la, a, '#DCE5F4'], [lb, 1 - a, '#EBD3CB']]); };
     s += d.table(X, 112, W, CX, ['', 'Average ticket', 'Price of 1 million', '1 million clicks'], [
       [['Tokens in', 0, 0, B], ['219', 2, '@two'], ['$1', 3, '@one'], ['$219', 4, '@two']], [['Tokens out', 0, 0, B], ['52', 2, '@fifty'], ['$5', 3, '@five'], ['$260', 4, '@two#2']]], { h: 62 });
-    s += h.txt(X, 346, 'Tokens', { on: 5, wait: 0 }, B) + part(bar(317, 219 / 271, 'in', 'out'), KP({ on: 5, now: [], wait: 0 })) + h.txt(X, 402, 'Cost', { on: 5, wait: '@more' }, B) + part(bar(373, 219 / 479, 'in', 'out'), KP({ on: 5, now: [], wait: '@more' }));
-    s += part('<rect class="hl" x="90" y="446" width="544" height="136" rx="16"/><rect x="96" y="452" width="532" height="124" rx="12" fill="#E3EFE3" stroke="#7FA487" stroke-width="1.6"/>' + text(124, 498, '1 million clicks cost', B) + text(124, 548, '$479', { s: 'font-size:40px;font-weight:700' }), KP({ on: 6, now: ['6@four'], wait: '@together' }));
-    s += part('<rect class="hl" x="646" y="446" width="544" height="136" rx="16"/><rect x="652" y="452" width="532" height="124" rx="12" fill="#F6E9E3" stroke="#C79C8C" stroke-width="1.6"/>' + text(680, 498, 'First guess, from the words', B) + text(680, 548, '$100', { s: 'font-size:40px;font-weight:700' }), KP({ on: 7, now: ['7@guess'], wait: '@first' })) + h.no(1146, 490, { on: 7, wait: '@low' });
-    s += part(t.small(X, 620, 'Example prices. The tokens are the average of the three real counts.'), { on: 3, cls: 'keep', wait: '@one' });
-    return { s: s };
+    // one piece = 20 tokens, or 20 dollars for a million clicks. The tower "in" keeps its height (1 dollar), the tower "out" grows five times (5 dollars)
+    var v = k.studio, H = 9.2, RX = 82, RY = 17, BY = 618, IN = 200, OUT = 426, MID = 314, NI = 11, NO = 13, i, R = 640, at = function (x, i) { return { x: x, y: BY - (i + 1) * H, z: i * .3 }; }, top = function (n) { return BY - n * H; }, none = { x: 0, y: 0, o: 0 };
+    var arc = function (front) { var r = RX + 18, q = RY + 4, y = top(5); return '<svg class="a" style="left:0;top:0;overflow:visible" width="1280" height="720"><path d="M' + (MID - r) + ',' + y + ' A' + r + ',' + q + ' 0 0 ' + (front ? 0 : 1) + ' ' + (MID + r) + ',' + y + '" fill="none" stroke="' + (front ? '#A14B3A' : '#E3B4A6') + '" stroke-width="4" stroke-linecap="round"/></svg>'; };
+    s += v.scene(v.shade('g3u', 270, 44, .18) + v.shade('g3v', 270, 44, .18), { on: 2, wait: 0 }) + v.part(arc(0), { on: 7, wait: '@first' });
+    var tow = ''; for (i = 0; i < NI; i++) tow += k.tok3('g3i' + i, 'blue', RX, RY, H); for (i = 0; i < NO; i++) tow += k.tok3('g3o' + i, 'mint', RX, RY, H);
+    s += v.scene(tow + v.solid('g3k', '$479', 128, 48, 'sky', { d: 20, fs: 28, r: 16 }), { on: 2, wait: 0 }, 'g3c', [2600, '24% 74%']) + v.part(arc(1), { on: 7, wait: '@first' });
+    s += h.txt(IN, top(NI) - 34, '219 in', { on: 2, off: '4@two', wait: '@two+500' }, { a: 'middle', s: h.bold }) + h.txt(OUT, top(3) - 34, '52 out', { on: 2, off: '4@two#2', wait: '@fifty+300' }, { a: 'middle', s: h.bold });
+    s += h.txt(IN, top(NI) - 34, '$219 in', { on: 4, off: '6@together', wait: '@two' }, { a: 'middle', s: h.bold }) + h.txt(OUT, top(NO) - 34, '$260 out', { on: 4, off: '6@together', wait: L(4, '@two#2', 0) + 700 }, { a: 'middle', s: h.bold });
+    s += h.txt(MID + RX + 34, top(5) + 9, 'First guess', { on: 7, wait: '@first' }, { s: 'font-weight:650;fill:#8E4636' });
+    var bar2 = function (y, a, la, lb) { return k.share(R + 92, y, 452, 40, [[la, a, '#C8DCFB'], [lb, 1 - a, '#C7E9D6']]); };
+    s += h.txt(R, 354, 'Tokens', { on: 5, wait: 0 }, B) + part(bar2(327, 219 / 271, 'in', 'out'), KP({ on: 5, now: [], wait: 0 })) + h.txt(R, 408, 'Cost', { on: 5, wait: '@more' }, B) + part(bar2(381, 219 / 479, 'in', 'out'), KP({ on: 5, now: [], wait: '@more' }));
+    s += part('<rect class="hl" x="634" y="444" width="274" height="132" rx="16"/><rect x="640" y="450" width="262" height="120" rx="12" fill="#E3EFE3" stroke="#7FA487" stroke-width="1.6"/>' + text(664, 494, '1 million clicks', B) + text(664, 544, '$479', { s: 'font-size:40px;font-weight:700' }), KP({ on: 6, now: ['6@four'], wait: '@together' }));
+    s += part('<rect class="hl" x="916" y="444" width="274" height="132" rx="16"/><rect x="922" y="450" width="262" height="120" rx="12" fill="#F6E9E3" stroke="#C79C8C" stroke-width="1.6"/>' + text(946, 494, 'First guess', B) + text(946, 544, '$100', { s: 'font-size:40px;font-weight:700' }), KP({ on: 7, now: ['7@guess'], wait: '@first' })) + h.no(1152, 486, { on: 7, wait: '@low' });
+    s += part(t.small(R, 622, 'Example prices, average of the three real counts'), { on: 3, cls: 'keep', wait: '@one' });
+    var card = { x: MID, y: top(24) - 34, z: 30, rx: -8, ry: -8 };
+    function rest(n) {
+      var i, one = n >= 6; for (i = 0; i < NI; i++) v.move('g3i' + i, false, [[0, n >= 2 ? at(one ? MID : IN, i) : none]]);
+      for (i = 0; i < NO; i++) v.move('g3o' + i, false, [[0, n >= (i < 3 ? 2 : 4) ? at(one ? MID : OUT, one ? NI + i : i) : none]]);
+      v.move('g3u', false, [[0, { x: one ? MID : IN, y: BY + 12 }]]); v.move('g3v', false, [[0, one ? none : { x: OUT, y: BY + 12 }]]); v.move('g3k', false, [[0, one ? card : none]]);
+    }
+    return { s: s, dy: -4, go: {
+      0: function () { rest(0); }, 1: function () { rest(1); },
+      2: function (mv) { rest(2); if (!mv) return; var i, a = L(2, '@two', 200), b = L(2, '@fifty', 100); for (i = 0; i < NI; i++) v.move('g3i' + i, true, v.drop(at(IN, i), a + i * 70, 460, 120)); for (i = 0; i < 3; i++) v.move('g3o' + i, true, v.drop(at(OUT, i), b + i * 110, 460, 120)); },
+      3: function () { rest(3); },
+      4: function (mv) { rest(4); if (!mv) return; var a = L(4, '@two#2', 200); for (var i = 3; i < NO; i++) v.move('g3o' + i, true, v.drop(at(OUT, i), a + (i - 3) * 80, 460, 120)); },
+      5: function () { rest(5); },
+      // the tower "out" goes on the top of the tower "in"
+      6: function (mv) {
+        rest(6); if (!mv) return; var i, p, q, a = L(6, '@together', 0);
+        for (i = 0; i < NI; i++) v.move('g3i' + i, true, [[0, at(IN, i)], [a, at(IN, i), v.IO], [a + 700, at(MID, i)]]);
+        for (i = 0; i < NO; i++) { p = at(OUT, i); q = at(MID, NI + i); v.move('g3o' + i, true, [[0, p], [a, p, v.IO], [a + 420, Object.assign({}, p, { y: q.y - 26 }), v.IO], [a + 900, Object.assign({}, q, { y: q.y - 26 }), v.IN], [a + 1120, q]]); }
+        v.move('g3u', true, [[0, { x: IN, y: BY + 12 }], [a, { x: IN, y: BY + 12 }, v.IO], [a + 700, { x: MID, y: BY + 12 }]]); v.move('g3v', true, [[0, { x: OUT, y: BY + 12 }], [a, { x: OUT, y: BY + 12 }], [a + 300, { x: OUT, y: BY + 12, o: 0 }]]); v.move('g3k', true, v.drop(card, Math.max(a + 1150, L(6, '@four', 0)), 560, 60));
+      },
+      7: function () { rest(7); }
+    } };
   };
 
   // step 14: the answer on GitHub, and one line of code

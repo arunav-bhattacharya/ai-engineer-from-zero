@@ -62,14 +62,29 @@
     s += h.win(X, 112, 480, 118, 'Ticket', 'chat', { on: 0, now: ['1@ticket', '4@sentence'] }) + h.txt(X + 24, 205, 'Please refund the chargeback today.', { on: 0 });
     s += h.ar('M590,171 H646', [658, 171], { on: 2, now: ['2@cuts'], wait: '@cuts' }) + h.block(668, 132, 220, 78, 'Tokenizer', '#DCE5F4', '#8DA3C4', { on: 2, now: ['2@tokenizer'], wait: '@tokenizer' }, 'code') + h.tag('Like the order page', 1040, 171, { on: 2, now: ['2@order'], wait: '@order' });
     s += h.ar('M778,216 V276', [778, 288], { on: 3, wait: 0 }, NAVY, { a: 90 });
-    s += T.map(function (q, i) { return part('<rect class="card" x="' + (cx(i) - w / 2) + '" y="' + (Y - 24) + '" width="' + w + '" height="48" rx="8"/>' + text(cx(i), Y + 8.4, q, { a: 'middle' }), { on: 3, now: [[0, '3@piece'], [1, '5@refund', '5@one'], [2], [3, '6@chargeback', '6@two'], [4, '6@chargeback', '6@two'], [5], [6, '6@period', '6@one']][i].slice(1).concat(['4@seven']), wait: i ? L(3, '@piece', 0) + 300 + i * 130 : '@piece' }); }).join('');
-    s += h.tag('1 token', cx(0) + 60, 264, { on: 3, off: 4, now: ['3@token'], wait: '@token' });
+    var v = k.studio, TL = { rx: -17, ry: 0 }, BH = 60, YB = 336, ps = function (i, more) { return Object.assign({ x: cx(i), y: YB, z: 0 }, TL, more); }, one1 = function (i, more) { return ps(i, Object.assign({ x: X + 544 + (i - 3) * w }, more)); };
+    s += v.scene(T.map(function (q, i) { return v.solid('g6s' + i, q, w, BH, 'sky', { d: 40, fs: 24 }) + v.solid('g6b' + i, q, w, BH, 'blue', { d: 40, fs: 24 }) + v.solid('g6n' + i, ID[i], w, BH, 'violet', { d: 40, fs: 24 }); }).join(''), { on: 2, wait: '@cuts' }, 'g6c', [2600, '50% 46%']);
+    s += T.map(function (q, i) { return h.txt(cx(i), 402, q, { on: 7, wait: L(7, '@number', 0) + i * 110 }, { a: 'middle', c: 'k' }); }).join('');
+    s += h.tag('1 token', cx(0) + 60, 257, { on: 3, off: 4, now: ['3@token'], wait: '@token' });
     s += h.txt(X, 280, '5 words', { on: 4, wait: '@five' }, B) + h.txt(X + 110, 280, '7 tokens', { on: 4, wait: '@seven' }, B);
-    s += T.map(function (q, i) { return part('<path d="M' + cx(i) + ',347 V' + (Z - 25) + '" stroke="#8793AC" stroke-width="1.6"/><rect class="card" x="' + (cx(i) - w / 2) + '" y="' + (Z - 24) + '" width="' + w + '" height="48" rx="8"/>' + text(cx(i), Z + 8.4, ID[i], { a: 'middle' }), { on: 7, now: ['7@number', '8@numbers'], wait: L(7, '@number', 0) + i * 110 }); }).join('');
-    s += h.ltag('Token ID, like the item number', X, 470, { on: 7, now: ['7@id'], wait: '@id' });
-    s += h.net(cx(3), 552, .68, 'm5', { on: 8, now: ['8@model'], wait: '@model' }, 0) + h.ar('M' + cx(3) + ',438 V484', [cx(3), 496], { on: 8, now: ['8@gets'], wait: '@gets' }, NAVY, { a: 90 }) + h.ltag('Model, like the packer', cx(3) + 86, 552, { on: 8, now: ['8@packer'], wait: '@packer' });
+    s += h.ltag('Token ID, like the item number', X, 452, { on: 7, now: ['7@id'], wait: '@id' });
+    s += h.net(cx(3), 552, .68, 'm5', { on: 8, now: ['8@model'], wait: '@model' }, 0) + h.ar('M' + cx(3) + ',418 V484', [cx(3), 496], { on: 8, now: ['8@gets'], wait: '@gets' }, NAVY, { a: 90 }) + h.ltag('Model, like the packer', cx(3) + 86, 552, { on: 8, now: ['8@packer'], wait: '@packer' });
     s += part(t.small(X, 634, 'Real pieces and numbers: o200k_base, a tokenizer of OpenAI'), { on: 4, cls: 'keep', wait: '@sentence' });
-    return { s: s, go: { 8: function (mv) { if (mv) k.pulse('m5', mv, [L(8, '@numbers', 0)]); } } };
+    var none = { x: 0, y: 0, o: 0 }, LIT = { 3: [0], 4: [0, 1, 2, 3, 4, 5, 6], 5: [1], 6: [3, 4, 6] };
+    // where each block is when sentence n has ended. The blue ones are the tokens that the voice names
+    function rest(n) { T.forEach(function (q, i) { var b = (LIT[n] || []).indexOf(i) >= 0; v.move('g6s' + i, false, [[0, n >= 2 && n < 7 && !b ? ps(i) : none]]); v.move('g6b' + i, false, [[0, b ? ps(i, { y: YB - 4, z: 20 }) : none]]); v.move('g6n' + i, false, [[0, n >= 7 ? ps(i) : none]]); }); }
+    function hop(mv, n, i, a) { if (!mv) return; var p = ps(i), up = ps(i, { y: YB - 26, z: 60 }), e = ps(i, { y: YB - 4, z: 20 }), way = [[0, p], [a, p, v.OUT], [a + 260, up, v.IO], [a + 640, e]]; v.move('g6s' + i, true, way); v.tint('g6s' + i, 'g6b' + i, way, a + 60, 200); }
+    return { s: s, go: {
+      0: function () { rest(0); }, 1: function () { rest(1); },
+      2: function (mv) { rest(2); if (!mv) return; var a = L(2, '@cuts', 300), c = Math.max(a + 900, L(2, '@pieces', -100)); T.forEach(function (q, i) { v.move('g6s' + i, true, [[0, one1(i, { x: one1(i).x + 300, z: 90, o: 0 })], [a, one1(i, { x: one1(i).x + 300, z: 90, o: 0 }), v.OUT], [a + 640, one1(i)], [c, one1(i), v.OUT], [c + 240, ps(i, { y: YB - 12, rz: (i - 3) * .9 }), v.IO], [c + 600, ps(i)]]); }); },
+      3: function (mv) { rest(3); hop(mv, 3, 0, L(3, '@piece', 0)); },
+      4: function (mv) { rest(4); T.forEach(function (q, i) { hop(mv, 4, i, L(4, '@seven', 0) - 300 + i * 110); }); },
+      5: function (mv) { rest(5); hop(mv, 5, 1, L(5, '@refund', 0)); },
+      6: function (mv) { rest(6); hop(mv, 6, 3, L(6, '@chargeback', 0)); hop(mv, 6, 4, L(6, '@chargeback', 0) + 180); hop(mv, 6, 6, L(6, '@period', 0)); },
+      // each block turns over: the word goes away, and its number stands there
+      7: function (mv) { rest(7); if (!mv) return; T.forEach(function (q, i) { var a = L(7, '@number', 0) - 200 + i * 110; v.move('g6s' + i, true, [[0, ps(i)], [a, ps(i), v.IN], [a + 260, ps(i, { rx: 72, z: 30 })], [a + 290, ps(i, { rx: 80, z: 30, o: 0 })]]); v.move('g6n' + i, true, [[0, ps(i, { rx: -96, z: 30, o: 0 })], [a + 240, ps(i, { rx: -96, z: 30, o: 0 })], [a + 270, ps(i, { rx: -90, z: 30 }), v.OUT], [a + 640, ps(i)]]); }); },
+      8: function (mv) { rest(8); if (!mv) return; k.pulse('m5', mv, [L(8, '@numbers', 0)]); T.forEach(function (q, i) { var a = L(8, '@numbers', 0) - 250 + Math.abs(i - 3) * 70; v.move('g6n' + i, true, [[0, ps(i)], [a, ps(i), v.IO], [a + 260, ps(i, { y: YB + 10, z: 30 }), v.IO], [a + 620, ps(i)]]); }); }
+    } };
   };
 
   // step 7: the letters that the model never gets
@@ -97,15 +112,27 @@
     s += part(t.tok(X, 150, ['refund']).map(function (q) { return q.s; }).join(''), Object.assign({ now: ['1@common'] }, up)) + part(text(X + 130, 158.4, 'one token'), KP(up)) + part(t.tok(X, 214, ['charge', 'back']).map(function (q) { return q.s; }).join(''), Object.assign({ now: ['1@chargeback'] }, up)) + part(text(X + 230, 222.4, 'two tokens'), KP(up)) + h.ltag('Who decides?', X, 290, Object.assign({ now: ['1@who'] }, up));
     s += part([0, 1, 2, 3].map(function (i) { return k.page(560 + i * 50, 196 + i * 14, 1.7); }).join('') + label(0, 330, 'A very large amount of text', null, { left: 500 }), { on: 2, off: 3, now: ['2@text'], wait: '@very' }) + h.ar('M770,220 H890', [902, 220], { on: 2, off: 3, now: ['2@learns'], wait: '@learns' }) + h.block(912, 182, 230, 76, 'Tokenizer', '#DCE5F4', '#8DA3C4', { on: 2, off: 3, now: ['2@tokenizer'], wait: '@tokenizer' }, 'code');
     s += h.txt(X, 146, 'A small text, in letters', { on: 3, wait: 0 }, B) + n(137.6, 'How often', { on: 4, wait: '@small' });
-    var H = [['l', 'a', 't', 'e'], ['la', 't', 'e'], ['lat', 'e'], ['late']], on = [[3, '@single'], [4, '@become'], [5, '@join'], [6, '@late']], hot = [[['3@neighbors', '4@come'], ['3@neighbors', '4@come'], [], []], [['4@one'], [], []], [['5@next'], []], [['6@late']]];
-    H.forEach(function (l, i) { var off = on[i + 1]; t.tiles(X, y1, l).forEach(function (c, j) { s += part(c.s, { on: on[i][0], off: off && off[0] + off[1], now: hot[i][j], cls: 'plain', wait: on[i][1] }); }); });
+    var v = k.studio, bw = 45, st = 50, TL = { rx: -15, ry: 0 }, at = function (i, len, y, more) { return Object.assign({ x: X + bw / 2 + i * st + (len - 1) * st / 2, y: y, z: 0 }, TL, more); }, sz = function (len) { return bw + (len - 1) * st; };
+    var ONE = [['l', 0, 1, 3, 4], ['a', 1, 1, 3, 4], ['t', 2, 1, 3, 5], ['e', 3, 1, 3, 6], ['la', 0, 2, 4, 5], ['lat', 0, 3, 5, 6], ['late', 0, 4, 6, 99]], REST = [['bill', y2], ['fee', y3], ['chargeback', y4]];      // name, place, letters, from, until
+    s += v.scene(ONE.map(function (q, i) { return v.solid('g8a' + i, q[0], sz(q[2]), 46, i > 3 ? 'blue' : 'sky', { d: 26, fs: 25 }); }).join('') + REST.map(function (r, m) { return r[0].split('').map(function (c, i) { return v.solid('g8r' + m + i, c, bw, 46, m === 2 ? 'sand' : 'sky', { d: 26, fs: 25 }); }).join(''); }).join(''), { on: 3, wait: 0 }, 'g8c', [2600, '26% 42%']);
     s += n(y1, '6 times', { on: 4, wait: '@six' }) + n(y2, '4 times', { on: 4, wait: '@six+150' }) + n(y3, '2 times', { on: 4, wait: '@six+300' }) + n(y4, '1 time', { on: 4, wait: '@six+450' });
-    s += part(one(X, y2, 'bill'.split('')), { on: 3, wait: '@single+120' }) + part(one(X, y3, 'fee'.split('')), { on: 3, wait: '@single+240' }) + part(one(X, y4, 'chargeback'.split('')), { on: 3, now: ['7@chargeback'], wait: '@single+360' });
     s += h.paper(PX, 112, pw, 234, 'Joins', NAVY, { on: 4, wait: '@together' });
     [['1', 'l + a', 'la', 4, '@become', '@one'], ['2', 'la + t', 'lat', 5, '@join', '@join'], ['3', 'lat + e', 'late', 6, '@three', '@late']].forEach(function (r, i) { var y = 206 + i * 50; s += part(k.hi(PX + 12, y, pw - 24) + text(PX + 28, y + 8.2, r[0], { c: 'k' }) + text(PX + 90, y + 8.2, r[1]) + text(PX + pw - 28, y + 8.2, r[2], { a: 'end', s: h.bold }), KP({ on: r[3], now: [r[3] + r[5]], wait: r[4] })); });
     s += h.tag('Common word: 1 piece', PX + 150, 392, { on: 6, now: ['6@piece'], wait: '@piece' }) + h.tag('Rare word: many pieces', PX + 156, 446, { on: 7, now: ['7@small'], wait: '@small' });
     s += d.duo(X, 500, 1088, 'This method is byte pair encoding (BPE)', 'Byte: one small unit of text. Pair: two neighbors.', { on: 8, now: ['8@encoding'], wait: 0 }, NAVY, { wait: '@unit' });
-    return { s: s };
+    var none = { x: 0, y: 0, o: 0 }, pl = function (i) { var q = ONE[i]; return at(q[1], q[2], y1); };
+    function rest(n) { ONE.forEach(function (q, i) { v.move('g8a' + i, false, [[0, n >= q[3] && n < q[4] ? pl(i) : none]]); }); REST.forEach(function (r, m) { r[0].split('').forEach(function (c, i) { v.move('g8r' + m + i, false, [[0, n >= 3 ? at(i, 1, r[1]) : none]]); }); }); }
+    // block b slides to block a, and the two become block c
+    function join(mv, a, b, c, w) { if (!mv) return; var p = pl(b), q = Object.assign({}, p, { x: p.x - 5 }), e = pl(c), gone = function (p) { return Object.assign({}, p, { o: 0 }); };
+      v.move('g8a' + b, true, [[0, p], [w, p, v.IO], [w + 200, Object.assign({}, p, { x: p.x + 7, z: 20 }), v.IN], [w + 440, q], [w + 500, gone(q)]]); v.move('g8a' + a, true, [[0, pl(a)], [w + 440, pl(a)], [w + 500, gone(pl(a))]]);
+      v.move('g8a' + c, true, [[0, gone(e)], [w + 420, gone(e)], [w + 470, e, v.OUT], [w + 640, Object.assign({}, e, { y: e.y - 12, z: 40 }), v.IO], [w + 960, e]]); }
+    return { s: s, go: {
+      0: function () { rest(0); }, 1: function () { rest(1); }, 2: function () { rest(2); },
+      3: function (mv) { rest(3); if (!mv) return; var a = L(3, '@single', 200); [0, 1, 2, 3].forEach(function (i) { v.move('g8a' + i, true, v.drop(pl(i), a + i * 60, 520, 90)); }); REST.forEach(function (r, m) { r[0].split('').forEach(function (c, i) { v.move('g8r' + m + i, true, v.drop(at(i, 1, r[1]), a + 150 + m * 130 + i * 45, 520, 90)); }); }); },
+      4: function (mv) { rest(4); join(mv, 0, 1, 4, L(4, '@become', 0)); }, 5: function (mv) { rest(5); join(mv, 4, 2, 5, L(5, '@join', 0)); }, 6: function (mv) { rest(6); join(mv, 5, 3, 6, Math.max(0, L(6, '@late', 500))); },
+      7: function (mv) { rest(7); if (mv) REST[2][0].split('').forEach(function (c, i) { var p = at(i, 1, y4), a = L(7, '@small', 0) - 500 + i * 50; v.move('g8r2' + i, true, [[0, p], [Math.max(10, a), p, v.OUT], [Math.max(10, a) + 220, Object.assign({}, p, { y: p.y - 14, z: 30 }), v.IO], [Math.max(10, a) + 560, p]]); }); },
+      8: function () { rest(8); }
+    } };
   };
 
   // step 9: the list, and two models with two lists
