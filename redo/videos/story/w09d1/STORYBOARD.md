@@ -19,39 +19,50 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One bug, four windows |  | 37 s |
-| 2 | Three assistants, three systems |  | 25 s |
-| 3 | How a clinic solves this |  | 39 s |
-| 4 | MCP is that one form |  | 36 s |
-| 5 | Host, client and server |  | 45 s |
-| 6 | Where does a server run? |  | 34 s |
-| 7 | Local or remote |  | 36 s |
-| 8 | One request, from start to end |  | 39 s |
-| 9 | What is wrong in the bill app? |  | 22 s |
-| 10 | The full job: find the cause |  | 37 s |
-| 11 | The full job: repair and test |  | 41 s |
-| 12 | The same check, one week later |  | 58 s |
-| 13 | Tool, resource or prompt? |  | 31 s |
-| 14 | Connect a server in one line |  | 33 s |
-| 15 | When to use MCP, and when not |  | 36 s |
-| 16 | Dos and don’ts |  | 59 s |
-| 17 | The whole picture, and your turn |  | 34 s |
+| 1 | You are the cable |  | 38 s |
+| 2 | One bug, four windows |  | 28 s |
+| 3 | Three assistants, three systems |  | 25 s |
+| 4 | How a clinic solves this |  | 39 s |
+| 5 | MCP is that one form |  | 36 s |
+| 6 | Host, client and server |  | 45 s |
+| 7 | Where does a server run? |  | 34 s |
+| 8 | Local or remote |  | 36 s |
+| 9 | One request, from start to end |  | 39 s |
+| 10 | What is wrong in the bill app? |  | 22 s |
+| 11 | The full job: find the cause |  | 37 s |
+| 12 | The full job: repair and test |  | 41 s |
+| 13 | The same check, one week later |  | 58 s |
+| 14 | Tool, resource or prompt? |  | 31 s |
+| 15 | Connect a server in one line |  | 33 s |
+| 16 | When to use MCP, and when not |  | 36 s |
+| 17 | Dos and don’ts |  | 59 s |
+| 18 | The whole picture, and your turn |  | 34 s |
 
-Total: about 10:41.
+Total: about 11:11.
 
-### 1. One bug, four windows
+### 1. You are the cable
+
+**Picture:** Nina at her job. She carries one card after the other from three windows to the assistant, and a counter goes up. Then the name of the topic.
+
+1. Nina’s bill app took a wrong fee, so she asks an AI assistant to find the fault.
+2. The assistant needs the message of the customer, but it cannot look into that window.
+3. So Nina copies the message, goes back, and pastes it in.
+4. Then it needs the record of the payment, and after that the web page, so she goes again.
+5. The assistant works in seconds, but Nina carries text from window to window all day.
+6. MCP, the Model Context Protocol, is one common way to connect an assistant to other tools.
+7. In this video, you see how it works, when to use it, and how to connect a tool.
+
+### 2. One bug, four windows
 
 **Picture:** Nina, her terminal, and the three windows that the assistant cannot see: the issue on GitHub, the payment in the test database, the page in the browser. Round arrows: she copies text.
 
-1. Nina is a developer, and her team builds an app that pays bills.
-2. This morning, a customer writes: I paid two days late, and you took a fee.
+1. Look at this morning step by step. Nina is a developer, and her team builds this bill app.
+2. A customer writes: I paid two days late, and you took a fee.
 3. The message is on GitHub, where the team keeps its code and its list of problems, the issues.
 4. Nina opens a coding assistant in her terminal and types: fix issue forty-two.
-5. The assistant can read the code on her laptop, but it cannot see the issue on GitHub.
-6. It also cannot see the payment in the database, or the page in her browser.
-7. So Nina copies text from window to window, and she does this all day.
+5. The code is on her laptop, but the issue, the payment and the page are in three other systems.
 
-### 2. Three assistants, three systems
+### 3. Three assistants, three systems
 
 **Picture:** Three assistants at the left, three systems at the right, nine lines between them.
 
@@ -61,7 +72,7 @@ Total: about 10:41.
 4. Each one connects to each system in its own way, so somebody must write nine pieces of code.
 5. And when GitHub changes, three of them can break.
 
-### 3. How a clinic solves this
+### 4. How a clinic solves this
 
 **Picture:** The only step with the clinic. Nina, the doctor and the nurse in the clinic, three labs at the right. First one form for each lab, and then one form for all.
 
@@ -74,7 +85,7 @@ Total: about 10:41.
 7. If each lab has its own form, each clinic must learn all of them.
 8. So the labs agree on one form, and each clinic learns only that one.
 
-### 4. MCP is that one form
+### 5. MCP is that one form
 
 **Picture:** The assistants and the systems of step two, with MCP in the middle and six lines. Under them the three words of the name.
 
@@ -87,7 +98,7 @@ Total: about 10:41.
 7. The context is all the text that the model can read.
 8. A protocol is a set of rules, so MCP means: rules that bring context to a model.
 
-### 5. Host, client and server
+### 6. Host, client and server
 
 **Picture:** Claude Code with the model and the client in it, and the GitHub server next to it. One card for each name.
 
@@ -101,7 +112,7 @@ Total: about 10:41.
 8. The answer comes back the same way, and the model never talks directly to the server.
 9. Think of the clinic: the client is like the nurse, and the server is like the lab.
 
-### 6. Where does a server run?
+### 7. Where does a server run?
 
 **Picture:** The laptop of Nina with two servers, and a computer of GitHub with one server.
 
@@ -113,7 +124,7 @@ Total: about 10:41.
 6. The GitHub server runs on a computer that GitHub owns, and she reaches it over the internet.
 7. A server on another computer is called a remote server.
 
-### 7. Local or remote
+### 8. Local or remote
 
 **Picture:** A table with two columns. One question for each row, then its two answers.
 
@@ -125,7 +136,7 @@ Total: about 10:41.
 6. MCP calls this way standard input and output, or stdio for short.
 7. With a remote server, they go over the internet, and Streamable HTTP is the name for this.
 
-### 8. One request, from start to end
+### 9. One request, from start to end
 
 **Picture:** Claude Code and the GitHub server. Each part of the trip gets a number and stays on the screen.
 
@@ -139,7 +150,7 @@ Total: about 10:41.
 8. The host puts the text in the context, so the model can now read what the customer wrote.
 9. Nina never opened GitHub, and she copied nothing.
 
-### 9. What is wrong in the bill app?
+### 10. What is wrong in the bill app?
 
 **Picture:** The rule as a row of days: green is free, red costs money. The customer stands on day two.
 
@@ -149,7 +160,7 @@ Total: about 10:41.
 4. This customer paid two days late, so the fee must be zero.
 5. But the bill app took twenty-five dollars, and Nina wants to know why.
 
-### 10. The full job: find the cause
+### 11. The full job: find the cause
 
 **Picture:** Five questions at the left, with the answer and a tick. At the right: who answers, and what comes back.
 
@@ -162,7 +173,7 @@ Total: about 10:41.
 7. The code is on the laptop, so the assistant opens the file itself and needs no server.
 8. The code starts the fee on day two, but the rule says day three, and this is the bug.
 
-### 11. The full job: repair and test
+### 12. The full job: repair and test
 
 **Picture:** The same five questions. At the right: the new line of code, the browser test, the pull request.
 
@@ -176,7 +187,7 @@ Total: about 10:41.
 8. The teammate reads it and says yes, and the repair goes into the app.
 9. Nina said yes to each request, and she copied no text from window to window.
 
-### 12. The same check, one week later
+### 13. The same check, one week later
 
 **Picture:** At the left Claude Code, at the right the billing server of the team. Three needs, one after the other: a tool, a resource, a prompt.
 
@@ -192,7 +203,7 @@ Total: about 10:41.
 10. She types a slash and picks it: is the fee of this payment right?
 11. Now the model reads the rule, uses the tool, and answers.
 
-### 13. Tool, resource or prompt?
+### 14. Tool, resource or prompt?
 
 **Picture:** A table: what is it, who starts it, example. One row at a time.
 
@@ -203,7 +214,7 @@ Total: about 10:41.
 5. Not sure which one it is? Ask: is it an action, a text, or a request?
 6. A server can also offer only one kind. For issue forty-two, Nina used only tools.
 
-### 14. Connect a server in one line
+### 15. Connect a server in one line
 
 **Picture:** The terminal with the real command, the list of servers in the assistant, and the file in the project that the team shares.
 
@@ -214,7 +225,7 @@ Total: about 10:41.
 5. A teammate opens the project, says yes to the servers, and has the same tools.
 6. Her secret key stays out of that file, because the whole team can read the file.
 
-### 15. When to use MCP, and when not
+### 16. When to use MCP, and when not
 
 **Picture:** Three questions from top to bottom, and the best choice for each one at the right.
 
@@ -227,7 +238,7 @@ Total: about 10:41.
 7. If yes, use MCP: the team of Nina has three assistants, and one server works for all of them.
 8. If the answer is no, a small script is often enough.
 
-### 16. Dos and don’ts
+### 17. Dos and don’ts
 
 **Picture:** Two columns: four things to do, four things not to do, each with its reason.
 
@@ -243,7 +254,7 @@ Total: about 10:41.
 10. And do not mix three things: private data, text from strangers, and a way to send data out.
 11. With all three, a stranger can trick the model, and it sends your data out.
 
-### 17. The whole picture, and your turn
+### 18. The whole picture, and your turn
 
 **Picture:** Nina, the host with the model and its clients, MCP, and the servers. Under it: three questions for the project of the viewer.
 
