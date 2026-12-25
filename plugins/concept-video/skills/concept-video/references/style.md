@@ -42,7 +42,7 @@ The object of the opening comes back in the steps that explain it. In "Context w
 
 - **When:** the idea is about space, order, size, a flow, a limit, layers, or parts that make a whole: a window that fills, a stack of layers, a queue, a pipe with a filter, a pile of tokens, a scale, a track, shelves of a store, a gate. Three to six steps of a film, each with a motion that explains the sentence.
 - **When not:** real screens (phone, GitHub, terminal, editor), tables, lists of questions, dos and don'ts, words. A flat thing does not get a thickness only to look nice.
-- **One object, one look, in the whole film.** The same material, the same colours for the same parts, the same turn (tray: `rx -15, ry -8`; box: `rx -10, ry -15`). A legend or a table next to it has the same colours.
+- **One object, one look, in the whole film.** The same material, the same colours for the same parts, the same place. **A thing stands straight** in each step that explains: `rx -13` to `-16`, `ry 0`, so its edges are level and its top shows the depth (owner, December 2026: "I don't like the glass to be tilted"). The engine sets a small `ry` to 0 there; `"straight": false` in `story.json` gives it back. Only the opening has a turned object. A legend or a table next to it has the same colours.
 - **Colours** (`st.BLOCK`): violet instructions, sand documents and notes, sky and blue the person's text, mint the answer or a good result, white neutral, slate gone and not important, clay lost or wrong. Muted, never grey, no yellow.
 - **Motion:** a part comes in at its word: from above (`st.drop`), from the side (`st.slide`), and leaves over an edge (`st.fall`, with `st.tint` to clay). It lands with a small settle. After it, the picture rests.
 - **The last picture tells the whole step:** what fell lies there, it does not vanish.
@@ -78,13 +78,15 @@ Real screens (iPhone, GitHub, Claude Code, terminal, editor) and 3D objects keep
 | Frame | 1280 by 720 units, made as 2560 by 1440, 30 frames a second |
 | Room for the drawing | x from 80 to 1200, y down to 646. The strip below stays free for the captions of the player |
 | Background | White, `#FFFFFF` (`page` in `cv.json`). He asked for white: "It looks more professional that way" |
-| Text | Open Runde 24 (`font` in `cv.json`; free, OFL 1.1), ink `#1F2A44`. Titles 32, bold. Nothing under 20 |
+| Text | Open Runde 24 (`font` in `cv.json`; free, OFL 1.1), ink `#1F2A44`. Titles 32. Nothing under 20. The setting `weight` in `cv.json` says how heavy the letters are; the owner chose `mix` (December 2026): titles semibold, labels and text medium, all drawn finer |
 | Code and terminal | JetBrains Mono 20. Terminal: black, green text, the Homebrew profile. Code: IntelliJ Islands Dark |
 | Highlight | Blue `#76A7F0` to `#4680DB` with white text on the label, a soft blue halo under the object |
 | Reply, yes | Green `#5C8A67` |
 | Danger, missing | Brick `#A06353`, text `#8E4636` on `#F4E2DD` |
 | The warm thing of the opening | Clay `#DB836D` to `#C15E4A`, side `#A14B3A`, white text. One in the scene, and only from the moment when it is lost; before that it is blue like the others. Bright red is refused |
-| Glass in the opening | A thick block, turned 28 to 40 degrees, clear and white inside (`#FBFCFF` to `#E9F0FA`), pale side, hairline `#8AA2CC`, a line of light on the floor. The same in all sentences. A strong blue glass was refused |
+| Glass in the opening | A thick block, turned 28 to 40 degrees, clear and white inside, a line of light on the floor. The same in all sentences |
+| Tone of all glass | **Graphite**, not blue (owner, December 2026): grey with a breath of blue, edges dark enough to see on a white page. Blue is for the cards and for the rim that lights up when the voice names the glass. White cards have a graphite side and line |
+| Name of the topic in the opening | Graphite that ends in a little blue: `#1D2026`, `#3A404C`, `#4C628F`, `#5F89D8` |
 | Shadow in the opening | One faint shade on the floor, 15 to 20%. The solid side of a thing shows its depth. "Too much drop shadow" ended the first version |
 | Other things | Muted teal, olive, plum and brick, always the three tones of `PRO.T` |
 | Lines | Cards a hairline, arrows 2.4. A 3D object has a thin line in a darker tone of its own colour, never black |

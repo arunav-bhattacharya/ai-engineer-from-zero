@@ -96,6 +96,7 @@
   }
   window.KIT = { SIGN: SIGN, icon: icon, xmark: xmark, bub: bub, dots: dots, head: head, net: net, pulse: pulse, REAL: REAL, morph: morph, el: el, RATE: RATE, P: P, draw: draw, tw: tw, tw2: tw2, part: part, solid: solid, halo: halo, under: under, text: text, label: label, bubble: bubble, arrow: arrow, top: top, when: function (b, w, d) { return when(b, w, d === undefined ? 0 : d) / RATE; /* part() puts RATE on it again */ }, paper: paper, hi: hi, row: row, slip: slip, ticket: ticket, cross: cross, tick: tick, ask: ask, yes: yes, fly: fly, NINA: NINA, INK: INK, NAVY: NAVY, GREEN: GREEN, BAD: BAD, S: {} };
   // ---- the player
+  Object.defineProperty(KIT, 'step', { get: function () { return cur; } });      // the step that is built or that starts now, from 1
   window.START = function () {
     var S = KIT.S, TT = [], host = document.getElementById('stage'), n = TOTAL;
     Promise.all(['560 24px "Nunito"', '650 30px "Nunito"', '650 46px "Nunito"', '500 23px "JetBrains Mono"'].map(function (f) { return document.fonts.load(f, 'A9'); })).then(function (fs) {

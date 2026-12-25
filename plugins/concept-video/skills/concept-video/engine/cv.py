@@ -32,7 +32,7 @@ LEAD, GAP, TAIL = .8, .7, 1.4      # seconds: before the first sentence of a ste
 HOME = pathlib.Path.home(); CACHE = HOME / ".cache/concept-video"
 BASE = {"pace": 212, "slowest": .84, "fastest": 1.12, "voice": "algieba", "work": "", "publish": "", "limit_mb": 48, "jobs": 6, "fps": 30, "locks": str(CACHE),
         "python": {"voice": str(CACHE / "venv/bin/python"), "hear": str(CACHE / "venv/bin/python"), "score": str(CACHE / "venv/bin/python")},
-        "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Open Runde", "weight": "full", "page": "#FFFFFF"}
+        "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Open Runde", "weight": "full", "straight": True, "page": "#FFFFFF"}
 WARM = "#FBFAF7"      # the page colour that is written in the drawings; build() puts the real one in its place
 # the weights of a font that Google Fonts has only in fixed steps; all others come as one range
 STEPS_OF = {"Livvic": "400;500;600;700"}
@@ -229,7 +229,7 @@ def font_file(f):
 def build():
     W.mkdir(parents=True, exist_ok=True); js = lambda p: "<script>" + p.read_text().replace("</script", "<\\/script") + "</script>"
     sec = "\n".join(f'<section data-say="{"".join(html.escape(t) + "&#10;" for t in s["lines"])}"></section>' for s in STEPS)      # a line break after each line: a line can have two sentences
-    cv = json.dumps({"titles": [s["title"] for s in STEPS], "pace": PACE}, ensure_ascii=False)
+    cv = json.dumps({"titles": [s["title"] for s in STEPS], "pace": PACE, "straight": S.get("straight", C["straight"])}, ensure_ascii=False)
     objs = sorted((E / "js").glob("objects-*.js")); own = [C["_at"] / p for p in C["shared"]] + sorted(F.glob("parts*.js")) + sorted(F.glob("scenes*.js"))      # shared: files of the site, for example the cast
     font, page = os.environ.get("CV_FONT") or S.get("font") or C["font"], os.environ.get("CV_PAGE") or S.get("page") or C["page"]
     own_js = {p.resolve() for p in own}
@@ -245,10 +245,10 @@ def build():
     # each other font gets the same height of its small letters, so a wide font does not look larger, and the layouts fit
     js2 = lambda p: "<script>" + look_of(p).replace("</script", "<\\/script") + "</script>"
     web = "" if font in LOCAL else f'family={font.replace(" ", "+")}:wght@{STEPS_OF.get(font, "400..900" if font == "Nunito" else "400..800")}&'
-    # weight: full = the letters as they are; fine = the same letters in the finer drawing of the browser; light = one step lighter (text regular, labels medium, titles semibold); lighter = both. CV_WEIGHT for one try
+    # weight: full = the letters as they are; fine = the same letters in the finer drawing of the browser; light = one step lighter (text regular, labels medium, titles semibold); lighter = both; mix = text as in fine, labels and titles as in lighter. CV_WEIGHT for one try
     weight = os.environ.get("CV_WEIGHT") or S.get("weight") or C["weight"]; files = LOCAL.get(font, {})
-    if weight in ("light", "lighter") and len(files) == 4: r, m, b, _ = files.values(); files = {"100 599": r, "600 679": m, "680 900": b}
-    fine = "html,text,tspan,.sl{-webkit-font-smoothing:antialiased}" if weight in ("fine", "lighter") else ""
+    if len(files) == 4: r, m, b, _ = files.values(); step = {"100 599": r, "600 679": m, "680 900": b}; files = {"light": step, "lighter": step, "mix": {"100 474": r, "475 679": m, "680 900": b}}.get(weight, files)
+    fine = "html,text,tspan,.sl{-webkit-font-smoothing:antialiased}" if weight in ("fine", "lighter", "mix") else ""
     face = "".join(f"@font-face{{font-family:'{font}';src:url('{font_file(f)}');font-weight:{w}}}" for w, f in files.items())
     (W / "deck.html").write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(S['title'])}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{web}family=JetBrains+Mono:wght@500;700&display=swap">
