@@ -6,6 +6,7 @@
 //   edge    labels that lie half on the base of a room and half on the page: a hint to look at, not an error
 //   objects a sheet with every 3D object and its name -> objects.png
 //   stills  "1.3,2.6" or "all" -> stills/SS-BB.png (step and sentence, both from 1)
+//   poster  the thumbnail of the film: the end of step 1, where the name of the topic stands in large letters -> poster.png, 1920x1080
 //   pdf     one page for each step: its last state in full colour, and its words under it -> storyboard.pdf, for a person who reviews the story before the voice
 const {chromium}=require('playwright-core'),fs=require('fs'),[,,tool,W,arg]=process.argv,DECK_URL='file://'+W+'/deck.html';let b,bad=0;
 // every movement at its end, and two frames drawn: so a busy computer does not change what the tool sees
@@ -81,6 +82,8 @@ box.innerHTML=`<div class="page cover"><h1>${o.title||document.title}</h1><h2>${
 [...document.querySelectorAll('#stage>svg')].forEach((g,i)=>{const d=document.createElement('div');d.className='page';d.append(g);g.style.opacity=1;d.insertAdjacentHTML('beforeend',`<div class="words">${N[i].map((l,q)=>`<p><i>${q+1}</i>${l.text}</p>`).join('')}</div>${foot(i+2)}`);box.append(d)})},[N,o,font]);
 await rest(p);const w=await p.evaluate(()=>[...document.querySelectorAll('.words')].map((e,i)=>e.scrollWidth>e.clientWidth+2||e.getBoundingClientRect().height>322?i+1:0).filter(Boolean));if(w.length)er.push('the words do not fit on the pages of step '+w);
 await p.pdf({path:W+'/storyboard.pdf',width:'1280px',height:'1060px',printBackground:true,preferCSSPageSize:true});console.log(er.length?[...new Set(er)].join('\n'):W+'/storyboard.pdf');bad=er.length},
+async poster(){const p=await b.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1.5});await p.goto(DECK_URL,{waitUntil:'networkidle'});await p.addStyleTag({content:'*{transition-duration:0s!important;transition-delay:0s!important}'});await p.waitForFunction(()=>window.READY,null,{timeout:20000});await p.evaluate(()=>document.fonts.ready);
+const n=times()[0].lines.length;for(let k=0;k<=n;k++){await p.evaluate(k=>DECK.set(0,k,false),k);await rest(p)}await p.screenshot({path:W+'/poster.png'});},
 async stills(){const er=[];
 const N=times().map(s=>s.lines.length);let want=arg==='all'?N.flatMap((n,i)=>Array.from({length:n},(_,k)=>[i+1,k+1])):arg.split(',').map(s=>s.split('.').map(Number));
 fs.mkdirSync(W+'/stills',{recursive:true});const by={};want.forEach(([s,k])=>(by[s]=by[s]||[]).push(k));

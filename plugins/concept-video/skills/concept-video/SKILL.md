@@ -70,7 +70,8 @@ python3 $CV DIR publish         # the film for the site, with .vtt, poster and .
 - End with when to use it, when something simpler is enough, dos and don'ts with a reason, and one thing to do today.
 - If another lesson has a topic, name that lesson and leave the topic out.
 - One main person with a common name. A site with many videos has a small cast (`references/story.md`).
-- Speak at 0.95x of the natural speed (about 212 words a minute) with pauses of 0.7 seconds, and put the quiet score under it.
+- Speak at 201.4 words a minute (he slowed it from 212 to 0.95x of that on 25 December 2026) with pauses of 0.7 seconds, and put the quiet score under it. The player shows this speed as 1x.
+- The thumbnail of each film is the end of its opening, with the name of the topic in large letters.
 - Make one video for each lesson, with chapters, that works on a phone and on a desktop.
 
 **Do not**

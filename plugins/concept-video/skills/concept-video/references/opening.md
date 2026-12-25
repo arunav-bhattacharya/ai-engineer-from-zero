@@ -32,7 +32,7 @@ The owner picked this look on 2026-12-25 from three ("The opening page looks dul
 - **Movement with weight.** Things start slowly, land with a small settle, come from the front (`z` large) into their place. What falls becomes faster and lands. No spin, no bounce without a reason. The camera moves a little during the whole step (`t.sway`).
 - **At once:** at sentence 1 the object turns to the viewer and the first words come. Something new or a motion comes at least each four seconds. When things leave, let them go first (0.3 s), then move the object.
 - **No title and no step counter:** the step returns `bare: 1`.
-- **The end of the step** is the poster of the problem: the name in very large letters at the left (`t.name`), its meaning, two or three promises with ticks (`t.promise`), the object with the warm thing at the right.
+- **The end of the step** is the thumbnail of the film on each page, and the poster of the problem: the name in very large letters at the left (`t.name`), its meaning, two or three promises with ticks (`t.promise`), the object with the warm thing at the right.
 - **Not the same scene as in the example.** Another motion and another object in each film. Not each time a person with a phone and a glass window. The object can be a machine, a box, a door, a stack, a pipe, a scale: build it from solid pieces in the same material. For a 3D object of the store (plugin iso-objects, `find <word>`), put its drawing in a `t.part`, large, one or two of them.
 - Texts stay between x 80 and 1206 and over y 650.
 
@@ -51,4 +51,4 @@ In `story.json`, step 1 has `"open": {"problem": "...", "topic": "...", "promise
 
 ## To add an opening to a film that exists
 
-Put the new step in front, and move the numbers of all others (scenes `S[n]`, `view`, `poster`, the chapters of the page). The voice stage finds the old takes by their words, so only the new sentences are recorded. Then make the old first step shorter where it says the same.
+Put the new step in front, and move the numbers of all others (scenes `S[n]`, `view`, the chapters of the page). The voice stage finds the old takes by their words, so only the new sentences are recorded. Then make the old first step shorter where it says the same.

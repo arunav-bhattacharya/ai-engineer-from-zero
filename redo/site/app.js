@@ -279,7 +279,9 @@
   // A video starts at 0.9x (owner), and one with its pace in the voice at 1x (cvNow below). A choice in the speed menu is kept.
   var VRATES = [0.85, 0.9, 1, 1.2], vrate = +store.get('afz-vrate', 0.9) || 0.9;
   if (VRATES.indexOf(vrate) < 0) vrate = 0.9;
-  function setRate(v, r) { v.defaultPlaybackRate = r; v.playbackRate = r; }
+  // The narration runs at 201.4 words a minute since 2026-12-25 (owner: 0.95x of the speed before, and the page still shows 1x). A film from
+  // before that day has "slow" (build_page.py): the player runs it slower by that part, and the button shows the speed that the learner chose.
+  function setRate(v, r) { v.afzRate = r; v.defaultPlaybackRate = v.playbackRate = r * (v._cv && v._cv.slow || 1); }
 
   /* ---------------- Small parts that the playlists share: lengths, counts, marks ---------------- */
   // One length as m:ss; a section's or the course's total in words
@@ -437,7 +439,7 @@
       fsAsk(f, function () { fvOpen(K); });
     };
     K.sync = function () {   // the state that other things change: full screen, the name, the videos beside it, the captions, the speed
-      var full = K.isFull(), r = v.defaultPlaybackRate || 1;
+      var full = K.isFull(), r = v.afzRate || v.defaultPlaybackRate || 1;
       f.classList.toggle('is-full', full); each('[data-y="full"]', function (b) { b.innerHTML = full ? SIC.small : SIC.full; name(b, full ? 'Leave full screen' : 'Full screen'); });
       q('.yp__top b').textContent = v.afzName || '';
       if (o.go) { each('[data-y="prev"]', function (b) { b.disabled = !o.can(-1); }); each('[data-y="next"]', function (b) { b.disabled = !o.can(1); }); }
@@ -577,7 +579,7 @@
     var v = frame.querySelector('video'), tr, src = cvSrc(it, 'mp4');
     if (!v) { frame.innerHTML = '<video controls preload="metadata" playsinline></video>'; v = frame.firstChild; }
     if (!v._cv) {
-      v.addEventListener('loadedmetadata', function () { if (v.playbackRate !== cvNow(v._cv) && v.currentTime < 0.5) v.playbackRate = cvNow(v._cv); });
+      v.addEventListener('loadedmetadata', function () { if (v.currentTime < 0.5) setRate(v, cvNow(v._cv)); });
       v.addEventListener('play', function () { hush('video', v); });
       if (TR) seenWatch(v);   // progress: 90% played marks it watched
       v._cv = it;

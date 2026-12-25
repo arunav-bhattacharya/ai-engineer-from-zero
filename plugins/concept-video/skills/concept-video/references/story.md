@@ -121,8 +121,8 @@ Use ASD-STE100 (the skill asd-ste100). The voice reads each sentence one time, s
 | `slug`, `lesson`, `title` | The file name, the lesson, the name of the video |
 | `claim` | One sentence that the viewer can repeat. It stands under the video on the site |
 | `idea`, `map`, `limits` | The comparison in three sentences, the pairs, and where it stops |
-| `poster` | The still for the poster, "step.sentence". Choose a rich and clear one, not step 1 |
 | `view` | The steps of each block (see "One direction"), the steps that say where a developer meets the topic, and the hard ideas with the steps that build them. `text` measures the share of the analogy from it. The step that puts the real parts on the screen does not count as analogy |
+| `pace` | Only for one film that must have another speed than the site |
 | `font`, `page` | Only for one film that must differ from the site: a font and a page colour |
 | `steps[].title` | At most seven words, a claim or the topic of the step |
 | `steps[].beat` | The mood of the score: QUESTION, PAIN, MAP, NAME, SHOW, BREAK, MORAL, RECAP |

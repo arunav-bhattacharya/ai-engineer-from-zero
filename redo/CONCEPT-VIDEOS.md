@@ -13,7 +13,7 @@ The short form:
 - **The real software is flat, and the analogy is thin-line 3D.** Navy on off-white, Nunito 24, no yellow. It is not the older look, which is isometric from the first frame to the last.
 - **The real thing comes first.** Then an analogy that people do in real life, and each real part moves onto its object when the voice names it.
 - **The picture grows with the words.** Each object appears at its word, and the thing that the voice names is navy.
-- **One video for phone and desktop,** voice at 0.95x of its natural speed (212 words a minute; the first version that the owner approved ran at 0.90x), pauses of 0.7 seconds, the quiet score.
+- **One video for phone and desktop,** voice at 201.4 words a minute (since 25 December 2026; before that 212), pauses of 0.7 seconds, the quiet score.
 - **Storyboard first.** The owner agrees on the analogy before a voice or a picture is made.
 
 | What | Where |
@@ -36,7 +36,9 @@ Then commit the source and the four files together with the message "LID concept
 
 **The cast.** Owner (2026-12-23): "In your stories try using a few set of characters with easy to remember common names. Try having 2-4 stories max for a particular character." Nine people carry the 36 videos, at most four each. They and the 35 stories are in `redo/videos/story/stories.json`.
 
-**The speed.** Owner (2026-12-23): "Go ahead with 0.95x as the default speed. The learning site should not show it as 0.95x though." The voice in the file has that pace, so the page starts a new video at 1x and shows 1x. A video is new when its `.json` has `pace` (`publish` writes it).
+**The speed.** Owner (2026-12-23): "Go ahead with 0.95x as the default speed. The learning site should not show it as 0.95x though." The voice in the file has that pace, so the page starts a new video at 1x and shows 1x. A video is new when its `.json` has `pace` (`publish` writes it). Owner (2026-12-25): "The narration can be at 0.95x of the current speed, but in the page you still show that as 1x." So `pace` is 201.4 now. A film with 212 in its `.json` plays 5% slower on the page (`slow`, build_page.py and app.js) until it is made again.
+
+**The thumbnail.** Owner (2026-12-25): "All the video thumbnails can be the hero title." The poster of each film is the end of its opening, with the name of the topic in large letters. The pictures of the chapters stay as they are.
 
 **The playlist.** Owner (2026-12-23): "Deploy the site whenever a new video is done. And add a new playlist view for the Concept videos." The page `/concepts/` (`videospage.py`, `VPAGE` in app.js) opens on the player with the playlist beside it, under the section titles. It keeps the place, marks the watched videos, and has "New" on each video in this style until all have it. `/concepts/#LID` opens one video.
 

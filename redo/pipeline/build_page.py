@@ -170,6 +170,7 @@ def group_close():
 # Lesson videos (redo/CONCEPT-VIDEOS.md, data in redo/site/concepts.json): one video with chapters for each lesson.
 # Every page gets the list in the order of the course contents (the pages /concepts/ and /core/ show it). A video counts once its
 # files are in the lesson's video/ folder. Nothing loads before play.
+PACE = 201.4   # words a minute of the narration (owner, 2026-12-25). A film with a faster voice plays slower by this part ("slow", app.js) until it is made again
 _CV = json.load(open(SITE / "concepts.json"))["videos"]
 _ORD = {l: i for i, l in enumerate(l for w in CORE + APPX for l in w["lessons"])}
 PART_OF = {lid: [sec_name(w["week"]), w["title"]] for w in SECS for lid in w["lessons"]}   # the label and the title of the section, for the list
@@ -177,7 +178,7 @@ def concept_of(c):
     base = "" if c["lid"] == X["id"] else f"../{c['lid']}/"; meta = OUT / base / "video" / f"{c['slug']}.json"
     if not (meta.exists() and (OUT / base / "video" / f"{c['slug']}.mp4").exists()): return None
     m = json.load(open(meta))
-    return {"slug": c["slug"], "lid": c["lid"], "ltitle": X["title"] if c["lid"] == X["id"] else ltitle(c["lid"]), "claim": c["claim"], "base": base, "sec": m["secs"], "part": PART_OF.get(c["lid"], ["", ""]), **({"own": 1} if m.get("pace") else {})}
+    return {"slug": c["slug"], "lid": c["lid"], "ltitle": X["title"] if c["lid"] == X["id"] else ltitle(c["lid"]), "claim": c["claim"], "base": base, "sec": m["secs"], "part": PART_OF.get(c["lid"], ["", ""]), **({"own": 1} if m.get("pace") else {}), **({"slow": round(PACE / m["pace"], 3)} if m.get("pace", 0) > PACE + 1 else {})}
 MEDIA["concepts"] = [x for x in (concept_of(c) for c in sorted(_CV, key=lambda c: _ORD.get(c["lid"], 1e9))) if x]
 if FORM and FORM.ch: card("concept", "Lesson video", FORM.video_card(WATCH_BTN), "▶")
 group_open("theory", "Lesson", plural(n, "part"), "g-theory")

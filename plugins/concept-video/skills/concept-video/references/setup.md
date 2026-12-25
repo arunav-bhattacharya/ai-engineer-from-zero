@@ -26,7 +26,7 @@ Put one `cv.json` above the folders of the videos. All keys can stay out; these 
   "work": "../.work/{lesson}",
   "publish": "../web/video/{lesson}",
   "limit_mb": 48,
-  "pace": 212,
+  "pace": 201.4,
   "python": {"voice": "~/.cache/concept-video/venv/bin/python"},
   "say": {"SQL": "sequel"},
   "avoid": "\\bchapter \\d+\\b",
@@ -47,13 +47,14 @@ Put one `cv.json` above the folders of the videos. All keys can stay out; these 
 - Use the player in `engine/player/`: copy `player.js` and `player.css` to the site, and call `VideoPlayer.playlist(frame, items, options)`. The top of `player.js` tells how. If the site has a player already, give it the same behavior. Each video of the site must have the same player.
 - The controls lie in the picture, as on YouTube: a large play button on the poster, a thin line for the place, play, next, sound, time, captions, speed and full screen. No row of buttons goes under the video. A mouse move or a touch shows them. They go away after 2.5 to 3 seconds while the video plays, and they stay while it is paused. A click on the picture plays or pauses on a computer. On a phone, two quick touches on a side go 10 seconds back or forward.
 - In full screen, the name of the video shows with the controls, at the top left. It does not show at the start of a video.
+- The thumbnail of each film is the end of its opening: the name of the topic in large letters (`publish` makes it, `poster` makes only the thumbnail).
 - One `<video>` element plays each video of a playlist: change its `src`, its poster and its `<track>`. The frame around it goes to full screen, not the `<video>`. Thus the full screen, the controls and the name stay when the next video starts.
 - Full screen follows the way the phone is held, upright or on its side. Do not turn the picture and do not lock the screen.
 - On an iPhone, always keep your own controls and the name. Safari and Chrome there give a page box no full screen, and the full screen of a `<video>` (`webkitEnterFullscreen`) has the controls of Apple. So the frame covers the window (`fvOpen` in `player.js`). In a browser tab a small bar of the browser stays. Let the invisible page behind the video scroll, because a swipe up makes that bar small, and make the page black, because the bar takes its color.
 - To lose the bar too, let the site open from the Home Screen: a `manifest.webmanifest` with `"display": "standalone"` and `"scope": "/"`, without `start_url` (the icon opens the page where it was made), an `apple-touch-icon` of 180 px, and both links in the head of each page. The controls keep clear of the camera with `env(safe-area-inset-*)`. The progress of the learner is kept apart from the browser, so tell the learner to export and import it.
 - Test the phone with an iPhone user agent and with no full screen for page boxes, then on a real iPhone. Ask where the tester opened it: in a tab or from the Home Screen.
 - Give each video a "Mark as watched" button under the player and a tick in the playlist. The site marks a video after 90%. The learner can also mark it, or take the mark back, and the count changes at once. When the learner takes a mark back, also forget the parts that played. If not, the video is marked again after one second.
-- The pace is already in the voice, so the player starts a concept video at 1x and shows it as 1x: never write 0.95 on the site. If the other videos of the site start slower, give the videos whose `.json` has `pace` their own start speed and their own kept choice.
+- The pace is already in the voice (201.4 words a minute), so the player starts a concept video at 1x and shows it as 1x: never write 0.9 or 0.95 on the site. When the pace of the site changes, change `pace`, `slowest` and `fastest` by the same part and run `time render publish` again: the takes have the natural speed, so no new voice is necessary. Until a film is made again, the player can run it slower by that part and still show 1x. If the other videos of the site start slower, give the videos whose `.json` has `pace` their own start speed and their own kept choice.
 
 ## Many videos
 

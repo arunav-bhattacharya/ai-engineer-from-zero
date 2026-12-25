@@ -20,6 +20,7 @@ parts*.js (drawings and layouts that only this video uses).
   frames     a sheet of frames of the finished video, one for each 4 seconds
   listen     the finished sound against the words: missing words, pauses, levels
   publish    MP4 under the size limit, .vtt, poster and .json into the folder "publish" of cv.json
+  poster     only the thumbnail: the end of the opening, with the name of the topic
   objects    a sheet of all 3D objects with their names -> objects.png
   doctor     what this computer has, and what is missing;   setup   install what is missing (it downloads: ask first)
 
@@ -30,7 +31,7 @@ from concurrent.futures import ThreadPoolExecutor
 E = pathlib.Path(__file__).resolve().parent
 LEAD, GAP, TAIL = .8, .7, 1.4      # seconds: before the first sentence of a step, between sentences, after the last one. The same as in video/render.mjs
 HOME = pathlib.Path.home(); CACHE = HOME / ".cache/concept-video"
-BASE = {"pace": 212, "slowest": .84, "fastest": 1.12, "voice": "algieba", "work": "", "publish": "", "limit_mb": 48, "jobs": 6, "fps": 30, "locks": str(CACHE),
+BASE = {"pace": 201.4, "slowest": .798, "fastest": 1.064, "voice": "algieba", "work": "", "publish": "", "limit_mb": 48, "jobs": 6, "fps": 30, "locks": str(CACHE),
         "python": {"voice": str(CACHE / "venv/bin/python"), "hear": str(CACHE / "venv/bin/python"), "score": str(CACHE / "venv/bin/python")},
         "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Inter", "weight": "mix", "straight": True, "tone": "deep", "page": "#FFFFFF"}
 WARM = "#FBFAF7"      # the page colour that is written in the drawings; build() puts the real one in its place
@@ -397,8 +398,19 @@ def listen():
     with lock("listen"): print(sh(C["python"]["hear"], E / "audio/hear.py", "listen", W, film()).strip())      # its own place: a finished film does not wait for the voices of other videos
 
 
+def poster(dst=None):
+    """The thumbnail is the end of the opening: the name of the topic in large letters, its meaning and the promises (owner, 2026-12-25). It is the same for each film, so story.json does not choose it."""
+    dst = dst or target(); code, out = node(E / "tools.cjs", "poster", W)
+    if code: sys.exit(f"no poster: {out}")
+    sh("ffmpeg", "-v", "error", "-y", "-i", W / "poster.png", "-q:v", "3", "-update", "1", dst / f"{SLUG}.jpg")
+
+
+def target():
+    d = W / "pub" if os.environ.get("CV_PUB") else pathlib.Path(os.path.normpath(C["_at"] / C["publish"].format(**S))) if C["publish"] else W / "out"; d.mkdir(parents=True, exist_ok=True); return d
+
+
 def publish():
-    dst = W / "pub" if os.environ.get("CV_PUB") else pathlib.Path(os.path.normpath(C["_at"] / C["publish"].format(**S))) if C["publish"] else W / "out"; dst.mkdir(parents=True, exist_ok=True); src = W / f"{SLUG}.mp4"; big = C["limit_mb"] * 2 ** 20
+    dst = target(); src = W / f"{SLUG}.mp4"; big = C["limit_mb"] * 2 ** 20
     if not src.exists(): sys.exit("no clean video: run render first (review has the captions in the picture)")
     tmp = W / "publish.mp4"
     # 1440p, compressed one time and lightly by render(): 25 to 45 MiB. A host with a smaller limit for a file gets it in pieces (or set limit_mb: then it is compressed again until it fits)
@@ -409,7 +421,7 @@ def publish():
         if tmp.stat().st_size < big: break
     if tmp.stat().st_size >= big: sys.exit("still over the size limit at crf 27")
     shutil.move(tmp, dst / f"{SLUG}.mp4"); shutil.copy(W / f"{SLUG}.vtt", dst / f"{SLUG}.vtt")
-    a, b = map(int, str(S.get("poster", f"1.{len(STEPS[0]['lines'])}")).split(".")); node(E / "tools.cjs", "stills", W, f"{a}.{b}"); sh("ffmpeg", "-v", "error", "-y", "-i", W / f"stills/{a:02d}-{b:02d}.png", "-q:v", "3", "-update", "1", dst / f"{SLUG}.jpg")
+    poster(dst)
     secs = round(seconds(dst / f"{SLUG}.mp4")); (dst / f"{SLUG}.json").write_text(json.dumps({"slug": SLUG, "lesson": S.get("lesson", ""), "title": S["title"], "claim": S["claim"], "secs": secs, "res": "2560,1440", "pace": PACE}, indent=1, ensure_ascii=False))
     print(f"{dst / SLUG}.mp4: {clock(secs)}, {(dst / f'{SLUG}.mp4').stat().st_size / 2 ** 20:.1f} MiB ({how}), with .vtt, .jpg and .json")
 
@@ -448,7 +460,7 @@ if __name__ == "__main__":
     if A[0] in ("new", "doctor", "setup"): sys.exit({"new": new, "doctor": doctor, "setup": setup}[A[0]]())
     S = json.loads((F / "story.json").read_text()); STEPS = S["steps"]; SLUG = S["slug"]; PACE = float(os.environ.get("CV_PACE") or S.get("pace") or C["pace"]); WORDS = {**SAY, **C["say"], **S.get("say", {})}
     W = pathlib.Path(NM).resolve() if NM else pathlib.Path(os.path.normpath(C["_at"] / C["work"].format(**S))) if C["work"] else F / ".work"; W.mkdir(parents=True, exist_ok=True)
-    ALL = {"text": text, "takes": takes, "voice": voice, "time": timing, "build": build, "look": look, "motion": motion, "pdf": pdf, "check": check, "empty": empty, "render": render, "review": lambda o=None: render(o, True), "frames": frames, "listen": listen, "publish": publish, "objects": objects}; fail = 0
+    ALL = {"text": text, "takes": takes, "voice": voice, "time": timing, "build": build, "look": look, "motion": motion, "pdf": pdf, "check": check, "empty": empty, "render": render, "review": lambda o=None: render(o, True), "frames": frames, "listen": listen, "publish": publish, "poster": poster, "objects": objects}; fail = 0
     while A:
         st = A.pop(0); arg = [A.pop(0)] if st in ("look", "motion", "render", "review") and A and re.match(r"^(all|[\d.,]+)$", A[0]) else []
         if st not in ALL: sys.exit(f"no stage {st}\n{__doc__}")
