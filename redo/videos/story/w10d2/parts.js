@@ -88,7 +88,7 @@
     grid: function (x, y, list, per, on, from, dt, z, off, g) { z = z || 32; g = g === undefined ? 7 : g; return list.map(function (c, i) { return part(k.cell(x + z / 2 + (i % per) * (z + g), y + z / 2 + Math.floor(i / per) * (z + g), c, z), KP({ on: on, off: 99, wait: from + i * (dt || 40) })); }).join(''); },
     rep: function () { var a = [], q = arguments; for (var i = 0; i < q.length; i += 2) for (var j = 0; j < q[i]; j++) a.push(q[i + 1]); return a; },
     // a boarding pass, 480 wide and 126 high
-    pass: function (x, y, day, o, bad) { var c = bad ? '#A06353' : NAVY; return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="494" height="140" rx="18"/><path d="M' + (x + 12) + ',' + y + ' H' + (x + 468) + ' a12,12 0 0 1 12,12 V' + (y + 114) + ' a12,12 0 0 1 -12,12 H' + (x + 12) + ' a12,12 0 0 1 -12,-12 V' + (y + 12) + ' a12,12 0 0 1 12,-12 Z" fill="#fff" stroke="' + c + '" stroke-width="1.5"/><path d="M' + x + ',' + (y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + 468) + ' a12,12 0 0 1 12,12 V' + (y + 38) + ' H' + x + ' Z" fill="' + c + '"/>' + text(x + 24, y + 28, 'Boarding pass', { s: 'fill:#fff;font-weight:650' }) + G('translate(' + (x + 446) + ' ' + (y + 19) + ') scale(1.4)', '<path d="' + PLANE + '" fill="#fff"/>') + text(x + 24, y + 72, 'Name', { c: 'k' }) + text(x + 106, y + 72, bad ? 'Another person' : 'Victor', B) + text(x + 24, y + 106, 'Day', { c: 'k' }) + text(x + 106, y + 106, day, B) + bars(x + 330, y + 54, 116, 58), KP(o)); },
+    pass: function (x, y, day, o, bad) { var c = bad ? '#A06353' : NAVY; return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="494" height="140" rx="18"/><path d="M' + (x + 12) + ',' + y + ' H' + (x + 468) + ' a12,12 0 0 1 12,12 V' + (y + 114) + ' a12,12 0 0 1 -12,12 H' + (x + 12) + ' a12,12 0 0 1 -12,-12 V' + (y + 12) + ' a12,12 0 0 1 12,-12 Z" fill="#fff" stroke="' + c + '" stroke-width="1.5"/><path d="M' + x + ',' + (y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + 468) + ' a12,12 0 0 1 12,12 V' + (y + 38) + ' H' + x + ' Z" fill="' + c + '"/>' + text(x + 24, y + 28, 'Boarding pass', { s: 'fill:#fff;font-weight:650' }) + G('translate(' + (x + 446) + ' ' + (y + 19) + ') scale(1.4)', '<path d="' + PLANE + '" fill="#fff"/>') + text(x + 24, y + 72, 'Name', { c: 'k' }) + text(x + 106, y + 72, bad ? 'Another person' : 'Lena', B) + text(x + 24, y + 106, 'Day', { c: 'k' }) + text(x + 106, y + 106, day, B) + bars(x + 330, y + 54, 116, 58), KP(o)); },
     // a passport: a photo, a name
     passport: function (x, y, o) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="494" height="152" rx="18"/><rect x="' + x + '" y="' + y + '" width="480" height="138" rx="12" fill="#F6EFEC" stroke="#A06353" stroke-width="1.5"/><path d="M' + x + ',' + (y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + 468) + ' a12,12 0 0 1 12,12 V' + (y + 38) + ' H' + x + ' Z" fill="#8E4F41"/>' + text(x + 24, y + 28, 'Passport', { s: 'fill:#fff;font-weight:650' }) + text(x + 126, y + 84, 'Name', { c: 'k' }) + ln('M' + (x + 126) + ',' + (y + 110) + ' h150 M' + (x + 292) + ',' + (y + 110) + ' h90', '#D9C4BC', 7), KP(o)); },
     photo: function (x, y, name, o, off, who) { return part(face1(x + 24, y + 50, who), KP(o)) + part(text(x + 208, y + 84, name, B), KP(Object.assign({}, o, { off: off || 99 }))); },
@@ -105,4 +105,43 @@
   function bars(x, y, w, h) { var s = '', a = [3, 2, 5, 2, 3, 6, 2, 4, 2, 3, 5, 2, 3, 2, 6, 3], X = 0, i; for (i = 0; X < w - 4; i++) { s += '<rect x="' + (x + X) + '" y="' + y + '" width="' + a[i % 16] * .9 + '" height="' + h + '" fill="#1F2A44"/>'; X += a[i % 16] * .9 + a[(i + 5) % 16] * .8 + 1.2; } return s; }
   function face1(x, y, who) { var id = 'ph' + Math.round(x + y * 3); return '<clipPath id="' + id + '"><rect x="' + x + '" y="' + y + '" width="80" height="78" rx="7"/></clipPath><rect x="' + x + '" y="' + y + '" width="80" height="78" rx="7" fill="#DDE6F0" stroke="#C3CAD8"/><g clip-path="url(#' + id + ')">' + draw('Figure', x + 40, y + 186, 2.1, Object.assign({ pose: 'stand' }, who)) + '</g>'; }
   k.g2 = t;
+})();
+
+// version 3: the flat parts of the engine (k.work) with the parts of this video: a sheet with two lines, a number, a list of rules
+(function () {
+  var k = KIT, part = k.part, text = k.text, NAVY = k.NAVY, KP = k.work.KP, B = k.work.B, t = k.z = Object.assign({}, k.work), h = { hl: function (x, y, w, H, r) { return '<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="' + (H + 12) + '" rx="' + (r || 12) + '"/>'; } };
+  t.duo = function (x, y, w, a, b, o, c, o2) {
+    [a, b].forEach(function (q, i) { if (k.tw(q) + (i ? 42 : 48) > w) throw new Error('card too narrow: ' + q); });
+    return part(h.hl(x, y, w, 94, 13) + '<rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="94" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v74" stroke="' + (c || NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, y + 39, a, B), KP(o)) + part(text(x + 24, y + 73, b, { c: 'k' }), KP(o2 || Object.assign({}, o, { now: [] })));
+  };
+  t.num = function (x, y, n, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + n + '</text>', KP(o)); };
+  t.rules = function (Y, H, dos, donts) {
+    var s = '', W = 532, X = [96, 652], HD = 56;
+    [['Do', '#E3EFE3', dos], ['Do not', '#F6E9E3', donts]].forEach(function (c, j) {
+      var x = X[j], o = { on: j ? 5 : 0, wait: 0 };
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(o));
+      c[2].forEach(function (r, i) {
+        var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[0] + ' / ' + r[1]);
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP(o));
+        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + t.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
+      });
+    });
+    return s;
+  };
+})();
+
+
+/* The object of this video: messages on a track, and filters of glass across it. One filter with bad words, then three filters in a row: thin (code), thicker (small model), thick (large model) */
+(function () {
+  var k = KIT, v = k.studio, X = [-196, -44, 128], D = [16, 44, 84], H = [150, 190, 226], C = ['mint', 'sky', 'violet'];
+  k.lane = { X: X,
+    html: function (id) {
+      return v.shade(id + 'f', 760, 130, .16) + '<div class="a d3" id="' + id + 'g" style="left:0;top:0;width:0;height:0">' + v.solid(id + 'base', '', 760, 24, 'slate', { d: 300, r: 11 }) +
+        v.solid(id + 'fair', 'My payment?', 204, 76, 'blue', { d: 76, fs: 28, r: 15 }) + v.solid(id + 'stop', 'My payment?', 204, 76, 'clay', { d: 76, fs: 28, r: 15 }) + v.solid(id + 'card', '4111 1111', 150, 76, 'clay', { d: 76, fs: 26, r: 15 }) + v.solid(id + 'thief', 'Payment 5521', 204, 76, 'violet', { d: 76, fs: 28, r: 15 }) + v.solid(id + 'got', 'Payment 5521', 204, 76, 'clay', { d: 76, fs: 28, r: 15 }) +
+        v.glass(id + 'w', 26, 236, '', { d: 232, r: 10, e: 6 }) + v.solid(id + 'cw', '', 42, 24, 'violet', { d: 244, r: 7 }) + D.map(function (d, i) { return v.glass(id + 'p' + i, d, H[i], '', { d: 232, r: 10, e: 6 }) + v.solid(id + 'c' + i, '', d + 16, 24, C[i], { d: 244, r: 7 }); }).join('') + '</div>'; },
+    gone: { x: 0, y: 0, o: 0, s: .001 }, base: { x: 0, y: 113, z: 150 }, w: function (dx) { return { x: 0 + (dx || 0), y: -17, z: 116 }; }, p: function (i) { return { x: X[i], y: 100 - H[i] / 2, z: 116 }; }, c: function (i) { return { x: X[i], y: 100 - H[i] - 12, z: 122 }; }, cw: { x: 0, y: -147, z: 122 },
+    b: function (x, dy) { return { x: x, y: 61 - (dy || 0), z: 38 }; },
+    // q: w = the word filter, p = the three filters, and the place of each block or null
+    set: function (id, q) { var l = k.lane; v.move(id + 'base', false, [[0, l.base]]); v.move(id + 'w', false, [[0, q.w ? l.w() : l.gone]]); v.move(id + 'cw', false, [[0, q.w ? l.cw : l.gone]]); [0, 1, 2].forEach(function (i) { v.move(id + 'p' + i, false, [[0, q.p ? l.p(i) : l.gone]]); v.move(id + 'c' + i, false, [[0, q.p ? l.c(i) : l.gone]]); }); ['fair', 'stop', 'card', 'thief', 'got'].forEach(function (n) { v.move(id + n, false, [[0, q[n] == null ? l.gone : l.b(q[n])]]); }); }
+  };
 })();

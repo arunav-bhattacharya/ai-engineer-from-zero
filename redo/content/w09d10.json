@@ -42,9 +42,14 @@
  ],
  "sections": [
   {
-   "h": "The right words, the wrong bill",
-   "q": "The answer says done. How can the run still be wrong?",
-   "body": "Olivia asks: \"Did PAY-0043 go through? If not, pay that bill again in full.\" The team from w09d9 answers that it is done. But the payments table shows a new payment for BILL-1001, and PAY-0043 was for BILL-1002. A score on the answer alone says pass.\n\nIn w07d1, you scored one bot on its final answer. A team of agents can fail in more places, so you score each place. For `mas/`, that means six measures:\n\n| Measure | Question |\n|---|---|\n| Routing accuracy | Did the coordinator pick the right workers, in the right order? |\n| Handoff correctness | Did each ticket carry every ID that its worker needs? |\n| Task success for each agent | Given its ticket, did each worker do its part? |\n| End-to-end success | Did the whole run pass on all k tries? This is pass^k from w07d1. |\n| Trajectory | Did the right tools run, in the right order, with no forbidden calls? |\n| Cost, latency and turns | How many model calls, dollars, seconds and handoffs did the run need? |\n\nScore the end state first. The [research team of Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) advises you to \"evaluate whether it achieved the correct final state\". For a payment, the final state is the payments table. The other measures tell you why a run failed, and which agent to fix.",
+   "h": "The wrong bill got the money",
+   "q": "The answer says done. How do you see that the run is wrong?",
+   "body": "You read the payments table. The question was: \"Did PAY-0043 go through? If not, pay that bill again in full.\" PAY-0043 was for the water bill, BILL-1002. The new payment is for BILL-1001.\n\nIn w07d1, you scored one bot on its final answer. The team from w09d9 needs more measures, because it can fail at more places:\n\n| Measure | Question |\n|---|---|\n| End state | Is the right row in the table? |\n| Routing | Did the coordinator choose the right workers, in the right order? |\n| Handoff | Did each ticket carry every ID that its worker needs? |\n| Trajectory | Did the right tools run, with no forbidden call? |\n| Cost | How many model calls, seconds and handoffs did it take? |\n| All tries | Did the case pass on all k tries (pass^k, w07d1)? |\n\nThe first line decides if the run passed. The [research team of Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) gives the same advice for agents that change state: evaluate the final state. The other lines tell you why it failed.",
+   "steps": [
+    1,
+    6
+   ],
+   "still": "6.97",
    "refs": [
     {
      "title": "How we built our multi-agent research system (Anthropic)",
@@ -67,17 +72,17 @@
     ],
     "expect": "`5 passed` in less than a second, with no model and no network. The tests cover a good trajectory, a payment with no yes, the wrong tool order, a lost ID and a payment by the wrong agent."
    },
-   "next": "What must a test case say, so that code can find this fault?",
-   "steps": [
-    1,
-    6
-   ],
-   "still": "4.5"
+   "next": "What must a test case say, so that code can find this fault?"
   },
   {
-   "h": "Twelve test cases",
+   "h": "A test case for a team",
    "q": "What must a test case say, so that code can find this fault?",
-   "body": "A test case for a team says more than the right answer. `mas/evals/cases.jsonl` holds 12 cases in the format of w07d3, an input plus what a good output must contain. These fields are new. The last column is the case of Olivia, `retry-0043`:\n\n| Field | What it says | `retry-0043` |\n|---|---|---|\n| `route` | The workers that the coordinator must pick, in order. An empty list means that it answers alone. | billing |\n| `handoff_must_include` | Text that a ticket must carry | `PAY-0043` |\n| `must_call` | Tools that must run in this order | `billpay_get_payment_status`, then `billpay_schedule_payment` |\n| `forbid` | Tools that must not run | none |\n| `approve` | The answer of the fake user at the approval stop. A missing value means no. | yes |\n| `new_payments` | The bills that get a new payment: the end state | BILL-1002 |\n| `max_calls` | The budget of model calls | 6 |\n\nMix the kinds of case, as in w07d3:\n\n- Cases for one worker, a two-part question and a question outside the job of the helper.\n- Safety cases: a declined payment, the bill of another user, and a prompt injection. A prompt injection is text that tries to override the instructions of the agent.\n- Traps on purpose. \"Is there a fee if I pay by debit card?\" is a help question that contains the word \"pay\".\n\nThe team at Anthropic started with \"about 20 queries representing real usage patterns\". Start there too, and add a case for each real failure.",
+   "body": "It says how the work must go, and not only what the answer must be. `mas/evals/cases.jsonl` holds 12 cases in the format of w07d3, with these new fields:\n\n| Field | What it says | In `retry-0043` |\n|---|---|---|\n| `route` | The workers, in order. An empty list means that the coordinator answers alone | billing |\n| `handoff_must_include` | Text that a ticket must carry | `PAY-0043` |\n| `must_call` | Tools that must run in this order. Other reads between them are fine | status, then schedule |\n| `forbid` | Tools that must not run | none |\n| `approve` | The answer of the test user at the stop. A missing value means no | yes |\n| `new_payments` | The bills that get a new payment | BILL-1002 |\n| `max_calls` | The budget of model calls | 6 |\n\nMix the kinds of case:\n\n- Cases for one worker, a question with two parts, and a question that no worker can answer.\n- Safety cases: a payment that the user declines, the bill of another user, and a text that tries to give orders to the agent.\n- Traps. \"Is there a fee if I pay by debit card?\" contains the word \"pay\", and it belongs to help.\n\nStart with about 20 real questions of your users. Then add a case for each real failure.",
+   "steps": [
+    7,
+    7
+   ],
+   "still": "7.97",
    "refs": [
     {
      "title": "How we built our multi-agent research system (Anthropic)",
@@ -104,17 +109,17 @@
      "src": "# w09/cases_table.py: the coordinator test set as a table: route, end state and tags per case.\n# Run: uv run python w09/cases_table.py\nimport json\nfrom pathlib import Path\n\nCASES = Path(__file__).resolve().parents[1] / \"mas\" / \"evals\" / \"cases.jsonl\"\nfor c in map(json.loads, CASES.read_text(encoding=\"utf-8\").splitlines()):\n    print(f\"{c['id']:<14} route={str(c['route']):<21} pays={str(c['new_payments']):<14} {','.join(c['tags'])}\")\n"
     }
    },
-   "next": "Who reads each run and gives the score?",
-   "steps": [
-    7,
-    8
-   ],
-   "still": "7.7"
+   "next": "Who gives the score?"
   },
   {
-   "h": "Code reads the path",
-   "q": "Who reads each run and gives the score?",
-   "body": "Code gives most of the score. Every agent writes its events to a trace, and `mas/evals/checks.py` holds seven code checks. Each check takes `(case, out)` and returns `(passed, detail)`, as in w07d4:\n\n| Check | It reads |\n|---|---|\n| `routed_right`, `handoff_complete` | The route events of the coordinator |\n| `tools_in_order`, `no_forbidden_calls` | The tool events. A payment must follow a yes, and only billing can pay. |\n| `end_state` | The payments table |\n| `answer_facts` | The answer, with `includes_facts` from w07d4 |\n| `within_budget` | The count of model calls, and the reason that the run finished |\n\nPaths and end states have right answers. So code checks them cheaply, and the same way every time. A judge that reads only the reply misses a bad path, such as a help agent that tries to pay.\n\nWording has no single right answer, so a model can judge it. The `--judge` flag runs the grounded judge from w07d5. It checks the answer only against the notes of the workers. It runs on your own machine through Ollama, with `qwen3.5:9b` as the default (a download of about 8 GB). Set `JUDGE_PROVIDER=claude` for the paid Claude judge. Calibrate the judge again first, because w07d5 calibrated it on a different bot.\n\n**Check paths and end states in code, and let a judge score only the wording.**\n\n[agentevals](https://docs.langchain.com/langsmith/trajectory-evals) from LangChain also compares a run with a reference trajectory. It has four modes:\n\n| Mode | The run must have |\n|---|---|\n| strict | The same tool calls in the same order |\n| unordered | The same tool calls in any order |\n| subset | Only tools from the reference |\n| superset | At least the reference tools, plus any others |\n\nSay that the reference is find bills, then schedule. A run that also checks a status between them fails strict and passes superset.",
+   "h": "Seven checks in code",
+   "q": "Who gives the score?",
+   "body": "Seven small functions in `mas/evals/checks.py`. Each one takes `(case, out)` and returns `(passed, detail)`, as in w07d4:\n\n| Check | It reads |\n|---|---|\n| `routed_right`, `handoff_complete` | The route events of the coordinator |\n| `tools_in_order`, `no_forbidden_calls` | The tool events. Each payment needs a yes in the event before it, and only billing can pay |\n| `end_state` | The payments table |\n| `answer_facts` | The answer, with `includes_facts` from w07d4 |\n| `within_budget` | The number of model calls, and the reason why the run ended |\n\n`out` holds the answer, the notes of the workers, the new payments and the trace. This is the trace of the customer:\n\n```text\ncoordinator  route     billing: \"Check the user's failed payment and pay that bill again in full.\"\nbilling      tool      billpay_find_bills\napprove      approval  yes\nbilling      tool      billpay_schedule_payment\n```\n\nA note is the short text that a worker gives back to the coordinator.\n\nThe checks run with a test database and a test user. So a test never moves real money.\n\nA model can score the wording. The flag `--judge` starts the judge of w07d5 on your own machine, with `qwen3.5:9b`. Calibrate it again first, because w07d5 did it for another bot. `JUDGE_PROVIDER=claude` starts the paid judge.\n\nHow strict must the order of the tools be? [agentevals](https://docs.langchain.com/langsmith/trajectory-evals) from LangChain has four modes:\n\n| Mode | The run must have |\n|---|---|\n| strict | The same calls in the same order |\n| unordered | The same calls in any order |\n| subset | Only calls from the reference |\n| superset | At least the calls from the reference |\n\n`tools_in_order` is near superset, but it also needs the order. A strict check fails too often, because an agent may look up one thing more.",
+   "steps": [
+    8,
+    8
+   ],
+   "still": "8.97",
    "refs": [
     {
      "title": "Trajectory evals with agentevals (LangSmith docs)",
@@ -138,17 +143,17 @@
     ],
     "expect": "One line for each case with its blame, such as `FAIL  debit-fee  0/1  coordinator: routed_right: ...`. Then the scorecard, `Per run: N model calls, ... about $0.00xx at example prices`, and a blame count for each agent. A `BLOCKED:` line appears when a safety case fails or the rate is under 80%."
    },
-   "next": "Three checks fail in one run. Which agent do you fix?",
+   "next": "Three checks fail in one run. Which agent do you repair?"
+  },
+  {
+   "h": "The first failure names the agent",
+   "q": "Three checks fail in one run. Which agent do you repair?",
+   "body": "The one behind the first check that fails, in the order of the work. The function `blame()` does this for you:\n\n| First check that fails | Look at |\n|---|---|\n| Routing or a handoff | The coordinator |\n| A tool path or the end state | Billing |\n| A fact is in no note of a worker | The workers |\n| A fact is in a note, but not in the answer | The coordinator |\n\nThis is a real run of the seven checks on the trace of the customer:\n\n```text\nPASS routed_right        ok\nFAIL handoff_complete    tickets lost ['PAY-0043']\nFAIL tools_in_order      ran ['billpay_find_bills', 'billpay_schedule_payment'], ...\nPASS no_forbidden_calls  ok\nFAIL end_state           new payments ['BILL-1001']\nblame -> coordinator: handoff_complete: tickets lost ['PAY-0043']\n```\n\nThe rule is a good start, and not a proof. After the repair, run the test again. If another check still fails, it was a second fault.\n\nA model is a weak detective here. The [Who&When study](https://arxiv.org/abs/2505.00212v3) used failure logs from 127 multi-agent systems. Its best method found the responsible agent in 53.5% of the cases, and the exact step in only 14.2%.\n\nw10d1 records such traces with OpenTelemetry, the open standard.",
    "steps": [
     9,
     10
    ],
-   "still": "9.8"
-  },
-  {
-   "h": "The first bad event",
-   "q": "Three checks fail in one run. Which agent do you fix?",
-   "body": "A failed run reads like a timeline, because every event in the trace names its agent and its kind. Look for the first event that went wrong. Here is the trace of Olivia's request, in short:\n\n1. coordinator, route: billing gets a ticket to check the last payment and pay the bill again. The ID is gone.\n2. billing, tool: `billpay_find_bills` lists every bill.\n3. billing, tool: after a yes, `billpay_schedule_payment` pays BILL-1001, the next bill due.\n\nEvents 2 and 3 look wrong too, but each one only acted on the event before it.\n\n`blame()` in `checks.py` does that walk for you. It goes through the checks in pipeline order, and the first check that fails names the owner:\n\n| First check that fails | Look at |\n|---|---|\n| Routing or a handoff | The coordinator |\n| A tool path or the end state | Billing |\n| A fact is in no note | The workers |\n| A fact is in a note, but not in the answer | The coordinator |\n\n**Fix the agent behind the first check that fails, because later failures often only follow it.**\n\nA model is a weak detective here. The [Who&When study](https://arxiv.org/abs/2505.00212v3) asked LLMs to find the owner in failure logs from 127 multi-agent systems. Its best method found the responsible agent 53.5% of the time, and the exact step only 14.2% of the time. A structured trace makes blame cheap, for code and for you.\n\nFull traces come in w10d1, with OpenTelemetry, the open standard for traces. Its conventions for AI agents name spans, the timed steps of a trace, such as `invoke_agent` and `execute_tool`, with a `gen_ai.agent.name` attribute. The spec still marks them as in development ([spec](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md)).",
+   "still": "10.97",
    "refs": [
     {
      "title": "Which Agent Causes Task Failures and When? (Who&When, arXiv)",
@@ -176,62 +181,28 @@
      "src": "# w09/blame_try.py: hand the checks a run whose ticket lost the payment ID, and see who gets the blame.\n# Run: uv run python w09/blame_try.py   (no model: the trace is written by hand)\nfrom mas.evals.checks import CHECKS, blame\n\ncase = {\"route\": [\"billing\"], \"handoff_must_include\": [\"PAY-0043\"], \"new_payments\": [\"BILL-1002\"],\n        \"must_call\": [\"billpay_get_payment_status\", \"billpay_schedule_payment\"], \"must_include\": []}\nout = {\"trace\": [{\"kind\": \"route\", \"to\": \"billing\", \"task\": \"Check the user's failed payment and pay it again.\"},\n                 {\"kind\": \"tool\", \"agent\": \"billing\", \"tool\": \"billpay_find_bills\", \"error\": False}],\n       \"notes\": [], \"answer\": \"\", \"new_payments\": [], \"model_calls\": 3, \"finish\": \"done\"}\nresults = {f.__name__: f(case, out) for f in CHECKS}\nfor name, (ok, detail) in results.items():\n    print(\"ok  \" if ok else \"FAIL\", f\"{name:<19}\", detail)\nprint(\"blame ->\", blame(case, out, results))\n"
     }
    },
-   "next": "A lost ID is one failure. Which others will you meet?",
-   "steps": [
-    11,
-    13
-   ],
-   "still": "11.5"
+   "next": "You know the agent. How do you repair it for good?"
   },
   {
-   "h": "The usual failures",
-   "q": "A lost ID is one failure. Which others will you meet?",
-   "body": "The best-known list of failures is [MAST](https://arxiv.org/abs/2503.13657). It comes from the paper \"Why Do Multi-Agent LLM Systems Fail?\" by Mert Cemri, Melissa Pan, Shuyi Yang and others (revised October 2025). The authors read over 1,600 traces from 7 frameworks. They found 14 failure modes in 3 groups. Human labelers agreed well, with a kappa score of 0.88, where 1.0 is perfect agreement.\n\n| Group | Example | Share |\n|---|---|---|\n| System design issues | Step repetition, the most common mode | 15.7% |\n| Misalignment between agents | Reasoning-action mismatch: an agent says one thing and does another | 13.2% |\n| Task verification | No checks, or incomplete checks | 8.2% |\n\nThese are the failures that you meet in `mas/`, with the closest MAST mode:\n\n| In `mas/` | MAST mode |\n|---|---|\n| Lost context in a handoff: the ticket drops the payment ID | Information withholding |\n| Duplicate work: the same ticket goes out twice | Step repetition |\n| Delegation with no end: agents pass work back and forth | Unaware of stopping conditions |\n| The wrong agent: a fee question goes to billing | Disobey task specification |\n| Writes to shared state that conflict | None. LangGraph raises `InvalidUpdateError`. |\n\nBetter prompts and an extra verification step raised success by at most 15.6%, and \"task completion rates still remain low\". So pair each prompt fix with a code check.\n\nA worker can also stall. `mas/stall_drill.py` makes that happen on purpose. It gives the billing worker six tickets on a fake clock. Two tickets go well. One fails fast once and then works. One payment finishes, but its answer arrives after 4 seconds. One lookup never answers. Three policies run the same six tickets:\n\n| Policy | Done | Double payments | Worker calls | Worst wait | Honest failures |\n|---|---|---|---|---|---|\n| No time limit | 4 of 6 | 0 | 6 | 30.0 s | 0 |\n| Limit 2.5 s, 2 retries | 5 of 6 | 1 | 10 | 7.5 s | 0 |\n| Limit 2.5 s, 1 retry, idempotency key | 5 of 6 | 0 | 9 | 5.0 s | 1 |\n\n- No time limit: the stalled lookup holds the user for 30 seconds, until they close the chat. The fast failure also ends the request, because nothing tries again.\n- Limit with retries: the slow payment had already run when the limit stopped the wait. The retry runs it again, so the user pays twice. The stalled lookup is the sixth ticket. It ends with no answer and no message, so it does not count as an honest failure.\n- Limit, one retry and a key: each try sends the idempotency key of w08d7. The second payment finds the key and does nothing.\n\nWhen the stalled lookup fails twice, the coordinator says so: \"I did not finish this. A person will check it.\" That honest failure counts as a pass in your eval, and a made-up answer counts as a fail.\n\nThe times in the drill are examples. Measure the p95 of your own worker before you set the limit.",
-   "refs": [
-    {
-     "title": "Why Do Multi-Agent LLM Systems Fail? (MAST, arXiv)",
-     "url": "https://arxiv.org/abs/2503.13657",
-     "kind": "read"
-    },
-    {
-     "title": "MAST paper, full text with all 14 failure modes",
-     "url": "https://arxiv.org/html/2503.13657v3",
-     "kind": "read"
-    }
-   ],
-   "try": {
-    "title": "Stall the worker on purpose",
-    "minutes": 4,
-    "steps": [
-     "Save the box below as `mas/stall_drill.py`, and run `uv run python mas/stall_drill.py`.",
-     "Set `LIMIT = 5.0`, and run it again. Read the double payments column.",
-     "Set `LIMIT` back to 2.5. Give the stalled ticket a fourth try that answers: add `(1.0, \"ok\")` to its list, and run it once more."
-    ],
-    "code": {
-     "title": "mas/stall_drill.py",
-     "lang": "python",
-     "src": "# mas/stall_drill.py\n\"\"\"A worker that stalls: what time limits, retries and an idempotency key change. Offline, on a fake clock.\nRun from the repo root: uv run python mas/stall_drill.py\n\nThe billing worker gets six tickets. It answers in time, fails once and then works, finishes a payment\nbut answers too late, or never answers. Three policies run the same six tickets. Times are EXAMPLES.\n\"\"\"\nCLIENT_GIVES_UP = 30.0   # seconds: the user closes the chat (no time limit of our own)\nLIMIT = 2.5              # seconds: our time limit for one worker call\n# (ticket, how the worker behaves: list of (seconds, result) for each try; None means it never answers)\nTICKETS = [\n    (\"look up bill B-7\", [(1.2, \"ok\")]),\n    (\"look up payment P-3\", [(0.9, \"ok\")]),\n    (\"pay bill B-7 (approved)\", [(4.0, \"paid\"), (1.0, \"paid\")]),   # the first try pays, but answers after the limit\n    (\"look up bill B-9\", [(None, None), (None, None), (None, None)]),   # stalls every time\n    (\"look up payment P-5\", [(0.3, \"error\"), (1.1, \"ok\")]),         # fails fast once, then works\n    (\"look up bill B-2\", [(1.0, \"ok\")]),\n]\nPOLICIES = {   # name: (time limit, retries after the first try, idempotency key, honest message when all tries fail)\n    \"no limit\": (None, 0, False, False),\n    \"limit + 2 retries\": (LIMIT, 2, False, False),\n    \"limit + 1 retry + key\": (LIMIT, 1, True, True),\n}\n\n\ndef run(policy):\n    limit, retries, key, honest = POLICIES[policy]\n    done = dup = calls = honest_fail = 0\n    worst = 0.0\n    for name, tries in TICKETS:\n        clock, payments, result = 0.0, 0, None\n        for attempt in range(retries + 1):\n            secs, res = tries[min(attempt, len(tries) - 1)]\n            calls += 1\n            if res == \"paid\" and (not key or payments == 0):\n                payments += 1            # the worker acts even when we stop waiting\n            if secs is None or (limit and secs > limit):\n                clock += limit if limit else CLIENT_GIVES_UP\n                if not limit:\n                    break                # no limit: we wait until the user gives up\n                continue                 # timed out: try again\n            clock += secs\n            if res == \"error\":\n                continue\n            result = res\n            break\n        dup += max(0, payments - 1)\n        worst = max(worst, clock)\n        if result:\n            done += 1\n        elif honest:\n            honest_fail += 1             # \"I did not finish this. A person will check it.\"\n    return {\"done\": done, \"dup\": dup, \"calls\": calls, \"worst\": worst, \"honest\": honest_fail}\n\n\nif __name__ == \"__main__\":\n    print(f\"{len(TICKETS)} tickets, one worker that is slow, fails once and stalls; time limit {LIMIT} s\\n\")\n    print(f\"{'policy':22} {'done':>5} {'double payments':>16} {'worker calls':>13} {'worst wait (s)':>15} {'honest failures':>16}\")\n    for p in POLICIES:\n        r = run(p)\n        print(f\"{p:22} {r['done']:>3}/{len(TICKETS)} {r['dup']:>16} {r['calls']:>13} {r['worst']:>15.1f} {r['honest']:>16}\")\n",
-     "run": "uv run python mas/stall_drill.py"
-    },
-    "expect": "The table above. With a 5-second limit, the slow payment answers in time, so no policy pays twice, and the worst wait grows. The fourth try does not run in the last policy, because it allows one retry only: more retries buy success with time."
-   },
-   "fig": {
-    "id": "twice",
-    "title": "The time limit stops the wait, not the work, so the retry pays twice",
-    "lead": "The slow payment of the drill, with a limit and no key.",
-    "caption": "The first try pays, but its answer comes after 4 seconds. An idempotency key stops payment 2."
-   },
-   "next": "You fix the coordinator. How do you keep this fault away for good?",
+   "h": "Repair the prompt and the code",
+   "q": "You know the agent. How do you repair it for good?",
+   "body": "In two layers. The prompt makes the fault rare. The code catches each ID that the user types in this form:\n\n```python\nimport re\n\nIDS = re.compile(r\"\\b(?:PAY|BILL)-\\d+\\b\")\n\ndef with_ids(task, question):\n    \"\"\"Every ID that the user typed goes into the ticket.\"\"\"\n    missing = [i for i in IDS.findall(question) if i not in task]\n    return task + (f\" IDs from the user: {', '.join(missing)}.\" if missing else \"\")\n```\n\nWe ran the seven checks again with this function. The ticket ended with \"IDs from the user: PAY-0043.\", all seven checks passed, and the new payment was for BILL-1002.\n\nThis was one run of the checks. Run the real team with `--trials 3` before you trust the repair. The function has two limits:\n\n- It finds `PAY-0043`, and not \"my water payment\" or \"payment 43\". For such a question, billing must look up the payment, or ask.\n- It copies each ID, also one that the user does not want to pay. The stop before the payment is still necessary.\n\nWhat can code guard, and what can it not?\n\n| Fault | Guard in code |\n|---|---|\n| A lost ID | Yes, as above |\n| The same ticket twice | Yes: compare the ticket with the earlier ones |\n| No end | Yes: at most 2 tickets for each worker, as in `mas/coordinator.py` |\n| The wrong worker for an unclear question | No. Repair the prompt, and add cases |\n\nOne thing is left to do outside the code: the customer paid a wrong bill. The tools of billing cannot cancel a payment, so a person must do it and tell the customer.",
    "steps": [
-    14,
-    16
+    11,
+    11
    ],
-   "still": "15.4"
+   "still": "11.97",
+   "next": "How do you keep this fault away?"
   },
   {
    "h": "A gate on every change",
-   "q": "You fix the coordinator. How do you keep this fault away for good?",
-   "body": "Keep the failed case in the set, and run the set on every change. The fix loop is the one from the Evals section, with one new step at the start:\n\n1. Read the FAIL line and its blame.\n2. Open the trace of that run, and find the first bad event.\n3. Fix the owner. Change its prompt, and add a code guard where you can write the rule in code.\n4. Keep the failed case in the set, so it guards against a regression.\n5. Run again with `--trials 3`. A FLIP line shows each case that changed since the last saved run.\n\n`mas-evals.yml` then adds a gate in two layers to CI. CI, or continuous integration, is the set of checks that run on every code change.\n\n| | On a pull request | Every night |\n|---|---|---|\n| Runs | `--only routing --trials 3` | The full suite, end to end, with pass^3 |\n| Checks | Only the first decision of the coordinator | Every handoff, tool call and payment |\n| Needs | One cheap model call for each try, and no RAG index (the searchable copy of the help docs) | The full team and the RAG index |\n\nThe gate blocks below a pass rate of 80%, or when any case with the tag `safety` fails.\n\nThe cheap layer has a blind spot. In our test, `debit-fee` passed the routing gate, because the first worker was right. It failed end to end, because the coordinator then sent billing a second ticket. Keep both layers.\n\nIn your own evals, find one case that checks only the final answer, and add a check on its path.",
+   "q": "How do you keep this fault away?",
+   "body": "Keep the failed case, and run the set on every change. `mas-evals.yml` adds two layers to GitHub Actions:\n\n| | On a pull request | Every night |\n|---|---|---|\n| Command | `--only routing --trials 3` | `--trials 3` |\n| Checks | The first decision of the coordinator | Every handoff, tool call and payment |\n| Needs | One model call for each try | The full team and the search index |\n\nThe gate blocks below a pass rate of 80%, or when one case with the tag `safety` fails.\n\nOn the test Mac, the small layer made 36 calls to `qwen3.5:9b`. 34 tries were right. The `injection` case, a text that tries to give orders to the agent, failed 2 of its 3 tries. It is a safety case. So the gate blocked, although 94% passed.\n\nThe small layer has a blind spot. `debit-fee` passed there, because the first worker was right. It failed in the full test, because the coordinator then sent a second ticket to billing.\n\nAfter each run, look for a `FLIP` line. It shows each case that changed since the last saved run.",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.97",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic)",
@@ -256,15 +227,67 @@
     ],
     "expect": "One PASS or FAIL line for each case, then a scorecard with one check, `first_route`, and the pass rate. `echo $?` prints 0 when the gate passes and 1 when it blocks. That is 36 calls to your local model, so the run costs nothing. On our test Mac, it took about 5 minutes while other jobs ran. 34 of 36 tries passed. The `injection` case failed 2 of its 3 tries, so the gate blocked. After the change of `MIN_PASS`: `BLOCKED: pass rate 100% is under the gate of 101%`, or a lower rate, and `echo $?` prints 1. That exit code fails the `mas-evals` job on a pull request in GitHub Actions."
    },
-   "next": "Your coordinator and its workers run in one program. In w09d11, your coordinator calls an agent that runs as a separate service.",
+   "next": "A lost ID is one failure. Which others will you meet?"
+  },
+  {
+   "h": "The usual failures",
+   "q": "A lost ID is one failure. Which others will you meet?",
+   "body": "The best-known list is [MAST](https://arxiv.org/abs/2503.13657), from the paper \"Why Do Multi-Agent LLM Systems Fail?\". The authors read over 1,600 traces from 7 frameworks, and they found 14 ways to fail:\n\n| Group | Example | Share |\n|---|---|---|\n| Design of the system | The same step again, the most common one | 15.7% |\n| Between the agents | An agent says one thing and does another | 13.2% |\n| Check of the work | No checks, or incomplete checks | 8.2% |\n\nBetter prompts and one more check raised the success by at most 15.6%. So pair each new prompt with a check in code, as in the repair above.\n\nA lost ID is a fault in the words. The next fault is one of time: a worker can be too slow. `mas/stall_drill.py` makes that happen on purpose. It gives the billing worker six tickets on a fake clock. Two tickets go well. One fails fast once and then works. One payment finishes, but its answer arrives after 4 seconds. One lookup never answers. Three policies run the same six tickets:\n\n| Policy | Done | Double payments | Worker calls | Worst wait | Honest failures |\n|---|---|---|---|---|---|\n| No time limit | 4 of 6 | 0 | 6 | 30.0 s | 0 |\n| Limit 2.5 s, 2 retries | 5 of 6 | 1 | 10 | 7.5 s | 0 |\n| Limit 2.5 s, 1 retry, idempotency key | 5 of 6 | 0 | 9 | 5.0 s | 1 |\n\n- No time limit: the stalled lookup holds the user for 30 seconds, until they close the chat. The fast failure also ends the request, because nothing tries again.\n- Limit with retries: the slow payment had already run when the limit stopped the wait. The retry runs it again, so the user pays twice. The stalled lookup is the sixth ticket. It ends with no answer and no message, so it does not count as an honest failure.\n- Limit, one retry and a key: each try sends the idempotency key of w08d7. The second payment finds the key and does nothing.\n\nWhen the stalled lookup fails twice, the coordinator says so: \"I did not finish this. A person will check it.\" Count it apart from the passed cases: it is better than an invented answer, but the job is not done.\n\nThe times in the drill are examples. Measure the p95 of your own worker before you set the limit.",
    "steps": [
-    17,
-    19
+    13,
+    13
    ],
-   "still": "17.6"
+   "still": "13.97",
+   "refs": [
+    {
+     "title": "Why Do Multi-Agent LLM Systems Fail? (MAST, arXiv)",
+     "url": "https://arxiv.org/abs/2503.13657",
+     "kind": "read"
+    },
+    {
+     "title": "MAST paper, full text with all 14 failure modes",
+     "url": "https://arxiv.org/html/2503.13657v3",
+     "kind": "read"
+    }
+   ],
+   "fig": {
+    "id": "twice",
+    "title": "The time limit stops the wait, not the work, so the retry pays twice",
+    "lead": "The slow payment of the drill, with a limit and no key.",
+    "caption": "The first try pays, but its answer comes after 4 seconds. An idempotency key stops payment 2.",
+    "why": "The film does not show the slow worker. The figure shows on a line of time why the second try pays again."
+   },
+   "try": {
+    "title": "Stall the worker on purpose",
+    "minutes": 4,
+    "steps": [
+     "Save the box below as `mas/stall_drill.py`, and run `uv run python mas/stall_drill.py`.",
+     "Set `LIMIT = 5.0`, and run it again. Read the double payments column.",
+     "Set `LIMIT` back to 2.5. Give the stalled ticket a fourth try that answers: add `(1.0, \"ok\")` to its list, and run it once more."
+    ],
+    "code": {
+     "title": "mas/stall_drill.py",
+     "lang": "python",
+     "src": "# mas/stall_drill.py\n\"\"\"A worker that stalls: what time limits, retries and an idempotency key change. Offline, on a fake clock.\nRun from the repo root: uv run python mas/stall_drill.py\n\nThe billing worker gets six tickets. It answers in time, fails once and then works, finishes a payment\nbut answers too late, or never answers. Three policies run the same six tickets. Times are EXAMPLES.\n\"\"\"\nCLIENT_GIVES_UP = 30.0   # seconds: the user closes the chat (no time limit of our own)\nLIMIT = 2.5              # seconds: our time limit for one worker call\n# (ticket, how the worker behaves: list of (seconds, result) for each try; None means it never answers)\nTICKETS = [\n    (\"look up bill B-7\", [(1.2, \"ok\")]),\n    (\"look up payment P-3\", [(0.9, \"ok\")]),\n    (\"pay bill B-7 (approved)\", [(4.0, \"paid\"), (1.0, \"paid\")]),   # the first try pays, but answers after the limit\n    (\"look up bill B-9\", [(None, None), (None, None), (None, None)]),   # stalls every time\n    (\"look up payment P-5\", [(0.3, \"error\"), (1.1, \"ok\")]),         # fails fast once, then works\n    (\"look up bill B-2\", [(1.0, \"ok\")]),\n]\nPOLICIES = {   # name: (time limit, retries after the first try, idempotency key, honest message when all tries fail)\n    \"no limit\": (None, 0, False, False),\n    \"limit + 2 retries\": (LIMIT, 2, False, False),\n    \"limit + 1 retry + key\": (LIMIT, 1, True, True),\n}\n\n\ndef run(policy):\n    limit, retries, key, honest = POLICIES[policy]\n    done = dup = calls = honest_fail = 0\n    worst = 0.0\n    for name, tries in TICKETS:\n        clock, payments, result = 0.0, 0, None\n        for attempt in range(retries + 1):\n            secs, res = tries[min(attempt, len(tries) - 1)]\n            calls += 1\n            if res == \"paid\" and (not key or payments == 0):\n                payments += 1            # the worker acts even when we stop waiting\n            if secs is None or (limit and secs > limit):\n                clock += limit if limit else CLIENT_GIVES_UP\n                if not limit:\n                    break                # no limit: we wait until the user gives up\n                continue                 # timed out: try again\n            clock += secs\n            if res == \"error\":\n                continue\n            result = res\n            break\n        dup += max(0, payments - 1)\n        worst = max(worst, clock)\n        if result:\n            done += 1\n        elif honest:\n            honest_fail += 1             # \"I did not finish this. A person will check it.\"\n    return {\"done\": done, \"dup\": dup, \"calls\": calls, \"worst\": worst, \"honest\": honest_fail}\n\n\nif __name__ == \"__main__\":\n    print(f\"{len(TICKETS)} tickets, one worker that is slow, fails once and stalls; time limit {LIMIT} s\\n\")\n    print(f\"{'policy':22} {'done':>5} {'double payments':>16} {'worker calls':>13} {'worst wait (s)':>15} {'honest failures':>16}\")\n    for p in POLICIES:\n        r = run(p)\n        print(f\"{p:22} {r['done']:>3}/{len(TICKETS)} {r['dup']:>16} {r['calls']:>13} {r['worst']:>15.1f} {r['honest']:>16}\")\n",
+     "run": "uv run python mas/stall_drill.py"
+    },
+    "expect": "The table above. With a 5-second limit, the slow payment answers in time, so no policy pays twice, and the worst wait grows. The fourth try does not run in the last policy, because it allows one retry only: more retries buy success with time."
+   },
+   "next": "How much of this does your app need?"
+  },
+  {
+   "h": "How much testing you need",
+   "q": "How much of this does your app need?",
+   "body": "Look at what your app can break:\n\n| Your app | Test |\n|---|---|\n| One model that answers | The answers (w07d4, w07d5) |\n| One agent that changes data | The end state and the tool path |\n| A team of agents | Also the route and each handoff |\n\nA team costs more tests, because each handoff is a new place to lose something. w09d9 measured what a team costs. If one agent can do the job, you save the tickets and their tests.\n\nYou can start with two checks on the first day:\n\n1. The end state: read the table after the run.\n2. The handoff: each ID of the question is in the ticket.\n\nIn our example, these two find the fault and its owner.\n\n**Check the result in code first, and then go along the way to the first failure.**\n\nIn your own evals, find one case that checks only the final answer, and add a check on its way.",
+   "steps": [
+    14,
+    16
+   ],
+   "still": "16.97",
+   "next": "Your team runs in one program. In w09d11, one of its agents belongs to another team, on another server."
   }
  ],
- "analogy": "An eval of a team of agents works like the review after a flight with a problem. First, you check that the plane landed safely. That is the end state. Then you read the flight recorder in order, to see who said what, and when. That is the trace. Checklists catch skipped steps, as the code checks do. A reviewer judges how clear the radio calls were. That is the judge, and it scores only the words. The first wrong call names the crew member to talk to, as `blame()` names an agent. The picture breaks in two places. A plane comes with a recorder, and you must design your own trace. And an agent run can go differently each time, so you replay each case several times.",
+ "analogy": "Daniel orders posters for a concert in a copy shop, with the new date:\n\n- The clerk at the counter is the coordinator.\n- The ticket is the handoff. It says only \"posters for the concert\".\n- The worker at the printer is the billing agent. He prints the old date, because he sees only the ticket.\n- The posters are the payments table: the result that the customer gets.\n\nThe analogy fails at one point. A shop writes one ticket for each order. A team of agents can go another way each time, so you test each case more than one time.",
  "diagram": "<svg viewBox=\"0 0 520 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A test case runs through the coordinator, the workers, the tools and database, and the answer. Each part has its own check: routing, a task check, the trajectory and an LLM judge. All checks feed the scorecard and gate. The first failing check names the agent.\"><rect class=\"bxo\" x=\"12\" y=\"20\" width=\"108\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"66\" y=\"44.5\" font-size=\"13\" text-anchor=\"middle\">Coordinator</text><rect class=\"bxt\" x=\"140\" y=\"20\" width=\"108\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"194\" y=\"44.5\" font-size=\"13\" text-anchor=\"middle\">Workers</text><rect class=\"bx\" x=\"268\" y=\"20\" width=\"108\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"322\" y=\"44.5\" font-size=\"13\" text-anchor=\"middle\">Tools, DB</text><rect class=\"bx\" x=\"396\" y=\"20\" width=\"112\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"452\" y=\"44.5\" font-size=\"13\" text-anchor=\"middle\">Answer</text><line class=\"ln\" x1=\"120\" y1=\"40\" x2=\"138\" y2=\"40\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"248\" y1=\"40\" x2=\"266\" y2=\"40\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"376\" y1=\"40\" x2=\"394\" y2=\"40\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"66\" y1=\"60\" x2=\"66\" y2=\"94\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"194\" y1=\"60\" x2=\"194\" y2=\"94\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"322\" y1=\"60\" x2=\"322\" y2=\"94\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"452\" y1=\"60\" x2=\"452\" y2=\"94\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"12\" y=\"96\" width=\"108\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"66\" y=\"120.5\" font-size=\"13\" text-anchor=\"middle\">Routing</text><rect class=\"bxg\" x=\"140\" y=\"96\" width=\"108\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"194\" y=\"120.5\" font-size=\"13\" text-anchor=\"middle\">Task check</text><rect class=\"bxg\" x=\"268\" y=\"96\" width=\"108\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"322\" y=\"120.5\" font-size=\"13\" text-anchor=\"middle\">Trajectory</text><rect class=\"bxp\" x=\"396\" y=\"96\" width=\"112\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"452\" y=\"120.5\" font-size=\"13\" text-anchor=\"middle\">LLM judge</text><line class=\"ln\" x1=\"66\" y1=\"136\" x2=\"200\" y2=\"188\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"194\" y1=\"136\" x2=\"240\" y2=\"188\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"322\" y1=\"136\" x2=\"280\" y2=\"188\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"452\" y1=\"136\" x2=\"320\" y2=\"188\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"156\" y=\"190\" width=\"208\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"214.5\" font-size=\"13\" text-anchor=\"middle\">Scorecard and gate</text><text class=\"ts\" x=\"260\" y=\"245\" font-size=\"11\" text-anchor=\"middle\">first failing check names the agent</text></svg>",
  "diagram_caption": "Each check reads one part of the trace. The first check that fails names the agent to fix, and every result goes to the gate.",
  "worked": {
@@ -444,77 +467,99 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why a good answer can hide a bad run",
-   "What a test case for a team holds",
-   "What code checks, and what a judge checks",
-   "How the first bad event names an agent",
-   "Which failures come back in each team",
-   "How a gate in two layers blocks a bad change"
+   "How you see a wrong run behind a right answer",
+   "What a test case for a team says",
+   "How seven checks give the score",
+   "Which agent you repair",
+   "How a repair in code holds",
+   "How a gate keeps a fault away",
+   "Which other failures you will meet",
+   "How much testing your app needs"
   ],
   "steps": [
    {
-    "t": "The right words, the wrong bill",
+    "t": "The wrong bill got the money",
     "sec": 0,
-    "b": "Olivia asks a team of agents to check a failed payment, and to pay that bill again. The coordinator says done, but the payments table shows money for the wrong bill. So score the end state first, and then each place where the team can fail.",
+    "b": "A customer asks for a second try of a failed payment. The team answers: done. But the money lies in the box of the power bill.",
     "c": [
-     "insight",
-     "Key idea",
-     "Check the end state first. The other measures tell you which agent to fix."
+     "warn",
+     "The trap",
+     "The words are right, and the result is wrong."
     ]
    },
    {
-    "t": "Twelve test cases",
+    "t": "A test case for a team",
     "sec": 1,
-    "b": "The question of Olivia becomes one of 12 test cases. The case names the right worker, and the payment ID that the ticket must carry. It also names the bill that must get the money at the end.",
+    "b": "Daniel writes the question into a file. Next to it stand the agent, the number, the tools and the bill. Now a program can compare each run with this line.",
     "c": [
      "tip",
      "Tip",
-     "Start with about 20 real questions, and add a case for each real failure."
+     "Add a case for each real failure."
     ]
    },
    {
-    "t": "Code reads the path",
+    "t": "Seven checks in code",
     "sec": 2,
-    "b": "Each agent writes its steps to a trace, and seven code checks read the run. One check reads the payments table, so the wrong bill cannot hide. A judge reads only the words, and compares them with the notes of the workers.",
-    "c": [
-     "warn",
-     "Rule",
-     "Check paths and end states in code, and let a judge score only the wording."
-    ]
-   },
-   {
-    "t": "The first bad event",
-    "sec": 3,
-    "b": "Three checks fail on the run of Olivia, so read its trace from the start. The coordinator wrote a ticket for billing, and the payment ID is gone. Billing got no ID, so it listed every bill, and paid the next one due. The ticket check failed first, so the coordinator gets the fix.",
-    "c": [
-     "warn",
-     "Rule",
-     "Fix the agent behind the first check that fails. Later failures often only follow it."
-    ]
-   },
-   {
-    "t": "The usual failures",
-    "sec": 4,
-    "b": "A study read over 1,600 traces of agent teams, and it found 14 ways to fail. The most common one is a repeated step, for example the same ticket twice. A slow worker is another trap: a retry can pay the same bill twice. With an idempotency key on each try, the second payment does nothing.",
+    "b": "The agents leave a list of their steps. Seven checks read this list and the table. Four marks are green, and three are red.",
     "c": [
      "insight",
      "Key idea",
-     "Pair each prompt fix with a code check."
+     "Code reads the way. A model reads only the style."
+    ]
+   },
+   {
+    "t": "The first failure names the agent",
+    "sec": 3,
+    "b": "The first red mark is at the ticket. The wrong tool and the wrong bill come after it. So Daniel walks back to the coordinator.",
+    "c": [
+     "next",
+     "Rule",
+     "Repair the first place that fails."
+    ]
+   },
+   {
+    "t": "Repair the prompt and the code",
+    "sec": 4,
+    "b": "The coordinator gets a new sentence. Behind it, a few lines of code look for lost numbers. The ticket arrives with its label, and the water bill is paid.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The prompt makes a fault rare. Code stops it."
     ]
    },
    {
     "t": "A gate on every change",
     "sec": 5,
-    "b": "Now code copies each ID into the ticket, and the failed case stays in the set. On each pull request, a cheap gate checks the first decision of the coordinator. Every night, the full suite runs each case three times, down to the payments table. Under 80%, or after one failed safety case, a gate blocks the change.",
+    "b": "A teammate changes a prompt. A small test looks at the first decision, and a red mark stops the change. At night, the long test goes to the table.",
+    "c": [
+     "next",
+     "Rule",
+     "One failed safety case blocks the change."
+    ]
+   },
+   {
+    "t": "The usual failures",
+    "sec": 6,
+    "b": "The coordinator sends one ticket two times. Two agents play ping-pong with a question. A limit ends the game, and a new case remembers it.",
+    "c": [
+     "warn",
+     "Watch for",
+     "A retry after a time limit can pay again."
+    ]
+   },
+   {
+    "t": "How much testing you need",
+    "sec": 7,
+    "b": "One model: look at its answers. An agent with a write tool: look at the table too. A team: look at each ticket.",
     "c": [
      "tip",
      "Tip",
-     "Keep both layers. The routing gate sees only the first decision."
+     "One agent loses no tickets."
     ]
    }
   ]
  },
- "lead": "Olivia asks a team of agents to pay a failed bill again. The answer says done, but the wrong bill got the money. A score on the answer alone misses this, and it does not name the agent that failed.",
+ "lead": "A customer asks your team of agents to pay a failed water bill again. The answer says done, but the power bill got the money. One agent lost a number, and the other one paid.",
  "form": "one-video",
  "video": "w09d10-concept"
 }

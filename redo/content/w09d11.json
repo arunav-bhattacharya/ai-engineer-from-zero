@@ -44,7 +44,7 @@
   {
    "h": "Another team owns the agent",
    "q": "The help agent belongs to another team. How does your coordinator call it?",
-   "body": "Daniel asks: \"Is there a fee if I pay by debit card?\" In w09d9, your coordinator called the help agent as a function. Now the docs team runs that agent as its own service, and it is not a tool. A tool that you serve over MCP (w09d1 and w09d2) is a function:\n\n| | A tool over MCP | The agent of another team |\n|---|---|---|\n| Time | A second or two | Can take minutes |\n| Owner | One agent uses it | Its own team and its own release cycle |\n| State | You call it, and it returns a result | Keeps state across turns, and can ask you for more input |\n| Inside | A function | You cannot see inside it, and you do not need to |\n\nA2A, the Agent2Agent protocol, is an open standard for the second column. One agent sends work to another agent and follows that work to the end. The [A2A docs](https://a2a-protocol.org/latest/topics/a2a-and-mcp/) put the split in two lines: \"MCP is vertical. It deepens a single agent.\" And: \"A2A is horizontal. It connects agents across that boundary.\"\n\nWith a plain web API, each team invents its own way to list skills, track a long job, ask a question and stream progress. So every caller writes new code for every agent. With A2A, one client can call any agent that speaks it.\n\nGoogle launched A2A in April 2025 and gave it to the Linux Foundation in June 2025. In August 2026, it became a hosted project of the [Agentic AI Foundation](https://aaif.io/blog/a2a-joins-aaif), the same home as MCP. The spec reached 1.0 in March 2026. Version 1.0.1, a bug-fix release from May 2026, is the [latest](https://github.com/a2aproject/A2A/releases).",
+   "body": "Kate asks: \"Is there a fee if I pay by debit card?\" In w09d9, the coordinator of Daniel called the help agent as a function. Now the docs team runs that agent as its own service. That is another kind of partner than a tool that you serve over MCP (w09d1 and w09d2):\n\n| | A tool over MCP | The agent of another team |\n|---|---|---|\n| Time | A second or two | Can take minutes |\n| Owner | One agent uses it | Its own team and its own release cycle |\n| State | You call it, and it returns a result | Keeps state across turns, and can ask you for more input |\n| Inside | A function | You cannot see inside it, and you do not need to |\n\nA2A, the Agent2Agent protocol, is an open standard for the second column. One agent sends work to another agent and follows that work to the end. The [A2A docs](https://a2a-protocol.org/latest/topics/a2a-and-mcp/) put the split in two lines: \"MCP is vertical. It deepens a single agent.\" And: \"A2A is horizontal. It connects agents across that boundary.\"\n\nWith a plain web API, each team invents its own way to list skills, track a long job, ask a question and stream progress. So every caller writes new code for every agent. With A2A, one client can call any agent that speaks it.\n\nGoogle launched A2A in April 2025 and gave it to the Linux Foundation in June 2025. In August 2026, it became a hosted project of the [Agentic AI Foundation](https://aaif.io/blog/a2a-joins-aaif), the same home as MCP. The spec reached 1.0 in March 2026. Version 1.0.1, a bug-fix release from May 2026, is the [latest](https://github.com/a2aproject/A2A/releases).",
    "refs": [
     {
      "title": "A2A and MCP: how they fit together",
@@ -77,7 +77,7 @@
     1,
     4
    ],
-   "still": "4.9"
+   "still": "4.6"
   },
   {
    "h": "Read the Agent Card",
@@ -108,14 +108,14 @@
    "next": "What comes back after you send a message?",
    "steps": [
     5,
-    6
+    5
    ],
-   "still": "5.9"
+   "still": "5.6"
   },
   {
    "h": "One task, start to end",
    "q": "What comes back after you send a message?",
-   "body": "A task comes back, and you follow it to its end. Your coordinator sends a message with the question of Daniel. The help agent replies with a task, id `t-81`, in the state `WORKING`. At the end, the task is `COMPLETED`. It holds one artifact, with the answer as a text part and its sources as a data part.\n\nThat call used the four nouns of A2A:\n\n| Noun | What it is | It has |\n|---|---|---|\n| Message | One turn | A role (user or agent), an id and a list of parts |\n| Task | The unit of work | An id, a state and a history |\n| Part | One piece of content | Text, raw bytes, a URL to a file, or JSON data |\n| Artifact | An output of a task, such as an answer | Parts |\n\nA very simple agent can reply with a plain message and keep no state. Most agents reply with a task. It moves through these states:\n\n- `SUBMITTED`, then `WORKING`: the agent accepted the task, then started it.\n- `INPUT_REQUIRED`: the agent needs more from you, such as an answer to a question.\n- `AUTH_REQUIRED`: the agent needs a credential, or the approval of a person, first.\n- `COMPLETED`, `FAILED`, `CANCELED` or `REJECTED`: the end states.\n\nYou get the result in one of four ways:\n\n| Way | How |\n|---|---|\n| Wait | `SendMessage` returns when the task ends or needs input |\n| Stream | `SendStreamingMessage` keeps the connection open and sends events with Server-Sent Events (SSE), one long HTTP response |\n| Get a call | A push notification is a POST from the agent to your webhook, a web address on your side |\n| Poll | Ask with `GetTask` |\n\nMany blog posts still show the 0.3 names, such as `message/send` and a `kind` field. Version 1.0 renamed the methods and removed `kind` ([what is new in 1.0](https://a2a-protocol.org/latest/whats-new-v1/)).",
+   "body": "Usually a task comes back, and you follow it to its end. The whole protocol has four nouns:\n\n| Noun | What it is | It has |\n|---|---|---|\n| Message | One turn | A role (user or agent), an id and a list of parts |\n| Task | The unit of work | An id, a state and a history |\n| Part | One piece of content | Text, raw bytes, a URL to a file, or JSON data |\n| Artifact | An output of a task, such as an answer | Parts |\n\nFor example, the first reply can be the task `t-81` in the state `WORKING`. A later `GetTask` for `t-81` returns `COMPLETED` and one artifact.\n\nA very simple agent can reply with a plain message and keep no state. Most agents reply with a task. It moves through these states:\n\n- `SUBMITTED`, then `WORKING`: the agent accepted the task, then started it.\n- `INPUT_REQUIRED`: the agent needs more from you, such as an answer to a question.\n- `INPUT_REQUIRED` ends when you send the next message with the same task id, such as `{\"messageId\": \"m-2\", \"taskId\": \"t-81\", \"role\": \"ROLE_USER\", \"parts\": [{\"text\": \"Germany\"}]}`. We did not run this message.\n- `AUTH_REQUIRED`: the agent needs a credential, or the approval of a person, first.\n- `COMPLETED`, `FAILED`, `CANCELED` or `REJECTED`: the end states.\n\nYou get the result in one of four ways:\n\n| Way | How |\n|---|---|\n| Wait | `SendMessage` returns when the task ends or needs input |\n| Stream | `SendStreamingMessage` keeps the connection open and sends events with Server-Sent Events (SSE), one long HTTP response |\n| Get a call | A push notification is a POST from the agent to your webhook, a web address on your side |\n| Poll | Ask with `GetTask` |\n\nMany blog posts still show the 0.3 names, such as `message/send` and a `kind` field. Version 1.0 renamed the methods and removed `kind` ([what is new in 1.0](https://a2a-protocol.org/latest/whats-new-v1/)).",
    "refs": [
     {
      "title": "A2A specification (latest)",
@@ -152,19 +152,20 @@
     "id": "states",
     "title": "A task can wait for you, or stop in one of four end states",
     "lead": "The states of one A2A task.",
-    "caption": "The states of A2A 1.0. On the wire, each state has the prefix `TASK_STATE_`."
+    "caption": "The states of A2A 1.0. On the wire, each state has the prefix `TASK_STATE_`.",
+    "why": "The film shows six states. This is the full list, with the approval state and the paths between them."
    },
    "next": "How do you put your own agent behind this protocol?",
    "steps": [
-    7,
-    10
+    6,
+    8
    ],
-   "still": "9.9"
+   "still": "7.6"
   },
   {
-   "h": "Wrap your own agent",
+   "h": "Wrap your own agent, and share it",
    "q": "How do you put your own agent behind this protocol?",
-   "body": "You put a small server around your agent, and the agent stays as it is. The help agent is plain Python, so you wrap it with the [A2A Python SDK](https://github.com/a2aproject/a2a-python):\n\n1. An `AgentExecutor` class receives each request and calls `ask_agent`.\n2. A `TaskUpdater` reports that the work started, then sends the artifact, then completes the task.\n3. The remote version gets only the doc search. The bills of the users stay out of its reach.\n\nThe coordinator needs one change. In `mas/agents.py`, import `ask_agent` from `mas.remote_help` in place of `rag_agent.agent`. The new function returns the same `(text, hits, steps)`, so `build_mas()` stays as it was.\n\nIf your agent is built with the [Agent Development Kit](https://adk.dev/a2a/) of Google (ADK, Python 2.13.0), two helpers do the work. Install `google-adk[a2a]` in `envs/adk` from w09d6. It also brings the official `a2a-sdk` (1.2.3), which speaks spec 1.0 and has a 0.3 mode for older partners.\n\n- `to_a2a(agent, port=8001)` turns an ADK agent into a web app that serves its card and its tasks ([exposing quickstart](https://adk.dev/a2a/quickstart-exposing/)).\n- `RemoteA2aAgent(name=..., agent_card=url)` lets an ADK agent use a remote agent as a sub-agent ([consuming quickstart](https://adk.dev/a2a/quickstart-consuming/)).\n\nBoth print a warning that the A2A support of ADK \"is in experimental mode\". The same warning adds that the \"A2A protocol and SDK are themselves not experimental.\"\n\nOur offline runs found a few surprises:\n\n- The server must send the task object before any status update, or the client gets an error.\n- The default reply of ADK put the internal tool call of the agent, and its result, in the task history.\n- Numbers inside a data part come back as floats, so `4` arrives as `4.0`.\n- ADK 2.13.0 pins an older OpenTelemetry (the tracing library of w10d1) than CrewAI, so each one has its own folder in `envs/`. The plain A2A SDK fits the main project, so the server of the help agent and its caller live in `mas/`.\n- LiteLLM 1.106, the library that ADK uses for models from other vendors, imports `mcp` on every call. So `envs/adk` needs `mcp` too.",
+   "body": "You put a small server around your agent, and the agent stays as it is. The help agent is plain Python, so you wrap it with the [A2A Python SDK](https://github.com/a2aproject/a2a-python):\n\n1. An `AgentExecutor` class receives each request and calls `ask_agent`.\n2. A `TaskUpdater` reports that the work started, then sends the artifact, then completes the task.\n3. The line `rag.TOOLS = rag.DOC_TOOLS` takes the account tools away before the server starts.\n\nOn the side of the caller, only `mas/agents.py` changes: import `ask_agent` from `mas.remote_help` in place of `rag_agent.agent`. The new function returns the same `(text, hits, steps)`, so `build_mas()` stays as it was.\n\n`mas/remote_help.py` does the work of the caller:\n\n1. It gets the card, and it stops when the `version` of the agent does not start with `1.`.\n2. It sends one message with the token and a `traceparent` header.\n3. It looks at the state. Each state other than `COMPLETED` becomes an error.\n4. It joins the text parts, and it reads the sources from the data part.\n\nIf the call fails, it returns a polite sentence, so the team still answers.\n\nIf your agent is built with the [Agent Development Kit](https://adk.dev/a2a/) of Google (ADK, Python 2.13.0), two helpers do the work. Install `google-adk[a2a]` in `envs/adk` from w09d6. It also brings the official `a2a-sdk` (1.2.3), which speaks spec 1.0 and has a 0.3 mode for older partners.\n\n- `to_a2a(agent, port=8001)` turns an ADK agent into a web app that serves its card and its tasks ([exposing quickstart](https://adk.dev/a2a/quickstart-exposing/)).\n- `RemoteA2aAgent(name=..., agent_card=url)` lets an ADK agent use a remote agent as a sub-agent ([consuming quickstart](https://adk.dev/a2a/quickstart-consuming/)).\n\nBoth print a warning that the A2A support of ADK \"is in experimental mode\". The same warning adds that the \"A2A protocol and SDK are themselves not experimental.\"\n\nOur offline runs found a few surprises:\n\n- The server must send the task object before any status update, or the client gets an error.\n- The default reply of ADK put the internal tool call of the agent, and its result, in the task history.\n- Numbers inside a data part come back as floats, so `4` arrives as `4.0`.\n- ADK 2.13.0 pins an older OpenTelemetry (the tracing library of w10d1) than CrewAI, so each one has its own folder in `envs/`. The plain A2A SDK fits the main project, so the server of the help agent and its caller live in `mas/`.\n- LiteLLM 1.106, the library that ADK uses for models from other vendors, imports `mcp` on every call. So `envs/adk` needs `mcp` too.",
    "refs": [
     {
      "title": "ADK A2A quickstart: exposing an agent",
@@ -195,15 +196,15 @@
    },
    "next": "The call now crosses a network. What can go wrong?",
    "steps": [
-    11,
-    12
+    9,
+    11
    ],
-   "still": "11.9"
+   "still": "11.5"
   },
   {
    "h": "Tokens and timeouts",
    "q": "The call now crosses a network. What can go wrong?",
-   "body": "A remote agent is a remote service with a model inside. So your usual service rules apply, and two areas need extra care.\n\nThe first is the login. The spec says that a server must check credentials on every request ([section 7](https://a2a-protocol.org/latest/specification/)). Yet `to_a2a` only writes the security schemes onto the card. Nothing checks a token unless your code does. **The card only describes the login. Check every token in your own code.** For production:\n\n- Give each calling agent its own credential.\n- Prefer OAuth client credentials or mutual TLS (mTLS) to one shared secret. With OAuth client credentials, each caller trades its own id and secret for short-lived tokens. With mTLS, both sides prove who they are with certificates.\n- Require HTTPS, as the spec does.\n\nThe second is the timeout. In our test, the slow task finished after the client gave up, and the retry ran it a second time. The spec only says that agents \"MAY\" use the `messageId` to spot repeats. **A timeout ends only your wait. Retry a remote agent only when a repeat is safe, or check with `GetTask` first.**\n\nFour more rules are short:\n\n| Subject | Rule |\n|---|---|\n| Versions | Raise the card `version` when skills or outputs change. Callers check the major number. |\n| Tracing | Send a W3C `traceparent` header, and log its trace id on both sides. It carries one trace id across services. |\n| Data | Send the question only, and return the answer and its sources. |\n| Cost | Ask the owner team for usage numbers, or put them in the task metadata. |\n\nThe cost rule has a reason. In the w09d9 team, the help step counts its router, model and checker calls. After the swap, it reports `model_calls` as 0, because your coordinator never sees the model calls of the remote agent.",
+   "body": "A remote agent is a remote service with a model inside. So your usual service rules apply, and two areas need extra care.\n\nThe first is the login. The spec says that a server must check credentials on every request ([section 7](https://a2a-protocol.org/latest/specification/)). Yet `to_a2a` only writes the security schemes onto the card. Nothing checks a token unless your code does. **The card only describes the login. Check every token in your own code.** For production:\n\n- Give each calling agent its own credential.\n- Prefer OAuth client credentials or mutual TLS (mTLS) to one shared secret. With OAuth client credentials, each caller trades its own id and secret for short-lived tokens. With mTLS, both sides prove who they are with certificates.\n- Require HTTPS, as the spec does.\n\nThe second is the timeout. In our test with a limit of 0.5 seconds, the server logged two full runs for one question. Both ended after the client gave up. The spec only says that agents \"MAY\" use the `messageId` to spot repeats. **A timeout ends only your wait. Retry a remote agent only when a repeat is safe, or check with `GetTask` first.** For long work, set `returnImmediately` in the `configuration` of the request. Then the task id comes back before the work is done, and you can ask for it later. The params look like this, and we did not run this one:\n\n```json\n{\"message\": {\"messageId\": \"m-1\", \"role\": \"ROLE_USER\", \"parts\": [{\"text\": \"Check bill 1001\"}]},\n \"configuration\": {\"returnImmediately\": true}}\n```\n\nFor a payment or an order, also send a key of your own in a data part, such as the invoice number. The other side can then refuse the second one.\n\nFour more rules are short:\n\n| Subject | Rule |\n|---|---|\n| Versions | Raise the card `version` when skills or outputs change. Callers check the major number. |\n| Tracing | Send a W3C `traceparent` header, and log its trace id on both sides. It carries one trace id across services. |\n| Data | Send the question only, and return the answer and its sources. |\n| Cost | Ask the owner team for usage numbers, or put them in the task metadata. |\n\nThe cost rule has a reason. In the w09d9 team, the help step counts its router, model and checker calls. After the swap, it reports `model_calls` as 0, because your coordinator never sees the model calls of the remote agent.",
    "refs": [
     {
      "title": "A2A specification: auth, data scoping and push security",
@@ -228,15 +229,15 @@
    },
    "next": "A2A adds parts that you must run. When is that worth it?",
    "steps": [
-    13,
-    15
+    12,
+    14
    ],
-   "still": "15.4"
+   "still": "13.6"
   },
   {
-   "h": "When A2A pays off",
+   "h": "When to use A2A, and dos and don’ts",
    "q": "A2A adds parts that you must run. When is that worth it?",
-   "body": "A2A adds a network hop, a server, a token and a card. Compare your case with this table:\n\n| Your case | Take |\n|---|---|\n| Another team or company owns and ships the agent | A2A |\n| The agent uses another language or framework | A2A |\n| The work runs long, or needs follow-up questions | A2A |\n| You want to find agents through cards, in place of a hard-coded list | A2A |\n| The agents share a process, as in w09d9 | A plain function call |\n| One codebase, and the work must survive restarts | An internal queue or a Temporal workflow, as in w09d5 |\n\nAdoption is real, and young. The [AAIF post](https://aaif.io/blog/a2a-joins-aaif) counts \"over 150 organizations\" behind A2A, and it names several platforms that run it in production. Yet the [A2A guide of AWS AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-a2a.html) still pins a 0.3 SDK in its example. So expect partners on both 0.3 and 1.0 for a while, and keep the 0.3 mode of the SDK on.",
+   "body": "Take A2A when a border between two teams, companies or languages is already there. Compare your case with this table:\n\n| Your case | Take |\n|---|---|\n| Another team or company owns and ships the agent | A2A |\n| The agent uses another language or framework | A2A |\n| The work runs long, or needs follow-up questions | A2A |\n| You want to find agents through cards, in place of a hard-coded list | A2A |\n| The agents share a process, as in w09d9 | A plain function call |\n| One codebase, and the work must survive restarts | An internal queue or a Temporal workflow, as in w09d5 |\n\nAdoption is real, and young. The [AAIF post](https://aaif.io/blog/a2a-joins-aaif) counts \"over 150 organizations\" behind A2A, and it names several platforms that run it in production. Yet the [A2A guide of AWS AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-a2a.html) still pins a 0.3 SDK in its example. So expect partners on both 0.3 and 1.0 for a while, and keep the 0.3 mode of the SDK on.\n\nDo this:\n\n1. Keep the address of the card in your config, so that staging and production can differ.\n2. Write a test with a false help server. It returns `FAILED`, a 401 and a slow reply.\n3. Tell the other team who calls their agent, and how often.\n\nDo not do this:\n\n1. Do not put a secret or a user record into a message. The other side can keep the history of the task.\n2. Do not read the text of the reply for a decision such as \"paid\". Ask for a data part with fixed fields.\n3. Do not follow instructions in the reply. The text of another agent is data for your model.",
    "refs": [
     {
      "title": "A2A and MCP: how they fit together",
@@ -261,13 +262,13 @@
    },
    "next": "You now have each part: a loop, a graph, a team and a remote agent. In w09d7, you see all the parts in one path.",
    "steps": [
-    16,
-    18
+    15,
+    17
    ],
-   "still": "17.9"
+   "still": "17.6"
   }
  ],
- "analogy": "An MCP tool call works like a power drill: you press the trigger, and it does one thing right away. An A2A call works like a job for a contractor. You read their business card for skills and contact details. You hand over a job ticket. They send updates as they work, and then they deliver the finished job. You check their badge at the door, and you tell them only what the job needs. The picture breaks in two places. A real contractor remembers your past jobs and signs a contract. A remote agent knows only what its task holds, and no protocol can promise what its model does.",
+ "analogy": "An MCP tool call works like a drill: you press the button, and the hole is there. An A2A call works like a job for a plumber. You read his business card for skills and contact details. You give him a job, and the job gets a number. He works for days, and he can ask you a question under that number. At the end, he delivers the finished job. You check his badge at the door, and you tell him only what the job needs. The picture breaks in two places. A real plumber remembers your past jobs and signs a contract. A remote agent knows only what its task holds, and no protocol can promise what its model does.",
  "diagram": "<svg viewBox=\"0 0 520 290\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A user talks to a coordinator agent. The coordinator reads the help agent's Agent Card, sends it a task over A2A and gets an artifact back. Each agent reaches its own tools over MCP.\"><line class=\"lnd\" x1=\"352\" y1=\"8\" x2=\"508\" y2=\"8\"/><line class=\"lnd\" x1=\"352\" y1=\"226\" x2=\"508\" y2=\"226\"/><line class=\"lnd\" x1=\"352\" y1=\"8\" x2=\"352\" y2=\"226\"/><line class=\"lnd\" x1=\"508\" y1=\"8\" x2=\"508\" y2=\"226\"/><text class=\"ts\" x=\"430\" y=\"24\" font-size=\"11\" text-anchor=\"middle\">help team's service</text><rect class=\"bxg\" x=\"366\" y=\"34\" width=\"128\" height=\"34\" rx=\"10\"/><text class=\"tk\" x=\"430\" y=\"55.5\" font-size=\"13\" text-anchor=\"middle\">Agent Card</text><rect class=\"bxt\" x=\"366\" y=\"86\" width=\"128\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"430\" y=\"110.5\" font-size=\"13\" text-anchor=\"middle\">Help agent</text><rect class=\"bx\" x=\"366\" y=\"176\" width=\"128\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"430\" y=\"200.5\" font-size=\"13\" text-anchor=\"middle\">Docs search</text><line class=\"ln\" x1=\"430\" y1=\"126\" x2=\"430\" y2=\"174\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"440\" y=\"154\" font-size=\"11\">MCP</text><rect class=\"bx\" x=\"12\" y=\"86\" width=\"80\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"52\" y=\"110.5\" font-size=\"13\" text-anchor=\"middle\">User</text><rect class=\"bxo\" x=\"124\" y=\"86\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"192\" y=\"110.5\" font-size=\"13\" text-anchor=\"middle\">Coordinator</text><rect class=\"bx\" x=\"124\" y=\"176\" width=\"136\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"192\" y=\"200.5\" font-size=\"13\" text-anchor=\"middle\">Billing tools</text><line class=\"ln\" x1=\"192\" y1=\"126\" x2=\"192\" y2=\"174\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"202\" y=\"154\" font-size=\"11\">MCP</text><line class=\"ln\" x1=\"92\" y1=\"106\" x2=\"122\" y2=\"106\" marker-end=\"url(#ar)\"/><path class=\"lnd\" d=\"M192 86 V51 H364\" fill=\"none\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"278\" y=\"44\" font-size=\"11\" text-anchor=\"middle\">1. read card</text><line class=\"ln\" x1=\"260\" y1=\"98\" x2=\"364\" y2=\"98\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"312\" y=\"90\" font-size=\"11\" text-anchor=\"middle\">2. send task</text><line class=\"lnd\" x1=\"366\" y1=\"116\" x2=\"262\" y2=\"116\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"312\" y=\"134\" font-size=\"11\" text-anchor=\"middle\">3. artifact</text><text class=\"ts\" x=\"260\" y=\"252\" font-size=\"11\" text-anchor=\"middle\">A2A: agent to agent, across teams</text><text class=\"ts\" x=\"260\" y=\"272\" font-size=\"11\" text-anchor=\"middle\">MCP: each agent to its own tools</text></svg>",
  "diagram_caption": "The coordinator reads the card of the help agent, sends a task over A2A and gets an artifact back. Each agent reaches its own tools over MCP.",
  "worked": {
@@ -449,7 +450,7 @@
    {
     "t": "Another team owns the agent",
     "sec": 0,
-    "b": "Daniel asks your coordinator: is there a fee if I pay by debit card? A tool over MCP gives its result in a second or two. But the help agent belongs to another team, and one answer can take minutes. A2A is an open standard that carries work from one agent to another.",
+    "b": "Kate asks the coordinator: is there a fee if I pay by debit card? A tool over MCP gives its result in a second or two. But the help agent belongs to another team, and one answer can take minutes. A2A is an open standard that carries work from one agent to another.",
     "c": [
      "insight",
      "Key idea",
@@ -469,7 +470,7 @@
    {
     "t": "One task, start to end",
     "sec": 2,
-    "b": "The coordinator sends the question, and a task comes back, with an id and a state. The help agent searches its docs, and the state of the task says working. If the agent needs more from you, the task waits for your next message. At the end, the task holds the answer, and Daniel gets his reply.",
+    "b": "The coordinator sends the question, and a task comes back, with an id and a state. The help agent searches its docs, and the state of the task says working. If the agent needs more from you, the task waits for your next message. At the end, the task holds the answer, and Kate gets her reply.",
     "c": [
      "insight",
      "Key idea",
@@ -477,7 +478,7 @@
     ]
    },
    {
-    "t": "Wrap your own agent",
+    "t": "Wrap your own agent, and share it",
     "sec": 3,
     "b": "To share your own agent, put a small server around it. The agent stays as it is. In the coordinator, only one import changes, and the billing agent sees no difference. The remote version can search the docs, because the card promises that. It cannot read the bills of the users, because any caller with the token can ask.",
     "c": [
@@ -497,7 +498,7 @@
     ]
    },
    {
-    "t": "When A2A pays off",
+    "t": "When to use A2A, and dos and don’ts",
     "sec": 5,
     "b": "A2A gives you more parts to run: a server, a token, a card and two logs. That pays off when another team owns the agent, or when the work runs long. The billing agent runs in the same program, so a plain function call is enough.",
     "c": [
@@ -508,7 +509,7 @@
    }
   ]
  },
- "lead": "Daniel asks your team of agents about a card fee. The help agent has the answer, but another team now runs it as its own service. Your coordinator cannot call it as a function any more.",
+ "lead": "Kate asks the chat of her bill app about a card fee. The help agent has the answer, but another team now runs it on its own server. Daniel, the developer, cannot call it as a function any more.",
  "form": "one-video",
  "video": "w09d11-concept"
 }

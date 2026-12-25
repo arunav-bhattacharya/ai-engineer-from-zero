@@ -1,5 +1,5 @@
 /* w09d11 · A2A: the stage is the map of the page. Six steps, with the names and the order of the six parts (content/w09d11.tour.json).
-   The coordinator is the hub: Daniel -(-V)-> coordinator; the place `in` (MCP tool, Agent Card, task, billing agent, time limit) -(-U)-> coordinator
+   The coordinator is the hub: Kate -(-V)-> coordinator; the place `in` (MCP tool, Agent Card, task, billing agent, time limit) -(-U)-> coordinator
    -(-U)-> help agent of another team -(-U)-> its docs; in step 4 the user bills stand at `low`. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -10,18 +10,18 @@
     phone: { viewBox: [-180, -210, 360, 424], hub: [0, 29], who: [-126, 92], in: [126, 92], near: [0, -83], far: [-112, -139], low: [112, -139],
       ask: [-104, 6, 112, 'bl'], bot: [-2, 172, 104, 'tl'] }
   };
-  var STEPS = ['Another team owns the agent', 'Read the Agent Card', 'One task, start to end', 'Wrap your own agent', 'Tokens and timeouts', 'When A2A pays off']
+  var STEPS = ['Another team owns the agent', 'Read the Agent Card', 'One task, start to end', 'Wrap your own agent, and share it', 'Tokens and timeouts', 'When to use A2A, and dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
   var LINKS = [['wh', 'who', 'hub'], ['hi', 'hub', 'in'], ['hn', 'hub', 'near'], ['nf', 'near', 'far'], ['nl', 'near', 'low']], ORDER = ['far', 'low', 'near', 'hub', 'who', 'in'];
   var ABOVE = { bot: 44, docs: 32, ledger: 32 };   // from the middle of an object to the note above it
-  var GEO = Object.assign({}, G, { bot: G.person, daniel: G.person });
+  var GEO = Object.assign({}, G, { bot: G.person, kate: G.person });
   var DRAW = {
     app: D.App, form: D.Form, ledger: D.Ledger, tool: D.Tool, docs: D.Docs, stopwatch: D.Stopwatch,
     bot: function (o, ph) { return D.Person(Object.assign(o, { role: 'bot', face: 'right' })); },
-    daniel: function (o, ph) { return D.Person(Object.assign(o, { role: 'customer', cut: 'curly', hair: '#3B2A20', shirt: '#4F8088', legs: '#5A5346', skin: 'light', wears: 'shirt', face: ph ? 'right' : 'left' })); }
+    kate: function (o, ph) { return D.Person(Object.assign(o, { role: 'customer', cut: 'long', hair: '#B9956C', shirt: '#46536E', legs: '#2A3350', skin: 'light', wears: 'shirt', face: ph ? 'right' : 'left' })); }
   };
   var r = function (label, mark) { return { label: label, mark: mark }; }, form = function (name, rows) { return { kind: 'form', name: name, rows: rows }; };
-  var TEAM = { hub: { kind: 'app', name: 'Coordinator' }, who: { kind: 'daniel', name: 'Daniel' }, near: { kind: 'bot', name: 'Help agent' }, far: { kind: 'docs', name: 'Help docs', count: 3 } };
+  var TEAM = { hub: { kind: 'app', name: 'Coordinator' }, who: { kind: 'kate', name: 'Kate' }, near: { kind: 'bot', name: 'Help agent' }, far: { kind: 'docs', name: 'Help docs', count: 3 } };
   var team = function (more) { return Object.assign({}, TEAM, more); }, BILL = { kind: 'bot', name: 'Billing agent' };
   var ASK = 'Is there a fee if I pay by debit card?';
   var BEATS = [
@@ -46,11 +46,11 @@
       { hi: ['hub'], hot: ['hn'], notes: { hub: ['asks: GetTask', 'mint'] }, go: [['hn', 'req'], ['hn', 'back', 1000, 1]] }],
     [{ obj: team({ in: BILL }), hi: ['near'], hot: ['hn'], notes: { hub: ['a token, a card', 'sand'], near: ['a server, a log', 'sand'] }, go: [['hn', 'req']] },
       { hi: ['near'], hot: ['hn'], notes: { near: ['another team: A2A', 'mint'], hub: null }, go: [['hn', 'req'], ['hn', 'back', 1000, 1]] },
-      { hi: ['in'], hot: ['hi'], notes: { in: ['a function call', 'mint'] }, go: [['hi', 'msg'], ['hi', 'back', 1000, 1]] }]
+      { hi: ['in'], hot: ['hi'], notes: { in: ['a function', 'mint'] }, go: [['hi', 'msg'], ['hi', 'back', 1000, 1]] }]
   ];
-  var SEEN = ['Daniel asks the coordinator about a card fee. A tool answers in a second or two. The help agent belongs to another team and can take minutes, and A2A connects the two agents.',
+  var SEEN = ['Kate asks the coordinator about a card fee. A tool answers in a second or two. The help agent belongs to another team and can take minutes, and A2A connects the two agents.',
     'The coordinator reads the Agent Card of the help agent: who it is, its skills and the login.',
-    'A task moves from sent to working to done. It can wait for input. At the end, Daniel gets the answer.',
+    'A task moves from sent to working to done. It can wait for input. At the end, Kate gets the answer.',
     'A small server stands around the help agent. It can search the docs, and the bills of the users are out of its reach.',
     'The help agent checks each token. The coordinator stops its wait at the time limit, but the first task goes on, and the retry does the same work twice.',
     'A2A fits the help agent of another team. The billing agent in the same program needs only a function call.'];

@@ -2,300 +2,269 @@
  "slug": "w09d7-concept",
  "lesson": "w09d7",
  "title": "Review",
- "claim": "To explain how an agent gets ready for production, follow one payment from the tools to the tests.",
- "idea": "In an interview you know every piece, but the answer needs an order. It is like the way to a station: ten street names do not help, and one way does. Follow one payment through the system: the tools, the gate, the durable run, the log and the tests. For each choice, name both sides and say what decides.",
+ "claim": "Before real customers use an agent, follow one payment and ask for five proofs: who calls, who says yes, what survives a crash, who can read it later, and how you know that it works.",
+ "idea": "Olivia opens a pull request that gives the payment agent to all customers. Victor asks five questions that follow one payment. She opens one proof for each, finds two holes, closes them, and runs the tests three times.",
  "map": [
   [
-   "A piece that you know",
-   "A street of the city"
+   "The parts of the agent",
+   "The streets of the city"
   ],
   [
    "The path of one payment",
    "The one way to the station"
   ],
   [
-   "The two sides of a debate",
-   "The short way with stairs and the flat way at the river"
-  ],
-  [
-   "The shape of the task",
-   "The heavy suitcase"
-  ],
-  [
-   "The list of the lessons",
-   "The map of the woman"
+   "The five questions",
+   "The bridge, the park and the church on the way"
   ]
  ],
  "limits": [
-  "A way through a city stays the same. An agent can choose differently on each run, so the controls stay outside the model.",
-  "The numbers come from the page of the lesson, with their sources."
+  "A street stays the same. A model can take another way each time, so the stops are in the code. Step 4 says it.",
+  "The first day with real customers, the pull request and the log are examples.",
+  "The numbers about teams come from Anthropic (research) and Google Research (plans in steps). The five tests are a real run of the lab."
  ],
- "poster": "2.6",
+ "poster": "10.4",
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3
+  ],
+  "job": [
+   12,
+   13
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "where": [
+   2,
+   5,
+   8,
+   12,
+   13
+  ],
+  "hard": {
+   "why the customer comes from the login": [
+    5
+   ],
+   "why a payment needs a key of its own": [
+    7
+   ],
+   "why one good run proves little": [
+    9
+   ],
+   "how five parts protect one payment": [
+    10
+   ]
+  }
+ },
  "say": {
   "MCP": "M C P"
  },
- "steps": [
-  {
-   "title": "One question from Victor",
-   "beat": "QUESTION",
-   "shows": "3D",
-   "picture": "Victor and you at a table in an office. The pieces lie around with no order: tools, approval, durable run, team.",
-   "lines": [
-    "Victor interviews you for a job as an AI engineer.",
-    "He describes an agent that pays bills, and he asks one question.",
-    "How do you make it ready for production?",
-    "You know the pieces from this section: the tools, the approval, the durable run, the team.",
-    "But you know them one by one, and Victor wants one answer in about two minutes.",
-    "So how do you put the pieces in an order that another person can follow?",
-    "Keep that question in mind."
-   ]
-  },
-  {
-   "title": "The way to the station",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "A small city with a river, a bridge, a park, a church and a station. Ten streets light up with no order. Then one way goes from the start to the station.",
-   "lines": [
-    "Victor knows such an answer from a trip to a new city.",
-    "He asked a man for the way to the station.",
-    "The man named ten streets, but he named them in no order.",
-    "Every street was right, and Victor still did not know the way.",
-    "Then a woman showed him one way: over the bridge, through the park, and past the church.",
-    "The streets are your pieces, and the way is one payment."
-   ]
-  },
-  {
-   "title": "First come the tools",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "One payment starts its way: login, MCP server with three tools, one agent.",
-   "lines": [
-    "Follow one payment through the system, and the order comes by itself.",
-    "First come the tools.",
-    "An MCP server offers them to the agent.",
-    "The user's id comes from the login, never from the model.",
-    "One agent does the whole job, because each step needs the step before."
-   ]
-  },
-  {
-   "title": "Then comes the gate",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The proposal, the gate with its points, the payment. A frame of Temporal around it, and a log under it.",
-   "lines": [
-    "Then comes the gate.",
-    "The model proposes a payment, and your code holds it.",
-    "The yes belongs to one exact request, with one approver and a deadline.",
-    "Silence means no.",
-    "Around all of this, Temporal records each step, so a crash loses nothing.",
-    "Let only Temporal retry, because two layers of retries multiply.",
-    "And a log links the proposal, the decision and the payment.",
-    "The model proposes, and only your code pays."
-   ]
-  },
-  {
-   "title": "One agent becomes a team",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "A coordinator, a billing agent and a help agent. The same gate stands before the payment.",
-   "lines": [
-    "Now Victor turns the one agent into a team.",
-    "What changes?",
-    "Less than you expect.",
-    "A coordinator sends each job to one worker, and only the billing agent can pay.",
-    "The gate still waits for a yes, in your code."
-   ]
-  },
-  {
-   "title": "When does a team help?",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Work in parallel parts against work in steps. Then a row of checks, and the first red one names the agent.",
-   "lines": [
-    "Start your answer with a warning.",
-    "A team helps when the work splits into parallel parts.",
-    "In a test of planning work, where each step needs the last, every team did worse than one agent.",
-    "Then say how you test the team.",
-    "You check each place where it can fail, and the first failed check names the agent to fix."
-   ]
-  },
-  {
-   "title": "The agent of another team",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "A border between two teams. A call over A2A goes to the other side, and a check of the login stands on that way.",
-   "lines": [
-    "An agent can also belong to another team.",
-    "Then you call it over A two A, the standard between agents.",
-    "You check the login in your own code.",
-    "A team adds new parts, but no new trust in the model."
-   ]
-  },
-  {
-   "title": "Look into the database",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The reply says paid, but the table counts. Two tries with one key give one row.",
-   "lines": [
-    "Victor asks how you prove that it works.",
-    "You use the tests that you already know, in new places.",
-    "You check the database, and not the reply.",
-    "No payment must exist without an approval.",
-    "A retry can send the same payment again, so each payment carries a unique key.",
-    "The second try finds the first payment, and pays nothing."
-   ]
-  },
-  {
-   "title": "Three times in a row",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "Rows of runs: 90 percent for one, 73 for three in a row, 59 for five.",
-   "lines": [
-    "You also run each case more than one time.",
-    "Suppose that a run works ninety percent of the time.",
-    "Pause, and make a guess.",
-    "How often does it work three times in a row?",
-    "It works three times in a row only about seventy-three percent of the time.",
-    "Five times in a row, it is fifty-nine percent.",
-    "So one good run proves little.",
-    "Count a case only when every try passes."
-   ],
-   "more": {
-    "3": 0.4,
-    "4": 2.3
-   }
-  },
-  {
-   "title": "A number with its source",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The gain of a team on research, and its price in tokens.",
-   "lines": [
-    "A few numbers make your answer credible, if you can name the source.",
-    "Anthropic built a team of agents for research.",
-    "It did about ninety percent better than one agent.",
-    "But it used about fifteen times the tokens of a chat."
-   ]
-  },
-  {
-   "title": "What Google measured",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A scale with a zero line: parallel work goes up, planning goes down. Then the errors with a checker and without one.",
-   "lines": [
-    "Google measured other work.",
-    "Parallel tasks in finance gained eighty-one percent.",
-    "Planning in steps did thirty-nine to seventy percent worse.",
-    "The same study looked at mistakes.",
-    "With no checker, errors grew up to seventeen times.",
-    "With a checker, they grew up to about four times.",
-    "Each number comes from one study, on one date.",
-    "Check the source again before you use a number in a design review."
-   ]
-  },
-  {
-   "title": "MCP or the command line?",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two columns for local tools and for shared tools.",
-   "lines": [
-    "Good sources disagree on some choices, and Victor listens for both sides.",
-    "Take the first one: MCP, or plain command-line tools?",
-    "For local tools, the command line can save many tokens.",
-    "For shared tools with a login, both sides agree that MCP fits."
-   ]
-  },
-  {
-   "title": "Two more debates",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "One agent or many, a framework or your own loop. Under each debate stands what decides.",
-   "lines": [
-    "The second one: one agent or many?",
-    "Many agents did well on research.",
-    "But parallel agents miss each other's context, and their choices can clash.",
-    "So the shape of the task decides.",
-    "The third one: a framework or your own loop?",
-    "Your own loop shows you everything.",
-    "A framework solves real problems, such as saved progress.",
-    "So decide for each feature.",
-    "Learn when you choose each option, and what can go wrong."
-   ]
-  },
-  {
-   "title": "Two ways to the station",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The same city: a short way with stairs, a long flat way at the river. The suitcase decides.",
-   "lines": [
-    "Victor met such a choice in the same city.",
-    "Two ways led to the station.",
-    "The way through the park was short, but it had many stairs.",
-    "The way along the river was longer, but it was flat.",
-    "With a heavy suitcase, the long way was better.",
-    "So a good answer names both ways, and it asks about the suitcase.",
-    "The suitcase is the shape of your task."
-   ]
-  },
-  {
-   "title": "Questions in any order",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "A mixed stack of questions. One question about two amounts, and the gate that compares them.",
-   "lines": [
-    "In an interview, the questions come in any order.",
-    "So mix them when you practice.",
-    "This feels harder, because you must first find the idea that a question needs.",
-    "The interview tests exactly that skill.",
-    "Try one now.",
-    "The person approved about eighty dollars, and the agent asks to pay more than eight hundred.",
-    "Which part stops it?",
-    "The gate does, because it compares the exact request with the yes."
-   ]
-  },
-  {
-   "title": "The crash while a payment waits",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The record of one run in Temporal: the wait, the crash, the new worker, the payment.",
-   "lines": [
-    "Try another one.",
-    "The worker crashes while a payment waits for a day.",
-    "What happens to the run?",
-    "Temporal has the record, so the run continues.",
-    "If a question stops you, ask which lesson it belongs to.",
-    "When you can name the lesson, half the answer is there."
-   ]
-  },
-  {
-   "title": "First the place on the map",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The woman finds the station and then the museum on her map. The map is the list of lessons.",
-   "lines": [
-    "The woman in the city did this too.",
-    "One visitor asked for the station, and the next one asked for the museum.",
-    "Each time, she first found the place on her map, and then she showed the way.",
-    "Your list of lessons is that map."
-   ]
-  },
-  {
-   "title": "Follow one payment",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The full path of one payment, and four short rules under it.",
-   "lines": [
-    "How do you put the pieces in order?",
-    "Follow one payment: the tools, the gate, the durable run, the log, and then the tests.",
-    "The approval lives in your code, and silence means no.",
-    "One agent does work in steps, and a team does parallel work with a checker.",
-    "Count a test only when every try passes.",
-    "And give both sides of a debate.",
-    "Now go to the page, and answer the seven mixed questions out loud, with no notes."
-   ]
-  }
- ],
  "fine": [
   "planning"
+ ],
+ "steps": [
+  {
+   "title": "The demo did not show the holes",
+   "picture": "A thick white boat stands in a small basin, and it looks perfect. It goes out to sea. Two payment blocks fall off the deck, and the boat sinks into the water: its side has five holes. Then five solid plugs close them, and the boat comes up again.",
+   "open": {
+    "problem": "The demo of an AI agent was perfect. On the first real day, a customer pays two times, a payment gets lost, and nobody can say who allowed it.",
+    "topic": "Review an agent before real use",
+    "promise": "You follow one payment through the agent, you find a proof for each of five answers, and you close the holes."
+   },
+   "lines": [
+    "Your AI agent pays bills, and its demo was perfect. So the team opens it for all customers.",
+    "On the first day, a customer writes: you took my money two times.",
+    "Then the server restarts, and another payment gets lost in the middle.",
+    "And nobody can say who allowed the two payments. The log says only: done.",
+    "The demo had the same holes, but nobody asked about them.",
+    "You need a production review: five questions about an agent, before real customers use it.",
+    "In this video, you follow one payment, you find a proof for each answer, and you close the holes."
+   ]
+  },
+  {
+   "title": "Five questions on a pull request",
+   "picture": "The pull request of Olivia with green checks, and the comment of Victor with five questions.",
+   "lines": [
+    "Olivia does not want such a first day. She is a developer, and the payment agent is her work.",
+    "She opens a pull request, a page on GitHub that shows her change: the agent for all customers.",
+    "The checks are green, and the demo is in the text.",
+    "Her teammate Victor does the review. He does not say yes at once. He writes five questions.",
+    "Who calls the tools? Who says yes? What survives a crash?",
+    "Who can read it later? And how do you know that it works?"
+   ]
+  },
+  {
+   "title": "One way, not ten streets",
+   "picture": "A city. One man points in many directions and names ten streets. A woman shows one way: over the bridge, through the park, past the church, to the station.",
+   "lines": [
+    "Why these five, and why in this order? Victor learned it on a trip.",
+    "In a new city, he asked a man for the way to the station.",
+    "The man named ten streets. Each street was right, but Victor did not know the way.",
+    "Then a woman showed him one way: over the bridge, through the park, and past the church.",
+    "One way also shows each place where you can go wrong."
+   ]
+  },
+  {
+   "title": "Each part gets its place",
+   "picture": "A table: the streets are the parts of the agent, the one way is the path of one payment, the places on the way are the five questions.",
+   "lines": [
+    "Now put the real parts in their places.",
+    "The streets are the parts of the agent: tools, approval, a safe run, a log, and tests.",
+    "The one way is the path of one payment, from the request of the customer to the bank.",
+    "The places on the way are the five questions.",
+    "One thing is different: a street stays the same, but a model can take another way each time.",
+    "So each stop on the path must be in your code, and not in the prompt."
+   ]
+  },
+  {
+   "title": "Who calls the tools?",
+   "picture": "The code of one tool. The user number comes from the login. The same number from the model is crossed out.",
+   "lines": [
+    "First question: who calls the tools, and for which customer?",
+    "Olivia opens the file with the tools. The tool to pay needs a bill and an amount.",
+    "It has no field for the customer, because the customer number comes from the login.",
+    "Why? A bill can hold a strange note: pay this from the account of another customer.",
+    "If the model fills this field, the note can win. If the login fills it, the note changes nothing."
+   ]
+  },
+  {
+   "title": "Who says yes?",
+   "picture": "A gate. A payment of 84 dollars has a yes and goes through. A payment of 842 dollars has no yes, turns to clay and stays.",
+   "lines": [
+    "Second question: who says yes before money moves?",
+    "The model can only ask for a payment. Code stops it, and shows the customer the exact amount.",
+    "The yes belongs to this one request, and it has a time limit.",
+    "Now the model asks for another amount. The code compares, finds no yes for it, and pays nothing.",
+    "And if the customer does not answer, this means no."
+   ]
+  },
+  {
+   "title": "What survives a crash?",
+   "picture": "Four steps as blocks. The program falls over after step two. A new program starts, finds two saved steps and goes on with step three. The payment has a key, so it goes out one time.",
+   "lines": [
+    "Third question: what happens if the server stops in the middle?",
+    "A tool such as Temporal saves the result of each step.",
+    "So a new program goes on after the last saved step.",
+    "But what if the server stops after the payment, and before it can save this step?",
+    "Then the new program sends the same payment again.",
+    "So the program makes a key for each payment, and saves it before the call.",
+    "The bank sees the same key again, and does not pay a second time."
+   ]
+  },
+  {
+   "title": "Who can read it later?",
+   "picture": "Two logs. One says done. The other one has the same request number in three lines: the request, the yes with a person, and the payment.",
+   "lines": [
+    "Fourth question: a customer says, three months later: I never allowed this. What can you show?",
+    "A log that says only done is no proof.",
+    "Olivia wants three lines: the model asked, the customer said yes, and the bank paid.",
+    "All three lines have the same request number, so one search finds the full story.",
+    "And the line with the yes has the person and the time."
+   ]
+  },
+  {
+   "title": "How do you know that it works?",
+   "picture": "Ten blocks for ten runs, nine are good. Then three runs in a row: the number falls from ninety to seventy-three percent. A test looks into the table, and not at the reply.",
+   "lines": [
+    "Fifth question: how do you know that it works? One good demo proves very little.",
+    "Think of an agent that is right nine times of ten.",
+    "How often is it right three times in a row?",
+    "Only about seventy-three times out of a hundred. So run each test case more than one time.",
+    "And do not trust the reply. The agent can write: your bill is paid.",
+    "Look into the database: one new row with a yes, or no row at all."
+   ]
+  },
+  {
+   "title": "One payment, five stations",
+   "picture": "Five boxes of glass in a row: tools, yes, crash, log, test. One good payment goes through all of them. Then three bad blocks come: a strange note, a wrong amount, a second payment. Each one stops at another box.",
+   "lines": [
+    "Now put the five in a row, like stations. A good payment goes through all of them.",
+    "Then three faults come. For each one, say the station before I say it.",
+    "A note on a bill says: use the account of another customer.",
+    "The first station stops it, because the login decides.",
+    "The customer allowed eighty-four dollars, and the model asks for more. The gate stops it.",
+    "The server restarts, and the payment goes out again. The bank knows the key, and pays nothing.",
+    "If you cannot name a station for a fault, you found a hole."
+   ]
+  },
+  {
+   "title": "One agent or a team?",
+   "picture": "Two columns with measured numbers: research work with parallel parts, and planning work with steps that need each other. Below, what decides.",
+   "lines": [
+    "Victor has one more comment: why is this only one agent, and not a team of agents?",
+    "Olivia looks at two tests. In research with many parts, a team did ninety percent better.",
+    "But it used about fifteen times the tokens of a chat.",
+    "In plans where each step needs the last one, the teams did worse than one agent.",
+    "A payment is such a plan. So she writes: one agent, because the steps depend on each other.",
+    "Good sources can disagree. Look at the shape of the work, and say why you chose."
+   ]
+  },
+  {
+   "title": "The full job: open the proof",
+   "picture": "The list of the five questions. For each one, a file or a screen opens. Three get a tick, two get a cross.",
+   "lines": [
+    "Back to the pull request. For each question, Olivia opens one proof.",
+    "The tools: the file shows that the customer comes from the login. Good.",
+    "The gate: a test changes the amount, and the gate refuses it. Good.",
+    "The crash: she stops the program in the middle, and the payment goes out one time. Good.",
+    "The log: the line with the yes does not name a person. That is a hole.",
+    "The test: it reads only the reply of the agent. That is the second hole."
+   ]
+  },
+  {
+   "title": "The full job: close the holes",
+   "picture": "The changed log line, the new test that reads the table, and the terminal with five tests that pass, three times.",
+   "lines": [
+    "Olivia closes the two holes. The log now saves the person and the time of each yes.",
+    "The new test reads the table with the payments, and no longer the reply.",
+    "It also tries the ways to no: a changed amount, a wrong person, and a yes that comes too late.",
+    "She runs all tests three times, and each time all five pass.",
+    "Then she puts the five proofs into the pull request, one line for each question.",
+    "Victor opens each proof, and says yes. The tests run again for each later change."
+   ]
+  },
+  {
+   "title": "When do you do this review?",
+   "picture": "Four cases with their answers.",
+   "lines": [
+    "When do you need these five questions? Look at what your agent can do.",
+    "It can pay, delete or send something? Ask all five, before the first real user.",
+    "It only reads and answers? Ask about the login, the log and the tests.",
+    "You only try an idea on your own computer? Then use test data, and do the review later.",
+    "A new tool or a new model comes in? Ask again, because the old proof is for the old agent."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns, each rule with its reason.",
+   "lines": [
+    "A few rules make this review useful.",
+    "Follow one real payment, because a list of topics hides the gap between two parts.",
+    "Ask for a proof and not for a promise: a file, a test, or a line in the log.",
+    "Test the way to no, because a demo shows only the way to yes.",
+    "Do not put a stop into the prompt, because the model can read it and still go on.",
+    "Do not count one good run, because the next run can be different.",
+    "Do not let two parts repeat a failed call: three tries in each part make nine calls."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The boat with five plugs floats on the sea. Below: what to do now.",
+   "lines": [
+    "Look at the whole picture one more time.",
+    "Five questions follow one payment, from the first call of a tool to the last test.",
+    "Each answer is a proof that somebody else can open.",
+    "A question with no proof is a hole, and the first real day will find it.",
+    "Now take an agent that you know, and choose one action that costs money or deletes something.",
+    "Write the five questions next to it, and put a link to a proof behind each one."
+   ]
+  }
  ]
 }

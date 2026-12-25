@@ -3,129 +3,155 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w09d10.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "The right words, the wrong bill",
+   "title": "The wrong bill got the money",
    "beats": [
     {
-     "text": "Olivia asks a team of agents to check a failed payment, and to pay that bill again."
+     "text": "A customer asks for a second try of a failed payment."
     },
     {
-     "text": "The coordinator says done, but the payments table shows money for the wrong bill."
+     "text": "The team answers: done."
     },
     {
-     "text": "So score the end state first, and then each place where the team can fail."
+     "text": "But the money lies in the box of the power bill."
     }
    ],
    "rule": [
-    "insight",
-    "Key idea",
-    "Check the end state first. The other measures tell you which agent to fix."
+    "warn",
+    "The trap",
+    "The words are right, and the result is wrong."
    ]
   },
   {
-   "title": "Twelve test cases",
+   "title": "A test case for a team",
    "beats": [
     {
-     "text": "The question of Olivia becomes one of 12 test cases.",
-     "say": "The question of Olivia becomes one of twelve test cases."
+     "text": "Daniel writes the question into a file."
     },
     {
-     "text": "The case names the right worker, and the payment ID that the ticket must carry."
+     "text": "Next to it stand the agent, the number, the tools and the bill."
     },
     {
-     "text": "It also names the bill that must get the money at the end."
+     "text": "Now a program can compare each run with this line."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Start with about 20 real questions, and add a case for each real failure."
+    "Add a case for each real failure."
    ]
   },
   {
-   "title": "Code reads the path",
+   "title": "Seven checks in code",
    "beats": [
     {
-     "text": "Each agent writes its steps to a trace, and seven code checks read the run."
+     "text": "The agents leave a list of their steps."
     },
     {
-     "text": "One check reads the payments table, so the wrong bill cannot hide."
+     "text": "Seven checks read this list and the table."
     },
     {
-     "text": "A judge reads only the words, and compares them with the notes of the workers."
-    }
-   ],
-   "rule": [
-    "warn",
-    "Rule",
-    "Check paths and end states in code, and let a judge score only the wording."
-   ]
-  },
-  {
-   "title": "The first bad event",
-   "beats": [
-    {
-     "text": "Three checks fail on the run of Olivia, so read its trace from the start."
-    },
-    {
-     "text": "The coordinator wrote a ticket for billing, and the payment ID is gone."
-    },
-    {
-     "text": "Billing got no ID, so it listed every bill, and paid the next one due."
-    },
-    {
-     "text": "The ticket check failed first, so the coordinator gets the fix."
-    }
-   ],
-   "rule": [
-    "warn",
-    "Rule",
-    "Fix the agent behind the first check that fails. Later failures often only follow it."
-   ]
-  },
-  {
-   "title": "The usual failures",
-   "beats": [
-    {
-     "text": "A study read over 1,600 traces of agent teams, and it found 14 ways to fail.",
-     "say": "A study read over sixteen hundred traces of agent teams, and it found fourteen ways to fail."
-    },
-    {
-     "text": "The most common one is a repeated step, for example the same ticket twice."
-    },
-    {
-     "text": "A slow worker is another trap: a retry can pay the same bill twice."
-    },
-    {
-     "text": "With an idempotency key on each try, the second payment does nothing."
+     "text": "Four marks are green, and three are red."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Pair each prompt fix with a code check."
+    "Code reads the way. A model reads only the style."
+   ]
+  },
+  {
+   "title": "The first failure names the agent",
+   "beats": [
+    {
+     "text": "The first red mark is at the ticket."
+    },
+    {
+     "text": "The wrong tool and the wrong bill come after it."
+    },
+    {
+     "text": "So Daniel walks back to the coordinator."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Repair the first place that fails."
+   ]
+  },
+  {
+   "title": "Repair the prompt and the code",
+   "beats": [
+    {
+     "text": "The coordinator gets a new sentence."
+    },
+    {
+     "text": "Behind it, a few lines of code look for lost numbers."
+    },
+    {
+     "text": "The ticket arrives with its label, and the water bill is paid."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The prompt makes a fault rare. Code stops it."
    ]
   },
   {
    "title": "A gate on every change",
    "beats": [
     {
-     "text": "Now code copies each ID into the ticket, and the failed case stays in the set."
+     "text": "A teammate changes a prompt."
     },
     {
-     "text": "On each pull request, a cheap gate checks the first decision of the coordinator."
+     "text": "A small test looks at the first decision, and a red mark stops the change."
     },
     {
-     "text": "Every night, the full suite runs each case three times, down to the payments table."
+     "text": "At night, the long test goes to the table."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "One failed safety case blocks the change."
+   ]
+  },
+  {
+   "title": "The usual failures",
+   "beats": [
+    {
+     "text": "The coordinator sends one ticket two times."
     },
     {
-     "text": "Under 80%, or after one failed safety case, a gate blocks the change.",
-     "say": "Under eighty percent, or after one failed safety case, a gate blocks the change."
+     "text": "Two agents play ping-pong with a question."
+    },
+    {
+     "text": "A limit ends the game, and a new case remembers it."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch for",
+    "A retry after a time limit can pay again."
+   ]
+  },
+  {
+   "title": "How much testing you need",
+   "beats": [
+    {
+     "text": "One model: look at its answers."
+    },
+    {
+     "text": "An agent with a write tool: look at the table too."
+    },
+    {
+     "text": "A team: look at each ticket."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Keep both layers. The routing gate sees only the first decision."
+    "One agent loses no tickets."
    ]
   }
  ]

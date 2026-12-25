@@ -2,7 +2,7 @@
  "id": "w09d7",
  "title": "Review",
  "minutes": 45,
- "goal": "By the end, you can explain how one agent, or a team, gets ready for production, with numbers and both sides of each debate.",
+ "goal": "By the end, you can review an agent with five questions, show a proof for each answer, and explain when one agent is better than a team.",
  "guess": {
   "q": "An interviewer asks: \"How do you stop an agent with write access from a destructive action?\" Which answer is strongest?",
   "options": [
@@ -34,9 +34,9 @@
  ],
  "sections": [
   {
-   "h": "One path for one agent",
-   "q": "How do you make the bill-pay agent ready for production?",
-   "body": "Victor wants one path, in order. The bill-pay agent (w08d7) is a model that calls three bill-pay tools in a loop. Practice these six steps out loud:\n\n1. Serve the tools from an MCP server (w09d2). Write docstrings for the model, and raise `ToolError` with text that the model can act on, such as the valid bill IDs. Take the user id from the launcher of the server or from the OAuth login token, never from the model. Then injected text cannot switch users. Vet and pin each server. Never give one agent the lethal trifecta: private data, untrusted content and a way to send data out (w09d1).\n2. Keep one agent for the payment flow, because each step depends on the last. Split work across agents only when it is parallel and separable, and check the result of every worker (w09d3).\n3. Gate every money move in code (w09d4). Bind the yes to one request id, a digest of the exact arguments, one approver and a deadline. Silence means no.\n4. Run the loop as a Temporal workflow, with model calls and tool calls as activities (w09d5). Turn off the retries of the model SDK, the client library. Temporal already retries each activity, and the two layers multiply. Mark 4xx errors other than 429 as non-retryable, because they mean that the request itself is wrong. Send the approval as an Update with a validator.\n5. Log every proposal, decision and payment, linked by the request id.\n6. Choose a framework only for a feature that you need (w09d6). Keep approvals, durability and evals, your tests for AI output, in your own control.\n\nInterview guides for agents in 2026 cover the same ground, with one gap ([ClavePrep](https://claveprep.com/blog/agentic-ai-interview-questions-2026)). Durable execution rarely gets its own question. So bring it in yourself when the talk turns to reliability.",
+   "h": "Five questions for one payment",
+   "q": "The demo was perfect. What do you ask before the release?",
+   "body": "Follow one payment from the customer to the bank, and ask one question at each stop. This page is a review of the full section, so each question belongs to a lesson:\n\n| Question | Where it is solved |\n|---|---|\n| 1. Who calls the tools, and for whom? | w09d1, w09d2 |\n| 2. Who says yes? | w09d4 |\n| 3. What survives a crash? | w09d5 |\n| 4. Who can read it later? | w09d4 |\n| 5. How do you know that it works? | w07d1, w09d10 |\n\nA good answer is a link and not a sentence. It opens a line of code, a test, or a row in a log.\n\nYou also rebuild the core from memory. `w09/rebuild_test.py` checks five rules, and your own file must pass them.",
    "refs": [
     {
      "title": "Agentic AI interview questions 2026 (ClavePrep)",
@@ -49,6 +49,11 @@
      "kind": "read"
     }
    ],
+   "steps": [
+    1,
+    4
+   ],
+   "still": "1.5",
    "try": {
     "title": "See the rules that you rebuild",
     "minutes": 3,
@@ -58,160 +63,18 @@
     ],
     "expect": "Five tests pass against the reference. The read tool is marked read only, and a bad payee is a tool error that the model can read. A request pays nothing. The gate refuses changes and strangers, then pays once. And silence means no. Your own file must meet these five rules."
    },
-   "fig": {
-    "id": "path",
-    "title": "The model proposes, and only your code pays",
-    "lead": "One payment on the path from this part, from the proposal to the log.",
-    "caption": "The gate compares the yes with the request id, the digest of the exact arguments, the approver and the deadline. If the worker crashes, Temporal continues the run."
-   },
-   "next": "One agent becomes a team. Which rules stay the same?",
-   "steps": [
-    1,
-    4
-   ],
-   "still": "4.9"
+   "next": "Who calls the tools, and for which customer?"
   },
   {
-   "h": "The same rules for a team",
-   "q": "One agent becomes a team. Which rules stay the same?",
-   "body": "Approval and the money move stay in your code, for a team too. Practice this as your answer to \"When do you use several agents, and how do you keep them safe?\"\n\n- Start from the numbers (w09d3). Parallel, separable work can gain a lot. Sequential work loses: on PlanCraft, every multi-agent variant did 39% to 70% worse than one agent. Expect about 15 times the tokens of a chat.\n- Pick a shape (w09d8). A CrewAI crew is agents plus tasks plus a process. A group chat shares one conversation, and a rule picks the next speaker. AutoGen is in maintenance mode, so new projects use Microsoft Agent Framework.\n- Build the coordinator yourself (w09d9). It routes with `Command(goto=..., update=...)`, and only the billing agent can pay. Each key in the shared state has one owner. Stack the limits, and keep `interrupt()` in its own node.\n- Score each place where a team can fail (w09d10): routing, handoffs, each agent and the end state. The first failing check, in pipeline order, names the agent to blame.\n- Call agents that other teams own over A2A (w09d11). MCP connects an agent to its tools. A2A connects an agent to another agent. Check auth in your own code, and pass a trace id on every call.\n\nSo the team adds new parts, but no new trust in the model.",
-   "refs": [
-    {
-     "title": "How we built our multi-agent research system (Anthropic Engineering)",
-     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
-     "kind": "read"
-    },
-    {
-     "title": "Towards a science of scaling agent systems (Google Research)",
-     "url": "https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/",
-     "kind": "read"
-    },
-    {
-     "title": "A2A and MCP: how they fit together",
-     "url": "https://a2a-protocol.org/latest/topics/a2a-and-mcp/",
-     "kind": "docs"
-    }
-   ],
-   "try": {
-    "title": "Blame the right agent",
-    "minutes": 5,
-    "steps": [
-     "Run `uv run pytest mas/evals -q`. These checks need no model.",
-     "Run `LLM_MODEL=qwen3.5:9b uv run python -m mas.evals.run_mas_evals --only routing --trials 3`.",
-     "Pick one case that failed at least once. Say which agent the first failing check blames, and why."
-    ],
-    "expect": "The pytest checks pass. The routing run scores only the choice of agent by the coordinator, 3 times per case. So a flaky route shows as a case that passes some trials and fails others. A routing failure blames the coordinator, even when the wrong answer comes from a later agent."
-   },
-   "next": "How do you prove that the agent or the team works?",
+   "h": "Who calls the tools?",
+   "q": "Who calls the tools, and for which customer?",
+   "body": "The identity comes from the login, and the model never sees a field for it. For a server on your computer, the launcher sets the user. For a server on the network, the user comes from the OAuth token (w09d2).\n\nThe model still chooses the bill. So the server must also check that this bill belongs to the customer of the login. Without this check, a note can name the bill of another customer.\n\nReview these four points in the file of the server:\n\n1. No tool has an argument such as `user_id` or `account_owner`.\n2. Each tool that changes data stands apart from the tools that only read. MCP has the hint `readOnlyHint` for this. A host can use it, but it is only a hint and no lock.\n3. An error is a `ToolError` with text that the model can use, such as the valid bill numbers.\n4. The versions of all servers are pinned, and somebody read the code of each one.\n\nThen look at the full set of tools. Private data, text from strangers and a way to send data out must never meet in one agent. This is the lethal trifecta (w09d1).",
+   "refs": [],
    "steps": [
     5,
-    7
+    5
    ],
-   "still": "7.9"
-  },
-  {
-   "h": "The old tests still work",
-   "q": "How do you prove that the agent or the team works?",
-   "body": "You prove it with tests that you already know. This section only adds new places for them: the gate, the workflow and the team.\n\n| From | What you use again |\n|---|---|\n| Tool design, w08d2 | MCP tool design. The docstring is the description, so write it for a stranger. |\n| The idempotency key, w08d7 | With this unique value on `billpay_schedule_payment`, a Temporal retry is safe. A repeat finds the first payment and does not pay twice. |\n| `MAX_STEPS` of the agent loop | It stays in the workflow, and still caps the loop at 8 model calls. |\n| The code checks of w07d4 | They became the checker in `supervisor.py` of w09d3. Plain code checks every amount that a worker reports. |\n| End-state checks, from Evals | Check the database, not the reply. Test that no payment row exists without an approval. |\n\npass^k from w07d1 matters even more for agents. A case counts only if all k tries pass.\n\n**A run that works 90% of the time works three times in a row only about 73% of the time.**",
-   "refs": [
-    {
-     "title": "Demystifying evals for AI agents (Anthropic Engineering)",
-     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
-     "kind": "read"
-    },
-    {
-     "title": "Retry policies (Temporal docs)",
-     "url": "https://docs.temporal.io/encyclopedia/retry-policies",
-     "kind": "docs"
-    }
-   ],
-   "try": {
-    "title": "pass^k for a 90% agent",
-    "minutes": 2,
-    "steps": [
-     "Run the line below.",
-     "Change 0.9 to 0.99, and run it again."
-    ],
-    "expect": "`[0.9, 0.81, 0.729, 0.59]`. A run that works 90% of the time works three times in a row only about 73% of the time. Five times in a row, it works only 59% of the time. At 0.99, the rate for five in a row is still only about 95%.",
-    "code": {
-     "lang": "bash",
-     "title": "pass^k in one line",
-     "src": "uv run python -c \"print([round(0.9 ** k, 3) for k in (1, 2, 3, 5)])\"\n",
-     "run": ""
-    }
-   },
-   "next": "Which numbers back your answer?",
-   "steps": [
-    8,
-    9
-   ],
-   "still": "9.9"
-  },
-  {
-   "h": "Numbers with a source",
-   "q": "Which numbers back your answer?",
-   "body": "A few numbers with their sources make your answer credible:\n\n| Subject | Number | Source |\n|---|---|---|\n| MCP spec | Version 2026-07-28 is stateless: the server keeps no session between calls. The official Python SDK is `mcp` 2.3.0, with `MCPServer`. | [Changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog) |\n| A team on research | 90.2% better than one agent on the research eval of Anthropic, at about 15 times the tokens of a chat | [Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) |\n| A team on other work, 180 setups | Parallel finance tasks gained 81%. Sequential planning did 39% to 70% worse. | [Google Research](https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/) |\n| A checker, same study | Errors grew up to 17.2 times with no checker, against 4.4 times with one | The same page |\n| Failure rates of teams | 41% to 86.7% across seven frameworks | [MAST](https://arxiv.org/html/2503.13657v3) |\n| Code execution: the agent writes code that calls the MCP tools, so big results skip the model | From about 150,000 tokens to 2,000 in one example | [Anthropic](https://www.anthropic.com/engineering/code-execution-with-mcp) |\n| MCP or command-line tools | Similar accuracy, but MCP cost more than 6 times as much on the hardest tasks | [Arize](https://arize.com/blog/mcp-vs-cli-skills-for-agents-what-our-eval-found-and-which-you-should-use/) |\n| Default retry of a Temporal activity | Starts at 1 second and doubles. The gaps stop at 100 seconds, and the attempts have no limit. | [Retry policies](https://docs.temporal.io/encyclopedia/retry-policies) |\n\nEach number came from one study or one doc page, on one date. So check the source again before you quote a number in a design review.",
-   "refs": [
-    {
-     "title": "Towards a science of scaling agent systems (Google Research)",
-     "url": "https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/",
-     "kind": "read"
-    },
-    {
-     "title": "How we built our multi-agent research system (Anthropic Engineering)",
-     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
-     "kind": "read"
-    },
-    {
-     "title": "MCP versus CLI: an eval (Arize)",
-     "url": "https://arize.com/blog/mcp-vs-cli-skills-for-agents-what-our-eval-found-and-which-you-should-use/",
-     "kind": "read"
-    }
-   ],
-   "try": {
-    "title": "Recompute the retry schedule",
-    "minutes": 3,
-    "steps": [
-     "Run the line below. It prints the default retry gaps of Temporal: 1 second, doubled each time, capped at 100.",
-     "Compare it with `LLM_RETRY` in `w09/workflow.py`, which starts at 2 seconds and caps at 30.",
-     "Run `uv run python w09/cost_math.py` from w09d3 for one more number worth knowing."
-    ],
-    "expect": "`[1, 2, 4, 8, 16, 32, 64, 100, 100, 100]`. The gaps stop at 100 seconds, and by default the retries never stop. So `workflow.py` also sets a 10-minute `schedule_to_close_timeout`. The cost script prints the 1.9x cost of five workers.",
-    "code": {
-     "lang": "bash",
-     "title": "default retry gaps",
-     "src": "uv run python -c \"print([min(2 ** i, 100) for i in range(10)])\"\n",
-     "run": ""
-    }
-   },
-   "next": "Where do good sources disagree?",
-   "steps": [
-    10,
-    11
-   ],
-   "still": "11.9"
-  },
-  {
-   "h": "Both sides of a debate",
-   "q": "Where do good sources disagree?",
-   "body": "Good sources disagree on three choices, and an interviewer listens for both sides:\n\n| Debate | One side | The other side | What to say |\n|---|---|---|---|\n| MCP, or code and command lines | Anthropic and Arize show big token savings when agents skip MCP for local tools | [Charles Chen](https://chrlschn.dev/blog/2026/03/mcp-is-dead-long-live-mcp/) says that the savings are overstated. For organizations, MCP over HTTP wins, with one shared login and one shared log. | Both camps agree that remote, shared tools with OAuth logins suit MCP |\n| One agent or many | Anthropic shows big gains on research | [Cognition](https://cognition.com/blog/dont-build-multi-agents) says that parallel agents miss the context of each other and make choices that clash | The data of Google says that both are right: the shape of the task decides |\n| A framework or your own loop | Anthropic and 12-Factor Agents, a popular guide, say: own the loop, and write it yourself | Frameworks solve real problems, such as checkpoints (saved progress) and tracing (a record of every step) | Decide per feature |\n\nSome facts were still open when this course was written. Check the current docs for these:\n\n- Does Claude Desktop speak spec 2026-07-28 yet?\n- Is the OpenAI Agents integration of Temporal generally available?\n- What is the latest LangChain4j version? Sources disagree.",
-   "refs": [
-    {
-     "title": "MCP is dead, long live MCP (Charles Chen)",
-     "url": "https://chrlschn.dev/blog/2026/03/mcp-is-dead-long-live-mcp/",
-     "kind": "read"
-    },
-    {
-     "title": "Against multi-agent setups (Walden Yan, Cognition blog)",
-     "url": "https://cognition.com/blog/dont-build-multi-agents",
-     "kind": "read"
-    },
-    {
-     "title": "Code execution with MCP (Anthropic Engineering)",
-     "url": "https://www.anthropic.com/engineering/code-execution-with-mcp",
-     "kind": "read"
-    }
-   ],
+   "still": "5.5",
    "try": {
     "title": "Measure the context cost of MCP tools",
     "minutes": 4,
@@ -228,27 +91,164 @@
      "run": "uv run python w09/tool_cost.py"
     }
    },
-   "next": "Can you answer when the questions come in any order?",
-   "steps": [
-    12,
-    14
-   ],
-   "still": "14.9"
+   "next": "The right customer calls. Who allows the payment?"
   },
   {
-   "h": "Mix the questions",
-   "q": "Can you answer when the questions come in any order?",
-   "body": "An interview mixes the subjects, so mix them when you practice. This practice is called interleaving. It feels harder, because you must first pick the idea that a question needs. That choice is the skill that an interview tests.\n\nAnswer these out loud, with no notes, and pause after each one:\n\n1. A tool shows a Python stack trace to the model. What do you raise in its place, and why?\n2. The person approved $84.20, but the agent asks to pay $842. Which check stops it?\n3. A worker crashes while a payment waits a day for approval. What happens to the run?\n4. The model SDK and Temporal both retry 3 times. How many model calls can one failing step make?\n5. A research task splits well across five agents. What does it cost, and what do you add?\n6. The team gives a wrong answer. How do you find the agent to blame?\n7. Your call to the agent of another team times out. Why does its work go on?\n\nIf a question stops you, first ask which lesson it belongs to. When you name the lesson, half the answer is there.\n\nThen look at your own code. Find one action that moves money or data, and check where a person says yes.",
+   "h": "Who says yes?",
+   "q": "The right customer calls. Who allows the payment?",
+   "body": "Code compares each payment with a saved yes, and pays only when all parts are the same. A yes is bound to four things: one request id, a digest of the exact arguments, one person, and a deadline.\n\nThe digest is a short hash of the tool name and its arguments. One changed digit gives another hash:\n\n```python\ndef digest(tool, args):\n    text = json.dumps([tool, args], sort_keys=True)\n    return hashlib.sha256(text.encode()).hexdigest()[:16]\n```\n\nAsk for these three tests in the pull request. Each one must end with no payment:\n\n- The amount changes after the yes.\n- Another person says yes.\n- The yes comes after the deadline.\n\nAdd a highest amount in code too. It also stops a payment that a customer allowed by mistake.",
    "refs": [],
-   "next": "You can now explain the full path. In w10d1, you add tracing, so you can see every step of an agent run.",
    "steps": [
-    15,
-    18
+    6,
+    6
    ],
-   "still": "18.9"
+   "still": "6.5",
+   "fig": {
+    "id": "path",
+    "title": "The model proposes, and only your code pays",
+    "lead": "One payment on the path from this part, from the proposal to the log.",
+    "caption": "The gate compares the yes with the request id, the digest of the exact arguments, the approver and the deadline. If the worker crashes, Temporal continues the run.",
+    "why": "The film shows one amount at the gate. This figure shows the full path, with the digest, the approver, the deadline and the log."
+   },
+   "next": "The customer said yes. What if the server stops now?"
+  },
+  {
+   "h": "What survives a crash?",
+   "q": "The customer said yes. What if the server stops now?",
+   "body": "Two parts work together: Temporal saves each step, and an idempotency key makes a repeated payment safe. Temporal alone is not enough. It repeats a step when it did not get the result, also when the bank already paid.\n\nLook at these settings in the pull request:\n\n- The key comes from the request id, so it is the same after a restart. A key that the program makes new for each try is useless.\n- Only one part repeats failed calls. Turn off the retries of the model library, because Temporal repeats each activity already. Three tries in each part are nine calls.\n- An error that says that the request is wrong, such as 400, 403 or 404, is not repeated. A 408 or a 429 is, because the same request can work later.\n- `schedule_to_close_timeout` has a value. By default, the retries of Temporal have no end.\n\nThe numbers of one payment belong together: the request `REQ-7` has the digest of its arguments, the key `pay-REQ-7`, and later the payment `PAY-311`. After a restart, the program sends `pay-REQ-7` again, and the bank answers with `PAY-311`.\n\nA key covers only repeats of one request. If the customer asks a second time, a new request gets a new key. So also refuse a request when the same bill has an open or paid payment. And if your bank has no such keys, look for the payment there before you send it again.\n\nThe wait for the yes is part of the run too. In w09d5, it is an Update with a validator, and a wait of 24 hours needs no running program.",
+   "refs": [
+    {
+     "title": "Retry policies (Temporal docs)",
+     "url": "https://docs.temporal.io/encyclopedia/retry-policies",
+     "kind": "docs"
+    }
+   ],
+   "steps": [
+    7,
+    7
+   ],
+   "still": "7.7",
+   "try": {
+    "title": "Recompute the retry schedule",
+    "minutes": 3,
+    "steps": [
+     "Run the line below. It prints the default retry gaps of Temporal: 1 second, doubled each time, capped at 100.",
+     "Compare it with `LLM_RETRY` in `w09/workflow.py`, which starts at 2 seconds and caps at 30.",
+     "Run `uv run python w09/cost_math.py` from w09d3 for one more number worth knowing."
+    ],
+    "expect": "`[1, 2, 4, 8, 16, 32, 64, 100, 100, 100]`. The gaps stop at 100 seconds, and by default the retries never stop. So `workflow.py` also sets a 10-minute `schedule_to_close_timeout`. The cost script prints the 1.9x cost of five workers.",
+    "code": {
+     "lang": "bash",
+     "title": "default retry gaps",
+     "src": "uv run python -c \"print([min(2 ** i, 100) for i in range(10)])\"\n",
+     "run": ""
+    }
+   },
+   "next": "The payment is safe. What can you show three months later?"
+  },
+  {
+   "h": "The log and the tests",
+   "q": "The payment is safe. What can you show three months later?",
+   "body": "Write one line for each event, and give all lines of one payment the same request id. These are the fields that a review asks for:\n\n| Field | Example |\n|---|---|\n| `request_id` | `REQ-7` |\n| `event` | `asked`, `refused`, `yes`, `paid` |\n| `who` | `customer u-100`, or `model qwen3.5:4b` |\n| `digest` | The hash of the exact arguments |\n| `at` | Time in UTC |\n\nWrite the refused requests too. Many refusals in one day show that somebody tries to trick the agent, or that the tool text is not clear.\n\nDo not write the full account number or the text of the prompt into this log. It lives for a long time, and many people can read it.\n\nThe tests are the last proof. Check the end state, and run each case more than one time. The end state is what changed in the world: one new row in the table of payments, or none.\n\nThe measure for repeated runs is pass^k from w07d1. A case counts only if all k tries pass:\n\n| One run works | 3 in a row | 5 in a row |\n|---|---|---|\n| 90% | 73% | 59% |\n| 99% | 97% | 95% |\n\nSo three good runs are a start and no proof for the future. Run the tests again for each change of the prompt, the model or a tool.\n\nYou use the tests of earlier lessons in new places: the tool design of w08d2 for the MCP tools, and `MAX_STEPS` for a loop without end.",
+   "refs": [
+    {
+     "title": "Demystifying evals for AI agents (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    8,
+    10
+   ],
+   "still": "10.4",
+   "try": {
+    "title": "pass^k for a 90% agent",
+    "minutes": 2,
+    "steps": [
+     "Run the line below.",
+     "Change 0.9 to 0.99, and run it again."
+    ],
+    "expect": "`[0.9, 0.81, 0.729, 0.59]`. A run that works 90% of the time works three times in a row only about 73% of the time. Five times in a row, it works only 59% of the time. At 0.99, the rate for five in a row is still only about 95%.",
+    "code": {
+     "lang": "bash",
+     "title": "pass^k in one line",
+     "src": "uv run python -c \"print([round(0.9 ** k, 3) for k in (1, 2, 3, 5)])\"\n",
+     "run": ""
+    }
+   },
+   "next": "Victor asks one more thing: why only one agent?"
+  },
+  {
+   "h": "One agent or a team?",
+   "q": "Victor asks one more thing: why only one agent?",
+   "body": "Take one agent when each step needs the last one, and a team when the work has parts that run at the same time. These numbers help you to explain the choice:\n\n| Subject | Number | Source |\n|---|---|---|\n| A team on research | 90.2% better than one agent, at about 15 times the tokens of a chat | [Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system) |\n| A team on plans in steps | 39% to 70% worse than one agent | [Google Research](https://research.google/blog/towards-a-science-of-scaling-agent-systems-when-and-why-agent-systems-work/) |\n| Errors in a team, against one agent | Up to 17.2 times as many with no checker, up to 4.4 times with one | The same page |\n\nIf you do build a team, the five questions stay the same. Only the billing agent can pay (w09d9), the gate stays in your code, and a test names the first agent that failed (w09d10).\n\nSources also disagree about two other choices:\n\n- **MCP or the command line:** for local tools, the command line can save many tokens ([Arize](https://arize.com/blog/mcp-vs-cli-skills-for-agents-what-our-eval-found-and-which-you-should-use/)). For shared tools with a login, both sides take MCP.\n- **A framework or your own loop:** a framework gives you saved progress and traces. Your own loop shows you each step. Decide for each feature (w09d6).\n\nEach number comes from one study on one date. Open the source again before you use it in a design review.",
+   "refs": [
+    {
+     "title": "How we built our multi-agent research system (Anthropic Engineering)",
+     "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+     "kind": "read"
+    },
+    {
+     "title": "Against multi-agent setups (Walden Yan, Cognition blog)",
+     "url": "https://cognition.com/blog/dont-build-multi-agents",
+     "kind": "read"
+    },
+    {
+     "title": "MCP versus CLI: an eval (Arize)",
+     "url": "https://arize.com/blog/mcp-vs-cli-skills-for-agents-what-our-eval-found-and-which-you-should-use/",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    11,
+    11
+   ],
+   "still": "11.5",
+   "try": {
+    "title": "Blame the right agent",
+    "minutes": 5,
+    "steps": [
+     "Run `uv run pytest mas/evals -q`. These checks need no model.",
+     "Run `LLM_MODEL=qwen3.5:9b uv run python -m mas.evals.run_mas_evals --only routing --trials 3`.",
+     "Pick one case that failed at least once. Say which agent the first failing check blames, and why."
+    ],
+    "expect": "The pytest checks pass. The routing run scores only the choice of agent by the coordinator, 3 times per case. So a flaky route shows as a case that passes some trials and fails others. A routing failure blames the coordinator, even when the wrong answer comes from a later agent."
+   },
+   "next": "How does the full review look on a real pull request?"
+  },
+  {
+   "h": "The review of a pull request",
+   "q": "How does the full review look on a real pull request?",
+   "body": "Start with the faults, and not with the features. For each fault, name the stop and the test that proves it:\n\n| Fault | It stops at | Proof |\n|---|---|---|\n| A note names another customer | The login | A test with this note |\n| The amount changes after the yes | The gate | A test with a changed amount |\n| The server stops after the payment | The key | Stop the worker, count the rows |\n| Nobody knows who allowed it | The log | One search for the request id |\n\nA fault with no stop is a hole. Write it into the pull request, also when you cannot repair it today.\n\nThis text fits into each pull request of an agent:\n\n```text\n1. Caller:   server.py, line 14\n2. Yes:      test_gate_refuses_changed_amount\n3. Crash:    test_restart_pays_once\n4. Log:      search REQ-7 in audit.log\n5. Tests:    5 passed, 3 runs, date and model\nOpen holes:  none, or a list\n```",
+   "refs": [],
+   "steps": [
+    12,
+    13
+   ],
+   "still": "13.4",
+   "next": "When do you do this review again?"
+  },
+  {
+   "h": "When to review again",
+   "q": "When do you do this review again?",
+   "body": "A proof is for one version of the agent. Ask the five questions again when one of these things changes:\n\n- **The model:** a new model can call the tools in another way. Start with questions 2 and 5, because the tests find most changes.\n- **A tool or a server:** start with question 1.\n- **The prompt:** run the tests of question 5.\n- **The users:** more people means more strange texts. Look at question 1 and at the refused lines in the log.\n\nA small agent that only reads needs questions 1, 4 and 5. For a try on your own computer, test data is enough.\n\nThe five questions also help in a job interview: follow one payment, and name one proof at each stop. Interview guides cover the same ground ([ClavePrep](https://claveprep.com/blog/agentic-ai-interview-questions-2026)), but they rarely ask about a crash. So bring question 3 in yourself.\n\nMix these questions, and answer them out loud with no notes:\n\n1. A tool shows a Python stack trace to the model. What do you raise in its place, and why?\n2. A worker crashes while a payment waits a day for a yes. What happens to the run?\n3. The model library and Temporal both try 3 times. How many model calls can one bad step make?\n4. The team gives a wrong answer. How do you find the agent that made the mistake?\n5. Your call to the agent of another team times out. Why does its work go on?\n\nIf a question stops you, first ask which lesson it belongs to.",
+   "refs": [
+    {
+     "title": "Agentic AI interview questions 2026 (ClavePrep)",
+     "url": "https://claveprep.com/blog/agentic-ai-interview-questions-2026",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    14,
+    16
+   ],
+   "still": "15.7",
+   "next": "You can now explain the full path. In w10d1, you add tracing, so you can see every step of an agent run."
   }
  ],
- "analogy": "This section is like a move of a service from a laptop demo to production. The Tools and agents section made it work. This section added four things:\n\n- A standard interface (MCP)\n- A choice of scale (one agent or many)\n- Access control (approvals)\n- A runtime that survives failures (Temporal)\n\nThe analogy breaks at the model. A normal service does the same thing for the same input. An agent can choose differently on every run. So the controls must sit outside it.",
+ "analogy": "In a new city, Victor asks for the way to the station. A man names ten streets, and each one is right, but Victor still does not know the way. Then a woman shows him one way: over the bridge, through the park, and past the church. The streets are the parts of the agent, the one way is the path of one payment, and the places on the way are the five questions. The picture breaks at one point: a street stays the same, but a model can take another way each time. So the stops are in your code.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -293,7 +293,7 @@
  "task": {
   "title": "Rebuild it from memory",
   "steps": [
-   "Say the six-step path of \"One path for one agent\" out loud, in under two minutes, with no notes.",
+   "Say the five questions and one proof for each out loud, in under two minutes, with no notes.",
    "Do not open the files of this section. Write `w09/rebuild.py` with an `MCPServer` named `mcp`.",
    "Give it a read-only `find_bills` tool, and a `request_payment` tool that only proposes.",
    "In the same file, add `digest(tool, args)`, `approve(request_id, approver_id, digest_seen)` and `execute(request_id)`.",
@@ -301,7 +301,7 @@
    "Run `uv run pytest w09/rebuild_test.py -q`. It resets the fake data first. Fix one failure at a time.",
    "When all five tests pass, compare your file with `w09/rebuild_reference.py`. Note one difference.",
    "Run `uv run mcp dev w09/rebuild.py`. Call `request_payment` from the Inspector, and confirm that no new payment row appears.",
-   "Answer the mixed questions in \"Mix the questions\" out loud. Then take the section quiz.",
+   "Answer the five mixed questions in \"When to review again\" out loud. Then take the section quiz.",
    "Commit your work: `git add -A && git commit -m \"w09d7\"`."
   ],
   "hints": [
@@ -309,7 +309,7 @@
    "Flip the status before you call the tool, so a second `execute()` finds nothing to do.",
    "If a quiz question stops you, reread the lesson behind it before you move on."
   ],
-  "done_when": "You are done when `uv run pytest w09/rebuild_test.py -q` prints `5 passed` for your own file, and you can give the six-step answer with no notes."
+  "done_when": "You are done when `uv run pytest w09/rebuild_test.py -q` prints `5 passed` for your own file, and you can name the five questions with no notes."
  },
  "explain_back": {
   "prompt": "Explain to a teammate, in 3 to 4 sentences, how the pieces of this section fit together for the bill-pay agent. Mention MCP, the approval and Temporal.",
@@ -443,77 +443,99 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "The six steps from a demo to production",
-   "Which rules stay the same for a team",
-   "Which old tests prove a new agent",
-   "Which numbers back each choice",
-   "Where good sources disagree",
-   "How to practice with mixed questions"
+   "How five questions follow one payment",
+   "Why the customer comes from the login",
+   "What a yes must hold",
+   "Why a payment needs a key",
+   "What a log and a test must show",
+   "When a team is better than one agent",
+   "How a review looks in a pull request",
+   "When a proof is too old"
   ],
   "steps": [
    {
-    "t": "One path for one agent",
+    "t": "Five questions for one payment",
     "sec": 0,
-    "b": "Victor interviews you, and asks how to make the bill-pay agent ready for production. First, an MCP server offers the tools, and one agent runs the full flow. Then a gate in your code holds each payment until a person says yes. Temporal saves each step, so a crash loses nothing, and a log links all the steps.",
+    "b": "The demo runs with one good request, and all looks right. Now a real customer sends a payment, and nobody watches the way to the bank. Victor stands at this way and asks one question at each stop.",
     "c": [
      "insight",
      "Key idea",
-     "Each control sits outside the model, in code that you own."
+     "Follow one payment. A list of topics hides the gaps."
     ]
    },
    {
-    "t": "The same rules for a team",
+    "t": "Who calls the tools?",
     "sec": 1,
-    "b": "Now the agent becomes a team, and a coordinator sends each job to one worker. Only the billing agent can pay, and the gate still waits for a yes. The help agent can belong to another team, and then you call it over A2A. If a run fails, the first check that fails names the agent to fix.",
+    "b": "The customer logs in, and the login gives the customer number to the server. The model asks for a tool, with a bill and an amount. A note in the bill names another customer, and the server does not read it as a user.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The model never fills in who the customer is."
+    ]
+   },
+   {
+    "t": "Who says yes?",
+    "sec": 2,
+    "b": "The model asks for a payment, and the gate holds it. The customer sees the amount and says yes. A second request has another amount. The gate finds no yes, and the bank gets nothing.",
     "c": [
      "next",
      "Rule",
-     "Approval and the money move stay in your code, for a team too."
+     "One yes for one exact request."
     ]
    },
    {
-    "t": "The old tests still work",
-    "sec": 2,
-    "b": "To prove that it works, read the payments table after each test run. A retry sends the payment again, but the same key finds the first one. Run each case three times, and count it only when all three tries pass.",
-    "c": [
-     "tip",
-     "Tip",
-     "Count a case as passed only when every try passes."
-    ]
-   },
-   {
-    "t": "Numbers with a source",
+    "t": "What survives a crash?",
     "sec": 3,
-    "b": "Victor wants numbers: a team uses about 15 times the tokens of a chat. Parallel work gained 81%, but work in steps did up to 70% worse. With no checker, errors grew up to 17.2 times, and with one, 4.4 times. For each number, Victor can ask for the source, so keep it ready.",
+    "b": "The program pays, and it stops before it can save this step. A new program reads the saved steps and sends the payment again. The bank sees the same key, and it answers with the first payment.",
     "c": [
      "warn",
-     "Watch out",
-     "Each number comes from one study or one doc page. Check the source before you quote it."
+     "The trap",
+     "Saved steps alone do not stop a second payment. The key does."
     ]
    },
    {
-    "t": "Both sides of a debate",
+    "t": "The log and the tests",
     "sec": 4,
-    "b": "Local tools can skip MCP and save tokens, but shared tools with a login suit it. Research gains from many agents, but a payment flow needs only one. A framework helps with some features, but the approval stays in your own code.",
-    "c": [
-     "next",
-     "Rule",
-     "Answer each debate with one number and one failure story."
-    ]
-   },
-   {
-    "t": "Mix the questions",
-    "sec": 5,
-    "b": "Now Victor mixes the questions: the yes was for one amount, and the agent asks for more. You think of the gate: it compares the exact request, so the payment stops. Next, the worker crashes while a payment waits, and Temporal continues the run. Practice like this, out loud and with no notes, one question after the other.",
+    "b": "The request, the yes and the payment each write one line, with the same number. One search brings back the full story. The test does not ask the agent. It counts the rows in the table.",
     "c": [
      "tip",
      "Tip",
-     "First name the lesson behind the question. Then half the answer is there."
+     "Write the refused requests too. They show who tries."
+    ]
+   },
+   {
+    "t": "One agent or a team?",
+    "sec": 5,
+    "b": "A payment goes from step to step, so one agent does it. Research splits into parts, so a team works on them at the same time. In both cases, only one place in your code can pay.",
+    "c": [
+     "insight",
+     "Key idea",
+     "The shape of the work decides."
+    ]
+   },
+   {
+    "t": "The review of a pull request",
+    "sec": 6,
+    "b": "Olivia sends a link for each question, and Victor opens it. Two links do not prove anything: the log and the test. She repairs both, and now all five links hold.",
+    "c": [
+     "next",
+     "Rule",
+     "No proof means a hole. Write it down."
+    ]
+   },
+   {
+    "t": "When to review again",
+    "sec": 7,
+    "b": "A new model comes in, and the old proofs do not fit any longer. The tests run again with the new model. Only then the agent goes back to the customers.",
+    "c": [
+     "next",
+     "Rule",
+     "A proof is for one version of the agent."
     ]
    }
   ]
  },
- "lead": "Victor interviews you for an AI engineering role. He asks how you make the bill-pay agent ready for production. You know every piece from this section, but not yet as one answer of two minutes.",
+ "lead": "The demo of a payment agent was perfect. Tomorrow, all customers can use it. Then one of them can pay two times, and the log says only \"done\". Olivia, the developer, needs a review that finds such holes before the customers do.",
  "form": "one-video",
  "video": "w09d7-concept"
 }
