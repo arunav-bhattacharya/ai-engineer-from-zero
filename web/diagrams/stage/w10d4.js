@@ -1,9 +1,9 @@
 /* w10d4: the lesson diagram for the diagram playlist (diagramspage.py): the scene and the tour data. */
 (function () {
   var keep = window.LESSON_STAGE;
-/* w10d4 · PII and privacy: the stage is the map of the page. Six steps, with the names and the order of the six parts
+/* w10d4 · PII and privacy: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
    (content/w10d4.tour.json). A star, with the places of w07d3: the bill app in the middle, and four places around it:
-   `tl`, `tr`, `bl`, `br`. Zoe stands at `tr` in each step. Each step is data: objects, links and beats. */
+   `tl`, `tr`, `bl`, `br`. The customer stands at `tr` in each step. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   // ask, bot: the bubble of the person at `tr` and of the app, [x, y, wrap width, tail]
@@ -14,14 +14,14 @@
   // outline, drawing, and how far a note stands over the centre of the object
   var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], vault: ['vault', 'Vault', 40], scales: ['scales', 'Scales', 40],
     ledger: ['ledger', 'Ledger', 34], receipt: ['receipt', 'Receipt', 40], card: ['card', 'Card', 38], globe: ['globe', 'Globe', 40] };
-  var ZOE = ['Zoe', 'person', { role: 'customer', cut: 'afro', hair: '#1F1B1A', shirt: '#8A8F5C', skin: 'dark', wears: 'hoodie' }];
+  var ZOE = ['Customer', 'person', { role: 'customer', cut: 'bob', hair: '#B08A5A', shirt: '#8A7BA8', skin: 'light', wears: 'jumper' }];
   var APP = ['Bill app', 'app'], LLM = ['Model', 'model'], LOG = ['Log', 'ledger'], TRACE = ['Trace', 'receipt', { lines: 5 }];
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var ZA = ['za', 'tr', 'hub', 'both'], AM = ['am', 'hub', 'tl', 'both'], AL = ['al', 'hub', 'bl'], AT = ['at', 'hub', 'br'];
   var STEP = [
     { t: 'Hidden, but already copied', obj: { hub: APP, tr: ZOE, tl: LLM, bl: LOG, br: TRACE },
       links: [ZA, AM, AL, AT],
-      label: 'Zoe types her full card number into the support chat of her bill app. The screen shows only the last four digits. But the prompt for the model, the log and the trace have the full number.',
+      label: 'The customer types a full card number into the support chat of the bill app. The screen shows only the last four digits. But the prompt for the model, the log and the trace have the full number.',
       beats: [
         { hi: 'tr', hot: 'za', ask: 'My card 4111 1111 1111 1111 was charged twice.', go: [['za', 'req']] },
         { hi: 'hub', hot: 'za', note: { hub: ['screen: ending 1111', 'mint'] } },
@@ -33,35 +33,45 @@
         { hi: 'hub', hot: 'za', note: { hub: ['mask at the entry', 'mint'] }, go: [['za', 'req']] },
         { hi: 'tl bl br', hot: 'am al at', note: { tl: ['ending 1111', 'mint'], bl: ['ending 1111', 'mint'], br: ['ending 1111', 'mint'] }, go: [['am', 'back'], ['al', 'back'], ['at', 'back']] },
         { hi: 'tr', hot: 'za', note: { hub: ['full number: 0 of 10', 'mint'] }, go: [['za', 'req'], ['za', 'back', 1000, 1]] }] },
-    { t: 'How many digits stay', obj: { hub: ['Her card', 'card', { last4: '1111' }], tr: ZOE, tl: ['Copy 1', 'form', { rows: [r('1 to 8'), r('9 to 12'), r('13 to 16')] }], bl: ['Copy 2', 'form', { rows: [r('1 to 6'), r('9 to 12'), r('13 to 16')] }], br: LLM },
-      links: [['zc', 'tr', 'hub'], ['ca', 'hub', 'tl', 'both'], ['cb', 'hub', 'bl', 'both'], ['cm', 'hub', 'br']],
-      label: 'Two systems store the card of Zoe. Copy 1 keeps digits 1 to 8 and 13 to 16. Copy 2 keeps digits 1 to 6 and 9 to 12. Together they show all 16 digits. A model needs only the last four.',
-      beats: [
-        { hi: 'tl', hot: 'ca', set: { tl: { rows: [r('1 to 8', 'ok'), r('9 to 12', 'bad'), r('13 to 16', 'ok')] } }, note: { tl: ['no middle', 'sand'] }, go: [['ca', 'msg']] },
-        { hi: 'bl', hot: 'cb', set: { bl: { rows: [r('1 to 6', 'ok'), r('9 to 12', 'ok'), r('13 to 16', 'bad')] } }, note: { bl: ['no end', 'sand'] }, go: [['cb', 'msg']] },
-        { hi: 'hub', hot: 'ca cb', set: { hub: { mask: false } }, note: { hub: ['all 16 digits', 'danger'], br: ['needs only 4', 'mint'] }, go: [['ca', 'poison', 0, 1], ['cb', 'poison', 0, 1]] }] },
     { t: 'Which numbers to hide', obj: { hub: APP, tr: ZOE, tl: ['Order number', 'docs'], bl: ['Card number', 'card', { mask: false }], br: ['Luhn check', 'scales'] },
       links: [ZA, ['ao', 'tl', 'hub', 'both'], ['ac', 'bl', 'hub', 'both'], ['ak', 'br', 'hub', 'both']],
-      label: 'Zoe asks about an order, and its number has 16 digits too. The Luhn check looks at the last digit. The card passes and gets a mask. The order number does not pass, so it stays readable.',
+      label: 'The customer asks about an order, and its number has 16 digits too. The Luhn check looks at the last digit. The card passes and gets a mask. The order number does not pass, so it stays readable.',
       beats: [
         { hi: 'tr tl', hot: 'za ao', ask: 'Where is my order 1234-5678-9012-3456?', note: { tl: ['16 digits too', 'sand'] }, go: [['za', 'req']] },
         { hi: 'bl', hot: 'ak ac', note: { br: ['tests the last digit', 'violet'] }, go: [['ak', 'mine', 0, 1]] },
         { hi: 'bl tl', hot: 'ac ao', set: { bl: { mask: true, last4: '1111' } }, note: { bl: ['passes: hidden', 'mint'], tl: ['fails: stays', 'mint'] }, go: [['ac', 'back'], ['ao', 'msg']] }] },
-    { t: 'How the number comes back', obj: { hub: APP, tr: ZOE, tl: LLM, bl: ['Vault', 'vault'], br: TRACE },
+    { t: 'How many digits stay', obj: { hub: ['The card', 'card', { last4: '1111' }], tr: ZOE, tl: ['Copy 1', 'form', { rows: [r('1 to 8'), r('9 to 12'), r('13 to 16')] }], bl: ['Copy 2', 'form', { rows: [r('1 to 6'), r('9 to 12'), r('13 to 16')] }], br: LLM },
+      links: [['zc', 'tr', 'hub'], ['ca', 'hub', 'tl', 'both'], ['cb', 'hub', 'bl', 'both'], ['cm', 'hub', 'br']],
+      label: 'Two systems store the card of the customer. Copy 1 keeps digits 1 to 8 and 13 to 16. Copy 2 keeps digits 1 to 6 and 9 to 12. Together they show all 16 digits. A model needs only the last four.',
+      beats: [
+        { hi: 'tl', hot: 'ca', set: { tl: { rows: [r('1 to 8', 'ok'), r('9 to 12', 'bad'), r('13 to 16', 'ok')] } }, note: { tl: ['no middle', 'sand'] }, go: [['ca', 'msg']] },
+        { hi: 'bl', hot: 'cb', set: { bl: { rows: [r('1 to 6', 'ok'), r('9 to 12', 'ok'), r('13 to 16', 'bad')] } }, note: { bl: ['no end', 'sand'] }, go: [['cb', 'msg']] },
+        { hi: 'hub', hot: 'ca cb', set: { hub: { mask: false } }, note: { hub: ['all 16 digits', 'danger'], br: ['needs only 4', 'mint'] }, go: [['ca', 'poison', 0, 1], ['cb', 'poison', 0, 1]] }] },
+    { t: 'Mask first, then cut', obj: { hub: APP, tr: ZOE, tl: LLM, bl: ['Vault', 'vault'], br: TRACE },
       links: [ZA, AM, ['av', 'hub', 'bl', 'both'], AT],
-      label: 'The trace saves only the first 300 characters of a message. If the cut comes before the mask, 14 digits of the card number stay. A tool that opens the vault gives the agent the full number.',
+      label: 'The trace saves only the first 300 characters of a message. If the cut comes before the mask, 14 digits of the card number stay.',
       beats: [
         { hi: 'br', hot: 'at', note: { br: ['first 300 characters', 'sand'] }, go: [['at', 'msg']] },
-        { hi: 'br', hot: 'at', note: { br: ['14 digits stay', 'danger'] }, go: [['at', 'poison']] },
-        { hi: 'bl tl', hot: 'av am', note: { bl: ['a tool opens it', 'danger'], tl: ['reads all 16', 'danger'] }, go: [['av', 'poison', 0, 1], ['am', 'poison', 1000]] }] },
+        { hi: 'br', hot: 'at', note: { br: ['14 digits stay', 'danger'] }, go: [['at', 'poison']] }] },
+    { t: 'The key to the vault', obj: { hub: APP, tr: ZOE, tl: ['Agent', 'model', { mat: 'purple' }], bl: ['Vault', 'vault'], br: TRACE },
+      links: [ZA, AM, ['av', 'hub', 'bl', 'both'], AT],
+      label: 'The payment system keeps the full number in a vault. The app works with a token. An agent with a tool that opens the vault can read the card.',
+      beats: [
+        { hi: 'bl', hot: 'av', note: { bl: ['the full number', 'sand'] }, go: [['av', 'msg']] },
+        { hi: 'hub', hot: 'av', note: { hub: ['has only a token', 'mint'] }, go: [['av', 'back', 0, 1]] },
+        { hi: 'tl', hot: 'av am', note: { tl: ['has the key', 'danger'] }, go: [['av', 'poison', 0, 1], ['am', 'poison', 1000]] }] },
     { t: 'What others keep', obj: { hub: APP, tr: ZOE, tl: ['Model provider', 'globe'], bl: ['Local model', 'model', { mat: 'green' }], br: ['Old logs', 'ledger', { rows: 12 }] },
       links: [ZA, ['ap', 'hub', 'tl', 'both'], ['ao', 'hub', 'bl', 'both'], ['ad', 'hub', 'br']],
-      label: 'The provider of a model can keep a marked chat for up to two years. A chat with a card number goes only to a local model. The team deletes the old logs. The app tells Zoe that an AI answers her.',
+      label: 'The provider of a model can keep a marked chat for up to two years. A chat with a card number goes only to a local model.',
       beats: [
         { hi: 'tl', hot: 'ap', note: { tl: ['up to 2 years', 'sand'] }, go: [['ap', 'msg']] },
-        { hi: 'bl', hot: 'ao', note: { bl: ['stays on the Mac', 'mint'] }, go: [['ao', 'req'], ['ao', 'back', 1000, 1]] },
-        { hi: 'br', hot: 'ad', set: { br: { rows: 0, dim: true } }, note: { br: ['deleted', 'mint'] }, go: [['ad', 'mine']] },
-        { hi: 'tr', hot: 'za', bot: 'You chat with an AI assistant.', go: [['za', 'back', 0, 1]] }] }
+        { hi: 'bl', hot: 'ao', note: { bl: ['stays on the Mac', 'mint'] }, go: [['ao', 'req'], ['ao', 'back', 1000, 1]] }] },
+    { t: 'When to mask, dos and don’ts', obj: { hub: APP, tr: ZOE, tl: LLM, bl: ['Old logs', 'ledger', { rows: 12 }], br: TRACE },
+      links: [ZA, AM, AL, AT],
+      label: 'The app masks each chat at the entry. The team also searches the old logs and deletes them.',
+      beats: [
+        { hi: 'tr hub', hot: 'za', note: { hub: ['mask at the entry', 'mint'] }, go: [['za', 'req']] },
+        { hi: 'bl', hot: 'al', set: { bl: { rows: 0, dim: true } }, note: { bl: ['searched, deleted', 'mint'] }, go: [['al', 'mine']] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
@@ -109,6 +119,6 @@
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w10d4"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 13.752, "beats": [{"t": 0.5, "d": 3.59, "text": "Zoe types her full card number into the chat of her bill app."}, {"t": 4.84, "d": 3.728, "text": "The app hides the number on the screen, so the team feels safe."}, {"t": 9.318, "d": 3.134, "text": "But the prompt, the log and the trace already have the full number."}], "rule": ["warn", "The trap", "A mask on the screen does not change the copies."]}, {"dur": 15.747, "beats": [{"t": 0.5, "d": 4.962, "text": "So the app now masks the message at its entry, before the first copy."}, {"t": 6.212, "d": 3.91, "text": "The model, the log and the trace get only the last four digits."}, {"t": 10.872, "d": 3.575, "text": "Zoe asks 10 times, and no copy has the full number."}], "rule": ["next", "Rule", "Mask one time at the entry. Each later copy is then safe."]}, {"dur": 13.374, "beats": [{"t": 0.5, "d": 3.476, "text": "Another system stores the card of Zoe without its middle digits."}, {"t": 4.726, "d": 3.74, "text": "A second system keeps the middle, but it removes the end."}, {"t": 9.215, "d": 2.859, "text": "Together, the two copies show the full number again."}], "rule": ["next", "Rule", "Use one form in all places. A model needs only the last four digits."]}, {"dur": 16.296, "beats": [{"t": 0.5, "d": 4.88, "text": "Zoe also asks about an order, and its number has sixteen digits too."}, {"t": 6.13, "d": 3.765, "text": "The last digit of a card number is a check of the other digits."}, {"t": 10.644, "d": 4.351, "text": "The card passes this check and gets the mask, but the order number stays."}], "rule": ["insight", "Key idea", "The check cuts false alarms. It does not prove that a card is real."]}, {"dur": 14.222, "beats": [{"t": 0.5, "d": 2.784, "text": "The trace saves only the start of a long message."}, {"t": 4.034, "d": 4.224, "text": "If this cut comes before the mask, 14 digits stay in the trace."}, {"t": 9.008, "d": 3.914, "text": "And if a tool opens the vault, the agent can read the full number."}], "rule": ["warn", "The trap", "Mask first, then cut. Give no agent the key to the vault."]}, {"dur": 19.154, "beats": [{"t": 0.5, "d": 3.911, "text": "The provider of a model can keep a marked chat for up to two years."}, {"t": 5.161, "d": 3.392, "text": "So a chat with a card number goes only to a local model."}, {"t": 9.303, "d": 3.537, "text": "The team also deletes the old logs, which still have the number."}, {"t": 13.59, "d": 4.264, "text": "And an AI notice comes first in the chat, as the EU law asks."}], "rule": ["next", "Rule", "Ask each company how long it keeps your data. Search your own old copies too."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w10d4"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 12.133, "beats": [{"t": 0.5, "d": 2.706, "text": "The customer types a full card number into the chat."}, {"t": 3.956, "d": 3.423, "text": "The app hides the number on the screen, so the team feels safe."}, {"t": 8.129, "d": 2.704, "text": "But the prompt, the log and the trace already have it."}], "rule": ["warn", "The trap", "A mask on the screen does not change the copies."]}, {"dur": 13.467, "beats": [{"t": 0.5, "d": 3.148, "text": "Now the app masks the message at its entry."}, {"t": 4.398, "d": 3.339, "text": "The model and the files get only the last four digits."}, {"t": 8.487, "d": 3.68, "text": "After ten more messages, no copy has the full number."}], "rule": ["next", "Rule", "Put the mask into the one function that every message must go through."]}, {"dur": 15.764, "beats": [{"t": 0.5, "d": 4.579, "text": "The customer also asks about an order, and its number has sixteen digits too."}, {"t": 5.829, "d": 3.845, "text": "The last digit of a card number is a check of the other digits."}, {"t": 10.424, "d": 4.04, "text": "The card passes this check and gets the mask, but the order number stays."}], "rule": ["insight", "Key idea", "The check cuts false alarms. It does not prove that a card is real."]}, {"dur": 13.258, "beats": [{"t": 0.5, "d": 3.307, "text": "Another system stores the card without its middle digits."}, {"t": 4.557, "d": 3.212, "text": "A second system keeps the middle, but it removes the end."}, {"t": 8.519, "d": 3.439, "text": "Together, the two copies show the full number again."}], "rule": ["next", "Rule", "Use one form in all places."]}, {"dur": 8.997, "beats": [{"t": 0.5, "d": 2.677, "text": "The trace saves only the start of a long message."}, {"t": 3.927, "d": 3.77, "text": "If this cut comes before the mask, 14 digits stay in the trace."}], "rule": ["tip", "Tip", "Search your code for each place that makes a text shorter."]}, {"dur": 11.672, "beats": [{"t": 0.5, "d": 2.484, "text": "The payment system keeps the full number in a vault."}, {"t": 3.734, "d": 2.531, "text": "The app works with a token, a random code."}, {"t": 7.015, "d": 3.357, "text": "If an agent has a tool that opens the vault, it can read the card."}], "rule": ["warn", "Watch out", "A clean prompt does not help if the agent has the key."]}, {"dur": 9.092, "beats": [{"t": 0.5, "d": 3.622, "text": "The provider of a model can keep a marked chat for up to two years."}, {"t": 4.872, "d": 2.92, "text": "So a chat with a card number goes only to a local model."}], "rule": ["next", "Rule", "Ask each company how long it keeps your data."]}, {"dur": 9.264, "beats": [{"t": 0.5, "d": 2.575, "text": "Mask each chat with customers at the entry."}, {"t": 3.825, "d": 4.138, "text": "Then search the old files too, because the new mask does not change them."}], "rule": ["tip", "Tip", "One test with a public card number finds most of the copies."]}]} };
   window.LESSON_STAGE = keep;
 })();
