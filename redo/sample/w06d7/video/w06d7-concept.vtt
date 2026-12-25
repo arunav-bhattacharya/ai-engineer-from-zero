@@ -1,298 +1,277 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:03.649
-Kate has a job interview, and she gets one question.
+00:00:00.800 --> 00:00:06.814
+A customer asks the support bot of your bill app: what does this bank code mean?
 
-00:00:04.349 --> 00:00:06.345
-Your RAG bot gives wrong answers.
+00:00:07.514 --> 00:00:12.555
+The bot searches your help pages, an AI model writes the answer, and the answer is wrong.
 
-00:00:07.045 --> 00:00:08.042
-How do you improve it?
+00:00:13.255 --> 00:00:16.718
+So your team pays for a larger model. The answer is still wrong.
 
-00:00:08.742 --> 00:00:14.298
-A RAG bot searches your docs, and a model answers from the pieces of text that it finds.
+00:00:17.418 --> 00:00:21.568
+Then you write a new prompt, and you add a second search step. It is still wrong.
 
-00:00:14.998 --> 00:00:17.383
-Kate knows many ways to repair such a bot.
+00:00:22.268 --> 00:00:25.001
+Three weeks are gone, and nobody knows which part is broken.
 
-00:00:18.083 --> 00:00:22.273
-But if she names them all, she only shows that she can remember a list.
+00:00:25.701 --> 00:00:30.554
+You must repair a RAG bot: a bot that searches your pages, and then answers from them.
 
-00:00:22.973 --> 00:00:25.861
-How does she show that she can choose the right one?
+00:00:31.254 --> 00:00:35.791
+In this video, you find the broken part, you choose one repair, and you prove that it works.
 
-00:00:26.561 --> 00:00:27.899
-Keep that question in mind.
+00:00:37.991 --> 00:00:41.049
+Kate is a developer, and now this bot is her job.
 
-00:00:30.099 --> 00:00:32.762
-Kate starts with a measurement, and not with a repair.
+00:00:41.749 --> 00:00:47.182
+The issue on GitHub has many ideas: a larger model, a new prompt, smaller pieces of text.
 
-00:00:33.462 --> 00:00:36.745
-She collects twenty to thirty real questions from the logs.
+00:00:47.882 --> 00:00:49.955
+Each idea helped some other team.
 
-00:00:37.445 --> 00:00:40.243
-For each question, she notes the doc that holds the answer.
+00:00:50.655 --> 00:00:53.069
+But no idea says what is broken in this bot.
 
-00:00:40.943 --> 00:00:43.472
-Now each later step has a number to beat.
+00:00:53.769 --> 00:00:57.246
+So Kate does not start with a repair. She starts with one wrong answer.
 
-00:00:45.672 --> 00:00:47.227
-Then she walks through the search.
+00:00:59.446 --> 00:01:03.433
+Kate knows a better way from her car. One day, it made a loud noise.
 
-00:00:47.927 --> 00:00:50.296
-The bot turns a follow-up into a full question.
+00:01:04.133 --> 00:01:09.176
+The mechanic did not change every part. The first question was: when does the noise come?
 
-00:00:50.996 --> 00:00:53.541
-It keeps only the docs that this user can see.
+00:01:09.876 --> 00:01:11.423
+It came only with the brakes.
 
-00:00:54.241 --> 00:00:58.699
-It searches wide, by keywords and by meaning, and it joins the two lists.
+00:01:12.123 --> 00:01:15.942
+So the mechanic looked at the brakes first, and one part there was worn.
 
-00:00:59.399 --> 00:01:02.529
-If the numbers support it, a second model sorts the results again.
+00:01:16.642 --> 00:01:19.785
+One new part, one short drive, and the noise was gone.
 
-00:01:03.229 --> 00:01:04.744
-This is called reranking.
+00:01:21.985 --> 00:01:24.036
+Now put the real parts in their places.
 
-00:01:06.944 --> 00:01:08.169
-Last comes the answer.
+00:01:24.736 --> 00:01:29.557
+The noise is the wrong answer. It tells you that something is broken, but not where.
 
-00:01:08.869 --> 00:01:10.631
-The bot refuses when nothing fits.
+00:01:30.257 --> 00:01:35.190
+The parts of the car are the stages of the bot: the pages, the search and the answer.
 
-00:01:11.331 --> 00:01:15.785
-If not, it answers and names its sources, and code checks that these sources exist.
+00:01:35.890 --> 00:01:38.971
+The question of the mechanic is now: where is the right text?
 
-00:01:16.485 --> 00:01:17.978
-It also logs every step.
+00:01:39.671 --> 00:01:42.375
+The short drive is the test after the repair.
 
-00:01:18.678 --> 00:01:20.943
-Say these steps aloud until you need no notes.
+00:01:43.075 --> 00:01:48.048
+One thing is different: your pages and your model change each month, so you must test again.
 
-00:01:21.643 --> 00:01:24.479
-Measure first, and measure again after every change.
+00:01:50.248 --> 00:01:53.137
+To find the place, follow the right text through the bot.
 
-00:01:26.679 --> 00:01:28.683
-Now Kate gets one wrong answer.
+00:01:53.837 --> 00:01:59.579
+It starts in a help page. Your code cuts each page into chunks, short pieces, and saves them.
 
-00:01:29.383 --> 00:01:33.492
-Before she changes any code, she asks a single question: where is the right text?
+00:02:00.279 --> 00:02:04.424
+Then a question comes, and the search brings the chunks with the most similar meaning.
 
-00:01:34.192 --> 00:01:35.526
-Three answers are possible.
+00:02:05.124 --> 00:02:08.693
+The best few go into the prompt, and the model writes an answer from them.
 
-00:01:36.226 --> 00:01:39.104
-If no doc has the text, she writes the doc.
+00:02:09.393 --> 00:02:14.825
+So the right text must go through three stages. If one stage loses it, the answer is wrong.
 
-00:01:39.804 --> 00:01:44.550
-If a doc has it, but the search did not bring it to the model, she repairs the search.
+00:02:17.025 --> 00:02:21.067
+So ask this about each wrong answer: where is the right text?
 
-00:01:45.250 --> 00:01:49.106
-If the model had it and still failed, she repairs the answer step.
+00:02:21.767 --> 00:02:27.434
+Is it in no page, or did your code cut it in two? Then repair the pages or the chunks.
 
-00:01:51.306 --> 00:01:54.083
-Kate knows this way of work from her own car.
+00:02:28.134 --> 00:02:33.020
+Is it in a page, but not in the prompt? Then the search lost it. Repair the search.
 
-00:01:54.783 --> 00:01:58.864
-One day the car made a loud noise, so she drove it to a mechanic.
+00:02:33.720 --> 00:02:38.372
+Is it in the prompt, and the answer is still wrong? Then repair the prompt or the model.
 
-00:01:59.564 --> 00:02:01.793
-He did not change every part of the car.
+00:02:39.072 --> 00:02:43.275
+So one question gives you one stage, and you can leave the other two alone.
 
-00:02:02.493 --> 00:02:05.393
-He asked one question: when does the noise come?
+00:02:45.475 --> 00:02:47.645
+The stage gives you a short list of repairs.
 
-00:02:06.093 --> 00:02:08.321
-It came only when Kate used the brakes.
+00:02:48.345 --> 00:02:53.129
+The search misses an exact code? Add a search by words next to the search by meaning.
 
-00:02:09.021 --> 00:02:13.116
-So he looked at the brakes first, and he found a worn brake pad.
+00:02:53.829 --> 00:02:58.399
+It finds the right text, but too low? Read the results again, and give them a new order.
 
-00:02:15.316 --> 00:02:19.162
-In the bot, the symptom is the noise, and the stage is the part.
+00:02:59.099 --> 00:03:03.857
+A customer asks only: and on weekends? Then write a full question from the chat first.
 
-00:02:19.862 --> 00:02:21.709
-Then the symptom points to the repair.
+00:03:04.557 --> 00:03:09.039
+The bot names a source that does not exist? Check each source in code.
 
-00:02:22.409 --> 00:02:24.371
-The bot misses an exact error code?
+00:03:09.739 --> 00:03:12.747
+Old and new facts come together? Delete the old chunks.
 
-00:02:25.071 --> 00:02:26.240
-Add a keyword search.
+00:03:14.947 --> 00:03:18.752
+Sometimes no stage is broken, because the question needs another tool.
 
-00:02:26.940 --> 00:02:28.899
-The right text comes only in place eight?
+00:03:19.452 --> 00:03:22.399
+A customer asks: how many of my bills are late?
 
-00:02:29.599 --> 00:02:31.254
-Search wider, and rerank.
+00:03:23.099 --> 00:03:26.159
+The search brings a few bills, but a count needs all of them.
 
-00:02:31.954 --> 00:02:33.466
-The bot invents sources?
+00:03:26.859 --> 00:03:32.431
+So the bot must ask the database, with a query that only reads the bills of this customer.
 
-00:02:34.166 --> 00:02:34.944
-Check them in code.
+00:03:33.131 --> 00:03:38.072
+Or a customer sees a page that is only for staff. Do not write a rule into the prompt.
 
-00:02:37.144 --> 00:02:39.686
-Some faults start before the search runs.
+00:03:38.772 --> 00:03:42.718
+The search must check the rights first, so this page never comes to the model.
 
-00:02:40.386 --> 00:02:44.479
-An old page can still be in the index, or an answer can sit across two pieces.
+00:03:44.918 --> 00:03:47.846
+Now you know the stage, but does the repair help?
 
-00:02:45.179 --> 00:02:47.826
-No search can find a page that nobody wrote.
+00:03:48.546 --> 00:03:53.370
+Take reranking: a model reads the results a second time, and gives them a better order.
 
-00:02:50.026 --> 00:02:51.856
-The interviewer goes on with the next question.
+00:03:54.070 --> 00:03:56.137
+One study says that it makes the results better.
 
-00:02:52.556 --> 00:02:54.363
-Does reranking help every search?
+00:03:56.837 --> 00:04:01.390
+Another study says that it makes the results worse, because the first search was already strong.
 
-00:02:55.063 --> 00:02:56.721
-Pause, and make a guess.
+00:04:02.090 --> 00:04:05.347
+Both can be right, because their texts and their questions are different.
 
-00:02:59.721 --> 00:03:01.031
-What is the honest answer?
+00:04:06.047 --> 00:04:09.368
+So the honest answer is: measure it with your own questions.
 
-00:03:01.731 --> 00:03:04.324
-The honest answer is that it depends on your data.
+00:04:11.568 --> 00:04:13.477
+For this, you need a small test.
 
-00:03:05.024 --> 00:03:08.835
-One study, from Anthropic, saw that reranking cut the failures of the search.
+00:04:14.177 --> 00:04:16.779
+Take twenty to thirty real questions from the log.
 
-00:03:09.535 --> 00:03:13.036
-Another study saw that reranking hurt a search that was already strong.
+00:04:17.479 --> 00:04:20.903
+Next to each question, write the name of the page that has the answer.
 
-00:03:15.236 --> 00:03:17.291
-Kate does not choose the study that she likes.
+00:04:21.603 --> 00:04:25.400
+Then count: for how many questions is this page in the first four results?
 
-00:03:17.991 --> 00:03:19.515
-She names both results.
+00:04:26.100 --> 00:04:28.185
+This number has the name hit rate.
 
-00:03:20.215 --> 00:03:24.195
-She says what differs between them: here, how strong the first search was.
+00:04:28.885 --> 00:04:33.237
+Change one thing, run the same questions again, and compare the two numbers.
 
-00:03:24.895 --> 00:03:27.126
-Then she says how she measures it.
+00:04:35.437 --> 00:04:39.438
+Back to the bank code. Question one: where is the right text?
 
-00:03:27.826 --> 00:03:31.883
-She runs her own questions with reranking and without it, and she compares the scores.
+00:04:40.138 --> 00:04:45.531
+Kate opens the log of this answer: the question, the four chunks from the search, and the reply.
 
-00:03:32.583 --> 00:03:35.463
-The same three steps work for every topic where experts disagree.
+00:04:46.231 --> 00:04:49.439
+The bank code of the customer is in none of the four chunks.
 
-00:03:36.163 --> 00:03:39.534
-Name both results, say what differs, and say how you measure it.
+00:04:50.139 --> 00:04:54.884
+Then she looks for the code in the pages, with a simple text search. One page has it.
 
-00:03:41.734 --> 00:03:46.286
-Kate also explains why her fixes work, because each one uses an older idea.
+00:04:55.584 --> 00:05:00.245
+So the text exists, but it never came to the model. The search is the broken stage.
 
-00:03:46.986 --> 00:03:49.864
-From the lessons on prompts, she takes the source ids.
+00:05:02.445 --> 00:05:04.704
+Question two: which repair fits?
 
-00:03:50.564 --> 00:03:53.196
-She also takes one exact sentence for a refusal.
+00:05:05.404 --> 00:05:09.342
+This search compares only meaning, and a short code has almost no meaning.
 
-00:03:53.896 --> 00:03:56.580
-Code can find that sentence, because it never changes.
+00:05:10.042 --> 00:05:14.091
+A search by words is good at this, because it looks for exactly the same code.
 
-00:03:57.280 --> 00:04:00.717
-And a model gives less attention to text in the middle of a long prompt.
+00:05:14.791 --> 00:05:19.237
+Kate adds it, and she puts the two lists together. This is called hybrid search.
 
-00:04:01.417 --> 00:04:03.031
-That is one reason to rerank.
+00:05:19.937 --> 00:05:24.482
+She does not change the prompt or the model. With only one change, she can see what it does.
 
-00:04:05.231 --> 00:04:08.188
-From the first RAG lessons, she takes a lowest score for the search.
+00:05:26.682 --> 00:05:29.084
+Question three: does it help the other questions too?
 
-00:04:08.888 --> 00:04:11.164
-Below that score, the bot refuses.
+00:05:29.784 --> 00:05:34.614
+Kate runs her thirty questions. The hit rate goes from nineteen of thirty to twenty-six.
 
-00:04:11.864 --> 00:04:15.051
-Her work also helps with the next step, the evals.
+00:05:35.314 --> 00:05:40.615
+Question four: how does this fault stay away? The question of the customer goes into the test.
 
-00:04:15.751 --> 00:04:18.874
-An eval is a repeatable test for an AI feature.
+00:05:41.315 --> 00:05:45.522
+She also asks the bot this question again, and now the answer is right.
 
-00:04:19.574 --> 00:04:22.425
-The questions in her log become the start of a test set.
+00:05:46.222 --> 00:05:49.964
+Then she opens a pull request, a page on GitHub that shows her change.
 
-00:04:24.625 --> 00:04:25.689
-One limit stays.
+00:05:50.664 --> 00:05:55.903
+It names the stage, the one repair and the two numbers, so a teammate can check it fast.
 
-00:04:26.389 --> 00:04:28.411
-Code can check that a source exists.
+00:05:56.603 --> 00:06:00.424
+And the larger model? The team does not need it, so that cost goes away.
 
-00:04:29.111 --> 00:04:32.250
-It takes an eval to check that the source supports the answer.
+00:06:02.624 --> 00:06:04.769
+When do you work in this way? Look at your case.
 
-00:04:34.450 --> 00:04:36.248
-Some questions need another tool.
+00:06:05.469 --> 00:06:09.839
+A user reports a wrong answer? Open its log, and ask where the right text is.
 
-00:04:36.948 --> 00:04:39.589
-A user asks how many bills are overdue.
+00:06:10.539 --> 00:06:15.849
+The bot is new, and nobody uses it? Write twenty questions yourself, and start with them.
 
-00:04:40.289 --> 00:04:43.642
-The search brings back a few rows, but a count needs every row.
+00:06:16.549 --> 00:06:20.233
+A teammate wants a new technique? Ask which wrong answer it repairs.
 
-00:04:44.342 --> 00:04:46.182
-So the bot needs a database query.
+00:06:20.933 --> 00:06:25.275
+The numbers are good enough? Then stop, because each new part costs time and money.
 
-00:04:46.882 --> 00:04:50.042
-The model writes that query, and code puts walls around it.
+00:06:27.475 --> 00:06:29.352
+A few rules keep your work short.
 
-00:04:50.742 --> 00:04:53.997
-It can only read, and it has a limit on rows and time.
+00:06:30.052 --> 00:06:35.226
+Save the question, the chunks and the answer in a log, or you cannot find the stage.
 
-00:04:56.197 --> 00:04:58.188
-The second tool is a framework.
+00:06:35.926 --> 00:06:38.464
+Change one thing at a time, so that you know what helped.
 
-00:04:58.888 --> 00:05:04.078
-It saves about half of the code, but it hides choices, such as how many pieces the model reads.
+00:06:39.164 --> 00:06:43.489
+Put each repaired question into the test, because the same fault can come back.
 
-00:05:04.778 --> 00:05:06.773
-Kate checks these choices before she uses it.
+00:06:44.189 --> 00:06:48.514
+Do not start with a larger model, because it cannot read a text that never came.
 
-00:05:07.473 --> 00:05:10.410
-The third is a cache, a store of earlier answers.
+00:06:49.214 --> 00:06:53.205
+Do not trust one good answer, because the next question can still fail.
 
-00:05:11.110 --> 00:05:14.224
-An old answer is safe only when three things are true.
+00:06:53.905 --> 00:06:57.909
+Do not choose a repair only from a study, because your texts are different.
 
-00:05:14.924 --> 00:05:16.416
-The question is close enough.
+00:07:00.109 --> 00:07:01.962
+Look at the whole picture one more time.
 
-00:05:17.116 --> 00:05:18.692
-The reader has the same rights.
+00:07:02.662 --> 00:07:08.197
+The right text goes from a page, through the search, into the prompt, and then into the answer.
 
-00:05:19.392 --> 00:05:21.198
-And each source is still current.
+00:07:08.897 --> 00:07:11.826
+For a wrong answer, find the stage where the text got lost.
 
-00:05:23.398 --> 00:05:26.072
-Each new technique adds time, cost and parts.
+00:07:12.526 --> 00:07:16.193
+Choose one repair for this stage, and prove it with the same questions.
 
-00:05:26.772 --> 00:05:28.964
-Add one only when a failure asks for it.
+00:07:16.893 --> 00:07:20.359
+Now take one wrong answer of your own bot, and open its log.
 
-00:05:31.164 --> 00:05:32.822
-Kate does not list every fix.
-
-00:05:33.522 --> 00:05:35.130
-She shows how she chooses one.
-
-00:05:35.830 --> 00:05:37.693
-Measure first, on real questions.
-
-00:05:38.393 --> 00:05:43.438
-For each wrong answer, ask where the right text is, because that names the stage to repair.
-
-00:05:44.138 --> 00:05:47.749
-When studies disagree, name both, and measure on your own data.
-
-00:05:48.449 --> 00:05:51.246
-And add a new technique only for a failure that you saw.
-
-00:05:51.946 --> 00:05:53.601
-Now go to the lab on the page.
-
-00:05:54.301 --> 00:05:59.180
-Rebuild the core of the search from memory, and run the check until all nine tests pass.
+00:07:21.059 --> 00:07:25.872
+Ask where the right text is, and write down one word: pages, search or answer.
