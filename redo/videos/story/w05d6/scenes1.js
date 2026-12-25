@@ -57,10 +57,10 @@
     s += w.block(X, 262, 330, 70, 'late fee', SAND[0], SAND[1], { on: 2, now: ['2@chunk', '3@words'], wait: 0 }) + w.ar('M438,297 H518', [530, 297], { on: 2, wait: '@model' }) + w.net(600, 290, .74, 'n7', { on: 2, now: ['2@model', '3@model'], wait: 0 }, 'Small model') + w.ar('M672,297 H716', [728, 297], { on: 2, wait: '@row' });
     s += t.vec(744, 285, 15, 2.7, { on: 2, now: [], wait: '@row' }) + w.txt(744, 262, 'A vector', { on: 2, now: ['2@vector'], wait: '@vector' }, B);
     s += w.chip(744, 350, 440, '0.010  0.005  -0.139  0.009  ...', { on: 3, now: ['3@numbers'], wait: '@gives' }) + w.txt(1184, 400, '768 numbers', { on: 3, wait: '@seven' }, { a: 'end', s: w.bold });
-    s += part('<rect class="sheet" x="' + X + '" y="424" width="' + W + '" height="198" rx="12"/>', KP({ on: 4, wait: 0 }));
+    s += part('<rect class="sheet" x="' + X + '" y="424" width="' + W + '" height="188" rx="12"/>', KP({ on: 4, wait: 0 }));
     [['Can you waive my late fee?', 2.7, '@texts', 0], ['Ask us to cancel a fee', 2.7, '@similar', 1], ['Add a bank account', 5.3, '@compares', 2]].forEach(function (q, i) { var y = 470 + i * 58; s += w.txt(X + 26, y, q[0], { on: 4, wait: q[2] }) + t.vec(X + 390, y - 21, 15, q[1], { on: 4, wait: q[2] }); });
     s += part('<rect x="' + (X + 390 + 7 * 28) + '" y="507" width="24" height="24" rx="6" fill="#4680DB"/><rect x="' + (X + 390 + 12 * 28) + '" y="507" width="24" height="24" rx="6" fill="#C3D5F5"/>', KP({ on: 4, wait: '@similar' })) + w.txt(1160, 499, 'similar', { on: 4, wait: '@numbers' }, { a: 'end', s: w.G.s }) + w.txt(1160, 586, 'different', { on: 4, wait: '@compares' }, { a: 'end', s: w.BAD.s });
-    s += part(k.small(X, 650, 'The squares are a simple picture of the numbers'), KP({ on: 4, wait: '@similar' })) + part(k.small(1184, 650, 'More: the lesson Embeddings', 'end'), KP({ on: 5, wait: '@lesson' }));
+    s += part(k.small(X, 640, 'The squares are a simple picture of the numbers'), KP({ on: 4, wait: '@similar' })) + part(k.small(1184, 640, 'More: the lesson Embeddings', 'end'), KP({ on: 5, wait: '@lesson' }));
     return { s: s, dy: 0 };
   };
 })();
