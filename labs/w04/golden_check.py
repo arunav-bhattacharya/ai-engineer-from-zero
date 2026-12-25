@@ -12,14 +12,18 @@ MIN_PASS = 0.9    # share of runs that must pass (example threshold)
 
 GOLDEN = [  # (ticket, expected amount, expected reference)
     ("Paid $142.50 for electric on Monday, ref BP-20931, biller never got it.", "142.50", "bp-20931"),
-    ("Autopay ran twice for my water bill, $58.00 each time.", "58.00", "unknown"),
+    ("Autopay paid my water bill of $58.00 two times.", "58.00", "unknown"),
     ("I cannot log in to the app at all.", "unknown", "unknown"),
     ("Ref BP-77120: my phone payment has said processing for a week.", "unknown", "bp-77120"),
 ]
 
 
 def norm(value):
-    return str(value).replace("$", "").strip().lower()
+    text = str(value).replace("$", "").strip().lower()
+    try:
+        return f"{float(text):.2f}"  # 58, 58.0 and "$58.00" are the same amount
+    except ValueError:
+        return text
 
 
 def check(reply, amount, ref):

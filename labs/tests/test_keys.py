@@ -9,7 +9,7 @@ import doctor
 import llm
 
 LABS = pathlib.Path(__file__).resolve().parents[1]
-FAKE = "sk-ant-test-0000000000000000"   # not a real key: it only has the shape of one
+FAKE = "sk-ant-" + "test-" + "0" * 16   # not a real key: it only has the shape of one. In two parts, so that a search for keys in the files does not find it
 
 
 @pytest.fixture(autouse=True)

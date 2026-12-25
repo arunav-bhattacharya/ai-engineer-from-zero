@@ -1,5 +1,5 @@
 # w04/classifier/ticket_prompts.py
-# Three prompts with the same rules. Only the examples change.
+# Three prompts with the same rules. Only the examples change. NAMES is the weak start: labels without rules.
 import json
 import math
 from llm import embed
@@ -29,6 +29,11 @@ Priority:
 Reply with JSON only, no other text:
 {"category": "<category>", "priority": "<priority>", "reason": "<under 15 words>"}"""
 
+NAMES = """You sort support tickets for a bill-payment app. Give each ticket one category and one priority.
+Categories: """ + ", ".join(CATEGORIES) + """
+Priorities: high, medium, low
+Reply with JSON only: {"category": "...", "priority": "...", "reason": "<under 15 words>"}"""
+
 FIXED = EXAMPLE_POOL[::2]  # one hand-picked example per category, 7 in all
 
 
@@ -38,6 +43,10 @@ def examples_block(examples):
         answer = json.dumps({"category": category, "priority": priority, "reason": reason})
         shots.append(f"<example>\n<ticket>{text}</ticket>\n<answer>{answer}</answer>\n</example>")
     return "<examples>\n" + "\n".join(shots) + "\n</examples>"
+
+
+def names_only(ticket):
+    return NAMES, [{"role": "user", "content": f"<ticket>{ticket}</ticket>"}]
 
 
 def zero_shot(ticket):
@@ -69,4 +78,4 @@ def retrieved_few_shot(ticket, k=4):
     return RULES, [{"role": "user", "content": user}]
 
 
-PROMPTS = {"zero-v1": zero_shot, "fixed-v1": fixed_few_shot, "retrieved-v1": retrieved_few_shot}
+PROMPTS = {"names-v0": names_only, "zero-v1": zero_shot, "fixed-v1": fixed_few_shot, "retrieved-v1": retrieved_few_shot}

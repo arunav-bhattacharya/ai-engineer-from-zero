@@ -72,6 +72,9 @@ def main():
             if status == "broken":
                 print("\n[the reply was cut and is not saved; ask again]")
             continue
+        elif usage.get("stop") == "max_tokens":
+            reply += " [cut at the token limit]"  # no error came, so the stop reason must tell us
+            print("\n[the reply is not complete: it reached the token limit]")
         history.append({"role": "assistant", "content": reply})
         trim(history)
 

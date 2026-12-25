@@ -1,6 +1,7 @@
 # w04/classifier/classify.py
 # Run each prompt on the 20 tickets and score it against the gold labels.
-# Run: uv run python w04/classifier/classify.py                     (all three prompts)
+# Run: uv run python w04/classifier/classify.py                     (the three prompts with rules)
+#      uv run python w04/classifier/classify.py names-v0 zero-v1    (without rules and with rules)
 #      uv run python w04/classifier/classify.py zero-v1 fixed-v1    (skip the one that needs embeddings)
 #      LLM_PROVIDER=claude uv run python w04/classifier/classify.py
 import json
@@ -53,7 +54,7 @@ def run(version, build):
 
 
 def main():
-    chosen = sys.argv[1:] or list(PROMPTS)
+    chosen = sys.argv[1:] or [p for p in PROMPTS if p != "names-v0"]
     n = len(TICKETS)
     n_fraud = sum(1 for row in TICKETS if row[2] == "fraud")
     results = {version: run(version, PROMPTS[version]) for version in chosen}

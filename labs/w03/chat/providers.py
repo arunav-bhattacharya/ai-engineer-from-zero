@@ -12,7 +12,7 @@ class StreamBroke(Exception):
 
 
 def stream_reply(messages, system, usage):
-    """Yield the pieces of text. Fill usage (in, out, write, read) when the stream ends."""
+    """Yield the pieces of text. Fill usage (in, out, write, read, stop) when the stream ends."""
     if llm.PROVIDER == "openai":  # the Responses API of OpenAI
         client = OpenAI(api_key=llm.api_key("openai"))
         stream = client.responses.create(model=llm.MODELS["openai"], instructions=system, input=messages, stream=True)
@@ -35,10 +35,12 @@ def stream_reply(messages, system, usage):
         ) as s:
             for text in s.text_stream:
                 yield text
-            u = s.get_final_message().usage
+            final = s.get_final_message()
     except anthropic.APIStatusError as e:
         if e.status_code == 200:  # an error event that came after HTTP 200
             raise StreamBroke(str(e)) from e
         raise
+    u = final.usage
+    usage["stop"] = final.stop_reason  # end_turn, or max_tokens when the token limit cut the answer
     usage.update({"in": u.input_tokens, "out": u.output_tokens,
                   "write": u.cache_creation_input_tokens or 0, "read": u.cache_read_input_tokens or 0})
