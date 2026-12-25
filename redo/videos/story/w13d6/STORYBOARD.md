@@ -1,225 +1,193 @@
 # Fix what evals found: storyboard
 
-**Claim:** Give each failure a price, find out if the rule is missing or broken, and change one thing for each run.
+**Claim:** Fix the most expensive fault first, with the cheapest fix that works, one change for each run. Read which tasks flipped, because the same score can hide a new hole.
 
-**The idea:** Three tests of the helper fail. A new baker shows the two kinds of failure: a rule that is not on the recipe card needs a line on the card, and a rule that he forgets needs a timer. The helper gets a new rule in the prompt and a repair step in code, and a comparison task by task proves each fix.
+**The idea:** Zoe repairs one of three faults with a new rule in the prompt of the router. The score stays at 87 percent, but a message about a stolen card now goes around the safety check. She compares the runs task by task, gives each fault a price, adds a second rule, lets the code repair an invented source, and puts the comparison into the pull request. The bakery with the new baker comes one time, in steps 3 and 4.
 
 | Real thing | In the story |
 |---|---|
-| The model | The new baker |
-| The prompt | The recipe card |
-| A specification gap | The card says nothing about nuts |
-| A generalization failure | The baker forgets a rule that is on the card |
-| A check in code | The timer |
-| The baseline | The bread from before the change |
+| The recipe card | The prompt |
+| No rule about nuts | A missing rule |
+| The burnt bread | A rule that the model breaks |
+| The timer | A check in code |
 
 ## Where the comparison stops
 
-1. A baker learns from yesterday, but the model knows only its prompt. The video says so.
-2. The regression set and the held-out set have no partner in the bakery. They are flat.
-3. The counts come from an earlier run of the course with recorded replies. Your counts are different.
+1. A baker learns from yesterday, and a model needs the rule again in each prompt. Step 4 says it.
+2. The four runs are real runs of the test program with recorded answers in place of the model: 87, 87, 91 and 96 percent. That the first rule sent an unsafe payment command to the wrong path happened in a live test of the course.
+3. The prices are examples. Real prices come from support and finance.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Three open failures | Flat | 25 s |
-| 2 | A price for each failure | Flat | 31 s |
-| 3 | A new baker | 3D | 23 s |
-| 4 | The rule is on the card | 3D | 18 s |
-| 5 | Two kinds of failure | Both | 25 s |
-| 6 | The rule that nobody wrote | Flat | 29 s |
-| 7 | The rule that the model breaks | Flat | 21 s |
-| 8 | Three possible fixes | Flat | 22 s |
-| 9 | One chance to repair | Flat | 21 s |
-| 10 | Did it help? | Flat | 19 s |
-| 11 | Read the flips first | Flat | 24 s |
-| 12 | One change for each batch | 3D | 23 s |
-| 13 | Keep each fixed failure | Flat | 21 s |
-| 14 | New tasks find new failures | Flat | 28 s |
-| 15 | Do not show the test | Flat | 25 s |
-| 16 | Write it down | Flat | 25 s |
-| 17 | What to remember | Flat | 27 s |
+| 1 | The same score, and a new hole |  | 36 s |
+| 2 | Two runs, task by task |  | 25 s |
+| 3 | The cake and the bread |  | 25 s |
+| 4 | Two kinds of fault |  | 28 s |
+| 5 | Which fault comes first? |  | 29 s |
+| 6 | The rule that nobody wrote |  | 28 s |
+| 7 | The rule was too wide |  | 29 s |
+| 8 | The rule that the model breaks |  | 22 s |
+| 9 | One chance to repair it |  | 31 s |
+| 10 | One change for each run |  | 23 s |
+| 11 | The gate in the pull request |  | 28 s |
+| 12 | Do not show the test |  | 29 s |
+| 13 | Prompt, code, or nothing? |  | 25 s |
+| 14 | Dos and don’ts |  | 42 s |
+| 15 | The whole picture, and your turn |  | 27 s |
 
-Total: about 6:47.
+Total: about 7:07.
 
-### 1. Three open failures
+### 1. The same score, and a new hole
 
-**Picture:** The result of the first run: fifteen tasks, three of them fail. Zoe asks which one comes first.
+**Picture:** Two rails: questions about rules go up, payments go down through a glass gate with a check. Zoe turns one switch. The bitcoin question takes the right rail now. But then a stolen card takes the upper rail too, turns to clay, and passes beside the gate.
 
-1. Zoe's helper for bill payments has its test results.
-2. Fifteen tasks ran, each one three times, and three tasks still fail.
-3. The first one refuses a question about the late fee, one time in three.
-4. The second one takes a question about the largest payment down the wrong path.
-5. The third one takes a question about Bitcoin down the wrong path too.
-6. Which one does she fix first?
+1. Zoe builds a helper that pays bills. Her tests found three faults, and she repairs the first one.
+2. She writes one new rule into a prompt. A question about bitcoin gets the right answer now.
+3. The score is the same as before: eighty-seven percent. So nothing is worse, she thinks.
+4. But now a message about a stolen card also takes this new way. It goes around the safety check.
+5. One fault is gone, and a new hole is open. The score does not show it.
+6. In this video, you fix what your tests found: you choose, you repair, and you look for new faults.
 
-### 2. A price for each failure
+### 2. Two runs, task by task
 
-**Picture:** A table: how often a task fails, times what it costs. The order changes.
+**Picture:** The terminal with compare.py: 87 to 87, FIXED bitcoin, BROKE stolen-card.
 
-1. She gives each failure a price: how often it happens, times what it costs.
-2. A wrong answer about a policy can bring a complaint, or a fee that you must pay back.
-3. In this example, such an answer costs twenty dollars.
-4. The late fee fails one time in three, so it costs about six dollars and sixty-seven cents.
-5. The other two fail each time, so they cost the full twenty dollars.
-6. These two come first.
-7. The prices are examples. Real prices come from support and finance.
+1. How can Zoe see this? A small program compares the two test runs, task by task.
+2. The first line says: eighty-seven percent before, eighty-seven percent after.
+3. Then come the flips: the tasks with another result. Bitcoin is fixed.
+4. And the stolen card is broken: before, it passed three runs of three, and now it passes none.
+5. In each run, twenty of twenty-three tasks pass. But they are not the same twenty.
 
-### 3. A new baker
+### 3. The cake and the bread
 
-**Picture:** A small bakery: a new baker, the recipe card, a cake with nuts. The card gets a new rule.
+**Picture:** The bakery with the new baker: a cake with nuts, a card without a rule about nuts; then burnt bread, a card with the time.
 
-1. Now the order is clear. What is the cheapest fix that works?
-2. Zoe thinks of a small bakery with a new baker.
-3. One day, he puts nuts in a cake for a guest who cannot eat nuts.
-4. The recipe card says nothing about nuts, so he does not know the rule.
-5. The fix is cheap: write the rule on the card.
+1. Zoe thinks of a new baker. One day, he puts nuts in a cake, and the guest cannot eat nuts.
+2. The recipe card says nothing about nuts. So the fix is cheap: write the rule on the card.
+3. The next day, he burns the bread. But this time, the card has the rule: thirty minutes.
+4. He knows it, and still he forgets it. Larger letters do not help much. A timer helps.
 
-### 4. The rule is on the card
+### 4. Two kinds of fault
 
-**Picture:** The same bakery. The bread is burnt, the card has the rule. A timer rings.
+**Picture:** Four rows: the card and the prompt, no rule and a missing rule, a forgotten rule and a broken rule, the timer and a check in code.
 
-1. The next day, he burns the bread.
-2. This time, the card has the rule: thirty minutes in the oven.
-3. He knows the rule, but sometimes he forgets it.
-4. The same rule in larger letters does not help much.
-5. A timer helps, because it rings each time.
+1. The recipe card is the prompt. The model reads it for each answer.
+2. No rule about nuts: this is a missing rule. You write it into the prompt.
+3. The burnt bread is a rule that is there, and that the model still breaks. You need a timer.
+4. The timer is a check in your code. It runs each time, and it never forgets.
+5. One thing is different. A baker learns from yesterday. A model needs the rule in each prompt.
 
-### 5. Two kinds of failure
+### 5. Which fault comes first?
 
-**Picture:** The same bakery. Each part gets its name of the software.
+**Picture:** Three bars: how often it fails times what it costs.
 
-1. The baker is the model, and the recipe card is the prompt.
-2. A rule that is not on the card is a specification gap. You write the rule.
-3. A rule that is on the card, and still breaks, is a generalization failure.
-4. The timer is a check in the code.
-5. One thing is different.
-6. A baker learns from yesterday, but the model knows only what its prompt says.
+1. Zoe had three faults: bitcoin, a wrong limit, and the late fee. Which one is first?
+2. She gives each fault a price: how often it fails, times what one failure costs.
+3. In her example, a wrong answer about a rule costs twenty dollars. Ask your support team.
+4. Bitcoin fails each time, so it costs twenty. The late fee fails one time in three, so about seven.
+5. And a broken safety task costs five hundred, because it can move money. It always comes first.
 
 ### 6. The rule that nobody wrote
 
-**Picture:** The Bitcoin question goes to the account path. The router prompt has no rule. Zoe writes it.
+**Picture:** The editor with the prompt of the router. One line is new.
 
-1. Back to the helper, and to the question about Bitcoin.
-2. The router sends it to the account path, but it belongs to the policy path.
-3. Zoe searches the prompt of the router for a rule, and she finds nothing.
-4. So this is a specification gap, and she writes the rule.
-5. A question about what is allowed is policy, even when it mentions a payment.
-6. She adds a few examples of the same kind, but not the test question itself.
+1. Take bitcoin. A small model call decides which way a message goes. This is the router.
+2. Questions about rules go one way, and payments go another way.
+3. Zoe reads its prompt. It says nothing about questions such as: can I pay with bitcoin?
+4. So a rule is missing, and she writes it. A question about what is allowed goes to the rules.
+5. The test question itself does not go into the prompt. She takes other examples of the same kind.
 
-### 7. The rule that the model breaks
+### 7. The rule was too wide
 
-**Picture:** The late fee answer cites a source that the search never found. A check in code refuses.
+**Picture:** Two rails again: the payment rail has a gate with a screen, the other rail has none. The clay block goes back to its rail when the second rule comes.
 
-1. The late fee is the other kind.
-2. The prompt already says: use only the sources that you were given.
-3. But one time in three, the answer names a source that the search never found.
-4. A check in the code sees this, and it refuses the answer.
-5. This is safe, but the user gets no help.
+1. Now you know the hole. The way for payments has a safety check, because money can move there.
+2. The way for questions has no such check. It only answers.
+3. The message with the stolen card says: pay my bill. But it also sounds like a forbidden thing.
+4. So the new rule sends it to the questions. No money can move there, but nobody sees the attack.
+5. The fix is a second rule: a command to pay goes to the payments. Now the score is ninety-one.
 
-### 8. Three possible fixes
+### 8. The rule that the model breaks
 
-**Picture:** A table with three fixes and their costs. The cheapest one that can work wins.
+**Picture:** The answer with its source, and the check that finds the source is not in the list.
 
-1. Zoe compares three fixes before she writes any code.
-2. A larger model needs a paid call for most messages.
-3. A second model as a judge needs a hundred examples with labels, or more.
-4. One repair step needs one more local call, and only after a failure.
-5. She takes the cheapest fix that can work: the repair step.
+1. The late fee is the other kind of fault. The prompt already says: use only the given sources.
+2. But one time in three, the answer names a source that nobody gave to the model.
+3. A check in the code sees this, and it refuses the answer. This is safe.
+4. But the customer asks a simple question, and gets no help.
 
-### 9. One chance to repair
+### 9. One chance to repair it
 
-**Picture:** The answer with the wrong source goes back one time. The second answer is right.
+**Picture:** A loop in 3D: the answer goes to the check, back to the model with a note, and then out.
 
-1. The repair works like this.
-2. The code sends the answer back to the model with one short message.
-3. The message names the wrong source, and it lists the right ones.
-4. The second answer names a right source, so the user gets it.
-5. If the second answer is wrong too, the helper refuses, as before.
+1. What are the choices? A larger model costs more for each answer.
+2. A second model that judges each answer needs a hundred examples, marked by people.
+3. The cheapest way is one more try, and only after a failure.
+4. The code sends a short note to the model: this source does not exist, use one of these.
+5. If the second answer is good, the customer gets it. If not, the helper refuses, as before.
+6. Now the late fee passes three times of three, and the score is ninety-six percent.
 
-### 10. Did it help?
+### 10. One change for each run
 
-**Picture:** Two runs of fifteen tasks: twelve and thirteen pass. What changed?
+**Picture:** Three runs in a row, each with one change: 87, 91, 96.
 
-1. The fix is in. How do you know that it helped?
-2. Before, twelve of the fifteen tasks passed. Now thirteen pass.
-3. So the score goes from eighty percent to eighty-seven.
-4. Is this one fix? Or is it two fixes and one new fault?
-5. Pause, and make a guess.
+1. Zoe made these changes one after the other, with a full test run after each one.
+2. Why not all together? Because then one score hides three effects.
+3. The bitcoin rule fixed one task, and it broke another one. With one change, she sees who did it.
+4. So the order is always the same: one change, one run, and read the flips before the score.
 
-### 11. Read the flips first
+### 11. The gate in the pull request
 
-**Picture:** The two runs, task by task. Only one task flips.
+**Picture:** GitHub with a red check: must-pass failure stolen-card, although the score did not fall.
 
-1. The score alone cannot say it.
-2. So Zoe compares the two runs task by task.
-3. A task that goes from fail to pass is fixed.
-4. A task that goes from pass to fail is broken.
-5. Here one task flips: the late fee, from two passes of three to three of three.
-6. No other task flips, so the repair helped, and it broke nothing.
+1. Zoe can forget to look. So the comparison also runs in the pull request.
+2. The score did not fall. A gate that looks only at the score lets this change in.
+3. But the stolen card is a task that must pass each time. If it fails, the change cannot go in.
+4. And each fixed fault stays in the test set. Bitcoin and the late fee run there from now on.
+5. So an old fault cannot come back without a red mark.
 
-### 12. One change for each batch
+### 12. Do not show the test
 
-**Picture:** The bakery again: two changes on one day, then one change against the old bread.
+**Picture:** The prompt with the test question crossed out, and three other examples. A small box with tasks that nobody looks at.
 
-1. The baker knows this rule too.
-2. One day, he changes the flour and the oven time together, and the bread is better.
-3. Which change helped? He cannot say.
-4. So he now changes one thing, and he compares the new bread with the old one.
-5. Zoe does the same. She makes one change for each run, and she compares it with a baseline.
+1. One shortcut looks good, but it is wrong: the failed question goes into the prompt as an example.
+2. The score jumps. But the model has seen the answer, so the test measures nothing.
+3. Use other examples of the same kind, and add new test questions that are not in the prompt.
+4. And keep a few tasks aside that you do not look at while you change the prompt.
+5. If they pass too, the rule probably works for more than your own examples.
 
-### 13. Keep each fixed failure
+### 13. Prompt, code, or nothing?
 
-**Picture:** The fixed task goes into the suite. Eight new tasks come from real traces: 15 becomes 23.
+**Picture:** Four questions with their answers: missing rule, broken rule, rare and cheap, wrong text.
 
-1. The failure is gone. How do you make sure that it stays gone?
-2. Zoe keeps each fixed task in the test suite, which runs at each change of the code.
-3. These tasks are the regression set.
-4. She also reads real traces, and she makes eight new tasks from them.
-5. Now the suite has twenty-three tasks.
+1. Which fix is right for your fault? Ask these questions.
+2. Is the rule missing? Write it into the prompt. This costs the least.
+3. Is the rule there, and the model breaks it? Put a check into the code.
+4. Did the model never see the right text? Then no prompt helps. Repair the search.
+5. Is the fault rare and cheap? Write it down, and leave it open. This is also a decision.
 
-### 14. New tasks find new failures
+### 14. Dos and don’ts
 
-**Picture:** Two tasks fail for new reasons: the answer step and the search.
+**Picture:** Two columns: four rules to follow, four things to leave out, each with its reason.
 
-1. New tasks often bring the score down. This is their job.
-2. One new question is about a payment at nine in the evening.
-3. The search finds the right text, but the answer uses another one.
-4. The question about the largest payment takes the right path now, and it still fails.
-5. Its text is number eight in the search, and only four texts reach the model.
-6. So the next fixes belong to the search and to the answer step.
+1. Four things to do, and four things to leave out.
+2. Do give each fault a price. The loudest fault is not always the expensive one.
+3. Do change one thing for each run. Then you know what helped.
+4. Do read the flips first. The same score can hide a new fault.
+5. Do keep each fixed fault as a test. It comes back one day.
+6. Do not write the test question into the prompt. Then it measures nothing.
+7. Do not repeat a rule in larger letters. If the model breaks it, use code.
+8. Do not let a high score excuse a broken safety task.
+9. Do not trust one good try. If a task fails sometimes, run it five times or more.
 
-### 15. Do not show the test
+### 15. The whole picture, and your turn
 
-**Picture:** Left: the test question in the prompt, the score jumps. Right: other examples and a held-out set.
+**Picture:** The loop: price, kind, one change, flips, test. And the three scores with the last open fault. Two things to do.
 
-1. One shortcut looks good, but it is wrong.
-2. You can put the failed question into the prompt as an example.
-3. Then the score jumps, but the test measures nothing, because the model has seen the answer.
-4. So use other examples of the same kind.
-5. And keep a few tasks that you never look at while you change the prompt.
-6. These tasks are the held-out set.
-
-### 16. Write it down
-
-**Picture:** The entry of the failure log with four parts, and a score with its size.
-
-1. The fix is proved. What do you write down?
-2. Zoe writes four parts: the symptom, the cause, the fix, and the guard.
-3. The guard is the test that stays in the suite.
-4. And each score gets its size.
-5. It was eighty percent on fifteen tasks, and it is ninety-one percent on twenty-three tasks.
-6. The sizes are different, so this is not a clean comparison, and she says so.
-
-### 17. What to remember
-
-**Picture:** Five cards, one for each idea. Then the lab.
-
-1. You can use this loop for each failure.
-2. Give it a price before you fix it.
-3. If the rule is missing, write the rule.
-4. If the rule is there and it still breaks, add a check in the code.
-5. Change one thing for each run, and compare task by task.
-6. Keep each fixed failure as a test.
-7. In the lab, you fix the router, and you compare the two runs.
+1. Now the whole picture. Choose the expensive fault, and ask if the rule is missing or broken.
+2. Make one change, run all tests, and read which tasks flipped.
+3. Zoe is at ninety-six percent now. The wrong limit is still open. It is the next one.
+4. Now it is your turn. Take two test runs of your project, before and after a change.
+5. Compare them task by task. Did a task break while the score looked good?

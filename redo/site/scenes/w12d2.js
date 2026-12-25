@@ -1,5 +1,5 @@
-/* w12d2 · Design: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w12d2.tour.json).
-   The helper is the hub: Zoe -(-V)-> hub; `in` -(-U)-> hub -(-U)-> `near` -(-U)-> `far`, and `near` -(-V)-> `low`. In step 3 the hub is the
+/* w12d2 · Design: the stage is the map of the page. Six steps, with the names and the order of the six parts (content/w12d2.tour.json).
+   The helper is the hub: Zoe -(-V)-> hub; `in` -(-U)-> hub -(-U)-> `near` -(-U)-> `far`, and `near` -(-V)-> `low`. In step 2 the hub is the
    executor, and it pays into `low`. The places are the same in w12d2 to w12d5. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -21,13 +21,6 @@
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var MW = ['mw', 'who', 'hub'], PI = ['pi', 'hub', 'in', 'end'], IP = ['pi', 'in', 'hub', 'end'], PN = ['pn', 'hub', 'near', 'both', 'V'], NF = ['nf', 'near', 'far', 'both', 'V'], NL = ['nl', 'near', 'low', 'both', 'V'];
   var STEP = [
-    { t: 'One layer at a time', obj: { who: ZOE, hub: ['Helper', 'app'], near: ['Chat model', 'model'], far: ['Policy docs', 'docs'], low: ['Payments', 'vdb'], in: ['Traces', 'ledger', { rows: 5 }] }, from: { low: 3 },
-      links: [MW, PI, PN, NF, ['nl', 'near', 'low', 'end', 'V']], label: 'Zoe builds a helper. She starts with a chat model that reads the policy docs. Traces run from the first day. The payments come in last.',
-      beats: [
-        { hi: 'who hub', hot: 'mw', note: { hub: ['all parts at once', 'sand'] }, go: [['mw', 'msg']] },
-        { hi: 'hub', hot: 'mw', note: { hub: ['which part broke?', 'danger'] }, go: [['mw', 'poison', 0, 1]] },
-        { hi: 'near far', hot: 'pn nf', note: { hub: null, far: ['the first layer', 'mint'] }, go: [['nf', 'msg', 0, 1], ['pn', 'back', 1000, 1]] },
-        { hi: 'low in', hot: 'pi', note: { low: ['comes last', 'danger'], in: ['from the start', 'mint'] }, go: [['pi', 'mine']] }] },
     { t: 'Workflow first, one agent', obj: { who: ZOE, hub: ['Helper', 'app'], near: ['Router', 'signpost'], far: ['Policy docs', 'docs'], low: ['Small agent', 'person', BOT], in: HAND },
       links: [MW, PI, PN, ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], label: 'A router sends each message down one of three paths. A rule question goes to the policy docs, a bill question goes to a small agent, and anything else gets a handoff.',
       beats: [
@@ -43,6 +36,13 @@
         { hi: 'far', hot: 'nf', note: { far: ['can be ignored', 'danger'] }, go: [['nf', 'poison']] },
         { hi: 'hub in', hot: 'pi pn', set: { in: { rows: [r('amount', 'ok'), r('date', 'ok'), r('owner', 'ok')] } }, note: { in: ['checked in code', 'mint'] }, go: [['pi', 'msg']] },
         { hi: 'who low', hot: 'mw nl', note: { who: ['says yes', 'mint'], low: ['paid one time', 'mint'] }, go: [['mw', 'back'], ['nl', 'back', 1000]] }] },
+    { t: 'One layer at a time', obj: { who: ZOE, hub: ['Helper', 'app'], near: ['Chat model', 'model'], far: ['Policy docs', 'docs'], low: ['Payments', 'vdb'], in: ['Traces', 'ledger', { rows: 5 }] }, from: { low: 3 },
+      links: [MW, PI, PN, NF, ['nl', 'near', 'low', 'end', 'V']], label: 'Zoe builds a helper. She starts with a chat model that reads the policy docs. Traces run from the first day. The payments come in last.',
+      beats: [
+        { hi: 'who hub', hot: 'mw', note: { hub: ['all parts at once', 'sand'] }, go: [['mw', 'msg']] },
+        { hi: 'hub', hot: 'mw', note: { hub: ['which part broke?', 'danger'] }, go: [['mw', 'poison', 0, 1]] },
+        { hi: 'near far', hot: 'pn nf', note: { hub: null, far: ['the first layer', 'mint'] }, go: [['nf', 'msg', 0, 1], ['pn', 'back', 1000, 1]] },
+        { hi: 'low in', hot: 'pi', note: { low: ['comes last', 'danger'], in: ['from the start', 'mint'] }, go: [['pi', 'mine']] }] },
     { t: 'Write each choice down', obj: { who: ZOE, hub: ['Design check', 'app'], near: ['DESIGN.md', 'docs'], far: ['Record 1', 'form', { rows: [r('why'), r('good'), r('bad')] }], low: ['Record 2', 'form', { rows: [r('why'), r('good'), r('bad')] }], in: ['Checklist', 'form', { rows: [r('goal'), r('limits'), r('cost')] }] },
       links: [MW, PI, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], label: 'Zoe writes one design page and a short record for each big choice. A changed choice gets a new record, and the old one stays. A script checks that no section is empty.',
       beats: [
@@ -56,7 +56,13 @@
         { hi: 'who hub', hot: 'mw pn', note: { hub: ['the price of a turn', 'violet'] }, go: [['mw', 'req'], ['pn', 'req', 1000]] },
         { hi: 'low', hot: 'nl', note: { low: ['about $0.001', 'mint'] }, go: [['nl', 'back', 0, 1]] },
         { hi: 'far', hot: 'nf', note: { far: ['about 20 times', 'danger'] }, go: [['nf', 'poison', 0, 1]] },
-        { hi: 'in', hot: 'pi', set: { in: { rows: [r('eval run'), r('$0.12', 'ok')] } }, note: { hub: null, in: ['one eval run: $0.12', 'mint'] }, go: [['pi', 'back']] }] }
+        { hi: 'in', hot: 'pi', set: { in: { rows: [r('eval run'), r('$0.12', 'ok')] } }, note: { hub: null, in: ['one eval run: $0.12', 'mint'] }, go: [['pi', 'back']] }] },
+    { t: 'How much design do you need?', obj: { who: ZOE, hub: ['Helper', 'app'], near: ['Small agent', 'person', BOT], far: ['Bills', 'docs'], low: ['Payments', 'vdb'], in: ['DESIGN.md', 'form', { rows: [{}, {}, {}] }] },
+      links: [MW, PI, PN, NF, ['nl', 'near', 'low', 'end', 'V']], label: 'An app that only answers needs half a page. If it reads bills, the page names the tools that can only read. If it can pay, each rule gets a file name, and a person approves.',
+      beats: [
+        { hi: 'hub in', hot: 'pi', set: { in: { rows: [r('goal', 'ok'), {}, {}] } }, note: { in: ['half a page', 'mint'] }, go: [['pi', 'msg']] },
+        { hi: 'near far', hot: 'pn nf', set: { in: { rows: [r('goal', 'ok'), r('tools', 'ok'), {}] } }, note: { far: ['read only', 'violet'], in: null }, go: [['nf', 'back']] },
+        { hi: 'low in', hot: 'nl pi', set: { in: { rows: [r('goal', 'ok'), r('tools', 'ok'), r('rules', 'ok')] } }, note: { low: ['a person says yes', 'mint'] }, go: [['nl', 'mine']] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

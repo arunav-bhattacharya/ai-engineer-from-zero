@@ -1,5 +1,5 @@
-/* w09d16 · Fix one branch, keep the rest: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w09d16.tour.json). The memo is the hub: the source step and the other steps give it their results, and the check and Sam read it. */
+/* w09d16 · Fix one branch, keep the rest: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w09d16.tour.json). The memo is the hub: the source step and the other steps give it their results, and the check and the customer read it. */
 (function () {
   var D = window.IsoDiagram, G = D.geo;
   // the parts of a step: o = objects {id: [kind, name, options, first beat, place]}, l = links [id, from, to, heads, bend], on = the links that
@@ -40,7 +40,7 @@
     phone: { viewBox: [-180, -186, 360, 370], left: -172, right: 172, edge: [-180, 180], at: { hub: [0, 0], src: [-126, -63], sam: [126, -63], check: [126, 63], x: [-126, 63] },
       say: { ask: [66, -146, 170, 'br'], bot: [0, -92, 140, 'none'] } }
   };
-  var SAM = ['Person', 'Sam', { role: 'customer', cut: 'short', hair: '#4A3325', beard: true, shirt: '#6F8F6B', skin: 'light', face: 'left' }];
+  var SAM = ['Person', 'Customer', { role: 'customer', cut: 'short', hair: '#4A3325', beard: true, shirt: '#6F8F6B', skin: 'light', face: 'left' }];
   // src: the step with the old source, hub: the memo, check: the check; `bad` holds the ones that are too old
   var objects = function (o) {
     var bad = o.bad || [], mat = function (k, good) { return { mat: bad.indexOf(k) >= 0 ? 'orange' : good }; };
@@ -51,16 +51,16 @@
   var KEYS = ['Vault', 'Cache', {}], row = function (label, mark) { return { label: label, mark: mark }; };
   var MAP = [
     function (b) { return {
-      o: objects({ bad: b ? ['src', 'hub'] : [] }), l: L, on: [['ms'], ['mh'], ['mc']], hi: ['sam', 'src', 'check'],
+      o: objects({ bad: b ? ['src', 'hub'] : [] }), l: L, on: [['ms'], ['mh'], ['mc']], hi: ['hub', 'src', 'check'],
       say: [['ask', 'One day late: is there a fee?', 'ask', 0]],
       n: [['src', 'old source', 'danger', 1], ['hub', 'wrong too', 'danger', 1], ['check', 'finds the fault', 'mint', 2]],
       go: [[0, 'ms', 'req', 1], [1, 'mh', 'poison'], [2, 'mc', 'poison']],
-      label: 'Sam asks about a late fee. A helper works in six steps: a source step, three other steps, the memo and the check. The source is too old, so the memo is wrong too.' }; },
+      label: 'A customer asks about a late fee. The app works in six steps: a source step, three other steps, the memo and the check. The source is too old, so the memo is wrong too.' }; },
     function (b) { return {
       o: objects({ bad: b ? ['src', 'hub'] : ['src'] }), l: L, on: [['mh'], ['mh', 'mc'], ['mx']], hi: ['src', ['hub', 'check'], 'x'],
       n: [['src', 'start here', 'danger', 0], ['hub', 'too old', 'danger', 1], ['check', 'too old', 'danger', 1], ['x', 'can stay', 'mint', 2]],
       go: [[0, 'mh', 'poison'], [1, 'mh', 'poison'], [1, 'mc', 'poison', 0, 1100], [2, 'mx', 'back']],
-      label: 'Start at the source step and follow the arrows. They reach the memo and the check. The three other steps can stay.' }; },
+      label: 'The walk starts at the source step and goes to the memo and the check. It never comes to the three other steps.' }; },
     function (b) { return {
       o: objects({ x: KEYS }), l: L, on: [[], ['mh', 'mc'], ['mx']], hi: ['src', ['src', 'hub', 'check'], 'x'],
       n: [['src', 'a key for its input', 'violet', 0, 0], ['src', 'new key: runs', 'sand', 1], ['hub', 'new key: runs', 'sand', 1], ['check', 'new key: runs', 'sand', 1], ['x', '3 old results', 'mint', 2]],
@@ -81,10 +81,20 @@
       o: objects({ hub: b < 2 ? 'Memo' : 'Merge step', bad: b === 1 ? ['hub'] : [], src: ['Tool', 'Step A', { mat: 'green' }], x: ['Tool', 'Step B', { mat: 'purple' }] }), l: L, on: [['mh', 'mx'], ['mh', 'mx'], ['mh', 'mx']], hi: [['src', 'x'], 'src', 'hub'],
       n: [['src', 'its change is lost', 'danger', 1, 1], ['x', 'writes all of it', 'danger', 1, 1], ['src', 'only a draft', 'mint', 2], ['x', 'only a draft', 'mint', 2], ['hub', 'keeps both', 'mint', 2]],
       go: [[0, 'mh', 'msg'], [0, 'mx', 'msg'], [1, 'mh', 'poison'], [1, 'mx', 'heavy', 0, 700], [2, 'mh', 'back'], [2, 'mx', 'back']],
-      label: 'Step A and step B change the same memo. If each one writes the full memo, one change is lost. With two drafts and a merge step, both changes stay.' }; }
+      label: 'Step A and step B change the same memo. If each one writes the full memo, one change is lost. With two drafts and a merge step, both changes stay.' }; },
+    function (b) { return {
+      o: Object.assign(objects({ hub: b < 2 ? 'The graph' : 'Payment step', src: ['Docs', '3 short steps', { count: 3 }], x: KEYS, open: b < 2 }), { check: ['Gate', 'Payment service', { state: b < 2 ? 'open' : 'closed' }] }), l: L, on: [['mh'], ['mx'], ['mc']], hi: ['src', 'x', 'check'],
+      n: [['src', 'run all again', 'mint', 0], ['x', 'many branches', 'mint', 1], ['check', 'paid already?', 'sand', 2]],
+      go: [[0, 'mh', 'msg'], [1, 'mx', 'back'], [2, 'mc', 'req']],
+      label: 'A graph with three short steps runs again in full. A graph with many branches gets a cache. A step that pays asks the payment service first.' }; },
+    function (b) { return {
+      o: objects({ src: ['Form', 'Table of fees', { rows: [row('today', 'ok')] }], x: KEYS, hub: 'Memo step', open: b > 1 }), l: L, on: [['mh'], ['mx'], ['mc']], hi: ['src', 'x', 'check'],
+      n: [['src', 'date in the key', 'mint', 0], ['x', 'no failed results', 'mint', 1], ['check', 'after each change', 'mint', 2]],
+      go: [[0, 'mh', 'msg'], [1, 'mx', 'back'], [2, 'mc', 'back']],
+      label: 'The table of fees has the date in its key. A failed result never goes into the cache. After each change, the memo goes through the check again.' }; }
   ];
-  var NB = [3, 3, 3, 3, 3, 3];
-  var STEPS = ['One old source', 'Follow the arrows', 'A key for each step', 'What you really save', 'A pass for one memo', 'Two changes, one memo']
+  var NB = [3, 3, 3, 3, 3, 3, 3, 3];
+  var STEPS = ['One old source', 'Follow the arrows', 'A key for each step', 'What you really save', 'A pass for one memo', 'Two changes, one memo', 'When a repair is worth it', 'Dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
   window.LESSON_STAGE = { id: 'w09d16', title: 'Fix one branch, keep the rest', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['good result', '#9fd28f'], ['new result', '#efb041', 1], ['old or wrong', '#e5534b', 1]],

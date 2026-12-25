@@ -1,5 +1,5 @@
-/* w13d4 · Write the README: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w13d4.tour.json).
-   The README is the hub in steps 1 to 3: Kate -(-V)-> hub and Zoe -(-U)-> hub. In steps 4 and 5 it stands at `in`, and Zoe at `who`;
+/* w13d4 · Write the README: the stage is the map of the page. Six steps, with the names and the order of the six parts (content/w13d4.tour.json).
+   The README is the hub in steps 1 to 3: Kate -(-V)-> hub and Zoe -(-U)-> hub. In steps 4 and 5 it stands at `in` (step 6 is like steps 1 to 3), and Zoe at `who`;
    hub -(-U)-> `near` -(-U)-> `far`, and `near` -(-V)-> `low`; `who` and `in` stand at the right of the hub. The places are the same as in
    w12d2 to w13d2. Each step is data: objects, links and beats. */
 (function () {
@@ -20,40 +20,46 @@
   var MW = ['mw', 'who', 'hub'], PI = ['pi', 'hub', 'in', 'end'], IP = ['pi', 'in', 'hub', 'end'];
   var page = function (a, b, c) { return [r('what', a), r('results', b), r('limits', c)]; };   // the rows of the README
   var STEP = [
-    { t: 'The README decides', obj: { who: KATE, in: ZOE, hub: ['README', 'form', { rows: page() }], near: ['The code', 'app'], far: ['Live demo', 'container'], low: ['Eval files', 'table', { rows: 3, cols: 3 }] },
+    { t: 'One minute for your page', obj: { who: KATE, in: ZOE, hub: ['README', 'form', { rows: page() }], near: ['The code', 'app'], far: ['Live demo', 'container'], low: ['Eval files', 'table', { rows: 3, cols: 3 }] },
       links: [MW, IP, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], label: 'Kate opens the repo of Zoe and has one minute. The code, the live demo and the eval files stay closed. Kate reads only the README.',
       beats: [
         { hi: 'who', hot: 'mw', note: { hub: ['one minute', 'sand'] }, go: [['mw', 'req']] },
         { hi: 'near', hot: '', note: { near: ['stays closed', 'sand'] } },
         { hi: 'hub', hot: 'mw', note: { hub: ['this page decides', 'violet'] }, go: [['mw', 'msg', 0, 1]] },
-        { hi: 'in hub', hot: 'pi', note: { hub: ['clear in 60 seconds', 'mint'] }, go: [['pi', 'msg']] }] },
-    { t: 'The order of questions', obj: { who: KATE, in: ZOE, hub: ['README', 'form', { rows: page() }], near: ['First screen', 'photo'], far: ['Results', 'table', { rows: 3, cols: 3 }], low: ['Design notes', 'ledger', { rows: 6 }] },
+        { hi: 'in hub', hot: 'pi', note: { hub: ['written again', 'mint'] }, go: [['pi', 'msg']] }] },
+    { t: 'The first screen', obj: { who: KATE, in: ZOE, hub: ['README', 'form', { rows: page() }], near: ['First screen', 'photo'], far: ['Results', 'table', { rows: 3, cols: 3 }], low: ['Design notes', 'ledger', { rows: 6 }] },
       links: [MW, IP, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], label: 'Kate asks what the project is and how good it is. The first screen answers the first question, the results answer the second, and the long design notes are one link away.',
       beats: [
         { hi: 'who', hot: 'mw', ask: 'What is it? How good is it?', go: [['mw', 'req']] },
         { hi: 'near', hot: 'pn', set: { hub: { rows: page('ok') } }, note: { near: ['what it is', 'violet'] }, go: [['pn', 'req']] },
         { hi: 'far', hot: 'nf', set: { hub: { rows: page('ok', 'ok') }, far: { status: ['ok', 'ok', 'bad'] } }, note: { far: ['how good it is', 'violet'] }, go: [['nf', 'req']] },
         { hi: 'low', hot: 'nl', note: { low: ['one link away', 'sand'] }, go: [['nl', 'msg']] }] },
-    { t: 'Numbers that hold up', obj: { who: KATE, in: ZOE, hub: ['README', 'form', { rows: page() }], near: ['Check script', 'app', { mat: 'green' }], far: ['Newest run', 'table', { rows: 3, cols: 3, status: ['ok', 'ok', 'bad'] }], low: ['Half a run', 'table', { rows: 3, cols: 3, status: ['ok'] }] },
+    { t: 'A number needs its count', obj: { who: KATE, in: ZOE, hub: ['README', 'form', { rows: page() }], near: ['Check script', 'app', { mat: 'green' }], far: ['Newest run', 'table', { rows: 3, cols: 3, status: ['ok', 'ok', 'bad'] }], low: ['Half a run', 'table', { rows: 3, cols: 3, status: ['ok'] }] },
       links: [MW, IP, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'none', 'U', '', 'cut']], label: 'The page says 92 percent, and Kate asks of how many cases. A script copies the numbers of the newest eval run into the page, with the count of the tasks and the trials. It refuses half a run.',
       beats: [
         { hi: 'who hub', hot: 'mw', set: { hub: { rows: page('ok', 'bad') } }, ask: '92% of how many cases?', note: { hub: ['only a number', 'danger'] }, go: [['mw', 'req']] },
         { hi: 'far', hot: '', note: { far: ['23 tasks', 'violet'] } },
         { hi: 'near hub', hot: 'nf pn', set: { hub: { rows: page('ok', 'ok') } }, note: { near: ['copies it', 'mint'], hub: ['with its count', 'mint'] }, go: [['nf', 'msg'], ['pn', 'msg', 1000]] },
         { hi: 'low', hot: '', note: { low: ['refused', 'danger'] } }] },
-    { t: 'Name the limits', obj: { who: ZOE, hub: ['Helper', 'app'], in: ['README', 'form', { rows: page() }], near: ['Router', 'signpost'], far: ['Fee question', 'docs'], low: ['Payment', 'receipt', { lines: 2, total: '$62' }] },
-      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], at: { low: [null, [0, -46]] }, label: 'Zoe sends one message with a fee question and a payment. The router takes one path, so the question gets no answer. Zoe writes this message into the README as a known limit.',
+    { t: 'Name the message that breaks it', obj: { who: ZOE, hub: ['Helper', 'app'], in: ['README', 'form', { rows: page() }], near: ['Router', 'signpost'], far: ['Fee question', 'docs'], low: ['Payment', 'receipt', { lines: 2, total: '$62' }] },
+      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], at: { low: [null, [0, -46]] }, label: 'Zoe sends one message with a fee question and a payment. The router takes one path, so the question gets an answer and the payment is forgotten. Zoe writes this message into the README as a known limit.',
       beats: [
         { hi: 'who', hot: 'mw', ask: 'What is the late fee? Also pay my bill.', go: [['mw', 'req']] },
-        { hi: 'near low', hot: 'pn nl', set: { near: { on: 1 } }, note: { near: ['only one path', 'sand'], low: ['asks for a yes', 'mint'], far: ['no answer', 'danger'] }, go: [['pn', 'req'], ['nl', 'req', 1000]] },
+        { hi: 'near far', hot: 'pn nf', set: { near: { on: 0 } }, note: { near: ['only one path', 'sand'], far: ['answered: $30', 'mint'], low: ['forgotten', 'danger'] }, go: [['pn', 'req'], ['nf', 'req', 1000]] },
         { hi: 'in', hot: 'pi', set: { in: { rows: page('', '', 'ok') } }, note: { in: ['names this input', 'mint'] }, go: [['pi', 'msg']] }] },
-    { t: 'Test a clean clone', obj: { who: ZOE, hub: ['The repo', 'app'], in: ['README', 'form', { rows: page('ok', 'ok', 'ok') }], near: ['New folder', 'container'], far: ['Fresh AI chat', 'person', { role: 'bot' }], low: ['The steps', 'form', { rows: [r('sync'), r('key file'), r('run')] }] },
-      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'low', 'near', 'end', 'U']], at: { low: [null, [0, -42]] }, label: 'Zoe clones the repo into a new folder and follows the steps of the README. One step is missing, so Zoe repairs the page. At the end, a fresh AI chat explains the project back.',
+    { t: 'Start from zero', obj: { who: ZOE, hub: ['The repo', 'app'], in: ['README', 'form', { rows: page('ok', 'ok', 'ok') }], near: ['New folder', 'container'], far: ['The libraries', 'docs'], low: ['The steps', 'form', { rows: [r('sync'), r('index'), r('run')] }] },
+      links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'low', 'near', 'end', 'U']], at: { low: [null, [0, -42]] }, label: 'Zoe clones the repo into a new folder and follows the steps of the README. The command for the search index is missing, so Zoe repairs the page, and then all steps run.',
       beats: [
         { hi: 'who hub', hot: 'mw', note: { hub: ['one hidden step', 'danger'] }, go: [['mw', 'msg']] },
         { hi: 'near', hot: 'pn nl', note: { near: ['only what is written', 'sand'] }, go: [['pn', 'heavy'], ['nl', 'msg', 1000]] },
-        { hi: 'low in', hot: 'pi', set: { low: { rows: [r('sync', 'ok'), r('key file', 'bad'), r('run')] } }, note: { hub: null, low: ['this one fails', 'danger'], in: ['repair the page', 'violet'] }, go: [['pi', 'msg']] },
-        { hi: 'far', hot: 'nf', set: { low: { rows: [r('sync', 'ok'), r('key file', 'ok'), r('run', 'ok')] } }, note: { low: ['all steps run', 'mint'], far: ['tells it back', 'mint'] }, go: [['nf', 'msg']] }] }
+        { hi: 'low in', hot: 'pi', set: { low: { rows: [r('sync', 'ok'), r('index', 'bad'), r('run')] } }, note: { hub: null, low: ['this one fails', 'danger'], in: ['repair the page', 'violet'] }, go: [['pi', 'msg']] },
+        { hi: 'near low', hot: 'nl', set: { low: { rows: [r('sync', 'ok'), r('index', 'ok'), r('run', 'ok')] } }, note: { low: ['all steps run', 'mint'] }, go: [['nl', 'msg']] }] },
+    { t: 'Your page, and one more reader', obj: { who: KATE, in: ZOE, hub: ['README', 'form', { rows: page('ok', 'ok', 'ok') }], near: ['Three answers', 'docs'], far: ['Fresh AI chat', 'person', { role: 'bot' }] },
+      links: [MW, IP, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'far', 'near', 'end', 'U']], label: 'A fresh AI chat reads the README and answers three questions about the project. Zoe repairs the place where an answer is wrong. Then Kate reads the page again.',
+      beats: [
+        { hi: 'in hub', hot: 'pi', note: { hub: ['the finished page', 'violet'] }, go: [['pi', 'msg']] },
+        { hi: 'far near', hot: 'nf pn', note: { near: ['wrong = a gap', 'sand'] }, go: [['pn', 'msg'], ['nf', 'msg', 1000]] },
+        { hi: 'who hub', hot: 'mw', note: { hub: ['one minute is enough', 'mint'] }, go: [['mw', 'req'], ['mw', 'back', 1000, 1]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

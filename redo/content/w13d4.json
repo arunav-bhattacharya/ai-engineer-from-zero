@@ -38,8 +38,14 @@
  ],
  "sections": [
   {
-   "h": "The README decides",
-   "body": "Most reviewers never run your code. They read the README, maybe for a minute, and decide. So the README is the project, as w12d1 says. It must pass one test: a stranger can judge the helper from it in about 60 seconds.\n\n[The GitHub docs on READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) say what the page covers:\n\n- what the project does, and why it is useful\n- how to get started, and where to get help\n- who maintains it\n\nThe same docs give the rules of the page:\n\n- GitHub looks for the README in `.github/`, then in the root, then in `docs/`.\n- It builds an outline from your headings on its own.\n- It cuts off a text after 500 KiB.\n- A relative link is a path inside the repo, such as `docs/design.md`. Relative links and image paths follow the branch that you view, and they work in clones.\n\nA README also tests your design. [\"Write your Readme first\"](https://tom.preston-werner.com/2010/08/23/readme-driven-development.html), says Tom Preston-Werner, a co-founder of GitHub (2010, background), because it forces you to decide what you build. Your helper already exists, so use the idea the other way round. If a section is hard to write, its design is probably unclear.",
+   "h": "One minute for your page",
+   "q": "Kate has one minute for the repo. What does she judge?",
+   "body": "The README must pass one test: a stranger can judge the helper from it in about 60 seconds. Put the parts in the order of the questions, as [the gitGood guide](https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026) from w12d1 lists them:\n\n| Part of the page | The question that it answers |\n|---|---|\n| 1. A title, one sentence, and \"all data is fake\" | What is it? |\n| 2. A demo GIF, with links to the video and the live demo | Does it work? |\n| 3. Results, from the newest eval run | How good is it? |\n| 4. How it works: one diagram and six short lines | How does it work? |\n| 5. Run it: the exact commands, tested from a clean clone | Can I run it? |\n| 6. Guardrails, with their false-positive and catch rates | Where does it fail? |\n| 7. Design decisions: links to the ADRs (design notes) and to FAILURES.md (failure log) | |\n| 8. Known limitations | Where does it fail? |\n| 9. Next steps | |\n\n[The GitHub docs on READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) say what the page covers:\n\n- what the project does, and why it is useful\n- how to get started, and where to get help\n- who maintains it\n\nThe same docs give the rules of the page:\n\n- GitHub looks for the README in `.github/`, then in the root, then in `docs/`.\n- It builds an outline from your headings on its own.\n- It cuts off a text after 500 KiB.\n- A relative link is a path inside the repo, such as `docs/design.md`. Relative links and image paths follow the branch that you view, and they work in clones.\n\nThe page also tests your design. [\"Write your Readme first\"](https://tom.preston-werner.com/2010/08/23/readme-driven-development.html), says Tom Preston-Werner, a co-founder of GitHub (2010, background), because it forces you to decide what you build. Your helper already exists, so use the idea the other way round. If a section is hard to write, its design is probably unclear.",
+   "steps": [
+    1,
+    3
+   ],
+   "still": "3.98",
    "refs": [
     {
      "title": "About READMEs (GitHub docs)",
@@ -50,8 +56,14 @@
      "title": "Readme Driven Development (Tom Preston-Werner)",
      "url": "https://tom.preston-werner.com/2010/08/23/readme-driven-development.html",
      "kind": "read"
+    },
+    {
+     "title": "AI side projects that actually get you hired in 2026 (gitGood.dev)",
+     "url": "https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026",
+     "kind": "read"
     }
    ],
+   "next": "What must stand on the first screen?",
    "try": {
     "title": "Preview the README the way a reviewer sees it",
     "minutes": 3,
@@ -61,25 +73,19 @@
      "Write one sentence: what does the project do, and how good is it?"
     ],
     "expect": "The preview shows the title, the summary with the fake-data line, a broken image where the GIF will go, and two TODO links. You can say what the helper does, but not how good it is, because the Results block is still a placeholder. The next tries fill it."
-   },
-   "q": "Kate has one minute for the repo. What does she judge?",
-   "next": "One page decides. What does Kate look for first on it?",
-   "steps": [
-    1,
-    3
-   ],
-   "still": "3.4"
+   }
   },
   {
-   "h": "The order of questions",
-   "body": "The page follows the questions of a reviewer. [The gitGood guide](https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026) from w12d1 lists them, and for the helper they give nine parts:\n\n| Part of the page | The question that it answers |\n|---|---|\n| 1. A title, one sentence, and \"all data is fake\" | What is it? |\n| 2. A demo GIF, with links to the video and the live demo | Does it work? |\n| 3. Results, from the newest eval run | How good is it? |\n| 4. How it works: one diagram and six short lines | How does it work? |\n| 5. Run it: the exact commands, tested from a clean clone | Can I run it? |\n| 6. Guardrails, with their false-positive and catch rates | Where does it fail? |\n| 7. Design decisions: links to the ADRs (design notes) and to FAILURES.md (failure log) | |\n| 8. Known limitations | Where does it fail? |\n| 9. Next steps | |\n\nKeep long material in `docs/`, with a link.\n\nThe first screen matters most, because many readers never scroll. Put the summary, the fake-data line and the GIF before the first heading. If the live demo can take a minute to wake up, say so there, or it looks broken.",
-   "refs": [
-    {
-     "title": "AI side projects that actually get you hired in 2026 (gitGood.dev)",
-     "url": "https://gitgood.dev/blog/ai-side-project-that-gets-you-hired-2026",
-     "kind": "read"
-    }
+   "h": "The first screen",
+   "q": "What must stand on the first screen?",
+   "body": "Look at the top of `helper/README.md` in The code. Five things stand there before the first long text:\n\n1. The title.\n2. One sentence that says what the helper does, and for whom.\n3. \"All data is fake\", in bold. Without this line, a reader can think that the bills are real.\n4. The GIF of a payment that waits for approval.\n5. The links to the video and to the live demo.\n\nThe Results block follows directly. If the live demo can take a minute to wake up, say so beside its link, or it looks broken.\n\nCompare two first sentences for the same project:\n\n| First sentence | What a stranger learns |\n|---|---|\n| \"A next-generation AI solution for payments\" | Nothing that they can check |\n| \"It answers policy questions with cited sources, and prepares payments that a person must approve\" | What it does, and where a person decides |\n\nKeep long material in `docs/`, with a link.",
+   "steps": [
+    4,
+    6
    ],
+   "still": "6.98",
+   "refs": [],
+   "next": "Kate reads \"accuracy 92%\" on the page. Why does she not believe it?",
    "try": {
     "title": "Check the outline order",
     "minutes": 3,
@@ -89,18 +95,17 @@
      "If a section answers a later question than its place suggests, move it, and run the grep again."
     ],
     "expect": "Seven headings, from `10:## Results` to `73:## Next steps` in the template. Results comes before How it works, because \"how good is it?\" comes before \"how does it work?\". Design decisions answers no question of its own, so it sits near the end, before the limitations."
-   },
-   "q": "One page decides. What does Kate look for first on it?",
-   "next": "Kate reads \"accuracy 92%\" on the page. Why does she not believe it?",
-   "steps": [
-    4,
-    5
-   ],
-   "still": "4.7"
+   }
   },
   {
-   "h": "Numbers that hold up",
-   "body": "\"Accuracy 92%\" raises three questions at once. Of how many cases? Measured how? Compared with what? So put four things next to every number:\n\n- the case count, and the trials for each case\n- what the metric means: pass^3 (all three trials pass), with pass@3 (at least one passes) beside it\n- a baseline: your first run, or a simpler version of the system\n- the commit that the run tested\n\nSay also that a small suite is noisy. On the 23 tasks of the helper, one task moves pass^3 by about 4 points. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html) describe the eval set that runs on every code change as small and curated, \"in many cases 100+ examples\". For live traffic, they suggest confidence intervals: the range that likely holds the true pass rate. For example, 42 of 50 cases is 84%, and 46 of 50 is 92%. The two ranges overlap a lot, so this gain can be noise.\n\nDo not type the numbers. `helper/readme_check.py` takes them from the newest whole-suite file in `evals/helper_results/`. It writes them between `<!-- results:start -->` and `<!-- results:end -->`, two HTML comments that GitHub does not show. The block also names the commit that the suite tested. If the code differed from that commit, it says `+ uncommitted changes`.\n\nThe script refuses weak evidence:\n\n- If the newest run is partial, it prints a FIX line and leaves the block as it was.\n- To report one exact run, pass `--run evals/helper_results/RUN.jsonl`. If that file does not exist, the script fails. It never takes an older run instead.\n- The p95 uses the nearest rank. A model with no price in the table shows the cost as `unknown`.\n\nIt also checks that every required section exists, and that every relative link points to a real file. It finds each TODO, each text shaped like an API key, and a file over 500 KiB.\n\n**Generate every number in the README from the eval file.**",
+   "h": "A number needs its count",
+   "q": "Kate reads \"accuracy 92%\" on the page. Why does she not believe it?",
+   "body": "These four things belong next to every number:\n\n- the case count, and the trials for each case\n- what the metric means: pass^3 (all three trials pass), with pass@3 (at least one passes) beside it\n- a baseline: your first run, or a simpler version of the system\n- the commit that the run tested\n\nSay also that a small suite is noisy, and what one task is worth in it: 1 of 23 is 4.3%. [Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html) describe the eval set that runs on every code change as small and curated, \"in many cases 100+ examples\". For live traffic, they suggest confidence intervals: the range that likely holds the true pass rate. For example, 42 of 50 cases is 84%, and 46 of 50 is 92%. The ranges are about 72% to 92%, and 81% to 97%. They overlap, so this gain can be noise.\n\nDo not type the numbers. `helper/readme_check.py` takes them from the newest whole-suite file in `evals/helper_results/`. It writes them between `<!-- results:start -->` and `<!-- results:end -->`, two HTML comments that GitHub does not show. The block also names the commit that the suite tested. If the code differed from that commit, it says `+ uncommitted changes`.\n\nThe script refuses weak evidence:\n\n- If the newest run is partial, it prints a FIX line and leaves the block as it was.\n- To report one exact run, pass `--run evals/helper_results/RUN.jsonl`. If that file does not exist, the script fails. It never takes an older run instead.\n- The p95 uses the nearest rank. A model with no price in the table shows the cost as `unknown`.\n\nIt also checks that every required section exists, and that every relative link points to a real file. It finds each TODO, each text shaped like an API key, and a file over 500 KiB.\n\n**Generate every number in the README from the eval file.**",
+   "steps": [
+    7,
+    9
+   ],
+   "still": "9.98",
    "refs": [
     {
      "title": "How are evaluations used differently in CI/CD and in production? (Hamel Husain and Shreya Shankar)",
@@ -108,6 +113,7 @@
      "kind": "read"
     }
    ],
+   "next": "The results are honest. Do you also say where the helper fails?",
    "try": {
     "title": "Generate the results block",
     "minutes": 5,
@@ -118,18 +124,17 @@
      "Work out what one task is worth: `uv run python -c \"print(f'{1 / 23:.1%} of pass^3 per task')\"`."
     ],
     "expect": "readme_check.py lists FIX lines for the TODOs and for the missing GIF, PNG and FAILURES.md link, which you fix later in this lesson. The block names the run file and the tested commit, then `23 tasks, 3 trials each`. A table follows, with pass^3 and the first run, pass@3, must-pass failures, p50 and p95, and the cost. Then comes one line per tag. The last command prints `4.3% of pass^3 per task`."
-   },
-   "q": "Kate reads \"accuracy 92%\" on the page. Why does she not believe it?",
-   "next": "The results are honest. Do you also say where the helper fails?",
-   "steps": [
-    6,
-    9
-   ],
-   "still": "7.6"
+   }
   },
   {
-   "h": "Name the limits",
-   "body": "A limit that you hide hurts more than one that you name. Send the helper one message that asks a question and wants a payment. The router picks one label, so half of the message is lost. Write that input into the README: \"the router picks one label, so a message that asks and acts at once takes one path\". Then the reviewer sees that you found the edge yourself.\n\n**Name each limitation by an input that breaks the helper.**\n\nThe model card, a README for a model, gives the pattern. [The docs of Hugging Face](https://huggingface.co/docs/hub/model-cards), the main site for open models, ask for three parts that suit any AI project:\n\n- Intended use: a demo on fake data, not built for real payments or real customers.\n- Limitations: specific inputs that break it, such as the message above.\n- Evaluation results: the generated block, with its case count.\n\nA limit that nobody states can cost money. In [the chatbot case of Air Canada](https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy) from w04d6, a tribunal made the airline honor a refund policy that its chatbot had made up. What an assistant tells a customer can bind the company.\n\nCheck the numbers of other people, too. Some portfolio guides claim \"3x more callbacks\" with no source. [One widely shared guide](https://www.dataexpert.io/blog/ultimate-guide-ai-engineering-portfolios) gives two different figures for how long a recruiter looks at a repo. Do not copy a statistic that you cannot trace.",
+   "h": "Name the message that breaks it",
+   "q": "The results are honest. Do you also say where the helper fails?",
+   "body": "The router of the helper picks one label for each message: policy or account. We sent \"How much is the late fee? Also pay my water bill on its due date.\" to the local model six times. Each reply named the $30 fee, none paid the bill, and none said so. Four of them told the customer to pay it. The README says it like this: \"the router picks one label, so a message that asks and acts at once takes one path\".\n\n**Name each limitation by an input that breaks the helper.**\n\nThe model card, a README for a model, gives the pattern. [The docs of Hugging Face](https://huggingface.co/docs/hub/model-cards), the main site for open models, ask for three parts that suit any AI project:\n\n- Intended use: a demo on fake data, not built for real payments or real customers.\n- Limitations: specific inputs that break it, such as the message above.\n- Evaluation results: the generated block, with its case count.\n\nA limit that nobody states can cost money. In [the chatbot case of Air Canada](https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy) from w04d6, a tribunal made the airline honor a refund policy that its chatbot had made up. What an assistant tells a customer can bind the company.\n\nCheck the numbers of other people, too. Some portfolio guides claim \"3x more callbacks\" with no source. [One widely shared guide](https://www.dataexpert.io/blog/ultimate-guide-ai-engineering-portfolios) gives two different figures for how long a recruiter looks at a repo. Do not copy a statistic that you cannot trace.",
+   "steps": [
+    10,
+    10
+   ],
+   "still": "10.98",
    "refs": [
     {
      "title": "Model cards (Hugging Face docs)",
@@ -142,6 +147,7 @@
      "kind": "read"
     }
    ],
+   "next": "The page is complete. Do its setup steps work for a stranger?",
    "try": {
     "title": "Prove one limitation",
     "minutes": 3,
@@ -150,19 +156,18 @@
      "Read the route on the first line of the reply, and check whether the fee question got an answer.",
      "Write the limitation in one line under Known limitations, naming this input."
     ],
-    "expect": "One route only. In the course's offline run it was `account`: the reply asked for approval of the Metro Water payment and said nothing about the $30 fee. Your model may pick policy instead and skip the payment. Either way, half of the message is dropped. That is a specific limitation that a reviewer can test."
-   },
-   "q": "The results are honest. Do you also say where the helper fails?",
-   "next": "The page is complete. Do its setup steps work for a stranger?",
-   "steps": [
-    10,
-    11
-   ],
-   "still": "11.4"
+    "expect": "One route only. In our run with `qwen3.5:4b` it was `policy`: the reply named the $30 fee, paid nothing, and did not say so. Another model can pick `account` instead: then it asks for approval of the payment and skips the fee. Either way, half of the message is dropped. That is a specific limitation that a reviewer can test."
+   }
   },
   {
-   "h": "Test a clean clone",
-   "body": "Setup steps go stale, and nobody sees it. You install a package by hand, forget it, and the README never learns. So test the steps as a stranger does:\n\n1. Clone the repo into a new folder, such as `/tmp/review`. `uv sync` makes a fresh `.venv` there.\n2. Follow the README exactly, command by command.\n3. Repair every step that fails, and the README line that caused it.\n4. Write the date of the test under the commands.\n\nKeep secrets out of the repo. It ships `.envrc.example`, which holds no key, and `.env` and `.envrc` stay in `.gitignore`. So a fresh clone has no keys and no `.envrc`. The README must tell the reader to copy `.envrc.example` to `.envrc` and to run `direnv allow`. (direnv loads the `.envrc` of a folder into your shell, after `direnv allow` approves it.)\n\nThen run `uv run python helper/readme_check.py` once more. It does not pass while a TODO or a broken link is left.\n\nAt the end, find a stand-in reader. Paste the README into a fresh AI chat, and ask it to explain the project back in three sentences. Where its summary is wrong, your page is unclear.",
+   "h": "Start from zero",
+   "q": "The page is complete. Do its setup steps work for a stranger?",
+   "body": "The README in The code names every command, also `uv run python -m rag.ingest`. We left this one out in a clean copy. Python then stopped with one line: `No index yet. Run: uv run python -m rag.ingest`. Look for such a gap in your own page:\n\n1. Clone the repo into a new folder, such as `/tmp/review`. `uv sync` makes a fresh `.venv` there.\n2. Follow the README exactly, command by command.\n3. Repair every step that fails, and the README line that caused it.\n4. Write the date of the test under the commands.\n\nKeep secrets out of the repo. It ships `.envrc.example`, which holds no key, and `.env` and `.envrc` stay in `.gitignore`. So a fresh clone has no keys and no `.envrc`. The README must tell the reader to copy `.envrc.example` to `.envrc` and to run `direnv allow`. (direnv loads the `.envrc` of a folder into your shell, after `direnv allow` approves it.)\n\nThen run `uv run python helper/readme_check.py` once more. It does not pass while a TODO or a broken link is left.",
+   "steps": [
+    11,
+    12
+   ],
+   "still": "12.98",
    "refs": [
     {
      "title": "About READMEs (GitHub docs)",
@@ -170,6 +175,7 @@
      "kind": "docs"
     }
    ],
+   "next": "Which README do you need, and who reads it last?",
    "try": {
     "title": "Check the README quick start on a clean clone",
     "minutes": 6,
@@ -181,17 +187,22 @@
      "Go back with `cd ~/code/ai-from-zero-labs`, and write today's date under the block."
     ],
     "expect": "`uv sync` builds a fresh `.venv`, and `helper/data` does not exist until `helper.fakedata` makes it. A setup step that the README leaves out fails here: that is exactly the hidden step this test catches. In the course's sandbox, every line of the block ran from a clean clone, and the suite ended with its pass^3 line."
-   },
-   "q": "The page is complete. Do its setup steps work for a stranger?",
-   "next": "The README is clear now, but its first screen still has an empty place for the demo. In w13d5, you plan and record it.",
+   }
+  },
+  {
+   "h": "Your page, and one more reader",
+   "q": "Which README do you need, and who reads it last?",
+   "body": "The parts stay the same, but their order depends on the reader:\n\n| Project | Put this first |\n|---|---|\n| For a new job | Results, and known limits |\n| A library | One example to copy |\n| A service of your team | How to start it, and whom to call |\n\nA test for one day needs two lines: what it is, and that nobody works on it.\n\nAt the end, find a reader who has never seen the project. Paste the README into a fresh AI chat, and ask three questions:\n\n1. What does this project do?\n2. How good is it, and on how many cases?\n3. Which message breaks it?\n\nWhere an answer is wrong or missing, repair the page and not the question. Then ask a person the same three things. A chat reads every line, but a person in a hurry does not.",
    "steps": [
-    12,
+    13,
     15
    ],
-   "still": "13.6"
+   "still": "15.98",
+   "refs": [],
+   "next": "The README is clear now, but its first screen still has an empty place for the demo. In w13d5, you plan and record it."
   }
  ],
- "analogy": "A README is the release note, the runbook and the known-issues list for your project, all on one page. A reader learns what it does, how to run it and what is still broken, and never needs to ask you. The analogy breaks on the audience. Release notes go to people who already use the system and will read on. A README reader has never seen the project and leaves after a minute.",
+ "analogy": "A README is the board at the door of a restaurant.\n\nKate stands in the street and reads two boards. The first one says \"The best food in town\", and she goes on. The second one says what they cook today, what it costs, and that there are no tables after nine. She goes in.\n\n- The board is the README, and the kitchen is the code.\n- The dishes of the day are the first sentence and the GIF.\n- The price is the number that you measured.\n- \"No tables after nine\" is the known limit.\n\nThe picture breaks at one point. A guest can ask the waiter. A reader on GitHub only closes the page.",
  "diagram": "<svg viewBox=\"0 0 520 266\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The README as a stack of sections, each answering one reviewer question: title and GIF, results, how it works, run it, guardrails, known limits.\"><rect class=\"bx\" x=\"8\" y=\"12\" width=\"176\" height=\"30\" rx=\"10\"/><text class=\"t\" x=\"96.0\" y=\"31.0\" font-size=\"13\" text-anchor=\"middle\">Title and GIF</text><line class=\"lnd\" x1=\"184\" y1=\"27\" x2=\"204\" y2=\"27\"/><text class=\"t\" x=\"212\" y=\"31\" font-size=\"13\" text-anchor=\"start\">What is it? Is it real?</text><rect class=\"bxt\" x=\"8\" y=\"52\" width=\"176\" height=\"30\" rx=\"10\"/><text class=\"tk\" x=\"96.0\" y=\"71.0\" font-size=\"13\" text-anchor=\"middle\">Results</text><line class=\"lnd\" x1=\"184\" y1=\"67\" x2=\"204\" y2=\"67\"/><text class=\"t\" x=\"212\" y=\"71\" font-size=\"13\" text-anchor=\"start\">How good is it?</text><rect class=\"bx\" x=\"8\" y=\"92\" width=\"176\" height=\"30\" rx=\"10\"/><text class=\"t\" x=\"96.0\" y=\"111.0\" font-size=\"13\" text-anchor=\"middle\">How it works</text><line class=\"lnd\" x1=\"184\" y1=\"107\" x2=\"204\" y2=\"107\"/><text class=\"t\" x=\"212\" y=\"111\" font-size=\"13\" text-anchor=\"start\">How does it work?</text><rect class=\"bx\" x=\"8\" y=\"132\" width=\"176\" height=\"30\" rx=\"10\"/><text class=\"t\" x=\"96.0\" y=\"151.0\" font-size=\"13\" text-anchor=\"middle\">Run it</text><line class=\"lnd\" x1=\"184\" y1=\"147\" x2=\"204\" y2=\"147\"/><text class=\"t\" x=\"212\" y=\"151\" font-size=\"13\" text-anchor=\"start\">Can I run it?</text><rect class=\"bxg\" x=\"8\" y=\"172\" width=\"176\" height=\"30\" rx=\"10\"/><text class=\"tk\" x=\"96.0\" y=\"191.0\" font-size=\"13\" text-anchor=\"middle\">Guardrails</text><line class=\"lnd\" x1=\"184\" y1=\"187\" x2=\"204\" y2=\"187\"/><text class=\"t\" x=\"212\" y=\"191\" font-size=\"13\" text-anchor=\"start\">Is it safe?</text><rect class=\"bxo\" x=\"8\" y=\"212\" width=\"176\" height=\"30\" rx=\"10\"/><text class=\"tk\" x=\"96.0\" y=\"231.0\" font-size=\"13\" text-anchor=\"middle\">Known limits</text><line class=\"lnd\" x1=\"184\" y1=\"227\" x2=\"204\" y2=\"227\"/><text class=\"t\" x=\"212\" y=\"231\" font-size=\"13\" text-anchor=\"start\">Where does it fail?</text><text class=\"ts\" x=\"260\" y=\"258\" font-size=\"11\" text-anchor=\"middle\">top to bottom: the order a reviewer asks</text></svg>",
  "diagram_caption": "Each README section answers one reviewer question, in the order they ask.",
  "worked": {
@@ -271,7 +282,7 @@
   "Put the case count, the trials and a baseline next to every number.",
   "Generate the results block from the eval file, so it cannot drift.",
   "Borrow the model card's sections: intended use, limitations and evaluation results.",
-  "Test the setup from a clean clone, and keep keys in one shell session, never in the repo."
+  "Test the setup from a clean clone, and keep every key out of the repo."
  ],
  "check": [
   {
@@ -410,7 +421,7 @@
    }
   ]
  },
- "lead": "Kate opens Zoe's repo and has one minute for it. She does not run the code. If the first page does not say what the helper does and how good it is, she closes it.",
+ "lead": "Kate opens the project of Zoe on GitHub and has one minute for it. The first page says \"Accuracy: 92%\", and nothing else that she can judge. She closes it, and Zoe never learns why.",
  "form": "one-video",
  "video": "w13d4-concept"
 }

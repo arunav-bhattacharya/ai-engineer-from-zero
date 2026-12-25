@@ -1,259 +1,280 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.286
-Sam asks his bill app: please pay my water bill from my bank account.
+00:00:00.800 --> 00:00:03.855
+Sam asks his bill app: please pay my water bill.
 
-00:00:05.986 --> 00:00:10.329
-The app needs a payment request for the bank, and a model writes it.
+00:00:04.555 --> 00:00:09.643
+An AI model writes the request for the bank, and code checks it: five things are wrong.
 
-00:00:11.029 --> 00:00:13.181
-This is the first draft of the model.
+00:00:10.343 --> 00:00:17.148
+The app tells the model: fix it. After one repair, three are wrong. After two repairs, only two.
 
-00:00:13.880 --> 00:00:17.092
-It looks good, but five of its seven fields are not right.
+00:00:17.848 --> 00:00:22.601
+But after the next repair, the pay date is wrong again, and the number goes up to three.
 
-00:00:17.792 --> 00:00:19.683
-So the app cannot send it to the bank.
+00:00:23.301 --> 00:00:27.041
+Sam waits, each repair costs money, and no error comes.
 
-00:00:21.883 --> 00:00:25.052
-A check in code reads the draft and finds the faults.
+00:00:27.741 --> 00:00:31.594
+This is a stuck repair loop: it goes on, but it does not get better.
 
-00:00:25.752 --> 00:00:30.229
-But the app tells the model only one line: it is wrong, fix it.
+00:00:32.294 --> 00:00:37.110
+In this video, you see how to find a stuck loop, when to stop it, and what to write then.
 
-00:00:30.929 --> 00:00:34.234
-The model writes a new draft, and the check reads it again.
+00:00:39.310 --> 00:00:43.946
+Olivia is the developer of this app, and she knows such loops from her own desk.
 
-00:00:34.934 --> 00:00:39.092
-This is a repair loop, and each turn of it costs time and money.
+00:00:44.646 --> 00:00:49.569
+Four of her five tests are red, and an AI assistant repairs the function for late fees.
 
-00:00:39.792 --> 00:00:43.304
-How does the app know if the loop makes progress, or if it is stuck?
+00:00:50.269 --> 00:00:55.182
+The tests know the rules of the company, for example: a payment two days late has no fee.
 
-00:00:45.504 --> 00:00:48.034
-Sam knows this question from his new flat.
+00:00:55.882 --> 00:00:58.838
+But she writes only: four of five tests failed, fix it.
 
-00:00:48.734 --> 00:00:52.919
-Before he gets the keys, an inspector walks through each room and writes a list.
+00:00:59.538 --> 00:01:03.545
+This names no test and no rule, so the assistant must guess.
 
-00:00:53.619 --> 00:00:57.146
-The door does not close, and the bedroom wall has a damp spot.
+00:01:04.245 --> 00:01:09.566
+After five repairs, four tests are red again. One got green, but another one got red.
 
-00:00:57.846 --> 00:01:00.347
-A tile is broken, and a socket is loose.
+00:01:11.766 --> 00:01:13.980
+Think of a new flat with five faults on a list.
 
-00:01:01.047 --> 00:01:05.270
-And one signature is missing: the gas company must sign that the pipe is safe.
+00:01:14.680 --> 00:01:18.616
+A builder repairs, and an inspector counts the open lines after each visit.
 
-00:01:05.970 --> 00:01:07.882
-So the list has five open lines.
+00:01:19.316 --> 00:01:23.147
+First five lines, then three, then two. That is good.
 
-00:01:10.082 --> 00:01:12.893
-Now the builder gets the list and repairs the flat.
+00:01:23.847 --> 00:01:29.033
+Then the wet spot on the wall is back, under the new paint, so three lines are open again.
 
-00:01:13.593 --> 00:01:16.446
-Then the inspector comes back and checks each room again.
+00:01:29.733 --> 00:01:34.866
+So the inspector says stop: more paint does not help, somebody must find the cause.
 
-00:01:17.146 --> 00:01:21.217
-The door closes now, and the socket is firm, so two lines get a tick.
+00:01:37.066 --> 00:01:39.331
+Your code can have an inspector too.
 
-00:01:21.917 --> 00:01:23.018
-Three lines are open.
+00:01:40.031 --> 00:01:42.183
+The builder is the model that repairs.
 
-00:01:23.718 --> 00:01:26.120
-One repair and one check are one round.
+00:01:42.883 --> 00:01:45.720
+The inspector is a check in code, such as your tests.
 
-00:01:28.320 --> 00:01:31.029
-In the second round, the builder paints the bedroom wall.
+00:01:46.420 --> 00:01:51.559
+A line on the list is a defect: one rule that fails, such as one red test.
 
-00:01:31.729 --> 00:01:34.467
-The spot is gone, so this line gets a tick too.
+00:01:52.259 --> 00:01:54.549
+The wet spot is a defect that comes back.
 
-00:01:35.167 --> 00:01:36.822
-Now two lines are open.
+00:01:55.249 --> 00:02:01.020
+One thing is different: a builder remembers his last visit, but a model knows only what you send.
 
-00:01:37.522 --> 00:01:41.871
-Five, three, two: the number goes down, so the work makes progress.
+00:02:03.220 --> 00:02:08.221
+To see a stuck loop, count after each round. One round is one repair and one check.
 
-00:01:44.071 --> 00:01:47.125
-In the third round, the inspector looks at the wall again.
+00:02:08.921 --> 00:02:14.494
+But the number alone does not show all. Olivia had four red tests after each round.
 
-00:01:47.825 --> 00:01:50.257
-The damp spot is back, under the new paint.
+00:02:15.194 --> 00:02:20.477
+So give each defect a name that stays the same. For tests, take the name of the test.
 
-00:01:50.957 --> 00:01:53.414
-The number goes up, from two to three.
+00:02:21.177 --> 00:02:24.506
+Now look at the real run of Olivia, one column for each round.
 
-00:01:54.114 --> 00:01:57.375
-More paint only hides the spot, so the inspector says stop.
+00:02:25.206 --> 00:02:28.995
+The test on time was red, then it was green for three rounds.
 
-00:01:58.075 --> 00:01:59.870
-First they must find the cause.
+00:02:29.695 --> 00:02:32.888
+In round four, it is red again: this defect came back.
 
-00:02:00.570 --> 00:02:03.388
-They open the wall, and behind it a water pipe leaks.
+00:02:35.088 --> 00:02:39.124
+Two signs tell you that a loop is stuck, and one of them is enough.
 
-00:02:05.588 --> 00:02:09.248
-The old line on the list said only: damp spot, repair it.
+00:02:39.824 --> 00:02:42.499
+Sign one: a defect comes back.
 
-00:02:09.948 --> 00:02:12.790
-So the builder had to guess, and paint was the guess.
+00:02:43.199 --> 00:02:47.079
+The model breaks what it repaired before, so it goes in a circle.
 
-00:02:13.490 --> 00:02:15.727
-Now the inspector writes a better line.
+00:02:47.779 --> 00:02:51.227
+Sign two: for two rounds, the number does not go down.
 
-00:02:16.427 --> 00:02:21.973
-It names the room, it has a photo of the leak, and it says what is right: a dry pipe.
+00:02:51.927 --> 00:02:57.126
+Both are a few lines of code. Keep a list of the names that were repaired, and the lowest number.
 
-00:02:22.673 --> 00:02:25.863
-The builder repairs the pipe first, and then the wall stays dry.
+00:02:57.826 --> 00:03:03.949
+The loop of Olivia stops after round two: four, four, four, so the number did not go down.
 
-00:02:28.063 --> 00:02:30.966
-The repair loop in the app has the same parts.
+00:03:04.649 --> 00:03:08.675
+Do not ask the model if the code is better now, because it often says yes.
 
-00:02:31.666 --> 00:02:35.872
-The builder is the model, and the inspector is the check in code.
+00:03:10.875 --> 00:03:13.488
+The loop stops. What does Olivia do now?
 
-00:02:36.572 --> 00:02:39.169
-The flat is the draft of the payment request.
+00:03:14.188 --> 00:03:17.716
+She does what you do with a colleague: she looks at what he knows.
 
-00:02:39.869 --> 00:02:44.551
-One line on the list is one defect, and a defect is a fault that the check found.
+00:03:18.416 --> 00:03:23.510
+She reads one red test: a payment two days late must cost nothing.
 
-00:02:45.251 --> 00:02:47.980
-The number at the bottom is the count of open defects.
+00:03:24.210 --> 00:03:27.185
+This rule is in the test, but the assistant never saw it.
 
-00:02:48.680 --> 00:02:52.154
-The signature is an approval, and only a person can give it.
+00:03:27.885 --> 00:03:31.183
+So the model is not the problem. The message is the problem.
 
-00:02:54.354 --> 00:02:57.914
-This is a real run of the loop with only one line of feedback.
+00:03:33.383 --> 00:03:38.864
+She goes back to the first code, and she writes a new message, with one line for each red test.
 
-00:02:58.614 --> 00:03:02.551
-The first draft has five open defects, then three, then two.
+00:03:39.564 --> 00:03:44.425
+Each line has the name, what came out, what is right, and the rule.
 
-00:03:03.251 --> 00:03:06.984
-In round three, the pay date is wrong again, so the count goes up.
+00:03:45.125 --> 00:03:49.807
+On time: the fee was ten, it must be zero, no fee on the due date.
 
-00:03:07.684 --> 00:03:11.210
-The code sees that this defect was gone before, and it writes back.
+00:03:50.507 --> 00:03:55.129
+Then one more sentence: change only what these tests need, and keep the rest.
 
-00:03:11.910 --> 00:03:14.925
-So it stops the loop, although one more round was left.
+00:03:55.829 --> 00:03:59.561
+With this list, the same model had no red test after two repairs.
 
-00:03:17.125 --> 00:03:19.342
-How does the code see that the loop is stuck?
+00:04:00.261 --> 00:04:03.606
+Her code can write this list, because the tests know all of it.
 
-00:03:20.042 --> 00:03:23.606
-Each defect has a fixed name: the rule and the field.
+00:04:05.806 --> 00:04:11.690
+Now back to the app of Sam. No developer looks at this loop, so the app must see it.
 
-00:03:24.306 --> 00:03:27.501
-First sign: a name that was gone is open again.
+00:04:12.390 --> 00:04:15.960
+The check in code reads the payment request before the bank gets it.
 
-00:03:28.201 --> 00:03:31.835
-Second sign: the count did not go down for two rounds.
+00:04:16.660 --> 00:04:22.220
+It knows six rules. For example, the amount is in cents, and the pay date is not too late.
 
-00:03:32.535 --> 00:03:34.514
-One of these signs is enough to stop.
+00:04:22.920 --> 00:04:29.233
+This is the real run with only fix it: five defects, then three, then two, then three.
 
-00:03:35.214 --> 00:03:39.508
-Do not ask the model if its draft is better, because the count must come from code.
+00:04:29.933 --> 00:04:34.521
+The name pay date was gone, and now it is back, so the code stops the loop.
 
-00:03:41.708 --> 00:03:44.102
-Now the app sends more than one line.
+00:04:35.221 --> 00:04:38.111
+And the app does not send the last draft to the bank.
 
-00:03:44.802 --> 00:03:49.092
-For each defect, it sends a record, like the better line of the inspector.
+00:04:40.311 --> 00:04:44.964
+For the app, Olivia writes the list as records, so that code can build it.
 
-00:03:49.792 --> 00:03:54.108
-The location is the pay date, and the evidence is the value that the check saw.
+00:04:45.664 --> 00:04:49.689
+A record has the name of the defect, and the field where it is.
 
-00:03:54.808 --> 00:03:58.954
-The hint says what is right: a date on or before January first.
+00:04:50.389 --> 00:04:55.701
+It has the value that the check saw. The model wanted to pay on the third of January.
 
-00:03:59.654 --> 00:04:04.142
-Why this day? The bill is due on January third, and the bank needs two days.
+00:04:56.401 --> 00:05:01.592
+And it has the rule, and a hint: pay on the first, because the bank needs two days.
 
-00:04:04.842 --> 00:04:07.819
-The model did not know this rule, so before it had to guess.
+00:05:02.292 --> 00:05:05.918
+The model did not know this rule, so before, it had to guess.
 
-00:04:10.019 --> 00:04:14.096
-We give the model the same first draft, but now with the list of defects.
+00:05:06.618 --> 00:05:10.507
+With the records, one repair was enough: from five defects to one.
 
-00:04:14.796 --> 00:04:18.208
-In one call, it repairs all four defects on the list.
+00:05:12.707 --> 00:05:18.199
+The last of the five defects is the approval: Sam must say yes to his payment.
 
-00:04:18.908 --> 00:04:20.903
-The count goes from five to one.
+00:05:18.899 --> 00:05:23.325
+No model can repair this, so the loop stops at once and asks him.
 
-00:04:21.603 --> 00:04:25.451
-The last open defect is the approval, and no model can repair it.
-
-00:04:26.151 --> 00:04:28.885
-So the loop stops at once and says what it needs.
-
-00:04:31.085 --> 00:04:34.075
-In the flat, the builder cannot sign for the gas company.
-
-00:04:34.775 --> 00:04:39.909
-Sam calls the company, a person tests the pipe, and then the paper has its signature.
-
-00:04:40.609 --> 00:04:43.446
-In the app, Sam must approve the payment himself.
-
-00:04:44.146 --> 00:04:48.002
+00:05:24.025 --> 00:05:28.649
 In some of our runs, the model wrote a name into this field, such as customer.
 
-00:04:48.702 --> 00:04:51.724
-So the code accepts only an approval that is on record.
+00:05:29.349 --> 00:05:34.357
+So the check accepts only a yes that is on record, and not a text from the model.
 
-00:04:52.424 --> 00:04:56.678
-Sam approves, no defect is open, and the payment request can go to the bank.
+00:05:35.057 --> 00:05:39.572
+The same is true for a missing key, or for a fact that only a person knows.
 
-00:04:58.878 --> 00:05:02.590
-We tried three kinds of feedback, three runs for each kind.
+00:05:41.772 --> 00:05:44.326
+So each run ends in one of three ways.
 
-00:05:03.290 --> 00:05:07.292
-With one line, each run got stuck with two or three open defects.
+00:05:45.026 --> 00:05:48.509
+Accepted: no defect is open, and the draft goes out.
 
-00:05:07.992 --> 00:05:12.452
-Then we gave the model a new start each time, with the task but without feedback.
+00:05:49.209 --> 00:05:54.277
+Blocked: only a person can go on. Say what is missing, ask, and continue later.
 
-00:05:13.152 --> 00:05:14.839
-Each of these runs got stuck at three.
+00:05:54.977 --> 00:05:58.352
+Exhausted: the loop is stuck, or it has no rounds left.
 
-00:05:15.539 --> 00:05:19.804
-With the list, each run needed one or two repairs, and only the approval was open.
+00:05:59.052 --> 00:06:02.417
+Then the last draft does not go out, because it still has defects.
 
-00:05:22.004 --> 00:05:24.716
-So each run ends in one of three states.
+00:06:03.117 --> 00:06:07.247
+Many tools can only limit the rounds. You write the other ends in your own code.
 
-00:05:25.416 --> 00:05:28.629
-Accepted: no defect is open, and Sam gets his keys.
+00:06:09.447 --> 00:06:13.397
+When do you use a repair loop at work? Ask three questions.
 
-00:05:29.329 --> 00:05:32.812
-Blocked: only a person can go on, so ask this person.
+00:06:14.097 --> 00:06:19.435
+Can code check the result, as with tests? If not, build no loop, and let a person look.
 
-00:05:33.512 --> 00:05:38.294
-Exhausted: the loop is stuck or has no rounds left, so do not use the last draft.
+00:06:20.135 --> 00:06:24.826
+Do you know which rule fails? Then send the list, and allow a few rounds.
 
-00:05:38.994 --> 00:05:40.385
-One thing is different in the app.
+00:06:25.526 --> 00:06:30.992
+Is a defect back, or is the number flat? Then stop, and change something.
 
-00:05:41.085 --> 00:05:45.037
-A builder remembers the last visit, but a model knows only what your code sends.
+00:06:31.692 --> 00:06:35.188
+You can add the missing rule, start again with the list, or ask a person.
 
-00:05:47.237 --> 00:05:51.109
-Take a loop of your own, and count the open defects after each round.
+00:06:35.888 --> 00:06:40.352
+This is also good for your own day: after two times fix it, stop and read the error.
 
-00:05:51.809 --> 00:05:55.930
-Give each defect a fixed name, so that you see which one comes back.
+00:06:42.552 --> 00:06:45.199
+Now some dos and don'ts.
 
-00:05:56.630 --> 00:06:00.805
-Stop when one comes back, or when the count stays flat for two rounds.
+00:06:45.899 --> 00:06:48.601
+Do count in code, after each round.
 
-00:06:01.505 --> 00:06:04.697
-Send a list that says what is wrong and what is right.
+00:06:49.301 --> 00:06:51.810
+Do give each defect a name that stays the same.
 
-00:06:05.397 --> 00:06:08.935
-And ask a person for each point that only a person can give.
+00:06:52.510 --> 00:06:55.198
+Do write the rule into the message, not only the error.
+
+00:06:55.898 --> 00:07:00.118
+Do test your hints, because a wrong hint sends the model the wrong way.
+
+00:07:00.818 --> 00:07:02.793
+Do not write only fix it.
+
+00:07:03.493 --> 00:07:06.248
+Do not ask the model to grade its own repair.
+
+00:07:06.948 --> 00:07:09.833
+Do not use the last draft of a stuck loop.
+
+00:07:10.533 --> 00:07:13.637
+And do not let a model fill in an approval or a key.
+
+00:07:15.837 --> 00:07:17.693
+Look at the whole loop one more time.
+
+00:07:18.393 --> 00:07:21.210
+The model writes a draft, and code checks it.
+
+00:07:21.910 --> 00:07:25.813
+Each defect gets a name, and the list goes back to the model.
+
+00:07:26.513 --> 00:07:29.922
+A defect comes back, or the number is flat: stop.
+
+00:07:30.622 --> 00:07:36.065
+Olivia writes the fee rules into the file that her assistant reads first, for the next time.
+
+00:07:36.765 --> 00:07:41.901
+Now it is your turn: take a small function with a red test, and write only fix it.
+
+00:07:42.601 --> 00:07:45.823
+Count the red tests after each round, and then send the list.

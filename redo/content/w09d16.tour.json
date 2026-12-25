@@ -6,13 +6,13 @@
    "title": "One old source",
    "beats": [
     {
-     "text": "Sam asks about a late fee, and a helper answers in six steps."
+     "text": "A customer asks if one late day costs a fee."
     },
     {
-     "text": "One step uses an old source, so the memo is wrong too."
+     "text": "One source step reads an old page, and the memo uses it."
     },
     {
-     "text": "The check finds the fault. Must all six steps run again?"
+     "text": "The check at the end finds the fault."
     }
    ],
    "rule": [
@@ -25,13 +25,13 @@
    "title": "Follow the arrows",
    "beats": [
     {
-     "text": "Start at the wrong step, and follow the arrows."
+     "text": "The walk starts at the source step."
     },
     {
-     "text": "They reach the memo and the check, so these results are too old."
+     "text": "It goes to the memo, and from there to the check."
     },
     {
-     "text": "The other three steps never read the old source, so they can stay."
+     "text": "It never comes to the other three steps, so they stay."
     }
    ],
    "rule": [
@@ -44,13 +44,13 @@
    "title": "A key for each step",
    "beats": [
     {
-     "text": "Each step gets a key, a short code made from all that it reads."
+     "text": "Each step has a key, made from all that it reads."
     },
     {
-     "text": "The repair changes the key of the wrong step, then the memo and the check."
+     "text": "The repair gives new keys to the source, the memo and the check."
     },
     {
-     "text": "The other three keys are the same, so the cache gives the old results."
+     "text": "The cache still has the other three keys, so it gives the old results."
     }
    ],
    "rule": [
@@ -63,13 +63,14 @@
    "title": "What you really save",
    "beats": [
     {
-     "text": "This repair needs three calls, and a full run needs six."
+     "text": "With good keys, the repair needs 3 calls.",
+     "say": "With good keys, the repair needs three calls."
     },
     {
-     "text": "But a library can run two good steps again, so five steps run."
+     "text": "A library with a key for its full state runs two good steps again."
     },
     {
-     "text": "And if the plan itself is wrong, you save nothing."
+     "text": "And a wrong plan reaches all six steps."
     }
    ],
    "rule": [
@@ -85,10 +86,10 @@
      "text": "The check passes the memo, and then one more line comes in."
     },
     {
-     "text": "A simple pass still says yes, so nobody checks the new line."
+     "text": "A pass that says only yes does not see the new line."
     },
     {
-     "text": "So the pass keeps the hash of the memo, and the app compares it."
+     "text": "A pass with the hash of the memo sees it, and the gate stays closed."
     }
    ],
    "rule": [
@@ -101,19 +102,57 @@
    "title": "Two changes, one memo",
    "beats": [
     {
-     "text": "Now two steps change the same memo at the same time."
+     "text": "Two steps change the same memo at the same time."
     },
     {
-     "text": "Each one writes the full memo back, so the first change is lost."
+     "text": "With two full copies, the last one deletes the change of the other one."
     },
     {
-     "text": "With two drafts and one merge step, both changes stay."
+     "text": "With two drafts, one merge step puts both changes into the memo."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "Each branch sends only a draft. One merge step writes the memo."
+   ]
+  },
+  {
+   "title": "When a repair is worth it",
+   "beats": [
+    {
+     "text": "A graph with three short steps can run again in full."
+    },
+    {
+     "text": "A graph with many branches gets a cache."
+    },
+    {
+     "text": "A step that pays asks the payment service first, so nothing is paid two times."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Rule",
+    "Count your repairs in one month before you build a cache."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "A table of fees can change each day, so the date goes into its key."
+    },
+    {
+     "text": "A result that failed its check never goes back into the cache."
+    },
+    {
+     "text": "After each change, the memo goes through the check again."
+    }
+   ],
+   "rule": [
+    "next",
+    "Start here",
+    "Draw one of your agents, and add an arrow for each file and each setting that a step reads."
    ]
   }
  ]

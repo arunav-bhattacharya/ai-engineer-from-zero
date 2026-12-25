@@ -2,11 +2,11 @@
  "slug": "w08d13-concept",
  "lesson": "w08d13",
  "title": "Know when a repair loop is stuck",
- "claim": "Count the open faults after each round, and stop when one comes back or the count stays flat.",
- "idea": "The bill app of Sam tells a model only: it is wrong, fix it. The model repairs one thing and breaks another. In Sam's new flat, an inspector counts the open lines of a list after each repair. The damp spot comes back through the new paint, so the inspector says stop and finds the cause. In the app, code counts the open faults, stops a loop that is stuck, and sends a list in place of one line.",
+ "claim": "Count the open defects after each round, and stop when one comes back or the number stays flat.",
+ "idea": "Olivia is the developer of a bill app. A model repairs a payment request, and one field gets wrong again. At her own desk, an assistant repairs a function in the same way. The comparison comes one time, near the start: a builder paints over a wet spot, and an inspector counts the open lines. After it, the story is only her work: a name for each defect, two signs to stop, a list in place of fix it, the same loop inside a bill app, and three ways to end.",
  "map": [
   [
-   "The model that repairs the draft",
+   "The model that repairs",
    "The builder"
   ],
   [
@@ -14,258 +14,257 @@
    "The inspector"
   ],
   [
-   "The draft of the payment request",
-   "The flat"
+   "A defect",
+   "One line on the list"
   ],
   [
-   "One defect record",
-   "One line of the list"
-  ],
-  [
-   "The count of open defects",
-   "The number at the bottom of the list"
-  ],
-  [
-   "A defect that only a person can clear",
-   "The signature of the gas company"
-  ],
-  [
-   "The end state accepted",
-   "The keys for Sam"
+   "A defect that comes back",
+   "The wet spot under the paint"
   ]
  ],
  "limits": [
-  "A builder remembers the last visit, but a model knows only what your code sends. Step 15 says it.",
-  "A new start has no place in the flat, because nobody builds the flat again. Step 14 shows it as flat rows.",
-  "The bill is example data of the course. The runs are real runs of qwen3.5:4b on our computer, from the lesson. The approval by Sam is a run of the script of the lab, without a model."
+  "A builder remembers his last visit. A model knows only what you send. Step 4 says it.",
+  "The repair of the function is a real run of qwen3.5:4b on our Mac, with five tests. Your counts can be different.",
+  "The payment request is the lab of the page, and its counts are real runs too."
  ],
- "poster": "6.4",
+ "poster": "5.6",
  "say": {},
  "fine": [
-  "could",
-  "morning",
-  "evening",
-  "thing",
-  "things",
-  "nothing",
-  "something",
-  "string",
   "during",
-  "building"
+  "something"
  ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3
+  ],
+  "back": [
+   4
+  ],
+  "job": [
+   5,
+   8,
+   9
+  ],
+  "where": [
+   2,
+   9,
+   13
+  ],
+  "when": [
+   13
+  ],
+  "dos": [
+   14
+  ],
+  "hard": {
+   "a name for each defect": [
+    5
+   ],
+   "two signs of a stuck loop": [
+    6
+   ],
+   "what the model did not know": [
+    7,
+    8
+   ],
+   "a defect that only a person can close": [
+    11
+   ],
+   "three ways to end": [
+    12
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "A payment request",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Sam with his phone and the chat of the bill app. At the right the payment request: seven fields with their real first values.",
+   "title": "Right, and wrong again",
+   "picture": "The payment request of Sam is a sheet with fields as solid blocks. After each repair, some fields turn green. Then the pay date turns red again. At the end, a counter stands next to the sheet: five, three, two, three.",
    "lines": [
-    "Sam asks his bill app: please pay my water bill from my bank account.",
-    "The app needs a payment request for the bank, and a model writes it.",
-    "This is the first draft of the model.",
-    "It looks good, but five of its seven fields are not right.",
-    "So the app cannot send it to the bank."
+    "Sam asks his bill app: please pay my water bill.",
+    "An AI model writes the request for the bank, and code checks it: five things are wrong.",
+    "The app tells the model: fix it. After one repair, three are wrong. After two repairs, only two.",
+    "But after the next repair, the pay date is wrong again, and the number goes up to three.",
+    "Sam waits, each repair costs money, and no error comes.",
+    "This is a stuck repair loop: it goes on, but it does not get better.",
+    "In this video, you see how to find a stuck loop, when to stop it, and what to write then."
+   ],
+   "open": {
+    "problem": "A model repairs its own draft again and again. One field gets right, another one gets wrong again, and the customer waits.",
+    "topic": "Stuck repair loop",
+    "promise": "You see how to find a stuck loop in code, when to stop it, and what to write then."
+   }
+  },
+  {
+   "title": "The same thing at your desk",
+   "picture": "The file with the function, the five tests, and the message of Olivia to her assistant.",
+   "lines": [
+    "Olivia is the developer of this app, and she knows such loops from her own desk.",
+    "Four of her five tests are red, and an AI assistant repairs the function for late fees.",
+    "The tests know the rules of the company, for example: a payment two days late has no fee.",
+    "But she writes only: four of five tests failed, fix it.",
+    "This names no test and no rule, so the assistant must guess.",
+    "After five repairs, four tests are red again. One got green, but another one got red."
    ]
   },
   {
-   "title": "It is wrong, fix it",
-   "beat": "WHY",
-   "shows": "Flat",
-   "picture": "A loop between three boxes: the model, the draft, the check in code. One line of feedback goes back to the model. A round counter.",
+   "title": "A wet spot on the wall",
+   "picture": "A new flat. The builder paints over a wet spot, and the spot comes back. The inspector counts the open lines.",
    "lines": [
-    "A check in code reads the draft and finds the faults.",
-    "But the app tells the model only one line: it is wrong, fix it.",
-    "The model writes a new draft, and the check reads it again.",
-    "This is a repair loop, and each turn of it costs time and money.",
-    "How does the app know if the loop makes progress, or if it is stuck?"
+    "Think of a new flat with five faults on a list.",
+    "A builder repairs, and an inspector counts the open lines after each visit.",
+    "First five lines, then three, then two. That is good.",
+    "Then the wet spot on the wall is back, under the new paint, so three lines are open again.",
+    "So the inspector says stop: more paint does not help, somebody must find the cause."
    ]
   },
   {
-   "title": "The new flat",
-   "beat": "MAP",
-   "shows": "Flat of Sam",
-   "picture": "The new flat, open at the front: a door, a bedroom wall with a damp spot, a tile, a socket, a gas pipe. The inspector with a clipboard. At the right the list grows line by line.",
+   "title": "The flat in your code",
+   "picture": "Four rows: the flat at the left, the repair loop at the right.",
    "lines": [
-    "Sam knows this question from his new flat.",
-    "Before he gets the keys, an inspector walks through each room and writes a list.",
-    "The door does not close, and the bedroom wall has a damp spot.",
-    "A tile is broken, and a socket is loose.",
-    "And one signature is missing: the gas company must sign that the pipe is safe.",
-    "So the list has five open lines."
+    "Your code can have an inspector too.",
+    "The builder is the model that repairs.",
+    "The inspector is a check in code, such as your tests.",
+    "A line on the list is a defect: one rule that fails, such as one red test.",
+    "The wet spot is a defect that comes back.",
+    "One thing is different: a builder remembers his last visit, but a model knows only what you send."
    ]
   },
   {
-   "title": "One round",
-   "beat": "SHOW",
-   "shows": "Flat of Sam",
-   "picture": "The builder repairs the door and the socket. The inspector comes back. Two lines get a tick. The number at the bottom changes from 5 to 3.",
+   "title": "Give each defect a name",
+   "picture": "A table with five tests as rows and six rounds as columns. Red and green solid blocks show the real run.",
    "lines": [
-    "Now the builder gets the list and repairs the flat.",
-    "Then the inspector comes back and checks each room again.",
-    "The door closes now, and the socket is firm, so two lines get a tick.",
-    "Three lines are open.",
-    "One repair and one check are one round."
+    "To see a stuck loop, count after each round. One round is one repair and one check.",
+    "But the number alone does not show all. Olivia had four red tests after each round.",
+    "So give each defect a name that stays the same. For tests, take the name of the test.",
+    "Now look at the real run of Olivia, one column for each round.",
+    "The test on time was red, then it was green for three rounds.",
+    "In round four, it is red again: this defect came back."
    ]
   },
   {
-   "title": "The number goes down",
-   "beat": "SHOW",
-   "shows": "Flat of Sam",
-   "picture": "The builder with a paint roller at the bedroom wall. The spot is under the paint. The line gets a tick. The number changes from 3 to 2.",
+   "title": "Two signs to stop",
+   "picture": "The two signs as two cards, and the few lines of code that find them.",
    "lines": [
-    "In the second round, the builder paints the bedroom wall.",
-    "The spot is gone, so this line gets a tick too.",
-    "Now two lines are open.",
-    "Five, three, two: the number goes down, so the work makes progress."
+    "Two signs tell you that a loop is stuck, and one of them is enough.",
+    "Sign one: a defect comes back.",
+    "The model breaks what it repaired before, so it goes in a circle.",
+    "Sign two: for two rounds, the number does not go down.",
+    "Both are a few lines of code. Keep a list of the names that were repaired, and the lowest number.",
+    "The loop of Olivia stops after round two: four, four, four, so the number did not go down.",
+    "Do not ask the model if the code is better now, because it often says yes."
    ]
   },
   {
-   "title": "The spot is back",
-   "beat": "SHOW",
-   "shows": "Flat of Sam",
-   "picture": "The damp spot comes through the new paint. The line opens again. The number changes from 2 to 3. The inspector holds up a hand: stop. Then the wall is open and the pipe behind it drips.",
+   "title": "Stop, and find the cause",
+   "picture": "Olivia reads one red test in the terminal. The missing rule stands in the test, and not in the message.",
    "lines": [
-    "In the third round, the inspector looks at the wall again.",
-    "The damp spot is back, under the new paint.",
-    "The number goes up, from two to three.",
-    "More paint only hides the spot, so the inspector says stop.",
-    "First they must find the cause.",
-    "They open the wall, and behind it a water pipe leaks."
+    "The loop stops. What does Olivia do now?",
+    "She does what you do with a colleague: she looks at what he knows.",
+    "She reads one red test: a payment two days late must cost nothing.",
+    "This rule is in the test, but the assistant never saw it.",
+    "So the model is not the problem. The message is the problem."
    ]
   },
   {
-   "title": "A better line",
-   "beat": "SHOW",
-   "shows": "Flat of Sam",
-   "picture": "Two versions of one line of the list, old and new: old says only damp spot. New says the room, what is wrong with a photo, and what is right. The builder repairs the pipe, and the wall stays dry.",
+   "title": "A list in place of fix it",
+   "picture": "The new message with one line for each red test, and the real result: the number of red tests goes to zero.",
    "lines": [
-    "The old line on the list said only: damp spot, repair it.",
-    "So the builder had to guess, and paint was the guess.",
-    "Now the inspector writes a better line.",
-    "It names the room, it has a photo of the leak, and it says what is right: a dry pipe.",
-    "The builder repairs the pipe first, and then the wall stays dry."
+    "She goes back to the first code, and she writes a new message, with one line for each red test.",
+    "Each line has the name, what came out, what is right, and the rule.",
+    "On time: the fee was ten, it must be zero, no fee on the due date.",
+    "Then one more sentence: change only what these tests need, and keep the rest.",
+    "With this list, the same model had no red test after two repairs.",
+    "Her code can write this list, because the tests know all of it."
    ]
   },
   {
-   "title": "The same in the app",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "Two columns, the flat at the left and the app at the right: builder and model, inspector and check in code, flat and draft, one line and one defect, number and count of open defects, signature and approval by a person.",
+   "title": "The same loop in an app",
+   "picture": "A payment request with seven fields. The check finds five defects, then three, two and three.",
    "lines": [
-    "The repair loop in the app has the same parts.",
-    "The builder is the model, and the inspector is the check in code.",
-    "The flat is the draft of the payment request.",
-    "One line on the list is one defect, and a defect is a fault that the check found.",
-    "The number at the bottom is the count of open defects.",
-    "The signature is an approval, and only a person can give it."
+    "Now back to the app of Sam. No developer looks at this loop, so the app must see it.",
+    "The check in code reads the payment request before the bank gets it.",
+    "It knows six rules. For example, the amount is in cents, and the pay date is not too late.",
+    "This is the real run with only fix it: five defects, then three, then two, then three.",
+    "The name pay date was gone, and now it is back, so the code stops the loop.",
+    "And the app does not send the last draft to the bank."
    ]
   },
   {
-   "title": "The number from the code",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The real trace with one line of feedback: round 0 with 5 open, round 1 with 3, round 2 with 2, round 3 with 3 and the word BACK. At the right the same number as a falling and rising line.",
+   "title": "One record for each defect",
+   "picture": "One defect as a record with five fields, next to the payment request.",
    "lines": [
-    "This is a real run of the loop with only one line of feedback.",
-    "The first draft has five open defects, then three, then two.",
-    "In round three, the pay date is wrong again, so the count goes up.",
-    "The code sees that this defect was gone before, and it writes back.",
-    "So it stops the loop, although one more round was left."
+    "For the app, Olivia writes the list as records, so that code can build it.",
+    "A record has the name of the defect, and the field where it is.",
+    "It has the value that the check saw. The model wanted to pay on the third of January.",
+    "And it has the rule, and a hint: pay on the first, because the bank needs two days.",
+    "The model did not know this rule, so before, it had to guess.",
+    "With the records, one repair was enough: from five defects to one."
    ]
   },
   {
-   "title": "Two signs",
-   "beat": "HOW",
-   "shows": "Code",
-   "picture": "The two stop rules as real code: the ids that were gone and are open again, and the count that did not drop for two rounds.",
+   "title": "One defect is not for the model",
+   "picture": "The last open field is the approval. The loop stops and asks Sam. His yes closes it.",
    "lines": [
-    "How does the code see that the loop is stuck?",
-    "Each defect has a fixed name: the rule and the field.",
-    "First sign: a name that was gone is open again.",
-    "Second sign: the count did not go down for two rounds.",
-    "One of these signs is enough to stop.",
-    "Do not ask the model if its draft is better, because the count must come from code."
-   ]
-  },
-  {
-   "title": "A defect record",
-   "beat": "HOW",
-   "shows": "Code",
-   "picture": "The real defect record for the pay date as JSON: id, location, rule, evidence, fix hint, blocking. Next to it the line of the inspector with room, fault, photo and what is right.",
-   "lines": [
-    "Now the app sends more than one line.",
-    "For each defect, it sends a record, like the better line of the inspector.",
-    "The location is the pay date, and the evidence is the value that the check saw.",
-    "The hint says what is right: a date on or before January first.",
-    "Why this day? The bill is due on January third, and the bank needs two days.",
-    "The model did not know this rule, so before it had to guess."
-   ]
-  },
-  {
-   "title": "The same draft again",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The real trace with the defect list: round 0 with 5 open, round 1 with 1 open, BLOCKED. The draft with four changed fields.",
-   "lines": [
-    "We give the model the same first draft, but now with the list of defects.",
-    "In one call, it repairs all four defects on the list.",
-    "The count goes from five to one.",
-    "The last open defect is the approval, and no model can repair it.",
-    "So the loop stops at once and says what it needs."
-   ]
-  },
-  {
-   "title": "The signature",
-   "beat": "SHOW",
-   "shows": "Both",
-   "picture": "The flat: the builder does not sign for the gas company, Sam calls. The app: a person approves, and the real lines before and after. A made-up name with a cross.",
-   "lines": [
-    "In the flat, the builder cannot sign for the gas company.",
-    "Sam calls the company, a person tests the pipe, and then the paper has its signature.",
-    "In the app, Sam must approve the payment himself.",
+    "The last of the five defects is the approval: Sam must say yes to his payment.",
+    "No model can repair this, so the loop stops at once and asks him.",
     "In some of our runs, the model wrote a name into this field, such as customer.",
-    "So the code accepts only an approval that is on record.",
-    "Sam approves, no defect is open, and the payment request can go to the bank."
+    "So the check accepts only a yes that is on record, and not a text from the model.",
+    "The same is true for a missing key, or for a fact that only a person knows."
    ]
   },
   {
-   "title": "Three kinds of feedback",
-   "beat": "CHOICE",
-   "shows": "Flat",
-   "picture": "Three rows with counts as squares: one line, new start, defect list, three runs each, from the lesson.",
+   "title": "Three ways to end",
+   "picture": "Three solid blocks: accepted, blocked, exhausted. Each one with what happens to the draft.",
    "lines": [
-    "We tried three kinds of feedback, three runs for each kind.",
-    "With one line, each run got stuck with two or three open defects.",
-    "Then we gave the model a new start each time, with the task but without feedback.",
-    "Each of these runs got stuck at three.",
-    "With the list, each run needed one or two repairs, and only the approval was open."
+    "So each run ends in one of three ways.",
+    "Accepted: no defect is open, and the draft goes out.",
+    "Blocked: only a person can go on. Say what is missing, ask, and continue later.",
+    "Exhausted: the loop is stuck, or it has no rounds left.",
+    "Then the last draft does not go out, because it still has defects.",
+    "Many tools can only limit the rounds. You write the other ends in your own code."
    ]
   },
   {
-   "title": "Three ends",
-   "beat": "LIMIT",
-   "shows": "Both",
-   "picture": "Three doors for a run: accepted with the keys, blocked with the signature, exhausted with a stop sign. Under them the limit: the model knows only what the code sends.",
+   "title": "How do you repair in a loop?",
+   "picture": "Three questions, top to bottom, each with an example and a choice.",
    "lines": [
-    "So each run ends in one of three states.",
-    "Accepted: no defect is open, and Sam gets his keys.",
-    "Blocked: only a person can go on, so ask this person.",
-    "Exhausted: the loop is stuck or has no rounds left, so do not use the last draft.",
-    "One thing is different in the app.",
-    "A builder remembers the last visit, but a model knows only what your code sends."
+    "When do you use a repair loop at work? Ask three questions.",
+    "Can code check the result, as with tests? If not, build no loop, and let a person look.",
+    "Do you know which rule fails? Then send the list, and allow a few rounds.",
+    "Is a defect back, or is the number flat? Then stop, and change something.",
+    "You can add the missing rule, start again with the list, or ask a person.",
+    "This is also good for your own day: after two times fix it, stop and read the error."
    ]
   },
   {
-   "title": "Try it",
-   "beat": "TAKEAWAY",
-   "shows": "Both",
-   "picture": "A list with four things to do. At the right the inspector with the list and the number.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns with four rows each.",
    "lines": [
-    "Take a loop of your own, and count the open defects after each round.",
-    "Give each defect a fixed name, so that you see which one comes back.",
-    "Stop when one comes back, or when the count stays flat for two rounds.",
-    "Send a list that says what is wrong and what is right.",
-    "And ask a person for each point that only a person can give."
+    "Now some dos and don'ts.",
+    "Do count in code, after each round.",
+    "Do give each defect a name that stays the same.",
+    "Do write the rule into the message, not only the error.",
+    "Do test your hints, because a wrong hint sends the model the wrong way.",
+    "Do not write only fix it.",
+    "Do not ask the model to grade its own repair.",
+    "Do not use the last draft of a stuck loop.",
+    "And do not let a model fill in an approval or a key."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The loop as four blocks in a circle: draft, check, list, repair, with the three ends. Then three tasks.",
+   "lines": [
+    "Look at the whole loop one more time.",
+    "The model writes a draft, and code checks it.",
+    "Each defect gets a name, and the list goes back to the model.",
+    "A defect comes back, or the number is flat: stop.",
+    "Olivia writes the fee rules into the file that her assistant reads first, for the next time.",
+    "Now it is your turn: take a small function with a red test, and write only fix it.",
+    "Count the red tests after each round, and then send the list."
    ]
   }
  ]

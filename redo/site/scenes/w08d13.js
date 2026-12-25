@@ -1,4 +1,4 @@
-/* w08d13 · Know when a repair loop is stuck: the stage is the map of the page. Six steps, with the names and the order of the six parts
+/* w08d13 · Know when a repair loop is stuck: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
    (content/w08d13.tour.json). The bill app is the hub, with four arms: the check, Sam, the model and the draft of the payment request. */
 (function () {
   var D = window.IsoDiagram, G = D.geo;
@@ -78,10 +78,15 @@
       o: objects(b === 0 ? [] : b === 1 ? ['approval'] : END, b === 0, b === 2), l: L, on: [['hd'], ['sh'], ['hc']], hi: ['draft', 'sam', 'check'],
       n: [['draft', 'accepted', 'mint', 0, 0, phone ? '' : 'over'], ['sam', 'blocked: ask Sam', 'sand', 1], ['check', 'exhausted: stop', 'danger', 2]],
       go: [[0, 'hd', 'back', 1], [1, 'sh', 'msg', 1], [2, 'hc', 'poison', 1]],
-      label: 'A run has three ends. Accepted: no defect is open. Blocked: ask Sam. Exhausted: the loop is stuck, and the draft does not go out.' }; }
+      label: 'A run has three ends. Accepted: no defect is open. Blocked: ask Sam. Exhausted: the loop is stuck, and the draft does not go out.' }; },
+    function (b, phone) { return {
+      o: objects(b < 2 ? null : ['date', 'approval'], b === 0, b === 2), l: L, on: [['hc'], ['sh'], ['hm']], hi: ['check', 'sam', 'llm'],
+      n: [['check', 'says yes or no', 'mint', 0], ['sam', 'a person looks', 'violet', 1], ['llm', 'the missing rule', 'mint', 2]],
+      go: [[0, 'hc', 'msg'], [1, 'sh', 'msg', 1], [2, 'hm', 'heavy']],
+      label: 'A loop helps when code can check the result. Without a check, a person looks. After two times fix it, send the missing rule.' }; }
   ];
-  var NB = [3, 3, 3, 3, 3, 3];
-  var STEPS = ['It is wrong, fix it', 'Count the open defects', 'When the loop is stuck', 'Send a defect list', 'Some defects need a person', 'Three ends of a run']
+  var NB = [3, 3, 3, 3, 3, 3, 3];
+  var STEPS = ['It is wrong, fix it', 'Count the open defects', 'When the loop is stuck', 'Send a defect list', 'Some defects need a person', 'Three ends of a run', 'When to use a loop, and dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
   window.LESSON_STAGE = { id: 'w08d13', title: 'Know when a repair loop is stuck', level: 'Intermediate',
     legend: [['question or approval', '#f3b47f'], ['repaired', '#9fd28f'], ['draft or list', '#efb041', 1], ['defect', '#e5534b', 1]],

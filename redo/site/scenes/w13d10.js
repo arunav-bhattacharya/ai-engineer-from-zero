@@ -1,6 +1,6 @@
-/* w13d10 · Roll back a bad release: the stage is the map of the page. Five steps, with the names and the order of the five parts
+/* w13d10 · Roll back a bad release: the stage is the map of the page. Six steps, with the names and the order of the six parts
    (content/w13d10.tour.json). The places are the same as in w13d8: who -(-V)-> hub -(-U)-> `near` -(-U)-> `far`, `near` -(-V)-> `low`,
-   and hub -(U)-> `in`. Peter stands at `who`, the router is the hub, the old revision stands at `in` and the new one at `near`.
+   and hub -(U)-> `in`. Rosa stands at `who`, the router is the hub, the old revision stands at `in` and the new one at `near`.
    Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -14,47 +14,53 @@
   var OUT = { container: G.container, form: G.form, gate: G.gate, person: G.person, signpost: G.signpost, stopwatch: G.stopwatch };
   var DRAW = { container: D.Container, form: D.Form, gate: D.Gate, person: D.Person, signpost: D.Signpost, stopwatch: D.Stopwatch };
   var TOP = { container: 40, form: 34, gate: 40, person: 62, signpost: 34, stopwatch: 40 };   // how far a note stands over the centre of its object
-  var PETER = ['Peter', 'person', { role: 'customer', hair: '#7A4A2C', shirt: '#5F6F52', skin: 'light', beard: true, hat: 'straw' }];
+  var ROSA = ['Rosa', 'person', { role: 'customer', cut: 'bob', hair: '#5A3A28', shirt: '#8A5A6B', skin: 'light' }];
   var OLD = ['Old version', 'container', { mat: 'green' }], NEW = ['New version', 'container', { mat: 'orange' }];
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var MW = ['mw', 'who', 'hub'], PI = ['pi', 'hub', 'in', 'end'], PN = ['pn', 'hub', 'near', 'end', 'V'], NF = ['nf', 'near', 'far', 'end', 'V'], NL = ['nl', 'near', 'low', 'end', 'V'];
   var ROUTER = function (on) { return ['Router', 'signpost', { on: on }]; };
   var STEP = [
-    { t: 'A release that passes each rule', obj: { who: PETER, hub: ROUTER(), in: OLD, near: NEW, far: ['Rules', 'gate', { state: 'closed' }], low: ['Result check', 'form', { rows: [r('amount'), r('day')] }] },
-      links: [MW, PI, PN, NF, NL], label: 'Peter asks when his power bill is due. The old version says July 8, and the new version says August 7. The rules say yes to the wrong day. A check against the bill finds the error.',
+    { t: 'A release that passes each rule', obj: { who: ROSA, hub: ROUTER(), in: OLD, near: NEW, far: ['Rules', 'gate', { state: 'closed' }], low: ['Result check', 'form', { rows: [r('amount'), r('day')] }] },
+      links: [MW, PI, PN, NF, NL], label: 'Rosa asks when his power bill is due. The old version says July 8, and the new version says August 7. The rules say yes to the wrong day. A check against the bill finds the error.',
       beats: [
         { hi: 'who hub', hot: 'mw', ask: 'When is my power bill due?', go: [['mw', 'req']] },
         { hi: 'in near', hot: 'pi pn', note: { in: ['July 8', 'mint'], near: ['August 7', 'danger'] }, go: [['pi', 'back', 0, 1], ['pn', 'poison', 1000, 1]] },
         { hi: 'far', hot: 'nf', set: { far: { state: 'open' } }, note: { far: ['each rule: yes', 'sand'] }, go: [['nf', 'poison']] },
         { hi: 'low', hot: 'nl', set: { low: { rows: [r('amount', 'ok'), r('day', 'bad')] } }, note: { low: ['the wrong day', 'danger'] }, go: [['nl', 'poison']] }] },
-    { t: 'Stop the harm first', obj: { who: PETER, hub: ROUTER(), in: OLD, near: NEW, low: ['Requests', 'form', { rows: [r('REQ-9', 'bad')] }], far: ['Kill switch', 'gate', { state: 'open' }] },
+    { t: 'Stop the harm first', obj: { who: ROSA, hub: ROUTER(), in: OLD, near: NEW, low: ['Requests', 'form', { rows: [r('REQ-9', 'bad')] }], far: ['Kill switch', 'gate', { state: 'open' }] },
       links: [MW, PI, PN, NF, NL], label: 'The new version gets one request in four. The way back to the old version takes 30 seconds in the simulation, and three more wrong payment requests come in. The kill switch takes 1 second, and then no new payment starts.',
       beats: [
         { hi: 'near low', hot: 'pn nl', note: { near: ['1 in 4', 'sand'], low: ['1 wrong', 'danger'] }, go: [['pn', 'req'], ['nl', 'poison', 1000]] },
         { hi: 'hub low', hot: 'pn nl', set: { low: { rows: [r('REQ-9', 'bad'), r('REQ-11', 'bad'), r('REQ-13', 'bad'), r('REQ-15', 'bad')] } }, note: { hub: ['30 seconds', 'sand'], low: ['3 more wrong', 'danger'] }, go: [['nl', 'poison'], ['nl', 'poison', 400], ['nl', 'poison', 800]] },
         { hi: 'far', hot: 'nf', set: { low: { rows: [r('REQ-9', 'bad')] }, far: { state: 'closed' } }, note: { far: ['1 second', 'mint'], hub: null, low: ['no more', 'mint'] }, go: [['nf', 'msg']] },
         { hi: 'who far', hot: 'mw', bot: ['Payments are paused.', 'bot'], go: [['mw', 'msg', 0, 1]] }] },
-    { t: 'Go back to the last good version', obj: { who: PETER, hub: ROUTER(), in: OLD, near: NEW, low: ['Requests', 'form', { rows: [r('REQ-9', 'bad')] }], far: ['Kill switch', 'gate', { state: 'closed' }] },
+    { t: 'Go back to the last good version', obj: { who: ROSA, hub: ROUTER(), in: OLD, near: NEW, low: ['Requests', 'form', { rows: [r('REQ-9', 'bad')] }], far: ['Kill switch', 'gate', { state: 'closed' }] },
       links: [MW, PI, PN, NF, NL], label: 'Each version stays saved as a revision. One command sends all requests to the old version. The new version stays with zero percent. The kill switch is still on.',
       beats: [
         { hi: 'in near', hot: '', note: { in: ['saved', 'violet'], near: ['saved', 'violet'] } },
         { hi: 'hub in', hot: 'mw pi', set: { hub: { on: 1 } }, note: { in: ['100%', 'mint'], near: null }, go: [['mw', 'req'], ['pi', 'req', 1000]] },
         { hi: 'near', hot: '', set: { near: { dim: true } }, note: { near: ['0%', 'sand'] } },
         { hi: 'far', hot: '', note: { far: ['still on', 'mint'] } }] },
-    { t: 'Clean up and repair', obj: { who: PETER, hub: ROUTER(1), in: OLD, near: NEW, low: ['Requests', 'form', { rows: [r('REQ-8'), r('REQ-9')] }], far: ['Two lists', 'form', { rows: [r('tag'), r('job')] }] },
+    { t: 'Clean up and repair', obj: { who: ROSA, hub: ROUTER(1), in: OLD, near: NEW, low: ['Requests', 'form', { rows: [r('REQ-8'), r('REQ-9')] }], far: ['Two lists', 'form', { rows: [r('tag'), r('job')] }] },
       links: [MW, PI, PN, NF, NL], label: 'Request nine came from the new version and has the wrong day. The team cancels it. Two lists of the service, from before and after, show a test address and a job. The team removes both, and the lists match.',
       beats: [
         { hi: 'low near', hot: 'nl', set: { low: { rows: [r('REQ-8', 'ok'), r('REQ-9', 'bad')] } }, note: { low: ['the wrong day', 'danger'] }, go: [['nl', 'poison']] },
         { hi: 'low', hot: '', set: { low: { rows: [r('REQ-8', 'ok')] } }, note: { low: ['cancelled', 'mint'] } },
         { hi: 'far', hot: 'nf', set: { far: { rows: [r('tag', 'bad'), r('job', 'bad')] } }, note: { far: ['2 left behind', 'danger'] }, go: [['nf', 'poison']] },
         { hi: 'far', hot: '', set: { far: { rows: [r('tag', 'ok'), r('job', 'ok')] } }, note: { far: ['they match', 'mint'] } }] },
-    { t: 'Test, open and measure', obj: { who: PETER, hub: ROUTER(1), in: OLD, near: ['Repeat test', 'form', { rows: [r('day'), r('payment')] }], low: ['Recovery time', 'stopwatch', { value: .3 }], far: ['Kill switch', 'gate', { state: 'closed' }] },
-      links: [MW, PI, ['pn', 'near', 'hub', 'both', 'U'], NF, NL], label: 'The repeat test asks for the due day and for a payment, and both answers are right. The kill switch goes off, and payments start again. The recovery time in the simulation is 41 seconds. Peter gets the right day.',
+    { t: 'Test, open and measure', obj: { who: ROSA, hub: ROUTER(1), in: OLD, near: ['Repeat test', 'form', { rows: [r('day'), r('payment')] }], low: ['Recovery time', 'stopwatch', { value: .3 }], far: ['Kill switch', 'gate', { state: 'closed' }] },
+      links: [MW, PI, ['pn', 'near', 'hub', 'both', 'U'], NF, NL], label: 'The repeat test asks for the due day and for a payment, and both answers are right. The kill switch goes off, and payments start again. The recovery time in the simulation is 41 seconds. Rosa gets the right day.',
       beats: [
         { hi: 'near in', hot: 'pn pi', set: { near: { rows: [r('day', 'ok'), r('payment', 'ok')] } }, note: { near: ['both right', 'mint'] }, go: [['pn', 'req'], ['pi', 'req', 1000], ['pi', 'back', 2000, 1], ['pn', 'back', 3000, 1]] },
         { hi: 'far', hot: 'nf', set: { far: { state: 'open' } }, note: { far: ['payments on', 'mint'] }, go: [['nf', 'back']] },
         { hi: 'low', hot: 'nl', set: { low: { value: .68 } }, note: { low: ['41 seconds', 'violet'] }, go: [['nl', 'msg']] },
-        { hi: 'who in', hot: 'mw pi', bot: ['Due on July 8.', 'good'], go: [['pi', 'back', 0, 1], ['mw', 'back', 1000, 1]] }] }
+        { hi: 'who in', hot: 'mw pi', bot: ['Due on July 8.', 'good'], go: [['pi', 'back', 0, 1], ['mw', 'back', 1000, 1]] }] },
+    { t: 'Which step do you need?', obj: { who: ROSA, hub: ROUTER(), in: OLD, near: NEW, far: ['Kill switch', 'gate', { state: 'open' }], low: ['Requests', 'form', { rows: [r('payment', 'bad')] }] },
+      links: [MW, PI, PN, NF, NL], label: 'If the app writes something wrong, the kill switch comes first. If only the answers are wrong, the way back to the old version is enough. If the old version has the same fault, the way back does not help.',
+      beats: [
+        { hi: 'low far', hot: 'nl nf', set: { far: { state: 'closed' } }, note: { low: ['writes wrong', 'danger'], far: ['first', 'mint'] }, go: [['nl', 'poison'], ['nf', 'msg', 1000]] },
+        { hi: 'hub in', hot: 'pi', set: { hub: { on: 1 }, low: { rows: [{}] }, far: { state: 'open' } }, note: { low: null, far: null, near: ['wrong answers', 'danger'], in: ['go back', 'mint'] }, go: [['pi', 'req']] },
+        { hi: 'in near', hot: '', set: { hub: { on: undefined } }, note: { near: ['same fault', 'danger'], in: ['same fault', 'danger'] } }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

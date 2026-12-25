@@ -24,21 +24,6 @@
     ], 'Two runs with one line of feedback, the open defects after each round. Left: 5, 3, 2, then 3, because the pay date rule R3 was fixed in round 2 and open again in round 3, so the loop stops. Right: 5, 3, 3, 3, no drop for 2 rounds, so the loop stops.');
   }
 
-  /* record · anatomy. Claim: a defect record says where, which rule, the proof and the fix, and if only a person can fix it.
-     Reason: one piece of data and its parts (question 2). The fields come from Defect in w08/loop_progress.py. The accent is
-     the fix hint, the part that a one-line "fix it" does not give. */
-  function record(phone) {
-    return K.anatomy(phone, [
-      { g: 'one defect from the check', t: 'id: R3:pay_date', s: 'the same in each round', m: 'lilac' },
-      { t: 'location: pay_date', s: 'the field to change', m: 'lilac' },
-      { t: 'rule: R3', s: 'pay 2 days before the due date', m: 'stone' },
-      { t: "evidence: '2027-01-03'", s: 'what the check saw', m: 'stone' },
-      { t: 'fix hint', s: 'on or before 2027-01-01', m: 'accent' },
-      { t: 'blocking: false', s: 'true: only a person can fix it', m: 'butter' },
-      { g: 'sent with it', t: 'the last draft', s: 'change only the listed fields', m: 'mint' }
-    ], 'One defect record from w08/loop_progress.py. The id R3:pay_date stays the same in each round, so the loop can count it. The location is the field pay_date. The rule R3 says to pay 2 days before the due date. The evidence is the value that the check saw: 2027-01-03. The fix hint says a date on or before 2027-01-01. Blocking is false; true means that only a person can fix it. The last draft goes with the list, with the order to change only the fields in the list.');
-  }
-
   /* modes · chart. Claim: only the defect list reached the human step; the other two stopped with 2 or 3 defects. Reason:
      three numbers on one scale (question 1). Three runs each with qwen3.5:4b. The accent is the defect list. */
   function modes(phone) {
@@ -49,5 +34,5 @@
     ], 'Three kinds of feedback, three runs each with qwen3.5:4b. One line of feedback: 2 or 3 defects still open after 3 or 4 fix calls, each run stuck. A fresh start from the task: 3 defects open after 3 calls, each run stuck. The defect list with the last draft: 1 defect open after 1 call, the approval that only a person can give, so each run ended blocked.');
   }
 
-  window.LESSON_FIGS = { stuck: stuck, record: record, modes: modes };
+  window.LESSON_FIGS = { stuck: stuck, modes: modes };
 })();

@@ -1,20 +1,16 @@
 {
  "slug": "w09d16-concept",
  "lesson": "w09d16",
- "title": "Fix one branch, keep the rest",
+ "title": "Graph repair: fix one step, keep the rest",
  "claim": "When one step is wrong, run only that step and the steps that use it, then check again.",
- "idea": "A helper in the bill app of Sam answers a question in six steps, and one step used an old source. In the plans for Sam's second bathroom, the city finds one thin water pipe. Only the water sheet, the full set and the check are done again, because each sheet has a version in its corner. In the app, code makes this version: a hash of all that a step reads.",
+ "idea": "A bill app gives an old rule to a customer. Alice, the developer, finds one bad step of six in the trace. The comparison comes one time: the plans of a house, where only one sheet, the set and the check are new. After it, only the work of Alice: the graph, the stale steps, the key of a result, the same rule in a Gradle build, a real run, what LangGraph runs again, a pass with hashes, a merge step, the test and the pull request.",
  "map": [
   [
-   "One step of the graph",
+   "The result of a step",
    "One sheet of the plans"
   ],
   [
-   "The key of a step",
-   "The version in the corner"
-  ],
-  [
-   "The memo from the three branches",
+   "The memo from three branches",
    "The full set of plans"
   ],
   [
@@ -22,253 +18,254 @@
    "The clerk at the city office"
   ],
   [
-   "The pass with its hashes",
-   "The stamp with the version that the clerk read"
-  ],
-  [
-   "The merge step",
-   "The architect, who makes the set"
-  ],
-  [
    "The cache with good results",
    "The drawer with the finished sheets"
   ]
  ],
  "limits": [
-  "A person can forget to write a new version, but a hash comes from the text itself. Step 15 says it.",
-  "The fork of LangGraph, which runs five steps again, has no place in the plans. Step 10 shows it on the flat graph.",
-  "The question is example data of the course. The runs are real runs of the lab and of qwen3.5:4b."
+  "A person sees that a sheet is new. Code cannot see it, so it needs a key for each result: step 6.",
+  "The full new run of LangGraph has no partner in the plans, so step 9 shows it on the graph.",
+  "The question and the fee are example data. The runs of the lab, of LangGraph and of Gradle are real."
  ],
- "poster": "5.4",
- "say": {},
+ "poster": "5.9",
  "fine": [
-  "could",
+  "meaning",
   "morning",
-  "evening",
   "thing",
-  "things",
   "nothing",
   "something",
-  "string",
   "during",
-  "building",
   "heating"
  ],
+ "say": {
+  "AI": "A I"
+ },
+ "view": {
+  "analogy": [
+   4
+  ],
+  "job": [
+   7,
+   8,
+   13
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "where": [
+   2,
+   7,
+   9
+  ],
+  "hard": {
+   "which results are too old": [
+    3,
+    5
+   ],
+   "what goes into a key": [
+    6,
+    8
+   ],
+   "why a library runs more steps": [
+    9
+   ],
+   "why an old pass does not count": [
+    11
+   ],
+   "how a change gets lost": [
+    12
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
  "steps": [
   {
-   "title": "One day late",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Sam with his phone and the chat of the bill app. At the right an empty memo.",
+   "title": "One old fact in the answer",
+   "picture": "A customer gets a wrong answer about a late fee. Six blocks stand in a graph. One block is red, and the red goes on to the memo and the check. Then only three of the six blocks light up again.",
    "lines": [
-    "Sam asks his bill app: do I pay a late fee when I pay one day late?",
-    "A helper in the app must first look up some facts.",
-    "It works in six steps, and each step is one call to a model.",
-    "The result is a memo: a short text with the answer and its sources."
+    "A customer asks your bill app: do I pay a late fee when I pay one day late?",
+    "The app says: yes, five dollars. But this rule is old, and today three days are free.",
+    "The app made this answer in six steps, and only one step used the old page.",
+    "You repair this step, and then your code runs all six again. You pay for each one.",
+    "Graph repair is the better way: run again only what the fault can reach.",
+    "In this video, you find these steps, keep the good ones, and learn when an old check counts."
+   ],
+   "open": {
+    "problem": "One of six steps used an old page, so the customer gets a wrong answer. After the repair, the code runs and pays for all six steps again.",
+    "topic": "Graph repair",
+    "promise": "You see how to find the steps that must run again, how to keep the good ones, and when an old check still counts."
+   }
+  },
+  {
+   "title": "Six steps for one answer",
+   "picture": "The issue on GitHub, and the trace of the run: six model calls. One of them has an old source.",
+   "lines": [
+    "Alice is the developer of this app, and the wrong answer is now an issue on GitHub.",
+    "She opens the trace, the record of this run. It has six steps, each with one call to a model.",
+    "The first step makes a plan. Then two steps look for sources, and one reads the table of fees.",
+    "The next step writes a memo, a short answer with its sources. The last step checks it.",
+    "The fault is in step two: its source is six years old."
    ]
   },
   {
-   "title": "Six steps",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The graph grows from left to right: plan, three branches, memo, check. Each arrow comes at its word.",
+   "title": "The steps are a graph",
+   "picture": "The six steps as blocks with arrows between them.",
    "lines": [
-    "The first step makes a plan: which facts do we need?",
-    "Then three steps run at the same time, because they do not need each other.",
-    "One looks for a source that says yes, and one for a source that says no.",
-    "The third one reads the table of fees.",
-    "The next step reads all three results and writes the memo.",
-    "The last step checks the memo."
-   ]
-  },
-  {
-   "title": "One old source",
-   "beat": "WHY",
-   "shows": "Software",
-   "picture": "The check marks the step with the yes source. The memo gets a mark too. Then all six steps light up for a full new run.",
-   "lines": [
-    "The check finds a fault: the source that says yes is too old.",
-    "So the memo is wrong too, because it used this source.",
-    "The simple repair is to run all six steps again.",
-    "But then you pay again for each step, also for the good ones.",
-    "Which steps must run again, and which results can stay?"
-   ]
-  },
-  {
-   "title": "A second bathroom",
-   "beat": "MAP",
-   "shows": "Plans",
-   "picture": "The office of an architect. At the right the floor plan, then three sheets: water, wires, heating.",
-   "lines": [
-    "Sam knows the answer from the plans for his second bathroom.",
-    "An architect draws the floor plan of the house.",
-    "From this plan, three people draw the water pipes, the wires and the heating.",
-    "They work at the same time, because each one knows only one trade.",
-    "Then the architect puts the four sheets together into one set.",
-    "The city must allow the work, so a clerk at the city office reads the set."
+    "Alice draws the steps as blocks. An arrow means: this step reads that result.",
+    "The three steps in the middle read only the plan, so they run at the same time.",
+    "The memo reads all three, and the check reads the memo.",
+    "Blocks with arrows are a graph. Each of the three steps in the middle is a branch."
    ]
   },
   {
    "title": "One thin pipe",
-   "beat": "SHOW",
-   "shows": "Plans",
-   "picture": "The six places of the plans in the same layout as the graph. The clerk marks the thin pipe. Water sheet, set and check turn red, the others go to the drawer.",
+   "picture": "An architect with the plans of a house. One sheet is wrong: the water. Only this sheet and the full set are new.",
    "lines": [
+    "Think of the plans for a house. An architect draws the floor of each room.",
+    "From this sheet, three people draw the water, the wires and the heating.",
+    "The architect puts all sheets into one set, and the city office checks the set.",
     "The clerk finds one fault: a water pipe is too thin.",
-    "So the plumber draws a new water sheet.",
-    "The set has this sheet in it, so the architect makes a new set.",
-    "And the clerk must read the new set.",
-    "The floor plan, the wires and the heating stay in the drawer.",
-    "Sam does not pay for them again."
-   ]
-  },
-  {
-   "title": "The version in the corner",
-   "beat": "SHOW",
-   "shows": "Plans",
-   "picture": "Three sheets, large, with the version in the corner. Water goes from version 1 to version 2. The set has a list of its sheets with their versions.",
-   "lines": [
-    "How does the architect know which sheets are new?",
-    "Each sheet has a version in its corner.",
-    "The new water sheet has version two, and the wire sheet still has version one.",
-    "The set has a list with the version of each sheet.",
-    "So one new sheet gives the set a new version too."
+    "So the water sheet is new, and the set is new, and the clerk reads it again.",
+    "The floor, the wires and the heating stay in the drawer. Nobody draws them again."
    ]
   },
   {
    "title": "Follow the arrows",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "Above the plans, small, below the graph of the app in the same layout. A red mark walks along the arrows from the yes source to the memo and to the check.",
+   "picture": "The same graph. The red spreads from the source to the memo and the check. Three blocks stay as they are.",
    "lines": [
-    "In the app, each step is one sheet.",
-    "The memo is the set, and the check is the clerk.",
-    "Steps with arrows between them are a graph, and each arrow means: this step reads that result.",
-    "Start at the wrong step and follow the arrows.",
-    "Each step on the way can carry the fault, so its result is stale: too old to use.",
-    "The arrows reach the memo and the check, but not the other three."
+    "In the app, a sheet is the result of a step, and the drawer is a store for good results.",
+    "Now start at the fault, and follow the arrows.",
+    "The memo reads the old source, and it can be wrong. The check read this memo, so it is old.",
+    "The name for such a result is stale: something that it reads has changed.",
+    "The plan, the other source and the fees never read the old page. They can stay."
    ]
   },
   {
-   "title": "The key of a step",
-   "beat": "MAP",
-   "shows": "Software",
-   "picture": "Four things go into one box: name, instruction, model, results that it reads. Out comes a short code. It opens a place in the store.",
+   "title": "A key for each result",
+   "picture": "Four small blocks fall into one box, and a short code comes out. One letter changes, and the code changes.",
    "lines": [
-    "The version of a step is a key, and code makes it.",
-    "It takes the name of the step, its instruction, the model and the results that the step reads.",
-    "From this text, it makes a hash: a short code that changes when one letter changes.",
-    "The app keeps each result in a store under its key, and this store is a cache.",
-    "Before a step runs, code makes the key and looks into the cache.",
-    "If the key is there, the old result is good, and the model has no work."
+    "How does the code know which results are still good? It gives each result a key.",
+    "Into the key go the instruction, the name of the model, and all results that the step reads.",
+    "From this text, code makes a hash: a short code that changes when one letter changes.",
+    "The app keeps each result under its key. Such a store is a cache.",
+    "Before a step runs, code makes the key again. The key is there? Then no model call is necessary."
+   ]
+  },
+  {
+   "title": "Your build does this each day",
+   "picture": "The terminal with a real Gradle build. One file changed: two tasks stay, three tasks run.",
+   "lines": [
+    "You know this from your build. Alice changes one file, and starts Gradle.",
+    "Two tasks did not run. Gradle says: up to date, because their files are the same.",
+    "The task for the changed file runs, then the app, and then the check.",
+    "It is the same rule: same input, same result, no work."
    ]
   },
   {
    "title": "Three calls, not six",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "A table of the real run: six steps, the key of the first run, the key after the repair. Three keys change. At the right the bars of the tokens.",
+   "picture": "The new instruction in the editor, and the real run in the terminal: three calls, and a full run with six.",
    "lines": [
-    "This is a real run with a small model on our computer.",
-    "The wrong step gets a new instruction: use a source from this year only.",
+    "Now Alice does this for the answer. Step two gets a new instruction: use a source from this year.",
     "A new instruction gives a new key, so this step runs.",
-    "Its result is new, so the memo gets a new key, and then the check.",
-    "The other three keys are the same, so these steps do not run.",
-    "The repair needs three calls and about six hundred tokens.",
-    "A full new run needs six calls and more than one thousand tokens."
+    "Its result is new, so the memo and the check get new keys too, and they run.",
+    "The other three keys are the same, and their results come from the cache.",
+    "This is a real run on our computer. The repair needs three calls, and a full run needs six.",
+    "It saves about forty percent of the tokens, the small pieces of text that you pay for."
    ]
   },
   {
-   "title": "Five steps, not three",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "The graph with a saved point after the plan. Five steps light up. Then the key from the full state, and then the key from the fields that a step reads: three steps light up.",
+   "title": "What your framework runs again",
+   "picture": "The graph two times: five blocks light up, then three. At the side, the one line that makes the difference.",
    "lines": [
     "Many teams use a library for such a graph, for example LangGraph.",
-    "It saves the state after each step, and you can go back to a saved point with your repair.",
-    "We went back to the point after the plan, and five steps ran again.",
-    "Each step after that point runs again, also the two good branches.",
-    "Its cache did not help, because it makes the key from the full state.",
-    "Then we made the key only from the fields that a step reads, and three steps ran."
+    "It saves the state after each step, so you can go back to the point after the plan.",
+    "Alice does this, and counts. Five steps run again, also the two good branches.",
+    "The cache of LangGraph does not help yet. Its key holds the full state, and the repair changes it.",
+    "So Alice writes a key with only the fields that a step reads. Now three steps run."
    ]
   },
   {
-   "title": "How much do you save?",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "Bars of a small study: a change in a side branch, and a change in the middle. Then the graph with a wrong plan: all six steps are stale.",
+   "title": "The place of the fault",
+   "picture": "Three small graphs: a fault at the end, in a branch, and at the start.",
    "lines": [
-    "How much you save depends on the place of the fault.",
-    "A small study compared a repair with a full new text.",
-    "After a change in a side branch, the repair needed about thirty times fewer tokens.",
-    "After a change in the middle, it needed only about a quarter fewer.",
-    "And if the plan itself is wrong, all six steps are stale, and you save nothing."
-   ]
-  },
-  {
-   "title": "An old stamp",
-   "beat": "SHOW",
-   "shows": "City office",
-   "picture": "The city office. The clerk puts a stamp on set version 2. The door gets wider: set version 3. The builder compares the two numbers and does not start.",
-   "lines": [
-    "Now the clerk finds no fault and puts a stamp on the set.",
-    "The stamp names the version that the clerk read: version two.",
-    "Then Sam wants a wider door, so the architect makes version three.",
-    "Does the old stamp count for version three?",
-    "No, because nobody at the city read this version.",
-    "The builder compares the two numbers and does not start."
+    "How much do you save? This depends on the place of the fault.",
+    "If only the check is wrong, one step runs again.",
+    "If one branch is wrong, three of six steps run.",
+    "And if the plan is wrong, all six run, because each step reads the plan. Then you save nothing."
    ]
   },
   {
    "title": "A pass for one exact memo",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "The memo with a pass. One line is added. Left the simple pass: sent. Right the pass with hashes: STALE, the real output.",
+   "picture": "The memo gets one more line after the check. A simple yes lets it through. A pass with a hash stops it.",
    "lines": [
-    "In the app, the check passes the memo, and then a step adds one more line.",
-    "A simple note still says passed, so the app sends a memo that nobody checked.",
-    "So each pass keeps a hash of the memo, a hash of each source and the version of the check.",
-    "Before the app sends the memo, code makes the hashes again and compares them.",
-    "In our run, the simple pass let the change through, and the pass with hashes stopped it."
+    "The memo is good now, and the check says: passed. Then somebody adds one more line to the memo.",
+    "If the code keeps only a yes, the app still sends the memo, with a line that nobody checked.",
+    "On GitHub, you know the better way: a new commit can make an old approval invalid.",
+    "So the pass keeps the hash of the memo, the hash of each source, and the version of the check.",
+    "Before the app sends the memo, code compares these hashes. So a late change stops here."
    ]
   },
   {
-   "title": "Two changes, one text",
-   "beat": "SHOW",
-   "shows": "Both",
-   "picture": "Two people with a copy of the same set. The second copy replaces the first, and one change is lost. Then two drafts go to the architect, and both changes are in the set.",
+   "title": "Two changes, one memo",
+   "picture": "Two steps write the memo back, and one change is lost. Then two drafts go into one merge step, and both stay.",
    "lines": [
-    "One more fault can happen when two people change the same set.",
-    "Each one takes a copy, changes it and puts the full copy back.",
-    "The second copy replaces the first one, so the first change is lost.",
-    "So each one sends only a draft, and the architect puts both changes into the set.",
-    "In the app, one merge step does this work.",
-    "In our run, full copies lost one of two changes, and the merge lost none."
+    "One more fault comes from steps that run at the same time.",
+    "Say that Alice adds two steps after the memo. One makes the start shorter, and one adds a risk.",
+    "Each one writes the full memo back. The last one wins, and the first change is lost.",
+    "So each step sends only its own part, and one merge step writes the memo.",
+    "If both change the same part, the merge step reports a conflict, as Git does."
    ]
   },
   {
-   "title": "The limit",
-   "beat": "LIMIT",
-   "shows": "Both",
-   "picture": "At the left a sheet with an empty corner. At the right a hash. Below a step that reads a file with no arrow.",
+   "title": "The test and the pull request",
+   "picture": "A test in the editor, its result in the terminal, and the pull request.",
    "lines": [
-    "One thing is different in the app.",
-    "A person can forget the new version in the corner, but a hash comes from the text itself.",
-    "A fault can still hide: a step reads a file, and the graph has no arrow for it.",
-    "Then no key changes, and the old result stays.",
-    "So show each thing that a step reads as an arrow."
+    "Alice writes one test for the repair. It breaks one branch, and counts the calls.",
+    "The test wants three new calls, and three old keys.",
+    "A second test changes the memo after the check, and wants an error.",
+    "The tests pass. A teammate reads the pull request, says yes, and the issue is closed."
    ]
   },
   {
-   "title": "Try it",
-   "beat": "TAKEAWAY",
-   "shows": "Software",
-   "picture": "Four rows with a small picture.",
+   "title": "When is it worth the work?",
+   "picture": "A list that fills row by row: the graph at the left, the way at the right.",
    "lines": [
-    "Draw the steps of one of your agents, with an arrow for each result that a step reads.",
-    "Mark one step as wrong, follow the arrows, and count the steps that you can keep.",
-    "Give each step a key from all that it reads.",
-    "And keep the hashes with each pass, so that an old pass never counts for a new text."
+    "A graph with many branches and slow steps? Then a cache with keys saves a lot.",
+    "Three short steps that you repair two times in a year? Run all of them again.",
+    "A step that sends money or an email? Before you run it again, check that it is not done yet.",
+    "A chat with one model call has no graph, so it needs none of this."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns that fill row by row, four rules in each, each with its reason.",
+   "lines": [
+    "Do show each thing that a step reads as an arrow.",
+    "Do put the model and the instruction into the key.",
+    "Do count what your framework runs again.",
+    "Do compare the hashes in the last moment, before you send.",
+    "Do not keep only a yes as the result of a check.",
+    "Do not let two steps write the full memo.",
+    "Do not trust the cache for facts that change each day.",
+    "And do not build this for a graph that you never repair."
+   ]
+  },
+  {
+   "title": "The whole path, and your turn",
+   "picture": "The path as blocks: the fault, the arrows, the keys, the new pass. Then a sheet with three tasks.",
+   "lines": [
+    "Look at the whole path one more time.",
+    "A check finds a fault in one step.",
+    "The arrows show each result that is stale, and the keys keep the good ones.",
+    "The new memo gets a new check, and the pass counts only for this memo.",
+    "Now draw the steps of one of your own agents, with an arrow for each result that a step reads.",
+    "Mark one step as wrong, and follow the arrows.",
+    "Count the steps that you can keep. These are the calls that you do not pay for again."
    ]
   }
  ]

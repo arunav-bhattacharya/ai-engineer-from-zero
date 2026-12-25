@@ -44,7 +44,7 @@
   {
    "h": "A release that passes each rule",
    "q": "The helper says the wrong day. Why does no rule stop it?",
-   "body": "Peter asks the helper: \"When is my power bill due?\" The power company sends the day as `07/08/2026`, with the month first. Version 1.0.0 of the helper says July 8. Version 1.1.0 has a new billing client with one bad line. It reads the day first, so it says August 7. Peter lets the helper pay on that day, and his payment is 30 days late.\n\nThe money rules in `helper/payments.py` do not see this error. On July 1, we gave them the wrong payment and two others for the same bill of $84.20:\n\n| Payment | What the rules say |\n|---|---|\n| $84.20 on August 7, the wrong day | Accepted: it waits for approval |\n| $8,420.00 on July 8 | Refused: \"amount_usd must be from 1.00 to 84.20 for this bill\" |\n| $84.20 on September 15 | Refused: \"pay_date must be from 2026-07-01 to 2026-08-30\" |\n\nThe amount is right, and the day is less than 60 days ahead. Only a check of the result finds the error: it compares the day in the reply with the bill itself.\n\nIn this lesson, you practise the recovery offline. `helper/drill.py` is a simulation of a hosted service, such as Cloud Run from w13d3. It has a fixed clock, and synthetic requests arrive while each step takes time. You need no hosted account and no key.\n\nThe drill gives version 1.1.0 a quarter of the traffic first. That is a canary. The result check looks at the new replies every 10 seconds. The first wrong reply comes 4 seconds after the release, and the alert comes at 10 seconds.\n\nMost people now say, \"Roll back.\" A rollback has several steps, and their order decides how much harm gets through. **Practise the steps before you need them.**",
+   "body": "Rosa asks the helper: \"When is my power bill due?\" The power company sends the day as `07/08/2026`, with the month first. Version 1.0.0 of the helper says July 8. Version 1.1.0 has a new billing client with one bad line. It reads the day first, so it says August 7. Rosa lets the helper pay on that day, and the payment is 30 days late.\n\nThe money rules in `helper/payments.py` do not see this error. On July 1, we gave them the wrong payment and two others for the same bill of $84.20:\n\n| Payment | What the rules say |\n|---|---|\n| $84.20 on August 7, the wrong day | Accepted: it waits for approval |\n| $8,420.00 on July 8 | Refused: \"amount_usd must be from 1.00 to 84.20 for this bill\" |\n| $84.20 on September 15 | Refused: \"pay_date must be from 2026-07-01 to 2026-08-30\" |\n\nThe amount is right, and the day is less than 60 days ahead. Only a check of the result finds the error: it compares the day in the reply with the bill itself.\n\nIn this lesson, you practice the recovery offline. `helper/drill.py` is a simulation of a hosted service, such as Cloud Run from w13d3. It has a fixed clock, and synthetic requests arrive while each step takes time. You need no hosted account and no key.\n\nIn the drill, version 1.0.0 has the name `helper-00001`, and version 1.1.0 is `helper-00002`. The drill gives version 1.1.0 a quarter of the traffic first. That is a canary. The result check looks at the new replies every 10 seconds. The first wrong reply comes 4 seconds after the release, and the alert comes at 10 seconds.\n\nMost people now say, \"Roll back.\" A rollback has several steps, and their order decides how much harm gets through. **Practice the steps before you need them.**",
    "refs": [
     {
      "title": "Rollbacks, gradual rollouts, and traffic migration (Cloud Run docs)",
@@ -65,20 +65,14 @@
    "next": "You know that the release is bad. What do you do first?",
    "steps": [
     1,
-    2
+    3
    ],
-   "still": "2.98"
+   "still": "3.95"
   },
   {
    "h": "Stop the harm first",
    "q": "You know that the release is bad. What do you do first?",
-   "body": "The first step is to stop new wrong payments. The starter does what most people do first: it moves the traffic back to the old version. In the drill, that change takes 30 seconds. The Cloud Run docs also say that traffic changes are not instant.\n\nNew requests arrive in those 30 seconds, and a quarter of them still reach the bad revision. So three more wrong payment requests come in.\n\nThe runbook starts with the kill switch. It is one setting, and every version reads it on each request. When it is on, the helper proposes no payment, but it still answers questions. An answer can still be wrong, but no wrong payment starts. In the drill, the switch works after 1 second, on every revision at once.\n\nThese times are fixed values of the simulation. We chose them, and they are no measurement of Cloud Run. They show one thing: a setting is faster than a traffic change.\n\nKeep the switch in a settings store that every revision reads. An environment variable is the wrong place on Cloud Run. A change to the configuration of a service makes a new revision ([revisions in the Cloud Run docs](https://docs.cloud.google.com/run/docs/managing/revisions)). That is a deploy, and a deploy is slow.\n\n**Stop new actions first. Then repair at the speed that the platform allows.**",
-   "fig": {
-    "id": "harm",
-    "title": "The kill switch stops wrong requests in 1 second, and the traffic change takes 30",
-    "lead": "The 30 seconds after the alert, in the starter and in the runbook.",
-    "caption": "The offline drill of `helper/drill.py`, a simulation with fixed times. Payment requests reach the bad revision 6, 18 and 30 seconds after the alert."
-   },
+   "body": "The first step is to stop new wrong payments. The starter of the drill, `rollback_starter.py`, does what most people do first: it moves the traffic back to the old version. In the drill, that change takes 30 seconds. The Cloud Run docs also say that traffic changes are not instant.\n\nNew requests arrive in those 30 seconds, and a quarter of them still reach the bad revision. So three more wrong payment requests come in.\n\nThe runbook is the page with all steps in order, `helper/RUNBOOK.md`. It starts with the kill switch. It is one setting, and every version reads it on each request. When it is on, the helper proposes no payment, but it still answers questions. An answer can still be wrong, but no wrong payment starts. In the drill, the switch works after 1 second, on every revision at once.\n\nThese times are fixed values of the simulation. We chose them, and they are no measurement of Cloud Run. They show one thing: a setting is faster than a traffic change.\n\nKeep the switch in a settings store that every revision reads. An environment variable is the wrong place on Cloud Run. A change to the configuration of a service makes a new revision ([revisions in the Cloud Run docs](https://docs.cloud.google.com/run/docs/managing/revisions)). That is a deploy, and a deploy is slow.\n\n**Stop new actions first. Then repair at the speed that the platform allows.**",
    "refs": [
     {
      "title": "Manage revisions (Cloud Run docs)",
@@ -97,10 +91,10 @@
    },
    "next": "The harm is stopped. How does the old version come back?",
    "steps": [
-    3,
-    6
+    4,
+    7
    ],
-   "still": "6.9"
+   "still": "7.95"
   },
   {
    "h": "Go back to the last good version",
@@ -120,19 +114,19 @@
      "Open `helper/release.py`, and read `Service.route()` and `Service.set_traffic()`.",
      "Run `uv run python -m helper.drill --fault none`."
     ],
-    "expect": "With a good release, no wrong result comes in 120 s, and the drill promotes `helper-00002` to 100%. The `route()` method gives each revision a run of buckets from 0 to 99."
+    "expect": "With a good release, no wrong result comes in 120 s, and the drill promotes `helper-00002` to 100%. The `route()` method gives each request a number from 0 to 99, and each revision takes a part of these numbers."
    },
    "next": "The old version is back. What did the bad one leave behind?",
    "steps": [
-    7,
+    8,
     8
    ],
-   "still": "8.9"
+   "still": "8.95"
   },
   {
    "h": "Clean up and repair",
    "q": "The old version is back. What did the bad one leave behind?",
-   "body": "A bad release leaves things behind, and you remove them in this order:\n\n1. The tag and the job. The release added a tag, `canary`, and a scheduled job, `reminder-sweep`. Both still point at the bad revision. On Cloud Run, `update-traffic --remove-tags canary` takes the tag away. A scheduled job goes away in the scheduler that you use.\n2. The open requests. The bad revision proposed `REQ-9` for August 7 before the alert. It waits for approval, as every payment request does since w08d7. So no money moved, and you cancel it. Leave the requests from the good revision alone, because they are correct.\n3. The payments that already went out, like the one of Peter. A rollback cannot take them back. Find each one, tell the user, and pay the late fee.\n\nHow do you find everything? Compare two inventories. Save one before every release. On Cloud Run, `gcloud run services describe bill-pay-helper --format export > before.yaml` writes the service as YAML. After the recovery, `helper/cleanup_check.py` compares the two. Every difference is a problem, except the ones that you allow by name. One difference has a reason here: the bad revision, kept at 0%.",
+   "body": "A bad release leaves three kinds of things behind:\n\n1. The tag and the job. The release added a tag, `canary`, and a scheduled job, `reminder-sweep`. Both still point at the bad revision. On Cloud Run, `update-traffic --remove-tags canary` takes the tag away. A scheduled job goes away in the scheduler that you use.\n2. The open requests. The bad revision proposed `REQ-9` for August 7 before the alert. It waits for approval, as every payment request does since w08d7. So no money moved, and you cancel it. Leave the requests from the good revision alone, because they are correct.\n3. The payments that already went out, like the one of Rosa. A rollback cannot take them back. Find each one, tell the user, and pay the late fee.\n\nHow do you find everything? Compare two inventories. Save one before every release. On Cloud Run, `gcloud run services describe bill-pay-helper --format export > before.yaml` writes the service as YAML. After the recovery, `helper/cleanup_check.py` compares the two. Every difference is a problem, except the ones that you allow by name. One difference has a reason here: the bad revision, kept at 0%.",
    "try": {
     "title": "Compare two inventories",
     "minutes": 4,
@@ -146,9 +140,9 @@
    "next": "All is clean. When do payments start again?",
    "steps": [
     9,
-    12
+    11
    ],
-   "still": "12.9"
+   "still": "11.95"
   },
   {
    "h": "Test, open and measure",
@@ -163,15 +157,26 @@
     ],
     "expect": "`7 of 7 checks pass`, then the runbook log line: found 10 s after the release, recovery 41 s, 1 request cancelled."
    },
+   "next": "A real evening is never like the drill. Which step do you take first?",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.95"
+  },
+  {
+   "h": "Which step do you need?",
+   "q": "A real evening is never like the drill. Which step do you take first?",
    "next": "The helper can recover from a bad release now. In w13d4, you write the README, and this runbook is part of its evidence.",
    "steps": [
     13,
-    17
+    15
    ],
-   "still": "14.9"
+   "still": "13.95",
+   "body": "Read the sign, and then take the first step of its row:\n\n| What you see | First step | Because |\n|---|---|---|\n| The app writes or pays something wrong | The kill switch | Each second adds one more thing to repair |\n| Answers are wrong, but nothing is written | The rollback | The switch does not repair an answer |\n| Errors on the old and on the new version | Look at the provider and the network | The old version has the same fault, so the way back does not help |\n| The cost goes up fast | The spend limit of the app, then the rollback | A loop can use the budget of a month in one night |\n| Only a prompt or a model name changed | Put the old value back | It is a release too, so save the old value before each change |\n\nThree things to prepare on a quiet day:\n\n- Put the name of the last good revision into `RUNBOOK.md` after each release.\n- Decide who may turn on the switch. The person who gets the alert must not wait for a yes.\n- Write a short text for the customers now. At night, nobody finds the right words."
   }
  ],
- "analogy": "A rollback works like the farm of Peter. He buys new caps for his apple juice, and a shop calls: one bottle is sour. First he asks the shops to stop the sale. Then he goes back to the old caps and takes back the batch with the new ones. He tastes a new bottle, and only then the shops sell again. Map it part by part. The calls are the kill switch, and the old caps are the last good revision. The batch number on the label is the revision on each payment request. The taste is the repeat test. The picture breaks at one point. Peter cannot take back a bottle that somebody drank. A payment request waits for approval, so you can still cancel it.",
+ "analogy": "A rollback works like the farm of Peter. He buys new caps for his apple juice, and a shop calls: one bottle is sour. First he asks the shops to stop the sale. Then he goes back to the old caps and takes back the batch with the new ones. He tastes a new bottle, and only then the shops sell again. Map it part by part. The calls are the kill switch, and the old caps are the last good revision. The batch number on the label is the revision on each payment request. The taste is the test before you open again. The picture breaks at one point. Peter cannot take back a bottle that somebody drank. A payment request waits for approval, so you can still cancel it.",
  "diagram": "<svg viewBox=\"0 0 520 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Users reach a router. The router splits traffic between the old version and the new version. Both reach a kill switch in front of the payment requests. The recovery steps run in order: stop, restore, clean, test, resume.\"><text class=\"t\" x=\"260\" y=\"22\" font-size=\"13\" text-anchor=\"middle\">Stop the harm, then go back</text><rect class=\"bx\" x=\"8\" y=\"96\" width=\"80\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"48\" y=\"122.5\" font-size=\"13\" text-anchor=\"middle\">Users</text><rect class=\"bxp\" x=\"116\" y=\"96\" width=\"84\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"158\" y=\"122.5\" font-size=\"13\" text-anchor=\"middle\">Router</text><line class=\"ln\" x1=\"88\" y1=\"118\" x2=\"114\" y2=\"118\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"232\" y=\"44\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"280\" y=\"68.5\" font-size=\"13\" text-anchor=\"middle\">old: 75%</text><rect class=\"bxo\" x=\"232\" y=\"152\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"280\" y=\"176.5\" font-size=\"13\" text-anchor=\"middle\">new: 25%</text><line class=\"ln\" x1=\"200\" y1=\"110\" x2=\"230\" y2=\"72\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"200\" y1=\"126\" x2=\"230\" y2=\"164\" marker-end=\"url(#ar)\"/><rect class=\"bxp\" x=\"360\" y=\"96\" width=\"76\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"398\" y=\"115\" font-size=\"12\" text-anchor=\"middle\">Kill</text><text class=\"tk\" x=\"398\" y=\"130\" font-size=\"12\" text-anchor=\"middle\">switch</text><line class=\"ln\" x1=\"328\" y1=\"70\" x2=\"370\" y2=\"94\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"328\" y1=\"168\" x2=\"370\" y2=\"142\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"456\" y=\"96\" width=\"58\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"485\" y=\"115\" font-size=\"11\" text-anchor=\"middle\">Payment</text><text class=\"t\" x=\"485\" y=\"130\" font-size=\"11\" text-anchor=\"middle\">requests</text><line class=\"ln\" x1=\"436\" y1=\"118\" x2=\"454\" y2=\"118\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"232\" font-size=\"12\" text-anchor=\"middle\">1 stop actions   2 restore   3 clean up   4 repair</text><text class=\"ts\" x=\"260\" y=\"252\" font-size=\"12\" text-anchor=\"middle\">5 repeat the tests   6 resume   7 compare and record</text><text class=\"ts\" x=\"260\" y=\"282\" font-size=\"11\" text-anchor=\"middle\">recovery time: from the alert to the resume</text></svg>",
  "diagram_caption": "The kill switch stops new payment proposals on every version at once. Then the router goes back to the old version, and the steps run in a fixed order up to the recovery time.",
  "worked": {
@@ -235,7 +240,7 @@
   {
    "lang": "markdown",
    "title": "helper/RUNBOOK.md",
-   "src": "# Runbook: a release gives a wrong result\n\nUse this runbook when a new version of the bill-pay helper gives a wrong result: a wrong amount, a wrong\nanswer, or an action that it must not do. The goal is to stop the harm first, then go back to the last good\nversion, then prove that the service is clean.\n\nPractise it with the offline drill before you need it. The drill needs no hosted account and no key:\n\n```bash\nuv run python -m helper.drill --save /tmp/drill\n```\n\n## Before every release\n\n1. Write down the name of the revision that serves 100% now. That is your way back.\n2. Save the inventory of the service:\n   - Drill: `before.json` (`helper/drill.py` saves it before the release).\n   - Cloud Run: `gcloud run services describe bill-pay-helper --region \"$REGION\" --format export > before.yaml`\n3. Deploy the new version with no traffic and a tag, test it at its tag address, then give it a small share:\n   - `gcloud run deploy bill-pay-helper --image \"$IMAGE\" --region \"$REGION\" --no-traffic --tag canary`\n   - `gcloud run services update-traffic bill-pay-helper --region \"$REGION\" --to-revisions GOOD_REVISION=75,NEW_REVISION=25`\n\n## When a wrong result appears\n\nDo the steps in this order. Each step names the drill call and the Cloud Run command.\n\n1. **Stop new actions.** Turn on the kill switch, so that no version proposes a payment.\n   Drill: `svc.pause_actions()`. Keep the switch in a settings store that every revision reads. On Cloud Run,\n   a change to the configuration makes a new revision, so an environment variable is too slow for this.\n2. Restore the previous version. Send all traffic to the last good revision.\n   Drill: `svc.set_traffic({good: 100})`.\n   Cloud Run: `gcloud run services update-traffic bill-pay-helper --region \"$REGION\" --to-revisions GOOD_REVISION=100`\n3. Clean up what the release added. Remove the tags and the scheduled jobs that point at the bad revision.\n   Keep the bad revision itself with 0% traffic, so that you can debug it.\n   Drill: `svc.remove_tag(\"canary\")`, `svc.delete_job(\"reminder-sweep\")`.\n   Cloud Run: `gcloud run services update-traffic bill-pay-helper --region \"$REGION\" --remove-tags canary`\n4. Repair the data. Cancel each payment request that the bad revision proposed and that is still pending.\n   Do not touch the requests from the good revision.\n5. Repeat the tests on the restored version: `release.smoke(svc)` in the drill, `helper/smoke.py URL` on Cloud\n   Run. If a test fails, stop here. Actions stay paused.\n6. Resume actions only after the tests pass. Turn off the kill switch.\n7. Compare the inventories and record the recovery time.\n   - `uv run python -m helper.cleanup_check before.json after.json --allow revisions.helper-00002=0`\n   - The recovery time runs from the alert to the moment that actions resume. The limit is 300 seconds.\n\n## After the recovery\n\n- After step 2, the traffic stays pinned to the good revision. Later deploys follow that split until you send\n  traffic to the latest revision again (`--to-latest`). So the next release needs that step on purpose.\n- Write one line in the drill log below, and one line in the release notes for a real incident.\n\n## Drill log\n\n| Drill | Fault | Found after the release | Recovery | Requests cancelled | Checks |\n|---|---|---|---|---|---|\n| 1 | due day read day first | 10 s | 41 s | 1 | 7 of 7 |\n",
+   "src": "# Runbook: a release gives a wrong result\n\nUse this runbook when a new version of the bill-pay helper gives a wrong result: a wrong amount, a wrong\nanswer, or an action that it must not do. The goal is to stop the harm first, then go back to the last good\nversion, then prove that the service is clean.\n\nPractice it with the offline drill before you need it. The drill needs no hosted account and no key:\n\n```bash\nuv run python -m helper.drill --save /tmp/drill\n```\n\n## Before every release\n\n1. Write down the name of the revision that serves 100% now. That is your way back.\n2. Save the inventory of the service:\n   - Drill: `before.json` (`helper/drill.py` saves it before the release).\n   - Cloud Run: `gcloud run services describe bill-pay-helper --region \"$REGION\" --format export > before.yaml`\n3. Deploy the new version with no traffic and a tag, test it at its tag address, then give it a small share:\n   - `gcloud run deploy bill-pay-helper --image \"$IMAGE\" --region \"$REGION\" --no-traffic --tag canary`\n   - `gcloud run services update-traffic bill-pay-helper --region \"$REGION\" --to-revisions GOOD_REVISION=75,NEW_REVISION=25`\n\n## When a wrong result appears\n\nDo the steps in this order. Each step names the drill call and the Cloud Run command.\n\n1. **Stop new actions.** Turn on the kill switch, so that no version proposes a payment.\n   Drill: `svc.pause_actions()`. Keep the switch in a settings store that every revision reads. On Cloud Run,\n   a change to the configuration makes a new revision, so an environment variable is too slow for this.\n2. Restore the previous version. Send all traffic to the last good revision.\n   Drill: `svc.set_traffic({good: 100})`.\n   Cloud Run: `gcloud run services update-traffic bill-pay-helper --region \"$REGION\" --to-revisions GOOD_REVISION=100`\n3. Clean up what the release added. Remove the tags and the scheduled jobs that point at the bad revision.\n   Keep the bad revision itself with 0% traffic, so that you can debug it.\n   Drill: `svc.remove_tag(\"canary\")`, `svc.delete_job(\"reminder-sweep\")`.\n   Cloud Run: `gcloud run services update-traffic bill-pay-helper --region \"$REGION\" --remove-tags canary`\n4. Repair the data. Cancel each payment request that the bad revision proposed and that is still pending.\n   Do not touch the requests from the good revision.\n5. Repeat the tests on the restored version: `release.smoke(svc)` in the drill, `helper/smoke.py URL` on Cloud\n   Run. If a test fails, stop here. Actions stay paused.\n6. Resume actions only after the tests pass. Turn off the kill switch.\n7. Compare the inventories and record the recovery time.\n   - `uv run python -m helper.cleanup_check before.json after.json --allow revisions.helper-00002=0`\n   - The recovery time runs from the alert to the moment that actions resume. The limit is 300 seconds.\n\n## After the recovery\n\n- After step 2, the traffic stays pinned to the good revision. Later deploys follow that split until you send\n  traffic to the latest revision again (`--to-latest`). So the next release needs that step on purpose.\n- Write one line in the drill log below, and one line in the release notes for a real incident.\n\n## Drill log\n\n| Drill | Fault | Found after the release | Recovery | Requests cancelled | Checks |\n|---|---|---|---|---|---|\n| 1 | due day read day first | 10 s | 41 s | 1 | 7 of 7 |\n",
    "run": "(read it during an incident; add one drill log line after each drill)"
   }
  ],
@@ -353,13 +358,14 @@
    "Why the kill switch comes first",
    "How a revision restore works",
    "How two lists find what stayed behind",
-   "When payments start again"
+   "When payments start again",
+   "Which step comes first for which sign"
   ],
   "steps": [
    {
     "t": "A release that passes each rule",
     "sec": 0,
-    "b": "Peter asks his bill app when his power bill is due. The old version says July 8, but the new one reads the day first and says August 7. The amount is right and the day is allowed, so each rule says yes. Only a check against the bill itself finds the wrong day.",
+    "b": "Rosa asks her bill app when her power bill is due. The old version says July 8, but the new one reads the day first and says August 7. Money rules look at the amount and at the latest day, so they say yes to both answers. Only a check against the bill itself finds the wrong day.",
     "c": [
      "warn",
      "The trap",
@@ -369,7 +375,7 @@
    {
     "t": "Stop the harm first",
     "sec": 1,
-    "b": "The new version gets one request in four, and one wrong payment request already waits. In our simulation, the way back takes thirty seconds, and three more wrong requests come in. So the kill switch comes first, and it works after one second. The app still answers questions, but no new payment starts.",
+    "b": "A quarter of the requests reaches the new version, and one of its payments is on the list. In our simulation, the way back takes thirty seconds, and three more wrong requests come in. So the kill switch comes first, and it works after one second. The app still answers questions, but no new payment starts.",
     "c": [
      "next",
      "Rule",
@@ -379,7 +385,7 @@
    {
     "t": "Go back to the last good version",
     "sec": 2,
-    "b": "Each version stays saved as a revision, and a revision never changes. One command sends all requests back to the old revision. The new revision stays with zero percent, so it does no harm. The switch is still on, so payments wait until the repair is done.",
+    "b": "Each version stays saved as a revision, and a revision never changes. One command sends all requests back to the old revision. You keep the new revision for the search, but no request reaches it. The switch is still on, so no payment starts before the test.",
     "c": [
      "next",
      "Rule",
@@ -389,7 +395,7 @@
    {
     "t": "Clean up and repair",
     "sec": 3,
-    "b": "Request nine came from the new revision, and it has the wrong day. It still waits for a yes, so the team cancels it, and no money moves. A list from before the release shows two more things: a test address and a job. The team removes both, and now the two lists match.",
+    "b": "The revision on each request leads you to number nine, with its wrong day. Nobody said yes to it, so one cancel is enough, and the money stays. A list from before the release shows two more things: a test address and a job. The team removes both, and now the two lists match.",
     "c": [
      "insight",
      "Key idea",
@@ -399,16 +405,26 @@
    {
     "t": "Test, open and measure",
     "sec": 4,
-    "b": "The test asks for two known answers, the due day and a payment, and both are right. Only now the switch goes off, and payments start again. From the alarm to this moment, the simulation took forty-one seconds. And Peter gets the right day again: July 8.",
+    "b": "The test asks for two known answers, the due day and a payment, and both are right. Only now the switch goes off, and payments start again. The clock of the drill stops at forty-one seconds. And Rosa gets the right day again: July 8.",
     "c": [
      "insight",
      "Key idea",
      "Resume only after the tests pass, and write the recovery time down."
+    ]
+   },
+   {
+    "t": "Which step do you need?",
+    "sec": 5,
+    "b": "If the app writes something wrong, the switch comes first. If only the answers are wrong, the way back is enough. If the old version has the same fault, look at the provider and the network.",
+    "c": [
+     "tip",
+     "Rule",
+     "Write the name of the last good revision down after each release."
     ]
    }
   ]
  },
  "form": "one-video",
  "video": "w13d10-concept",
- "lead": "Peter asks Zoe's bill-pay helper when his power bill is due. A new version reads the day in the wrong way, and he pays 30 days late. Zoe's team must stop the harm before it looks for the reason."
+ "lead": "An alert comes in the evening: the new version of the bill-pay helper tells customers the wrong day. Zoe wants to look for the bad line. But while she reads the code, the app makes the next wrong payment."
 }
