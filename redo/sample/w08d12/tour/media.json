@@ -4,132 +4,177 @@
  ],
  "steps": [
   {
-   "dur": 13.289,
+   "dur": 17.07,
    "beats": [
     {
      "t": 0.5,
-     "d": 2.767,
-     "text": "Kate asks her bill app if both payments went through."
+     "d": 3.382,
+     "text": "A customer asks the bill app if both payments went through."
     },
     {
-     "t": 4.017,
-     "d": 3.469,
-     "text": "The app calls the payment service, but no answer comes back."
+     "t": 4.632,
+     "d": 3.4,
+     "text": "The app sends a request to the payment service, and nothing comes back."
     },
     {
-     "t": 8.236,
-     "d": 3.753,
+     "t": 8.782,
+     "d": 3.427,
      "text": "The clock of the run does not help, because the code cannot read it now."
+    },
+    {
+     "t": 12.958,
+     "d": 2.811,
+     "text": "Kate, the developer on call, finds this in the trace."
     }
    ]
   },
   {
-   "dur": 14.034,
+   "dur": 14.274,
    "beats": [
     {
      "t": 0.5,
-     "d": 2.51,
-     "text": "The model only says what to do next."
+     "d": 4.449,
+     "text": "The harness sends all messages, and the model returns its next step."
     },
     {
-     "t": 3.76,
-     "d": 4.162,
-     "text": "The code around it calls the tool, and this code is the harness."
+     "t": 5.699,
+     "d": 3.715,
+     "text": "Then the harness calls the tool and carries the result back to the model."
     },
     {
-     "t": 8.673,
-     "d": 4.062,
-     "text": "The harness also writes each call into a list, the trace."
+     "t": 10.163,
+     "d": 2.811,
+     "text": "Each of these moves leaves one line in the trace."
     }
    ]
   },
   {
-   "dur": 17.418,
+   "dur": 18.098,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.056,
+     "d": 3.449,
      "text": "Now the harness waits only 5 seconds for each tool call."
     },
     {
-     "t": 4.306,
-     "d": 3.779,
+     "t": 4.699,
+     "d": 3.716,
      "text": "Then it writes a result itself, and this result says FAILED."
     },
     {
-     "t": 8.835,
-     "d": 2.951,
-     "text": "So the model tells Kate that the data is not available now."
+     "t": 9.165,
+     "d": 3.672,
+     "text": "So the model tells the customer that the data is not available now."
     },
     {
-     "t": 12.537,
-     "d": 3.582,
-     "text": "It looks like a normal answer, and only the trace shows the errors."
+     "t": 13.587,
+     "d": 3.211,
+     "text": "Two tool errors go into the trace, and Kate finds them there."
     }
    ]
   },
   {
-   "dur": 14.864,
+   "dur": 17.417,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.968,
+     "d": 2.949,
+     "text": "Kate builds a false payment service that never answers."
+    },
+    {
+     "t": 4.199,
+     "d": 5.687,
+     "text": "She takes the limit away: the test waits 60 seconds, and then it is red."
+    },
+    {
+     "t": 10.636,
+     "d": 5.481,
+     "text": "She puts the limit back: FAILED arrives in time, and the test is green."
+    }
+   ]
+  },
+  {
+   "dur": 14.906,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 4.081,
      "text": "The bill service says that all is okay, but it sends no amount."
     },
     {
-     "t": 5.218,
-     "d": 3.696,
-     "text": "In a large study, models often invented an answer in this case."
+     "t": 5.331,
+     "d": 3.938,
+     "text": "If this goes to the model as it is, the model can fill the gap itself."
     },
     {
-     "t": 9.664,
-     "d": 3.9,
-     "text": "So the harness looks for data, and it writes FAILED when it finds none."
+     "t": 10.019,
+     "d": 3.586,
+     "text": "So the harness changes it into FAILED on the way to the model."
     }
    ]
   },
   {
-   "dur": 16.55,
+   "dur": 17.507,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.057,
+     "d": 3.349,
      "text": "Before each call to the model, the harness saves the state."
     },
     {
-     "t": 4.307,
-     "d": 3.17,
+     "t": 4.599,
+     "d": 2.618,
      "text": "Then the program stops at call 2."
     },
     {
-     "t": 8.227,
-     "d": 3.532,
+     "t": 7.967,
+     "d": 3.747,
      "text": "The new start reads the saved state and goes on at call 2."
     },
     {
-     "t": 12.509,
-     "d": 2.741,
+     "t": 12.463,
+     "d": 3.744,
      "text": "A payment can run two times now, so it gets its own number."
     }
    ]
   },
   {
-   "dur": 13.948,
+   "dur": 13.932,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.165,
-     "text": "Now you make the payment service silent on purpose."
+     "d": 3.027,
+     "text": "Now Kate makes the payment service silent on purpose."
     },
     {
-     "t": 4.415,
-     "d": 3.859,
-     "text": "You run each fault 5 times, and each guard must react."
+     "t": 4.277,
+     "d": 3.598,
+     "text": "She runs each fault 5 times, and each guard must react."
     },
     {
-     "t": 9.024,
-     "d": 3.624,
+     "t": 8.625,
+     "d": 4.007,
      "text": "But two answers had an invented amount, so check the answer too."
+    }
+   ]
+  },
+  {
+   "dur": 14.436,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.19,
+     "text": "One call goes to the model, and one clock watches it."
+    },
+    {
+     "t": 4.44,
+     "d": 4.218,
+     "text": "A framework calls your tools, and its own settings decide when the run ends."
+    },
+    {
+     "t": 9.408,
+     "d": 3.728,
+     "text": "Your own loop calls the tools, so all four parts are your work."
     }
    ]
   }

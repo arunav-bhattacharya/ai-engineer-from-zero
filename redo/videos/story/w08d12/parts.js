@@ -28,5 +28,17 @@
     save: function (x, y, o) { return part('<rect class="hl" x="' + (x - 25) + '" y="' + (y - 28) + '" width="50" height="56" rx="11"/>' + k.icon('data', x, y, 1.5), KP(o)); },
     notes: function (x, y, c) { return '<g transform="translate(' + x + ' ' + y + ')" fill="none" stroke="' + (c || '#6E86AB') + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M0,0 V-22 L16,-26 V-4"/><ellipse cx="-4" cy="1" rx="4.4" ry="3.4" fill="' + (c || '#6E86AB') + '"/><ellipse cx="12" cy="-3" rx="4.4" ry="3.4" fill="' + (c || '#6E86AB') + '"/></g>'; }
   };
+  // a sheet with two lines: a name and what it means
+  t.duo = function (x, y, w, a, b, o, c, f, o2) {
+    [a, b].forEach(function (q, i) { if (k.tw(q) + (i ? 42 : 48) > w) throw new Error('card too narrow: ' + q); });
+    return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="106" rx="13"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="94" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v74" stroke="' + (c || k.NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, y + 39, a, B), KP(o)) + part(text(x + 24, y + 73, b, f || { c: 'k' }), KP(o2 || Object.assign({}, o, { now: [] })));
+  };
+  t.num = function (x, y, n, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + k.NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + n + '</text>', KP(o)); };
+  // an editor window with its lines: [html, options, kind, number]
+  t.file = function (x, y, w, name, lines, o, note) { var W = k.work; return W.ide(x, y, w, 74 + lines.length * 38, name, o, note) + lines.map(function (l, i) { return W.src(x + 12, y + 78 + i * 38, w - 24, l[3] === undefined ? i + 1 : l[3], l[0], Object.assign({ on: o.on, off: o.off, wait: o.wait }, l[1]), l[2]); }).join(''); };
+  // a terminal with its lines: [text, options, bad]
+  t.shell = function (x, y, w, n, title, lines, o) { var W = k.work; return W.term(x, y, w, 60 + n * 38, title, o) + lines.map(function (l, i) { return W.cmd(x + 12, y + 70 + i * 38, w - 24, l[0], l[1], l[2]); }).join(''); };
+  // a round-cornered bar of a time line
+  t.bar = function (x0, x1, y, fill, stroke, dash) { return '<rect x="' + x0 + '" y="' + (y - 21) + '" width="' + (x1 - x0) + '" height="42" rx="7" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.6"' + (dash ? ' stroke-dasharray="8 6"' : '') + '/>'; };
   k.o12 = t;
 })();

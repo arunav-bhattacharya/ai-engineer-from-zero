@@ -6,13 +6,16 @@
    "title": "A clock that cannot help",
    "beats": [
     {
-     "text": "Kate asks her bill app if both payments went through."
+     "text": "A customer asks the bill app if both payments went through."
     },
     {
-     "text": "The app calls the payment service, but no answer comes back."
+     "text": "The app sends a request to the payment service, and nothing comes back."
     },
     {
      "text": "The clock of the run does not help, because the code cannot read it now."
+    },
+    {
+     "text": "Kate, the developer on call, finds this in the trace."
     }
    ],
    "rule": [
@@ -25,13 +28,13 @@
    "title": "The code around the model",
    "beats": [
     {
-     "text": "The model only says what to do next."
+     "text": "The harness sends all messages, and the model returns its next step."
     },
     {
-     "text": "The code around it calls the tool, and this code is the harness."
+     "text": "Then the harness calls the tool and carries the result back to the model."
     },
     {
-     "text": "The harness also writes each call into a list, the trace."
+     "text": "Each of these moves leaves one line in the trace."
     }
    ],
    "rule": [
@@ -52,10 +55,10 @@
      "say": "Then it writes a result itself, and this result says: failed."
     },
     {
-     "text": "So the model tells Kate that the data is not available now."
+     "text": "So the model tells the customer that the data is not available now."
     },
     {
-     "text": "It looks like a normal answer, and only the trace shows the errors."
+     "text": "Two tool errors go into the trace, and Kate finds them there."
     }
    ],
    "rule": [
@@ -65,17 +68,38 @@
    ]
   },
   {
+   "title": "A test with a silent service",
+   "beats": [
+    {
+     "text": "Kate builds a false payment service that never answers."
+    },
+    {
+     "text": "She takes the limit away: the test waits 60 seconds, and then it is red.",
+     "say": "She takes the limit away. The test waits sixty seconds, and then it is red."
+    },
+    {
+     "text": "She puts the limit back: FAILED arrives in time, and the test is green.",
+     "say": "She puts the limit back. The word failed arrives in time, and the test is green."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Key idea",
+    "A test proves something only if it can fail. Run it one time without the limit."
+   ]
+  },
+  {
    "title": "An ok with no data",
    "beats": [
     {
      "text": "The bill service says that all is okay, but it sends no amount."
     },
     {
-     "text": "In a large study, models often invented an answer in this case."
+     "text": "If this goes to the model as it is, the model can fill the gap itself."
     },
     {
-     "text": "So the harness looks for data, and it writes FAILED when it finds none.",
-     "say": "So the harness looks for data, and it writes failed when it finds none."
+     "text": "So the harness changes it into FAILED on the way to the model.",
+     "say": "So the harness changes it into failed on the way to the model."
     }
    ],
    "rule": [
@@ -112,11 +136,11 @@
    "title": "Break it on purpose",
    "beats": [
     {
-     "text": "Now you make the payment service silent on purpose."
+     "text": "Now Kate makes the payment service silent on purpose."
     },
     {
-     "text": "You run each fault 5 times, and each guard must react.",
-     "say": "You run each fault five times, and each guard must react."
+     "text": "She runs each fault 5 times, and each guard must react.",
+     "say": "She runs each fault five times, and each guard must react."
     },
     {
      "text": "But two answers had an invented amount, so check the answer too."
@@ -126,6 +150,25 @@
     "next",
     "Rule",
     "Break each part on purpose, and run each fault more than one time."
+   ]
+  },
+  {
+   "title": "When do you need a harness?",
+   "beats": [
+    {
+     "text": "One call goes to the model, and one clock watches it."
+    },
+    {
+     "text": "A framework calls your tools, and its own settings decide when the run ends."
+    },
+    {
+     "text": "Your own loop calls the tools, so all four parts are your work."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Give each tool call a limit, and turn each failure into a clear FAILED."
    ]
   }
  ]

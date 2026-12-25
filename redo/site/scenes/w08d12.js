@@ -1,5 +1,5 @@
-/* w08d12 · Harness engineering: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w08d12.tour.json). The harness is the hub, with four arms: the tool, Kate, the model, and one place that changes from step to step. */
+/* w08d12 · Harness engineering: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w08d12.tour.json). The harness is the hub, with four arms: the tool, the customer (Kate, the developer on call, in the steps 1 and 4 and 7), the model, and one place that changes from step to step. */
 (function () {
   var D = window.IsoDiagram, G = D.geo;
   // the parts of a step: o = objects {id: [kind, name, options, first beat, place]}, l = links [id, from, to, heads, bend], on = the links that
@@ -41,37 +41,44 @@
       say: { ask: [66, -146, 170, 'br'], bot: [4, -100, 150, 'none'] } }
   };
   var KATE = ['Person', 'Kate', { role: 'customer', cut: 'long', hair: '#C2A27E', shirt: '#4C5B7A', skin: 'light', glasses: true, face: 'left' }];
+  var CUST = ['Person', 'Customer', { role: 'customer', hair: '#4A3B33', shirt: '#7FA487', skin: 'tan', face: 'left' }];
   var L = [['kh', 'kate', 'hub'], ['hm', 'hub', 'llm'], ['ht', 'hub', 'tool'], ['hx', 'hub', 'x', 'end']];
   var row = function (label, mark) { return { label: label, mark: mark }; };
   var MAP = [
-    function () { return {
-      o: { hub: ['App', 'Bill app'], kate: KATE, llm: ['Model', 'Model'], tool: ['Server', 'Payment service'], x: ['Stopwatch', 'Clock of the run', {}] },
-      l: L, on: [['kh'], ['ht'], []], hi: ['kate', 'tool', 'x'],
-      say: [['ask', 'Did both payments go through?', 'ask', 0]],
-      n: [['tool', 'no answer', 'danger', 1], ['x', 'nobody reads it', 'danger', 2], ['hub', 'waits', 'sand', 2]],
+    function (b) { return {
+      o: Object.assign({ hub: ['App', 'Bill app'], kate: b === 3 ? KATE : CUST, llm: ['Model', 'Model'], tool: ['Server', 'Payment service'] }, { x: b === 3 ? ['Ledger', 'Trace', {}] : ['Stopwatch', 'Clock of the run', {}] }),
+      l: L, on: [['kh'], ['ht'], [], ['hx']], hi: ['kate', 'tool', 'x', 'x'],
+      say: [['ask', 'Did both payments go through?', 'ask', 0, 2]],
+      n: [['tool', 'no answer', 'danger', 1], ['x', 'nobody reads it', 'danger', 2, 2], ['hub', 'waits', 'sand', 2], ['x', '1 call, then nothing', 'danger', 3], ['kate', 'on call', 'mint', 3]],
       go: [[0, 'kh', 'req'], [1, 'ht', 'req']],
-      label: 'Kate asks her bill app about two payments. The app calls the payment service, and no answer comes back. The clock of the run does not help, because the code waits.' }; },
+      label: 'A customer asks the bill app about two payments. The app calls the payment service, and no answer comes back. The clock of the run does not help, because the code waits. Kate, the developer on call, sees it in the trace.' }; },
     function () { return {
-      o: { hub: ['App', 'Harness'], kate: KATE, llm: ['Model', 'Model'], tool: ['Server', 'Payment service'], x: ['Ledger', 'Trace', {}, 2] },
+      o: { hub: ['App', 'Harness'], kate: CUST, llm: ['Model', 'Model'], tool: ['Server', 'Payment service'], x: ['Ledger', 'Trace', {}, 2] },
       l: L, on: [['hm'], ['hm', 'ht'], ['hx']], hi: ['llm', 'hub', 'x'],
       n: [['llm', 'picks the next step', 'violet', 0], ['hub', 'runs the step', 'mint', 1], ['x', 'one line for each call', 'sand', 2]],
       go: [[0, 'hm', 'mine', 1], [1, 'ht', 'req'], [1, 'ht', 'back', 1, 1100], [2, 'hx', 'msg']],
       label: 'The model picks the next step. The harness, the code around the model, calls the tool, and it writes each call into the trace.' }; },
     function () { return {
-      o: { hub: ['App', 'Harness'], kate: KATE, llm: ['Model', 'Model'], tool: ['Server', 'Payment service'], x: ['Ledger', 'Trace', {}] },
+      o: { hub: ['App', 'Harness'], kate: CUST, llm: ['Model', 'Model'], tool: ['Server', 'Payment service'], x: ['Ledger', 'Trace', {}] },
       l: L, on: [['ht'], ['hm'], ['kh'], ['hx']], hi: ['tool', 'hub', 'kate', 'x'],
       say: [['bot', 'This data is not available now.', 'good', 2]],
       n: [['tool', 'at most 5 seconds', 'mint', 0], ['hub', 'writes FAILED', 'mint', 1], ['x', '2 tool errors', 'danger', 3]],
       go: [[0, 'ht', 'req'], [1, 'hm', 'poison'], [2, 'kh', 'back', 1], [3, 'hx', 'poison']],
-      label: 'The harness waits at most 5 seconds for the payment service. Then it sends FAILED to the model, and the model tells Kate that the data is not available. The trace shows two tool errors.' }; },
+      label: 'The harness waits at most 5 seconds for the payment service. Then it sends FAILED to the model, and the model tells the customer that the data is not available. The trace shows two tool errors.' }; },
+    function (b, phone) { return {
+      o: { hub: ['App', 'Harness'], kate: KATE, llm: ['Model', 'False model', { mat: 'slab' }], tool: ['Server', 'False service', { mat: 'slab' }], x: ['Form', 'Test', { rows: [row('ends in 5 s', b ? b === 1 ? 'bad' : 'ok' : null), row('says FAILED', b ? b === 1 ? 'bad' : 'ok' : null)] }] },
+      l: [L[0], L[1], L[2], ['hx', 'hub', 'x', 'both']], on: [['kh'], ['ht'], ['ht', 'hx']], hi: ['tool', 'x', 'x'],
+      n: [['tool', 'never answers', 'sand', 0], ['x', '1 failed', 'danger', 1, 1, phone ? '' : 'over'], ['x', '1 passed', 'mint', 2, null, phone ? '' : 'over'], ['hub', 'no limit: 60 seconds', 'danger', 1, 1], ['hub', 'with the limit', 'mint', 2]],
+      go: [[0, 'kh', 'req'], [1, 'ht', 'req'], [2, 'ht', 'req'], [2, 'hx', 'msg', 0, 1100]],
+      label: 'Kate builds a false payment service that never answers, and a false model. Without the limit, the test fails after 60 seconds. With the limit, the test passes.' }; },
     function (b) { return {
-      o: { hub: ['App', 'Harness'], kate: KATE, llm: ['Model', 'Model', b === 1 ? { mat: 'orange' } : {}], tool: ['Server', 'Bill service'], x: ['Ledger', 'Trace', {}] },
+      o: { hub: ['App', 'Harness'], kate: CUST, llm: ['Model', 'Model', b === 1 ? { mat: 'orange' } : {}], tool: ['Server', 'Bill service'], x: ['Ledger', 'Trace', {}] },
       l: L, on: [['ht'], ['hm'], ['ht', 'hm', 'hx']], hi: ['tool', 'llm', 'hub'],
       n: [['tool', 'ok, but no amount', 'danger', 0], ['llm', '45.3% invented one', 'danger', 1, 1], ['hub', 'no data: FAILED', 'mint', 2], ['llm', 'does not guess', 'mint', 2], ['x', 'marked as failed', 'mint', 2]],
       go: [[0, 'ht', 'poison', 1], [1, 'hm', 'poison'], [2, 'hm', 'msg'], [2, 'hx', 'msg']],
       label: 'The bill service says ok, but it sends no amount. In a study, models invented an answer in 45.3 percent of such cases. The harness finds no data and writes FAILED.' }; },
     function (b, phone) { return {
-      o: { hub: ['App', 'Harness', b === 1 ? { dim: true } : {}], kate: KATE, llm: ['Model', 'Model'], tool: ['Server', 'Payment service'], x: ['Form', 'Saved state', { rows: b ? [row('call 1', 'ok'), row('call 2')] : [row('call 1', 'ok')] }] },
+      o: { hub: ['App', 'Harness', b === 1 ? { dim: true } : {}], kate: CUST, llm: ['Model', 'Model'], tool: ['Server', 'Payment service'], x: ['Form', 'Saved state', { rows: b ? [row('call 1', 'ok'), row('call 2')] : [row('call 1', 'ok')] }] },
       l: L, on: [['hx'], [], ['hx', 'hm'], ['ht']], hi: ['x', '', 'x', 'tool'],
       n: [['x', 'saved each time', 'mint', 0, 2, phone ? '' : 'over'], ['hub', 'stops at call 2', 'danger', 1, 1], ['hub', 'goes on at call 2', 'mint', 2], ['tool', 'paid only once', 'mint', 3]],
       go: [[0, 'hx', 'msg'], [2, 'hx', 'msg', 1], [2, 'hm', 'req', 0, 1100], [3, 'ht', 'req']],
@@ -81,10 +88,17 @@
       l: [L[0], L[1], L[2], ['hx', 'hub', 'x', 'both']], on: [['ht'], ['hx'], ['hm']], hi: ['tool', 'x', 'llm'],
       n: [['tool', 'silent on purpose', 'danger', 0], ['x', '5 runs each', 'sand', 1, null, phone ? '' : 'over'], ['llm', '2 invented amounts', 'danger', 2]],
       go: [[0, 'ht', 'req'], [1, 'hx', 'msg'], [2, 'hm', 'poison', 1]],
-      label: 'The payment service is silent on purpose. A fault test runs each fault 5 times, and each guard reacts. Two answers have an invented amount.' }; }
+      label: 'The payment service is silent on purpose. A fault test runs each fault 5 times, and each guard reacts. Two answers have an invented amount.' }; },
+    function (b, phone) { return {
+      o: b === 0 ? { hub: ['App', 'Your code'], llm: ['Model', 'Model'], x: ['Stopwatch', 'Time limit', {}] } : b === 1 ? { hub: ['App', 'Framework'], llm: ['Model', 'Model'], tool: ['Server', 'Your tools'], x: ['Form', 'Its limits', { rows: [row('steps'), row('time'), row('money')] }] } :
+        { hub: ['App', 'Your harness'], llm: ['Model', 'Model'], tool: ['Server', 'Your tools'], x: ['Form', 'Each part', { rows: ['limits', 'FAILED', 'state', 'trace'].map(function (t) { return row(t, 'ok'); }) }] },
+      l: L, on: [['hm'], ['hm', 'ht'], ['hm', 'ht', 'hx']], hi: ['x', 'x', 'hub'],
+      n: [['llm', 'one call', 'sand', 0, 0], ['x', 'this is enough', 'mint', 0, 0], ['hub', 'has a harness', 'violet', 1, 1], ['x', 'read them first', 'danger', 1, 1, phone ? '' : 'over'], ['hub', 'your own loop', 'mint', 2]],
+      go: [[0, 'hm', 'req'], [0, 'hm', 'back', 1, 1100], [1, 'hm', 'req'], [1, 'ht', 'req', 0, 1100], [2, 'hm', 'req'], [2, 'ht', 'req', 0, 1100], [2, 'hx', 'msg', 0, 2200]],
+      label: 'Three cases. One model call with no tools needs only a time limit. A framework has its own harness with limits to read. Your own loop with tools needs limits, FAILED, a saved state and a trace.' }; }
   ];
-  var NB = [3, 3, 4, 3, 4, 3];
-  var STEPS = ['A clock that cannot help', 'The code around the model', 'A limit for each call', 'An ok with no data', 'Save before each call', 'Break it on purpose']
+  var NB = [4, 3, 4, 3, 3, 4, 3, 3];
+  var STEPS = ['A clock that cannot help', 'The code around the model', 'A limit for each call', 'A test with a silent service', 'An ok with no data', 'Save before each call', 'Break it on purpose', 'When do you need a harness?']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
   window.LESSON_STAGE = { id: 'w08d12', title: 'Harness engineering: the code around the agent loop', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['result or state', '#efb041', 1], ['fault', '#e5534b', 1]],
