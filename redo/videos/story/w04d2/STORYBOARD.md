@@ -1,188 +1,175 @@
 # Few-shot examples: storyboard
 
-**Claim:** A solved example shows the model the form that you want. But the model also copies the accidents of the example, so give it examples that differ.
+**Claim:** A solved example gives the form that rules cannot give. But the model also copies the accidents of the example, so show each kind of result, test it, and check facts in code.
 
-**The idea:** Jack wants one short label for each message of the parents, and more rules do not give one form. He knows this from the food boxes of his youth group: nobody reads the sheet with ten rules, but everybody can copy one finished box. That box has a toy bear in it, so also homes with no child get a bear. A second, different box repairs this. A prompt needs the same: examples that differ, and a test with other messages.
+**The idea:** Jack wants all commit messages in one form, because a script reads them. Ten rules do not help, but one good message does. Then the model copies too much: the kind of the change and a ticket number. He knows this from the food boxes of his group, where each box got a toy bear. One more example is not enough for a small model. An example for each kind repairs half of the kinds, and only a check in code stops the invented tickets.
 
 | Real thing | In the story |
 |---|---|
-| The model | A helper at the table |
+| The model | The helpers at the table |
 | The rules in the prompt | The sheet with ten rules |
 | A solved example | The finished box |
-| A third part in the label that only this parent needs | The toy bear |
-| A second, different example | The box for two adults, with no bear |
-| The test | Jack opens ten boxes and compares them with the list |
+| A part that is right only in this case, such as a ticket number | The toy bear |
+| A second example that differs | The box for two adults, with no bear |
 
 ## Where the comparison stops
 
 1. The helpers still know the box on the next day. The model gets the examples again in each call. Step 5 says it.
-2. The story of the boxes is invented. The labels and all counts of labels come from runs of a small local model (qwen3.5:4b).
+2. The app and the team are examples. All counts are real runs of commit_examples.py with qwen3.5:4b: ten changes, ten runs each. A larger model needs fewer examples.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One short label for each message | Software | 36 s |
-| 2 | Nobody reads ten rules | Club house | 28 s |
-| 3 | One finished box | Club house | 23 s |
-| 4 | One solved message | Both | 35 s |
-| 5 | Why one example is enough for the form | Software | 31 s |
-| 6 | Two places for the examples | Software | 31 s |
-| 7 | A bear in each box | Club house | 31 s |
-| 8 | The same accident in the labels | Software | 32 s |
-| 9 | The form counts more than the answer | Software | 33 s |
-| 10 | A second, different box | Club house | 26 s |
-| 11 | A second, different example | Software | 31 s |
-| 12 | Which examples to pick | Flat | 31 s |
+| 1 | The model copies too much |  | 40 s |
+| 2 | A hundred messages, many forms |  | 37 s |
+| 3 | One finished box |  | 22 s |
+| 4 | A bear in each box |  | 24 s |
+| 5 | The same in the prompt |  | 31 s |
+| 6 | One solved example |  | 33 s |
+| 7 | Why one example is enough |  | 27 s |
+| 8 | The accidents come too |  | 31 s |
+| 9 | What a model takes from examples |  | 28 s |
+| 10 | One more example is not enough |  | 29 s |
+| 11 | Which examples to pick |  | 28 s |
+| 12 | Two places for the examples |  | 31 s |
 | 13 | How many examples? | Flat | 30 s |
-| 14 | Open ten boxes | Club house | 27 s |
-| 15 | The test decides | Software | 33 s |
-| 16 | Other examples for each message | Software | 29 s |
-| 17 | Try it | Both | 27 s |
+| 14 | What examples repair, and what not |  | 41 s |
+| 15 | When to use examples |  | 27 s |
+| 16 | Dos and don’ts |  | 34 s |
+| 17 | The whole picture, and your turn |  | 25 s |
 
-Total: about 8:34.
+Total: about 8:38.
 
-### 1. One short label for each message
+### 1. The model copies too much
 
-**Picture:** Jack with his phone. Messages of the parents go through a small program to the model. Real labels come back, each in another form. Then the ten rules and four more real labels.
+**Picture:** Jack, and five commit messages as solid cards in five forms. One good message lands as a pattern, and all cards take its form. Then two of them turn to clay: they have a ticket number that nobody gave. The name of the topic.
 
-1. Jack leads a youth group, and the parents send him many messages.
-2. He wants one short label for each message: the name of the child, then the subject.
-3. So a small program sends each message to a model, with one rule: write one short label.
-4. We ran this with ten messages, five times each.
-5. In twenty-nine of the fifty labels, the name of the child is missing.
-6. Jack writes ten rules, and now each label starts with the name.
-7. But the form still changes: a colon, a comma, two words, five words.
-8. What helps more than one more rule?
+1. Jack lets an AI model write a short note for each change in his code: the commit message.
+2. A script must read these messages, but each one has another form, and more rules do not help.
+3. So he shows the model one good message, and now all of them have the same form.
+4. Then he looks again: some messages name a ticket that does not exist, and the list is wrong.
+5. The model copied the form, and it also copied an accident of the example. No error comes.
+6. Such solved examples in the text for a model are called few-shot examples.
+7. You see what one example does, which other examples you need, and where only code helps.
 
-### 2. Nobody reads ten rules
+### 2. A hundred messages, many forms
 
-**Picture:** The club room with a long table, food and boxes. Two helpers. At the right the sheet with ten rules, then two boxes with faults.
+**Picture:** Jack, the script for the release notes, the form that it needs, and the messages of a real run with one rule and with ten rules.
 
-1. Jack knows this problem from the club house of his group.
-2. The group packs food boxes for families in need.
-3. A sheet has ten rules: cans at the bottom, bread on top, a card at the front, and more.
-4. But the helpers want to start, and nobody reads the sheet to the end.
-5. In the first box, a can lies on the bread.
-6. The second box has no card, so nobody knows which family gets it.
+1. Jack is a developer, and his team builds an app that pays bills.
+2. Each Friday, a small script reads the commit messages and makes a list of all changes.
+3. The script needs one form: the kind of change, the part of the app, and then the text.
+4. We tested this for him: a small model got ten changes with one rule, ten times each.
+5. Only one of the hundred messages had this form.
+6. Then Jack writes ten rules into the rules file of the assistant that writes his code.
+7. We ran the test again with ten rules, and not one of the hundred messages had the form.
 
 ### 3. One finished box
 
-**Picture:** Jack puts one finished box on the table. Its parts get their names. Then three more boxes that look the same.
+**Picture:** The club room with the long table, the sheet with ten rules, one finished box and its copies.
 
-1. Jack does not write a longer sheet.
-2. He packs one box himself, and he puts it in the middle of the table.
-3. Now the helpers see where the cans go, where the bread goes, and where the card goes.
-4. They pack the next boxes, and they compare each one with his box.
-5. One finished box does the work of many rules.
+1. Jack knows this problem from his Saturdays, when his group packs food boxes for families.
+2. A sheet has ten rules, but the helpers want to start, and nobody reads it to the end.
+3. So Jack packs one box himself, and he puts it in the middle of the table.
+4. Now the helpers see where each thing goes, and they copy his box.
 
-### 4. One solved message
+### 4. A bear in each box
 
-**Picture:** At the left helper, sheet and box, at the right model, rules and example. Then real labels in one form.
+**Picture:** Three finished boxes, each with a toy bear, also the box for two adults. Then a second box with no bear.
 
-1. The model is like a helper at this table, and the prompt has the rules.
-2. The finished box is a solved example: one message, together with the right label.
-3. Jack adds one example to his prompt: the message from the mother of Mia, and her label.
-4. The label says: Mia, absent, call back.
-5. We ran the same fifty tests again.
-6. Now forty-eight of the fifty labels start with the name, then a line, then the subject.
-7. A prompt with only rules is called zero-shot, because it has zero examples.
-8. With some solved examples, it is called few-shot.
+1. But at the end, each box has a toy bear in it, also a box for two adults.
+2. The box of Jack was for a family with children, but he did not say that.
+3. So he packs a second box for two adults, with no bear, and puts it next to the first one.
+4. Now the helpers compare the two, and they see that the bear is only for children.
 
-### 5. Why one example is enough for the form
+### 5. The same in the prompt
 
-**Picture:** The text that the model gets: message, label, new message, and an empty place. The model fills it. Then two calls, and the bars of the tokens.
+**Picture:** A table with two columns: at the table, in the prompt.
 
-1. Why does this work?
+1. Now the same with a model. The helpers are the model, and the sheet is the rules in your prompt.
+2. The finished box is a solved example: a result as you want it.
+3. The bear is an accident: a part that is right only in this one case.
+4. The second box is an example that differs in this part.
+5. One thing is not the same: the helpers still know the box on the next day.
+6. A model forgets it, so your program sends the examples again in each call.
+
+### 6. One solved example
+
+**Picture:** The rules file in the editor with one new line, the good message of the team, and the fifty results before and after.
+
+1. Jack takes the ten rules out, and he writes one good message of his team into the file.
+2. It has three parts: the kind, feat, the part of the app, cards, and the text, delete an old card.
+3. Feat is short for feature: the app can do something new. And at the end stands a ticket number.
+4. We ran the same test again, and ninety-eight of the hundred messages had the right form.
+5. A prompt with only rules is called zero-shot, because it has zero examples.
+6. With some solved examples, it is called few-shot.
+
+### 7. Why one example is enough
+
+**Picture:** The text that the model reads, block by block: the rule, the good message, the change. The next block has the same form.
+
+1. Why does one example do more than ten rules?
 2. A model writes the text that is most likely to come next.
-3. The prompt shows a message and its label, and then a new message.
-4. So the most likely next text is a label in the same form.
-5. The helpers still know the box of Jack on the next day.
-6. A model remembers nothing from one call to the next, so the program sends the example each time.
-7. You pay for it each time: this call grows from forty-five to seventy-nine tokens.
+3. It reads the rule, then a good message, and then a new change.
+4. So the most likely next text is a message in the same form.
+5. The model learns nothing that stays: the example is only a part of the text in this call.
+6. So you also pay for it in each call.
 
-### 6. Two places for the examples
+### 8. The accidents come too
 
-**Picture:** Two requests side by side: the example between tags in the system prompt, and the example as an earlier turn of the chat. In both the real message is last.
+**Picture:** The good message with its two accidents marked: the kind feat, and the ticket. Then the results: twelve of fifty, and twenty-four of a hundred.
 
-1. An example can stand in two places of the request.
-2. The first place is the system prompt, next to the rules, between two tags.
-3. The second place is the chat: a user message with its label as the reply.
-4. Then the model sees the example as its own earlier reply.
-5. In our test, the form was right in both places.
-6. In both places, the real message comes last.
-7. If your list ends with a reply that you wrote, the current Claude models reject the request.
+1. But this example has two accidents: its change was a new feature, and it had a ticket.
+2. Five of our ten changes are clearly something else: a repair, a test, or a new name.
+3. The model saw these five changes fifty times, and only twelve times it wrote the right kind.
+4. Almost all the others say feat, as in the example.
+5. And twenty-four of the hundred messages have a ticket number, but the change named no ticket.
+6. The form is right almost each time, so nobody sees this fast.
 
-### 7. A bear in each box
+### 9. What a model takes from examples
 
-**Picture:** The finished boxes, each one with a bear. The cards at the front: a family with children, two adults. Then the sample box of Jack.
-
-1. At the end of the day, Jack looks into the finished boxes.
-2. Each box has a toy bear in it.
-3. This family has two children, so the bear is right.
-4. But this box is for two adults, and they get a bear too.
-5. The helpers did nothing wrong, because the box of Jack also had a bear.
-6. He packed it for a family with children, but he did not say that.
-7. So the helpers copied everything, also the part that was only for that family.
-
-### 8. The same accident in the labels
-
-**Picture:** The example with its third part. Below real labels with a third part that nobody asked for. Fifty squares.
-
-1. The example in the prompt also has a bear: the words call back.
-2. The mother of Mia asked for a call, so this label has a third part.
-3. Our ten new messages are different: in none of them does a parent ask for a call.
-4. But forty-six of the fifty labels got a third part.
-5. For the nut allergy, the model wrote: avoid peanuts.
-6. For the new address, it wrote: confirm delivery address.
-7. Jack did not ask for this. The model copied the form, together with the accident.
-
-### 9. The form counts more than the answer
-
-**Picture:** The two examples with wrong labels. The form stays, one new label is wrong. At the right the two studies.
+**Picture:** Two studies as two cards: random labels, and the most frequent label.
 
 1. How much does a model learn from the answers in the examples?
-2. Researchers tested this: they put random labels into the examples.
-3. The accuracy went down only a little.
-4. The model already knows many words, and the examples mostly show the task and the form.
-5. We also gave two examples with wrong labels, and all fifty labels kept the form.
-6. But wrong labels are still a risk: Max paid the camp fee, and one label says absent.
-7. Another study found that models prefer the label that they see most often in the examples.
+2. Researchers tested this with a similar job: the model gave a label to each text.
+3. They put random labels into the examples, and the right answers went down only a little.
+4. So the examples mostly show the task and the form.
+5. Another study found that models prefer the label that they see most often.
+6. So if all your examples say feat, you get feat.
 
-### 10. A second, different box
+### 10. One more example is not enough
 
-**Picture:** Two sample boxes side by side: with children and a bear, two adults and no bear. Then the next boxes.
+**Picture:** The file with a second message, and the results with one and with two examples side by side.
 
-1. What does Jack do about the bears?
-2. He packs a second box and puts it next to the first one.
-3. This box is for two adults, so it has no bear.
-4. Now the helpers can compare: cans, bread and a card are in both boxes.
-5. The bear is only in the box with children on the card.
-6. So they look at the card first, and the next boxes are right.
+1. So Jack adds a second message, and it differs in both accidents.
+2. This one says: test, login, add a test for an empty password. It has no ticket.
+3. The helpers at the table understood after one more box, but this small model does not.
+4. We ran the test again: seven right kinds of fifty, and twelve before.
+5. And twenty invented tickets, with twenty-four before.
+6. So a second example is not always the cure, and only a test tells you this.
 
-### 11. A second, different example
+### 11. Which examples to pick
 
-**Picture:** The two examples. Two rows of fifty squares: one example, two examples. Then the messages that ask for a call.
-
-1. The prompt gets a second example too: a parent sends a new phone number.
-2. This parent does not want a call, so the label has only two parts.
-3. With one example, only one of the fifty labels was right: a name, a subject, and nothing more.
-4. With two different examples, thirty-six were right.
-5. Then we sent other messages, where a parent does ask for a call.
-6. Only five of these fifteen labels said call back.
-7. So two examples are better, but they are not enough.
-
-### 12. Which examples to pick
-
-**Picture:** A list with five rows that fills with the voice; beside each row a small picture.
+**Picture:** A list with five rules for a good example, each with a small picture.
 
 1. How do you pick a good example?
-2. Take a message that looks like the real ones, with fake names in it.
-3. Look at the wrong answers first, and pick examples for those cases.
+2. Look at the wrong results first, and pick examples for these cases.
+3. Take real cases, but use fake names and fake numbers in them.
 4. Make the examples different, so that no accident is in all of them.
-5. Keep a balance: do not show one kind of label much more often than the others.
-6. Give one example for a message that fits nowhere, with the label other.
-7. And write all labels in exactly the same form.
+5. Show each kind of result at least one time, and each kind about equally often.
+6. And write all of them in exactly the same form, because the model also copies your mistakes.
+
+### 12. Two places for the examples
+
+**Picture:** A request with its messages: the examples in the system prompt between tags, or as earlier turns of the chat. The real input is last.
+
+1. In your own program, an example can stand in two places of the call to the model.
+2. The first place is the system prompt, the instructions of your program, between two tags.
+3. The second place is the chat: a message from the user, and the good answer as the reply.
+4. Then the model sees the example as its own earlier answer.
+5. In both places, the real input comes last.
+6. Do not add the start of the answer after it, because the current Claude models reject this.
 
 ### 13. How many examples?
 
@@ -196,48 +183,47 @@ Total: about 8:34.
 6. They all tested different models with different tasks.
 7. So no number is right for each case, and you need a small test.
 
-### 14. Open ten boxes
+### 14. What examples repair, and what not
 
-**Picture:** Ten boxes in two rows in front of Jack with his list. The two sample boxes stand apart.
+**Picture:** A table with the results of two and four examples, and of one more rule. Then a small check in code.
 
-1. Jack also tests his boxes before they go to the families.
-2. He opens ten boxes, and he compares each one with the list for that family.
-3. His own two boxes do not count, because he packed them himself.
-4. With your prompt, you do the same.
-5. Collect twenty to thirty messages, and write the right label for each one.
-6. Some of them become examples. The others are the test, and they never go into the prompt.
+1. Jack reads the wrong messages. The model never saw a repair or a help page as an example.
+2. So he adds one message for each: fix and docs.
+3. Now twenty-five of the fifty kinds are right. The kinds with no example are still mostly wrong.
+4. But seventeen of the hundred messages still have an invented ticket.
+5. So he adds a rule: write a ticket number only if the change names one. Now it is thirty-two.
+6. A ticket number is a fact, and examples and rules cannot make sure of a fact.
+7. So he takes the rule out, and a check in code compares each ticket with the change.
+8. After this check, no invented ticket is left.
 
-### 15. The test decides
+### 15. When to use examples
 
-**Picture:** A table with four rows, one to four examples, and two bars in each row. Real runs.
+**Picture:** Three questions from top to bottom, each with the best choice at the right.
 
-1. Jack wants to repair the missing calls, so he adds a third example, with a call.
-2. The number of right calls goes from five to eleven of fifteen.
-3. But the right short labels go down, from thirty-six to twenty-four of fifty.
-4. Two of the three examples now have a third part, so the model adds it too often.
-5. He adds a fourth example without a call, and the balance is back.
-6. Now forty-three of fifty are right, and ten of the fifteen calls.
-7. Without the test, he sees only one half of this.
+1. When do you use examples? First, try a short rule with no example.
+2. Is the form hard to describe, but easy to show? Then add a few examples that differ.
+3. Must a part be exactly right, such as a ticket number? Then check it in code.
+4. Do you have hundreds of solved cases? Then let your program pick the most similar ones each time.
+5. This is called dynamic few-shot, and the lesson text shows it.
 
-### 16. Other examples for each message
+### 16. Dos and don’ts
 
-**Picture:** A pool of solved examples as dots on a map of meaning. The new message comes in, the nearest ones go into the prompt. Two bars: 74 % and 94 %.
+**Picture:** Two columns: four things to do and three things not to do, each with its reason.
 
-1. When you have many solved examples, you do not send all of them.
-2. The program can pick new ones for each message.
-3. It turns each message into a list of numbers, and similar messages get similar numbers.
-4. A new message comes in, and the program takes the nearest examples.
-5. This is called dynamic few-shot.
-6. In a test by Anthropic, a simple prompt gave seventy-four percent right labels.
-7. With five near examples for each message, ninety-four percent were right.
+1. Do run the prompt with no example first, so that you can compare.
+2. Do add examples that differ, with one for each kind of result.
+3. Do keep some cases for the test, and never put them into the prompt.
+4. Do run the test again when you change the model.
+5. Do not put real customer data into an example, because it can come out in an answer.
+6. Do not add a long list of rare cases, because you pay for them in each call.
+7. And do not trust a perfect form, because the content can still be wrong.
 
-### 17. Try it
+### 17. The whole picture, and your turn
 
-**Picture:** Four things to do at the left. At the right Jack with his two sample boxes and the label list.
+**Picture:** The rule, two examples that differ, the change, the model, the message, and the check in code. Then three things to do.
 
-1. Show the model a solved example when the form is hard to describe.
-2. Then ask: which part of this example is only an accident?
-3. Add a second example that is different in this part.
-4. Test with messages that are not in the prompt, and run each one more than one time.
-5. When you change the model, run the same test again.
-6. Now take one prompt of yours, and put one solved example into it.
+1. So this is the whole prompt: one short rule, a few examples that differ, and then the real input.
+2. The model copies the form, and your code checks the facts.
+3. Now take one prompt of yours that gives a new form each time.
+4. Put one good result into it, and run it ten times.
+5. Then ask: which part of my example did the model copy, and is it right each time?

@@ -53,5 +53,5 @@
       'One reply in three moments. If the stream breaks before the first text, the app retries one time. If the stream breaks after some text, the app drops the turn. If the reply is complete, the app saves it.');
   }
 
-  window.LESSON_FIGS = { cached: cached, files: files, trim: trim, moment: moment };
+  window.LESSON_FIGS = { trim: trim };
 })();

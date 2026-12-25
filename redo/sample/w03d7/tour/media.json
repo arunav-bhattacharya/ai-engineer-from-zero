@@ -4,127 +4,162 @@
  ],
  "steps": [
   {
-   "dur": 13.359,
+   "dur": 13.243,
    "beats": [
     {
      "t": 0.5,
-     "d": 2.269,
-     "text": "Sam types a question in your chat app."
+     "d": 3.42,
+     "text": "The user asks Sam’s chat app, and the app asks the model."
     },
     {
-     "t": 3.519,
-     "d": 3.769,
-     "text": "The reply appears piece by piece, while the model writes it."
+     "t": 4.67,
+     "d": 2.88,
+     "text": "The network drops, and only half of the answer arrives."
     },
     {
-     "t": 8.039,
-     "d": 4.02,
-     "text": "Then the network drops, and only half a reply is on the screen."
+     "t": 8.3,
+     "d": 3.644,
+     "text": "The app saves it, so the next question goes out with a wrong history."
     }
    ]
   },
   {
-   "dur": 14.624,
+   "dur": 12.476,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.655,
-     "text": "One file runs the chat: it reads, it prints, and it keeps the history."
+     "d": 2.339,
+     "text": "The loop sends the history to the first file."
     },
     {
-     "t": 5.905,
-     "d": 3.772,
-     "text": "The other file talks to the model, and hands over pieces of text."
+     "t": 3.589,
+     "d": 3.11,
+     "text": "The first file knows the provider, and it calls the model."
     },
     {
-     "t": 10.427,
-     "d": 2.897,
-     "text": "If you change the model, the chat file stays the same."
+     "t": 7.449,
+     "d": 3.727,
+     "text": "The model sends small pieces back, and the loop prints each one."
     }
    ]
   },
   {
-   "dur": 17.634,
+   "dur": 13.291,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.982,
-     "text": "In each turn, the app adds the question of Sam to the history."
+     "d": 3.127,
+     "text": "The question goes into the history, and then to the model."
     },
     {
-     "t": 5.232,
-     "d": 2.956,
-     "text": "It streams the reply, and prints each piece."
+     "t": 4.377,
+     "d": 2.403,
+     "text": "The pieces come back, and the loop collects them."
     },
     {
-     "t": 8.938,
-     "d": 2.908,
-     "text": "When the stream ends, it adds the full reply."
-    },
-    {
-     "t": 12.596,
-     "d": 3.737,
-     "text": "Last, it drops old turns, and prints the tokens and the cost."
+     "t": 7.53,
+     "d": 4.462,
+     "text": "Only the full text goes into the history, and the counter adds the tokens."
     }
    ]
   },
   {
-   "dur": 13.183,
+   "dur": 14.678,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.464,
-     "text": "Each turn adds a question and its answer, so the history grows."
+     "d": 4.161,
+     "text": "A fake server on the laptop sends two pieces, and then an error."
     },
     {
-     "t": 4.714,
-     "d": 2.835,
-     "text": "At the limit, the oldest pair goes out together."
+     "t": 5.411,
+     "d": 2.988,
+     "text": "The loop takes the question out of the history again."
     },
     {
-     "t": 8.299,
-     "d": 3.585,
-     "text": "Sam gave the due date in that pair, so now the model invents one."
+     "t": 9.148,
+     "d": 4.23,
+     "text": "It tells the user to ask again, and it sends no second request."
     }
    ]
   },
   {
-   "dur": 15.214,
+   "dur": 14.455,
    "beats": [
     {
      "t": 0.5,
-     "d": 4.034,
-     "text": "If the stream breaks before the first text, the app tries one more time."
+     "d": 3.352,
+     "text": "The history has room for four messages, and it is full."
     },
     {
-     "t": 5.284,
-     "d": 4.452,
-     "text": "If some text is on the screen, the app drops the question and tells Sam."
+     "t": 4.602,
+     "d": 3.008,
+     "text": "The oldest question goes out together with its answer."
     },
     {
-     "t": 10.486,
-     "d": 3.428,
-     "text": "If Sam stops the reply, the text stays, with a mark."
+     "t": 8.361,
+     "d": 4.794,
+     "text": "In a real app, a short summary goes in, so the model still knows the due date."
     }
    ]
   },
   {
-   "dur": 14.026,
+   "dur": 13.518,
    "beats": [
     {
      "t": 0.5,
-     "d": 3.023,
-     "text": "The app can also write each turn to a trace file."
+     "d": 3.066,
+     "text": "After each turn, the loop writes one line into a file."
     },
     {
-     "t": 4.273,
-     "d": 4.015,
-     "text": "One line holds the question, the reply, the tokens and the cost."
+     "t": 4.316,
+     "d": 3.354,
+     "text": "Later, Sam searches the file and finds the strange answer."
     },
     {
-     "t": 9.038,
-     "d": 3.688,
-     "text": "The file has the words of Sam in it, so keep it out of git."
+     "t": 8.42,
+     "d": 3.798,
+     "text": "Git ignores this file, because it has the words of real users."
+    }
+   ]
+  },
+  {
+   "dur": 15.726,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 3.826,
+     "text": "One user in one program: the history can stay in memory."
+    },
+    {
+     "t": 5.076,
+     "d": 3.929,
+     "text": "Many users on a server: each one gets a history in a database."
+    },
+    {
+     "t": 9.755,
+     "d": 4.671,
+     "text": "A framework can do this work, but Sam tests it with a broken answer first."
+    }
+   ]
+  },
+  {
+   "dur": 12.625,
+   "beats": [
+    {
+     "t": 0.5,
+     "d": 2.325,
+     "text": "Sam changes the history in one place only."
+    },
+    {
+     "t": 3.575,
+     "d": 2.913,
+     "text": "A test checks each way to fail, with no model."
+    },
+    {
+     "t": 7.239,
+     "d": 4.086,
+     "text": "Then the user gets the full answer, also after a bad network."
     }
    ]
   }

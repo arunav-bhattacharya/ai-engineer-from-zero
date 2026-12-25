@@ -2,292 +2,276 @@
  "slug": "w03d7-concept",
  "lesson": "w03d7",
  "title": "Build: CLI chat app",
- "claim": "Save a reply in the history only when it is complete.",
- "idea": "A chat app sends its history to the model in each turn. If the network drops, the app has half a reply, and in the history it looks like a full answer. The front desk of a hospital has the same problem: a man phones an interpreter for Sam, and the line drops in the middle of a sentence. He writes nothing into his notes, and he asks again.",
+ "claim": "Save an answer in the history only when it is complete.",
+ "idea": "A customer gets half an answer, the app saves it, and the next answer is wrong. Sam builds the small chat app that does this right. A man at the front desk of a hospital phones an interpreter: this shows one time, in steps 3 and 4, why nobody writes half a sentence down. After that, the story is only the work of Sam: two files, six steps, the four ways to fail, a fake server, the tests and the trace file.",
  "map": [
   [
-   "The chat loop",
-   "The man at the front desk"
-  ],
-  [
    "The history",
-   "His notes"
+   "The notes of the man at the desk"
   ],
   [
    "The model",
-   "The interpreter on the phone"
+   "The interpreter, another one in each call"
   ],
   [
-   "The file providers.py",
-   "The telephone"
+   "The chat loop",
+   "The man at the desk"
   ],
   [
-   "The half reply",
+   "The half answer",
    "The half sentence"
   ]
  ],
  "limits": [
-  "An interpreter needs only the main points. The chat loop sends every message again. The video does not say more about this.",
-  "The cost line, the limit of twenty messages and the trace file have no partner at the desk. They are flat."
+  "An interpreter needs only the main points. The app sends every message again. Step 4 says that the history goes again.",
+  "The opening shows an example. Its effect is measured: qwen3.5:4b, 20 tries for each history. After the half answer, 12 answers said that there is no extra fee; after the full one, 1.",
+  "The pieces, the error lines, the wrong date and the tests are from real runs of the labs. The strange answer in the trace file is an example."
  ],
- "poster": "7.4",
+ "poster": "7.7",
  "say": {},
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [],
+  "where": [
+   2,
+   9,
+   12,
+   13
+  ],
+  "job": [
+   2,
+   5,
+   10,
+   12
+  ],
+  "when": [
+   13
+  ],
+  "dos": [
+   14
+  ],
+  "hard": {
+   "why half an answer spoils the next one": [
+    2,
+    4
+   ],
+   "how an answer comes in pieces": [
+    6
+   ],
+   "what happens in one turn": [
+    7
+   ],
+   "why the moment of the break matters": [
+    8,
+    9
+   ],
+   "why the model forgets old messages": [
+    11
+   ]
+  }
+ },
+ "fine": [
+  "evening",
+  "holiday",
+  "missing",
+  "morning"
+ ],
  "steps": [
   {
-   "title": "Half a reply on the screen",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Sam and the chat window. The reply grows piece by piece, then the line to the model breaks.",
+   "title": "The half answer",
+   "picture": "A customer with a phone, a glass tube that brings the words from the AI model, and the reply in the chat. The tube breaks, and the words about the fee fall on the floor. The next answer is wrong. Then the name of the lesson.",
+   "open": {
+    "problem": "The network drops in the middle of an answer, the app saves the half answer, and the next answer is wrong too.",
+    "topic": "Chat app",
+    "promise": "You cut the app into two files, save only complete answers, and write each turn down."
+   },
    "lines": [
-    "You show your new chat app to your team, and Sam types a question.",
-    "The reply appears word by word, while the model writes it.",
-    "Then the network drops.",
-    "Half a reply is on the screen, and nothing more comes."
+    "A customer asks the chat of your app: can I pay my bill after the due date?",
+    "An AI model writes the answer word by word: yes, you can pay later.",
+    "Then the network drops, and the last words get lost: but it costs a fee of thirty-nine dollars.",
+    "The app saves the half answer, and now it looks like a full one.",
+    "So the next answer is wrong too: no, it costs nothing extra.",
+    "In this video, you build a chat app that stays correct when an answer breaks.",
+    "You cut it into two files, you save only complete answers, and you write each turn down."
    ]
   },
   {
-   "title": "What is in the history now?",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The chat window, the history as a list, and the model that gets the list. The half reply waits with a question mark.",
+   "title": "Ten lines, and one bad turn",
+   "picture": "The editor with the first version, the terminal of the demo with half an answer and an error, and the history with one question that has no answer.",
    "lines": [
-    "Your app keeps a history of the chat, and it sends that history to the model in each turn.",
-    "So what is in the history now?",
-    "Does the app save the half reply, or does it drop it?",
-    "Keep that question in mind."
+    "Sam is a developer, and he starts this chat as a small program in the terminal.",
+    "His first version has ten lines: read a question, call the model, print the answer.",
+    "He shows it to his team, and it works, until the network drops in the middle of an answer.",
+    "The program stops with an error. What is in the history now?",
+    "The history is the list of all messages. The app sends this list to the model in each turn.",
+    "So one wrong message in the list goes to the model again and again."
    ]
   },
   {
-   "title": "The turn that goes wrong",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "Ten lines of a loop, then the turn that breaks. The terminal of the finished app.",
+   "title": "The interpreter on the telephone",
+   "picture": "A front desk of a hospital with Sam and the man at the desk; the interpreter on the telephone; the notes.",
    "lines": [
-    "A loop that calls a model looks complete after ten lines.",
-    "The hard part is the turn that goes wrong.",
-    "In this lesson, you build one small app that is ready for that turn.",
-    "It runs in the terminal, on a local model, and it needs no key."
+    "Think of a hospital. Sam is ill on holiday, and he does not speak the language of the doctor.",
+    "So the man at the front desk phones an interpreter, a person who translates.",
+    "Each call reaches another interpreter. So the man reads his notes aloud first.",
+    "The line drops, and he hears only: do not eat. The end is missing: before the blood test.",
+    "If he writes the half sentence down, the next interpreter reads it as the full advice.",
+    "So he writes nothing, and he asks again."
    ]
   },
   {
-   "title": "A reply, its tokens, its cost",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The terminal with a reply and the cost line. Each number gets its name.",
+   "title": "The desk is the chat loop",
+   "picture": "Four rows: the notes and the history, the interpreter and the model, the man at the desk and the loop, the half sentence and the half answer.",
    "lines": [
-    "The app shows each reply while it arrives.",
-    "After each reply, it prints the tokens and an estimate of the cost.",
-    "Tokens are the small pieces of text that a model reads and writes.",
-    "A chat app is complete only when it can survive a bad turn."
+    "In the chat app, the notes are the history, and the interpreter is the model.",
+    "The model forgets each call, so the app sends the history again.",
+    "The man at the desk is the chat loop: the code that runs each turn.",
+    "And the rule is the same: write down only a complete answer.",
+    "Does it matter? We gave a small model the half answer, and then we asked for the extra cost.",
+    "In twelve of twenty tries, it said: no extra fee. With the full answer, this came only one time."
    ]
   },
   {
    "title": "Two files, two jobs",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "The two files side by side, with the model behind the first one. The pieces cross from one to the other.",
+   "picture": "The folder w03/chat with two files. Under each file its job.",
    "lines": [
-    "Cut the app into two files, and give each file one job.",
-    "The first file talks to the model.",
-    "It hands over the reply in small pieces of text.",
-    "The second file is the chat loop.",
-    "It reads the question, keeps the history, prints the pieces, and counts the cost."
+    "His ten lines had no place for a turn that fails. So Sam starts again, with two files.",
+    "The first file is called providers. It talks to the model, and gives the answer in small pieces.",
+    "The second file is the chat loop. It reads the question, prints the pieces, and keeps the history.",
+    "The loop does not know which model answers.",
+    "Today it is a local model. If Sam takes a paid model later, he changes only the first file."
    ]
   },
   {
-   "title": "Change the model, keep the loop",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The model behind the first file changes. A broken stream becomes one special error.",
+   "title": "An answer in pieces",
+   "picture": "The generator in the editor, the first five pieces of a real answer as blocks, and the two ways it can end.",
    "lines": [
-    "The loop does not ask which model answers.",
-    "If you change from the local model to a paid one, you change only the first file.",
-    "The first file has one more duty.",
-    "When a stream fails after its start, it reports a special error.",
-    "So the loop can tell a broken stream from other errors.",
-    "Keep the details of the provider in one file."
+    "How does an answer arrive in pieces? Look at a real one from a small model.",
+    "The first five pieces are: you, can, pay, a, credit.",
+    "The function gives each piece to the loop at once. In Python, such a function is a generator.",
+    "At the end, it reports the number of tokens, the units that models count.",
+    "If the answer breaks, the function raises an error with its own name: stream broke.",
+    "So the loop can see the difference between a broken answer and a wrong password for the model."
    ]
   },
   {
-   "title": "A front desk with a telephone",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The hospital desk with Sam, the notes and the telephone. The interpreter comes in, and then another one.",
+   "title": "Six steps in each turn",
+   "picture": "Six rows in two columns, one for each step. A failed turn leaves after step three.",
    "lines": [
-    "A front desk in a hospital has the same two jobs.",
-    "Sam is on holiday, he is ill, and he does not speak the language of the doctor.",
-    "So the man at the desk phones an interpreter, a person who translates.",
-    "Each call reaches another interpreter, who knows nothing about Sam.",
-    "So the man first reads his notes aloud, and then he asks the new question."
-   ]
-  },
-  {
-   "title": "The desk is the app",
-   "beat": "MAP",
-   "shows": "3D and flat",
-   "picture": "The desk above, the app below. Each real part comes under its object at its word.",
-   "lines": [
-    "The man at the desk is the chat loop.",
-    "His notes are the history of the chat.",
-    "The interpreter is the model, which forgets each call.",
-    "The telephone is the first file, because it only carries the words.",
-    "If the hospital changes to another interpreter, the desk and the notes stay the same."
-   ]
-  },
-  {
-   "title": "One turn: the first three steps",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The six steps at the left fill one by one. The history at the right gets the question, the reply streams.",
-   "lines": [
-    "Now Sam types a question again.",
     "Each turn has the same six steps.",
-    "First, the app reads the line.",
-    "If the line is a command, such as reset, no model runs.",
-    "Second, the app adds the question to the history.",
-    "Third, it streams the reply, prints each piece, and collects the full text."
+    "One: read the line. A command such as reset needs no model.",
+    "Two: add the question to the history.",
+    "Three: print each piece as it arrives, and collect the full text.",
+    "Four: add the full answer to the history.",
+    "Five: cut the history, so it does not grow without end.",
+    "Six: print the tokens and the cost of this turn.",
+    "A turn that fails leaves after step three. So half an answer never gets into the history."
    ]
   },
   {
-   "title": "One turn: the last three steps",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The same picture goes on: the reply enters the history, the cut, the cost line. A failed turn leaves after step three.",
+   "title": "Before the first word, or after it",
+   "picture": "A line of time with one answer: before the first piece a new try is safe, after it a second answer comes below the first.",
    "lines": [
-    "Fourth, it adds the full reply to the history.",
-    "Fifth, it cuts the history to the last twenty messages.",
-    "Sixth, it adds up the tokens and the cost, and it prints the cost line.",
-    "A turn that fails leaves this path after step three.",
-    "So the failed reply never reaches the history.",
-    "A loop with no surprises is easy to debug."
+    "What does the app do with a broken answer? That depends on the moment.",
+    "Suppose that the answer breaks before the first word. The user saw nothing.",
+    "So the app tries again, but only one time.",
+    "Now suppose that half of the answer is on the screen.",
+    "A second try writes a new answer, and it often has other words.",
+    "Then the user reads two different answers, one below the other.",
+    "So the app does not try again. It drops the turn and says: ask again."
+   ]
+  },
+  {
+   "title": "Four ways to end badly",
+   "picture": "A table with four rows: what goes wrong, what the user sees, what is in the history.",
+   "lines": [
+    "Sam writes down each way in which a turn can fail, and what the history has after it.",
+    "No server answers, so the call never starts. The app shows the error and removes the question.",
+    "The answer breaks before the first word. The app tries again, and often this helps.",
+    "The answer breaks in the middle. The app removes the question and the half answer.",
+    "One case is different. The user stops an answer on purpose, and it stays, with a mark.",
+    "The mark says: stopped by user. So the model knows that the text is not complete."
+   ]
+  },
+  {
+   "title": "Break it on purpose",
+   "picture": "The terminal with the fake server and the app: a real run with a cut answer, the message, and a cost of zero.",
+   "lines": [
+    "Sam does not wait for the next bad network. He breaks the app on purpose.",
+    "A small fake server on his laptop sends two pieces of text, and then an error.",
+    "He starts the app, and asks a question.",
+    "The app prints the two pieces, and then: the reply was cut and is not saved.",
+    "The fake server counted only one request, so the app did not try again.",
+    "He also wrote six small tests, one for each rule of the loop. All six pass."
    ]
   },
   {
    "title": "Old messages go out in pairs",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A table of the turns: each turn adds a pair, and the oldest pair goes out.",
+   "picture": "The history with a limit of four messages: the oldest question goes out with its answer. The date of the first turn is gone, and the model names a wrong one.",
    "lines": [
-    "Step five drops old messages.",
-    "The app always drops two together: the oldest question and its answer.",
-    "If only the question goes, the history starts with an answer to nothing.",
-    "And a provider expects a question first.",
-    "In our test, we set the limit to four messages.",
-    "In the first turn, the user said that a bill was due on the twentieth.",
-    "Then came more questions, and in turn five the user asked for the due date."
+    "One rule is still open: step five drops old messages. Why does the app always drop two?",
+    "Suppose that only the oldest question goes. Then the history starts with an answer to nothing.",
+    "Some providers do not accept such a list. So a question and its answer go out together.",
+    "But the model forgets what goes out. In our test, the limit was four messages.",
+    "In the first turn, the user said: my bill is due on the twentieth.",
+    "In turn five, he asked for the date again. The model answered: the fifth of every month.",
+    "It did not say that the date was gone. So a real app sends a summary of old turns too."
    ]
   },
   {
-   "title": "What did the model forget?",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The question about the due date, the list without turn one, and the wrong reply.",
+   "title": "Find the strange answer later",
+   "picture": "The trace file with one JSON line for each turn, a search for one word, and the line with the strange answer.",
    "lines": [
-    "Pause, and make a guess.",
-    "What did the model answer?",
-    "It answered: the fifth of every month.",
-    "The date was no longer in the request, and the model did not say that it did not know.",
-    "A real app keeps a short summary of the old turns, or it always sends the important facts.",
-    "A limit on the history keeps the cost low, but it also forgets."
-   ],
-   "more": {
-    "1": 2.3
-   }
-  },
-  {
-   "title": "The half reply is not saved",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "The half reply and the question leave the history. Then the danger: the next turn with the half reply inside.",
-   "lines": [
-    "Now the question from the start.",
-    "Sam has half a reply on the screen.",
-    "The app does not save it.",
-    "It drops the question also, and it tells Sam to ask again.",
-    "Why not keep the half reply?",
-    "On the next turn, the model reads it as a full answer."
+    "The app is in use now. A week later, a colleague says: one answer was strange.",
+    "So Sam adds a trace file. For each turn, the app writes one line into it.",
+    "The line has the question, the answer, the tokens and the cost.",
+    "He searches the file for one word, and he finds the turn.",
+    "This file has the words of real users. So it stays out of git, the tool that stores the code.",
+    "And after some weeks, he deletes the old lines."
    ]
   },
   {
-   "title": "Half a sentence at the desk",
-   "beat": "PAIN",
-   "shows": "3D",
-   "picture": "The desk and the interpreter, the line breaks. The half sentence, its end, and the note that stays empty.",
+   "title": "When is this loop enough?",
+   "picture": "Three questions, one under the other, each with its answer.",
    "lines": [
-    "At the hospital, the line also drops in the middle of a sentence.",
-    "The man heard: do not eat.",
-    "He did not hear the end: before the blood test.",
-    "If he writes the half sentence down, the next interpreter reads it as the full advice.",
-    "Then Sam eats nothing for days.",
-    "So the man writes nothing, and he asks again."
+    "Does each app need all this? Before you write such a loop, ask three questions.",
+    "Is each question on its own, such as the summary of one file? Then you need no history at all.",
+    "Is it a tool for you or your team? Then this loop is enough, and the list stays in memory.",
+    "Do many users chat at the same time? Then each one needs a history of their own, in a database.",
+    "A framework can do a part of this work. But look at one thing in its docs.",
+    "What does it save when an answer breaks?"
    ]
   },
   {
-   "title": "Before the first text, or after it",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two time lines: the break before the first text gives a retry, the break after some text gives none.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four rules to follow, three things to leave out, each with its reason.",
    "lines": [
-    "The moment of the failure decides what the app does.",
-    "If the stream breaks before the first text, the app tries one more time.",
-    "Sam saw nothing, so a retry is safe.",
-    "If some text is already on the screen, a retry prints a second, different answer under the first.",
-    "So the app does not retry."
+    "Four things to do, and three things to leave out.",
+    "Do save an answer only when it is complete, or mark it. Half an answer looks like a full one.",
+    "Do keep all that belongs to the provider in one file. Then a new model changes nothing else.",
+    "Do drop a question together with its answer. The history then always starts with a question.",
+    "Do break your app on purpose. A demo is the wrong place for the first bad network.",
+    "Do not try again when words are on the screen. The user then reads two answers.",
+    "Do not leave a question without an answer in the history. The model answers it one turn later.",
+    "Do not trust the cost of a stopped answer. It shows zero, but a bill can still come."
    ]
   },
   {
-   "title": "A stop on purpose",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Sam presses Ctrl and C. The text stays with its mark, and the model reads the mark.",
+   "title": "The whole picture, and your turn",
+   "picture": "The two files with the model, the history and the trace file; the good way and the bad way of an answer; two things to do.",
    "lines": [
-    "One case is different.",
-    "If Sam stops the reply on purpose, the app keeps the text, with a mark that says it was stopped.",
-    "The model then knows that the reply was cut.",
-    "Do not save half a reply as if it is a full one."
-   ]
-  },
-  {
-   "title": "One line for each turn",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The chat at the left, the trace file at the right. One record opens into its fields.",
-   "lines": [
-    "The chat is over, and Sam tells you that one answer was strange.",
-    "How do you find it?",
-    "Write each turn to a trace file.",
-    "Each line of the file is one record.",
-    "It holds the question, the reply, the tokens and the cost.",
-    "In our test, two turns wrote two lines."
-   ]
-  },
-  {
-   "title": "Private words, and your own code",
-   "beat": "MORAL",
-   "shows": "Flat",
-   "picture": "The trace file outside of git. The lines of the loop that add a message.",
-   "lines": [
-    "A trace file contains the words of your users.",
-    "So keep it out of git, the tool that stores your code.",
-    "Then do one more thing in your own code.",
-    "Find each place that adds a message to a chat history.",
-    "Check what the history contains after a failed call.",
-    "After a bad turn, read its line in the trace file first."
-   ]
-  },
-  {
-   "title": "Save only complete replies",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The whole app one more time, and one thing to do now.",
-   "lines": [
-    "Sam saw half a reply, and the history does not contain it.",
-    "The app saves a reply only when it is complete.",
-    "Keep the provider in one file, and the loop in another.",
-    "Drop old messages in pairs, and remember that the model then forgets them.",
-    "Retry a broken stream only when no text is on the screen.",
-    "Now go to the task on the page.",
-    "Build the app, stop a long reply in the middle, and ask the model what you asked."
+    "Now the whole picture. The first file talks to the model, and the second file runs the turn.",
+    "A complete answer goes into the history, and into the trace file.",
+    "Half an answer goes into none of them, and the user asks again.",
+    "So the customer hears about the fee, also after a bad network.",
+    "Now it is your turn. Find each place in your code that adds a message to a history.",
+    "Then stop the network in the middle of an answer, and look at the list."
    ]
   }
  ]

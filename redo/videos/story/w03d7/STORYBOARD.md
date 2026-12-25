@@ -1,241 +1,211 @@
 # Build: CLI chat app: storyboard
 
-**Claim:** Save a reply in the history only when it is complete.
+**Claim:** Save an answer in the history only when it is complete.
 
-**The idea:** A chat app sends its history to the model in each turn. If the network drops, the app has half a reply, and in the history it looks like a full answer. The front desk of a hospital has the same problem: a man phones an interpreter for Sam, and the line drops in the middle of a sentence. He writes nothing into his notes, and he asks again.
+**The idea:** A customer gets half an answer, the app saves it, and the next answer is wrong. Sam builds the small chat app that does this right. A man at the front desk of a hospital phones an interpreter: this shows one time, in steps 3 and 4, why nobody writes half a sentence down. After that, the story is only the work of Sam: two files, six steps, the four ways to fail, a fake server, the tests and the trace file.
 
 | Real thing | In the story |
 |---|---|
-| The chat loop | The man at the front desk |
-| The history | His notes |
-| The model | The interpreter on the phone |
-| The file providers.py | The telephone |
-| The half reply | The half sentence |
+| The history | The notes of the man at the desk |
+| The model | The interpreter, another one in each call |
+| The chat loop | The man at the desk |
+| The half answer | The half sentence |
 
 ## Where the comparison stops
 
-1. An interpreter needs only the main points. The chat loop sends every message again. The video does not say more about this.
-2. The cost line, the limit of twenty messages and the trace file have no partner at the desk. They are flat.
+1. An interpreter needs only the main points. The app sends every message again. Step 4 says that the history goes again.
+2. The opening shows an example. Its effect is measured: qwen3.5:4b, 20 tries for each history. After the half answer, 12 answers said that there is no extra fee; after the full one, 1.
+3. The pieces, the error lines, the wrong date and the tests are from real runs of the labs. The strange answer in the trace file is an example.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Half a reply on the screen | Flat | 16 s |
-| 2 | What is in the history now? | Flat | 17 s |
-| 3 | The turn that goes wrong | Flat | 18 s |
-| 4 | A reply, its tokens, its cost | Flat | 18 s |
-| 5 | Two files, two jobs | Flat | 20 s |
-| 6 | Change the model, keep the loop | Flat | 24 s |
-| 7 | A front desk with a telephone | 3D | 24 s |
-| 8 | The desk is the app | 3D and flat | 20 s |
-| 9 | One turn: the first three steps | Flat | 21 s |
-| 10 | One turn: the last three steps | Flat | 23 s |
-| 11 | Old messages go out in pairs | Flat | 29 s |
-| 12 | What did the model forget? | Flat | 25 s |
-| 13 | The half reply is not saved | Flat | 20 s |
-| 14 | Half a sentence at the desk | 3D | 23 s |
-| 15 | Before the first text, or after it | Flat | 21 s |
-| 16 | A stop on purpose | Flat | 18 s |
-| 17 | One line for each turn | Flat | 21 s |
-| 18 | Private words, and your own code | Flat | 24 s |
-| 19 | Save only complete replies | Flat | 30 s |
+| 1 | The half answer |  | 37 s |
+| 2 | Ten lines, and one bad turn |  | 33 s |
+| 3 | The interpreter on the telephone |  | 31 s |
+| 4 | The desk is the chat loop |  | 32 s |
+| 5 | Two files, two jobs |  | 28 s |
+| 6 | An answer in pieces |  | 32 s |
+| 7 | Six steps in each turn |  | 32 s |
+| 8 | Before the first word, or after it |  | 31 s |
+| 9 | Four ways to end badly |  | 34 s |
+| 10 | Break it on purpose |  | 30 s |
+| 11 | Old messages go out in pairs |  | 40 s |
+| 12 | Find the strange answer later |  | 30 s |
+| 13 | When is this loop enough? |  | 35 s |
+| 14 | Dos and don’ts |  | 45 s |
+| 15 | The whole picture, and your turn |  | 31 s |
 
-Total: about 6:53.
+Total: about 8:22.
 
-### 1. Half a reply on the screen
+### 1. The half answer
 
-**Picture:** Sam and the chat window. The reply grows piece by piece, then the line to the model breaks.
+**Picture:** A customer with a phone, a glass tube that brings the words from the AI model, and the reply in the chat. The tube breaks, and the words about the fee fall on the floor. The next answer is wrong. Then the name of the lesson.
 
-1. You show your new chat app to your team, and Sam types a question.
-2. The reply appears word by word, while the model writes it.
-3. Then the network drops.
-4. Half a reply is on the screen, and nothing more comes.
+1. A customer asks the chat of your app: can I pay my bill after the due date?
+2. An AI model writes the answer word by word: yes, you can pay later.
+3. Then the network drops, and the last words get lost: but it costs a fee of thirty-nine dollars.
+4. The app saves the half answer, and now it looks like a full one.
+5. So the next answer is wrong too: no, it costs nothing extra.
+6. In this video, you build a chat app that stays correct when an answer breaks.
+7. You cut it into two files, you save only complete answers, and you write each turn down.
 
-### 2. What is in the history now?
+### 2. Ten lines, and one bad turn
 
-**Picture:** The chat window, the history as a list, and the model that gets the list. The half reply waits with a question mark.
+**Picture:** The editor with the first version, the terminal of the demo with half an answer and an error, and the history with one question that has no answer.
 
-1. Your app keeps a history of the chat, and it sends that history to the model in each turn.
-2. So what is in the history now?
-3. Does the app save the half reply, or does it drop it?
-4. Keep that question in mind.
+1. Sam is a developer, and he starts this chat as a small program in the terminal.
+2. His first version has ten lines: read a question, call the model, print the answer.
+3. He shows it to his team, and it works, until the network drops in the middle of an answer.
+4. The program stops with an error. What is in the history now?
+5. The history is the list of all messages. The app sends this list to the model in each turn.
+6. So one wrong message in the list goes to the model again and again.
 
-### 3. The turn that goes wrong
+### 3. The interpreter on the telephone
 
-**Picture:** Ten lines of a loop, then the turn that breaks. The terminal of the finished app.
+**Picture:** A front desk of a hospital with Sam and the man at the desk; the interpreter on the telephone; the notes.
 
-1. A loop that calls a model looks complete after ten lines.
-2. The hard part is the turn that goes wrong.
-3. In this lesson, you build one small app that is ready for that turn.
-4. It runs in the terminal, on a local model, and it needs no key.
+1. Think of a hospital. Sam is ill on holiday, and he does not speak the language of the doctor.
+2. So the man at the front desk phones an interpreter, a person who translates.
+3. Each call reaches another interpreter. So the man reads his notes aloud first.
+4. The line drops, and he hears only: do not eat. The end is missing: before the blood test.
+5. If he writes the half sentence down, the next interpreter reads it as the full advice.
+6. So he writes nothing, and he asks again.
 
-### 4. A reply, its tokens, its cost
+### 4. The desk is the chat loop
 
-**Picture:** The terminal with a reply and the cost line. Each number gets its name.
+**Picture:** Four rows: the notes and the history, the interpreter and the model, the man at the desk and the loop, the half sentence and the half answer.
 
-1. The app shows each reply while it arrives.
-2. After each reply, it prints the tokens and an estimate of the cost.
-3. Tokens are the small pieces of text that a model reads and writes.
-4. A chat app is complete only when it can survive a bad turn.
+1. In the chat app, the notes are the history, and the interpreter is the model.
+2. The model forgets each call, so the app sends the history again.
+3. The man at the desk is the chat loop: the code that runs each turn.
+4. And the rule is the same: write down only a complete answer.
+5. Does it matter? We gave a small model the half answer, and then we asked for the extra cost.
+6. In twelve of twenty tries, it said: no extra fee. With the full answer, this came only one time.
 
 ### 5. Two files, two jobs
 
-**Picture:** The two files side by side, with the model behind the first one. The pieces cross from one to the other.
+**Picture:** The folder w03/chat with two files. Under each file its job.
 
-1. Cut the app into two files, and give each file one job.
-2. The first file talks to the model.
-3. It hands over the reply in small pieces of text.
-4. The second file is the chat loop.
-5. It reads the question, keeps the history, prints the pieces, and counts the cost.
+1. His ten lines had no place for a turn that fails. So Sam starts again, with two files.
+2. The first file is called providers. It talks to the model, and gives the answer in small pieces.
+3. The second file is the chat loop. It reads the question, prints the pieces, and keeps the history.
+4. The loop does not know which model answers.
+5. Today it is a local model. If Sam takes a paid model later, he changes only the first file.
 
-### 6. Change the model, keep the loop
+### 6. An answer in pieces
 
-**Picture:** The model behind the first file changes. A broken stream becomes one special error.
+**Picture:** The generator in the editor, the first five pieces of a real answer as blocks, and the two ways it can end.
 
-1. The loop does not ask which model answers.
-2. If you change from the local model to a paid one, you change only the first file.
-3. The first file has one more duty.
-4. When a stream fails after its start, it reports a special error.
-5. So the loop can tell a broken stream from other errors.
-6. Keep the details of the provider in one file.
+1. How does an answer arrive in pieces? Look at a real one from a small model.
+2. The first five pieces are: you, can, pay, a, credit.
+3. The function gives each piece to the loop at once. In Python, such a function is a generator.
+4. At the end, it reports the number of tokens, the units that models count.
+5. If the answer breaks, the function raises an error with its own name: stream broke.
+6. So the loop can see the difference between a broken answer and a wrong password for the model.
 
-### 7. A front desk with a telephone
+### 7. Six steps in each turn
 
-**Picture:** The hospital desk with Sam, the notes and the telephone. The interpreter comes in, and then another one.
+**Picture:** Six rows in two columns, one for each step. A failed turn leaves after step three.
 
-1. A front desk in a hospital has the same two jobs.
-2. Sam is on holiday, he is ill, and he does not speak the language of the doctor.
-3. So the man at the desk phones an interpreter, a person who translates.
-4. Each call reaches another interpreter, who knows nothing about Sam.
-5. So the man first reads his notes aloud, and then he asks the new question.
+1. Each turn has the same six steps.
+2. One: read the line. A command such as reset needs no model.
+3. Two: add the question to the history.
+4. Three: print each piece as it arrives, and collect the full text.
+5. Four: add the full answer to the history.
+6. Five: cut the history, so it does not grow without end.
+7. Six: print the tokens and the cost of this turn.
+8. A turn that fails leaves after step three. So half an answer never gets into the history.
 
-### 8. The desk is the app
+### 8. Before the first word, or after it
 
-**Picture:** The desk above, the app below. Each real part comes under its object at its word.
+**Picture:** A line of time with one answer: before the first piece a new try is safe, after it a second answer comes below the first.
 
-1. The man at the desk is the chat loop.
-2. His notes are the history of the chat.
-3. The interpreter is the model, which forgets each call.
-4. The telephone is the first file, because it only carries the words.
-5. If the hospital changes to another interpreter, the desk and the notes stay the same.
+1. What does the app do with a broken answer? That depends on the moment.
+2. Suppose that the answer breaks before the first word. The user saw nothing.
+3. So the app tries again, but only one time.
+4. Now suppose that half of the answer is on the screen.
+5. A second try writes a new answer, and it often has other words.
+6. Then the user reads two different answers, one below the other.
+7. So the app does not try again. It drops the turn and says: ask again.
 
-### 9. One turn: the first three steps
+### 9. Four ways to end badly
 
-**Picture:** The six steps at the left fill one by one. The history at the right gets the question, the reply streams.
+**Picture:** A table with four rows: what goes wrong, what the user sees, what is in the history.
 
-1. Now Sam types a question again.
-2. Each turn has the same six steps.
-3. First, the app reads the line.
-4. If the line is a command, such as reset, no model runs.
-5. Second, the app adds the question to the history.
-6. Third, it streams the reply, prints each piece, and collects the full text.
+1. Sam writes down each way in which a turn can fail, and what the history has after it.
+2. No server answers, so the call never starts. The app shows the error and removes the question.
+3. The answer breaks before the first word. The app tries again, and often this helps.
+4. The answer breaks in the middle. The app removes the question and the half answer.
+5. One case is different. The user stops an answer on purpose, and it stays, with a mark.
+6. The mark says: stopped by user. So the model knows that the text is not complete.
 
-### 10. One turn: the last three steps
+### 10. Break it on purpose
 
-**Picture:** The same picture goes on: the reply enters the history, the cut, the cost line. A failed turn leaves after step three.
+**Picture:** The terminal with the fake server and the app: a real run with a cut answer, the message, and a cost of zero.
 
-1. Fourth, it adds the full reply to the history.
-2. Fifth, it cuts the history to the last twenty messages.
-3. Sixth, it adds up the tokens and the cost, and it prints the cost line.
-4. A turn that fails leaves this path after step three.
-5. So the failed reply never reaches the history.
-6. A loop with no surprises is easy to debug.
+1. Sam does not wait for the next bad network. He breaks the app on purpose.
+2. A small fake server on his laptop sends two pieces of text, and then an error.
+3. He starts the app, and asks a question.
+4. The app prints the two pieces, and then: the reply was cut and is not saved.
+5. The fake server counted only one request, so the app did not try again.
+6. He also wrote six small tests, one for each rule of the loop. All six pass.
 
 ### 11. Old messages go out in pairs
 
-**Picture:** A table of the turns: each turn adds a pair, and the oldest pair goes out.
+**Picture:** The history with a limit of four messages: the oldest question goes out with its answer. The date of the first turn is gone, and the model names a wrong one.
 
-1. Step five drops old messages.
-2. The app always drops two together: the oldest question and its answer.
-3. If only the question goes, the history starts with an answer to nothing.
-4. And a provider expects a question first.
-5. In our test, we set the limit to four messages.
-6. In the first turn, the user said that a bill was due on the twentieth.
-7. Then came more questions, and in turn five the user asked for the due date.
+1. One rule is still open: step five drops old messages. Why does the app always drop two?
+2. Suppose that only the oldest question goes. Then the history starts with an answer to nothing.
+3. Some providers do not accept such a list. So a question and its answer go out together.
+4. But the model forgets what goes out. In our test, the limit was four messages.
+5. In the first turn, the user said: my bill is due on the twentieth.
+6. In turn five, he asked for the date again. The model answered: the fifth of every month.
+7. It did not say that the date was gone. So a real app sends a summary of old turns too.
 
-### 12. What did the model forget?
+### 12. Find the strange answer later
 
-**Picture:** The question about the due date, the list without turn one, and the wrong reply.
+**Picture:** The trace file with one JSON line for each turn, a search for one word, and the line with the strange answer.
 
-1. Pause, and make a guess.
-2. What did the model answer?
-3. It answered: the fifth of every month.
-4. The date was no longer in the request, and the model did not say that it did not know.
-5. A real app keeps a short summary of the old turns, or it always sends the important facts.
-6. A limit on the history keeps the cost low, but it also forgets.
+1. The app is in use now. A week later, a colleague says: one answer was strange.
+2. So Sam adds a trace file. For each turn, the app writes one line into it.
+3. The line has the question, the answer, the tokens and the cost.
+4. He searches the file for one word, and he finds the turn.
+5. This file has the words of real users. So it stays out of git, the tool that stores the code.
+6. And after some weeks, he deletes the old lines.
 
-### 13. The half reply is not saved
+### 13. When is this loop enough?
 
-**Picture:** The half reply and the question leave the history. Then the danger: the next turn with the half reply inside.
+**Picture:** Three questions, one under the other, each with its answer.
 
-1. Now the question from the start.
-2. Sam has half a reply on the screen.
-3. The app does not save it.
-4. It drops the question also, and it tells Sam to ask again.
-5. Why not keep the half reply?
-6. On the next turn, the model reads it as a full answer.
+1. Does each app need all this? Before you write such a loop, ask three questions.
+2. Is each question on its own, such as the summary of one file? Then you need no history at all.
+3. Is it a tool for you or your team? Then this loop is enough, and the list stays in memory.
+4. Do many users chat at the same time? Then each one needs a history of their own, in a database.
+5. A framework can do a part of this work. But look at one thing in its docs.
+6. What does it save when an answer breaks?
 
-### 14. Half a sentence at the desk
+### 14. Dos and don’ts
 
-**Picture:** The desk and the interpreter, the line breaks. The half sentence, its end, and the note that stays empty.
+**Picture:** Two columns: four rules to follow, three things to leave out, each with its reason.
 
-1. At the hospital, the line also drops in the middle of a sentence.
-2. The man heard: do not eat.
-3. He did not hear the end: before the blood test.
-4. If he writes the half sentence down, the next interpreter reads it as the full advice.
-5. Then Sam eats nothing for days.
-6. So the man writes nothing, and he asks again.
+1. Four things to do, and three things to leave out.
+2. Do save an answer only when it is complete, or mark it. Half an answer looks like a full one.
+3. Do keep all that belongs to the provider in one file. Then a new model changes nothing else.
+4. Do drop a question together with its answer. The history then always starts with a question.
+5. Do break your app on purpose. A demo is the wrong place for the first bad network.
+6. Do not try again when words are on the screen. The user then reads two answers.
+7. Do not leave a question without an answer in the history. The model answers it one turn later.
+8. Do not trust the cost of a stopped answer. It shows zero, but a bill can still come.
 
-### 15. Before the first text, or after it
+### 15. The whole picture, and your turn
 
-**Picture:** Two time lines: the break before the first text gives a retry, the break after some text gives none.
+**Picture:** The two files with the model, the history and the trace file; the good way and the bad way of an answer; two things to do.
 
-1. The moment of the failure decides what the app does.
-2. If the stream breaks before the first text, the app tries one more time.
-3. Sam saw nothing, so a retry is safe.
-4. If some text is already on the screen, a retry prints a second, different answer under the first.
-5. So the app does not retry.
-
-### 16. A stop on purpose
-
-**Picture:** Sam presses Ctrl and C. The text stays with its mark, and the model reads the mark.
-
-1. One case is different.
-2. If Sam stops the reply on purpose, the app keeps the text, with a mark that says it was stopped.
-3. The model then knows that the reply was cut.
-4. Do not save half a reply as if it is a full one.
-
-### 17. One line for each turn
-
-**Picture:** The chat at the left, the trace file at the right. One record opens into its fields.
-
-1. The chat is over, and Sam tells you that one answer was strange.
-2. How do you find it?
-3. Write each turn to a trace file.
-4. Each line of the file is one record.
-5. It holds the question, the reply, the tokens and the cost.
-6. In our test, two turns wrote two lines.
-
-### 18. Private words, and your own code
-
-**Picture:** The trace file outside of git. The lines of the loop that add a message.
-
-1. A trace file contains the words of your users.
-2. So keep it out of git, the tool that stores your code.
-3. Then do one more thing in your own code.
-4. Find each place that adds a message to a chat history.
-5. Check what the history contains after a failed call.
-6. After a bad turn, read its line in the trace file first.
-
-### 19. Save only complete replies
-
-**Picture:** The whole app one more time, and one thing to do now.
-
-1. Sam saw half a reply, and the history does not contain it.
-2. The app saves a reply only when it is complete.
-3. Keep the provider in one file, and the loop in another.
-4. Drop old messages in pairs, and remember that the model then forgets them.
-5. Retry a broken stream only when no text is on the screen.
-6. Now go to the task on the page.
-7. Build the app, stop a long reply in the middle, and ask the model what you asked.
+1. Now the whole picture. The first file talks to the model, and the second file runs the turn.
+2. A complete answer goes into the history, and into the trace file.
+3. Half an answer goes into none of them, and the user asks again.
+4. So the customer hears about the fee, also after a bad network.
+5. Now it is your turn. Find each place in your code that adds a message to a history.
+6. Then stop the network in the middle of an answer, and look at the list.

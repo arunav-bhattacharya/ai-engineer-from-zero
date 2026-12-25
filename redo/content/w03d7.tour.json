@@ -3,120 +3,155 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w03d7.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "The network drops",
+   "title": "The half answer",
    "beats": [
     {
-     "text": "Sam types a question in your chat app."
+     "text": "The user asks Sam’s chat app, and the app asks the model."
     },
     {
-     "text": "The reply appears piece by piece, while the model writes it."
+     "text": "The network drops, and only half of the answer arrives."
     },
     {
-     "text": "Then the network drops, and only half a reply is on the screen."
+     "text": "The app saves it, so the next question goes out with a wrong history."
     }
    ],
    "rule": [
     "warn",
-    "The hard part",
-    "A chat loop looks complete after ten lines. Then one turn goes wrong."
+    "The trap",
+    "Half an answer in the history looks like a full one."
    ]
   },
   {
    "title": "Two files, two jobs",
    "beats": [
     {
-     "text": "One file runs the chat: it reads, it prints, and it keeps the history."
+     "text": "The loop sends the history to the first file."
     },
     {
-     "text": "The other file talks to the model, and hands over pieces of text."
+     "text": "The first file knows the provider, and it calls the model."
     },
     {
-     "text": "If you change the model, the chat file stays the same."
+     "text": "The model sends small pieces back, and the loop prints each one."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Keep the provider details in one file."
+    "The loop never asks which model answers."
    ]
   },
   {
-   "title": "Six steps, each turn",
+   "title": "Six steps in each turn",
    "beats": [
     {
-     "text": "In each turn, the app adds the question of Sam to the history."
+     "text": "The question goes into the history, and then to the model."
     },
     {
-     "text": "It streams the reply, and prints each piece."
+     "text": "The pieces come back, and the loop collects them."
     },
     {
-     "text": "When the stream ends, it adds the full reply."
+     "text": "Only the full text goes into the history, and the counter adds the tokens."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A turn has two moments when it changes the history: the question and the full answer."
+   ]
+  },
+  {
+   "title": "Save only complete answers",
+   "beats": [
+    {
+     "text": "A fake server on the laptop sends two pieces, and then an error."
     },
     {
-     "text": "Last, it drops old turns, and prints the tokens and the cost."
+     "text": "The loop takes the question out of the history again."
+    },
+    {
+     "text": "It tells the user to ask again, and it sends no second request."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Try again only when no word is on the screen."
+   ]
+  },
+  {
+   "title": "Old messages go out in pairs",
+   "beats": [
+    {
+     "text": "The history has room for four messages, and it is full."
+    },
+    {
+     "text": "The oldest question goes out together with its answer."
+    },
+    {
+     "text": "In a real app, a short summary goes in, so the model still knows the due date."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "A loop with no surprises is easy to debug."
-   ]
-  },
-  {
-   "title": "Old turns go out",
-   "beats": [
-    {
-     "text": "Each turn adds a question and its answer, so the history grows."
-    },
-    {
-     "text": "At the limit, the oldest pair goes out together."
-    },
-    {
-     "text": "Sam gave the due date in that pair, so now the model invents one."
-    }
-   ],
-   "rule": [
-    "warn",
-    "Watch out",
-    "A limit on the history keeps the cost low, and it also forgets."
-   ]
-  },
-  {
-   "title": "Save only full replies",
-   "beats": [
-    {
-     "text": "If the stream breaks before the first text, the app tries one more time."
-    },
-    {
-     "text": "If some text is on the screen, the app drops the question and tells Sam."
-    },
-    {
-     "text": "If Sam stops the reply, the text stays, with a mark."
-    }
-   ],
-   "rule": [
-    "next",
-    "Rule",
-    "Do not save half a reply as if it is a full one."
+    "A limit keeps the cost low, and a summary keeps the facts."
    ]
   },
   {
    "title": "Write each turn down",
    "beats": [
     {
-     "text": "The app can also write each turn to a trace file."
+     "text": "After each turn, the loop writes one line into a file."
     },
     {
-     "text": "One line holds the question, the reply, the tokens and the cost."
+     "text": "Later, Sam searches the file and finds the strange answer."
     },
     {
-     "text": "The file has the words of Sam in it, so keep it out of git."
+     "text": "Git ignores this file, because it has the words of real users."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "After a bad turn, read its line in the trace file first."
+    "Write failed turns down too. Then you see how often answers break."
+   ]
+  },
+  {
+   "title": "When this loop is enough",
+   "beats": [
+    {
+     "text": "One user in one program: the history can stay in memory."
+    },
+    {
+     "text": "Many users on a server: each one gets a history in a database."
+    },
+    {
+     "text": "A framework can do this work, but Sam tests it with a broken answer first."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The rule stays the same when the app grows."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Sam changes the history in one place only."
+    },
+    {
+     "text": "A test checks each way to fail, with no model."
+    },
+    {
+     "text": "Then the user gets the full answer, also after a bad network."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next step",
+    "Find each place in your code that adds a message to a history."
    ]
   }
  ]

@@ -6,17 +6,17 @@
    "title": "Show one solved example",
    "beats": [
     {
-     "text": "Jack wants one short label for each message of the parents."
+     "text": "Jack wants one form for the commit messages of his team."
     },
     {
-     "text": "He gives the model ten rules, but each label has another form."
+     "text": "He gives the model ten rules, but each message has another form."
     },
     {
-     "text": "So he adds one solved example: a message with its right label."
+     "text": "So he adds one good message to the prompt."
     },
     {
-     "text": "Now 48 of 50 labels have the same form.",
-     "say": "Now forty-eight of fifty labels have the same form."
+     "text": "Now 98 of 100 messages have the right form.",
+     "say": "Now ninety-eight of a hundred messages have the right form."
     }
    ],
    "rule": [
@@ -26,36 +26,16 @@
    ]
   },
   {
-   "title": "Two places for the examples",
-   "beats": [
-    {
-     "text": "The example can stand in the system prompt, next to the rules."
-    },
-    {
-     "text": "Or it can be an earlier turn of the chat: a message and its reply."
-    },
-    {
-     "text": "In both places, the real message of the parent comes last."
-    }
-   ],
-   "rule": [
-    "warn",
-    "The trap",
-    "Do not end the list with a reply that you wrote. Current Claude models reject it."
-   ]
-  },
-  {
    "title": "The model copies accidents",
    "beats": [
     {
-     "text": "The example has a third part, call back, because that parent asked for a call."
+     "text": "This good message is about a new feature, and it names a ticket."
     },
     {
-     "text": "Nobody asks for a call in the new messages, but 46 of 50 labels get a third part.",
-     "say": "Nobody asks for a call in the new messages, but forty-six of fifty labels get a third part."
+     "text": "The model now calls almost each change a feature."
     },
     {
-     "text": "The model copied the form, together with the accident."
+     "text": "It also writes ticket numbers that do not exist."
     }
    ],
    "rule": [
@@ -65,23 +45,42 @@
    ]
   },
   {
-   "title": "Pick examples that differ",
+   "title": "Add examples that differ",
    "beats": [
     {
-     "text": "Jack adds a second example, from a parent who wants no call."
+     "text": "Jack adds a second message, about a test and with no ticket. That is not enough."
     },
     {
-     "text": "The two examples differ in the third part, so it no longer looks like a rule."
+     "text": "So he adds two more: a repair and a help page."
     },
     {
-     "text": "Right labels go from 1 to 36 of 50.",
-     "say": "The right labels go from one to thirty-six of fifty."
+     "text": "Now 25 of 50 kinds are right, and before it was 12.",
+     "say": "Now twenty-five of fifty kinds are right, and before it was twelve."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Look at the wrong labels first. Then pick examples for those cases."
+    "Look at the wrong results first. Then show an example of each kind."
+   ]
+  },
+  {
+   "title": "Two places for the examples",
+   "beats": [
+    {
+     "text": "The examples can stand in the system prompt, next to the rules."
+    },
+    {
+     "text": "Or each one is an earlier turn of the chat: an input and its reply."
+    },
+    {
+     "text": "In both places, the new change comes last."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Do not end the list with a reply that you wrote. Current Claude models reject it."
    ]
   },
   {
@@ -107,21 +106,57 @@
    "title": "A small test decides",
    "beats": [
     {
-     "text": "So Jack keeps some messages for a test, and they never go into the prompt."
+     "text": "Jack keeps some changes for a test, and they never go into the prompt."
     },
     {
-     "text": "A third example repairs the calls, but the right short labels go down to 24.",
-     "say": "A third example repairs the calls, but the right short labels go down to twenty-four."
+     "text": "He adds a rule about tickets, and the test shows more invented tickets than before."
     },
     {
-     "text": "A fourth example, without a call, brings them up to 43.",
-     "say": "A fourth example, without a call, brings them up to forty-three."
+     "text": "So he takes the rule out, and a check in code compares each ticket with the change."
     }
    ],
    "rule": [
     "next",
     "Rule",
     "Run the same test again when you change the prompt or the model."
+   ]
+  },
+  {
+   "title": "When to use examples",
+   "beats": [
+    {
+     "text": "First, Jack tries the rule with no example."
+    },
+    {
+     "text": "The form is easy to show, so he adds good messages of different kinds."
+    },
+    {
+     "text": "With hundreds of solved cases, the program picks the most similar ones."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "A value that must be right needs a check, not one more example."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Jack uses fake names and fake numbers in his examples."
+    },
+    {
+     "text": "He tests the prompt again when the team takes a new model."
+    },
+    {
+     "text": "The form can be perfect, and the content can still be wrong."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Trust the test, and not the form."
    ]
   }
  ]
