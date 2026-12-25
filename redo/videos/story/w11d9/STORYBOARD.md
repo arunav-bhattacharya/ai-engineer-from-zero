@@ -2,242 +2,233 @@
 
 **Claim:** Good training data shows the many ways in which real people write, with labels that people agree on, and no copies.
 
-**The idea:** Olivia's training set is correct and balanced, but it holds only twenty-four wordings. Her friend Jack had the same problem in Rome: he knew twenty-four sentences from a small book, and the waiter used none of them. So she takes real messages, hides the personal data, checks the labels, removes the copies, and keeps the test apart.
+**The idea:** Olivia is the developer of a small model that labels messages. It learned from 192 correct examples, but they are copies of only 24 sentences. The comparison comes one time: Jack learns 24 sentences from a phrase book, and the waiter in Rome uses none of them. Then Olivia takes 1,200 real rows through a script, repairs a rule that missed personal data, keeps the test apart, and measures if more rows help.
 
 | Real thing | In the story |
 |---|---|
-| The training set with few wordings | The small book with twenty-four sentences |
 | The small model | Jack |
-| The copies of one wording | The eight rounds with each sentence |
+| The training file with few sentences | The phrase book |
+| The copies of one sentence | The eight rounds |
 | A real customer | The waiter in Rome |
-| The test set | The test in the closed envelope |
 
 ## Where the comparison stops
 
-1. Jack can ask what a word means, and he can doubt his book. A model copies a wrong label as firmly as a right one.
-2. The steps on labels, on the teacher model and on the pipeline have no partner in the story of Jack. They are flat.
+1. Jack can doubt his book. A model copies a wrong label as firmly as a right one.
+2. The messages are fake data of the lab. The counts of the steps 8, 10 and 12 are the real output of the lab scripts.
+3. The scores of the steps 1, 12 and 13 come from the small word-count model of the lab (naive Bayes), not from a fine-tuned language model. The 36 messages with new words are written by hand. The 149 rows of step 13 are from qwen3.5:4b, and a person read them. The count for the old kind is the mean of 20 samples.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Correct, but too few wordings | Flat | 31 s |
-| 2 | Quality, coverage, quantity | Flat | 29 s |
-| 3 | Quality first, then coverage | Flat | 16 s |
-| 4 | Jack goes to Rome | 3D | 25 s |
-| 5 | The book is the training set | 3D and flat | 24 s |
-| 6 | Fifty rows, then a curve | Flat | 23 s |
-| 7 | Does more data help? | Flat | 26 s |
-| 8 | Two jobs for the logs | Flat | 27 s |
-| 9 | Chance explains the agreement | Flat | 26 s |
-| 10 | A model writes more rows | Flat | 22 s |
-| 11 | Check, drop, and mark | Flat | 26 s |
-| 12 | The teacher and the student | Flat | 17 s |
-| 13 | Read the terms, twice | Flat | 24 s |
-| 14 | One pipeline, in order | Flat | 25 s |
-| 15 | Split last, by customer | Flat | 24 s |
-| 16 | The test in the envelope | 3D | 27 s |
-| 17 | Four rules for good data | Flat | 23 s |
-| 18 | Run the pipeline | Flat | 10 s |
+| 1 | Many rows, few sentences |  | 36 s |
+| 2 | What good examples need |  | 33 s |
+| 3 | A trip with a small phrase book |  | 25 s |
+| 4 | The book is the training file |  | 18 s |
+| 5 | Real messages, with real problems |  | 31 s |
+| 6 | Hide personal data first |  | 27 s |
+| 7 | Do two people agree? |  | 34 s |
+| 8 | The full job: one pipeline |  | 32 s |
+| 9 | What is a near copy? |  | 34 s |
+| 10 | The full job: twelve strange rows |  | 34 s |
+| 11 | Keep the test apart |  | 33 s |
+| 12 | Does more data help? |  | 38 s |
+| 13 | New words from another model |  | 38 s |
+| 14 | Two texts to read first |  | 32 s |
+| 15 | When do you have enough? |  | 25 s |
+| 16 | Dos and don’ts |  | 24 s |
+| 17 | The whole picture, and your turn |  | 28 s |
 
-Total: about 7:05.
+Total: about 8:42.
 
-### 1. Correct, but too few wordings
+### 1. Many rows, few sentences
 
-**Picture:** Olivia, the set with twenty-four wordings, and the real customers with their own words.
+**Picture:** A customer with the phone asks about a fee, and the answer of the small model is about autopay. Then the examples of the model as a wall of blocks: 192 rows. Equal blocks slide into each other, and one thin layer is left: 24 sentences.
 
-1. Olivia wants to train a small model that labels support messages.
-2. Her one hundred ninety-two examples are all correct.
-3. But a script wrote them from fixed patterns.
-4. They hold only about twenty-four different wordings.
-5. A real customer writes in many more ways.
-6. A model that trains on thin or copied data fails on real people.
-7. So Olivia needs better data.
-8. Where does it come from, and how does she know that it is good?
-9. Keep that question in mind.
+1. A customer writes to a bill app: who added this fee to my water bill?
+2. A small AI model reads the message, and it says: this is about autopay. That is wrong.
+3. But the model learned from one hundred ninety-two examples, and each one is correct.
+4. So look at these examples again, and put equal sentences together.
+5. Only twenty-four sentences are left. The model saw each one eight times, and nothing else.
+6. The repair is in the data. This work is called dataset engineering.
+7. In this video, you turn real messages into good examples, and you measure if more examples help.
 
-### 2. Quality, coverage, quantity
+### 2. What good examples need
 
-**Picture:** The set at the left with its copies. Three properties come one by one.
+**Picture:** Olivia, the training file with two rows, and three blocks: quality, coverage, quantity.
 
-1. Olivia's set has six labels, and each label has thirty-two rows.
-2. The set is balanced, and it has no mistakes.
-3. Still, each wording comes back eight times, and only the company name changes.
-4. Good training data has three properties.
-5. The first is quality: each example is correct and has the right format.
-6. The second is coverage: the examples show the many ways in which real people write.
-7. The third is quantity: the set has enough rows for the goal.
+1. Olivia is the developer of this model. It gives each message a label, its topic, such as late fee.
+2. One training example is one line in a file: the message, and its right label.
+3. A script wrote her first file. It took a few sentences, and it changed only the company name.
+4. Good examples need three things. Quality: the label is right, and the format is right.
+5. Coverage: the examples show the many ways in which real people write.
+6. And quantity: there are enough of them.
+7. Olivia has quality. She misses coverage.
 
-### 3. Quality first, then coverage
+### 3. A trip with a small phrase book
 
-**Picture:** A small team with one thousand examples. Then the order of the three checks.
+**Picture:** A café in Rome. Jack with his book, the waiter speaks fast.
 
-1. Quality comes first.
-2. One research team got a strong chat assistant from only one thousand careful examples.
-3. So Olivia does not miss quality.
-4. She misses coverage.
-5. Check quality first, then coverage, and only then the number of rows.
+1. Her friend Jack once learned from too few sentences too.
+2. Before a trip to Rome, he learned twenty-four sentences from a small book.
+3. He said each one eight times, with the name of another town, and he made no mistake.
+4. Then he sat in a café. The waiter spoke fast, and used none of these sentences.
+5. Jack did not need more rounds with the book. He needed to hear many people.
 
-### 4. Jack goes to Rome
+### 4. The book is the training file
 
-**Picture:** Jack at his desk with the small book. Then the café, and a waiter who speaks in another way.
+**Picture:** Four rows: Jack and the model, the book and the file, the eight rounds and the copies, the waiter and the customer.
 
-1. Olivia knows this problem from her friend Jack.
-2. Before a trip to Italy, he learned twenty-four sentences from a small book.
-3. He said each sentence eight times, and each time he changed only the name of the town.
-4. He made no mistake.
-5. Then he sat in a real café in Rome.
-6. The waiter spoke fast, he joked, and he used none of the sentences of the book.
+1. The model is Jack, and the book is the training file.
+2. The eight rounds are the copies of each sentence.
+3. The waiter is the customer, who writes in new words.
+4. One thing is different. Jack can doubt his book, but a model cannot doubt a wrong label.
 
-### 5. The book is the training set
+### 5. Real messages, with real problems
 
-**Picture:** The objects above, the parts of the training below. Each pair comes at its word.
+**Picture:** The export file with four messages. Each one has another problem: an address, a wrong label, a copy, no text.
 
-1. The book of Jack is the training set, and Jack is the small model.
-2. Each sentence is correct, so the quality is good.
-3. He repeated it eight times, so the number looks good too.
-4. The waiter is the real customer, with his own words.
-5. More rounds with the same book do not help Jack.
-6. He needs to hear many people, and that is coverage.
+1. So Olivia needs real messages. She gets an export of the support chat, with twelve hundred rows.
+2. These messages have new words, but nobody wrote them for a model.
+3. Some have a card number or an email address in them. A model can repeat such a text later.
+4. Some have a wrong label, because the support team was in a hurry.
+5. Many are copies: the same sentence with another greeting.
+6. And some are only a question mark. So each row needs a check before it goes in.
 
-### 6. Fifty rows, then a curve
+### 6. Hide personal data first
 
-**Picture:** Fifty rows as a start, and then three runs with a quarter, a half and all of the rows, on one test.
+**Picture:** The editor with the rule for card numbers and addresses. One message before and after.
 
-1. How many rows does she need?
-2. For a narrow job, fifty good examples are a start.
-3. If they change nothing, she fixes the task or the prompt before she adds more.
-4. After that, she draws a learning curve.
-5. She trains on a quarter of her rows, then on half, then on all of them.
-6. Each run takes the same test.
+1. The first job is the personal data. Code hides it before a row goes into any other file.
+2. A few rules in code find card numbers, account numbers, phone numbers and email addresses.
+3. Each one gets a fixed word in its place, such as: card, or: email.
+4. The sentence stays the same, so the model can still learn from it.
+5. Use the same words in your live app, so both texts look the same to the model.
 
-### 7. Does more data help?
+### 7. Do two people agree?
 
-**Picture:** The curve with three points. A question, then the reading of the slope.
+**Picture:** Two people and twenty messages in 3D. 17 answers are equal, but all of them have the same common label. For the late fee, they never agree.
 
-1. The page has an example with made-up scores: seventy-one percent, then eighty, then eighty-six.
-2. Pause, and make a guess.
-3. Does more data help here?
-4. It probably does, because the score still climbs.
-5. If the curve is flat, more rows of the same kind do not help.
-6. Then the problem is the coverage, or the labels are wrong.
-7. Let the curve tell you if you need more rows.
-
-### 8. Two jobs for the logs
-
-**Picture:** A message with a card number that gets hidden. Then two people with the same messages.
-
-1. Olivia gets a year of support logs.
-2. They bring new wordings.
-3. But two jobs come first.
-4. The first job is to hide personal data, such as card numbers.
-5. A model can repeat what it saw in training.
-6. The second job is the labels.
-7. Two people label the same fifty to one hundred messages, and they do not talk about them.
-8. Then Olivia measures how often they agree.
-
-### 9. Chance explains the agreement
-
-**Picture:** Twenty messages in two rows, almost all with the same label. Then the score that takes the chance away.
-
-1. Simple agreement can fool her.
-2. In the lab, two people agree on eighty-five percent of the messages.
-3. But almost all messages have the same common label, so chance explains most of that.
-4. A score with the name kappa takes the chance away.
-5. Here, kappa is only about zero point two.
+1. The second job is the labels. For a first try, Olivia and a colleague label twenty messages alone.
+2. They agree on seventeen of them. That sounds good.
+3. But look closer: all seventeen have the same label, the most common one.
+4. For the late fee, they did not agree one single time.
+5. A score named kappa takes such luck away. One is perfect, zero is luck. Here it is low.
 6. A model cannot learn a label that people do not agree on.
-7. Fix the definition first.
+7. So they write one clear rule for each label, and they try twenty new messages.
 
-### 10. A model writes more rows
+### 8. The full job: one pipeline
 
-**Picture:** New messages from the model. One wrong row in the test, one wrong row in the training.
+**Picture:** A funnel in 3D: 1,200 rows go in, and each step takes some away. At the end: 526 rows.
 
-1. Some labels have only a few messages.
-2. A language model can write more of them.
-3. It can write angry ones, short ones, or ones with many mistakes.
-4. But a wrong training row is worse than a wrong test case.
-5. The test case gives one wrong score.
-6. The training row teaches the mistake to the model.
+1. Now all rows go through one script, and the order is important.
+2. First it hides the personal data in all twelve hundred rows.
+3. Then it removes two hundred sixty-nine exact copies.
+4. Next it removes rows with no text or no valid label, and rows where the rules missed something.
+5. Then come three hundred five near copies. This is the largest group.
+6. Forty-six rows go to a person, because similar messages had different labels.
+7. Five hundred twenty-six rows are left: four hundred nineteen for the training, the rest for tests.
 
-### 11. Check, drop, and mark
+### 9. What is a near copy?
 
-**Picture:** Three checks, the near copies, and the rare cases that vanish from round to round.
+**Picture:** Two messages, cut into runs of three words. The equal runs move together, and a counter shows the share.
 
-1. So check each new row with a rule, with a second model, or with a person on a sample.
-2. Then drop the rows that are almost copies of others.
-3. One more risk is slow.
-4. Models write common cases more often than rare ones.
-5. If you train on such text again and again, the rare cases vanish.
-6. Keep real messages as the core, and mark each row that a model wrote.
+1. How does code find a near copy? The two texts are not equal.
+2. It cuts each message into runs of three words, one after the other.
+3. Turn off autopay for gas has three of these runs.
+4. With a hello in front of it, the message has four, and three of them are the same.
+5. So the two messages share three of four runs, and that is seventy-five percent.
+6. Olivia sets the limit at seventy percent, so only one of them stays.
+7. For thousands of rows, a method named MinHash does the same with a quick estimate.
 
-### 12. The teacher and the student
+### 10. The full job: twelve strange rows
 
-**Picture:** Many messages, the large model, the check, and the small model.
+**Picture:** The terminal with the twelve rows, an address with two exclamation marks, the repaired rule and the new count.
 
-1. A large model can also be the teacher.
-2. It answers many real messages, and Olivia keeps only the answers that pass her checks.
-3. Then the small model trains on them.
-4. This method is distillation, and it gives a small, cheap model for one job.
+1. One count of the script looks strange: twelve rows still had personal data in them.
+2. The script threw them away, so they are safe. But why did the first rule miss them?
+3. Olivia prints these rows, and she sees it at once.
+4. In each address, there are two exclamation marks in the place of the dot.
+5. So she repairs the rule in one line, and she runs the script again.
+6. Now the count is zero, and the addresses are hidden.
+7. Read the rows that your script throws away. They show the mistakes of the script.
 
-### 13. Read the terms, twice
+### 11. Keep the test apart
 
-**Picture:** Two sheets: the terms of the teacher, and the license of the small model.
+**Picture:** Two boxes of glass: training and test. A message that is close to a test message goes out. All messages of one customer stay on one side.
 
-1. But first, she reads the terms of the teacher.
-2. Open AI, Anthropic and Google do not let you use their services to build competing models.
-3. Does a small internal tool compete with them?
-4. The terms do not define the word, so ask your legal team.
-5. She also reads the license of the small model.
-6. These are two separate checks, and both must pass.
+1. A test shows how good the model is, so its messages must stay out of the training.
+2. If the model saw a question before, its good score says nothing.
+3. The script removes each training row that is close to a message in a test file.
+4. Then it splits the rest: about eighty percent for the training, and the others for tests.
+5. All messages of one customer stay on one side, because a person repeats the same words.
+6. And the copies go away before the split. After it, they are already on both sides.
 
-### 14. One pipeline, in order
+### 12. Does more data help?
 
-**Picture:** The first steps of the pipeline as a list, with the near copies and their number.
+**Picture:** The terminal and a curve. On the own test: 96, 100, 100 percent. On 36 messages with new words: 15 of 36.
 
-1. Now all the rows go through one pipeline, and the order matters.
-2. First, Olivia counts what she has.
-3. Then she hides the personal data, so it never reaches a later file.
-4. Next, she removes the exact copies, the broken rows and the near copies.
-5. A near copy differs only a little, such as one extra "thanks".
-6. In the lab, the near copies alone are three hundred five rows.
+1. Now Olivia has four hundred nineteen rows for the training. Are they enough? She measures it.
+2. She trains on a quarter of the rows, then on half, and then on all of them.
+3. This is called a learning curve. If the score still climbs, more rows of this kind can help.
+4. Her score is ninety-six percent, then one hundred, and then one hundred again.
+5. The curve is flat at the top. But the test has the same kind of sentences as the training.
+6. So she writes thirty-six messages with new words. Here, only fifteen are right.
+7. So more rows of the same kind do not help. The model needs new words.
 
-### 15. Split last, by customer
+### 13. New words from another model
 
-**Picture:** The rows near the test leave. Then the split, where each customer stays on one side.
+**Picture:** A language model writes 149 messages. A person drops 51 of them. Three columns: 15 of 36 before, 15 with more old rows, 18 with the new words.
 
-1. Then she drops each row that is close to a test message.
-2. With a test message in the training, the score looks too good.
-3. The split into training and test comes last, and she splits by customer.
-4. So one customer never lands on both sides.
-5. The lab ends with four hundred nineteen clean training rows.
-6. Remove the copies before you split, and never after.
+1. Where do new words come from? Real messages are the best source, but they need time.
+2. A language model can write more of them, in many styles: angry, short or polite.
+3. Olivia lets a model write one hundred forty-nine messages, and then she reads each one.
+4. One says: stop the bill. But its label is: schedule a payment. She drops fifty-one such rows.
+5. With the other ninety-eight, eighteen of the thirty-six messages are right, not fifteen.
+6. With ninety-eight more rows of the old kind, the number stays at fifteen.
+7. New words help a little, but with so few messages it can be luck. Real messages stay the core.
 
-### 16. The test in the envelope
+### 14. Two texts to read first
 
-**Picture:** The language school: Jack at his desk, two papers with the same questions, and then the closed envelope.
+**Picture:** Left the terms of the large model, right the license of the small model. Both need a yes.
 
-1. Think of Jack in a language school.
-2. The teacher gives him a practice sheet, and later he writes the test.
-3. If the same questions are on both papers, Jack gets a very good mark.
-4. But he only remembers the answers, and the mark says nothing about his Italian.
-5. So the teacher keeps the test in a closed envelope.
-6. The test messages of Olivia stay out of the training in the same way.
+1. A large model can also answer real messages, here with a label. This is called distillation.
+2. For new messages and for answers, read two texts first. One has the terms of the large model.
+3. Many providers do not allow you to build a model that competes with them.
+4. The terms often do not say what this means exactly, so ask the legal team of your company.
+5. The other one is the license of the small model. It says what you may do with it.
+6. Both must say yes, before you start.
 
-### 17. Four rules for good data
+### 15. When do you have enough?
 
-**Picture:** The path from the real messages to the clean set, and four rules.
+**Picture:** Three questions in a column, each with the answer at the right.
 
-1. Where does good data come from?
-2. It comes from real messages, with hidden personal data and labels that people agree on.
-3. Remember four rules.
-4. Coverage matters more than a large number of similar rows.
-5. Let a learning curve decide if you need more.
-6. Check each row that a model writes.
-7. And remove copies before the split.
+1. How many examples do you need? Start small, and ask three questions.
+2. Did fifty good examples change nothing? Then look at the task and the prompt first.
+3. Does the curve still climb? Then collect more rows of the same kind.
+4. Is the curve flat, but new messages are wrong? Then you need new words, or better labels.
+5. And if a prompt already does the job, you need no training at all.
 
-### 18. Run the pipeline
+### 16. Dos and don’ts
 
-**Picture:** The commands of the task, and the twelve rows to look at.
+**Picture:** Two columns: four things to do, and three things not to do.
 
-1. Now go to the task on the page.
-2. Run the pipeline, and find out why it dropped twelve rows that still held personal data.
+1. Do read fifty rows with your own eyes, before you write any code.
+2. Do hide personal data first.
+3. Do remove the copies before you split.
+4. Do test with messages in new words.
+5. Do not count rows. Count different sentences.
+6. Do not train on a label that people do not agree on.
+7. Do not throw rows away without a look at them.
+
+### 17. The whole picture, and your turn
+
+**Picture:** The way of the rows in 3D: export, hide, copies, labels, split, and the training. Under it, the table for the own data.
+
+1. So this is the whole picture.
+2. Real messages come in, and the personal data goes out first.
+3. The copies go away, people check the labels, and the test stays apart.
+4. The curve tells you if you need more rows, or other rows.
+5. Now it is your turn.
+6. Run the lab on the page, and read the twelve rows that the script throws away.
+7. Then count: how many different sentences does your own data have?

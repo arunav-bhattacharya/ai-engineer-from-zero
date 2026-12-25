@@ -3,7 +3,7 @@
  "lesson": "w10d8",
  "title": "A chat UI with sources and streaming",
  "claim": "A chat page must show how each answer ended and what the bot searched for, so that a person knows what to trust.",
- "idea": "Mia asks about football, and the chat gives a sure answer about AutoPay. At a pharmacy, a box has a label, a missing medicine is named, and each order has a number. A chat page needs the same: sources, a clear end for each answer, and a trace id that leads from a vote to the cause.",
+ "idea": "Zoe builds the chat page of a help bot. A football question got a sure answer about payments, because the bot changed the question and the page did not say it. At a pharmacy, a box has a label, a missing medicine is named, and each order has a number. The page needs the same: sources, a clear end for each answer, and a trace id that leads from a vote to the cause.",
  "map": [
   [
    "The chat page",
@@ -23,274 +23,256 @@
   ],
   [
    "The trace id",
-   "The number of the order"
+   "The order number"
   ]
  ],
  "limits": [
-  "A pharmacist checks a box before she gives it to Mia. A chat shows words before its checks end. The video says so.",
-  "The stop in the middle of an answer and the changed question have no partner in the pharmacy. They are flat.",
-  "The answers, the times and the counts come from the page. The order number in the pharmacy is an example."
+  "A pharmacist checks a box before she gives it to Zoe. A chat shows words before anybody checks them. Step 4 says it.",
+  "The runs come from the lab with a small local model. The page in the drawings is a drawing."
  ],
- "poster": "4.4",
+ "poster": "6.5",
  "say": {
   "HTML": "H T M L"
  },
  "steps": [
   {
-   "title": "A sure answer to another question",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The chat window: Mia asks about football, the answer has an AutoPay rule and a source chip.",
+   "title": "The question that changed",
+   "picture": "A customer asks about football. The question goes as a solid block into a glass box, the bot. In the box, another question takes its place, about payments. The answer comes out, sure and with a source, and turns to clay. The name of the topic.",
+   "open": {
+    "problem": "The bot changes the question of a customer before the search. The answer is about something else, it shows a source, and the page says nothing about the change.",
+    "topic": "The chat UI",
+    "promise": "You learn how to show the sources, how to stream an answer, and how to find a wrong one."
+   },
    "lines": [
-    "Mia opens the help chat of Acme BillPay, and she asks who won a football World Cup.",
-    "The chat answers with the rules of AutoPay, and it shows a source.",
-    "The answer looks sure.",
-    "But Mia did not ask that question."
+    "A customer asks a help chat two questions about automatic payments, and then one about football.",
+    "The bot wants to help. Before the search, it turns football into a question about payments.",
+    "It searches the help pages, and it finds a good text for the wrong question.",
+    "So the answer talks about payments. It shows a source, and it looks sure.",
+    "The page says nothing about the change, so the customer cannot see the mistake.",
+    "This page is the chat UI, the only part of your bot that people see.",
+    "You learn how to show the sources, how to stream an answer, and how to find a wrong one."
    ]
   },
   {
-   "title": "Mia sees only the page",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "Mia in front of the page. Behind it, hidden, the search question and the end of the answer.",
+   "title": "The page is one Python file",
+   "picture": "Zoe, her server that is ready, and her page with the empty chat in a browser.",
    "lines": [
-    "Mia sees only what the page shows her.",
-    "She does not see what the bot searched for, or how an answer ended.",
-    "So what must a chat page show, so that Mia knows what she can trust?",
-    "Keep that question in mind."
+    "Zoe is a developer, and she builds the chat page of this bill app.",
+    "The server is ready. It searches the help pages, it asks the model, and it sends the answer.",
+    "The page must do the rest: show the words, the sources, and how the answer ended.",
+    "Zoe writes it in one Python file, with a library: Streamlit.",
+    "Streamlit turns the script into a web page, with a message box and chat bubbles.",
+    "Each time the customer sends a message, Streamlit starts this script again from the top."
    ]
   },
   {
-   "title": "The counter of the pharmacy",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "A pharmacy: shelves, a counter, the pharmacist, Mia. A box with a label, an empty place on the shelf, an order number.",
+   "title": "The counter of a pharmacy",
+   "picture": "The pharmacy with the pharmacist and Zoe at the counter, a box with a label, a bag with a number.",
    "lines": [
-    "Mia knows a good answer from the counter of a pharmacy.",
+    "Zoe knows good service from the counter of a pharmacy.",
     "The pharmacist gives her a box, and the label says what it is and where it comes from.",
     "While the pharmacist still looks for the next box, she says so.",
     "If the pharmacy does not have a medicine, she says that too.",
-    "And each order has a number."
+    "And the bag has an order number. If something is wrong, this number leads back to the order."
    ]
   },
   {
-   "title": "The counter is the chat page",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "The same pharmacy. Each part gets its name of the chat page.",
+   "title": "The same on the page",
+   "picture": "A table with two columns: at the pharmacy, on the chat page.",
    "lines": [
-    "The counter is the chat page.",
-    "The label on the box is the source of an answer.",
-    "A missing medicine is a refusal.",
-    "The number of the order is the trace id of the answer.",
-    "One thing is different.",
-    "A pharmacist checks a box first, but a chat shows words before its checks end."
+    "Now the same on the page. The counter is the page, and the label is the source of an answer.",
+    "The pharmacist still looks: on the page, this is the status line.",
+    "The medicine is not there: on the page, this is a refusal, and it is not an error.",
+    "The order number is the trace id, the number of one request.",
+    "One thing is different: a chat shows its words before anybody checks them."
    ]
   },
   {
-   "title": "Small messages with names",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The server sends start, sources, token, done. The page fills with each message.",
+   "title": "Messages with names",
+   "picture": "Solid blocks slide from the server to a glass tray, the page: start, status, sources, words, done.",
    "lines": [
-    "Start with a normal question.",
-    "Mia asks the help chat when AutoPay runs.",
-    "The server does not send one block of text.",
-    "It sends small messages, and each message has a name.",
-    "First comes the start.",
-    "Then come the sources that the search found.",
-    "Then the words arrive, one small piece at a time.",
-    "The last message is called done, and it tells the page how the answer ended.",
-    "For example, it says if the bot refused, and which sources it used."
+    "A customer asks: when does AutoPay run?",
+    "The server does not wait for the full answer. It streams: it sends many small messages.",
+    "Each message has a name, so the page knows what to do with it.",
+    "First comes start, with the trace id. Then come the status and the sources.",
+    "Then the words arrive as tokens, small pieces of text.",
+    "The last message is done. It says how the answer ended, and which sources it used.",
+    "In our test, the first word came after about a tenth of a second."
+   ]
+  },
+  {
+   "title": "Each name gets its place",
+   "picture": "The code of the page in the editor, and the chat page beside it.",
+   "lines": [
+    "In the code, the page looks at the name of each message.",
+    "A status goes into a small line above the answer: we search the help docs.",
+    "The sources wait until the answer is complete. A token goes into the chat bubble at once.",
+    "At the end, done says that the answer used source number two.",
+    "So the page shows only this source, with the same number as in the text.",
+    "One click opens it, and the customer reads the exact text of the help page."
    ]
   },
   {
    "title": "And on weekends?",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The short follow-up, the last six messages, a small model call, the full question.",
+   "picture": "The chat with the short question, the thread as a tray with the last messages, and the full question that comes out.",
    "lines": [
-    "Next, Mia types: and on weekends?",
-    "Alone, these words do not name AutoPay.",
-    "So the server keeps the last six messages of her chat.",
-    "A small model call uses them to write a full question.",
-    "In three runs of three, that question was about AutoPay, and the search found the right document.",
-    "So the page reads the names of the messages, and the chat remembers what came before."
+    "The customer goes on, and types only: and on weekends?",
+    "Alone, these words do not name AutoPay. A search with them finds the wrong help page.",
+    "So the page sends a thread id with each question. It is the name of this chat.",
+    "The server keeps the last six messages of the chat, and a small model call writes a full question.",
+    "In three runs, this question was about AutoPay each time, and the search found the right page.",
+    "So this step helps. But it is also the step that changed the football question."
    ]
   },
   {
-   "title": "Mia presses stop",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "A long answer streams. Mia presses stop in the middle.",
+   "title": "Are the words still there?",
+   "picture": "The words of the customer as solid blocks, and the new question. The blocks football and world find no place, and the code takes the first question.",
    "lines": [
-    "Now Mia asks for a long answer.",
-    "She has what she needs in the middle, and she presses stop.",
-    "Pause, and make a guess.",
-    "What must the page do with the words that are already on the screen?"
-   ],
-   "more": {
-    "3": 2.3
-   }
-  },
-  {
-   "title": "Keep the words, add a mark",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The words stay with a mark. The script of the page ends at the stop, so the last line never runs.",
-   "lines": [
-    "It keeps them, and it marks the answer as stopped.",
-    "A part of an answer can still help, but Mia must know that it is only a part.",
-    "The lab builds the page with Streamlit, a tool that turns a Python script into a web page.",
-    "A stop also ends this script, so no code after the answer can add the mark."
+    "The football question came after two questions about AutoPay, in the same chat.",
+    "So the model wrote a question about AutoPay again, in three runs of three.",
+    "The cure is a small check in the server code.",
+    "Each word of the customer with four letters or more must still be in the new question.",
+    "Football is not there. So the server searches with the words of the customer.",
+    "The help pages say nothing about football, and the bot says: I do not know."
    ]
   },
   {
-   "title": "Save the turn first",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The saved turns: a turn with no end gets the note. The server and the model stop.",
+   "title": "Four endings, four looks",
+   "picture": "The chat page with a line for the search question, and four cards: refused, error, weak, stopped.",
    "lines": [
-    "The cure is simple.",
-    "The page saves each turn before the answer starts.",
-    "After Mia's next message, the page finds a turn with no end, and it shows the note.",
-    "The server also sees the closed connection.",
-    "On our test Mac, it wrote the turn as stopped after one point two seconds.",
-    "The model stopped with it.",
-    "Save the turn before it streams."
+    "The check cannot find each fault. So the page also shows the question that the bot searched for.",
+    "And each ending of an answer gets its own look.",
+    "A refusal is a calm note: the help docs do not cover this.",
+    "A real error keeps the words that are there, and it shows the number of the request.",
+    "A weak answer has no good source. It gets a warning in words, with no score in percent.",
+    "And a stopped answer says that it is not complete."
    ]
   },
   {
-   "title": "The question that changed",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The football question goes into the small model call and comes out as an AutoPay question.",
+   "title": "Save it before it starts",
+   "picture": "The page with a stopped answer, the code with the state running, and the order of three moments.",
    "lines": [
-    "Back to the football question.",
-    "Mia asked it after two questions about AutoPay, in the same chat.",
-    "The small model call tried to help.",
-    "It changed her question into an AutoPay question, three times of three.",
-    "The search found an AutoPay document, so the answer had a source."
+    "The stopped answer is hard. A customer asks for a long one, and presses stop in the middle.",
+    "The words must stay, because a part of an answer can still help.",
+    "But in Streamlit, a stop ends the script. No line after the answer can add the note.",
+    "So Zoe saves each turn before the answer starts: the question, and an answer that is still empty.",
+    "At this moment, the state of the turn is: running.",
+    "With the next message, the script starts again, and it finds a turn that still says running.",
+    "Now it knows that the customer stopped this answer, and it writes the note.",
+    "The server sees the closed connection too, and it stops the model."
    ]
   },
   {
-   "title": "Are her words still there?",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Each longer word of the question is looked up in the new question. The search takes her own words.",
+   "title": "A vote with a number",
+   "picture": "The chat with the wrong answer and the thumbs down, then the terminal with the vote and the record.",
    "lines": [
-    "The server needs a check in code.",
-    "Each longer word of Mia's question must still be in the new question.",
-    "If a word is lost, the server searches her own words.",
-    "After this change, the football question got a refusal, three times of three."
+    "Another customer asks: how do I add a crypto wallet?",
+    "The bot says: this is not possible, but a gift card is fine. And this is wrong.",
+    "The customer clicks thumbs down.",
+    "The page sends this vote to the server, together with the trace id of the answer.",
+    "So Zoe searches the log for this one id, and she finds the full record of the request.",
+    "Without the id, she has only a thumb, and no answer to look at."
    ]
   },
   {
-   "title": "Show what the bot did",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The line Searched for, and three endings with three looks.",
+   "title": "The record shows the wrong step",
+   "picture": "A glass tray with the four steps of the request as solid blocks: question, search, text, answer. The last one turns to clay. Then a test block comes out.",
    "lines": [
-    "The check does not find every fault.",
-    "So the page also shows the question that the bot searched for.",
-    "Then Mia can see the mistake herself.",
-    "Each ending needs its own look.",
-    "A refusal is a calm note, and it is not an error.",
-    "A real error shows the request id.",
-    "A weak answer gets a warning in words, with no score.",
-    "Show what the bot did, also when it did not go well."
+    "The record has each step: the question, the search, the text, and the answer.",
+    "The search was right. The help page says that you cannot pay with a gift card.",
+    "The model turned it around. In our test, this happened in one of thirty-one runs.",
+    "So Zoe makes a test from this question. The help pages do not name crypto, so it must refuse.",
+    "The test must ask the model with the same settings as the page, or it can miss the mistake.",
+    "From now on, the team sees it if this mistake comes back."
    ]
   },
   {
-   "title": "A thumbs down with an id",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The wrong crypto answer, the vote, and the trace id that opens the record.",
+   "title": "Which page for whom?",
+   "picture": "Three questions from top to bottom, each with its choice at the right.",
    "lines": [
-    "One answer is still wrong.",
-    "Mia asks how to add a crypto wallet.",
-    "The bot says that she can pay with a credit card or a gift card.",
-    "She clicks thumbs down.",
-    "This vote carries the trace id of the answer.",
-    "A trace is the full record of one request.",
-    "So you open the record, and you read what happened."
+    "The server sends the same stream to each page. So choose the page by the people who use it.",
+    "Is it a tool for your team, or a demo? Then Streamlit is enough.",
+    "Is it for your customers? Then write HTML and JavaScript, because you control each part.",
+    "There, read the stream with fetch. This browser function can also send the question.",
+    "Does another program read the answer? Then it needs no page and no stream, only one reply."
    ]
   },
   {
-   "title": "The number of the order",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "Mia is back at the counter with the wrong box. The number opens the record of the order.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four things to do and three things not to do, each with its reason.",
    "lines": [
-    "The pharmacy uses its number in the same way.",
-    "One day, Mia gets the wrong box, and she brings it back.",
-    "She shows the number of her order.",
-    "The pharmacist opens the record of this order, and she finds the step that went wrong.",
-    "Without the number, nobody can find it."
+    "Do show the sources that the answer used, with the same numbers.",
+    "Do show what the bot searched for, if it changed the question.",
+    "Do save each turn before the answer starts.",
+    "Do send the trace id with each vote.",
+    "Do not show a refusal as an error. The bot did the right thing.",
+    "Do not leave an empty bubble, or the customer waits for nothing.",
+    "And do not write card numbers into the log. Hide them before the model gets the question."
    ]
   },
   {
-   "title": "The record shows the cause",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The record: the search found the right text, the model turned it around. The question becomes a test case.",
+   "title": "The whole picture, and your turn",
+   "picture": "The server, the stream with its names, the page, the vote and the test. Then three things to do.",
    "lines": [
-    "The search found the right text, and that text says that gift cards do not work.",
-    "The model turned it around.",
-    "In thirty-one runs of this question, one answer made this error.",
-    "Now make Mia's question a test case.",
-    "The right result is a refusal, because the help pages do not name crypto.",
-    "One more duty comes with these records.",
-    "Hide card numbers before a question goes to the model or to a log.",
-    "A vote with a trace id leads you to the cause."
-   ]
-  },
-  {
-   "title": "One stream, many pages",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "One stream of named messages, and the command line client reads it with no change.",
-   "lines": [
-    "Your team can want another page later.",
-    "What stays the same?",
-    "The stream of named messages stays the same.",
-    "We tested this with the command line client from an earlier lesson.",
-    "It read the new stream with no change, and it skipped the messages that it did not know."
-   ]
-  },
-  {
-   "title": "Choose the page by its users",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Streamlit for a team, HTML with JavaScript for customers. The stream between page and server stays.",
-   "lines": [
-    "So choose the page by its users.",
-    "Streamlit is good for an internal tool or a demo.",
-    "For customers, plain HTML with JavaScript gives you full control of design and accessibility.",
-    "We did not run such a page.",
-    "Keep the stream as the contract, and you can change the page and the server one at a time."
-   ]
-  },
-  {
-   "title": "What to remember",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "Five cards, one for each idea. Then the lab.",
-   "lines": [
-    "What must a chat page show, so that Mia knows what she can trust?",
-    "How each answer ended, and what the bot searched for.",
-    "Keep the words after a stop, and mark them.",
-    "Give a refusal, an error and a weak answer different looks.",
-    "And put the trace id on each vote, so that a bad answer can become a test.",
-    "Now go to the lab on the page.",
-    "Ask two AutoPay questions, and then ask about football in the same chat."
+    "Look at the whole picture one more time.",
+    "The server sends messages with names, and the page gives each one its place.",
+    "The trace id leads from a vote to the record, and from the record to a test.",
+    "Now start the chat page of this lesson, and ask two questions about AutoPay.",
+    "Then ask about football in the same chat, and read what the page shows.",
+    "At the end, click thumbs down, and find your trace id in the log."
    ]
   }
  ],
  "fine": [
-  "thing",
-  "nothing",
+  "ending",
   "missing",
-  "ending"
- ]
+  "nothing",
+  "something",
+  "thing",
+  "running"
+ ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   4
+  ],
+  "job": [
+   2,
+   6,
+   10,
+   11,
+   12
+  ],
+  "when": [
+   13
+  ],
+  "dos": [
+   14
+  ],
+  "where": [
+   2,
+   6
+  ],
+  "hard": {
+   "a stream of named messages": [
+    5,
+    6
+   ],
+   "the rewrite of a question": [
+    7,
+    8
+   ],
+   "the stop": [
+    9,
+    10
+   ],
+   "from a vote to a test": [
+    11,
+    12
+   ]
+  }
+ }
 }

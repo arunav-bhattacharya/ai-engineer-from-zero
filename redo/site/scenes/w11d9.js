@@ -9,7 +9,9 @@
     wide: { viewBox: [-268, -208, 492, 360], set: [34, 0], olivia: [146, -56], model: [146, 56], mid: [-78, -56], src: [-190, -112], low: [-78, 56], ask: [92, -150, 190, 'bl'] },
     phone: { viewBox: [-180, -206, 360, 400], set: [0, 3], olivia: [-126, 66], model: [126, 66], mid: [112, -53], src: [0, -109], low: [-112, -53], ask: [-92, 170, 150, 'tl'] }
   };
-  var STEPS = ['Clean, but thin', 'Let a curve decide', 'Labels people agree on', 'Rows an LLM writes', 'Copy a larger model', 'Clean in a fixed order']
+  // the page order of the six drawings below (their numbers stay: 1 is the curve, 5 is the pipeline)
+  var ORDER = [0, 2, 5, 1, 3, 4];
+  var STEPS = ['Clean, but thin', 'Labels people agree on', 'Clean in a fixed order', 'Let a curve decide', 'Rows an LLM writes', 'Copy a larger model']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
   var NB = [3, 3, 3, 3, 3, 4];
   var HOT = [[['sm', 'mh'], ['sm', 'mh'], ['lh']], [['hm'], ['th'], ['th', 'ts']], [['sm', 'mh'], ['oh', 'lh'], ['oh', 'lh']], [['sm'], ['sm', 'mh'], ['lh']],
@@ -17,11 +19,12 @@
   var HI = [[['olivia', 'set'], ['mid'], ['low']], [['set', 'model'], ['mid'], ['src']], [['mid'], ['olivia', 'low'], ['set']], [['src'], ['mid'], ['low']],
     [['src'], ['mid', 'model'], ['low']], [['src'], ['mid'], ['low'], ['set']]];
   // the names of src, mid, low and the set in each step
-  var N = [{ src: 'Script', mid: 'Six labels', low: 'A close look', set: 'Training set' }, { src: 'Made-up scores', mid: 'Same test', set: 'Training set' },
+  var N = [{ src: 'Script', mid: 'Six labels', low: 'A close look', set: 'Training set' }, { src: 'Scores', mid: 'Same test', set: 'Training set' },
     { src: 'Real logs', mid: 'Mask', low: 'Colleague', set: 'Tickets' }, { src: 'An LLM', mid: 'Check', low: 'Real logs', set: 'Training set' },
     { src: 'Larger model', mid: 'Check', low: 'Its terms', set: 'Training set' }, { src: 'All rows', mid: 'Pipeline', low: 'Frozen eval set', set: 'Training set' }];
 
-  function scene(s, b, phone) {
+  function scene(step, b, phone) {
+    var s = ORDER[step];
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var F = FORM[phone ? 'phone' : 'wide'], hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     HI[s][b].forEach(function (k) { hi[k] = true; });
@@ -37,7 +40,7 @@
     var links = link('oh', 'olivia', 'set') + link('hm', 'set', 'model') + (s === 1 ? link('th', 'set', 'mid') + link('ts', 'mid', 'src') : link('sm', 'src', 'mid') + link('mh', 'mid', 'set')) + link('lh', 'low', 'set');
     var XY = function (k, o) { return Object.assign({ x: F[k][0], y: F[k][1], highlight: hi[k] }, o || {}); }, open = s === 2 || at(1);
     var bin = [0, 1, 2, 3, 4, 5].map(function () { return { n: 3 }; });
-    var curve = [['25%', .71, '71%'], ['50%', .80, '80%'], ['100%', .86, '86%']].map(function (c, i) { return { label: c[0], p: at(1) ? c[1] : 0, t: at(1) ? c[2] : '' }; });
+    var curve = [['25%', .826, '96%'], ['50%', .86, '100%'], ['100%', .86, '100%']].map(function (c, i) { return { label: c[0], p: at(1) ? c[1] : 0, t: at(1) ? c[2] : '' }; });
     var ents = [function () { return D.App(XY('src')); }, function () { return D.Odds(XY('src', { gap: 2, max: 62, bars: curve, pct: true, pick: at(2) ? 2 : -1 })); }, function () { return D.Docs(XY('src')); },
       function () { return D.Model(XY('src', { mat: 'orange', glow: hi.src })); }, function () { return D.Model(XY('src', { mat: 'purple', glow: hi.src })); }, function () { return D.Docs(XY('src')); }][s]() +
       (s === 0 ? D.Trays(XY('mid', { bins: bin })) : s === 1 ? D.Form(XY('mid', { rows: [{ mark: 'ok' }, { mark: 'ok' }, { mark: 'bad' }, { mark: 'ok' }] })) : s === 5 ? D.Funnel(XY('mid', { in: 9, out: 3 })) : D.Gate(XY('mid', { state: open ? 'open' : 'closed' }))) +
@@ -72,7 +75,7 @@
     }
     if (s === 1) {
       over += note('set', '25%, 50%, 100%', 'violet', 0);
-      if (at(2)) over += note('src', phone ? 'still climbs' : 'climbs: add rows', 'mint', 2);
+      if (at(2)) over += note('src', phone ? 'new words: 15 of 36' : 'new: 15 of 36', 'danger', 2);
       if (now(0)) three('hm', 'msg');
       if (now(1)) go('th', 'q', 'mine');
       if (now(2)) go('ts', 'r', 'back');
@@ -86,7 +89,7 @@
     }
     if (s === 3) {
       over += note('src', 'short, angry, typos', 'violet', 0);
-      if (at(1)) over += note('mid', 'near copies out', 'mint', 1);
+      if (at(1)) over += note('mid', '51 of 149 out', 'mint', 1);
       if (at(2)) over += note('low', 'the core', 'mint', 2);
       if (now(0)) three('sm', 'msg');
       if (now(1)) { go('sm', 'n', 'msg'); go('mh', 'k', 'back', { delay: 1000 }); }
@@ -110,15 +113,15 @@
       if (now(2)) go('lh', 'e', 'poison');
       if (now(3)) three('hm', 'back');
     }
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[step].t + '. ' +
       ['A script sorts 192 rows into six labels with 32 rows each. A close look at the training set finds only about 24 wordings.',
-        'The small model trains on 25, 50 and 100 percent of the rows. The same test gives made-up scores of 71, 80 and 86 percent, so the curve still climbs.',
+        'The small model trains on 25, 50 and 100 percent of the rows. The test gives 96, 100 and 100 percent, but only 15 of 36 messages with new words are right.',
         'A mask hides the card numbers of the real logs. Olivia and a colleague label the same tickets, and kappa is only 0.19.',
-        'An LLM writes new rows. A check drops the near copies, and the real logs stay the core of the training set.',
+        'An LLM writes 149 new rows. A person drops 51 of them, and the real logs stay the core of the training set.',
         'A larger model answers real tickets. Only the answers that pass a check train the small model, and the terms of the larger model can forbid it.',
         'All rows go through one pipeline that removes 305 near copies and the rows close to a frozen eval set. 419 clean rows are left.'][s] };
   }
   window.LESSON_STAGE = { id: 'w11d9', title: 'Dataset engineering for fine-tuning', level: 'Intermediate',
     legend: [['clean row', '#9fd28f'], ['row or score', '#efb041', 1], ['label', '#b79ce6'], ['card number or copy', '#e5534b', 1]],
-    viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
+    viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: ORDER.map(function (s) { return NB[s]; }), scene: scene };
 })();

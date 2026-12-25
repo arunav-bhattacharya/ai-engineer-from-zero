@@ -8,12 +8,12 @@
     wide: { viewBox: [-234, -172, 492, 352], cap: 8, model: [34, 0], nina: [160, -63], slot: [160, 63], size: .8, ada: [-120, -77], tray: [-120, 77], mem: [-52, 122], memNote: [-52, 145], bot: [122, -134, 210, 'br'] },
     phone: { viewBox: [-172, -206, 360, 400], cap: 4, model: [0, 3], nina: [-112, 59], slot: [126, 66], size: .7, ada: [-101, -47.5], tray: [105, -49.5], mem: [122, -2], memNote: [100, -112], bot: [-74, 166, 140, 'tl'] }
   };
-  var STEPS = ['Too heavy to train', 'A small add-on', 'Train only the add-on', 'How much the rank holds', 'Now the training fits', 'Keep it or merge it']
+  var STEPS = ['What a full training moves', 'A small add-on', 'Train it and test it', 'How large must it be?', 'Now it fits', 'One small file in your app']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
   var NB = [3, 3, 3, 3, 3, 3];
   var SLOT = ['Messages', 'Messages', 'Examples', 'Test task', 'Examples', 'Messages'];
   var HOT = [[['nm', 'sm'], ['mt'], ['mt']], [['nm'], ['am'], ['am']], [['sm'], ['am'], ['nm']], [['am'], ['sm', 'am'], ['am']], [['mt', 'am'], ['mt'], ['mt', 'sm']], [['am'], ['am', 'nm'], ['am']]];
-  var HI = [[['model'], ['model'], ['tray']], [['nina'], ['ada'], ['ada']], [['slot'], ['ada'], ['model']], [['ada'], ['ada'], ['ada']], [['tray'], ['tray'], ['tray']], [['ada'], ['ada'], ['model']]];
+  var HI = [[['model'], ['model'], ['tray']], [['model'], ['ada'], ['ada']], [['slot'], ['ada'], ['model']], [['ada'], ['ada'], ['ada']], [['tray'], ['tray'], ['tray']], [['ada'], ['ada'], ['model']]];
   // what stands in the memory, in gigabytes
   var MEM = [[[], [], [[32, 'blue']]], [[], [], []], [[], [], []], [[], [], []], [[[4, 'blue'], [.9, 'orange']], [[1.2, 'green'], [.9, 'orange']], [[1.2, 'green'], [.9, 'orange'], [12, 'yellow']]], [[], [], []]];
 
@@ -33,9 +33,9 @@
       D.Budget({ x: O.tray.x, y: O.tray.y, cap: F.cap, parts: parts, highlight: hi.tray }) +
       (hi.model ? (D.Slab({ x: O.model.x, y: O.model.y, a: 45, t: 16, highlight: true }).match(/<g class="iso-mark">.*?<\/g>/) || [''])[0] : '') +   // the ring of a slab, without the slab: a mark in the scaled group would cover the arrow heads
       '<g transform="translate(' + O.model.x + ' ' + O.model.y + ') scale(' + BIG + ')">' + D.Model({ x: 0, y: 0, mat: merged ? 'orange' : s === 4 && at(1) ? 'green' : 'blue', glow: hi.model }) + '</g>' +
-      D.Person({ x: O.nina.x, y: O.nina.y, role: 'customer', cut: 'long', glasses: s > 0, hair: '#2F2624', shirt: '#A8604F', skin: 'light', face: phone ? 'right' : 'left', highlight: hi.nina }) +
+      D.Person({ x: O.nina.x, y: O.nina.y, role: 'engineer', cut: 'long', glasses: s > 0, hair: '#2F2624', shirt: '#A8604F', skin: 'light', face: phone ? 'right' : 'left', highlight: hi.nina }) +
       (table ? D.Table({ x: O.slot.x, y: O.slot.y, rows: 3, cols: 2, highlight: hi.slot }) : D.Docs({ x: O.slot.x, y: O.slot.y, count: 48, highlight: hi.slot }));
-    var N = { model: 'Her model', nina: 'Nina', slot: SLOT[s], ada: 'Adapter' };
+    var N = { model: 'Label model', nina: 'Nina', slot: SLOT[s], ada: 'Adapter' };
     var over = Object.keys(N).map(function (k) { return O[k] ? P({ x: O[k].x, y: k === 'ada' ? O[k].y + (phone ? 50 : 58) : G.under(O[k]), text: N[k], tone: hi[k] ? 'mint' : 'plain' }) : ''; }).join('') +
       P({ x: F.mem[0], y: F.mem[1], text: 'Memory', tone: hi.tray ? 'mint' : 'plain' });
     var pk = '', anims = [], wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
@@ -54,8 +54,7 @@
       if (now(1) || now(2)) go('mt', 'w', 'heavy');
     }
     if (s === 1) {
-      over += note('nina', 'glasses, same eye', 'sand', 0);
-      if (at(1)) over += note('model', 'frozen', 'violet', 1);
+      over += note('model', 'frozen', 'violet', 0) + note('nina', b ? 'two thin grids' : 'no weight moves', 'sand', b < 2 ? b : 1);
       if (at(2)) over += note('ada', 'B times A', 'mint', 2);
       if (now(2)) go('am', 'c', 'back');
     }
@@ -80,13 +79,13 @@
       if (now(2)) { go('sm', 'e', 'mine'); go('mt', 'w', 'heavy', { delay: 1000 }); }
     }
     if (s === 5) {
-      over += b < 1 ? note('ada', 'one file: 67 MB', 'sand', 0) : note('ada', b < 2 ? 'one for each job' : 'like laser surgery', b < 2 ? 'mint' : 'violet', b);
+      over += b < 1 ? note('ada', 'one file: 67 MB', 'sand', 0) : note('ada', b < 2 ? 'one for each job' : 'the file is gone', b < 2 ? 'mint' : 'violet', b);
       if (at(2)) over += note('model', 'merged', 'violet', 2);
       if (now(1)) { go('am', 'c', 'back'); go('nm', 'a', 'back', { back: true, delay: 1000 }); }
       if (now(2)) go('am', 'c', 'heavy');
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['The model of Nina gets 48 messages and gives no right label. A full training needs 32 gigabytes, more than the 27 in the memory.', 'Nina wears glasses. Beside her frozen model stands an adapter, made of a thin column and a thin row.',
+      ['The model of Nina gets 48 messages and gives no right label. A full training needs 32 gigabytes, more than the 27 in the memory.', 'The model is frozen. Beside it stands an adapter, made of a thin column and a thin row.',
         'The model sees 192 examples, and only the adapter moves. Then 40 of 48 labels are right.', 'With one column and one row, the adapter learns half of the test task. With two pairs, it learns all of it.',
         'The training with LoRA takes about 4 gigabytes, with QLoRA about 1.5, and a real run used almost 15 of 27.', 'The adapter is a file of 67 megabytes. Nina keeps it beside the model, or she merges it into the weights.'][s] };
   }

@@ -3,101 +3,96 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w11d4.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "Too heavy to train",
+   "title": "What a full training moves",
    "beats": [
     {
-     "text": "Nina wants one label for each message, but the model writes a long text."
+     "text": "The label model gets a message, and it sends back a long text."
     },
     {
-     "text": "Full training moves every weight, so the computer keeps notes for each one."
+     "text": "To change this habit, a full training moves every weight and keeps notes for each one."
     },
     {
-     "text": "That needs 32 gigabytes, and her computer can use only about 27.",
-     "say": "That needs thirty-two gigabytes, and her computer can use only about twenty-seven."
+     "text": "These notes need 32 gigabytes, and the memory has 27.",
+     "say": "These notes need thirty-two gigabytes, and the memory has twenty-seven."
     }
    ],
    "rule": [
-    "warn",
-    "Watch out",
-    "Training needs about 16 bytes for each weight. Serving needs 2 or less."
+    "insight",
+    "Key idea",
+    "Training needs about 16 bytes for each weight. Running needs 2 or less."
    ]
   },
   {
    "title": "A small add-on",
    "beats": [
     {
-     "text": "For a bus number far away, Nina gets glasses, and nobody changes her eye."
+     "text": "Nina freezes the model, so no weight moves."
     },
     {
-     "text": "LoRA does the same: the model stays frozen, and a small adapter stands beside it.",
-     "say": "Lora does the same: the model stays frozen, and a small adapter stands beside it."
+     "text": "A small adapter stands beside it, with a thin column B and a thin row A."
     },
     {
-     "text": "The adapter has two thin grids, and their product gives a small correction."
-    }
-   ],
-   "rule": [
-    "insight",
-    "Key idea",
-    "One grid starts at zero, so the training starts with no change."
-   ]
-  },
-  {
-   "title": "Train only the add-on",
-   "beats": [
-    {
-     "text": "The training shows the model 192 messages, each with the right label.",
-     "say": "The training shows the model one hundred ninety-two messages, each with the right label."
-    },
-    {
-     "text": "After each small group, only the numbers of the adapter move."
-    },
-    {
-     "text": "On new messages, 40 of 48 labels are right, and the model itself did not change.",
-     "say": "On new messages, forty of forty-eight labels are right, and the model itself did not change."
+     "text": "B times A is a small correction, and each layer adds it to its result."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Stop when the loss on new messages does not become smaller."
+    "B starts with zeros, so the adapter changes nothing at the start."
    ]
   },
   {
-   "title": "How much the rank holds",
+   "title": "Train it and test it",
    "beats": [
     {
-     "text": "The rank says how many pairs of a column and a row the adapter has."
+     "text": "The model sees 192 messages, each with the right label.",
+     "say": "The model sees one hundred ninety-two messages, each with the right label."
     },
     {
-     "text": "One test task needs two kinds of change, and rank 1 learns only half of it.",
-     "say": "One test task needs two kinds of change, and rank one learns only half of it."
+     "text": "Only the numbers of the adapter move."
     },
     {
-     "text": "Rank 2 learns all of it, and a higher rank only adds more numbers.",
-     "say": "Rank two learns all of it, and a higher rank only adds more numbers."
+     "text": "Then 40 of 48 new messages get the right label.",
+     "say": "Then forty of forty-eight new messages get the right label."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Score the adapter with messages that it never saw."
+   ]
+  },
+  {
+   "title": "How large must it be?",
+   "beats": [
+    {
+     "text": "The rank is the number of pairs in the adapter, and here it is one."
+    },
+    {
+     "text": "This test task needs two kinds of change, so rank 1 learns half of it.",
+     "say": "This test task needs two kinds of change, so rank one learns half of it."
+    },
+    {
+     "text": "With a second pair, the adapter learns all of it."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Rank is a limit for what fits. More rank than the task needs does not help."
+    "The rank is a limit. More than the task needs does not help."
    ]
   },
   {
-   "title": "Now the training fits",
+   "title": "Now it fits",
    "beats": [
     {
-     "text": "The frozen weights need no notes, so LoRA needs only about 4 gigabytes.",
-     "say": "The frozen weights need no notes, so Lora needs only about four gigabytes."
+     "text": "The frozen weights have no notes, so they fill only a small part of the memory."
     },
     {
-     "text": "QLoRA also stores the frozen weights in 4 bits, and it needs about 1.5.",
-     "say": "Q Lora also stores the frozen weights in four bits, and it needs about one and a half."
+     "text": "With a base in 4 bits, the weights get even smaller."
     },
     {
-     "text": "The results inside the layers come on top, so a real run used almost 15.",
-     "say": "The results inside the layers come on top, so a real run used almost fifteen."
+     "text": "The results between the layers need the largest part, and it still fits."
     }
    ],
    "rule": [
@@ -107,22 +102,22 @@
    ]
   },
   {
-   "title": "Keep it or merge it",
+   "title": "One small file in your app",
    "beats": [
     {
-     "text": "The adapter is one small file, and it works only with its own model."
+     "text": "The adapter leaves the training as one small file."
     },
     {
-     "text": "Nina can keep it beside the model, so one model can do many jobs."
+     "text": "The app loads the model with this file, and another job can bring another file."
     },
     {
-     "text": "Or she adds it to the weights one time, and this is called a merge."
+     "text": "A merge writes the correction into the weights, and the file is gone."
     }
    ],
    "rule": [
-    "next",
-    "Rule",
-    "Try a longer prompt before you train. In our test, it got 37 of 48, and the adapter got 40."
+    "warn",
+    "Watch out",
+    "Use an adapter only with the exact model that it was trained with."
    ]
   }
  ]

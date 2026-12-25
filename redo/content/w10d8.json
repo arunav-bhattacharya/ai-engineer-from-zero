@@ -40,87 +40,67 @@
   {
    "h": "An answer in named events",
    "q": "The answer arrives in pieces. How does the page know what each piece is?",
-   "body": "Mia asks: \"When does AutoPay run?\" The server gives each piece of the reply a name, so the page knows what to do with it. One answer from `w10/app.py` on our test Mac:\n\n```text\nevent: start     {\"request_id\": \"8e0ff1602382\", \"trace_id\": \"8e0ff1602382\", \"thread_id\": \"t-demo-1\"}\nevent: status    {\"text\": \"Searching the help docs\"}\nevent: sources   [4 numbered chunks, each with a title and its text]\nevent: status    {\"text\": \"Writing from 4 sources\"}\nevent: token     \"Auto\"        (30 token events in all)\nevent: done      {\"refused\": false, \"cited\": [2], \"best_score\": 0.824, \"weak\": false}\n```\n\nThe trace id names the full record of the request in the logs (w10d1). The `done` event tells the page how the answer ended:\n\n| Field | What it says |\n|---|---|\n| `refused` | The answer holds the refusal sentence |\n| `cited` | The source numbers that the answer uses |\n| `weak` | The best match is under 0.6, or the answer cites no source |\n\nIn three runs, the first word came after 59 to 143 ms, and `done` after 0.47 to 0.73 s.\n\nThen Mia asks: \"and on weekends?\" Alone, these words do not name AutoPay. So the server keeps the last six messages of each thread, and a small model call rewrites the follow-up (w06d3). It made an AutoPay question in three runs of three, and each answer cited `autopay.md > When AutoPay runs`. The rewrite added about 0.3 s before the sources. In a new thread, the same words found the cutoff docs, and the answer told when payments post.",
+   "body": "By its name. A customer asks: \"When does AutoPay run?\" One answer from `w10/app.py` on our test Mac:\n\n```text\nevent: start     {\"request_id\": \"8e0ff1602382\", \"trace_id\": \"8e0ff1602382\", \"thread_id\": \"t-demo-1\"}\nevent: status    {\"text\": \"Searching the help docs\"}\nevent: sources   [4 numbered chunks, each with a title and its text]\nevent: status    {\"text\": \"Writing from 4 sources\"}\nevent: token     \"Auto\"        (30 token events in all)\nevent: done      {\"refused\": false, \"cited\": [2], \"best_score\": 0.824, \"weak\": false}\n```\n\nThe trace id names the full record of the request in the logs (w10d1). The `done` event tells the page how the answer ended:\n\n| Field | What it says |\n|---|---|\n| `refused` | The answer holds the refusal sentence |\n| `cited` | The source numbers that the answer uses |\n| `weak` | The best match is under 0.6, or the answer cites no source |\n\nIn three runs, the first word came after 59 to 143 ms, and `done` after 0.47 to 0.73 s.\n\n`st.write_stream` of Streamlit takes only text, and the server sends six kinds of event. So the generator `text_only()` in `ui/app.py` sorts them. The tokens go to `st.write_stream`, and each status text goes to the status box. The turn keeps the sources and the `done` data.\n\n| Chat piece | Its job |\n|---|---|\n| `st.chat_message` | Draws one bubble |\n| `st.chat_input` | The message box. With `submit_mode=\"stop\"`, its send button becomes a stop button while an answer streams |\n| `st.write_stream` | Shows the pieces of a generator as they arrive |\n| `st.status` | A box with a label that the code can change |",
    "refs": [
     {
      "title": "Server-Sent Events (FastAPI docs)",
      "url": "https://fastapi.tiangolo.com/tutorial/server-sent-events/",
-     "kind": "docs"
-    }
-   ],
-   "fig": {
-    "id": "thread",
-    "title": "The same follow-up finds the AutoPay doc only inside its thread",
-    "lead": "\"and on weekends?\", sent twice to the same server.",
-    "caption": "Real runs on our test Mac, qwen3.5:4b. The rewrite text changed from run to run, and the found doc did not."
-   },
-   "try": {
-    "title": "Watch the named events with curl",
-    "minutes": 5,
-    "steps": [
-     "Open the Ollama app. Start the server: `uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000`. It uses the index from `uv run python -m rag.ingest`.",
-     "In a second tab, run `curl -sN localhost:8000/ask/stream -H 'Content-Type: application/json' -d '{\"question\": \"When does AutoPay run?\", \"thread_id\": \"t-demo-1\"}'`.",
-     "Run the same command with the question `and on weekends?`. Keep the thread id `t-demo-1`.",
-     "Run it once more with `and on weekends?` and the thread id `t-demo-2`."
-    ],
-    "expect": "On our test Mac: `start`, `status`, `sources`, a second `status`, 30 `token` events and `done` with `\"cited\": [2]`. In `t-demo-1` the follow-up gets a `Searched for:` status with an AutoPay question, and the answer says that AutoPay runs the business day before. In `t-demo-2` it gets no rewrite, and the answer tells when payments post."
-   },
-   "next": "Mia presses stop in the middle of an answer. What happens to the words?",
-   "steps": [
-    1,
-    6
-   ],
-   "still": "5.9"
-  },
-  {
-   "h": "Stop, and keep the words",
-   "q": "Mia presses stop in the middle of an answer. What happens to the words?",
-   "body": "The words stay, and the page must mark them as incomplete. With [Streamlit](https://docs.streamlit.io/develop/api-reference/chat), that mark needs one extra step.\n\nStreamlit turns a Python script into a web page. Each message, vote or click runs `ui/app.py` again from the top. So keep each turn in `st.session_state`, a dictionary that lives as long as the browser tab.\n\n| Chat piece | Its job |\n|---|---|\n| `st.chat_message` | Draws one bubble |\n| `st.chat_input` | The message box. With `submit_mode=\"stop\"`, its send button becomes a stop button while an answer streams |\n| `st.write_stream` | Shows the pieces of a generator as they arrive |\n| `st.status` | A box with a label that the code can change |\n\n`st.write_stream` takes only text, and the server sends six kinds of event. So the generator `text_only()` sorts them. The tokens go to `st.write_stream`, and each status text goes to the status box. The turn keeps the sources and the `done` data.\n\nA stop ends the script run, so no code after the stream runs. This happened on our test Mac:\n\n1. The stopped answer kept its words, and the status box still said \"Writing from 4 sources\".\n2. The server saw the closed stream, and it wrote the turn as `stopped` after 1.2 s.\n3. After one more message, the page found the turn still marked `running`. It showed \"Stopped. The answer above is incomplete.\" and sent a `stop` event to the server.\n\nStep 3 works only because the page saves each turn before the stream starts.",
-   "refs": [
-    {
-     "title": "st.chat_input (Streamlit docs)",
-     "url": "https://docs.streamlit.io/develop/api-reference/chat/st.chat_input",
      "kind": "docs"
     },
     {
      "title": "st.write_stream (Streamlit docs)",
      "url": "https://docs.streamlit.io/develop/api-reference/write-magic/st.write_stream",
      "kind": "docs"
-    },
-    {
-     "title": "st.status (Streamlit docs)",
-     "url": "https://docs.streamlit.io/develop/api-reference/status/st.status",
-     "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "stop",
-    "title": "The stop note comes on the next run, because the stop ends the script",
-    "lead": "One stopped answer, as the page showed it at two times.",
-    "caption": "From the page on our test Mac, driven by a headless browser. The server wrote the turn as stopped after 1.2 s."
-   },
    "try": {
-    "title": "Watch the script run again",
-    "minutes": 4,
+    "title": "Watch the named events with curl",
+    "minutes": 5,
     "steps": [
-     "Streamlit is in the lab project, so `uv sync` installs it. The labs use version 1.68.0.",
-     "Add one last line to `ui/app.py`: `st.caption(\"script ran at \" + __import__(\"time\").strftime(\"%X\"))`.",
-     "With the API on, start the page: `uv run streamlit run ui/app.py --server.address 127.0.0.1`.",
-     "Ask a question. Wait 5 seconds, click thumbs up, and read the time."
+     "Open the Ollama app. Start the server: `uv run uvicorn w10.app:app --host 127.0.0.1 --port 8000`. It uses the index from `uv run python -m rag.ingest`.",
+     "In a second tab, run `curl -sN localhost:8000/ask/stream -H 'Content-Type: application/json' -d '{\"question\": \"When does AutoPay run?\", \"thread_id\": \"t-demo-1\"}'`."
     ],
-    "expect": "On our test Mac the time changed after the thumbs click, 7 s after the answer. The full script ran again from the top, and the old answer stayed, because it lives in `st.session_state`."
+    "expect": "On our test Mac: `start`, `status`, `sources`, a second `status`, 30 `token` events and `done` with `\"cited\": [2]`."
    },
-   "next": "Now Mia changes the subject. How can she see that the bot understood her question?",
+   "next": "The customer asks a short second question. How does the search understand it?",
    "steps": [
-    7,
-    9
+    1,
+    6
    ],
-   "still": "9.9"
+   "still": "5.98"
   },
   {
-   "h": "Show what it searched for",
-   "q": "Now Mia changes the subject. How can she see that the bot understood her question?",
-   "body": "The page must show the question that the bot searched for. On our test Mac, Mia asked two AutoPay questions in one thread. Then she asked: \"Who won the 1998 football World Cup?\"\n\nThe rewrite made it \"When does AutoPay run if the scheduled date is a weekend or holiday?\", three times of three. The page showed an AutoPay answer with a source chip, for a question that she did not ask.\n\nSo `keeps_words()` in `w10/app.py` checks the rewrite. Each word of the question with four letters or more must still be in it. If the rewrite lacks one, the server searches the question itself. The football question then scored 0.434, under the gate of 0.5, and got the refusal, three times of three.\n\nThe check has a limit. \"How much is the late fee?\" kept its words, and its search still got AutoPay words added. So when a rewrite changes the question, the server sends the status `Searched for:` with the new question. The trace keeps it as `search_query`.\n\nFour rules make the page honest:\n\n1. Show the search question and only the cited chunks, so [2] in the text matches the chip [2].\n2. Let users stop. The stop closes the stream, and the server stops the model (w10d6).\n3. Show a refusal as a calm note, and an error with its request id. Never show an empty bubble.\n4. Warn in words, with no score. The [People + AI Guidebook](https://pair.withgoogle.com/chapter/explainability-trust/) says that \"numeric confidence indicators are risky\".\n\n| Ending | What we saw on our test Mac |\n|---|---|\n| Refusal, as the first question of a thread | After 23 to 26 ms, with no model call. Later in a thread, the rewrite runs first: about 0.3 s more |\n| Error: `w10/cut_proxy.py` cut the stream after 8 tokens | \"AutoPay runs 2 days before the due\" stayed, with the request id and no thumbs |\n| Weak answer | None in our runs, so only the page test shows this warning |\n\nThe caption under the title says that the user chats with an AI. Article 50 of the [EU AI Act](https://artificialintelligenceact.eu/article/50/) asks for this notice (w10d4).",
+   "h": "The question behind the answer",
+   "q": "The customer asks a short second question. How does the search understand it?",
+   "body": "The server rewrites it into a full question, and then it checks the rewrite. \"And on weekends?\" does not name AutoPay. So the server keeps the last six messages of each thread, and a small model call rewrites the follow-up (w06d3).\n\nIt made an AutoPay question in three runs of three, and each answer cited `autopay.md > When AutoPay runs`. The rewrite added about 0.3 s before the sources. In a new thread, the same words found the cutoff docs, and the answer told when payments post.\n\nThe same step can also do harm. After two AutoPay questions, \"Who won the 1998 football World Cup?\" became \"When does AutoPay run if the scheduled date is a weekend or holiday?\". The page showed an AutoPay answer with a source chip.\n\nSo `keeps_words()` in `w10/app.py` compares the two questions. It takes the words with four letters or more, and it leaves out common words such as \"what\" and \"when\". If the rewrite lacks one word, the server searches the question itself. Search gives each help page a score, and the best one decides:\n\n- Under 0.5: the bot refuses. The football question scored 0.434.\n- From 0.5 to 0.6: the bot answers, and the page shows a warning.\n- Over 0.6: a normal answer. The AutoPay question scored 0.824.\n\nThe check finds only lost words, and not added ones. \"How much is the late fee?\" kept all its words, but the model added AutoPay to it. So when a rewrite changes the question, the server sends the status `Searched for:` with the new question. The trace keeps it as `search_query`.",
+   "refs": [],
+   "try": {
+    "title": "Send a short second question",
+    "minutes": 4,
+    "steps": [
+     "Run the same command with the question `and on weekends?`. Keep the thread id `t-demo-1`.",
+     "Run it once more with `and on weekends?` and the thread id `t-demo-2`."
+    ],
+    "expect": "In `t-demo-1` the follow-up gets a `Searched for:` status with an AutoPay question, and the answer says that AutoPay runs the business day before. In `t-demo-2` the thread is empty, so it gets no rewrite, and the answer tells when payments post."
+   },
+   "next": "An answer can also fail, or come from a weak source. How does the customer see this?",
+   "steps": [
+    7,
+    8
+   ],
+   "still": "8.98",
+   "fig": {
+    "id": "thread",
+    "title": "The same follow-up finds the AutoPay doc only inside its thread",
+    "lead": "\"and on weekends?\", sent twice to the same server.",
+    "caption": "Real runs on our test Mac, qwen3.5:4b. The rewrite text changed from run to run, and the found doc did not.",
+    "why": "the two documents and the two answers, side by side; the film names only right and wrong"
+   }
+  },
+  {
+   "h": "Four endings, four looks",
+   "q": "An answer can also fail, or come from a weak source. How does the customer see this?",
+   "body": "Each ending has its own look, and the `done` or `error` event picks it. In Streamlit, these are different elements:\n\n| Ending | Element | What we saw on our test Mac |\n|---|---|---|\n| Refused | `st.info`, a calm blue note | As the first question of a thread, after 23 to 26 ms, with no model call. Later in a thread, the rewrite runs first: about 0.3 s more |\n| Error | `st.error`, with the request id | `w10/cut_proxy.py` cut the stream after 8 tokens. \"AutoPay runs 2 days before the due\" stayed, and the page showed no thumbs |\n| Weak | `st.warning` | None in our runs, so only the page test shows this warning |\n\nThe [People + AI Guidebook](https://pair.withgoogle.com/chapter/explainability-trust/) says that \"numeric confidence indicators are risky\". So the warning has no number.\n\nThe caption under the title says that the user chats with an AI. Article 50 of the [EU AI Act](https://artificialintelligenceact.eu/article/50/) asks for this notice (w10d4).",
    "refs": [
     {
      "title": "Explainability + Trust (People + AI Guidebook)",
@@ -133,34 +113,69 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "rewrite",
-    "title": "With no check, the rewrite answered an AutoPay question that Mia did not ask",
-    "lead": "\"Who won the 1998 football World Cup?\", after two AutoPay turns in one thread.",
-    "caption": "Three runs each on our test Mac, qwen3.5:4b. Each run of a version gave the same result."
-   },
    "try": {
-    "title": "Make each ending appear",
-    "minutes": 5,
+    "title": "Make a refusal appear",
+    "minutes": 3,
     "steps": [
      "Run the page tests, with no server and no model: `uv run pytest ui -q`.",
-     "On the page, ask \"When does AutoPay run?\", then \"Who won the 1998 football World Cup?\" in the same chat.",
+     "On the page, ask \"When does AutoPay run?\", then \"Who won the 1998 football World Cup?\" in the same chat."
+    ],
+    "expect": "`5 passed`. The football question gets a calm blue note: the help docs do not cover it, and no source chip."
+   },
+   "next": "The customer presses stop in the middle of an answer. What happens to the words?",
+   "steps": [
+    9,
+    9
+   ],
+   "still": "9.98"
+  },
+  {
+   "h": "Stop, and keep the words",
+   "q": "The customer presses stop in the middle of an answer. What happens to the words?",
+   "body": "The words stay, and the page must mark them as incomplete. With [Streamlit](https://docs.streamlit.io/develop/api-reference/chat), that mark needs one extra step.\n\nEach message, vote or click runs `ui/app.py` again from the top. So keep each turn in `st.session_state`, a dictionary that lives as long as the browser tab.\n\nThe code adds each token to `turn[\"answer\"]`, so the words of a stopped answer are already saved.\n\nA stop ends the script run, so no code after the stream runs. This happened on our test Mac:\n\n1. The stopped answer kept its words, and the status box still said \"Writing from 4 sources\".\n2. The server saw the closed stream, and it wrote the turn as `stopped`, 1.2 s after the click.\n3. After one more message, the page found the turn still marked `running`. It showed \"Stopped. The answer above is incomplete.\" and sent a `stop` event to the server.\n\nTwo files now know about the stop. The server writes the status `stopped` into `traces.jsonl`, and the page sends the `stop` event for `events.jsonl`.",
+   "refs": [
+    {
+     "title": "st.chat_input (Streamlit docs)",
+     "url": "https://docs.streamlit.io/develop/api-reference/chat/st.chat_input",
+     "kind": "docs"
+    },
+    {
+     "title": "st.status (Streamlit docs)",
+     "url": "https://docs.streamlit.io/develop/api-reference/status/st.status",
+     "kind": "docs"
+    }
+   ],
+   "fig": {
+    "id": "stop",
+    "title": "The stop note comes on the next run, because the stop ends the script",
+    "lead": "One stopped answer, as the page showed it at two times.",
+    "caption": "From the page on our test Mac, driven by a headless browser. The server wrote the turn as stopped after 1.2 s.",
+    "why": "the page at two times, side by side; the film shows only the code between them"
+   },
+   "try": {
+    "title": "Watch the script run again",
+    "minutes": 6,
+    "steps": [
+     "Streamlit is in the lab project, so `uv sync` installs it. The labs use version 1.68.0.",
+     "Add one last line to `ui/app.py`: `st.caption(\"script ran at \" + __import__(\"time\").strftime(\"%X\"))`.",
+     "With the API on, start the page: `uv run streamlit run ui/app.py --server.address 127.0.0.1`.",
+     "Ask a question. Wait 5 seconds, click thumbs up, and read the time.",
      "Ask for a long answer, such as everything about AutoPay. Press the stop button while it streams.",
      "Send one more message, and look at the stopped answer."
     ],
-    "expect": "`5 passed`. The football question gets a calm blue note: the help docs do not cover it, and no source chip. The stopped answer keeps its words, and after the next message it shows \"Stopped. The answer above is incomplete.\""
+    "expect": "On our test Mac the time changed after the thumbs click, 7 s after the answer. The full script ran again from the top, and the old answer stayed, because it lives in `st.session_state`. The stopped answer keeps its words, and after the next message it shows \"Stopped. The answer above is incomplete.\""
    },
    "next": "One answer is still wrong. How does a thumbs down lead you to the cause?",
    "steps": [
     10,
-    12
+    10
    ],
-   "still": "12.9"
+   "still": "10.98"
   },
   {
    "h": "From a vote to a test",
    "q": "One answer is still wrong. How does a thumbs down lead you to the cause?",
-   "body": "The vote of Mia carries the trace id of the answer, so it leads to the full record. The server makes one trace id for each request and sends it in the `start` event. Three files use it, with one JSON record on each line:\n\n| File | What one line holds |\n|---|---|\n| `traces.jsonl` | One turn: the thread id, the search query, the chunk names, and the status `ok`, `error` or `stopped` |\n| `feedback.jsonl` | One vote: `trace_id`, `thread_id`, `score` and `comment` |\n| `events.jsonl` | One quiet signal from the page, such as `stop` or `regenerate` |\n\n[`st.feedback(\"thumbs\")`](https://docs.streamlit.io/develop/api-reference/widgets/st.feedback) returns 1 for thumbs up and 0 for thumbs down. Its `on_change` callback posts the vote to `/feedback`. The thumbs show only after an answer ends with `done`.\n\nWith the trace id, you find the question, the chunks and the answer. Then make the question an eval case, as in the worked example.\n\nBefore a question goes to the model or to a log, `mask_pii` from w10d4 hides card numbers. On our test Mac, \"My card 4111 1111 1111 1111 ...\" went into the trace as \"My card [CARD ending 1111] ...\".\n\nTell people how their feedback helps them, says the [Feedback + Control chapter](https://pair.withgoogle.com/chapter/feedback-controls/). The page of this lesson sends no copy event, because a copy happens in the browser. A plain HTML page with a small script can log it.",
+   "body": "It carries the trace id of the answer, so it leads to the full record. The server makes one trace id for each request and sends it in the `start` event. Three files use it, with one JSON record on each line:\n\n| File | What one line holds |\n|---|---|\n| `traces.jsonl` | One turn: the thread id, the search query, the chunk names, and the status `ok`, `error` or `stopped` |\n| `feedback.jsonl` | One vote: `trace_id`, `thread_id`, `score` and `comment` |\n| `events.jsonl` | One quiet signal from the page, such as `stop` or `regenerate` |\n\n[`st.feedback(\"thumbs\")`](https://docs.streamlit.io/develop/api-reference/widgets/st.feedback) returns 1 for thumbs up and 0 for thumbs down. Its `on_change` callback posts the vote to `/feedback`. The thumbs show only after an answer ends with `done`.\n\nWith the trace id, you find the question, the chunks and the answer. Then make the question an eval case. The worked example does this for the crypto question, with trace `0ea6f2864189`.\n\nOne trap: the eval suite calls `rag/ask.py` with temperature 0, so the model gives almost the same answer each time. The page streams with the default temperature, and there the answers change. So the new case passed 5 of 5, although the page made the mistake in 1 of 31 runs. Give both the same setting, and run a rare mistake more often than five times.\n\nBefore a question goes to the model or to a log, `mask_pii` from w10d4 hides card numbers. On our test Mac, \"My card 4111 1111 1111 1111 ...\" went into the trace as \"My card [CARD ending 1111] ...\".\n\nTell people how their feedback helps them, says the [Feedback + Control chapter](https://pair.withgoogle.com/chapter/feedback-controls/). The page of this lesson sends no copy event, because a copy happens in the browser. A plain HTML page with a small script can log it.",
    "refs": [
     {
      "title": "Collect user feedback about LLM responses (Streamlit tutorial)",
@@ -173,12 +188,6 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "vote",
-    "title": "One trace id leads from a thumbs down to the chunks, the answer and a new eval case",
-    "lead": "The real vote of the worked example, file by file.",
-    "caption": "Trace 0ea6f2864189 on our test Mac. The question was \"How do I add a crypto wallet?\"."
-   },
    "try": {
     "title": "Click thumbs down and find the trace",
     "minutes": 4,
@@ -191,10 +200,10 @@
    },
    "next": "What stays the same if you choose another page for your customers?",
    "steps": [
-    13,
-    15
+    11,
+    12
    ],
-   "still": "15.9"
+   "still": "12.98"
   },
   {
    "h": "One stream, many pages",
@@ -220,12 +229,30 @@
     ],
     "expect": "On our test Mac it printed `[request 3de44c47d947]`, the AutoPay answer with [2], and `exit 0`. The event contract is the interface, so an old client and a new page can use one server."
    },
-   "next": "The page and the server can now change one at a time. So who stops a change that makes the answers worse? In w10d9, a pipeline tests each change before Mia sees it.",
+   "next": "Which habits make a chat page honest?",
    "steps": [
-    16,
-    18
+    13,
+    13
    ],
-   "still": "17.9"
+   "still": "13.98"
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "Which habits make a chat page honest?",
+   "steps": [
+    14,
+    15
+   ],
+   "still": "14.98",
+   "refs": [
+    {
+     "title": "Collect user feedback about LLM responses (Streamlit tutorial)",
+     "url": "https://docs.streamlit.io/develop/tutorials/chat-and-llm-apps/chat-response-feedback",
+     "kind": "docs"
+    }
+   ],
+   "next": "The page and the server can now change one at a time. So who stops a change that makes the answers worse? In w10d9, a pipeline tests each change before a customer sees it.",
+   "body": "Each habit is one line in the code of this lesson:\n\n| Do | How |\n|---|---|\n| Show only the sources that the answer cites | `if s[\"n\"] in turn[\"cited\"]` |\n| Show the stop button | `st.chat_input(…, submit_mode=\"stop\")` |\n| Save the turn first | `ss.turns.append(turn)`, before `st.write_stream` |\n| Hide card numbers | `mask_pii(body.question)`, before the search and the log |\n\n| Do not | Why |\n|---|---|\n| Let a lost vote break the chat | `post()` catches the error and shows a short message |\n| Show thumbs under a stopped answer | The vote says nothing about the full answer |\n| Trust a thread id as a key | Each person who learns it can read the thread. Tie it to the login |\n\nNext action: do the task below, and add a comment box to the vote."
   }
  ],
  "analogy": "The chat page is like the counter at a pharmacy. The pharmacist hands over the medicine with a label that says what it is and where it came from: the source chip. She says \"still checking\" while she works: the status line. She says it when she cannot fill a prescription: the refusal. She gives you a ticket number, so a complaint leads back to the order: the trace id. The analogy breaks in one place: a pharmacist checks before she hands anything over, and a streaming bot shows words before its checks end.",
@@ -235,7 +262,7 @@
   "title": "Follow one thumbs down to a new eval case",
   "steps": [
    {
-    "say": "Mia asks \"How do I add a crypto wallet?\". The answer streams in and cites [4]. It says that she can pay with a credit card or a gift card. She clicks thumbs down, and the page posts the vote with the trace id from the `start` event.",
+    "say": "A customer asks \"How do I add a crypto wallet?\". The answer streams in and cites [4]. It says that the customer can pay with a credit card or a gift card. The customer clicks thumbs down, and the page posts the vote with the trace id from the `start` event.",
     "code": "{\"ts\": 1797419826, \"trace_id\": \"0ea6f2864189\", \"thread_id\": \"t-eabcd1\", \"score\": 0, \"comment\": \"\"}\n",
     "lang": "json"
    },
@@ -335,7 +362,7 @@
    "why": "Streamlit runs the script again after each interaction, and an `on_change` callback runs before the rest of the app. On our test Mac the caption time changed after a thumbs click."
   },
   {
-   "q": "After two AutoPay turns, Mia asks \"Who won the 1998 football World Cup?\" in the same thread. With no check on the rewrite, what did the server do on our test Mac?",
+   "q": "After two AutoPay turns, a customer asks \"Who won the 1998 football World Cup?\" in the same thread. With no check on the rewrite, what did the server do on our test Mac?",
    "options": [
     "It refused at gate 1, because the question is off topic",
     "It answered an AutoPay question, with a source chip",
@@ -393,17 +420,19 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Which named events a chat page needs",
-   "Why a stopped answer keeps its words, and how it gets its mark",
-   "How a rewrite can answer a question that nobody asked",
-   "How a thumbs down leads to its trace and to a test",
-   "Which page to choose for which users"
+   "How named events carry an answer",
+   "Why the page shows what the bot searched for",
+   "How each ending gets its own look",
+   "How to stop an answer and keep its words",
+   "How a vote leads to the cause",
+   "Which page fits which users",
+   "Which habits make a chat page honest"
   ],
   "steps": [
    {
     "t": "An answer in named events",
     "sec": 0,
-    "b": "Mia asks the help chat of Acme BillPay: when does AutoPay run? The server sends named events: first the start, then the sources that it found. The words come as tokens, and a done event says how the answer ended. Mia asks: and on weekends? The thread holds her first question, so the search works.",
+    "b": "A customer asks the help chat: when does AutoPay run? The server sends named events: first the start, then the sources that it found. The words come as tokens, and a done event says how the answer ended.",
     "c": [
      "insight",
      "Key idea",
@@ -411,9 +440,29 @@
     ]
    },
    {
-    "t": "Stop, and keep the words",
+    "t": "The question behind the answer",
     "sec": 1,
-    "b": "Each click runs the script of the page again, so the page saves every turn. A long answer streams, Mia has what she needs, and she presses stop. The words stay, and the server sees the closed stream and stops the model. On her next message, the page marks the old answer as stopped.",
+    "b": "The next message is short: and on weekends? The thread holds the first question. Then a football question comes, and the rewrite turns it into an AutoPay question. A check finds no football in the rewrite, so the server searches the first words. The help docs do not cover it, and the page shows a calm note.",
+    "c": [
+     "warn",
+     "The trap",
+     "A source under an answer does not prove that the bot understood the question."
+    ]
+   },
+   {
+    "t": "Four endings, four looks",
+    "sec": 2,
+    "b": "A refusal is a blue note, and the model writes no answer. A cut stream is a red box, and the request id is in it. A weak source is a yellow warning, with no number.",
+    "c": [
+     "tip",
+     "Rule",
+     "Never show an empty bubble."
+    ]
+   },
+   {
+    "t": "Stop, and keep the words",
+    "sec": 3,
+    "b": "Each click runs the script of the page again, so the page saves every turn. A long answer streams, and the customer presses stop. The words stay, and the server sees the closed stream and stops the model. At the next message, the page marks the old answer as stopped.",
     "c": [
      "tip",
      "Rule",
@@ -421,19 +470,9 @@
     ]
    },
    {
-    "t": "Show what it searched for",
-    "sec": 2,
-    "b": "In the same chat, Mia asks who won the football World Cup. The server rewrites it into an AutoPay question, and the answer looks sure. A check finds no football in the rewrite, so the server searches her own question. The help docs do not cover it, and Mia gets a calm note.",
-    "c": [
-     "warn",
-     "The trap",
-     "The answer had a source, and it answered a question that Mia did not ask."
-    ]
-   },
-   {
     "t": "From a vote to a test",
-    "sec": 3,
-    "b": "Mia asks about a crypto wallet, and the wrong reply gets a thumbs down. Her vote goes to the logs, with the trace id of that answer. The trace shows the right help text, so the model turned it around. Her question becomes a test, and the right reply is a refusal.",
+    "sec": 4,
+    "b": "A wrong reply about a crypto wallet gets a thumbs down. The vote goes to the logs, with the trace id of that answer. The trace shows the right help text, so the model turned it around. The question becomes a test, and the right reply is a refusal.",
     "c": [
      "tip",
      "Rule",
@@ -442,17 +481,27 @@
    },
    {
     "t": "One stream, many pages",
-    "sec": 4,
-    "b": "The old command line client reads the new stream with no change. A plain HTML page can read it too, and you control its full design. So you can give Mia another page, and the server stays the same.",
+    "sec": 5,
+    "b": "The old command line client reads the new stream with no change. A plain HTML page can read it too, and you control its full design. So you can change the page, and the server stays the same.",
     "c": [
      "next",
      "Rule",
      "Choose the page by its users. Keep the event stream as the interface."
     ]
+   },
+   {
+    "t": "Dos and don’ts",
+    "sec": 6,
+    "b": "The page shows only the sources that the answer cites. A card number is hidden before the search, the model and the log see it. A vote that gets lost must not break the chat.",
+    "c": [
+     "next",
+     "Rule",
+     "Show what the bot did, also when it did not go well."
+    ]
    }
   ]
  },
- "lead": "Mia asks the help chat of Acme BillPay when AutoPay runs. The bot can answer, but Mia sees only what the page shows. If the page hides how an answer ended, she can trust a wrong one.",
+ "lead": "A customer asks the help chat about football, and gets a sure answer about payments. The bot changed the question, and the page did not say it. In this lesson, you build a chat page that shows what the bot did.",
  "form": "one-video",
  "video": "w10d8-concept"
 }

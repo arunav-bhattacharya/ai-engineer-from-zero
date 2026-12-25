@@ -1,108 +1,119 @@
-/* w11d2 · Running models locally: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w11d2.tour.json). Jack -(V)-> his laptop -(V)-> the memory, a tray of 16 GB; the model file -> the memory. The place `side` below the
-   laptop changes: the private list, the size chart, the test questions, a long text, Ollama, the network port. One cell of the tray is 2 GB (phone: 3.2 GB). */
+/* w11d2 · Running models locally: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w11d2.tour.json). A star, with the engine of w00s: the laptop or its memory in the middle, and four places around it:
+   `tl`, `tr`, `bl`, `br`. A person or the cloud stands at `tr`. Each step is data: objects, links and beats. */
 (function () {
-  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say, LAP = .6;   // LAP: the size of the laptop
-  // ask: the bubble of Jack, [x, y, wrap width, tail]. mem: the name of the memory, and its note 23 lower (note: another place). side: the left edge of the note of `side`; on the phone it stands under the name.
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  // ask, bot: the bubble of the person at `tr` and of the app, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-262, -208, 492, 352], cap: 8, jack: [-210, 32], lap: [-126, -10], tray: [28, -87], file: [168, -157], side: [-28, 39],
-      ask: [-168, -96, 150, 'bl'], mem: [92, -32], note: [92, -9], sideNote: 14 },
-    phone: { viewBox: [-170, -206, 360, 400], cap: 5, jack: [-110, 63], lap: [-26, 21], tray: [92, -38], file: [-26, -97], side: [72, 70],
-      ask: [-76, 168, 120, 'tl'], mem: [112, 10], note: [98, -102] }
+    wide: { viewBox: [-278, -152, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'], bot: [10, -126, 180, 'none'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'], bot: [14, -128, 140, 'none'] }
   };
-  var STEPS = ['Too large for the laptop', 'Fewer bits for each weight', 'Smaller, faster, almost as good', 'Room for the open chat', 'Run it on your Mac', 'Keep the server private']
-    .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3, 3];
-  var SIDE = [['docs', 'His list'], ['form', 'Size chart'], ['form', 'Questions'], ['docs', 'Long text'], ['block', 'Ollama'], ['gate', 'Port 11434']];
-  var HOT = [[['jl', 'sl'], [], ['fm']], [['sl'], [], ['fm']], [['fm'], ['fm'], ['sl']], [['lm'], ['sl', 'lm'], ['lm']], [['sl', 'fm'], ['sl'], ['lm']], [['sl'], ['sl'], ['jl']]];
-  var HI = [[['jack', 'side'], ['file'], ['mem']], [['side'], ['file'], ['mem']], [['mem'], ['file'], ['side']], [['mem'], ['side'], ['mem']], [['side'], ['mem'], ['mem']], [['side'], ['side'], ['jack']]];
-  // what stands in the memory, in gigabytes, front to back: the other programs, the weights, the KV cache
-  var OTHER = [2, 'slab'], MEM = [
-    [[OTHER], [OTHER], [OTHER, [16, 'blue']]], [[OTHER], [OTHER], [OTHER, [5, 'green']]],
-    [[OTHER, [5, 'green']], [OTHER, [5, 'green']], [OTHER, [5, 'green']]],
-    [[OTHER, [5, 'green'], [1, 'yellow']], [OTHER, [5, 'green'], [4.3, 'yellow']], [OTHER, [5, 'green'], [4.3, 'yellow']]],
-    [[OTHER, [5, 'green'], [1, 'yellow']], [OTHER], [OTHER, [13, 'green'], [4.3, 'yellow']]],
-    [[OTHER, [5, 'green'], [1, 'yellow']], [OTHER, [5, 'green'], [1, 'yellow']], [OTHER, [5, 'green'], [1, 'yellow']]]
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], shelf: ['shelf', 'Shelf', 66],
+    ledger: ['ledger', 'Ledger', 34], tool: ['tool', 'Tool', 38], gpu: ['gpu', 'Gpu', 40], box: ['container', 'Container', 40] };
+  var DOC = ['Doctor', 'person', { role: 'person', cut: 'short', hair: '#8C9099', shirt: '#C6D1E3', skin: 'light' }], JACK = ['Jack', 'person', { role: 'person', cut: 'short', hair: '#C9A15E', shirt: '#A06A48', skin: 'light' }];
+  var LLM = ['Model', 'model'];
+  var r = function (label, mark) { return { label: label, mark: mark }; };
+  var STEP = [
+    { t: 'Too large for the laptop', obj: { hub: ['Laptop', 'gpu'], tr: DOC, tl: ['16 bits', 'box'], bl: ['4 bits', 'box', { mat: 'green' }], br: ['Memory', 'form', { rows: [r('system', 'ok'), r('model'), r('chat')] }] },
+      links: [['dl', 'tr', 'hub'], ['al', 'tl', 'hub'], ['bl2', 'bl', 'hub'], ['lm', 'hub', 'br', 'both']],
+      label: 'A model stands next to a laptop. Each of its weights takes two bytes, and the laptop has no room for it. With half a byte for each weight, it goes in.',
+      beats: [
+        { hi: 'tl hub', hot: 'al', go: [['al', 'req']] },
+        { hi: 'tl br', hot: 'al lm', set: { br: { rows: [r('system', 'ok'), r('model', 'bad'), r('chat')] } }, note: { tl: ['16 GB', 'danger'], br: ['no room', 'danger'] }, go: [['al', 'poison'], ['lm', 'back', 900, 1]] },
+        { hi: 'bl br', hot: 'bl2 lm', set: { br: { rows: [r('system', 'ok'), r('model', 'ok'), r('chat', 'ok')] } }, note: { bl: ['5 GB', 'mint'], br: ['it fits', 'mint'] }, go: [['bl2', 'req'], ['lm', 'write', 800]] }] },
+    { t: 'Fewer bits for each weight', obj: { hub: ['Rounder', 'tool'], tl: ['Weight', 'form', { rows: [r('0.12')] }], bl: ['In the file', 'form', { rows: [r('3')] }], br: ['Scale', 'form', { rows: [r('0.044')] }], tr: ['Comes back', 'form', { rows: [r('0.13')] }] },
+      links: [['wr', 'tl', 'hub'], ['rf', 'hub', 'bl', 'both'], ['rs', 'hub', 'br', 'both'], ['rb', 'hub', 'tr']],
+      label: 'A long number goes into the rounder. A small number and a scale come out. They come back together, and the result is only a little wrong.',
+      beats: [
+        { hi: 'tl hub', hot: 'wr', go: [['wr', 'req']] },
+        { hi: 'bl br', hot: 'rf rs', set: { bl: { rows: [r('3', 'ok')] }, br: { rows: [r('0.044', 'ok')] } }, note: { bl: ['4 bits', 'mint'], br: ['for a group', 'sand'] }, go: [['rf', 'write'], ['rs', 'write', 500]] },
+        { hi: 'tr', hot: 'rf rs rb', set: { tr: { rows: [r('0.13', 'ok')] } }, note: { tr: ['0.01 off', 'sand'] }, go: [['rf', 'back', 0, 1], ['rs', 'back', 300, 1], ['rb', 'req', 1100]] }] },
+    { t: 'Almost as good, and faster', obj: { hub: ['Test', 'app'], tl: ['20 recordings', 'docs'], bl: ['32 bits', 'model'], br: ['8 bits', 'model', { mat: 'green' }], tr: ['Result', 'form', { rows: [r('same text'), r('speed')] }] },
+      links: [['it', 'tl', 'hub'], ['a', 'hub', 'bl', 'both'], ['b', 'hub', 'br', 'both'], ['tr2', 'hub', 'tr']],
+      label: 'The same recordings go to both forms. Both write the same text. The small form also sends its tokens faster.',
+      beats: [
+        { hi: 'tl bl br', hot: 'it a b', go: [['it', 'req'], ['a', 'req', 800], ['b', 'req', 800]] },
+        { hi: 'hub tr', hot: 'a b tr2', set: { tr: { rows: [r('same text', 'ok'), r('speed')] } }, note: { tr: ['20 of 20', 'mint'] }, go: [['a', 'back', 0, 1], ['b', 'back', 0, 1], ['tr2', 'write', 1000]] },
+        { hi: 'br', hot: 'b', set: { tr: { rows: [r('same text', 'ok'), r('speed', 'ok')] } }, note: { br: ['faster', 'mint'] }, go: [['b', 'back', 0, 1], ['b', 'back', 250, 1], ['b', 'back', 500, 1]] }] },
+    { t: 'Read the label', obj: { hub: ['Ollama', 'app'], tr: JACK, tl: ['Label', 'form', { rows: [r('4.5B'), r('nvfp4')] }], bl: ['Rule', 'form', { rows: [r('2.3 GB')] }], br: ['Real file', 'form', { rows: [r('4.0 GB')] }] },
+      links: [['jo', 'tr', 'hub'], ['ol', 'hub', 'tl'], ['or', 'hub', 'bl'], ['of', 'hub', 'br', 'both']],
+      label: 'The label says 4.5B and nvfp4. The rule gives 2.3 gigabytes, and the disk says 4.0. The list of words is the reason: it kept its 16 bits.',
+      beats: [
+        { hi: 'tr tl', hot: 'jo ol', set: { tl: { rows: [r('4.5B', 'ok'), r('nvfp4', 'ok')] } }, go: [['jo', 'req'], ['ol', 'write', 800]] },
+        { hi: 'bl br', hot: 'or of', set: { br: { rows: [r('4.0 GB', 'ok')] } }, note: { bl: ['too small', 'sand'], br: ['4.0 GB', 'mint'] }, go: [['or', 'write'], ['of', 'back', 700, 1]] },
+        { hi: 'br', hot: 'of', note: { br: ['words: 16 bits', 'sand'] }, go: [['of', 'back', 0, 1]] }] },
+    { t: 'Room for the open chat', obj: { hub: ['Memory', 'gpu'], tl: ['Weights', 'box'], tr: ['Short chat', 'docs'], bl: ['Long document', 'docs'], br: ['KV cache', 'shelf'] },
+      links: [['wm', 'tl', 'hub'], ['sm', 'tr', 'hub'], ['lm', 'bl', 'hub'], ['mc', 'hub', 'br', 'both']],
+      label: 'The weights are in the memory, and a short chat needs little room. A long document comes, and the cache grows. At the end, the cache is larger than the weights.',
+      beats: [
+        { hi: 'tl tr', hot: 'wm sm', note: { tl: ['5 GB', 'violet'], br: ['0.5 GB', 'mint'] }, go: [['wm', 'req'], ['sm', 'req', 600]] },
+        { hi: 'bl br', hot: 'lm mc', note: { br: ['4.3 GB', 'sand'] }, go: [['lm', 'req'], ['mc', 'write', 800]] },
+        { hi: 'hub br', hot: 'lm mc', note: { br: ['17 GB', 'danger'] }, go: [['lm', 'poison'], ['mc', 'write', 700], ['mc', 'write', 1000]] }] },
+    { t: 'Start it, and make it fit', obj: { hub: ['Ollama', 'app'], tr: JACK, tl: ['Context', 'form', { rows: [r('32,768')] }], bl: ['GPU', 'gpu'], br: ['CPU', 'gpu'] },
+      links: [['jo', 'tr', 'hub'], ['co', 'tl', 'hub'], ['og', 'hub', 'bl', 'both'], ['oc', 'hub', 'br', 'both']],
+      label: 'The status shows a part on the CPU, and the answer is slow. A shorter context makes the cache small. Now the status says 100 percent GPU.',
+      beats: [
+        { hi: 'br', hot: 'og oc', note: { br: ['slow part', 'danger'] }, go: [['og', 'back', 0, 1], ['oc', 'poison', 500, 1]] },
+        { hi: 'tr tl', hot: 'jo co', set: { tl: { rows: [r('8,192', 'ok')] } }, go: [['jo', 'req'], ['co', 'req', 800]] },
+        { hi: 'bl', hot: 'og', note: { bl: ['100% GPU', 'mint'], br: ['free', 'mint'] }, go: [['og', 'req'], ['og', 'back', 700, 1]] }] },
+    { t: 'Call it from your code', obj: { hub: ['Your app', 'app'], tr: DOC, tl: ['Cloud', 'gpu'], bl: LLM, br: ['Notes', 'docs'] },
+      links: [['da', 'tr', 'hub', 'both'], ['ac', 'hub', 'tl'], ['am', 'hub', 'bl', 'both'], ['an', 'br', 'hub']],
+      label: 'The app sends its question to localhost. The model reads the note next to it. The answer comes back, and the cloud got nothing.',
+      beats: [
+        { hi: 'tr bl', hot: 'da am', note: { bl: ['localhost', 'violet'] }, go: [['da', 'req'], ['am', 'req', 900]] },
+        { hi: 'br', hot: 'an am', go: [['an', 'req'], ['am', 'req', 800]] },
+        { hi: 'tr tl', hot: 'am da', note: { tl: ['got nothing', 'mint'] }, go: [['am', 'back', 0, 1], ['da', 'back', 900, 1]] }] },
+    { t: 'Keep it private, and choose', obj: { hub: ['Ollama', 'app'], tr: ['Stranger', 'person', { role: 'person', cut: 'short', hair: '#4A3A33', shirt: '#6B7280', skin: 'light' }], tl: ['Your app', 'app', { mat: 'purple' }], bl: ['Address', 'form', { rows: [r('127.0.0.1')] }], br: ['Notes', 'docs'] },
+      links: [['so', 'tr', 'hub'], ['ao', 'tl', 'hub', 'both'], ['ad', 'bl', 'hub'], ['on', 'hub', 'br']],
+      label: 'A stranger in the network looks for open servers. With 127.0.0.1, the door is closed. With 0.0.0.0, it is open, and nobody asks for a password.',
+      beats: [
+        { hi: 'tr', hot: 'so', go: [['so', 'poison']] },
+        { hi: 'bl hub', hot: 'ad ao', set: { bl: { rows: [r('127.0.0.1', 'ok')] } }, note: { hub: ['closed', 'mint'] }, go: [['ad', 'req'], ['ao', 'req', 600]] },
+        { hi: 'tr hub', hot: 'ad so', set: { bl: { rows: [r('0.0.0.0', 'bad')] } }, note: { hub: ['open', 'danger'] }, go: [['ad', 'poison'], ['so', 'poison', 700]] }] }
   ];
+  var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var F = FORM[phone ? 'phone' : 'wide'], hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    HI[s][b].forEach(function (k) { hi[k] = true; });
-    var kind = SIDE[s][0], X = F.side[0], Y = F.side[1], small = s > 1 || s === 1 && at(1);
-    var O = { jack: G.person(F.jack[0], F.jack[1]), lap: { x: F.lap[0], y: F.lap[1], a: 84 * LAP, t: 16 * LAP }, mem: G.budget(F.tray[0], F.tray[1], F.cap), file: G.model(F.file[0], F.file[1]),
-      side: kind === 'block' ? G.block(X, Y, 34, 30) : G[kind](X, Y) };
-    var link = function (id, a, z, heads) { return D.Connect(O[a], O[z], { id: id, heads: heads, variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg; };
-    var links = link('jl', 'jack', 'lap', 'both') + link('lm', 'lap', 'mem', 'both') + link('fm', 'file', 'mem', 'end') + link('sl', 'side', 'lap', s > 3 ? 'both' : 'end');
-    var parts = MEM[s][b].map(function (p) { return { n: p[0] * F.cap / 16, mat: p[1] }; }), open = s === 5 && b === 1;
-    var ents = D.Model({ x: O.file.x, y: O.file.y, mat: small ? 'green' : 'blue', highlight: hi.file, glow: hi.file }) +
-      D.Budget({ x: O.mem.x, y: O.mem.y, cap: F.cap, parts: parts, highlight: hi.mem }) +
-      '<g transform="translate(' + O.lap.x + ' ' + O.lap.y + ') scale(' + LAP + ')">' + D.Device({ x: 0, y: 0, screen: 'violet' }) + '</g>' +
-      D.Person({ x: O.jack.x, y: O.jack.y, role: 'customer', cut: 'crop', wears: 'hoodie', hair: '#D0B17A', shirt: '#A9744F', legs: '#4A5568', skin: 'light', face: 'right', highlight: hi.jack }) +
-      (kind === 'docs' ? D.Docs({ x: X, y: Y, count: s ? 9 : null, highlight: hi.side }) :
-        kind === 'form' ? D.Form({ x: X, y: Y, rows: s === 1 ? [{ label: 'S' }, { label: 'M' }, { label: 'L' }] : [{ mark: 'ok' }, { mark: 'ok' }, { mark: 'bad' }, { mark: 'ok' }], highlight: hi.side }) :
-          kind === 'block' ? D.Block({ x: X, y: Y, a: 34, t: 30, mat: 'purple', icon: 'server', highlight: hi.side }) : D.Gate({ x: X, y: Y, state: open ? 'open' : 'closed', highlight: hi.side }));
-    var name = function (k, text) { return P({ x: O[k].x, y: G.under(O[k]), text: text, tone: hi[k] ? 'mint' : 'plain' }); };
-    var over = name('jack', 'Jack') + name('lap', 'His laptop') + name('file', 'Model file') + name('side', SIDE[s][1]) + P({ x: F.mem[0], y: F.mem[1], text: 'Memory', tone: hi.mem ? 'mint' : 'plain' });
-    var pk = '', anims = [], wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
-    var say = function (text, k) { return S({ x: F.ask[0], y: F.ask[1], text: text, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: now(k) }); };
-    var note = function (k, text, tone, from) {
-      var o = O[k], x = o.x, y = G.under(o) + 23;
-      if (k === 'mem') { x = F.note[0]; y = F.note[1]; }
-      if (k === 'side' && !phone) { x = o.x + (kind === 'form' ? 26 : 34) + F.sideNote + (kind === 'gate' && !open ? 12 : 0) + wide(text) / 2; y = o.y + (kind === 'form' || kind === 'gate' ? 24 : 12); }
-      if (k === 'file') y = o.y - (phone ? 40 : 34);
-      if (phone) x = Math.max(-168 + wide(text) / 2, Math.min(168 - wide(text) / 2, x));
-      return '<g class="' + (now(from) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>';
-    };
-    var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };
-    if (s === 0) {
-      over += say('Who cannot eat nuts?', 0) + note('side', 'must not leave', 'violet', 0);
-      if (at(1)) over += note('file', '2 bytes each', 'sand', 1);
-      if (at(2)) over += note('mem', 'too large: 16 GB', 'danger', 2);
-      if (now(0)) go('jl', 'q', 'req');
-      if (now(2)) go('fm', 'w', 'heavy');
-    }
-    if (s === 1) {
-      over += note('side', 'only S, M or L', 'mint', 0);
-      if (at(1)) over += note('file', '0.12 becomes 3', 'violet', 1);
-      if (at(2)) over += note('mem', 'back: about 0.13', 'danger', 2);
-      if (now(0)) go('sl', 'c', 'msg');
-      if (now(2)) go('fm', 'w', 'msg');
-    }
-    if (s === 2) {
-      over += note('mem', 'about 5 of 16 GB', 'mint', 0);
-      if (at(1)) over += note('file', '72 tokens/s', 'mint', 1);
-      if (at(2)) over += note('side', 'test your own', 'sand', 2);
-      if (now(0) || now(1)) go('fm', 'w', 'msg', { duration: now(1) ? 600 : 1000 });
-      if (now(2)) go('sl', 'q', 'mine');
-    }
-    if (s === 3) {
-      if (b < 2) over += note('mem', 'plus the KV cache', 'sand', 0);
-      if (at(1)) over += note('side', '32,768 tokens', 'violet', 1);
-      if (at(2)) over += note('mem', 'about 9 of 16 GB', 'mint', 2);
-      if (now(0)) go('lm', 'k', 'req');
-      if (now(1)) { go('sl', 't', 'heavy'); go('lm', 'k', 'heavy', { delay: 1000 }); }
-    }
-    if (s === 4) {
-      over += note('side', 'loads the model', 'violet', 0);
-      if (b === 1) over += note('mem', 'empty after 5 min', 'sand', 1);
-      if (at(2)) over += note('mem', 'a part on the CPU', 'danger', 2);
-      if (now(0)) { go('sl', 'c', 'req'); go('fm', 'w', 'msg', { delay: 1000 }); }
-      if (now(2)) go('lm', 'q', 'req');
-    }
-    if (s === 5) {
-      if (b !== 1) over += note('side', b ? 'closed again' : 'only this laptop', 'mint', b);
-      else over += note('side', 'open to strangers', 'danger', 1);
-      if (at(2)) over += say('My list stays here.', 2);
-      if (now(1)) [0, 1, 2].forEach(function (i) { go('sl', 'x' + i, 'poison', { duration: 800, delay: 300 * i }); });
-      if (now(2)) go('jl', 'q', 'req');
-    }
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Jack wants to ask a model about a private list on his laptop. The model file of 16 gigabytes does not fit into the memory of 16 gigabytes.', 'A size chart gives each T-shirt a size. The model file stores a small whole number for each weight, and a small error stays.',
-        'The small file takes about 5 of 16 gigabytes, and it writes 72 tokens a second. A list of questions tests its quality.', 'A long text fills a second part of the memory, the KV cache. Together with the weights it makes about 9 gigabytes.',
-        'Ollama loads the model into the memory. If the model does not fit, a part of it runs on the CPU.', 'A closed gate stands at port 11434, so only the laptop of Jack can reach the model. An open gate lets strangers in.'][s] };
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
+    // the state after beat b: a later note, bubble or option of an object takes the place of the older one
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, bot = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    A.beats.slice(0, b + 1).forEach(function (q, k) {
+      Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
+      Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
+      if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
+      if (q.bot !== undefined) bot = q.bot && { t: q.bot, k: k };
+    });
+    (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
+    var ents = IDS.map(function (k) {
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
+      if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
+      return D[KIND[kind][1]](o);
+    }).join('');
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
+    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
+    Object.keys(notes).forEach(function (k) {
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
+      over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
+    });
+    if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
+    if (bot) over += S({ x: F.bot[0], y: F.bot[1], text: bot.t, tone: 'bot', tail: F.bot[3], max: F.bot[2], hold: phone, enter: bot.k === b });
+    var pk = '', anims = [];
+    (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
-  window.LESSON_STAGE = { id: 'w11d2', title: 'Running models locally', level: 'Intermediate',
-    legend: [['request', '#f3b47f'], ['model file', '#efb041', 1], ['strangers', '#e5534b', 1], ['test question', '#b79ce6']],
+  window.LESSON_STAGE = { id: 'w11d2', title: 'Running models locally', level: 'Beginner',
+    legend: [['call', '#f3b47f'], ['answer', '#9fd28f'], ['data', '#b79ce6'], ['fault', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();

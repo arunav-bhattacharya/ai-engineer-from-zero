@@ -1,270 +1,277 @@
 {
  "slug": "w11d4-concept",
  "lesson": "w11d4",
- "title": "LoRA (intuition)",
- "claim": "LoRA does not change the model. It trains a small add-on beside the frozen weights, and that add-on works only with its own model.",
- "idea": "Nina wants the model on her computer to give each message a label, but a full training does not fit in the memory. She knows this from her eyes: to read a bus number, nobody operates on the eye. The optician starts with an empty test frame, puts in one thin lens after another, and asks: better or worse? LoRA does the same with a small adapter beside the frozen weights.",
+ "title": "LoRA",
+ "claim": "LoRA does not change the model. It trains a small add-on beside the frozen weights, so the training fits into a normal computer, and the add-on works only with its own model.",
+ "idea": "Nina's label job gets long texts and no label. A full training does not fit into her computer. She trains an adapter, stops at the right step, tests it with new messages, and puts one small file into her app.",
  "map": [
   [
-   "The model with its frozen weights",
-   "Nina's eye"
+   "The eye",
+   "The frozen weights"
   ],
   [
-   "The adapter (B times A)",
-   "The glasses"
+   "The glasses",
+   "The adapter"
   ],
   [
-   "B starts at zero: no change",
-   "The empty test frame"
+   "The letters on the wall",
+   "The examples"
   ],
   [
-   "The training examples",
-   "The letters on the wall"
-  ],
-  [
-   "The loss, which must become smaller",
-   "Nina's answer: better or worse"
-  ],
-  [
-   "The rank: how many kinds of change fit",
-   "The number of kinds of correction in the lens"
-  ],
-  [
-   "The merge into the weights",
-   "Laser surgery: the correction goes into the eye"
+   "Better or worse?",
+   "The loss"
   ]
  ],
  "limits": [
-  "Glasses change the light before it gets to the eye. LoRA adds its correction beside the weights, inside each layer. Step 14 says it.",
-  "The memory numbers do not fit the glasses, so the video shows them as flat bars.",
-  "The three memory bars are estimates. The replies, the scores, the loss and the peak of memory are real runs on our computers."
+  "Glasses change the light before the eye. An adapter works inside each layer."
  ],
- "poster": "5.6",
  "say": {
   "LoRA": "Lora",
   "QLoRA": "Q Lora"
  },
  "fine": [
-  "training",
-  "nothing",
-  "string"
+  "training"
  ],
+ "poster": "7.4",
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   4,
+   5
+  ],
+  "where": [
+   2,
+   15
+  ],
+  "job": [
+   2,
+   13
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "hard": {
+   "why a full training is so large": [
+    3
+   ],
+   "a second way through the layer": [
+    6
+   ],
+   "a column times a row": [
+    7
+   ],
+   "rank": [
+    11
+   ],
+   "keep or merge": [
+    14
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "A long text, but no label",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Nina with the window of the model on her computer. At the right her six labels. The real reply of the model is long and has no label.",
+   "title": "The training that does not fit",
+   "picture": "A customer with a phone. The message flies into a thick block, the model, and a long clay text falls out. Then the block grows for the training, and it does not fit into the frame of the computer. It gets small again, a thin blue plate slides in front of it, and one short label comes out.",
+   "open": {
+    "problem": "The model must learn one habit, but a full training does not fit into the memory of a normal computer.",
+    "topic": "LoRA",
+    "promise": "You see how LoRA works, you train one, and you learn how to use it in your app."
+   },
    "lines": [
-    "At work, Nina reads the messages of customers and puts one of six labels on each.",
-    "She wants the model on her own computer to do this for her.",
-    "One customer does not understand an extra fee on the rent bill.",
-    "The right label is: late fee.",
-    "But the model writes a long text with many options, and no label.",
-    "In our test, it gave the right label for zero of forty-eight messages.",
-    "How can the model learn this small habit?"
+    "A customer writes to your app: why is there an extra fee on my bill?",
+    "The model in your app must answer with one label, late fee. But it writes a long text.",
+    "So no team gets the message, and the customer waits for days.",
+    "You can train it. But a full training needs thirty-two gigabytes, and your computer has less.",
+    "LoRA is another way of training. It trains only a small add-on, and the model stays as it is.",
+    "In this video, you see how LoRA works, how to train it, and how to use it in your app."
    ]
   },
   {
-   "title": "The full training does not fit",
-   "beat": "PAIN",
-   "shows": "Software",
-   "picture": "The model as a grid of numbers. Below one bar for the memory: the weights, their next move, the notes. The bar goes over the line of 27 GB.",
+   "title": "The label job",
+   "picture": "The issue, Nina, and the log of the job: the message, the long reply of the model, no label. Then the count: 0 of 48.",
    "lines": [
-    "A model is a very large set of numbers, and these numbers are called weights.",
-    "Training shows the model many examples, and it moves the weights a little each time.",
-    "Full training moves all of them, so the computer must keep notes for each weight.",
-    "That is about sixteen bytes of memory for one weight.",
-    "Nina's model is small, but it has two billion weights, so it needs thirty-two gigabytes.",
-    "Her computer can use only about twenty-seven gigabytes for this work."
+    "Nina is the developer of this app. A small model runs on her own computer.",
+    "For each message, her program expects one of six labels, such as late fee.",
+    "The log shows what comes back: a long text with many ideas, and no label.",
+    "She tests forty-eight messages with one line of prompt. Not one label is right.",
+    "The model knows what a late fee is. But it does not have this habit: one label, and nothing else."
    ]
   },
   {
-   "title": "A bus number, far away",
-   "beat": "MAP",
-   "shows": "Street",
-   "picture": "Nina at a bus stop. The bus comes, and its number is a gray spot. Then the shop of the optician.",
+   "title": "What a full training moves",
+   "picture": "3D: a glass box with number blocks, the weights, and three note blocks for each one. The bar grows to 32 and passes the line of the computer at 27.",
    "lines": [
-    "Nina also has a problem with her eyes.",
-    "She waits for her bus, and she cannot read its number from far away.",
-    "Nobody operates on an eye only to read a bus number.",
-    "So Nina goes to an optician.",
-    "The optician does not change her eye, and puts something small in front of it."
+    "A model is a large set of numbers, called weights. This one has two billion of them.",
+    "Training shows the model many examples, and it moves the numbers a little after each group.",
+    "A full training moves all of them. For each number, the computer must keep notes.",
+    "This is about sixteen bytes for one weight, so thirty-two gigabytes for this small model.",
+    "The computer of Nina can use twenty-seven. So the training does not even start."
    ]
   },
   {
-   "title": "Better or worse?",
-   "beat": "SHOW",
-   "shows": "Optician",
-   "picture": "The room of the optician: Nina in the chair, the letters on the wall. At the right the test frame and the letters as Nina sees them. They become clearer step by step.",
+   "title": "At the optician",
+   "picture": "3D: the room of the optician. Nina sits in the chair with an empty test frame. Lenses go into it, and the letters on the wall get clear.",
    "lines": [
-    "First, the optician puts an empty test frame on her nose.",
-    "It has no lens yet, so Nina sees the same as before.",
-    "She looks at the letters on the wall.",
-    "The optician puts in one thin lens and asks: better or worse?",
-    "Her answer tells the optician which lens comes next.",
-    "After some small steps, she can read the letters.",
-    "Nina gets a small pair of glasses, and her eye is the same as before."
+    "Must you change the large thing itself? Nina knows another way: her glasses.",
+    "The number of her bus was not clear for her. But nobody changed her eye.",
+    "The optician put an empty frame on her nose, and then one thin lens after another.",
+    "Each time came the same question: better or worse?",
+    "After a few small steps, the letters on the wall were clear.",
+    "The glasses are light, and her eye is the same as before."
    ]
   },
   {
-   "title": "Each part has its place",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "Rows: at the left the parts of the eye test, at the right the parts of the training.",
+   "title": "Glasses for a model",
+   "picture": "A table that fills row by row: at the optician, in the model, what to remember.",
    "lines": [
-    "Nina's model can also get something small, and this method is called LoRA.",
-    "The eye is the model with all its weights.",
-    "The weights are frozen: the training does not change one of them.",
+    "LoRA is glasses for a model.",
+    "The eye is the model. Its weights are frozen, so the training does not move them.",
     "The glasses are the adapter: a small set of new numbers beside the weights.",
-    "The letters on the wall are the training examples: messages with the right label.",
-    "And better or worse is the loss: one number for the distance from the right label."
+    "The letters on the wall are the examples: messages with the right label.",
+    "And better or worse is the loss: a number that says how far an answer is from the right one."
    ]
   },
   {
-   "title": "A narrow path beside the weights",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "One layer: a list of numbers goes through the large grid. Below it the narrow path with A and B. Both results meet at a plus sign.",
+   "title": "A second way through the layer",
+   "picture": "3D: a large block, the grid of weights, and beside it a narrow way through two thin plates A and B. Two streams meet at a plus.",
    "lines": [
-    "Where do these new numbers go?",
-    "A model has many layers, and each layer has large grids of weights.",
-    "The message is now a list of numbers, and the grid makes a new list from it.",
-    "LoRA adds a narrow path beside the grid, with two thin grids: A and B.",
-    "The same list also goes through this path, and the path gives a small correction.",
-    "The layer adds the correction to the result of the large grid.",
-    "At the start, each number in B is zero, so the correction is zero too, like the empty test frame."
+    "Where do the new numbers go? A model has many layers, and each layer has a large grid of weights.",
+    "The text arrives as a list of numbers. The grid makes a new list from it.",
+    "LoRA adds a narrow second way beside the grid. It has two thin grids, A and B.",
+    "The same list goes both ways. At the end, the layer adds the two results.",
+    "At the start, B is full of zeros. So the second way adds nothing, like the empty frame."
    ]
   },
   {
-   "title": "One column and one row",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "A grid of four by four. One column and one row fill it. Then a real grid in scale, with two thin lines beside it.",
+   "title": "Eight numbers fill sixteen places",
+   "picture": "3D: a column of four blocks and a row of four blocks. Their products fill a grid of sixteen blocks.",
    "lines": [
-    "How can so few numbers correct a large grid?",
-    "Take a small grid with four rows and four columns: sixteen numbers.",
-    "LoRA keeps only one column and one row: eight numbers.",
-    "Multiply each number of the column by each number of the row, and all sixteen places are full.",
-    "A real grid can have four thousand rows and four thousand columns.",
-    "That makes almost seventeen million numbers.",
-    "Eight pairs for this grid hold only sixty-five thousand, less than half of one percent."
+    "How can two thin grids correct a large one? Look at a small case with sixteen places.",
+    "Take the thinnest form of A and B: one row and one column. These are eight numbers.",
+    "Multiply each number of the column with each number of the row. Now all sixteen places are full.",
+    "In a real layer, the grid has almost seventeen million places.",
+    "With eight rows in A and eight columns in B, LoRA keeps only sixty-five thousand numbers for it."
    ]
   },
   {
-   "title": "The training",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "A pile of messages with labels goes into the model with its adapter. At the right the real loss as bars at the steps 1, 25, 50, 75 and 100.",
+   "title": "Start the training",
+   "picture": "The settings file in the editor, and the terminal with the command: less than one percent of the numbers can move.",
    "lines": [
-    "We trained an adapter for the six labels on our own computer.",
-    "The model saw one hundred ninety-two messages with the right label.",
-    "After each small group, the training measures the loss.",
-    "Then it moves only the numbers of the adapter, so that the loss becomes smaller.",
-    "On new messages, the loss was almost six at the start.",
-    "After twenty-five steps, it was zero point one.",
-    "After that, it did not become smaller, so more steps did not help."
+    "Now Nina trains. She has one hundred ninety-two other messages with the right label.",
+    "She writes a small file with the settings: the model, the examples, and where to save the adapter.",
+    "Then one command starts the training on her own computer.",
+    "The first lines of the log are important. Less than one percent of the numbers can move.",
+    "All other numbers are frozen."
    ]
   },
   {
-   "title": "The same message again",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "The same window with the same message, now with the adapter beside the model. The reply is one label. Below 48 small squares: 40 are right.",
+   "title": "Watch the loss, and stop",
+   "picture": "A line of the loss for the examples and one for new messages. At step 25 the second one is lowest, and then it goes up.",
    "lines": [
-    "Now the same model gets the same message again, with the adapter beside it.",
-    "It answers with one label: late fee.",
-    "In our test, forty of forty-eight labels were right.",
-    "All eight mistakes were one kind of message: stop my automatic payment.",
-    "So the next training needs more examples of this kind.",
-    "Take the adapter away, and the model writes its long text again.",
-    "Its own weights did not change."
+    "The log shows two numbers. One is the loss on the examples.",
+    "The other one is the loss on new messages, not in the examples. This is the important one.",
+    "After twenty-five steps, it is at its lowest: about zero point one.",
+    "Then it goes up again, but the first number still falls to zero.",
+    "Now it only learns the examples by heart. So Nina keeps the adapter from step twenty-five."
    ]
   },
   {
-   "title": "Two kinds of lens",
-   "beat": "SHOW",
-   "shows": "Optician",
-   "picture": "The letters as Nina sees them, three times: without a lens, with one kind of lens, with two kinds. A third kind changes nothing.",
+   "title": "The same test again",
+   "picture": "3D: two trays with 48 blocks: no label right, forty right. Under them the long prompt with thirty-seven.",
    "lines": [
-    "One kind of lens is not always enough.",
-    "The first lens is against the blur, and the letters are better.",
-    "But Nina still does not see lines in one direction clearly.",
-    "So the optician puts in a second kind of lens, and now the letters are clear.",
-    "A third kind of lens does not make them better."
+    "Now she runs the forty-eight test messages again, with the adapter. They were not in the examples.",
+    "Forty labels are right. The model did not change, and the prompt is still one line.",
+    "All eight mistakes are of one kind: a customer wants to stop the automatic payment.",
+    "So she adds more examples of this kind before the next training.",
+    "She also tests a long prompt with a rule for each label, and no adapter. Thirty-seven are right.",
+    "This is close. So always try the long prompt first."
    ]
   },
   {
-   "title": "The rank",
-   "beat": "NAME",
-   "shows": "Software",
-   "picture": "One, two and four pairs of a column and a row. Below each one its real loss as a bar.",
+   "title": "How large must it be?",
+   "picture": "3D: pairs of a column and a row. Under them the results of rank one, two and four.",
    "lines": [
-    "In LoRA, the number of these kinds is called the rank.",
-    "The name means low-rank adaptation: a correction with only a few kinds of change.",
-    "One column with one row is rank one, and two pairs are rank two.",
-    "For a small test, we made a task that needs two kinds of change.",
-    "With rank one, the loss stops at about half.",
-    "With rank two, it goes down to zero.",
-    "Rank four also goes down to zero, but it has twice as many numbers.",
-    "So a rank that is higher than the task needs does not help."
+    "How thick must A and B be? The number of their pairs, one column with one row, is the rank.",
+    "Rank one can learn one kind of change. Rank two can learn two kinds.",
+    "We made a small task that needs two kinds of change.",
+    "With rank one, half of the error stays. With rank two, it goes to zero.",
+    "Rank four also gets to zero, but it keeps two times as many numbers.",
+    "So more rank than the task needs does not help. It only gives more room."
    ]
   },
   {
-   "title": "Now the training fits",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "The bar of step 2 and two new bars on the same scale: LoRA and QLoRA. Then the peak of the real run.",
+   "title": "Now it fits",
+   "picture": "Three bars of memory: full training 32, LoRA 4.3, with a small base 1.5, and the line of the computer at 27.",
    "lines": [
-    "Look again at the memory of Nina's computer.",
-    "The frozen weights need no notes, so two bytes for each weight are enough.",
-    "Only the adapter needs notes, and it has less than one percent of the numbers.",
+    "Why does this training fit? The frozen weights need no notes, so two bytes for each are enough.",
+    "Only the small adapter needs all the notes.",
     "So the training needs about four gigabytes, and not thirty-two.",
-    "QLoRA stores the frozen weights in shorter numbers, and then it needs only one and a half.",
-    "The results inside the layers come on top, so our real run used almost fifteen gigabytes.",
-    "That still fits."
+    "You can also keep the frozen weights in shorter numbers. This is called QLoRA.",
+    "Then it is one and a half gigabytes. The results between the layers come on top.",
+    "With them, our real training took fifteen gigabytes at the highest point. That still fits."
    ]
   },
   {
-   "title": "Only for her eyes",
-   "beat": "BREAK",
-   "shows": "Both",
-   "picture": "Nina reads with her glasses, her father does not see well with them. At the right the adapter file on its own model, and on two other models.",
+   "title": "One small file in your app",
+   "picture": "The folder with the adapter, and the code that loads the model with it. The name of the model stands next to the adapter.",
    "lines": [
-    "The adapter is one small file of sixty-seven megabytes.",
-    "Nina's glasses are right for her eyes, but her father does not see well with them.",
-    "An adapter also works only with its own model.",
-    "If another model has grids of a different size, the tool stops with an error.",
-    "If the size is the same, you get no error, but the replies can be wrong.",
-    "So keep the exact name of the model together with the file."
+    "The result is one file with sixty-seven megabytes.",
+    "The program of Nina loads the model and the adapter together. No other line changes.",
+    "But an adapter works only with the model that it was trained with.",
+    "With a model of another size, the program stops with an error.",
+    "With another model of the same size, no error comes, and the labels can be wrong.",
+    "So write the exact name of the model next to the file."
    ]
   },
   {
-   "title": "Glasses or laser surgery",
-   "beat": "NAME",
-   "shows": "Both",
-   "picture": "Left: the glasses, and one model with three adapters. Right: laser surgery, and one model with the correction in its weights. Then the limit.",
+   "title": "Keep it beside, or build it in",
+   "picture": "3D: left one model with three adapters that change places. Right the adapter goes into the model and is gone.",
    "lines": [
-    "You can keep the adapter beside the model, like glasses.",
-    "Then one model can work with many adapters, one for each job.",
-    "Or you add the correction to the weights one time, and this is called a merge.",
-    "A merge is like laser surgery: the correction goes into the eye itself.",
-    "But the picture of the glasses has a limit.",
-    "Glasses change the light before the eye, but LoRA adds its correction inside each layer."
+    "You can use an adapter in two ways.",
+    "Keep it beside the model. Then one model can do many jobs, each one with its own adapter.",
+    "Or add it to the weights one time. This is called a merge.",
+    "After a merge, you have a normal model, and each program can load it.",
+    "But now it is a full copy of the model for only one job."
    ]
   },
   {
-   "title": "First the prompt, then LoRA",
-   "beat": "RECAP",
-   "shows": "Both",
-   "picture": "Three bars on one scale: 0, 37 and 40 of 48. Then the eye with the glasses, and the model with its adapter. Then the command of the test.",
+   "title": "Do you need LoRA?",
+   "picture": "Three questions, each with yes and what to do.",
    "lines": [
-    "Before you train a model, try a longer prompt.",
-    "With a rule for each label in the prompt, the same model got thirty-seven of forty-eight right.",
-    "The adapter got forty, with only one line of prompt.",
-    "LoRA does not change the model.",
-    "It trains a small add-on beside the frozen weights, and this add-on works only with its own model.",
-    "Now run the small test with rank one and with rank two, and compare the loss."
+    "You use LoRA for a fixed form, a fixed tone, or a label job with thousands of messages each day.",
+    "Does a longer prompt do the job? Then do not train.",
+    "Does the model need new facts, such as your prices? Then give it the text in the prompt.",
+    "Is it a habit, and do you have some hundred good examples? Then train an adapter.",
+    "Do only some messages come each day? Then the long prompt is cheap enough."
+   ]
+  },
+  {
+   "title": "Dos and don'ts",
+   "picture": "Two columns: do and do not, each line with its reason.",
+   "lines": [
+    "Keep some messages out of the training, because only these show the truth.",
+    "Save the adapter at many steps, because the last one is often not the best one.",
+    "Start with a small rank, because more room also learns the examples by heart.",
+    "Do not judge by the loss alone, because your program needs right labels.",
+    "Do not move an adapter to a new version of the model, because it fits only the old one.",
+    "Do not train with private data, because the adapter can remember it and tell another customer."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "A track: examples, training, test, app. Then one thing to do.",
+   "lines": [
+    "Look at the full way one more time.",
+    "The model stays frozen. The training fills two thin grids beside each large one.",
+    "The test with new messages decides, and one small file goes into your app.",
+    "Now run the small test from the page. It needs no model and only some seconds.",
+    "Change the rank from four to one, and look at the error.",
+    "Then you see how much one pair can learn."
    ]
   }
  ]

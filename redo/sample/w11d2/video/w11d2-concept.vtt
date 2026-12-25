@@ -1,271 +1,265 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.058
-Jack has a list of the children in his youth group, with phone numbers and allergies.
+00:00:00.800 --> 00:00:04.398
+A doctor asks for an assistant that reads the notes about the patients.
 
-00:00:05.758 --> 00:00:10.960
-He wants to ask a model: who cannot eat nuts? But this list must not leave his laptop.
+00:00:05.098 --> 00:00:10.494
+These notes are private. They must not leave the laptop, so the AI model must run on it.
 
-00:00:11.660 --> 00:00:14.135
-So the model must run on the laptop itself.
+00:00:11.194 --> 00:00:16.239
+But the model needs sixteen gigabytes of memory. The laptop has sixteen for everything.
 
-00:00:14.835 --> 00:00:18.313
-It has eight billion weights: the numbers that it learned in training.
+00:00:16.939 --> 00:00:20.724
+It does not fit. Must the notes go to a cloud service now?
 
-00:00:19.013 --> 00:00:21.992
-In their normal form, they need sixteen gigabytes.
+00:00:21.424 --> 00:00:26.522
+No. The same model also comes in a file of about five gigabytes. How is that possible?
 
-00:00:22.692 --> 00:00:25.913
-The laptop has sixteen for everything, so the model does not fit.
+00:00:27.222 --> 00:00:32.363
+In this video, you calculate the size of a model, load it on your laptop, and keep it private.
 
-00:00:26.613 --> 00:00:31.237
-But the same model also comes in a file of about five gigabytes. What is gone from it?
+00:00:34.563 --> 00:00:39.184
+Jack is a developer, and he builds this assistant. First he looks at the size.
 
-00:00:33.437 --> 00:00:36.770
-A weight is a number like zero point zero two one three.
+00:00:39.884 --> 00:00:45.203
+A model is a long list of numbers, the weights. This one has eight billion of them.
 
-00:00:37.470 --> 00:00:41.505
-A computer stores it in bits, and a bit is a zero or a one.
+00:00:45.903 --> 00:00:49.663
+In the normal form, each weight has sixteen bits. These are two bytes.
 
-00:00:42.205 --> 00:00:46.088
-The normal form has sixteen bits, and that is two bytes for each weight.
+00:00:50.363 --> 00:00:53.408
+Two bytes for eight billion weights make sixteen gigabytes.
 
-00:00:46.788 --> 00:00:49.627
-Two bytes for eight billion weights are sixteen gigabytes.
+00:00:54.108 --> 00:00:57.074
+With about four bits for each weight, it is about five gigabytes.
 
-00:00:50.327 --> 00:00:53.992
-With about four bits for each weight, the file is only about five gigabytes.
+00:00:57.774 --> 00:01:02.413
+But four bits give only sixteen different values. How can so few values hold a model?
 
-00:00:54.692 --> 00:00:57.458
-But four bits give only sixteen different values.
+00:01:04.613 --> 00:01:09.637
+Jack knows an answer from the T-shirts of his team. One player measures 101.4 centimeters.
 
-00:00:58.158 --> 00:01:00.875
-How can sixteen values stand for eight billion different numbers?
+00:01:10.337 --> 00:01:15.794
+Nobody sends this number to the shop. Jack writes only a size for each player: a small number.
 
-00:01:03.075 --> 00:01:06.058
-Jack knows an answer to this from the T-shirts of his group.
+00:01:16.494 --> 00:01:20.642
+The shop has a size chart. It says how many centimeters each size has.
 
-00:01:06.758 --> 00:01:11.680
-A tailor measures each child around the chest, for example sixty-seven point four centimeters.
+00:01:21.342 --> 00:01:25.213
+The shirt is a little loose, and nobody cares. But the exact measure is lost.
 
-00:01:12.380 --> 00:01:14.380
-For a T-shirt, nobody does that.
+00:01:27.413 --> 00:01:32.844
+The small file does the same. The measure is the weight, and the size is a small whole number.
 
-00:01:15.080 --> 00:01:18.868
-Jack writes only a size for each child, and that is one small number.
+00:01:33.544 --> 00:01:37.822
+The size chart is the scale. It says how large one step is.
 
-00:01:19.568 --> 00:01:21.380
-The shop has a size chart on the wall.
-
-00:01:22.080 --> 00:01:24.683
-The chart says how many centimeters each size has.
-
-00:01:25.383 --> 00:01:28.974
-So a short list and one chart are enough for all the shirts.
-
-00:01:31.174 --> 00:01:36.028
-The child has sixty-seven point four around the chest, and the shirt is made for sixty-nine.
-
-00:01:36.728 --> 00:01:39.082
-It is a little loose, and nobody cares.
-
-00:01:39.782 --> 00:01:42.322
-But look at the list: it has only the size now.
-
-00:01:43.022 --> 00:01:48.034
-From the size alone, Jack cannot get the exact measure back. It is lost for good.
-
-00:01:48.734 --> 00:01:50.325
-For a T-shirt, this is fine.
-
-00:01:51.025 --> 00:01:54.675
-For a diving suit, it can be a problem, because it must fit exactly.
-
-00:01:56.875 --> 00:01:59.737
-The small file of the model does the same with its weights.
-
-00:02:00.437 --> 00:02:02.248
-The exact measure is the weight.
-
-00:02:02.948 --> 00:02:06.737
-The size is a small whole number, and the file stores only this one.
-
-00:02:07.437 --> 00:02:11.028
-The size chart is the scale: it says how large one step is.
-
-00:02:11.728 --> 00:02:15.669
-The loose shirt is the rounding error: the small difference to the first number.
-
-00:02:16.369 --> 00:02:20.121
+00:01:38.522 --> 00:01:43.126
 This is called quantization: exact numbers become a few fixed steps.
 
-00:02:22.321 --> 00:02:24.491
-Now do it by hand, with four weights.
+00:01:43.826 --> 00:01:49.574
+A loose shirt is one small error. A model has billions of them, so you must test the result.
 
-00:02:25.191 --> 00:02:29.059
-The largest one is zero point three one, if you ignore the minus sign.
+00:01:51.774 --> 00:01:57.261
+Do it one time by hand, with four weights. The largest one is 0.31, without the minus sign.
 
-00:02:29.759 --> 00:02:34.356
-We do not use all sixteen values, only the whole numbers from minus seven to seven.
+00:01:57.961 --> 00:02:04.064
+The small numbers go from minus seven to seven. So divide by seven: one step is 0.044.
 
-00:02:35.056 --> 00:02:39.894
-So divide the largest weight by seven, and one step is zero point zero four four.
+00:02:04.764 --> 00:02:09.075
+Now divide each weight by the step, and round it: three, minus seven, one and six.
 
-00:02:40.594 --> 00:02:41.772
-This step is the scale.
+00:02:09.775 --> 00:02:12.643
+The file stores these four small numbers and one scale.
 
-00:02:42.472 --> 00:02:45.631
-Then divide each weight by the step, and round it to a whole number.
+00:02:13.343 --> 00:02:20.251
+To use a weight, the computer multiplies back. Three steps make 0.13, and the weight was 0.12.
 
-00:02:46.331 --> 00:02:51.506
-You get three, minus seven, one and six. The file stores these and the scale.
+00:02:22.451 --> 00:02:27.273
+One very large weight makes each step large. Then the small weights round to zero.
 
-00:02:53.706 --> 00:02:57.508
-To use a weight, the computer multiplies the small number by the scale.
+00:02:27.973 --> 00:02:31.774
+We tried it with the real weights of a model, more than one billion of them.
 
-00:02:58.208 --> 00:03:03.579
-Three times the step is zero point one three, and the exact weight was zero point one two.
+00:02:32.474 --> 00:02:38.162
+With one scale for a full table of weights, eighty percent became zero. Such a model is broken.
 
-00:03:04.279 --> 00:03:06.128
-This is close, but it is not equal.
+00:02:38.862 --> 00:02:44.124
+With one scale for each sixty-four weights, it was sixteen percent, and the error was small.
 
-00:03:06.828 --> 00:03:10.908
-The largest weight comes back exactly, because the scale was made from it.
+00:02:44.824 --> 00:02:50.229
+So a real file has millions of scales. They need room too, and four bits become a little more.
 
-00:03:11.608 --> 00:03:13.419
-All the others move to the nearest step.
+00:02:52.429 --> 00:02:57.684
+What do you lose? We gave twenty recordings to one speech model, in two forms.
 
-00:03:14.119 --> 00:03:17.576
-So small steps give small errors, and large steps give large ones.
+00:02:58.384 --> 00:03:02.998
+With thirty-two bits and with eight bits, it wrote the same text, word for word.
 
-00:03:19.776 --> 00:03:24.088
-Now Jack wants a shirt too, and he is much larger than the children.
+00:03:03.698 --> 00:03:09.071
+A large study tested language models. Eight bits lost almost nothing, or a few percent.
 
-00:03:24.788 --> 00:03:30.269
-Say that the shop has one chart with only seven sizes, from the smallest child to Jack.
+00:03:09.771 --> 00:03:13.635
+Four bits came close to eight. So four bits are a good start on a laptop.
 
-00:03:30.969 --> 00:03:35.253
-Then each step is very large, and almost all the children get the same size.
+00:03:14.335 --> 00:03:18.767
+But a study is not your job. Test with twenty of your own questions before you use it.
 
-00:03:35.953 --> 00:03:38.684
-The chart is right for Jack, and bad for all the others.
+00:03:20.967 --> 00:03:24.074
+A small file has a second advantage. It is faster.
 
-00:03:39.384 --> 00:03:43.200
-That is why real shops have one chart for children and one for adults.
+00:03:24.774 --> 00:03:29.156
+For each new token, a piece of a word, the chip reads all the weights from the memory.
 
-00:03:43.900 --> 00:03:46.139
-Each chart has small steps for its own group.
-
-00:03:48.339 --> 00:03:52.946
-Weights have the same problem, because a few of them are much larger than the rest.
-
-00:03:53.646 --> 00:03:58.038
-We made a table with a million small numbers, and we put twenty very large ones in it.
-
-00:03:58.738 --> 00:04:03.254
-With one scale for the full table, ninety-three percent of the small numbers became zero.
-
-00:04:03.954 --> 00:04:07.735
-Then we used one scale for each group of one hundred twenty-eight numbers.
-
-00:04:08.435 --> 00:04:13.402
-Now a small number was wrong by only about thirteen percent of its size, on average.
-
-00:04:14.102 --> 00:04:16.622
-That is why a real file stores many scales.
-
-00:04:17.322 --> 00:04:21.074
-They need room too, so four bits are really a little more than four.
-
-00:04:23.274 --> 00:04:25.183
-A smaller file has a second advantage.
-
-00:04:25.883 --> 00:04:30.424
-For each new token, a small piece of text, the model reads all its weights from memory.
-
-00:04:31.124 --> 00:04:33.862
+00:03:29.856 --> 00:03:32.511
 If the weights have fewer bytes, this takes less time.
 
-00:04:34.562 --> 00:04:37.223
-One test used the same model in three forms.
+00:03:33.211 --> 00:03:38.817
+In one test, sixteen bits gave twenty-nine tokens per second. About four bits gave seventy-two.
 
-00:04:37.923 --> 00:04:40.865
-With sixteen bits, it wrote twenty-nine tokens in a second.
+00:03:41.017 --> 00:03:46.489
+Now the work, with a smaller model. Ollama is a program that runs models on your computer.
 
-00:04:41.565 --> 00:04:45.220
-With eight bits, it wrote fifty-one, and with about four bits, seventy-two.
+00:03:47.189 --> 00:03:52.267
+The command ollama show gives you the label of a model: the number of weights, and the form.
 
-00:04:47.420 --> 00:04:52.795
-Is the small model worse? A large study measured it, with the Llama 3.1 models.
+00:03:52.967 --> 00:03:57.121
+Here it has 4.5 billion weights, and the four in the form says four bits.
 
-00:04:53.495 --> 00:04:57.962
-One form with eight bits still has a decimal point, and it lost almost nothing.
+00:03:57.821 --> 00:04:02.412
+Multiply the billions by the bits, and divide by eight: about 2.3 gigabytes.
 
-00:04:58.662 --> 00:05:02.417
-The form with whole numbers and eight bits lost about one to three percent.
+00:04:03.112 --> 00:04:09.068
+But the real file has four gigabytes. Some parts, such as the list of words, stay in sixteen bits.
 
-00:05:03.117 --> 00:05:04.966
-And four bits came close to eight.
+00:04:09.768 --> 00:04:13.327
+So calculate for a first idea, and then look at the size of the file.
 
-00:05:05.666 --> 00:05:08.175
-So for most jobs, four bits are a good start.
+00:04:15.527 --> 00:04:18.932
+The weights are only the first part. An open chat needs memory too.
 
-00:05:08.875 --> 00:05:12.195
-But this is an average, and your job can be the diving suit.
+00:04:19.632 --> 00:04:25.230
+For each token of the text, the model keeps numbers that it needs again. This is the KV cache.
 
-00:05:12.895 --> 00:05:16.160
-So test the small model with your own questions before you use it.
+00:04:25.930 --> 00:04:30.564
+Take the model with eight billion weights. A chat of four thousand tokens needs half a gigabyte.
 
-00:05:18.360 --> 00:05:21.336
-On a download page, the name of a file tells you all this.
+00:04:31.264 --> 00:04:36.559
+Thirty-two thousand tokens take about four. With the weights, this is nine, plus the system.
 
-00:05:22.036 --> 00:05:25.870
-Q4 in a name means about four bits, and Q8 means about eight.
+00:04:37.259 --> 00:04:41.858
+One hundred thirty thousand tokens take seventeen. This is far more than the model itself.
 
-00:05:26.570 --> 00:05:28.975
-The number sixteen means the normal form.
+00:04:44.058 --> 00:04:48.955
+Jack needs three commands. The first one is pull. It loads the file one time.
 
-00:05:29.675 --> 00:05:31.633
-You can also calculate the size yourself.
+00:04:49.655 --> 00:04:54.632
+The second one is run. It starts the model, and Jack asks his first question.
 
-00:05:32.333 --> 00:05:35.841
-Take the weights in billions, multiply by the bits, and divide by eight.
+00:04:55.332 --> 00:05:00.961
+The third one is ps. It shows the size in the memory: more than the file, because of the chat.
 
-00:05:36.541 --> 00:05:41.963
-The result is in gigabytes. The real file is a little larger, because it also stores the scales.
+00:05:01.661 --> 00:05:07.420
+It also says where the model works. One hundred percent GPU, the fast chip, is what you want.
 
-00:05:44.163 --> 00:05:47.380
-Back to the laptop of Jack, with its sixteen gigabytes.
+00:05:08.120 --> 00:05:12.129
+If you see a part on the CPU, the model did not fit, and it becomes slow.
 
-00:05:48.080 --> 00:05:50.105
-The small file takes about five of them.
+00:05:14.329 --> 00:05:18.552
+What do you do if it does not fit? Begin with the cheapest change.
 
-00:05:50.805 --> 00:05:55.407
-The model also needs memory for the open chat, and this part grows with the text.
+00:05:19.252 --> 00:05:25.244
+First, make the context shorter: the longest text that one chat can hold. Do you need all of it?
 
-00:05:56.107 --> 00:05:58.846
-In our example, a very long text needs about four more.
+00:05:25.944 --> 00:05:30.878
+Then answer only one request at a time. Each open request has its own cache.
 
-00:05:59.546 --> 00:06:04.015
-Together this is about nine, so some room is left for his other programs.
+00:05:31.578 --> 00:05:33.751
+Then take a smaller model with four bits.
 
-00:06:04.715 --> 00:06:08.824
-Now Jack can ask the model about his list, and the list stays on his laptop.
+00:05:34.451 --> 00:05:39.701
+Go under four bits only as the last step. In our weights, two bits rounded eight of ten to zero.
 
-00:06:11.024 --> 00:06:14.905
-Look at a model on your own computer, and find the bits in its name.
+00:05:41.901 --> 00:05:46.560
+The doctor does not use a terminal. The assistant is a program, and it calls the model.
 
-00:06:15.605 --> 00:06:19.483
-Calculate its size, and compare it with the size of the file.
+00:05:47.260 --> 00:05:52.434
+Ollama speaks the same language as many cloud services. So Jack changes only the address.
 
-00:06:20.183 --> 00:06:23.537
-Then load the same model with eight bits, if it fits.
+00:05:53.134 --> 00:05:57.168
+The address is localhost, his own computer. No key is necessary.
 
-00:06:24.237 --> 00:06:28.509
-Give both the same twenty questions from your work, and count the right answers.
+00:05:57.868 --> 00:06:02.496
+The rest of his code stays the same. For public data, he can take a large cloud model later.
 
-00:06:29.209 --> 00:06:32.277
-If the two counts are almost the same, keep the small one.
+00:06:04.696 --> 00:06:10.055
+Local does not mean private in each case. A model with cloud in its name runs on a server.
 
-00:06:32.977 --> 00:06:35.958
-Fewer bits are good, as long as your own answers stay right.
+00:06:10.755 --> 00:06:16.230
+Look at the address where your model listens. This number means: only programs on this computer.
+
+00:06:16.930 --> 00:06:22.529
+If you change the setting Ollama host, the network can reach it. It asks for no password.
+
+00:06:23.229 --> 00:06:28.435
+In one search, a security team found more than one thousand open Ollama servers on the internet.
+
+00:06:29.135 --> 00:06:32.480
+And look at your own log files. A note in a log is not private.
+
+00:06:34.680 --> 00:06:38.678
+When do you run a model yourself, and when do you call a cloud service?
+
+00:06:39.378 --> 00:06:43.393
+The data must not leave, or you have no internet: run it locally.
+
+00:06:44.093 --> 00:06:49.382
+You need the best answers, or a very long text: use a large model in the cloud.
+
+00:06:50.082 --> 00:06:55.002
+Many people ask at the same time: one laptop is not enough. Use a server for this.
+
+00:06:55.702 --> 00:06:59.462
+You are not sure? Ask both the same twenty questions, and count.
+
+00:07:01.662 --> 00:07:04.070
+Four things to do, and four things to leave out.
+
+00:07:04.770 --> 00:07:09.155
+Do add the open chat to the size of the file. It grows with each token.
+
+00:07:09.855 --> 00:07:14.407
+Do begin with four bits. It is small, fast, and close to the large form.
+
+00:07:15.107 --> 00:07:19.698
+Do look at ollama ps after the start. It shows if the model fits.
+
+00:07:20.398 --> 00:07:25.274
+Do test with your own questions. The average of a study can hide your case.
+
+00:07:25.974 --> 00:07:30.631
+Do not fill the memory to the last gigabyte. Your other programs need room.
+
+00:07:31.331 --> 00:07:35.322
+Do not raise the context without a reason. You pay for it in memory.
+
+00:07:36.022 --> 00:07:38.776
+Do not open the server to the network without a login.
+
+00:07:39.476 --> 00:07:44.970
+Do not take the largest model that fits. A smaller one can be enough, and it is faster.
+
+00:07:47.170 --> 00:07:52.203
+Now the whole picture. Fewer bits make the file small, and the model fits into the laptop.
+
+00:07:52.903 --> 00:07:56.573
+The open chat gets its own room, and some memory stays free.
+
+00:07:57.273 --> 00:08:00.614
+The notes of the doctor stay on this computer, and the assistant answers.
+
+00:08:01.314 --> 00:08:05.971
+Now it is your turn. Look at one model with ollama show, and calculate its size.
+
+00:08:06.671 --> 00:08:10.568
+Then start it, look at ollama ps, and explain the difference.

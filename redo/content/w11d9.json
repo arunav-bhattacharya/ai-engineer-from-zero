@@ -2,7 +2,7 @@
  "id": "w11d9",
  "title": "Dataset engineering for fine-tuning",
  "form": "one-video",
- "lead": "Olivia wants to train a small model on her support messages. Her 192 rows are clean, but they hold only about 24 wordings. A model that trains on thin or copied data fails on real customers.",
+ "lead": "A customer asks about a fee, and a small model says that this is about autopay. The model learned from 192 correct examples, but they hold only about 24 different sentences. Olivia, the developer, needs better data.",
  "minutes": 45,
  "goal": "By the end, you can turn raw support logs into a clean training set, and read a learning curve to decide if more data helps.",
  "guess": {
@@ -46,7 +46,7 @@
   {
    "h": "Clean, but thin",
    "q": "The training set is clean and balanced. Why is it still weak?",
-   "body": "Olivia wants to train a small model that labels each support message. In w11d3, a script filled fixed sentence patterns and wrote 192 rows of fake bill-pay messages. Each of the six labels has 32 rows, and each row is correct. But the set has only about 24 different wordings. A real customer writes in many more ways.\n\nThe data decides most of the result, more than the training call. Good training data has three properties:\n\n1. Quality: each example is correct, consistent with the others, and formatted the way that the model gets called.\n2. Coverage: the examples span the kinds of messages that real users send, rare and awkward ones too.\n3. Quantity: the set has enough examples for the goal, and no more than you can keep clean.\n\nQuality comes first. [LIMA](https://arxiv.org/abs/2305.11206) tuned a 65B model on only 1,000 carefully chosen examples, and still got a strong chat assistant.",
+   "body": "In w11d3, a script filled fixed sentence patterns and wrote 192 rows of fake bill-pay messages. Each of the six labels has 32 rows. The set is balanced, but thin.\n\nThe data decides most of the result, more than the training call. Good training data has three properties:\n\n1. Quality: each example is correct, consistent with the others, and in the same format that your app sends.\n2. Coverage: the examples span the kinds of messages that real users send, rare and awkward ones too.\n3. Quantity: the set has enough examples for the goal, and no more than you can keep clean.\n\nQuality comes first. [LIMA](https://arxiv.org/abs/2305.11206) tuned a 65B model on only 1,000 carefully chosen examples, and still got a strong chat assistant.",
    "refs": [
     {
      "title": "LIMA: Less is more for alignment (Zhou et al., 2023)",
@@ -70,40 +70,17 @@
      "run": "uv run python w11/inspect_set.py ft_data/train.jsonl"
     }
    },
-   "next": "How many rows do you need?",
-   "steps": [
-    1,
-    5
-   ],
-   "still": "4.9"
-  },
-  {
-   "h": "Let a curve decide",
-   "q": "How many rows do you need?",
-   "body": "The number of rows depends on the goal:\n\n| Goal | Examples |\n|---|---|\n| A narrow format or label set | 50 well-made ones to start, with gains from 50 to 100 ([guide of OpenAI](https://developers.openai.com/api/docs/guides/supervised-fine-tuning)) |\n| General helpful chat | The 1,000 of LIMA |\n| Big new skills, such as code or math | About 100,000 pairs. At that size, [LoRA falls behind](https://arxiv.org/abs/2405.09673) full fine-tuning |\n\n(LoRA trains a small add-on instead of every weight.) If 50 good examples change nothing, fix the task or the prompt before you add more. This holds for any provider, and on your Mac.\n\nAfter that, draw a learning curve instead of a guess:\n\n1. Train on 25 percent of your training set, then on 50, then on 100.\n2. Score each run on the same test set.\n3. Look at the trend.\n\nFor example, with made-up numbers: 48 rows score 71%, 96 rows score 80%, and 192 rows score 86%. [The guide of scikit-learn](https://scikit-learn.org/stable/modules/learning_curve.html) (a Python library for machine learning) explains how to read the curve:\n\n- Still climbs from 50 to 100 percent, as here: more data of this kind probably helps.\n- Flat: more of the same does not help. Look at coverage, or at the quality of the labels.",
-   "refs": [
-    {
-     "title": "Supervised fine-tuning guide (OpenAI)",
-     "url": "https://developers.openai.com/api/docs/guides/supervised-fine-tuning",
-     "kind": "docs"
-    },
-    {
-     "title": "Validation and learning curves (scikit-learn)",
-     "url": "https://scikit-learn.org/stable/modules/learning_curve.html",
-     "kind": "docs"
-    }
-   ],
    "next": "Where do you get rows with new wordings?",
    "steps": [
-    6,
-    7
+    1,
+    4
    ],
-   "still": "7.9"
+   "still": "2.98"
   },
   {
    "h": "Labels people agree on",
    "q": "Where do you get rows with new wordings?",
-   "body": "Your own logs are usually the best source of new wordings: real messages, in the words of real users. Olivia gets a year of support logs. Two jobs come before anything else.\n\nFirst, scrub personal data. A model can repeat what it trained on. [Lee et al.](https://arxiv.org/abs/2107.06499) found that over 1% of the unprompted output of some models was a word-for-word copy of training data. Use the same placeholders as the masking of your live app (w10d4), such as `[CARD]`. Then the training rows look like real traffic.\n\nSecond, check the labels. Support agents rush and disagree, so their tags are only a start:\n\n1. Write a guideline: one short definition per label, plus rules for edge cases. An example rule: \"a fee question that mentions autopay is `late_fee`\".\n2. Have two people label the same 50 to 100 messages, without a talk between them.\n3. Measure agreement with Cohen's kappa, which corrects for agreement by chance ([scikit-learn docs](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html)). A kappa of 1 means full agreement, and 0 means no better than chance.\n4. Read every disagreement, fix the guideline, and label a fresh batch.\n5. When agreement is high, split the rest among the labelers, and check a sample again each week.\n\n**If your best labelers cannot agree on a label, the model cannot learn it either: fix the definitions first.**",
+   "body": "Your own logs are usually the best source of new wordings. Two jobs come before anything else.\n\nFirst, scrub personal data. A model can repeat what it trained on. [Lee et al.](https://arxiv.org/abs/2107.06499) found that over 1% of the unprompted output of some models was a word-for-word copy of training data. Use the same placeholders as the masking of your live app (w10d4), such as `[CARD]`. Then the training rows look like real traffic.\n\nSecond, check the labels. Support agents rush and disagree, so their tags are only a start:\n\n1. Write a guideline: one short definition per label, plus rules for edge cases. An example rule: \"a fee question that mentions autopay is `late_fee`\".\n2. Have two people label the same messages, without a talk between them. Start with 20, as in the film, and use 50 to 100 for a real decision.\n3. Measure agreement with Cohen's kappa, which corrects for agreement by chance ([scikit-learn docs](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html)). A kappa of 1 means full agreement, and 0 means no better than chance.\n4. Read every disagreement, fix the guideline, and label a fresh batch.\n5. When agreement is high, split the rest among the labelers, and check a sample again each week.\n\n**If your best labelers cannot agree on a label, the model cannot learn it either: fix the definitions first.**",
    "refs": [
     {
      "title": "cohen_kappa_score (scikit-learn)",
@@ -132,17 +109,85 @@
      "run": "uv run python w11/kappa.py"
     }
    },
-   "next": "The logs are thin for some labels. Can a model write more rows?",
+   "next": "The rows have many problems. In what order do you clean them?",
+   "steps": [
+    5,
+    7
+   ],
+   "still": "7.98"
+  },
+  {
+   "h": "Clean in a fixed order",
+   "q": "The rows have many problems. In what order do you clean them?",
+   "body": "`ft_data/pipeline.py` turns the raw tickets into training rows in this order:\n\n1. Inspect: count labels, lengths and odd values before you change anything.\n2. Scrub personal data, so no later file ever holds it.\n3. Remove exact duplicates, after you lowercase the text and strip the punctuation.\n4. Clean and filter: drop rows that are too short or too long, rows with personal data left in them, and rows with unknown tags.\n5. Remove near duplicates.\n6. Remove anything close to a frozen eval set, the test messages that never change.\n7. Split by customer, check for leaks, and write chat-format JSONL.\n\nA near duplicate differs only a little, such as a typo or an extra \"thanks\". A check of every pair is slow at scale, so `ft_data/near_dupes.py` uses MinHash:\n\n1. Cut each text into runs of 3 words that overlap. \"I want to cancel my payment\" gives 4 runs. Add \"thanks\", and you get those 4 plus one more. The two texts share 4 of 5 runs, so they overlap 80%.\n2. Hash every run in 64 different ways, and keep the smallest hash for each way. Each text now has 64 numbers.\n3. Compare the numbers. For each way, two texts get the same smallest hash with a chance equal to their overlap. Here, about 51 of 64 match.\n\nLSH (locality-sensitive hashing) puts texts that share a block of 4 of these numbers into the same bucket. Only likely pairs then get a full check ([datasketch docs](https://ekzhu.com/datasketch/lsh.html)). For duplicates in meaning, such as \"Kill my payment\" and \"Cancel it\", compare embeddings (w05d5).\n\nEval data that leaks into training is called contamination. [Lee et al.](https://arxiv.org/abs/2107.06499) found that overlap between train and test touches over 4% of the validation examples in standard datasets. The split of `pipeline.py` hashes each customer id to a number from 0 to 99. So a customer always lands on the same side, even on a rerun. Check every training row against every frozen eval set, such as `ft_data/test.jsonl` from w11d3 and your suite from w07d7.\n\n**Dedupe before you split, split by customer or by time, and drop every row close to a frozen eval set.**\n\nLast, the format. Each base model expects its own chat template: the exact text around each message, with special tokens that mark each turn and who speaks. [The chat template guide of Hugging Face](https://huggingface.co/docs/transformers/main/en/chat_templating) says that the wrong tokens give much worse results. So store messages with role tags. The mlx-lm package applies the template of the model to each list of messages ([its LoRA guide](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md)). Keep the system line the same in training and at inference, when the trained model answers real requests.\n\nLook at the rows that a script throws away. Our safety net `pii_left` dropped 12 rows, because `scrub.py` missed addresses such as `omar81@example!!com`. With a repaired rule, `pii_left` is gone. Then 11 of the 12 rows turn out to be exact copies, and `exact_dupes` rises from 269 to 280. One row more is left at the end: 527, not 526.",
+   "refs": [
+    {
+     "title": "MinHash LSH (datasketch docs)",
+     "url": "https://ekzhu.com/datasketch/lsh.html",
+     "kind": "docs"
+    },
+    {
+     "title": "Chat templates (Hugging Face Transformers)",
+     "url": "https://huggingface.co/docs/transformers/main/en/chat_templating",
+     "kind": "docs"
+    },
+    {
+     "title": "Data formats (mlx-lm LORA.md)",
+     "url": "https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Dedupe a dataset",
+    "minutes": 6,
+    "steps": [
+     "Run `uv run python ft_data/make_logs.py`, then `uv run python ft_data/pipeline.py`.",
+     "Save `w11/show_dupes.py` from the box below, and run `uv run python w11/show_dupes.py`.",
+     "Run it again with `LOW=0.7 HIGH=0.9` to see pairs that the pipeline merges.",
+     "For each pair, decide by eye: the same message, or two different ones?"
+    ],
+    "expect": "The pipeline prints `removed:` with `'exact_dupes': 269`, `'pii_left': 12`, `'near_dupes': 305`, `'tag_conflicts': 46` and `'eval_contamination': 6`, then `train: 419 rows`. `show_dupes.py` prints four pairs just under 0.7. Two are the same message with another greeting. One pair has a different biller, and one has a different day. Above 0.7, you see greeting and `Thx` variants. The last line says that 255 pairs in the first 400 tickets reach 0.7.",
+    "code": {
+     "lang": "python",
+     "title": "w11/show_dupes.py",
+     "src": "# w11/show_dupes.py\n# Read pairs near the near-duplicate threshold, so you can pick it by eye instead of by guess.\n# Run ft_data/make_logs.py first.   uv run python w11/show_dupes.py   or   LOW=0.7 HIGH=0.9 ...\nimport json\nimport os\nfrom pathlib import Path\n\nfrom ft_data.near_dupes import candidate_pairs, minhash, similarity\nfrom ft_data.scrub import scrub\n\nLOW, HIGH = float(os.getenv(\"LOW\", \"0.6\")), float(os.getenv(\"HIGH\", \"0.7\"))   # just under NEAR\nRAW = Path(__file__).resolve().parent.parent / \"ft_data\" / \"raw_logs.jsonl\"\n\nrows = [json.loads(line) for line in RAW.open()][:400]                 # a slice keeps it quick\ntexts = [scrub(r[\"message\"], r[\"customer_name\"]) for r in rows]\nsigs = [minhash(t) for t in texts]\npairs = sorted(((similarity(sigs[a], sigs[b]), a, b) for a, b in candidate_pairs(sigs)), reverse=True)\nshown, seen = [], set()\nfor s, a, b in pairs:\n    key = frozenset((texts[a], texts[b]))\n    if LOW <= s < HIGH and len(key) == 2 and key not in seen:\n        seen.add(key)\n        shown.append((s, a, b))\nfor s, a, b in shown[:4]:\n    print(f\"{s:.2f}  {texts[a][:72]!r}\\n      {texts[b][:72]!r}\")\nprint(f\"{sum(s >= 0.7 for s, _, _ in pairs)} pairs at 0.7 or above in the first {len(rows)} tickets\")\n",
+     "run": "uv run python w11/show_dupes.py"
+    }
+   },
+   "next": "Olivia now has 419 clean rows. Are they enough?",
    "steps": [
     8,
-    9
+    11
    ],
-   "still": "9.9"
+   "still": "8.98"
+  },
+  {
+   "h": "Let a curve decide",
+   "q": "Olivia now has 419 clean rows. Are they enough?",
+   "body": "The number of rows depends on the goal:\n\n| Goal | Examples |\n|---|---|\n| A narrow format or label set | 50 well-made ones to start, with gains from 50 to 100 ([guide of OpenAI](https://developers.openai.com/api/docs/guides/supervised-fine-tuning)) |\n| General helpful chat | The 1,000 of LIMA |\n| Big new skills, such as code or math | About 100,000 pairs. At that size, [LoRA falls behind](https://arxiv.org/abs/2405.09673) full fine-tuning |\n\n(LoRA trains a small add-on instead of every weight.) If 50 good examples change nothing, fix the task or the prompt before you add more. This holds for any provider, and on your Mac.\n\nAfter that, draw a learning curve instead of a guess:\n\n1. Train on 25 percent of your training set, then on 50, then on 100.\n2. Score each run on the same test set.\n3. Look at the trend.\n\nThis is the real output of `ft_data/learning_curve.py`. It trains a tiny word-count classifier (naive Bayes), so it runs in a second:\n\n| Rows | Test from the logs | 6 messages with new wording |\n|---|---|---|\n| 104 | 96% | 33% |\n| 209 | 100% | 33% |\n| 419 | 100% | 33% |\n\nSix messages are few, so we wrote 36 more by hand. These 36 are not in the lab. The model with 419 rows got 15 of them right, and the model with the first 192 rows got 19. So more rows did not bring new wording.\n\n[The guide of scikit-learn](https://scikit-learn.org/stable/modules/learning_curve.html) (a Python library for machine learning) explains how to read the curve:\n\n- Still climbs from 50 to 100 percent: more data of this kind probably helps.\n- Flat, as here: more of the same does not help. Look at coverage, or at the quality of the labels.",
+   "refs": [
+    {
+     "title": "Supervised fine-tuning guide (OpenAI)",
+     "url": "https://developers.openai.com/api/docs/guides/supervised-fine-tuning",
+     "kind": "docs"
+    },
+    {
+     "title": "Validation and learning curves (scikit-learn)",
+     "url": "https://scikit-learn.org/stable/modules/learning_curve.html",
+     "kind": "docs"
+    }
+   ],
+   "next": "The curve is flat. Can a model write rows with new words?",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.98"
   },
   {
    "h": "Rows an LLM writes",
-   "q": "The logs are thin for some labels. Can a model write more rows?",
-   "body": "An LLM can write more rows in three common ways:\n\n1. Generate new user messages for each label, in styles that your logs lack: short, angry, or full of typos.\n2. Rewrite real messages with the same meaning in new words. This adds coverage.\n3. Generate whole instruction and response pairs. [Self-Instruct](https://arxiv.org/abs/2212.10560) did this: a model wrote instructions, inputs and outputs. A filter removed the broken ones and the ones too similar to others.\n\nFor the eval cases of w07d3, the rule was to generate inputs, never expected outputs. For training, you often need outputs too, and mistakes cost more. A bad eval case gives one wrong score. A bad training case teaches the model, in every later answer. So check each generated output with one of these:\n\n- a rule, such as \"the label is one of the six\"\n- a match against your docs\n- an LLM judge, a second model call that grades the output, as in w07d5\n- a person, on a sample\n\nThen filter. Drop the rows that fail a check, the near copies of each other, and the near copies of your eval sets.\n\nOne risk is model collapse. [Shumailov et al.](https://arxiv.org/abs/2305.17493) showed that training on model-written data, round after round, makes rare cases vanish. A model writes common cases more often than rare ones, and the next model sees even fewer rare cases. Keep real data as the core, and tag the synthetic rows.",
+   "q": "The curve is flat. Can a model write rows with new words?",
+   "body": "An LLM can write more rows in three common ways:\n\n1. Generate new user messages for each label, in styles that your logs lack: short, angry, or full of typos.\n2. Rewrite real messages with the same meaning in new words. This adds coverage.\n3. Generate whole instruction and response pairs. [Self-Instruct](https://arxiv.org/abs/2212.10560) did this: a model wrote instructions, inputs and outputs. A filter removed the broken ones and the ones too similar to others.\n\nFor the eval cases of w07d3, the rule was to generate inputs, never expected outputs. For training, you often need outputs too, and mistakes cost more. A bad eval case gives one wrong score. A bad training case teaches the model, in every later answer. So check each generated output with one of these:\n\n- a rule, such as \"the label is one of the six\"\n- a match against your docs\n- an LLM judge, a second model call that grades the output, as in w07d5\n- a person, on a sample\n\nThen filter. Drop the rows that fail a check, the near copies of each other, and the near copies of your eval sets.\n\nOne risk is model collapse. [Shumailov et al.](https://arxiv.org/abs/2305.17493) showed that training on model-written data, round after round, makes rare cases vanish. A model writes common cases more often than rare ones, and the next model sees even fewer rare cases. Keep real data as the core, and tag the synthetic rows (the ones that a model wrote).\n\nWe tried it. `qwen3.5:4b` wrote 149 messages for the six labels, and a person read each one. 51 were bad: a wrong label, or a story with no request. Then we trained the word-count classifier again, and used the 36 messages with new wording as the test:\n\n| Training rows | Right, of 36 |\n|---|---|\n| 419 from the logs | 15 |\n| 419 + 98 more of the same kind (mean of 20 samples) | 15 |\n| 419 + 98 checked rows of the model | 18 |\n\nNew words help, but this step is small. With only 36 messages, a difference of 3 can be luck, so test with more.",
    "refs": [
     {
      "title": "Self-Instruct (Wang et al., 2022)",
@@ -178,15 +223,15 @@
    },
    "next": "Can you train on the answers of a larger model?",
    "steps": [
-    10,
-    11
+    13,
+    13
    ],
-   "still": "11.9"
+   "still": "13.98"
   },
   {
    "h": "Copy a larger model",
    "q": "Can you train on the answers of a larger model?",
-   "body": "Distillation means training a small model to copy the outputs of a big model. [Hinton, Vinyals and Dean](https://arxiv.org/abs/1503.02531) named the idea. You get a small, cheap and fast model for one task. [The fine-tuning guide of OpenAI](https://developers.openai.com/api/docs/guides/supervised-fine-tuning) describes the same recipe:\n\n1. Tune a prompt on a big model until it passes your eval.\n2. Run it on many real, scrubbed inputs, and keep only the outputs that pass your checks.\n3. Fine-tune a small model on those pairs, and score it on the same eval.\n\nFirst read the terms of the model that writes the data. As of October 2026:\n\n| Model | What its terms say |\n|---|---|\n| [OpenAI](https://openai.com/policies/row-terms-of-use/) | No use of output \"to develop models that compete with OpenAI\" |\n| [Anthropic, commercial](https://www.anthropic.com/legal/commercial-terms) | No use of the service \"to build a competing product or service, including to train competing AI models\" |\n| [Google, Gemini API](https://ai.google.dev/gemini-api/terms) | No use of the service \"to develop models that compete with\" it |\n| [Llama 3.1](https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/LICENSE) | Training on its outputs is allowed, but the name of a model that you distribute must start with \"Llama\" |\n| [Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B), the base model of w11d5 | Apache 2.0, which sets few limits |\n\nWhether a narrow internal classifier \"competes\" is a legal question, and none of these terms define the word. Ask your legal team before you ship. This part is not legal advice.",
+   "body": "Distillation means training a small model to copy the outputs of a big model. [Hinton, Vinyals and Dean](https://arxiv.org/abs/1503.02531) named the idea. You get a small, cheap and fast model for one task. [The fine-tuning guide of OpenAI](https://developers.openai.com/api/docs/guides/supervised-fine-tuning) describes the same recipe:\n\n1. Tune a prompt on a big model until it passes your eval.\n2. Run it on many real, scrubbed inputs, and keep only the outputs that pass your checks.\n3. Fine-tune a small model on those pairs, and score it on the same eval.\n\nThe big model is the teacher, and the small one is the student. First read the terms of the teacher. As of October 2026:\n\n| Model | What its terms say |\n|---|---|\n| [OpenAI](https://openai.com/policies/row-terms-of-use/) | No use of output \"to develop models that compete with OpenAI\" |\n| [Anthropic, commercial](https://www.anthropic.com/legal/commercial-terms) | No use of the service \"to build a competing product or service, including to train competing AI models\" |\n| [Google, Gemini API](https://ai.google.dev/gemini-api/terms) | No use of the service \"to develop models that compete with\" it |\n| [Llama 3.1](https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/LICENSE) | Training on its outputs is allowed, but the name of a model that you distribute must start with \"Llama\" |\n| [Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B), the base model of w11d5 | Apache 2.0, which sets few limits |\n\nWhether a narrow internal classifier \"competes\" is a legal question, and none of these terms define the word. Ask your legal team before you ship. This part is not legal advice.",
    "refs": [
     {
      "title": "Distilling the knowledge in a neural network (Hinton et al.)",
@@ -214,63 +259,12 @@
     ],
     "expect": "The license of the student shows Apache 2.0 with no flagged clauses. The terms page has a clause against a competing product, which includes training competing models. The license of the student and the terms of the teacher are separate checks, and both must pass."
    },
-   "next": "The rows come from many places. In what order do you clean them?",
-   "steps": [
-    12,
-    13
-   ],
-   "still": "12.9"
-  },
-  {
-   "h": "Clean in a fixed order",
-   "q": "The rows come from many places. In what order do you clean them?",
-   "body": "Inspect first, then scrub, then remove copies, and split last. `ft_data/pipeline.py` turns the raw tickets into training rows in this order:\n\n1. Inspect: count labels, lengths and odd values before you change anything.\n2. Scrub personal data, so no later file ever holds it.\n3. Remove exact duplicates, after you lowercase the text and strip the punctuation.\n4. Clean and filter: drop rows that are too short or too long, rows with personal data left in them, and rows with unknown tags.\n5. Remove near duplicates.\n6. Remove anything close to a frozen eval set.\n7. Split by customer, check for leaks, and write chat-format JSONL.\n\nA near duplicate differs only a little, such as a typo or an extra \"thanks\". A check of every pair is slow at scale, so `ft_data/near_dupes.py` uses MinHash:\n\n1. Cut each text into runs of 3 words that overlap. \"I want to cancel my payment\" gives 4 runs. Add \"thanks\", and you get those 4 plus one more. The two texts share 4 of 5 runs, so they overlap 80%.\n2. Hash every run in 64 different ways, and keep the smallest hash for each way. Each text now has 64 numbers.\n3. Compare the numbers. For each way, two texts get the same smallest hash with a chance equal to their overlap. Here, about 51 of 64 match.\n\nLSH (locality-sensitive hashing) puts texts that match on a run of these numbers into the same bucket. Only likely pairs then get a full check ([datasketch docs](https://ekzhu.com/datasketch/lsh.html)). For duplicates in meaning, such as \"Kill my payment\" and \"Cancel it\", compare embeddings (w05d5).\n\nEval data that leaks into training is called contamination. [Lee et al.](https://arxiv.org/abs/2107.06499) found that overlap between train and test touches over 4% of the validation examples in standard datasets. The split of `pipeline.py` hashes each customer id to a number from 0 to 99. So a customer always lands on the same side, even on a rerun. Check every training row against every frozen eval set, such as `ft_data/test.jsonl` from w11d3 and your suite from w07d7.\n\n**Dedupe before you split, split by customer or by time, and drop every row close to a frozen eval set.**\n\nLast, the format. Each base model expects its own chat template: the exact text around each message, with special tokens that mark each turn and who speaks. [The chat template guide of Hugging Face](https://huggingface.co/docs/transformers/main/en/chat_templating) says that the wrong tokens give much worse results. So store messages with role tags. The mlx-lm package applies the template of the model to each list of messages ([its LoRA guide](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md)). Keep the system line the same in training and at inference, when the trained model answers real requests.",
-   "refs": [
-    {
-     "title": "MinHash LSH (datasketch docs)",
-     "url": "https://ekzhu.com/datasketch/lsh.html",
-     "kind": "docs"
-    },
-    {
-     "title": "Chat templates (Hugging Face Transformers)",
-     "url": "https://huggingface.co/docs/transformers/main/en/chat_templating",
-     "kind": "docs"
-    },
-    {
-     "title": "Data formats (mlx-lm LORA.md)",
-     "url": "https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md",
-     "kind": "docs"
-    }
-   ],
-   "try": {
-    "title": "Dedupe a dataset",
-    "minutes": 6,
-    "steps": [
-     "Run `uv run python ft_data/make_logs.py`, then `uv run python ft_data/pipeline.py`.",
-     "Save `w11/show_dupes.py` from the box below, and run `uv run python w11/show_dupes.py`.",
-     "Run it again with `LOW=0.7 HIGH=0.9` to see pairs that the pipeline merges.",
-     "For each pair, decide by eye: the same message, or two different ones?"
-    ],
-    "expect": "The pipeline prints `removed:` with `'exact_dupes': 269`, `'pii_left': 12`, `'near_dupes': 305`, `'tag_conflicts': 46` and `'eval_contamination': 6`, then `train: 419 rows`. `show_dupes.py` prints four pairs just under 0.7. Most are the same message with another greeting, and one has a different biller. Above 0.7, you see greeting and `Thx` variants. The last line says that 255 pairs in the first 400 tickets reach 0.7.",
-    "code": {
-     "lang": "python",
-     "title": "w11/show_dupes.py",
-     "src": "# w11/show_dupes.py\n# Read pairs near the near-duplicate threshold, so you can pick it by eye instead of by guess.\n# Run ft_data/make_logs.py first.   uv run python w11/show_dupes.py   or   LOW=0.7 HIGH=0.9 ...\nimport json\nimport os\nfrom pathlib import Path\n\nfrom ft_data.near_dupes import candidate_pairs, minhash, similarity\nfrom ft_data.scrub import scrub\n\nLOW, HIGH = float(os.getenv(\"LOW\", \"0.6\")), float(os.getenv(\"HIGH\", \"0.7\"))   # just under NEAR\nRAW = Path(__file__).resolve().parent.parent / \"ft_data\" / \"raw_logs.jsonl\"\n\nrows = [json.loads(line) for line in RAW.open()][:400]                 # a slice keeps it quick\ntexts = [scrub(r[\"message\"], r[\"customer_name\"]) for r in rows]\nsigs = [minhash(t) for t in texts]\npairs = sorted(((similarity(sigs[a], sigs[b]), a, b) for a, b in candidate_pairs(sigs)), reverse=True)\nshown, seen = [], set()\nfor s, a, b in pairs:\n    key = frozenset((texts[a], texts[b]))\n    if LOW <= s < HIGH and len(key) == 2 and key not in seen:\n        seen.add(key)\n        shown.append((s, a, b))\nfor s, a, b in shown[:4]:\n    print(f\"{s:.2f}  {texts[a][:72]!r}\\n      {texts[b][:72]!r}\")\nprint(f\"{sum(s >= 0.7 for s, _, _ in pairs)} pairs at 0.7 or above in the first {len(rows)} tickets\")\n",
-     "run": "uv run python w11/show_dupes.py"
-    }
-   },
-   "fig": {
-    "id": "runs",
-    "title": "One more word adds one run, so the two texts share 4 of 5 runs",
-    "lead": "Runs of 3 words that overlap.",
-    "caption": "The words come from the example of this part. 4 of 5 runs is an overlap of 80%."
-   },
    "next": "Olivia now has a clean set beside her first one. In w11d5, you train an adapter on each set, and you compare the scores.",
    "steps": [
     14,
-    18
+    17
    ],
-   "still": "15.9"
+   "still": "14.98"
   }
  ],
  "analogy": "A fine-tuning set is like a study deck made from a pile of old exam papers:\n\n- You black out the names of the students.\n- You throw away repeat questions, and you fix the answer keys that markers got wrong.\n- Above all, you never copy questions from the final exam into the deck, or the practice score means nothing.\n\nThe analogy breaks in one place. A student can question a wrong answer key. A model copies a wrong label as firmly as a right one.",
@@ -339,7 +333,7 @@
   "title": "Run the pipeline and fix what it finds",
   "steps": [
    "Run `uv run python ft_data/make_logs.py`, then `uv run python ft_data/pipeline.py`. Write down every count on the `removed` line.",
-   "The safety net (`pii_left`) dropped 12 rows. Print them, find what `ft_data/scrub.py` missed, and fix it. Run the pipeline again until `pii_left` is 0.",
+   "The safety net (`pii_left`) dropped 12 rows. Print them, find what `ft_data/scrub.py` missed, and fix it. Run the pipeline again until `pii_left` is gone from the `removed` line.",
    "Open `ft_data/clean/review_queue.jsonl`. Label 10 rows yourself, then write a one-line guideline rule for the hardest one.",
    "Set `NEAR` to 0.5, then to 0.9. Note which counts move and how many training rows you end with. Pick a value, and give one reason.",
    "Prove that the leak check works. Add a raw ticket that copies a test message, typo included, under a customer who lands in train. Run the pipeline again, and find the count that catches it.",
@@ -353,7 +347,7 @@
    "A lower `NEAR` merges more pairs, so `near_dupes` rises and the training set shrinks.",
    "The frozen set uses words like \"kill\" and \"swap\" that never appear in the logs. Ask whether that is a problem of quantity or of coverage."
   ],
-  "done_when": "The pipeline runs with `pii_left` at 0, the check catches your planted leak, and you can explain the learning curve in one sentence."
+  "done_when": "The pipeline runs with no `pii_left` in the `removed` line, the check catches your planted leak, and you can explain the learning curve in one sentence."
  },
  "explain_back": {
   "prompt": "Explain to a teammate in 3 or 4 sentences how you turn support logs into a fine-tuning set. Mention scrubbing, near duplicates, the split and frozen eval sets.",
@@ -445,11 +439,11 @@
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
    "What quality, coverage and quantity mean",
-   "How a learning curve says if more data helps",
    "How kappa shows if labelers really agree",
+   "Why you remove copies before the split",
+   "How a learning curve says if more data helps",
    "How to check rows that an LLM writes",
-   "When you can train on a larger model",
-   "Why you remove copies before the split"
+   "When you can train on a larger model"
   ],
   "steps": [
    {
@@ -463,18 +457,8 @@
     ]
    },
    {
-    "t": "Let a curve decide",
-    "sec": 1,
-    "b": "She trains on 25 percent of the rows, then on 50, then on 100. Each run takes the same test, and gives one score. A score that still climbs says that more rows can help.",
-    "c": [
-     "tip",
-     "Tip",
-     "Flat curve: more of the same does not help. Fix coverage or labels."
-    ]
-   },
-   {
     "t": "Labels people agree on",
-    "sec": 2,
+    "sec": 1,
     "b": "The real logs hold card numbers, so a mask hides them first. Then Olivia and a colleague label the same tickets, without a talk. They agree on 85% of the tickets, but kappa is only 0.19.",
     "c": [
      "warn",
@@ -483,9 +467,29 @@
     ]
    },
    {
-    "t": "Rows an LLM writes",
+    "t": "Clean in a fixed order",
+    "sec": 2,
+    "b": "Now all the rows go through one pipeline. It removes 305 near copies before the split. Each row that is close to the frozen eval set also leaves. Olivia now has 419 clean rows to train on.",
+    "c": [
+     "next",
+     "Rule",
+     "Dedupe before you split, and split by customer or by time."
+    ]
+   },
+   {
+    "t": "Let a curve decide",
     "sec": 3,
-    "b": "Some labels have few tickets, so a model writes new rows. A check reads each label, and it drops near copies. Real logs stay the core, because a model forgets the rare cases.",
+    "b": "She trains on 25 percent of the rows, then on 50, then on 100. The test gives 96 percent, then 100, and 100 again. But only 15 of 36 messages with new words are right.",
+    "c": [
+     "tip",
+     "Tip",
+     "Flat curve: more of the same does not help. Fix coverage or labels."
+    ]
+   },
+   {
+    "t": "Rows an LLM writes",
+    "sec": 4,
+    "b": "The set needs new words, so a language model writes new rows. A person reads all 149 rows, and drops 51 of them. Real logs stay the core, because a model seldom writes the rare cases.",
     "c": [
      "warn",
      "Watch out",
@@ -494,22 +498,12 @@
    },
    {
     "t": "Copy a larger model",
-    "sec": 4,
+    "sec": 5,
     "b": "A larger model can also answer real tickets. Only the answers that pass the checks train the small model. Read the terms first, because some of them forbid this.",
     "c": [
      "warn",
      "Two checks",
      "Read the terms of the teacher, and the license of the student. Both must pass."
-    ]
-   },
-   {
-    "t": "Clean in a fixed order",
-    "sec": 5,
-    "b": "At the end, all the rows go through one pipeline. It removes 305 near copies before the split. Each row that is close to the frozen eval set also leaves. Olivia now has 419 clean rows to train on.",
-    "c": [
-     "next",
-     "Rule",
-     "Dedupe before you split, and split by customer or by time."
     ]
    }
   ]
