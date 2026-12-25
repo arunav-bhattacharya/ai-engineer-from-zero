@@ -6,7 +6,7 @@
    "title": "The full chat, each time",
    "beats": [
     {
-     "text": "The support chat of Kate's tea shop costs four times her estimate."
+     "text": "The support chat of Kate costs four times her plan."
     },
     {
      "text": "The model remembers nothing, so each question sends the full chat again."
@@ -23,26 +23,6 @@
    ]
   },
   {
-   "title": "The price of one chat",
-   "beats": [
-    {
-     "text": "Each token has a price, and a token that the model writes costs five times more."
-    },
-    {
-     "text": "The full chat costs 34 cents, and most of it pays for old text.",
-     "say": "The full chat costs thirty-four cents, and most of it pays for old text."
-    },
-    {
-     "text": "For an easy question, a small model costs twenty times less."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Tip",
-    "Send easy requests to a small model."
-   ]
-  },
-  {
    "title": "The cache keeps the work",
    "beats": [
     {
@@ -52,14 +32,32 @@
      "text": "So it reads only the new question at the full price."
     },
     {
-     "text": "Now the same chat costs only 10 cents.",
-     "say": "Now the same chat costs only ten cents."
+     "text": "The old text comes from the cache, for a small part of the price."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
     "A cache keeps the start of the prompt. The model writes each answer new."
+   ]
+  },
+  {
+   "title": "Read the numbers of each call",
+   "beats": [
+    {
+     "text": "Each answer brings a small part with it: the usage."
+    },
+    {
+     "text": "The program writes these numbers into the log, one line for each call."
+    },
+    {
+     "text": "Kate reads the log, and nothing came from the cache."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Look at the number for the cache first."
    ]
   },
   {
@@ -82,6 +80,27 @@
    ]
   },
   {
+   "title": "The price of one chat",
+   "beats": [
+    {
+     "text": "Each token has a price, and a token that the model writes costs five times more."
+    },
+    {
+     "text": "With no cache, the full chat costs 34 cents, and most of it pays for old text.",
+     "say": "With no cache, the full chat costs thirty-four cents, and most of it pays for old text."
+    },
+    {
+     "text": "With the cache, the same chat costs only 10 cents.",
+     "say": "With the cache, the same chat costs only ten cents."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The price of a chat grows faster than the number of its questions."
+   ]
+  },
+  {
    "title": "The output sets the wait",
    "beats": [
     {
@@ -101,7 +120,7 @@
    ]
   },
   {
-   "title": "Work that can wait",
+   "title": "Cache, batch, or a small model",
    "beats": [
     {
      "text": "At night, the program gives a label to each message of the day."
@@ -114,9 +133,28 @@
     }
    ],
    "rule": [
-    "insight",
-    "Key idea",
-    "On Claude, the cache discount and the batch discount add up."
+    "tip",
+    "Tip",
+    "For easy work, try a small model first."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "The fixed text goes first in the prompt, and the new text goes last."
+    },
+    {
+     "text": "Now each call finds the same start in the cache."
+    },
+    {
+     "text": "So the model reads only the new text, and the bill goes down."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Log the usage of each call. A cache fails with no error."
    ]
   }
  ]

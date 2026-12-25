@@ -3,19 +3,36 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w03d5.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
+   "title": "Two faults, one cause",
+   "beats": [
+    {
+     "text": "Victor builds a bill app: customers pay in it, and an assistant answers with Claude."
+    },
+    {
+     "text": "One reply of the payment service gets lost, and the app sends the payment again."
+    },
+    {
+     "text": "For one question, the app also sends 27 requests to Claude.",
+     "say": "For one question, the app also sends twenty-seven requests to Claude."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A second try without a plan can do more damage than the error."
+   ]
+  },
+  {
    "title": "Ask who must act",
    "beats": [
     {
-     "text": "Victor pays his power bill in an app, and no reply comes back."
+     "text": "Claude is too busy: only time helps, so the app may try again."
     },
     {
-     "text": "If the app tries again, perhaps he pays two times, so first ask who must act."
+     "text": "The request is wrong: Victor must correct it, and a second try fails too."
     },
     {
-     "text": "When Claude is too busy, time helps: the app waits and tries again."
-    },
-    {
-     "text": "A wrong request needs a correction, and a spend limit needs a person."
+     "text": "The account is at its limit: a person must act."
     }
    ],
    "rule": [
@@ -28,86 +45,117 @@
    "title": "How long to wait",
    "beats": [
     {
-     "text": "Claude can say the time: come back in two seconds."
+     "text": "Claude says how long: the header has the number of seconds."
     },
     {
-     "text": "If it says no time, the longest wait doubles: one second, two seconds, four seconds."
+     "text": "Without the header, each failure doubles the longest wait."
     },
     {
-     "text": "The app picks a random moment, so a thousand apps do not come back together."
-    },
-    {
-     "text": "A burst empties the bucket of permits, so send a large job at a steady speed."
+     "text": "A random part keeps a thousand apps from one common moment."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "The time to wait is in the header retry-after. Use it first, and guess only without it."
+    "Your library does this already. Do not write it a second time."
+   ]
+  },
+  {
+   "title": "Stay below the rate limit",
+   "beats": [
+    {
+     "text": "Each request to Claude takes one permit out of a bucket."
+    },
+    {
+     "text": "A burst empties the bucket, and the next requests fail."
+    },
+    {
+     "text": "At a steady speed, a new permit is there for each request."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Put a large job in a queue, and send it at a steady speed."
    ]
   },
   {
    "title": "One key for each payment",
    "beats": [
     {
-     "text": "The payment service moves the money, but its reply gets lost."
+     "text": "Before the first try, the app makes a key from the bill and the day."
     },
     {
-     "text": "So before the first try, the app gives the payment a key: bill and day."
+     "text": "The payment goes out with the key, and the reply gets lost."
     },
     {
-     "text": "The same key goes out again, and the service sends the saved result."
+     "text": "The second try has the same key, so the service finds the first payment."
     },
     {
-     "text": "Victor pays one time, and he gets his reply."
+     "text": "It sends the saved result, and no money moves."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Make the key one time, and keep it for each try. A new key in each try does not help."
+    "Make the key one time, and keep it for each try."
    ]
   },
   {
    "title": "One layer tries again",
    "beats": [
     {
-     "text": "Three layers of code can try again: the library, your own loop and a workflow engine."
+     "text": "Three layers can try again: the library, a loop and a workflow engine."
     },
     {
-     "text": "Each layer tries three times, so one question sends 27 requests to Claude.",
-     "say": "Each layer tries three times, so one question sends twenty-seven requests to Claude."
+     "text": "Victor turns two of them off, and only the library stays."
     },
     {
-     "text": "Let only the library try again, and the same question sends three."
+     "text": "A fake server fails on his laptop, and the app stops after three requests."
     }
    ],
    "rule": [
-    "warn",
-    "The trap",
-    "Stacked tries multiply, and a busy server gets more load."
+    "next",
+    "Rule",
+    "One layer, two limits: the number of tries and the time."
    ]
   },
   {
-   "title": "When no try works",
+   "title": "When to try again, and when to stop",
    "beats": [
     {
-     "text": "Claude stays busy, so the app stops after four tries."
+     "text": "Claude stays busy, and the last try fails."
     },
     {
-     "text": "Then it asks a second model, on our own computer."
+     "text": "So the app asks a second model on its own server."
     },
     {
-     "text": "At the spend limit, the app stops after one request, because a person must act."
-    },
-    {
-     "text": "With no second model, the app shows Victor a clear message."
+     "text": "If this model also fails, the user gets a clear message."
     }
    ],
    "rule": [
-    "tip",
-    "Tip",
-    "Set a limit for the tries, and a limit for the time that a person waits."
+    "insight",
+    "Key idea",
+    "A clear message is better than a long wait."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Victor looks at each place that calls a server."
+    },
+    {
+     "text": "For each one, he writes down who must act when it fails."
+    },
+    {
+     "text": "Then the customer pays one time, also when a reply gets lost."
+    }
+   ],
+   "rule": [
+    "next",
+    "Next step",
+    "Search your own code for a line that catches every error."
    ]
   }
  ]

@@ -56,5 +56,5 @@
     return { svg: O.svg(s.W, y - 2, 'The tries of the loop for four errors. An overload that clears: two 529 answers, then the reply. An overload that does not clear: four 529 answers, then the fallback model. A wrong key: one 401, then stop. A spend cap: one 429, then stop.', kids), legend: null };
   }
 
-  window.LESSON_FIGS = { groups: groups, bucket: bucket, twice: twice, stack: stack, loop: loop };
+  window.LESSON_FIGS = { groups: groups, loop: loop };
 })();

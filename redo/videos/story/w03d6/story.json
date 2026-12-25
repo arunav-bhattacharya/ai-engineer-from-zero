@@ -3,7 +3,7 @@
  "lesson": "w03d6",
  "title": "Cost, latency, caching",
  "claim": "You pay for each token that the model reads and writes. Keep the start of the text the same, and the server does not read it again at the full price.",
- "idea": "The support chat of Kate's tea shop costs four times her estimate, because each new question sends the full chat again. In the shop, a bookkeeper keeps a paper cash book. A new sale needs one sum, but a change in line one means that each balance below it must be worked out again. A prompt cache works in the same way.",
+ "idea": "Kate builds the support chat for the tea shop of her family. The usage page shows four times the plan, because each question sends the full chat again. The cash book of the shop shows how finished work is kept, one time, near the start. Then the story is only her work: print the usage of each call, find the time in the first line of the prompt, move it to the end, and see the cache work.",
  "map": [
   [
    "The model on the server",
@@ -31,10 +31,10 @@
   ]
  ],
  "limits": [
-  "The balances stay in the book for years, but a prompt cache lives only some minutes. Step 13 says it.",
-  "The wait and the batch have no partner in the cash book, so steps 14 and 15 are flat."
+  "The balances stay in the book for years, but a prompt cache lives only some minutes. Step 16 says it.",
+  "The usage page and its two amounts are examples. The prices are example prices of October 2026. The outputs of the calls are real runs with qwen3.5:4b."
  ],
- "poster": "6.4",
+ "poster": "12.5",
  "say": {},
  "fine": [
   "reading",
@@ -43,21 +43,37 @@
   "thing",
   "nothing",
   "something",
-  "string"
+  "string",
+  "caching"
  ],
  "steps": [
   {
-   "title": "Four times the estimate",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Kate with her phone. The page of her tea shop with a support chat, the model at the side. Then the invoice with the estimate and the real amount as two bars.",
+   "title": "The same text, read again and again",
+   "picture": "Kate, and a row of thick cards, the messages of one chat. A reader of glass goes along the row from the first card to the last, again for each new question. The counter runs, and an invoice comes. Then the name of the topic.",
+   "open": {
+    "problem": "A model reads the full chat again for each new question, and you pay for each time. Long chats make a bill that nobody planned.",
+    "topic": "Cost, latency, caching",
+    "promise": "You see what you pay for, how a cache cuts the price, and what breaks it."
+   },
    "lines": [
-    "Kate has a small tea shop, with a web page and a support chat.",
-    "A model writes the answers, and Kate pays the company that runs the model.",
-    "After the first month, the invoice is four times her estimate.",
-    "The number of customers is the same, and the model is the same.",
-    "Only one thing is different: the chats are longer.",
-    "So why does a longer chat cost so much more?"
+    "Kate has an app with a chat, and an AI model reads the chat and writes the answers.",
+    "For each new question, the model reads the full chat again, from the first line.",
+    "After twenty questions, it read the first line twenty times, and Kate paid for each time.",
+    "At the end of the month, the invoice is four times higher than her plan.",
+    "And her customers wait, because a long answer takes time too.",
+    "This is about cost, about latency, which is the wait, and about caching: to keep finished work.",
+    "You see what you pay for, how a cache cuts the price, and what breaks it."
+   ]
+  },
+  {
+   "title": "The usage page",
+   "picture": "Kate, the usage page of the company that runs the model, with the plan and the real cost, and a table by day: input tokens and output tokens.",
+   "lines": [
+    "Kate is a developer, and she builds the support chat for the tea shop of her family.",
+    "This morning, she opens the usage page of the company that runs the model.",
+    "The plan for this month was one hundred dollars, and the page shows four hundred.",
+    "The number of customers is the same, and the model is the same, but the chats are longer.",
+    "In the table, one number is very large: the input tokens."
    ]
   },
   {
@@ -69,7 +85,7 @@
     "The company counts tokens: a token is a word or a piece of a word.",
     "Input tokens are the ones that the model reads.",
     "Output tokens are the ones that the model writes.",
-    "On one Claude model, a million input tokens cost two dollars, and a million output tokens cost ten.",
+    "On one Claude model, one million input tokens cost two dollars, and one million output tokens ten.",
     "So one token that it writes costs as much as five that it reads.",
     "These are example prices, because prices change."
    ]
@@ -86,20 +102,6 @@
     "The second one sends one thousand nine hundred, because the first question and its answer go too.",
     "Question twenty sends twelve thousand seven hundred.",
     "All together, the model reads one hundred forty thousand tokens."
-   ]
-  },
-  {
-   "title": "The price of one chat",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "Two bars: input 28 cents, output 6 cents. Then two chats side by side: one question for half a cent, twenty questions for 34 cents.",
-   "lines": [
-    "Now work out the price of this chat.",
-    "The model reads for twenty-eight cents, and it writes for only six cents.",
-    "That is thirty-four cents for one chat.",
-    "A chat with one question costs about half a cent.",
-    "So twenty questions do not cost twenty times more, they cost sixty times more.",
-    "Most of this money pays for text that the model read before."
    ]
   },
   {
@@ -164,11 +166,61 @@
    "picture": "Five rows, one for each call: a bar for the tokens that the model read new and a bar for the tokens from the cache, with the real numbers. The time at the side.",
    "lines": [
     "We tried this on our computer, with a small model and a list of two hundred rules.",
-    "In call one, the model read all three thousand nine hundred tokens, and this took more than four seconds.",
-    "Call two did not find the cache yet, and it read all of them again.",
+    "Each call sent the same rules, almost four thousand tokens, and a new question at the end.",
+    "The first two calls read all of it, and each one took more than four seconds.",
     "Call three read only twenty-one new tokens, and the rest came from the cache.",
     "It took less than one second.",
-    "So look at the numbers of your calls, and do not guess."
+    "So a cache saves most of the work, if the start of the text is the same."
+   ]
+  },
+  {
+   "title": "Print the usage of each call",
+   "picture": "The code of the shop with three new lines, and the log with one line for each call.",
+   "lines": [
+    "In the app of Kate, the start is the same too. So does her cache work?",
+    "Each answer of the model has a small part with the name usage, and it holds these numbers.",
+    "She adds two lines to her program, so that each call writes its usage into the log.",
+    "Then she asks four questions in the chat, and she looks at the log.",
+    "The number for the cache is zero, or almost zero, in each line.",
+    "So the server reads the full text new, each time."
+   ]
+  },
+  {
+   "title": "The time in the first line",
+   "picture": "The file with the prompt in the editor. Its first line has the time. Then the five calls of our test with the time at the top.",
+   "lines": [
+    "So why does the cache not work? Kate opens the file with the prompt.",
+    "The first line has the time, and this line is different in each call.",
+    "It is the mistake in line one again: nothing below it can stay.",
+    "We put the time at the top of our test too.",
+    "Then each of the five calls read all the tokens, and took about five seconds.",
+    "A cache only works when the start is exactly the same, letter by letter."
+   ]
+  },
+  {
+   "title": "Move the time to the end",
+   "picture": "The change as a diff: the time leaves the first line and goes to the end. Then the log of the same four questions, with large numbers for the cache.",
+   "lines": [
+    "Kate moves the time from the first line to the last message, next to the new question.",
+    "Now the text that never changes comes first: the instructions and the long documents.",
+    "Then comes the chat until now, and the new question goes last.",
+    "The start that stays the same is called the prefix.",
+    "She asks the same four questions again, and now the log shows large numbers for the cache.",
+    "On Claude, the call also needs one setting, cache control. Without it, nothing is kept."
+   ]
+  },
+  {
+   "title": "The price of one chat",
+   "beat": "PAIN",
+   "shows": "Flat",
+   "picture": "Two bars: input 28 cents, output 6 cents. Then two chats side by side: one question for half a cent, twenty questions for 34 cents.",
+   "lines": [
+    "Now work out the price of this chat.",
+    "The model reads for twenty-eight cents, and it writes for only six cents.",
+    "That is thirty-four cents for one chat.",
+    "A chat with one question costs about half a cent.",
+    "So twenty questions do not cost twenty times more, they cost sixty times more.",
+    "Most of this money pays for text that the model read before."
    ]
   },
   {
@@ -182,47 +234,6 @@
     "To read from it costs only ten cents.",
     "So the input of the long chat falls from twenty-eight cents to less than five.",
     "With the answers, the chat costs about ten cents, and not thirty-four."
-   ]
-  },
-  {
-   "title": "The time in the first line",
-   "beat": "BREAK",
-   "shows": "Both",
-   "picture": "The prompt of the shop as a page. In line one: a clock time that changes. All lines below turn red, as the balances did. Then the real result of five calls.",
-   "lines": [
-    "But the program of the shop writes the time into the first line of the prompt.",
-    "This line is short, but it is different in each call.",
-    "It is the mistake in line one again: nothing below it can stay.",
-    "We put the time at the top of our test too.",
-    "Then each of the five calls read all the tokens, and took about five seconds.",
-    "A cache only works when the start is exactly the same, letter by letter."
-   ]
-  },
-  {
-   "title": "What goes first, what goes last",
-   "beat": "FIX",
-   "shows": "Flat",
-   "picture": "The prompt as a column. Tools, instructions and long documents go to the top, then the chat, then the time and the new question. A line marks the end of the part to keep.",
-   "lines": [
-    "So put the text in the order of the cash book.",
-    "First comes the text that never changes: the tools, the instructions and the long documents.",
-    "Then comes the chat until now.",
-    "The new question goes last, and the time goes there too.",
-    "The start that stays the same is called the prefix, because pre means before.",
-    "On Claude, a small mark in the call says where the part to keep ends."
-   ]
-  },
-  {
-   "title": "A cache has a short life",
-   "beat": "LIMIT",
-   "shows": "Both",
-   "picture": "The cash book with its years, and a clock with five minutes. A customer writes, goes to lunch, and comes back: the cache is empty.",
-   "lines": [
-    "One thing is different: the balances in the book stay for years.",
-    "A prompt cache often lives for only five minutes, and each use starts this time again.",
-    "So when a customer goes to lunch and comes back, the cache is empty.",
-    "The next question pays the higher price for the write again.",
-    "And on Claude, a short prompt under about five hundred tokens is not kept at all."
    ]
   },
   {
@@ -240,32 +251,86 @@
    ]
   },
   {
-   "title": "Work that can wait",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Six notes go out together as one job, and a moon shows the night. The results return in another order: 5, 2, 6, 1, 4, 3. Each has its number, and the program sorts them.",
+   "title": "Cache, batch, or a small model",
+   "picture": "Three questions from top to bottom, each with the best choice at the right.",
    "lines": [
-    "Some work has no customer who waits.",
-    "Each night, the shop gives a label to each message of the day.",
-    "The program can send all of them as one job, and this is called a batch.",
-    "It comes back in one day or less, for half the price.",
-    "But the results can come back in a different order.",
-    "So each message has its own number, and the program puts each label back in its place."
+    "When do you use which one? First: do many calls start with the same long text?",
+    "Then use the cache, but on Claude it often lives for only five minutes after its last use.",
+    "Second: does nobody wait for the answer, for example at night?",
+    "Then send all the calls as one batch: it can take a day, and it costs half the price.",
+    "Third: is the work easy, for example a label for a message?",
+    "Then try a small model, because it can cost twenty times less.",
+    "And if your prompts are short and your chats are few, change nothing."
    ]
   },
   {
-   "title": "Look at your first line",
-   "beat": "DO",
-   "shows": "Both",
-   "picture": "The pairs of the story in two columns. Then the prompt of the viewer, with a date in the first line that moves to the end, and the count of the cache goes up.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four things to do and three things not to do, each with its reason.",
    "lines": [
-    "Now Kate knows why: the model read the same text again and again.",
-    "The lines of the book are the text, and the balances are the cache.",
-    "The invoice did not show this, but each answer comes with its number of tokens.",
-    "So open your own program, and look at the first line of the prompt.",
+    "Do write the usage of each call into your log, because the invoice comes too late.",
+    "Do put the text that never changes first.",
+    "Do ask for a short answer, because each written token costs more and takes longer.",
+    "Do look at the price for a full chat, and not for one question.",
+    "Do not put a time, a name or a number of a request into the first line.",
+    "Do not change old messages in the chat, because all the text after the change is read new.",
+    "And do not trust a cache that you did not measure, because it fails with no error."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The way of one call: the prompt in its order, the cache, the model, the answer, and the usage in the log. Then three things to do.",
+   "lines": [
+    "So this is one call: the part that stays the same comes from the cache.",
+    "The model reads only the new text at the full price, and then it writes the answer.",
+    "The usage goes into your log, and it shows if the cache works.",
+    "Now open your own program, and look at the first line of the prompt.",
     "If a date or a name changes there, move it to the end.",
     "Then ask two questions, and see if the number for the cache goes up."
    ]
   }
- ]
+ ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   5,
+   6
+  ],
+  "job": [
+   2,
+   10,
+   11,
+   12
+  ],
+  "when": [
+   16
+  ],
+  "dos": [
+   17
+  ],
+  "where": [
+   2,
+   10,
+   11
+  ],
+  "hard": {
+   "each question sends the full chat again": [
+    4,
+    13
+   ],
+   "why finished work can stay": [
+    7,
+    8,
+    9
+   ],
+   "one change at the top breaks the cache": [
+    11,
+    12
+   ],
+   "why the answer takes long": [
+    15
+   ]
+  }
+ }
 }

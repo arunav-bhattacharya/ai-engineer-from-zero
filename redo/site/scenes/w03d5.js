@@ -1,95 +1,121 @@
-/* w03d5 · Errors, retries, rate limits: the stage is the map of the page. Five steps, with the names and the order of the five parts
-   (content/w03d5.tour.json). The bill app is the hub with four arms: Victor (up left), the payment service (up right), Claude (down right),
-   and one place `aid` (down left) whose object changes: the list of errors, the wait or the bucket, the key, the layers, the second model. */
+/* w03d5 · Errors, retries, rate limits: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w03d5.tour.json). A star, with the engine of w00s: the bill app in the middle, and four places around it:
+   `tl`, `tr`, `bl`, `br`. Victor stands at `tr` in each step. Each step is data: objects, links and beats. */
 (function () {
-  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet;
+  var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  // ask, bot: the bubble of the person at `tr` and of the app, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-246, -142, 492, 352], app: [0, 0], vic: [-154, -77], pay: [140, -70], llm: [140, 70], aid: [-154, 77] },
-    phone: { viewBox: [-180, -142, 368, 346], app: [0, 0], vic: [-126, -63], pay: [126, -63], llm: [126, 63], aid: [-126, 63] }
+    wide: { viewBox: [-278, -152, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'], bot: [10, -126, 180, 'none'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'], bot: [14, -128, 140, 'none'] }
   };
-  var STEPS = ['Ask who must act', 'How long to wait', 'One key for each payment', 'One layer tries again', 'When no try works']
-    .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [4, 4, 4, 3, 4];
-  // links: va = Victor and the app, ap = the app and the payment service, al = the app and Claude, ax = the app and the changing place
-  var HOT = [[['va', 'ap'], [], ['al'], []], [['al'], [], ['al'], ['al']], [['ap'], ['ax'], ['ap'], ['va']], [[], ['al'], ['al']], [['al'], ['ax'], ['al'], ['va']]];
-  var HI = [[['vic'], ['app'], ['llm'], ['aid']], [['llm'], ['aid'], ['aid'], ['aid']], [['pay'], ['aid'], ['pay'], ['vic']], [['aid'], ['llm'], ['aid']], [['llm'], ['aid'], ['llm'], ['vic']]];
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], shelf: ['shelf', 'Shelf', 66],
+    ledger: ['ledger', 'Ledger', 34], tool: ['tool', 'Tool', 38], gpu: ['gpu', 'Gpu', 40], box: ['container', 'Container', 40] };
+  var VIC = ['Victor', 'person', { role: 'customer', cut: 'curly', hair: '#2B2523', shirt: '#7C5468', skin: 'tan', wears: 'jumper' }], CUS = ['Customer', 'person', { role: 'person', cut: 'bun', hair: '#7A4A2C', shirt: '#5C7FA8', skin: 'light' }];
+  var APP = ['Bill app', 'app'], LLM = ['Claude', 'model'], PAY = ['Payment service', 'tool'];
+  var r = function (label, mark) { return { label: label, mark: mark }; };
+  var VA = ['va', 'tr', 'hub', 'both'], AP = ['ap', 'hub', 'tl', 'both'], AM = ['am', 'hub', 'bl', 'both'];
+  var STEP = [
+    { t: 'Two faults, one cause', obj: { hub: APP, tr: CUS, tl: PAY, bl: LLM, br: ['Log', 'ledger', { rows: 2 }] },
+      links: [VA, AP, AM, ['al', 'hub', 'br']],
+      label: 'A customer uses the bill app. The app calls a payment service and Claude. One reply gets lost, so the app pays two times. One question sends 27 requests to Claude.',
+      beats: [
+        { hi: 'tr hub', hot: 'va', note: { tr: ['pays a bill', 'mint'] }, go: [['va', 'req']] },
+        { hi: 'tl', hot: 'ap', note: { tl: ['paid two times', 'danger'] }, go: [['ap', 'req'], ['ap', 'poison', 900, 1], ['ap', 'req', 1900]] },
+        { hi: 'bl br', hot: 'am al', set: { br: { rows: 6 } }, note: { br: ['27 requests', 'danger'] }, go: [['am', 'heavy'], ['am', 'heavy', 500], ['al', 'write', 900]] }] },
+    { t: 'Ask who must act', obj: { hub: APP, tr: VIC, tl: ['Account', 'ledger'], bl: LLM, br: ['Errors', 'form', { rows: [r('529'), r('400'), r('429')] }] },
+      links: [VA, AM, ['ae', 'hub', 'br'], ['ac', 'tl', 'hub']],
+      label: 'Claude sends an error. If it is too busy, time helps. If the request is wrong, Victor corrects it. If the account is at its limit, a person acts.',
+      beats: [
+        { hi: 'bl', hot: 'am', set: { br: { rows: [r('529', 'ok'), r('400'), r('429')] } }, note: { bl: ['too busy: wait', 'violet'] }, go: [['am', 'req'], ['am', 'poison', 1000, 1]] },
+        { hi: 'tr br', hot: 'va ae', set: { br: { rows: [r('529', 'ok'), r('400', 'bad'), r('429')] } }, note: { tr: ['corrects it', 'sand'] }, go: [['va', 'write']] },
+        { hi: 'tl', hot: 'ac', set: { br: { rows: [r('529', 'ok'), r('400', 'bad'), r('429', 'bad')] } }, note: { tl: ['at its limit', 'danger'] }, go: [['ac', 'poison']] }] },
+    { t: 'How long to wait', obj: { hub: APP, tr: VIC, tl: ['Header', 'docs'], bl: LLM, br: ['Longest wait', 'form', { rows: [r('1 s'), r('2 s'), r('4 s')] }] },
+      links: [VA, AM, ['ht', 'tl', 'hub'], ['aw', 'hub', 'br']],
+      label: 'Claude sends the header retry-after with the seconds to wait. Without the header, the longest wait doubles, and the app picks a random time below it.',
+      beats: [
+        { hi: 'tl bl', hot: 'am ht', note: { tl: ['retry-after: 2', 'violet'] }, go: [['am', 'back', 0, 1], ['ht', 'write', 900]] },
+        { hi: 'br', hot: 'aw', set: { br: { rows: [r('1 s', 'bad'), r('2 s', 'bad'), r('4 s', 'ok')] } }, note: { br: ['it doubles', 'sand'] }, go: [['aw', 'write']] },
+        { hi: 'hub', hot: 'am', note: { hub: ['a random time', 'mint'] }, go: [['am', 'req', 700]] }] },
+    { t: 'Stay below the rate limit', obj: { hub: APP, tr: VIC, tl: ['Large job', 'docs'], bl: LLM, br: ['Bucket', 'form', { rows: [r('permit', 'ok'), r('permit', 'ok'), r('permit', 'ok')] }] },
+      links: [VA, AM, ['jq', 'tl', 'hub'], ['ab', 'hub', 'br', 'both']],
+      label: 'Each request to Claude takes one permit out of a bucket. A burst empties the bucket. At a steady speed, each request finds a permit.',
+      beats: [
+        { hi: 'hub br', hot: 'ab am', note: { br: ['1 for each call', 'violet'] }, go: [['ab', 'msg', 0, 1], ['am', 'req', 900]] },
+        { hi: 'tl br', hot: 'jq ab', set: { br: { rows: [r('permit', 'bad'), r('permit', 'bad'), r('permit', 'bad')] } }, note: { br: ['empty', 'danger'] }, go: [['jq', 'heavy'], ['jq', 'heavy', 300], ['ab', 'poison', 1000, 1]] },
+        { hi: 'bl br', hot: 'ab am', set: { br: { rows: [r('permit', 'ok'), r('permit', 'ok'), r('permit', 'ok')] } }, note: { br: ['steady', 'mint'] }, go: [['ab', 'msg', 0, 1], ['am', 'req', 900]] }] },
+    { t: 'One key for each payment', obj: { hub: APP, tr: CUS, tl: PAY, bl: ['Key', 'docs'], br: ['Saved keys', 'ledger', { rows: 0 }] },
+      links: [VA, AP, ['ka', 'bl', 'hub'], ['pk', 'tl', 'br', 'both']].slice(0, 3),
+      label: 'The app makes a key from the bill and the day. The payment service saves the key with the result. The second try has the same key, so no money moves.',
+      beats: [
+        { hi: 'bl', hot: 'ka', note: { bl: ['bill and day', 'violet'] }, go: [['ka', 'write']] },
+        { hi: 'tl br', hot: 'ap', set: { br: { rows: 1 } }, note: { tl: ['no reply', 'danger'] }, go: [['ap', 'req'], ['ap', 'poison', 1000, 1]] },
+        { hi: 'tl br', hot: 'ap', note: { tl: ['the same key', 'violet'] }, go: [['ap', 'req']] },
+        { hi: 'tl tr', hot: 'ap va', note: { tl: ['no money moves', 'mint'], tr: ['paid one time', 'mint'] }, go: [['ap', 'back', 0, 1], ['va', 'back', 1000, 1]] }] },
+    { t: 'One layer tries again', obj: { hub: APP, tr: VIC, tl: ['Loop', 'docs'], bl: ['Fake server', 'model', { mat: 'orange' }], br: ['Layers', 'form', { rows: [r('library'), r('loop'), r('engine')] }] },
+      links: [VA, ['la', 'tl', 'hub'], AM, ['ay', 'hub', 'br']],
+      label: 'Three layers can try again: the library, a loop and a workflow engine. Victor keeps only the library. A fake server on his laptop proves it with three requests.',
+      beats: [
+        { hi: 'br', hot: 'ay', note: { br: ['3 × 3 × 3 = 27', 'danger'] }, go: [['ay', 'heavy']] },
+        { hi: 'tr br', hot: 'va', set: { br: { rows: [r('library', 'ok'), r('loop', 'bad'), r('engine', 'bad')] }, tl: { dim: true } }, note: { br: ['only one', 'mint'] }, go: [['va', 'write']] },
+        { hi: 'bl hub', hot: 'am', note: { bl: ['3 requests', 'mint'] }, go: [['am', 'req'], ['am', 'poison', 1000, 1]] }] },
+    { t: 'When to try again, and when to stop', obj: { hub: APP, tr: CUS, tl: ['Tries', 'form', { rows: [r('try 1', 'bad'), r('try 2', 'bad'), r('try 3')] }], bl: LLM, br: ['Second model', 'model', { mat: 'purple' }] },
+      links: [VA, ['at', 'hub', 'tl'], AM, ['as', 'hub', 'br', 'both']],
+      label: 'The last try fails. The app asks a second model on its own server. If this model also fails, the customer gets a clear message.',
+      beats: [
+        { hi: 'bl tl', hot: 'am at', set: { tl: { rows: [r('try 1', 'bad'), r('try 2', 'bad'), r('try 3', 'bad')] } }, note: { bl: ['too busy', 'danger'] }, go: [['am', 'req'], ['am', 'poison', 1000, 1]] },
+        { hi: 'br', hot: 'as', note: { br: ['own server', 'violet'] }, go: [['as', 'req'], ['as', 'back', 1000, 1]] },
+        { hi: 'tr', hot: 'va', note: { tr: ['a message', 'mint'] }, go: [['va', 'msg', 0, 1]] }] },
+    { t: 'Dos and don’ts', obj: { hub: APP, tr: VIC, tl: PAY, bl: LLM, br: ['Who acts?', 'form', { rows: [r('time'), r('developer'), r('person')] }] },
+      links: [VA, AP, AM, ['ae', 'hub', 'br']],
+      label: 'Victor looks at each place that calls a server, and writes down who must act. Then the customer pays one time.',
+      beats: [
+        { hi: 'tr hub', hot: 'va ap am', go: [['va', 'req'], ['ap', 'req', 700], ['am', 'req', 700]] },
+        { hi: 'br', hot: 'ae', set: { br: { rows: [r('time', 'ok'), r('developer', 'ok'), r('person', 'ok')] } }, note: { br: ['for each place', 'violet'] }, go: [['ae', 'write']] },
+        { hi: 'tl', hot: 'ap', note: { tl: ['paid one time', 'mint'] }, go: [['ap', 'back', 0, 1]] }] }
+  ];
+  var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var F = FORM[phone ? 'phone' : 'wide'], hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    HI[s][b].forEach(function (k) { hi[k] = true; });
-    var bucket = s === 1 && b === 3, kind = s === 0 ? 'form' : s === 1 ? (bucket ? 'bucket' : 'hourglass') : s === 2 ? (at(1) ? 'key' : '') : s === 3 ? 'server' : (at(1) ? 'model' : '');
-    var g = function (k, id, a) { return G[k](F[id][0], F[id][1], a); };
-    var O = { vic: g('person', 'vic'), app: g('app', 'app'), pay: g('server', 'pay'), llm: g('model', 'llm') };
-    if (kind) O.aid = g(kind, 'aid', s === 3 ? 32 : null);
-    var N = { vic: 'Victor', app: 'Bill app', pay: 'Payment service', llm: 'Claude', aid: ['Errors', bucket ? 'Permits' : 'Wait', 'Key', 'Three layers', 'Second model'][s] };
-    var link = function (id, a, z, heads) { return O[a] && O[z] ? D.Connect(O[a], O[z], { id: id, heads: heads || 'both', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg : ''; };
-    var links = link('va', 'vic', 'app') + link('ap', 'app', 'pay') + link('al', 'app', 'llm') + link('ax', s === 4 ? 'app' : 'aid', s === 4 ? 'aid' : 'app', s === 4 ? 'both' : 'end');
-    var X = O.aid, row = function (label, mark) { return { label: label, mark: mark }; }, one = s === 3 && at(2);
-    var aid = !X ? '' : s === 0 ? D.Form({ x: X.x, y: X.y, rows: [row('529', at(2) ? 'ok' : ''), row('400', at(3) ? 'bad' : ''), row('429', at(3) ? 'bad' : '')], highlight: hi.aid }) :
-      bucket ? D.Bucket({ x: X.x, y: X.y, fill: .35, drip: true, highlight: hi.aid, enter: true }) :
-      s === 1 ? D.Hourglass({ x: X.x, y: X.y, highlight: hi.aid }) :
-      s === 2 ? D.Key({ x: X.x, y: X.y, highlight: hi.aid, enter: now(1) }) :
-      s === 3 ? D.Server({ x: X.x, y: X.y, a: 32, mat: 'purple', leds: one ? ['#89C082', '#C3CCDB', '#C3CCDB'] : null, highlight: hi.aid }) :
-      D.Model({ x: X.x, y: X.y, mat: 'green', highlight: hi.aid, glow: hi.aid, enter: now(1) });
-    var ents = D.Person({ x: O.vic.x, y: O.vic.y, role: 'customer', cut: 'curly', wears: 'jumper', hair: '#2B2523', shirt: '#7C5468', legs: '#465069', skin: '#B98A68', face: 'right', highlight: hi.vic }) +
-      D.Server({ x: O.pay.x, y: O.pay.y, highlight: hi.pay }) + D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) + aid +
-      D.Model({ x: O.llm.x, y: O.llm.y, mat: 'orange', highlight: hi.llm, glow: hi.llm });
-    var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: N[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
-    var pk = '', anims = [], edge = phone ? 172 : 236;
-    var wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
-    // a note stands under the name of its object; side: at the right side of the object, in line 0, 1 or 2
-    var note = function (k, text, tone, from, line, side) {
-      var o = O[k], w = wide(text) / 2, x = side ? o.x + side + w : Math.max(w - edge, Math.min(edge - w, o.x)), y = side ? o.y + 24 + 23 * (line || 0) : G.under(o) + 23 * (1 + (line || 0));
-      return '<g class="' + (now(from) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>';
-    };
-    var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };
-    if (s === 0) {
-      over += note('pay', 'no reply', 'danger', 0);
-      if (now(1)) over += note('app', 'who must act?', 'violet', 1);   // the answers in the list take its place
-      if (at(2)) over += note('aid', '529: time helps', 'mint', 2, 0, 42);
-      if (at(3)) over += note('aid', '400: correct it', 'danger', 3, 1, 42) + note('aid', '429: two kinds', 'sand', 3, 2, 42);
-      if (now(0)) { go('va', 'p', 'req'); go('ap', 'q', 'req', { delay: 1000 }); }
-      if (now(2)) { go('al', 'q', 'req'); go('al', 'x', 'poison', { back: true, delay: 1000 }); }
-    }
-    if (s === 1) {
-      over += note('llm', 'wait 2 seconds', 'violet', 0);
-      if (at(1) && !bucket) over += note('aid', '1 s, 2 s, 4 s', 'sand', 1);
-      if (now(2)) over += note('aid', 'a random time', 'mint', 2, 1);
-      if (bucket) over += note('aid', 'burst: 6 of 30', 'danger', 3) + note('aid', 'steady: 30 of 30', 'mint', 3, 1);
-      if (now(0)) { go('al', 'q', 'req'); go('al', 'x', 'poison', { back: true, delay: 1000 }); }
-      if (now(2)) go('al', 'q', 'req', { delay: 700 });
-      if (bucket) { go('ax', 't', 'mine'); go('al', 'q', 'req', { delay: 1000 }); }
-    }
-    if (s === 2) {
-      over += b < 2 ? note('pay', 'paid, reply lost', 'danger', 0) : note('pay', 'saved result', 'mint', 2);
-      if (at(1)) over += note('aid', 'bill and day', 'violet', 1);
-      if (at(3)) over += note('vic', 'pays 1 time', 'mint', 3);
-      if (now(0)) go('ap', 'q', 'req');
-      if (now(1)) go('ax', 'k', 'mine');
-      if (now(2)) { go('ap', 'q', 'mine'); go('ap', 'r', 'back', { back: true, delay: 1000 }); }
-      if (now(3)) go('va', 'r', 'back', { back: true });
-    }
-    if (s === 3) {
-      over += one ? note('aid', 'only one tries', 'mint', 2) : note('aid', '3 tries in each', 'sand', 0);
-      if (at(1)) over += one ? note('llm', '3 requests', 'mint', 2) : note('llm', '27 requests', 'danger', 1);
-      if (at(1)) for (var i = 0; i < (one ? 3 : 9); i++) go('al', 'q' + i, 'req', { duration: 800, delay: i * (one ? 700 : 220) });
-    }
-    if (s === 4) {
-      over += b < 2 ? note('llm', 'busy: 4 tries', 'danger', 0) : note('llm', 'limit: 1 request', 'danger', 2);
-      if (at(1)) over += note('aid', 'on our computer', 'violet', 1);
-      if (at(3)) over += note('vic', 'a clear message', 'mint', 3);
-      if (now(0)) for (var j = 0; j < 4; j++) go('al', 'q' + j, 'req', { duration: 700, delay: j * 700 });
-      if (now(1)) { go('ax', 'q', 'req'); go('ax', 'r', 'back', { back: true, delay: 1000 }); }
-      if (now(2)) go('al', 'x', 'poison', { back: true });
-      if (now(3)) go('va', 'm', 'back', { back: true });
-    }
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Victor pays in a bill app, and the payment service sends no reply. A list sorts the errors by who must act.', 'Claude tells the app to wait two seconds. With no time, the app waits longer after each try. A bucket of permits runs empty in a burst.',
-        'The app gives the payment a key. The service finds the same key again and sends the saved result, so Victor pays one time.', 'Three layers of code send 27 requests to Claude. When only one layer tries again, it is 3 requests.',
-        'The app stops after four tries and asks a second model. At the spend limit, it stops after one request.'][s] };
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
+    // the state after beat b: a later note, bubble or option of an object takes the place of the older one
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, bot = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    A.beats.slice(0, b + 1).forEach(function (q, k) {
+      Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
+      Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
+      if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
+      if (q.bot !== undefined) bot = q.bot && { t: q.bot, k: k };
+    });
+    (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
+    var ents = IDS.map(function (k) {
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
+      if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
+      return D[KIND[kind][1]](o);
+    }).join('');
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
+    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
+    Object.keys(notes).forEach(function (k) {
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
+      over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
+    });
+    if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
+    if (bot) over += S({ x: F.bot[0], y: F.bot[1], text: bot.t, tone: 'bot', tail: F.bot[3], max: F.bot[2], hold: phone, enter: bot.k === b });
+    var pk = '', anims = [];
+    (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
   window.LESSON_STAGE = { id: 'w03d5', title: 'Errors, retries, rate limits', level: 'Beginner',
-    legend: [['request', '#f3b47f'], ['reply', '#9fd28f'], ['error', '#e5534b', 1], ['key or permit', '#b79ce6']],
+    legend: [['call', '#f3b47f'], ['answer', '#9fd28f'], ['data', '#b79ce6'], ['fault', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();

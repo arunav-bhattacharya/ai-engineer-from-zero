@@ -1,5 +1,5 @@
-/* w03d6 · Cost, latency, caching: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w03d6.tour.json). The program is the hub of an X: the text up-left (-U), Kate down-right (U), the cost down-left (-V),
+/* w03d6 · Cost, latency, caching: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w03d6.tour.json). The program is the hub of an X: the text up-left (-U), Kate down-right (U), the cost (or the log) down-left (-V),
    and up-right (V) the cache, with the model behind it. The place of the cache holds the batch in step 6; the place of the cost
    holds the watch in step 5. */
 (function () {
@@ -11,29 +11,32 @@
     phone: { viewBox: [-180, -196, 360, 400], app: [0, 14], text: [-126, -49], cost: [-126, 77], cust: [126, 77], mid: [126, -49], llm: [0, -112],
       ask: [0, 136, 116, 'tr'], prefer: 'V' }
   };
-  var STEPS = ['The full chat, each time', 'The price of one chat', 'The cache keeps the work', 'One change at the top', 'The output sets the wait', 'Work that can wait']
+  var STEPS = ['The full chat, each time', 'The cache keeps the work', 'Read the numbers of each call', 'One change at the top', 'The price of one chat', 'The output sets the wait', 'Cache, batch, or a small model', 'Dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3, 3];
-  var HOT = [[['oa'], ['ta', 'am'], ['ta', 'am']], [['am'], ['oa'], ['am']], [['am', 'ml'], ['ta', 'am', 'ml'], ['oa']], [['ta'], ['am', 'ml'], ['ka', 'am']], [['am', 'ml'], ['ml'], ['ka']], [['ta'], ['am', 'ml'], ['am', 'ml']]];
-  var HI = [[['cost'], ['llm'], ['text']], [['llm'], ['cost'], ['llm']], [['mid'], ['llm'], ['cost']], [['text'], ['llm'], ['mid']], [['cost'], ['llm'], ['cost']], [['text'], ['mid'], ['text']]];
-  var COINS = [[10, 10, 10], [10, 10, 10], [10, 10, 3], [3, 10, 3], [3, 3, 3], [3, 2, 2]], PAGES = [[1, 1, 20], [20, 20, 20], [20, 20, 20], [20, 20, 20], [20, 20, 20], [6, 6, 6]];
+  var NB = [3, 3, 3, 3, 3, 3, 3, 3];
+  // the drawing of each step: 0 the chat, 1 the price, 2 the cache, 3 the time at the top, 4 the wait, 5 the batch, 6 the log, 7 the rules
+  var DRAW = [0, 2, 6, 3, 1, 4, 5, 7];
+  var HOT = [[['oa'], ['ta', 'am'], ['ta', 'am']], [['am'], ['oa'], ['oa']], [['am', 'ml'], ['ta', 'am', 'ml'], ['oa']], [['ta'], ['am', 'ml'], ['ka', 'am']], [['am', 'ml'], ['ml'], ['ka']], [['ta'], ['am', 'ml'], ['am', 'ml']], [['am', 'ml'], ['oa'], ['ka']], [['ta'], ['am'], ['am', 'ml']]];
+  var HI = [[['cost'], ['llm'], ['text']], [['llm'], ['cost'], ['cost']], [['mid'], ['llm'], ['cost']], [['text'], ['llm'], ['mid']], [['cost'], ['llm'], ['cost']], [['text'], ['mid'], ['text']], [['llm'], ['cost'], ['cost', 'cust']], [['text'], ['mid'], ['llm']]];
+  var COINS = [[10, 10, 10], [10, 10, 3], [10, 10, 3], [3, 10, 3], [3, 3, 3], [3, 2, 2], [1, 1, 1], [10, 6, 3]], PAGES = [[1, 1, 20], [20, 20, 20], [20, 20, 20], [20, 20, 20], [20, 20, 20], [6, 6, 6], [4, 4, 4], [20, 20, 20]];
 
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var F = FORM[phone ? 'phone' : 'wide'], hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; }, wait = s === 4, batch = s === 5, hasMid = s > 1;
+    var no = s; s = DRAW[s];
+    var F = FORM[phone ? 'phone' : 'wide'], hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; }, wait = s === 4, batch = s === 5, log = s === 6, hasMid = s > 1;
     HI[s][b].forEach(function (k) { hi[k] = true; });
     var g = function (kind, k, n) { return G[kind](F[k][0], F[k][1], n); };
-    var O = { text: g('docs', 'text'), llm: g('model', 'llm'), app: g('app', 'app'), cost: wait ? g('stopwatch', 'cost') : g('coins', 'cost', 1), cust: g('person', 'cust') };
+    var O = { text: g('docs', 'text'), llm: g('model', 'llm'), app: g('app', 'app'), cost: wait ? g('stopwatch', 'cost') : log ? g('docs', 'cost') : g('coins', 'cost', 1), cust: g('person', 'cust') };
     if (hasMid) O.mid = batch ? g('trays', 'mid') : g('ledger', 'mid');
-    var N = { text: batch ? 'Messages' : 'The full chat', llm: s === 1 && at(2) ? 'Small model' : 'Model', app: 'Program', cost: wait ? 'Wait' : 'Cost', cust: 'Kate', mid: batch ? 'Batch' : 'Prompt cache' };
+    var N = { text: batch ? 'Messages' : 'The full chat', llm: 'Model', app: 'Program', cost: wait ? 'Wait' : log ? 'Log' : 'Cost', cust: 'Kate', mid: batch ? 'Batch' : 'Prompt cache' };
     var link = function (id, a, z, o) { return D.Connect(O[a], O[z], Object.assign({ id: id, variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }, o || {})).svg; };
     var links = link('ta', 'text', 'app') + link('oa', 'app', 'cost') + link('ka', 'cust', 'app') +
       (hasMid ? link('am', 'app', 'mid', { heads: 'both' }) + link('ml', 'mid', 'llm', { heads: 'both' }) : link('am', 'app', 'llm', { heads: 'both', prefer: F.prefer }));
-    var ents = D.Model({ x: O.llm.x, y: O.llm.y, mat: s === 1 && at(2) ? 'green' : 'blue', highlight: hi.llm, glow: hi.llm }) +
+    var ents = D.Model({ x: O.llm.x, y: O.llm.y, mat: 'blue', highlight: hi.llm, glow: hi.llm }) +
       D.Docs({ x: O.text.x, y: O.text.y, count: PAGES[s][b], highlight: hi.text }) +
       (!hasMid ? '' : batch ? D.Trays({ x: O.mid.x, y: O.mid.y, bins: at(1) ? [{ n: 1 }, { n: 1 }, { n: 1 }, { n: 1 }, { n: 1 }, { n: 1 }] : [{ n: 0 }, { n: 0 }, { n: 0 }, { n: 0 }, { n: 0 }, { n: 0 }], highlight: hi.mid, enter: now(0) }) : D.Ledger({ x: O.mid.x, y: O.mid.y, mat: 'purple', rows: s === 3 && b === 1 ? 0 : 10, highlight: hi.mid, enter: s === 2 && now(0) })) +
       D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) +
-      (wait ? D.Stopwatch({ x: O.cost.x, y: O.cost.y, value: at(2) ? .2 : .85, highlight: hi.cost }) : D.Coins({ x: O.cost.x, y: O.cost.y, stacks: [COINS[s][b]], highlight: hi.cost })) +
+      (wait ? D.Stopwatch({ x: O.cost.x, y: O.cost.y, value: at(2) ? .2 : .85, highlight: hi.cost }) : log ? D.Docs({ x: O.cost.x, y: O.cost.y, count: [1, 4, 4][b], highlight: hi.cost }) : D.Coins({ x: O.cost.x, y: O.cost.y, stacks: [COINS[s][b]], highlight: hi.cost })) +
       D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', cut: 'long', hair: '#C2A27E', shirt: '#4C5B7A', glasses: true, skin: 'light', face: 'left', highlight: hi.cust });
     var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: N[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
     var pk = '', anims = [];
@@ -47,15 +50,16 @@
       if (now(2)) { go('ta', 'c', 'heavy'); go('am', 'q', 'heavy', { delay: 1000 }); }
     }
     if (s === 1) {
-      over += b < 2 ? note('llm', 'output: 5 times', 'sand', 0) : note('llm', '20 times less', 'mint', 2);
-      if (at(1)) over += note('cost', '34 cents', 'danger', 1);
+      over += note('llm', 'output: 5 times', 'sand', 0);
+      if (at(1)) over += b < 2 ? note('cost', '34 cents', 'danger', 1) : note('cost', '10 cents', 'mint', 2);
       if (now(0)) { go('am', 'q', 'req'); go('am', 'r', 'back', { back: true, delay: 1000 }); }
       if (now(1)) go('oa', 'c', 'heavy');
+      if (now(2)) go('oa', 'c', 'back');
     }
     if (s === 2) {
       over += note('mid', 'the old text', 'violet', 0);
       if (at(1)) over += note('llm', 'only the new text', 'mint', 1);
-      if (at(2)) over += note('cost', '10 cents', 'mint', 2);
+      if (at(2)) over += note('cost', 'much less', 'mint', 2);
       if (now(0)) go('ml', 'w', 'write', { back: true });
       if (now(1)) { go('ta', 'c', 'req'); go('am', 'q', 'req', { delay: 1000 }); go('ml', 'q2', 'req', { delay: 2000 }); }
       if (now(2)) go('oa', 'c', 'back');
@@ -81,8 +85,24 @@
       if (now(1)) { go('am', 'q', 'heavy'); go('ml', 'q2', 'heavy', { delay: 1000 }); }
       if (now(2)) { go('ml', 'r', 'back', { back: true }); go('am', 'r2', 'back', { back: true, delay: 1000 }); }
     }
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['The program of Kate sends the full chat to the model with each question. The chat grows to 12,700 tokens, and the cost is four times too high.', 'One long chat costs 34 cents. A small model costs 20 times less.', 'A prompt cache stands before the model and keeps the old text. The model reads only the new question, and the chat costs 10 cents.', 'A time in the first line breaks the match, and the model reads all again. With the time at the end, the cache works.', 'A watch shows the wait. One token out takes as long as 12 tokens in. Kate asks for two sentences.', 'The messages of the day go to the model as one batch, in one day or less, for half the price. Each message has a number.'][s] };
+    if (log) {
+      over += note('llm', 'usage', 'sand', 0);
+      if (at(1)) over += note('cost', 'one line each', 'violet', 1);
+      if (at(2)) over += note('mid', 'cached: 0', 'danger', 2);
+      if (now(0)) { go('ml', 'r', 'back', { back: true }); go('am', 'r2', 'back', { back: true, delay: 1000 }); }
+      if (now(1)) go('oa', 'c', 'msg');
+      if (now(2)) go('ka', 'k', 'req');
+    }
+    if (s === 7) {
+      over += note('text', 'fixed text first', 'mint', 0);
+      if (at(1)) over += note('mid', 'a match', 'mint', 1);
+      if (at(2)) over += note('llm', 'only the new text', 'mint', 2) + note('cost', 'goes down', 'mint', 2);
+      if (now(0)) go('ta', 'c', 'msg');
+      if (now(1)) go('am', 'q', 'req');
+      if (now(2)) { go('am', 'q', 'req'); go('ml', 'q2', 'req', { delay: 1000 }); }
+    }
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[no].t + '. ' +
+      ['The program of Kate sends the full chat to the model with each question. The chat grows to 12,700 tokens, and the cost is four times too high.', 'One long chat costs 34 cents with no cache, and 10 cents with the cache.', 'A prompt cache stands before the model and keeps the old text. The model reads only the new question.', 'A time in the first line breaks the match, and the model reads all again. With the time at the end, the cache works.', 'A watch shows the wait. One token out takes as long as 12 tokens in. Kate asks for two sentences.', 'The messages of the day go to the model as one batch, in one day or less, for half the price. Each message has a number.', 'Each answer brings its usage. The program writes it into a log, one line for each call. The log says that nothing came from the cache.', 'The fixed text is first in the prompt. Each call finds the same start in the cache, the model reads only the new text, and the cost goes down.'][s] };
   }
   window.LESSON_STAGE = { id: 'w03d6', title: 'Cost, latency, caching', level: 'Beginner',
     legend: [['request', '#f3b47f'], ['reply', '#9fd28f'], ['the full chat', '#e8834d', 1], ['a break', '#e5534b', 1]],

@@ -1,235 +1,234 @@
 # Errors, retries, rate limits: storyboard
 
-**Claim:** Try again only when the error can pass, and send the same number with each try.
+**Claim:** Try again only when time can repair the error, in one layer and with a limit, and give each payment one key.
 
-**The idea:** The bill app of Victor gets no reply from the payment service, and a second payment can cost him two times. On the telephone he knows the same errors: a busy line passes, a wrong number does not, and after a dropped line he says his name, so that the pizza shop finds his first order. An app does the same with a status and with one key for each payment.
+**The idea:** Victor builds a bill app. A customer paid two times, and one question to the AI model sent 27 requests. Calls to a pizza shop show the three kinds of failed calls one time, in steps 3 and 4. After that, the story is only the work of Victor: the status, the wait, the key, one layer for the retries, the test with a fake server and the pull request.
 
 | Real thing | In the story |
 |---|---|
 | A busy server (529) or a rate limit (429) | The busy line |
-| A wrong request (400, 404) | The wrong number |
-| The header retry-after | The shop says: call back in ten minutes |
+| A wrong request (400, 401, 404) | The wrong number |
 | A timeout after the work started | The line that drops after the order |
 | The idempotency key | His name, the same in both calls |
-| Two layers that both try again | Victor and his friend, who both call |
 
 ## Where the comparison stops
 
-1. A person in the shop can guess that two calls are one order. A server cannot. Step 12 says it.
-2. The spend limit has no partner in the pizza story, because it does not pass in minutes. Step 5 shows it flat.
-3. The bill, its number and the list of the shop are examples. The counts, waits and answers come from runs on our computer with a fake server; the bucket is a simulation.
+1. A clerk can guess that two calls are one order, a server cannot. Step 4 says it.
+2. The bill, the issue, the times in the log and the pull request are examples. The counts, the waits and the replies come from runs on our computer with fake servers; the bucket is a simulation.
+3. A spend limit has no partner in the pizza story. Step 6 shows it flat.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A payment with no reply | Software | 23 s |
-| 2 | The line is busy | 3D | 23 s |
-| 3 | The wrong number | 3D | 22 s |
-| 4 | Ask who must act | Flat | 30 s |
-| 5 | One status, two errors | Flat | 27 s |
-| 6 | When to call again | 3D | 29 s |
-| 7 | How long the app waits | Flat | 31 s |
-| 8 | A burst empties the bucket | Flat | 28 s |
-| 9 | The line drops | 3D | 25 s |
-| 10 | He gives his name again | 3D | 23 s |
-| 11 | One number for one payment | Software | 33 s |
-| 12 | Three ways to try again | Flat | 26 s |
-| 13 | What is safe to repeat | Flat | 29 s |
-| 14 | Two people call again | 3D | 25 s |
-| 15 | Tries multiply | Flat | 32 s |
-| 16 | When no try works | Flat | 29 s |
-| 17 | Try it | Both | 28 s |
+| 1 | The customer who paid two times |  | 33 s |
+| 2 | Two faults in one evening |  | 36 s |
+| 3 | The busy line and the wrong number |  | 22 s |
+| 4 | The shop has the order already |  | 32 s |
+| 5 | Ask who must act |  | 33 s |
+| 6 | One status, two errors |  | 34 s |
+| 7 | The server says how long |  | 30 s |
+| 8 | Wait longer, and not together |  | 28 s |
+| 9 | A burst empties the bucket |  | 29 s |
+| 10 | Did the payment happen? |  | 41 s |
+| 11 | Three ways to try again |  | 31 s |
+| 12 | Tries multiply |  | 29 s |
+| 13 | One layer, with limits |  | 33 s |
+| 14 | Test it with a server that fails |  | 31 s |
+| 15 | Try again, correct it, or stop? |  | 33 s |
+| 16 | Dos and don’ts |  | 46 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 7:42.
+Total: about 9:11.
 
-### 1. A payment with no reply
+### 1. The customer who paid two times
 
-**Picture:** Victor with his phone and the bill app at the left, the payment service at the right. The payment goes out, no reply comes back. Two ways, both bad: pay two times, or not at all.
+**Picture:** A customer with a phone, and a solid machine, the payment service. The payment goes in, and the reply falls down on its way back. The app sends the payment again, and a second one comes out in clay. Then the name of the topic.
 
-1. Victor pays his power bill in an app: sixty-two dollars and forty cents.
-2. The app calls a payment service: it sends the payment and waits for a reply.
-3. No reply comes.
-4. If the app tries again, Victor can pay two times.
-5. If it stops, perhaps the bill stays unpaid.
-6. What is the right thing to do when a call fails?
+1. A customer pays a bill in your app: sixty-two dollars and forty cents.
+2. The money moves, but the reply of the payment service gets lost on its way back.
+3. So your app does what many apps do: it sends the payment again.
+4. Now the customer paid two times, and your app shows no error.
+5. A second try is called a retry: it can save a failed call, and it can also do damage.
+6. In this video, you see which errors deserve a retry, how long to wait, and how to pay only once.
 
-### 2. The line is busy
+### 2. Two faults in one evening
 
-**Picture:** The home of Victor at the left, the pizza shop at the right. The line between them is busy, then free. The order comes onto the list of the shop.
+**Picture:** Victor, the issue of the customer on GitHub, and the log of the app: two payments with a timeout between them, then the count of 27 requests.
 
-1. Victor knows failed calls from his telephone.
-2. On Friday evening he wants a pizza, and he calls the shop.
-3. The line is busy, because the shop talks to another customer.
-4. He waits some minutes, and he calls the same number again.
-5. Now the line is free, and the shop takes his order.
-6. Victor changed nothing: this error passed with time.
+1. Victor builds a bill app like this one, and he gets an issue: a customer paid two times.
+2. He opens the log of that evening and finds two requests for one bill.
+3. Between them is a timeout: the app waited, and no reply came.
+4. He finds the same habit in the assistant of the app. An AI model, Claude, writes its answers.
+5. For one question, the log shows twenty-seven requests to the model, and all of them failed.
+6. The server of the model was too busy, and the app made it worse.
+7. So Victor must change how his app tries again.
 
-### 3. The wrong number
+### 3. The busy line and the wrong number
 
-**Picture:** Victor at home, a hair salon at the right. The flyer from near: the number of the shop and the number that he typed, with two digits in the wrong order.
+**Picture:** Victor at home, the pizza shop with a busy line, then a hair salon and the wrong number.
 
-1. On another evening, a hair salon answers.
-2. Victor typed two digits of the number in the wrong order.
-3. He can call this number ten times, and each time the salon answers.
-4. Time does not help here.
-5. He must look at the flyer again and correct the number.
-6. Then the next call gets to the pizza shop.
+1. You know failed calls from the telephone. Victor calls a pizza shop, and the line is busy.
+2. He waits some minutes and calls again. The line is free: this error passed with time.
+3. On another evening, a hair salon answers, because he typed a wrong number.
+4. He can call it ten times, and time does not help. He must correct the number.
 
-### 4. Ask who must act
+### 4. The shop has the order already
 
-**Picture:** A table that fills with the voice: the status, what it says, who must act. The busy line and the wrong number stand beside their rows.
+**Picture:** The line drops, the order is on the list of the shop, and Victor says his name. Then the three real cases.
 
-1. An app gets the same two kinds of errors.
-2. Each reply has a status: a number of three digits that says what happened.
-3. Status 529 means that the servers of Claude are too busy.
-4. That is the busy line: the app waits and tries again.
-5. Status 400 means a wrong request, and 404 often means a wrong model name.
-6. That is the wrong number: you must correct the request first.
-7. So ask one question about each error: who must act?
+1. Once, the shop wrote down his order, and then the line dropped, before the shop said yes.
+2. So Victor does not know if his order is on the list.
+3. If he only orders again, two pizzas come. So he calls and says his name first.
+4. The shop finds his order under this name, and one pizza comes.
+5. An app has the same three cases: a busy server, a wrong request, and a reply that got lost.
+6. But a clerk can guess that two calls are one order. A server does not guess.
 
-### 5. One status, two errors
+### 5. Ask who must act
 
-**Picture:** Two replies side by side, both with the status 429. The left one has a wait of 2 seconds, the right one has the code of the spend limit. Only the details differ.
+**Picture:** A table that fills: the status, what it says, who must act.
+
+1. Each reply of a server has a status: a number of three digits that says what happened.
+2. Status 529 means that the servers of Claude are too busy. Time helps, so the app tries again.
+3. Status 400 means a wrong request, for example a missing field. It fails each time.
+4. Status 401 means a wrong key, and 404 often means a wrong model name.
+5. Here time does not help, because a developer must correct something.
+6. So ask one question about each error: who must act? Try again only when the answer is time.
+
+### 6. One status, two errors
+
+**Picture:** Two replies side by side, both with the status 429. One more line in the right one makes the difference.
 
 1. One status needs a closer look: 429, too many requests.
-2. Usually this error passes after some seconds, and the app tries again.
-3. But Claude sends the same 429 when your account is at its spend limit for the month.
-4. A second try does not help now, because a person must act.
-5. The status is the same, so your code must read the details of the error.
-6. They say it: enforced spend limit reached.
+2. Usually your app sent them too fast. This is a rate limit, and it passes after some seconds.
+3. But Claude sends the same status when your account is at its spend limit.
+4. Look at the text of the reply. It has one more line: enforced spend limit reached.
+5. Now no second try helps, because a person must act.
+6. The library that sends your requests does not see this. In our test, it still sent three.
+7. So your own code must read this line, and stop.
 
-### 6. When to call again
+### 7. The server says how long
 
-**Picture:** The pizza shop speaks: call back in ten minutes. Then a line of time with the calls of Victor: the breaks between them grow. Then the calls of many people, first all at one moment, then spread.
+**Picture:** The reply with the header retry-after: 2, and under it a time line with three requests and waits of 2.0 seconds.
 
-1. When is the right moment for the second call?
-2. Sometimes the shop says it: we have too many orders, so call back in ten minutes.
-3. Then Victor waits ten minutes, and he does not guess.
-4. Sometimes he hears only the busy tone.
-5. Then he waits a little, and after each busy tone he waits longer.
-6. But if all hungry people call at the same moment, the line is busy again.
-7. So each person needs a different moment.
+1. When time helps, the next question is: how long must the app wait?
+2. Often the server says it in a header, a small extra line of the reply.
+3. This one is called retry after, and it says two.
+4. In our test, the app waited two seconds before each new try.
+5. You do not write this code. The libraries of Claude and OpenAI read the header for you.
+6. When a call fails, they try two more times. So one call can send three requests.
 
-### 7. How long the app waits
+### 8. Wait longer, and not together
 
-**Picture:** At the left a reply with the header retry-after: 2 and three waits of 2.0 seconds. At the right three bars for the longest wait, 1, 2 and 4 seconds, and the real random wait in each.
+**Picture:** At the top a thousand apps that come back at the same moment; below, bars for the longest wait, and dots that spread out.
 
-1. A server can also say the time, in a header: a small extra line in the reply.
-2. This one is called retry after, and it says two seconds.
-3. In our test, the app waited two seconds before each new try.
-4. Without this header, the longest wait doubles: one second, two seconds, four seconds.
-5. The app picks a random time up to that limit, so a thousand apps do not come back together.
-6. The code libraries of Claude and OpenAI already do this, and they try two more times.
+1. Without this header, the app must choose the time.
+2. Suppose that a thousand apps try again after exactly one second.
+3. The busy server gets a thousand requests in one moment, and it fails again.
+4. So the longest wait doubles after each failure: one second, two seconds, four seconds.
+5. And each app picks a random time below this limit, so the requests do not come together.
+6. The longer wait is called backoff, and the random part is called jitter.
 
-### 8. A burst empties the bucket
+### 9. A burst empties the bucket
 
 **Picture:** A bucket with five permits; a burst takes them all out, and one comes back each second. Two rows of 30 squares: 6 of 30 in a burst, 30 of 30 at a steady speed.
 
-1. Often a 429 comes because the app sends too much in one moment.
+1. You can also prevent a 429. Often it comes because the app sends too much in one moment.
 2. The limit works like a bucket of permits, and each request takes one out.
 3. In our example, the bucket holds five permits, and one new permit comes each second.
 4. In a simulation, thirty requests came in two seconds, and only six got through.
 5. Then thirty requests came in one minute, and all thirty got through.
 6. So send a large job at a steady speed.
 
-### 9. The line drops
+### 10. Did the payment happen?
 
-**Picture:** Victor at home, the shop at the right. His order comes onto the list. The line breaks. He orders again, and the list has two orders. Two pizzas.
+**Picture:** The app and the payment service. Two cases that look the same, then the key BILL-2040:day-28 that goes with the payment and into the list of the service.
 
-1. One error is harder: the call starts well, and it ends too early.
-2. Victor says his order, and the shop writes it on the list.
-3. Then the line drops, before the shop says yes.
-4. The shop has the order, but Victor does not know that.
-5. He calls again and orders the pizza one more time.
-6. Now the list has two orders, and two pizzas come.
+1. Now back to the payment. It needs one thing more: a timeout says nothing about the money.
+2. Perhaps the request never got to the service, so no money moved.
+3. Or the money moved, and only the reply got lost. In the app, both cases look the same.
+4. So the service must see that the second request is the same payment.
+5. The app gives the payment a key before the first try: the number of the bill, and the day.
+6. The service saves this key with the result.
+7. When the same key comes again, it moves no money, and it sends the saved result.
+8. This is an idempotency key. Idempotent means: two times has the same effect as one time.
 
-### 10. He gives his name again
+### 11. Three ways to try again
 
-**Picture:** The same two places. Victor says that he ordered a minute ago, and he says his name. The row with his name lights up on the list. One pizza.
+**Picture:** The terminal with a real run: no key, a new key in each try, the same key. Beside it the payments: 2, 2 and 1.
 
-1. Victor has a better way.
-2. He calls again and says: I ordered a minute ago, and my name is Victor.
-3. The shop looks for his name on the list.
-4. The order is there, so nobody writes a second one.
-5. If the name is not on the list, the shop writes the order now.
-6. In both cases, Victor gets exactly one pizza.
+1. Victor tests three ways with a small payment service. Its first reply always comes too late.
+2. Without a key, the second try makes a second payment.
+3. With a new key in each try, the service sees a new payment again.
+4. With the same key in both tries, it makes only one payment.
+5. So the app makes the key one time, and it sends this key with each try.
+6. A question to the model needs no key. A second try moves no money, and it costs only a little.
 
-### 11. One number for one payment
+### 12. Tries multiply
 
-**Picture:** The app and the payment service. The payment goes out with its number, the service saves it with the result, the reply gets lost. The same number goes out again, and the saved result comes back.
+**Picture:** Three places in the code, one around the other: the library, the loop, the workflow engine. Beside them the requests grow: 3, 9, 27.
 
-1. The payment of Victor has the same problem: the app does not know if the money moved.
-2. So the app gives the payment a number before the first try: the bill and the day.
-3. The service moves the money, and it saves this number with the result.
-4. The reply gets lost, so the app sends the payment again with the same number.
-5. The service finds the number, moves no money, and sends the saved result.
-6. This number is called an idempotency key.
-7. Idempotent means: two times has the same effect as one time.
-
-### 12. Three ways to try again
-
-**Picture:** Three rows from a real run: no key, a new key in each try, the same key. Beside each row its payments: 2, 2 and 1.
-
-1. We built a small payment service, and its first reply always came too late.
-2. Without a key, the second try made a second payment.
-3. With a new key in each try, two payments again.
-4. With the same key in both tries, only one payment.
-5. A person in the shop can guess that two calls are one order.
-6. A server does not guess, so make the key one time and keep it.
-
-### 13. What is safe to repeat
-
-**Picture:** At the left the model with two answers in different words. At the right the payment with its key. Two boxes, one after the other.
-
-1. A call to a language model is different, because it only writes text.
-2. If you repeat it, no money moves, and no pizza comes.
-3. But the second answer has other words, so save the answer that you accept.
-4. A payment changes something outside your code, and that is called a side effect.
-5. So keep them apart: the model call is one step, and the payment is the next step.
-6. Then a second try of the model never pays a bill.
-
-### 14. Two people call again
-
-**Picture:** Victor and his friend at home, each with a phone. Two calls go to the shop. The list gets a second order, with another name.
-
-1. One question is still open: who tries again?
-2. On Saturday, a friend eats with Victor, and the line drops after the order.
-3. Both of them take a phone, and they do not tell each other.
-4. Victor gives his name, and the shop finds the order.
-5. The friend gives another name, so the shop writes a second order.
-6. Two pizzas come, because two people did the same job.
-
-### 15. Tries multiply
-
-**Picture:** Three frames, one around the other: the library, your own loop, the workflow engine. Beside them the requests grow: 3, 9, 27. Then one layer: 3.
-
-1. In an app, these people are layers of code.
+1. Now to the twenty-seven requests. Victor looks for each place in the code that tries again.
 2. The library of the model sends a request up to three times.
-3. Your own loop around it also tries three times, and that makes nine requests.
-4. A workflow engine runs the steps of a long job: with its three tries, the total is twenty-seven.
-5. We counted them at a busy test server: twenty-seven requests for one question.
-6. With only the library, it was three requests.
-7. So let one layer try again, and turn it off in the others.
+3. Around it, a colleague wrote a loop, and it also tries three times. That makes nine.
+4. The workflow engine, which runs a job step by step, tries three times too. That is twenty-seven.
+5. Each place looks right when you see it alone.
+6. Together, they send twenty-seven requests to a busy server for one question.
 
-### 16. When no try works
+### 13. One layer, with limits
 
-**Picture:** Four rows from a real run. Each square is one request: busy for a short time, busy for a long time, no valid access, spend limit.
+**Picture:** The change in the editor: the loop goes out, the engine gets one attempt, the client gets two limits, the payment gets its key.
 
-1. Some errors do not pass in time, so your code needs a limit.
-2. In our script, the limit is four tries.
-3. When the server was busy for a short time, the third try got the reply.
-4. When it stayed busy, the script stopped after four tries and asked a second model on our computer.
-5. With no valid access, or at the spend limit, it stopped after one request.
-6. If you have no second model, show the user a clear message.
+1. Victor keeps one layer: the library, because it reads the header and knows how to wait.
+2. He deletes the loop, and he gives the workflow engine only one attempt for this step.
+3. Then he sets two limits in the client: two retries, and a timeout of twenty seconds.
+4. Without his timeout, the library can wait ten minutes. That is too long for a chat.
+5. For a spend limit, he adds a check: the app stops, and it sends him a message.
+6. Last, he adds the key to the payment. It is one line.
 
-### 17. Try it
+### 14. Test it with a server that fails
 
-**Picture:** A list with four things to do. At the right Victor with his phone: the bill is paid one time.
+**Picture:** The terminal with the fake server and its counts: 3 requests, 3 requests, 1 payment. Then the pull request.
 
-1. When a call fails, ask first who must act.
-2. If time helps, wait and try again, in one layer and with a limit.
-3. If the request is wrong, correct it, and at a spend limit, tell a person.
-4. Give each payment one key, and send the same key in each try.
-5. Then Victor pays his bill one time, also when a reply gets lost.
-6. Now search your own code for except Exception, and sort the errors there.
+1. But how do you test an error that comes only on a bad evening?
+2. Victor starts a small fake server on his laptop. It fails two times, and then it answers.
+3. He asks one question. The app sends three requests, and the third one brings the answer.
+4. Then he lets the server fail all the time. The app stops after three requests, not twenty-seven.
+5. The test of the payment passes too: two tries, and one payment.
+6. He opens a pull request, the checks pass, and a colleague merges it.
+
+### 15. Try again, correct it, or stop?
+
+**Picture:** Three questions, one under the other, each with its answer. Under them the places where a developer meets them.
+
+1. When you see an error in your log, ask three questions, in this order.
+2. Can time repair it? A busy server, a rate limit or a timeout can pass. Try again, with a limit.
+3. Is the request wrong? Then do not try again. Correct the request, the key or the model name.
+4. Is the account at its limit? Stop at once, and tell a person.
+5. And if the last try fails too, use a second model, or show the user a clear message.
+6. Ask the same questions when you review code that calls a server.
+
+### 16. Dos and don’ts
+
+**Picture:** Two columns: four rules to follow, four things to leave out, each with its reason.
+
+1. Four things to do, and four things to leave out.
+2. Do read the status and the text of the error first. They tell you who must act.
+3. Do set a limit for the tries and for the time. A user does not wait ten minutes.
+4. Do give each payment one key. Then a second try moves no money.
+5. Do test with a server that fails. Real errors come at the wrong moment.
+6. Do not treat all errors in the same way. A wrong key and a busy server need different answers.
+7. Do not try again in two layers, because the tries multiply.
+8. Do not make a new key for each try. The service then sees a new payment.
+9. Do not try again at a spend limit. Only a person can change it.
+
+### 17. The whole picture, and your turn
+
+**Picture:** A call fails; three ways go out from the question: time, a developer, a person. Under it the payment with its key, and the two things to do.
+
+1. Now the whole picture. A call fails, and your app asks who must act.
+2. If time helps, one layer waits and tries again, with a limit.
+3. If the request is wrong, a developer corrects it. At a spend limit, a person gets a message.
+4. And each payment has one key, so the customer pays one time.
+5. Now it is your turn. Search your own code for except Exception, the line that catches every error.
+6. For each place that you find, write down who must act.
