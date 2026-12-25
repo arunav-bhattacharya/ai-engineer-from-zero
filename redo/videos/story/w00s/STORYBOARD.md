@@ -1,260 +1,230 @@
 # Set up your Mac: storyboard
 
-**Claim:** Set up four parts one time, and let one command check them all.
+**Claim:** Set up four parts one time, then let one command check them, and repair the first failure first.
 
-**The idea:** One missing tool can stop the first lab. So Zoe prepares four parts on her Mac: the tools, a local model, two services in containers and one folder for her code. A cook does the same before a restaurant opens: she goes through the kitchen with one list. Three faults on the list can have one cause, so Zoe repairs the first failure and runs the check again.
+**The idea:** Zoe wants to run a small Python program that asks a local model a question. It stops two times, because her Mac is not ready. She needs four parts: the tools, a folder for her code, a local model, and a database in a container. One command, make doctor, checks all of them. It stops early at a fault, so she repairs the first failure and runs the check again.
 
 | Real thing | In the story |
 |---|---|
-| The tools | The knives on the wall |
-| The Ollama app | The stove |
-| The local model | The soup on the stove |
-| The containers with the databases | The cold room |
-| make doctor | The list of the cook |
-| The app is not open: three failures | The gas is off: three faults |
+| The tools, the model, the database | The knives, the stove, the cold room |
+| The command make doctor | The list of the cook |
+| The Ollama app is closed, so nobody can test the model | The gas is off, so nobody can test the soup |
+| Repair the first failure, then run the check again | Open the gas, then check the list again |
 
 ## Where the comparison stops
 
-1. A kitchen needs the list each day. The computer needs it only after a change. Step 16 says it.
-2. The folder of the code and the paid key have no partner in the kitchen. Steps 7, 8 and 17 show them flat.
-3. The sizes and times are measured on the test Mac of the course.
+1. A kitchen needs the list each evening. The computer needs it only after a change. Step 5 says it.
+2. The lines of the report come from the real doctor.py of the course. The last report is shown in part.
+3. The model that is not pulled in step 12 is an example of a second fault behind the first one.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The first lab needs a computer that is ready | 3D and flat | 29 s |
-| 2 | Four parts on one Mac | Flat | 24 s |
-| 3 | No key, no bill, six gigabytes | Flat | 25 s |
-| 4 | Homebrew installs the other tools | Flat | 24 s |
-| 5 | One tool takes care of Python | Flat | 18 s |
-| 6 | Two Pythons on one Mac | Flat | 15 s |
-| 7 | One folder with a lock file | Flat | 25 s |
-| 8 | The settings, the tests and the commit | Flat | 22 s |
-| 9 | Ollama runs the models | Flat | 20 s |
-| 10 | The model needs the graphics processor | Flat | 17 s |
-| 11 | A long text needs more memory | Flat | 27 s |
-| 12 | Two services in containers | Flat | 23 s |
-| 13 | The signs, and one trap | Flat | 20 s |
-| 14 | One command answers the question | Flat | 25 s |
-| 15 | The list of the cook | 3D | 28 s |
-| 16 | The same places on the Mac | 3D and flat | 26 s |
-| 17 | Three failures, one repair | Flat | 28 s |
-| 18 | Without a Mac: the dev container | Flat | 29 s |
-| 19 | The doctor inside the container | Flat | 12 s |
-| 20 | Your next step | 3D and flat | 29 s |
+| 1 | One error after the other |  | 36 s |
+| 2 | Two errors before the first lab |  | 23 s |
+| 3 | The list of the cook |  | 23 s |
+| 4 | One fault can hide the next one |  | 28 s |
+| 5 | Four parts and one check |  | 38 s |
+| 6 | Homebrew installs the tools |  | 37 s |
+| 7 | Let UV own Python |  | 30 s |
+| 8 | One folder for all the code |  | 31 s |
+| 9 | Ollama runs the model |  | 31 s |
+| 10 | The database lives in a container |  | 28 s |
+| 11 | The full job: run the doctor |  | 30 s |
+| 12 | The full job: repair the first failure |  | 33 s |
+| 13 | The full job: the program runs |  | 24 s |
+| 14 | Which way is right for you? |  | 32 s |
+| 15 | Dos and don’ts |  | 37 s |
+| 16 | The whole picture, and your turn |  | 32 s |
 
-Total: about 7:46.
+Total: about 8:11.
 
-### 1. The first lab needs a computer that is ready
+### 1. One error after the other
 
-**Picture:** Zoe at her desk; a list of four empty lines; the question
+**Picture:** Zoe and a bridge with four pieces. A small car, her program, falls through the first gap. Each repair lets the next car drive only to the next gap. The clock runs until midnight. Then the bridge is complete, and the car gets across.
 
-1. Zoe starts this course on her Mac, and one missing tool can stop her in the first lab.
-2. So she prepares the computer first.
-3. This takes about two hours, and she can do other work while the large files download.
-4. The page has each command.
-5. Listen for what each tool does, and for the sign that it works.
-6. How does Zoe know, before the first lab, that all of it works?
-7. Keep that question in mind.
+1. You want to run your first AI program on your own computer.
+2. It stops at once, because one tool is missing.
+3. You install the tool and start again, but now the program stops at the next missing part.
+4. Each repair shows you only the next error, and you never know how many still wait.
+5. The whole evening is gone, and you did not write one line of code.
+6. So set up your Mac first: the tools, the code folder, the model and the database.
+7. In this video, you set up all four, check them with one command, and find each fault fast.
 
-### 2. Four parts on one Mac
+### 2. Two errors before the first lab
 
-**Picture:** Four cards come one by one, then all in one Mac
+**Picture:** Zoe at her desk; a black Terminal with the command and two errors; the question
 
-1. Zoe sets up four parts.
-2. The first part is the tools.
-3. The second part is a local model, an AI program that reads and writes text on her own computer.
-4. The third part is two services in containers.
-5. A container is a sealed package with a program and all that the program needs.
-6. The fourth part is one folder for all her code.
+1. Zoe is a developer, and she has a small Python file that asks a model one question.
+2. She types the command in the Terminal: command not found.
+3. She installs the tool and tries again.
+4. Now she gets a connection error, and it does not say which part is missing.
+5. So Zoe wants one check for the whole computer, before the first lab.
 
-### 3. No key, no bill, six gigabytes
+### 3. The list of the cook
 
-**Picture:** Signs for account and key are crossed; a bar of the download; the check of the chip
+**Picture:** A restaurant kitchen in 3D with the cook; the list on a card with its lines
 
-1. She needs no account, and no key for a paid service.
-2. Each lab runs on the local model, at no cost.
-3. The downloads are about six gigabytes, and the model is the largest part.
-4. These steps are for a Mac.
-5. Linux and Windows have a different path, and it comes at the end.
-6. So first check your computer: you need an Apple chip, and macOS fourteen or newer.
+1. A cook in a restaurant has the same problem every evening.
+2. The guests come at six, and then each thing in the kitchen must work.
+3. So at five, the cook goes through the kitchen with a list.
+4. Are the knives on the wall? Yes.
+5. Is the cold room cold? Yes.
+6. Is the stove on? No, it stays cold.
 
-### 4. Homebrew installs the other tools
+### 4. One fault can hide the next one
 
-**Picture:** A Terminal window and the two folders, right and wrong
+**Picture:** The same kitchen; the lines for stove, soup; the gas opens; the soup has no salt
 
-1. Homebrew comes first, because it installs the other tools.
-2. One command installs a tool or updates it.
-3. Homebrew can also tell you the folder where it lives, and that folder is your sign.
-4. The page shows the right folder for an Apple chip.
-5. The other folder means a mode for Intel computers, and then each tool is slow.
-6. In that case, install Homebrew again.
+1. The next line on the list is the soup: is it warm, and does it taste right?
+2. But nobody can test the soup, because the stove does not work.
+3. So the cook repairs the first fault: the gas was closed, and he opens it.
+4. Then he goes through the list again.
+5. Now the stove is on, he can taste the soup, and he finds a second fault: no salt.
+6. So the first fault can hide the next one.
 
-### 5. One tool takes care of Python
+### 5. Four parts and one check
 
-**Picture:** uv in the middle, Python and the private folder at its sides, the sign below
+**Picture:** The Mac of Zoe with four cards: tools, repo, model, database; below them make doctor
 
-1. The next tool has a name of two letters, UV, and it takes care of Python.
-2. It gets the version that the project needs, and it keeps the libraries of the project in a private folder.
-3. The sign is simple: Python three point thirteen runs one line of code.
+1. The Mac of Zoe needs a list like this, and it has four parts.
+2. Part one is the tools, such as Git, Python and an editor.
+3. Part two is one folder for all her code.
+4. Part three is a local model: an AI program that runs on her own computer.
+5. Part four is a database in a container, a sealed package with a program and all that it needs.
+6. And the list of the cook is one command: make doctor.
+7. A kitchen needs its list every evening, but Zoe needs hers only after a change.
+8. She needs no account and no key, and each lab costs nothing.
 
-### 6. Two Pythons on one Mac
+### 6. Homebrew installs the tools
 
-**Picture:** The library goes into one Python, the code runs with the other one
+**Picture:** A black Terminal with brew install; round arrows to git, uv, VS Code; the folder check
 
-1. A Mac often collects more than one Python.
-2. Then a library goes into one of them, and your code runs with another one.
-3. So do not install libraries with pip, the basic installer.
-4. Let UV own Python.
+1. Homebrew is a program that installs other tools, so it comes first.
+2. Its own install command is on the page.
+3. Zoe types brew install and the names, and one command gets all of them.
+4. She gets Git for the history of her code, and VS Code, the editor.
+5. She also gets UV, the tool that was missing in the first error.
+6. Then she checks one thing: in which folder does Homebrew live?
+7. On a Mac with an Apple chip, the answer must be opt homebrew.
+8. If it is a different folder, the tools run in a slow mode for old Intel computers.
 
-### 7. One folder with a lock file
+### 7. Let UV own Python
 
-**Picture:** The folder tree, the lock file, the check before each run
+**Picture:** Left: pip puts a library into one Python, the code runs with another; right: uv run
 
-1. All the code of Zoe goes into one folder, and git keeps the history of that folder.
-2. The course gives her a set of starter files.
-3. One of them is the lock file.
-4. It holds the exact version of each library.
-5. Before each run, UV compares the installed libraries with the lock file, and it repairs a difference.
-6. So her code runs the same way next month.
+1. A Mac often has more than one Python.
+2. The basic installer, pip, puts a library into one Python.
+3. Then the code runs with another one.
+4. Python says: no module with this name, but Zoe installed it a minute ago.
+5. UV prevents this error.
+6. It gets the Python version that the project asks for.
+7. And it keeps the libraries of the project in a private folder.
+8. So Zoe types UV run before each Python file, and the right Python runs it.
 
-### 8. The settings, the tests and the commit
+### 8. One folder for all the code
 
-**Picture:** The file .env, the five tests, the line of commits
+**Picture:** VS Code with the file tree; the lock file; .env and git
 
-1. Another file holds plain settings, such as the address of the database.
-2. Git ignores this file.
-3. How does she know that the folder is right?
-4. The libraries install without an error, and the five tests of the starter pass.
-5. Commit at the end of each lesson.
-6. Then you can go back to a version that worked.
+1. Zoe gets the starter folder of the course from GitHub, and she opens it in VS Code.
+2. Git keeps the history of this folder, so she can go back to a version that worked.
+3. The lock file holds the exact version of each library.
+4. UV reads it before each run, so the code runs the same way next month.
+5. One more file, dot env, holds settings: values that the code needs, such as the database address.
+6. Git ignores this file, so the settings stay on her Mac.
 
-### 9. Ollama runs the models
+### 9. Ollama runs the model
 
-**Picture:** The code sends a request to Ollama; two models with their sizes
+**Picture:** Code on the left sends a request to the Ollama app; model file 4 GB; GPU
 
-1. Ollama is an app that gets open models and runs them.
-2. The code of Zoe sends it a request, and no data leaves her computer.
-3. She gets two models.
-4. One writes text, and it takes four gigabytes.
-5. The other one is small, and it changes text into numbers for search.
+1. The model needs a program that runs it, and this program is Ollama.
+2. Zoe installs it with Homebrew, and it is a normal app with an icon in the menu bar.
+3. One command, ollama pull, downloads the model, a file of four gigabytes.
+4. Zoe forgets this command.
+5. Her Python program sends the question to an address on her own Mac, and Ollama answers there.
+6. No text leaves her computer.
+7. But if the app is closed, nobody answers, and that is the connection error from the start.
 
-### 10. The model needs the graphics processor
+### 10. The database lives in a container
 
-**Picture:** Left the app with the graphics processor, right the container without it
+**Picture:** OrbStack window, one command make up, Postgres and Phoenix; Ollama outside with the GPU
 
-1. Ollama runs as a normal app, outside the containers.
-2. A model needs the graphics processor for its many multiplications, and on a Mac, a container does not get it.
-3. So the sign is this: Ollama says that the loaded model runs one hundred percent on the graphics processor.
+1. Later labs need a database, Postgres, and a tool that records each model call, Phoenix.
+2. Zoe does not install them one by one.
+3. She installs OrbStack, an app that runs containers.
+4. In her folder, she types make up.
+5. This one command starts the two services from one file.
+6. Why does the model not run in a container too?
+7. On a Mac, a container cannot use the graphics processor, and without it the model is slow.
 
-### 11. A long text needs more memory
+### 11. The full job: run the doctor
 
-**Picture:** Tokens, the guess, then two bars of memory and the time
+**Picture:** VS Code: file tree and a black terminal at the bottom; make doctor; the lines; marks
 
-1. A model reads text in small pieces, and each piece is a token.
-2. In one test, the model got a document of fifty-three thousand tokens.
-3. Pause, and make a guess.
-4. What did that do to its memory?
-5. The memory grew by half, from about four gigabytes to about six.
-6. The model read the whole text, and it needed one hundred seconds.
-7. So a long input costs memory and time.
+1. Now Zoe thinks that she has all four parts, but does each part work?
+2. She opens the terminal inside VS Code, and she types make doctor.
+3. The command tests each part, and it prints one line for each check.
+4. OK means that the part works.
+5. Skip and warn can wait, because no lab needs these parts today.
+6. But one line says fail: nothing answers at the address of Ollama.
+7. The line under it gives the repair: open the Ollama app.
 
-### 12. Two services in containers
+### 12. The full job: repair the first failure
 
-**Picture:** The engine, one command, then Postgres and Phoenix
+**Picture:** The app opens; second run: server ok, model not pulled; third: pulled, test chat ok
 
-1. The databases run in containers, so Zoe installs a container engine.
-2. The page uses OrbStack.
-3. It is free for personal use, and work use needs a paid licence.
-4. Then one command starts two services.
-5. Postgres stores data, and an add-on lets it search by meaning.
-6. Phoenix records each model call, so that Zoe can read the call later.
+1. Zoe opens the Ollama app, and she runs make doctor again.
+2. Now the server answers, and the line says OK.
+3. But a new line says fail: the model is not there, because she forgot to download it.
+4. This fault was there before, but the first one hid it, because the server was off.
+5. The repair is under the line again: ollama pull, and the name of the model.
+6. She runs the doctor a third time, and it sends the model a small test question.
+7. The model answers with one word: ready.
 
-### 13. The signs, and one trap
+### 13. The full job: the program runs
 
-**Picture:** The healthy line and the page; then the address inside a container
+**Picture:** Terminal: all required checks pass; hello_model.py prints an answer; commit
 
-1. The signs: the list of containers says that Postgres is healthy, and the page of Phoenix opens in her browser.
-2. One trap comes later.
-3. Inside a container, the word localhost means that container, and not your Mac.
-4. So an app in a container needs a different address for the model, and the page gives it.
+1. The last line of the report says: all required checks pass.
+2. So Zoe runs the small Python file from the start again.
+3. UV finds the right Python, the file sends its question, and Ollama gives it to the model.
+4. After a moment, the answer is in her terminal.
+5. She saves this version of the folder in Git, and her Mac is ready for the first lab.
 
-### 14. One command answers the question
+### 14. Which way is right for you?
 
-**Picture:** make doctor and its lines, then the four marks
+**Picture:** Three rows: Mac with Apple chip; Linux or Windows; paid model
 
-1. Now the question from the start.
-2. How does Zoe know that all of it works?
-3. She runs one command, make doctor.
-4. It tests each part, and it prints one line for each check.
-5. Two marks need no work: OK, and skip, for an optional part.
-6. A warning can wait.
-7. A failure needs a repair now, and the line under it tells her what to do.
+1. Do you have a Mac with an Apple chip? Then set it up like Zoe.
+2. Do you have Linux or Windows? Then use the dev container of the course.
+3. It holds all the tools, and VS Code opens your folder inside it.
+4. The model is slower there, because it runs on the normal processor.
+5. Do you want a paid model later, such as Claude or GPT?
+6. Then you need a key, and the key lets a program spend your money.
+7. For this course, the local model is enough.
 
-### 15. The list of the cook
+### 15. Dos and don’ts
 
-**Picture:** The kitchen, the cold room, the list with three faults, one cause
+**Picture:** Two cards, four rows each
 
-1. A restaurant has the same question each evening, before it opens the doors.
-2. The cook goes through the kitchen with one list.
-3. The knives hang on the wall, and the cold room is cold.
-4. But the stove stays off, the soup is not warm, and the test plate is empty.
-5. The list now has three faults, and they have one cause: the gas is off.
-6. The cook opens the gas, and then she checks the same list again.
+1. A few rules save you hours.
+2. Repair the first failure first, because it can hide the next one.
+3. Run the doctor after each large change, such as a new version of macOS.
+4. Save your work in Git after each lesson, because then you can go back.
+5. Set a spend limit before you use a paid key.
+6. Do not install libraries with pip, because they can go into the wrong Python.
+7. Do not run the model in a container on a Mac, because it is slow there.
+8. Do not write a key into a file, because Git can carry it to other people.
 
-### 16. The same places on the Mac
+### 16. The whole picture, and your turn
 
-**Picture:** The kitchen above, the real parts below, one by one
+**Picture:** Tools, folder, Ollama, containers around make doctor; the loop: run, repair, run again
 
-1. The setup of Zoe has the same places.
-2. Her tools are the knives on the wall.
-3. The stove is the Ollama app, and the soup on it is the local model.
-4. The cold room is the containers, because the data stays there until somebody needs it.
-5. And make doctor is the list of the cook.
-6. A kitchen needs this list each day, but Zoe needs it only after a change.
-
-### 17. Three failures, one repair
-
-**Picture:** The report of the doctor with three failures; the app opens; the three rules for a key
-
-1. Zoe sees three failures, because the Ollama app is not open.
-2. The server check fails, and so do the model check and the test chat.
-3. She opens the app, and this one repair removes all three.
-4. Perhaps you want a paid service later.
-5. Its key lets code spend your money.
-6. So set a spend limit first, and never put the key in a file.
-7. Fix the first failure, and then run the check again.
-
-### 18. Without a Mac: the dev container
-
-**Picture:** Three containers side by side, and the times
-
-1. Without a Mac, you use the dev container.
-2. This container holds your tools, and the editor opens your code inside it.
-3. The model and Postgres start in containers next to it.
-4. The first start downloads about twelve gigabytes.
-5. Here the model runs on the normal processor, so it is slower.
-6. On the test Mac, the first load of the model took one to four minutes.
-7. The course did not measure this path on a Linux computer, or on Windows.
-
-### 19. The doctor inside the container
-
-**Picture:** The lines with skip and warn, and no failure
-
-1. Then run the doctor inside the container.
-2. Some lines say skip, and two say warning.
-3. That is correct.
-4. You are ready when no line shows a failure.
-
-### 20. Your next step
-
-**Picture:** Zoe at her desk with the full list; the next action
-
-1. Zoe knows that her computer is ready, because one command checks each part.
-2. Let UV own Python.
-3. Keep all the course code in one folder, with git.
-4. Run the model as a normal app, and run the databases in containers.
-5. If you use a paid key, keep it out of every file.
-6. Now go to the page, and install the parts in order.
-7. Then run the doctor, and repair the first failure until none is left.
+1. Look at the whole picture one more time.
+2. Homebrew gets the tools, and UV takes care of Python.
+3. One folder holds the code, Ollama runs the model, and containers run the database.
+4. Make doctor checks all of it, and it names the repair for each failure.
+5. All downloads together are about six gigabytes, so start them, and do other work.
+6. Now go to the page, install the parts in order, and run make doctor.
+7. If a line says fail, repair the first one, and run it again.

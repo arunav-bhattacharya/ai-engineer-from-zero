@@ -2,319 +2,289 @@
  "slug": "w00s-concept",
  "lesson": "w00s",
  "title": "Set up your Mac",
- "claim": "Set up four parts one time, and let one command check them all.",
- "idea": "One missing tool can stop the first lab. So Zoe prepares four parts on her Mac: the tools, a local model, two services in containers and one folder for her code. A cook does the same before a restaurant opens: she goes through the kitchen with one list. Three faults on the list can have one cause, so Zoe repairs the first failure and runs the check again.",
+ "claim": "Set up four parts one time, then let one command check them, and repair the first failure first.",
+ "idea": "Zoe wants to run a small Python program that asks a local model a question. It stops two times, because her Mac is not ready. She needs four parts: the tools, a folder for her code, a local model, and a database in a container. One command, make doctor, checks all of them. It stops early at a fault, so she repairs the first failure and runs the check again.",
  "map": [
   [
-   "The tools",
-   "The knives on the wall"
+   "The tools, the model, the database",
+   "The knives, the stove, the cold room"
   ],
   [
-   "The Ollama app",
-   "The stove"
-  ],
-  [
-   "The local model",
-   "The soup on the stove"
-  ],
-  [
-   "The containers with the databases",
-   "The cold room"
-  ],
-  [
-   "make doctor",
+   "The command make doctor",
    "The list of the cook"
   ],
   [
-   "The app is not open: three failures",
-   "The gas is off: three faults"
+   "The Ollama app is closed, so nobody can test the model",
+   "The gas is off, so nobody can test the soup"
+  ],
+  [
+   "Repair the first failure, then run the check again",
+   "Open the gas, then check the list again"
   ]
  ],
  "limits": [
-  "A kitchen needs the list each day. The computer needs it only after a change. Step 16 says it.",
-  "The folder of the code and the paid key have no partner in the kitchen. Steps 7, 8 and 17 show them flat.",
-  "The sizes and times are measured on the test Mac of the course."
+  "A kitchen needs the list each evening. The computer needs it only after a change. Step 5 says it.",
+  "The lines of the report come from the real doctor.py of the course. The last report is shown in part.",
+  "The model that is not pulled in step 12 is an example of a second fault behind the first one."
  ],
- "poster": "16.5",
+ "poster": "12.6",
  "say": {
-  "OK": "O K",
-  "UV": "U V"
+  "UV": "U V",
+  "SQL": "S Q L"
+ },
+ "view": {
+  "where": [
+   2,
+   8,
+   9,
+   11
+  ],
+  "hard": {
+   "why the code finds the right Python": [
+    7
+   ],
+   "why a closed app gives a connection error": [
+    9
+   ],
+   "why the model stays outside the container": [
+    10
+   ],
+   "why one fault hides the next": [
+    11,
+    12
+   ]
+  },
+  "analogy": [
+   3,
+   4
+  ],
+  "back": [
+   5
+  ],
+  "job": [
+   11,
+   12,
+   13
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "open": [
+   1
+  ]
  },
  "steps": [
   {
-   "title": "The first lab needs a computer that is ready",
-   "beat": "QUESTION",
-   "shows": "3D and flat",
-   "picture": "Zoe at her desk; a list of four empty lines; the question",
+   "title": "One error after the other",
+   "picture": "Zoe and a bridge with four pieces. A small car, her program, falls through the first gap. Each repair lets the next car drive only to the next gap. The clock runs until midnight. Then the bridge is complete, and the car gets across.",
+   "open": {
+    "problem": "Your first AI program does not start, because parts are missing on your computer, and each repair shows only the next error.",
+    "topic": "Set up your Mac",
+    "promise": "You set up four parts, check them with one command, and repair the first fault first."
+   },
    "lines": [
-    "Zoe starts this course on her Mac, and one missing tool can stop her in the first lab.",
-    "So she prepares the computer first.",
-    "This takes about two hours, and she can do other work while the large files download.",
-    "The page has each command.",
-    "Listen for what each tool does, and for the sign that it works.",
-    "How does Zoe know, before the first lab, that all of it works?",
-    "Keep that question in mind."
+    "You want to run your first AI program on your own computer.",
+    "It stops at once, because one tool is missing.",
+    "You install the tool and start again, but now the program stops at the next missing part.",
+    "Each repair shows you only the next error, and you never know how many still wait.",
+    "The whole evening is gone, and you did not write one line of code.",
+    "So set up your Mac first: the tools, the code folder, the model and the database.",
+    "In this video, you set up all four, check them with one command, and find each fault fast."
    ]
   },
   {
-   "title": "Four parts on one Mac",
-   "beat": "MAP",
-   "shows": "Flat",
-   "picture": "Four cards come one by one, then all in one Mac",
+   "title": "Two errors before the first lab",
+   "picture": "Zoe at her desk; a black Terminal with the command and two errors; the question",
    "lines": [
-    "Zoe sets up four parts.",
-    "The first part is the tools.",
-    "The second part is a local model, an AI program that reads and writes text on her own computer.",
-    "The third part is two services in containers.",
-    "A container is a sealed package with a program and all that the program needs.",
-    "The fourth part is one folder for all her code."
-   ]
-  },
-  {
-   "title": "No key, no bill, six gigabytes",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Signs for account and key are crossed; a bar of the download; the check of the chip",
-   "lines": [
-    "She needs no account, and no key for a paid service.",
-    "Each lab runs on the local model, at no cost.",
-    "The downloads are about six gigabytes, and the model is the largest part.",
-    "These steps are for a Mac.",
-    "Linux and Windows have a different path, and it comes at the end.",
-    "So first check your computer: you need an Apple chip, and macOS fourteen or newer."
-   ]
-  },
-  {
-   "title": "Homebrew installs the other tools",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A Terminal window and the two folders, right and wrong",
-   "lines": [
-    "Homebrew comes first, because it installs the other tools.",
-    "One command installs a tool or updates it.",
-    "Homebrew can also tell you the folder where it lives, and that folder is your sign.",
-    "The page shows the right folder for an Apple chip.",
-    "The other folder means a mode for Intel computers, and then each tool is slow.",
-    "In that case, install Homebrew again."
-   ]
-  },
-  {
-   "title": "One tool takes care of Python",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "uv in the middle, Python and the private folder at its sides, the sign below",
-   "lines": [
-    "The next tool has a name of two letters, UV, and it takes care of Python.",
-    "It gets the version that the project needs, and it keeps the libraries of the project in a private folder.",
-    "The sign is simple: Python three point thirteen runs one line of code."
-   ]
-  },
-  {
-   "title": "Two Pythons on one Mac",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "The library goes into one Python, the code runs with the other one",
-   "lines": [
-    "A Mac often collects more than one Python.",
-    "Then a library goes into one of them, and your code runs with another one.",
-    "So do not install libraries with pip, the basic installer.",
-    "Let UV own Python."
-   ]
-  },
-  {
-   "title": "One folder with a lock file",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The folder tree, the lock file, the check before each run",
-   "lines": [
-    "All the code of Zoe goes into one folder, and git keeps the history of that folder.",
-    "The course gives her a set of starter files.",
-    "One of them is the lock file.",
-    "It holds the exact version of each library.",
-    "Before each run, UV compares the installed libraries with the lock file, and it repairs a difference.",
-    "So her code runs the same way next month."
-   ]
-  },
-  {
-   "title": "The settings, the tests and the commit",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The file .env, the five tests, the line of commits",
-   "lines": [
-    "Another file holds plain settings, such as the address of the database.",
-    "Git ignores this file.",
-    "How does she know that the folder is right?",
-    "The libraries install without an error, and the five tests of the starter pass.",
-    "Commit at the end of each lesson.",
-    "Then you can go back to a version that worked."
-   ]
-  },
-  {
-   "title": "Ollama runs the models",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The code sends a request to Ollama; two models with their sizes",
-   "lines": [
-    "Ollama is an app that gets open models and runs them.",
-    "The code of Zoe sends it a request, and no data leaves her computer.",
-    "She gets two models.",
-    "One writes text, and it takes four gigabytes.",
-    "The other one is small, and it changes text into numbers for search."
-   ]
-  },
-  {
-   "title": "The model needs the graphics processor",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Left the app with the graphics processor, right the container without it",
-   "lines": [
-    "Ollama runs as a normal app, outside the containers.",
-    "A model needs the graphics processor for its many multiplications, and on a Mac, a container does not get it.",
-    "So the sign is this: Ollama says that the loaded model runs one hundred percent on the graphics processor."
-   ]
-  },
-  {
-   "title": "A long text needs more memory",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Tokens, the guess, then two bars of memory and the time",
-   "lines": [
-    "A model reads text in small pieces, and each piece is a token.",
-    "In one test, the model got a document of fifty-three thousand tokens.",
-    "Pause, and make a guess.",
-    "What did that do to its memory?",
-    "The memory grew by half, from about four gigabytes to about six.",
-    "The model read the whole text, and it needed one hundred seconds.",
-    "So a long input costs memory and time."
-   ],
-   "more": {
-    "3": 2.3
-   }
-  },
-  {
-   "title": "Two services in containers",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The engine, one command, then Postgres and Phoenix",
-   "lines": [
-    "The databases run in containers, so Zoe installs a container engine.",
-    "The page uses OrbStack.",
-    "It is free for personal use, and work use needs a paid licence.",
-    "Then one command starts two services.",
-    "Postgres stores data, and an add-on lets it search by meaning.",
-    "Phoenix records each model call, so that Zoe can read the call later."
-   ]
-  },
-  {
-   "title": "The signs, and one trap",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The healthy line and the page; then the address inside a container",
-   "lines": [
-    "The signs: the list of containers says that Postgres is healthy, and the page of Phoenix opens in her browser.",
-    "One trap comes later.",
-    "Inside a container, the word localhost means that container, and not your Mac.",
-    "So an app in a container needs a different address for the model, and the page gives it."
-   ]
-  },
-  {
-   "title": "One command answers the question",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "make doctor and its lines, then the four marks",
-   "lines": [
-    "Now the question from the start.",
-    "How does Zoe know that all of it works?",
-    "She runs one command, make doctor.",
-    "It tests each part, and it prints one line for each check.",
-    "Two marks need no work: OK, and skip, for an optional part.",
-    "A warning can wait.",
-    "A failure needs a repair now, and the line under it tells her what to do."
+    "Zoe is a developer, and she has a small Python file that asks a model one question.",
+    "She types the command in the Terminal: command not found.",
+    "She installs the tool and tries again.",
+    "Now she gets a connection error, and it does not say which part is missing.",
+    "So Zoe wants one check for the whole computer, before the first lab."
    ]
   },
   {
    "title": "The list of the cook",
-   "beat": "SHOW",
-   "shows": "3D",
-   "picture": "The kitchen, the cold room, the list with three faults, one cause",
+   "picture": "A restaurant kitchen in 3D with the cook; the list on a card with its lines",
    "lines": [
-    "A restaurant has the same question each evening, before it opens the doors.",
-    "The cook goes through the kitchen with one list.",
-    "The knives hang on the wall, and the cold room is cold.",
-    "But the stove stays off, the soup is not warm, and the test plate is empty.",
-    "The list now has three faults, and they have one cause: the gas is off.",
-    "The cook opens the gas, and then she checks the same list again."
+    "A cook in a restaurant has the same problem every evening.",
+    "The guests come at six, and then each thing in the kitchen must work.",
+    "So at five, the cook goes through the kitchen with a list.",
+    "Are the knives on the wall? Yes.",
+    "Is the cold room cold? Yes.",
+    "Is the stove on? No, it stays cold."
    ]
   },
   {
-   "title": "The same places on the Mac",
-   "beat": "MAP",
-   "shows": "3D and flat",
-   "picture": "The kitchen above, the real parts below, one by one",
+   "title": "One fault can hide the next one",
+   "picture": "The same kitchen; the lines for stove, soup; the gas opens; the soup has no salt",
    "lines": [
-    "The setup of Zoe has the same places.",
-    "Her tools are the knives on the wall.",
-    "The stove is the Ollama app, and the soup on it is the local model.",
-    "The cold room is the containers, because the data stays there until somebody needs it.",
-    "And make doctor is the list of the cook.",
-    "A kitchen needs this list each day, but Zoe needs it only after a change."
+    "The next line on the list is the soup: is it warm, and does it taste right?",
+    "But nobody can test the soup, because the stove does not work.",
+    "So the cook repairs the first fault: the gas was closed, and he opens it.",
+    "Then he goes through the list again.",
+    "Now the stove is on, he can taste the soup, and he finds a second fault: no salt.",
+    "So the first fault can hide the next one."
    ]
   },
   {
-   "title": "Three failures, one repair",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The report of the doctor with three failures; the app opens; the three rules for a key",
+   "title": "Four parts and one check",
+   "picture": "The Mac of Zoe with four cards: tools, repo, model, database; below them make doctor",
    "lines": [
-    "Zoe sees three failures, because the Ollama app is not open.",
-    "The server check fails, and so do the model check and the test chat.",
-    "She opens the app, and this one repair removes all three.",
-    "Perhaps you want a paid service later.",
-    "Its key lets code spend your money.",
-    "So set a spend limit first, and never put the key in a file.",
-    "Fix the first failure, and then run the check again."
+    "The Mac of Zoe needs a list like this, and it has four parts.",
+    "Part one is the tools, such as Git, Python and an editor.",
+    "Part two is one folder for all her code.",
+    "Part three is a local model: an AI program that runs on her own computer.",
+    "Part four is a database in a container, a sealed package with a program and all that it needs.",
+    "And the list of the cook is one command: make doctor.",
+    "A kitchen needs its list every evening, but Zoe needs hers only after a change.",
+    "She needs no account and no key, and each lab costs nothing."
    ]
   },
   {
-   "title": "Without a Mac: the dev container",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Three containers side by side, and the times",
+   "title": "Homebrew installs the tools",
+   "picture": "A black Terminal with brew install; round arrows to git, uv, VS Code; the folder check",
    "lines": [
-    "Without a Mac, you use the dev container.",
-    "This container holds your tools, and the editor opens your code inside it.",
-    "The model and Postgres start in containers next to it.",
-    "The first start downloads about twelve gigabytes.",
-    "Here the model runs on the normal processor, so it is slower.",
-    "On the test Mac, the first load of the model took one to four minutes.",
-    "The course did not measure this path on a Linux computer, or on Windows."
+    "Homebrew is a program that installs other tools, so it comes first.",
+    "Its own install command is on the page.",
+    "Zoe types brew install and the names, and one command gets all of them.",
+    "She gets Git for the history of her code, and VS Code, the editor.",
+    "She also gets UV, the tool that was missing in the first error.",
+    "Then she checks one thing: in which folder does Homebrew live?",
+    "On a Mac with an Apple chip, the answer must be opt homebrew.",
+    "If it is a different folder, the tools run in a slow mode for old Intel computers."
    ]
   },
   {
-   "title": "The doctor inside the container",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The lines with skip and warn, and no failure",
+   "title": "Let UV own Python",
+   "picture": "Left: pip puts a library into one Python, the code runs with another; right: uv run",
    "lines": [
-    "Then run the doctor inside the container.",
-    "Some lines say skip, and two say warning.",
-    "That is correct.",
-    "You are ready when no line shows a failure."
+    "A Mac often has more than one Python.",
+    "The basic installer, pip, puts a library into one Python.",
+    "Then the code runs with another one.",
+    "Python says: no module with this name, but Zoe installed it a minute ago.",
+    "UV prevents this error.",
+    "It gets the Python version that the project asks for.",
+    "And it keeps the libraries of the project in a private folder.",
+    "So Zoe types UV run before each Python file, and the right Python runs it."
    ]
   },
   {
-   "title": "Your next step",
-   "beat": "RECAP",
-   "shows": "3D and flat",
-   "picture": "Zoe at her desk with the full list; the next action",
+   "title": "One folder for all the code",
+   "picture": "VS Code with the file tree; the lock file; .env and git",
    "lines": [
-    "Zoe knows that her computer is ready, because one command checks each part.",
-    "Let UV own Python.",
-    "Keep all the course code in one folder, with git.",
-    "Run the model as a normal app, and run the databases in containers.",
-    "If you use a paid key, keep it out of every file.",
-    "Now go to the page, and install the parts in order.",
-    "Then run the doctor, and repair the first failure until none is left."
+    "Zoe gets the starter folder of the course from GitHub, and she opens it in VS Code.",
+    "Git keeps the history of this folder, so she can go back to a version that worked.",
+    "The lock file holds the exact version of each library.",
+    "UV reads it before each run, so the code runs the same way next month.",
+    "One more file, dot env, holds settings: values that the code needs, such as the database address.",
+    "Git ignores this file, so the settings stay on her Mac."
+   ]
+  },
+  {
+   "title": "Ollama runs the model",
+   "picture": "Code on the left sends a request to the Ollama app; model file 4 GB; GPU",
+   "lines": [
+    "The model needs a program that runs it, and this program is Ollama.",
+    "Zoe installs it with Homebrew, and it is a normal app with an icon in the menu bar.",
+    "One command, ollama pull, downloads the model, a file of four gigabytes.",
+    "Zoe forgets this command.",
+    "Her Python program sends the question to an address on her own Mac, and Ollama answers there.",
+    "No text leaves her computer.",
+    "But if the app is closed, nobody answers, and that is the connection error from the start."
+   ]
+  },
+  {
+   "title": "The database lives in a container",
+   "picture": "OrbStack window, one command make up, Postgres and Phoenix; Ollama outside with the GPU",
+   "lines": [
+    "Later labs need a database, Postgres, and a tool that records each model call, Phoenix.",
+    "Zoe does not install them one by one.",
+    "She installs OrbStack, an app that runs containers.",
+    "In her folder, she types make up.",
+    "This one command starts the two services from one file.",
+    "Why does the model not run in a container too?",
+    "On a Mac, a container cannot use the graphics processor, and without it the model is slow."
+   ]
+  },
+  {
+   "title": "The full job: run the doctor",
+   "picture": "VS Code: file tree and a black terminal at the bottom; make doctor; the lines; marks",
+   "lines": [
+    "Now Zoe thinks that she has all four parts, but does each part work?",
+    "She opens the terminal inside VS Code, and she types make doctor.",
+    "The command tests each part, and it prints one line for each check.",
+    "OK means that the part works.",
+    "Skip and warn can wait, because no lab needs these parts today.",
+    "But one line says fail: nothing answers at the address of Ollama.",
+    "The line under it gives the repair: open the Ollama app."
+   ]
+  },
+  {
+   "title": "The full job: repair the first failure",
+   "picture": "The app opens; second run: server ok, model not pulled; third: pulled, test chat ok",
+   "lines": [
+    "Zoe opens the Ollama app, and she runs make doctor again.",
+    "Now the server answers, and the line says OK.",
+    "But a new line says fail: the model is not there, because she forgot to download it.",
+    "This fault was there before, but the first one hid it, because the server was off.",
+    "The repair is under the line again: ollama pull, and the name of the model.",
+    "She runs the doctor a third time, and it sends the model a small test question.",
+    "The model answers with one word: ready."
+   ]
+  },
+  {
+   "title": "The full job: the program runs",
+   "picture": "Terminal: all required checks pass; hello_model.py prints an answer; commit",
+   "lines": [
+    "The last line of the report says: all required checks pass.",
+    "So Zoe runs the small Python file from the start again.",
+    "UV finds the right Python, the file sends its question, and Ollama gives it to the model.",
+    "After a moment, the answer is in her terminal.",
+    "She saves this version of the folder in Git, and her Mac is ready for the first lab."
+   ]
+  },
+  {
+   "title": "Which way is right for you?",
+   "picture": "Three rows: Mac with Apple chip; Linux or Windows; paid model",
+   "lines": [
+    "Do you have a Mac with an Apple chip? Then set it up like Zoe.",
+    "Do you have Linux or Windows? Then use the dev container of the course.",
+    "It holds all the tools, and VS Code opens your folder inside it.",
+    "The model is slower there, because it runs on the normal processor.",
+    "Do you want a paid model later, such as Claude or GPT?",
+    "Then you need a key, and the key lets a program spend your money.",
+    "For this course, the local model is enough."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two cards, four rows each",
+   "lines": [
+    "A few rules save you hours.",
+    "Repair the first failure first, because it can hide the next one.",
+    "Run the doctor after each large change, such as a new version of macOS.",
+    "Save your work in Git after each lesson, because then you can go back.",
+    "Set a spend limit before you use a paid key.",
+    "Do not install libraries with pip, because they can go into the wrong Python.",
+    "Do not run the model in a container on a Mac, because it is slow there.",
+    "Do not write a key into a file, because Git can carry it to other people."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "Tools, folder, Ollama, containers around make doctor; the loop: run, repair, run again",
+   "lines": [
+    "Look at the whole picture one more time.",
+    "Homebrew gets the tools, and UV takes care of Python.",
+    "One folder holds the code, Ollama runs the model, and containers run the database.",
+    "Make doctor checks all of it, and it names the repair for each failure.",
+    "All downloads together are about six gigabytes, so start them, and do other work.",
+    "Now go to the page, install the parts in order, and run make doctor.",
+    "If a line says fail, repair the first one, and run it again."
    ]
   }
  ]

@@ -113,7 +113,7 @@
       'You type the key with hidden input into one shell session. The key is a value in the memory of that session. Your code reads it and sends it in one call to the paid API. No file, no log and no screen holds the key.', extra);
   }
 
-  /* fixorder · flow. Claim: one FAIL at the start of a row causes the FAIL lines after it. Reason: question 5, each row of checks goes forward in order, and one failure stops the checks after it. Three chains of doctor checks. In the middle chain the first check fails, so the two after it fail too. The accent is the failed first check, the one line to fix. */
+  /* fixorder · flow. Claim: one FAIL at the start of a row hides the checks after it. Reason: question 5, each row of checks goes forward in order, and one failure stops the checks after it. Three chains of doctor checks. In the middle chain the first check fails, so the two after it cannot run. The accent is the failed first check, the one line to fix. */
   function fixorder(phone) {
     var W = phone ? 340 : 700, C = W / 2, kids = [];
     var rows = phone
@@ -133,7 +133,7 @@
     // the accent: the one line to fix, marked over the failed check
     var yb = y0 + dy;
     kids.push(O.step(xs[0], yb - (phone ? 27 : 28), 1));
-    return { svg: O.svg(W, y0 + 2 * dy + 20, 'Three rows of doctor checks. Row one: Homebrew, then uv, then Python 3.13 in .venv. Row two: the Ollama app fails, so the model check and the test chat after it fail too. Row three: the container engine, then Postgres, then pgvector. Fix the first FAIL of a row.', kids),
+    return { svg: O.svg(W, y0 + 2 * dy + 20, 'Three rows of doctor checks. Row one: Homebrew, then uv, then Python 3.13 in .venv. Row two: the Ollama app fails, so the model check and the test chat after it cannot run. Row three: the container engine, then Postgres, then pgvector. Fix the first FAIL of a row.', kids),
       legend: [{ n: 1, text: 'fix this line first', on: true }] };
   }
 

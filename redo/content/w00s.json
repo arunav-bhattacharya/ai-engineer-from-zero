@@ -62,9 +62,9 @@
  ],
  "sections": [
   {
-   "h": "Four parts, one Mac",
+   "h": "Four parts, one check",
    "q": "What must be on your computer before the first lab?",
-   "body": "Set up four parts. Then one command checks them all.\n\n| Part | What it is |\n|---|---|\n| Tools | Homebrew, git, uv with Python, and an editor |\n| A local model | An AI program that reads and writes text on your computer, with no company server. The Ollama app runs it |\n| Two services in containers | Postgres for data, and Phoenix for traces. A container is a sealed package with a program and all that the program needs |\n| Your course repo | One folder for all your code |\n\nYou need no API key and no account. Each lab runs on the local model, at no cost. A paid API is your choice, and part 6 shows the safe way.\n\nThe steps are for a Mac with Apple Silicon (M1 or newer) and macOS 14 or newer. That is the tested path of the course. On Linux, or on Windows with WSL, read part 7 first.\n\nGive this lesson about two hours. The downloads are about 6 GB, so start them and do other work while they run.\n\nThe figure shows the disk and the memory that the setup used on the test Mac.",
+   "body": "A program with a local model needs more than Python. Without the setup, `hello_model.py` stops with one of these errors:\n\n| The error | The part that is not there |\n|---|---|\n| `zsh: command not found: uv` | A tool |\n| `ModuleNotFoundError: No module named 'openai'` | The right Python with its libraries |\n| `openai.APIConnectionError: Connection error.` | The Ollama app is closed |\n| `connection refused` on port 5432 | The database |\n\nYou meet these errors on a new computer, after a restart, and after a large update. So do not look for them one by one: set up four parts, and let one command check them.\n\n| Part | What it is |\n|---|---|\n| Tools | Homebrew, git, uv with Python, and an editor |\n| A local model | An AI program that reads and writes text on your computer, with no company server. The Ollama app runs it |\n| Two services in containers | Postgres for data, and Phoenix for traces. A container is a sealed package with a program and all that the program needs |\n| Your course repo | One folder for all your code |\n\nYou need no API key and no account. Each lab runs on the local model, at no cost. A paid API is your choice, and part 7 shows the safe way.\n\nThe steps are for a Mac with Apple Silicon (M1 or newer) and macOS 14 or newer. That is the tested path of the course. On Linux, or on Windows with WSL, read part 7 first.\n\nGive this lesson about two hours. The downloads are about 6 GB, so start them and do other work while they run.\n\nThe figure shows the disk and the memory that the setup used on the test Mac.",
    "next": "Which tools come first, and who installs Python?",
    "refs": [
     {
@@ -97,18 +97,19 @@
     "id": "budget",
     "title": "The course parts use 5.3 GB of disk and 4.5 GB of memory",
     "lead": "The chat model is the largest part.",
-    "caption": "Measured on the test Mac, a Mac with 32 GB of memory. The apps (Ollama, the container engine, VS Code) and the Phoenix image are not in these numbers."
+    "caption": "Measured on the test Mac, a Mac with 32 GB of memory. The apps (Ollama, the container engine, VS Code) and the Phoenix image are not in these numbers.",
+    "why": "The film gives no sizes. This figure shows the disk and the memory of each part."
    },
    "steps": [
     1,
-    3
+    5
    ],
-   "still": "2.6"
+   "still": "5.97"
   },
   {
    "h": "Homebrew, then uv",
    "q": "Which tools come first, and who installs Python?",
-   "body": "Install Homebrew first, because it installs the other tools. Homebrew is a package manager for macOS: one command installs or updates a tool.\n\n1. Install the Command Line Tools of Apple. They bring git and a C compiler.\n2. Run the install script of Homebrew. It asks for your Mac password.\n3. Add one line to `~/.zprofile`, the file that zsh reads when a Terminal window opens. zsh is the default shell of the Mac. Then each new window finds `brew`.\n4. Install git, uv, direnv, the Temporal CLI and VS Code. You use direnv in part 3. Temporal continues a long job after a crash, and w09d5 uses it.\n\nCheck one thing before you go on: what does `brew --prefix` print?\n\n| It prints | What it means | What to do |\n|---|---|---|\n| `/opt/homebrew` | Homebrew is right for Apple Silicon | Go on |\n| `/usr/local` | Homebrew runs in Intel mode. Rosetta, the Apple translator for Intel code, runs each package, and each one is slow | Open a Terminal that does not use Rosetta, and install Homebrew again |\n\nAfter a large macOS upgrade, git or brew can fail. Then run `xcode-select --install` again.\n\nUse uv for all Python work. It installs the Python version that a project asks for, and it keeps the libraries of the project. The course uses Python 3.13, because each library of the course supports it.\n\n| Command | What it does |\n|---|---|\n| `uv sync` | Builds `.venv`, the private library folder of the project |\n| `uv add <library>` | Adds a library and records it |\n| `uv run python <file>` | Runs a file with the Python of the project |\n\nDo not use `pip install` or `sudo pip` on your computer. pip is the basic installer of Python. It puts a library into the Python that it belongs to, and that is often the wrong one. **Let uv own Python.**",
+   "body": "Install Homebrew first, because it installs the other tools. Homebrew is a package manager for macOS: one command installs or updates a tool.\n\n1. Install the Command Line Tools of Apple. They bring git and a C compiler.\n2. Run the install script of Homebrew. It asks for your Mac password.\n3. Add one line to `~/.zprofile`, the file that zsh reads when a Terminal window opens. zsh is the default shell of the Mac. Then each new window finds `brew`.\n4. Install git, uv, direnv, the Temporal CLI and VS Code. You use direnv in part 3. Temporal continues a long job after a crash, and w09d5 uses it.\n\nCheck one thing before you go on: what does `brew --prefix` print?\n\n| It prints | What it means | What to do |\n|---|---|---|\n| `/opt/homebrew` | Homebrew is right for Apple Silicon | Go on |\n| `/usr/local` | Homebrew runs in Intel mode. Rosetta, the Apple translator for Intel code, runs each package, and each one is slow | Open a Terminal that does not use Rosetta, and install Homebrew again |\n\nAfter a large macOS upgrade, git or brew can fail. Then run `xcode-select --install` again.\n\nUse uv for all Python work. It installs the Python version that a project asks for, and it keeps the libraries of the project. The course uses Python 3.13, because each library of the course supports it.\n\n| Command | What it does |\n|---|---|\n| `uv sync` | Builds `.venv`, the private library folder of the project |\n| `uv add <library>` | Adds a library and records it |\n| `uv run python <file>` | Runs a file with the Python of the project |\n\nAsk for the path, and you see the difference:\n\n```text\n$ which python3\n/opt/homebrew/bin/python3\n$ uv run which python\n~/code/ai-from-zero-labs/.venv/bin/python\n```\n\nThe first Python does not know the libraries of the project. The second one does.\n\nDo not use `pip install` or `sudo pip` on your computer. pip is the basic installer of Python. It puts a library into the Python that it belongs to, and that is often the wrong one. **Let uv own Python.**",
    "next": "Where does all your code live?",
    "refs": [
     {
@@ -145,15 +146,15 @@
     "expect": "`brew --prefix` prints `/opt/homebrew`, and `brew doctor` ends with `Your system is ready to brew.` Then you see `uv 0.13.15` or newer, and a line such as `3.13.18 arm64`. The last number can be different."
    },
    "steps": [
-    4,
-    6
+    6,
+    7
    ],
-   "still": "6.4"
+   "still": "7.97"
   },
   {
-   "h": "One course repo",
+   "h": "One folder for all the code",
    "q": "Where does all your code live?",
-   "body": "Put all your course code in one folder, `~/code/ai-from-zero-labs`. The folder is a git repo and one uv project:\n\n| In the folder | What it is |\n|---|---|\n| `pyproject.toml`, `uv.lock` | The libraries that you asked for, and their exact versions |\n| `doctor.py`, `Makefile`, `compose.yaml` | The checks, the short commands and the services of this lesson |\n| `w01/` to `w15/` | The scripts of the lessons |\n| Shared folders, such as `rag/` and `evals/` | Code that grows from lesson to lesson. The lessons make them |\n| `envs/` | Small projects for frameworks that do not fit the main project |\n\n`uv.lock` makes your code run the same way next month. The figure shows what `uv run` does before your code starts.\n\nRun each lesson file from the top of the repo, as in `uv run python w02/count_tokens.py`. The project puts the top folder on the import path, the list of folders that Python searches for an `import`. So `from llm import chat` works from each folder. You write `llm.py`, your model helper, in w03d1.\n\n`.env` holds plain settings, such as the address of the database. direnv loads it each time that you `cd` into the repo. For safety, direnv loads a new file only after you approve it one time with `direnv allow`. Git ignores `.env`, and no file holds an API key.\n\nTwo problems can come later:\n\n- `uv add` fails with \"No solution found\". One `.venv` holds only one version of each library, and some frameworks need an old version. Such a framework gets its own small uv project in `envs/`. Its lesson shows the steps.\n- zsh prints \"no matches found\". Put quotes around a library name that has square brackets, as in `uv add \"psycopg[binary]\"`. Without quotes, zsh reads the brackets as a file pattern.\n\nCommit at the end of each lesson. Then you can go back to a version that worked.",
+   "body": "Put all your course code in one folder, `~/code/ai-from-zero-labs`. The folder is a git repo and one uv project:\n\n| In the folder | What it is |\n|---|---|\n| `pyproject.toml`, `uv.lock` | The libraries that you asked for, and their exact versions |\n| `doctor.py`, `Makefile`, `compose.yaml` | The checks, the short commands and the services of this lesson |\n| `w01/` to `w15/` | The scripts of the lessons |\n| Shared folders, such as `rag/` and `evals/` | Code that grows from lesson to lesson. The lessons make them |\n| `envs/` | Small projects for frameworks that do not fit the main project |\n\n`uv.lock` makes your code run the same way next month. The figure shows what `uv run` does before your code starts.\n\nRun each lesson file from the top of the repo, as in `uv run python w02/count_tokens.py`. The project puts the top folder on the import path, the list of folders that Python searches for an `import`. So `from llm import chat` works from each folder. You write `llm.py`, your model helper, in w03d1.\n\n`.env` holds plain settings, such as the address of the database. direnv loads it each time that you `cd` into the repo. For safety, direnv loads a new file only after you approve it one time with `direnv allow`. Git ignores `.env`, and no file holds an API key. This is one line of the file, and the Python code that reads it:\n\n```text\nDATABASE_URL=postgresql://course:course@localhost:5432/course\n```\n\n```python\nimport os\nprint(os.getenv(\"DATABASE_URL\"))\n```\n\nTwo problems can come later:\n\n- `uv add` fails with \"No solution found\". One `.venv` holds only one version of each library, and some frameworks need an old version. Such a framework gets its own small uv project in `envs/`. Its lesson shows the steps.\n- zsh prints \"no matches found\". Put quotes around a library name that has square brackets, as in `uv add \"psycopg[binary]\"`. Without quotes, zsh reads the brackets as a file pattern.\n\nCommit at the end of each lesson. Then you can go back to a version that worked.",
    "next": "How does a model run on your own computer?",
    "refs": [
     {
@@ -189,18 +190,19 @@
     "id": "uvrun",
     "title": "uv checks the lock file before each run",
     "lead": "`uv run` checks first.",
-    "caption": "If `.venv` does not agree with `uv.lock`, uv repairs `.venv`. Then it runs your file. So your code does not run on old libraries."
+    "caption": "If `.venv` does not agree with `uv.lock`, uv repairs `.venv`. Then it runs your file. So your code does not run on old libraries.",
+    "why": "The film shows the lock file only as a name. This figure shows the check before each run."
    },
    "steps": [
-    7,
+    8,
     8
    ],
-   "still": "7.6"
+   "still": "8.97"
   },
   {
    "h": "A model on your Mac",
    "q": "How does a model run on your own computer?",
-   "body": "Install Ollama, an app that gets open models and runs them. Each person can download the files of an open model. Ollama serves the model at `http://localhost:11434`. Your code sends a request to that address, and the answer comes back. No data leaves your computer.\n\nThe course starts with two models:\n\n| Model | Size | Its job |\n|---|---|---|\n| `qwen3.5:4b` | 4.0 GB | The chat model of each lab |\n| `nomic-embed-text` | 274 MB | Changes a text into numbers for search, from w02d4 |\n\nA model is one large file of numbers. The numbers are its parameters, or weights, and the model learned them from text. The `4b` in a name means about 4 billion parameters. In most cases, more parameters give better answers, and they need more memory.\n\nOllama runs as a normal app, not in a container. On a Mac, a container runs inside a small Linux virtual machine, and that machine does not get the GPU. The GPU (graphics processor) does thousands of multiplications at one time, and a model run is a very large number of multiplications.\n\nA model reads text as tokens. A token is a small piece of text, about three quarters of a word. The context window is the number of tokens that a model can see at one time. The default of Ollama depends on the GPU memory: 4,096 tokens under 24 GB, and 32,768 tokens from 24 GB to 48 GB.\n\nA long input costs memory and time. The figure shows one test on the test Mac. The text was longer than the window, but Ollama did not cut it on this Mac. w01d3 shows when Ollama cuts a text.\n\nOn Apple Silicon, the CPU and the GPU share one pool of memory, called unified memory. So a loaded model takes memory from your browser and your containers. Ollama removes a model from memory after 5 minutes with no call. `ollama stop qwen3.5:4b` removes it at once.",
+   "body": "Install Ollama, an app that gets open models and runs them. Each person can download the files of an open model. Ollama serves the model at `http://localhost:11434`. Your code sends a request to that address, and the answer comes back. No data leaves your computer. If the app is closed, nobody answers at that address, and your program stops with `Connection error`.\n\nThe course starts with two models:\n\n| Model | Size | Its job |\n|---|---|---|\n| `qwen3.5:4b` | 4.0 GB | The chat model of each lab |\n| `nomic-embed-text` | 274 MB | Changes a text into numbers for search, from w02d4 |\n\nA model is one large file of numbers. The numbers are its parameters, or weights, and the model learned them from text. The `4b` in a name means about 4 billion parameters. In most cases, more parameters give better answers, and they need more memory.\n\nOllama runs as a normal app, not in a container. On a Mac, a container runs inside a small Linux virtual machine, and that machine does not get the GPU. The GPU (graphics processor) does thousands of multiplications at one time, and a model run is a very large number of multiplications.\n\nA model reads text as tokens. A token is a small piece of text, about three quarters of a word. The context window is the number of tokens that a model can see at one time. The default of Ollama depends on the GPU memory: 4,096 tokens under 24 GB, and 32,768 tokens from 24 GB to 48 GB.\n\nA long input costs memory and time. The figure shows one test on the test Mac. The text was longer than the window, but Ollama did not cut it on this Mac. w01d3 shows when Ollama cuts a text.\n\nOn Apple Silicon, the CPU and the GPU share one pool of memory, called unified memory. So a loaded model takes memory from your browser and your containers. Ollama removes a model from memory after 5 minutes with no call. `ollama stop qwen3.5:4b` removes it at once.",
    "next": "Where do the databases run?",
    "refs": [
     {
@@ -240,18 +242,19 @@
     "id": "longinput",
     "title": "A long input needs 2 GB more memory and 100 seconds",
     "lead": "The model read all 53,000 tokens.",
-    "caption": "Its memory went from 4.1 GB to 6.1 GB, and the answer took 100 seconds. The same text a second time took 4 seconds, because Ollama kept its work. Measured one time, with `qwen3.5:4b`."
+    "caption": "Its memory went from 4.1 GB to 6.1 GB, and the answer took 100 seconds. The same text a second time took 4 seconds, because Ollama kept its work. Measured one time, with `qwen3.5:4b`.",
+    "why": "The film does not measure a long input."
    },
    "steps": [
     9,
-    11
+    9
    ],
-   "still": "11.7"
+   "still": "9.80"
   },
   {
    "h": "Services in containers",
    "q": "Where do the databases run?",
-   "body": "Install a container engine. It runs Linux containers on your Mac. Use one of these two:\n\n| Engine | Cost | Note |\n|---|---|---|\n| OrbStack | Free for personal use. Work use needs a paid licence | Fast, and it uses little memory. The box below uses it |\n| Docker Desktop | Free for personal use, education and small companies. Large companies pay | Runs the same `docker compose` commands |\n\n`docker compose` starts many containers from one file. The file `compose.yaml` of the course has three services:\n\n| Service | What it is | First used in |\n|---|---|---|\n| `postgres` | Postgres 18 with pgvector, an add-on for search by meaning | w05d4 |\n| `phoenix` | Records each model call, so that you can read the call later. Its page is at `http://localhost:6006` | w10d1 |\n| `oracle` | Oracle Database Free. It needs about 2 GB of memory | Optional: it starts only with `make oracle` |\n\nTwo network rules save hours later:\n\n1. Each port binds to `127.0.0.1`. So no service is open to your Wi-Fi.\n2. Inside a container, `localhost` means that container. A container gets to Ollama on your Mac at `host.docker.internal:11434`.",
+   "body": "Install a container engine. It runs Linux containers on your Mac. Use one of these two:\n\n| Engine | Cost | Note |\n|---|---|---|\n| OrbStack | Free for personal use. Work use needs a paid licence | Fast, and it uses little memory. The box below uses it |\n| Docker Desktop | Free for personal use, education and small companies. Large companies pay | Runs the same `docker compose` commands |\n\nThe command `make up` calls it for you. `make` is a small program that runs commands by name, and the file `Makefile` holds the names. `docker compose` starts many containers from one file. The file `compose.yaml` of the course has three services:\n\n| Service | What it is | First used in |\n|---|---|---|\n| `postgres` | Postgres 18 with pgvector, an add-on for search by meaning | w05d4 |\n| `phoenix` | Records each model call, so that you can read the call later. Its page is at `http://localhost:6006` | w10d1 |\n| `oracle` | Oracle Database Free. It needs about 2 GB of memory | Optional: it starts only with `make oracle` |\n\nTwo network rules save hours later:\n\n1. Each port binds to `127.0.0.1`. So no service is open to your Wi-Fi.\n2. Inside a container, `localhost` means that container. A container gets to Ollama on your Mac at `host.docker.internal:11434`.\n\n| Your code runs | It calls | What happens |\n|---|---|---|\n| On the Mac | `localhost:11434` | Ollama answers |\n| In a container | `localhost:11434` | Connection refused: no Ollama in that container |\n| In a container | `host.docker.internal:11434` | Ollama on the Mac answers |",
    "next": "How do you know that all of it works?",
    "refs": [
     {
@@ -289,16 +292,16 @@
     "expect": "`docker compose ps` lists `postgres` (healthy) and `phoenix`. The SQL query prints a version number, such as `1.0.0`. The browser shows the Phoenix page."
    },
    "steps": [
-    12,
-    13
+    10,
+    10
    ],
-   "still": "12.6"
+   "still": "10.97"
   },
   {
    "h": "One command checks all",
    "q": "How do you know that all of it works?",
-   "body": "Run `make doctor`. It runs `doctor.py`, which tests each part of this lesson. Each line starts with one of four marks:\n\n| Mark | What to do |\n|---|---|\n| `ok` | Nothing. The part works |\n| `FAIL` | Fix it before you go on. The line under it gives the fix |\n| `warn` | It can wait. The line tells you which lesson needs the part |\n| `skip` | Nothing. You did not set up an optional part, such as an API key |\n\nFix the first `FAIL` line, then run the command again. One fault can cause the `FAIL` lines after it. When the Ollama app is down, the model check and the test chat fail too, and one fix repairs the three lines.\n\nYour editor for the Python code is VS Code, with two extensions from Microsoft: Python and Jupyter. Jupyter is for notebooks, files that mix code cells with their output. Open the repo from Terminal with `code .`, so that VS Code gets the settings that direnv loaded. VS Code finds `.venv` by itself. If it does not, open the Command Palette (Cmd+Shift+P), run Python: Select Interpreter, and select `.venv/bin/python`.\n\nA paid API, such as Claude or GPT, is optional. An API key is a password that lets code spend your money. If you use one, follow three rules:\n\n1. Give the key to one shell session only, with hidden input: `read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY`.\n2. Do not put the key in a file: no `.env`, no script and no note.\n3. Set a spend limit in the console of the provider before the first call. Then a loop that does not stop ends in a failed call, and not in a large bill.\n\n`read -s` hides the text that you type, so the key is not on the screen and not in the shell history. `export` makes the key an environment variable: a named value that a program reads from its shell. Close the window, and the key is gone.\n\n`llm.py`, the model helper of the course, asks for a key that it does not find, with hidden input. It does not print the key, and it does not write the key to a file, a log or a trace. The figure shows the path of a key.",
-   "next": "What do you do without a Mac?",
+   "body": "Run `make doctor`. It runs `doctor.py`, which tests each part of this lesson. Each line starts with one of four marks:\n\n| Mark | What to do |\n|---|---|\n| `ok` | Nothing. The part works |\n| `FAIL` | Fix it before you go on. The line under it gives the fix |\n| `warn` | It can wait. The line tells you which lesson needs the part |\n| `skip` | Nothing. You did not set up an optional part, such as an API key |\n\nFix the first `FAIL` line, then run the command again. In the first run of Zoe, Ollama was closed. The doctor had no server to ask, so it printed no line for the model at all. She opened the app, and the second run showed this:\n\n```text\n[ok  ] Ollama server          version 0.40.22 at http://localhost:11434\n[FAIL] model qwen3.5:4b       not pulled\n                              fix: ollama pull qwen3.5:4b\n```\n\nA clean report ends with `All required checks pass. You are ready.` The doctor checks the computer. It does not test your own code. Now the small program works too:\n\n```text\n$ uv run python hello_model.py\n[tokens in: 42, out: 45]\nA large language model is an artificial intelligence that learns patterns from huge amounts of text data ...\n```\n\nYour editor for the Python code is VS Code, with two extensions from Microsoft: Python and Jupyter. Jupyter is for notebooks, files that mix code cells with their output. Open the repo from Terminal with `code .`, so that VS Code gets the settings that direnv loaded. VS Code finds `.venv` by itself. If it does not, open the Command Palette (Cmd+Shift+P), run Python: Select Interpreter, and select `.venv/bin/python`.",
+   "next": "Which way is right for your computer, and when do you need a key?",
    "refs": [
     {
      "title": "Python environments in VS Code",
@@ -335,23 +338,17 @@
     },
     "expect": "A list that ends with `All required checks pass. You are ready.` The two key lines show `skip`. That is correct: you need no key. The second block prints `5` in the first window and `0` in the new window, and the history does not show the word. A real key works the same way."
    },
-   "fig": {
-    "id": "keypath",
-    "title": "A key stays in memory, from your keyboard to the paid API",
-    "lead": "No file, no log and no screen holds the key.",
-    "caption": "You type it with hidden input into one shell session. Your code reads it from that session and sends it only to the provider."
-   },
    "steps": [
-    14,
-    17
+    11,
+    13
    ],
-   "still": "16.5"
+   "still": "12.97"
   },
   {
-   "h": "Linux or Windows",
-   "q": "What do you do without a Mac?",
-   "body": "Use the dev container if your computer is not a Mac. A dev container is a container that holds your tools, and VS Code opens your repo inside it. On a Mac, you do not need this part.\n\n| Part of this lesson | On Linux or Windows |\n|---|---|\n| 2, 4 and 5: tools, model, services | The dev container replaces them |\n| 3: the repo | Get the starter files, as in part 3. The dev container installs Python and the libraries |\n| 6: the check and the key | Do it inside the dev container |\n\nThe folder `.devcontainer/` of the course repo starts three containers:\n\n| Container | What it holds | Its address inside |\n|---|---|---|\n| `dev` | Your shell, with Python 3.13, uv and the libraries from `uv.lock` | |\n| `ollama` | The model server. On the first start, it pulls the two course models | `http://ollama:11434` |\n| `postgres` | Postgres 18 with pgvector | `postgres:5432` |\n\nThe compose file sets these addresses for you. It opens no port on your computer.\n\nHere the model runs on the CPU, not on the GPU, so it is slower. These are the numbers of the test Mac in Docker Desktop:\n\n| Measure | Value |\n|---|---|\n| An answer of 40 tokens, with 4 CPU threads | 2 to 7 seconds. Other programs used the CPU too |\n| The same answer with 12 threads | More than 3 minutes, because the threads waited for each other |\n| The first load of the model | 1 to 4 minutes |\n| Disk for the images and the models | About 17 GB. The Linux build of PyTorch brings the NVIDIA libraries |\n| Memory of the containers, with the model loaded | About 4.4 GB |\n\nSo the compose file sets 4 threads. To try a different number, set `NUM_THREAD` before you start the containers.\n\nThe course measured the dev container only on the test Mac. There, `make doctor` passes, and the 603 tests of the finished labs pass in about 2.5 minutes. It did not measure a Linux computer, a GPU in a container, or Windows with WSL. The WSL steps follow the guides of Microsoft and Docker.\n\nThe fine-tune lesson, w11d5, uses MLX on a Mac. On Linux, it gives a second path with TRL and PEFT.",
-   "next": "Your computer is ready. Go to w00, the map of the whole course: it shows what you build with these parts.",
+   "h": "Which way is right for you?",
+   "q": "Which way is right for your computer, and when do you need a key?",
+   "body": "| Your computer | What to do |\n|---|---|\n| A Mac with an Apple chip | Parts 2 to 6 |\n| Linux, or Windows with WSL | The dev container, below |\n| One of these, and a paid model for one lab | The same, and a key for one session |\n\n**The dev container.** A dev container is a container that holds your tools, and VS Code opens your repo inside it. On a Mac, you do not need this part.\n\n| Part of this lesson | On Linux or Windows |\n|---|---|\n| 2, 4 and 5: tools, model, services | The dev container replaces them |\n| 3: the repo | Get the starter files, as in part 3. The dev container installs Python and the libraries |\n| 6: the check | Do it inside the dev container |\n\nThe folder `.devcontainer/` of the course repo starts three containers:\n\n| Container | What it holds | Its address inside |\n|---|---|---|\n| `dev` | Your shell, with Python 3.13, uv and the libraries from `uv.lock` | |\n| `ollama` | The model server. On the first start, it pulls the two course models | `http://ollama:11434` |\n| `postgres` | Postgres 18 with pgvector | `postgres:5432` |\n\nThe compose file sets these addresses for you. It opens no port on your computer.\n\nHere the model runs on the CPU, not on the GPU, so it is slower. These are the numbers of the test Mac in Docker Desktop:\n\n| Measure | Value |\n|---|---|\n| An answer of 40 tokens, with 4 CPU threads | 2 to 7 seconds. Other programs used the CPU too |\n| The same answer with 12 threads | More than 3 minutes, because the threads waited for each other |\n| The first load of the model | 1 to 4 minutes |\n| Disk for the images and the models | About 17 GB. The Linux build of PyTorch brings the NVIDIA libraries |\n| Memory of the containers, with the model loaded | About 4.4 GB |\n\nSo the compose file sets 4 threads. To try a different number, set `NUM_THREAD` before you start the containers.\n\nThe course measured the dev container only on the test Mac. There, `make doctor` passes, and the 603 tests of the finished labs pass in about 2.5 minutes. It did not measure a Linux computer, a GPU in a container, or Windows with WSL. The WSL steps follow the guides of Microsoft and Docker.\n\nThe fine-tune lesson, w11d5, uses MLX on a Mac. On Linux, it gives a second path with TRL and PEFT.\n\nThe key. A paid API, such as Claude or GPT, is optional. An API key is a password that lets code spend your money. If you use one, follow three rules:\n\n1. Give the key to one shell session only, with hidden input: `read -s ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY`.\n2. Do not put the key in a file: no `.env`, no script and no note.\n3. Set a spend limit in the console of the provider before the first call. Then a loop that does not stop ends in a failed call, and not in a large bill.\n\n`read -s` hides the text that you type, so the key is not on the screen and not in the shell history. `export` makes the key an environment variable: a named value that a program reads from its shell. Close the window, and the key is gone.\n\n`llm.py`, the model helper of the course, asks for a key that it does not find, with hidden input. It does not print the key, and it does not write the key to a file, a log or a trace. The figure shows the path of a key.",
+   "next": "Which habits save you hours later?",
    "refs": [
     {
      "title": "Developing inside a container (VS Code)",
@@ -393,13 +390,32 @@
     "expect": "The doctor shows `skip` for Mac, Homebrew and Docker, and `warn` for direnv and Phoenix. It shows no `FAIL`. The test chat line gives the time of the first load, which can be minutes. The tests of the starter pass."
    },
    "steps": [
-    18,
-    20
+    14,
+    14
    ],
-   "still": "18.7"
+   "still": "14.97",
+   "fig": {
+    "id": "keypath",
+    "title": "A key stays in memory, from your keyboard to the paid API",
+    "lead": "No file, no log and no screen holds the key.",
+    "caption": "You type it with hidden input into one shell session. Your code reads it from that session and sends it only to the provider.",
+    "why": "The film says only that a key is necessary. This figure shows the way of the key."
+   }
+  },
+  {
+   "refs": [],
+   "h": "Dos and don’ts",
+   "q": "Which habits save you hours later?",
+   "body": "Each rule has a command.\n\nDo this:\n\n1. After a large update, run `make doctor`. Then a fault costs you one minute, and not one evening.\n2. Before you close VS Code, run `git status`. It must show nothing to commit.\n3. Free the memory after a lab with `ollama stop qwen3.5:4b` and `make down`. The data in the containers stays.\n4. Update with `brew upgrade` and `uv sync`, and run the check after it.\n\nDo not do this:\n\n1. Do not type `pip install`. Type `uv add`, so that the name goes into `pyproject.toml` and `uv.lock`.\n2. Do not start a second Ollama in Docker on a Mac. It gets no GPU, and it wants the same port, 11434.\n3. Do not use `git add -f .env`. The `-f` goes around `.gitignore`.\n4. Do not repair two faults at one time. You do not see which repair helped.\n\nYour turn: start with the downloads, because they take the most time. The box in part 6 is your last step.",
+   "next": "Your computer is ready. Go to w00, the map of the whole course: it shows what you build with these parts.",
+   "steps": [
+    15,
+    16
+   ],
+   "still": "16.97"
   }
  ],
- "analogy": "Setup is like the work in a kitchen before the first dinner. Each thing has its place:\n\n- Homebrew and uv are the tool wall. Each knife is on its hook.\n- The local model is your own cook. The cook works in your kitchen and sends no bill.\n- The containers are the cold room that each dish gets its food from.\n- A paid API is a delivery service. You can order from it, and you pay for each order.\n- `make doctor` is the list that the chef checks before the doors open.\n\nThe analogy stops in one place. A kitchen prepares each day. You set up one time, and then you update with `brew upgrade` and `uv sync`.",
+ "analogy": "A cook has the same problem every evening. The guests come at six, and then each thing in the kitchen must work. So at five, the cook goes through the kitchen with a list.\n\nThe knives are on the wall, and the cold room is cold. But the stove stays cold, so nobody can test the soup. The cook opens the gas, and then he checks the list again. Now he can taste the soup, and he finds a second fault: no salt.\n\nThe parts fit like this: the knives are the tools, the stove is the Ollama app, and the soup is the model. The cold room is the containers, and the list is `make doctor`.\n\nThe picture stops in one place. A kitchen needs its list each evening. You need yours only after a change, such as `brew upgrade` or `uv sync`.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -489,7 +505,7 @@
    "Commit. Then run `git status`: it must show nothing to commit."
   ],
   "hints": [
-   "A `FAIL` near the top often causes the `FAIL` lines below it, so fix from the top down.",
+   "A `FAIL` near the top can hide a fault below it, so fix from the top down.",
    "If a command works in one Terminal window and fails in another, compare `echo $PATH` in the two windows.",
    "`git check-ignore -v .env` shows which line of `.gitignore` hides a file."
   ],
@@ -506,7 +522,7 @@
   "Databases run in containers bound to 127.0.0.1. A container gets to your Mac at `host.docker.internal`.",
   "On Linux, or on Windows with WSL, the dev container holds the tools, the model and Postgres. There the model runs on the CPU, so it is slower.",
   "A long input costs memory and time. On the test Mac, 53,000 tokens took 100 seconds and 2 GB more memory.",
-  "A key for a paid API stays in one shell session. `make doctor` checks the whole setup."
+  "`make doctor` checks the whole setup. Repair the first `FAIL`, then run it again. A key for a paid API stays in one shell session."
  ],
  "check": [
   {
@@ -586,16 +602,16 @@
   "learn": [
    "The four parts of the setup",
    "Why Homebrew comes before uv",
-   "What goes in the course repo, and what does not",
+   "What goes in the course folder, and what does not",
    "Why the model runs outside the containers",
-   "How to read the report of the doctor",
+   "How to read the report of the doctor, and what to repair first",
    "What to do on Linux or Windows"
   ],
   "steps": [
    {
-    "t": "Four parts, one Mac",
+    "t": "Four parts, one check",
     "sec": 0,
-    "b": "Zoe starts the course on her Mac, and she sets up four parts. The tools and her repo hold the code that she writes. A local model answers, and Postgres stores data in a container. She needs no account and no API key.",
+    "b": "Zoe wants to run her first AI program, but her Mac is not ready. She sets up four parts: the tools, a folder, a model and a database. All of them run on her own Mac, with no account and no key. Then one command checks the four parts.",
     "c": [
      "insight",
      "No key needed",
@@ -605,7 +621,7 @@
    {
     "t": "Homebrew, then uv",
     "sec": 1,
-    "b": "Homebrew comes first, because one command of it installs each other tool. Then uv gets Python 3.13 for Zoe. It keeps the libraries of the project in .venv.",
+    "b": "Homebrew comes first, because it installs the other tools. Then uv gets Python 3.13 for Zoe. It keeps the libraries of the project in a private folder.",
     "c": [
      "next",
      "Rule",
@@ -613,9 +629,9 @@
     ]
    },
    {
-    "t": "One course repo",
+    "t": "One folder for all the code",
     "sec": 2,
-    "b": "All the code of Zoe goes in one folder, her course repo. The lock file keeps the exact version of each library. Her settings are in .env, and git ignores that file. She commits after each lesson, so she can go back.",
+    "b": "All the code of Zoe goes in one folder, and git keeps its history. The lock file keeps the exact version of each library. Her settings are in .env, and git ignores that file. She commits after each lesson, so she can go back.",
     "c": [
      "tip",
      "Tip",
@@ -645,26 +661,36 @@
    {
     "t": "One command checks all",
     "sec": 5,
-    "b": "Zoe runs make doctor, and it tests each part. One line says FAIL, because the Ollama app is not open. She opens the app and runs the check again, and all is well. If she wants a paid API, the key stays in one Terminal window.",
+    "b": "Zoe runs make doctor, and it tests each part. One line says FAIL, because the Ollama app is closed. She opens the app, and now a second fault shows: no model. She downloads the model, and the third run is clean.",
     "c": [
      "next",
      "Rule",
-     "Fix the first FAIL line, then run the check again. Put no key in a file."
+     "Repair the first FAIL line, then run the check again. One fault can hide the next."
     ]
    },
    {
-    "t": "Linux or Windows",
+    "t": "Which way is right for you?",
     "sec": 6,
-    "b": "Without a Mac, Zoe uses the dev container, and it holds her tools. It starts the model and Postgres next to her shell. Here the model runs on the CPU, so each answer is slower.",
+    "b": "With an Apple chip, you set up your Mac like Zoe. On Linux or Windows, the dev container holds all the tools. Its model runs on the CPU, so each answer is slower. A paid model needs a key, and the key stays in one Terminal window.",
     "c": [
      "tip",
      "Tip",
-     "The first start downloads about 12 GB. Start it, and do other work."
+     "The first start of the dev container downloads about 12 GB. Do other work."
+    ]
+   },
+   {
+    "t": "Dos and don’ts",
+    "sec": 7,
+    "b": "Zoe runs the check again after each large change of her Mac. She commits after each lesson, so she can go back. She does not use pip, and she writes no key into a file.",
+    "c": [
+     "next",
+     "Your next step",
+     "Start the downloads, install the parts in order, and run make doctor."
     ]
    }
   ]
  },
  "form": "one-video",
- "lead": "Zoe starts this course on her Mac. One missing tool or one wrong Python can stop her in the first lab. So she sets up four parts now, and one command proves that they work.",
+ "lead": "You want to run your first AI program, but your Mac is not ready, and each error hides the next one. So you set up four parts, and one command proves that they work.",
  "video": "w00s-concept"
 }

@@ -1,113 +1,101 @@
-/* Steps 1 to 11: the question, the four parts, what it needs, Homebrew, uv, two Pythons, the folder, the settings, Ollama, the graphics processor, the long text. */
+/* Steps 1 to 8: two errors, the cook and his list (one time), the four parts, Homebrew, uv, the folder, Ollama.
+   The errors come from real runs of hello_model.py; the lines of the report come from the real doctor.py of the course. */
 (function () {
-  var k = KIT, S = k.S, z = k.z, part = k.part, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, B = z.B, KP = z.KP, L = z.L, tok = k.tok, RED = z.RED, OK = z.OK, NO = z.NO;
+  var k = KIT, S = k.S, t = k.work, part = k.part, draw = k.draw, label = k.label, arrow = k.arrow, text = k.text, L = k.when, KP = t.KP, B = t.B, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, C = k.tokd, H = k.kitchen, BLUE = k.COL.BLUE, OK = k.COL.OK, RED = k.COL.RED, GREY = k.COL.GREY;
 
-  S[1] = function () {
-    var s = '', R = { x: 350, y: 372, f: 1.5 }, q = z.at(R, 0, 6), X = 724, W = 460;
-    s += part(k.under(R.x, R.y, 98, 62, R.f) + k.draw('PlanRoom', R.x, R.y, R.f), KP({ on: 0 })) + z.atDesk('Zoe', q[0], q[1], R.f, { on: 0, now: ['1@zoe', '2@she'] }) + z.tag('Zoe', 296, 420, { on: 0, now: ['1@zoe', '2@she'] });
-    s += z.paper(X, 110, W, 262, 'Before the first lab', '#5E9698', { on: 0, now: ['2@prepares'] }) + ['Tools', 'Local model', 'Databases', 'Folder for the code'].map(function (t, i) { return z.row(X, 206 + i * 46, W, t, '', { on: 1, wait: L(1, '@missing') + i * 200, now: i ? [] : ['1@tool'] }) + z.val(X, 206 + i * 46, W, '?', { on: 1, wait: L(1, '@missing') + i * 200 }); }).join('');
-    s += z.ltag('About two hours', X, 418, { on: 3, now: ['3@hours'], wait: '@two' }) + z.ltag('The page: each command', X, 472, { on: 4, now: ['4@command'], wait: '@page' });
-    s += z.tags(X, 526, [['What each tool does', { on: 5, now: ['5@tool'], wait: '@what' }], ['Its sign', { on: 5, now: ['5@sign'], wait: '@sign' }]]) + z.ltag('Does all of it work?', X, 592, { on: 6, now: ['6@works', 7], wait: '@know' });
-    return { s: s };
-  };
-
+  // step 2: a small program, two errors
   S[2] = function () {
-    var s = '', X = 96, Y = 112, W = 1088, a = 124, b = 652, w = 504, h = 206, y1 = 186, y2 = 416, G = '#5C6B8A';
-    s += z.win(X, Y, W, 532, 'The Mac of Zoe', 'serve', { on: 0 });
-    s += z.tile(a, y1, w, h, 'code', '1  Tools', [], { on: 2, now: ['2@tools'], wait: '@first' }) + [['Homebrew', 'git'], ['uv with Python', 'editor']].map(function (r, j) { return z.tags(a + 22, y1 + 98 + j * 60, r.map(function (t, i) { return [t, { on: 2, wait: L(2, '@tools') + (j * 2 + i) * 180 }]; }), 16); }).join('');
-    s += z.tile(b, y1, w, h, 'model', '2  Local model', [], { on: 3, now: ['3@model'], wait: '@second' }) + z.net(b + 100, y1 + 124, .7, 'n2', { on: 3, now: ['3@program'], wait: '@model' }, 0) + z.txt(b + 196, y1 + 104, 'Reads and writes text', { on: 3, wait: '@reads' }) + z.txt(b + 196, y1 + 144, 'On her own computer', { on: 3, wait: '@own' }, B);
-    s += z.tile(a, y2, w, h, 'data', '3  Two services', [], { on: 4, now: ['4@services'], wait: '@third' }) + [['Postgres', a + 22], ['Phoenix', a + 260]].map(function (q, i) { return z.cont(q[1], y2 + 70, 222, 112, q[0], { on: 4, now: ['5@container'], wait: L(4, '@containers') + i * 220 }) + z.txt(q[1] + 20, y2 + 154, 'all that it needs', { on: 5, wait: '@needs' }); }).join('');
-    s += z.tile(b, y2, w, h, 'code', '4  One folder', [], { on: 6, now: ['6@folder'], wait: '@fourth' }) + z.mono(b + 22, y2 + 104, 'ai-from-zero-labs/', { on: 6, wait: '@folder' }) + z.txt(b + 22, y2 + 148, 'All her code', { on: 6, wait: '@code' });
-    return { s: s, go: { 3: function (mv) { if (mv) k.pulse('n2', mv, [L(3, '@reads')]); } } };
+    var s = '', X = 396, W = 788, Y = 236, ln = function (i) { return Y + 70 + i * 38; }, c = function (i, q, o, bad) { return t.cmd(X + 14, ln(i), W - 28, q, o, bad); };
+    s += t.who('Zoe', 210, 430, 1.75, { on: 0, now: [1, '5@zoe'] });
+    s += k.duo(X, 108, W, 'hello_model.py', 'A small Python file that asks an AI model one question', { on: 0, now: ['1@file'] }, 0, 0, { on: 1, wait: '@asks' });
+    s += t.term(X, Y, W, 274, 'Terminal', { on: 2, now: ['2@terminal'], wait: 0 });
+    s += c(0, '$ uv run python hello_model.py', { on: 2, now: ['2@types'], wait: '@types' }) + c(1, k.red('zsh: command not found: uv'), { on: 2, now: ['2@not'], wait: '@not' }, 1);
+    s += c(2, '$ brew install uv', { on: 3, now: ['3@installs'], wait: '@installs' }) + c(3, '$ uv run python hello_model.py', { on: 3, now: ['3@tries'], wait: '@tries' }) + c(4, k.red('openai.APIConnectionError: Connection error.'), { on: 4, now: ['4@connection'], wait: '@connection' }, 1);
+    s += t.tag('Which part is missing?', X + W / 2, 572, { on: 4, off: 5, now: ['4@which'], wait: '@which' }) + t.tag('One check for the whole computer', X + W / 2, 572, { on: 5, now: [5], wait: '@check' });
+    return { s: s, dy: 6 };
   };
 
+  var ROWS = [['Knives', 'On the wall?'], ['Cold room', 'Is it cold?'], ['Stove', 'Is it on?'], ['Soup', 'Is it warm, does it taste right?']];
+  function list(o) { return t.paper(H.X, 108, H.W, 512, 'The list of the cook', '#8E9F66', o); }
+  function sign(i, good, o) { return (good ? t.ok : t.no)(1146, H.y(i) - 12, o); }
+
+  // step 3: the cook goes through the kitchen with a list
   S[3] = function () {
-    var s = '', X = 96, W = 440, Z = 600, u = 90;
-    s += z.paper(X, 112, W, 224, 'What Zoe needs', '#5E9698', { on: 0 }) + z.row(X, 210, W, 'Account', 'none', { on: 0, now: ['1@account'] }) + z.row(X, 258, W, 'Key for a paid service', 'none', { on: 0, now: ['1@key'] }) + z.row(X, 306, W, 'Cost of each lab', '0', { on: 2, now: ['2@cost'], wait: '@lab' });
-    s += z.txt(Z, 146, 'Downloads: about 6 GB', { on: 3, wait: '@downloads' }, B) + part('<rect x="' + Z + '" y="168" width="' + 6 * u + '" height="58" rx="8" fill="#E4E9F2"/>' + text(Z + 4 * u + 16, 205, 'the rest'), KP({ on: 3, wait: '@downloads' })) + part('<rect x="' + Z + '" y="168" width="' + 4 * u + '" height="58" rx="8" fill="' + NAVY + '"/>' + text(Z + 20, 205, 'Chat model: 4.0 GB', { s: 'font-weight:650;fill:#fff' }), KP({ on: 3, wait: '@model' }));
-    s += z.ltag('Steps for a Mac', Z, 290, { on: 4, now: ['4@mac'], wait: '@mac' }) + z.ltag('Linux, Windows: at the end', Z + 218, 290, { on: 5, now: ['5@linux', '5@windows'], wait: '@linux' });
-    s += z.code(X, 392, 640, 'Terminal: check your computer', [['uname -m', 6, ['6@check'], '@check'], ['sw_vers -productVersion', 6, [], '@macos']], { on: 0 }, 46);
-    s += z.ar('M748,480 H796', [808, 480], { on: 6, wait: '@need' }) + z.ltag('arm64: an Apple chip', 822, 480, { on: 6, now: ['6@apple'], wait: '@apple' }) + z.ar('M748,526 H796', [808, 526], { on: 6, wait: '@macos' }) + z.ltag('macOS 14 or newer', 822, 530, { on: 6, now: ['6@macos'], wait: '@macos' });
-    return { s: s };
+    var s = '', G = t.at(H.R, -27, 76, 60);
+    s += H.room(0, { on: 0, now: ['2@kitchen'] }) + H.cook({ on: 0, now: ['1@cook', '3@cook'] }) + t.tag('The cook', 372, 602, { on: 0, off: 2, now: ['1@cook'] }) + t.tag('The guests come at six', 372, 602, { on: 2, off: 3, now: ['2@guests'], wait: '@guests' });
+    s += t.tag('Five o’clock: the check', 372, 602, { on: 3, now: ['3@five'], wait: '@five' });
+    s += list({ on: 1, now: ['3@list'], wait: 200 });
+    s += ROWS.slice(0, 3).map(function (r, i) { return H.row(i, r[0], r[1], { on: 1, now: [['4@knives', '5@cold', '6@stove'][i]], wait: 500 + i * 200 }); }).join('');
+    s += sign(0, 1, { on: 4, wait: '@yes' }) + sign(1, 1, { on: 5, wait: '@yes' }) + sign(2, 0, { on: 6, wait: '@no' }) + t.txt(H.X + 32, 602, 'Fault: the stove is cold', { on: 6, wait: '@stays' }, t.BAD);
+    s += H.lead('Knives', 520, 130, G, { on: 4, off: 5, now: ['4@knives'], wait: '@knives' });
+    return { s: s, dy: 4 };
   };
 
+  // step 4: the first fault hides the second one
   S[4] = function () {
-    var s = '', X = 96, W = 520, Z = 690;
-    s += z.tile(Z, 172, 200, 68, 'serve', 'Homebrew', [], { on: 0, now: ['1@homebrew', '3@homebrew'] }) + [['git', 118], ['uv', 186], ['VS Code', 254]].map(function (q, i) { return z.ar('M898,206 C940,206 940,' + (q[1]) + ' 976,' + q[1], [988, q[1]], { on: 1, wait: L(1, '@installs') + i * 180 }, NAVY, { a: 0 }) + z.ltag(q[0], 1002, q[1], { on: 1, now: ['1@tools'], wait: L(1, '@installs') + i * 180 }); }).join('');
-    s += z.code(X, 112, W, 'Terminal', [['brew install git uv', 2, ['2@installs'], '@command'], ['brew --prefix', 3, ['3@folder'], '@tell']], { on: 0 }, 50);
-    s += z.paper(X, 326, 520, 172, 'On an Apple chip', GREEN, { on: 0, now: ['4@right'] }) + z.mono(X + 24, 422, '/opt/homebrew', { on: 4, wait: '@page' }) + z.badge(X + 484, 414, 1, { on: 4, wait: '@right' }) + z.txt(X + 24, 472, 'Right for an Apple chip', { on: 4, wait: '@apple' });
-    s += z.paper(664, 326, 520, 172, 'In the mode for Intel', RED, { on: 0, now: ['5@other'] }) + z.mono(688, 422, '/usr/local', { on: 5, wait: '@other' }) + z.badge(1148, 414, 0, { on: 5, wait: '@intel' }) + z.txt(688, 472, 'Each tool is slow', { on: 5, wait: '@intel' });
-    s += z.ar('M924,504 V552', [924, 564], { on: 6, wait: '@install' }, NAVY, { a: 90 }) + z.tag('Install Homebrew again', 924, 590, { on: 6, now: ['6@install'], wait: '@install' }) + z.ltag('The sign: this folder', X, 540, { on: 4, now: ['4@folder'], wait: '@folder' });
-    return { s: s };
+    var s = '', G = t.at(H.R, 4, 76, 56), tag = function (q, a, b, w, now) { return t.tag(q, 372, 602, { on: a, off: b, now: now, wait: w }); };
+    s += H.room(0, { on: 0 }) + part(draw('GasTap', H.R.x, H.R.y, H.R.f, { on: 1 }), KP({ on: 3, wait: '@opens' })) + H.cook({ on: 0, now: ['3@cook', '4@he'] });
+    s += list({ on: 0, now: ['4@list'] }) + ROWS.map(function (r, i) { return H.row(i, r[0], r[1], { on: i === 3 ? 1 : 0, now: i === 3 ? ['1@soup', '2@soup', '5@soup'] : i === 2 ? ['2@stove', '5@stove'] : [], wait: i === 3 ? '@soup' : 0 }); }).join('');
+    s += sign(0, 1, { on: 0 }) + sign(1, 1, { on: 0 }) + sign(2, 0, { on: 0, off: '5@on' }) + sign(2, 1, { on: 5, wait: '@on' }) + part(text(1146, H.y(3) - 4, '?', { a: 'middle', s: t.bold }), KP({ on: 1, off: '5@taste', wait: '@soup' })) + sign(3, 0, { on: 5, wait: '@second' });
+    s += part(text(H.X + 32, 540, 'Nobody can test it: no heat', t.BAD), KP({ on: 2, off: 5, wait: '@nobody' })) + part(text(H.X + 32, 540, 'Second fault: no salt', t.BAD), KP({ on: 5, wait: '@second' })) + t.txt(H.X + 32, 590, 'The first fault can hide the next', { on: 6, wait: 0 }, B);
+    s += H.lead('The gas was closed', 560, 130, G, { on: 3, off: '3@opens', now: ['3@gas'], wait: '@gas' }) + H.lead('The gas is open', 560, 130, G, { on: 3, now: ['3@opens'], wait: '@opens' });
+    s += tag('Test the soup?', 1, 3, '@soup', ['1@soup']) + tag('Repair the first fault', 3, 4, '@repairs', ['3@repairs']) + tag('Check the list again', 4, 99, '@list', ['4@again']);
+    return { s: s, dy: 4 };
   };
 
-  S[5] = function () {
-    var s = '', X = 96;
-    s += z.tile(520, 170, 240, 126, 'code', 'uv', ['cares for Python'], { on: 0, now: ['1@uv'] });
-    s += z.tile(X, 170, 296, 126, 'code', 'Python 3.13', ['the version she needs'], { on: 2, now: ['2@version'], wait: '@version' }) + z.ar('M512,233 H412', [400, 233], { on: 2, wait: '@gets' }, NAVY, { a: 180 }) + z.tile(888, 170, 296, 126, 'data', '.venv', ['private library folder'], { on: 2, now: ['2@folder'], wait: '@libraries' }) + z.ar('M768,233 H868', [880, 233], { on: 2, wait: '@keeps' });
-    s += z.code(X, 360, 700, 'Terminal: one line of code', [['uv run --python 3.13 python ...', 3, ['3@python'], '@sign'], ['3.13.18 arm64', 3, ['3@runs'], '@runs']], { on: 0 }, 50);
-    s += z.badge(850, 498, 1, { on: 3, wait: '@runs' }) + z.ltag('The sign: 3.13', 882, 498, { on: 3, now: ['3@thirteen'], wait: '@thirteen' }) + z.note(X, 574, 'The last number can be different', { on: 3, wait: '@runs' });
-    return { s: s, dy: 40 };
-  };
+  // step 5: the four parts on the Mac, and the one command
 
+  // step 6: Homebrew gets the other tools, and one check
   S[6] = function () {
-    var s = '', X = 96, Z = 724, W = 460;
-    s += z.win(X, 116, W, 190, 'One Python', 'code', { on: 0, now: ['1@python'] }) + z.win(Z, 116, W, 190, 'Another Python', 'code', { on: 1, now: ['1@one', '2@another'], wait: '@collects' });
-    s += part('<rect class="card" x="' + (X + 28) + '" y="196" width="190" height="64" rx="10"/>' + text(X + 123, 236, 'New library', { a: 'middle' }), { on: 2, now: ['2@library'], wait: '@library' }) + part(k.slot(Z + 24, 228, 150, 'missing'), KP({ on: 2, wait: '@another' })) + z.ltag('Your code runs here', Z + 192, 228, { on: 2, now: ['2@code'], wait: '@code' });
-    s += z.code(X, 360, W, 'Terminal', [['pip install ...', 3, ['3@pip'], '@pip']], { on: 0 }, 46) + z.ar('M' + (X + 123) + ',352 V322', [X + 123, 312], { on: 2, wait: '@goes' }, RED, { a: -90 }) + z.badge(X + W - 40, 388, 0, { on: 3, wait: '@not' });
-    s += z.tile(Z, 360, W, 122, 'code', 'uv owns Python', ['one project, one library folder'], { on: 4, now: ['4@uv'], wait: '@uv' }) + z.badge(Z + W - 40, 394, 1, { on: 4, wait: '@own' });
-    return { s: s, dy: 60 };
+    var s = '', X = 96, W = 610, TX = 990, T = [['Git', 'git', 4, '@git', 132], ['VS Code', 'vscode', 4, '@editor', 222], ['uv', 'uv', 5, '@uv', 312]];
+    s += t.term(X, 112, W, 200, 'Terminal', { on: 0, now: [] }) + t.cmd(X + 14, 180, W - 28, '<tspan fill="#9AA3B2"># Homebrew: the first tool</tspan>', { on: 0, now: [] }) + t.cmd(X + 14, 222, W - 28, '$ brew install git uv', { on: 3, now: ['3@types'], wait: '@types' }) + t.cmd(X + 14, 264, W - 28, '$ brew install --cask visual-studio-code', { on: 3, now: ['3@names'], wait: '@names' });
+    s += t.block(746, 176, 176, 84, 'Homebrew', OK[0], OK[1], { on: 1, now: ['1@homebrew', 2], wait: 200 }, 'homebrew') + t.txt(834, 296, 'installs the rest', { on: 1, wait: '@other' }, { a: 'middle' });
+    T.forEach(function (q, i) { var y = q[4] + 30 - i * 14, e = 218; s += t.ar('M930,' + e + ' C956,' + e + ' 950,' + y + ' ' + (TX - 24) + ',' + y, [TX - 12, y], { on: q[2], wait: q[3] }) + t.block(TX, y - 32, 194, 64, q[0], BLUE[0], BLUE[1], { on: q[2], now: [q[2] + q[3]], wait: q[3] }, q[1]); });
+    s += t.term(X, 352, W, 118, 'One check', { on: 6, now: [], wait: '@checks' }) + t.cmd(X + 14, 428, W - 28, '$ brew --prefix', { on: 6, now: ['6@folder'], wait: '@folder' });
+    s += t.chip(X, 520, 300, '/opt/homebrew', { on: 7, now: ['7@answer'], wait: '@answer' }) + part(k.tick(424, 519) + text(450, 528, 'Right for an Apple chip', B), KP({ on: 7, wait: '@answer' }));
+    s += t.chip(X, 588, 300, '/usr/local', { on: 8, now: ['8@different'], wait: '@different' }) + part(k.xmark(424, 588) + text(450, 596, 'Slow mode for old Intel computers: install Homebrew again', t.BAD), KP({ on: 8, wait: '@slow' }));
+    s += k.duo(746, 384, 438, 'The install command', 'Copy it from the page of the lesson', { on: 2, now: [2], wait: 0 }, '#8DA3C4');
+    return { s: s, dy: 6 };
   };
 
+  // step 7: with pip the library goes into the wrong Python, uv prevents it
   S[7] = function () {
-    var s = '', X = 96, W = 400, Z = 560, V = 624;
-    s += z.paper(X, 112, W, 420, 'ai-from-zero-labs', '#8E9F66', { on: 0, now: ['1@folder'] }) + [['.git/   the history', 1], ['pyproject.toml', 2], ['uv.lock', 2], ['doctor.py', 2], ['Makefile', 2], ['compose.yaml', 2], ['w01/ ... w15/', 2]].map(function (q, i) { return part(k.hi(X + 12, 200 + i * 49, W - 24) + k.mono(X + 26, 208 + i * 49, q[0]), { cls: 'code', on: q[1], now: !i ? ['1@git'] : i === 2 ? ['3@lock', '4@version', '5@lock'] : ['2@files'], wait: i ? L(2, '@starter') + i * 130 : 300 }); }).join('') + z.ltag('git keeps its history', X, 578, { on: 1, now: ['1@git'], wait: '@git' });
-    s += z.paper(Z, 112, V, 176, 'uv.lock', '#8793AC', { on: 0, now: ['3@lock'] }) + z.tags(Z + 26, 210, ['openai', 'numpy', 'pydantic'].map(function (t, i) { return [t, { on: 4, now: ['4@library'], wait: L(4, '@exact') + i * 160 }]; })) + z.txt(Z + 26, 264, 'Each one with its exact version', { on: 4, wait: '@version' });
-    s += z.code(Z, 330, V, 'Terminal', [['uv run python w02/count_tokens.py', 5, [], '@run']], { on: 0 }, 44);
-    s += z.chain(Z, 502, [['1  compare', { on: 5, now: ['5@compares'], wait: '@compares' }], ['2  repair', { on: 5, now: ['5@repairs'], wait: '@repairs' }], ['3  run the code', { on: 5, wait: '@difference' }]]);
-    s += z.ltag('The same code next month', Z, 578, { on: 6, now: ['6@same'], wait: '@same' });
-    return { s: s };
+    var s = '', X = 96, W = 532, X2 = 652, Y = 112;
+    s += t.win(X, Y, W, 508, 'With pip', 'python', { on: 0, now: [] }) + t.win(X2, Y, W, 508, 'With uv', 'uv', { on: 5, now: ['5@uv'], wait: 0 });
+    s += t.block(X + 28, 196, 222, 66, 'One Python', BLUE[0], BLUE[1], { on: 1, now: ['1@python', '2@python'], wait: 300 }, 'python') + t.block(X + 282, 196, 222, 66, 'Another one', BLUE[0], BLUE[1], { on: 1, now: ['1@python', '3@another'], wait: 600 }, 'python');
+    s += t.ar('M' + (X + 139) + ',338 V286', [X + 139, 274], { on: 2, now: ['2@puts'], wait: '@puts' }, NAVY, { a: -90 }) + t.chip(X + 28, 358, 222, 'pip install', { on: 2, now: ['2@pip'], wait: '@pip' }) + t.txt(X + 139, 408, 'The library is here', { on: 2, wait: '@library' }, { a: 'middle' });
+    s += t.ar('M' + (X + 393) + ',338 V286', [X + 393, 274], { on: 3, now: ['3@runs'], wait: '@runs' }, NAVY, { a: -90 }) + t.block(X + 282, 344, 222, 44, 'Your code', '#fff', '#8DA3C4', { on: 3, now: ['3@code'], wait: '@code' }, 'code') + t.txt(X + 393, 420, 'It runs here', { on: 3, wait: '@another' }, { a: 'middle' });
+    s += t.term(X + 28, 452, W - 56, 140, 'Terminal', { on: 4, now: [], wait: 0 }) + t.cmd(X + 40, 524, W - 80, k.red('ModuleNotFoundError:'), { on: 4, now: ['4@no'], wait: 300 }, 1) + t.cmd(X + 40, 560, W - 80, k.red('No module named \'openai\''), { on: 4, now: ['4@no'], wait: 500 }, 1);
+    [['The right Python', 'Version 3.13, as the project asks', 6, '@version', '@project'], ['A private folder', 'The libraries of this project', 7, '@private', '@libraries']].forEach(function (q, i) { s += k.duo(X2 + 28, 192 + i * 122, W - 56, q[0], q[1], { on: q[2], now: [q[2]], wait: q[2] === 6 ? '@gets' : 0 }, '#7FA487', 0, { on: q[2], wait: q[4] }) + t.ok(X2 + W - 62, 226 + i * 122, { on: q[2], wait: q[3] }); });
+    s += t.txt(X2 + 28, 226, 'It prevents this error', { on: 5, off: 6, wait: '@prevents' }, B) + t.term(X2 + 28, 452, W - 56, 140, 'Terminal', { on: 7, now: [], wait: '@libraries' }) + t.cmd(X2 + 40, 524, W - 80, '$ uv run python hello_model.py', { on: 8, now: ['8@run'], wait: '@run' }) + t.cmd(X2 + 40, 560, W - 80, k.green('Python 3.13 runs the file'), { on: 8, now: ['8@right'], wait: '@right' });
+    return { s: s, dy: 6 };
   };
 
+  // step 8: the folder in the editor, and three things in it
   S[8] = function () {
-    var s = '', X = 96, W = 520, Z = 664, i, y = 556;
-    s += z.code(X, 112, W, '.env', [['DATABASE_URL=...', 1, ['1@settings'], '@settings']], { on: 0, now: ['1@file'] }, 44) + z.txt(X + 24, 286, 'The address of the database', { on: 1, wait: '@address' });
-    s += z.ltag('git ignores this file', X, 340, { on: 2, now: ['2@ignores'], wait: '@ignores' });
-    s += z.paper(Z, 112, W, 256, 'Is the folder right?', '#5E9698', { on: 0, now: ['3@folder'] }) + z.row(Z, 212, W, 'Libraries', 'no error', { on: 4, now: ['4@libraries'], wait: '@libraries' }, OK) + z.row(Z, 264, W, 'Tests of the starter', '5 of 5', { on: 4, now: ['4@tests'], wait: '@five' }, OK) + k.cells(Z + 50, 324, 5, 5, function () { return 'ok'; }, { on: 4, wait: '@pass', step: 90 }, 44, 60);
-    s += z.txt(X, y - 78, 'One commit at the end of each lesson', { on: 0 }, B) + part('<path d="M' + (X + 24) + ',' + y + ' H1080" stroke="#A9B5CD" stroke-width="4" stroke-linecap="round"/>', KP({ on: 0 }));
-    for (i = 0; i < 5; i++) s += part('<circle class="halo" cx="' + (X + 24 + i * 232) + '" cy="' + y + '" r="34"/><circle cx="' + (X + 24 + i * 232) + '" cy="' + y + '" r="17" fill="' + (i === 4 ? '#F4E2DD' : '#DCE5F4') + '" stroke="' + (i === 4 ? '#A06353' : NAVY) + '" stroke-width="2.4"/>', KP({ on: 5, wait: L(5, '@commit') + i * 220, now: i === 2 ? ['6@version'] : [] }));
-    s += z.ar('M1040,532 C980,480 660,480 604,524', [594, 532], { on: 6, wait: '@back' }, GREEN, { a: 142 }) + z.tag('This version worked', X + 24 + 464, y + 58, { on: 6, now: ['6@worked'], wait: '@version' });
-    return { s: s };
+    var s = '', X = 96, W = 430, RX = 580, RW = 604, F = [['w01/  w02/  w03/', 0], ['hello_model.py', 0], ['doctor.py', 0], ['pyproject.toml', 0], ['uv.lock', ['3@lock', '4@reads']], ['.env', ['5@env', '6@file']]];
+    s += t.ide(X, 112, W, 368, 'ai-from-zero-labs', { on: 0, now: ['1@folder', '1@code'] }) + F.map(function (f, i) { return t.src(X + 12, 194 + i * 46, W - 24, i + 1, f[0], { on: 0, now: f[1] || [], wait: i * 120 }); }).join('');
+    s += t.block(X, 516, 200, 62, 'GitHub', GREY[0], GREY[1], { on: 1, now: ['1@github'], wait: '@github' }, 'github') + t.ar('M' + (X + 208) + ',547 C' + (X + 270) + ',547 ' + (X + 290) + ',547 ' + (X + 290) + ',506', [X + 290, 492], { on: 1, wait: '@github' }, NAVY, { a: -90 }) + t.txt(X + 316, 556, 'The starter', { on: 1, wait: '@starter' });
+    // git: the versions
+    s += t.txt(RX, 138, 'Git keeps the history', { on: 2, wait: 0 }, B) + [0, 1, 2].map(function (i) { var x = RX + 40 + i * 190; return (i ? t.ar('M' + (x - 164) + ',186 H' + (x - 38), [x - 26, 186], { on: 2, wait: 400 + i * 250 }) : '') + part('<circle class="hl" cx="' + x + '" cy="186" r="24"/><circle cx="' + x + '" cy="186" r="15" fill="' + (i === 1 ? '#7FA487' : '#8DA3C4') + '"/>', KP({ on: 2, now: i === 1 ? ['2@back'] : [], wait: 300 + i * 250 })) + t.txt(x, 236, ['Start', 'It worked', 'Today'][i], { on: 2, wait: 300 + i * 250 }, { a: 'middle' }); }).join('');
+    s += k.duo(RX, 276, RW, 'uv.lock', 'The exact version of each library', { on: 3, now: ['3@lock'], wait: 0 }, '#8DA3C4', 0, { on: 3, wait: '@exact' }) + t.ok(RX + 32, 404, { on: 4, wait: '@same' }) + t.txt(RX + 56, 412, 'The code runs the same way next month', { on: 4, now: [], wait: '@same' });
+    s += k.duo(RX, 446, RW, '.env', 'Settings, such as the database address', { on: 5, now: [5], wait: 0 }, '#8E9F66', 0, { on: 5, wait: '@values' }) + part(k.icon('git', RX + 32, 580) + text(RX + 56, 588, 'Git ignores it: it stays on her Mac'), KP({ on: 6, wait: '@ignores' }));
+    return { s: s, dy: 6 };
   };
 
+  // step 9: the program of Zoe, and the Ollama app with the model
   S[9] = function () {
-    var s = '', X = 96, Z = 560;
-    s += z.win(80, 108, 1110, 296, 'The Mac of Zoe', 'serve', { on: 0 }) + z.win(620, 176, 540, 206, 'Ollama app', 'model', { on: 0, now: ['1@ollama'] }) + z.net(742, 300, .7, 'n9', { on: 1, now: ['1@models'], wait: '@models' }, 0) + z.txt(850, 288, ['Gets open models', 'and runs them'], { on: 1, wait: '@open' });
-    s += z.tile(110, 214, 236, 100, 'code', 'Code of Zoe', [], { on: 2, now: ['2@code'], wait: '@code' }) + z.ar('M354,246 H598', [610, 246], { on: 2, wait: '@request' }) + z.ar('M610,290 H366', [354, 290], { on: 2, wait: L(2, '@request') + 700 }, GREEN, { a: 180 }) + z.txt(476, 232, 'request', { on: 2, wait: '@request' }, { a: 'middle' }) + z.txt(476, 324, 'answer', { on: 2, wait: L(2, '@request') + 700 }, { a: 'middle' }) + z.ltag('No data leaves', 110, 364, { on: 2, now: ['2@leaves'], wait: '@data' });
-    s += k.table(80, 436, 1110, [104, 420, 610], ['Model', 'Size', 'Its job'], [['qwen3.5:4b', '4.0 GB', 'writes text'], ['nomic-embed-text', '274 MB', 'changes a text into numbers for search']], { on: 3, wait: '@two', h: 50, rows: [{ on: 4, now: ['4@writes', '4@four'], wait: '@one' }, { on: 5, now: ['5@small', '5@numbers'], wait: '@other' }] });
-    return { s: s, go: { 2: function (mv) { if (mv) k.pulse('n9', mv, [L(2, '@request') + 300]); } } };
-  };
-
-  // the graphics processor: a chip with many small cells
-  var gpu = function (x, y, c) { var s = '<rect x="' + (x - 62) + '" y="' + (y - 50) + '" width="124" height="100" rx="10" fill="#EDF1F8" stroke="#6E86AB" stroke-width="2"/>', i; for (i = 0; i < 15; i++) s += '<rect x="' + (x - 49 + (i % 5) * 20.4) + '" y="' + (y - 34 + Math.floor(i / 5) * 24) + '" width="16" height="19" rx="3" fill="' + c + '"/>'; for (i = 0; i < 5; i++) s += '<path d="M' + (x - 44 + i * 22) + ',' + (y - 58) + ' v7 M' + (x - 44 + i * 22) + ',' + (y + 51) + ' v7" stroke="#6E86AB" stroke-width="3" stroke-linecap="round"/>'; return s; };
-  S[10] = function () {
-    var s = '', X = 96, W = 520, Z = 664;
-    s += z.win(X, 112, W, 268, 'Ollama: a normal app', 'model', { on: 0, now: ['1@ollama', '1@app'] }) + z.net(X + 116, 272, .85, 'n10', { on: 0 }, 0);
-    s += z.cont(Z, 112, W, 268, 'Container', { on: 1, now: ['1@containers', '2@container'], wait: '@containers' }) + z.net(Z + 116, 272, .85, 'm10', { on: 2, wait: '@container' }, 0);
-    s += z.ar('M' + (X + 206) + ',272 H' + (X + 304), [X + 316, 272], { on: 2, wait: '@many' }) + part('<ellipse class="halo" cx="' + (X + 398) + '" cy="272" rx="92" ry="80"/>' + gpu(X + 398, 272, '#7F95BC'), KP({ on: 2, now: ['2@graphics', '3@graphics'], wait: '@graphics' })) + z.txt(X + 398, 358, 'graphics processor', { on: 2, wait: '@processor' }, { a: 'middle' });
-    s += part(k.slot(Z + 356, 272, 140, 'not here'), KP({ on: 2, wait: '@not' })) + z.badge(Z + 480, 214, 0, { on: 2, wait: '@not' });
-    s += z.code(X, 424, 1088, 'Terminal: ollama ps', [['NAME          SIZE      PROCESSOR', 3, [], '@says'], ['qwen3.5:4b    4.1 GB    100% GPU', 3, ['3@loaded'], '@loaded']], { on: 3, wait: '@sign' }, 44) + z.badge(640, 556, 1, { on: 3, wait: '@hundred' }) + z.ltag('The sign: 100%', 676, 556, { on: 3, now: ['3@hundred'], wait: '@hundred' });
-    return { s: s };
-  };
-
-  S[11] = function () {
-    var s = '', X = 96, W1 = k.words(X, 158, ['The', 'ren', 't', 'is', 'late', 'this', 'mon', 'th'], { gap: 8, pad: 24 }), u = 88, Y = 420, i, P0 = '';
-    s += W1.map(function (w, j) { return part(w.s, { on: 0, now: ['1@token'], wait: 0 }); }).join('') + z.txt(X, 220, 'Each piece is one token', { on: 1, wait: '@each' }, B) + z.note(X + 292, 220, 'Example pieces', { on: 1, wait: '@each' });
-    for (i = 0; i < 4; i++) P0 += k.page(850 + i * 34, 190 + i * 8, 1.5);
-    s += part('<ellipse class="halo" cx="900" cy="206" rx="110" ry="74"/>' + P0, KP({ on: 0, now: ['2@document'] })) + z.ltag('53,000 tokens', 1000, 200, { on: 2, now: ['2@thousand', '6@whole'], wait: '@fifty' });
-    s += z.txt(X, 308, 'Memory of the model', { on: 0, now: ['4@memory'] }, B) + z.ltag('How much more?', X + 270, 300, { on: 3, off: '5@memory', now: ['3@guess', '4@memory'], wait: '@guess' }) + part('<rect x="' + (X + 104) + '" y="340" width="' + 8 * u + '" height="46" rx="8" fill="#F1F3F7"/><rect x="' + (X + 104) + '" y="410" width="' + 8 * u + '" height="46" rx="8" fill="#F1F3F7"/>', KP({ on: 0 }));
-    s += z.txt(X, 368, 'Before', { on: 0 }) + z.bar(X + 104, 340, 4.1 * u, 46, '#A9B5CD', '4.1 GB', { on: 4, wait: '@memory' }) + z.txt(X, 438, 'After', { on: 0 }) + z.bar(X + 104, 410, 6.1 * u, 46, NAVY, '6.1 GB', { on: 5, wait: '@four' });
-    s += z.txt(X, 522, 'Time', { on: 0 }) + z.ltag('100 seconds for the whole text', X + 104, 514, { on: 6, now: ['6@seconds'], wait: '@hundred' }) + z.ltag('A long input costs memory and time', X, 588, { on: 7, now: ['7@costs'], wait: '@long' }) + z.note(1184, 636, 'One test with qwen3.5:4b on the test Mac', { on: 5, wait: '@memory' }, 'end');
-    return { s: s };
+    var s = '', X = 104, W = 1072, CX = 132, CW = 430, OX = 748, OW = 400, MX = 848, Y = 340;
+    s += part('<rect class="hl" x="' + (X - 8) + '" y="104" width="' + (W + 16) + '" height="392" rx="20"/><rect x="' + X + '" y="112" width="' + W + '" height="376" rx="14" fill="#F6F8FB" stroke="#46536E" stroke-width="5"/>', KP({ on: 0, now: ['5@mac', '6@computer'] })) + t.txt(X + 28, 154, 'The Mac of Zoe', { on: 0 }, B);
+    s += t.win(OX, 184, OW, 280, 'Ollama app', 'ollama', { on: 0, now: ['1@ollama', '2@app'] }) + k.model(MX, 316, .8, 'm8', { on: 1, off: '7@closed', now: ['1@model', '5@ollama'], wait: '@model' });
+    s += t.txt(948, 292, 'qwen3.5:4b', { on: 3, off: '7@closed', wait: '@model' }, B) + t.txt(948, 326, 'File: 4 GB', { on: 3, off: '7@closed', now: [], wait: '@four' }) + t.txt(948, 360, 'It writes text', { on: 1, off: '7@closed', wait: '@runs' });
+    s += part(k.icon('ollama', 1034, 146) + text(1058, 154, 'menu bar'), KP({ on: 2, wait: '@icon' }));
+    s += t.ide(CX, 184, CW, 210, 'hello_model.py', { on: 0, now: ['5@program'] }) + [C.k('from') + ' openai ' + C.k('import') + ' OpenAI', 'MODEL = ' + C.s('"qwen3.5:4b"'), 'URL = ' + C.s('"localhost:11434/v1"')].map(function (q, i) { return t.src(CX + 12, 262 + i * 42, CW - 24, i + 1, q, { on: 0, now: i === 2 ? ['5@address'] : [] }); }).join('');
+    s += t.ar('M572,262 H724', [736, 262], { on: 5, off: 7, now: ['5@sends'], wait: '@sends' }) + part(text(654, 246, 'Question', { a: 'middle' }), KP({ on: 5, off: 7, wait: '@question' })) + t.ar('M738,340 H586', [574, 340], { on: 5, off: 7, now: ['5@answers'], wait: '@answers' }, GREEN, { a: 180 }) + part(text(654, 374, 'Answer', { a: 'middle' }), KP({ on: 5, off: 7, wait: '@answers' }));
+    s += t.txt(CX, 440, 'No text leaves this computer', { on: 6, off: 7, now: [], wait: 0 }, B);
+    s += part('<path class="wire dash" d="M572,300 H630" stroke="' + BAD + '" stroke-width="2.4"/>' + k.cross(654, 300) + '<path class="wire dash" d="M678,300 H738" stroke="' + BAD + '" stroke-width="2.4"/>', KP({ on: 7, wait: '@nobody' })) + part(text(OX + OW / 2, 350, 'The app is closed', { a: 'middle', s: 'font-weight:650;fill:#8E4636' }), KP({ on: 7, wait: '@closed' })) + t.chip(CX, 440, 430, k.red('APIConnectionError'), { on: 7, now: ['7@error'], wait: '@connection' });
+    s += t.term(X, 512, 520, 114, 'Terminal', { on: 2, now: [], wait: '@installs' }) + t.cmd(X + 14, 586, 492, '$ brew install --cask ollama-app', { on: 2, off: 3, now: ['2@homebrew'], wait: '@homebrew' }) + t.cmd(X + 14, 586, 492, '$ ollama pull qwen3.5:4b', { on: 3, now: ['3@command'], wait: '@command' });
+    s += part(k.xmark(662, 584) + text(688, 592, 'Zoe forgets this command', t.BAD), KP({ on: 4, now: [], wait: '@forgets' }));
+    return { s: s, dy: 4, go: { 5: function (mv) { k.pulse('m8', mv, [L(5, '@answers')]); } } };
   };
 })();

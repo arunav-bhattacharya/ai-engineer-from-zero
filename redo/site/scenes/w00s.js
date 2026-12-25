@@ -1,4 +1,4 @@
-/* w00s · Set up your Mac: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
+/* w00s · Set up your Mac: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
    (content/w00s.tour.json). A star, with the places of w07d3: the course repo in the middle, and four places around it:
    `tl`, `tr`, `bl`, `br`. Zoe stands at `tr` in each step. Each step is data: objects, links and beats. */
 (function () {
@@ -16,14 +16,14 @@
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var ZR = ['zr', 'tr', 'hub', 'both'], RT = ['rt', 'hub', 'tl', 'both'], RM = ['rm', 'hub', 'bl', 'both'], RP = ['rp', 'hub', 'br', 'both'];
   var STEP = [
-    { t: 'Four parts, one Mac', obj: { hub: REPO, tr: ZOE, tl: TOOLS, bl: LLM, br: PG },
+    { t: 'Four parts, one check', obj: { hub: REPO, tr: ZOE, tl: TOOLS, bl: LLM, br: PG },
       links: [ZR, RT, RM, RP],
-      label: 'Zoe works in her course repo. Around it are the tools, a local model and Postgres in a container. All of it runs on her own Mac, with no API key.',
+      label: 'Zoe works in her course repo. Around it are the tools, a local model and Postgres in a container. All of it runs on her own Mac, with no API key, and one command checks it.',
       beats: [
-        { hi: 'tr', hot: 'zr', go: [['zr', 'req']] },
-        { hi: 'tl hub', hot: 'rt', note: { tl: ['git, uv, editor', 'violet'] }, go: [['rt', 'msg']] },
-        { hi: 'bl br', hot: 'rm rp', note: { bl: ['answers', 'violet'], br: ['stores data', 'violet'] }, go: [['rm', 'msg'], ['rp', 'write']] },
-        { hi: 'tr', hot: 'zr', note: { tr: ['no key needed', 'mint'] }, go: [['zr', 'back', 0, 1]] }] },
+        { hi: 'tr', hot: 'zr', ask: 'Connection error. What is missing?', go: [['zr', 'req']] },
+        { hi: 'tl hub', hot: 'rt rm rp', ask: '', go: [['rt', 'msg'], ['rm', 'msg'], ['rp', 'msg']] },
+        { hi: 'bl br', hot: 'rm rp', note: { bl: ['no key needed', 'violet'] }, go: [['rm', 'msg'], ['rp', 'write']] },
+        { hi: 'hub tr', hot: 'zr rt rm rp', note: { hub: ['make doctor', 'mint'] }, go: [['rt', 'req'], ['rm', 'req'], ['rp', 'req']] }] },
     { t: 'Homebrew, then uv', obj: { hub: ['uv', 'tool', { mat: 'purple' }], tr: ZOE, tl: ['Homebrew', 'tool', { mat: 'orange' }], bl: ['Python 3.13', 'app'], br: ['.venv', 'shelf'] },
       links: [['zu', 'tr', 'hub'], ['hu', 'tl', 'hub'], ['up', 'hub', 'bl'], ['uv', 'hub', 'br']],
       label: 'Homebrew installs uv and the other tools. Then uv gets Python 3.13, and it keeps the libraries of the project in the folder .venv.',
@@ -31,7 +31,7 @@
         { hi: 'tl', hot: 'hu', note: { tl: ['install first', 'mint'] }, go: [['hu', 'msg']] },
         { hi: 'hub bl', hot: 'up', note: { bl: ['uv gets it', 'violet'] }, go: [['up', 'msg']] },
         { hi: 'hub br', hot: 'uv', note: { br: ['the libraries', 'violet'] }, go: [['uv', 'write'], ['uv', 'write', 500]] }] },
-    { t: 'One course repo', obj: { hub: REPO, tr: ZOE, tl: ['uv.lock', 'form', { rows: [r('openai', 'ok'), r('numpy', 'ok'), r('pydantic', 'ok')] }], bl: ['.env', 'docs'], br: ['Commits', 'ledger', { rows: 3 }] },
+    { t: 'One folder for all the code', obj: { hub: REPO, tr: ZOE, tl: ['uv.lock', 'form', { rows: [r('openai', 'ok'), r('numpy', 'ok'), r('pydantic', 'ok')] }], bl: ['.env', 'docs'], br: ['Commits', 'ledger', { rows: 3 }] },
       links: [ZR, ['rl', 'tl', 'hub'], ['re', 'bl', 'hub'], ['rc', 'hub', 'br']],
       label: 'All the code of Zoe is in one repo. The file uv.lock keeps the exact versions of the libraries. The file .env keeps her settings, and git ignores it. Each commit is a version to go back to.',
       beats: [
@@ -53,21 +53,29 @@
         { hi: 'tl br', hot: 'rx rp', note: { hub: ['make up', 'violet'] }, go: [['rx', 'msg'], ['rp', 'msg']] },
         { hi: 'tl br', hot: 'rx rp', note: { tl: ['127.0.0.1 only', 'mint'], br: ['127.0.0.1 only', 'mint'] } },
         { hi: 'hub bl', hot: 'rm', set: { hub: { name: 'App in a container' } }, note: { hub: null, bl: ['host.docker.internal', 'sand'] }, go: [['rm', 'req'], ['rm', 'back', 1000, 1]] }] },
-    { t: 'One command checks all', obj: { hub: ['make doctor', 'form', { rows: [r('tools'), r('model'), r('data')] }], tr: ZOE, tl: TOOLS, bl: LLM, br: PG },
+    { t: 'One command checks all', obj: { hub: ['make doctor', 'form', { rows: [r('tools'), r('app'), r('model')] }], tr: ZOE, tl: TOOLS, bl: ['Ollama app', 'app'], br: LLM },
       links: [ZR, RT, RM, RP],
-      label: 'The command make doctor tests the tools, the model and the database. The model line fails, because the Ollama app is not open. After the fix, all lines pass. A key for a paid API is optional, and it stays in one Terminal window.',
+      label: 'The command make doctor tests the tools, the Ollama app and the model. The first run fails at the closed app. The second run shows a second fault: the model is not there. The third run is clean.',
       beats: [
-        { hi: 'hub', hot: 'rt rm rp', go: [['rt', 'req'], ['rm', 'req'], ['rp', 'req']] },
-        { hi: 'bl', hot: 'rm', set: { hub: { rows: [r('tools', 'ok'), r('model', 'bad'), r('data', 'ok')] }, bl: { dim: true } }, note: { bl: ['FAIL: app closed', 'danger'] }, go: [['rm', 'poison', 0, 1]] },
-        { hi: 'hub bl', hot: 'rm', set: { hub: { rows: [r('tools', 'ok'), r('model', 'ok'), r('data', 'ok')] }, bl: { dim: false } }, note: { bl: ['ok', 'mint'] }, go: [['rm', 'back', 0, 1]] },
-        { hi: 'tr', hot: 'zr', note: { tr: ['key: in no file', 'sand'] } }] },
-    { t: 'Linux or Windows', obj: { hub: ['Dev container', 'box', { mat: 'blue' }], tr: ZOE, tl: TOOLS, bl: ['Model on the CPU', 'model'], br: PG },
+        { hi: 'hub', hot: 'rt rm', go: [['rt', 'req'], ['rm', 'req']] },
+        { hi: 'bl', hot: 'rm', set: { hub: { rows: [r('tools', 'ok'), r('app', 'bad'), r('model')] }, bl: { dim: true }, br: { dim: true } }, note: { bl: ['FAIL: closed', 'danger'] }, go: [['rm', 'poison', 0, 1]] },
+        { hi: 'bl br', hot: 'rp', set: { hub: { rows: [r('tools', 'ok'), r('app', 'ok'), r('model', 'bad')] }, bl: { dim: false } }, note: { bl: ['ok', 'mint'], br: ['FAIL: not there', 'danger'] }, go: [['rp', 'req']] },
+        { hi: 'hub br', hot: 'rp', set: { hub: { rows: [r('tools', 'ok'), r('app', 'ok'), r('model', 'ok')] }, br: { dim: false } }, note: { br: ['ok', 'mint'] }, go: [['rp', 'msg'], ['rp', 'back', 1000, 1]] }] },
+    { t: 'Which way is right for you?', obj: { hub: ['Dev container', 'box', { mat: 'blue' }], tr: ZOE, tl: TOOLS, bl: ['CPU model', 'model'], br: ['Paid model', 'model', { mat: 'orange' }] },
       links: [ZR, RT, RM, RP],
-      label: 'Without a Mac, Zoe works in a dev container that holds her tools. The model and Postgres run in two more containers. The model runs on the CPU, so it is slower.',
+      label: 'With an Apple chip, Zoe sets up her Mac. On Linux or Windows, a dev container holds the tools, and its model runs on the CPU, so it is slower. A paid model needs a key.',
       beats: [
-        { hi: 'hub tl', hot: 'zr rt', note: { tl: ['inside it', 'mint'] }, go: [['zr', 'req'], ['rt', 'msg', 1000]] },
-        { hi: 'bl br', hot: 'rm rp', go: [['rm', 'msg'], ['rp', 'msg']] },
-        { hi: 'bl', hot: 'rm', note: { bl: ['2 to 7 s', 'sand'] }, go: [['rm', 'req'], ['rm', 'heavy', 1000, 1]] }] }
+        { hi: 'tr', hot: '', note: { tr: ['Apple chip', 'mint'] } },
+        { hi: 'hub tl', hot: 'zr rt', note: { hub: ['Linux, Windows', 'violet'] }, go: [['zr', 'req'], ['rt', 'msg', 1000]] },
+        { hi: 'bl', hot: 'rm', note: { bl: ['2 to 7 s', 'sand'] }, go: [['rm', 'req'], ['rm', 'heavy', 1000, 1]] },
+        { hi: 'br', hot: 'rp', note: { br: ['needs a key', 'danger'] }, go: [['rp', 'req']] }] },
+    { t: 'Dos and don’ts', obj: { hub: ['make doctor', 'form', { rows: [r('tools', 'ok'), r('app', 'ok'), r('model', 'ok')] }], tr: ZOE, tl: ['A change', 'tool', { mat: 'orange' }], bl: ['git', 'ledger'], br: ['Key file', 'docs'] },
+      links: [ZR, ['ch', 'tl', 'hub'], ['gz', 'hub', 'bl']],
+      label: 'Zoe runs make doctor after each large change. She commits after each lesson, so she can go back. She does not use pip, and she writes no key into a file.',
+      beats: [
+        { hi: 'hub tl', hot: 'ch zr', note: { tl: ['new macOS', 'sand'] }, go: [['ch', 'msg'], ['zr', 'req']] },
+        { hi: 'bl', hot: 'gz', set: { bl: { rows: 5 } }, note: { bl: ['one each lesson', 'mint'] }, go: [['gz', 'write']] },
+        { hi: 'br', hot: '', note: { br: ['never', 'danger'] } }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
