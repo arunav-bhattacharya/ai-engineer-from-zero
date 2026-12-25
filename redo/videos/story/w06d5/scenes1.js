@@ -2,20 +2,20 @@
 (function () {
   var k = KIT, S = k.S, t = k.h6, w = k.work, C = k.tokd, part = k.part, label = k.label, arrow = k.arrow, text = k.text, L = k.when, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = t.B, bold = t.bold, KP = t.KP, IO = 'ease-in-out';
 
-  // step 1: the issue, the chat of the customer, the new page
-  S[1] = function () {
-    var s = '', X = 748, x = function (h) { return X + 20 + (h - 5) * 100; }, Y = 452, CX = 262, CW = 452, q = k.msg(0, 344, 'What is the cutoff time today?', { right: CX + CW - 16 }), a = k.msg(CX + 16, 406, ['Payments made before 8 pm', 'Eastern post the same day;', 'those after 8 pm post the next', 'business day.']);
-    s += w.who('Leo', 156, 450, 1.7, { on: 0, now: [1, '7@why'] });
-    s += w.win(CX, 106, CW, 146, 'GitHub: issue 88', 'github', { on: 2, now: ['2@issue'], wait: '@new' }) + w.txt(CX + 24, 202, 'The bot gives the wrong', { on: 2, wait: '@bot' }) + w.txt(CX + 24, 234, 'cutoff time', { on: 2, wait: '@cutoff' });
-    s += part('<path d="M' + X + ',' + Y + ' H1184" stroke="#8793AC" stroke-width="2.4" stroke-linecap="round"/>' + [5, 6, 7, 8, 9].map(function (h) { return '<path d="M' + x(h) + ',' + (Y - 7) + ' v14" stroke="#8793AC" stroke-width="2.4" stroke-linecap="round"/>' + text(x(h), Y + 36, h + ' pm', { a: 'middle' }); }).join(''), KP({ on: 3, wait: '@payment' })) + part(label(0, 372, 'Before the cutoff: counts today', null, { left: X }), { on: 3, off: '4@bot', now: ['3@cutoff'], wait: '@counts' });
-    s += w.win(CX, 272, CW, 292, 'Support bot', 'chat', { on: 4, now: ['4@customer', '7@bot'], wait: 0 }) + part(q.s, KP({ on: 4, wait: '@asked' })) + part(a.s, KP({ on: 4, wait: '@bot' })) + part(t.small(CX, 600, 'Real answer of a small model on our computer'), KP({ on: 4, wait: '@bot+400' }));
-    s += part(label(x(8), Y - 62, '8 pm', [x(8), Y - 4], { from: [x(8), Y - 42] }), { on: 4, now: ['4@eight', '7@eight'], wait: '@eight' }) + part('<circle cx="' + x(7) + '" cy="' + Y + '" r="8" fill="' + NAVY + '"/>' + label(x(7), Y + 84, 'Customer pays', [x(7), Y + 48], { from: [x(7), Y + 64] }), { on: 5, now: ['5@paid'], wait: '@paid' }) + part(k.cross(X + 14, 594) + text(X + 40, 602.2, 'Too late: it counts for the next day', { s: bold + ';fill:' + BAD }), KP({ on: 5, wait: '@late' }));
-    s += part(k.paper(X, 106, 436, 186, 'New help page', '#5C8A67') + text(X + 26, 204, 'Pay before 6 pm Eastern', B) + text(X + 26, 236, 'on a business day, and your') + text(X + 26, 268, 'payment posts the same day.'), KP({ on: 6, wait: '@moved' })) + part(label(x(6), Y - 62, '6 pm', [x(6), Y - 4], { from: [x(6), Y - 42] }), { on: 6, now: ['6@six'], wait: '@six' });
+  // step 2: the issue, the chat of the customer, the new page
+  S[2] = function () {
+    var s = '', C = 366, CW = 412, X = 802, XW = 382, TX = 400, x = function (h) { return TX + 40 + (h - 5) * 170; }, Y = 494;
+    s += w.phone(96, 110, 246, { on: 0, now: ['1@bot'] }) + w.chat(96, 110, 246, [{ me: 1, t: ['What is the cutoff', 'time today?'], o: { on: 0, now: [] } }, { t: ['Payments made', 'before 8 pm Eastern', 'post the same', 'day …'], o: { on: 4, now: ['4@eight'], wait: '@answer' } }]) + part(t.small(96, 640, 'Real answer of a small model'), KP({ on: 4, wait: '@answer' }));
+    s += w.who('Leo', X + XW / 2, 330, 1.9, { on: 0, off: '5@company', now: [1, '4@leo'] });
+    s += w.issue(C, 110, CW, 236, 'Wrong cutoff time', 88, { on: 2, now: ['2@issue'], wait: '@new' }, { repo: 'bill-app / support', by: 'today' }) + w.comment(C + 14, 242, CW - 28, 'support', [['The bot gives an old time', '', { on: 2, now: ['2@wrong'], wait: '@wrong' }]], { on: 2, now: [], wait: '@bot' });
+    s += part('<path d="M' + TX + ',' + Y + ' H1160" stroke="#8793AC" stroke-width="2.4" stroke-linecap="round"/>' + [5, 6, 7, 8, 9].map(function (h) { return '<path d="M' + x(h) + ',' + (Y - 7) + ' v14" stroke="#8793AC" stroke-width="2.4" stroke-linecap="round"/>' + text(x(h), Y + 38, h + ' pm', { a: 'middle' }); }).join(''), KP({ on: 3, wait: '@payment' })) + part(label(0, Y + 98, 'Before the cutoff: counts today', null, { left: TX }), { on: 3, now: ['3@today'], wait: '@today' }) + part(label(0, Y + 98, 'After it: counts tomorrow', null, { left: TX + 400 }), { on: 3, now: ['3@tomorrow'], wait: '@later' });
+    s += part(label(x(8), Y - 62, 'Bot: 8 pm', [x(8), Y - 4], { from: [x(8), Y - 42] }), { on: 4, now: ['4@eight'], wait: '@eight' });
+    s += part(k.paper(X, 110, XW, 200, 'New help page', '#5C8A67') + text(X + 26, 206, 'Pay before 6 pm Eastern', B) + text(X + 26, 240, 'on a business day, and your') + text(X + 26, 272, 'payment posts the same day.'), KP({ on: 5, wait: '@company+350' })) + part(label(x(6), Y - 62, 'New limit: 6 pm', [x(6), Y - 4], { from: [x(6), Y - 42] }), { on: 5, now: ['5@six'], wait: '@six' });
     return { s: s };
   };
 
-  // step 2: one more line in the instructions
-  S[2] = function () {
+  // step 3: one more line in the instructions
+  S[3] = function () {
     var s = '', X = 96, W = 700, V = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function () { return ['8 pm', 0]; }), y = function (i) { return 184 + i * 40; };
     s += w.ide(X, 106, W, 310, 'bot.py', { on: 0, now: ['1@code'] }, 'code of the bot');
     s += w.src(X + 12, y(0), W - 24, 1, 'INSTRUCTIONS = (', { on: 1, now: [], wait: '@code' }) + w.src(X + 12, y(1), W - 24, 2, '  ' + C.s('"You are the support bot of a bill app. "'), { on: 2, now: ['2@instructions'], wait: '@instructions' }) + w.src(X + 12, y(2), W - 24, 3, '  ' + C.s('"Answer in one or two short sentences. "'), { on: 2, now: ['2@instructions'], wait: '@instructions+200' }) + w.src(X + 12, y(3), W - 24, 4, '  ' + C.s('"Use only the help texts."'), { on: 2, now: ['2@instructions'], wait: '@instructions+400' });
@@ -26,8 +26,8 @@
     return { s: s, go: { 5: function (mv) { k.pulse('m2', mv, [300, 1500]); } } };
   };
 
-  // step 3: the soup
-  S[3] = function () {
+  // step 4: the soup
+  S[4] = function () {
     var s = '', X = 690, R = [['Vegetables', '2 kg'], ['Cream', '1 liter'], ['Salt', '2 spoons']], y = function (i) { return 196 + i * 42; }, w0 = t.at(66, -52);
     s += t.kitchen({ on: 0 }) + t.board({ on: 4, now: ['4@recipe'], wait: '@recipe' }) + t.cook({ on: 1, now: [], wait: 0 }) + t.counter({ on: 1, wait: 0 }, {});
     s += t.leo(-66, -14, { pose: 'stand' }, { on: 1, now: ['1@leo', '3@leo', '4@he'], wait: 0 }) + part(k.halo(w0[0], w0[1], 34, 17) + k.draw('Cook', w0[0], w0[1], t.F, Object.assign({ pose: 'carry', flip: 1 }, t.WAIT)) + k.draw('CreamSoup', w0[0] - 24 * t.F, w0[1] - 50 * t.F, t.F), { on: 2, now: ['2@guest'], wait: '@guest' });
@@ -39,8 +39,8 @@
     return { s: s };
   };
 
-  // step 4: the counter
-  S[4] = function () {
+  // step 5: the counter
+  S[5] = function () {
     var s = '', X = 690, cx = 980, cy = 446, z = 2.6, p = function (u, v, h) { var q = PRO.Q(0, 0, u, v, h); return [cx + z * q[0], cy + z * q[1]]; }, v = p(-24, 2, 30), sa = p(0, 4, 30), c = p(23, 2, 30), M = 'none';
     s += t.kitchen({ on: 0 }) + t.cook({ on: 1, now: ['4@cook', '5@work'], wait: 0 }) + t.counter({ on: 1, now: ['1@counter'], wait: 0 }, { items: 1, cream: t.OLDC }) + t.leo(-46, -30, {}, { on: 1, now: ['1@leo', '3@he'], wait: 0 });
     s += t.tag('Leo', -46, -30, 116, { on: 1, now: ['1@leo'], wait: 0 }) + t.tag('Counter of the cook', 34, -28, 206, { on: 1, now: ['1@counter'], wait: '@counter' }, 14, 150);
@@ -50,8 +50,8 @@
     return { s: s };
   };
 
-  // step 5: the cold store
-  S[5] = function () {
+  // step 6: the cold store
+  S[6] = function () {
     var s = '', X = 690, y = 330, z = 5, x1 = 800, x2 = 1040, a = L(7, '@throws', 0);
     s += t.kitchen({ on: 0, off: 3 }) + t.cook({ on: 1, off: 3, now: ['2@cook'], wait: 0 }) + t.counter({ on: 1, off: 3, now: ['1@counter'], wait: 0 }, { items: 1, cream: t.OLDC }) + t.who('Cook', -52, -22, Object.assign({ pose: 'carry' }, t.HELP), { on: 2, off: 3, now: ['2@helper'], wait: '@helper' });
     s += t.tag('Cook', 26, 26, 440, { on: 2, off: 3, now: ['2@cook'], wait: '@cook' }, 20) + t.tag('Helper: brings the food', -52, -22, 116, { on: 2, off: 3, now: ['2@helper'], wait: '@helper' });
@@ -63,8 +63,8 @@
     return { s: s, go: { 7: function (mv) { k.fly('o5', mv, [[0, [0, 0], 1], [a, [0, 0], 1, IO], [a + 900, [0, 120], 0]]); } } };
   };
 
-  // step 6: the same places
-  S[6] = function () {
+  // step 7: the same places
+  S[7] = function () {
     var s = '', X = [180, 400, 640, 872, 1092], N = ['Cold store', 'Helper', 'Counter', 'Cook', 'Recipe'], M = ['Index', 'Search', 'Prompt', 'Model', 'Instructions'], Y = 262, yb = 508, on = [3, 4, 5, 6, 7], w = ['3@index', '4@search', '5@prompt', '6@model', '7@instructions'], W0 = ['@cold', '@helper', '@counter', '@cook', '@recipe'];
     var shelf = k.draw('CreamBox', 150, Y - 6, 2.1, { c: '#8E9F66' }) + k.draw('CreamBox', 210, Y - 6, 2.1, { c: t.NEWC }) + k.draw('CreamBox', 180, Y + 8, 2.1, { c: t.OLDC }), g = 0;
     var O = [shelf, k.draw('Cook', X[1], Y + 8, 1.75, Object.assign({ pose: 'carry' }, t.HELP)) + k.draw('CreamBox', X[1] + 35, Y - 74, 1.2, { c: t.OLDC }), k.draw('CookCounter', X[2], Y - 14, 1.55, { items: 1, cream: t.OLDC }), k.draw('Cook', X[3], Y + 8, 1.75, t.COOK), '<rect x="' + (X[4] - 60) + '" y="' + (Y - 126) + '" width="120" height="126" rx="6" fill="#fff" stroke="#8793AC" stroke-width="1.6"/>' + t.lines(X[4] - 44, Y - 108, 88, 5, 21, '#A7B0C2')];
@@ -79,10 +79,10 @@
     return { s: s };
   };
 
-  // step 7: the search in the terminal. Real output (facts/lab3), only the last five lines of it
-  S[7] = function () {
+  // step 8: the search in the terminal. Real output (facts/lab3), only the last five lines of it
+  S[8] = function () {
     var s = '', X = 96, W = 1088, y = function (i) { return 176 + i * 36; }, R = [['0.0325', '0.78', 'cutoff-times.md#1'], ['0.0320', '0.73', 'cutoff-times.md#2'], ['0.0313', '0.77', 'cutoff-times.md#0'], ['0.0305', '0.66', 'cutoff-times.md#3'], ['0.0304', '0.57', 'scheduled-payments.md#0']];
-    s += w.term(X, 106, W, 274, 'Terminal of Leo', { on: 0, now: [1, '2@terminal'] }) + w.cmd(X + 12, y(0), W - 24, '$ uv run python -m rag.hybrid "What is the cutoff time today?"', { on: 2, now: ['2@search'], wait: '@runs' });
+    s += w.term(X, 106, W, 274, 'Terminal of Leo', { on: 0, now: [1, '2@terminal'] }) + w.cmd(X + 12, y(0), W - 24, '$ uv run python -m rag.hybrid "What is the cutoff time today?"', { on: 1, now: ['2@search'], wait: '@starts' });
     s += R.map(function (r, i) { return w.cmd(X + 12, y(i + 1), 620, '  rrf ' + r[0] + '  cos ' + r[1] + '  ' + r[2], { on: 3, now: i < 4 ? ['4@four'] : [], wait: L(3, '@prints', 0) + i * 220 }); }).join('');
     s += part('<path d="M746,' + (y(1) - 14) + ' h14 V' + (y(4) + 14) + ' h-14" fill="none" stroke="#28FE14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>', KP({ on: 3, wait: '@takes' })) + part(label(0, y(2) + 18, 'Four go into the prompt', null, { left: 780 }), { on: 3, now: ['3@first'], wait: '@takes' });
     s += w.ide(X, 400, 700, 166, 'cutoff-times.md', { on: 5, now: [], wait: '@opens' }, 'old page') + w.src(X + 12, 474, 676, 2, C.k('## Same-day posting'), { on: 5, now: [], wait: '@opens' }) + w.src(X + 12, 508, 676, 3, 'Payments made before 8 pm Eastern on a business day', { on: 5, now: ['5@line', '5@eight'], wait: '@opens+200' }, 'bad') + w.src(X + 12, 542, 676, '', '     post the same day.', { on: 5, now: [], wait: '@opens+200' });
@@ -91,8 +91,8 @@
     return { s: s };
   };
 
-  // step 8: two files, both in the index
-  S[8] = function () {
+  // step 9: two files, both in the index
+  S[9] = function () {
     var s = '', X = 96, X2 = 652, W = 532, q0 = 'What is the ', PY = 340, qx = X2 + 26;
     s += w.term(X, 106, W, 182, 'Terminal of Leo', { on: 0, now: ['2@asks'] }) + w.cmd(X + 12, 180, W - 24, '$ grep -l "cutoff" rag/docs/*.md', { on: 2, now: ['2@word'], wait: '@asks' }) + w.cmd(X + 12, 216, W - 24, 'rag/docs/cutoff-times.md', { on: 2, now: ['3@old'], wait: '@gets' }) + w.cmd(X + 12, 252, W - 24, 'rag/docs/payment-cutoffs.md', { on: 2, now: ['3@new'], wait: '@files' });
     s += part('<rect x="80" y="308" width="1120" height="232" rx="16" fill="#F6F8FC" stroke="#C3CAD8" stroke-width="1.6"/>' + text(X, 526, 'The index', B), KP({ on: 4, wait: '@pieces' }));

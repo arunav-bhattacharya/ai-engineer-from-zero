@@ -22,39 +22,51 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bot says eight |  | 34 s |
-| 2 | A stricter rule does not help |  | 27 s |
-| 3 | The soup tastes sour |  | 25 s |
-| 4 | First, look at the counter | Kitchen | 28 s |
-| 5 | Back to the cold store | Kitchen | 30 s |
-| 6 | The same places in RAG | Both | 36 s |
-| 7 | Look at the text in the prompt |  | 31 s |
-| 8 | Both pages are in the index |  | 32 s |
-| 9 | Two pages, two answers |  | 29 s |
-| 10 | First, a test that fails |  | 31 s |
-| 11 | Repair the place that failed |  | 37 s |
-| 12 | A question with two facts |  | 42 s |
-| 13 | A row without its header |  | 39 s |
-| 14 | A staff page for a customer |  | 51 s |
-| 15 | Three questions for a wrong answer | Flat | 30 s |
-| 16 | Dos and don’ts |  | 46 s |
-| 17 | The whole picture, and your turn |  | 33 s |
+| 1 | The search brings the old page |  | 43 s |
+| 2 | The bot says eight |  | 27 s |
+| 3 | A stricter rule does not help |  | 27 s |
+| 4 | The soup tastes sour |  | 25 s |
+| 5 | First, look at the counter | Kitchen | 28 s |
+| 6 | Back to the cold store | Kitchen | 30 s |
+| 7 | The same places in RAG | Both | 36 s |
+| 8 | Look at the text in the prompt |  | 31 s |
+| 9 | Both pages are in the index |  | 32 s |
+| 10 | Two pages, two answers |  | 29 s |
+| 11 | First, a test that fails |  | 31 s |
+| 12 | Repair the place that failed |  | 37 s |
+| 13 | A question with two facts |  | 42 s |
+| 14 | A row without its header |  | 39 s |
+| 15 | A staff page for a customer |  | 51 s |
+| 16 | Three questions for a wrong answer | Flat | 30 s |
+| 17 | Dos and don’ts |  | 46 s |
+| 18 | The whole picture, and your turn |  | 33 s |
 
-Total: about 9:42.
+Total: about 10:19.
 
-### 1. The bot says eight
+### 1. The search brings the old page
+
+**Picture:** A customer with a phone. A gripper on a rail, the search, goes past the new help page, takes the old one, and lays it down. The old page turns to clay. The question, and the wrong reply right below it. Then the name of the topic.
+
+1. A customer asks your support bot: until when can I pay today?
+2. An AI model writes the answers, but first, a search looks for the right help page.
+3. The new page says six in the evening, but the search goes past it and brings the old one.
+4. So the bot says eight, the customer pays at seven, and the payment is late.
+5. The bot sounds sure, no error comes, and the next customer gets the same wrong time.
+6. This way to answer is called RAG: a search finds the text, and a model writes the answer from it.
+7. Here the model did its work well, but it got the wrong text.
+8. In this video, you find the place where RAG breaks, repair it, and test it.
+
+### 2. The bot says eight
 
 **Picture:** Leo, the issue on GitHub, the chat of the customer, and the new help page with 6 pm.
 
-1. Leo is a developer, and his team builds a support bot for an app that pays bills.
+1. Leo is a developer, and this support bot for a bill app is his work.
 2. A new issue comes in on GitHub: the bot gives the wrong cutoff time.
 3. A payment before the cutoff time counts for today, and a later one counts for tomorrow.
-4. A customer asked for this time, and the bot said: before eight in the evening.
-5. So the customer paid at seven, but the payment was late.
-6. The company moved the limit to six, and a new help page says so.
-7. Why does the bot still say eight?
+4. In the chat, Leo reads the answer of the bot: before eight in the evening.
+5. But the company moved the limit to six, and a new help page says so.
 
-### 2. A stricter rule does not help
+### 3. A stricter rule does not help
 
 **Picture:** The editor with the instructions, and one new line in them. Then ten answers with 8 pm.
 
@@ -65,7 +77,7 @@ Total: about 9:42.
 5. All ten answers still said eight.
 6. The model cannot follow this rule, because it does not know that the time is wrong.
 
-### 3. The soup tastes sour
+### 4. The soup tastes sour
 
 **Picture:** The kitchen of the hotel with the cook. A plate with soup comes back. Leo tastes it and looks at the recipe on the wall.
 
@@ -76,7 +88,7 @@ Total: about 9:42.
 5. That is fast, because he only writes one new line.
 6. But the same recipe gave a good soup for a full year.
 
-### 4. First, look at the counter
+### 5. First, look at the counter
 
 **Picture:** The counter of the cook, large, with vegetables, salt and a box of cream. The label of the cream: a date of last week.
 
@@ -87,7 +99,7 @@ Total: about 9:42.
 5. He did his work well, but he used old cream.
 6. No new recipe can make this cream fresh.
 
-### 5. Back to the cold store
+### 6. Back to the cold store
 
 **Picture:** The cold store with its shelves, and the helper with a box. Two boxes of cream side by side, one old and one new. The old one goes away.
 
@@ -99,7 +111,7 @@ Total: about 9:42.
 6. The helper took the box in front, and that was the old one.
 7. So the fault is in the cold store, and Leo throws the old cream away.
 
-### 6. The same places in RAG
+### 7. The same places in RAG
 
 **Picture:** Four places in one row: cold store, helper, counter, cook. Under each one, its part in the software. The recipe comes last.
 
@@ -112,7 +124,7 @@ Total: about 9:42.
 7. The recipe on the wall is the instructions.
 8. A fault can start at each of these places.
 
-### 7. Look at the text in the prompt
+### 8. Look at the text in the prompt
 
 **Picture:** The terminal with the real search. Its first four lines come from one page. Under it: that page, with 8 pm.
 
@@ -124,7 +136,7 @@ Total: about 9:42.
 6. The new page with six is not among the four.
 7. So the model did its work well, but with an old text.
 
-### 8. Both pages are in the index
+### 9. Both pages are in the index
 
 **Picture:** The terminal with the list of pages that have the word cutoff, and the two pages side by side.
 
@@ -136,7 +148,7 @@ Total: about 9:42.
 6. The search looks for the same words and for a similar meaning, so the old page came first.
 7. But the search does not know which page is still true.
 
-### 9. Two pages, two answers
+### 10. Two pages, two answers
 
 **Picture:** Another question, and now both pages are in the prompt. Ten boxes: 4 times 6 pm, 5 times both, 1 time 8 pm.
 
@@ -148,7 +160,7 @@ Total: about 9:42.
 6. The other five gave both times.
 7. So with two pages for one fact, nobody knows which answer the customer gets.
 
-### 10. First, a test that fails
+### 11. First, a test that fails
 
 **Picture:** The editor with the test of Leo, and the terminal with its real result: failed.
 
@@ -159,7 +171,7 @@ Total: about 9:42.
 5. Leo runs the test, and it fails, because all four pieces are from the old page.
 6. That is good news: now a program can see the fault.
 
-### 11. Repair the place that failed
+### 12. Repair the place that failed
 
 **Picture:** The terminal: delete the old page, build the index, run the test: passed. Then ten answers with 6 pm, and the pull request.
 
@@ -172,7 +184,7 @@ Total: about 9:42.
 7. A teammate says yes, and the issue is closed.
 8. Keep one page for each fact, and when it changes, delete the old one.
 
-### 12. A question with two facts
+### 13. A question with two facts
 
 **Picture:** The issue. The list of places with a line after place 4: one fact at place 2, the other at place 5. Then two questions, each with place 1.
 
@@ -185,7 +197,7 @@ Total: about 9:42.
 7. So Leo changes the code: it splits the question into two, and it searches for each half.
 8. Now the first piece of each search is the right one.
 
-### 13. A row without its header
+### 14. A row without its header
 
 **Picture:** The issue. A small table: the row leaves its header. Ten answers to the lonely row, then ten answers with the header.
 
@@ -198,7 +210,7 @@ Total: about 9:42.
 7. With the header above the row, all ten were right.
 8. So repeat the header in each piece of a table.
 
-### 14. A staff page for a customer
+### 15. A staff page for a customer
 
 **Picture:** The question and the best four pieces, two of them from the staff page. A list of readers in the editor. Then two orders: filter and rank, or rank and filter.
 
@@ -212,7 +224,7 @@ Total: about 9:42.
 8. With the filter at the end, two of the four pieces go away, and the model gets only two.
 9. With the filter first, the model gets four, and none of them is from the staff page.
 
-### 15. Three questions for a wrong answer
+### 16. Three questions for a wrong answer
 
 **Picture:** A path of three questions, one after the other. At the right of each one, the part to repair.
 
@@ -224,7 +236,7 @@ Total: about 9:42.
 6. If not, the page is missing, or it was cut badly, so repair the pages.
 7. And if an old page is there too, delete the old page.
 
-### 16. Dos and don’ts
+### 17. Dos and don’ts
 
 **Picture:** Two columns: four things to do, four things not to do, each with its reason.
 
@@ -238,7 +250,7 @@ Total: about 9:42.
 8. Do not protect a page with an instruction, because a user can talk the model out of it.
 9. And do not let the bot guess: with no page for a question, it must say so.
 
-### 17. The whole picture, and your turn
+### 18. The whole picture, and your turn
 
 **Picture:** The way of the text from the index to the answer, with the four faults of Leo at their places. Under it: three lines for the viewer.
 
