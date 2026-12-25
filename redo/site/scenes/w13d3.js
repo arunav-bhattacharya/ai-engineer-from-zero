@@ -1,4 +1,4 @@
-/* w13d3 · Deploy: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w13d3.tour.json).
+/* w13d3 · Deploy: the stage is the map of the page. Seven steps, with the names and the order of the seven parts (content/w13d3.tour.json).
    The helper is the hub: Kate -(-V)-> hub and Zoe -(-U)-> hub in the steps with a visitor, Zoe -(-V)-> hub in the others;
    hub -(-U)-> `near` -(-U)-> `far`, and `near` -(-V)-> `low`; `who` and `in` stand at the right of the hub. The places are the same as in
    w12d2 to w13d2. Each step is data: objects, links and beats. */
@@ -22,10 +22,9 @@
     { t: 'One HTTP front door', obj: { who: KATE, in: ZOE, hub: ['Helper', 'app'], near: ['Passcode', 'key'], far: ['Chat', 'tool'], low: ['Approve', 'form', { rows: [r('yes'), r('no')] }] },
       links: [MW, IP, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], at: { low: [null, [0, -41]] }, move: { phone: { ask: [-101, 8, 104, 'bl'] } }, label: 'Kate asks to try the helper of Zoe. The helper gets a web address, and strangers do not know the passcode. Behind it, one endpoint runs a chat turn and another one records an approval.',
       beats: [
-        { hi: 'who', hot: 'mw', ask: 'Can I try your helper?', note: { hub: ['only on a Mac', 'danger'] }, go: [['mw', 'req']] },
+        { hi: 'who', hot: 'mw', ask: 'Can I try your helper?', note: { hub: ['only on a laptop', 'danger'] }, go: [['mw', 'req']] },
         { hi: 'near', hot: 'mw pn', note: { hub: ['a web address', 'mint'], near: ['no strangers', 'sand'] }, go: [['mw', 'req'], ['pn', 'req', 1000]] },
-        { hi: 'far low', hot: 'nf nl', set: { low: { rows: [r('yes', 'ok'), r('no')] } }, note: { far: ['runs one turn', 'violet'], low: ['no model here', 'violet'] }, go: [['nf', 'req'], ['nl', 'req', 1000]] },
-        { hi: 'hub', hot: '', note: { hub: ['alive, and ready', 'mint'] } }] },
+        { hi: 'far low', hot: 'nf nl', set: { low: { rows: [r('yes', 'ok'), r('no')] } }, note: { far: ['runs one turn', 'violet'], low: ['no model here', 'violet'] }, go: [['nf', 'req'], ['nl', 'req', 1000]] }] },
     { t: 'Localhost is the container', obj: { who: ZOE, hub: ['Container', 'container'], in: ['Local model', 'model'], near: ['Hosted models', 'server', { units: 2 }], far: ['Search index', 'vdb'], low: ['Score limit', 'gauge', { value: .5 }] },
       links: [MW, ['pi', 'hub', 'in', 'none', 'U', '', 'cut'], PN, ['nf', 'near', 'far', 'end', 'V'], ['nl', 'near', 'low', 'end', 'V']], label: 'Zoe packs the helper into a container. It cannot reach the model on her Mac, so it calls hosted models. One of them builds a new index, and the score limit is measured again.',
       beats: [
@@ -33,27 +32,38 @@
         { hi: 'in', hot: '', note: { in: ['out of reach', 'danger'] } },
         { hi: 'near far', hot: 'pn nf', note: { near: ['three models', 'violet'], far: ['built again', 'violet'] }, go: [['pn', 'req'], ['nf', 'msg', 1000]] },
         { hi: 'who low', hot: 'nl', set: { low: { value: .35 } }, note: { low: ['measure again', 'mint'] }, go: [['nl', 'msg']] }] },
-    { t: 'An image without keys', obj: { who: ZOE, hub: ['Image', 'container'], near: ['Dockerfile', 'form', { rows: [r('base'), r('ENV key', 'bad')] }], far: ['Build stage', 'tool'], low: ['Run stage', 'app'], in: ['Secret store', 'vault'] },
-      links: [MW, ['pi', 'in', 'hub', 'end'], ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], label: 'A key in the Dockerfile stays in the image. Two stages take its place: a build stage that stays behind, and a run stage that ships. The keys come from a secret store at run time.',
+    { t: 'The key that did not go away', obj: { who: ZOE, hub: ['Image', 'container'], near: ['Dockerfile', 'form', { rows: [r('base'), r('ENV key', 'bad')] }], far: ['Build step', 'tool'], low: ['Old image', 'container'], in: ['Secret store', 'vault'] },
+      links: [MW, ['pi', 'in', 'hub', 'end'], ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'near', 'low', 'end', 'V']], at: { low: [null, [0, -30]] }, label: 'A key in the Dockerfile stays in the old image. One build step gets a key with a secret mount, and the host hands the other keys over at the start.',
       beats: [
-        { hi: 'near hub', hot: 'pn', note: { near: ['the key stays', 'danger'], hub: ['everyone can read it', 'danger'] }, go: [['pn', 'poison']] },
-        { hi: 'far low', hot: 'nf nl', set: { near: { rows: [r('stage 1'), r('stage 2')] } }, note: { near: null, hub: null, far: ['stays behind', 'sand'], low: ['this one ships', 'mint'] }, go: [['nf', 'msg'], ['nl', 'msg', 1000]] },
-        { hi: 'far', hot: 'nf', note: { far: ['sees one key', 'violet'] }, go: [['nf', 'msg']] },
-        { hi: 'in hub', hot: 'pi', note: { hub: ['no key inside', 'mint'] }, go: [['pi', 'msg']] }] },
-    { t: 'A host for free', obj: { who: ZOE, hub: ['Image', 'container'], near: ['Cloud Run', 'server', { units: 3 }], far: ['Render', 'server', { units: 2 }], low: ['Cold start', 'stopwatch', { value: .1 }], in: ['Model calls', 'coins', { stacks: [3, 6] }] }, at: { in: [[-76, 36], [-72, 38]] },
+        { hi: 'near low', hot: 'nl', note: { near: ['a key in line 2', 'danger'] }, go: [['nl', 'poison']] },
+        { hi: 'low', hot: '', set: { near: { rows: [r('base'), r('no key', 'ok')] } }, note: { near: ['line deleted', 'sand'], low: ['still has the key', 'danger'] } },
+        { hi: 'far', hot: 'nf pn', set: { near: { rows: [r('base'), r('no key', 'ok')] } }, note: { near: null, far: ['sees one key', 'violet'], hub: ['nothing stays', 'mint'] }, go: [['nf', 'msg'], ['pn', 'msg', 1000]] },
+        { hi: 'in hub', hot: 'pi', note: { hub: ['keys at the start', 'mint'] }, go: [['pi', 'msg']] }] },
+    { t: 'Four rules for the Dockerfile', obj: { who: ZOE, hub: ['Image', 'container'], near: ['Dockerfile', 'form', { rows: [r('stage 1'), r('stage 2')] }], far: ['Build stage', 'tool'], low: ['Run stage', 'app'], in: ['List of files', 'docs'] },
+      links: [MW, ['pi', 'in', 'hub', 'end'], ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], label: 'The build stage stays behind. The run stage ships, with the files from a list, and it runs as a user with few rights.',
+      beats: [
+        { hi: 'far', hot: 'nf', note: { far: ['stays behind', 'sand'] }, go: [['nf', 'msg']] },
+        { hi: 'low in', hot: 'nl pn pi', note: { low: ['this one ships', 'mint'], in: ['no private file', 'mint'] }, go: [['nl', 'msg'], ['pi', 'msg'], ['pn', 'msg', 1000]] },
+        { hi: 'hub', hot: '', note: { hub: ['few rights', 'mint'] } }] },
+    { t: 'Which host?', obj: { who: ZOE, hub: ['Image', 'container'], near: ['Cloud Run', 'server', { units: 3 }], far: ['Render', 'server', { units: 2 }], low: ['Cold start', 'stopwatch', { value: .1 }], in: ['Model calls', 'coins', { stacks: [3, 6] }] }, at: { in: [[-76, 36], [-72, 38]] },
       links: [MW, PI, ['pn', 'hub', 'near', 'end', 'V'], ['nf', 'near', 'far', 'none', 'V'], ['nl', 'near', 'low', 'none', 'V']], label: 'Zoe looks for a host for the image. Cloud Run is free up to a limit and sleeps when nobody asks, so the first visitor waits. Render is the fallback. The model calls are the real cost.',
       beats: [
-        { hi: 'who hub', hot: 'mw', note: { hub: ['which host?', 'sand'] }, go: [['mw', 'msg']] },
-        { hi: 'near', hot: 'pn', note: { hub: null, near: ['free to a limit', 'mint'] }, go: [['pn', 'heavy']] },
+        { hi: 'near', hot: 'mw pn', note: { near: ['free to a limit', 'mint'] }, go: [['mw', 'msg'], ['pn', 'heavy', 1000]] },
         { hi: 'low', hot: 'nl', set: { low: { value: .7 } }, note: { low: ['the first one waits', 'sand'] } },
         { hi: 'far in', hot: 'pi', note: { far: ['the fallback', 'sand'], in: ['the real cost', 'danger'] }, go: [['pi', 'msg']] }] },
-    { t: 'Prove it from outside', obj: { who: KATE, in: ZOE, hub: ['Live helper', 'container'], near: ['Smoke test', 'form', { rows: [r('answer'), r('attack'), r('8 more')] }], far: ['Fair question', 'docs'], low: ['Attack', 'person', { role: 'bot' }] },
+    { t: 'Two limits, one script, ten checks', obj: { who: KATE, in: ZOE, hub: ['Live helper', 'container'], near: ['Smoke test', 'form', { rows: [r('answer'), r('attack'), r('8 more')] }], far: ['Fair question', 'docs'], low: ['Attack', 'person', { role: 'bot' }] },
       links: [MW, IP, ['pn', 'near', 'hub', 'both', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'low', 'near', 'end', 'U']], at: { low: [null, [0, -72]] }, label: 'Zoe deploys one instance. A smoke test sends a fair question and an attack to the live helper. All ten checks pass, and Kate gets the link.',
       beats: [
         { hi: 'in hub', hot: 'pi', note: { hub: ['one instance', 'sand'] }, go: [['pi', 'heavy']] },
         { hi: 'near', hot: 'pn', note: { near: ['from outside', 'violet'] }, go: [['pn', 'req']] },
         { hi: 'far low', hot: 'nf nl pn', set: { near: { rows: [r('answer', 'ok'), r('attack', 'ok'), r('8 more')] } }, note: { far: ['cited answer', 'mint'], low: ['no payment', 'mint'] }, go: [['nf', 'req'], ['nl', 'poison'], ['pn', 'req', 1000]] },
-        { hi: 'near who', hot: 'mw', set: { near: { rows: [r('answer', 'ok'), r('attack', 'ok'), r('8 more', 'ok')] } }, note: { near: ['10 of 10', 'mint'] }, go: [['mw', 'back', 0, 1]] }] }
+        { hi: 'near who', hot: 'mw', set: { near: { rows: [r('answer', 'ok'), r('attack', 'ok'), r('8 more', 'ok')] } }, note: { near: ['10 of 10', 'mint'] }, go: [['mw', 'back', 0, 1]] }] },
+    { t: 'Do you need all this?', obj: { who: KATE, in: ZOE, hub: ['Helper', 'container'], near: ['Login', 'key'], far: ['Customers', 'person', { role: 'customer', cut: 'bob', hair: '#6B4A32', shirt: '#7C6FA8' }], low: ['Database', 'vdb'] },
+      links: [MW, IP, ['pn', 'near', 'hub', 'end', 'U'], ['nf', 'far', 'near', 'end', 'U'], ['nl', 'near', 'low', 'none', 'V']], label: 'A shared screen is enough to show the helper one time. One visitor needs the container. Real customers need a login and a database outside.',
+      beats: [
+        { hi: 'in who', hot: '', note: { in: ['shares the screen', 'mint'], hub: ['no server', 'sand'] } },
+        { hi: 'who hub', hot: 'mw', note: { in: null, hub: ['test data', 'mint'] }, go: [['mw', 'req']] },
+        { hi: 'far near low', hot: 'nf pn', note: { near: ['who are you?', 'violet'], low: ['outside, it stays', 'violet'] }, go: [['nf', 'req'], ['pn', 'req', 1000]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 

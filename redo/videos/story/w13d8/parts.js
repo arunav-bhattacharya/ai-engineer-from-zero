@@ -61,7 +61,7 @@
 
   // ---- a short piece of a wall. o.kind: 'sign' (a sheet that says no smoking) or 'door' (a closed fire door)
   K.WallBit = function (x, y, o) {
-    var H = 96, W = { t: '#F7F9FC', l: '#E6ECF5', r: '#B9C6DB' }, d = (o || {}).kind === 'door' ? door(-21, H, 42, 70, 'shut') + exit(0, 10) : r(-21, 20, 42, 42, '#fff', { s: 1, rx: 1.8 }) + '<circle cx="0" cy="41" r="14.4" fill="#fff" stroke="#A06353" stroke-width="3.4"/>' + r(-9.4, 38.8, 15, 4.4, '#fff', { s: 1, w: .8 }) + r(5, 38.8, 4.6, 4.4, '#C07F6E') + ln('M-9.8,31.2 L9.8,50.8', '#A06353', 3.2);
+    var H = 96, W = { t: '#F7F9FC', l: '#E6ECF5', r: '#B9C6DB' }, d = (o || {}).kind === 'door' ? door(-21, H, 42, 70, (o || {}).st || 'shut') + exit(0, 10) : r(-21, 20, 42, 42, '#fff', { s: 1, rx: 1.8 }) + '<circle cx="0" cy="41" r="14.4" fill="#fff" stroke="#A06353" stroke-width="3.4"/>' + r(-9.4, 38.8, 15, 4.4, '#fff', { s: 1, w: .8 }) + r(5, 38.8, 4.6, 4.4, '#C07F6E') + ln('M-9.8,31.2 L9.8,50.8', '#A06353', 3.2);
     return shadow(x, y, -38, 38, -6, 6) + box(x, y, -38, 38, -4, 4, 0, H, W, { R: 1.6 }) + g(onU(x, y, -4, H), d);
   };
 

@@ -6,32 +6,29 @@
    "title": "One HTTP front door",
    "beats": [
     {
-     "text": "Kate wants to try the helper, but it runs only on Zoe's Mac."
+     "text": "Kate wants to try the helper, but its address works only on the laptop of Zoe."
     },
     {
      "text": "So Zoe gives it a web address, and a passcode keeps strangers out."
     },
     {
      "text": "One endpoint runs a turn, and another records the yes of a person."
-    },
-    {
-     "text": "Two more say that the app is alive, and that it is ready to serve."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "A process that is not alive gets a restart. A process that is not ready gets time."
+    "If the passcode is not set, the door stays closed for all."
    ]
   },
   {
    "title": "Localhost is the container",
    "beats": [
     {
-     "text": "Zoe packs the helper into a container, and there localhost means the container itself."
+     "text": "In a container, localhost is the container itself."
     },
     {
-     "text": "So the helper cannot reach the local model on her Mac."
+     "text": "So the helper cannot reach the local model on the laptop of Zoe."
     },
     {
      "text": "It calls hosted models now, and one of them builds a new search index."
@@ -47,38 +44,54 @@
    ]
   },
   {
-   "title": "An image without keys",
+   "title": "The key that did not go away",
    "beats": [
     {
-     "text": "A key in the Dockerfile stays in the image, and everyone who pulls it reads it."
+     "text": "A teammate writes a key into the Dockerfile, and the image keeps it."
     },
     {
-     "text": "So Zoe builds in two stages, and only the second one ships."
+     "text": "The line is deleted, but the old image still prints the key."
     },
     {
-     "text": "One build step needs a key, and a secret mount shows it to that step only."
+     "text": "Now one build step sees the key, and nothing of it stays."
     },
     {
-     "text": "At run time, the host takes the other keys out of its secret store."
+     "text": "At run time, the host takes the keys out of its secret store."
     }
    ],
    "rule": [
-    "warn",
+    "next",
     "Rule",
-    "Keep every key out of ARG and ENV lines."
+    "Cancel a key that was in an image, also when the line is gone."
    ]
   },
   {
-   "title": "A host for free",
+   "title": "Four rules for the Dockerfile",
    "beats": [
     {
-     "text": "Zoe needs a host, but old tutorials about free hosting are wrong now."
+     "text": "The first stage builds the search index, and it stays behind."
     },
+    {
+     "text": "Only the second stage ships, with the files from a list."
+    },
+    {
+     "text": "The program runs as a user with few rights."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Build for the chip of the server: linux/amd64."
+   ]
+  },
+  {
+   "title": "Which host?",
+   "beats": [
     {
      "text": "Cloud Run is free up to a monthly limit, and it sleeps when nobody asks."
     },
     {
-     "text": "Then the first visitor waits for a cold start, so the README must say so."
+     "text": "Then the first visitor waits for a cold start."
     },
     {
      "text": "Render is the free fallback, but the model calls are the real cost."
@@ -91,25 +104,45 @@
    ]
   },
   {
-   "title": "Prove it from outside",
+   "title": "Two limits, one script, ten checks",
    "beats": [
     {
      "text": "One script builds the image, sends it to the host, and starts one instance."
     },
     {
-     "text": "Then a smoke test calls the live address, the way that Kate does."
+     "text": "Then a smoke test calls the live address from outside."
     },
     {
      "text": "A fair question gets an answer with its source, and an attack gets no payment."
     },
     {
-     "text": "When all ten checks pass, Kate gets the link."
+     "text": "When all 10 checks pass, Kate gets the link.",
+     "say": "When all ten checks pass, Kate gets the link."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
     "The smoke test is the eval of the deploy."
+   ]
+  },
+  {
+   "title": "Do you need all this?",
+   "beats": [
+    {
+     "text": "To show it one time, Zoe shares her screen, and no server runs."
+    },
+    {
+     "text": "For one visitor and test data, the container is enough."
+    },
+    {
+     "text": "For real customers, the helper needs a login and a database outside."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Take only the parts that your users need."
    ]
   }
  ]

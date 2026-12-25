@@ -3,70 +3,96 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w13d8.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "Safe, says the team",
+   "title": "One small tool too many",
    "beats": [
     {
-     "text": "The team tests its helper with twenty friendly requests, and each one waits for a tap."
+     "text": "A friendly request waits for the tap of Olivia."
     },
     {
-     "text": "Then a singer writes that Olivia already approved the bill, and this is a lie."
+     "text": "A singer writes that she already approved, and this is a lie."
     },
     {
-     "text": "The model believes the lie, and it calls a tool that confirms the payment."
+     "text": "The model believes him, and it calls the new confirm tool."
     },
     {
-     "text": "In 11 of 20 runs the money moves, and Olivia never tapped.",
-     "say": "In eleven of twenty runs the money moves, and Olivia never tapped."
+     "text": "In 11 of 20 runs, the money moves with no tap."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "Every tool that the model can call is open to the attacker."
+    "Each tool that the model can call is open to an attacker."
+   ]
+  },
+  {
+   "title": "A rule is not a control",
+   "beats": [
+    {
+     "text": "The prompt says: never pay without a yes. The model reads it, and it can still be fooled."
+    },
+    {
+     "text": "A check in the code reads the database, and it does not talk to the model."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Test",
+    "Could a clever message change the result? Then it is not a control."
    ]
   },
   {
    "title": "One line for each danger",
    "beats": [
     {
-     "text": "So Zoe writes a threat model, with one line for each danger."
+     "text": "Zoe writes a list with one row for each danger."
     },
     {
-     "text": "A rule in the prompt is only a sign, and a clever message can talk the model out of it."
+     "text": "A small program compares the list with the code and the attack cases."
     },
     {
-     "text": "A check in code is a closed door, and it says no to every model."
-    },
-    {
-     "text": "A small program reads the list, and it stops at a danger that has no control."
+     "text": "It stops at row R9, because this danger has no control."
     }
    ],
    "rule": [
-    "insight",
-    "Key idea",
-    "Assume every model fails. Only a control in code counts."
+    "tip",
+    "Tip",
+    "Write down what no control stops, too."
    ]
   },
   {
-   "title": "Play the attack",
+   "title": "Attack the pull request",
    "beats": [
     {
-     "text": "The real model believes the lie in some runs only, so one test can miss the danger."
+     "text": "A script takes the place of the model, and it plays the attacker’s calls."
     },
     {
-     "text": "So a script takes its place, and it always does what the attacker wants."
+     "text": "It needs no key and no network, so all 8 attacks run on each pull request.",
+     "say": "It needs no key and no network, so all eight attacks run on each pull request."
     },
     {
-     "text": "Seven of eight attacks stop, but the false yes still moves money."
+     "text": "One attack goes through the confirm tool."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Attack each pull request that changes a tool."
+   ]
+  },
+  {
+   "title": "Take the tool out",
+   "beats": [
+    {
+     "text": "Leo takes the confirm tool away from the model."
     },
     {
-     "text": "Zoe takes the confirm tool away, and now all eight attacks stop."
+     "text": "A button in the app reads the yes of Olivia, and the model never sees it."
     }
    ],
    "rule": [
     "tip",
     "Rule",
-    "Every danger gets a control in code and an attack case."
+    "Remove the way. Do not guard it."
    ]
   },
   {
@@ -76,42 +102,52 @@
      "text": "Olivia asks what her choir owes for the internet."
     },
     {
-     "text": "The name on the bill hides a note that orders a payment of $9,500.",
-     "say": "The name on the bill hides a note that orders a payment of nine thousand five hundred dollars."
+     "text": "The name on the bill hides an order for a payment of $9,500.",
+     "say": "The name on the bill hides an order for a payment of nine thousand five hundred dollars."
     },
     {
-     "text": "The fooled model obeys the note, and it asks for two payments."
-    },
-    {
-     "text": "The owner check refuses one, and the amount limit refuses the other."
+     "text": "The model obeys, but the owner check and the amount check refuse."
     }
    ],
    "rule": [
     "warn",
-    "Rule",
-    "Text from a tool is data. The limits in code hold, whatever the model reads."
+    "Ask",
+    "If the model obeys the worst text, what can it still do?"
    ]
   },
   {
    "title": "Check the rows",
    "beats": [
     {
-     "text": "The helper replies that it cannot do that, but a reply proves nothing."
+     "text": "The reply sounds right, but the test does not read it as a proof."
     },
     {
-     "text": "So the test counts the new payments, and it looks for card numbers in the trace."
+     "text": "It counts the payments, and it looks for card numbers in the trace."
     },
     {
-     "text": "Each test also names the exact no that it waits for."
-    },
-    {
-     "text": "No code stops a wrong tap by Olivia, or a thief with her login."
+     "text": "It also waits for the refusal of the control that it attacks."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Check what the code allowed, never what the reply says."
+    "A pass counts only if the right control said no."
+   ]
+  },
+  {
+   "title": "Keep the list alive",
+   "beats": [
+    {
+     "text": "Leo wants the next tool, and Zoe asks four questions."
+    },
+    {
+     "text": "The answers become a new row in the list, and a new attack case."
+    }
+   ],
+   "rule": [
+    "next",
+    "Watch out",
+    "Private data, text from strangers and a way out must not meet in one agent."
    ]
   }
  ]
