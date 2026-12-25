@@ -18,24 +18,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One yes, two messages |  | 33 s |
-| 2 | Who sent the second message? |  | 32 s |
-| 3 | What a framework packs |  | 31 s |
-| 4 | The furnished flat |  | 26 s |
-| 5 | The flat is the framework |  | 26 s |
-| 6 | LangGraph: steps with a pause |  | 27 s |
-| 7 | It starts again from the first line |  | 32 s |
-| 8 | One step for each action |  | 30 s |
-| 9 | A text that you did not write |  | 34 s |
-| 10 | The library of OpenAI |  | 27 s |
-| 11 | The library of Claude |  | 29 s |
-| 12 | For Java and Kotlin |  | 31 s |
-| 13 | What stays with you |  | 33 s |
-| 14 | Framework, or your own loop? |  | 31 s |
-| 15 | Dos and don'ts |  | 30 s |
-| 16 | The whole picture, and your turn |  | 28 s |
+| 1 | One yes, two messages |  | 34 s |
+| 2 | Who sent the second message? |  | 33 s |
+| 3 | What a framework packs |  | 32 s |
+| 4 | The furnished flat |  | 27 s |
+| 5 | The flat is the framework |  | 27 s |
+| 6 | LangGraph: steps with a pause |  | 28 s |
+| 7 | It starts again from the first line |  | 33 s |
+| 8 | One step for each action |  | 31 s |
+| 9 | A text that you did not write |  | 35 s |
+| 10 | The library of OpenAI |  | 28 s |
+| 11 | The library of Claude |  | 30 s |
+| 12 | For Java and Kotlin |  | 32 s |
+| 13 | What stays with you |  | 34 s |
+| 14 | Framework, or your own loop? |  | 32 s |
+| 15 | Dos and don'ts |  | 32 s |
+| 16 | The whole picture, and your turn |  | 29 s |
 
-Total: about 7:58.
+Total: about 8:18.
 
 ### 1. One yes, two messages
 

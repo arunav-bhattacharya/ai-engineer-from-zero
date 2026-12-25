@@ -22,7 +22,8 @@
     s += t.sheet(330, 58, 330, 132, 'Your bill app', { on: 1, off: 5, wait: '@message' }, 0) + t.words(361, 122, 32, ['Pay $84.20 to City Power?'.replace(' to City Power', '')], { on: 1, off: 5, wait: '@pay' });
     s += t.says(410, 222, ['Yes'], { on: 2, off: 5, wait: '@yes' }, { size: 32, tail: 30 });
     s += t.sheet(330, 326, 330, 132, 'Your bill app', { on: 2, off: 5, wait: '@same' }, 0) + t.words(361, 390, 32, ['Pay $84.20?'], { on: 2, off: 5, wait: '@same+200' }) + t.stamp(566, 304, 'Again', { on: 2, off: 5, wait: '@again' });
-    s += t.note(496, 520, 'Did it work?', { on: 3, off: 5, wait: '@work' });
+    s += t.says(410, 492, ['Did it work?'], { on: 3, off: 5, wait: '@work' }, { size: 30, tail: 34 });
+    s += t.sheet(700, 520, 330, 118, 'Support team', { on: 3, off: 5, wait: '@support' }, 0) + t.words(731, 584, 30, ['A call comes in'], { on: 3, off: 5, wait: '@support' });
     s += t.name(84, 96, ['Agent', 'frameworks'], ['An agent in a few lines,', 'and choices that you do not see'], { on: 5, wait: '@framework' }, '@lines', 96);
     s += t.promise(92, 482, [['What they do', '@do'], ['What they hide', '@hide'], ['When you need none', '@none']], 6);
     var NO = { x: 0, y: 0, o: 0 }, foot = function (P) { return { x: 640 + (P.x - 640) * 1.2 + 14, y: 640, z: -300 }; }, on = function (P, x, y, z, s) { return Object.assign(t.on(P, { x: x, y: y, z: z }), { s: s === undefined ? .96 : s }); };

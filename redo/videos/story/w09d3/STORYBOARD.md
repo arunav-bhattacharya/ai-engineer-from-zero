@@ -21,24 +21,24 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Two halves that do not meet |  | 40 s |
-| 2 | The two halves |  | 25 s |
-| 3 | Two painters |  | 23 s |
-| 4 | One wrong pipe |  | 28 s |
-| 5 | The names in the app |  | 26 s |
-| 6 | Ten tries with two workers |  | 25 s |
-| 7 | One agent, or one agreement |  | 30 s |
-| 8 | Work without a wall |  | 24 s |
-| 9 | The checker is code |  | 39 s |
-| 10 | When a team helps |  | 27 s |
-| 11 | A mistake moves on |  | 29 s |
-| 12 | A brief in four parts |  | 23 s |
-| 13 | The price of a team |  | 26 s |
-| 14 | When to use a team |  | 35 s |
-| 15 | Dos and don'ts |  | 34 s |
-| 16 | The whole picture, and your turn |  | 33 s |
+| 1 | Two halves that do not meet |  | 42 s |
+| 2 | The two halves |  | 26 s |
+| 3 | Two painters |  | 24 s |
+| 4 | One wrong pipe |  | 29 s |
+| 5 | The names in the app |  | 27 s |
+| 6 | Ten tries with two workers |  | 27 s |
+| 7 | One agent, or one agreement |  | 31 s |
+| 8 | Work without a wall |  | 25 s |
+| 9 | The checker is code |  | 41 s |
+| 10 | When a team helps |  | 28 s |
+| 11 | A mistake moves on |  | 30 s |
+| 12 | A brief in four parts |  | 24 s |
+| 13 | The price of a team |  | 27 s |
+| 14 | When to use a team |  | 37 s |
+| 15 | Dos and don'ts |  | 35 s |
+| 16 | The whole picture, and your turn |  | 35 s |
 
-Total: about 7:47.
+Total: about 8:06.
 
 ### 1. Two halves that do not meet
 

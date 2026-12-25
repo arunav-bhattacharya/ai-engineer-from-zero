@@ -1,4 +1,4 @@
-/* w12d1 · Pick and scope the project: the stage is the map of the page. Six steps, with the names and the order of the six parts
+/* w12d1 · Pick and scope the project: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
    (content/w12d1.tour.json). The helper is the hub, and Zoe (`who`) builds it. The upper left (`doc`), the lower left (`low`) and
    the lower right (`right`) show what the step adds: the reviewer, the jobs, the chain of steps, the two pages, the numbers, the data. */
 (function () {
@@ -7,9 +7,9 @@
     wide: { viewBox: [-248, -204, 492, 360], hub: [0, -28], who: [148, -102], doc: [-126, -91], low: [-126, 35], right: [126, 35], ask: [-126, -170, 170, 'bl'] },
     phone: { viewBox: [-188, -200, 372, 384], hub: [0, -10], who: [124, -72], doc: [-112, -66], low: [-112, 46], right: [112, 46], ask: [-100, -146, 170, 'bl'] }
   };
-  var STEPS = ['What a reviewer looks for', 'Three jobs from old parts', 'Small on purpose', 'Two pages before code', 'A number for each metric', 'Fake data only']
+  var STEPS = ['What a reviewer looks for', 'Three jobs from old parts', 'Small on purpose', 'Two pages before code', 'A number for each metric', 'Fake data only', 'How much scope, and dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [4, 4, 4, 4, 4, 4];
+  var NB = [4, 4, 4, 4, 4, 4, 3];
   var ORDER = ['doc', 'who', 'hub', 'low', 'right'], GEO = { Layers: 'slab', Fake: 'table' }, NAMEDY = { Odds: -18 };
   var ALWAYS = { who: ['Person', 'Zoe', { role: 'engineer', cut: 'afro', hair: '#1F1B1A', shirt: '#8A8F5C', skin: 'dark', wears: 'hoodie' }], hub: ['App', 'Bill helper', {}] };
   // the three levels of the numbers: three slabs, one above the other
@@ -47,7 +47,12 @@
       links: [hw, ['lh', 'low', 'hub'], ['rh', 'right', 'hub']], hot: [[], ['lh'], ['lh'], ['rh']], hi: [['doc'], ['low'], ['low'], ['right']],
       notes: [[0, 'doc', 'keep it out', 'danger', null, TOP, TOP], [1, 'low', 'made up', 'violet', 1], [2, 'low', 'same in each run', 'mint'], [3, 'right', 'only 4 digits', 'mint']],
       go: [[], [['lh', 'msg']], [['lh', 'msg']], [['rh', 'msg']]],
-      label: 'The real data stays out, with no line to the helper. The papers, the users and the bills are made up, and only four digits of a test card go in.' }
+      label: 'The real data stays out, with no line to the helper. The papers, the users and the bills are made up, and only four digits of a test card go in.' },
+    { doc: ['Docs', 'One sentence', {}], low: ['Form', 'Scope', { rows: [{ label: 'jobs', mark: 'ok' }, { label: 'numbers', mark: 'ok' }, { label: 'out', mark: 'ok' }] }, [], 1], right: ['Gate', 'Guardrails', { state: 'closed' }, [], 2],
+      links: [hw, ['dh', 'doc', 'hub'], ['lh', 'low', 'hub'], ['rh', 'hub', 'right']], hot: [['dh'], ['lh'], ['rh']], hi: [['doc'], ['low'], ['right']],
+      notes: [[0, 'doc', 'a try of one day', 'mint', null, TOP, TOP], [1, 'low', 'others wait', 'violet'], [2, 'right', 'money, private data', 'sand']],
+      go: [[['dh', 'msg']], [['lh', 'msg']], [['rh', 'req']]],
+      label: 'A try of one day needs one sentence. A feature that others wait for needs the scope. Money or private data also need guardrails and a person who says yes.' }
   ];
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;

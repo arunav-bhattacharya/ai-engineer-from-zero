@@ -21,23 +21,23 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The fault that nobody reported |  | 37 s |
-| 2 | What the dashboard shows |  | 34 s |
-| 3 | The plates come back |  | 28 s |
-| 4 | What each part means |  | 18 s |
-| 5 | How to ask for a vote |  | 30 s |
-| 6 | What people do |  | 30 s |
-| 7 | Wait for several signals |  | 29 s |
-| 8 | The next message is a judge |  | 27 s |
-| 9 | A small script finds the repeat |  | 33 s |
-| 10 | Who gives a vote? |  | 29 s |
-| 11 | One hundred percent in one night |  | 33 s |
-| 12 | From a signal to a test |  | 32 s |
-| 13 | Which feedback do you need? |  | 28 s |
-| 14 | Dos and don’ts |  | 42 s |
-| 15 | The whole picture, and your turn |  | 31 s |
+| 1 | The fault that nobody reported |  | 39 s |
+| 2 | What the dashboard shows |  | 35 s |
+| 3 | The plates come back |  | 29 s |
+| 4 | What each part means |  | 19 s |
+| 5 | How to ask for a vote |  | 31 s |
+| 6 | What people do |  | 32 s |
+| 7 | Wait for several signals |  | 31 s |
+| 8 | The next message is a judge |  | 28 s |
+| 9 | A small script finds the repeat |  | 34 s |
+| 10 | Who gives a vote? |  | 30 s |
+| 11 | One hundred percent in one night |  | 35 s |
+| 12 | From a signal to a test |  | 33 s |
+| 13 | Which feedback do you need? |  | 29 s |
+| 14 | Dos and don’ts |  | 43 s |
+| 15 | The whole picture, and your turn |  | 33 s |
 
-Total: about 7:41.
+Total: about 8:00.
 
 ### 1. The fault that nobody reported
 

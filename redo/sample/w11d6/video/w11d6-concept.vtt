@@ -6,269 +6,269 @@ A customer takes a photo of a paper bill, and a bill app pays it.
 00:00:05.840 --> 00:00:08.522
 The bill says eighty-four dollars and twenty cents.
 
-00:00:09.222 --> 00:00:13.776
+00:00:09.422 --> 00:00:13.976
 To save time and money, the app makes the photo very small before a model reads it.
 
-00:00:14.476 --> 00:00:20.055
+00:00:14.676 --> 00:00:20.255
 Now nobody can read the last digit. But the model does not say so. It writes twenty-nine cents.
 
-00:00:20.755 --> 00:00:25.415
+00:00:20.955 --> 00:00:25.615
 The answer looks normal, no error comes, and the app pays the wrong amount.
 
-00:00:26.115 --> 00:00:31.673
+00:00:26.315 --> 00:00:31.873
 A model that takes images or audio as input, and not only text, is a multimodal model.
 
-00:00:32.373 --> 00:00:37.081
+00:00:32.573 --> 00:00:37.281
 You learn how it sees a photo, how it hears a call, and how to check what it says.
 
-00:00:39.281 --> 00:00:44.971
+00:00:39.481 --> 00:00:45.171
 Olivia is the developer of this app, and support sends her a report: wrong amount from a photo.
 
-00:00:45.671 --> 00:00:49.255
+00:00:45.871 --> 00:00:49.455
 She opens the saved photo. It is only one hundred pixels wide.
 
-00:00:49.955 --> 00:00:55.627
+00:00:50.155 --> 00:00:55.827
 Then she opens the answer of the model. It is JSON, and the amount is a number.
 
-00:00:56.327 --> 00:00:59.787
+00:00:56.527 --> 00:00:59.987
 So her code saw no problem, because it checked only the form.
 
-00:01:00.487 --> 00:01:05.561
+00:01:00.687 --> 00:01:05.761
 She needs to know three things: what the model sees, how small a photo can be, and what to check.
 
-00:01:07.761 --> 00:01:12.263
+00:01:07.961 --> 00:01:12.463
 A language model reads tokens, small units of input, and you pay for each one.
 
-00:01:12.963 --> 00:01:17.381
+00:01:13.163 --> 00:01:17.581
 A photo has no words. So a part of the model cuts it into small squares.
 
-00:01:18.081 --> 00:01:21.496
+00:01:18.281 --> 00:01:21.696
 It turns each square into a list of numbers, and that is one token.
 
-00:01:22.196 --> 00:01:26.216
+00:01:22.396 --> 00:01:26.416
 For Claude, a square is twenty-eight pixels wide and twenty-eight pixels high.
 
-00:01:26.916 --> 00:01:32.587
+00:01:27.116 --> 00:01:32.787
 So a photo of one thousand by one thousand pixels costs about one thousand three hundred tokens.
 
-00:01:34.787 --> 00:01:38.277
+00:01:34.987 --> 00:01:38.477
 Olivia knows this from a copy shop that prints a large poster.
 
-00:01:38.977 --> 00:01:43.679
+00:01:39.177 --> 00:01:43.879
 The poster goes on many small sheets, side by side, and she pays for each sheet.
 
-00:01:44.379 --> 00:01:47.973
+00:01:44.579 --> 00:01:48.173
 A smaller poster needs fewer sheets, so it costs less.
 
-00:01:48.673 --> 00:01:52.899
+00:01:48.873 --> 00:01:53.099
 But if the poster is as small as a stamp, nobody can read the small print.
 
-00:01:53.599 --> 00:01:57.193
+00:01:53.799 --> 00:01:57.393
 Then the person at the counter tells her: I cannot read this.
 
-00:01:59.393 --> 00:02:05.864
+00:01:59.593 --> 00:02:06.064
 Now the same in the app. The poster is the photo, and each sheet is one square, so one token.
 
-00:02:06.564 --> 00:02:09.228
+00:02:06.764 --> 00:02:09.428
 The price of all sheets is the price in tokens.
 
-00:02:09.928 --> 00:02:12.147
+00:02:10.128 --> 00:02:12.347
 The stamp is a photo that is too small.
 
-00:02:12.847 --> 00:02:18.410
+00:02:13.047 --> 00:02:18.610
 One thing is different: the model does not tell you that it cannot read. It writes a number.
 
-00:02:20.610 --> 00:02:25.045
+00:02:20.810 --> 00:02:25.245
 A phone photo is about four thousand pixels wide, much larger than a model needs.
 
-00:02:25.745 --> 00:02:31.686
+00:02:25.945 --> 00:02:31.886
 So Claude makes it smaller first. On older models, it costs about one thousand six hundred tokens.
 
-00:02:32.386 --> 00:02:36.899
+00:02:32.586 --> 00:02:37.099
 The newer models see more detail, and the same photo costs about four thousand seven hundred.
 
-00:02:37.599 --> 00:02:42.715
+00:02:37.799 --> 00:02:42.915
 Our small local model does not make it smaller. There, it costs almost twelve thousand tokens.
 
-00:02:43.415 --> 00:02:46.329
+00:02:43.615 --> 00:02:46.529
 So count the tokens of your own model before you send many photos.
 
-00:02:48.529 --> 00:02:51.852
+00:02:48.729 --> 00:02:52.052
 The photo goes from the phone to your server, and the server makes it smaller.
 
-00:02:52.552 --> 00:02:55.628
+00:02:52.752 --> 00:02:55.828
 Then the code builds one message with two parts.
 
-00:02:56.328 --> 00:03:01.312
+00:02:56.528 --> 00:03:01.512
 The image comes first, and the question comes second. The Claude docs say that this works best.
 
-00:03:02.012 --> 00:03:08.554
+00:03:02.212 --> 00:03:08.754
 The request is JSON, and JSON is text. So the image travels as text, in base sixty-four.
 
-00:03:09.254 --> 00:03:12.761
+00:03:09.454 --> 00:03:12.961
 The question names the values that you need: the company, the date, and the amount.
 
-00:03:13.461 --> 00:03:18.246
+00:03:13.661 --> 00:03:18.446
 And it asks for JSON, with null for each value that the model cannot read.
 
-00:03:20.446 --> 00:03:25.573
+00:03:20.646 --> 00:03:25.773
 Olivia writes a small script. It sends the bill in different sizes to our small local model.
 
-00:03:26.273 --> 00:03:31.713
+00:03:26.473 --> 00:03:31.913
 The full phone photo is too large for our computer. Four of five tries stop with an error.
 
-00:03:32.413 --> 00:03:37.120
+00:03:32.613 --> 00:03:37.320
 At one thousand pixels, the answer comes after two or three seconds, and it is right.
 
-00:03:37.820 --> 00:03:41.877
+00:03:38.020 --> 00:03:42.077
 At one hundred and fifty pixels, ten of ten answers are still right.
 
-00:03:42.577 --> 00:03:45.485
+00:03:42.777 --> 00:03:45.685
 At one hundred pixels, only one of ten is right.
 
-00:03:46.185 --> 00:03:51.540
+00:03:46.385 --> 00:03:51.740
 So smaller is faster, but only down to a limit. Stay far above the limit of your own photos.
 
-00:03:53.740 --> 00:03:58.150
+00:03:53.940 --> 00:03:58.350
 Look at the nine wrong answers. One of them says eighty-four dollars and twenty-nine cents.
 
-00:03:58.850 --> 00:04:04.614
+00:03:59.050 --> 00:04:04.814
 Each one is good JSON with a number. No answer is null, although the question asks for it.
 
-00:04:05.314 --> 00:04:07.296
+00:04:05.514 --> 00:04:07.496
 So a check of the form finds nothing.
 
-00:04:07.996 --> 00:04:13.172
+00:04:08.196 --> 00:04:13.372
 Olivia asks a second, larger model. It writes twenty-nine cents too, ten times of ten.
 
-00:04:13.872 --> 00:04:15.807
+00:04:14.072 --> 00:04:16.007
 So two equal answers prove nothing.
 
-00:04:18.007 --> 00:04:23.250
+00:04:18.207 --> 00:04:23.450
 The photo shows which bill the customer means. But the power company already sent a record of it.
 
-00:04:23.950 --> 00:04:29.312
+00:04:24.150 --> 00:04:29.512
 So the new code compares two numbers: the amount from the photo, and the amount in the record.
 
-00:04:30.012 --> 00:04:32.196
+00:04:30.212 --> 00:04:32.396
 If they are the same, the app goes on.
 
-00:04:33.496 --> 00:04:39.651
+00:04:33.696 --> 00:04:39.851
 If they are different, or no record exists, the app asks the customer, and no money moves.
 
-00:04:40.351 --> 00:04:43.698
+00:04:40.551 --> 00:04:43.898
 In our test with the small photo, this check stopped each wrong amount.
 
-00:04:45.898 --> 00:04:51.256
+00:04:46.098 --> 00:04:51.456
 Customers also call. For this, you need another kind of model: speech to text.
 
-00:04:51.956 --> 00:04:56.008
+00:04:52.156 --> 00:04:56.208
 It writes down the words, and after that, your app works with normal text.
 
-00:04:56.708 --> 00:04:59.851
+00:04:56.908 --> 00:05:00.051
 Whisper is such a model, and it can run on your own computer.
 
-00:05:00.551 --> 00:05:05.702
+00:05:00.751 --> 00:05:05.902
 It turns the sound into a picture of the tones. Then it writes the text, token by token.
 
-00:05:06.402 --> 00:05:10.665
+00:05:06.602 --> 00:05:10.865
 A call of ten seconds needs about one second, when the model is already loaded.
 
-00:05:12.865 --> 00:05:16.868
+00:05:13.065 --> 00:05:17.068
 One customer reads a card number aloud, digit by digit.
 
-00:05:17.568 --> 00:05:21.532
+00:05:17.768 --> 00:05:21.732
 Your app must hide this number before a model or a log gets the text.
 
-00:05:22.232 --> 00:05:26.267
+00:05:22.432 --> 00:05:26.467
 But Whisper hears the first four as a word, and it writes: for.
 
-00:05:27.867 --> 00:05:31.920
+00:05:28.067 --> 00:05:32.120
 Now the text has only fifteen digits, and the old code looks for sixteen.
 
-00:05:32.620 --> 00:05:35.841
+00:05:32.820 --> 00:05:36.041
 So it finds no card number, and the digits go into the log.
 
-00:05:38.041 --> 00:05:42.882
+00:05:38.241 --> 00:05:43.082
 We tested thirty-two transcripts, the texts of calls that we made with computer voices.
 
-00:05:43.582 --> 00:05:46.381
+00:05:43.782 --> 00:05:46.581
 The old code left card digits in twenty-three of them.
 
-00:05:47.081 --> 00:05:52.875
+00:05:47.281 --> 00:05:53.075
 The new code looks for each run of twelve digits or more. So it also finds a run of fifteen.
 
-00:05:53.575 --> 00:05:57.064
+00:05:53.775 --> 00:05:57.264
 It hides the full run, and keeps only the last four digits.
 
-00:05:57.764 --> 00:06:00.444
+00:05:57.964 --> 00:06:00.644
 It left no card number in any of the thirty-two.
 
-00:06:02.644 --> 00:06:06.740
+00:06:02.844 --> 00:06:06.940
 If your app must also speak, three stages run, one after the other.
 
-00:06:07.440 --> 00:06:13.134
+00:06:07.640 --> 00:06:13.334
 Speech to text writes the words. The language model finds a reply. Text to speech reads it aloud.
 
-00:06:13.834 --> 00:06:16.906
+00:06:14.034 --> 00:06:17.106
 In our test, a customer waits about three seconds for all three.
 
-00:06:17.606 --> 00:06:22.905
+00:06:17.806 --> 00:06:23.105
 And the reply can be wrong too. In one test, the bot said that a bill was paid.
 
-00:06:23.605 --> 00:06:28.604
+00:06:23.805 --> 00:06:28.804
 But this bot had no tool that pays. So check a spoken reply like a written one.
 
-00:06:30.804 --> 00:06:32.752
+00:06:31.004 --> 00:06:32.952
 When do you send an image to a model?
 
-00:06:33.452 --> 00:06:39.164
+00:06:33.652 --> 00:06:39.364
 Can your code read the text directly, for example from a web page? Then send the text.
 
-00:06:39.864 --> 00:06:46.196
+00:06:40.064 --> 00:06:46.396
 Is it a photo, a scan or a drawing? Then send the image, and check each value that matters.
 
-00:06:46.896 --> 00:06:51.142
+00:06:47.096 --> 00:06:51.342
 Is it speech? Then turn it into text first, and hide the private numbers.
 
-00:06:51.842 --> 00:06:56.740
+00:06:52.042 --> 00:06:56.940
 And if photos or calls must stay in your company, take a model that runs on your own computers.
 
-00:06:58.940 --> 00:07:03.091
+00:06:59.140 --> 00:07:03.291
 Do cut the photo to the part that you need, and make it smaller.
 
-00:07:03.791 --> 00:07:07.079
+00:07:03.991 --> 00:07:07.279
 Do put the image first, and name the values in the question.
 
-00:07:07.779 --> 00:07:10.915
+00:07:07.979 --> 00:07:11.115
 Do compare each amount with a trusted record.
 
-00:07:11.615 --> 00:07:16.574
+00:07:11.815 --> 00:07:16.774
 Do hide each long run of digits before a model or a log gets the text.
 
-00:07:17.274 --> 00:07:22.660
+00:07:17.474 --> 00:07:22.860
 Do not send the full photo from the phone. It is slow, and it can show a card number.
 
-00:07:23.360 --> 00:07:26.330
+00:07:23.560 --> 00:07:26.530
 Do not trust an answer because it has the right form.
 
-00:07:27.030 --> 00:07:30.152
+00:07:27.230 --> 00:07:30.352
 And do not ask two times and call it a proof.
 
-00:07:32.352 --> 00:07:33.983
+00:07:32.552 --> 00:07:34.183
 Look at the whole picture one more time.
 
-00:07:34.683 --> 00:07:40.522
+00:07:34.883 --> 00:07:40.722
 A photo becomes squares, and a call becomes text. The model reads both as tokens.
 
-00:07:41.222 --> 00:07:46.987
+00:07:41.422 --> 00:07:47.187
 The result can be wrong, and still look right. So your code checks it before something happens.
 
-00:07:47.687 --> 00:07:50.086
+00:07:47.887 --> 00:07:50.286
 Now read the bill of this lesson with the script.
 
-00:07:50.786 --> 00:07:54.408
+00:07:50.986 --> 00:07:54.608
 Then make it smaller, step by step, until the amount is wrong.
 
-00:07:55.108 --> 00:07:58.727
+00:07:55.308 --> 00:07:58.927
 And look at the check of the form: it still says that all is fine.

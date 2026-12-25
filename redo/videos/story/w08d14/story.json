@@ -2,262 +2,288 @@
  "slug": "w08d14-concept",
  "lesson": "w08d14",
  "title": "Harness, loop and graph",
- "claim": "Write what done means, add one layer at a time, and test your checker on answers that a person judged.",
- "idea": "The assistant of Emma's bill app gives the right amount and the wrong company, and the automatic check says yes. A cake shop has the same problem with a wedding cake for Emma's café. It starts with an order form, and then it adds one layer at a time: a kitchen, a helper who sends a wrong cake back, a fixed order of people, and the look of the owner. The helper also makes mistakes, so the owner tests the helper on ten cakes that he already judged.",
+ "claim": "Write down what done means, add one part around the model at a time, and test your check on answers that a person marked.",
+ "idea": "The agent of a bill app gives the right amount and the wrong company, and the check says yes. Helen builds the agent again in order: a contract, a harness, a loop, a graph and a gate, and she tests the check itself. The comparison comes one time: a cake shop with an order form.",
  "map": [
   [
-   "The model",
-   "The baker"
+   "The order form",
+   "The run contract"
   ],
   [
-   "The run contract",
-   "The order form"
+   "The kitchen",
+   "The harness"
   ],
   [
-   "The harness: tools, limits, permissions",
-   "The kitchen: oven, timer, closed box with nuts"
+   "The helper who sends a cake back",
+   "The loop"
   ],
   [
-   "The check and the loop",
-   "The helper, who compares the cake with the form and sends a wrong one back"
-  ],
-  [
-   "The graph",
-   "The fixed order: baker, decorator, packer"
-  ],
-  [
-   "The approval gate",
-   "The look of the owner at each wedding cake"
-  ],
-  [
-   "A right field and a wrong sentence",
-   "Three ticks on the form, and the words Happy birthday on a wedding cake"
-  ],
-  [
-   "The labeled answers",
-   "Ten photos of cakes that the owner already judged"
+   "Baker, decorator, packer",
+   "The graph"
   ]
  ],
  "limits": [
-  "A finished cake stays the same, but a model writes a new answer in each run. Step 14 says it.",
-  "The words of the vendors, the 1,000 simulated runs, the threshold of the judge and the method for 100 labels are only in the lesson.",
-  "The bills and payments are example data of the course. The five numbers of the helper are example numbers. All other numbers are from the lesson and its lab."
+  "The cake shop is in step 3, and step 4 gives each part its place. All other steps show software.",
+  "A finished cake stays the same, but a model writes a new answer in each run.",
+  "The bills and payments are example data. The three names harness, loop and graph are a way to look at agents, not a standard."
  ],
- "poster": "5.4",
+ "sources": {
+  "contract, three ends": "w08/run_contract.py",
+  "two attempts": "w08/run_contract.py, seed 3",
+  "ten runs with and without the names": ".work/story/w08d14/lab/pair.py (qwen3.5:4b)",
+  "14, 6, 8, 12": "w08/verifier_grid.py",
+  "three of the twelve": ".work/story/w08d14/lab/sentence_check.py",
+  "judge": "w08/verifier_grid.py --ollama (qwen3.5:4b), three runs: 19, 15, 16 bad stopped; 13, 11, 11 good accepted",
+  "the order of the layers": "Building effective agents, Anthropic; A practical guide to building agents, OpenAI"
+ },
+ "poster": "11.5",
+ "say": {},
  "fine": [
   "wedding",
   "missing",
   "building",
   "nothing",
-  "something"
+  "something",
+  "everything",
+  "morning"
  ],
  "steps": [
   {
    "title": "The right amount, the wrong company",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Emma with her phone and the chat. The answer says City Power. At the right the bill of Metro Water, and the automatic check with its ticks.",
+   "picture": "A customer with a phone. At the right, a floor: the answer of the agent as a block, a gate with the check, and two boxes at the end: Metro Water and City Power. The gate turns green, and the money block goes to City Power. At the name of the topic, three solid layers come together around the model.",
+   "open": {
+    "problem": "An answer has the right amount and the wrong company, the automatic check says yes, and the customer pays the wrong company.",
+    "topic": "Harness, loop and graph",
+    "promise": "You write down what done means, add one part at a time, and test the check itself."
+   },
    "lines": [
-    "Emma pays the water bill of her café with an app, and she asks its assistant about it.",
-    "Did my payment go through, and how much do I still owe?",
-    "The assistant says: it failed, so pay forty-one dollars and seventy-five cents to City Power.",
-    "The amount is right, but this bill comes from Metro Water.",
-    "The app checks each answer before Emma sees it, and this check said yes."
+    "A customer asks your app: did my payment for the water go through?",
+    "The agent answers: it failed, so pay forty-one dollars and seventy-five cents to City Power.",
+    "Your check looks at the format, the status, the amount and the sources.",
+    "All four are correct, so the check says yes, and the customer sees the answer.",
+    "But this water comes from Metro Water, so the money goes to the wrong company.",
+    "In this lesson, you build an agent from three parts: a harness, a loop and a graph.",
+    "You write down what done means, add one part at a time, and test the check itself."
+   ]
+  },
+  {
+   "title": "Where to start?",
+   "picture": "Helen at the left. Her parts as solid blocks: the model, two tools, the check. Under them, the open question.",
+   "lines": [
+    "Helen is a developer, and she finds this answer in the log of her app.",
+    "Her agent is a model, together with the code around it.",
+    "The code gives the model two tools: one reads a payment, and one reads a bill.",
+    "Then a check in code reads the answer, before the customer sees it.",
+    "But nobody wrote down what a correct answer is.",
+    "So where does Helen start, and which part comes next?"
    ]
   },
   {
    "title": "A cake for a wedding",
-   "beat": "MAP",
-   "shows": "Cake shop",
-   "picture": "The cake shop: the kitchen, the owner, and later the baker. Emma orders. At the right the order form fills line by line.",
+   "picture": "The cake shop with the kitchen, the baker, the helper, the decorator and the packer. At the right, the order form with three lines.",
    "lines": [
-    "How do you build an app that stops such an answer?",
     "A cake shop has the same problem, because a wrong cake must not leave the shop.",
-    "Emma orders a wedding cake there, for a party in her café.",
-    "The owner does not start with the oven. He starts with an order form.",
-    "Three layers, the names Lucy and Paul, and no nuts.",
-    "Now the baker knows when this cake is done."
+    "So the owner writes an order form first: three layers, two names, and no nuts.",
+    "The baker has a kitchen, with an oven, a timer, and a closed box for the nuts.",
+    "A helper compares each cake with the form, and sends a wrong one back.",
+    "Then the cake goes to the decorator, and after that to the packer, always in this order."
    ]
   },
   {
-   "title": "The run contract",
-   "beat": "TERM",
-   "shows": "Both",
-   "picture": "At the left the baker and the order form with their real names. At the right the real contract in code, line by line.",
+   "title": "What each part means",
+   "picture": "A table with four rows: in the cake shop, in your app.",
    "lines": [
-    "In the app, the model is the baker, because it makes the answer.",
-    "The order form is the run contract, and a run is the work on one question.",
-    "Your code reads this contract before the model starts.",
-    "The task tells the model what to write about each payment.",
-    "Required is the list of checks that each answer must pass.",
-    "Forbidden are the steps that the app must not take, such as a new payment.",
-    "And the limits stop the run after three attempts."
+    "The order form is the run contract: it says what done means for one task.",
+    "The kitchen is the harness: the tools and the limits around the model.",
+    "The helper is the loop: it checks each attempt, and it asks for a repair.",
+    "And the fixed order is the graph: a step waits for the result of the step before."
    ]
   },
   {
-   "title": "The kitchen is the harness",
-   "beat": "TERM",
-   "shows": "Both",
-   "picture": "The kitchen with the oven, the timer and a closed box with nuts. At the right the same three things in the app, inside one frame: the harness.",
+   "title": "Write down what done means",
+   "picture": "The real contract in the editor. At the right, what each line means.",
    "lines": [
-    "The baker also needs a kitchen, and the owner sets it up.",
-    "The oven does the work that no hand can do.",
-    "The timer says when to stop.",
-    "And for this cake, the nuts stay in a closed box.",
-    "The app has a kitchen too: the code around the model.",
-    "This code gives the model its tools, sets the limits, and closes what is not allowed.",
-    "Its name is the harness."
+    "Helen starts with the contract, before she writes any other code.",
+    "The task says what the answer must tell the customer.",
+    "The required checks say when the answer is done.",
+    "Some steps are forbidden, such as a new payment.",
+    "The limits stop the work after three attempts.",
+    "Her code reads the contract first, so the model cannot change what done means."
    ]
   },
   {
-   "title": "The loop",
-   "beat": "TERM",
-   "shows": "Cake shop",
-   "picture": "First the owner finds two faults: a cake with two layers, and a cake with nuts. Then the helper gets the order form. The cake with two layers goes back to the baker, and comes again with three. A round arrow joins the two.",
+   "title": "Three ways to end",
+   "picture": "One solid block for the run, and three places for its end: accepted, blocked, exhausted. Under each one, a real output line.",
    "lines": [
-    "At first the owner looks at each cake himself, and he finds two faults: too few layers, and nuts.",
-    "So he gives the order form to a helper, who looks for these faults.",
-    "This cake has two layers, but the form says three.",
-    "The helper sends it back, with a note: one layer is missing.",
-    "The baker adds the layer, and the helper looks again.",
-    "Bake, compare, send back, and bake again: this is a loop."
+    "With this contract, each run ends in one of three ways.",
+    "Accepted means that the answer passed all the checks.",
+    "Blocked means that something is missing, such as a payment that no tool knows.",
+    "Exhausted means that all three attempts are used, and the last answer still fails a check.",
+    "A person looks at the last two, so a rejected answer never goes to the customer."
    ]
   },
   {
-   "title": "The same loop in the app",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The output of the lab: attempt 1 with its message, attempt 2 with all checks. Under it the same round trip: model, check, message back.",
+   "title": "The harness runs one attempt",
+   "picture": "A tray of glass around the model with three tools results that come in. The payment tool stands outside, closed.",
    "lines": [
-    "This is the loop in the app, with a question about two payments.",
-    "The first answer names only one of them.",
-    "The check compares this answer with the contract, and it finds the fault.",
-    "The loop sends the message of the check back to the model.",
+    "Now the first part around the model: the harness, the code that runs one attempt.",
+    "It calls the tools, and it puts their results into the text for the model.",
+    "Here the question is about two payments: the first one went through, and the second one failed.",
+    "So the harness also reads the open bill, and this bill names the company: Metro Water.",
+    "Now the model has the correct name, but it can still write a wrong one.",
+    "And the tool that pays is not in the list, so the model cannot call it."
+   ]
+  },
+  {
+   "title": "The loop acts after each attempt",
+   "picture": "A ring of three blocks: write, check, send back. Under it, the real output of the run with two attempts.",
+   "lines": [
+    "The second part is the loop, and it acts after each attempt.",
+    "The first answer names only one of the two payments.",
+    "The check is a function in her code, and it compares the answer with the contract.",
+    "It finds the fault, and the loop sends its message back to the model.",
     "The second answer names both payments, and all checks pass.",
-    "Without a good answer, the loop stops after three attempts."
+    "Without a good answer, the loop stops after the third attempt."
    ]
   },
   {
-   "title": "Why the form comes first",
-   "beat": "PROOF",
-   "shows": "Both",
-   "picture": "A baker without a form. Then three real runs without the contract in the prompt, and three real runs with it.",
+   "title": "What the loop hides",
+   "picture": "Two rows of ten solid tiles: the prompt without the names of the sources, the prompt with them. A clay tile is a run with wrong sources.",
    "lines": [
-    "What if the baker never sees the order form? Then the helper sends back cake after cake.",
-    "An answer must name its sources, and in our first version the model did not know their names.",
-    "So the model invented names, and only one of three runs gave an accepted answer.",
-    "Then we put the contract into the prompt, the text that the model reads.",
-    "Now all three runs passed at the first attempt.",
-    "The loop found the fault, but the repair was in the contract."
+    "A loop can also hide a fault, because it repairs the same thing again and again.",
+    "Each answer must name its sources, and the contract permits only two names.",
+    "In one version, our prompt did not tell the model these names.",
+    "In ten of ten runs, the sources were wrong, and each repair cost one more attempt.",
+    "Then we put the names into the prompt, and this fault came in zero of ten runs.",
+    "Do you see the same message again and again? Then repair the prompt, and not each answer."
    ]
   },
   {
-   "title": "A fixed order: the graph",
-   "beat": "TERM",
-   "shows": "Both",
-   "picture": "The shop with a baker, a decorator and a packer. At the right three boxes with arrows, and then the steps of the app in the same boxes.",
+   "title": "The graph puts steps in order",
+   "picture": "Three solid blocks with arrows: read the payment, read the bill, write the answer. The results move along the arrows.",
    "lines": [
-    "Soon the shop has many orders, and one person cannot do all the work.",
-    "So a decorator writes the words on the cake, and a packer puts it into a box.",
-    "The decorator waits for the baker, and the packer waits for the decorator.",
-    "Draw each person as a box, and each wait as an arrow: this is a graph.",
-    "In the app, each box is one step, and each arrow is a result that the next step needs.",
-    "More boxes are also more places for a fault, so the graph comes after the loop."
-   ]
-  },
-  {
-   "title": "The last look",
-   "beat": "HOW",
-   "shows": "Both",
-   "picture": "The owner in front of the wedding cake at the door. At the right the app asks a person before a payment.",
-   "lines": [
-    "A birthday cake with a fault is a small loss.",
-    "But a wedding has only one day, so the owner looks at each wedding cake himself.",
-    "In the app, this is an approval gate: a person says yes before the next step.",
-    "The time of a person is expensive, so put a gate only where a fault costs a lot."
+    "The third part is the graph: the steps, and the order between them.",
+    "Read the payment, read the bill, and then write the answer.",
+    "Each box is a step, and each arrow brings a result to the next step.",
+    "A step starts only when it has all the results that it needs.",
+    "But each new box is one more place for a fault, so give each box its own small contract.",
+    "And many agents need no graph, because one box with a loop is enough."
    ]
   },
   {
    "title": "One layer at a time",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "Five layers, one on the other like a cake: contract, checks, loop, graph, gate. Each one comes in at its word.",
+   "picture": "Five solid layers, one on the other: contract, checks, loop, graph, gate. Next to each layer, the reason.",
    "lines": [
-    "So the app grows like a cake, one layer on the other.",
-    "First comes one question with its contract, and then the checks.",
-    "The loop needs the message of a check, so it comes third.",
-    "Then comes the graph, and the gate is the last one.",
-    "Add a new layer only when the layer under it works with real questions.",
-    "This order is advice from people who build agents. We found no study that tested it."
+    "So in which order do you build all this?",
+    "First comes one task with its contract, and then the checks for the faults that you really saw.",
+    "The loop is third, because it needs the message of a check.",
+    "Then comes the graph, but only if one step must wait for another one.",
+    "The last layer is a gate: a person says yes, at the place where a fault is expensive.",
+    "This order is advice from people who build agents, and we found no study that tested it."
    ]
   },
   {
-   "title": "Happy birthday",
-   "beat": "BREAK",
-   "shows": "Both",
-   "picture": "The large wedding cake with the words Happy birthday. The form with three ticks. Then a good cake with the names in the other order, and a cross.",
+   "title": "Test the check itself",
+   "picture": "Two trays of glass with twenty tiles each: good answers, bad answers. The tiles that the check judged wrongly turn to clay.",
    "lines": [
-    "But the check of the app said yes to the wrong company. How can this happen?",
-    "The helper makes the same mistake with the cake for Emma.",
-    "Three layers, the right names, no nuts: each line of the form gets a tick.",
-    "But the cake says happy birthday, and the form has no line about these words.",
-    "The helper also stops a good cake, only because it says Paul and Lucy, and not Lucy and Paul.",
-    "So a checker makes two kinds of mistakes: a bad one passes, and a good one stops."
+    "But why did the check say yes to the wrong company?",
+    "Helen tests it with forty answers that a person marked: twenty good ones and twenty bad ones.",
+    "The check accepted fourteen good answers, and it stopped six, only because of their format.",
+    "It stopped eight bad answers, but the other twelve passed.",
+    "An answer has fields, such as the status and the amount, and it has a sentence for the customer.",
+    "The check reads the fields, but in these twelve, the fault is in the sentence."
    ]
   },
   {
-   "title": "Ten photos",
-   "beat": "HOW",
-   "shows": "Both",
-   "picture": "Ten photos of cakes in two rows, five good and five bad. The helper puts a tick or a cross on each one. Then two numbers.",
+   "title": "Now read the sentence",
+   "picture": "The twelve bad answers with a fault in the sentence as solid tiles. A small check in code stops three. A second model, the judge, reads the rest.",
    "lines": [
-    "So the owner must test the helper, and he uses old cakes for this test.",
-    "The shop has photos of its cakes, and he takes ten of them.",
-    "He already judged these cakes: five are good, and five are bad.",
-    "The helper sees each photo with its form, but not the answer of the owner.",
-    "Then the owner counts two numbers: good cakes that pass, and bad cakes that stop."
+    "So Helen adds a small check in code, and this one reads the sentence.",
+    "Each company, amount and date in it must come from the results of the tools.",
+    "It stops three of the twelve, also our City Power answer, and it stops no good one.",
+    "For the other faults, she needs a reader that understands text: a judge, a second model.",
+    "In three runs, the first check and the judge together stopped fifteen to nineteen of twenty.",
+    "So some bad answers still passed, and at most thirteen of the twenty good ones were accepted.",
+    "So each check has a price, and you want to know both numbers before you trust it."
    ]
   },
   {
-   "title": "Forty answers",
-   "beat": "PROOF",
-   "shows": "Flat",
-   "picture": "Forty small cards in two groups, twenty good and twenty bad. The rules sort them. A real good answer that stopped, and the real bad one that passed.",
+   "title": "Which part do you need?",
+   "picture": "Three rows as a decision: tools, faults that the model can repair, steps that wait.",
    "lines": [
-    "We tested the check of our app in the same way, with forty answers.",
-    "First we judged each answer by hand: twenty are good, and twenty are bad.",
-    "The check passed fourteen good answers, and it stopped six, only because of their format.",
-    "It stopped eight bad answers, but twelve bad ones passed.",
-    "Each of the twelve has the right fields and a wrong sentence, such as pay City Power.",
-    "This check reads the fields, but it does not read the sentence."
+    "Not each app needs all three parts, so ask three questions.",
+    "Does the model use tools?",
+    "Then you need a harness, with a limit for each call.",
+    "Does your check find faults that the model can repair?",
+    "Then you need a loop, with a fixed number of attempts.",
+    "Must one step wait for the result of another one?",
+    "Then you need a graph."
    ]
   },
   {
-   "title": "A second checker",
-   "beat": "CHOICE",
-   "shows": "Flat",
-   "picture": "Three pairs of bars: the rules, the judge, and both together. Good answers that pass, bad answers that stop.",
+   "title": "Dos and don’ts",
+   "picture": "Two cards with a list each.",
    "lines": [
-    "So we added a judge: a model that reads the full answer and gives it a grade.",
-    "The judge alone stopped only ten of the twenty bad answers.",
-    "The first check and the judge together stopped fourteen, but six bad ones still passed.",
-    "And they let only thirteen good answers pass, so each new check has a price.",
-    "One thing is different from the cake shop. A finished cake stays the same.",
-    "But a model writes something new in each run, so test it more than one time."
+    "Do these four things.",
+    "Write the contract before the first run, because later you only see what you got.",
+    "Test each layer with real questions before you add the next one.",
+    "Keep the message of each failed check, because it shows you which part to repair.",
+    "Mark some answers by hand, and test your check with them.",
+    "And do not do these three things.",
+    "Do not start with the graph, because then you cannot find the step with the fault.",
+    "Do not let a loop run without an end, because each attempt costs money.",
+    "Do not think that accepted means true, because it only means that your checks passed."
    ]
   },
   {
-   "title": "Try it",
-   "beat": "TAKEAWAY",
-   "shows": "Both",
-   "picture": "A list with four things to do. At the right the wedding cake with the right words, and the form with its ticks.",
+   "title": "The whole picture, and your turn",
+   "picture": "The full path as solid blocks: contract, harness, check and loop, graph. Under it, one task for the project of the viewer.",
    "lines": [
-    "Write down what done means before the first run.",
-    "Add one layer, and test it with real questions before you add the next one.",
-    "Take ten answers of your app, and mark each one good or bad, with a reason.",
-    "Give the same ten to your checker, and count both kinds of mistakes.",
-    "Trust the checker only after this test."
+    "So the wrong company from the start does not pass now, because a check reads the sentence.",
+    "The contract says what done means, and the harness runs one attempt.",
+    "The loop repairs what the check finds, and the graph puts the steps in order.",
+    "Now take ten answers of your own app.",
+    "Mark each one good or bad, and write down one reason.",
+    "Give the same ten to your check, and count its mistakes of both kinds."
    ]
   }
- ]
+ ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3,
+   3
+  ],
+  "job": [
+   5,
+   13
+  ],
+  "where": [
+   2,
+   14
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "hard": {
+   "what done means": [
+    5,
+    6
+   ],
+   "three parts around the model": [
+    7,
+    8,
+    10
+   ],
+   "a check makes two kinds of mistakes": [
+    12,
+    13
+   ]
+  }
+ }
 }

@@ -1,274 +1,274 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:05.492
+00:00:00.800 --> 00:00:05.732
 Your bill app sends a message to a customer: pay eighty-four twenty to City Power?
 
-00:00:06.192 --> 00:00:09.599
+00:00:06.433 --> 00:00:10.017
 The customer says yes. And then the same message comes again.
 
-00:00:10.299 --> 00:00:14.024
+00:00:10.717 --> 00:00:14.642
 Did the payment work? The customer does not know, and calls your support team.
 
-00:00:14.724 --> 00:00:19.877
+00:00:15.342 --> 00:00:20.766
 This line is in your code only one time. But the agent framework starts the step again.
 
-00:00:20.577 --> 00:00:25.181
+00:00:21.466 --> 00:00:26.308
 A framework gives you an agent in a few lines. It also makes choices that you do not see.
 
-00:00:25.881 --> 00:00:30.847
+00:00:27.008 --> 00:00:32.218
 In this video, you see what the common frameworks do, what they hide, and when you need none.
 
-00:00:33.047 --> 00:00:38.132
+00:00:34.418 --> 00:00:39.768
 Max is the developer of this app, and the second message is now an issue on GitHub.
 
-00:00:38.832 --> 00:00:42.223
+00:00:40.468 --> 00:00:44.042
 He reads his code. The line that sends the message is there one time.
 
-00:00:42.923 --> 00:00:47.300
+00:00:44.742 --> 00:00:49.346
 Then he reads the log of one run. The message goes out, and the agent waits.
 
-00:00:48.000 --> 00:00:51.078
+00:00:50.046 --> 00:00:53.282
 The customer says yes, and the message goes out again.
 
-00:00:51.778 --> 00:00:56.040
+00:00:53.982 --> 00:00:58.461
 No error is in the log, and the money went out only one time.
 
-00:00:56.740 --> 00:01:01.932
+00:00:59.161 --> 00:01:04.632
 His line is right, but something runs it two times. So Max looks at the framework under his code.
 
-00:01:04.132 --> 00:01:09.440
+00:01:06.832 --> 00:01:12.419
 An agent is a model in a loop. It asks for a tool, and your code runs it.
 
-00:01:10.140 --> 00:01:13.811
+00:01:13.119 --> 00:01:16.971
 You can write this loop yourself. It is about fifty lines of code.
 
-00:01:14.511 --> 00:01:18.753
+00:01:17.671 --> 00:01:22.127
 A framework is a library that has this loop and more parts around it.
 
-00:01:19.453 --> 00:01:22.682
+00:01:22.827 --> 00:01:26.223
 It keeps the chat, and it can stop and wait for a person.
 
-00:01:23.382 --> 00:01:27.392
+00:01:26.923 --> 00:01:31.145
 It saves the work of a run, and it records each call to the model.
 
-00:01:28.092 --> 00:01:32.453
+00:01:31.845 --> 00:01:36.427
 You get all these parts with one library. But somebody else decided how they work.
 
-00:01:34.653 --> 00:01:39.096
+00:01:38.627 --> 00:01:43.302
 Max knows this from his flat. He rents it with all the furniture in it.
 
-00:01:39.796 --> 00:01:45.094
+00:01:44.002 --> 00:01:49.584
 On the first day, he can sit, eat and sleep there. This saves him weeks of work.
 
-00:01:45.794 --> 00:01:48.368
+00:01:50.284 --> 00:01:52.993
 But one evening, the lamp goes on and off.
 
-00:01:49.068 --> 00:01:52.894
+00:01:53.693 --> 00:01:57.718
 Max did not put the wires into the wall, so he does not know where to look.
 
-00:01:53.594 --> 00:01:58.042
+00:01:58.418 --> 00:02:03.096
 If he builds his own house, he knows each wire. But this takes a year.
 
-00:02:00.242 --> 00:02:02.388
+00:02:05.296 --> 00:02:07.552
 A framework is like this flat.
 
-00:02:03.088 --> 00:02:08.243
+00:02:08.252 --> 00:02:13.672
 The furniture is the parts that work on the first day: the loop, the pause, the record.
 
-00:02:08.943 --> 00:02:12.836
+00:02:14.372 --> 00:02:18.466
 The wires in the wall are the choices that you do not see.
 
-00:02:13.536 --> 00:02:17.922
+00:02:19.166 --> 00:02:23.777
 A choice can be a step that runs again, or a text that goes to the model.
 
-00:02:18.622 --> 00:02:23.356
+00:02:24.477 --> 00:02:29.460
 So you do not have to build each house yourself. But look into the walls before you move in.
 
-00:02:25.556 --> 00:02:30.888
+00:02:31.661 --> 00:02:37.271
 The app of Max uses LangGraph. In LangGraph, you draw an agent as a graph.
 
-00:02:31.588 --> 00:02:35.153
+00:02:37.971 --> 00:02:41.723
 Each box is a step, and each arrow says which step comes next.
 
-00:02:35.853 --> 00:02:39.534
+00:02:42.523 --> 00:02:46.399
 After each step, a part named the checkpointer saves the work of the run.
 
-00:02:40.234 --> 00:02:44.395
+00:02:47.099 --> 00:02:51.489
 That is why it can stop, wait for the customer for three days, and go on.
 
-00:02:45.095 --> 00:02:50.074
+00:02:52.189 --> 00:02:57.426
 Max has two steps. The first one sends the message and waits for the yes. The second one pays.
 
-00:02:52.274 --> 00:02:54.885
+00:02:59.626 --> 00:03:02.374
 Where does the first step go on after the yes?
 
-00:02:55.585 --> 00:03:01.379
+00:03:03.074 --> 00:03:09.169
 You think: at the line where it stopped. But LangGraph starts the step again from its first line.
 
-00:03:02.079 --> 00:03:05.368
+00:03:09.869 --> 00:03:13.323
 The first line sends the message. So it goes out a second time.
 
-00:03:06.068 --> 00:03:11.301
+00:03:14.023 --> 00:03:19.520
 Then the code comes to the pause again. Now the answer is there, so it does not stop.
 
-00:03:12.001 --> 00:03:16.926
+00:03:20.220 --> 00:03:25.389
 This is not a fault of LangGraph. Its documents say it clearly. But you must know it.
 
-00:03:17.626 --> 00:03:21.449
+00:03:26.089 --> 00:03:30.111
 Think of a line that pays money in this place. It also runs two times.
 
-00:03:23.649 --> 00:03:27.485
+00:03:32.311 --> 00:03:36.342
 Now the repair is easy. Max makes two steps from the first one.
 
-00:03:28.185 --> 00:03:31.983
+00:03:37.042 --> 00:03:41.038
 One step only sends the message, and the next step only waits.
 
-00:03:32.683 --> 00:03:36.135
+00:03:41.738 --> 00:03:45.367
 After the yes, only the step that waits starts again.
 
-00:03:36.835 --> 00:03:41.299
+00:03:46.067 --> 00:03:50.765
 He runs both forms. The old one sends two messages, and the new one sends one.
 
-00:03:41.999 --> 00:03:45.282
+00:03:51.465 --> 00:03:54.921
 The rule is short: before a pause, change nothing in the world.
 
-00:03:45.982 --> 00:03:50.584
+00:03:55.621 --> 00:04:00.459
 If this is not possible, give the action a key. Then your code knows the second one and skips it.
 
-00:03:52.784 --> 00:03:55.370
+00:04:02.659 --> 00:04:05.378
 A second hidden choice is a text for the model.
 
-00:03:56.070 --> 00:04:01.945
+00:04:06.078 --> 00:04:12.258
 In the library of OpenAI, one agent can pass the chat to another agent. This is called a handoff.
 
-00:04:02.645 --> 00:04:07.860
+00:04:12.958 --> 00:04:18.444
 For the model, a handoff is one more tool. The library writes its name and its text.
 
-00:04:08.560 --> 00:04:12.994
+00:04:19.144 --> 00:04:23.810
 Nobody in your team wrote this text, but the model reads it in each call.
 
-00:04:13.694 --> 00:04:18.351
+00:04:24.510 --> 00:04:29.416
 In our test, it was fifty more tokens in each call. And no question went to the wrong agent.
 
-00:04:19.051 --> 00:04:23.947
+00:04:30.116 --> 00:04:35.258
 So this text is fine. But the next version can change it, and only your log shows that.
 
-00:04:26.147 --> 00:04:31.654
+00:04:37.458 --> 00:04:43.259
 LangGraph is not the only choice. Two companies that make models also have a library for agents.
 
-00:04:32.354 --> 00:04:36.020
+00:04:43.959 --> 00:04:47.818
 The one from OpenAI is a light loop. You write the tools for it.
 
-00:04:36.720 --> 00:04:41.286
+00:04:48.518 --> 00:04:53.320
 It is good when several agents work together, and one passes the chat to another one.
 
-00:04:41.986 --> 00:04:45.820
+00:04:54.020 --> 00:04:58.057
 It also has checks for the input and the output, called guardrails.
 
-00:04:46.520 --> 00:04:50.648
+00:04:58.757 --> 00:05:03.115
 And it records each run, so you can see each call to the model and to a tool.
 
-00:04:52.848 --> 00:04:57.199
+00:05:05.315 --> 00:05:09.882
 The one from Anthropic is the engine of Claude Code, as a library.
 
-00:04:57.899 --> 00:05:02.380
+00:05:10.582 --> 00:05:15.290
 It brings its own tools: it can read files, change files and run commands.
 
-00:05:03.080 --> 00:05:05.500
+00:05:15.990 --> 00:05:18.510
 So it is good for work on files and code.
 
-00:05:06.200 --> 00:05:09.329
+00:05:19.210 --> 00:05:22.495
 For example, an agent can read a failed test and repair the bug.
 
-00:05:10.029 --> 00:05:15.099
+00:05:23.195 --> 00:05:28.506
 Before a tool runs, the rules that you set decide: run it, ask a person, or refuse.
 
-00:05:15.799 --> 00:05:19.015
+00:05:29.206 --> 00:05:32.577
 Read these rules first, because such an agent can also delete a file.
 
-00:05:21.215 --> 00:05:25.921
+00:05:34.777 --> 00:05:39.713
 These libraries are for Python and TypeScript. But many services run on Java or Kotlin.
 
-00:05:26.621 --> 00:05:31.696
+00:05:40.413 --> 00:05:45.757
 With LangChain4j, you write an interface. It has a method and the instruction for the model.
 
-00:05:32.396 --> 00:05:37.177
+00:05:46.457 --> 00:05:51.481
 The library writes the code that calls the model. It works in Quarkus and in Spring Boot.
 
-00:05:37.877 --> 00:05:40.889
+00:05:52.181 --> 00:05:55.363
 Koog comes from JetBrains, and it is made for Kotlin.
 
-00:05:41.589 --> 00:05:46.222
+00:05:56.063 --> 00:06:00.939
 These libraries change fast. One part of LangChain4j for agents is still a beta version.
 
-00:05:46.922 --> 00:05:50.487
+00:06:01.639 --> 00:06:05.415
 So write the exact version into your project, and read the changes before an update.
 
-00:05:52.687 --> 00:05:56.866
+00:06:07.615 --> 00:06:12.009
 You saw what the libraries give you. But none of them makes your agent safe.
 
-00:05:57.566 --> 00:06:02.989
+00:06:12.709 --> 00:06:18.415
 Three parts stay with you. The first one is the approval. Your code says when it needs a yes.
 
-00:06:03.689 --> 00:06:08.026
+00:06:19.115 --> 00:06:23.684
 The second one is a crash: what happens when the server stops in the middle?
 
-00:06:08.726 --> 00:06:12.920
+00:06:24.384 --> 00:06:28.785
 A framework can save the steps. But your code must not pay two times.
 
-00:06:13.620 --> 00:06:17.958
+00:06:29.485 --> 00:06:34.054
 The third one is the tests. Only your questions show if the answers are right.
 
-00:06:18.658 --> 00:06:22.416
+00:06:34.754 --> 00:06:38.710
 Keep these three parts in your own code, so you can change the framework later.
 
-00:06:24.616 --> 00:06:28.245
+00:06:40.910 --> 00:06:44.736
 You meet this question at the start of each project with an agent.
 
-00:06:28.945 --> 00:06:34.939
+00:06:45.436 --> 00:06:51.739
 Do you want to learn, or do you have one agent with a few tools? Then write your own loop.
 
-00:06:35.639 --> 00:06:41.289
+00:06:52.439 --> 00:06:58.379
 Do you need one hard part, such as a pause of three days? Then take a framework for this part.
 
-00:06:41.989 --> 00:06:46.314
+00:06:59.079 --> 00:07:03.633
 Does your agent work on files and code? Then take a library that brings these tools.
 
-00:06:47.014 --> 00:06:52.549
+00:07:04.333 --> 00:07:10.157
 Does your team already have a system for long jobs? Then use it, and add the call to the model.
 
-00:06:54.749 --> 00:06:58.473
+00:07:12.357 --> 00:07:16.261
 Log the exact request, because it shows the texts that you did not write.
 
-00:06:59.173 --> 00:07:03.291
+00:07:16.961 --> 00:07:21.291
 Test the crash and the pause, because there the hidden choices show up.
 
-00:07:03.991 --> 00:07:07.757
+00:07:21.991 --> 00:07:25.943
 Write down why you took this framework, because the next developer will ask.
 
-00:07:08.457 --> 00:07:12.940
+00:07:26.643 --> 00:07:31.337
 Do not choose by a short demo, because a demo has no pause and no crash.
 
-00:07:13.640 --> 00:07:17.701
+00:07:32.037 --> 00:07:36.306
 Do not send or pay before a pause, because this line can run again.
 
-00:07:18.401 --> 00:07:22.308
+00:07:37.006 --> 00:07:41.115
 Do not use three frameworks in one app, because then nobody knows all the walls.
 
-00:07:24.508 --> 00:07:26.860
+00:07:43.315 --> 00:07:45.789
 Look at the way of Max one more time.
 
-00:07:27.560 --> 00:07:31.521
+00:07:46.489 --> 00:07:50.662
 He starts with the job, and he names the one part that is hard.
 
-00:07:32.221 --> 00:07:36.970
+00:07:51.362 --> 00:07:56.349
 He takes a framework only for this part, and he reads the log of one run.
 
-00:07:37.670 --> 00:07:41.373
+00:07:57.049 --> 00:08:00.938
 Now take your own agent, or the small graph from the page.
 
-00:07:42.073 --> 00:07:46.060
+00:08:01.638 --> 00:08:05.830
 Count how many times each line runs when the agent waits and goes on.
 
-00:07:46.760 --> 00:07:49.728
+00:08:06.530 --> 00:08:09.652
 Then you know one wire in the wall, and you can decide.

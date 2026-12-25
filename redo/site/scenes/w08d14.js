@@ -1,5 +1,5 @@
-/* w08d14 · Harness, loop and graph: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w08d14.tour.json). The app is the hub, with four arms: the check, Emma, the model, and one place that changes from step to step.
+/* w08d14 · Harness, loop and graph: the stage is the map of the page. Seven steps, with the names and the order of the seven parts
+   (content/w08d14.tour.json). The app is the hub, with four arms: the check, the customer, the model, and one place that changes from step to step.
    Step 4 is a stack of the five layers. */
 (function () {
   var D = window.IsoDiagram, G = D.geo;
@@ -41,7 +41,7 @@
     phone: { viewBox: [-180, -186, 360, 370], left: -172, right: 172, edge: [-180, 180], at: { hub: [0, 0], check: [-126, -63], emma: [126, -63], llm: [126, 63], x: [-126, 63] },
       say: { ask: [66, -146, 170, 'br'], bot: [0, -92, 140, 'none'] }, stack: [-4, 92, 25] }
   };
-  var EMMA = ['Person', 'Emma', { role: 'customer', cut: 'long', hair: '#B08A5A', shirt: '#7F9158', skin: 'light', face: 'left' }];
+  var EMMA = ['Person', 'Customer', { role: 'customer', cut: 'crop', hair: '#C3B8A6', shirt: '#6F8F6B', skin: 'light', face: 'left' }];
   var L = [['eh', 'emma', 'hub'], ['hm', 'hub', 'llm'], ['hc', 'hub', 'check'], ['hx', 'x', 'hub', 'end']];
   var objects = function (hub, open, x, llm) { return { hub: ['App', hub], check: ['Gate', 'Check in code', { state: open ? 'open' : 'closed' }], emma: EMMA, llm: llm || ['Model', 'Model'], x: x }; };
   var contract = ['Form', 'Run contract', { rows: ['task', 'checks', 'never', 'limits'].map(function (t) { return { label: t }; }) }];
@@ -63,7 +63,7 @@
       say: [['ask', 'Did my payment go through?', 'ask', 0], ['bot', 'It failed. Pay $41.75 to City Power.', 'bad', 1]],
       n: [['x', 'from Metro Water', 'mint', 1, null, phone ? '' : 'over'], ['check', 'says yes', 'danger', 2]],
       go: [[0, 'eh', 'req'], [1, 'hm', 'poison', 1], [2, 'hc', 'poison'], [2, 'eh', 'poison', 1, 1100]],
-      label: 'Emma asks if her payment went through. The answer says: pay 41.75 dollars to City Power. The bill is from Metro Water, but the check says yes.' }; },
+      label: 'A customer asks if a payment went through. The answer says: pay 41.75 dollars to City Power. The bill is from Metro Water, but the check says yes.' }; },
     function (b, phone) { return {
       o: objects('Bill app', false, contract), l: L, on: [['hx'], ['hx', 'hc'], ['hx']], hi: ['x', 'check', 'hub'],
       n: [['x', 'what done means', 'violet', 0, null, phone ? '' : 'over'], ['check', 'all must pass', 'mint', 1], ['hub', 'at most 3 attempts', 'sand', 2]],
@@ -80,14 +80,19 @@
       n: [['x', 'judged by us', 'mint', 0], ['check', '6 good ones stop', 'sand', 1, 1], ['check', '12 bad ones pass', 'danger', 2]],
       go: [[0, 'hx', 'msg'], [0, 'hc', 'msg', 0, 1100], [1, 'hc', 'back', 1], [2, 'hc', 'poison', 1]],
       label: 'The check gets 40 answers that a person judged. It stops 6 good ones, and it passes 12 bad ones.' }; },
-    function (b) { return {
-      o: objects('Harness', false, ['Docs', '40 answers', { count: 40 }], ['Model', 'Judge', { mat: 'purple' }]), l: L, on: [['hm'], ['hc', 'hm'], ['hx']], hi: ['llm', 'hub', 'x'],
-      n: [['llm', 'reads the sentence', 'violet', 0], ['check', 'reads the fields', 'violet', 0], ['hub', '14 of 20 stopped', 'mint', 1, 1], ['hub', '6 bad ones pass', 'danger', 2], ['x', 'judged by us', 'mint', 2]],
-      go: [[0, 'hx', 'msg'], [0, 'hm', 'msg', 0, 1100], [1, 'hm', 'back', 1], [1, 'hc', 'back', 1], [2, 'hx', 'poison']],
-      label: 'The check in code and the judge, a second model, read the same 40 answers. Together they stop 14 of 20 bad ones, and 6 still pass.' }; }
+    function (b, phone) { return {
+      o: objects('Harness', b === 2, ['Docs', '12 bad answers', { count: 12 }], ['Model', 'Judge', { mat: 'purple' }]), l: L, on: [['hx', 'hc'], ['hc'], ['hm']], hi: [['check', 'x'], 'check', 'llm'],
+      n: [['check', 'reads the facts', 'violet', 0], ['check', '3 of 12 stopped', 'mint', 1, null, 'second'], ['llm', 'reads the rest', 'violet', 2], ['hub', 'some still pass', 'danger', 2]],
+      go: [[0, 'hx', 'msg'], [0, 'hc', 'msg', 0, 1100], [1, 'hc', 'back', 1], [2, 'hm', 'msg'], [2, 'hm', 'back', 1, 1200]],
+      label: 'A second check in code reads the facts in the sentence, and it stops 3 of the 12 bad answers that passed. The judge, a second model, reads the rest, and some still pass.' }; },
+    function (b, phone) { return {
+      o: objects('Harness', false, ['App', 'Next step', { mat: 'green' }]), l: [L[0], L[1], L[2], ['hx', 'hub', 'x', 'end']], on: [['hm'], ['hc', 'hm'], ['hx']], hi: ['hub', 'check', 'x'],
+      n: [['hub', 'tools: a harness', 'mint', 0, 0], ['check', 'repair: a loop', 'violet', 1, 1], ['x', 'waits: a graph', 'sand', 2, null, phone ? '' : 'over']],
+      go: [[0, 'hm', 'msg'], [1, 'hc', 'poison', 1], [1, 'hm', 'poison', 0, 1100], [2, 'hx', 'back']],
+      label: 'Tools need a harness with limits. A fault that the model can repair needs a loop. Steps that wait for each other need a graph.' }; }
   ];
-  var NB = [3, 3, 3, 3, 3, 3];
-  var STEPS = ['Right amount, wrong company', 'Say what done means', 'Harness, loop and graph', 'One layer at a time', 'Two kinds of mistakes', 'Test the judge too']
+  var NB = [3, 3, 3, 3, 3, 3, 3];
+  var STEPS = ['Right amount, wrong company', 'Say what done means', 'Harness, loop and graph', 'One layer at a time', 'Two kinds of mistakes', 'Read the sentence too', 'When to use which, dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
   window.LESSON_STAGE = { id: 'w08d14', title: 'Harness, loop and graph: build an agent in order', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['right answer', '#9fd28f'], ['contract or answers', '#efb041', 1], ['wrong answer', '#e5534b', 1]],

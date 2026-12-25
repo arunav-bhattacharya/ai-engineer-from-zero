@@ -20,25 +20,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Nine cents too much |  | 38 s |
-| 2 | The report from support |  | 28 s |
-| 3 | A photo becomes tokens |  | 26 s |
-| 4 | A poster on many sheets |  | 24 s |
-| 5 | The same in the app |  | 21 s |
-| 6 | What one phone photo costs |  | 27 s |
-| 7 | From the phone to the model |  | 31 s |
-| 8 | How small can it be? |  | 33 s |
-| 9 | A wrong amount looks right |  | 23 s |
-| 10 | Compare before the money moves |  | 27 s |
-| 11 | A call becomes text |  | 26 s |
-| 12 | A four becomes a word |  | 24 s |
-| 13 | Count the digits |  | 24 s |
-| 14 | When the app speaks too |  | 27 s |
-| 15 | When to use what |  | 27 s |
-| 16 | Dos and don’ts |  | 33 s |
-| 17 | The whole picture, and your turn |  | 28 s |
+| 1 | Nine cents too much |  | 39 s |
+| 2 | The report from support |  | 29 s |
+| 3 | A photo becomes tokens |  | 27 s |
+| 4 | A poster on many sheets |  | 25 s |
+| 5 | The same in the app |  | 22 s |
+| 6 | What one phone photo costs |  | 28 s |
+| 7 | From the phone to the model |  | 32 s |
+| 8 | How small can it be? |  | 34 s |
+| 9 | A wrong amount looks right |  | 24 s |
+| 10 | Compare before the money moves |  | 28 s |
+| 11 | A call becomes text |  | 27 s |
+| 12 | A four becomes a word |  | 25 s |
+| 13 | Count the digits |  | 25 s |
+| 14 | When the app speaks too |  | 29 s |
+| 15 | When to use what |  | 29 s |
+| 16 | Dos and don’ts |  | 34 s |
+| 17 | The whole picture, and your turn |  | 29 s |
 
-Total: about 7:46.
+Total: about 8:06.
 
 ### 1. Nine cents too much
 

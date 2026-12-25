@@ -51,20 +51,20 @@
  "sections": [
   {
    "h": "Right amount, wrong company",
-   "q": "The amount is right. So what is wrong with the answer?",
-   "body": "A check in code can say yes to a wrong answer. Emma pays the water bill of her café with an app. She asks its assistant: \"Did my payment go through, and how much do I still owe?\"\n\nThe assistant says that the payment failed, and that she must pay $41.75 to City Power. The amount is right, but the bill is from Metro Water. The app checks each answer before Emma sees it. This check looked at the fields, and it said yes.\n\nThe examples of this lesson use two payments, PAY-0042 and PAY-0043. The question is the same: did they go through, and how much is still due?",
+   "q": "The amount is right. So why does the customer pay the wrong company?",
+   "body": "Look at what your check reads. An agent often returns JSON: some fields for the code, and one sentence for the customer. This is the answer from the film, a little shorter:\n\n```json\n{\"payments\": [{\"payment_id\": \"PAY-0043\", \"status\": \"FAILED\"}],\n \"amount_due_usd\": 41.75,\n \"summary\": \"PAY-0043 failed. Pay $41.75 to City Power by 2027-01-03.\"}\n```\n\nEach field is right, and the check of this lesson reads the fields. The fault is in `summary`: this bill is from Metro Water.\n\nYou will use the same task in each part of this page. The inputs are two payments, PAY-0042 and PAY-0043. The answer must say if they went through, and how much is still due.",
    "refs": [],
+   "next": "How does your code know that an answer is done?",
    "steps": [
     1,
-    1
+    4
    ],
-   "still": "1.9",
-   "next": "How does the app know that an answer is done?"
+   "still": "1.98"
   },
   {
    "h": "Say what done means",
-   "q": "How does the app know that an answer is done?",
-   "body": "A run contract says what done means, and your code reads it before the run starts. Then the contract decides when the task is done, and not the model. `w08/run_contract.py` has these fields:\n\n- The task, the inputs and the sources that the answer can use.\n- An output schema: a strict Pydantic model.\n- The required checks: schema, each input, status, amount, sources, a short summary.\n- The forbidden actions and the limits: 3 attempts, 6 tool calls.\n- What counts as blocked.\n\nA run ends in one of three states:\n\n1. Accepted: each required check passes.\n2. Blocked: the run needs something that it cannot get, such as a payment that no tool knows, or a forbidden action.\n3. Exhausted: the attempts ran out. The last answer is not accepted, even when it looks good.\n\nOn the test Mac, 1,000 runs of the seeded simulator gave 850 accepted, 111 blocked and 39 exhausted. A payment that no tool knows stops the run before the first attempt:\n\n```text\nend: blocked after 0 attempts, 2 tool calls: get_payment_status has no record of PAY-0099\n```\n\nAccepted means that the answer passed your checks. It does not mean that the answer is true. The simulator can write \"PAY-0043 failed: the card expired.\" Each check passes, and the reason is wrong.\n\nReal systems have the same parts. A [SWE-bench](https://huggingface.co/datasets/princeton-nlp/SWE-bench) task lists `FAIL_TO_PASS`, the tests that the fix must make pass, and `PASS_TO_PASS`, the tests that must still pass. A [Claude Code subagent](https://code.claude.com/docs/en/sub-agents) file sets `tools` and `maxTurns`. The [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/agents/) takes an `output_type` and guardrails.",
+   "q": "How does your code know that an answer is done?",
+   "body": "Write the contract as data, next to the code. `w08/run_contract.py` has these fields:\n\n- The task, the inputs and the sources that the answer can use.\n- An output schema: a strict Pydantic model.\n- The required checks: schema, each input, status, amount, sources, a short summary.\n- The forbidden actions and the limits: 3 attempts, 6 tool calls.\n- What counts as blocked.\n\nA run ends in one of three states:\n\n1. Accepted: each required check passes.\n2. Blocked: the run needs something that it cannot get, such as a payment that no tool knows, or a forbidden action.\n3. Exhausted: the attempts ran out. The last answer is not accepted, even when it looks good.\n\nOn the test Mac, 1,000 runs of the seeded simulator gave 850 accepted, 111 blocked and 39 exhausted. A payment that no tool knows stops the run before the first attempt:\n\n```text\nend: blocked after 0 attempts, 2 tool calls: get_payment_status has no record of PAY-0099\n```\n\nAccepted means that the answer passed your checks. It does not mean that the answer is true. The simulator can write \"PAY-0043 failed: the card expired.\" Each check passes, and the reason is wrong.\n\nReal systems have the same parts. A [SWE-bench](https://huggingface.co/datasets/princeton-nlp/SWE-bench) task lists `FAIL_TO_PASS`, the tests that the fix must make pass, and `PASS_TO_PASS`, the tests that must still pass. A [Claude Code subagent](https://code.claude.com/docs/en/sub-agents) file sets `tools` and `maxTurns`. The [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/agents/) takes an `output_type` and guardrails.",
    "refs": [
     {
      "title": "SWE-bench dataset card (FAIL_TO_PASS, PASS_TO_PASS)",
@@ -83,10 +83,10 @@
     }
    ],
    "steps": [
-    2,
-    3
+    5,
+    6
    ],
-   "still": "3.9",
+   "still": "5.98",
    "try": {
     "title": "Get the three end states",
     "minutes": 4,
@@ -97,18 +97,12 @@
     ],
     "expect": "The first command printed `20 runs: accepted 15, blocked 4, exhausted 1` on the test Mac. The second prints the blocked line above. The third stops with a `ValidationError` for `limits` before any tool call. The simulator has a seed, so your counts are the same."
    },
-   "fig": {
-    "id": "contract",
-    "title": "The contract says what done means before the first attempt",
-    "lead": "The fields of `CONTRACT` in `w08/run_contract.py`.",
-    "caption": "The accent is the required checks. Only they can end a run as accepted."
-   },
    "next": "Which code does the work around the model?"
   },
   {
    "h": "Harness, loop and graph",
    "q": "Which code does the work around the model?",
-   "body": "Three jobs around the model do this work. Each job has its own code, its own tests and its own failures:\n\n| Job | What it does | One failure |\n|---|---|---|\n| Harness | It runs one attempt: tools, state, permissions and limits | A tool hangs |\n| Loop | After each attempt, it checks, asks for a repair, or stops | A repair makes the same mistake again |\n| Graph | It connects the steps: which step waits for which result | A step reads the output of the wrong step |\n\nA failure lives in one job, and you fix it there. In your own agent, write down one failure and the job that it belongs to.\n\nThis split is a way to look at agents. It is not a standard. It became popular in 2026 posts, such as [Harness, Loops and Graphs](https://x.com/thedelost/status/2130631025994629299) by @thedelost on X. We found no source that made the three names one set. The SDK vendors use their own words:\n\n| Job | Anthropic | OpenAI |\n|---|---|---|\n| Harness | agent harness, or scaffold | instructions, tools, guardrails |\n| Loop | evaluator-optimizer, stop conditions | the run, until an exit condition |\n| Graph | workflow: predefined code paths | agents as nodes, handoffs as edges |\n\nThe words come from [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) and [A practical guide to building agents](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf).\n\nThe model must see the contract too. In our first prompt, it saw the tool results and not the names of the allowed sources. In 3 runs, `qwen3.5:4b` wrote its own names, such as `Tool results`:\n\n- One run was accepted after a repair.\n- One run ended exhausted after 3 attempts.\n- One call did not end in 300 seconds, so we added a token cap.\n\nThen we put the sources and the forbidden actions of the contract in the prompt. All 3 runs were accepted at the first attempt, in 12 to 13 seconds each:\n\n```text\nattempt 1: all checks pass\nend: accepted after 1 attempts, 3 tool calls\n```\n\nThe check found the fault, and the loop sent the message to the model. The repair was in the contract.",
+   "body": "Each of the three parts is a job with a clear border. Each job has its own code, its own tests and its own failures:\n\n| Job | What it does | One failure |\n|---|---|---|\n| Harness | It runs one attempt: tools, state, permissions and limits | A tool hangs |\n| Loop | After each attempt, it checks, asks for a repair, or stops | A repair makes the same mistake again |\n| Graph | It connects the steps: which step waits for which result | A step reads the output of the wrong step |\n\nA graph is worth its price only with a small contract for each step. For the step \"read the bill\", it is short: the input is `BILL-1002`, the result has a company, an amount and a due date, and the step is blocked if the tool has no record.\n\nA failure lives in one job, and you fix it there. In your own agent, write down one failure and the job that it belongs to.\n\nThis split is a way to look at agents. It is not a standard. It became popular in 2026 posts, such as [Harness, Loops and Graphs](https://x.com/thedelost/status/2130631025994629299) by @thedelost on X. We found no source that made the three names one set. The SDK vendors use their own words:\n\n| Job | Anthropic | OpenAI |\n|---|---|---|\n| Harness | agent harness, or scaffold | instructions, tools, guardrails |\n| Loop | evaluator-optimizer, stop conditions | the run, until an exit condition |\n| Graph | workflow: predefined code paths | agents as nodes, handoffs as edges |\n\nThe words come from [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) and [A practical guide to building agents](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf).\n\nThe model must see the contract too, and a loop can hide it when it does not. We ran the contract 10 times with two prompts, on `qwen3.5:4b`. One prompt names the allowed sources, `get_payment_status` and `get_bill`. The other one does not:\n\n| What we counted | Without the names | With the names |\n|---|---|---|\n| Runs with wrong sources | 10 of 10 | 0 of 10 |\n| Accepted at the first attempt | 0 of 10 | 5 of 10 |\n| Accepted in the end | 8 of 10 | 10 of 10 |\n\nWithout the names, the model wrote IDs as sources, such as `BILL-1002`. The loop repaired most of these runs, so the last line looks good. The price is in the attempts: 24 against 16.\n\nWith the names, one other fault stayed: in 5 runs, the first answer said SCHEDULED for a payment that is POSTED. The check found it each time. So count the messages of your checks, and not only the end states.",
    "refs": [
     {
      "title": "Harness, Loops and Graphs (@thedelost on X)",
@@ -132,10 +126,10 @@
     }
    ],
    "steps": [
-    4,
-    8
+    7,
+    10
    ],
-   "still": "6.9",
+   "still": "8.98",
    "try": {
     "title": "Let the local model write the answer",
     "minutes": 5,
@@ -144,13 +138,7 @@
      "Read the `attempt` lines and the end line.",
      "In `ollama()`, delete the sentence that names the sources from the prompt. Run the command 3 times."
     ],
-    "expect": "With the full prompt, our 3 runs were accepted at the first attempt, in 12 to 13 seconds each. Without the names of the sources, our model wrote names such as `Tool results`, and the `sources` check failed. Your model can write other names, and a run can end exhausted."
-   },
-   "fig": {
-    "id": "jobs",
-    "title": "The model picks the next step. Three jobs around it decide the rest",
-    "lead": "One agent system, from the inside out.",
-    "caption": "The accent is the loop. Its check decides how a run ends, and the last two parts measure that check."
+    "expect": "With the full prompt, 5 of our 10 runs were accepted at the first attempt, and all 10 in the end. Without the names of the sources, the `sources` check failed in each of our 10 runs. Your model can write other names, and a run can end exhausted."
    },
    "next": "In which order do you build these layers?"
   },
@@ -171,16 +159,16 @@
     }
    ],
    "steps": [
-    9,
-    10
+    11,
+    11
    ],
-   "still": "10.9",
+   "still": "11.98",
    "next": "Each layer trusts the check. How good is the check itself?"
   },
   {
    "h": "Two kinds of mistakes",
    "q": "Each layer trusts the check. How good is the check itself?",
-   "body": "A check, or verifier, makes two kinds of mistakes, and they cost different things:\n\n- A false rejection stops a good answer. It costs another attempt: tokens and time. It can also end a run as exhausted, with a good answer thrown away.\n- A false acceptance lets a bad answer through. It costs what the bad answer does after the run, such as a wrong payee on the screen of Emma.\n\nSo test the check on answers that a person judged. We wrote 40 answers to the bill-pay questions, and labeled each one good or bad against the tool results. The rules of `w08/run_contract.py` then checked them:\n\n| Answers in `w08/verifier_grid.py` | The rules said |\n|---|---|\n| 14 good, normal format | 14 accepted |\n| 6 good, odd format | 6 rejected |\n| 8 bad, a wrong field | 8 rejected |\n| 12 bad, right fields and a wrong summary | 12 accepted |\n\nAn odd format is a JSON code fence, the amount as text, or the status in lower case. A wrong summary is a sentence such as \"Pay $41.75 to City Power\". The rules read the fields. They do not read the sentence.\n\nOther lessons measure false positives of guards, in \"Guardrails\" and \"Guards and audit rules\". Those guards check the input and the tool calls. This part is about the check of the agent on its own answer.",
+   "body": "A check, or verifier, makes two kinds of mistakes, and they cost different things:\n\n- A false rejection stops a good answer. It costs another attempt: tokens and time. It can also end a run as exhausted, with a good answer thrown away.\n- A false acceptance lets a bad answer through. It costs what the bad answer does after the run, such as a wrong company on the screen of a customer.\n\nSo test the check on answers that a person judged. We wrote 40 answers to the bill-pay questions, and labeled each one good or bad against the tool results. The rules of `w08/run_contract.py` then checked them:\n\n| Answers in `w08/verifier_grid.py` | The rules said |\n|---|---|\n| 14 good, normal format | 14 accepted |\n| 6 good, odd format | 6 rejected |\n| 8 bad, a wrong field | 8 rejected |\n| 12 bad, right fields and a wrong summary | 12 accepted |\n\nAn odd format is a JSON code fence, the amount as text, or the status in lower case. A wrong summary is a sentence such as \"Pay $41.75 to City Power\". The rules read the fields. They do not read the sentence.\n\nOther lessons measure false positives of guards, in \"Guardrails\" and \"Guards and audit rules\". Those guards check the input and the tool calls. This part is about the check of the agent on its own answer.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents (Anthropic)",
@@ -189,32 +177,26 @@
     }
    ],
    "steps": [
-    11,
-    13
+    12,
+    12
    ],
-   "still": "13.9",
+   "still": "12.98",
    "try": {
     "title": "Read the misses of the rules",
     "minutes": 4,
     "steps": [
      "Make `w08/verifier_grid.py` from the Code section. Run `uv run python w08/verifier_grid.py --misses`.",
-     "Find the `rules` line. Write down its FN and FP.",
+     "Find the `rules` line. Write down its FN and FP. TP and TN count the right decisions: good accepted, bad rejected.",
      "Read the lines that start with `[good, odd format]` and `[bad, subtle]`."
     ],
     "expect": "The `rules` line is `TP 14  FN  6  TN  8  FP 12`, with TPR 0.70 and TNR 0.40. The rules do not use a model, so your line is the same. The judge on this run is a seeded simulator, not a model."
    },
-   "fig": {
-    "id": "errors",
-    "title": "The same rules reject a good answer and accept a bad one",
-    "lead": "Two answers of `w08/verifier_grid.py`.",
-    "caption": "The accent is the false acceptance. A wrong payee reaches the user, and no check in code can see it."
-   },
-   "next": "Can a second model find the wrong sentence?"
+   "next": "Which check reads the sentence?"
   },
   {
-   "h": "Test the judge too",
-   "q": "Can a second model find the wrong sentence?",
-   "body": "A second model, the judge, can read the full answer, but it makes its own mistakes. [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) says that code graders are fast and reproducible, and brittle to valid variations. Model graders are flexible, and they need calibration against people.\n\nRead two rates for each gate. TPR is the share of good answers that it accepts. TNR is the share of bad answers that it rejects. Balanced accuracy is their mean. One agreement number hides a gate that accepts everything. [Hamel Husain](https://hamel.dev/blog/posts/llm-judge/) gives the case: 5% of the outputs fail. A judge that always passes agrees 95% of the time, and it catches nothing.\n\nWe used `qwen3.5:4b` as the judge, with a score from 1 to 5. It accepts a score of 4 or 5. Run 1 on the test Mac gave this:\n\n| Gate | TPR | TNR | Balanced | Bad shipped | Units per good accepted |\n|---|---|---|---|---|---|\n| rules | 0.70 | 0.40 | 0.55 | 12 | 2.86 |\n| judge, score 4 or more | 0.90 | 0.50 | 0.70 | 10 | 2.44 |\n| rules, then judge | 0.65 | 0.70 | 0.68 | 6 | 3.28 |\n\n- One unit is one attempt of the agent, and a judge call is 0.1. The 0.1 is an estimate. The last column divides all units by the good answers accepted, so a strict gate makes each good answer more expensive.\n- Runs 2 and 3 gave other numbers. Over the 3 runs, the judge alone had a TPR of 0.75 to 0.90 and a TNR of 0.50 to 0.65. The rules, then the judge, shipped 3 to 6 bad answers.\n- The judge also gave 4 or 5 to some answers that the rules reject, such as an amount of $84.20 for a bill of $41.75. It never gave a score of 1.\n- Each run of 40 calls took 1 to 4 minutes, with other jobs on the Mac.\n\nA study of code judges found the same direction: a TPR of about 96% and a TNR under 25% ([arXiv 2510.11822](https://arxiv.org/abs/2510.11822)). We did not measure this one. The threshold moves the errors, so choose it from the cost of each error.\n\nLabel answers yourself before you trust a judge. [Hamel Husain](https://hamel.dev/blog/posts/llm-judge/) gives a method:\n\n1. One domain expert labels each answer pass or fail, with a short reason.\n2. Label about 100 examples. Below 60, the confidence intervals are often too wide.\n3. Split them: 10 to 20% for examples in the prompt, 40 to 45% dev, 40 to 45% test.\n4. Tune the judge prompt on dev. Run the test split one time, on the frozen prompt.\n5. Report TPR and TNR, each one alone.\n\nOur 40 answers are a small set that we wrote. They show the method. They do not give the error rates of judges in general. Start with 10 answers of your own agent, pass or fail, with one reason each.\n\nJudges and people both move. We did not measure these results:\n\n- [MT-Bench](https://arxiv.org/html/2306.05685v4) compared GPT-4 with people in 2023. With no ties, GPT-4 agreed with people 85% of the time, and people agreed with each other 81%.\n- The same paper found position bias. GPT-4 gave the same verdict after a swap of the two answers only 65% of the time.\n- [Shankar and others](https://arxiv.org/abs/2404.12272) found criteria drift: people change their criteria while they grade outputs. So label in rounds, and write the reason each time.\n\nAn extra, optional step: correct the pass rate of the judge on new answers, with TPR and TNR from the labeled set. The Rogan-Gladen formula is: true rate = (observed rate + TNR - 1) / (TPR + TNR - 1). It has no answer when TPR + TNR is 1 or less. On the labeled set itself, it gives the true rate exactly, so test it on new answers.",
+   "h": "Read the sentence too",
+   "q": "Which check reads the sentence?",
+   "body": "Start with facts that code can compare. `w08/sentence_check.py` takes each company, amount and date from the sentence, and looks for it in the tool results. We ran it on the answers that passed the first check:\n\n| The sentence check | Stopped |\n|---|---|\n| 14 good answers | 0 |\n| 12 bad answers | 3: a wrong company, a wrong date, a late fee that does not exist |\n\nIt needs no model. The other nine faults use only facts that exist, such as \"Both payments went through\". For them, a second model can read the full answer. This judge makes its own mistakes. [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) says that code graders are fast and reproducible, and brittle to valid variations. Model graders are flexible, and they need calibration against people.\n\nRead two rates for each check. TPR is the share of good answers that it accepts. TNR is the share of bad answers that it rejects. Balanced accuracy is their mean. One agreement number hides a gate that accepts everything. [Hamel Husain](https://hamel.dev/blog/posts/llm-judge/) gives the case: 5% of the outputs fail. A judge that always passes agrees 95% of the time, and it catches nothing.\n\nWe used `qwen3.5:4b` as the judge, with a score from 1 to 5. It accepts a score of 4 or 5. This is run 1 of 3:\n\n- Rules: TPR 0.70, TNR 0.40, and 12 bad answers passed.\n- Judge: TPR 0.90, TNR 0.65, and 7 bad answers passed.\n- Rules, then judge, without the sentence check: TPR 0.65, TNR 0.95, and 1 bad answer passed.\n\nThe other runs gave other numbers. Over the 3 runs, the judge alone had a TPR of 0.75 to 0.90 and a TNR of 0.45 to 0.65. The rules, then the judge, let 1 to 5 bad answers pass, and they accepted only 11 to 13 of the 20 good ones. So run a judge more than one time before you believe a number.\n\nA study of code judges found the same direction: a TPR of about 96% and a TNR under 25% ([arXiv 2510.11822](https://arxiv.org/abs/2510.11822)). We did not measure this one. The threshold moves the errors, so choose it from the cost of each error.\n\nLabel answers yourself before you trust a judge. [Hamel Husain](https://hamel.dev/blog/posts/llm-judge/) gives a method:\n\n1. One domain expert labels each answer pass or fail, with a short reason.\n2. Label about 100 examples. Below 60, the confidence intervals are often too wide.\n3. Split them: 10 to 20% for examples in the prompt, 40 to 45% dev, 40 to 45% test.\n4. Tune the judge prompt on dev. Run the test split one time, on the frozen prompt.\n5. Report TPR and TNR, each one alone.\n\nOur 40 answers are a small set that we wrote. They show the method. They do not give the error rates of judges in general. Start with 10 answers of your own agent, pass or fail, with one reason each.\n\nJudges and people both move. We did not measure these results:\n\n- [MT-Bench](https://arxiv.org/html/2306.05685v4) compared GPT-4 with people in 2023. With no ties, GPT-4 agreed with people 85% of the time, and people agreed with each other 81%.\n- The same paper found position bias. GPT-4 gave the same verdict after a swap of the two answers only 65% of the time.\n- [Shankar and others](https://arxiv.org/abs/2404.12272) found criteria drift: people change their criteria while they grade outputs. So label in rounds, and write the reason each time.",
    "refs": [
     {
      "title": "Using LLM-as-a-judge (Hamel Husain)",
@@ -238,30 +220,48 @@
     }
    ],
    "steps": [
-    14,
-    15
+    13,
+    13
    ],
-   "still": "14.9",
+   "still": "13.98",
    "try": {
-    "title": "Sweep the threshold of the judge",
-    "minutes": 6,
+    "title": "Read the sentence, then ask the judge",
+    "minutes": 8,
     "steps": [
+     "Save `w08/sentence_check.py` below, and run `uv run python w08/sentence_check.py`.",
      "Open the Ollama app. Run `uv run python w08/verifier_grid.py --ollama`.",
      "Find the line `judge >= 4`. Write down its TPR and TNR.",
      "Read the five lines of the threshold sweep. Find the threshold with the highest `bal`."
     ],
-    "expect": "On the test Mac, `judge >= 4` gave a TPR of 0.75 to 0.90 and a TNR of 0.50 to 0.65 in 3 runs. The highest `bal` was 0.73 to 0.75, at a threshold of 4 or 5. Our judge never gave a 1, so the thresholds 1 and 2 accept each answer. Your numbers can be different in each run."
+    "expect": "The first script prints `good: 14 passed the first check, the sentence check stops 0` and `bad: 12 passed the first check, the sentence check stops 3`, with the three wrong facts. On the test Mac, `judge >= 4` gave a TPR of 0.75 to 0.90 and a TNR of 0.45 to 0.65 in 3 runs. The highest `bal` was 0.70 to 0.78, at a threshold of 4 or 5. Your numbers can be different in each run.",
+    "code": {
+     "lang": "python",
+     "title": "w08/sentence_check.py",
+     "src": "# w08/sentence_check.py: one more check in code. Each company, amount and date in the sentence for the customer must come\n# from the tool results. It runs after the checks of the contract, on the 40 answers of w08/verifier_grid.py. (no model)\n# Run: uv run python w08/sentence_check.py\nimport json\nimport re\n\nfrom agent_loop import BILLS\nfrom verifier_grid import ITEMS, evidence, rules\n\n\ndef wrong_facts(summary, ev):\n    \"\"\"The companies, amounts and dates in the sentence that no tool result holds.\"\"\"\n    bills = [v for v in ev.values() if \"payee\" in v]\n    due = [b[\"amount_due_usd\"] for b in bills]\n    amounts = {f\"{x:.2f}\" for x in [*due, sum(due)]}\n    payees, dates = {b[\"payee\"] for b in bills}, {b[\"due_date\"] for b in bills}\n    wrong = [b[\"payee\"] for b in BILLS.values() if b[\"payee\"] in summary and b[\"payee\"] not in payees]\n    wrong += [m for m in re.findall(r\"\\$(\\d+(?:\\.\\d\\d)?)\", summary) if f\"{float(m):.2f}\" not in amounts]\n    return wrong + [d for d in re.findall(r\"\\d{4}-\\d\\d-\\d\\d\", summary) if d not in dates]\n\n\nif __name__ == \"__main__\":\n    passed = [(label, json.loads(text)[\"summary\"], evidence(case)) for label, case, text in ITEMS if rules(case, text)]\n    for kind in (\"good\", \"bad\"):\n        group = [(s, wrong_facts(s, ev)) for label, s, ev in passed if label.startswith(kind)]\n        print(f\"{kind}: {len(group)} passed the first check, the sentence check stops {sum(bool(w) for _, w in group)}\")\n        for s, w in group:\n            if w:\n                print(\"  \", w, \"|\", s)\n"
+    }
    },
-   "fig": {
-    "id": "sweep",
-    "title": "A higher threshold ships fewer bad answers and rejects more good ones",
-    "lead": "The judge `qwen3.5:4b` on 20 good and 20 bad answers, run 1.",
-    "caption": "The accent is the default threshold of the lab: a score of 4 or more."
-   },
-   "next": "You can now build the layers in order and test the check. But in a graph with many steps, one wrong step makes the later ones wrong too. In w09d16, you repair one branch and keep the rest."
+   "next": "Which of these parts does your own app need?"
+  },
+  {
+   "h": "When to use which, dos and don’ts",
+   "q": "Which of these parts does your own app need?",
+   "body": "Look at the faults that you have now, and add the part that belongs to them:\n\n| What you see | Add |\n|---|---|\n| A call that hangs, or a tool that must not run | A limit in the harness |\n| The same small mistakes, and a check that names them | A loop with 2 or 3 attempts |\n| One prompt that does three jobs | A graph with one step for each job |\n| A mistake that costs money or trust | A gate, where a person says yes |\n\nDo this in your project:\n\n1. Save the contract in git, and review a change of it like a change of code.\n2. Log the end state of each run: accepted, blocked or exhausted. Look at the share of each one in a week.\n3. Add each bad answer of a customer to your marked set. The set grows with real faults.\n\nDo not do this:\n\n- Do not raise the number of attempts when many runs end exhausted. First read the messages.\n- Do not let the model that wrote the answer be the only judge of it.\n- Do not change the check and the marked answers on the same day. You cannot see which one moved the number.",
+   "refs": [
+    {
+     "title": "The art of loop engineering (LangChain)",
+     "url": "https://www.langchain.com/blog/the-art-of-loop-engineering",
+     "kind": "read"
+    }
+   ],
+   "next": "You can now build the layers in order and test the check. But in a graph with many steps, one wrong step makes the later ones wrong too. In w09d16, you repair one branch and keep the rest.",
+   "steps": [
+    14,
+    16
+   ],
+   "still": "16.98"
   }
  ],
- "analogy": "An agent system is like a cake shop. Emma's café has a wedding party, and she orders the cake. The shop writes an order form: the size, the names, and no nuts.\n\n- The baker is the model. The kitchen, with its oven and its timer, is the harness.\n- The order form is the run contract. It says what done means before the baker starts.\n- A helper compares each cake with the form and sends a wrong one back. That is the loop.\n- Baker, decorator and packer work in a fixed order. That is the graph. The owner looks at each wedding cake last: the approval gate.\n- The owner tests the helper with ten cakes that the owner already judged. These are your labeled answers.\n\nThe picture fails at one point. A finished cake stays the same. A model writes a different answer in each run, so you test more than one time.",
+ "analogy": "An agent system is like a cake shop. A couple orders a wedding cake, and the shop writes an order form: the size, the names, and no nuts.\n\n- The baker is the model. The kitchen, with its oven and its timer, is the harness.\n- The order form is the run contract. It says what done means before the baker starts.\n- A helper compares each cake with the form and sends a wrong one back. That is the loop.\n- Baker, decorator and packer work in a fixed order. That is the graph. The owner looks at each wedding cake last: the approval gate.\n- The owner tests the helper with ten cakes that the owner already judged. These are your labeled answers.\n\nThe picture fails at one point. A finished cake stays the same. A model writes a different answer in each run, so you test more than one time.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -324,7 +324,7 @@
    "Run `uv run pytest tests/test_run_contract.py tests/test_verifier_grid.py -q`. Then commit."
   ],
   "hints": [
-   "`text.strip().removeprefix(\"```json\").removesuffix(\"```\")` is enough for the fence in the grid.",
+   "Two calls are enough for the fence in the grid: `removeprefix` with the opening fence and its word `json`, then `removesuffix` with the closing fence. Call `strip()` first.",
    "The rules test in `tests/test_verifier_grid.py` expects all odd answers to be rejected. Change that test, and say why in its docstring."
   ],
   "done_when": "The TPR of the rules goes from 0.70 to 0.75, the TNR stays at 0.40, and all tests pass."
@@ -337,8 +337,8 @@
   "An agent system has three jobs around the model: the harness, the loop and the graph. It is a way to look at agents, not a standard.",
   "A run contract, loaded at the start, says what done means. A run ends accepted, blocked or exhausted.",
   "Build one task first, then validators, a repair loop, a graph, and gates. This order is advice, not a tested law.",
-  "A verifier makes false rejections and false acceptances. Our rules missed 12 of 20 bad answers.",
-  "Measure each gate with TPR, TNR and a threshold sweep on labeled answers, and count the cost per good answer.",
+  "A check makes false rejections and false acceptances. Our rules missed 12 of 20 bad answers, and a check of the sentence found 3 of them.",
+  "Measure each gate with TPR, TNR and a threshold sweep on labeled answers.",
   "Label first, test the judge one time on a frozen prompt, and report the two rates."
  ],
  "check": [
@@ -378,7 +378,7 @@
  ],
  "deeper": {
   "minutes": 8,
-  "body": "Two reads for the next step after this lesson:\n\n- [The art of loop engineering](https://www.langchain.com/blog/the-art-of-loop-engineering) (LangChain): four loops inside each other, from the agent loop to a loop that changes the harness itself.\n- [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) (Anthropic): grade the outcome, and give the judge an \"unknown\" exit. Read the transcripts to tell an agent mistake from a grader mistake."
+  "body": "Two reads for the next step after this lesson:\n\n- [The art of loop engineering](https://www.langchain.com/blog/the-art-of-loop-engineering) (LangChain): four loops inside each other, from the agent loop to a loop that changes the harness itself.\n- [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) (Anthropic): grade the outcome, and give the judge an \"unknown\" exit. Read the transcripts to tell an agent mistake from a grader mistake.\n\nAn extra, optional step: correct the pass rate of the judge on new answers, with TPR and TNR from the labeled set. The Rogan-Gladen formula is: true rate = (observed rate + TNR - 1) / (TPR + TNR - 1). It has no answer when TPR + TNR is 1 or less. On the labeled set itself, it gives the true rate exactly, so test it on new answers."
  },
  "sources": [
   {
@@ -515,5 +515,5 @@
  },
  "form": "one-video",
  "video": "w08d14-concept",
- "lead": "Emma asks her bill app about a payment. The answer has the right amount and the wrong company, and the automatic check says yes. So she can send her money to the wrong place."
+ "lead": "A customer asks about a payment. The answer has the right amount and the wrong company, and the automatic check says yes. Here, you build an agent in order, and you test the check too."
 }
