@@ -23,18 +23,35 @@
   // the opacity is an animation of its own, and it goes away when the thing is fully there: an opacity animation that stays, also at 1, makes the depth of a thing flat
   var FADE = {};
   var play = function (id, keys, D, off, name) { var a = k.el(id).animate(keys.map(function (q, i) { return { transform: css(q[1]), offset: off[i], easing: q[2] || 'linear' }; }), { duration: D, fill: 'forwards' }); if (name) a.id = name; };
+  // A thing with thickness is flat as long as its opacity is under 1, and also while an opacity animation waits. So its fade is short (QUICK ms): in at the start of its way, out at the end, and the animation is made only at its moment
+  var QUICK = 120, solid = function (e) { return e.querySelectorAll(':scope > .lay').length > 1 || !!(e.lastElementChild && e.id && e.lastElementChild.id === e.id + 'r'); };
+  var stop = function (id) { var f = FADE[id]; if (f) (f.pop ? f : [f]).forEach(function (a) { if (a.cancel) a.cancel(); else clearTimeout(a); }); FADE[id] = null; };
   var fade = function (id, moving, keys, T) {
-    if (FADE[id]) { FADE[id].cancel(); FADE[id] = null; }
-    var o = keys.map(function (q) { return q[1].o === undefined ? 1 : q[1].o; }), n = o.length - 1, j = n; while (j >= 0 && o[j] >= 1) j--;      // j: the last moment when it is not fully there
-    if (j < 0 || !moving && o[n] >= 1) return;
-    var m = Math.min(j + 1, n), D = moving ? T[m] || 1 : 1; FADE[id] = k.el(id).animate(moving && m ? o.slice(0, m + 1).map(function (v, i) { return { opacity: v, offset: T[i] / D }; }) : [{ opacity: o[n] }, { opacity: o[n] }], { duration: D, fill: j === n ? 'forwards' : 'none' });
+    stop(id);
+    var e = k.el(id), o = keys.map(function (q) { return q[1].o === undefined ? 1 : q[1].o; }), n = o.length - 1, P = [[0, o[0]]], i, a, b, Q = QUICK * k.RATE;
+    if (!moving) { if (o[n] < 1) FADE[id] = e.animate([{ opacity: o[n] }, { opacity: o[n] }], { duration: 1, fill: 'forwards' }); return; }
+    var deep = solid(e), all = FADE[id] = [];
+    for (i = 0; i < n; i++) {
+      if (deep && o[i] === 0 && o[i + 1] >= 1 && T[i + 1] - T[i] > Q) P.push([T[i] + Q, 1]);
+      if (deep && o[i] >= 1 && o[i + 1] === 0 && T[i + 1] - T[i] > Q) P.push([T[i + 1] - Q, 1]);
+      P.push([T[i + 1], o[i + 1]]);
+    }
+    for (a = 0; a < P.length; a = b + 1) {      // each time in which it is not fully there is one animation
+      b = a; if (P[a][1] >= 1 && (a === P.length - 1 || P[a + 1][1] >= 1)) continue;
+      while (b < P.length - 1 && !(b > a && P[b][1] >= 1)) b++;
+      (function (R, last) {
+        var t0 = R[0][0], D = R[R.length - 1][0] - t0 || 1, run = function () { all.push(e.animate(R.length > 1 ? R.map(function (q) { return { opacity: q[1], offset: Math.min(1, (q[0] - t0) / D) }; }) : [{ opacity: R[0][1] }, { opacity: R[0][1] }], { duration: D, fill: last < 1 ? 'forwards' : 'none' })); };
+        if (t0 > 0) all.push(setTimeout(run, t0)); else run();
+      })(P.slice(a, b + 1), P[b][1]);
+      if (P[b][1] >= 1 && b < P.length - 1 && P[b + 1][1] < 1) b--;      // it goes out again at once
+    }
   };
   st.move = function (id, moving, keys) { if (keys.length === 1) { moving = false; keys = [keys[0], [10].concat(keys[0].slice(1))]; } var T = keys.map(function (q) { return q[0] * k.RATE; }), D = T[T.length - 1] || 1; play(id, keys, moving ? D : 1, T.map(function (t) { return t / D; })); fade(id, moving, keys, T); };
   // a card that changes its colour on its way: two cards with the same words go the same way, the second one (id2) comes over the first one at `at` ms and stays
   st.tint = function (id, id2, way, at, ms) {
     var up = way.map(function (q) { return [q[0], Object.assign({}, q[1], { s: (q[1].s === undefined ? 1 : q[1].s) * 1.006, o: undefined }), q[2]]; }); st.move(id2, true, up);
-    if (FADE[id2]) FADE[id2].cancel(); FADE[id2] = k.el(id2).animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: at / (at + ms) }, { opacity: 1, offset: 1 }], { duration: (at + ms) * k.RATE });
-    if (FADE[id]) FADE[id].cancel(); FADE[id] = k.el(id).animate([{ visibility: 'hidden' }, { visibility: 'hidden' }], { duration: 1, delay: (at + ms) * k.RATE, fill: 'forwards' });      // not an opacity: that takes the side of a solid card away while it waits. Hidden at both ends: from visible to hidden it changes only at exactly 1, and a rounding rest (0.9999999999999) keeps it visible
+    stop(id2); FADE[id2] = k.el(id2).animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: at / (at + ms) }, { opacity: 1, offset: 1 }], { duration: (at + ms) * k.RATE });
+    stop(id); FADE[id] = k.el(id).animate([{ visibility: 'hidden' }, { visibility: 'hidden' }], { duration: 1, delay: (at + ms) * k.RATE, fill: 'forwards' });      // not an opacity: that takes the side of a solid card away while it waits. Hidden at both ends: from visible to hidden it changes only at exactly 1, and a rounding rest (0.9999999999999) keeps it visible
   };
   // only in step 1. In a step that explains, the picture rests after each motion: that is calmer, and the film is made much faster
   st.sway = function (id, ms, keys) { var g = k.el(id).closest('#stage > svg'); if (g && g.id !== 's0') return; play(id, keys, ms, keys.map(function (q) { return q[0]; }), 'drift'); };

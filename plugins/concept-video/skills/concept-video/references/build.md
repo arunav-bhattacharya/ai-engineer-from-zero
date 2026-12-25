@@ -60,7 +60,7 @@ S[3] = function () {
 
 Traps of these diagrams, each one seen in a film:
 - A thing in the same plane as the front of a block flickers in single frames. Put it 1.5 units in front, all of it as one plane.
-- Glass that fades hides the blocks in it. Let it come and go by its size (`s: .001`), not by its opacity.
+- Glass that fades hides the blocks in it. Let it come and go by its size (`s: .001`), not by its opacity. The browser draws a 3D thing flat while its opacity is under 1. So `move`, `drop` and `slide` keep the fade of a solid block to 120 ms (in at the start of its way, out at the end). With your own `animate` on a block, do the same or use the size.
 - When a block moves forward, everything that lies on it moves with it.
 - `t.sway` works only in step 1. A camera that moves all the time makes a film three times slower and tells nothing.
 
