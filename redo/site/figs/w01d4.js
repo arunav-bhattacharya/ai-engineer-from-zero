@@ -1,5 +1,5 @@
 /* w01d4 · RAG in one picture: the flat figures of the lesson page. The kind comes from the text (figs/kinds.js).
-   The steps come from parts 2 and 3 of the lesson. */
+   The steps come from parts 2 to 6 of the lesson. */
 (function () {
   var O = window.Origin, K = window.OriginKinds;
 

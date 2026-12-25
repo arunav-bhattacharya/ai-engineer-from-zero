@@ -2,7 +2,7 @@
  "id": "w01d6",
  "title": "Evals in one picture",
  "minutes": 35,
- "goal": "By the end, you can name the parts of an eval, run several trials per case, and read pass@k and pass^k.",
+ "goal": "By the end, you can name the parts of an eval, run several trials per case, read pass@k and pass^k, and stop a bad change in a pull request.",
  "guess": {
   "q": "An agent completes a task correctly 75% of the time. You run it 3 times on the same task. What is the chance that all 3 runs pass?",
   "options": [
@@ -48,7 +48,7 @@
   {
    "h": "A change that looked fine",
    "q": "One new line, and two good replies. Why was the change bad?",
-   "body": "Two good replies can be luck. Tom's son is a student, and he paid a bill too late. So Tom asks the chat bot of PayRiver, a made-up company: \"Do students pay a lower late fee?\" The bot says no. But the help text has no rule about students, so the bot made that up.\n\nLast week, the bot still gave the right reply: \"I do not know.\" Then the company added one line to its instructions: \"Always give a short, clear answer.\" Somebody tried two questions, and both replies looked fine. So the change went live.\n\nWithout a better test, these things happen:\n\n- You fix one case, and you quietly break three others.\n- You switch to a cheaper model, or a new version ships, and you cannot tell whether the quality dropped.",
+   "body": "A change to a prompt can break a reply that nobody looked at. In the example of PayRiver, a made-up company, the new line was \"Always give a short, clear answer.\" With it, the honest \"I do not know\" was gone.\n\nYou do not see this in the code review. The diff is one harmless sentence, and no compiler and no normal test complains. The same thing happens with other small changes:\n\n- You fix one case, and you quietly break three others.\n- You switch to a cheaper model, or a new version ships, and you cannot tell whether the quality dropped.\n- Somebody edits the help text, and the bot answers from the old wording.",
    "refs": [
     {
      "title": "Your AI Product Needs Evals",
@@ -65,23 +65,13 @@
     1,
     2
    ],
-   "still": "1.9",
-   "try": {
-    "title": "One run proves little",
-    "minutes": 4,
-    "steps": [
-     "In `w01/eval_toy.py`, set `TRIALS = 1`.",
-     "Run `uv run python w01/eval_toy.py` twice. Compare the two pass rates.",
-     "Set `TRIALS` back to 3."
-    ],
-    "expect": "The pass rate can change between the two runs, and nothing in the code changed. One run of six cases tells you little."
-   },
+   "still": "2.98",
    "next": "What do you test, so that luck cannot fool you?"
   },
   {
-   "h": "The same questions each time",
+   "h": "The parts of an eval",
    "q": "What do you test, so that luck cannot fool you?",
-   "body": "Test a fixed list of questions, and run each one several times. The [guide to agent evals by Anthropic](https://anthropic.com/engineering/demystifying-evals-for-ai-agents) has a name for each piece:\n\n- A task (or test case) is one input with a clear idea of success.\n- A trial is one attempt at a task.\n\nEven at temperature 0, the setting with the least randomness, a hosted model can reply differently on the next run (w01d2). So one pass can be luck, and one failure can be bad luck.\n\nBuild the task set like this:\n\n1. Start with 20 to 50 tasks from real failures.\n2. Add odd ones, such as typos and questions that your docs cannot answer.\n3. Keep the tasks in a file in git, next to the code.\n4. Use the same set on every run, so that the scores compare fairly.\n\nThe video uses eight questions. The lesson files use another small set, `w01/cases.jsonl`, with one support ticket and its expected label on each line. The script `w01/eval_toy.py` runs each case three times and checks the label in code.",
+   "body": "An eval is a repeatable test for a feature with a model. The [guide to agent evals by Anthropic](https://anthropic.com/engineering/demystifying-evals-for-ai-agents) has a name for each piece. You find all of them in `w01/eval_toy.py`:\n\n| Name | What it is | In the lab script |\n|---|---|---|\n| Task, or test case | One input with a clear idea of success | One line of `cases.jsonl` |\n| Trial | One attempt at a task | One call of `classify` |\n| Grader | The logic that scores an output | `out == expected` |\n\nThe lab uses another small bot: it reads a support ticket and answers with one label, such as `refund`. One label is easy to check, so you see the parts and not the details. For a label, an exact match is the right rule. For a full sentence it is not, as the next part shows.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents",
@@ -93,23 +83,23 @@
     3,
     5
    ],
-   "still": "4.9",
+   "still": "5.98",
    "try": {
-    "title": "Add a case to the test file",
-    "minutes": 3,
+    "title": "One run proves little",
+    "minutes": 4,
     "steps": [
-     "Open `w01/cases.jsonl`. Each line is one case: a ticket and its expected label.",
-     "Add one odd case, such as a ticket full of typos or one that needs `other`.",
-     "Run `uv run python w01/eval_toy.py`, and find your case in the output."
+     "In `w01/eval_toy.py`, set `TRIALS = 1`.",
+     "Run `uv run python w01/eval_toy.py` twice. Compare the two pass rates.",
+     "Set `TRIALS` back to 3."
     ],
-    "expect": "Your case shows up with its own score, such as `3/3` or `1/3`. Any misses print under it."
+    "expect": "The pass rate can change between the two runs, and nothing in the code changed. One run of six cases tells you little."
    },
    "next": "Who decides that a reply is right?"
   },
   {
    "h": "A rule decides",
    "q": "Who decides that a reply is right?",
-   "body": "A grader decides if a reply is right. It is the logic that scores an output. Do not compare the full reply. Ask \"What is the late fee?\" twice. You can get \"The late fee is $25.\" and then \"You will pay $25 if you are late.\" Both are right, but an `assertEquals` on the full text fails on one of them. A better grader is one small check in code: does the reply contain \"25\"?\n\nTasks, trials and a grader together make an eval, a repeatable test. The video shows a real run of a small model on a laptop, with eight questions and three trials for each one:\n\n| Instructions of the bot | Right replies |\n|---|---|\n| The old ones | 24 of 24 |\n| With the new line | 20 of 24 |\n\nThe question about students failed all three times, and a question about credit cards failed one time. So \"this prompt feels better\" becomes a score, such as \"it passes 18 of 20 cases, up from 15\".\n\nFor a RAG bot (w01d4), grade the retrieval and the answer separately. Then a failing case tells you which half broke.",
+   "body": "The rule stands next to the question in the test file, and a few lines of code check it. An `assertEquals` on the full text is too strict for the bot of PayRiver, so the check is this small function:\n\n```python\ncase = {\"question\": \"What is the late fee?\",\n        \"must_contain\": \"25\"}\n\ndef passes(reply, case):\n    must = case[\"must_contain\"]\n    return must.lower() in reply.lower()\n\npasses(\"You pay $25 extra.\", case)  # True\npasses(\"The late fee is $35.\", case)  # False\n```\n\nA rule can also be too weak. \"The late fee is not $25\" passes this check too. So read some passes from time to time, and not only the fails.\n\nBuild the list of questions like this:\n\n1. Start with the five questions that you know best. Then grow the list to 20 to 50 tasks from real failures.\n2. Add odd ones, such as typos and questions that your docs cannot answer.\n3. Keep the tasks in a file in git, next to the code.\n4. Use the same set on every run, so that the scores compare fairly.\n\nFor a RAG bot (w01d4), grade the retrieval and the answer separately. Then a failing case tells you which half broke.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents",
@@ -121,13 +111,23 @@
     6,
     7
    ],
-   "still": "7.95",
-   "next": "One question gets right, wrong, right. Did it pass?"
+   "still": "7.98",
+   "try": {
+    "title": "Add a case to the test file",
+    "minutes": 3,
+    "steps": [
+     "Open `w01/cases.jsonl`. Each line is one case: a ticket and its expected label.",
+     "Add one odd case, such as a ticket full of typos or one that needs `other`.",
+     "Run `uv run python w01/eval_toy.py`, and find your case in the output."
+    ],
+    "expect": "Your case shows up with its own score, such as `3/3` or `1/3`. Any misses print under it."
+   },
+   "next": "You ask one question three times, and you get right, wrong, right. Did it pass?"
   },
   {
-   "h": "Two ways to count",
-   "q": "One question gets right, wrong, right. Did it pass?",
-   "body": "In the run of the video, the question about credit cards got right, wrong, right. If that is a pass depends on what your user needs. Two numbers sum up the trials of a task:\n\n| Number | It asks | With more trials |\n|---|---|---|\n| pass@k (\"pass at k\") | Did at least one of k trials pass? | It goes up |\n| pass^k (\"pass to the power k\") | Did all k trials pass? | It goes down |\n\nSo this question passes pass@3 and fails pass^3. Seven of the eight questions passed the first way, and only six passed the second way.\n\nNow make a guess. One trial passes 75% of the time, and the trials are independent. What is the chance that all 3 pass?\n\n- pass^3 is 0.75 x 0.75 x 0.75, about 42%.\n- pass@3 is 1 minus the chance that all three fail: 1 - 0.25 x 0.25 x 0.25, about 98%.\n\nFor a feature that must work every time a customer uses it, pass^k is the honest number.",
+   "h": "Three tries, two ways to count",
+   "q": "You ask one question three times, and you get right, wrong, right. Did it pass?",
+   "body": "Run each case several times, and decide before the run how you count. Even at temperature 0, the setting with the least randomness, a hosted model can reply differently on the next run (w01d2). Two numbers sum up the trials of a task:\n\n| Number | It asks | With more trials |\n|---|---|---|\n| pass@k (\"pass at k\") | Did at least one of k trials pass? | It goes up |\n| pass^k (\"pass to the power k\") | Did all k trials pass? | It goes down |\n\nIn the run with the new line, seven of the eight PayRiver questions passed the first way, and only six passed the second way.\n\nNow calculate it yourself. One trial passes 75% of the time, and the trials are independent:\n\n- pass^3 is 0.75 x 0.75 x 0.75, about 42%.\n- pass@3 is 1 minus the chance that all three fail: 1 - 0.25 x 0.25 x 0.25, about 98%.\n\nChoose pass@k when a person picks the best result. Choose pass^k when a feature must work every time.",
    "refs": [
     {
      "title": "Demystifying evals for AI agents",
@@ -137,9 +137,9 @@
    ],
    "steps": [
     8,
-    9
+    10
    ],
-   "still": "8.9",
+   "still": "10.98",
    "try": {
     "title": "Do the trial math",
     "minutes": 2,
@@ -149,30 +149,34 @@
     ],
     "expect": "At 0.75 and k = 3, pass@k is 98.4% and pass^k is 42.2%. Even at 0.99, pass^k with k = 10 falls to 90.4%."
    },
-   "fig": {
-    "id": "trials",
-    "title": "With more trials, pass@k goes up and pass^k goes down",
-    "lead": "The same task, 1 to 10 trials.",
-    "caption": "Computed from the two formulas of this part, with a rate of 75%. `w01/pass_math.py` prints the same numbers."
-   },
-   "next": "The score says how many replies fail. How do you find out why?"
+   "next": "The numbers are clear. How does a score stop a bad change?"
   },
   {
-   "h": "Read each miss",
-   "q": "The score says how many replies fail. How do you find out why?",
-   "body": "Read the wrong replies. The full record of one trial, with every tool call, is a transcript (or trace). In the run of the video, all four wrong replies have the same fault: the help text has no answer, and the bot gives one. So the company adds a second line: \"If the help text does not say it, answer only: I do not know.\" Then all 24 replies are right.\n\nThis work is called error analysis. Without it, you tend to measure only what is easy. For your own app, do it before you write any grader:\n\n1. Read at least 30 traces. Note each failure in one sentence.\n2. Group the notes into a few failure types, such as \"wrong doc found\" or \"ignored the 5 p.m. payment cutoff\".\n3. Count each type, and fix the biggest one first.\n4. Turn each type into test cases and a grader, so that it cannot come back unseen.\n5. Keep reading new traces until no new failure types appear.\n\n**Read real outputs first. Then write graders for the failures that you find.**\n\n[Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/) teach evals, and they put this step first too. They spend 60 to 80% of their development time on error analysis and evaluation. The guide of Anthropic says: \"Read the transcripts!\" Few candidates bring this skill, and only 4.5% of job ads mentioned evaluation (w01d1).",
+   "h": "The check on the pull request",
+   "q": "The numbers are clear. How does a score stop a bad change?",
+   "body": "A script stops a pull request with its exit code. GitHub Actions, the service of GitHub that runs scripts, reads this number: 0 gives a green check, and [any other number gives a red one](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/set-exit-codes). So an eval script counts the cases that passed every trial (`all_pass`), compares them with the number of cases (`n`), and ends with this line:\n\n`raise SystemExit(0 if all_pass == n else 1)`\n\nRun the script on your own computer first, before you open the pull request. On GitHub, the script also needs a way to reach the model, such as a key that you store as a secret.\n\nThis rule is strict: one bad reply of 24 makes the check red. A model varies, so a good change can fail too. Then read the bad reply. Is it a real fault, or is the rule too strict? Do not just start the run again until it is green.\n\nA red check is only a warning at first. To block the change, open the settings of the repository, and make the check required for the branch `main`. Then nobody can merge [while the check fails](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). In w10d9, you build the complete workflow, with a limit for its cost.\n\nThese are the counts of our run with a small model on a laptop, with eight questions and three trials for each one:\n\n| Instructions of the bot | Right replies | Exit code |\n|---|---|---|\n| The old ones | 24 of 24 | 0 |\n| With the new line | 20 of 24 | 1 |\n| With the second line | 24 of 24 | 0 |\n\nA red check gives you a number, but not the cause. The full record of one trial, with every tool call, is a transcript (or trace). To read these records and sort the failures is called error analysis. Tom could write his first rules at once, because each question had one known answer. For a larger app, you do not know the faults yet. So save each question and reply of your app in a log, and do the error analysis before you write more graders:\n\n1. Read at least 30 traces. Note each failure in one sentence.\n2. Group the notes into a few failure types, such as \"wrong doc found\" or \"ignored the 5 p.m. payment cutoff\".\n3. Count each type, and fix the biggest one first.\n4. Turn each type into test cases and a grader, so that it cannot come back unseen.\n5. Keep reading new traces until no new failure types appear.\n\n[Hamel Husain and Shreya Shankar](https://hamel.dev/blog/posts/evals-faq/) teach evals, and they put this step first too. They spend 60 to 80% of their development time on error analysis and evaluation. The guide of Anthropic says: \"Read the transcripts!\" Few candidates bring this skill, and only 4.5% of job ads mentioned evaluation (w01d1).",
    "refs": [
     {
      "title": "AI Evals: Everything You Need to Know",
      "url": "https://hamel.dev/blog/posts/evals-faq/",
      "kind": "read"
+    },
+    {
+     "title": "Setting exit codes (GitHub Docs)",
+     "url": "https://docs.github.com/en/actions/how-tos/create-and-publish-actions/set-exit-codes",
+     "kind": "docs"
+    },
+    {
+     "title": "About protected branches (GitHub Docs)",
+     "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+     "kind": "docs"
     }
    ],
    "steps": [
-    10,
-    12
+    11,
+    13
    ],
-   "still": "11.9",
+   "still": "13.98",
    "try": {
     "title": "Read the misses",
     "minutes": 4,
@@ -188,7 +192,7 @@
   {
    "h": "Choose the grader",
    "q": "Code can look for \"25\". Who grades what code cannot check?",
-   "body": "Code cannot judge everything, for example the tone. A second model or a person can. Use the cheapest grader that can judge what you care about:\n\n| Grader | What it does | Its limit |\n|---|---|---|\n| Code check | Is it valid JSON? Does it mention 25 dollars? | It sees only what a rule can say |\n| LLM judge | A second large language model grades tone and completeness against a rubric, a short checklist that you write | It is a model too, and it can be wrong |\n| Human review | A person reads the outputs, and finds new kinds of failure | It is slow |\n\nHusain and Shankar give [three rules for judges](https://hamel.dev/blog/posts/evals-faq/):\n\n1. Make each grade a plain pass or fail, with no 1 to 5 scale. A 3 does not tell you what to fix.\n2. Use one judge per failure type. \"Did it promise a refund?\" is easier to get right.\n3. Check a judge against 100 to 200 of your own labels before you trust it.\n\nAn agent (w01d5) needs one more check: the outcome, the real end state.\n\n**Grade the outcome. A reply that says \"your payment is scheduled\" passes nothing until you check the database.**\n\nNo single eval catches everything. [Anthropic](https://anthropic.com/engineering/demystifying-evals-for-ai-agents) compares evals to Swiss cheese: each layer has holes, and several layers together catch most problems.\n\nIn your own work, write down five real inputs for one AI feature that you test by hand. The Evals section builds a full eval suite for the RAG bot of the RAG basics section.",
+   "body": "Use the cheapest grader that can judge what you care about:\n\n| Grader | Good for | Its limit |\n|---|---|---|\n| Code check | Is it valid JSON? Does it mention 25 dollars? | It sees only what a rule can say |\n| LLM judge, a second large language model | Tone and completeness, against a rubric, a short checklist that you write | It is a model too, and it can be wrong |\n| Human review | New kinds of failure | It is slow |\n\nHusain and Shankar give [three rules for judges](https://hamel.dev/blog/posts/evals-faq/):\n\n1. Make each grade a plain pass or fail, with no 1 to 5 scale. A 3 does not tell you what to fix.\n2. Use one judge per failure type. \"Did it promise a refund?\" is easier to get right.\n3. Check a judge against 100 to 200 of your own labels before you trust it.\n\nA prompt for a judge can be this short:\n\n`Does this reply promise a refund? Answer only yes or no. Reply: {reply}`\n\nTo check it, grade the same replies yourself, and count how often the two grades agree.\n\nAn agent (w01d5) needs one more check: the outcome, the real end state. For a scheduled payment, the check is a database query, such as `SELECT status FROM payments WHERE id = 881`.\n\nNo single eval catches everything. [Anthropic](https://anthropic.com/engineering/demystifying-evals-for-ai-agents) compares evals to Swiss cheese: each layer has holes, and several layers together catch most problems.",
    "refs": [
     {
      "title": "AI Evals: Everything You Need to Know",
@@ -202,14 +206,55 @@
     }
    ],
    "steps": [
-    13,
+    14,
     14
    ],
-   "still": "13.97",
+   "still": "14.98",
+   "next": "An eval takes time. When is it worth it?"
+  },
+  {
+   "h": "When you need an eval",
+   "q": "An eval takes time. When is it worth it?",
+   "body": "Write an eval when a feature with a model has users and will change:\n\n| The situation | What to do |\n|---|---|\n| A quick idea that only you use | Type some questions yourself |\n| Code with one fixed result, such as a fee calculation | A normal unit test |\n| A chat bot, a classifier or an agent with users | An eval |\n\nAt work, you meet it in these places:\n\n- In a pull request that changes a prompt or a model name. The eval is one of its checks.\n- In the project folder, as a file such as `cases.jsonl`. A bug report adds a line to it.\n- On the day when a provider stops an old model. The same cases run with the new model, and you compare the two scores.",
+   "refs": [
+    {
+     "title": "Demystifying evals for AI agents",
+     "url": "https://anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    15,
+    15
+   ],
+   "still": "15.98",
+   "next": "You have a score. How do you keep it honest?"
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "You have a score. How do you keep it honest?",
+   "body": "Small habits decide if you can trust the number.\n\nDo this:\n\n1. Save the model name, the temperature and the date with each score. Without them, you cannot repeat the run.\n2. Use the same temperature as your app. A test at 0 says little about an app at 0.7.\n3. Change one thing for each run. With two changes, you do not know which one helped.\n4. Write \"20 of 24, 3 trials\", and not only \"83%\".\n\nDo not do this:\n\n1. Do not repair a failing case with its answer in the prompt. Then the test passes, and the next customer sees the same fault.\n2. Do not delete a hard case because it fails. It is the one that teaches you something.\n3. Do not start with an LLM judge. First check what a line of code can check.\n4. Do not wait for a perfect list. The first five questions already find faults.",
+   "refs": [
+    {
+     "title": "AI Evals: Everything You Need to Know",
+     "url": "https://hamel.dev/blog/posts/evals-faq/",
+     "kind": "read"
+    },
+    {
+     "title": "Demystifying evals for AI agents",
+     "url": "https://anthropic.com/engineering/demystifying-evals-for-ai-agents",
+     "kind": "read"
+    }
+   ],
+   "steps": [
+    16,
+    17
+   ],
+   "still": "17.98",
    "next": "You can now measure a bot on your own questions. So you can also compare models, and see if a free one that runs on your laptop is good enough. In w01d9, you choose an open model, and you learn when fine-tuning is the right fix."
   }
  ],
- "analogy": "Tom coaches the basketball team of his son's school. A player learns a new grip, and the first ball goes in. That can be luck. So the player throws three times from each mark on the floor, and Tom compares the count with last week. Then they watch the video of each miss. Map it part by part. The player is the model, and the new grip is your change. A mark on the floor is a task, and one throw is a trial. The ring is the grader, and the video is the transcript. The picture breaks at one point. A ring is the same in each gym. For an answer in words, you must write the rule yourself.",
+ "analogy": "Tom coaches a basketball team, and his son plays in it. His son learns a new way to hold the ball, and the first ball goes in. That can be luck. So he throws three times from each of the same eight marks on the floor, and Tom counts. Then they watch the film of each miss. Map it part by part. A mark on the floor is a task, and one throw is a trial. The ring is the grader, and the film is the transcript. The picture breaks at one point. A ring is the same in each gym. For an answer in words, you must write the rule yourself.",
  "diagram": "<svg viewBox=\"0 0 520 204\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"An eval: a test set runs through your app, outputs are checked and scored, then you change one thing and run again. Checks can be code checks, an LLM judge or human review.\"><path class=\"lnd\" d=\"M476 34 V14 H168 V30\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"322\" y=\"30\" font-size=\"11\" text-anchor=\"middle\">change one thing, run again</text><rect class=\"bx\" x=\"8\" y=\"36\" width=\"88\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"52\" y=\"60.5\" font-size=\"13\" text-anchor=\"middle\">Test set</text><rect class=\"bxo\" x=\"124\" y=\"36\" width=\"88\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"168\" y=\"60.5\" font-size=\"13\" text-anchor=\"middle\">Your app</text><rect class=\"bx\" x=\"240\" y=\"36\" width=\"80\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"280\" y=\"60.5\" font-size=\"13\" text-anchor=\"middle\">Outputs</text><rect class=\"bxt\" x=\"348\" y=\"36\" width=\"72\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"384\" y=\"60.5\" font-size=\"13\" text-anchor=\"middle\">Checks</text><rect class=\"bxg\" x=\"448\" y=\"36\" width=\"64\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"480\" y=\"60.5\" font-size=\"13\" text-anchor=\"middle\">Score</text><line class=\"ln\" x1=\"98\" y1=\"56\" x2=\"120\" y2=\"56\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"214\" y1=\"56\" x2=\"236\" y2=\"56\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"322\" y1=\"56\" x2=\"344\" y2=\"56\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"422\" y1=\"56\" x2=\"444\" y2=\"56\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"64\" y=\"128\" width=\"120\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"124\" y=\"152.5\" font-size=\"13\" text-anchor=\"middle\">Code checks</text><rect class=\"bx\" x=\"200\" y=\"128\" width=\"120\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"152.5\" font-size=\"13\" text-anchor=\"middle\">LLM judge</text><rect class=\"bx\" x=\"336\" y=\"128\" width=\"120\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"396\" y=\"152.5\" font-size=\"13\" text-anchor=\"middle\">Human review</text><line class=\"lnd\" x1=\"384\" y1=\"78\" x2=\"124\" y2=\"126\"/><line class=\"lnd\" x1=\"384\" y1=\"78\" x2=\"260\" y2=\"126\"/><line class=\"lnd\" x1=\"384\" y1=\"78\" x2=\"396\" y2=\"126\"/><text class=\"ts\" x=\"124\" y=\"188\" font-size=\"11\" text-anchor=\"middle\">cheapest</text><text class=\"ts\" x=\"396\" y=\"188\" font-size=\"11\" text-anchor=\"middle\">slowest</text></svg>",
  "diagram_caption": "Run every case, grade every output, change one thing, run again. Use the cheapest grader that works.",
  "worked": {
@@ -287,7 +332,7 @@
   "The words: task, trial, grader, transcript, outcome.",
   "Grade with code checks first, an LLM judge for fuzzy qualities, and people to find new failures.",
   "pass@k rises with more trials, and pass^k falls. 75% per trial gives about 42% for 3 of 3.",
-  "Read 30 or more outputs before you write any grader.",
+  "The exit code of the script makes the check on a pull request green or red.",
   "Grade the outcome, the real end state. A claim of success proves nothing."
  ],
  "check": [
@@ -337,6 +382,14 @@
   {
    "title": "LLM evals FAQ, Hamel Husain and Shreya Shankar",
    "url": "https://hamel.dev/blog/posts/evals-faq/"
+  },
+  {
+   "title": "Setting exit codes (GitHub Docs)",
+   "url": "https://docs.github.com/en/actions/how-tos/create-and-publish-actions/set-exit-codes"
+  },
+  {
+   "title": "About protected branches (GitHub Docs)",
+   "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
   }
  ],
  "before": [
@@ -357,17 +410,19 @@
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
    "Why two good replies prove little",
-   "What goes on the list of questions",
-   "How a grader decides",
+   "Which parts an eval has",
+   "How a rule in code decides",
    "How pass@k and pass^k differ",
-   "Why you read each miss",
-   "Which grader fits"
+   "How a score stops a pull request",
+   "Which grader fits",
+   "When you need an eval, and when not",
+   "How to keep a score honest"
   ],
   "steps": [
    {
     "t": "A change that looked fine",
     "sec": 0,
-    "b": "Tom asks the chat bot of PayRiver: do students pay a lower late fee? The bot says no, but the help text has no rule about students. Last week, somebody added one line: always give a short, clear answer. They tried two questions, both replies looked fine, and the change went live.",
+    "b": "A pull request puts one new line into the instructions of the bot. Tom sends two questions, and both replies come back right. The next day, a customer sends a question that Tom did not try. The help text says nothing about students, but the bot sends back an invented fee rule.",
     "c": [
      "warn",
      "The trap",
@@ -375,9 +430,9 @@
     ]
    },
    {
-    "t": "The same questions each time",
+    "t": "The parts of an eval",
     "sec": 1,
-    "b": "So the company writes a list: the question of Tom, and seven more. Next to each question, it writes what a right reply must have. Each question runs three times, because one good reply can be luck.",
+    "b": "The script takes the questions from a file. It sends each question to the chat bot, three times. Each reply goes to the grader, and a pass or a fail comes back. The script saves the full text of each try.",
     "c": [
      "insight",
      "Key idea",
@@ -387,7 +442,7 @@
    {
     "t": "A rule decides",
     "sec": 2,
-    "b": "Now a grader looks at each reply, and it says pass or fail. It does not compare full sentences: the number 25 is enough. With the old instructions, all 24 replies pass, and with the new line, only 20.",
+    "b": "The test case gives its rule to the grader: look for 25. The first reply goes in and gets a pass. The second reply has other words, but the number is in it: pass.",
     "c": [
      "tip",
      "Tip",
@@ -395,9 +450,9 @@
     ]
    },
    {
-    "t": "Two ways to count",
+    "t": "Three tries, two ways to count",
     "sec": 3,
-    "b": "One question is about credit cards, and it gets right, wrong, right. At least one try is right, so it passes the first count, pass@3. But not all three are right, so it fails the second count, pass^3. Tom asks only one time, so the second count is the honest one.",
+    "b": "The credit card question goes in three times. Two good replies and one bad reply come out. The first count takes the best try, so it says pass. The second count needs all three, so it says fail.",
     "c": [
      "insight",
      "Key idea",
@@ -405,9 +460,9 @@
     ]
    },
    {
-    "t": "Read each miss",
+    "t": "The check on the pull request",
     "sec": 4,
-    "b": "The score does not say why, so the company reads the four wrong replies. All four have the same fault: the help text has no answer, and the bot invents one. So a second line goes in: if the text does not say it, say so. The same questions run again, and now all 24 replies are right.",
+    "b": "The pull request starts the eval on a computer of GitHub. The eval sends a fail, and the pull request gets a red cross. Tom takes the four wrong replies and looks for the cause. A second line goes in, the eval starts again, and a green tick comes back.",
     "c": [
      "next",
      "Rule",
@@ -417,16 +472,36 @@
    {
     "t": "Choose the grader",
     "sec": 5,
-    "b": "Code is the cheapest grader, and it checks a number or a format. A second model can judge the tone, but first compare it with your own grades. A person is slow, but only a person finds new kinds of faults.",
+    "b": "A reply with a number goes to a few lines of code. A question of tone goes to a second model. A strange new fault goes to a person. After a payment by an agent, the check goes to the database.",
     "c": [
      "warn",
      "Rule",
      "For an agent, check the end state in the database. A claim of success passes nothing."
+    ]
+   },
+   {
+    "t": "When you need an eval",
+    "sec": 6,
+    "b": "Only Tom tries the idea: he types some questions himself. Code with a fixed output gets a normal test. Customers write to the bot, so each change starts the eval.",
+    "c": [
+     "next",
+     "Rule",
+     "First ask: do other people use it, and will it change?"
+    ]
+   },
+   {
+    "t": "Dos and don’ts",
+    "sec": 7,
+    "b": "The complaint of a customer goes into the list as a new test case. Tom adds a question that the help text cannot answer. The score goes to the team with its counts: 20 of 24, three tries each.",
+    "c": [
+     "tip",
+     "Tip",
+     "Write down the date and the model with each score."
     ]
    }
   ]
  },
  "form": "one-video",
  "video": "w01d6-concept",
- "lead": "Tom asks the chat bot of PayRiver if students pay a lower late fee. The bot invents an answer. The company changed one line last week and tried two questions, so nobody saw the fault."
+ "lead": "A pull request adds one line to the instructions of a chat bot. Tom, a developer at PayRiver, tries two questions by hand, and both replies look fine. The next day, the bot invents a rule for a customer."
 }

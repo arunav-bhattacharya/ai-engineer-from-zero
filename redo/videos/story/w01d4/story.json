@@ -2,216 +2,212 @@
  "slug": "w01d4-concept",
  "lesson": "w01d4",
  "title": "RAG in one picture",
- "claim": "RAG finds the few passages that matter and puts them in the prompt, so the model answers from your documents.",
- "idea": "A lawyer knows the law, but not the case of Kate. An assistant gives each page of her papers a tab, finds the two right pages, and lays them on the desk. The lawyer answers from those pages. In RAG, code finds the right passages and puts them in the prompt, and the model answers from them.",
+ "claim": "RAG finds the few pieces of your documents that matter and puts them in the prompt, so the model answers from your documents.",
+ "idea": "A lawyer knows the law, but not the case of Kate. An assistant gives each page of her papers a tab, and lays the right page on his desk for each question. In RAG, code does this work: it finds the right chunk and puts it in the prompt.",
  "map": [
   [
    "The model",
    "The lawyer"
   ],
   [
-   "The documents of the company",
+   "Your documents",
    "The papers of the case"
   ],
   [
    "A chunk",
-   "One page in the folder"
+   "One page with one topic"
   ],
   [
    "The embedding of a chunk",
    "The tab on the page"
   ],
   [
-   "The search code in the app",
+   "The search code",
    "The assistant"
   ],
   [
    "The prompt",
-   "The desk, with the question and two pages"
+   "The desk, with the question and the page"
   ]
  ],
  "limits": [
-  "A tab has words, but an embedding is a list of 768 numbers. Step 6 shows it flat.",
-  "The assistant understands a page. A score only says that two texts are close, also when they say the opposite. Step 13 says it.",
-  "A lawyer sees that a page is absent and asks for it. A model can guess. Step 14 says it."
+  "A tab has words, but an embedding is a list of 768 numbers. Steps 7 and 8 show it flat.",
+  "The assistant understands a page. A score only says that two texts are close. Steps 13 and 15 say it."
  ],
- "poster": "7.5",
+ "poster": "10.6",
  "say": {
   "PayRiver": "Pay River"
  },
  "fine": [
   "investigating",
-  "embedding"
+  "embedding",
+  "bitcoin",
+  "ollama",
+  "postgres",
+  "dos"
  ],
+ "view": {
+  "analogy": [
+   3,
+   5
+  ],
+  "back": [
+   9
+  ],
+  "where": [
+   15
+  ],
+  "job": [
+   13,
+   14
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "hard": {
+   "a model does not know your documents": [
+    2,
+    11
+   ],
+   "code can compare the topic of two texts": [
+    8
+   ],
+   "the right chunk can be missing from the prompt": [
+    10,
+    14
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
  "steps": [
   {
-   "title": "A sure answer without facts",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Kate, two equal payments, then the chat window of the support bot and the model behind it. A real reply comes in. The rule of PayRiver stands at the right, and no line goes to it.",
+   "title": "The bot invents an answer",
+   "picture": "A support bot stands on a cabinet with the documents of the company. It blows up its answer like a balloon: Our team works on it. The balloon bursts, and nothing is in it. The real rule was in the drawer below the bot. Then the page goes up to the bot, with the name RAG and the promise.",
+   "open": {
+    "problem": "A support bot invents an answer, because its AI model never read your documents.",
+    "topic": "RAG",
+    "promise": "You see how code finds the right page, how the model uses it, and why a search can fail."
+   },
    "lines": [
-    "Kate paid a bill with the app PayRiver, and the money left her bank account two times.",
-    "So she asks the support bot: I was charged twice, when do I get my money back?",
-    "The app sends her question to a model, the part that writes the answer.",
-    "The answer comes at once: our team is currently investigating your duplicate charge.",
-    "But the model never spoke to a team, so it made that up.",
-    "PayRiver has a clear rule for this case, but the model never read it.",
-    "So how can the model answer from the rules of PayRiver?"
-   ],
-   "more": {
-    "2": 0.3,
-    "4": 0.3,
-    "7": 0.4
-   }
-  },
-  {
-   "title": "The lawyer does not know the case",
-   "beat": "MAP",
-   "shows": "Law office, then both",
-   "picture": "The law office: Kate in front of the desk, the lawyer behind it. At the right, a cloud with what he knows: the law, and an empty line for the case. In the last sentence the model moves onto his name card.",
-   "lines": [
-    "Kate has a second problem: she moved out of her flat, and the landlord keeps her deposit.",
-    "The deposit is money that she paid at the start, and the landlord must give it back.",
-    "So she goes to a lawyer, and she asks: when do I get my money back?",
-    "The lawyer knows the law very well, but he knows nothing about her case.",
-    "If he answers now, he can only guess.",
-    "The model is like this lawyer: it knows a lot, but it never read the papers of PayRiver."
+    "A customer writes to your support bot: I was charged twice, when do I get my money back?",
+    "An AI model writes the answer at once: our team works on it, look in the support tab.",
+    "But no team works on it, and your app has no support tab.",
+    "The bot made it all up, and your customer waits for nothing.",
+    "The real refund rule was in your documents the whole time, but the model never read them.",
+    "RAG repairs this: code finds the right page in your documents, and gives it to the model first.",
+    "In this video, you see how code finds a page, how the model uses it, and why a search fails."
    ]
   },
   {
-   "title": "The facts are in the papers",
-   "beat": "PAIN",
-   "shows": "Law office, then software",
-   "picture": "A high pile of papers comes onto the side table and large at the right. Then the documents of PayRiver come in flat, beside a full prompt.",
+   "title": "The bot invents an answer",
+   "picture": "Kate, the chat window of her bot with a real reply of a small model, and the file with the rules in her project.",
    "lines": [
-    "The facts of her case are in the papers that Kate brings.",
-    "She has a contract, letters, photos and receipts: two hundred pages.",
-    "The lawyer cannot read all of them for each question, because each hour costs Kate money.",
-    "PayRiver has the same problem: its rules are in many long documents.",
-    "The app can send all of them with each question, but more text costs more.",
-    "And a prompt has a size limit, so many documents do not fit."
+    "This happened to Kate, a developer: her team builds PayRiver, an app that pays bills.",
+    "Her support bot is new: the code sends each question to the model, and it shows the reply.",
+    "Kate tests it with the question about the double charge.",
+    "The reply is long and friendly, and it sounds like a person who knows the app.",
+    "But the model got only the question, so it filled the rest with likely words.",
+    "The refund rule is in one file of the project, and no code opens that file."
+   ]
+  },
+  {
+   "title": "The lawyer does not know the case",
+   "picture": "Kate and the landlord with her deposit. Then the office of the lawyer: he knows the law, but not her case.",
+   "lines": [
+    "Kate knows this problem from her own life.",
+    "She moved out of her apartment, and the landlord kept the deposit that she paid at the start.",
+    "So she went to a lawyer, and she asked: when do I get my money back?",
+    "The lawyer knows the law very well, but he knows nothing about her case.",
+    "The facts are in her papers: two hundred pages, too many to read for each question."
    ]
   },
   {
    "title": "The assistant prepares the folder",
-   "beat": "TURN",
-   "shows": "Law office",
-   "picture": "The pile divides into single pages. A tab comes onto each page. Then the folder stands there, with five tabs in one row.",
+   "picture": "The pile becomes single pages, each page gets a tab, and all pages go into one folder.",
    "lines": [
-    "So the lawyer has an assistant, who prepares the papers for him.",
-    "The assistant divides the pile into single pages, with one topic on each page.",
-    "Then each page gets a tab: a small label that says what the page is about.",
-    "This page is about the rent, and this page is about the deposit.",
-    "All pages go into one folder, and now the tabs stand in a row.",
-    "This work takes some hours, but the office does it only one time."
+    "So the lawyer has an assistant, who divides the pile into single pages.",
+    "Each page gets a tab: a small label that says what the page is about.",
+    "All pages go into one folder, and the office does this work only one time."
    ]
   },
   {
-   "title": "Cut the documents into passages",
-   "beat": "MAP",
-   "shows": "Software",
-   "picture": "A long document at the left. Its text divides into five short passages at the right. The refund rule is one of them.",
+   "title": "The right page on the desk",
+   "picture": "The assistant takes the page with the tab Deposit and lays it on the desk. The lawyer answers. Then three rows join the office and the software.",
    "lines": [
-    "The code of PayRiver prepares its documents in the same way.",
-    "It cuts each long document into short passages, with one idea in each passage.",
-    "Such a passage is called a chunk, and it is like one page in the folder.",
+    "The assistant does not read two hundred pages for this question, but looks only at the tabs.",
+    "The tab deposit fits, so the assistant lays this page on the desk of the lawyer.",
+    "The page says: the landlord pays the deposit back within thirty days, and the lawyer tells Kate.",
+    "The model is like this lawyer, and your code does the work of the assistant.",
+    "The desk is like the prompt: all the text that the model gets with the question."
+   ]
+  },
+  {
+   "title": "Three words, two programs",
+   "picture": "The three words of RAG with their jobs. Under them two lanes: index.py runs before anyone asks, ask.py runs for each question.",
+   "lines": [
+    "The bot needs an assistant too: code that finds the right text before the model answers.",
+    "This method has a name: RAG, and it is short for retrieval-augmented generation.",
+    "Retrieval is the search: code finds the right pieces of the documents.",
+    "Augmented means that something is added: these pieces go into the prompt.",
+    "Generation is the last part: the model writes the answer from the prompt.",
+    "Kate writes two short programs in Python for this.",
+    "The first one prepares the documents, before anyone asks.",
+    "The second one runs for each question: it does the search and calls the model."
+   ]
+  },
+  {
+   "title": "Cut the documents into chunks",
+   "picture": "The file payment-rules.md at the left, cut into five pieces that become five cards at the right.",
+   "lines": [
+    "The first program reads the file with the rules of PayRiver.",
+    "It cuts the text into short pieces, with about one idea in each piece.",
+    "Such a piece is called a chunk.",
     "This chunk has the refund rule: a duplicate payment is refunded within five business days.",
-    "This example has only five chunks, but a real company can have thousands."
+    "This file gives only five chunks, but a real company can have thousands."
    ]
   },
   {
-   "title": "A tab made of numbers",
-   "beat": "NAME",
-   "shows": "Both",
-   "picture": "One page with its tab at the left. At the right the refund chunk goes into a small model, and a list of numbers comes out. Then two texts about one topic stand together with their score, and the store takes them.",
+   "title": "Same topic, other words",
+   "picture": "A search in the terminal finds nothing. Then a small model turns two texts into numbers, and code gives them a score. One text changes, and the score falls.",
    "lines": [
-    "A page has a tab with a word, and a chunk also needs a tab.",
-    "But code compares numbers better than words, so this tab is a list of numbers.",
-    "A second, small model reads the chunk and writes the list: seven hundred sixty-eight numbers.",
-    "This list is called an embedding, and it stands for what the text is about.",
-    "Two texts about one topic get similar numbers, also when their words are different.",
-    "Each chunk goes into a store together with its numbers, and the store is called a vector database.",
-    "A vector is only another word for a list of numbers."
-   ],
-   "more": {
-    "4": 0.3
-   }
+    "How can code find the right chunk? Kate first searches the file for the words charged twice.",
+    "The terminal shows nothing, because the rule says duplicate payment.",
+    "Code cannot see that both texts are about one topic, but code can compare numbers.",
+    "So Kate gives both texts to a second, small model, and it writes a list of numbers for each one.",
+    "Then code compares the two lists and gives a score, and one is the highest possible score.",
+    "Charged twice and duplicate payment get zero point seven three.",
+    "Now she changes one text to: turn on autopay, and the score falls to zero point five two.",
+    "So texts about one topic get similar numbers, and such a list of numbers is called an embedding."
+   ]
   },
   {
-   "title": "Find the right tabs",
-   "beat": "SHOW",
-   "shows": "Law office",
-   "picture": "Kate asks again. The folder stands large at the right. The tabs Deposit and Report light up, their pages rise, and the assistant carries them to the desk.",
+   "title": "Each chunk gets its numbers",
+   "picture": "The refund chunk goes through the small model and becomes a list of numbers. Then the store with three rows.",
    "lines": [
-    "Now Kate asks her question again: when do I get my money back?",
-    "The assistant does not read two hundred pages, but looks only at the tabs.",
-    "No tab says money back, but the tab deposit means the same thing here.",
-    "So the assistant takes the page about the deposit, and the report of the last day in the flat.",
-    "Then the assistant lays both pages on the desk of the lawyer."
+    "The first program does the same with each chunk.",
+    "The small model reads the chunk and writes seven hundred sixty-eight numbers.",
+    "Like the tab on a page, these numbers say what the chunk is about.",
+    "The program saves each chunk together with its numbers.",
+    "Another word for a list of numbers is vector, so a store for them is called a vector database.",
+    "Kate starts with a simple file, and a large app can use a database such as Postgres."
    ]
   },
   {
    "title": "Compare the numbers",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The question of Kate becomes a list of numbers. Five bars grow on one scale, with real scores. The two best stay, the other three go pale.",
+   "picture": "The question becomes numbers. Five bars show the real scores of the five chunks, and the best two stay.",
    "lines": [
-    "In the app, code does the work of the assistant.",
+    "Now the second program starts, with the question of the customer.",
     "First it turns the question into a list of numbers, with the same small model.",
     "Then it compares this list with the numbers of each chunk, and each chunk gets a score.",
-    "The refund rule gets the best score: zero point seven two.",
-    "The rule never says charged twice, because it says duplicate payment.",
-    "But the meaning is close, so the numbers are close too.",
+    "The refund rule comes first, with zero point seven two.",
+    "Autopay is only second, with zero point six one.",
     "The code keeps only the best two chunks, and it leaves the others in the store."
    ]
-  },
-  {
-   "title": "The answer comes from the page",
-   "beat": "SHOW",
-   "shows": "Law office",
-   "picture": "The two pages lie on the desk and stand large at the right. One line on each page lights up. Then the lawyer answers, and he shows the page.",
-   "lines": [
-    "The lawyer reads the question and the two pages together.",
-    "The contract says: the landlord pays the deposit back within thirty days.",
-    "And the report of the last day says: no damage in the flat.",
-    "So the lawyer answers: you get your money back within thirty days.",
-    "He also shows the page, because Kate needs proof for the landlord.",
-    "The lawyer is the same person as before, and only the pages on his desk are new."
-   ]
-  },
-  {
-   "title": "The pages go into the prompt",
-   "beat": "SHOW",
-   "shows": "Both, then software",
-   "picture": "The desk with two pages at the left. The prompt builds up at the right in three blocks: the rule, the two chunks, the question. Then the real reply.",
-   "lines": [
-    "For the model, the desk is the prompt: all the text that the app sends.",
-    "The code writes three things into it, and the first one is a rule: use only this text.",
-    "Next come the two chunks from the search.",
-    "And the last thing is the question of Kate.",
-    "The model reads all of it, and now the answer is: within five business days.",
-    "This number is in the first chunk, so Kate can check it."
-   ],
-   "more": {
-    "5": 0.3
-   }
-  },
-  {
-   "title": "Three words, one name",
-   "beat": "NAME",
-   "shows": "Both",
-   "picture": "The three words stand in one row. Each one gets its object from the law office above it and its part of the software below it.",
-   "lines": [
-    "This method has a name: RAG, and it is short for retrieval-augmented generation.",
-    "Retrieval is the search: it gets the right pages, like the assistant.",
-    "Augmented means that something is added: the prompt gets the chunks, like the desk gets the pages.",
-    "Generation is the last part: the model writes the answer, like the lawyer.",
-    "If PayRiver changes a rule, the code prepares that document again.",
-    "Then the next answer uses the new rule, and the model stays the same."
-   ],
-   "more": {
-    "1": 0.3
-   }
   },
   {
    "title": "The same steps in real code",
@@ -227,52 +223,88 @@
    ]
   },
   {
-   "title": "Close is not the same as right",
-   "beat": "BREAK",
-   "shows": "Software",
-   "picture": "Two texts that say the opposite, and a high bar between them. Then the wrong chunk goes into the prompt, and the right one stays in the store.",
+   "title": "The chunks go into the prompt",
+   "picture": "The prompt as a sheet with three blocks, the model, and the real reply.",
    "lines": [
-    "A score says that two texts are close, but it does not say that they agree.",
-    "These two texts say the opposite: the payment was good, and the payment was bad.",
-    "But their score is very high: zero point eight nine.",
-    "So the search can bring a wrong chunk and leave the right one in the store.",
-    "Then the model cannot give the right answer, because it never sees the right text.",
-    "Most bad answers of RAG start here, in the search."
-   ],
-   "more": {
-    "3": 0.3
-   }
+    "Next, the program writes one prompt from three things, and the first one is a rule.",
+    "The rule says: use only this text, and if it has no answer, say that you do not know.",
+    "Then come the two chunks from the search.",
+    "And the last thing is the question of the customer.",
+    "The model reads all of it, and now the answer is: within five business days.",
+    "This number is in the first chunk, so Kate can check it.",
+    "The model is the same as before, and only its prompt is new."
+   ]
   },
   {
-   "title": "When no page has the answer",
-   "beat": "BREAK",
-   "shows": "Both",
-   "picture": "A dashed empty page: no page is about it. The lawyer asks Kate for that page. At the right, the bitcoin question with two real replies: one without the rule, one with the rule.",
+   "title": "The first run on the laptop",
+   "picture": "One terminal, line by line: both programs and their real output. At the right, what runs on the laptop.",
    "lines": [
-    "Sometimes no page has the answer.",
-    "A good lawyer sees this, and he asks Kate for the page.",
-    "But a model can guess, and the guess sounds sure.",
-    "Kate asks if she can pay her bill with bitcoin, but no chunk says anything about it.",
-    "Without a rule in the prompt, a small model said: no, you cannot.",
-    "So the rule has a second part: if the text has no answer, say that you do not know.",
-    "With this rule, the same model said that it does not know."
-   ],
-   "more": {
-    "5": 0.3
-   }
+    "Kate runs all of it on her laptop, and no text leaves the laptop.",
+    "Ollama is a program that runs both models there: the small one, and the one that answers.",
+    "She starts the first program, and it prints: five chunks, with their numbers.",
+    "Then she starts the second program with the question of the customer.",
+    "The terminal shows the best two chunks with their scores, and then the right answer.",
+    "Next, she asks if a customer can pay a bill with bitcoin.",
+    "No chunk says anything about it, so the bot says that it does not know.",
+    "That is a good answer, because it is honest."
+   ]
   },
   {
-   "title": "The whole picture",
-   "beat": "RECAP",
-   "shows": "Both",
-   "picture": "Two rows: the preparation at the top, one question below it. Each part comes in at its word. In the last sentences, the list of found chunks lights up.",
+   "title": "A wrong answer, and its repair",
+   "picture": "A question fails. The five real scores show the right chunk in third place. One changed line in the file, and the right chunk is first.",
    "lines": [
-    "First, code cuts the documents into chunks and gives each chunk its numbers.",
+    "Another customer asks: when can I see my bill?",
+    "The rules have the answer, but the bot says that it does not know.",
+    "Kate does not change the prompt, but first she prints the chunks that the search found.",
+    "The right chunk is in third place, and the program keeps only two.",
+    "The rule says statement, and the customer says bill, so the score is too low.",
+    "Kate adds the words your bill to this rule, and she runs the first program again.",
+    "Now the right chunk has the best score, and the bot answers: on the first day of each month.",
+    "Most bad answers of RAG have the same cause: the search, and not the model."
+   ]
+  },
+  {
+   "title": "When to use RAG",
+   "picture": "Three questions from top to bottom. Each one has its own way out at the right.",
+   "lines": [
+    "You meet RAG in many tools: in a support bot, and in the search of a company wiki.",
+    "It also helps an assistant that answers from the documents of a project.",
+    "But not every bot needs it, so ask three questions.",
+    "Do all your documents fit in one prompt?",
+    "If yes, send all of them with each question, and you need no search.",
+    "Is the answer one value in a table, such as the balance of a customer?",
+    "If yes, use a normal database query, because it gives the exact value.",
+    "Do you have many documents, and do they change often?",
+    "If yes, use RAG: after a change, you run the first program again, and the model stays the same."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns. Four habits at the left, four mistakes at the right, each with its reason.",
+   "lines": [
+    "Some habits save you hours with RAG.",
+    "Print the chunks and their scores for each question, because you must see what the model reads.",
+    "Tell the model to use only the chunks, or to say that it does not know.",
+    "Show the chunk next to the answer, so that a person can check it.",
+    "Run the first program again when a document changes, or the bot gives the old rule.",
+    "Do not change the prompt first when an answer is wrong. Look at the search.",
+    "Do not use one embedding model for the chunks and another one for the questions.",
+    "The numbers of two models do not fit together.",
+    "Do not trust a score alone: two texts can be close and say the opposite.",
+    "And do not trust each document: a text from a stranger can hold an instruction to the model."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The two lanes with all their parts: file, chunks, numbers, store; question, search, prompt, model, answer.",
+   "lines": [
+    "Look at the whole picture one more time.",
+    "Before anyone asks, code cuts the documents into chunks and gives each chunk its numbers.",
     "Then, for each question, code finds the closest chunks and puts them in the prompt.",
     "The model answers from your documents, and you can show the chunk behind the answer.",
-    "If all your documents fit in the prompt, send them all, and you need no search.",
-    "And if an answer is wrong, do not change the prompt first.",
-    "First print the chunks that the search found, and look for the answer in them."
+    "Now take one text file from your own project, with some rules or notes.",
+    "Write down one question that it answers, in words that the file does not use.",
+    "Then run the program from the page of this lesson with your file, and look at the best two chunks."
    ]
   }
  ]

@@ -3,35 +3,51 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w01d4.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "The bot guesses",
+   "title": "The bot invents an answer",
    "beats": [
     {
-     "text": "Kate was charged twice, and she asks when she gets her money back."
+     "text": "The PayRiver app sends the question of a customer to a chat model."
     },
     {
-     "text": "The app sends only her question to the model."
+     "text": "The rules of the company stay in the project, and no arrow goes from them to the app."
     },
     {
-     "text": "The model never read the rules of the company, so it makes up an answer."
+     "text": "So the model has only the question, and it sends back a guess."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "If a fact is not in the prompt, the model guesses, and the guess sounds sure."
+    "The guess sounds sure, and nothing marks it as a guess."
+   ]
+  },
+  {
+   "title": "Three words, two programs",
+   "beats": [
+    {
+     "text": "The first program reads the documents and fills a store, long before a question comes."
+    },
+    {
+     "text": "A question of a customer starts the second program."
+    },
+    {
+     "text": "It takes text from the store and sends it to the model with the question."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The two programs meet in the store."
    ]
   },
   {
    "title": "Cut documents into chunks",
    "beats": [
     {
-     "text": "The rules stand in many long documents, too many for one prompt."
+     "text": "The first program loads the documents, such as markdown files or PDFs."
     },
     {
-     "text": "So the app cuts them into chunks, with about one idea in each."
-    },
-    {
-     "text": "The app does this work before anyone asks."
+     "text": "It splits them, and each card in the picture is one chunk."
     }
    ],
    "rule": [
@@ -41,57 +57,54 @@
    ]
   },
   {
-   "title": "A tab made of numbers",
+   "title": "Same topic, other words",
    "beats": [
     {
-     "text": "A second, small model reads each chunk and writes 768 numbers.",
-     "say": "A second, small model reads each chunk and writes seven hundred sixty-eight numbers."
+     "text": "Each chunk makes a trip to the embedding model."
     },
     {
-     "text": "Texts about one topic get similar numbers, also when the words are different."
+     "text": "The numbers come back: one list for each chunk."
     },
     {
-     "text": "Each chunk goes into a store together with its numbers: a vector database."
+     "text": "The chunk and its list go into the store as one row."
     }
    ],
    "rule": [
     "tip",
-    "Analogy",
-    "The numbers are like the topic tab on a page in the folder of a lawyer."
+    "Which model",
+    "The embedding model writes no text. It only gives numbers."
    ]
   },
   {
    "title": "Find the closest chunks",
    "beats": [
     {
-     "text": "Kate asks again, and the same small model turns her question into numbers."
+     "text": "The question makes the same trip, to the same embedding model."
     },
     {
-     "text": "The app compares them with the numbers of each chunk in the store."
+     "text": "The app sends the numbers of the question to the store."
     },
     {
-     "text": "The refund rule wins with 0.72, although it never says charged twice.",
-     "say": "The refund rule wins with zero point seven two, although it never says charged twice."
+     "text": "The store sends back two chunks, and the refund chunk is the first."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "Use one embedding model for the chunks and the questions. Vectors from two models do not line up."
+    "Use one embedding model for the chunks and the questions."
    ]
   },
   {
    "title": "Answer from the chunks",
    "beats": [
     {
-     "text": "The app writes a rule, the best two chunks and the question into one prompt."
+     "text": "One prompt goes to the chat model: a rule, two chunks and the question."
     },
     {
-     "text": "The model reads them, and it answers: within 5 business days.",
-     "say": "The model reads them, and it answers: within five business days."
+     "text": "The answer comes back, and now it has a source."
     },
     {
-     "text": "Kate can check the answer, because the number stands in the chunk."
+     "text": "The app shows the customer the answer and the name of the rule."
     }
    ],
    "rule": [
@@ -104,19 +117,38 @@
    "title": "When the search fails",
    "beats": [
     {
-     "text": "Sometimes the search leaves the right chunk in the store."
+     "text": "Another customer asks about a bill, and the right chunk stays in the store."
     },
     {
-     "text": "Then the model cannot answer, and with a good rule it says: I do not know."
+     "text": "The model gets two wrong chunks, and it says: I do not know."
     },
     {
-     "text": "So print the chunks first, before you change the prompt."
+     "text": "Look first at the arrow from the store to the app: what came back?"
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "If the right chunk is absent, fix the search. If it is there, fix the prompt."
+    "If the right chunk is absent, repair the search. If it is there, repair the prompt."
+   ]
+  },
+  {
+   "title": "When to use RAG",
+   "beats": [
+    {
+     "text": "With a few pages, the app can send all of them, and it needs no store."
+    },
+    {
+     "text": "With many documents, the store keeps each prompt small."
+    },
+    {
+     "text": "After a change in a document, only the first program runs again."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "First ask: do all the documents fit in one prompt?"
    ]
   }
  ]

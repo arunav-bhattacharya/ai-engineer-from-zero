@@ -6,17 +6,16 @@
    "title": "A change that looked fine",
    "beats": [
     {
-     "text": "Tom asks the chat bot of PayRiver: do students pay a lower late fee?",
-     "say": "Tom asks the chat bot of Pay River: do students pay a lower late fee?"
+     "text": "A pull request puts one new line into the instructions of the bot."
     },
     {
-     "text": "The bot says no, but the help text has no rule about students."
+     "text": "Tom sends two questions, and both replies come back right."
     },
     {
-     "text": "Last week, somebody added one line: always give a short, clear answer."
+     "text": "The next day, a customer sends a question that Tom did not try."
     },
     {
-     "text": "They tried two questions, both replies looked fine, and the change went live."
+     "text": "The help text says nothing about students, but the bot sends back an invented fee rule."
     }
    ],
    "rule": [
@@ -26,16 +25,19 @@
    ]
   },
   {
-   "title": "The same questions each time",
+   "title": "The parts of an eval",
    "beats": [
     {
-     "text": "So the company writes a list: the question of Tom, and seven more."
+     "text": "The script takes the questions from a file."
     },
     {
-     "text": "Next to each question, it writes what a right reply must have."
+     "text": "It sends each question to the chat bot, three times."
     },
     {
-     "text": "Each question runs three times, because one good reply can be luck."
+     "text": "Each reply goes to the grader, and a pass or a fail comes back."
+    },
+    {
+     "text": "The script saves the full text of each try."
     }
    ],
    "rule": [
@@ -48,15 +50,14 @@
    "title": "A rule decides",
    "beats": [
     {
-     "text": "Now a grader looks at each reply, and it says pass or fail."
+     "text": "The test case gives its rule to the grader: look for 25.",
+     "say": "The test case gives its rule to the grader: look for twenty-five."
     },
     {
-     "text": "It does not compare full sentences: the number 25 is enough.",
-     "say": "It does not compare full sentences: the number twenty-five is enough."
+     "text": "The first reply goes in and gets a pass."
     },
     {
-     "text": "With the old instructions, all 24 replies pass, and with the new line, only 20.",
-     "say": "With the old instructions, all twenty-four replies pass, and with the new line, only twenty."
+     "text": "The second reply has other words, but the number is in it: pass."
     }
    ],
    "rule": [
@@ -66,21 +67,19 @@
    ]
   },
   {
-   "title": "Two ways to count",
+   "title": "Three tries, two ways to count",
    "beats": [
     {
-     "text": "One question is about credit cards, and it gets right, wrong, right."
+     "text": "The credit card question goes in three times."
     },
     {
-     "text": "At least one try is right, so it passes the first count, pass@3.",
-     "say": "At least one try is right, so it passes the first count, called pass at three."
+     "text": "Two good replies and one bad reply come out."
     },
     {
-     "text": "But not all three are right, so it fails the second count, pass^3.",
-     "say": "But not all three are right, so it fails the second count, called pass to the power of three."
+     "text": "The first count takes the best try, so it says pass."
     },
     {
-     "text": "Tom asks only one time, so the second count is the honest one."
+     "text": "The second count needs all three, so it says fail."
     }
    ],
    "rule": [
@@ -90,20 +89,19 @@
    ]
   },
   {
-   "title": "Read each miss",
+   "title": "The check on the pull request",
    "beats": [
     {
-     "text": "The score does not say why, so the company reads the four wrong replies."
+     "text": "The pull request starts the eval on a computer of GitHub."
     },
     {
-     "text": "All four have the same fault: the help text has no answer, and the bot invents one."
+     "text": "The eval sends a fail, and the pull request gets a red cross."
     },
     {
-     "text": "So a second line goes in: if the text does not say it, say so."
+     "text": "Tom takes the four wrong replies and looks for the cause."
     },
     {
-     "text": "The same questions run again, and now all 24 replies are right.",
-     "say": "The same questions run again, and now all twenty-four replies are right."
+     "text": "A second line goes in, the eval starts again, and a green tick comes back."
     }
    ],
    "rule": [
@@ -116,19 +114,61 @@
    "title": "Choose the grader",
    "beats": [
     {
-     "text": "Code is the cheapest grader, and it checks a number or a format."
+     "text": "A reply with a number goes to a few lines of code."
     },
     {
-     "text": "A second model can judge the tone, but first compare it with your own grades."
+     "text": "A question of tone goes to a second model."
     },
     {
-     "text": "A person is slow, but only a person finds new kinds of faults."
+     "text": "A strange new fault goes to a person."
+    },
+    {
+     "text": "After a payment by an agent, the check goes to the database."
     }
    ],
    "rule": [
     "warn",
     "Rule",
     "For an agent, check the end state in the database. A claim of success passes nothing."
+   ]
+  },
+  {
+   "title": "When you need an eval",
+   "beats": [
+    {
+     "text": "Only Tom tries the idea: he types some questions himself."
+    },
+    {
+     "text": "Code with a fixed output gets a normal test."
+    },
+    {
+     "text": "Customers write to the bot, so each change starts the eval."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "First ask: do other people use it, and will it change?"
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "The complaint of a customer goes into the list as a new test case."
+    },
+    {
+     "text": "Tom adds a question that the help text cannot answer."
+    },
+    {
+     "text": "The score goes to the team with its counts: 20 of 24, three tries each.",
+     "say": "The score goes to the team with its counts: twenty of twenty-four, three tries each."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Write down the date and the model with each score."
    ]
   }
  ]

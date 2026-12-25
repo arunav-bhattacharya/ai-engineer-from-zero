@@ -45,3 +45,23 @@
   k.QS = [['What is the late fee?', '25'], ['wat is teh lat fee??', '25'], ['When is a payment late?', '5 p.m.'], ['I paid twice. When do I get my money back?', '5 business days'], ['How do I stop autopay?', 'Settings'], ['Do students pay a lower late fee?', 'I do not know'], ['Can I pay the late fee in two parts?', 'I do not know'], ['Is there a fee when I pay by credit card?', 'I do not know']];
   k.AFTER = [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [0, 0, 0], [1, 1, 1], [1, 0, 1]];
 })();
+/* The flat parts of the steps that show the work of Tom: two-line sheets, numbers, and the list of the full job */
+(function () {
+  var k = KIT, w = k.work, part = k.part, text = k.text, NAVY = k.NAVY, B = w.B, KP = w.KP, t = { B: B, KP: KP, L: w.L };
+  t.duo = function (x, y, W, a, b, o, c, o2) {
+    [a, b].forEach(function (q, i) { if (k.tw(q) + (i ? 42 : 48) > W) throw new Error('card too narrow: ' + q); });
+    return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="106" rx="13"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + W + '" height="94" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v74" stroke="' + (c || NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, y + 39, a, B), KP(o)) + part(text(x + 24, y + 73, b, { c: 'k' }), KP(o2 || Object.assign({}, o, { now: [] })));
+  };
+  t.num = function (x, y, i, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + i + '</text>', KP(o)); };
+  // the three questions of the full job at the left. Each row: q, ans = [beat, word]
+  var LX = 85, LW = 452, LY = 112, RH = 102, QS = [['Does the new line break it?', 'Yes: only 20 of 24 are right', 'python'], ['What went wrong?', 'The bot makes up rules', 'chat'], ['How to repair it?', 'A second line: 24 of 24', 'code']];
+  t.list = function (rows) {
+    var s = part('<rect class="sheet" x="' + LX + '" y="' + LY + '" width="' + LW + '" height="' + (3 * RH + 14) + '" rx="12"/>', KP({ on: 0 }));
+    rows.forEach(function (r, i) { var y = LY + 7 + i * RH; s += i ? part('<path d="M' + (LX + 22) + ',' + y + ' H' + (LX + LW - 22) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: 0 })) : '';
+      s += part('<rect class="hl" x="' + (LX + 9) + '" y="' + (y + 7) + '" width="' + (LW - 18) + '" height="' + (RH - 14) + '" rx="9"/><circle cx="' + (LX + 34) + '" cy="' + (y + 38) + '" r="17" fill="#EDF1F8" stroke="#8DA3C4" stroke-width="1.6"/>' + text(LX + 34, y + 46.4, i + 1, { a: 'middle', s: w.bold }), KP({ on: 0, now: r.now || [] }));
+      if (r.q) s += part(text(LX + 62, y + 46, QS[i][0], B) + k.icon(QS[i][2], LX + LW - 28, y + 37), KP({ on: r.q[0], wait: r.q[1] }));
+      if (r.ans) s += part(text(LX + 62, y + 79, QS[i][1], { c: 'k' }) + k.tick(LX + LW - 29, y + 71), KP({ on: r.ans[0], wait: r.ans[1] })); });
+    return s;
+  };
+  k.e6 = t;
+})();

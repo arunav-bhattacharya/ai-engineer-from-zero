@@ -3,16 +3,8 @@
  "lesson": "w01d6",
  "title": "Evals in one picture",
  "claim": "One good answer can be luck, so run the same questions many times, count the passes, and read each miss.",
- "idea": "Tom coaches the basketball team of his son's school. His son holds the ball in a new way, and the first ball goes in. That can be luck. So he throws three times from each of the same eight marks, and Tom counts. Then they watch the film of each miss, and they see the same fault each time. A chat bot is tested in the same way.",
+ "idea": "Tom is a developer at PayRiver. A teammate changes one line in the instructions of the chat bot. Two questions by hand look fine, and a day later the bot invents a rule. Tom builds an eval: a list of questions with rules, three tries for each one, and a check on each pull request. The basketball team of his son gives the sense of it: the same eight marks, three throws each.",
  "map": [
-  [
-   "The chat bot",
-   "The player"
-  ],
-  [
-   "The new line in the instructions",
-   "The new way to hold the ball"
-  ],
   [
    "The list of test cases",
    "The eight marks on the floor"
@@ -26,20 +18,16 @@
    "The ring: the ball goes in or it does not"
   ],
   [
-   "The score",
-   "The sheet of Tom"
-  ],
-  [
    "The transcript",
-   "The film of one throw"
+   "The film of a miss"
   ]
  ],
  "limits": [
-  "A ring is the same in each gym. For an answer in words, you must write the rule yourself. Step 13 says it.",
-  "The counts of the eight questions are a real run of a small model (three tries each). The counts in the gym are a story.",
+  "A ring is the same in each gym. For an answer in words, you must write the rule yourself. Step 6 shows it.",
+  "The counts of the eight questions are a real run of a small model on a laptop (three tries each). The counts in the gym are a story.",
   "The rate of 75 percent is an example, and the tries are independent in the calculation. The picture says so."
  ],
- "poster": "5.4",
+ "poster": "11.7",
  "say": {
   "PayRiver": "Pay River"
  },
@@ -47,204 +35,262 @@
   "gym",
   "spelling"
  ],
+ "view": {
+  "analogy": [
+   3,
+   4
+  ],
+  "where": [
+   2,
+   6,
+   11
+  ],
+  "job": [
+   11,
+   13
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "hard": {
+   "why a right reply fails a test": [
+    7
+   ],
+   "why one try is not enough": [
+    8
+   ],
+   "why one result has two counts": [
+    9,
+    10
+   ],
+   "how a score finds its cause": [
+    12
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
  "steps": [
   {
-   "title": "A change that looked fine",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Tom with his phone and the chat window of PayRiver. The wrong reply comes. Then the help text at the right, with no line about students. Then the instructions, with one new line, and the two questions that somebody tried.",
+   "title": "Two good answers, then a wrong one",
+   "picture": "A large wheel with eight questions. It stops at two tested questions: right. Then a customer asks, it stops at the question about students: wrong. Then the name of the topic.",
+   "open": {
+    "problem": "Two good answers of a chat bot can be luck, and then a customer finds the fault before you do.",
+    "topic": "Evals",
+    "promise": "You build an eval, you read its score, and it stops a bad change before it goes live."
+   },
    "lines": [
-    "Tom's son is a student, and he paid a bill too late.",
-    "So Tom asks the chat bot of PayRiver: do students pay a lower late fee?",
-    "The bot answers at once: no, the late fee is always twenty-five dollars.",
-    "But the help text of PayRiver says nothing about students, so the bot made that up.",
-    "Last week, it still gave the right reply: I do not know.",
-    "Then the company added one line to its instructions: always give a short, clear answer.",
-    "Somebody tried two questions, both replies looked fine, and the change went live."
-   ],
-   "more": {
-    "4": 0.3
-   }
+    "An AI model writes the answers of your chat bot, and you add one line to its instructions.",
+    "You try two questions, and both answers are right, so the change goes live.",
+    "The next day, a student asks something new: do I pay a lower late fee?",
+    "The bot says no, and it sounds sure. But it knows no rule about students: it made this up.",
+    "Your two good answers were luck, and a user found the fault before you did.",
+    "You need an eval: a test that asks many questions and counts the right answers.",
+    "In this video, you build one, you read its score, and it stops a bad change before it goes live."
+   ]
+  },
+  {
+   "title": "One new line in a pull request",
+   "picture": "Left: Tom at the pull request with one new line for the bot, and two replies that look fine. Right: the chat with the student: the bot says no, but the help text says nothing.",
+   "lines": [
+    "Tom is a developer at PayRiver, a company with an app for bills.",
+    "He works on the chat bot, which answers the customers from a help text.",
+    "A teammate opens a pull request, a page on GitHub that shows a change to the team.",
+    "It adds one line to the instructions of the bot: always give a short, clear answer.",
+    "Tom tries two questions by hand, both replies look fine, and the change goes live.",
+    "But the help text says nothing about students, so the right reply is: I do not know."
+   ]
   },
   {
    "title": "One ball goes in",
-   "beat": "MAP",
-   "shows": "Gym",
-   "picture": "The gym of the school with a ring at the right wall. The son throws one ball in an arc, and it goes in. Then the chat bot moves onto the player, and the new line moves onto his hands.",
+   "picture": "The gym of the school. The son throws one ball, and it goes in. Then the eight marks on the floor.",
    "lines": [
-    "In the evening, Tom coaches the basketball team of the school, and his son plays in it.",
-    "His son has learned a new way to hold the ball.",
-    "He throws one time, and the ball goes in.",
+    "In the evening, Tom coaches a basketball team, and his son plays in it.",
+    "His son has a new way to hold the ball, and the first ball goes in.",
     "Is the new way better? One ball cannot say that, because it can be luck.",
-    "The company did the same: it tried two questions, and then it stopped.",
-    "The chat bot is like the player, and the new line is like the new way to hold the ball."
+    "So Tom puts eight marks on the floor, and some are easy and some are hard."
    ]
   },
   {
-   "title": "The same marks each week",
-   "beat": "SHOW",
-   "shows": "Gym",
-   "picture": "Eight marks appear on the floor one after the other, with numbers. The near ones light up, then the one in the corner.",
+   "title": "The same marks, three throws each",
+   "picture": "The son at the first mark, then in the corner. The sheet of Tom fills with three boxes for each mark. A phone films the misses.",
    "lines": [
-    "So Tom puts eight marks on the floor.",
-    "Some marks are near the ring, and they are easy.",
-    "Others are hard, like the mark in the corner.",
-    "His son must throw from each mark, and next week from the same marks again.",
-    "Only then can Tom compare the two weeks."
+    "From each mark, his son throws three times, and Tom writes it down.",
+    "From the first mark, all three balls go in, but from the corner, only one.",
+    "Then they watch the film of each miss, and his hand always turns to the left.",
+    "Now he knows what to repair, and next week he throws from the same marks again."
    ]
   },
   {
-   "title": "A fixed list of questions",
-   "beat": "MAP",
-   "shows": "Software",
-   "picture": "A list with eight questions. Each one has its right reply next to it. Then the name: a test case.",
+   "title": "A test with the same four parts",
+   "picture": "A table with two columns: the gym and the chat bot. It fills row by row: marks and questions, three throws and three tries, ring and rule, film and record. Then the name: eval.",
    "lines": [
-    "For a chat bot, the marks are questions: a fixed list, as real customers write them.",
-    "Some are easy, such as: what is the late fee?",
-    "One is full of spelling errors, because customers write fast.",
-    "And for three of them, the help text has no answer, so the right reply is: I do not know.",
-    "Next to each question, the list says what a right reply must have.",
-    "A question with its rule is called a test case, and the list is a file next to the code."
+    "Now back to the chat bot of Tom: it needs the same kind of test, with the same four parts.",
+    "The marks on the floor are a fixed list of questions.",
+    "Three throws from a mark are three tries of the same question.",
+    "The ring decides if a ball goes in, and for the bot, a rule in code decides.",
+    "The film of a miss is the record of one try: the question, the text, and the reply.",
+    "A test like this has a name: an eval, short for evaluation."
    ]
   },
   {
-   "title": "Three throws from each mark",
-   "beat": "SHOW",
-   "shows": "Gym",
-   "picture": "The son at mark one: three balls go in. Then at the corner: the first ball goes in, the second misses, the third misses. The sheet of Tom fills.",
+   "title": "One question with its rule",
+   "picture": "The dark editor with cases.jsonl: one line, then more lines. The question and the rule light up. Right: what each kind of question is for.",
    "lines": [
-    "A ball can go in by luck, and a good player can miss.",
-    "So from each mark, his son throws three times, and Tom writes it down.",
-    "From the first mark, all three balls go in.",
-    "From the corner, one goes in, and two do not.",
-    "A model has luck in its answers too: the same question can get two different replies.",
-    "So each question runs three times, and one run is called a trial."
+    "Now Tom builds the test, and he starts with the list of questions.",
+    "It is a file in the project, next to the code of the bot, and each line is one question.",
+    "Next to the question, the line says what a right reply must contain.",
+    "For the late fee, this is the number twenty-five.",
+    "A question with its rule is called a test case.",
+    "One question is full of spelling errors, because real customers write fast.",
+    "And the question about students is in the list too, but the help text has no answer for it.",
+    "So its rule is: the reply must contain the words, not know."
    ]
   },
   {
-   "title": "Who says that it is right?",
-   "beat": "NAME",
-   "shows": "Both",
-   "picture": "The ring large, with a tick and a cross. Then two replies in different words, and the compare of the full sentence fails on one. Then the rule: does it contain 25?",
+   "title": "Do not compare the full sentence",
+   "picture": "Two replies with different words. The first rule compares the full text, and one reply fails. The second rule looks for the number, and both pass.",
    "lines": [
-    "In the gym, the ring decides: the ball goes in, or it does not.",
-    "For a chat bot, the part that decides is called a grader.",
-    "Reply one: the late fee is twenty-five dollars. Reply two: you pay twenty-five dollars extra.",
-    "Both are right, but the words are different, so do not compare the full sentence.",
-    "A better rule is one small line of code: does the reply contain the number twenty-five?",
-    "For the student question, the rule is: does the reply say, I do not know?"
+    "How can code know that a reply is right? Ask the bot two times: what is the late fee?",
+    "Reply one: the late fee is twenty-five dollars.",
+    "Reply two: you pay twenty-five dollars extra.",
+    "Both are right, but a rule that compares the full sentence fails for the second one.",
+    "So change the rule: does the reply contain the number twenty-five?",
+    "Now both replies pass.",
+    "The part of the test that says pass or fail is called a grader."
    ]
   },
   {
-   "title": "The score of the change",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "A table: eight questions, and for each one three small boxes before the change and three after it. The wrong ones are red. Then the two sums.",
+   "title": "Ask each question three times",
+   "picture": "The same question goes to the model three times. The three replies: right, wrong, right. Each one gets a box.",
    "lines": [
-    "Now the test: eight questions, and three trials for each one, so twenty-four replies.",
-    "With the old instructions, all twenty-four are right.",
-    "With the new line, only twenty are right.",
-    "The student question fails all three times, and the question about credit cards fails one time.",
-    "The two questions that somebody tried by hand are still fine, so nobody saw the problem.",
-    "This kind of test has a name: an eval, short for evaluation."
+    "A language model writes the replies, and it picks its words with some luck.",
+    "So the same question can get different replies.",
+    "Tom asks: is there a fee when I pay by credit card? The help text has no answer.",
+    "Try one: I do not know, and that is right.",
+    "Try two: you pay no fee, and that is wrong, because the bot made it up.",
+    "Try three is right again.",
+    "With one try, Tom sees only one of these replies, and he can miss the fault.",
+    "So he writes a script, a small program that asks each question three times.",
+    "One try is called a trial."
    ]
   },
   {
-   "title": "Two ways to count",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The question about credit cards with its three boxes: right, wrong, right. Two cards below: at least one of three, and all three. Then the two sums for the eight questions.",
+   "title": "Did this question pass?",
+   "picture": "The three boxes at the top. Two cards below: one right reply is enough, and each reply must be right. A tick and a cross. Then who needs which count.",
    "lines": [
-    "Look at the question about credit cards: right, wrong, right.",
-    "Did it pass? That depends on what you need.",
-    "If one good try is enough, it passed, and this count is called pass at three.",
-    "If it must work each time, it failed, and this count is called pass to the power of three.",
-    "In our run, seven of the eight questions passed in the first way, but only six in the second.",
-    "A customer asks one time and expects a right reply, so the second count is the honest one."
+    "Right, wrong, right: did this question pass? That depends on what you need.",
+    "Some tools give you three drafts, and you pick the best one.",
+    "Then one right reply is enough, so the question passed, and this count is called pass at three.",
+    "But a customer asks one time, and that one reply must be right.",
+    "That can be any of the three tries, so all three must be right, and the question failed.",
+    "This count is called pass to the power of three, and it is the honest one for a chat bot."
    ]
   },
   {
    "title": "More tries, two different lines",
-   "beat": "SHOW",
-   "shows": "Flat chart",
    "picture": "A chart from one to ten tries with two lines that start at 75 percent. One goes up, one goes down. The values at three and at ten are named.",
    "lines": [
-    "Assume that one throw goes in three times out of four: seventy-five percent.",
-    "The chance that at least one of three goes in is ninety-eight percent.",
-    "But the chance that all three go in is only forty-two percent.",
-    "With ten throws, the first line is almost at one hundred, and the second is at six.",
-    "It is the same player with the same hands, but the two counts tell a very different story.",
+    "Assume that one try is right three times out of four: seventy-five percent.",
+    "The chance that at least one of three is right is ninety-eight percent.",
+    "But the chance that all three are right is only forty-two percent.",
+    "With ten tries, the first chance is almost one hundred percent, and the second is only six.",
+    "It is the same bot, but the two counts tell a very different story.",
     "So when you read a score, first ask how it was counted."
    ]
   },
   {
-   "title": "Watch each miss",
-   "beat": "SHOW",
-   "shows": "Gym",
-   "picture": "Another player films the corner with a phone. Then the phone large: three frames of the throw, and the hand turns to the left. Then the transcript of one run: question, help text, reply.",
+   "title": "The full job: a red check",
+   "picture": "Left: the list of the job with three questions. Right: the terminal with the run of the old and the new instructions, then the pull request with the red check.",
    "lines": [
-    "The score says how many, but it does not say why.",
-    "So another player films each throw with a phone.",
-    "Then Tom and his son watch each miss.",
-    "And they see the same fault each time: at the end, his hand turns to the left.",
-    "Now he knows what to practise.",
-    "For a chat bot, the film is the record of one trial: the question, the help text, and the reply.",
-    "This record is called a transcript, or a trace."
+    "Go back to the pull request with the new line, and assume that Tom already has this eval.",
+    "First, Tom wants to know: does the new line break something?",
+    "GitHub runs his script for each pull request, before the change goes live.",
+    "Eight questions with three tries each are twenty-four replies.",
+    "With the old instructions, all twenty-four are right.",
+    "With the new line, only twenty are right, so the script ends with an error.",
+    "GitHub shows a red cross at the pull request, and Tom does not accept the change.",
+    "The two questions that he tried by hand pass here too, so two questions were not enough."
    ]
   },
   {
-   "title": "One short note for each miss",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The four wrong replies of the run as cards, each with a short note. The four notes join into one type.",
+   "title": "The full job: read each wrong reply",
+   "picture": "The list at the left. Right: the record of one trial, then the four wrong replies with a short note for each one.",
    "lines": [
-    "So the company reads its four wrong replies, and writes one short note for each.",
-    "No, the late fee is always twenty-five dollars. The note: it made up a rule for students.",
-    "The next two say the same in other words, and the last one made up a rule for credit cards.",
-    "All four notes have the same fault: the help text has no answer, and the bot gives one.",
-    "Four are enough here, but for your own app, read at least thirty real replies first.",
-    "Only then write the graders, because now you know what to look for."
+    "Next: what went wrong? The score does not say that.",
+    "So Tom opens the record of each wrong try, and this record is called a transcript, or a trace.",
+    "It shows the question, the help text, and the reply.",
+    "He writes one short note for each of the four wrong replies.",
+    "Three replies made up a rule for students, and one made up a rule for credit cards.",
+    "All four have the same fault: the help text has no answer, and the bot gives one."
    ]
   },
   {
-   "title": "Fix it, and run it again",
-   "beat": "SHOW",
-   "shows": "Software, then gym",
-   "picture": "The new line of the instructions gets a second half. The table runs again: 24 of 24. Then the gym: the same marks, and the corner has more ticks than last week.",
+   "title": "The full job: repair, and run it again",
+   "picture": "The list at the left. Right: the instructions in the dark editor with the second line, the terminal with 24 of 24, and the pull request with a green tick.",
    "lines": [
-    "Now the fix is clear, and the company adds a second line.",
+    "Last: how do they repair it?",
+    "The teammate adds a second line to the instructions.",
     "If the help text does not say it, answer only: I do not know.",
-    "Then it runs the same eight questions again, three times each.",
+    "The same eight questions run again, three times each.",
     "Now all twenty-four replies are right, and they are still short.",
-    "In the gym, one week later, his son throws from the same marks, and the corner is better too.",
-    "Without the same marks and the same questions, nobody can know that."
+    "The check is green, and Tom accepts the change.",
+    "The question about students stays in the list, so this fault cannot come back unseen."
    ]
   },
   {
-   "title": "Three kinds of graders",
-   "beat": "NAME",
-   "shows": "Flat table",
-   "picture": "A table with three rows: code, a second model, a person. Then the two small texts about the payment: the reply says it is scheduled, but the database has no payment.",
+   "title": "Which grader for which question?",
+   "picture": "A table that fills row by row: what you check, the grader, its limit. Last row: the agent and the database.",
    "lines": [
-    "A ring is the same in each gym, but for words you must write the rule yourself.",
-    "Code is the cheapest grader: does the reply contain a number, or is the format correct?",
-    "A second model can judge the tone, but it can be wrong, so first compare it with your own grades.",
-    "And a person is slow, but only a person finds new kinds of faults.",
-    "For an agent, do not trust the words: your payment is scheduled.",
-    "Look into the database, and check that the payment is really in it."
+    "A rule in code is not the only grader, so ask first what you want to check.",
+    "A number, a word, or a format? Use code, because it is fast and costs almost nothing.",
+    "The tone of a reply? A second model can judge it, but it can be wrong too.",
+    "So compare its grades with your own before you trust it.",
+    "A new kind of fault? Only a person finds it, but a person is slow.",
+    "And some bots, called agents, also do things for you, such as a payment.",
+    "The agent can say that the payment is scheduled, but do not trust its reply.",
+    "Look into the database, and check that the payment is in it."
    ]
   },
   {
-   "title": "Before your next change",
-   "beat": "RECAP",
-   "shows": "Both",
-   "picture": "The player at the mark, the ring, the sheet and the phone in one row, and the software parts below them. Then a card with the one thing to do.",
+   "title": "When do you need an eval?",
+   "picture": "Three questions with their answers, one row after the other: only an idea, normal code, a bot that others use.",
    "lines": [
-    "Use the same questions each time, and run each one three times or more.",
-    "Let a clear rule decide, and count in the way that your user needs.",
-    "Then read each miss, because the score alone does not say what to fix.",
-    "So take one feature that you test by hand, and write down five real questions for it.",
-    "Next to each one, write what a right reply must have.",
+    "You do not need an eval for everything, so ask three questions.",
+    "Do you only try an idea? Then ask a few questions by hand, and read the replies.",
+    "Does your code give the same output each time? Then a normal test is enough.",
+    "Do other people use your bot, and do you change it? Then you need an eval.",
+    "Run it for each new instruction, for each new model, and for each change to the help text."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns that fill line by line.",
+   "lines": [
+    "An eval can also fool you, so follow a few rules.",
+    "Take your first questions from real faults, because your users found them for you.",
+    "Add questions that have no answer in your text, because there the bot invents one.",
+    "Read about thirty real replies before you write a grader, so you know what to look for.",
+    "Do not trust two good replies, because they can be luck.",
+    "Do not compare full sentences, because a right reply can use other words.",
+    "And do not show a score alone: say how many tries it had, and how you counted."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The full loop one time: change, eight questions, three tries, grader, green or red, read the wrong replies, repair, and run again. Then a card with the one thing to do.",
+   "lines": [
+    "Look at the whole picture one more time.",
+    "A change comes in, and the script asks the same questions, three times each.",
+    "The grader says pass or fail for each reply.",
+    "Green: the change can go live. Red: read each wrong reply, repair the fault, and run it again.",
+    "One good answer can be luck, so ask the same questions many times.",
+    "Now take one feature with a model that you test by hand today.",
+    "Write down five real questions, and next to each one, what a right reply must contain.",
     "Then run them before and after your next change."
    ]
   }

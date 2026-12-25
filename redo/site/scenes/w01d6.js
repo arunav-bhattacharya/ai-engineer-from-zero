@@ -1,113 +1,122 @@
-/* w01d6 · Evals in one picture: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w01d6.tour.json). The chat bot is the hub: Tom -(-V)-> Chat bot; the place `in` (instructions or the list of questions) -(-U)-> Chat bot
-   -(-U)-> Grader -(-U)-> the place `far` (help text, replies, score, wrong replies or the judge). In step 6 a person joins at `low`. */
+/* w01d6 · Evals in one picture: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w01d6.tour.json). A star: the hub in the middle, and four places around it: `tl`, `tr`, `bl`, `br`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  // ask, bot: bubbles, [x, y, wrap width, tail]. A note stands under the name of its object, and the note of `in` at its left side; on the phone the notes of `far` stand at its left side.
+  // ask: the bubble of the person at `tr`, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-266, -208, 492, 360], bot: [34, 0], tom: [146, -56], in: [146, 56], grd: [-64, -49], far: [-176, -105], low: [-176, 7],
-      ask: [92, -178, 190, 'bl'], say: [78, -122, 190, 'none'] },
-    phone: { viewBox: [-180, -206, 360, 400], bot: [0, -13], tom: [-124, 49], in: [124, 49], grd: [110, -68], far: [-14, -130],
-      ask: [-106, -25, 104, 'bl'], say: [0, 150, 120, 'tl'],
-      six: { bot: [126, 56], in: [-126, 56], grd: [0, -7], far: [-126, -70], low: [126, -70] } }
+    wide: { viewBox: [-278, -172, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'] }
   };
-  var STEPS = ['A change that looked fine', 'The same questions each time', 'A rule decides', 'Two ways to count', 'Read each miss', 'Choose the grader']
-    .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [4, 3, 3, 4, 4, 3];
-  var FAR = ['Help text', 'Replies', 'Score', 'Score', 'Wrong replies', 'Second model'], IN = ['Instructions', 'Questions', 'Questions', 'Questions', 'Instructions', 'Questions'];
-  var HOT = [[['tb'], ['bf', 'tb'], ['ib'], ['ib']], [['ib'], [], ['ib', 'bf']], [['bg'], ['bg'], ['bg', 'gf']], [['gf'], ['gf'], ['gf'], ['tb']],
-    [['gf'], [], ['ib'], ['ib', 'bg']], [['bg'], ['gf'], ['gl']]];
-  var HI = [[['tom'], ['far'], ['in'], ['in']], [['in'], ['in'], ['far']], [['grd'], ['grd'], ['far']], [['far'], ['far'], ['far'], ['tom']],
-    [['far'], ['far'], ['in'], ['grd']], [['grd'], ['far'], ['low']]];
-  var row = function (label, mark) { return { label: label, mark: mark }; };
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], vault: ['vault', 'Vault', 34], tool: ['tool', 'Tool', 34], scales: ['scales', 'Scales', 34] };
+  var TOM = ['Tom', 'person', { role: 'engineer', cut: 'short', hair: '#6B4A35', shirt: '#5E9698', skin: 'light' }];
+  var CUST = ['Customer', 'person', { role: 'customer', cut: 'long', hair: '#B08A5A', shirt: '#7C93A3', skin: 'light' }];
+  var BOT = ['Chat bot', 'app'];
+  var r = function (label, mark) { return { label: label, mark: mark }; };
+  var TB = ['tb', 'br', 'hub', 'both'];
+  var STEP = [
+    { t: 'A change that looked fine', obj: { hub: BOT, br: TOM, tr: CUST, tl: ['Instructions', 'form', { rows: [r('facts'), r('unsure')] }], bl: ['Help text', 'docs'] },
+      links: [['ib', 'tl', 'hub'], ['hb', 'bl', 'hub'], ['cb', 'tr', 'hub', 'both'], TB],
+      label: 'The instructions of the chat bot get a new line. Tom tries two questions, and both replies are right. Then a customer asks if students pay less, and the bot makes up a rule that is not in the help text.',
+      beats: [
+        { hi: 'tl', hot: 'ib', set: { tl: { rows: [r('facts'), r('unsure'), r('short')] } }, note: { tl: ['one new line', 'violet'] }, go: [['ib', 'mine']] },
+        { hi: 'br', hot: 'tb', note: { br: ['2 good replies', 'mint'] }, go: [['tb', 'req'], ['tb', 'back', 1000, 1]] },
+        { hi: 'tr', hot: 'cb', ask: 'Do students pay a lower late fee?', go: [['cb', 'req']] },
+        { hi: 'hub', hot: 'cb hb', note: { bl: ['no rule for students', 'sand'], hub: ['makes up a rule', 'danger'] }, go: [['cb', 'poison', 0, 1]] }] },
+    { t: 'The parts of an eval', obj: { hub: ['Script', 'tool'], tl: ['Questions', 'form', { rows: [{}, {}, {}, {}] }], tr: BOT, bl: ['Grader', 'scales', { left: 'green', right: 'orange', tilt: 0 }], br: ['Records', 'docs'] },
+      links: [['qs', 'tl', 'hub'], ['sb', 'hub', 'tr', 'both'], ['sg', 'hub', 'bl', 'both'], ['sr', 'hub', 'br']],
+      label: 'A script reads the questions, sends each one to the chat bot three times, gives the replies to the grader, and saves a record of each try.',
+      beats: [
+        { hi: 'tl', hot: 'qs', set: { tl: { rows: [r('fee'), r('typos'), r('refund'), r('student')] } }, note: { tl: ['8 questions', 'violet'] }, go: [['qs', 'req']] },
+        { hi: 'tr', hot: 'sb', note: { tr: ['3 tries for each', 'sand'] }, go: [['sb', 'req'], ['sb', 'back', 1000, 1]] },
+        { hi: 'bl', hot: 'sg', note: { bl: ['pass or fail', 'mint'] }, go: [['sg', 'msg'], ['sg', 'back', 1000, 1]] },
+        { hi: 'br', hot: 'sr', note: { br: ['24 records', 'violet'] }, go: [['sr', 'msg']] }] },
+    { t: 'A rule decides', obj: { hub: ['Grader', 'scales', { left: 'green', right: 'orange', tilt: 0 }], tl: ['Reply 1', 'docs'], bl: ['Reply 2', 'docs'], tr: ['Test case', 'form', { title: 'late fee', rows: [{}, {}] }], br: TOM },
+      links: [['cg', 'tr', 'hub'], ['ag', 'tl', 'hub', 'both'], ['bg', 'bl', 'hub', 'both'], ['tc', 'br', 'hub']],
+      label: 'The test case says that a right reply must contain 25. Two replies with different words go to the grader, and both pass.',
+      beats: [
+        { hi: 'tr', hot: 'cg', set: { tr: { rows: [r('has 25')] } }, note: { tr: ['the rule', 'violet'] }, go: [['cg', 'mine']] },
+        { hi: 'tl', hot: 'ag', note: { tl: ['"It is $25."', 'mint'] }, go: [['ag', 'msg'], ['ag', 'back', 1000, 1]] },
+        { hi: 'bl', hot: 'bg', note: { bl: ['"You pay $25 extra."', 'mint'], hub: ['both pass', 'mint'] }, go: [['bg', 'msg'], ['bg', 'back', 1000, 1]] }] },
+    { t: 'Three tries, two ways to count', obj: { hub: BOT, tl: ['Card question', 'docs'], tr: ['3 replies', 'form', { rows: [{}, {}, {}] }], bl: ['pass@3', 'form', { rows: [{}] }], br: ['pass^3', 'form', { rows: [{}] }] },
+      links: [['qb', 'tl', 'hub'], ['hr', 'hub', 'tr']],
+      label: 'One question goes to the bot three times. The replies are right, wrong, right. With pass at 3 the question passes, and with pass to the power 3 it fails.',
+      beats: [
+        { hi: 'tl', hot: 'qb', note: { tl: ['3 times', 'sand'] }, go: [['qb', 'req'], ['qb', 'req', 400], ['qb', 'req', 800]] },
+        { hi: 'tr', hot: 'hr', set: { tr: { rows: [r('try 1', 'ok'), r('try 2', 'bad'), r('try 3', 'ok')] } }, go: [['hr', 'back'], ['hr', 'poison', 400], ['hr', 'back', 800]] },
+        { hi: 'bl', hot: '', set: { bl: { rows: [r('pass', 'ok')] } }, note: { bl: ['one is enough', 'mint'] } },
+        { hi: 'br', hot: '', set: { br: { rows: [r('fail', 'bad')] } }, note: { br: ['all must be right', 'danger'] } }] },
+    { t: 'The check on the pull request', obj: { hub: ['GitHub', 'app'], tl: ['Pull request', 'form', { rows: [r('line 1'), r('check')] }], tr: ['Eval', 'tool'], bl: ['Wrong replies', 'docs'], br: TOM },
+      links: [['pg', 'tl', 'hub', 'both'], ['ge', 'hub', 'tr', 'both'], ['wr', 'bl', 'hub'], ['tg', 'br', 'hub', 'both']],
+      label: 'The pull request starts the eval on GitHub. 20 of 24 replies are right, so the check is red. Tom reads the four wrong replies. With a second line, all 24 are right, and the check is green.',
+      beats: [
+        { hi: 'tr', hot: 'pg ge', go: [['pg', 'req'], ['ge', 'req', 1000]], note: { tr: ['24 tries', 'sand'] } },
+        { hi: 'tl', hot: 'pg ge', set: { tl: { rows: [r('line 1'), r('check', 'bad')] } }, note: { tr: ['20 of 24', 'danger'], tl: ['red cross', 'danger'] }, go: [['ge', 'poison', 0, 1], ['pg', 'poison', 1000, 1]] },
+        { hi: 'bl br', hot: 'wr tg', note: { bl: ['4 made-up rules', 'danger'] }, go: [['wr', 'poison'], ['tg', 'poison', 1000, 1]] },
+        { hi: 'tl tr', hot: 'pg ge', set: { tl: { rows: [r('line 1'), r('line 2'), r('check', 'ok')] } }, note: { tr: ['24 of 24', 'mint'], tl: ['green tick', 'mint'] }, go: [['pg', 'req'], ['ge', 'back', 1000, 1]] }] },
+    { t: 'Choose the grader', obj: { hub: ['Reply', 'docs'], tl: ['Code', 'tool'], bl: ['Second model', 'model', { mat: 'purple' }], tr: ['Database', 'vault'], br: ['A person', 'person', TOM[2]] },
+      links: [['hc', 'hub', 'tl'], ['hm', 'hub', 'bl'], ['hp', 'hub', 'br'], ['hd', 'hub', 'tr']],
+      label: 'Four ways to check a reply: code, a second model, a person, and the database for an action.',
+      beats: [
+        { hi: 'tl', hot: 'hc', note: { tl: ['a number, a format', 'mint'] }, go: [['hc', 'msg']] },
+        { hi: 'bl', hot: 'hm', note: { bl: ['the tone', 'violet'] }, go: [['hm', 'msg']] },
+        { hi: 'br', hot: 'hp', note: { br: ['new faults', 'sand'] }, go: [['hp', 'msg']] },
+        { hi: 'tr', hot: 'hd', note: { tr: ['is it really there?', 'mint'] }, go: [['hd', 'req']] }] },
+    { t: 'When you need an eval', obj: { hub: BOT, tl: ['Eval', 'tool'], bl: ['Normal code', 'docs'], tr: ['Customers', 'person', CUST[2]], br: TOM },
+      links: [['eb', 'tl', 'hub', 'both'], ['nb', 'bl', 'hub'], ['cb', 'tr', 'hub', 'both'], TB],
+      label: 'Only Tom tries an idea: he asks by hand. Normal code gets a normal test. Customers use the bot: each change starts the eval.',
+      beats: [
+        { hi: 'br', hot: 'tb', note: { br: ['asks by hand', 'sand'] }, go: [['tb', 'req'], ['tb', 'back', 1000, 1]] },
+        { hi: 'bl', hot: 'nb', note: { bl: ['a normal test', 'sand'] } },
+        { hi: 'tr tl', hot: 'cb eb', note: { tr: ['use the bot', 'violet'], tl: ['for each change', 'mint'] }, go: [['cb', 'req'], ['eb', 'req', 1000]] }] },
+    { t: 'Dos and don’ts', obj: { hub: ['Test cases', 'form', { rows: [r('fee'), r('typos'), {}, {}] }], tl: CUST, bl: ['Help text', 'docs'], tr: ['Team', 'person', { role: 'engineer', cut: 'bun', hair: '#241D1B', shirt: '#A06353', skin: 'tan' }], br: TOM },
+      links: [['ch', 'tl', 'hub'], ['hh', 'bl', 'hub'], ['ht', 'hub', 'tr'], ['th', 'br', 'hub']],
+      label: 'A real complaint and a question without an answer in the help text become test cases. The team gets the score with its counts.',
+      beats: [
+        { hi: 'tl', hot: 'ch', set: { hub: { rows: [r('fee'), r('typos'), r('student', 'ok'), {}] } }, note: { tl: ['a real fault', 'danger'] }, go: [['ch', 'mine']] },
+        { hi: 'br', hot: 'th', set: { hub: { rows: [r('fee'), r('typos'), r('student', 'ok'), r('in parts', 'ok')] } }, note: { br: ['no answer in the text', 'violet'] }, go: [['th', 'mine']] },
+        { hi: 'tr', hot: 'ht', note: { tr: ['20 of 24', 'mint'] }, go: [['ht', 'back']] }] }
+  ];
+  var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var F = FORM[phone ? 'phone' : 'wide'], six = s === 5, H = phone && six ? F.six : F, hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    HI[s][b].forEach(function (k) { hi[k] = true; });
-    var g = function (kind, k) { return G[kind](H[k][0], H[k][1]); }, paper = s === 0 || s === 1 || s === 4;
-    if (!phone && !paper && !six) H = Object.assign({}, F, { far: [-190, -112] });   // a form is narrow: it stands farther out, so the drawing stays in the middle
-    var O = { bot: g('app', 'bot'), in: g('form', 'in'), far: g(paper ? 'docs' : six ? 'model' : 'form', 'far') };
-    if (H.tom) O.tom = g('person', 'tom');
-    if (s > 1) O.grd = g('gate', 'grd');
-    if (six) O.low = g('person', 'low');
-    var N = { bot: 'Chat bot', tom: 'Tom', in: IN[s], far: FAR[s], grd: six ? 'Code' : 'Grader', low: 'A person' };
-    var link = function (id, a, z, heads) { return O[a] && O[z] ? D.Connect(O[a], O[z], { id: id, heads: heads || 'end', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg : ''; };
-    var links = link('tb', 'tom', 'bot', 'both') + link('ib', 'in', 'bot') + (s === 0 ? link('bf', 'far', 'bot') : s === 1 ? link('bf', 'bot', 'far') : '') +
-      link('bg', 'bot', 'grd') + link('gf', 'grd', 'far') + link('gl', 'grd', 'low');
-    var inRows = s === 0 ? [row('facts')].concat(at(2) ? [row('short')] : []) : s === 4 ? [row('facts'), row('short')].concat(at(2) ? [row('unsure')] : [])
-      : s === 1 && b < 1 ? [{}, {}, { short: true }, {}] : [row('$25'), row('5 p.m.'), row('no rule'), row('no rule')];
-    var farRows = s === 2 ? (at(2) ? [row('fee', 'ok'), row('student', 'bad'), row('card', 'bad')] : [{}, {}, { short: true }]) : [row('try 1', 'ok'), row('try 2', 'bad'), row('try 3', 'ok')];
-    var far = O.far, open = s === 2 && b < 2 || s === 4 && at(3) || six;
-    var ents = (paper ? D.Docs({ x: far.x, y: far.y, count: s === 0 ? 3 : s === 1 ? (at(2) ? 24 : 1) : 4, highlight: hi.far }) :
-      six ? D.Model({ x: far.x, y: far.y, mat: 'purple', highlight: hi.far, glow: hi.far, enter: now(1) }) : D.Form({ x: far.x, y: far.y, title: s === 3 ? 'card' : '', rows: farRows, highlight: hi.far })) +
-      (O.grd ? D.Gate({ x: O.grd.x, y: O.grd.y, state: open ? 'open' : 'closed', highlight: hi.grd, enter: s === 2 && now(0) }) : '') +
-      (O.low ? D.Person({ x: O.low.x, y: O.low.y, role: 'engineer', face: phone ? 'left' : 'right', highlight: hi.low }) : '') +
-      D.App({ x: O.bot.x, y: O.bot.y, highlight: hi.bot }) +
-      (O.tom ? D.Person({ x: O.tom.x, y: O.tom.y, role: 'customer', cut: 'short', hair: '#6B4A35', shirt: '#5E9698', skin: 'light', face: phone ? 'right' : 'left', highlight: hi.tom }) : '') +
-      D.Form({ x: O.in.x, y: O.in.y, rows: inRows, highlight: hi.in });
-    var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: N[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
+    // the state after beat b: a later note, bubble or option of an object takes the place of the older one
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    A.beats.slice(0, b + 1).forEach(function (q, k) {
+      Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
+      Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
+      if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
+    });
+    (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
+    var ents = IDS.map(function (k) {
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
+      if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
+      return D[KIND[kind][1]](o);
+    }).join('');
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
+    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
+    Object.keys(notes).forEach(function (k) {
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
+      over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
+    });
+    if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
     var pk = '', anims = [];
-    var say = function (where, text, tone, k) { return S({ x: where[0], y: where[1], text: text, tone: tone, tail: where[3], max: where[2], hold: phone, enter: now(k) }); };
-    var wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
-    // line: 0 or 1, for a second note of the same object
-    var note = function (k, text, tone, from, line) {
-      var o = O[k], x = o.x, y = G.under(o) + 23 * (1 + (line || 0));
-      if (phone && k === 'far' && !six) { x = o.x - 34 - wide(text) / 2; y = o.y + 4 + 23 * (line || 0); }
-      if (k === 'in') { x = o.x - 38 - wide(text) / 2; y = o.y + 44; }   // the form is tall: its note stands at its left side
-      if (phone) x = Math.min(x, 164 - wide(text) / 2);
-      return '<g class="' + (now(from) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>';
-    };
-    var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };
-    if (s === 0) {
-      over += say(F.ask, 'Do students pay a lower fee?', 'ask', 0);
-      if (at(1)) over += say(F.say, 'No, the late fee is always $25.', 'bad', 1) + note('far', 'no rule for students', 'danger', 1);
-      if (at(2)) over += b < 3 ? note('in', 'one new line', 'violet', 2) : note('in', 'tried: 2 questions', 'sand', 3);
-      if (now(0)) go('tb', 'q', 'req');
-      if (now(1)) go('tb', 'a', 'back', { back: true });
-      if (now(2)) go('ib', 'i', 'msg');
-    }
-    if (s === 1) {
-      over += b < 1 ? note('in', '8 questions', 'violet', 0) : note('in', 'each has a right reply', 'mint', 1);
-      if (at(2)) over += note('far', '3 tries for each', 'sand', 2);
-      if (now(0)) go('ib', 'i', 'msg');
-      if (now(2)) [0, 1, 2].forEach(function (i) { go('ib', 'q' + i, 'req', { duration: 700, delay: 300 * i }); go('bf', 'r' + i, 'msg', { duration: 900, delay: 700 + 300 * i }); });
-    }
-    if (s === 2) {
-      if (at(1)) over += note('grd', 'has "25": pass', 'mint', 1);
-      if (at(2)) over += note('far', 'old: 24 of 24', 'mint', 2) + note('far', 'new: 20 of 24', 'danger', 2, 1);
-      if (now(0) || now(1)) go('bg', 'r', 'msg');
-      if (now(2)) { go('bg', 'r', 'msg'); go('gf', 'p', 'back', { delay: 1000 }); }
-    }
-    if (s === 3) {
-      if (at(1)) over += note('far', 'pass@3: pass', 'mint', 1);
-      if (at(2)) over += note('far', 'pass^3: fail', 'danger', 2, 1);
-      if (at(3)) over += say(F.ask, 'Is there a fee for credit cards?', 'ask', 3);
-      if (now(0)) go('gf', 'p', 'back');
-      if (now(3)) go('tb', 'q', 'req');
-    }
-    if (s === 4) {
-      if (at(1)) over += note('far', 'all invent a rule', 'danger', 1);
-      if (at(2)) over += note('in', 'a second line', 'violet', 2);
-      if (at(3)) over += note('grd', '24 of 24 pass', 'mint', 3) + say(F.ask, 'Do students pay a lower fee?', 'ask', 3) + say(F.say, 'I do not know.', 'good', 3);
-      if (now(0)) go('gf', 'm', 'poison');
-      if (now(2)) go('ib', 'i', 'msg');
-      if (now(3)) { go('ib', 'i', 'req'); go('bg', 'r', 'back', { delay: 1000 }); }
-    }
-    if (six) {
-      over += note('grd', 'a number, a format', 'mint', 0);
-      if (at(1)) over += note('far', 'the tone', 'violet', 1);
-      if (at(2)) over += note('low', phone ? 'new faults' : 'new kinds of faults', 'sand', 2);
-      if (now(0)) go('bg', 'r', 'msg');
-      if (now(1)) go('gf', 'r', 'msg');
-      if (now(2)) go('gl', 'r', 'msg');
-    }
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Tom asks the chat bot a question, and the bot makes up a rule that is not in the help text. The instructions of the bot have one new line.', 'A list of eight questions goes into the chat bot, and each question gives three replies.',
-        'A grader looks at each reply. With the new line, 20 of 24 replies pass.', 'One question gets right, wrong, right. It passes pass at 3, and it fails pass to the power 3.',
-        'Four wrong replies show the same fault. The instructions get a second line, and all 24 replies pass.', 'Three graders look at the replies: code, a second model and a person.'][s] };
+    (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
   window.LESSON_STAGE = { id: 'w01d6', title: 'Evals in one picture', level: 'Beginner',
-    legend: [['question', '#f3b47f'], ['right reply', '#9fd28f'], ['text or reply', '#efb041', 1], ['wrong reply', '#e5534b', 1]],
+    legend: [['question', '#f3b47f'], ['right reply', '#9fd28f'], ['text or rule', '#b79ce6'], ['wrong reply', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
