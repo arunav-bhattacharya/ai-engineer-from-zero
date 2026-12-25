@@ -6,19 +6,18 @@
    "title": "The code gets lost",
    "beats": [
     {
-     "text": "A payment of Sam comes back, so he asks about the code R03.",
-     "say": "A payment of Sam comes back, so he asks about the code R zero three."
+     "text": "A question about the code R03 goes to the support bot.",
+     "say": "A question about the code R zero three goes to the support bot."
     },
     {
-     "text": "The search compares meaning, and all 20 texts say almost the same.",
-     "say": "The search compares meaning, and all twenty texts say almost the same."
+     "text": "The bot asks only one search, and this search knows meaning."
     },
     {
-     "text": "The right text comes at place 6, but the model reads only the first 4.",
-     "say": "The right text comes at place six, but the model reads only the first four."
+     "text": "It gives four texts to the model, and the right one is number 6.",
+     "say": "It gives four texts to the model, and the right one is number six."
     },
     {
-     "text": "So the bot says that it does not know the code."
+     "text": "The model cannot know the code, so the customer gets no reason."
     }
    ],
    "rule": [
@@ -31,15 +30,15 @@
    "title": "Rare words weigh more",
    "beats": [
     {
-     "text": "An older kind of search looks for each word of the question."
+     "text": "Now the bot has a second place to search: an index of words."
     },
     {
-     "text": "R03 is in only one text, so this word weighs a lot.",
-     "say": "R zero three is in only one text, so this word weighs a lot."
+     "text": "Only one of 20 texts has R03, so this word decides.",
+     "say": "Only one of twenty texts has R zero three, so this word decides."
     },
     {
-     "text": "Now the right text is at place 2.",
-     "say": "Now the right text is at place two."
+     "text": "The right text is at place 2.",
+     "say": "The right text is at place two."
     }
    ],
    "rule": [
@@ -52,14 +51,14 @@
    "title": "Opposite blind spots",
    "beats": [
     {
-     "text": "Next, Sam asks a question without a code, in everyday words."
+     "text": "The next customer writes no code, only everyday words."
     },
     {
-     "text": "The right text uses other words, so the word search does not find it."
+     "text": "The index of words has no match, and gives nothing back."
     },
     {
-     "text": "The search by meaning finds it, at place 4.",
-     "say": "The search by meaning finds it, at place four."
+     "text": "The search by meaning has the right text at place 4.",
+     "say": "The search by meaning has the right text at place four."
     }
    ],
    "rule": [
@@ -72,18 +71,17 @@
    "title": "Merge by place",
    "beats": [
     {
-     "text": "For the question about R03, the app now has two lists.",
-     "say": "For the question about R zero three, the app now has two lists."
+     "text": "Both searches now send their lists to the merge."
     },
     {
-     "text": "The merge forgets the scores, and it uses only the place in each list."
+     "text": "The scores stay behind, and only the places count."
     },
     {
-     "text": "The right text is on both lists, so it moves to place 3.",
-     "say": "The right text is on both lists, so it moves to place three."
+     "text": "R03 is on both lists, so it gets place 3.",
+     "say": "R zero three is on both lists, so it gets place three."
     },
     {
-     "text": "The model reads it, and Sam gets the reason."
+     "text": "The model reads the text, and the customer gets the reason."
     }
    ],
    "rule": [
@@ -93,44 +91,83 @@
    ]
   },
   {
-   "title": "Count on your own questions",
-   "beats": [
-    {
-     "text": "In a test with 40 questions, the word search is right 31 times.",
-     "say": "In a test with forty questions, the word search is right thirty-one times."
-    },
-    {
-     "text": "The search by meaning is right 26 times.",
-     "say": "The search by meaning is right twenty-six times."
-    },
-    {
-     "text": "The merge is right 33 times, and that is the best total.",
-     "say": "The merge is right thirty-three times, and that is the best total."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Tip",
-    "The merge does not win each time. Count with real questions from your users."
-   ]
-  },
-  {
    "title": "Run it inside Postgres",
    "beats": [
     {
-     "text": "One query in Postgres can run both searches and the merge."
+     "text": "The two searches and the merge can all live in Postgres."
     },
     {
-     "text": "But its own word search gives a rare word no extra weight."
+     "text": "But its text search gives each word the same weight."
     },
     {
-     "text": "For that, add an extension with the real formula."
+     "text": "An extension adds the real formula, and the bot stays as it is."
     }
    ],
    "rule": [
     "warn",
     "Watch out",
     "The full-text search of Postgres is not BM25."
+   ]
+  },
+  {
+   "title": "Count on your own questions",
+   "beats": [
+    {
+     "text": "Sam sends 40 test questions through both searches. The words find 31.",
+     "say": "Sam sends forty test questions through both searches. The words find thirty-one."
+    },
+    {
+     "text": "The search by meaning finds only 26 of them.",
+     "say": "The search by meaning finds only twenty-six of them."
+    },
+    {
+     "text": "The merge finds 33, and Sam saves this number in a test.",
+     "say": "The merge finds thirty-three, and Sam saves this number in a test."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Run the test after each change of the search."
+   ]
+  },
+  {
+   "title": "When you need both",
+   "beats": [
+    {
+     "text": "Codes and everyday words come from the same users, so this bot needs both."
+    },
+    {
+     "text": "If they only describe problems, the search by meaning is enough."
+    },
+    {
+     "text": "For one exact order, the bot asks the database, and no model."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Look at the questions first, and then choose the search."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Both sides get the same small letters and the same words."
+    },
+    {
+     "text": "Each search sends 20 texts, and the merge keeps 4.",
+     "say": "Each search sends twenty texts, and the merge keeps four."
+    },
+    {
+     "text": "Sam logs both places, so a wrong answer shows which search failed."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Start here",
+    "Write ten questions of your own users, five of them with a code or a name."
    ]
   }
  ]

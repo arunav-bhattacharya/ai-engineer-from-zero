@@ -2,19 +2,11 @@
  "slug": "w06d1-concept",
  "lesson": "w06d1",
  "title": "Hybrid search",
- "claim": "Search by words and search by meaning fail at different questions, so run both and merge the two lists by place.",
- "idea": "The support bot of Sam's bill app says that it has no text for the code R03, although the text exists. His kitchen tap drips. On his photo, the number of the part is only half readable. The computer of the hardware store finds parts with a number like that, the clerk names parts that stop such a drip, and Sam takes the one part that is on both lists.",
+ "claim": "Search for words and search by meaning fail at different questions, so run both and merge the two lists by place.",
+ "idea": "Sam is the developer of a support bot. The bot does not know the code R03, although a help page explains it: the search by meaning puts the right text at place six, and the model reads four. The comparison comes one time: a part for a tap, with half a number for the computer of the store and a drip for the clerk. After it, only the work of Sam: the two searches, the merge, one query in Postgres, the test with forty questions and the pull request.",
  "map": [
   [
-   "The question",
-   "Sam's words and the half-readable number"
-  ],
-  [
-   "A text",
-   "A part in the store"
-  ],
-  [
-   "Word search (BM25)",
+   "Search for words (BM25)",
    "The computer of the store"
   ],
   [
@@ -22,247 +14,256 @@
    "The clerk"
   ],
   [
-   "The two ranked lists",
-   "The list of the computer and the list of the clerk"
-  ],
-  [
    "The merge (RRF)",
-   "Sam, who takes the part that is on both lists"
+   "The part that is on both lists"
   ]
  ],
  "limits": [
   "The formula 1 / (60 + place) has no partner in the store. It is shown flat.",
-  "The merge sees only the place, not the reason. Step 15 says it.",
-  "All numbers come from a test with 20 texts and 40 questions that we wrote (nomic-embed-text, BM25 of the course, qwen3.5:4b)."
+  "All counts come from a test with 20 texts and 40 questions that we wrote (nomic-embed-text, BM25 of the course, qwen3.5:4b).",
+  "The merge sees only the place. A weak text on both lists can pass a good text on one list. The page says it."
  ],
- "poster": "9.3",
+ "poster": "9.5",
+ "fine": [
+  "meaning",
+  "morning"
+ ],
  "say": {
   "R03": "R zero three",
   "BM25": "B M twenty-five",
-  "RRF": "R R F"
+  "RRF": "R R F",
+  "SQL": "S Q L"
  },
- "fine": [
-  "could",
-  "morning",
-  "evening",
-  "thing",
-  "nothing",
-  "something",
-  "string",
-  "meaning",
-  "during",
-  "matching",
-  "routing",
-  "ranking",
-  "training"
- ],
+ "view": {
+  "analogy": [
+   3,
+   4
+  ],
+  "job": [
+   13
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   15
+  ],
+  "where": [
+   2,
+   11,
+   13
+  ],
+  "hard": {
+   "why a search by meaning loses a code": [
+    1,
+    5
+   ],
+   "why a rare word weighs more": [
+    6
+   ],
+   "the two searches fail at different questions": [
+    7
+   ],
+   "why you merge by place and not by score": [
+    8,
+    9
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
  "steps": [
   {
-   "title": "The bot knows nothing",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Sam with his phone. The payment list of the app with the code R03. Then the chat: his question and the real answer of the bot. At the right, the help page with the text for R03.",
+   "title": "The right text stays outside",
+   "picture": "A customer asks a support bot about the code R03. Short texts slide along a track to a gate, and only four go through. The gate closes in front of the right text. Then two tracks become one, and the right text gets in.",
    "lines": [
-    "Sam pays his electricity bill with an app, and the bank sends the payment back.",
-    "The app shows a short code next to it: R03.",
-    "So he asks the support bot: what is the reason?",
-    "The bot says: your code is not in my list.",
-    "But the help pages of the app have a text for exactly this code.",
-    "We asked a small model five times, and each time it knew nothing about R03."
+    "A customer asks your support bot: my payment came back with the code R03. Why?",
+    "The bot says: I do not know this code.",
+    "But one of your help pages explains it.",
+    "The bot does not read all pages. A search lets only four short texts through.",
+    "The right text was number six, so it stayed outside, and no error came.",
+    "The search compares the meaning of texts, and a short code gets lost in it.",
+    "Hybrid search repairs this: it searches for words and for meaning, and makes one list from both.",
+    "In this video, you see where each search is blind, and how to merge two lists in your database."
+   ],
+   "open": {
+    "problem": "A support bot does not know a code that its help pages explain, because the search by meaning puts the right text behind the first four.",
+    "topic": "Hybrid search",
+    "promise": "You see where each search is blind, how to merge two lists, and how to do it in your database."
+   }
+  },
+  {
+   "title": "The issue about R03",
+   "picture": "The issue on GitHub, the terminal with the four texts that the search found, and the list with the right text at place six.",
+   "lines": [
+    "Sam is the developer of this bot, and an issue on GitHub shows him the bad answer.",
+    "He asks the same question five times, and the bot never knows the reason.",
+    "So he prints the four texts that the search gave to the model.",
+    "All four are about other codes of the bank.",
+    "His test has twenty texts, one for each code, and the text about R03 is at place six."
    ]
   },
   {
-   "title": "Where the text got lost",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Twenty small text cards. A search puts them in order. A line after place four. The right card stands at place six, below the line. The model reads four cards.",
+   "title": "Half a number",
+   "picture": "The drip of a tap, the photo of a part with half a number, the screen of the store with four parts, and the clerk with three parts.",
    "lines": [
-    "The bot does not read all the help pages for each question.",
-    "First, a search picks four short texts, and the model reads only those four.",
-    "Our test has twenty texts, one for each code of the bank.",
-    "For Sam's question, the right text came at place six.",
-    "So the model never saw it."
-   ]
-  },
-  {
-   "title": "Search by meaning",
-   "beat": "WHY",
-   "shows": "Flat",
-   "picture": "One text turns into a row of numbers. Then a field with twenty dots close together, and the question in the middle. The code is a small mark in a long text.",
-   "lines": [
-    "This search compares the meaning.",
-    "A model turns each text into a long list of numbers.",
-    "Texts with a similar meaning get similar numbers.",
-    "But all twenty texts say almost the same: a payment came back.",
-    "The code is only a very small part of the text, so it changes the numbers only a little.",
-    "That is why exact things get lost here: codes, names and order numbers."
-   ]
-  },
-  {
-   "title": "Search by words",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The question cut into word cards. Under each word, a bar with its weight: r03 2.64, payment 0.90, bank 0.02. Next to it, in how many of the twenty texts the word is.",
-   "lines": [
-    "An older kind of search compares words.",
-    "It cuts the question into words, and it looks for each word in each text.",
-    "R03 is in only one text, so this word weighs a lot: two point six.",
-    "Payment is in eight texts, so it weighs only zero point nine.",
-    "Bank is in all twenty, so it weighs almost nothing.",
-    "Its name is BM25: BM means best matching, and it was number twenty-five in a long series."
-   ]
-  },
-  {
-   "title": "What words cannot find",
-   "beat": "WHY",
-   "shows": "Flat",
-   "picture": "Sam's question: word search has the right text at place two. Then another question without a code, and the text that answers it. No word is the same. Word search: not found. Meaning search: place four.",
-   "lines": [
-    "For Sam's question, word search puts the right text at place two.",
-    "But many people do not write a code.",
-    "One question in our test was: did you cancel it yourselves?",
-    "The right text says: we asked the bank to send the payment back.",
-    "The two do not share one word, so word search does not find it.",
-    "Search by meaning finds it, at place four.",
-    "So each search is blind where the other one can see."
-   ]
-  },
-  {
-   "title": "The tap drips",
-   "beat": "MAP",
-   "shows": "Kitchen",
-   "picture": "Sam's kitchen with a tap that drips. Then the part from near: a small cylinder with a number, and lime over the last two digits. Sam takes a photo.",
-   "lines": [
-    "Sam has a problem like this at home.",
-    "The tap in his kitchen drips, because a small part inside is old.",
-    "The part has a number with four digits.",
-    "But lime covers two of them, so his photo shows only five and eight.",
-    "The part must stay in the tap, because it holds the water back.",
-    "So he goes to the hardware store with a photo and half a number."
-   ]
-  },
-  {
-   "title": "The computer of the store",
-   "beat": "SHOW",
-   "shows": "Store",
-   "picture": "The hardware store with shelves, a counter and a screen for customers. Sam types 58. The list: four parts that start with 58, each with a small picture.",
-   "lines": [
-    "The store has a screen where customers can search.",
-    "Sam types five eight, and the computer compares digits.",
-    "It lists four parts that start with five eight.",
-    "The first one is for a shower, and the third one is for a garden hose.",
-    "The computer does not know that this is wrong.",
-    "It has only the digits, and it never asks what Sam wants to repair."
-   ]
-  },
-  {
-   "title": "The clerk",
-   "beat": "SHOW",
-   "shows": "Store",
-   "picture": "Sam at the counter with the clerk. He describes the drip. Her list has three parts for kitchen taps.",
-   "lines": [
-    "So Sam also asks the clerk.",
-    "He has no number for her, but he describes the problem: one handle, and water drips from the end.",
-    "She knows a lot about taps, and she names three parts that stop such a drip.",
-    "But three parts are two too many.",
-    "She cannot see from here which one is in his tap."
+    "You know this problem from home: a tap drips, because a small part inside is old.",
+    "You have a photo of this part, but you can read only half of its number.",
+    "The computer of the hardware store finds four parts with these digits. One is for a garden hose.",
+    "The clerk gets no number. She hears about the drip, and she names three parts."
    ]
   },
   {
    "title": "One part is on both lists",
-   "beat": "SHOW",
-   "shows": "Store",
-   "picture": "The two lists side by side. A line joins the one part that is on both. Sam takes it from the shelf. At home, the tap does not drip.",
+   "picture": "The two lists side by side. One part is second on both. Then each thing gets its name in the software.",
    "lines": [
-    "Now Sam has two lists.",
-    "The part in first place is not the same on the two lists.",
-    "But one part is second on the list of the computer, and second on the list of the clerk.",
-    "It is the only part on both lists, so Sam takes it.",
-    "At home, he puts it in, and the drip stops."
+    "Now you have two lists, and the part in first place is not the same.",
+    "But one part is second on both lists, so you take it, and the drip stops.",
+    "The computer compares characters, and this is a search for words.",
+    "The clerk understands the problem, and this is a search by meaning.",
+    "And the merge is your choice: you take what is good on both lists."
    ]
   },
   {
-   "title": "The same in search",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "Three rows. At the left the computer, the clerk and Sam with the two lists. At the right word search, search by meaning and the merge.",
+   "title": "Search by meaning",
+   "picture": "Texts and their numbers. The dots of all return codes stand close together, and the question stands between them.",
    "lines": [
-    "A search for your bot can do the same.",
-    "The computer of the store is the word search.",
-    "The clerk is the search by meaning.",
-    "Each one makes its own list, with the best text at the top.",
-    "Then a merge makes one list out of two, as Sam did.",
-    "All of this together is hybrid search: hybrid means that two different kinds work as one."
+    "First look at the search by meaning. A small model turns each text into a list of numbers.",
+    "Two texts with a similar meaning get similar numbers, and the search takes the nearest ones.",
+    "This is good for a question in everyday words.",
+    "But all twenty texts of Sam say almost the same: a payment came back.",
+    "The code is a very small part of each text, so it changes the numbers only a little.",
+    "That is why this search loses codes, names and order numbers."
+   ]
+  },
+  {
+   "title": "Search for words",
+   "picture": "Three weights: R03 is heavy, payment is light, bank weighs almost nothing. The right text goes to place two.",
+   "lines": [
+    "The other search is older. It takes each word of the question, and looks for it in each text.",
+    "A rare word weighs more. R03 is in only one text, so it gets two point six.",
+    "Payment is in eight texts, so it gets only zero point nine.",
+    "Bank is in all twenty, so it gets almost nothing.",
+    "The name of this formula is BM25. It only counts words, so it needs no model.",
+    "For the question of the customer, the right text is now at place two."
+   ]
+  },
+  {
+   "title": "Where each search is blind",
+   "picture": "A question with no code and the right text, with no word in common. Then the two searches side by side, with one place found and one empty.",
+   "lines": [
+    "But many customers do not write a code.",
+    "After a payment came back, one of them asks: did you cancel it yourselves?",
+    "The right text says: we asked the bank to send the payment back.",
+    "The two have no word in common, so the search for words does not find this text.",
+    "The search by meaning finds it, at place four.",
+    "Each search is blind where the other one can see, so Sam runs both."
    ]
   },
   {
    "title": "Why not add the scores?",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "The right text with two scores on two different scales: 2.55 and 0.70. The added bar is almost only the word score. Then only the places stay: 2 and 6.",
+   "picture": "Two scores as blocks on two different rulers. The large one decides almost alone. Then the scores go away, and the places stay.",
    "lines": [
-    "Each search also gives a score to each text.",
+    "Each search also gives a score to each text, and the first idea is to add them.",
     "The right text gets two point five from the words, and zero point seven from the meaning.",
-    "These are two different scales, like meters and kilograms.",
+    "But these are two different scales, like meters and kilograms.",
     "If you add them, the larger scale decides almost alone.",
-    "So the merge forgets the scores, and it uses only the place in each list."
+    "So the merge forgets the scores, and uses only the place in each list."
    ]
   },
   {
-   "title": "One divided by the place",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "The rule 1 / (60 + place). Two bars that join for the right text: 1/62 and 1/66. Under it one short bar for a text that is first in one list only.",
+   "title": "Merge by place",
+   "picture": "The rule with two places, and the values as blocks. Two small blocks together are higher than the one of a first place.",
    "lines": [
-    "For each list, a text gets one divided by sixty plus its place.",
-    "The right text is at place two and at place six.",
-    "Its two numbers together are zero point zero three one.",
-    "A text that is first, but on one list only, gets zero point zero one six.",
-    "So two good places beat one first place.",
-    "The name of this rule is RRF, reciprocal rank fusion.",
-    "Reciprocal means one divided by, rank means place, and fusion means merge."
+    "The rule is short: for each list, a text gets one divided by sixty plus its place.",
+    "So place two gives one divided by sixty-two, and place six gives one divided by sixty-six.",
+    "Together this is zero point zero three one.",
+    "A text that is first, but only on one list, gets about half of this.",
+    "So a good place on both lists wins against a first place on one.",
+    "The name is RRF, reciprocal rank fusion. Rank means place, and fusion means merge."
    ]
   },
   {
-   "title": "Sam's question again",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The merged list with its real numbers. The right text goes from place six to place three, above the line. The model reads four texts, and the chat shows the new answer.",
+   "title": "The right text gets in",
+   "picture": "The two tracks of the opening. The merge makes one track, the right text is at place three, and it goes through the gate.",
    "lines": [
-    "We ran this merge on Sam's question.",
+    "Sam runs the question again, now with both searches.",
     "The right text moves from place six to place three.",
-    "Now it is one of the four texts that the model reads.",
-    "The model is the same, and the question is the same.",
-    "But now the bot says: the bank could not find an account with that number.",
-    "Sam looks at his account number, and he sees one wrong digit."
+    "So it is one of the four texts that the model reads.",
+    "The model is the same, but now it knows the reason: the bank found no account with that number."
+   ]
+  },
+  {
+   "title": "One query in Postgres",
+   "picture": "The SQL file in the editor with its three parts, the table with its two columns, and the result in the terminal.",
+   "lines": [
+    "Sam needs no new server, because his texts are already in a Postgres database.",
+    "Their numbers are there too, in a column of the extension pgvector.",
+    "One SQL query makes two lists: one with the text search of Postgres, and one with pgvector.",
+    "Then it joins the lists, and adds the two place values of each text.",
+    "But look out: the text search of Postgres does not give a rare word more weight.",
+    "For the real BM25, you add one more extension."
    ]
   },
   {
    "title": "Forty questions",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A table with two rows and three columns: word search, search by meaning, both. The counts come one at a time. Then the totals 31, 26 and 33.",
+   "picture": "A table that fills with the counts of the test. Three towers at the end: words, meaning, merge.",
    "lines": [
     "One question proves little, so we tried forty.",
-    "Twenty questions had a code, and twenty used everyday words.",
-    "We counted how often the right text was in the first four.",
-    "With a code, word search was right twenty times, and search by meaning only twelve times.",
-    "With everyday words, word search was right eleven times, and search by meaning fourteen times.",
-    "The merge got twenty and thirteen, and that is the best total: thirty-three of forty."
+    "Twenty had a code. Here the words were right twenty times, and the meaning only twelve times.",
+    "Twenty had everyday words. Here the words were right eleven times, the meaning fourteen times.",
+    "The merge was right thirty-three times of forty, and that is the best total.",
+    "But it does not win each time, so you must count with your own questions."
    ]
   },
   {
-   "title": "Count it yourself",
-   "beat": "TAKEAWAY",
-   "shows": "Both",
-   "picture": "At the left the limits: only the place counts, and the second test with 31 against 28. At the right a list with three things to do. Below the list: both searches go into the merge, and the merge goes to the model.",
+   "title": "The test and the pull request",
+   "picture": "The test file in the editor, the terminal, and the pull request with the count before and after.",
    "lines": [
-    "The merge is simple, and it has limits.",
-    "It sees only the place, so a weak text on both lists can pass a good text on one list.",
-    "With a shorter code question, word search alone was better: thirty-one against twenty-eight.",
-    "So collect real questions from your own users, and count.",
-    "Put some codes, names and numbers in the list.",
-    "Run both searches, merge them by place, and give the best four texts to the model."
+    "So Sam puts his questions into a test, each one with the text that must come.",
+    "The test counts how often this text is in the first four.",
+    "With only the search by meaning, the count was twenty-six.",
+    "With the merge, it is thirty-three. If a later change makes it lower, the test fails.",
+    "A teammate reads the pull request and says yes, and Sam closes the issue."
+   ]
+  },
+  {
+   "title": "When you need both searches",
+   "picture": "A decision list that fills row by row: what your users write at the left, the search at the right.",
+   "lines": [
+    "When do you need hybrid search?",
+    "Your users write codes or names, and also everyday words? Then run both searches.",
+    "They only describe a problem in everyday words? Then search by meaning can be enough.",
+    "You look for one exact order in a table? Then use a normal database query.",
+    "And if all your texts fit into one prompt, you need no search at all."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns that fill row by row, four rules in each, each with its reason.",
+   "lines": [
+    "Do cut the question and the texts into words in the same way, or the words do not match.",
+    "Do take more than four texts from each list before the merge, for example twenty.",
+    "Do merge by place.",
+    "Do count again after each change, with real questions of your users.",
+    "Do not add the two scores, because their scales are different.",
+    "Do not change the number sixty first. Look at the two lists.",
+    "Do not think that the text search of Postgres is BM25.",
+    "And do not trust one good question."
+   ]
+  },
+  {
+   "title": "The whole path, and your turn",
+   "picture": "The two tracks, the merge and the gate from near. Then a sheet with three tasks.",
+   "lines": [
+    "Look at the whole path one more time.",
+    "The question goes to two searches: one for the words, and one for the meaning.",
+    "The merge looks only at the places, and makes one list.",
+    "The first four texts go to the model.",
+    "Now write ten questions of your own users, five of them with a code or a name.",
+    "Run both searches, and note the place of the right text in each list.",
+    "Then merge the lists, and count again."
    ]
   }
  ]

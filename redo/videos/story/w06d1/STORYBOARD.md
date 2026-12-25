@@ -1,205 +1,211 @@
 # Hybrid search: storyboard
 
-**Claim:** Search by words and search by meaning fail at different questions, so run both and merge the two lists by place.
+**Claim:** Search for words and search by meaning fail at different questions, so run both and merge the two lists by place.
 
-**The idea:** The support bot of Sam's bill app says that it has no text for the code R03, although the text exists. His kitchen tap drips. On his photo, the number of the part is only half readable. The computer of the hardware store finds parts with a number like that, the clerk names parts that stop such a drip, and Sam takes the one part that is on both lists.
+**The idea:** Sam is the developer of a support bot. The bot does not know the code R03, although a help page explains it: the search by meaning puts the right text at place six, and the model reads four. The comparison comes one time: a part for a tap, with half a number for the computer of the store and a drip for the clerk. After it, only the work of Sam: the two searches, the merge, one query in Postgres, the test with forty questions and the pull request.
 
 | Real thing | In the story |
 |---|---|
-| The question | Sam's words and the half-readable number |
-| A text | A part in the store |
-| Word search (BM25) | The computer of the store |
+| Search for words (BM25) | The computer of the store |
 | Search by meaning (vectors) | The clerk |
-| The two ranked lists | The list of the computer and the list of the clerk |
-| The merge (RRF) | Sam, who takes the part that is on both lists |
+| The merge (RRF) | The part that is on both lists |
 
 ## Where the comparison stops
 
 1. The formula 1 / (60 + place) has no partner in the store. It is shown flat.
-2. The merge sees only the place, not the reason. Step 15 says it.
-3. All numbers come from a test with 20 texts and 40 questions that we wrote (nomic-embed-text, BM25 of the course, qwen3.5:4b).
+2. All counts come from a test with 20 texts and 40 questions that we wrote (nomic-embed-text, BM25 of the course, qwen3.5:4b).
+3. The merge sees only the place. A weak text on both lists can pass a good text on one list. The page says it.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The bot knows nothing | Software | 27 s |
-| 2 | Where the text got lost | Flat | 21 s |
-| 3 | Search by meaning | Flat | 25 s |
-| 4 | Search by words | Flat | 28 s |
-| 5 | What words cannot find | Flat | 29 s |
-| 6 | The tap drips | Kitchen | 26 s |
-| 7 | The computer of the store | Store | 25 s |
-| 8 | The clerk | Store | 22 s |
-| 9 | One part is on both lists | Store | 22 s |
-| 10 | The same in search | Both | 25 s |
-| 11 | Why not add the scores? | Flat | 22 s |
-| 12 | One divided by the place | Flat | 30 s |
-| 13 | Sam's question again | Software | 25 s |
-| 14 | Forty questions | Flat | 28 s |
-| 15 | Count it yourself | Both | 28 s |
+| 1 | The right text stays outside |  | 39 s |
+| 2 | The issue about R03 |  | 25 s |
+| 3 | Half a number |  | 23 s |
+| 4 | One part is on both lists |  | 25 s |
+| 5 | Search by meaning |  | 31 s |
+| 6 | Search for words |  | 31 s |
+| 7 | Where each search is blind |  | 27 s |
+| 8 | Why not add the scores? |  | 25 s |
+| 9 | Merge by place |  | 30 s |
+| 10 | The right text gets in |  | 19 s |
+| 11 | One query in Postgres |  | 29 s |
+| 12 | Forty questions |  | 25 s |
+| 13 | The test and the pull request |  | 25 s |
+| 14 | When you need both searches |  | 24 s |
+| 15 | Dos and don’ts |  | 34 s |
+| 16 | The whole path, and your turn |  | 30 s |
 
-Total: about 6:22.
+Total: about 7:21.
 
-### 1. The bot knows nothing
+### 1. The right text stays outside
 
-**Picture:** Sam with his phone. The payment list of the app with the code R03. Then the chat: his question and the real answer of the bot. At the right, the help page with the text for R03.
+**Picture:** A customer asks a support bot about the code R03. Short texts slide along a track to a gate, and only four go through. The gate closes in front of the right text. Then two tracks become one, and the right text gets in.
 
-1. Sam pays his electricity bill with an app, and the bank sends the payment back.
-2. The app shows a short code next to it: R03.
-3. So he asks the support bot: what is the reason?
-4. The bot says: your code is not in my list.
-5. But the help pages of the app have a text for exactly this code.
-6. We asked a small model five times, and each time it knew nothing about R03.
+1. A customer asks your support bot: my payment came back with the code R03. Why?
+2. The bot says: I do not know this code.
+3. But one of your help pages explains it.
+4. The bot does not read all pages. A search lets only four short texts through.
+5. The right text was number six, so it stayed outside, and no error came.
+6. The search compares the meaning of texts, and a short code gets lost in it.
+7. Hybrid search repairs this: it searches for words and for meaning, and makes one list from both.
+8. In this video, you see where each search is blind, and how to merge two lists in your database.
 
-### 2. Where the text got lost
+### 2. The issue about R03
 
-**Picture:** Twenty small text cards. A search puts them in order. A line after place four. The right card stands at place six, below the line. The model reads four cards.
+**Picture:** The issue on GitHub, the terminal with the four texts that the search found, and the list with the right text at place six.
 
-1. The bot does not read all the help pages for each question.
-2. First, a search picks four short texts, and the model reads only those four.
-3. Our test has twenty texts, one for each code of the bank.
-4. For Sam's question, the right text came at place six.
-5. So the model never saw it.
+1. Sam is the developer of this bot, and an issue on GitHub shows him the bad answer.
+2. He asks the same question five times, and the bot never knows the reason.
+3. So he prints the four texts that the search gave to the model.
+4. All four are about other codes of the bank.
+5. His test has twenty texts, one for each code, and the text about R03 is at place six.
 
-### 3. Search by meaning
+### 3. Half a number
 
-**Picture:** One text turns into a row of numbers. Then a field with twenty dots close together, and the question in the middle. The code is a small mark in a long text.
+**Picture:** The drip of a tap, the photo of a part with half a number, the screen of the store with four parts, and the clerk with three parts.
 
-1. This search compares the meaning.
-2. A model turns each text into a long list of numbers.
-3. Texts with a similar meaning get similar numbers.
-4. But all twenty texts say almost the same: a payment came back.
-5. The code is only a very small part of the text, so it changes the numbers only a little.
-6. That is why exact things get lost here: codes, names and order numbers.
+1. You know this problem from home: a tap drips, because a small part inside is old.
+2. You have a photo of this part, but you can read only half of its number.
+3. The computer of the hardware store finds four parts with these digits. One is for a garden hose.
+4. The clerk gets no number. She hears about the drip, and she names three parts.
 
-### 4. Search by words
+### 4. One part is on both lists
 
-**Picture:** The question cut into word cards. Under each word, a bar with its weight: r03 2.64, payment 0.90, bank 0.02. Next to it, in how many of the twenty texts the word is.
+**Picture:** The two lists side by side. One part is second on both. Then each thing gets its name in the software.
 
-1. An older kind of search compares words.
-2. It cuts the question into words, and it looks for each word in each text.
-3. R03 is in only one text, so this word weighs a lot: two point six.
-4. Payment is in eight texts, so it weighs only zero point nine.
-5. Bank is in all twenty, so it weighs almost nothing.
-6. Its name is BM25: BM means best matching, and it was number twenty-five in a long series.
+1. Now you have two lists, and the part in first place is not the same.
+2. But one part is second on both lists, so you take it, and the drip stops.
+3. The computer compares characters, and this is a search for words.
+4. The clerk understands the problem, and this is a search by meaning.
+5. And the merge is your choice: you take what is good on both lists.
 
-### 5. What words cannot find
+### 5. Search by meaning
 
-**Picture:** Sam's question: word search has the right text at place two. Then another question without a code, and the text that answers it. No word is the same. Word search: not found. Meaning search: place four.
+**Picture:** Texts and their numbers. The dots of all return codes stand close together, and the question stands between them.
 
-1. For Sam's question, word search puts the right text at place two.
-2. But many people do not write a code.
-3. One question in our test was: did you cancel it yourselves?
-4. The right text says: we asked the bank to send the payment back.
-5. The two do not share one word, so word search does not find it.
-6. Search by meaning finds it, at place four.
-7. So each search is blind where the other one can see.
+1. First look at the search by meaning. A small model turns each text into a list of numbers.
+2. Two texts with a similar meaning get similar numbers, and the search takes the nearest ones.
+3. This is good for a question in everyday words.
+4. But all twenty texts of Sam say almost the same: a payment came back.
+5. The code is a very small part of each text, so it changes the numbers only a little.
+6. That is why this search loses codes, names and order numbers.
 
-### 6. The tap drips
+### 6. Search for words
 
-**Picture:** Sam's kitchen with a tap that drips. Then the part from near: a small cylinder with a number, and lime over the last two digits. Sam takes a photo.
+**Picture:** Three weights: R03 is heavy, payment is light, bank weighs almost nothing. The right text goes to place two.
 
-1. Sam has a problem like this at home.
-2. The tap in his kitchen drips, because a small part inside is old.
-3. The part has a number with four digits.
-4. But lime covers two of them, so his photo shows only five and eight.
-5. The part must stay in the tap, because it holds the water back.
-6. So he goes to the hardware store with a photo and half a number.
+1. The other search is older. It takes each word of the question, and looks for it in each text.
+2. A rare word weighs more. R03 is in only one text, so it gets two point six.
+3. Payment is in eight texts, so it gets only zero point nine.
+4. Bank is in all twenty, so it gets almost nothing.
+5. The name of this formula is BM25. It only counts words, so it needs no model.
+6. For the question of the customer, the right text is now at place two.
 
-### 7. The computer of the store
+### 7. Where each search is blind
 
-**Picture:** The hardware store with shelves, a counter and a screen for customers. Sam types 58. The list: four parts that start with 58, each with a small picture.
+**Picture:** A question with no code and the right text, with no word in common. Then the two searches side by side, with one place found and one empty.
 
-1. The store has a screen where customers can search.
-2. Sam types five eight, and the computer compares digits.
-3. It lists four parts that start with five eight.
-4. The first one is for a shower, and the third one is for a garden hose.
-5. The computer does not know that this is wrong.
-6. It has only the digits, and it never asks what Sam wants to repair.
+1. But many customers do not write a code.
+2. After a payment came back, one of them asks: did you cancel it yourselves?
+3. The right text says: we asked the bank to send the payment back.
+4. The two have no word in common, so the search for words does not find this text.
+5. The search by meaning finds it, at place four.
+6. Each search is blind where the other one can see, so Sam runs both.
 
-### 8. The clerk
+### 8. Why not add the scores?
 
-**Picture:** Sam at the counter with the clerk. He describes the drip. Her list has three parts for kitchen taps.
+**Picture:** Two scores as blocks on two different rulers. The large one decides almost alone. Then the scores go away, and the places stay.
 
-1. So Sam also asks the clerk.
-2. He has no number for her, but he describes the problem: one handle, and water drips from the end.
-3. She knows a lot about taps, and she names three parts that stop such a drip.
-4. But three parts are two too many.
-5. She cannot see from here which one is in his tap.
-
-### 9. One part is on both lists
-
-**Picture:** The two lists side by side. A line joins the one part that is on both. Sam takes it from the shelf. At home, the tap does not drip.
-
-1. Now Sam has two lists.
-2. The part in first place is not the same on the two lists.
-3. But one part is second on the list of the computer, and second on the list of the clerk.
-4. It is the only part on both lists, so Sam takes it.
-5. At home, he puts it in, and the drip stops.
-
-### 10. The same in search
-
-**Picture:** Three rows. At the left the computer, the clerk and Sam with the two lists. At the right word search, search by meaning and the merge.
-
-1. A search for your bot can do the same.
-2. The computer of the store is the word search.
-3. The clerk is the search by meaning.
-4. Each one makes its own list, with the best text at the top.
-5. Then a merge makes one list out of two, as Sam did.
-6. All of this together is hybrid search: hybrid means that two different kinds work as one.
-
-### 11. Why not add the scores?
-
-**Picture:** The right text with two scores on two different scales: 2.55 and 0.70. The added bar is almost only the word score. Then only the places stay: 2 and 6.
-
-1. Each search also gives a score to each text.
+1. Each search also gives a score to each text, and the first idea is to add them.
 2. The right text gets two point five from the words, and zero point seven from the meaning.
-3. These are two different scales, like meters and kilograms.
+3. But these are two different scales, like meters and kilograms.
 4. If you add them, the larger scale decides almost alone.
-5. So the merge forgets the scores, and it uses only the place in each list.
+5. So the merge forgets the scores, and uses only the place in each list.
 
-### 12. One divided by the place
+### 9. Merge by place
 
-**Picture:** The rule 1 / (60 + place). Two bars that join for the right text: 1/62 and 1/66. Under it one short bar for a text that is first in one list only.
+**Picture:** The rule with two places, and the values as blocks. Two small blocks together are higher than the one of a first place.
 
-1. For each list, a text gets one divided by sixty plus its place.
-2. The right text is at place two and at place six.
-3. Its two numbers together are zero point zero three one.
-4. A text that is first, but on one list only, gets zero point zero one six.
-5. So two good places beat one first place.
-6. The name of this rule is RRF, reciprocal rank fusion.
-7. Reciprocal means one divided by, rank means place, and fusion means merge.
+1. The rule is short: for each list, a text gets one divided by sixty plus its place.
+2. So place two gives one divided by sixty-two, and place six gives one divided by sixty-six.
+3. Together this is zero point zero three one.
+4. A text that is first, but only on one list, gets about half of this.
+5. So a good place on both lists wins against a first place on one.
+6. The name is RRF, reciprocal rank fusion. Rank means place, and fusion means merge.
 
-### 13. Sam's question again
+### 10. The right text gets in
 
-**Picture:** The merged list with its real numbers. The right text goes from place six to place three, above the line. The model reads four texts, and the chat shows the new answer.
+**Picture:** The two tracks of the opening. The merge makes one track, the right text is at place three, and it goes through the gate.
 
-1. We ran this merge on Sam's question.
+1. Sam runs the question again, now with both searches.
 2. The right text moves from place six to place three.
-3. Now it is one of the four texts that the model reads.
-4. The model is the same, and the question is the same.
-5. But now the bot says: the bank could not find an account with that number.
-6. Sam looks at his account number, and he sees one wrong digit.
+3. So it is one of the four texts that the model reads.
+4. The model is the same, but now it knows the reason: the bank found no account with that number.
 
-### 14. Forty questions
+### 11. One query in Postgres
 
-**Picture:** A table with two rows and three columns: word search, search by meaning, both. The counts come one at a time. Then the totals 31, 26 and 33.
+**Picture:** The SQL file in the editor with its three parts, the table with its two columns, and the result in the terminal.
+
+1. Sam needs no new server, because his texts are already in a Postgres database.
+2. Their numbers are there too, in a column of the extension pgvector.
+3. One SQL query makes two lists: one with the text search of Postgres, and one with pgvector.
+4. Then it joins the lists, and adds the two place values of each text.
+5. But look out: the text search of Postgres does not give a rare word more weight.
+6. For the real BM25, you add one more extension.
+
+### 12. Forty questions
+
+**Picture:** A table that fills with the counts of the test. Three towers at the end: words, meaning, merge.
 
 1. One question proves little, so we tried forty.
-2. Twenty questions had a code, and twenty used everyday words.
-3. We counted how often the right text was in the first four.
-4. With a code, word search was right twenty times, and search by meaning only twelve times.
-5. With everyday words, word search was right eleven times, and search by meaning fourteen times.
-6. The merge got twenty and thirteen, and that is the best total: thirty-three of forty.
+2. Twenty had a code. Here the words were right twenty times, and the meaning only twelve times.
+3. Twenty had everyday words. Here the words were right eleven times, the meaning fourteen times.
+4. The merge was right thirty-three times of forty, and that is the best total.
+5. But it does not win each time, so you must count with your own questions.
 
-### 15. Count it yourself
+### 13. The test and the pull request
 
-**Picture:** At the left the limits: only the place counts, and the second test with 31 against 28. At the right a list with three things to do. Below the list: both searches go into the merge, and the merge goes to the model.
+**Picture:** The test file in the editor, the terminal, and the pull request with the count before and after.
 
-1. The merge is simple, and it has limits.
-2. It sees only the place, so a weak text on both lists can pass a good text on one list.
-3. With a shorter code question, word search alone was better: thirty-one against twenty-eight.
-4. So collect real questions from your own users, and count.
-5. Put some codes, names and numbers in the list.
-6. Run both searches, merge them by place, and give the best four texts to the model.
+1. So Sam puts his questions into a test, each one with the text that must come.
+2. The test counts how often this text is in the first four.
+3. With only the search by meaning, the count was twenty-six.
+4. With the merge, it is thirty-three. If a later change makes it lower, the test fails.
+5. A teammate reads the pull request and says yes, and Sam closes the issue.
+
+### 14. When you need both searches
+
+**Picture:** A decision list that fills row by row: what your users write at the left, the search at the right.
+
+1. When do you need hybrid search?
+2. Your users write codes or names, and also everyday words? Then run both searches.
+3. They only describe a problem in everyday words? Then search by meaning can be enough.
+4. You look for one exact order in a table? Then use a normal database query.
+5. And if all your texts fit into one prompt, you need no search at all.
+
+### 15. Dos and don’ts
+
+**Picture:** Two columns that fill row by row, four rules in each, each with its reason.
+
+1. Do cut the question and the texts into words in the same way, or the words do not match.
+2. Do take more than four texts from each list before the merge, for example twenty.
+3. Do merge by place.
+4. Do count again after each change, with real questions of your users.
+5. Do not add the two scores, because their scales are different.
+6. Do not change the number sixty first. Look at the two lists.
+7. Do not think that the text search of Postgres is BM25.
+8. And do not trust one good question.
+
+### 16. The whole path, and your turn
+
+**Picture:** The two tracks, the merge and the gate from near. Then a sheet with three tasks.
+
+1. Look at the whole path one more time.
+2. The question goes to two searches: one for the words, and one for the meaning.
+3. The merge looks only at the places, and makes one list.
+4. The first four texts go to the model.
+5. Now write ten questions of your own users, five of them with a code or a name.
+6. Run both searches, and note the place of the right text in each list.
+7. Then merge the lists, and count again.

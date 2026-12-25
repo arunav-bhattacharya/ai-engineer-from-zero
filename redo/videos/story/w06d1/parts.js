@@ -32,5 +32,45 @@
     // 20 small squares, two rows; n of them are full
     twenty: function (x, y, n, c) { for (var i = 0, s = ''; i < 20; i++) s += '<rect x="' + (x + i % 10 * 17) + '" y="' + (y - 16 + Math.floor(i / 10) * 17) + '" width="14" height="14" rx="3" fill="' + (i < n ? c : '#fff') + '" stroke="' + (i < n ? c : '#C3CAD8') + '" stroke-width="1.2"/>'; return s; }
   };
+  t.list = function (X, w, head, c, h, o) { return part('<rect class="hl" x="' + (X - 7) + '" y="99" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="18"/>' + k.paper(X, 106, w, h, head, c), KP(o)); }; t.ly = function (i) { return 206 + i * 66; };
   k.w6 = t;
+})();
+
+// version 3: the flat parts of the engine (k.work) with the parts of this video: a sheet with two lines, a number, a list of rules
+(function () {
+  var k = KIT, part = k.part, text = k.text, NAVY = k.NAVY, KP = k.work.KP, B = k.work.B, t = k.z = Object.assign({}, k.work), h = { hl: function (x, y, w, H, r) { return '<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="' + (H + 12) + '" rx="' + (r || 12) + '"/>'; } };
+  t.duo = function (x, y, w, a, b, o, c, o2) {
+    [a, b].forEach(function (q, i) { if (k.tw(q) + (i ? 42 : 48) > w) throw new Error('card too narrow: ' + q); });
+    return part(h.hl(x, y, w, 94, 13) + '<rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="94" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v74" stroke="' + (c || NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, y + 39, a, B), KP(o)) + part(text(x + 24, y + 73, b, { c: 'k' }), KP(o2 || Object.assign({}, o, { now: [] })));
+  };
+  t.num = function (x, y, n, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + n + '</text>', KP(o)); };
+  t.rules = function (Y, H, dos, donts) {
+    var s = '', W = 532, X = [96, 652], HD = 56;
+    [['Do', '#E3EFE3', dos], ['Do not', '#F6E9E3', donts]].forEach(function (c, j) {
+      var x = X[j], o = { on: j ? 5 : 0, wait: 0 };
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + 4 * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP(o));
+      c[2].forEach(function (r, i) {
+        var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[0] + ' / ' + r[1]);
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP(o));
+        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + t.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' });
+      });
+    });
+    return s;
+  };
+})();
+
+
+/* The object of this video: a track with six texts and a gate. Only four texts get to the model. The order is the real one: search by meaning, then the merged list (nomic-embed-text and BM25, 20 texts) */
+(function () {
+  var k = KIT, v = k.studio, MEAN = ['R08', 'R23', 'R11', 'R06', 'R05', 'R03'], BOTH = ['R06', 'R08', 'R03', 'R23', 'R05', 'R11'], X = [268, 177, 86, -5, -150, -241], H = 216;
+  k.lane = { MEAN: MEAN, BOTH: BOTH,
+    html: function (id, fs) { var z = fs || 24;
+      return v.shade(id + 'f', 760, 120, .17) + '<div class="a d3" id="' + id + 'g" style="left:0;top:0;width:0;height:0">' + v.solid(id + 'base', '', 640, 26, 'slate', { d: 150, r: 11 }) + MEAN.map(function (q) { return v.solid(id + q, q, 80, H, q === 'R03' ? 'blue' : 'sand', { d: 28, fs: z, r: 12 }); }).join('') + v.solid(id + 'x', 'R03', 80, H, 'clay', { d: 28, fs: z, r: 12 }) + v.solid(id + 'gate', '', 26, 292, 'violet', { d: 140, r: 10 }) + '</div>'; },
+    at: function (s, dx, up) { return { x: X[s] + (dx || 0), y: 100 - H / 2 - (up || 0), z: -44 }; },
+    base: { x: 12, y: 113, z: 0 }, gate: function (open) { return { x: -80, y: open ? -340 : -46, z: 0 }; }, gone: { x: 0, y: 0, o: 0 },
+    // all texts at their places. list: MEAN or BOTH
+    set: function (id, list, dx, open) { var l = k.lane; v.move(id + 'base', false, [[0, l.base]]); v.move(id + 'gate', false, [[0, l.gate(open)]]); MEAN.forEach(function (q) { v.move(id + q, false, [[0, l.at(list.indexOf(q), dx)]]); }); v.move(id + 'x', false, [[0, l.gone]]); },
+    // from the first order to the merged one: each text goes up, over the others, and down
+    swap: function (id, a, ms) { var l = k.lane; MEAN.forEach(function (q, i) { var p = l.at(i), e = l.at(BOTH.indexOf(q)), far = Math.abs(BOTH.indexOf(q) - i); v.move(id + q, true, far ? [[0, p], [a, p, v.IO], [a + ms * .5, { x: (p.x + e.x) / 2, y: p.y - (q === 'R03' ? 190 : 0), z: q === 'R03' ? 60 : -44 - far * 60 }, v.IO], [a + ms, e]] : [[0, p], [a + ms, p]]); }); }
+  };
 })();
