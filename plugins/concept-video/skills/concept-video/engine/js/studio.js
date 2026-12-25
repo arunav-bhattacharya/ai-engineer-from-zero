@@ -34,7 +34,7 @@
   st.tint = function (id, id2, way, at, ms) {
     var up = way.map(function (q) { return [q[0], Object.assign({}, q[1], { s: (q[1].s === undefined ? 1 : q[1].s) * 1.006, o: undefined }), q[2]]; }); st.move(id2, true, up);
     if (FADE[id2]) FADE[id2].cancel(); FADE[id2] = k.el(id2).animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: at / (at + ms) }, { opacity: 1, offset: 1 }], { duration: (at + ms) * k.RATE });
-    if (FADE[id]) FADE[id].cancel(); FADE[id] = k.el(id).animate([{ visibility: 'visible' }, { visibility: 'hidden' }], { duration: 1, delay: (at + ms) * k.RATE, fill: 'forwards' });      // not an opacity: that takes the side of a solid card away while it waits
+    if (FADE[id]) FADE[id].cancel(); FADE[id] = k.el(id).animate([{ visibility: 'hidden' }, { visibility: 'hidden' }], { duration: 1, delay: (at + ms) * k.RATE, fill: 'forwards' });      // not an opacity: that takes the side of a solid card away while it waits. Hidden at both ends: from visible to hidden it changes only at exactly 1, and a rounding rest (0.9999999999999) keeps it visible
   };
   // only in step 1. In a step that explains, the picture rests after each motion: that is calmer, and the film is made much faster
   st.sway = function (id, ms, keys) { var g = k.el(id).closest('#stage > svg'); if (g && g.id !== 's0') return; play(id, keys, ms, keys.map(function (q) { return q[0]; }), 'drift'); };
