@@ -6,101 +6,162 @@
    "title": "Found, but not read",
    "beats": [
     {
-     "text": "Emma asks why her payment came back."
+     "text": "A customer writes to the support bot about 40 and 60 dollars.",
+     "say": "A customer writes to the support bot about forty and sixty dollars."
     },
     {
-     "text": "The search finds the right text, but at place 6.",
-     "say": "The search finds the right text, but at place six."
+     "text": "The bot asks the search, and a list of 20 texts comes back.",
+     "say": "The bot asks the search, and a list of twenty texts comes back."
     },
     {
-     "text": "The chat model reads only the first 4, so its answer is vague.",
-     "say": "The chat model reads only the first four, so its answer is vague."
+     "text": "Only the first 4 go on to the chat model, and the right text is not one of them.",
+     "say": "Only the first four go on to the chat model, and the right text is not one of them."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "The search log shows the right text. Only the cut after place 4 hides it."
+    "The search log shows the right text. The prompt does not have it."
    ]
   },
   {
-   "title": "Search wide, then read again",
+   "title": "Why the first order is rough",
    "beats": [
     {
-     "text": "The search now hands over a pool of 20 texts.",
-     "say": "The search now hands over a pool of twenty texts."
+     "text": "On the day of the import, each help text goes through the bi-encoder."
     },
     {
-     "text": "A second step, the reranker, reads those 20 again.",
-     "say": "A second step, the reranker, reads those twenty again."
+     "text": "Today, the question goes through the same model, alone."
     },
     {
-     "text": "The best 4 go to the chat model, and the right text is first.",
-     "say": "The best four go to the chat model, and the right text is first."
+     "text": "The database compares the vectors and sends back a rough list."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "The first step gets the right text into the pool. The second step puts it at the top."
+    "The fast search must bring the right text into the list. The place comes later."
    ]
   },
   {
    "title": "Read both together",
    "beats": [
     {
-     "text": "The fast search turned each text into a vector before Emma asked."
+     "text": "The question goes into the cross-encoder."
     },
     {
-     "text": "The reranker reads her question and one text together."
+     "text": "One text from the pool goes in with it."
     },
     {
-     "text": "It gives one score for each pair."
+     "text": "One score comes out, and the next text goes in."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Nothing can be ready before the question, because the question is part of the input."
+    "One run for each text. So the pool must stay small."
    ]
   },
   {
-   "title": "Choose the second step",
+   "title": "Does it really help?",
    "beats": [
     {
-     "text": "The second step can be the chat model that you already have."
+     "text": "Sam puts 20 questions into a test.",
+     "say": "Sam puts twenty questions into a test."
     },
     {
-     "text": "It can be a small model that only gives scores."
+     "text": "The old order brings the right text to the prompt for 13 of them.",
+     "say": "The old order brings the right text to the prompt for thirteen of them."
     },
     {
-     "text": "Or it can be a rented one, outside your app."
+     "text": "The new order does it for 19, and one question gets worse.",
+     "say": "The new order does it for nineteen, and one question gets worse."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Keep these questions. You need them again for each change."
+   ]
+  },
+  {
+   "title": "The price is time",
+   "beats": [
+    {
+     "text": "The bot can send the pool to the chat model on its own server."
+    },
+    {
+     "text": "It can send it to a small cross-encoder next to it."
+    },
+    {
+     "text": "Or it sends the pool to a rented reranker, and the texts leave the company."
     }
    ],
    "rule": [
     "tip",
     "Start here",
-    "Try the chat model first. If the wait is too long, change to a small cross-encoder."
+    "Try the chat model first. It needs no install."
    ]
   },
   {
-   "title": "Look at the pool first",
+   "title": "Not in the pool",
    "beats": [
     {
-     "text": "A pool of 5 leaves place 6 outside.",
-     "say": "A pool of five leaves place six outside."
+     "text": "The search hands over only 5 texts, and the right one stays behind.",
+     "say": "The search hands over only five texts, and the right one stays behind."
     },
     {
-     "text": "The reranker never sees that text, so it cannot move it up."
+     "text": "The reranker sorts the 5 and sends 4 on.",
+     "say": "The reranker sorts the five and sends four on."
     },
     {
-     "text": "Look at the pool first, and then repair the search or the second step."
+     "text": "Sam prints the pool, and then he repairs the search."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "A pool that is too small gives no error."
+   ]
+  },
+  {
+   "title": "Put it into your bot",
+   "beats": [
+    {
+     "text": "The search now gives its 20 texts to the reranker.",
+     "say": "The search now gives its twenty texts to the reranker."
+    },
+    {
+     "text": "The reranker gives the best 4 to the prompt.",
+     "say": "The reranker gives the best four to the prompt."
+    },
+    {
+     "text": "If its reply is broken or late, the old order goes to the prompt."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "If the second step fails, keep the order of the search."
+    "The user gets an answer in each case."
+   ]
+  },
+  {
+   "title": "When to add it, and how to keep it safe",
+   "beats": [
+    {
+     "text": "The right text is not in the list: repair the search."
+    },
+    {
+     "text": "It is in the list, but too low: add the reranker."
+    },
+    {
+     "text": "It is at the top already: go directly to the prompt."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "First find the place of the right text. Then decide."
    ]
   }
  ]
