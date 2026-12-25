@@ -1,244 +1,215 @@
 # Embedding models: storyboard
 
-**Claim:** Use one embedding model with its labels for pages and questions, and normalize each vector.
+**Claim:** Use one embedding model with its labels for the pages and for the questions, or the search finds wrong pages without an error.
 
-**The idea:** The help bot of Sam finds the wrong pages, because a teammate changed the embedding model only for the questions. Sam knows this error from two libraries. He takes a shelf number from the catalogue of the city library and goes to the library of his town, where the same shelf holds cook books. A vector is such a place, and it works only in the system that gave it.
+**The idea:** Sam runs the help bot of a bill app. A teammate changes the embedding model only for the questions, and the bot reads wrong pages without an error. Sam finds the line in the config file, chooses a model with a small test, writes its name in one place, and saves it with the vectors.
 
 | Real thing | In the story |
 |---|---|
-| An embedding model | The shelf system of one library |
-| A vector | The shelf number of a book |
+| An embedding model | A library with its own system |
+| A vector | The number of a shelf |
 | Two models | Two libraries with two systems |
-| The arrow of a question from another model | The number from the city, used in the town |
-| Texts with a similar meaning | Books about one topic on one shelf |
+| The vector of a question from another model | The shelf number of the city, used in the town |
 
 ## Where the comparison stops
 
-1. A shelf number has a list that explains it. Nobody can say what each number of a vector means. Step 4 says it.
-2. The labels, the length of a vector and the price have no partner in the library. Their steps are flat.
-3. The shelf numbers are examples. The prices are list prices from October 2026.
+1. Nobody can say what each number of a vector means. Step 4 says it.
+2. The labels, the length and the price have no partner in the library. Their steps show the real thing.
+3. The six test questions and the scores with and without the label are a real run with nomic-embed-text. The prices are list prices from October 2026.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Only one side changed | Flat | 20 s |
-| 2 | Wrong pages, no error | Flat | 14 s |
-| 3 | A text becomes an arrow | Flat | 22 s |
-| 4 | A shelf for each topic | 3D | 27 s |
-| 5 | Another model, another place | Flat | 22 s |
-| 6 | Shelf 40 in two libraries | 3D | 31 s |
-| 7 | A label in front | Flat | 20 s |
-| 8 | Why the labels help | Flat | 20 s |
-| 9 | No label, no warning | Flat | 12 s |
-| 10 | Run it, or rent it | Both | 28 s |
-| 11 | A change costs time | Flat | 16 s |
-| 12 | How long is a vector? | Flat | 25 s |
-| 13 | The index has a limit | Flat | 22 s |
-| 14 | Cut off the rest | Flat | 17 s |
-| 15 | Too short after the cut | Flat | 25 s |
-| 16 | Normalize every vector | Flat | 10 s |
-| 17 | How Sam chooses | Flat | 28 s |
-| 18 | One place for the choice | Flat | 16 s |
-| 19 | What Sam knows now | Both | 20 s |
-| 20 | Try it now | Flat | 9 s |
+| 1 | The bot that reads the wrong page |  | 38 s |
+| 2 | One line in a config file |  | 24 s |
+| 3 | Shelf forty in two libraries |  | 25 s |
+| 4 | Each part gets its place |  | 25 s |
+| 5 | What the model does |  | 28 s |
+| 6 | Two models, two directions |  | 39 s |
+| 7 | A label before each text |  | 34 s |
+| 8 | Run it, or rent it |  | 30 s |
+| 9 | How long is a vector? |  | 31 s |
+| 10 | After a cut, normalize |  | 39 s |
+| 11 | The full job: choose a model |  | 29 s |
+| 12 | The full job: one place for the name |  | 30 s |
+| 13 | The full job: a safe change |  | 28 s |
+| 14 | Which model, and when? |  | 27 s |
+| 15 | Dos and don’ts |  | 34 s |
+| 16 | The whole picture, and your turn |  | 33 s |
 
-Total: about 6:44.
+Total: about 8:15.
 
-### 1. Only one side changed
+### 1. The bot that reads the wrong page
 
-**Picture:** The help bot with a question and its page. Two rows: the questions and the pages, each with its model. The model of the questions changes.
+**Picture:** A floor with four help pages and one thick arrow. The arrow points to the page about late fees. A teammate changes the model, the arrow swings to the page about debit cards, and the bot gives a wrong answer. Then the name of the topic.
 
-1. Sam runs the help bot of a bill app.
-2. The bot finds the right help page for each question.
-3. Then a teammate changes the embedding model.
-4. This is the small model that turns text into numbers for the search.
-5. But the teammate changes it only for the questions, and not for the pages.
+1. A customer asks the help bot of your bill app: can I skip the late fee?
+2. A small AI model turns the question into an arrow, and the arrow points to the right help page.
+3. Then a teammate changes this model, but only for the questions.
+4. Now the arrow of the same question points to the page about debit cards.
+5. The bot reads the wrong page and gives a wrong answer, and no error appears.
+6. You need to know embedding models: they turn a text into numbers that stand for its meaning.
+7. In this video, you choose one, call it in the right way, and keep both sides the same.
 
-### 2. Wrong pages, no error
+### 2. One line in a config file
 
-**Picture:** The same question, now with the wrong page. The tests stay green, the error list stays empty. One open question.
+**Picture:** Sam, the issue on GitHub, the terminal with git diff, and the config file with two names of models.
 
-1. Now the bot finds the wrong pages more often.
-2. No test fails, and no error appears.
-3. So what must stay the same, when you choose an embedding model?
-4. Keep that question in mind.
+1. Sam is a developer, and he runs this help bot for a company with an app for bills.
+2. An issue on GitHub says that the bot reads wrong pages since yesterday.
+3. All tests pass, so Sam compares the code with the last version.
+4. One line is new: the model for the questions has another name.
+5. The model for the pages is still the old one.
 
-### 3. A text becomes an arrow
+### 3. Shelf forty in two libraries
 
-**Picture:** A text goes into the model and a list of numbers comes out. Three arrows: two texts about the late fee are near, AutoPay is far.
+**Picture:** The city library with shelf 40, pipes and taps. Then the small library of the town, where shelf 40 has cook books.
 
-1. An embedding model reads a text and returns a vector, which is a list of numbers.
-2. Think of each vector as an arrow.
-3. Texts with a similar meaning point in similar directions.
-4. So a question about a late fee points almost the same way as the page about that fee.
-5. A question about automatic payment points somewhere else.
-
-### 4. A shelf for each topic
-
-**Picture:** The library of the town: three shelves with numbers. Sam at the shelf with books about taps. Then the shelf number and the vector side by side.
-
-1. Sam knows such an order from the library of his town.
-2. Each book has a number on its back, and this number says on which shelf it stands.
-3. Books about pipes and taps stand together, and cook books stand on another shelf.
-4. An embedding model does the same job for texts: it gives each text a place by its topic.
-5. But a vector has hundreds of numbers, and nobody can say what each of them means.
-
-### 5. Another model, another place
-
-**Picture:** Help pages become chunks with arrows. The arrow of the question comes from another model and points to the wrong side.
-
-1. The help pages are cut into short pieces, called chunks, and each chunk has its vector.
-2. But each model has its own directions.
-3. The arrow of a question from another model points to a place that means nothing for the chunks.
-4. The scores become noise, and nothing tells you.
-5. Two vectors are comparable only if the same model made them.
-
-### 6. Shelf 40 in two libraries
-
-**Picture:** Two libraries. In the city, shelf 40 has the book about taps. In the town, shelf 40 has cook books. The two models come as names.
-
-1. One time, Sam wants to repair a tap at home.
-2. In the catalogue of the big city library, he finds a good book with the number forty.
-3. Then he goes to the library of his own town with this number.
-4. Shelf forty exists there too, but it is full of cook books.
+1. Sam knows this mistake from two libraries.
+2. In the big city library, he finds a book about water taps, and it stands on shelf forty.
+3. Then he goes to the small library of his own town, and he walks to shelf forty.
+4. The shelf is there, but it is full of cook books.
 5. Each library has its own system, so a number works only in the library that gave it.
-6. The two libraries are the two models: the pages use one, and the question uses the other.
 
-### 7. A label in front
+### 4. Each part gets its place
 
-**Picture:** A chunk and a question. Each one gets its real label: search_document and search_query.
+**Picture:** A table: the library is the embedding model, the shelf number is the vector, the two libraries are the two models.
 
-1. The model is now the same on both sides.
-2. But the default model of this course needs one more thing.
-3. Each text gets a short label in front.
-4. The label for a chunk says that it is a document.
-5. The label for a question says that it is a query.
+1. Now put the real parts in their places.
+2. The library is the embedding model, because it gives each text a place.
+3. The number of the shelf is the list of numbers that the model gives, and its name is vector.
+4. The two libraries are the two models: one for the pages, and one for the questions.
+5. One thing is different: nobody can explain what each number of a vector means.
 
-### 8. Why the labels help
+### 5. What the model does
 
-**Picture:** The short question and the long chunk side by side. With the labels, their arrows come together. Then a pause for a guess.
+**Picture:** A text goes as a block into a box of glass, the embedding model, and a long row of numbers comes out.
 
-1. Why?
-2. A question is short, and it asks.
-3. The text that answers it is longer, and it tells.
-4. The model learned with these labels, so it can place a question near its answer.
-5. Pause, and make a guess.
-6. What happens if you forget the label on the questions?
+1. What does an embedding model do? A text goes in, and a vector comes out.
+2. This one gives seven hundred sixty-eight numbers, for three words and also for three paragraphs.
+3. It writes no words, and it is much smaller than a chat model.
+4. The same text gets the same vector, so Sam sends each page only one time and saves the result.
+5. A long page is first cut into chunks, short pieces of text, and each chunk gets its own vector.
 
-### 9. No label, no warning
+### 6. Two models, two directions
 
-**Picture:** The question without its label. The search runs, the match gets worse, no error. The rule: same model, correct labels.
+**Picture:** A plate with the chunks and the arrow of a question. The arrow of the old model points to the right chunk. The arrow of the new model points to nothing useful.
 
-1. The search still runs.
-2. The results can get worse, and no error warns you.
-3. Use the same model for chunks and questions, and give each its correct label.
+1. Think of a vector as an arrow: texts with a similar meaning point in a similar direction.
+2. With one model, the question about the late fee points almost like the chunk about late fees.
+3. The search gives each chunk a score: the closer the directions, the higher the score.
+4. Another model has its own directions, so its arrow means nothing for these chunks.
+5. Both models of Sam give seven hundred sixty-eight numbers, so the database can still compare them.
+6. The search always gives a best chunk, but now its score is only noise.
+7. Only a vector of another length stops the database with an error, and you see the fault at once.
 
-### 10. Run it, or rent it
+### 7. A label before each text
 
-**Picture:** Sam at his desk with the model on his Mac. At the right a hosted model with its price: 10,000 pages, about 16 cents.
+**Picture:** Two texts, each with its label in front: search_document for a chunk, search_query for a question. The scores with and without the label.
 
-1. Sam can run the model on his own Mac.
-2. Then a call costs nothing, and the text of his customers stays on that Mac.
-3. Start with this choice.
-4. Or he can rent a model, and pay for each token, a small piece of text.
-5. That is also cheap.
-6. A small Open AI model reads a help center of ten thousand pages for about sixteen cents.
-7. That was the list price in October twenty twenty-six.
+1. The model is not the only thing that must match. Some models also need a label before each text.
+2. This model learned with two labels: search document for a chunk, and search query for a question.
+3. Why? A question is short, and it asks. The chunk with the answer is longer, and it tells.
+4. The labels show the model that these two different texts belong together.
+5. Sam leaves out the label of the question as a test: the score goes down, and no error appears.
+6. Each model has its own rule, so read its page before you use it.
 
-### 11. A change costs time
+### 8. Run it, or rent it
 
-**Picture:** A small price at the left. At the right the work after a change: each chunk again, then the index again.
+**Picture:** A table with two ways: on your own computer, and rented over the internet. Questions: cost, text, first step.
 
-1. So the price rarely decides.
-2. The time does.
-3. With a new model, Sam must embed every chunk again, and then build the search index again.
-4. Do not ask only what the first run costs.
-5. Ask what a change costs.
+1. Where does the model run? You have two ways.
+2. You can run it on your own computer, with a program such as Ollama.
+3. Then a call costs nothing, and your text stays with you.
+4. Or you rent a model over the internet, and you pay for each token, a small piece of text.
+5. That is cheap too: ten thousand help pages cost about sixteen cents with a small model.
+6. The real cost is time, because with a new model, you must make all vectors again.
 
-### 12. How long is a vector?
+### 9. How long is a vector?
 
-**Picture:** Three words and three paragraphs give 768 numbers. The bar of 3,072 in scale. Then the space of one million vectors.
+**Picture:** Two solid blocks: 768 numbers and 3,072 numbers. The gate of the index is 2,000 numbers wide, and the long block does not go through.
 
-1. Each model gives vectors of a fixed length.
-2. The default model gives seven hundred sixty-eight numbers, for three words or three paragraphs.
-3. A large model from Open AI gives three thousand and seventy-two.
-4. More numbers can hold finer meaning, but they are not always better for your data.
-5. And they take space.
-6. A million short vectors need about three gigabytes in Postgres, the database of this course.
+1. Each model gives vectors of one length, and a longer vector takes more space.
+2. One million vectors of the small model need about three gigabytes in the database Postgres.
+3. A large model gives three thousand seventy-two numbers, and this is four times the space.
+4. An index makes the search fast, but in Postgres it takes two thousand numbers at most.
+5. So the long vector does not fit into the index.
+6. Ask the model for fewer numbers, or store each one in half the space, with less precision.
 
-### 13. The index has a limit
+### 10. After a cut, normalize
 
-**Picture:** One scale with a line at 2,000. 768 fits, 3,072 does not. The two ways out.
+**Picture:** A solid arrow with the numbers 3 and 4 and the length 5. It becomes the length 1. A cut makes it 0.6, and normalizing makes it 1 again.
 
-1. An index makes the search fast, and it has a limit.
-2. In Postgres, a plain vector index stops at two thousand numbers.
-3. So the vector of the large model does not fit.
-4. Sam can ask the model for fewer numbers, or store each number in half the space.
-5. Check the limit of the index before you choose a large model.
+1. Sam can also make a vector shorter himself, to save space.
+2. Some models put the most useful meaning into the first numbers, so he can cut off the rest.
+3. But a cut has a catch. Take a very small vector: three and four. Its arrow has the length five.
+4. The fastest score only multiplies and adds, and it is right only for arrows with the length one.
+5. So divide both numbers by five. This is called normalize: same direction, but the length is one.
+6. Now cut off the second number. The arrow is too short: its length is only zero point six.
+7. So normalize again after each cut, or you cannot compare the scores.
 
-### 14. Cut off the rest
+### 11. The full job: choose a model
 
-**Picture:** One long bar of 768 numbers. The first ones have the most meaning. The cut at 256.
+**Picture:** The list of the job with four questions, and the terminal with the small test of six questions.
 
-1. You can also make a vector shorter yourself, but only if the model was trained for this.
-2. Such a model puts the most useful meaning into the first numbers.
-3. Then you can cut off the rest.
-4. You save space, and you lose a little precision.
+1. Back to the issue. Sam wants a search that nobody can break with one line.
+2. Question one: which model is right for this bot?
+3. The questions of customers are private, so the model must run on a server of the company.
+4. Then Sam writes six real questions, each with its right chunk, and a small script tests the model.
+5. It finds the right chunk for all six.
+6. Six are enough for a start, but for a real choice, take twenty to fifty.
 
-### 15. Too short after the cut
+### 12. The full job: one place for the name
 
-**Picture:** A circle with the radius 1. The arrow reaches the circle, the cut makes it shorter, the division brings it back.
+**Picture:** The file embedding.toml with the name and the labels, the two programs that read it, and the table with a column for the model.
 
-1. But the cut has a catch.
-2. The fast score of the search works only if each arrow has the length one.
-3. After the cut, the arrow is shorter than one, and the scores are not comparable.
-4. The repair is simple.
-5. Divide the vector by its own length.
-6. This is called normalizing.
-7. The arrow keeps its direction, and its length is one again.
+1. Question two: how do both sides always use the same model?
+2. Sam writes the name of the model and its two labels into one file.
+3. The script for the pages and the code for the questions both read this one file.
+4. Question three: how does he see which model made a vector?
+5. The table in the database gets two new columns: the model and the label of each vector.
+6. If they are different from the file, the bot stops with a clear error.
 
-### 16. Normalize every vector
+### 13. The full job: a safe change
 
-**Picture:** The two lines of code for the chunks and the question, and after a cut.
+**Picture:** The arrow points to the right page again. The two tables, old and new, the test, and the pull request.
 
-1. It costs almost nothing, so do it for every vector, for the chunks and for each question.
-2. After you cut a vector, normalize it again.
+1. First, Sam puts the old name back, and the question finds the page about late fees again.
+2. Question four: what if the team wants the new model later?
+3. Then a script makes all vectors again in a new table, and the bot still uses the old table.
+4. The same test questions run on both tables, and only a better result goes live.
+5. Sam opens a pull request, a page on GitHub that shows his change, and a teammate says yes.
 
-### 17. How Sam chooses
+### 14. Which model, and when?
 
-**Picture:** A check list that fills: private data, chunk size, languages, ranking, own questions. The test with the right chunk in the top 5.
+**Picture:** Four questions with their answers.
 
-1. Which model does Sam take?
-2. First, he checks where his private data can go.
-3. Then he checks that his chunks fit into the model, and that it knows the languages of his users.
-4. A public ranking gives him two or three candidates.
-5. But a ranking is only a hint.
-6. So he tests them on twenty to fifty questions of his own.
-7. For each question, he checks if the right chunk is in the top five.
+1. Which kind of model do you take? Ask four questions.
+2. Is your text private, or do you want to start today? Run a small model on your own computer.
+3. Do you not want to run a server? Rent a model, and first check the rules for your data.
+4. Do your users write in many languages? Test a model that learned many languages.
+5. Do people search for an exact bill number? Then a normal database query is enough.
 
-### 18. One place for the choice
+### 15. Dos and don’ts
 
-**Picture:** The settings beside the vectors: model name and labels. The questions and the pages read the same card.
+**Picture:** Two columns, each rule with its reason.
 
-1. Then he stores the name of the model and its labels next to the vectors.
-2. Both sides read them from this one place.
-3. Now nobody can change only the questions.
-4. Choose with your own questions, and write the choice in one place.
+1. A few rules keep your vectors useful.
+2. Use the same model and the same labels on both sides, because each model has its own directions.
+3. Save the name of the model with the vectors, so that you know what made them.
+4. Normalize after each cut, because the fastest score needs the length one.
+5. Do not choose a model only from a public ranking, because your questions are different.
+6. Do not take long vectors without a test, because more numbers are not always better.
+7. Do not send private text to a rented model before your company says yes.
 
-### 19. What Sam knows now
+### 16. The whole picture, and your turn
 
-**Picture:** The two libraries become one. Then the five results, one line each.
+**Picture:** Pages and question go through the same box of glass into the database, and the nearest chunk comes out. Below: what to do now.
 
-1. The bot of Sam failed because the questions and the pages used two different models.
-2. The model and its labels must match on both sides.
-3. The price is small, but a new model means that you embed everything again.
-4. Check the index limit before you take long vectors.
-5. And after each cut, normalize.
-
-### 20. Try it now
-
-**Picture:** The task: the script without the labels, and the scores.
-
-1. Now go to the task on the page.
-2. Remove the labels, run the comparison again, and see how the scores move.
+1. Look at the whole picture one more time.
+2. Each chunk goes through the embedding model with its label, and its vector goes into the database.
+3. The question goes through the same model with the other label. The search finds the best chunk.
+4. Use one model with its labels on both sides, or your bot reads wrong pages without an error.
+5. Now open a project with such a search, and find the name of the model on both sides.
+6. Write this name next to your vectors, and add one test that compares the two names.

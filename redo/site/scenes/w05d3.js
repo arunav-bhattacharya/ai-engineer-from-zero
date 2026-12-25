@@ -1,104 +1,118 @@
-/* w05d3 · Embedding models: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w05d3.tour.json). Sam (his question) and the chunks both go into one embedding model, and the model gives vectors.
-   Sam -(U)-> model <-(V)- Chunks; model -(U)-> one large place that changes: the meaning map (steps 1, 2, 5), his Mac, coins and an
-   hourglass (step 3), Postgres (step 4), private data, a test table and the config (step 6). */
+/* w05d3 · Embedding models: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w05d3.tour.json). A star: the hub in the middle, and four places around it: `tl`, `tr`, `bl`, `br`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  var Q = '#f3b47f', C = '#b3d79f', BAD = '#e58f86', V = '#b79ce6';
-  // place: the middle of the object that changes. at: a free place next to the object that the note or bubble explains
+  // ask: the bubble of the person at `tr`, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-266, -176, 492, 332], map: 50,
-      O: { you: G.person(-202, -92), docs: G.docs(-202, 48), emb: G.embedder(-62, -22) }, place: [106, 62],
-      at: { ask: [-104, -146, 210, 'bl'] } },
-    phone: { viewBox: [-180, -204, 360, 330], map: 42,
-      O: { you: G.person(84, -113), docs: G.docs(-126, -85), emb: G.embedder(-49, -46.5) }, place: [84, 20],
-      at: { ask: [-20, -176, 200, 'br'] } }
+    wide: { viewBox: [-278, -172, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'] }
   };
-  var STEPS = ['Two models do not mix', 'A label before each text', 'Run it, or rent it', 'The size of a vector', 'Cut, then normalize', 'Pick it, then pin it']
-    .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [4, 3, 3, 3, 3, 3];
-  var HOT = [[['qe'], ['qe', 'em'], ['qe'], ['em']], [['de', 'em'], ['qe', 'em'], ['qe', 'em']], [['em'], ['em'], ['de']], [['em'], ['em'], ['em']], [['em'], [], ['em']], [['de'], ['em'], ['em']]];
-  var HI = [[['you'], ['emb'], ['emb'], []], [['docs'], ['you'], ['you']], [['place'], ['place'], ['place']], [['place'], ['emb'], ['place']], [[], [], []], [['docs'], ['place'], ['place']]];
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], vault: ['vault', 'Vault', 34], tool: ['tool', 'Tool', 34], scales: ['scales', 'Scales', 34] };
+  var SAM = ['Sam', 'person', { role: 'engineer', cut: 'short', hair: '#4A3325', shirt: '#6F8F6B', skin: 'light' }];
+  var CUST = ['Customer', 'person', { role: 'customer', cut: 'long', hair: '#D9B98A', shirt: '#C08A6B', skin: 'light' }];
+  var M = function (name, mat) { return [name, 'model', { mat: mat || 'blue' }]; }, DB = ['Database', 'vault'], r = function (label, mark) { return { label: label, mark: mark }; };
+  var STEP = [
+    { t: 'One line in a config file', obj: { hub: ['Help bot', 'app'], tl: CUST, tr: M('New model', 'purple'), br: DB, bl: ['Config file', 'form', { rows: [r('pages'), r('questions')] }] },
+      links: [['ch', 'tl', 'hub', 'both'], ['hm', 'hub', 'tr', 'both'], ['hd', 'hub', 'br', 'both'], ['fh', 'bl', 'hub']],
+      label: 'The question of a customer goes to the help bot. The bot uses a new model for the question, and the database sends back the wrong page. One line in the config file is different.',
+      beats: [
+        { hi: 'tl', hot: 'ch', ask: 'Can I skip the late fee?', go: [['ch', 'req']] },
+        { hi: 'tr', hot: 'hm', note: { tr: ['just changed', 'violet'] }, go: [['hm', 'req'], ['hm', 'mine', 1000, 1]] },
+        { hi: 'br', hot: 'hd', note: { br: ['page: Debit card', 'danger'] }, go: [['hd', 'mine'], ['hd', 'poison', 1000, 1]] },
+        { hi: 'bl', hot: 'fh', set: { bl: { rows: [r('pages', 'ok'), r('questions', 'bad')] } }, note: { bl: ['1 line changed', 'danger'] } }] },
+    { t: 'Two models do not mix', obj: { hub: DB, tl: M('Old model'), bl: ['Chunks', 'docs'], tr: M('New model', 'purple'), br: ['Question', 'docs'] },
+      links: [['oh', 'tl', 'hub'], ['nh', 'tr', 'hub'], ['bh', 'hub', 'br'], ['ch', 'bl', 'hub']],
+      label: 'The old model made the vectors of the chunks. The new model makes the vector of the question. Both have 768 numbers, so the database compares them and sends back a wrong chunk. Another length gives an error.',
+      beats: [
+        { hi: 'tl bl', hot: 'oh', note: { tl: ['768 numbers', 'mint'] }, go: [['oh', 'back']] },
+        { hi: 'tr', hot: 'nh', note: { tr: ['768 numbers', 'violet'] }, go: [['nh', 'mine']] },
+        { hi: 'hub', hot: 'bh', note: { hub: ['no error', 'danger'], br: ['wrong chunk', 'danger'] }, go: [['bh', 'poison']] },
+        { hi: 'tr hub', hot: 'nh', note: { tr: ['1,536 numbers', 'violet'], hub: ['error: you see it', 'mint'], br: ['no answer', 'sand'] }, go: [['nh', 'poison']] }] },
+    { t: 'A label before each text', obj: { hub: M('Embedding model'), tl: ['Chunk', 'docs'], bl: ['Question', 'docs'], tr: DB, br: SAM },
+      links: [['ch', 'tl', 'hub'], ['qh', 'bl', 'hub'], ['hd', 'hub', 'tr'], ['sh', 'br', 'hub']],
+      label: 'A chunk gets the label search_document, a question gets the label search_query. Both go to the same model, and both vectors arrive in the database.',
+      beats: [
+        { hi: 'tl', hot: 'ch', note: { tl: ['search_document:', 'violet'] }, go: [['ch', 'mine']] },
+        { hi: 'bl', hot: 'qh', note: { bl: ['search_query:', 'violet'] }, go: [['qh', 'req']] },
+        { hi: 'tr', hot: 'hd', note: { tr: ['near each other', 'mint'] }, go: [['hd', 'back'], ['hd', 'back', 500]] }] },
+    { t: 'Run it, or rent it', obj: { hub: ['Help bot', 'app'], tl: M('On your Mac'), tr: M('Rented model', 'purple'), bl: ['Chunks', 'docs'], br: SAM },
+      links: [['hl', 'hub', 'tl', 'both'], ['hr', 'hub', 'tr', 'both'], ['ch', 'bl', 'hub'], ['sh', 'br', 'hub']],
+      label: 'The model on the Mac gets the text, and nothing leaves the computer. The rented model gets the text over the internet and costs money. For a new model, all chunks go again.',
+      beats: [
+        { hi: 'tl', hot: 'hl', note: { tl: ['no cost per call', 'mint'] }, go: [['hl', 'req'], ['hl', 'back', 1000, 1]] },
+        { hi: 'tr', hot: 'hr', note: { tr: ['pay per token', 'sand'] }, go: [['hr', 'req'], ['hr', 'back', 1000, 1]] },
+        { hi: 'bl', hot: 'ch', note: { bl: ['all again', 'danger'] }, go: [['ch', 'mine'], ['ch', 'mine', 400], ['ch', 'mine', 800]] }] },
+    { t: 'The size of a vector', obj: { hub: ['Table', 'vault'], tl: M('Small model'), bl: M('Large model', 'purple'), tr: ['Index', 'tool'], br: SAM },
+      links: [['sh', 'tl', 'hub'], ['lh', 'bl', 'hub'], ['hi', 'hub', 'tr'], ['ah', 'br', 'hub']],
+      label: 'A short vector goes into the table and the index. A vector with 3,072 numbers does not go into the index, because the limit is 2,000. With 1,536 numbers, it does.',
+      beats: [
+        { hi: 'tl tr', hot: 'sh hi', note: { tl: ['768 numbers', 'mint'], tr: ['up to 2,000', 'sand'] }, go: [['sh', 'back'], ['hi', 'back', 1000]] },
+        { hi: 'bl tr', hot: 'lh hi', note: { bl: ['3,072 numbers', 'danger'], tr: ['refused', 'danger'] }, go: [['lh', 'mine'], ['hi', 'poison', 1000]] },
+        { hi: 'bl tr', hot: 'lh hi', note: { bl: ['1,536 numbers', 'mint'], tr: ['it fits', 'mint'] }, go: [['lh', 'back'], ['hi', 'back', 1000]] }] },
+    { t: 'Cut, then normalize', obj: { hub: ['Helper', 'tool'], tl: M('Embedding model'), tr: DB, bl: ['Vector', 'form', { rows: [{}, {}, {}] }], br: SAM },
+      links: [['mh', 'tl', 'hub'], ['vh', 'bl', 'hub'], ['hd', 'hub', 'tr'], ['sh', 'br', 'hub']],
+      label: 'The model gives a vector with the length 1. After a cut to 256 numbers, its length is about 0.6. The helper divides by the length, and the vector goes to the database with the length 1.',
+      beats: [
+        { hi: 'tl', hot: 'mh', set: { bl: { rows: [r('1 - 256'), r('- 512'), r('- 768')] } }, note: { bl: ['length 1', 'mint'] }, go: [['mh', 'back']] },
+        { hi: 'bl', hot: 'vh', set: { bl: { rows: [r('1 - 256'), {}, {}] } }, note: { bl: ['length 0.6', 'danger'] }, go: [['vh', 'poison']] },
+        { hi: 'hub tr', hot: 'hd', note: { hub: ['divide by 0.6', 'violet'], tr: ['length 1 again', 'mint'] }, go: [['hd', 'back']] }] },
+    { t: 'Keep both sides the same', obj: { hub: ['One file', 'form', { rows: [r('model'), r('labels')] }], tl: ['Page script', 'tool'], tr: ['Help bot', 'app'], br: DB, bl: SAM },
+      links: [['ft', 'hub', 'tl'], ['fb', 'hub', 'tr'], ['db', 'br', 'hub'], ['sh', 'bl', 'hub']],
+      label: 'The script for the pages and the help bot read the name of the model from one file. The table sends back the name that made its vectors. If they are different, the app stops.',
+      beats: [
+        { hi: 'tl', hot: 'ft', note: { tl: ['reads the name', 'violet'] }, go: [['ft', 'mine']] },
+        { hi: 'tr', hot: 'fb', note: { tr: ['the same name', 'mint'] }, go: [['fb', 'mine']] },
+        { hi: 'br', hot: 'db', note: { br: ['column: model', 'violet'] }, go: [['db', 'mine']] },
+        { hi: 'tr hub', hot: 'db fb', set: { hub: { rows: [r('model', 'bad'), r('labels')] } }, note: { tr: ['stops: not equal', 'danger'] }, go: [['db', 'poison'], ['fb', 'poison', 1000]] }] },
+    { t: 'Choose a model, and keep it', obj: { hub: ['Your test', 'form', { rows: [{}, {}, {}] }], bl: SAM, tl: M('Model A'), tr: M('Model B', 'purple'), br: ['The file', 'form', { rows: [{}] }] },
+      links: [['sh', 'bl', 'hub'], ['ha', 'hub', 'tl', 'both'], ['hb', 'hub', 'tr', 'both'], ['hf', 'hub', 'br']],
+      label: 'Sam puts real questions into a test. The test runs with two models. The better model goes into the file, with its version.',
+      beats: [
+        { hi: 'bl', hot: 'sh', set: { hub: { rows: [r('late fee'), r('refund'), r('PIN')] } }, note: { bl: ['20 to 50 questions', 'sand'] }, go: [['sh', 'req']] },
+        { hi: 'tl tr', hot: 'ha hb', note: { tl: ['more hits', 'mint'], tr: ['fewer hits', 'sand'] }, go: [['ha', 'req'], ['hb', 'req'], ['ha', 'back', 1000, 1], ['hb', 'back', 1000, 1]] },
+        { hi: 'br', hot: 'hf', set: { br: { rows: [r('A : v1.5', 'ok')] } }, note: { br: ['with its version', 'mint'] }, go: [['hf', 'back']] }] }
+  ];
+  var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var F = FORM[phone ? 'phone' : 'wide'], O = F.O, T = F.at, X = F.place[0], Y = F.place[1], hi = {};
-    HI[s][b].forEach(function (k) { hi[k] = true; });
-    var at = function (k) { return b >= k; }, now = function (k) { return b === k; }, v = function (id) { return HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed'; };
-    var other = s === 0 && at(2), map = s === 0 || s === 1 || s === 4;
-    // the object at the changing place: its outline, its drawing and its name
-    var obj = map ? [G.meaningMap(X, Y, F.map), null, ''] : s === 2 ? [[G.app(X, Y), 'App', 'His Mac'], [G.coins(X, Y, [1]), 'Coins', 'Price'], [G.hourglass(X, Y), 'Hourglass', 'Time']][b]
-      : s === 3 ? [G.vdb(X, Y), 'VectorDB', 'Postgres'] : [[G.vault(X, Y), 'Vault', 'Private data'], [G.table(X, Y, 5, 3), 'Table', 'His own questions'], [G.form(X, Y), 'Form', 'One config']][b];
-    // the free place over the object (a phone also has it over Sam and the chunks)
-    var LIFT = { App: 42, Coins: 42, Hourglass: 40, VectorDB: 42, Vault: 44, Table: 52, Form: 42 };
-    var o = obj[0], top = [X, Y - (LIFT[obj[1]] || 84)], opt = { x: o.x, y: o.y, highlight: hi.place, enter: s === 2 || s === 5 };
-    if (obj[1] === 'Coins') opt.stacks = [1];
-    if (obj[1] === 'Table') { opt.rows = 5; opt.cols = 3; opt.status = ['ok', 'ok', 'bad', 'ok', 'ok']; }
-    if (obj[1] === 'Form') { opt.title = 'config'; opt.rows = [{ label: 'model', mark: 'ok' }, { label: 'labels', mark: 'ok' }]; }
-    var L = { qe: D.Connect(O.you, O.emb, { id: 'qe', variant: v('qe') }), de: D.Connect(O.docs, O.emb, { id: 'de', variant: v('de') }), em: D.Connect(O.emb, o, { id: 'em', variant: v('em') }) };
-    var links = Object.keys(L).map(function (k) { return L[k].svg; }).join('');
-
-    // pins of the map: [u, v, colour, text, dx, dy]; the text is a pill, as large as the other labels
-    var k = F.map / 50, pins = [], arrows = [], tags = '';
-    var pin = function (u, w, color, text, tone, dx, dy, dim) {
-      pins.push({ u: u * k, v: w * k, color: color, hi: !dim, dim: dim }); arrows.push(pins.length - 1);
-      if (text) tags += P({ x: X + (u + w) * k + (dx || 0), y: Y + (u - w) / 2 * k - 31 + (dy || 0), text: text, tone: tone });
-    };
-    if (s < 2) {
-      pin(-36, 4, C, 'right chunk', 'plain', phone ? -24 : -30, 0);
-      if (now(1)) pin(-28, 24, Q, 'question', 'mint', 38, 0);
-      if (at(s ? 2 : 3)) pin(30, 32, BAD, 'question', 'danger', 4, -9);
-    }
-    if (s === 4) {
-      if (b) pin(4, 42, V, '', '', 0, 0, true);
-      if (b === 1) pin(2, 22, BAD, 'cut: length below 1', 'danger', 10, -14); else pin(4, 42, b ? C : V, b ? 'length 1 again' : 'length 1', b ? 'mint' : 'plain', phone ? -6 : 8, -7);
-    }
-
-    var ents = D.Person({ x: O.you.x, y: O.you.y, role: 'customer', hair: '#4A3325', shirt: '#6F8F6B', skin: 'light', beard: true, face: 'right', highlight: hi.you }) +
-      D.Docs({ x: O.docs.x, y: O.docs.y, highlight: hi.docs }) +
-      D.Embedder({ x: O.emb.x, y: O.emb.y, mat: other ? 'orange' : s === 2 && b === 1 ? 'blue' : null, highlight: hi.emb }) +
-      (map ? D.MeaningMap({ x: X, y: Y, s: F.map, points: pins, arrows: arrows }) : D[obj[1]](opt));
-    var nm = function (q, text, on) { return P({ x: q.x, y: G.under(q), text: text, tone: on ? 'mint' : 'plain' }); };
-    var over = nm(O.you, 'Sam', hi.you) + nm(O.docs, 'Chunks', hi.docs) + (other ? P({ x: O.emb.x, y: G.under(O.emb), text: 'Another model', tone: 'danger' }) : nm(O.emb, s === 2 && b === 1 ? 'Rented model' : 'Embedding model', hi.emb)) +
-      (map ? P({ x: X, y: Y + F.map + 22, text: 'Meaning map', tone: 'plain' }) : nm(o, obj[2], hi.place)) + tags;
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
+    // the state after beat b: a later note, bubble or option of an object takes the place of the older one
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    A.beats.slice(0, b + 1).forEach(function (q, k) {
+      Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
+      Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
+      if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
+    });
+    (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
+    var ents = IDS.map(function (k) {
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
+      if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
+      return D[KIND[kind][1]](o);
+    }).join('');
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
+    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
+    Object.keys(notes).forEach(function (k) {
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
+      over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
+    });
+    if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
     var pk = '', anims = [];
-    var note = function (w, text, tone, q) { return '<g class="' + (now(q) ? 'ido-enter' : '') + '">' + P({ x: w[0], y: w[1], text: text, tone: tone }) + '</g>'; };
-    var go = function (link, id, kind, a) { pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1100 }, a || {})]); };
-    var tag = function (q, up) { return [q.x, phone ? q.y - up : G.under(q) + 23]; };
-    if (s === 0) {
-      over += S({ x: T.ask[0], y: T.ask[1], text: 'Can I skip the late fee?', tone: 'ask', tail: T.ask[3], max: T.ask[2], hold: phone, enter: now(0) });
-      if (at(3)) over += note([O.emb.x, G.under(O.emb) + 23], 'no error', 'danger', 3);
-      if (now(0) || now(2)) go('qe', 'q', 'req');
-      if (now(1)) { go('qe', 'q', 'req', { duration: 900 }); go('em', 'w', 'mine', { duration: 900, delay: 900 }); }
-      if (now(3)) go('em', 'w', 'poison');
-    }
-    if (s === 1) {
-      over += note(tag(O.docs, 26), 'search_document:', 'violet', 0);
-      if (at(1)) over += b === 1 ? note(tag(O.you, 50), 'search_query:', 'violet', 1) : note(tag(O.you, 50), 'no label', 'danger', 2);
-      go(b ? 'qe' : 'de', 'q', b ? 'req' : 'msg', { duration: 900 }); go('em', 'w', b === 2 ? 'poison' : 'mine', { duration: 900, delay: 900 });
-    }
-    if (s === 2) {
-      over += note(top, ['a call on his Mac is free', '10,000 pages: about $0.16', 'embed every chunk again'][b], ['mint', 'sand', 'danger'][b], b);
-      go(b === 2 ? 'de' : 'em', 'w', 'msg');
-    }
-    if (s === 3) {
-      over += note(top, ['768 numbers: 3,080 bytes', 'index limit: 2,000 numbers', 'halfvec: up to 4,000 numbers'][b], ['sand', 'violet', 'mint'][b], b);
-      if (b === 1) over += note([O.emb.x, G.under(O.emb) + 23], '3,072 numbers', 'danger', 1);
-      if (b === 2) over += note([O.emb.x, G.under(O.emb) + 23], 'fewer numbers', 'mint', 2);
-      go('em', 'w', b === 1 ? 'poison' : 'mine');
-    }
-    if (s === 4) {
-      if (b !== 1) go('em', 'w', 'mine');
-    }
-    if (s === 5) {
-      over += note(top, ['only local, or approved', 'right chunk in the top 5?', 'for questions and chunks'][b], ['violet', 'sand', 'mint'][b], b);
-      go(b ? 'em' : 'de', 'w', 'msg');
-    }
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims,
-      label: 'The map of the lesson. ' + STEPS[s].t + '. The question of Sam and the chunks go into an embedding model, which gives one vector for each text. ' +
-        ['With another model, the question lands far from the right chunk.', 'Without its label, the question drifts away from its chunk.', 'The model can run on his Mac, or Sam can rent it.', 'Postgres stores the vectors, and its index has a limit.', 'A cut vector is shorter than 1, and a second normalize step repairs it.', 'Sam checks his data, tests two or three models, and writes the choice in one config.'][s] };
+    (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
-  window.LESSON_STAGE = { id: 'w05d3', title: 'Embedding models', level: 'Beginner',
-    legend: [['question', Q], ['chunk', C], ['vector', V], ['wrong place', BAD]],
+  window.LESSON_STAGE = { id: 'w05d3', title: 'Embedding models', level: 'Intermediate',
+    legend: [['question', '#f3b47f'], ['good vector', '#9fd28f'], ['text or name', '#b79ce6'], ['wrong or refused', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();

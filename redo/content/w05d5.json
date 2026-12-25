@@ -2,7 +2,7 @@
  "id": "w05d5",
  "title": "Similarity search",
  "minutes": 45,
- "goal": "By the end, you can rank chunks by a score, read a distance correctly, choose top-k, and set a threshold from your own data.",
+ "goal": "By the end, you can rank pages by a score, read a distance correctly, choose top-k, and set a threshold from your own data.",
  "guess": {
   "q": "A blog post says: keep chunks with a cosine similarity above 0.8. You use the `text-embedding-3-small` model from OpenAI. What is most likely to happen?",
   "options": [
@@ -43,8 +43,8 @@
  "sections": [
   {
    "h": "Search is a sort",
-   "q": "How does a bot find the one text that answers a question?",
-   "body": "The bot scores every chunk against the question of Nina, sorts the scores, and keeps the best few. So similarity search is a sort. The whole retriever has five steps:\n\n1. Embed the question with the same model and the same query prefix that built the index.\n2. Normalize the question vector to length 1.\n3. Score it against every chunk vector.\n4. Sort by score, best first, and keep the top k.\n5. Drop each chunk below a minimum score, so that weak matches never reach the prompt.\n\nIn numpy, step 3 is one line: `matrix @ q` returns one score per row. The `@` is matrix multiplication, which takes the dot product of `q` with each row. For very large arrays, `np.argpartition` finds the top k and does not sort the rest, which is faster.\n\nThat is about 10 lines of code. Databases add speed and filters, and nothing else changes.",
+   "q": "How can a search put the right page last?",
+   "body": "A search by meaning is a sort, and a sort can go in the wrong direction. The bot of Daniel has six help pages. This is the log of its search:\n\n| Place | Page | Number |\n|---|---|---|\n| 1 | cafeteria.md | 0.458 |\n| 2 | card-fee.md | 0.448 |\n| 3 | accounts.md | 0.433 |\n\nOnly these three pages went to the AI model. The page `autopay.md` was number 6, with 0.258. The number is a distance, and the list goes from high to low. The part \"Read the sign\" shows why this is wrong. So the bot answered that it did not know. In a small test with a local model, it gave this answer four times out of four.\n\nIn your own code, look for these five steps. Each search by meaning has them:\n\n1. Embed the question with the same model and the same prefix rules that built the index. A prefix is a short label before the text, such as `search_query:` (w05d3).\n2. Normalize the question vector to length 1.\n3. Score it against every chunk vector. A chunk is a page, or a part of a page.\n4. Sort by score, best first, and keep the top k.\n5. Drop each chunk below a minimum score, so that weak matches never reach the prompt.\n\nIn numpy, step 3 is one line: `matrix @ q` returns one score per row. The `@` is matrix multiplication, which takes the dot product of `q` with each row. For very large arrays, `np.argpartition` finds the top k and does not sort the rest, which is faster.\n\nThat is about 10 lines of code. A database adds speed and filters.",
    "refs": [
     {
      "title": "Embeddings: What they are and why they matter, Simon Willison",
@@ -72,17 +72,17 @@
      "run": ""
     }
    },
-   "next": "What does a score measure?",
+   "next": "Where does the number come from?",
    "steps": [
     1,
-    3
+    5
    ],
-   "still": "2.9"
+   "still": "5.98"
   },
   {
    "h": "Compare only the direction",
-   "q": "What does a score measure?",
-   "body": "A score measures how closely two vectors point the same way. Think of two hikers who walk north-east. One walks 2 km and the other walks 10 km, and they go the same way. The distance that they walk is the length of a vector. The heading is its direction, and an embedding keeps its meaning in the direction.\n\nYou will meet three ways to compare vectors:\n\n| Name | What it measures |\n|---|---|\n| Cosine similarity | The angle only. 1 means the same direction, and 0 means unrelated. Negative scores are rare for text |\n| Dot product | The matching numbers, multiplied and added up. On unit vectors, it gives exactly the cosine, with less work |\n| Euclidean (L2) distance | The straight-line gap between the two arrow tips |\n\nCosine is the dot product divided by the product of the two lengths. For [1, 0] and [1, 1], the dot product is 1, and the lengths are 1 and about 1.41. So the cosine is about 0.71, which is an angle of 45 degrees.\n\nOn unit vectors, all three give the same ranking. The squared straight-line distance is then exactly 2 minus 2 times the cosine. So a higher cosine always means a shorter distance. The [Spring AI docs](https://docs.spring.io/spring-ai/reference/api/vectordbs/pgvector.html) say the same for pgvector: with unit vectors, inner product or Euclidean gives the best performance.\n\nOn raw vectors, the dot product also rewards length. Take q = [1, 0]:\n\n| Chunk | Its direction | Dot product |\n|---|---|---|\n| A = [0.9, 0.1] | Almost the same as q | 0.9 |\n| B = [3, 3] | 45 degrees away | 3 |\n\nB wins only because it is long, and nothing tells you. So normalize once, and then use the dot product everywhere.",
+   "q": "Where does the number come from?",
+   "body": "The number compares two vectors, and it must look only at their direction. You will meet three ways to compare them:\n\n| Name | What it measures |\n|---|---|\n| Cosine similarity | The angle only. 1 means the same direction. Negative scores are rare for text |\n| Dot product | The matching numbers, multiplied and added up. On unit vectors, it gives exactly the cosine, with less work |\n| Euclidean (L2) distance | The straight-line gap between the two arrow tips |\n\nCosine is the dot product divided by the product of the two lengths. For [1, 0] and [1, 1], the dot product is 1, and the lengths are 1 and about 1.41. So the cosine is about 0.71, which is an angle of 45 degrees.\n\nOn unit vectors, all three give the same ranking. The squared straight-line distance is then exactly 2 minus 2 times the cosine. The [Spring AI docs](https://docs.spring.io/spring-ai/reference/api/vectordbs/pgvector.html) say the same for pgvector: with unit vectors, inner product or Euclidean gives the best performance.\n\nOn raw vectors, length can win. Take q = [1, 0]:\n\n| Chunk | Its direction | Dot product |\n|---|---|---|\n| A = [0.9, 0.1] | Almost the same as q | 0.9 |\n| B = [3, 3] | 45 degrees away | 3 |\n\nB gets the higher number, and its cosine is only 0.71. The cosine of A is 0.99. So normalize once, when you store a vector, and then use the dot product everywhere.",
    "refs": [
     {
      "title": "Is Cosine-Similarity of Embeddings Really About Similarity? (Steck et al.)",
@@ -95,12 +95,6 @@
      "kind": "docs"
     }
    ],
-   "fig": {
-    "id": "length",
-    "title": "On raw vectors, B wins only because it is long",
-    "lead": "The three vectors of this part, on two axes.",
-    "caption": "The vectors are the example of this part. Each cosine is the dot product divided by the two lengths: 0.9 ÷ 0.906 and 3 ÷ 4.24."
-   },
    "try": {
     "title": "Catch the length bug",
     "minutes": 3,
@@ -119,15 +113,15 @@
    },
    "next": "Is a high number good or bad?",
    "steps": [
-    4,
-    5
+    6,
+    7
    ],
-   "still": "4.9"
+   "still": "7.98"
   },
   {
    "h": "Read the sign",
    "q": "Is a high number good or bad?",
-   "body": "A high number is good for a similarity, and bad for a distance. Databases return distances, where lower is better. Your numpy code returns similarities, where higher is better. If you mix them up, the ranking flips, and Nina gets the worst chunk.\n\n| Tool | What it returns | Best row |\n|---|---|---|\n| pgvector `<=>` | Cosine distance. The similarity is 1 minus the distance | Lowest |\n| pgvector `<#>` | Negative inner product | Lowest |\n| Oracle `VECTOR_DISTANCE(..., COSINE)` | A cosine distance | Lowest |\n| Oracle `DOT` | Negative dot product, like `<#>` | Lowest |\n| Your numpy `matrix @ q` | A similarity | Highest |\n\n[Oracle does not say directly](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/vector_distance.html) that its COSINE distance equals 1 minus the similarity. Check it on two known vectors before you convert.\n\nThe sign also decides whether the index is used. In pgvector, `ORDER BY embedding <=> q LIMIT 5` uses the index. `ORDER BY 1 - (embedding <=> q) DESC` returns the same rows, and it cannot use the index.\n\nName each column `distance` or `similarity`, and convert in one place. **Read the sign before you sort.**",
+   "body": "A high number is good for a similarity, and bad for a distance. Check the tool before you sort:\n\n| Tool | What it returns | Best row |\n|---|---|---|\n| pgvector `<=>` | Cosine distance. The similarity is 1 minus the distance | Lowest |\n| pgvector `<#>` | Negative inner product | Lowest |\n| Oracle `VECTOR_DISTANCE(..., COSINE)` | A cosine distance | Lowest |\n| Oracle `DOT` | Negative dot product, like `<#>` | Lowest |\n| Your numpy `matrix @ q` | A similarity | Highest |\n\n[Oracle does not say directly](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/vector_distance.html) that its COSINE distance equals 1 minus the similarity. Check it on two known vectors before you convert.\n\nThe block under \"Try it\" shows three operators on one pair of vectors: `0.040`, `-0.960` and `0.283`. For all three, lower means closer.\n\nThe query of Daniel had `ORDER BY score DESC`, and `score` was the result of `<=>`. Without `DESC`, the first page is `autopay.md`, with 0.258. The new name of the column is `distance`.\n\nThe sign also decides whether the index is used. In pgvector, `ORDER BY embedding <=> q LIMIT 5` uses the index. `ORDER BY 1 - (embedding <=> q) DESC` returns the same rows, and it cannot use the index. So sort by the distance, and convert to a similarity only in the list of columns.\n\n**Read the sign before you sort.**",
    "refs": [
     {
      "title": "pgvector on GitHub",
@@ -141,32 +135,33 @@
     }
    ],
    "try": {
-    "title": "Read the sign in Postgres",
-    "minutes": 3,
+    "title": "Repair the order, and keep a test",
+    "minutes": 6,
     "steps": [
-     "Open a SQL prompt with `make psql`, and paste the query below.",
-     "Say which number is a distance, which is a negative similarity, and which is a straight-line gap.",
-     "Quit with `\\q`."
+     "Start Postgres with `make up`. Save `w05/find_pages.py` and `w05/test_find_pages.py` from the Code section.",
+     "Run `uv run python w05/find_pages.py`. The lunch page comes first.",
+     "Run `uv run pytest w05/test_find_pages.py -q`. The test fails, and it names the wrong page.",
+     "In the query, remove `DESC`. Change `score` to `distance` in the two lines of the query, and run both commands again."
     ],
-    "expect": "`0.040`, `-0.960` and `0.283`. The similarity is 0.96, so the cosine distance is 1 minus 0.96, and `<#>` gives minus 0.96. For all three, lower means closer.",
+    "expect": "Before the repair: `0.458  cafeteria.md` on top, and `1 failed`. After it: `0.258  autopay.md` on top, then `0.290  cutoff.md` and `0.412  late-fee.md`, and `1 passed`.",
     "code": {
      "lang": "sql",
-     "title": "three pgvector operators (paste into make psql)",
+     "title": "three pgvector operators, to compare (paste into make psql)",
      "src": "SELECT round(('[0.8,0.6,0]'::vector <=> '[0.6,0.8,0]')::numeric, 3) AS cosine_distance,\n       round(('[0.8,0.6,0]'::vector <#> '[0.6,0.8,0]')::numeric, 3) AS negative_inner_product,\n       round(('[0.8,0.6,0]'::vector <-> '[0.6,0.8,0]')::numeric, 3) AS l2_distance;\n",
      "run": "make psql"
     }
    },
-   "next": "The order is right now. How many chunks do you keep?",
+   "next": "The order is right now. How many pages do you keep?",
    "steps": [
-    6,
-    8
+    8,
+    10
    ],
-   "still": "7.9"
+   "still": "9.98"
   },
   {
    "h": "How many to keep",
-   "q": "The order is right now. How many chunks do you keep?",
-   "body": "Start with 3 to 5 for short chunks, and measure on your own questions. This number is called top-k: you keep the k best chunks. It trades the risk that you miss the answer against the risk that you drown the model in noise:\n\n- k = 1: one retrieval miss, and the answer is gone.\n- k = 20: longer prompts, so each reply costs more and takes longer. The model can also pick a wrong chunk that sounds right.\n- Some answers need two chunks from different docs, such as a fee and a cutoff time.\n\nEach framework picks its own default:\n\n| Framework | It keeps |\n|---|---|\n| [LangChain4j](https://docs.langchain4j.dev/tutorials/rag) | 3 |\n| [Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) | 4 |\n| [Quarkus Easy RAG](https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag-easy-rag.html) | 5 |\n\nResearch does not agree either. [Anthropic found](https://www.anthropic.com/engineering/contextual-retrieval) that the top 20 did better than the top 5 in their setup, after a rerank of 150 candidates. [FinRAG-QA (2026)](https://arxiv.org/abs/2609.03654) found that one top-ranked chunk often did better than larger contexts on bank reports.\n\nYou can also fetch many chunks, and trim them with a second, smarter scorer. That is called reranking, and w06d2 covers it.",
+   "q": "The order is right now. How many pages do you keep?",
+   "body": "Start with 3 to 5 short chunks, and measure on your own questions. This number is called top-k. You set it in one place of your code: the `LIMIT` of the query, or a parameter of the framework.\n\n| Framework | The parameter | Its default |\n|---|---|---|\n| [LangChain4j](https://docs.langchain4j.dev/tutorials/rag) | `maxResults` | 3 |\n| [Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) | `topK` | 4 |\n| [Quarkus Easy RAG](https://docs.quarkiverse.io/quarkus-langchain4j/dev/rag-easy-rag.html) | `max-results` | 5 |\n\nResearch does not agree either. [Anthropic found](https://www.anthropic.com/engineering/contextual-retrieval) that the top 20 did better than the top 5 in their setup, after a rerank of 150 candidates. [FinRAG-QA (2026)](https://arxiv.org/abs/2609.03654) found that one top-ranked chunk often did better than larger contexts on bank reports.\n\nYou can also fetch many chunks, and trim them with a second, smarter scorer. That is called reranking, and w06d2 covers it.",
    "refs": [
     {
      "title": "Contextual Retrieval in AI Systems, Anthropic",
@@ -194,17 +189,17 @@
     ],
     "expect": "Three ranked lines for each question, with the similarity and the distance side by side. With 1, you keep only the best line, so one miss loses the answer. With 6, every question gets every doc, and that includes the cafeteria line."
    },
-   "next": "What if none of the kept chunks is any good?",
+   "next": "What if none of the kept pages is any good?",
    "steps": [
-    9,
-    10
+    11,
+    11
    ],
-   "still": "9.9"
+   "still": "11.98"
   },
   {
    "h": "How weak is too weak",
-   "q": "What if none of the kept chunks is any good?",
-   "body": "Top-k always returns k chunks, even when none of them is any good. If Nina asks \"What is the weather in Paris?\", she still gets k chunks, and the model can answer from them.\n\nA threshold drops each chunk whose score is too low, even inside the top k. Then the bot can say \"I do not know\". Many frameworks accept everything until you set it: the [minimum score of LangChain4j](https://docs.langchain4j.dev/tutorials/rag) is 0, and the [threshold of Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) is 0.0.\n\nNo value fits every model, because each model spreads its scores over its own range. [One test](https://www.s-anand.net/blog/embeddings-similarity-threshold/) compared five words with the v3 models of OpenAI. \"Apple\" and \"orange\" scored about 0.45, and \"apple\" and \"Jamaica\" about 0.20. The average of all the pairs was about 0.43. The older ada-002 model averaged about 0.85 on the same words. A cut at 0.8 that suited ada-002 drops almost everything on v3.\n\n**Pick each threshold from your own labeled questions.** Do these steps:\n\n1. Write 20 to 50 questions that your docs answer, and 10 that they do not.\n2. Record the best score for each question.\n3. Set the cut between the two groups.\n4. Do it again whenever you change the embedding model.\n\nFor example, say that the answerable questions score 0.62 to 0.81 at best, and the others score 0.31 to 0.48. A cut near 0.55 separates them. If the groups overlap, no cut is clean. Then rely on top-k, plus a firm rule in the prompt to say \"I do not know\".",
+   "q": "What if none of the kept pages is any good?",
+   "body": "A threshold is a minimum score, and each chunk below it is dropped, even inside the top k. Many frameworks accept everything until you set it: the [minimum score of LangChain4j](https://docs.langchain4j.dev/tutorials/rag) is 0, and the [threshold of Spring AI](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) is 0.0.\n\nA wrong page does not get a score near zero. With `nomic-embed-text`, the best page for \"What is the weather in Paris?\" had 0.49. Each model spreads its scores over its own range. [One test](https://www.s-anand.net/blog/embeddings-similarity-threshold/) compared five words with the v3 models of OpenAI. \"Apple\" and \"orange\" scored about 0.45, and \"apple\" and \"Jamaica\" about 0.20. The average of all the pairs was about 0.43. The older ada-002 model averaged about 0.85 on the same words. A cut at 0.8 that suited ada-002 drops almost everything on v3.\n\n**Pick each threshold from your own labeled questions.** Do these steps:\n\n1. Write 20 to 50 questions that your docs answer, and 10 that they do not. Daniel starts with 5 and 3.\n2. Record the best score for each question.\n3. Set the cut between the two groups. For Daniel, the groups end at 0.74 and 0.51, and the middle is 0.63.\n4. Do it again whenever you change the embedding model.\n\nA query that returns distances needs the limit in the same form. A similarity of 0.63 is a distance of 0.37, so the filter is `WHERE embedding <=> q <= 0.37`.\n\nIf the groups overlap, no cut is clean. Then rely on top-k, plus a firm rule in the prompt to say \"I do not know\".",
    "refs": [
     {
      "title": "Embeddings similarity threshold, S Anand",
@@ -217,12 +212,6 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "cut",
-    "title": "The cut goes in the gap between the two groups",
-    "lead": "Each bar holds the best scores of one group of questions.",
-    "caption": "The numbers are the example of this part. Your model gives other numbers."
-   },
    "try": {
     "title": "Watch the cut move",
     "minutes": 4,
@@ -235,15 +224,15 @@
    },
    "next": "An index is faster than a full sort. What does it miss?",
    "steps": [
-    11,
-    14
+    12,
+    13
    ],
-   "still": "14.9"
+   "still": "13.98"
   },
   {
    "h": "Count what an index misses",
    "q": "An index is faster than a full sort. What does it miss?",
-   "body": "An index skips most vectors, so it can miss a few of the best ones (w05d4). Exact search scores every vector, and it is the truth. Compare the two, and you get recall@k: the share of the true top k that the index returned.\n\n[Oracle defines accuracy the same way](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/understand-approximate-similarity-search-using-vector-indexes.html). A top 5 search that gets 4 of the exact 5 is 80% accurate.\n\nMeasure first, then tune. Each index has a knob that trades speed for recall:\n\n| Knob | A higher value |\n|---|---|\n| pgvector `hnsw.ef_search` | A bigger candidate list: better recall, slower queries |\n| pgvector `ivfflat.probes` | More lists to search: better recall, slower queries |\n| Oracle `TARGET ACCURACY` | A larger share of the exact answer that you ask for |\n\nFor your bot, exact numpy search is right. It never misses, and at this size it is instant. w07d6 adds more retrieval scores that use a labeled set of questions, such as MRR (mean reciprocal rank).",
+   "body": "Recall@k is the share of the true top k that the index returned. Exact search gives you the truth, because it scores every vector. w05d4 shows how an approximate index (ANN, approximate nearest neighbor) works.\n\n[Oracle defines accuracy the same way](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/understand-approximate-similarity-search-using-vector-indexes.html). A top 5 search that gets 4 of the exact 5 is 80% accurate.\n\nMeasure first, then tune. Each index has a knob that trades speed for recall:\n\n| Knob | A higher value |\n|---|---|\n| pgvector `hnsw.ef_search` | A bigger candidate list: better recall, slower queries |\n| pgvector `ivfflat.probes` | More lists to search: better recall, slower queries |\n| Oracle `TARGET ACCURACY` | A larger share of the exact answer that you ask for |\n\nFor your bot, exact numpy search is right. It never misses, and at this size it is instant. w07d6 adds more retrieval scores that use a labeled set of questions, such as MRR (mean reciprocal rank).",
    "refs": [
     {
      "title": "Understand approximate similarity search using vector indexes, Oracle docs",
@@ -266,15 +255,26 @@
     ],
     "expect": "Recall goes up with `ef_search`. In our test runs, it was about 0.24 to 0.58 at 10, and 0.64 to 0.88 at the default of 40. At 200, it was 0.98 to 1.00. Random vectors are harder than real text, so real recall is usually higher. The numbers move a little on each run."
    },
-   "next": "You now have the sort, its sign and two knobs. Do they find the right page for your own questions? In w05d6, you build the first RAG bot, and you set both knobs.",
+   "next": "When is this search the right one, and when not?",
+   "steps": [
+    14,
+    14
+   ],
+   "still": "14.98"
+  },
+  {
+   "h": "When to use it",
+   "q": "When is this search the right one, and when not?",
+   "body": "Use similarity search when the words of the question differ from the words of the page. For other questions, a simpler tool is better:\n\n| The question | What fits | Why |\n|---|---|---|\n| \"When does automatic payment happen?\" | Similarity search | The page says \"AutoPay\" |\n| \"What does error 4012 mean?\" | Normal text search | The code must match exactly |\n| \"What is my balance?\" | A database query | The answer is one value in a table |\n\nMany products use text search and similarity search together. w06d1 builds that.\n\nBefore you merge a change of the search, check these points:\n\n- The name: the column is `distance` or `similarity`, not `score`.\n- The test: one real question has a fixed right page. Add one more test for each bug that support finds.\n- The log: it has the question, the pages, the numbers and the model name. Without the numbers, you cannot see a wrong order.\n- The threshold: its value stands next to the name of the embedding model, because both change together.\n\nDo not wait for an error message. A wrong order still returns rows.",
    "steps": [
     15,
-    18
+    17
    ],
-   "still": "15.9"
+   "still": "17.98",
+   "next": "You now have the sort, its sign and two numbers to set. Do they find the right page for your own questions? In w05d6, you build the first RAG bot, and you set both."
   }
  ],
- "analogy": "Cosine similarity compares compass headings. Two hikers who walk north-east go the same way, even if one walks 2 km and the other walks 10 km. The distance walked is the length of the vector. The heading is its direction, and the heading is where an embedding keeps its meaning. The picture stops in one place: a compass has two dimensions, and embeddings have hundreds. Most of those directions have no name that a person can give.",
+ "analogy": "A swimming competition has both kinds of numbers. In the race, the lowest time wins, as with a distance. In diving, the highest points win, as with a similarity. The three medals are top-k, and the limit of the national final is the threshold. The picture stops in one place: the direction of a vector has no partner in the pool.",
  "diagram": "<svg viewBox=\"0 0 520 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Vectors from one origin: chunks closest in angle to the query rank first, a threshold drops the rest\"><circle class=\"bx\" cx=\"40\" cy=\"210\" r=\"4\"/><line class=\"ln\" x1=\"40\" y1=\"210\" x2=\"220\" y2=\"90\" marker-end=\"url(#ar)\"/><text class=\"t\" x=\"226\" y=\"90\" font-size=\"13\" text-anchor=\"start\">query</text><line class=\"lnd\" x1=\"40\" y1=\"210\" x2=\"196\" y2=\"64\" marker-end=\"url(#ar)\"/><text class=\"t\" x=\"200\" y=\"58\" font-size=\"13\" text-anchor=\"start\">doc A</text><line class=\"lnd\" x1=\"40\" y1=\"210\" x2=\"230\" y2=\"142\" marker-end=\"url(#ar)\"/><text class=\"t\" x=\"236\" y=\"148\" font-size=\"13\" text-anchor=\"start\">doc B</text><line class=\"lnd\" x1=\"40\" y1=\"210\" x2=\"104\" y2=\"30\" marker-end=\"url(#ar)\"/><text class=\"t\" x=\"110\" y=\"28\" font-size=\"13\" text-anchor=\"start\">doc C</text><text class=\"ts\" x=\"400\" y=\"26\" font-size=\"11\" text-anchor=\"middle\">top-k by cosine</text><rect class=\"bxt\" x=\"320\" y=\"40\" width=\"160\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"400\" y=\"63\" font-size=\"13\" text-anchor=\"middle\">1. doc A</text><rect class=\"bxt\" x=\"320\" y=\"88\" width=\"160\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"400\" y=\"111\" font-size=\"13\" text-anchor=\"middle\">2. doc B</text><line class=\"lnd\" x1=\"304\" y1=\"142\" x2=\"496\" y2=\"142\"/><text class=\"ts\" x=\"400\" y=\"160\" font-size=\"11\" text-anchor=\"middle\">threshold</text><rect class=\"bx\" x=\"320\" y=\"172\" width=\"160\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"400\" y=\"195\" font-size=\"13\" text-anchor=\"middle\">3. doc C</text><text class=\"ts\" x=\"400\" y=\"226\" font-size=\"11\" text-anchor=\"middle\">dropped</text></svg>",
  "diagram_caption": "Rank chunks by their angle to the question, keep the top k, and drop each chunk under the threshold.",
  "worked": {
@@ -311,6 +311,18 @@
    "run": "uv run python w05/similarity.py"
   },
   {
+   "lang": "python",
+   "title": "w05/find_pages.py",
+   "src": "# w05/find_pages.py\n\"\"\"Find the help pages for a question in Postgres. This version sorts in the wrong direction.\nNeeds: make up (Postgres) and Ollama with nomic-embed-text.\nRun: uv run python w05/find_pages.py\n\"\"\"\nimport os\n\nimport numpy as np\nimport psycopg\nfrom pgvector.psycopg import register_vector\n\nfrom llm import embed\n\nDSN = os.getenv(\"DATABASE_URL\", \"postgresql://course:course@localhost:5432/course\")\nPAGES = {\n    \"autopay.md\": \"AutoPay runs 2 days before your due date.\",\n    \"accounts.md\": \"You can pay from a checking or savings account.\",\n    \"card-fee.md\": \"Debit card payments cost $3 each.\",\n    \"cutoff.md\": \"Payments made after 8 pm Eastern post the next business day.\",\n    \"late-fee.md\": \"A $30 late fee applies if the minimum is not paid by the due date.\",\n    \"cafeteria.md\": \"The office cafeteria serves lunch from noon.\",\n}\nQUERY = \"\"\"\nSELECT source, embedding <=> %(q)s AS score\nFROM help_pages\nORDER BY score DESC\nLIMIT 3\"\"\"\n\n\ndef connect():\n    \"\"\"Open the database, and fill the table one time.\"\"\"\n    conn = psycopg.connect(DSN, autocommit=True)\n    conn.execute(\"CREATE EXTENSION IF NOT EXISTS vector\")\n    register_vector(conn)\n    conn.execute(\"CREATE TABLE IF NOT EXISTS help_pages (source text PRIMARY KEY, embedding vector(768) NOT NULL)\")\n    if conn.execute(\"SELECT count(*) FROM help_pages\").fetchone()[0] == 0:\n        vectors = embed([\"search_document: \" + t for t in PAGES.values()], provider=\"ollama\")\n        for source, vec in zip(PAGES, vectors):\n            conn.execute(\"INSERT INTO help_pages VALUES (%s, %s)\", (source, np.array(vec)))\n    return conn\n\n\ndef search(question):\n    \"\"\"The three pages for a question, best first.\"\"\"\n    q = np.array(embed([\"search_query: \" + question], provider=\"ollama\")[0])\n    with connect() as conn:\n        return conn.execute(QUERY, {\"q\": q}).fetchall()\n\n\nif __name__ == \"__main__\":\n    for source, score in search(\"When does automatic payment happen?\"):\n        print(f\"{score:.3f}  {source}\")\n",
+   "run": "uv run python w05/find_pages.py"
+  },
+  {
+   "lang": "python",
+   "title": "w05/test_find_pages.py",
+   "src": "# w05/test_find_pages.py\n\"\"\"One question, and the page that must come first.\nRun: uv run pytest w05/test_find_pages.py -q\"\"\"\nfrom find_pages import search\n\nQUESTION = \"When does automatic payment happen?\"\n\n\ndef test_the_right_page_comes_first():\n    pages = search(QUESTION)\n    assert pages[0][0] == \"autopay.md\"\n",
+   "run": "uv run pytest w05/test_find_pages.py -q"
+  },
+  {
    "lang": "sql",
    "title": "w05/recall.sql",
    "src": "-- w05/recall.sql\n-- Recall@10 of an HNSW index against exact search, at three ef_search values. Random fake vectors.\n-- Needs the course Postgres (make up). Takes about 10 seconds.\n-- Run: docker compose exec -T postgres psql -U course -d course < w05/recall.sql\nCREATE EXTENSION IF NOT EXISTS vector;\nDROP TABLE IF EXISTS recall_demo;\nCREATE TABLE recall_demo (id bigserial PRIMARY KEY, embedding vector(64) NOT NULL);\n\n-- 10,000 random 64-number vectors, centered on zero (harder for an index than real text).\nINSERT INTO recall_demo (embedding)\nSELECT (SELECT array_agg(random() - 0.5)::vector(64) FROM generate_series(1, 64) WHERE g > 0)\nFROM generate_series(1, 10000) AS g;\nCREATE INDEX recall_demo_hnsw ON recall_demo USING hnsw (embedding vector_cosine_ops);\nANALYZE recall_demo;\n\n-- 5 random questions.\nCREATE TEMP TABLE questions AS\nSELECT q, (SELECT array_agg(random() - 0.5)::vector(64) FROM generate_series(1, 64) WHERE q > 0) AS v\nFROM generate_series(1, 5) AS q;\n\n-- 1. The truth: the exact top 10 for each question, with index scans switched off.\nBEGIN;\nSET LOCAL enable_indexscan = off;\nCREATE TEMP TABLE exact_top AS\nSELECT q.q, t.id FROM questions q\nCROSS JOIN LATERAL (SELECT id FROM recall_demo ORDER BY embedding <=> q.v LIMIT 10) AS t;\nCOMMIT;\n\n-- 2. The index's top 10 at three candidate-list sizes. Recall = matches / 50.\nSET hnsw.ef_search = 10;\nSELECT 10 AS ef_search, round(count(*) / 50.0, 2) AS recall_at_10\nFROM questions q\nCROSS JOIN LATERAL (SELECT id FROM recall_demo ORDER BY embedding <=> q.v LIMIT 10) AS a\nJOIN exact_top e ON e.q = q.q AND e.id = a.id;\n\nSET hnsw.ef_search = 40;   -- the default\nSELECT 40 AS ef_search, round(count(*) / 50.0, 2) AS recall_at_10\nFROM questions q\nCROSS JOIN LATERAL (SELECT id FROM recall_demo ORDER BY embedding <=> q.v LIMIT 10) AS a\nJOIN exact_top e ON e.q = q.q AND e.id = a.id;\n\nSET hnsw.ef_search = 200;\nSELECT 200 AS ef_search, round(count(*) / 50.0, 2) AS recall_at_10\nFROM questions q\nCROSS JOIN LATERAL (SELECT id FROM recall_demo ORDER BY embedding <=> q.v LIMIT 10) AS a\nJOIN exact_top e ON e.q = q.q AND e.id = a.id;\nRESET hnsw.ef_search;\n",
@@ -318,7 +330,7 @@
   }
  ],
  "kotlin": "On the JVM, the `EmbeddingStoreContentRetriever` of LangChain4j does top-k and the threshold for you. `maxResults` is k (default 3), and `minScore` is the threshold (default 0, so everything passes). LangChain4j reports its own relevance score, so check how it maps from cosine before you copy a number from another source. In plain Kotlin, cosine on two `FloatArray` values is a short loop. Check the current LangChain4j docs for the builder names.\n\n```kotlin\nfun cosine(a: FloatArray, b: FloatArray): Double {\n    var dot = 0.0; var na = 0.0; var nb = 0.0\n    for (i in a.indices) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i] }\n    return dot / (Math.sqrt(na) * Math.sqrt(nb))\n}\n\nval retriever = EmbeddingStoreContentRetriever.builder()\n    .embeddingStore(store)\n    .embeddingModel(model)\n    .maxResults(4)     // top-k\n    .minScore(0.5)     // threshold: tune it for this model and this store\n    .build()\n```",
- "mistake": "The usual mistake: you mix up distance and similarity. Someone sorts `<=>` descending, or keeps rows whose distance is above 0.7. Then the worst chunks come first. Nothing fails, and the answers get worse. Name your columns `distance` or `similarity`, and convert in one place.",
+ "mistake": "The usual mistake: you mix up distance and similarity. Someone sorts `<=>` descending, or keeps rows whose distance is above 0.7. Then the worst chunks come first, and the answers get worse with no error. Name your columns `distance` or `similarity`, and convert in one place.",
  "tie_in": "A similarity threshold works like a fraud-score cut-off in payments. The model gives a number, and you pick the line from labeled examples. You check the line again whenever the model changes.",
  "task": {
   "title": "Tune top-k and a threshold from data",
@@ -424,28 +436,28 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why similarity search is a sort",
-   "Why the direction counts, and the length does not",
+   "Why the right page can come last",
+   "Where the number of a page comes from",
    "How to read a distance and a similarity",
    "How to choose top-k",
    "Why a threshold belongs to one model",
-   "How to measure what an index misses"
+   "When another tool is better"
   ],
   "steps": [
    {
     "t": "Search is a sort",
     "sec": 0,
-    "b": "Nina asks the help bot when automatic payment happens. The bot scores her question against every chunk. Then it sorts the scores, and only the best chunks go to the model.",
+    "b": "A customer asks the help bot of Daniel when automatic payment happens. The bot gives each of its six pages a score. Then it sorts the scores, and only the first three pages go to the model.",
     "c": [
      "insight",
      "Key idea",
-     "The whole retriever is about 10 lines of code."
+     "The whole search is about 10 lines of code."
     ]
    },
    {
     "t": "Compare only the direction",
     "sec": 1,
-    "b": "Her question is an arrow, and the right chunk points almost the same way. Another chunk points away, but its arrow is long, so it can win. So the bot gives each arrow the same length, and the right chunk wins.",
+    "b": "The question is an arrow, and the right page points almost the same way. Another page points away, but its arrow is long, so it can win. So the bot gives each arrow the same length, and the right page wins.",
     "c": [
      "warn",
      "Watch out",
@@ -455,7 +467,7 @@
    {
     "t": "Read the sign",
     "sec": 2,
-    "b": "In the code of the bot, a high number means a good match. But a database returns a distance, and there a low number is good. If the bot mixes them up, Nina gets the worst chunk, and no error.",
+    "b": "In the code of the bot, a high number means a good match. But the database returns a distance, and there a low number is good. Daniel finds one wrong word: the query sorts from high to low, so the lunch page is first.",
     "c": [
      "next",
      "Rule",
@@ -465,17 +477,17 @@
    {
     "t": "How many to keep",
     "sec": 3,
-    "b": "If the bot keeps only one chunk, one miss loses the answer. If it keeps 20, the prompt is long, and a wrong chunk can win. So start with 3 to 5 chunks, and measure.",
+    "b": "If the bot keeps only one page, one miss loses the answer. If it keeps 20, the prompt is long, and a wrong page can win. So start with 3 to 5 pages, and measure.",
     "c": [
      "tip",
      "Tip",
-     "Some answers need two chunks from different docs."
+     "Some answers need two pages."
     ]
    },
    {
     "t": "How weak is too weak",
     "sec": 4,
-    "b": "Now Nina asks about the weather, and the bot still gets its best chunks. A threshold drops the weak ones, so the bot can say: I do not know. Set that cut between questions that your docs answer, and questions that they do not.",
+    "b": "Now a customer asks about the weather, and the bot still gets three pages. A threshold drops the weak ones, so the bot can say: I do not know. Daniel sets it between the questions that his pages answer, and the others.",
     "c": [
      "next",
      "Rule",
@@ -485,16 +497,26 @@
    {
     "t": "Count what an index misses",
     "sec": 5,
-    "b": "With many chunks, an index skips most of them, and it is fast. Exact search gives the true best 5, and the index found 4 of them. So its recall is 80%, and a longer candidate list finds more.",
+    "b": "With many pages, an index skips most of them, and it is fast. Exact search gives the true best 5, and the index found 4 of them. So its recall is 80%, and a longer candidate list finds more.",
     "c": [
      "insight",
      "Key idea",
      "Exact search is the truth. Measure the index against it, then tune."
     ]
+   },
+   {
+    "t": "When to use it",
+    "sec": 6,
+    "b": "The customer uses other words than the page, and the search still finds it. An error number needs the same characters, so a text search is better. And a balance is one value, so the bot asks the database.",
+    "c": [
+     "tip",
+     "Tip",
+     "Take the simplest tool that finds the answer."
+    ]
    }
   ]
  },
- "lead": "Nina asks the help bot of Acme BillPay when automatic payment happens. The bot has six short docs, and one has the answer. If it reads the scores the wrong way, she gets the worst doc, and no error comes.",
+ "lead": "The help bot of a bill company does not know when automatic payment happens, but the page is there. Daniel opens the log of the search. The lunch page stands on top, the right page is last, and no error came.",
  "form": "one-video",
  "video": "w05d5-concept"
 }

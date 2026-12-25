@@ -1,12 +1,11 @@
 # Similarity search: storyboard
 
-**Claim:** Score each text, sort in the right direction, keep the best few, and set your own limit.
+**Claim:** Know if your number is a distance or a similarity before you sort, keep the best few, and stop the weak ones with your own limit.
 
-**The idea:** A bot finds a text with a score and a sort. The score compares only the direction, as two walkers who both go north-east. But some tools give a similarity and others a distance. A swimming competition has both kinds of numbers: a low time wins the race, and high points win the diving. It also gives three medals on a slow day, so the national final has a limit. A bot needs such a limit too.
+**The idea:** The help bot of a bill company puts the lunch page first and the right page last, because the query sorts a distance as if it were a similarity. A swimming competition has both kinds of numbers: a low time wins the race, and high points win in diving. It also gives three medals on a slow day, so the national final has a limit.
 
 | Real thing | In the story |
 |---|---|
-| The direction of a vector | The direction of a walker |
 | A distance | The time in the race |
 | A similarity | The points in diving |
 | Top k | The three medals |
@@ -14,222 +13,214 @@
 
 ## Where the comparison stops
 
-1. Two walkers have two directions on a map. A vector has hundreds. The video does not say more about it.
-2. The index and its recall have no partner in the swim hall. They are flat.
+1. The direction of a vector has no partner in the swim hall. It is shown with small numbers.
+2. The index and its recall have no partner either.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One question, six scores | Flat | 30 s |
-| 2 | Search is a sort | Flat | 25 s |
-| 3 | Ten lines of Python | Flat | 11 s |
-| 4 | Two walkers, one direction | 3D and flat | 27 s |
-| 5 | The dot product rewards length | Flat | 28 s |
-| 6 | Similarity or distance | Flat | 23 s |
-| 7 | Low times win, high points win | 3D | 23 s |
-| 8 | Read the sign before you sort | Flat | 19 s |
-| 9 | One chunk, or twenty | Flat | 24 s |
-| 10 | Top k: start with three to five | Flat | 13 s |
-| 11 | A question that no document answers | Flat | 23 s |
-| 12 | Three medals, also for slow swimmers | 3D | 23 s |
-| 13 | A threshold for each model | Flat | 28 s |
-| 14 | Find your own limit | Flat | 14 s |
-| 15 | An index can miss some | Flat | 24 s |
-| 16 | Search longer, find more | Flat | 17 s |
-| 17 | A small bot needs no index | Flat | 12 s |
-| 18 | The whole search one more time | Flat | 32 s |
+| 1 | The right page came last |  | 39 s |
+| 2 | The lunch page is first |  | 28 s |
+| 3 | Low times win, high points win |  | 21 s |
+| 4 | Three medals, and a limit |  | 18 s |
+| 5 | Each part has its place |  | 28 s |
+| 6 | Where the number comes from |  | 34 s |
+| 7 | A long vector can win |  | 32 s |
+| 8 | Similarity or distance |  | 29 s |
+| 9 | The full job: one wrong word |  | 30 s |
+| 10 | The full job: a test that stays |  | 23 s |
+| 11 | One page, or twenty |  | 28 s |
+| 12 | A question that no page answers |  | 27 s |
+| 13 | Find your own limit |  | 34 s |
+| 14 | An index can miss some |  | 28 s |
+| 15 | When to use it |  | 25 s |
+| 16 | Dos and don'ts |  | 26 s |
+| 17 | The whole picture, and your turn |  | 29 s |
 
-Total: about 6:35.
+Total: about 7:59.
 
-### 1. One question, six scores
+### 1. The right page came last
 
-**Picture:** Nina and the help bot, the six documents with their scores. The wrong order puts the worst one on top.
+**Picture:** A customer with a phone. Six pages as solid blocks slide onto a track and stand in a line before a gate. The lunch page goes through first, the right page stands at the end, turns to clay and falls off. Then the name of the topic.
 
-1. Nina asks the help bot of her bill app: when does automatic payment happen?
-2. The bot has six short documents, and one of them has the answer.
-3. The bot gives each document a score.
-4. One number is high, and another number is low.
-5. If the bot reads these numbers the wrong way, Nina gets the worst document.
-6. No error comes.
-7. So how does a bot use scores to find the text that Nina needs?
-8. Keep that question in mind.
+1. A customer asks your help bot: when does automatic payment happen?
+2. The bot searches six help pages, and one of them has the answer.
+3. It gives each page a number, puts the pages in a line, and keeps the first three.
+4. But the lunch page of the office comes first, and the right page comes last.
+5. So the right page never reaches the AI model, and the bot says: I do not know. No error comes.
+6. This is similarity search: it sorts texts by how close their meaning is to the question.
+7. In this video, you see how to read the numbers, how many pages to keep, and which are too weak.
 
-### 2. Search is a sort
+### 2. The lunch page is first
 
-**Picture:** The question becomes a vector, each chunk gets a score, the list is sorted, and the weak ones go out.
+**Picture:** Daniel, the issue of the support team, and the log of the search with three pages and their numbers.
 
-1. The bot compares the question of Nina with every chunk, which is a short piece of a document.
-2. Then it sorts the scores, and it keeps only the best ones.
-3. Before that, a model turns the question into a vector, a list of numbers that holds the meaning.
-4. The chunks already have their vectors, from the same model.
-5. At the end, the bot also drops each chunk with a weak score.
+1. Daniel is a developer, and he builds such a bot for a bill company.
+2. Support opens an issue: the bot does not know when automatic payment happens.
+3. Daniel knows that the answer is there, on the page with the name autopay.
+4. He opens the log of the search, and the lunch page of the cafeteria stands on top.
+5. It also has the highest number of all pages.
+6. So he must find out what this number means.
 
-### 3. Ten lines of Python
+### 3. Low times win, high points win
 
-**Picture:** The three lines that do the work, and what a database adds.
+**Picture:** The swim hall with two lists: times of a race and points in diving. The wrong sort gives gold to the slowest.
 
-1. All of this is about ten lines of Python.
-2. A database adds speed and filters, but the idea stays the same.
-3. Similarity search is a sort.
+1. Think of a swimming competition, because it has two kinds of numbers.
+2. In the race, you write down a time, and the lowest number wins.
+3. In diving, you write down points, and the highest number wins.
+4. Now somebody sorts the times of the race from high to low.
+5. So the slowest swimmer gets the gold medal.
 
-### 4. Two walkers, one direction
+### 4. Three medals, and a limit
 
-**Picture:** Two walkers on a meadow go north-east, two and ten kilometers. Next to them, two vectors with the same angle.
+**Picture:** The podium with three medals on a slow day, and the limit of the national final.
 
-1. What does a score measure?
-2. Think of two people who walk north-east.
-3. One walks two kilometers, and the other walks ten.
-4. The distance is different, but the direction is the same.
-5. A vector is like that.
-6. The meaning is in its direction, and not in its length.
-7. Cosine similarity compares only the direction.
-8. One means the same direction, and zero means that the texts are not related.
-
-### 5. The dot product rewards length
-
-**Picture:** The three vectors of the page. The long one wins, then all get the length one.
-
-1. A faster score is the dot product.
-2. It multiplies the matching numbers, and it adds them up.
-3. But it also rewards length.
-4. A long vector that points the wrong way can win against the right one.
-5. The repair is to give each vector the length one.
-6. This is called normalizing.
-7. After that, the dot product and the cosine are the same number.
-8. Normalize once, and then use the dot product everywhere.
-
-### 6. Similarity or distance
-
-**Picture:** Two scales: Python with a similarity, the database with a distance. The same chunk on both.
-
-1. Is a high number good or bad?
-2. It depends on the tool.
-3. Your Python code returns a similarity.
-4. A high similarity is good.
-5. But a database usually returns a distance, and a low distance is good.
-6. Take a chunk with a similarity of zero point nine six.
-7. Its cosine distance is only zero point zero four.
-
-### 7. Low times win, high points win
-
-**Picture:** The swim hall. Nina at the table, one list for the race and one for diving. The wrong sort gives gold to the slowest.
-
-1. A swimming competition has the same two kinds of numbers.
-2. Nina helps at the table, and she writes the list of the winners.
-3. In the race, she notes a time, and the lowest number wins.
-4. In diving, she notes points, and the highest number wins.
-5. If she sorts the times from high to low, the slowest swimmer gets the gold medal.
-
-### 8. Read the sign before you sort
-
-**Picture:** The list of the bot in the wrong order, and then the clear name of the column.
-
-1. Now think of a bot that sorts distances from high to low.
-2. The worst chunk comes first, and Nina gets it.
-3. Nothing fails.
-4. So give each column a clear name, distance or similarity.
-5. Convert between them in one place only.
-6. Read the sign before you sort.
-
-### 9. One chunk, or twenty
-
-**Picture:** Two prompts: one chunk that misses, twenty chunks that are too many. An answer that needs two.
-
-1. The order is right now.
-2. How many chunks go to the model?
-3. If you keep only one, one mistake of the search loses the answer.
-4. If you keep twenty, the prompt is long.
-5. Each reply costs more, and the model can choose a wrong chunk that sounds right.
-6. And some answers need two chunks, for example a fee and a time limit.
-
-### 10. Top k: start with three to five
-
-**Picture:** The name of the number, the defaults of three Java frameworks, and the place to start.
-
-1. The number that you keep is called top k.
-2. Common Java frameworks use three, four or five as the default.
-3. Start with three to five short chunks, and measure with your own questions.
-
-### 11. A question that no document answers
-
-**Picture:** Nina asks about the weather in Paris. Three weak chunks come back all the same.
-
-1. Now Nina asks the bot about the weather in Paris.
-2. No document has the answer.
-3. Pause, and make a guess.
-4. How many chunks does the search return?
-5. It returns the same number as before.
-6. Top k always gives you the same number, also when none of them is good.
-7. Then the model can answer from the wrong text.
-
-### 12. Three medals, also for slow swimmers
-
-**Picture:** The swim hall again: three medals on a slow day, and the limit of the national final.
-
-1. The swimming competition also gives three medals each time.
+1. The competition gives three medals for each race.
 2. The three best swimmers get them, also on a day when all of them are slow.
 3. But the national final has a limit: a swimmer must be faster than one minute.
 4. On a slow day, nobody goes to the final.
-5. And each race has its own limit, because a long race takes more time.
 
-### 13. A threshold for each model
+### 5. Each part has its place
 
-**Picture:** The limit cuts the weak chunks. Then the ranges of two models, and a copied limit that drops everything.
+**Picture:** Two columns: the competition and the search. Five rows come in one after the other.
 
-1. In the bot, a threshold does the job of that limit.
-2. It is a minimum score, and each weaker chunk is dropped.
-3. Then the bot can say: I do not know.
-4. Do not copy the number from a blog.
-5. Each model has its own range of scores.
-6. In one test, related words scored about zero point four five with the newer OpenAI models.
-7. A limit of zero point eight drops almost everything there.
+1. Each question is a new race, and the help pages are the swimmers.
+2. A time is a distance: how far the page is from the question. A low number is good.
+3. Points are a similarity: how close the page is to the question. A high number is good.
+4. The three medals are called top k: the number of pages that you keep.
+5. And the limit of the final is a threshold: a page must be at least so good.
 
-### 14. Find your own limit
+### 6. Where the number comes from
 
-**Picture:** Two groups of questions on one scale, and the limit in the gap.
+**Picture:** The question and three pages as lists of three numbers. The numbers at the same place are multiplied, and the sum is the score.
 
-1. So write questions that your documents answer, and some that they do not.
-2. Note the best score of each one.
-3. Set the limit between the two groups, and do it again when you change the model.
+1. Where does the number of a page come from?
+2. An embedding model turns each text into a vector: a list of numbers that holds its meaning.
+3. A real list has hundreds of numbers. Take only three, so that you can check the result.
+4. Multiply the numbers at the same place, and add the results.
+5. For the question and page A, you get zero point nine six.
+6. Page B gives zero point eight, and page C gives only zero point three six.
+7. So page A is the closest one, and this sum is called the dot product.
 
-### 15. An index can miss some
+### 7. A long vector can win
 
-**Picture:** Exact search and an index over the same dots: four of the true five.
+**Picture:** Three solid arrows from one point. Page B gets twice as long and wins, then all get the length one.
 
-1. With a million chunks, a full comparison is slow.
-2. So a database uses an index, which skips most of the vectors.
-3. It is fast, but it can miss some of the best chunks.
-4. Exact search compares everything, so it gives the true result.
-5. Compare the index with it.
-6. If the index finds four of the true best five, its recall is eighty percent.
+1. Now change one thing: make the vector of page B two times as long.
+2. It still points in the same direction, so nothing in its meaning changes.
+3. But its score goes from zero point eight to one point six.
+4. Page B wins now, only because its vector is long.
+5. So give each vector the length one. This is called normalizing.
+6. After that, only the direction counts, and the score is called cosine similarity.
+7. One means the same direction. A lower number means that the two meanings are further apart.
 
-### 16. Search longer, find more
+### 8. Similarity or distance
 
-**Picture:** Bars of the measured recall for two lengths of the candidate list.
+**Picture:** One solid scale from zero to one, the same page on it two times: as a similarity and as a distance.
 
-1. You can tell the index to check more candidates.
-2. Then it finds more, and it gets slower.
-3. In our tests, the default setting gave a recall between sixty-four and eighty-eight percent.
-4. With a much longer candidate list, it was ninety-eight percent or more.
+1. The number that you just saw is a similarity, and a high number is good.
+2. But a database often gives you a distance, and a low number is good.
+3. The cosine distance is one minus the similarity.
+4. For the question of the customer, the autopay page has a similarity of zero point seven four.
+5. Its distance is zero point two six.
+6. So the same page has the highest number in one list, and the lowest number in the other.
 
-### 17. A small bot needs no index
+### 9. The full job: one wrong word
 
-**Picture:** The six documents of Nina and the exact search, then a large set with an index that is measured.
+**Picture:** The query of the bot in the editor, the result in the terminal, and the diff with one changed line.
 
-1. The small bot of Nina needs no index.
-2. Exact search is instant there, and it misses nothing.
-3. Measure the index against exact search, and tune it after that.
+1. Back to the issue: Daniel opens the query that finds the pages.
+2. The database, Postgres, returns the cosine distance, but the query calls it only score.
+3. And the query sorts from high to low, as if a high number were good.
+4. So the page with the largest distance comes first, and this is the lunch page.
+5. Daniel takes out the word for high to low, and he gives the column its real name: distance.
+6. Now the autopay page comes first, with the lowest number.
 
-### 18. The whole search one more time
+### 10. The full job: a test that stays
 
-**Picture:** The way from the question to the best chunks with the five rules, then the task.
+**Picture:** The test file, its failure, its pass, and the pull request with the review.
 
-1. A bot scores each text against the question, sorts the scores, and keeps only the best ones.
-2. A minimum score stops the weak ones.
-3. Normalize each vector.
-4. Know if your number is a distance or a similarity.
-5. Keep three to five chunks at the start.
-6. And set the threshold from your own questions, for each model again.
-7. Now go to the task on the page.
-8. Add two questions that the documents answer, and one that they do not, and see if the limit moves.
+1. The next developer can make the same mistake, so Daniel adds a test.
+2. It asks one question, and it checks that the autopay page comes first.
+3. With the old query, the test fails, and it names the lunch page.
+4. With the new query, it passes.
+5. He opens a pull request with both files, and a teammate can see the reason in the test.
+
+### 11. One page, or twenty
+
+**Picture:** The line of blocks before the gate: the gate opens for one, for all, and then for three to five.
+
+1. The order is right now. How many pages go to the model?
+2. If you keep only one, one mistake of the search loses the answer.
+3. If you keep twenty, each answer costs more, and a wrong page can confuse the model.
+4. And some questions need two pages, for example one for a fee and one for a time limit.
+5. Three common frameworks keep three, four and five pages by default.
+6. Start there, and measure with your own questions.
+
+### 12. A question that no page answers
+
+**Picture:** The weather question, three weak pages go through the gate, then a bar in the gate stops them.
+
+1. Now a customer asks the bot about the weather in Paris.
+2. No help page has the answer.
+3. Pause, and make a guess: how many pages does the search return?
+4. It returns three pages, as before, because top k does not ask how good they are.
+5. The best one has a similarity of only zero point four nine.
+6. A threshold stops such weak pages, and then the bot can say: I do not know.
+
+### 13. Find your own limit
+
+**Picture:** Five good questions and three others on one scale, and the limit in the gap between them.
+
+1. Which number is the right threshold?
+2. Do not copy it from a blog, because each model has its own range of scores.
+3. Daniel asks five questions that his pages answer, and he writes down the best score of each one.
+4. The lowest of them is zero point seven four.
+5. Then he asks three questions that no page answers. The highest score is zero point five one.
+6. So he sets the limit between the two groups, at zero point six three.
+7. More questions make this limit better, and with another model, he must do it all again.
+
+### 14. An index can miss some
+
+**Picture:** Exact search checks all pages. The index checks some of them and finds four of the true best five.
+
+1. Daniel has six pages, so his search can compare the question with all of them.
+2. This is called exact search, and it misses nothing.
+3. With a million pages, a database uses an index, which skips most of them.
+4. It is fast, but it can miss some of the best pages.
+5. So take some test questions, and compare the index with exact search.
+6. If it finds four of the true best five on average, its recall is eighty percent.
+
+### 15. When to use it
+
+**Picture:** A table with four cases and what fits.
+
+1. When is similarity search the right tool?
+2. The customer uses other words than the page: this is its strong side.
+3. The question has an exact code, such as an error number: use a normal text search.
+4. The answer is a value in a table, such as a balance: ask the database directly.
+5. You have only a few hundred pages: a sort in your own code is enough, with no index.
+
+### 16. Dos and don'ts
+
+**Picture:** Two columns with three rules each, each with its reason.
+
+1. Write distance or similarity into the name of the column, so nobody must guess.
+2. Keep a test with a real question and its right page.
+3. Measure the threshold again when you change the model.
+4. Do not sort before you know which end is good.
+5. Do not take a threshold from another model.
+6. And do not trust a log with no errors, because a wrong order is not an error.
+
+### 17. The whole picture, and your turn
+
+**Picture:** The way from the question over the line of blocks and the gate to the model. Below it the task.
+
+1. This is the whole search one more time.
+2. The question becomes a vector, and each page gets a number.
+3. The pages stand in a line with the best one first, and only the first few go on.
+4. The threshold stops the weak ones, and the model answers from the rest.
+5. Now it is your turn: open a project with a search, and find the line that sorts.
+6. Is the number a distance or a similarity? Write this word into the name.

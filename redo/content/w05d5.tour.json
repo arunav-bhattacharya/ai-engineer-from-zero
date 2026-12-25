@@ -6,32 +6,32 @@
    "title": "Search is a sort",
    "beats": [
     {
-     "text": "Nina asks the help bot when automatic payment happens."
+     "text": "A customer asks the help bot of Daniel when automatic payment happens."
     },
     {
-     "text": "The bot scores her question against every chunk."
+     "text": "The bot gives each of its six pages a score."
     },
     {
-     "text": "Then it sorts the scores, and only the best chunks go to the model."
+     "text": "Then it sorts the scores, and only the first three pages go to the model."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "The whole retriever is about 10 lines of code."
+    "The whole search is about 10 lines of code."
    ]
   },
   {
    "title": "Compare only the direction",
    "beats": [
     {
-     "text": "Her question is an arrow, and the right chunk points almost the same way."
+     "text": "The question is an arrow, and the right page points almost the same way."
     },
     {
-     "text": "Another chunk points away, but its arrow is long, so it can win."
+     "text": "Another page points away, but its arrow is long, so it can win."
     },
     {
-     "text": "So the bot gives each arrow the same length, and the right chunk wins."
+     "text": "So the bot gives each arrow the same length, and the right page wins."
     }
    ],
    "rule": [
@@ -47,10 +47,10 @@
      "text": "In the code of the bot, a high number means a good match."
     },
     {
-     "text": "But a database returns a distance, and there a low number is good."
+     "text": "But the database returns a distance, and there a low number is good."
     },
     {
-     "text": "If the bot mixes them up, Nina gets the worst chunk, and no error."
+     "text": "Daniel finds one wrong word: the query sorts from high to low, so the lunch page is first."
     }
    ],
    "rule": [
@@ -63,34 +63,34 @@
    "title": "How many to keep",
    "beats": [
     {
-     "text": "If the bot keeps only one chunk, one miss loses the answer."
+     "text": "If the bot keeps only one page, one miss loses the answer."
     },
     {
-     "text": "If it keeps 20, the prompt is long, and a wrong chunk can win.",
-     "say": "If it keeps twenty, the prompt is long, and a wrong chunk can win."
+     "text": "If it keeps 20, the prompt is long, and a wrong page can win.",
+     "say": "If it keeps twenty, the prompt is long, and a wrong page can win."
     },
     {
-     "text": "So start with 3 to 5 chunks, and measure.",
-     "say": "So start with three to five chunks, and measure."
+     "text": "So start with 3 to 5 pages, and measure.",
+     "say": "So start with three to five pages, and measure."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Some answers need two chunks from different docs."
+    "Some answers need two pages."
    ]
   },
   {
    "title": "How weak is too weak",
    "beats": [
     {
-     "text": "Now Nina asks about the weather, and the bot still gets its best chunks."
+     "text": "Now a customer asks about the weather, and the bot still gets three pages."
     },
     {
      "text": "A threshold drops the weak ones, so the bot can say: I do not know."
     },
     {
-     "text": "Set that cut between questions that your docs answer, and questions that they do not."
+     "text": "Daniel sets it between the questions that his pages answer, and the others."
     }
    ],
    "rule": [
@@ -103,7 +103,7 @@
    "title": "Count what an index misses",
    "beats": [
     {
-     "text": "With many chunks, an index skips most of them, and it is fast."
+     "text": "With many pages, an index skips most of them, and it is fast."
     },
     {
      "text": "Exact search gives the true best 5, and the index found 4 of them.",
@@ -118,6 +118,25 @@
     "insight",
     "Key idea",
     "Exact search is the truth. Measure the index against it, then tune."
+   ]
+  },
+  {
+   "title": "When to use it",
+   "beats": [
+    {
+     "text": "The customer uses other words than the page, and the search still finds it."
+    },
+    {
+     "text": "An error number needs the same characters, so a text search is better."
+    },
+    {
+     "text": "And a balance is one value, so the bot asks the database."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Take the simplest tool that finds the answer."
    ]
   }
  ]

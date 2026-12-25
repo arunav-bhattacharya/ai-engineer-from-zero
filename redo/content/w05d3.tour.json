@@ -3,125 +3,164 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w05d3.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "Two models do not mix",
+   "title": "One line in a config file",
    "beats": [
     {
-     "text": "Sam asks his help bot how to skip a late fee."
+     "text": "The question of a customer goes to the help bot of Sam."
     },
     {
-     "text": "An embedding model turns his question into a vector, close to the right chunk."
+     "text": "The bot sends it to the model for questions, and that model is new."
     },
     {
-     "text": "Then a teammate changes the model, but only for the questions."
+     "text": "The vector goes to the database, and the page about debit cards comes back."
     },
     {
-     "text": "Now the question lands far away, and no error comes."
+     "text": "Sam runs git diff, and one line in the config file is different."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Two vectors are comparable only if the same model made them."
+    "Look for a change on one side only."
+   ]
+  },
+  {
+   "title": "Two models do not mix",
+   "beats": [
+    {
+     "text": "The old model turned each chunk into a vector and put it into the database."
+    },
+    {
+     "text": "The new model makes the vector of the question, and it has the same length."
+    },
+    {
+     "text": "The database compares them and sends back a chunk that does not fit."
+    },
+    {
+     "text": "With a vector of another length, an error comes back instead."
+    }
+   ],
+   "rule": [
+    "warn",
+    "The trap",
+    "Two models with the same vector length give no error."
    ]
   },
   {
    "title": "A label before each text",
    "beats": [
     {
-     "text": "Each chunk gets a label in front: search_document.",
-     "say": "Each chunk gets a label in front: search document."
+     "text": "Each chunk gets its label, and then it goes to the model."
     },
     {
-     "text": "The question of Sam gets another label: search_query.",
-     "say": "The question of Sam gets another label: search query."
+     "text": "The question gets another label, and it goes to the same model."
     },
     {
-     "text": "Without its label, the question drifts away from its chunk."
+     "text": "Both vectors arrive in the database, near each other."
     }
    ],
    "rule": [
-    "warn",
-    "Watch out",
-    "Nothing crashes without the label. The scores only get worse."
+    "tip",
+    "Tip",
+    "The page of the model tells you the label. Copy it with the colon and the space."
    ]
   },
   {
    "title": "Run it, or rent it",
    "beats": [
     {
-     "text": "Sam can run the model on his own Mac, and a call costs nothing."
+     "text": "Ollama on the Mac of Sam takes the text, and nothing leaves the computer."
     },
     {
-     "text": "Or he rents one: 10,000 pages cost about 16 cents.",
-     "say": "Or he rents one: ten thousand pages cost about sixteen cents."
+     "text": "A rented model gets the text over the internet, and a bill comes back."
     },
     {
-     "text": "But a new model means that he must embed every chunk again."
+     "text": "For a new model, all chunks must make the trip again."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "The price rarely decides. Plan for the time to embed everything again."
+    "The price is small. Plan for the time of a full run."
    ]
   },
   {
    "title": "The size of a vector",
    "beats": [
     {
-     "text": "Postgres stores the vectors, and a longer vector takes more space."
+     "text": "A short vector goes into the table and into the index."
     },
     {
-     "text": "A large model gives 3,072 numbers, and the index stops at 2,000.",
-     "say": "A large model gives three thousand and seventy-two numbers, and the index stops at two thousand."
+     "text": "A vector with 3,072 numbers goes into the table, but the index refuses it."
     },
     {
-     "text": "So Sam asks for fewer numbers, or he stores each number in half the space."
+     "text": "Sam asks the model for 1,536 numbers, and now the index takes it."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "Check the index limit before you pick a large model."
+    "Look up the dimensions before you create the table."
    ]
   },
   {
    "title": "Cut, then normalize",
    "beats": [
     {
-     "text": "Each vector of Sam is an arrow with the length 1.",
-     "say": "Each vector of Sam is an arrow with the length one."
+     "text": "The model gives a long vector with the length 1."
     },
     {
-     "text": "He cuts it to save space, and now the arrow is too short."
+     "text": "Sam keeps the first 256 numbers, and the length falls to 0.6."
     },
     {
-     "text": "So he normalizes it again, and the scores are comparable again."
+     "text": "The helper divides by the length, and the vector goes on with the length 1."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "After you cut a vector short, normalize it again."
+    "Put normalize into one helper that both sides call."
    ]
   },
   {
-   "title": "Pick it, then pin it",
+   "title": "Keep both sides the same",
    "beats": [
     {
-     "text": "First, Sam checks where his private data can go."
+     "text": "The script for the pages reads the name of the model from one file."
     },
     {
-     "text": "Then he tests two or three models on his own questions."
+     "text": "The app reads the same file for each question."
     },
     {
-     "text": "He writes the model and its labels in one place, for both sides."
+     "text": "The table sends back the name that made its vectors."
+    },
+    {
+     "text": "If the two names are different, the app stops."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Ingest and query read the model name from one place."
+    "Compare the names when the app starts, not when a customer complains."
+   ]
+  },
+  {
+   "title": "Choose a model, and keep it",
+   "beats": [
+    {
+     "text": "Sam puts the questions of real customers into a small test."
+    },
+    {
+     "text": "The test sends them to two models that may see the data."
+    },
+    {
+     "text": "The better model goes into the file, with its version."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Your own questions decide, not a public ranking."
    ]
   }
  ]

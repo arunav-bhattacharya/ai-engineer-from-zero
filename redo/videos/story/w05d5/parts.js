@@ -39,29 +39,20 @@
     ok: function (x, y, o) { return part(k.tick(x, y), KP(o)); }, no: function (x, y, o) { return part(k.xmark(x, y), KP(o)); }, cut: function (x, y, o) { return part(k.cross(x, y), KP(o)); },
     ar: function (d, tip, o, c, f) { return part(arrow(d, tip, c || NAVY, f), Object.assign({ cls: 'draw keep' }, o)); }
   };
-  // a card with only a title comes in with its first line. m: { step: [the titles] }
-  t.lazy = function (m) {
-    var S = k.S;
-    Object.keys(S).forEach(function (n) {
-      var f = S[n];
-      S[n] = function () {
-        var r = f(), C = r.s.split('<g class="part ').map(function (c, i) { return i ? '<g class="part ' + c : c; }), at = function (c, a) { return +(c.match('data-' + a + '="([-\\d.]+)"') || [0, 0])[1]; };
-        C.map(function (c, i) { return /class="sheet"/.test(c) && /class="hl"/.test(c) && !/<text/.test(c) && at(c, 'off') > 98 ? i : ''; }).filter(String).concat(m[n] || []).forEach(function (name) {
-          var i = typeof name === 'number' ? name : C.findIndex(function (c) { return c.indexOf('>' + name) >= 0 && /class="hl"/.test(c); }), top = typeof name === 'number' ? 14 : 62, g = i < 0 ? null : C[i].match(/<rect class="hl" x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"/), best = null;
-          if (!g) throw new Error('lazy: no card ' + name);
-          C.forEach(function (c, j) {
-            if (j === i || c.indexOf('<g class="part ') !== 0 || at(c, 'off') < 99) return;
-            var R = /(?:<(?:text|tspan)[^>]*? x="([-\d.]+)" y="([-\d.]+)")|(?:<rect(?! class="hl")[^>]*? x="([-\d.]+)" y="([-\d.]+)")|(?:cx="([-\d.]+)" cy="([-\d.]+)")|(?:d="M([-\d.]+)[, ]([-\d.]+))|(?:translate\(([-\d.]+)[ ,]([-\d.]+)\))/g, q, ok = false;
-            while ((q = R.exec(c))) { var v = q.slice(1).filter(function (z) { return z !== undefined; }).map(Number); if (v[0] > +g[1] + 4 && v[0] < +g[1] + +g[3] - 8 && v[1] > +g[2] + top && v[1] < +g[2] + +g[4] - 4) { ok = true; break; } }
-            if (ok && (!best || at(c, 'on') < best[0] || at(c, 'on') === best[0] && at(c, 'wait') < best[1])) best = [at(c, 'on'), at(c, 'wait')];
-          });
-          if (!best && top > 14) throw new Error('lazy: nothing in ' + name);
-          if (!best || best[0] < at(C[i], 'on')) return;
-          C[i] = C[i].replace(/data-on="[-\d.]+"/, 'data-on="' + best[0] + '"').replace(/data-wait="[-\d.]+"/, 'data-wait="' + Math.max(0, best[1] - 500) + '"');
-        });
-        r.s = C.join(''); return r;
-      };
-    });
-  };
+  // the pool, and a list of winners: rows = [[swimmer, number], ...]
+  t.POOL = { x: 366, y: 330, f: 1.16, U: 116, V: 78 };
+  t.JUDGE = { top: '#7FA3C7', topD: '#6487AB', hair: '#5A3A2A', cut: 'short', skin: '#C99B7C', skinD: '#B08566', wears: 'shirt', pants: '#4A5265', pantsD: '#3B4254' };
+  t.pool = function (now) { return t.room('SwimHall', t.POOL, t.o(0), { swim: 4 }) + t.person(t.JUDGE, 556, 566, 1.4, t.o(0, 0, now), { flip: 1 }) + t.pic('ClubTable', 510, 582, 1.4, t.o(0), {}, 40); };
+  t.race = function (x, y, w, v, op, md, kind) { return v.map(function (q, i) { var p = Object.assign({}, op, { wait: (typeof op.wait === 'string' ? t.L(op.on, op.wait) : op.wait || 0) + i * 160 }), p0 = Object.assign({}, p, { now: [] }); return t.chip(x + 20, y + 76 + i * 50, w - 40, '', kind || 'w', p, { h: 42 }) + t.medal(x + 48, y + 97 + i * 50, i + 1, p0) + t.txt(x + 80, y + 105 + i * 50, 'Swimmer ' + q[0], p0) + t.txt(x + w - 36, y + 105 + i * 50, q[1], p0, { a: 'end', s: t.bold }); }).join(''); };
   k.w = t;
+  // two columns of rules: [head line, reason, beat, word of the head, word of the reason]
+  k.dos = function (yes, no) {
+    var s = '', W = 532, X = [96, 652], Y = 110, HD = 56, H = 112;
+    [['Do', '#E3EFE3', yes], ['Do not', '#F6E9E3', no]].forEach(function (c, j) { var x = X[j], n = c[2].length;
+      s += part('<rect class="sheet" x="' + x + '" y="' + Y + '" width="' + W + '" height="' + (HD + n * H + 6) + '" rx="12"/><path d="M' + x + ',' + (Y + HD) + ' V' + (Y + 12) + ' a12,12 0 0 1 12,-12 H' + (x + W - 12) + ' a12,12 0 0 1 12,12 V' + (Y + HD) + ' Z" fill="' + c[1] + '"/>' + text(x + 28, Y + 37, c[0], B), KP({ on: j ? 1 : 0, wait: 0 }));
+      c[2].forEach(function (r, i) { var y = Y + HD + 4 + i * H; if (k.tw2(r[0], 24, 650) + 76 > W || k.tw(r[1]) + 76 > W) throw new Error('card too narrow: ' + r[0] + ' / ' + r[1]);
+        if (i) s += part('<path d="M' + (x + 24) + ',' + y + ' H' + (x + W - 24) + '" stroke="#E3E7EF" stroke-width="1.6"/>', KP({ on: j ? 1 : 0, wait: 0 }));
+        s += part('<rect class="hl' + (j ? ' hbad' : '') + '" x="' + (x + 10) + '" y="' + (y + 8) + '" width="' + (W - 20) + '" height="' + (H - 16) + '" rx="9"/>' + (j ? k.xmark(x + 36, y + 40) : k.tick(x + 35, y + 40)) + text(x + 62, y + 48, r[0], B), KP({ on: r[2], now: [r[2]], wait: r[3] })) + k.work.txt(x + 62, y + 82, r[1], { on: r[2], wait: r[4] }, { c: 'k' }); }); });
+    return s;
+  };
 })();

@@ -1,116 +1,126 @@
-/* Steps 1 to 9: six scores, the sort, the ten lines, two walkers, the dot product, similarity or distance, the swim hall, the wrong order, how many. */
+/* Steps 2 to 10: the issue and the log, the swimming competition (one time), the parts, the sum, the length, similarity or distance, the query, the test.
+   The numbers are real: nomic-embed-text on six pages, Postgres with pgvector. */
 (function () {
-  var k = KIT, S = k.S, t = k.w, o = t.o, L = t.L, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, B = t.B, NINA = k.CAST.Nina, tok = k.tok, P = PRO;
-  var TEAL = '#5E9698';
-  t.POOL = { x: 366, y: 330, f: 1.16, U: 116, V: 78 };
-  // a line of a list: text left, number right, its colour
-  t.li = function (x, y, w, a, b, kind, op) { return t.chip(x, y, w, a, kind, op, { h: 48 }) + t.txt(x + w - 16, y + 32, b, { on: op.on, wait: op.wait, off: op.off }, { a: 'end', s: t.bold }); };
+  var k = KIT, S = k.S, t = k.w, w = k.work, o = t.o, L = k.when, part = k.part, text = k.text, label = k.label, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, B = t.B, KP = t.KP, C = k.tokd, SEA = '#8DA3C4', LEAF = '#93AB90', G = { s: t.bold + ';fill:#4C7A57' }, BAD = { s: t.bold + ';fill:#8E4636' };
+  var H0 = function () { return [[0, { o: 0 }]]; };
 
-  // step 1: the help bot and its six documents
-  S[1] = function () {
-    var C = k.chatPlace({ name: 'Nina', app: 'Help bot', x: 236, y: 108, w: 394, h: 500 }), s = '', X = 700, W = 484;
-    var D = [['AutoPay runs 2 days before ...', '0.81', 1], ['Pay from a savings account ...', '0.55'], ['Debit card payments cost $3 ...', '0.52'], ['Payments after 8 pm post ...', '0.60'], ['A $30 late fee applies ...', '0.58'], ['The cafeteria serves lunch ...', '0.31', 2]];
-    s += t.person(NINA, 146, 470, 1.4, o(0, 0, ['1@nina', '5@nina', '7@nina']), { pose: 'phone' }, 'Nina') + C.win({ on: 0 }) + C.q(182, ['When does automatic', 'payment happen?'], o(1, '@when'));
-    s += t.paper(X, 108, W, 460, 'Six documents', TEAL, o(0, 0, ['2@six'])) + D.map(function (q, i) { return t.chip(X + 20, 184 + i * 61, W - 40, q[0], q[2] === 1 ? 'a' : 'w', o(2, L(2, '@documents') + i * 130, q[2] === 1 ? ['2@answer', '4@high'] : q[2] === 2 ? ['4@low', '5@worst'] : []), { h: 48 }) + t.txt(X + W - 36, 216 + i * 61, q[1], o(3, L(3, '@score') + i * 110), { a: 'end', s: t.bold }); }).join('');
-    s += C.a(300, ['The cafeteria serves', 'lunch from noon.'], o(5, '@worst', ['5@worst']), '#F4E2DD') + t.ltag('No error', 252, 420, o(6, '@error', ['6@error'])) + t.tag('How to find the right one?', 433, 478, o(7, '@find', ['7@find', 8])) + t.note(X, 604, 'Example scores', o(3, '@score'));
-    return { s: s };
-  };
-
-  // step 2: compare, sort, keep; the vectors of the page
+  // step 2: the issue, the page with the answer, the log of the search
   S[2] = function () {
-    var s = '', X = 480, W = 704, R = [['The cafeteria serves lunch.', '0.0  0.6  0.8', '0.36'], ['AutoPay runs 2 days before.', '0.6  0.8  0.0', '0.96'], ['Pay from a savings account.', '1.0  0.0  0.0', '0.80']];
-    s += t.msg(96, 116, ['When does automatic', 'payment happen?'], o(0, 0, ['1@question', '3@question']), { fill: '#DCE5F4' }) + t.net(232, 330, .72, 'm2', o(0, 0, ['3@model', '4@model']), 'Model') + t.ar('M232,200 V248', [232, 260], o(3, '@model'), NAVY, { a: 90 }) + t.ar('M232,440 V464', [232, 476], o(3, '@vector'), NAVY, { a: 90 }) + t.card(96, 490, 290, ['Vector', '0.8  0.6  0.0'], o(3, '@vector', ['3@vector', '3@numbers']));
-    s += t.paper(X, 112, W, 356, '', TEAL, o(0, 0, ['1@chunk'])) + t.txt(X + 26, 155, 'Chunk', o(0), B) + t.txt(X + 396, 155, 'Vector', o(4, '@vectors'), B) + t.txt(X + W - 26, 155, 'Score', o(1, '@compares'), { a: 'end', s: t.bold });
-    var row = function (r, y, op, no) { return t.chip(X + 20, y, W - 40, R[r][0], r === 1 ? 'a' : 'w', op, { h: 60 }) + t.txt(X + W - 40, y + 38, R[r][2], Object.assign({}, op, { on: Math.max(1, op.on), wait: op.on ? op.wait : L(1, '@compares') + no * 260, now: [] }), { a: 'end', s: t.bold }); };
-    s += [0, 1, 2].map(function (r, i) { return row(r, 194 + i * 84, o(0, 0, ['1@every'], '2@sorts'), i); }).join('') + [1, 2, 0].map(function (r, i) { return row(r, 194 + i * 84, o(2, '@sorts', r === 0 ? ['5@weak'] : ['2@best']), i); }).join('');
-    s += [1, 2, 0].map(function (r, i) { return t.txt(X + 396, 232 + i * 84, R[r][1], o(4, L(4, '@vectors') + i * 180)); }).join('');
-    s += t.no(X + 588, 392, o(5, '@drops')) + t.ltag('Best first', X, 516, o(2, '@sorts', ['2@sorts'])) + t.ltag('Weak: out', X + 190, 516, o(5, '@weak', ['5@weak'])) + t.note(X, 590, 'Example vectors with three numbers. A real one has hundreds.', o(3, '@vector'));
-    return { s: s, dy: 10 };
+    var s = '', X = 96, W = 640, Y = function (i) { return 470 + i * 34; };
+    s += w.issue(X, 106, W, 250, 'The bot does not know AutoPay', 48, { on: 0, now: ['2@issue'] }, { repo: 'bill-app / help-bot', by: 'support' }) + w.comment(X + 16, 236, W - 32, 'support', [['When does automatic payment happen?', 'I do not know.', { on: 2, now: ['2@bot'], wait: '@bot' }, '#8E4636']], { on: 2, wait: '@issue' });
+    s += w.paper(766, 106, 418, 150, 'autopay.md', LEAF, { on: 3, now: ['3@page', '3@answer'], wait: '@answer' }) + w.txt(790, 206, 'AutoPay runs 2 days', { on: 3, wait: '@answer' }) + w.txt(790, 238, 'before your due date.', { on: 3, wait: '@answer' });
+    s += w.who('Daniel', 976, 560, 2.5, { on: 0, now: [1, '3@daniel', '4@he', '6@he'] });
+    s += w.term(X, 380, W, 236, 'search.log', { on: 4, now: ['4@log'], wait: '@opens' });
+    ['question: When does automatic payment happen?', '1  0.458  cafeteria.md  The office cafeteria ...', '2  0.448  card-fee.md   Debit card payments ...', '3  0.433  accounts.md   You can pay from ...'].forEach(function (l, i) { s += w.cmd(X + 12, Y(i), W - 24, l, { on: 4, now: i === 1 ? ['4@lunch', '5@highest'] : [], wait: L(4, '@log', 0) + 200 + i * 180 }); });
+    s += part(label(0, 296, 'What does 0.458 mean?', null, { right: 1184 }), { on: 6, now: ['6@number'], wait: '@number' });
+    return { s: s, dy: 4 };
   };
 
-  // step 3: the lines that do the work
+  // step 3: a low time wins, and high points win
   S[3] = function () {
-    var s = '', X = 96, W = 690, K = tok.k, C = ['q = unit(embed(question))', 'scores = doc_vecs @ q', 'order = np.argsort(-scores)[:TOP_K]', K('for') + ' i ' + K('in') + ' order:', '    print(scores[i], DOCS[i])'], N = ['Vector', 'One score for each', 'Sort, keep the best', 'Show them'];
-    s += t.paper(X, 116, W, 310, 'The main lines, shortened', '#8793AC', o(0, 0, ['1@lines'])) + C.map(function (l, i) { return k.part('<rect class="hl" x="' + (X + 12) + '" y="' + (184 + i * 44) + '" width="' + (W - 24) + '" height="40" rx="8"/>' + k.mono(X + 26, 212 + i * 44, l), t.KP(o(0, 0, i === 2 ? ['3@sort'] : []))); }).join('');
-    N.forEach(function (q, i) { s += t.txt(850, 212 + i * 44, q, o(1, 300 + i * 260), B) + t.ar('M' + 800 + ',' + (204 + i * 44) + ' H826', [836, 204 + i * 44], o(1, 300 + i * 260)); });
-    s += t.win(X, 470, W, 130, 'A database', 'data', o(2, 0, ['2@database']), '#F6EBE7') + t.ok(140, 562, o(2, '@speed')) + t.txt(166, 570, 'Speed', o(2, '@speed'), B) + t.ok(340, 562, o(2, '@filters')) + t.txt(366, 570, 'Filters', o(2, '@filters'), B) + t.txt(530, 570, 'The same idea', o(2, '@idea'), B);
-    s += t.tag('Similarity search is a sort', 1000, 535, o(3, '@similarity', ['3@similarity', '3@sort']));
+    var s = t.pool(['2@you', '3@you']), X = 744, W = 440;
+    s += t.paper(X, 108, W, 236, 'Race: seconds', SEA, o(2, '@race', ['2@race', '4@times'])) + t.race(X, 108, W, [['2', '52'], ['1', '58'], ['3', '71']], { on: 2, wait: '@time', off: '4@high' }) + t.race(X, 108, W, [['3', '71'], ['1', '58'], ['2', '52']], { on: 4, wait: '@high' }, 0, 'bad');
+    s += t.paper(X, 372, W, 236, 'Diving: points', LEAF, o(3, '@diving', ['3@diving'])) + t.race(X, 372, W, [['5', '88'], ['4', '74'], ['6', '60']], { on: 3, wait: '@points' });
+    s += t.tag('Two kinds of numbers', 230, 520, o(1, '@two', ['1@two'])) + t.tag('Low wins', X + W - 74, 134, o(2, '@lowest', ['2@lowest'], '4@high')) + t.tag('Slowest first', X + W - 90, 134, o(4, '@high', ['5@slowest'])) + t.tag('High wins', X + W - 76, 398, o(3, '@highest', ['3@highest'])) + t.note(X, 634, 'Example numbers', o(2, '@time'));
     return { s: s };
   };
 
-  // step 4: two walkers go north-east
+  // step 4: three medals on a slow day, and the limit of the final
   S[4] = function () {
-    var M = { x: 372, y: 384, f: 1.16, U: 178, V: 106 }, s = '', w = function (u, v0, v1, c, op) { var a = t.at(M, u, v0), b = t.at(M, u, v1); return t.line('M' + a + ' L' + b, c, 5, op); }, tp = function (u, v0) { var a = t.at(M, u, v0); return a; };
-    var MANW = { top: '#8E9F66', topD: '#72824E', hair: '#5B4032', cut: 'short', wears: 'jumper', pants: '#5B6478', pantsD: '#4A5265', pose: 'walk' }, WOM = { top: '#8DA3C4', topD: '#6E86AB', hair: '#A0673F', cut: 'pony', wears: 'hoodie', pants: '#4F5668', pantsD: '#3E4556', pose: 'walk' };
-    s += k.part(k.under(M.x, M.y, M.U, M.V, M.f) + k.draw('CampMeadow', M.x, M.y, M.f, { store: 0 }), t.KP(o(0)));
-    s += w(-60, -92, -58, '#72824E', o(3, '@two')) + w(60, -92, 78, NAVY, o(3, '@ten'));
-    s += t.who(M, -60, -54, MANW, o(2, '@two', ['3@one']), {}) + t.who(M, 60, 80, WOM, o(3, '@other', ['3@other']), {}) + t.who(M, 60, -86, WOM, o(2, '@people', [], '3@other'), {});
-    var a = t.at(M, -60, -72), b = t.at(M, 60, -10);
-    s += t.tag('2 km', a[0] + 66, a[1] + 14, o(3, '@kilometers', ['3@two'])) + t.tag('10 km', b[0] + 86, b[1] + 20, o(3, '@ten', ['3@ten'])) + t.tag('The same direction', 372, 610, o(4, '@direction', ['4@same']));
-    var X = 800, y = 372, q = function (l, dx, dy, c, op) { var d = Math.hypot(dx, dy), ex = X + 40 + dx * l, ey = y + dy * l; return t.ar('M' + (X + 40) + ',' + y + ' L' + (ex - dx * 12) + ',' + (ey - dy * 12), [ex, ey], op, c, { a: Math.atan2(dy, dx) * 180 / Math.PI, w: 4 }); };
-    s += t.paper(X, 112, 384, 310, 'Two vectors', NAVY, o(0, 0, ['5@vector'])) + q(56, .83, -.55, '#72824E', o(5, '@like'));
-    s += t.ar('M' + (X + 70) + ',' + (y + 14) + ' L' + (X + 70 + 280 * .83 - 10) + ',' + (y + 14 - 280 * .55 + 7), [X + 70 + 280 * .83, y + 14 - 280 * .55], o(5, '@like'), NAVY, { a: -33.5, w: 4 });
-    s += t.ltag('Direction: the meaning', X, 466, o(6, '@direction', ['6@direction', '7@direction'])) + t.ltag('Length: not used', X, 518, o(6, '@length', ['6@length']));
-    s += t.ltag('1: the same direction', X, 570, o(8, '@one', ['8@same'])) + t.ltag('0: not related', X, 622, o(8, '@zero', ['8@zero'])) + t.tag('Cosine similarity', X + 266, 139, o(7, '@cosine', ['7@cosine']));
-    return { s: s };
+    var s = t.pool([]), X = 744, W = 440;
+    s += t.tag('A slow day', 230, 520, o(2, '@slow', ['2@slow', '4@slow']));
+    s += t.paper(X, 108, W, 236, 'Race: seconds', SEA, o(0, 0, ['1@medals'])) + [['3', '71'], ['1', '74'], ['5', '80']].map(function (q, i) { var y = 184 + i * 50; return t.chip(X + 20, y, W - 40, '', 'w', o(0), { h: 42 }) + t.txt(X + 80, y + 29, 'Swimmer ' + q[0], o(0)) + t.txt(X + W - 36, y + 29, q[1], o(0), { a: 'end', s: t.bold }) + t.medal(X + 48, y + 21, i + 1, o(1, L(1, '@three', 0) + i * 220, ['2@three'])); }).join('');
+    s += t.paper(X, 372, W, 186, 'National final', NAVY, o(3, '@national', ['3@final'])) + t.txt(X + 26, 470, 'Limit: faster than 60 seconds', o(3, '@limit'), B) + t.no(X + 40, 512, o(4, '@nobody')) + t.txt(X + 66, 520, 'Nobody goes to the final', o(4, '@nobody'), {});
+    return { s: s + t.note(X, 590, 'Example numbers', o(0)) };
   };
 
-  // step 5: the dot product
+  // step 5: the parts of the competition and the parts of the search
   S[5] = function () {
-    var s = '', X = 96, W = 560, OX = 770, OY = 560, Z = 116, v = function (a, b, c, op, wd) { var ex = OX + a * Z, ey = OY - b * Z, d = Math.hypot(a, b), ux = a / d, uy = -b / d; return t.ar('M' + OX + ',' + OY + ' L' + (ex - ux * 11) + ',' + (ey - uy * 11), [ex, ey], op, c, { a: Math.atan2(uy, ux) * 180 / Math.PI, w: wd || 4 }); };
-    s += t.paper(X, 112, W, 224, 'Dot product with the question [1, 0]', NAVY, o(0, 0, ['1@dot'])) + t.row(X, 220, W, 'A = [0.9, 0.1]', '', o(0)) + t.row(X, 290, W, 'B = [3, 3]', '', o(0, 0, ['4@long']));
-    s += t.txt(X + 210, 220, '1 × 0.9 + 0 × 0.1', o(2, '@multiplies')) + t.txt(X + W - 24, 220, '= 0.9', o(2, '@adds'), { a: 'end', s: t.bold }) + t.txt(X + 210, 290, '1 × 3 + 0 × 3', o(2, '@multiplies')) + t.txt(X + W - 24, 290, '= 3', o(2, '@adds'), { a: 'end', s: t.bold });
-    s += t.sheet(700, 112, 484, 500, o(0)) + t.line('M' + OX + ',' + OY + ' H1160 M' + OX + ',' + OY + ' V150', '#D3D8E3', 1.6, o(0)) + v(1.06, 0, '#8793AC', o(0), 5) + t.txt(OX + 90, OY + 36, 'question', o(0));
-    s += v(.9, .1, GREEN, o(0, 0, [], 5)) + t.txt(OX + 122, OY - 16, 'A', o(0, 0, [], 5), B) + v(3, 3, RED, o(0, 0, [], 5)) + t.txt(OX + 3 * Z - 50, OY - 3 * Z + 20, 'B', o(0, 0, [], 5), B);
-    s += t.tag('Long, so it wins', 1068, 440, o(4, '@win', ['4@long', '4@win'], 5)) + t.ltag('Rewards length', X, 382, o(3, '@rewards', ['3@rewards'])) + t.ltag('B points the wrong way', X + 220, 382, o(4, '@wrong', ['4@wrong']));
-    s += t.line('M' + (OX + Z) + ',' + OY + ' A' + Z + ',' + Z + ' 0 0 0 ' + OX + ',' + (OY - Z), '#8DA3C4', 2, o(5, 0), 1) + v(.994, .11, GREEN, o(5, '@give')) + t.txt(OX + 128, OY - 16, 'A', o(5, '@give'), B) + v(.707, .707, RED, o(5, '@give')) + t.txt(OX + 88, OY - 92, 'B', o(5, '@give'), B) + t.tag('Length 1', 1010, 440, o(5, '@length', ['5@one']));
-    s += t.paper(X, 420, W, 192, 'Normalized', GREEN, o(6, 0, ['6@normalizing'])) + t.row(X, 522, W, 'A', 'dot 0.99 = cosine 0.99', o(7, '@dot', ['7@same'])) + t.row(X, 576, W, 'B', 'dot 0.71 = cosine 0.71', o(7, '@cosine', ['7@same']));
-    s += t.tag('Once, then everywhere', 1010, 210, o(8, '@everywhere', ['8@everywhere']));
+    var s = '', X = 96, X2 = 560, y = function (i) { return 192 + i * 82; }, R = [['A race', 'One question', '', 1, '@race', '@question', '#D8E3F5'], ['A swimmer', 'One help page', '', 1, '@swimmers', '@pages', '#D8E3F5'], ['The time', 'Distance', 'how far away: low is good', 2, '@time', '@distance', '#DDE9F3'], ['The points', 'Similarity', 'how close: high is good', 3, '@points', '@similarity', '#DDEBDD'], ['Three medals', 'Top k', 'how many pages you keep', 4, '@medals', '@top', '#E7E0F1'], ['The limit', 'Threshold', 'how good a page must be', 5, '@limit', '@threshold', '#F0E6D6']];
+    s += w.txt(X + 20, 140, 'The competition', { on: 0 }, B) + w.txt(X2 + 24, 140, 'The search', { on: 0 }, B);
+    R.forEach(function (q, i) { var Y = y(i);
+      s += part('<rect class="hl" x="' + (X - 6) + '" y="' + (Y - 38) + '" width="332" height="76" rx="16"/><rect class="sheet" x="' + X + '" y="' + (Y - 32) + '" width="320" height="64" rx="12"/>' + text(X + 24, Y + 8, q[0]), KP({ on: i ? q[3] : 0, now: [q[3] + q[4]], wait: i ? q[4] : 0 }));
+      s += w.ar('M430,' + Y + ' H532', [544, Y], { on: q[3], wait: q[5] }) + part('<rect class="hl" x="' + (X2 - 6) + '" y="' + (Y - 38) + '" width="636" height="76" rx="16"/><rect x="' + X2 + '" y="' + (Y - 32) + '" width="624" height="64" rx="12" fill="' + q[6] + '"/>' + text(X2 + 24, Y + 8, q[1], B) + (q[2] ? text(X2 + 210, Y + 8, q[2]) : ''), KP({ on: q[3], now: [q[3] + q[5]], wait: q[5] })); });
     return { s: s };
   };
 
-  // step 6: two tools, two signs
+  // step 6: three numbers for each text, and the sum
   S[6] = function () {
-    var s = '', X = 96, Y = 664, W = 520, y = 330;
-    s += t.win(X, 124, W, 300, 'Python code', 'code', o(0, 0, ['3@python'])) + t.win(Y, 124, W, 300, 'Database', 'data', o(0, 0, ['5@database']), '#F6EBE7');
-    s += t.txt(X + 24, 218, 'Similarity', o(0), B) + t.scale(X + 60, y, 400, 1, o(0)) + t.tag('High is good', X + 400, 210, o(4, '@high', ['4@good'])) + t.txt(Y + 24, 218, 'Distance', o(0), B) + t.scale(Y + 60, y, 400, 0, o(0)) + t.tag('Low is good', Y + 400, 210, o(5, '@low', ['5@good']));
-    s += t.dot(X + 60 + 384, y, 11, NAVY, o(6, '@zero', ['6@chunk'])) + t.txt(X + 60 + 384, y - 30, '0.96', o(6, '@zero'), { a: 'middle', s: t.bold }) + t.dot(Y + 60 + 16, y, 11, NAVY, o(7, '@distance', ['7@distance'])) + t.txt(Y + 76, y - 30, '0.04', o(7, '@zero'), { a: 'middle', s: t.bold });
-    s += t.tag('It depends on the tool', 640, 566, o(2, '@depends', ['2@depends'])) + t.chip(X, 466, W, 'AutoPay runs 2 days before your due date.', 'a', o(6, 0, ['6@chunk']), { h: 50 }) + t.chip(Y, 466, W, 'AutoPay runs 2 days before your due date.', 'a', o(7, 0), { h: 50 }) + t.txt(640, 634, 'distance = 1 - similarity', o(7, L(7, '@four') + 200), { a: 'middle', s: t.bold });
-    return { s: s };
+    var s = '', D = k.d3, v = k.studio, X0 = 300, CW = 116, tr = {}, Q = ['0.8', '0.6', '0'], PG = [['Page A', ['0.6', '0.8', '0'], ['0.48', '0.48', '0'], '0.96', 5, '@page', 'mint'], ['Page B', ['1', '0', '0'], ['0.8', '0', '0'], '0.80', 6, '@page', 'sky'], ['Page C', ['0', '0.6', '0.8'], ['0', '0.36', '0'], '0.36', 6, '@page', 'slate']], y = [156, 292, 398, 504], svg = '';
+    var cell = function (id, q, c) { return v.solid(id, q, CW - 12, 58, c, { d: 28, fs: 26, r: 12 }); }, at = function (i, yy) { return { x: X0 + i * CW, y: yy, z: 0, rx: -15 }; };
+    s += w.txt(96, 164, 'Question', { on: 0 }, B) + w.txt(250, 164, 'When does automatic payment happen?', { on: 0, off: '2@list' }) + w.txt(710, 144, 'Each text is a vector', { on: 2, now: [], wait: '@vector' }, { c: 'k' }) + w.txt(710, 178, 'Example with 3 numbers', { on: 3, wait: '@three' }, { c: 'k' });
+    Q.forEach(function (q, i) { var id = 'n6q' + i; svg += cell(id, q, 'blue'); tr[id] = { 0: H0, 2: function () { return v.drop(at(i, y[0]), L(2, '@list', 0) + i * 160, 620, 110); }, 4: function () { var a = L(4, '@multiply', 0) + i * 420; return [[0, at(i, y[0])], [a, at(i, y[0]), v.IO], [a + 300, Object.assign(at(i, y[0]), { y: y[0] + 24, z: 50 }), v.IO], [a + 720, at(i, y[0])]]; } }; });
+    PG.forEach(function (p, r) {
+      s += w.txt(96, y[r + 1] + 8, p[0], { on: 3, now: [], wait: L(3, '@take', 0) + r * 120 }, B);
+      p[1].forEach(function (q, i) { var id = 'n6p' + r + i; svg += cell(id, q, p[6]); tr[id] = { 0: H0, 3: function () { return v.slide(at(i, y[r + 1]), L(3, '@take', 0) + r * 140 + i * 90, 620, 260); } }; if (!r) tr[id][4] = function () { var a = L(4, '@multiply', 0) + i * 420; return [[0, at(i, y[1])], [a, at(i, y[1]), v.IO], [a + 300, Object.assign(at(i, y[1]), { y: y[1] - 24, z: 50 }), v.IO], [a + 720, at(i, y[1])]]; }; });
+      s += w.txt(646, y[r + 1] + 8, p[2].join(' + '), { on: r ? 6 : 4, now: r ? [] : ['4@add'], wait: r ? L(6, r === 1 ? '@page' : '@only', 0) : '@add' }) + w.txt(912, y[r + 1] + 8, '=', { on: r ? 6 : 5, wait: r ? L(6, r === 1 ? '@zero' : '@only', 0) : '@zero' });
+      s += part('<rect class="hl" x="954" y="' + (y[r + 1] - 32) + '" width="112" height="64" rx="14"/><rect x="960" y="' + (y[r + 1] - 26) + '" width="100" height="52" rx="10" fill="' + (r ? '#E3E9F3' : '#DDEBDD') + '"/>' + text(1010, y[r + 1] + 9, p[3], { a: 'middle', s: t.bold }), KP({ on: r ? 6 : 5, now: r ? [] : ['5@zero', '7@page'], wait: r ? L(6, r === 1 ? '@zero' : '@only', 200) : '@zero' }));
+    });
+    s += v.scene(svg, { on: 0 }, 'n6', [2600, '32% 30%']) + part(label(1010, 580, 'Dot product'), { on: 7, now: ['7@dot'], wait: '@dot' }) + w.ok(1092, y[1], { on: 7, wait: '@closest' }) + w.ltag('Embedding model', 96, 598, { on: 2, now: ['2@model'], wait: '@model' });
+    return { s: s, go: D.play(tr, 7) };
   };
 
-  // the swim hall with Nina at the table
-  t.pool = function (now) { var R = t.POOL, s = t.room('SwimHall', R, o(0), { swim: 4 }); return s + t.person(NINA, 556, 566, 1.4, o(0, 0, now), { flip: 1 }) + t.pic('ClubTable', 510, 582, 1.4, o(0), {}, 40); };
-  t.race = function (x, y, w, v, op, md, kind) { return v.map(function (q, i) { var p = Object.assign({}, op, { wait: (typeof op.wait === 'string' ? L(op.on, op.wait) : op.wait || 0) + i * 160 }); return t.chip(x + 20, y + 76 + i * 50, w - 40, '', kind || 'w', p, { h: 42 }) + t.medal(x + 48, y + 97 + i * 50, i + 1, Object.assign({}, p, { now: [] })) + t.txt(x + 80, y + 105 + i * 50, 'Swimmer ' + q[0], Object.assign({}, p, { now: [] })) + t.txt(x + w - 36, y + 105 + i * 50, q[1], Object.assign({}, p, { now: [] }), { a: 'end', s: t.bold }); }).join(''); };
-  // step 7: times and points
+  // step 7: the long vector wins, then all vectors get the length one
   S[7] = function () {
-    var s = t.pool(['2@nina', '3@she', '4@she']), X = 744, W = 440;
-    s += t.tag('Swimming competition', 230, 520, o(0, 0, ['1@competition'])) + t.tag('Nina', 380, 606, o(2, '@nina', ['2@nina']));
-    s += t.paper(X, 108, W, 236, 'Race: seconds', '#8DA3C4', o(2, '@list', ['3@race', '5@times'])) + t.race(X, 108, W, [['2', '52'], ['1', '58'], ['3', '71']], { on: 3, wait: '@time', off: '5@high' }) + t.race(X, 108, W, [['3', '71'], ['1', '58'], ['2', '52']], { on: 5, wait: '@high' }, 0, 'bad');
-    s += t.paper(X, 372, W, 236, 'Diving: points', '#93AB90', o(2, '@winners', ['4@diving'])) + t.race(X, 372, W, [['5', '88'], ['4', '74'], ['6', '60']], { on: 4, wait: '@points' });
-    s += t.tag('Low wins', X + W - 74, 134, o(3, '@lowest', ['3@lowest'], '5@high')) + t.tag('Slowest first', X + W - 90, 134, o(5, '@high', ['5@slowest'])) + t.tag('High wins', X + W - 76, 398, o(4, '@highest', ['4@highest'])) + t.note(X, 634, 'Example numbers', o(3, '@time'));
-    return { s: s };
+    var D = k.d3, v = k.studio, s = '', tr = {}, O = [150, 500], U = 300, A = [['q', 'Question', .8, .6, 'blue'], ['a', 'Page A', .6, .8, 'mint'], ['b', 'Page B', 1, 0, 'sky']];
+    // a thick arrow from the point O: a long solid block, turned; its middle is half its length away from O
+    var ARM = function (i, len) { var q = A[i], g = Math.atan2(q[3], q[2]); return { x: O[0] + Math.cos(g) * U * len / 2, y: O[1] - Math.sin(g) * U * len / 2, z: 0, rx: 0, rz: -g * 180 / Math.PI }; };
+    var arm = function (id, i, len) { return v.solid(id, '', U * len, 24, A[i][4], { d: 26, r: 12 }); };
+    var TIP = function (i, len) { var q = A[i]; return [O[0] + q[2] * U * len, O[1] - q[3] * U * len]; }, nm = function (i, len, op, now) { var p = TIP(i, len); return part(label(0, i === 2 ? p[1] + 38 : p[1] - 26, A[i][1], null, i === 2 ? { right: p[0] + 10 } : { left: p[0] - 30 }), Object.assign({ now: now || [] }, op)); };
+    s += v.scene(v.shade('v7s', 460, 40, .14) + arm('v7q', 0, 1) + arm('v7a', 1, 1) + arm('v7b', 2, 1) + arm('v7l', 2, 2), { on: 0 }, 'v7', [2600, '36% 60%']);
+    s += nm(0, 1, { on: 0 }) + nm(1, 1, { on: 0 }) + nm(2, 1, { on: 0, off: '1@long' }) + nm(2, 2, { on: 1, off: '5@give', wait: '@long' }, ['1@page', '4@page']) + nm(2, 1, { on: 5, wait: '@one' });
+    var X = 830, R = [['Page A', '0.96', '0.96', 'mint'], ['Page B', '0.80', '1.60', 'sky']];
+    s += w.paper(X, 112, 354, 226, 'Dot product', NAVY, { on: 0, now: ['3@score'] }) + w.row(X, 218, 354, 'Page A', '0.96', { on: 0 }) + w.row(X, 268, 354, '', '0.80', { on: 0, off: '3@one' }) + w.row(X, 268, 354, '', '1.60', { on: 3, off: 6, now: ['3@one', '4@wins'], wait: '@one' }, { s: BAD.s }) + w.row(X, 268, 354, '', '0.80', { on: 6, wait: 0 }) + part(text(X + 24, 268, 'Page B'), KP({ on: 0 }));
+    s += part(text(X + 24, 316, 'Page B wins: it is long', { s: BAD.s }), KP({ on: 4, off: 6, wait: '@wins' })) + part(text(X + 24, 316, 'Page A wins again', G), KP({ on: 6, wait: '@direction' }));
+    s += w.card(X, 372, 354, ['Normalize', 'Each vector: length 1'], { on: 5, now: ['5@length', '5@normalizing'], wait: '@length' }) + w.card(X, 490, 354, ['Cosine similarity', 'Only the direction counts', '1: the same direction'], { on: 6, now: ['6@cosine', '7@one'], wait: '@cosine' });
+    s += w.tag('The same direction', 460, 590, { on: 2, off: '5@give', now: ['2@same'], wait: '@same' });
+    var P1 = ARM(2, 1), P2 = ARM(2, 2), small = function (p, z) { return Object.assign({}, p, { s: z }); };
+    tr.v7s = { 0: function () { return [[0, { x: O[0] + 190, y: O[1] + 26, z: -60 }]]; } };
+    [['v7q', 0], ['v7a', 1]].forEach(function (q) { tr[q[0]] = { 0: function () { return [[0, ARM(q[1], 1)]]; }, 6: function () { var a = L(6, '@direction', 0) + q[1] * 200, p = ARM(q[1], 1); return [[0, p], [a, p, v.IO], [a + 260, Object.assign({}, p, { z: 60 }), v.IO], [a + 640, p]]; } }; });
+    // the long one grows out of the short one, and goes back
+    tr.v7b = { 0: function () { return [[0, P1]]; }, 1: function () { var a = L(1, '@long', 0); return [[0, P1], [a + 700, P1], [a + 701, small(P1, .001)]]; }, 5: function () { var a = L(5, '@give', 0); return [[0, small(P1, .001)], [a + 700, small(P1, .001)], [a + 701, P1]]; } };
+    tr.v7l = { 0: H0, 1: function () { var a = L(1, '@long', 0); return [[0, Object.assign({}, P1, { s: .5, o: 0 })], [a, Object.assign({}, P1, { s: .5, o: 0 })], [a + 40, Object.assign({}, P1, { s: .5 }), v.IO], [a + 900, P2]]; }, 5: function () { var a = L(5, '@give', 0); return [[0, P2], [a, P2, v.IO], [a + 720, small(P1, .5)], [a + 740, small(P1, .001)], [a + 760, Object.assign({}, P1, { s: .001, o: 0 })]]; } };
+    return { s: s, go: D.play(tr, 7) };
   };
 
-  // step 8: the bot sorts the wrong way
+  // step 8: one page with two numbers, and two lists with the good end at the other side
   S[8] = function () {
-    var s = '', X = 250, W = 420, Y = 720, V = 464, R = [['The cafeteria ...', '0.64'], ['A savings account ...', '0.20'], ['AutoPay runs ...', '0.04']];
-    s += t.person(NINA, 156, 440, 1.4, o(0, 0, ['2@nina']), { pose: 'phone' }, 'Nina') + t.paper(X, 116, W, 262, '', RED, o(0, 0, ['1@distances'])) + t.txt(X + 26, 159, 'Chunk', o(0), B) + t.txt(X + W - 26, 159, 'number', o(0, 0, [], '4@distance'), { a: 'end', s: t.bold }) + t.txt(X + W - 26, 159, 'distance', o(4, '@distance'), { a: 'end', s: t.bold });
-    s += R.map(function (r, i) { return t.li(X + 20, 194 + i * 58, W - 40, r[0], r[1], i ? (i > 1 ? 'a' : 'w') : 'bad', o(1, L(1, '@high') + i * 200, i ? [] : ['2@worst'])); }).join('');
-    s += t.ltag('High to low', X, 424, o(1, '@high', ['1@high'])) + t.ltag('The worst comes first', X + 170, 424, o(2, '@worst', ['2@worst'])) + t.ltag('Nothing fails', X, 480, o(3, '@nothing', ['3@nothing']));
-    s += t.paper(Y, 116, V, 214, 'Clear names', NAVY, o(0, 0, ['4@name'])) + t.chip(Y + 24, 200, 200, 'distance', 'q', o(4, '@distance', ['4@distance']), { mid: 1 }) + t.txt(Y + 244, 229, 'low is good', o(4, '@distance')) + t.chip(Y + 24, 260, 200, 'similarity', 'a', o(4, '@similarity', ['4@similarity']), { mid: 1 }) + t.txt(Y + 244, 289, 'high is good', o(4, '@similarity'));
-    s += t.paper(Y, 366, V, 130, 'One place converts', '#8793AC', o(0, 0, ['5@convert'])) + t.mono(Y + 24, 466, 'similarity = 1 - distance', o(5, '@convert')) + t.tag('Read the sign, then sort', Y + V / 2, 560, o(6, '@read', ['6@read'])) + t.note(X, 610, 'Example distances', o(0));
+    var D = k.d3, v = k.studio, s = '', tr = {}, X = 96, W = 520, X2 = 664, PG = [['AutoPay', '0.74', '0.26'], ['Cutoff', '0.71', '0.29'], ['Late fee', '0.59', '0.41'], ['Bank', '0.57', '0.43'], ['Card', '0.55', '0.45'], ['Lunch', '0.54', '0.46']], y = function (i) { return 210 + i * 62; }, svg = '';
+    s += w.txt(X, 134, 'Similarity: high is good', { on: 0, now: [] }, B) + w.txt(X2, 134, 'Distance: low is good', { on: 2, now: [], wait: '@distance' }, B) + w.txt(X, 164, 'Your own code', { on: 1, wait: '@similarity' }, { c: 'k' }) + w.txt(X2, 164, 'A database', { on: 2, wait: '@database' }, { c: 'k' });
+    var row = function (id, q, n, c) { return v.solid(id, '<span style="display:inline-block;width:300px;text-align:left">' + q[0] + '</span><b>' + n + '</b>', 420, 50, c, { d: 34, fs: 24, r: 12 }); }, at = function (x, i) { return { x: x + 214, y: y(i), z: 0, rx: -14, ry: 0 }; };
+    PG.forEach(function (q, i) { var c = i ? 'white' : 'blue', j = 5 - i; svg += row('q8a' + i, q, q[1], i ? D.PALE : 'blue') + row('q8b' + i, q, q[2], i ? D.PALE : 'blue');
+      tr['q8a' + i] = { 0: H0, 1: function () { return v.slide(at(X, i), L(1, '@number', 0) + i * 130, 620, -260); } };
+      tr['q8b' + i] = { 0: H0, 2: function () { return v.slide(at(X2, j), L(2, '@distance', 0) + i * 130, 620, 260); } };
+      if (!i) { tr.q8a0[4] = tr.q8a0[6] = null; } });
+    var hop = function (p, a) { return [[0, p], [a, p, v.IO], [a + 260, Object.assign({}, p, { z: 60 }), v.IO], [a + 680, p]]; };
+    tr.q8a0[4] = function () { return hop(at(X, 0), L(4, '@autopay', 0)); }; tr.q8a0[6] = function () { return hop(at(X, 0), L(6, '@highest', 0)); }; tr.q8b0[5] = function () { return hop(at(X2, 5), L(5, '@distance', 0)); }; tr.q8b0[6] = function () { return hop(at(X2, 5), L(6, '@lowest', 0)); };
+    s += v.scene(svg, { on: 0 }, 'q8', [2600, '50% 40%']);
+    s += w.tag('distance = 1 − similarity', 640, 612, { on: 3, now: ['3@one', '5@distance'], wait: '@one' }) + w.tag('Best', X + 474, y(0) + 2, { on: 1, now: ['6@highest'], wait: '@high' }) + w.tag('Best', X2 + 474, y(5) + 2, { on: 2, now: ['6@lowest'], wait: '@low' }) + w.note(1184, 636, 'Real numbers, high to low', { on: 1, wait: '@number' }, 'end');
+    return { s: s, go: D.play(tr, 6) };
+  };
+
+  // step 9: the query, the result, one wrong word
+  S[9] = function () {
+    var s = '', X = 96, W = 600, y = function (i) { return 182 + i * 40; }, RX = 730, RW = 454, K = C.k;
+    var line = function (i, h, op, kind) { return w.src(X + 12, y(i), W - 24, i + 1, h, op, kind); };
+    s += w.ide(X, 106, W, 270, 'find_pages.py', { on: 0, now: ['1@query'] }, 'the search of the bot');
+    s += line(0, K('SELECT') + ' source,', { on: 0 }) + line(1, '       embedding &lt;=&gt; q ' + K('AS') + ' score', { on: 0, off: '5@real', now: ['2@distance', '2@score'] }) + line(1, '       embedding &lt;=&gt; q ' + K('AS') + ' distance', { on: 5, now: ['5@real'], wait: '@real' }) + line(2, K('FROM') + ' help_pages', { on: 0 });
+    s += line(3, K('ORDER BY') + ' score ' + K('DESC'), { on: 0, off: '5@takes', now: ['3@sorts', '3@high'] }) + line(3, K('ORDER BY') + ' distance', { on: 5, now: ['5@takes', '6@lowest'], wait: '@takes' }) + line(4, K('LIMIT') + ' ' + C.n('3'), { on: 0 });
+    s += w.term(RX, 106, RW, 200, 'Result, old query', { on: 4, now: ['4@largest'], wait: 0 }) + [['0.458  cafeteria.md', 1], ['0.448  card-fee.md'], ['0.433  accounts.md']].map(function (q, i) { return w.cmd(RX + 12, 176 + i * 38, RW - 24, q[0], { on: 4, now: q[1] ? ['4@lunch'] : [], wait: L(4, '@page', 0) + i * 150 }, q[1]); }).join('');
+    s += w.term(RX, 330, RW, 200, 'Result, new query', { on: 6, now: ['6@now'], wait: 0 }) + [['0.258  autopay.md', 1], ['0.290  cutoff.md'], ['0.412  late-fee.md']].map(function (q, i) { return w.cmd(RX + 12, 400 + i * 38, RW - 24, q[0], { on: 6, now: q[1] ? ['6@autopay', '6@lowest'] : [], wait: L(6, '@now', 0) + 200 + i * 150 }); }).join('');
+    s += w.card(X, 400, 288, ['&lt;=&gt; in Postgres', 'Cosine distance', 'Low is good'], { on: 2, now: ['2@cosine'], wait: '@postgres' }, GREEN) + w.card(X + 312, 400, 288, ['DESC', 'From high to low', 'Wrong for a distance'], { on: 3, now: ['3@high'], wait: '@high' }, RED);
+    s += part(label(0, 584, 'One word was wrong', null, { left: X }), { on: 5, now: ['5@word'], wait: '@word' }) + w.note(1184, 584, 'Real run with six pages', { on: 4, wait: '@page' }, 'end');
     return { s: s };
   };
 
-  // step 9: one or twenty
-  S[9] = function () {
-    var s = '', X = 96, Y = 664, W = 520, i;
-    s += t.txt(X, 140, 'Best first', o(0, 0, ['1@order']), B) + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { return t.chip(X + 130 + i * 62, 114, 50, String(i + 1), i < 3 ? 'a' : 'w', o(0), { mid: 1 }); }).join('') + t.txt(X + 746, 142, '...', o(0), B) + t.tag('How many go to the model?', 1030, 135, o(2, '@many', ['2@many']));
-    s += t.paper(X, 196, W, 212, 'Keep only one', RED, o(0, 0, ['3@one'])) + t.chip(X + 24, 274, 220, 'only chunk 1', 'a', o(0, 0, ['3@one'], '3@mistake'), { h: 48 }) + t.chip(X + 24, 274, 220, 'a wrong chunk', 'bad', o(3, '@mistake', ['3@mistake']), { h: 48 }) + t.no(X + 272, 298, o(3, '@mistake')) + t.txt(X + 24, 372, 'The answer is lost', o(3, '@loses'), B);
-    s += t.paper(Y, 196, W, 212, 'Keep twenty', RED, o(0, 0, ['4@twenty', '4@prompt'])); for (i = 0; i < 20; i++) s += t.chip(Y + 24 + (i % 10) * 48, 270 + (i > 9 ? 44 : 0), 40, '', i === 13 ? 'bad' : i ? 'w' : 'a', o(0, 0, i === 13 ? ['5@wrong'] : []), { h: 36 });
-    s += t.txt(Y + 24, 388, 'Each reply costs more', o(5, '@costs'), B) + t.txt(Y + 300, 388, 'A wrong one', o(5, '@wrong'), B);
-    s += t.paper(X, 444, 1088, 172, 'An answer that needs two', GREEN, o(0, 0, ['6@two'])) + t.chip(X + 24, 526, 500, 'The late fee is $30.', 'a', o(6, '@fee', ['6@fee']), { h: 52 }) + t.chip(X + 562, 526, 500, 'After 8 pm: the next business day.', 'a', o(6, '@time', ['6@time']), { h: 52 }) + t.txt(X + 543, 560, '+', o(6, '@time'), { a: 'middle', s: t.bold });
+  // step 10: the test, its failure, its pass, the pull request
+  S[10] = function () {
+    var s = '', X = 96, W = 664, y = function (i) { return 178 + i * 38; }, K = C.k, Q = C.s, RX = 784, RW = 400;
+    s += w.ide(X, 106, W, 210, 'test_find_pages.py', { on: 0, now: ['1@test'] }) + [['QUESTION = ' + Q('"When does automatic payment happen?"'), 0, ['2@question']], [K('def') + ' ' + C.f('test_the_right_page_comes_first') + '():', 0, []], ['    pages = search(QUESTION)', '@asks', ['2@asks']], ['    ' + K('assert') + ' pages[0][0] == ' + Q('"autopay.md"'), '@checks', ['2@checks']]].map(function (q, i) { return w.src(X + 12, y(i), W - 24, i + 1, q[0], { on: i > 1 ? 2 : 0, now: q[2], wait: q[1] }); }).join('');
+    s += w.term(X, 338, W, 262, '$ uv run pytest', { on: 3, wait: 0 }) + w.cmd(X + 12, 404, W - 24, 'old query', { on: 3, wait: '@old' }) + w.cmd(X + 12, 440, W - 24, "assert 'cafeteria.md' == 'autopay.md'", { on: 3, now: ['3@names'], wait: '@names' }, 1) + w.cmd(X + 12, 476, W - 24, '1 failed', { on: 3, now: ['3@fails'], wait: '@fails' }, 1) + w.cmd(X + 12, 526, W - 24, 'new query', { on: 4, wait: '@new' }) + w.cmd(X + 12, 562, W - 24, '1 passed', { on: 4, now: ['4@passes'], wait: '@passes' });
+    s += w.who('Daniel', 976, 262, 1.7, { on: 0, off: 5, now: [1] }) + w.pr(RX, 106, RW, 330, 'Sort by distance', 49, { on: 5, now: ['5@pull'], wait: 0 }) + part(text(RX + 22, 200, 'find_pages.py', B) + text(RX + 22, 312, 'test_find_pages.py', B), KP({ on: 5, now: [], wait: '@files' }));
+    s += part('<rect x="' + (RX + 22) + '" y="218" width="356" height="30" rx="6" fill="#FBE3DD"/><rect x="' + (RX + 22) + '" y="252" width="356" height="30" rx="6" fill="#DDF1E3"/>' + k.mono(RX + 32, 240, '- ORDER BY score DESC') + k.mono(RX + 32, 274, '+ ORDER BY distance') + '<rect x="' + (RX + 22) + '" y="328" width="356" height="30" rx="6" fill="#DDF1E3"/>' + k.mono(RX + 32, 350, '+ QUESTION = "When ..."'), KP({ on: 5, wait: '@files' }));
+    s += w.approved(RX + 24, 404, 'A teammate approved it', { on: 5, wait: '@teammate' }) + part(label(RX + RW / 2, 484, 'The test tells the reason'), { on: 5, now: ['5@reason'], wait: '@reason' });
     return { s: s };
   };
 })();

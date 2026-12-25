@@ -1,132 +1,120 @@
-/* Steps 1 to 10 */
+/* Steps 2 to 9: the changed line, two libraries (steps 3 and 4 only), what the model does, two directions, the label, run or rent, the length of a vector. */
 (function () {
-  var k = KIT, S = k.S, t = k.w6, L = t.L, part = k.part, draw = k.draw, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, RED = t.RED, KP = t.KP, at = t.at;
-  var R = { x: 372, y: 392, f: 1.5 }, SAM = k.CAST.Sam;
+  var k = KIT, S = k.S, t = k.w6, w = k.work, v = k.studio, d = k.d3, L = t.L, C = k.tokd, part = k.part, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, KP = w.KP, B = w.B, TEAL = '#5E9698', BLUE = '#8DA3C4', VIO = '#84749B';
+  var gone = { x: 640, y: 300, o: 0 };
 
-  // the two sides: the questions and the pages, each with its model
-  var side = function (y, a, id, o, c) { return t.block(676, y, 200, 60, a, c, o) + t.go('M886,' + (y + 30) + ' H966', [980, y + 30], o); };
-
-  // step 1: the change on one side
-  S[1] = function () {
-    var s = '', C = k.chatPlace({ name: 'Sam', app: 'Help bot', x: 230, y: 112, w: 390, h: 480, nx: 150, ny: 440 });
-    s += C.win({ on: 0 }) + C.who({ on: 0, now: ['1@sam'] }) + C.q(184, ['What is the late fee?'], { on: 1, wait: '@bot' });
-    s += t.card(250, 262, 340, ['Late fees', 'the right help page'], { on: 2, now: ['2@page'], wait: '@finds' }, GREEN);
-    s += side(150, 'Questions', 'q', { on: 3, now: [], wait: '@teammate' }, t.USER) + t.model(1072, 180, .8, 'a1', { on: 3, off: '5@questions', now: ['3@model', '4@model'], wait: '@model' }, 'Model A');
-    s += side(400, 'Help pages', 'p', { on: 3, now: [], wait: '@teammate' }, t.BOT) + t.model(1072, 430, .8, 'b1', { on: 3, now: ['3@model', '4@model', '5@pages'], wait: '@model' }, 'Model A');
-    s += t.tag(0, 326, 'Text into numbers', { on: 4, now: ['4@numbers'], off: '5@questions', wait: '@turns' }, { left: 676 });
-    s += t.model(1072, 180, .8, 'c1', { on: 5, now: ['5@questions'], wait: '@questions' }, 'Model B') + t.tag(0, 326, 'Changed only here', { on: 5, now: ['5@questions'], wait: '@questions' }, { left: 676, from: [776, 306], to: [776, 214] });
-    return { s: s };
-  };
-
-  // step 2: the wrong page, and no error
+  // step 2: the issue, the diff, the two lines that are different
   S[2] = function () {
-    var s = '', C = k.chatPlace({ name: 'Sam', app: 'Help bot', x: 230, y: 112, w: 390, h: 480, nx: 150, ny: 440 });
-    s += C.win({ on: 0 }) + C.who({ on: 0 }) + C.q(184, ['What is the late fee?'], { on: 0 });
-    s += t.card(250, 262, 340, ['AutoPay', 'the wrong help page'], { on: 1, now: ['1@wrong'], wait: '@finds' }, RED) + t.note(250, 386, 'Example', { on: 1, wait: '@finds' });
-    s += t.card(690, 150, 494, ['Tests', 'all green'], { on: 2, now: ['2@test'], wait: '@test' }, GREEN) + t.mark(1140, 197, 'ok', { on: 2, wait: '@test' });
-    s += t.card(690, 268, 494, ['Errors', 'none'], { on: 2, now: ['2@error'], wait: '@error' }, GREEN);
-    s += t.card(690, 414, 494, ['The question', 'What must stay the same?'], { on: 3, now: ['3@same', '4@question'], wait: '@what' });
-    return { s: s };
+    var s = '', X = 254, W = 418, R = 700, V = 484, y = function (i) { return 356 + i * 38; };
+    s += w.who('Sam', 150, 350, 2, { on: 0, now: ['1@sam', '3@sam'] });
+    s += w.issue(X, 106, W, 284, 'Bot reads wrong pages', 214, { on: 2, now: ['2@issue'], wait: '@issue' }, { repo: 'bill-app / help-bot', by: 'yesterday' }) + w.comment(X + 16, 240, W - 32, 'support', [['Asked', 'Can I skip the late fee?', { on: 2, wait: '@says' }], ['Page used', 'Debit card', { on: 2, now: ['2@wrong'], wait: '@wrong' }, '#8E4636']], { on: 2, wait: '@github' });
+    s += w.term(R, 106, V, 170, 'Terminal', { on: 3, now: ['3@compares'], wait: '@tests' }) + w.cmd(R + 12, 178, V - 24, '$ uv run pytest -q', { on: 3, wait: '@tests' }) + w.cmd(R + 12, 214, V - 24, '18 passed', { on: 3, now: ['3@pass'], wait: '@pass' }) + w.cmd(R + 12, 250, V - 24, '$ git diff HEAD~1 config.toml', { on: 3, now: ['3@compares'], wait: '@compares' });
+    s += w.ide(R, 292, V, 306, 'config.toml', { on: 3, wait: '@version' }, 'the last change');
+    [['[pages]', 1, 0, 3], ['model = ' + C.s('"nomic-embed-text"'), 2, 0, 3, ['5@pages', '5@old']], ['', 3, 0, 3], ['[questions]', 4, 0, 3], ['model = ' + C.s('"nomic-embed-text"'), 5, 'del', 3, ['4@another']], ['model = ' + C.s('"embeddinggemma-2"'), 5, 'add', 4, ['4@new', '4@name']]].forEach(function (q, i) { if (q[0]) s += w.src(R + 12, y(i) + 14, V - 24, q[1], q[0], { on: q[3], now: q[4] || [], wait: q[3] === 4 ? '@new' : '@version' }, q[2]); });
+    s += part(label(X + W / 2, 440, 'Two different names'), { on: 5, now: ['5@old'], wait: '@old' }) + w.note(X, 634, 'Example names and numbers', { on: 2, wait: '@says' });
+    return { s: s, dy: 6 };
   };
 
-  // step 3: from a text to an arrow
+  // step 3: one number in two libraries
   S[3] = function () {
-    var s = '', c = [560, 452], q = 168, e = function (d) { return t.tip(c[0], c[1], q, d); }, a = e(22), b = e(44), z = e(152);
-    s += t.block(96, 130, 330, 60, 'Can I skip the late fee?', t.USER, { on: 0, now: ['1@text'] }) + t.go('M436,160 H474', [488, 160], { on: 1, wait: '@reads' }) + t.model(560, 158, .66, 'n3', { on: 0, now: ['1@model'] });
-    s += t.go('M632,160 H676', [690, 160], { on: 1, wait: '@returns' }) + part('<rect class="hl" x="696" y="123" width="374" height="74" rx="13"/><rect class="sheet" x="702" y="130" width="362" height="60" rx="9"/>' + k.mono(722, 168, '[0.12, -0.40, 0.33, …]'), KP({ on: 1, now: ['1@vector', '1@numbers'], wait: '@returns' })) + t.note(702, 218, '768 numbers in all', { on: 1, wait: '@numbers' });
-    s += t.plot(c[0], c[1], q, { on: 0 }) + t.vec(c[0], c[1], q, 22, 1, NAVY, { on: 2, wait: '@arrow' });
-    s += t.tag(0, a[1], 'Can I skip the late fee?', { on: 2, now: ['2@arrow', '4@question'], wait: '@arrow' }, { left: a[0] + 20 });
-    s += t.vec(c[0], c[1], q, 44, 1, '#5E86B0', { on: 3, wait: '@similar' }) + t.tag(0, b[1] - 10, 'The page about the late fee', { on: 3, now: ['3@similar', '4@page'], wait: '@similar' }, { left: b[0] + 20 });
-    s += t.vec(c[0], c[1], q, 152, 1, RED, { on: 5, wait: '@automatic' }) + t.tag(0, z[1], 'When does AutoPay run?', { on: 5, now: ['5@somewhere'], wait: '@automatic' }, { right: z[0] - 18 });
-    return { s: s };
-  };
-
-  // step 4: the shelves of the library
-  S[4] = function () {
-    var s = '', X = 706, W = 478, p = at(R, 6, 2);
-    s += t.room(R, { on: 0 }, t.TOWN, ['1@library']) + t.fig(R, 6, 2, { on: 1, now: ['1@sam'], wait: '@sam' }, SAM) + t.tag(p[0], p[1] + 36, 'Sam', { on: 1, now: ['1@sam'], wait: '@sam' });
-    s += t.ring(R, 1, { on: 3, off: '3@cook', wait: '@pipes' }) + t.ring(R, 2, { on: 3, off: 4, wait: '@cook' });
-    s += t.paper(X, 118, W, 246, 'Library of the town', '#8E9F66', { on: 2, now: ['2@shelf'], wait: '@number' }) + t.row(X, 212, W, 'Shelf 10', 'garden', { on: 2, wait: '@shelf' }) + t.row(X, 264, W, 'Shelf 20', 'pipes and taps', { on: 3, now: ['3@pipes'], wait: '@pipes' }) + t.row(X, 316, W, 'Shelf 40', 'cook books', { on: 3, now: ['3@cook'], wait: '@cook' });
-    s += t.block(X, 408, 120, 56, 'text', t.USER, { on: 4, wait: '@texts' }) + t.go('M' + (X + 128) + ',436 H' + (X + 158), [X + 170, 436], { on: 4, wait: '@model' }) + t.model(X + 232, 434, .58, 'n4', { on: 4, now: ['4@model'], wait: '@model' }) + t.go('M' + (X + 294) + ',436 H' + (X + 322), [X + 334, 436], { on: 4, wait: '@place' }) + t.block(X + 342, 408, 136, 56, 'its place', t.BOT, { on: 4, now: ['4@place'], wait: '@place' });
-    s += t.card(X, 510, W, ['A place of 768 numbers', 'No list explains each of them'], { on: 5, now: ['5@numbers'], wait: '@hundreds' }, RED) + t.note(96, 622, 'Example numbers', { on: 2, wait: '@number' });
-    return { s: s };
-  };
-
-  // step 5: an arrow from another model
-  S[5] = function () {
-    var s = '', c = [820, 340], q = 196, A = [24, 48, 72], e = function (d) { return t.tip(c[0], c[1], q, d); };
-    s += t.paper(96, 118, 280, 330, 'Help pages', '#7FA287', { on: 0, now: ['1@pages'] });
-    s += [0, 1, 2].map(function (i) { return t.block(120, 196 + i * 80, 232, 62, 'chunk ' + (i + 1), t.BOT, { on: 1, now: ['1@chunks'], wait: L(1, '@pieces') + i * 180 }); }).join('');
-    s += t.plot(c[0], c[1], q, { on: 0 }) + t.go('M386,280 H596', [610, 280], { on: 1, wait: '@vector' }) + t.tag(498, 244, 'Model A', { on: 1, now: ['2@model'], wait: '@vector' });
-    s += A.map(function (d, i) { return t.vec(c[0], c[1], q, d, 1, '#7FA287', { on: 1, wait: L(1, '@vector') + i * 180 }); }).join('');
-    s += t.block(96, 500, 280, 60, 'What is the late fee?', t.USER, { on: 3, now: ['3@question'], wait: '@question' }) + t.go('M386,530 H596', [610, 530], { on: 3, wait: '@model' }, RED) + t.tag(498, 494, 'Model B', { on: 3, now: ['3@model'], wait: '@model' });
-    s += t.vec(c[0], c[1], q, 214, 1, RED, { on: 3, wait: '@points' }) + t.tag(0, 572, 'No chunk is here', { on: 3, now: ['3@nothing'], off: 5, wait: '@nothing' }, { left: 730 });
-    s += t.card(1036, 118, 148, ['Scores', 'only noise'], { on: 4, now: ['4@noise'], wait: '@scores' }, RED);
-    s += t.tag(0, 610, 'Compare only vectors of the same model', { on: 5, now: ['5@same'], wait: '@comparable' }, { left: 610 });
-    return { s: s };
-  };
-
-  // step 6: the same number in two libraries
-  S[6] = function () {
-    var s = '', C = { x: 288, y: 372, f: 1.02 }, T = { x: 992, y: 372, f: 1.02 }, m = [640, 420];
-    var c4 = t.shelf(C, 2, 84), t4 = t.shelf(T, 2, 84);
-    s += t.fig({ x: 640, y: 462, f: 1.3 }, 0, 0, { on: 0, now: ['1@sam', '3@he'] }, SAM) + t.tag(640, 502, 'Sam', { on: 0, now: ['1@sam'] }) + t.tag(640, 322, 'The tap drips', { on: 1, now: ['1@tap'], off: 2, wait: '@tap' });
-    s += t.room(C, { on: 0 }, Object.assign({ fs: 20 }, t.CITY), ['2@library']) + t.tag(C.x, 574, 'City library', { on: 2, now: ['2@city'], off: 6, wait: '@catalogue' });
-    s += t.ring(C, 2, { on: 2, wait: '@good' }) + t.tag(0, 134, 'Shelf 40: pipes and taps', { on: 2, now: ['2@forty'], wait: '@good' }, { left: 230, from: [c4[0] + 16, 154], to: [c4[0] + 16, c4[1]] });
-    s += part('<rect class="hl" x="597" y="285" width="86" height="66" rx="10"/><rect class="sheet" x="604" y="292" width="72" height="52" rx="6"/>' + text(640, 326, '40', { a: 'middle', s: t.bold }), KP({ on: 2, now: ['2@forty', '3@number'], wait: '@forty' })) + t.go('M484,318 H580', [594, 318], { on: 2, wait: '@forty' });
-    s += t.room(T, { on: 0 }, Object.assign({ fs: 20 }, t.TOWN), ['3@town']) + t.tag(T.x, 574, 'Library of his town', { on: 3, now: ['3@town'], off: 6, wait: '@library' }) + t.go('M688,318 H784', [798, 318], { on: 3, wait: '@number' });
-    s += t.ring(T, 2, { on: 4, wait: '@shelf' }) + t.tag(0, 134, 'Shelf 40: cook books', { on: 4, now: ['4@cook'], wait: '@shelf' }, { right: 1184, from: [t4[0] + 16, 154], to: [t4[0] + 16, t4[1]] });
+    var s = '', G = { x: 288, y: 372, f: 1.02 }, T = { x: 992, y: 372, f: 1.02 }, c4 = t.shelf(G, 2, 84), t4 = t.shelf(T, 2, 84);
+    s += t.fig({ x: 640, y: 462, f: 1.3 }, 0, 0, { on: 0, now: ['1@sam', '3@he'] }, k.CAST.Sam) + t.tag(640, 502, 'Sam', { on: 0, now: ['1@sam'] });
+    s += t.room(G, { on: 0 }, Object.assign({ fs: 20 }, t.CITY), ['1@libraries', '2@library']) + t.tag(G.x, 574, 'City library', { on: 2, now: ['2@city'], wait: '@city' }) + t.ring(G, 2, { on: 2, wait: '@stands' }) + t.tag(0, 134, 'Shelf 40: water taps', { on: 2, now: ['2@forty'], wait: '@stands' }, { left: 230, from: [c4[0] + 16, 154], to: [c4[0] + 16, c4[1]] });
+    s += part('<rect class="hl" x="597" y="285" width="86" height="66" rx="16"/><rect class="sheet" x="604" y="292" width="72" height="52" rx="6"/>' + text(640, 326, '40', { a: 'middle', s: t.bold }), KP({ on: 2, now: ['2@forty', '3@forty', '5@number'], wait: '@forty' })) + t.go('M484,318 H580', [594, 318], { on: 2, wait: '@forty' });
+    s += t.room(T, { on: 0 }, Object.assign({ fs: 20 }, t.TOWN), ['1@libraries', '3@town']) + t.tag(T.x, 574, 'Library of his town', { on: 3, now: ['3@town'], wait: '@town' }) + t.go('M688,318 H784', [798, 318], { on: 3, wait: '@walks' });
+    s += t.ring(T, 2, { on: 4, wait: '@shelf' }) + t.tag(0, 134, 'Shelf 40: cook books', { on: 4, now: ['4@cook'], wait: '@cook' }, { right: 1184, from: [t4[0] + 16, 154], to: [t4[0] + 16, t4[1]] });
     s += t.tag(640, 622, 'Each library has its own system', { on: 5, now: ['5@system'], wait: '@system' });
-    s += t.tag(C.x, 574, 'Model of the question', { on: 6, now: ['6@question'], wait: '@question' }, { icon: 'model' }) + t.tag(T.x, 574, 'Model of the pages', { on: 6, now: ['6@pages'], wait: '@pages' }, { icon: 'model' });
-    s += t.note(96, 632, 'Example numbers', { on: 2, wait: '@forty' });
     return { s: s };
   };
 
-  // a text with its label in front
-  var lab = function (y, l, s, c, on, w, o, n) { return part('<rect class="hl" x="90" y="' + (y - 6) + '" width="280" height="72" rx="13"/><rect x="96" y="' + y + '" width="268" height="60" rx="8" fill="' + t.RULE[0] + '" stroke="' + t.RULE[1] + '" stroke-width="1.6"/>' + k.mono(114, y + 38, l), KP({ on: on, wait: w, now: n })) + t.block(376, y, 440, 60, s, c, o); };
+  // step 4: the parts and their names
+  S[4] = function () {
+    var s = '', X = 85, W = 1099, M = 634, Y = 112, H = 118, R = [['A library with its own system', 'Embedding model', 'It gives each text a place', 2, '@library', '@embedding', 'model'], ['The number of a shelf', 'Vector', 'The list of numbers of one text', 3, '@number', '@vector', 'data'], ['Two libraries', 'Two models', 'One for pages, one for questions', 4, '@libraries', '@models', 'model']];
+    s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (58 + 3 * H) + '" rx="12"/><path class="rule" d="M' + X + ',' + (Y + 58) + ' h' + W + '"/>' + text(X + 28, Y + 38, 'In the story', B) + text(M + 40, Y + 38, 'In the help bot', B), KP({ on: 0 }));
+    R.forEach(function (r, i) { var y = Y + 58 + i * H; s += (i ? part('<path class="rule" d="M' + (X + 24) + ',' + y + ' h' + (W - 48) + '"/>', KP({ on: 0 })) : '');
+      s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y + 24) + '" width="430" height="70" rx="9"/>' + text(X + 28, y + 67, r[0]), KP({ on: 0, now: [r[3] + r[4]] })) + part('<rect class="hl" x="' + (M + 22) + '" y="' + (y + 12) + '" width="516" height="94" rx="9"/>' + text(M + 40, y + 52, r[1], B) + k.icon(r[6], M + 508, y + 58), KP({ on: r[3], now: [r[3] + r[5]], wait: r[5] })) + w.txt(M + 40, y + 86, r[2], { on: r[3], wait: r[5] + '+400' }, { c: 'k' }) + w.ar('M546,' + (y + 59) + ' H' + (M - 12), [M, y + 59], { on: r[3], now: [r[3] + r[5]], wait: r[5] }); });
+    s += part(label(0, 588, 'Different: nobody can explain each number', null, { left: X }), { on: 5, now: ['5@nobody'], wait: '@nobody' });
+    return { s: s, dy: 6 };
+  };
 
-  // step 7: the two labels
+  // step 5: a text goes into the box of glass, a row of numbers comes out
+  S[5] = function () {
+    var s = '', G = { x: 632, y: 232, rx: -10, ry: -16 }, N = ['0.010', '0.007', '−0.163', '...'], out = function (i) { return { x: 880 + i * 92, y: 232, rx: -10, ry: -16, z: 0 }; }, IN = { x: 205, y: 232, rx: -10, ry: -16 }, MID = v.on(G, { x: 0, y: 0, z: -40 }), BAR = function (y) { return { x: 470, y: y, rx: -12, ry: -9 }; }, ch = function (i) { return { x: 205, y: 172 + i * 62, rx: -10, ry: -16 }; };
+    s += part(label(632, 372, 'Embedding model'), { on: 1, now: ['1@embedding', '3@smaller'], wait: '@embedding' }) + part(label(205, 372, 'Text'), { on: 1, now: ['1@text'], wait: '@text' }) + part(label(1018, 372, 'Vector: 768 numbers'), { on: 1, now: ['1@vector', '2@seven'], wait: '@vector' });
+    s += w.txt(96, 466, '3 words', { on: 2, wait: '@words' }) + w.txt(96, 536, '3 paragraphs', { on: 2, wait: '@paragraphs' }) + part(label(470, 598, 'Always the same length'), { on: 2, now: ['2@paragraphs'], wait: '@paragraphs+500' });
+    s += w.card(742, 424, 442, ['It writes no words', 'Much smaller than a chat model'], { on: 3, now: ['3@writes', '3@smaller'], wait: '@writes' }, VIO) + w.card(742, 534, 442, ['Same text, same vector', 'So make it one time, and save it'], { on: 4, now: ['4@same', '4@saves'], wait: '@same' }, GREEN);
+    s += v.scene(v.glass('g5', 268, 212, '<svg class="a" style="left:-110px;top:-95px;overflow:visible;transform:translateZ(-52px)" width="220" height="190" viewBox="-110 -95 220 190">' + k.net('net5') + '</svg>', { d: 104, r: 30, e: 9, step: 5 }) + d.piece('t5', 190, 116, 30, 16, 'violet', '<div class="a" style="inset:0;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:650;color:#2A2147"><span class="t">Help page</span></div>') + [0, 1, 2].map(function (i) { return v.solid('c5' + i, 'Chunk ' + (i + 1), 170, 48, 'violet', { d: 26, fs: 22 }); }).join('') + N.map(function (q, i) { return v.solid('n5' + i, q, 84, 74, 'sky', { d: 30, fs: 22 }); }).join('') + v.solid('b5a', '768 numbers', 400, 42, 'sky', { d: 30, fs: 22 }) + v.solid('b5b', '768 numbers', 400, 42, 'sky', { d: 30, fs: 22 }), { on: 0 }, 'g5c', d.CAM);
+    var put = function (id, y, P) { v.move(id, false, [[0, y ? P : Object.assign({}, P, { o: 0 })]]); };
+    return { s: s, dy: 6, go: d.go(5, function (n) { put('g5', 1, G); put('t5', n < 5, IN); [0, 1, 2].forEach(function (i) { put('c5' + i, n >= 5, ch(i)); }); N.forEach(function (q, i) { put('n5' + i, n >= 1, out(i)); }); put('b5a', n >= 2, BAR(460)); put('b5b', n >= 2, BAR(530)); }, {
+      1: function () { var a = L(1, '@text', 0), b = Math.max(a + 1500, L(1, '@vector', 100)); v.move('g5', true, [[0, Object.assign({}, G, { ry: -52, z: -160 }), v.OUT], [1100, G]]);
+        // the text goes through the box and comes back to its place, the numbers come out at the other side
+        v.move('t5', true, [[0, Object.assign({}, IN, { x: IN.x - 90, o: 0 })], [200, Object.assign({}, IN, { x: IN.x - 90, o: 0 }), v.OUT], [700, IN], [a, IN, v.IO], [a + 900, Object.assign({}, MID, { s: .8 }), v.IO], [a + 1300, Object.assign({}, MID, { s: .8 }), v.IO], [a + 2200, IN]]);
+        N.forEach(function (q, i) { var Z = out(i), M = Object.assign({}, MID, { s: .5, o: 0 }), c = b + i * 170; v.move('n5' + i, true, [[0, M], [c, M, v.OUT], [c + 120, Object.assign({}, MID, { s: .6 }), v.OUT], [c + 800, Z]]); }); },
+      2: function () { v.move('b5a', true, v.slide(BAR(460), L(2, '@words', 0), 620, -260)); v.move('b5b', true, v.slide(BAR(530), L(2, '@paragraphs', 0), 620, -260)); },
+      5: function () { var a = L(5, '@cut', 0); v.move('t5', true, [[0, IN], [a, IN, v.IO], [a + 260, Object.assign({}, IN, { z: 60 })], [a + 261, Object.assign({}, IN, { z: 60, s: .001 })]]); [0, 1, 2].forEach(function (i) { var A = Object.assign({}, IN, { y: IN.y + (i - 1) * 42, z: 60 }); v.move('c5' + i, true, [[0, Object.assign({}, A, { o: 0 })], [a + 259, Object.assign({}, A, { o: 0 })], [a + 260, A, v.OUT], [a + 900, ch(i)]]); }); N.forEach(function (q, i) { var Z = out(i), b = L(5, '@own', 0) + i * 90; v.move('n5' + i, true, [[0, Z], [b, Z, v.IO], [b + 220, Object.assign({}, Z, { y: Z.y - 18 }), v.IO], [b + 480, Z]]); }); }
+    }) };
+  };
+
+  // step 6: the floor of the opening. One model points to the right page, another model does not
+  S[6] = function () {
+    var P = { x: 890, y: 392, rx: 56, s: .82 }, F = d.floor('f6', P, d.arrow('f6a', 330, 38, 'blue') + d.arrow('f6b', 330, 38, 'clay')), s = '', X = 85, W = 432, g0 = F.deg(0), g1 = 12, R = [['Late fees', '0.83', '0.1'], ['AutoPay', '0.57', '0.1'], ['Your PIN', '0.44', '0.0'], ['Debit card', '0.41', '0.2']];
+    s += w.paper(X, 112, W, 262, 'Score of each chunk', NAVY, { on: 3, now: ['3@score'], wait: '@score' }) + R.map(function (q, i) { return w.row(X, 208 + i * 44, W, q[0], '', { on: 3, now: i ? [] : ['3@higher'], wait: L(3, '@score', 0) + i * 160 }) + part(text(X + W - 24, 208 + i * 44, q[1], { a: 'end', s: w.bold }), KP({ on: 3, off: '6@score', wait: L(3, '@score', 0) + 200 + i * 160 })) + part(text(X + W - 24, 208 + i * 44, 'noise', { a: 'end', c: 'badt' }), KP({ on: 6, wait: '@score+450' })); }).join('');
+    s += part(label(0, 134, 'Can I skip the late fee?', null, { left: 754 }), { on: 2, now: ['2@question'], wait: '@question' });
+    s += w.card(X, 398, W, ['Old model: 768 numbers', 'New model: 768 numbers'], { on: 5, now: ['5@both', '5@compare'], wait: '@both' }, BAD) + part(label(0, 538, 'Same length: no error', null, { left: X }), { on: 5, now: ['5@still'], wait: '@still' });
+    s += w.chip(X, 580, 632, 'ERROR: different vector dimensions 768 and 1536', { on: 7, now: ['7@error'], wait: '@another' });
+    s += part(label(960, 614, 'One model'), { on: 2, off: 4, now: ['2@model'], wait: '@model' }) + part(label(960, 614, 'Another model'), { on: 4, now: ['4@another'], wait: '@another+400' });
+    s += v.scene(F.html, { on: 0 }, 'f6c', d.CAM);
+    var A = function (r, o) { return F.arrow(r, o ? {} : { o: 0 }); };
+    return { s: s, dy: 6, go: d.go(7, function (n) { F.rest({ good: n >= 2 && n < 4 }); v.move('f6a', false, [[0, A(n < 2 ? -90 : g0, n > 0 && n < 4)]]); v.move('f6b', false, [[0, A(-g1, n >= 4)]]); }, {
+      1: function () { var a = L(1, '@arrow', 0); v.move('f6', true, [[0, Object.assign({}, P, { rx: 74, z: -200 }), v.OUT], [1100, P]]); v.move('f6a', true, [[0, F.arrow(-90, { s: .2, o: 0 })], [a, F.arrow(-90, { s: .2, o: 0 }), v.OUT], [a + 160, F.arrow(-90, { s: .5 }), v.OUT], [a + 700, A(-90, 1)]]); },
+      2: function () { var a = L(2, '@points', -200); v.move('f6a', true, [[0, A(-90, 1)], [a, A(-90, 1), v.IO], [a + 700, A(g0 - 4, 1), v.IO], [a + 1000, A(g0, 1)]]); F.turn(0, a + 900); },
+      4: function () { var a = L(4, '@directions', 0), way = [[0, A(g0, 1)], [a, A(g0, 1), v.IO], [a + 1200, A(-g1 + 6, 1), v.IO], [a + 1600, A(-g1, 1)]]; d.swap('f6a', 'f6b', way, a + 600); },
+      6: function () { var a = L(6, '@noise', -200); v.move('f6b', true, [[0, A(-g1, 1)], [a, A(-g1, 1), v.IO], [a + 260, A(-g1 - 9, 1), v.IO], [a + 560, A(-g1 + 7, 1), v.IO], [a + 900, A(-g1, 1)]]); }
+    }) };
+  };
+
+  // step 7: each text gets its label as a solid block in front
   S[7] = function () {
-    var s = '', ys = [212, 400];
-    s += t.say(376, ys[0] - 22, 'A chunk of a page', { on: 0 }) + t.say(376, ys[1] - 22, 'A question', { on: 0 });
-    s += part('<rect x="96" y="' + ys[0] + '" width="268" height="60" rx="8" fill="none" stroke="#B9C1D0" stroke-width="1.8" stroke-dasharray="7 6"/><rect x="96" y="' + ys[1] + '" width="268" height="60" rx="8" fill="none" stroke="#B9C1D0" stroke-width="1.8" stroke-dasharray="7 6"/>', KP({ on: 3, wait: '@label' })) + t.say(96, ys[0] - 22, 'Label', { on: 3, now: [], wait: '@label' }) + t.say(96, ys[1] - 22, 'Label', { on: 3, wait: '@label' });
-    s += lab(ys[0], 'search_document:', 'Late fees &gt; Courtesy waiver …', t.BOT, 4, '@says', { on: 0 }, ['4@document']) + lab(ys[1], 'search_query:', 'Can I skip the late fee?', t.USER, 5, '@says', { on: 0 }, ['5@query']);
-    s += t.go('M826,242 H886 V310 H930', [944, 310], { on: 0 }) + t.go('M826,430 H886 V362 H930', [944, 362], { on: 0 }) + t.model(1056, 336, 1.1, 'n7', { on: 0, now: ['1@model', '2@model'] }, 'nomic-embed-text');
-    s += t.tag(456, 548, 'One more thing: a label in front', { on: 2, now: ['2@thing'], wait: '@needs' });
-    return { s: s };
+    var s = '', T = [[210, 'Chunk', 'search_document:', 'You can skip one late fee every 12 months.', 640, '@chunk', '@document'], [342, 'Question', 'search_query:', 'Can I skip the late fee?', 400, '@question', '@query']], P = function (i, x, W) { return { x: x + W / 2, y: T[i][0], rx: -12, ry: -7 }; }, LW = 268, X0 = 96;
+    s += T.map(function (q, i) { return w.txt(X0, q[0] - 48, q[1], { on: 0, now: [] }, B); }).join('');
+    s += w.txt(X0 + LW + 24, 294, 'Short: it asks', { on: 3, wait: '@short' }, { c: 'k' }) + w.txt(X0 + LW + 24, 162, 'Longer: it tells', { on: 3, wait: '@longer' }, { c: 'k' }) + part(label(1010, 342, 'These two belong together'), { on: 4, now: ['4@together'], wait: '@together' });
+    s += w.paper(X0, 470, 620, 150, 'Score of the right chunk', NAVY, { on: 5, now: [], wait: '@test' }) + w.row(X0, 562, 620, 'With both labels', '0.83', { on: 5, wait: '@test+300' }) + w.row(X0, 602, 620, 'Question without its label', '0.81', { on: 5, now: ['5@down'], wait: '@score' }, w.BAD);
+    s += part(label(0, 492, 'No error', null, { left: 748 }), { on: 5, now: ['5@error'], wait: '@error' }) + w.note(748, 552, 'Real run: nomic-embed-text', { on: 5, wait: '@score' }) + part(label(0, 598, 'Read the page of your model', null, { left: 748 }), { on: 6, now: ['6@read'], wait: '@read' });
+    s += v.scene(T.map(function (q, i) { return v.solid('t7' + i, q[3], q[4], 58, i ? 'sky' : 'sand', { d: 34, fs: 24 }) + v.solid('l7' + i, q[2], LW, 58, 'violet', { d: 34, fs: 24 }); }).join(''), { on: 0 }, 'q7c', d.CAM);
+    var A = [0, 1].map(function (i) { return P(i, X0, T[i][4]); }), Z = [0, 1].map(function (i) { return P(i, X0 + LW + 12, T[i][4]); }), LP = [0, 1].map(function (i) { return P(i, X0, LW); }), off = function (i) { return Object.assign({}, LP[i], { y: LP[i].y - 90, z: 160, o: 0 }); };
+    return { s: s, dy: 6, go: d.go(6, function (n) { [0, 1].forEach(function (i) { v.move('t7' + i, false, [[0, n < 2 ? A[i] : Z[i]]]); v.move('l7' + i, false, [[0, n < 2 ? off(i) : LP[i]]]); }); }, {
+      1: function () { [0, 1].forEach(function (i) { v.move('t7' + i, true, v.slide(A[i], 100 + i * 260, 620, -300)); }); },
+      2: function () { [0, 1].forEach(function (i) { var a = L(2, T[i][6], 200); v.move('t7' + i, true, [[0, A[i]], [a - 300, A[i], v.IO], [a + 250, Z[i]]]); v.move('l7' + i, true, [[0, off(i)], [a, off(i), v.IN], [a + 420, LP[i], v.OUT], [a + 500, Object.assign({}, LP[i], { y: LP[i].y - 4 }), 'ease-in'], [a + 580, LP[i]]]); }); },
+      4: function () { [0, 1].forEach(function (i) { var a = L(4, '@labels', 0) + i * 180; v.move('l7' + i, true, [[0, LP[i]], [a, LP[i], v.IO], [a + 260, Object.assign({}, LP[i], { z: 50 }), v.IO], [a + 560, LP[i]]]); }); },
+      5: function () { var a = L(5, '@leaves', 0), b = Math.max(a + 2600, L(5, '@error', 300)); v.move('l71', true, [[0, LP[1]], [a, LP[1], v.IO], [a + 600, off(1)], [b, off(1), v.IN], [b + 420, LP[1]]]); }
+    }) };
   };
 
-  // step 8: short and long, then a guess
+  // step 8: two ways, one question at a time
   S[8] = function () {
-    var s = '', c = [980, 250], q = 128, l = function (on, w) { return { on: on, wait: w }; };
-    s += part('<rect class="hl" x="90" y="112" width="372" height="104" rx="14"/><rect x="96" y="118" width="360" height="92" rx="10" fill="' + t.USER[0] + '" stroke="' + t.USER[1] + '" stroke-width="1.6"/>' + text(118, 154, 'Question', t.B) + text(118, 190, 'Can I skip the late fee?'), KP({ on: 0, now: ['2@question'] })) + t.tag(0, 164, 'short, it asks', { on: 2, now: ['2@asks'], wait: '@short' }, { left: 484 });
-    s += part('<rect class="hl" x="90" y="242" width="372" height="172" rx="14"/><rect x="96" y="248" width="360" height="160" rx="10" fill="' + t.BOT[0] + '" stroke="' + t.BOT[1] + '" stroke-width="1.6"/>' + text(118, 284, 'Page about late fees', t.B) + '<path d="M118,312 H430 M118,338 H410 M118,364 H434 M118,388 H300" stroke="#A9C0AE" stroke-width="8" stroke-linecap="round"/>', KP({ on: 0, now: ['3@text'] })) + t.tag(0, 328, 'longer, it tells', { on: 3, now: ['3@tells'], wait: '@longer' }, { left: 484 });
-    s += t.plot(c[0], c[1], q, { on: 0 }) + t.ghost(96, 468, 1088, 94, { on: 0, off: '5@guess' }) + t.vec(c[0], c[1], q, 130, 1, '#8DA3C4', { on: 3, off: '4@place', wait: '@answers' }) + t.vec(c[0], c[1], q, 28, 1, '#7FA287', l(3, '@answers')) + t.vec(c[0], c[1], q, 46, 1, NAVY, l(4, '@place'));
-    s += t.tag(c[0], 412, 'With labels: near its answer', { on: 4, now: ['4@near'], wait: '@near' });
-    s += t.card(96, 468, 1088, ['Your guess', 'What happens without the label on the questions?'], { on: 5, now: ['5@guess', '6@forget'], wait: '@guess' }) + [['an error', 96], ['no change', 316], ['worse results', 560]].map(function (z, i) { return t.tag(0, 602, z[0], { on: 6, wait: L(6, '@label') + i * 250 }, { left: z[1] }); }).join('');
-    return { s: s };
+    var s = '', X = 85, W = 1099, Y = 112, H = 88, c = [113, 380, 800], R = [['A call', 'Costs nothing', 'You pay for each token', [3, '@costs'], [4, '@pay']], ['Your text', 'It stays with you', 'It goes to another company', [3, '@stays'], [4, '@internet']], ['10,000 pages', 'Only the time of your computer', 'About 16 cents', [3, '@nothing'], [5, '@sixteen']], ['Examples', 'nomic-embed-text, bge-m3', 'text-embedding-3-small', [2, '@ollama'], [5, '@small']]];
+    s += part('<rect class="sheet" x="' + X + '" y="' + Y + '" width="' + W + '" height="' + (70 + 4 * H) + '" rx="12"/><path class="rule" d="M' + X + ',' + (Y + 70) + ' h' + W + '"/>', KP({ on: 0 }));
+    s += part('<rect class="hl" x="' + (c[1] - 18) + '" y="' + (Y + 8) + '" width="400" height="54" rx="9"/>' + k.icon('ollama', c[1] + 14, Y + 35) + text(c[1] + 42, Y + 43, 'On your own computer', B), KP({ on: 1, now: ['2@run', '2@own'], wait: '@run' })) + part('<rect class="hl" x="' + (c[2] - 18) + '" y="' + (Y + 8) + '" width="376" height="54" rx="9"/>' + k.icon('model', c[2] + 14, Y + 35) + text(c[2] + 42, Y + 43, 'Rented over the internet', B), KP({ on: 1, now: ['4@rent'], wait: '@two' }));
+    R.forEach(function (r, i) { var y = Y + 70 + i * H; s += (i ? part('<path class="rule" d="M' + (X + 24) + ',' + y + ' h' + (W - 48) + '"/>', KP({ on: 0 })) : '') + part(text(c[0], y + 53, r[0], B), KP({ on: 0 })) + [1, 2].map(function (j) { var o = r[j + 2]; return part('<rect class="hl" x="' + (c[j] - 18) + '" y="' + (y + 16) + '" width="' + (j === 1 ? 400 : 376) + '" height="58" rx="9"/>' + text(c[j], y + 53, r[j]), KP({ on: o[0], now: [o.join('')], wait: o[1] })); }).join(''); });
+    s += part(label(0, 578, 'The real cost: make all vectors again', null, { left: X }), { on: 6, now: ['6@time', '6@again'], wait: '@time' }) + w.note(1184, 585, 'List price, October 2026', { on: 5, wait: '@sixteen' }, 'end');
+    return { s: s, dy: 6 };
   };
 
-  // step 9: nothing warns you
+  // step 9: a short and a long vector, and the box of the index
   S[9] = function () {
-    var s = '';
-    s += part('<rect x="96" y="150" width="200" height="60" rx="8" fill="none" stroke="' + RED + '" stroke-width="1.8" stroke-dasharray="7 6"/>' + text(196, 188, 'no label', { a: 'middle' }), KP({ on: 0 })) + t.block(308, 150, 300, 60, 'Can I skip the late fee?', t.USER, { on: 0 }) + t.go('M618,180 H672', [686, 180], { on: 1, wait: '@search' }) + part('<rect class="hl" x="693" y="133" width="184" height="94" rx="14"/><rect class="sheet" x="700" y="140" width="170" height="80" rx="10"/>' + k.icon('data', 734, 180, 1.2) + text(766, 188, 'Search', t.B), KP({ on: 0, now: ['1@search'] }));
-    s += t.tag(0, 180, 'still runs', { on: 1, now: ['1@runs'], wait: '@runs' }, { left: 896 });
-    s += t.go('M785,228 V278', [785, 292], { on: 2, wait: '@results' }, NAVY, 90) + t.card(420, 300, 370, ['Results', 'can get worse'], { on: 2, now: ['2@worse'], wait: '@results' }, RED) + t.card(814, 300, 370, ['Errors', 'none'], { on: 2, now: ['2@error'], wait: '@error' }, GREEN);
-    s += t.ghost(420, 300, 370, 94, { on: 0, off: '2@results' }) + t.ghost(814, 300, 370, 94, { on: 0, off: '2@error' }) + t.paper(96, 446, 1088, 168, 'The rule', '#5E86B0', { on: 3, now: ['3@same'], wait: '@use' }) + t.block(120, 528, 300, 62, 'the same model', t.USER, { on: 3, now: ['3@model'], wait: '@same' }) + part(k.mono(460, 566, 'search_document:'), KP({ on: 3, wait: '@label' })) + t.plain(690, 566, 'chunks', { on: 3, wait: '@label' }) + part(k.mono(806, 566, 'search_query:'), KP({ on: 3, wait: '@label' })) + t.plain(996, 566, 'questions', { on: 3, wait: '@label' });
-    return { s: s };
-  };
-
-  // step 10: his Mac or a rented model
-  S[10] = function () {
-    var s = '', D = { x: 230, y: 380, f: 1.9 }, a = at(D, 6, 21), X = 640, W = 544;
-    s += part(draw('Figure', a[0], a[1] + 17, 1.9, Object.assign({ sit: 1, pose: 'type', flip: 1 }, SAM)), KP({ on: 0, now: ['1@sam'] })) + k.solid(draw('Desk', D.x, D.y, 1.9), KP({ on: 0 })) + t.tag(D.x, 478, 'His own Mac', { on: 1, now: ['1@mac'], wait: '@own' });
-    s += part('<rect class="hl" x="' + (X - 7) + '" y="105" width="' + (W + 14) + '" height="214" rx="18"/>' + k.win(X, 112, W, 200, 'On the Mac of Sam', 'code', '#E7F0F0') + '<g transform="translate(' + (X + 110) + ' 238) scale(.74)">' + k.net('') + '</g>' + text(X + 230, 210, 'The model', t.B), KP({ on: 1, off: '4@rent', wait: '@model', now: ['1@model'] })) + t.plain(X + 230, 246, 'each call costs nothing', { on: 2, off: '4@rent', wait: '@costs' }) + t.plain(X + 230, 282, 'the texts stay here', { on: 2, off: '4@rent', wait: '@stays' });
-    s += t.card(96, 520, 470, ['Costs nothing for each call', 'The text of the customers stays here'], { on: 2, now: ['2@nothing', '3@start'], wait: '@costs' }, GREEN) + t.mark(560, 522, 'ok', { on: 3, wait: '@start' });
-    s += part('<rect class="hl" x="' + (X - 7) + '" y="105" width="' + (W + 14) + '" height="214" rx="18"/>' + k.win(X, 112, W, 200, 'A rented model', 'serve', '#EDF1F8') + '<g transform="translate(' + (X + 110) + ' 238) scale(.74)">' + k.net('') + '</g>', KP({ on: 4, now: ['4@rent'], wait: '@rent' })) + t.ghost(X, 370, 196, 100, { on: 0, off: '6@small' }) + t.ghost(X + 286, 374, 252, 92, { on: 0, off: '6@sixteen' }) + t.tag(0, 238, 'pay for each token', { on: 4, now: ['4@token'], wait: '@pay' }, { left: X + 220 });
-    s += part('<rect class="hl" x="' + (X - 6) + '" y="364" width="208" height="112" rx="14"/>' + [0, 1, 2, 3].map(function (i) { return k.page(X + 34 + i * 42, 420, 1.3); }).join(''), KP({ on: 6, now: ['6@pages'], wait: '@small' })) + t.note(X, 496, '10,000 pages', { on: 6, wait: '@ten' });
-    s += t.go('M' + (X + 214) + ',420 H' + (X + 258), [X + 272, 420], { on: 6, wait: '@pages' }) + part('<rect class="hl" x="' + (X + 280) + '" y="367" width="264" height="106" rx="14"/><rect class="sheet" x="' + (X + 286) + '" y="374" width="252" height="92" rx="10"/><text x="' + (X + 412) + '" y="434" text-anchor="middle" style="font-size:38px;font-weight:700">about $0.16</text>', KP({ on: 6, now: ['6@sixteen'], wait: '@sixteen' }));
-    s += t.note(X, 556, 'OpenAI text-embedding-3-small, list price of October 2026', { on: 7, wait: '@list' });
-    return { s: s };
+    var s = '', U = .24, X = 96, H = 62, wd = function (n) { return n * U; }, at = function (a, n, y, m) { return Object.assign({ x: X + (a + n / 2) * U, y: y, rx: -13, ry: -6 }, m); }, GY = 436, TR = { x: X + 1000 * U, y: GY, rx: -13, ry: -6 };
+    s += w.txt(X, 134, 'Small model', { on: 1, wait: '@one' }, B) + w.txt(X, 262, 'Large model', { on: 3, wait: '@large' }, B);
+    s += part(text(1184, 192, '1 million vectors: 3 GB', { a: 'end' }), KP({ on: 2, now: ['2@three'], wait: '@three' })) + part(text(1184, 262, '1 million vectors: 12 GB', { a: 'end' }), KP({ on: 3, now: ['3@four'], wait: '@four' }));
+    s += part(label(0, 514, 'Index in Postgres: 2,000 numbers at most', null, { left: X }), { on: 4, now: ['4@index', '4@two'], wait: '@index' }) + part(label(0, 514, 'It does not fit', null, { left: 804 }), { on: 5, off: 6, now: ['5@fit'], wait: '@fit' });
+    s += w.card(X, 545, 440, ['Ask for fewer numbers', 'dimensions = 1536'], { on: 6, now: ['6@fewer'], wait: '@ask' }, GREEN) + w.card(X + 468, 545, 516, ['Half the space for each number', 'halfvec: up to 4,000 numbers'], { on: 6, now: ['6@half'], wait: '@store' }, NAVY);
+    s += v.scene(v.solid('a9', '768 numbers', wd(768), H, 'sky', { d: 40, fs: 22 }) + v.glass('g9', wd(2000) + 26, H + 34, '', { d: 74, r: 22, e: 7, step: 4 }) + v.solid('b9', '3,072 numbers', wd(2000) - 4, H, 'blue', { d: 40, fs: 24 }) + v.solid('c9', '', wd(1072), H, 'blue', { d: 40 }) + v.solid('x9', 'Too long', wd(1072), H, 'clay', { d: 40, fs: 24 }) + v.solid('m9', '1,536 numbers', wd(1536), H, 'mint', { d: 40, fs: 24 }), { on: 0 }, 'q9c', d.CAM);
+    var T1 = 192, T2 = 320, one = function (id, y, P) { v.move(id, false, [[0, y ? P : Object.assign({}, P, { o: 0 })]]); }, inn = { z: -16 }, FL = { x: 1010, y: 452, z: 30, rx: -13, ry: -6, rz: 9, s: .96 };
+    return { s: s, dy: 6, go: d.go(6, function (n) { one('a9', n >= 1, at(0, 768, T1)); one('g9', n >= 4, TR); one('b9', n >= 3 && n < 6, at(0, 2000, n < 5 ? T2 : GY, n < 5 ? {} : inn)); one('c9', n >= 3 && n < 5, at(2000, 1072, T2)); one('x9', n === 5, FL); one('m9', n >= 6, at(0, 1536, GY, inn)); }, {
+      1: function () { v.move('a9', true, v.slide(at(0, 768, T1), 300, 700, -260)); },
+      3: function () { var a = L(3, '@three', 0); v.move('b9', true, v.slide(at(0, 2000, T2), a, 800, 420)); v.move('c9', true, v.slide(at(2000, 1072, T2), a, 800, 420)); },
+      4: function () { var a = L(4, '@index', 0), U0 = Object.assign({}, TR, { ry: -40, z: -160, o: 0 }); v.move('g9', true, [[0, U0], [a, U0, v.OUT], [a + 900, TR]]); },
+      5: function () { var a = 200, A = at(0, 2000, T2), Z = at(0, 2000, GY, inn), c = at(2000, 1072, T2), e = at(2000, 1072, GY, inn), b = Math.max(a + 1100, L(5, '@fit', -200)); v.move('b9', true, [[0, A], [a, A, v.IO], [a + 900, Z]]); v.move('c9', true, [[0, c], [a, c, v.IO], [a + 900, e], [b, e], [b + 1, Object.assign({}, e, { s: .001 })]]); v.move('x9', true, [[0, Object.assign({}, e, { o: 0 })], [b - 1, Object.assign({}, e, { o: 0 })], [b, e, v.IO], [b + 300, Object.assign({}, e, { x: e.x + 14, y: e.y - 16, z: 50 }), v.IN], [b + 760, FL]]); },
+      6: function () { var a = L(6, '@fewer', 0), Z = at(0, 2000, GY, inn); v.move('b9', true, [[0, Z], [a, Z, v.IN], [a + 420, Object.assign({}, Z, { y: Z.y - 110, o: 0 })]]); v.move('m9', true, v.drop(at(0, 1536, GY, inn), a + 380, 620)); }
+    }) };
   };
 })();
