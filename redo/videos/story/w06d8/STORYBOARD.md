@@ -1,254 +1,200 @@
 # Frameworks: LangChain and LlamaIndex: storyboard
 
-**Claim:** A framework saves code, but it does not give better answers: read its defaults and set them yourself.
+**Claim:** A framework saves code, but it does not make better answers. It fills each choice that you leave open, so print its prompt and set the values yourself.
 
-**The idea:** Grace builds her help bot again in two frameworks and measures. The code gets shorter, and the answers stay the same. It is like a meal kit: less work in the kitchen, but the box is for two persons, and the salt is already in the sauce. A framework also makes choices that nobody asked about, so she reads the defaults and one real prompt.
+**The idea:** After a move to a framework, the answers of the help bot have no source. Grace builds the same bot in two frameworks, prints the prompt and finds a rule that she did not write. The meal kit with salt in the sauce comes one time, in steps 3 and 4: a default is a choice that somebody made for you. After that, the story is only her work: an issue, two libraries, four choices, one printed prompt, eighteen questions and a version conflict.
 
 | Real thing | In the story |
 |---|---|
-| The framework | The meal kit |
-| A ready part | A bag in the box |
-| The default of two pieces | The box is for two persons |
-| The prompt of the framework | The bag of sauce with its salt |
-| Her own bot | The curry that she cuts herself |
+| The box with the dinner | The framework |
+| The cut vegetables | The ready parts |
+| The salt in the sauce | A default |
+| The small text on the bag | The printed prompt |
 
 ## Where the comparison stops
 
-1. A meal kit shows its number and its text on the box. A framework shows its defaults only when you look for them.
-2. The versions of a library have no partner in the kitchen. Steps 14 and 15 show them flat.
-3. All numbers and outputs come from the runs of the lesson.
+1. A bag tells you about its salt. A framework tells you only when you print the prompt. Step 4 says it.
+2. The numbers (18 questions, lines, 9 and 34 pieces, two minutes and 1.3 seconds) are from the runs of the labs with qwen3.5:4b on the test Mac.
+3. The bill app, its fee and the issue are examples. Ten lines are the bot with only defaults.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Move the bot to a framework? | Flat | 32 s |
-| 2 | The bot that Grace built | Flat | 19 s |
-| 3 | Ready parts and four choices | Flat | 23 s |
-| 4 | Who makes the choices? | Flat | 10 s |
-| 5 | A meal kit in the kitchen | 3D | 26 s |
-| 6 | LangChain: four packages | Flat | 19 s |
-| 7 | The part that needs help | Flat | 20 s |
-| 8 | LlamaIndex with no settings | Flat | 23 s |
-| 9 | A box for two persons | 3D | 22 s |
-| 10 | Defaults against her settings | Flat | 27 s |
-| 11 | Four bots, eighteen questions | Flat | 20 s |
-| 12 | Almost the same score | Flat | 21 s |
-| 13 | The answer without a source | Flat | 16 s |
-| 14 | Two needs, no version | Flat | 22 s |
-| 15 | A project for each framework | Flat | 27 s |
-| 16 | The rule that Grace did not write | Flat | 17 s |
-| 17 | Salt in the bag of sauce | 3D | 20 s |
-| 18 | When is a framework worth it? | Flat | 23 s |
-| 19 | Less code, not better answers | Flat | 22 s |
-| 20 | The question outside the docs | Flat | 13 s |
+| 1 | The source is gone |  | 33 s |
+| 2 | A teammate wants a framework |  | 21 s |
+| 3 | A box with a dinner |  | 22 s |
+| 4 | The box is the framework |  | 19 s |
+| 5 | The same five stages |  | 31 s |
+| 6 | Four choices decide the quality |  | 24 s |
+| 7 | LangChain: take only four parts |  | 31 s |
+| 8 | LlamaIndex, with nothing set |  | 27 s |
+| 9 | Now set your own values |  | 23 s |
+| 10 | Print the prompt |  | 31 s |
+| 11 | Eighteen questions for four bots |  | 33 s |
+| 12 | An update breaks the install |  | 32 s |
+| 13 | When is a framework worth it? |  | 27 s |
+| 14 | Dos and don’ts |  | 44 s |
+| 15 | The whole picture, and your turn |  | 31 s |
 
-Total: about 7:02.
+Total: about 7:07.
 
-### 1. Move the bot to a framework?
+### 1. The source is gone
 
-**Picture:** Grace beside the window of her help bot. A teammate brings a framework with ready parts and two promises. The question stays.
+**Picture:** A tall machine with 129 lines of code turns into a small closed box, the framework. A customer asks, the right answer comes, but the card with the source falls on the way and turns to clay. Then the name of the topic.
 
-1. Grace built the help bot of Acme BillPay by hand.
-2. A teammate wants to move it to a framework.
-3. A framework is a library of ready parts that you connect.
-4. The teammate promises two things: less code and better answers.
-5. If the answers do not get better, Grace changes a good bot for nothing.
-6. So she builds the same bot again in two frameworks, and she measures.
-7. What do you gain with a framework, and what does it decide without you?
-8. Keep that question in mind.
+1. Your help bot has one hundred and twenty-nine lines of code. Each answer names its source.
+2. You move it to a framework, a set of ready parts. Now ten lines are enough.
+3. A customer asks: how much is the late fee? The answer is right: thirty dollars.
+4. But the source is gone. You did not remove it, and no error comes.
+5. A framework gives you ready code. It also makes choices, and you do not see them.
+6. In this video, you find the hidden choices, change them, and decide when a framework helps.
 
-### 2. The bot that Grace built
+### 2. A teammate wants a framework
 
-**Picture:** The five stages from left to right, each one at its word: load, cut, numbers, search, answer.
+**Picture:** Grace with her bot, an issue of a teammate on GitHub with two promises, and her plan: the same bot three times.
 
-1. Her bot searches the help docs, and then a model answers from the pieces that it finds.
-2. This is RAG.
-3. Grace wrote five stages for it.
-4. The bot loads the docs, cuts them into chunks, and turns each chunk into numbers.
-5. Then it searches, and it answers.
+1. Grace built the help bot of a bill app by hand.
+2. A teammate opens an issue: move the bot to a framework, for less code and better answers.
+3. He names two of them: LangChain and LlamaIndex. Both are free Python libraries.
+4. Grace does not say yes or no. She builds the same bot in both, and then she measures.
 
-### 3. Ready parts and four choices
+### 3. A box with a dinner
 
-**Picture:** A table with the five stages and the part of each framework. Then the four choices as cards.
+**Picture:** The kitchen of Grace. A meal kit on the counter, dinner is ready sooner, then the sauce is too salty and the small text on the bag.
 
-1. Two frameworks for this kind of work are LangChain and LlamaIndex.
-2. Each of them has a ready part for each stage of her bot.
-3. But four choices decide how good the answers are.
-4. How large is a chunk?
-5. How many chunks does the model read?
-6. What does the prompt say?
-7. And when does the bot refuse?
+1. At home, Grace cooks a curry. She cuts each vegetable herself.
+2. One evening, she buys a meal kit: a box with everything cut and measured.
+3. Dinner is ready sooner, with much less work.
+4. But it is too salty, and she added no salt.
+5. The salt was in the bag of sauce. She reads it on the back, in small letters.
 
-### 4. Who makes the choices?
+### 4. The box is the framework
 
-**Picture:** The four choices between Grace and the framework. The ones that she does not take go to the framework.
+**Picture:** Three rows: the box, the cut vegetables, the salt in the sauce. Under it, what is different.
 
-1. If Grace does not make these choices, the framework makes them for her.
-2. A framework saves code, and the quality still comes from your own choices.
+1. The box is the framework, and the cut vegetables are its ready parts.
+2. The salt is a default: a choice that somebody made for you.
+3. One thing is different. The bag tells you about the salt.
+4. A framework tells you only when you ask for it. So Grace will ask.
 
-### 5. A meal kit in the kitchen
+### 5. The same five stages
 
-**Picture:** Grace in her kitchen with vegetables. Then the box with three bags. Less work, the same taste. Box = framework, bag = ready part.
+**Picture:** A table with five rows. In the middle what the bot does, at the sides the name in each framework.
 
-1. Grace knows such a choice from her kitchen.
-2. She cooks a vegetable curry, and she cuts everything herself.
-3. Then she tries a meal kit: a box with cut vegetables, rice and a bag of sauce.
-4. Now she has less work, and dinner is ready sooner.
-5. But the curry is not better, because the recipe decides the taste.
-6. The box is the framework, and each bag is one ready part.
+1. First, look at what stays the same. The bot has five stages.
+2. It loads the pages, cuts them into pieces, and turns each piece into numbers.
+3. For a question, it searches the best pieces, and a model writes the answer from them.
+4. Each framework has a ready part for each stage. Only the names are new.
+5. What LangChain calls a text splitter is a node parser in LlamaIndex.
+6. So the way to an answer is the same. The framework saves you the code between the parts.
 
-### 6. LangChain: four packages
+### 6. Four choices decide the quality
 
-**Picture:** Four packages and what the bot takes from each. The loop of an agent beside the straight way of her bot.
+**Picture:** A glass tray with four empty places: size, number, prompt, limit. Blocks in slate fall in from the framework, then Grace puts in her own.
 
-1. Grace starts with LangChain.
-2. It is a set of packages, and her bot needs only four of them.
-3. Many pages about LangChain start with an agent, a model that calls tools in a loop.
-4. Her bot always searches first, and then it answers.
-5. So she needs no agent.
+1. So what decides if an answer is good? Four choices.
+2. How large is a piece? How many pieces does the model read?
+3. What does the prompt say? And when does the bot say that it does not know?
+4. If you leave a place empty, the framework fills it for you.
+5. This is not bad. But the values must fit your pages, and the framework never saw them.
 
-### 7. The part that needs help
+### 7. LangChain: take only four parts
 
-**Picture:** The text with its prefix goes into the embedding model. The real class of the lesson.
+**Picture:** A terminal and an editor with four imports, and the class that adds the prefix.
 
-1. One part needs her help.
-2. Her embedding model, which turns text into numbers, wants a short prefix before each text.
-3. The LangChain part has no setting for it, so she adds the prefix in a few lines of her own.
-4. Take only the parts that your bot needs, and check what each part does not do.
+1. Grace starts with LangChain. It is a family of packages, and she needs only four.
+2. Many examples start with an agent: a model that chooses its next step itself.
+3. Her bot always searches, and then it answers. So she needs no agent.
+4. One part has a gap. Her embedding model turns text into numbers, and it wants a short prefix.
+5. With the prefix, it knows if a text is a question or a page.
+6. The part does not add it, and no error comes. So she adds it herself.
 
-### 8. LlamaIndex with no settings
+### 8. LlamaIndex, with nothing set
 
-**Picture:** Nine files stay nine pieces. The model reads two of them.
+**Picture:** Nine whole files as large blocks in a glass tray. Two of them go into the prompt of the model.
 
-1. Next comes LlamaIndex.
-2. Grace sets nothing, and the bot works at once.
-3. But a default is also a choice.
-4. The framework picks it when you do not.
-5. By default, LlamaIndex cuts large chunks.
-6. Her nine help files are short, so each file stays in one piece.
-7. Then the model reads only two of these pieces for each question.
+1. Then she tries LlamaIndex. She sets nothing, and it works at once.
+2. It cuts a page only after about a thousand tokens. A token is a piece of a word.
+3. Her nine files are shorter, so each file stays in one piece.
+4. For each question, the model reads two pieces. Nobody chose this number for her pages.
+5. It works, because each answer stands on one page. For an answer from three pages, two are too few.
 
-### 9. A box for two persons
+### 9. Now set your own values
 
-**Picture:** The table with four people and two full plates. The number on the box. Two plates = two pieces.
+**Picture:** The nine blocks fall into 34 small ones. Four of them go into the prompt, and the text is half as long.
 
-1. Her meal kit also has a default.
-2. The box is for two persons, and nobody asked Grace.
-3. Tonight four people sit at the table, and the food fills only two plates.
-4. The two plates are the two pieces that the model reads by default.
-5. So Grace reads the number on the box, and takes food for four.
+1. Grace changes two values. The first one: cut at each heading, so a piece has one topic.
+2. The same nine files now give thirty-four small pieces.
+3. The second value: the model reads four pieces, and not two.
+4. Four small pieces are only half as much text as two whole files.
+5. So the model reads less, and it can still use four different places.
 
-### 10. Defaults against her settings
+### 10. Print the prompt
 
-**Picture:** Two rows on one scale: 9 pieces and 2, 34 pieces and 4. The words in the prompt: 163 and 83.
+**Picture:** A terminal with the real prompt of the framework. The rule is in clay, the path of the file is in the prompt too.
 
-1. Her own bot cuts at each heading.
-2. The same nine files give thirty-four chunks, and the model reads four of them.
-3. The text for the model is then half as long.
-4. The default works for these short docs.
-5. For an answer in three places, two pieces are not enough.
-6. So she sets the size of the chunks and their number herself.
-7. Find each default, and decide if you want it.
+1. But why did the answer have no source? Grace prints the prompt that goes to the model.
+2. She wrote only the question. The framework wrote the rest.
+3. One rule says: never directly reference the given context in your answer.
+4. The context is the text of her pages. So the model must not name them.
+5. The prompt also has the full path of each file, with her user name in it.
+6. She gives the framework her own prompt. In her test, each answer then has its source.
 
-### 11. Four bots, eighteen questions
+### 11. Eighteen questions for four bots
 
-**Picture:** Four windows with the same questions and the same model. A pause for a guess.
+**Picture:** A table with four bots: right answers, lines of code, answers with a source.
 
-1. Now Grace has four bots: her own code, LangChain, and two versions of LlamaIndex.
-2. One version has her settings, and the other one has only defaults.
-3. Each one gets the same eighteen questions, and all use the same model.
-4. Pause, and make a guess.
-5. Which bot gives the best answers?
+1. Now she measures. Each bot gets eighteen questions, and she knows the right answers.
+2. Her own bot has sixteen right answers. LangChain and LlamaIndex with her values have fifteen.
+3. LlamaIndex with nothing set has seventeen. One or two answers more prove nothing.
+4. But this bot named a source in none of its answers. For a payment app, that is a fault.
+5. The code is shorter: about seventy lines with her own values, and ten with nothing set.
+6. So one promise is true. Less code: yes. Better answers: her test does not show it.
 
-### 12. Almost the same score
+### 12. An update breaks the install
 
-**Picture:** Four bars out of 18. Then the lines of code: 129, 70 and 72.
+**Picture:** A terminal with the conflict of uv, then two folders, each with its own versions.
 
-1. No bot is clearly better.
-2. Each one has fifteen to seventeen correct answers.
-3. The bot with only defaults has the highest score, but one or two answers prove nothing.
-4. The code did change.
-5. Her own bot has one hundred and twenty-nine lines.
-6. Each framework version with her settings has about seventy.
+1. A framework also brings its own libraries, and they can collide with yours.
+2. One LangChain package needs the Claude library below version two.
+3. The code of Grace needs a newer one. No version fits both, so the install stops.
+4. She gives each framework a project of its own, with exact versions.
+5. The model has defaults too. This one thinks before it answers.
+6. For one question, it thought for two minutes, and the bot stopped.
+7. She turns this step off, and the same model answers in 1.3 seconds.
 
-### 13. The answer without a source
+### 13. When is a framework worth it?
 
-**Picture:** Two answers to the same question: one with its source, one without. 18 of 18 against 0 of 18.
+**Picture:** Three questions, each with its answer, and what Grace decides.
 
-1. And one difference matters for a payment app.
-2. The bot with only defaults never says where its answer comes from.
-3. It gave a source for none of the eighteen answers.
-4. Less code is certain.
-5. Better answers are not.
+1. When do you use a framework? Ask three questions.
+2. Do you read many kinds of sources: PDF files, a wiki, tickets? Then use its loaders.
+3. Do you need an agent that asks a person before it acts? Then take the ready one.
+4. Is your flow small and fixed, first search, then answer? Then plain code is enough.
+5. The bot of Grace is small and fixed. So she keeps her own code, and she can show why.
 
-### 14. Two needs, no version
+### 14. Dos and don’ts
 
-**Picture:** One project with two needs for the Claude library: below 2, and 2.3 or newer. The install stops.
+**Picture:** Two columns: four rules to follow, four things to leave out, each with its reason.
 
-1. The framework works today.
-2. But the next update can break other code.
-3. A project holds only one version of each library.
-4. This is a real case.
-5. One LangChain package needs the Claude library below version two.
-6. The code of Grace needs a newer one.
-7. No version fits both, so the install stops.
+1. Four things to do, and four things to leave out.
+2. Do print one real prompt before you ship. You see each rule that you did not write.
+3. Do set the size and the number of the pieces yourself. Your pages are not the example pages.
+4. Do write down the exact versions. An update can change a default.
+5. Do ask your test questions again after each update.
+6. Do not choose by the number of lines. Short code can hide a missing source.
+7. Do not start with an agent if your flow is fixed. It adds steps that can fail.
+8. Do not put two frameworks into one project. Their libraries can collide.
+9. Do not trust one more right answer. Eighteen questions are too few for that.
 
-### 15. A project for each framework
+### 15. The whole picture, and your turn
 
-**Picture:** Three projects with a lock file. Then two bars of time: 120 seconds and 1.3 seconds.
+**Picture:** The box of the framework with four places in glass, the prompt that comes out, and two things to do.
 
-1. So she gives each framework a project of its own, with exact versions.
-2. A new model can also break the bot.
-3. A local model in our test thinks before it answers, if you do not turn that off.
-4. For one question, it thought for two minutes, and then the bot stopped.
-5. With no thinking, it answered in one point three seconds.
-6. After each change of a model or a version, ask your test questions again.
-
-### 16. The rule that Grace did not write
-
-**Picture:** The real prompt of the framework: role, rule, file path. The parts that Grace wrote and the ones that she did not.
-
-1. One question is still open.
-2. Why does the bot with only defaults never name a source?
-3. Grace prints one real prompt, and she finds text that she did not write.
-4. A rule of the framework tells the model never to mention the given text.
-
-### 17. Salt in the bag of sauce
-
-**Picture:** The curry is too salty. Grace turns the bag around and reads the small text. Bag = prompt of the framework.
-
-1. With the meal kit, Grace had the same surprise.
-2. The curry was too salty, but she added no salt.
-3. She turned the bag of sauce around, and she read the small text.
-4. The salt was already in the sauce.
-5. That bag is the prompt of the framework: read it before you use it.
-
-### 18. When is a framework worth it?
-
-**Picture:** Two columns that fill with the voice: use a framework, write plain code. Grace keeps her plain code.
-
-1. A framework is worth it when you must read many kinds of sources.
-2. It also helps when a team wants one common structure.
-3. Plain code is better for a small flow, or when a person must review each prompt.
-4. Her bot is small and fixed, so she keeps her plain code.
-5. Before you choose a framework, print one real prompt and read it.
-
-### 19. Less code, not better answers
-
-**Picture:** Four rules that Grace keeps, one after the other.
-
-1. A framework gives you less code.
-2. It does not give you better answers, and it makes choices that you do not see.
-3. So read its defaults, and set the important ones yourself.
-4. Give each framework its own project with exact versions.
-5. After each change, ask your test questions again.
-6. And print one real prompt before you ship.
-
-### 20. The question outside the docs
-
-**Picture:** The World Cup question goes to three bots. Two refuse, one sends four useless pieces to the model.
-
-1. Now go to the lab on the page.
-2. Ask the three bots of the lab a question that the docs cannot answer.
-3. One of them has no rule to refuse, and you add it.
+1. Now the whole picture. A framework connects the parts and saves code.
+2. It also decides on the size, the number, the prompt and the limit, if you do not.
+3. You print the prompt, and you see what it chose. Then you set your own values.
+4. Your test questions tell you if the bot is better.
+5. Now it is your turn. Take one framework in your code, and print a prompt that it sends.
+6. Find one line that you did not write. Do you want to keep it?

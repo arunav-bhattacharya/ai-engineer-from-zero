@@ -42,8 +42,14 @@
  ],
  "sections": [
   {
-   "h": "What a framework gives",
-   "body": "A framework gives you less code. The quality of the answers still comes from your own choices.\n\nA framework is a library of ready parts. LangChain and LlamaIndex are two frameworks in Python for apps that use a language model. You wrote the five stages of RAG by hand, as Grace did, and each framework has a part for each stage. Read the figure as a dictionary: the work is the same, and the words are new.\n\nFour choices decide the quality of the answers:\n\n- the size of a chunk\n- how many chunks go into the prompt (top k)\n- the prompt\n- the rule that refuses when the docs have no answer\n\nIf you do not make these choices, the framework makes them for you.\n\nIn this lesson, you run the same bot in three forms: your own code, LangChain and LlamaIndex. All three use the same docs and the same local model, and you need no key. The box below downloads the two frameworks, about 300 MB together.",
+   "h": "What a framework is",
+   "q": "Your bot works. What can a framework add?",
+   "body": "A framework is a library that also decides how your code fits together. You give it your docs and a question, and it calls the model for you.\n\nLangChain and LlamaIndex are two frameworks in Python for apps with a language model:\n\n| | LangChain | LlamaIndex |\n|---|---|---|\n| It starts from | The model and its tools | Your documents |\n| Its strong side | Agents, and many model providers | Reading and searching documents |\n| Install size on the test Mac | 52 packages, 91 MB | 94 packages, 203 MB |\n\nIn this lesson, you run the bot in three forms: your own code, LangChain and LlamaIndex. All three use the same docs and the same local model, and you need no key. The first \"Try it\" downloads about 300 MB.",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "5.97",
    "refs": [
     {
      "title": "LangChain docs: retrieval",
@@ -66,23 +72,28 @@
     ],
     "expect": "Two folders, `envs/langchain` and `envs/llamaindex`. On the test Mac, they hold 52 and 94 packages, and they use 91 MB and 203 MB. The time depends on your network. Git does not see the `.venv` folders, because `.gitignore` lists them."
    },
-   "fig": {
-    "id": "parts",
-    "title": "Each stage that you wrote has a ready part",
-    "lead": "Your five stages, and the name of each part.",
-    "caption": "The four choices at the bottom decide the quality. A framework does not make them well for you."
-   },
-   "q": "Less code is certain. Does the bot get better, too?",
-   "next": "Which parts of LangChain does a small bot need?",
+   "next": "If the stages are the same, what makes one bot better than another?"
+  },
+  {
+   "h": "Four choices decide the quality",
+   "q": "If the stages are the same, what makes one bot better than another?",
+   "body": "The values of four choices. Your bot has them in plain sight, and a framework has them as defaults:\n\n| Choice | Your bot | LlamaIndex, if you set nothing |\n|---|---|---|\n| Size of a chunk | One heading, at most 800 characters | Up to 1,024 tokens |\n| Number of chunks (top k) | 4 | 2 |\n| Prompt | Yours, with a rule for sources | Its own, with a rule against them |\n| Refusal | No chunk below a score of 0.5 | None |\n\nLangChain hides less in this bot: you write the prompt and the limit yourself, in `fw/lc_rag.py`. But it also has a default number: `similarity_search_with_score` returns 4 chunks if you do not give `k`.\n\nTo find a default, look in three places, in this order:\n\n1. The signature of the function in your editor.\n2. The page of the class in the docs.\n3. A printed prompt, because the first two do not show all rules.",
    "steps": [
-    1,
-    5
+    6,
+    6
    ],
-   "still": "5.9"
+   "still": "6.97",
+   "next": "Which parts of LangChain does a small bot need?"
   },
   {
    "h": "LangChain: four packages",
-   "body": "A small RAG bot needs four LangChain packages and no agent. LangChain is a set of packages, and each one does one job.\n\nMost new pages about LangChain start with `create_agent`. An agent is a model that calls tools in a loop until the task is done. [The notes of version 1](https://docs.langchain.com/oss/python/releases/langchain-v1) call middleware \"the defining feature\" of it. Middleware is code that runs around each call of the model or of a tool. You build an agent in w08d3.\n\nYour bot always searches first, and then it answers, so it is not an agent. [The LangChain docs](https://docs.langchain.com/oss/python/langchain/retrieval) call this \"2-Step RAG\".\n\nOther names that you will see:\n\n| Name | What it is |\n|---|---|\n| LangGraph | The lower layer. The agents of LangChain run on it |\n| LangSmith | It records each step of an app, so that you can look for errors |\n| `langchain-classic` | The package for old chains. If a tutorial imports it, the tutorial is old |\n\nOne part needs your help. The embedding model `nomic-embed-text` wants a short prefix before each text, and `OllamaEmbeddings` has no setting for it. So `fw/lc_rag.py` adds the prefix in a small subclass.\n\nBe careful there. In this class, `embed_query` calls `embed_documents`. If you add a prefix in both, each question gets two.",
+   "q": "Which parts of LangChain does a small bot need?",
+   "body": "Four, and no agent. [The LangChain docs](https://docs.langchain.com/oss/python/langchain/retrieval) call a bot that always searches first \"2-Step RAG\". You build an agent in w08d3.\n\nYou will also see these names:\n\n| Name | What it is |\n|---|---|\n| LangGraph | The lower layer. The agents of LangChain run on it |\n| LangSmith | It records each step of an app, so that you can look for errors |\n| `langchain-classic` | The package for old chains. If a tutorial imports it, the tutorial is old |\n\n`OllamaEmbeddings` has no setting for the prefix of `nomic-embed-text`. So `fw/lc_rag.py` adds it in a subclass with two methods.\n\nThere is a trap in this class: `embed_query` calls `embed_documents`. If you add a prefix in both methods, each question gets two. So call the method of the parent class directly, as in the Code section.",
+   "steps": [
+    7,
+    7
+   ],
+   "still": "7.97",
    "refs": [
     {
      "title": "LangChain v1 release notes",
@@ -100,6 +111,13 @@
      "kind": "docs"
     }
    ],
+   "fig": {
+    "id": "packages",
+    "title": "Your bot needs four packages, and no agent",
+    "lead": "What `fw/lc_rag.py` takes from LangChain.",
+    "caption": "The names are from the imports of `fw/lc_rag.py`. LangGraph comes with the install, but the bot does not use it.",
+    "why": "The film shows the four packages. The figure also shows the two that you can leave out."
+   },
    "try": {
     "title": "Ask the LangChain bot",
     "minutes": 3,
@@ -110,23 +128,17 @@
     ],
     "expect": "The answer says \"2 days before the due date\" and cites `[autopay.md#2]`. Then you see four sources with scores from 0.82 to 0.68. The words can be a little different on your computer."
    },
-   "fig": {
-    "id": "packages",
-    "title": "Your bot needs four packages, and no agent",
-    "lead": "What `fw/lc_rag.py` takes from LangChain.",
-    "caption": "The names are from the imports of `fw/lc_rag.py`. LangGraph comes with the install, but the bot does not use it."
-   },
-   "q": "Which parts of LangChain does a small bot need?",
-   "next": "What does LlamaIndex decide when you set nothing?",
-   "steps": [
-    6,
-    7
-   ],
-   "still": "6.9"
+   "next": "What does LlamaIndex do when you set nothing?"
   },
   {
-   "h": "LlamaIndex: read the defaults",
-   "body": "With no settings, LlamaIndex chooses the size of a chunk and the top k for you. It starts from your data, and [its guide](https://developers.llamaindex.ai/python/framework/understanding/rag/) uses these words:\n\n- A Document is one source. Here it is one markdown file.\n- A Node is a chunk of a Document.\n- An index stores the vectors of the nodes.\n- A query engine finds nodes and asks the model for an answer.\n\nThe default splitter makes chunks of up to 1,024 tokens. Our files are short, so each file stays in one piece: 9 files give 9 nodes. The query engine keeps 2 of them.\n\nYour own bot cuts at each heading. The same 9 files give 34 nodes, and it keeps 4. Each prompt is then half as long: 83 words of sources, not 163.\n\nThe default works for these short docs, as the next part shows. But nobody chose it. With long files, or with an answer in three places, two nodes are not enough.\n\nSet the choices yourself, in three places of `fw/li_rag.py`:\n\n- `MarkdownNodeParser` cuts at each heading.\n- `similarity_top_k=4` keeps four nodes.\n- `excluded_llm_metadata_keys` removes the metadata that the model does not need.",
+   "h": "LlamaIndex: set your own values",
+   "q": "What does LlamaIndex do when you set nothing?",
+   "body": "It reads whole files. LlamaIndex has its own words for the parts:\n\n- A Document is one source. Here it is one markdown file.\n- A Node is a chunk of a Document.\n- An index stores the vectors of the nodes.\n- A query engine finds nodes and asks the model for an answer.\n\nSet your own values in three places of `fw/li_rag.py`:\n\n| Setting | What it does | Effect here |\n|---|---|---|\n| `MarkdownNodeParser()` | Cuts at each heading | 34 nodes, not 9 |\n| `similarity_top_k=4` | Keeps four nodes | 83 words of sources, not 163 |\n| `excluded_llm_metadata_keys` | Hides the metadata that you list | No file path in the prompt, only the id and the heading |\n\nThe words are all sources of one question together, as an average over 18 questions. Fewer words cost less and leave more room. But they are no proof of better answers: with only defaults, the score was not lower.",
+   "steps": [
+    8,
+    9
+   ],
+   "still": "9.97",
    "refs": [
     {
      "title": "LlamaIndex: introduction to RAG",
@@ -160,106 +172,17 @@
      "run": "uv run --project envs/llamaindex python w06/li_defaults.py"
     }
    },
-   "fig": {
-    "id": "nodes",
-    "title": "The defaults read 2 whole files. Your settings read 4 sections",
-    "lead": "The same 9 files, with the defaults and with your settings.",
-    "caption": "Measured on the docs of the course. The words are the average over 18 questions."
-   },
-   "q": "What does LlamaIndex decide when you set nothing?",
-   "next": "Which bot gives the best answers?",
+   "next": "The default bot answers well. Why does it never name a source?"
+  },
+  {
+   "h": "Print the prompt",
+   "q": "The default bot answers well. Why does it never name a source?",
+   "body": "Because a rule in its prompt forbids it: \"Never directly reference the given context in your answer.\" You find such a rule only in the printed prompt.\n\nThis is the default prompt, shorter here:\n\n```text\nYou are an expert Q&A system that is trusted around the world.\n1. Never directly reference the given context in your answer.\n...\nfile_path: /Users/you/code/ai-from-zero-labs/rag/docs/late-fees.md\n...\nThe late fee is $30.\n...\nQuery: How much is the late fee?\n```\n\nLlamaIndex also puts metadata in front of each node. The first line is the full path of the file. It goes to the model with each question, and also into the embedding. With a paid API, the path leaves your computer.\n\nEach framework has a way to print:\n\n| Framework | The line |\n|---|---|\n| LlamaIndex | `print(engine.get_prompts())` |\n| LlamaIndex, each call | `set_global_handler(\"simple\")` |\n| LangChain, each call | `set_debug(True)` |\n\nUse them on your own computer only. They also print the questions of your users, and these lines can end in a log file.",
    "steps": [
-    8,
+    10,
     10
    ],
-   "still": "9.9"
-  },
-  {
-   "h": "Same bot, same score",
-   "body": "No bot was clearly better. We asked each one 18 questions with a known answer, with `qwen3.5:4b` on the test Mac. The bot with only defaults has the highest score, but one or two answers are no proof.\n\nThe table shows what did change:\n\n| Bot | Lines of code | The source in an answer |\n|---|---|---|\n| Your own code | 129 | a number, such as [1] |\n| LangChain | 70 | the id of the chunk |\n| LlamaIndex, your settings | 72 | the id of the chunk, in 18 of 18 answers |\n| LlamaIndex, defaults | about 10 | none, in 18 of 18 answers |\n\nSo the default bot answers well, and it never says where the answer comes from. For a payment app, that is a fault.\n\nThe short versions also do less. They make the index again at each start, and they save nothing. They do not check that the index and the model agree.\n\nOne more difference shows with a question that the docs cannot answer: \"Who won the 1998 football World Cup?\" Your bot and the LangChain bot refuse before they call the model, because no chunk has a score of 0.5. The LlamaIndex bot has no such limit. It sends four useless chunks to the model, and the model must refuse. You repair this in the task.",
-   "refs": [
-    {
-     "title": "LangSmith observability quickstart",
-     "url": "https://docs.langchain.com/langsmith/observability-quickstart",
-     "kind": "docs"
-    },
-    {
-     "title": "LlamaIndex observability",
-     "url": "https://developers.llamaindex.ai/python/framework/module_guides/observability/",
-     "kind": "docs"
-    },
-    {
-     "title": "LangChain semantic search tutorial",
-     "url": "https://docs.langchain.com/oss/python/langchain/knowledge-base",
-     "kind": "docs"
-    }
-   ],
-   "try": {
-    "title": "Ask all three bots",
-    "minutes": 4,
-    "steps": [
-     "Make `fw/li_rag.py` and `fw/compare.py` from the Code section.",
-     "Run `uv run python -m fw.compare`.",
-     "Find the ids of each bot for the World Cup question."
-    ],
-    "expect": "The line counts 129, 70 and 72. Then three questions with the ids of each bot. For the World Cup, two bots have `ids=[]`, and the LlamaIndex bot has four ids. The run took 28 seconds on the test Mac."
-   },
-   "fig": {
-    "id": "scores",
-    "title": "Same model, same docs, almost the same score",
-    "lead": "Correct answers to 18 questions with a known answer.",
-    "caption": "`qwen3.5:4b` on the test Mac, one run for each bot. A difference of one or two answers is no proof."
-   },
-   "q": "Which bot gives the best answers?",
-   "next": "The framework works today. What breaks with the next update?",
-   "steps": [
-    11,
-    13
-   ],
-   "still": "12.9"
-  },
-  {
-   "h": "A project for each framework",
-   "body": "An update can break your other code, because a project holds only one version of each library. The figure shows a real case. `langchain-anthropic` 1.7.6 needs the Claude SDK below version 2, and your `llm.py` needs 2.3 or newer. No version fits both, so uv stops.\n\n`langchain-anthropic` 1.9.1 does not have this limit, and it installs next to `llm.py`. But the conflict comes back each time that an SDK moves faster than the framework.\n\n`fw/setup_envs.sh` uses two rules:\n\n- One uv project for each framework, in `envs/`.\n- Exact versions for the packages that we tested. The file `uv.lock` records the rest.\n\nA new model can also break the bot, because a model has its own defaults. The change itself is short: a different name and provider for `init_chat_model` in LangChain, and a different class in LlamaIndex.\n\n`qwen3.5:4b` thinks before it answers, if you do not turn it off. For the World Cup question, it thought until the limit of 120 seconds, and the LlamaIndex bot stopped with `ReadTimeout`. This happened in 5 of 5 runs. With the same prompt and no thinking, the model answered in 1.3 seconds. The setting is `thinking=False` in LlamaIndex and `reasoning=False` in LangChain.\n\n**After each change of model or version, ask your test questions again.**",
-   "refs": [
-    {
-     "title": "PyPI: langchain-anthropic",
-     "url": "https://pypi.org/project/langchain-anthropic/",
-     "kind": "docs"
-    },
-    {
-     "title": "PyPI: llama-index-llms-openai",
-     "url": "https://pypi.org/project/llama-index-llms-openai/",
-     "kind": "docs"
-    }
-   ],
-   "try": {
-    "title": "Make the version conflict",
-    "minutes": 3,
-    "steps": [
-     "In the main project, run `uv add langchain-anthropic==1.7.6`.",
-     "Read the cause in the error.",
-     "Run `git diff pyproject.toml`, and see that nothing changed."
-    ],
-    "expect": "The error says that `langchain-anthropic==1.7.6` depends on `anthropic>=0.120.0,<2.0.0` and that your project depends on `anthropic>=2.3`. The end is: `your project's requirements are unsatisfiable`. The diff is empty."
-   },
-   "fig": {
-    "id": "versions",
-    "title": "Two needs, and no version that fits both",
-    "lead": "One project for all code, and one project for each side.",
-    "caption": "Tested with `langchain-anthropic` 1.7.6. Version 1.9.1 does not have this limit."
-   },
-   "q": "The framework works today. What breaks with the next update?",
-   "next": "When is a framework worth it?",
-   "steps": [
-    14,
-    15
-   ],
-   "still": "14.9"
-  },
-  {
-   "h": "Read the prompt, then decide",
-   "body": "A framework is worth it when it saves real work, and when you know what it sends. So print one real prompt first.\n\nThe figure shows what the default LlamaIndex bot sends. You wrote only the question and the docs. The framework added a role, a rule and a file path:\n\n- The rule is \"Never directly reference the given context in your answer.\" That is why no answer had a source.\n- The path is the full path on your computer. It goes to the model with each question, and also into the embedding.\n\nThen decide:\n\n| Use a framework | Write plain code |\n|---|---|\n| You must read many kinds of sources: PDFs, a wiki, a ticket system | The flow has two steps, as your bot has |\n| A team wants one structure that new people already know | A person must review each prompt |\n| You need a ready agent, with approval by a person or with traces | You need exact control of retries and timeouts |\n\n[Anthropic gives the same advice](https://www.anthropic.com/engineering/building-effective-agents): start with the API of the model. It adds: \"If you do use a framework, ensure you understand the underlying code.\"\n\nYou can also use one part only. A splitter from LangChain works well inside your own code.\n\nIn your own project, find one default that you did not choose, and write down its value.",
+   "still": "10.97",
    "refs": [
     {
      "title": "Anthropic: building effective agents",
@@ -287,22 +210,104 @@
     ],
     "expect": "LangChain prints `[llm/start]` with the prompt and `[llm/end]` with the answer. LlamaIndex prints `** Messages: **`, and each source starts with the lines `header_path:` and `id:`. Those two lines are metadata that `fw/li_rag.py` lets through."
    },
-   "fig": {
-    "id": "prompt",
-    "title": "The framework writes a part of your prompt",
-    "lead": "One prompt of the LlamaIndex bot with its defaults.",
-    "caption": "From the run of the box below part 3. The path is shorter here."
-   },
-   "q": "When is a framework worth it?",
-   "next": "Your bot now reads text files, in plain code or in a framework. But some answers are in a table of a database or in an image. In w06d9, you go past plain text.",
+   "next": "Which bot gives the best answers now?"
+  },
+  {
+   "h": "Same questions, four bots",
+   "q": "Which bot gives the best answers now?",
+   "body": "No bot was clearly better. This is one run for each bot, with `qwen3.5:4b`:\n\n| Bot | Right answers of 18 |\n|---|---|\n| Your own code | 16 |\n| LangChain | 15 |\n| LlamaIndex, your values | 15 |\n| LlamaIndex, nothing set | 17, with no source |\n\nWhy is 17 against 15 no proof? Change two answers, and the order changes. For a real decision, use 100 questions or more, and run each bot more than one time.\n\nThe short versions also do less than your own code:\n\n- They make the index again at each start, and they save nothing.\n- They do not check that the index and the model agree.\n\nA question that the docs cannot answer shows one more difference: \"Who won the 1998 football World Cup?\"\n\n| Bot | What it does |\n|---|---|\n| Your own code, LangChain | No chunk has a score of 0.5, so they refuse without a call to the model |\n| LlamaIndex, your values | It sends four useless chunks, and the model must refuse |\n\nYou repair this in the task.",
    "steps": [
-    16,
-    20
+    11,
+    11
    ],
-   "still": "16.9"
+   "still": "11.97",
+   "refs": [
+    {
+     "title": "LangSmith observability quickstart",
+     "url": "https://docs.langchain.com/langsmith/observability-quickstart",
+     "kind": "docs"
+    },
+    {
+     "title": "LlamaIndex observability",
+     "url": "https://developers.llamaindex.ai/python/framework/module_guides/observability/",
+     "kind": "docs"
+    },
+    {
+     "title": "LangChain semantic search tutorial",
+     "url": "https://docs.langchain.com/oss/python/langchain/knowledge-base",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Ask all three bots",
+    "minutes": 4,
+    "steps": [
+     "Make `fw/li_rag.py` and `fw/compare.py` from the Code section.",
+     "Run `uv run python -m fw.compare`.",
+     "Find the ids of each bot for the World Cup question."
+    ],
+    "expect": "The line counts 129, 70 and 72. Then three questions with the ids of each bot. For the World Cup, two bots have `ids=[]`, and the LlamaIndex bot has four ids. The run took 28 seconds on the test Mac."
+   },
+   "next": "The framework works today. What can the next update break?"
+  },
+  {
+   "h": "A project for each framework",
+   "q": "The framework works today. What can the next update break?",
+   "body": "Your other code. A project holds only one version of each library. The version 1.7.6 of `langchain-anthropic` needs the Claude SDK below 2, and your `llm.py` needs 2.3 or newer. So uv stops.\n\nThis is a real case from an older version. Version 1.9.1 does not have this limit, and it installs next to `llm.py`. But the conflict can come back each time that an SDK moves faster than the framework.\n\n`fw/setup_envs.sh` uses two rules:\n\n- One uv project for each framework, in `envs/`.\n- Exact versions for the packages that we tested. The file `uv.lock` records the rest.\n\nA new model brings its own defaults too. `qwen3.5:4b` thinks before it answers, if you do not turn it off. The World Cup question then ran into the limit of 120 seconds in 5 of 5 runs, and the bot stopped with `ReadTimeout`.\n\n| Framework | The setting |\n|---|---|\n| LlamaIndex | `Ollama(..., thinking=False)` |\n| LangChain | `init_chat_model(..., reasoning=False)` |",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.97",
+   "refs": [
+    {
+     "title": "PyPI: langchain-anthropic",
+     "url": "https://pypi.org/project/langchain-anthropic/",
+     "kind": "docs"
+    },
+    {
+     "title": "PyPI: llama-index-llms-openai",
+     "url": "https://pypi.org/project/llama-index-llms-openai/",
+     "kind": "docs"
+    }
+   ],
+   "try": {
+    "title": "Make the version conflict",
+    "minutes": 3,
+    "steps": [
+     "In the main project, run `uv add langchain-anthropic==1.7.6`.",
+     "Read the cause in the error.",
+     "Run `git diff pyproject.toml`, and see that nothing changed."
+    ],
+    "expect": "The error says that `langchain-anthropic==1.7.6` depends on `anthropic>=0.120.0,<2.0.0` and that your project depends on `anthropic>=2.3`. The end is: `your project's requirements are unsatisfiable`. The diff is empty."
+   },
+   "next": "So when is a framework worth it?"
+  },
+  {
+   "h": "When a framework is worth it",
+   "q": "So when is a framework worth it?",
+   "body": "When it saves real work, and when you know what it sends to the model:\n\n| Use a framework | Write plain code |\n|---|---|\n| You must read many kinds of sources | The flow has two steps, as your bot has |\n| A team wants one structure that new people already know | A person must review each prompt |\n| You need a ready agent, with approval by a person or with traces | You need exact control of retries and timeouts |\n\n[Anthropic gives the same advice](https://www.anthropic.com/engineering/building-effective-agents): start with the API of the model. It adds: \"If you do use a framework, ensure you understand the underlying code.\"\n\nYou can also take only one part. A splitter from LangChain works well inside your own code.\n\n**After each change of a model or a version, ask your test questions again.**",
+   "steps": [
+    13,
+    15
+   ],
+   "still": "15.97",
+   "refs": [
+    {
+     "title": "Octomind: why we no longer use LangChain",
+     "url": "https://web.archive.org/web/20250116204150/https://www.octomind.dev/blog/why-we-no-longer-use-langchain-for-building-our-ai-agents",
+     "kind": "read"
+    },
+    {
+     "title": "LangChain Series B post",
+     "url": "https://www.langchain.com/blog/series-b",
+     "kind": "read"
+    }
+   ],
+   "next": "You have built the bot by hand and with two frameworks. In w06d9, it must answer from tables and images."
   }
  ],
- "analogy": "A framework is like a meal kit. Each ingredient is cut and measured, so dinner is faster.\n\n- You cooked this meal before with no kit. So you know each step.\n- You can see when the kit leaves out a step, or adds too much salt.\n\nThe picture fails at one point. A meal kit has its recipe on the box. A framework shows its defaults only when you look for them.",
+ "analogy": "A framework is like the meal kit that Grace buys. Everything is cut and measured, so dinner is ready sooner:\n\n- The box is the framework.\n- The cut vegetables are its ready parts.\n- The salt in the sauce is a default. Nobody asked her.\n\nThe analogy fails at one point. The bag of sauce shows its salt on the back. A framework shows its rules only when you print the prompt.",
  "diagram": "<svg viewBox=\"0 0 520 262\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Five RAG stages and the name each framework gives them\"><text x=\"58\" y=\"24\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Stage</text><text x=\"222\" y=\"24\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">LangChain</text><text x=\"422\" y=\"24\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">LlamaIndex</text><rect x=\"8\" y=\"38\" width=\"100\" height=\"32\" rx=\"10\" class=\"bx\"/><text x=\"58\" y=\"58.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Load</text><rect x=\"132\" y=\"38\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxt\"/><text x=\"222\" y=\"58.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Loader</text><rect x=\"332\" y=\"38\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxg\"/><text x=\"422\" y=\"58.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Reader</text><rect x=\"8\" y=\"84\" width=\"100\" height=\"32\" rx=\"10\" class=\"bx\"/><text x=\"58\" y=\"104.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Chunk</text><rect x=\"132\" y=\"84\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxt\"/><text x=\"222\" y=\"104.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Text splitter</text><rect x=\"332\" y=\"84\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxg\"/><text x=\"422\" y=\"104.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Node parser</text><rect x=\"8\" y=\"130\" width=\"100\" height=\"32\" rx=\"10\" class=\"bx\"/><text x=\"58\" y=\"150.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Embed</text><rect x=\"132\" y=\"130\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxt\"/><text x=\"222\" y=\"150.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Embeddings</text><rect x=\"332\" y=\"130\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxg\"/><text x=\"422\" y=\"150.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Embed model</text><rect x=\"8\" y=\"176\" width=\"100\" height=\"32\" rx=\"10\" class=\"bx\"/><text x=\"58\" y=\"196.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Search</text><rect x=\"132\" y=\"176\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxt\"/><text x=\"222\" y=\"196.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Vector store</text><rect x=\"332\" y=\"176\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxg\"/><text x=\"422\" y=\"196.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Index + retriever</text><rect x=\"8\" y=\"222\" width=\"100\" height=\"32\" rx=\"10\" class=\"bx\"/><text x=\"58\" y=\"242.5\" class=\"t\" font-size=\"13\" text-anchor=\"middle\">Answer</text><rect x=\"132\" y=\"222\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxt\"/><text x=\"222\" y=\"242.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Chat model</text><rect x=\"332\" y=\"222\" width=\"180\" height=\"32\" rx=\"10\" class=\"bxg\"/><text x=\"422\" y=\"242.5\" class=\"tk\" font-size=\"13\" text-anchor=\"middle\">Query engine</text></svg>",
  "diagram_caption": "The same five stages. Each framework gives every stage its own name.",
  "worked": {
@@ -467,77 +472,99 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "The five stages that both frameworks replace",
-   "The four LangChain packages that a small bot needs",
-   "What LlamaIndex decides when you set nothing",
-   "What changed when three bots got the same questions",
-   "Why each framework gets its own project",
+   "Why a source can get lost",
+   "Which four choices decide the quality",
+   "Which parts of LangChain a small bot needs",
+   "How to set your own values in LlamaIndex",
+   "How to print the prompt of a framework",
+   "What a fair test of four bots shows",
+   "How to keep versions apart",
    "When a framework is worth it"
   ],
   "steps": [
    {
-    "t": "What a framework gives",
+    "t": "What a framework is",
     "sec": 0,
-    "b": "Grace wrote the five stages of her help bot by hand. A framework has a ready part for each stage, so she writes less code. But four choices stay hers, and they decide how good the answers are.",
+    "b": "Grace wrote her help bot by hand, and it names its source. A teammate wants a framework, with ready parts for each stage. She builds the bot again, and now the source is missing.",
+    "c": [
+     "warn",
+     "The trap",
+     "The answer is still right, so nobody sees the fault."
+    ]
+   },
+   {
+    "t": "Four choices decide the quality",
+    "sec": 1,
+    "b": "The bot needs four values: size, number, prompt and limit. Grace leaves them open, so the framework puts in its own. Then she writes her own values, and they fit her pages.",
     "c": [
      "insight",
      "Key idea",
-     "A framework saves code. The chunks, the top k, the prompt and the refusal stay your work."
+     "A default is a choice that somebody made without your pages."
     ]
    },
    {
     "t": "LangChain: four packages",
-    "sec": 1,
-    "b": "LangChain is a set of packages, and her bot needs four of them. Her bot always searches first and then answers, so it needs no agent. One part needs help: she adds a short prefix for the embedding model.",
-    "c": [
-     "warn",
-     "Watch out",
-     "Add the prefix in one place only. If you add it in two, each question gets it twice."
-    ]
-   },
-   {
-    "t": "LlamaIndex: read the defaults",
     "sec": 2,
-    "b": "With no settings, LlamaIndex chooses the chunks and the top k for her. It makes 9 nodes from 9 files, and the model reads only 2. She cuts at each heading, gets 34 nodes, and gives the model 4.",
+    "b": "LangChain has many packages, and the bot takes four. It leaves out the agent, because its flow never changes. One package forgets the prefix, so Grace adds it.",
     "c": [
-     "warn",
-     "The trap",
-     "A default can be good for your docs today. But nobody chose it, so nobody checks it."
+     "tip",
+     "Tip",
+     "Take only the parts that your bot needs."
     ]
    },
    {
-    "t": "Same bot, same score",
+    "t": "LlamaIndex: set your own values",
     "sec": 3,
-    "b": "Now each bot gets the same 18 questions, with the same model. Each one has 15 to 17 right answers, so no bot is clearly better. But the bot with only defaults never says where its answer comes from.",
+    "b": "With nothing set, LlamaIndex keeps nine whole files. Two of them go to the model for each question. Cut at the headings, the files give 34 pieces, and four small ones go to the model.",
+    "c": [
+     "next",
+     "Rule",
+     "Find the size and the number before you ship."
+    ]
+   },
+   {
+    "t": "Print the prompt",
+    "sec": 4,
+    "b": "Grace prints the text that goes to the model. A rule in it says: do not name the source. She puts in her own prompt, and the source is back.",
+    "c": [
+     "warn",
+     "Watch for",
+     "The prompt also had the path of her files."
+    ]
+   },
+   {
+    "t": "Same questions, four bots",
+    "sec": 5,
+    "b": "Four bots get the same questions. They have 15 to 17 right answers of 18, so no bot wins. Only the bot with nothing set never names a source.",
     "c": [
      "insight",
      "Key idea",
-     "The same model reads the same docs, so expect the same score. Look at what else changed."
+     "Less code is certain. Better answers are not."
     ]
    },
    {
     "t": "A project for each framework",
-    "sec": 4,
-    "b": "One LangChain package needs the Claude SDK below version 2. Grace has code that needs a newer one, so no version fits both. So the framework gets its own project, with exact versions. After each change, she asks her test questions again.",
-    "c": [
-     "tip",
-     "Do this",
-     "Give each framework its own project, and keep the lock file."
-    ]
-   },
-   {
-    "t": "Read the prompt, then decide",
-    "sec": 5,
-    "b": "Now Grace prints one real prompt, and she did not write all of it. A rule of the framework tells the model to name no source. For many sources or a team standard, a framework is worth it. Her bot is small and fixed, so she keeps her plain code.",
+    "sec": 6,
+    "b": "The framework needs an old library, and her own code needs a new one. One project cannot hold both, so the install stops. Each framework gets its own project, with exact versions.",
     "c": [
      "next",
      "Rule",
-     "Print one real prompt before you ship, with a framework or without one."
+     "One project for each framework."
+    ]
+   },
+   {
+    "t": "When a framework is worth it",
+    "sec": 7,
+    "b": "Many kinds of documents or a ready agent: use a framework. A small and fixed flow: write plain code. After each update, Grace asks her test questions again.",
+    "c": [
+     "tip",
+     "Tip",
+     "Take one part only, if one part is enough."
     ]
    }
   ]
  },
- "lead": "Grace built the help bot of Acme BillPay by hand. A teammate wants to move it to a framework, for less code and better answers. If the answers do not get better, Grace changes a good bot for nothing.",
+ "lead": "You move your help bot to a framework, and ten lines of code are enough. The answers are right, but none of them names its source. You did not change this rule. The framework did.",
  "form": "one-video",
  "video": "w06d8-concept"
 }

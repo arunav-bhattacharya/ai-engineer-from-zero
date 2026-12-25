@@ -71,5 +71,5 @@
     ], 'One prompt with its parts. The framework wrote a role, you are an expert Q and A system, a rule, never directly reference the given context, and a file path on your computer. You wrote the docs, the late fee is 30 dollars, and the question, how much is the late fee.');
   }
 
-  window.LESSON_FIGS = { parts: parts, packages: packages, nodes: nodes, scores: scores, versions: versions, prompt: prompt };
+  window.LESSON_FIGS = { packages: packages };
 })();
