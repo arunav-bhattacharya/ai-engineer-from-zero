@@ -1,7 +1,7 @@
 /* w03d2: the lesson diagram for the diagram playlist (diagramspage.py): the scene and the tour data. */
 (function () {
   var keep = window.LESSON_STAGE;
-/* w03d2 · Messages, roles, system prompt: the stage is the map of the page. Six steps, with the names and the order of the six
+/* w03d2 · Messages, roles, system prompt: the stage is the map of the page. Seven steps, with the names and the order of the seven
    parts (content/w03d2.tour.json). One V line: Sam -(V)-> your code -(V)-> the messages of one call (a Budget tray) -(V)-> the model.
    One color for each role. One place on the U line of your code holds the thing of the step: the chat list, the check, the rules,
    the reply or the account data. */
@@ -16,19 +16,19 @@
       O: { cust: G.person(-124, 70), app: G.app(-26, 21), win: G.budget(100, -42, 6), llm: G.model(-26, -105), side: [72, 70] },
       at: { ask: [-112, -14, 104, 'bl'], bot: [-60, -170, 190, 'bl'], win: [124, 8], tray: [90, -108], app: [-114, 2] } }
   };
-  var STEPS = ['The bot forgets Sam', 'Your code keeps the list', 'Who said what', 'A place for the rules', 'Why the model stopped', 'What stays, what changes']
+  var STEPS = ['The bot forgets Sam', 'Your code keeps the list', 'Who said what', 'A place for the rules', 'Why the model stopped', 'What stays, what changes', 'Test two turns']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 4, 3, 3, 3];
-  var HOT = [[['ca', 'aw', 'wm'], ['ca', 'aw'], ['wm']], [['sa'], ['sa', 'aw', 'wm'], ['aw']], [['aw'], ['aw'], ['ca', 'wm'], ['sa']], [['sa'], ['aw', 'wm'], ['aw', 'wm']], [['wm', 'aw', 'sa'], ['wm', 'aw', 'sa'], ['wm']], [['aw'], ['sa', 'aw'], ['wm']]];
-  var HI = [[['cust'], ['win'], ['llm']], [['side'], ['win'], ['win']], [['win'], ['win'], ['llm'], ['side']], [['side'], ['side'], ['win']], [['side'], ['side'], ['llm']], [['win'], ['win'], ['llm']]];
-  var SIDE = ['', 'Chat list', 'Check in code', 'Rules', 'Reply', 'Balance'];
+  var NB = [3, 3, 4, 3, 3, 3, 3];
+  var HOT = [[['ca', 'aw', 'wm'], ['ca', 'aw'], ['wm']], [['sa'], ['sa', 'aw', 'wm'], ['aw']], [['aw'], ['aw'], ['ca', 'wm'], ['sa']], [['sa'], ['aw', 'wm'], ['aw', 'wm']], [['wm', 'aw', 'sa'], ['wm', 'aw', 'sa'], ['wm']], [['aw'], ['sa', 'aw'], ['wm']], [['ca', 'aw'], ['ca', 'aw'], ['sa', 'aw']]];
+  var HI = [[['cust'], ['win'], ['llm']], [['side'], ['win'], ['win']], [['win'], ['win'], ['llm'], ['side']], [['side'], ['side'], ['win']], [['side'], ['side'], ['llm']], [['win'], ['win'], ['llm']], [['cust'], ['win'], ['side']]];
+  var SIDE = ['', 'Chat list', 'Check in code', 'Rules', 'Reply', 'Balance', 'Test'];
   var U = 'yellow', A = 'green', R = 'blue', X = 'orange';
   // the messages in the tray, front to back: [color, cells]
   function tray(s, b, cap) {
     var three = [[U, 1], [A, 1], [U, 1]], many = [], i;
     for (i = 0; i < 19; i++) many.push([i % 2 ? A : U, (cap - .3) / 19]);
     var t = s === 0 ? [[U, 1]] : s === 1 ? (b === 0 ? [[U, 1], [A, 1]] : b === 1 ? three : many) : s === 2 ? (b === 0 ? three : [[R, 1.4]].concat(three))
-      : s === 3 ? (b < 2 ? three : [[R, 1.4]].concat(three)) : s === 4 ? [[R, 1.4]].concat(three) : b === 0 ? [[X, .8], [R, 2.6], [U, 1]] : [[R, 2.6], [X, .8], [U, 1]];
+      : s === 3 ? (b < 2 ? three : [[R, 1.4]].concat(three)) : s === 4 ? [[R, 1.4]].concat(three) : s === 6 ? (b === 0 ? [[U, 1]] : three) : b === 0 ? [[X, .8], [R, 2.6], [U, 1]] : [[R, 2.6], [X, .8], [U, 1]];
     return t.map(function (p) { return { n: p[1], mat: p[0] }; });
   }
 
@@ -36,20 +36,20 @@
     if (b == null || b >= NB[s]) b = NB[s] - 1;
     var F = FORM[phone ? 'phone' : 'wide'], O = Object.assign({}, F.O), T = F.at, hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     HI[s][b].forEach(function (k) { hi[k] = true; });
-    var kind = ['', 'ledger', 'gate', 'form', 'form', 'form'][s], show = s === 0 ? false : s === 2 ? at(3) : true, sx = O.side[0], sy = O.side[1];
+    var kind = ['', 'ledger', 'gate', 'form', 'form', 'form', 'form'][s], show = s === 0 ? false : s === 6 ? at(2) : s === 2 ? at(3) : true, sx = O.side[0], sy = O.side[1];
     if (show) O.side = G[kind](sx, sy); else delete O.side;
     var v = function (id) { return HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed'; };
     var link = function (id, a, z, heads) { return O[a] && O[z] ? D.Connect(O[a], O[z], { id: id, heads: heads || 'both', variant: v(id) }).svg : ''; };
-    var links = link('ca', 'cust', 'app') + link('aw', 'app', 'win') + link('wm', 'win', 'llm') + (s === 1 ? link('sa', 'side', 'app') : s === 2 || s === 4 ? link('sa', 'app', 'side', 'end') : link('sa', 'side', 'app', 'end'));
+    var links = link('ca', 'cust', 'app') + link('aw', 'app', 'win') + link('wm', 'win', 'llm') + (s === 1 ? link('sa', 'side', 'app') : s === 2 || s === 4 || s === 6 ? link('sa', 'app', 'side', 'end') : link('sa', 'side', 'app', 'end'));
     var bad = s === 0 && b === 2 || s === 2 && b === 2 || s === 4 && b === 2;
-    var rows = s === 3 ? ['role', 'limits', 'format'].map(function (r) { return { label: r, mark: 'ok' }; }) : s === 4 ? [{ label: 'text', mark: b ? 'bad' : 'ok' }, { label: 'stop', mark: 'ok' }] : [{ label: 'owes' }, { label: 'date' }];
+    var rows = s === 3 ? ['role', 'limits', 'format'].map(function (r) { return { label: r, mark: 'ok' }; }) : s === 4 ? [{ label: 'text', mark: b ? 'bad' : 'ok' }, { label: 'stop', mark: 'ok' }] : s === 6 ? ['user', 'reply', 'user'].map(function (r) { return { label: r, mark: 'ok' }; }) : [{ label: 'owes' }, { label: 'date' }];
     var ents = D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) + D.Budget({ x: O.win.x, y: O.win.y, cap: F.cap, parts: tray(s, b, F.cap), highlight: hi.win }) +
       D.Model({ x: O.llm.x, y: O.llm.y, mat: bad ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) +
       (!show ? '' : kind === 'ledger' ? D.Ledger({ x: sx, y: sy, rows: [2, 3, 12][b], highlight: hi.side, enter: now(0) }) : kind === 'gate' ? D.Gate({ x: sx, y: sy, state: 'closed', highlight: hi.side, enter: true })
-        : D.Form({ x: sx, y: sy, title: SIDE[s], rows: rows, highlight: hi.side, enter: now(0) })) +
-      D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', cut: 'short', beard: true, hair: '#4A3325', shirt: '#6F8F6B', skin: 'light', face: 'right' });
+        : D.Form({ x: sx, y: sy, title: SIDE[s], rows: rows, highlight: hi.side, enter: now(s === 6 ? 2 : 0) })) +
+      (s === 6 ? D.Person({ x: O.cust.x, y: O.cust.y, role: 'dev', face: 'right' }) : D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', cut: 'short', beard: true, hair: '#4A3325', shirt: '#6F8F6B', skin: 'light', face: 'right' }));
     var nm = function (o, text, k) { return P({ x: o.x, y: G.under(o), text: text, tone: hi[k] ? 'mint' : 'plain' }); };
-    var over = nm(O.cust, 'Sam', 'none') + nm(O.app, s === 3 ? 'llm.py' : 'Your code', 'app') + nm(O.llm, s === 3 && b === 1 ? 'Claude' : s === 3 && b === 2 ? 'Other models' : 'The model', 'llm') + (show ? nm(O.side, SIDE[s], 'side') : '') +
+    var over = nm(O.cust, s === 6 ? 'The test' : 'Sam', 'none') + nm(O.app, s === 3 ? 'llm.py' : 'Your code', 'app') + nm(O.llm, s === 3 && b === 1 ? 'Claude' : s === 3 && b === 2 ? 'Other models' : 'The model', 'llm') + (show ? nm(O.side, SIDE[s], 'side') : '') +
       P({ x: T.win[0], y: T.win[1], text: phone ? 'One call' : 'Messages of one call', tone: hi.win ? 'mint' : 'plain' });
     var pk = '', anims = [];
     var say = function (where, text, tone, k) { return S({ x: where[0], y: where[1], text: text, tone: tone, tail: where[3], max: where[2], hold: phone, enter: now(k) }); };
@@ -105,14 +105,21 @@
       if (now(1)) { go('sa', 'd', 'msg'); go('aw', 'd2', 'msg', { delay: 1000 }); }
       if (now(2)) go('wm', 'a', 'back', { back: true });
     }
+    if (s === 6) {
+      over += b === 0 ? say(T.ask, 'My name is Sam.', 'ask', 0) : say(T.ask, 'What is my name?', 'ask', 1);
+      over += b === 0 ? note(T.tray, 'turn 1: one message', 'sand', 0) : note(T.tray, 'turn 2: three messages', 'mint', 1);
+      if (at(2)) over += side('build: green', 'mint', 2);
+      if (b < 2) { go('ca', 'm', 'req'); go('aw', 'q', 'req', { delay: 1000 }); }
+      if (now(2)) go('sa', 'c', 'msg');
+    }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. Sam writes to your code. Your code fills a tray with the messages of one call, and the model reads only that tray. ' +
-      ['The tray holds only the new question, so the model does not know the name.', 'Your code keeps the chat list and sends all of it. In turn 10, that is 19 messages.', 'Each message has the color of its role. The model breaks a rule, and a check in code stops the refund.', 'The rules go in a field of their own, or first in the list.', 'The reply has a stop reason. The thinking used the whole cap, and the answer is empty.', 'The rules stay at the start, and the balance goes next to the question.'][s] };
+      ['The tray holds only the new question, so the model does not know the name.', 'Your code keeps the chat list and sends all of it. In turn 10, that is 19 messages.', 'Each message has the color of its role. The model breaks a rule, and a check in code stops the refund.', 'The rules go in a field of their own, or first in the list.', 'The reply has a stop reason. The thinking used the whole cap, and the answer is empty.', 'The rules stay at the start, and the balance goes next to the question.', 'A test sends two turns and counts the messages in the tray. No model runs.'][s] };
   }
   window.LESSON_STAGE = { id: 'w03d2', title: 'Messages, roles, system prompt', level: 'Beginner',
     legend: [['user', '#f6cd82', 1], ['assistant', '#b3d79f', 1], ['system: the rules', '#a9c5e8', 1], ['account data', '#f3b47f', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w03d2"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 15.158, "beats": [{"t": 0.5, "d": 3.076, "text": "Sam tells the bot a name and the date of a bill."}, {"t": 4.326, "d": 4.279, "text": "Then Sam asks for the name, and your code sends only that question."}, {"t": 9.355, "d": 4.503, "text": "The model keeps nothing between two calls, so it does not know Sam."}], "rule": ["warn", "The trap", "Each call starts from zero. The model sees only this one request."]}, {"dur": 14.682, "beats": [{"t": 0.5, "d": 2.397, "text": "So your code keeps the chat in one list."}, {"t": 3.647, "d": 3.651, "text": "Each call sends the full list, and now the model knows Sam."}, {"t": 8.048, "d": 5.334, "text": "But the list grows. By turn 10, one call sends 19 messages."}], "rule": ["next", "Rule", "Append the question, send the full list, append the reply."]}, {"dur": 20.102, "beats": [{"t": 0.5, "d": 4.662, "text": "Each message has a role: a question from the user, or a reply from the assistant."}, {"t": 5.912, "d": 4.067, "text": "The system role holds the rules, such as: never promise a refund."}, {"t": 10.73, "d": 3.869, "text": "Sam asks in a clever way, and the model promises a refund."}, {"t": 15.348, "d": 3.454, "text": "A rule is only a strong hint, so a check in your code stops it."}], "rule": ["insight", "Key idea", "A rule that must hold needs a check in code."]}, {"dur": 14.638, "beats": [{"t": 0.5, "d": 3.881, "text": "Your helper file takes the rules one time, for each provider."}, {"t": 5.131, "d": 3.613, "text": "For Claude, the rules go in a field next to the list."}, {"t": 9.494, "d": 3.844, "text": "For most other models, the rules are the first message of the list."}], "rule": ["tip", "Tip", "Send the rules in each call. The model does not keep them."]}, {"dur": 16.857, "beats": [{"t": 0.5, "d": 5.694, "text": "Each reply also says why the model stopped. A normal end is what you want."}, {"t": 6.944, "d": 3.476, "text": "If the reply hits your cap, the text is cut off."}, {"t": 11.17, "d": 4.387, "text": "With thinking on, the thinking can use the whole cap, and the answer is empty."}], "rule": ["next", "Rule", "Read the stop reason before you trust the text."]}, {"dur": 13.855, "beats": [{"t": 0.5, "d": 3.751, "text": "The balance of Sam changes, so do not put it on top of the rules."}, {"t": 5.001, "d": 2.403, "text": "Put it at the end, next to the question."}, {"t": 8.154, "d": 4.401, "text": "Now each call starts with the same text, and the answer comes faster."}], "rule": ["tip", "Think of it as", "A job description that stays, and a new case file for each call."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w03d2"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 15.47, "beats": [{"t": 0.5, "d": 3.526, "text": "Sam writes a message with a name and a date, and the bot is polite."}, {"t": 4.776, "d": 5.285, "text": "For the next message, the code fills the tray, the request to the model, with one line only."}, {"t": 10.811, "d": 3.359, "text": "The model has just this tray, so it cannot say Sam."}], "rule": ["warn", "The trap", "A bot that forgets has no bug in the model. Look at the tray."]}, {"dur": 16.262, "beats": [{"t": 0.5, "d": 4.34, "text": "Now the code has a chat list next to it, and both messages go in."}, {"t": 5.59, "d": 4.702, "text": "For the next question, three messages lie in the tray, and the model says Sam."}, {"t": 11.042, "d": 3.92, "text": "After ten turns, 19 messages lie in the tray, and you pay for each one."}], "rule": ["next", "Rule", "Append the question, send the full list, append the reply."]}, {"dur": 16.889, "beats": [{"t": 0.5, "d": 3.452, "text": "In the tray, each message has the color of the one who wrote it."}, {"t": 4.702, "d": 2.498, "text": "The rules of the app lie in front of all of them."}, {"t": 7.95, "d": 3.727, "text": "Sam asks with a trick, and the reply promises money."}, {"t": 12.427, "d": 3.163, "text": "The check in the code finds this promise, and it stays inside."}], "rule": ["insight", "Key idea", "A rule that must hold needs a check in code."]}, {"dur": 14.752, "beats": [{"t": 0.5, "d": 4.704, "text": "Your helper file gets the rules as one text, and it knows the place in each API."}, {"t": 5.954, "d": 2.948, "text": "For Claude, the rules go in a field next to the list."}, {"t": 9.652, "d": 3.8, "text": "For most other models, the rules are the first message of the list."}], "rule": ["tip", "Tip", "Send the rules in each call. The model does not keep them."]}, {"dur": 14.444, "beats": [{"t": 0.5, "d": 3.723, "text": "The reply comes back with a small note: the model came to its end."}, {"t": 4.973, "d": 3.45, "text": "If the note says max tokens, the text has no end."}, {"t": 9.173, "d": 3.971, "text": "And sometimes the text is empty, because hidden thinking took all the space."}], "rule": ["next", "Rule", "Read the stop reason before you trust the text."]}, {"dur": 13.627, "beats": [{"t": 0.5, "d": 4.063, "text": "The code puts the balance in front, so each tray starts in a different way."}, {"t": 5.313, "d": 3.063, "text": "Then it moves the balance back, beside the question."}, {"t": 9.125, "d": 3.202, "text": "The start is the same in each call, and the reply comes sooner."}], "rule": ["tip", "Rule", "First the text that never changes. Last the text that is new."]}, {"dur": 12.111, "beats": [{"t": 0.5, "d": 2.774, "text": "A test takes the place of Sam and sends a name."}, {"t": 4.024, "d": 3.084, "text": "Then it sends one question, and it looks into the tray."}, {"t": 7.858, "d": 2.953, "text": "Three messages must be there, or the build is red."}], "rule": ["tip", "Rule", "Test the request of turn two. It needs no model."]}]} };
   window.LESSON_STAGE = keep;
 })();
