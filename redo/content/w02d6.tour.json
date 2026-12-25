@@ -6,122 +6,165 @@
    "title": "Two prices, one job",
    "beats": [
     {
-     "text": "Leo needs a model for a support bot, and four candidates wait."
+     "text": "The bot can send its questions to a small model or to a large one."
     },
     {
-     "text": "He writes down five points: quality, cost, wait, window and privacy."
+     "text": "Before Leo connects one, he fills a form with five points for this task."
     },
     {
-     "text": "Then he adds a dial: effort, or how long a model thinks."
+     "text": "The form goes to each model, and no model is the best on all five."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "No model wins on each point. Decide what you can give up for this task."
+    "Write down what the task needs before you read the name of a model."
    ]
   },
   {
    "title": "Hard limits come first",
    "beats": [
     {
-     "text": "First come the hard limits, and each one is pass or fail."
+     "text": "A message with a name leaves the bot and comes to a gate."
     },
     {
-     "text": "Private data can go only to a cleared vendor, so Leo checks each one."
+     "text": "The way to the vendor is closed, because no agreement exists."
     },
     {
-     "text": "The nomic model makes embeddings and cannot chat, so it is out."
+     "text": "The way to the local model is open, so the message stays in the network."
     },
     {
-     "text": "Three models are left, and they are the shortlist."
+     "text": "The embedding model gives back only numbers, so the bot has no answer to show.",
+     "say": "The embedding model gives back only numbers, so the bot has no answer to show."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Apply hard limits before you compare quality. A model that fails one is out."
+    "Check the hard limits before you compare quality."
    ]
   },
   {
    "title": "What benchmarks can tell you",
    "beats": [
     {
-     "text": "Next, Leo reads a benchmark, which is a fixed public test with a score."
+     "text": "The same public test goes to both models."
     },
     {
-     "text": "The best models all get more than 90%, so the test cannot rank them.",
-     "say": "The best models all get more than ninety percent, so the test cannot rank them."
+     "text": "Both send back a full score, so Leo learns nothing about the difference."
     },
     {
-     "text": "Some questions also leak into the training data, so a score can show memory."
+     "text": "If the test is also in the training data, a model sends back what it remembers."
     }
    ],
    "rule": [
     "warn",
     "Watch out",
-    "A benchmark helps you build a shortlist. It does not test your task."
+    "A benchmark can give you names for your list. It cannot test your task."
    ]
   },
   {
    "title": "What people vote for",
    "beats": [
     {
-     "text": "On Arena, people see two answers with no names, and they vote."
+     "text": "On Arena, one question goes to two models, and their names are hidden."
     },
     {
-     "text": "The first model leads by 7 points, and that wins only 51 votes of 100.",
-     "say": "The first model leads by seven points, and that wins only fifty-one votes of a hundred."
+     "text": "A person picks one of the two answers, and this vote goes into the rating."
     },
     {
-     "text": "Long answers with a clean format usually win, so votes reward style."
+     "text": "A lead of 7 points in the rating is a win in 51 of 100 votes.",
+     "say": "A lead of seven points in the rating is a win in fifty-one of one hundred votes."
     }
    ],
    "rule": [
     "warn",
     "Watch out",
-    "A vote shows which answer people like. The prompts are not your tickets."
+    "A vote shows which answer people like, not which model does your task."
    ]
   },
   {
    "title": "Your own test decides",
    "beats": [
     {
-     "text": "So Leo writes 20 to 30 examples of his own, with fake data.",
-     "say": "So Leo writes twenty to thirty examples of his own, with fake data."
+     "text": "The test script takes the messages from a list and sends them to both models."
     },
     {
-     "text": "Each model of the shortlist gets the same examples and the same prompt."
+     "text": "Each reply comes back to the script, which holds it next to the label of Leo."
     },
     {
-     "text": "He counts the right answers, and then he reads the wrong ones."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Tip",
-    "The wrong answers tell you more than the score. The fault can be in your prompt."
-   ]
-  },
-  {
-   "title": "Price it, then pick",
-   "beats": [
-    {
-     "text": "Now the price: Haiku costs $3.50 a month, and Opus costs $140.",
-     "say": "Now the price: Haiku costs three dollars fifty a month, and Opus costs one hundred forty dollars."
-    },
-    {
-     "text": "Effort costs time too: at max effort, Opus starts after about 277 seconds.",
-     "say": "Effort costs time too: at max effort, Opus starts after about two hundred seventy-seven seconds."
-    },
-    {
-     "text": "If Haiku passes his test, Leo keeps it, and he dates the price."
+     "text": "The wrong lines go to Leo, and he repairs the prompt."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Keep the cheapest setup that passes your own test. Write the date next to its price."
+    "Read each wrong answer before you change the model."
+   ]
+  },
+  {
+   "title": "New messages, the same test",
+   "beats": [
+    {
+     "text": "Twelve new messages join the eight old ones in the list.",
+     "say": "Twelve new messages join the eight old ones in the list."
+    },
+    {
+     "text": "In three runs, the small model gets 19 of 20 each time.",
+     "say": "In three runs, the small model gets nineteen of twenty each time."
+    },
+    {
+     "text": "Its name moves into the settings file of the bot."
+    },
+    {
+     "text": "A later change of the name or the prompt starts the script again."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "New messages show if the prompt is good, or only good for the old ones."
+   ]
+  },
+  {
+   "title": "What a paid model costs",
+   "beats": [
+    {
+     "text": "The question and its context travel to the vendor as input tokens."
+    },
+    {
+     "text": "The answer travels back as output tokens, and each one costs five times as much."
+    },
+    {
+     "text": "The bill adds the two sides, once for each question of the month."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Count the tokens on both sides, because each side has its own price."
+   ]
+  },
+  {
+   "title": "Effort is a part of the pick",
+   "beats": [
+    {
+     "text": "With effort on, the model first writes text that never reaches the bot."
+    },
+    {
+     "text": "The bill counts this hidden text as output."
+    },
+    {
+     "text": "The customer waits until the hidden text is complete."
+    },
+    {
+     "text": "So the script tests each model with each effort level that Leo can use."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A model with more effort is a different pick, so give it its own test."
    ]
   }
  ]

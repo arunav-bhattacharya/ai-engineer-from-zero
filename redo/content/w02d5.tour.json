@@ -3,120 +3,157 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w02d5.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "One word, two meanings",
+   "title": "A slow first word",
    "beats": [
     {
-     "text": "Grace writes to her bank: the card was declined because it expired."
+     "text": "A question comes from the customer into the code of Grace."
     },
     {
-     "text": "You know at once that the word it means the card."
+     "text": "The code adds nine help pages, and all of it goes to the model on her laptop."
     },
     {
-     "text": "But a model gives this word the same start numbers in every sentence."
+     "text": "The line back to the customer stays empty for almost three seconds."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "Chat models handle such sentences so well that the problem stays hidden."
+    "A test with one short prompt is fast. The wait comes later, when the prompt grows."
    ]
   },
   {
-   "title": "Ask the tokens before",
+   "title": "One word, two meanings",
    "beats": [
     {
-     "text": "At a party, Grace greets every guest, and talks longest with the one who can help."
+     "text": "Five tokens of the message stand here, and each one brings its own list of numbers."
     },
     {
-     "text": "The word it does the same: it looks at every word before it."
+     "text": "From the last one, a line goes to each of the other four."
     },
     {
-     "text": "It takes most from the word card, and only a little from the others."
+     "text": "Something comes back on each line, and the largest packet starts at card."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Attention lets each token look straight at every earlier token, also at one that is far away."
+    "The distance does not matter. A token far back in the text has the same direct line."
    ]
   },
   {
    "title": "Query, key and value",
    "beats": [
     {
-     "text": "The word it brings a question, and this is its query."
+     "text": "The query leaves the word it, and goes to card."
     },
     {
-     "text": "The word card says what it is, and this is its key."
+     "text": "At card, it meets the key."
     },
     {
-     "text": "It also has something to give, and this is its value."
+     "text": "The value goes the other way, from card back to the word it."
     }
    ],
    "rule": [
     "tip",
-    "Analogy",
-    "The query is the question of Grace. The key is the job of a guest, and the value is the advice."
+    "Hint",
+    "Query and key must have the same length, or the program cannot compare them."
    ]
   },
   {
    "title": "Scores become a mix",
    "beats": [
     {
-     "text": "The query meets each key, and card gets the highest score."
+     "text": "The same query goes to all four, and a score comes up at each place."
     },
     {
-     "text": "The scores become shares, and card gets 47.6% of them.",
-     "say": "The scores become shares, and card gets almost half of them."
+     "text": "Then a percent number takes the place of each score."
     },
     {
-     "text": "The shares mix the values, and now the word it means mostly the card."
+     "text": "Four values move into the word it, and its color changes."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Scale the scores before softmax. Without it, one token takes all the weight."
+    "Scale the scores before softmax. Without it, one token takes almost all the weight."
    ]
   },
   {
    "title": "Mask, heads and layers",
    "beats": [
     {
-     "text": "A word can look only back, because the later words do not exist yet."
+     "text": "This grid has one row for each token, and the cells after the diagonal stay empty."
     },
     {
-     "text": "One such round is a head, and a model runs many heads side by side."
+     "text": "More grids stand next to it, and all of them get the same tokens."
     },
     {
-     "text": "The next layer starts with the new numbers, and does it all again."
+     "text": "Their results go into the grids of the next layer."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Every token in every layer runs the same loop, all at once."
+    "The model runs all rows of a prompt at the same time. This is why training is fast."
    ]
   },
   {
    "title": "The cost of long text",
    "beats": [
     {
-     "text": "A text of 1,000 tokens needs about 500,000 comparisons.",
-     "say": "A text of one thousand tokens needs about five hundred thousand comparisons."
+     "text": "The small grid is for 1,000 tokens.",
+     "say": "The small grid is for one thousand tokens."
     },
     {
-     "text": "Twice the text needs about 2 million, four times the work.",
-     "say": "Twice the text needs about two million, four times the work."
+     "text": "The grid for 2,000 tokens covers four times the area.",
+     "say": "The grid for two thousand tokens covers four times the area."
     },
     {
-     "text": "So the bank sends only the text that helps, and Grace gets a clear answer."
+     "text": "Both must be full before the customer gets a first word."
     }
    ],
    "rule": [
     "warn",
     "Watch out",
-    "A rule in the middle of a long, noisy prompt can get almost no weight."
+    "The grid grows with the square, but the KV cache grows in a straight line."
+   ]
+  },
+  {
+   "title": "Send less text",
+   "beats": [
+    {
+     "text": "Seven pages stay in the folder, and two go into the code."
+    },
+    {
+     "text": "The rule and the question go in last, and then the model gets everything."
+    },
+    {
+     "text": "The answer comes back earlier, and the customer reads it."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Hint",
+    "Select pages with a search, and test which pages it finds for ten real questions."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Each request writes a line into the log, with its tokens and its time."
+    },
+    {
+     "text": "When a part is over its limit, the code cuts it before it gets to the model."
+    },
+    {
+     "text": "After each change, Grace compares the new line in the log with the old one."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "One measurement is not enough. Run each prompt at least three times."
    ]
   }
  ]

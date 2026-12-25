@@ -1,264 +1,258 @@
 # Picking a model: storyboard
 
-**Claim:** Hard limits make the shortlist, your own test shows who can do the job, and then the price decides.
+**Claim:** Hard limits remove the models that you cannot use, your own test shows which ones are good enough, and then the cost decides.
 
-**The idea:** Leo needs a model for a support bot, and one model costs forty times as much as another. In his hotel he once needed a person for the front desk at night. He removed the man who speaks no English, gave the other three the same case, and took the person who passed and asked for less. He picks a model in the same way: hard limits, his own test, then the price.
+**The idea:** Leo is a developer, and one line in the settings file of his new bot is empty: the name of the model. The hotel where he worked before comes one time, near the start: one person fails a hard limit, three people get the same case, and the one who asks for less gets the job. After that, the story is only the work of Leo: limits, public scores, his own test with eight messages, a repair of the prompt, the name in the code, the price of a paid model, then when to use it, and the dos and don’ts.
 
 | Real thing | In the story |
 |---|---|
 | The support bot | The front desk of the hotel |
-| A candidate model | A person who wants the job |
 | A hard limit | The person must speak English |
-| A public score | A school report |
-| The test set of Leo | The same case for each person at the desk |
-| The price | The pay for one hour |
+| A public score | The school report |
+| The test of Leo | The guest at midnight, the same case for each person |
+| The price | The pay |
 
 ## Where the comparison stops
 
-1. A person stays for years. Leo can change a model in one afternoon, so he does the test again when a new model comes. Step 18 says it.
-2. The pay of the people is an example. It is not a measurement.
-3. Votes, effort and hidden thinking have no partner in the hotel. The video shows them flat.
+1. The hotel is in steps 3 and 4, and step 5 gives each part its partner. All other steps show software.
+2. A person stays for years. A model can change in one afternoon, so step 15 says when to run the test again.
+3. The messages are false data of the course. The counts are real runs on our computer. The prices are the list prices of December 2026.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Two prices, one job | Flat | 15 s |
-| 2 | A feeling is not a test | Flat | 14 s |
-| 3 | Five points for one task | Flat | 19 s |
-| 4 | The sixth point is effort | Flat | 35 s |
-| 5 | Pass or fail | Flat | 32 s |
-| 6 | One model is out | Flat | 20 s |
-| 7 | Leo hires for the front desk | 3D | 25 s |
-| 8 | A public test gets too easy | Flat | 21 s |
-| 9 | Memory, not skill | Flat | 30 s |
-| 10 | People vote for an answer | Flat | 23 s |
-| 11 | A vote is not your task | Flat | 25 s |
-| 12 | The test set of Leo | Flat | 17 s |
-| 13 | The same case for each person | 3D | 25 s |
-| 14 | Eight support tickets | Flat | 27 s |
-| 15 | The fault was in the prompt | Flat | 10 s |
-| 16 | What a price list hides | Flat | 28 s |
-| 17 | From the strongest to the cheapest | Flat | 20 s |
-| 18 | Two people passed, one asked for less | Both | 25 s |
-| 19 | Three steps to a model | Flat | 25 s |
-| 20 | Run it on your own Mac | Flat | 10 s |
+| 1 | A name from a long list |  | 39 s |
+| 2 | One empty line |  | 23 s |
+| 3 | A feeling is not a test |  | 28 s |
+| 4 | Four people for one job |  | 22 s |
+| 5 | The same case for each person |  | 22 s |
+| 6 | The same way to a model |  | 27 s |
+| 7 | Pass or fail |  | 43 s |
+| 8 | Why not take a public score? |  | 44 s |
+| 9 | The full job: write the test |  | 36 s |
+| 10 | Run it, and read the wrong answers |  | 33 s |
+| 11 | The fault was in the prompt |  | 26 s |
+| 12 | New messages, the same test |  | 32 s |
+| 13 | Write the choice in the code |  | 34 s |
+| 14 | What does a paid model cost? |  | 38 s |
+| 15 | The model thinks, and you pay |  | 37 s |
+| 16 | When do you test again? |  | 28 s |
+| 17 | Dos and don’ts |  | 48 s |
+| 18 | The whole picture, and your turn |  | 30 s |
 
-Total: about 7:27.
+Total: about 9:51.
 
-### 1. Two prices, one job
+### 1. A name from a long list
 
-**Picture:** Leo, the support bot and its replies. Two models with two bars to scale: 3.50 and 140 dollars.
+**Picture:** Leo and a reel with the names of models. It stops at the small one, and the reply is wrong. It stops at the largest one, and the bill grows. Then the name of the topic.
 
-1. Leo builds a support bot for a bill-payment app, and the bot sends ten thousand replies a month.
-2. With one model, this job costs three dollars and fifty cents.
-3. With another model, it costs one hundred and forty dollars.
+1. Each bot needs an AI model, and for his last bot, Leo took a name from a long list.
+2. First he took a small one, because it costs almost nothing.
+3. Then a customer needed help with the login, and the bot sent the message to the wrong team.
+4. So he took the largest one, and the bill was forty times as high.
+5. Both names were a guess: one gave wrong answers, and the other one cost far too much.
+6. To pick a model is to find the cheapest one that does your task well enough.
+7. In this video, you see which models to remove first, how to test the others, and what they cost.
 
-### 2. A feeling is not a test
+### 2. One empty line
 
-**Picture:** Colleagues around Leo name the famous model. The open question stays.
+**Picture:** Leo next to the settings file of a new bot. The line with the name of the model is empty. Two bars to scale: 3.50 and 140 dollars a month.
 
-1. His colleagues talk about one famous model, so it feels safe.
-2. But that feeling is not a test.
-3. How does he find the cheapest model that is good enough?
-4. Keep that question in mind.
+1. Now Leo opens the settings file of a new support bot.
+2. One line is still empty: the name of the model.
+3. The bot answers questions about card bills, ten thousand each month.
+4. With Claude Haiku, a small paid model, these answers cost three dollars and fifty cents a month.
+5. With Claude Opus, a large paid model, they cost one hundred and forty dollars.
 
-### 3. Five points for one task
+### 3. A feeling is not a test
 
-**Picture:** A sheet fills with five points, row by row.
+**Picture:** A pull request with two comments of teammates. Below: too small gives wrong answers, too large costs money for nothing.
 
-1. No model is the best at everything.
-2. So Leo writes down five points for his task.
-3. How good are the answers?
-4. What does one request cost?
-5. How long does the user wait?
-6. Does the longest prompt fit?
-7. And can this data leave the company?
+1. Leo asks his team in a pull request on GitHub.
+2. One teammate writes: take the famous model, because it is the best.
+3. A second teammate writes: take the cheap one.
+4. Both comments are feelings, because nobody tried a model with the messages of the customers.
+5. A model that is too small gives wrong answers.
+6. A model that is too large costs money for nothing.
+7. So Leo wants the cheapest model that is good enough.
 
-### 4. The sixth point is effort
-
-**Picture:** The setting for effort, and two bars to scale: 1 and 29 seconds.
-
-1. Then comes a sixth point: effort.
-2. Many models think before they answer, and a setting controls how much.
-3. More thinking can give a better answer, and it always gives a longer wait.
-4. We measured this on the test Mac with a small model.
-5. Without thinking, the answer took about one second.
-6. With thinking, it took about twenty-nine seconds.
-7. A larger model thought less, so its answer came sooner.
-8. So you choose a model and an effort level together.
-9. And you choose them for one task, because the next task can need something different.
-
-### 5. Pass or fail
-
-**Picture:** Three hard limits as three gates.
-
-1. Before Leo compares quality, he removes the models that cannot do the job at all.
-2. He uses hard limits, and a hard limit has only two results: pass or fail.
-3. The first limit is the data.
-4. Private data can go only to a local model, or to a vendor that the security team cleared.
-5. The second limit is the window.
-6. The longest prompt and its reply must fit in it.
-7. The third limit is the features.
-8. If the bot must call functions, the model must support that.
-
-### 6. One model is out
-
-**Picture:** Four candidate models. The model for search is out.
-
-1. One of his candidates is made for search.
-2. It changes text into numbers, and it cannot chat.
-3. So it is out, and its quality does not matter.
-4. The models that are left are the shortlist.
-5. Two to four are enough.
-6. Apply the hard limits before you compare quality.
-
-### 7. Leo hires for the front desk
+### 4. Four people for one job
 
 **Picture:** The hotel lobby, the counter and four people. One man speaks no English and is out.
 
-1. Leo did the same in his hotel, when he needed a person for the front desk at night.
-2. Four people wanted the job.
+1. Leo knows this problem from the hotel where he worked before.
+2. Four people wanted the job at the front desk at night.
 3. Many guests speak only English, so this person must speak it too.
 4. One man did not speak English, so he was out.
 5. His school report was very good, but that did not change the result.
-6. The other three people were his shortlist.
 
-### 8. A public test gets too easy
+### 5. The same case for each person
 
-**Picture:** A benchmark, and bars that all end above 90 percent.
+**Picture:** Three people at the desk, one after the other, the same guest at midnight. Then the pay of the two who passed.
 
-1. Next, Leo reads a benchmark.
-2. That is a fixed public test, and it gives each model a score.
-3. But benchmarks have two problems.
-4. The first problem is that a test gets too easy.
-5. On one famous test, the best models all get more than ninety percent.
-6. So the test cannot rank them.
+1. Each of the other three stood at the front desk and got the same case.
+2. A guest comes at midnight, and his room is not free.
+3. One person sent the guest away.
+4. The other two found a free room for him, so they passed.
+5. One of these two asked for less money, so Leo took this person.
 
-### 9. Memory, not skill
+### 6. The same way to a model
 
-**Picture:** The questions move into the training data. Then the small test: 4 of 4 and 4 of 4.
+**Picture:** Two columns, the hotel at the left and the model at the right. Then the order: limits, test, price.
 
-1. The second problem is that the questions get into the training data.
-2. Then a good score can show memory, and not skill.
-3. On a set of new math questions, some models lost up to eight points.
-4. We saw the first problem on the test Mac.
-5. A small model and a larger one each passed four checks of four, in every run.
-6. That test cannot choose between them.
-7. A benchmark helps you build a shortlist.
-8. It does not test your task.
+1. Leo can pick a model in the same way.
+2. To speak English is a hard limit: a model passes it, or it is out.
+3. The school report is a public score: it is good to read, but it does not decide.
+4. The guest at midnight is a test with his own messages.
+5. The pay is the price of the model.
+6. So the order is: first the limits, then the test, then the price.
 
-### 10. People vote for an answer
+### 7. Pass or fail
 
-**Picture:** Two answers with no names, a vote, a rating.
+**Picture:** A table with four models and three limits. The terminal with the command ollama show. Two models are out, two are left.
 
-1. Perhaps the votes of people are better.
-2. On the site Arena, a person sees two answers with no names, and votes for the better one.
-3. Millions of votes give each model a rating.
-4. At one time, the first model had a lead of seven points.
-5. Pause, and make a guess.
-6. How often does such a model win against the second one?
+1. Leo writes down four models: Claude, and three free models that run in Ollama on his computer.
+2. The first hard limit is the data, because the messages hold the names of customers.
+3. The security team has not allowed any vendor yet, so Claude is out for now.
+4. The second limit is the work, and the command ollama show lists what a model can do.
+5. The model nomic only turns text into numbers and cannot write an answer, so it is out too.
+6. The third limit is the window, the most text that a model can take at one time.
+7. The longest message and its answer must fit in it.
+8. Two models pass each limit: a small one and a larger one, both with the name qwen.
 
-### 11. A vote is not your task
+### 8. Why not take a public score?
 
-**Picture:** 51 of 100 as squares, a long and a short answer, what a vote shows.
+**Picture:** Four checks that code can do, for two models: 4 of 4 and 4 of 4. Then the two faults of a benchmark, and the votes on Arena.
 
-1. About fifty-one times in one hundred.
-2. That is almost the same as chance.
-3. Votes also reward style.
-4. Long answers with a clean format usually win, also when a short answer does the job.
-5. And the questions come from the voters, so they are not the questions of Leo's customers.
-6. A vote shows which answer people like.
-7. It does not show which model does your task.
+1. Many websites give each model a score, so why does Leo not take the best one?
+2. He tries a small test first, with four short orders, for example: use no capital letters.
+3. The small model passes four of four, and the larger model passes four of four.
+4. So this test is too easy, and it cannot tell him which of the two models is better.
+5. Famous public tests have the same problem, and the name of such a test is a benchmark.
+6. A second problem: its questions can be in the training data, so the model knows them already.
+7. On the site Arena, people see two answers and vote for the better one.
+8. But people like long answers, and they do not ask the questions of Leo’s customers.
 
-### 12. The test set of Leo
+### 9. The full job: write the test
 
-**Picture:** A table with examples and right answers goes to each model.
+**Picture:** The file with the messages and the right labels in the editor, line by line. Below: the same prompt for both models.
 
-1. So Leo writes his own test.
-2. He writes twenty to thirty realistic examples with fake data.
-3. He notes the right answer for each one.
-4. Each model on the shortlist gets the same examples and the same prompt.
-5. Then he counts.
+1. Now the full job, and it starts with a list of messages.
+2. The bot must first sort each message: is it about a bill, a login or other things?
+3. Leo writes a message with false data: I was charged twice for my card bill.
+4. Next to it he writes the right answer: billing.
+5. He adds a message about a password, and its right answer is login.
+6. He starts with eight messages, and more come later.
+7. Each model gets the same messages and the same prompt.
+8. Leo also sets the goal before he starts: at least seven of eight must be right.
 
-### 13. The same case for each person
+### 10. Run it, and read the wrong answers
 
-**Picture:** Three people at the desk, one after the other, the same guest at midnight.
+**Picture:** The terminal with the real output of the two models. One line is marked: the code by text message.
 
-1. In his hotel, Leo tested the three people in the same way.
-2. Each person stood at the front desk and got the same case.
-3. A guest comes at midnight, and his room is not free.
-4. One person sent the guest away.
-5. The other two found a free room for him, so they passed.
-6. A school report did not show this to Leo, but the case did.
+1. Leo runs a short script: it sends each message to each model and compares the answer with his.
+2. The larger model gets seven of eight, so it passes.
+3. The small model gets only six, so it seems too weak.
+4. But Leo does not stop at the count, and he reads each wrong line.
+5. Both models fail on the same message: the code by text message never arrives.
+6. The right answer is login, but both models say other.
+7. Two different models make the same mistake, so perhaps the fault is not in the models.
 
-### 14. Eight support tickets
+### 11. The fault was in the prompt
 
-**Picture:** Eight tickets as squares for two models. The label login has no explanation.
+**Picture:** The prompt in the editor: the old line goes, new lines come. The terminal: 8 of 8 for both.
 
-1. The page has a small test of this kind, with eight support tickets.
-2. The larger model got seven right.
-3. The small model got six in two of its three runs.
-4. Then read the wrong answers.
-5. Both models failed on the same ticket, about a sign-in code that did not arrive.
-6. The prompt did not explain what the label "login" means.
-7. With a clearer prompt, both models got eight of eight.
+1. Leo opens his prompt and reads it again.
+2. It names the three groups, but it does not say what they mean.
+3. So he adds one line for each group.
+4. Login is about sign-in, passwords and codes.
+5. He runs the same eight messages again.
+6. Now the small model gets eight of eight, and the larger model too.
+7. So read the wrong answers before you pay for a larger model.
 
-### 15. The fault was in the prompt
+### 12. New messages, the same test
 
-**Picture:** The two prompts, before and after.
+**Picture:** Twelve new messages as squares: 10 of 12 for the small model. The prompt gets two words. Then three runs with twenty messages: 19 and 20.
 
-1. So the small model was good enough, and the fault was in the prompt.
-2. Read the wrong answers before you pay for a larger model.
+1. Eight messages are few, so Leo writes twelve new ones.
+2. Now the small model gets only ten of twelve.
+3. It does not know that a new phone or a fingerprint is about login.
+4. Leo adds these words to the prompt, and he puts all twenty messages in the test.
+5. He runs it three times, because a model can give another answer to the same question.
+6. Each time, the small model gets nineteen of twenty, and the larger one gets twenty.
+7. Both reach his goal, so both are good enough.
 
-### 16. What a price list hides
+### 13. Write the choice in the code
 
-**Picture:** Input and output price, hidden thinking, and the wait at two effort levels.
+**Picture:** A small table with the two models: right answers, memory, wait. Then the settings file with the name, and the test in the terminal. Then the pull request.
 
-1. Now more than one model can pass, and the price decides.
-2. In the price list of the page, output costs five times as much as input.
-3. Hidden thinking is billed as output too.
-4. Effort costs time, as a public test shows.
-5. At medium effort, one large model showed its first word after about nineteen seconds.
-6. At the highest effort, it came after about two hundred and seventy-seven seconds.
-7. The score was eleven points higher.
+1. Both models pass, so now the cost decides.
+2. On his own computer, Leo pays no price for a message, but he pays with memory and time.
+3. The small model needs half the memory, and it answers in half the time.
+4. So Leo writes its name in the empty line, with the date.
+5. He also adds a test: the model in this file must reach the goal.
+6. The test passes, and it runs again each time someone changes the model or the prompt.
+7. Leo opens the pull request again, and now it shows numbers and not feelings.
 
-### 17. From the strongest to the cheapest
+### 14. What does a paid model cost?
 
-**Picture:** A ladder of models with the same examples.
+**Picture:** The sum, line by line: tokens of one answer, times ten thousand, times the price. Two results: 3.50 and 140 dollars.
 
-1. Leo works in this order.
-2. He runs the strongest model first, to prove that the task is possible.
-3. Then he runs the cheaper ones on the same examples.
-4. If the cheapest one passes, he keeps it.
-5. Keep the cheapest setup that passes your own test, and write the date next to its price.
+1. Later, the security team allows a vendor, so Leo looks at the price of a paid model.
+2. The price is for tokens, the small pieces of text that a model reads and writes.
+3. Take one question: the model reads two thousand tokens and writes three hundred.
+4. For ten thousand questions, that is twenty million tokens in and three million out.
+5. Claude Haiku takes ten cents for one million in, and fifty cents for one million out.
+6. So Leo pays two dollars for the input and one dollar fifty for the output.
+7. Claude Opus has a price forty times as high, so the same work costs one hundred and forty.
 
-### 18. Two people passed, one asked for less
+### 15. The model thinks, and you pay
 
-**Picture:** The two people at the desk with their pay. Below, the two models with their price.
+**Picture:** One question, two runs of the same small model: about 50 tokens and 1 second, about 1,800 tokens and 29 seconds.
 
-1. In the hotel, two people passed the test.
-2. One of them asked for twenty dollars an hour, and the other one asked for forty.
-3. Both did the job well, so Leo took the first person.
-4. He picks his model in the same way.
-5. But one thing is different: a new model can start in one afternoon.
-6. So Leo does the test again when a new model comes.
+1. One more thing changes the price and the wait: many models can think before they answer.
+2. Leo asks the small model on his computer about a card payment, with no thinking.
+3. It writes about fifty tokens, and the answer is there after one second.
+4. Then he changes only one setting, and the model thinks first.
+5. Now it writes about one thousand eight hundred tokens, and he waits twenty-nine seconds.
+6. The user sees only the short answer, but with a paid model, the hidden text costs money too.
+7. This setting has the name effort, from none to high, so test a model together with its effort.
 
-### 19. Three steps to a model
+### 16. When do you test again?
 
-**Picture:** Limits, own test, price from left to right. Scores and votes help only at the shortlist.
+**Picture:** Three questions from top to bottom, each with its answer at the right.
 
-1. Leo finds his model in three steps.
-2. Hard limits remove the models that cannot do the job.
-3. His own test shows which of the others are good enough.
-4. Then the price decides.
-5. Public scores and votes help only with the shortlist.
-6. Read the wrong answers, because the fault can be in your prompt.
-7. And test again when a model or a price changes.
+1. Three questions show when you need this work.
+2. Do you only try an idea on your own laptop?
+3. Then take the model that you have, and test later.
+4. Do customers use the result, as with a support bot or a search?
+5. Then write your own test before you choose.
+6. Does a new model come, or does a price change?
+7. Then run the same test again, because a change of the model takes only one afternoon.
 
-### 20. Run it on your own Mac
+### 17. Dos and don’ts
 
-**Picture:** The command and one wrong label.
+**Picture:** Two columns: four things to do, four things not to do, each with its reason.
 
-1. Now go to the page, and run the comparison on your own Mac.
-2. Find each wrong label, and ask if the prompt explains it.
+1. Follow a few rules when you pick a model.
+2. Check the hard limits first, because no score repairs a model that you cannot use.
+3. Set your goal before the test, so that you do not change it for a model that you like.
+4. Give each model the same messages, because only then you can compare the counts.
+5. Write the name of the model and the date in the code, so your team knows what runs.
+6. Do not take a model because it is famous, because its fame does not know your task.
+7. Do not blame the model first, because the fault can be in your prompt.
+8. Do not put real customer data in the test, because each vendor that you test gets it.
+9. And do not use the largest model for each task, because easy work does not need it.
+
+### 18. The whole picture, and your turn
+
+**Picture:** Four models go through the limits, the test and the price. One name goes into the settings file.
+
+1. Look at the whole way one more time.
+2. Four models start, and the hard limits remove two of them.
+3. Leo’s own test shows that both of the others can do the work.
+4. The small model needs less memory and less time, so it wins.
+5. Its name is now in the settings file, with a test that protects it.
+6. Now take one task of your own, and write eight messages with the right answers.
+7. Run two models on them, and read each wrong answer.

@@ -41,3 +41,14 @@
     { top: '#A98A5E', topD: '#8B7049', hair: '#7A4A2C', cut: 'pony', wears: 'cardigan', pants: '#4F5668', pantsD: '#3E4556' },
     { top: '#7C89A3', topD: '#66728C', hair: '#C2A27E', cut: 'crop', wears: 'shirt', pants: '#5B5148', pantsD: '#4A423A' }];
 })();
+/* The windows of the daily work: an editor, a terminal, a card with two lines, a number. */
+(function () {
+  var k = KIT, h = k.h, w = k.work, part = k.part, text = k.text, KP = h.KP, B = h.B;
+  h.file = function (x, y, W, name, lines, o, note) { return w.ide(x, y, W, 74 + lines.length * 38, name, o, note) + lines.map(function (l, i) { return w.src(x + 12, y + 78 + i * 38, W - 24, l[3] === undefined ? i + 1 : l[3], l[0], Object.assign({ on: o.on, off: o.off, wait: o.wait }, l[1]), l[2]); }).join(''); };
+  h.shell = function (x, y, W, n, title, lines, o) { return w.term(x, y, W, 60 + n * 38, title, o) + lines.map(function (l, i) { return w.cmd(x + 12, y + 70 + i * 38, W - 24, l[0], l[1], l[2]); }).join(''); };
+  h.duo = function (x, y, W, a, b, o, c, f, o2) {
+    [a, b].forEach(function (q, i) { if (k.tw(q) + (i ? 42 : 48) > W) throw new Error('card too narrow: ' + q); });
+    return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="106" rx="13"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + W + '" height="94" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v74" stroke="' + (c || k.NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, y + 39, a, B), KP(o)) + part(text(x + 24, y + 73, b, f || { c: 'k' }), KP(o2 || Object.assign({}, o, { now: [] })));
+  };
+  h.num = function (x, y, n, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + k.NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + n + '</text>', KP(o)); };
+})();

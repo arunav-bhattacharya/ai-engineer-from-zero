@@ -13,7 +13,7 @@
   var ROW = [['card', [1, 0, 0], 1.73, 47.6, [1, 0]], ['was', [0, .1, 1], .02, 8.6, [0, .2]], ['declined', [.2, 1, 0], .58, 15, [.1, 1]], ['because', [0, .2, .8], .05, 8.8, [0, .1]], ['it', [.5, 0, .3], .87, 20, [.4, 0]]];
   var COL = { card: '#2C4273', was: '#C3CBD9', declined: '#C07F6E', because: '#D9CDBB', it: '#5E9698' };
   // one token: a tile. o.dark: always navy
-  function tile(cx, cy, t, o) { o = o || {}; var w = o.w || k.tw(t) + 28; return '<rect class="hl" x="' + (cx - w / 2 - 6) + '" y="' + (cy - 28) + '" width="' + (w + 12) + '" height="56" rx="11"/><rect x="' + (cx - w / 2) + '" y="' + (cy - 22) + '" width="' + w + '" height="44" rx="8" fill="' + (o.f || '#fff') + '" stroke="' + (o.c || '#8793AC') + '" stroke-width="' + (o.c ? 2.4 : 1.4) + '"/>' + text(cx, cy + 8.2, t, { a: 'middle', s: o.b ? 'font-weight:650' : '' }); }
+  function tile(cx, cy, t, o) { o = o || {}; var w = o.w || k.tw(t) + 28; return '<rect class="hl" x="' + (cx - w / 2 - 6) + '" y="' + (cy - 28) + '" width="' + (w + 12) + '" height="56" rx="11"/><rect x="' + (cx - w / 2) + '" y="' + (cy - 22) + '" width="' + w + '" height="44" rx="8" fill="' + (o.f || '#fff') + '" stroke="' + (o.c || '#DCE5F2') + '" stroke-width="' + (o.c ? 2.4 : 1.4) + '"/>' + text(cx, cy + 8.2, t, { a: 'middle', s: o.b ? 'font-weight:650' : '' }); }
   // a row of tokens from x; gives the middle of each
   function row(x, L, g) { return L.map(function (t) { var w = k.tw(t) + 28, c = x + w / 2; x += w + (g || 12); return { t: t, x: c, w: w }; }); }
   k.t5 = {

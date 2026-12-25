@@ -2,184 +2,220 @@
  "slug": "w02d2-concept",
  "lesson": "w02d2",
  "title": "Next-token prediction and temperature",
- "claim": "A model picks each token by weighted chance. The temperature changes the odds, and also at zero the same answer is not a promise.",
- "idea": "A guest comes to Emma's café each day. He likes the soup best, but he also takes other dishes, so Emma knows his taste and still cannot say what he orders today. On a short work break he nearly always takes the soup, and on a free day he tries more. One day the soup and the pie are nearly equal for him, a pie for another table goes past, and he orders the pie. A model picks its next token in the same way: by chance, with a temperature, and not always the same at zero.",
+ "claim": "The model gives each token a chance, and the app picks one. So test the facts of an answer, not its exact words.",
+ "idea": "A test of the menu app is green on one run and red on the next, and nobody changed the code. The café guest comes one time: he likes the soup best, and still he sometimes orders another dish. After that, the story is only the work of Emma, a developer: she looks at the chances of the tokens, sets the temperature, finds that zero is no promise, and repairs the test.",
  "map": [
   [
    "The model",
    "The guest"
   ],
   [
-   "The tokens that can come next",
+   "The tokens",
    "The dishes on the menu"
   ],
   [
-   "The chance of each token",
-   "How often he takes each dish"
+   "The chance of a token",
+   "How much he likes a dish"
   ],
   [
    "The pick",
-   "The dish that he orders today"
+   "His order today"
   ],
   [
    "The temperature",
-   "The time that he has: a short break or a free day"
-  ],
-  [
-   "The questions of other people in the batch",
-   "The pie for another table that goes past him"
-  ],
-  [
-   "Code that expects the same text",
-   "Emma, who fills the bowl before he orders"
+   "The time that he has"
   ]
  ],
  "limits": [
-  "The guest has a reason for his choice. The pick of a token has no reason: it is a random number and a list of chances. Step 4 says it.",
-  "All chances and counts of tokens are measured with a small model on a laptop (qwen3.5:4b). The other dials (top-p, top-k, penalties) were off, so only the temperature changed. Step 9 explains top-p with the measured chances: its p of 70% is an example, not a run.",
-  "The scores of step 8 are calculated from the measured chances. A score has no fixed zero, so only the gaps count. The picture says so.",
-  "The laptop had no other users, and still its numbers moved a little (steps 10 and 12). Step 13 gives the main cause on a large server: the batch.",
-  "The orders of the guest are part of the story, not a measurement."
+  "The café is in steps 3 and 4. All other steps show software.",
+  "The guest has a reason for his choice. The pick of a token is a random number and a list of chances: step 6.",
+  "All chances and counts of tokens are real runs of qwen3.5:4b on a laptop, with top-p and top-k off. The two random numbers of step 6 and the pull request are examples.",
+  "The scores of step 9 are calculated from the measured chances. Only the gaps between them count.",
+  "The step with the thousand runs is from Thinking Machines, 2025 (Qwen3-235B).",
+  "Top-p, logprobs and stop sequences are on the page."
  ],
- "poster": "3.5",
+ "poster": "9.4",
  "say": {
   "top-p": "top P"
  },
- "fine": [],
+ "fine": [
+  "sampling"
+ ],
+ "view": {
+  "analogy": [
+   4,
+   5
+  ],
+  "where": [
+   2,
+   15,
+   16
+  ],
+  "job": [
+   14,
+   15
+  ],
+  "when": [
+   16
+  ],
+  "dos": [
+   17
+  ],
+  "hard": {
+   "the app picks by chance": [
+    6,
+    7
+   ],
+   "one pick changes the rest": [
+    8
+   ],
+   "what the temperature does": [
+    9,
+    10
+   ],
+   "zero is not a promise": [
+    11,
+    12,
+    13
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
  "steps": [
   {
-   "title": "Two boards, two lines",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Emma at her laptop, the chat window, and two menu boards at the right. The Friday line goes onto the first board. The Monday line comes, and it is different. A question mark stays on the second board.",
+   "title": "Same question, another answer",
+   "picture": "Emma, and a thick wheel with words. It stops at Start on the first day and at Fresh on the next day. The test is red, and nothing was changed. Then the name of the topic.",
+   "open": {
+    "problem": "An AI model can answer the same question in another way each time, so a test for the exact words fails and nobody can release the app.",
+    "topic": "Next-token prediction and temperature",
+    "promise": "You see how the wheel works, what the temperature does, and how to test such an app."
+   },
    "lines": [
-    "Emma has a café with two menu boards: one at the door, and one at the counter.",
-    "On Friday, she asks the chat app on her laptop for one short line about her tomato soup.",
-    "She likes the answer, and she writes it on the first board.",
-    "On Monday, she asks the same question again, for the second board.",
-    "She did not change one word, but now the answer is a different line.",
-    "Why does the same question not give the same answer?"
+    "Your app asks an AI model for one line about tomato soup, and you like the answer.",
+    "The next day it asks exactly the same question, and a different line comes back.",
+    "You changed nothing, but now your test is red, and nobody can release the app.",
+    "This is normal for a model: it spins a wheel for each word, and likely words get more space.",
+    "This is next-token prediction: a token is a word or a part of it, and chance picks each one.",
+    "One setting, the temperature, says how often an unlikely word can win.",
+    "In this video, you see how the wheel works, what temperature does, and how to test such an app."
+   ]
+  },
+  {
+   "title": "Green yesterday, red today",
+   "picture": "Emma at her laptop beside a pull request on GitHub. Yesterday the test was green, and today it is red. The list of changed files is empty.",
+   "lines": [
+    "Emma is a developer, and her app writes one line for the menu board of a café.",
+    "The owner types what is in the kitchen, and a language model writes the line.",
+    "Yesterday, all tests of the app were green on GitHub.",
+    "Today one test is red, and Emma did not change the code.",
+    "The model and the question are the same too, so she opens this test."
+   ]
+  },
+  {
+   "title": "A test for the exact words",
+   "picture": "The editor with the test: it compares with one saved line. Under it the saved line and the new line. Then twenty tries, nineteen different lines.",
+   "lines": [
+    "Emma opens the test, and it is short.",
+    "It asks for a line about tomato soup, and it compares the answer with a saved line.",
+    "The saved line starts with the word Start, and the new line starts with Fresh.",
+    "She asks the same question twenty times in her terminal.",
+    "She gets nineteen different lines, so this test must fail nearly each time.",
+    "To repair it, Emma must know how a model chooses its words."
    ]
   },
   {
    "title": "A guest who likes the soup",
-   "beat": "MAP",
-   "shows": "Café",
-   "picture": "The café with Emma and one guest at his table. At the right the menu with four dishes. His last ten orders come in as small marks: five soups, two pastas, two salads, one pie.",
+   "picture": "3D, the only step with the café: one guest, four dishes. His last ten visits, then a short break and a free day.",
    "lines": [
-    "One guest comes to Emma's café each day, and he always sits at the same table.",
-    "The menu has four dishes: soup, pasta, salad and pie.",
-    "He likes the soup best, so in ten visits he orders it five times.",
-    "But he also takes the pasta, the salad, and one time the pie.",
-    "Emma knows his taste well, and she still cannot say what he orders today."
+    "A model chooses a bit like a guest in a café, so look at one guest who comes each day.",
+    "He likes the soup best, but in ten visits he orders it only five times.",
+    "The other times he takes the pasta, the salad or the pie.",
+    "On a work day his break is short, so he takes the soup nine times out of ten.",
+    "On a free day he has time, and he tries the other dishes more often.",
+    "His taste is the same, and only the time is different."
    ]
   },
   {
-   "title": "A menu of tokens",
-   "beat": "NAME",
-   "shows": "Both",
-   "picture": "The guest at his table stays at the left, and the name card says: Model = guest. At the right the bars of the tokens grow, one at each word: Start 37%, Fresh 20%, Today 14%, Warm 6.5%, all others 22%.",
+   "title": "The same in the app",
+   "picture": "A table that fills row by row: guest and model, dishes and tokens, taste and chance, order and pick, free time and temperature.",
    "lines": [
-    "The app uses a model, the part that writes the answer, and the model is like this guest.",
-    "Its menu is a long list of tokens: small pieces of text. Many of them are full words.",
-    "The model reads Emma's question, and it gives each token a chance to come first.",
-    "With the small model on her laptop, the word Start gets thirty-seven percent.",
+    "A model writes in the same way, so give each part its place.",
+    "The guest is the model.",
+    "The dishes are tokens: small pieces of text, and many of them are full words.",
+    "How much he likes a dish is the chance of a token.",
+    "His order is the pick: one token out of many.",
+    "And his free time is a setting with the name temperature.",
+    "From here on, look only at the app."
+   ]
+  },
+  {
+   "title": "Chances for the first word",
+   "picture": "At the left the question goes into the model. At the right the bars of the tokens grow one by one: Start 37%, Fresh 20%, Today 14%, Warm 6.5%, all others 22%.",
+   "lines": [
+    "Emma runs the model on her laptop with Ollama, a program for open models.",
+    "The app sends the question, but the model does not write a full sentence at once.",
+    "It has a long list of tokens, and it gives each one a chance to come first.",
+    "Here the word Start gets thirty-seven percent.",
     "Fresh gets twenty, Today gets fourteen, and Warm gets six and a half.",
     "All the other tokens share the rest, and most of them get almost nothing."
    ]
   },
   {
    "title": "One random pick",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The bars become one long line, divided by chance. A pointer with a random number comes down: on Friday into the part of Start, on Monday into the part of Fresh.",
+   "picture": "The bars become one long line, divided by chance. A random number points into the part of Start, and the next one into the part of Fresh.",
    "lines": [
-    "Now the app picks one of these tokens, and it picks by chance.",
-    "Put the chances on one line: Start gets the longest part, and Warm gets a short part.",
-    "Then the computer takes a random number, and this number points to one place on the line.",
-    "On Friday it points to the part of Start, so the first word is Start.",
-    "On Monday it points to the part of Fresh, so the first word is Fresh.",
-    "The guest has a reason for his choice, but this pick has no reason."
+    "Now Ollama must pick one of these tokens, and it picks by chance.",
+    "Put the chances side by side in one bar: Start gets a long part, and Warm gets a short part.",
+    "Then Ollama takes a random number, and this number points to one place on the bar.",
+    "Yesterday it pointed to the part of Start, so the first word was Start.",
+    "Today it points to the part of Fresh, so the first word is Fresh.",
+    "This random pick has a name: sampling."
    ]
   },
   {
    "title": "One word changes the rest",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "Two rows of token cards, Friday and Monday, that go two ways from one question. Under the second token its real chance: your 91%, roasted less than 1%. At the right the count: 20 tries, 19 different lines.",
+   "picture": "Two rows of token cards that go two ways from one question. Under the second token its real chance: your 91%, roasted less than 1%.",
    "lines": [
     "Then the model reads the text again, with the new word in it, and it gives new chances.",
     "After Start, the word your gets ninety-one percent.",
     "After Fresh, the word tomato gets forty-six percent, and roasted gets less than one.",
-    "But a small chance can win too, and on Monday the pick is roasted.",
+    "But a small chance can win too, and today the pick is roasted.",
     "So the two lines go two different ways, token after token.",
-    "Twenty tries of the same question gave nineteen different lines."
+    "The model writes each answer like this, one token at a time."
    ]
   },
   {
-   "title": "A short break, a free day",
-   "beat": "MAP",
-   "shows": "Café",
-   "picture": "The café again. At the right a sheet with two parts: ten orders on work days, nine of them soup, and ten orders on free days, with all four dishes.",
+   "title": "The number that Emma can set",
+   "picture": "The request in the editor with one line: temperature. Then three groups of bars for 0.2, 1 and 1.5. The counts are real: Start 96, 40 and 18 times in 100 tries.",
    "lines": [
-    "The guest does not choose in the same way each day.",
-    "On a work day his break is short, and he has no time for a bad lunch.",
-    "So he takes the soup, nine times out of ten.",
-    "On a free day he has time, and he likes to try things, so he often takes another dish.",
-    "The menu is the same, and his taste is the same. Only the time is different."
-   ]
-  },
-  {
-   "title": "The name of this setting",
-   "beat": "NAME",
-   "shows": "Software",
-   "picture": "A slider with the name temperature. Three groups of bars, one for each value: 0.2, 1 and 1.5. The counts are real: Start 96, 40 and 18 times in 100 tries. At the end three strange words from the run at 1.5.",
-   "lines": [
-    "The app has a number for this, and its name is temperature.",
-    "A low temperature is like the short break: Start comes ninety-six times in one hundred tries.",
-    "At temperature one, the chances stay as the model gave them, and Start comes forty times.",
-    "A high temperature is like the free day: Start comes only eighteen times.",
+    "The request to the model can hold one more number, and its name is temperature.",
+    "Emma sets it to zero point two: Start comes ninety-six times in one hundred tries.",
+    "Her test ran at one: the chances stay as the model gave them, and Start comes forty times.",
+    "At one point five, Start comes only eighteen times.",
     "Then the other tokens win more often, and some of them do not fit a menu at all."
    ]
   },
   {
    "title": "What the number does",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "A small table: the scores of Start and Fresh and the gap between them. Then the same scores divided by 0.2, and divided by 1.5. The gap grows from 0.6 to 3, and shrinks to 0.4.",
+   "picture": "A table with three rows: the scores of two tokens, the gap and the chances, first as they are, then divided by 0.2, then by 1.5.",
    "lines": [
     "How can one number do this?",
-    "The model first gives each token a score, and a better token gets a higher score.",
-    "The app divides each score by the temperature, and then it turns the results into chances.",
-    "Start has the score four, and Fresh has three point four, so the gap is small.",
-    "Divide by zero point two, and the gap is five times larger: Start wins nearly each time.",
-    "Divide by one point five, and the gap is smaller, so the other tokens win more often."
+    "The chances come from scores: the model gives a higher score to a token that fits better.",
+    "Take only two tokens: Start has the score four, and Fresh has three point four.",
+    "A formula turns this small gap into chances: Start gets sixty-five percent of the two.",
+    "The temperature divides the scores first. By zero point two, they are twenty and seventeen.",
+    "The gap is five times larger, and now Start gets ninety-five percent.",
+    "By one point five, the gap is smaller, and Start gets only sixty percent."
    ]
   },
   {
-   "title": "A small group: top-p",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The chances of the first word with their sum, row by row. A line under the third row, where the sum reaches 70%. At the right the small group of three, and a group with one word.",
+   "title": "Zero gives the best token",
+   "picture": "The setting at zero. The same line, 24 marks. At the right the bars of Start and Fresh with a small band where the chance of Start moved: from 34% to 37%.",
    "lines": [
-    "Another number, top-p, can keep the strange words out.",
-    "The app puts the tokens in order, the best one first, and it adds their chances.",
-    "When the sum reaches the number p, it stops.",
-    "With p at seventy percent, Start, Fresh and Today are enough: their sum is seventy-one.",
-    "So the app picks one of these three, and all the other tokens are out.",
-    "After Start, the word your has ninety-one percent, so this group has only one word.",
-    "A sure model gets a small group, and a model that is not sure gets a large group.",
-    "Change the temperature or top-p, but do not change the two together."
-   ]
-  },
-  {
-   "title": "At zero, the best token wins",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The slider at zero. The same line, 24 marks. At the right the bars of Start and Fresh with a small band where the chance of Start moved: from 34% to 37%.",
-   "lines": [
-    "Emma wants the same line two times, so she sets the temperature to zero.",
-    "Now the app makes no random pick. It always takes the token with the best chance.",
+    "For her test, Emma wants the same line each time, so she sets the temperature to zero.",
+    "Now Ollama makes no random pick. It always takes the token with the best chance.",
     "On her laptop, the same line came twenty-four times out of twenty-four.",
     "But look at the chance of Start: it moved between thirty-four and thirty-seven percent.",
     "The question was the same each time, and still the numbers moved a little.",
@@ -187,76 +223,90 @@
    ]
   },
   {
-   "title": "A pie for another table",
-   "beat": "BREAK",
-   "shows": "Café",
-   "picture": "The café on a work day. Emma fills a bowl. At the right two bars: how much he likes the soup and the pie today, nearly equal. The waiter walks past him with a pie, the second bar gets a little longer, and he orders the pie.",
-   "lines": [
-    "Today the guest has only a short break, so Emma is sure that he takes the soup.",
-    "She fills a bowl before he orders.",
-    "But today he likes the soup and the pie nearly the same.",
-    "A waiter carries a fresh pie to another table, and it goes past him.",
-    "He smells it, and he orders the pie.",
-    "Now Emma holds a bowl of soup that nobody ordered."
-   ]
-  },
-  {
    "title": "Two tokens, nearly equal",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "The start of the long text in grey. Then the two tokens like and and, with their chances: 38% and 33% in thirteen runs, 36% and 36% in seven runs. The text divides into two ways, and at the end five sheets.",
+   "picture": "The start of the long text. Then the two tokens like and and, with their chances: 38% and 33% in thirteen runs, 36% and 36% in seven runs. The text divides into two ways.",
    "lines": [
-    "The same thing happens to the model.",
-    "Emma asks for a longer text about her soup, and the temperature stays at zero.",
-    "In twenty tries, the first thirty-three tokens were always the same.",
-    "At the next place, two tokens were nearly equal, and the small move was enough.",
+    "The app also writes a longer text for the menu card, so Emma tests this at zero too.",
+    "In twenty tries, the first thirty-three tokens were always the same: a text about ripe tomatoes.",
+    "For the next place, two tokens were nearly equal: like and and. The small move was enough.",
     "Thirteen times the first one won, and seven times the second one won.",
-    "After that the texts went different ways, and Emma had five different texts."
+    "After that the texts went different ways, and Emma had five different texts.",
+    "So a test for the exact words can fail at zero too."
    ]
   },
   {
    "title": "Why do the numbers move?",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "A server with a group of questions: one from Emma, and others from other people. Then a code panel: three numbers added in two orders, and two results. Then the small pie next to the question of another person, and the count 1,000 runs, 80 answers.",
+   "picture": "Python: three numbers added in two orders, and two results. Then a server with a group: one question from Emma, others from other people. Then 1,000 runs, 80 answers.",
    "lines": [
-    "On Emma's laptop, the numbers moved most often right after another question.",
-    "A large chat app runs on a server, and this server works for many people at the same time.",
-    "It puts their questions into one group, a batch, and the size of this batch changes all the time.",
-    "The size changes the order of many small sums, and a computer rounds each result.",
-    "Add three numbers in a different order, and the last digit can change.",
-    "So the question of another person is like the pie for another table. It can change your answer.",
+    "Emma adds zero point one, zero point two and zero point three in Python, in two orders.",
+    "The last digit is different, because a computer cuts long numbers at each step.",
+    "A model needs a very large number of such sums for the score of each token.",
+    "On her laptop, the scores moved most often right after a different question.",
+    "A server of a large company works for many people at the same time.",
+    "It puts their questions into one group, and the size of this group changes the order of the sums.",
     "One team ran one question one thousand times at zero, and got eighty different answers."
    ]
   },
   {
-   "title": "Where can you set it?",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "A table that fills with the voice: a model on your own computer, the newest Claude models, the newest Gemini models, and what each one does with a temperature. Below it the effort, and then the way for the tone: the question.",
+   "title": "A test that checks the facts",
+   "picture": "The editor: the line with the exact words goes out, and three checks come in. Twenty real tries as squares: old test 0, new test 19. The one wrong line: Turkey! Then the pull request.",
    "lines": [
-    "Not each model takes a temperature from you.",
-    "A model on your own computer takes it.",
-    "The newest Claude models refuse it with an error.",
-    "The newest Gemini models ignore it.",
-    "The same is true for top-p, so send these numbers only to a model that takes them.",
-    "The newest Claude models have another setting, the effort: how hard the model works on an answer.",
-    "The effort does not change how random the answer is.",
-    "So write the tone and the length that you want into your question."
+    "So Emma does not try to make the model repeat itself. She changes the test.",
+    "It does not compare the words any more, and it checks what a good line must have.",
+    "Is tomato soup in it? Is it one line? Does it have twenty words or fewer?",
+    "She tries twenty new lines: the old test passes none of them, and the new test passes nineteen.",
+    "One line fails, and it is only the word Turkey. This is a real mistake.",
+    "So the app gets the same check, and it asks the model again when a line fails.",
+    "Emma opens a pull request, and now the checks on GitHub are green."
    ]
   },
   {
-   "title": "Keep the answer that you like",
-   "beat": "ACTION",
-   "shows": "Both",
-   "picture": "Emma with the two boards, and now both have the Friday line. At the right a list for the viewer: save the answer, check the meaning. Then the guest and the line with the parts one more time, and one thing to do.",
+   "title": "Which models take the number?",
+   "picture": "A table that fills with the voice: a model on your own computer, the newest Claude models, the newest Gemini models, and what each one does with a temperature.",
    "lines": [
-    "Now Emma keeps the line from Friday, and she copies it onto the second board.",
-    "Do the same in your code: save each answer that you need again.",
-    "And a test must check the meaning of an answer, not the exact words.",
-    "Remember the guest and his menu: the model gives chances, and the app picks one token by chance.",
-    "The temperature changes these chances, and zero is not a promise.",
-    "Ask your chat app one question two times, and find the first word that is different."
+    "Later, the team moves the app to a larger model of another company.",
+    "Now each request fails with an error, because it still has a temperature in it.",
+    "A model on your own computer takes it.",
+    "The newest Claude models refuse it with an error, and the newest Gemini models ignore it.",
+    "So send this number only to a model that takes it.",
+    "For the others, write the tone and the length that you want into your question."
+   ]
+  },
+  {
+   "title": "Which way for your job?",
+   "picture": "Three questions from top to bottom, with the choice for each at the right.",
+   "lines": [
+    "You meet this in a red test, in the request of your app, and in the settings of a model.",
+    "Then ask three questions.",
+    "Must the answer be the same next time? Then save it, and read the saved answer.",
+    "Must it be one word, such as a label for a ticket? Then use zero, or a number near it.",
+    "Do you want ten different lines to choose from? Then use one, and ask ten times.",
+    "And if your model takes no temperature, write what you want into the question."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four things to do, three things not to do, each with its reason.",
+   "lines": [
+    "Test what the answer must have, because the exact words can change.",
+    "Ask the same question many times in a test, because one good answer shows only one pick.",
+    "Save the line that the owner likes, because the next one can be different.",
+    "Keep the temperature in the settings of each model, because not each model takes it.",
+    "Do not trust zero to repeat an answer, because two tokens can be nearly equal.",
+    "Do not compare long texts word by word, because one other token changes all the rest.",
+    "Do not use a high value for facts, because an unlikely token can win."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The loop one time: the text goes in, chances come out, the temperature changes them, one token is picked and added. Under it one task for the own project.",
+   "lines": [
+    "Look at the whole way one time.",
+    "The model reads the text and gives each token a chance.",
+    "The temperature changes these chances, and then one token wins the pick.",
+    "This token goes to the end of the text, and all of it starts again.",
+    "Now open a test of your own that calls a model, and run it ten times.",
+    "If it compares exact words, write down the facts that a good answer must have."
    ]
   }
  ]

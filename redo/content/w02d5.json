@@ -2,7 +2,7 @@
  "id": "w02d5",
  "title": "Attention (intuition only)",
  "minutes": 40,
- "goal": "By the end, you can explain how each token uses the tokens before it, and why this makes long prompts slow and costly.",
+ "goal": "By the end, you can explain how each token uses the tokens before it, and make a slow prompt faster.",
  "guess": {
   "q": "In `The card was declined because it had expired`, the model must work out what `it` means. How does it do that?",
   "options": [
@@ -38,39 +38,43 @@
   {
    "term": "Transformer",
    "plain": "The model design that most LLMs use: layers of attention plus a network for each token, stacked many times."
+  },
+  {
+   "term": "Time to first token (TTFT)",
+   "plain": "The wait from the request to the first word of the answer. The model reads the full prompt in this time."
   }
  ],
  "sections": [
   {
-   "h": "One word, two meanings",
-   "q": "How does a model know what the word \"it\" means?",
+   "h": "A slow first word",
+   "q": "Where do the three seconds go?",
    "steps": [
     1,
     2
    ],
-   "still": "1.9",
-   "body": "At the start, a model does not know what `it` means. Grace writes to the app of her bank: `The card was declined because it had expired`. You know at once that `it` means the card. The app sends the sentence to a model, and the model must find this too.\n\nA model reads tokens, and each token starts as a fixed vector, a list of numbers (w02d4). The list is the same wherever the token appears. Three examples show the problem:\n\n- In `The bus was late because it had a flat tire`, the word `it` means the bus. But `it` starts with the same numbers as in Grace's sentence.\n- In `river bank` and `bank account`, the word `bank` means two different things, but it starts identical in both.\n- In `the payment that the customer scheduled last week failed`, `failed` belongs to `payment`, many words back.\n\nSo each token needs something from the right neighbors. This gap is easy to miss, because chat models handle such sentences well.",
-   "refs": [],
-   "next": "How does a token find the neighbor that matters?"
+   "still": "2.97",
+   "next": "So what does the model do with each word that it reads?",
+   "body": "Almost the full wait goes into the reading of the prompt, and you can see it in one command. With `--verbose`, Ollama prints the times of a request after the answer:\n\n```text\nprompt eval count:    1465 token(s)\nprompt eval duration: 3.416122375s\neval count:           32 token(s)\neval duration:        2.465146208s\n```\n\nThis is a run for you to repeat, with a README file as the prompt. \"Prompt eval\" is the time for your text. \"Eval\" is the time for the answer. So this user waits 3.4 seconds before the first word comes.\n\nYou meet the same two numbers in other places:\n\n- A hosted model shows the tokens of the prompt in the `usage` of each reply (w02d1).\n- A trace tool shows the time to first token, often with the short name TTFT.",
+   "try": {
+    "title": "Measure the reading time",
+    "minutes": 4,
+    "steps": [
+     "Go to a folder with a long text file, for example a README.",
+     "Run `ollama run qwen3.5:4b --verbose --think=false \"$(cat README.md) What is this project? Answer in one sentence.\"`.",
+     "Run it again with only the first part of the file: put `$(head -c 1500 README.md)` in place of `$(cat README.md)`."
+    ],
+    "expect": "The second run has fewer prompt tokens and a shorter `prompt eval duration`. In our run, 1,465 tokens took 3.4 seconds, and 446 tokens took 2.3 seconds, with much other work on the same laptop. Your own times are different."
+   }
   },
   {
-   "h": "Ask the tokens before",
-   "q": "How does a token find the neighbor that matters?",
+   "h": "One word, two meanings",
+   "q": "How does a model know what the word \"it\" means?",
    "steps": [
     3,
     5
    ],
-   "still": "5.9",
-   "body": "A token looks straight at every earlier token, and takes most from the ones that match. This is called attention. Grace does the same at a party. Her washing machine leaks at home, so she greets every guest and talks longest with the plumber. She goes home with a mix of advice.\n\nFor `it`, the best match is `card`. After this step, the numbers of `it` hold a part of the meaning of `card`.\n\nOlder language models read text from left to right through one running memory:\n\n| | Older models | Attention |\n|---|---|---|\n| Far words | They lost track over long spans | Each token looks straight at them |\n| Training | Slow, because each step waited for the one before it | All tokens run at once |\n\nThe 2017 paper [\"Attention Is All You Need\"](https://arxiv.org/abs/1706.03762) built a whole model around this idea, called the Transformer.",
-   "try": {
-    "title": "See where \"it\" looks",
-    "minutes": 3,
-    "steps": [
-     "Save `toy_attention.py` from the Code section as `w02/toy_attention.py`, and run `uv run python w02/toy_attention.py`.",
-     "Read the weight column and the bars next to it."
-    ],
-    "expect": "`card` gets 47.6%, the most of any token, and `it` itself comes second at 20.0%. The update for `it` is `[0.57, 0.18]`: mostly the thing-ness that it borrowed from `card`."
-   },
+   "still": "5.97",
+   "body": "A token starts as a fixed vector, a list of numbers (w02d4), and attention adds the meaning that comes from the text around it. Three more examples show why this is necessary:\n\n- In `river bank` and `bank account`, the word `bank` means two different things, but its first vector is identical.\n- In `The bus was late because it had a flat tire`, `it` is a vehicle.\n- In `the payment that the customer scheduled last week failed`, `failed` belongs to `payment`, many words back.\n\nThis gap is easy to miss, because chat models handle such sentences well.\n\nOlder language models read text from left to right through one running memory:\n\n| | Older models | Attention |\n|---|---|---|\n| Far words | They lost track over long spans | Each token looks straight at them |\n| Training | Slow, because each step waited for the one before it | All tokens run at once |\n\nThe 2017 paper [\"Attention Is All You Need\"](https://arxiv.org/abs/1706.03762) built a whole model around this idea, called the Transformer.",
    "refs": [
     {
      "title": "Attention in transformers, step-by-step (3Blue1Brown)",
@@ -83,23 +87,26 @@
      "kind": "read"
     }
    ],
-   "next": "What does a token compare to find a match?"
+   "next": "What does a token compare to find a match?",
+   "try": {
+    "title": "See where \"it\" looks",
+    "minutes": 3,
+    "steps": [
+     "Save `toy_attention.py` from the Code section as `w02/toy_attention.py`, and run `uv run python w02/toy_attention.py`.",
+     "Read the weight column and the bars next to it."
+    ],
+    "expect": "`card` gets 47.6%, the most of any token, and `it` itself comes second at 20.0%. The update for `it` is `[0.57, 0.18]`: mostly the thing-ness that it borrowed from `card`."
+   }
   },
   {
    "h": "Query, key and value",
    "q": "What does a token compare to find a match?",
    "steps": [
     6,
-    6
+    7
    ],
-   "still": "6.9",
-   "body": "A token compares its query with the key of each token. Each token makes three smaller vectors from its own vector. The model multiplies the vector by three grids of learned numbers, one grid for each:\n\n| Vector | Its job | Example | At the party |\n|---|---|---|---|\n| Query | What this token looks for | `it`: a thing that I can refer to | Who knows about a leak? |\n| Key | What a token offers to others | `card`: I am a thing | I am a plumber |\n| Value | What a token passes on when another token picks it | The information of `card` | The advice |\n\nThe model learns in its training how to make all three. Nobody writes these rules by hand. The examples are only a mental model, because real queries and keys are numbers with no readable meaning. The tidy [example from 3Blue1Brown](https://www.3blue1brown.com/lessons/attention), a popular math video series, has the same limit. In it, adjectives update their nouns, and the lesson itself says that the example \"is made up\".\n\nYou already write a hard version of this lookup every day: `HashMap.get`. One key matches with weight 1, and every other key gets 0. In attention, every key gets a weight between 0 and 1, and the weights add up to 1. You get back a blend of all the values. The textbook [Dive into Deep Learning](https://d2l.ai/chapter_attention-mechanisms-and-transformers/queries-keys-values.html) describes it as a database query that is fuzzy and trainable.",
-   "fig": {
-    "id": "soft",
-    "title": "HashMap.get returns one value, and attention returns a blend of all values",
-    "lead": "The same lookup in two versions.",
-    "caption": "The keys are four tokens of the sentence in `w02/toy_attention.py`. In attention, every key gets a weight between 0 and 1."
-   },
+   "still": "7.97",
+   "body": "A token compares its query with the key of each token, and gets a blend of the values back. In Kotlin or Java, the exact version is `HashMap.get`: one key matches with weight 1, and every other key gets 0. In attention, every key gets a weight between 0 and 1, and the weights add up to 1.\n\nThe three vectors come from one. The model multiplies the vector of a token by three grids of learned numbers, one grid for each:\n\n| Vector | Its job | Example |\n|---|---|---|\n| Query | What this token looks for | `it`: a thing that I can refer to |\n| Key | What a token offers to others | `card`: a thing |\n| Value | What a token passes on when another token picks it | The information of `card` |\n\nThe examples are only a mental model, because real queries and keys are numbers with no readable meaning. The tidy [example from 3Blue1Brown](https://www.3blue1brown.com/lessons/attention), a popular math video series, has the same limit. In it, adjectives update their nouns, and the lesson itself says that the example \"is made up\".\n\nThe textbook [Dive into Deep Learning](https://d2l.ai/chapter_attention-mechanisms-and-transformers/queries-keys-values.html) describes attention as a database query that is fuzzy and trainable.",
    "try": {
     "title": "Follow the shapes",
     "minutes": 3,
@@ -127,17 +134,11 @@
    "h": "Scores become a mix",
    "q": "How do the matches change the numbers of a token?",
    "steps": [
-    7,
-    9
+    8,
+    10
    ],
-   "still": "9.9",
-   "body": "A small loop turns the matches into a mix, in about ten lines of code. Here it is for the token `it`:\n\n1. Take the query vector of `it`.\n2. Take its dot product with every earlier key, and with its own key: multiply matching numbers and add them (w02d4). A bigger number means a better match.\n3. Divide each score by the square root of the vector size, so the scores stay in a sensible range.\n4. Turn the scores into weights that add up to 1, with the softmax from w02d2.\n5. Mix the value vectors by those weights, and add the mix to the vector of `it`.\n\nIn `toy_attention.py`, a small example with made-up numbers, `it` puts 47.6% of its weight on `card`. This is the most of any token. Its own key comes second, at 20%.\n\n**Scale the scores before softmax. Without it, one token takes all the weight.** A dot product adds one product per number, so vectors with many numbers give huge scores. Then small changes barely move the result, and training struggles. The original Transformer used queries and keys of 64 numbers, so it divided by 8.",
-   "fig": {
-    "id": "weights",
-    "title": "\"it\" puts most of its weight on \"card\"",
-    "lead": "The weights after step 4, for the query of `it`.",
-    "caption": "The output of `w02/toy_attention.py`. The five weights add up to 100%."
-   },
+   "still": "10.97",
+   "body": "Ten lines of Python turn the matches into a mix. This is the part of `toy_attention.py` that does it, with the lines of the weights and the mix:\n\n```python\nscores = {tok: dot(QUERY_IT, key) / SCALE for tok, key in KEYS.items()}\nexps = {tok: math.exp(s) for tok, s in scores.items()}\ntotal = sum(exps.values())\nweights = {tok: e / total for tok, e in exps.items()}\nmixed = [sum(weights[tok] * VALUES[tok][i] for tok in KEYS) for i in range(2)]\n```\n\n1. `dot` is the dot product (w02d4). `SCALE` is the square root of the vector size.\n2. The next three lines are the softmax from w02d2.\n3. `mixed` is the update for `it`: `[0.57, 0.18]`. The model adds it to the vector of `it`.\n\nYou can check the first number by hand. Multiply each share with the first number of the value, and add the results:\n\n| Token | Share | Value: thing, action |\n|---|---|---|\n| card | 47.6% | 1.0, 0.0 |\n| was | 8.6% | 0.0, 0.2 |\n| declined | 15.0% | 0.1, 1.0 |\n| because | 8.8% | 0.0, 0.1 |\n| it | 20.0% | 0.4, 0.0 |\n\nFor the thing: 0.476 × 1.0 + 0.150 × 0.1 + 0.200 × 0.4 = 0.57.\n\n**Scale the scores before softmax. Without it, one token takes almost all the weight.** A dot product adds one product per number, so vectors with many numbers give huge scores. Then small changes barely move the result, and training struggles. The original Transformer used queries and keys of 64 numbers, so it divided by 8.",
    "try": {
     "title": "Check one score by hand",
     "minutes": 4,
@@ -166,11 +167,11 @@
    "h": "Mask, heads and layers",
    "q": "What turns this one lookup into a full model?",
    "steps": [
-    10,
-    11
+    11,
+    12
    ],
-   "still": "10.9",
-   "body": "Four additions do it:\n\n- Position. Attention alone sees a bag of tokens with no order, so `card declined payment` and `payment declined card` look the same. Models mix a pattern of numbers into each vector that marks where the token sits. So a new order of the same prompt can change the answer.\n- Causal mask. It stops each token from seeing later ones. While the model writes token 50, token 51 does not exist yet.\n- Heads. One lookup is called a head, and each head learns to look for something else. Models run many heads side by side, and GPT-3 has 96 in each layer.\n- Layers. A layer is attention and then a feed-forward network, a block of learned multiply-and-add steps. The network reworks the vector of each token on its own. Models stack dozens of layers, and every token in every layer runs the same loop.\n\nAfter the last layer, the vector at the final position produces the next-token scores from w02d2. This whole stack is the Transformer, and most LLMs that you use have this design. In GPT-3, about 58 billion parameters sit in attention, roughly a third of the model. Parameters are the learned numbers inside the model.\n\nEmbedding models often have no causal mask. They read a whole text at once and write nothing, so their tokens can look both ways.",
+   "still": "12.97",
+   "body": "Four additions turn one lookup into a full model:\n\n- Position. Attention alone sees a bag of tokens with no order, so `card declined payment` and `payment declined card` look the same. Models mix a pattern of numbers into each vector that marks where the token sits. So a new order of the same prompt can change the answer.\n- Causal mask. The code sets the scores of all later positions to minus infinity, so softmax gives them exactly 0.\n- Heads. The original Transformer used 8 of them, each with its own three grids of numbers. The model joins their outputs.\n- Layers. A layer is attention and then a feed-forward network, a block of learned multiply-and-add steps. The network reworks the vector of each token on its own.\n\nAfter the last layer, the vector at the final position produces the next-token scores from w02d2. This whole stack is the Transformer, and most LLMs that you use have this design. In GPT-3, about 58 billion parameters sit in attention, roughly a third of the model. Parameters are the learned numbers inside the model.\n\nEmbedding models often have no causal mask. They read a whole text at once and write nothing, so their tokens can look both ways.",
    "try": {
     "title": "See the causal mask",
     "minutes": 3,
@@ -193,18 +194,18 @@
    "h": "The cost of long text",
    "q": "What does all this cost for a long text?",
    "steps": [
-    12,
-    15
+    13,
+    14
    ],
-   "still": "12.9",
-   "body": "Double the text, and the work of attention roughly quadruples, because every token compares itself with every earlier token:\n\n| Prompt | Comparisons |\n|---|---|\n| 1,000 tokens | About 500,000 |\n| 2,000 tokens | About 2 million |\n\nThis square growth is a big reason why every model has a context limit. You probably never write attention code at work, but you meet its effects every week:\n\n- The KV cache. While it writes, a model keeps the earlier keys and values, so each new token computes only its own. The causal mask makes this safe: a new token never changes the older ones. Each step gets cheaper, but the memory grows with every token.\n- Prompt caching on hosted APIs (w03d6). It builds on the same saved work, and gives a discount when your prompt starts the same way as a recent one.\n- Thin weight. In a long, noisy prompt, the weight spreads over many tokens. So a key rule in the middle can get little of it.\n- Examples and clear labels in a prompt. They help, because they give the right tokens strong keys to match.\n\nDo not use attention weights to explain why a model gave an answer. Many people read them as \"what the model focused on\". But they are learned weighted averages, and most heads are hard to interpret.\n\nNow open the longest prompt in your own code. Take out the text that does not help with the question. Then check where the most important rule sits, and move it out of the middle.",
+   "still": "14.97",
+   "body": "The work of attention grows with the square of the length, but the time in your log often grows more slowly. The reason: for each token, the model also does work that does not depend on the other tokens, such as the feed-forward network. In a short prompt, this work is the larger part.\n\nTwo caches keep the cost down:\n\n| Cache | What it saves | Where you see it |\n|---|---|---|\n| KV cache | The keys and values inside one request | Memory of the model server |\n| Prompt cache (w03d6) | The same work for the next request, if the prompt starts the same way | A discount, or a faster first word |\n\nThis is one step of the KV cache with a very short prompt:\n\n```text\nin the store     The   card   was\nnew token        declined       makes its own query, key and value\nits query meets  The   card   was   declined\nin the store     The   card   was   declined\n```\n\nThe program does not compute the first three again. The KV cache grows in a straight line, one key and one value for each token, head and layer. In Ollama, the setting `OLLAMA_CONTEXT_LENGTH` decides how much memory it can take. The \"Go deeper\" part has the calculation: about 4 GiB for 32,000 tokens in an example model.",
    "try": {
     "title": "Time the square growth",
     "minutes": 3,
     "steps": [
      "Run `uv run python w02/attention_numpy.py --time`."
     ],
-    "expect": "Each doubling of tokens takes roughly 3 to 5 times longer. The score table grows 4 times each step: 4, 16, 64 and 256 MB. Your own times differ from anyone else's. The ratio is the point."
+    "expect": "Each doubling of tokens takes roughly 3 to 5 times longer. The score table grows 4 times each step: 4, 16, 64 and 256 MB for 1,000, 2,000, 4,000 and 8,000 tokens. Your own times differ from anyone else's. The ratio is the point."
    },
    "refs": [
     {
@@ -218,10 +219,39 @@
      "kind": "docs"
     }
    ],
-   "next": "The word `it` now finds the card, and the bank can offer Grace a new one. But which model do you take for such a job? In w02d6, you pick one: hard limits first, then benchmarks, then your own tests."
+   "next": "Grace knows the cause now. What does she change in her code?"
+  },
+  {
+   "h": "Send less text",
+   "q": "How do you make a slow prompt faster?",
+   "steps": [
+    15,
+    16
+   ],
+   "still": "15.97",
+   "next": "Which rules keep your prompts short later?",
+   "refs": [
+    {
+     "kind": "watch",
+     "title": "Lost in the Middle: How Language Models Use Long Contexts (Liu et al., 2023)",
+     "url": "https://arxiv.org/abs/2307.03172"
+    }
+   ],
+   "body": "Two help pages in place of nine cut the reading time from 2.8 to 1.1 seconds. These are the runs of Grace, three for each prompt, with the median time:\n\n| Prompt | Tokens | Reading time |\n|---|---|---|\n| 9 pages, rule in the middle | 1,091 | 2.8 seconds |\n| 9 pages, rule at the end | 1,091 | 2.6 seconds |\n| 2 pages, rule at the end | 297 | 1.1 seconds |\n\nRead the table with care:\n\n- The place of the rule can change the answer, but not the time. The small difference comes from other work on the laptop.\n- The model followed the rule in all nine runs, also from the middle. In a prompt of 1,000 tokens this is not hard. In long prompts, researchers found that models use the start and the end better than the middle.\n\nHow do you select the pages for each question? A simple search is not always right. Grace compared the question with each full page by meaning, with the model `nomic-embed-text`. The page about security came first, and the page about payment methods only fifth. So test your search too. The part about RAG shows how to cut pages and search them (w05d5)."
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "Which rules keep a prompt fast?",
+   "steps": [
+    17,
+    18
+   ],
+   "still": "18.97",
+   "next": "The assistant answers fast now. But which model do you take for such a job? In w02d6, you pick one: hard limits first, then benchmarks, then your own tests.",
+   "body": "These habits keep a prompt fast in a real project.\n\nDo this:\n\n1. Write the prompt tokens and the time to first token into each log line. Then you see which release made the prompt longer.\n2. Set a token limit for each part of the prompt, for example 1,000 tokens for help pages. Let the code stop or cut when a part is over its limit.\n3. Put text that never changes at the start of the prompt. Then a prompt cache can use it again.\n4. Use clear labels, such as `<doc>`, and one good example. They give the right tokens strong keys to match.\n\nDo not do this:\n\n1. Do not set the context length of a local model to its maximum. The memory for it is taken, also when your prompts are short.\n2. Do not trust one measurement. In our runs with the same nine pages, the reading time went from 2.7 to 5.7 seconds.\n3. Do not show attention weights to a user as \"what the model focused on\". They are learned averages, and most heads are hard to interpret."
   }
  ],
- "analogy": "Grace comes to a house party. Each new guest greets everybody who is already there, and hears what they do. Grace comes last, and at home her washing machine leaks. She talks longest with the plumber, and a little with the others. She goes home with a mix of advice. Map it part by part. A guest is a token. Grace's question is the query, and the greeting of a guest is the key. The advice is the value, and the share of time is the weight. The mix that she takes home is her new vector. With twice as many guests, all the greetings together are about four times as many. The picture breaks at one point. A guest can skip a greeting. A token scores every earlier token, also the ones that do not help.",
+ "analogy": "Grace comes to a house party, and at home her washing machine leaks. Four guests are already there. She says hello to each one, and each one says a job. She talks longest with the plumber, some minutes with the teacher, and only a little with the others. She goes home with a mix of answers. Map it part by part. A guest is a token that came before. The question of Grace is the query, and the job of a guest is the key. The answer of a guest is the value, and the time for each talk is the share. The mix that she takes home is the new meaning of her token. The picture breaks at one point: Grace can skip a guest, but a token scores every earlier token, also the ones that do not help.",
  "diagram": "<svg viewBox=\"0 0 520 224\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"The token it scores every earlier token and itself; card gets the largest weight\"><rect class=\"bxt\" x=\"12\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"56\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">card</text><text class=\"ts\" x=\"56\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">47.6%</text><line class=\"ln\" x1=\"260\" y1=\"174\" x2=\"56\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"114\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"158\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">was</text><text class=\"ts\" x=\"158\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">8.6%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"158\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"216\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">declined</text><text class=\"ts\" x=\"260\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">15.0%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"260\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"318\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"362\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">because</text><text class=\"ts\" x=\"362\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">8.8%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"362\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"420\" y=\"20\" width=\"88\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"464\" y=\"43\" font-size=\"13\" text-anchor=\"middle\">it</text><text class=\"ts\" x=\"464\" y=\"74\" font-size=\"11\" text-anchor=\"middle\">20.0%</text><line class=\"lnd\" x1=\"260\" y1=\"174\" x2=\"464\" y2=\"84\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"200\" y=\"176\" width=\"120\" height=\"36\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"199\" font-size=\"13\" text-anchor=\"middle\">it (query)</text><text class=\"ts\" x=\"12\" y=\"198\" font-size=\"11\">query vs every key</text><text class=\"ts\" x=\"508\" y=\"198\" font-size=\"11\" text-anchor=\"end\">weights add to 100%</text></svg>",
  "diagram_caption": "The token 'it' scores every earlier token and itself, then mixes their values by weight. The numbers come from toy_attention.py.",
  "worked": {
@@ -267,7 +297,7 @@
   }
  ],
  "kotlin": "There is nothing to install for this on the JVM. The same toy fits in a few lines of plain Kotlin.\n\n```kotlin\nimport kotlin.math.exp\nimport kotlin.math.sqrt\n\nfun dot(a: List<Double>, b: List<Double>) = a.zip(b).sumOf { (x, y) -> x * y }\n\nfun main() {\n    val keys = mapOf(\n        \"card\" to listOf(1.0, 0.0, 0.0), \"was\" to listOf(0.0, 0.1, 1.0),\n        \"declined\" to listOf(0.2, 1.0, 0.0), \"it\" to listOf(0.5, 0.0, 0.3),\n    )\n    val query = listOf(3.0, 0.4, 0.0)\n    val scale = sqrt(query.size.toDouble())\n    val exps = keys.mapValues { (_, k) -> exp(dot(query, k) / scale) }\n    val total = exps.values.sum()\n    exps.forEach { (tok, e) -> println(\"%-9s %.1f%%\".format(tok, 100 * e / total)) }\n}\n```",
- "mistake": "The usual mistake: you assume that the model uses everything inside the prompt. Attention shares its weight across all tokens. So in a long, noisy prompt, a key rule can get very little weight, and the model acts as if it never saw the rule. Keep prompts focused, and put critical rules near the start or right before the question. Then remove a rule, and test whether the answer changes.",
+ "mistake": "The usual mistake: you add more pages to a prompt, because the model has room for them. Each page makes the first word later, and it takes a part of the weight. In a long, noisy prompt, a key rule can get very little weight, and the model acts as if it never saw the rule. Keep prompts focused. Then remove a rule, and test whether the answer changes.",
  "tie_in": "The KV cache is memoization: compute each prefix once, and reuse it for every later step. It is the same idea as a cache for an expensive Oracle query result, keyed by its inputs. It is also why a provider can charge less for a cached prompt start.",
  "task": {
   "title": "Run attention by hand",
@@ -296,8 +326,8 @@
   "Each token makes a query, a key and a value. Scores are query-key dot products.",
   "The model scales the scores, turns them into weights with softmax, and blends the values.",
   "A causal mask blocks later tokens. Many heads run side by side, and layers stack.",
-  "Work grows with the square of the prompt length. The KV cache saves work but uses memory.",
-  "Attention weights are not a reliable explanation of why the model answered."
+  "The model reads the full prompt before the first word, so a long prompt starts late.",
+  "Send only the text that helps, and measure the tokens and the reading time."
  ],
  "check": [
   {
@@ -443,7 +473,7 @@
    }
   ]
  },
- "lead": "Grace writes to her bank: the card was declined because it expired. A person knows that \"it\" means the card. But a model starts with the same numbers for \"it\" in every sentence.",
+ "lead": "A customer asks a short question, and the first word of the answer comes after almost 3 seconds. The code of Grace sends nine help pages with it, and the model compares each word with every word before it.",
  "form": "one-video",
  "video": "w02d5-concept"
 }
