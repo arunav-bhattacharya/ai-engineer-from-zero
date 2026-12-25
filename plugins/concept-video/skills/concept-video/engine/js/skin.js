@@ -71,7 +71,7 @@
       var c = e.getAttribute('fill').toUpperCase(), w = num(e, 'width'), h = num(e, 'height'), st = e.getAttribute('stroke'), sw = +e.getAttribute('stroke-width') || 1; if (c.length !== 7 && c !== '#FFF') return;
       if (c === '#000' || c === '#000000') return;
       if (w >= 24 && h >= 24 && !e.closest('[clip-path]')) e.setAttribute('rx', Math.max(num(e, 'rx'), w < 60 && st ? 6 : Math.min(12, h * .24, w * .3)));
-      if (c === '#FFF' || c === '#FFFFFF') { if (st === k.NAVY && sw >= 2) { e.setAttribute('stroke', grad(BLUE)); e.setAttribute('stroke-width', 3); e.setAttribute('rx', Math.min(18, h * .2)); e.setAttribute('filter', 'url(#sklift)'); } else if (st && w > 60 && hsl(st.length === 7 ? st : '#FFFFFF')[2] > .55) { e.setAttribute('stroke', HAIR); } return; }
+      if (c === '#FFF' || c === '#FFFFFF') { if (st === k.NAVY && sw >= 2) { e.setAttribute('stroke', grad(BLUE)); e.setAttribute('stroke-width', 3); e.setAttribute('rx', Math.min(18, h * .2)); e.setAttribute('filter', 'url(#sklift)'); } else if (st && w > 44 && hsl(st.length === 7 ? st : '#FFFFFF')[2] > .55) { e.setAttribute('stroke', HAIR); } return; }
       e.setAttribute('fill', grad(c)); if (st && /^#/.test(st) && !e.getAttribute('stroke-dasharray')) { e.setAttribute('stroke', rich(c)[1]); e.setAttribute('stroke-width', 1); }
     });
     // a ring round a thing
