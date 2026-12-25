@@ -2,7 +2,7 @@
  "id": "w11d7",
  "title": "Review",
  "form": "one-video",
- "lead": "A manager asks Olivia: do we run our own model, and do we fine-tune it? Ten lessons hold the answer, but it must fit in three minutes. If she only reads her notes again, she tests nothing.",
+ "lead": "A vendor switches a model off, and the voice messages of the customers fail. The manager of Olivia asks: do we need our own model? She has one hour, so she opens three screens and writes down three numbers.",
  "minutes": 35,
  "goal": "By the end, you can say when to run or fine-tune your own model, match symptoms to fixes, and size a KV cache by hand.",
  "guess": {
@@ -32,9 +32,14 @@
  ],
  "sections": [
   {
-   "h": "Ten lessons, one answer",
+   "h": "Three questions, three screens",
    "q": "Do we run our own model, and do we fine-tune it?",
-   "body": "A manager asks Olivia this question, and an interviewer can ask you the same. Each lesson of the section holds one part of the answer. In the order of the course:\n\n1. Open or closed (w11d1). Read the license, then decide with your own cases.\n2. Running locally (w11d2). Memory is the weights plus a KV cache that grows with the context, so size the context on purpose.\n3. Whether to fine-tune (w11d3). Evals and a prompted baseline come first. Fine-tune habits, such as labels and format, and use RAG for facts.\n4. LoRA (w11d4). Freeze the base, and train two thin matrices per layer. The result is a small adapter file.\n5. The data (w11d9). Scrub, dedupe, remove eval copies and split by customer. A learning curve tells you if more rows help.\n6. The build (w11d5). Train with mlx-lm on a Mac, score on held-out rows, then fuse and serve.\n7. Images and audio (w11d6). On a Claude 5.5 model, an image costs one token per 28 by 28 pixel patch, after a resize to fit its tier. Speech usually becomes text first, and some models take the audio directly.\n8. Serving speed (w11d8). Prefill sets the time to the first token, and decode waits on memory.\n9. KV blocks and tiles (w11d10). Blocks limit the waste to one block per request. Tiles keep the score matrix out of GPU memory.\n10. Long context (w11d11). Full attention grows with the square of the length. Count the global layers to size the cache.\n\nSay these ten lines from memory, with one reason each. The [chapter summaries](https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md) of Chip Huyen for fine-tuning and dataset engineering make a good one-page check.",
+   "body": "Close this page, and say what each lesson of the section gives to the answer. Then compare with this list:\n\n1. Open or closed (w11d1). Read the license, then decide with your own cases.\n2. Running locally (w11d2). Memory is the weights plus a KV cache that grows with the context, so size the context on purpose.\n3. Whether to fine-tune (w11d3). Evals and a prompted baseline come first. Fine-tune habits, such as labels and format, and use RAG for facts.\n4. LoRA (w11d4). Freeze the base, and train two thin matrices per layer. The result is a small adapter file.\n5. The data (w11d9). Scrub, dedupe, remove eval copies and split by customer. A learning curve tells you if more rows help.\n6. The build (w11d5). Train with mlx-lm on a Mac, score on held-out rows, then fuse and serve.\n7. Images and audio (w11d6). On a Claude 5.5 model, an image costs one token per 28 by 28 pixel patch, after a resize to fit its tier. Speech usually becomes text first, and some models take the audio directly.\n8. Serving speed (w11d8). Prefill sets the time to the first token, and decode waits on memory.\n9. KV blocks and tiles (w11d10). Blocks limit the waste to one block per request. Tiles keep the score matrix out of GPU memory.\n10. Long context (w11d11). Full attention grows with the square of the length. Count the global layers to size the cache.\n\nThe [chapter summaries](https://github.com/chiphuyen/aie-book/blob/main/chapter-summaries.md) of Chip Huyen for fine-tuning and dataset engineering make a good one-page check.",
+   "steps": [
+    1,
+    4
+   ],
+   "still": "4.98",
    "refs": [
     {
      "title": "AI Engineering chapter summaries (Chip Huyen)",
@@ -47,6 +52,7 @@
      "kind": "watch"
     }
    ],
+   "next": "The model runs, but something is slow or wrong. Where do you look?",
    "try": {
     "title": "Write the first two functions",
     "minutes": 6,
@@ -56,18 +62,17 @@
      "Run `uv run python w11/check_rebuild.py`."
     ],
     "expect": "The checker prints ok next to `break_even_messages` and `weights_gb`, todo next to the other five, and 2 of 7 ok. A WRONG line means that your function ran, but gave a different number. With `--strict`, the same run exits with status 1."
-   },
-   "next": "The model runs, but something is slow or wrong. Where do you look?",
-   "steps": [
-    1,
-    3
-   ],
-   "still": "3.9"
+   }
   },
   {
-   "h": "Find the symptom first",
+   "h": "Screen two: the wait times",
    "q": "The model runs, but something is slow or wrong. Where do you look?",
-   "body": "Look up the symptom first, and then change one thing. In training or on your machine:\n\n| Symptom | Cause | Fix |\n|---|---|---|\n| A local model ignores the start of a long input | The context was cut at about 4k | Raise `num_ctx` or `OLLAMA_CONTEXT_LENGTH` |\n| `ollama ps` shows a CPU/GPU split | Part of the model did not fit in GPU memory, and it runs on the slower CPU | Lower the context or the parallel requests, or pick a smaller quantization |\n| A fine-tuned model rambles, or its replies start with `</think>` | The chat template or the system line differs between training and use | With Qwen3.5 in mlx-lm, pass `enable_thinking=False` |\n| The training loss is near 0, and the held-out score is poor | The model memorized the training rows | Train fewer epochs on more varied data |\n| The adapter barely changes the behavior | The learning rate is too low, or only the attention layers were adapted | Raise the rate, or adapt every layer |\n| \"does not match model parameter shape\" | The adapter was loaded on a different base model | Load it on its own base |\n| Training runs out of memory on the Mac | The run is too large | Use a 4-bit base, a smaller batch, fewer layers or `--grad-checkpoint` |\n| `ollama create` rejects an `ADAPTER` line | Ollama 0.40 no longer takes adapters | Fuse first |\n| Image costs are high | The image is large. On a Claude 5.5 model, a 4032 by 3024 photo goes in as 2212 by 1659 pixels, at 4,740 tokens | Shrink or crop first. A 1200 by 400 crop costs 645 tokens |\n| Transcription fails after February 2027 | The code uses a retired model name | Switch to `gpt-transcribe` |\n\nFor serving speed and cost, measure before you diagnose. Check four numbers for the slow request:\n\n1. The actual context size: the tokens that the request sent. This number can be far below the limit of the model.\n2. The retained input: the earlier turns and documents that your code or the server keeps in the prompt.\n3. The queue time: the wait before prefill starts. A long queue needs more capacity, and a shorter prompt does not fix it.\n4. The cache use: the prefix cache hits and how full the KV cache is.\n\nThen pick the lever:\n\n| Symptom | Cause | Lever |\n|---|---|---|\n| The first token is slow on long prompts | Prefill | Use prefix caching, and cut the prompt (w11d8) |\n| Each output token is slow at low load | Decode waits on memory | Quantize the weights, or add speculative decoding |\n| Throughput stops growing with more users | The KV cache is full | Use paged blocks, a lower maximum context or a quantized cache (w11d10) |\n| Speculative decoding is slower under heavy load | The compute is no longer spare | Turn it off at high load |\n| Memory for long contexts is too high | Each layer keeps the full text | Choose a model with window layers (w11d11) |\n\n**Find the symptom first, then change the one stage that it points to.**",
+   "body": "Measure the four numbers of one slow request:\n\n1. The actual context size: the tokens that the request sent. This number can be far below the limit of the model.\n2. The retained input: the earlier turns and documents that your code or the server keeps in the prompt.\n3. The queue time: the wait before prefill starts. A long queue needs more capacity, and a shorter prompt does not fix it.\n4. The cache use: the prefix cache hits and how full the KV cache is.\n\nThen pick the lever:\n\n| Symptom | Cause | Lever |\n|---|---|---|\n| The first token is slow on long prompts | Prefill | Use prefix caching, and cut the prompt (w11d8) |\n| Each output token is slow at low load | Decode waits on memory | Quantize the weights, or add speculative decoding |\n| Throughput stops growing with more users | The KV cache is full | Use paged blocks, a lower maximum context or a quantized cache (w11d10) |\n| Speculative decoding is slower under heavy load | The compute is no longer spare | Turn it off at high load |\n| Memory for long contexts is too high | Each layer keeps the full text | Choose a model with window layers (w11d11) |\n\nTraining and the local tools have their own symptoms:\n\n| Symptom | Cause | Fix |\n|---|---|---|\n| A local model ignores the start of a long input | The context was cut at about 4k | Raise `num_ctx` or `OLLAMA_CONTEXT_LENGTH` |\n| `ollama ps` shows a CPU/GPU split | Part of the model did not fit in GPU memory, and it runs on the slower CPU | Lower the context or the parallel requests, or pick a smaller quantization |\n| A fine-tuned model rambles, or its replies start with `</think>` | The chat template or the system line differs between training and use | With Qwen3.5 in mlx-lm, pass `enable_thinking=False` |\n| The training loss is near 0, and the held-out score is poor | The model memorized the training rows | Train fewer epochs on more varied data |\n| The adapter barely changes the behavior | The learning rate is too low, or only the attention layers were adapted | Raise the rate, or adapt every layer |\n| \"does not match model parameter shape\" | The adapter was loaded on a different base model | Load it on its own base |\n| Training runs out of memory on the Mac | The run is too large | Use a 4-bit base, a smaller batch, fewer layers or `--grad-checkpoint` |\n| `ollama create` rejects an `ADAPTER` line | Ollama 0.40 no longer takes adapters | Fuse first |\n| Image costs are high | The image is large. On a Claude 5.5 model, a 4032 by 3024 photo goes in as 2212 by 1659 pixels, at 4,740 tokens | Shrink or crop first. A 1200 by 400 crop costs 645 tokens |\n| Transcription fails after February 2027 | The code uses a retired model name | Switch to `gpt-transcribe` |",
+   "steps": [
+    5,
+    8
+   ],
+   "still": "8.98",
    "refs": [
     {
      "title": "Ollama FAQ",
@@ -80,6 +85,7 @@
      "kind": "docs"
     }
    ],
+   "next": "The model is fast now. How many customers fit on one card?",
    "try": {
     "title": "Make one symptom happen",
     "minutes": 4,
@@ -89,24 +95,17 @@
      "Find the matching line in the symptom list."
     ],
     "expect": "The script loads your adapter from w11d5 onto a smaller base model, and it fails with a `ValueError`. Lines such as `adapter shape (2048, 16) does not match model parameter shape` follow. The adapter was trained for the shapes of Qwen3.5-2B, so mlx-lm refuses it. A base with the same shapes and other weights loads, and it quietly gives bad answers, which is worse."
-   },
-   "fig": {
-    "id": "stages",
-    "title": "Find the slow stage, then change only that stage",
-    "lead": "One request in three stages. Each stage has its own symptom and its own fix.",
-    "caption": "An example: the queue is empty, but the first token is slow on a long prompt. Then prefill is the cost, so you cut the prompt or use prefix caching."
-   },
-   "next": "The model is fast now. How many users fit on one GPU?",
-   "steps": [
-    4,
-    8
-   ],
-   "still": "7.9"
+   }
   },
   {
-   "h": "How many users fit",
-   "q": "The model is fast now. How many users fit on one GPU?",
-   "body": "The KV cache sets how many users fit, next to the weights. Size it from the config (w11d10):\n\nKV bytes per token = 2 × layers × KV heads × head size × bytes\n\nBlocks limit the waste to one block per request. In a hybrid model, only the global layers keep every token, and each window layer keeps only its window (w11d11). Gemma 3 4B has 5 global layers and 29 window layers of 1,024 tokens, at 4,096 bytes per layer per token. At 32k tokens:\n\n| Layers | Cache for one request |\n|---|---|\n| 5 global, 29 window: (5 × 32,768 + 29 × 1,024) × 4,096 bytes | 756 MiB |\n| All 34 global | 4,352 MiB |\n\nAn interviewer can also ask: \"How do you serve and improve your own model?\" Practice the answer in four parts:\n\n- Clean the data first (w11d9). A learning curve at 25%, 50% and 100% of the rows tells you whether more data of the same kind helps.\n- Know where serving time goes (w11d8). Prefill reads the prompt in one pass, and decode writes one token per pass. Measure TTFT, TPOT and goodput under a ramp of load.\n- Size the KV cache from the config.\n- Count the cost of long context. Full attention grows with the square of the tokens. A sliding window reads W keys per token.\n\nThe parts connect. Clean data gives a small adapter that is worth serving. The serving numbers tell you the GPU memory that you need.",
+   "h": "How many customers fit?",
+   "q": "The model is fast now. How many customers fit on one card?",
+   "body": "Size the KV cache from the config (w11d10), and then divide the free memory by it:\n\nKV bytes per token = 2 × layers × KV heads × head size × bytes\n\nBlocks limit the waste to one block per request. In a hybrid model, some layers are global, and the others have a window (w11d11). Take a text of 10 tokens and a window of 4: a global layer keeps notes on all 10, and a window layer keeps notes only on tokens 7 to 10. Gemma 3 4B has 5 global layers and 29 window layers of 1,024 tokens, at 4,096 bytes per layer per token. At 32k tokens:\n\n| Layers | Cache for one request |\n|---|---|\n| 5 global, 29 window: (5 × 32,768 + 29 × 1,024) × 4,096 bytes | 756 MiB |\n| All 34 global | 4,352 MiB |\n\nAn example with a card of 24 GB: the 4.3 billion weights take about 8.6 GB in 16 bits, so 15.4 GB are free. That is 19 requests of 756 MiB, or 3 requests of 4,352 MiB. A real server needs a part of the memory for itself, so plan with fewer.\n\nAn interviewer can also ask: \"How do you serve and improve your own model?\" Practice the answer in four parts:\n\n- Clean the data first (w11d9). A learning curve at 25%, 50% and 100% of the rows tells you whether more data of the same kind helps.\n- Know where serving time goes (w11d8). Prefill reads the prompt in one pass, and decode writes one token per pass. Measure the time to the first token (TTFT), the time for each later token (TPOT) and the requests that are fast enough (goodput), while the load grows.\n- Size the KV cache from the config.\n- Count the cost of long context. Full attention grows with the square of the tokens. A sliding window reads W keys per token.\n\nThe parts connect. Clean data gives a small adapter that is worth serving. The serving numbers tell you the GPU memory that you need.",
+   "steps": [
+    9,
+    10
+   ],
+   "still": "10.98",
    "refs": [
     {
      "title": "Splitwise: phase splitting for LLM inference (Patel et al.)",
@@ -129,6 +128,7 @@
      "kind": "read"
     }
    ],
+   "next": "How long does the model of the vendor stay?",
    "try": {
     "title": "Size a cache by hand first",
     "minutes": 4,
@@ -139,18 +139,17 @@
      "Size Gemma 3 4B at 32k tokens: 5 global layers keep 32,768 tokens, and 29 window layers keep 1,024 tokens. It has 4 KV heads and a head size of 256, in bf16."
     ],
     "expect": "2 × 32 × 8 × 128 × 2 = 131,072 bytes, which is 128 KiB per token. The script prints the same 128 KiB, and 16 GiB for one request at 128k tokens. That 16 GiB assumes a bf16 cache, one request and the full 131,072 tokens, with no cache quantization. Gemma 3 4B stores 2 × 4 × 256 × 2 = 4,096 bytes per layer per token. Its cache: (5 × 32,768 + 29 × 1,024) × 4,096 bytes = 756 MiB. Your `kv_cache_gb` gives the same total as two calls, one for each kind of layer, and the checker tests it."
-   },
-   "next": "Which numbers and dates do you keep ready?",
-   "steps": [
-    9,
-    11
-   ],
-   "still": "10.9"
+   }
   },
   {
-   "h": "Numbers and dates",
-   "q": "Which numbers and dates do you keep ready?",
-   "body": "Keep these numbers ready:\n\n| Number | What it is |\n|---|---|\n| About 4 months | The average lag of open models behind closed ones ([Epoch AI](https://epoch.ai/data-insights/open-closed-eci-gap), May 2026) |\n| 700 million monthly users | The threshold in the Llama 4 license |\n| 2 bytes per parameter | The weights in bf16. At 4 bits, about half a byte |\n| About 10 times | The learning rate of LoRA, compared with full fine-tuning |\n| About 0.4% | The share of a rank-8 patch in one 4,096 by 4,096 matrix |\n| About 0.9% | What rank 16 on every layer trains on Qwen3.5-2B: about 16.8 million numbers and 67 MB, because mlx-lm saves them as float32 |\n| 8 of 32 | The layers of `qwen3.5:4b` that keep a growing KV cache |\n| 28 by 28 pixels | One image token on a Claude 5.5 model, after the image fits 2,576 pixels and 4,784 tokens |\n\nThese dates change your code. They come from the [deprecations page of OpenAI](https://developers.openai.com/api/docs/deprecations):\n\n| Date | What stops |\n|---|---|\n| May 2026 | Organizations that never fine-tuned can no longer create fine-tuning jobs |\n| December 15, 2026 | The self-serve fine-tuning API and its dashboard tab, for all customers |\n| January 14, 2027 | GPT-4o and GPT-4.1, and the models fine-tuned from them |\n| February 2027 | `whisper-1` and `gpt-4o-transcribe` |\n\nBefore you use a model name, a price or an endpoint, check the deprecations page of the provider. Three tools of this section change within one year.",
+   "h": "Screen three: the shutdown list",
+   "q": "How long does the model of the vendor stay?",
+   "body": "Search your code for each name on the list of your vendor. These rows come from the [deprecations page of OpenAI](https://developers.openai.com/api/docs/deprecations):\n\n| Date | What stops |\n|---|---|\n| May 2026 | Organizations that never fine-tuned can no longer create fine-tuning jobs |\n| December 15, 2026 | The self-serve fine-tuning API and its dashboard tab, for all customers |\n| January 14, 2027 | GPT-4o and GPT-4.1, and the models fine-tuned from them. The page names `gpt-6-luna` as the new model |\n| February 26, 2027 | `whisper-1` and `gpt-4o-transcribe`. The new models are `gpt-transcribe` and `gpt-live-transcribe` |\n\nThree habits make such a date harmless:\n\n1. Keep each model name in one settings file.\n2. Run your test questions with the new model before you change the name.\n3. Let a small job read the page each week, and look for your names.",
+   "steps": [
+    11,
+    11
+   ],
+   "still": "11.98",
    "refs": [
     {
      "title": "Open models lag state-of-the-art closed models by 4 months (Epoch AI)",
@@ -163,6 +162,7 @@
      "kind": "docs"
     }
    ],
+   "next": "You train your own model. What if the computer stops?",
    "try": {
     "title": "Write the memory and size functions",
     "minutes": 6,
@@ -172,30 +172,25 @@
      "If a line says WRONG, check that function by hand with one of the numbers above."
     ],
     "expect": "5 of 7 ok, with only `image_tokens` and `mask_card` still todo. The checker uses the numbers of this section. It checks 4.29 GB for the 8B example at 32k, and 0.79 GB (756 MiB) for Gemma 3 4B as two calls of `kv_cache_gb`. It also checks the MLP shapes of Qwen3.5-2B, and 96 steps for two epochs of 192 rows at a batch of 4."
-   },
-   "next": "The training of your own model takes hours. What if it crashes?",
-   "steps": [
-    12,
-    13
-   ],
-   "still": "13.9"
+   }
   },
   {
-   "h": "A run that survives",
-   "q": "The training of your own model takes hours. What if it crashes?",
-   "body": "Save a file on the way, and tell the next try where it is. Run the training as a Temporal activity, as in w09d5. A checkpoint and a heartbeat do different jobs:\n\n- A checkpoint is a file on durable storage. It holds the adapter weights at one step, for example step 40.\n- A heartbeat tells Temporal that the activity is alive. Its details report progress, for example step 45 and the path of the step 40 checkpoint.\n\nThe [Temporal docs](https://docs.temporal.io/encyclopedia/detecting-activity-failures) say that the next attempt can read the last heartbeat details. So after a crash at step 45, the retry loads the step 40 checkpoint and runs steps 41 to 45 again. A step number with no saved file gives the retry nothing to load.\n\n**Promote a new adapter only when its eval beats the version that runs now.**\n\nYour own model uses earlier sections in three more places:\n\n- A self-hosted model is a server that you now own. The tracing of w10d1, the guardrails of w10d2 and the cost controls of w10d5 still apply. Add authentication on the port ([Cisco's study of exposed servers](https://blogs.cisco.com/security/detecting-exposed-llm-servers-shodan-case-study-on-ollama)).\n- Images and transcripts carry card data. The PII masking of w10d4 runs before any log or third party sees them.\n- An open model is one more route for the model router of w10d5. Cheap local labels go one way, and hard cases go to a frontier model.",
+   "h": "A run that goes on after a crash",
+   "q": "You train your own model. What if the computer stops?",
+   "body": "Save a file on the way, and tell the next try where it is. Run the training as a Temporal activity, as in w09d5. A checkpoint and a heartbeat do different jobs:\n\n- A checkpoint is a file on durable storage. It holds the adapter weights at one step, for example step 40.\n- A heartbeat tells Temporal that the activity is alive. Its details report progress, for example step 45 and the path of the step 40 checkpoint.\n\nThe [Temporal docs](https://docs.temporal.io/encyclopedia/detecting-activity-failures) say that the next attempt can read the last heartbeat details. So after a crash at step 45, the retry loads the step 40 checkpoint and runs steps 41 to 45 again. A step number with no saved file gives the retry nothing to load.\n\n**Promote a new adapter only when its eval beats the version that runs now.**",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.98",
    "refs": [
     {
      "title": "Detecting activity failures (Temporal docs)",
      "url": "https://docs.temporal.io/encyclopedia/detecting-activity-failures",
      "kind": "docs"
-    },
-    {
-     "title": "Detecting exposed LLM servers: a Shodan case study on Ollama (Cisco)",
-     "url": "https://blogs.cisco.com/security/detecting-exposed-llm-servers-shodan-case-study-on-ollama",
-     "kind": "read"
     }
    ],
+   "next": "What do you write to the manager?",
    "try": {
     "title": "Resume training after a crash",
     "minutes": 5,
@@ -206,16 +201,28 @@
      "Compare the first validation loss of the resumed run with the last one before the crash."
     ],
     "expect": "The resumed run prints `Loading fine-tuned weights from adapters/crash/0000040_adapters.safetensors`. Its first validation loss is close to where the first run stopped. It starts from the step 40 weights, so the work of steps 41 to 45 runs again. The step counter and the optimizer state also start fresh. So save often enough to keep the repeated work small, and let each heartbeat report the step and the latest checkpoint path."
-   },
-   "next": "You now have all the parts for a project of your own. In w12d1, you start the capstone: you pick a project, and you make it small enough to finish.",
+   }
+  },
+  {
+   "h": "Half a page",
+   "q": "What do you write to the manager?",
+   "body": "Write three lines with a number each, one decision and one risk. This is the page for the label job of the film:\n\n| Line | What it says |\n|---|---|\n| How good | Our own model: 40 of 48 labels right. The same model with a long prompt: 37 |\n| How fast | The first word after 0.09 seconds with a short prompt, and after 2.5 with a long one |\n| How long | The model of the vendor stops on January 14, 2027 |\n| Decision | Move the label job to our own model before January 14. Keep the vendor for hard questions |\n| Risk | The test has only 48 messages. Label 200 more this week, and run the test again |\n\nLook at the risk line again. A good answer also says what you do not know yet.\n\nYour own model uses earlier sections in three more places:\n\n- A self-hosted model is a server that you now own. The tracing of w10d1, the guardrails of w10d2 and the cost controls of w10d5 still apply. Add authentication on the port ([Cisco's study of exposed servers](https://blogs.cisco.com/security/detecting-exposed-llm-servers-shodan-case-study-on-ollama)).\n- Images and transcripts carry card data. The PII masking of w10d4 runs before any log or third party sees them.\n- An open model is one more route for the model router of w10d5. Cheap local labels go one way, and hard cases go to a frontier model.\n\nKeep these numbers of the section ready for the talk with the manager:\n\n| Number | What it is |\n|---|---|\n| About 4 months | The average lag of open models behind closed ones ([Epoch AI](https://epoch.ai/data-insights/open-closed-eci-gap), May 2026) |\n| 700 million monthly users | The threshold in the Llama 4 license |\n| 2 bytes per parameter | The weights in bf16. At 4 bits, about half a byte |\n| About 10 times | The learning rate of LoRA, compared with full fine-tuning |\n| About 0.4% | The share of a rank-8 patch in one 4,096 by 4,096 matrix |\n| About 0.9% | What rank 16 on every layer trains on Qwen3.5-2B: about 16.8 million numbers and 67 MB, because mlx-lm saves them as float32 |\n| 8 of 32 | The layers of `qwen3.5:4b` that keep a growing KV cache |\n| 28 by 28 pixels | One image token on a Claude 5.5 model, after the image fits 2,576 pixels and 4,784 tokens |",
    "steps": [
-    14,
-    16
+    13,
+    15
    ],
-   "still": "15.9"
+   "still": "15.98",
+   "refs": [
+    {
+     "title": "Detecting exposed LLM servers: a Shodan case study on Ollama (Cisco)",
+     "url": "https://blogs.cisco.com/security/detecting-exposed-llm-servers-shodan-case-study-on-ollama",
+     "kind": "read"
+    }
+   ],
+   "next": "You now have all the parts for a project of your own. In w12d1, you start the capstone: you pick a project, and you make it small enough to finish."
   }
  ],
- "analogy": "This section is the build-or-buy question that your team asks about any component:\n\n- A closed API is what you buy.\n- Open weights are what you build.\n- Fine-tuning changes what you built.\n\nThe analogy breaks in one place. A bought model never becomes yours. The vendor can still change or retire it, as the fine-tuning wind-down of OpenAI shows.",
+ "analogy": "A slow model is like a headache.\n\nOlivia wants a strong pill. The doctor gives her nothing yet. First come the blood pressure and the neck, and then a question: how much water did you drink today? It was one small coffee, so she gets a glass of water.\n\n- The headache is the wait of a customer. It does not name the cause.\n- The checks are the times of the three stages: wait, read, write.\n- The water is the repair that fits the cause.\n- The strong pill is a larger computer. It costs money each month, and the cause can stay.\n\nThe picture breaks at one point. A patient can say where it hurts. A server gives you only the numbers that you record.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {

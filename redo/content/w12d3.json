@@ -39,7 +39,7 @@
  "sections": [
   {
    "h": "A thin slice first",
-   "body": "Zoe does not build one full part first. She builds a thin slice of all parts, and she runs it from end to end.\n\nThis slice is called a walking skeleton. Each turn runs three steps:\n\n1. A message goes in, and the router, one cheap model call, puts a path label on it.\n2. A stub path answers. A stub is a placeholder that returns a fixed answer until the real code exists.\n3. The code writes one trace line: a JSON record of the turn. Anything that looks like a card number is masked.\n\nEach later lesson replaces one stub, and the skeleton keeps working the whole time. **Make it run from end to end first.**\n\nEverything lives in your course repo:\n\n| Folder or file | What it holds |\n|---|---|\n| `helper/` | The new app code, one file per part |\n| `helper/__init__.py` | An empty file. It makes the folder a package, so Python can import from it |\n| `helper/data/` | The fake database and the trace file. You can rebuild them, so add the folder to `.gitignore` |\n| `llm.py` and `rag/` | Your model helper from w03d1 and the RAG bot from w06d6, unchanged at the root |\n| `evals/` and `tests/` | The shared folders. Later, w12d5 and w12d6 add files there |\n\nRun it from the repo root as a package: `uv run python -m helper.main`. The `-m` flag runs `helper.main` as part of the package, so its imports work from the repo root. The RAG bot ran `rag.ask` the same way.",
+   "body": "None of them: build a thin slice of all five. Its name is a walking skeleton, and you can write it in one session. In `helper/main.py`, the function `handle()` does three things for each message:\n\n1. `intent.classify()` asks the router for a label.\n2. `PATHS[route]` picks a function. For now, `policy_stub` returns a fixed text, and `account_stub` lists the unpaid bills with plain SQL.\n3. `trace.write()` adds one line of JSON to the trace file, the log of the helper. It masks each number that looks like a card.\n\nEach later lesson changes one line of `PATHS`, and `handle()` stays the same. For now, a request such as \"Pay my water bill\" also goes to `account_stub`. It moves no money. **Make it run from end to end first.**\n\nEverything lives in your course repo:\n\n| Folder or file | What it holds |\n|---|---|\n| `helper/` | The new app code, one file per part |\n| `helper/__init__.py` | An empty file. It makes the folder a package, so Python can import from it |\n| `helper/data/` | The fake database and the trace file. You can rebuild them, so add the folder to `.gitignore` |\n| `llm.py` and `rag/` | Your model helper from w03d1 and the RAG bot from w06d6, unchanged at the root |\n| `evals/` and `tests/` | The shared folders. Later, w12d5 and w12d6 add files there |\n\nRun it from the repo root as a package: `uv run python -m helper.main`. The `-m` flag runs `helper.main` as part of the package, so its imports work from the repo root. The RAG bot ran `rag.ask` the same way.",
    "refs": [
     {
      "title": "Building a generative AI platform (Chip Huyen)",
@@ -59,23 +59,18 @@
     ],
     "expect": "A line that ends in `helper/data/helper.db: 10 fake bills for 3 fake users`, then `[policy, 140 ms]` and the fixed answer of the policy stub (your time is different). The trace line holds the route, the message, the answer and `ms`. The whole path runs, and only the answer is fake."
    },
-   "fig": {
-    "id": "stub",
-    "title": "One part changes, and the rest continues to run",
-    "lead": "The same skeleton in two versions.",
-    "caption": "The stub and the RAG bot have the same shape: a message goes in, and text comes out. So the change in `helper/main.py` is one line."
-   },
+   "fig": null,
    "q": "Zoe has five parts to build. Which part comes first?",
-   "next": "The slice runs, but its answers come from fake data. How does that data stay the same on every run?",
+   "next": "How does the fake data stay the same on every run?",
    "steps": [
     1,
-    5
+    9
    ],
-   "still": "3.5"
+   "still": "9.98"
   },
   {
    "h": "The same fake data",
-   "body": "Fake data needs a seed and a pinned version. Without them, a test can fail when no code changed.\n\nFor example, an eval says that BILL-1004 belongs to user u-101. Then you rebuild the database, and the bill belongs to someone else. The eval fails, and only the data is different.\n\n`helper/fakedata.py` builds `helper/data/helper.db` with [Faker](https://faker.readthedocs.io/en/master/), a Python library that makes realistic fake data. It follows two habits from the Faker docs:\n\n- Seed it with `fake.seed_instance(4321)`. A seed is the start number for the random generator, so every run gives the same users and bills.\n- Pin it with `uv add \"faker==40.43.0\"`. The output can change between patch versions (small updates, such as 40.43.1). The pin goes into `pyproject.toml` and `uv.lock`.\n\nThe file makes every table that the capstone needs. So later lessons add code, and never migrations (changes to the tables of an existing database). Every other file opens the database through `fakedata.connect()`, so an eval can point it at a fresh copy.\n\nThe cards keep only the last 4 digits, taken from [the Stripe test cards](https://docs.stripe.com/testing). Stripe, a payments company, publishes these fake numbers for tests. A full card number never exists in this database, so it can never leak from it.",
+   "body": "It needs a seed and a pinned version. With seed 4321, BILL-1001 is $235.07. With seed 1234, the same bill is $245.05, so a test that expects $235.07 fails.\n\n`helper/fakedata.py` builds `helper/data/helper.db` with [Faker](https://faker.readthedocs.io/en/master/), a Python library that makes realistic fake data. It follows two habits from the Faker docs:\n\n- Seed it with `fake.seed_instance(4321)`. Change this number, and you get another set of users and amounts.\n- Pin it with `uv add \"faker==40.43.0\"`. The docs warn that the output can change between patch versions (small updates, such as 40.43.1). The pin goes into `pyproject.toml` and `uv.lock`.\n\nThe file makes every table that the capstone needs. So later lessons add code, and never migrations (changes to the tables of an existing database). Every other file opens the database through `fakedata.connect()`, so an eval can point it at a fresh copy.\n\nThe cards keep only the last 4 digits, taken from [the Stripe test cards](https://docs.stripe.com/testing). Stripe, a payments company, publishes these fake numbers for tests. A full card number never exists in this database, so it can never leak from it.",
    "refs": [
     {
      "title": "Faker documentation (Python)",
@@ -105,16 +100,17 @@
     "expect": "The same four rows both times: `BILL-0999|u-100|City Power|7910`, `BILL-1001|u-100|City Power|23507`, `BILL-1002|u-100|Metro Water|6218` and `BILL-1003|u-100|Northside Gas|3889`. With seed 1234, the Faker amounts change (BILL-1001 becomes 24505), and the hand-written BILL-0999 stays. Due dates count from today, so they move day by day."
    },
    "q": "How does the fake data stay the same on every run?",
-   "next": "The data is safe now. But the router is a model. What if it gives two labels?",
+   "next": "The router gives two labels. Which path runs?",
    "steps": [
-    6,
-    8
+    10,
+    11
    ],
-   "still": "7.6"
+   "still": "11.98",
+   "fig": null
   },
   {
    "h": "A router that fails safe",
-   "body": "When the label is unclear, the code does not guess. It takes the path that does nothing.\n\nSay that the router replies \"This is about policy, or maybe account.\" A guess here can start the wrong action. So `helper/intent.py` makes one cheap call, and then code matches the reply with three labels:\n\n| Label | The message is | For example |\n|---|---|---|\n| policy | A question about the docs | \"When does AutoPay run?\" |\n| account | A question about the bills of this user | \"What do I owe?\" |\n| other | Anything else. It gets a polite handoff | \"Write me a poem\" |\n\nThree details matter:\n\n- Case does not matter. \"Account.\" and \"account\" both count, because models do not always follow the case of a word.\n- Anything unclear becomes \"other\". **That path takes no action.**\n- The router runs on the local model with temperature 0 (the least random setting), for steadier labels.\n\nTemperature 0 is still not fully deterministic, especially on hosted models, where server batching changes the math. And never send `temperature` to Claude: [API version 2026-10-21](https://platform.claude.com/docs/en/api/migration-2026-10-21) rejects it with a 400 error. For that reason, the `llm.py` of w03d1 skips it for Claude.\n\n`llm.py` also turns off the thinking of qwen3.5 (hidden reasoning before the answer) by default. So the router gets its one word back without a long think first.",
+   "body": "The path \"other\", because it takes no action. `helper/intent.py` makes one cheap call, and then code compares the reply with three labels:\n\n| Label | The message is | For example |\n|---|---|---|\n| policy | A question about the docs | \"When does AutoPay run?\" |\n| account | A question about the bills of this user | \"What do I owe?\" |\n| other | Anything else. It gets a polite handoff | \"Write me a poem\" |\n\nFour details matter:\n\n- Case does not matter. \"Account.\" and \"account\" both count, because models do not always follow the case of a word.\n- A reply with no label, or with two, becomes \"other\". **When the label is unclear, do not guess.**\n- One clear label can still be wrong. In our run, `qwen3.5:4b` gave the right label to 8 of 10 messages. \"I moved, my address is new\" got account, but no path of this helper can change an address. So keep a list of test messages.\n- The router runs on the local model with temperature 0 (the least random setting), for steadier labels.\n\nTemperature 0 is still not fully deterministic, especially on hosted models, where server batching changes the math. And never send `temperature` to Claude: [API version 2026-10-21](https://platform.claude.com/docs/en/api/migration-2026-10-21) rejects it with a 400 error. For that reason, the `llm.py` of w03d1 skips it for Claude.\n\n`llm.py` also turns off the thinking of qwen3.5 (hidden reasoning before the answer) by default. So the router gets its one word back without a long think first.",
    "refs": [
     {
      "title": "Migration guide for API version 2026-10-21 (Claude docs)",
@@ -135,19 +131,20 @@
      "Mark each label right or wrong.",
      "Run the same line twice more. Look for labels that change."
     ],
-    "expect": "One label per message, such as `policy   When does AutoPay run?` and `other    Write me a poem`. The last two are tricky on purpose. One mixes a fee rule with \"my bill\", and one is a limit question that mentions a payment. A small model can call them account, or hedge with two labels, which the code turns into other."
+    "expect": "One label per message, such as `policy   When does AutoPay run?` and `other    Write me a poem`. The last two are tricky on purpose. One mixes a fee rule with \"my bill\", and one is a limit question that mentions a payment. In our three runs, `qwen3.5:4b` called both of them policy, and no label changed. Your labels can be different."
    },
    "q": "The router gives two labels. Which path runs?",
    "next": "Can a strict schema stop a payment of $20,000?",
    "steps": [
-    9,
-    11
+    12,
+    13
    ],
-   "still": "10.6"
+   "still": "13.98",
+   "fig": null
   },
   {
    "h": "Shape is not a rule",
-   "body": "A strict schema does not stop a payment of $20,000. It checks the shape of a reply, and $20,000 is a number like any other.\n\nOn Claude, you can force a reply into JSON with [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs). You pass `output_config` with a `json_schema` format. For the router, the schema allows a reply such as `{\"route\": \"account\"}`, with three allowed values.\n\nA strict schema is one that the API enforces exactly: every required field, and no others. Strict tools, with `\"strict\": true` and `additionalProperties: false`, do the same for tool arguments. Know the limits:\n\n- No number limits: the API does not support `minimum`, `maximum` and `multipleOf`.\n- No string-length limits: the API accepts `maxLength`, and it does not enforce it.\n- A refusal (the model declines) or a `max_tokens` stop (the reply hits its length limit) can still give output that breaks the schema.\n- On Claude 5.5 and earlier, the API does not guarantee the case of an enum value (one value of a fixed list). So compare labels without case.\n- It cannot share a request with citations. That combination returns a 400 error (w12d4).\n- The older `output_format` parameter is deprecated.\n\nSo a strict schema can say \"amount is a number\". It cannot say \"amount is at most $10,000\". That rule lives in code, and w12d5 puts it there.",
+   "body": "No. It checks only the shape, so it needs a number, and 20,000 is one.\n\nOn Claude, you can force a reply into JSON with [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs). You pass `output_config` with a `json_schema` format. A router could use one too, with a reply such as `{\"route\": \"account\"}`. Our small router needs only one word, and code counts the labels.\n\nA strict schema is one that the API enforces exactly: every required field, and no others. Strict tools, with `\"strict\": true` and `additionalProperties: false`, do the same for tool arguments. Know the limits:\n\n- No number limits: the API does not support `minimum`, `maximum` and `multipleOf`.\n- No string-length limits: the API accepts `maxLength`, and it does not enforce it.\n- A refusal (the model declines) or a `max_tokens` stop (the reply hits its length limit) can still give output that breaks the schema.\n- On Claude 5.5 and earlier, the API does not guarantee the case of an enum value (one value of a fixed list). So compare labels without case.\n- It cannot share a request with citations. That combination returns a 400 error (w12d4).\n- The older `output_format` parameter is deprecated.\n\nSo the maximum of $10,000 lives in code. The small script below shows both checks, and w12d5 puts the rule into the helper.",
    "refs": [
     {
      "title": "Structured outputs (Claude docs)",
@@ -170,22 +167,17 @@
      "run": "uv run python w12/shape_vs_rule.py"
     }
    },
-   "fig": {
-    "id": "shape",
-    "title": "A call can have the right shape and still break your rules",
-    "lead": "One tool call from the try box below, field by field.",
-    "caption": "The schema knows that the amount is a number. Only your code knows the limit and the date of today."
-   },
+   "fig": null,
    "q": "Can a strict schema stop a payment of $20,000?",
    "next": "The skeleton runs, and its policy answer is still a fixed text. In w12d4, you replace that stub with your RAG bot.",
    "steps": [
-    12,
-    14
+    14,
+    17
    ],
-   "still": "13.5"
+   "still": "14.98"
   }
  ],
- "analogy": "A walking skeleton is like a new bill-payment screen on a fake back end. Every button works, and the app logs every click, but the screens show fixed text. Then you swap in the real services one at a time, and you always have a working app.\n\nThe picture breaks at the router. A fake back end is predictable. The router is a model that can still pick the wrong path, so it needs its own tests.",
+ "analogy": "A walking skeleton is like a new flat on the first evening:\n\n- the box that serves as a table is a stub\n- the real table is the real code, at the same place\n- the evening that works is one full run from message to answer\n- the table that does not fit through the door is a new part that breaks the next run\n\nThe picture breaks at the router. A box stays a box, but the router is a model, and it can pick the wrong path. So it needs its own tests.",
  "diagram": "",
  "diagram_caption": "",
  "worked": {
@@ -238,7 +230,7 @@
   }
  ],
  "kotlin": "On the JVM, [Datafaker](https://www.datafaker.net/documentation/getting-started/) 2.7.0 does the job of Faker. Its coordinates are `net.datafaker:datafaker:2.7.0`, and it needs Java 17 or newer. It has finance and credit card type providers, and its docs show Kotlin. Seed it with a `Random` and pin the version, for the same reasons. The router is an AI service that returns an enum. For the exact names, check the current Quarkus LangChain4j docs.\n\n```kotlin\nval faker = Faker(Random(4321))                      // same seed + same version = same data\nval name = faker.name().fullName()\nval cents = faker.number().numberBetween(2500, 25000)\n\nenum class Route { POLICY, ACCOUNT, OTHER }\n\n@RegisterAiService\ninterface Router {\n    @SystemMessage(\"Label the message for a bill-payment app: POLICY, ACCOUNT or OTHER.\")\n    fun classify(@UserMessage message: String): Route\n}\n\n// The caller fails safe: a reply that does not parse becomes OTHER.\nfun route(router: Router, message: String) = runCatching { router.classify(message) }.getOrDefault(Route.OTHER)\n```",
- "mistake": "A team builds every part before anything runs from end to end. Then the first full run comes late, with five new parts that fail at once. Build the skeleton first, and run it every day. Then replace one stub at a time.",
+ "mistake": "A team replaces two stubs at the same time, and the next run fails. Now nobody knows which part has the fault. Replace one stub, run the same messages again, and commit. Then take the next one.",
  "tie_in": "A walking skeleton is also how you start a new Quarkus service. The endpoint, the database and the logs work before any business logic exists.",
  "task": {
   "title": "Build and run the skeleton",
@@ -370,7 +362,7 @@
    {
     "t": "The same fake data",
     "sec": 1,
-    "b": "A test says that bill 1004 belongs to user 101. Zoe builds the data again, the bill gets another owner, and the test fails. So she sets a seed, and she pins the version of the Faker library. The cards keep only four digits, so a full number can never leak.",
+    "b": "A test says that bill 1001 is $235.07. Zoe builds the data again, the bill gets another amount, and the test fails. So she sets a seed, and she pins the version of the Faker library. The cards keep only four digits, so a full number can never leak.",
     "c": [
      "tip",
      "Tip",
@@ -399,7 +391,7 @@
    }
   ]
  },
- "lead": "Zoe has a design with five new parts. If she builds each part alone, the first full run comes near the end. Then all five fail at once, and she does not know where to start.",
+ "lead": "Zoe has a design with five new parts. If she finishes each part alone, the first full run comes near the end, and the parts do not fit. A thin version of all parts shows such faults on the first day.",
  "form": "one-video",
  "video": "w12d3-concept"
 }

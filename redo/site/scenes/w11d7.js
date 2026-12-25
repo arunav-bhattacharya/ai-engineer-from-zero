@@ -1,5 +1,5 @@
-/* w11d7 · Review: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w11d7.tour.json).
-   The place `hub` is her own model (step 4: the support bot, step 5: the training run). Olivia (`who`) stands at its right side, over the
+/* w11d7 · Review: the stage is the map of the page. Six steps, with the names and the order of the six parts (content/w11d7.tour.json).
+   The place `hub` is her own model (step 4: the label job, step 5: the training run, step 6: half a page). Olivia (`who`) stands at its right side, over the
    customer or the test (`right`). At its left side is the chain `src` -> `mid`, and below it the place `low`, which changes from step to step.
    `cut`: the link that stops to work from the second beat of the step. */
 (function () {
@@ -10,9 +10,9 @@
     phone: { viewBox: [-180, -206, 360, 400], hub: [0, 3], who: [-126, 66], right: [126, 66], mid: [112, -53], src: [0, -109], low: [-112, -53], ask: [-92, 170, 150, 'tl'] }
   };
   var WHO = ['Olivia', { role: 'customer', cut: 'bob', wears: 'cardigan', hair: '#7C3F2A', shirt: '#3F6B7A', legs: '#4A4F5E', skin: 'light' }];
-  var STEPS = ['Ten lessons, one answer', 'Find the symptom first', 'How many users fit', 'Numbers and dates', 'A run that survives']
+  var STEPS = ['Three questions, three screens', 'Screen two: the wait times', 'How many customers fit?', 'Screen three: the shutdown list', 'A run that goes on after a crash', 'Half a page']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [4, 3, 3, 3, 4];
+  var NB = [4, 3, 3, 3, 4, 3];
   // a note of `src`, `mid` and `low` stands this far above its object on the phone, and a note of `low` this far left of it on a laptop
   var UP = { table: 38, brick: 34, docs: 38, gpu: 40, form: 32, model: 36, stopwatch: 26, globe: 44 }, LEFT = { gpu: 50, docs: 36, stopwatch: 28, globe: 36 };
   var rows = ['table', 'Clean rows', { rows: 3, cols: 2 }, [3, 2]], add = ['brick', 'Adapter', { k: 2, mat: 'green' }, [2]], model = ['model', 'Her own model', { mat: 'blue' }];
@@ -22,7 +22,7 @@
   var MAP = [
     { src: rows, mid: add, hub: model, right: user, low: ['form', 'Test questions', function (b) { return { rows: b ? marks : [{}, {}, {}, {}] }; }], links: chain,
       hot: [['oh'], ['lh'], ['sm', 'mh'], ['rh']], hi: [['who'], ['low', 'hub'], ['src', 'mid'], ['right', 'hub']],
-      notes: [[1, 'low', '1. a good prompt', 'violet'], [2, 'mid', '2. a habit', 'mint'], [3, 'hub', '3. serve it', 'mint']], says: [[0, 'Do we need our own model?']],
+      notes: [[1, 'low', '1. a long prompt', 'violet'], [2, 'mid', '2. a habit', 'mint'], [3, 'hub', '3. how fast?', 'mint']], says: [[0, 'Our own model for the labels?']],
       go: [[['oh', 'req']], [['lh', 'mine']], [['sm', 'msg'], ['mh', 'back', 900]], [['rh', 'req'], ['rh', 'back', 900, true]]],
       label: 'Olivia asks if the company needs its own model. She tests a good prompt first, then she trains an adapter on clean rows, and then the model serves a customer.' },
     { src: rows, mid: add, hub: model, right: user, low: ['stopwatch', ['Time of each stage', 'Timer'], function (b) { return { value: b ? .7 : .2 }; }], links: chain,
@@ -32,21 +32,27 @@
       label: 'A customer waits a long time for the first word. A stopwatch measures each stage and finds the long prompt. Olivia makes the prompt shorter, and the first word comes fast.' },
     { src: rows, mid: add, hub: ['model', 'Gemma 3 4B', { mat: 'blue' }], right: user, low: ['gpu', 'GPU memory', {}], links: chain,
       hot: [['rh', 'lh'], ['lh'], ['lh', 'rh']], hi: [['right', 'low'], ['low'], ['hub', 'low']],
-      notes: [[0, 'hub', '32k tokens of text', 'sand', 1], [1, 'low', 'cache: 4,352 MiB', 'danger', 1], [2, 'low', 'cache: 756 MiB', 'mint'], [2, 'hub', 'window layers', 'mint']], says: [],
+      notes: [[0, 'low', 'weights + notes', 'sand', 0], [0, 'hub', '32k tokens of text', 'sand', 1], [1, 'low', 'cache: 4,352 MiB', 'danger', 1], [2, 'low', 'cache: 756 MiB', 'mint'], [2, 'hub', 'window layers', 'mint']], says: [],
       go: [[['rh', 'req'], ['lh', 'mine', 900, true]], [['lh', 'heavy', 0, true]], [['lh', 'back', 0, true], ['rh', 'back', 900, true]]],
       label: 'A customer sends a long text of 32 thousand tokens. The cache in the memory of the GPU needs 4,352 MiB if each layer keeps all of it, and 756 MiB if most layers keep only a window.' },
-    { src: add, mid: model, hub: ['app', 'Support bot', {}], right: user, low: ['globe', 'Rented model', {}],
+    { src: add, mid: model, hub: ['app', 'Label job', {}], right: user, low: ['globe', 'Vendor model', {}],
       links: [['sm', 'src', 'mid'], ['mh', 'mid', 'hub', 'both'], ['oh', 'who', 'hub'], ['rh', 'right', 'hub', 'both'], ['lh', 'low', 'hub', 'both']],
       cut: 'lh', hot: [['lh'], ['lh'], ['sm', 'mh', 'rh']], hi: [['low'], ['low'], ['src', 'mid']],
-      notes: [[0, 'low', 'it can stop', 'sand', 0], [1, 'low', 'stops: February 2027', 'danger', null, 'stops: 2027'], [2, 'mid', 'stays', 'mint']], says: [],
+      notes: [[0, 'low', 'on the list?', 'sand', 0], [1, 'low', 'stops in January', 'danger', null, 'stops: 2027'], [2, 'mid', 'stays', 'mint']], says: [],
       go: [[['lh', 'req', 0, true], ['lh', 'back', 900]], [], [['mh', 'req', 0, true], ['mh', 'back', 900]]],
-      label: 'The support bot can call a rented model, but the vendor sets the date on which it stops, for example February 2027. Her own model and its adapter stay.' },
+      label: 'The label job calls a model of the vendor, and the vendor sets the date on which it stops, for example in January 2027. Her own model and its adapter stay.' },
     { src: ['docs', 'Support logs', {}], mid: rows, hub: ['gpu', 'Training run', {}], right: ['form', 'Test rows', function (b) { return { rows: b > 2 ? marks : [{}, {}, {}, {}] }; }], low: ['docs', 'Saved file', {}],
       links: [['sm', 'src', 'mid'], ['mh', 'mid', 'hub'], ['oh', 'who', 'hub'], ['rh', 'hub', 'right', 'both'], ['lh', 'hub', 'low', 'both']],
       hot: [['mh', 'lh'], [], ['lh'], ['rh', 'oh']], hi: [['low'], ['hub'], ['low', 'hub'], ['who', 'right']],
       notes: [[0, 'low', 'each 20 steps', 'violet', 1], [1, 'hub', 'stops at step 45', 'danger', 1], [2, 'low', 'step 40', 'mint'], [2, 'hub', 'goes on', 'mint']], says: [[3, 'Is it better than the old one?']],
       go: [[['mh', 'msg'], ['lh', 'mine', 900]], [], [['lh', 'back', 0, true]], [['rh', 'mine'], ['rh', 'back', 900, true]]],
-      label: 'A training run saves a file each 20 steps. It stops at step 45, and a new try loads the file of step 40 and goes on. Olivia uses the new adapter only if it gets a better score on the test rows.' }
+      label: 'A training run saves a file each 20 steps. It stops at step 45, and a new try loads the file of step 40 and goes on. Olivia uses the new adapter only if it gets a better score on the test rows.' },
+    { src: add, mid: model, hub: ['app', 'Label job', {}], right: ['form', 'Half a page', function (b) { return { rows: [{ mark: 'ok' }, { mark: 'ok' }, { mark: 'bad' }] }; }], low: ['globe', 'Vendor model', {}],
+      links: [['sm', 'src', 'mid'], ['mh', 'mid', 'hub', 'both'], ['oh', 'who', 'hub', 'both'], ['rh', 'hub', 'right'], ['lh', 'low', 'hub', 'both']],
+      hot: [['oh', 'rh'], ['sm', 'mh'], ['lh']], hi: [['who', 'right'], ['src', 'mid', 'hub'], ['low']],
+      notes: [[0, 'who', 'three numbers', 'violet'], [1, 'mid', 'does the labels', 'mint'], [2, 'low', 'hard questions', 'sand']], says: [],
+      go: [[['oh', 'req'], ['rh', 'mine', 900]], [['sm', 'back'], ['mh', 'back', 900]], [['lh', 'req', 0, true], ['lh', 'back', 900]]],
+      label: 'Olivia writes half a page with three lines. The label job moves to her own model with its adapter, and the hard questions stay with the model of the vendor.' }
   ];
 
   function scene(s, b, phone) {

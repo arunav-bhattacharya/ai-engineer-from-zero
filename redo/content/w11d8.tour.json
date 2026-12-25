@@ -3,119 +3,155 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w11d8.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "One trip for each token",
+   "title": "Measure two times",
    "beats": [
     {
-     "text": "Max asks the chat of his bank about his payment."
+     "text": "A customer asks, and Max starts his watch."
     },
     {
-     "text": "For each token of the reply, the chip reads the full model from its memory."
+     "text": "The first word is there: this is the first number."
     },
     {
-     "text": "That trip takes the time, so the math units wait."
+     "text": "Then the other words come, and their distance is the second number."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Two numbers for each answer: first token, later tokens."
+   ]
+  },
+  {
+   "title": "What the chip waits for",
+   "beats": [
+    {
+     "text": "The model lies in the memory of the GPU."
+    },
+    {
+     "text": "To make one token, the GPU reads the full model."
+    },
+    {
+     "text": "The math is ready at once, and the GPU waits for the next reading."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "The memory sets the speed of a reply. The math is ready almost at once."
+    "The memory sets the speed, and not the math."
    ]
   },
   {
-   "title": "Many users, one trip",
+   "title": "Many users in one batch",
    "beats": [
     {
-     "text": "Eight users can share the same trip, and this group is called a batch."
+     "text": "Questions of three users go into the same batch."
     },
     {
-     "text": "A fixed batch waits for its longest reply, so many places stay empty."
+     "text": "The GPU reads the model once and writes a token for each user."
     },
     {
-     "text": "A continuous batch gives a free place to the next user after each token."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Look for",
-    "Continuous batching: users join and leave after every step."
-   ]
-  },
-  {
-   "title": "The wait at noon",
-   "beats": [
-    {
-     "text": "At noon all eight places are taken, so Max waits in the queue."
-    },
-    {
-     "text": "Then the chip reads his question, and only now comes the first word."
-    },
-    {
-     "text": "After that, his words come as fast as in the morning."
+     "text": "One answer ends, and the next question gets its place."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "The time to the first token is the queue plus the reading of the prompt."
+    "A full batch shares the cost of each reading."
    ]
   },
   {
-   "title": "The knee and the price",
+   "title": "The line, or the prompt",
    "beats": [
     {
-     "text": "A load test adds more users, step by step."
+     "text": "Max reads the numbers of the server."
     },
     {
-     "text": "Up to eight users, the chip makes more and more tokens in a second."
+     "text": "Requests wait: this is the line, and it needs more room."
     },
     {
-     "text": "With 16 users, the tokens stay the same, but the first word takes 3 seconds.",
-     "say": "With sixteen users, the tokens stay the same, but the first word takes three seconds."
+     "text": "Nobody waits, and it is still slow: this is a long prompt."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Look at the line first. It is one number."
+   ]
+  },
+  {
+   "title": "Find the knee",
+   "beats": [
+    {
+     "text": "The load test sends more and more users."
+    },
+    {
+     "text": "Up to eight, the tokens per second rise."
+    },
+    {
+     "text": "With sixteen, they do not rise, and the first word is late."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "A test with one user hides the queue. Count only the replies that come in time."
+    "A test with one user shows no line."
    ]
   },
   {
-   "title": "Shorter trips, fewer trips",
+   "title": "Cheaper trips",
    "beats": [
     {
-     "text": "Weights with four bits need only a quarter of the bytes for each trip."
+     "text": "A small file lets the GPU read less for each token."
     },
     {
-     "text": "A small model can also guess the next five words."
+     "text": "A small model writes four guesses."
     },
     {
-     "text": "The large model checks all five in one trip, and keeps the good ones."
+     "text": "The large model checks all of them at once and corrects the last one."
     }
    ],
    "rule": [
     "tip",
-    "Rule",
-    "Read fewer bytes for each step, or take fewer steps."
+    "Tip",
+    "Test the answers again after each change of the model file."
    ]
   },
   {
-   "title": "When the memory is full",
+   "title": "Choose the repair",
    "beats": [
     {
-     "text": "The chip also keeps notes about each reply, and they grow with each token."
+     "text": "The later words are near the limit, so more places do not help."
     },
     {
-     "text": "With 32 users, these notes need more memory than the weights.",
-     "say": "With thirty-two users, these notes need more memory than the weights."
+     "text": "Two more servers start before noon, and a load balancer spreads the users."
     },
     {
-     "text": "Then a second chip with its own copy takes the next users."
+     "text": "The alert rings when requests wait, long before customers complain."
     }
    ],
    "rule": [
     "next",
-    "Next",
-    "Write down the knee of your server, and plan for fewer users."
+    "Rule",
+    "First the wait, then the repair."
+   ]
+  },
+  {
+   "title": "Your job, or the job of a vendor",
+   "beats": [
+    {
+     "text": "With an API, the vendor runs the GPUs."
+    },
+    {
+     "text": "Your app keeps the prompt short and shows each word early."
+    },
+    {
+     "text": "Too many requests get the code 429, and your app tries again later."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Use another key for load tests."
    ]
   }
  ]

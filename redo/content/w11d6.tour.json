@@ -6,7 +6,7 @@
    "title": "A photo becomes tokens",
    "beats": [
     {
-     "text": "Emma sends a photo of her power bill."
+     "text": "A customer sends a photo of a power bill."
     },
     {
      "text": "The model reads only tokens, so the photo is cut into small squares."
@@ -55,29 +55,47 @@
     {
      "text": "At 100 pixels, it writes a wrong amount and gives no warning.",
      "say": "At one hundred pixels, it writes a wrong amount and gives no warning."
-    },
-    {
-     "text": "So the app compares each amount with the record of the biller."
     }
    ],
    "rule": [
     "warn",
+    "The trap",
+    "The right form proves nothing. At 100 pixels, the check of the form still says \"nothing\"."
+   ]
+  },
+  {
+   "title": "Compare before the money moves",
+   "beats": [
+    {
+     "text": "The model says $84.29, and the form of this answer is right.",
+     "say": "The model says eighty-four dollars and twenty-nine cents, and the form of this answer is right."
+    },
+    {
+     "text": "Your code looks at the record of the biller, and it says $84.20.",
+     "say": "Your code looks at the record of the biller, and it says eighty-four dollars and twenty cents."
+    },
+    {
+     "text": "The two are different, so no money moves, and the app asks the customer."
+    }
+   ],
+   "rule": [
+    "tip",
     "Rule",
-    "Compare each value from an image with a trusted record before any money moves."
+    "Compare each value from an image with a trusted record."
    ]
   },
   {
    "title": "A call becomes text",
    "beats": [
     {
-     "text": "Then Emma calls, because she wants to stop autopay."
+     "text": "Then the customer calls, to stop autopay."
     },
     {
      "text": "A speech model on the laptop writes down her words."
     },
     {
-     "text": "She reads her card number, but the first 4 becomes the word \"for\".",
-     "say": "She reads her card number, but the first digit becomes the word \"for\"."
+     "text": "The card number comes digit by digit, but the first 4 becomes the word \"for\".",
+     "say": "The card number comes digit by digit, but the first four becomes the word \"for\"."
     },
     {
      "text": "So a new mask counts the digits, and it keeps only the last 4.",
@@ -97,14 +115,35 @@
      "text": "The voice bot must hear, think and speak, one after the other."
     },
     {
-     "text": "Emma waits about 3 seconds for a reply.",
-     "say": "Emma waits about three seconds for a reply."
+     "text": "The customer waits about 3 seconds for a reply.",
+     "say": "The customer waits about three seconds for a reply."
     },
     {
      "text": "Then the bot says that her bill is paid, but it has no tool to pay."
     },
     {
      "text": "So check a spoken reply like a written one."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "A spoken reply sounds sure, also when it is wrong."
+   ]
+  },
+  {
+   "title": "Dos and don’ts",
+   "beats": [
+    {
+     "text": "Cut the photo to the box with the amount: it costs 645 tokens.",
+     "say": "Cut the photo to the box with the amount: it costs six hundred forty-five tokens."
+    },
+    {
+     "text": "Hide each run of 12 or more digits before a model gets the text.",
+     "say": "Hide each run of twelve or more digits before a model gets the text."
+    },
+    {
+     "text": "At the end, your code compares the amount, for a photo and for a call."
     }
    ],
    "rule": [

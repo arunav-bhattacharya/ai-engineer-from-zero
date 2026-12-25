@@ -1,224 +1,217 @@
 # Images and audio as input: storyboard
 
-**Claim:** A model can read a photo and write down a call, but a wrong value can look correct, so the app checks each amount and hides each card number.
+**Claim:** A model can read a photo and write down a call, but a wrong value can look correct. So the app compares each amount with a record and hides each card number.
 
-**The idea:** An image for a model is a poster that a copy shop prints on many small sheets: you pay for each sheet, and nobody can read the print of a tiny poster.
+**The idea:** Olivia builds a bill app. A photo that was made too small gave a wrong amount in the right form, and the app paid it. An image for a model is like a poster on many small sheets: you pay for each sheet, and nobody can read a poster like a stamp. But the model does not say so. So she finds the limit of the size, she compares the amount with the record of the biller, and she hides card numbers in calls.
 
 | Real thing | In the story |
 |---|---|
-| Photo | The poster |
-| Square of the photo | One sheet of paper |
-| Price in tokens | The price of all the sheets |
-| Photo that is too small | A poster as small as a stamp |
+| The photo | The poster |
+| A square of the photo, one token | One sheet of paper |
+| The price in tokens | The price of all sheets |
+| A photo that is too small | A poster like a stamp |
 
 ## Where the comparison stops
 
-1. A clerk who cannot read a digit tells you so. The model writes a guess, and nothing warns you.
-2. A copy shop prints each sheet for you to see. The squares of the model become lists of numbers that no person reads.
+1. The person at the counter says that the print is too small. The model writes a number, and nothing warns you. Step 5 says it.
+2. The counts come from the drawn bill of the lab and one local model. The limit of the size is different for other photos and models.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | Emma sends a photo | 3D | 16 s |
-| 2 | Two things go wrong | Flat | 20 s |
-| 3 | A photo becomes tokens | Flat | 23 s |
-| 4 | Claude shrinks it first | Flat | 24 s |
-| 5 | A poster on many sheets | 3D | 18 s |
-| 6 | First the image, then ask | Flat | 20 s |
-| 7 | The image travels as text | Flat | 24 s |
-| 8 | A large photo is slow | Flat | 17 s |
-| 9 | How small can it be | Flat | 18 s |
-| 10 | A wrong amount looks right | Flat | 25 s |
-| 11 | A poster like a stamp | 3D | 18 s |
-| 12 | A call becomes text | Flat | 18 s |
-| 13 | A four becomes a word | Flat | 16 s |
-| 14 | Count the digits | Flat | 23 s |
-| 15 | Three stages in a row | Flat | 17 s |
-| 16 | Emma waits for all three | Flat | 14 s |
-| 17 | The bot says it is paid | Flat | 19 s |
-| 18 | Trust, but check | Flat | 32 s |
+| 1 | Nine cents too much |  | 38 s |
+| 2 | The report from support |  | 28 s |
+| 3 | A photo becomes tokens |  | 26 s |
+| 4 | A poster on many sheets |  | 24 s |
+| 5 | The same in the app |  | 21 s |
+| 6 | What one phone photo costs |  | 27 s |
+| 7 | From the phone to the model |  | 31 s |
+| 8 | How small can it be? |  | 33 s |
+| 9 | A wrong amount looks right |  | 23 s |
+| 10 | Compare before the money moves |  | 27 s |
+| 11 | A call becomes text |  | 26 s |
+| 12 | A four becomes a word |  | 24 s |
+| 13 | Count the digits |  | 24 s |
+| 14 | When the app speaks too |  | 27 s |
+| 15 | When to use what |  | 27 s |
+| 16 | Dos and don’ts |  | 33 s |
+| 17 | The whole picture, and your turn |  | 28 s |
 
-Total: about 6:02.
+Total: about 7:46.
 
-### 1. Emma sends a photo
+### 1. Nine cents too much
 
-**Picture:** The kitchen of Emma. A paper bill lies on the counter. At the right, the app gets her photo with the amount, and later her call.
+**Picture:** A customer with the phone, and a paper bill as a solid sheet. The sheet gets smaller and smaller until nobody can read it. It goes into a glass box, the model. A large, sure amount comes out, and it turns to clay. The name of the topic.
 
-1. Emma pays her bills in an app.
-2. One day, she takes a photo of her paper power bill and sends it to the app.
-3. The bill says eighty-four dollars and twenty cents.
-4. Later, she also calls, because she wants to stop autopay.
+1. A customer takes a photo of a paper bill, and a bill app pays it.
+2. The bill says eighty-four dollars and twenty cents.
+3. To save time and money, the app makes the photo very small before a model reads it.
+4. Now nobody can read the last digit. But the model does not say so. It writes twenty-nine cents.
+5. The answer looks normal, no error comes, and the app pays the wrong amount.
+6. A model that takes images or audio as input, and not only text, is a multimodal model.
+7. You learn how it sees a photo, how it hears a call, and how to check what it says.
 
-### 2. Two things go wrong
+### 2. The report from support
 
-**Picture:** Two rows: photo and call. Each one goes to a model, and each one gives a fault: a wrong amount, a card number in a log.
+**Picture:** Olivia with the issue from support, the saved photo and the answer of the model.
 
-1. A model can read the photo, and another model can hear the call.
-2. But the first one can write a wrong amount.
-3. The second one can put her card number into a log.
-4. So how do you use images and calls, and still trust the result?
-5. Keep that question in mind.
+1. Olivia is the developer of this app, and support sends her a report: wrong amount from a photo.
+2. She opens the saved photo. It is only one hundred pixels wide.
+3. Then she opens the answer of the model. It is JSON, and the amount is a number.
+4. So her code saw no problem, because it checked only the form.
+5. She needs to know three things: what the model sees, how small a photo can be, and what to check.
 
 ### 3. A photo becomes tokens
 
-**Picture:** The photo of the bill under a grid of squares. One square becomes a list of numbers, and that is one token.
+**Picture:** A photo as a solid block. It opens into small solid squares, and each square is one token.
 
-1. A language model does not see a photo as you do.
-2. It reads tokens, small units of input, and you pay for each one.
-3. So a part of the model cuts the photo into small squares.
-4. It turns each square into a list of numbers, and that list is one token.
-5. For Claude, a square is twenty-eight pixels wide and twenty-eight pixels high.
+1. A language model reads tokens, small units of input, and you pay for each one.
+2. A photo has no words. So a part of the model cuts it into small squares.
+3. It turns each square into a list of numbers, and that is one token.
+4. For Claude, a square is twenty-eight pixels wide and twenty-eight pixels high.
+5. So a photo of one thousand by one thousand pixels costs about one thousand three hundred tokens.
 
-### 4. Claude shrinks it first
+### 4. A poster on many sheets
 
-**Picture:** The large photo shrinks. Two bars compare the tokens of the newer and the older models. Then a small table for other models.
+**Picture:** The copy shop with the person at the counter, a large poster on many sheets, a small poster on few sheets, and one like a stamp.
 
-1. A phone photo is much larger than the model needs.
-2. So Claude shrinks it first.
-3. On the newer Claude models, Emma's photo then costs about four thousand seven hundred tokens.
-4. On older models with a lower limit, it costs about sixteen hundred.
-5. Other models cut the photo in other sizes.
-6. Count the tokens of your own model before you send many photos.
+1. Olivia knows this from a copy shop that prints a large poster.
+2. The poster goes on many small sheets, side by side, and she pays for each sheet.
+3. A smaller poster needs fewer sheets, so it costs less.
+4. But if the poster is as small as a stamp, nobody can read the small print.
+5. Then the person at the counter tells her: I cannot read this.
 
-### 5. A poster on many sheets
+### 5. The same in the app
 
-**Picture:** A copy shop with a large copier. At the right, a poster that is made of many sheets, and a smaller one with few sheets.
+**Picture:** A table with two columns: at the copy shop, in the app.
 
-1. Think of a copy shop that prints a large poster.
-2. The poster goes on many small sheets, side by side.
-3. You pay for each sheet, so a smaller poster costs less.
-4. The sheets are the squares of the photo.
-5. So a smaller photo costs less too.
+1. Now the same in the app. The poster is the photo, and each sheet is one square, so one token.
+2. The price of all sheets is the price in tokens.
+3. The stamp is a photo that is too small.
+4. One thing is different: the model does not tell you that it cannot read. It writes a number.
 
-### 6. First the image, then ask
+### 6. What one phone photo costs
 
-**Picture:** One message with two blocks: first the image, second the question. It goes to the model. The three values come back.
+**Picture:** Three long solid bars for the same photo: an older Claude model, a newer one, and the small local model.
 
-1. Now the app sends the photo to the model, together with a question.
-2. Both go into one message.
-3. The image comes first, and the question comes second.
-4. The documentation of Claude says that this order works best.
-5. The question names the values that the app needs: the company, the date and the amount.
+1. A phone photo is about four thousand pixels wide, much larger than a model needs.
+2. So Claude makes it smaller first. On older models, it costs about one thousand six hundred tokens.
+3. The newer models see more detail, and the same photo costs about four thousand seven hundred.
+4. Our small local model does not make it smaller. There, it costs almost twelve thousand tokens.
+5. So count the tokens of your own model before you send many photos.
 
-### 7. The image travels as text
+### 7. From the phone to the model
 
-**Picture:** The file becomes a longer text. Then the request goes to the model on the Mac, or to Claude with a key.
+**Picture:** The way of the photo as blocks: phone, server, model, and the code of the request.
 
-1. The request is JSON, so the image travels as text characters.
-2. That makes it larger.
-3. On our test Mac, a file of thirty-five kilobytes became forty-seven.
-4. In the lab, the request goes to a model on your own Mac, and the photo stays there.
-5. With your own key, the same request goes to Claude.
-6. Put the image first, and ask for exact values.
+1. The photo goes from the phone to your server, and the server makes it smaller.
+2. Then the code builds one message with two parts.
+3. The image comes first, and the question comes second. The Claude docs say that this works best.
+4. The request is JSON, and JSON is text. So the image travels as text, in base sixty-four.
+5. The question names the values that you need: the company, the date, and the amount.
+6. And it asks for JSON, with null for each value that the model cannot read.
 
-### 8. A large photo is slow
+### 8. How small can it be?
 
-**Picture:** Two rows: the full photo with five tries, four of them failed, and the small photo with a fast right answer.
+**Picture:** A table with five sizes of the bill photo and what came back.
 
-1. A large photo is slow.
-2. On our test Mac, the full phone photo failed in four of five tries.
-3. The good try took more than a minute.
-4. At one thousand pixels, the answer came after two or three seconds, and the amount was right.
+1. Olivia writes a small script. It sends the bill in different sizes to our small local model.
+2. The full phone photo is too large for our computer. Four of five tries stop with an error.
+3. At one thousand pixels, the answer comes after two or three seconds, and it is right.
+4. At one hundred and fifty pixels, ten of ten answers are still right.
+5. At one hundred pixels, only one of ten is right.
+6. So smaller is faster, but only down to a limit. Stay far above the limit of your own photos.
 
-### 9. How small can it be
+### 9. A wrong amount looks right
 
-**Picture:** The bill gets smaller and smaller, to one hundred pixels. The model gets the question.
+**Picture:** The terminal with the real answers at one hundred pixels, and the check of the form that finds nothing.
 
-1. So a smaller photo is better.
-2. But how small can it be?
-3. We made the bill only one hundred pixels wide, and we asked for the amount again.
-4. Pause, and make a guess.
-5. Does the model say that it cannot read the bill?
-
-### 10. A wrong amount looks right
-
-**Picture:** Ten squares, nine red. The wrong answer passes the check of the form. The record shows the right amount.
-
-1. It does not say that.
-2. It gave a wrong amount in nine of ten runs, for example eighty-four dollars and twenty-nine cents.
-3. The answer had the right form, so a check of the form found nothing.
-4. A second model gave the same wrong amount ten times.
+1. Look at the nine wrong answers. One of them says eighty-four dollars and twenty-nine cents.
+2. Each one is good JSON with a number. No answer is null, although the question asks for it.
+3. So a check of the form finds nothing.
+4. Olivia asks a second, larger model. It writes twenty-nine cents too, ten times of ten.
 5. So two equal answers prove nothing.
-6. Compare each value from an image with a trusted record before any money moves.
 
-### 11. A poster like a stamp
+### 10. Compare before the money moves
 
-**Picture:** The copy shop again. The clerk holds a tiny poster and says that the print is too small. The model writes a number.
+**Picture:** Two glass gates: the form and the record. The wrong amount falls at the second one. The right one goes on to the payment.
 
-1. Go back to the copy shop.
-2. Now the poster is as small as a stamp.
-3. The clerk cannot read the small print, and the clerk tells you so.
-4. The model does not tell you.
-5. It writes a number that looks right, with no warning.
+1. The photo shows which bill the customer means. But the power company already sent a record of it.
+2. So the new code compares two numbers: the amount from the photo, and the amount in the record.
+3. If they are the same, the app goes on.
+4. If they are different, or no record exists, the app asks the customer, and no money moves.
+5. In our test with the small photo, this check stopped each wrong amount.
 
-### 12. A call becomes text
+### 11. A call becomes text
 
-**Picture:** Emma at the left. Her sound wave goes to Whisper, and the words come out on a sheet.
+**Picture:** The sound of a call as a wave, the speech model, and the text that comes out.
 
-1. Then Emma calls.
-2. A speech model on the Mac writes down her words, and after that, the app works with normal text.
-3. The model of the lab has the name Whisper.
-4. It needs about one second for a call of ten seconds, when it is already loaded.
+1. Customers also call. For this, you need another kind of model: speech to text.
+2. It writes down the words, and after that, your app works with normal text.
+3. Whisper is such a model, and it can run on your own computer.
+4. It turns the sound into a picture of the tones. Then it writes the text, token by token.
+5. A call of ten seconds needs about one second, when the model is already loaded.
 
-### 13. A four becomes a word
+### 12. A four becomes a word
 
-**Picture:** Sixteen digits in a row. The first one turns into the word for. Fifteen digits stay.
+**Picture:** The digits of a card as solid blocks on a glass tray. The first one, the four, changes into the word for. The old check counts, finds fifteen, and lets all of them go to the log.
 
-1. Emma reads her card number aloud, one digit after the other.
-2. Now the app must hide this number.
-3. But Whisper hears the first digit, a four, and writes the word "for", as in "for you".
-4. So one digit is lost.
+1. One customer reads a card number aloud, digit by digit.
+2. Your app must hide this number before a model or a log gets the text.
+3. But Whisper hears the first four as a word, and it writes: for.
+4. Now the text has only fifteen digits, and the old code looks for sixteen.
+5. So it finds no card number, and the digits go into the log.
 
-### 14. Count the digits
+### 13. Count the digits
 
-**Picture:** Two masks, and thirty-two squares for each. The old one leaves digits in twenty-three. The new one leaves none.
+**Picture:** The line of code that hides a long run of digits, and the results of thirty-two test calls.
 
-1. The old mask looked for sixteen digits, and it found only fifteen.
-2. We tested thirty-two transcripts of fake calls.
-3. The old mask left card digits in twenty-three of them.
-4. The new mask hides each long run of digits, from twelve digits up.
-5. It left none.
-6. Do not expect a perfect card number in a transcript.
-7. Count the digits.
+1. We tested thirty-two transcripts, the texts of calls that we made with computer voices.
+2. The old code left card digits in twenty-three of them.
+3. The new code looks for each run of twelve digits or more. So it also finds a run of fifteen.
+4. It hides the full run, and keeps only the last four digits.
+5. It left no card number in any of the thirty-two.
 
-### 15. Three stages in a row
+### 14. When the app speaks too
 
-**Picture:** Emma speaks. Three stages from left to right: speech to text, language model, text to speech.
+**Picture:** Three solid blocks in a row: hear, think, speak, with their times. Then the reply that is not true.
 
-1. Emma wants a spoken answer.
-2. So three stages run, one after the other.
-3. The first one turns her speech into text.
-4. The second one is the language model, and it decides on a reply.
-5. The third one turns the reply into sound.
+1. If your app must also speak, three stages run, one after the other.
+2. Speech to text writes the words. The language model finds a reply. Text to speech reads it aloud.
+3. In our test, a customer waits about three seconds for all three.
+4. And the reply can be wrong too. In one test, the bot said that a bill was paid.
+5. But this bot had no tool that pays. So check a spoken reply like a written one.
 
-### 16. Emma waits for all three
+### 15. When to use what
 
-**Picture:** A time line of one turn: three bars, about three seconds. Below, the short time of a stream.
+**Picture:** Three questions from top to bottom, each with its choice at the right.
 
-1. Emma waits for all three.
-2. On our test Mac, that took about three seconds, with the models already loaded.
-3. A vendor of voice software says that a stream through all three can take less than one second.
+1. When do you send an image to a model?
+2. Can your code read the text directly, for example from a web page? Then send the text.
+3. Is it a photo, a scan or a drawing? Then send the image, and check each value that matters.
+4. Is it speech? Then turn it into text first, and hide the private numbers.
+5. And if photos or calls must stay in your company, take a model that runs on your own computers.
 
-### 17. The bot says it is paid
+### 16. Dos and don’ts
 
-**Picture:** The chat of the bot with a wrong claim. At the right, the list of tools has no payment tool.
+**Picture:** Two columns: four things to do and three things not to do, each with its reason.
 
-1. In one test, the bot told the caller that her bill was paid.
-2. But the bot had no tool for payments, so nothing was paid.
-3. A spoken reply needs the same checks as a written one.
-4. And hide the card numbers before a model or a log gets the text.
+1. Do cut the photo to the part that you need, and make it smaller.
+2. Do put the image first, and name the values in the question.
+3. Do compare each amount with a trusted record.
+4. Do hide each long run of digits before a model or a log gets the text.
+5. Do not send the full photo from the phone. It is slow, and it can show a card number.
+6. Do not trust an answer because it has the right form.
+7. And do not ask two times and call it a proof.
 
-### 18. Trust, but check
+### 17. The whole picture, and your turn
 
-**Picture:** Four rules on cards, each with a small picture. Then the task for the lab.
+**Picture:** The photo and the call on the left, tokens and text, the model, the check, and the app. Then three things to do.
 
-1. How do you trust the result?
-2. You check each value, because a wrong value can look correct.
-3. Remember four rules.
-4. Shrink a photo, but keep it large enough to read.
-5. Compare each amount with a trusted record.
-6. Hide each long run of digits in a transcript.
-7. And check a spoken reply like a written one.
-8. Now go to the task on the page.
-9. Shrink the fake bill step by step, and find the smallest size that still gives the right amount.
+1. Look at the whole picture one more time.
+2. A photo becomes squares, and a call becomes text. The model reads both as tokens.
+3. The result can be wrong, and still look right. So your code checks it before something happens.
+4. Now read the bill of this lesson with the script.
+5. Then make it smaller, step by step, until the amount is wrong.
+6. And look at the check of the form: it still says that all is fine.

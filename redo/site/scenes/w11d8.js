@@ -1,82 +1,116 @@
-/* w11d8 · Inference optimization: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w11d8.tour.json). The math units are the hub. The memory of the chip (`mem`) sends the weights to them. Max (`who`) gets
-   the words of the reply. Below stand the batch with its eight places (`low`) and one place that changes (`right`). */
+/* w11d8 · Inference optimization: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w11d8.tour.json). A star: the hub in the middle, and four places around it: `tl`, `tr`, `bl`, `br`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
+  // ask: the bubble of the person at `tr`, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-254, -214, 492, 364], hub: [0, -26], who: [136, -94], mem: [-132, -92], low: [-132, 40], right: [122, 35], ask: [82, -178, 200, 'bl'] },
-    phone: { viewBox: [-187, -206, 360, 384], hub: [0, 0], who: [112, -56], mem: [-104, -52], low: [-108, 54], right: [100, 50], ask: [40, -150, 200, 'bl'], move: { 3: { right: [104, 52] } } }
+    wide: { viewBox: [-278, -172, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'] }
   };
-  var STEPS = ['One trip for each token', 'Many users, one trip', 'The wait at noon', 'The knee and the price', 'Shorter trips, fewer trips', 'When the memory is full']
-    .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3, 3];
-  var ORDER = ['mem', 'who', 'hub', 'low', 'right'], GEO = {}, NAMEDY = { Odds: -18 };
-  var ALWAYS = { who: ['Person', 'Max', { role: 'customer', beard: true, hair: '#241D1B', shirt: '#6484B4', skin: '#A97C5F' }], hub: ['Model', 'Math units', { mat: 'blue' }],
-    mem: ['Gpu', 'Memory', { memory: [{ f: .35, mat: 'purple' }] }] };
-  var UP = [0, -40], chain = [['mh', 'mem', 'hub'], ['hw', 'hub', 'who', 'both'], ['hl', 'low', 'hub', 'both'], ['hr', 'hub', 'right', 'both']];
-  // the batch: eight places in four rows, and `busy` rows are taken
-  var batch = function (name, busy) { return ['Table', name, function (b) { var n = busy[b], l = []; while (n--) l.push(n); return { rows: 4, cols: 2, header: false, hl: l }; }, [4, 2]]; };
-  var MAP = [
-    { links: chain, hot: [['hw'], ['mh', 'hw'], ['mh']], hi: [['who'], ['mem'], ['hub']],
-      says: [[0, 'ask', 'Why is my payment pending?', 'ask']], notes: [[1, 'mem', '16 GB each time', 'violet', null, null, UP], [2, 'hub', 'wait for the memory', 'danger']],
-      go: [[['hw', 'req', 0, true]], [['mh', 'mine'], ['hw', 'back', 1000]], [['mh', 'mine'], ['mh', 'mine', 500]]],
-      label: 'Max asks the chat of his bank about his payment. For each token, all the weights travel from the memory to the math units, so the math units wait.' },
-    { low: batch('Batch: 8 places', [4, 1, 4]), links: chain, hot: [['mh', 'hl'], ['mh', 'hl'], ['mh', 'hl']], hi: [['low'], ['low'], ['low']],
-      notes: [[0, 'low', 'one trip for all 8', 'violet', 0], [1, 'low', '6 places are empty', 'danger', 1], [2, 'low', 'all places stay full', 'mint']],
-      go: [[['mh', 'mine'], ['hl', 'back', 1000, true]], [['mh', 'mine'], ['hl', 'back', 1000, true]], [['hl', 'req'], ['mh', 'mine', 1000], ['hl', 'back', 2000, true]]],
-      label: 'Eight users share one trip of the weights. In a fixed batch, two of eight places are busy until the longest reply ends. In a continuous batch, all places stay full.' },
-    { low: batch('Batch: 8 places', [4, 4, 4]), right: ['Stopwatch', 'First word', function (b) { return { value: [.45, .7, .7][b] }; }], links: chain, hot: [['hl'], ['hw'], ['hw']], hi: [['who'], ['hub'], ['who']],
-      notes: [[0, 'who', 'in the queue', 'danger', 1, null, [0, -52]], [1, 'right', 'queue + reading', 'sand'], [2, 'who', 'fast again', 'mint', null, null, [0, -52]]],
-      go: [[['hl', 'back', 0, true]], [['hw', 'req', 0, true], ['hr', 'back', 1000]], [['hw', 'back'], ['hw', 'back', 400], ['hw', 'back', 800]]],
-      label: 'All eight places are taken, so Max waits in the queue. Then the chip reads his question. The time to the first word is the queue plus the reading. After that, the words come fast.' },
-    { low: batch('Batch: 8 places', [1, 4, 4]), links: chain, hot: [['hl'], ['hl', 'hr'], ['hl', 'hr']], hi: [['low'], ['right'], ['right']],
-      right: ['Odds', 'Tokens in a second', function (b, phone) { return { axis: 'U', gap: 1.6, max: phone ? 24 : 38, pct: false, pick: b ? 1 : -1, mat: 'purple', bars: [['2', 62], ['8', 180], ['16', 182]].map(function (r, i) { return { label: r[0], p: i <= b ? r[1] / 182 : 0, t: '' }; }) }; }, [3, 1.6, 'U']],
-      notes: [[0, 'low', '2 users', 'violet', 0], [1, 'low', '8 users: full', 'mint', 1], [2, 'low', '16 users: 8 wait', 'danger'], [2, 'right', 'first word: 3 s', 'danger']],
-      go: [[['hl', 'req'], ['hl', 'back', 1000, true]], [['hl', 'req'], ['hl', 'req', 300], ['hr', 'back', 1000]], [['hl', 'req'], ['hl', 'req', 300], ['hr', 'back', 1000]]],
-      label: 'A load test with 2, 8 and 16 users. The tokens in a second go up to eight users and then stay the same. With 16 users, eight of them wait, and the first word takes 3 seconds.' },
-    { low: batch('Batch: 8 places', [4, 4, 4]), right: ['Model', 'Small model', { mat: 'orange' }, [], 1], links: chain, hot: [['mh'], ['hr'], ['mh', 'hr']], hi: [['mem'], ['right'], ['hub']],
-      notes: [[0, 'mem', '4 bits: a quarter', 'mint', null, null, UP], [1, 'right', 'guesses 5 words', 'sand'], [2, 'hub', 'checks 5 in one trip', 'mint', null, null, [0, -34]]],
-      go: [[['mh', 'mine']], [['hr', 'msg', 0, true], ['hr', 'msg', 300, true], ['hr', 'msg', 600, true]], [['mh', 'mine'], ['hw', 'back', 1000], ['hw', 'back', 1250], ['hw', 'back', 1500]]],
-      label: 'Weights with four bits need a quarter of the bytes for each trip. A small model guesses the next five words, and the large model checks all five in one trip.' },
-    { low: batch(function (b) { return b ? '32 users' : 'Batch'; }, [4, 4, 4]), right: ['Gpu', 'Second chip', { memory: [{ f: .2, mat: 'purple' }] }, [], 2], links: chain, hot: [['mh'], ['hl'], []], hi: [['mem'], ['low', 'mem'], ['right']],
-      mem: ['Gpu', 'Memory', function (b) { return { memory: [{ f: .3, mat: 'purple' }, { f: [.12, .33, .33][b], mat: 'yellow' }] }; }],
-      notes: [[0, 'mem', 'weights + notes', 'violet', 0, null, UP], [1, 'mem', '17 GB of notes', 'danger', null, null, UP], [2, 'right', 'a full copy', 'mint']],
-      go: [[['mh', 'mine'], ['mh', 'msg', 700, true]], [['hl', 'req'], ['mh', 'msg', 1000, true]], []],
-      label: 'The memory of the chip holds the weights and the notes about each reply. With 32 users, the notes are larger than the weights. A second chip with a full copy takes the next users.' }
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], vault: ['vault', 'Vault', 34], tool: ['tool', 'Tool', 34], scales: ['scales', 'Scales', 34], server: ['server', 'Server', 50] };
+  var MAX = ['Max', 'person', { role: 'engineer', cut: 'short', hair: '#241D1B', shirt: '#6484B4', skin: 'tan', beard: 1 }];
+  var CUST = ['Customer', 'person', { role: 'customer', cut: 'long', hair: '#2B2322', shirt: '#C58B4E', skin: 'light' }];
+  var M = function (name, mat) { return [name, 'model', { mat: mat || 'blue' }]; }, r = function (label, mark) { return { label: label, mark: mark }; };
+  var APP = ['Chat app', 'app'], GPU = M('GPU'), LIST = function (name, rows) { return [name, 'form', { rows: rows }]; };
+  var STEP = [
+    { t: 'Measure two times', obj: { hub: APP, tr: CUST, tl: GPU, bl: MAX, br: LIST('Numbers', [{}, {}]) },
+      links: [['ch', 'tr', 'hub', 'both'], ['hg', 'hub', 'tl', 'both'], ['mh', 'bl', 'hub'], ['nh', 'br', 'hub']],
+      label: 'A customer asks. The first word is the first number. The distance between the later words is the second number.',
+      beats: [
+        { hi: 'tr bl', hot: 'ch', ask: 'Where is my card?', note: { bl: ['starts the watch', 'violet'] }, go: [['ch', 'req'], ['hg', 'req', 900]] },
+        { hi: 'tr br', hot: 'ch', set: { br: { rows: [r('3.0 s', 'bad'), {}] } }, note: { tr: ['first word', 'danger'] }, go: [['hg', 'back', 0, 1], ['ch', 'back', 900, 1]] },
+        { hi: 'tr br', hot: 'ch', set: { br: { rows: [r('3.0 s', 'bad'), r('0.05 s', 'ok')] } }, note: { tr: ['later words', 'mint'] }, go: [['ch', 'back', 0, 1], ['ch', 'back', 400, 1], ['ch', 'back', 800, 1]] }] },
+    { t: 'What the chip waits for', obj: { hub: ['GPU', 'server'], tl: ['Memory', 'vault'], tr: ['Math units', 'tool'], bl: MAX, br: ['Token', 'docs'] },
+      links: [['mh', 'tl', 'hub'], ['hm', 'hub', 'tr'], ['ah', 'bl', 'hub'], ['ht', 'hub', 'br']],
+      label: 'The model lies in the memory. To make one token, the GPU reads the full model. The math is ready at once, and the GPU waits for the next reading.',
+      beats: [
+        { hi: 'tl', note: { tl: ['16 GB', 'violet'] } },
+        { hi: 'hub br', hot: 'mh ht', note: { br: ['one token', 'mint'] }, go: [['mh', 'mine'], ['ht', 'back', 1000]] },
+        { hi: 'tr', hot: 'mh', note: { tr: ['it waits', 'danger'] }, go: [['mh', 'mine']] }] },
+    { t: 'Many users in one batch', obj: { hub: LIST('Batch', [{}, {}, {}]), tl: ['Users', 'docs'], tr: GPU, bl: MAX, br: ['Next', 'docs'] },
+      links: [['uh', 'tl', 'hub', 'both'], ['hg', 'hub', 'tr', 'both'], ['mh', 'bl', 'hub'], ['nh', 'br', 'hub']],
+      label: 'Questions of three users go into one batch. The GPU reads the model once and writes a token for each user. When one answer ends, the next question gets its place.',
+      beats: [
+        { hi: 'tl hub', hot: 'uh', set: { hub: { rows: [r('user 1'), r('user 2'), r('user 3')] } }, go: [['uh', 'req'], ['uh', 'req', 300], ['uh', 'req', 600]] },
+        { hi: 'tr hub', hot: 'hg', set: { hub: { rows: [r('+ 1', 'ok'), r('+ 1', 'ok'), r('+ 1', 'ok')] } }, note: { tr: ['1 reading', 'violet'] }, go: [['hg', 'req'], ['hg', 'back', 900, 1]] },
+        { hi: 'br hub', hot: 'nh', set: { hub: { rows: [r('user 1'), r('user 4'), r('user 3')] } }, note: { br: ['gets the place', 'mint'] }, go: [['nh', 'mine']] }] },
+    { t: 'The line, or the prompt', obj: { hub: ['Server', 'server'], bl: MAX, tl: ['Line', 'docs'], tr: ['Prompt', 'docs'], br: LIST('Metrics', [{}, {}]) },
+      links: [['mh', 'bl', 'hub'], ['lh', 'tl', 'hub'], ['ph', 'tr', 'hub'], ['hn', 'hub', 'br']],
+      label: 'Max reads the numbers of the server. If requests wait, it is the line. If nobody waits and it is still slow, it is a long prompt.',
+      beats: [
+        { hi: 'bl br', hot: 'mh hn', go: [['mh', 'mine'], ['hn', 'back', 900]] },
+        { hi: 'tl br', hot: 'lh', set: { br: { rows: [r('run: 8'), r('wait: 8', 'bad')] } }, note: { tl: ['more room', 'danger'] }, go: [['lh', 'poison']] },
+        { hi: 'tr br', hot: 'ph', set: { br: { rows: [r('run: 3'), r('wait: 0', 'ok')] } }, note: { tr: ['too long', 'sand'] }, go: [['ph', 'poison']] }] },
+    { t: 'Find the knee', obj: { hub: ['Server', 'server'], tl: ['Load test', 'tool'], bl: MAX, tr: LIST('Tokens / s', [{}, {}, {}]), br: LIST('First word', [{}, {}, {}]) },
+      links: [['th', 'tl', 'hub'], ['mh', 'bl', 'hub'], ['ht', 'hub', 'tr'], ['hf', 'hub', 'br']],
+      label: 'The load test sends more and more users. Up to eight, the tokens per second rise. With sixteen, they do not rise, and the first word is late.',
+      beats: [
+        { hi: 'tl', hot: 'th', note: { tl: ['1, 2, 4 users', 'violet'] }, go: [['th', 'mine'], ['th', 'mine', 400], ['th', 'mine', 700]] },
+        { hi: 'tr', hot: 'ht', set: { tr: { rows: [r('4: 111'), r('8: 175', 'ok'), {}] }, br: { rows: [r('0.22 s'), r('0.25 s', 'ok'), {}] } }, note: { tl: ['8 users', 'mint'] }, go: [['ht', 'back'], ['hf', 'back']] },
+        { hi: 'tr br', hot: 'ht hf', set: { tr: { rows: [r('4: 111'), r('8: 175', 'ok'), r('16: 175', 'bad')] }, br: { rows: [r('0.22 s'), r('0.25 s', 'ok'), r('2.96 s', 'bad')] } }, note: { tl: ['16 users', 'danger'] }, go: [['ht', 'poison'], ['hf', 'poison']] }] },
+    { t: 'Cheaper trips', obj: { hub: M('Large model'), tl: ['Small file', 'docs'], bl: M('Small model', 'purple'), tr: LIST('Answer', [{}, {}, {}]), br: MAX },
+      links: [['fh', 'tl', 'hub'], ['sh', 'bl', 'hub'], ['ha', 'hub', 'tr'], ['mh', 'br', 'hub']],
+      label: 'A small file lets the GPU read less for each token. A small model writes four guesses. The large model checks all of them at once and corrects the last one.',
+      beats: [
+        { hi: 'tl', hot: 'fh', note: { tl: ['a quarter', 'mint'] }, go: [['fh', 'mine']] },
+        { hi: 'bl', hot: 'sh', note: { bl: ['4 guesses', 'violet'] }, go: [['sh', 'mine'], ['sh', 'mine', 250], ['sh', 'mine', 500], ['sh', 'mine', 750]] },
+        { hi: 'hub tr', hot: 'ha', set: { tr: { rows: [r('comes', 'ok'), r('on', 'ok'), r('Monday', 'ok')] } }, note: { hub: ['one check', 'mint'] }, go: [['ha', 'back']] }] },
+    { t: 'Choose the repair', obj: { hub: ['Balancer', 'tool'], tl: CUST, tr: ['Server 1', 'server'], br: ['Two more', 'server'], bl: MAX },
+      links: [['ch', 'tl', 'hub'], ['h1', 'hub', 'tr'], ['h2', 'hub', 'br'], ['hm', 'hub', 'bl']],
+      label: 'The later words are near the limit, so more places do not help. Two more servers start before noon, and a load balancer spreads the users. The alert rings when requests wait.',
+      beats: [
+        { hi: 'tr', hot: 'h1', note: { tr: ['at the limit', 'danger'] }, go: [['h1', 'poison']] },
+        { hi: 'hub br', hot: 'ch h1 h2', note: { tr: ['5 users', 'mint'], br: ['11 users', 'mint'] }, go: [['ch', 'mine'], ['h1', 'back', 900], ['h2', 'back', 900]] },
+        { hi: 'bl', hot: 'hm', note: { bl: ['alert: a line', 'sand'] }, go: [['hm', 'poison']] }] },
+    { t: 'Your job, or the job of a vendor', obj: { hub: APP, tl: CUST, tr: ['Vendor', 'server'], bl: MAX, br: ['Load test', 'tool'] },
+      links: [['ch', 'tl', 'hub', 'both'], ['hv', 'hub', 'tr', 'both'], ['mh', 'bl', 'hub'], ['lh', 'br', 'hub']],
+      label: 'With an API, the vendor runs the GPUs. The app keeps the prompt short and shows each word early. Too many requests get the code 429, and the app tries again later.',
+      beats: [
+        { hi: 'tr', hot: 'hv', note: { tr: ['its GPUs', 'violet'] }, go: [['hv', 'req'], ['hv', 'back', 900, 1]] },
+        { hi: 'hub tl', hot: 'ch', note: { hub: ['short prompt', 'mint'] }, go: [['ch', 'back', 0, 1], ['ch', 'back', 400, 1], ['ch', 'back', 800, 1]] },
+        { hi: 'tr hub', hot: 'hv', note: { tr: ['429', 'danger'], hub: ['tries later', 'sand'] }, go: [['hv', 'poison']] }] }
   ];
+  var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
+
   function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var M = MAP[s], F0 = FORM[phone ? 'phone' : 'wide'], F = Object.assign({}, F0, (F0.move || {})[s]), hi = {}, O = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    M.hi[b].forEach(function (k) { hi[k] = true; });
-    // an object: [kind, name, what it shows (or a function of the beat), the numbers of its outline, its first beat]
-    var spec = {}; ORDER.forEach(function (k) { var c = M[k] || ALWAYS[k]; if (c && at(c[4] || 0)) spec[k] = c; });
-    var keys = ORDER.filter(function (k) { return spec[k]; });
-    keys.forEach(function (k) { O[k] = G[GEO[spec[k][0]] || spec[k][0].toLowerCase()].apply(null, F[k].concat(spec[k][3] || [])); });
-    var links = M.links.map(function (l) { return O[l[1]] && O[l[2]] ? D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: M.hot[b].indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg : ''; }).join('');
-    var ents = keys.map(function (k) {
-      var c = spec[k], o = typeof c[2] === 'function' ? c[2](b, phone) : c[2];
-      return D[c[0]](Object.assign({ x: F[k][0], y: F[k][1], highlight: hi[k], enter: !!c[4] && now(c[4]) }, c[0] === 'Person' ? { face: F[k][0] < F.hub[0] ? 'right' : 'left' } : {}, c[0] === 'Model' ? { glow: hi[k] } : {}, o));
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
+    // the state after beat b: a later note, bubble or option of an object takes the place of the older one
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    A.beats.slice(0, b + 1).forEach(function (q, k) {
+      Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
+      Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
+      if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
+    });
+    (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
+    var ents = IDS.map(function (k) {
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
+      if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
+      return D[KIND[kind][1]](o);
     }).join('');
-    var spot = function (k) { return G.under(O[k]) + (NAMEDY[spec[k][0]] || 0); };
-    var over = keys.map(function (k) { return P({ x: O[k].x, y: spot(k), text: typeof spec[k][1] === 'function' ? spec[k][1](b) : spec[k][1], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
-    var pk = '', anims = [], half = function (t) { return (D.measure(t) * 11.5 * .9 / 10.5 + 16) / 2; };
-    // a note: [first beat, object, text, tone, last beat, place, place on the phone]. place: under the name, or [dx, dy] from the object
-    (M.notes || []).forEach(function (q) {
-      if (!at(q[0]) || q[4] != null && b > q[4]) return;
-      var o = O[q[1]], pl = phone ? q[6] : q[5], x = o.x + (pl ? pl[0] : 0), y = pl ? o.y + pl[1] : spot(q[1]) + 23, h = half(q[2]), V = phone ? FORM.phone.viewBox : FORM.wide.viewBox;
-      x = Math.max(V[0] + 10 + h, Math.min(V[0] + V[2] - 10 - h, x));
-      over += '<g class="' + (now(q[0]) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q[2], tone: q[3] }) + '</g>';
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
+    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
+    Object.keys(notes).forEach(function (k) {
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
+      over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
     });
-    // a bubble: [first beat, place, text, tone, last beat]
-    (M.says || []).forEach(function (q) {
-      if (!at(q[0]) || q[4] != null && b > q[4]) return;
-      var w = F[q[1]]; over += S({ x: w[0], y: w[1], text: q[2], tone: q[3], tail: w[3], max: w[2], hold: phone, enter: now(q[0]) });
-    });
-    // the dots: [link, kind, delay, back]
-    (M.go[b] || []).forEach(function (q, i) { pk += K({ id: 'p' + i, kind: q[1] }); anims.push([q[0], 'p' + i, { duration: 1000, delay: q[2] || 0, back: !!q[3] }]); });
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' + M.label };
+    if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
+    var pk = '', anims = [];
+    (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
   window.LESSON_STAGE = { id: 'w11d8', title: 'Inference optimization', level: 'Intermediate',
-    legend: [['question', '#f3b47f'], ['weights', '#b79ce6'], ['token', '#9fd28f'], ['guess', '#efb041', 1]],
+    legend: [['question', '#f3b47f'], ['good', '#9fd28f'], ['question or data', '#b79ce6'], ['wait or limit', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();

@@ -2,44 +2,72 @@
  "slug": "w11d8-concept",
  "lesson": "w11d8",
  "title": "Inference optimization",
- "claim": "For each new token the chip must read the full model from memory. That trip takes the time, so let many users share it, but only up to the full van.",
- "idea": "At noon Max waits some seconds for the first word of a chat, and in the morning he did not wait. The chip behind the chat works like a shuttle van at the airport: the drive takes almost the same time with one passenger or with eight. A full van is cheap for each passenger, but more people at the stop only make the queue longer.",
+ "claim": "A chip waits for its memory, so many users share each trip of the weights. When all places are full, the next user waits: a load test shows this point before your users do.",
+ "idea": "The support chat of Max is slow at noon. He measures the first word and the later words, reads the server, finds the limit of eight users with a load test, and starts two more servers with an alert.",
  "map": [
   [
-   "One trip of all weights from the memory to the math units",
-   "The drive to the next stop"
+   "The drive to the next stop",
+   "One step: all weights come from the memory"
   ],
   [
-   "One user with a question",
-   "A passenger"
+   "A guest",
+   "The question of one user"
   ],
   [
-   "The tokens of the reply",
-   "The stops that the passenger rides"
+   "A seat",
+   "A place in the batch"
   ],
   [
-   "A place in the batch",
-   "A seat"
-  ],
-  [
-   "Prefill: the model reads the question",
-   "The time at the door, with the suitcases"
-  ],
-  [
-   "The wait before the first token",
-   "The queue at the stop"
-  ],
-  [
-   "The price of the chip for one hour",
-   "The cost of the van for one hour, full or empty"
+   "The line at the stop",
+   "The wait before the first word"
   ]
  ],
  "limits": [
-  "The suitcase of a passenger stays the same, but the notes of the chip about a reply (the KV cache) grow with each token. Step 15 says it.",
-  "A shorter trip and the cheap guess have no partner in the van. Steps 13 and 14 show them flat, and step 13 says it.",
-  "The times of step 3 and the first half of step 6 are calculated from the data sheet of the chip. The prices of step 12 are examples. The other numbers are real runs on our computer; the server of step 11 has no model inside."
+  "A guest never grows, but the notes of the chip (the KV cache) get longer with each token. Step 4 says it.",
+  "The five thousandths of a second are calculated from the data sheet of the H100. The test results of steps 9, 10 and 13 are real runs of bench_stream.py against the practice server fake_server.py, which has no model inside. The numbers of step 6 and 8 are real runs with a small model on a laptop.",
+  "The two metrics in step 12 have the real names of vLLM, but the values are an example."
  ],
- "poster": "10.6",
+ "poster": "9.5",
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   3
+  ],
+  "job": [
+   12,
+   14
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "where": [
+   2,
+   12,
+   13,
+   14
+  ],
+  "hard": {
+   "why the chip waits for its memory": [
+    5,
+    6
+   ],
+   "why the free place goes to the next question at once": [
+    7
+   ],
+   "what the knee is": [
+    9,
+    10
+   ],
+   "what a cheaper trip is": [
+    11
+   ]
+  }
+ },
  "say": {},
  "fine": [
   "during",
@@ -50,233 +78,217 @@
   "string",
   "nothing",
   "something",
-  "building"
+  "building",
+  "batching"
  ],
  "steps": [
   {
-   "title": "The same question, two waits",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Max with his phone. Two chat windows of the bank, one at 8 in the morning and one at noon. The same question, the same reply. Under each window a short bar for the wait before the first word.",
+   "title": "No free place at noon",
+   "picture": "A thick chip with eight holes. A question drops into each hole, and the chip answers. At noon, the question of the customer finds no hole. It stands in a line behind others, turns to clay, and the seconds count.",
+   "open": {
+    "problem": "A chat answers at once in the morning. At noon, the same question waits three seconds for its first word, because all places on the chip are taken.",
+    "topic": "Inference optimization",
+    "promise": "You see what the chip waits for, you find its limit with a load test, and you repair the noon."
+   },
    "lines": [
-    "Max asks the support chat of his bank: why is my payment pending?",
-    "In the morning, the reply starts at once.",
-    "At noon he asks the same question, and he waits some seconds for the first word.",
-    "After that, the words come as fast as in the morning.",
-    "The model is the same, and the question is the same.",
-    "So what did Max wait for?"
+    "This chip runs the AI model of a support chat. It has a place for eight questions at one time.",
+    "In the morning, a customer asks a question, and the first word comes at once.",
+    "At noon, the same customer asks again, and all eight places are taken.",
+    "The question must wait outside. After three seconds of nothing, the customer closes the chat.",
+    "The model is not slow, and no error comes. So a faster model is not the first repair.",
+    "You need inference optimization. Inference is the work of a model that answers.",
+    "You get more answers from the same chip, and less wait for each user.",
+    "In this video, you see what the chip waits for, you find its limit, and you repair the noon."
    ]
   },
   {
-   "title": "Inside the chip",
-   "beat": "HOW",
-   "shows": "Software",
-   "picture": "A large chip, flat: the memory at the left with the block of weights, the math units at the right with a very small store. The weights travel from the left to the right for each token.",
+   "title": "The same question, two times",
+   "picture": "The issue on GitHub, and two bars of time: the morning and noon. Only the wait before the first word is different.",
    "lines": [
-    "The chat runs on a special chip, a GPU, in a data center.",
-    "The chip has a large memory, and this memory holds the model.",
-    "The model is sixteen gigabytes of numbers, and these numbers are called weights.",
-    "The math units use the weights to make the next token: a word or a part of a word.",
-    "But the math units have only a small store, far too small for all weights.",
-    "So for each new token, all the weights travel from the memory to the math units again."
+    "Max is the developer of this chat. His team runs an open model on its own server.",
+    "A new issue comes in: the chat is slow at noon.",
+    "Max measures two things. The first one is the wait before the first word.",
+    "The second one is the time between two words, when the answer comes.",
+    "In the morning, the first word needs a fifth of a second. At noon, it needs three seconds.",
+    "But the time between two words is good at both times. So what does the question wait for?"
    ]
   },
   {
-   "title": "The trip takes the time",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "Two bars on one scale: the trip of the weights is long, the math for one user is a hairline. Then the real run: a small and a larger model on our computer, with the time for one token.",
+   "title": "The bus at the airport",
+   "picture": "A stop at the airport and a van with eight seats. People get in, and the van drives to the next stop.",
    "lines": [
-    "One trip of all the weights takes about five thousandths of a second.",
-    "The math for one user is ready in a very small part of this time.",
-    "So the math units wait for the memory almost all the time.",
-    "This gives a limit: one user gets at most about two hundred tokens in a second.",
-    "We measured two models on our own computer, one user at a time.",
-    "The model with almost double the bytes needed much more time for each token."
+    "Think of a small bus at the airport, with eight seats.",
+    "The drive to the next stop takes almost the same time with one guest or with eight.",
+    "At each stop, some guests get off, and people from the line take their seats.",
+    "But at noon, the bus is full, and a new guest waits in the line.",
+    "A faster drive does not help much. The guest needs a seat."
    ]
   },
   {
-   "title": "A van at the airport",
-   "beat": "MAP",
-   "shows": "Airport",
-   "picture": "The stop in front of the airport with a shuttle van. Eight seats. At the right the route as a circle with four stops.",
+   "title": "Each part gets its place",
+   "picture": "A table: the drive is one step of the chip, a guest is a question, a seat is a place in the group, the line is the wait before the first word.",
    "lines": [
-    "Max knows a trip like this from the airport, where he takes a shuttle van.",
-    "The van drives in a circle: the airport, a car park, two hotels, and back.",
-    "It has eight seats, and nobody can stand.",
-    "The drive to the next stop takes almost the same time with one passenger or with eight.",
-    "The company pays the driver and the fuel, also when seven seats are empty.",
-    "So the company wants a passenger in each seat."
+    "Now put the real parts in their places.",
+    "The drive is one step of the chip, and each step makes one new piece of each answer.",
+    "A guest is the question of one user, and a seat is a place in the group.",
+    "The line at the stop is the wait before the first word.",
+    "One thing is different: a guest never grows, but the notes of the chip about an answer get longer."
    ]
   },
   {
-   "title": "Each part has its place",
-   "beat": "MAP",
-   "shows": "Both",
-   "picture": "Rows: at the left the van, at the right the chip. The drive and the trip, the passenger and the user, the stops and the tokens, the seat and the place in the batch.",
+   "title": "What the chip waits for",
+   "picture": "A glass box with the memory and the weights, and a block with the math units. For each token, the weights travel to the math units again.",
    "lines": [
-    "The drive to the next stop is one trip of the weights.",
-    "A passenger is one user with a question.",
-    "After each drive, the passenger is one stop further, and the user has one more token.",
-    "So a long reply is a passenger who rides many stops.",
-    "A seat is a place in the group that shares one trip.",
-    "This group is called a batch."
+    "Look inside the chip. The memory holds the model: billions of numbers, the weights.",
+    "The math units make the next token, a word or a part of a word.",
+    "They have almost no room of their own. So for each token, all weights come from the memory again.",
+    "On a large server chip, this trip takes about five thousandths of a second for sixteen gigabytes.",
+    "The math for one user is ready much faster. So most of the time, the math units wait.",
+    "A chip with one user is like a bus with one guest: it works, but it is almost empty."
    ]
   },
   {
-   "title": "Eight users share one trip",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "The chip again with eight users at the right. The same two bars as in step 3: the trip stays, the math grows from a hairline to a small block. Then the real run with one and with eight users.",
+   "title": "One trip for eight users",
+   "picture": "One user: one token for a trip. Then eight question blocks stand in the group, and one trip of the weights makes eight tokens.",
    "lines": [
-    "Now eight users ask at the same time.",
-    "The weights travel one time, and the math units use them for all eight users.",
-    "The math takes eight times as long, but it is still a very small part.",
-    "So eight tokens come out in almost the same time as one token.",
-    "We tried it with a small model on our own computer.",
-    "Eight users together got almost three times as many tokens in each second.",
-    "A small computer has fewer math units, so each user also waited longer for each token."
+    "So let many users share one trip. This group is called a batch.",
+    "The weights travel one time, and the math units use them for all eight questions.",
+    "Eight tokens come out in almost the same time as one.",
+    "We tried a small model on a laptop: with eight users, it made almost three times as many tokens.",
+    "It is not eight times, because a laptop has fewer math units.",
+    "And the chip costs the same for one hour, with one user or with eight."
    ]
   },
   {
-   "title": "Empty seats",
-   "beat": "SHOW",
-   "shows": "Airport",
-   "picture": "At the left a van with one closed group: two people, six empty seats. At the right the shuttle van at a stop: two people get off, two people from the queue get in.",
+   "title": "Do not wait for the longest answer",
+   "picture": "Two pictures with eight rows. On top, a fixed group: most places are empty while one long answer runs. Below, free places fill at once.",
    "lines": [
-    "Some vans take only one closed group, for example eight people from one company.",
-    "Some of them get off early, but nobody else can take their seats.",
-    "So the van drives to the last hotel with two people and six empty seats.",
-    "The shuttle van works in another way.",
-    "At each stop some people get off, and people from the queue take their seats.",
-    "So almost all seats stay full."
+    "Some answers have ten tokens, and others have three hundred.",
+    "A simple server takes a fixed group, and waits until the longest answer is ready.",
+    "We ran forty answers in this way, with eight places. It took one thousand five hundred steps.",
+    "A better server gives a free place to the next question after each step.",
+    "The same forty answers took only four hundred ninety steps. This is called continuous batching.",
+    "Server programs such as vLLM do this for you. So do not write this part yourself."
    ]
   },
   {
-   "title": "Forty replies, two ways",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "Two charts on one scale: eight rows are the eight places, each bar is one reply. The static batch is long and mostly empty, the continuous batch is short and full.",
+   "title": "Two waits before the first word",
+   "picture": "One question goes through two stations: the line, and the reading of the prompt. Then the words come.",
    "lines": [
-    "A server can work in the same two ways.",
-    "A static batch is the closed group: it runs until the longest reply ends.",
-    "In a continuous batch, the next user takes a free place after each token.",
-    "We ran the same forty replies both ways, with eight places.",
-    "The static batch needed one thousand five hundred trips, and most places were empty.",
-    "The continuous batch needed only four hundred ninety trips."
+    "Now you can see the wait before the first word. It has two parts.",
+    "First, the question waits in the line until a place is free.",
+    "Then the model reads the full prompt, before it writes the first token. This is called prefill.",
+    "On our laptop, a short question had its first token after a tenth of a second.",
+    "With a long text in front of it, the same question needed two and a half seconds.",
+    "So first find out which wait you have: the line, or the long prompt."
    ]
   },
   {
-   "title": "Four suitcases at the door",
-   "beat": "SHOW",
-   "shows": "Both",
-   "picture": "The van at the stop: a passenger with four suitcases at the door, the people in the van wait. At the right a short and a long question with their real times before the first token.",
+   "title": "Find the full chip",
+   "picture": "A chart: the users go from one to sixteen. The tokens in a second rise until eight and then stay the same, and the wait jumps up.",
    "lines": [
-    "A passenger with four suitcases needs a long time at the door.",
-    "All the others wait, because the van cannot leave.",
-    "For the chip, the door is the moment when the model reads the full question.",
-    "This is called prefill, and in a long prefill the other users can wait too.",
-    "On our computer, the first token of a short question came after a tenth of a second.",
-    "With a long text before the same question, it came after two and a half seconds.",
-    "After that, both replies came at the same speed."
+    "How many users can one server take? Send more and more users, and look at two numbers.",
+    "We did this with a practice server that has eight places.",
+    "From one user to eight, the tokens in a second go up, and the first word comes fast.",
+    "With sixteen users, the tokens in a second stay the same.",
+    "But the wait for the first word goes from a quarter of a second to three seconds.",
+    "This point is called the knee. After it, more users only make the line longer."
    ]
   },
   {
-   "title": "The queue at noon",
-   "beat": "PAIN",
-   "shows": "Both",
-   "picture": "The stop at noon: a full van and a queue with Max in it. One passenger gets off, Max gets in. At the right the chat of the bank with the same wait.",
+   "title": "Why not more places?",
+   "picture": "The same chip with sixteen places. No line, but each word comes slower, and the notes of sixteen answers fill the memory.",
    "lines": [
-    "At noon all eight seats are taken, and Max stands in the queue.",
-    "He waits until one passenger gets off.",
-    "Then he takes the free seat, and now he moves as fast as all the others.",
-    "More people at the stop do not fill more seats, they only make the queue longer.",
-    "The same thing happened in the chat of his bank.",
-    "The model was not slow: Max waited for a free place in the batch."
+    "So why not give the server sixteen places? We tried this too.",
+    "Now nobody waits in the line, and the server makes more tokens in a second than with eight places.",
+    "But now each step has more work, so each user gets the words more slowly.",
+    "Our limit was fifty thousandths of a second for each token, and all answers broke it.",
+    "And each place needs memory for the notes of its answer, the KV cache.",
+    "When the memory is full, no more users fit in. So each extra place has a price."
    ]
   },
   {
-   "title": "Find the full van",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "Two rows of bars from one user to thirty-two users: the tokens per second, and under them the wait for the first word. The line between eight and sixteen users is the knee.",
+   "title": "Make each trip cheaper",
+   "picture": "Two ways: the weights block gets a quarter of its size, and a small model guesses four words that the large model checks in one trip.",
    "lines": [
-    "So how many users can one chip take?",
-    "We tested a practice server with eight places, a small program with no model inside.",
-    "From one to eight users, the tokens per second go up, and the first word comes at once.",
-    "With sixteen users, the tokens per second stay the same.",
-    "But now the first word comes after three seconds.",
-    "The point where the van is full is called the knee."
+    "You can also make the trips cheaper. Two ways help. The first way is a smaller model file.",
+    "Each weight gets four bits, and not sixteen. This is called quantization.",
+    "So each trip brings only a quarter of the bytes. But test it: the answers can get a little worse.",
+    "The second way is fewer trips. A small model guesses the next four words.",
+    "Now all four are known, so the large model checks them in one trip, and keeps the right ones.",
+    "This helps most when few users are on the chip. With a full chip, the extra checks cost too much."
    ]
   },
   {
-   "title": "The price of one hour",
-   "beat": "PROOF",
-   "shows": "Both",
-   "picture": "At the left the van with a price for one hour. At the right three bars on one scale: the price of a million tokens with one user, with thirty-two users, and with only the replies in time.",
+   "title": "The full job: read the server",
+   "picture": "The list of the job with four questions, and the terminal with two metrics: eight requests run, eight wait.",
    "lines": [
-    "The van costs the same for one hour, full or empty.",
-    "The chip does too: in our example, it costs three dollars for one hour.",
-    "With one user, a million tokens cost about six dollars and seventy cents.",
-    "With thirty-two users, a million tokens cost about thirty-one cents.",
-    "A late reply helps nobody, so count only the replies in time: this is called goodput.",
-    "If one reply in ten is late, the price goes up to thirty-five cents."
+    "Back to the slow chat. Max asks four questions, and he starts with the server.",
+    "Question one: is it the line, or the long prompt?",
+    "The server program has a page with its numbers. Max reads it at noon.",
+    "Eight requests run, and eight more wait. In the morning, no request waits.",
+    "The prompts have the same length all day. So it is the line, and shorter prompts do not help."
    ]
   },
   {
-   "title": "A shorter trip",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The weights with sixteen bits and with four bits, as bars: 16 GB and 4 GB. Under them one weight before and after: the exact number moves to the nearest of sixteen levels.",
+   "title": "The full job: the load test",
+   "picture": "The terminal with the output of the load test: users, wait for the first word, tokens per second, and answers in time.",
    "lines": [
-    "Two more ways help the chip, and the van has nothing like them.",
-    "The first way is a shorter trip: four bits for each weight are a quarter of sixteen bits.",
-    "So the chip reads only a quarter of the bytes for each token.",
-    "The weights also need less memory: four gigabytes, and not sixteen.",
-    "This is called quantization.",
-    "The cost: four bits have only sixteen levels, so each weight moves to the nearest level.",
-    "The answers can get a little worse, so test the small version before your users get it."
+    "Question two: how many users can this server take?",
+    "Max writes down his limits first. The first word comes in half a second, or it is too late.",
+    "Then he runs a load test with one, two, four, eight, and sixteen users.",
+    "With eight users, all answers are in time.",
+    "With sixteen, only one answer in six is in time, and the server does not make more tokens.",
+    "So the limit of this server is eight users. At noon, he has sixteen."
    ]
   },
   {
-   "title": "Fewer trips",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "Five guessed words, one check, and the word Monday. Then what it saves, and what it costs: extra math, and the result of the formula for bad guesses.",
+   "title": "The full job: repair the noon",
+   "picture": "Two more servers beside the first one, a load balancer in front, and an alert in the pull request.",
    "lines": [
-    "The second way is fewer trips: a small model guesses the next words, your bill is due Friday.",
-    "The large model checks all five words in one trip.",
-    "Four words are right, and in place of Friday it writes its own word, Monday.",
-    "So one trip gave five tokens, and this is called speculative decoding.",
-    "The text stays the same as without guesses, because the large model checks each word.",
-    "The cost is extra math, so it helps most when the chip has few users.",
-    "And if the small model is slow and often wrong, the chip is faster without guesses."
+    "Question three: what does he change? He compares three ways.",
+    "More places make each word too slow. A smaller model file needs a new test of the answers.",
+    "So he starts two more servers for the hours at noon.",
+    "With three servers, each one gets five or six users, and some places stay free.",
+    "Question four: how does the team see this earlier the next time?",
+    "He adds an alert. If a request waits in the line, the team gets a message.",
+    "A teammate checks the test and the cost, and says yes. The next noon, the first word is fast."
    ]
   },
   {
-   "title": "The limit",
-   "beat": "LIMIT",
-   "shows": "Both",
-   "picture": "At the left a passenger with one suitcase at three stops. At the right the memory of the chip as one bar: the weights, and the notes of the users, which grow.",
+   "title": "When do you need this?",
+   "picture": "Four cases with their answers.",
    "lines": [
-    "One thing is different from the van.",
-    "The suitcase of a passenger has the same size at each stop.",
-    "But the chip keeps notes about each reply, and these notes grow with each token.",
-    "After four thousand tokens, the notes of one user fill half a gigabyte.",
-    "With thirty-two users, the notes need more memory than the weights.",
-    "So the memory can be full before the math units have much work."
+    "When is this your job? It depends on who runs the model.",
+    "You call the model of a vendor? The vendor does this work. You only keep your prompts short.",
+    "You run a model on your own server? Then find the knee before the first users come.",
+    "The first word is late, but the rest is fast? Look at the line and the prompt.",
+    "The first word is fast, but the rest is slow? Use a smaller model file, or fewer places."
    ]
   },
   {
-   "title": "Try it",
-   "beat": "TAKEAWAY",
-   "shows": "Software",
-   "picture": "Three rows with a small picture: the steps of users, the two numbers, the knee.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns, each rule with its reason.",
    "lines": [
-    "Test your server with one user, then with two, four, eight and sixteen users.",
-    "Write down two numbers: the wait for the first word, and the tokens per second.",
-    "Find the point where the wait goes up and the tokens do not.",
-    "Your van is full there, so plan for fewer users."
+    "A few rules keep a server fast.",
+    "Measure the first word and the later words apart, because each one has another cause.",
+    "Test with many users, because one user never waits in a line.",
+    "Count only the answers in time, because a late answer helps nobody.",
+    "Do not trust the average, because it hides the slow ones.",
+    "Do not plan for the full chip, because the next user then waits.",
+    "Do not buy a faster chip before you know which wait you have."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The chip with eight holes again, and a second chip beside it. The waiting questions find a place. Below: what to do now.",
+   "lines": [
+    "Look at the whole picture one more time.",
+    "The chip waits for its memory, so many users share each trip.",
+    "When all places are full, the next user waits in the line.",
+    "A load test shows this point, and then you choose: more servers, more places, or cheaper trips.",
+    "Now start the practice server of this lesson, and send one user, then eight, then sixteen.",
+    "Write down where the wait goes up. This is the knee of your server."
    ]
   }
  ]
