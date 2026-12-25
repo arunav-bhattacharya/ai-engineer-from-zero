@@ -3,25 +3,41 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w01d8.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "A prompt is a briefing",
+   "title": "One line is not enough",
    "beats": [
     {
-     "text": "Kate asks the support bot why it charged her a late fee."
+     "text": "A customer asks the support bot why there is a late fee."
     },
     {
      "text": "The prompt of the bot has one line: answer customer questions."
     },
     {
-     "text": "So the model guesses, and it promises a refund that does not exist."
-    },
-    {
-     "text": "A briefing gives it the task and the rules, each with a reason."
+     "text": "So the bot asks him back: which company do you mean?"
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "The model knows only what this call tells it."
+    "A demo does not show this, because nobody asks about your company there."
+   ]
+  },
+  {
+   "title": "Write the briefing",
+   "beats": [
+    {
+     "text": "Kate, a developer, replaces the line with a system prompt."
+    },
+    {
+     "text": "The section about the late fee goes in with it."
+    },
+    {
+     "text": "Now the reply names the fee of the company."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Remember",
+    "A rule with its reason also helps in cases that you did not list."
    ]
   },
   {
@@ -34,8 +50,8 @@
      "text": "Then it adds three sections of the fee policy, and the chat so far."
     },
     {
-     "text": "The question of Kate goes last, and it is under 1% of the call.",
-     "say": "The question of Kate goes last, and it is under one percent of the call."
+     "text": "The question goes last, and it is under 1% of the call.",
+     "say": "The question goes last, and it is under one percent of the call."
     }
    ],
    "rule": [
@@ -52,8 +68,8 @@
      "say": "To be safe, your code now sends all forty sections of the policy."
     },
     {
-     "text": "An old copy says $35, so the model gives Kate two different fees.",
-     "say": "An old copy says thirty-five dollars, so the model gives Kate two different fees."
+     "text": "An old section says $35, so the model reads two different fees.",
+     "say": "An old section says thirty-five dollars, so the model reads two different fees."
     },
     {
      "text": "With only Section 40 in the window, the answer is right.",
@@ -70,11 +86,10 @@
    "title": "A contract for the reply",
    "beats": [
     {
-     "text": "Next, the bot sorts the ticket of Kate, and your code must read the reply."
+     "text": "Next, the bot sorts a ticket, and a program must read the reply."
     },
     {
-     "text": "So your code sends a JSON schema, with the exact fields of the reply.",
-     "say": "So your code sends a J SON schema, with the exact fields of the reply."
+     "text": "So your code sends a JSON schema, with the exact fields of the reply."
     },
     {
      "text": "It checks each reply, and it asks again if a field is wrong."
@@ -93,8 +108,7 @@
      "text": "Now a reply comes back, and every field has the right shape."
     },
     {
-     "text": "But its bill ID points to a bill that does not exist.",
-     "say": "But its bill I D points to a bill that does not exist."
+     "text": "But its bill number points to a bill that does not exist."
     },
     {
      "text": "So your code checks each value before it acts."
@@ -104,6 +118,25 @@
     "next",
     "Rule",
     "A schema checks the shape. Your code checks the values."
+   ]
+  },
+  {
+   "title": "What each call needs",
+   "beats": [
+    {
+     "text": "The support bot gets the system prompt, one section and the chat."
+    },
+    {
+     "text": "The ticket bot gets the system prompt, the ticket and the schema."
+    },
+    {
+     "text": "A quick question about public things needs one sentence, and nothing else."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Send the least that does the job."
    ]
   }
  ]

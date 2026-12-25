@@ -1,101 +1,129 @@
-/* Steps 1 to 9: the false refund, the prompt of one line, the new colleague, the briefing, the reasons, the window, the desk, the sizes, the order. */
+/* Steps 1 to 9: the false promise, the one line in the repository, the service desk (one time), the new prompt, its reasons, the context window and its sizes. */
 (function () {
-  var k = KIT, S = k.S, t = k.h, part = k.part, label = k.label, text = k.text, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, B = t.B, KP = t.KP, L = t.L, C = t.C, KA = k.CAST.Kate, W = { s: 'font-weight:650;fill:#fff' };
+  var k = KIT, S = k.S, t = k.g, KP = t.KP, B = t.B, part = k.part, draw = k.draw, label = k.label, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, C = k.tokd, when = k.when, RED = '#C07F6E';
+  var msg = function (x, y, L, o, f) { return part(k.msg(x, y, L, f).s, KP(o)); };
+  var tag = function (s, x, y, o) { return part(label(x, y, s), o); };
 
-  S[1] = function () {
-    var P = k.chatPlace({ name: 'Kate', app: 'Support bot of Pay River', x: 262, y: 104, w: 440, h: 500 }), s = '', X = 748, V = 436;
-    s += t.person(KA, 160, 480, 1.4, { on: 0, now: ['1@kate'] }, { pose: 'phone' }, 'Kate') + P.win({ on: 0 });
-    s += P.q(186, ['Why was I charged a late fee?'], { on: 1, wait: '@late' }) + P.a(272, ['Sorry! We will refund the fee.'], { on: 2, now: ['2@promises', '6@promise'], wait: '@sorry' }, '#F4E2DD');
-    s += t.paper(X, 104, V, 176, 'Fee policy of Pay River', C.teal, { on: 3, wait: '@company' }) + t.srow(X, 206, V, 'ok', 'The late fee is $25', { on: 3, wait: '@company' }) + t.srow(X, 256, V, 'bad', 'No refund of this fee', { on: 3, now: ['3@refund'], wait: '@refund' });
-    s += t.paper(X, 316, V, 226, 'What the team sees', C.grey, { on: 4, wait: '@bot' }) + t.srow(X, 418, V, 'ok', 'Every demo worked', { on: 4, now: ['4@demo'], wait: '@demo' }) + t.srow(X, 468, V, 'ok', 'It understood the question', { on: 4, now: ['4@question'], wait: '@question' }) + t.srow(X, 518, V, 'ok', 'No error', { on: 5, now: ['5@error'], wait: '@showed' });
-    s += t.tag('What must your code send?', X + V / 2, 586, { on: 6, now: ['6@send', 7], wait: '@code' });
-    return { s: s };
-  };
-
+  // step 2
   S[2] = function () {
-    var s = '', X = 96, Y = 236, Z = 790, V = 394;
-    s += t.paper(X, Y, 392, 150, 'The prompt', NAVY, { on: 0, now: ['1@prompt', '2@prompt'] }) + t.txt(X + 26, Y + 108, 'Answer customer questions.', { on: 1, wait: '@answer' });
-    s += t.net(640, Y + 74, .9, 'n2', { on: 0, now: ['2@model', '3@model'] }) + t.ar('M496,310 H536', [548, 310], { on: 2, wait: '@send' });
-    s += t.paper(Z, 176, V, 272, 'What the model must know', C.red, { on: 3, wait: '@one' }) + [['The rules', '@rules'], ['The reader', '@model'], ['The form', '@model']].map(function (q, i) { return t.row(Z, 276 + i * 58, V, q[0], '', { on: 3, now: i ? [] : ['3@rules'], wait: i ? L(3, '@rules') + i * 220 : '@rules' }) + part(label(0, 268 + i * 58, 'a guess', null, { right: Z + V - 22 }), { on: 3, now: ['3@guessed'], wait: L(3, '@guessed') + i * 220 }); }).join('');
-    s += t.ar('M732,310 H764', [776, 310], { on: 3, wait: '@guessed' });
-    return { s: s, go: { 2: function (mv) { if (mv) k.pulse('n2', mv, [L(2, '@model')]); }, 3: function (mv) { if (mv) k.pulse('n2', mv, [L(3, '@guessed') - 500]); } } };
+    var s = '', X = 96, IX = 366, IW = 470, w = k.work;
+    s += w.phone(X, 106, 238, { on: 0, now: ['1@app'] }, { name: 'Pay River' }) + w.chat(X, 106, 238, [{ me: 1, t: ['Why was I', 'charged a late', 'fee?'], o: { on: 1, wait: '@company' } }, { t: ['Which company', 'or service are', 'you asking', 'about?'], o: { on: 1, now: ['2@problem'], wait: '@bills' } }]);
+    s += t.who('Kate', 1010, 306, 1.75, { on: 0, now: ['1@kate', '3@kate'] });
+    s += w.issue(IX, 106, IW, 266, 'The bot does not know us', 58, { on: 2, now: ['2@issue'], wait: 0 }, { repo: 'pay-river / support-bot', by: 'this morning' }) + w.comment(IX + 16, 236, IW - 32, 'support', [['The customer uses', 'our own app', { on: 2, now: [], wait: '@waits' }, '#4C7A57'], ['The bot asks', 'which company?', { on: 2, now: [], wait: '@github' }, '#8E4636']], { on: 2, wait: '@problem' });
+    s += t.term(IX, 396, 818, 146, 'Terminal: log of the app', { on: 3, now: ['3@log'], wait: 0 });
+    [['$ grep -c ERROR app.log', '@log'], ['0', '@no']].forEach(function (l, i) { s += t.cmd(IX + 12, 470 + i * 38, 794, l[0], { on: 3, now: i ? ['3@error'] : [], wait: l[1] }); });
+    s += part(label(0, 590, 'Which words does the app send?', null, { left: IX }), KP({ on: 4, now: ['4@words'], wait: '@which' })) + t.note(1184, 580, 'Example', { on: 3, wait: '@log' }, 'end');
+    return { s: s, dy: 4 };
   };
 
+  // step 3: one line in the editor, and twenty answers
   S[3] = function () {
-    var s = '', R = t.R, X = 800, V = 384, m = t.at(R, -62, -44), b = t.at(R, 96, -34);
-    s += t.office({ on: 0 }, ['2@colleague', '5@she', '6@she']);
-    s += t.who(R, 104, 14, t.BOSS, { on: 3, now: ['3@boss'], wait: '@boss' }, { flip: 1 }) + t.who(R, -48, -46, t.MAN, { on: 4, now: ['4@man'], wait: '@man' }, {});
-    s += t.tag('Colleague', 170, 624, { on: 2, now: ['2@colleague', '5@she'], wait: '@colleague' }, null) + t.tag('A customer', 350, 624, { on: 4, now: ['4@man'], wait: '@man' }) + t.tag('Her boss', 510, 624, { on: 3, now: ['3@boss'], wait: '@boss' });
-    s += t.card(X, 118, V, ['Her boss says', 'Answer the customers.'], { on: 3, now: ['3@answer'], wait: '@says' }, C.blue);
-    s += t.card(X, 236, V, ['The customer asks', 'Why must I pay a late fee?'], { on: 4, now: ['4@asks'], wait: '@asks' }, C.olive);
-    s += t.card(X, 354, V, ['She does not know', 'The rules of the company'], { on: 5, now: ['5@rules'], wait: '@nobody' }, C.red);
-    s += t.card(X, 472, V, ['She says', 'You get the money back.'], { on: 6, now: ['6@promises'], wait: '@promises' }, C.red);
-    return { s: s };
+    var s = '', X = 96, W = 1088;
+    s += t.ide(X, 108, W, 150, 'prompts.py', { on: 0, now: ['1@code', '2@line'] }) + t.src(X + 12, 188, W - 24, 1, 'SYSTEM = ' + C.s('"Answer customer questions."'), { on: 1, now: ['2@answer'], wait: '@prompt' });
+    s += t.duo(X, 290, 344, 'No rule about fees', 'The model cannot know it', { on: 3, now: ['3@rules'], wait: '@nothing' }, RED) + t.who('Kate', 176, 560, 1.4, { on: 4, now: ['4@kate'], wait: 0 });
+    s += t.win(480, 290, 704, 318, 'The same question, 20 times', 'qwen', { on: 4, now: ['4@model', '4@twenty'], wait: '@model' });
+    s += k.w8.one(504, 384);
+    s += t.note(1160, 590, 'Real runs of qwen3.5:4b on our computer', { on: 4, wait: '@twenty' }, 'end');
+    return { s: s, dy: 4 };
   };
 
+  // step 4: the only two steps with the service desk
   S[4] = function () {
-    var s = '', X = 560, V = 624, d = [96, 96], rows = [['Role', 'answers customers of Pay River', 3, '@model', C.blue], ['Task', 'two sentences: what to do next', 3, '@task', C.blue], ['Rules', 'only from the policy', 3, '@rules', C.blue], ['Form', 'plain text, no lists', 3, '@form', C.blue], ['Example', 'one solved case', 4, '@example', C.olive], ['Data', 'the policy and the question', 4, '@data', C.plum]];
-    s += t.obj('PhoneDesk', 300, 420, 2.5, { on: 0, now: ['1@colleague'] }, { who: t.COL, file: 0 }, 60) + t.tag('Model = new colleague', 290, 570, { on: 1, now: ['1@model', '1@colleague'], wait: '@model' });
-    s += t.paper(X, 118, V, 422, 'The briefing = the prompt', NAVY, { on: 2, now: ['2@briefing'], wait: '@briefing' });
-    s += rows.map(function (q, i) { var y = 222 + i * 56, o = { on: q[2], wait: q[3], now: [q[2] + q[3]] }; return part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 32) + '" width="' + (V - 24) + '" height="46" rx="8"/><rect x="' + (X + 26) + '" y="' + (y - 18) + '" width="20" height="20" rx="5" fill="' + q[4] + '"/>' + text(X + 60, y, q[0], B) + text(X + 190, y, q[1]), KP(o)); }).join('');
-    s += t.ar('M480,330 H532', [544, 330], { on: 2, wait: '@give' }, NAVY, { a: 0 }) + t.note(X + 4, 576, 'From prompt_parts.py, shortened', { on: 3, wait: '@model' });
+    var s = '', X = 800, V = 384;
+    s += t.office(['2@colleague', '5@she', '6@she']);
+    s += t.man(104, 14, t.BOSS, { on: 3, now: ['3@boss'], wait: 0 }, { flip: 1 }) + t.man(-48, -46, t.MAN, { on: 4, now: ['4@man'], wait: 0 }, {});
+    s += tag('New colleague', 180, 620, { on: 2, now: ['2@colleague', '5@she'], wait: '@colleague' }) + tag('A customer', 370, 620, { on: 4, now: ['4@man'], wait: '@man' }) + tag('Her boss', 540, 620, { on: 3, now: ['3@boss'], wait: '@boss' });
+    s += t.duo(X, 118, V, 'Her boss says', 'Answer the customers.', { on: 3, now: ['3@answer'], wait: '@says' }, '#8DA3C4');
+    s += t.duo(X, 236, V, 'The customer asks', 'Why must I pay a late fee?', { on: 4, now: ['4@asks'], wait: '@asks' }, '#8E9F66');
+    s += t.duo(X, 354, V, 'She does not know', 'The rules of the company', { on: 5, now: ['5@rules'], wait: '@nobody' }, RED);
+    s += t.duo(X, 472, V, 'She says', 'Please ask the company', { on: 6, now: ['6@says'], wait: '@says' }, RED, t.BAD);
     return { s: s };
   };
 
   S[5] = function () {
-    var s = '', X = 96, V = 520, Z = 664, y = 104, H = 296, r = function (x, i, c, a, o) { return t.srow(x, y + 162 + i * 50, V, c, a, o); };
-    s += t.paper(X, y, V, H, 'A rule without a reason', C.red, { on: 0, now: ['1@rule'] }) + t.txt(X + 26, y + 102, 'Do not promise refunds.', { on: 2, wait: '@do' });
-    s += r(X, 0, 'ok', 'Refunds', { on: 2, now: ['2@covers'], wait: '@covers' }) + r(X, 1, 'bad', 'Late fees', { on: 2, wait: '@nothing' }) + r(X, 2, 'bad', 'A case that you did not list', { on: 2, wait: L(2, '@nothing') + 250 });
-    s += t.paper(Z, y, V, H, 'A rule with its reason', C.green, { on: 1, now: ['1@reason'], wait: '@reason' }) + t.txt(Z + 26, y + 102, 'Only from the policy, <tspan style="font-weight:650">because fees change.</tspan>', { on: 3, wait: '@answer' });
-    s += r(Z, 0, 'ok', 'Refunds', { on: 3, wait: '@helps' }) + r(Z, 1, 'ok', 'Late fees', { on: 3, wait: L(3, '@helps') + 200 }) + r(Z, 2, 'ok', 'A case that you did not list', { on: 3, now: ['3@list'], wait: L(3, '@cases') });
-    s += t.person(t.COL, 180, 580, 1.35, { on: 4, now: ['4@colleague'], wait: '@colleague' }, { slip: 1, pose: 'carry' }, 'Colleague') ;
-    s += t.msg(262, 452, ['Which fee do you mean?'], { on: 5, now: ['5@question'], wait: '@question' }) + t.msg(262, 516, ['What do I say when I am not sure?'], { on: 5, now: ['5@question'], wait: L(5, '@question') + 300 });
-    s += t.ar('M674,506 H764', [776, 506], { on: 5, wait: '@place' }) + t.card(792, 461, 392, ['Here the model guesses too', 'Write it into the prompt'], { on: 5, now: ['5@guess'], wait: '@model' }, C.red);
+    var s = '', X = 780, V = 404, d = [t.desk(-24, 0), t.desk(-8, -1), t.desk(8, -2)], y = 356, rows = [['Reason', 'late fee', '@reason'], ['Bill number', 'B-1042', '@bill'], ['Amount', '25 dollars', '@amount']];
+    s += t.office(['5@she']) + t.man(104, 14, t.BOSS, { on: 0, now: ['1@boss', '6@boss'] }, { flip: 1 });
+    ['2@briefing', '3@page', '4@form'].forEach(function (q, i) { s += part(draw('Sheet', d[i][0], d[i][1], .82, {}), KP({ on: i + 2, now: [], wait: q.slice(1) })); });
+    s += t.duo(X, 104, V, '1. A briefing', 'Her job, and the rules', { on: 2, now: ['2@briefing'], wait: '@briefing' }, '#8DA3C4', 0, { on: 2, wait: '@job' }) + t.duo(X, 216, V, '2. One page', 'The current fees', { on: 3, now: ['3@page'], wait: '@page' }, '#84749B', 0, { on: 3, wait: '@current' });
+    s += t.paper(X, 336, V, 262, '3. A form', NAVY, { on: 4, now: ['4@form', '5@form'], wait: '@form' });
+    rows.forEach(function (q, i) { var yy = y + 70 + i * 58, bx = X + 176, bw = V - 200; s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (yy - 4) + '" width="' + (V - 24) + '" height="54" rx="8"/>' + text(X + 24, yy + 30, q[0]) + '<rect x="' + bx + '" y="' + yy + '" width="' + bw + '" height="44" rx="6" fill="#fff" stroke="#8793AC" stroke-width="1.8"/>', KP({ on: 4, now: ['4' + q[2]].concat(i === 1 ? ['6@number'] : []), wait: q[2] })) + t.txt(bx + 14, yy + 30, q[1], { on: 5, wait: when(5, '@read', 0) + i * 250 }, B); });
+    s += tag('She gives the right fee', 230, 620, { on: 5, now: ['5@right'], wait: '@right' }) + tag('He looks up the number', 530, 620, { on: 6, now: ['6@looks'], wait: '@looks' });
     return { s: s };
   };
 
-  // the coloured parts of a call, one below the other
+  // step 6: each part gets its place in the app
   S[6] = function () {
-    var s = '', X = 470, V = 390, Y = 118, b = [['The briefing', C.blue, 62], ['Policy sections', C.plum, 90], ['The chat so far', C.olive, 62], ['The question', NAVY, 46]], y = Y + 74;
-    s += [['Your app', 'chat', '@app'], ['Your database', 'bill', '@database'], ['An earlier chat', 'mail', '@chat']].map(function (q, i) { var cy = 178 + i * 140; return part('<ellipse class="halo" cx="150" cy="' + cy + '" rx="80" ry="58"/>' + k.dev(q[1], 150, cy, .95) + text(222, cy + 8, q[0]), KP({ on: i ? 2 : 2, now: ['2' + q[2]], wait: q[2] })) + part(k.cross(196, cy - 36), KP({ on: 2, wait: L(2, q[2]) + 350 })); }).join('');
-    s += part('<rect class="hl" x="' + (X - 7) + '" y="' + (Y - 7) + '" width="' + (V + 14) + '" height="394" rx="18"/><rect class="sheet" x="' + X + '" y="' + Y + '" width="' + V + '" height="380" rx="14"/>', KP({ on: 0, now: ['3@window'] })) + t.txt(X + 26, Y + 45, 'One call', { on: 0, off: '3@context' }, B) + t.txt(X + 26, Y + 45, 'The context window', { on: 3, wait: '@context' }, B);
-    b.forEach(function (q, i) { s += t.block(X + 22, y, V - 44, q[2], q[0], q[1], { on: 0, now: ['1@sends'] }); y += q[2] + 10; });
-    s += t.net(1048, 300, 1, 'n6', { on: 0, now: ['1@model'] }) + t.ar('M868,300 H934', [946, 300], { on: 1, wait: '@sends' });
-    s += k.words(X, 560, ['Why', 'was', 'I', 'charged', 'a', 'late', 'fee', '?'], { gap: 7, pad: 20 }).map(function (w, i) { return part(w.s, { on: 4, now: ['4@tokens'], wait: L(4, '@tokens') + i * 70 }); }).join('') + t.txt(X, 622, 'Tokens: small pieces of text', { on: 4, wait: '@pieces' });
-    return { s: s, go: { 1: function (mv) { if (mv) k.pulse('n6', mv, [L(1, '@call')]); } } };
+    var X = 96, CC = [X + 110, X + 410, X + 700], H = 88, Y = 112, HD = 58, r = function (pic, a, b, c, n, wa, wb, wc) { return [function (y) { return part(pic(y), KP({ on: n, wait: wa })) + part(text(CC[0], y + 8, a), KP({ on: n, wait: wa })); }, [b, { on: n, now: [n + wb], wait: wb }, B], [c, { on: n, wait: wc }]]; };
+    var man = function (c, f) { return function (y) { return draw('Figure', X + 56, y + 30, .74, Object.assign({}, c, f)); }; }, sheet = function (c, n) { return function (y) { return '<rect x="' + (X + 38) + '" y="' + (y - 24) + '" width="36" height="48" rx="4" fill="#fff" stroke="' + c + '" stroke-width="2"/>' + [0, 1, 2].map(function (i) { return n ? '<rect x="' + (X + 44) + '" y="' + (y - 17 + i * 13) + '" width="24" height="8" rx="2" fill="none" stroke="' + c + '" stroke-width="1.6"/>' : '<path d="M' + (X + 45) + ',' + (y - 12 + i * 11) + ' h22" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round"/>'; }).join(''); }; };
+    var s = t.grid(X, Y, 1088, HD, H, CC, [['At the desk', { on: 0 }], ['In the app', { on: 1, wait: '@bot' }], ['What it is', { on: 1, wait: '@part' }]], [
+      r(man(t.COL), 'The colleague', 'The model', 'Writes the answer', 2, '@colleague', '@model', '@model+300'),
+      r(sheet('#6F87AB'), 'The briefing', 'System prompt', 'Fixed instructions', 3, '@briefing', '@system', '@fixed'),
+      r(sheet('#84749B'), 'Papers on her desk', 'Context window', 'All text of one call', 4, '@papers', '@context', '@text'),
+      r(sheet(NAVY, 1), 'The form', 'Schema', 'The fields of the reply', 5, '@form', '@schema', '@fields'),
+      r(man(t.BOSS), 'He looks it up', 'A check', 'Normal code of the app', 6, '@boss', '@check', '@code')]);
+    s += part('<rect x="' + (CC[1] - 22) + '" y="' + (Y - 6) + '" width="280" height="' + (HD + 5 * H + 16) + '" rx="14" fill="none" stroke="' + NAVY + '" stroke-width="3"/>', KP({ on: 7, wait: '@only' }));
+    return { s: s, dy: 4 };
   };
 
+  // step 7: the old line goes out, the four parts come in
   S[7] = function () {
-    var s = '', X = 806, V = 378, a = t.desk(-24, 0), b = t.desk(-8, -1), c = t.desk(8, -2), z = .62 * t.R.f, sh = function (p, col) { return draw('Sheet', p[0], p[1], z, { c: col }); };
-    s += t.office({ on: 0 }, ['2@colleague']);
-    [[a, '@briefing'], [b, '@policy'], [c, '@letter']].forEach(function (q) { s += part(sh(q[0]), KP({ on: 2, off: 5, wait: q[1] })) + part(sh(q[0]), KP({ on: 6, wait: '@papers' })); });
-    s += t.tag('In the cupboard: no help', 560, 124, { on: 3, now: ['3@cupboard'], wait: '@cupboard' }, [452, 214]);
-    s += t.paper(X, 150, V, 230, 'Papers on the desk', NAVY, { on: 1, now: ['2@papers', '6@papers'], wait: '@desk' }) + [['The briefing', C.blue, '@briefing'], ['The policy', C.plum, '@policy'], ['The letter = the question', NAVY, '@letter']].map(function (q, i) { return t.srow(X, 250 + i * 50, V, q[1], q[0], { on: 2, now: ['2' + q[2]], wait: q[2] }); }).join('');
-    s += t.card(X, 412, V, ['The colleague', 'remembers yesterday'], { on: 5, now: ['5@remembers'], wait: '@remembers' }, C.green) + t.card(X, 528, V, ['The model', 'starts empty in every call'], { on: 5, now: ['5@model', '6@every'], wait: '@model' }, C.red);
-    s += t.tag('All papers again, for every call', 388, 624, { on: 6, now: ['6@again'], wait: '@again' });
-    return { s: s };
+    var s = '', X = 96, W = 836, y = function (i) { return 190 + i * 40; }, CX = 956, CW = 228;
+    s += t.ide(X, 108, W, 484, 'prompts.py', { on: 0, now: [] });
+    s += t.src(X + 12, y(0), W - 24, 1, 'SYSTEM = ' + C.s('"Answer customer questions."'), { on: 0, off: '1@writes', now: ['1@line'] }, 'bad');
+    [['SYSTEM = (', 1, '@writes', []], ['  ' + C.s('"You answer questions from customers of PayRiver.'), 2, '@role', ['2@role']], ['  ' + C.s(' Task: answer in two sentences, so that the'), 3, '@task', ['3@task']], ['  ' + C.s(' customer knows what to do next.'), 3, '@customer', ['3@customer']], ['  ' + C.s(' Rules: answer only from the policy below,'), 4, '@rules', ['4@rules']], ['  ' + C.s(' because fees change.'), 4, '@because', ['4@because']], ['  ' + C.s(' If the policy does not answer, say so,'), 6, '@if', ['6@no']], ['  ' + C.s(' and offer a human agent.'), 6, '@offer', ['6@offer']], ['  ' + C.s(' Format: plain text, no lists."'), 7, '@format', ['7@format']], [')', 7, '@lists', []]].forEach(function (l, i) { s += t.src(X + 12, y(i), W - 24, i + 1, l[0], { on: l[1], now: l[3], wait: l[2] }, l[1] > 1 && i < 9 ? 'add' : undefined); });
+    [['1. Role', 2, '@role', 108], ['2. Task', 3, '@task', 200], ['3. Rules', 4, '@rules', 292], ['4. Format', 7, '@format', 476]].forEach(function (r) { s += part('<rect class="hl" x="' + (CX - 6) + '" y="' + (r[3] - 6) + '" width="' + (CW + 12) + '" height="82" rx="13"/><rect class="sheet" x="' + CX + '" y="' + r[3] + '" width="' + CW + '" height="70" rx="10"/><path d="M' + CX + ',' + (r[3] + 10) + ' v50" stroke="#8DA3C4" stroke-width="4" stroke-linecap="round"/>' + text(CX + 24, r[3] + 43, r[0], B), KP({ on: r[1], now: [r[1]], wait: r[2] })); });
+    s += t.duo(CX, 372, CW, 'Policy', 'Text with fees', { on: 5, now: [5], wait: '@policy' }, '#84749B');
+    s += t.note(X, 622, 'From w01/prompt_parts.py, shortened', { on: 2, wait: '@role' });
+    return { s: s, dy: 4 };
   };
 
-  // the example sizes of the page; u: units for one token
-  var PARTS = [['The briefing', 600, C.blue, '@briefing'], ['Three policy sections', 1500, C.plum, '@sections'], ['Summary of the older chat', 200, C.olive, '@chat'], ['The last four turns', 400, C.olive, '@chat']];
+  // step 8: two rules, and the twenty runs with the new prompt
   S[8] = function () {
-    var s = '', X = 96, bx = 440, u = .36, y = 206, H = 66;
-    s += t.paper(X, 104, 1088, 440, 'One call for Kate', NAVY, { on: 0, now: ['1@call'] }) + part(text(X + 1064, 147, 'Example sizes, in tokens', { a: 'end', c: 'k' }), KP({ on: 0 }));
-    PARTS.forEach(function (q, i) { var o = { on: 2, now: ['2' + q[3]], wait: L(2, q[3]) + (i === 3 ? 250 : 0) }; s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 35) + '" width="1064" height="54" rx="8"/>' + text(X + 30, y, q[0]) + '<rect x="' + bx + '" y="' + (y - 24) + '" width="' + q[1] * u + '" height="34" rx="6" fill="' + q[2] + '"/>' + text(bx + q[1] * u + 16, y, q[1].toLocaleString('en-US'), B), KP(o)); y += H; });
-    s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 35) + '" width="1064" height="54" rx="8"/>' + text(X + 30, y, 'The question of Kate'), KP({ on: 2, now: ['2@question', '4@guess', 5], wait: '@question' })) + part(label(0, y - 8, '?', null, { left: bx }), { on: 4, now: ['4@guess', 5], wait: '@guess' });
-    s += t.ltag('Together about 2,700 tokens', X, 594, { on: 3, now: ['3@tokens'], wait: '@together' }) + t.txt(500, 602, 'About 10?  270?  1,350?', { on: 5, wait: '@many' }, B);
-    return { s: s };
+    var s = '', X = 96, V = 532, Z = 652, y = 104, H = 262, rr = function (x, i, ok, a, o) { var yy = y + 146 + i * 42; return (ok ? t.ok : t.no)(x + 40, yy - 8, o) + t.txt(x + 64, yy, a, o); };
+    s += t.paper(X, y, V, H, 'A rule without a reason', RED, { on: 2, wait: 0, now: ['2@rule'] }) + t.txt(X + 26, y + 98, 'Do not promise refunds.', { on: 2, wait: '@promise' }, B);
+    s += rr(X, 0, 1, 'Refunds', { on: 2, wait: '@covers' }) + rr(X, 1, 0, 'Payment dates', { on: 2, wait: '@nothing' }) + rr(X, 2, 0, 'A case that is not in the list', { on: 2, wait: '@nothing+250' });
+    s += t.paper(Z, y, V, H, 'A rule with its reason', '#7FA487', { on: 0, now: ['1@reason', '3@reason'] }) + t.txt(Z + 26, y + 98, 'Only from the policy, <tspan style="font-weight:650">because fees change.</tspan>', { on: 1, wait: '@policy' });
+    s += rr(Z, 0, 1, 'Refunds', { on: 3, wait: '@helps' }) + rr(Z, 1, 1, 'Payment dates', { on: 3, wait: '@helps+300' }) + rr(Z, 2, 1, 'A case that is not in the list', { on: 3, wait: '@dates' });
+    s += t.win(X, 396, 700, 214, 'The new prompt, 20 times', 'qwen', { on: 4, now: ['4@prompt'], wait: '@prompt' }) + k.w8.two(X + 24, 488);
+s += k.work.pr(828, 396, 356, 214, 'New prompt', 59, { on: 6, now: ['6@pull'], wait: '@kate' }) + t.txt(852, 492, 'Prompt with rules', { on: 6, wait: '@pull' }, B) + t.txt(852, 534, '<tspan style="font-weight:650;fill:#4C7A57">+ 9 lines</tspan>', { on: 6, wait: '@request' }) + t.txt(852, 576, '<tspan style="font-weight:650;fill:#8E4636">− 1 line</tspan>', { on: 6, wait: '@request+200' });
+    return { s: s, dy: 6 };
   };
 
+  // step 9: the context window fills from top to bottom
   S[9] = function () {
-    var s = '', X = 96, W = 1084, u = W / 2710, Y = 166, x = X, cols = [[600, C.blue, 'Briefing'], [1500, C.plum, 'Policy'], [600, C.olive, 'Chat']];
-    cols.forEach(function (q) { s += t.block(x, Y, q[0] * u - 3, 74, q[2], q[1], { on: 0, now: ['3@rest'] }); x += q[0] * u; });
-    s += t.bar(x, Y, 4, 74, NAVY, { on: 0 }) + t.txt(X, 140, 'One call for Kate: about 2,710 tokens', { on: 0 }, B);
-    s += part(label(1060, 292, 'The question: about 10', [x + 2, Y + 76], { from: [x + 2, 272], right: 1184 }), { on: 1, now: ['1@ten', '2@one'], wait: '@about' }) + t.txt(900, 344, 'Under 1%', { on: 2, wait: '@under' }, B);
-    s += t.ltag('Your code chose all the rest', X, 292, { on: 3, now: ['3@code'], wait: '@chose' });
-    s += [['Never changes', 'the briefing, the policy', C.blue, '@first'], ['Changes', 'the chat', C.olive, '@first'], ['Last', 'the question', NAVY, '@last']].map(function (q, i) { return t.card(X + i * 371, 376, 342, [q[0], q[1]], { on: 5, now: [i < 2 ? '5' + (i ? '@change' : '@never') : '5@last'], wait: i < 2 ? L(5, i ? '@change' : '@never') : '@last' }, q[2]); }).join('') + t.ar('M' + (X + 346) + ',423 h7', [X + 366, 423], { on: 5, wait: '@change' }) + t.ar('M' + (X + 717) + ',423 h7', [X + 737, 423], { on: 5, wait: '@last' });
-    s += t.srow(X - 12, 536, 660, 'ok', 'Better answers after long documents (Anthropic)', { on: 6, now: ['6@better'], wait: '@better' }) + t.srow(X - 12, 588, 660, 'ok', 'Cheaper: the provider uses the fixed start again', { on: 7, now: ['7@cheaper'], wait: '@cheaper' });
-    s += t.card(850, 505, 334, ['Not in the window?', 'It does not exist'], { on: 8, now: [8], wait: '@window' }, C.red);
-    return { s: s };
+    var s = '', X = 640, W = 544, Y = [178, 284, 390, 496], M = [['System prompt', 'The four parts', 4, '@system', '#8DA3C4'], ['Policy', 'The section about late fees', 4, '@policy', '#84749B'], ['The chat so far', 'The last messages', 5, '@chat', '#8E9F66'], ['The question', 'Why was I charged a late fee?', 5, '@question', NAVY]];
+    // what the model sees is a box of glass that your code fills in each call
+    var L = when, d = k.d3({ id: 'k9', P: { x: X + W / 2 - 2, y: 360, rx: -7, ry: -13 }, W: W - 16, H: 496, g: { d: 96 }, cam: [2400, '60% 40%'], title: 'Context window: one call', items: M.map(function (m, i) {
+      return { k: 'm' + i, t: m[0], sub: m[1], w: W - 82, h: 86, c: ['violet', 'sand', 'mint', 'sky'][i], f: { d: 56, r: 16 }, x: 0, y: -150 + i * 101, z: -14, up: 200, path: [[m[2], 'drop', L(m[2], m[3], 200), 760]] }; }).concat([{ k: 'only', t: 'Only the text of this call', w: W - 82, h: 64, c: k.PALE, f: { d: 40, r: 16 }, x: 0, y: 0, z: -14, path: [[1, 'slide', L(1, '@text', 200), 700], [4, 'out', 0]], dx: -260 }]),
+      more: { 6: function (mv) { if (mv) k.studio.glow('k9Gr', true, L(6, '@text', 0), 1700); } } });
+    s += d.s;
+    s += t.block(300, 250, 190, 120, 'Your code', t.SKY[0], t.SKY[1], { on: 1, now: ['1@code', '3@code'], wait: '@code' }, 'code') + t.ar('M502,310 H608', [620, 310], { on: 1, now: ['3@puts'], wait: '@sends' }) + t.mid(560, 294, 'sends', { on: 1, wait: '@sends' });
+    s += t.duo(96, 440, 236, 'Database', 'Stays outside', { on: 2, now: ['2@database'], wait: '@database' }, RED) + t.duo(352, 440, 256, 'An earlier chat', 'Is forgotten', { on: 2, now: ['2@earlier'], wait: '@earlier' }, RED);
+    s += t.who('Kate', 176, 340, 1.2, { on: 0, now: [] }) ;
+    s += t.duo(96, 546, 512, 'Not in this text?', 'Then the model does not know it', { on: 6, now: ['6@fact'], wait: '@fact' }, RED);
+    return { s: s, dy: 2, go: d.go };
+  };
+
+  // step 10: the section says nothing about refunds
+  S[10] = function () {
+    var s = '', X = 96, W = 560, Z = 690, V = 494;
+    s += t.paper(X, 108, W, 260, 'Section 40 of the policy', '#84749B', { on: 0, now: ['3@section', '4@section'] }) + t.txt(X + 26, 206, 'The late fee is $25.', { on: 0, now: ['1@fee'] }) + t.txt(X + 26, 244, 'It is charged 5 days after the due date.', { on: 0 });
+    s += part(k.slot(X + 26, 312, W - 52, 'Refunds: no word about them'), KP({ on: 3, off: '4@adds', wait: '@nothing' })) + part('<rect x="' + (X + 14) + '" y="272" width="' + (W - 28) + '" height="80" rx="8" fill="#EAF1E8"/>' + text(X + 26, 304, 'A customer can ask a human agent for') + text(X + 26, 338, 'a refund of one late fee each year.'), KP({ on: 4, now: ['4@rule', '5@rule'], wait: '@adds' }));
+    s += t.win(Z, 108, V, 260, 'First answers, 20 times', 'qwen', { on: 1, wait: '@twenty', now: ['1@answers'] }) + msg(Z + 18, 178, ['Our policy does not allow', 'refunds of this fee.'], { on: 2, now: ['2@refund'], wait: '@policy' }, { fill: '#F6E9E3' }) + t.txt(Z + 24, 308, 'More than half: “no refund”', { on: 2, wait: '@half' }, t.BAD) + t.txt(Z + 24, 346, 'The model filled the gap', { on: 3, wait: '@filled' });
+    s += t.ar('M376,380 V400', [376, 412], { on: 5, wait: 0 }, NAVY, { a: 90 }) + t.win(X, 420, 700, 190, 'With the new sentence, 20 times', 'qwen', { on: 5, now: ['5@twenty#2'], wait: 0 }) + t.runs(X + 26, 512, 'vvvvvvvvvvvvvvvvvvvv', 10, { v: [5, '@twenty#2'] }) + t.txt(X + 536, 544, '20 of 20', { on: 5, wait: '@answers' }, t.G);
+    s += t.duo(824, 420, 360, 'First', 'Find the missing fact', { on: 6, now: ['6@fact'], wait: '@look' }, NAVY, 0, { on: 6, wait: '@missing' }) + t.duo(824, 528, 360, 'Then', 'Write a longer prompt', { on: 6, now: [], wait: '@before' }, '#8793AC', 0, { on: 6, wait: '@longer' });
+    return { s: s, dy: 4 };
+  };
+
+  // step 11: the sizes on one scale
+  S[11] = function () {
+    // one call as a tray of glass: the length of each block is its number of tokens, so the question is only a thin slice
+    var s = '', X = 96, L = when, u = .376, P = [['System prompt', 600, 'violet', '@system', '600'], ['Policy, three sections', 1500, 'sand', '@policy', '1,500'], ['The chat so far', 600, 'mint', '@chat', '600']], at = -1040 / 2 + 6, H = 138;
+    var items = P.map(function (q, i) { var w = q[1] * u; at += w; return { k: 'b' + i, t: q[0], sub: q[4], w: w - 6, h: H, c: q[2], f: { d: 60, r: 14 }, x: at - w / 2, y: 24, z: -12, up: 190, path: [[2, 'drop', L(2, q[3], 150), 760]] }; });
+    items.push({ k: 'q', t: '', w: 7, h: H, c: 'blue', f: { d: 60, r: 3 }, x: at + 5, y: 24, z: -12, path: [[4, 'drop', L(4, '@ten', 200), 700]] });
+    var d = k.d3({ id: 'k11', P: { x: 640, y: 236, rx: -13, ry: 0 }, W: 1064, H: 232, g: { d: 78 }, items: items, title: 'One call: example sizes, in tokens', cam: [2600, '50% 30%'] }); s += d.s;
+    s += t.duo(652, 388, 532, 'The question', 'About 10, less than 1%', { on: 3, now: ['3@question', '4@ten'], wait: '@guess' }, NAVY, t.BAD, { on: 4, wait: '@ten' }) + part(label(0, 412, '?', null, { left: 1130 }), { on: 3, off: '4@ten', now: ['3@question'], wait: '@many' }) + t.ar('M1146,384 V372', [1146, 362], { on: 4, wait: '@ten' }, NAVY, { a: -90 });
+    s += t.duo(X, 388, 532, 'Your code sends the other 99%', 'The answer depends on this part', { on: 5, now: ['5@code'], wait: '@code' }, NAVY, 0, { on: 5, wait: '@depends' }) + t.duo(X, 510, 1088, 'Context engineering', 'What goes into each call, and in what order', { on: 6, now: ['6@context'], wait: '@context' }, '#7FA487', {}, { on: 6, wait: '@context+500' });
+    return { s: s, dy: 4, go: d.go };
   };
 })();

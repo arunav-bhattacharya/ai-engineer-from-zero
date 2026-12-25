@@ -2,15 +2,15 @@
  "slug": "w01d8-concept",
  "lesson": "w01d8",
  "title": "Prompts and context in one picture",
- "claim": "Brief the model like a new colleague, send only what helps, and check the values of each reply.",
- "idea": "The support bot of Pay River promises Kate a refund that does not exist, because its prompt has only one line. A new colleague at a service desk makes the same mistake when nobody tells her the rules. The briefing, the papers on her desk and the form that she fills in are the prompt, the context window and the schema.",
+ "claim": "Brief the model like a new colleague, send only the text that helps, and check the values of each reply in your code.",
+ "idea": "The support bot of Pay River asks a customer which company he means, because its prompt has only one line. The service desk comes one time: a new colleague without rules is no help either, and a briefing, one page and a form repair it. After that, the story is only the work of Kate, a developer: she writes the prompt, chooses the text of the call, sends a schema and checks the values.",
  "map": [
   [
    "The model",
    "The new colleague"
   ],
   [
-   "The prompt",
+   "The system prompt",
    "The briefing of her boss"
   ],
   [
@@ -18,284 +18,310 @@
    "The papers on her desk"
   ],
   [
-   "An old copy of the policy",
-   "The old price list in the pile"
-  ],
-  [
    "The JSON schema",
    "The paper form"
   ],
   [
-   "The check in code",
-   "The bill number is looked up"
+   "The check in the code",
+   "The boss looks up the bill number"
   ]
  ],
  "limits": [
-  "A person remembers yesterday. The model does not, and step 7 says it.",
-  "The fees and the token counts are the examples of the page.",
-  "A provider that allows only fitting tokens has no partner at the desk; step 15 shows it flat."
+  "The service desk is in steps 3 to 5. All other steps show software.",
+  "A person remembers yesterday, and the model does not: step 8.",
+  "Pay River, its policy and its bills are invented for the course. The counts and answers are real runs of qwen3.5:4b on our computer. The issue and the token sizes of step 10 are examples.",
+  "How a provider allows only fitting tokens is on the page, in Go deeper."
  ],
- "poster": "12.4",
+ "poster": "15.4",
  "say": {
   "JSON": "J S O N"
  },
- "fine": ["briefing"],
+ "fine": [
+  "briefing",
+  "coding",
+  "engineering"
+ ],
+ "view": {
+  "analogy": [
+   4,
+   6
+  ],
+  "where": [
+   2,
+   14,
+   17
+  ],
+  "job": [
+   7,
+   16
+  ],
+  "when": [
+   17
+  ],
+  "dos": [
+   18
+  ],
+  "hard": {
+   "the model knows only the text of this call": [
+    3,
+    9,
+    10
+   ],
+   "more text can be worse": [
+    12,
+    13
+   ],
+   "a schema fixes the fields of the reply": [
+    14,
+    15
+   ],
+   "a right form can hold a wrong value": [
+    16
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
  "steps": [
   {
-   "title": "A refund that does not exist",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "Kate with a phone, the chat of the support bot, the late fee, the false promise. At the right: no rule for a refund.",
+   "title": "The bot that knows nothing",
+   "picture": "A customer with a phone, and a solid letter box with a small window. Only one short note is in the window. The name, the rules and the fees of the company fly to the slot, hit the closed flap and fall to the floor. Then the flap opens, and they go in.",
+   "open": {
+    "problem": "A support bot knows only the text that your app sends to the model. What nobody sends, it does not know.",
+    "topic": "Prompt and context",
+    "promise": "You learn what to write, which facts to send, and how to check each reply."
+   },
    "lines": [
-    "Kate pays her bills with a company named Pay River, and she asks its support bot about a late fee.",
-    "The bot says sorry, and it promises her a refund.",
-    "But the company has no such refund.",
-    "The bot worked well in every demo, and it got the question of Kate correctly.",
-    "The app showed no error.",
-    "So why did it promise something that does not exist, and what must your code send to prevent that?",
-    "Keep that question in mind."
+    "A customer asks the support bot of your company: why must I pay a late fee?",
+    "An AI model writes the answers, and it asks back: which company do you mean?",
+    "It is the bot of your company, but nobody told it the name, the rules or the fees.",
+    "All of this is in your files, but none of it got to the model, and no error came.",
+    "So the customer gets no help, and your team gets one more angry call.",
+    "A model knows only what you send: the context. The instructions in it are the prompt.",
+    "In this video, you learn what to write, which facts to send, and how to check each reply."
    ]
   },
   {
-   "title": "A prompt of one line",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The one-line prompt goes to the model. The empty places of the rules, filled with guesses.",
+   "title": "The bot does not know us",
+   "picture": "An issue on GitHub: the support bot is no help. Beside it the chat, in which the bot asks for the name of the company, and the log with no error.",
    "lines": [
-    "A teammate wrote the prompt of this bot in one line: answer customer questions.",
-    "A prompt is the text that you send to the model.",
-    "This one did not give the rules, so the model guessed them."
+    "Kate is a developer at Pay River, a company where people pay their bills in an app.",
+    "This morning, this problem waits for her as an issue on GitHub.",
+    "Kate looks into the log of the app, and she finds no error.",
+    "So she must see which words the app sends to the model."
+   ]
+  },
+  {
+   "title": "One line in the repository",
+   "picture": "The editor with the prompt file: one line. Then a terminal with twenty answers to the same question.",
+   "lines": [
+    "Kate opens the code and searches for the prompt, the text that the app sends to the model.",
+    "A teammate wrote it in one line: answer customer questions.",
+    "It says nothing about the rules of the company.",
+    "Kate asks a small model the same question twenty times, with only this line.",
+    "Not one answer names the late fee, and six answers ask which company it is.",
+    "The model cannot know it, because nobody told it."
    ]
   },
   {
    "title": "A new colleague, no rules",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "A service desk. The new colleague, her boss with one sentence, a customer, the promise.",
+   "picture": "3D: a service desk. The new colleague, her boss with one sentence, a customer, and an answer that helps nobody.",
    "lines": [
     "A person can make the same mistake.",
     "A new colleague starts today at the service desk of a company.",
     "Her boss says only: answer the customers.",
     "A man comes in, and he asks why he must pay a late fee.",
     "She wants to help him, but nobody told her the rules.",
-    "So she is friendly, and she promises him the money back."
+    "So she says: please ask the company that sent you the bill."
    ]
   },
   {
-   "title": "Give a briefing",
-   "beat": "SHOW",
-   "shows": "Both",
-   "picture": "The colleague at her desk. At the right the briefing grows, one row for each part.",
+   "title": "A briefing, one page, a form",
+   "picture": "3D: the same desk, the next morning. The boss brings a briefing, one page with the fees and a form.",
    "lines": [
-    "Treat the model like a new colleague who is smart, and who knows nothing about your company.",
-    "Give a briefing.",
-    "Say who the model acts as, what the task is, which rules apply, and what form the answer has.",
-    "Then add an example, and the data for this call."
+    "The next morning, her boss does it better, and he gives her three things.",
+    "The first is a briefing: what her job is, and which rules she must follow.",
+    "The second is one page with the current fees.",
+    "The third is a form, with boxes for the reason, the bill number and the amount.",
+    "Now she gives the right fee, and the billing team can read her form.",
+    "Her boss still looks up each bill number, because a full box can hold a wrong number."
    ]
   },
   {
-   "title": "Each rule has a reason",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two rules side by side: a bare one covers one case, one with a reason covers more. A colleague reads the prompt.",
+   "title": "The same in the app",
+   "picture": "A table that fills row by row: colleague and model, briefing and system prompt, papers and context window, form and schema, look-up and check.",
    "lines": [
-    "Give each rule its reason.",
-    "\"Do not promise refunds\" covers refunds and nothing else.",
-    "\"Answer only from the policy, because fees change\" also helps in cases that you did not list.",
-    "Then show the prompt to a colleague who does not know the task.",
-    "Each question of that person is a place where the model must guess."
+    "The support bot needs the same things, so give each part its place.",
+    "The colleague is the model.",
+    "The briefing is the system prompt: the fixed instructions at the top of each call.",
+    "The papers on her desk are the context window: all the text that the model sees in one call.",
+    "The form is a schema: it says which fields the reply must have.",
+    "And the boss who looks up the number is a check in your code.",
+    "From here on, look only at the app."
    ]
   },
   {
-   "title": "One window for all the text",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "At the left what the model does not see. At the right the context window with its text, and the tokens.",
+   "title": "Write the briefing",
+   "picture": "The editor: the old line goes out in red, and the new system prompt comes in, part by part.",
    "lines": [
-    "The model sees only what your code sends in one call.",
-    "It does not see your app, your database or an earlier chat.",
-    "All the text of the call stands in one place, the context window.",
-    "Its size is counted in tokens, which are small pieces of text."
+    "Kate takes out the one line and writes a system prompt with four parts.",
+    "The first part is the role: you answer customers of Pay River.",
+    "The second part is the task: two sentences, so that the customer knows what to do next.",
+    "The third part is the rules: answer only from the policy, because fees change.",
+    "The policy is a long text with all rules and fees of the company, in forty sections.",
+    "And if the policy has no answer, say so, and offer a person.",
+    "The fourth part is the format: plain text, and no lists."
    ]
   },
   {
-   "title": "The papers on her desk",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The service desk. Each paper on the desk is a part of the window. The cupboard. Then the difference: memory.",
+   "title": "Give each rule its reason",
+   "picture": "Two columns: a rule without a reason covers one case, a rule with its reason covers three. Then the twenty runs with the new prompt.",
    "lines": [
-    "Compare it with the service desk.",
-    "The colleague answers from her papers: the briefing, the policy and the letter of the customer.",
-    "A paper in the cupboard does not help her.",
-    "But one thing is different.",
-    "She remembers her talks from yesterday, and the model does not.",
-    "So your code puts all the papers on the desk again, for every call."
+    "Look at the rule about the policy again, because it has a reason in it.",
+    "A short rule, do not promise refunds, covers refunds and nothing else.",
+    "The rule of Kate has a reason, so it also helps with payment dates, which she did not list.",
+    "She sends this prompt with the section about the late fee, and asks the same question again.",
+    "Now all twenty answers name the right fee, twenty-five dollars.",
+    "The change is only text, but it changes what the bot does, so Kate opens a pull request."
+   ]
+  },
+  {
+   "title": "Everything that the model sees",
+   "picture": "At the left your code with the pieces. At the right the context window, which fills from top to bottom. The database and the old chat stay outside.",
+   "lines": [
+    "The model sees only the text that your code sends in this call.",
+    "It does not see the database, and it does not remember an earlier chat.",
+    "So your code puts all of it into the context window, each time again.",
+    "First the system prompt, and then the parts of the policy that this question needs.",
+    "Then the chat so far, and the new question of the customer at the end.",
+    "If a fact is not in this text, it does not exist for the model."
+   ]
+  },
+  {
+   "title": "One fact is missing",
+   "picture": "The section of the policy at the left, one sentence. At the right twenty answers: more than half say no refund. Then one more sentence on the page, and twenty answers with the rule.",
+   "lines": [
+    "The fee is right in all twenty answers, but Kate finds a new problem in them.",
+    "More than half of them say that the policy allows no refund.",
+    "But this section says nothing about refunds, so the model filled the gap with its own words.",
+    "Kate asks the support team, and adds their rule to the section: one refund each year.",
+    "She asks twenty times again, and now all twenty answers give this rule.",
+    "So look for a missing fact first, before you write a longer prompt."
    ]
   },
   {
    "title": "How large is the question?",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The parts of the call stand one below the other, with bars on one scale. The place of the question stays open.",
+   "picture": "The parts of one call with bars on one scale. The place of the question stays open until the answer.",
    "lines": [
-    "Take the call for Kate, with example sizes.",
-    "It holds the briefing, three sections of the policy, the chat so far and her question.",
-    "Together, that is about two thousand seven hundred tokens.",
-    "Pause, and make a guess.",
-    "How many of them are the question?"
+    "Take one call with example sizes, in tokens, which are small pieces of text.",
+    "The system prompt has six hundred, the policy fifteen hundred, and the chat six hundred.",
+    "Pause, and make a guess: how many tokens is the question?",
+    "About ten, and that is less than one percent.",
+    "All the rest comes from your code, so the answer depends most on what your code sends.",
+    "To choose this text well is a skill, and its name is context engineering."
    ],
    "more": {
-    "4": 2.3
+    "3": 2.3
    }
   },
   {
-   "title": "The question goes last",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The same parts in one long bar: the question is a thin line at the end. The order, and its two reasons.",
+   "title": "More text can be worse",
+   "picture": "Forty sections go into the window. An old line with a second fee stands between them. The twenty answers with two fees.",
    "lines": [
-    "About ten.",
-    "That is under one percent.",
-    "Your code chose all the rest, so your code decides most of the answer.",
-    "The order matters too.",
-    "Put the parts that never change first, and the question last.",
-    "Anthropic reports better answers when the question stands after long documents.",
-    "The fixed start is also cheaper, because a provider can use its work on that start again.",
-    "If a fact is not in the window, it does not exist for the model."
-   ]
-  },
-  {
-   "title": "Forty sections to be safe",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "Forty small pages fill the window. The answer gets worse.",
-   "lines": [
-    "After the false refund, your team wants to be safe.",
-    "So the code now sends all forty sections of the fee policy.",
-    "The right rule is surely in the text, and still the answer can get worse."
-   ]
-  },
-  {
-   "title": "Longer input, more mistakes",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "Two reasons: the length, and two fees that do not agree. Kate gets two answers.",
-   "lines": [
-    "One reason is the length.",
-    "A test of eighteen models found more mistakes as the input grew, even on simple tasks.",
-    "Another reason is a conflict.",
-    "An old copy of the policy says thirty-five dollars, and the new rule says twenty-five.",
-    "The model cannot tell which one is current, so Kate can get two different fees."
-   ]
-  },
-  {
-   "title": "A pile of old papers",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The service desk with a high pile. The old price list. The boss takes the pile away and leaves one page.",
-   "lines": [
-    "At the service desk, this is a pile of forty papers.",
-    "The colleague reads and reads, and the customer waits.",
-    "Between the new papers, she finds an old price list.",
-    "Now she has two fees, and she cannot see which one is right.",
-    "Then her boss takes the pile away, and he leaves only one page.",
-    "With this page, she gives the right fee in one minute."
+    "To be safe, a teammate wants to send all forty sections of the policy in each call.",
+    "Each token costs money and time, but that is not the only problem.",
+    "One old section says that the late fee is thirty-five dollars, and the new one says twenty-five.",
+    "Kate tests this too: twenty times the same question, with both fees in the text.",
+    "Nineteen answers say twenty-five, and one answer says thirty-five.",
+    "And no answer says that the policy has two different fees."
    ]
   },
   {
    "title": "Send only what helps",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "Forty sections become one. The answer is right. The size of the call before and after.",
+   "picture": "Forty sections become one. The size before and after, and the right answer.",
    "lines": [
-    "Each token also costs money and time, on every call.",
-    "The question of Kate needs only section forty.",
-    "So the code sends that one section, and the answer is right again.",
-    "Send the text that helps with this question, and leave the rest out."
+    "The question about the late fee needs only section forty.",
+    "So the code sends this one section, and leaves out the other thirty-nine.",
+    "Now the policy in the call is forty times smaller.",
+    "Kate asks ten times with only this section, and all ten answers are right.",
+    "Kate picked this section by hand.",
+    "With thousands of pages, a search must find it, and the lesson RAG in one picture shows that."
    ]
   },
   {
-   "title": "Now code reads the reply",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "The message of Kate becomes three fields for the billing team. Then replies with a missing or a renamed field.",
+   "title": "Now your code reads the reply",
+   "picture": "A ticket goes in. Three replies with different field names come out, and the code of the billing team stops.",
    "lines": [
-    "Next, the bot sorts the message of Kate for the billing team.",
-    "Now your code reads the reply, and not a person.",
-    "It needs a label, a bill number and an amount.",
-    "You can ask for JSON in the prompt, and that works most of the time.",
-    "But sometimes the reply leaves out a field, or gives it a different name.",
-    "If this happens one time in fifty, it happens many times a day."
+    "The bot gets a second job: it sorts tickets, the written messages of customers.",
+    "The program of the billing team reads these replies, and not a person.",
+    "It needs a label, the bill number and the amount, each time under the same name.",
+    "Kate asks for JSON in the prompt, a text form with names and values that code can read.",
+    "In twenty replies, the label has five forms, such as billing dispute and dispute.",
+    "And each reply has extra marks around the JSON, so the code of the billing team stops."
    ]
   },
   {
-   "title": "A schema for the reply",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "The schema beside the reply, line by line. The check, three tries, a person.",
+   "title": "Send a schema with the request",
+   "picture": "The editor with the class Triage, field by field. The reply that fits. Three tries, then a person.",
    "lines": [
-    "So send a schema with the request.",
-    "A schema describes the exact shape of the reply: the name of each field, and its type.",
-    "The model can then write only text that fits this shape.",
-    "Your code still checks each reply against the same schema.",
-    "If a reply is wrong, the code asks again, three times at most.",
-    "Then a person takes the case.",
-    "The schema is a contract between the model and your code."
+    "So Kate writes the form as a small Python class, with one line for each field.",
+    "The label must be one of four words, and the amount must be a number.",
+    "Her code makes a JSON schema from this class: a description of the fields and their types.",
+    "The schema goes with the request, and the model can write only text that fits it.",
+    "Kate sends the ticket ten times, and all ten replies have the same fields and the same label.",
+    "The code still checks each reply, asks again three times at most, and then calls a person."
    ]
   },
   {
-   "title": "A form with boxes",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "The service desk and the form. Each box is a field. One box has a wrong number.",
+   "title": "A right form, a wrong bill",
+   "picture": "The ticket with a wrong number, the reply with three ticks, and the table of bills with no such number.",
    "lines": [
-    "At the service desk, a schema is a paper form.",
-    "It has one box for the reason, one for the bill number, and one for the amount.",
-    "The colleague fills in each box, and the billing team finds everything in its place.",
-    "But a full box can still hold a wrong number."
+    "One customer types a wrong bill number in the message, with two digits in the wrong place.",
+    "The model copies this number into the reply.",
+    "Each field has the right name and the right type, so the schema says yes.",
+    "But the database has no bill with this number.",
+    "So the code of Kate looks up the bill, and it checks that the amount is above zero.",
+    "Remember it like this: a schema checks the shape, and your code checks the values."
    ]
   },
   {
-   "title": "Perfect shape, wrong value",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The reply with green ticks for the shape. The list of bills does not have this number.",
+   "title": "Which part do you need?",
+   "picture": "Three questions from top to bottom, with the choice for each at the right.",
    "lines": [
-    "Now a reply comes back, and each field has the right name and the right type.",
-    "Can your code trust it?",
-    "Not yet.",
-    "The reply gives a bill number, but no bill with that number exists.",
-    "The shape is perfect, and the value is wrong.",
-    "A schema cannot see this, because it knows only the shape."
+    "A support bot, a script that sorts tickets and a coding assistant all send such calls.",
+    "For each call, start with three questions.",
+    "Is the same rule true for each call? Then it belongs in the system prompt.",
+    "Does the answer need a fact of your company? Then your code puts this fact into the call.",
+    "Does a program read the reply? Then send a schema, and check the values.",
+    "If a person reads the reply, plain text is enough.",
+    "And for one quick question about public things, one clear sentence is enough."
    ]
   },
   {
-   "title": "Your code checks the values",
-   "beat": "HOW",
-   "shows": "Flat",
-   "picture": "Two checks in code before the action. Then the two jobs side by side.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four things to do, four things not to do, each with its reason.",
    "lines": [
-    "So your code does one more check before it acts.",
-    "Does this bill exist?",
-    "Is the amount above zero?",
-    "These are normal checks, and you know them from other code.",
-    "A schema checks the shape.",
-    "Your code checks the values."
+    "Keep the prompt in the repository, because then your team can see each change.",
+    "Test each change with the same questions, many times, because one good answer is no proof.",
+    "Give each rule its reason, because it then helps in more cases.",
+    "Put the question after long documents, because Anthropic reports better answers this way.",
+    "Do not send all the text that you have, because old text can disagree with new text.",
+    "Do not mix the words of a customer with your rules. Put a tag before and after them.",
+    "Do not act on a value with no check, because a right form can hold a wrong value.",
+    "And do not ask again without a limit, because each try costs money."
    ]
   },
   {
-   "title": "Four things to remember",
-   "beat": "TAKEAWAY",
-   "shows": "Both",
-   "picture": "Kate, and the list of four things. Then the two runs to compare.",
+   "title": "The whole picture, and your turn",
+   "picture": "The full call one time: system prompt, policy, chat and question go to the model. The reply goes through the schema and the check of the values.",
    "lines": [
-    "The bot promised a refund because its prompt had one line, and no rules.",
-    "The model filled the gaps with guesses.",
-    "So write the prompt like a briefing, with a reason for each rule.",
-    "Send only the text that helps with this question.",
-    "Ask for a reply in a fixed shape, and then check the values in your own code.",
-    "Now go to the page, and run the bot with the one-line prompt.",
-    "Then give it the full briefing, and compare the two answers."
+    "Look at one full call.",
+    "Your code puts the briefing, the right facts, the chat and the question into the context window.",
+    "The model reads only this text and writes a reply.",
+    "The schema checks the shape, your code checks the values, and then the app acts.",
+    "Now open a project of your own with a prompt in it, and print the full text of one call.",
+    "Mark each rule without a reason, and each piece of text that this question does not need."
    ]
   }
  ]

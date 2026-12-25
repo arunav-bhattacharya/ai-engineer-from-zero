@@ -2,7 +2,7 @@
  "id": "w01d8",
  "title": "Prompts and context in one picture",
  "minutes": 35,
- "goal": "By the end, you can brief a model well, list what fills its context window, and get JSON that your code can trust.",
+ "goal": "By the end, you can write a prompt with rules, choose what goes into one call, get JSON that your code can trust, and decide which of these parts a call needs.",
  "guess": {
   "q": "One support call holds system rules, three policy sections, some chat history and the question of the customer: about 2,710 tokens in all. How many of those tokens are the question?",
   "options": [
@@ -50,18 +50,31 @@
  ],
  "sections": [
   {
-   "h": "A prompt is a briefing",
-   "q": "Why does the bot promise a refund that does not exist?",
-   "body": "Nobody told it the rules. Kate pays her bills with PayRiver, a made-up bill-payment company, and she asks the support bot about a late fee. A teammate wrote the prompt for the bot in one line: \"Answer customer questions.\" The bot says sorry and promises a refund. PayRiver has no such rule.\n\nThe one-line prompt worked in every demo. But the model did not know your rules, your reader or your format, so it guessed all three. It is stateless (w01d3), and it reads only what your code sends in one call.\n\nSo brief it. [The prompting guide of Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) says: treat the model like a smart new hire who does not know your norms yet. A good prompt is the briefing for that person. It has these parts, in this usual order:\n\n1. Role: one line on who the model acts as.\n2. Task: what to do, and for whom. \"Answer in two sentences, so that the customer knows what to do next.\"\n3. Rules: the limits that you care about, each with its reason.\n4. Format: the shape of the reply, such as plain text or JSON.\n5. Examples: one or more solved cases, in tags.\n6. Data: the documents and the question for this call, in tags such as `<policy>`.\n\n**Give each rule its reason.** \"Answer only from the policy, because fees change\" also helps with cases that you never listed. A bare \"Do not promise refunds\" covers refunds, and nothing else.\n\nThen show the prompt to a colleague who knows little about the task. If the colleague has questions, the model has the same questions, and it answers them with guesses.",
+   "h": "One line is not enough",
+   "q": "Why does the bot not know for which company it works?",
+   "body": "Nobody told it. The prompt, the text that the app sends to the model, has one line: \"Answer customer questions.\"\n\nWith only this line, we asked `qwen3.5:4b` the question of the customer 20 times:\n\n| What the 20 answers say | Count |\n|---|---|\n| The late fee of PayRiver | 0 |\n| \"I do not have access to your account\", or nearly the same | 12 |\n| A question back: which company or service? | 6 |\n| Only general advice about late fees | 2 |\n\nThe one-line prompt worked in every demo, because nobody asked about PayRiver there. The model is stateless (w01d3), and it reads only what your code sends in one call.",
+   "refs": [
+    {
+     "title": "Prompt engineering (OpenAI docs)",
+     "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+     "kind": "docs"
+    }
+   ],
+   "steps": [
+    1,
+    6
+   ],
+   "still": "6.97",
+   "next": "What does a good prompt tell the model?"
+  },
+  {
+   "h": "Write the briefing",
+   "q": "What does a good prompt tell the model?",
+   "body": "It tells the model what a new colleague must know. [The prompting guide of Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) says: treat the model like a smart new hire who does not know your norms yet. Use these parts, in this usual order:\n\n1. Role: one line on who the model acts as.\n2. Task: what to do, and for whom. \"Answer in two sentences, so that the customer knows what to do next.\"\n3. Rules: the limits that you care about, each with its reason.\n4. Format: the shape of the reply, such as plain text or JSON.\n5. Examples: one or more solved cases, in tags.\n6. Data: the documents and the question for this call, in tags such as `<policy>`.\n\nA tag marks where a text starts and ends. So the model can see which words are data:\n\n```\n<policy>\nSection 40: the late fee is $25. It is charged 5 days after the due date.\n</policy>\n```\n\n**Give each rule its reason.** \"Answer only from the policy, because fees change\" also helps with cases that you never listed. A bare \"Do not promise refunds\" covers refunds, and nothing else.\n\nWe sent `SYSTEM` from `w01/prompt_parts.py` with Section 40, and asked the same question 20 times. All 20 answers name the fee of $25 and the five days. 18 of them also offer a human agent.\n\nThen show the prompt to a colleague who knows little about the task. If the colleague has questions, the model has the same questions, and it answers them with guesses.",
    "refs": [
     {
      "title": "Prompting best practices (Claude docs)",
      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
-     "kind": "docs"
-    },
-    {
-     "title": "Prompt engineering (OpenAI docs)",
-     "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
      "kind": "docs"
     }
    ],
@@ -75,17 +88,17 @@
     ],
     "expect": "The one-line version often runs longer, or it offers help that the policy does not mention. The full briefing gives two sentences with the $25 fee and the 5-day rule."
    },
-   "next": "What else does the model read in one call?",
    "steps": [
-    1,
-    5
+    7,
+    8
    ],
-   "still": "4.7"
+   "still": "8.97",
+   "next": "What else does the model read in one call?"
   },
   {
    "h": "Everything the model sees",
    "q": "What else does the model read in one call?",
-   "body": "The model sees only the tokens of this call. It does not see your app, your database or an earlier chat. All the text of one call stands in the context window, and the window has a size in tokens (w01d3).\n\nThis is one support call at PayRiver, with example sizes:\n\n| Part of the call | Tokens |\n|---|---|\n| The system prompt: your briefing | 600 |\n| Reference documents: three policy sections | 1,500 |\n| The chat history: a summary of the older chat | 200 |\n| The chat history: the last four turns | 400 |\n| The question of Kate | about 10 |\n\nYour code sends the chat history again every time. Agents add one more part, tool definitions and tool results (w01d5).\n\nThe question is under 1% of the call. Your code chose the other 99%, so most of the answer depends on your code.\n\nContext engineering is the choice of what goes into each call, and in what order. [Anthropic](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) describes the goal as \"the smallest set of high-signal tokens\" that makes the result you want likely. High-signal tokens are the ones that bear on the answer.\n\nPut the stable parts first, then the parts that change, and the question at the very end. This order helps two times:\n\n- Better answers: [the guide of Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) reports up to 30% for a question that stands after long documents.\n- Lower cost: prompt caching (w03d6) reuses the work on an identical start of a prompt. One changed token early in the prompt breaks the cache for everything after it.",
+   "body": "The model sees only the tokens of this call. It does not see your app, your database or an earlier chat. All the text of one call stands in the context window, and the window has a size in tokens (w01d3).\n\nThis is one support call at PayRiver, with example sizes:\n\n| Part of the call | Tokens |\n|---|---|\n| The system prompt: your briefing | 600 |\n| Reference documents: three policy sections | 1,500 |\n| The chat history: a summary of the older chat | 200 |\n| The chat history: the last four turns | 400 |\n| The question of the customer | about 10 |\n\nYour code sends the chat history again every time. Agents add one more part, tool definitions and tool results (w01d5).\n\n**A fact that is not in the call is a guess.** Section 40 has no word about refunds. In our 20 runs, more than half of the answers still said that the policy allows no refund. We added one sentence to the section: \"A customer can ask a human agent for a refund of one late fee each year.\" After that, all 20 answers gave this rule. The prompt did not change.\n\nThe question is under 1% of the call. Your code chose the other 99%, so most of the answer depends on your code.\n\nContext engineering is the choice of what goes into each call, and in what order. [Anthropic](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) describes the goal as \"the smallest set of high-signal tokens\" that makes the result you want likely. High-signal tokens are the ones that bear on the answer.\n\nThe order of the parts counts too. Put the stable parts first, then the parts that change, and the question at the very end. This order helps two times:\n\n- Better answers: [the guide of Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) reports up to 30% for a question that stands after long documents.\n- Lower cost: prompt caching (w03d6) reuses the work on an identical start of a prompt. One changed token early in the prompt breaks the cache for everything after it.",
    "refs": [
     {
      "title": "Effective context engineering for AI agents",
@@ -98,12 +111,6 @@
      "kind": "read"
     }
    ],
-   "fig": {
-    "id": "parts",
-    "title": "The question is under 1% of the call",
-    "lead": "The example call of this part, part by part.",
-    "caption": "The sizes are the example of this part. `w01/prompt_parts.py` counts a real call, where the policy takes about 84%."
-   },
    "try": {
     "title": "See the shares",
     "minutes": 3,
@@ -116,15 +123,15 @@
    },
    "next": "Is more context always better?",
    "steps": [
-    6,
-    9
+    9,
+    11
    ],
-   "still": "9.6"
+   "still": "11.97"
   },
   {
    "h": "More can be worse",
    "q": "Is more context always better?",
-   "body": "More context is not always better. The obvious fix for a wrong answer is to send more: all 40 sections of the fee policy, and the full chat. Now the fact is surely there, but two things go wrong.\n\nFirst, the window has a size: 4,096 tokens by default under 24 GiB of GPU memory (w01d3). Second, the answer can get worse, even when everything fits. [Chroma tested 18 models](https://www.trychroma.com/research/context-rot) and found that accuracy dropped as the input grew, even on simple tasks. One passage on the same topic, with the wrong facts, can pull the answer off course. Anthropic calls this context rot.\n\n[Drew Breunig](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html) names four ways a context goes wrong:\n\n| Name | What happens |\n|---|---|\n| Poisoning | A made-up fact enters the context, and later turns build on it |\n| Distraction | A very long context pulls the model toward a repeat of its past actions |\n| Confusion | Too many tools or documents. A small Llama model, an open model from Meta, failed with 46 tools and succeeded with 19 |\n| Clash | Two parts disagree, such as an old and a new fee rule |\n\nEach token also costs money and time, on every call.\n\nThe question of Kate needs Section 40 only. The other 39 sections are noise, and an old copy of the fee rule is a clash. So pick the parts that bear on this question, and leave the rest out.",
+   "body": "More context is not always better. The obvious fix for a wrong answer is to send more: all 40 sections of the fee policy, and the full chat. Now the fact is surely there, but two things go wrong.\n\nFirst, the window has a size: 4,096 tokens by default under 24 GiB of GPU memory (w01d3). Second, the answer can get worse, even when everything fits. [Chroma tested 18 models](https://www.trychroma.com/research/context-rot) and found that accuracy dropped as the input grew, even on simple tasks. One passage on the same topic, with the wrong facts, can pull the answer off course. Anthropic calls this context rot.\n\n[Drew Breunig](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html) names four ways a context goes wrong:\n\n| Name | What happens |\n|---|---|\n| Poisoning | A made-up fact enters the context, and later turns build on it |\n| Distraction | A very long context pulls the model toward a repeat of its past actions |\n| Confusion | Too many tools or documents. A small Llama model, an open model from Meta, failed with 46 tools and succeeded with 19 |\n| Clash | Two parts disagree, such as an old and a new fee rule |\n\nEach token also costs money and time, on every call.\n\nWe added the line \"Section 41: the late fee is $35\" to the full policy, and asked 20 times how much the late fee is. 19 answers said $25, one said $35, and none said that two sections disagree. So a test with one question can pass, and one customer in 20 still gets the wrong fee.\n\nThe question about the late fee needs Section 40 only. The other 39 sections are noise, and an old copy of the fee rule is a clash. So pick the parts that bear on this question, and leave the rest out.",
    "refs": [
     {
      "title": "Context Rot: How Increasing Input Tokens Impacts LLM Performance",
@@ -149,15 +156,15 @@
    },
    "next": "How does your code get a reply that it can read?",
    "steps": [
-    10,
+    12,
     13
    ],
-   "still": "12.6"
+   "still": "13.97"
   },
   {
    "h": "A contract for the reply",
    "q": "How does your code get a reply that it can read?",
-   "body": "Send the shape together with the request. Say the bot sorts each ticket for the billing team: a label, the bill ID and the amount. Now your code reads the reply.\n\n\"Reply in JSON\" in the prompt works most of the time, and that is the problem. Sometimes the JSON comes inside a code fence. Sometimes the reply leaves out a field, renames it or gives it the wrong type. A parser that fails one time in fifty fails many times a day at scale.\n\nStructured output fixes the shape: you send a JSON schema, and the provider makes the reply match it. A JSON schema is a JSON document that describes other JSON: the field names and their types. The provider uses constrained decoding: at each step, it allows only the next tokens that keep the reply valid for your schema. Go deeper shows how.\n\nThe schema is a contract between the model and your code. `w01/contract.py` keeps it in four steps:\n\n1. Your code defines the shape once, in a Pydantic class called `Triage`. Pydantic is a Python library for data classes with checks, and the `openai` package already installs it.\n2. The request sends the schema in `response_format`.\n3. Your code validates every reply against the same class.\n4. If a reply breaks the contract, your code asks again, three times at most. Then a person takes over.\n\n[The Ollama docs](https://docs.ollama.com/capabilities/structured-outputs) add two tips for local models: put the schema in the prompt too, and set the temperature to 0. The script does both. Each retry is another full call, billed and timed like the first. So keep `MAX_TRIES` small, and log every retry.",
+   "body": "Send the shape together with the request. Say the bot sorts each ticket for the billing team: a label, the bill ID and the amount. Now your code reads the reply.\n\nWe asked 20 times for \"JSON with the label, the bill ID and the amount\". Each reply stood inside a code fence, so `json.loads()` fails on all 20. The label came in five forms, such as `Billing Dispute`, `billing_dispute` and `Dispute`. \"Reply in JSON\" in the prompt is not enough. Sometimes the JSON comes inside a code fence. Sometimes the reply leaves out a field, renames it or gives it the wrong type. A larger model does better, but a parser that fails one time in fifty still fails many times a day.\n\nStructured output fixes the shape: you send a JSON schema, and the provider makes the reply match it. A JSON schema is a JSON document that describes other JSON: the field names and their types. The provider uses constrained decoding: at each step, it allows only the next tokens that keep the reply valid for your schema. Go deeper shows how.\n\nThis is the shape for the tickets, as a Python class. The descriptions of the fields are shorter here:\n\n```python\nclass Triage(BaseModel):\n    label: Literal[\"late_fee\", \"refund\", \"autopay\", \"other\"]\n    bill_id: str | None\n    amount_usd: float | None\n    needs_human: bool\n```\n\nWith the schema of this class, 10 of 10 replies were this text:\n\n```json\n{\"label\": \"refund\", \"bill_id\": \"B-1042\", \"amount_usd\": 25.0, \"needs_human\": true}\n```\n\nThe schema is a contract between the model and your code. `w01/contract.py` keeps it in four steps:\n\n1. Your code defines the shape once, in the class `Triage` above. Pydantic is a Python library for data classes with checks, and the `openai` package already installs it.\n2. The request sends the schema in `response_format`.\n3. Your code validates every reply against the same class.\n4. If a reply breaks the contract, your code asks again, three times at most. Then a person takes over.\n\n[The Ollama docs](https://docs.ollama.com/capabilities/structured-outputs) add two tips for local models: put the schema in the prompt too, and set the temperature to 0. The script does both. Each retry is another full call, billed and timed like the first. So keep `MAX_TRIES` small, and log every retry.",
    "refs": [
     {
      "title": "Structured outputs (Ollama docs)",
@@ -178,29 +185,57 @@
      "Change `TICKET` to a ticket with no bill ID, such as `Please stop my autopay.`",
      "Run it again. Check `label` and `bill_id`."
     ],
-    "expect": "The first run prints `label` as `late_fee`, `bill_id` as `B-1042` and `amount_usd` as `25.0`. The second run gives the same four fields, with the label `autopay` and `bill_id` as `None`."
+    "expect": "The first run prints `label` as `late_fee` or `refund`, `bill_id` as `B-1042` and `amount_usd` as `25.0`. The second run gives the same four fields, with the label `autopay` and `bill_id` as `None`."
    },
    "next": "The shape is right. Can the values still be wrong?",
    "steps": [
     14,
-    16
+    15
    ],
-   "still": "15.7"
+   "still": "15.97"
   },
   {
    "h": "Check the values",
    "q": "The shape is right. Can the values still be wrong?",
-   "body": "The values can still be wrong. The schema fixes the shape, and only the shape. A reply with `\"bill_id\": \"B-9999\"` is valid JSON, and that bill can still not exist.\n\n**A schema checks the shape. Your code checks the values.**\n\nCheck each value before your code acts on it: the bill exists, and the amount is above zero. `w01/contract.py` has a first small check at its end: a bill ID must start with `B-`.\n\nIn your own work, print the full context of one AI call, and count the tokens of each part. The Prompts and context section goes deep, from the anatomy of a prompt in w04d1 to a full ticket classifier in w04d7.",
+   "body": "The values can still be wrong. The schema fixes the shape, and only the shape. A customer types \"bill B-1024\" in the ticket, but the bill is B-1042. The model copies the number into the reply. The reply is valid JSON, and that bill does not exist.\n\n**A schema checks the shape. Your code checks the values.**\n\nCheck each value before your code acts on it: the bill exists, and the amount is above zero. `w01/contract.py` has a first small check at its end: a bill ID must start with `B-`. B-1024 starts with `B-`, so this small check does not find the mistake. A look into the database does.",
    "refs": [],
-   "next": "Section 40 was easy to pick by hand. With 4,000 pages of policy, which few passages go into the call? A search finds them, and that is RAG. You build it in w01d4.",
+   "next": "Does each call need all of these parts?",
+   "steps": [
+    16,
+    16
+   ],
+   "still": "16.97",
+   "try": {
+    "title": "Send a wrong bill number",
+    "minutes": 3,
+    "steps": [
+     "In `w01/contract.py`, change `B-1042` in `TICKET` to `B-1024`. Run `uv run python w01/contract.py`.",
+     "Add a line under the class: `BILLS = {\"B-1040\", \"B-1041\", \"B-1042\"}`.",
+     "At the end of the file, add: `if result.bill_id not in BILLS: print(\"No such bill. Ask the customer.\")`. Run it again."
+    ],
+    "expect": "The first run prints `B-1024` with no complaint, because the shape is right. The second run also prints `No such bill. Ask the customer.`"
+   }
+  },
+  {
+   "h": "What each call needs",
+   "q": "Does each call need all of these parts?",
+   "body": "Not each call needs a policy, a chat and a schema. Send the least that does the job:\n\n| The job | What you send |\n|---|---|\n| One quick question about public things | One clear sentence |\n| A support bot that a person reads | System prompt, policy section, chat, question |\n| A bot that sorts tickets for a program | System prompt, ticket, schema. Then your code checks the values |\n\nYou also meet these parts in your tools. In Claude Code, the file `CLAUDE.md` holds fixed instructions, and [the program loads it at the start of each session](https://code.claude.com/docs/en/memory).\n\nDo this in your project:\n\n1. Put the prompt into its own file, such as `prompts.py`, and change it in a pull request.\n2. Keep ten real questions with their right answers in a test file. Run them 20 times after each change of the prompt.\n3. Print the text of one call before you change the prompt. Look for the missing fact there.\n4. Count the tokens of each part one time. A part that nobody needs is often the largest one.\n\nDo not do this:\n\n1. Do not paste the words of a customer between your rules. Write `<ticket>` before them and `</ticket>` after them.\n2. Do not catch a broken reply with `try` and an endless loop. `MAX_TRIES = 3` is enough.\n3. Do not start a payment or a refund from a reply. First look up the bill in the database.\n\nIn your own work, print the full context of one AI call, and count the tokens of each part. The Prompts and context section goes deep, from the anatomy of a prompt in w04d1 to a full ticket classifier in w04d7.",
+   "refs": [
+    {
+     "title": "Prompting best practices (Claude docs)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+     "kind": "docs"
+    }
+   ],
    "steps": [
     17,
     19
    ],
-   "still": "18.6"
+   "still": "19.97",
+   "next": "Section 40 was easy to pick by hand. With 4,000 pages of policy, which few passages go into the call? A search finds them, and that is RAG. You build it in w01d4."
   }
  ],
- "analogy": "A prompt works like a briefing for a smart colleague who joins your team for one task. You give the role, the task, the rules with their reasons and a folder of papers. You also hand over a form to fill in at the end. Map it part by part. The colleague is the model. The briefing is the system prompt. The folder is the rest of the context window. The form is the JSON schema. A thick folder full of old papers slows the colleague down, and an old fee sheet can mislead. The picture breaks at one point. A real colleague remembers past talks. The model forgets everything after each call, so your code gives the full briefing again, every time.",
+ "analogy": "A prompt works like the briefing for a new colleague at a service desk.\n\nOn the first day, her boss says only: \"Answer the customers.\" A man asks about a late fee, and she can only say: \"Please ask the company.\" The next morning, the boss gives her a briefing, one page with the current fees, and a form to fill in. Now she can help him.\n\n- The colleague is the model.\n- The briefing is the system prompt.\n- The papers on her desk are the context window. A thick pile of old papers slows her down, and an old fee sheet can mislead.\n- The form is the JSON schema.\n- The boss who looks up the bill number is the check in your code.\n\nThe picture breaks at one point. A real colleague remembers past talks. The model forgets everything after each call, so your code gives the full briefing again, every time.",
  "diagram": "<svg viewBox=\"0 0 520 212\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"One call to a model. The context window holds the system prompt, documents, chat history and the question. The model replies in JSON. A schema check tests the shape, and asks again if it fails. Your code then checks the values.\"><text class=\"ts\" x=\"88\" y=\"16\" font-size=\"11\" text-anchor=\"middle\">the context window</text><path class=\"lnd\" d=\"M8 24 H168 V206 H8 Z\"/><rect class=\"bx\" x=\"20\" y=\"36\" width=\"136\" height=\"34\" rx=\"9\"/><text class=\"t\" x=\"88\" y=\"57.5\" font-size=\"13\" text-anchor=\"middle\">System prompt</text><rect class=\"bx\" x=\"20\" y=\"78\" width=\"136\" height=\"34\" rx=\"9\"/><text class=\"t\" x=\"88\" y=\"99.5\" font-size=\"13\" text-anchor=\"middle\">Documents</text><rect class=\"bx\" x=\"20\" y=\"120\" width=\"136\" height=\"34\" rx=\"9\"/><text class=\"t\" x=\"88\" y=\"141.5\" font-size=\"13\" text-anchor=\"middle\">Chat history</text><rect class=\"bxg\" x=\"20\" y=\"162\" width=\"136\" height=\"34\" rx=\"9\"/><text class=\"tk\" x=\"88\" y=\"183.5\" font-size=\"13\" text-anchor=\"middle\">Question, 1%</text><line class=\"ln\" x1=\"170\" y1=\"115\" x2=\"188\" y2=\"115\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"192\" y=\"95\" width=\"64\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"224\" y=\"119.5\" font-size=\"13\" text-anchor=\"middle\">Model</text><line class=\"ln\" x1=\"258\" y1=\"115\" x2=\"280\" y2=\"115\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"270\" y=\"105\" font-size=\"11\" text-anchor=\"middle\">JSON</text><rect class=\"bxt\" x=\"284\" y=\"95\" width=\"104\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"336\" y=\"119.5\" font-size=\"13\" text-anchor=\"middle\">Schema check</text><line class=\"ln\" x1=\"390\" y1=\"115\" x2=\"408\" y2=\"115\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"412\" y=\"95\" width=\"96\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"460\" y=\"119.5\" font-size=\"13\" text-anchor=\"middle\">Your code</text><text class=\"ts\" x=\"336\" y=\"84\" font-size=\"11\" text-anchor=\"middle\">checks the shape</text><text class=\"ts\" x=\"460\" y=\"84\" font-size=\"11\" text-anchor=\"middle\">checks the values</text><path class=\"lnd\" d=\"M336 137 V168 H224 V141\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"280\" y=\"186\" font-size=\"11\" text-anchor=\"middle\">no match: ask again</text></svg>",
  "diagram_caption": "The dashed box is all that the model sees. The schema guards the shape of the reply, and your code guards the values.",
  "worked": {
@@ -274,7 +309,8 @@
   "More context can make answers worse. Send the relevant parts, and put the question last.",
   "Structured output makes the reply match a JSON schema, so your code can parse it.",
   "Validate every reply, retry a few times at most, then hand the case to a person.",
-  "A schema checks the shape. Your code checks the values."
+  "A schema checks the shape. Your code checks the values.",
+  "Not each call needs all parts. A schema is for a reply that a program reads."
  ],
  "check": [
   {
@@ -309,6 +345,17 @@
    ],
    "answer": 1,
    "why": "A schema guarantees the field names and types. Each value that your code acts on needs its own check."
+  },
+  {
+   "q": "A teammate asks a model for a short summary of a public article, and reads the answer in the chat. What does this call need?",
+   "options": [
+    "A JSON schema and a check of the values in code",
+    "The full policy of the company in the context",
+    "One clear sentence and the text of the article",
+    "A system prompt with a role, rules, a format and three solved examples"
+   ],
+   "answer": 2,
+   "why": "A person reads the reply one time, and no fact of the company is necessary. So one clear sentence with the text is enough."
   }
  ],
  "deeper": {
@@ -346,28 +393,39 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why a prompt is a briefing",
+   "Why a prompt of one line fails",
+   "What a good prompt tells the model",
    "What fills the context window",
-   "Why the question is under 1%",
    "Where more context hurts",
    "How a schema guards the reply",
-   "Why your code still checks values"
+   "Why your code still checks values",
+   "Which of these parts a call needs"
   ],
   "steps": [
    {
-    "t": "A prompt is a briefing",
+    "t": "One line is not enough",
     "sec": 0,
-    "b": "Kate asks the support bot why it charged her a late fee. The prompt of the bot has one line: answer customer questions. So the model guesses, and it promises a refund that does not exist. A briefing gives it the task and the rules, each with a reason.",
+    "b": "A customer asks the support bot why there is a late fee. The prompt of the bot has one line: answer customer questions. So the bot asks him back: which company do you mean?",
     "c": [
      "warn",
      "The trap",
-     "The model knows only what this call tells it."
+     "A demo does not show this, because nobody asks about your company there."
+    ]
+   },
+   {
+    "t": "Write the briefing",
+    "sec": 1,
+    "b": "Kate, a developer, replaces the line with a system prompt. The section about the late fee goes in with it. Now the reply names the fee of the company.",
+    "c": [
+     "tip",
+     "Remember",
+     "A rule with its reason also helps in cases that you did not list."
     ]
    },
    {
     "t": "Everything the model sees",
-    "sec": 1,
-    "b": "Your code fills one window for each call, and the briefing goes in first. Then it adds three sections of the fee policy, and the chat so far. The question of Kate goes last, and it is under 1% of the call.",
+    "sec": 2,
+    "b": "Your code fills one window for each call, and the briefing goes in first. Then it adds three sections of the fee policy, and the chat so far. The question goes last, and it is under 1% of the call.",
     "c": [
      "insight",
      "Key idea",
@@ -376,8 +434,8 @@
    },
    {
     "t": "More can be worse",
-    "sec": 2,
-    "b": "To be safe, your code now sends all 40 sections of the policy. An old copy says $35, so the model gives Kate two different fees. With only Section 40 in the window, the answer is right.",
+    "sec": 3,
+    "b": "To be safe, your code now sends all 40 sections of the policy. An old section says $35, so the model reads two different fees. With only Section 40 in the window, the answer is right.",
     "c": [
      "warn",
      "Watch out",
@@ -386,8 +444,8 @@
    },
    {
     "t": "A contract for the reply",
-    "sec": 3,
-    "b": "Next, the bot sorts the ticket of Kate, and your code must read the reply. So your code sends a JSON schema, with the exact fields of the reply. It checks each reply, and it asks again if a field is wrong.",
+    "sec": 4,
+    "b": "Next, the bot sorts a ticket, and a program must read the reply. So your code sends a JSON schema, with the exact fields of the reply. It checks each reply, and it asks again if a field is wrong.",
     "c": [
      "insight",
      "Key idea",
@@ -396,17 +454,27 @@
    },
    {
     "t": "Check the values",
-    "sec": 4,
-    "b": "Now a reply comes back, and every field has the right shape. But its bill ID points to a bill that does not exist. So your code checks each value before it acts.",
+    "sec": 5,
+    "b": "Now a reply comes back, and every field has the right shape. But its bill number points to a bill that does not exist. So your code checks each value before it acts.",
     "c": [
      "next",
      "Rule",
      "A schema checks the shape. Your code checks the values."
     ]
+   },
+   {
+    "t": "What each call needs",
+    "sec": 6,
+    "b": "The support bot gets the system prompt, one section and the chat. The ticket bot gets the system prompt, the ticket and the schema. A quick question about public things needs one sentence, and nothing else.",
+    "c": [
+     "next",
+     "Rule",
+     "Send the least that does the job."
+    ]
    }
   ]
  },
  "form": "one-video",
- "lead": "Kate pays her bills with PayRiver. She asks the support bot about a late fee, and the bot promises a refund that does not exist. It knew none of the rules, so it guessed.",
+ "lead": "A model knows only the text of one call. The support bot of PayRiver, a made-up company, got one line of instructions. A customer asks about a late fee, and the bot asks back: which company do you mean?",
  "video": "w01d8-concept"
 }
