@@ -6878,7 +6878,8 @@ window.LESSON_MEDIA = {"listen": {"voices": {"algieba": {"src": "video/w09d15-co
   if (VRATES.indexOf(vrate) < 0) vrate = 0.9;
   // The narration runs at 201.4 words a minute since 2026-12-25 (owner: 0.95x of the speed before, and the page still shows 1x). A film from
   // before that day has "slow" (build_page.py): the player runs it slower by that part, and the button shows the speed that the learner chose.
-  function setRate(v, r) { v.afzRate = r; v.defaultPlaybackRate = v.playbackRate = r * (v._cv && v._cv.slow || 1); }
+  // On a TV (AirPlay, Cast) it asks only for the chosen speed: 0.95 can stop the playback there (owner, 2026-12-25: AirPlay to a Samsung TV failed).
+  function setRate(v, r) { v.afzRate = r; v.defaultPlaybackRate = v.playbackRate = r * (!v.afzTV && v._cv && v._cv.slow || 1); }
 
   /* ---------------- Small parts that the playlists share: lengths, counts, marks ---------------- */
   // One length as m:ss; a section's or the course's total in words
@@ -6978,18 +6979,21 @@ window.LESSON_MEDIA = {"listen": {"voices": {"algieba": {"src": "video/w09d15-co
       // a browser that cannot look all the time says NotSupportedError: then the button stays, and a press looks for a TV
       R.watchAvailability(found).then(function (id) { watchId = id; if (!looks) { watchId = null; R.cancelWatchAvailability(id).catch(function () {}); } }, function (e) { found(e.name === 'NotSupportedError'); });
     };
+    // the true speed is there before the TV takes the film: from the press on the button, and back if no TV was chosen
+    var backT = 0, tvRate = function (on) { clearTimeout(backT); if (!!v.afzTV !== on) { v.afzTV = on; setRate(v, v.afzRate || 1); } };
     var casts = function (on) {
-      if (on === K.cast) return; K.cast = on; f.classList.toggle('is-cast', on); castB.setAttribute('aria-pressed', String(on)); if (on) castB.hidden = false;
+      tvRate(on); if (on === K.cast) return; K.cast = on; f.classList.toggle('is-cast', on); castB.setAttribute('aria-pressed', String(on)); if (on) castB.hidden = false;
       var t = castN + (on ? ': change the TV or stop' : ': play on a TV'); castB.setAttribute('aria-label', t); castB.title = t;
       say(on ? 'Plays on your TV' : ''); capMode(); drawCap(); K.show();
     };
     K.toTV = function () {
+      tvRate(true); backT = setTimeout(function () { if (!K.cast) tvRate(false); }, 30000);
       if (air) return v.webkitShowPlaybackTargetPicker();
       v.remote.prompt().catch(function (e) { if (e.name !== 'NotAllowedError' && e.name !== 'OperationError') say(e.name === 'NotFoundError' ? 'No TV found in your network' : 'This browser cannot play it on a TV', 4000); });   // NotAllowed: the reader closed the list
     };
     if (air) { v.setAttribute('x-webkit-airplay', 'allow'); v.addEventListener('webkitcurrentplaybacktargetiswirelesschanged', function () { casts(!!v.webkitCurrentPlaybackTargetIsWireless); }); }
     else if (v.remote && v.remote.addEventListener) {
-      v.remote.addEventListener('connecting', function () { say('Looks for your TV'); });
+      v.remote.addEventListener('connecting', function () { tvRate(true); say('Looks for your TV'); });
       v.remote.addEventListener('connect', function () { casts(true); });
       v.remote.addEventListener('disconnect', function () { casts(false); say(''); });
     }
