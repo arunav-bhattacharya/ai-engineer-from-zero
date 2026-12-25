@@ -103,8 +103,21 @@
       if (fs.some(function (f) { return !f.length; })) throw new Error('a font did not load (Nunito, JetBrains Mono): the page needs the network one time');
       host.innerHTML = Array.from({ length: n }, function (_, i) { cur = i + 1; var q; try { q = S[i + 1](); } catch (e) { setTimeout(function () { throw e; }); q = { s: '' }; } KIT.S[i + 1] = q; return '<svg viewBox="0 0 1280 720" id="s' + i + '">' + (i ? '' : '<defs>' + P.defs + '</defs>') + (q.bare ? '' : top(i + 1, CV.titles[i])) + '<g transform="translate(0 ' + (q.dy || 0) + ')">' + q.s + '</g></svg>'; }).join('');
       if (KIT.skin) KIT.skin(host);
+      snug(host);
       set(0, 0, false); window.READY = true;
     });
+    // A line that ends under 13 units from the right edge of its card gets a hair tighter (at most .5 for each letter), so the margins of a card look even. A text in the middle of its card stays as it is
+    function snug(host) {
+      var life = function (e) { var a = 0, z = 99; for (var g = e.closest('.part'); g; g = g.parentElement && g.parentElement.closest('.part')) { a = Math.max(a, +g.dataset.on || 0); if (+g.dataset.off) z = Math.min(z, +g.dataset.off); } return [a, z]; };
+      [].forEach.call(host.children, function (svg) {
+        var R = [].map.call(svg.querySelectorAll('rect'), function (e) { return [e, e.getBoundingClientRect()]; }).filter(function (q) { return q[1].width > 90 && q[1].width < 1160 && q[1].height > 28 && !q[0].closest('defs,mask,clipPath,.obj') && !/\b(hl|lit|bar|btn)\b/.test(q[0].getAttribute('class') || ''); }).map(function (q) { return [q[1], life(q[0])]; });
+        [].forEach.call(svg.querySelectorAll('text'), function (t) {
+          if (!t.textContent.trim() || t.closest('defs,.obj')) return; var q = t.getBoundingClientRect(), y = (q.top + q.bottom) / 2, L = life(t), best = null; if (!q.width) return;
+          R.forEach(function (r) { var c = r[0]; if (r[1][0] <= L[0] && r[1][1] > L[0] && q.left > c.left + 9 && q.left < c.right && y > c.top && y < c.bottom && (!best || c.width < best.width)) best = c; });
+          if (!best) return; var a = q.left - best.left, z = best.right - q.right, n = t.textContent.length, need = 13 - z; if (z < 13 && z > -9 && a < 120 && Math.abs(a - z) > 5 && n > 7) t.style.letterSpacing = -Math.min(.5, need / n).toFixed(3) + 'px';
+        });
+      });
+    }
     // The start of a step, before its first sentence: each 3D thing stands where its first move begins. Without this it shows in its last place, goes away and comes again
     function begin(q) {
       var v = KIT.studio, off = ['glow', 'sway'], old = {}, mv = v && v.move, pu = KIT.pulse, fl = KIT.fly, no = function () {}; if (!v || !q.go || !q.go[1]) return;
