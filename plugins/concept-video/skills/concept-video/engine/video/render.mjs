@@ -10,7 +10,8 @@ import { duration, encoder, lineId, lineLength, loadVoice, requireFfmpeg, writeT
 const DRIVER = fileURLToPath(new URL("./driver.js", import.meta.url));
 const SCALE = +process.env.VE_SCALE || 2; // 2 = 2560×1440, so text stays sharp in full screen on a Retina display; 1.5 = 1920×1080
 const TRIES = +process.env.VE_TRIES || 4, MAX = +process.env.VE_MAX || Infinity;      // pictures of one frame until two are the same; MAX: only so many frames, for a test
-const FRAME = { x: 0, y: 0, width: 1280, height: 720, scale: SCALE };
+// The page itself is drawn in this size (CSS zoom), and the picture is taken as it is. Before, Chrome drew the page small and again large for each picture:
+// that took two times as long (283 ms a frame, now 137 ms), and thin lines fell between two pixels.
 const LEAD = 0.8, GAP = 0.7, TAIL = 1.4, BARE = 3; // pacing in seconds around and between lines
 const USAGE = `Usage: visual-explainer-video <deck.html> [out.mp4] [options]
 
@@ -93,7 +94,7 @@ async function withDeck(input, fn) {
     }
   }
   try {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: SCALE, reducedMotion: "no-preference" });
+    const ctx = await browser.newContext({ viewport: { width: 1280 * SCALE, height: 720 * SCALE }, deviceScaleFactor: 1, reducedMotion: "no-preference" });
     await ctx.addInitScript({ path: DRIVER });
     const page = await ctx.newPage();
     const errors = [];
@@ -101,14 +102,15 @@ async function withDeck(input, fn) {
     await page.goto(pathToFileURL(input).href, { waitUntil: "networkidle" });
     await page.addStyleTag({ content: ".part{will-change:opacity,filter}" });
     await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() => window.READY !== false && (!window.START || window.READY), null, { timeout: 60000 });      // the scenes measure their words at the normal size, so the zoom comes after them
+    await page.addStyleTag({ content: `html{zoom:${SCALE}}` });
     const failed = () => { if (errors.length) throw new Error(`The deck threw: ${errors[0]}`); };
     failed();
     const scenes = await page.evaluate(() => __ve.scenes());
     if (!scenes.length) throw new Error(`${basename(input)} has no <section data-say> scenes.`);
     const cdp = await ctx.newCDPSession(page);
-    // The clip scale re-rasterizes at this scale; without it a CDP screenshot comes back at 1280×720.
     const shot = async (format = "jpeg", quality = 95) =>
-      Buffer.from((await cdp.send("Page.captureScreenshot", { format, clip: FRAME, ...(format === "jpeg" && { quality, optimizeForSpeed: true }) })).data, "base64");
+      Buffer.from((await cdp.send("Page.captureScreenshot", { format, ...(format === "jpeg" && { quality, optimizeForSpeed: true }) })).data, "base64");
     return await fn({ page, scenes, shot, failed });
   } finally {
     await browser.close();
@@ -183,12 +185,18 @@ async function render({ page, scenes, shot, failed }, { out, fps, voice, caption
         return __ve.tick(ms);
       }, [due, (f / fps) * 1000, captions]);
       failed();
-      // The first picture makes Chrome paint what is new, the second one is right. While nothing moves, the last one stays.
+      // While nothing moves, the last picture stays.
       still = due.length || moves ? 0 : still + 1;
       if (!last || still < 3) {
-        let a = await shot(), b = await shot(), n = 0;
-        while (!b.equals(a) && n++ < TRIES) { a = b; b = await shot(); }
-        if (n > 1) again++; if (n > TRIES) unstable++; last = b;
+        // One picture is right (780 frames compared, 25 December 2026). A second one, until two are the same, only where something can go wrong:
+        // at a new sentence, and when the size of the picture jumps, because a missing or one-coloured object changes it a lot.
+        let a = await shot();
+        if (!last || due.length || Math.abs(a.length / last.length - 1) > .02) {
+          let b = await shot(), n = 0;
+          while (!b.equals(a) && n++ < TRIES) { a = b; b = await shot(); }
+          if (n > 1) again++; if (n > TRIES) unstable++; a = b;
+        }
+        last = a;
       }
       await enc.write(last);
       const pct = Math.floor(((f + 1) / frames) * 10) * 10;

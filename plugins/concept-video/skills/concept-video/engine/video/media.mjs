@@ -51,7 +51,7 @@ export function encoder(out, { fps, audio }) {
   // colours of the page in Chrome and in Safari (a shift of 1 of 255). Without the label Chrome shows too little red; with the label BT.709 Safari shows all colours too light.
   const colour = "range=tv:color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709";
   args.push("-vf", `scale=trunc(iw/2)*2:trunc(ih/2)*2:in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p,setparams=${colour}`,
-    "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "19", "-x264-params", "colorprim=bt709:transfer=iec61966-2-1:colormatrix=bt709:range=tv", "-movflags", "+faststart", out);
+    "-c:v", "libx264", "-preset", "medium", "-tune", "animation", "-crf", "18", "-x264-params", "colorprim=bt709:transfer=iec61966-2-1:colormatrix=bt709:range=tv", "-movflags", "+faststart", out);
   const ff = spawn("ffmpeg", args, { stdio: ["pipe", "inherit", "inherit"] });
   let failure = null;
   const exited = new Promise((resolve, reject) => {

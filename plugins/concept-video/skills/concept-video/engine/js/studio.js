@@ -32,11 +32,12 @@
   st.move = function (id, moving, keys) { if (keys.length === 1) { moving = false; keys = [keys[0], [10].concat(keys[0].slice(1))]; } var T = keys.map(function (q) { return q[0] * k.RATE; }), D = T[T.length - 1] || 1; play(id, keys, moving ? D : 1, T.map(function (t) { return t / D; })); fade(id, moving, keys, T); };
   // a card that changes its colour on its way: two cards with the same words go the same way, the second one (id2) comes over the first one at `at` ms and stays
   st.tint = function (id, id2, way, at, ms) {
-    var up = way.map(function (q) { return [q[0], Object.assign({}, q[1], { s: (q[1].s === undefined ? 1 : q[1].s) * 1.006, o: undefined }), q[2]]; }), T = way[way.length - 1][0]; delete up.o; st.move(id2, true, up);
+    var up = way.map(function (q) { return [q[0], Object.assign({}, q[1], { s: (q[1].s === undefined ? 1 : q[1].s) * 1.006, o: undefined }), q[2]]; }); st.move(id2, true, up);
     if (FADE[id2]) FADE[id2].cancel(); FADE[id2] = k.el(id2).animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: at / (at + ms) }, { opacity: 1, offset: 1 }], { duration: (at + ms) * k.RATE });
-    if (FADE[id]) FADE[id].cancel(); FADE[id] = k.el(id).animate([{ opacity: 0 }, { opacity: 0 }], { duration: Math.max(1, (T - at - ms) * k.RATE), delay: (at + ms) * k.RATE, fill: 'forwards' });
+    if (FADE[id]) FADE[id].cancel(); FADE[id] = k.el(id).animate([{ visibility: 'visible' }, { visibility: 'hidden' }], { duration: 1, delay: (at + ms) * k.RATE, fill: 'forwards' });      // not an opacity: that takes the side of a solid card away while it waits
   };
-  st.sway = function (id, ms, keys) { play(id, keys, ms, keys.map(function (q) { return q[0]; }), 'drift'); };
+  // only in step 1. In a step that explains, the picture rests after each motion: that is calmer, and the film is made much faster
+  st.sway = function (id, ms, keys) { var g = k.el(id).closest('#stage > svg'); if (g && g.id !== 's0') return; play(id, keys, ms, keys.map(function (q) { return q[0]; }), 'drift'); };
   st.on = function (P, q) { var r = Math.PI / 180, s = P.s === undefined ? 1 : P.s, a = (P.ry || 0) * r, b = (P.rx || 0) * r, x = q.x * s || 0, y = q.y * s || 0, z = q.z * s || 0, X = x * Math.cos(a) + z * Math.sin(a), Z = z * Math.cos(a) - x * Math.sin(a); return Object.assign({ rx: P.rx, ry: P.ry, s: s }, { x: P.x + X, y: P.y + y * Math.cos(b) - Z * Math.sin(b), z: (P.z || 0) + y * Math.sin(b) + Z * Math.cos(b) }, q.o === undefined ? {} : { o: q.o }); };
   var box = function (id, w, h, more, cls) { return '<div class="a d3 ' + (cls || '') + '"' + (id ? ' id="' + id + '"' : '') + ' style="left:' + -w / 2 + 'px;top:' + -h / 2 + 'px;width:' + w + 'px;height:' + h + 'px;' + more + '">'; };
   // the light of the studio: white, a breath of blue, a floor that you feel and do not see

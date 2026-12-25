@@ -339,7 +339,7 @@ def frames():
 
 
 def listen():
-    with lock("asr", C.get("asr", 2)): print(sh(C["python"]["hear"], E / "audio/hear.py", "listen", W, film()).strip())
+    with lock("listen"): print(sh(C["python"]["hear"], E / "audio/hear.py", "listen", W, film()).strip())      # its own place: a finished film does not wait for the voices of other videos
 
 
 def publish():

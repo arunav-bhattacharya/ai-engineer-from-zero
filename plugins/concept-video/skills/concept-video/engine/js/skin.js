@@ -52,6 +52,7 @@
       [].forEach.call(g.children, function (c) {
         if (c.matches('rect.hl') && Math.abs(num(c, 'x') - x) < 14 && num(c, 'width') > w) c.setAttribute('rx', r + (x - num(c, 'x')));
         var d = c.tagName === 'path' && c.getAttribute('d'), m = d && BAND.exec(d);
+        if (m && Math.abs(m[1] - x) < 1 && Math.abs(+m[5] + +m[4] - x - w) < 1 && +m[2] - y < r) { c.remove(); return; }      // a coloured strip with no title in it is lower than the round corner: it goes
         if (m && Math.abs(m[1] - x) < 1 && Math.abs(+m[5] + +m[4] - x - w) < 1) { c.setAttribute('d', 'M' + x + ',' + m[3 - 1] + ' V' + (y + r) + ' a' + r + ',' + r + ' 0 0 1 ' + r + ',-' + r + ' H' + (x + w - r) + ' a' + r + ',' + r + ' 0 0 1 ' + r + ',' + r + ' V' + m[6] + ' Z'); if (/^#/.test(c.getAttribute('fill') || '')) c.setAttribute('fill', grad(c.getAttribute('fill'))); }
         m = d && +c.getAttribute('stroke-width') === 4 && STRIPE.exec(d);
         if (m && Math.abs(m[1] - x) < 1) { var q = document.createElementNS(NS, 'rect'), i = Math.min(18, h * .2); Object.entries({ x: x + 10, y: y + i, width: 5, height: h - 2 * i, rx: 2.5, fill: grad(c.getAttribute('stroke')) }).forEach(function (a) { q.setAttribute(a[0], a[1]); }); c.replaceWith(q); }
