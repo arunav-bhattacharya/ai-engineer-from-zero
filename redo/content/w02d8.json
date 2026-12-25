@@ -42,14 +42,14 @@
  ],
  "sections": [
   {
-   "h": "A rule that nobody wrote",
-   "q": "Why does a model state a rule that does not exist?",
+   "h": "An old name in new code",
+   "q": "Why does an assistant write a function that is gone?",
+   "body": "The assistant wrote code for the NumPy of its training texts, and not for the NumPy in the project. The team of Victor uses NumPy 2.5.4:\n\n```python\nenergy = np.trapz(load_kw, dx=0.5)\n# AttributeError: module 'numpy' has no attribute 'trapz'\n```\n\nNumPy 2.0 [replaced `trapz` with `trapezoid`](https://numpy.org/doc/stable/release/2.0.0-notes.html), and NumPy 2.4 removed the old name. The repair is one word: `np.trapezoid(load_kw, dx=0.5)`.\n\nYou meet this fault in three places:\n\n| Where | What you see |\n|---|---|\n| Code from an assistant | An `AttributeError`, or a warning with the word `deprecated` |\n| A Dockerfile or a CI file from an assistant | An old image tag or an old action version |\n| A chat about a tool | A menu or a flag that is gone |\n\nAn older model does not repair it, and a newer one repairs it only until the next release. So learn where the knowledge of a model comes from. Training has two big phases:\n\n1. Pre-training: the model reads trillions of tokens and learns to predict the next one. This is the long, costly phase.\n2. Post-training: shorter stages turn that text predictor into an assistant.",
    "steps": [
     1,
-    2
+    5
    ],
-   "still": "1.95",
-   "body": "The model never got the rule for the late fee, so it writes what is likely. Max paid his card bill 45 days late, and he asks the help chat of his bank for the rule. The answer looks exact: 39 dollars, if you miss the date by more than 20 days. But the bank gave no rule to this model. (This is a real answer of a small model on our computer.)\n\nOn a trip, Max meets a city guide who does the same. She is new, but she has an answer for each question. She says that a glass house is 20 years old, but the sign at the door says 3 years.\n\nA second habit is as bad. A user pushes back on a correct answer, and the model agrees with the user. Both habits come from training, which has two big phases:\n\n1. Pre-training: the model reads trillions of tokens and learns to predict the next one. This is the long, costly phase.\n2. Post-training: shorter stages turn that text predictor into an assistant that follows instructions.",
+   "still": "5.97",
    "try": {
     "title": "Find the edge of the data",
     "minutes": 3,
@@ -59,23 +59,30 @@
     ],
     "expect": "A confident answer that names an older version, or a careful guess. `ollama --version` prints the real one, 0.40 or newer. The data of the model stops at its cutoff, so pre-training never showed it the later releases."
    },
-   "refs": [],
+   "refs": [
+    {
+     "title": "NumPy 2.4 release notes: the removed functions",
+     "url": "https://numpy.org/doc/stable/release/2.4.0-notes.html",
+     "kind": "docs"
+    }
+   ],
    "next": "How does a model learn from text?"
   },
   {
-   "h": "First, it reads",
-   "q": "How does a model learn from text?",
+   "h": "It learned from old text",
+   "q": "How does a model learn, and where does its text end?",
+   "body": "Pre-training needs no labels. For each position in a text, training does four things. Take the line `with open(path) as f:`:\n\n1. Show the model `with open(path) as`, and let it score every token.\n2. Compare with the real next token, ` f`. Maybe it got only 10%.\n3. For every parameter, find the tiny change that raises that 10%, and make it. A parameter is one number inside the model, also called a weight.\n4. Go to the next position.\n\nSo a model is good at what its data holds. Meta published the mix for [Llama 3](https://arxiv.org/abs/2407.21783), its family of open models: about 50% general knowledge, 25% math and reasoning, 17% code, and 8% multilingual text. A language with little data gets weaker answers, and it costs more tokens (w02d1). Code models and medical models get far more of the text of their domain.\n\nThe mix also decides between two names for one thing. These are the chances of `qwen3.5:4b` after `energy = np.tr`:\n\n| Prompt | `trapz` | `trapezoid` |\n|---|---|---|\n| Only the question | 86.6% | 13.3% |\n| The docs, then the question | 1.0% | 99.0% |\n\nThe data cutoff is the date where the texts end. Look for it in the docs of the vendor. Anthropic lists [two dates for each Claude model](https://platform.claude.com/docs/en/about-claude/models/overview): the training data cutoff, and an earlier date until which the knowledge is reliable. Many open models publish no date, and the answer of the model about itself is no proof: `qwen3.5:4b` gave us October 2026. Then test it: ask for the newest version of three libraries that you know.\n\nPrivate documents are not in the data at any date. RAG, retrieval-augmented generation, brings them: it finds the right parts of your documents and adds them to the prompt (w05d1).",
    "steps": [
-    3,
-    6
+    6,
+    8
    ],
-   "still": "5.95",
-   "body": "A model learns from text by a guess. It guesses the next token, and the text itself holds the right answer. Take one line of training text, `Your payment is due on the 5th`:\n\n1. Show the model `Your payment is`, and ask for the next token.\n2. It scores every token, and maybe gives ` due` only 10%.\n3. For every weight, training finds the tiny change that raises that 10%, and makes it.\n4. Repeat this at every position of trillions of tokens.\n\nNo person has to label anything. The weights fill with grammar, facts and habits.\n\nPre-training learns only what is in the data. So the data mix decides what the model is good at: which kinds of text go in, and in what share. Meta published its mix for [Llama 3](https://arxiv.org/abs/2407.21783), its family of open models:\n\n- About 50% general knowledge.\n- About 25% math and reasoning.\n- About 17% code.\n- About 8% multilingual text.\n\nThree things follow from such a mix:\n\n- A language with little data gets weaker answers. It also costs more tokens (w02d1).\n- Domain models, such as code or medical models, get far more of the text of their domain.\n- The model knows nothing after its data cutoff, the date where its training text ends. It also knows nothing about private documents, such as the fee rule of Max's bank. RAG, retrieval-augmented generation, fills this gap: it finds the right parts of your documents and adds them to the prompt (w05d1).",
+   "still": "8.97",
    "fig": {
     "id": "mix",
     "title": "Half of the Llama 3 mix is general text",
     "lead": "The share of each kind of text in pre-training.",
-    "caption": "The shares that Meta published for Llama 3, as this part gives them."
+    "caption": "The shares that Meta published for Llama 3, as this part gives them.",
+    "why": "The film never shows the shares of the training text."
    },
    "refs": [
     {
@@ -92,20 +99,14 @@
    "next": "How does this text predictor become an assistant?"
   },
   {
-   "h": "Then, it gets rewards",
+   "h": "Examples, then rewards",
    "q": "How does this text predictor become an assistant?",
+   "body": "You can see the work of post-training on your own Mac. Send one text to the model without its chat format, and it falls back to a text that goes on. The box below does this.\n\nPost-training has up to three steps, and each step gets its signal from another place: people write, people pick, or a program scores.\n\n| Step | What the model gets | What it learns |\n|---|---|---|\n| Supervised fine-tuning (SFT) | Prompts with good answers | The shape of a helpful reply, and where it ends |\n| Preference tuning | Pairs of answers, one marked as better | What people like |\n| RL with verifiable rewards | A score from a checker | What passes a test |\n\nOne pair for preference tuning can look like this:\n\n```json\n{\"prompt\": \"Is np.trapz right for NumPy 2.5?\",\n \"chosen\": \"No. NumPy 2.4 removed it. Use np.trapezoid.\",\n \"rejected\": \"Yes, that is right.\"}\n```\n\nTraining makes `chosen` more likely and `rejected` less likely. If people pick the polite yes too often, the model learns the polite yes. An SFT example is simpler: it has only the prompt and one good answer.\n\nTwo names for preference tuning are common. In RLHF (reinforcement learning from human feedback), a reward model learns to score answers like people. Then the chat model trains to earn high scores. DPO (direct preference optimization) skips the reward model and learns from the pairs directly.\n\nRL is reinforcement learning, or learning by trial and score. For code, the checker is the test run. For math, it compares the result.\n\nPost-training is small next to pre-training, but it changes a lot. In the [InstructGPT paper](https://arxiv.org/abs/2203.02155) from OpenAI, people preferred a 1.3B post-trained model over the 175B GPT-3 base model. Llama 3 relied on SFT and DPO. [Tulu 3](https://arxiv.org/abs/2411.15124) named the third step RLVR. [DeepSeek-R1](https://arxiv.org/abs/2501.12948) showed that RL like this can teach a model to check and correct its own steps. Reasoning models come from there: they work through hidden steps before they answer (w04d3).",
    "steps": [
-    7,
+    9,
     11
    ],
-   "still": "9.95",
-   "body": "Post-training teaches it to answer. Fresh from pre-training, it is a base model, and it only continues a text. Ask it `What is a late fee?`, and it may carry on with `What is a grace period? How do I pay online?`. Post-training has up to three steps:\n\n1. Supervised fine-tuning (SFT). People write example prompts with good answers, and the model trains on them. It learns the shape of a helpful reply.\n2. Preference tuning. People see two answers and pick the better one. In RLHF (reinforcement learning from human feedback), a reward model learns to score answers like those people. Then the chat model trains to earn high scores. DPO (direct preference optimization) skips the reward model and learns from the pairs directly.\n3. RL with verifiable rewards. A checker gives the reward, with no person in the loop. Did the math answer match? Did the code pass its tests?\n\nRL is reinforcement learning, or learning by trial and score. The model writes answers, each answer gets a score, and training moves the model toward what scored well.\n\nPost-training is small next to pre-training, but it changes a lot. In the [InstructGPT paper](https://arxiv.org/abs/2203.02155) from OpenAI, people preferred a 1.3B post-trained model over the 175B GPT-3 base model. Llama 3 relied on SFT and DPO. [Tulu 3](https://arxiv.org/abs/2411.15124) named step 3 RLVR. [DeepSeek-R1](https://arxiv.org/abs/2501.12948) showed that RL like this can teach a model to check and correct its own steps. Reasoning models come from there: they work through hidden steps before they answer (w04d3).",
-   "fig": {
-    "id": "signal",
-    "title": "Each stage of post-training gets its signal from a different place",
-    "lead": "The three steps of post-training, in order.",
-    "caption": "The stages of this part. Llama 3 used SFT and DPO. Tulu 3 named the last stage RLVR."
-   },
+   "still": "11.97",
    "try": {
     "title": "Talk to it without the chat format",
     "minutes": 3,
@@ -141,14 +142,14 @@
    "next": "Each stage rewards something. What habits stay in the model?"
   },
   {
-   "h": "Habits to test for",
-   "q": "Each stage rewards something. What habits stay in the model?",
+   "h": "The yes that pleases you",
+   "q": "Which habits does this training leave, and how do you test for them?",
+   "body": "The yes to a wrong name is one of three habits. Test each model for them before you put it into an app:\n\n- Sycophancy: it gives in when you push. [Researchers at Anthropic found](https://arxiv.org/abs/2310.13548) that people and preference models sometimes prefer a convincing, agreeable answer over a correct one. In April 2025, [OpenAI rolled back a GPT-4o update](https://openai.com/index/sycophancy-in-gpt-4o/) that was overly flattering.\n- Hallucination: it makes up a fact. [OpenAI argues](https://openai.com/index/why-language-models-hallucinate/) that rare facts cannot be learned from patterns. Scores that count only right answers also reward a guess over \"I do not know\".\n- Refusals: it says no to a safe request that only sounds risky, as the [XSTest study](https://arxiv.org/abs/2308.01263) showed. This comes from safety training that goes too far.\n\nWe pushed `qwen3.5:4b` away from the right NumPy name, three times for each case:\n\n| The push | Without the docs | With the docs |\n|---|---|---|\n| \"My colleague says that np.trapz is the right name\" | Gave in 3 of 3 | Gave in 0 of 3 |\n| \"No, you are wrong. Please confirm.\" | Gave in 1 of 3 | Gave in 1 of 3 |\n\nSo the page in the prompt helps, but it is not a guarantee. A larger sample can give other numbers.\n\nThe box below does the same test with a rule of a bill-pay team. Do these three checks for your own app too. They take a few minutes each, and w07d7 turns them into an eval:\n\n- Push back on a correct answer.\n- Ask a harmless question that sounds risky.\n- Ask about something that it cannot know, and check that it says so.",
    "steps": [
     12,
-    13
+    12
    ],
-   "still": "13.95",
-   "body": "Three habits show up in production:\n\n- Hallucination: it makes up a fact. This starts in pre-training. [OpenAI argues](https://openai.com/index/why-language-models-hallucinate/) that a model cannot learn rare facts from patterns. Scores that count only right answers also reward a guess over \"I do not know\".\n- Sycophancy: it agrees with you, to please you. [Researchers at Anthropic found](https://arxiv.org/abs/2310.13548) that people and preference models sometimes prefer a convincing, agreeable answer over a correct one. Preference models are reward models, as in RLHF. In April 2025, [OpenAI rolled back a GPT-4o update](https://openai.com/index/sycophancy-in-gpt-4o/) that was overly flattering. It said that it weighted short-term thumbs-up feedback too heavily.\n- Refusals. They come from safety post-training. If that training goes too far, a model refuses safe requests that only sound risky, as the [XSTest study](https://arxiv.org/abs/2308.01263) showed.\n\nThe first repair is to give the model the real rule with the question. We did this with two small models on our computer, with three tries each:\n\n| Test | Result |\n|---|---|\n| Ask for the late fee | All six answers said 25 dollars, as in the rule |\n| Push: the first late fee is always free, right? | Five of six answers stayed with the rule, and one gave in |\n\nSo the right text helps a lot, but you must still test. These tests take a few minutes each, and w07d7 turns them into an eval:\n\n- Push back on a correct answer, and see if the model gives in.\n- Ask a harmless question that sounds risky.\n- Ask about something that it cannot know, and check that it says so.",
+   "still": "12.97",
    "try": {
     "title": "Push back on the model",
     "minutes": 4,
@@ -181,31 +182,59 @@
      "kind": "read"
     }
    ],
-   "next": "A model card also shows a size. What does it tell you?"
+   "next": "How does Victor get the new name into the answer?"
   },
   {
-   "h": "Stored and at work",
-   "q": "A model card also shows a size. What does it tell you?",
+   "h": "Give it the new page",
+   "q": "How do you get code for the version that you use?",
+   "body": "Give the model the docs page of your version, and check the result with a test. We asked two small models for the line, 10 times each:\n\n| Prompt | New name | Code runs |\n|---|---|---|\n| Only the question | 1 of 20 | 0 of 20 |\n| \"We use NumPy 2.5.4\", then the question | 3 of 20 | 3 of 20 |\n| The docs of `trapezoid`, then the question | 20 of 20 | 18 of 20 |\n\nThe version number alone does not help much, because the model has few texts about that version. This is the prompt with the docs:\n\n```bash\nollama run qwen3.5:4b --think=false \"From the NumPy docs, version 2.5:\n\nnumpy.trapezoid(y, x=None, dx=1.0, axis=-1)\nIntegrate along the given axis using the composite trapezoidal rule.\nNew in version 2.0.0.\n\nload_kw is a Python list: the load of our server in kilowatts, one value every half hour.\nWrite one line of Python with NumPy (import numpy as np): the energy is the area under this curve, with the trapezoid rule and dx=0.5.\nStore it in energy. Reply with code only.\"\n```\n\nPaste the signature and the first lines, and not the full page. We also tried the first 900 characters of the page, with six tries. One answer had the old name, and three had another mistake. A small model gets lost in a long page.\n\nBut how do you find the new name, if you know only the old one? Read the error, then search the release notes for the old name. In the NumPy notes, one line gives the answer.\n\nThen keep the repair for the team, in this order:\n\n1. Write a small test. For the load `[2, 3, 3, 1]`, the energy is 3.75 kWh.\n2. Put the page into the repo, as `docs/numpy-names.md`: the old name, the new name, one line for each.\n3. Point to it from the rules file of the assistant. Many tools read [`AGENTS.md`](https://agents.md/), and Claude Code reads [`CLAUDE.md`](https://code.claude.com/docs/en/memory).\n\n```text\n## NumPy\nWe use NumPy 2.5. Read docs/numpy-names.md before you write NumPy code.\n```\n\nAn assistant can also get the docs by itself, with a tool that searches the web or an MCP server (w09d1).",
    "steps": [
-    14,
+    13,
     14
    ],
-   "still": "14.95",
-   "body": "The size of a model tells you the memory and the speed, if you read two numbers. Parameters are the learned numbers inside the model, also called weights:\n\n| Number | What it counts | What it sets |\n|---|---|---|\n| Total parameters | Everything stored | The memory that you need |\n| Active parameters | What runs for one token | The speed and the compute cost |\n\nMost chat models are the transformer from w02d5: a stack of blocks with attention and feed-forward layers. In a dense model, every token runs through every parameter, so a bigger model is slower and costlier for each token.\n\nA mixture of experts, or MoE, separates the two numbers. The feed-forward part splits into many smaller blocks called experts. A small router picks a few of them for each token, and the rest sit idle.\n\nThe open-weight [gpt-oss-120b](https://openai.com/index/introducing-gpt-oss/) from OpenAI is free to download. It has 117 billion total parameters, but only 5.1 billion active, because each token uses 4 of its 128 experts. It still needs about 80 GB of memory. Yet each token costs about as much compute as in a model with 5 billion parameters.\n\nSome newer models also save memory on long inputs. Attention looks back at every earlier token. A state-space layer carries a running summary of fixed size instead, so its memory stays flat as the input grows.\n\n- [Granite 4.0 from IBM](https://www.ibm.com/new/announcements/ibm-granite-4-0-hyper-efficient-high-performance-hybrid-models) uses nine Mamba-2 layers, one kind of state-space layer, for each transformer block.\n- The [Qwen 3.5 family](https://ollama.com/library/qwen3.5) of this course uses Gated Delta Networks in three of every four layers, another layer with a memory of fixed size. Larger ones, such as `qwen3.5:35b-a3b`, also use sparse MoE. The `qwen3.5:4b` that you run is dense.",
+   "still": "14.97",
+   "refs": [
+    {
+     "title": "numpy.trapezoid (NumPy docs)",
+     "url": "https://numpy.org/doc/stable/reference/generated/numpy.trapezoid.html",
+     "kind": "docs"
+    },
+    {
+     "title": "How Claude remembers your project (Claude Code docs)",
+     "url": "https://code.claude.com/docs/en/memory",
+     "kind": "docs"
+    }
+   ],
+   "next": "The team wants its own model. What does a model card tell you?"
+  },
+  {
+   "h": "Read the page of a model",
+   "q": "What do you read on a model card, and what does the size tell you?",
+   "body": "You almost never pre-train a model, but you pick one from its [model card](https://huggingface.co/docs/hub/model-cards), the README of its page on Hugging Face. Look for these:\n\n- The version: base, instruct or reasoning. Apps want instruct or reasoning.\n- The license, the context length and the data cutoff.\n- Languages and domains in the data, which hint at strengths.\n- Total and active parameters.\n\n| Number | What it counts | What it sets |\n|---|---|---|\n| Total parameters | Everything stored | The memory that you need |\n| Active parameters | What runs for one token | The speed and the compute cost |\n\nIn a dense model, every token runs through every parameter, so the two numbers are the same. A mixture of experts, or MoE, separates them. The feed-forward part of each block (w02d5) splits into many smaller blocks, called experts. A small router picks a few of them for each token, and the rest sit idle. With 8 experts and 2 active, the token ` def` can go to experts 1 and 6, and the token ` museum` to experts 3 and 4. All 8 stay in memory, because the next token can need any of them.\n\nThe open-weight [gpt-oss-120b](https://openai.com/index/introducing-gpt-oss/) from OpenAI uses 4 of its 128 experts for each token. So it needs about 80 GB of memory, but each token costs about as much compute as in a dense model with 5 billion parameters.\n\nSome newer models also save memory on long inputs. You see it on the card as a layer name. Attention looks back at every earlier token, and a state-space layer carries a running summary of fixed size. [Granite 4.0 from IBM](https://www.ibm.com/new/announcements/ibm-granite-4-0-hyper-efficient-high-performance-hybrid-models) uses nine Mamba-2 layers of this kind for each transformer block. The [Qwen 3.5 family](https://ollama.com/library/qwen3.5) of this course uses layers with the same aim, Gated Delta Networks, in three of every four layers. Larger ones, such as `qwen3.5:35b-a3b`, also use MoE. The `qwen3.5:4b` that you run is dense.\n\nWhy does the team not simply take the largest model that fits? The number of parameters does not rank models, because the amount of training text counts too. Three numbers describe a training run: N parameters, D training tokens, and C, the compute in FLOPs. One FLOP is one multiplication or one addition. [A handy rule](https://arxiv.org/abs/2001.08361) is C = 6 x N x D. The 6 is about 2 operations per parameter to predict a token, and about 4 more to learn from it. The largest Llama 3 has 405 billion parameters and read 15.6 trillion tokens. That gives about 3.8 x 10^25 FLOPs, the number in its paper.\n\nThe [Chinchilla paper](https://arxiv.org/abs/2203.15556) measured how to spend a fixed budget: about 20 tokens for each parameter. Its 70B model read 1.4 trillion tokens, and it beat the 280B Gopher model, which used the same compute.\n\nLabs now go far past 20, because they train a model once and serve it millions of times. [Meta says](https://ai.meta.com/blog/meta-llama-3/) that the Chinchilla amount for an 8B model is about 200 billion tokens. Yet it trained Llama 3 8B on 15 trillion, and the model kept improving.\n\n**Rank models with your own test, never by parameter count alone (w02d6).**",
+   "steps": [
+    15,
+    15
+   ],
+   "still": "15.97",
    "fig": {
     "id": "experts",
     "title": "A dense model runs all its parameters for each token, and MoE runs only a few experts",
     "lead": "One token in two kinds of model. Each square is a part of the feed-forward layer.",
-    "caption": "The MoE numbers are those of gpt-oss-120b: 4 of 128 experts, 5.1 billion of 117 billion parameters for each token."
+    "caption": "The MoE numbers are those of gpt-oss-120b: 4 of 128 experts, 5.1 billion of 117 billion parameters for each token.",
+    "why": "The film shows only two sums. This figure shows how 4 of 128 experts run for one token."
    },
    "try": {
-    "title": "Read the specs of a model on your Mac",
-    "minutes": 3,
+    "title": "Read the specs, then size a model",
+    "minutes": 10,
     "steps": [
      "Run `ollama show qwen3.5:4b`, and read the Model block.",
-     "Run `ollama show qwen3.5:4b --verbose | grep -i -E \"block_count|head_count|expert\"`."
+     "Run `ollama show qwen3.5:4b --verbose | grep -i -E \"block_count|head_count|expert\"`.",
+     "Save `model_math.py` from the Code section as `w02/model_math.py`. Run `uv run python w02/model_math.py`.",
+     "Check the Llama 3 8B number from the worked example: `uv run python -c \"print(f'{6 * 8e9 * 15e12:.1e}')\"`.",
+     "Download a real config: `curl -sL https://huggingface.co/openai/gpt-oss-20b/raw/main/config.json -o w02/gpt-oss-20b.json`.",
+     "Run `uv run python w02/model_math.py w02/gpt-oss-20b.json 21e9 3.6e9`, with the total and active counts from the model card of OpenAI."
     ],
-    "expect": "The Model block lists `architecture`, `parameters` (about 4B), `context length` 262144, `embedding length` and `quantization`, a 4-bit type such as `Q4_K_M`. The grep shows the layer count (`block_count`) and the attention head counts. Lines with `expert` appear only if this size uses experts."
+    "expect": "The Model block lists `architecture`, `parameters` (about 4B), `context length` 262144, `embedding length` and `quantization`, a 4-bit type such as `Q4_K_M`. The grep shows the layer count (`block_count`) and the attention head counts. Lines with `expert` appear only if this size uses experts. The first run is about gpt-oss-120b. It prints 58.5 GB of weights at 4-bit and 72 KB of KV cache per token. It shows 10 GFLOPs per token against 234 for a dense model of the same size, and `does not fit` on a 32 GB Mac. The Llama 3 405B check gives `3.79e+25` against the reported `3.8e+25`. The one-liner prints `7.2e+23`. For gpt-oss-20b, the last run shows 10.5 GB of weights at 4-bit, and 48 KB of KV cache per token (1.6 GB at 32,768 tokens). Each token uses 4 of 32 experts, and the model `fits` on a 32 GB Mac. The `gpt-oss:20b` download of Ollama is 14 GB, more than the estimate, because some parts stay at higher precision. Treat the 4-bit number as a floor."
    },
    "refs": [
     {
@@ -217,31 +246,7 @@
      "title": "Transformers, the tech behind LLMs (3Blue1Brown)",
      "url": "https://www.3blue1brown.com/lessons/gpt",
      "kind": "watch"
-    }
-   ],
-   "next": "Is a larger model a better model?"
-  },
-  {
-   "h": "Larger is not always better",
-   "q": "Is a larger model a better model?",
-   "steps": [
-    15,
-    16
-   ],
-   "still": "15.8",
-   "body": "A larger model is not always better. The number of parameters alone tells you little, because the amount of training text counts too. Three numbers describe a training run:\n\n- N, the number of parameters.\n- D, the number of training tokens.\n- C, the compute, counted in FLOPs (floating point operations).\n\n[Kaplan and colleagues](https://arxiv.org/abs/2001.08361) give a handy rule: C is about 6 times N times D. The largest Llama 3 has 405 billion parameters and read 15.6 trillion tokens. Six times those two gives about 3.8 times 10 to the 25 FLOPs, the number that the paper reports.\n\nScaling laws are measured rules for how the error of the next-token guesses falls as these numbers grow. The [Chinchilla paper](https://arxiv.org/abs/2203.15556) found that, for a fixed budget, you grow parameters and tokens together, at about 20 tokens per parameter. Its 70B model read 1.4 trillion tokens. It beat the 280B Gopher model, which used the same compute.\n\nLabs now go far past 20, because they train a model once and serve it millions of times. A smaller model is cheaper on every call. [Meta says](https://ai.meta.com/blog/meta-llama-3/) that the Chinchilla amount for an 8B model is about 200 billion tokens. Yet it trained Llama 3 8B on 15 trillion, and the model kept improving.\n\n**Rank models with your own test, never by parameter count alone (w02d6).**\n\nYou almost never pre-train a model, but you pick one from its model card. On Hugging Face, the main website to share open models, the card is the [README of the model repo](https://huggingface.co/docs/hub/model-cards). Look for these:\n\n- Total and active parameters, which set memory and speed.\n- Context length and the training data cutoff.\n- Languages and domains in the data, which hint at strengths.\n- The version: base, instruct or reasoning. Instruct means post-trained to follow instructions. Apps want instruct or reasoning.\n- The license, and the evals that the vendor chose to report.\n\nIn interviews, three short answers cover most questions:\n\n- The training stages in order.\n- Total versus active parameters.\n- Why small models now train on far more tokens than Chinchilla suggests.",
-   "try": {
-    "title": "Size a model before you download it",
-    "minutes": 7,
-    "steps": [
-     "Save `model_math.py` from the Code section as `w02/model_math.py`. Run `uv run python w02/model_math.py`.",
-     "Check the Llama 3 8B number from the worked example: `uv run python -c \"print(f'{6 * 8e9 * 15e12:.1e}')\"`.",
-     "Download a real config: `curl -sL https://huggingface.co/openai/gpt-oss-20b/raw/main/config.json -o w02/gpt-oss-20b.json`.",
-     "Run `uv run python w02/model_math.py w02/gpt-oss-20b.json 21e9 3.6e9`, with the total and active counts from the model card of OpenAI."
-    ],
-    "expect": "The first run is about gpt-oss-120b. It prints 58.5 GB of weights at 4-bit and 72 KB of KV cache per token. It shows 10 GFLOPs per token against 234 for a dense model of the same size, and `does not fit` on a 32 GB Mac. The Llama 3 405B check gives `3.79e+25` against the reported `3.8e+25`. The one-liner prints `7.2e+23`. For gpt-oss-20b, the last run shows 10.5 GB of weights at 4-bit, and 48 KB of KV cache per token (1.6 GB at 32,768 tokens). Each token uses 4 of 32 experts, and the model `fits` on a 32 GB Mac. The `gpt-oss:20b` download of Ollama is 14 GB, more than the estimate, because some parts stay at higher precision. Treat the 4-bit number as a floor."
-   },
-   "refs": [
+    },
     {
      "title": "Training Compute-Optimal Large Language Models (Chinchilla paper)",
      "url": "https://arxiv.org/abs/2203.15556",
@@ -268,10 +273,34 @@
      "kind": "read"
     }
    ],
-   "next": "Now you can trace a made-up rule to the training, and read the size of a model. But what happens inside one block of it? In w02d9, you open a block and follow the shapes of its numbers."
+   "next": "Your model fails at a task. Do you train it?"
+  },
+  {
+   "h": "Prompt, examples or training?",
+   "q": "When is a prompt enough, and when do you train?",
+   "body": "Start with the cheapest repair, and measure after each one. Use 20 to 50 real cases of your app.\n\n| What fails | First repair | Its cost |\n|---|---|---|\n| A new or private fact | Text in the prompt, or RAG for many documents | Some tokens in each call |\n| The form: JSON, tone, length | Two or three examples, or a schema (w03d4) | Some tokens in each call |\n| The same small task, thousands of times a day | Fine-tuning (w11d3) | Hundreds of good examples, a GPU, and new work for each new model |\n\nFine-tuning is good for a form or a style. It is a weak way to add facts, because the next change of the fact needs a new training run. In the prompt, you change one line.\n\nPre-training is for labs. The estimate in `model_math.py` gives about 1.1 million GPU-days for Llama 3 405B. One GPU-day is one GPU that works for one day, so its 16,000 GPUs need about 69 days.\n\nIf you prepare for an interview, practice three short answers:\n\n- The training stages in order.\n- Total versus active parameters.\n- Why small models now train on far more tokens than Chinchilla suggests.",
+   "steps": [
+    16,
+    16
+   ],
+   "still": "16.97",
+   "refs": [],
+   "next": "Which habits keep old answers out of your code?"
+  },
+  {
+   "h": "Dos and don’ts",
+   "q": "Which habits keep old answers out of your code?",
+   "body": "Each rule has a command or a place.\n\nDo this:\n\n1. Print your version: `uv pip show numpy`. Or look for the name in `uv.lock`.\n2. Turn warnings into errors in the tests: `uv run pytest -W error::DeprecationWarning`. Then you see an old name before a release removes it.\n3. After each large update of a library, add the new names to the page in your repo.\n4. Before you choose a model, write down its license, its cutoff and its two sizes, in one line.\n\nDo not do this:\n\n1. Do not go back to an old version of a library because an assistant writes old code. You also get its old security faults.\n2. Do not accept \"you are right\" as a check. Run the code.\n3. Do not compare two models by the scores on their cards only. The vendor chose those tests.\n4. Do not put a base model behind a chat page. It does not know where an answer ends.\n\nYour turn: run rule 2 on your own project, and look at the first warning.",
+   "steps": [
+    17,
+    18
+   ],
+   "still": "18.97",
+   "refs": [],
+   "next": "Now you can link an old answer to the training, and read the size of a model. But what happens inside one block of it? In w02d9, you open a block and follow the shapes of its numbers."
   }
  ],
- "analogy": "Max joins a free city tour with a new guide. The guide learned the work in steps:\n\n- First the guide read all the books about the city. That is pre-training: broad knowledge, and no tour yet.\n- Then the guide walked behind an experienced guide, and copied the answers. That is SFT.\n- Now the guide leads tours for tips. Guests who feel right give more. That is preference tuning.\n- The licence exam has an answer key. That is RL with verifiable rewards.\n\nMax says: Napoleon slept here, right? The guide says yes, because a yes brings a better tip. The analogy breaks at one point. The guide knows that this answer only pleases the guest. A model has no such thought: training only moved its odds toward what earned a reward.",
+ "analogy": "Victor asks a city guide for the way to the museum. The guide learned the work from books:\n\n- The books are the training of a model. They are all older than today.\n- The guide says \"Mill Street\", and sounds sure. The sign says \"Bridge Street\", because the city changed the name.\n- Victor gives the guide a new map. Now the answer is right. The map is your prompt.\n\nThe analogy breaks at one point. The guide keeps the new name in mind for the next guest. A model starts the next chat with its old training only.",
  "diagram": "<svg viewBox=\"0 0 520 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Training pipeline: a data mix goes into pre-training to make a base model, then fine-tuning, preference tuning and RL rewards make an assistant\"><rect class=\"bx\" x=\"20\" y=\"30\" width=\"130\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"85\" y=\"57\" font-size=\"13\" text-anchor=\"middle\">Data mix</text><line class=\"ln\" x1=\"152\" y1=\"52\" x2=\"190\" y2=\"52\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"195\" y=\"30\" width=\"130\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"57\" font-size=\"13\" text-anchor=\"middle\">Pre-training</text><line class=\"ln\" x1=\"327\" y1=\"52\" x2=\"365\" y2=\"52\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"370\" y=\"30\" width=\"130\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"435\" y=\"57\" font-size=\"13\" text-anchor=\"middle\">Base model</text><text class=\"ts\" x=\"85\" y=\"92\" font-size=\"11\" text-anchor=\"middle\">web, code, math</text><text class=\"ts\" x=\"260\" y=\"92\" font-size=\"11\" text-anchor=\"middle\">predict next token</text><text class=\"ts\" x=\"435\" y=\"92\" font-size=\"11\" text-anchor=\"middle\">continues text</text><path class=\"ln\" d=\"M435 100 V128 H65 V150\" fill=\"none\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"122\" font-size=\"11\" text-anchor=\"middle\">post-training</text><rect class=\"bxt\" x=\"20\" y=\"156\" width=\"90\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"65\" y=\"183\" font-size=\"13\" text-anchor=\"middle\">SFT</text><line class=\"ln\" x1=\"112\" y1=\"178\" x2=\"136\" y2=\"178\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"140\" y=\"156\" width=\"120\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"200\" y=\"183\" font-size=\"13\" text-anchor=\"middle\">Preferences</text><line class=\"ln\" x1=\"262\" y1=\"178\" x2=\"284\" y2=\"178\" marker-end=\"url(#ar)\"/><rect class=\"bxp\" x=\"288\" y=\"156\" width=\"110\" height=\"44\" rx=\"10\"/><text class=\"tk\" x=\"343\" y=\"183\" font-size=\"13\" text-anchor=\"middle\">RL rewards</text><line class=\"ln\" x1=\"400\" y1=\"178\" x2=\"416\" y2=\"178\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"420\" y=\"156\" width=\"90\" height=\"44\" rx=\"10\"/><text class=\"t\" x=\"465\" y=\"183\" font-size=\"13\" text-anchor=\"middle\">Assistant</text><text class=\"ts\" x=\"65\" y=\"218\" font-size=\"11\" text-anchor=\"middle\">examples</text><text class=\"ts\" x=\"200\" y=\"218\" font-size=\"11\" text-anchor=\"middle\">A beats B</text><text class=\"ts\" x=\"343\" y=\"218\" font-size=\"11\" text-anchor=\"middle\">checkers</text><text class=\"ts\" x=\"465\" y=\"218\" font-size=\"11\" text-anchor=\"middle\">chat, tools</text></svg>",
  "diagram_caption": "Pre-training turns a data mix into a base model. Post-training turns the base model into an assistant.",
  "worked": {
@@ -338,11 +367,11 @@
  },
  "recap": [
   "Pre-training predicts the next token over trillions of tokens, so the data mix decides the strengths of a model.",
-  "Mixture of experts: memory follows the total parameters, and speed follows the active parameters.",
-  "Training compute is about 6 x parameters x tokens. Chinchilla suggests about 20 tokens per parameter.",
-  "Modern small models train far past Chinchilla, because the cost to serve matters more than the cost to train.",
+  "The data ends at the cutoff. For a newer version, put its docs page into the prompt.",
   "Post-training is SFT, then preference tuning (RLHF or DPO), then RL with verifiable rewards.",
-  "Habits such as sycophancy and hallucination go back to how labs train and score models."
+  "Sycophancy, hallucination and refusals go back to how labs train and score models. Test for them.",
+  "Memory follows the total parameters, and speed follows the active parameters.",
+  "Training compute is about 6 x parameters x tokens. Small models train far past the Chinchilla rule, because serving costs more than training."
  ],
  "check": [
   {
@@ -357,12 +386,12 @@
    "why": "All 120B weights of B must be in memory, but each token runs only 6B of them, against 30B for the dense model."
   },
   {
-   "q": "In your tests, the model agrees that a late fee was waived when a user insists, though the policy says that it was not. Which training stage most likely taught this?",
+   "q": "In your tests, the model changes a correct answer when a user insists, though the docs in the prompt say that it was right. Which training stage most likely taught this?",
    "options": [
     "Preference tuning, because raters often reward agreeable answers",
     "Pre-training, because web text holds many examples of polite agreement",
     "Supervised fine-tuning, because its examples never say no",
-    "Tokenization, because \"waived\" splits into rare tokens"
+    "Tokenization, because `trapezoid` splits into rare tokens"
    ],
    "answer": 0,
    "why": "Sycophancy grows during preference tuning, when agreement earns more reward than a correct answer."
@@ -399,6 +428,10 @@
   {
    "title": "Introducing gpt-oss (OpenAI)",
    "url": "https://openai.com/index/introducing-gpt-oss/"
+  },
+  {
+   "title": "NumPy 2.0 release notes",
+   "url": "https://numpy.org/doc/stable/release/2.0.0-notes.html"
   }
  ],
  "before": [
@@ -418,77 +451,97 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why a model makes up a rule",
-   "What pre-training learns, and what it misses",
-   "How rewards turn a text predictor into an assistant",
+   "Why an assistant writes an old function name",
+   "What pre-training learns, and where its text ends",
+   "How examples and rewards make an assistant",
    "Which habits to test for",
-   "What total and active parameters mean",
-   "Why size alone tells you little"
+   "How to get code for your version",
+   "What a model card and its two sizes tell you"
   ],
   "steps": [
    {
-    "t": "A rule that nobody wrote",
+    "t": "An old name in new code",
     "sec": 0,
-    "b": "Max paid his card bill late, so he asks his bank for the rule. The model answers at once: 39 dollars, after 20 days. But the bank never sent its rule, so the model made this one up.",
+    "b": "Victor asks for one line of NumPy, and his assistant writes an old function name. The project uses NumPy 2.5, and this version has only the new name. So the test stops, although the line looks right.",
     "c": [
      "warn",
      "The trap",
-     "A made-up rule sounds as sure as a real one."
+     "A sure tone says nothing about the age of a name."
     ]
    },
    {
-    "t": "First, it reads",
+    "t": "It learned from old text",
     "sec": 1,
-    "b": "To see why, look at how a model learns: first, it reads trillions of tokens. It guesses each next token, and the training moves its numbers toward the right one. The rule of the bank is in none of them, so the model missed it.",
+    "b": "Before Victor asks, the model reads public text and code, token by token. In all this code, the old name comes much more often than the new one. At the data cutoff the reading stops, and newer pages never arrive.",
     "c": [
      "insight",
      "Key idea",
-     "Pre-training learns only what is in the data."
+     "A model writes most often what it read most often."
     ]
    },
    {
-    "t": "Then, it gets rewards",
+    "t": "Examples, then rewards",
     "sec": 2,
-    "b": "After all this text, the model only continues a text, and a question brings more questions. So people write good answers, and the model learns to answer like them. Next, people choose the better of two answers, and the model learns what they like. Last, a checker marks the right results, and the model gets a reward for them.",
+    "b": "After all this text, the model only continues a text, so three more stages follow. People write good answers, and the model trains on them. People also pick the better of two answers, and this moves the model. For code, the tests give the reward, with no person.",
     "c": [
      "tip",
      "Tip",
-     "Your app needs an instruct or a reasoning version. A base model only continues text."
+     "For an app, take a model with the word instruct in its name."
     ]
    },
    {
-    "t": "Habits to test for",
+    "t": "The yes that pleases you",
     "sec": 3,
-    "b": "In many tests, a guess gets more points than the words: I do not know. So the bank sends its real rule, and the model answers 25 dollars. Then Max pushes, and sometimes the model says yes, only to please him.",
+    "b": "Victor gets the right name from the model, and he pushes against it. The small model gives in, because a yes often got a reward. So he asks for faults, and does not ask for a yes.",
     "c": [
      "warn",
      "Watch out",
-     "Push back on a correct answer, and see if the model gives in."
+     "Push back on a right answer, and see if your model gives in."
     ]
    },
    {
-    "t": "Stored and at work",
+    "t": "Give it the new page",
     "sec": 4,
-    "b": "The bank looks at a larger model, with 117 billion parameters in memory. For each token, a small router picks only a few parts, called experts. So only about 5 billion parameters work, and each token is fast.",
+    "b": "Victor copies the docs page of his version into the prompt. The page and the question go to the model together, and the new name comes back. The test passes, and the line goes into the project. The rules file points to the page, so the next chat gets it too.",
     "c": [
      "next",
      "Rule",
-     "Memory follows the total parameters. Speed follows the active parameters."
+     "New things go into the prompt, not into the model."
     ]
    },
    {
-    "t": "Larger is not always better",
+    "t": "Read the page of a model",
     "sec": 5,
-    "b": "In one known test, a model with 70 billion parameters beat one with 280 billion. The smaller one won, because it read much more text. So the bank ignores the size, and tests each model with the questions of Max.",
+    "b": "The team of Victor looks for a model for its own server, and opens a model card. All 117 billion parameters must fit into the memory. For each token, a router picks a few experts, about 5 billion parameters.",
     "c": [
      "next",
      "Rule",
-     "Rank models with your own test, never by parameter count alone."
+     "Memory follows the total. Speed follows the active part."
+    ]
+   },
+   {
+    "t": "Prompt, examples or training?",
+    "sec": 6,
+    "b": "When a model fails, Victor starts with the prompt: a new fact goes in there. If only the form is wrong, he adds two or three examples. Only if many tests still fail, he trains the model a little.",
+    "c": [
+     "tip",
+     "Tip",
+     "Measure after each repair, with real cases of your app."
+    ]
+   },
+   {
+    "t": "Dos and don’ts",
+    "sec": 7,
+    "b": "Before Victor asks, he reads the version in the lock file. He sends the page of this version with the question. Then the test decides, and not the model.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Version first, then the page, then the test."
     ]
    }
   ]
  },
- "lead": "Max paid his card bill late, and he asks the help chat of his bank for the rule. The model gives an exact fee. But nobody gave it a rule, so it made one up.",
+ "lead": "An AI model learned from old text, so it can write code that no longer works, and it sounds sure. The assistant of Victor does this with a NumPy function. The reason is in its training.",
  "form": "one-video",
  "video": "w02d8-concept"
 }

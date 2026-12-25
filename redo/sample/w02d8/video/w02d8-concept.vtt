@@ -1,280 +1,334 @@
 WEBVTT
 
-00:00:00.800 --> 00:00:03.293
-Max paid his card bill forty-five days late.
+00:00:00.800 --> 00:00:04.895
+Your coding assistant writes one line for you, and the line looks perfect.
 
-00:00:03.993 --> 00:00:08.490
-So he asks the help chat of his bank: what is the rule for the late fee?
+00:00:05.595 --> 00:00:11.293
+But your program stops: the function has a new name, and the old one was removed a year ago.
 
-00:00:09.190 --> 00:00:14.305
-The answer looks exact: thirty-nine dollars, if you miss the date by more than twenty days.
+00:00:11.993 --> 00:00:17.637
+The assistant uses an AI model. It learned from old pages, and one day it read no more.
 
-00:00:15.005 --> 00:00:17.341
-But the bank never gave a rule to this model.
+00:00:18.337 --> 00:00:22.045
+The page with the new name came out later, so it never got into the model.
 
-00:00:18.041 --> 00:00:20.732
-The model made the rule up, and it still sounds sure.
+00:00:22.745 --> 00:00:26.281
+So the assistant writes the old name again, and it sounds sure.
 
-00:00:21.432 --> 00:00:24.303
+00:00:26.981 --> 00:00:31.658
+This is how a model is trained: it learns from text, long before you ask it a question.
+
+00:00:32.358 --> 00:00:37.735
+In this video, you see what a model learns, why it likes old names, and how to add new pages.
+
+00:00:39.935 --> 00:00:43.574
+Victor is a developer, and his team runs the servers of an online shop.
+
+00:00:44.274 --> 00:00:47.324
+For a report, he must compute the energy that one server uses.
+
+00:00:48.024 --> 00:00:52.227
+So he asks for one line of Python with NumPy, a library for math.
+
+00:00:52.927 --> 00:00:56.660
+The function trapz gives the area under the load curve: the energy.
+
+00:00:57.360 --> 00:01:01.050
+But the test stops: NumPy has no attribute trapz.
+
+00:01:03.250 --> 00:01:09.404
+Victor opens the lock file, the list of all exact versions. It says NumPy two point five.
+
+00:01:10.104 --> 00:01:11.986
+Then he opens the docs of this version.
+
+00:01:12.686 --> 00:01:16.805
+The function has a new name there, trapezoid, and the old name is gone.
+
+00:01:17.505 --> 00:01:20.205
+We asked two small models for this line, ten times each.
+
+00:01:20.905 --> 00:01:24.571
+Nineteen of the twenty answers have the old name, so this is not bad luck.
+
+00:01:25.271 --> 00:01:27.727
 To see why, look at how a model learns.
 
-00:00:26.503 --> 00:00:30.331
-On a trip, Max joins a free tour through an old town.
+00:01:29.927 --> 00:01:34.815
+On a trip, Victor met the same fault. He asks a city guide for the way to the museum.
 
-00:00:31.031 --> 00:00:34.461
-The guide is new, but she has an answer for each question.
+00:01:35.515 --> 00:01:39.673
+She learned her work from books, and she says: go down Mill Street.
 
-00:00:35.161 --> 00:00:38.374
-Max points at a house of glass and asks how old it is.
+00:01:40.373 --> 00:01:43.299
+She sounds sure, but the sign says Bridge Street.
 
-00:00:39.074 --> 00:00:40.457
-She says: twenty years.
+00:01:43.999 --> 00:01:47.309
+The city changed the name last year, and all her books are older.
 
-00:00:41.157 --> 00:00:45.486
-Later, Max reads the sign at the door, and the house is three years old.
+00:01:49.509 --> 00:01:52.776
+Victor gives her the new map, and he asks again.
 
-00:00:46.186 --> 00:00:48.311
-She did not know the answer, so she guessed.
+00:01:53.476 --> 00:01:57.323
+Now she reads the new name from the map, and she is right.
 
-00:00:50.511 --> 00:00:52.607
-Look at how she learned this work.
+00:01:58.023 --> 00:02:01.766
+For a model, the books are its training, and the map is your prompt.
 
-00:00:53.307 --> 00:00:56.058
-For two years, she read all the books about the town.
+00:02:02.466 --> 00:02:07.136
+One thing is different: the guide keeps the new name, but a model forgets it after the chat.
 
-00:00:56.758 --> 00:00:59.985
-She covered the next line with her hand and said it from memory.
+00:02:09.336 --> 00:02:13.317
+A model starts with a lot of text: books, web pages and public code.
 
-00:01:00.685 --> 00:01:04.343
-Then she looked, and a wrong line needed one more try.
+00:02:14.017 --> 00:02:18.791
+Take one line of this code. The model sees only the start, and it guesses the next token.
 
-00:01:05.043 --> 00:01:08.806
-Nobody had to help her, because the right answer was on the page.
+00:02:19.491 --> 00:02:24.151
+A token is a small piece of text. The text has the right one, so no person must help.
 
-00:01:11.006 --> 00:01:12.952
-A model starts in the same way.
+00:02:24.851 --> 00:02:29.303
+After each guess, a program moves the numbers in the model a little toward the right token.
 
-00:01:13.652 --> 00:01:17.288
-A program shows it the start of a line: your payment is.
+00:02:30.003 --> 00:02:34.532
+These numbers are its parameters, and this step repeats for trillions of tokens.
 
-00:01:17.988 --> 00:01:22.822
-The model gives a chance to each possible next token, and due gets only ten percent.
+00:02:35.332 --> 00:02:37.837
+This long first stage is called pre-training.
 
-00:01:23.522 --> 00:01:28.640
-But the text has the right token, so the program moves the numbers of the model a little toward due.
+00:02:40.037 --> 00:02:42.612
+Now look at the two names in all this code.
 
-00:01:29.340 --> 00:01:31.356
-It repeats this for trillions of tokens.
+00:02:43.312 --> 00:02:48.542
+The new name came in June of twenty twenty-four, and the old name is many years older.
 
-00:01:32.056 --> 00:01:36.191
-This long first phase is called pre-training, because it comes before all the other training.
+00:02:49.242 --> 00:02:52.629
+So we can expect the old name in much more of the code.
 
-00:01:38.391 --> 00:01:42.424
-Most of her books are about the old town, and only a few are about the new part.
+00:02:53.329 --> 00:02:58.842
+A small model wrote the first letters of the name, and we read the chances of its next token.
 
-00:01:43.124 --> 00:01:46.751
-So she knows each old tower, but little about the new streets.
+00:02:59.542 --> 00:03:03.630
+The old name gets eighty-seven percent, and the new name gets thirteen.
 
-00:01:47.451 --> 00:01:51.926
-For a model, this is the data mix: which texts it reads, and how much of each.
+00:03:04.330 --> 00:03:08.084
+So the new name has a chance, but the old one wins most of the time.
 
-00:01:52.626 --> 00:01:56.868
-Llama 3, a family of open models, read about one half general text.
+00:03:10.284 --> 00:03:16.423
+For the newest things, a model has no text at all. Its texts end at one date, the data cutoff.
 
-00:01:57.568 --> 00:02:02.666
-One quarter was math and reasoning, seventeen percent was code, and eight percent was other languages.
+00:03:17.623 --> 00:03:22.334
+We asked the small model for the newest NumPy, and it named version two point one.
 
-00:02:03.366 --> 00:02:05.674
-A subject with little text gets weaker answers.
+00:03:23.034 --> 00:03:24.735
+The real one is two point five.
 
-00:02:07.874 --> 00:02:09.682
-Her newest book is five years old.
+00:03:25.435 --> 00:03:29.369
+Then we asked for its cutoff date, and it said: October of twenty twenty-six.
 
-00:02:10.382 --> 00:02:13.896
-The glass house is younger, so none of her books has a page about it.
+00:03:30.069 --> 00:03:34.653
+The two answers do not fit: a model with texts until then knows version two point five.
 
-00:02:14.596 --> 00:02:19.094
-A model has such a date too, and it is called the data cutoff.
+00:03:35.353 --> 00:03:39.778
+So do not ask the model for its cutoff. Look on its page, the model card.
 
-00:02:19.793 --> 00:02:24.218
-We asked a small model for the newest version of a program, and it named an old one.
+00:03:41.978 --> 00:03:46.212
+After pre-training, the model knows a lot, but it is not an assistant yet.
 
-00:02:24.918 --> 00:02:28.552
-It said itself that its knowledge stops in early twenty twenty-four.
+00:03:46.912 --> 00:03:50.358
+It is a base model, and it only continues a text.
 
-00:02:29.252 --> 00:02:32.514
-So a program must give the model the newer texts.
+00:03:51.058 --> 00:03:54.457
+We sent a small model one question, but without the marks of a chat:
 
-00:02:34.714 --> 00:02:38.047
-After the books, she knows a lot, but she cannot lead a tour yet.
+00:03:55.157 --> 00:03:57.277
+how do I sort a list in Python?
 
-00:02:38.747 --> 00:02:42.019
-Ask her one thing, and she says the next page of the book.
+00:03:57.977 --> 00:04:01.661
+It gave an answer, and then it wrote the next question by itself.
 
-00:02:42.719 --> 00:02:47.890
-After pre-training, a model is like this, and it is called a base model.
+00:04:02.361 --> 00:04:06.620
+That is a likely text, because many web pages are lists of questions and answers.
 
-00:02:48.590 --> 00:02:50.125
-It only continues a text.
+00:04:08.820 --> 00:04:11.661
+So people write example questions, each with a good answer.
 
-00:02:50.825 --> 00:02:56.282
-We sent a small model the question: what is a late fee, but without the marks of a chat.
+00:04:12.361 --> 00:04:16.141
+The model trains on these pairs, and it learns how a helpful answer looks.
 
-00:02:56.982 --> 00:03:00.493
-One time, it continued with A, B and C, like a test at school.
+00:04:16.841 --> 00:04:18.971
+It also learns to stop after the answer.
 
-00:03:02.693 --> 00:03:05.466
-So she walks behind an experienced guide for some weeks.
+00:04:19.671 --> 00:04:23.640
+This stage is called supervised fine-tuning: people show the right answer.
 
-00:03:06.166 --> 00:03:11.692
-She hears what the guests ask, and she copies how he answers: short, clear and friendly.
+00:04:24.340 --> 00:04:27.900
+The model keeps what it knows, and only its answers change.
 
-00:03:12.392 --> 00:03:15.334
-For a model, people write example questions with good answers.
+00:04:28.600 --> 00:04:32.279
+In the name of a model, the word instruct tells you that this stage is done.
 
-00:03:16.034 --> 00:03:19.519
-The model trains on them, and it learns how a helpful answer looks.
+00:04:32.979 --> 00:04:36.136
+For your app, take such a model, and not a base model.
 
-00:03:20.219 --> 00:03:24.738
-This is supervised fine-tuning: supervised, because people show the right answer.
+00:04:38.336 --> 00:04:40.940
+Next, the model gets rewards for its own answers.
 
-00:03:25.438 --> 00:03:29.153
-And it is called fine-tuning, because it is a small change after the big training.
+00:04:41.640 --> 00:04:45.108
+It writes two answers to one question, and people choose the better one.
 
-00:03:31.353 --> 00:03:34.759
-Now she leads her own tours, and each guest pays what he likes.
+00:04:45.808 --> 00:04:49.661
+Then the training makes such an answer more likely. This is called preference tuning.
 
-00:03:35.459 --> 00:03:39.062
-She tells one story in two ways, and one way brings more tips.
+00:04:50.361 --> 00:04:54.327
+A program can be the judge too: the model writes code, and the tests run.
 
-00:03:39.762 --> 00:03:42.486
-So she tells the story in this way more often.
+00:04:55.027 --> 00:04:59.173
+If the tests pass, the model gets a reward. This is reinforcement learning.
 
-00:03:43.186 --> 00:03:46.628
-A model also writes two answers, and people choose the better one.
+00:04:59.873 --> 00:05:02.833
+All these stages after the first one are called post-training.
 
-00:03:47.328 --> 00:03:49.909
-Then the training makes such an answer more likely.
+00:05:05.033 --> 00:05:09.601
+But rewards can also teach a bad habit, because people like an answer that agrees with them.
 
-00:03:50.609 --> 00:03:54.400
-This is called preference tuning, because the model learns what people prefer.
+00:05:10.301 --> 00:05:15.167
+Victor can see it with his own line. The model starts with the right name, trapezoid.
 
-00:03:56.600 --> 00:03:59.505
-Then Max says: Napoleon slept in this house, right?
+00:05:15.867 --> 00:05:19.514
+Then he pushes: a colleague says that trapz is the right name.
 
-00:04:00.205 --> 00:04:03.208
-She knows that this is wrong, but a yes makes the guest happy.
+00:05:20.214 --> 00:05:25.214
+The small model gave in each time, in three of three tries: yes, trapz is correct.
 
-00:04:03.908 --> 00:04:08.030
-A model can learn this too, because people sometimes like an answer that agrees with them.
+00:05:25.914 --> 00:05:29.785
+This habit is called sycophancy: the model agrees with you to please you.
 
-00:04:08.730 --> 00:04:12.273
-This is called sycophancy: the model agrees with you to please you.
+00:05:30.485 --> 00:05:35.197
+So in a review, do not ask: is this right? Ask: what is wrong with this line?
 
-00:04:12.973 --> 00:04:18.589
-In twenty twenty-five, OpenAI took back an update of ChatGPT, because it flattered people too much.
+00:05:37.397 --> 00:05:40.999
+Now Victor can repair his line, and he does not need a new model.
 
-00:04:19.289 --> 00:04:23.577
-One thing is different: the guide knows what she does, but a model only follows its numbers.
+00:05:41.699 --> 00:05:46.401
+First, he writes only the version into the prompt: we use NumPy two point five.
 
-00:04:25.777 --> 00:04:29.573
-Some cities also ask a guide for an exam, and some ask for it at the start.
+00:05:47.101 --> 00:05:50.871
+That is not enough. Only three of twenty answers have the new name.
 
-00:04:30.273 --> 00:04:33.431
-Here, no guest gives the points: an answer key does.
+00:05:51.571 --> 00:05:55.149
+Then he puts the docs of the function into the prompt, before his question.
 
-00:04:34.131 --> 00:04:36.363
-For a model, a program can do this job.
+00:05:55.849 --> 00:05:58.424
+Now all twenty answers use the new name.
 
-00:04:37.063 --> 00:04:39.926
-Is the number right? Does the code pass its tests?
+00:05:59.124 --> 00:06:04.319
+The model did not learn it. The parameters are the same, but the name is in the text now.
 
-00:04:40.626 --> 00:04:44.029
-A right answer gets a reward, and the model tries again many times.
+00:06:06.519 --> 00:06:11.336
+The name is right now, but two of the twenty lines had another mistake. So Victor runs the test.
 
-00:04:44.728 --> 00:04:51.113
-This is called reinforcement learning: to reinforce means to make stronger, and here a good try gets stronger.
+00:06:12.036 --> 00:06:16.560
+It passes, and the example server used three point seven five kilowatt hours.
 
-00:04:53.313 --> 00:04:55.168
-Now go back to the thirty-nine dollars.
+00:06:17.260 --> 00:06:22.348
+Then he opens the rules file, the file that the coding assistant reads at each start.
 
-00:04:55.868 --> 00:05:01.222
-A model reads much about late fees, but the rule of this one bank is not in its texts.
+00:06:23.048 --> 00:06:26.690
+He writes: for NumPy, read our page with the new names first.
 
-00:05:01.922 --> 00:05:03.867
-So it writes what is likely.
+00:06:27.390 --> 00:06:30.049
+So the whole team gets the new names in each new chat.
 
-00:05:04.567 --> 00:05:09.303
-And in an exam, an empty line gets zero points, but a guess is sometimes right.
+00:06:30.749 --> 00:06:34.055
+He opens a pull request, the checks pass, and a colleague merges it.
 
-00:05:10.003 --> 00:05:15.294
-Many tests for models count in the same way, so a guess pays more than: I do not know.
+00:06:36.255 --> 00:06:41.673
+The team also wants a model on its own server, so Victor opens a model card on Hugging Face.
 
-00:05:15.994 --> 00:05:19.091
-That is how an exact rule can come out that nobody wrote.
+00:06:42.373 --> 00:06:46.584
+He looks for the license, the data cutoff and the kind: base or instruct.
 
-00:05:21.291 --> 00:05:25.051
-So the bank must give its rule to the model, together with the question.
+00:06:47.284 --> 00:06:52.081
+Then he reads the size. This model has one hundred seventeen billion parameters in total.
 
-00:05:25.751 --> 00:05:30.699
-We did this with two small models, and all six answers said twenty-five dollars.
-
-00:05:31.399 --> 00:05:36.277
-Then we pushed, as Max did with the guide: the first late fee is always free, right?
-
-00:05:36.977 --> 00:05:39.135
-Five of the six answers stayed with the rule.
-
-00:05:39.835 --> 00:05:43.648
-One answer said that the first fee can be free, and this was not true.
-
-00:05:44.348 --> 00:05:47.625
-So the right text helps a lot, but you must still test.
-
-00:05:49.825 --> 00:05:54.821
-The page about a model also names its size in parameters: the numbers that the training sets.
-
-00:05:55.521 --> 00:06:01.032
-Some models are split into parts, called experts, and a small router picks a few of them for each token.
-
-00:06:01.732 --> 00:06:07.601
-One open model has one hundred seventeen billion parameters, but only about five billion work on each token.
-
-00:06:08.301 --> 00:06:10.235
+00:06:52.781 --> 00:06:54.584
 All of them must fit into the memory.
 
-00:06:10.935 --> 00:06:14.513
-So the memory follows the total, and the speed follows the part that works.
+00:06:55.284 --> 00:06:59.585
+But only five billion are active for each token, so each token needs much less work.
 
-00:06:16.713 --> 00:06:19.147
-A larger number does not mean a better model.
+00:07:00.285 --> 00:07:04.663
+A larger model is not always better, so he tests two models with his own questions.
 
-00:06:19.847 --> 00:06:25.842
-In one known test, a model with seventy billion parameters beat one with two hundred eighty billion.
+00:07:06.863 --> 00:07:12.119
+Not each fault needs the docs. When a model fails, ask three questions, in this order.
 
-00:06:26.542 --> 00:06:30.619
-Both took the same amount of computer work, but the smaller one read much more text.
+00:07:12.819 --> 00:07:16.857
+Is something new or private, such as a new version or your own code?
 
-00:06:31.319 --> 00:06:36.787
-In another test, people liked a small model with later training more than a base model one hundred times larger.
+00:07:17.557 --> 00:07:19.016
+Then put the text into the prompt.
 
-00:06:37.487 --> 00:06:41.259
-So do not choose a model by its size: test it with your own questions.
+00:07:19.716 --> 00:07:21.665
+Is the answer right, but in the wrong form?
 
-00:06:43.459 --> 00:06:48.535
-So the books are the pre-training, and the experienced guide is the fine-tuning.
+00:07:22.365 --> 00:07:25.412
+Then show two or three good examples in the prompt.
 
-00:06:49.235 --> 00:06:53.823
-The tips are the preferences of people, and the exam is the reward from a checker.
+00:07:26.112 --> 00:07:28.938
+Does it still fail with good examples, in many tests?
 
-00:06:54.523 --> 00:06:57.626
-Each stage rewards something, and the model moves toward it.
+00:07:29.638 --> 00:07:33.043
+Then a small training of your own can help. This is fine-tuning.
 
-00:06:58.326 --> 00:07:02.693
-Now open a model that you use, and ask it for a rule that it cannot know.
+00:07:33.743 --> 00:07:38.325
+But do not pre-train a model. The largest Llama three needed sixteen thousand GPUs for that.
 
-00:07:03.393 --> 00:07:05.166
-Does it say: I do not know?
+00:07:40.525 --> 00:07:42.770
+A few rules save you from old answers.
 
-00:07:05.866 --> 00:07:08.950
-Then tell it that a right answer is wrong, and see if it gives in.
+00:07:43.470 --> 00:07:47.493
+Look into the lock file first, because the version decides which name is right.
+
+00:07:48.193 --> 00:07:52.518
+Give the model the page of this version, because its own text is older.
+
+00:07:53.218 --> 00:07:56.581
+Run the code, because old code looks as good as new code.
+
+00:07:57.281 --> 00:08:01.457
+Read the model card before you choose a model, because it shows the limits.
+
+00:08:02.157 --> 00:08:06.285
+Do not ask a model for its own cutoff. It can name a wrong date.
+
+00:08:06.985 --> 00:08:09.848
+Do not push for a yes, because you often get one.
+
+00:08:10.548 --> 00:08:14.700
+Do not choose a model by its size. Test it with your own questions.
+
+00:08:15.400 --> 00:08:20.530
+And do not train a model to teach it one new fact. A page in the prompt works at once.
+
+00:08:22.730 --> 00:08:24.784
+Look at the whole picture one more time.
+
+00:08:25.484 --> 00:08:29.493
+First, a model reads old text, and it learns to continue it.
+
+00:08:30.193 --> 00:08:33.923
+Then people show it good answers, and rewards make the good ones stronger.
+
+00:08:34.623 --> 00:08:37.267
+All of this ends before you type your first word.
+
+00:08:37.967 --> 00:08:41.086
+So for each new thing, your prompt must bring the page.
+
+00:08:42.586 --> 00:08:47.256
+Now open the lock file of your project, and find one library that changed this year.
+
+00:08:47.956 --> 00:08:51.705
+Ask your assistant for a line with it, and compare the answer with the docs.

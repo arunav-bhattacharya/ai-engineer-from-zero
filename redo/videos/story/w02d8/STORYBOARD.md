@@ -1,217 +1,246 @@
 # How models are trained: storyboard
 
-**Claim:** A model first learns from text, and then from what people and checkers reward. So it can make up a fact or agree with you, and you must test for both.
+**Claim:** A model first learns from old text, and then from examples and rewards. So it knows nothing after its data cutoff, and your prompt must bring the new page.
 
-**The idea:** Max asks the help chat of his bank for a rule, and the model makes one up. On a trip, Max meets a new city guide who also sounds sure when she guesses. She read books, walked behind an experienced guide, works for tips and took an exam. A model is trained in the same stages, and each stage moves it toward what that stage rewards.
+**The idea:** Victor, a developer, gets a line of code with an old function name, and the test stops. A city guide who learned from old books shows why, one time, in steps 4 and 5. After that, the story is only the work of Victor: how the model learned the old name, the docs in the prompt, the test, the rules file and the model card.
 
 | Real thing | In the story |
 |---|---|
-| The model | The new guide |
-| Pre-training on text | The years with the books about the town |
-| The data cutoff | The year of her newest book |
-| Fine-tuning on good examples (SFT) | The tours behind an experienced guide |
-| Preference tuning | The tips of the guests |
-| Reinforcement learning with a checker | The exam with an answer key |
-| Sycophancy | The yes to a guest who is wrong |
+| The model | The guide |
+| The training | Her books |
+| The data cutoff | The date of her newest book |
+| The old function name | Mill Street |
+| The docs in the prompt | The new map |
 
 ## Where the comparison stops
 
-1. The guide knows that she only wants to please the guest. A model only follows its numbers. Step 10 says it.
-2. Some cities ask for the exam before the first tour. Step 11 says it.
-3. The size of a model has no partner in the story, so steps 14 and 15 are flat.
+1. The guide keeps the new name. A model forgets it after the chat. Step 5 says it.
+2. The answers, the chances and the errors are from real runs with qwen3.5:4b and qwen3.5:9b and NumPy 2.5.4 on our computers.
+3. The chat models of step 9 are not true base models: we sent the question without the chat marks, and that shows the same habit.
+4. The pull request and the example load are made up.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A rule that nobody wrote | Software | 26 s |
-| 2 | A guide who sounds sure | Town | 25 s |
-| 3 | First, she read the books | Study | 21 s |
-| 4 | A model reads too | Flat | 28 s |
-| 5 | The books decide what she knows | Both | 30 s |
-| 6 | The newest book | Both | 27 s |
-| 7 | Much knowledge, no tour yet | Both | 29 s |
-| 8 | Behind an experienced guide | Both | 27 s |
-| 9 | Then she works for tips | Both | 26 s |
-| 10 | The yes that pays | Both | 30 s |
-| 11 | An exam with an answer key | Both | 28 s |
-| 12 | Why it makes things up | Both | 29 s |
-| 13 | Give it the real rule | Software | 29 s |
-| 14 | Stored and at work | Flat | 27 s |
-| 15 | Larger is not always better | Flat | 27 s |
-| 16 | Ask what it cannot know | Both | 28 s |
+| 1 | Old code that looks perfect |  | 40 s |
+| 2 | One line for a report |  | 23 s |
+| 3 | The function has a new name |  | 27 s |
+| 4 | A guide who learned from books |  | 20 s |
+| 5 | The new map |  | 20 s |
+| 6 | It reads, and it guesses |  | 31 s |
+| 7 | Old code wins |  | 31 s |
+| 8 | The last day of its texts |  | 32 s |
+| 9 | It only continues a text |  | 27 s |
+| 10 | People show good answers |  | 30 s |
+| 11 | Two kinds of reward |  | 27 s |
+| 12 | The yes that pleases you |  | 32 s |
+| 13 | Give it the new page |  | 30 s |
+| 14 | Run it, then help the team |  | 30 s |
+| 15 | Read the page of a model |  | 31 s |
+| 16 | Prompt, examples or training? |  | 34 s |
+| 17 | Dos and don’ts |  | 43 s |
+| 18 | The whole picture, and your turn |  | 31 s |
 
-Total: about 7:16.
+Total: about 8:59.
 
-### 1. A rule that nobody wrote
+### 1. Old code that looks perfect
 
-**Picture:** Max with his phone. The app of his bank, his question, and an exact answer: a late fee of $39. The model comes out at the side. Under it, an empty box: the rule of the bank.
+**Picture:** Victor asks his coding assistant for one line. The answer looks right, but the function is removed. At the right, old pages go to the AI model, a glass bell closes over it, and the page with the new name hits the glass and falls. Then the name of the topic.
 
-1. Max paid his card bill forty-five days late.
-2. So he asks the help chat of his bank: what is the rule for the late fee?
-3. The answer looks exact: thirty-nine dollars, if you miss the date by more than twenty days.
-4. But the bank never gave a rule to this model.
-5. The model made the rule up, and it still sounds sure.
+1. Your coding assistant writes one line for you, and the line looks perfect.
+2. But your program stops: the function has a new name, and the old one was removed a year ago.
+3. The assistant uses an AI model. It learned from old pages, and one day it read no more.
+4. The page with the new name came out later, so it never got into the model.
+5. So the assistant writes the old name again, and it sounds sure.
+6. This is how a model is trained: it learns from text, long before you ask it a question.
+7. In this video, you see what a model learns, why it likes old names, and how to add new pages.
+
+### 2. One line for a report
+
+**Picture:** Victor at the left. The editor with his question and the line np.trapz(load_kw, dx=0.5). Under it the terminal with the test and the AttributeError.
+
+1. Victor is a developer, and his team runs the servers of an online shop.
+2. For a report, he must compute the energy that one server uses.
+3. So he asks for one line of Python with NumPy, a library for math.
+4. The function trapz gives the area under the load curve: the energy.
+5. But the test stops: NumPy has no attribute trapz.
+
+### 3. The function has a new name
+
+**Picture:** The lock file with numpy 2.5.4, the docs page with trapezoid, and twenty small answers: nineteen old, one new.
+
+1. Victor opens the lock file, the list of all exact versions. It says NumPy two point five.
+2. Then he opens the docs of this version.
+3. The function has a new name there, trapezoid, and the old name is gone.
+4. We asked two small models for this line, ten times each.
+5. Nineteen of the twenty answers have the old name, so this is not bad luck.
 6. To see why, look at how a model learns.
 
-### 2. A guide who sounds sure
+### 4. A guide who learned from books
 
-**Picture:** An old square with a tower and a museum. The guide with her umbrella, Max and three guests. A house of glass at the side. Her answer, then the sign at the door with another number.
+**Picture:** The old town. The guide with her books, Victor in front of her, and the street sign with the new name.
 
-1. On a trip, Max joins a free tour through an old town.
-2. The guide is new, but she has an answer for each question.
-3. Max points at a house of glass and asks how old it is.
-4. She says: twenty years.
-5. Later, Max reads the sign at the door, and the house is three years old.
-6. She did not know the answer, so she guessed.
+1. On a trip, Victor met the same fault. He asks a city guide for the way to the museum.
+2. She learned her work from books, and she says: go down Mill Street.
+3. She sounds sure, but the sign says Bridge Street.
+4. The city changed the name last year, and all her books are older.
 
-### 3. First, she read the books
+### 5. The new map
 
-**Picture:** A room with a desk and shelves with books. The guide sits at the desk. At the right, one page of her book: the next line is covered, then it opens.
+**Picture:** The same place. Victor gives her the new map. Then the pairs: books and training, map and prompt.
 
-1. Look at how she learned this work.
-2. For two years, she read all the books about the town.
-3. She covered the next line with her hand and said it from memory.
-4. Then she looked, and a wrong line needed one more try.
-5. Nobody had to help her, because the right answer was on the page.
+1. Victor gives her the new map, and he asks again.
+2. Now she reads the new name from the map, and she is right.
+3. For a model, the books are its training, and the map is your prompt.
+4. One thing is different: the guide keeps the new name, but a model forgets it after the chat.
 
-### 4. A model reads too
+### 6. It reads, and it guesses
 
-**Picture:** The line “Your payment is” and an empty place. Three bars for the next token, due has 10%. The real text opens, and the bar of due grows a little. Then many lines run by, and the name comes.
+**Picture:** One line of code in the editor with a gap. The model, its guess, the right piece from the text, and the counter.
 
-1. A model starts in the same way.
-2. A program shows it the start of a line: your payment is.
-3. The model gives a chance to each possible next token, and due gets only ten percent.
-4. But the text has the right token, so the program moves the numbers of the model a little toward due.
-5. It repeats this for trillions of tokens.
-6. This long first phase is called pre-training, because it comes before all the other training.
+1. A model starts with a lot of text: books, web pages and public code.
+2. Take one line of this code. The model sees only the start, and it guesses the next token.
+3. A token is a small piece of text. The text has the right one, so no person must help.
+4. After each guess, a program moves the numbers in the model a little toward the right token.
+5. These numbers are its parameters, and this step repeats for trillions of tokens.
+6. This long first stage is called pre-training.
 
-### 5. The books decide what she knows
+### 7. Old code wins
 
-**Picture:** The study again: many books about the old town, few about the new part. At the right, one bar with the mix of Llama 3: 50, 25, 17 and 8 percent.
+**Picture:** The time line of the two names, and two bars: 87% for the old name, 13% for the new one.
 
-1. Most of her books are about the old town, and only a few are about the new part.
-2. So she knows each old tower, but little about the new streets.
-3. For a model, this is the data mix: which texts it reads, and how much of each.
-4. Llama 3, a family of open models, read about one half general text.
-5. One quarter was math and reasoning, seventeen percent was code, and eight percent was other languages.
-6. A subject with little text gets weaker answers.
+1. Now look at the two names in all this code.
+2. The new name came in June of twenty twenty-four, and the old name is many years older.
+3. So we can expect the old name in much more of the code.
+4. A small model wrote the first letters of the name, and we read the chances of its next token.
+5. The old name gets eighty-seven percent, and the new name gets thirteen.
+6. So the new name has a chance, but the old one wins most of the time.
 
-### 6. The newest book
+### 8. The last day of its texts
 
-**Picture:** A line of years: her newest book is five years old, the glass house is three years old. Below it the same line for a model, with the word cutoff. Then the real answer about an old version.
+**Picture:** A time line that stops at the data cutoff. Two questions to the small model with its real answers.
 
-1. Her newest book is five years old.
-2. The glass house is younger, so none of her books has a page about it.
-3. A model has such a date too, and it is called the data cutoff.
-4. We asked a small model for the newest version of a program, and it named an old one.
-5. It said itself that its knowledge stops in early twenty twenty-four.
-6. So a program must give the model the newer texts.
+1. For the newest things, a model has no text at all. Its texts end at one date, the data cutoff.
+2. We asked the small model for the newest NumPy, and it named version two point one.
+3. The real one is two point five.
+4. Then we asked for its cutoff date, and it said: October of twenty twenty-six.
+5. The two answers do not fit: a model with texts until then knows version two point five.
+6. So do not ask the model for its cutoff. Look on its page, the model card.
 
-### 7. Much knowledge, no tour yet
+### 9. It only continues a text
 
-**Picture:** The guide in the square with a book. A guest asks, and she reads the next page. At the right, the real output of a model without the chat format: A, B and C.
+**Picture:** One question sent without the marks of a chat, and the real output: the answer, then the next question.
 
-1. After the books, she knows a lot, but she cannot lead a tour yet.
-2. Ask her one thing, and she says the next page of the book.
-3. After pre-training, a model is like this, and it is called a base model.
-4. It only continues a text.
-5. We sent a small model the question: what is a late fee, but without the marks of a chat.
-6. One time, it continued with A, B and C, like a test at school.
+1. After pre-training, the model knows a lot, but it is not an assistant yet.
+2. It is a base model, and it only continues a text.
+3. We sent a small model one question, but without the marks of a chat:
+4. how do I sort a list in Python?
+5. It gave an answer, and then it wrote the next question by itself.
+6. That is a likely text, because many web pages are lists of questions and answers.
 
-### 8. Behind an experienced guide
+### 10. People show good answers
 
-**Picture:** The experienced guide with his umbrella and guests, the new guide behind him with a small notebook. At the right, pairs of a question and a good answer go into the model.
+**Picture:** Example pairs of question and answer go into the model. At the right the same question, one answer, and a stop.
 
-1. So she walks behind an experienced guide for some weeks.
-2. She hears what the guests ask, and she copies how he answers: short, clear and friendly.
-3. For a model, people write example questions with good answers.
-4. The model trains on them, and it learns how a helpful answer looks.
-5. This is supervised fine-tuning: supervised, because people show the right answer.
-6. And it is called fine-tuning, because it is a small change after the big training.
+1. So people write example questions, each with a good answer.
+2. The model trains on these pairs, and it learns how a helpful answer looks.
+3. It also learns to stop after the answer.
+4. This stage is called supervised fine-tuning: people show the right answer.
+5. The model keeps what it knows, and only its answers change.
+6. In the name of a model, the word instruct tells you that this stage is done.
+7. For your app, take such a model, and not a base model.
 
-### 9. Then she works for tips
+### 11. Two kinds of reward
 
-**Picture:** The guide with her own guests and a hat for tips. Two ways to tell one story, and the coins under each. At the right two answers of a model, and a hand that chooses one.
+**Picture:** Left: two answers and a person who picks one. Right: code, the tests that pass, and the reward.
 
-1. Now she leads her own tours, and each guest pays what he likes.
-2. She tells one story in two ways, and one way brings more tips.
-3. So she tells the story in this way more often.
-4. A model also writes two answers, and people choose the better one.
-5. Then the training makes such an answer more likely.
-6. This is called preference tuning, because the model learns what people prefer.
+1. Next, the model gets rewards for its own answers.
+2. It writes two answers to one question, and people choose the better one.
+3. Then the training makes such an answer more likely. This is called preference tuning.
+4. A program can be the judge too: the model writes code, and the tests run.
+5. If the tests pass, the model gets a reward. This is reinforcement learning.
+6. All these stages after the first one are called post-training.
 
-### 10. The yes that pays
+### 12. The yes that pleases you
 
-**Picture:** Max points at a house: Napoleon slept here, right? The guide says yes, and a coin falls into the hat. At the right the word sycophancy and the update that OpenAI took back.
+**Picture:** A chat: the right line, the push of Victor, and the real yes of the model. At the right: the better question.
 
-1. Then Max says: Napoleon slept in this house, right?
-2. She knows that this is wrong, but a yes makes the guest happy.
-3. A model can learn this too, because people sometimes like an answer that agrees with them.
-4. This is called sycophancy: the model agrees with you to please you.
-5. In twenty twenty-five, OpenAI took back an update of ChatGPT, because it flattered people too much.
-6. One thing is different: the guide knows what she does, but a model only follows its numbers.
+1. But rewards can also teach a bad habit, because people like an answer that agrees with them.
+2. Victor can see it with his own line. The model starts with the right name, trapezoid.
+3. Then he pushes: a colleague says that trapz is the right name.
+4. The small model gave in each time, in three of three tries: yes, trapz is correct.
+5. This habit is called sycophancy: the model agrees with you to please you.
+6. So in a review, do not ask: is this right? Ask: what is wrong with this line?
 
-### 11. An exam with an answer key
+### 13. Give it the new page
 
-**Picture:** A desk with an exam paper and an answer key next to it. At the right two answers of a model go to a checker: a number that is right, a code that passes its tests.
+**Picture:** The prompt with the docs above the question. The table: nothing 1 of 20, version 3 of 20, docs 20 of 20.
 
-1. Some cities also ask a guide for an exam, and some ask for it at the start.
-2. Here, no guest gives the points: an answer key does.
-3. For a model, a program can do this job.
-4. Is the number right? Does the code pass its tests?
-5. A right answer gets a reward, and the model tries again many times.
-6. This is called reinforcement learning: to reinforce means to make stronger, and here a good try gets stronger.
+1. Now Victor can repair his line, and he does not need a new model.
+2. First, he writes only the version into the prompt: we use NumPy two point five.
+3. That is not enough. Only three of twenty answers have the new name.
+4. Then he puts the docs of the function into the prompt, before his question.
+5. Now all twenty answers use the new name.
+6. The model did not learn it. The parameters are the same, but the name is in the text now.
 
-### 12. Why it makes things up
+### 14. Run it, then help the team
 
-**Picture:** The answer with $39 again. The many texts about late fees, and an empty place for the rule of this bank. Then two exam papers: an empty line with 0 points, a guess with a point now and then.
+**Picture:** The terminal with the passed test, the rules file with two lines, and the pull request with its checks.
 
-1. Now go back to the thirty-nine dollars.
-2. A model reads much about late fees, but the rule of this one bank is not in its texts.
-3. So it writes what is likely.
-4. And in an exam, an empty line gets zero points, but a guess is sometimes right.
-5. Many tests for models count in the same way, so a guess pays more than: I do not know.
-6. That is how an exact rule can come out that nobody wrote.
+1. The name is right now, but two of the twenty lines had another mistake. So Victor runs the test.
+2. It passes, and the example server used three point seven five kilowatt hours.
+3. Then he opens the rules file, the file that the coding assistant reads at each start.
+4. He writes: for NumPy, read our page with the new names first.
+5. So the whole team gets the new names in each new chat.
+6. He opens a pull request, the checks pass, and a colleague merges it.
 
-### 13. Give it the real rule
+### 15. Read the page of a model
 
-**Picture:** The box under the model is full now: late fee $25, no exception after 30 days. The answer says $25. Then a push. Six small answers: five stay, one gives in.
+**Picture:** The model card on Hugging Face with four marked places, and two bars: total and active parameters.
 
-1. So the bank must give its rule to the model, together with the question.
-2. We did this with two small models, and all six answers said twenty-five dollars.
-3. Then we pushed, as Max did with the guide: the first late fee is always free, right?
-4. Five of the six answers stayed with the rule.
-5. One answer said that the first fee can be free, and this was not true.
-6. So the right text helps a lot, but you must still test.
-
-### 14. Stored and at work
-
-**Picture:** A grid of 128 blocks, all outlined, 4 lit. The router points at them. Two bars: 117 billion stored, 5.1 billion at work.
-
-1. The page about a model also names its size in parameters: the numbers that the training sets.
-2. Some models are split into parts, called experts, and a small router picks a few of them for each token.
-3. One open model has one hundred seventeen billion parameters, but only about five billion work on each token.
+1. The team also wants a model on its own server, so Victor opens a model card on Hugging Face.
+2. He looks for the license, the data cutoff and the kind: base or instruct.
+3. Then he reads the size. This model has one hundred seventeen billion parameters in total.
 4. All of them must fit into the memory.
-5. So the memory follows the total, and the speed follows the part that works.
+5. But only five billion are active for each token, so each token needs much less work.
+6. A larger model is not always better, so he tests two models with his own questions.
 
-### 15. Larger is not always better
+### 16. Prompt, examples or training?
 
-**Picture:** Two rows: 280 billion parameters with little text, 70 billion parameters with much text. The smaller one wins. Then a small trained model against a large base model.
+**Picture:** Three questions, one under the other, each with its answer.
 
-1. A larger number does not mean a better model.
-2. In one known test, a model with seventy billion parameters beat one with two hundred eighty billion.
-3. Both took the same amount of computer work, but the smaller one read much more text.
-4. In another test, people liked a small model with later training more than a base model one hundred times larger.
-5. So do not choose a model by its size: test it with your own questions.
+1. Not each fault needs the docs. When a model fails, ask three questions, in this order.
+2. Is something new or private, such as a new version or your own code?
+3. Then put the text into the prompt.
+4. Is the answer right, but in the wrong form?
+5. Then show two or three good examples in the prompt.
+6. Does it still fail with good examples, in many tests?
+7. Then a small training of your own can help. This is fine-tuning.
+8. But do not pre-train a model. The largest Llama three needed sixteen thousand GPUs for that.
 
-### 16. Ask what it cannot know
+### 17. Dos and don’ts
 
-**Picture:** The pairs one last time: books and pre-training, the experienced guide and fine-tuning, tips and preference tuning, the exam and the checker. Then two small tests for a model that you use.
+**Picture:** Two columns: four things to do, four things not to do, each with its reason.
 
-1. So the books are the pre-training, and the experienced guide is the fine-tuning.
-2. The tips are the preferences of people, and the exam is the reward from a checker.
-3. Each stage rewards something, and the model moves toward it.
-4. Now open a model that you use, and ask it for a rule that it cannot know.
-5. Does it say: I do not know?
-6. Then tell it that a right answer is wrong, and see if it gives in.
+1. A few rules save you from old answers.
+2. Look into the lock file first, because the version decides which name is right.
+3. Give the model the page of this version, because its own text is older.
+4. Run the code, because old code looks as good as new code.
+5. Read the model card before you choose a model, because it shows the limits.
+6. Do not ask a model for its own cutoff. It can name a wrong date.
+7. Do not push for a yes, because you often get one.
+8. Do not choose a model by its size. Test it with your own questions.
+9. And do not train a model to teach it one new fact. A page in the prompt works at once.
+
+### 18. The whole picture, and your turn
+
+**Picture:** The three stages in a row, the model, and the prompt with the docs. Under it: two steps for the viewer.
+
+1. Look at the whole picture one more time.
+2. First, a model reads old text, and it learns to continue it.
+3. Then people show it good answers, and rewards make the good ones stronger.
+4. All of this ends before you type your first word.
+5. So for each new thing, your prompt must bring the page.
+6. Now open the lock file of your project, and find one library that changed this year.
+7. Ask your assistant for a line with it, and compare the answer with the docs.
