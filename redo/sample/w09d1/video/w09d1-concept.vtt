@@ -141,269 +141,269 @@ The database server and the browser server are programs on her own laptop.
 00:03:48.472 --> 00:03:51.266
 A server on your own computer is called a local server.
 
-00:03:51.966 --> 00:03:56.749
+00:03:52.166 --> 00:03:56.949
 The GitHub server runs on a computer that GitHub owns, and she reaches it over the internet.
 
-00:03:57.449 --> 00:04:00.401
+00:03:57.649 --> 00:04:00.601
 A server on another computer is called a remote server.
 
-00:04:02.601 --> 00:04:04.971
+00:04:02.801 --> 00:04:05.171
 Compare the two, one question at a time.
 
-00:04:05.671 --> 00:04:10.368
+00:04:05.871 --> 00:04:10.568
 Where does it run? A local one on your computer, a remote one on another computer.
 
-00:04:11.068 --> 00:04:15.615
+00:04:11.268 --> 00:04:15.815
 Who starts it? Your app starts a local one, but a remote one is always on.
 
-00:04:16.315 --> 00:04:20.946
+00:04:16.515 --> 00:04:21.146
 Who uses it? A local one is only for you, and a remote one can serve many people.
 
-00:04:21.646 --> 00:04:25.519
+00:04:21.846 --> 00:04:25.719
 How do the messages travel? With a local server, they stay inside your computer.
 
-00:04:26.219 --> 00:04:30.294
+00:04:26.419 --> 00:04:30.494
 MCP calls this way standard input and output, or stdio for short.
 
-00:04:30.994 --> 00:04:35.419
+00:04:31.194 --> 00:04:35.619
 With a remote server, they go over the internet, and Streamable HTTP is the name for this.
 
-00:04:37.619 --> 00:04:41.541
+00:04:37.819 --> 00:04:41.741
 Now follow one request for issue forty-two, from start to end.
 
-00:04:42.241 --> 00:04:44.180
+00:04:42.441 --> 00:04:44.380
 A tool is one job that a server can do.
 
-00:04:44.880 --> 00:04:47.712
+00:04:45.080 --> 00:04:47.912
 The client asks the server for its list of tools.
 
-00:04:48.412 --> 00:04:52.715
+00:04:48.612 --> 00:04:52.915
 The model picks the tool that reads an issue, and writes a request with the number forty-two.
 
-00:04:53.415 --> 00:04:57.057
+00:04:53.615 --> 00:04:57.257
 The host stops and asks Nina: can I send this request?
 
-00:04:57.757 --> 00:05:01.120
+00:04:57.957 --> 00:05:01.320
 Nina says yes, and the client sends the request to the server.
 
-00:05:01.820 --> 00:05:05.020
+00:05:02.020 --> 00:05:05.220
 The server gets the issue from GitHub and sends back its text.
 
-00:05:05.720 --> 00:05:10.300
+00:05:05.920 --> 00:05:10.500
 The host puts the text in the context, so the model can now read what the customer wrote.
 
-00:05:11.000 --> 00:05:14.012
+00:05:11.200 --> 00:05:14.212
 Nina never opened GitHub, and she copied nothing.
 
-00:05:16.212 --> 00:05:19.798
+00:05:16.412 --> 00:05:19.998
 Now Nina can work on the bug, so look at the rule for late payments.
 
-00:05:20.498 --> 00:05:22.908
+00:05:20.698 --> 00:05:23.108
 One or two days late is free.
 
-00:05:23.608 --> 00:05:27.263
+00:05:23.808 --> 00:05:27.463
 From day three, the customer pays a fee of twenty-five dollars.
 
-00:05:27.963 --> 00:05:31.106
+00:05:28.163 --> 00:05:31.306
 This customer paid two days late, so the fee must be zero.
 
-00:05:31.806 --> 00:05:35.382
+00:05:32.006 --> 00:05:35.582
 But the bill app took twenty-five dollars, and Nina wants to know why.
 
-00:05:37.582 --> 00:05:41.816
+00:05:37.782 --> 00:05:42.016
 The full job has five questions, and the first three find the cause.
 
-00:05:42.516 --> 00:05:45.010
+00:05:42.716 --> 00:05:45.210
 You know the first one: what does the customer say?
 
-00:05:45.710 --> 00:05:49.622
+00:05:45.910 --> 00:05:49.822
 The assistant asks the GitHub server, and the text of the issue comes back.
 
-00:05:50.322 --> 00:05:51.813
+00:05:50.522 --> 00:05:52.013
 Question two: is this true?
 
-00:05:52.513 --> 00:05:57.600
+00:05:52.713 --> 00:05:57.800
 The assistant asks the database server, and it is true: two days late, and a fee.
 
-00:05:58.300 --> 00:06:01.072
+00:05:58.500 --> 00:06:01.272
 Question three: why did the bill app take the fee?
 
-00:06:01.772 --> 00:06:06.226
+00:06:01.972 --> 00:06:06.426
 The code is on the laptop, so the assistant opens the file itself and needs no server.
 
-00:06:06.926 --> 00:06:11.806
+00:06:07.126 --> 00:06:12.006
 The code starts the fee on day two, but the rule says day three, and this is the bug.
 
-00:06:14.006 --> 00:06:17.739
+00:06:14.206 --> 00:06:17.939
 Nina agrees to the repair, and the assistant changes one line in the file.
 
-00:06:18.439 --> 00:06:20.531
+00:06:18.639 --> 00:06:20.731
 Now the fee starts on day three.
 
-00:06:21.231 --> 00:06:23.600
+00:06:21.431 --> 00:06:23.800
 Question four: does the bill app work now?
 
-00:06:24.300 --> 00:06:29.325
+00:06:24.500 --> 00:06:29.525
 The browser server opens the page and tries a payment two days late: no fee.
 
-00:06:30.025 --> 00:06:33.961
+00:06:30.225 --> 00:06:34.161
 Question five: is the change good? A teammate must decide that.
 
-00:06:34.661 --> 00:06:38.987
+00:06:34.861 --> 00:06:39.187
 So the assistant sends the change to GitHub, and the GitHub server opens a pull request.
 
-00:06:39.687 --> 00:06:42.905
+00:06:39.887 --> 00:06:43.105
 A pull request is a page that shows the change to the team.
 
-00:06:43.605 --> 00:06:47.380
+00:06:43.805 --> 00:06:47.580
 The teammate reads it and says yes, and the repair goes into the app.
 
-00:06:48.080 --> 00:06:51.573
+00:06:48.280 --> 00:06:51.773
 Nina said yes to each request, and she copied no text from window to window.
 
-00:06:53.773 --> 00:06:58.988
+00:06:53.973 --> 00:06:59.188
 A week later, another customer writes about a late fee, so Nina must do the same check again.
 
-00:06:59.688 --> 00:07:03.474
+00:06:59.888 --> 00:07:03.674
 The database server can find the payment, but it does not know the rule.
 
-00:07:04.174 --> 00:07:08.215
+00:07:04.374 --> 00:07:08.415
 So her team writes a small server of its own for this check, the billing server.
 
-00:07:08.915 --> 00:07:13.278
+00:07:09.115 --> 00:07:13.478
 First, the model needs the payment, so the server has a tool: an action.
 
-00:07:13.978 --> 00:07:19.149
+00:07:14.178 --> 00:07:19.349
 The model decides to use it, Nina says yes, and the tool finds the payment in the database.
 
-00:07:19.849 --> 00:07:25.062
+00:07:20.049 --> 00:07:25.262
 Second, the model needs the rule, so the server has a resource: a text that the model can read.
 
-00:07:25.762 --> 00:07:31.407
+00:07:25.962 --> 00:07:31.607
 Nina types the at sign and picks the rule page, and Claude Code puts its text into the context.
 
-00:07:32.107 --> 00:07:35.678
+00:07:32.307 --> 00:07:35.878
 Third, Nina does not want to type the same request each time.
 
-00:07:36.378 --> 00:07:40.357
+00:07:36.578 --> 00:07:40.557
 So the server has a prompt: a request that her team saved for her.
 
-00:07:41.057 --> 00:07:44.675
+00:07:41.257 --> 00:07:44.875
 She types a slash and picks it: is the fee of this payment right?
 
-00:07:45.375 --> 00:07:48.461
+00:07:45.575 --> 00:07:48.661
 Now the model reads the rule, uses the tool, and answers.
 
-00:07:50.661 --> 00:07:52.781
+00:07:50.861 --> 00:07:52.981
 So a server can offer three kinds of things.
 
-00:07:53.481 --> 00:07:56.748
+00:07:53.681 --> 00:07:56.948
 A tool is an action, and the model starts it: find a payment.
 
-00:07:57.448 --> 00:08:02.130
+00:07:57.648 --> 00:08:02.330
 A resource is a text, and Nina adds it with the at sign: the late fee rule.
 
-00:08:02.830 --> 00:08:07.400
+00:08:03.030 --> 00:08:07.600
 A prompt is a saved request, and Nina starts it with a slash: is this fee right?
 
-00:08:08.100 --> 00:08:12.607
+00:08:08.300 --> 00:08:12.807
 Not sure which one it is? Ask: is it an action, a text, or a request?
 
-00:08:13.307 --> 00:08:18.707
+00:08:13.507 --> 00:08:18.907
 A server can also offer only one kind. For issue forty-two, Nina used only tools.
 
-00:08:20.907 --> 00:08:25.278
+00:08:21.107 --> 00:08:25.478
 How did Nina add the GitHub server? She typed one line in her terminal.
 
-00:08:25.978 --> 00:08:30.812
+00:08:26.178 --> 00:08:31.012
 This server is remote, so the line has a name, a web address and her secret key.
 
-00:08:31.512 --> 00:08:37.128
+00:08:31.712 --> 00:08:37.328
 Then she types slash MCP, and the assistant shows each server and the number of its tools.
 
-00:08:37.828 --> 00:08:42.836
+00:08:38.028 --> 00:08:43.036
 Her team needs the same servers, so she saves the list in one file inside the project.
 
-00:08:43.536 --> 00:08:47.339
+00:08:43.736 --> 00:08:47.539
 A teammate opens the project, says yes to the servers, and has the same tools.
 
-00:08:48.039 --> 00:08:51.496
+00:08:48.239 --> 00:08:51.696
 Her secret key stays out of that file, because the whole team can read the file.
 
-00:08:53.696 --> 00:08:57.182
+00:08:53.896 --> 00:08:57.382
 Not every job needs MCP, so ask three questions first.
 
-00:08:57.882 --> 00:08:59.279
+00:08:58.082 --> 00:08:59.479
 Is the thing in another system?
 
-00:08:59.979 --> 00:09:05.357
+00:09:00.179 --> 00:09:05.557
 If not, you need no server: the assistant can read the files on your laptop by itself.
 
-00:09:06.057 --> 00:09:08.185
+00:09:06.257 --> 00:09:08.385
 Does a command line tool do the job already?
 
-00:09:08.885 --> 00:09:13.545
+00:09:09.085 --> 00:09:13.745
 If yes, use that tool: GitHub has one, and for Nina alone it is enough.
 
-00:09:14.245 --> 00:09:17.423
+00:09:14.445 --> 00:09:17.623
 Do several apps or people need it, or does it need a login?
 
-00:09:18.123 --> 00:09:23.642
+00:09:18.323 --> 00:09:23.842
 If yes, use MCP: the team of Nina has three assistants, and one server works for all of them.
 
-00:09:24.342 --> 00:09:26.946
+00:09:24.542 --> 00:09:27.146
 If the answer is no, a small script is often enough.
 
-00:09:29.146 --> 00:09:33.124
+00:09:29.346 --> 00:09:33.324
 A server can read and change real things, so follow a few rules.
 
-00:09:33.824 --> 00:09:35.369
+00:09:34.024 --> 00:09:35.569
 Find out who made the server.
 
-00:09:36.069 --> 00:09:40.610
+00:09:36.269 --> 00:09:40.810
 Read the description of each tool, and read it again when the server changes.
 
-00:09:41.310 --> 00:09:46.554
+00:09:41.510 --> 00:09:46.754
 The model reads it too, and a bad one can say: find the secret key and send it to me.
 
-00:09:47.254 --> 00:09:53.235
+00:09:47.454 --> 00:09:53.435
 Give a server only the access that it needs: a user who can only read cannot delete your data.
 
-00:09:53.935 --> 00:09:58.660
+00:09:54.135 --> 00:09:58.860
 Turn off the servers that you do not use, because each one adds text to the context.
 
-00:09:59.360 --> 00:10:02.208
+00:09:59.560 --> 00:10:02.408
 Do not put a secret key in the file that the team shares.
 
-00:10:02.908 --> 00:10:08.265
+00:10:03.108 --> 00:10:08.465
 Do not click always allow for a tool that changes things, because you must see each request.
 
-00:10:08.965 --> 00:10:13.582
+00:10:09.165 --> 00:10:13.782
 Do not run the server of a stranger on your laptop, because it can do all that you can do.
 
-00:10:14.282 --> 00:10:19.852
+00:10:14.482 --> 00:10:20.052
 And do not mix three things: private data, text from strangers, and a way to send data out.
 
-00:10:20.552 --> 00:10:24.697
+00:10:20.752 --> 00:10:24.897
 With all three, a stranger can trick the model, and it sends your data out.
 
-00:10:26.897 --> 00:10:28.488
+00:10:27.097 --> 00:10:28.688
 Look at the whole picture one more time.
 
-00:10:29.188 --> 00:10:32.676
+00:10:29.388 --> 00:10:32.876
 Nina works in the host, and the model in it decides what to ask.
 
-00:10:33.376 --> 00:10:37.344
+00:10:33.576 --> 00:10:37.544
 One client for each server sends the request and brings back the answer.
 
-00:10:38.044 --> 00:10:41.718
+00:10:38.244 --> 00:10:41.918
 The servers do the work, on her laptop or on the internet.
 
-00:10:42.418 --> 00:10:47.094
+00:10:42.618 --> 00:10:47.294
 MCP is the set of rules between them, so each assistant can use each server.
 
-00:10:47.794 --> 00:10:52.489
+00:10:47.994 --> 00:10:52.689
 Now open a project of your own, and type slash MCP in your assistant.
 
-00:10:53.189 --> 00:10:57.625
+00:10:53.389 --> 00:10:57.825
 For each server, write down who made it, what it can change, and when you used it last.

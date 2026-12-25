@@ -94,42 +94,7 @@
     return { s: s, dy: 6 };
   };
 
-  // step 6: the three parts, each with one plain line under it
-  S[6] = function () {
-    var s = '', HX = 236, HW = 464, SX = 884, SW = 300, CX = 608, WY = 126, Y1 = 288, Y2 = 328, CY = 474;
-    var def = function (x, w, name, line, o1, o2) { if (k.tw(line) + 44 > w) throw new Error('card too narrow: ' + line); return part('<rect class="hl" x="' + (x - 6) + '" y="' + (CY - 6) + '" width="' + (w + 12) + '" height="106" rx="13"/><rect class="sheet" x="' + x + '" y="' + CY + '" width="' + w + '" height="94" rx="10"/><path d="M' + x + ',' + (CY + 10) + ' v74" stroke="' + NAVY + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 22, CY + 38, name, B), KP(o1)) + t.txt(x + 22, CY + 72, line, o2); };
-    s += t.who('Nina', 150, 400, 1.45, { on: 2, now: ['2@nina'], wait: '@nina' });
-    s += t.win(HX, WY, HW, 310, 'Claude Code', 'claude', { on: 2, now: ['2@app', '2@claude'], wait: '@app' }) + t.ar('M190,356 H212', [224, 356], { on: 2, wait: '@uses' });
-    s += t.net(344, 298, .8, 'm7', { on: 3, now: [3, '7@model', '8@model'], wait: '@model' }, 'Model');
-    s += t.win(SX, WY, SW, 310, 'GitHub server', 'github', { on: 4, now: ['4@server', '5@github', '7@server', '8@server'], wait: '@server' }) + t.row(SX, 240, SW, 'Read an issue', '', { on: 5, now: ['5@reads'], wait: '@reads' }) + t.row(SX, 296, SW, 'Change an issue', '', { on: 5, now: ['5@change'], wait: '@change' });
-    s += t.block(CX - 68, 270, 136, 76, 'Client', CLI[0], CLI[1], { on: 6, now: ['6@client', '7@client'], wait: '@client' });
-    // the three names come first, and each one gets its card when the voice explains it
-    s += t.tag('Host', HX + 140, CY + 47, { on: 1, off: '2@app', now: ['1@host'], wait: '@host' }) + t.tag('Client', CX + 62, CY + 47, { on: 1, off: '6@client', now: ['1@client'], wait: '@client' }) + t.tag('Server', SX + SW / 2, CY + 47, { on: 1, off: '4@server', now: ['1@server'], wait: '@server' });
-    s += def(HX, 280, 'Host', 'The app that you use', { on: 2, now: ['2@app'], wait: '@app' }, { on: 2, wait: '@app' }) + def(CX - 68, 260, 'Client', 'Talks to the server', { on: 6, now: ['6@client'], wait: '@client' }, { on: 6, wait: '@talk' }) + def(SX, SW, 'Server', 'Does the work', { on: 4, now: ['4@server'], wait: '@server' }, { on: 4, wait: '@work' });
-    s += lead(HX + 60, WY + 312, CY - 2, { on: 2, wait: '@app' }) + lead(CX, 350, CY - 2, { on: 6, wait: '@client' }) + lead(SX + SW / 2, WY + 312, CY - 2, { on: 4, wait: '@server' });
-    // 7: the request goes out   8: the answer comes back, and never the direct way
-    s += t.ar('M418,' + Y1 + ' H516', [528, Y1], { on: 7, now: ['7@goes'], wait: '@model' }) + t.ar('M684,' + Y1 + ' H860', [872, Y1], { on: 7, now: ['7@server'], wait: '@client#2' }) + part(text(790, Y1 - 14, 'Request', { a: 'middle' }), { on: 7, now: [7], wait: '@client#2' });
-    s += t.ar('M872,' + Y2 + ' H696', [684, Y2], { on: 8, now: ['8@comes'], wait: '@comes' }, GREEN, { a: 180 }) + t.ar('M528,' + Y2 + ' H430', [418, Y2], { on: 8, now: ['8@comes'], wait: '@same' }, GREEN, { a: 180 }) + part(text(790, Y2 + 32, 'Answer', { a: 'middle' }), { on: 8, now: ['8@comes'], wait: '@comes' });
-    s += part('<path class="wire" pathLength="1" d="M344,228 C344,206 364,202 398,202 H858" fill="none" stroke="' + BAD + '" stroke-width="2.4"/><path class="tip" d="M0,0 L-13,-6.5 L-10,0 L-13,6.5 Z" transform="translate(872 202)" fill="' + BAD + '"/>' + k.cross(792, 202) + text(792, 172, 'Never directly', { a: 'middle' }), { on: 8, now: ['8@never'], cls: 'draw', wait: '@never' });
-    // 9: the only look back at the clinic
-    s += t.tag('Like the nurse', CX + 62, CY + 132, { on: 9, now: ['9@nurse'], wait: '@nurse' }) + t.tag('Like the lab', SX + SW / 2, CY + 132, { on: 9, now: ['9@lab'], wait: '@lab' });
-    return { s: s, dy: 14, go: { 3: function (mv) { k.pulse('m7', mv, [k.when(3, '@decides')]); } } };
-  };
 
-  // step 7: the servers stand still, and then the frames show on which computer each one runs
-  S[7] = function () {
-    var s = '', LX = 104, LW = 676, IX = 872, IW = 312, SX = 486, SW = 250, GX = 903, Y = [276, 362, 448], H = 64, CX = 268, CW = 112;
-    var q = function (x, y, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="18" fill="#fff" stroke="' + BAD + '" stroke-width="2"/>' + text(x, y + 8.4, '?', { a: 'middle', c: 'badt', s: t.bold }), KP(o)); };
-    s += t.laptop(LX, 126, LW, { on: 4, now: ['4@laptop', '5@computer'], wait: '@programs' }) + part('<rect class="hl" x="' + (IX - 7) + '" y="119" width="' + (IW + 14) + '" height="440" rx="20"/><rect x="' + IX + '" y="126" width="' + IW + '" height="426" rx="16" fill="#F5F2FA" stroke="#A08FB5" stroke-width="2" stroke-dasharray="8 7"/>', KP({ on: 6, now: ['6@computer', '7@another'], wait: '@computer' }));
-    s += t.txt(LX + 24, 170, 'Nina’s laptop', { on: 4, wait: '@laptop' }, B) + t.txt(IX + 24, 172, 'On the internet', { on: 6, wait: '@computer' }, B);
-    s += t.win(LX + 24, 188, 264, 316, 'Claude Code', 'claude', { on: 1, now: ['2@claude'], wait: '@servers' });
-    s += t.block(SX, Y[1] - H / 2, SW, H, 'Database server', LOC[0], LOC[1], { on: 1, now: ['1@database', '4@database', '5@local'], wait: '@database' }, 'data') + t.block(SX, Y[2] - H / 2, SW, H, 'Browser server', LOC[0], LOC[1], { on: 1, now: ['1@browser', '4@browser', '5@local'], wait: '@browser' }, 'playwright') + t.block(GX, Y[0] - H / 2, SW, H, 'GitHub server', GIT[0], GIT[1], { on: 1, now: ['1@github', '6@github', '7@remote'], wait: '@github' }, 'github');
-    Y.forEach(function (y, i) { s += t.block(CX - 12, y - 23, CW, 46, 'Client', CLI[0], CLI[1], { on: 2, now: ['2@client'], wait: '@client+' + i * 250 }) + t.ar('M' + (CX + CW - 4) + ',' + y + ' H' + ((i ? SX : GX) - 24), [(i ? SX : GX) - 12, y], { on: 2, now: i ? [] : ['6@reaches', '6@internet'], wait: '@each+' + i * 250 }); });
-    s += q(SX + SW, Y[1] - H / 2, { on: 3, off: '4@database', now: [3], wait: '@which' }) + q(SX + SW, Y[2] - H / 2, { on: 3, off: '4@browser', now: [3], wait: '@which' }) + q(GX + SW, Y[0] - H / 2, { on: 3, off: '6@github', now: [3], wait: '@which' });
-    s += part(k.dev('serve', IX + IW / 2, 408, 1) + text(IX + IW / 2, 496, 'A computer of GitHub', { a: 'middle' }), KP({ on: 6, now: ['6@computer', '7@another'], wait: '@computer+300' }));
-    s += t.tag('Local: your own computer', LX + LW / 2, 610, { on: 5, now: ['5@local'], wait: '@local' }) + t.tag('Remote: another computer', IX + IW / 2, 610, { on: 7, now: ['7@remote'], wait: '@remote' });
-    return { s: s };
-  };
 
   // step 8: one question for each row, then its two answers
   S[8] = function () {

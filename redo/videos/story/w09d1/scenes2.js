@@ -163,21 +163,4 @@
     return { s: s, dy: 4 };
   };
 
-  // step 18: the whole picture, and the three questions for the project of the viewer
-  S[18] = function () {
-    var s = '', HX = 234, HW = 346, Y = [196, 264, 332], SX = 806, SW = 250, MX = 640, A = 96, AW = 1088, TY = 424, V = [A + 28, A + 300, A + 560, A + 850];
-    s += t.who('Nina', 146, 346, 1.3, { on: 2, now: ['2@nina'], wait: 0 }) + t.ar('M186,300 H210', [222, 300], { on: 2, wait: '@works' });
-    s += t.win(HX, 108, HW, 280, 'Host: Claude Code', 'claude', { on: 1, now: ['2@host'], wait: 200 }) + t.net(316, 248, .62, 'm17', { on: 1, now: ['2@model'], wait: 400 }, 'Model');
-    Y.forEach(function (y, i) {
-      s += t.block(446, y - 23, 114, 46, 'Client', CLI[0], CLI[1], { on: 1, now: ['3@client'], wait: 500 + i * 120 });
-      s += t.block(SX, y - 27, SW, 54, ['Database server', 'Browser server', 'GitHub server'][i], (i < 2 ? LOC : GIT)[0], (i < 2 ? LOC : GIT)[1], { on: 1, now: ['4@servers', i < 2 ? '4@laptop' : '4@internet'], wait: 700 + i * 120 }, ['data', 'playwright', 'github'][i]);
-      s += t.ar('M568,' + (y - 9) + ' H' + (SX - 20), [SX - 8, y - 9], { on: 3, now: ['3@request'], wait: k.when(3, '@sends', 0) + i * 150 }) + t.ar('M' + (SX - 8) + ',' + (y + 11) + ' H580', [568, y + 11], { on: 3, now: ['3@answer'], wait: k.when(3, '@brings', 0) + i * 150 }, GREEN, { a: 180 });
-    });
-    s += part('<rect class="hl" x="' + (MX - 6) + '" y="' + (Y[0] - 46) + '" width="108" height="228" rx="16"/><rect class="sheet" x="' + MX + '" y="' + (Y[0] - 40) + '" width="96" height="216" rx="12"/>' + k.logo('mcp', MX + 48, 244, 40) + text(MX + 48, 296, 'MCP', { a: 'middle', s: t.bold }), KP({ on: 5, now: ['5@mcp', '5@rules'], wait: '@mcp' }));
-    s += t.txt(SX + SW + 22, 226, 'On her', { on: 4, wait: '@laptop' }, { c: 'k' }) + t.txt(SX + SW + 22, 256, 'laptop', { on: 4, wait: '@laptop' }, { c: 'k' }) + t.txt(SX + SW + 22, 340, 'Internet', { on: 4, wait: '@internet' }, { c: 'k' });
-    // 6: your own project   7: the three questions
-    s += part(k.paper(A, TY, AW, 206, '', NAVY) + text(V[0], TY + 45, 'Your turn: type', B), KP({ on: 6, now: [], wait: '@open' })) + t.chip(V[0] + k.tw2('Your turn: type', 24, 650) + 12, TY + 37, 76, '/mcp', { on: 6, now: [], wait: '@slash' }) + part(text(V[0] + k.tw2('Your turn: type', 24, 650) + 100, TY + 45, 'in your own project', B), KP({ on: 6, wait: '@slash' })) + part('<path class="rule" d="M' + (A + 28) + ',' + (TY + 62) + ' H' + (A + AW - 28) + '"/>', KP({ on: 7, wait: 0 }));
-    ['Server', 'Who made it?', 'What can it change?', 'Last used?'].forEach(function (h, i) { var w = [0, '@who', '@change', '@last'][i]; s += t.txt(V[i], TY + 98, h, { on: 7, wait: w }, { c: 'k' }) + part((i ? '' : k.logo('github', V[0] + 13, TY + 134, 26)) + text(V[i] + (i ? 0 : 38), TY + 142, ['GitHub', 'GitHub', 'issues, code', 'today'][i]), KP({ on: 7, wait: k.when(7, w, 0) + 250 })) + t.txt(V[i], TY + 184, ['Your next one', '?', '?', '?'][i], { on: 7, wait: k.when(7, w, 0) + 500 }, i ? { c: 'badt', s: t.bold } : {}); });
-    return { s: s, dy: 6, go: { 2: function (mv) { k.pulse('m17', mv, [k.when(2, '@decides')]); } } };
-  };
 })();
