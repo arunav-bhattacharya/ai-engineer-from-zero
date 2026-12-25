@@ -46,9 +46,10 @@
       if (P[b][1] >= 1 && b < P.length - 1 && P[b + 1][1] < 1) b--;      // it goes out again at once
     }
   };
-  st.move = function (id, moving, keys) { if (keys.length === 1) { moving = false; keys = [keys[0], [10].concat(keys[0].slice(1))]; } var T = keys.map(function (q) { return q[0] * k.RATE; }), D = T[T.length - 1] || 1; play(id, keys, moving ? D : 1, T.map(function (t) { return t / D; })); fade(id, moving, keys, T); };
+  // the times stay in order: with the real voice a word can come earlier than the estimate, and a time under 0 stops the browser
+  st.move = function (id, moving, keys) { if (keys.length === 1) { moving = false; keys = [keys[0], [10].concat(keys[0].slice(1))]; } var T = keys.map(function (q) { return q[0] * k.RATE; }), i; for (i = 0; i < T.length; i++) { var lo = i ? T[i - 1] : 0; if (!(T[i] >= lo)) { if (moving && lo - T[i] > 600) console.warn('move ' + id + ': moment ' + i + ' comes ' + Math.round(lo - T[i]) + ' ms too early'); T[i] = lo; } } var D = T[T.length - 1] || 1; play(id, keys, moving ? D : 1, T.map(function (t) { return t / D; })); fade(id, moving, keys, T); };
   // a card that changes its colour on its way: two cards with the same words go the same way, the second one (id2) comes over the first one at `at` ms and stays
-  st.tint = function (id, id2, way, at, ms) {
+  st.tint = function (id, id2, way, at, ms) { at = Math.max(0, at || 0);
     var up = way.map(function (q) { return [q[0], Object.assign({}, q[1], { s: (q[1].s === undefined ? 1 : q[1].s) * 1.006, o: undefined }), q[2]]; }); st.move(id2, true, up);
     stop(id2); FADE[id2] = k.el(id2).animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: at / (at + ms) }, { opacity: 1, offset: 1 }], { duration: (at + ms) * k.RATE });
     stop(id); FADE[id] = k.el(id).animate([{ visibility: 'hidden' }, { visibility: 'hidden' }], { duration: 1, delay: (at + ms) * k.RATE, fill: 'forwards' });      // not an opacity: that takes the side of a solid card away while it waits. Hidden at both ends: from visible to hidden it changes only at exactly 1, and a rounding rest (0.9999999999999) keeps it visible
@@ -105,7 +106,7 @@
   st.level = function (id, moving, keys) { var e = k.el(id + 'v'), h = e.parentElement.offsetHeight + 6; st.move(id + 'v', moving, keys.map(function (q) { return [q[0], { y: h * (1 - q[1]) - 6 }, q[2]]; })); };
   // the light that comes through the glass and lies on the floor. It takes the place of a shadow
   st.caustic = function (id, w, h) { return box(id, w, h, 'border-radius:50%;background:radial-gradient(closest-side,rgba(120,150,205,.20),rgba(120,150,205,.06) 58%,rgba(120,150,205,0))') + '<div class="a" style="left:22%;top:34%;width:52%;height:26%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.9),rgba(255,255,255,0))"></div></div>'; };
-  st.glow = function (id, moving, at, ms) { var D = (at + (ms || 1500)) * k.RATE; k.el(id).animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: at * k.RATE / D }, { opacity: .85, offset: (at * k.RATE + 260) / D }, { opacity: .85, offset: 1 - 420 / D }, { opacity: 0, offset: 1 }], { duration: moving ? D : 1, fill: 'forwards' }); };
+  st.glow = function (id, moving, at, ms) { at = Math.max(0, at || 0); var D = (at + (ms || 1500)) * k.RATE; k.el(id).animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: at * k.RATE / D }, { opacity: .85, offset: (at * k.RATE + 260) / D }, { opacity: .85, offset: 1 - 420 / D }, { opacity: 0, offset: 1 }], { duration: moving ? D : 1, fill: 'forwards' }); };
   // a person near the viewer: the lower edge of the page cuts the picture at the waist. id: for a small movement
   st.person = function (id, look, o, at) { at = at || { x: 196, y: 1000, z: 9.4 }; return st.part('<div class="a" id="' + id + '" style="inset:0;transform-origin:' + at.x + 'px 720px"><svg class="a" style="left:0;top:0;overflow:visible" width="1280" height="720">' + k.draw('Figure', at.x, at.y, at.z, look) + '</svg></div>', o); };
   // what the person says. x, y: its upper left corner; tail: how far its tail is from the left edge
