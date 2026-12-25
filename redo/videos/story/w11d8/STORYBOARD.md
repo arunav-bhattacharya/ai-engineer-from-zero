@@ -21,25 +21,25 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | No free place at noon |  | 44 s |
-| 2 | The same question, two times |  | 32 s |
-| 3 | The bus at the airport |  | 25 s |
-| 4 | Each part gets its place |  | 26 s |
-| 5 | What the chip waits for |  | 35 s |
-| 6 | One trip for eight users |  | 30 s |
-| 7 | Do not wait for the longest answer |  | 31 s |
-| 8 | Two waits before the first word |  | 32 s |
-| 9 | Find the full chip |  | 31 s |
-| 10 | Why not more places? |  | 33 s |
-| 11 | Make each trip cheaper |  | 35 s |
-| 12 | The full job: read the server |  | 25 s |
-| 13 | The full job: the load test |  | 29 s |
-| 14 | The full job: repair the noon |  | 36 s |
-| 15 | When do you need this? |  | 29 s |
-| 16 | Dos and don’ts |  | 30 s |
-| 17 | The whole picture, and your turn |  | 29 s |
+| 1 | No free place at noon |  | 46 s |
+| 2 | The same question, two times |  | 33 s |
+| 3 | The bus at the airport |  | 26 s |
+| 4 | Each part gets its place |  | 27 s |
+| 5 | What the chip waits for |  | 37 s |
+| 6 | One trip for eight users |  | 32 s |
+| 7 | Do not wait for the longest answer |  | 32 s |
+| 8 | Two waits before the first word |  | 33 s |
+| 9 | Find the full chip |  | 33 s |
+| 10 | Why not more places? |  | 34 s |
+| 11 | Make each trip cheaper |  | 37 s |
+| 12 | The full job: read the server |  | 27 s |
+| 13 | The full job: the load test |  | 31 s |
+| 14 | The full job: repair the noon |  | 37 s |
+| 15 | When do you need this? |  | 30 s |
+| 16 | Dos and don’ts |  | 32 s |
+| 17 | The whole picture, and your turn |  | 30 s |
 
-Total: about 8:52.
+Total: about 9:14.
 
 ### 1. No free place at noon
 

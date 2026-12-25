@@ -55,6 +55,7 @@
   S[13] = function () {
     var s = '', D = [['A message and its label', ['“stop autopay for water”', 'autopay'], 'Copies the label', 'SFT', 2, '@message', '@copy'], ['A good and a bad reply', ['“Your bill is due Friday.”', '“PAY NOW!!”'], 'Learns a tone', 'DPO', 3, '@good', '@tone'], ['Points for each try', ['Try 1: 0 points', 'Try 2: 1 point'], 'Gets more points', 'RFT', 4, '@program', '@more']];
     D.forEach(function (d, i) { var x = X + i * 372, w0 = 344; s += t.paper(x, 116, w0, 196, d[0], [NAVY, '#5E9698', '#84749B'][i], { on: d[4], now: [d[4] + d[5]], wait: d[5] }) + d[1].map(function (q, j) { return t.txt(x + 60, 218 + j * 50, q, { on: d[4], wait: d[5] }) + z.badge(x + 34, 210 + j * 50, i === 0 ? 1 : i === 1 ? !j : j, { on: d[4], wait: d[5] }); }).join('') + t.down(x + w0 / 2, 322, 362, { on: d[4], wait: d[6] }) + u.duo(x, 372, w0, d[2], 'Method: ' + d[3], { on: d[4], now: [d[4] + d[6]], wait: d[6] }, GREEN); });
+    s += u.duo(X, 116, 530, 'Examples', 'The training needs them', { on: 1, off: 2, now: ['1@examples'], wait: 300 }, GREEN) + u.duo(X + 558, 116, 530, 'Documents', 'They do not help here', { on: 1, off: 2, now: ['1@documents'], wait: '@documents' }, '#A06353');
     s += t.dash(X, 508, W, 78, '100 pages of help text: no examples, so use a document search', { on: 5, wait: '@pages' });
     return { s: s, dy: 6 };
   };
