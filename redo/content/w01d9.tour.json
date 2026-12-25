@@ -6,109 +6,146 @@
    "title": "A wrong label",
    "beats": [
     {
-     "text": "Kate asks for her money back, but the ticket bot gives her ticket the wrong label."
+     "text": "A refund request goes in, and the label late fee comes out."
     },
     {
-     "text": "A teammate wants to train the model on old tickets, and that is the slowest fix."
+     "text": "Your code sends a prompt to the model, and you can change this text today."
     },
     {
-     "text": "First, an eval counts the errors: one refund ticket in five is wrong."
-    },
-    {
-     "text": "Then try the cheapest fix first, and that is a clearer prompt."
+     "text": "Training changes the model itself, and it needs hundreds of old tickets."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Fix it in the cheapest place first: the prompt, then RAG, then fine-tuning."
+    "The prompt first, then RAG, then fine-tuning."
+   ]
+  },
+  {
+   "title": "First the score, then the prompt",
+   "beats": [
+    {
+     "text": "A file with tickets and their right labels goes through the bot."
+    },
+    {
+     "text": "The first run shows two misses out of 30.",
+     "say": "The first run shows two misses out of thirty."
+    },
+    {
+     "text": "Next, you add a rule and two examples, and the same file runs again."
+    },
+    {
+     "text": "No miss is left, so the prompt goes live."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Keep this file. It scores each later prompt, model and size."
    ]
   },
   {
    "title": "Facts and habits",
    "beats": [
     {
-     "text": "Now the late fee drops from $35 to $25, and that is a fact.",
-     "say": "Now the late fee drops from thirty-five to twenty-five dollars, and that is a fact."
+     "text": "A price stands in the policy, and the policy can change tomorrow."
     },
     {
-     "text": "With RAG, you change one document, and the next answer has the new fee."
+     "text": "The bot reads the policy for each question, so its answer is up to date."
     },
     {
-     "text": "The label is a habit, because the bot needs it in every reply."
+     "text": "A label is another case, because the way of the answer matters, not a value."
     },
     {
-     "text": "If a better prompt is not enough, you train the model on examples of this habit."
+     "text": "For such a habit, many good examples can move the weights."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "RAG changes what the model knows. Fine-tuning changes how it behaves."
+    "A value that can change belongs in a document."
    ]
   },
   {
-   "title": "Open weights or closed",
+   "title": "Weights and license",
    "beats": [
     {
-     "text": "To train a model, you need its weights, and an open model is a file on your laptop."
+     "text": "An open model is one large file, and Ollama loads it from your disk."
     },
     {
-     "text": "A closed model runs only at its vendor, and your code calls it over the network."
+     "text": "For a closed model, you get an address and a key, but no file."
     },
     {
-     "text": "Before you sell a product with an open model, read its license."
+     "text": "The license of the file is a text that you can print and save."
     }
    ],
    "rule": [
-    "tip",
-    "Tip",
-    "A download is not always allowed in a paid product. The license says it."
+    "warn",
+    "Watch out",
+    "Some licenses have a limit for very large products."
    ]
   },
   {
-   "title": "Data, cost and control",
+   "title": "The same test for each model",
    "beats": [
     {
-     "text": "With the open model, the ticket of Kate never leaves your machine."
+     "text": "The ticket goes to the model on your laptop, and it leaves no copy anywhere else."
     },
     {
-     "text": "The closed model reads the ticket at the vendor, and you pay for each token."
+     "text": "Then the test calls a second model at a vendor, and each run has a price."
     },
     {
-     "text": "The vendor can also retire its model, but you keep your own file."
+     "text": "Compare the misses of both, and note which model you took."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Your own eval decides if the quality gap matters."
+    "A score belongs to one prompt and one model."
    ]
   },
   {
    "title": "Memory is the price",
    "beats": [
     {
-     "text": "But the open model needs memory, and this laptop has about 27 GB for it.",
-     "say": "But the open model needs memory, and this laptop has about twenty-seven gigabytes for it."
+     "text": "Your laptop has about 27 GB for a model.",
+     "say": "Your laptop has about twenty-seven gigabytes for a model."
     },
     {
-     "text": "A model with 8 billion weights takes 16 GB in 16 bits.",
-     "say": "A model with eight billion weights takes sixteen gigabytes in sixteen bits."
+     "text": "With 16 bits for each weight, more than half is gone.",
+     "say": "With sixteen bits for each weight, more than half is gone."
     },
     {
-     "text": "In 4 bits, the same model takes only 4 GB.",
-     "say": "In four bits, the same model takes only four gigabytes."
+     "text": "With 4 bits, most of the memory stays free.",
+     "say": "With four bits, most of the memory stays free."
     },
     {
-     "text": "But a very long context adds about 17 GB, more than the model itself.",
-     "say": "But a very long context adds about seventeen gigabytes, more than the model itself."
+     "text": "Then a long document comes in, and its notes fill most of the rest."
     }
    ],
    "rule": [
     "warn",
     "Watch out",
-    "Count the weights and the context. Both must fit."
+    "Plan memory for the longest text, not for the model alone."
+   ]
+  },
+  {
+   "title": "Which one, and when",
+   "beats": [
+    {
+     "text": "A label is wrong in the same way each time: write a rule."
+    },
+    {
+     "text": "An old price is in the answer: correct the document."
+    },
+    {
+     "text": "Three better prompts did not help: now collect examples for training."
+    }
+   ],
+   "rule": [
+    "next",
+    "Your turn",
+    "Take the misses of one feature, and find the line that fits."
    ]
   }
  ]

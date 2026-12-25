@@ -2,7 +2,7 @@
  "id": "w01d9",
  "title": "Open models and fine-tuning in one picture",
  "minutes": 35,
- "goal": "By the end, you can choose the next fix for a weak AI feature, compare open and closed models, and size a local model.",
+ "goal": "By the end, you can choose the next fix for a weak AI feature, test it on two models, read a license, and size a local model.",
  "guess": {
   "q": "Your ticket bot puts 1 refund ticket in 5 under the wrong label. Which fix do you try first?",
   "options": [
@@ -17,7 +17,7 @@
  "terms": [
   {
    "term": "Open-weight model",
-   "plain": "A model whose weights anyone can download and run, such as qwen3.5:4b."
+   "plain": "A model whose weights anyone can download and run, such as qwen3.5:9b."
   },
   {
    "term": "Closed model",
@@ -47,14 +47,27 @@
  "sections": [
   {
    "h": "A wrong label",
-   "q": "One refund ticket in five gets the wrong label. What do you fix first?",
-   "body": "Fix it in the cheapest place first. Kate paid a bill twice, and she writes to PayRiver, a made-up bill-payment company: \"Please send one back.\" The ticket bot from w01d8 puts one refund ticket in five under the wrong label, and hers is one of them.\n\nA teammate says, \"Let us fine-tune a model on our tickets.\" That fix is the slowest and the most expensive one. Three tools change three different things:\n\n| Tool | What it changes |\n|---|---|\n| A prompt | What you send: the briefing from w01d8 |\n| RAG (w01d4) | What the model can read. Your code adds the right passages to the call |\n| Fine-tuning | The model itself. You train it a little more on your own examples, and its weights move |\n\nTry them in this order:\n\n1. Build the eval set first, so that every fix gets a score (w01d6).\n2. Push the prompt as far as it goes: clear rules, a reason for each rule, and examples.\n3. Add RAG if the model lacks facts.\n4. Fine-tune only for a clear gap that the eval measured.\n\nKyle Corbitt gave [a talk](https://www.youtube.com/watch?v=-hYqt8M9u_M) whose title says that you probably do not need fine-tuning. He says to start with a prompted model, and to learn the real task and the real inputs first. [Hamel Husain](https://hamel.dev/blog/posts/fine_tuning_valuable.html) adds that you cannot fine-tune well without an eval system.\n\nFine-tuning also has a hidden cost. When the vendor retires or replaces the base model, you train again.",
+   "q": "One refund ticket in five gets the wrong label. What can you change?",
+   "body": "You can change three things in an AI feature, and each one is another part of your repo or your server:\n\n| Tool | What you edit | Time for one change |\n|---|---|---|\n| A prompt | A text file with the instructions (w01d8) | Minutes |\n| RAG (w01d4) | A document. Your code adds the right passages to the call | Minutes, after the search exists |\n| Fine-tuning | The model. You train it a little more on your own examples, and its weights (the numbers inside it) move | Days, with hundreds of examples |\n\nYou meet this choice in an issue about wrong answers, in a review of a prompt change, and in the meeting where someone says \"let us train our own model\".\n\nKeep the order of the table. Kyle Corbitt gave [a talk](https://www.youtube.com/watch?v=-hYqt8M9u_M) whose title says that you probably do not need fine-tuning. He says to start with a prompted model, and to learn the real task and the real inputs first.\n\nFine-tuning also has a hidden cost. If you train a closed model, its vendor can retire it, and then your training is lost with it.",
    "refs": [
     {
      "title": "The GenAI Maturity Curve (Kyle Corbitt)",
      "url": "https://www.youtube.com/watch?v=-hYqt8M9u_M",
      "kind": "watch"
-    },
+    }
+   ],
+   "next": "How do you know that a fix helped?",
+   "steps": [
+    1,
+    5
+   ],
+   "still": "3.98"
+  },
+  {
+   "h": "First the score, then the prompt",
+   "q": "How do you know that a fix helped?",
+   "body": "You need two files: tickets with their right label, and a small program that counts the misses. This is the heart of `w01/ticket_test.py`, which is in full at the end of the page:\n\n```python\nfor text, right in TICKETS:\n    messages = [{\"role\": \"system\", \"content\": prompt}, {\"role\": \"user\", \"content\": text}]\n    label = chat(messages, temperature=0).strip().lower()\n    if label != right:\n        misses.append((right, label, text))\n```\n\nThe first prompt has only the four names. The better one adds this:\n\n```text\nRule: if the customer wants money back, the label is refund, because another team sends the money.\nThis is also true when the ticket names a late fee or AutoPay.\nExample: \"Take the late fee off and pay me back.\" -> refund\nExample: \"What is the late fee?\" -> late_fee\n```\n\nWe ran both prompts with `qwen3.5:9b`:\n\n```text\nfirst prompt: 28 of 30 right\n    refund -> late_fee  The late fee was your mistake. Please pay it back to me.\n    refund -> late_fee  I was charged a late fee, but I paid on time. Send it back.\n\nbetter prompt: 30 of 30 right\n```\n\nCount the misses for each label too. 28 of 30 looks good, but 2 of the 10 refund tickets are wrong, and the refund team feels only these.\n\nTwo settings keep the score fair. `temperature=0` makes the model take its most likely label each time. And the examples in the prompt must not be tickets of the test, because then you give the answer away.\n\n[Hamel Husain](https://hamel.dev/blog/posts/fine_tuning_valuable.html) adds that you cannot fine-tune well without an eval system. So this file is useful for each later fix too.",
+   "refs": [
     {
      "title": "Is Fine-Tuning Still Valuable? (Hamel Husain)",
      "url": "https://hamel.dev/blog/posts/fine_tuning_valuable.html",
@@ -62,26 +75,27 @@
     }
    ],
    "try": {
-    "title": "Try the cheap fix first",
-    "minutes": 5,
+    "title": "Score your own rule",
+    "minutes": 8,
     "steps": [
-     "Run `uv run python w01/contract.py` from w01d8 with three refund tickets of your own. Note each wrong label.",
-     "Add one rule with its reason to the system prompt, such as when a ticket counts as `refund`.",
-     "Run the same three tickets again, and compare the labels."
+     "Save the code of `w01/ticket_test.py` from the end of the page.",
+     "Run `uv run python w01/ticket_test.py`, and note the two scores and the misses.",
+     "Replace five tickets with real ones of your own, each with its right label.",
+     "Add one rule with its reason to `BETTER`, and run the file again."
     ],
-    "expect": "A clear rule often fixes a wrong label in minutes, with no training. If a label is still wrong, you now know the gap that a bigger fix must close."
+    "expect": "You see a score for each prompt and one line for each miss. The model and its answers can change your numbers. If a label is still wrong after a clear rule, you know the gap that a bigger fix must close."
    },
    "next": "When is training the right fix?",
    "steps": [
-    1,
+    6,
     7
    ],
-   "still": "5.9"
+   "still": "6.98"
   },
   {
    "h": "Facts and habits",
    "q": "When is training the right fix?",
-   "body": "Training is right for a habit, and wrong for a fact. Fine-tuning moves the weights a little, over hundreds or thousands of examples:\n\n| | What it is | Example | Tool |\n|---|---|---|---|\n| A fact | A value that can change | The late fee, the cutoff time, this month's policy | RAG |\n| A habit | A pattern in every reply | A fixed label set, a format, a tone | A prompt with examples, then fine-tuning |\n\nSay that the late fee changes from $35 to $25. With RAG, you edit one document, and the next answer uses the new fee. With a fine-tune, you train again, and the old fee can still leak out of the weights.\n\n**RAG changes what the model knows. Fine-tuning changes how it behaves.**\n\n[Hamel Husain](https://hamel.dev/blog/posts/fine_tuning_valuable.html) splits the work the same way: fine-tuning for syntax, style and rules, and RAG for facts and fresh context. [Ovadia and colleagues](https://arxiv.org/abs/2312.05934) found that RAG beat fine-tuning at teaching a model new facts.\n\nFine-tuning wins when a long list of rules repeats in every call. The eval must also show a gap that the prompt and RAG did not close. A small fine-tuned model can then follow the habit with a one-line prompt, which is cheaper per call. On a laptop, you train a small adapter with LoRA, and the base model stays frozen (w11d4).\n\nThe wrong label of Kate is a habit. So the first fix is a clearer prompt with examples, scored by the eval. If a gap remains, a small fine-tune is a fair next step.",
+   "body": "Training is right for a habit, and wrong for a fact:\n\n| | Example | Tool |\n|---|---|---|\n| A fact is a value that can change | The late fee, the cutoff time, the policy of this month | RAG |\n| A habit is a pattern in each reply | A fixed label set, a format, a tone | A prompt with examples, then fine-tuning |\n\nAsk one question for each failure: \"Can somebody in the company change this value tomorrow?\" If yes, it is a fact, and it stays in a document. [Ovadia and colleagues](https://arxiv.org/abs/2312.05934) tested both ways, and RAG beat fine-tuning at new facts.\n\n[Hamel Husain](https://hamel.dev/blog/posts/fine_tuning_valuable.html) splits the work in the same way: fine-tuning for syntax, style and rules, and RAG for facts and fresh context.\n\nFine-tuning wins when a long list of rules repeats in each call. A small trained model can then follow the habit with a prompt of one line, and this is cheaper per call. It needs hundreds or thousands of examples such as this one:\n\n```json\n{\"messages\": [{\"role\": \"user\", \"content\": \"You charged me a fee by error. I want it back.\"}, {\"role\": \"assistant\", \"content\": \"refund\"}]}\n```\n\nKeep these examples out of your test file, because a model remembers what it was trained on.\n\nOn a laptop, you train with LoRA. The model does not change, and a small extra file, the adapter, learns the habit (w11d4).\n\nFor a fact, RAG puts the text into the call. The model then reads this:\n\n```text\nContext (late-fees.md): The late fee is $25.\nQuestion: How much is the late fee?\n```",
    "refs": [
     {
      "title": "Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs (Ovadia et al.)",
@@ -94,27 +108,17 @@
      "kind": "watch"
     }
    ],
-   "try": {
-    "title": "A fact or a habit?",
-    "minutes": 4,
-    "steps": [
-     "In `w01/NOTES.md`, list three cases: a new late fee, two labels that the bot mixes up, and a brand style for replies.",
-     "For each case, write the next fix: prompt, RAG or fine-tuning.",
-     "For each case, write one eval case that proves the fix worked."
-    ],
-    "expect": "The new fee is a fact, so it goes into the context with RAG. The labels and the style are habits: a prompt with examples first, and a fine-tune only if the eval still shows a gap."
-   },
-   "next": "To train a model, you must hold it. Which models can you hold?",
+   "next": "Your prompt is good. Whose model does the work, and may you sell it?",
    "steps": [
     8,
-    10
+    9
    ],
-   "still": "10.9"
+   "still": "8.98"
   },
   {
-   "h": "Open weights or closed",
-   "q": "To train a model, you must hold it. Which models can you hold?",
-   "body": "You can hold a model with open weights. Your Mac already runs one: in w01d3, you pulled `qwen3.5:4b` with Ollama, and its weights are a file on your disk. A closed model, such as the models behind Claude or ChatGPT, runs only on the servers of its vendor. You reach it through an API.\n\nMany people call any downloadable model \"open source\". [The Open Source AI Definition](https://opensource.org/ai/open-source-ai-definition) of the OSI, the group that decides what counts as open source, asks for more. A release must share the weights, the code, and enough detail about the training data to build a similar set. Weights alone do not qualify, so this course says \"open weights\".\n\nThe license tells you what you may do. Read it for every model:\n\n| Model | License | What it allows |\n|---|---|---|\n| gpt-oss, Gemma 4, Qwen 3.6 | Apache 2.0, permissive | You may use them, change them and sell products built on them, if you keep the notices |\n| DeepSeek V4 | MIT | It is permissive too |\n| Llama 4 | [Its own license](https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Original) | Above 700 million monthly active users, you need a separate license from Meta |",
+   "h": "Weights and license",
+   "q": "Your prompt is good. Whose model does the work, and may you sell it?",
+   "body": "Two commands and one web page answer it. `ollama list` shows the models on your disk, and `ollama show` prints the license:\n\n```text\n$ ollama show qwen3.5:9b\n  Model\n    parameters          9.7B\n    context length      262144\n    quantization        nvfp4\n```\n\nThe format `nvfp4` stores a weight in 4 bits. Below these lines, look for \"Apache License\". The same facts are on [the page of the model](https://huggingface.co/Qwen/Qwen3.5-9B) on Hugging Face, under the name and in the tab \"Files and versions\".\n\nA model with a file that you can download has \"open weights\". The models behind Claude or ChatGPT have no such file. You reach them only through an API.\n\nMany people say \"open source\" for each model with a download. [The Open Source AI Definition](https://opensource.org/ai/open-source-ai-definition) of the OSI, the group that decides what counts as open source, asks for more: the weights, the code, and enough detail about the training data to build a similar set.\n\nRead the license for each model:\n\n| Model | License | What it allows |\n|---|---|---|\n| gpt-oss, Gemma 4, Qwen 3.5 and 3.6 | Apache 2.0, permissive | You may use them, change them and sell products built on them, if you keep the notices |\n| DeepSeek V4 | MIT | It is permissive too |\n| Llama 4 | [Its own license](https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Original) | Above 700 million monthly active users, you need a separate license from Meta |",
    "refs": [
     {
      "title": "The Open Source AI Definition 1.0 (OSI)",
@@ -137,17 +141,17 @@
     ],
     "expect": "The License part names the license, such as the Apache License 2.0. A permissive license like that allows a paid product, if you keep the notices."
    },
-   "next": "You can use both kinds. Which one fits your job?",
+   "next": "Two models may do the job. Which one do you take?",
    "steps": [
-    11,
-    13
+    10,
+    11
    ],
-   "still": "13.9"
+   "still": "11.98"
   },
   {
-   "h": "Data, cost and control",
-   "q": "You can use both kinds. Which one fits your job?",
-   "body": "Start with the quality that your job needs. [Epoch AI](https://epoch.ai/data-insights/open-closed-eci-gap), a research group that tracks AI progress, compared the best models of both kinds. The open-weight models trailed the closed ones by about 4 months on average. For narrow, well-defined jobs, the gap often does not matter. Your own eval decides.\n\nThree more questions decide most real choices:\n\n| Question | Open model on your machine | Closed model behind an API |\n|---|---|---|\n| Where does the data go? | Nothing leaves your machine | The vendor processes your prompts under its terms |\n| How does the cost grow? | Hardware costs money up front, and then each token is cheap. Someone must keep the server healthy | It bills per token, so the bill grows with traffic |\n| Who can take it away? | Nobody can withdraw the weights that you hold | The vendor can retire the model |\n\nA common split uses both. A closed frontier model goes where quality matters most. An open model goes where data must stay inside, or where a narrow job runs at high volume.",
+   "h": "The same test for each model",
+   "q": "Two models may do the job. Which one do you take?",
+   "body": "Run your own tickets on both, and look at the misses and not only at the score. One setting changes the model:\n\n```bash\nLLM_MODEL=qwen3.5:4b uv run python w01/ticket_test.py\nLLM_MODEL=qwen3.5:9b uv run python w01/ticket_test.py\n```\n\nThese are our real runs:\n\n| Model | First prompt | Better prompt |\n|---|---|---|\n| `qwen3.5:4b`, 4.0 GB | 28 of 30 | 28 of 30 |\n| `qwen3.5:9b`, 7.6 GB | 28 of 30 | 30 of 30 |\n\nThe rule helped the small model with refunds. But two AutoPay questions then got the label `late_fee`, so the sum stayed the same. A small model often needs its own rule, here one for AutoPay.\n\nDo not trust a small difference. In a test of 30 tickets, one ticket is 3 points of 100. For a big decision, take 100 or more.\n\nClosed models are often stronger. [Epoch AI](https://epoch.ai/data-insights/open-closed-eci-gap), a research group that tracks AI progress, compared the best models of both kinds. The open-weight models trailed the closed ones by about 4 months on average. For a narrow job such as a label, this often does not matter.\n\nThen ask three questions before you sign:\n\n| Question | Open model on your machine | Closed model behind an API |\n|---|---|---|\n| Who sees the ticket? | Only your own servers, and your own logs | The vendor, under its terms. Look for how long it keeps the text |\n| What do you pay? | The hardware, and the person who keeps the server healthy | Input and output tokens. The bill grows with the traffic |\n| What if the model goes away? | Your file still works | You get a date. Test the next model before this date |",
    "refs": [
     {
      "title": "Open models lag state-of-the-art closed models by 4 months (Epoch AI)",
@@ -157,15 +161,25 @@
    ],
    "next": "An open model is free per token. Does it fit on your laptop?",
    "steps": [
-    14,
-    16
+    12,
+    13
    ],
-   "still": "15.9"
+   "still": "12.98",
+   "try": {
+    "title": "Two models, one test",
+    "minutes": 6,
+    "steps": [
+     "Run `ollama pull qwen3.5:9b` if you have the space (7.6 GB). If not, take another small model that you have.",
+     "Run the test with each model, as in the two lines above.",
+     "Write the misses of each model in `w01/NOTES.md`."
+    ],
+    "expect": "The two models make different mistakes. Your scores can differ a little from the table."
+   }
   },
   {
    "h": "Memory is the price",
    "q": "An open model is free per token. Does it fit on your laptop?",
-   "body": "It fits if its weights and its working data fit in memory. A Mac with Apple silicon has one pool of unified memory, which the CPU and the GPU share. On the 32 GB test Mac, macOS lets the GPU use about 25 GiB (27 GB), about three quarters of it. Other Macs differ, and the Terminal box shows how to read yours.\n\nThe weights come first. Multiply their number by the bytes per weight:\n\n- bf16, a 16-bit number format: 2 bytes\n- 8-bit: about 1 byte\n- 4-bit: about half a byte\n\nSo an 8B model, with about 8 billion weights, needs about 16 GB in bf16, and it fits. A 70B model at 4-bit needs about 35 GB, and it does not fit.\n\nQuantization stores each weight in fewer bits. [The quantize guide of llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md) shows one 8B model at three sizes:\n\n| Format | Size | Tokens per second |\n|---|---|---|\n| 4-bit (Q4_K_M) | 4.58 GiB | About 72 |\n| 8-bit (Q8_0) | 7.95 GiB | About 51 |\n| 16-bit (F16) | 14.96 GiB | About 29 |\n\nSmaller was also faster here. The price is some quality, so run your own eval at the size that you plan to ship.\n\nThe KV cache comes second. The model keeps working data for every token that it has read, so that it does not compute it again. This store [grows in a straight line](https://huggingface.co/docs/transformers/main/en/llm_tutorial_optimization) with the context. For an example 8B shape, it takes about 0.5 GB at 4,096 tokens and about 4.3 GB at 32,768 tokens. At 131,072 tokens, it takes about 17 GB.\n\nIn your own work, find one AI feature, and write down which of the three tools it needs next. The Open models and fine-tuning section goes deep: open and closed models in w11d1, local models in w11d2, and fine-tuning in w11d3.",
+   "body": "It fits if its weights and its working data fit in memory. A Mac with Apple silicon has one pool of unified memory, which the CPU and the GPU share. On the 32 GB test Mac, macOS lets the GPU use about 25 GiB (27 GB), about three quarters of it. Other Macs differ, and the Terminal box shows how to read yours.\n\nThe weights come first. Multiply their number by the bytes per weight:\n\n- bf16, a 16-bit number format: 2 bytes\n- 8-bit: about 1 byte\n- 4-bit: about half a byte\n\nSo an 8B model, with about 8 billion weights, needs about 16 GB in bf16, and it fits. A 70B model at 4-bit needs about 35 GB, and it does not fit. A real file can be larger than this rule says: `qwen3.5:9b` has 9.7 billion weights in a 4-bit format, and it takes 7.6 GB. So read the real size with `ollama list`.\n\nQuantization stores each weight in fewer bits. [The quantize guide of llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md) shows one 8B model at three sizes:\n\n| Format | Size | Tokens per second |\n|---|---|---|\n| 4-bit (Q4_K_M) | 4.58 GiB | About 72 |\n| 8-bit (Q8_0) | 7.95 GiB | About 51 |\n| 16-bit (F16) | 14.96 GiB | About 29 |\n\nSmaller was also faster here. The price is some quality, so run your own eval at the size that you plan to ship.\n\nThe KV cache comes second. It holds what the model computed for each token, so that the model does not compute it again. This store [grows in a straight line](https://huggingface.co/docs/transformers/main/en/llm_tutorial_optimization) with the context. For an example 8B shape, it takes about 0.5 GB at 4,096 tokens and about 4.3 GB at 32,768 tokens. At 131,072 tokens, it takes about 17 GB. With the 4-bit weights, this is about 21 GB, so it is under the 27 GB of the test Mac. With the bf16 weights, it is about 33 GB, and it does not fit.",
    "refs": [
     {
      "title": "Optimizing LLMs for speed and memory (Hugging Face)",
@@ -188,23 +202,39 @@
     ],
     "expect": "8B needs 16.0 GB in bf16 and 4.0 GB at 4-bit, before the cache. At 32,768 tokens, the cache takes 4.3 GB, more than those 4-bit weights."
    },
-   "fig": {
-    "id": "memory",
-    "title": "A long context can need more memory than the weights, and the GPU gets about 25 GiB",
-    "lead": "Lilac is the weights. Yellow is the KV cache.",
-    "caption": "The sizes come from `w01/model_memory.py`, for its example 8B shape. The limit is 25 GiB (26.8 GB), what macOS lets the GPU use on the 32 GB test Mac."
+   "next": "Which fix or which model do you take, and when?",
+   "steps": [
+    14,
+    15
+   ],
+   "still": "15.98"
+  },
+  {
+   "h": "Which one, and when",
+   "q": "Which fix or which model do you take, and when?",
+   "body": "Read the misses of your test, and look for the line that fits:\n\n| What the misses show | Your next change |\n|---|---|\n| One label is wrong in the same way again and again | One rule and two examples in the prompt |\n| An old price or an old date | The document, and RAG |\n| The right label, but with extra words around it | A fixed output format (w01d8) |\n| Still a gap after three versions of the prompt | A small fine-tune, if you have hundreds of examples |\n| The task needs private data | An open model on your own server |\n\nThese rules make the choice safe:\n\n| Do | Do not |\n|---|---|\n| Keep `ticket_test.py` in the repo, and run it before each change of a prompt or a model | Look at three answers and say \"better\" |\n| Put the model name into `LLM_MODEL`, and not into the code | Write the name in ten files |\n| Test the 4-bit file if you ship the 4-bit file | Trust the score of the 16-bit form |\n| Save the license text next to the choice | Think that a free download is free for a product |\n\nLast, write the choice down in a small file such as `docs/model.md`:\n\n```text\nmodel:    qwen3.5:9b\nlicense:  Apache 2.0\nscore:    30 of 30 (w01/ticket_test.py)\ntried:    qwen3.5:4b, 28 of 30\n```\n\nIf a server or a vendor changes later, the next developer starts from these lines. The Open models and fine-tuning section goes deep: open and closed models in w11d1, local models in w11d2, and fine-tuning in w11d3.",
+   "refs": [],
+   "try": {
+    "title": "A fact or a habit?",
+    "minutes": 4,
+    "steps": [
+     "In `w01/NOTES.md`, list three cases: a new late fee, two labels that the bot mixes up, and a brand style for replies.",
+     "For each case, write the next fix: prompt, RAG or fine-tuning.",
+     "For each case, write one eval case that proves the fix worked."
+    ],
+    "expect": "The new fee is a fact, so it goes into the context with RAG. The labels and the style are habits: a prompt with examples first, and a fine-tune only if the eval still shows a gap."
    },
    "next": "You can now build, measure and improve an AI feature. Then real customers arrive, with a bill, a wait and an attack. In w01d7, you take the bot to production, and you end the Quick tour with a quiz.",
    "steps": [
-    17,
-    19
+    16,
+    18
    ],
-   "still": "18.9"
+   "still": "18.98"
   }
  ],
- "analogy": "Fixing a model works like getting a new colleague to do a job right. First, you give a clearer briefing. If the colleague lacks facts, you hand over the current handbook. Only if the colleague still works the wrong way do you pay for a training course. Map it part by part. The briefing is the prompt. The handbook is the context that RAG fills. The course is fine-tuning, because it changes the colleague. The picture breaks at one point. A course does not teach next month's late fee, and a trained model keeps old facts in its weights. So facts still go in the handbook.",
+ "analogy": "Kate knew the same problem from her first job, in an office with a lot of mail. A new colleague put one bill in five into the wrong tray. First, she told him one clear rule, and that is the prompt. For the prices, she gave him a list, and that is the text that RAG brings. A course of some weeks is fine-tuning, because it changes the colleague himself. The picture stops at one point: a person learns from each talk, but a model needs the rule again in each call.",
  "diagram": "<svg viewBox=\"0 0 520 198\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Three fixes in order of cost: first the prompt, which changes what you send; then RAG, which changes what the model can read; then fine-tuning, which changes the weights. Facts go to RAG, and habits can go to fine-tuning. The same eval scores every fix.\"><text class=\"ts\" x=\"260\" y=\"14\" font-size=\"11\" text-anchor=\"middle\">more cost, more time to change</text><path class=\"lnd\" d=\"M84 22 H436\" marker-end=\"url(#ar)\"/><rect class=\"bxg\" x=\"8\" y=\"36\" width=\"152\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"84\" y=\"60.5\" font-size=\"13\" text-anchor=\"middle\">1. Prompt</text><rect class=\"bxt\" x=\"184\" y=\"36\" width=\"152\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"260\" y=\"60.5\" font-size=\"13\" text-anchor=\"middle\">2. RAG</text><rect class=\"bxo\" x=\"360\" y=\"36\" width=\"152\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"436\" y=\"60.5\" font-size=\"13\" text-anchor=\"middle\">3. Fine-tuning</text><line class=\"ln\" x1=\"162\" y1=\"56\" x2=\"180\" y2=\"56\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"338\" y1=\"56\" x2=\"356\" y2=\"56\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"84\" y=\"96\" font-size=\"11\" text-anchor=\"middle\">changes what you send</text><text class=\"ts\" x=\"260\" y=\"96\" font-size=\"11\" text-anchor=\"middle\">changes what it can read</text><text class=\"ts\" x=\"436\" y=\"96\" font-size=\"11\" text-anchor=\"middle\">changes the weights</text><rect class=\"bx\" x=\"184\" y=\"118\" width=\"152\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"260\" y=\"140.5\" font-size=\"13\" text-anchor=\"middle\">Facts</text><rect class=\"bx\" x=\"360\" y=\"118\" width=\"152\" height=\"36\" rx=\"10\"/><text class=\"t\" x=\"436\" y=\"140.5\" font-size=\"13\" text-anchor=\"middle\">Habits</text><line class=\"lnd\" x1=\"260\" y1=\"116\" x2=\"260\" y2=\"80\" marker-end=\"url(#ar)\"/><line class=\"lnd\" x1=\"436\" y1=\"116\" x2=\"436\" y2=\"80\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"260\" y=\"188\" font-size=\"11\" text-anchor=\"middle\">The same eval scores every fix.</text></svg>",
- "diagram_caption": "Fix in the cheapest place first. RAG changes what the model knows, and fine-tuning changes how it behaves.",
+ "diagram_caption": "Fix in the cheapest place first, and let the same test score each fix.",
  "worked": {
   "title": "Pick the fix for three failures",
   "steps": [
@@ -231,6 +261,11 @@
   ]
  },
  "code": [
+  {
+   "lang": "python",
+   "title": "w01/ticket_test.py",
+   "src": "# w01/ticket_test.py\n# The same 30 tickets for each prompt and each model. The score decides.\n# Run: uv run python w01/ticket_test.py            (another model: LLM_MODEL=qwen3.5:9b uv run python w01/ticket_test.py)\nimport sys\nimport time\n\nfrom llm import chat, local_model\n\nLABELS = [\"refund\", \"late_fee\", \"login\", \"autopay\"]\nTICKETS = [\n    (\"I paid my bill twice. Please send one payment back.\", \"refund\"),\n    (\"You took 60 dollars two times this month. I want one back.\", \"refund\"),\n    (\"I paid the wrong company by mistake. Can I get my money back?\", \"refund\"),\n    (\"Please return my payment from Monday. I closed the account.\", \"refund\"),\n    (\"AutoPay ran after I paid by hand. Give me the extra money back.\", \"refund\"),\n    (\"The late fee was your mistake. Please pay it back to me.\", \"refund\"),\n    (\"I was charged a late fee, but I paid on time. Send it back.\", \"refund\"),\n    (\"AutoPay took the money twice. I need one payment back.\", \"refund\"),\n    (\"My old card was charged after I removed it. Return the money.\", \"refund\"),\n    (\"I sent 500 dollars in place of 50. Please send back the rest.\", \"refund\"),\n    (\"How much is the late fee?\", \"late_fee\"),\n    (\"When do you add a late fee?\", \"late_fee\"),\n    (\"My payment is one day late. Do I pay more?\", \"late_fee\"),\n    (\"Why is there an extra 25 dollars on my bill after the due date?\", \"late_fee\"),\n    (\"Is there a late fee on weekends?\", \"late_fee\"),\n    (\"Will I get a late fee if my bank is slow?\", \"late_fee\"),\n    (\"I will pay two days after the due date. What does it cost?\", \"late_fee\"),\n    (\"I forgot my password.\", \"login\"),\n    (\"The code for the sign in does not arrive.\", \"login\"),\n    (\"The app says that my account is locked.\", \"login\"),\n    (\"I have a new phone and cannot get into my account.\", \"login\"),\n    (\"The page asks for a code, but I have none.\", \"login\"),\n    (\"I cannot open the app since I changed my email.\", \"login\"),\n    (\"How do I turn on AutoPay?\", \"autopay\"),\n    (\"Please stop the automatic payments.\", \"autopay\"),\n    (\"Can AutoPay use another bank account?\", \"autopay\"),\n    (\"On which day does AutoPay run?\", \"autopay\"),\n    (\"I want my rent paid each month without a click.\", \"autopay\"),\n    (\"AutoPay is on, but nothing was paid this month.\", \"autopay\"),\n    (\"Can I change the day of my automatic payment?\", \"autopay\"),\n]\nFIRST = \"Give the ticket one label: refund, late_fee, login or autopay. Reply with the label only.\"\nBETTER = FIRST + \"\"\"\nRule: if the customer wants money back, the label is refund, because another team sends the money.\nThis is also true when the ticket names a late fee or AutoPay.\nExample: \"Take the late fee off and pay me back.\" -> refund\nExample: \"What is the late fee?\" -> late_fee\"\"\"\n\n\ndef run(prompt):\n    misses, start = [], time.perf_counter()\n    for text, right in TICKETS:\n        messages = [{\"role\": \"system\", \"content\": prompt}, {\"role\": \"user\", \"content\": text}]\n        label = chat(messages, temperature=0).strip().lower()\n        if label != right:\n            misses.append((right, label, text))\n    return misses, time.perf_counter() - start\n\n\nfor name, prompt in [(\"first prompt\", FIRST), (\"better prompt\", BETTER)]:\n    misses, seconds = run(prompt)\n    print(f\"\\n{name}: {len(TICKETS) - len(misses)} of {len(TICKETS)} right, {seconds:.0f} s\")\n    for right, label, text in misses:\n        print(f\"  {right:>8} -> {label:<9} {text}\")"
+  },
   {
    "lang": "python",
    "title": "w01/model_memory.py",
@@ -266,12 +301,12 @@
   "answer": "Start with the cheapest fix, and score each fix with the same eval: the prompt first, then RAG, then fine-tuning. A prompt changes what you send, so it fixes unclear rules and formats in minutes. RAG changes what the model can read, so it is the fix for facts, and an update is one edit to a document. Fine-tuning changes the weights, so it suits habits such as a label set, and only for a gap that the eval measured."
  },
  "recap": [
-  "Fix in the cheapest place first: the prompt, then RAG, then fine-tuning, each scored by the same eval.",
-  "Open weights run on your own machine. A closed model runs only behind the API of its vendor.",
+  "Write a test with real cases before the fix. It gives a score to each change.",
+  "Fix in the cheapest place first: the prompt, then RAG, then fine-tuning.",
+  "A value that can change is a fact, and it stays in a document. Fine-tuning is for a habit.",
   "Read the license of every model. A download is not always allowed in a paid product.",
-  "Weights need parameters times bytes per weight: 8B in bf16 is about 16 GB.",
-  "The KV cache grows with the context, and it can outgrow the weights.",
-  "RAG changes what the model knows. Fine-tuning changes how it behaves."
+  "Each model needs its own run of the test, because the misses change too.",
+  "Weights need parameters times bytes per weight, and the KV cache grows with the context."
  ],
  "check": [
   {
@@ -347,66 +382,88 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Which fix comes first",
+   "Which three things you can change",
+   "How a small test gives a score to each fix",
    "What belongs in a document, and what in the model",
-   "What open weights are",
-   "How to choose open or closed",
-   "How much memory a model needs"
+   "How to read the license of a model",
+   "How to compare two models with one setting",
+   "How much memory a model needs",
+   "Which fix fits which mistake"
   ],
   "steps": [
    {
     "t": "A wrong label",
     "sec": 0,
-    "b": "Kate asks for her money back, but the ticket bot gives her ticket the wrong label. A teammate wants to train the model on old tickets, and that is the slowest fix. First, an eval counts the errors: one refund ticket in five is wrong. Then try the cheapest fix first, and that is a clearer prompt.",
+    "b": "A refund request goes in, and the label late fee comes out. Your code sends a prompt to the model, and you can change this text today. Training changes the model itself, and it needs hundreds of old tickets.",
     "c": [
      "next",
      "Rule",
-     "Fix it in the cheapest place first: the prompt, then RAG, then fine-tuning."
+     "The prompt first, then RAG, then fine-tuning."
+    ]
+   },
+   {
+    "t": "First the score, then the prompt",
+    "sec": 1,
+    "b": "A file with tickets and their right labels goes through the bot. The first run shows two misses out of 30. Next, you add a rule and two examples, and the same file runs again. No miss is left, so the prompt goes live.",
+    "c": [
+     "tip",
+     "Tip",
+     "Keep this file. It scores each later prompt, model and size."
     ]
    },
    {
     "t": "Facts and habits",
-    "sec": 1,
-    "b": "Now the late fee drops from $35 to $25, and that is a fact. With RAG, you change one document, and the next answer has the new fee. The label is a habit, because the bot needs it in every reply. If a better prompt is not enough, you train the model on examples of this habit.",
-    "c": [
-     "insight",
-     "Key idea",
-     "RAG changes what the model knows. Fine-tuning changes how it behaves."
-    ]
-   },
-   {
-    "t": "Open weights or closed",
     "sec": 2,
-    "b": "To train a model, you need its weights, and an open model is a file on your laptop. A closed model runs only at its vendor, and your code calls it over the network. Before you sell a product with an open model, read its license.",
-    "c": [
-     "tip",
-     "Tip",
-     "A download is not always allowed in a paid product. The license says it."
-    ]
-   },
-   {
-    "t": "Data, cost and control",
-    "sec": 3,
-    "b": "With the open model, the ticket of Kate never leaves your machine. The closed model reads the ticket at the vendor, and you pay for each token. The vendor can also retire its model, but you keep your own file.",
+    "b": "A price stands in the policy, and the policy can change tomorrow. The bot reads the policy for each question, so its answer is up to date. A label is another case, because the way of the answer matters, not a value. For such a habit, many good examples can move the weights.",
     "c": [
      "insight",
      "Key idea",
-     "Your own eval decides if the quality gap matters."
+     "A value that can change belongs in a document."
+    ]
+   },
+   {
+    "t": "Weights and license",
+    "sec": 3,
+    "b": "An open model is one large file, and Ollama loads it from your disk. For a closed model, you get an address and a key, but no file. The license of the file is a text that you can print and save.",
+    "c": [
+     "warn",
+     "Watch out",
+     "Some licenses have a limit for very large products."
+    ]
+   },
+   {
+    "t": "The same test for each model",
+    "sec": 4,
+    "b": "The ticket goes to the model on your laptop, and it leaves no copy anywhere else. Then the test calls a second model at a vendor, and each run has a price. Compare the misses of both, and note which model you took.",
+    "c": [
+     "insight",
+     "Key idea",
+     "A score belongs to one prompt and one model."
     ]
    },
    {
     "t": "Memory is the price",
-    "sec": 4,
-    "b": "But the open model needs memory, and this laptop has about 25 GiB for it. A model with 8 billion weights takes 16 GB in 16 bits. In 4 bits, the same model takes only 4 GB. But a very long context adds about 17 GB, more than the model itself.",
+    "sec": 5,
+    "b": "Your laptop has about 27 GB for a model. With 16 bits for each weight, more than half is gone. With 4 bits, most of the memory stays free. Then a long document comes in, and its notes fill most of the rest.",
     "c": [
      "warn",
      "Watch out",
-     "Count the weights and the context. Both must fit."
+     "Plan memory for the longest text, not for the model alone."
+    ]
+   },
+   {
+    "t": "Which one, and when",
+    "sec": 6,
+    "b": "A label is wrong in the same way each time: write a rule. An old price is in the answer: correct the document. Three better prompts did not help: now collect examples for training.",
+    "c": [
+     "next",
+     "Your turn",
+     "Take the misses of one feature, and find the line that fits."
     ]
    }
   ]
  },
- "lead": "Kate paid a bill twice, and she asks PayRiver for her money back. The ticket bot gives her ticket the wrong label, so she waits. A teammate wants to train a model, the slowest and most expensive fix.",
+ "lead": "The bot of PayRiver sends one refund message in five to the wrong team, so the customer waits for the money. A colleague of Kate wants to train a model. That is the slowest fix, not the first one.",
  "form": "one-video",
  "video": "w01d9-concept"
 }
