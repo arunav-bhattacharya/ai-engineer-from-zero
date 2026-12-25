@@ -1,205 +1,227 @@
 # Review: storyboard
 
-**Claim:** Text becomes tokens, tokens fill a window, attention joins them, and one token is picked at a time.
+**Claim:** Each request takes one path with five stops, so when a bot acts strangely with no error, first name the stop, then measure it.
 
-**The idea:** Helen, a teammate, wants one story: what happens between a prompt and its reply? The path goes through a tokenizer, a window, attention, the scores and one pick at a time. Then the video uses the path: it rebuilds the math, mixes the questions, keeps a few numbers and finds a fault that gives no error.
+**The idea:** Helen has three tickets for her support bot, and the log shows no error. She does not read all of the code. She walks the path of one request, tokens, window, attention, scores and one pick, gives each ticket its stop, and solves each one with a small script. So the review of the section is one piece of real work.
+
+| Real thing | In the story |
+|---|---|
+| Ticket one: a high cost | Stop one, the tokens |
+| Ticket two: a lost rule | Stop two, the window |
+| Ticket three: two answers | Stop five, the pick |
 
 ## Where the comparison stops
 
-1. This is a review, so it has no comparison with real life. The office of Helen is the only 3D place.
-2. The chances of the next token are example numbers. All other numbers come from the page.
+1. This is a review, so it has no comparison with real life. All pictures show software.
+2. The company and the tickets are the story. The token counts, the chances, the tests and the three runs are real outputs of the labs.
+3. The sizes of the chat (560 tokens, and 310 more for each turn) are the example values of history_growth.py.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One question from Helen | 3D | 19 s |
-| 2 | One path, then a test | Flat | 12 s |
-| 3 | From words to tokens | Flat | 20 s |
-| 4 | One token at a time | Flat | 31 s |
-| 5 | Rebuild the math from memory | Flat | 38 s |
-| 6 | The script finds the fault | Flat | 17 s |
-| 7 | Mix the questions | Flat | 19 s |
-| 8 | Why turn thirty costs more | Flat | 26 s |
-| 9 | Which idea is it? | Flat | 19 s |
-| 10 | Numbers for tokens and windows | Flat | 21 s |
-| 11 | Numbers for the price | Flat | 21 s |
-| 12 | Estimate first, then measure | Flat | 14 s |
-| 13 | A cut with no error | Flat | 22 s |
-| 14 | Four more quiet traps | Flat | 20 s |
-| 15 | Count the tokens first | Flat | 15 s |
-| 16 | The answer for Helen | 3D | 24 s |
-| 17 | Your first two functions | Flat | 9 s |
+| 1 | Three complaints, no error |  | 38 s |
+| 2 | Three tickets and no error |  | 26 s |
+| 3 | One path with five stops |  | 24 s |
+| 4 | Stop one: tokens |  | 23 s |
+| 5 | Stop two: the window |  | 23 s |
+| 6 | Stop three: attention |  | 22 s |
+| 7 | Stops four and five: scores, one pick |  | 27 s |
+| 8 | Which stop has the fault? |  | 30 s |
+| 9 | Ticket one: the cost |  | 29 s |
+| 10 | Ticket two: the lost rule |  | 28 s |
+| 11 | Keep the rules, drop old messages |  | 26 s |
+| 12 | Ticket three: two answers |  | 27 s |
+| 13 | Numbers for a first estimate |  | 29 s |
+| 14 | When to use the path, and when not |  | 27 s |
+| 15 | Learn the path from memory |  | 33 s |
+| 16 | Dos and don’ts |  | 38 s |
+| 17 | The whole picture, and your turn |  | 29 s |
 
-Total: about 5:45.
+Total: about 8:01.
 
-### 1. One question from Helen
+### 1. Three complaints, no error
 
-**Picture:** The office with Helen. Right: prompt, a gap, reply. Then six cards, each with a tick, and no line between them.
+**Picture:** Helen and a long white machine with five closed doors, her support bot. Questions go in at the left, wrong results come out at the right and fall on the floor. Then the doors open and show the five stops.
 
-1. Helen, a teammate, stops at your desk with one question.
-2. What happens between a prompt and its reply?
-3. You learned about tokens, windows, attention, embeddings, prices and training.
-4. You know each piece.
-5. But the pieces sit in your head as separate ideas, and Helen needs one story.
+1. Your support bot worked well for a long time, but today three complaints come in.
+2. One question in Hindi costs you four times as much as the same question in English.
+3. One customer gets the promise of a refund, and your rules do not permit that.
+4. And one customer asks the same thing two times, and gets two different answers.
+5. No error comes, so you do not know which part of the bot has the fault.
+6. This review of the last lessons opens the bot: five stops from the question to the answer.
+7. At the end, you can name the stop behind a strange answer, measure it, and repair it.
 
-### 2. One path, then a test
+### 2. Three tickets and no error
 
-**Picture:** The six cards join to one line. Below it the sheet of the test.
+**Picture:** The board of Helen in her browser: three tickets. The log of the bot at the right: each call is OK.
 
-1. This lesson joins them, and then it tests you.
-2. Can you explain the whole path without your notes, and use it to find a fault?
-3. Keep that question in mind.
+1. Helen is a developer, and she looks after such a support bot for a company that pays bills.
+2. The three complaints are tickets on her board now.
+3. Ticket one is the cost, ticket two is the lost rule, and ticket three is the two answers.
+4. The log shows status two hundred for each call, and that means success.
+5. An error text names the place, but this log has none, so she needs a plan.
 
-### 3. From words to tokens
+### 3. One path with five stops
 
-**Picture:** The question, the tokenizer, six tokens, and the window with free room for the reply.
+**Picture:** The path from the prompt to the reply: five stops on one line, and the way back for the next token.
 
-1. Take one question from Helen: when is my bill due?
-2. A tokenizer cuts it into about six tokens, the small pieces of text that a model reads.
-3. The tokens go into the context window.
-4. That is all the text that the model can see at one time, and the reply needs room there too.
+1. She starts with the path that each request takes, from the prompt to the reply.
+2. The path has five stops: tokens, window, attention, scores, and one pick.
+3. The earlier lessons explain each of them, and now you use them together.
+4. Each stop has its own kind of fault.
+5. So Helen does not read all of her code: she asks which stop a ticket belongs to.
 
-### 4. One token at a time
+### 4. Stop one: tokens
 
-**Picture:** The tokens, the arc from due to bill, the layers, the scores, the pick, the loop.
+**Picture:** The sentence of a customer, the tokenizer, and seven pieces. Under it one row of the bill.
 
-1. Then attention lets each token take meaning from the tokens before it.
-2. Here it links the word "due" back to the word "bill".
-3. The model repeats this in many layers.
-4. At the last position, the model gives a score to every possible next token.
-5. One token is picked, and it goes to the end of the text.
-6. Then the model starts again for the next token, until the reply is complete.
-7. Tell it as one path: tokens, window, attention, scores, and one pick at a time.
+1. Take one sentence of the bot: your bill is due on Friday.
+2. The model does not read words, so a tokenizer cuts the text into small pieces.
+3. These pieces are tokens, and here it makes seven.
+4. A provider counts tokens for the price, and the window counts tokens too.
+5. So if a tokenizer makes more pieces from a text, this text costs more.
 
-### 5. Rebuild the math from memory
+### 5. Stop two: the window
 
-**Picture:** Left: practice test against second reading. Right: the file with seven functions, row by row.
+**Picture:** The window of one call as a stack: rules, chat, new question, room for the reply.
 
-1. You heard the path.
-2. That does not mean that you can use it.
-3. A review of study methods put practice tests among the most useful ways to learn.
-4. It put a second reading among the least useful.
-5. So rebuild the math from memory.
-6. The page has a file with seven small functions, and each one has only a hint.
-7. You count tokens, and you compute the price of a call.
-8. You turn scores into probabilities, and you keep only the best tokens.
-9. You find how many notes fit in a window.
-10. Then you compare two meanings, and you write attention itself.
+1. The tokens go into the window, all the text that the model can see in one call.
+2. The rules of the bot stand at the start.
+3. Then comes the chat so far, and then the new question.
+4. The reply needs room there too.
+5. The bot of Helen runs on a small server, and its window has only about four thousand tokens.
 
-### 6. The script finds the fault
+### 6. Stop three: attention
 
-**Picture:** The stub of one function, the output of the check, and the order of the work.
+**Picture:** The seven tokens in one row. The word due looks back: a thick arc to bill, thin arcs to the others.
 
-1. Each function takes two to eight lines.
-2. A script checks your numbers, and it tells you which function is wrong.
-3. Do not look back before you try.
-4. Write down what you remember first, and then read only the one lesson that you need.
+1. Now the model reads the tokens in the window.
+2. Look at the word due: what is due here?
+3. Attention lets this token look back at the tokens before it.
+4. It takes the most from the word bill, so the model knows what is due.
+5. But attention reads only the window: a rule that is not in it has no effect.
 
-### 7. Mix the questions
+### 7. Stops four and five: scores, one pick
 
-**Picture:** Four question cards with no lesson name, then the two bars of the study.
+**Picture:** The start of a reply and five possible next words with their chances. One is picked and goes to the end of the text.
 
-1. Real questions do not say which lesson they come from.
-2. So practice them mixed.
-3. In one study, a group practiced mixed problems.
-4. In a test a week later, these students got sixty-three percent.
-5. The other group practiced one kind at a time, and got only twenty percent.
+1. Now take the start of a reply: your credit card payment is. The bot must write the next word.
+2. The model gives each possible next token a score, and the scores become chances.
+3. In our example, the word due gets seventy-one percent, and the word late gets sixteen.
+4. Then one token is picked, and a small chance can win too.
+5. The token goes to the end of the text, and the path starts again for the next one.
 
-### 8. Why turn thirty costs more
+### 8. Which stop has the fault?
 
-**Picture:** A chat, and thirty bars that grow with each turn.
+**Picture:** A table that fills row by row: the ticket, the question of Helen, the stop.
 
-1. Try one now.
-2. A chat has thirty turns, and each message is short.
-3. Pause, and make a guess.
-4. Why does turn thirty cost so much more than turn three?
-5. The model remembers nothing, so your code sends the whole chat again with each turn.
-6. In the example of the page, the first turn sends five hundred and sixty tokens.
-7. Turn thirty sends about nine thousand five hundred.
+1. Now read the three tickets again.
+2. Pause, and find the stop for each one.
+3. The first ticket is about the cost, and the price counts tokens, so it is stop one.
+4. The second one is about a rule that got lost in a long chat, so it is the window.
+5. The third one has the same text and two answers, so it is the pick at the end.
+6. Helen has three places to look now, and she needs one small script for each.
 
-### 9. Which idea is it?
+### 9. Ticket one: the cost
 
-**Picture:** Seven squares against twenty-nine squares, then the question goes to its stop on the path.
+**Picture:** The terminal with the script and its real counts. Two pairs of bars: old tokenizer, new tokenizer.
 
-1. Another question: why does the same sentence cost more in Hindi?
-2. That one belongs to the tokenizer.
-3. In the test on the page, Hindi needed about four times as many tokens as English.
-4. So first ask which idea a question belongs to.
-5. Then half of the answer is there.
+1. She counts the tokens of one sentence, first in English and then in Hindi.
+2. With the old tokenizer of her model, English needs seven tokens, and Hindi needs twenty-nine.
+3. So the ticket is right: four times as many tokens, and four times the price for the input.
+4. Then she counts again, with the tokenizer of a newer model.
+5. Now Hindi needs only nine.
+6. So she writes the two counts into the ticket, and she tests price and answers of the newer model.
 
-### 10. Numbers for tokens and windows
+### 10. Ticket two: the lost rule
 
-**Picture:** Four letters become one token. Two windows on one scale.
+**Picture:** A chart: one bar for each turn, and the line of the window. The bars cross the line at turn thirteen.
 
-1. Many answers start from a number, so keep a few of them in your head.
+1. A model remembers nothing, so the bot sends the whole chat again in each turn.
+2. The first turn sends five hundred sixty tokens.
+3. Each turn adds about three hundred more: one question and one answer.
+4. At turn thirteen, the call is larger than the small window.
+5. Then the server cuts the start of the text with no error, and the rules stand at the start.
+6. So the bot did not forget the rule: the model never got it.
+
+### 11. Keep the rules, drop old messages
+
+**Picture:** The dark editor with the function fit. At the right the chat before and after. The terminal: 2 passed.
+
+1. The repair is a small function that runs before each call.
+2. It always keeps the rules and the newest question.
+3. While the chat is too long, it removes the oldest message.
+4. Helen tests it with a chat of thirty turns and almost ten thousand tokens.
+5. About three thousand are left after it, so the reply has room, and the rules are still there.
+6. Both tests pass, so she closes the ticket.
+
+### 12. Ticket three: two answers
+
+**Picture:** The terminal with three runs at temperature zero and three runs at a higher one.
+
+1. For the last ticket, she looks at the pick, because it works with chances.
+2. One setting changes these chances, and its name is temperature.
+3. A low temperature makes the best token win almost each time.
+4. Helen runs the same request three times at temperature zero, and she gets one answer.
+5. At a higher temperature, she gets three different ones.
+6. So the bot gets a low value, but some hosted models do not accept this setting.
+
+### 13. Numbers for a first estimate
+
+**Picture:** A small table with four numbers. Then one example goes through it: characters, tokens, window, price.
+
+1. Many tickets start with a number, so keep four of them in your head.
 2. In English, one token is about four characters.
-3. Ollama is the app that runs models on your laptop.
-4. It gives a window of about four thousand tokens on most laptops.
-5. The large hosted models reach about one million tokens.
+3. A small window holds about four thousand tokens, and a large hosted one about one million.
+4. A small hosted model costs about ten cents for one million input tokens.
+5. So a text of four thousand characters has about one thousand tokens, and it fits everywhere.
+6. This is only an estimate, so count the real tokens before you promise a budget.
 
-### 11. Numbers for the price
+### 14. When to use the path, and when not
 
-**Picture:** Two price bars, then the estimate for four thousand characters.
+**Picture:** Three questions from top to bottom, each with the first thing to do at the right.
 
-1. A small hosted model costs about ten cents for one million input tokens.
-2. Output costs five times as much.
-3. With these numbers, you can estimate most prompts before you write any code.
-4. For example, take a text of four thousand characters.
-5. It has about one thousand tokens, so it fits in the small window.
+1. Do you always start with the path? Ask three questions first.
+2. Does the log show an error?
+3. Then read the error, because it often names the fault.
+4. Is a fact of your company wrong or not known?
+5. Then give the model the right page, because no setting can add a fact.
+6. Does the call succeed, but the cost or the answer is strange?
+7. Then use the path, and find the stop.
 
-### 12. Estimate first, then measure
+### 15. Learn the path from memory
 
-**Picture:** The rough count, two things that change it, and the order: estimate, measure, promise.
+**Picture:** The file with seven functions, one for each stop, and the check script. Two bars: mixed practice, one kind at a time.
 
-1. But they are rough rules, and prices change.
-2. A different language, or a newer tokenizer, gives a different count.
-3. So use them for a first estimate, and measure the real tokens before you promise a budget.
+1. The three tickets are closed, but the next one comes with no notes, so learn the path by heart.
+2. The page of this lesson has a file with seven empty functions, the math of the stops.
+3. Write each function from memory, and a script on the page tells you which one is wrong.
+4. Then answer questions about all stops in a mixed order, because tickets come mixed too.
+5. In one study, students who mixed the questions got sixty-three percent in a later test.
+6. Students who practiced one kind at a time got only twenty.
 
-### 13. A cut with no error
+### 16. Dos and don’ts
 
-**Picture:** A red error at the left. At the right a prompt that is too long: its first lines go away.
+**Picture:** Two columns: four things to do, three things not to do, each with its reason.
 
-1. Some faults stop your program, and you see them at once.
-2. The dangerous ones give no error.
-3. Suppose that the prompt of Helen is too long for a small window.
-4. Ollama can cut it and say nothing.
-5. The rules at the start can disappear, and the answer still sounds sure.
-6. Then people blame the model.
+1. A few rules help with the next ticket.
+2. Write the token counts into the log, because they show the cost and a cut.
+3. Name the stop first, because then you know which script to run.
+4. Test with a long chat, because a short one never fills the window.
+5. Count with the tokenizer of your model, because each one cuts text in its own way.
+6. Do not count words for a budget, because the price counts tokens.
+7. Do not blame the model first, because it can answer only from the window.
+8. Do not change two things at one time, because then you do not know what helped.
 
-### 14. Four more quiet traps
+### 17. The whole picture, and your turn
 
-**Picture:** A table of traps that fills row by row.
+**Picture:** The five stops with the three tickets at their places. Under it: three things to do.
 
-1. Other traps work in the same way.
-2. A budget counts words, and not tokens.
-3. A limit for similar meanings comes from another project, and nobody tests it.
-4. A team takes a model because it is famous.
-5. Or the shapes in the attention code are right, and the data is wrong.
-
-### 15. Count the tokens first
-
-**Picture:** The call succeeds, the answer is worse, and the token count shows the cause.
-
-1. In each case, the call succeeds, and only the answer gets worse.
-2. So you need a number that shows the fault, and the token count is the cheapest one.
-3. When an answer looks wrong, measure the tokens first.
-
-### 16. The answer for Helen
-
-**Picture:** The office with Helen at the left, the path at the right, one row for each sentence.
-
-1. Now you can answer Helen.
-2. Text becomes tokens, and the tokens fill a window.
-3. Attention joins them, the model scores each next token, and one is picked.
-4. Then it starts again.
-5. Practice from memory, and mix the questions.
-6. Keep a few rough numbers for a first estimate.
-7. And when an answer looks wrong, count the tokens before you blame the model.
-
-### 17. Your first two functions
-
-**Picture:** The file with two empty functions, and the output that you want.
-
-1. Now go to the page, and open the file with the seven functions.
-2. Write the first two without your notes.
+1. Look at the whole path one more time.
+2. Text becomes tokens, and the tokens fill the window.
+3. Attention joins them, the model scores the next token, and one is picked.
+4. The cost was stop one, the lost rule was stop two, and the two answers were stop five.
+5. Now open a strange answer in your own project.
+6. Name the stop, and count the tokens of that call.
+7. Then write the first two functions on the page with no notes.

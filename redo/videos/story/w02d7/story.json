@@ -2,244 +2,290 @@
  "slug": "w02d7-concept",
  "lesson": "w02d7",
  "title": "Review",
- "claim": "Text becomes tokens, tokens fill a window, attention joins them, and one token is picked at a time.",
- "idea": "Helen, a teammate, wants one story: what happens between a prompt and its reply? The path goes through a tokenizer, a window, attention, the scores and one pick at a time. Then the video uses the path: it rebuilds the math, mixes the questions, keeps a few numbers and finds a fault that gives no error.",
- "map": [],
- "limits": [
-  "This is a review, so it has no comparison with real life. The office of Helen is the only 3D place.",
-  "The chances of the next token are example numbers. All other numbers come from the page."
+ "claim": "Each request takes one path with five stops, so when a bot acts strangely with no error, first name the stop, then measure it.",
+ "idea": "Helen has three tickets for her support bot, and the log shows no error. She does not read all of the code. She walks the path of one request, tokens, window, attention, scores and one pick, gives each ticket its stop, and solves each one with a small script. So the review of the section is one piece of real work.",
+ "map": [
+  [
+   "Ticket one: a high cost",
+   "Stop one, the tokens"
+  ],
+  [
+   "Ticket two: a lost rule",
+   "Stop two, the window"
+  ],
+  [
+   "Ticket three: two answers",
+   "Stop five, the pick"
+  ]
  ],
- "poster": "4.7",
+ "limits": [
+  "This is a review, so it has no comparison with real life. All pictures show software.",
+  "The company and the tickets are the story. The token counts, the chances, the tests and the three runs are real outputs of the labs.",
+  "The sizes of the chat (560 tokens, and 310 more for each turn) are the example values of history_growth.py."
+ ],
+ "sources": {
+  "7, 29 and 9 tokens": "real runs of w02/count_tokens.py with cl100k_base and o200k_base",
+  "70.9%, 15.8%": "real run of w02/toy_sampler.py",
+  "560 and 310 tokens, turn 13": "w02/history_growth.py: 500 + 12 x 310 + 60 = 4,280",
+  "9,717 to 3,270 tokens, 2 passed": "real run of fit.py and its test (.work/story/w02d7/lab)",
+  "temperature 0 and 1.5": "real run of w02/temperature_test.py",
+  "63% and 20%": "page, part 3 of the old page"
+ },
+ "poster": "17.4",
  "say": {},
+ "fine": [
+  "training",
+  "reading",
+  "during",
+  "morning",
+  "writing"
+ ],
+ "view": {
+  "why_no_analogy": "a review: nothing is hidden, and each part had its comparison in its own lesson",
+  "job": [
+   9,
+   12
+  ],
+  "when": [
+   14
+  ],
+  "dos": [
+   16
+  ],
+  "where": [
+   2,
+   14
+  ],
+  "hard": {
+   "which stop has the fault": [
+    3,
+    8
+   ],
+   "a long chat loses its rules": [
+    5,
+    10,
+    11
+   ],
+   "one question, two answers": [
+    7,
+    12
+   ]
+  },
+  "open": [
+   1
+  ]
+ },
  "steps": [
   {
-   "title": "One question from Helen",
-   "beat": "QUESTION",
-   "shows": "3D",
-   "picture": "The office with Helen. Right: prompt, a gap, reply. Then six cards, each with a tick, and no line between them.",
+   "title": "Three complaints, no error",
+   "picture": "Helen and a long white machine with five closed doors, her support bot. Questions go in at the left, wrong results come out at the right and fall on the floor. Then the doors open and show the five stops.",
+   "open": {
+    "problem": "A bot gives strange results with no error, so you do not know which part has the fault.",
+    "topic": "The five stops",
+    "promise": "You can name the stop behind a strange answer, measure it, and repair it."
+   },
    "lines": [
-    "Helen, a teammate, stops at your desk with one question.",
-    "What happens between a prompt and its reply?",
-    "You learned about tokens, windows, attention, embeddings, prices and training.",
-    "You know each piece.",
-    "But the pieces sit in your head as separate ideas, and Helen needs one story."
+    "Your support bot worked well for a long time, but today three complaints come in.",
+    "One question in Hindi costs you four times as much as the same question in English.",
+    "One customer gets the promise of a refund, and your rules do not permit that.",
+    "And one customer asks the same thing two times, and gets two different answers.",
+    "No error comes, so you do not know which part of the bot has the fault.",
+    "This review of the last lessons opens the bot: five stops from the question to the answer.",
+    "At the end, you can name the stop behind a strange answer, measure it, and repair it."
    ]
   },
   {
-   "title": "One path, then a test",
-   "beat": "MAP",
-   "shows": "Flat",
-   "picture": "The six cards join to one line. Below it the sheet of the test.",
+   "title": "Three tickets and no error",
+   "picture": "The board of Helen in her browser: three tickets. The log of the bot at the right: each call is OK.",
    "lines": [
-    "This lesson joins them, and then it tests you.",
-    "Can you explain the whole path without your notes, and use it to find a fault?",
-    "Keep that question in mind."
+    "Helen is a developer, and she looks after such a support bot for a company that pays bills.",
+    "The three complaints are tickets on her board now.",
+    "Ticket one is the cost, ticket two is the lost rule, and ticket three is the two answers.",
+    "The log shows status two hundred for each call, and that means success.",
+    "An error text names the place, but this log has none, so she needs a plan."
    ]
   },
   {
-   "title": "From words to tokens",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The question, the tokenizer, six tokens, and the window with free room for the reply.",
+   "title": "One path with five stops",
+   "picture": "The path from the prompt to the reply: five stops on one line, and the way back for the next token.",
    "lines": [
-    "Take one question from Helen: when is my bill due?",
-    "A tokenizer cuts it into about six tokens, the small pieces of text that a model reads.",
-    "The tokens go into the context window.",
-    "That is all the text that the model can see at one time, and the reply needs room there too."
+    "She starts with the path that each request takes, from the prompt to the reply.",
+    "The path has five stops: tokens, window, attention, scores, and one pick.",
+    "The earlier lessons explain each of them, and now you use them together.",
+    "Each stop has its own kind of fault.",
+    "So Helen does not read all of her code: she asks which stop a ticket belongs to."
    ]
   },
   {
-   "title": "One token at a time",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The tokens, the arc from due to bill, the layers, the scores, the pick, the loop.",
+   "title": "Stop one: tokens",
+   "picture": "The sentence of a customer, the tokenizer, and seven pieces. Under it one row of the bill.",
    "lines": [
-    "Then attention lets each token take meaning from the tokens before it.",
-    "Here it links the word \"due\" back to the word \"bill\".",
-    "The model repeats this in many layers.",
-    "At the last position, the model gives a score to every possible next token.",
-    "One token is picked, and it goes to the end of the text.",
-    "Then the model starts again for the next token, until the reply is complete.",
-    "Tell it as one path: tokens, window, attention, scores, and one pick at a time."
+    "Take one sentence of the bot: your bill is due on Friday.",
+    "The model does not read words, so a tokenizer cuts the text into small pieces.",
+    "These pieces are tokens, and here it makes seven.",
+    "A provider counts tokens for the price, and the window counts tokens too.",
+    "So if a tokenizer makes more pieces from a text, this text costs more."
    ]
   },
   {
-   "title": "Rebuild the math from memory",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Left: practice test against second reading. Right: the file with seven functions, row by row.",
+   "title": "Stop two: the window",
+   "picture": "The window of one call as a stack: rules, chat, new question, room for the reply.",
    "lines": [
-    "You heard the path.",
-    "That does not mean that you can use it.",
-    "A review of study methods put practice tests among the most useful ways to learn.",
-    "It put a second reading among the least useful.",
-    "So rebuild the math from memory.",
-    "The page has a file with seven small functions, and each one has only a hint.",
-    "You count tokens, and you compute the price of a call.",
-    "You turn scores into probabilities, and you keep only the best tokens.",
-    "You find how many notes fit in a window.",
-    "Then you compare two meanings, and you write attention itself."
+    "The tokens go into the window, all the text that the model can see in one call.",
+    "The rules of the bot stand at the start.",
+    "Then comes the chat so far, and then the new question.",
+    "The reply needs room there too.",
+    "The bot of Helen runs on a small server, and its window has only about four thousand tokens."
    ]
   },
   {
-   "title": "The script finds the fault",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The stub of one function, the output of the check, and the order of the work.",
+   "title": "Stop three: attention",
+   "picture": "The seven tokens in one row. The word due looks back: a thick arc to bill, thin arcs to the others.",
    "lines": [
-    "Each function takes two to eight lines.",
-    "A script checks your numbers, and it tells you which function is wrong.",
-    "Do not look back before you try.",
-    "Write down what you remember first, and then read only the one lesson that you need."
+    "Now the model reads the tokens in the window.",
+    "Look at the word due: what is due here?",
+    "Attention lets this token look back at the tokens before it.",
+    "It takes the most from the word bill, so the model knows what is due.",
+    "But attention reads only the window: a rule that is not in it has no effect."
    ]
   },
   {
-   "title": "Mix the questions",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Four question cards with no lesson name, then the two bars of the study.",
+   "title": "Stops four and five: scores, one pick",
+   "picture": "The start of a reply and five possible next words with their chances. One is picked and goes to the end of the text.",
    "lines": [
-    "Real questions do not say which lesson they come from.",
-    "So practice them mixed.",
-    "In one study, a group practiced mixed problems.",
-    "In a test a week later, these students got sixty-three percent.",
-    "The other group practiced one kind at a time, and got only twenty percent."
+    "Now take the start of a reply: your credit card payment is. The bot must write the next word.",
+    "The model gives each possible next token a score, and the scores become chances.",
+    "In our example, the word due gets seventy-one percent, and the word late gets sixteen.",
+    "Then one token is picked, and a small chance can win too.",
+    "The token goes to the end of the text, and the path starts again for the next one."
    ]
   },
   {
-   "title": "Why turn thirty costs more",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "A chat, and thirty bars that grow with each turn.",
+   "title": "Which stop has the fault?",
+   "picture": "A table that fills row by row: the ticket, the question of Helen, the stop.",
    "lines": [
-    "Try one now.",
-    "A chat has thirty turns, and each message is short.",
-    "Pause, and make a guess.",
-    "Why does turn thirty cost so much more than turn three?",
-    "The model remembers nothing, so your code sends the whole chat again with each turn.",
-    "In the example of the page, the first turn sends five hundred and sixty tokens.",
-    "Turn thirty sends about nine thousand five hundred."
+    "Now read the three tickets again.",
+    "Pause, and find the stop for each one.",
+    "The first ticket is about the cost, and the price counts tokens, so it is stop one.",
+    "The second one is about a rule that got lost in a long chat, so it is the window.",
+    "The third one has the same text and two answers, so it is the pick at the end.",
+    "Helen has three places to look now, and she needs one small script for each."
    ],
    "more": {
-    "3": 2.3
+    "2": 2.3
    }
   },
   {
-   "title": "Which idea is it?",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Seven squares against twenty-nine squares, then the question goes to its stop on the path.",
+   "title": "Ticket one: the cost",
+   "picture": "The terminal with the script and its real counts. Two pairs of bars: old tokenizer, new tokenizer.",
    "lines": [
-    "Another question: why does the same sentence cost more in Hindi?",
-    "That one belongs to the tokenizer.",
-    "In the test on the page, Hindi needed about four times as many tokens as English.",
-    "So first ask which idea a question belongs to.",
-    "Then half of the answer is there."
+    "She counts the tokens of one sentence, first in English and then in Hindi.",
+    "With the old tokenizer of her model, English needs seven tokens, and Hindi needs twenty-nine.",
+    "So the ticket is right: four times as many tokens, and four times the price for the input.",
+    "Then she counts again, with the tokenizer of a newer model.",
+    "Now Hindi needs only nine.",
+    "So she writes the two counts into the ticket, and she tests price and answers of the newer model."
    ]
   },
   {
-   "title": "Numbers for tokens and windows",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Four letters become one token. Two windows on one scale.",
+   "title": "Ticket two: the lost rule",
+   "picture": "A chart: one bar for each turn, and the line of the window. The bars cross the line at turn thirteen.",
    "lines": [
-    "Many answers start from a number, so keep a few of them in your head.",
+    "A model remembers nothing, so the bot sends the whole chat again in each turn.",
+    "The first turn sends five hundred sixty tokens.",
+    "Each turn adds about three hundred more: one question and one answer.",
+    "At turn thirteen, the call is larger than the small window.",
+    "Then the server cuts the start of the text with no error, and the rules stand at the start.",
+    "So the bot did not forget the rule: the model never got it."
+   ]
+  },
+  {
+   "title": "Keep the rules, drop old messages",
+   "picture": "The dark editor with the function fit. At the right the chat before and after. The terminal: 2 passed.",
+   "lines": [
+    "The repair is a small function that runs before each call.",
+    "It always keeps the rules and the newest question.",
+    "While the chat is too long, it removes the oldest message.",
+    "Helen tests it with a chat of thirty turns and almost ten thousand tokens.",
+    "About three thousand are left after it, so the reply has room, and the rules are still there.",
+    "Both tests pass, so she closes the ticket."
+   ]
+  },
+  {
+   "title": "Ticket three: two answers",
+   "picture": "The terminal with three runs at temperature zero and three runs at a higher one.",
+   "lines": [
+    "For the last ticket, she looks at the pick, because it works with chances.",
+    "One setting changes these chances, and its name is temperature.",
+    "A low temperature makes the best token win almost each time.",
+    "Helen runs the same request three times at temperature zero, and she gets one answer.",
+    "At a higher temperature, she gets three different ones.",
+    "So the bot gets a low value, but some hosted models do not accept this setting."
+   ]
+  },
+  {
+   "title": "Numbers for a first estimate",
+   "picture": "A small table with four numbers. Then one example goes through it: characters, tokens, window, price.",
+   "lines": [
+    "Many tickets start with a number, so keep four of them in your head.",
     "In English, one token is about four characters.",
-    "Ollama is the app that runs models on your laptop.",
-    "It gives a window of about four thousand tokens on most laptops.",
-    "The large hosted models reach about one million tokens."
-   ]
-  },
-  {
-   "title": "Numbers for the price",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two price bars, then the estimate for four thousand characters.",
-   "lines": [
+    "A small window holds about four thousand tokens, and a large hosted one about one million.",
     "A small hosted model costs about ten cents for one million input tokens.",
-    "Output costs five times as much.",
-    "With these numbers, you can estimate most prompts before you write any code.",
-    "For example, take a text of four thousand characters.",
-    "It has about one thousand tokens, so it fits in the small window."
+    "So a text of four thousand characters has about one thousand tokens, and it fits everywhere.",
+    "This is only an estimate, so count the real tokens before you promise a budget."
    ]
   },
   {
-   "title": "Estimate first, then measure",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The rough count, two things that change it, and the order: estimate, measure, promise.",
+   "title": "When to use the path, and when not",
+   "picture": "Three questions from top to bottom, each with the first thing to do at the right.",
    "lines": [
-    "But they are rough rules, and prices change.",
-    "A different language, or a newer tokenizer, gives a different count.",
-    "So use them for a first estimate, and measure the real tokens before you promise a budget."
+    "Do you always start with the path? Ask three questions first.",
+    "Does the log show an error?",
+    "Then read the error, because it often names the fault.",
+    "Is a fact of your company wrong or not known?",
+    "Then give the model the right page, because no setting can add a fact.",
+    "Does the call succeed, but the cost or the answer is strange?",
+    "Then use the path, and find the stop."
    ]
   },
   {
-   "title": "A cut with no error",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "A red error at the left. At the right a prompt that is too long: its first lines go away.",
+   "title": "Learn the path from memory",
+   "picture": "The file with seven functions, one for each stop, and the check script. Two bars: mixed practice, one kind at a time.",
    "lines": [
-    "Some faults stop your program, and you see them at once.",
-    "The dangerous ones give no error.",
-    "Suppose that the prompt of Helen is too long for a small window.",
-    "Ollama can cut it and say nothing.",
-    "The rules at the start can disappear, and the answer still sounds sure.",
-    "Then people blame the model."
+    "The three tickets are closed, but the next one comes with no notes, so learn the path by heart.",
+    "The page of this lesson has a file with seven empty functions, the math of the stops.",
+    "Write each function from memory, and a script on the page tells you which one is wrong.",
+    "Then answer questions about all stops in a mixed order, because tickets come mixed too.",
+    "In one study, students who mixed the questions got sixty-three percent in a later test.",
+    "Students who practiced one kind at a time got only twenty."
    ]
   },
   {
-   "title": "Four more quiet traps",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "A table of traps that fills row by row.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns: four things to do, three things not to do, each with its reason.",
    "lines": [
-    "Other traps work in the same way.",
-    "A budget counts words, and not tokens.",
-    "A limit for similar meanings comes from another project, and nobody tests it.",
-    "A team takes a model because it is famous.",
-    "Or the shapes in the attention code are right, and the data is wrong."
+    "A few rules help with the next ticket.",
+    "Write the token counts into the log, because they show the cost and a cut.",
+    "Name the stop first, because then you know which script to run.",
+    "Test with a long chat, because a short one never fills the window.",
+    "Count with the tokenizer of your model, because each one cuts text in its own way.",
+    "Do not count words for a budget, because the price counts tokens.",
+    "Do not blame the model first, because it can answer only from the window.",
+    "Do not change two things at one time, because then you do not know what helped."
    ]
   },
   {
-   "title": "Count the tokens first",
-   "beat": "MORAL",
-   "shows": "Flat",
-   "picture": "The call succeeds, the answer is worse, and the token count shows the cause.",
+   "title": "The whole picture, and your turn",
+   "picture": "The five stops with the three tickets at their places. Under it: three things to do.",
    "lines": [
-    "In each case, the call succeeds, and only the answer gets worse.",
-    "So you need a number that shows the fault, and the token count is the cheapest one.",
-    "When an answer looks wrong, measure the tokens first."
-   ]
-  },
-  {
-   "title": "The answer for Helen",
-   "beat": "RECAP",
-   "shows": "3D",
-   "picture": "The office with Helen at the left, the path at the right, one row for each sentence.",
-   "lines": [
-    "Now you can answer Helen.",
-    "Text becomes tokens, and the tokens fill a window.",
-    "Attention joins them, the model scores each next token, and one is picked.",
-    "Then it starts again.",
-    "Practice from memory, and mix the questions.",
-    "Keep a few rough numbers for a first estimate.",
-    "And when an answer looks wrong, count the tokens before you blame the model."
-   ]
-  },
-  {
-   "title": "Your first two functions",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The file with two empty functions, and the output that you want.",
-   "lines": [
-    "Now go to the page, and open the file with the seven functions.",
-    "Write the first two without your notes."
+    "Look at the whole path one more time.",
+    "Text becomes tokens, and the tokens fill the window.",
+    "Attention joins them, the model scores the next token, and one is picked.",
+    "The cost was stop one, the lost rule was stop two, and the two answers were stop five.",
+    "Now open a strange answer in your own project.",
+    "Name the stop, and count the tokens of that call.",
+    "Then write the first two functions on the page with no notes."
    ]
   }
- ],
- "fine": [
-  "training",
-  "reading"
  ]
 }

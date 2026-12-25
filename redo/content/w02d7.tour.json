@@ -3,38 +3,142 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w02d7.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "From prompt to reply",
+   "title": "Three tickets and no error",
    "beats": [
     {
-     "text": "Helen asks when her bill is due, and a tokenizer cuts the question into tokens."
+     "text": "A customer writes to the bot of Helen, and each message goes through the same machines."
     },
     {
-     "text": "The tokens go into the context window, with room left for the reply."
+     "text": "Something on this way gives strange results, and every call reports success."
     },
     {
-     "text": "In the model, attention links each token to the earlier ones that matter."
-    },
-    {
-     "text": "The model scores each next token, picks one, and goes around again."
+     "text": "So Helen checks the way, one machine after the other."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "Each stop on the path is one lesson of this section."
+    "Status 200 says that a call worked. It does not say that the answer is right."
+   ]
+  },
+  {
+   "title": "From prompt to reply",
+   "beats": [
+    {
+     "text": "The tokenizer turns the message into numbers."
+    },
+    {
+     "text": "The numbers go into the window, next to the rules and the old messages."
+    },
+    {
+     "text": "The model links each token to the earlier ones."
+    },
+    {
+     "text": "One token comes out, goes back into the window, and the next round starts."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Draw these machines from memory. Then compare."
+   ]
+  },
+  {
+   "title": "Which stop has the fault?",
+   "beats": [
+    {
+     "text": "The high cost belongs to the tokenizer."
+    },
+    {
+     "text": "The lost rule belongs to the window."
+    },
+    {
+     "text": "The two answers belong to the pick of the next token."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Give each ticket its place before you open the code."
+   ]
+  },
+  {
+   "title": "Three tickets, three scripts",
+   "beats": [
+    {
+     "text": "A script counts one message in Hindi: 29 tokens, or 9 with a newer tokenizer.",
+     "say": "A script counts one message in Hindi: twenty-nine tokens, or nine with a newer tokenizer."
+    },
+    {
+     "text": "A small function drops the oldest messages before the window is full."
+    },
+    {
+     "text": "Temperature 0 makes the pick steady.",
+     "say": "A temperature of zero makes the pick steady."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "One ticket, one script, one change."
+   ]
+  },
+  {
+   "title": "Numbers worth remembering",
+   "beats": [
+    {
+     "text": "At the tokenizer, remember 4 characters for each English token.",
+     "say": "At the tokenizer, remember four characters for each English token."
+    },
+    {
+     "text": "At the window, remember 4,000 for a small server and 1 million for a large service.",
+     "say": "At the window, remember four thousand for a small server, and one million for a large service."
+    },
+    {
+     "text": "At the model, remember $0.10 for a million input tokens.",
+     "say": "At the model, remember ten cents for a million input tokens."
+    },
+    {
+     "text": "And the embedding model makes a list of 768 numbers from each text.",
+     "say": "And the embedding model makes a list of seven hundred sixty-eight numbers from each text."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "These numbers are from October 2026. Prices and models change."
+   ]
+  },
+  {
+   "title": "When to use the path",
+   "beats": [
+    {
+     "text": "An error in the log needs no search: Helen reads its text."
+    },
+    {
+     "text": "A missing fact needs a better prompt, so she adds the right page."
+    },
+    {
+     "text": "Only a strange result with no error sends her along the machines."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Take the fastest check first."
    ]
   },
   {
    "title": "Rebuild the math from memory",
    "beats": [
     {
-     "text": "Now write the math from memory: first count the tokens, and price them."
+     "text": "Two functions sit at the tokenizer: the count and the price."
     },
     {
-     "text": "Then turn scores into odds, fit notes in the window, and compare two vectors."
+     "text": "The sampling functions, the window function and the vector function sit at their machines."
     },
     {
-     "text": "The last of the seven functions is attention, and a script checks them all."
+     "text": "The last one is attention, and a script checks all seven."
     }
    ],
    "rule": [
@@ -44,68 +148,22 @@
    ]
   },
   {
-   "title": "Mixed questions, on purpose",
+   "title": "Dos and don’ts",
    "beats": [
     {
-     "text": "Real questions come mixed: why does turn 30 of a chat cost more than turn 3?",
-     "say": "Real questions come mixed: why does turn thirty of a chat cost more than turn three?"
+     "text": "The token count of each call goes into the log."
     },
     {
-     "text": "Why does the same prompt cost more in Hindi? That one belongs to the tokenizer."
+     "text": "A test with a long chat fills the window on purpose."
     },
     {
-     "text": "So name the stop first, and you have half the answer."
-    }
-   ],
-   "rule": [
-    "tip",
-    "Tip",
-    "First ask which stop a question belongs to."
-   ]
-  },
-  {
-   "title": "Numbers worth remembering",
-   "beats": [
-    {
-     "text": "Keep a few numbers: English takes about 4 characters for each token.",
-     "say": "Keep a few numbers: English takes about four characters for each token."
-    },
-    {
-     "text": "Ollama gives about 4,000 tokens on most laptops, and hosted windows reach about 1 million.",
-     "say": "Ollama gives about four thousand tokens on most laptops, and hosted windows reach about one million."
-    },
-    {
-     "text": "A small hosted model costs about $0.10 for a million input tokens.",
-     "say": "A small hosted model costs about ten cents for a million input tokens."
-    },
-    {
-     "text": "And the local embedding model returns 768 numbers for each text.",
-     "say": "And the local embedding model returns seven hundred sixty-eight numbers for each text."
-    }
-   ],
-   "rule": [
-    "warn",
-    "Watch out",
-    "These are rules of thumb as of October 2026. Check real usage before you budget."
-   ]
-  },
-  {
-   "title": "Traps that fail quietly",
-   "beats": [
-    {
-     "text": "Each stop has a trap, such as a budget in words, or a copied cut-off."
-    },
-    {
-     "text": "A small window can cut the prompt of Helen, and nobody sees an error."
-    },
-    {
-     "text": "So when an answer looks wrong, measure the tokens first."
+     "text": "Now the count shows the fault before a customer does."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "When an answer looks wrong, measure the tokens first. A quiet trap gives no error."
+    "When an answer looks wrong, look at the token count first."
    ]
   }
  ]

@@ -1,40 +1,33 @@
-/* The helpers of this video: flat sheets, cards, code, notes, and one office with a desk for Helen. Objects: objects-shop.js (Study), Desk, Figure */
+/* The parts of this film: the five stops of the path as one strip, a sheet with two lines, a number in a dot. */
 (function () {
-  var k = KIT, P = PRO, Q = P.Q, draw = k.draw, part = k.part, halo = k.halo, label = k.label, arrow = k.arrow, text = k.text, NAVY = k.NAVY, GREEN = k.GREEN, bold = 'font-weight:650', B = { s: bold };
-  var KP = function (o) { return Object.assign({ cls: 'keep' }, o); }, at = function (g, u, v, z) { var q = Q(0, 0, u, v, z || 0); return [g.x + g.f * q[0], g.y + g.f * q[1]]; };
-  var t = {
-    B: B, bold: bold, KP: KP, at: at, RED: '#C07F6E', TEAL: '#5E9698', PLUM: '#84749B', OLIVE: '#8E9F66', GREY: '#8793AC',
-    L: function (b, w, d) { return k.when(b, w, 0) + (d || 0); },
-    tag: function (s, x, y, o, f) { return part(label(x, y, s, null, f), o); },
-    ltag: function (s, x, y, o, f) { return part(label(0, y, s, null, Object.assign({ left: x }, f)), o); },
-    note: function (x, y, s, o, a) { return part(k.small(x, y, s, a), KP(o)); },
-    txt: function (x, y, s, o, f) { return part(text(x, y, s, f), KP(o)); },
-    sheet: function (x, y, w, h, o) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="15"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="12"/>', KP(o)); },
-    paper: function (x, y, w, h, title, c, o) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="14"/>' + k.paper(x, y, w, h, title, c), KP(o)); },
-    // a row with a highlight: a at the left, b at the right (or at column f.m)
-    row: function (x, y, w, a, b, o, f) { f = f || {}; return part('<rect class="hl" x="' + (x + 12) + '" y="' + (y - 31) + '" width="' + (w - 24) + '" height="44" rx="8"/>' + text(x + 24, y, a, f.a) + (b ? f.m ? text(x + f.m, y, b, f.b) : text(x + w - 24, y, b, Object.assign({ a: 'end', s: bold }, f.b)) : ''), KP(o)); },
-    card: function (x, y, w, rows, o, c) { var h = 26 + rows.length * 34; return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (w + 12) + '" height="' + (h + 12) + '" rx="13"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v' + (h - 20) + '" stroke="' + (c || NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + rows.map(function (q, i) { return text(x + 22, y + 38 + i * 34, q, i ? {} : B); }).join(''), KP(o)); },
-    // a sheet with code lines: [html, on, now, wait]
-    code: function (x, y, w, title, lines, o, f) { f = f || {}; var H = f.rows || 38, a = t.paper(x, y, w, 80 + lines.length * H, title, f.c || '#8793AC', o); return a + lines.map(function (l, i) { var ly = y + 88 + i * H; return part(k.hi(x + 12, ly, w - 24) + k.mono(x + 24, ly + 8, l[0]), { cls: 'code keep', on: l[1] === undefined ? o.on : l[1], now: l[2] || [], wait: l[3] || (l[1] === undefined || l[1] === o.on ? o.wait : 0) }); }).join(''); },
-    win: function (x, y, w, h, title, icon, o) { return part('<rect class="hl" x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="18"/>' + k.win(x, y, w, h, title, icon), KP(o)); },
-    msg: function (x, y, lines, o, f) { var m = k.msg(x, y, lines, f); return part('<rect class="hl" x="' + (m.x - 6) + '" y="' + (y - 6) + '" width="' + (m.w + 12) + '" height="' + (m.h + 12) + '" rx="16"/>' + m.s, KP(o)); },
-    ok: function (x, y, o) { return part(k.tick(x, y), KP(o)); }, no: function (x, y, o) { return part(k.xmark(x, y), KP(o)); },
-    ar: function (d, tip, o, c, f) { return part(arrow(d, tip, c || NAVY, f), Object.assign({ cls: 'draw keep' }, o)); },
-    down: function (x, y0, y1, o, c) { return t.ar('M' + x + ',' + y0 + ' V' + (y1 - 12), [x, y1], o, c, { a: 90 }); },
-    right: function (x0, x1, y, o, c) { return t.ar('M' + x0 + ',' + y + ' H' + (x1 - 12), [x1, y], o, c); },
-    left: function (x0, x1, y, o, c) { return t.ar('M' + x0 + ',' + y + ' H' + (x1 + 12), [x1, y], o, c || GREEN, { a: 180 }); },
-    rect: function (x, y, w, h, fill, o, st) { return part('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + Math.min(8, w / 3, h / 3) + '" fill="' + fill + '"' + (st ? ' stroke="' + st + '" stroke-width="1.6"' : '') + '/>', KP(o)); },
-    // n small squares: tokens
-    dots: function (x, y, n, cols, z, fill, o, step) { var s = '', i, w = typeof o.wait === 'string' ? k.when(o.on, o.wait) : o.wait || 0; for (i = 0; i < n; i++) s += t.rect(x + (i % cols) * (z + 6), y + Math.floor(i / cols) * (z + 6), z, z, fill, Object.assign({}, o, { wait: w + i * (step || 50) })); return s; },
-    // the office: a room with a desk; the person stands at the right of the desk
-    office: function (g, o) { var d = at(g, 14, 22); return part(k.under(g.x, g.y, 92, 60, g.f) + draw('Study', g.x, g.y, g.f, { tone: 'navy' }) + draw('Desk', d[0], d[1], g.f), KP(o)); },
-    man: function (g, u, v, name, o, f) { var p = at(g, u, v); return k.solid(draw('Figure', p[0], p[1], g.f, Object.assign({}, k.CAST[name], f)), o, halo(p[0], p[1], 30 * g.f, 14 * g.f)); }
+  var k = KIT, part = k.part, text = k.text, B = { s: 'font-weight:650' }, NAVY = k.NAVY, w = k.work, K2 = w.KP, t = { B: B };
+  k.so = t;
+  t.STOPS = ['Tokens', 'Window', 'Attention', 'Scores', 'One pick'];
+  // the strip: five stops from x = 96 to 1184. o(i): the options of stop i; h: its height
+  t.sx = function (i) { return 96 + i * 224; };
+  t.strip = function (y, h, o, oa) {
+    return t.STOPS.map(function (n, i) { var x = t.sx(i); return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="204" height="' + (h + 12) + '" rx="13"/><rect class="sheet" x="' + x + '" y="' + y + '" width="192" height="' + h + '" rx="11"/><circle cx="' + (x + 28) + '" cy="' + (y + h / 2) + '" r="14" fill="' + NAVY + '"/><text x="' + (x + 28) + '" y="' + (y + h / 2 + 7.2) + '" text-anchor="middle" style="font-size:20px;font-weight:700;fill:#fff">' + (i + 1) + '</text>' + text(x + 54, y + h / 2 + 8, n, B), K2(o(i))) + (i ? w.ar('M' + (x - 28) + ',' + (y + h / 2) + ' H' + (x - 16), [x - 7, y + h / 2], oa ? oa(i) : Object.assign({}, o(i), { now: [] })) : ''); }).join('');
   };
-  k.w3 = t;
-})();
-// ---- t.track: the empty track of a bar chart that has its label; t.mid moves the drawing of a step down (or up)
-(function () {
-  var k = KIT, t = k.w3;
-  t.track = function (x, y, w, h) { return k.part('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="#F1F3F8" stroke="#DDE2EC" stroke-width="1.3"/>', t.KP({ on: 0 })); };
-  t.mid = function (m) { Object.keys(m).forEach(function (n) { var f = k.S[n]; if (f) k.S[n] = function () { var r = f.apply(this, arguments); r.s = '<g transform="translate(0 ' + m[n] + ')">' + r.s + '</g>'; return r; }; }); };
+  // a sheet with two lines: a name and what it means. c: the colour of its edge; f: the look of the second line
+  t.duo = function (x, y, W, a, b, o, c, f, o2) {
+    [a, b].forEach(function (q, i) { if ((i ? k.tw(q) : k.tw2(q, 24, 650)) + 40 > W) throw new Error('card too narrow: ' + q); });
+    return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 6) + '" width="' + (W + 12) + '" height="106" rx="13"/><rect class="sheet" x="' + x + '" y="' + y + '" width="' + W + '" height="94" rx="10"/><path d="M' + x + ',' + (y + 10) + ' v74" stroke="' + (c || NAVY) + '" stroke-width="4" stroke-linecap="round"/>' + text(x + 24, y + 39, a, B), K2(o)) + part(text(x + 24, y + 73, b, f || { c: 'k' }), K2(o2 || Object.assign({}, o, { now: [] })));
+  };
+  // a number in a navy dot
+  t.num = function (x, y, n, o) { return part('<circle cx="' + x + '" cy="' + y + '" r="15" fill="' + NAVY + '"/><text x="' + x + '" y="' + (y + 7.4) + '" text-anchor="middle" style="font-size:21px;font-weight:700;fill:#fff">' + n + '</text>', K2(o)); };
+  // 3D diagrams: list = [{ id, at: function (n) { the pose when sentence n has ended, or 0 = not there }, m: { n: function () { the way in sentence n } } }]
+  t.act = function (N, list, more) {
+    var v = k.studio, go = {}; more = more || {};
+    var one = function (n) { go[n] = function (mv) { list.forEach(function (b) { v.move(b.id, false, [[0, b.at(n) || { x: 0, y: 0, o: 0 }]]); if (mv && b.m && b.m[n]) v.move(b.id, true, b.m[n]()); }); if (more[n]) more[n](mv); }; };
+    for (var n = 0; n <= N; n++) one(n); return go;
+  };
+  var mix = t.mix = function (p, q) { return Object.assign({}, p, q); };
+  // one block becomes another one at `a` ms: the first goes, the second comes at the same place and then takes its way (keys)
+  t.goes = function (P, a) { return [[0, P], [a + 90, P], [a + 220, mix(P, { o: 0 })]]; };
+  t.comes = function (P, a, keys) { return [[0, mix(P, { o: 0 })], [a, mix(P, { o: 0 })], [a + 120, P]].concat(keys || []); };
+  // the five stops as solid blocks: html(p) with the ids p0 to p4, pose(i, y)
+  t.stops3 = function (p) { return t.STOPS.map(function (n, i) { return k.studio.solid(p + i, '<span style="display:inline-block;width:30px;height:30px;line-height:30px;border-radius:50%;text-align:center;font-size:20px;font-weight:700;color:#fff;background:linear-gradient(180deg,#76A7F0,#4680DB);margin-right:10px">' + (i + 1) + '</span>' + n, 192, 88, 'sky', { d: 52, fs: 23, r: 16 }); }).join(''); };
+  t.stopAt = function (i, y, more) { return Object.assign({ x: t.sx(i) + 96, y: y, z: 0, rx: -16, ry: -3 }, more); };
+  // a block goes up a little at a word, and comes back
+  t.hop = function (P, a) { return [[0, P], [a, P, 'cubic-bezier(.45,0,.2,1)'], [a + 260, mix(P, { y: P.y - 18, z: (P.z || 0) + 36 }), 'cubic-bezier(.45,0,.2,1)'], [a + 640, P]]; };
 })();
