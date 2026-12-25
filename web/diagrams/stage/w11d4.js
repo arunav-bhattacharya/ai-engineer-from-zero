@@ -11,12 +11,12 @@
     wide: { viewBox: [-234, -172, 492, 352], cap: 8, model: [34, 0], nina: [160, -63], slot: [160, 63], size: .8, ada: [-120, -77], tray: [-120, 77], mem: [-52, 122], memNote: [-52, 145], bot: [122, -134, 210, 'br'] },
     phone: { viewBox: [-172, -206, 360, 400], cap: 4, model: [0, 3], nina: [-112, 59], slot: [126, 66], size: .7, ada: [-101, -47.5], tray: [105, -49.5], mem: [122, -2], memNote: [100, -112], bot: [-74, 166, 140, 'tl'] }
   };
-  var STEPS = ['Too heavy to train', 'A small add-on', 'Train only the add-on', 'How much the rank holds', 'Now the training fits', 'Keep it or merge it']
+  var STEPS = ['What a full training moves', 'A small add-on', 'Train it and test it', 'How large must it be?', 'Now it fits', 'One small file in your app']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
   var NB = [3, 3, 3, 3, 3, 3];
   var SLOT = ['Messages', 'Messages', 'Examples', 'Test task', 'Examples', 'Messages'];
   var HOT = [[['nm', 'sm'], ['mt'], ['mt']], [['nm'], ['am'], ['am']], [['sm'], ['am'], ['nm']], [['am'], ['sm', 'am'], ['am']], [['mt', 'am'], ['mt'], ['mt', 'sm']], [['am'], ['am', 'nm'], ['am']]];
-  var HI = [[['model'], ['model'], ['tray']], [['nina'], ['ada'], ['ada']], [['slot'], ['ada'], ['model']], [['ada'], ['ada'], ['ada']], [['tray'], ['tray'], ['tray']], [['ada'], ['ada'], ['model']]];
+  var HI = [[['model'], ['model'], ['tray']], [['model'], ['ada'], ['ada']], [['slot'], ['ada'], ['model']], [['ada'], ['ada'], ['ada']], [['tray'], ['tray'], ['tray']], [['ada'], ['ada'], ['model']]];
   // what stands in the memory, in gigabytes
   var MEM = [[[], [], [[32, 'blue']]], [[], [], []], [[], [], []], [[], [], []], [[[4, 'blue'], [.9, 'orange']], [[1.2, 'green'], [.9, 'orange']], [[1.2, 'green'], [.9, 'orange'], [12, 'yellow']]], [[], [], []]];
 
@@ -36,9 +36,9 @@
       D.Budget({ x: O.tray.x, y: O.tray.y, cap: F.cap, parts: parts, highlight: hi.tray }) +
       (hi.model ? (D.Slab({ x: O.model.x, y: O.model.y, a: 45, t: 16, highlight: true }).match(/<g class="iso-mark">.*?<\/g>/) || [''])[0] : '') +   // the ring of a slab, without the slab: a mark in the scaled group would cover the arrow heads
       '<g transform="translate(' + O.model.x + ' ' + O.model.y + ') scale(' + BIG + ')">' + D.Model({ x: 0, y: 0, mat: merged ? 'orange' : s === 4 && at(1) ? 'green' : 'blue', glow: hi.model }) + '</g>' +
-      D.Person({ x: O.nina.x, y: O.nina.y, role: 'customer', cut: 'long', glasses: s > 0, hair: '#2F2624', shirt: '#A8604F', skin: 'light', face: phone ? 'right' : 'left', highlight: hi.nina }) +
+      D.Person({ x: O.nina.x, y: O.nina.y, role: 'engineer', cut: 'long', glasses: s > 0, hair: '#2F2624', shirt: '#A8604F', skin: 'light', face: phone ? 'right' : 'left', highlight: hi.nina }) +
       (table ? D.Table({ x: O.slot.x, y: O.slot.y, rows: 3, cols: 2, highlight: hi.slot }) : D.Docs({ x: O.slot.x, y: O.slot.y, count: 48, highlight: hi.slot }));
-    var N = { model: 'Her model', nina: 'Nina', slot: SLOT[s], ada: 'Adapter' };
+    var N = { model: 'Label model', nina: 'Nina', slot: SLOT[s], ada: 'Adapter' };
     var over = Object.keys(N).map(function (k) { return O[k] ? P({ x: O[k].x, y: k === 'ada' ? O[k].y + (phone ? 50 : 58) : G.under(O[k]), text: N[k], tone: hi[k] ? 'mint' : 'plain' }) : ''; }).join('') +
       P({ x: F.mem[0], y: F.mem[1], text: 'Memory', tone: hi.tray ? 'mint' : 'plain' });
     var pk = '', anims = [], wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
@@ -57,8 +57,7 @@
       if (now(1) || now(2)) go('mt', 'w', 'heavy');
     }
     if (s === 1) {
-      over += note('nina', 'glasses, same eye', 'sand', 0);
-      if (at(1)) over += note('model', 'frozen', 'violet', 1);
+      over += note('model', 'frozen', 'violet', 0) + note('nina', b ? 'two thin grids' : 'no weight moves', 'sand', b < 2 ? b : 1);
       if (at(2)) over += note('ada', 'B times A', 'mint', 2);
       if (now(2)) go('am', 'c', 'back');
     }
@@ -83,13 +82,13 @@
       if (now(2)) { go('sm', 'e', 'mine'); go('mt', 'w', 'heavy', { delay: 1000 }); }
     }
     if (s === 5) {
-      over += b < 1 ? note('ada', 'one file: 67 MB', 'sand', 0) : note('ada', b < 2 ? 'one for each job' : 'like laser surgery', b < 2 ? 'mint' : 'violet', b);
+      over += b < 1 ? note('ada', 'one file: 67 MB', 'sand', 0) : note('ada', b < 2 ? 'one for each job' : 'the file is gone', b < 2 ? 'mint' : 'violet', b);
       if (at(2)) over += note('model', 'merged', 'violet', 2);
       if (now(1)) { go('am', 'c', 'back'); go('nm', 'a', 'back', { back: true, delay: 1000 }); }
       if (now(2)) go('am', 'c', 'heavy');
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['The model of Nina gets 48 messages and gives no right label. A full training needs 32 gigabytes, more than the 27 in the memory.', 'Nina wears glasses. Beside her frozen model stands an adapter, made of a thin column and a thin row.',
+      ['The model of Nina gets 48 messages and gives no right label. A full training needs 32 gigabytes, more than the 27 in the memory.', 'The model is frozen. Beside it stands an adapter, made of a thin column and a thin row.',
         'The model sees 192 examples, and only the adapter moves. Then 40 of 48 labels are right.', 'With one column and one row, the adapter learns half of the test task. With two pairs, it learns all of it.',
         'The training with LoRA takes about 4 gigabytes, with QLoRA about 1.5, and a real run used almost 15 of 27.', 'The adapter is a file of 67 megabytes. Nina keeps it beside the model, or she merges it into the weights.'][s] };
   }
@@ -98,6 +97,6 @@
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w11d4"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 14.862, "beats": [{"t": 0.5, "d": 4.12, "text": "Nina wants one label for each message, but the model writes a long text."}, {"t": 5.37, "d": 3.675, "text": "Full training moves every weight, so the computer keeps notes for each one."}, {"t": 9.795, "d": 3.766, "text": "That needs 32 gigabytes, and her computer can use only about 27."}], "rule": ["warn", "Watch out", "Training needs about 16 bytes for each weight. Serving needs 2 or less."]}, {"dur": 16.585, "beats": [{"t": 0.5, "d": 4.486, "text": "For a bus number far away, Nina gets glasses, and nobody changes her eye."}, {"t": 5.736, "d": 4.907, "text": "LoRA does the same: the model stays frozen, and a small adapter stands beside it."}, {"t": 11.394, "d": 3.891, "text": "The adapter has two thin grids, and their product gives a small correction."}], "rule": ["insight", "Key idea", "One grid starts at zero, so the training starts with no change."]}, {"dur": 17.376, "beats": [{"t": 0.5, "d": 4.955, "text": "The training shows the model 192 messages, each with the right label."}, {"t": 6.205, "d": 3.683, "text": "After each small group, only the numbers of the adapter move."}, {"t": 10.637, "d": 5.438, "text": "On new messages, 40 of 48 labels are right, and the model itself did not change."}], "rule": ["tip", "Tip", "Stop when the loss on new messages does not become smaller."]}, {"dur": 16.438, "beats": [{"t": 0.5, "d": 4.065, "text": "The rank says how many pairs of a column and a row the adapter has."}, {"t": 5.315, "d": 4.688, "text": "One test task needs two kinds of change, and rank 1 learns only half of it."}, {"t": 10.753, "d": 4.384, "text": "Rank 2 learns all of it, and a higher rank only adds more numbers."}], "rule": ["insight", "Key idea", "Rank is a limit for what fits. More rank than the task needs does not help."]}, {"dur": 18.416, "beats": [{"t": 0.5, "d": 4.774, "text": "The frozen weights need no notes, so LoRA needs only about 4 gigabytes."}, {"t": 6.024, "d": 5.472, "text": "QLoRA also stores the frozen weights in 4 bits, and it needs about 1.5."}, {"t": 12.247, "d": 4.87, "text": "The results inside the layers come on top, so a real run used almost 15."}], "rule": ["tip", "Tip", "QLoRA saves memory, but the training takes longer."]}, {"dur": 15.236, "beats": [{"t": 0.5, "d": 4.188, "text": "The adapter is one small file, and it works only with its own model."}, {"t": 5.438, "d": 4.06, "text": "Nina can keep it beside the model, so one model can do many jobs."}, {"t": 10.248, "d": 3.688, "text": "Or she adds it to the weights one time, and this is called a merge."}], "rule": ["next", "Rule", "Try a longer prompt before you train. In our test, it got 37 of 48, and the adapter got 40."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w11d4"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 16.054, "beats": [{"t": 0.5, "d": 3.503, "text": "The label model gets a message, and it sends back a long text."}, {"t": 4.753, "d": 5.064, "text": "To change this habit, a full training moves every weight and keeps notes for each one."}, {"t": 10.567, "d": 4.186, "text": "These notes need 32 gigabytes, and the memory has 27."}], "rule": ["insight", "Key idea", "Training needs about 16 bytes for each weight. Running needs 2 or less."]}, {"dur": 15.287, "beats": [{"t": 0.5, "d": 2.749, "text": "Nina freezes the model, so no weight moves."}, {"t": 3.999, "d": 5.123, "text": "A small adapter stands beside it, with a thin column B and a thin row A."}, {"t": 9.872, "d": 4.115, "text": "B times A is a small correction, and each layer adds it to its result."}], "rule": ["tip", "Tip", "B starts with zeros, so the adapter changes nothing at the start."]}, {"dur": 12.842, "beats": [{"t": 0.5, "d": 4.006, "text": "The model sees 192 messages, each with the right label."}, {"t": 5.256, "d": 2.199, "text": "Only the numbers of the adapter move."}, {"t": 8.206, "d": 3.336, "text": "Then 40 of 48 new messages get the right label."}], "rule": ["next", "Rule", "Score the adapter with messages that it never saw."]}, {"dur": 14.899, "beats": [{"t": 0.5, "d": 4.084, "text": "The rank is the number of pairs in the adapter, and here it is one."}, {"t": 5.334, "d": 4.858, "text": "This test task needs two kinds of change, so rank 1 learns half of it."}, {"t": 10.942, "d": 2.657, "text": "With a second pair, the adapter learns all of it."}], "rule": ["insight", "Key idea", "The rank is a limit. More than the task needs does not help."]}, {"dur": 13.618, "beats": [{"t": 0.5, "d": 3.913, "text": "The frozen weights have no notes, so they fill only a small part of the memory."}, {"t": 5.163, "d": 3.138, "text": "With a base in 4 bits, the weights get even smaller."}, {"t": 9.05, "d": 3.268, "text": "The results between the layers need the largest part, and it still fits."}], "rule": ["tip", "Tip", "QLoRA saves memory, but the training takes longer."]}, {"dur": 15.106, "beats": [{"t": 0.5, "d": 3.072, "text": "The adapter leaves the training as one small file."}, {"t": 4.322, "d": 4.864, "text": "The app loads the model with this file, and another job can bring another file."}, {"t": 9.936, "d": 3.87, "text": "A merge writes the correction into the weights, and the file is gone."}], "rule": ["warn", "Watch out", "Use an adapter only with the exact model that it was trained with."]}]} };
   window.LESSON_STAGE = keep;
 })();
