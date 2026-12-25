@@ -85,8 +85,9 @@ Real screens (iPhone, GitHub, Claude Code, terminal, editor) and 3D objects keep
 | Danger, missing | Brick `#A06353`, text `#8E4636` on `#F4E2DD` |
 | The warm thing of the opening | Clay `#DB836D` to `#C15E4A`, side `#A14B3A`, white text. One in the scene, and only from the moment when it is lost; before that it is blue like the others. Bright red is refused |
 | Glass in the opening | A thick block, turned 28 to 40 degrees, clear and white inside, a line of light on the floor. The same in all sentences |
+| Tone of all colours | **Deep** (owner, December 2026). He first asked for less muted colours, saw a bright set, and then said: "Instead of making it brighter can you make them a little darker from the previous muted setting", for the green and orange of Do and Do not and for the blue. So: the calm tones, about 8 points darker; texts near black ("most of the other text in black" can be darker), a second line one step lighter; a stronger shadow under each box. Scenes are written with the calm tones of this page; the table `DEEP` in `cv.py` changes them when the page is built, so no scene file changes. `"tone"` in `cv.json`: `deep`, `bright` or `calm`. A resting part gets only a little paler |
 | Tone of all glass | **Graphite**, not blue (owner, December 2026): grey with a breath of blue, edges dark enough to see on a white page. Blue is for the cards and for the rim that lights up when the voice names the glass. White cards have a graphite side and line |
-| Name of the topic in the opening | Graphite that ends in a little blue: `#1D2026`, `#3A404C`, `#4C628F`, `#5F89D8` |
+| Name of the topic in the opening | Black that ends in a clear blue ("a little more black and add more blue"): `#000000`, `#04060C`, `#1A4796`, `#2E70DC` |
 | Shadow in the opening | One faint shade on the floor, 15 to 20%. The solid side of a thing shows its depth. "Too much drop shadow" ended the first version |
 | Other things | Muted teal, olive, plum and brick, always the three tones of `PRO.T` |
 | Lines | Cards a hairline, arrows 2.4. A 3D object has a thin line in a darker tone of its own colour, never black |

@@ -32,7 +32,7 @@ LEAD, GAP, TAIL = .8, .7, 1.4      # seconds: before the first sentence of a ste
 HOME = pathlib.Path.home(); CACHE = HOME / ".cache/concept-video"
 BASE = {"pace": 212, "slowest": .84, "fastest": 1.12, "voice": "algieba", "work": "", "publish": "", "limit_mb": 48, "jobs": 6, "fps": 30, "locks": str(CACHE),
         "python": {"voice": str(CACHE / "venv/bin/python"), "hear": str(CACHE / "venv/bin/python"), "score": str(CACHE / "venv/bin/python")},
-        "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Open Runde", "weight": "full", "straight": True, "page": "#FFFFFF"}
+        "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Open Runde", "weight": "full", "straight": True, "tone": "deep", "page": "#FFFFFF"}
 WARM = "#FBFAF7"      # the page colour that is written in the drawings; build() puts the real one in its place
 # the weights of a font that Google Fonts has only in fixed steps; all others come as one range
 STEPS_OF = {"Livvic": "400;500;600;700"}
@@ -43,6 +43,36 @@ LOCAL = {"Open Runde": {"100 474": RUNDE + "Regular.woff2", "475 599": RUNDE + "
          "SF Pro": {"100 900": "SF-Pro.ttf"}, "SF Pro Rounded": {"100 474": "SF-Pro-Rounded-Regular.otf", "475 599": "SF-Pro-Rounded-Medium.otf", "600 679": "SF-Pro-Rounded-Semibold.otf", "680 900": "SF-Pro-Rounded-Bold.otf"}}
 # a page without warm paper: the few warm greys of the style become cool ones, or they look dirty next to white
 COOL = {"#E1DED7": "#E3E7EF", "#E3E0D9": "#DFE4ED", "#F0EDE6": "#EFF2F7", "#F4F1EB": "#F5F7FA", "stroke:#D5D9E2": "stroke:#C9D1DF"}
+# "tone": "bright" (owner, 2026-12-25: "reduce the muteness of the colors ... a little more brighter, including the text and the dialog boxes"). The files are written in the calm tones; this table gives each one its bright tone when the page is built.
+# "calm" gives the old ones. Not in it: people, isometric objects (they get a little more colour from BRIGHT_CSS), logos, terminals, code
+BRIGHT = dict(q.split(":") for q in """
+76A7F0:62A6FF 5B91E6:3A88F7 4680DB:1D70EA 3767B8:1656C2 8FB0EA:7DB0FF 2C4273:1D4FA3 9DB0CF:7C9FDB A9B5CD:9DB9EE 8793AC:7A96CF 8DA3C4:6C9DE8 97B0DC:7FA9EE BFD0EE:B9D3FF A3BFEE:93BEFF 7899D6:5A92EC A9B8D2:9FBAEC 8597B8:7496D6 5E86B0:3D8ADB 6E86AB:4F86D1
+1F2A44:0F1B38 111A2E:0A1329 141E36:0A1531 1B2438:0F1932 36425C:23345E 33405E:23345E 5D6A84:44557C 66728C:4A5C86 46536E:33466F 5A6884:43557F 8792A8:6A7CA8 465069:34456E
+5C8A67:1C8F4E 4C7A57:167A40 7CC29A:5CD394 4F9E73:22A560 7FA487:43BB7A 7FA287:43BB7A 8FCBA8:74DCA4 5FAE84:33B572 87BFA2:4FB985 93AB90:55C088
+A06353:CF4A30 8E4636:BC371F DB836D:EE8268 CF6D57:E1674D C15E4A:D34F35 A14B3A:A93E28 C07F6E:E07A60 E39A86:F49A82 CC705B:DD6147 C79C8C:E9947D C48C7D:E5876D
+84749B:8860D0 A394B8:A47FE6 BBA7DB:A183E0 5E9698:2B9FA6 47787B:18808A 72824E:76964C 8E9F66:8CAE68
+E3EFE3:D5F1E0 EAF1E8:E0F4E9 F6E9E3:FFE4DA F6E9E4:FFE4DA F4E2DD:FFDDD2 FBE4DC:FFDDD1 E3EAF6:D5E6FF DCE8FC:CDE1FF DCE5F2:C9DAF4 DCE5F4:CFE1FF D3DEEE:B9CEF0 E3EAF4:D3E1F6 C3CAD8:B3C6E9 C9D3E6:B9CDF0 E9E2F1:EADDFF E2DAEA:E3D3FF CCE0E0:BDEBEC DDE4CB:DFEBCB
+EFE7FA:EFE4FF E4D8F5:DFCDFF D8C8EF:CDB4FB F8EFDD:FFF2DC F0E3C8:FCE6C4 E8D7B4:F4D4A4 CDB88E:D3AA6E DCEAFE:D9EAFF C8DCFB:BEDAFF B4CDF6:9DC6FF 8FAFE3:629DEE DDF3E7:DAF3E6 C7E9D6:BCE8D1 B1DDC5:98DAB9 E9EEF6:E6EEFA DCE4F0:D2DFF4 CDD8E8:BACCE9 A9B8CF:8CA6D0
+2A2147:261052 3A2F1A:3A270C 1B2C52:0C2857 17382A:0A3A24
+""".split())
+# "deep" (owner, 2026-12-25, after he saw "bright": "The green and orange for do & dont can be darker, and so is the Apple blue theme. Instead of making it brighter can you make them a little darker from the previous muted setting"):
+# the calm tones, about 8 points darker. The texts are near black ("The black text for hero text can be darker and so is most of the other text in black"), a second line is one step lighter. This is the tone of his films
+DEEP = {**BRIGHT, **dict(q.split(":") for q in """
+76A7F0:4F87DC 5B91E6:3B74CE 4680DB:2A63BE 3767B8:1E4B97 8FB0EA:6D97DD 2C4273:20386E 9DB0CF:7E97C0 A9B5CD:8CA3CB 8793AC:6D82AB 8DA3C4:6A8CC0 97B0DC:7698D2 BFD0EE:A6BFEA A3BFEE:82A8E6 7899D6:5680C8 A9B8D2:90A6CC 8597B8:6A82AE 5E86B0:436F9E 6E86AB:506E9C
+5C8A67:3A7850 4C7A57:2C6440 7CC29A:55A97B 4F9E73:328058 7FA487:58946E 7FA287:58946E 8FCBA8:66B589 5FAE84:419469 87BFA2:5FA381 93AB90:6B9A78
+A06353:A8452D 8E4636:96341F DB836D:CB6B52 CF6D57:BB553D C15E4A:A84430 A14B3A:833222 C07F6E:B8624B E39A86:D77F67 CC705B:BA5740 C79C8C:B97C68 C48C7D:B76E5B
+84749B:6B568C A394B8:8672AA BBA7DB:8F77BE 5E9698:3F7E82 47787B:30666B 72824E:5F7040 8E9F66:7A8E54
+E3EFE3:CCE5D5 EAF1E8:D9EADD F6E9E3:F6D6C9 F6E9E4:F6D6C9 F4E2DD:F1CABC FBE4DC:F4CBBC E3EAF6:C9D9F2 DCE8FC:BDD3F5 DCE5F2:C6D5EB DCE5F4:C2D5F1 D3DEEE:B7C9E4 E3EAF4:CFDCEE C3CAD8:AFBDD6 C9D3E6:B3C3DF E9E2F1:DBCDED E2DAEA:D1C0E5 CCE0E0:AFD4D5 DDE4CB:CFDCB7
+EFE7FA:DACCF1 E4D8F5:C9B7E7 D8C8EF:B7A2DC F8EFDD:F4E1BF F0E3C8:EBD1A2 E8D7B4:E0BD85 CDB88E:B8965C DCEAFE:BCD4F9 C8DCFB:A2C2F3 B4CDF6:88AFEB 8FAFE3:5E8BD0 DDF3E7:BEE4CE C7E9D6:A2D5B8 B1DDC5:85C4A1 E9EEF6:D5DEED DCE4F0:C2CFE3 CDD8E8:AEBED7 A9B8CF:8396B7
+E6DEEE:CDBBE8 E9E3D8:E6CFA4 D3E3DA:A6D6BB F0D9D3:EBB9A9 E3E7EF:D3DBE9 EDF1F8:DEE6F2
+1F2A44:0A0E17 111A2E:06080F 141E36:040609 1B2438:090D16 36425C:1A2132 33405E:1A2132 5D6A84:37435C 66728C:3E4A65 46536E:28334A 5A6884:36425B 8792A8:56627C 465069:2A3347
+1D2026:000000 3A404C:04060C 4C628F:1A4796 5F89D8:2E70DC 3B424F:1A1D24 2A2147:150B2D 3A2F1A:1D1405 1B2C52:07122B 17382A:051D10
+""".split())}
+TONES = {"bright": BRIGHT, "deep": DEEP}
+BRIGHT_CSS = """
+.part{filter:invert(1) brightness(1) invert(1) saturate(1.12)}.part.rest{filter:invert(1) brightness(.76) invert(1) saturate(1.12)}.part.rest.keep{filter:invert(1) brightness(1) invert(1) saturate(1.12)}.part.rest.code{filter:invert(1) brightness(.84) invert(1) saturate(1.1)}
+.part .part{filter:invert(1) brightness(1) invert(1) saturate(1)}.part.dark,.part.dark.rest.keep{filter:brightness(1)}.part.dark.rest,.part.dark.rest.code{filter:brightness(.9)}.part.lk,.part.lk.rest,.part.lk.rest.keep{filter:none}
+"""
 SAY = {"AI": "A I", "API": "A P I", "APIs": "A P I s", "LLM": "L L M", "LLMs": "L L Ms", "HTTP": "H T T P", "JSON-RPC": "JSON R P C", "GPU": "G P U", "CPU": "C P U", "URL": "U R L", "SDK": "S D K", "RAG": "rag", "KV": "K V"}
 NM = os.environ.get("CV_WORK")     # another work folder, to try something beside the real one
 
@@ -229,10 +259,10 @@ def font_file(f):
 def build():
     W.mkdir(parents=True, exist_ok=True); js = lambda p: "<script>" + p.read_text().replace("</script", "<\\/script") + "</script>"
     sec = "\n".join(f'<section data-say="{"".join(html.escape(t) + "&#10;" for t in s["lines"])}"></section>' for s in STEPS)      # a line break after each line: a line can have two sentences
-    cv = json.dumps({"titles": [s["title"] for s in STEPS], "pace": PACE, "straight": S.get("straight", C["straight"])}, ensure_ascii=False)
     objs = sorted((E / "js").glob("objects-*.js")); own = [C["_at"] / p for p in C["shared"]] + sorted(F.glob("parts*.js")) + sorted(F.glob("scenes*.js"))      # shared: files of the site, for example the cast
     font, page = os.environ.get("CV_FONT") or S.get("font") or C["font"], os.environ.get("CV_PAGE") or S.get("page") or C["page"]
-    own_js = {p.resolve() for p in own}
+    own_js = {p.resolve() for p in own}; cast = {(C["_at"] / p).resolve() for p in C["shared"]}; tone = os.environ.get("CV_TONE") or S.get("tone") or C["tone"]; bright = TONES.get(tone)
+    cv = json.dumps({"titles": [s["title"] for s in STEPS], "pace": PACE, "straight": S.get("straight", C["straight"]), "tone": tone}, ensure_ascii=False)
     left = [p.name for p in F.glob('*.js') if p.resolve() not in own_js]
     if left: print(f"  not loaded, only scenes*.js and parts*.js are: {' '.join(left)}", flush=True)
     def look_of(p):      # the font and the page colour are settings of the site (cv.json) or of one video (story.json), or CV_FONT and CV_PAGE for one try
@@ -241,6 +271,7 @@ def build():
             t = t.replace(f"background:{WARM}", f"background:{page}").replace(f"var PAGE = '{WARM}'", f"var PAGE = '{page}'")
             if p.resolve() in own_js: t = re.sub(re.escape(WARM), page, t, flags=re.I)      # a video that wrote the paper colour itself, for example for a box behind a label
             for a, b in COOL.items(): t = t.replace(a, b)
+        if bright and p.resolve() not in cast: t = re.sub(r"#([0-9A-Fa-f]{6})\b", lambda m: "#" + bright.get(m.group(1).upper(), m.group(1)), t)      # one pass, so a new tone is never changed again
         return t
     # each other font gets the same height of its small letters, so a wide font does not look larger, and the layouts fit
     js2 = lambda p: "<script>" + look_of(p).replace("</script", "<\\/script") + "</script>"
@@ -252,7 +283,7 @@ def build():
     face = "".join(f"@font-face{{font-family:'{font}';src:url('{font_file(f)}');font-weight:{w}}}" for w, f in files.items())
     (W / "deck.html").write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{html.escape(S['title'])}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{web}family=JetBrains+Mono:wght@500;700&display=swap">
-<style>{face}{look_of(E / 'js/deck.css')}{'' if font == 'Nunito' else 'text{font-size-adjust:.5}text.mono{font-size-adjust:none}'}{fine}</style></head><body><div id="stage"></div>{sec}
+<style>{face}{look_of(E / 'js/deck.css')}{'' if font == 'Nunito' else 'text{font-size-adjust:.5}text.mono{font-size-adjust:none}'}{BRIGHT_CSS.replace('1.12', '1.12' if tone == 'bright' else '1.05').replace('brightness(.76)', 'brightness(.76)' if tone == 'bright' else 'brightness(.84)') if bright else ''}{fine}</style></head><body><div id="stage"></div>{sec}
 <script>window.CV={cv};window.TIMES={times()}</script>{js2(E / 'js/pro.js')}{''.join(map(js, objs))}{js2(E / 'js/kit.js')}{js2(E / 'js/skin.js')}{js2(E / 'js/ui.js')}{js2(E / 'js/logos.js')}{js2(E / 'js/work.js')}{js2(E / 'js/hook.js')}{js2(E / 'js/studio.js')}{js2(E / 'js/real.js')}{''.join(map(js2, own))}<script>START()</script></body></html>""")
 
 

@@ -3,7 +3,7 @@
    It runs one time over the finished drawing (START in kit.js calls k.skin), so a scene draws plain boxes with flat colours and gets the look for free. No size and no place changes.
    Not touched: 3D objects (.obj), the studio (.lk), real screens (.own), and each fill that is already a gradient. */
 (function () {
-  var k = KIT, NS = 'http://www.w3.org/2000/svg', DEFS = {}, HAIR = '#DCE5F2';
+  var k = KIT, NS = 'http://www.w3.org/2000/svg', DEFS = {}, HAIR = '#DCE5F2', D = CV.tone === 'deep', V = D || CV.tone === 'bright';      // the tones are in cv.py; both sets have a stronger lift
   // ---- colours. rich(hex) gives [top, bottom] of the soft gradient of a flat colour: a little more colour, light from above
   function hsl(h) { var r = parseInt(h.slice(1, 3), 16) / 255, g = parseInt(h.slice(3, 5), 16) / 255, b = parseInt(h.slice(5, 7), 16) / 255, M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2, d = M - m, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, H = !d ? 0 : M === r ? (g - b) / d % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(H * 60 + 360) % 360, s, l]; }
   function hex(H, s, l) { s = Math.max(0, Math.min(1, s)); l = Math.max(0, Math.min(1, l)); var a = s * Math.min(l, 1 - l), f = function (n) { var q = (n + H / 30) % 12; return ('0' + Math.round(255 * (l - a * Math.max(-1, Math.min(q - 3, 9 - q, 1)))).toString(16)).slice(-2); }; return '#' + f(0) + f(8) + f(4); }
@@ -12,17 +12,20 @@
     c = c.toUpperCase(); if (FIX[c]) return FIX[c]; var q = hsl(c), H = q[0], s = q[1], l = q[2];
     if (l > .97 || l < .2) return [c, c];
     if (H > 85 && H < 146) H = 146;      // green: a cool mint, not lime
-    if (l > .8) { s = s < .06 ? s : Math.min(.7, s * 1.35 + .15); return [hex(H, s, Math.min(.965, l + .03)), hex(H, s, l - .03)]; }      // pale: a tint
-    if (l > .4) return [hex(H, Math.min(.72, s * 1.4 + .05), l + .08), hex(H, Math.min(.7, s * 1.35 + .05), l - .03)];
+    if (D && l > .72 && s >= .06) { s = Math.min(.78, s * 1.05 + .04); return [hex(H, s, Math.min(.955, l + .025)), hex(H, s, l - .03)]; }      // the table made it darker already
+    if (V && l > .8 && s >= .06 && !(H > 200 && H < 240 && s < .4)) { s = Math.min(H > 100 && H < 175 ? .58 : .9, s * 1.6 + .32); return [hex(H, s, Math.min(.96, l)), hex(H, s, Math.min(.92, l - .055))]; }      // a legend has the tone of its block
+    if (l > .8) { s = s < .06 ? s : Math.min(V ? .95 : .7, s * 1.35 + .15); return [hex(H, s, Math.min(.965, l + .03)), hex(H, s, l - .03)]; }      // pale: a tint
+    if (l > .4) return [hex(H, Math.min(V && !D ? .92 : .72, s * (D ? 1.15 : 1.4) + .05), l + (D ? .06 : .08)), hex(H, Math.min(V && !D ? .88 : .7, s * (D ? 1.15 : 1.35) + .05), l - .03)];
     return [hex(H, Math.min(.6, s * 1.2), l + .1), hex(H, Math.min(.6, s * 1.15), l)];
   }
   function grad(c) { var q = typeof c === 'string' ? rich(c) : c, id = 'sk' + q.join('').replace(/#/g, ''); DEFS[id] = '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + q[0] + '"/><stop offset="1" stop-color="' + q[1] + '"/></linearGradient>'; return 'url(#' + id + ')'; }
   // the head of a sheet of paper: a pale tint of its colour
-  k.headTint = function (c) { var q = hsl(c), s = Math.min(.7, q[1] * 1.2 + .1); return grad([hex(q[0], s, .965), hex(q[0], s, .915)]); };
+  k.headTint = function (c) { var q = hsl(c), g = V && q[0] > 100 && q[0] < 175, s = Math.min(g ? .44 : .8, q[1] * 1.2 + .1); if (D) { if (q[0] > 200 && q[0] < 240) return grad(['#D3E2F8', '#B4CCF1']); return grad([hex(q[0], Math.min(g ? .4 : .74, s), .885), hex(q[0], Math.min(g ? .4 : .7, s), .81)]); } return grad([hex(q[0], s, V ? .95 : .965), hex(q[0], s, V ? (g ? .87 : .895) : .915)]); };
   k.rich = rich; k.grad = grad;
   // the small shadows: `lift` under a card, `tile` under an icon
-  DEFS.sklift = '<filter id="sklift" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="1" stdDeviation="1.200" flood-color="#2A4270" flood-opacity=".10"/><feDropShadow dx="0" dy="9" stdDeviation="13" flood-color="#2A4270" flood-opacity=".085"/></filter>';
+  DEFS.sklift = '<filter id="sklift" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.600" flood-color="#1C3A78" flood-opacity="' + (V ? '.15' : '.10') + '"/><feDropShadow dx="0" dy="' + (V ? 11 : 9) + '" stdDeviation="13" flood-color="#1C3A78" flood-opacity="' + (V ? '.17' : '.085') + '"/></filter>';
   DEFS.skglow = '<filter id="skglow" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#3767B8" flood-opacity=".24"/></filter>';
+  DEFS.skpill = '<filter id="skpill" x="-20%" y="-30%" width="140%" height="190%"><feDropShadow dx="0" dy="3" stdDeviation="3.500" flood-color="#1C3A78" flood-opacity=".14"/></filter>';
   function defs() { var e = document.getElementById('skdefs') || document.body.appendChild(document.createElementNS(NS, 'svg')); e.id = 'skdefs'; e.setAttribute('style', 'position:absolute;width:0;height:0'); e.innerHTML = '<defs>' + Object.keys(DEFS).map(function (i) { return DEFS[i]; }).join('') + '</defs>'; }
   // ---- small signs that the drawing functions use
   // an icon: a coloured tile with a white sign, or a white tile with the logo of a product. The colour of the tile is the darkest colour of the sign
@@ -59,7 +62,7 @@
       });
     });
     // labels and small word cards: a pill or a round card; the lit one is blue
-    all('.card').forEach(function (e) { if (e.tagName === 'rect') { var h = num(e, 'height'); e.setAttribute('rx', h === 40 ? 20 : Math.min(14, h * .32, num(e, 'width') / 2)); } e.classList.add('sk'); lit(e, BLUE, 1); });
+    all('.card').forEach(function (e) { if (V && !e.hasAttribute('filter')) e.setAttribute('filter', 'url(#skpill)'); if (e.tagName === 'rect') { var h = num(e, 'height'); e.setAttribute('rx', h === 40 ? 20 : Math.min(14, h * .32, num(e, 'width') / 2)); } e.classList.add('sk'); lit(e, BLUE, 1); });
     all('rect.btn').forEach(function (e) { e.setAttribute('rx', Math.min(20, num(e, 'height') / 2)); });
     // bars of a chart
     all('rect.bar:not(.hl)').forEach(function (e) { e.setAttribute('rx', Math.min(10, num(e, 'height') / 2, num(e, 'width') / 2)); e.classList.add('sk'); e.setAttribute('style', 'fill:' + grad(e.getAttribute('fill') || '#A9B5CD')); lit(e, BLUE); });
