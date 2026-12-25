@@ -1,10 +1,10 @@
 /* w02d9: the lesson diagram for the diagram playlist (diagramspage.py): the scene and the tour data. */
 (function () {
   var keep = window.LESSON_STAGE;
-/* w02d9 · One decoder block, with shapes: the stage is the map of the page. Five steps, with the names and the order of the five
+/* w02d9 · One decoder block, with shapes: the stage is the map of the page. Eight steps, with the names and the order of the eight
    parts (content/w02d9.tour.json). Wide: token ids -(U)-> embedding table -(U)-> block -(V)-> output head -(V)-> next token.
    One place on the U line of the block shows what is inside it in that step: 2 heads, a chart of parameters, softmax 1 or a clock (RoPE).
-   The bars of the next token are illustrative: the tiny model has random weights. */
+   MAP gives each beat its drawing: [kind, state]. The bars of the next token are illustrative: the tiny model has random weights. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
   var BOX = function (x, y, a, t) { return { x: x, y: y, a: a, t: t }; };
@@ -20,15 +20,17 @@
       h1: [62, 72], h2: [112, 97], par: [100, 100], grid: [96, 78], clock: [92, 62],
       at: { ask: [-34, 108, 110, 'bl'], next: [-104, -38], odds: [-102, -61], s1: [-32, -164], s2: [62, -110], s3: [42, -58], s4: [-104, -61], top: [120, -140], top2: [120, -116], in: [96, 170], par: [96, 174], grid: [96, 146], clock: [92, 126] } }
   };
-  var STEPS = ['A block keeps the shape', 'Same shape, wrong numbers', 'Add, normalize, then widen', 'Two softmaxes', 'Order, by rotation']
+  var STEPS = ['The code runs, and learns nothing', 'Same shape, wrong numbers', 'Scores that add up to one', 'Add, normalize, then widen', 'Two softmaxes', 'Order, by rotation', 'Four tests for one block', 'When do you need this?']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [4, 3, 3, 3, 3];
+  var MAP = [[[0, 0], [0, 1], [0, 2], [0, 3]], [[1, 0], [1, 1], [1, 2]], [[3, 0], [3, 0]], [[2, 0], [2, 1], [2, 2]], [[3, 1], [3, 2]], [[4, 0], [4, 1], [4, 2]], [[1, 1], [1, 2], [3, 0]], [[0, 1], [2, 2], [1, 2]]];
+  var NB = MAP.map(function (m) { return m.length; });
   var HOT = [[[], ['te', 'eb'], ['eb', 'bh'], ['bh', 'ho']], [['in'], ['in'], ['in']], [['eb', 'bh'], ['eb'], ['in']], [['in'], ['ho'], ['ho']], [[], ['in'], ['in']]];
   var HI = [[['blk'], ['emb'], ['blk'], ['head']], [['blk'], [], []], [['blk'], ['blk'], ['ex']], [['ex'], ['odds'], ['odds']], [['blk'], ['ex'], ['ex']]];
   var BARS = [{ label: 'id 7', p: .41, t: '' }, { label: 'id 2', p: .22, t: '' }, { label: 'id 4', p: .12, t: '' }];
 
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
+    var step = s, name = STEPS[s].t, beat = b, q = MAP[s][b]; s = q[0]; b = q[1];
     var F = FORM[phone ? 'phone' : 'wide'], O = F.O, T = F.at, hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     HI[s][b].forEach(function (k) { hi[k] = true; });
     var showEx = s === 1 || s === 2 && at(2) || s === 3 || s === 4 && at(1);
@@ -45,7 +47,7 @@
       D.Block({ x: O.blk.x, y: O.blk.y, a: 36, t: 30, mat: 'blue', icon: 'zap', highlight: hi.blk }) +
       (s === 1 ? D.Brick({ x: F.h1[0], y: F.h1[1], n: 3, label: bad ? '1a 1b 2a' : '1a 2a 3a', mat: mat, enter: now(0) }) + D.Brick({ x: F.h2[0], y: F.h2[1], n: 3, label: bad ? '2b 3a 3b' : '1b 2b 3b', mat: mat, enter: now(0) }) : '') +
       (s === 2 && at(2) ? D.Odds({ x: F.par[0], y: F.par[1], gap: 3, max: phone ? 48 : 54, pct: true, enter: true, highlight: hi.ex, bars: [{ label: 'attention', p: .19, t: '42M' }, { label: 'feed-fwd', p: .81, t: '176M' }] }) : '') +
-      (s === 3 ? D.PairGrid({ x: F.grid[0], y: F.grid[1], n: 3, c: 16, mask: true, row: 2, highlight: hi.ex, enter: now(0) }) : '') +
+      (s === 3 ? D.PairGrid({ x: F.grid[0], y: F.grid[1], n: 3, c: 16, mask: true, row: 2, highlight: hi.ex, enter: now(0) && !(step === 2 && beat) }) : '') +
       (s === 4 && at(1) ? D.Block({ x: F.clock[0], y: F.clock[1], a: 28, t: 22, mat: 'yellow', icon: 'clock', highlight: hi.ex, enter: now(1) }) : '') +
       D.Person({ x: O.jack.x, y: O.jack.y, role: 'student', hat: 'none', cut: 'crop', wears: 'hoodie', hair: '#D0B17A', shirt: '#A9744F', legs: '#4A5568', skin: 'light', face: 'right', hold: 'laptop' });
     var nm = function (x, y, text, on) { return P({ x: x, y: y, text: text, tone: on ? 'mint' : 'plain' }); };
@@ -56,7 +58,7 @@
     var note = function (where, text, tone, k) { return '<g class="' + (now(k) ? 'ido-enter' : '') + '">' + P({ x: where[0], y: where[1], text: text, tone: tone }) + '</g>'; };
     var go = function (link, id, kind, o) { if (!L[link]) return; pk += K({ id: id, kind: kind }); anims.push([link, id, Object.assign({ duration: 1000 }, o || {})]); };
     if (s === 0) {
-      over += say('It runs, but it learns nothing.', 0);
+      over += say(step ? 'Do I need this?' : 'It runs, but it learns nothing.', 0);
       if (at(1)) over += note(T.s1, '(3,)', 'sand', 1) + note(T.s2, '(3, 8)', 'sand', 1);
       if (at(2)) over += note(T.s3, '(3, 8)', 'mint', 2);
       if (at(3)) over += note(T.s4, '(3, 10)', 'violet', 3);
@@ -92,7 +94,7 @@
       if (at(1)) go('in', 'a', 'msg');
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
-      label: 'The map of the lesson. ' + STEPS[s].t + '. Three token ids go through an embedding table, a decoder block and an output head to the odds of the next token. ' +
+      label: 'The map of the lesson. ' + name + '. Three token ids go through an embedding table, a decoder block and an output head to the odds of the next token. ' +
         ['The shape is (3,), then (3, 8) before and after the block, then (3, 10).', 'Inside the block, a wrong reshape gives head 1 both halves of token 1. The right one gives each head half of each token.', 'The block adds its result to its input. The feed-forward network holds 176 million numbers, and attention 42 million.', 'Softmax 1 is inside the block, over the earlier tokens. Softmax 2 is at the end, over the vocabulary.', 'A clock, RoPE, turns the queries and keys, so the score depends only on the distance.'][s] };
   }
   window.LESSON_STAGE = { id: 'w02d9', title: 'One decoder block, with shapes', level: 'Intermediate',
@@ -100,6 +102,6 @@
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w02d9"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 21.956, "beats": [{"t": 0.5, "d": 4.218, "text": "Jack writes one block of a model, and it runs, but it learns nothing."}, {"t": 5.468, "d": 4.655, "text": "So he follows 3 tokens: a table gives each token a vector of 8 numbers."}, {"t": 10.873, "d": 4.187, "text": "The block returns the same shape that it takes, so blocks can stack."}, {"t": 15.81, "d": 4.846, "text": "The output head gives 10 scores for each token, one for each token in its vocabulary."}], "rule": ["insight", "Key idea", "A block keeps the shape, so blocks stack like train cars."]}, {"dur": 19.998, "beats": [{"t": 0.5, "d": 6.121, "text": "Inside the block, attention splits each token into 2 halves, one for each head."}, {"t": 7.371, "d": 5.712, "text": "The reshape of Jack gives head 1 both halves of token 1, and nothing crashes."}, {"t": 13.834, "d": 4.864, "text": "So reshape first, and then swap the axes: each head gets half of each token."}], "rule": ["warn", "Rule", "A right shape does not prove right data. Test the values too."]}, {"dur": 17.642, "beats": [{"t": 0.5, "d": 4.634, "text": "Then the block adds its result to its input, so the input stays."}, {"t": 5.884, "d": 3.473, "text": "Before each half, a norm keeps the numbers in a stable range."}, {"t": 10.106, "d": 6.236, "text": "The feed-forward network holds 176 million numbers per layer, and attention only 42 million."}], "rule": ["insight", "Key idea", "Each layer adds a small change, and the input stays."]}, {"dur": 15.435, "beats": [{"t": 0.5, "d": 4.82, "text": "The first softmax sits inside attention, and it weighs the earlier tokens."}, {"t": 6.07, "d": 4.013, "text": "The second one stands at the end, and it gives the odds of the next token."}, {"t": 10.833, "d": 3.303, "text": "Temperature changes only the second one, and attention stays the same."}], "rule": ["tip", "Tip", "Temperature changes softmax 2 only. Attention stays the same."]}, {"dur": 18.53, "beats": [{"t": 0.5, "d": 4.289, "text": "One problem is left: attention alone does not see the order of the words."}, {"t": 5.539, "d": 4.584, "text": "RoPE turns each query and key by an angle that grows with the position."}, {"t": 10.874, "d": 6.357, "text": "So positions 5 and 3 score the same as 105 and 103: only the distance counts."}], "rule": ["next", "Next", "In the next attention code that you read, check the order of the reshape and the swap."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w02d9"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 17.105, "beats": [{"t": 0.5, "d": 3.307, "text": "Jack follows 3 token ids from the start to the end."}, {"t": 4.557, "d": 3.247, "text": "A lookup in the embedding table gives each token 8 numbers."}, {"t": 8.554, "d": 3.323, "text": "The block takes this table, and a table of the same size leaves it."}, {"t": 12.627, "d": 3.178, "text": "The output head makes 10 scores from each row."}], "rule": ["insight", "Key idea", "A block keeps the shape, so blocks stack like train cars."]}, {"dur": 14.81, "beats": [{"t": 0.5, "d": 3.013, "text": "The table moves into the block and splits into 2 heads."}, {"t": 4.263, "d": 5.226, "text": "With a direct reshape, head 1 holds 1a, 1b and 2a."}, {"t": 10.239, "d": 3.27, "text": "With a reshape and a swap, it holds 1a, 2a and 3a."}], "rule": ["warn", "Rule", "A right shape does not prove right data. Test the values too."]}, {"dur": 12.465, "beats": [{"t": 0.5, "d": 5.116, "text": "In the block, each head fills a small grid: one cell for each pair of tokens."}, {"t": 6.366, "d": 4.799, "text": "The cells of later tokens stay closed, and softmax 1 works along each row."}], "rule": ["insight", "Key idea", "One row is one token. Its parts say how much it takes from each earlier token."]}, {"dur": 13.571, "beats": [{"t": 0.5, "d": 4.112, "text": "The input goes past attention, and the add brings both together."}, {"t": 5.362, "d": 2.451, "text": "A norm stands in front of each half of the block."}, {"t": 8.563, "d": 3.708, "text": "Two bars show one layer of Llama: attention is the short one."}], "rule": ["insight", "Key idea", "Each layer adds a small change, and the input stays."]}, {"dur": 10.823, "beats": [{"t": 0.5, "d": 4.906, "text": "At the end, softmax 2 turns the scores into the odds of the next token."}, {"t": 6.156, "d": 3.366, "text": "Temperature sits here, far away from the grid in the block."}], "rule": ["tip", "Tip", "Temperature changes softmax 2 only. Attention stays the same."]}, {"dur": 14.409, "beats": [{"t": 0.5, "d": 2.963, "text": "Two sentences with the same three words arrive at the block."}, {"t": 4.213, "d": 3.537, "text": "RoPE turns the queries and the keys like the hand of a clock."}, {"t": 8.5, "d": 4.609, "text": "Tokens at 105 and 103 now score like tokens at 5 and 3."}], "rule": ["next", "Rule", "Only the distance between two tokens counts, not their places."]}, {"dur": 14.476, "beats": [{"t": 0.5, "d": 4.178, "text": "One known half goes into the block, and the first test looks for it in head 1."}, {"t": 5.428, "d": 2.764, "text": "After the repair, the half is at its place."}, {"t": 8.942, "d": 4.234, "text": "Then two more tests check the grid: the sum of a row, and the closed cells."}], "rule": ["tip", "Rule", "Test on three tokens before you train on millions."]}, {"dur": 14.776, "beats": [{"t": 0.5, "d": 4.367, "text": "With an API, you see only the two ends: tokens in, tokens out."}, {"t": 5.617, "d": 3.23, "text": "On your own server, the size of each layer decides the memory."}, {"t": 9.597, "d": 3.879, "text": "When you change the code, open the block and test each head."}], "rule": ["next", "Next", "In the next attention code that you read, check the reshape and the swap."]}]} };
   window.LESSON_STAGE = keep;
 })();
