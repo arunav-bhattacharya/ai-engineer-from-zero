@@ -14,13 +14,13 @@
     phone: { viewBox: [-180, -206, 360, 400], right: 170, app: [0, -13], cust: [-124, 49], llm: [124, 49], mid: [124, -75], far: [0, -137],
       ask: [-106, -25, 104, 'bl'], bot: [84, 152, 150, 'tr'], low: [-16, 164, 130, 'tr'] }
   };
-  var STEPS = ['Thirty days or sixty', 'Score the search', 'Score the answer', 'Read the two scores', 'When no text fits', 'More questions from your chunks']
+  var STEPS = ['Five thousand or ten thousand', 'Score the search', 'Score the answer', 'Read the two scores', 'When no text fits', 'More questions from your chunks']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
   var NB = [3, 3, 3, 3, 3, 3];
   var HOT = [[['ca'], ['al', 'ca'], ['mf', 'al']], [['am'], ['mf'], ['mf']], [['am'], ['mf'], ['mf']], [['am'], ['mf'], ['al']], [['ca', 'mf'], ['ca'], []], [['mf', 'al'], ['ca'], ['am']]];
   var HI = [[['cust'], ['llm'], ['far', 'llm']], [['mid'], ['mid'], ['far']], [['mid'], ['far'], ['far']], [['mid'], ['far'], ['llm']], [['cust'], ['mid'], ['mid']], [['llm'], ['cust'], ['mid']]];
   var MID = ['Four texts', 'Texts it needs', 'Claims', 'Two scores', 'The limit', 'New questions'], FAR = ['Search', 'Search', 'Four texts', 'Search', 'Search', 'Help pages'];
-  var ASK = ['How far ahead can I plan a payment?', 'How far ahead, and how much at once?', 'How far ahead, and how much at once?', 'How far ahead, and how much at once?', 'Will it rain tomorrow?', 'I need more test questions.'];
+  var ASK = ['How much can I pay at once?', 'How far ahead, and how much at once?', 'How far ahead, and how much at once?', 'How far ahead, and how much at once?', 'Will it rain tomorrow?', 'I need more test questions.'];
 
   function scene(s, b, phone) {
     if (b == null || b >= NB[s]) b = NB[s] - 1;
@@ -30,11 +30,11 @@
     var mk = ['docs', 'form', 'form', 'form', 'gate', 'form'][s], fk = ['vdb', 'vdb', 'docs', 'vdb', 'vdb', 'docs'][s];
     var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); };
     var O = { app: g('app', 'app'), cust: g('person', 'cust'), llm: g('model', 'llm'), mid: g(mk, 'mid'), far: g(fk, 'far') };
-    var N = { app: 'Help bot', cust: 'Jack', llm: 'Model', mid: MID[s], far: FAR[s] };
+    var N = { app: 'Help bot', cust: s === 5 ? 'You' : 'Customer', llm: 'Model', mid: MID[s], far: FAR[s] };
     var link = function (id, a, z) { return D.Connect(O[a], O[z], { id: id, heads: 'both', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg; };
     var links = link('ca', 'cust', 'app') + link('al', 'app', 'llm') + link('am', 'app', 'mid') + link('mf', 'mid', 'far');
-    var rows = { 1: [{ label: 'limits', mark: at(1) ? 'ok' : null }, { label: 'ahead', mark: at(1) ? 'bad' : null }],
-      2: [{ label: '$10,000', mark: at(1) ? 'ok' : null }, { label: '30 days', mark: at(2) ? 'bad' : null }],
+    var rows = { 1: [{ label: 'ahead', mark: at(1) ? 'ok' : null }, { label: 'limits', mark: at(1) ? 'bad' : null }],
+      2: [{ label: '60 days', mark: at(1) ? 'ok' : null }, { label: '$5,000', mark: at(2) ? 'ok' : null }],
       3: [{ label: 'search', mark: at(2) ? 'ok' : 'bad' }, { label: 'answer', mark: 'bad' }], 5: at(1) ? [{ mark: 'ok' }, { mark: 'bad' }, { mark: 'ok' }, { mark: 'ok' }] : [{}, {}, { short: true }, {}] }[s];
     var draw = function (kind, k) {
       var o = { x: O[k].x, y: O[k].y, highlight: hi[k], enter: k === 'mid' && now(0) && s > 1 };
@@ -53,7 +53,7 @@
     var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };
     over += say(F.ask, ASK[s], 'ask', s === 0 || s > 3 ? 0 : -1);
     if (s === 0) {
-      if (at(1)) over += say(F.low || F.bot, 'Up to 30 days ahead.', 'bad', 1) + (b < 2 ? note('far', 'help page: 60 days', 'mint', 1) : note('far', 'missed the page?', 'sand', 2) + note('llm', 'used it badly?', 'sand', 2));
+      if (at(1)) over += say(F.low || F.bot, 'Up to $5,000.', 'bad', 1) + (b < 2 ? note('far', 'help page: $10,000', 'mint', 1) : note('far', 'missed the page?', 'sand', 2) + note('llm', 'used it badly?', 'sand', 2));
       if (now(0)) go('ca', 'q', 'req');
       if (now(1)) { go('al', 'a', 'back', { back: true }); go('ca', 'a2', 'back', { back: true, delay: 1000 }); }
       if (now(2)) go('mf', 't', 'msg', { back: true });
@@ -65,8 +65,8 @@
       if (now(2)) go('mf', 'r', 'mine');
     }
     if (s === 2) {
-      over += say(F.bot, 'Up to $10,000 per payment, and up to 30 days ahead.', 'bot', -1);
-      if (at(1)) over += b < 2 ? note('far', '$10,000: found', 'mint', 1) : note('far', '30 days: not found', 'danger', 2) + note('mid', phone ? '1 of 2' : 'faithful: 1 of 2', 'violet', 2);
+      over += say(F.bot, '60 days ahead. For AutoPay, up to $5,000.', 'bot', -1);
+      if (at(1)) over += b < 2 ? note('far', '60 days: found', 'mint', 1) : note('far', '$5,000: found', 'mint', 2) + note('mid', phone ? '2 of 2' : 'faithful, but wrong', 'danger', 2);
       if (now(0)) go('am', 'c', 'back');
       if (at(1)) go('mf', 'c', 'back');
     }
@@ -92,18 +92,18 @@
       if (now(2)) go('am', 'q', 'req');
     }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Jack asks a help bot how far ahead he can plan a payment. The bot says 30 days, and the help page says 60. The search or the model can be the cause.',
+      ['A customer asks a help bot for the limit of one payment. The bot says $5,000, and the help page says $10,000. The search or the model can be the cause.',
         'The list of the texts that the question needs has two lines. The search brought one of them, so the recall is one half.',
-        'The answer has two claims. The amount stands in the four texts, and the 30 days do not.',
+        'The answer has two claims. Both stand in the four texts, but the amount is only about AutoPay.',
         'A sheet holds the score of the search and the score of the answer. If the search is bad, it comes first. If only the answer is bad, the model or its prompt comes next.',
-        'Jack asks about the weather. The search has only weak texts, a limit stops them, and the bot says that it does not know.',
-        'The model writes new questions from the help pages. Code drops the copies, and Jack reads a sample.'][s] };
+        'The customer asks about the weather. The search has only weak texts, a limit stops them, and the bot says that it does not know.',
+        'The model writes new questions from the help pages. Code drops the copies, and you read a sample.'][s] };
   }
   window.LESSON_STAGE = { id: 'w07d6', title: 'Evaluating RAG', level: 'Intermediate',
     legend: [['question', '#f3b47f'], ['answer', '#9fd28f'], ['texts', '#efb041', 1], ['score', '#b79ce6']],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w07d6"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 14.209, "beats": [{"t": 0.5, "d": 2.978, "text": "Jack asks a bot how far ahead he can plan a payment."}, {"t": 4.228, "d": 4.282, "text": "The bot says 30 days, but the help page says 60."}, {"t": 9.26, "d": 3.649, "text": "Did the search miss this page, or did the model use it badly?"}], "rule": ["warn", "The trap", "One score for the full bot shows that something is wrong. It does not show where."]}, {"dur": 14.602, "beats": [{"t": 0.5, "d": 3.679, "text": "For each test question, a person writes down the texts that it needs."}, {"t": 4.929, "d": 4.552, "text": "The question of Jack needs two texts, and the search brought only one."}, {"t": 10.231, "d": 3.071, "text": "So the recall is one half, and no chat model had to run."}], "rule": ["insight", "Key idea", "Look at the search first. The model cannot use a text that it never saw."]}, {"dur": 15.152, "beats": [{"t": 0.5, "d": 4.576, "text": "Now the answer gets its own score, and code cuts it into its claims."}, {"t": 5.826, "d": 3.638, "text": "The first claim, $10,000, stands in the texts."}, {"t": 10.215, "d": 3.637, "text": "The second one, 30 days, stands in none of them."}], "rule": ["insight", "Key idea", "Faithfulness is the share of claims that the texts support."]}, {"dur": 12.777, "beats": [{"t": 0.5, "d": 3.097, "text": "Jack puts the two scores of his question side by side."}, {"t": 4.347, "d": 2.7, "text": "Both are bad, so he repairs the search first."}, {"t": 7.797, "d": 3.68, "text": "If only the answer is bad, he repairs the prompt or the model."}], "rule": ["warn", "Watch out", "A right answer after a bad search is luck. Repair the search too."]}, {"dur": 15.498, "beats": [{"t": 0.5, "d": 3.568, "text": "Then Jack asks about the weather, and no help text fits."}, {"t": 4.818, "d": 4.38, "text": "A limit stops the weak texts, and the bot says that it does not know."}, {"t": 9.948, "d": 4.25, "text": "If this limit is too high, it also stops the texts for real questions."}], "rule": ["tip", "Tip", "Count the real questions with a right text, and the strange ones with no text."]}, {"dur": 12.835, "beats": [{"t": 0.5, "d": 4.002, "text": "Jack wants more test questions, so a model writes some from each text."}, {"t": 5.252, "d": 2.605, "text": "Code drops the copies, and Jack reads a sample."}, {"t": 8.607, "d": 2.927, "text": "Now he can test each change of the search with many questions."}], "rule": ["next", "Rule", "Tune on one half of the texts, and report on the other half."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w07d6"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 14.142, "beats": [{"t": 0.5, "d": 2.993, "text": "A customer types a question about the limit for one payment."}, {"t": 4.242, "d": 4.362, "text": "The bot says $5,000, but the help page says $10,000."}, {"t": 9.354, "d": 3.488, "text": "Did the search miss this page, or did the model use it badly?"}], "rule": ["warn", "The trap", "One score for the full bot shows that something is wrong. It does not show where."]}, {"dur": 15.231, "beats": [{"t": 0.5, "d": 3.246, "text": "Every test question has a list with its right texts."}, {"t": 4.496, "d": 4.899, "text": "The question of the customer needs two texts, and the search brought only one."}, {"t": 10.145, "d": 3.786, "text": "So the recall is one half, and no chat model had to run."}], "rule": ["insight", "Key idea", "Look at the search first. The model cannot use a text that it never saw."]}, {"dur": 17.475, "beats": [{"t": 0.5, "d": 5.117, "text": "Now the answer gets its own score, and code cuts it into its claims."}, {"t": 6.367, "d": 3.5, "text": "The first claim, 60 days, stands in the texts."}, {"t": 10.618, "d": 5.558, "text": "The second one, $5,000, stands there too, but only for AutoPay."}], "rule": ["insight", "Key idea", "Faithful is not correct. Also check the facts that a right answer must have."]}, {"dur": 14.747, "beats": [{"t": 0.5, "d": 3.537, "text": "One sheet has the score of the search and the score of the answer."}, {"t": 4.787, "d": 3.708, "text": "Both halves have a bad score, so the first repair is in the search."}, {"t": 9.245, "d": 4.202, "text": "If only the answer has a bad score, the repair is in the prompt or the model."}], "rule": ["warn", "Watch out", "A right answer after a bad search is luck. Repair the search too."]}, {"dur": 16.323, "beats": [{"t": 0.5, "d": 3.956, "text": "Then the customer asks about the weather, and no help text fits."}, {"t": 5.206, "d": 4.774, "text": "A limit stops the weak texts, and the bot says that it does not know."}, {"t": 10.731, "d": 4.292, "text": "If this limit is too high, it also stops the texts for real questions."}], "rule": ["tip", "Tip", "Count the real questions with a right text, and the strange ones with no text."]}, {"dur": 12.718, "beats": [{"t": 0.5, "d": 3.678, "text": "You need more test questions, so a model writes some from each text."}, {"t": 4.928, "d": 2.361, "text": "Code drops the copies, and you read a sample."}, {"t": 8.04, "d": 3.378, "text": "Now you can test each change of the search with many questions."}], "rule": ["next", "Rule", "Tune on one half of the texts, and report on the other half."]}]} };
   window.LESSON_STAGE = keep;
 })();

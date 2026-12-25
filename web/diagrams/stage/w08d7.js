@@ -1,111 +1,127 @@
 /* w08d7: the lesson diagram for the diagram playlist (diagramspage.py): the scene and the tour data. */
 (function () {
   var keep = window.LESSON_STAGE;
-/* w08d7 · Build: 3-tool agent: the stage is the map of the page. Six steps, with the names and the order of the six parts
-   (content/w08d7.tour.json). Your loop is the hub: Alice, the model and the read tools stand on three sides of it. On the fourth side is the
-   write path, `near` and then `far`: the approval stop and the pay tool in steps 1 to 3, the pay tool and the payments table after that. */
+/* w08d7 · Build: 3-tool agent: the stage is the map of the page. Eight steps, with the names and the order of the eight parts
+   (content/w08d7.tour.json). A star, with the engine of w00s: the loop in the middle, and four places around it:
+   `tl`, `tr`, `bl`, `br`. The customer stands at `tr`. Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
-  // ask, bot: bubbles, [x, y, wrap width, tail]. A note stands under the name of its object, and a note of `read` at its left side; on the phone a note of `read` or `far` stands above it, and the note of the test script above it on a laptop.
+  // ask, bot: the bubble of the person at `tr` and of the app, [x, y, wrap width, tail]
   var FORM = {
-    wide: { viewBox: [-266, -208, 492, 360], app: [34, 0], alice: [146, -56], llm: [146, 56], near: [-64, -49], far: [-176, -105], read: [-92, 63],
-      ask: [92, -178, 190, 'bl'], bot: [78, -122, 190, 'none'] },
-    phone: { viewBox: [-180, -206, 360, 400], app: [0, -6], alice: [-126, 57], llm: [126, 57], near: [112, -62], far: [0, -118], read: [-112, -62],
-      ask: [-92, 162, 130, 'tl'], bot: [80, 162, 130, 'tr'] }
+    wide: { viewBox: [-278, -152, 492, 344], hub: [-28, 0], tl: [-196, -84], tr: [140, -84], bl: [-196, 84], br: [140, 84], ask: [10, -126, 180, 'br'], bot: [10, -126, 180, 'none'] },
+    phone: { viewBox: [-180, -172, 360, 362], hub: [0, 0], tl: [-126, -63], tr: [126, -63], bl: [-126, 63], br: [126, 63], ask: [14, -128, 140, 'br'], bot: [14, -128, 140, 'none'] }
   };
-  var STEPS = ['Two reads, one write', 'Only her own bills', 'A person says yes', 'Pay it once', 'Check the table', 'Choose with numbers']
-    .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3, 3];
-  var HOT = [[['al'], ['lr'], ['ln', 'nf']], [['lm', 'lr'], ['lr'], ['lm', 'lr']], [['lm', 'ln'], ['al'], ['ln', 'nf']],
-    [['al'], ['ln'], ['ln', 'nf']], [['al'], ['nf'], ['al']], [['lm'], ['nf'], ['lr']]];
-  var HI = [[['alice'], ['read'], ['near']], [['read'], ['read'], ['read']], [['near'], ['alice'], ['far']],
-    [['alice'], ['near'], ['near']], [['alice'], ['far'], ['alice']], [['llm'], ['far'], ['read']]];
+  // outline, drawing, and how far a note stands over the centre of the object
+  var KIND = { app: ['app', 'App', 44], docs: ['docs', 'Docs', 34], form: ['form', 'Form', 38], model: ['model', 'Model', 40], person: ['person', 'Person', 56], shelf: ['shelf', 'Shelf', 66],
+    ledger: ['ledger', 'Ledger', 34], tool: ['tool', 'Tool', 38], gpu: ['gpu', 'Gpu', 40], box: ['container', 'Container', 40] };
+  var CUS = ['Customer', 'person', { role: 'customer', cut: 'curly', hair: '#6B4A32', shirt: '#4F8088', skin: 'light' }];
+  var LOOP = ['The loop', 'app'], LLM = ['Model', 'model'];
+  var r = function (label, mark) { return { label: label, mark: mark }; };
+  var UL = ['ul', 'tr', 'hub', 'both'], LM = ['lm', 'hub', 'bl', 'both'];
+  var STEP = [
+    { t: 'A payment that nobody approved', obj: { hub: ['Agent', 'app'], tr: CUS, tl: ['Bills', 'docs'], bl: LLM, br: ['Payments', 'ledger', { rows: 1 }] },
+      links: [UL, ['bt', 'hub', 'tl', 'both'], LM, ['pt', 'hub', 'br']],
+      label: 'A customer asks what is due, and the agent reads the bills. The words are not clear, so the agent guesses. It pays, and nobody said yes.',
+      beats: [
+        { hi: 'tr tl', hot: 'ul bt', go: [['ul', 'req'], ['bt', 'req', 800], ['bt', 'back', 1600, 1]] },
+        { hi: 'bl', hot: 'lm', note: { bl: ['guesses', 'sand'] }, go: [['lm', 'req'], ['lm', 'back', 900, 1]] },
+        { hi: 'br', hot: 'pt', set: { br: { rows: 3 } }, note: { br: ['paid: $84.20', 'danger'] }, go: [['pt', 'poison']] }] },
+    { t: 'The model asks, your code runs', obj: { hub: LOOP, tr: ['Read tools', 'tool'], tl: ['Request', 'form', { rows: [r('name'), r('values')] }], bl: LLM, br: ['Write tool', 'tool', { mat: 'orange' }] },
+      links: [['rl', 'hub', 'tl', 'both'], ['rt', 'hub', 'tr', 'both'], LM, ['wt', 'hub', 'br']],
+      label: 'The model sends a request to the loop. The loop runs the tool, and the result goes back. Each request passes the loop, so the stop goes there.',
+      beats: [
+        { hi: 'bl tl', hot: 'lm rl', set: { tl: { rows: [r('name', 'ok'), r('values', 'ok')] } }, go: [['lm', 'back', 0, 1], ['rl', 'req', 900]] },
+        { hi: 'tr', hot: 'rt lm', note: { tr: ['at once', 'mint'] }, go: [['rt', 'req'], ['rt', 'back', 800, 1], ['lm', 'req', 1600]] },
+        { hi: 'hub br', hot: '', note: { hub: ['the stop', 'violet'], br: ['must wait', 'sand'] } }] },
+    { t: 'Only the bills of this user', obj: { hub: ['Find bills', 'tool'], tr: ['Login', 'form', { rows: [r('u-100', 'ok')] }], tl: ['Bills', 'form', { rows: [r('power'), r('water'), r('other')] }], bl: LLM, br: ['Result', 'docs'] },
+      links: [['tt', 'hub', 'tl', 'both'], ['lt', 'tr', 'hub'], ['mt', 'bl', 'hub'], ['rt', 'hub', 'br']],
+      label: 'The model sends the word power. The code adds the user of the login. Only the rows of this user come back, and the row of another user stays dark.',
+      beats: [
+        { hi: 'bl', hot: 'mt', note: { bl: ['sends: power', 'violet'] }, go: [['mt', 'req']] },
+        { hi: 'tr', hot: 'lt', note: { tr: ['adds the user', 'mint'] }, go: [['lt', 'req']] },
+        { hi: 'tl br', hot: 'tt rt', set: { tl: { rows: [r('power', 'ok'), r('water', 'ok'), r('other', 'bad')] } }, note: { tl: ['1 stays dark', 'sand'] }, go: [['tt', 'back', 0, 1], ['rt', 'write', 800]] }] },
+    { t: 'A person says yes', obj: { hub: LOOP, tr: CUS, tl: ['Approval', 'form', { rows: [r('$84.20'), r('3 January')] }], bl: LLM, br: ['Payments', 'ledger', { rows: 1 }] },
+      links: [UL, ['al', 'hub', 'tl', 'both'], LM, ['pt', 'hub', 'br']],
+      label: 'The model wants to pay, and the loop stops. The customer sees the amount and the date. After a yes, one payment goes to the table.',
+      beats: [
+        { hi: 'bl hub', hot: 'lm', note: { hub: ['stops', 'violet'] }, go: [['lm', 'back', 0, 1]] },
+        { hi: 'tl tr', hot: 'al ul', go: [['al', 'req'], ['ul', 'back', 700, 1]] },
+        { hi: 'tr br', hot: 'ul pt', set: { tl: { rows: [r('$84.20', 'ok'), r('3 January', 'ok')] }, br: { rows: 3 } }, note: { tr: ['yes', 'mint'], br: ['one row', 'mint'] }, go: [['ul', 'req'], ['pt', 'write', 1000]] }] },
+    { t: 'Pay it once', obj: { hub: ['Write tool', 'tool', { mat: 'orange' }], tr: ['Requests', 'docs'], tl: ['Keys', 'ledger', { rows: 1 }], bl: ['Bill', 'form', { rows: [r('$84.20 left')] }], br: ['Payments', 'ledger', { rows: 1 }] },
+      links: [['rw', 'tr', 'hub'], ['kw', 'hub', 'tl', 'both'], ['bw', 'hub', 'bl', 'both'], ['pw', 'hub', 'br']],
+      label: 'The first payment fills the bill. The same request again finds its key. A request for tomorrow has another key, but nothing is left on the bill.',
+      beats: [
+        { hi: 'tr bl br', hot: 'rw bw pw', set: { bl: { rows: [r('$0 left', 'ok')] }, tl: { rows: 3 }, br: { rows: 3 } }, note: { br: ['one row', 'mint'] }, go: [['rw', 'req'], ['bw', 'write', 800], ['pw', 'write', 1300]] },
+        { hi: 'tr tl', hot: 'rw kw', note: { tl: ['found', 'mint'] }, go: [['rw', 'req'], ['kw', 'req', 800], ['kw', 'back', 1500, 1]] },
+        { hi: 'tr bl', hot: 'rw bw', note: { tr: ['tomorrow', 'sand'], bl: ['full', 'mint'] }, go: [['rw', 'poison'], ['bw', 'req', 900]] }] },
+    { t: 'Check the table', obj: { hub: ['Test script', 'app'], tr: ['Reply', 'docs'], tl: ['Agent', 'app', { mat: 'purple' }], bl: ['Payments', 'form', { rows: [r('power'), r('water')] }], br: ['Expected', 'form', { rows: [r('power', 'ok'), r('water', 'ok')] }] },
+      links: [['rs', 'tr', 'hub'], ['as', 'hub', 'tl', 'both'], ['ps', 'hub', 'bl', 'both'], ['es', 'br', 'hub']],
+      label: 'The reply says that all is done. The script does not believe it and reads the table. One row is missing, so this try fails.',
+      beats: [
+        { hi: 'tl tr', hot: 'as rs', note: { tr: ['done!', 'sand'] }, go: [['as', 'back', 0, 1], ['rs', 'req', 700]] },
+        { hi: 'hub bl', hot: 'ps', note: { hub: ['reads the rows', 'violet'] }, go: [['ps', 'req'], ['ps', 'back', 900, 1]] },
+        { hi: 'bl br', hot: 'es', set: { bl: { rows: [r('power', 'ok'), r('water', 'bad')] } }, note: { bl: ['1 missing', 'danger'] }, go: [['es', 'req']] }] },
+    { t: '120 tries for each model', obj: { hub: ['Test script', 'app'], tl: ['Agent', 'app', { mat: 'purple' }], tr: ['Right', 'ledger', { rows: 6 }], bl: ['A question', 'docs'], br: ['Paid twice', 'form', { rows: [r('count')] }] },
+      links: [['as', 'hub', 'tl', 'both'], ['a', 'hub', 'tr'], ['b', 'hub', 'bl'], ['c', 'hub', 'br']],
+      label: 'The test runs 120 times against the agent. 112 tries are right. Most of the others are only a question. The number of double payments is zero.',
+      beats: [
+        { hi: 'hub tl', hot: 'as', note: { tl: ['120 times', 'violet'] }, go: [['as', 'req'], ['as', 'req', 300], ['as', 'req', 600], ['as', 'back', 1300, 1]] },
+        { hi: 'tr bl', hot: 'a b', note: { tr: ['112', 'mint'], bl: ['7', 'sand'] }, go: [['a', 'write'], ['a', 'write', 300], ['b', 'write', 900]] },
+        { hi: 'br', hot: 'c', set: { br: { rows: [r('count', 'ok')] } }, note: { br: ['0', 'mint'] }, go: [['c', 'req']] }] },
+    { t: 'Agent, form, or fixed program', obj: { hub: ['Payment', 'app'], tr: CUS, tl: ['A button', 'form', { rows: [r('pay')] }], bl: ['Fixed program', 'docs'], br: ['Agent', 'app', { mat: 'purple' }] },
+      links: [['up', 'tr', 'hub'], ['a', 'tl', 'hub'], ['b', 'bl', 'hub'], ['c', 'br', 'hub']],
+      label: 'For one known bill, a button is enough. For the same steps each time, a fixed program is better. If the next step depends on the answer, use an agent.',
+      beats: [
+        { hi: 'tl', hot: 'a', set: { tl: { rows: [r('pay', 'ok')] } }, note: { tl: ['one bill', 'mint'] }, go: [['a', 'req']] },
+        { hi: 'bl', hot: 'b', note: { bl: ['same steps', 'mint'] }, go: [['b', 'req']] },
+        { hi: 'br', hot: 'c', note: { br: ['new steps', 'violet'] }, go: [['c', 'req']] }] }
+  ];
+  var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });
 
   function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
-    var F = FORM[phone ? 'phone' : 'wide'], hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
-    HI[s][b].forEach(function (k) { hi[k] = true; });
-    var early = s < 3, test = s === 4, choice = s === 5 && at(2), g = function (kind, k) { return G[kind](F[k][0], F[k][1]); };
-    var O = { app: g('app', 'app'), alice: g('person', 'alice'), llm: g('model', 'llm'), near: g(early ? 'gate' : 'tool', 'near'), far: g(early ? 'tool' : 'vdb', 'far'), read: g(choice ? 'form' : 'tool', 'read') };
-    var N = { app: 'Your loop', alice: test ? 'Test script' : 'Alice', llm: s === 5 ? 'qwen3.5:4b' : 'The model', near: early ? 'Approval' : 'Pay tool', far: early ? 'Pay tool' : 'Payments', read: choice ? 'CHOICE.md' : 'Read tools' };
-    var link = function (id, a, z, heads) { return D.Connect(O[a], O[z], { id: id, heads: heads || 'both', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg; };
-    var links = link('al', 'alice', 'app') + link('lm', 'app', 'llm') + link('lr', 'app', 'read', choice ? 'end' : 'both') + link('ln', 'app', 'near', early ? 'end' : 'both') + link('nf', 'near', 'far', early ? 'end' : 'both');
-    var person = { x: O.alice.x, y: O.alice.y, role: test ? 'bot' : 'customer', face: phone ? 'right' : 'left', highlight: hi.alice };
-    if (!test) Object.assign(person, { cut: 'long', hair: '#8A4B2E', shirt: '#8E78A8', skin: 'light' });
-    var tool = function (k, mat) { return D.Tool({ x: O[k].x, y: O[k].y, mat: mat, highlight: hi[k] }); };
-    var ents = (early ? tool('far', 'orange') : D.Cylinder({ x: O.far.x, y: O.far.y, mat: 'purple', icon: 'database', highlight: hi.far })) +
-      (early ? D.Gate({ x: O.near.x, y: O.near.y, state: s === 2 && at(2) ? 'open' : 'closed', highlight: hi.near }) : tool('near', 'orange')) +
-      (choice ? D.Form({ x: O.read.x, y: O.read.y, rows: [{ label: '112/120', mark: 'ok' }, { label: '0 twice', mark: 'ok' }, { label: 'why' }], highlight: hi.read, enter: now(2) }) : tool('read')) +
-      D.App({ x: O.app.x, y: O.app.y }) + D.Person(person) + D.Model({ x: O.llm.x, y: O.llm.y, mat: 'blue', highlight: hi.llm, glow: hi.llm });
-    var over = Object.keys(O).map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: N[k], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
-    var pk = '', anims = [], wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
-    var say = function (where, text, tone, k) { return S({ x: where[0], y: where[1], text: text, tone: tone, tail: where[3], max: where[2], hold: phone, enter: now(k) }); };
-    var note = function (k, text, tone, from) {
-      var o = O[k], x = o.x, y = G.under(o) + 23;
-      if (phone && (k === 'far' || k === 'read')) y = o.y - (choice && k === 'read' ? 60 : k === 'far' && !early ? 40 : 44);
-      if (!phone && k === 'alice') y = o.y - 80;
-      if (!phone && k === 'read') { x = o.x - 34 - wide(text) / 2; y = o.y + 8; }
-      if (phone) x = Math.max(-166 + wide(text) / 2, Math.min(166 - wide(text) / 2, x));
-      return '<g class="' + (now(from) ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: text, tone: tone }) + '</g>';
-    };
-    var go = function (id, pid, kind, o) { pk += K({ id: pid, kind: kind }); anims.push([id, pid, Object.assign({ duration: 1000 }, o || {})]); };
-    if (s === 0) {
-      over += say(F.ask, 'Pay my power bill.', 'ask', 0);
-      if (at(1)) over += note('read', 'no approval', 'mint', 1);
-      if (at(2)) over += note('far', 'moves money', 'danger', 2);
-      if (now(0)) go('al', 'q', 'req');
-      if (now(1)) { go('lr', 'c', 'mine'); go('lr', 'r', 'msg', { back: true, delay: 1000 }); }
-      if (now(2)) go('ln', 'c', 'mine');
-    }
-    if (s === 1) {
-      over += say(F.ask, 'Pay my power bill.', 'ask', -1);
-      if (b === 1) over += note('read', 'only for Alice', 'violet', 1);
-      if (at(1)) over += say(F.bot, 'Your power bill is $84.20.', 'good', 1);
-      if (at(2)) over += note('read', 'BILL-2001: hidden', 'danger', 2);
-      if (now(0)) { go('lm', 'c', 'mine', { back: true }); go('lr', 'c2', 'mine', { delay: 1000 }); }
-      if (now(1)) go('lr', 'r', 'msg', { back: true });
-      if (now(2)) { go('lm', 'c', 'mine', { back: true }); go('lr', 'x', 'poison', { back: true, delay: 1000 }); }
-    }
-    if (s === 2) {
-      if (b < 2) over += note('near', b ? '$84.20?' : 'stops here', b ? 'sand' : 'danger', b);
-      if (at(2)) over += note('near', 'approved', 'mint', 2) + say(F.ask, 'Yes, pay it.', 'ask', 2) + note('far', 'now it runs', 'mint', 2);
-      if (now(0)) { go('lm', 'c', 'mine', { back: true }); go('ln', 'c2', 'mine', { delay: 1000 }); }
-      if (now(1)) go('al', 'c', 'msg', { back: true });
-      if (now(2)) { go('ln', 'c', 'back'); go('nf', 'c2', 'back', { delay: 1000 }); }
-    }
-    if (s === 3) {
-      over += say(F.ask, 'Pay it again tomorrow.', 'ask', 0) + note('far', 'one payment', 'violet', 0);
-      if (b === 1) over += note('near', 'new date, new key', 'danger', 1);
-      if (at(2)) over += note('near', '$0 left: refused', 'mint', 2) + say(F.bot, 'This bill is paid already.', 'good', 2);
-      if (now(0)) go('al', 'q', 'req');
-      if (now(1)) go('ln', 'c', 'mine');
-      if (now(2)) { go('nf', 'r', 'msg', { back: true }); go('ln', 'x', 'poison', { back: true, delay: 1000 }); }
-    }
-    if (s === 4) {
-      over += b < 2 ? note('alice', 'always yes', 'sand', 0) : note('alice', '20 times each', 'violet', 2);
-      if (at(1)) over += note('far', 'the right row?', 'mint', 1);
-      if (now(0)) go('al', 'q', 'req');
-      if (now(1)) go('nf', 'r', 'msg', { back: true });
-      if (now(2)) [0, 1, 2].forEach(function (i) { go('al', 'q' + i, 'req', { duration: 800, delay: 300 * i }); });
-    }
-    if (s === 5) {
-      over += note('llm', '112 of 120 right', 'mint', 0);
-      if (at(1)) over += note('far', 'no bill paid twice', 'mint', 1);
-      if (at(2)) over += note('read', 'why an agent', 'violet', 2);
-      if (now(0)) go('lm', 'a', 'back', { back: true });
-      if (now(1)) go('nf', 'r', 'msg', { back: true });
-      if (now(2)) go('lr', 'w', 'msg');
-    }
-    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + STEPS[s].t + '. ' +
-      ['Alice asks for a payment. Your loop calls the model and the read tools. The pay tool stands behind an approval stop.', 'The read tools find the power bill of Alice, 84 dollars and 20 cents. The bill of another user stays hidden.',
-        'The model asks to pay, and the loop stops. Alice approves the bill, the amount and the date, and then the pay tool runs.', 'Alice asks for the same payment on another date. The pay tool finds nothing left on the bill and refuses.',
-        'A test script takes the place of Alice. It always approves, and it reads the payments table after each of 20 tries.', 'The 4b model was right in 112 of 120 tries, and no bill was paid twice. The file CHOICE.md says why this job needs an agent.'][s] };
+    var A = STEP[s]; if (b == null || b >= A.beats.length) b = A.beats.length - 1;
+    var F = Object.assign({}, FORM[phone ? 'phone' : 'wide'], A.move && A.move[phone ? 'phone' : 'wide']);
+    // the state after beat b: a later note, bubble or option of an object takes the place of the older one
+    var B = A.beats[b], notes = {}, opt = {}, ask = null, bot = null, O = {}, hi = {}, hot = (B.hot || '').split(' ');
+    A.beats.slice(0, b + 1).forEach(function (q, k) {
+      Object.keys(q.note || {}).forEach(function (o) { notes[o] = q.note[o] && { t: q.note[o][0], tone: q.note[o][1], k: k }; });
+      Object.keys(q.set || {}).forEach(function (o) { opt[o] = Object.assign({}, opt[o], q.set[o]); });
+      if (q.ask !== undefined) ask = q.ask && { t: q.ask, k: k };
+      if (q.bot !== undefined) bot = q.bot && { t: q.bot, k: k };
+    });
+    (B.hi || '').split(' ').forEach(function (k) { hi[k] = true; });
+    var IDS = ['tl', 'tr', 'hub', 'bl', 'br'].filter(function (k) { return A.obj[k]; });
+    IDS.forEach(function (k) { var g = KIND[A.obj[k][1]][0]; O[k] = (g.call ? g : G[g])(F[k][0], F[k][1]); });
+    var links = A.links.map(function (l) { return D.Connect(O[l[1]], O[l[2]], { id: l[0], heads: l[3] || 'end', variant: hot.indexOf(l[0]) >= 0 ? 'solid' : 'dashed' }).svg; }).join('');
+    var ents = IDS.map(function (k) {
+      var kind = A.obj[k][1], o = Object.assign({ x: O[k].x, y: O[k].y, highlight: !!hi[k] }, A.obj[k][2], opt[k]);
+      if (kind === 'model' && hi[k]) o.glow = true;
+      if (kind === 'person') o.face = o.x < O.hub.x ? 'right' : 'left';
+      return D[KIND[kind][1]](o);
+    }).join('');
+    var box = F.viewBox, wide = function (text) { return D.measure(text) * 11.5 * .9 / 10.5 + 16; };
+    var over = IDS.map(function (k) { return P({ x: O[k].x, y: G.under(O[k]), text: opt[k] && opt[k].name || A.obj[k][0], tone: hi[k] ? 'mint' : 'plain' }); }).join('');
+    // a note stands under the name of its object, inside the frame; in the wide form the note of a low object stands at its inner side,
+    // on the phone the note of a high object stands over it
+    Object.keys(notes).forEach(function (k) {
+      var q = notes[k]; if (!q) return;
+      var w = wide(q.t) / 2, x = Math.max(box[0] + 8 + w, Math.min(box[0] + box[2] - 8 - w, O[k].x));
+      var low = !phone && (k === 'bl' || k === 'br'), y = G.under(O[k]) + 23;
+      if (low) { x = O[k].x + (k === 'bl' ? 1 : -1) * ((KIND[A.obj[k][1]][2] > 39 && A.obj[k][1] !== 'person' ? 48 : 38) + w); y = O[k].y + 42; }
+      if (phone && k.charAt(0) === 't') y = O[k].y - KIND[A.obj[k][1]][2];
+      over += '<g class="' + (q.k === b ? 'ido-enter' : '') + '">' + P({ x: x, y: y, text: q.t, tone: q.tone }) + '</g>';
+    });
+    if (ask) over += S({ x: F.ask[0], y: F.ask[1], text: ask.t, tone: 'ask', tail: F.ask[3], max: F.ask[2], hold: phone, enter: ask.k === b });
+    if (bot) over += S({ x: F.bot[0], y: F.bot[1], text: bot.t, tone: 'bot', tail: F.bot[3], max: F.bot[2], hold: phone, enter: bot.k === b });
+    var pk = '', anims = [];
+    (B.go || []).forEach(function (g, i) { pk += K({ id: 'p' + i, kind: g[1] }); anims.push([g[0], 'p' + i, { duration: 1000, delay: g[2] || 0, back: !!g[3] }]); });
+    return { links: links, ents: ents, packets: pk, over: over, anims: anims, label: 'The map of the lesson. ' + A.t + '. ' + A.label };
   }
-  window.LESSON_STAGE = { id: 'w08d7', title: 'Build: 3-tool agent', level: 'Intermediate',
-    legend: [['question', '#f3b47f'], ['tool call', '#b79ce6'], ['approved', '#9fd28f'], ['result', '#efb041', 1], ['refused', '#e5534b', 1]],
+  window.LESSON_STAGE = { id: 'w08d7', title: 'Build: 3-tool agent', level: 'Beginner',
+    legend: [['call', '#f3b47f'], ['answer', '#9fd28f'], ['data', '#b79ce6'], ['fault', '#e5534b', 1]],
     viewBox: FORM.wide.viewBox, phone: FORM.phone.viewBox, labels: .9, steps: STEPS, beats: NB, scene: scene };
 })();
 
-  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w08d7"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 11.807, "beats": [{"t": 0.5, "d": 2.553, "text": "Alice asks the bot to pay her power bill."}, {"t": 3.803, "d": 3.2, "text": "Two read tools look things up, and they need no approval."}, {"t": 7.753, "d": 2.754, "text": "The third tool moves money, so it waits behind a stop."}], "rule": ["insight", "Key idea", "Reads run freely. The write waits for a person."]}, {"dur": 16.263, "beats": [{"t": 0.5, "d": 3.827, "text": "The model asks for the power bills, and your loop runs the read tool."}, {"t": 5.077, "d": 5.514, "text": "Your code adds the user from the login, and finds her bill of $84.20."}, {"t": 11.341, "d": 3.622, "text": "The bill of another user stays hidden, even when the model asks for it."}], "rule": ["tip", "Like a till", "A cashier sees only the receipts on the card that the customer taps."]}, {"dur": 12.576, "beats": [{"t": 0.5, "d": 2.907, "text": "Now the model asks to pay, and your loop stops."}, {"t": 4.157, "d": 2.909, "text": "Alice sees the bill, the amount and the date."}, {"t": 7.816, "d": 3.46, "text": "She says yes, and only then the pay tool runs."}], "rule": ["warn", "Rule", "Put the approval in code. No prompt can skip it."]}, {"dur": 14.739, "beats": [{"t": 0.5, "d": 3.911, "text": "Alice asks to pay the bill again tomorrow, to be sure."}, {"t": 5.161, "d": 3.411, "text": "The date is new, so the key is new, and it stops nothing."}, {"t": 9.322, "d": 4.118, "text": "But nothing is left on the bill, so the pay tool refuses."}], "rule": ["insight", "Key idea", "Check the amount left, not only the key."]}, {"dur": 15.349, "beats": [{"t": 0.5, "d": 4.477, "text": "Next, a test script takes the place of Alice, and it always says yes."}, {"t": 5.727, "d": 3.499, "text": "The test ignores the reply, and it reads the payments table."}, {"t": 9.975, "d": 4.074, "text": "It runs each request 20 times, because one run proves little."}], "rule": ["warn", "Rule", "Check the data, not the chat."]}, {"dur": 14.281, "beats": [{"t": 0.5, "d": 4.643, "text": "The small model was right in 112 of 120 tries."}, {"t": 5.893, "d": 3.019, "text": "It paid no bill twice, because the guards are in code."}, {"t": 9.661, "d": 3.32, "text": "Write these numbers down, and say why this job needs an agent."}], "rule": ["next", "Rule", "The tools stop what code can check. The person stops the rest."]}]} };
+  (window.AFZ_DIAG = window.AFZ_DIAG || {})["w08d7"] = { stage: window.LESSON_STAGE, tour: {"voices": ["algieba"], "steps": [{"dur": 11.766, "beats": [{"t": 0.5, "d": 3.393, "text": "A customer asks what is due, and the agent reads the bills."}, {"t": 4.643, "d": 2.65, "text": "The words are not clear, so the agent guesses."}, {"t": 8.042, "d": 2.424, "text": "It pays, and nobody said yes."}], "rule": ["warn", "The trap", "It works in most tries, so a short test does not show it."]}, {"dur": 11.965, "beats": [{"t": 0.5, "d": 2.266, "text": "The model sends a request to the loop."}, {"t": 3.516, "d": 3.057, "text": "The loop runs the tool, and the result goes back."}, {"t": 7.322, "d": 3.343, "text": "Each request passes the loop, so the stop goes there."}], "rule": ["insight", "Key idea", "The model asks. Your code acts."]}, {"dur": 10.524, "beats": [{"t": 0.5, "d": 2.207, "text": "The model sends the word power."}, {"t": 3.457, "d": 2.051, "text": "The code puts the user in front of it."}, {"t": 6.258, "d": 2.966, "text": "So one row stays dark: it belongs to somebody else."}], "rule": ["next", "Rule", "Take the user from the login, and never from the model."]}, {"dur": 12.989, "beats": [{"t": 0.5, "d": 2.486, "text": "The model wants to pay, and the loop stops."}, {"t": 3.736, "d": 3.722, "text": "A question with $84.20 appears on the phone."}, {"t": 8.208, "d": 3.481, "text": "The finger goes to yes, and one row lands in the table."}], "rule": ["tip", "Tip", "Show the values that the code will use."]}, {"dur": 13.485, "beats": [{"t": 0.5, "d": 1.767, "text": "The first payment fills the bill."}, {"t": 3.017, "d": 4.083, "text": "The same request comes again, and the key finds the first payment."}, {"t": 7.85, "d": 4.335, "text": "Then tomorrow comes, with another key. But the bill is full."}], "rule": ["warn", "Watch for", "A key alone does not stop a second date."]}, {"dur": 10.882, "beats": [{"t": 0.5, "d": 2.523, "text": "The reply says that all is done."}, {"t": 3.773, "d": 2.661, "text": "The script does not believe it, and reads the table."}, {"t": 7.183, "d": 2.398, "text": "One row is missing, so this try fails."}], "rule": ["next", "Rule", "Check the data, and not the chat."]}, {"dur": 11.954, "beats": [{"t": 0.5, "d": 2.933, "text": "The test runs 120 times against the agent."}, {"t": 4.183, "d": 3.365, "text": "Eight tries go wrong, and most of them are only a question."}, {"t": 8.298, "d": 2.356, "text": "The number for double payments stays at zero."}], "rule": ["insight", "Key idea", "A model is good on average. A check in code holds each time."]}, {"dur": 12.005, "beats": [{"t": 0.5, "d": 2.429, "text": "For one known bill, a button is enough."}, {"t": 3.679, "d": 3.22, "text": "For the same steps each time, a fixed program is better."}, {"t": 7.649, "d": 3.056, "text": "If the next step depends on the answer, use an agent."}], "rule": ["tip", "Tip", "Keep the same guards in all three."]}]} };
   window.LESSON_STAGE = keep;
 })();
