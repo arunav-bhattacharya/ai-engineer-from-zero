@@ -6,15 +6,15 @@
    "title": "Wrong, but it says OK",
    "beats": [
     {
-     "text": "Tom asks the bot of his bill company for the late fee."
+     "text": "A customer asks the bot for the late fee, and the bot says $25.",
+     "say": "A customer asks the bot for the late fee, and the bot says twenty-five dollars."
     },
     {
-     "text": "The bot says $25, but the new rules say $30.",
-     "say": "The bot says twenty-five dollars, but the new rules say thirty."
+     "text": "The new rules say $30, so support sends a ticket to Tom.",
+     "say": "The new rules say thirty dollars, so support sends a ticket to Tom."
     },
     {
-     "text": "The server log says OK, because an answer went out.",
-     "say": "The server log says okay, because an answer went out."
+     "text": "Tom is a developer, and his server log says OK, because an answer went out."
     }
    ],
    "rule": [
@@ -44,36 +44,16 @@
    ]
   },
   {
-   "title": "Find the first wrong step",
-   "beats": [
-    {
-     "text": "Read from the top: the first model call is right."
-    },
-    {
-     "text": "The search found the page of last year, with $25.",
-     "say": "The search found the page of last year, with twenty-five dollars."
-    },
-    {
-     "text": "This is the first wrong step, so the company puts in the new page."
-    }
-   ],
-   "rule": [
-    "insight",
-    "Key idea",
-    "The last model call did its job. It read the old page that it got."
-   ]
-  },
-  {
    "title": "One mark for each step",
    "beats": [
     {
      "text": "A mark above each function writes its span."
     },
     {
-     "text": "With shared names, many tools can read the same trace."
+     "text": "With shared names, many trace tools can read and show the spans."
     },
     {
-     "text": "A failed tool now shows, even when the model answers all the same."
+     "text": "The bot also saves the trace id with each answer, so a ticket can have it."
     }
    ],
    "rule": [
@@ -83,10 +63,31 @@
    ]
   },
   {
+   "title": "Find the first wrong step",
+   "beats": [
+    {
+     "text": "Tom opens the trace from his ticket, and the first model call is right."
+    },
+    {
+     "text": "The search brought an old page with $25, so the place of the repair is here.",
+     "say": "The search brought an old page with twenty-five dollars, so the place of the repair is here."
+    },
+    {
+     "text": "Tom puts in the new page, and the bot says $30.",
+     "say": "Tom puts in the new page, and the bot says thirty dollars."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "The last model call did its job. It read the old page that it got."
+   ]
+  },
+  {
    "title": "Cover the text first",
    "beats": [
     {
-     "text": "Now Tom types a card number into the chat."
+     "text": "Next, a chat message has a card number in it."
     },
     {
      "text": "In our test, two of the three lines of the trace hold it."
@@ -119,6 +120,25 @@
     "next",
     "Rule",
     "A number notices a change. A trace explains it."
+   ]
+  },
+  {
+   "title": "When a trace helps",
+   "beats": [
+    {
+     "text": "One answer is wrong or slow: open its trace."
+    },
+    {
+     "text": "The cost or the quality moved: read ten traces of the bad day."
+    },
+    {
+     "text": "For the count of good answers, use your tests. One trace explains one answer."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Read from the top, and repair the first wrong step."
    ]
   }
  ]

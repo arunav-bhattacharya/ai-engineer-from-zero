@@ -3,7 +3,7 @@
  "lesson": "w10d1",
  "title": "Tracing",
  "claim": "A wrong answer can look like a success, so record each step and read down to the first wrong one.",
- "idea": "The chat bot of a bill company gives Tom the late fee of last year, and the server log says OK. Tom knows this from a lamp: the web page says delivered, but he has no parcel. The list of scans shows the reason in its first line: the old address. A trace is this list for one answer of the bot.",
+ "idea": "Tom is a developer on call. Support says that the bot told a customer the late fee of last year, and the server log says OK. Tom opens the trace of this one answer, finds the first wrong step, and repairs it. He knows the way from a lamp: the web page said delivered, but he had no parcel, and the list of scans showed the reason.",
  "map": [
   [
    "One question",
@@ -35,11 +35,12 @@
   ]
  ],
  "limits": [
-  "A parcel goes in one line, but a question can branch into steps inside other steps. Step 14 says it.",
+  "A parcel goes in one line, but a question can branch into steps inside other steps. The page says it.",
   "The shop, the towns and the times of the parcel are examples. The trace is a real run on our computer, with an old page that we put in on purpose.",
+  "The windows of the ticket and of Phoenix are drawn in a simple form.",
   "The week with the alerts is made-up data of the lab."
  ],
- "poster": "4.6",
+ "poster": "11.5",
  "say": {
   "Lakeside": "Lake side"
  },
@@ -54,17 +55,34 @@
  ],
  "steps": [
   {
-   "title": "A wrong answer that says OK",
-   "beat": "QUESTION",
-   "shows": "Software",
-   "picture": "Tom with his phone and the chat of the bill company. At the right the page with the rules, then one line of the server log.",
+   "title": "Green light, wrong answer",
+   "picture": "A customer with a phone. The question goes into a closed block, a green light comes on, and a wrong fee comes out. Then the cover lifts, and the second of three steps slides out in clay: it has the old fee.",
+   "open": {
+    "problem": "An app can give a wrong answer while the server says OK. From the outside, nobody sees which step went wrong.",
+    "topic": "Trace",
+    "promise": "You see how to write a trace, find the wrong step, and keep private data out."
+   },
    "lines": [
-    "Tom asks the chat bot of his bill company: what is the late fee now?",
-    "The bot says twenty-five dollars, but the new rules say thirty.",
-    "The company looks into its server log and finds one line for this question.",
-    "It says: two hundred OK, in under three seconds.",
-    "OK means only that an answer went out, not that the answer is right.",
-    "So at which point did this answer go wrong?"
+    "A customer asks your support bot: what is the late fee?",
+    "The question goes in, a green light comes on, and the answer comes out: twenty-five dollars.",
+    "The customer pays it, but the new fee is thirty, so the bill stays open.",
+    "The answer is wrong, but the server says OK, because an answer went out.",
+    "Inside, the bot finds a page, and an AI model writes the answer. But you see only the outside.",
+    "A trace shows the inside: it is the record of each step behind one answer.",
+    "Step two found an old page, so the answer had to be wrong.",
+    "In this video, you see how to write a trace, find the wrong step, and keep private data out."
+   ]
+  },
+  {
+   "title": "The ticket on Tom's desk",
+   "picture": "Tom, the support ticket, the new rules and the line in the server log.",
+   "lines": [
+    "Tom is a developer, and his team builds such an app for a bill company.",
+    "Today he is on call, so he repairs each problem of the live bot.",
+    "Support sends him a ticket with the wrong late fee, and the new rules stand next to it.",
+    "In the server log, Tom finds the line of this question.",
+    "It says two hundred OK, the normal web code for a success, in under three seconds.",
+    "So the log cannot help him, and he must look for the wrong step in another place."
    ]
   },
   {
@@ -73,7 +91,7 @@
    "shows": "Home",
    "picture": "The hall in front of the new flat of Tom. An empty door mat. At the right the web page of the parcel with one large word.",
    "lines": [
-    "Tom knows this kind of problem from a lamp.",
+    "At home, Tom had the same kind of problem with a lamp.",
     "He moved to a new flat last month, and he ordered a lamp in a web shop.",
     "The web page of the parcel says: delivered.",
     "But no parcel stands at his door.",
@@ -138,47 +156,6 @@
    ]
   },
   {
-   "title": "Where the time goes",
-   "beat": "PROOF",
-   "shows": "Software",
-   "picture": "The same four rows as bars on one time line.",
-   "lines": [
-    "Each span also has a time, so you can draw it as a bar.",
-    "The full answer takes two point eight seconds.",
-    "The first model call needs most of this time.",
-    "The search is so short that its bar is only a thin line.",
-    "So a trace shows a slow step in the same way as a wrong step."
-   ]
-  },
-  {
-   "title": "Down to the first wrong line",
-   "beat": "SHOW",
-   "shows": "Software",
-   "picture": "The rows open one after the other: what went in, what came out. The search row is wrong.",
-   "lines": [
-    "To find the mistake, open each step from the top.",
-    "The first model call wrote: what is the current late fee?",
-    "This is right, so go down one line.",
-    "The search found the page of last year, with twenty-five dollars.",
-    "This is the first wrong line.",
-    "The second model call read this page and gave its number to Tom.",
-    "So this model did its job, like the driver with the wrong label."
-   ]
-  },
-  {
-   "title": "Repair the first wrong step",
-   "beat": "PROOF",
-   "shows": "Both",
-   "picture": "At the left Tom changes the address in his account. At the right the old page goes out, the new page comes in, and the second real run says thirty dollars.",
-   "lines": [
-    "Tom corrects the address in his account, and the next parcel comes to his door.",
-    "The company takes out the page of last year and puts in the new page.",
-    "We did this too, and we asked the same question again.",
-    "Now the search finds the new page, and the bot says thirty dollars.",
-    "Then put this question into your tests, so the next old page fails a test first."
-   ]
-  },
-  {
    "title": "How your code writes the list",
    "beat": "SHOW",
    "shows": "Code",
@@ -193,17 +170,69 @@
    ]
   },
   {
+   "title": "Where the traces live",
+   "picture": "The bot at the left sends spans to a window of Phoenix. Below, first a laptop, then a server of the team. At the end the line of the bot log with the trace id.",
+   "lines": [
+    "The marks send each span to a trace tool.",
+    "The tool keeps all spans, and it shows them on a web page.",
+    "One such tool is Phoenix, which is open source and can run on your laptop.",
+    "For a team, it runs on a server that all developers can open.",
+    "The bot also writes the trace id into its own log, next to each answer.",
+    "So a person can go from one answer to its trace."
+   ]
+  },
+  {
+   "title": "From the ticket to the trace",
+   "picture": "The ticket with the trace id, the address in a browser, then the trace page with four rows and their times.",
+   "lines": [
+    "Now back to the ticket about the late fee.",
+    "It has the trace id of the wrong answer, because support copied it from the log.",
+    "Tom puts this id at the end of an address in Phoenix.",
+    "The page opens with the four lines of this one answer.",
+    "He sees the time of each step, and the first model call took the most.",
+    "But he looks for a wrong fee, and all four lines say OK.",
+    "So he must look into the steps."
+   ]
+  },
+  {
+   "title": "Down to the first wrong line",
+   "picture": "The rows open one after the other: what went in, what came out. The search row is wrong.",
+   "lines": [
+    "To find the mistake, Tom opens each step from the top.",
+    "The first model call wrote: what is the current late fee?",
+    "This is right, so he goes down one line.",
+    "The search found the page of last year, with twenty-five dollars.",
+    "This is the first wrong line.",
+    "The second model call read this old page and told the customer twenty-five dollars.",
+    "So this model did its job, and a new prompt does not help."
+   ]
+  },
+  {
+   "title": "Repair the first wrong step",
+   "picture": "The folder with the help pages: the old page goes out, the new page comes in. At the right the new trace, and the test in the editor.",
+   "lines": [
+    "Tom opens the folder with the help pages and finds only the page of last year.",
+    "The team wrote a new page, but nobody put it into this folder.",
+    "So he takes this page out and puts in the new page.",
+    "Then he builds the search index again, so the search can find the new text.",
+    "We did this too, and we asked the same question again.",
+    "Now the search finds the new page, and the bot says thirty dollars.",
+    "Then Tom adds this question to the tests, so a new mistake with this fee shows in a test first."
+   ]
+  },
+  {
    "title": "A quiet error",
    "beat": "PROOF",
    "shows": "Software",
    "picture": "The second real trace: the tool line is red, the model line says OK. At the right the chat with the reply.",
    "lines": [
-    "A second trace shows an error that no user sees.",
+    "The trace also shows an error that no user sees.",
+    "This bot can use a tool: a function of the company that finds a payment.",
     "The user asks when a payment will arrive, but the payment number is wrong.",
     "The tool does not find this payment, and it stops with an error.",
     "The model answers all the same.",
     "In one of five runs, it said that the payment was posted today.",
-    "This is made up, and only the trace shows the error above it."
+    "The model invented this, and only the trace shows the error above it."
    ]
   },
   {
@@ -212,7 +241,7 @@
    "shows": "Software",
    "picture": "A question with a card number. Two of three lines of the trace hold it. Then the number is covered.",
    "lines": [
-    "A trace can also save too much.",
+    "So a trace is useful, but it can also save too much.",
     "A user types a card number into the chat.",
     "In our test, this number was in two of the three lines.",
     "Times, ids and the number of tokens are safe to save.",
@@ -226,35 +255,97 @@
    "picture": "A line of eight days with one number for each day. The last day falls, and an alert appears.",
    "lines": [
     "One trace explains one answer, but nobody reads thousands of traces.",
-    "So count a few things each day, for example the share of good answers and the cost.",
+    "So count a few things each day, for example the cost and the share of good answers.",
+    "A second model can check a part of the answers and say good or bad.",
     "In this example week, the share of good answers falls on day eight.",
     "An alert tells you that something changed.",
     "Then open some traces from this day, and read them from the top."
    ]
   },
   {
-   "title": "The limit",
-   "beat": "LIMIT",
-   "shows": "Both",
-   "picture": "At the left the parcel on one line. At the right a tree with branches, and one step that has no mark.",
+   "title": "When a trace helps",
+   "picture": "A table that fills row by row: the question, and what to open.",
    "lines": [
-    "One thing is different from the parcel.",
-    "A parcel goes in one line, from place to place.",
-    "A question can branch: one step starts two others, and each one can start more.",
-    "So a trace is a tree, not a line.",
-    "And it shows only the steps that you marked."
+    "So when do you open a trace?",
+    "One answer is wrong: open its trace, and find the step where it went wrong.",
+    "One answer is slow: open its trace, and find the longest step.",
+    "A number of the full bot changed: open some traces from that day to see the reason.",
+    "But a small script with one model call needs no trace tool.",
+    "Print the text that goes in and the text that comes out, and read both.",
+    "And a trace does not tell you how many answers are good, because this is the job of your tests."
    ]
   },
   {
-   "title": "Try it",
-   "beat": "TAKEAWAY",
-   "shows": "Software",
-   "picture": "Three rows with a small picture.",
+   "title": "Dos and don'ts",
+   "picture": "Two columns: three things to do, three things not to do, each with its reason.",
    "lines": [
-    "Take one wrong answer of your own bot.",
+    "Three things to do, and three things not to do.",
+    "Give each step its own span, because one span for all shows only the end.",
+    "Save the trace id with each answer, so you can find the trace of a complaint.",
+    "Save what the search found, because an old page shows only there.",
+    "Do not trace only the model call, because the mistake often starts before it.",
+    "Do not save card numbers or emails, because all developers can open a trace.",
+    "And do not trust the word OK, because it only means that nothing crashed."
+   ]
+  },
+  {
+   "title": "The whole picture, and your turn",
+   "picture": "The full drawing: the customer, the bot with its steps, the trace tool, the ticket, Tom. Then three things to do.",
+   "lines": [
+    "This is the whole picture.",
+    "A customer asks the bot, and each step of the answer writes one span.",
+    "The trace tool keeps the spans, and the trace id leads from the ticket to the right trace.",
+    "Tom reads from the top and stops at the first wrong line.",
+    "But a trace shows only the steps that you marked.",
+    "Now it is your turn: take one wrong answer of your own bot.",
     "Write down each step: what went in, and what came out.",
-    "Read from the top, and stop at the first wrong line."
+    "Then stop at the first wrong line, and repair this step first."
    ]
   }
- ]
+ ],
+ "view": {
+  "analogy": [
+   3,
+   5
+  ],
+  "back": [
+   6
+  ],
+  "where": [
+   2,
+   9,
+   10
+  ],
+  "hard": {
+   "what a trace and a span are": [
+    6,
+    7
+   ],
+   "how a mark writes a span": [
+    8,
+    9
+   ],
+   "which step is the first wrong one": [
+    10,
+    11
+   ],
+   "why a trace can hold a card number": [
+    14,
+    14
+   ]
+  },
+  "job": [
+   10,
+   12
+  ],
+  "when": [
+   16
+  ],
+  "dos": [
+   17
+  ],
+  "open": [
+   1
+  ]
+ }
 }
