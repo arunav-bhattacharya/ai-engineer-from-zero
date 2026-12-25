@@ -1,250 +1,221 @@
 # Prompt templates and versions: storyboard
 
-**Claim:** Treat a prompt like code: change a copy, test it on saved tickets, and only then switch.
+**Claim:** Treat a prompt like code: change a copy, test it on saved tickets, switch, and keep the old version.
 
-**The idea:** One new word in a live prompt stops the pager of Sam. He knows this problem from his kitchen: he changed the only card with his dough recipe, and the old amount was gone. Now he writes a second card, bakes bread, rolls and pizza with it, and only then puts it on the fridge. A prompt gets the same care: a new version, a golden set, a switch in the config, and a log line for each call.
+**The idea:** Sam is on call, and an alarm names a payment that does not exist. Somebody took one rule out of the live prompt. The recipe card on the fridge comes one time, near the start: Sam changed the only card, and the old amount was gone. After that, the story is only the work: the prompt moves into the repo, each call logs its version, and a shorter version four goes through a pull request, a golden set and a switch in the config.
 
 | Real thing | In the story |
 |---|---|
-| The live prompt | The recipe card on the fridge |
-| The new version | The second card, number four |
+| The live version of the prompt | The card on the fridge |
+| A new version | The second card, number four |
 | The golden set | Bread, rolls and pizza from one dough |
-| The switch in the config | The new card goes on the fridge |
 | The old version in the repo | Card three in the drawer |
 
 ## Where the comparison stops
 
-1. The same card gives almost the same bread each time. A model can give another reply for the same prompt, so each ticket runs three times. Step 17 says it.
-2. The builder, the slots, the log and the registry have no partner in the kitchen. The video shows them flat.
-3. The amounts on the card are examples. The tickets, the code, the error and the counts come from the page.
+1. The same card gives almost the same bread each time. A model can give another reply for the same prompt, so each ticket runs three times.
+2. The amounts on the card are examples. The replies, the hashes and the counts are from real runs of qwen3.5:4b on a laptop. Twelve runs are a small test. Over all our runs, the reference for the ticket about the login was wrong in 6 of 17 replies of version 4, and in 1 of 15 of version 3.
+3. The model can make this mistake with the rule too, but much less often.
+4. The settings page, the pull request and the names are examples.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | One word, and no summary | Flat | 20 s |
-| 2 | How do you change it safely? | Flat | 12 s |
-| 3 | Why this is hard to find | Flat | 22 s |
-| 4 | Prompts move into your code | Flat | 19 s |
-| 5 | The only card in the kitchen | 3D | 31 s |
-| 6 | One builder for each prompt | Flat | 16 s |
-| 7 | The three jobs of the builder | Flat | 28 s |
-| 8 | Fill all slots in one pass | Flat | 30 s |
-| 9 | An empty slot must stop the code | Flat | 17 s |
-| 10 | Change a copy, then switch | Flat | 24 s |
-| 11 | A second card beside the first | 3D | 25 s |
-| 12 | Log the version and the hash | Flat | 24 s |
-| 13 | Saved tickets with their answers | Flat | 12 s |
-| 14 | Bread, rolls and pizza | 3D | 28 s |
-| 15 | Version four loses one rule | Flat | 15 s |
-| 16 | The ticket with no amount | Flat | 18 s |
-| 17 | Three runs, checked by code | Flat | 14 s |
-| 18 | Your repo or a registry? | Flat | 24 s |
-| 19 | Two rules for both places | Flat | 19 s |
-| 20 | Copy, test, switch | Flat | 29 s |
+| 1 | One rule less, a wrong message |  | 40 s |
+| 2 | The right form, the wrong fact |  | 35 s |
+| 3 | Three questions with no answer |  | 24 s |
+| 4 | The only recipe card |  | 26 s |
+| 5 | A second card |  | 23 s |
+| 6 | The same steps for a prompt |  | 24 s |
+| 7 | The prompt moves into the repo |  | 29 s |
+| 8 | Fill all slots one time |  | 29 s |
+| 9 | An empty slot must stop the code |  | 22 s |
+| 10 | The version and the hash in the log |  | 29 s |
+| 11 | Change a copy, not the live text |  | 28 s |
+| 12 | Saved tickets with the right answer |  | 28 s |
+| 13 | The test stops version four |  | 25 s |
+| 14 | Repair, switch, and a way back |  | 29 s |
+| 15 | When do you need all this? |  | 28 s |
+| 16 | Dos and don’ts |  | 44 s |
+| 17 | The whole picture, and your turn |  | 34 s |
 
-Total: about 7:07.
+Total: about 8:17.
 
-### 1. One word, and no summary
+### 1. One rule less, a wrong message
 
-**Picture:** The ticket, the model and the pager of Sam with four lines. The word "briefly" comes into the prompt. The pager gets one line and then stays empty.
+**Picture:** Sam with the phone, and a thick white plate with the rules of the prompt. One rule slides out and is gone. The alarm turns to clay. Behind the plate is no older copy. Then versions stand side by side in a rack.
 
-1. Sam is on call for a bill app.
-2. A model turns each ticket of a customer into four short lines for his pager.
-3. Then a teammate adds one word to the prompt: briefly.
-4. Now some replies come back as one line.
-5. The code that reads four lines fails, and Sam gets no summary.
+1. At night, an alarm of the app wakes Sam, a developer. It says: check payment number app.
+2. No payment has such a number. Sam looks for nothing, and a customer waits.
+3. An AI model writes these alarms. A text with rules tells it how: this text is the prompt.
+4. That day, somebody took out one rule: if a fact is missing, write the word unknown.
+5. So the model made up a number. No test stopped it, and the old text is gone.
+6. Prompt versions prevent this. Each change is a new copy with a number, and the old one stays.
+7. In this video, you see how to keep prompts as code, test each change, and go back.
 
-### 2. How do you change it safely?
+### 2. The right form, the wrong fact
 
-**Picture:** The prompt with its new word between the app and the model. No test. The question.
+**Picture:** The ticket of the customer, the reply of the model with three fields, the log line with status ok, and the settings page with only one text.
 
-1. It was only one word, and nobody ran a test.
-2. So how do you change a live prompt, and not break the system around it?
-3. Keep that question in mind.
+1. The next morning, Sam looks at the case. The app pays bills, and the customer wrote a ticket.
+2. This ticket was short: I cannot log in to the app at all.
+3. The model fills three fields for the alarm: the issue, the amount and the payment number.
+4. The ticket has no amount, and the model wrote unknown. But for the number, it wrote app.
+5. The log, the list of all calls of the app, shows no error, because the reply has the right form.
+6. The prompt is on a settings page. Sam opens it, and he finds one text with no history.
 
-### 3. Why this is hard to find
+### 3. Three questions with no answer
 
-**Picture:** Two prompts and one answer with no name on it. Then a new model below the same prompt.
+**Picture:** Three questions of Sam as rows. Each one has an empty answer: the log, the test, the old text.
 
-1. A prompt change can change your system as much as a code change.
-2. The new word changed the format of the reply.
-3. Two more things make this hard.
-4. If you do not know which prompt produced an answer, you cannot debug that answer.
-5. And a new model is also a change, even when nobody edited a file.
+1. Sam has three questions now. Which prompt made this reply? The log does not say it.
+2. What else did the change break? Nobody ran a test.
+3. What was the old text? The settings page keeps no copy.
+4. For code, his team has an answer to each of these questions.
+5. A prompt can change the app as much as code can, so it needs the same care.
 
-### 4. Prompts move into your code
-
-**Picture:** The store of OpenAI closes. The prompt moves into the repo of the team, with review and tests.
-
-1. Open AI once stored prompts for its customers on its own servers.
-2. It closed that service in November twenty twenty-six.
-3. It now tells teams to move prompts into their own code, because review and tests are easier there.
-4. A prompt that you edit live is a quick repair with no way back.
-
-### 5. The only card in the kitchen
+### 4. The only recipe card
 
 **Picture:** The kitchen of Sam with one card on the fridge. He changes the water. The bread is good, the pizza sticks, the old amount is gone.
 
-1. Sam knows this problem from his own kitchen.
-2. One card on his fridge has the recipe for dough.
-3. From this dough he bakes bread, rolls and pizza.
-4. One day the bread is too dry, so he changes the amount of water on the card.
-5. The next bread is good, but now the pizza dough sticks to the table.
-6. And he cannot go back, because the old amount is gone from the card.
-7. That card is a live prompt, and Sam changed it with no test.
+1. Sam knows this from his kitchen. One card on the fridge has the recipe for his dough.
+2. From this dough, he bakes bread, rolls and pizza.
+3. One day the bread is too dry, so he writes a new amount of water on the card.
+4. The next bread is good, but now the pizza dough sticks to the table.
+5. And he cannot go back, because the old amount is gone from the card.
 
-### 6. One builder for each prompt
+### 5. A second card
 
-**Picture:** The folder prompts with its file. The builder takes the ticket and gives the finished prompt.
+**Picture:** Card three on the fridge, card four on the table. Bread, rolls and pizza from card four. The fridge and the drawer.
 
-1. So move the prompt of Sam into your repo, the folder where git keeps your code.
-2. Give it one function with a clear name.
-3. This function is a prompt builder.
-4. It takes the ticket, and it returns the finished prompt.
+1. The next time, Sam writes a number on the card: three. This card stays on the fridge.
+2. He makes a second card with the number four, and he changes the water only there.
+3. Then he bakes all three with card four: bread, rolls and pizza.
+4. Only when all three are good, card four goes on the fridge, and card three goes into a drawer.
 
-### 7. The three jobs of the builder
+### 6. The same steps for a prompt
 
-**Picture:** The real code of the builder beside its three jobs.
+**Picture:** A table: each part of the kitchen and its partner in the software.
 
-1. The builder does three jobs.
-2. It puts the fixed rules first, and the ticket last.
-3. This order helps the cache, because the start of the prompt stays the same.
-4. It stops an empty ticket before any call to the model.
-5. And it gives a version number and a hash.
-6. A hash is a short code that changes when the text changes.
-7. One prompt, one builder, in a place where a review sees each change.
+1. Now put the prompt in the place of the recipe. The card on the fridge is the live version.
+2. The second card is a new version, a copy with its own number.
+3. Bread, rolls and pizza are a golden set: saved cases that you run again after each change.
+4. And the drawer is your repo: the folder where a tool with the name git keeps each old text.
 
-### 8. Fill all slots in one pass
+### 7. The prompt moves into the repo
 
-**Picture:** A template with slots. A customer types the name of a slot. Two passes change his words, one pass does not.
+**Picture:** The file ticket_summary.py in the editor. A solid block with the rules and a block with the ticket join to the finished prompt.
 
-1. Some teams keep prompts in template files.
-2. A template is fixed text with named slots, and your code fills the slots for each call.
-3. Now think of a customer who types the name of a slot in the ticket.
-4. It can be the slot for the account number.
-5. If your code fills the template two times, the second pass puts a real account number there.
-6. So fill all slots in one pass.
-7. Then the text of the customer stays as it was.
+1. Sam writes the lost rule again. Then the prompt gets a new home: a file in the repo.
+2. The file has the fixed text, a version number and one function, the prompt builder.
+3. The builder takes a ticket, and it returns the finished prompt.
+4. The fixed rules come first, and the ticket comes last.
+5. An empty ticket stops right here, before any call to the model.
+6. And each change of this file is now visible in a pull request.
+
+### 8. Fill all slots one time
+
+**Picture:** A solid plate with two slots. The words of the customer and the account number drop in. A second pass changes the words of the customer.
+
+1. Sam uses a function. Other teams keep the prompt as a text file with slots, a prompt template.
+2. A slot is a name in braces, such as ticket or language. Your code fills it for each call.
+3. Now a customer types the name of a slot into the ticket: account number.
+4. If your code fills the text two times, the second pass puts a real account number there.
+5. So fill all slots in one pass. Then the words of the customer stay as they are.
 
 ### 9. An empty slot must stop the code
 
-**Picture:** The template with one empty slot, and the real error of the code.
+**Picture:** The plate with one empty slot. Without a check, the prompt with the hole goes to the model. With a check, the terminal shows the real error.
 
-1. After that, check that no slot is empty.
-2. An empty slot sends a strange prompt to the model, and you get no error.
-3. Your code must stop and name the missing slot.
-4. A loud failure is better than a prompt with a hole in it.
+1. And what if your code forgets one slot, for example the language?
+2. Then the model gets a prompt with a hole in it, and no error comes.
+3. So let the code look for empty slots before the call.
+4. It stops, and it names the slot that has no value: language.
+5. A loud error is better than a strange prompt.
 
-### 10. Change a copy, then switch
+### 10. The version and the hash in the log
 
-**Picture:** Version three with the live sign. A copy with the number four. The setting in the config changes from three to four.
+**Picture:** One log line with its fields. The text goes into the hash, one word changes, and the hash is another one.
 
-1. The app of Sam now runs version three of the prompt, and you want to improve it.
-2. Do not touch version three.
-3. Copy it to version four, and change only the copy.
-4. Test the copy.
-5. Then switch the active version in your config, the settings file of the app.
-6. Version three stays in the repo, so the way back is one changed setting.
+1. Now each call writes one line into the log of the app.
+2. It has the name of the prompt, the version, the model and a hash.
+3. A hash is a short code that a program calculates from a text.
+4. Change one word in the prompt, and the hash is another one.
+5. So the hash finds an edit, also when somebody forgets to change the version number.
+6. With this line, each reply leads you to the exact text that made it.
 
-### 11. A second card beside the first
+### 11. Change a copy, not the live text
 
-**Picture:** Card three on the fridge, card four on the table. A small dough. The two ways: the fridge or the old card.
+**Picture:** Version three stays in the rack. A copy with the number four comes next to it, and one rule changes. The pull request shows the two lines.
 
-1. In his kitchen, Sam now works in the same way.
-2. Card number three stays on the fridge.
-3. He writes a second card with the number four, and he changes the water only there.
-4. He makes a small dough with card four.
-5. If it is good, card four goes on the fridge, and card three goes into a drawer.
-6. If it is bad, card three is still there.
+1. Some time later, a teammate wants shorter alarms, because the screen of a phone is small.
+2. Now nobody touches version three. The teammate copies it to version four, and changes the copy.
+3. The long sentence about missing facts goes out, and two new words come in: be concise.
+4. Then the teammate opens a pull request, a page on GitHub where others check a change first.
+5. The change looks small and good. Nobody can see in the text what it will break.
 
-### 12. Log the version and the hash
+### 12. Saved tickets with the right answer
 
-**Picture:** One log line with its fields. A changed text gives another hash. A small part of the traffic gets version four.
+**Picture:** The four tickets of the golden set as a table: the ticket, the amount, the reference. The check in code.
 
-1. With every call, log the version and the hash.
-2. The hash catches a person who changed the text and forgot the new number.
-3. Keep the model name with the prompt also: another model can act differently.
-4. And give a new version to a small part of the traffic first.
-5. Never edit a live prompt.
-6. Make a new version, test it, and then switch.
+1. For this, the team has a golden set: four saved tickets, each with the right amount and reference.
+2. The first ticket has both facts, and two tickets have only one of them.
+3. The last one has no fact at all: I cannot log in. The right answer is unknown, two times.
+4. A short program sends each ticket to the model, and compares the fields.
+5. The replies of a model vary, so each ticket runs three times. That makes twelve runs.
 
-### 13. Saved tickets with their answers
+### 13. The test stops version four
 
-**Picture:** The golden set of the lesson: four tickets with the amount that each one must give.
+**Picture:** The check in the pull request, twelve runs as squares for version three and version four, and the failed ticket.
 
-1. How do you test version four?
-2. You use a golden set.
-3. This is a small group of saved tickets, with the output that you expect for each one.
+1. GitHub starts this test for each pull request that changes a prompt.
+2. Version three passes eleven of twelve runs. The team asks for ninety percent, so this is enough.
+3. Version four passes only ten.
+4. The report names the ticket that failed two times: I cannot log in. The number is app again.
+5. This is the fault of that night. But now the check is red, and the change cannot go live.
 
-### 14. Bread, rolls and pizza
+### 14. Repair, switch, and a way back
 
-**Picture:** Sam bakes all three with card four. Two are good, the pizza dough sticks. Each one is a saved ticket.
+**Picture:** The rack with version three and version four. The rule comes back, the check is green, the live sign moves to version four, and it can go back.
 
-1. Sam has such a set in his kitchen: bread, rolls and pizza.
-2. He knows how each of the three must be.
-3. So he bakes all three with card four, before it goes on the fridge.
-4. The bread is good, and the rolls are good, but the pizza dough sticks.
-5. With only the bread, he does not see this fault.
-6. Each of the three is one saved ticket, and the good result is the output that he expects.
+1. The teammate puts the sentence back. For a short alarm, the issue now gets ten words, not fifteen.
+2. The test runs again: eleven of twelve, and the check is green.
+3. Sam approves it, but the app still runs version three.
+4. One line in the config, the settings file, now switches a few customers to version four.
+5. The alarms are good, so all customers get it. Version three stays in the repo.
+6. If something goes wrong, the same line switches back.
 
-### 15. Version four loses one rule
+### 15. When do you need all this?
 
-**Picture:** The changed lines of the prompt: one rule is gone. Version three passes 12 of 12 runs.
+**Picture:** Three questions, each with its answer: try an idea, an app in production, people who do not write code.
 
-1. Take an example from the page.
-2. A teammate writes a shorter version four.
-3. One rule is gone: what to do when the ticket does not give a fact.
-4. Version three passes twelve of twelve runs.
+1. Do you try an idea alone, in a chat window? Then you need no version and no test.
+2. Does your app send this prompt each day? Then it needs the repo, a version and a golden set.
+3. Must people who write no code change it? Then use a prompt registry.
+4. This is a service that keeps prompts and versions outside your code. Langfuse is one example.
+5. It needs the same tests, and a rule for who can change the live version.
 
-### 16. The ticket with no amount
+### 16. Dos and don’ts
 
-**Picture:** The ticket, a guess, and the reply $0.00. 8 of 12 squares are green. Then the rule comes back.
+**Picture:** Two columns with four rules each.
 
-1. Pause, and make a guess.
-2. What does version four do with a ticket that names no amount?
-3. It writes zero dollars.
-4. Only eight of twelve runs pass, and every failure is a ticket with no amount.
-5. When the rule comes back, all twelve runs pass.
+1. Four rules help you here. Give each prompt one file and one builder, so that everybody finds it.
+2. Log the version and the hash with each call, so that you can explain each reply.
+3. Run the golden set after each change of the prompt, and also after a change of the model.
+4. Read the runs that fail, because sometimes the test is wrong, and not the prompt.
+5. And do not edit the live text. Without the old copy, you have no way back.
+6. Do not take a rule out only because it looks long. Test it first.
+7. Do not put passwords or customer data into a prompt, because people copy prompts.
+8. And do not leave the only copy with one company. Open AI closed its store for prompts.
 
-### 17. Three runs, checked by code
+### 17. The whole picture, and your turn
 
-**Picture:** Four tickets with three runs each. The check of the format and the amount. The two moments for the test.
+**Picture:** The way of a change: file, copy, golden set, switch, log. Then the three things to do.
 
-1. Run each ticket a few times, because the replies of a model vary.
-2. Let code check the format and the exact amount.
-3. Run the golden set on every prompt change, and on every model change.
-
-### 18. Your repo or a registry?
-
-**Picture:** Two columns: the files in git and a registry.
-
-1. Must the prompts stay in the repo?
-2. Start there, because git already keeps each version, and it adds no service that can fail.
-3. The other choice is a prompt registry.
-4. This is a service that stores prompts outside your code.
-5. Take one when people outside engineering must change prompts without a new release.
-6. A registry also needs access control and tests of its own.
-
-### 19. Two rules for both places
-
-**Picture:** The app writes the version in its log. No secrets in the prompt. The closed store.
-
-1. In both cases, the running app logs which version it used.
-2. And in both cases, keep secrets and customer data out of the prompt.
-3. Remember also the closed service.
-4. A store that one company owns can go away.
-5. Keep your prompts in a place that you control.
-
-### 20. Copy, test, switch
-
-**Picture:** The way of a change in one line: builder, new version, golden set, switch, log. Then the task.
-
-1. One word broke the pager of Sam.
-2. To change a live prompt safely, you treat it like code.
-3. Give each prompt one builder function in your repo.
-4. Never edit the live version.
-5. Make a new one, and let the golden set decide.
-6. Log the version and the hash with every call.
-7. Now go to the task on the page.
-8. Delete one rule from the prompt, run the golden check, and find the case that fails.
+1. Look at the whole way one more time. The prompt is a file in the repo, with a version number.
+2. A change is a new copy, and the golden set tests it.
+3. A line in the config makes it live, and the log shows which version made each reply.
+4. If the alarm rings again, Sam knows the text, the test and the way back.
+5. Now take one prompt out of your own code, and give it a file and a version number.
+6. Then save three real inputs with the right answers, and run them before your next change.

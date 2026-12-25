@@ -2,15 +2,15 @@
  "slug": "w04d5-concept",
  "lesson": "w04d5",
  "title": "Prompt templates and versions",
- "claim": "Treat a prompt like code: change a copy, test it on saved tickets, and only then switch.",
- "idea": "One new word in a live prompt stops the pager of Sam. He knows this problem from his kitchen: he changed the only card with his dough recipe, and the old amount was gone. Now he writes a second card, bakes bread, rolls and pizza with it, and only then puts it on the fridge. A prompt gets the same care: a new version, a golden set, a switch in the config, and a log line for each call.",
+ "claim": "Treat a prompt like code: change a copy, test it on saved tickets, switch, and keep the old version.",
+ "idea": "Sam is on call, and an alarm names a payment that does not exist. Somebody took one rule out of the live prompt. The recipe card on the fridge comes one time, near the start: Sam changed the only card, and the old amount was gone. After that, the story is only the work: the prompt moves into the repo, each call logs its version, and a shorter version four goes through a pull request, a golden set and a switch in the config.",
  "map": [
   [
-   "The live prompt",
-   "The recipe card on the fridge"
+   "The live version of the prompt",
+   "The card on the fridge"
   ],
   [
-   "The new version",
+   "A new version",
    "The second card, number four"
   ],
   [
@@ -18,296 +18,275 @@
    "Bread, rolls and pizza from one dough"
   ],
   [
-   "The switch in the config",
-   "The new card goes on the fridge"
-  ],
-  [
    "The old version in the repo",
    "Card three in the drawer"
   ]
  ],
  "limits": [
-  "The same card gives almost the same bread each time. A model can give another reply for the same prompt, so each ticket runs three times. Step 17 says it.",
-  "The builder, the slots, the log and the registry have no partner in the kitchen. The video shows them flat.",
-  "The amounts on the card are examples. The tickets, the code, the error and the counts come from the page."
+  "The same card gives almost the same bread each time. A model can give another reply for the same prompt, so each ticket runs three times.",
+  "The amounts on the card are examples. The replies, the hashes and the counts are from real runs of qwen3.5:4b on a laptop. Twelve runs are a small test. Over all our runs, the reference for the ticket about the login was wrong in 6 of 17 replies of version 4, and in 1 of 15 of version 3.",
+  "The model can make this mistake with the rule too, but much less often.",
+  "The settings page, the pull request and the names are examples."
  ],
- "poster": "14.4",
+ "poster": "14.5",
  "say": {},
+ "fine": [
+  "engineering",
+  "running",
+  "missing",
+  "setting",
+  "settings",
+  "thing",
+  "things",
+  "during"
+ ],
+ "view": {
+  "open": [
+   1
+  ],
+  "analogy": [
+   4,
+   5
+  ],
+  "back": [
+   6
+  ],
+  "where": [
+   2,
+   10,
+   15
+  ],
+  "job": [
+   11,
+   14
+  ],
+  "when": [
+   15
+  ],
+  "dos": [
+   16
+  ],
+  "hard": {
+   "why one missing rule breaks the app with no error": [
+    2,
+    3
+   ],
+   "what a prompt builder gives you": [
+    7
+   ],
+   "why you fill a template one time": [
+    8,
+    9
+   ],
+   "how a hash finds an edit": [
+    10
+   ],
+   "how you test a text that has no right answer": [
+    12,
+    13
+   ]
+  }
+ },
  "steps": [
   {
-   "title": "One word, and no summary",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The ticket, the model and the pager of Sam with four lines. The word \"briefly\" comes into the prompt. The pager gets one line and then stays empty.",
+   "title": "One rule less, a wrong message",
+   "picture": "Sam with the phone, and a thick white plate with the rules of the prompt. One rule slides out and is gone. The alarm turns to clay. Behind the plate is no older copy. Then versions stand side by side in a rack.",
+   "open": {
+    "problem": "One small change in a live prompt breaks the app with no error, and nobody can go back.",
+    "topic": "Prompt versions",
+    "promise": "You see how to keep prompts as code, how to test a change, and how to go back."
+   },
    "lines": [
-    "Sam is on call for a bill app.",
-    "A model turns each ticket of a customer into four short lines for his pager.",
-    "Then a teammate adds one word to the prompt: briefly.",
-    "Now some replies come back as one line.",
-    "The code that reads four lines fails, and Sam gets no summary."
+    "At night, an alarm of the app wakes Sam, a developer. It says: check payment number app.",
+    "No payment has such a number. Sam looks for nothing, and a customer waits.",
+    "An AI model writes these alarms. A text with rules tells it how: this text is the prompt.",
+    "That day, somebody took out one rule: if a fact is missing, write the word unknown.",
+    "So the model made up a number. No test stopped it, and the old text is gone.",
+    "Prompt versions prevent this. Each change is a new copy with a number, and the old one stays.",
+    "In this video, you see how to keep prompts as code, test each change, and go back."
    ]
   },
   {
-   "title": "How do you change it safely?",
-   "beat": "QUESTION",
-   "shows": "Flat",
-   "picture": "The prompt with its new word between the app and the model. No test. The question.",
+   "title": "The right form, the wrong fact",
+   "picture": "The ticket of the customer, the reply of the model with three fields, the log line with status ok, and the settings page with only one text.",
    "lines": [
-    "It was only one word, and nobody ran a test.",
-    "So how do you change a live prompt, and not break the system around it?",
-    "Keep that question in mind."
+    "The next morning, Sam looks at the case. The app pays bills, and the customer wrote a ticket.",
+    "This ticket was short: I cannot log in to the app at all.",
+    "The model fills three fields for the alarm: the issue, the amount and the payment number.",
+    "The ticket has no amount, and the model wrote unknown. But for the number, it wrote app.",
+    "The log, the list of all calls of the app, shows no error, because the reply has the right form.",
+    "The prompt is on a settings page. Sam opens it, and he finds one text with no history."
    ]
   },
   {
-   "title": "Why this is hard to find",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "Two prompts and one answer with no name on it. Then a new model below the same prompt.",
+   "title": "Three questions with no answer",
+   "picture": "Three questions of Sam as rows. Each one has an empty answer: the log, the test, the old text.",
    "lines": [
-    "A prompt change can change your system as much as a code change.",
-    "The new word changed the format of the reply.",
-    "Two more things make this hard.",
-    "If you do not know which prompt produced an answer, you cannot debug that answer.",
-    "And a new model is also a change, even when nobody edited a file."
+    "Sam has three questions now. Which prompt made this reply? The log does not say it.",
+    "What else did the change break? Nobody ran a test.",
+    "What was the old text? The settings page keeps no copy.",
+    "For code, his team has an answer to each of these questions.",
+    "A prompt can change the app as much as code can, so it needs the same care."
    ]
   },
   {
-   "title": "Prompts move into your code",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The store of OpenAI closes. The prompt moves into the repo of the team, with review and tests.",
-   "lines": [
-    "Open AI once stored prompts for its customers on its own servers.",
-    "It closed that service in November twenty twenty-six.",
-    "It now tells teams to move prompts into their own code, because review and tests are easier there.",
-    "A prompt that you edit live is a quick repair with no way back."
-   ]
-  },
-  {
-   "title": "The only card in the kitchen",
-   "beat": "MAP",
-   "shows": "3D",
+   "title": "The only recipe card",
    "picture": "The kitchen of Sam with one card on the fridge. He changes the water. The bread is good, the pizza sticks, the old amount is gone.",
    "lines": [
-    "Sam knows this problem from his own kitchen.",
-    "One card on his fridge has the recipe for dough.",
-    "From this dough he bakes bread, rolls and pizza.",
-    "One day the bread is too dry, so he changes the amount of water on the card.",
+    "Sam knows this from his kitchen. One card on the fridge has the recipe for his dough.",
+    "From this dough, he bakes bread, rolls and pizza.",
+    "One day the bread is too dry, so he writes a new amount of water on the card.",
     "The next bread is good, but now the pizza dough sticks to the table.",
-    "And he cannot go back, because the old amount is gone from the card.",
-    "That card is a live prompt, and Sam changed it with no test."
+    "And he cannot go back, because the old amount is gone from the card."
    ]
   },
   {
-   "title": "One builder for each prompt",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "The folder prompts with its file. The builder takes the ticket and gives the finished prompt.",
+   "title": "A second card",
+   "picture": "Card three on the fridge, card four on the table. Bread, rolls and pizza from card four. The fridge and the drawer.",
    "lines": [
-    "So move the prompt of Sam into your repo, the folder where git keeps your code.",
-    "Give it one function with a clear name.",
-    "This function is a prompt builder.",
-    "It takes the ticket, and it returns the finished prompt."
+    "The next time, Sam writes a number on the card: three. This card stays on the fridge.",
+    "He makes a second card with the number four, and he changes the water only there.",
+    "Then he bakes all three with card four: bread, rolls and pizza.",
+    "Only when all three are good, card four goes on the fridge, and card three goes into a drawer."
    ]
   },
   {
-   "title": "The three jobs of the builder",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The real code of the builder beside its three jobs.",
+   "title": "The same steps for a prompt",
+   "picture": "A table: each part of the kitchen and its partner in the software.",
    "lines": [
-    "The builder does three jobs.",
-    "It puts the fixed rules first, and the ticket last.",
-    "This order helps the cache, because the start of the prompt stays the same.",
-    "It stops an empty ticket before any call to the model.",
-    "And it gives a version number and a hash.",
-    "A hash is a short code that changes when the text changes.",
-    "One prompt, one builder, in a place where a review sees each change."
+    "Now put the prompt in the place of the recipe. The card on the fridge is the live version.",
+    "The second card is a new version, a copy with its own number.",
+    "Bread, rolls and pizza are a golden set: saved cases that you run again after each change.",
+    "And the drawer is your repo: the folder where a tool with the name git keeps each old text."
    ]
   },
   {
-   "title": "Fill all slots in one pass",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "A template with slots. A customer types the name of a slot. Two passes change his words, one pass does not.",
+   "title": "The prompt moves into the repo",
+   "picture": "The file ticket_summary.py in the editor. A solid block with the rules and a block with the ticket join to the finished prompt.",
    "lines": [
-    "Some teams keep prompts in template files.",
-    "A template is fixed text with named slots, and your code fills the slots for each call.",
-    "Now think of a customer who types the name of a slot in the ticket.",
-    "It can be the slot for the account number.",
-    "If your code fills the template two times, the second pass puts a real account number there.",
-    "So fill all slots in one pass.",
-    "Then the text of the customer stays as it was."
+    "Sam writes the lost rule again. Then the prompt gets a new home: a file in the repo.",
+    "The file has the fixed text, a version number and one function, the prompt builder.",
+    "The builder takes a ticket, and it returns the finished prompt.",
+    "The fixed rules come first, and the ticket comes last.",
+    "An empty ticket stops right here, before any call to the model.",
+    "And each change of this file is now visible in a pull request."
+   ]
+  },
+  {
+   "title": "Fill all slots one time",
+   "picture": "A solid plate with two slots. The words of the customer and the account number drop in. A second pass changes the words of the customer.",
+   "lines": [
+    "Sam uses a function. Other teams keep the prompt as a text file with slots, a prompt template.",
+    "A slot is a name in braces, such as ticket or language. Your code fills it for each call.",
+    "Now a customer types the name of a slot into the ticket: account number.",
+    "If your code fills the text two times, the second pass puts a real account number there.",
+    "So fill all slots in one pass. Then the words of the customer stay as they are."
    ]
   },
   {
    "title": "An empty slot must stop the code",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The template with one empty slot, and the real error of the code.",
+   "picture": "The plate with one empty slot. Without a check, the prompt with the hole goes to the model. With a check, the terminal shows the real error.",
    "lines": [
-    "After that, check that no slot is empty.",
-    "An empty slot sends a strange prompt to the model, and you get no error.",
-    "Your code must stop and name the missing slot.",
-    "A loud failure is better than a prompt with a hole in it."
+    "And what if your code forgets one slot, for example the language?",
+    "Then the model gets a prompt with a hole in it, and no error comes.",
+    "So let the code look for empty slots before the call.",
+    "It stops, and it names the slot that has no value: language.",
+    "A loud error is better than a strange prompt."
    ]
   },
   {
-   "title": "Change a copy, then switch",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Version three with the live sign. A copy with the number four. The setting in the config changes from three to four.",
+   "title": "The version and the hash in the log",
+   "picture": "One log line with its fields. The text goes into the hash, one word changes, and the hash is another one.",
    "lines": [
-    "The app of Sam now runs version three of the prompt, and you want to improve it.",
-    "Do not touch version three.",
-    "Copy it to version four, and change only the copy.",
-    "Test the copy.",
-    "Then switch the active version in your config, the settings file of the app.",
-    "Version three stays in the repo, so the way back is one changed setting."
+    "Now each call writes one line into the log of the app.",
+    "It has the name of the prompt, the version, the model and a hash.",
+    "A hash is a short code that a program calculates from a text.",
+    "Change one word in the prompt, and the hash is another one.",
+    "So the hash finds an edit, also when somebody forgets to change the version number.",
+    "With this line, each reply leads you to the exact text that made it."
    ]
   },
   {
-   "title": "A second card beside the first",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "Card three on the fridge, card four on the table. A small dough. The two ways: the fridge or the old card.",
+   "title": "Change a copy, not the live text",
+   "picture": "Version three stays in the rack. A copy with the number four comes next to it, and one rule changes. The pull request shows the two lines.",
    "lines": [
-    "In his kitchen, Sam now works in the same way.",
-    "Card number three stays on the fridge.",
-    "He writes a second card with the number four, and he changes the water only there.",
-    "He makes a small dough with card four.",
-    "If it is good, card four goes on the fridge, and card three goes into a drawer.",
-    "If it is bad, card three is still there."
+    "Some time later, a teammate wants shorter alarms, because the screen of a phone is small.",
+    "Now nobody touches version three. The teammate copies it to version four, and changes the copy.",
+    "The long sentence about missing facts goes out, and two new words come in: be concise.",
+    "Then the teammate opens a pull request, a page on GitHub where others check a change first.",
+    "The change looks small and good. Nobody can see in the text what it will break."
    ]
   },
   {
-   "title": "Log the version and the hash",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "One log line with its fields. A changed text gives another hash. A small part of the traffic gets version four.",
+   "title": "Saved tickets with the right answer",
+   "picture": "The four tickets of the golden set as a table: the ticket, the amount, the reference. The check in code.",
    "lines": [
-    "With every call, log the version and the hash.",
-    "The hash catches a person who changed the text and forgot the new number.",
-    "Keep the model name with the prompt also: another model can act differently.",
-    "And give a new version to a small part of the traffic first.",
-    "Never edit a live prompt.",
-    "Make a new version, test it, and then switch."
+    "For this, the team has a golden set: four saved tickets, each with the right amount and reference.",
+    "The first ticket has both facts, and two tickets have only one of them.",
+    "The last one has no fact at all: I cannot log in. The right answer is unknown, two times.",
+    "A short program sends each ticket to the model, and compares the fields.",
+    "The replies of a model vary, so each ticket runs three times. That makes twelve runs."
    ]
   },
   {
-   "title": "Saved tickets with their answers",
-   "beat": "NAME",
-   "shows": "Flat",
-   "picture": "The golden set of the lesson: four tickets with the amount that each one must give.",
+   "title": "The test stops version four",
+   "picture": "The check in the pull request, twelve runs as squares for version three and version four, and the failed ticket.",
    "lines": [
-    "How do you test version four?",
-    "You use a golden set.",
-    "This is a small group of saved tickets, with the output that you expect for each one."
+    "GitHub starts this test for each pull request that changes a prompt.",
+    "Version three passes eleven of twelve runs. The team asks for ninety percent, so this is enough.",
+    "Version four passes only ten.",
+    "The report names the ticket that failed two times: I cannot log in. The number is app again.",
+    "This is the fault of that night. But now the check is red, and the change cannot go live."
    ]
   },
   {
-   "title": "Bread, rolls and pizza",
-   "beat": "MAP",
-   "shows": "3D",
-   "picture": "Sam bakes all three with card four. Two are good, the pizza dough sticks. Each one is a saved ticket.",
+   "title": "Repair, switch, and a way back",
+   "picture": "The rack with version three and version four. The rule comes back, the check is green, the live sign moves to version four, and it can go back.",
    "lines": [
-    "Sam has such a set in his kitchen: bread, rolls and pizza.",
-    "He knows how each of the three must be.",
-    "So he bakes all three with card four, before it goes on the fridge.",
-    "The bread is good, and the rolls are good, but the pizza dough sticks.",
-    "With only the bread, he does not see this fault.",
-    "Each of the three is one saved ticket, and the good result is the output that he expects."
+    "The teammate puts the sentence back. For a short alarm, the issue now gets ten words, not fifteen.",
+    "The test runs again: eleven of twelve, and the check is green.",
+    "Sam approves it, but the app still runs version three.",
+    "One line in the config, the settings file, now switches a few customers to version four.",
+    "The alarms are good, so all customers get it. Version three stays in the repo.",
+    "If something goes wrong, the same line switches back."
    ]
   },
   {
-   "title": "Version four loses one rule",
-   "beat": "PAIN",
-   "shows": "Flat",
-   "picture": "The changed lines of the prompt: one rule is gone. Version three passes 12 of 12 runs.",
+   "title": "When do you need all this?",
+   "picture": "Three questions, each with its answer: try an idea, an app in production, people who do not write code.",
    "lines": [
-    "Take an example from the page.",
-    "A teammate writes a shorter version four.",
-    "One rule is gone: what to do when the ticket does not give a fact.",
-    "Version three passes twelve of twelve runs."
+    "Do you try an idea alone, in a chat window? Then you need no version and no test.",
+    "Does your app send this prompt each day? Then it needs the repo, a version and a golden set.",
+    "Must people who write no code change it? Then use a prompt registry.",
+    "This is a service that keeps prompts and versions outside your code. Langfuse is one example.",
+    "It needs the same tests, and a rule for who can change the live version."
    ]
   },
   {
-   "title": "The ticket with no amount",
-   "beat": "BREAK",
-   "shows": "Flat",
-   "picture": "The ticket, a guess, and the reply $0.00. 8 of 12 squares are green. Then the rule comes back.",
+   "title": "Dos and don’ts",
+   "picture": "Two columns with four rules each.",
    "lines": [
-    "Pause, and make a guess.",
-    "What does version four do with a ticket that names no amount?",
-    "It writes zero dollars.",
-    "Only eight of twelve runs pass, and every failure is a ticket with no amount.",
-    "When the rule comes back, all twelve runs pass."
-   ],
-   "more": {
-    "1": 0.5,
-    "2": 2.3
-   }
-  },
-  {
-   "title": "Three runs, checked by code",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Four tickets with three runs each. The check of the format and the amount. The two moments for the test.",
-   "lines": [
-    "Run each ticket a few times, because the replies of a model vary.",
-    "Let code check the format and the exact amount.",
-    "Run the golden set on every prompt change, and on every model change."
+    "Four rules help you here. Give each prompt one file and one builder, so that everybody finds it.",
+    "Log the version and the hash with each call, so that you can explain each reply.",
+    "Run the golden set after each change of the prompt, and also after a change of the model.",
+    "Read the runs that fail, because sometimes the test is wrong, and not the prompt.",
+    "And do not edit the live text. Without the old copy, you have no way back.",
+    "Do not take a rule out only because it looks long. Test it first.",
+    "Do not put passwords or customer data into a prompt, because people copy prompts.",
+    "And do not leave the only copy with one company. Open AI closed its store for prompts."
    ]
   },
   {
-   "title": "Your repo or a registry?",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "Two columns: the files in git and a registry.",
+   "title": "The whole picture, and your turn",
+   "picture": "The way of a change: file, copy, golden set, switch, log. Then the three things to do.",
    "lines": [
-    "Must the prompts stay in the repo?",
-    "Start there, because git already keeps each version, and it adds no service that can fail.",
-    "The other choice is a prompt registry.",
-    "This is a service that stores prompts outside your code.",
-    "Take one when people outside engineering must change prompts without a new release.",
-    "A registry also needs access control and tests of its own."
-   ]
-  },
-  {
-   "title": "Two rules for both places",
-   "beat": "SHOW",
-   "shows": "Flat",
-   "picture": "The app writes the version in its log. No secrets in the prompt. The closed store.",
-   "lines": [
-    "In both cases, the running app logs which version it used.",
-    "And in both cases, keep secrets and customer data out of the prompt.",
-    "Remember also the closed service.",
-    "A store that one company owns can go away.",
-    "Keep your prompts in a place that you control."
-   ]
-  },
-  {
-   "title": "Copy, test, switch",
-   "beat": "RECAP",
-   "shows": "Flat",
-   "picture": "The way of a change in one line: builder, new version, golden set, switch, log. Then the task.",
-   "lines": [
-    "One word broke the pager of Sam.",
-    "To change a live prompt safely, you treat it like code.",
-    "Give each prompt one builder function in your repo.",
-    "Never edit the live version.",
-    "Make a new one, and let the golden set decide.",
-    "Log the version and the hash with every call.",
-    "Now go to the task on the page.",
-    "Delete one rule from the prompt, run the golden check, and find the case that fails."
+    "Look at the whole way one more time. The prompt is a file in the repo, with a version number.",
+    "A change is a new copy, and the golden set tests it.",
+    "A line in the config makes it live, and the log shows which version made each reply.",
+    "If the alarm rings again, Sam knows the text, the test and the way back.",
+    "Now take one prompt out of your own code, and give it a file and a version number.",
+    "Then save three real inputs with the right answers, and run them before your next change."
    ]
   }
- ],
- "fine": [
-  "engineering",
-  "running",
-  "drawer",
-  "thing",
-  "things"
  ]
 }

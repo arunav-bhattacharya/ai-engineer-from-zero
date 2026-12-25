@@ -6,13 +6,13 @@
    "title": "One ticket, two labels",
    "beats": [
     {
-     "text": "Grace writes to her bill app: a stranger changed her email, and she cannot log in."
+     "text": "A customer writes a ticket: a stranger changed the email, and the login fails."
     },
     {
-     "text": "The classifier sees a login problem, so her ticket waits with the lost passwords."
+     "text": "The classifier knows only the names of the labels, so it takes the login queue."
     },
     {
-     "text": "The right reply has two labels: the category fraud, and the priority high."
+     "text": "The reply that Helen wants has two labels: the category fraud, and the priority high."
     }
    ],
    "rule": [
@@ -29,16 +29,57 @@
      "say": "The prompt holds the rules, with one line for each of the seven categories."
     },
     {
-     "text": "The ticket of Grace fits two of them, the login problem and the fraud."
+     "text": "This ticket fits two of them, the login problem and the fraud."
     },
     {
-     "text": "One rule decides it: when a ticket fits fraud and another category, fraud wins."
+     "text": "One rule decides it: fraud wins over each other category."
     }
    ],
    "rule": [
     "warn",
     "Watch out",
     "A missed fraud case costs the customer money."
+   ]
+  },
+  {
+   "title": "Test with known answers",
+   "beats": [
+    {
+     "text": "Your code takes the JSON out of each reply, and it drops the thinking.",
+     "say": "Your code takes the J SON out of each reply, and it drops the thinking."
+    },
+    {
+     "text": "A label outside the set, such as billing, counts as wrong."
+    },
+    {
+     "text": "Then your code compares each label with the gold label that a person chose."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "A test ticket never stands in the prompt."
+   ]
+  },
+  {
+   "title": "Count fraud alone",
+   "beats": [
+    {
+     "text": "Three of the test tickets are fraud: 6, 11 and 20.",
+     "say": "Three of the test tickets are fraud: six, eleven and twenty."
+    },
+    {
+     "text": "With only the names of the labels, ticket 11 gets lost.",
+     "say": "With only the names of the labels, ticket eleven gets lost."
+    },
+    {
+     "text": "With the rules, the model catches all three."
+    }
+   ],
+   "rule": [
+    "warn",
+    "Watch out",
+    "The same accuracy can hide a lost fraud ticket."
    ]
   },
   {
@@ -64,43 +105,23 @@
    ]
   },
   {
-   "title": "Score every reply",
+   "title": "Is a small gap luck?",
    "beats": [
     {
-     "text": "Your code takes the JSON out of each reply, and it drops the thinking.",
-     "say": "Your code takes the J SON out of each reply, and it drops the thinking."
-    },
-    {
-     "text": "A label outside the set, such as billing, counts as wrong."
-    },
-    {
-     "text": "Then your code compares each label with the gold label that a person chose."
-    }
-   ],
-   "rule": [
-    "next",
-    "Rule",
-    "Count the caught fraud tickets on their own."
-   ]
-  },
-  {
-   "title": "Read the misses first",
-   "beats": [
-    {
-     "text": "One prompt gets 17 of 20 tickets right, and another one gets 16.",
-     "say": "One prompt gets seventeen of twenty tickets right, and another one gets sixteen."
+     "text": "The prompt with examples gets 19 tickets right, and the prompt with rules only gets 18.",
+     "say": "The prompt with examples gets nineteen tickets right, and the prompt with rules only gets eighteen."
     },
     {
      "text": "The gap is one ticket, so it can be luck."
     },
     {
-     "text": "So read each miss, and repair the rule, the example or the label behind it."
+     "text": "A larger test set makes the answer clear."
     }
    ],
    "rule": [
-    "next",
-    "Rule",
-    "Read the misses before you read the score."
+    "tip",
+    "Tip",
+    "Compare ticket by ticket, not only the two scores."
    ]
   },
   {
@@ -114,13 +135,32 @@
      "text": "A bad reply gets one more try, and then a person takes the ticket."
     },
     {
-     "text": "And the ticket of Grace now gets the right label, fraud, with a high priority."
+     "text": "And the ticket about the changed email now gets the label fraud, with a high priority."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
     "A schema guarantees the shape. It cannot guarantee the right label."
+   ]
+  },
+  {
+   "title": "When to use a classifier",
+   "beats": [
+    {
+     "text": "An error code needs no model, because normal code can find it."
+    },
+    {
+     "text": "With thousands of labeled texts, a small trained model is faster."
+    },
+    {
+     "text": "For messy text and rules that change, send the rules and the ticket to a model."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Take the simplest tool that reads your text well enough."
    ]
   }
  ]

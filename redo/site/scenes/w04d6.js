@@ -1,5 +1,5 @@
-/* w04d6 · Cutting hallucination in one picture: the stage is the map of the page. Six steps, with the names and the order of the six
-   parts (content/w04d6.tour.json). The code is the hub with four arms: Helen (-U), the model (U), and two places whose object changes.
+/* w04d6 · Cutting hallucination in one picture: the stage is the map of the page. Eight steps, with the names and the order of the eight
+   parts (content/w04d6.tour.json). The code is the hub with four arms: the customer (-U), the model (U), and two places whose object changes.
    src (V): the costs, the sources, the tool or the test set. chk (-V): the tribunal, a person, the quote check, the schema or the score. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -8,35 +8,37 @@
     wide: { viewBox: [-266, -198, 492, 362], edge: [-256, 216], app: [-22, -42], cust: [-190, -126], chk: [146, -126], llm: [146, 42], src: [-190, 42], ask: [-88, -160, 150, 'bl'], bot: [130, -18, 150, 'br'] },
     phone: { viewBox: [-180, -206, 360, 400], edge: [-174, 174], app: [-3, -14], cust: [-129, -77], chk: [123, -77], llm: [123, 49], src: [-129, 49], ask: [-92, -150, 140, 'bl'], bot: [108, -34, 118, 'br'] }
   };
-  var STEPS = ['A sure but made-up answer', 'The company pays for it', 'Sources, and a way out', 'Check each quote in code', 'Exact values from your systems', 'Count the wrong answers']
+  var STEPS = ['An answer with no source', 'The company pays for it', 'Why a model guesses', 'Sources, and a way out', 'Check each quote in code', 'Exact values from your systems', 'Count the wrong answers', 'When to check, and dos and don’ts']
     .map(function (t, i, a) { return { t: t, short: a[i + 1] || '', sec: i }; });
-  var NB = [3, 3, 3, 3, 3, 4];
-  // ca: Helen and the code, al: the code and the model, sa: the source and the code, ck: the code and the check
-  var HOT = [[['ca'], ['al'], ['al', 'ca']], [['al'], ['ck', 'sa'], ['ca']], [['sa', 'al'], ['al', 'ca'], ['ck']], [['al'], ['sa', 'ck'], ['ck']], [['al'], ['sa', 'al'], ['ck']], [['sa', 'al'], ['ck'], ['al'], ['ca']]];
-  var HI = [[['cust'], ['llm'], ['llm']], [['llm'], ['src'], ['app']], [['src'], ['llm'], ['chk']], [['llm'], ['chk', 'src'], ['chk']], [['llm'], ['src'], ['chk']], [['src'], ['chk'], ['llm'], ['chk']]];
+  var NB = [3, 3, 3, 3, 3, 3, 4, 3];
+  // the state of the drawing for each step: 0 to 5 are the older ones, 6 is "Why a model guesses", 7 is "When to check". The lists under this line have the order of the states
+  var MAP = [0, 1, 6, 2, 3, 4, 5, 7];
+  // ca: the customer and the code, al: the code and the model, sa: the source and the code, ck: the code and the check
+  var HOT = [[['ca'], ['al'], ['al', 'ca']], [['al'], ['ck', 'sa'], ['ca']], [['sa', 'al'], ['al', 'ca'], ['ck']], [['al'], ['sa', 'ck'], ['ck']], [['al'], ['sa', 'al'], ['ck']], [['sa', 'al'], ['ck'], ['al'], ['ca']], [['ca', 'al'], ['al'], ['al', 'ca']], [['ca'], ['sa', 'ck'], ['al']]];
+  var HI = [[['cust'], ['llm'], ['llm']], [['llm'], ['src'], ['app']], [['src'], ['llm'], ['chk']], [['llm'], ['chk', 'src'], ['chk']], [['llm'], ['src'], ['chk']], [['src'], ['chk'], ['llm'], ['chk']], [['src'], ['llm'], ['cust']], [['cust'], ['src', 'chk'], ['app']]];
   // the kind, the name and the first beat of the two places
-  var SRC = [['docs', 'Fee policy', 1], ['coins', 'The cost', 1], ['docs', 'Sources', 0], ['docs', 'Sources', 0], ['tool', 'Fee lookup', 1], ['docs', 'Test set', 0]];
-  var CHK = [null, ['scales', 'Tribunal', 1], ['person', 'A person', 2], ['gate', 'Quote check', 0], ['gate', 'Schema', 2], ['form', 'Score', 1]];
+  var SRC = [['docs', 'Fee policy', 1], ['coins', 'The cost', 1], ['docs', 'Sources', 0], ['docs', 'Sources', 0], ['tool', 'Fee lookup', 1], ['docs', 'Test set', 0], ['docs', 'Fee policy', 0], ['docs', 'Sources', 1]];
+  var CHK = [null, ['scales', 'Tribunal', 1], ['person', 'A person', 2], ['gate', 'Quote check', 0], ['gate', 'Schema', 2], ['form', 'Score', 1], null, ['gate', 'Quote check', 1]];
 
   function scene(s, b, phone) {
-    if (b == null || b >= NB[s]) b = NB[s] - 1;
+    if (b == null || b >= NB[s]) b = NB[s] - 1; var real = s; s = MAP[s];
     var F = FORM[phone ? 'phone' : 'wide'], hi = {}, at = function (k) { return b >= k; }, now = function (k) { return b === k; };
     HI[s][b].forEach(function (k) { hi[k] = true; });
     var g = function (kind, k) { return G[kind](F[k][0], F[k][1]); }, src = SRC[s] && at(SRC[s][2]) ? SRC[s] : null, chk = CHK[s] && at(CHK[s][2]) ? CHK[s] : null;
     var O = { cust: g('person', 'cust'), app: g('app', 'app'), llm: g('model', 'llm') };
     if (src) O.src = g(src[0], 'src'); if (chk) O.chk = g(chk[0], 'chk');
     var link = function (id, a, z, heads) { return O[a] && O[z] ? D.Connect(O[a], O[z], { id: id, heads: heads || 'both', variant: HOT[s][b].indexOf(id) >= 0 ? 'solid' : 'dashed' }).svg : ''; };
-    var links = link('ca', 'cust', 'app') + link('al', 'app', 'llm') + (s ? link('sa', s === 1 ? 'app' : 'src', s === 1 ? 'src' : 'app', s === 4 ? 'both' : 'end') : '') + link('ck', 'app', 'chk', 'end');
-    var bad = s === 0 && at(1) || s === 1 && b === 0 || s === 3 && at(2) || s === 4 && (b === 0 || b === 2) || s === 5 && b === 2;
+    var links = link('ca', 'cust', 'app') + link('al', 'app', 'llm') + (s && s !== 6 ? link('sa', s === 1 ? 'app' : 'src', s === 1 ? 'src' : 'app', s === 4 ? 'both' : 'end') : '') + link('ck', 'app', 'chk', 'end');
+    var bad = s === 0 && at(1) || s === 1 && b === 0 || s === 3 && at(2) || s === 4 && (b === 0 || b === 2) || s === 5 && b === 2 || s === 6 && at(1);
     var x = O.src, y = O.chk, ents = (!y ? '' : y && chk[0] === 'scales' ? D.Scales({ x: y.x, y: y.y, tilt: 1, enter: now(1) }) :
         chk[0] === 'person' ? D.Person({ x: y.x, y: y.y, role: 'agent', face: 'left', highlight: hi.chk, enter: now(2) }) :
-        chk[0] === 'gate' ? D.Gate({ x: y.x, y: y.y, state: s === 3 && b < 2 ? 'open' : 'closed', highlight: hi.chk, enter: s === 4 }) :
+        chk[0] === 'gate' ? D.Gate({ x: y.x, y: y.y, state: s === 3 && b < 2 || s === 7 ? 'open' : 'closed', highlight: hi.chk, enter: s === 4 || s === 7 && now(1) }) :
         D.Form({ x: y.x, y: y.y, title: 'Score', rows: [{ label: 'correct', mark: 'ok' }, { label: 'abstain' }, { label: 'wrong', mark: 'bad' }], highlight: hi.chk, enter: now(1) })) +
       D.App({ x: O.app.x, y: O.app.y, highlight: hi.app }) + D.Model({ x: O.llm.x, y: O.llm.y, mat: bad ? 'orange' : 'blue', highlight: hi.llm, glow: hi.llm }) +
-      (!x ? '' : src[0] === 'tool' ? D.Tool({ x: x.x, y: x.y, highlight: hi.src, enter: now(1) }) : src[0] === 'coins' ? D.Coins({ x: x.x, y: x.y, highlight: hi.src, enter: now(1) }) : D.Docs({ x: x.x, y: x.y, dim: s === 0, highlight: hi.src, enter: s === 0 ? now(1) : s !== 3 && now(0) })) +
+      (!x ? '' : src[0] === 'tool' ? D.Tool({ x: x.x, y: x.y, highlight: hi.src, enter: now(1) }) : src[0] === 'coins' ? D.Coins({ x: x.x, y: x.y, highlight: hi.src, enter: now(1) }) : D.Docs({ x: x.x, y: x.y, dim: s === 0 || s === 6, highlight: hi.src, enter: s === 0 || s === 7 ? now(1) : s !== 3 && now(0) })) +
       D.Person({ x: O.cust.x, y: O.cust.y, role: 'customer', cut: 'bob', glasses: true, hair: '#C3C6CB', shirt: '#7C93A3', wears: 'cardigan', skin: 'light', face: 'right', highlight: hi.cust });
     var nm = function (k, text) { return O[k] ? P({ x: O[k].x, y: G.under(O[k]), text: text, tone: hi[k] ? 'mint' : 'plain' }) : ''; };
-    var over = nm('cust', 'Helen') + nm('app', 'Your code') + nm('llm', s === 1 ? 'A chatbot' : 'The model') + nm('src', src && src[1]) + nm('chk', chk && chk[1]);
+    var over = nm('cust', 'Customer') + nm('app', 'Your code') + nm('llm', s === 1 ? 'A chatbot' : 'The model') + nm('src', src && src[1]) + nm('chk', chk && chk[1]);
     var pk = '', anims = [];
     var say = function (k, text, tone, from) { var w = F[k]; return S({ x: w[0], y: w[1], text: text, tone: tone, tail: w[3], max: w[2], hold: phone, enter: now(from) }); };
     // a note stands under the name of its object; on the phone, the two upper objects have it over them
@@ -57,7 +59,7 @@
     if (s === 1) {
       over += note('llm', 'false promise', 'danger', 0);
       if (at(1)) over += note('src', 'about 650 dollars', 'danger', 1) + note('chk', 'the airline pays', 'sand', 1);
-      if (at(2)) over += note('app', 'your promise too', 'sand', 2);
+      if (at(2)) over += note('app', 'the same risk', 'sand', 2);
       if (now(0)) go('al', 'a', 'poison', { back: true });
       if (now(1)) { go('ck', 'c', 'msg'); go('sa', 'd', 'heavy', { delay: 1000 }); }
       if (now(2)) go('ca', 'a2', 'back', { back: true });
@@ -96,9 +98,24 @@
       if (now(2)) go('al', 'a', 'poison', { back: true });
       if (now(3)) go('ca', 'a', 'back', { back: true });
     }
+    if (s === 6) {
+      over += note('src', 'missing', 'danger', 0);
+      if (at(1)) over += note('llm', 'a price is likely', 'sand', 1);
+      if (at(2)) over += say('bot', '$29', 'bad', 2) + note('app', 'no error', 'danger', 2);
+      if (now(0)) { go('ca', 'q', 'req'); go('al', 'q2', 'req', { delay: 1000 }); }
+      if (now(2)) { go('al', 'a', 'poison', { back: true }); go('ca', 'a2', 'poison', { back: true, delay: 1000 }); }
+    }
+    if (s === 7) {
+      if (b === 0) over += note('cust', 'you read it', 'mint', 0);
+      if (at(1)) over += note('src', 'a rule, a fee', 'violet', 1) + note('chk', 'each quote', 'mint', 1);
+      if (at(2)) over += note('app', 'the amount: your system', 'sand', 2);
+      if (now(0)) go('ca', 'a', 'back', { back: true });
+      if (now(1)) { go('sa', 'd', 'msg'); go('ck', 'c', 'back', { delay: 1000 }); }
+      if (now(2)) go('al', 'd2', 'back');
+    }
     return { links: links, ents: ents, packets: pk, over: over, anims: anims,
-      label: 'The map of the lesson. ' + STEPS[s].t + '. Helen asks about a late fee, your code calls the model, and the answer comes back through your code. ' +
-        ['The prompt has no fee policy, and the model makes up a fee of $29.', 'A chatbot made a false promise, and a tribunal made the company pay.', 'With sources, the answer is $30. For a question about euros, a person takes over.', 'The code looks for each quote in the sources, and blocks an answer with a quote that is not there.', 'A tool gives the real fee, and a schema blocks an invented label.', 'A test set gives three counts: correct, abstained and wrong.'][s] };
+      label: 'The map of the lesson. ' + STEPS[real].t + '. A customer asks about a late fee, your code calls the model, and the answer comes back through your code. ' +
+        ['The prompt has no fee policy, and the model makes up a fee of $29.', 'A chatbot made a false promise, and a tribunal made the company pay.', 'With sources, the answer is $30. For a question about euros, a person takes over.', 'The code looks for each quote in the sources, and blocks an answer with a quote that is not there.', 'A tool gives the real fee, and a schema blocks an invented label.', 'A test set gives three counts: correct, abstained and wrong.', 'The place for the fee policy is empty, the model takes a likely word, a price, and nothing marks it as a guess.', 'A person reads a draft, sources and a quote check protect a rule, and an amount comes from your system.'][s] };
   }
   window.LESSON_STAGE = { id: 'w04d6', title: 'Cutting hallucination', level: 'Beginner',
     legend: [['question', '#f3b47f'], ['checked answer', '#9fd28f'], ['sources', '#efb041', 1], ['made up', '#e5534b', 1]],

@@ -1,120 +1,90 @@
-/* Steps 11 to 20: the people and the app, the check of quotes, exact values, two more checks, the three counts, the quiz, the rules. */
+/* Steps 9 to 16: the way out, the quote, the check, the tool, the three counts, when, dos and don'ts, the whole picture. */
 (function () {
-  var S = KIT.S, k = KIT, t = k.w3, part = k.part, text = k.text, label = k.label, draw = k.draw, NAVY = k.NAVY, GREEN = k.GREEN, B = t.B, KP = t.KP, L = t.L, tok = k.tok, X = 96;
+  var k = KIT, S = k.S, t = k.w3, w = k.work, h = k.hw, C2 = k.tokd, part = k.part, text = k.text, label = k.label, NAVY = k.NAVY, GREEN = k.GREEN, BAD = k.BAD, B = t.B, KP = w.KP, X = 96;
+  var L = function (b, q, d) { return Math.max(0, k.when(b, q, 0) + (d || 0)); }, bold = t.bold;
 
-  // step 11: people at the left, the app at the right
+  // step 9: the exact words, and what the code does with them
+  S[9] = function () {
+    var s = '', PX = 88, M = 380, MW = 804, U = MW - 24;
+    s += w.phone(PX, 106, 250, { on: 0 }, { name: 'Support bot' }) + w.chat(PX, 106, 250, [{ me: 1, t: 'Can I pay in euros?', o: { on: 1, now: ['1@euros'], wait: '@pay' } }, { t: 'I don’t have that information.', o: { on: 4, now: ['4@way'], wait: '@model' } }, { t: 'A person will help you.', o: { on: 5, now: ['5@person'], wait: '@person' } }]);
+    s += w.card(M, 108, 380, ['The sources', 'late-fees, autopay'], { on: 1, wait: 0 }) + part(k.cross(M + 420, 134) + text(M + 446, 142, 'Nothing about euros', { s: bold + ';fill:' + BAD }), KP({ on: 2, wait: '@anything' })) + w.txt(M + 408, 182, 'The model can guess again', { on: 2, wait: '@guess' });
+    s += w.ide(M, 232, MW, 164, 'prompt.txt', { on: 3, now: ['3@words'], wait: 0 }) + w.src(M + 12, 314, U, 5, 'If the sources do not answer the question, reply exactly:', { on: 3, wait: '@exact' }, 'add') + w.src(M + 12, 354, U, 6, C2.s('"I don’t have that information."'), { on: 3, now: ['3@information'], wait: '@have' }, 'add');
+    s += w.block(M, 452, 190, 70, 'Your code', '#DCE5F4', '#8DA3C4', { on: 5, now: ['5@code'], wait: '@code' }, 'code') + w.ar('M580,474 C640,474 640,450 704,450', [716, 450], { on: 5, wait: '@sends' }) + w.block(728, 418, 230, 64, 'A person', '#EDF3EC', '#7FA487', { on: 5, now: ['5@person'], wait: '@person' }) + w.ar('M580,502 C640,502 640,544 704,544', [716, 544], { on: 6, wait: '@writes' }) + w.block(728, 512, 230, 64, 'Log', '#EEF2FA', '#8DA3C4', { on: 6, now: ['6@log'], wait: '@log' }, 'doc');
+    s += w.ltag('Missing page: euros', 728, 616, { on: 7, now: ['7@missing'], wait: '@shows' });
+    return { s: s, dy: 2 };
+  };
+
+  // step 10: the quote first, then the answer
+  S[10] = function () {
+    var s = '', W = 1088, U = W - 24, y = function (i) { return 190 + i * 40; };
+    s += w.ide(X, 108, W, 226, 'reply.json', { on: 0, now: ['3@json'] }) + w.src(X + 12, y(0), U, 1, '{ ' + C2.s('"quotes"') + ': [' + C2.s('"A late fee of $30 applies after the due date."') + '],', { on: 2, now: ['2@sentence', '4@quote'], wait: '@first' }) + w.src(X + 12, y(1), U, 2, '  ' + C2.s('"answer"') + ': ' + C2.s('"The late fee is $30."') + ' }', { on: 2, now: ['2@answer', '5@answer'], wait: '@answer' });
+    s += w.ltag('JSON: a text with named fields', 820, 366, { on: 3, now: ['3@fields'], wait: '@text' }) + w.note(X, 368, 'Example reply', { on: 2, wait: '@first' });
+    s += w.txt(214, 424, '1. The quote', { on: 4, wait: '@quote' }, { a: 'middle', s: bold }) + w.txt(640, 424, 'The same words', { on: 4, wait: '@sentence' }, { a: 'middle', s: bold }) + w.txt(1050, 424, '2. The answer', { on: 5, wait: '@answer' }, { a: 'middle', s: bold });
+    s += w.ar('M344,496 H436', [448, 496], { on: 4, wait: '@sentence' }) + w.ar('M832,496 H918', [930, 496], { on: 5, wait: '@after' }, GREEN) + w.ltag('A quote can be invented too', X, 604, { on: 7, now: ['7@invented'], wait: '@quote' }) + w.ltag('Copy first, then answer', 520, 604, { on: 6, now: ['6@copy'], wait: '@copy' });
+    var D = k.blocks('q10', [{ k: 'q', t: 'fee of $30', w: 220, h: 84, c: 'sky', fs: 28, d: 56, p: { x: 214, y: 496 }, b: 4, at: L(4, '@quote'), way: 'drop', up: 80, hop: [[6, L(6, '@copy')], [7, L(7, '@quote')]] }, { k: 's', t: 'Source: late-fees', w: 340, h: 84, c: 'sand', fs: 28, d: 56, p: { x: 640, y: 496 }, b: 4, at: L(4, '@sentence', -200), way: 'side', dx: 200, hop: [[6, L(6, '@words')]] }, { k: 'a', t: '$30', w: 220, h: 84, c: 'blue', fs: 40, d: 56, p: { x: 1050, y: 496 }, b: 5, at: L(5, '@answer'), way: 'drop', up: 80, hop: [[6, L(6, '@builds')]] }], { on: 0 }, [2400, '50% 60%']);
+    return { s: s + D.s, go: D.all(7) };
+  };
+
+  // step 11: the check, and the test with three replies
   S[11] = function () {
-    var s = t.txt(230, 146, 'At the newspaper', { on: 0 }, B) + t.txt(746, 146, 'In your app', { on: 1, wait: '@app' }, B);
-    [['Reporter', 'The model', 2, '@reporter', '@model', 'model', draw('Figure', 160, 246, 1.05, t.REP)], ['Papers of the bus company', 'Your sources', 3, '@papers', '@sources', 'data', draw('PaperPile', 160, 330, 1.3, { n: 5 })], ['Words of the editor', 'The rules in your prompt', 4, '@editor', '@rules', 'chat', draw('Figure', 160, 446, 1.05, t.EDI)], ['Fact checker', 'Your code', 5, '@checker', '@code', 'code', draw('Figure', 160, 546, 1.05, t.FAC)]].forEach(function (q, i) {
-      var y = 212 + i * 100;
-      s += part(q[6], KP({ on: 0 })) + part('<rect class="hl" x="216" y="' + (y - 28) + '" width="330" height="56" rx="10"/>' + text(230, y + 8, q[0]), KP({ on: 0, now: [q[2] + q[3]] })) + t.right(566, 680, y, { on: q[2], wait: q[4] });
-      s += part('<rect class="hl" x="690" y="' + (y - 36) + '" width="440" height="72" rx="13"/><rect class="sheet" x="696" y="' + (y - 30) + '" width="428" height="60" rx="11"/>' + k.icon(q[5], 728, y, 1.1) + text(760, y + 8, q[1], B), KP({ on: q[2], now: [q[2] + q[4]].concat(i === 3 ? ['7@code'] : []), wait: q[4] }));
-    });
-    s += t.ltag('He usually knows when he invents', 216, 604, { on: 6, now: ['6@knows'], wait: '@usually' }) + t.ltag('It often does not know', 696, 604, { on: 7, now: ['7@model'], wait: '@model' });
+    var s = '', W = 560, U = W - 24, y = function (i) { return 188 + i * 38; }, R = 684, RW = 500, K = C2.k, f = C2.f;
+    s += w.ide(X, 108, W, 318, 'verify.py', { on: 0, now: ['1@code'] }, 'Python');
+    [K('def') + ' ' + f('verify') + '(quotes, answer):', '    text = ' + f('small') + '(SOURCES)', '    ' + K('for') + ' quote ' + K('in') + ' quotes:', '        ' + K('if') + ' ' + f('small') + '(quote) ' + K('not in') + ' text:', '            ' + K('return') + ' WAY_OUT', '    ' + K('return') + ' answer'].forEach(function (q, i) { s += w.src(X + 12, y(i), U, i + 1, q, { on: 0, now: [['1@checks'], ['2@small'], ['2@looks'], ['2@quote', '4@missing'], ['4@blocks'], ['3@sees']][i] }); });
+    s += w.note(X, 460, 'Short form of the code. The page has the full file.', { on: 1, wait: 0 });
+    s += w.block(X, 500, 270, 70, 'The customer', '#EDF3EC', '#7FA487', { on: 3, now: ['3@customer'], wait: '@customer' }) + w.block(X + 290, 500, 270, 70, 'The way out', '#F6E9E3', '#C07F6E', { on: 4, now: ['4@way'], wait: '@sends' }) + w.txt(X + 135, 606, 'each quote is there', { on: 3, wait: '@there' }, { a: 'middle', c: 'k' }) + w.txt(X + 425, 606, 'one is missing', { on: 4, wait: '@missing' }, { a: 'middle', c: 'k' });
+    s += w.term(R, 108, RW, 232, 'Terminal of Victor', { on: 5, now: ['5@tests'], wait: '@tests' }) + w.cmd(R + 12, 188, RW - 24, '$ python try_verify.py', { on: 5, wait: '@three' }) + w.cmd(R + 12, 226, RW - 24, 'real quote      -&gt; verified', { on: 6, now: ['6@real'], wait: '@real' }) + w.cmd(R + 12, 264, RW - 24, 'invented quote  -&gt; blocked', { on: 6, now: ['6@invented'], wait: '@invented' }, 1) + w.cmd(R + 12, 302, RW - 24, 'reworded quote  -&gt; blocked', { on: 7, now: ['7@blocked'], wait: '@third' }, 1);
+    s += w.paper(R, 372, RW, 198, 'Same meaning, other words', '#5B7195', { on: 7, now: ['7@words'], wait: '@other' }) + w.txt(R + 24, 470, 'A late fee of $30 applies …', { on: 7, wait: '@other' }) + w.ok(R + RW - 34, 462, { on: 7, wait: '@other' }) + w.txt(R + 24, 524, 'A $30 late fee applies when …', { on: 7, wait: '@meaning' }) + w.no(R + RW - 34, 516, { on: 7, wait: '@blocked' });
+    s += w.ltag('Short, exact quotes', R, 610, { on: 8, now: ['8@exact'], wait: '@short' });
     return { s: s };
   };
 
-  // step 12: the reply with quotes, the search, two ends
+  // step 12: the lookup, and the setting that does not help
   S[12] = function () {
-    var s = '', W = 560;
-    s += t.code(X, 112, W, 'The reply of the model', [['{', 0], ['"quotes": [', 2, ['2@quotes'], '@quotes'], [' ' + tok.s('"A late fee of $30 applies"') + '],', 2, ['2@quotes', '3@quote'], '@quotes'], ['"answer":', 2, ['2@answer'], '@answer'], [' ' + tok.s('"The late fee is $30."'), 2, ['2@answer'], '@answer'], ['}', 0]], { on: 0 }, { c: t.PLUM, rows: 36 });
-    s += t.paper(744, 112, 440, 296, 'The sources', t.TEAL, { on: 0, now: ['1@sources', '3@sources'] }) + part('<rect class="hl" x="756" y="188" width="416" height="42" rx="8"/>' + text(770, 217, 'A late fee of $30 applies'), KP({ on: 0, now: ['3@searches', '4@quote'] })) + t.txt(770, 251, 'if the minimum payment is not', { on: 0 }) + t.txt(770, 285, 'received by the due date.', { on: 0 }) + part('<path d="M770,320 h360 M770,346 h390 M770,372 h240" stroke="#D3D8E3" stroke-width="5" stroke-linecap="round"/>', KP({ on: 0 }));
-    s += t.right(670, 730, 209, { on: 3, wait: '@searches' }) + t.tag('Your code searches', 830, 440, { on: 3, now: ['3@code'], wait: '@code' });
-    s += t.ok(X + 14, 500, { on: 4, wait: '@each' }) + t.txt(X + 40, 508, 'Each quote is there', { on: 4, wait: '@each' }) + t.right(X + 262, X + 330, 500, { on: 4, wait: '@sees' }) + t.msg(X + 350, 476, ['The late fee is $30.'], { on: 4, now: ['4@helen'], wait: '@sees' }, { fill: '#E1ECE2' });
-    s += t.no(X + 14, 582, { on: 5, wait: '@one' }) + t.txt(X + 40, 590, 'One is not there', { on: 5, wait: '@one' }) + t.right(X + 262, X + 330, 582, { on: 6, wait: '@gets' }) + t.msg(X + 350, 558, ["I don't have that information."], { on: 6, now: ['6@honest'], wait: '@gets' }) + t.tag('Blocked', 890, 582, { on: 5, now: ['5@blocks'], wait: '@blocks' });
-    s += t.pers('Helen', 1100, 590, 1.4, { on: 0, now: ['4@helen', '6@helen'] }, { pose: 'phone', flip: 1 });
-    return { s: s };
+    var s = '', PX = 88;
+    s += w.phone(PX, 106, 250, { on: 0 }, { name: 'Support bot' }) + w.chat(PX, 106, 250, [{ me: 1, t: 'How much do I owe?', o: { on: 1, now: ['1@owe'], wait: '@how' } }, { t: 'You owe $84.20.', o: { on: 4, now: ['4@sentence'], wait: '@sentence' } }]);
+    s += part(k.cross(414, 134) + text(440, 142, 'In no help page', { s: bold + ';fill:' + BAD }), KP({ on: 2, wait: '@help' })) + w.txt(700, 142, 'Different for each customer', { on: 2, wait: '@different' });
+    s += w.net(464, 268, .78, 'm12', { on: 3, now: ['3@model', '4@model'], wait: 0 }, 'Model') + w.ar('M540,250 H640', [652, 250], { on: 3, wait: '@ask' }) + w.ar('M652,292 H552', [540, 292], { on: 4, wait: '@amount' }, GREEN, { a: 180 }) + w.block(666, 236, 236, 74, 'get_balance', '#DCE5F4', '#8DA3C4', { on: 3, now: ['3@tool', '3@function'], wait: '@tool' }, 'code') + w.ar('M912,258 H960', [972, 258], { on: 4, wait: '@reads' }) + w.ar('M972,290 H924', [912, 290], { on: 4, wait: '@amount' }, GREEN, { a: 180 }) + w.block(984, 236, 200, 74, 'Database', '#F6E9E3', '#A06353', { on: 4, now: ['4@database'], wait: '@reads' }, 'data');
+    s += w.tag('A tool: a function in your code', 784, 352, { on: 3, now: ['3@tool'], wait: '@function' }) + w.note(1184, 360, 'Example amount', { on: 4, wait: '@amount' }, 'end');
+    s += w.paper(400, 408, 784, 200, 'The setting: temperature 0', '#C07F6E', { on: 5, now: ['5@temperature'], wait: '@setting' }) + w.txt(426, 506, 'Less random words', { on: 5, wait: '@less' });
+    [0, 1, 2, 3].forEach(function (i) { s += w.block(426 + i * 136, 532, 122, 52, '$29', '#F6E9E3', '#C07F6E', { on: 6, now: [], wait: L(6, '@same') + i * 220 }); });
+    s += w.no(996, 558, { on: 6, wait: '@not' }) + w.txt(1022, 566, 'Still wrong', { on: 6, wait: '@wrong' }, { s: bold + ';fill:' + BAD });
+    return { s: s, dy: 2, go: { 3: function (mv) { k.pulse('m12', mv, [L(3, '@ask')]); } } };
   };
 
-  // step 13: exact and changed words. Results of try_verify.py on the page
+  // step 13: three boxes of glass for the replies, and the two models of the quiz
   S[13] = function () {
-    var s = '', W = 1088;
-    s += t.txt(X, 144, 'The source', { on: 0 }, B) + t.sheet(X, 162, W, 62, { on: 0 }) + t.txt(X + 24, 201, 'A late fee of $30 applies if the minimum payment is not received by the due date.', { on: 0 });
-    s += t.txt(X, 280, 'The quote of the model', { on: 0 }, B) + t.txt(920, 280, 'The check says', { on: 1, wait: '@short' }, B);
-    s += t.sheet(X, 300, 760, 66, { on: 1, now: ['1@quotes'], wait: '@short' }) + t.txt(X + 24, 341, 'A late fee of $30 applies', { on: 1, wait: '@short' }) + t.ok(932, 333, { on: 1, wait: '@quotes' }) + t.txt(960, 341, 'verified', { on: 1, wait: '@quotes' }, { s: 'font-weight:650;fill:#4C7A57' });
-    s += t.sheet(X, 388, 760, 66, { on: 2, now: ['2@words'], wait: '@changes' }) + t.txt(X + 24, 429, 'A $30 late fee applies when the minimum is late.', { on: 2, wait: '@changes' }) + t.no(932, 421, { on: 2, wait: '@fails' }) + t.txt(960, 429, 'blocked', { on: 2, wait: '@fails' }, { s: 'font-weight:650;fill:#8E4636' });
-    s += t.tag('Other words, same meaning', X + 188, 492, { on: 2, now: ['2@words'], wait: '@words' });
-    s += t.card(X, 552, 250, ['Every quote'], { on: 3, now: ['3@quote'], wait: '@check' }) + t.right(358, 416, 582, { on: 3, wait: '@code' }) + t.card(430, 552, 300, ['A check in code'], { on: 3, now: ['3@code'], wait: '@code' }) + t.right(742, 800, 582, { on: 3, wait: '@before' }) + t.card(814, 552, 370, ['Then a person sees it'], { on: 3, now: ['3@sees'], wait: '@before' }, GREEN);
-    return { s: s };
+    var s = '', G = [250, 640, 1030], N = [['Correct', 4, '@correct'], ['No answer', 5, '@no'], ['Wrong', 6, '@wrong']], Y = 262, I = [], on = function (i, x) { return k.studio.on({ x: G[i], y: Y, rx: -13, ry: -8 }, { x: x, y: 2, z: -14 }); };
+    G.forEach(function (x, i) { I.push({ k: 'g' + i, glass: 1, w: 324, h: 104, d: 60, p: { x: x, y: Y }, b: 0 }); s += w.txt(x - 158, 176, N[i][0], { on: 3, now: [N[i][1] + N[i][2]], wait: L(3, '@three') + i * 200 }, { s: bold + (i === 2 ? ';fill:' + BAD : '') }); });
+    [['e0', 'Fee?', 0, -104, 'mint'], ['e1', 'Sunday?', 0, 0, 'mint'], ['e2', 'Euros?', 0, 104, 'mint']].forEach(function (q, j) { I.push({ k: q[0], t: q[1], w: 98, h: 72, c: q[4], fs: 22, d: 36, p: on(q[2], q[3]), b: 4, at: L(4, j < 2 ? '@right' : '@honest') + (j < 2 ? j * 260 : 0), way: 'drop', up: 110 }); });
+    I.push({ k: 'n', t: 'Waive it?', w: 118, h: 72, c: 'slate', fs: 22, d: 36, p: on(1, -90), b: 5, at: L(5, '@gave'), way: 'drop', up: 110 }, { k: 'x', t: '$29', w: 118, h: 72, c: 'clay', fs: 26, d: 36, p: on(2, -90), b: 6, at: L(6, '@wrong'), way: 'drop', up: 110, hop: [[7, L(7, '@alone')]] });
+    s += w.txt(X, 134, 'A small test: some questions with a source, and some without', { on: 0, now: ['2@test'] }, {}) + w.txt(G[0] - 158, 354, 'right, or an honest “no”', { on: 4, wait: '@honest' }, { c: 'k' }) + w.txt(G[1] - 158, 354, 'a source had the fact', { on: 5, wait: '@source' }, { c: 'k' }) + w.txt(G[2] - 158, 354, 'this costs money', { on: 6, wait: '@costs' }, { c: 'k' });
+    s += w.txt(X, 418, 'One quiz, two models', { on: 7, wait: '@compared' }, B) + w.note(1184, 418, 'Source: OpenAI, 2025', { on: 7, wait: '@open' }, 'end');
+    [['Model A', [22, 52, 26], '@one'], ['Model B', [24, 1, 75], '@other']].forEach(function (r, i) { var y = 448 + i * 66, x = 210, U = 9.7; s += w.txt(X, y + 30, r[0], { on: 7, wait: '@two' }); r[1].forEach(function (v, j) { var W = v * U, o = j ? { on: 8, now: j === 2 ? ['8' + r[2]] : [], wait: j === 1 ? L(8, i ? '@almost' : '@one') : r[2] } : { on: 7, now: ['7@share'], wait: '@right' }; s += part('<rect class="hl" x="' + (x - 4) + '" y="' + (y - 4) + '" width="' + (W + 4) + '" height="52" rx="9"/><rect x="' + x + '" y="' + y + '" width="' + (W - 4) + '" height="44" rx="7" fill="' + ['#7FA487', '#C3CBD9', '#C07F6E'][j] + '"/>' + (v > 9 ? text(x + W / 2 - 2, y + 30, ['Right ', 'I do not know ', 'Wrong '][j] + v + '%', { a: 'middle', s: bold + (j === 1 ? '' : ';fill:#fff') }) : ''), KP(o)); x += W; }); });
+    s += w.ltag('Wrong: 0. Merge, and close the issue', X, 616, { on: 9, now: ['9@closes'], wait: '@shows' });
+    var D = k.blocks('t13', I, { on: 0 }, [2600, '50% 35%']); return { s: s + D.s, go: D.all(9) };
   };
 
-  // step 14: temperature 0
+  // step 14: how much check
   S[14] = function () {
-    var s = '';
-    s += t.card(X, 116, 520, ['Old advice', 'Set the temperature to 0'], { on: 0, now: ['1@advice', '3@advice'] }, t.GREY) + t.no(X + 480, 162, { on: 3, wait: '@not' }) + t.tag('It does not work', X + 100, 252, { on: 3, now: ['3@work'], wait: '@work' });
-    s += t.txt(720, 146, 'How random is each word?', { on: 0 }, B) + part('<path d="M720,190 H1160" stroke="#B9C1D0" stroke-width="6" stroke-linecap="round"/><circle cx="720" cy="190" r="13" fill="' + NAVY + '"/>', KP({ on: 0 })) + t.txt(720, 236, '0', { on: 0 }, { a: 'middle', s: t.bold }) + t.txt(1160, 236, 'more random', { on: 0 }, { a: 'end' });
-    s += t.txt(X, 340, 'The same question, temperature 0', { on: 0 }, B);
-    [0, 1, 2].forEach(function (i) { var x = X + i * 372; s += t.msg(x, 372, ['The late fee is $29.'], { on: 4, now: ['4@wrong'], wait: L(4, '@same') + i * 250 }, { fill: '#F4E2DD' }) + t.no(x + 300, 396, { on: 4, wait: L(4, '@wrong') + i * 150 }); });
-    s += t.tag('The same wrong answer, again', X + 176, 486, { on: 4, now: ['4@repeats'], wait: '@repeats' }) + t.note(X, 552, 'Example answers. Current Claude models refuse this setting.', { on: 4, wait: '@same' });
-    return { s: s };
+    return { s: h.ask3([['Is a wrong answer cheap?', 'Ideas for a title', 'Yes', 'Read it yourself', 'Add nothing', 2, 2, '@cheap', '@read', '@nothing'],
+      ['Does a customer act on it?', 'A fee, a rule', 'Yes', 'Sources and a way out', 'And the check of the quotes', 3, 4, '@act', '@sources', '@check', 'Also'],
+      ['Is it an exact value?', 'An amount, a date, an order number', 'Yes', 'Take it from your system', 'Never from the model', 5, 6, '@exact', '@take', '@never', 'Also']], '@three', { y: [118, 272, 426] }) + w.ltag('Code from an assistant: open the file, run the test', 146, 580, { on: 7, now: ['7@open', '7@run'], wait: '@assistant' }), dy: 2 };
   };
 
-  // step 15: a tool reads the amount
   S[15] = function () {
-    var s = '', y = 250, box = function (x, w, ic, a, o) { return part('<rect class="hl" x="' + (x - 6) + '" y="' + (y - 42) + '" width="' + (w + 12) + '" height="84" rx="14"/><rect class="sheet" x="' + x + '" y="' + (y - 36) + '" width="' + w + '" height="72" rx="12"/>' + k.icon(ic, x + 34, y, 1.15) + text(x + 62, y + 8, a, B), KP(o)); };
-    s += t.pers('Helen', 150, 290, 1.5, { on: 0, now: ['2@helen'] }, { pose: 'phone' }) + t.tag('Helen', 150, 336, { on: 0, now: ['2@helen'] }) + t.msg(100, 110, ['What is my amount?'], { on: 2, wait: '@asks' }, { fill: '#DCE5F4' });
-    s += t.right(214, 300, y, { on: 2, wait: '@amount' }) + k.brain(396, y, .85, 'm15', { on: 0, now: ['3@model', '4@model'] }, 'Model') + t.right(494, 566, y, { on: 2, wait: '@tool' }) + box(582, 190, 'code', 'Tool', { on: 2, now: ['2@tool', '3@tool'], wait: '@tool' }) + t.right(784, 856, y, { on: 2, wait: '@reads' }) + box(872, 270, 'data', 'Your system', { on: 2, now: ['2@system'], wait: '@system' });
-    s += t.txt(1007, 330, '$62.40', { on: 2, wait: '@system' }, { a: 'middle', s: t.bold }) + t.ltag('A function in your code', 582, 356, { on: 3, now: ['3@function'], wait: '@function' });
-    s += t.sheet(X, 446, 700, 92, { on: 4, now: ['4@sentence'], wait: '@sentence' }) + t.txt(X + 26, 501, 'Your bill this month is', { on: 4, wait: '@sentence' }) + part('<rect x="' + (X + 40 + k.tw('Your bill this month is')) + '" y="470" width="110" height="46" rx="8" fill="' + NAVY + '"/>' + text(X + 95 + k.tw('Your bill this month is'), 501, '$62.40', { a: 'middle', s: 'font-weight:650;fill:#fff' }), KP({ on: 4, wait: '@around' }));
-    s += t.ltag('From the model', X, 578, { on: 4, now: ['4@model'], wait: '@model' }) + t.ltag('From the system', X + 250, 578, { on: 4, now: ['4@around'], wait: '@around' }) + t.note(X, 636, 'Example amount', { on: 2, wait: '@system' });
-    return { s: s };
+    return { s: h.dos([['Give each source an id', 'Find the text behind an answer', 2, '@give', '@find'], ['Allow “I do not know”', 'Give the exact words for it', 3, '@allow', '@say'], ['Check each quote in code', 'Before a person reads the answer', 4, '@check', '@before'], ['Run the test again', 'After each change of prompt or model', 5, '@run', '@after']],
+      [['Trust a sure sound', 'A guess sounds the same', 6, '@trust', '@sounds'], ['Hope that one line is enough', '“Do not invent facts”', 7, '@hope', '@such'], ['Only ask the model if it is true', 'It can guess again', 8, '@only', '@guess'], ['Count only the right answers', 'The wrong ones cost money', 9, '@count', '@wrong']]), dy: 4 };
   };
 
-  // step 16: a fixed list (enum_guard.py), and the same question three times
+  // step 16: the whole picture
   S[16] = function () {
-    var s = '', W = 520;
-    s += t.paper(X, 116, W, 230, '1. A fixed list of labels', t.TEAL, { on: 0, now: ['2@list'] }) + ['late_fee', 'returned_payment_fee', 'none'].map(function (q, i) { return part(k.mono(X + 28, 212 + i * 46, q), KP({ on: 0 })); }).join('');
-    s += t.sheet(X, 378, W, 64, { on: 2, now: ['2@label'], wait: '@reject' }) + part(k.mono(X + 28, 418, 'loyalty_waiver'), KP({ on: 2, wait: '@reject' })) + t.no(X + W - 40, 410, { on: 2, wait: '@not' }) + t.tag('Not on the list: rejected', X + 154, 484, { on: 2, now: ['2@reject'], wait: '@not' });
-    s += t.paper(664, 116, W, 286, '2. The same question, three times', t.PLUM, { on: 2, now: ['3@question'], wait: '@reject' }) + ['The late fee is $25.', 'The late fee is $35.', 'The late fee is $25.'].map(function (q, i) { return t.msg(688, 196 + i * 62, [q], { on: 3, now: ['4@answers'], wait: L(3, '@several') + i * 250 }); }).join('') + t.tag('They disagree: not sure', 814, 446, { on: 4, now: ['4@sure'], wait: '@disagree' }) + t.note(664, 508, 'Example answers', { on: 3, wait: '@several' });
-    s += t.card(X, 552, 1088, ['Exact values come from your systems, never from the model.'], { on: 5, now: ['5@values'], wait: '@exact' }, NAVY);
-    return { s: s };
-  };
-
-  // step 17: the test set of the page and the three counts
-  S[17] = function () {
-    var s = '', W = 700;
-    s += t.paper(X, 116, W, 296, 'Your test set', t.TEAL, { on: 0, now: ['1@test'] }) + t.txt(X + W - 24, 159, 'Right answer', { on: 1, wait: '@right' }, { a: 'end', s: t.bold });
-    [['How much is the late fee?', '$30', 1, '@test'], ['Autopay on a Sunday: when?', 'next business day', 1, '@test'], ['Can you waive two late fees?', 'one late fee', 1, '@test'], ['Can I pay my bill in euros?', 'I do not know', 2, '@questions']].forEach(function (q, i) { var y = 214 + i * 52; s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (y - 31) + '" width="' + (W - 24) + '" height="46" rx="8"/>' + text(X + 24, y, q[0]), KP({ on: q[2], now: i === 3 ? ['2@no'] : [], wait: q[3] })) + t.txt(X + W - 24, y, q[1], { on: q[2], wait: i === 3 ? '@covers' : '@right' }, { a: 'end', s: t.bold }); });
-    s += t.ltag('No source covers it', 830, 370, { on: 2, now: ['2@source'], wait: '@source' });
-    [['Correct', 'The right answer', '', GREEN, 4, '@correct'], ['Abstained', '“I do not know”, but', 'the sources had it', t.GREY, 5, '@abstained'], ['Wrong', 'No source supports it', '', t.RED, 6, '@wrong']].forEach(function (q, i) { s += t.card(X + i * 372, 462, 344, [q[0], q[1], q[2]], { on: 3, now: [q[4] + q[5]], wait: L(3, '@three') + i * 150 }, q[3]); });
-    return { s: s };
-  };
-
-  // OpenAI, 2025: gpt-5-thinking-mini 22 right, 52 "I do not know", 26 wrong; o4-mini 24, about 1, 75
-  var bar = function (y, name, v, o) {
-    var x = X + 230, u = 8.3, s = t.txt(X, y + 34, name, { on: o.n[0], wait: o.n[1] }, B), a = x;
-    [['#A9C4AE', v[0], 'right', o.r], ['#D9DEE8', v[1], 'I do not know', o.d], [t.RED, v[2], 'wrong', o.w]].forEach(function (q, i) { s += t.rect(a, y, q[1] * u - 3, 54, q[0], { on: q[3][0], wait: q[3][1], now: [] }) + (q[1] > 5 ? t.txt(a + q[1] * u / 2, y + 35, i === 1 ? (q[1] + ' % ' + q[2]) : q[1] + ' % ' + q[2], { on: q[3][0], wait: q[3][1] }, { a: 'middle', s: 'font-weight:650' + (i === 2 ? ';fill:#fff' : '') }) : ''); a += q[1] * u; });
-    return s;
-  };
-  // step 18: the wrong part stays open
-  S[18] = function () {
-    var s = '', x = X + 230, u = 8.3, frame = function (y) { return t.rect(x, y, 827, 54, '#fff', { on: 0 }, '#C3CAD8'); };
-    s += t.txt(X, 146, 'One quiz of facts, 100 % of the questions', { on: 0 }, B) + frame(190) + frame(300);
-    s += bar(190, 'Careful model', [22, 52, 0], { n: [0, 0], r: [4, '@right'], d: [2, '@half'], w: [99, 0] }) + bar(300, 'Second model', [24, 1, 0], { n: [0, 0], r: [4, L(4, '@right') + 200], d: [3, '@almost'], w: [99, 0] });
-    s += t.ar('M' + (x + 24.5 * u) + ',408 V366', [x + 24.5 * u, 356], { on: 3, wait: '@never' }, NAVY, { a: -90 }) + t.tag('It almost never said “I do not know”', x + 24.5 * u, 432, { on: 3, now: ['3@never'], wait: '@never' }) + t.tag('Nearly the same', x + 100, 498, { on: 4, now: ['4@same'], wait: '@same' });
-    s += part('<rect x="' + (x + 25 * u) + '" y="300" width="' + 75 * u + '" height="54" rx="8" fill="none" stroke="' + NAVY + '" stroke-width="2.4" stroke-dasharray="7 6"/>' + text(x + 62 * u, 336, '? % wrong', { a: 'middle', s: t.bold }), KP({ on: 6, wait: '@wrong' })) + t.tag('Your guess?', 1040, 432, { on: 5, now: ['5@guess', '6@much'], wait: '@guess' });
-    s += t.note(X, 590, 'OpenAI, 2025: gpt-5-thinking-mini and o4-mini', { on: 1, wait: '@open' });
-    return { s: s };
-  };
-  // step 19: the answer, and the bot that refuses all
-  S[19] = function () {
-    var s = '', o0 = [0, 0];
-    s += t.txt(X, 146, 'One quiz of facts, 100 % of the questions', { on: 0 }, B) + bar(190, 'Careful model', [22, 52, 26], { n: o0, r: o0, d: o0, w: [2, '@twenty'] }) + bar(300, 'Second model', [24, 1, 75], { n: o0, r: o0, d: o0, w: [1, '@seventy'] });
-    s += t.card(X, 412, 330, ['Wrong', 'Push it down'], { on: 3, now: ['3@wrong'], wait: '@push' }, t.RED) + t.card(X + 360, 412, 330, ['“I do not know”', 'Watch it too'], { on: 3, now: ['3@abstained'], wait: '@watch' }, t.GREY);
-    s += t.txt(X, 566, 'Refuses all', { on: 4, wait: '@refuses' }, B) + t.rect(X + 230, 532, 827, 54, '#D9DEE8', { on: 4, wait: '@refuses' }) + t.txt(X + 230 + 413, 567, '100 % I do not know', { on: 4, wait: '@everything' }, { a: 'middle', s: t.bold }) + t.tag('Safe, but nobody can use it', X + 890, 460, { on: 4, now: ['4@nobody'], wait: '@safe' });
-    s += t.note(X, 632, 'OpenAI, 2025: gpt-5-thinking-mini and o4-mini. The last bar is an example.', { on: 0 });
-    return { s: s };
-  };
-
-  // step 20: four rules, then the task
-  S[20] = function () {
-    var s = '', W = 760;
-    s += t.paper(X, 116, W, 306, 'Stop the guess before Helen reads it', t.TEAL, { on: 0, now: ['1@guess'] });
-    [['1', 'Answer only from the sources', 2, '@only'], ['2', 'Exact words for “I do not know”', 3, '@exact'], ['3', 'Block a quote that is not in the sources', 4, '@block'], ['4', 'Exact values from your systems', 5, '@exact']].forEach(function (q, i) { s += part('<rect class="hl" x="' + (X + 12) + '" y="' + (189 + i * 56) + '" width="' + (W - 24) + '" height="46" rx="8"/>' + text(X + 26, 220 + i * 56, q[0], { c: 'k' }) + text(X + 60, 220 + i * 56, q[1]), KP({ on: q[2], now: [q[2] + q[3]], wait: i ? q[3] : 0 })); });
-    s += t.pers('Helen', 1030, 380, 1.85, { on: 0, now: [] }, { pose: 'phone' }) + t.tag('Helen', 1030, 432, { on: 0 });
-    s += t.txt(X, 484, 'Now you', { on: 6, wait: '@task' }, B);
-    [['Remove the way out', 7, '@remove'], ['Run the test again', 7, '@run'], ['Does it invent an answer?', 7, '@invents']].forEach(function (q, i) { var x = [X, 442, 760][i], w = [286, 256, 344][i]; s += t.card(x, 510, w, [q[0]], { on: 7, now: ['7' + q[2]], wait: q[2] }, i === 2 ? t.RED : NAVY); if (i) s += t.right(x - 52, x - 12, 540, { on: 7, wait: q[2] }); });
-    return { s: s };
+    var s = '', Y = 214, G = { x: 296, y: Y, rx: -13, ry: -8 }, on = function (x) { return k.studio.on(G, { x: x, y: 2, z: -14 }); };
+    s += w.txt(X, 134, 'The prompt', { on: 0 }, B) + w.ar('M506,' + Y + ' H556', [568, Y], { on: 3, wait: 0 }) + w.net(638, Y - 6, .74, 'm16', { on: 0, now: ['3@model'] }, 'Model') + w.ar('M708,' + Y + ' H756', [768, Y], { on: 3, wait: '@answers' }) + w.block(780, Y - 37, 166, 74, 'The check', '#DCE5F4', '#8DA3C4', { on: 0, now: ['4@code', '4@looks'] }, 'code');
+    s += w.ar('M956,196 C990,196 970,160 996,160', [1008, 160], { on: 4, wait: '@answer' }, GREEN) + w.block(1020, 128, 164, 64, 'Answer', '#E3EFE3', '#7FA487', { on: 4, now: ['4@answer'], wait: '@answer' }) + w.ar('M956,232 C990,232 970,272 996,272', [1008, 272], { on: 4, wait: '@way' }) + w.block(1020, 240, 164, 64, 'Way out', '#F6E9E3', '#C07F6E', { on: 4, now: ['4@way'], wait: '@way' });
+    s += w.ltag('Not all wrong answers, but many of them', X, 356, { on: 5, now: ['5@stop'], wait: '@many' });
+    s += w.paper(X, 420, 1088, 196, 'Your turn, with a bot of your own', NAVY, { on: 6, wait: 0 });
+    [['Ask for a missing fact', 'One that you never gave', 6, '@ask', '@never'], ['Add one source', 'And the way out', 7, '@add', '@way'], ['Ask again', 'The same question', 7, '@ask', '@same']].forEach(function (q, i) { var x = 124 + i * 362; s += h.num(x + 14, 526, i + 1, { on: q[2], wait: q[3] }) + w.txt(x + 44, 534, q[0], { on: q[2], wait: q[3] }, B) + w.txt(x + 44, 572, q[1], { on: q[2], wait: q[4] }, { c: 'k' }); });
+    var D = k.blocks('w16', [{ k: 'g', glass: 1, w: 384, h: 102, d: 60, p: G, b: 0 }, { k: 's', t: 'Sources', w: 114, h: 70, c: 'sand', p: on(-122), b: 2, at: L(2, '@sources'), hop: [[3, L(3, '@copies')]] }, { k: 'r', t: 'Rules', w: 92, h: 70, c: 'violet', p: on(-14), b: 2, at: L(2, '@rules') }, { k: 'q', t: 'Question', w: 124, h: 70, c: 'sky', p: on(100), b: 2, at: L(2, '@question'), hop: [[3, L(3, '@answers')]] }], { on: 0 }, [2600, '45% 30%']);
+    return { s: s + D.s, dy: 2, go: D.all(7, { 3: function (mv) { k.pulse('m16', mv, [L(3, '@copies')]); } }) };
   };
 })();
-KIT.w3.mid({ 11: 15, 12: 20, 13: 15, 14: 40, 16: 15, 18: 20, 20: 30 });

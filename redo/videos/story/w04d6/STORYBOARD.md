@@ -1,8 +1,8 @@
 # Cutting hallucination: storyboard
 
-**Claim:** Give the model sources and a way out, and let code check each quote before anyone reads the answer.
+**Claim:** Give the model sources and a way out, and let your code check each quote before anyone reads the answer.
 
-**The idea:** The bot of a bill app names a late fee that nobody gave it. A newspaper has the same problem: a reporter with an empty desk can only write what sounds right. So the editor gives him the papers and lets him say what they do not say, and a fact checker looks for each quote. In the app, the model is the reporter and your code is the fact checker.
+**The idea:** Victor is the developer of a support bot. The bot names a late fee that nobody wrote. The comparison comes one time, near the start: a reporter with an empty desk, an editor with papers and two rules, and a fact checker. After it, the story is only the work of Victor: sources, a way out, quotes, the check in code, a tool for exact values, and a test with three counts.
 
 | Real thing | In the story |
 |---|---|
@@ -13,242 +13,217 @@
 
 ## Where the comparison stops
 
-1. A reporter usually knows when a quote is invented. A model often does not. Step 11 says it.
-2. The tool for exact values, the fixed list and the three counts have no partner at the newspaper. They are flat.
-3. The late fee, the policy and the costs of step 6 are the examples of the page.
+1. A reporter knows when he invents a quote. A model often does not. Step 6 says it.
+2. The late fee, the policy and the chats are examples of the page.
+3. The shares of the two models in step 13 are the numbers of OpenAI.
 
 ## Steps
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | A sure answer, made up | Flat | 18 s |
-| 2 | True or made up? | Flat | 13 s |
-| 3 | Why a model guesses | Both | 30 s |
-| 4 | Where to expect it | Flat | 17 s |
-| 5 | A bot promised a discount | Flat | 21 s |
-| 6 | A check costs less | Flat | 22 s |
-| 7 | A reporter needs papers | 3D | 25 s |
-| 8 | Give the model the facts | Flat | 26 s |
-| 9 | Give the model a way out | Flat | 29 s |
-| 10 | The fact checker | 3D | 24 s |
-| 11 | Each person in your app | Both | 26 s |
-| 12 | Quotes first, then the answer | Flat | 25 s |
-| 13 | Ask for short quotes | Flat | 12 s |
-| 14 | Temperature zero does not help | Flat | 16 s |
-| 15 | Exact values come from a tool | Flat | 16 s |
-| 16 | Two more checks | Flat | 18 s |
-| 17 | A test with three counts | Flat | 20 s |
-| 18 | Two models, one quiz | Flat | 21 s |
-| 19 | Sure, and mostly wrong | Flat | 16 s |
-| 20 | Four rules for your bot | Flat | 30 s |
+| 1 | An answer with nothing under it |  | 35 s |
+| 2 | A fee that nobody wrote |  | 29 s |
+| 3 | A promise costs money |  | 27 s |
+| 4 | A reporter needs papers |  | 24 s |
+| 5 | The fact checker |  | 19 s |
+| 6 | Each person in your app |  | 24 s |
+| 7 | Why a model guesses |  | 34 s |
+| 8 | Give the model the facts |  | 33 s |
+| 9 | Give the model a way out |  | 29 s |
+| 10 | Ask for the quote first |  | 32 s |
+| 11 | The check in code |  | 33 s |
+| 12 | Exact values come from a tool |  | 29 s |
+| 13 | Count three results |  | 43 s |
+| 14 | How much check do you need? |  | 34 s |
+| 15 | Dos and don’ts |  | 41 s |
+| 16 | The whole picture, and your turn |  | 33 s |
 
-Total: about 7:06.
+Total: about 8:18.
 
-### 1. A sure answer, made up
+### 1. An answer with nothing under it
 
-**Picture:** The bill app. The question, the answer, and an empty place where the policy must be.
+**Picture:** A customer asks the bot for the late fee. The answer 29 dollars stands in the air like a solid block, but the place of its source under it is empty. It falls. Then the source goes under a new answer, and it stands.
 
-1. Helen opens the bot of her bill app, and she asks: what is your late fee?
-2. The bot answers at once.
-3. The late fee is twenty-nine dollars.
-4. The answer sounds sure.
-5. But nobody gave the bot a fee policy, so the model made up the amount.
+1. A customer asks your support bot: what is your late fee?
+2. The bot says twenty-nine dollars. It sounds sure, so the customer believes it.
+3. But this is not your real fee. The AI model behind the bot made the number up.
+4. It had no source for this number, and no error comes.
+5. This is a hallucination: an answer that sounds right, but no source supports it.
+6. The cure is a source under each answer, and a check in your code.
+7. In this video, you see why a model guesses, how to give it sources, and how to check its answer.
 
-### 2. True or made up?
+### 2. A fee that nobody wrote
 
-**Picture:** Two answers that look the same. Only one has a source.
+**Picture:** Victor, the chat in the phone, the issue on GitHub, and the prompt of the bot in the editor: it has no fee.
 
-1. Helen cannot know this, because a made-up answer sounds the same as a true one.
-2. So how do you stop a bot that guesses, before Helen reads the guess?
-3. Keep that question in mind.
+1. Victor is a developer, and he builds the support bot of an app that pays bills.
+2. This morning, the wrong fee waits for him as an issue on GitHub.
+3. He opens the prompt, which is the text that his code sends to the model.
+4. The prompt says: you are a friendly support bot, and answer in one sentence.
+5. It says nothing about a fee.
+6. The model does not know that a fact is missing, and it does not tell anybody.
 
-### 3. Why a model guesses
+### 3. A promise costs money
 
-**Picture:** Left: the next word and its chances. Right: a student in an exam.
+**Picture:** The chat of the airline, the real policy, and the order of the tribunal.
 
-1. A model writes the most likely next words.
-2. It does this also when it does not know the facts.
-3. Such an answer has a name: a hallucination.
-4. It is fluent, but no source supports it.
-5. Why does a model guess?
-6. Think of an exam where an empty answer gets zero points.
-7. A student who guesses gets a better score than a student who leaves the answer empty.
-8. Open AI says that training rewards models in the same way.
-
-### 4. Where to expect it
-
-**Picture:** Three places, and what you can and cannot do.
-
-1. Expect a made-up answer when your prompt has a gap, as in the case of Helen.
-2. Expect it also for exact values and rare facts.
-3. You can reduce this a lot, but you cannot remove it.
-4. A fluent answer is not a checked answer.
-
-### 5. A bot promised a discount
-
-**Picture:** The chat of the airline, the real policy, the order of the tribunal.
-
-1. A made-up answer can cost real money.
+1. Can one wrong answer hurt a company? It happened to an airline.
 2. The chatbot of Air Canada talked to a customer after a death in the family.
-3. It said: book a flight first, and ask for the discount later.
+3. It said: book the flight first, and ask for the discount later.
 4. The real policy did not allow this.
-5. A tribunal ordered the airline to pay about six hundred fifty Canadian dollars, plus fees.
+5. A tribunal, a kind of court, made the airline pay about six hundred fifty dollars, plus fees.
+6. So the company pays for what its bot says.
 
-### 6. A check costs less
+### 4. A reporter needs papers
 
-**Picture:** The report with made-up quotes, then the promise to Helen, then two costs on one scale.
+**Picture:** The newsroom. An empty desk, then the editor with the papers and two rules.
 
-1. Deloitte in Australia gave the government a report with quotes that an AI made up.
-2. It paid back almost ninety-eight thousand dollars.
-3. Now think of Helen again.
-4. If your bot promises her that she pays no late fee, your company may have to keep that promise.
-5. A check is cheap next to a promise that you must keep.
+1. For the cure, think of a newspaper: a reporter must write about the new price of the bus.
+2. With an empty desk, he can only write what sounds right.
+3. So the editor gives him the papers of the bus company, and two rules.
+4. Write only what is in these papers.
+5. And if they do not say it, write that they do not say it.
 
-### 7. A reporter needs papers
+### 5. The fact checker
 
-**Picture:** The newsroom. An empty desk, then the editor with the papers and her two rules.
+**Picture:** The same newsroom with a second desk. One quote gets a tick, one stops the text.
 
-1. Helen reads the newspaper of her town each morning.
-2. One day, a reporter must write about the new price of the bus.
-3. With an empty desk, he can only write what sounds right.
-4. So the editor gives him the papers of the bus company.
-5. She says: write only what is in these papers.
-6. And if the papers do not say it, write that they do not say it.
+1. One more person works at the newspaper: the fact checker.
+2. The reporter gives her his text with two quotes, and she looks for each one in the papers.
+3. She finds the first quote, word for word.
+4. The second quote is not there, so the text does not go to print.
 
-### 8. Give the model the facts
-
-**Picture:** The prompt fills: the source with its id, the rule. Then the answer with the source.
-
-1. You can take away the reason to guess.
-2. This needs two things.
-3. First, give the model the facts.
-4. Your code puts the fee policy into the prompt, and each piece of the policy gets an id.
-5. Then you tell the model to answer only from these sources.
-6. This is called grounding.
-7. Now Helen gets the real fee of the example, thirty dollars, and the model names the source.
-
-### 9. Give the model a way out
-
-**Picture:** The exact words, the question about euros, the code, a person, the log.
-
-1. Second, give the model a way out.
-2. Tell it the exact words to use when the sources do not answer the question.
-3. For example: I do not have that information.
-4. Helen asks if she can pay in euros, and no source covers that.
-5. The bot uses the exact words.
-6. Your code finds them, and it sends Helen to a person.
-7. Log each of these cases.
-8. They show you which documents you must write next.
-
-### 10. The fact checker
-
-**Picture:** The same newsroom with a second desk. One quote gets a mark, one stops the text.
-
-1. A newspaper has one more person: the fact checker.
-2. The reporter gives her his text, with two quotes from the papers.
-3. She looks for each quote in the papers, word for word.
-4. She finds the first quote, so it gets a green mark.
-5. The second quote is not in the papers, so the text does not go to print.
-6. The readers never see it.
-
-### 11. Each person in your app
+### 6. Each person in your app
 
 **Picture:** Four rows: the person at the left, the part of the app at the right.
 
-1. Now give each person a place in your app.
+1. Now each of these people gets a place in your app.
 2. The reporter is the model.
-3. The papers of the bus company are your sources.
+3. The papers are your sources: help pages, rules, or rows of a database.
 4. The words of the editor are the rules in your prompt.
 5. The fact checker is your code.
-6. One thing is different: a reporter usually knows when he invents a quote.
-7. A model often does not know it, so your code must check each time.
+6. One thing is different: a reporter knows when he invents a quote, but a model often does not.
 
-### 12. Quotes first, then the answer
+### 7. Why a model guesses
 
-**Picture:** The reply with its quotes, the search in the sources, two ways out.
+**Picture:** The start of a sentence as solid blocks, and three words that can come next. Then an exam with an empty answer.
 
-1. How do you know that the model read the sources?
-2. Ask it for short, exact quotes first, and for the answer after them.
-3. Then your code searches for each quote in the sources.
-4. If each quote is in the sources, Helen sees the answer.
-5. If one quote is not there, your code blocks the answer.
-6. Then Helen gets the honest reply: I do not have that information.
+1. Why does the model not say that it does not know?
+2. A model writes one word after the other, and each time it takes a word that is likely.
+3. After the words, the late fee is, a price is very likely.
+4. So a price comes, with a source or without one.
+5. And training makes this stronger, as Open AI wrote in an article.
+6. Think of an exam: an empty answer gets no point, but a guess can get one.
+7. So a model learns to guess, and a guess sounds the same as a fact.
 
-### 13. Ask for short quotes
+### 8. Give the model the facts
 
-**Picture:** A real quote and one with other words, and what the check says.
+**Picture:** The prompt as a box of glass. The rule and the source drop in. The answer stands on the source.
 
-1. Ask for short quotes.
-2. A model often changes some words in a long quote, and then the check fails.
-3. Check every quote in code before anyone sees the answer.
+1. The first repair takes away the need to guess.
+2. Victor puts the fee rules into the prompt, and each piece gets a name, an id.
+3. Here the source says: a late fee of thirty dollars applies after the due date.
+4. Then he adds one rule: answer only from these sources.
+5. This is called grounding: the answer stands on a text that you gave.
+6. Now the bot says thirty dollars, and Victor can see the source.
+7. With many pages, a search must find the right ones first. The lesson Why RAG shows this.
 
-### 14. Temperature zero does not help
+### 9. Give the model a way out
 
-**Picture:** The advice, crossed out, and the same wrong answer three times.
+**Picture:** The question about euros, no source for it, the exact words, the code, a person and the log.
 
-1. Some old advice says: set the temperature to zero, and the bot does not invent facts.
-2. Temperature is the setting for how random each word is.
-3. The advice does not work.
-4. With zero, the bot repeats the same wrong answer more often.
+1. A customer asks: can I pay in euros?
+2. No source says anything about euros, so the model can guess again.
+3. Victor gives it exact words for this case: I do not have that information.
+4. Now the model has a way out that is not a guess.
+5. His code looks for these words, and it sends the customer to a person.
+6. It also writes the question to a log.
+7. This log shows which help page is missing.
 
-### 15. Exact values come from a tool
+### 10. Ask for the quote first
 
-**Picture:** Helen, the model, the tool, the system, and back.
+**Picture:** The reply as JSON: first the quote, then the answer. The quote as a block next to the same words in the source.
 
-1. For exact values, use another way.
-2. When Helen asks for her amount, a tool reads it from your system.
-3. A tool is a function that the model asks your code to run.
-4. The model writes only the sentence around it.
+1. How does Victor know that the model really used the source?
+2. He asks for two things: first the exact sentence from the source, and then the answer.
+3. The reply is JSON, a text with named fields, so his code can read it.
+4. Look at one reply: the quote is the sentence about the thirty dollars.
+5. The answer comes after it.
+6. The model must copy the words first, so the answer builds on them.
+7. But this is still only text from a model, and a quote can be invented too.
 
-### 16. Two more checks
+### 11. The check in code
 
-**Picture:** Left: a fixed list. Right: the same question three times.
+**Picture:** The editor with the check, and the terminal with three replies.
 
-1. Two more checks help.
-2. Let your code reject each label that is not on a fixed list.
-3. And ask the same question several times.
-4. If the answers disagree, the model is not sure.
-5. Exact values come from your systems, never from the model.
+1. So the code checks each quote.
+2. It makes both texts small letters, and then it looks for the quote in the sources.
+3. If each quote is there, the customer sees the answer.
+4. If one quote is missing, the code blocks the answer and sends the way out.
+5. Victor tests this with three replies that he wrote by hand.
+6. The real quote passes, and the invented quote is blocked.
+7. The third quote has other words with the same meaning, and it is blocked too.
+8. So ask for short, exact quotes.
 
-### 17. A test with three counts
+### 12. Exact values come from a tool
 
-**Picture:** Four questions with the right answer, then the three counts.
+**Picture:** Two ways for the question about the amount: the model from memory, and the lookup in the database.
 
-1. Build a small test set where you know the right answers.
-2. Add some questions that no source covers.
-3. Then count three results.
-4. The first is correct.
-5. The second is abstained: the bot said "I do not know", but the sources had the answer.
-6. The third is wrong.
+1. What if a customer asks: how much do I owe?
+2. This amount is in no help page, and it is different for each customer.
+3. Here a tool helps: a function in your code that the model can ask for.
+4. The function reads the amount from the database, and the model only writes the sentence.
+5. Some people change a setting instead, the temperature, so that the words are less random.
+6. This does not help: the same wrong answer only comes back more often.
 
-### 18. Two models, one quiz
+### 13. Count three results
 
-**Picture:** Two bars with the same scale. The wrong part stays open.
+**Picture:** Four test questions with their right answer, then three trays: correct, no answer, wrong. Then the two models of the quiz.
 
-1. Open AI compared two models on a quiz of facts.
-2. One said "I do not know" on about half of the questions.
-3. The other almost never did.
-4. Both had nearly the same share of right answers.
-5. Pause, and make a guess.
-6. How much of the quiz did the second model get wrong?
+1. Victor has a repair, but is the bot really better now?
+2. He writes a small test: some questions that the sources answer, and some that they do not.
+3. Each reply goes into one of three groups.
+4. Correct: the right answer, or an honest I do not know when no source has the fact.
+5. No answer: the bot gave up, but a source had the fact.
+6. Wrong: this is the group that costs money.
+7. Why count it alone? Open AI compared two models with nearly the same share of right answers.
+8. One was wrong on twenty-six percent, and the other one on seventy-five: it almost never gave up.
+9. When his test shows no wrong answer, Victor merges the change, and he closes the issue.
 
-### 19. Sure, and mostly wrong
+### 14. How much check do you need?
 
-**Picture:** The wrong parts of the two bars, then the bot that refuses all.
+**Picture:** Three questions, top to bottom, each with an example and a choice.
 
-1. It was wrong on seventy-five percent of the questions.
-2. The careful model was wrong on twenty-six percent.
-3. Push the wrong count down, and watch the abstained count also.
-4. A bot that refuses everything is safe, but nobody can use it.
+1. How much of this do you need? Ask three questions.
+2. Is a wrong answer cheap, as with ideas for a title? Then read it yourself, and add nothing.
+3. Does a customer act on it, as with a fee or a rule?
+4. Then use sources, a way out, and the check of the quotes.
+5. Is it an exact value, such as an amount, a date or an order number?
+6. Then take it from your system, never from the model.
+7. The same rule helps when an assistant writes code with you: open the file, and run the test.
 
-### 20. Four rules for your bot
+### 15. Dos and don’ts
 
-**Picture:** The four rules, row by row, and the task.
+**Picture:** Two columns with four rows each.
 
-1. To stop a guess before Helen reads it, you need sources, a way out, and a check in code.
-2. Tell the model to answer only from the sources.
-3. Give it exact words for "I do not know".
-4. Block each answer with a quote that is not in the sources.
-5. And take exact values from your systems.
-6. Now go to the task on the page.
-7. Remove the way out from the prompt, run the test again, and see if the bot invents an answer.
+1. Now some dos and don'ts.
+2. Do give each source an id, so that you can find the text behind an answer.
+3. Do allow the model to say that it does not know.
+4. Do check each quote in code, before a person reads the answer.
+5. Do run the test again after each change of the prompt or the model.
+6. Do not trust an answer because it sounds sure.
+7. Do not hope that one line in the prompt is enough, such as: do not invent facts.
+8. Do not only ask the model if its answer is true, because it can guess again.
+9. And do not count only the right answers, because the wrong ones cost money.
+
+### 16. The whole picture, and your turn
+
+**Picture:** The question, the box with the sources and the rules, the model, the check, and the two ends. Then three tasks.
+
+1. Look at the whole picture one more time.
+2. Your code puts the sources, the rules and the question into the prompt.
+3. The model copies a quote, and then it answers.
+4. Your code looks for the quote: the answer goes to the customer, or the way out does.
+5. You cannot remove each wrong answer, but now you can stop many of them.
+6. Now take a bot of your own, and ask it for a fact that you never gave it.
+7. Then add one source and the way out, and ask the same question again.

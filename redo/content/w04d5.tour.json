@@ -3,35 +3,51 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w04d5.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "One word breaks the code",
+   "title": "An alarm with a made-up number",
    "beats": [
     {
-     "text": "The app of Sam turns each ticket into four short lines for his pager."
+     "text": "The code of Sam sends each ticket to the model, and the reply becomes an alarm on his phone."
     },
     {
-     "text": "A teammate adds one word to the live prompt: briefly."
+     "text": "A teammate takes one rule out of the live prompt."
     },
     {
-     "text": "Now a reply comes back as one line, and the code that reads four lines fails."
+     "text": "The next reply has a reference that no payment has, and the code passes it on."
     }
    ],
    "rule": [
     "warn",
     "The trap",
-    "A prompt edited live in production is a hotfix with no rollback."
+    "A reply with the right form can still have a wrong fact."
    ]
   },
   {
-   "title": "One builder for each prompt",
+   "title": "The same steps for a prompt",
    "beats": [
     {
-     "text": "The prompt moves into the repo, where a review sees each change."
+     "text": "The prompt moves out of the settings page and into the git repo."
     },
     {
-     "text": "One function builds it: the fixed rules first, the ticket last."
+     "text": "Now each change is a commit, and a teammate reviews it."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "A prompt gets a version, a test, a history and a review, like code."
+   ]
+  },
+  {
+   "title": "One file, one builder",
+   "beats": [
+    {
+     "text": "One file holds the fixed rules, the version and the builder."
     },
     {
-     "text": "An empty ticket stops here, before any call to the model."
+     "text": "The code calls the builder with the ticket, and gets the full prompt back."
+    },
+    {
+     "text": "If the ticket is empty, no call goes to the model."
     }
    ],
    "rule": [
@@ -44,61 +60,55 @@
    "title": "Fill each slot once",
    "beats": [
     {
-     "text": "A template is a prompt with slots, and your code fills them for each call."
+     "text": "With a template file, the code fills the slots before each call."
     },
     {
-     "text": "A customer types the name of a slot, and one single pass leaves it as it is."
+     "text": "A customer sends text that looks like a slot. The code does not touch it."
     },
     {
-     "text": "If a slot is still empty, the code stops and names it."
+     "text": "The language has no value, so the code stops before the model."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "A loud failure is better than a prompt with a hole in it."
+    "Fill in one pass, and check that no slot is left."
    ]
   },
   {
-   "title": "A new version, never an edit",
+   "title": "The version and the hash in the log",
    "beats": [
     {
-     "text": "To change the prompt, copy version 3, and change only the copy.",
-     "say": "To change the prompt, copy version three, and change only the copy."
+     "text": "The model replies, and the code writes one line into the log."
     },
     {
-     "text": "Version 3 stays live until version 4 passes its test.",
-     "say": "Version three stays live until version four passes its test."
+     "text": "The line has the version and the hash of the prompt."
     },
     {
-     "text": "Then one line in the config switches to version 4, or back to version 3.",
-     "say": "Then one line in the config switches to version four, or back to version three."
+     "text": "Later, Sam goes from a strange reply back to its exact text."
     }
    ],
    "rule": [
     "next",
     "Rule",
-    "Never edit a live prompt. Make a new version, test it, then switch in config."
+    "Log the version, the hash and the model with every call."
    ]
   },
   {
    "title": "The golden set decides",
    "beats": [
     {
-     "text": "The golden set sends saved tickets through version 4, and checks each summary.",
-     "say": "The golden set sends saved tickets through version four, and checks each summary."
+     "text": "The golden set sends its saved tickets through version 4.",
+     "say": "The golden set sends its saved tickets through version four."
     },
     {
-     "text": "Version 4 lost one rule, so a ticket with no amount gets $0.00.",
-     "say": "Version four lost one rule, so a ticket with no amount gets zero dollars."
+     "text": "The model answers three times for each ticket, and code compares the fields."
     },
     {
-     "text": "Only 8 of 12 runs pass, so the check blocks the change.",
-     "say": "Only eight of twelve runs pass, so the check blocks the change."
+     "text": "Too many runs fail, so the gate stays closed."
     },
     {
-     "text": "The rule comes back, all 12 runs pass, and Sam gets the right summary.",
-     "say": "The rule comes back, all twelve runs pass, and Sam gets the right summary."
+     "text": "The rule comes back, the gate opens, and the change can go live."
     }
    ],
    "rule": [
@@ -108,19 +118,38 @@
    ]
   },
   {
-   "title": "Where prompts live",
+   "title": "Switch, and a way back",
    "beats": [
     {
-     "text": "Start with the prompts in git, because git keeps each version."
+     "text": "Both versions are in the code, and the config names version 3.",
+     "say": "Both versions are in the code, and the config names version three."
     },
     {
-     "text": "Take a registry only when people outside engineering must change prompts."
+     "text": "The config changes to version 4, and the next call uses it.",
+     "say": "The config changes to version four, and the next call uses it."
     },
     {
-     "text": "Your app keeps a copy, so it still runs when the registry is down."
+     "text": "If an alarm looks wrong, the config names version 3 again.",
+     "say": "If an alarm looks wrong, the config names version three again."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "Keep the old version until the next one is live."
+   ]
+  },
+  {
+   "title": "When, and where prompts live",
+   "beats": [
+    {
+     "text": "Most teams start here: the prompts are files in git."
     },
     {
-     "text": "In both cases, each call logs the version that it used."
+     "text": "A registry is a separate service. People change a prompt there with no deploy."
+    },
+    {
+     "text": "Your code keeps a copy, so it runs when the registry is down."
     }
    ],
    "rule": [

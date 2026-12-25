@@ -3,17 +3,17 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w04d6.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "A sure but made-up answer",
+   "title": "An answer with no source",
    "beats": [
     {
-     "text": "Helen asks the bot of her bill app how much the late fee is."
+     "text": "A customer asks the bot of Victor how much the late fee is."
     },
     {
-     "text": "The prompt has no fee policy, so the model writes the most likely next words."
+     "text": "His code sends the question to the model, but the prompt has no fee policy."
     },
     {
-     "text": "The bot says $29. It sounds sure, but the model made it up.",
-     "say": "The bot says twenty-nine dollars. It sounds sure, but the model made it up."
+     "text": "The bot says $29, and Victor's log shows no error.",
+     "say": "The bot says twenty-nine dollars, and the log of Victor shows no error."
     }
    ],
    "rule": [
@@ -33,7 +33,7 @@
      "say": "A tribunal made the airline pay about six hundred fifty Canadian dollars, plus interest and fees."
     },
     {
-     "text": "So your company may have to keep each promise that its bot makes to Helen."
+     "text": "The same can happen to the company of Victor."
     }
    ],
    "rule": [
@@ -43,36 +43,55 @@
    ]
   },
   {
+   "title": "Why a model guesses",
+   "beats": [
+    {
+     "text": "The question arrives, and the place for the policy is empty."
+    },
+    {
+     "text": "The model picks a likely next word, and here that is a price."
+    },
+    {
+     "text": "So a price goes back to the customer, and nothing marks it as a guess."
+    }
+   ],
+   "rule": [
+    "insight",
+    "Key idea",
+    "Some next word is always likely, with a fact or without one."
+   ]
+  },
+  {
    "title": "Sources, and a way out",
    "beats": [
     {
-     "text": "Now your code puts the fee policy into the prompt, as tagged sources."
+     "text": "Now the fee policy goes from the sources through the code to the model."
     },
     {
-     "text": "The model may answer only from them, so Helen gets the real fee, $30.",
-     "say": "The model may answer only from them, so Helen gets the real fee, thirty dollars."
+     "text": "The answer that comes back is $30.",
+     "say": "The answer that comes back is thirty dollars."
     },
     {
-     "text": "No source covers a payment in euros, so the bot says so, and a person takes over."
+     "text": "No source covers euros, so the exact words come back, and the code calls a person."
     }
    ],
    "rule": [
     "tip",
     "Tip",
-    "Log every fallback. The questions show which docs to write next."
+    "Log every way out. The questions show which page to write next."
    ]
   },
   {
    "title": "Check each quote in code",
    "beats": [
     {
-     "text": "The model first copies exact quotes from the sources, and then it answers."
+     "text": "The model sends its quotes first, and then the answer."
     },
     {
-     "text": "Your code looks for each quote in the sources."
+     "text": "The code compares each quote with the sources, and the gate opens."
     },
     {
-     "text": "If a quote is not there, the code blocks the answer, and Helen never sees it."
+     "text": "One quote is not there, so the gate stays closed."
     }
    ],
    "rule": [
@@ -85,13 +104,13 @@
    "title": "Exact values from your systems",
    "beats": [
     {
-     "text": "A temperature of zero does not help, because the bot only repeats its wrong answer."
+     "text": "From memory, the model gives the same wrong amount each time."
     },
     {
-     "text": "A tool gets the real amount from your systems, and the model only writes the sentence."
+     "text": "Now a function reads the real amount, and the model only writes the sentence."
     },
     {
-     "text": "A schema blocks each label that the model invents."
+     "text": "An invented label stops at the schema, which has a fixed list."
     }
    ],
    "rule": [
@@ -104,23 +123,42 @@
    "title": "Count the wrong answers",
    "beats": [
     {
-     "text": "A small test set asks questions with known answers, and some that no source covers."
+     "text": "A test set sends its questions through the same code."
     },
     {
-     "text": "Your code counts three results: correct, abstained and wrong."
+     "text": "Each reply goes into one of three counts: correct, abstained or wrong."
     },
     {
-     "text": "In a test by OpenAI, the model that almost never abstained was wrong 75% of the time.",
-     "say": "In a test by Open A I, the model that almost never abstained was wrong seventy-five percent of the time."
+     "text": "One model of a public test was wrong 75% of the time, because it almost never abstained.",
+     "say": "One model of a public test was wrong seventy-five percent of the time, because it almost never abstained."
     },
     {
-     "text": "So push the wrong count down, but a bot that refuses everything does not help Helen."
+     "text": "So Victor pushes the wrong count down, and he still gives an answer to the customer."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "A bot that refuses everything is safe and useless."
+    "A bot that refuses everything is safe, but nobody can use it."
+   ]
+  },
+  {
+   "title": "When to check, and dos and don’ts",
+   "beats": [
+    {
+     "text": "For an idea or a draft, a person reads the text, and that is enough."
+    },
+    {
+     "text": "For a rule that a customer acts on, add the sources and the quote check."
+    },
+    {
+     "text": "For an amount, the code takes the value from your system."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "The cost of a wrong answer decides how much you check."
    ]
   }
  ]

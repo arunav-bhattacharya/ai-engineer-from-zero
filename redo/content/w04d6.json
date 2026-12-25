@@ -2,7 +2,7 @@
  "id": "w04d6",
  "title": "Cutting hallucination",
  "minutes": 45,
- "goal": "By the end, you can stop a bot from guessing. You ground it in sources, and you check its quotes in code.",
+ "goal": "By the end, you can stop a bot from guessing. You give it sources and a way out, and you check its quotes in code.",
  "guess": {
   "q": "OpenAI compared two models on a fact quiz. Model A said \"I do not know\" on about half the questions. Model B almost never did. Which one made more errors?",
   "options": [
@@ -42,21 +42,22 @@
  ],
  "sections": [
   {
-   "h": "A sure but made-up answer",
-   "q": "The prompt has no fee policy. Why does the bot name an amount?",
-   "body": "A model writes the most likely next words, and those words sound sure also when it does not know. Helen asks the bot of her bill app: \"What is your late fee?\" The prompt has no fee policy, and the bot replies: \"The late fee is $29.\" The model made it up. A hallucination is a fluent answer that the facts or sources do not support.\n\nThere are three reasons:\n\n- Most of the text that the model learned from came from people who knew their answer.\n- Training and evals, the tests that score models, reward a guess over an honest doubt, says [OpenAI's 2025 paper on hallucination](https://openai.com/index/why-language-models-hallucinate/). In a multiple-choice exam where a blank scores zero, a student who guesses scores better on average. So the model learns to guess.\n- Some facts leave no pattern to learn, such as the birthday of one person. They show up once, or never, in the training text.\n\nExpect a made-up answer in these places:\n\n- The prompt has a gap. The model has no built-in \"I do not know\" unless you give it one.\n- The question is about rare facts or exact values, such as IDs.\n- The model talks about itself. It can say that it checked a system that it cannot reach.\n- The answer is long. Each claim is another chance to be wrong.\n\nYou can cut hallucination a lot. [Anthropic says that its techniques](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations) \"significantly reduce hallucinations\", but they do not remove them entirely. So design for checks.",
+   "h": "An answer with no source",
+   "q": "The prompt has no fee. Why does the bot name an amount?",
+   "steps": [
+    1,
+    2
+   ],
+   "still": "2.9",
    "refs": [
-    {
-     "title": "Why language models hallucinate, OpenAI",
-     "url": "https://openai.com/index/why-language-models-hallucinate/",
-     "kind": "read"
-    },
     {
      "title": "Intro to Large Language Models, Andrej Karpathy",
      "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
      "kind": "watch"
     }
    ],
+   "next": "What can one made-up answer cost?",
+   "body": "The model invents an amount because nobody gave it one, and nothing in the reply shows this. You can see it yourself in two minutes.\n\nWe asked `qwen3.5:4b` the question of the customer ten times. The prompt said only: \"You are the support bot of Brightvale Pay, an app that pays bills. Answer in one short sentence.\"\n\n| Reply | How often |\n|---|---|\n| \"We do not charge late fees\", in different words | 7 of 10 |\n| A made-up amount: \"a flat $25 late fee per month\" | 1 of 10 |\n| No clear fact | 2 of 10 |\n\nBrightvale Pay does not exist, so the first eight replies are all invented. \"No fee\" is as wrong as \"$25\", and it is harder to notice.\n\nExpect such answers in these places:\n\n- The prompt has a gap, as here.\n- The question is about rare facts or exact values, such as IDs.\n- The model talks about itself. It can say that it checked a system that it cannot reach.\n- The answer is long. Each claim is another chance to be wrong.",
    "try": {
     "title": "Catch a hallucination",
     "minutes": 4,
@@ -72,18 +73,16 @@
      "lang": "python",
      "run": "uv run python w04/catch_hallucination.py"
     }
-   },
-   "next": "What can one made-up answer cost?",
-   "steps": [
-    1,
-    4
-   ],
-   "still": "3.9"
+   }
   },
   {
    "h": "The company pays for it",
    "q": "What can one made-up answer cost?",
-   "body": "A made-up answer can cost real money, because the company owns what its bot says. Three public cases:\n\n| Case | What the AI made up | What followed |\n|---|---|---|\n| [Air Canada (2024)](https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy) | A chatbot told a grieving customer to book first and claim a bereavement discount later. The real policy did not allow that | A tribunal ordered the airline to pay about 650 Canadian dollars, plus interest and fees |\n| [Cursor (April 2025)](https://www.gigazine.net/gsc_news/en/20250506-ai-glitch-chatbot) | Its support bot, \"Sam\", invented a \"one device per subscription\" policy | Users cancelled in public. The company called it an incorrect response from a front-line AI support bot |\n| [Deloitte Australia (October 2025)](https://www.techspot.com/news/109758-deloitte-admits-ai-hallucinated-quotes-government-report-offers.html) | Citations and quotes in a government report worth 440,000 Australian dollars | Deloitte repaid almost 98,000 dollars |\n\n[Air Canada argued](https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy) that the chatbot was a separate entity. The tribunal did not accept that. It found that the airline did not take reasonable care to make its chatbot accurate.\n\nFor the bill app of Helen, picture a bot that invents a late-fee waiver or a payment cut-off time. It made a promise that your company may have to keep. A check is cheap next to that.",
+   "steps": [
+    3,
+    3
+   ],
+   "still": "3.9",
    "refs": [
     {
      "title": "Airline has to honor a refund policy, Manatt",
@@ -101,6 +100,8 @@
      "kind": "read"
     }
    ],
+   "next": "Why does the model not say that it does not know?",
+   "body": "A made-up answer can cost real money, because the company owns what its bot says. Three public cases:\n\n| Case | What the AI made up | What followed |\n|---|---|---|\n| [Air Canada (2024)](https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy) | A chatbot told a grieving customer to book first and claim a bereavement discount later. The real policy did not allow that | A tribunal ordered the airline to pay about 650 Canadian dollars, plus interest and fees |\n| [Cursor (April 2025)](https://www.gigazine.net/gsc_news/en/20250506-ai-glitch-chatbot) | Its support bot, \"Sam\", invented a \"one device per subscription\" policy | Users cancelled in public. The company called it an incorrect response from a front-line AI support bot |\n| [Deloitte Australia (October 2025)](https://www.techspot.com/news/109758-deloitte-admits-ai-hallucinated-quotes-government-report-offers.html) | Citations and quotes in a government report worth 440,000 Australian dollars | Deloitte repaid almost 98,000 dollars |\n\n[Air Canada argued](https://manatt.com/insights/newsletters/advertising-law/ai-gone-wild-airline-has-to-honor-a-refund-policy) that the chatbot was a separate entity. The tribunal did not accept that. It found that the airline did not take reasonable care to make its chatbot accurate.\n\nFor the bot of Victor, a made-up fee waiver or cut-off time is the same kind of promise. The box below puts a price on it.",
    "try": {
     "title": "Price a wrong answer",
     "minutes": 2,
@@ -115,30 +116,43 @@
      "lang": "python",
      "run": "uv run python w04/wrong_answer_cost.py"
     }
-   },
-   "next": "How do you take away the reason to guess?",
-   "steps": [
-    5,
-    6
-   ],
-   "still": "6.9"
+   }
   },
   {
-   "h": "Sources, and a way out",
-   "q": "How do you take away the reason to guess?",
-   "body": "Give the model the facts, and let it say that it does not know. The first half is called grounding: the model answers only from the text that you give it. This is the core idea behind RAG (retrieval-augmented generation), which you start in w05d1. Your code searches your documents first, then hands the best matches to the model. The job of the model shifts from memory to reading.\n\n1. Put the sources in the context, each in a tagged block with an id, such as `<source id=\"fees-2\">A late payment adds a $30 fee.</source>`.\n2. Say plainly: \"Answer only from the sources above.\"\n3. Ask it to cite the source id for each claim, so a reviewer can check.\n4. Say what to do when sources conflict, such as \"prefer the newest policy.\"\n\nThe second half is a safe way out. [Anthropic says](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations) that permission to say \"I do not know\" \"can drastically reduce false information.\" If every answer must sound complete, the model invents something to fill the gap.\n\n1. Give an exact fallback phrase, such as `I don't have that information.`\n2. Say when to use it: when the sources do not answer the question.\n3. Say that it is allowed, and why. A wrong answer costs the customer money, and an honest \"I do not know\" does not.\n4. Spot the phrase in code, and send the user to a human.\n5. Log every fallback. The questions behind them tell you which docs to write next.",
+   "h": "Why a model guesses",
+   "q": "Why does the model not say that it does not know?",
+   "steps": [
+    4,
+    7
+   ],
+   "still": "7.9",
    "refs": [
-    {
-     "title": "Reduce hallucinations, Claude docs",
-     "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
-     "kind": "docs"
-    },
     {
      "title": "Why language models hallucinate, OpenAI",
      "url": "https://openai.com/index/why-language-models-hallucinate/",
      "kind": "read"
     }
    ],
+   "next": "How do you take away the reason to guess?",
+   "body": "The model has no step in which it looks for a fact and finds nothing. It only picks the next token, and some token is always the most likely one (w02d2).\n\nTwo more reasons make a guess likely:\n\n- Most of the text that the model learned from came from people who knew their answer. So few sentences in it end with \"I do not know\".\n- Some facts leave no pattern to learn, such as the birthday of one person. They show up once, or never, in the training text.\n\n[OpenAI's article of 2025](https://openai.com/index/why-language-models-hallucinate/) adds the tests that score models. Training follows these tests, as a student follows the exam. Most of them count only right answers, so an honest doubt gets the same zero as an error."
+  },
+  {
+   "h": "Sources, and a way out",
+   "q": "How do you take away the reason to guess?",
+   "steps": [
+    8,
+    9
+   ],
+   "still": "9.9",
+   "refs": [
+    {
+     "title": "Reduce hallucinations, Claude docs",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+     "kind": "docs"
+    }
+   ],
+   "next": "How do you know that the model really read the sources?",
+   "body": "Put the facts into the prompt, and give the model exact words for the case that they are missing. With both, our ten replies about the fee all said $30.\n\nWrite the sources like this:\n\n1. Put each source in a tagged block with an id, such as `<source id=\"late-fees\">A late fee of $30 applies ...</source>`.\n2. Say plainly: \"Answer only from the sources above.\"\n3. Ask for the source id with each claim, so that a reviewer can check it.\n4. Say what to do when two sources disagree, such as \"prefer the newest policy.\"\n\nThen write the way out. [Anthropic says](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations) that permission to say \"I do not know\" \"can drastically reduce false information.\" We asked about a payment in euros, which no source covers, ten times for each prompt:\n\n| Prompt | What came back |\n|---|---|\n| No sources | All invented: \"no\" 8 times, \"yes\" 2 times |\n| Sources, no way out | All honest, in ten different wordings |\n| Sources and exact words | The exact words, 10 of 10 times |\n\nThe second row looks good to a person. But your code cannot find ten different sentences, so it cannot send the customer to a colleague. The exact words make the case visible:\n\n1. Say when to use the phrase: when the sources do not answer the question.\n2. Compare the reply with the phrase in code, and call a person.\n3. Write the question to a log. It tells you which help page to write next.\n\nThis is one full request, with everything in its place:\n\n```text\n<sources>\n<source id=\"late-fees\">A late fee of $30 applies if the minimum payment is not received by the due date.</source>\n</sources>\n\nAnswer only from the sources above.\nIf they do not answer the question, reply exactly: I don't have that information.\n\nQuestion: Can I pay my bill in euros?\n```\n\nWith more text than one prompt can hold, a search must pick the sources first. That is RAG (w05d1).",
    "try": {
     "title": "Add sources and a way out",
     "minutes": 3,
@@ -147,18 +161,16 @@
      "Compare it with your first run, question by question."
     ],
     "expect": "The late fee comes back as $30, from the source, usually on all three runs. The euros question gets `I don't have that information.`, because the sources do not cover it."
-   },
-   "next": "How do you know that the model really read the sources?",
-   "steps": [
-    7,
-    9
-   ],
-   "still": "7.9"
+   }
   },
   {
    "h": "Check each quote in code",
    "q": "How do you know that the model really read the sources?",
-   "body": "Ask the model for its quotes, and look for each quote in the sources. For long documents, [Anthropic suggests a two-step pattern](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations). First, the model copies word-for-word quotes that bear on the question. Then it answers only from those quotes. The exact words now sit right before the answer, so the answer builds on them instead of on memory.\n\nYou can also run it the other way. After a draft, find a supporting quote for each claim, and remove any claim that has none.\n\n1. Ask for short quotes in a JSON field, before the answer, such as `{\"quotes\": [...], \"answer\": \"...\"}`. Long quotes tend to get reworded, and then they fail the check.\n2. Lowercase both texts, and fix the spaces.\n3. Check in code that each quote really appears in the sources.\n4. If one does not, block the answer, and fall back.\n\n**Check every quote in code before anyone sees the answer.**\n\nClaude also has a [built-in Citations feature](https://platform.claude.com/docs/en/build-with-claude/citations). You turn it on per document with `\"citations\": {\"enabled\": true}`. The reply then carries the cited text and its location, and Anthropic says that these pointers are always valid. The cited text does not count as output tokens. But a call with citations and structured outputs together returns a 400 error. w06d4 covers citations in depth.",
+   "steps": [
+    10,
+    11
+   ],
+   "still": "11.9",
    "refs": [
     {
      "title": "Reduce hallucinations, Claude docs",
@@ -171,6 +183,8 @@
      "kind": "docs"
     }
    ],
+   "next": "Where do exact amounts and dates come from?",
+   "body": "Ask for the quotes first, and let your code look for each one. For long documents, [Anthropic suggests the same order](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations): word-for-word quotes, and then the answer from those quotes.\n\nWork in four steps. The function `verify()` in the code box of this page does the steps 2 to 4:\n\n1. Ask for a JSON reply with the quotes before the answer: `{\"quotes\": [...], \"answer\": \"...\"}`.\n2. Make both texts small letters, and turn each run of spaces into one space.\n3. Look for each quote in the sources.\n4. If one is missing, or if the list is empty, send the way out.\n\n**Check every quote in code before anyone sees the answer.**\n\nIn our runs, the check passed 20 of 20 replies to two questions that the sources answer. It blocked 9 of 10 replies to a question that they do not answer, \"Is there a fee to pay by phone?\", because the list of quotes was empty.\n\nThe tenth reply shows the limit. It had a real quote about the late fee, although the question was about the phone. So the check proves that the words exist. It does not prove that they answer the question. So add a second call that gets the quote, the question and the answer:\n\n```text\nQuote: A late fee of $30 applies if the minimum payment is not received by the due date.\nQuestion: Is there a fee to pay by phone?\nAnswer: Yes, a fee of $30.\nDoes the quote support the answer to this question? Reply with one word: yes or no.\n```\n\nThe same small model said \"no\" to this in 10 of 10 runs. With the question about the late fee, it said \"yes\" in 10 of 10. These are two easy cases, so test the call with your own.\n\nClaude has a [built-in Citations feature](https://platform.claude.com/docs/en/build-with-claude/citations). You turn it on for each document with `\"citations\": {\"enabled\": true}`. The reply then carries the cited text and its location, and Anthropic says that these pointers are always valid. The cited text does not count as output tokens. But a call with citations and structured outputs together returns a 400 error. w06d4 covers citations in depth.",
    "try": {
     "title": "Test the quote check",
     "minutes": 2,
@@ -185,30 +199,25 @@
      "lang": "python",
      "run": "uv run python w04/try_verify.py"
     }
-   },
-   "next": "Where do exact amounts and dates come from?",
-   "steps": [
-    10,
-    13
-   ],
-   "still": "10.9"
+   }
   },
   {
    "h": "Exact values from your systems",
    "q": "Where do exact amounts and dates come from?",
-   "body": "**Exact values come from your systems, never from the model.**\n\nFetch amounts and dates with a tool, a function that the model asks your code to run (w08d1). Or compute them in code.\n\nSome old advice says: set temperature to 0 to stop hallucination. Temperature is the setting for how random each word pick is. The advice does not work, because a wrong answer at temperature 0 repeats more reliably. Current Claude models reject temperature anyway, and temperature 0 is not fully repeatable on hosted models. Hallucination comes from a guess, and random sampling is only part of it.\n\nThese checks help more:\n\n| Check | What it catches |\n|---|---|\n| Constrain outputs with enums and schemas | An invented label fails validation |\n| Ask the same question several times. [Anthropic](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations) calls this a best-of-N consistency check | If the answers disagree, the model is unsure |\n| Add a second call that compares the answer with the sources | It replies \"supported\" or \"not supported\" |\n| Tell an agent to look before it speaks. [Anthropic's sample says](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices): \"Never speculate about code you have not opened.\" | Claims about things that the agent did not read |\n\nA bigger model is not automatically safer. [OpenAI says that small models](https://openai.com/index/why-language-models-hallucinate/) can know their limits better than large ones.",
+   "steps": [
+    12,
+    12
+   ],
+   "still": "12.9",
    "refs": [
-    {
-     "title": "Patterns for building LLM-based systems and products, Eugene Yan",
-     "url": "https://eugeneyan.com/writing/llm-patterns/",
-     "kind": "read"
-    },
     {
      "title": "Prompting best practices, Claude docs",
      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
      "kind": "docs"
     }
    ],
+   "next": "How often does the bot still make things up?",
+   "body": "**Exact values come from your systems, never from the model.** A balance, a due date or an order number is in no help page, so a quote cannot support it.\n\nTake the value in one of two ways:\n\n- With a tool: the model asks for `get_balance`, and your code reads the database (w08d1). Use the customer of the login, never an ID from the chat.\n- In code only: compute the value, and put it into the prompt or straight into the reply.\n\nDo not hope for temperature 0, the setting for less random words. We asked the fee question four times with it, and four times the same invented sentence came back: \"We do not charge late fees; we simply pay your bills on time.\" Current Claude models reject the setting anyway.\n\nA made-up value can also be a word. The model can invent a label, such as `loyalty_waiver` for the kind of a fee. So give your code a fixed list. A schema rejects each label that is not on it, before anyone sees the reply. The box below shows this with two invented values.",
    "try": {
     "title": "Let a schema reject invented labels",
     "minutes": 3,
@@ -224,18 +233,16 @@
      "lang": "python",
      "run": "uv run python w04/enum_guard.py"
     }
-   },
-   "next": "How often does the bot still make things up?",
-   "steps": [
-    14,
-    16
-   ],
-   "still": "16.9"
+   }
   },
   {
    "h": "Count the wrong answers",
    "q": "How often does the bot still make things up?",
-   "body": "A few good chats do not tell you, so build a small test set where you know the right answers. Mix answerable questions with ones that the sources do not cover. Add near misses too, such as a $35 fee when the sources say $30.\n\nThen count three outcomes separately:\n\n| Outcome | What it means |\n|---|---|\n| Correct | The right answer, or an honest \"I do not know\" when the sources are silent |\n| Abstained | \"I do not know\" on a question that the sources do answer. It is safe but unhelpful |\n| Wrong | An answer that the sources do not support. This is the number that costs money |\n\nDrive the wrong count down, and watch the abstain count too. A bot that refuses everything is safe and useless.\n\n[OpenAI's numbers](https://openai.com/index/why-language-models-hallucinate/) show why both counts matter. On a fact quiz, one model said \"I do not know\" 52 percent of the time. It got 22 percent right and 26 percent wrong. Another model almost never abstained. It got 24 percent right and 75 percent wrong. A score for accuracy alone ranks the second model higher.\n\nRun the set again whenever the prompt, the model or the sources change. w07d7 turns it into a full eval suite.",
+   "steps": [
+    13,
+    13
+   ],
+   "still": "13.9",
    "refs": [
     {
      "title": "Why language models hallucinate, OpenAI",
@@ -248,6 +255,8 @@
      "kind": "read"
     }
    ],
+   "next": "How much of this does your own project need?",
+   "body": "A few good chats do not tell you, so count on a fixed set of questions. Mix three kinds: questions that the sources answer, questions that they do not cover, and near misses, such as a $35 fee when the sources say $30.\n\n| Outcome | What it means | What you do |\n|---|---|---|\n| Correct | The right answer, or the way out when no source has the fact | Nothing |\n| Abstained | The way out, but a source had the answer | Check the search and the rule |\n| Wrong | An answer that the sources do not support | Block the release |\n\nWatch the two last numbers together. A bot that refuses everything has no wrong answer, and nobody can use it.\n\n[OpenAI's numbers](https://openai.com/index/why-language-models-hallucinate/) show why you need all three. These are the shares of the same quiz for two models:\n\n| | Careful model | Model that always answers |\n|---|---|---|\n| Right | 22% | 24% |\n| \"I do not know\" | 52% | about 1% |\n| Wrong | 26% | 75% |\n\nA score for accuracy alone ranks the second one higher. Your bot can fall into the same trap after a change of its prompt.\n\nA bigger model is not automatically safer. OpenAI says that small models can know their limits better than large ones.\n\nRun the set again when the prompt, the model or the sources change. w07d7 turns it into a full eval suite.",
    "try": {
     "title": "Run the three-way count",
     "minutes": 4,
@@ -257,22 +266,33 @@
      "Run it again, and read the counts."
     ],
     "expect": "Q and A blocks, each with a status such as `[verified]` or `[model said it does not know]`, then a dict such as `{'correct': 4, 'abstained': 0, 'wrong': 1}`. Your counts depend on the model. A `wrong` on the phone question means that the bot invented a fee."
-   },
-   "next": "The bot now answers Helen from sources, or it says that it does not know. What if a message needs a label and not an answer? In w04d7, you build a ticket classifier, and you score it.",
-   "fig": {
-    "id": "outcomes",
-    "title": "Almost the same accuracy, and three times the wrong answers",
-    "lead": "Green is right. Grey is I do not know. The rest is wrong.",
-    "caption": "The shares are OpenAI numbers for two models on one fact quiz. The second model abstains on about 1%."
-   },
+   }
+  },
+  {
+   "h": "When to check, and dos and don’ts",
+   "q": "How much of this does your own project need?",
    "steps": [
-    17,
-    20
+    14,
+    16
    ],
-   "still": "19.9"
+   "still": "16.9",
+   "refs": [
+    {
+     "title": "Reduce hallucinations, Claude docs",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+     "kind": "docs"
+    },
+    {
+     "title": "Patterns for building LLM-based systems and products, Eugene Yan",
+     "url": "https://eugeneyan.com/writing/llm-patterns/",
+     "kind": "read"
+    }
+   ],
+   "next": "The bot now answers from sources, or it says that it does not know. What if a message needs a label and not an answer? In w04d7, you build a ticket classifier, and you score it.",
+   "body": "Start from the cost of a wrong answer, and add only the checks that it needs:\n\n| Your case | Enough | Not enough |\n|---|---|---|\n| Ideas, drafts, a first name for a variable | You read it | (nothing more is necessary) |\n| A bot that explains rules to customers | Sources, a way out, the quote check | A line such as \"do not invent facts\" |\n| Amounts, dates, IDs | A value from your system | A quote from a help page |\n| Code from an assistant | Open the file, and run the test | The word \"done\" in the chat |\n\nFor a coding assistant, write the rule into its project file. [Anthropic's sample](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) says: \"Never speculate about code you have not opened.\"\n\nDo this:\n\n1. Log the quotes and the source ids with each answer. Then you can explain a reply weeks later.\n2. Ask an important question several times. If the answers disagree, the model is unsure. [Anthropic](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations) calls this a best-of-N check.\n3. Keep the sources short and current. An old page gives a wrong answer with a perfect quote.\n\nDo not do this:\n\n1. Do not loosen the quote check before you read the blocked replies. A model often fixes a typo or a comma.\n2. Do not show the raw reply when the JSON does not parse. Send the way out.\n3. Do not promise \"no hallucinations\". Anthropic says that its techniques reduce them, but do not remove them entirely."
   }
  ],
- "analogy": "Treat the model like a reporter at a newspaper with a fact checker. The editor says: write only what is in these documents, and mark the line for each quote. It is fine to write that the documents do not say it. Then the fact checker puts each quote next to its source, word for word. A quote that is not there does not go to print. The reporter is the model, and the fact checker is your code. Where it breaks: a reporter usually knows when a quote is invented. A model often does not, so the check must live in your code.",
+ "analogy": "Treat the model like a reporter at a newspaper with a fact checker. The editor gives him the papers and two rules: write only what is in them, and if they do not say it, write that. Then the fact checker looks for each quote in the papers, word for word. A quote that is not there does not go to print. The reporter is the model, the papers are your sources, and the fact checker is your code. Where it breaks: a reporter knows when he invents a quote. A model often does not, so the check must live in your code.",
  "diagram": "<svg viewBox=\"0 0 520 224\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Sources and question go to the model, quotes are checked in code, then the answer is shown or the bot says it is unsure\"><rect class=\"bxt\" x=\"14\" y=\"24\" width=\"116\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"72.0\" y=\"49.0\" font-size=\"13\" text-anchor=\"middle\">Sources</text><rect class=\"bx\" x=\"14\" y=\"84\" width=\"116\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"72.0\" y=\"109.0\" font-size=\"13\" text-anchor=\"middle\">Question</text><line class=\"ln\" x1=\"130\" y1=\"44\" x2=\"172\" y2=\"70\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"130\" y1=\"104\" x2=\"172\" y2=\"86\" marker-end=\"url(#ar)\"/><rect class=\"bx\" x=\"180\" y=\"54\" width=\"110\" height=\"48\" rx=\"10\"/><text class=\"t\" x=\"235.0\" y=\"83.0\" font-size=\"13\" text-anchor=\"middle\">Model</text><text class=\"ts\" x=\"235\" y=\"122\" font-size=\"11\" text-anchor=\"middle\">only from sources</text><line class=\"ln\" x1=\"290\" y1=\"78\" x2=\"330\" y2=\"78\" marker-end=\"url(#ar)\"/><rect class=\"bxo\" x=\"338\" y=\"54\" width=\"150\" height=\"48\" rx=\"10\"/><text class=\"tk\" x=\"413.0\" y=\"83.0\" font-size=\"13\" text-anchor=\"middle\">Check quotes</text><line class=\"ln\" x1=\"390\" y1=\"102\" x2=\"340\" y2=\"164\" marker-end=\"url(#ar)\"/><line class=\"ln\" x1=\"436\" y1=\"102\" x2=\"456\" y2=\"164\" marker-end=\"url(#ar)\"/><text class=\"ts\" x=\"356\" y=\"132\" font-size=\"11\" text-anchor=\"end\">pass</text><text class=\"ts\" x=\"452\" y=\"132\" font-size=\"11\" text-anchor=\"start\">fail</text><rect class=\"bxg\" x=\"268\" y=\"170\" width=\"124\" height=\"40\" rx=\"10\"/><text class=\"tk\" x=\"330.0\" y=\"195.0\" font-size=\"13\" text-anchor=\"middle\">Show answer</text><rect class=\"bx\" x=\"404\" y=\"170\" width=\"108\" height=\"40\" rx=\"10\"/><text class=\"t\" x=\"458.0\" y=\"195.0\" font-size=\"13\" text-anchor=\"middle\">Say unsure</text></svg>",
  "diagram_caption": "The model answers from sources, and code checks its quotes before anyone sees the answer.",
  "worked": {
@@ -333,12 +353,12 @@
   "answer": "I give the bot the real policy text as tagged sources, and I tell it to answer only from them. I give it an exact phrase for \"I do not know\", say that it is fine to use it, and send that phrase to a human. I ask for supporting quotes first, and I check in code that each one appears in the sources. I block any answer that fails, and I count wrong answers and abstentions on a test set that includes questions the policy does not cover."
  },
  "recap": [
-  "A hallucination is a fluent answer that the sources do not support. Training rewards a guess, so plan for it.",
-  "Ground answers in tagged sources, and tell the model to use only those.",
-  "Give an exact \"I do not know\" phrase, and send it to a human.",
-  "Ask for quotes first, and check them in code. The Citations feature of Claude can do this for you.",
-  "Temperature does not fix hallucination. Exact facts come from your systems, never from the model.",
-  "Count wrong answers and abstentions separately, and drive the wrong count down."
+  "A hallucination is a fluent answer that no source supports. No error comes, so you must look for it.",
+  "A model always has a likely next word. It has no step that finds a missing fact.",
+  "Put the facts into the prompt, and give exact words for the case that they are missing. Your code can find exact words.",
+  "Ask for quotes first, and look for each one in code. This proves the words, not the conclusion.",
+  "Amounts, dates and IDs come from your systems. Temperature 0 only repeats an error.",
+  "Count wrong answers and abstentions separately, on a fixed set of questions."
  ],
  "check": [
   {
@@ -418,18 +438,20 @@
  "iso": {
   "intro": "The map of the lesson. One step for each part.",
   "learn": [
-   "Why a model guesses and sounds sure",
+   "What an answer with no source looks like",
    "What a made-up answer can cost",
-   "How sources and a way out cut guesses",
+   "Why a model always has a next word",
+   "How sources and exact words take away the guess",
    "How code checks the quotes",
    "Why exact values come from your systems",
-   "How to count wrong answers and abstentions"
+   "How to count wrong answers and abstentions",
+   "How much check your own project needs"
   ],
   "steps": [
    {
-    "t": "A sure but made-up answer",
+    "t": "An answer with no source",
     "sec": 0,
-    "b": "Helen asks the bot of her bill app how much the late fee is. The prompt has no fee policy, so the model writes the most likely next words. The bot says $29. It sounds sure, but the model made it up.",
+    "b": "A customer asks the bot of Victor how much the late fee is. His code sends the question to the model, but the prompt has no fee policy. The bot says $29, and Victor's log shows no error.",
     "c": [
      "warn",
      "The trap",
@@ -439,7 +461,7 @@
    {
     "t": "The company pays for it",
     "sec": 1,
-    "b": "The chatbot of Air Canada promised a discount that the real policy did not allow. A tribunal made the airline pay about 650 Canadian dollars, plus interest and fees. So your company may have to keep each promise that its bot makes to Helen.",
+    "b": "The chatbot of Air Canada promised a discount that the real policy did not allow. A tribunal made the airline pay about 650 Canadian dollars, plus interest and fees. The same can happen to the company of Victor.",
     "c": [
      "insight",
      "Key idea",
@@ -447,19 +469,29 @@
     ]
    },
    {
-    "t": "Sources, and a way out",
+    "t": "Why a model guesses",
     "sec": 2,
-    "b": "Now your code puts the fee policy into the prompt, as tagged sources. The model may answer only from them, so Helen gets the real fee, $30. No source covers a payment in euros, so the bot says so, and a person takes over.",
+    "b": "The question arrives, and the place for the policy is empty. The model picks a likely next word, and here that is a price. So a price goes back to the customer, and nothing marks it as a guess.",
+    "c": [
+     "insight",
+     "Key idea",
+     "Some next word is always likely, with a fact or without one."
+    ]
+   },
+   {
+    "t": "Sources, and a way out",
+    "sec": 3,
+    "b": "Now the fee policy goes from the sources through the code to the model. The answer that comes back is $30. No source covers euros, so the exact words come back, and the code calls a person.",
     "c": [
      "tip",
      "Tip",
-     "Log every fallback. The questions show which docs to write next."
+     "Log every way out. The questions show which page to write next."
     ]
    },
    {
     "t": "Check each quote in code",
-    "sec": 3,
-    "b": "The model first copies exact quotes from the sources, and then it answers. Your code looks for each quote in the sources. If a quote is not there, the code blocks the answer, and Helen never sees it.",
+    "sec": 4,
+    "b": "The model sends its quotes first, and then the answer. The code compares each quote with the sources, and the gate opens. One quote is not there, so the gate stays closed.",
     "c": [
      "next",
      "Rule",
@@ -468,8 +500,8 @@
    },
    {
     "t": "Exact values from your systems",
-    "sec": 4,
-    "b": "A temperature of zero does not help, because the bot only repeats its wrong answer. A tool gets the real amount from your systems, and the model only writes the sentence. A schema blocks each label that the model invents.",
+    "sec": 5,
+    "b": "From memory, the model gives the same wrong amount each time. Now a function reads the real amount, and the model only writes the sentence. An invented label stops at the schema, which has a fixed list.",
     "c": [
      "next",
      "Rule",
@@ -478,17 +510,27 @@
    },
    {
     "t": "Count the wrong answers",
-    "sec": 5,
-    "b": "A small test set asks questions with known answers, and some that no source covers. Your code counts three results: correct, abstained and wrong. In a test by OpenAI, the model that almost never abstained was wrong 75% of the time. So push the wrong count down, but a bot that refuses everything does not help Helen.",
+    "sec": 6,
+    "b": "A test set sends its questions through the same code. Each reply goes into one of three counts: correct, abstained or wrong. One model of a public test was wrong 75% of the time, because it almost never abstained. So Victor pushes the wrong count down, and he still gives an answer to the customer.",
     "c": [
      "insight",
      "Key idea",
-     "A bot that refuses everything is safe and useless."
+     "A bot that refuses everything is safe, but nobody can use it."
+    ]
+   },
+   {
+    "t": "When to check, and dos and don’ts",
+    "sec": 7,
+    "b": "For an idea or a draft, a person reads the text, and that is enough. For a rule that a customer acts on, add the sources and the quote check. For an amount, the code takes the value from your system.",
+    "c": [
+     "next",
+     "Rule",
+     "The cost of a wrong answer decides how much you check."
     ]
    }
   ]
  },
  "form": "one-video",
- "lead": "Helen asks the bot of her bill app about the late fee. The bot says $29, and it sounds sure. The company never gave it a fee, so the model made up the amount.",
+ "lead": "A customer asks a support bot for the late fee. The bot says $29, and it sounds sure. Nobody gave it that number, and no error comes. Victor, the developer, must find such answers before a customer reads them.",
  "video": "w04d6-concept"
 }
