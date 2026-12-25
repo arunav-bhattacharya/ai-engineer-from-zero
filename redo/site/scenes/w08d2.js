@@ -1,5 +1,5 @@
-/* w08d2 · Writing good tools: the stage is the map of the page. Five steps, with the names and the order of the five parts (content/w08d2.tour.json).
-   The places are the same as in w12d5: Victor -(-V)-> hub; `in` -(-U)-> hub -(-U)-> `near` -(-U)-> `far`, and `near` -(-V)-> `low`.
+/* w08d2 · Writing good tools: the stage is the map of the page. Seven steps, with the names and the order of the seven parts (content/w08d2.tour.json).
+   The places are the same as in w12d5: customer -(-V)-> hub; `in` -(-U)-> hub -(-U)-> `near` -(-U)-> `far`, and `near` -(-V)-> `low`.
    Each step is data: objects, links and beats. */
 (function () {
   var D = window.IsoDiagram, G = D.geo, P = D.Pill, K = D.Packet, S = D.Say;
@@ -14,40 +14,51 @@
   var OUT = { person: G.person, form: G.form, app: G.app, model: G.model, tool: G.tool, gate: G.gate, key: G.key, receipt: G.receipt, vdb: drum };
   var DRAW = { person: D.Person, form: D.Form, app: D.App, model: D.Model, tool: D.Tool, gate: D.Gate, key: D.Key, receipt: D.Receipt, vdb: function (o) { return D.Cylinder({ x: o.x, y: o.y, rx: 32, h: 30, icon: 'database', highlight: o.highlight, enter: o.enter }); } };
   var TOP = { person: 62, form: 34, app: 44, model: 40, tool: 34, gate: 40, key: 34, receipt: 34, vdb: 40 };   // how far a note stands over the centre of its object
-  var VICTOR = ['Victor', 'person', { role: 'customer', cut: 'curly', hair: '#2B2523', shirt: '#7C5468', skin: '#B98A68', wears: 'jumper' }];
+  var CUST = ['Customer', 'person', { role: 'customer', cut: 'long', hair: '#C9A36B', shirt: '#7FA08C', skin: 'light', wears: 'jumper' }];
   var MW = ['mw', 'who', 'hub'], PI = ['pi', 'hub', 'in'], PN = ['pn', 'hub', 'near', 'both', 'V'], NF = ['nf', 'near', 'far', 'both', 'V'], NL = ['nl', 'near', 'low', 'both', 'V'];
   var r = function (label, mark) { return { label: label, mark: mark }; };
   var STEP = [
-    { t: 'One tool for one task', obj: { who: VICTOR, hub: ['Bill app', 'app'], in: ['Model', 'model'], near: ['Two raw tools', 'tool'], far: ['Bills', 'vdb'] },
-      links: [MW, PI, PN, NF], label: 'Victor asks his bill app about his City Power bill. With two raw tools, the model gives the right amount in 16 of 30 runs. With one tool for the full task, it gives the right amount in 30 of 30 runs.',
+    { t: 'What the model sees', obj: { who: CUST, hub: ['Bill app', 'app'], in: ['Model', 'model'], near: ['get_data', 'tool'], far: ['Bills', 'vdb'], low: ['Definition', 'form', { rows: [r('id'), r('type')] }] },
+      links: [MW, PI, PN, NF, NL], label: 'A customer asks for the open amount at City Power. The model sees a definition that says almost nothing, so it makes up the values. The tool answers with error 400.',
       beats: [
         { hi: 'who', hot: 'mw', ask: 'How much do I owe City Power?', go: [['mw', 'req']] },
+        { hi: 'in low', hot: 'pi pn nl', note: { low: ['“Gets data.”', 'danger'], in: ['makes up values', 'sand'] }, go: [['nl', 'msg', 0, 1], ['pn', 'msg', 1000, 1], ['pi', 'msg', 2000]] },
+        { hi: 'near', hot: 'pi pn mw', note: { in: null, near: ['error 400', 'danger'] }, bot: ['Sorry, I cannot find that.', 'bad'], go: [['pn', 'poison', 0, 1], ['mw', 'poison', 1000, 1]] }] },
+    { t: 'The new tool', obj: { who: CUST, hub: ['Bill app', 'app'], in: ['Model', 'model'], near: ['find_unpaid_bills', 'tool', { mat: 'green' }], far: ['Bills', 'vdb'], low: ['Definition', 'form', { rows: [r('task', 'ok'), r('when', 'ok'), r('company', 'ok')] }] },
+      links: [MW, PI, PN, NF, NL], label: 'The new definition says the task, when to use the tool, and one field with an example. The model fills in the company, and 20 of 20 answers are right.',
+      beats: [
+        { hi: 'low', hot: 'nl', note: { low: ['clear', 'violet'] }, go: [['nl', 'msg', 0, 1]] },
+        { hi: 'in near', hot: 'pi pn nf', note: { in: ['City Power', 'mint'] }, go: [['pi', 'mine', 0, 1], ['pn', 'mine', 1000], ['nf', 'mine', 2000]] },
+        { hi: 'who', hot: 'nf pn mw', note: { in: null, near: ['20 of 20 right', 'mint'] }, bot: ['You owe $20.25.', 'good'], go: [['nf', 'msg', 0, 1], ['pn', 'msg', 1000, 1], ['mw', 'back', 2000, 1]] }] },
+    { t: 'One tool for one full task', obj: { who: CUST, hub: ['Bill app', 'app'], in: ['Model', 'model'], near: ['Two raw tools', 'tool'], far: ['Bills', 'vdb'] },
+      links: [MW, PI, PN, NF], label: 'With two raw tools, the model gives the right amount in 16 of 30 runs. With one tool for the full task, it gives the right amount in 29 of 30 runs.',
+      beats: [
         { hi: 'near in', hot: 'pi pn nf', note: { near: ['16 of 30 right', 'danger'] }, go: [['pi', 'mine', 0, 1], ['pn', 'mine', 1000], ['nf', 'mine', 2000]] },
-        { hi: 'near', hot: 'pn nf mw', set: { near: { name: 'One task tool', mat: 'green' } }, note: { near: ['30 of 30 right', 'mint'] }, bot: ['You owe $62.40.', 'good'], go: [['pn', 'mine'], ['nf', 'msg', 1000, 1], ['mw', 'back', 2000, 1]] }] },
-    { t: 'The description comes first', obj: { who: VICTOR, hub: ['Bill app', 'app'], in: ['Model', 'model'], near: ['Descriptions', 'form', { rows: [r('bills'), r('payment')] }], far: ['Find bills', 'tool'], low: ['Check a payment', 'tool'] },
+        { hi: 'near', hot: 'pn nf mw', set: { near: { name: 'One task tool', mat: 'green' } }, note: { near: ['29 of 30 right', 'mint'] }, go: [['pn', 'mine'], ['nf', 'msg', 1000, 1], ['mw', 'back', 2000, 1]] }] },
+    { t: 'The text is stronger than the name', obj: { who: CUST, hub: ['Bill app', 'app'], in: ['Model', 'model'], near: ['Descriptions', 'form', { rows: [r('bills'), r('payment')] }], far: ['Find bills', 'tool'], low: ['Check a payment', 'tool'] },
       links: [MW, PI, PN, NF, NL], label: 'The app has two tools, and each one has a description. With good descriptions, the model picks the right tool in 20 of 20 runs. When the two descriptions are swapped, it picks the right tool in 3 of 20 runs.',
       beats: [
         { hi: 'far low', hot: 'nf nl', go: [['nf', 'msg', 0, 1], ['nl', 'msg', 0, 1]] },
         { hi: 'in near', hot: 'pn pi', set: { near: { rows: [r('bills', 'ok'), r('payment', 'ok')] } }, note: { near: ['20 of 20 right', 'mint'] }, go: [['pn', 'msg', 0, 1], ['pi', 'msg', 1000]] },
-        { hi: 'near', hot: 'pn pi', set: { near: { rows: [r('payment', 'bad'), r('bills', 'bad')] } }, note: { near: ['swapped: 3 of 20', 'danger'] }, go: [['pn', 'poison', 0, 1], ['pi', 'poison', 1000]] }] },
-    { t: 'Only what the model knows', obj: { who: VICTOR, hub: ['Bill app', 'app'], in: ['Model', 'model'], near: ['Check in code', 'gate', { state: 'open' }], far: ['Bills', 'vdb'], low: ['Login', 'key'] },
-      links: [MW, PI, PN, NF, ['nl', 'low', 'near', 'end', 'U']], label: 'The model invents a user ID, because it cannot know it. The code takes the ID of Victor from the login. A check in the code stops a call that asks for 50 bills.',
+        { hi: 'near', hot: 'pn pi', set: { near: { rows: [r('payment', 'bad'), r('bills', 'bad')] } }, note: { near: ['only 3 of 20 right', 'danger'] }, go: [['pn', 'poison', 0, 1], ['pi', 'poison', 1000]] }] },
+    { t: 'Only what the model knows', obj: { who: CUST, hub: ['Bill app', 'app'], in: ['Model', 'model'], near: ['Check in code', 'gate', { state: 'open' }], far: ['Bills', 'vdb'], low: ['Login', 'key'] },
+      links: [MW, PI, PN, NF, ['nl', 'low', 'near', 'end', 'U']], label: 'The model invents a user ID, because it cannot know it. The code takes the real ID from the login. A check in the code stops a call that asks for 50 bills.',
       beats: [
         { hi: 'in', hot: 'pi', note: { in: ['"current_user"', 'danger'] }, go: [['pi', 'poison', 0, 1]] },
-        { hi: 'low who', hot: 'nl mw', note: { in: null, low: ['his real ID', 'mint'] }, go: [['mw', 'req'], ['nl', 'back', 1000]] },
+        { hi: 'low who', hot: 'nl mw', note: { in: null, low: ['the real ID', 'mint'] }, go: [['mw', 'req'], ['nl', 'back', 1000]] },
         { hi: 'near', hot: 'pi pn', set: { near: { state: 'closed' } }, note: { near: ['50? at most 10', 'danger'] }, go: [['pi', 'mine', 0, 1], ['pn', 'poison', 1000]] }] },
-    { t: 'Small results, clear errors', obj: { who: VICTOR, hub: ['Bill app', 'app'], in: ['Model', 'model'], near: ['Search tool', 'tool'], far: ['Bills', 'vdb'], low: ['Result', 'receipt', { lines: 2 }] }, from: { low: 3 },
-      links: [MW, PI, PN, NF, ['nl', 'near', 'low', 'end', 'V']], label: 'Victor asks for his gas bill, and the search finds nothing. After error 400, the model gives up. After an error that says what to try, it searches again. The result is one bill with five fields.',
+    { t: 'Small results, clear errors', obj: { who: CUST, hub: ['Bill app', 'app'], in: ['Model', 'model'], near: ['Search tool', 'tool'], far: ['Bills', 'vdb'], low: ['Result', 'receipt', { lines: 2 }] }, from: { low: 3 },
+      links: [MW, PI, PN, NF, ['nl', 'near', 'low', 'end', 'V']], label: 'The customer asks for a gas bill, and the search finds nothing. After error 400, the model gives up. After an error that says what to try, it searches again. The result is one bill with five fields.',
       beats: [
         { hi: 'who far', hot: 'mw pn nf', ask: 'What do I owe on my gas bill?', go: [['mw', 'req'], ['pn', 'mine', 1000], ['nf', 'mine', 2000]] },
         { hi: 'near in', hot: 'pn pi', note: { near: ['only: error 400', 'danger'], in: ['0 of 20 try again', 'danger'] }, go: [['pn', 'poison', 0, 1], ['pi', 'poison', 1000]] },
         { hi: 'near in', hot: 'pn pi', note: { near: ['try status ANY', 'mint'], in: ['13 of 20 try again', 'mint'] }, go: [['pn', 'msg', 0, 1], ['pi', 'msg', 1000], ['pi', 'mine', 2000, 1]] },
         { hi: 'low', hot: 'nl nf', note: { low: ['5 fields', 'violet'] }, go: [['nf', 'msg', 0, 1], ['nl', 'msg', 1000]] }] },
-    { t: 'Few tools, care with money', obj: { who: VICTOR, hub: ['Bill app', 'app'], in: ['Model', 'model'], near: ['Payment tool', 'tool'], far: ['Payments', 'vdb'], low: ['One key', 'key'] }, from: { low: 2 }, at: { who: [null, [0, -58]] },
-      links: [MW, PI, PN, ['nf', 'near', 'far', 'end', 'V'], ['nl', 'low', 'near', 'end', 'U']], label: 'The model reads the text of all 30 tools in each call. Before a payment, the app asks Victor, and he says yes. The same call comes two times, but one key allows only one payment.',
+    { t: 'Few tools, care with money', obj: { who: CUST, hub: ['Bill app', 'app'], in: ['Model', 'model'], near: ['Payment tool', 'tool'], far: ['Payments', 'vdb'], low: ['One key', 'key'] }, from: { low: 2 }, at: { who: [null, [0, -58]] },
+      links: [MW, PI, PN, ['nf', 'near', 'far', 'end', 'V'], ['nl', 'low', 'near', 'end', 'U']], label: 'The model reads the text of all 30 tools in each call. Before a payment, the app asks the customer, who says yes. The same call comes two times, but one key allows only one payment.',
       beats: [
         { hi: 'in', hot: 'pi', note: { in: ['30 tools to read', 'sand'] }, go: [['pi', 'heavy']] },
-        { hi: 'who', hot: 'mw', bot: ['Pay City Power $62.40?', 'bot'], note: { who: ['yes', 'mint'] }, go: [['mw', 'msg', 0, 1], ['mw', 'back', 1000]] },
+        { hi: 'who', hot: 'mw', bot: ['Pay City Power $20.25?', 'bot'], note: { who: ['yes', 'mint'] }, go: [['mw', 'msg', 0, 1], ['mw', 'back', 1000]] },
         { hi: 'low', hot: 'pn nl nf', note: { near: ['the call, 2 times', 'sand'], far: ['1 payment', 'mint'] }, go: [['pn', 'mine'], ['pn', 'mine', 700], ['nf', 'back', 1700]] }] }
   ];
   var STEPS = STEP.map(function (x, i) { return { t: x.t, short: STEP[i + 1] ? STEP[i + 1].t : '', sec: i }; }), NB = STEP.map(function (x) { return x.beats.length; });

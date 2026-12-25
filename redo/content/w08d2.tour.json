@@ -3,107 +3,144 @@
  "note": "The voice of the lesson diagram. One step for each part of the page, with the same name and order. One beat is one line of the voice and the state of the drawing while it speaks (site/scenes/w08d2.js). 'say' is what the voice reads when it differs from the caption.",
  "steps": [
   {
-   "title": "One tool for one task",
+   "title": "What the model sees",
    "beats": [
     {
-     "text": "Victor asks his bill app how much he owes City Power."
+     "text": "A customer asks how much is open at City Power."
     },
     {
-     "text": "Two raw tools need many calls, and the model often stops too early."
+     "text": "The model sees only a name, two words and two fields, so it makes up the values."
     },
     {
-     "text": "One tool does the full task in one call, and Victor gets the amount."
+     "text": "The tool answers error 400, and the customer gets no amount.",
+     "say": "The tool answers error four hundred, and the customer gets no amount."
     }
    ],
    "rule": [
     "insight",
     "Key idea",
-    "First write the question of the customer. Then write the one tool that answers it."
+    "The model sees your description, and not your code."
    ]
   },
   {
-   "title": "The description comes first",
+   "title": "The new tool",
    "beats": [
     {
-     "text": "Now the app has two tools: one finds bills, and one checks a payment."
+     "text": "Victor writes a new definition: the task, the moment to use it, and one field."
     },
     {
-     "text": "The model never sees the code, so it reads the descriptions and picks well."
+     "text": "The model fills in the company, and the tool finds the bill."
     },
     {
-     "text": "With the two texts swapped, only 3 of 20 picks are right.",
-     "say": "With the two texts swapped, only three of twenty picks are right."
+     "text": "Now 20 of 20 questions get the right amount.",
+     "say": "Now twenty of twenty questions get the right amount."
+    }
+   ],
+   "rule": [
+    "next",
+    "Rule",
+    "Ask the same questions before and after each change."
+   ]
+  },
+  {
+   "title": "One tool for one full task",
+   "beats": [
+    {
+     "text": "With two raw tools, the model lists, opens and compares, and 16 of 30 answers are right.",
+     "say": "With two raw tools, the model lists, opens and compares, and sixteen of thirty answers are right."
+    },
+    {
+     "text": "With one tool, this work moves into the code, and 29 are right.",
+     "say": "With one tool, this work moves into the code, and twenty-nine are right."
+    }
+   ],
+   "rule": [
+    "tip",
+    "Tip",
+    "First write the question of the customer, and then the tool."
+   ]
+  },
+  {
+   "title": "The text is stronger than the name",
+   "beats": [
+    {
+     "text": "The app has two tools, and each one has its own text."
+    },
+    {
+     "text": "With the right texts, the model picks well in all 20 runs.",
+     "say": "With the right texts, the model picks well in all twenty runs."
+    },
+    {
+     "text": "With the texts exchanged, only 3 picks are right.",
+     "say": "With the texts exchanged, only three picks are right."
     }
    ],
    "rule": [
     "warn",
-    "The trap",
-    "The model trusts a wrong description more than a clear name."
+    "Watch out",
+    "A wrong description is worse than a short one."
    ]
   },
   {
    "title": "Only what the model knows",
    "beats": [
     {
-     "text": "One tool asks for the ID of the user, so the model invents one.",
-     "say": "One tool asks for the I D of the user, so the model invents one."
+     "text": "One tool wants a user ID, and the model invents it."
     },
     {
-     "text": "But Victor is signed in, and the code takes his ID from the login.",
-     "say": "But Victor is signed in, and the code takes his I D from the login."
+     "text": "The login has the real one, so the code fills it in."
     },
     {
-     "text": "The code also checks each value, and it stops a limit of 50.",
-     "say": "The code also checks each value, and it stops a limit of fifty."
+     "text": "A gate in the code stops a call that wants 50 bills.",
+     "say": "A gate in the code stops a call that wants fifty bills."
     }
    ],
    "rule": [
-    "tip",
+    "next",
     "Rule",
-    "Never ask the model for a value that your code knows."
+    "Never ask the model for a value that your code has."
    ]
   },
   {
    "title": "Small results, clear errors",
    "beats": [
     {
-     "text": "Then Victor asks for his gas bill, and the search finds nothing."
+     "text": "A search for a gas bill finds nothing."
     },
     {
-     "text": "Error 400 does not help, and the model gives up.",
-     "say": "Error four hundred does not help, and the model gives up."
+     "text": "A bare error ends the story: the model gives up."
     },
     {
-     "text": "A clear error says what to try, and the model searches again."
+     "text": "A better one names the next step, and the model searches again."
     },
     {
-     "text": "The result is small too: one bill with only five fields."
+     "text": "What comes back is small: one bill, five fields."
     }
    ],
    "rule": [
-    "insight",
-    "Key idea",
-    "An error says what went wrong, and then what to do next."
+    "tip",
+    "Tip",
+    "First the problem, then the next step."
    ]
   },
   {
    "title": "Few tools, care with money",
    "beats": [
     {
-     "text": "With 30 tools, the model reads more than 7,000 tokens in each call.",
-     "say": "With thirty tools, the model reads more than seven thousand tokens in each call."
+     "text": "The definitions of 30 tools travel with every call.",
+     "say": "The definitions of thirty tools travel with every call."
     },
     {
-     "text": "Before the money moves, the app asks Victor, and he says yes."
+     "text": "Before a payment, the app waits for a yes of the customer."
     },
     {
-     "text": "The same call can come twice, but one key allows only one payment."
+     "text": "The model repeats the call, but the key lets only one payment through."
     }
    ],
    "rule": [
-    "next",
-    "Rule",
-    "A person approves each payment, and the same key never pays twice."
+    "warn",
+    "Watch out",
+    "A tool that moves money needs a person and a key."
    ]
   }
  ]
