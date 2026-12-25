@@ -4,22 +4,19 @@
   // the pages as small rectangles: m in rows of c, from (x, y)
   function pages(x, y, m, c, w, h, g, f) { for (var i = 0, s = ''; i < m; i++) s += '<rect x="' + (x + (i % c) * (w + g)).toFixed(1) + '" y="' + (y + Math.floor(i / c) * (h + g)).toFixed(1) + '" width="' + w + '" height="' + h + '" rx="' + Math.min(2.4, w / 4) + '" fill="' + (f || '#C9D3E6') + '"/>'; return s; }
 
-  // step 1: the issue, the chat, the help page
-  S[1] = function () {
-    var s = '', X = 752, W = 432, M = 290, MW = 430, a, q, u;
-    s += w.who('Leo', 172, 420, 1.7, { on: 0, now: ['1@leo'] });
-    s += w.win(X, 108, W, 400, 'Bill app: support chat', 'chat', { on: 0, now: ['1@chat', '2@chat'] }) + part(k.input(X + 20, 448, W - 40), KP({ on: 0 })); u = k.msg(X + 20, 172, ['Hello! How can I help you?']); s += part(u.s, KP({ on: 0 }));
-    s += w.win(M, 108, MW, 160, 'GitHub: new issue', 'github', { on: 2, now: ['2@issue', '2@wrong'], wait: '@issue' }) + w.txt(M + 24, 202, 'The support chat gives', { on: 2, wait: '@chat' }) + w.txt(M + 24, 238, 'the wrong holiday rule', { on: 2, wait: '@wrong' });
-    s += part(label(0, 550, 'AutoPay: the app pays the bill', null, { left: X }), { on: 3, now: ['3@autopay'], wait: '@autopay' });
-    q = k.msg(0, 232, ['When does AutoPay run, and', 'what if that day is a holiday?'], { right: X + W - 20 }); a = k.msg(X + 20, 334, ['The payment moves to the', 'next business day.']);
-    s += part(q.s, KP({ on: 4, wait: '@when' })) + part('<rect class="hl" x="' + (a.x - 5) + '" y="329" width="' + (a.w + 10) + '" height="' + (a.h + 10) + '" rx="16"/>' + a.s, KP({ on: 5, now: ['5@next'], wait: '@said' }));
-    s += w.paper(M, 300, MW, 208, 'Help page: AutoPay', '#5B7195', { on: 6, now: [], wait: '@help' }) + w.txt(M + 24, 394, 'AutoPay runs 2 days before', { on: 6, wait: '@two' }) + w.txt(M + 24, 428, 'the due date. On a holiday:', { on: 6, wait: '@holiday' }) + w.row(M, 474, MW, 'the business day before', '', { on: 6, now: ['6@before#2'], wait: '@business' });
-    s += part(k.cross(M + 14, 582) + text(M + 40, 590.2, 'The customer paid too late', { s: bold + ';fill:' + BAD }), KP({ on: 7, wait: '@late' })) + w.tag('Nobody saw the error', X + 126, 606, { on: 7, now: ['7@nobody'], wait: '@nobody' });
-    return { s: s };
+  // step 2: the issue, the chat, the help page
+  S[2] = function () {
+    var s = '', PX = 88, X = 356, W = 420, DX = 804, DW = 384;
+    s += w.phone(PX, 106, 238, { on: 0, now: ['1@chat'] }) + w.chat(PX, 106, 238, [{ me: 1, t: 'What if my payment day is a holiday?', o: { on: 1, wait: '@support' } }, { t: 'On the next business day', o: { on: 1, now: ['5@wrong'], wait: '@bill' } }]);
+    s += w.who('Leo', 930, 470, 2.4, { on: 0, off: '4@opens', now: ['1@leo'] });
+    s += w.issue(X, 106, W, 266, 'Wrong holiday rule', 48, { on: 2, now: ['2@issue'], wait: '@problem' }, { by: 'today', repo: 'bill-app / support' }) + w.comment(X + 16, 236, W - 32, 'support', [['Chat', 'the next day', { on: 2, now: ['5@wrong'], wait: '@github' }, '#8E4636'], ['Help page', 'the day before', { on: 5, now: ['5@right'], wait: '@rule' }, '#4C7A57']], { on: 2, wait: '@github' });
+    s += w.win(X, 396, W, 150, 'AutoPay', 'bill', { on: 3, now: ['3@autopay'], wait: '@autopay' }) + w.txt(X + 24, 490, 'The app pays the bill,', { on: 3, wait: '@pays' }) + w.txt(X + 24, 522, 'without a click', { on: 3, wait: '@without' });
+    s += w.paper(DX, 106, DW, 300, 'Help page: AutoPay', '#5B7195', { on: 4, now: ['4@page'], wait: '@opens+350' }) + w.txt(DX + 24, 212, 'AutoPay runs 2 days before', { on: 4, wait: '@runs' }) + w.txt(DX + 24, 246, 'the due date.', { on: 4, wait: '@due' }) + w.txt(DX + 24, 304, 'On a holiday:', { on: 5, wait: '@holiday' }) + w.row(DX, 352, DW, 'the business day before', '', { on: 5, now: ['5@right'], wait: '@holiday' });
+    return { s: s, dy: 4 };
   };
 
-  // step 2: what the model knows
-  S[2] = function () {
+  // step 3: what the model knows
+  S[3] = function () {
     var s = '', X = 96;
     s += t.model(1052, 226, 1, 'm2', { on: 0, now: ['1@model', '6@model'] }, 'Language model') + part(k.paper(X, 106, 370, 236, 'Text for the training', '#5B7195') + t.lines(X + 24, 182, 326, 6, 24, '#C9D3E6'), KP({ on: 2, wait: '@learned' })) + w.ar('M478,300 H916', [928, 300], { on: 2, wait: '@text' });
     s += part('<path d="M492,112 V262" stroke="' + NAVY + '" stroke-width="2.4" stroke-dasharray="7 6" stroke-linecap="round"/>' + label(0, 128, 'Ends at one date', null, { left: 508 }), { on: 2, now: ['2@ends'], wait: '@ends' });
@@ -30,8 +27,8 @@
     return { s: s, go: { 1: function (mv) { k.pulse('m2', mv, [L(1, '@writes', 0)]); } } };
   };
 
-  // step 3: one page, or a binder
-  S[3] = function () {
+  // step 4: one page, or a binder
+  S[4] = function () {
     var s = '', X = 690, R = [['Breakfast', '7:00 to 10:00'], ['Check-out', 'until 11:00'], ['Quiet hours', 'from 22:00'], ['Parking', 'behind the house']], y = function (i) { return 194 + i * 46; }, a = L(3, '@reads', 0);
     s += t.lobby({ on: 0 }, { rows: 1, hour: 250, min: 60 }) + t.counter({ on: 0, off: 2, now: ['1@receptionist'] }, { who: t.REC }) + t.counter({ on: 2, off: 4, now: ['3@receptionist'], wait: 0 }, { who: t.REC, book: 'page' }) + t.counter({ on: 4, off: '5@opens', now: ['4@binder'], wait: 0 }, { who: t.REC, book: 'binder', h: 14 }) + t.counter({ on: 5, now: ['5@receptionist'], wait: '@opens' }, { who: t.REC, book: 'open', on: 2, h: 12 }) + t.guest({ on: 3, now: ['3@guest', '6@guest'], wait: 0 });
     s += t.tag('New receptionist', -14, 14, 96, { on: 1, now: ['1@receptionist', '3@receptionist'], wait: '@receptionist' }) + t.tag('“When is check-out?”', 10, -34, 344, { on: 3, now: ['3@asks'], wait: '@asks' });
@@ -43,8 +40,8 @@
     return { s: s, go: { 3: function (mv) { var p = [[0, [0, 0], 1], [a + 200, [0, 0], 1, IO]], i; for (i = 1; i < 4; i++) p.push([a + 200 + i * 500, [0, 46 * i], 1, IO]); p.push([a + 2200, [0, 46], 1]); k.fly('r3', mv, p); } } };
   };
 
-  // step 4: the course
-  S[4] = function () {
+  // step 5: the course
+  S[5] = function () {
     var s = '', X = 690, at = function (u, v) { var q = PRO.Q(0, 0, u, v, 0); return [340 + 1.4 * q[0], 392 + 1.4 * q[1]]; }, one = function (u, v, f) { var p = at(u, v); return k.halo(p[0], p[1], 30, 15) + draw('Figure', p[0], p[1], 1.4, Object.assign({}, f)); }, tr = { top: '#4C6A63', topD: '#3A524C', hair: '#3A2E28', pose: 'raise' }, row = function (i, ok, tt) { return (ok ? k.tick(X + 36, 192 + i * 44) : k.cross(X + 38, 192 + i * 44)) + text(X + 62, 200.2 + i * 44, tt); };
     s += part(draw('Classroom', 340, 392, 1.4, { hour: 300, min: 0 }), KP({ on: 0 })) + part(one(-6, 38, tr), { on: 0, now: ['1@course'] }) + part(one(-60, -20, t.OLD) + one(-24, -28, t.MAN) + one(12, -36, t.REC), { on: 0, now: ['2@staff', '4@nobody'] });
     var p1 = at(-6, 38), p2 = at(12, -36); s += part(label(0, 612, 'Service course', null, { left: 96 }), { on: 1, now: ['1@course'], wait: '@course' }) + part(label(0, 612, 'Trainer', [p1[0] + 4, p1[1]], { left: 420, from: [450, 592] }), { on: 1, now: [], wait: '@course' }) + part(label(0, 612, 'Staff', [p2[0], p2[1]], { left: 296, from: [326, 592] }), { on: 2, now: ['2@staff'], wait: '@staff' });
@@ -54,8 +51,8 @@
     return { s: s };
   };
 
-  // step 5: three ways, side by side
-  S[5] = function () {
+  // step 6: three ways, side by side
+  S[6] = function () {
     var s = '', Y = [212, 352, 492], N = ['One page', 'A binder with tabs', 'A course'], M = [['All documents in the prompt', 'Long context', 2, 3], ['Only the right pages in it', 'RAG', 4, 5], ['Train the model with examples', 'Fine-tuning', 6, 7]], fig = function (x, y, f) { return draw('Figure', x, y, 1.05, Object.assign({}, f)); };
     var O = [draw('Sheet', 190, 212, 2.6), draw('Binder', 190, 348, 1.9, { h: 12, open: 1, on: 2, mark: 1 }), fig(140, 522, { top: '#4C6A63', topD: '#3A524C', hair: '#3A2E28', pose: 'raise' }) + fig(196, 528, t.REC) + fig(240, 528, t.OLD)], w2 = ['2@one', '4@binder', '6@course'];
     s += part(text(96, 134, 'In the hotel', B), KP({ on: 0 })) + part(text(620, 134, 'For a model', B), KP({ on: 1, wait: '@model' })) + part(text(1024, 134, 'Its name', B), KP({ on: 1, wait: '@name' }));
@@ -64,8 +61,8 @@
     return { s: s };
   };
 
-  // step 6: it fits
-  S[6] = function () {
+  // step 7: it fits
+  S[7] = function () {
     var s = '', X = 96, Z = 960 / 200000;
     s += part(pages(X, 116, 60, 20, 16, 22, 6), KP({ on: 0 })) + part(label(0, 232, 'All in the prompt?', null, { left: X }), { on: 1, off: 3, now: ['1@prompt'], wait: '@can' }) + part(label(0, 232, 'Help center: 60 pages', null, { left: X }), { on: 3, now: ['3@sixty'], wait: '@help' });
     s += part(label(0, 232, 'Token: a small piece of a word', null, { left: 590 }), { on: 2, now: ['2@tokens'], wait: '@tokens' }) + part(text(590, 158, '60 pages'), KP({ on: 3, wait: '@sixty' })) + part(text(706, 158, '× 800 tokens'), KP({ on: 3, wait: '@eight' })) + part(text(864, 158, '= 48,000 tokens', B), KP({ on: 4, wait: '@forty' }));
@@ -74,8 +71,8 @@
     return { s: s };
   };
 
-  // step 7: it does not fit
-  S[7] = function () {
+  // step 8: it does not fit
+  S[8] = function () {
     var s = '', X = 96, Z = 1094 / 8000000;
     s += part(pages(X, 116, 1000, 100, 3.4, 9, 1.4), KP({ on: 0 })) + part(label(0, 260, 'Rules for disputes', null, { left: X }), { on: 1, now: ['1@disputes'], wait: '@rules' }) + part(label(0, 260, '“I did not buy this”', null, { left: 340 }), { on: 1, now: ['1@wrong'], wait: '@says' }) + part(t.small(X, 306, 'Example numbers. 1 mark = 10 pages'), KP({ on: 2, wait: '@ten' }));
     s += part(text(640, 158, '10,000 pages'), KP({ on: 2, wait: '@ten' })) + part(text(800, 158, '× 800 tokens'), KP({ on: 2, wait: '@gives' })) + part(text(640, 200, '= 8,000,000 tokens', B), KP({ on: 2, wait: '@eight' }));
@@ -85,8 +82,8 @@
     return { s: s };
   };
 
-  // step 8: the name
-  S[8] = function () {
+  // step 9: the name
+  S[9] = function () {
     var s = '', X = 96, Y = [234, 376, 518], W = [['Retrieval', 'find the right pieces', 2, '@retrieval', '@finds'], ['Augmented', 'add them to the prompt', 3, '@augmented', '@adds'], ['Generation', 'the model writes the answer', 4, '@generation', '@writes']], PX = 800;
     s += part(label(0, 134, 'RAG', null, { left: X }), { on: 0, now: ['1@rag'] }) + part(text(X + 92, 142.2, '= retrieval augmented generation', B), KP({ on: 1, wait: '@retrieval' }));
     s += W.map(function (q, i) { return h.num(X + 15, Y[i] + 2, i + 1, { on: 1, wait: L(1, '@retrieval', 0) + i * 350 }) + part(text(X + 46, Y[i] - 8, q[0], { s: bold + ';fill:' + NAVY }), KP({ on: q[2], wait: q[3] })) + part(text(X + 46, Y[i] + 28, q[1]), KP({ on: q[2], wait: q[4] })); }).join('');

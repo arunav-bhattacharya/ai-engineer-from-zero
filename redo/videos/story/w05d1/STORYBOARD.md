@@ -22,39 +22,50 @@
 
 | Step | Title | View | About |
 |---|---|---|---|
-| 1 | The wrong holiday rule |  | 36 s |
-| 2 | The model never read this page |  | 30 s |
-| 3 | One page, or a thick binder |  | 32 s |
-| 4 | A course for good service |  | 24 s |
-| 5 | Three ways to give facts |  | 32 s |
-| 6 | Is the text small enough? |  | 28 s |
-| 7 | When it does not fit |  | 29 s |
-| 8 | The three words of RAG |  | 21 s |
-| 9 | What runs where |  | 33 s |
-| 10 | A script fills the store |  | 29 s |
-| 11 | A question finds its pieces |  | 29 s |
-| 12 | The same question again |  | 29 s |
-| 13 | A page changes |  | 23 s |
-| 14 | What training is good for |  | 29 s |
-| 15 | Which way for you? |  | 24 s |
-| 16 | Dos and don’ts |  | 45 s |
-| 17 | The whole picture, and your turn |  | 32 s |
+| 1 | The rule that nobody looked up |  | 36 s |
+| 2 | The wrong holiday rule |  | 26 s |
+| 3 | The model never read this page |  | 30 s |
+| 4 | One page, or a thick binder |  | 32 s |
+| 5 | A course for good service |  | 24 s |
+| 6 | Three ways to give facts |  | 32 s |
+| 7 | Is the text small enough? |  | 28 s |
+| 8 | When it does not fit |  | 29 s |
+| 9 | The three words of RAG |  | 21 s |
+| 10 | What runs where |  | 33 s |
+| 11 | A script fills the store |  | 29 s |
+| 12 | A question finds its pieces |  | 29 s |
+| 13 | The same question again |  | 29 s |
+| 14 | A page changes |  | 23 s |
+| 15 | What training is good for |  | 29 s |
+| 16 | Which way for you? |  | 24 s |
+| 17 | Dos and don’ts |  | 45 s |
+| 18 | The whole picture, and your turn |  | 32 s |
 
-Total: about 8:23.
+Total: about 8:48.
 
-### 1. The wrong holiday rule
+### 1. The rule that nobody looked up
+
+**Picture:** A customer, three days of a calendar, and the payment that jumps to the wrong side of the holiday. Then the help page comes, and the payment goes to the right day.
+
+1. A customer asks your support app: what if my payment day is a holiday?
+2. An AI model writes the answer: then we pay on the next business day.
+3. It sounds sure, but your company has another rule: the business day before.
+4. So the payment comes too late, and no error comes.
+5. The right rule stands on your help page, but the model never read that page.
+6. The cure is called RAG: your code finds the right page, and sends it with the question.
+7. In this video, you see when you need RAG, how it finds a page, and when to skip it.
+
+### 2. The wrong holiday rule
 
 **Picture:** Leo, his GitHub issue, the chat of the bill app, the help page
 
 1. Leo is a developer, and he takes care of the support chat in a bill app.
-2. Today he gets an issue on GitHub: the chat gives the wrong holiday rule.
-3. A customer uses AutoPay, so the app pays the bill without a click.
-4. The question was: when does AutoPay run, and what if that day is a holiday?
-5. The chat said that the payment moves to the next business day.
-6. But the help page says: two days before the due date, and on a holiday, the business day before.
-7. So this customer paid too late, and nobody on the team saw the error.
+2. Today the same problem waits for him as an issue on GitHub.
+3. The customer uses AutoPay, so the app pays the bill without a click.
+4. Leo opens the help page: AutoPay runs two days before the due date.
+5. The rule for a holiday is there too, so the page is right, and the chat is wrong.
 
-### 2. The model never read this page
+### 3. The model never read this page
 
 **Picture:** The pile of training text stops at a date, the help page is outside; ten answers
 
@@ -65,7 +76,7 @@ Total: about 8:23.
 5. We asked a small model ten times, and all ten answers gave the wrong day.
 6. An instruction such as "be correct" does not help, because the model has no page to look at.
 
-### 3. One page, or a thick binder
+### 4. One page, or a thick binder
 
 **Picture:** Guest house with one page, large hotel with a binder with tabs
 
@@ -76,7 +87,7 @@ Total: about 8:23.
 5. So the binder has a tab for each topic, and the receptionist opens it at the right page.
 6. The answer is on this page, and the guest can see the page too.
 
-### 4. A course for good service
+### 5. A course for good service
 
 **Picture:** A trainer and the staff, a greeting; the price page changes
 
@@ -86,7 +97,7 @@ Total: about 8:23.
 4. But nobody learns the prices there, because prices change.
 5. For one new price, nobody goes to a new course: a new page in the binder is enough.
 
-### 5. Three ways to give facts
+### 6. Three ways to give facts
 
 **Picture:** Table: in the hotel, for the model, name
 
@@ -99,7 +110,7 @@ Total: about 8:23.
 7. This is fine-tuning.
 8. One thing is different: the receptionist turns the pages, but in RAG, your code does it.
 
-### 6. Is the text small enough?
+### 7. Is the text small enough?
 
 **Picture:** Terminal: size of the help folder; bar against the line
 
@@ -110,7 +121,7 @@ Total: about 8:23.
 5. Anthropic, the company behind Claude, gives a line: two hundred thousand tokens.
 6. Under this line, you can put everything in the prompt, and you build no search.
 
-### 7. When it does not fit
+### 8. When it does not fit
 
 **Picture:** The dispute rules, forty times over the line, change each week
 
@@ -121,7 +132,7 @@ Total: about 8:23.
 5. And some of these rules change each week.
 6. So Leo needs the second way, RAG, and he builds it with the help pages first.
 
-### 8. The three words of RAG
+### 9. The three words of RAG
 
 **Picture:** Three rows: retrieval, augmented, generation; the prompt fills
 
@@ -131,7 +142,7 @@ Total: about 8:23.
 4. Generation: the model reads the prompt, and it writes the answer.
 5. The model itself does not change, only the text that it reads.
 
-### 9. What runs where
+### 10. What runs where
 
 **Picture:** Map: docs in Git, script, Postgres, app, model
 
@@ -143,7 +154,7 @@ Total: about 8:23.
 6. Then the app sends the pieces and the question to the model.
 7. Leo writes the script and the search, and the rest is ready to use.
 
-### 10. A script fills the store
+### 11. A script fills the store
 
 **Picture:** Editor with ingest.py; one piece becomes numbers and goes into the table
 
@@ -154,7 +165,7 @@ Total: about 8:23.
 5. The script writes the piece, its page and its numbers into one row of the table.
 6. A first try with three help pages gives seven rows.
 
-### 11. A question finds its pieces
+### 12. A question finds its pieces
 
 **Picture:** The question gets numbers too; the table is sorted; top three go to the prompt
 
@@ -165,7 +176,7 @@ Total: about 8:23.
 5. The app takes only the best pieces, usually three to five.
 6. It puts them in the prompt, with one rule: answer from these pages, or say that you do not know.
 
-### 12. The same question again
+### 13. The same question again
 
 **Picture:** Terminal: ask.py with real output; ten of ten; pull request
 
@@ -176,7 +187,7 @@ Total: about 8:23.
 5. We asked the same small model ten times, and all ten answers were right.
 6. Leo opens a pull request, a teammate says yes, and the issue is closed.
 
-### 13. A page changes
+### 14. A page changes
 
 **Picture:** Diff of autopay.md 2 -> 3; script; answer 3 days
 
@@ -186,7 +197,7 @@ Total: about 8:23.
 4. Then we asked again, and ten of ten answers said: three days.
 5. Nobody trained a model, and nobody changed the code.
 
-### 14. What training is good for
+### 15. What training is good for
 
 **Picture:** Two columns: style, facts
 
@@ -197,7 +208,7 @@ Total: about 8:23.
 5. A study compared both ways, and RAG gave more right answers than training on the same text.
 6. And a trained model cannot show you the page of its answer.
 
-### 15. Which way for you?
+### 16. Which way for you?
 
 **Picture:** Four questions with answers
 
@@ -207,7 +218,7 @@ Total: about 8:23.
 4. Must each answer show its page? RAG is good for that too.
 5. Do you only want another style? Try a better prompt first, and training only after that.
 
-### 16. Dos and don’ts
+### 17. Dos and don’ts
 
 **Picture:** Two columns, four rows
 
@@ -222,7 +233,7 @@ Total: about 8:23.
 9. Do not use two different embedding models, because their numbers do not fit together.
 10. And do not put a secret page in the store, because the chat can show it to a customer.
 
-### 17. The whole picture, and your turn
+### 18. The whole picture, and your turn
 
 **Picture:** The full map, then three actions
 
