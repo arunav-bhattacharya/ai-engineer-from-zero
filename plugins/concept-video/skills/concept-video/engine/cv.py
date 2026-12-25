@@ -32,14 +32,16 @@ LEAD, GAP, TAIL = .8, .7, 1.4      # seconds: before the first sentence of a ste
 HOME = pathlib.Path.home(); CACHE = HOME / ".cache/concept-video"
 BASE = {"pace": 212, "slowest": .84, "fastest": 1.12, "voice": "algieba", "work": "", "publish": "", "limit_mb": 48, "jobs": 6, "fps": 30, "locks": str(CACHE),
         "python": {"voice": str(CACHE / "venv/bin/python"), "hear": str(CACHE / "venv/bin/python"), "score": str(CACHE / "venv/bin/python")},
-        "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Open Runde", "weight": "full", "straight": True, "tone": "deep", "page": "#FFFFFF"}
+        "node_modules": str(CACHE / "node_modules"), "refs": "", "shared": [], "avoid": "", "say": {}, "font": "Inter", "weight": "mix", "straight": True, "tone": "deep", "page": "#FFFFFF"}
 WARM = "#FBFAF7"      # the page colour that is written in the drawings; build() puts the real one in its place
 # the weights of a font that Google Fonts has only in fixed steps; all others come as one range
 STEPS_OF = {"Livvic": "400;500;600;700"}
 # fonts that Google Fonts does not have. Open Runde is free (OFL 1.1) and comes from a pinned address. The two Apple fonts come from this Mac, for a private try only: their license permits only mock-ups of apps
 # for Apple systems, so do not publish a film or a page with them, and never copy a font file into a repo
 RUNDE = "https://cdn.jsdelivr.net/gh/lauridskern/open-runde@v1.0.1/src/web/OpenRunde-"
-LOCAL = {"Open Runde": {"100 474": RUNDE + "Regular.woff2", "475 599": RUNDE + "Medium.woff2", "600 679": RUNDE + "Semibold.woff2", "680 900": RUNDE + "Bold.woff2"},
+INTER = "https://fonts.gstatic.com/s/inter/v21/"      # Inter (OFL 1.1), one file for each weight, with all signs. The owner chose it for his films on 2026-12-25; Open Runde is drawn from it, so both fit the same layout
+LOCAL = {"Inter": {"100 474": INTER + "UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfMZg.ttf", "475 599": INTER + "UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuI6fMZg.ttf", "600 679": INTER + "UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf", "680 900": INTER + "UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZg.ttf"},
+         "Open Runde": {"100 474": RUNDE + "Regular.woff2", "475 599": RUNDE + "Medium.woff2", "600 679": RUNDE + "Semibold.woff2", "680 900": RUNDE + "Bold.woff2"},
          "SF Pro": {"100 900": "SF-Pro.ttf"}, "SF Pro Rounded": {"100 474": "SF-Pro-Rounded-Regular.otf", "475 599": "SF-Pro-Rounded-Medium.otf", "600 679": "SF-Pro-Rounded-Semibold.otf", "680 900": "SF-Pro-Rounded-Bold.otf"}}
 # a page without warm paper: the few warm greys of the style become cool ones, or they look dirty next to white
 COOL = {"#E1DED7": "#E3E7EF", "#E3E0D9": "#DFE4ED", "#F0EDE6": "#EFF2F7", "#F4F1EB": "#F5F7FA", "stroke:#D5D9E2": "stroke:#C9D1DF"}
